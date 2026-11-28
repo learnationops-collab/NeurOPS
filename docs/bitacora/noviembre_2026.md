@@ -1440,3 +1440,6 @@
 ### 28/11/2026 · Inbox: «#texto» encuentra la devolución y la deja copiar (ADR-W294)
 - Buscando, la lista muestra todo lo encontrado sin los filtros de la bandeja, que antes escondían los resultados. La búsqueda no distingue tildes ([busqueda.py](../../app/automatizaciones/busqueda.py)).
 - Con «#texto», la fila muestra el mensaje del equipo que coincide; el chat abre en ese mensaje, resaltado y con «Copiar» ([Fila.jsx](../../frontend/src/pages/inbox/conversaciones/Fila.jsx), [Feed.jsx](../../frontend/src/pages/inbox/conversaciones/Feed.jsx)).
+
+### 28/11/2026 · Inbox: plantillas de seguimiento desde el chat de WhatsApp (ADR-W295)
+- Pasadas 24 h del último mensaje del lead, al lado del aviso aparece «Mandar plantilla»: abre las aprobadas que se llaman `seguimiento_…`, con el primer nombre del lead en `{{1}}`, y sale con la casilla Seguimiento ([PorPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/PorPlantilla.jsx), [plantilla_inbox.py](../../app/whatsapp/plantilla_inbox.py), [api_escribir.py](../../app/automatizaciones/api_escribir.py)).

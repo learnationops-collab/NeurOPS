@@ -201,3 +201,4 @@
 .thalamus.inbox .cv-burbuja--resaltada{outline:2px solid var(--warning);outline-offset:2px}
 .thalamus.inbox .cv-copiar{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.85}
 .thalamus.inbox .cv-copiar:hover{opacity:1}
+.thalamus.inbox .cv-plantilla-texto{white-space:pre-wrap}

@@ -30,7 +30,7 @@ ROLES_DE_LECTURA = (ROLE_SETTER, ROLE_TRIAGE)
 # pregunta a Learnito (`api_learnito.py`, un GET) y proponer cambios
 # de estructura (`api_propuestas.py`), y publicar la Guía o proponerle cambios (`api_guia.py`).
 ACCIONES_DEL_SETTER = {'inbox.mover_en_flujo', 'inbox.bot_de_conversacion', 'inbox.crear_grupo_etiquetas',
-                       'inbox.escribir_al_lead', 'inbox.proponer_cambios',
+                       'inbox.escribir_al_lead', 'inbox.mandar_plantilla', 'inbox.proponer_cambios',
                        'inbox.programar_seguimiento', 'inbox.cancelar_seguimiento',
                        'inbox.poner_etiqueta', 'inbox.sacar_etiqueta', 'inbox.guardar_mensajes',
                        'inbox.marcar_leido', 'inbox.marcar_resuelta', 'inbox.cerrar_varias','inbox.asignar_conversacion', 'inbox.mover_etapa', 'inbox.corregir_variable',

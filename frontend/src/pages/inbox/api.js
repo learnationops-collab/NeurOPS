@@ -78,6 +78,9 @@ export const inboxApi = {
     // Marcar o desmarcar un mensaje del equipo como seguimiento (ADR-W255).
     marcarSeguimiento: (mid, marca) => api.post(`/inbox/mensajes/${mid}/seguimiento`, { marca }).then(datos),
     // Escribirle al lead: `{ texto }` o `{ audio_id }`, y `pausar` (el bot, por defecto sí).
+    // WhatsApp pasadas las 24 h (ADR-W295): las plantillas aprobadas y mandar una `{ nombre, idioma, seguimiento? }`.
+    plantillasWhatsapp: () => api.get('/inbox/whatsapp/plantillas').then((r) => r.data.plantillas),
+    mandarPlantilla: (cid, cuerpo) => api.post(`/inbox/conversaciones/${cid}/plantilla`, cuerpo).then(datos),
     escribir: (cid, cuerpo) => api.post(`/inbox/conversaciones/${cid}/escribir`, cuerpo).then(datos),
     audios: () => api.get('/inbox/audios').then((r) => r.data.audios),
     subirAudio: (form) => api.post('/inbox/audios', form).then(datos),
