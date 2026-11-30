@@ -902,7 +902,9 @@ class CloserService:
 
                 # Create new appointment
                 new_dt = datetime.fromisoformat(reschedule_date.replace('Z', ''))
-                new_appt = BookingService.create_appointment(appt.client_id, destino.id if destino else appt.closer_id, new_dt, origin=appt.origin)
+                # Hereda el setter: sin él la agenda nueva salía de sus números (y con ella, la venta).
+                new_appt = BookingService.create_appointment(appt.client_id, destino.id if destino else appt.closer_id, new_dt,
+                                                             origin=appt.origin, setter_id=appt.setter_id)
                 if new_appt:
                     new_appt.is_rescheduled = True
                     heredar_confirmacion(new_appt, appt)
@@ -1005,7 +1007,8 @@ class CloserService:
 
                 # Create new appointment
                 new_dt = datetime.fromisoformat(reschedule_date.replace('Z', ''))
-                new_appt = BookingService.create_appointment(appt.client_id, appt.closer_id, new_dt, origin=appt.origin)
+                new_appt = BookingService.create_appointment(appt.client_id, appt.closer_id, new_dt,
+                                                             origin=appt.origin, setter_id=appt.setter_id)
                 if new_appt:
                     new_appt.is_rescheduled = True
                     heredar_confirmacion(new_appt, appt)
