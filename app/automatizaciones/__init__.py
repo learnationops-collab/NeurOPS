@@ -27,6 +27,7 @@ def registrar(app):
     from app.automatizaciones import api_learnito  # noqa: F401
     from app.automatizaciones import api_guia  # noqa: F401
     from app.automatizaciones import api_embudos  # noqa: F401
+    from app.automatizaciones import api_lienzo  # noqa: F401  (revisión e historial del editor, ADR-W299)
     from app.automatizaciones import api_medios  # noqa: F401
     from app.automatizaciones import api_actividad  # noqa: F401
     from app.automatizaciones import api_instagram  # noqa: F401  (Conectar Instagram, ADR-W286)

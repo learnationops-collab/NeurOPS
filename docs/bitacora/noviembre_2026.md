@@ -1475,3 +1475,9 @@
 
 ### 30/11/2026 · Learnito: diagnóstico de uso
 - Diagnóstico de dónde, cómo y quién usa Learnito en Work, sobre las 44 conversaciones guardadas en la Academia: unas 20 reales de 7 personas en 5 semanas, US$ 0,31 de un tope de US$ 20 por mes, y siete causas de falla ([learnito_diagnostico.md](../learnito_diagnostico.md)).
+
+### 30/11/2026 · Embudos: editor por macroetapas, primera entrega (ADR-W301)
+- La sección Embudos se ve como un lienzo de la palabra clave a la llamada: bandas por macroetapa, columnas por etapa, el flujo del bot con su camino principal en línea, las etapas del setter con sus pasos y el pie «Si no contesta» ([Lienzo.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Lienzo.jsx), [modelo.js](../../frontend/src/pages/inbox/embudos/lienzo/modelo.js)).
+- Panel lateral con los editores de la Guía y de los seguimientos, y las palabras del disparador ([Inspector.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Inspector.jsx)).
+- «Revisar / Publicar» con los chequeos del flujo y los cambios de la Guía, e historial de versiones y propuestas ([revision.py](../../app/automatizaciones/revision.py), [api_lienzo.py](../../app/automatizaciones/api_lienzo.py)).
+- Macroetapas guardadas en el embudo: `aut_embudos.grupos` ([embudos.py](../../app/automatizaciones/embudos.py), migración `e1a3c5b7d9f2`).

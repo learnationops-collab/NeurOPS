@@ -57,6 +57,56 @@ def fases_de(embudo):
     return list(embudo.fases or [])
 
 
+# Las macroetapas de Conversión mientras nadie las cambie (ADR-W299).
+GRUPOS_CONVERSION = [
+    {'id': 'apertura', 'nombre': 'Apertura', 'fases': ['apertura']},
+    {'id': 'dolor', 'nombre': 'Dolor', 'fases': ['conexion', 'dolor', 'consecuencia']},
+    {'id': 'preagenda', 'nombre': 'Preagenda', 'fases': ['compromiso', 'propuesta']},
+    {'id': 'agenda', 'nombre': 'Agenda', 'fases': ['link', 'confirmacion']},
+]
+MAX_GRUPOS = 8
+
+
+def grupos_de(embudo):
+    """[{id, nombre, fases}] que cubren todas las fases, en orden. Una fase nueva que no está en ningún grupo
+    cae en el grupo de la fase anterior (o en el primero)."""
+    ids = [f['id'] for f in fases_de(embudo)]
+    guardados = (embudo.grupos if embudo is not None else None) or (
+        GRUPOS_CONVERSION if es_conversion(embudo) else [{'id': 'todo', 'nombre': embudo.nombre, 'fases': ids}])
+    de = {f: g['id'] for g in guardados for f in g.get('fases') or [] if f in ids}
+    salida = [{'id': g['id'], 'nombre': g['nombre'], 'fases': []} for g in guardados]
+    por_id = {g['id']: g for g in salida}
+    anterior = salida[0]['id']
+    for f in ids:
+        anterior = de.get(f, anterior)
+        por_id[anterior]['fases'].append(f)
+    return [g for g in salida if g['fases']]
+
+
+def _validar_grupos(embudo, lista):
+    """Los grupos tienen que cubrir las fases seguidas y en orden: cada uno es un tramo del embudo."""
+    if not isinstance(lista, list) or not lista or len(lista) > MAX_GRUPOS:
+        raise EmbudoInvalido(f'Las macroetapas tienen que ser entre 1 y {MAX_GRUPOS}')
+    ids = [f['id'] for f in fases_de(embudo)]
+    salida, en_orden, vistos = [], [], set()
+    for g in lista:
+        nombre = str((g or {}).get('nombre') or '').strip()[:40]
+        if not nombre:
+            raise EmbudoInvalido('Hay una macroetapa sin nombre')
+        gid = _slug(g.get('id') or nombre, 20) or f'grupo-{len(salida) + 1}'
+        if gid in vistos:
+            gid = f'{gid[:16]}-{len(salida) + 1}'
+        vistos.add(gid)
+        fases_g = [f for f in (g.get('fases') or []) if f in ids]
+        if not fases_g:
+            raise EmbudoInvalido(f'La macroetapa «{nombre}» no tiene etapas')
+        en_orden += fases_g
+        salida.append({'id': gid, 'nombre': nombre, 'fases': fases_g})
+    if en_orden != ids:
+        raise EmbudoInvalido('Las macroetapas tienen que tomar todas las etapas, una vez y en orden')
+    return salida
+
+
 def ids_de(embudo):
     """Las fases que valen en el embudo, salidas incluidas."""
     return tuple(f['id'] for f in fases_de(embudo)) + fases.SALIDAS
@@ -162,6 +212,8 @@ def actualizar(embudo, datos, puede_activar):
         embudo.fases = _validar_fases(datos['fases'])
     if 'variables' in datos:
         embudo.variables = _variables(datos['variables'])
+    if 'grupos' in datos:
+        embudo.grupos = _validar_grupos(embudo, datos['grupos'])
     if 'seguimientos_activos' in datos:
         if not puede_activar:
             raise PermissionError('Prender o apagar los seguimientos automáticos lo hace la dirección comercial')
@@ -173,7 +225,8 @@ def actualizar(embudo, datos, puede_activar):
 
 def resumen(embudo, leads=None):
     return {'id': embudo.slug, 'pk': None if es_conversion(embudo) else embudo.id, 'nombre': embudo.nombre, 'descripcion': embudo.descripcion,
-            'conversion': es_conversion(embudo), 'fases': fases_de(embudo), 'variables': embudo.variables or {},
+            'conversion': es_conversion(embudo), 'fases': fases_de(embudo), 'grupos': grupos_de(embudo),
+            'variables': embudo.variables or {},
             'seguimientos_activos': bool(embudo.seguimientos_activos),
             'seguimientos_desde': embudo.seguimientos_desde.isoformat() + 'Z' if embudo.seguimientos_desde else None,
             'leads': leads}

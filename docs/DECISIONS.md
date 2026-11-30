@@ -2699,3 +2699,18 @@
   - En la Academia: Work responde y arma el plan de sus Investigaciones con Potente (Opus 5.5); topes de Work del doble (mes US$ 40, persona US$ 16, conversación US$ 1). Una Investigación sin plan sigue como Pregunta con todas las herramientas.
 - **Qué se pierde:** cada respuesta de Work cuesta unas 2 veces lo de Equilibrado; el presupuesto global del equipo (US$ 60) no cambió, y desde su 80 % todo vuelve a Rápido.
 - **Consecuencias:** sin migración. Paridad en `docs/MODELO/LEARNITO.md` §8 (potencia y topes por sistema).
+
+## ADR-W301 · Editor de flujos por macroetapas: primera entrega (implementa ADR-W299)
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox › Embudos (`app/automatizaciones/embudos.py`, `revision.py`, `api_lienzo.py`; `frontend/src/pages/inbox/embudos/Embudos.jsx`, `embudos/lienzo/`) · **Estado:** implementado. Implementa la primera entrega de ADR-W299.
+- **Contexto:** ADR-W299 dejó el diseño. La primera entrega es el editor, la revisión antes de publicar y el historial. La agenda automática, los eventos especiales, agregar etapas y Learnito quedan para después.
+- **Decisión:**
+  - **Macroetapas:** `aut_embudos.grupos` (`[{id, nombre, fases}]`). Vacío, Conversión usa Apertura / Dolor (Conexión, Dolor, Consecuencia) / Preagenda (Compromiso, Propuesta) / Agenda (Link, Confirmación); los demás embudos, un solo grupo. Se cambian por `PUT /embudos/<slug>` y tienen que tomar todas las fases, una vez y en orden.
+  - **Lienzo:** la sección Embudos pasa a ser un lienzo. Tiene una banda por macroetapa y una columna por etapa. La etapa donde arranca el bot se abre en el disparador y los pasos del flujo elegido; el camino principal va en una línea. Después vienen las etapas del setter con sus pasos de la Guía y el pie «Si no contesta».
+  - **Disparador:** una sola caja con las palabras de las campañas vigentes que apuntan al flujo. Se agregan y se sacan desde el panel.
+  - **Barra:** un desplegable «Ver» (todo o una macroetapa: muestra solo esas columnas) y «Resaltar» (bot, setter, con seguimiento).
+  - **Panel lateral:** usa los editores de siempre, la Guía y los seguimientos. Un paso del bot abre sus textos o el flujo entero; el setter propone, como antes.
+  - **Revisión antes de publicar:** `GET /flujos/<id>/revision` revisa que se pueda publicar, que haya por dónde entrar, que las palabras no choquen, que cada respuesta tenga adónde seguir, que todos los pasos tengan cómo llegar y que las variables existan. Junto con eso muestra lo que cambió en la Guía.
+  - **Historial:** `GET /flujos/<id>/versiones` trae las versiones y propuestas del flujo; el de la Guía se abre desde ahí.
+  - **Lista de flujos:** la vista «Flujos» sigue para crear, pausar o clonar flujos.
+- **Qué se pierde:** el mapa de fases de arriba (`MapaFases.jsx`, borrado): el lienzo lo reemplaza. Mover cajas a mano dentro del lienzo: se ubican solas.
+- **Consecuencias:** migración `e1a3c5b7d9f2`, solo agrega la columna. Los canales (mensaje directo, historia o comentario) y la respuesta pública al comentario siguen como hoy: no se configuran desde el lienzo todavía.

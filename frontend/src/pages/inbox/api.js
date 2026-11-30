@@ -14,6 +14,9 @@ export const inboxApi = {
     pausarFlujo: (id) => api.post(`/inbox/flujos/${id}/pausar`).then(datos),
     activarFlujo: (id) => api.post(`/inbox/flujos/${id}/activar`).then(datos),
     borrarFlujo: (id) => api.delete(`/inbox/flujos/${id}`),
+    // Editor por macroetapas (app/automatizaciones/api_lienzo.py, ADR-W299): chequeos de «Publicar» e historial.
+    revisionFlujo: (id) => api.get(`/inbox/flujos/${id}/revision`).then(datos),
+    versionesFlujo: (id) => api.get(`/inbox/flujos/${id}/versiones`).then(datos),
     // Solo los textos de la versión publicada (app/automatizaciones/api_mensajes.py)
     mensajesFlujo: (id) => api.get(`/inbox/flujos/${id}/mensajes`).then(datos),
     guardarMensajes: (id, cambios) => api.put(`/inbox/flujos/${id}/mensajes`, { cambios }).then(datos),
