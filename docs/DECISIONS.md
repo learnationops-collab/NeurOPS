@@ -2670,3 +2670,23 @@
 - **Decisión:** en «Agendas generadas», si la fila del setter no cerró y la persona tiene una llamada posterior sin setter (workshop, VSL, landing, directa) con venta o seña, creada hasta 60 días después (`REAGENDA_DIAS`, la misma vuelta del lead de ADR-W115), la fila toma el resultado de esa llamada: cuenta en asistieron, ventas y cierre. La agenda sigue siendo la del setter y `cierre_en` dice en qué llamada compró. Una llamada posterior de otro setter no entra: esa venta ya le cuenta a quien la generó.
 - **Qué se pierde:** la misma venta cuenta en el tablero del setter y en la fuente de la agenda que cerró (Workshop, en Marketing), así que los dos tableros no se pueden sumar entre sí. El show up del setter incluye una asistencia a una llamada que él no reservó.
 - **Consecuencias:** sin migración. De julio a noviembre de 2026 cambia una sola fila: Paula en noviembre pasa de 1 a 2 ventas, de 16 a 17 asistieron, show up de 47,1% a 50,0% y cierre de 6,2% a 11,8%; el equipo, de 5 a 6 ventas. Lo leen todas las pantallas que usan `generadas` (Analizar, Variabilidad, Revisar, Segmentos, reporte del día). Queda abierto, aparte: Ingresos por fuente compara la hora local del pago con la hora UTC de la agenda, y por eso le dio este cobro a Paula; con las dos en el mismo reloj se lo daría al workshop.
+
+## ADR-W299 · Editor de flujos nuevo: lienzo por macroetapas, de la palabra clave a la llamada
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox › Flujos (mockup `docs/mockups/flujos-v2/`) · **Estado:** propuesta. Proyecto P204 de Leadership («Embudos que configuran los setters»).
+- **Contexto:** hoy el flujo del bot (grafo de `AutFlujo`), la guía del setter y los seguimientos de cada fase (`guia_setting_versiones`) se editan en pantallas distintas. Los setters no ven el proceso entero, cada campaña aparece como un disparador aparte, y una caja se repite por cada saludo o recurso. El objetivo de P204 es que los setters cambien tiempos, textos y disparadores sin ayuda.
+- **Decisión:** una sola pantalla, con columnas por etapa agrupadas en macroetapas: Apertura; Dolor (Conexión, Dolor, Consecuencia); Preagenda (Compromiso, Propuesta); Agenda (Link, Confirmación, Llamada).
+  - **Disparador:** uno solo, con las palabras activas de todas las campañas del flujo y los canales mensaje directo, respuesta a historia y comentario (con su respuesta pública). La campaña queda como variable (`{campaña}`, `{origen}`, `{palabra}`).
+  - **Seguimientos:** pasan a ser un pie estándar en cada caja que espera respuesta («Si no contesta»), con plantillas compartidas.
+  - **Eventos especiales:** cancelar, reprogramar, pagar y pedir que no le escriban viven fuera del camino. Cortan el flujo donde esté el lead.
+  - **Detección con Thalamus:** reservó, descalificado, no show y completada son salidas de cajas «Detecta en Thalamus».
+  - **Barra:** un desplegable con «Ver» (una macroetapa, que muestra solo esas columnas) y «Resaltar» (tipos de caja), más íconos para eventos, Learnito, historial y vista previa.
+  - **Antes de publicar:** una revisión avisa de la ventana de 24 h, variables fuera de lugar, palabras que chocan con otro flujo y cajas sin salida.
+  - **Fuente de cada parte:** la Apertura sale del grafo de cada flujo. Dolor, Preagenda y Agenda salen de la guía del embudo, que comparten todos los flujos que apuntan a él. No se fusionan las dos estructuras.
+  - **Aprobaciones:** siguen como están (`AutPropuesta`, `GuiaPropuesta`), y admin y setter ven la misma pantalla.
+  - **Etapas nuevas:** una etapa agregada aparece como columna nueva en el reporte de los setters.
+  - **Cruce chat ↔ agenda:** el link de agenda lleva un código del chat; sin él, se cruza por usuario de Instagram, como hoy.
+  - **Recordatorios de la llamada:** salen por WhatsApp con plantilla aprobada.
+  - **Learnito:** chat para consultar o editar el flujo (propone y se confirma) y respuesta por franja. En la franja solo se eligen las etapas y los horarios; qué responde lo define el equipo técnico.
+  - **Primera entrega:** editor, revisión e historial. Agenda automática y Learnito, después.
+- **Qué se pierde:** el editor de React Flow por posición libre: las cajas se ubican solas por etapa. Una etapa nueva deja columnas vacías en las semanas anteriores del reporte.
+- **Consecuencias:** las fases de Conversión, hoy fijas en `fases.py`, pasan a `aut_embudos.fases`. Hay que validarlo con Mario y Marlon (tarea T1554) antes de implementar (T1555 y T1556).

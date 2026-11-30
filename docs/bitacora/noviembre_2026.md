@@ -1458,3 +1458,6 @@
 ### 30/11/2026 · Setters: la venta en otra llamada cuenta para quien agendó (ADR-W298)
 - Si la persona que agendó un setter vuelve a agendar por otro lado (workshop, VSL, directa) y compra o deja seña ahí dentro de los 60 días, su fila en «Agendas generadas» toma ese resultado: suma en asistieron, ventas y cierre ([cierre_posterior.py](../../app/services/cierre_posterior.py), [comercial_agendas.py](../../app/services/comercial_agendas.py)).
 - De julio a noviembre cambia una sola fila, la de Tania Chavarro: Paula en noviembre pasa de 1 a 2 ventas, show up de 47,1% a 50,0% y cierre de 6,2% a 11,8%.
+
+### 30/11/2026 · Flujos: mockup del editor nuevo (ADR-W299, propuesta)
+- Mockup del editor de flujos con datos reales de producción: macroetapas, disparador único, seguimientos al pie de cada caja, eventos especiales, detección con Thalamus, revisión antes de publicar, historial, piezas compartidas y Learnito ([flujos-v2](../mockups/flujos-v2/index.html)).

@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujos · proceso completo · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020617; --text:#fff; --muted:rgba(255,255,255,.62); --faint:rgba(255,255,255,.42);
+  --b1:rgba(255,255,255,.08); --b2:rgba(255,255,255,.16); --inset:rgba(0,0,0,.34); --surf:rgba(255,255,255,.04);
+  --ok:#7DEAC0; --bad:#F5A99C; --warn:#F3D08A; --info:#93C5FD; --brand:#FF3FA4; --vio:#C4B5FD; --man:#B49CFF; --det:#5EEAD4;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,sans-serif;font-size:13px;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.t-xs{font-size:11px} .faint{color:var(--faint)} .mut{color:var(--muted)} .esp{flex:1}
+.var{color:var(--vio);font-weight:700}
+.btn{border:1px solid var(--b2);background:rgba(255,255,255,.08);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:800}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn--pri{background:var(--text);color:#020617;border-color:transparent}
+.btn--sm{padding:4px 10px;font-size:11px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--b2);color:var(--muted);white-space:nowrap}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.tabs{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:var(--inset);border:1px solid var(--b1)}
+.tabs button{border:0;background:none;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.tabs button.on{background:var(--text);color:#020617}
+
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--b1);background:#050a26}
+.top b{font-size:15px}
+.medio{position:relative;min-height:0}
+.lienzo{position:absolute;inset:0;overflow:hidden;background-color:#060b2c;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:24px 24px;cursor:grab}
+.lienzo.arr{cursor:grabbing}
+.mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.cables{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+svg.cables path{fill:none;stroke-width:2;transition:opacity .15s}
+svg.cables .eje{stroke:rgba(255,255,255,.55);stroke-width:3}
+svg.cables .rama{stroke:rgba(147,197,253,.5)}
+svg.cables .sin{stroke:rgba(243,208,138,.55);stroke-dasharray:5 5}
+svg.cables .dim{opacity:.12}
+svg.cables .on{stroke:var(--brand);opacity:1}
+
+/* Desplegables de la barra: etapa y filtro */
+.top{position:relative;z-index:6}
+.ddw{position:relative}
+.dd{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--b2);background:rgba(255,255,255,.05);border-radius:12px;padding:5px 11px;font-weight:800;font-size:12.5px}
+.dd:hover,.dd.on{border-color:rgba(255,255,255,.32)}
+.dd .n{font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.dd .cnt{background:var(--brand);color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px}
+.menu{position:absolute;top:calc(100% + 6px);left:0;min-width:270px;width:max-content;max-height:70vh;overflow:auto;background:#0a1038;border:1px solid var(--b2);border-radius:14px;padding:6px;box-shadow:0 20px 50px rgba(0,0,0,.5);display:grid;gap:2px}
+.menu .gr{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:8px 9px 3px}
+.it{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:6px 9px;text-align:left;font-size:12.5px;font-weight:600;width:100%}
+.it:hover{background:rgba(255,255,255,.06)}
+.it.on{background:rgba(255,255,255,.09)}
+.it .n{font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--c);width:48px}
+.it .q{margin-left:auto;padding-left:14px;white-space:nowrap;font-size:10.5px;color:var(--faint)}
+.it .ck{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--b2);display:grid;place-items:center;font-size:10px;flex:none}
+.it.on .ck{background:var(--text);color:#020617;border-color:transparent}
+.sep{width:1px;height:22px;background:var(--b1)}
+.zb{width:30px;height:30px;border-radius:9px;border:1px solid var(--b2);background:rgba(255,255,255,.05);font-weight:800}
+
+/* Columnas de etapa dentro del lienzo */
+.colfondo{position:absolute;top:-70px;border-radius:22px;background:rgba(255,255,255,.018);border:1px dashed rgba(255,255,255,.06)}
+.colcab{position:absolute;top:-60px;width:290px;white-space:nowrap;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.colcab span{display:block;font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--faint)}
+
+/* Cajas */
+.nodo{position:absolute;width:290px;border-radius:16px;background:#0e1440;border:1px solid var(--b2);box-shadow:0 10px 30px rgba(0,0,0,.35);user-select:none;cursor:pointer}
+.nodo:hover{border-color:rgba(255,255,255,.3)}
+.nodo.sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.nodo.nuevo{border:1.5px dashed var(--brand)}
+.nodo.apag{opacity:.25}
+.ncab{display:flex;align-items:center;gap:8px;padding:9px 11px 6px}
+.ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--c) 25%,transparent);flex:none}
+.ncab .tt{display:grid;line-height:1.2;min-width:0} .ncab .tt span{font-size:9.5px;color:var(--c);font-weight:800;text-transform:uppercase;letter-spacing:.06em} .ncab .tt b{font-size:12.5px}
+.ncuerpo{padding:0 11px 10px;display:grid;gap:5px}
+.blq{background:#1a2152;border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.4;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.paso{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:3px 2px}
+.atajo{font-family:ui-monospace,monospace;color:var(--man);font-weight:700;font-size:11.5px}
+.var-tabs{display:flex;gap:3px;flex-wrap:wrap}
+.var-tabs button{border:1px solid var(--b2);background:none;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.var-tabs button.on{background:var(--c);color:#020617;border-color:transparent}
+.salida{position:relative;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;padding:5px 9px;border-radius:9px;border:1px solid rgba(147,197,253,.4);color:var(--info);font-weight:700}
+.salida.eje{border-color:rgba(255,255,255,.5);color:var(--text)}
+.salida.sin{border-color:rgba(243,208,138,.45);color:var(--warn);font-weight:600}
+.salida .pct{font-size:10.5px;color:var(--faint);font-weight:600}
+.salida .pt{position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor}
+.stats{display:flex;gap:10px;font-size:10.5px;color:var(--faint);padding:6px 11px;border-top:1px solid var(--b1)}
+.stats b{color:var(--ok)}
+.seg{display:grid;grid-template-columns:42px 1fr;gap:6px;align-items:start;font-size:11.5px;padding:4px 2px}
+.seg b{color:var(--warn)}
+.sumarme{display:inline-block;margin-top:4px;border:1px solid var(--info);color:var(--info);border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:700}
+.marca{position:absolute;top:-9px;right:10px;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.marca--nuevo{background:var(--brand);color:#fff}
+.marca--off{background:var(--warn);color:#020617}
+/* Disparador: canales y palabras */
+.canales{display:flex;gap:4px;flex-wrap:wrap}
+.canal{border:1px solid var(--b2);background:none;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--faint)}
+.canal.on{border-color:rgba(125,234,192,.5);color:var(--ok);background:rgba(125,234,192,.08)}
+.canal sup{color:var(--brand);font-size:9px;font-weight:900;margin-left:2px}
+.kws{display:flex;flex-wrap:wrap;gap:4px}
+.kw{padding:2px 7px;border-radius:7px;background:#1a2152;font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.kw.mas{background:none;border:1px dashed var(--b2);color:var(--faint)}
+.kw button{border:0;background:none;color:var(--faint);padding:0 0 0 4px;font-size:10px}
+.mini{font-size:10.5px;font-weight:800;color:var(--muted)}
+/* Seguimiento: un paso estándar pegado al pie de cada caja que espera respuesta */
+.segpie{margin:0 11px 10px;border:1px dashed rgba(243,208,138,.45);border-radius:10px;padding:6px 8px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.segpie:hover{background:rgba(243,208,138,.07)}
+.segpie.off{border-color:rgba(255,255,255,.15)} .segpie.off .toque{opacity:.45}
+.segpie .t{font-size:10.5px;font-weight:800;color:var(--warn);margin-right:2px}
+.toque{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:rgba(243,208,138,.12);color:var(--warn);white-space:nowrap}
+.toque.auto{background:rgba(147,197,253,.12);color:var(--info)}
+.toque.setter{background:rgba(180,156,255,.12);color:var(--man)}
+.segpie .fl{color:var(--faint);font-size:10px}
+.plant{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--faint);white-space:nowrap}
+.plant.off{color:var(--warn)} .plant+.plant{margin-left:6px}
+.fila{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:start;padding:10px;border-radius:12px;background:var(--surf);border:1px solid var(--b1)}
+.fila input,.fila select{width:100%;background:var(--inset);border:1px solid var(--b2);border-radius:9px;padding:6px 8px}
+.sw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.sw i{width:30px;height:17px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;flex:none}
+.sw i::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on i{background:var(--ok)} .sw.on i::after{left:15px}
+
+/* Íconos de línea (estilo Lucide), nada de emojis en la interfaz */
+.ic{width:1.05em;height:1.05em;flex:none;vertical-align:-.17em;display:inline-block}
+.ico .ic{width:14px;height:14px}
+.ccon{display:inline-flex;align-items:center;gap:5px}
+/* Etapas: la cabecera se toca para editarla; al final, una columna para agregar */
+.colcab{cursor:pointer;border-radius:8px;padding:2px 4px;margin-left:-4px}
+.colcab:hover{background:rgba(255,255,255,.05)}
+.colcab .evb{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px;border-radius:999px;background:rgba(245,169,156,.14);color:var(--bad);font-size:9.5px;letter-spacing:0}
+.gband{position:absolute;top:-112px;height:36px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left}
+.gband:hover{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.gband b{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.gband span{font-size:11px;color:var(--faint);font-weight:600}
+.gband .comp{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--b2);border-radius:999px;padding:2px 9px}
+.gband .comp:hover{border-color:rgba(255,255,255,.4)}
+.gband .comp.propia{background:none;color:var(--faint);font-weight:600}
+/* Avisos de la revisión */
+.alerta{position:absolute;top:-9px;left:10px;display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 7px;background:var(--warn);color:#020617}
+.alerta.err{background:var(--bad)}
+.alerta-b{display:inline-flex;align-items:center;gap:3px;background:var(--warn);color:#020617;border-radius:999px;padding:0 6px;font-size:10.5px;margin-right:2px}
+.alerta-b.err{background:var(--bad)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ok);padding:6px 2px 2px}
+.chk b{color:var(--text);font-weight:700} .chk .q{margin-left:auto;font-weight:800}
+.chk.av{color:var(--warn)} .chk.err{color:var(--bad)}
+.probl{border:1px solid var(--b1);background:var(--surf);border-radius:10px;padding:7px 10px;text-align:left;font-size:11.5px;line-height:1.4;margin-left:22px}
+.probl:hover{border-color:rgba(255,255,255,.3)}
+/* Learnito */
+.dd.lito{color:var(--brand);border-color:rgba(255,63,164,.4)}
+.litopie{margin:0 11px 10px;display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--brand);border:1px dashed rgba(255,63,164,.45);border-radius:10px;padding:5px 8px}
+.litopie:hover{background:rgba(255,63,164,.07)}
+.lchat{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:2px}
+.lm{display:grid;gap:7px;padding:9px 11px;border-radius:14px;font-size:12.5px;line-height:1.45;max-width:92%}
+.lm.yo{justify-self:end;background:rgba(255,255,255,.1);border-bottom-right-radius:4px}
+.lm.lito{justify-self:start;background:rgba(255,63,164,.08);border:1px solid rgba(255,63,164,.25);border-bottom-left-radius:4px}
+.dif{display:grid;gap:3px;padding:8px 10px;border-radius:10px;background:var(--inset);font-size:12px}
+.dif s{color:var(--faint)}
+.ib{position:relative;width:36px;height:36px;border-radius:11px;border:1px solid var(--b2);background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:16px}
+.ib:hover,.ib.on{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.ib .nb{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:999px;background:#1a2152;border:1px solid var(--b2);font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.ib .nb.warn{background:var(--warn);color:#020617;border-color:transparent}
+.dd,.btn{white-space:nowrap}
+.velo{position:absolute;inset:0;z-index:8;background:rgba(2,6,23,.6);display:grid;place-items:center}
+.modal{width:min(620px,92vw);height:min(78vh,720px);border-radius:20px;overflow:hidden;border:1px solid var(--b2);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal .panel{position:static;width:auto;height:100%;border:0;box-shadow:none}
+.modal .lchat{max-height:none}
+.colnueva{position:absolute;top:-60px;width:290px;height:200px;border:1.5px dashed var(--b2);border-radius:18px;display:grid;place-items:center;color:var(--faint);font-weight:800;background:none}
+.colnueva:hover{border-color:rgba(255,255,255,.35);color:var(--text)}
+/* Eventos especiales: interrumpen el flujo donde esté el lead; viven fuera del camino */
+.evcard{display:grid;gap:7px;padding:11px 12px;border-radius:14px;background:var(--surf);border:1px solid var(--b1);text-align:left;width:100%}
+.evcard:hover{border-color:rgba(255,255,255,.28)}
+.evcard .cab{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+.evcard .cab .ico{--c:var(--bad)}
+.acc{display:flex;gap:7px;align-items:flex-start;font-size:12px;color:var(--muted)}
+.acc .ic{margin-top:2px;color:var(--text)}
+.leyenda{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;gap:10px;align-items:center;background:rgba(4,8,34,.92);border:1px solid var(--b2);border-radius:12px;padding:7px 11px;font-size:11px;color:var(--muted)}
+.leyenda i{display:inline-block;width:18px;height:0;border-top:3px solid rgba(255,255,255,.55);vertical-align:middle;margin-right:4px}
+.leyenda i.r{border-top:2px solid rgba(147,197,253,.6)} .leyenda i.s{border-top:2px dashed rgba(243,208,138,.7)}
+.leyenda u{display:inline-block;width:14px;height:10px;border:1.5px dashed var(--brand);border-radius:3px;vertical-align:middle;margin-right:4px;text-decoration:none}
+
+.panel{position:absolute;right:0;top:0;bottom:0;width:390px;background:#070c30;border-left:1px solid var(--b2);z-index:4;display:grid;grid-template-rows:auto 1fr;box-shadow:-20px 0 40px rgba(0,0,0,.35)}
+.pcab{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--b1)}
+.pcuerpo{overflow:auto;padding:14px 16px;display:grid;gap:10px;align-content:start}
+label.l{font-size:11px;font-weight:800;color:var(--muted)}
+.campo{width:100%;background:var(--inset);border:1px solid var(--b2);border-radius:12px;padding:9px 11px;resize:vertical;min-height:70px}
+.nota{font-size:11.5px;color:var(--faint);line-height:1.45}
+.aviso{padding:9px 12px;border-radius:12px;font-size:12px;background:rgba(180,156,255,.08);border:1px solid rgba(180,156,255,.3);color:var(--man)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top" id="top"></div>
+  <div class="medio">
+    <div class="lienzo" id="lienzo"><div class="mundo" id="mundo"><svg class="cables" id="cables" width="1" height="1"></svg><div id="nodos"></div></div></div>
+    <div id="panel"></div>
+    <div id="modal"></div>
+  </div>
+</div>
+<script>
+// ===================================================================================================
+// Mejoras propuestas: avisos antes de publicar, permisos con aprobación, macroetapas compartidas
+// y Learnito (chat para consultar o editar el flujo, y respuesta limitada de madrugada).
+// Este bloque se carga antes que el principal: sus funciones usan los datos de abajo al llamarse.
+// ===================================================================================================
+// Flujos que comparten las macroetapas del setter: cada uno tiene su Apertura y enchufa las mismas piezas.
+const FLUJOS = [
+  {id: 'lm', n: 'Lead Magnet', q: '376 en 7 d'},
+  {id: 'ds', n: 'Direct Sale', q: '46 en 7 d'},
+  {id: 'plan', n: 'Orgánico · Historia PLAN', q: '3 en 7 d'},
+];
+// Palabras de otros flujos, para avisar si una nueva choca (datos reales de producción).
+const OTRAS = {APUNTES: 'Direct Sale', BOTELLA: 'Direct Sale', PLAN: 'Orgánico · Historia PLAN', 'QUIERO PLAN': 'Orgánico · Historia PLAN', 'MI PLAN': 'Orgánico · Historia PLAN'};
+const SOLO_AGENDA = ['hora_llamada', 'link_llamada', 'closer', 'fecha_llamada', 'link_reagenda'];
+const clave = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim();
+// Historial: lo publicado y lo que espera aprobación.
+const HIST = [
+  {id: 'p1', quien: 'Elias', rol: 'setter', cuando: 'hoy 11:20', tipo: 'estructura', estado: 'pendiente',
+    txt: 'Agrega la caja «¿Tenés presupuesto?» en Preagenda, antes de Propuesta.'},
+  {id: 'v10', quien: 'Paula', rol: 'setter', cuando: 'ayer 18:05', tipo: 'textos', estado: 'publicada',
+    txt: 'Perfil · Paula: «Buenassss, como vas?» → «Buenassss, cómo vas?»'},
+  {id: 'v9', quien: 'Santi', rol: 'operador', cuando: '28/11', tipo: 'estructura', estado: 'publicada',
+    txt: 'El saludo de cada setter pasa a ser una caja con variantes.'},
+];
+
+// Revisión antes de publicar. Cada chequeo: [título, lista de problemas {id, niv, t}].
+function revisar() {
+  const textos = (n) => [...(n.bl || []), ...Object.values(n.variantes || {})].join(' ');
+  const entran = new Set(NODOS.flatMap((n) => (n.sal || []).map(([, d]) => d)));
+  return [
+    ['Cajas sin salida', NODOS.filter((n) => !(n.sal || []).length && n.k !== 'fin').map((n) => ({id: n.id, niv: 'aviso', t: 'No tiene salida: el lead se queda acá hasta que el setter lo mueva a mano.'}))],
+    ['Ventana de 24 h de Instagram', NODOS.filter((n) => n.reloj === 'llamada').map((n) => ({id: n.id, niv: 'aviso',
+      t: 'Sale según la hora de la llamada, no según la última respuesta del lead. Si agendó con más de 1 día de anticipación, Instagram no deja mandarlo.', fix: 'Mandarlo por WhatsApp'}))],
+    ['Variables disponibles en cada etapa', NODOS.filter((n) => COLS[n.col].g !== 'agenda' && SOLO_AGENDA.some((v) => textos(n).includes('{' + v + '}'))).map((n) => ({id: n.id, niv: 'error', t: 'Usa una variable de la agenda antes de que haya agenda.'}))],
+    ['Seguimientos del bot dentro de las 24 h', NODOS.filter((n) => n.seg && CAD[n.seg].s.some(([h, q]) => q === 'auto' && h > 23.5)).map((n) => ({id: n.id, niv: 'error', t: 'Un toque del bot sale después de las 24 h.'}))],
+    ['Palabras clave sin choque con otros flujos', PALABRAS.filter(([p]) => OTRAS[clave(p)]).map(([p]) => ({id: 'ini', niv: 'error', t: `${p} ya la usa ${OTRAS[clave(p)]}.`}))],
+    ['Todas las cajas tienen cómo llegar', NODOS.filter((n) => n.k !== 'inicio' && !entran.has(n.id)).map((n) => ({id: n.id, niv: 'aviso', t: 'Ninguna caja lleva hasta acá.'}))],
+  ];
+}
+const problemas = () => revisar().flatMap(([, l]) => l);
+const problemasDe = (id) => problemas().filter((p) => p.id === id);
+function avisosHtml(id) {
+  return problemasDe(id).map((p) => `<div class="aviso ccon" style="align-items:flex-start;${p.niv === 'error' ? 'color:var(--bad);border-color:rgba(245,169,156,.4);background:rgba(245,169,156,.08)' : 'color:var(--warn);border-color:rgba(243,208,138,.4);background:rgba(243,208,138,.07)'}">${ic('alert')}<span>${esc(p.t)}${p.fix ? `<br><button class="btn btn--sm" style="margin-top:6px">${esc(p.fix)}</button>` : ''}</span></div>`).join('');
+}
+function marcaAviso(n) {
+  const l = problemasDe(n.id);
+  if (!l.length) return '';
+  return `<span class="alerta${l.some((p) => p.niv === 'error') ? ' err' : ''}" title="${esc(l.map((p) => p.t).join(' · '))}">${ic('alert')}${l.length}</span>`;
+}
+
+function panelRevision() {
+  const r = revisar(), errores = problemas().filter((p) => p.niv === 'error').length;
+  const setter = st.rol === 'setter';
+  let h = r.map(([t, l]) => `<div class="chk${l.length ? (l.some((p) => p.niv === 'error') ? ' err' : ' av') : ''}">${ic(l.length ? 'alert' : 'check')}<b>${t}</b><span class="q">${l.length || ''}</span></div>`
+    + l.map((p) => `<button class="probl" data-irnodo="${p.id}"><span class="mut">${esc(N(p.id).nombre)}</span> · ${esc(p.t)}</button>`).join('')).join('');
+  h += errores ? `<div class="aviso" style="color:var(--bad);border-color:rgba(245,169,156,.4)">Hay ${errores} error${errores > 1 ? 'es' : ''}: no se puede publicar hasta arreglarlo.</div>`
+    : '<div class="nota">Los avisos no frenan: se puede publicar igual.</div>';
+  if (setter) h += '<div class="aviso" style="color:var(--text)">Como setter: los cambios de textos, horas y palabras se publican ya. Lo que cambie la estructura va como propuesta a admin, operador o dirección comercial.</div>';
+  h += `<button class="btn btn--pri" style="justify-self:start;${errores ? 'opacity:.4' : ''}">${setter ? 'Publicar textos' : 'Publicar'}</button>`;
+  return ['check', 'Antes de publicar', errores ? 'var(--bad)' : 'var(--ok)', 'Revisión', h];
+}
+function panelHistorial() {
+  const admin = st.rol !== 'setter';
+  const h = '<div class="nota">Textos, horas y palabras los publica cualquiera. Agregar, borrar o reconectar cajas y etapas queda como propuesta hasta que lo apruebe admin, operador o dirección comercial.</div>'
+    + HIST.map((v) => `<div class="evcard"><span class="cab">${ic(v.tipo === 'textos' ? 'com' : 'layers')}${v.estado === 'pendiente' ? 'Propuesta' : 'Versión ' + v.id.slice(1)}<span class="esp"></span>
+      <span class="chip" style="${v.estado === 'pendiente' ? 'color:var(--warn);border-color:rgba(243,208,138,.4)' : ''}">${v.estado === 'pendiente' ? 'espera aprobación' : v.tipo === 'textos' ? 'publicada directo' : 'aprobada'}</span></span>
+      <span class="t-xs faint">${esc(v.quien)} (${v.rol}) · ${esc(v.cuando)} · ${v.tipo}</span><span style="font-size:12px">${esc(v.txt)}</span>
+      ${v.estado === 'pendiente' ? (admin ? `<span style="display:flex;gap:6px"><button class="btn btn--sm ccon" data-aprobar="${v.id}" style="color:var(--ok)">${ic('check')}Aprobar</button><button class="btn btn--sm ccon" data-aprobar="${v.id}|no" style="color:var(--bad)">${ic('x')}Rechazar</button></span>` : '<span class="t-xs faint">La aprueba admin, operador o dirección comercial.</span>') : '<button class="btn btn--sm" style="justify-self:start">Volver a esta versión</button>'}</div>`).join('');
+  return ['hist', 'Cambios', 'var(--info)', 'Historial', h];
+}
+// Pieza compartida: una macroetapa que usan varios flujos.
+function panelPieza(gid) {
+  const g = G(gid), otros = FLUJOS.filter((f) => g.comp.includes(f.id));
+  const h = `<div class="aviso" style="color:var(--text)">«${esc(g.n)}» es la misma en ${otros.length} flujos. Un cambio acá les llega a todos.</div>
+    ${otros.map((f) => `<div class="evcard"><span class="cab">${ic('zap')}${esc(f.n)}<span class="esp"></span><span class="chip">${esc(f.q)}</span></span><span class="t-xs faint">${f.id === 'lm' ? 'Este flujo' : 'Su Apertura es propia; desde Dolor usa estas piezas'}</span></div>`).join('')}
+    <label class="l">Etapas de la pieza</label><span class="mut">${esc(etapasDe(gid))}</span>
+    <button class="btn btn--sm ccon" style="justify-self:start">${ic('layers')}Separar para este flujo</button>
+    <div class="nota">Separar hace una copia solo para Lead Magnet: lo que cambies después no les llega a los otros. Sirve para probar algo sin tocar los demás.</div>`;
+  return ['layers', 'Pieza compartida', TRAMO[g.tramo][1], g.n, h];
+}
+function menuFlujo() {
+  return FLUJOS.map((f) => `<button class="it${f.id === 'lm' ? ' on' : ''}">${ic('zap')}${esc(f.n)}<span class="q">${esc(f.q)}</span></button>`).join('')
+    + `<button class="it" style="color:var(--muted);border-top:1px solid var(--b1);border-radius:0 0 9px 9px;margin-top:4px">${ic('plus')}Nuevo flujo: su Apertura + las piezas compartidas</button>`;
+}
+
+// --- Learnito ----------------------------------------------------------------------------------
+// Chat sobre el flujo: consulta o edita en lenguaje natural; cada edición se muestra antes y después y se aplica con un toque.
+const LITO = [
+  ['yo', '¿Qué le llega a un lead que cancela la llamada?'],
+  ['lito', 'Lo maneja el evento especial «Canceló la llamada» (en Confirmación y Llamada): le manda el link para reagendar, corta los recordatorios y lo vuelve a la etapa Link.', {ver: 'cancelo'}],
+  ['yo', 'Cambiá el recordatorio de 24 h: que también diga que si no puede avise para pasarla a otro día'],
+  ['lito', 'Te propongo este cambio en «Recordatorio 24 h» (Agenda › Confirmación):', {cambio: {id: 'co2',
+    antes: 'Mañana a las {hora_llamada} tenemos la llamada, me confirmás?',
+    despues: 'Mañana a las {hora_llamada} tenemos la llamada, me confirmás? Si no llegás, avisame y la pasamos a otro día 🙌'}}],
+];
+// Learnito por franja: qué hace lo definimos nosotros; acá solo se elige en qué etapas y en qué franjas horarias.
+const NOCHE = {on: true, franjas: [['00:00', '08:00']], etapas: new Set(['conexion', 'dolor', 'consecuencia'])};
+const franjasTxt = () => NOCHE.franjas.map(([a, b]) => `${a}–${b}`).join(' · ');
+const litoEn = (n) => NOCHE.on && n.k === 'setter' && NOCHE.etapas.has(etapaDe(n));
+const litoPie = (n) => litoEn(n) ? `<div class="litopie" data-lito="noche">${ic('spark')}Learnito responde ${franjasTxt()}</div>` : '';
+function panelLito() {
+  const tabs = `<span class="tabs" style="justify-self:start">${[['chat', 'Chat'], ['noche', 'Por franja']].map(([k, t]) => `<button data-lito="${k}" class="${st.lito === k ? 'on' : ''}">${t}</button>`).join('')}</span>`;
+  if (st.lito === 'chat') {
+    const msgs = LITO.map(([q, t, x]) => `<div class="lm ${q}">${vars(t)}${x && x.cambio ? `<div class="dif"><span class="t-xs faint">Antes</span><s>${vars(x.cambio.antes)}</s><span class="t-xs faint">Después</span><span>${vars(x.cambio.despues)}</span></div>
+      <span style="display:flex;gap:6px;flex-wrap:wrap">${x.aplicado ? `<span class="ccon" style="color:var(--ok)">${ic('check')}Hecho: quedó en el borrador</span>` : `<button class="btn btn--sm ccon" data-litoaplicar="1">${ic('check')}Confirmar</button><button class="btn btn--sm">Descartar</button>`}<button class="btn btn--sm" data-irnodo="${x.cambio.id}">Ver en el lienzo</button></span>` : ''}${x && x.ver ? `<button class="btn btn--sm" data-evsel="${x.ver}" style="justify-self:start">Ver el evento</button>` : ''}</div>`).join('');
+    const h = `${tabs}<div class="nota">Preguntale por el flujo o pedile cambios. Lo que cambia queda en el borrador y pasa por la misma revisión antes de publicar.</div>
+      <div class="lchat">${msgs}</div><input class="campo" style="min-height:0" placeholder="Preguntá o pedí un cambio…" data-litoin="1">
+      <div class="kws">${['¿Dónde se cae más gente?', 'Apagá los seguimientos de Dolor', '¿Qué variables tengo en Agenda?'].map((x) => `<button class="kw" data-litosug="${esc(x)}" style="border:0;cursor:pointer">${esc(x)}</button>`).join('')}</div>`;
+    return ['spark', 'Learnito', 'var(--brand)', 'Consultar o editar el flujo', h];
+  }
+  const sw = (on, attr, txt) => `<button class="sw${on ? ' on' : ''}" ${attr} style="border:0;background:none;padding:0;justify-self:start;text-align:left"><i></i>${txt}</button>`;
+  const h = `${tabs}${sw(NOCHE.on, 'data-noche="on"', NOCHE.on ? 'Prendido en este flujo' : 'Apagado en este flujo')}
+    <label class="l">En qué etapas</label><div class="canales">${COLS.filter((c) => c.tramo === 'setter' && !c.sub).map((c) => `<button class="canal${NOCHE.etapas.has(c.id) ? ' on' : ''}" data-nochet="${c.id}">${esc(c.n)}</button>`).join('')}</div>
+    <label class="l">Franjas horarias (hora del lead)</label>
+    ${NOCHE.franjas.map(([d, h], i) => `<div style="display:flex;gap:8px;align-items:center"><input class="campo" style="min-height:0;width:90px" value="${d}"><span class="faint">a</span><input class="campo" style="min-height:0;width:90px" value="${h}"><button class="ib" data-franjaq="${i}" title="Quitar franja">${ic('x')}</button></div>`).join('')}
+    <button class="btn btn--sm ccon" data-franjamas="1" style="justify-self:start">${ic('plus')}Agregar franja</button>
+    <div class="aviso" style="color:var(--brand);border-color:rgba(255,63,164,.4)">Nuevo: hoy no existe.</div>`;
+  return ['spark', 'Learnito', 'var(--brand)', 'Respuesta por franja', h];
+}
+
+function abrirPanel(o) { Object.assign(st, {sel: null, etSel: null, ev: null, rev: false, hist: false, pieza: null, lito: null, menu: null}, o); barra(); dibujar(); panel(); }
+document.addEventListener('click', (e) => {
+  if (e.target.matches('[data-velo]')) { e.stopPropagation(); abrirPanel({}); return; }
+  const t = e.target.closest('[data-rev],[data-hist],[data-rol],[data-pieza],[data-irnodo],[data-aprobar],[data-lito],[data-litoaplicar],[data-noche],[data-nochet],[data-franjamas],[data-franjaq],[data-litosug]');
+  if (!t) return;
+  e.stopPropagation();
+  const d = t.dataset;
+  if (d.rev) abrirPanel({rev: true});
+  else if (d.hist) abrirPanel({hist: true});
+  else if (d.rol) { st.rol = d.rol; abrirPanel({}); }
+  else if (d.pieza) abrirPanel({pieza: d.pieza});
+  else if (d.lito) abrirPanel({lito: d.lito});
+  else if (d.irnodo) {
+    const n = N(d.irnodo), lito = st.lito;
+    st.fG = new Set();
+    abrirPanel({sel: n.id});
+    st.sel = n.id; dibujar();
+    st.px = 40 - n.x * st.z; st.py = 120 - n.y * st.z; vista(); cables();
+  }
+  else if (d.aprobar) { const [id, no] = d.aprobar.split('|'); const v = HIST.find((x) => x.id === id); if (no) HIST.splice(HIST.indexOf(v), 1); else { v.estado = 'publicada'; v.id = 'v11'; } barra(); panel(); }
+  else if (d.litoaplicar) { const x = LITO[3][2]; x.aplicado = true; N(x.cambio.id).bl = [x.cambio.despues]; dibujar(); panel(); }
+  else if (d.noche) { NOCHE.on = !NOCHE.on; dibujar(); panel(); }
+  else if (d.nochet) { NOCHE.etapas.has(d.nochet) ? NOCHE.etapas.delete(d.nochet) : NOCHE.etapas.add(d.nochet); dibujar(); panel(); }
+  else if (d.franjamas) { NOCHE.franjas.push(['13:00', '15:00']); dibujar(); panel(); }
+  else if (d.franjaq) { NOCHE.franjas.splice(+d.franjaq, 1); dibujar(); panel(); }
+  else if (d.litosug) { LITO.push(['yo', d.litosug], ['lito', '(En el mockup Learnito no responde: acá iría su respuesta.)']); panel(); }
+}, true);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.matches('[data-litoin]') || !e.target.value.trim()) return;
+  LITO.push(['yo', e.target.value.trim()], ['lito', '(En el mockup Learnito no responde: acá iría su respuesta.)']);
+  panel();
+});
+document.addEventListener('input', (e) => {
+  if (!e.target.matches('[data-palnueva]')) return;
+  const k = clave(e.target.value), out = document.getElementById('palAviso');
+  const dup = PALABRAS.find(([p]) => clave(p) === k);
+  out.innerHTML = !k ? '' : OTRAS[k] ? `<span style="color:var(--bad)">${ic('alert')} ${esc(e.target.value)} ya la usa ${esc(OTRAS[k])}: no se puede repetir en dos flujos.</span>`
+    : dup ? `<span style="color:var(--warn)">${ic('alert')} Ya está, como ${esc(dup[0])}.</span>` : `<span style="color:var(--ok)">${ic('check')} Libre.</span>`;
+});
+</script>
+<script>
+// ===================================================================================================
+// Embudo Conversión de punta a punta, con datos reales de producción (30/11):
+// flujo «Lead Magnet» v9 (métricas de 7 días), Guía del setter y seguimientos de cada etapa.
+// Lo marcado `nuevo` es lo que se propone automatizar y hoy no existe.
+// ===================================================================================================
+const TRAMO = {bot: ['Bot', 'var(--info)'], setter: ['Setter', 'var(--man)'], agenda: ['Agenda', 'var(--warn)']};
+// Íconos de línea (trazos de Lucide). ic('bot') devuelve el SVG.
+const IC = {
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  bot: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>',
+  ask: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  calok: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
+  calclock: '<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5M16 2v4M8 2v4M3 10h5"/><circle cx="16" cy="16" r="6"/><path d="M16 14v2l1 1"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/>',
+  radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34M4 6h.01M2.29 9.62A10 10 0 1 0 21.31 8.35M16.24 7.76A6 6 0 1 0 8.23 16.67M12 18h.01M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+  msg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+  reply: '<path d="m9 17-5-5 5-5M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  com: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  filter: '<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  play: '<path d="m6 3 14 9-14 9z"/>',
+  hist: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  xcirc: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  userx: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 8l5 5M22 8l-5 5"/>',
+  spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  undo: '<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  layers: '<path d="m12 2 10 5-10 5L2 7zM2 17l10 5 10-5M2 12l10 5 10-5"/>',
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const K = {
+  inicio: ['zap', 'Cuando…', 'var(--ok)'], bot: ['bot', 'Bot', 'var(--info)'], pregunta: ['ask', 'Pregunta del bot', 'var(--vio)'],
+  setter: ['user', 'Lo manda el setter', 'var(--man)'], evento: ['cal', 'Cuando pasa', 'var(--warn)'],
+  accion: ['sliders', 'Acción', 'var(--ok)'], fin: ['flag', 'Salida', 'var(--bad)'], detecta: ['radar', 'Detecta en Thalamus', 'var(--det)'],
+};
+const WS = ' El {workshop_fecha} voy a dar una clase gratuita sobre cómo pasar exámenes de residencia reteniendo más del 90% de lo que estudiás.';
+// Seguimientos («si no contesta»): un paso estándar. Cada toque: [horas, quién, texto del bot, recibieron en 7 d].
+// Las del bot ya corren hoy (eran cajas «Recordatorio»); las de las etapas del setter están apagadas.
+const CAD = {
+  examen: {n: 'Examen', on: true, s: [[1, 'auto', 'Buenass, aqui un breve mensajito por si se te paso responderme haha', 29]]},
+  clase: {n: 'Clase', on: true, s: [[6, 'auto', 'Buenass, estas por ahi??\nAvísame, porque dependiendo de esto puedo recomendarte mejores herramientas', 27]]},
+  apertura: {n: 'Apertura', s: [[4, 'setter'], [20, 'auto', 'Hola {nombre}! No estoy muy seguro de si tu perfil encaja con el programa, pero…' + WS]]},
+  conexion: {n: 'Conexión', s: [[4, 'setter'], [20, 'auto', '{nombre}, no estoy muy seguro de si tu perfil encaja con el programa, pero…' + WS]]},
+  calif: {n: 'Calificación', s: [[3, 'setter'], [12, 'setter'], [21, 'auto', '{nombre}, vi que estabas teniendo dificultades con tu preparación.' + WS]]},
+  propuesta: {n: 'Propuesta', s: [[3, 'setter'], [12, 'setter'], [21, 'auto', '{nombre}, por si no llegamos a hablar:' + WS + ' Si te sirve, sumate 👇'], [48, 'setter']]},
+  link: {n: 'No agendó', s: [[2, 'setter'], [21, 'auto', '{nombre}, por si no llegás a agendar:' + WS + ' Si te sirve, sumate 👇']]},
+  confirma: {n: 'No confirmó', nuevo: true, on: true, s: [[4, 'setter', '/findia · Te pudiste contactar con Darían para confirmar?']]},
+  noshow: {n: 'No vino', nuevo: true, on: true, s: [[3, 'setter'], [20, 'auto', '{nombre}, por si se te complicó: podés elegir otro horario acá 👇 {link_reagenda}']]},
+};
+// Disparador único: las palabras activas de todas las campañas que apuntan a este flujo (ordenadas por uso).
+// La campaña de la que vino queda como variable; no hay un disparador por campaña.
+const PALABRAS = [
+  ['RETENER', 'Lead Magnet | Gral', 'pago'], ['CEREBRO', 'Lead Magnet | Gral', 'pago'], ['GUARDIA', 'Lead Magnet | Gral', 'pago'], ['ENCHUFE', 'Lead Magnet | Gral', 'pago'], ['PRINCIPIO', 'Lead Magnet | Gral', 'pago'],
+  ['PROTOCOLO', 'Setting Funnel · ROAS MAX', 'pago'], ['ACCESO', 'Setting Funnel · ROAS MAX', 'pago'], ['TRÍADA', 'Setting Funnel · ROAS MAX', 'pago'], ['VACÍO', 'Setting Funnel · ROAS MAX', 'pago'],
+  ['DOCUMENTO 25', 'Setting Funnel · ROAS MAX', 'pago'], ['CURSO GRATUITO', 'Setting Funnel · ROAS MAX', 'pago'], ['APROBACIÓN', 'Setting Funnel · ROAS MAX', 'pago'], ['QUIERO APLICAR', 'Setting Funnel · ROAS MAX', 'pago'], ['GUÍA STEPS', 'Setting Funnel · ROAS MAX', 'pago'],
+  ['BICICLETA', 'Lead Magnet | US', 'pago'], ['MEMORY', 'Lead Magnet | US', 'pago'],
+  ['OBTENER GUÍA', 'LM Funnel · Obtener guía', 'pago'], ['GUÍA', 'LM Funnel · Obtener guía', 'pago'], ['GUÍA MÉXICO', 'LM Funnel · Obtener guía', 'pago'], ['GUÍA PANAMÁ', 'LM Funnel · Obtener guía', 'pago'], ['GUÍA CHILE', 'LM Funnel · Obtener guía', 'pago'], ['GUÍA ARGENTINA', 'LM Funnel · Obtener guía', 'pago'], ['CLASE 26', 'LM Funnel · Obtener guía', 'pago'],
+  ['GUÍA GRATIS', 'Winners Reels MX + PE', 'pago'], ['GUÍA PERÚ', 'Winners Reels MX + PE', 'pago'], ['GUÍA COLOMBIA', 'Winners Reels MX + PE', 'pago'], ['GUÍA MIR', 'Winners Reels MX + PE', 'pago'], ['APLICAR', 'Winners Reels MX + PE', 'pago'],
+  ['OBTENER ACCESO', 'Orgánico · Obtener acceso', 'organico'],
+];
+const CANALES = [['dm', 'msg', 'Mensaje directo'], ['hist', 'reply', 'Respuesta a historia'], ['com', 'com', 'Comentario']];
+// Eventos especiales: no son pasos del camino. Cortan el flujo donde esté el lead (en las etapas que digan) y hacen lo suyo.
+const EVENTOS = [
+  {id: 'cancelo', ic: 'xcirc', n: 'Canceló la llamada', de: 'Thalamus', etapas: ['confirmacion', 'llamada'], acc: [
+    ['msg', '{nombre}, vi que cancelaste la llamada. Si querés elegimos otro horario acá 👇\n{link_reagenda}'], ['pause', 'Corta los recordatorios'], ['undo', 'Vuelve a la etapa Link']]},
+  {id: 'reprog', ic: 'calclock', n: 'Reprogramó', de: 'Thalamus', etapas: ['confirmacion', 'llamada'], acc: [
+    ['clock', 'Rehace los recordatorios con la hora nueva'], ['msg', 'Listo {nombre}! Quedó para el {fecha_llamada} a las {hora_llamada}']]},
+  {id: 'pago', ic: 'card', n: 'Pagó', de: 'Ventas', etapas: null, acc: [['pause', 'Corta el bot y los seguimientos'], ['arrow', 'Sale del embudo: pasa a Cliente']]},
+  {id: 'baja', ic: 'ban', n: 'Pide que no le escriban más', de: 'Chat', etapas: null, acc: [['pause', 'Corta el bot y los seguimientos'], ['user', 'Avisa al setter']]},
+];
+const evDe = (etapa) => EVENTOS.filter((e) => e.etapas && e.etapas.includes(etapa));
+// Macroetapas: agrupan etapas. Se elige y se filtra por ellas; filtrar muestra solo esas columnas.
+const GRUPOS = [
+  {id: 'apertura', n: 'Apertura', tramo: 'bot'},
+  {id: 'dolor', n: 'Dolor', tramo: 'setter', comp: ['lm', 'ds', 'plan']},
+  {id: 'preagenda', n: 'Preagenda', tramo: 'setter', comp: ['lm', 'ds', 'plan']},
+  {id: 'agenda', n: 'Agenda', tramo: 'agenda', comp: ['lm', 'ds', 'plan']},
+];
+const G = (id) => GRUPOS.find((g) => g.id === id);
+const COLS = [
+  {id: 'entrada', g: 'apertura', n: 'Entrada', tramo: 'bot', q: '376 en 7 días'},
+  {id: 'apertura', g: 'apertura', n: 'Apertura', tramo: 'bot', q: 'bot · 2 caminos'},
+  {id: 'apertura2', g: 'apertura', n: 'Apertura', tramo: 'bot', q: 'pregunta + recurso', sub: true, et: 'apertura'},
+  {id: 'conexion', g: 'dolor', n: 'Conexión', tramo: 'setter', q: '5 pasos'},
+  {id: 'dolor', g: 'dolor', n: 'Dolor', tramo: 'setter', q: '5 pasos'},
+  {id: 'consecuencia', g: 'dolor', n: 'Consecuencia', tramo: 'setter', q: '1 paso'},
+  {id: 'compromiso', g: 'preagenda', n: 'Compromiso', tramo: 'setter', q: '1 paso'},
+  {id: 'propuesta', g: 'preagenda', n: 'Propuesta', tramo: 'setter', q: '3 pasos + bot'},
+  {id: 'link', g: 'agenda', n: 'Link', tramo: 'agenda', q: 'Thalamus + setter'},
+  {id: 'confirmacion', g: 'agenda', n: 'Confirmación', tramo: 'agenda', q: 'recordatorios'},
+  {id: 'llamada', g: 'agenda', n: 'Llamada', tramo: 'agenda', q: 'resultado en Thalamus'},
+];
+// Cada caja: col (columna), fila (0 = camino principal, 1.. debajo), y sus salidas: [etiqueta, destino, tipo, %].
+const NODOS = [
+  {id: 'ini', k: 'inicio', col: 0, fila: 0, nombre: 'Entra un mensaje', sal: [['Arranca', 'perfil', 'eje']], st: '376 entraron · 7 d'},
+  {id: 'perfil', k: 'pregunta', col: 1, fila: 0, nombre: 'Perfil', variantes: {
+    'Paula': 'Buenassss, como vas?\n\nEl recurso cambia completamente según tu situación, si no te mando la versión correcta, no te va a servir para nada\n\nDecime, sos un médico graduado, un estudiante o venis de otra carrera?',
+    'Elias': 'Buenassss,\n\nEl recurso cambia completamente según tu situación, si no te mando la versión correcta, no te va a servir para nada\n\nDecime, sos un médico graduado, un estudiante o venis de otra carrera?'},
+    nota: 'Una caja con el saludo de cada setter (hoy son una condición y dos cajas).',
+    sal: [['Médico graduado', 'examen', 'eje', '60%'], ['Otra carrera · Estudiante', 'sintoma', 'rama', '40%']], seg: 'apertura', st: '357 recibieron · 68% siguió'},
+  {id: 'examen', k: 'pregunta', col: 2, fila: 0, nombre: 'Examen', bl: ['Genial ya te lo mando 🙌', 'Antes, para qué examen te estás preparando: ENARM, MIR, STEP, EUNACOM, Universidades de Colombia o cuál?'],
+    sal: [['Responde → {examen}', 'cx', 'eje']], seg: 'examen', st: '178 recibieron'},
+  {id: 'sintoma', k: 'pregunta', col: 1, fila: 1, nombre: 'Síntoma', bl: ['Entiendo, para pasarte el recurso adecuado a tus síntomas actuales, qué punto te gustaría mejorar con más urgencia?'],
+    sal: [['Procrastinación · Retención · Puntaje', 'clase', 'rama', '100%']], st: '60 recibieron'},
+  {id: 'clase', k: 'pregunta', col: 2, fila: 2, nombre: 'Clase según el síntoma', variantes: {
+    'Procrastinación': 'Entiendo! Te paso por aca una clase donde explico como he ayudado a profesionales a solucionar este problema\nhttps://youtu.be/dB41AQ3wZJU\nVeo que tienes problemas con tu procrastinación… Vos estas buscando ayuda personalizada o simplemente recursos gratuitos?',
+    'Retención': 'Entiendo! Te paso por aca una clase donde explico como he ayudado a profesionales a solucionar este problema\nhttps://youtu.be/xGHBdIOGcgQ\nVeo que tienes problemas con tu retención… Vos estas buscando ayuda personalizada o simplemente recursos gratuitos?',
+    'Puntaje': 'Entiendo! Te paso por aca una clase donde explico como he ayudado a profesionales a solucionar este problema\nhttps://youtu.be/ey-aaRJwDS4\nVeo que tienes problemas con tu puntaje… Vos estas buscando ayuda personalizada o simplemente recursos gratuitos?'},
+    nota: 'Una caja con 3 variantes (hoy son 3 cajas iguales con distinto link).',
+    sal: [['Responde → {busca_solucion}', 'nl', 'rama']], seg: 'clase', st: '58 recibieron'},
+  {id: 'nl', k: 'fin', col: 3, fila: 1, nombre: 'No lead', bl: ['Busca solo recursos gratis → No lead (guía /nl-recurso)', 'Busca ayuda personalizada → sigue en Dolor con el setter'], sal: [['Busca ayuda', 'do', 'rama']]},
+
+  {id: 'cx', k: 'setter', col: 3, fila: 0, nombre: 'Conexión', pasos: [['fecha', 'Fecha del examen'], ['servicio', 'Servicio', 'solo si'], ['mir', 'MIR 2028', 'solo si'], ['metodo', 'Método'], ['puntaje', 'Puntaje', 'opcional']],
+    pre: '@user Pasa al setter que le tocó (Elias 60 · Paula 40)', sal: [['Contestó todo', 'do', 'eje']], seg: 'conexion'},
+  {id: 'do', k: 'setter', col: 4, fila: 0, nombre: 'Dolor', pasos: [['dificultades', 'Dificultades'], ['cero', 'Si está en cero', 'solo si'], ['profundizar', 'Profundizar'], ['invirtio', 'Ya invirtió', 'solo si'], ['tiempo', 'Tiempo']],
+    nota2: 'Si no menciona dificultad: etiqueta procrastinación, retención, concentración u organización.', sal: [['Siguiente', 'cs', 'eje']], seg: 'calif'},
+  {id: 'cs', k: 'setter', col: 5, fila: 0, nombre: 'Consecuencia', pasos: [['consecuencia', 'Consecuencia']], sal: [['Siguiente', 'cm', 'eje']], seg: 'calif'},
+  {id: 'cm', k: 'setter', col: 6, fila: 0, nombre: 'Compromiso', pasos: [['compromiso', 'Compromiso']], sal: [['Siguiente', 'pr', 'eje']], seg: 'calif'},
+  {id: 'pr', k: 'setter', col: 7, fila: 0, nombre: 'Propuesta de agenda', pasos: [['oferta', 'Primera parte'], ['ejemplo', 'Ejemplo de un médico', 'opcional'], ['cupo', 'Segunda parte: consultoría gratuita']],
+    sal: [['Responde «sí», «dale», «me interesa»', 'pr_si', 'rama']], seg: 'propuesta'},
+  {id: 'pr_si', k: 'bot', col: 7, fila: 1, nombre: 'Manda el link solo', nuevo: true, bl: ['Bien, acá te paso el link para que puedas agendar tu cupo\n{link_agenda}\nEs importante que agendes en un espacio que…'],
+    nota: 'Hoy lo manda el setter con /link.', sal: [['Fase → Link', 'li', 'rama']]},
+
+  {id: 'li', k: 'detecta', col: 8, fila: 0, nombre: 'Espera que agende', bl: ['Escucha la agenda del lead en Thalamus: nadie tiene que avisar con /agendo.'],
+    sal: [['@calok Reservó una llamada', 'co1', 'eje'], ['@ban El formulario lo descalificó', 'li_dq', 'rama'], ['@msg Dice que no tiene horarios', 'li_sh', 'rama']], seg: 'link'},
+  {id: 'li_sh', k: 'setter', col: 8, fila: 1, nombre: 'Sin horarios', pasos: [['sinhorario', 'No tiene horarios', 'solo si']]},
+  {id: 'li_dq', k: 'bot', col: 8, fila: 2, nombre: 'No califica', nuevo: true, bl: ['{nombre}, gracias por completar todo! Por lo que me contaste, hoy el programa no es lo que necesitás, pero te dejo esto que te va a servir:' + WS],
+    sal: [['@flag Fin · No califica', 'fin', 'rama']]},
+  {id: 'co1', k: 'bot', col: 9, fila: 0, nombre: 'Agendó', nuevo: true, bl: ['{nombre}, ahí vi que agendaste!\nA la brevedad mi equipo ya te va a escribir por WhatsApp para terminar de confirmar tu…'],
+    nota: 'Hoy es /agendo, a mano. {hora_llamada} y {closer} vienen de Thalamus.', sal: [['24 h antes de la llamada', 'co2', 'rama']]},
+  {id: 'co2', k: 'pregunta', col: 9, fila: 1, nombre: 'Recordatorio 24 h', nuevo: true, reloj: 'llamada', bl: ['Mañana a las {hora_llamada} tenemos la llamada, me confirmás?'],
+    sal: [['Confirma (en el chat o en Thalamus) · 1 h antes', 'co3', 'rama']], seg: 'confirma'},
+  {id: 'co3', k: 'bot', col: 9, fila: 2, nombre: 'Recordatorio 1 h', nuevo: true, reloj: 'llamada', bl: ['En 1 h arrancamos! {link_llamada}'], sal: [['Hora de la llamada', 'll', 'eje']]},
+  {id: 'll', k: 'detecta', col: 10, fila: 0, nombre: 'Resultado de la llamada', nuevo: true, bl: ['Lo marca el closer en Thalamus.'],
+    sal: [['@check Completada → sigue el closer', 'fin', 'eje'], ['@userx No show', 'll_ns', 'rama']]},
+  {id: 'll_ns', k: 'bot', col: 10, fila: 1, nombre: 'No vino', nuevo: true, bl: ['{nombre}, te estuvimos esperando en la llamada! Pasó algo? Si querés la reagendamos acá 👇\n{link_reagenda}'],
+    sal: [['@undo Si reagenda, vuelve a Confirmación', '', 'rama']], seg: 'noshow'},
+];
+
+// ===================================================================================================
+// Panel abierto: una caja (sel), una etapa (etSel) o los eventos (ev: 'lista' o el id de uno).
+let st = {sel: null, etSel: null, ev: null, rev: false, hist: false, pieza: null, lito: null, rol: 'admin', propuestas: 0, modo: 'caja', menu: null, fG: new Set(), fTi: new Set(), z: 0.8, px: 40, py: 120, var: {perfil: 'Paula', clase: 'Retención'},
+  canal: {dm: true, hist: true, com: true}, sinPalabra: true, posts: 'todas',
+  resCom: ['Te lo mandé por privado 📩', 'Listo! Revisá tus mensajes 🙌', 'Ya te escribí por DM 😉']};
+const N = (id) => NODOS.find((n) => n.id === id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const vars = (s) => esc(s).replace(/\{(\w+)\}/g, '<span class="var">{$1}</span>');
+// Una etiqueta «@icono texto» se dibuja con su ícono.
+const lbl = (l) => { const m = /^@(\w+) (.*)$/s.exec(l); return m ? `<span class="ccon">${ic(m[1])}${vars(m[2])}</span>` : vars(l); };
+const ANCHO = 290, PASO_X = 370;
+// Filtro: macroetapas (muestra solo esas columnas) y tipos de caja (apaga el resto).
+const TIPOS = {
+  auto: ['bot', 'Automático', (n) => ['inicio', 'bot', 'pregunta', 'accion'].includes(n.k)],
+  setter: ['user', 'Setter', (n) => n.k === 'setter'],
+  seg: ['clock', 'Con seguimiento', (n) => !!n.seg],
+  det: ['radar', 'Detección (Thalamus)', (n) => n.k === 'detecta'],
+  nuevo: ['spark', 'Automatización nueva', (n) => !!n.nuevo],
+  fin: ['flag', 'Salidas', (n) => n.k === 'fin' || (n.sal || []).some(([, d]) => d === 'fin')],
+};
+const etapaDe = (n) => COLS[n.col].et || COLS[n.col].id;
+const pasa = (n) => !st.fTi.size || [...st.fTi].some((k) => TIPOS[k][2](n));
+const visibleCol = (i) => !st.fG.size || st.fG.has(COLS[i].g);
+// x de cada columna: las que no se muestran no ocupan lugar, así las visibles quedan pegadas.
+function posCols() { let x = 0; COLS.forEach((c) => { c.x = visibleCol(COLS.indexOf(c)) ? (x++) * PASO_X : null; }); return x; }
+const soloSeg = () => st.fTi.size === 1 && st.fTi.has('seg');
+const usosDe = (cad) => NODOS.filter((x) => x.seg === cad);
+const canalesHtml = () => `<div class="canales">${CANALES.map(([k, i, t, nuevo]) => `<button class="canal ccon${st.canal[k] ? ' on' : ''}" data-canal="${k}">${ic(i)}${t}${nuevo ? '<sup>nuevo</sup>' : ''}</button>`).join('')}</div>`;
+
+// El pie «Si no contesta»: la cadencia en una línea. Al tocarlo se edita en el panel.
+function segPie(n) {
+  const cad = CAD[n.seg], usos = usosDe(n.seg).length;
+  const toques = cad.s.map(([hh, q]) => `<span class="toque ccon ${q}">${hh} h ${ic(q === 'auto' ? 'bot' : 'user')}</span>`).join('<span class="fl">›</span>');
+  const extra = (usos > 1 ? `<span class="plant ccon">${ic('layers')}${esc(cad.n)}</span>` : '') + (cad.on ? '' : '<span class="plant off">apagado</span>');
+  return `<div class="segpie${cad.on ? '' : ' off'}" data-segde="${n.id}"><span class="t ccon">${ic('clock')}Si no contesta</span>${toques}${extra}</div>`;
+}
+
+function inicioHtml() {
+  const activas = Object.entries(st.canal).filter(([, v]) => v).length;
+  let h = canalesHtml();
+  h += `<div class="mini">${PALABRAS.length} palabras activas</div><div class="kws">${PALABRAS.slice(0, 9).map(([p]) => `<span class="kw">${esc(p)}</span>`).join('')}<span class="kw mas">+${PALABRAS.length - 9}</span></div>`;
+  if (st.sinPalabra) h += '<div class="nota">+ el primer mensaje de alguien nuevo, aunque no diga ninguna</div>';
+  if (st.canal.com) h += `<div class="blq">${ic('com')} Al comentario responde «${esc(st.resCom[0])}» y sigue por privado</div>`;
+  if (!activas) h += '<div class="aviso">Sin canales: no entra nadie.</div>';
+  return h;
+}
+
+function nodoHtml(n) {
+  const [ico, tipo, c] = K[n.k];
+  const off = pasa(n) ? '' : ' apag';
+  let h = '';
+  if (n.k === 'inicio') h = inicioHtml();
+  if (n.pre) h += `<div class="blq">${lbl(n.pre)}</div>`;
+  if (n.variantes) {
+    const v = st.var[n.id];
+    h += `<div class="var-tabs" style="--c:${c}">${Object.keys(n.variantes).map((k) => `<button data-var="${n.id}|${k}" class="${k === v ? 'on' : ''}">${esc(k)}</button>`).join('')}</div><div class="blq">${vars(n.variantes[v])}</div>`;
+  }
+  if (n.bl) h += n.bl.map((x) => `<div class="blq">${vars(x)}</div>`).join('');
+  if (n.pasos) h += n.pasos.map(([a, t, u]) => `<div class="paso"><span class="atajo">/${a}</span><span>${esc(t)}</span>${u ? `<span class="chip">${u}</span>` : ''}</div>`).join('');
+  if (n.nota) h += `<div class="nota">${esc(n.nota)}</div>`;
+  if (n.nota2) h += `<div class="nota">${esc(n.nota2)}</div>`;
+  h += (n.sal || []).map(([l, d, t, p]) => `<div class="salida ${t}" data-sal="${n.id}|${d}">${lbl(l)}${p ? `<span class="pct">${p}</span>` : ''}<span class="pt"></span></div>`).join('');
+  const marca = (n.nuevo ? '<span class="marca marca--nuevo">nuevo</span>' : '') + marcaAviso(n);
+  return `<div class="nodo${n.nuevo ? ' nuevo' : ''}${st.sel === n.id ? ' sel' : ''}${off}" style="--c:${c}" data-nodo="${n.id}">${marca}
+    <div class="ncab"><span class="ico">${ic(ico)}</span><span class="tt"><span>${tipo}</span><b>${esc(n.nombre)}</b></span></div>
+    <div class="ncuerpo">${h}</div>${n.seg ? segPie(n) : ''}${litoPie(n)}${n.st ? `<div class="stats"><span><b>${esc(n.st)}</b></span></div>` : ''}</div>`;
+}
+
+// Ubica las cajas: columnas por etapa (solo las visibles), el camino principal en una misma línea y lo demás debajo.
+function ubicar() {
+  const alto = (id) => document.querySelector(`[data-nodo="${id}"]`).offsetHeight;
+  const vis = NODOS.filter((n) => visibleCol(n.col));
+  const ejeAlto = Math.max(0, ...vis.filter((n) => n.fila === 0).map((n) => alto(n.id)));
+  COLS.forEach((c, ci) => {
+    let y = ejeAlto + 70;
+    vis.filter((n) => n.col === ci).sort((a, b) => a.fila - b.fila).forEach((n) => {
+      n.x = c.x;
+      if (n.fila === 0) n.y = 0;
+      else { n.y = y; y += alto(n.id) + 40; }
+    });
+    c.alto = y;
+  });
+  vis.forEach((n) => { const el = document.querySelector(`[data-nodo="${n.id}"]`); el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; });
+}
+function fondos(total) {
+  const maxY = Math.max(...COLS.map((c) => (c.x != null ? c.alto || 0 : 0)));
+  const cols = COLS.map((c, i) => {
+    if (c.x == null) return '';
+    const [tn, col] = TRAMO[c.tramo], ev = evDe(c.id).length;
+    return `<div class="colfondo" style="left:${c.x - 18}px;width:${ANCHO + 36}px;height:${maxY + 90}px"></div>
+      <div class="colcab" data-cab="${c.sub ? i - 1 : i}" style="left:${c.x}px;--c:${col}">${c.sub ? '&nbsp;' : `${tn} · ${esc(c.n)}`}${ev ? `<span class="evb" title="Eventos especiales en esta etapa">${ic('alert')}${ev}</span>` : ''}<span>${esc(c.q)}</span></div>`;
+  }).join('');
+  // Banda de cada macroetapa sobre sus columnas; tocarla muestra solo esa.
+  const bandas = GRUPOS.map((g) => {
+    const xs = COLS.filter((c) => c.g === g.id && c.x != null).map((c) => c.x);
+    if (!xs.length) return '';
+    const etapas = COLS.filter((c) => c.g === g.id && !c.sub).length;
+    return `<button class="gband" data-grupo="${g.id}" style="left:${Math.min(...xs) - 18}px;width:${Math.max(...xs) - Math.min(...xs) + ANCHO + 36}px;--c:${TRAMO[g.tramo][1]}"><b>${esc(g.n)}</b><span>${etapas} etapa${etapas > 1 ? 's' : ''}</span>${g.comp ? `<span class="comp" data-pieza="${g.id}" title="La usan ${g.comp.length} flujos">${ic('layers')}Compartida · ${g.comp.length} flujos</span>` : '<span class="comp propia">Propia de este flujo</span>'}</button>`;
+  }).join('');
+  return bandas + cols + `<button class="colnueva" data-addet="fin" style="left:${total * PASO_X}px"><span class="ccon">${ic('plus')}${st.rol === 'setter' ? 'Proponer etapa' : 'Agregar etapa'}</span></button>`;
+}
+function cables() {
+  const svg = document.getElementById('cables');
+  const m = document.getElementById('mundo').getBoundingClientRect();
+  const rel = (r, fx, fy) => [(r.left + r.width * fx - m.left) / st.z, (r.top + r.height * fy - m.top) / st.z];
+  let h = '';
+  NODOS.forEach((n) => (n.sal || []).forEach(([, d, t]) => {
+    if (d === 'fin') return;
+    const o = document.querySelector(`[data-sal="${n.id}|${d}"] .pt`), dst = document.querySelector(`[data-nodo="${d}"]`);
+    if (!o || !dst) return;
+    const [x1, y1] = rel(o.getBoundingClientRect(), 0.5, 0.5);
+    const rd = dst.getBoundingClientRect();
+    let [x2, y2] = rel(rd, 0, 0);
+    // Entra a la misma altura de la que sale si la caja llega hasta ahí: así el camino queda recto.
+    const altoDst = rd.height / st.z;
+    y2 = Math.abs(t === 'eje' ? 1 : 0) && y1 > y2 + 22 && y1 < y2 + altoDst - 16 ? y1 : y2 + 22;
+    let path;
+    if (x2 > x1 + 10) {
+      // Hacia la derecha: recto si es la misma línea, en escalón si cambia de altura.
+      path = Math.abs(y2 - y1) < 4 ? `M${x1},${y1} H${x2}` : `M${x1},${y1} H${x1 + 26} V${y2} H${x2}`;
+    } else {
+      // Misma columna, más abajo: entra por arriba al centro.
+      [x2, y2] = rel(rd, 0.5, 0);
+      path = `M${x1},${y1} H${x1 + 16} V${y2 - 14} H${x2} V${y2}`;
+    }
+    const cerca = st.sel && (st.sel === n.id || st.sel === d);
+    const fuera = !pasa(n) || !pasa(N(d));
+    h += `<path class="${t}${st.sel ? (cerca ? ' on' : ' dim') : fuera ? ' dim' : ''}" d="${path}"/>`;
+  }));
+  svg.innerHTML = h;
+}
+const vista = () => { document.getElementById('mundo').style.transform = `translate(${st.px}px,${st.py}px) scale(${st.z})`; };
+function dibujar() {
+  const total = posCols();
+  document.getElementById('nodos').innerHTML = NODOS.filter((n) => visibleCol(n.col)).map(nodoHtml).join('');
+  ubicar();
+  document.getElementById('nodos').insertAdjacentHTML('afterbegin', fondos(total));
+  vista(); cables();
+}
+// Selector de macroetapa: qué parte del embudo se ve (todo o una).
+function vistaBtn() {
+  return vistaTxt() + (st.fTi.size ? ` <span class="cnt">${st.fTi.size}</span>` : '') + ` <span class="faint">${ic('down')}</span>`;
+}
+function vistaTxt() {
+  if (!st.fG.size) return `Todo el embudo`;
+  if (st.fG.size > 1) return `${st.fG.size} macroetapas`;
+  const g = G([...st.fG][0]);
+  return `<span class="n" style="--c:${TRAMO[g.tramo][1]}">${TRAMO[g.tramo][0]}</span>${esc(g.n)}`;
+}
+function riel() {}
+const etapasDe = (g) => COLS.filter((c) => c.g === g && !c.sub).map((c) => c.n).join(' · ');
+function menuEtapa() {
+  const uno = st.fG.size === 1 ? [...st.fG][0] : null;
+  const ck = (on) => `<span class="ck">${on ? ic('check') : ''}</span>`;
+  const cuenta = (f) => NODOS.filter(f).length;
+  return `<div class="gr">Ver</div><button class="it${!st.fG.size ? ' on' : ''}" data-vg="todo">${ic('layers')}Todo el embudo<span class="q">${NODOS.length} cajas</span></button>`
+    + GRUPOS.map((g) => `<button class="it${uno === g.id ? ' on' : ''}" data-vg="${g.id}" style="--c:${TRAMO[g.tramo][1]};align-items:flex-start"><span class="n" style="margin-top:2px">${TRAMO[g.tramo][0]}</span><span style="display:grid"><b>${esc(g.n)}</b><span class="t-xs faint">${esc(etapasDe(g.id))}</span></span><span class="q">${cuenta((n) => COLS[n.col].g === g.id)} cajas</span></button>`).join('')
+    + `<button class="it" data-addgr="1" style="color:var(--muted)">${ic('plus')}Nueva macroetapa</button>`
+    + `<div class="gr" style="border-top:1px solid var(--b1);margin-top:4px">Resaltar</div>${Object.entries(TIPOS).map(([k, [i, t, f]]) => `<button class="it${st.fTi.has(k) ? ' on' : ''}" data-fti="${k}">${ck(st.fTi.has(k))}${ic(i)}${t}<span class="q">${cuenta(f)}</span></button>`).join('')}`
+    + (st.fTi.size ? '<button class="it" data-flimpiar="1" style="color:var(--bad)">Resaltar todo</button>' : '');
+}
+function barra() {
+  const np = problemas().length, err = problemas().some((p) => p.niv === 'error'), pend = HIST.filter((v) => v.estado === 'pendiente').length;
+  const ib = (attr, on, icono, titulo, extra = '') => `<button class="ib${on ? ' on' : ''}" ${attr} title="${titulo}">${ic(icono)}${extra}</button>`;
+  document.getElementById('top').innerHTML = `<b>Flujos</b><span class="mut">/</span>
+    <span class="ddw"><button class="dd${st.menu === 'flujo' ? ' on' : ''}" data-menu="flujo">Lead Magnet <span class="faint">${ic('down')}</span></button>${st.menu === 'flujo' ? `<div class="menu">${menuFlujo()}</div>` : ''}</span>
+    <span class="ddw"><button class="dd${st.menu === 'etapa' ? ' on' : ''}" id="ddEtapa" data-menu="etapa">${vistaBtn()}</button>${st.menu === 'etapa' ? `<div class="menu">${menuEtapa()}</div>` : ''}</span>
+    <span class="esp"></span>
+    ${ib('data-eventos="1"', st.ev, 'alert', 'Eventos especiales: lo que corta el flujo donde esté el lead', `<i class="nb">${EVENTOS.length}</i>`)}
+    ${ib('data-lito="chat"', st.lito, 'spark', 'Learnito: consultar o editar el flujo')}
+    ${ib('data-hist="1"', st.hist, 'hist', 'Historial y propuestas', pend ? `<i class="nb warn">${pend}</i>` : '')}
+    ${ib('', false, 'play', 'Vista previa: recorrerlo como un lead')}
+    <button class="btn btn--pri ccon" data-rev="1">${np ? `<span class="alerta-b${err ? ' err' : ''}">${ic('alert')}${np}</span>` : ''}Publicar</button>`;
+}
+// Etapa: nombre, tramo, seguimiento por defecto de sus cajas y los eventos que la tocan.
+function panelEtapa(i) {
+  const c = COLS[i], ev = evDe(c.id), cajas = NODOS.filter((n) => etapaDe(n) === c.id).length;
+  const h = `<label class="l">Nombre</label><input class="campo" style="min-height:0" value="${esc(c.n)}">
+    <label class="l">Macroetapa</label><span class="tabs" style="justify-self:start;flex-wrap:wrap">${GRUPOS.map((g) => `<button data-gset="${i}|${g.id}" class="${c.g === g.id ? 'on' : ''}">${esc(g.n)}</button>`).join('')}</span>
+    <label class="l">Quién la lleva</label><span class="tabs" style="justify-self:start">${Object.entries(TRAMO).map(([k, [t]]) => `<button data-tramo="${i}|${k}" class="${c.tramo === k ? 'on' : ''}">${t}</button>`).join('')}</span>
+    <label class="l">Seguimiento por defecto</label><select class="campo" style="min-height:0"><option>Ninguno</option>${Object.values(CAD).map((x) => `<option>${esc(x.n)}</option>`).join('')}</select>
+    <span class="nota">Las cajas nuevas de esta etapa arrancan con este «si no contesta».</span>
+    <label class="l">Eventos especiales que la tocan</label>
+    ${ev.length ? ev.map((e) => `<button class="evcard" data-evsel="${e.id}"><span class="cab"><span class="ico" style="--c:var(--bad)">${ic(e.ic)}</span>${esc(e.n)}</span></button>`).join('') : '<span class="nota">Ninguno propio; los de «todas las etapas» sí aplican.</span>'}
+    <span class="nota">${cajas} caja${cajas === 1 ? "" : "s"} en esta etapa.</span>
+    <div style="display:flex;gap:6px"><button class="btn btn--sm ccon" data-addet="${i}">${ic('plus')}Etapa después</button><button class="btn btn--sm ccon" style="color:var(--bad)">${ic('trash')}${st.rol === 'setter' ? 'Proponer eliminarla' : 'Eliminar'}</button></div>
+    ${st.rol === 'setter' ? '<div class="nota">Como setter, cambiar etapas va como propuesta: se aplica cuando la aprueban.</div>' : ''}`;
+  return ['layers', 'Etapa', TRAMO[c.tramo][1], c.n, h];
+}
+// Eventos especiales: la lista y el editor de uno.
+function panelEventos() {
+  if (st.ev === 'lista') {
+    const h = `<div class="nota">No son pasos del camino. Pasan en cualquier momento: cortan el flujo donde esté el lead (en las etapas elegidas) y hacen lo que diga cada uno.</div>`
+      + EVENTOS.map((e) => `<button class="evcard" data-evsel="${e.id}"><span class="cab"><span class="ico" style="--c:var(--bad)">${ic(e.ic)}</span>${esc(e.n)}<span class="esp"></span><span class="chip">${esc(e.de)}</span></span>
+        <span class="t-xs faint">${e.etapas ? 'En ' + e.etapas.map((x) => COLS.find((c) => c.id === x).n).join(' y ') : 'En todas las etapas'}</span>
+        ${e.acc.map(([i, t]) => `<span class="acc">${ic(i)}<span>${vars(t.split('\n')[0])}</span></span>`).join('')}</button>`).join('')
+      + `<button class="btn btn--sm ccon" style="justify-self:start">${ic('plus')}Nuevo evento</button>`;
+    return ['alert', 'Fuera del flujo', 'var(--bad)', 'Eventos especiales', h];
+  }
+  const e = EVENTOS.find((x) => x.id === st.ev);
+  const h = `<button class="btn btn--sm ccon" data-eventos="1" style="justify-self:start">${ic('undo')}Todos los eventos</button>
+    <label class="l">Cuando</label><div class="aviso ccon" style="color:var(--text)">${ic(e.ic)}${esc(e.n)} <span class="faint">· lo avisa ${esc(e.de)}</span></div>
+    <label class="l">En qué etapas</label><div class="canales"><button class="canal${e.etapas ? '' : ' on'}">Todas</button>${COLS.filter((c) => !c.sub).map((c) => `<button class="canal${e.etapas && e.etapas.includes(c.id) ? ' on' : ''}">${esc(c.n)}</button>`).join('')}</div>
+    <label class="l">Qué hace, en orden</label>
+    ${e.acc.map(([i, t]) => i === 'msg' ? `<div class="fila" style="grid-template-columns:22px 1fr">${ic(i)}<textarea class="campo" style="min-height:60px">${esc(t)}</textarea></div>` : `<div class="fila" style="grid-template-columns:22px 1fr;align-items:center">${ic(i)}<span>${esc(t)}</span></div>`).join('')}
+    <button class="btn btn--sm ccon" style="justify-self:start">${ic('plus')}Agregar acción</button>
+    <div class="nota">Mensaje, mover de etapa, cortar o reanudar seguimientos, avisar al setter. Si no mueve de etapa, el lead sigue donde estaba.</div>
+    <div class="aviso" style="color:var(--brand);border-color:rgba(255,63,164,.4)">Nuevo: hoy no existe.</div>`;
+  return [e.ic, 'Evento especial', 'var(--bad)', e.n, h];
+}
+const marco = (ico, tipo, c, titulo, h) => `<div class="panel"><div class="pcab"><span class="ico" style="--c:${c}">${ic(ico)}</span><div style="display:grid"><span class="t-xs" style="color:${c}">${tipo}</span><b>${esc(titulo)}</b></div><span class="esp"></span><button class="zb" data-cerrar="1">${ic('x')}</button></div><div class="pcuerpo">${h}</div></div>`;
+function panel() {
+  const pn = document.getElementById('panel');
+  if (st.etSel != null) { pn.innerHTML = marco(...panelEtapa(st.etSel)); return; }
+  if (st.ev) { pn.innerHTML = marco(...panelEventos()); return; }
+  if (st.rev) { pn.innerHTML = marco(...panelRevision()); return; }
+  if (st.hist) { pn.innerHTML = marco(...panelHistorial()); return; }
+  if (st.pieza) { pn.innerHTML = marco(...panelPieza(st.pieza)); return; }
+  const md = document.getElementById('modal');
+  md.innerHTML = st.lito ? `<div class="velo" data-velo="1"><div class="modal">${marco(...panelLito())}</div></div>` : '';
+  if (st.lito) { pn.innerHTML = ''; const c = md.querySelector('.lchat'); if (c) c.scrollTop = c.scrollHeight; return; }
+  const n = st.sel && N(st.sel);
+  if (!n) { pn.innerHTML = ''; return; }
+  let [ico, tipo, c] = K[n.k];
+  let h = '', titulo = n.nombre;
+  if (st.modo === 'seg' && n.seg) {
+    const cad = CAD[n.seg], otras = usosDe(n.seg).filter((x) => x !== n).map((x) => x.nombre);
+    [ico, tipo, c, titulo] = ['clock', 'Si no contesta', 'var(--warn)', n.nombre];
+    h += `<button class="sw${cad.on ? ' on' : ''}" data-segon="${n.seg}" style="border:0;background:none;padding:0;justify-self:start"><i></i>${cad.on ? 'Prendido' : 'Apagado'}</button>`;
+    h += `<label class="l">Plantilla</label><select class="campo" style="min-height:0">${Object.entries(CAD).map(([k, x]) => `<option${k === n.seg ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}<option>Ninguna (propia de esta caja)</option></select>`;
+    if (otras.length) h += `<div class="aviso">También la usan ${otras.join(', ')}. Un cambio acá les llega a todas; «Separar» le da a esta caja la suya.</div>`;
+    h += cad.s.map(([hh, q, x, cuantos], i) => `<div class="fila"><div><input value="${hh}"><span class="t-xs faint">horas</span></div><div style="display:grid;gap:6px">
+      <select><option${q === 'auto' ? ' selected' : ''}>Lo manda el bot</option><option${q === 'setter' ? ' selected' : ''}>Avisa al setter</option></select>
+      ${q === 'auto' ? `<textarea class="campo" style="min-height:60px">${esc(x)}</textarea>${/workshop/.test(x) ? '<span class="t-xs faint">Botón «Sumarme» → {workshop_link}</span>' : ''}` : `<span class="nota">${x ? esc(x) : 'Le aparece «toca seguimiento» en Conversaciones.'}</span>`}
+      ${cuantos ? `<span class="t-xs faint">${cuantos} lo recibieron · 7 d</span>` : ''}</div></div>`).join('');
+    h += '<button class="btn btn--sm" style="justify-self:start">+ Agregar toque</button>';
+    h += '<div class="nota">Las horas cuentan desde el último mensaje del lead. Se corta solo si contesta, cambia de etapa o agenda. El bot solo escribe dentro de las 24 h; pasado eso, avisa al setter.</div>';
+  } else if (n.k === 'inicio') {
+    h += `<label class="l">Se activa con cualquier mensaje entrante de</label>${canalesHtml()}`;
+    h += `<label class="l">Palabras clave activas · ${PALABRAS.length}</label><div class="kws">${PALABRAS.map(([p, cmp]) => `<span class="kw" title="${esc(cmp)}">${esc(p)}<button>${ic('x')}</button></span>`).join('')}</div>
+      <input class="campo" style="min-height:0" placeholder="+ Agregar palabra (probá PLAN)" data-palnueva="1"><div id="palAviso" class="t-xs"></div>
+      <div class="nota">Da igual cómo la escriban: tildes, mayúsculas, signos o palabras alrededor («quiero la guía!!» entra por GUÍA).</div>`;
+    h += `<button class="sw${st.sinPalabra ? ' on' : ''}" data-sinpal="1" style="border:0;background:none;padding:0;justify-self:start;text-align:left"><i></i>También el primer mensaje de alguien nuevo sin palabra · 12 en 7 d</button>`;
+    h += '<div class="aviso" style="color:var(--text)">De qué campaña vino no es un disparador aparte: queda en <span class="var">{campaña}</span> y <span class="var">{origen}</span> (pago u orgánico), junto con la palabra en <span class="var">{palabra}</span>. Sirven para medir y para usarlas en una condición.</div>';
+    if (st.canal.com) {
+      h += `<label class="l ccon">${ic('com')}Respuesta pública al comentario</label>${st.resCom.map((x) => `<input class="campo" style="min-height:0" value="${esc(x)}">`).join('')}
+        <span class="nota">Rota entre las variantes: la misma respuesta repetida Instagram la marca como spam.</span>
+        <label class="l">En qué publicaciones</label><span class="tabs" style="justify-self:start">${[['todas', 'Todas'], ['elegir', 'Elegir publicaciones']].map(([v, t]) => `<button data-posts="${v}" class="${st.posts === v ? 'on' : ''}">${t}</button>`).join('')}</span>
+        ${st.posts === 'elegir' ? '<div class="kws"><span class="kw">Reel · Kiandra 28/11</span><span class="kw">Reel · Guía Perú</span><span class="kw mas">+ Elegir</span></div>' : ''}
+        <div class="nota">Después de responder en público le escribe por privado con la primera caja (Perfil). Instagram deja mandar un solo mensaje privado por comentario hasta que la persona conteste.</div>`;
+    }
+  } else if (n.k === 'setter') {
+    h += '<div class="nota">Estos pasos los manda el setter desde el «/» del chat. Cada uno puede tener opción A y B.</div>';
+    h += n.pasos.map(([a, t, u]) => `<label class="l"><span class="atajo">/${a}</span> · ${esc(t)}${u ? ` · ${u}` : ''}</label><textarea class="campo" style="min-height:54px">Texto de /${a}…</textarea>`).join('');
+    h += `<button class="btn btn--sm ccon" style="justify-self:start">${ic('bot')}Automatizar este paso</button>`;
+    h += '<div class="nota">Pasa a ser una caja del bot en el mismo lugar del camino.</div>';
+  } else {
+    if (n.variantes) h += `<div class="nota">${Object.keys(n.variantes).length} variantes de la misma caja: el camino es uno solo.</div>` + Object.entries(n.variantes).map(([k, x]) => `<label class="l">${esc(k)}</label><textarea class="campo">${esc(x)}</textarea>`).join('');
+    if (n.bl) h += n.bl.map((x) => `<textarea class="campo">${esc(x)}</textarea>`).join('');
+    if (n.k === 'detecta') h += `<label class="l">Qué escucha de Thalamus</label><div class="kws">${[['calok', 'Reservó'], ['check', 'Confirmó'], ['ban', 'Descalificado por el formulario'], ['userx', 'No show'], ['check', 'Completada'], ['star', 'Prioridad 1 · 2 · 3']].map(([i, x]) => `<span class="kw ccon">${ic(i)}${x}</span>`).join('')}</div>
+      <div class="nota">Cada evento que elijas es una salida de la caja. Cancelar o reprogramar no van acá: son eventos especiales, fuera del camino.</div>`;
+    if (n.nuevo) h += '<div class="aviso" style="color:var(--brand);border-color:rgba(255,63,164,.4)">Automatización nueva: hoy no existe.</div>';
+  }
+  if (n.seg && st.modo !== 'seg') h += `<label class="l">Si no contesta</label>${segPie(n).replace('class="segpie', 'style="margin:0" class="segpie')}`;
+  const g = G(COLS[n.col].g);
+  if (g.comp) h = `<button class="aviso ccon" data-pieza="${g.id}" style="color:var(--text);text-align:left">${ic('layers')}<span>Parte de «${esc(g.n)}», compartida con ${g.comp.length - 1} flujos más: el cambio les llega a todos.</span></button>` + h;
+  if (st.rol === 'setter') h = `<div class="nota ccon">${ic('user')}Podés cambiar textos, horas y palabras. Agregar o quitar cajas y salidas va como propuesta.</div>` + h;
+  pn.innerHTML = marco(ico, `${tipo} · ${esc(COLS[n.col].n)}`, c, titulo, avisosHtml(n.id) + h);
+}
+
+// ===================================================================================================
+const lz = document.getElementById('lienzo');
+let arr = null;
+lz.addEventListener('mousedown', (e) => { if (e.target.closest('button')) return; arr = {x: e.clientX, y: e.clientY, ox: st.px, oy: st.py, nodo: e.target.closest('[data-nodo]'), cab: e.target.closest('[data-cab]'), seg: !!e.target.closest('[data-segde]')}; lz.classList.add('arr'); });
+window.addEventListener('mousemove', (e) => { if (!arr) return; st.px = arr.ox + e.clientX - arr.x; st.py = arr.oy + e.clientY - arr.y; vista(); riel(); });
+window.addEventListener('mouseup', (e) => {
+  if (arr && Math.abs(e.clientX - arr.x) + Math.abs(e.clientY - arr.y) < 4) {
+    st.sel = arr.nodo ? arr.nodo.dataset.nodo : null;
+    st.etSel = arr.cab ? +arr.cab.dataset.cab : null;
+    Object.assign(st, {ev: null, rev: false, hist: false, pieza: null, lito: null});
+    st.modo = arr.seg || (soloSeg() && st.sel && N(st.sel).seg) ? 'seg' : 'caja';
+    dibujar(); panel();
+  }
+  arr = null; lz.classList.remove('arr');
+});
+lz.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1, e); }, {passive: false});
+function zoom(d, e) {
+  const z0 = st.z;
+  if (d === 0) { st.z = 0.8; st.px = 40; st.py = 120; vista(); cables(); riel(); return; }
+  st.z = Math.min(1.3, Math.max(0.3, st.z * (d > 0 ? 1.1 : 0.9)));
+  const r = lz.getBoundingClientRect(); const mx = e ? e.clientX - r.left : r.width / 2, my = e ? e.clientY - r.top : r.height / 2;
+  st.px = mx - (mx - st.px) * st.z / z0; st.py = my - (my - st.py) * st.z / z0;
+  vista(); cables(); riel();
+}
+document.addEventListener('click', (e) => {
+  if (st.menu && !e.target.closest('.ddw')) { st.menu = null; barra(); }
+  const t = e.target.closest('[data-var],[data-ir],[data-menu],[data-fti],[data-fet],[data-flimpiar],[data-z],[data-cerrar],[data-canal],[data-sinpal],[data-posts],[data-segon],#panel [data-segde],[data-eventos],[data-evsel],[data-addet],[data-tramo],[data-fg],[data-vg],[data-grupo],[data-gset],[data-addgr]');
+  if (!t) return;
+  const d = t.dataset;
+  const alterna = (set, k) => { set.has(k) ? set.delete(k) : set.add(k); barra(); dibujar(); };
+  const abrir = (o) => abrirPanel(o);
+  if (d.eventos) abrir({ev: st.ev === 'lista' && t.closest('.top') ? null : 'lista'});
+  else if (d.evsel) abrir({ev: d.evsel});
+  else if (d.addet) {
+    // Etapa nueva al final (o después de la elegida); se abre para ponerle nombre.
+    // «fin»: al final de la macroetapa que se está viendo (o de la última). Hereda la macroetapa de la anterior.
+    const g = st.fG.size === 1 ? [...st.fG][0] : COLS.at(-1).g;
+    const i = d.addet === 'fin' ? COLS.findLastIndex((c) => c.g === g) + 1 : +d.addet + 1;
+    COLS.splice(i, 0, {id: 'nueva' + Date.now(), g: COLS[i - 1].g, n: 'Etapa nueva', tramo: COLS[i - 1].tramo, q: 'vacía'});
+    NODOS.forEach((n) => { if (n.col >= i) n.col++; });
+    abrir({etSel: i}); st.px = 40 - COLS[i].x * st.z; vista(); cables();
+  }
+  else if (d.tramo) { const [i, k] = d.tramo.split('|'); COLS[+i].tramo = k; dibujar(); panel(); riel(); }
+  else if (d.menu) { st.menu = st.menu === d.menu ? null : d.menu; barra(); }
+  else if (d.fti) alterna(st.fTi, d.fti);
+  else if (d.fg) { alterna(st.fG, d.fg); st.px = 40; vista(); cables(); }
+  else if (d.vg || d.grupo) {
+    const g = d.vg || d.grupo, solo = st.fG.size === 1 && st.fG.has(g);
+    st.fG = new Set(g === 'todo' || (d.grupo && solo) ? [] : [g]); st.menu = null; st.px = 40; barra(); dibujar();
+  }
+  else if (d.gset) { const [i, g] = d.gset.split('|'); COLS[+i].g = g; dibujar(); panel(); }
+  else if (d.addgr) {
+    GRUPOS.push({id: 'g' + Date.now(), n: 'Macroetapa nueva', tramo: 'setter'});
+    COLS.push({id: 'nueva' + Date.now(), g: GRUPOS.at(-1).id, n: 'Etapa nueva', tramo: 'setter', q: 'vacía'});
+    st.fG = new Set([GRUPOS.at(-1).id]); st.px = 40; abrir({etSel: COLS.length - 1});
+  }
+  else if (d.flimpiar) { st.fTi.clear(); st.fG.clear(); barra(); dibujar(); }
+  else if (d.canal) { st.canal[d.canal] = !st.canal[d.canal]; dibujar(); panel(); }
+  else if (d.sinpal) { st.sinPalabra = !st.sinPalabra; dibujar(); panel(); }
+  else if (d.posts) { st.posts = d.posts; panel(); }
+  else if (d.segon) { CAD[d.segon].on = !CAD[d.segon].on; dibujar(); panel(); }
+  else if (d.segde) { st.modo = 'seg'; panel(); }
+  else if (d.var) { const [id, k] = d.var.split('|'); st.var[id] = k; dibujar(); }
+  else if (d.z !== undefined) zoom(+d.z);
+  else if (d.cerrar) abrir({});
+});
+window.addEventListener('resize', riel);
+barra(); dibujar(); riel();
+</script>
+</body>
+</html>
