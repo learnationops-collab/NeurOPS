@@ -1501,3 +1501,7 @@
 - Una etapa agregada sale como columna propia del embudo y de los follow-ups en el reporte del setter, contada desde el Inbox ([reporte_inbox.py](../../app/automatizaciones/reporte_inbox.py), [setter_reporte_v2.py](../../app/services/setter_reporte_v2.py), migración `f2b4d6e8a0c3`).
 - El chat (ficha, filtros, indicadores) y el lienzo muestran las etapas agregadas ([fasesSetting.js](../../frontend/src/pages/inbox/conversaciones/fasesSetting.js)).
 - El lienzo de Embudos usa todo el ancho de la página y la barra va en una sola fila; la vista Flujos sigue en 820 px ([lienzo.css](../../frontend/src/pages/inbox/embudos/lienzo/lienzo.css)).
+
+### 30/11/2026 · Ingresos por fuente: el cobro va a la agenda donde la persona compró (ADR-W308)
+- La atribución de cobros compara la hora del pago en UTC con la de la agenda; antes usaba la hora local y un pago hecho durante una llamada de la noche caía en la agenda anterior ([attribution_service.py](../../app/services/attribution_service.py)).
+- Único cobro que cambia: Tania Chavarro (750), de Paula a En vivo. La comisión que Paula pierde por eso (54,58) se le suma como bono en la nómina de noviembre.
