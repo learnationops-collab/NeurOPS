@@ -59,7 +59,8 @@ def test_un_v1_vuelve_sin_canales(client, equipo, reportes, auth_headers):
 def test_un_dia_sin_reporte_es_null(client, equipo, reportes, auth_headers):
     r = client.get(URL, query_string={'date': '2026-10-08'}, headers=auth_headers(equipo['elias']))
 
-    assert (r.status_code, r.get_json()) == (200, {'reporte': None})
+    assert (r.status_code, r.get_json()['reporte']) == (200, None)
+    assert [c['k'] for c in r.get_json()['columnas']['embudo']] == ['dolor', 'oferta', 'link']
 
 
 def test_sin_setter_id_el_setter_es_el_de_la_sesion(client, equipo, reportes, auth_headers):

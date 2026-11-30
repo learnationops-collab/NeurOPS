@@ -109,6 +109,8 @@ class SetterDailyStats(db.Model):
     # `*_fu`, reflexión en `reflections`) y los totales viejos se siguen llenando, así que lo que
     # leía el v1 sigue cuadrando. Quién lee y escribe esto: `app/services/setter_reporte_v2.py`.
     report_version = db.Column(db.Integer, nullable=False, default=1, server_default='1')
+    # Las etapas agregadas a Conversión desde el editor (ADR-W307): {fase: {embudo, followups, followups_respondidos}}.
+    extra_stages = db.Column(db.JSON, nullable=True)
     ads_entrantes = db.Column(db.Integer, default=0, server_default='0')
     ads_no_lead = db.Column(db.Integer, default=0, server_default='0')
     ads_inabribles = db.Column(db.Integer, default=0, server_default='0')

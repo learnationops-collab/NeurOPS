@@ -29,8 +29,22 @@ export const CANALES = [
 export const BIENVENIDAS = { k: 'bienvenidas', n: 'Bienvenidas', c: 'var(--ch-bnv)' };
 export const AMBOS = { k: 'tot', n: 'Ambos canales', c: 'var(--ch-tot)', mezcla: true };
 
+// Las columnas del embudo y de los follow-ups. Conversión puede sumar etapas desde el editor (ADR-W307): cada una
+// es una columna más. El servidor las manda con el reporte (`columnas`) y `fijarColumnas` las deja acá, en el lugar,
+// para que todo lo que importa estas listas las vea.
 export const ETAPAS = [['dolor', 'Dolor'], ['oferta', 'Oferta'], ['link', 'Link']];
 export const FOLLOWUPS = [['entrantes', 'Entrantes'], ['dolor', 'Dolor'], ['oferta', 'Oferta'], ['link', 'Link']];
+
+/** Deja las columnas que mandó el servidor ({ embudo: [{k, n}], followups: [{k, n}] }). true si cambiaron. */
+export function fijarColumnas(columnas) {
+    if (!columnas?.embudo?.length || !columnas?.followups?.length) return false;
+    const antes = JSON.stringify([ETAPAS, FOLLOWUPS]);
+    ETAPAS.splice(0, ETAPAS.length, ...columnas.embudo.map((c) => [c.k, c.n]));
+    FOLLOWUPS.splice(0, FOLLOWUPS.length, ...columnas.followups.map((c) => [c.k, c.n]));
+    return antes !== JSON.stringify([ETAPAS, FOLLOWUPS]);
+}
+
+const enCero = (lista) => Object.fromEntries(lista.map(([k]) => [k, 0]));
 
 export const PASOS = [
     { k: 'entrantes', n: 'Entrantes' },
@@ -51,9 +65,9 @@ export const vacio = () => ({
     anuncios: canalVacio(),
     inbound: canalVacio(),
     bienvenidas: { hechas: 0, respondidas: 0, aperturas: 0, aperturas_resp: 0 },
-    embudo: { dolor: 0, oferta: 0, link: 0 },
-    followups: { entrantes: 0, dolor: 0, oferta: 0, link: 0 },
-    followups_respondidos: { entrantes: 0, dolor: 0, oferta: 0, link: 0 },
+    embudo: enCero(ETAPAS),
+    followups: enCero(FOLLOWUPS),
+    followups_respondidos: enCero(FOLLOWUPS),
     reflexion: { flujo_trabajo: '', win_del_dia: '' },
     is_non_working_day: false,
 });
@@ -167,10 +181,10 @@ export function calcular(s) {
 
     // El embudo total: los cualificados de los dos canales hasta las agendas.
     const e = s.embudo;
-    const G = [t.net, e.dolor, e.oferta, e.link, t.ag];
-    const marcasG = [null, ['embudo.dolor'], ['embudo.oferta'], ['embudo.link'], CANALES.map(c => `${c.k}.agendas`)];
-    const nombres = ['', 'Dolor', 'Oferta', 'Link', 'Agendas'];
-    const previos = ['cualificados', 'dolor', 'oferta', 'link'];
+    const G = [t.net, ...ETAPAS.map(([k]) => e[k] || 0), t.ag];
+    const marcasG = [null, ...ETAPAS.map(([k]) => [`embudo.${k}`]), CANALES.map(c => `${c.k}.agendas`)];
+    const nombres = ['', ...ETAPAS.map(([, n]) => n), 'Agendas'];
+    const previos = ['cualificados', ...ETAPAS.map(([, n]) => n.toLowerCase())];
     for (let i = 1; i < G.length; i++) {
         if (G[i] > G[i - 1]) {
             aviso('embudo', 'warn', `${nombres[i]} supera a ${previos[i - 1]} (${G[i - 1]})`);
@@ -185,13 +199,13 @@ export function calcular(s) {
     // Cada follow-up con sus respondidos: más respuestas que envíos es un número mal cargado.
     const r = s.followups_respondidos;
     for (const [k, n] of FOLLOWUPS) {
-        if (r[k] > s.followups[k]) {
+        if ((r[k] || 0) > (s.followups[k] || 0)) {
             aviso('followups', 'warn', `${n}: más respuestas que follow-ups (${s.followups[k]})`);
             marca(`followups_respondidos.${k}`, 'warn');
         }
     }
-    const fuTot = FOLLOWUPS.reduce((a, [k]) => a + s.followups[k], 0);
-    const fuResp = FOLLOWUPS.reduce((a, [k]) => a + r[k], 0);
+    const fuTot = FOLLOWUPS.reduce((a, [k]) => a + (s.followups[k] || 0), 0);
+    const fuResp = FOLLOWUPS.reduce((a, [k]) => a + (r[k] || 0), 0);
     Object.assign(num, {
         'tot.entr': t.entr,
         'tot.net': t.net,
@@ -236,13 +250,16 @@ export function referenciaDe(s, ruta) {
         return null;
     }
     if (sec === 'embudo') {
-        return { dolor: netoDe(s.anuncios) + netoDe(s.inbound), oferta: s.embudo.dolor, link: s.embudo.oferta }[campo];
+        // Cada etapa contra la anterior; la primera, contra los cualificados.
+        const i = ETAPAS.findIndex(([k]) => k === campo);
+        if (i < 0) return undefined;
+        return i === 0 ? netoDe(s.anuncios) + netoDe(s.inbound) : s.embudo[ETAPAS[i - 1][0]];
     }
     if (sec === 'followups') return null;
     if (sec === 'followups_respondidos') return s.followups[campo];
     if (['leads', 'no_lead', 'inabribles', 'ap_entrantes', 'ap_dolor'].includes(campo)) return s[sec].entrantes;
     if (campo === 'ap_entrantes_resp' || campo === 'ap_dolor_resp') return s[sec][campo.replace('_resp', '')];
-    if (campo === 'agendas') return s.embudo.link;
+    if (campo === 'agendas') return s.embudo[ETAPAS[ETAPAS.length - 1][0]];
     return null;
 }
 

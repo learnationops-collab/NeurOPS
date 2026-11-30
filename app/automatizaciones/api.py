@@ -142,6 +142,8 @@ def estado():
         'flujos_activos': AutFlujo.query.filter_by(estado=AutFlujo.ACTIVO).count(),
         'contactos': IgContacto.query.count(),
         'eventos_sin_procesar': InstagramWebhookEvento.query.filter(InstagramWebhookEvento.procesado_en.is_(None)).count(),
+        # Las etapas de Conversión con las agregadas (ADR-W307): las listas de fases del chat salen de acá.
+        'fases_conversion': fases.lista(),
     })
 
 

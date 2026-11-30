@@ -1,6 +1,8 @@
 """Los embudos del Inbox (ADR-W204): Conversión (el de siempre) y los que se arman aparte (Lead magnet…).
 
-  · Conversión no guarda fases: son las de `fases.py`, y es el único que alimenta el reporte del setter.
+  · Conversión tiene las fases de `fases.py` más las que se le agregan (ADR-W307: `fases` guarda la lista
+    entera; vacío = las de siempre). Las de siempre no se sacan ni se mueven entre sí. Es el único embudo que
+    alimenta el reporte del setter: una etapa agregada es una columna nueva ahí.
     Su Guía son las versiones sin `embudo_id` y sus leads, los `IgContacto` sin `embudo_id`.
   · Los demás traen sus fases ([{id, nombre, tramo}]); los ids no pueden repetir los de Conversión, así el
     reporte nunca cuenta una fase ajena. No lead e In-abrible valen en cualquier embudo.
@@ -16,6 +18,7 @@ from app.automatizaciones.modelos import AutEmbudo, ahora
 
 TRAMOS = ('auto', 'manual', 'agenda')
 MAX_FASES = 12
+MAX_FASES_CONVERSION = 14
 _TRAMO_CONVERSION = {'apertura': 'auto', 'link': 'agenda', 'confirmacion': 'agenda'}
 
 
@@ -53,8 +56,15 @@ def todos():
 def fases_de(embudo):
     """[{id, nombre, tramo}] del embudo, sin las salidas."""
     if es_conversion(embudo):
-        return [{'id': f, 'nombre': fases.NOMBRES[f], 'tramo': _TRAMO_CONVERSION.get(f, 'manual')} for f in fases.EMBUDO]
+        guardadas = (embudo.fases if embudo is not None else None) or []
+        if [f.get('id') for f in guardadas if f.get('id') in fases.EMBUDO] != list(fases.EMBUDO):
+            guardadas = []  # mal guardadas: las de siempre
+        return [_base(f['id']) if f['id'] in fases.EMBUDO else dict(f) for f in guardadas] or [_base(f) for f in fases.EMBUDO]
     return list(embudo.fases or [])
+
+
+def _base(fid):
+    return {'id': fid, 'nombre': fases.NOMBRES[fid], 'tramo': _TRAMO_CONVERSION.get(fid, 'manual'), 'base': True}
 
 
 # Las macroetapas de Conversión mientras nadie las cambie (ADR-W299).
@@ -149,24 +159,79 @@ def al_arrancar(contacto, flujo):
         mover_a(contacto, e, flujo.fase or (fases_de(e) or [{}])[0].get('id'))
 
 
+def _ajenas(excepto):
+    """Los ids de fase que ya usan los otros embudos y las salidas: una etapa nueva de Conversión no repite
+    ninguno, así el reporte nunca cuenta una fase ajena."""
+    vistos = set(fases.EMBUDO) | set(fases.SALIDAS)
+    for e in AutEmbudo.query.all():
+        if excepto is None or e.id != excepto.id:
+            vistos |= {f['id'] for f in fases_de(e)}
+    return vistos
+
+
 def _validar_fases(lista):
     if not isinstance(lista, list) or not lista:
         raise EmbudoInvalido('El embudo necesita al menos una fase')
     if len(lista) > MAX_FASES:
         raise EmbudoInvalido(f'Un embudo admite hasta {MAX_FASES} fases')
-    salida, vistos = [], set(fases.TODAS)
+    salida, vistos, cambiados = [], set(fases.todas()), {}
     for f in lista:
         nombre = str((f or {}).get('nombre') or '').strip()[:40]
         if not nombre:
             raise EmbudoInvalido('Hay una fase sin nombre')
-        fid = str(f.get('id') or '').strip()[:20] or _slug(nombre, 20)
+        pedido = str(f.get('id') or '').strip()[:20]
+        fid = pedido or _slug(nombre, 20)
         if not re.match(r'^[a-z0-9-]{1,20}$', fid) or fid in vistos:
             fid = f'{_slug(nombre, 16) or "fase"}-{len(salida) + 1}'
         if fid in vistos:
             raise EmbudoInvalido(f'La fase «{nombre}» se repite')
         vistos.add(fid)
+        if pedido and pedido != fid:
+            cambiados[pedido] = fid
         salida.append({'id': fid, 'nombre': nombre, 'tramo': f.get('tramo') if f.get('tramo') in TRAMOS else 'manual'})
-    return salida
+    return salida, cambiados
+
+
+def _validar_fases_conversion(embudo, lista):
+    """Las de siempre, todas y en su orden (no se renombran ni cambian de tramo); entre ellas, las agregadas.
+    Sacar una agregada con leads adentro no se puede: quedarían en una fase que no existe.
+    Devuelve (fases, {id pedido: id dado}): el editor manda las nuevas con un id propio (`c-…`) para ubicarlas en
+    las macroetapas del mismo guardado; si choca con uno que ya existe, se le da otro."""
+    if not isinstance(lista, list) or len(lista) > MAX_FASES_CONVERSION:
+        raise EmbudoInvalido(f'Conversión admite hasta {MAX_FASES_CONVERSION} etapas')
+    if [f.get('id') for f in lista if (f or {}).get('id') in fases.EMBUDO] != list(fases.EMBUDO):
+        raise EmbudoInvalido('Las etapas de siempre van todas y en su orden: las nuevas se ponen entre ellas')
+    antes = {f['id'] for f in fases_de(embudo) if not f.get('base')}
+    vistos = _ajenas(embudo) - antes
+    salida, cambiados = [], {}
+    for f in lista:
+        if (f or {}).get('id') in fases.EMBUDO:
+            salida.append({k: v for k, v in _base(f['id']).items() if k != 'base'})
+            continue
+        nombre = str(f.get('nombre') or '').strip()[:40]
+        if not nombre:
+            raise EmbudoInvalido('Hay una etapa sin nombre')
+        fid = str(f.get('id') or '').strip()[:20]
+        if fid not in antes:  # nueva: el id pedido o, si no sirve, uno del nombre
+            pedido = fid
+            fid = fid if re.match(r'^c-[a-z0-9-]{1,18}$', fid) else (_slug(f'c-{nombre}', 20) or 'c-etapa')
+            base, n = fid[:17], 1
+            while fid in vistos:
+                n += 1
+                fid = f'{base}-{n}'
+            if pedido:
+                cambiados[pedido] = fid
+        if fid in vistos:
+            raise EmbudoInvalido(f'La etapa «{nombre}» se repite')
+        vistos.add(fid)
+        salida.append({'id': fid, 'nombre': nombre, 'tramo': f.get('tramo') if f.get('tramo') in ('manual', 'agenda') else 'manual'})
+    sacadas = antes - {f['id'] for f in salida}
+    if sacadas:
+        from app.automatizaciones.modelos import IgContacto
+        con_leads = IgContacto.query.filter(IgContacto.embudo_id.is_(None), IgContacto.fase.in_(sacadas)).count()
+        if con_leads:
+            raise EmbudoInvalido(f'Hay {con_leads} lead(s) en una etapa que sacaste: pasalos a otra antes')
+    return salida, cambiados
 
 
 def _variables(v):
@@ -191,7 +256,7 @@ def crear(datos):
         slug = f'{base}-{n}'
     orden = (db.session.query(db.func.max(AutEmbudo.orden)).scalar() or 0) + 1
     e = AutEmbudo(slug=slug, nombre=nombre, descripcion=str(datos.get('descripcion') or '').strip()[:400] or None,
-                  fases=_validar_fases(datos.get('fases') or [{'nombre': 'Entrega', 'tramo': 'auto'}]),
+                  fases=_validar_fases(datos.get('fases') or [{'nombre': 'Entrega', 'tramo': 'auto'}])[0],
                   variables={}, orden=orden)
     db.session.add(e)
     db.session.flush()
@@ -206,14 +271,21 @@ def actualizar(embudo, datos, puede_activar):
         embudo.nombre = nombre
     if 'descripcion' in datos:
         embudo.descripcion = str(datos.get('descripcion') or '').strip()[:400] or None
+    if ('fases' in datos or 'grupos' in datos) and not puede_activar:
+        raise PermissionError('Las etapas y las macroetapas las cambia la dirección comercial')
+    cambiados = {}
     if 'fases' in datos:
         if es_conversion(embudo):
-            raise EmbudoInvalido('Las fases de Conversión son las del setting: cambiarlas se propone')
-        embudo.fases = _validar_fases(datos['fases'])
+            embudo.fases, cambiados = _validar_fases_conversion(embudo, datos['fases'])
+            fases.olvidar()
+        else:
+            embudo.fases, cambiados = _validar_fases(datos['fases'])
     if 'variables' in datos:
         embudo.variables = _variables(datos['variables'])
     if 'grupos' in datos:
-        embudo.grupos = _validar_grupos(embudo, datos['grupos'])
+        grupos = [{**g, 'fases': [cambiados.get(f, f) for f in (g or {}).get('fases') or []]}
+                  for g in datos['grupos'] or []] if isinstance(datos['grupos'], list) else datos['grupos']
+        embudo.grupos = _validar_grupos(embudo, grupos)
     if 'seguimientos_activos' in datos:
         if not puede_activar:
             raise PermissionError('Prender o apagar los seguimientos automáticos lo hace la dirección comercial')

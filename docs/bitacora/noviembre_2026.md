@@ -1495,3 +1495,8 @@
 ### 30/11/2026 · Marketing: guion del anuncio y filtros por nivel (ADR-W305)
 - Tocar un anuncio de Testeo, Escalado o Apagado abre su guion de la app (hook, bodies y CTAs); el texto de Meta queda en otra pestaña ([pagina.html](../../app/marketing_app/pagina.html)).
 - Filtros por estado de campaña, conjunto y anuncio, solo con gasto y búsqueda por nombre; comparar dentro del calendario; la cabecera en un solo renglón.
+
+### 30/11/2026 · Embudos: agregar etapas a Conversión y editar macroetapas (ADR-W307)
+- En Ajustes del embudo, las etapas van agrupadas por macroetapa. Se agregan etapas nuevas entre las de siempre de Conversión, se cambian de macroetapa y se cortan o unen macroetapas ([EstructuraEmbudo.jsx](../../frontend/src/pages/inbox/embudos/EstructuraEmbudo.jsx), [embudos.py](../../app/automatizaciones/embudos.py)).
+- Una etapa agregada sale como columna propia del embudo y de los follow-ups en el reporte del setter, contada desde el Inbox ([reporte_inbox.py](../../app/automatizaciones/reporte_inbox.py), [setter_reporte_v2.py](../../app/services/setter_reporte_v2.py), migración `f2b4d6e8a0c3`).
+- El chat (ficha, filtros, indicadores) y el lienzo muestran las etapas agregadas ([fasesSetting.js](../../frontend/src/pages/inbox/conversaciones/fasesSetting.js)).

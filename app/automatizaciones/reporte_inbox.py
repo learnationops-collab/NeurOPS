@@ -16,7 +16,8 @@ Cómo se cuenta cada número (por canal, `fases.canal`):
 - Entrantes cualificados: de esas, las que contestaron algo (al bot o al equipo) y no son in-abribles.
   Como en el formulario, incluyen a los no leads; las que no contestaron son lo que sobra.
 - Embudo (dolor, oferta, link): conversaciones que llegaron ese día por primera vez a esa etapa
-  (`ig_fases`, lo que marca el setter o «Adelantar»).
+  (`ig_fases`, lo que marca el setter o «Adelantar»). Una etapa agregada a Conversión (ADR-W307) es una
+  columna más, con su id (`fases.columnas_reporte`).
 - Follow-ups: mensajes del equipo que salen tras SEGUIMIENTO_H horas sin respuesta a su mensaje
   anterior, en la etapa en que estaba la conversación; respondidos, los que el lead contestó.
 - Conversaciones que empezamos nosotros (el primer mensaje es del equipo, a mano) no son entrantes: en
@@ -53,6 +54,10 @@ SEGUIMIENTO_H = seguimientos_hechos.SEGUIMIENTO_H
 BIENVENIDAS = ('hechas', 'respondidas', 'aperturas', 'aperturas_resp')
 A_CONFIRMAR = ('ap_dolor', 'ap_dolor_resp')
 _ETAPA_EMBUDO = {'dolor': 'dolor', 'consecuencia': 'dolor', 'compromiso': 'dolor', 'propuesta': 'oferta', 'link': 'link'}
+
+
+def _etapa_embudo(fase, extras):
+    return _ETAPA_EMBUDO.get(fase) or (fase if fase in extras else None)
 
 
 def _dia_utc(fecha, tz):
@@ -100,8 +105,10 @@ def contar(setter_id, fecha, tz):
     canales = ('anuncios', 'inbound')
     salida = {c: dict.fromkeys(('entrantes', 'leads', 'no_lead', 'inabribles', 'ap_entrantes', 'ap_entrantes_resp'), 0)
               for c in canales}
-    embudo = dict.fromkeys(('dolor', 'oferta', 'link'), 0)
-    fu = dict.fromkeys(('entrantes', 'dolor', 'oferta', 'link'), 0)
+    columnas = [c['k'] for c in fases.columnas_reporte()]
+    extras = {c['k'] for c in fases.extras_reporte()}
+    embudo = dict.fromkeys(columnas, 0)
+    fu = dict.fromkeys(('entrantes', *columnas), 0)
     fur = dict.fromkeys(fu, 0)
     bnv = dict.fromkeys(BIENVENIDAS, 0)
     detalle = defaultdict(list)
@@ -162,7 +169,7 @@ def contar(setter_id, fecha, tz):
 
         vistas = set()
         for en, fase in cambios.get(cid, []):
-            etapa = _ETAPA_EMBUDO.get(fase)
+            etapa = _etapa_embudo(fase, extras)
             if etapa and etapa not in vistas:
                 vistas.add(etapa)
                 if ini <= en < fin:
@@ -182,7 +189,7 @@ def contar(setter_id, fecha, tz):
                                                                             marcas.get(cid)):
             if not ini <= en < fin:
                 continue
-            etapa = fases.DEL_REPORTE.get(fase or seguimientos_hechos.SIN_MARCA)
+            etapa = fases.del_reporte(fase or seguimientos_hechos.SIN_MARCA)
             if etapa in fu:
                 fu[etapa] += 1
                 detalle[f'followups.{etapa}'].append(quien(en))

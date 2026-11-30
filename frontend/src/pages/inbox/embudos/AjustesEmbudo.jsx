@@ -1,41 +1,12 @@
-// Crear o ajustar un embudo (ADR-W204): nombre, para qué es, sus fases (Conversión tiene las del setting, fijas)
-// y las variables que completan los seguimientos automáticos ({workshop_fecha}, {workshop_link}…).
+// Crear o ajustar un embudo (ADR-W204): nombre, para qué es, sus etapas y macroetapas (`EstructuraEmbudo`,
+// ADR-W307: Conversión suma etapas entre las del setting) y las variables que completan los seguimientos
+// automáticos ({workshop_fecha}, {workshop_link}…).
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Filter, Trash2 } from 'lucide-react';
-import { Button, IconButton, Input, LinkButton, Modal, ModalHeader, Select, TextArea, toast } from '../../../components/standard';
+import { Filter, Trash2 } from 'lucide-react';
+import { Button, IconButton, Input, LinkButton, Modal, ModalHeader, TextArea, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
-import { TRAMOS_EMBUDO } from './useEmbudos';
-
-const TRAMOS = Object.entries(TRAMOS_EMBUDO).map(([value, t]) => ({ value, label: t.nombre }));
-
-function Fases({ fases, onCambiar }) {
-    const set = (i, x) => onCambiar(fases.map((f, k) => (k === i ? { ...f, ...x } : f)));
-    const mover = (i, d) => {
-        const j = i + d;
-        if (j < 0 || j >= fases.length) return;
-        const l = [...fases];
-        [l[i], l[j]] = [l[j], l[i]];
-        onCambiar(l);
-    };
-    return (
-        <div className="gu-campo">
-            <h3>Fases</h3>
-            {fases.map((f, i) => (
-                <div key={f.id || `n${i}`} className="em-aj-fase">
-                    <span className="em-seg-n">{i + 1}</span>
-                    <Input value={f.nombre} onChange={(e) => set(i, { nombre: e.target.value })} maxLength={40} aria-label="Nombre de la fase" />
-                    <Select size="sm" value={f.tramo} onChange={(t) => set(i, { tramo: t })} options={TRAMOS} label="Quién la lleva" />
-                    <IconButton size="xs" label="Subir" icon={<ArrowUp size={13} />} onClick={() => mover(i, -1)} disabled={i === 0} />
-                    <IconButton size="xs" label="Bajar" icon={<ArrowDown size={13} />} onClick={() => mover(i, 1)} disabled={i === fases.length - 1} />
-                    <IconButton size="xs" label="Quitar la fase" icon={<Trash2 size={13} />} onClick={() => onCambiar(fases.filter((_, k) => k !== i))} disabled={fases.length < 2} />
-                </div>
-            ))}
-            <LinkButton onClick={() => onCambiar([...fases, { nombre: '', tramo: 'manual' }])}>Agregar fase</LinkButton>
-            <p className="t-cap mut">Automática: la arranca un flujo del bot. Manual: escribe el setter. Agendamiento: el link y la llamada.
-                No lead e In-abrible valen en todos los embudos.</p>
-        </div>
-    );
-}
+import { fijarFasesConversion } from '../conversaciones/fasesSetting';
+import EstructuraEmbudo, { aItems, desdeItems } from './EstructuraEmbudo';
 
 function Variables({ filas, onCambiar }) {
     const set = onCambiar;
@@ -60,15 +31,17 @@ export default function AjustesEmbudo({ embudo, onCerrar, onGuardado }) {
     const nuevo = !embudo;
     const [nombre, setNombre] = useState(embudo?.nombre || '');
     const [descripcion, setDescripcion] = useState(embudo?.descripcion || '');
-    const [fases, setFases] = useState(() => (embudo?.fases?.length ? embudo.fases : [{ nombre: 'Entrega', tramo: 'auto' }, { nombre: 'Puente', tramo: 'manual' }]));
+    const [items, setItems] = useState(() => aItems(embudo));
     const [variables, setVariables] = useState(() => Object.entries(embudo?.variables || {}));
     const [guardando, setGuardando] = useState(false);
     const guardar = async () => {
         setGuardando(true);
         try {
             const vars = Object.fromEntries(variables.filter(([k]) => k.trim()));
-            const cuerpo = { nombre, descripcion, variables: vars, ...(embudo?.conversion ? {} : { fases }) };
+            const { fases, grupos } = desdeItems(items, embudo?.conversion);
+            const cuerpo = { nombre, descripcion, variables: vars, fases, ...(nuevo ? {} : { grupos }) };
             const r = nuevo ? await inboxApi.crearEmbudo(cuerpo) : await inboxApi.guardarEmbudo(embudo.id, cuerpo);
+            if (r.conversion) fijarFasesConversion(r.fases);
             toast(nuevo ? `Embudo ${r.nombre} creado` : 'Embudo guardado');
             onGuardado(r);
         } catch (e) {
@@ -83,13 +56,11 @@ export default function AjustesEmbudo({ embudo, onCerrar, onGuardado }) {
             <div className="gu-modal-cuerpo">
                 <div className="gu-campo"><h3>Nombre</h3><Input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={80} aria-label="Nombre del embudo" /></div>
                 <div className="gu-campo"><h3>Para qué es</h3><TextArea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={400} aria-label="Descripción" /></div>
-                {embudo?.conversion
-                    ? <p className="t-cap mut">Las fases de Conversión son las del setting y alimentan el reporte del setter: cambiarlas se propone.</p>
-                    : <Fases fases={fases} onCambiar={setFases} />}
+                <EstructuraEmbudo items={items} conversion={Boolean(embudo?.conversion)} conGrupos={!nuevo} onCambiar={setItems} />
                 <Variables filas={variables} onCambiar={setVariables} />
                 <div className="gu-modal-pie">
                     <Button onClick={onCerrar}>Cancelar</Button>
-                    <Button variant="primary" onClick={guardar} disabled={guardando || !nombre.trim()}>{nuevo ? 'Crear embudo' : 'Guardar'}</Button>
+                    <Button variant="primary" onClick={guardar} disabled={guardando || !nombre.trim() || items.some((i) => !String(i.nombre || '').trim())}>{nuevo ? 'Crear embudo' : 'Guardar'}</Button>
                 </div>
             </div>
         </Modal>
