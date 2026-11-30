@@ -1454,3 +1454,7 @@
 ### 30/11/2026 · Reagendar desde el mazo conserva el setter
 - La agenda nueva de un «Reagendado» del closer (mazo, ficha o «Nueva agenda») hereda el setter de la anterior. Antes copiaba solo la fuente, y como el tablero de setters cuenta por el setter, la agenda y su venta salían de sus números: la venta de Pao Romero no le figuraba a Paula ([closer_service.py](../../app/services/closer_service.py)).
 - En producción se les puso el setter a las 13 agendas que habían quedado sin él desde octubre (4 de Paula, 9 de Elias). Paula en noviembre pasa de 0 a 1 venta, de 35 a 36 agendas y de 45,5% a 47,1% de show up; Elias en octubre, de 85 a 88 agendas y de 46,8% a 46,2%.
+
+### 30/11/2026 · Setters: la venta en otra llamada cuenta para quien agendó (ADR-W298)
+- Si la persona que agendó un setter vuelve a agendar por otro lado (workshop, VSL, directa) y compra o deja seña ahí dentro de los 60 días, su fila en «Agendas generadas» toma ese resultado: suma en asistieron, ventas y cierre ([cierre_posterior.py](../../app/services/cierre_posterior.py), [comercial_agendas.py](../../app/services/comercial_agendas.py)).
+- De julio a noviembre cambia una sola fila, la de Tania Chavarro: Paula en noviembre pasa de 1 a 2 ventas, show up de 47,1% a 50,0% y cierre de 6,2% a 11,8%.
