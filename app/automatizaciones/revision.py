@@ -45,17 +45,17 @@ def _alcanzables(grafo):
 
 
 def _sin_seguir(grafo):
-    """Pasos que esperan respuesta o un botón y no dicen adónde va el lead cuando contesta."""
+    """Botones sueltos al lado de otros conectados: parece un olvido. Una salida suelta termina el flujo (sigue el
+    setter), y eso es normal cuando ninguna de la misma pregunta sigue; por eso solo se avisa si se mezclan."""
     conectadas = {(c.get('desde'), c.get('salida')) for c in grafo.get('conexiones') or []}
     problemas = []
     for n in grafo.get('nodos') or []:
-        if n.get('tipo') != 'mensaje':
-            continue
-        salidas = [b.get('id') for b in n.get('botones') or []] or (['respuesta'] if n.get('espera') else [])
-        sueltas = [s for s in salidas if (n.get('id'), s) not in conectadas]
-        if sueltas:
+        botones = (n.get('botones') or []) if n.get('tipo') == 'mensaje' else []
+        sueltos = [b for b in botones if (n.get('id'), b.get('id')) not in conectadas]
+        if sueltos and len(sueltos) < len(botones):
+            nombres = ', '.join(f'«{b.get("titulo") or "Botón"}»' for b in sueltos)
             problemas.append({'nodo': n.get('id'), 'nivel': 'aviso',
-                              'texto': 'Si el lead contesta acá, el flujo no sigue: falta adónde va.'})
+                              'texto': f'{nombres} no lleva a ningún paso: quien lo toca termina el flujo, y los otros botones sí siguen.'})
     return problemas
 
 
@@ -99,7 +99,7 @@ def revisar(flujo, momento=None):
         ('publicable', 'El flujo se puede publicar', [{'nodo': None, 'nivel': 'error', 'texto': e} for e in g.validar(grafo)]),
         ('entrada', 'Hay por dónde entrar', _entrada(flujo, momento)),
         ('palabras', 'Palabras clave sin choque con otras campañas', _palabras(flujo, momento)),
-        ('sin_seguir', 'Cada respuesta tiene adónde seguir', _sin_seguir(grafo)),
+        ('sin_seguir', 'Los botones de una misma pregunta siguen todos', _sin_seguir(grafo)),
         ('alcanzables', 'Todos los pasos tienen cómo llegar',
          [{'nodo': n.get('id'), 'nivel': 'aviso', 'texto': 'Ningún paso lleva hasta acá.'}
           for n in grafo.get('nodos') or [] if n.get('id') not in alcanzables]),
