@@ -1472,3 +1472,6 @@
 - Si no logra armar un plan de Investigación, ya no corta con «No pude armar un plan»: sigue buscando con todas sus herramientas.
 - El cuadro para escribir queda siempre abajo (también sin mensajes), sin la línea azul y más alto.
 - La lista de conversaciones ya no se desborda a lo ancho: el «⋯» vuelve a verse y se puede renombrar; el campo del nombre tiene ✓ y ✕.
+
+### 30/11/2026 · Learnito: diagnóstico de uso
+- Diagnóstico de dónde, cómo y quién usa Learnito en Work, sobre las 44 conversaciones guardadas en la Academia: unas 20 reales de 7 personas en 5 semanas, US$ 0,31 de un tope de US$ 20 por mes, y siete causas de falla ([learnito_diagnostico.md](../learnito_diagnostico.md)).
