@@ -1,7 +1,7 @@
 // El sidebar de Learnito (ADR-W251): «Nueva conversación» arriba y todas las conversaciones de quien pregunta, las
 // fijadas primero. Cada una se abre con un toque; su «⋯» la fija, la renombra o la borra (ADR-W252).
 import { useEffect, useRef, useState } from 'react';
-import { Check, MessageSquarePlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { Check, MessageSquarePlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2, X } from 'lucide-react';
 import { useLearnito } from '../../sesion/LearnitoContext';
 
 const cuando = (iso) => {
@@ -32,9 +32,10 @@ function Item({ c, actual, onAbrir, ordenar, borrar }) {
         return (
             <li className="lt-item lt-item--edita">
                 <input autoFocus value={titulo} maxLength={120} aria-label="Nombre de la conversación" onChange={(e) => setTitulo(e.target.value)}
-                    onFocus={(e) => e.target.select()}
-                    onBlur={guardar} onKeyDown={(e) => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') setEditando(false); }} />
-                <button type="button" className="lt-ico" aria-label="Guardar" onMouseDown={(e) => e.preventDefault()} onClick={guardar}><Check size={13} /></button>
+                    onFocus={(e) => e.target.select()} placeholder="Nombre de la conversación"
+                    onBlur={guardar} onKeyDown={(e) => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') { e.stopPropagation(); setEditando(false); } }} />
+                <button type="button" className="lt-ico lt-ico--ok" aria-label="Guardar" onMouseDown={(e) => e.preventDefault()} onClick={guardar}><Check size={14} /></button>
+                <button type="button" className="lt-ico" aria-label="Cancelar" onMouseDown={(e) => e.preventDefault()} onClick={() => setEditando(false)}><X size={14} /></button>
             </li>
         );
     }

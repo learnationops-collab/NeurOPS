@@ -311,7 +311,7 @@ export default function LearnitoChat() {
     return (
         <div className="learnito">
             {mensajes.length === 0 ? (
-                <EmptyState icon={<Sparkles size={28} />} title="¿En qué te ayudo?"
+                <EmptyState className="cp-vacio" icon={<Sparkles size={28} />} title="¿En qué te ayudo?"
                     action={(
                         <div className="cp-sugerencias">
                             {SUGERENCIAS.map((s) => <Button key={s} onClick={() => setTexto(s)}>{s}</Button>)}
@@ -364,7 +364,7 @@ export default function LearnitoChat() {
                     <Adjuntos archivos={adj.adjuntos} quitar={adj.quitar} />
                     <TextArea ref={caja} value={mostrado} onChange={(e) => { setTexto(e.target.value); revisar(e.target); }}
                         bare className="cp-entrada" onKeyDown={alTeclear} onClick={(e) => revisar(e.target)} onPaste={adj.alPegar}
-                        onBlur={() => setTimeout(cerrarSugeridos, 150)} rows={1}
+                        onBlur={() => setTimeout(cerrarSugeridos, 150)} rows={2}
                         readOnly={dictado.escuchando} disabled={bloqueado} maxLength={4000} aria-label="Mensaje para Learnito"
                         placeholder={dictado.escuchando ? 'Te escucho…' : 'Preguntale a Learnito…'} />
                     {/* Abajo, adentro del cuadro (ADR-W252): adjuntar, la pista de @ y /, dictar y enviar. */}

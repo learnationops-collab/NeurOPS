@@ -2690,3 +2690,12 @@
   - **Primera entrega:** editor, revisión e historial. Agenda automática y Learnito, después.
 - **Qué se pierde:** el editor de React Flow por posición libre: las cajas se ubican solas por etapa. Una etapa nueva deja columnas vacías en las semanas anteriores del reporte.
 - **Consecuencias:** las fases de Conversión, hoy fijas en `fases.py`, pasan a `aut_embudos.fases`. Hay que validarlo con Mario y Marlon (tarea T1554) antes de implementar (T1555 y T1556).
+
+## ADR-W300 · Learnito de Work: Opus, topes del doble y el rendimiento de los anuncios como habilidad
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (`app/services/habilidad_anuncios.py`, `habilidades.py`; en la Academia, `config/learnito.php` y `StaffAssistant`)
+- **Contexto:** Mario preguntó «los mejores anuncios corriendo, por costo por resultado en setting» y Learnito respondió «No pude armar un plan». El costo por resultado cruza dos fuentes (gasto de Meta ÷ leads o agendas) y el motor mide una por plan; el plan lo armaba Rápido y, sin plan, el cerebro cortaba. Mario pidió además «potencia»: Opus en Work.
+- **Decisión:**
+  - Habilidad `rendimiento_anuncios(dias, orden, solo_activos)`: lee `anuncios_service.tablero` (las mismas cuentas del tablero de Marketing) y lista los anuncios de Setting con gasto, del mejor al peor por costo por agenda, CPL, costo por calificado, costo por venta, ROAS o gasto. Solo admin y dirección de Marketing, como el tablero.
+  - En la Academia: Work responde y arma el plan de sus Investigaciones con Potente (Opus 5.5); topes de Work del doble (mes US$ 40, persona US$ 16, conversación US$ 1). Una Investigación sin plan sigue como Pregunta con todas las herramientas.
+- **Qué se pierde:** cada respuesta de Work cuesta unas 2 veces lo de Equilibrado; el presupuesto global del equipo (US$ 60) no cambió, y desde su 80 % todo vuelve a Rápido.
+- **Consecuencias:** sin migración. Paridad en `docs/MODELO/LEARNITO.md` §8 (potencia y topes por sistema).

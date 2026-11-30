@@ -1465,3 +1465,10 @@
 ### 30/11/2026 · App Review de Human Agent: listo para grabar
 - Instagram conectado con @mario.buhler desde «Conectar Instagram» (el token renueva solo hasta el 29/01/2027), usuario `meta_reviewer` (setter) para el revisor e `IG_HUMAN_AGENT_USUARIOS=1146,1080` en producción.
 - La guía ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)) cambia el video de Human Agent: como Meta rechaza la etiqueta antes de la aprobación, se muestra el intento bloqueado con la explicación en pantalla (como el guion de Chatwoot), y suma los motivos de rechazo que encontramos en casos reales.
+
+### 30/11/2026 · Learnito: Opus, anuncios y el chat más prolijo
+- Learnito de Work responde con Opus (también arma sus planes con Opus) y sus topes son el doble: US$ 40 al mes, US$ 16 por persona y US$ 1 por conversación (en la Academia, `config/learnito.php`).
+- Nueva habilidad `rendimiento_anuncios`: los anuncios de Setting del mejor al peor por costo por agenda, CPL, calificados, ventas o ROAS, con las cuentas del tablero de Marketing (ADR-W300).
+- Si no logra armar un plan de Investigación, ya no corta con «No pude armar un plan»: sigue buscando con todas sus herramientas.
+- El cuadro para escribir queda siempre abajo (también sin mensajes), sin la línea azul y más alto.
+- La lista de conversaciones ya no se desborda a lo ancho: el «⋯» vuelve a verse y se puede renombrar; el campo del nombre tiene ✓ y ✕.
