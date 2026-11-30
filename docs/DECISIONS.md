@@ -2714,3 +2714,14 @@
   - **Lista de flujos:** la vista «Flujos» sigue para crear, pausar o clonar flujos.
 - **Qué se pierde:** el mapa de fases de arriba (`MapaFases.jsx`, borrado): el lienzo lo reemplaza. Mover cajas a mano dentro del lienzo: se ubican solas.
 - **Consecuencias:** migración `e1a3c5b7d9f2`, solo agrega la columna. Los canales (mensaje directo, historia o comentario) y la respuesta pública al comentario siguen como hoy: no se configuran desde el lienzo todavía.
+
+## ADR-W302 · Learnito 1.1: capacidades sin IA, escalera de gasto e iniciativa
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (conector de Work y cerebro de la Academia) · **Estado:** propuesta
+- **Contexto:** el diagnóstico del 30/11 ([learnito_diagnostico.md](learnito_diagnostico.md)): unas 20 conversaciones reales en 5 semanas, «Elegí cuál» 12 veces en 44 y todas las preguntas al modelo (desde ADR-W300, a Opus), aunque las más comunes son datos y acciones que Work ya tiene. Santi: «no se requiere un modelo, el sistema ya lo sabe; el chat tiene que saber cuándo gastar y presentarlo de forma intuitiva», y que Learnito tome la iniciativa (recordar las agendas al empezar el día, proponer una victoria).
+- **Decisión:** plan en [plan_learnito_1_1.md](plan_learnito_1_1.md).
+  - **Capacidades:** el conector de Work declara lo que sabe consultar y hacer (frases, parámetros, roles, tarjeta) y lo ejecuta con sus servicios; reemplaza a las acciones simples y a las habilidades.
+  - **Escalera de gasto:** botón o regla (0), Haiku que elige la capacidad, y recién después Opus o Sonnet. Una capacidad que cubre la pregunta responde y ofrece la alternativa como botón, sin «Elegí cuál».
+  - **Tarjetas:** la respuesta trae una tarjeta (lista, número, ficha, acción) que Work dibuja con sus componentes.
+  - **Iniciativa:** momentos al empezar, pasado el 70 % y al cerrar la jornada, calculados por Work sin IA, en una sección Hoy de la ventana.
+- **Qué se pierde:** el contrato del conector cambia en los dos lados (Academia y Work); mientras dura la transición conviven las acciones simples y las capacidades. La iniciativa queda solo en Work por ahora (distinto en la tabla de paridad).
+- **Consecuencias:** primero el mockup (`docs/mockups/learnito-1-1/`), que aprueba Mario. Al implementar cada etapa, entrada nueva que nombre esta y `docs/MODELO/LEARNITO.md` al día.

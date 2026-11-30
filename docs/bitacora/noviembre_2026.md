@@ -1481,3 +1481,6 @@
 - Panel lateral con los editores de la Guía y de los seguimientos, y las palabras del disparador ([Inspector.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Inspector.jsx)).
 - «Revisar / Publicar» con los chequeos del flujo y los cambios de la Guía, e historial de versiones y propuestas ([revision.py](../../app/automatizaciones/revision.py), [api_lienzo.py](../../app/automatizaciones/api_lienzo.py)).
 - Macroetapas guardadas en el embudo: `aut_embudos.grupos` ([embudos.py](../../app/automatizaciones/embudos.py), migración `e1a3c5b7d9f2`).
+
+### 30/11/2026 · Learnito 1.1: plan (ADR-W302, propuesta)
+- Plan de Learnito 1.1: capacidades que Work ya sabe resolver sin IA, una escalera de gasto (regla, Haiku, recién después Opus), respuestas como tarjetas de Work e iniciativa en tres momentos del día ([plan_learnito_1_1.md](../plan_learnito_1_1.md)).
