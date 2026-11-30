@@ -68,6 +68,40 @@ def escribir_al_lead(contacto_id):
     return jsonify(respuesta), 201
 
 
+@bp.route('/whatsapp/plantillas', methods=['GET'])
+def plantillas_para_el_chat():
+    """Las plantillas aprobadas que se pueden mandar desde el chat de WhatsApp (ADR-W295)."""
+    from app.whatsapp import plantilla_inbox
+    try:
+        return jsonify({'plantillas': plantilla_inbox.disponibles()})
+    except acciones.AccionInvalida as e:
+        return jsonify({'message': str(e)}), 502
+
+
+@bp.route('/conversaciones/<int:contacto_id>/plantilla', methods=['POST'])
+def mandar_plantilla(contacto_id):
+    """{nombre, idioma, seguimiento?}: pasadas las 24 h, la plantilla es lo único que WhatsApp deja mandar."""
+    from app.whatsapp import plantilla_inbox
+    datos = request.get_json(silent=True) or {}
+    try:
+        with servicio.con_motor() as motor:
+            contacto = db.session.get(IgContacto, contacto_id)
+            if contacto is None:
+                return jsonify({'message': 'Not found'}), 404
+            mensaje = plantilla_inbox.mandar(contacto, current_user.id, (datos.get('nombre') or '').strip(),
+                                             (datos.get('idioma') or 'es').strip(), motor.ahora)
+            if isinstance(datos.get('seguimiento'), bool):
+                mensaje.seguimiento = datos['seguimiento']
+            respuesta = {'id': mensaje.id, 'texto': mensaje.texto, 'en': mensaje.enviado_en.isoformat() + 'Z'}
+    except acciones.AccionInvalida as e:
+        return jsonify({'message': str(e)}), 400
+    except servicio.MotorApagado:
+        return jsonify({'message': 'El motor está apagado: no se puede escribir'}), 409
+    except servicio.MotorOcupado:
+        return jsonify({'message': 'El motor está ocupado, probá de nuevo en unos segundos'}), 409
+    return jsonify(respuesta), 201
+
+
 @bp_publico.route('/audios/<token>', methods=['GET'])
 def audio_publico(token):
     try:

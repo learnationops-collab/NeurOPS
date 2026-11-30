@@ -469,7 +469,7 @@ class CloserFollowUpService:
 
     @staticmethod
     def send_due_reminders(selected_date_str=None):
-        """Manda los avisos de seguimiento por WhatsApp (Whatchimp) que ya llegaron a su hora.
+        """Manda los avisos de seguimiento por WhatsApp que ya llegaron a su hora.
 
         Cada aviso lo pide el closer al programar el seguimiento: solo entran las citas con
         `followup_reminder_enabled` y una `followup_reminder_time` guardada. Sin las dos cosas no
@@ -500,7 +500,7 @@ class CloserFollowUpService:
                 "total_opted_in": 0
             }
 
-        from app.services.whatchimp_service import WhatchimpService
+        from app.whatsapp import avisos_equipo
         from app.services.user_time_service import zona_del_usuario
 
         selected_date_str = selected_date_str or date.today().isoformat()
@@ -555,13 +555,8 @@ class CloserFollowUpService:
                 lead_phone = a.client.phone if a.client else None
 
                 try:
-                    WhatchimpService.send_followup_reminder(
-                        closer_name=closer.username,
-                        tipo_key=tipo_key,
-                        lead_name=lead_name,
-                        lead_phone=lead_phone,
-                        closer_phone=closer.two_chat_number
-                    )
+                    avisos_equipo.recordatorio_seguimiento(
+                        closer.two_chat_number, closer.username, tipo_key, lead_name, lead_phone)
                     # Naive y en hora local del closer, para que `.date()` de arriba compare
                     # contra su día y no contra el del servidor.
                     a.followup_reminder_sent_at = ahora_local.replace(tzinfo=None)
@@ -570,7 +565,7 @@ class CloserFollowUpService:
                 except Exception as e:
                     db.session.rollback()
                     failed += 1
-                    logger.error(f"[Whatchimp Reminder] Error enviando a {closer.username} (appt {a.id}): {e}")
+                    logger.error(f"[WHATSAPP] Recordatorio: Error enviando a {closer.username} (appt {a.id}): {e}")
 
         return {
             "sent": sent,

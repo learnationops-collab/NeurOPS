@@ -14,8 +14,7 @@ class LearnationAPIError(Exception):
 class LearnationService:
     """Cliente delgado de la API pública de la Academia (academy.thelearnation.com/api/v1,
     ver docs/integracion_learnation_api.md). Token vía ACADEMY_API_TOKEN (variable de
-    entorno ya configurada en este proyecto — no vive en la base de datos), mismo patrón
-    que WhatchimpService."""
+    entorno ya configurada en este proyecto — no vive en la base de datos)."""
 
     BASE_URL = 'https://academy.thelearnation.com/api/v1'
 

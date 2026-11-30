@@ -70,7 +70,7 @@ def google(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def whatsapp(monkeypatch):
-    from app.services.whatchimp_service import AvisoDeAgenda
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     enviados = []
     monkeypatch.setattr(AvisoDeAgenda, 'enviar', staticmethod(lambda numero, **datos: enviados.append(numero)))

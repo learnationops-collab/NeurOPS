@@ -47,8 +47,8 @@ def _conectar_calendar(db, user):
 
 @pytest.fixture(autouse=True)
 def whatsapp(monkeypatch):
-    """Whatchimp simulado: guarda cada aviso al closer."""
-    from app.services.whatchimp_service import AvisoDeAgenda
+    """WhatsApp simulado: guarda cada aviso al closer."""
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     enviados = []
     monkeypatch.setattr(AvisoDeAgenda, 'enviar', staticmethod(lambda numero, **datos: enviados.append({'numero': numero, **datos})))

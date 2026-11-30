@@ -1449,3 +1449,21 @@
 ### 28/11/2026 · Marketing › Todos: el embudo ya no pasa del 100% en Ventas (ADR-W293)
 - El paso Ventas del embudo normalizado y la tarjeta Show → venta cuentan solo a las personas del show up de la fuente que compraron en el período (misma base, alta o reunión). Setting 22–28/11 daba 5 ventas de 4 asistencias (125%); ahora, por alta, 2 de 4 (50%) ([fuentes_service.py](../../app/services/fuentes_service.py) `ventas_de_asistentes`, [comparacion.js](../../frontend/src/pages/admin/marketing/todos/comparacion.js)).
 - Las demás ventas van debajo, «+N ventas fuera de este show up», y abren su lista; el total de Ventas, el New Cash, el costo por venta y el ROAS no cambian ([fuentes_registros_service.py](../../app/services/fuentes_registros_service.py)).
+
+### 28/11/2026 · Inbox: «#texto» encuentra la devolución y la deja copiar (ADR-W294)
+- Buscando, la lista muestra todo lo encontrado sin los filtros de la bandeja, que antes escondían los resultados. La búsqueda no distingue tildes ([busqueda.py](../../app/automatizaciones/busqueda.py)).
+- Con «#texto», la fila muestra el mensaje del equipo que coincide; el chat abre en ese mensaje, resaltado y con «Copiar» ([Fila.jsx](../../frontend/src/pages/inbox/conversaciones/Fila.jsx), [Feed.jsx](../../frontend/src/pages/inbox/conversaciones/Feed.jsx)).
+
+### 28/11/2026 · Inbox: plantillas de seguimiento desde el chat de WhatsApp (ADR-W295)
+- Pasadas 24 h del último mensaje del lead, al lado del aviso aparece «Mandar plantilla»: abre las aprobadas que se llaman `seguimiento_…`, con el primer nombre del lead en `{{1}}`, y sale con la casilla Seguimiento ([PorPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/PorPlantilla.jsx), [plantilla_inbox.py](../../app/whatsapp/plantilla_inbox.py), [api_escribir.py](../../app/automatizaciones/api_escribir.py)).
+
+### 30/11/2026 · Inbox: Human Agent para el revisor de Meta (ADR-W296)
+- `IG_HUMAN_AGENT_USUARIOS` prende los 7 días de Instagram solo para los usuarios que se listen (el revisor de Meta y quien graba), en producción y sin tocar a los setters ([escribir.py](../../app/automatizaciones/escribir.py), [api.py](../../app/automatizaciones/api.py)).
+- La guía de la App Review queda con el texto corregido y los pasos que faltan ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)).
+
+### 30/11/2026 · WhatsApp al equipo: se saca Whatchimp (ADR-W297)
+- El aviso de agenda nueva, la copia al triage, el aviso de sesión de la Academia, la prueba del número y el recordatorio de seguimiento salen solo por la API propia; se borra `whatchimp_service.py` ([avisos_equipo.py](../../app/whatsapp/avisos_equipo.py)).
+
+### 30/11/2026 · Reagendar desde el mazo conserva el setter
+- La agenda nueva de un «Reagendado» del closer (mazo, ficha o «Nueva agenda») hereda el setter de la anterior. Antes copiaba solo la fuente, y como el tablero de setters cuenta por el setter, la agenda y su venta salían de sus números: la venta de Pao Romero no le figuraba a Paula ([closer_service.py](../../app/services/closer_service.py)).
+- En producción se les puso el setter a las 13 agendas que habían quedado sin él desde octubre (4 de Paula, 9 de Elias). Paula en noviembre pasa de 0 a 1 venta, de 35 a 36 agendas y de 45,5% a 47,1% de show up; Elias en octubre, de 85 a 88 agendas y de 46,8% a 46,2%.

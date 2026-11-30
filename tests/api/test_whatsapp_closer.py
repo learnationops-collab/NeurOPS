@@ -4,7 +4,7 @@ que le llegó. Cambiar el número (él o un admin) obliga a confirmarlo de nuevo
 import pytest
 
 from app.models import User
-from app.services.whatchimp_service import AvisoDeAgenda
+from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
 URL = '/api/auth/me/whatsapp'
 
@@ -50,7 +50,7 @@ def test_numero_invalido_y_prueba_que_falla(client, closer, auth_headers, monkey
     client.put(URL, json={'numero': '5491122334455'}, headers=h)
 
     def falla(numero, nombre):
-        raise RuntimeError('whatchimp caído')
+        raise RuntimeError('whatsapp caído')
 
     monkeypatch.setattr(AvisoDeAgenda, 'prueba', staticmethod(falla))
     assert client.post(URL + '/prueba', headers=h).status_code == 502

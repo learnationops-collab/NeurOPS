@@ -31,13 +31,19 @@ PROGRAMADO_FUERA = ('Un seguimiento programado sale solo y pasadas las 24 h desd
                     'escribirle una persona en el momento: elegí antes o escribile vos cuando toque')
 
 
-def human_agent_aprobado():
+def human_agent_aprobado(usuario_id=None):
     """Meta solo acepta HUMAN_AGENT si aprobó la función en la App Review (ADR-W281). Hasta entonces
-    IG_HUMAN_AGENT queda apagada y la ventana de Work es de 24 h."""
-    return (os.environ.get('IG_HUMAN_AGENT') or '').strip().lower() in ('1', 'true', 'si', 'sí')
+    IG_HUMAN_AGENT queda apagada y la ventana de Work es de 24 h. IG_HUMAN_AGENT_USUARIOS (ids separados por
+    coma) la prende solo para esos usuarios: el revisor de Meta y la grabación, en producción (ADR-W296)."""
+    if (os.environ.get('IG_HUMAN_AGENT') or '').strip().lower() in ('1', 'true', 'si', 'sí'):
+        return True
+    if usuario_id is None:
+        return False
+    ids = (os.environ.get('IG_HUMAN_AGENT_USUARIOS') or '').replace(' ', '').split(',')
+    return str(usuario_id) in ids
 
 
-def ventana(contacto, ahora):
+def ventana(contacto, ahora, usuario_id=None):
     """'abierta' (24 h), 'humana' (hasta 7 días, con HUMAN_AGENT), 'instagram' (Work no puede, la app de
     Instagram sí: falta la aprobación de HUMAN_AGENT) o 'cerrada'."""
     ultimo = contacto.ultimo_entrante_en
@@ -48,7 +54,7 @@ def ventana(contacto, ahora):
         return 'abierta'
     if pasado >= VENTANA_HUMANA:
         return 'cerrada'
-    return 'humana' if human_agent_aprobado() else 'instagram'
+    return 'humana' if human_agent_aprobado(usuario_id) else 'instagram'
 
 
 def cuerpo_de(texto=None, url_audio=None):
@@ -104,7 +110,7 @@ def enviar(motor, contacto, autor_id, texto=None, url_audio=None, nombre_audio=N
         if pausar:  # WhatsApp no manda ecos: la pausa va acá, una vez que salió
             motor.pausar(contacto, CORTADA_POR_ECO)
         return _guardar(contacto, mid, cuerpo, autor_id, nombre_audio, guia, motor.ahora)
-    estado = ventana(contacto, motor.ahora)
+    estado = ventana(contacto, motor.ahora, autor_id if a_mano else None)
     if estado == 'cerrada':
         raise AccionInvalida('Pasaron más de 7 días desde el último mensaje del lead: Instagram no deja escribirle '
                              'hasta que vuelva a escribir')

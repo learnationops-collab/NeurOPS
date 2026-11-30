@@ -122,7 +122,7 @@ def schedule_followup(appt_id):
 @bp.route('/followups/cron/send-reminders', methods=['GET'])
 @require_cron_secret
 def cron_send_followup_reminders():
-    """Manda los avisos de seguimiento por WhatsApp (Whatchimp) que ya llegaron a la hora que el
+    """Manda los avisos de seguimiento por WhatsApp que ya llegaron a la hora que el
     closer eligió al programarlos. Pensado para un cron externo (mismo secreto CRON_SECRET que
     /api/sheets/cron-sync; sin esa variable configurada responde 503) como alternativa al scheduler
     interno — llamarlo de más es seguro, el "una vez por día por cita" evita reenviar.

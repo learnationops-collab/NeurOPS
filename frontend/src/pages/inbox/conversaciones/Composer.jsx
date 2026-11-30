@@ -23,6 +23,7 @@ import { LETRAS, completarGuia, faltaCompletar, notaDe, partes, pasosDe, siguien
 import { ventanaDe } from './ventana';
 import { esWhatsapp } from './colas';
 import PorInstagram from './PorInstagram';
+import PorPlantilla from './PorPlantilla';
 
 const MODOS = [
     { value: 'chat', label: 'Chat', icon: <MessageSquare size={13} /> },
@@ -188,6 +189,18 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
             }
         }
     };
+    // WhatsApp pasadas las 24 h: una plantilla aprobada, con la casilla Seguimiento (ADR-W295).
+    const mandarPlantilla = async (p) => {
+        try {
+            await inboxApi.mandarPlantilla(contacto.id, conMarca({ nombre: p.nombre, idioma: p.idioma }));
+            toast('Plantilla enviada');
+            onCambio();
+            return true;
+        } catch (e) {
+            toast(e.response?.data?.message || 'No se pudo mandar la plantilla', 'error');
+            return false;
+        }
+    };
     const enviarAudio = (a) => enviar({ audio_id: a.id }, `🎤 ${a.nombre}`);
     const puedeEnviar = ventana.estado !== 'cerrada';
     // Abre Learnito (el mismo cerebro de siempre) con el contexto del lead. Lo escrito en la caja va como lo que se
@@ -269,6 +282,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                 <p className="t-cap mut40 cv-bloqueado">
                     {ventana.aviso}
                     {/* Lo escrito en la caja o, si está vacía, el «Toca seguimiento» programado (ADR-W286). */}
+                    {esWhatsapp(contacto) && ventana.estado === 'cerrada' && <> <PorPlantilla contacto={contacto} onMandar={mandarPlantilla} /></>}
                     {ventana.enInstagram && <> <PorInstagram contacto={contacto} texto={texto.trim() || pendientes.find((s) => s.vigente && !s.cadencia)?.texto} /></>}
                 </p>
             )}
