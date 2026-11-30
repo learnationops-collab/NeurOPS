@@ -4,6 +4,14 @@ Para qué: que Work pueda contestarle al lead hasta 7 días después de su últi
 
 App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificado «Mario Bühler Aprendizaje Negocio». Tiempo de respuesta: unos 20 días; si rechazan, 7 días de espera para volver a mandar.
 
+## Dónde quedamos (30/11/2026)
+
+- Listo: URL de vuelta, Instagram conectado con @mario.buhler, usuario `meta_reviewer` (id 1146) e `IG_HUMAN_AGENT_USUARIOS=1146,1080` en producción.
+- Video 1 (manage_messages): se puede grabar ya. El DM de prueba, desde una cuenta que no sea santicorof.
+- Video 2 (Human Agent): entre el **1/12 11:30 y el 7/12 11:25** (Argentina), con la conversación de santicorof. **santicorof no escribe hasta grabarlo**: si escribe, la ventana se reinicia.
+- Después: mandar los tres en la misma solicitud. Pedir Human Agent pasa la app a proveedor de tecnología (aviso del panel, no se vuelve atrás); decidido intentarlo el 30/11.
+- Seguimiento en Leadership: proyecto «Permiso Human Agent de Meta» (200).
+
 ## Qué se pide
 
 | Permiso o función | Para qué |
@@ -21,11 +29,11 @@ App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificad
 - [x] Términos: `https://<dominio>/terms-of-service`
 - [x] Verificación del negocio (portfolio verificado)
 - [x] **Botón «Conectar Instagram»** en la cabecera del Inbox (ADR-W286; lo ven admin, operador y dirección comercial).
-- [ ] **URL de vuelta cargada en Meta:** app «Learnation Inbox-IG» › Instagram › Configuración de la API con login con Instagram › Login empresarial › URI de redireccionamiento OAuth válidos: `https://work.thelearnation.com/api/inbox-publico/instagram/vuelta`. Después, tocar «Conectar Instagram» una vez con la cuenta de la empresa.
-- [ ] **Usuario de prueba para el revisor**: un usuario de Work con rol setter y solo el Inbox, con su contraseña en las notas para el revisor.
-- [ ] **Human Agent prendido solo para el revisor (ADR-W296):** su id (y el de quien graba) en `IG_HUMAN_AGENT_USUARIOS` de producción, separados por coma. Sin esto el revisor ve «Copiar y abrir Instagram» pasadas las 24 h y no ve la función.
-- [ ] **Conversación de prueba**: una cuenta de Instagram nuestra (no un lead) que le escriba a la cuenta y después **no escriba más por al menos 24 h**, para mostrar la respuesta fuera de las 24 h.
-- [ ] Para la grabación: en producción, con un usuario de `IG_HUMAN_AGENT_USUARIOS` (el servidor de prueba no recibe los mensajes de Instagram, así que ahí no se puede mostrar el ida y vuelta). Con acceso estándar, Meta deja usar los permisos con cuentas que tienen rol en la app (admin o tester), así que la cuenta de prueba tiene que tener rol. No está confirmado que la etiqueta Human Agent también ande así antes de la aprobación: si Meta la rechaza en la prueba, se graba igual el intento y se muestra en el subtítulo cómo se usaría.
+- [x] **URL de vuelta cargada en Meta** (30/11; conectada con @mario.buhler): app «Learnation Inbox-IG» › Instagram › Configuración de la API con login con Instagram › Login empresarial › URI de redireccionamiento OAuth válidos: `https://work.thelearnation.com/api/inbox-publico/instagram/vuelta`. Después, tocar «Conectar Instagram» una vez con la cuenta de la empresa.
+- [x] **Usuario de prueba para el revisor**: `meta_reviewer` (id 1146, setter), con su contraseña en las notas para el revisor. Al revisor se le dan las credenciales de Work, nunca las de Instagram.
+- [x] **Human Agent prendido solo para el revisor (ADR-W296):** `1146,1080` desde el 30/11; su id (y el de quien graba) en `IG_HUMAN_AGENT_USUARIOS` de producción, separados por coma. Sin esto el revisor ve «Copiar y abrir Instagram» pasadas las 24 h y no ve la función.
+- [x] **Conversación de prueba**: santicorof (contacto 12) escribió el 30/11 a las 11:26 (Argentina) y no escribe más. Se graba entre el 1/12 11:30 y el 7/12 11:25.
+- [ ] Para la grabación: en producción, con un usuario de `IG_HUMAN_AGENT_USUARIOS` (el servidor de prueba no recibe los mensajes de Instagram, así que ahí no se puede mostrar el ida y vuelta). Con acceso estándar, Meta deja usar los permisos con cuentas que tienen rol en la app (admin o tester), así que la cuenta de prueba tiene que tener rol. La etiqueta Human Agent no: Meta la rechaza antes de la aprobación aunque la cuenta tenga rol (probado dos veces el 30/11). Por eso el video 2 muestra el intento bloqueado, como el guion de Chatwoot.
 
 ## Texto para pegar (en inglés)
 
@@ -47,13 +55,17 @@ Grabar con la pantalla en inglés si se puede; si no, poner subtítulos en ingl�
 3. Desde la cuenta de prueba, mandar un DM a la cuenta de la empresa. Mostrar que aparece en el Inbox.
 4. Contestarlo desde Work y mostrar en el teléfono que llegó.
 
-**Video 2 · Human Agent**
-1. Abrir la conversación de prueba con el último mensaje del usuario de hace más de 24 h (se ve la fecha).
-2. Subtítulo: «The 24-hour window is closed. A human team member answers as a human agent (up to 7 days).»
-3. La persona escribe a mano y manda. Mostrar en el teléfono que llegó.
-4. Subtítulo: «Automated flows never send after 24 hours. After 7 days the inbox blocks sending.» Mostrar una conversación de más de 7 días con el envío bloqueado.
+Notas para el revisor: entrar a Work con `meta_reviewer`, mandar un DM a @mario.buhler desde cualquier cuenta y ver que aparece en el Inbox; contestarlo desde ahí.
 
-Lo que más rechaza Meta en Human Agent: videos donde parece que manda un bot. Que se vea a una persona tipeando.
+**Video 2 · Human Agent** (antes de la aprobación el envío pasadas las 24 h no sale: se muestra el intento)
+1. Entrar con un usuario de `IG_HUMAN_AGENT_USUARIOS`, con su nombre a la vista.
+2. Abrir la conversación de prueba: que se lean las fechas y que el último mensaje del usuario tiene más de 24 h. Si se ve el bot al principio, subtítulo: «The bot only answered the keyword; a human agent takes over.»
+3. La persona escribe a mano y toca «Mandar». Instagram lo rechaza y Work muestra el error.
+4. Subtítulo: «Without the Human Agent feature, Meta blocks this reply after 24 hours. With it, this team member could answer up to 7 days after the user's last message. Only replies typed by a person use the HUMAN_AGENT tag.»
+5. Mostrar un seguimiento programado que quedó como «Toca seguimiento»: subtítulo «Scheduled follow-ups never send by themselves after 24 hours: a person has to send them.»
+6. Mostrar una conversación de más de 7 días con el envío bloqueado: «After 7 days the inbox blocks sending.»
+
+Lo que más rechaza Meta en Human Agent (investigado el 30/11): que no se vea a una persona escribiendo; fechas que no se leen; texto y video que no coinciden (nada de flujos, palabras clave ni broadcasts en este video); reusar el video de otro permiso; palabras como «automate», «monitor» o «enrich» en la descripción. Se piden los tres (basic, manage_messages y Human Agent) en la misma solicitud, cada uno con su video.
 
 ## Riesgos (investigado el 27/11/2026)
 

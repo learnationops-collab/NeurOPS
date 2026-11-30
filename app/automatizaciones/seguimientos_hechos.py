@@ -18,11 +18,11 @@ SIN_MARCA = 'conexion'
 
 def fase_en(cambios, momento):
     """La fase del embudo marcada en `momento` (la última antes; las salidas no la cambian), o None."""
-    fase = None
+    fase, embudo = None, fases_mod.orden()
     for en, f in cambios:
         if en > momento:
             break
-        if f in fases_mod.EMBUDO:
+        if f in embudo:
             fase = f
     return fase
 

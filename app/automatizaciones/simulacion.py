@@ -76,7 +76,7 @@ class _Sim:
     def mover(self, fase, slug=None):
         destino = embudos.por_slug(slug) if slug else embudos.de_contacto(self.contacto)
         if destino is None or fase not in embudos.ids_de(destino):
-            destino = embudos.conversion() if fase in fases.TODAS else None
+            destino = embudos.conversion() if fase in fases.todas() else None
         if destino is None:
             raise SimulacionInvalida('Esa fase no existe')
         self._con_cambios(lambda: (embudos.mover_a(self.contacto, destino),

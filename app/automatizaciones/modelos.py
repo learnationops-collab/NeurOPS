@@ -310,8 +310,9 @@ class AutSeguimiento(db.Model):
 
 
 class AutEmbudo(db.Model):
-    """Un embudo del Inbox (ADR-W204). Conversión es el de siempre: sus fases son las de `fases.py` (`fases`
-    queda vacío) y alimenta el reporte del setter. Los demás traen sus fases: [{id, nombre, tramo}]."""
+    """Un embudo del Inbox (ADR-W204). Conversión es el de siempre: sus fases son las de `fases.py` más las que
+    se le agregan desde el editor (ADR-W307; `fases` vacío = solo las de siempre) y alimenta el reporte del
+    setter. Los demás traen sus fases: [{id, nombre, tramo}]."""
     __tablename__ = 'aut_embudos'
 
     CONVERSION = 'conversion'
@@ -321,6 +322,8 @@ class AutEmbudo(db.Model):
     nombre = db.Column(db.String(80), nullable=False)
     descripcion = db.Column(db.String(400), nullable=True)
     fases = db.Column(db.JSON, nullable=True)
+    # Macroetapas del editor (ADR-W299): [{id, nombre, fases: [ids]}], seguidas y en el orden de las fases.
+    grupos = db.Column(db.JSON, nullable=True)
     # Lo que completan los seguimientos automáticos: {workshop_fecha: 'jueves 27/11', workshop_link: …}.
     variables = db.Column(db.JSON, nullable=True)
     # Apagado, la cadencia no manda ni avisa nada (se arma y se prueba antes de prenderla).

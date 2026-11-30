@@ -8293,6 +8293,124 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-rangobtn .mx-chev{width:12px;height:12px;transform:rotate(90deg);transition:transform .26s var(--spring);opacity:.6}
 .mx-rangobtn[aria-expanded="true"] .mx-chev{transform:rotate(-90deg)}
 .mx-pop-panel{width:200px}
+/* Filtros: un ícono con su número; el panel aplica al toque. */
+.mx-fbtn{position:relative;width:40px;height:40px;padding:0;color:var(--fg-2)}
+.mx-fbtn.is-on{color:var(--fg);background:color-mix(in srgb,var(--brand) 16%,var(--mat-2))}
+.mx-fbtn b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:800;color:#fff;background:var(--brand);box-shadow:0 0 0 2px var(--bg,#0A0F33);animation:mxPop .35s var(--spring) both}
+.mx-fpanel{width:min(380px,calc(100vw - 24px));padding:12px;display:flex;flex-direction:column;gap:12px}
+.mx-fhead{display:flex;align-items:center;justify-content:space-between}
+.mx-fhead span{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-3)}
+.mx-flimpiar{font-size:12.5px;font-weight:600;color:var(--brand);padding:4px 8px;border-radius:7px;transition:background-color .14s ease,opacity .14s ease}
+.mx-flimpiar:hover:not(:disabled){background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.mx-flimpiar:disabled{opacity:.3;cursor:default;color:var(--fg-3)}
+.mx-fbus{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:10px;background:var(--mat-sunken);border:1px solid var(--separator);
+  transition:border-color .16s ease}
+.mx-fbus:focus-within{border-color:var(--focus-blue)}
+.mx-fbus svg{width:15px;height:15px;color:var(--fg-3);flex-shrink:0}
+.mx-fbus input{flex:1;min-width:0;background:none;border:none;outline:none;color:var(--fg);font:inherit;font-size:13px}
+.mx-fbus input::placeholder{color:var(--fg-3)}
+.mx-fbus-x{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3)}
+.mx-fbus-x:hover{background:var(--mat-3);color:var(--fg)}
+.mx-fbus-x svg{width:12px;height:12px}
+.mx-fniv{display:flex;flex-direction:column;gap:6px}
+.mx-frow{display:flex;align-items:center;justify-content:space-between;gap:10px;animation:rowIn .3s var(--spring) both;animation-delay:calc(var(--i,0) * 40ms)}
+.mx-fk{font-size:13px;font-weight:600;color:var(--fg-2)}
+.mx-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--mat-sunken);border:1px solid var(--separator)}
+.mx-seg button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:7px;font-size:12px;font-weight:600;color:var(--fg-3);
+  transition:background-color .2s var(--spring),color .16s ease,transform .18s var(--spring)}
+.mx-seg button:hover{color:var(--fg)}
+.mx-seg button:active{transform:scale(.94)}
+.mx-seg button[aria-checked="true"]{background:var(--mat-3);color:var(--fg)}
+.mx-seg button i{width:7px;height:7px;border-radius:999px;background:var(--success);opacity:.45;transition:opacity .2s ease,box-shadow .3s ease}
+.mx-seg button.is-act[aria-checked="true"]{background:color-mix(in srgb,var(--success) 16%,transparent)}
+.mx-seg button.is-act[aria-checked="true"] i{opacity:1;box-shadow:0 0 8px var(--success)}
+.mx-fsw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 2px;border-top:1px solid var(--separator);font-size:13px;font-weight:600;color:var(--fg-2);text-align:left}
+.mx-fsw i{position:relative;width:34px;height:20px;border-radius:999px;background:var(--mat-3);flex-shrink:0;transition:background-color .22s ease}
+.mx-fsw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .26s var(--spring)}
+.mx-fsw[aria-checked="true"]{color:var(--fg)}
+.mx-fsw[aria-checked="true"] i{background:var(--brand)}
+.mx-fsw[aria-checked="true"] i::after{transform:translateX(14px)}
+.mx-aviso-btn{margin-left:auto;flex-shrink:0;font-size:12px;font-weight:600;color:var(--brand);padding:3px 8px;border-radius:7px}
+.mx-aviso-btn:hover{background:color-mix(in srgb,var(--brand) 12%,transparent)}
+/* Comparar, dentro del calendario. */
+.mx-cal-comp{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--separator)}
+.mx-cal-comp>span{flex-shrink:0;height:26px;display:flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.mx-cal-comp>div{display:flex;flex-wrap:wrap;gap:4px}
+.mx-cal-comp button{height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;color:var(--fg-2);background:var(--mat-1);border:1px solid var(--separator);
+  transition:background-color .14s ease,color .14s ease,border-color .14s ease}
+.mx-cal-comp button:hover{color:var(--fg);border-color:var(--border)}
+.mx-cal-comp button[aria-pressed="true"]{color:var(--fg);font-weight:600;background:color-mix(in srgb,var(--brand) 16%,transparent);border-color:color-mix(in srgb,var(--brand) 40%,transparent)}
+.mx-cal-pie{margin-top:10px !important;padding-top:10px !important}
+/* Todo en un renglón: si el ancho queda justo, el período pierde la flecha. */
+@container cabeza (max-width:1010px){ .head .mx-rangobtn .mx-chev{display:none} .head .mx-rangobtn{padding:0 10px} }
+/* El anuncio abierto: Guion o Texto en Meta. */
+.mxa-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px 0}
+.mxa-tabs{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--mat-sunken);border:1px solid var(--separator)}
+.mxa-tabs button{height:28px;padding:0 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--fg-3);transition:background-color .2s var(--spring),color .16s ease}
+.mxa-tabs button:hover{color:var(--fg)}
+.mxa-tabs button[aria-selected="true"]{background:var(--mat-3);color:var(--fg)}
+.mxa-k{display:inline-flex;align-items:center;gap:6px}
+.mxa-k svg{width:13px;height:13px}
+.mxa-b--hook{border-left:2px solid #FF3FA4}
+.mxa-b--hook .mxa-k svg{color:#FF3FA4}
+.mxa-b--body{border-left:2px solid #9B7BFF}
+.mxa-b--body .mxa-k svg{color:#9B7BFF}
+.mxa-b--cta{border-left:2px solid #2BB3C4}
+.mxa-b--cta .mxa-k svg{color:#2BB3C4}
+/* El período: rápidos a la izquierda, dos meses a la derecha. */
+.mx-cal{width:min(660px,calc(100vw - 24px));display:flex;align-items:stretch}
+.mx-cal-pres{width:170px;flex-shrink:0;display:flex;flex-direction:column;gap:1px;padding:8px 6px;border-right:1px solid var(--separator);
+  max-height:400px;overflow-y:auto;scrollbar-width:none}
+.mx-cal-pres::-webkit-scrollbar{display:none}
+.mx-cal-pre{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--fg-2);text-align:left;
+  animation:rowIn .3s var(--spring) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,color .14s ease}
+.mx-cal-pre:hover{background:var(--mat-2);color:var(--fg)}
+.mx-cal-pre[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--fg);font-weight:600}
+.mx-cal-der{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 14px 12px}
+.mx-cal-nav{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.mx-cal-flecha{pointer-events:auto;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3);
+  transition:background-color .14s ease,color .14s ease,transform .2s var(--spring)}
+.mx-cal-flecha:first-child svg{transform:rotate(180deg)}
+.mx-cal-flecha svg{width:14px;height:14px}
+.mx-cal-flecha:hover:not(:disabled){background:var(--mat-2);color:var(--fg)}
+.mx-cal-flecha:active:not(:disabled){transform:scale(.9)}
+.mx-cal-flecha:disabled{opacity:.25;cursor:default}
+.mx-cal-meses{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mx-cal-tit{height:28px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.mx-cal-tit span{color:var(--fg-3);font-weight:500}
+.mx-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.mx-cal-dow{height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--fg-3);text-transform:uppercase}
+.mx-cal-d{position:relative;height:32px;font-size:12.5px;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums;border-radius:0;
+  transition:color .12s ease}
+.mx-cal-d::before{content:'';position:absolute;inset:0 0;background:transparent;transition:background-color .12s ease}
+.mx-cal-d::after{content:'';position:absolute;inset:1px 3px;border-radius:9px;transition:background-color .14s ease,transform .2s var(--spring)}
+.mx-cal-d{z-index:0}
+.mx-cal-d::before,.mx-cal-d::after{z-index:-1}
+.mx-cal-d:hover:not(:disabled)::after{background:var(--mat-3)}
+.mx-cal-d:disabled{opacity:.28;cursor:default}
+.mx-cal-d.is-hoy{color:var(--brand);font-weight:700}
+.mx-cal-d.is-en::before{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.mx-cal-d.is-en{color:var(--fg)}
+.mx-cal-d.is-ini::before{left:50%}
+.mx-cal-d.is-fin::before{right:50%}
+.mx-cal-d.is-ini.is-fin::before{background:transparent}
+.mx-cal-d.is-ini,.mx-cal-d.is-fin{color:#fff;font-weight:700}
+.mx-cal-d.is-ini::after,.mx-cal-d.is-fin::after{background:var(--brand);animation:mxPop .3s var(--spring) both}
+.mx-cal-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--separator)}
+.mx-cal-res{font-size:13px;font-weight:600;color:var(--fg);display:flex;align-items:baseline;gap:8px;min-width:0}
+.mx-cal-res em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--fg-3)}
+.mx-cal-ok{background:var(--brand);color:#fff}
+.mx-cal-ok:hover:not(:disabled){filter:brightness(1.08)}
+.mx-cal-ok:disabled{opacity:.4;cursor:default}
+@media (max-width:640px){
+  .mx-cal{flex-direction:column}
+  .mx-cal-pres{width:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--separator);max-height:none}
+  .mx-cal-pre{flex-shrink:0;white-space:nowrap}
+  .mx-cal-meses{grid-template-columns:1fr}
+  .mx-cal-meses .mx-cal-mes:first-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mx-cal-pre,.mx-cal-d::after{animation:none !important}}
 /* Cifras: fijas arriba al bajar, con el vidrio de la página. */
 .mx-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;
   margin:0 calc(var(--s2) * -1) var(--s4);padding:10px var(--s2);border-radius:0 0 var(--r-lg) var(--r-lg);
@@ -8382,6 +8500,50 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-tog svg{width:12px;height:12px;transition:transform .28s var(--spring)}
 .mx-tog[data-abierta] svg{transform:rotate(90deg)}
 .mx-tog--vacio{pointer-events:none}
+/* El anuncio se abre para leer su texto: el ojo lo avisa. */
+.mx-tog--ver svg{width:13px;height:13px;opacity:.55;transition:opacity .15s ease,transform .24s var(--spring)}
+.mx-f--abre:hover .mx-tog--ver svg,.mx-f--abre:focus-visible .mx-tog--ver svg{opacity:1;transform:scale(1.12)}
+.mxamod .cm-caja{width:min(640px,100%);outline:none}
+.mxa-head{gap:10px}
+.mxa-nom{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mxa-nom b{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxa-nom span{font-size:11.5px;color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxa-x{width:32px;height:32px;flex-shrink:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3);
+  transition:background-color .15s ease,color .15s ease,transform .2s var(--spring)}
+.mxa-x:hover{background:var(--mat-2);color:var(--fg)}
+.mxa-x:active{transform:scale(.9)}
+.mxa-x svg{width:16px;height:16px}
+.mxa-nums{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 20px 0}
+.mxa-n{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:3px;padding:8px 12px 9px;border-radius:12px;background:var(--mat-1);border:1px solid var(--separator)}
+.mxa-n::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c);opacity:.7}
+.mxa-n span{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap}
+.mxa-n b{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.mxa-cuerpo{padding:14px 20px 20px}
+.mxa-cols{display:flex;align-items:flex-start;gap:16px}
+.mxa-img{width:112px;aspect-ratio:9/16;flex-shrink:0;object-fit:cover;border-radius:12px;background:var(--mat-2);border:1px solid var(--separator);
+  position:sticky;top:0;animation:rowIn .4s var(--spring) both}
+.mxa-img--sk{display:block;background:linear-gradient(90deg,var(--mat-2),var(--mat-3),var(--mat-2));background-size:200% 100%;animation:mxBrillo 1.3s ease-in-out infinite}
+.mxa-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.mxa-sk{display:block;width:100%;height:11px}
+.mxa-b{padding:10px 12px 12px;border-radius:12px;background:var(--mat-1);border:1px solid var(--separator);
+  animation:rowIn .4s var(--spring) both;animation-delay:calc(var(--i,0) * 60ms);transition:border-color .18s ease}
+.mxa-b:hover{border-color:var(--border)}
+.mxa-b header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-bottom:4px}
+.mxa-b--fila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px}
+.mxa-k{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.mxa-t{margin:0;font-size:13.5px;line-height:1.55;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.mxa-btn{font-size:12.5px;font-weight:600;color:var(--fg-2);padding:4px 10px;border-radius:8px;background:var(--mat-2)}
+.mxa-cp{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3);opacity:.6;
+  transition:opacity .15s ease,background-color .15s ease,color .15s ease,transform .2s var(--spring)}
+.mxa-b:hover .mxa-cp,.mxa-cp:focus-visible{opacity:1}
+.mxa-cp:hover{background:var(--mat-3);color:var(--fg)}
+.mxa-cp:active{transform:scale(.88)}
+.mxa-cp.is-ok,[data-mxatodo].is-ok{color:var(--success)}
+.mxa-cp svg{width:14px;height:14px}
+.mxa-vacio{margin:0;font-size:13px;color:var(--fg-3)}
+.mxa-cuerpo .mx-aviso{margin-bottom:var(--s3)}
+@media (max-width:560px){.mxa-img{width:76px}.mxa-nums{padding:10px 14px 0}.mxa-cuerpo{padding:12px 14px 18px}}
+@media (prefers-reduced-motion:reduce){.mxa-b,.mxa-img{animation:none}}
 .mx-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;background:var(--c)}
 .mx-dot.is-vivo{animation:mxLatidoV 2.4s ease-out infinite}
 @keyframes mxLatidoV{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--success) 50%,transparent)}70%,100%{box-shadow:0 0 0 6px transparent}}
@@ -17410,10 +17572,17 @@ body.lado-open .head .pop{margin-left:auto}
      partir por anuncio.
      ========================================================================== */
   var WORK_SRV = 'Learnation Work';
+  /* Los rápidos del período, como en Meta; «custom» es el que se marca en el
+     calendario (MX.desde → MX.hasta). */
   var MX_RANGOS = [
-    { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' }, { id: '7d', label: 'Últimos 7 días' },
-    { id: '30d', label: 'Últimos 30 días' }, { id: 'max', label: 'Máximo' }
+    { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' }, { id: '3d', label: 'Últimos 3 días' },
+    { id: '7d', label: 'Últimos 7 días' }, { id: '14d', label: 'Últimos 14 días' }, { id: '28d', label: 'Últimos 28 días' },
+    { id: '30d', label: 'Últimos 30 días' }, { id: 'estaSem', label: 'Esta semana' }, { id: 'semPasada', label: 'La semana pasada' },
+    { id: 'esteMes', label: 'Este mes' }, { id: 'mesPasado', label: 'El mes pasado' }, { id: 'max', label: 'Máximo' },
+    { id: 'custom', label: 'Personalizado', oculto: true }
   ];
+  var MX_MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var MX_MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var MX_COMPS = [
     { id: 'no', label: 'Sin comparar', corto: '' },
     { id: 'anterior', label: 'Período anterior', corto: 'vs período anterior' },
@@ -17445,15 +17614,21 @@ body.lado-open .head .pop{margin-left:auto}
         { k: 'calif', t: 'Calificados', f: 'int' }, { k: 'agendas', t: 'Agendas', f: 'int' }, { k: 'roas', t: 'ROAS', f: 'x' }] }
   };
   var MX_FRESCO = 5 * 60 * 1000;
-  var MX = { rango: 'max', embudo: 'workshop', comp: 'no', anchos: {}, cache: {}, abiertas: {}, animar: false, pop: false, conv: null, luz: null };
+  var MX = { rango: 'max', desde: '', hasta: '', f: { camp: 'todos', conj: 'todos', ad: 'todos', gasto: false, q: '' }, fpop: false, est: {}, embudo: 'workshop', comp: 'no', anchos: {}, cache: {}, abiertas: {}, animar: false, pop: false, cal: null, conv: null, luz: null };
   try {
     var mxPrefs = JSON.parse(localStorage.getItem('lm-mx') || '{}');
     if (byId(MX_RANGOS, mxPrefs.rango)) MX.rango = mxPrefs.rango;
+    if (/^\d{4}-\d\d-\d\d$/.test(mxPrefs.desde || '') && /^\d{4}-\d\d-\d\d$/.test(mxPrefs.hasta || '')) { MX.desde = mxPrefs.desde; MX.hasta = mxPrefs.hasta; }
+    else if (MX.rango === 'custom') MX.rango = 'max';
+    var pf = mxPrefs.f || {}, EST_F = ['todos', 'activos', 'inactivos'];
+    ['camp', 'conj', 'ad'].forEach(function (k) { if (EST_F.indexOf(pf[k]) >= 0) MX.f[k] = pf[k]; });
+    MX.f.gasto = !!pf.gasto;
+    if (mxPrefs.activos && !mxPrefs.f) MX.f.ad = 'activos';
     if (MX_EMBUDOS[mxPrefs.embudo]) MX.embudo = mxPrefs.embudo;
     if (byId(MX_COMPS, mxPrefs.comp)) MX.comp = mxPrefs.comp;
     if (mxPrefs.anchos && typeof mxPrefs.anchos === 'object') MX.anchos = mxPrefs.anchos;
   } catch (e) {}
-  function mxGuardar() { try { localStorage.setItem('lm-mx', JSON.stringify({ rango: MX.rango, embudo: MX.embudo, comp: MX.comp, anchos: MX.anchos })); } catch (e) {} }
+  function mxGuardar() { try { localStorage.setItem('lm-mx', JSON.stringify({ rango: MX.rango, desde: MX.desde, hasta: MX.hasta, f: { camp: MX.f.camp, conj: MX.f.conj, ad: MX.f.ad, gasto: MX.f.gasto }, embudo: MX.embudo, comp: MX.comp, anchos: MX.anchos })); } catch (e) {} }
 
   function mxEsTab() {
     var t = tabActual();
@@ -17464,13 +17639,22 @@ body.lado-open .head .pop{margin-left:auto}
   function mxDia(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function mxHaceDias(n) { var x = new Date(); x.setDate(x.getDate() - n); return mxDia(x); }
   function mxDias(desde, hasta) { return Math.round((Date.parse(hasta + 'T12:00:00') - Date.parse(desde + 'T12:00:00')) / 864e5) + 1; }
+  /* Desde y hasta de un rápido (la semana empieza el lunes, como en Meta). */
+  function mxFechas(id) {
+    var d = mxHaceDias, hoy = new Date(), lun = (hoy.getDay() + 6) % 7, y = hoy.getFullYear(), m = hoy.getMonth();
+    var n = { hoy: 1, '3d': 3, '7d': 7, '14d': 14, '28d': 28, '30d': 30 }[id];
+    if (n) return { desde: d(n - 1), hasta: d(0) };
+    if (id === 'ayer') return { desde: d(1), hasta: d(1) };
+    if (id === 'estaSem') return { desde: d(lun), hasta: d(0) };
+    if (id === 'semPasada') return { desde: d(lun + 7), hasta: d(lun + 1) };
+    if (id === 'esteMes') return { desde: mxDia(new Date(y, m, 1)), hasta: d(0) };
+    if (id === 'mesPasado') return { desde: mxDia(new Date(y, m - 1, 1)), hasta: mxDia(new Date(y, m, 0)) };
+    if (id === 'custom' && MX.desde && MX.hasta) return { desde: MX.desde, hasta: MX.hasta > d(0) ? d(0) : MX.hasta };
+    return null;
+  }
   function mxPeriodo(ads) {
-    var d = mxHaceDias, p;
-    if (MX.rango === 'hoy') p = { desde: d(0), hasta: d(0) };
-    else if (MX.rango === 'ayer') p = { desde: d(1), hasta: d(1) };
-    else if (MX.rango === '7d') p = { desde: d(6), hasta: d(0) };
-    else if (MX.rango === '30d') p = { desde: d(29), hasta: d(0) };
-    else {
+    var d = mxHaceDias, p = MX.rango === 'max' ? null : mxFechas(MX.rango);
+    if (!p) {
       var min = d(0), tope = d(399);
       ads.forEach(function (a) { var c = String(a.creado || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(c) && c < min) min = c; });
       p = { desde: min < tope ? tope : min, hasta: d(0), max: true };
@@ -17525,8 +17709,59 @@ body.lado-open .head .pop{margin-left:auto}
         : metaLista(pl, function (x) { return x && typeof x === 'object' && x.id != null; });
       var por = {};
       lista.forEach(function (x) { if (x && x.id) por[String(x.id)] = x; });
-      return por;
+      return mxEstados(cuenta, lista).then(function () { return por; });
     });
+  }
+  /* El estado de cada campaña y conjunto, para filtrar por nivel. Es el de
+     ahora (no depende del período); si Meta no lo da, se deduce del anuncio. */
+  function mxEstados(cuenta, lista) {
+    function ids(k) { var o = {}; lista.forEach(function (x) { if (x && x[k]) o[String(x[k])] = 1; }); return Object.keys(o); }
+    function pedir(nivel, l) {
+      if (!l.length) return Promise.resolve();
+      return usarMcp().then(function (mcp) {
+        return mcp.callTool(META_SRV, 'ads_get_ad_entities', { ad_account_id: cuenta, level: nivel, object_ids: l, fields: ['id', 'effective_status'],
+          reporting_purpose: ['entity_lookup'], include_additional_context: false, client_conversation_id: MX.conv, advertiser_job: 'report_measure_or_look_up' }, { cache: false });
+      }).then(function (res) {
+        var pl = metaDesarmar(res && res.payload);
+        var l2 = pl && Array.isArray(pl.ad_entities) ? pl.ad_entities : metaLista(pl, function (x) { return x && typeof x === 'object' && x.id != null; });
+        l2.forEach(function (x) { if (x && x.id && x.effective_status) MX.est[String(x.id)] = String(x.effective_status).toUpperCase(); });
+      }).catch(function (e) { console.warn('[mx] estados de ' + nivel + ':', e); });
+    }
+    return Promise.all([pedir('campaign', ids('campaign_id')), pedir('adset', ids('adset_id'))]);
+  }
+  function mxEstadoDe(nivel, m) {
+    var id = String((nivel === 'camp' ? m.campaign_id : nivel === 'conj' ? m.adset_id : m.id) || ''), ad = String(m.effective_status || '').toUpperCase();
+    if (nivel === 'ad') return ad || null;
+    if (MX.est[id]) return MX.est[id];
+    if (ad === 'ACTIVE') return 'ACTIVE';
+    if (ad === 'CAMPAIGN_PAUSED') return nivel === 'camp' ? 'PAUSED' : null;
+    if (ad === 'ADSET_PAUSED') return nivel === 'conj' ? 'PAUSED' : 'ACTIVE';
+    return null;
+  }
+  function mxNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function mxCuantosFiltros() {
+    var f = MX.f;
+    return ['camp', 'conj', 'ad'].filter(function (k) { return f[k] !== 'todos'; }).length + (f.gasto ? 1 : 0) + (f.q ? 1 : 0);
+  }
+  /* Si el anuncio pasa los filtros. Los de estado y gasto esperan a Meta. */
+  function mxPasa(a, m, conMeta) {
+    var f = MX.f;
+    if (conMeta) {
+      var ok = ['camp', 'conj', 'ad'].every(function (k) {
+        if (f[k] === 'todos') return true;
+        var e = mxEstadoDe(k, m);
+        if (!e) return true;
+        return f[k] === 'activos' ? e === 'ACTIVE' : e !== 'ACTIVE';
+      });
+      if (!ok) return false;
+      if (f.gasto && !(mxNum(m.amount_spent) > 0)) return false;
+    }
+    if (f.q) {
+      var cr = a.criterios || {}, cv = cr.campana ? valorDe('campana', cr.campana) : null, jv = cr.conjunto ? valorDe('conjunto', cr.conjunto) : null;
+      var hay = mxNorm([m.name, m.campaign_name, m.adset_name, codigoAd(a), cv && cv.label, jv && jv.label].join(' '));
+      if (mxNorm(f.q).split(/\s+/).filter(Boolean).some(function (w) { return hay.indexOf(w) < 0; })) return false;
+    }
+    return true;
   }
   function mxWork(per) {
     var arg = { desde: per.desde, hasta: per.hasta };
@@ -17613,8 +17848,10 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function mxArbol(ads, dato) {
     var meta = (dato && dato.meta) || {}, work = dato && dato.work, camps = {}, orden = [];
+    var conMeta = !!(dato && dato.meta && Object.keys(dato.meta).length > 0);
     ads.forEach(function (a) {
       var m = meta[String(a.metaId)] || {}, cr = a.criterios || {};
+      if (!mxPasa(a, m, conMeta)) return;
       var ck = cr.campana || ('m' + (m.campaign_id || '?')), jk = cr.conjunto || ('m' + (m.adset_id || '?'));
       var c = camps[ck];
       if (!c) {
@@ -17632,6 +17869,7 @@ body.lado-open .head .pop{margin-left:auto}
         c.conjOrden.push(j);
       }
       if (m.adset_name) j.nom = m.adset_name;
+      if (m.adset_id) j.metaId = String(m.adset_id);
       if (!j.nom) j.nom = 'Sin conjunto';
       var w = work && work.anuncios ? work.anuncios[String(a.metaId)] : null;
       var r = mxCero();
@@ -17746,25 +17984,29 @@ body.lado-open .head .pop{margin-left:auto}
     var t = e === 'ACTIVE' ? 'Activo en Meta' : e ? 'Meta: ' + e.toLowerCase().replace(/_/g, ' ') : 'Sin datos de Meta';
     return '<span class="mx-dot' + (e === 'ACTIVE' ? ' is-vivo' : '') + '" style="--c:' + c + '" title="' + esc(t) + '"></span>';
   }
-  function mxFila(cols, nivel, id, nom, r, cargando, i, extra) {
+  function mxFila(cols, nivel, id, nom, r, cargando, i, extra, adId) {
     var abierta = id && MX.abiertas[id];
     var tog = id ? '<span class="mx-tog" aria-hidden="true"' + (abierta ? ' data-abierta="1"' : '') + '>' + ico('chevronR') + '</span>'
+      : adId ? '<span class="mx-tog mx-tog--ver" aria-hidden="true">' + ico('ojo') + '</span>'
       : '<span class="mx-tog mx-tog--vacio"></span>';
-    return '<tr class="mx-f mx-f--' + nivel + (id ? ' mx-f--abre' : '') + '"' +
-      (id ? ' data-mxfila="' + esc(id) + '" tabindex="0" aria-expanded="' + !!abierta + '"' : '') + ' style="--i:' + i + '">' +
+    return '<tr class="mx-f mx-f--' + nivel + (id || adId ? ' mx-f--abre' : '') + '"' +
+      (id ? ' data-mxfila="' + esc(id) + '" tabindex="0" aria-expanded="' + !!abierta + '"' : '') +
+      (adId ? ' data-mxad="' + esc(adId) + '" tabindex="0" role="button" aria-label="' + esc('Ver el texto de ' + nom) + '"' : '') + ' style="--i:' + i + '">' +
       '<td class="mx-nom"><div class="mx-n" style="--lv:' + nivel + '">' + tog + (extra || '') +
       '<span class="mx-tit" title="' + esc(nom) + '">' + esc(nom) + '</span></div></td>' +
       mxCeldas(cols, r, cargando) + '</tr>';
   }
   function vistaMetricas() {
     var st = mxEstado(), dato = st.dato, cargando = !dato, b = st.arb.bloques[st.emb], cols = MX_EMBUDOS[st.emb].cols, i = 0;
+    var todo = !!MX.f.q;
+    function punto(id) { return dato && id && MX.est[id] ? mxEstadoAd(MX.est[id]) : ''; }
     var filas = b.camps.map(function (c) {
-      var h = mxFila(cols, 0, 'c:' + c.id, c.nom, c.r, cargando, i++);
-      if (!MX.abiertas['c:' + c.id]) return h;
+      var h = mxFila(cols, 0, 'c:' + c.id, c.nom, c.r, cargando, i++, punto(c.metaId));
+      if (!todo && !MX.abiertas['c:' + c.id]) return h;
       c.conjOrden.forEach(function (j) {
-        h += mxFila(cols, 1, 'j:' + j.id, j.nom, j.r, cargando, i++);
-        if (!MX.abiertas['j:' + j.id]) return;
-        j.ads.forEach(function (x) { h += mxFila(cols, 2, '', x.nom, x.r, cargando, i++, mxEstadoAd(dato ? x.est : '')); });
+        h += mxFila(cols, 1, 'j:' + j.id, j.nom, j.r, cargando, i++, punto(j.metaId));
+        if (!todo && !MX.abiertas['j:' + j.id]) return;
+        j.ads.forEach(function (x) { h += mxFila(cols, 2, '', x.nom, x.r, cargando, i++, mxEstadoAd(dato ? x.est : ''), String(x.a.metaId)); });
       });
       return h;
     }).join('');
@@ -17772,6 +18014,11 @@ body.lado-open .head .pop{margin-left:auto}
     if (dato && dato.errMeta) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errMeta) + '</span></div>';
     if (dato && dato.errWork) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errWork) + '</span></div>';
     if (st.emb === 'workshop' && dato && dato.work && st.arb.wsCamps > 1) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Las agendas y ventas del workshop van en el total: el lead no dice de qué campaña vino.</span></div>';
+    if (mxCuantosFiltros() && dato) {
+      var fl = MX.f;
+      if (!b.camps.length) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('filter') + '<span>Nada de ' + esc(MX_EMBUDOS[st.emb].label) + ' coincide con los filtros.</span><button type="button" class="mx-aviso-btn" data-mxflimpiar="1">Limpiar filtros</button></div>';
+      else if (st.emb === 'setting' && (fl.ad !== 'todos' || fl.conj !== 'todos' || fl.gasto || fl.q)) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Con filtros, entrantes, calificados, agendas y ventas siguen siendo de toda la campaña.</span></div>';
+    }
     var sinMeta = adsVisibles().filter(function (a) { return esAnuncio(a) && !a.metaId; }).length;
     if (sinMeta) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>' + sinMeta + (sinMeta === 1 ? ' anuncio todavía no está' : ' anuncios todavía no están') + ' en Meta.</span></div>';
     var an = mxAnchos(cols);
@@ -17835,15 +18082,150 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   /* En la cabecera, a la izquierda de la ruedita: el período. */
+  function mxFechaCorta(f, conAnio) {
+    var p = f.split('-');
+    return (+p[2]) + ' ' + MX_MESES[+p[1] - 1] + (conAnio ? ' ' + p[0] : '');
+  }
+  function mxRangoTexto(desde, hasta) {
+    var anio = String(new Date().getFullYear()), otro = desde.slice(0, 4) !== anio || hasta.slice(0, 4) !== anio;
+    if (desde === hasta) return mxFechaCorta(desde, otro);
+    return mxFechaCorta(desde, otro && desde.slice(0, 4) !== hasta.slice(0, 4)) + ' – ' + mxFechaCorta(hasta, otro);
+  }
+  function mxRangoLabel() {
+    if (MX.rango === 'custom' && MX.desde) return mxRangoTexto(MX.desde, MX.hasta);
+    return (byId(MX_RANGOS, MX.rango) || {}).label || 'Máximo';
+  }
   function mxCabeza() {
-    var r = byId(MX_RANGOS, MX.rango) || MX_RANGOS[4];
-    return '<div class="pop mx-pop"><button type="button" class="btn btn--plain btn--sm mx-rangobtn" data-mxpop="1" aria-haspopup="menu" aria-expanded="' + !!MX.pop + '">' +
-      ico('reloj') + '<span>' + esc(r.label) + '</span>' + ico('chevronR', 'mx-chev') + '</button>' +
-      (MX.pop ? '<div class="pop-panel mx-pop-panel" role="menu"><div class="pop-list">' +
-        MX_RANGOS.map(function (x) {
-          return '<button type="button" class="pop-row" role="menuitemradio" data-mxrango="' + x.id + '" aria-checked="' + (MX.rango === x.id) + '">' +
-            '<span class="lbl">' + esc(x.label) + '</span>' + ico('check', 'tick') + '</button>';
-        }).join('') + '</div></div>' : '') + '</div>';
+    var n = mxCuantosFiltros();
+    return '<div class="pop mx-fpop"><button type="button" class="btn btn--plain mx-fbtn' + (n ? ' is-on' : '') + '" data-mxfpop="1" aria-haspopup="dialog" aria-expanded="' + !!MX.fpop + '" aria-label="Filtros" title="Filtros">' +
+      ico('filter') + (n ? '<b>' + n + '</b>' : '') + '</button>' +
+      (MX.fpop ? '<div class="pop-panel mx-fpanel" role="dialog" aria-label="Filtros" data-mxfpanel="1">' + mxFiltrosCuerpo() + '</div>' : '') + '</div>' +
+      '<div class="pop mx-pop"><button type="button" class="btn btn--plain btn--sm mx-rangobtn" data-mxpop="1" aria-haspopup="dialog" aria-expanded="' + !!MX.pop + '">' +
+      ico('reloj') + '<span>' + esc(mxRangoLabel()) + '</span>' + ico('chevronR', 'mx-chev') + '</button>' +
+      (MX.pop ? '<div class="pop-panel mx-cal" role="dialog" aria-label="Período" data-mxcal="1">' + mxCalCuerpo() + '</div>' : '') + '</div>';
+  }
+  /* --- Los filtros ----------------------------------------------------------
+     Estado por nivel (campaña, conjunto, anuncio), solo lo que gastó en el
+     período y buscar por nombre. Se aplican al toque. */
+  var MX_NIVELES = [['camp', 'Campañas'], ['conj', 'Conjuntos'], ['ad', 'Anuncios']];
+  var MX_EST_OP = [['todos', 'Todos'], ['activos', 'Activos'], ['inactivos', 'Apagados']];
+  function mxFiltrosCuerpo() {
+    var f = MX.f, n = mxCuantosFiltros();
+    return '<div class="mx-fhead"><span>Filtros</span><button type="button" class="mx-flimpiar" data-mxflimpiar="1"' + (n ? '' : ' disabled') + '>Limpiar</button></div>' +
+      '<label class="mx-fbus">' + ico('search') + '<input type="text" data-mxq="1" placeholder="Buscar campaña, conjunto o anuncio" value="' + esc(f.q) + '" autocomplete="off" spellcheck="false">' +
+      (f.q ? '<button type="button" class="mx-fbus-x" data-mxqx="1" aria-label="Borrar búsqueda">' + ico('x') + '</button>' : '') + '</label>' +
+      '<div class="mx-fniv">' + MX_NIVELES.map(function (nv, i) {
+        return '<div class="mx-frow" style="--i:' + i + '"><span class="mx-fk">' + nv[1] + '</span><div class="mx-seg" role="radiogroup" aria-label="' + nv[1] + '">' +
+          MX_EST_OP.map(function (o) {
+            return '<button type="button" role="radio" data-mxf="' + nv[0] + ':' + o[0] + '" aria-checked="' + (f[nv[0]] === o[0]) + '"' + (o[0] === 'activos' ? ' class="is-act"' : '') + '>' +
+              (o[0] === 'activos' ? '<i></i>' : '') + o[1] + '</button>';
+          }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '<button type="button" class="mx-fsw" data-mxgasto="1" role="switch" aria-checked="' + !!f.gasto + '"><span>Solo lo que gastó en el período</span><i></i></button>';
+  }
+  function mxFiltrar(cambio) {
+    for (var k in cambio) MX.f[k] = cambio[k];
+    mxGuardar(); MX.animar = true; render();
+  }
+  function mxFClic(ev) {
+    ev.stopPropagation();
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-mxf')) { var x = b.getAttribute('data-mxf').split(':'), c = {}; c[x[0]] = x[1]; mxFiltrar(c); return; }
+    if (b.hasAttribute('data-mxgasto')) { mxFiltrar({ gasto: !MX.f.gasto }); return; }
+    if (b.hasAttribute('data-mxqx')) { MX.qFoco = true; mxFiltrar({ q: '' }); return; }
+    if (b.hasAttribute('data-mxflimpiar')) mxFiltrar({ camp: 'todos', conj: 'todos', ad: 'todos', gasto: false, q: '' });
+  }
+  /* --- El calendario del período --------------------------------------------
+     A la izquierda los rápidos (se aplican con un toque); a la derecha dos
+     meses donde se marca desde y hasta, y «Aplicar». */
+  function mxCalAbrir() {
+    var p = MX.rango === 'max' ? null : mxFechas(MX.rango), hoy = new Date();
+    var ref = p ? new Date(p.hasta + 'T12:00:00') : hoy;
+    MX.cal = { a: p ? p.desde : '', b: p ? p.hasta : '', y: ref.getFullYear(), m: ref.getMonth() - 1 };
+    mxCalNorm();
+  }
+  function mxCalNorm() {
+    var c = MX.cal, hoy = new Date(), maxM = hoy.getFullYear() * 12 + hoy.getMonth() - 1, t = c.y * 12 + c.m;
+    if (t > maxM) t = maxM;
+    c.y = Math.floor(t / 12); c.m = t - c.y * 12;
+  }
+  function mxCalMes(y, m) {
+    var hoy = mxHaceDias(0), c = MX.cal, primero = new Date(y, m, 1), vacios = (primero.getDay() + 6) % 7, dias = new Date(y, m + 1, 0).getDate();
+    var h = '<div class="mx-cal-mes"><div class="mx-cal-tit">' + MX_MESES_L[m] + ' <span>' + y + '</span></div><div class="mx-cal-grid" role="grid">' +
+      ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(function (x) { return '<span class="mx-cal-dow">' + x + '</span>'; }).join('');
+    for (var i = 0; i < vacios; i++) h += '<span></span>';
+    for (var dd = 1; dd <= dias; dd++) {
+      var f = mxDia(new Date(y, m, dd)), fin = c.b || c.a, cls = 'mx-cal-d';
+      if (f === hoy) cls += ' is-hoy';
+      if (c.a && f >= c.a && f <= fin) cls += ' is-en';
+      if (f === c.a) cls += ' is-ini';
+      if (f === fin && c.a) cls += ' is-fin';
+      h += '<button type="button" class="' + cls + '" data-mxdia="' + f + '"' + (f > hoy ? ' disabled' : '') + ' aria-label="' + esc(mxFechaCorta(f, true)) + '">' + dd + '</button>';
+    }
+    return h + '</div></div>';
+  }
+  function mxCalCuerpo() {
+    if (!MX.cal) mxCalAbrir();
+    var c = MX.cal, hoy = new Date(), y2 = c.m === 11 ? c.y + 1 : c.y, m2 = (c.m + 1) % 12;
+    var alFinal = y2 === hoy.getFullYear() && m2 === hoy.getMonth();
+    var pres = MX_RANGOS.filter(function (x) { return !x.oculto; }).map(function (x, i) {
+      return '<button type="button" class="mx-cal-pre" data-mxrango="' + x.id + '" aria-pressed="' + (MX.rango === x.id) + '" style="--i:' + i + '">' + esc(x.label) + '</button>';
+    }).join('');
+    var listo = !!(c.a && c.b), dias = listo ? mxDias(c.a, c.b) : 0;
+    var resumen = !c.a ? 'Tocá el primer día' : !c.b ? 'Ahora tocá el último día' : mxRangoTexto(c.a, c.b) + '<em>' + dias + (dias === 1 ? ' día' : ' días') + '</em>';
+    return '<div class="mx-cal-pres">' + pres + '</div>' +
+      '<div class="mx-cal-der"><div class="mx-cal-nav">' +
+        '<button type="button" class="mx-cal-flecha" data-mxmes="-1" aria-label="Mes anterior">' + ico('chevronR') + '</button>' +
+        '<button type="button" class="mx-cal-flecha" data-mxmes="1" aria-label="Mes siguiente"' + (alFinal ? ' disabled' : '') + '>' + ico('chevronR') + '</button></div>' +
+        '<div class="mx-cal-meses">' + mxCalMes(c.y, c.m) + mxCalMes(y2, m2) + '</div>' +
+        '<div class="mx-cal-comp"><span>Comparar</span><div>' + MX_COMPS.filter(function (x) { return !(x.id === 'anterior' && MX.rango === 'max'); }).map(function (x) {
+          return '<button type="button" data-mxcomp2="' + x.id + '" aria-pressed="' + (MX.comp === x.id) + '">' + esc(MX_COMP_CORTO[x.id] || x.label) + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="mx-cal-pie"><span class="mx-cal-res">' + resumen + '</span>' +
+        '<button type="button" class="btn btn--sm mx-cal-ok" data-mxaplicar="1"' + (listo ? '' : ' disabled') + '>Aplicar</button></div></div>';
+  }
+  var MX_COMP_CORTO = { no: 'Nada', anterior: 'Período anterior', ayer: 'Ayer', semPasada: 'Semana pasada', sem: 'Prom. 7 días', mes: 'Prom. 30 días' };
+  function mxCalPintar() {
+    var el = $view.querySelector('[data-mxcal]');
+    if (el) el.innerHTML = mxCalCuerpo();
+  }
+  function mxCalCerrar() { MX.pop = false; MX.cal = null; render(); }
+  function mxCalClic(ev) {
+    ev.stopPropagation();
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    var c = MX.cal;
+    if (b.hasAttribute('data-mxrango')) {
+      MX.rango = b.getAttribute('data-mxrango'); mxGuardar(); MX.animar = true; mxCalCerrar(); return;
+    }
+    if (b.hasAttribute('data-mxcomp2')) { MX.comp = b.getAttribute('data-mxcomp2'); mxGuardar(); MX.animar = true; render(); return; }
+    if (b.hasAttribute('data-mxmes')) { c.m += +b.getAttribute('data-mxmes'); mxCalNorm(); mxCalPintar(); return; }
+    if (b.hasAttribute('data-mxdia')) {
+      var f = b.getAttribute('data-mxdia');
+      if (!c.a || c.b) { c.a = f; c.b = ''; }
+      else if (f < c.a) { c.b = c.a; c.a = f; }
+      else c.b = f;
+      mxCalPintar(); return;
+    }
+    if (b.hasAttribute('data-mxaplicar') && c.a && c.b) {
+      var pre = MX_RANGOS.filter(function (x) { var p = !x.oculto && x.id !== 'max' && mxFechas(x.id); return p && p.desde === c.a && p.hasta === c.b; })[0];
+      if (pre) MX.rango = pre.id; else { MX.rango = 'custom'; MX.desde = c.a; MX.hasta = c.b; }
+      mxGuardar(); MX.animar = true; mxCalCerrar();
+    }
+  }
+  /* Mientras se elige el último día, el tramo se ve al pasar el mouse. */
+  function mxCalHover(ev) {
+    var c = MX.cal;
+    if (!c || !c.a || c.b) return;
+    var t = ev.target.closest ? ev.target.closest('[data-mxdia]') : null, f = t && !t.disabled ? t.getAttribute('data-mxdia') : c.a;
+    var lo = f < c.a ? f : c.a, hi = f < c.a ? c.a : f;
+    Array.prototype.forEach.call(ev.currentTarget.querySelectorAll('[data-mxdia]'), function (d) {
+      var x = d.getAttribute('data-mxdia');
+      d.classList.toggle('is-en', x >= lo && x <= hi);
+      d.classList.toggle('is-ini', x === lo);
+      d.classList.toggle('is-fin', x === hi);
+    });
   }
   /* La ruedita: «Comparar con», solo donde está esta tabla. */
   function mxCompEntrada() {
@@ -17927,22 +18309,237 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   function mxCerrarPop(ev) {
-    if (!MX.pop || (ev.target.closest && ev.target.closest('.mx-pop'))) return;
-    MX.pop = false;
-    render();
+    var dentro = function (sel) { return ev.target.closest && ev.target.closest(sel); };
+    var cambia = false;
+    if (MX.pop && !dentro('.mx-pop')) { MX.pop = false; MX.cal = null; cambia = true; }
+    if (MX.fpop && !dentro('.mx-fpop') && !dentro('[data-mxflimpiar]')) { MX.fpop = false; cambia = true; }
+    if (cambia) render();
   }
   function mxAlternar(id) {
     if (MX.abiertas[id]) delete MX.abiertas[id]; else MX.abiertas[id] = 1;
     render();
   }
+  /* --- El anuncio abierto: su texto, tal como salió en Meta (30/11/2026) -----
+     Tocar un anuncio de la tabla abre lo que dice: texto principal, título,
+     descripción y botón, con sus cifras al lado para saber cuál gana. Se lee
+     del creativo en Meta (no de lo que se escribió acá: pudo cambiar después)
+     y se guarda mientras la página esté abierta. */
+  var MXA_CAMPOS = ['id', 'name', 'body', 'title', 'call_to_action_type', 'thumbnail_url', 'object_type', 'object_story_spec', 'asset_feed_spec'];
+  var MXA_BASICOS = ['id', 'name', 'body', 'title', 'call_to_action_type', 'thumbnail_url'];
+  var MXA_CTA = { MESSAGE_PAGE: 'Enviar mensaje', SEND_MESSAGE: 'Enviar mensaje', INSTAGRAM_MESSAGE: 'Enviar mensaje', WHATSAPP_MESSAGE: 'Enviar mensaje de WhatsApp',
+    LEARN_MORE: 'Más información', SIGN_UP: 'Registrarte', APPLY_NOW: 'Solicitar', SUBSCRIBE: 'Suscribirte', DOWNLOAD: 'Descargar',
+    GET_OFFER: 'Obtener oferta', CONTACT_US: 'Contactarnos', BOOK_NOW: 'Reservar', WATCH_MORE: 'Ver más', NO_BUTTON: 'Sin botón' };
+  var mxa = null, mxaEl = null, mxaCopys = {};
+  function mxaLeer(tool, input) {
+    var cuenta = (metaCfg().cuenta || {}).id;
+    if (!MX.conv) MX.conv = idAzar();
+    var inp = { ad_account_id: cuenta, client_conversation_id: MX.conv, advertiser_job: 'creative_insights_and_ideas' };
+    for (var k in input) inp[k] = input[k];
+    return usarMcp().then(function (mcp) {
+      if (!mcp) throw { code: 'not_granted', message: 'Esta vista no puede hablar con Meta. Volvé a iniciar sesión en Work.' };
+      if (!cuenta) throw { code: 'sin_cuenta', message: 'Falta elegir la cuenta publicitaria en Publicar.' };
+      return mcp.callTool(META_SRV, tool, inp, { cache: false });
+    }).then(function (res) { return metaDesarmar(res && res.payload); });
+  }
+  function mxaCreativo(crId, campos) {
+    return mxaLeer('ads_get_creatives', { creative_ids: [crId], fields: campos }).then(function (pl) {
+      var cr = metaLista(pl, function (c) { return c && typeof c === 'object' && c.id != null; })[0];
+      if (!cr) throw { code: 'sin_creativo', message: 'Meta no devolvió el creativo de este anuncio.' };
+      return cr;
+    });
+  }
+  function mxaTraer(adId) {
+    return mxaLeer('ads_get_ad_entities', { level: 'ad', object_ids: [adId], fields: ['id', 'name', 'creative_id'],
+      reporting_purpose: ['entity_lookup'], include_additional_context: false }).then(function (pl) {
+      var lista = pl && Array.isArray(pl.ad_entities) ? pl.ad_entities : metaLista(pl, function (x) { return x && typeof x === 'object' && x.id != null; });
+      var crId = (lista[0] || {}).creative_id;
+      if (!crId) throw { code: 'sin_creativo', message: 'Meta no dijo qué creativo usa este anuncio.' };
+      return mxaCreativo(String(crId), MXA_CAMPOS).catch(function () { return mxaCreativo(String(crId), MXA_BASICOS); });
+    }).then(mxaCopy);
+  }
+  /* El texto puede venir en tres lugares según cómo se armó el anuncio; se
+     juntan sin repetir. Con textos flexibles hay más de una variante. */
+  function mxaCopy(cr) {
+    var oss = cr.object_story_spec || {}, vd = oss.video_data || {}, ld = oss.link_data || {}, afs = cr.asset_feed_spec || {};
+    function unicos(l) {
+      var out = [];
+      l.forEach(function (t) { t = typeof t === 'string' ? t.trim() : ''; if (t && out.indexOf(t) < 0) out.push(t); });
+      return out;
+    }
+    function deFeed(k) { return (Array.isArray(afs[k]) ? afs[k] : []).map(function (x) { return x && x.text; }); }
+    var cta = vd.call_to_action || ld.call_to_action || {};
+    var tipo = String(cta.type || cr.call_to_action_type || (afs.call_to_action_types || [])[0] || '');
+    return {
+      textos: unicos([vd.message, ld.message, cr.body].concat(deFeed('bodies'))),
+      titulos: unicos([vd.title, ld.name, cr.title].concat(deFeed('titles'))),
+      descs: unicos([vd.link_description, ld.description].concat(deFeed('descriptions'))),
+      boton: tipo ? (MXA_CTA[tipo] || tipo.toLowerCase().replace(/_/g, ' ')) : '',
+      link: String((cta.value || {}).link || ld.link || ''),
+      img: String(cr.thumbnail_url || vd.image_url || ld.picture || '')
+    };
+  }
+  function mxaBuscar(adId) {
+    var st = mxEstado(), hallado = null;
+    ['workshop', 'setting'].forEach(function (emb) {
+      st.arb.bloques[emb].camps.forEach(function (c) {
+        c.conjOrden.forEach(function (j) {
+          j.ads.forEach(function (x) { if (String(x.a.metaId) === adId) hallado = { a: x.a, nom: x.nom, est: x.est, r: x.r, emb: emb, camp: c.nom, conj: j.nom, hayDato: !!st.dato }; });
+        });
+      });
+    });
+    return hallado;
+  }
+  /* El guion de este anuncio, como se escribió en la app: su hook, cada body
+     con lo que ese hook pone en los huecos, y la CTA de cada tramo. */
+  function mxaGuion(a) {
+    var c = a && creativoById(a.creativoId);
+    if (!c) return null;
+    var h = hooksNumerados(c.id).filter(function (x) { return x.p.id === a.hookId; })[0], hv = h ? [h] : [];
+    var ids = (a.ctaIds && a.ctaIds.length) ? a.ctaIds : (a.ctaId ? [a.ctaId] : []);
+    var ps = parrafosBody(c), ts = tramosDe(c), out = [];
+    function limpio(t) { return sinEtiquetas(t).replace(/[ \t]+/g, ' ').trim(); }
+    if (h) out.push({ tipo: 'hook', k: 'Hook ' + dosCifras(h.n), t: limpio(h.p.texto) });
+    ts.forEach(function (t) {
+      var body = [];
+      for (var i = t.desde; i <= t.hasta && i < ps.length; i++) body.push(conVariantes(limpio(ps[i]), hv));
+      if (body.length) out.push({ tipo: 'body', k: 'Body' + (ts.length > 1 ? ' ' + (t.i + 1) : ''), t: body.join('\n\n') });
+      var cta = piezaById(ids[t.i]);
+      if (cta) out.push({ tipo: 'cta', k: 'CTA' + (ts.length > 1 ? ' ' + (t.i + 1) : ''), t: conVariantes(limpio(cta.texto), hv) });
+    });
+    return { c: c, bloques: out.filter(function (x) { return x.t; }) };
+  }
+  function mxaAbrir(adId) {
+    var ad = mxaBuscar(String(adId));
+    if (!ad) return;
+    mxaCerrar(true);
+    mxa = { id: String(adId), ad: ad, tab: 'guion', guion: mxaGuion(ad.a), copy: mxaCopys[adId] || null, err: '', vuelve: document.activeElement };
+    mxaEl = document.createElement('div');
+    mxaEl.className = 'cmod mxamod';
+    mxaEl.onclick = function (ev) {
+      if (ev.target === mxaEl) { mxaCerrar(); return; }
+      var b = ev.target.closest ? ev.target.closest('[data-mxax],[data-mxacopiar],[data-mxatodo],[data-mxareintentar],[data-mxatab],[data-mxacreativo]') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-mxax')) mxaCerrar();
+      else if (b.hasAttribute('data-mxareintentar')) mxaPedir();
+      else if (b.hasAttribute('data-mxatab')) { mxa.tab = b.getAttribute('data-mxatab'); if (mxa.tab === 'meta' && !mxa.copy && !mxa.pidiendo) mxaPedir(); else mxaDibujar(); }
+      else if (b.hasAttribute('data-mxacreativo')) { var cid = mxa.guion && mxa.guion.c.id; mxaCerrar(true); if (cid) abrirCreativo(cid); }
+      else mxaCopiar(b.hasAttribute('data-mxatodo') ? mxaTodo() : b.getAttribute('data-mxacopiar'), b);
+    };
+    mxaEl.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); mxaCerrar(); } });
+    document.body.appendChild(mxaEl);
+    mxaDibujar();
+    var el = mxaEl;
+    requestAnimationFrame(function () { el.classList.add('on'); var c = el.querySelector('.cm-caja'); if (c) c.focus(); });
+  }
+  function mxaPedir() {
+    var yo = mxa;
+    if (!yo) return;
+    yo.err = ''; yo.pidiendo = true;
+    mxaDibujar();
+    mxaTraer(yo.id).then(function (copy) { mxaCopys[yo.id] = yo.copy = copy; }, function (e) { yo.err = errorMeta(e); })
+      .then(function () { yo.pidiendo = false; if (mxa === yo) mxaDibujar(); });
+  }
+  function mxaCerrar(yaMismo) {
+    if (!mxaEl) return;
+    var el = mxaEl, vuelve = mxa && mxa.vuelve;
+    mxaEl = null; mxa = null;
+    el.classList.remove('on');
+    setTimeout(function () { el.remove(); }, yaMismo ? 0 : 260);
+    if (!yaMismo && vuelve && vuelve.isConnected && vuelve.focus) { try { vuelve.focus(); } catch (e) {} }
+  }
+  function mxaTodo() {
+    if (!mxa) return '';
+    if (mxa.tab === 'guion') return mxa.guion ? mxa.guion.bloques.map(function (b) { return b.k.toUpperCase() + '\n' + b.t; }).join('\n\n') : '';
+    var c = mxa.copy, p = [];
+    if (!c) return '';
+    c.textos.forEach(function (t) { p.push(t); });
+    c.titulos.forEach(function (t) { p.push('Título: ' + t); });
+    c.descs.forEach(function (t) { p.push('Descripción: ' + t); });
+    if (c.boton) p.push('Botón: ' + c.boton);
+    return p.join('\n\n');
+  }
+  function mxaCopiar(txt, btn) {
+    function listo(ok) {
+      if (!ok) { toast('No se pudo copiar.', 'warning'); return; }
+      if (btn) { btn.classList.add('is-ok'); setTimeout(function () { btn.classList.remove('is-ok'); }, 1400); }
+      toast('Copiado.', 'success');
+    }
+    try { navigator.clipboard.writeText(txt).then(function () { listo(true); }, function () { listo(false); }); }
+    catch (e) { listo(false); }
+  }
+  function mxaBloque(k, t, i, tipo) {
+    return '<section class="mxa-b' + (tipo ? ' mxa-b--' + tipo : '') + '" style="--i:' + i + '"><header><span class="mxa-k">' + (tipo ? ico(tipo) : '') + esc(k) + '</span>' +
+      '<button type="button" class="mxa-cp" data-mxacopiar="' + esc(t) + '" title="Copiar" aria-label="' + esc('Copiar ' + k) + '">' + ico('clipboard') + '</button></header>' +
+      '<p class="mxa-t">' + esc(t) + '</p></section>';
+  }
+  function mxaLista(k, lista, i0) {
+    return lista.map(function (t, n) { return mxaBloque(k + (lista.length > 1 ? ' ' + (n + 1) + '/' + lista.length : ''), t, i0 + n); }).join('');
+  }
+  function mxaCuerpoGuion() {
+    var g = mxa.guion;
+    if (!g) return '<p class="mxa-vacio">Este anuncio no está unido a un creativo de Learnation Marketing.</p>';
+    if (!g.bloques.length) return '<p class="mxa-vacio">El creativo «' + esc(g.c.nombre || '') + '» todavía no tiene guion escrito.</p>';
+    return '<div class="mxa-txt">' + g.bloques.map(function (b, i) { return mxaBloque(b.k, b.t, i, b.tipo); }).join('') + '</div>';
+  }
+  function mxaCuerpoMeta() {
+    var c = mxa.copy;
+    if (c) {
+      var hay = c.textos.length + c.titulos.length + c.descs.length;
+      var bloques = mxaLista('Texto principal', c.textos, 0) + mxaLista('Título', c.titulos, c.textos.length) + mxaLista('Descripción', c.descs, c.textos.length + c.titulos.length);
+      if (c.boton) bloques += '<section class="mxa-b mxa-b--fila" style="--i:' + hay + '"><span class="mxa-k">Botón</span><span class="mxa-btn">' + esc(c.boton) + '</span></section>';
+      return '<div class="mxa-cols">' + (c.img ? '<img class="mxa-img" src="' + esc(c.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+        '<div class="mxa-txt">' + (hay ? '' : '<p class="mxa-vacio">Este anuncio no tiene texto cargado en Meta.</p>') + bloques + '</div></div>';
+    }
+    if (mxa.err) return '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(mxa.err) + '</span></div>' +
+      '<button type="button" class="btn btn--plain btn--sm" data-mxareintentar="1">' + ico('regenerar') + '<span>Reintentar</span></button>';
+    return '<div class="mxa-cols"><i class="mxa-img mxa-img--sk"></i><div class="mxa-txt"><i class="mx-sk mxa-sk"></i><i class="mx-sk mxa-sk"></i><i class="mx-sk mxa-sk" style="width:62%"></i></div></div>';
+  }
+  function mxaDibujar() {
+    if (!mxaEl || !mxa) return;
+    var ad = mxa.ad, E = MX_EMBUDOS[ad.emb], g = mxa.guion;
+    var cifras = E.stats.slice(0, 3).map(function (s) {
+      var v = ad.r[s.k];
+      return '<div class="mxa-n"><span>' + esc(s.t) + '</span><b>' + (!ad.hayDato || v == null ? '—' : mxFmt(v, s.f)) + '</b></div>';
+    }).join('');
+    var tabs = '<div class="mxa-tabs" role="tablist">' + [['guion', 'Guion'], ['meta', 'Texto en Meta']].map(function (t) {
+      return '<button type="button" role="tab" data-mxatab="' + t[0] + '" aria-selected="' + (mxa.tab === t[0]) + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+    var todo = mxaTodo();
+    mxaEl.innerHTML = '<div class="cm-caja mxa" role="dialog" aria-modal="true" aria-label="' + esc(ad.nom) + '" tabindex="-1" style="--c:' + E.c + '">' +
+      '<div class="cm-head mxa-head">' + mxEstadoAd(ad.est) +
+      '<div class="mxa-nom"><b title="' + esc(ad.nom) + '">' + esc(ad.nom) + '</b><span title="' + esc(ad.camp + ' › ' + ad.conj) + '">' + esc(ad.camp + ' › ' + ad.conj) + '</span></div>' +
+      (g ? '<button type="button" class="mxa-x" data-mxacreativo="1" title="Abrir el creativo" aria-label="Abrir el creativo">' + ico('pen') + '</button>' : '') +
+      '<button type="button" class="mxa-x" data-mxax="1" title="Cerrar" aria-label="Cerrar">' + ico('x') + '</button></div>' +
+      '<div class="mxa-nums">' + cifras + '</div>' +
+      '<div class="mxa-bar">' + tabs + (todo ? '<button type="button" class="btn btn--plain btn--sm" data-mxatodo="1" title="Copiar todo">' + ico('clipboard') + '<span>Copiar todo</span></button>' : '') + '</div>' +
+      '<div class="cm-cuerpo mxa-cuerpo">' + (mxa.tab === 'guion' ? mxaCuerpoGuion() : mxaCuerpoMeta()) + '</div></div>';
+  }
   function wireMetricas() {
     mxLuz();
     if (!mxEsTab() || !$view.querySelector('.mx, .mx-pop')) return;
     each('[data-mxpop]', function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); MX.pop = !MX.pop; render(); };
+      b.onclick = function (ev) { ev.stopPropagation(); MX.pop = !MX.pop; MX.fpop = false; MX.cal = null; render(); };
     });
-    each('[data-mxrango]', function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); MX.rango = b.getAttribute('data-mxrango'); MX.pop = false; mxGuardar(); MX.animar = true; render(); };
+    each('[data-mxcal]', function (p) {
+      p.onclick = mxCalClic;
+      p.onmouseover = mxCalHover;
+      p.onkeydown = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); mxCalCerrar(); } };
+    });
+    each('[data-mxfpop]', function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); MX.fpop = !MX.fpop; MX.pop = false; MX.cal = null; if (MX.fpop) MX.qFoco = true; render(); };
+    });
+    each('[data-mxfpanel]', function (p) {
+      p.onclick = mxFClic;
+      p.onkeydown = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); MX.fpop = false; render(); } };
+    });
+    each('.mx-aviso [data-mxflimpiar]', function (b) { b.onclick = mxFClic; });
+    each('[data-mxq]', function (inp) {
+      inp.oninput = function () {
+        clearTimeout(MX.qT);
+        MX.qT = setTimeout(function () { MX.f.q = inp.value.trim(); MX.qFoco = true; MX.animar = true; render(); }, 220);
+      };
+      inp.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === 'Escape') { MX.fpop = false; render(); } };
+      if (MX.qFoco) { MX.qFoco = false; inp.focus(); var L = inp.value.length; try { inp.setSelectionRange(L, L); } catch (e) {} }
     });
     each('[data-mxcomp]', function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); MX.comp = b.getAttribute('data-mxcomp'); S.pop = null; mxGuardar(); MX.animar = true; render(); };
@@ -17953,6 +18550,10 @@ body.lado-open .head .pop{margin-left:auto}
     each('[data-mxfila]', function (f) {
       f.onclick = function (ev) { ev.stopPropagation(); mxAlternar(f.getAttribute('data-mxfila')); };
       f.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mxAlternar(f.getAttribute('data-mxfila')); } };
+    });
+    each('[data-mxad]', function (f) {
+      f.onclick = function (ev) { ev.stopPropagation(); mxaAbrir(f.getAttribute('data-mxad')); };
+      f.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mxaAbrir(f.getAttribute('data-mxad')); } };
     });
     if (!MX.oyeDoc) { MX.oyeDoc = true; document.addEventListener('click', mxCerrarPop, true); }
     mxCablearAnchos();

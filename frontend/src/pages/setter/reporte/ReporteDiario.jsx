@@ -14,7 +14,7 @@ import { ChipAviso, ChipCanal, ChipRespuesta, Numero, useAngosto } from './Pieza
 import { reanimar, reducido } from './movimiento';
 import {
     AMBOS, BIENVENIDAS, CANALES, ETAPAS, FOLLOWUPS, PASOS, aPayload, aplicarInbox, aplicarPrecarga, calcular, conRuta,
-    desdeLectura, estadoDelPaso, fmtInt, fusionar, hoyIso, leerRuta, primerError, proporcion, textoFecha,
+    desdeLectura, estadoDelPaso, fijarColumnas, fmtInt, fusionar, hoyIso, leerRuta, primerError, proporcion, textoFecha,
     topeDeArrastre, vacio,
 } from './modelo';
 import './reporteDiario.css';
@@ -410,6 +410,8 @@ const ReporteDiario = ({ setterId, onEnviado }) => {
             try {
                 const res = await api.get('/public/setter-report', { params: { setter_id: setterId, date: fecha } });
                 if (!vivo) return;
+                // Las etapas agregadas a Conversión (ADR-W307) son columnas más: el estado se rehace con ellas.
+                if (fijarColumnas(res.data?.columnas)) setEstado(previo => fusionar(vacio(), previo));
                 const enviadoAntes = res.data?.reporte;
                 if (enviadoAntes) {
                     setYaEnviado(true);

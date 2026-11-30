@@ -22,6 +22,7 @@ import Campanas from './Campanas';
 import ConexionInstagram from './ConexionInstagram';
 import { inboxApi } from './api';
 import { recordado, recordar } from './recuerdo';
+import { fijarFasesConversion } from './conversaciones/fasesSetting';
 
 export const SECCIONES = [
     // Embudos junta lo que antes eran Flujos y Guía, más los seguimientos por fase (ADR-W204).
@@ -64,10 +65,14 @@ export default function InboxApp() {
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const apariencia = useApariencia();
     const [seccion, setSeccion] = useState(seccionGuardada);
-    const [estado, setEstado] = useState(() => recordado('estado'));
+    const [estado, setEstado] = useState(() => {
+        const e = recordado('estado');
+        fijarFasesConversion(e?.fases_conversion);
+        return e;
+    });
 
     useEffect(() => { document.title = 'Inbox · Learnation'; }, []);
-    useEffect(() => { inboxApi.estado().then((e) => setEstado(recordar('estado', e))).catch(() => setEstado({ puede_editar: false, modo: null })); }, []);
+    useEffect(() => { inboxApi.estado().then((e) => { fijarFasesConversion(e.fases_conversion); setEstado(recordar('estado', e)); }).catch(() => setEstado({ puede_editar: false, modo: null })); }, []);
 
     const elegir = (id) => {
         setSeccion(id);

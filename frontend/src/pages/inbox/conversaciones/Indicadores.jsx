@@ -7,9 +7,8 @@
 import { Bot, Clock } from 'lucide-react';
 import { colorEspera, esWhatsapp, textoEspera } from './colas';
 import { horasDeVentana } from './ventana';
-import { FASES, TRAMOS, colorDe, corto, faseDe, ordenDe } from './fasesSetting';
+import { TRAMOS, colorDe, corto, delEmbudo, faseDe, ordenDe } from './fasesSetting';
 
-const EMBUDO = FASES.filter((f) => f.tramo !== 'salida');
 const BOT = {
     fallida: { color: 'var(--error)', texto: 'El bot no pudo seguir: falló o se cerró la ventana' },
     pausada: { color: 'var(--warning)', texto: 'El bot está en pausa para esta persona' },
@@ -27,6 +26,7 @@ export function EtapaMini({ fase, etapas, compacta }) {
     if (!fase && !bot) return null;
     const f = fase ? faseDe(fase) : null;
     const actual = f ? ordenDe(f.id) : -1;
+    const EMBUDO = delEmbudo();
     return (
         <span className="cv-etapa-mini">
             {f && (

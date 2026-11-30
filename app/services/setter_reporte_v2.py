@@ -29,6 +29,10 @@ Los totales del v1 se siguen llenando (`inbox_entrantes`, `not_lead`, `inbox_lea
 `funnel_qualification`, `funnel_agenda`, aperturas enviadas), así que lo que ya leía esas columnas
 —la Vista General de /admin/ventas, Discord, el historial— sigue cuadrando con un reporte v2.
 
+Etapas agregadas a Conversión desde el editor (ADR-W307): cada una es una columna más del embudo y de los
+follow-ups, con el id de la fase como clave. No tienen columna propia en la tabla: van en `extra_stages`
+({fase: {embudo, followups, followups_respondidos}}). `columnas()` dice cuáles muestra el formulario hoy.
+
 Este módulo es la única puerta: el endpoint del reporte escribe con `escribir`, y quien analiza
 («Mis datos», Comparativas) lee con `leer` y suma con `sumar`, que también entienden las filas v1
 (sin canales: solo totales).
@@ -66,6 +70,23 @@ SOLO_V1 = (
     'q1_useful', 'q1_unuseful', 'q2_useful', 'q2_unuseful',
     'stage_1_value', 'stage_2_value', 'stage_3_value', 'stage_4_value', 'stage_5_value',
 )
+
+
+def _extras_hoy():
+    from app.automatizaciones import fases  # el modelo de reportes no depende del Inbox al importarse
+    return [c['k'] for c in fases.extras_reporte()]
+
+
+def columnas():
+    """{embudo: [{k, n}], followups: [{k, n}]}: las columnas del embudo y de los follow-ups, con las agregadas."""
+    from app.automatizaciones import fases
+    embudo = fases.columnas_reporte()
+    return {'embudo': embudo, 'followups': [{'k': 'entrantes', 'n': 'Entrantes'}, *embudo]}
+
+
+def _extras_de(stat):
+    guardadas = getattr(stat, 'extra_stages', None)
+    return guardadas if isinstance(guardadas, dict) else {}
 
 
 def _entero(valor):
@@ -111,9 +132,9 @@ def vacio():
     return {
         **{canal: {campo: 0 for campo in CAMPOS_CANAL} for canal, _ in CANALES},
         'bienvenidas': {k: 0 for k, _ in BIENVENIDAS},
-        'embudo': {k: 0 for k, _ in EMBUDO},
-        'followups': {k: 0 for k, _ in FOLLOWUPS},
-        'followups_respondidos': {k: 0 for k, _ in RESPONDIDOS},
+        'embudo': {**{k: 0 for k, _ in EMBUDO}, **dict.fromkeys(_extras_hoy(), 0)},
+        'followups': {**{k: 0 for k, _ in FOLLOWUPS}, **dict.fromkeys(_extras_hoy(), 0)},
+        'followups_respondidos': {**{k: 0 for k, _ in RESPONDIDOS}, **dict.fromkeys(_extras_hoy(), 0)},
         'reflexion': {k: '' for k in REFLEXION},
     }
 
@@ -157,6 +178,8 @@ def escribir(stat, datos):
     respondidos = datos.get('followups_respondidos') or {}
     for clave, columna in RESPONDIDOS:
         setattr(stat, columna, _entero(respondidos.get(clave)))
+    stat.extra_stages = {k: {'embudo': _entero(embudo.get(k)), 'followups': _entero(followups.get(k)),
+                             'followups_respondidos': _entero(respondidos.get(k))} for k in _extras_hoy()} or None
     reflexion = datos.get('reflexion') or {}
     stat.reflections = {k: str(reflexion.get(k) or '') for k in REFLEXION}
     if 'is_non_working_day' in datos:
@@ -240,6 +263,10 @@ def leer(stat):
         }
 
     reflexiones = stat.reflections if isinstance(stat.reflections, dict) else {}
+    # Las agregadas: las de hoy (en 0 si la fila no las tiene) y las que la fila guardó aunque ya no estén.
+    extras = {k: {'embudo': 0, 'followups': 0, 'followups_respondidos': 0} for k in _extras_hoy()}
+    extras.update({k: {c: _entero((v or {}).get(c)) for c in ('embudo', 'followups', 'followups_respondidos')}
+                   for k, v in _extras_de(stat).items()})
     return {
         'id': getattr(stat, 'id', None),
         'setter_id': stat.setter_id,
@@ -251,9 +278,12 @@ def leer(stat):
         'totales': totales,
         'embudo': {'cualificados': totales['cualificados'],
                    **{k: _entero(getattr(stat, columna, 0)) for k, columna in EMBUDO},
+                   **{k: v['embudo'] for k, v in extras.items()},
                    'agendas': totales['agendas']},
-        'followups': {k: _entero(getattr(stat, columna, 0)) for k, columna in FOLLOWUPS},
-        'followups_respondidos': {k: _entero(getattr(stat, columna, 0)) for k, columna in RESPONDIDOS},
+        'followups': {**{k: _entero(getattr(stat, columna, 0)) for k, columna in FOLLOWUPS},
+                      **{k: v['followups'] for k, v in extras.items()}},
+        'followups_respondidos': {**{k: _entero(getattr(stat, columna, 0)) for k, columna in RESPONDIDOS},
+                                  **{k: v['followups_respondidos'] for k, v in extras.items()}},
         'reflexion': {k: str(reflexiones.get(k) or '') for k in REFLEXION},
     }
 
@@ -268,7 +298,7 @@ def a_formulario(lectura):
         **{canal: {campo: lectura['canales'][canal][campo] for campo in (*CAMPOS_CANAL, *OPCIONALES_CANAL)}
            for canal, _ in CANALES},
         'bienvenidas': dict(lectura['bienvenidas']),
-        'embudo': {k: lectura['embudo'][k] for k, _ in EMBUDO},
+        'embudo': {k: v for k, v in lectura['embudo'].items() if k not in ('cualificados', 'agendas')},
         'followups': dict(lectura['followups']),
         'followups_respondidos': dict(lectura['followups_respondidos']),
         'reflexion': dict(lectura['reflexion']),
@@ -331,6 +361,15 @@ def avisos(lectura):
     return salida
 
 
+_BASE_SUMA = {'embudo': ('cualificados', 'dolor', 'oferta', 'link', 'agendas'),
+              'followups': tuple(k for k, _ in FOLLOWUPS), 'followups_respondidos': tuple(k for k, _ in RESPONDIDOS)}
+
+
+def _claves(lecturas, seccion):
+    """Las de siempre (aunque no haya lecturas) y las agregadas que traiga alguna lectura."""
+    return list(dict.fromkeys([*_BASE_SUMA[seccion], *(k for l in lecturas for k in l[seccion])]))
+
+
 def sumar(lecturas):
     """Suma varias lecturas (`leer`) de un período o de un equipo.
 
@@ -361,9 +400,10 @@ def sumar(lecturas):
         'sin_canal': {k: sum(l['totales'][k] for l in v1) for k in TOTALES},
         'bienvenidas': {k: sum(l['bienvenidas'][k] for l in v2) for k, _ in BIENVENIDAS},
         'totales': {k: sum(l['totales'][k] for l in lecturas) for k in TOTALES},
-        'embudo': {k: sum(l['embudo'][k] for l in lecturas) for k in ('cualificados', 'dolor', 'oferta', 'link', 'agendas')},
-        'followups': {k: sum(l['followups'][k] for l in lecturas) for k, _ in FOLLOWUPS},
-        'followups_respondidos': {k: sum(l['followups_respondidos'][k] for l in lecturas) for k, _ in RESPONDIDOS},
+        'embudo': {k: sum(l['embudo'].get(k, 0) for l in lecturas) for k in _claves(lecturas, 'embudo')},
+        'followups': {k: sum(l['followups'].get(k, 0) for l in lecturas) for k in _claves(lecturas, 'followups')},
+        'followups_respondidos': {k: sum(l['followups_respondidos'].get(k, 0) for l in lecturas)
+                                  for k in _claves(lecturas, 'followups_respondidos')},
         # «De esas aperturas que hiciste, ¿cuántas te respondieron?» (15/10/2026). `total` también
         # trae los v1, que ya cargaban enviadas / respondidas; los canales y las bienvenidas, solo v2.
         'respuesta_aperturas': {

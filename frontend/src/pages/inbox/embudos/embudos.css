@@ -59,8 +59,13 @@
 .thalamus.inbox .em-vars{margin-left:auto}
 
 /* Ajustes */
-.em-aj-fase{display:grid;grid-template-columns:22px minmax(0,1fr) 150px auto auto auto;gap:8px;align-items:center}
+.em-aj-fase{display:grid;grid-template-columns:22px minmax(0,1fr) 150px auto auto auto auto;gap:8px;align-items:center}
 .em-aj-var{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:8px;align-items:center}
+.em-aj-grupo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.em-aj-grupo:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.em-aj-grupo input{font-weight:800}
+.em-aj-fase{padding-left:12px}
+.em-aj-fija{font-weight:600;padding:0 10px}
 .em-aj-fase .em-seg-n{width:22px;height:22px;border-radius:99px;display:grid;place-items:center;font-weight:900;font-size:11px;background:var(--bg-item)}
 
 /* Simulador */

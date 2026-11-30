@@ -99,7 +99,7 @@ Sobre quien pregunta, con los mismos servicios que sus pantallas. Están para to
 - **Diccionario de datos** ([TABLAS.md](TABLAS.md) §3): significados, valores, trampas, calculados `d.` y conceptos. Si la pregunta no dice período, Learnito acota los hechos a los últimos 30 días por su fecha y lo dice.
 - **Lo que nunca se ve** (`tablas/exclusion.py`): credenciales, chats, postulantes y `ai_usage`. Nómina, gastos y comisiones, solo admin. Montos, solo admin y director comercial. Solo lectura, con tiempo máximo por consulta.
 - **Datos del sistema `s.`** (`tablas/sistema.py`): `s.estado_pago`, `s.deuda`, `s.proxima_cuota`, `s.dias_para_vencer`, `s.cuotas_vencidas`, `s.monto_vencido`, `s.estado_agenda` y `s.asistio` (el show up rate es `pct` de `si`). Un concepto con `actual: true` es un estado de ahora en una fuente de hechos: el cerebro no lo acota a un período por defecto ni a "hoy".
-- **Habilidades** (`habilidades.py`): `cobranza_en_riesgo(dias)`, `estado_de_pagos`, `ventas_por_periodo(periodo, dias, programa)`, `agendas_por_estado(dias)`. Corren por el motor, así que respetan el alcance.
+- **Habilidades** (`habilidades.py`): `cobranza_en_riesgo(dias)`, `estado_de_pagos`, `ventas_por_periodo(periodo, dias, programa)`, `agendas_por_estado(dias)`, `rendimiento_anuncios(dias, orden, solo_activos)` (los anuncios de Setting del mejor al peor con las cuentas del tablero de Marketing, `habilidad_anuncios.py`; solo admin y dirección de Marketing, ADR-W300). Corren por el motor, así que respetan el alcance.
 
 ## 6. Agentes pares con la Academia
 
@@ -120,6 +120,7 @@ Sobre quien pregunta, con los mismos servicios que sus pantallas. Están para to
 | Gráficos adjuntos | Tarjeta del Board | `card` del conector, dibujado con CSS | Igual |
 | Preguntas frecuentes | Banco que llena el equipo | Banco del cerebro y habilidades en código | Distinto |
 | Datos de un alumno | Expediente y ficha corta | Solo la dirección (agentes pares) | Distinto |
+| Potencia y topes | Equilibrado; conversación US$ 0,50, persona US$ 8 | Potente (Opus), también el plan; mes US$ 40, persona US$ 16, conversación US$ 1 (ADR-W300) | Distinto |
 | Voz | Dictado y lectura en voz alta | Dictado | Falta: lectura |
 | Métricas del motor | Más: mediana, correlación, comparar grupos | `count`, `avg`, `sum`, `min`, `max`, `pct` | Falta |
 | Material académico | `buscar_material`, `leer_recurso` | Las mismas, pedidas a la Academia (ADR-W150) | Igual |

@@ -1471,3 +1471,50 @@
 ### 30/11/2026 · Setters: la venta en otra llamada cuenta para quien agendó (ADR-W298)
 - Si la persona que agendó un setter vuelve a agendar por otro lado (workshop, VSL, directa) y compra o deja seña ahí dentro de los 60 días, su fila en «Agendas generadas» toma ese resultado: suma en asistieron, ventas y cierre ([cierre_posterior.py](../../app/services/cierre_posterior.py), [comercial_agendas.py](../../app/services/comercial_agendas.py)).
 - De julio a noviembre cambia una sola fila, la de Tania Chavarro: Paula en noviembre pasa de 1 a 2 ventas, show up de 47,1% a 50,0% y cierre de 6,2% a 11,8%.
+
+### 30/11/2026 · Flujos: mockup del editor nuevo (ADR-W299, propuesta)
+- Mockup del editor de flujos con datos reales de producción: macroetapas, disparador único, seguimientos al pie de cada caja, eventos especiales, detección con Thalamus, revisión antes de publicar, historial, piezas compartidas y Learnito ([flujos-v2](../mockups/flujos-v2/index.html)).
+
+### 30/11/2026 · App Review de Human Agent: listo para grabar
+- Instagram conectado con @mario.buhler desde «Conectar Instagram» (el token renueva solo hasta el 29/01/2027), usuario `meta_reviewer` (setter) para el revisor e `IG_HUMAN_AGENT_USUARIOS=1146,1080` en producción.
+- La guía ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)) cambia el video de Human Agent: como Meta rechaza la etiqueta antes de la aprobación, se muestra el intento bloqueado con la explicación en pantalla (como el guion de Chatwoot), y suma los motivos de rechazo que encontramos en casos reales.
+
+### 30/11/2026 · Learnito: Opus, anuncios y el chat más prolijo
+- Learnito de Work responde con Opus (también arma sus planes con Opus) y sus topes son el doble: US$ 40 al mes, US$ 16 por persona y US$ 1 por conversación (en la Academia, `config/learnito.php`).
+- Nueva habilidad `rendimiento_anuncios`: los anuncios de Setting del mejor al peor por costo por agenda, CPL, calificados, ventas o ROAS, con las cuentas del tablero de Marketing (ADR-W300).
+- Si no logra armar un plan de Investigación, ya no corta con «No pude armar un plan»: sigue buscando con todas sus herramientas.
+- El cuadro para escribir queda siempre abajo (también sin mensajes), sin la línea azul y más alto.
+- La lista de conversaciones ya no se desborda a lo ancho: el «⋯» vuelve a verse y se puede renombrar; el campo del nombre tiene ✓ y ✕.
+
+### 30/11/2026 · Learnito: diagnóstico de uso
+- Diagnóstico de dónde, cómo y quién usa Learnito en Work, sobre las 44 conversaciones guardadas en la Academia: unas 20 reales de 7 personas en 5 semanas, US$ 0,31 de un tope de US$ 20 por mes, y siete causas de falla ([learnito_diagnostico.md](../learnito_diagnostico.md)).
+
+### 30/11/2026 · Embudos: editor por macroetapas, primera entrega (ADR-W301)
+- La sección Embudos se ve como un lienzo de la palabra clave a la llamada: bandas por macroetapa, columnas por etapa, el flujo del bot con su camino principal en línea, las etapas del setter con sus pasos y el pie «Si no contesta» ([Lienzo.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Lienzo.jsx), [modelo.js](../../frontend/src/pages/inbox/embudos/lienzo/modelo.js)).
+- Panel lateral con los editores de la Guía y de los seguimientos, y las palabras del disparador ([Inspector.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Inspector.jsx)).
+- «Revisar / Publicar» con los chequeos del flujo y los cambios de la Guía, e historial de versiones y propuestas ([revision.py](../../app/automatizaciones/revision.py), [api_lienzo.py](../../app/automatizaciones/api_lienzo.py)).
+- Macroetapas guardadas en el embudo: `aut_embudos.grupos` ([embudos.py](../../app/automatizaciones/embudos.py), migración `e1a3c5b7d9f2`).
+
+### 30/11/2026 · Learnito 1.1: plan (ADR-W302, propuesta)
+- Plan de Learnito 1.1: capacidades que Work ya sabe resolver sin IA, una escalera de gasto (regla, Haiku, recién después Opus), respuestas como tarjetas de Work e iniciativa en tres momentos del día ([plan_learnito_1_1.md](../plan_learnito_1_1.md)).
+
+### 30/11/2026 · Marketing: ver el texto de los anuncios publicados (ADR-W303)
+- En Testeo, Escalado y Apagado, tocar un anuncio abre su texto tal como salió en Meta (texto principal, título, descripción y botón), con sus cifras, la miniatura y copiar por bloque o todo junto ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 30/11/2026 · Marketing: período personalizado y «Solo activos» (ADR-W304)
+- El período de Testeo, Escalado y Apagado se elige en un calendario con rápidos y dos meses, como en Meta ([pagina.html](../../app/marketing_app/pagina.html)).
+- «Solo activos» deja solo los anuncios que están corriendo en Meta.
+
+### 30/11/2026 · Marketing: guion del anuncio y filtros por nivel (ADR-W305)
+- Tocar un anuncio de Testeo, Escalado o Apagado abre su guion de la app (hook, bodies y CTAs); el texto de Meta queda en otra pestaña ([pagina.html](../../app/marketing_app/pagina.html)).
+- Filtros por estado de campaña, conjunto y anuncio, solo con gasto y búsqueda por nombre; comparar dentro del calendario; la cabecera en un solo renglón.
+
+### 30/11/2026 · Embudos: agregar etapas a Conversión y editar macroetapas (ADR-W307)
+- En Ajustes del embudo, las etapas van agrupadas por macroetapa. Se agregan etapas nuevas entre las de siempre de Conversión, se cambian de macroetapa y se cortan o unen macroetapas ([EstructuraEmbudo.jsx](../../frontend/src/pages/inbox/embudos/EstructuraEmbudo.jsx), [embudos.py](../../app/automatizaciones/embudos.py)).
+- Una etapa agregada sale como columna propia del embudo y de los follow-ups en el reporte del setter, contada desde el Inbox ([reporte_inbox.py](../../app/automatizaciones/reporte_inbox.py), [setter_reporte_v2.py](../../app/services/setter_reporte_v2.py), migración `f2b4d6e8a0c3`).
+- El chat (ficha, filtros, indicadores) y el lienzo muestran las etapas agregadas ([fasesSetting.js](../../frontend/src/pages/inbox/conversaciones/fasesSetting.js)).
+- El lienzo de Embudos usa todo el ancho de la página y la barra va en una sola fila; la vista Flujos sigue en 820 px ([lienzo.css](../../frontend/src/pages/inbox/embudos/lienzo/lienzo.css)).
+
+### 30/11/2026 · Ingresos por fuente: el cobro va a la agenda donde la persona compró (ADR-W308)
+- La atribución de cobros compara la hora del pago en UTC con la de la agenda; antes usaba la hora local y un pago hecho durante una llamada de la noche caía en la agenda anterior ([attribution_service.py](../../app/services/attribution_service.py)).
+- Único cobro que cambia: Tania Chavarro (750), de Paula a En vivo. La comisión que Paula pierde por eso (54,58) se le suma como bono en la nómina de noviembre.

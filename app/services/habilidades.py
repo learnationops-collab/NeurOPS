@@ -7,6 +7,7 @@ Para sumar una: una función que recibe (user, **parametros) y devuelve texto co
 """
 import logging
 
+from app.services.habilidad_anuncios import rendimiento_anuncios
 from app.services.tablas import exclusion, motor
 
 logger = logging.getLogger(__name__)
@@ -136,6 +137,12 @@ HABILIDADES = {
                            {'periodo': 'day|week|month|quarter|year', 'dias': 'entero, 365', 'programa': 'AL|RR|SI'}),
     'agendas_por_estado': (agendas_por_estado, 'Agendas de los últimos días por estado (show up, no show…).',
                            {'dias': 'entero, 30'}),
+    'rendimiento_anuncios': (rendimiento_anuncios, 'Los anuncios de Setting (Meta) del mejor al peor: gasto, leads, '
+                                                   'CPL, calificados, agendas, costo por agenda, ventas y ROAS, como '
+                                                   'el tablero de Marketing. Para «mejores anuncios», «costo por '
+                                                   'resultado», «qué anuncio rinde».',
+                             {'dias': 'entero, 7', 'orden': 'costo_agenda|cpl|cpl_calificado|costo_venta|roas|gasto',
+                              'solo_activos': 'true|false, true'}),
 }
 
 

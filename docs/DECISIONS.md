@@ -2681,3 +2681,111 @@
 - **Decisión:** en «Agendas generadas», si la fila del setter no cerró y la persona tiene una llamada posterior sin setter (workshop, VSL, landing, directa) con venta o seña, creada hasta 60 días después (`REAGENDA_DIAS`, la misma vuelta del lead de ADR-W115), la fila toma el resultado de esa llamada: cuenta en asistieron, ventas y cierre. La agenda sigue siendo la del setter y `cierre_en` dice en qué llamada compró. Una llamada posterior de otro setter no entra: esa venta ya le cuenta a quien la generó.
 - **Qué se pierde:** la misma venta cuenta en el tablero del setter y en la fuente de la agenda que cerró (Workshop, en Marketing), así que los dos tableros no se pueden sumar entre sí. El show up del setter incluye una asistencia a una llamada que él no reservó.
 - **Consecuencias:** sin migración. De julio a noviembre de 2026 cambia una sola fila: Paula en noviembre pasa de 1 a 2 ventas, de 16 a 17 asistieron, show up de 47,1% a 50,0% y cierre de 6,2% a 11,8%; el equipo, de 5 a 6 ventas. Lo leen todas las pantallas que usan `generadas` (Analizar, Variabilidad, Revisar, Segmentos, reporte del día). Queda abierto, aparte: Ingresos por fuente compara la hora local del pago con la hora UTC de la agenda, y por eso le dio este cobro a Paula; con las dos en el mismo reloj se lo daría al workshop.
+
+## ADR-W299 · Editor de flujos nuevo: lienzo por macroetapas, de la palabra clave a la llamada
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox › Flujos (mockup `docs/mockups/flujos-v2/`) · **Estado:** propuesta. Proyecto P204 de Leadership («Embudos que configuran los setters»).
+- **Contexto:** hoy el flujo del bot (grafo de `AutFlujo`), la guía del setter y los seguimientos de cada fase (`guia_setting_versiones`) se editan en pantallas distintas. Los setters no ven el proceso entero, cada campaña aparece como un disparador aparte, y una caja se repite por cada saludo o recurso. El objetivo de P204 es que los setters cambien tiempos, textos y disparadores sin ayuda.
+- **Decisión:** una sola pantalla, con columnas por etapa agrupadas en macroetapas: Apertura; Dolor (Conexión, Dolor, Consecuencia); Preagenda (Compromiso, Propuesta); Agenda (Link, Confirmación, Llamada).
+  - **Disparador:** uno solo, con las palabras activas de todas las campañas del flujo y los canales mensaje directo, respuesta a historia y comentario (con su respuesta pública). La campaña queda como variable (`{campaña}`, `{origen}`, `{palabra}`).
+  - **Seguimientos:** pasan a ser un pie estándar en cada caja que espera respuesta («Si no contesta»), con plantillas compartidas.
+  - **Eventos especiales:** cancelar, reprogramar, pagar y pedir que no le escriban viven fuera del camino. Cortan el flujo donde esté el lead.
+  - **Detección con Thalamus:** reservó, descalificado, no show y completada son salidas de cajas «Detecta en Thalamus».
+  - **Barra:** un desplegable con «Ver» (una macroetapa, que muestra solo esas columnas) y «Resaltar» (tipos de caja), más íconos para eventos, Learnito, historial y vista previa.
+  - **Antes de publicar:** una revisión avisa de la ventana de 24 h, variables fuera de lugar, palabras que chocan con otro flujo y cajas sin salida.
+  - **Fuente de cada parte:** la Apertura sale del grafo de cada flujo. Dolor, Preagenda y Agenda salen de la guía del embudo, que comparten todos los flujos que apuntan a él. No se fusionan las dos estructuras.
+  - **Aprobaciones:** siguen como están (`AutPropuesta`, `GuiaPropuesta`), y admin y setter ven la misma pantalla.
+  - **Etapas nuevas:** una etapa agregada aparece como columna nueva en el reporte de los setters.
+  - **Cruce chat ↔ agenda:** el link de agenda lleva un código del chat; sin él, se cruza por usuario de Instagram, como hoy.
+  - **Recordatorios de la llamada:** salen por WhatsApp con plantilla aprobada.
+  - **Learnito:** chat para consultar o editar el flujo (propone y se confirma) y respuesta por franja. En la franja solo se eligen las etapas y los horarios; qué responde lo define el equipo técnico.
+  - **Primera entrega:** editor, revisión e historial. Agenda automática y Learnito, después.
+- **Qué se pierde:** el editor de React Flow por posición libre: las cajas se ubican solas por etapa. Una etapa nueva deja columnas vacías en las semanas anteriores del reporte.
+- **Consecuencias:** las fases de Conversión, hoy fijas en `fases.py`, pasan a `aut_embudos.fases`. Hay que validarlo con Mario y Marlon (tarea T1554) antes de implementar (T1555 y T1556).
+
+## ADR-W300 · Learnito de Work: Opus, topes del doble y el rendimiento de los anuncios como habilidad
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (`app/services/habilidad_anuncios.py`, `habilidades.py`; en la Academia, `config/learnito.php` y `StaffAssistant`)
+- **Contexto:** Mario preguntó «los mejores anuncios corriendo, por costo por resultado en setting» y Learnito respondió «No pude armar un plan». El costo por resultado cruza dos fuentes (gasto de Meta ÷ leads o agendas) y el motor mide una por plan; el plan lo armaba Rápido y, sin plan, el cerebro cortaba. Mario pidió además «potencia»: Opus en Work.
+- **Decisión:**
+  - Habilidad `rendimiento_anuncios(dias, orden, solo_activos)`: lee `anuncios_service.tablero` (las mismas cuentas del tablero de Marketing) y lista los anuncios de Setting con gasto, del mejor al peor por costo por agenda, CPL, costo por calificado, costo por venta, ROAS o gasto. Solo admin y dirección de Marketing, como el tablero.
+  - En la Academia: Work responde y arma el plan de sus Investigaciones con Potente (Opus 5.5); topes de Work del doble (mes US$ 40, persona US$ 16, conversación US$ 1). Una Investigación sin plan sigue como Pregunta con todas las herramientas.
+- **Qué se pierde:** cada respuesta de Work cuesta unas 2 veces lo de Equilibrado; el presupuesto global del equipo (US$ 60) no cambió, y desde su 80 % todo vuelve a Rápido.
+- **Consecuencias:** sin migración. Paridad en `docs/MODELO/LEARNITO.md` §8 (potencia y topes por sistema).
+
+## ADR-W301 · Editor de flujos por macroetapas: primera entrega (implementa ADR-W299)
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox › Embudos (`app/automatizaciones/embudos.py`, `revision.py`, `api_lienzo.py`; `frontend/src/pages/inbox/embudos/Embudos.jsx`, `embudos/lienzo/`) · **Estado:** implementado. Implementa la primera entrega de ADR-W299.
+- **Contexto:** ADR-W299 dejó el diseño. La primera entrega es el editor, la revisión antes de publicar y el historial. La agenda automática, los eventos especiales, agregar etapas y Learnito quedan para después.
+- **Decisión:**
+  - **Macroetapas:** `aut_embudos.grupos` (`[{id, nombre, fases}]`). Vacío, Conversión usa Apertura / Dolor (Conexión, Dolor, Consecuencia) / Preagenda (Compromiso, Propuesta) / Agenda (Link, Confirmación); los demás embudos, un solo grupo. Se cambian por `PUT /embudos/<slug>` y tienen que tomar todas las fases, una vez y en orden.
+  - **Lienzo:** la sección Embudos pasa a ser un lienzo. Tiene una banda por macroetapa y una columna por etapa. La etapa donde arranca el bot se abre en el disparador y los pasos del flujo elegido; el camino principal va en una línea. Después vienen las etapas del setter con sus pasos de la Guía y el pie «Si no contesta».
+  - **Disparador:** una sola caja con las palabras de las campañas vigentes que apuntan al flujo. Se agregan y se sacan desde el panel.
+  - **Barra:** un desplegable «Ver» (todo o una macroetapa: muestra solo esas columnas) y «Resaltar» (bot, setter, con seguimiento).
+  - **Panel lateral:** usa los editores de siempre, la Guía y los seguimientos. Un paso del bot abre sus textos o el flujo entero; el setter propone, como antes.
+  - **Revisión antes de publicar:** `GET /flujos/<id>/revision` revisa que se pueda publicar, que haya por dónde entrar, que las palabras no choquen, que cada respuesta tenga adónde seguir, que todos los pasos tengan cómo llegar y que las variables existan. Junto con eso muestra lo que cambió en la Guía.
+  - **Historial:** `GET /flujos/<id>/versiones` trae las versiones y propuestas del flujo; el de la Guía se abre desde ahí.
+  - **Lista de flujos:** la vista «Flujos» sigue para crear, pausar o clonar flujos.
+- **Qué se pierde:** el mapa de fases de arriba (`MapaFases.jsx`, borrado): el lienzo lo reemplaza. Mover cajas a mano dentro del lienzo: se ubican solas.
+- **Consecuencias:** migración `e1a3c5b7d9f2`, solo agrega la columna. Los canales (mensaje directo, historia o comentario) y la respuesta pública al comentario siguen como hoy: no se configuran desde el lienzo todavía.
+
+## ADR-W302 · Learnito 1.1: capacidades sin IA, escalera de gasto e iniciativa
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (conector de Work y cerebro de la Academia) · **Estado:** propuesta
+- **Contexto:** el diagnóstico del 30/11 ([learnito_diagnostico.md](learnito_diagnostico.md)): unas 20 conversaciones reales en 5 semanas, «Elegí cuál» 12 veces en 44 y todas las preguntas al modelo (desde ADR-W300, a Opus), aunque las más comunes son datos y acciones que Work ya tiene. Santi: «no se requiere un modelo, el sistema ya lo sabe; el chat tiene que saber cuándo gastar y presentarlo de forma intuitiva», y que Learnito tome la iniciativa (recordar las agendas al empezar el día, proponer una victoria).
+- **Decisión:** plan en [plan_learnito_1_1.md](plan_learnito_1_1.md).
+  - **Capacidades:** el conector de Work declara lo que sabe consultar y hacer (frases, parámetros, roles, tarjeta) y lo ejecuta con sus servicios; reemplaza a las acciones simples y a las habilidades.
+  - **Escalera de gasto:** botón o regla (0), Haiku que elige la capacidad, y recién después Opus o Sonnet. Una capacidad que cubre la pregunta responde y ofrece la alternativa como botón, sin «Elegí cuál».
+  - **Tarjetas:** la respuesta trae una tarjeta (lista, número, ficha, acción) que Work dibuja con sus componentes.
+  - **Iniciativa:** momentos al empezar, pasado el 70 % y al cerrar la jornada, calculados por Work sin IA, en una sección Hoy de la ventana.
+- **Qué se pierde:** el contrato del conector cambia en los dos lados (Academia y Work); mientras dura la transición conviven las acciones simples y las capacidades. La iniciativa queda solo en Work por ahora (distinto en la tabla de paridad).
+- **Consecuencias:** primero el mockup (`docs/mockups/learnito-1-1/`), que aprueba Mario. Al implementar cada etapa, entrada nueva que nombre esta y `docs/MODELO/LEARNITO.md` al día.
+
+## ADR-W303 · Marketing: el anuncio publicado se abre para leer su texto
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** la tabla de lo publicado muestra qué anuncio gana, pero para leer su copy había que ir al Administrador de anuncios.
+- **Decisión:** la fila del anuncio se toca y abre una ventana con el texto principal, el título, la descripción y el botón, más sus cifras y la miniatura. Se lee del creativo en Meta (`ads_get_ad_entities` → `creative_id` → `ads_get_creatives`), no de lo escrito en la app, porque el anuncio pudo cambiar después de publicarse. Cada bloque se copia solo o todo junto.
+- **Qué se pierde:** nada; campaña y conjunto se siguen desplegando igual. El texto se pide a Meta al abrir cada anuncio (queda guardado mientras la página esté abierta).
+- **Consecuencias:** sin migración ni cambios en el servidor: el puente ya respondía las dos lecturas.
+
+## ADR-W304 · Marketing: período personalizado y «Solo activos» en lo publicado
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** el período tenía cinco opciones fijas y no se podía elegir un tramo (por ejemplo, los últimos 3 días o del 10 al 20). Tampoco se podía ver solo lo que está corriendo.
+- **Decisión:**
+  - El botón del período abre un calendario como el de Meta: a la izquierda los rápidos (hoy, ayer, últimos 3, 7, 14, 28 y 30 días, esta semana, la semana pasada, este mes, el mes pasado, máximo), que se aplican con un toque; a la derecha dos meses donde se marca desde y hasta, y «Aplicar». La semana empieza el lunes. El tramo elegido queda guardado.
+  - «Solo activos», al lado del período, deja en la tabla y en las cifras solo los anuncios con `effective_status = ACTIVE` en Meta. Las campañas y conjuntos sin anuncios activos desaparecen.
+- **Qué se pierde:** en Setting, con «Solo activos», entrantes, calificados, agendas y ventas siguen siendo de toda la campaña (Work no los parte por anuncio); la tabla lo avisa.
+- **Consecuencias:** sin migración ni cambios en el servidor.
+
+## ADR-W305 · Marketing: el anuncio abre su guion, filtros por nivel y comparar en el calendario (corrige ADR-W303 y ADR-W304)
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** Mario aclaró que «el copy» es el guion escrito en la app, no el texto del anuncio en Meta. «Solo activos» filtraba solo anuncios y no dejaba elegir por campaña o conjunto. La cabecera se partía en dos renglones.
+- **Decisión:**
+  - Tocar un anuncio abre primero su **Guion**: el hook que usa, cada body con lo que ese hook pone en los huecos y la CTA de cada tramo (`hookId`, `ctaIds`). «Texto en Meta» queda como segunda pestaña, y un lápiz abre el creativo.
+  - **Filtros** en un solo botón con su número: estado (Todos, Activos, Apagados) por campaña, conjunto y anuncio; solo lo que gastó en el período; buscar por nombre (con búsqueda, todo se despliega). El estado de campañas y conjuntos se pide a Meta; si no llega, se deduce del anuncio. Campañas y conjuntos muestran su punto de estado.
+  - **Comparar** pasa también al calendario del período.
+  - La cabecera entra en un renglón: Filtros es un ícono y el período pierde la flecha cuando el ancho queda justo.
+- **Qué se pierde:** la pastilla «Solo activos» con su número de anuncios.
+- **Consecuencias:** sin migración ni cambios en el servidor.
+
+## ADR-W306 · Learnito 1.1: Work tiene su propio motor sin IA
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (Work) · **Estado:** propuesta · Ajusta ADR-W302
+- **Contexto:** ADR-W302 ponía la escalera (reglas y repartidor) en el cerebro de la Academia y el catálogo de capacidades en el conector. La Academia ya tuvo su motor sin IA para Learnito (avisos por rol, sugerencias primero, buscador sin modelo; su `LEARNITO.md` §2) y Santi pidió lo mismo para Work: «tener nuestro propio motor que haga eso».
+- **Decisión:** un motor de Learnito en Work (`app/services/learnito_motor/`) que recibe cada mensaje antes que el cerebro: reconoce la capacidad (botón, «/» o frases del catálogo, con el umbral y las 2–3 más cercanas del buscador de la Academia), la corre con los servicios de Work y devuelve su tarjeta. También es dueño del proveedor de candidatos por rol (la iniciativa), con el formato de los avisos de la Academia. Al cerebro va solo lo que necesita un modelo, con la última tarjeta como contexto. El repartidor de Haiku queda para después de medir. Plan: [plan_learnito_1_1.md](plan_learnito_1_1.md) §7.
+- **Qué se pierde:** los turnos que resuelve el motor quedan en Work y no en la conversación de la Academia (viajan como contexto al subir). Un motor por sistema en vez de uno compartido: cada mejora del reconocimiento se hace en cada lado, con el mismo formato.
+- **Consecuencias:** el contrato del conector casi no cambia. Tabla de paridad: «Motor propio sin IA» (cada sistema el suyo) e «Iniciativa» (solo Work por ahora).
+
+## ADR-W307 · Editor de flujos: agregar etapas a Conversión y editar macroetapas (segunda entrega de ADR-W299)
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox › Embudos y reporte del setter (`app/automatizaciones/fases.py`, `embudos.py`, `reporte_inbox.py`; `app/services/setter_reporte_v2.py`; `frontend/src/pages/inbox/embudos/EstructuraEmbudo.jsx`, `conversaciones/fasesSetting.js`, `pages/setter/reporte/modelo.js`) · **Estado:** implementado. Segunda entrega de ADR-W299, después de ADR-W301.
+- **Contexto:** las fases de Conversión estaban fijas en `fases.py` y en el frontend. Santi decidió (30/11) que una etapa nueva desde el editor sale como columna nueva en el reporte de los setters.
+- **Decisión:**
+  - **Etapas agregadas:** Conversión guarda su lista entera en `aut_embudos.fases` (vacío = las ocho de siempre). Las de siempre van todas y en su orden, sin cambiar nombre ni tramo: lo que pasó (agenda, link) y las columnas viejas del reporte se cuentan con ellas. Las agregadas van entre ellas, con id `c-…` que no repite ninguno de otro embudo, y tramo manual o agendamiento. Sacar una agregada con leads adentro se rechaza.
+  - **Orden dinámico:** `fases.orden()`, `todas()`, `lista()` y `del_reporte()` reemplazan a las constantes donde se ordena o se cuenta (fase efectiva, follow-ups hechos, mover de fase, simulador). Se guardan 30 s por proceso, porque la bandeja los pide por cada lead.
+  - **Reporte:** cada etapa agregada es una columna del embudo y de los follow-ups, ubicada donde cae en el embudo. Se cuenta igual que las de siempre (`reporte_inbox`), se guarda en `setter_daily_stats.extra_stages` y `leer` y `sumar` la devuelven junto a las otras. `GET /public/setter-report` trae `columnas` y el formulario las arma con eso.
+  - **Chat:** `/inbox/estado` trae `fases_conversion`, y `fasesSetting.js` deja la lista de fases del chat con las agregadas (ficha, filtros, indicadores).
+  - **Ajustes del embudo:** una lista con las macroetapas como encabezados y sus etapas debajo. Se agrega una etapa al final de una macroetapa; subirla o bajarla por encima de un encabezado la cambia de macroetapa; las tijeras empiezan una macroetapa en esa etapa y «Unir» saca el corte. Sirve para todos los embudos. Las etapas nuevas viajan con su id, así entran en su macroetapa en el mismo guardado (si el id choca, el servidor da otro y lo traduce en las macroetapas). Cambiar etapas o macroetapas lo hacen admin, operador y dirección comercial.
+- **Qué se pierde:** nada de lo guardado. Las vistas que leen las columnas fijas de `setter_daily_stats` (Vista General de /admin/ventas, Comparativas, reporte del día) no muestran las etapas agregadas: las ven el formulario del setter y lo que lee con `leer` y `sumar`.
+- **Consecuencias:** migración `f2b4d6e8a0c3`, solo agrega la columna. Quedan para las próximas entregas los eventos especiales, la detección con Thalamus, los canales y la respuesta pública por flujo, y Learnito.
+
+## ADR-W308 · El cobro es de la agenda donde la persona compró, con la hora del pago en UTC
+- **Fecha:** 2026-11-30 · **Subsistema:** Atribución de cobros (`app/services/attribution_service.py`): Ingresos por fuente, Revisar › Ventas del setter, comisiones y nómina · **Estado:** implementado
+- **Contexto:** `AttributionService` da cada cobro a la agenda más reciente de la persona hasta el pago, pero comparaba `FinancialSale.date` (hora local de quien declaró la venta: -4 h, -6 h…) con `FinancialAgenda.date` (UTC). Un pago hecho en una llamada de la tarde o la noche quedaba «antes» de esa llamada y caía en la agenda anterior. Caso: Tania Chavarro pagó el 23/11 20:08 hora local (24/11 00:08 UTC) en la llamada de workshop del 23/11 23:00 UTC, y el cobro se le dio a la agenda anterior, la de Paula. Kerwin decidió (30/11) que el cobro es de la última fuente registrada: la agenda donde compró.
+- **Decisión:** se mantiene la regla (agenda más reciente hasta el pago) y se corrige el reloj. `momento_utc(venta)` usa `created_at` (UTC) cuando difiere de `date` en horas enteras de 1 a 14, que es la venta declarada en el momento; si no (importada, cargada a mano), sigue con `date`.
+- **Qué se pierde:** el cobro de quien re-agenda por otro lado ya no queda en el setter que lo agendó primero. El tablero de setters sigue contando esa venta para él (ADR-W298): las dos vistas responden preguntas distintas (quién generó la oportunidad, de dónde vino la plata).
+- **Consecuencias:** medido en prod (solo lectura) sobre todos los pagos: cambia de fuente uno solo, el de Tania Chavarro (750, Paula → En vivo), y con él la comisión de setter de Paula de noviembre (208,65 → 154,07). Como el cobro le había quedado por un error del sistema, Kerwin pidió que no lo pierda: los 54,58 de diferencia van como bono en su nómina de noviembre. Sin migración.

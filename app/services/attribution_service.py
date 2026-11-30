@@ -25,6 +25,22 @@ class UnionFind:
         if root1 != root2:
             self.parent[root1] = root2
 
+def momento_utc(sale):
+    """Hora UTC del pago, para compararla con `FinancialAgenda.date` (UTC).
+
+    `FinancialSale.date` es la hora LOCAL de quien lo declaró (marca_temporal del navegador: -4 h,
+    -6 h...). Si `created_at` (UTC) difiere de ella en horas enteras, el pago se declaró en el
+    momento y `created_at` es el instante real; si no (importado, cargado a mano), vale `date`."""
+    fecha = sale.date or getattr(sale, 'created_at', None) or datetime.min
+    creado = getattr(sale, 'created_at', None)
+    if sale.date and creado:
+        diferencia = (creado - sale.date).total_seconds()
+        horas = round(diferencia / 3600)
+        if 0 < horas <= 14 and abs(diferencia - horas * 3600) <= 120:
+            return creado
+    return fecha
+
+
 class AttributionService:
     @staticmethod
     def get_sales_attribution(sales=None, agendas=None):
@@ -83,7 +99,7 @@ class AttributionService:
         # 3. Procesar cada lead agrupado
         for root, data in leads.items():
             lead_agendas = sorted(data["agendas"], key=get_date)
-            lead_sales = sorted(data["sales"], key=get_date)
+            lead_sales = sorted(data["sales"], key=momento_utc)
 
             # Buscar primer pago calificado (parcial, seña, completo/pif). El Split Pay hoy se
             # registra como 'Parcial'; 'split'/'splt' quedan por las ventas historicas del sheet.
@@ -99,7 +115,7 @@ class AttributionService:
             # Resolver la agenda para ese primer pago
             first_pay_agenda = None
             if first_pay_sale and lead_agendas:
-                sale_date = get_date(first_pay_sale)
+                sale_date = momento_utc(first_pay_sale)
                 # Tomar la agenda más reciente del lead hasta el momento de la venta
                 candidates = [a for a in lead_agendas if get_date(a) <= sale_date]
                 if candidates:
@@ -116,7 +132,7 @@ class AttributionService:
                 if is_upsell:
                     # Upsell: se atribuye a su propia agenda más reciente
                     if lead_agendas:
-                        sale_date = get_date(s)
+                        sale_date = momento_utc(s)
                         candidates = [a for a in lead_agendas if get_date(a) <= sale_date]
                         attribution_map[s.id] = candidates[-1] if candidates else lead_agendas[-1]
                     else:
@@ -128,7 +144,7 @@ class AttributionService:
                     else:
                         # Fallback por defecto si no hay primer pago o agendas asociadas
                         if lead_agendas:
-                            sale_date = get_date(s)
+                            sale_date = momento_utc(s)
                             candidates = [a for a in lead_agendas if get_date(a) <= sale_date]
                             attribution_map[s.id] = candidates[-1] if candidates else lead_agendas[-1]
                         else:

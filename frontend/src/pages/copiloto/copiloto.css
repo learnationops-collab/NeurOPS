@@ -204,3 +204,21 @@
 .thalamus .lt-item{flex-wrap:wrap}
 .thalamus .lt-menu{position:static;flex:1 0 100%;min-width:0;margin:2px 4px 6px;box-shadow:none;background:color-mix(in srgb,var(--text-main) 5%,transparent)}
 .thalamus .lt-item .lt-mas{top:16px}
+
+/* 30/11/2026: el redactor siempre abajo (también sin mensajes), sin el anillo azul del tema adentro del cuadro y más
+   alto; la lista de conversaciones no se desborda a lo ancho (el «⋯» quedaba fuera y no se podía renombrar). */
+.thalamus .learnito .cp-redactor{margin-top:auto}
+.thalamus .learnito .ui-empty.cp-vacio{flex:1;align-content:center;border:0;background:none;box-shadow:none}
+.thalamus .learnito .cp-caja{padding:12px 10px 8px 16px;border-radius:18px}
+.thalamus .learnito .cp-entrada.cp-entrada{min-height:48px;font-size:14.5px;box-shadow:none;outline:none}
+.thalamus .learnito .cp-entrada.cp-entrada:focus-visible{box-shadow:none;outline:none}
+.thalamus .lt-lista,.thalamus .lt-lista ul{grid-template-columns:minmax(0,1fr)}
+.thalamus .lt-lista{overflow-x:hidden}
+.thalamus .lt-item{min-width:0}
+.thalamus .lt-item.lt-item--edita{flex-wrap:nowrap;gap:2px;padding:3px;border-radius:9px;background:color-mix(in srgb,var(--brand-secondary) 10%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand-secondary) 45%,transparent)}
+.thalamus .lt-item.lt-item--edita input{height:28px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--text-main);font-size:12.5px;box-shadow:none;outline:none}
+.thalamus .lt-item.lt-item--edita input:focus-visible{box-shadow:none;outline:none}
+.thalamus .lt-item.lt-item--edita input::placeholder{color:var(--text-muted)}
+.thalamus .lt-item--edita .lt-ico{flex:none;width:26px;height:26px}
+.thalamus .lt-item--edita .lt-ico--ok{color:var(--brand-secondary)}

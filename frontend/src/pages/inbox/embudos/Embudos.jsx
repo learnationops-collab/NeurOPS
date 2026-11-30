@@ -1,23 +1,30 @@
-// Sección Embudos del Inbox (ADR-W204): reemplaza a Flujos y Guía. Cada embudo (Conversión, Lead magnet…) es una
-// fila de fases; en cada fase, lo que manda el bot (los flujos de esa fase), lo que manda el setter (la Guía) y
-// qué pasa si el lead no contesta (los seguimientos). La Guía y los seguimientos se editan en un borrador y se
-// publican juntos, como la Guía de antes; los flujos se guardan y publican en su lienzo, como siempre.
+// Sección Embudos del Inbox (ADR-W204): reemplaza a Flujos y Guía. Desde ADR-W299 se ve como un lienzo por
+// macroetapas: de la palabra clave a la llamada, con lo que manda el bot (el flujo elegido), lo que manda el setter
+// (la Guía) y qué pasa si el lead no contesta (los seguimientos). La Guía y los seguimientos se editan en un
+// borrador y se publican juntos; los flujos se guardan y publican en su editor, como siempre. «Flujos» muestra
+// la lista de flujos del embudo para crearlos, pausarlos o clonarlos.
 import { useCallback, useMemo, useState } from 'react';
-import { FlaskConical, Plus, Settings2 } from 'lucide-react';
-import { Button, Chip, EmptyState, Modal, ModalHeader, Panel, Segmented, Skeleton, SkeletonPanel, Switch, toast } from '../../../components/standard';
+import { ClipboardCheck, FlaskConical, History, Plus, Settings2, UserCheck } from 'lucide-react';
+import { Button, EmptyState, IconButton, Modal, ModalHeader, Segmented, Select, Skeleton, SkeletonPanel, Switch, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
+import EditorFlujo from '../editor/EditorFlujo';
+import EditorMensajes from '../flujos/EditorMensajes';
 import Flujos from '../Flujos';
-import EditorEtapa from '../guia/EditorEtapa';
 import HistorialGuia, { Proponer } from '../guia/HistorialGuia';
-import PreviaGuia from '../guia/PreviaGuia';
 import QuienEsLead from '../guia/QuienEsLead';
 import { useGuia } from '../guia/useGuia';
 import '../guia/guia.css';
 import AjustesEmbudo from './AjustesEmbudo';
-import EditorSeguimientos from './EditorSeguimientos';
-import MapaFases from './MapaFases';
+import HistorialFlujo from './lienzo/HistorialFlujo';
+import Inspector from './lienzo/Inspector';
+import Lienzo from './lienzo/Lienzo';
+import MenuVista from './lienzo/MenuVista';
+import { armarModelo } from './lienzo/modelo';
+import Revision from './lienzo/Revision';
+import { useLienzo } from './lienzo/useLienzo';
+import './lienzo/lienzo.css';
 import Simulador from './Simulador';
-import { SALIDAS, TRAMOS_EMBUDO, copia, nuevoId, useEmbudos, useGuiaDe } from './useEmbudos';
+import { SALIDAS, copia, nuevoId, useEmbudos, useGuiaDe } from './useEmbudos';
 import './embudos.css';
 
 const CLAVE = 'inbox-embudo';
@@ -37,24 +44,6 @@ function completa(contenido, embudo) {
     return c;
 }
 
-function editadosDe(borrador, publicado, fase) {
-    const antes = Object.fromEntries((publicado?.etapas?.[fase]?.pasos || []).map((p) => [p.id, JSON.stringify(p)]));
-    return new Set((borrador?.etapas?.[fase]?.pasos || []).filter((p) => antes[p.id] !== JSON.stringify(p)).map((p) => p.id));
-}
-
-function Bloque({ letra, color, titulo, ayuda, className = '', children }) {
-    return (
-        <section className={`em-bloque ${className}`}>
-            <div className="em-bcab">
-                <span className="em-letra" style={{ '--c': color }}>{letra}</span>
-                <h3>{titulo}</h3>
-                {ayuda && <span className="t-cap mut">{ayuda}</span>}
-            </div>
-            {children}
-        </section>
-    );
-}
-
 export default function Embudos() {
     const { datos, error, cargar } = useEmbudos();
     const lista = datos?.embudos || [];
@@ -66,6 +55,11 @@ export default function Embudos() {
     const [borrador, setBorrador] = useState(null);
     const [base, setBase] = useState(null);
     const [sel, setSel] = useState(null);
+    const [vista, setVista] = useState('lienzo');
+    const [verGrupo, setVerGrupo] = useState(null);
+    const [resaltar, setResaltar] = useState(() => new Set());
+    const [abierto, setAbierto] = useState(null);
+    const [textos, setTextos] = useState(null);
     const [editando, setEditando] = useState(false);
     const [modal, setModal] = useState(null);
     const [publicando, setPublicando] = useState(false);
@@ -79,8 +73,12 @@ export default function Embudos() {
     const listo = !!(embudo && borrador && base?.startsWith(`${embudo.id}:`));
     const publicado = useMemo(() => (listo ? completa(guia.contenido, embudo) : null), [listo, guia, embudo]);
     const fasesTodas = useMemo(() => (embudo ? [...embudo.fases, ...SALIDAS] : []), [embudo]);
-    // Sin elegir (o al cambiar de embudo), Dolor en Conversión y la primera en los demás.
-    const fase = fasesTodas.find((f) => f.id === sel) || fasesTodas.find((f) => embudo?.conversion && f.id === 'dolor') || fasesTodas[0];
+    const lz = useLienzo(embudo);
+    const faseBot = lz.actual ? (lz.actual.fase || embudo?.fases[0]?.id) : null;
+    const modelo = useMemo(() => (listo ? armarModelo({ embudo, etapas: borrador.etapas, flujo: lz.flujo, faseBot }) : null),
+        [listo, embudo, borrador, lz.flujo, faseBot]);
+    const grupos = useMemo(() => (embudo?.grupos || []).map((g) => ({ ...g, fases: g.fases.map((id) => fasesTodas.find((f) => f.id === id)).filter(Boolean) })),
+        [embudo, fasesTodas]);
 
     const sucias = useMemo(() => {
         if (!listo || !publicado) return new Set();
@@ -91,7 +89,7 @@ export default function Embudos() {
 
     const onEditando = useCallback((v) => setEditando(v), []);
     if (error) return <EmptyState>No se pudieron cargar los embudos.</EmptyState>;
-    if (!embudo || !listo || !fase) return <Skeleton label="Cargando los embudos…"><SkeletonPanel className="gu-esqueleto" rows={8} rowHeight={44} /></Skeleton>;
+    if (!embudo || !listo || !modelo) return <Skeleton label="Cargando los embudos…"><SkeletonPanel className="gu-esqueleto" rows={8} rowHeight={44} /></Skeleton>;
 
     const elegirEmbudo = (s) => {
         if (s === embudo.id) return;
@@ -120,94 +118,103 @@ export default function Embudos() {
             toast(e.response?.data?.message || 'No se pudo cambiar', 'error');
         }
     };
-    const etapa = borrador.etapas[fase.id];
     const setEtapa = (id, e) => setBorrador((b) => ({ ...b, etapas: { ...b.etapas, [id]: e } }));
-    const n = embudo.fases.findIndex((f) => f.id === fase.id) + 1;
-    const esSalida = SALIDAS.some((f) => f.id === fase.id);
-    const conBot = fase.tramo === 'auto';
-    const tramo = TRAMOS_EMBUDO[fase.tramo] || { nombre: 'Sale del embudo', color: 'var(--error)' };
-    const primera = embudo.fases[0]?.id;
-    const deLaFase = (f) => (f.embudo_id ?? null) === embudo.pk && (f.fase || primera) === fase.id;
-    const copiarA = (dest) => {
-        setEtapa(dest, { ...borrador.etapas[dest], seguimientos: etapa.seguimientos.map((s) => ({ ...s, id: nuevoId() })) });
+    const deEmbudo = (f) => (f.embudo_id ?? null) === embudo.pk;
+    const copiarA = (desde, dest) => {
+        setEtapa(dest, { ...borrador.etapas[dest], seguimientos: borrador.etapas[desde].seguimientos.map((s) => ({ ...s, id: nuevoId() })) });
         toast(`Seguimientos copiados a ${fasesTodas.find((f) => f.id === dest)?.nombre}: publicá para que corran`);
     };
+    // El setter abre lo publicado para proponer (ADR-W147); quien edita, el borrador.
+    const abrirFlujo = async (nodo = null) => {
+        if (!lz.actual) return;
+        try {
+            if (!puede) {
+                const f = await inboxApi.paraProponer(lz.actual.id).catch(() => null);
+                if (f) { setAbierto({ flujo: f, nodo, modo: 'proponer' }); return; }
+            }
+            setAbierto({ flujo: await inboxApi.flujo(lz.actual.id), nodo });
+        } catch {
+            toast('No se pudo abrir el flujo', 'error');
+        }
+    };
+    const abrirPropuesta = async (pid) => {
+        try {
+            const d = await inboxApi.propuesta(pid);
+            const revisar = puede && d.propuesta.estado === 'pendiente';
+            setModal(null);
+            setAbierto({ flujo: d.flujo, nodo: null, modo: revisar ? 'revisar' : undefined, propuesta: d.propuesta, soloVer: !revisar });
+        } catch {
+            toast('No se pudo abrir la propuesta', 'error');
+        }
+    };
+    const volver = () => { setAbierto(null); setTextos(null); lz.cargarFlujo(); };
+    if (textos) return <EditorMensajes id={textos} onVolver={volver} />;
+    if (abierto) {
+        return <EditorFlujo flujoInicial={abierto.flujo} nodoInicial={abierto.nodo} lectura={!puede || !!abierto.soloVer}
+            modo={abierto.modo} propuesta={abierto.propuesta} onVolver={volver} />;
+    }
+    const elegirCaja = (id, modo = 'caja') => setSel(id ? { id, modo } : null);
     const v = guia.version;
     return (
-        <div className={`em${editando ? ' em--flujo' : ''}`}>
+        <div className={`em${editando ? ' em--flujo' : ''}${vista === 'lienzo' ? ' em--lienzo' : ''}`}>
             <div className="em-barra">
                 <Segmented label="Embudo" value={embudo.id} onChange={elegirEmbudo}
                     options={lista.map((e) => ({ value: e.id, label: e.nombre, count: e.leads, props: { title: `${e.leads} leads escribieron en los últimos ${datos.dias_leads} días` } }))} />
-                {puede && <Button variant="ghost" icon={<Plus />} onClick={() => setModal({ tipo: 'nuevo' })}>Embudo</Button>}
-                {puede && <Button variant="ghost" icon={<Settings2 />} onClick={() => setModal({ tipo: 'ajustes' })}>Ajustes</Button>}
-                <label className="em-prender" data-tip="Seguimientos|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento: las de antes no reciben nada.">
-                    <Switch checked={embudo.seguimientos_activos} onChange={puede ? prender : undefined} label="Seguimientos" />
-                    {embudo.seguimientos_activos && embudo.seguimientos_desde
-                        ? `Seguimientos prendidos · conversaciones desde el ${new Date(embudo.seguimientos_desde).toLocaleString('es-AR', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`
-                        : 'Seguimientos apagados'}
-                </label>
+                <Segmented label="Vista" value={vista} onChange={setVista} options={[{ value: 'lienzo', label: 'Lienzo' }, { value: 'flujos', label: 'Flujos' }]} />
+                {vista === 'lienzo' && lz.flujos.length > 1 && (
+                    <Select size="sm" label="Flujo del bot" value={String(lz.actual?.id ?? '')} onChange={(id) => { lz.elegir(Number(id)); setSel(null); }}
+                        options={lz.flujos.map((f) => ({ value: String(f.id), label: f.nombre }))} />
+                )}
+                {vista === 'lienzo' && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
                 <span className="em-barra-der">
-                    <Button icon={<FlaskConical />} onClick={() => setModal({ tipo: 'simular' })}>Simular conversación</Button>
-                    <Button variant="ghost" onClick={() => setModal({ tipo: 'historial' })}>Historial</Button>
-                    {embudo.conversion && <Button variant="ghost" onClick={() => setModal({ tipo: 'quien' })}>Quién es lead</Button>}
+                    <label className="em-prender" data-tip="Seguimientos|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento: las de antes no reciben nada.">
+                        <Switch checked={embudo.seguimientos_activos} onChange={puede ? prender : undefined} label="Seguimientos" />
+                        Seguimientos
+                    </label>
+                    <IconButton icon={<FlaskConical />} label="Simular una conversación" data-tip="Simular una conversación" onClick={() => setModal({ tipo: 'simular' })} />
+                    <IconButton icon={<History />} label="Historial" data-tip="Historial y propuestas" onClick={() => setModal({ tipo: 'historialFlujo' })} />
+                    {embudo.conversion && <IconButton icon={<UserCheck />} label="Quién es lead" data-tip="Quién es lead" onClick={() => setModal({ tipo: 'quien' })} />}
+                    {puede && <IconButton icon={<Settings2 />} label="Ajustes del embudo" data-tip="Ajustes del embudo" onClick={() => setModal({ tipo: 'ajustes' })} />}
+                    {puede && <IconButton icon={<Plus />} label="Embudo nuevo" data-tip="Embudo nuevo" onClick={() => setModal({ tipo: 'nuevo' })} />}
+                    <Button variant={sucias.size ? 'primary' : 'secondary'} icon={<ClipboardCheck />} onClick={() => setModal({ tipo: 'revision' })}>
+                        {sucias.size ? `Publicar · ${sucias.size}` : 'Revisar'}
+                    </Button>
                 </span>
             </div>
             <div className="em-estado">
                 {embudo.descripcion && <span className="t-cap mut">{embudo.descripcion}</span>}
-                <span className="t-cap mut">{v.id ? `Publicado el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Sin publicar todavía'}</span>
+                <span className="t-cap mut">{v.id ? `Guía publicada el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Guía sin publicar todavía'}</span>
                 {guia.propuestas_pendientes > 0 && (
                     <Button variant="ghost" onClick={() => setModal({ tipo: 'historial', inicial: 'propuestas' })}>
-                        {guia.propuestas_pendientes} propuesta{guia.propuestas_pendientes > 1 ? 's' : ''} pendiente{guia.propuestas_pendientes > 1 ? 's' : ''}
+                        {guia.propuestas_pendientes} propuesta{guia.propuestas_pendientes > 1 ? 's' : ''} de la Guía pendiente{guia.propuestas_pendientes > 1 ? 's' : ''}
                     </Button>
                 )}
-                {sucias.size > 0 && (
-                    <span className="gu-pend">
-                        <b>{sucias.size} {sucias.size > 1 ? 'cambios' : 'cambio'} sin publicar</b>
-                        <Button onClick={() => setBorrador(copia(publicado))} disabled={publicando}>Descartar</Button>
-                        <Button variant="primary" onClick={publicar} disabled={publicando}>Publicar</Button>
-                    </span>
-                )}
             </div>
-            <Panel size="sm" className="em-mapa-panel">
-                <MapaFases fases={embudo.fases} etapas={borrador.etapas} sel={fase.id} sucias={sucias} onElegir={setSel} />
-            </Panel>
-            <div className="em-cuerpo">
-                <Panel size="sm" className="em-centro">
-                    <div className="gu-ecab em-fcab">
-                        <Chip subtle color={tramo.color}>{tramo.nombre}</Chip>
-                        <h2>{esSalida ? fase.nombre : `${n}. ${fase.nombre}`}</h2>
-                        <Button variant="ghost" className="gu-der" onClick={() => setModal({ tipo: 'proponer', etapa: fase.id })}>Proponer un cambio a la fase</Button>
-                    </div>
-                    {conBot && (
-                        <Bloque letra="A" color="var(--info)" titulo="Lo manda el bot" ayuda="Los flujos que arrancan en esta fase. Abrir uno lleva al lienzo." className="em-bloque--flujos">
-                            <Flujos incrustado puedeEditar={puede} deLaFase={deLaFase} ubicacion={{ embudo: embudo.id, fase: fase.id }} onEditando={onEditando} />
-                        </Bloque>
+            {vista === 'flujos' ? (
+                <div className="em-cuerpo em-cuerpo--uno"><div className="em-centro"><section className="em-bloque em-bloque--flujos">
+                    <Flujos incrustado puedeEditar={puede} deLaFase={deEmbudo} ubicacion={{ embudo: embudo.id, fase: embudo.fases[0]?.id }} onEditando={onEditando} />
+                </section></div></div>
+            ) : (
+                <div className={`lz-zona${sel ? ' lz-zona--insp' : ''}`}>
+                    <Lienzo modelo={modelo} grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} sel={sel?.id} onElegir={elegirCaja}
+                        onVerGrupo={setVerGrupo} flujo={lz.flujo} palabras={lz.palabras} prueba={lz.prueba} prendidos={embudo.seguimientos_activos} />
+                    {sel && (
+                        <Inspector sel={sel} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
+                            flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
+                            onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
+                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} />
                     )}
-                    <Bloque letra={conBot ? 'B' : 'A'} color="#7D63E6" titulo={conBot ? 'Si el bot no salió: lo manda el setter' : 'Lo manda el setter'}
-                        ayuda="Los pasos de la Guía: salen en el «/» del chat con su atajo.">
-                        <p className="gu-ayuda">Cada paso puede tener <b>opción A y opción B</b>: el setter elige cuál mandar y acá ves cuál responde más.
-                            Una línea en blanco separa los mensajes. <b>{'{nombre}'}</b> y <b>{'{link de agenda}'}</b> se completan solos; lo que va
-                            entre <b>[corchetes]</b> lo escribe el setter antes de mandar.</p>
-                        <EditorEtapa key={`${embudo.id}:${fase.id}`} fase={fase.id} etapa={etapa} guia={guia} cabecera={false}
-                            info={embudo.conversion ? undefined : { n, label: fase.nombre, tramo: fase.tramo, siguiente: embudo.fases[n]?.nombre }}
-                            editados={editadosDe(borrador, publicado, fase.id)} onCambiar={(e) => setEtapa(fase.id, e)}
-                            onProponer={() => setModal({ tipo: 'proponer', etapa: fase.id })} />
-                    </Bloque>
-                    {!esSalida && (
-                        <Bloque letra={conBot ? 'C' : 'B'} color="var(--brand-secondary)" titulo="Si no contesta"
-                            ayuda="Se cuenta desde el último mensaje del lead, si lo último es nuestro. Si contesta, se corta.">
-                            <EditorSeguimientos lista={etapa.seguimientos} puedeAuto={puede} uso={guia.seguimientos_uso}
-                                claveBase={`${embudo.id}:${fase.id}`} variables={embudo.variables}
-                                otras={embudo.fases.filter((f) => f.id !== fase.id)}
-                                onCambiar={(l) => setEtapa(fase.id, { ...etapa, seguimientos: l })} onCopiar={copiarA} />
-                        </Bloque>
-                    )}
-                </Panel>
-                <Panel size="sm" className="gu-previa em-previa">
-                    <PreviaGuia key={`${embudo.id}:${fase.id}`} pasos={etapa.pasos} />
-                    <Button icon={<FlaskConical />} onClick={() => setModal({ tipo: 'simular' })}>Simular la conversación completa</Button>
-                </Panel>
-            </div>
+                </div>
+            )}
+            {modal?.tipo === 'revision' && (
+                <Revision flujo={lz.flujo} sucias={sucias} nombre={modelo.nombre} publicando={publicando}
+                    onPublicar={async () => { await publicar(); setModal(null); }} onDescartar={() => { setBorrador(copia(publicado)); setModal(null); }}
+                    onIr={(nodo) => { setModal(null); setVerGrupo(null); setSel({ id: `n:${nodo}`, modo: 'caja' }); }}
+                    onAbrirFlujo={() => { setModal(null); abrirFlujo(); }} onCerrar={() => setModal(null)} />
+            )}
+            {modal?.tipo === 'historialFlujo' && (
+                <HistorialFlujo flujo={lz.flujo} onGuia={() => setModal({ tipo: 'historial' })} onPropuesta={abrirPropuesta} onCerrar={() => setModal(null)} />
+            )}
             {modal?.tipo === 'simular' && (
                 <Simulador embudo={embudo} embudos={lista} borrador={borrador} guiaConversion={guiaConversion} onCerrar={() => setModal(null)} />
             )}

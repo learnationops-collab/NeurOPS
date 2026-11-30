@@ -45,7 +45,7 @@ def mover_fase(contacto_id):
     fase = datos.get('fase')
     # `embudo` lo pasa a otro embudo (ADR-W204); una fase de Conversión desde otro embudo lo devuelve ahí.
     destino = embudos.por_slug(datos.get('embudo')) if datos.get('embudo') else embudos.de_contacto(contacto)
-    if destino is not None and fase not in embudos.ids_de(destino) and fase in fases.TODAS:
+    if destino is not None and fase not in embudos.ids_de(destino) and fase in fases.todas():
         destino = embudos.conversion()
     if destino is None or fase not in embudos.ids_de(destino):
         return jsonify({'message': 'Fase desconocida'}), 400

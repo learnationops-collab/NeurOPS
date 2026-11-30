@@ -1,0 +1,122 @@
+/* Lienzo por macroetapas (ADR-W299): bandas, columnas por etapa, cajas, cables y panel lateral. */
+.thalamus.inbox .em-cuerpo--uno{grid-template-columns:1fr}
+.thalamus.inbox .lz-zona{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);height:max(520px,calc(100vh - 230px))}
+.thalamus.inbox .lz-zona--insp{grid-template-columns:minmax(0,1fr) 430px}
+
+.thalamus.inbox .lz{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--border-subtle);cursor:grab;
+  background-color:var(--bg-element);background-image:radial-gradient(color-mix(in srgb,var(--text-on-surface) 9%,transparent) 1px,transparent 1px);background-size:22px 22px}
+.thalamus.inbox .lz:active{cursor:grabbing}
+.thalamus.inbox .lz-mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* Bandas de macroetapa y columnas de etapa */
+.thalamus.inbox .lz-banda{position:absolute;top:-86px;height:32px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:11px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--brand-secondary) 35%,transparent);background:color-mix(in srgb,var(--brand-secondary) 8%,transparent);color:var(--text-on-surface)}
+.thalamus.inbox .lz-banda:hover{background:color-mix(in srgb,var(--brand-secondary) 15%,transparent)}
+.thalamus.inbox .lz-banda b{font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--brand-secondary)}
+.thalamus.inbox .lz-banda span{font-size:11px;color:var(--text-muted)}
+.thalamus.inbox .lz-col{position:absolute;top:-46px;border-radius:18px;background:color-mix(in srgb,var(--text-on-surface) 2.5%,transparent);
+  border:1px dashed color-mix(in srgb,var(--text-on-surface) 8%,transparent)}
+.thalamus.inbox .lz-colcab{position:absolute;top:-40px;width:290px;font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--c);white-space:nowrap}
+.thalamus.inbox .lz-colcab span{display:block;font-size:10px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-muted)}
+
+/* Cables */
+.thalamus.inbox .lz-cables{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.thalamus.inbox .lz-cables path{fill:none;stroke-width:2;transition:opacity .15s}
+.thalamus.inbox .lz-cables .lz-eje{stroke:color-mix(in srgb,var(--text-on-surface) 55%,transparent);stroke-width:3}
+.thalamus.inbox .lz-cables .lz-rama{stroke:color-mix(in srgb,var(--info) 60%,transparent)}
+.thalamus.inbox .lz-cables .lz-sin{stroke:color-mix(in srgb,var(--warning) 70%,transparent);stroke-dasharray:5 5}
+.thalamus.inbox .lz-cables .lz-dim{opacity:.12}
+.thalamus.inbox .lz-cables .lz-on{stroke:var(--brand-secondary);opacity:1}
+
+/* Cajas */
+.thalamus.inbox .lz-caja{position:absolute;width:290px;border-radius:16px;background:var(--bg-surface,var(--bg-element));border:1px solid var(--border-main);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;user-select:none;transition:opacity .15s}
+.thalamus.inbox .lz-caja:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--border-main))}
+.thalamus.inbox .lz-sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.thalamus.inbox .lz-apag{opacity:.25}
+.thalamus.inbox .lz-caja--plana{position:static;width:auto;cursor:default;box-shadow:none;--c:var(--info)}
+.thalamus.inbox .lz-cab{display:flex;align-items:center;gap:8px;padding:9px 11px 6px}
+.thalamus.inbox .lz-ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.thalamus.inbox .lz-tt{display:grid;line-height:1.2;min-width:0}
+.thalamus.inbox .lz-tt span{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.thalamus.inbox .lz-tt b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .lz-cuerpo{display:grid;gap:5px;padding:0 11px 10px}
+.thalamus.inbox .lz-blq{background:var(--bg-item);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.4;white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.thalamus.inbox .lz-nota{font-size:11.5px;line-height:1.45;color:var(--text-muted)}
+.thalamus.inbox .lz-var{color:var(--brand-secondary)}
+.thalamus.inbox .lz-mini{font-size:10.5px;font-weight:800;color:var(--text-muted)}
+.thalamus.inbox .lz-kws{display:flex;flex-wrap:wrap;gap:4px}
+.thalamus.inbox .lz-kw{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:7px;background:var(--bg-item);font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.thalamus.inbox .lz-kw--mas{background:none;border:1px dashed var(--border-main);color:var(--text-muted)}
+.thalamus.inbox .lz-paso{display:flex;gap:6px;align-items:baseline;font-size:12px;padding:2px 1px}
+.thalamus.inbox .lz-atajo{font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;color:#7D63E6}
+.thalamus.inbox .lz-uso{margin-left:auto;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;border:1px solid var(--border-main);color:var(--text-muted);white-space:nowrap}
+.thalamus.inbox .lz-salida{position:relative;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px;border-radius:9px;
+  font-size:11.5px;font-weight:700;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 45%,transparent)}
+.thalamus.inbox .lz-salida b{font-size:10.5px;color:var(--text-muted);font-weight:600}
+.thalamus.inbox .lz-salida--eje{color:var(--text-on-surface);border-color:color-mix(in srgb,var(--text-on-surface) 45%,transparent)}
+.thalamus.inbox .lz-salida--sin{color:var(--warning);border-color:color-mix(in srgb,var(--warning) 50%,transparent);font-weight:600}
+.thalamus.inbox .lz-pt{position:absolute;right:-6px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:currentColor}
+.thalamus.inbox .lz-stats{font-size:10.5px;color:var(--text-muted);padding:6px 11px;border-top:1px solid var(--border-subtle)}
+.thalamus.inbox .lz-stats b{color:var(--success)}
+
+/* «Si no contesta» al pie de cada etapa */
+.thalamus.inbox .lz-seg{display:flex;align-items:center;gap:4px;flex-wrap:wrap;width:calc(100% - 22px);margin:0 11px 10px;padding:6px 8px;border-radius:10px;
+  border:1px dashed color-mix(in srgb,var(--warning) 55%,transparent);background:none;color:var(--text-on-surface);cursor:pointer;text-align:left}
+.thalamus.inbox .lz-seg:hover{background:color-mix(in srgb,var(--warning) 8%,transparent)}
+.thalamus.inbox .lz-seg--off{border-color:var(--border-main)}
+.thalamus.inbox .lz-seg--off .lz-toque{opacity:.5}
+.thalamus.inbox .lz-seg-t{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--warning);margin-right:2px}
+.thalamus.inbox .lz-toque{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--bg-item);color:var(--text-muted)}
+.thalamus.inbox .lz-toque--auto{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}
+.thalamus.inbox .lz-toque--setter{background:color-mix(in srgb,#7D63E6 15%,transparent);color:#7D63E6}
+.thalamus.inbox .lz-seg-off{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--warning)}
+
+/* Desplegable Ver / Resaltar */
+.thalamus.inbox .lz-vista{position:relative}
+.thalamus.inbox .lz-vista-b{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:12px;border:1px solid var(--border-main);
+  background:var(--bg-element);color:var(--text-on-surface);font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.thalamus.inbox .lz-vista-n{background:var(--brand-secondary);color:#fff;border-radius:99px;padding:0 6px;font-size:10.5px}
+.thalamus.inbox .lz-vista-pop{position:absolute;top:calc(100% + 6px);left:0;min-width:290px;display:grid;gap:2px;padding:6px;border-radius:14px;
+  border:1px solid var(--border-main);background:var(--bg-flotante,var(--ui-popover-bg));box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.thalamus.inbox .lz-vista-pop button{display:flex;align-items:center;gap:8px;border:0;background:none;border-radius:9px;padding:7px 9px;text-align:left;
+  font-size:12.5px;font-weight:600;color:var(--text-on-surface);cursor:pointer}
+.thalamus.inbox .lz-vista-pop button:hover,.thalamus.inbox .lz-vista-pop .lz-on{background:var(--bg-item)}
+.thalamus.inbox .lz-vista-op{display:grid}
+.thalamus.inbox .lz-vista-op small{font-size:11px;color:var(--text-muted)}
+.thalamus.inbox .lz-vista-gr{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);padding:8px 9px 3px}
+.thalamus.inbox .lz-ck{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--border-main);display:grid;place-items:center;flex:none}
+.thalamus.inbox .lz-ck--on{background:var(--text-on-surface);color:var(--bg-element);border-color:transparent}
+
+/* Panel lateral */
+.thalamus.inbox .lz-insp{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;padding:0;overflow:hidden}
+.thalamus.inbox .lz-insp-cab{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border-subtle)}
+.thalamus.inbox .lz-insp-tt{display:grid;flex:1;min-width:0}
+.thalamus.inbox .lz-insp-tt span{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.thalamus.inbox .lz-insp-cuerpo{overflow:auto;padding:14px}
+.thalamus.inbox .lz-insp-grid{display:grid;gap:var(--s2);align-content:start}
+.thalamus.inbox .lz-insp-fila{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.thalamus.inbox .lz-insp-h{margin:var(--s2) 0 0;font-size:13px}
+.thalamus.inbox .lz-insp-camp{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--border-subtle)}
+
+/* Revisión e historial */
+.thalamus.inbox .lz-rev{display:grid;gap:var(--s4,20px)}
+.thalamus.inbox .lz-rev-chk{display:grid;gap:4px}
+.thalamus.inbox .lz-rev-t{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--success)}
+.thalamus.inbox .lz-rev-t b{color:var(--text-on-surface);font-weight:700}
+.thalamus.inbox .lz-rev-t span{margin-left:auto;font-weight:800}
+.thalamus.inbox .lz-rev-t--av{color:var(--warning)}
+.thalamus.inbox .lz-rev-t--err{color:var(--error)}
+.thalamus.inbox .lz-rev-p{margin-left:23px;padding:7px 10px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-item);
+  color:var(--text-on-surface);font-size:12px;text-align:left;cursor:pointer}
+.thalamus.inbox .lz-rev-p:disabled{cursor:default}
+.thalamus.inbox .lz-hist{display:grid;gap:4px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-subtle);background:none;color:var(--text-on-surface);text-align:left}
+.thalamus.inbox button.lz-hist{cursor:pointer}
+.thalamus.inbox button.lz-hist:hover{border-color:var(--border-main)}
+
+/* El lienzo usa todo el ancho de la página (la sección Embudos se queda en 820 px solo en la vista Flujos). */
+.thalamus.inbox .em.em--lienzo{max-width:none}
+.thalamus.inbox .em--lienzo .em-barra{flex-wrap:nowrap}
+.thalamus.inbox .em--lienzo .em-barra-der{flex-wrap:nowrap}
+@media (max-width:1100px){.thalamus.inbox .em--lienzo .em-barra,.thalamus.inbox .em--lienzo .em-barra-der{flex-wrap:wrap}}

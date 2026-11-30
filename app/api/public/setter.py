@@ -56,8 +56,8 @@ def _setter_del_pedido(valor):
 
 @bp.route('/public/setter-report', methods=['GET'])
 def get_public_setter_report():
-    """El reporte que un setter mandó un día, para reabrirlo y editarlo: `{"reporte": leer(...)}`,
-    o `{"reporte": null}` si ese día no reportó. Un v1 vuelve sin canales (ver `leer`)."""
+    """El reporte que un setter mandó un día, para reabrirlo y editarlo: `{"reporte": leer(...), "columnas"}`,
+    o `{"reporte": null, "columnas"}` si ese día no reportó. Un v1 vuelve sin canales (ver `leer`)."""
     from app.models import SetterDailyStats
     from app.services import setter_reporte_v2
 
@@ -70,7 +70,9 @@ def get_public_setter_report():
         return jsonify({"message": "Formato de fecha inválido"}), 400
 
     stat = SetterDailyStats.query.filter_by(setter_id=setter_id, date=dia).first()
-    return jsonify({"reporte": setter_reporte_v2.leer(stat) if stat else None}), 200
+    # `columnas`: las del embudo y los follow-ups, con las etapas agregadas a Conversión (ADR-W307).
+    return jsonify({"reporte": setter_reporte_v2.leer(stat) if stat else None,
+                    "columnas": setter_reporte_v2.columnas()}), 200
 
 
 @bp.route('/public/setter-report/fechas', methods=['GET'])
