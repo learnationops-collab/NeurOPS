@@ -1487,3 +1487,7 @@
 
 ### 30/11/2026 · Marketing: ver el texto de los anuncios publicados (ADR-W303)
 - En Testeo, Escalado y Apagado, tocar un anuncio abre su texto tal como salió en Meta (texto principal, título, descripción y botón), con sus cifras, la miniatura y copiar por bloque o todo junto ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 30/11/2026 · Marketing: período personalizado y «Solo activos» (ADR-W304)
+- El período de Testeo, Escalado y Apagado se elige en un calendario con rápidos y dos meses, como en Meta ([pagina.html](../../app/marketing_app/pagina.html)).
+- «Solo activos» deja solo los anuncios que están corriendo en Meta.

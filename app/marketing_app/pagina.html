@@ -8293,6 +8293,71 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-rangobtn .mx-chev{width:12px;height:12px;transform:rotate(90deg);transition:transform .26s var(--spring);opacity:.6}
 .mx-rangobtn[aria-expanded="true"] .mx-chev{transform:rotate(-90deg)}
 .mx-pop-panel{width:200px}
+/* Solo activos: una pastilla que se prende con el verde de lo que corre. */
+.mx-act{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:var(--r-btn);font-size:13px;font-weight:600;
+  color:var(--fg-3);background:var(--mat-1);border:1px solid var(--separator);
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s var(--spring)}
+.mx-act i{width:8px;height:8px;border-radius:999px;background:var(--fg-3);opacity:.5;transition:background-color .2s ease,opacity .2s ease}
+.mx-act b{font-size:11px;font-weight:700;color:var(--fg-3);font-variant-numeric:tabular-nums;padding:1px 7px;border-radius:999px;background:var(--mat-2)}
+.mx-act:hover{color:var(--fg);border-color:var(--border)}
+.mx-act:active{transform:scale(.95)}
+.mx-act[aria-pressed="true"]{color:var(--fg);border-color:color-mix(in srgb,var(--success) 45%,transparent);background:color-mix(in srgb,var(--success) 12%,transparent)}
+.mx-act[aria-pressed="true"] i{background:var(--success);opacity:1;animation:mxLatidoV 2.4s ease-out infinite}
+.mx-act[aria-pressed="true"] b{color:var(--success);background:color-mix(in srgb,var(--success) 16%,transparent)}
+/* El período: rápidos a la izquierda, dos meses a la derecha. */
+.mx-cal{width:min(660px,calc(100vw - 24px));display:flex;align-items:stretch}
+.mx-cal-pres{width:170px;flex-shrink:0;display:flex;flex-direction:column;gap:1px;padding:8px 6px;border-right:1px solid var(--separator);
+  max-height:400px;overflow-y:auto;scrollbar-width:none}
+.mx-cal-pres::-webkit-scrollbar{display:none}
+.mx-cal-pre{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:500;color:var(--fg-2);text-align:left;
+  animation:rowIn .3s var(--spring) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,color .14s ease}
+.mx-cal-pre:hover{background:var(--mat-2);color:var(--fg)}
+.mx-cal-pre[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--fg);font-weight:600}
+.mx-cal-der{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 14px 12px}
+.mx-cal-nav{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.mx-cal-flecha{pointer-events:auto;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3);
+  transition:background-color .14s ease,color .14s ease,transform .2s var(--spring)}
+.mx-cal-flecha:first-child svg{transform:rotate(180deg)}
+.mx-cal-flecha svg{width:14px;height:14px}
+.mx-cal-flecha:hover:not(:disabled){background:var(--mat-2);color:var(--fg)}
+.mx-cal-flecha:active:not(:disabled){transform:scale(.9)}
+.mx-cal-flecha:disabled{opacity:.25;cursor:default}
+.mx-cal-meses{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mx-cal-tit{height:28px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.mx-cal-tit span{color:var(--fg-3);font-weight:500}
+.mx-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.mx-cal-dow{height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--fg-3);text-transform:uppercase}
+.mx-cal-d{position:relative;height:32px;font-size:12.5px;font-weight:500;color:var(--fg-2);font-variant-numeric:tabular-nums;border-radius:0;
+  transition:color .12s ease}
+.mx-cal-d::before{content:'';position:absolute;inset:0 0;background:transparent;transition:background-color .12s ease}
+.mx-cal-d::after{content:'';position:absolute;inset:1px 3px;border-radius:9px;transition:background-color .14s ease,transform .2s var(--spring)}
+.mx-cal-d{z-index:0}
+.mx-cal-d::before,.mx-cal-d::after{z-index:-1}
+.mx-cal-d:hover:not(:disabled)::after{background:var(--mat-3)}
+.mx-cal-d:disabled{opacity:.28;cursor:default}
+.mx-cal-d.is-hoy{color:var(--brand);font-weight:700}
+.mx-cal-d.is-en::before{background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.mx-cal-d.is-en{color:var(--fg)}
+.mx-cal-d.is-ini::before{left:50%}
+.mx-cal-d.is-fin::before{right:50%}
+.mx-cal-d.is-ini.is-fin::before{background:transparent}
+.mx-cal-d.is-ini,.mx-cal-d.is-fin{color:#fff;font-weight:700}
+.mx-cal-d.is-ini::after,.mx-cal-d.is-fin::after{background:var(--brand);animation:mxPop .3s var(--spring) both}
+.mx-cal-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--separator)}
+.mx-cal-res{font-size:13px;font-weight:600;color:var(--fg);display:flex;align-items:baseline;gap:8px;min-width:0}
+.mx-cal-res em{font-style:normal;font-size:11.5px;font-weight:500;color:var(--fg-3)}
+.mx-cal-ok{background:var(--brand);color:#fff}
+.mx-cal-ok:hover:not(:disabled){filter:brightness(1.08)}
+.mx-cal-ok:disabled{opacity:.4;cursor:default}
+@media (max-width:640px){
+  .mx-cal{flex-direction:column}
+  .mx-cal-pres{width:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--separator);max-height:none}
+  .mx-cal-pre{flex-shrink:0;white-space:nowrap}
+  .mx-cal-meses{grid-template-columns:1fr}
+  .mx-cal-meses .mx-cal-mes:first-child{display:none}
+  .mx-act span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mx-cal-pre,.mx-cal-d::after,.mx-act i{animation:none !important}}
 /* Cifras: fijas arriba al bajar, con el vidrio de la página. */
 .mx-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;
   margin:0 calc(var(--s2) * -1) var(--s4);padding:10px var(--s2);border-radius:0 0 var(--r-lg) var(--r-lg);
@@ -17454,10 +17519,17 @@ body.lado-open .head .pop{margin-left:auto}
      partir por anuncio.
      ========================================================================== */
   var WORK_SRV = 'Learnation Work';
+  /* Los rápidos del período, como en Meta; «custom» es el que se marca en el
+     calendario (MX.desde → MX.hasta). */
   var MX_RANGOS = [
-    { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' }, { id: '7d', label: 'Últimos 7 días' },
-    { id: '30d', label: 'Últimos 30 días' }, { id: 'max', label: 'Máximo' }
+    { id: 'hoy', label: 'Hoy' }, { id: 'ayer', label: 'Ayer' }, { id: '3d', label: 'Últimos 3 días' },
+    { id: '7d', label: 'Últimos 7 días' }, { id: '14d', label: 'Últimos 14 días' }, { id: '28d', label: 'Últimos 28 días' },
+    { id: '30d', label: 'Últimos 30 días' }, { id: 'estaSem', label: 'Esta semana' }, { id: 'semPasada', label: 'La semana pasada' },
+    { id: 'esteMes', label: 'Este mes' }, { id: 'mesPasado', label: 'El mes pasado' }, { id: 'max', label: 'Máximo' },
+    { id: 'custom', label: 'Personalizado', oculto: true }
   ];
+  var MX_MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var MX_MESES_L = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var MX_COMPS = [
     { id: 'no', label: 'Sin comparar', corto: '' },
     { id: 'anterior', label: 'Período anterior', corto: 'vs período anterior' },
@@ -17489,15 +17561,18 @@ body.lado-open .head .pop{margin-left:auto}
         { k: 'calif', t: 'Calificados', f: 'int' }, { k: 'agendas', t: 'Agendas', f: 'int' }, { k: 'roas', t: 'ROAS', f: 'x' }] }
   };
   var MX_FRESCO = 5 * 60 * 1000;
-  var MX = { rango: 'max', embudo: 'workshop', comp: 'no', anchos: {}, cache: {}, abiertas: {}, animar: false, pop: false, conv: null, luz: null };
+  var MX = { rango: 'max', desde: '', hasta: '', activos: false, embudo: 'workshop', comp: 'no', anchos: {}, cache: {}, abiertas: {}, animar: false, pop: false, cal: null, conv: null, luz: null };
   try {
     var mxPrefs = JSON.parse(localStorage.getItem('lm-mx') || '{}');
     if (byId(MX_RANGOS, mxPrefs.rango)) MX.rango = mxPrefs.rango;
+    if (/^\d{4}-\d\d-\d\d$/.test(mxPrefs.desde || '') && /^\d{4}-\d\d-\d\d$/.test(mxPrefs.hasta || '')) { MX.desde = mxPrefs.desde; MX.hasta = mxPrefs.hasta; }
+    else if (MX.rango === 'custom') MX.rango = 'max';
+    MX.activos = !!mxPrefs.activos;
     if (MX_EMBUDOS[mxPrefs.embudo]) MX.embudo = mxPrefs.embudo;
     if (byId(MX_COMPS, mxPrefs.comp)) MX.comp = mxPrefs.comp;
     if (mxPrefs.anchos && typeof mxPrefs.anchos === 'object') MX.anchos = mxPrefs.anchos;
   } catch (e) {}
-  function mxGuardar() { try { localStorage.setItem('lm-mx', JSON.stringify({ rango: MX.rango, embudo: MX.embudo, comp: MX.comp, anchos: MX.anchos })); } catch (e) {} }
+  function mxGuardar() { try { localStorage.setItem('lm-mx', JSON.stringify({ rango: MX.rango, desde: MX.desde, hasta: MX.hasta, activos: MX.activos, embudo: MX.embudo, comp: MX.comp, anchos: MX.anchos })); } catch (e) {} }
 
   function mxEsTab() {
     var t = tabActual();
@@ -17508,13 +17583,22 @@ body.lado-open .head .pop{margin-left:auto}
   function mxDia(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function mxHaceDias(n) { var x = new Date(); x.setDate(x.getDate() - n); return mxDia(x); }
   function mxDias(desde, hasta) { return Math.round((Date.parse(hasta + 'T12:00:00') - Date.parse(desde + 'T12:00:00')) / 864e5) + 1; }
+  /* Desde y hasta de un rápido (la semana empieza el lunes, como en Meta). */
+  function mxFechas(id) {
+    var d = mxHaceDias, hoy = new Date(), lun = (hoy.getDay() + 6) % 7, y = hoy.getFullYear(), m = hoy.getMonth();
+    var n = { hoy: 1, '3d': 3, '7d': 7, '14d': 14, '28d': 28, '30d': 30 }[id];
+    if (n) return { desde: d(n - 1), hasta: d(0) };
+    if (id === 'ayer') return { desde: d(1), hasta: d(1) };
+    if (id === 'estaSem') return { desde: d(lun), hasta: d(0) };
+    if (id === 'semPasada') return { desde: d(lun + 7), hasta: d(lun + 1) };
+    if (id === 'esteMes') return { desde: mxDia(new Date(y, m, 1)), hasta: d(0) };
+    if (id === 'mesPasado') return { desde: mxDia(new Date(y, m - 1, 1)), hasta: mxDia(new Date(y, m, 0)) };
+    if (id === 'custom' && MX.desde && MX.hasta) return { desde: MX.desde, hasta: MX.hasta > d(0) ? d(0) : MX.hasta };
+    return null;
+  }
   function mxPeriodo(ads) {
-    var d = mxHaceDias, p;
-    if (MX.rango === 'hoy') p = { desde: d(0), hasta: d(0) };
-    else if (MX.rango === 'ayer') p = { desde: d(1), hasta: d(1) };
-    else if (MX.rango === '7d') p = { desde: d(6), hasta: d(0) };
-    else if (MX.rango === '30d') p = { desde: d(29), hasta: d(0) };
-    else {
+    var d = mxHaceDias, p = MX.rango === 'max' ? null : mxFechas(MX.rango);
+    if (!p) {
       var min = d(0), tope = d(399);
       ads.forEach(function (a) { var c = String(a.creado || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(c) && c < min) min = c; });
       p = { desde: min < tope ? tope : min, hasta: d(0), max: true };
@@ -17657,8 +17741,10 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function mxArbol(ads, dato) {
     var meta = (dato && dato.meta) || {}, work = dato && dato.work, camps = {}, orden = [];
+    var filtra = MX.activos && dato && dato.meta && Object.keys(dato.meta).length > 0;
     ads.forEach(function (a) {
       var m = meta[String(a.metaId)] || {}, cr = a.criterios || {};
+      if (filtra && String(m.effective_status || '').toUpperCase() !== 'ACTIVE') return;
       var ck = cr.campana || ('m' + (m.campaign_id || '?')), jk = cr.conjunto || ('m' + (m.adset_id || '?'));
       var c = camps[ck];
       if (!c) {
@@ -17818,6 +17904,10 @@ body.lado-open .head .pop{margin-left:auto}
     if (dato && dato.errMeta) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errMeta) + '</span></div>';
     if (dato && dato.errWork) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errWork) + '</span></div>';
     if (st.emb === 'workshop' && dato && dato.work && st.arb.wsCamps > 1) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Las agendas y ventas del workshop van en el total: el lead no dice de qué campaña vino.</span></div>';
+    if (MX.activos && dato && dato.meta) {
+      if (!b.camps.length) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>No hay anuncios activos en ' + esc(MX_EMBUDOS[st.emb].label) + '.</span></div>';
+      else if (st.emb === 'setting') avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Solo activos: entrantes, calificados, agendas y ventas siguen siendo de toda la campaña.</span></div>';
+    }
     var sinMeta = adsVisibles().filter(function (a) { return esAnuncio(a) && !a.metaId; }).length;
     if (sinMeta) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>' + sinMeta + (sinMeta === 1 ? ' anuncio todavía no está' : ' anuncios todavía no están') + ' en Meta.</span></div>';
     var an = mxAnchos(cols);
@@ -17881,15 +17971,118 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   /* En la cabecera, a la izquierda de la ruedita: el período. */
+  function mxFechaCorta(f, conAnio) {
+    var p = f.split('-');
+    return (+p[2]) + ' ' + MX_MESES[+p[1] - 1] + (conAnio ? ' ' + p[0] : '');
+  }
+  function mxRangoTexto(desde, hasta) {
+    var anio = String(new Date().getFullYear()), otro = desde.slice(0, 4) !== anio || hasta.slice(0, 4) !== anio;
+    if (desde === hasta) return mxFechaCorta(desde, otro);
+    return mxFechaCorta(desde, otro && desde.slice(0, 4) !== hasta.slice(0, 4)) + ' – ' + mxFechaCorta(hasta, otro);
+  }
+  function mxRangoLabel() {
+    if (MX.rango === 'custom' && MX.desde) return mxRangoTexto(MX.desde, MX.hasta);
+    return (byId(MX_RANGOS, MX.rango) || {}).label || 'Máximo';
+  }
+  /* Cuántos anuncios están activos en Meta ahora (null si todavía no hay datos). */
+  function mxCuantosActivos() {
+    var st = mxEstado(), meta = st.dato && st.dato.meta;
+    if (!meta || !Object.keys(meta).length) return null;
+    return st.ids.filter(function (id) { return String((meta[id] || {}).effective_status || '').toUpperCase() === 'ACTIVE'; }).length;
+  }
   function mxCabeza() {
-    var r = byId(MX_RANGOS, MX.rango) || MX_RANGOS[4];
-    return '<div class="pop mx-pop"><button type="button" class="btn btn--plain btn--sm mx-rangobtn" data-mxpop="1" aria-haspopup="menu" aria-expanded="' + !!MX.pop + '">' +
-      ico('reloj') + '<span>' + esc(r.label) + '</span>' + ico('chevronR', 'mx-chev') + '</button>' +
-      (MX.pop ? '<div class="pop-panel mx-pop-panel" role="menu"><div class="pop-list">' +
-        MX_RANGOS.map(function (x) {
-          return '<button type="button" class="pop-row" role="menuitemradio" data-mxrango="' + x.id + '" aria-checked="' + (MX.rango === x.id) + '">' +
-            '<span class="lbl">' + esc(x.label) + '</span>' + ico('check', 'tick') + '</button>';
-        }).join('') + '</div></div>' : '') + '</div>';
+    var n = mxCuantosActivos();
+    return '<button type="button" class="mx-act" data-mxactivos="1" aria-pressed="' + !!MX.activos + '" title="' + (MX.activos ? 'Mostrando solo lo activo · tocá para ver todo' : 'Ver solo los anuncios activos en Meta') + '">' +
+      '<i></i><span>Solo activos</span>' + (n != null ? '<b>' + n + '</b>' : '') + '</button>' +
+      '<div class="pop mx-pop"><button type="button" class="btn btn--plain btn--sm mx-rangobtn" data-mxpop="1" aria-haspopup="dialog" aria-expanded="' + !!MX.pop + '">' +
+      ico('reloj') + '<span>' + esc(mxRangoLabel()) + '</span>' + ico('chevronR', 'mx-chev') + '</button>' +
+      (MX.pop ? '<div class="pop-panel mx-cal" role="dialog" aria-label="Período" data-mxcal="1">' + mxCalCuerpo() + '</div>' : '') + '</div>';
+  }
+  /* --- El calendario del período --------------------------------------------
+     A la izquierda los rápidos (se aplican con un toque); a la derecha dos
+     meses donde se marca desde y hasta, y «Aplicar». */
+  function mxCalAbrir() {
+    var p = MX.rango === 'max' ? null : mxFechas(MX.rango), hoy = new Date();
+    var ref = p ? new Date(p.hasta + 'T12:00:00') : hoy;
+    MX.cal = { a: p ? p.desde : '', b: p ? p.hasta : '', y: ref.getFullYear(), m: ref.getMonth() - 1 };
+    mxCalNorm();
+  }
+  function mxCalNorm() {
+    var c = MX.cal, hoy = new Date(), maxM = hoy.getFullYear() * 12 + hoy.getMonth() - 1, t = c.y * 12 + c.m;
+    if (t > maxM) t = maxM;
+    c.y = Math.floor(t / 12); c.m = t - c.y * 12;
+  }
+  function mxCalMes(y, m) {
+    var hoy = mxHaceDias(0), c = MX.cal, primero = new Date(y, m, 1), vacios = (primero.getDay() + 6) % 7, dias = new Date(y, m + 1, 0).getDate();
+    var h = '<div class="mx-cal-mes"><div class="mx-cal-tit">' + MX_MESES_L[m] + ' <span>' + y + '</span></div><div class="mx-cal-grid" role="grid">' +
+      ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(function (x) { return '<span class="mx-cal-dow">' + x + '</span>'; }).join('');
+    for (var i = 0; i < vacios; i++) h += '<span></span>';
+    for (var dd = 1; dd <= dias; dd++) {
+      var f = mxDia(new Date(y, m, dd)), fin = c.b || c.a, cls = 'mx-cal-d';
+      if (f === hoy) cls += ' is-hoy';
+      if (c.a && f >= c.a && f <= fin) cls += ' is-en';
+      if (f === c.a) cls += ' is-ini';
+      if (f === fin && c.a) cls += ' is-fin';
+      h += '<button type="button" class="' + cls + '" data-mxdia="' + f + '"' + (f > hoy ? ' disabled' : '') + ' aria-label="' + esc(mxFechaCorta(f, true)) + '">' + dd + '</button>';
+    }
+    return h + '</div></div>';
+  }
+  function mxCalCuerpo() {
+    if (!MX.cal) mxCalAbrir();
+    var c = MX.cal, hoy = new Date(), y2 = c.m === 11 ? c.y + 1 : c.y, m2 = (c.m + 1) % 12;
+    var alFinal = y2 === hoy.getFullYear() && m2 === hoy.getMonth();
+    var pres = MX_RANGOS.filter(function (x) { return !x.oculto; }).map(function (x, i) {
+      return '<button type="button" class="mx-cal-pre" data-mxrango="' + x.id + '" aria-pressed="' + (MX.rango === x.id) + '" style="--i:' + i + '">' + esc(x.label) + '</button>';
+    }).join('');
+    var listo = !!(c.a && c.b), dias = listo ? mxDias(c.a, c.b) : 0;
+    var resumen = !c.a ? 'Tocá el primer día' : !c.b ? 'Ahora tocá el último día' : mxRangoTexto(c.a, c.b) + '<em>' + dias + (dias === 1 ? ' día' : ' días') + '</em>';
+    return '<div class="mx-cal-pres">' + pres + '</div>' +
+      '<div class="mx-cal-der"><div class="mx-cal-nav">' +
+        '<button type="button" class="mx-cal-flecha" data-mxmes="-1" aria-label="Mes anterior">' + ico('chevronR') + '</button>' +
+        '<button type="button" class="mx-cal-flecha" data-mxmes="1" aria-label="Mes siguiente"' + (alFinal ? ' disabled' : '') + '>' + ico('chevronR') + '</button></div>' +
+        '<div class="mx-cal-meses">' + mxCalMes(c.y, c.m) + mxCalMes(y2, m2) + '</div>' +
+        '<div class="mx-cal-pie"><span class="mx-cal-res">' + resumen + '</span>' +
+        '<button type="button" class="btn btn--sm mx-cal-ok" data-mxaplicar="1"' + (listo ? '' : ' disabled') + '>Aplicar</button></div></div>';
+  }
+  function mxCalPintar() {
+    var el = $view.querySelector('[data-mxcal]');
+    if (el) el.innerHTML = mxCalCuerpo();
+  }
+  function mxCalCerrar() { MX.pop = false; MX.cal = null; render(); }
+  function mxCalClic(ev) {
+    ev.stopPropagation();
+    var b = ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || b.disabled) return;
+    var c = MX.cal;
+    if (b.hasAttribute('data-mxrango')) {
+      MX.rango = b.getAttribute('data-mxrango'); mxGuardar(); MX.animar = true; mxCalCerrar(); return;
+    }
+    if (b.hasAttribute('data-mxmes')) { c.m += +b.getAttribute('data-mxmes'); mxCalNorm(); mxCalPintar(); return; }
+    if (b.hasAttribute('data-mxdia')) {
+      var f = b.getAttribute('data-mxdia');
+      if (!c.a || c.b) { c.a = f; c.b = ''; }
+      else if (f < c.a) { c.b = c.a; c.a = f; }
+      else c.b = f;
+      mxCalPintar(); return;
+    }
+    if (b.hasAttribute('data-mxaplicar') && c.a && c.b) {
+      var pre = MX_RANGOS.filter(function (x) { var p = !x.oculto && x.id !== 'max' && mxFechas(x.id); return p && p.desde === c.a && p.hasta === c.b; })[0];
+      if (pre) MX.rango = pre.id; else { MX.rango = 'custom'; MX.desde = c.a; MX.hasta = c.b; }
+      mxGuardar(); MX.animar = true; mxCalCerrar();
+    }
+  }
+  /* Mientras se elige el último día, el tramo se ve al pasar el mouse. */
+  function mxCalHover(ev) {
+    var c = MX.cal;
+    if (!c || !c.a || c.b) return;
+    var t = ev.target.closest ? ev.target.closest('[data-mxdia]') : null, f = t && !t.disabled ? t.getAttribute('data-mxdia') : c.a;
+    var lo = f < c.a ? f : c.a, hi = f < c.a ? c.a : f;
+    Array.prototype.forEach.call(ev.currentTarget.querySelectorAll('[data-mxdia]'), function (d) {
+      var x = d.getAttribute('data-mxdia');
+      d.classList.toggle('is-en', x >= lo && x <= hi);
+      d.classList.toggle('is-ini', x === lo);
+      d.classList.toggle('is-fin', x === hi);
+    });
   }
   /* La ruedita: «Comparar con», solo donde está esta tabla. */
   function mxCompEntrada() {
@@ -17974,7 +18167,7 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function mxCerrarPop(ev) {
     if (!MX.pop || (ev.target.closest && ev.target.closest('.mx-pop'))) return;
-    MX.pop = false;
+    MX.pop = false; MX.cal = null;
     render();
   }
   function mxAlternar(id) {
@@ -18149,10 +18342,15 @@ body.lado-open .head .pop{margin-left:auto}
     mxLuz();
     if (!mxEsTab() || !$view.querySelector('.mx, .mx-pop')) return;
     each('[data-mxpop]', function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); MX.pop = !MX.pop; render(); };
+      b.onclick = function (ev) { ev.stopPropagation(); MX.pop = !MX.pop; MX.cal = null; render(); };
     });
-    each('[data-mxrango]', function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); MX.rango = b.getAttribute('data-mxrango'); MX.pop = false; mxGuardar(); MX.animar = true; render(); };
+    each('[data-mxcal]', function (p) {
+      p.onclick = mxCalClic;
+      p.onmouseover = mxCalHover;
+      p.onkeydown = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); mxCalCerrar(); } };
+    });
+    each('[data-mxactivos]', function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); MX.activos = !MX.activos; mxGuardar(); MX.animar = true; render(); };
     });
     each('[data-mxcomp]', function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); MX.comp = b.getAttribute('data-mxcomp'); S.pop = null; mxGuardar(); MX.animar = true; render(); };

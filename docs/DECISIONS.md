@@ -2732,3 +2732,12 @@
 - **Decisión:** la fila del anuncio se toca y abre una ventana con el texto principal, el título, la descripción y el botón, más sus cifras y la miniatura. Se lee del creativo en Meta (`ads_get_ad_entities` → `creative_id` → `ads_get_creatives`), no de lo escrito en la app, porque el anuncio pudo cambiar después de publicarse. Cada bloque se copia solo o todo junto.
 - **Qué se pierde:** nada; campaña y conjunto se siguen desplegando igual. El texto se pide a Meta al abrir cada anuncio (queda guardado mientras la página esté abierta).
 - **Consecuencias:** sin migración ni cambios en el servidor: el puente ya respondía las dos lecturas.
+
+## ADR-W304 · Marketing: período personalizado y «Solo activos» en lo publicado
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** el período tenía cinco opciones fijas y no se podía elegir un tramo (por ejemplo, los últimos 3 días o del 10 al 20). Tampoco se podía ver solo lo que está corriendo.
+- **Decisión:**
+  - El botón del período abre un calendario como el de Meta: a la izquierda los rápidos (hoy, ayer, últimos 3, 7, 14, 28 y 30 días, esta semana, la semana pasada, este mes, el mes pasado, máximo), que se aplican con un toque; a la derecha dos meses donde se marca desde y hasta, y «Aplicar». La semana empieza el lunes. El tramo elegido queda guardado.
+  - «Solo activos», al lado del período, deja en la tabla y en las cifras solo los anuncios con `effective_status = ACTIVE` en Meta. Las campañas y conjuntos sin anuncios activos desaparecen.
+- **Qué se pierde:** en Setting, con «Solo activos», entrantes, calificados, agendas y ventas siguen siendo de toda la campaña (Work no los parte por anuncio); la tabla lo avisa.
+- **Consecuencias:** sin migración ni cambios en el servidor.
