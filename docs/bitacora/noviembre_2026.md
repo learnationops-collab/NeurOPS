@@ -1461,3 +1461,7 @@
 
 ### 30/11/2026 · Flujos: mockup del editor nuevo (ADR-W299, propuesta)
 - Mockup del editor de flujos con datos reales de producción: macroetapas, disparador único, seguimientos al pie de cada caja, eventos especiales, detección con Thalamus, revisión antes de publicar, historial, piezas compartidas y Learnito ([flujos-v2](../mockups/flujos-v2/index.html)).
+
+### 30/11/2026 · App Review de Human Agent: listo para grabar
+- Instagram conectado con @mario.buhler desde «Conectar Instagram» (el token renueva solo hasta el 29/01/2027), usuario `meta_reviewer` (setter) para el revisor e `IG_HUMAN_AGENT_USUARIOS=1146,1080` en producción.
+- La guía ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)) cambia el video de Human Agent: como Meta rechaza la etiqueta antes de la aprobación, se muestra el intento bloqueado con la explicación en pantalla (como el guion de Chatwoot), y suma los motivos de rechazo que encontramos en casos reales.
