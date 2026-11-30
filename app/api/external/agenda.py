@@ -151,7 +151,7 @@ def agenda_alta():
     """Alta o actualización de una persona del equipo: {email, nombre, tz, telefono}. Si el email ya es de
     una cuenta de NeurOPS con otro rol, solo se le suma `fulfillment` y no se le toca nada más (su número
     es el de sus avisos de ventas)."""
-    from app.services.whatchimp_service import WhatchimpService
+    from app.whatsapp.cliente import normalizar
 
     datos = _cuerpo()
     email = (datos.get('email') or '').strip().lower()
@@ -174,8 +174,8 @@ def agenda_alta():
     if u._role == ROLE_FULFILLMENT:
         if tz:
             u.timezone = tz
-        numero = WhatchimpService.normalize_phone(datos.get('telefono'))
-        if numero and 8 <= len(numero) <= 15 and numero != (u.two_chat_number or ''):
+        numero = normalizar(datos.get('telefono'))
+        if numero and numero != (u.two_chat_number or ''):
             u.two_chat_number = numero
             u.whatsapp_confirmado_en = None
     db.session.commit()
@@ -312,7 +312,7 @@ def _firmador_whatsapp():
 @require_academy_token
 def agenda_whatsapp_prueba(email):
     """Manda el WhatsApp de prueba al número cargado. → {comprobante}, que /confirmar pide de vuelta."""
-    from app.services.whatchimp_service import AvisoDeAgenda
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     u = _cuenta(email)
     if not u:
@@ -321,7 +321,7 @@ def agenda_whatsapp_prueba(email):
         return _error('Falta el número de WhatsApp', 400)
     try:
         AvisoDeAgenda.prueba(u.two_chat_number, u.username)
-    except Exception as e:  # noqa: BLE001  (Whatchimp, red o la clave)
+    except Exception as e:  # noqa: BLE001  (Meta, red o la clave)
         current_app.logger.warning(f'[AGENDA ACADEMIA] Falló la prueba de WhatsApp de #{u.id}: {e}')
         return _error('No se pudo mandar el mensaje. Revisá el número.', 502)
     return jsonify({'comprobante': _firmador_whatsapp().dumps({'u': u.id, 'n': u.two_chat_number})}), 200
@@ -574,7 +574,7 @@ def agenda_horarios():
 def _aviso(u, inicio, tz, sesion, alumno):
     """WhatsApp a quien da la sesión, con la plantilla del aviso de agenda. Nunca frena la reserva."""
     from app.agendas_v2.operacion import DIAS
-    from app.services.whatchimp_service import AvisoDeAgenda
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     try:
         local = servicio.ms_a_dt(inicio).replace(tzinfo=ZoneInfo('UTC')).astimezone(ZoneInfo(tz))

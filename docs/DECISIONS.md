@@ -2656,3 +2656,10 @@
 - **Decisión:** `IG_HUMAN_AGENT_USUARIOS` (ids de usuario de Work separados por coma) prende la ventana de 7 días solo para esos usuarios: el del revisor y quien graba. La bandeja le avisa al frontend con `human_agent` según quién mira, y el envío usa la etiqueta solo si lo manda a mano uno de ellos. `IG_HUMAN_AGENT=1` sigue prendiéndola para todos.
 - **Qué se pierde:** nada para los setters: sin la variable, todo sigue igual.
 - **Consecuencias:** sin migración. Con la aprobación de Meta se pone `IG_HUMAN_AGENT=1` y se borra `IG_HUMAN_AGENT_USUARIOS`. Guía actualizada en `docs/meta_app_review_human_agent.md`.
+
+## ADR-W297 · Los WhatsApp al equipo salen solo por la API propia: se saca Whatchimp
+- **Fecha:** 2026-11-30 · **Subsistema:** Avisos al equipo (`app/whatsapp/avisos_equipo.py`; se borra `app/services/whatchimp_service.py`) · **Estado:** implementado. Sigue a ADR-W289.
+- **Contexto:** en el Resultad-OS del 28/11 Mario pidió cancelar Whatchimp: con las plantillas propias ya no hace falta. Meta aprobó `aviso_agenda`, `aviso_seguimiento` y `recordatorio_seguimiento`, y Whatchimp quedaba solo de respaldo. Además Whatchimp cambia de plataforma el 30/11, y su API vieja podía dejar de andar.
+- **Decisión:** el aviso de agenda nueva, la copia al triage, el aviso de sesión de la Academia, el mensaje de prueba del número y el recordatorio de seguimiento salen solo por la Cloud API propia. `AvisoDeAgenda` y `recordatorio_seguimiento` viven en `avisos_equipo`, y los números se normalizan con `whatsapp.cliente.normalizar`.
+- **Qué se pierde:** el respaldo. Si la API propia falla, el aviso no sale: queda en el log, como antes cuando fallaban los dos.
+- **Consecuencias:** se puede cancelar la suscripción de Whatchimp y borrar `WHATCHIMP_API_KEY` de Railway. Un número inválido (menos de 8 o más de 15 dígitos) se rechaza igual que antes.

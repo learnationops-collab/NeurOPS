@@ -388,8 +388,8 @@ def aviso_whatsapp(appt, para=None):
 
 
 def avisar_whatsapp(appt):
-    """Avisa la agenda al WhatsApp del closer (Whatchimp). Devuelve True si salió. Nunca lanza."""
-    from app.services.whatchimp_service import AvisoDeAgenda
+    """Avisa la agenda al WhatsApp del closer. Devuelve True si salió. Nunca lanza."""
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     closer = db.session.get(User, appt.closer_id)
     if not closer or not closer.two_chat_number:
@@ -409,7 +409,7 @@ def _copia_al_triage(appt):
     """El triage confirma las agendas de los closers (ADR-W200): le llega el mismo WhatsApp, con el nombre del
     closer y la hora «(tuya)» en su zona. No la suya (ya la recibió) ni las Momentum, que confirma el closer
     (ADR-W202, ADR-W205)."""
-    from app.services.whatchimp_service import AvisoDeAgenda
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
 
     if 'momentum' in (appt.origin or '').lower():
         return

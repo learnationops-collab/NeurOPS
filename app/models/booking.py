@@ -81,7 +81,7 @@ class Appointment(ConPersona, ConSegmento, db.Model):
     # Contrato en app/agendas_v2/nucleo/reserva.py. NULL en las agendas que entran por n8n.
     agenda_payload = db.Column(db.JSON(none_as_null=True), nullable=True)
 
-    # Última vez que se le avisó al closer por WhatsApp (Whatchimp) sobre este seguimiento.
+    # Última vez que se le avisó al closer por WhatsApp sobre este seguimiento.
     # Evita repetir el mismo aviso más de una vez por día (ver
     # CloserFollowUpService.send_due_reminders).
     followup_reminder_sent_at = db.Column(db.DateTime, nullable=True)

@@ -1447,3 +1447,6 @@
 ### 30/11/2026 · Inbox: Human Agent para el revisor de Meta (ADR-W296)
 - `IG_HUMAN_AGENT_USUARIOS` prende los 7 días de Instagram solo para los usuarios que se listen (el revisor de Meta y quien graba), en producción y sin tocar a los setters ([escribir.py](../../app/automatizaciones/escribir.py), [api.py](../../app/automatizaciones/api.py)).
 - La guía de la App Review queda con el texto corregido y los pasos que faltan ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)).
+
+### 30/11/2026 · WhatsApp al equipo: se saca Whatchimp (ADR-W297)
+- El aviso de agenda nueva, la copia al triage, el aviso de sesión de la Academia, la prueba del número y el recordatorio de seguimiento salen solo por la API propia; se borra `whatchimp_service.py` ([avisos_equipo.py](../../app/whatsapp/avisos_equipo.py)).

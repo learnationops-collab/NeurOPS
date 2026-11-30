@@ -216,9 +216,9 @@ def mi_whatsapp():
         from app.models import get_impersonation_state
         if get_impersonation_state()[0]:
             return jsonify({"message": "No se puede cambiar el WhatsApp mientras simulás a otro usuario"}), 403
-        from app.services.whatchimp_service import WhatchimpService
-        numero = WhatchimpService.normalize_phone((request.get_json(silent=True) or {}).get('numero'))
-        if not 8 <= len(numero) <= 15:
+        from app.whatsapp.cliente import normalizar
+        numero = normalizar((request.get_json(silent=True) or {}).get('numero'))
+        if not numero:
             return jsonify({"message": "Escribí el número con código de país, sin + ni espacios (ej.: 5491122334455)"}), 400
         if numero != (current_user.two_chat_number or ''):
             current_user.two_chat_number = numero
@@ -232,12 +232,12 @@ def mi_whatsapp():
 def mi_whatsapp_prueba():
     """Manda el WhatsApp de prueba (la misma plantilla del aviso de agenda) al número cargado."""
     from flask import current_app, session
-    from app.services.whatchimp_service import AvisoDeAgenda
+    from app.whatsapp.avisos_equipo import AvisoDeAgenda
     if not current_user.two_chat_number:
         return jsonify({"message": "Primero guardá tu número"}), 400
     try:
         AvisoDeAgenda.prueba(current_user.two_chat_number, current_user.username)
-    except Exception as e:  # noqa: BLE001  (Whatchimp, red o la clave: se le dice al closer)
+    except Exception as e:  # noqa: BLE001  (Meta, red o la clave: se le dice al closer)
         current_app.logger.warning(f'[WHATSAPP] Falló la prueba al usuario #{current_user.id}: {e}')
         return jsonify({"message": "No se pudo mandar el mensaje. Revisá el número o avisá a operaciones."}), 502
     session['whatsapp_prueba'] = current_user.two_chat_number
