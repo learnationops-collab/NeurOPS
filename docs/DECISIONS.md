@@ -2725,3 +2725,10 @@
   - **Iniciativa:** momentos al empezar, pasado el 70 % y al cerrar la jornada, calculados por Work sin IA, en una sección Hoy de la ventana.
 - **Qué se pierde:** el contrato del conector cambia en los dos lados (Academia y Work); mientras dura la transición conviven las acciones simples y las capacidades. La iniciativa queda solo en Work por ahora (distinto en la tabla de paridad).
 - **Consecuencias:** primero el mockup (`docs/mockups/learnito-1-1/`), que aprueba Mario. Al implementar cada etapa, entrada nueva que nombre esta y `docs/MODELO/LEARNITO.md` al día.
+
+## ADR-W303 · Marketing: el anuncio publicado se abre para leer su texto
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** la tabla de lo publicado muestra qué anuncio gana, pero para leer su copy había que ir al Administrador de anuncios.
+- **Decisión:** la fila del anuncio se toca y abre una ventana con el texto principal, el título, la descripción y el botón, más sus cifras y la miniatura. Se lee del creativo en Meta (`ads_get_ad_entities` → `creative_id` → `ads_get_creatives`), no de lo escrito en la app, porque el anuncio pudo cambiar después de publicarse. Cada bloque se copia solo o todo junto.
+- **Qué se pierde:** nada; campaña y conjunto se siguen desplegando igual. El texto se pide a Meta al abrir cada anuncio (queda guardado mientras la página esté abierta).
+- **Consecuencias:** sin migración ni cambios en el servidor: el puente ya respondía las dos lecturas.

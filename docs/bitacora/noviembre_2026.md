@@ -1484,3 +1484,6 @@
 
 ### 30/11/2026 · Learnito 1.1: plan (ADR-W302, propuesta)
 - Plan de Learnito 1.1: capacidades que Work ya sabe resolver sin IA, una escalera de gasto (regla, Haiku, recién después Opus), respuestas como tarjetas de Work e iniciativa en tres momentos del día ([plan_learnito_1_1.md](../plan_learnito_1_1.md)).
+
+### 30/11/2026 · Marketing: ver el texto de los anuncios publicados (ADR-W303)
+- En Testeo, Escalado y Apagado, tocar un anuncio abre su texto tal como salió en Meta (texto principal, título, descripción y botón), con sus cifras, la miniatura y copiar por bloque o todo junto ([pagina.html](../../app/marketing_app/pagina.html)).
