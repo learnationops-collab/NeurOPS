@@ -347,7 +347,7 @@ def listar_conversaciones():
         })
     return jsonify({'conversaciones': salida, 'mediana_respuesta': bandeja.mediana_respuesta(ahora),
                     'medianas_setters': bandeja.medianas_por_setter(ahora),
-                    'human_agent': escribir.human_agent_aprobado()})
+                    'human_agent': escribir.human_agent_aprobado(current_user.id)})
 
 
 @bp.route('/conversaciones/<int:contacto_id>', methods=['GET'])

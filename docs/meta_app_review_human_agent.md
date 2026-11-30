@@ -23,14 +23,15 @@ App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificad
 - [x] **Botón «Conectar Instagram»** en la cabecera del Inbox (ADR-W286; lo ven admin, operador y dirección comercial).
 - [ ] **URL de vuelta cargada en Meta:** app «Learnation Inbox-IG» › Instagram › Configuración de la API con login con Instagram › Login empresarial › URI de redireccionamiento OAuth válidos: `https://work.thelearnation.com/api/inbox-publico/instagram/vuelta`. Después, tocar «Conectar Instagram» una vez con la cuenta de la empresa.
 - [ ] **Usuario de prueba para el revisor**: un usuario de Work con rol setter y solo el Inbox, con su contraseña en las notas para el revisor.
+- [ ] **Human Agent prendido solo para el revisor (ADR-W296):** su id (y el de quien graba) en `IG_HUMAN_AGENT_USUARIOS` de producción, separados por coma. Sin esto el revisor ve «Copiar y abrir Instagram» pasadas las 24 h y no ve la función.
 - [ ] **Conversación de prueba**: una cuenta de Instagram nuestra (no un lead) que le escriba a la cuenta y después **no escriba más por al menos 24 h**, para mostrar la respuesta fuera de las 24 h.
-- [ ] Para la grabación: `IG_HUMAN_AGENT=1` en el servidor de prueba, para que Work intente mandar con la etiqueta. Con acceso estándar, Meta deja usar los permisos con cuentas que tienen rol en la app (admin o tester), así que la cuenta de prueba tiene que tener rol. No está confirmado que la etiqueta Human Agent también ande así antes de la aprobación: si Meta la rechaza en la prueba, se graba igual el intento y se muestra en el subtítulo cómo se usaría.
+- [ ] Para la grabación: en producción, con un usuario de `IG_HUMAN_AGENT_USUARIOS` (el servidor de prueba no recibe los mensajes de Instagram, así que ahí no se puede mostrar el ida y vuelta). Con acceso estándar, Meta deja usar los permisos con cuentas que tienen rol en la app (admin o tester), así que la cuenta de prueba tiene que tener rol. No está confirmado que la etiqueta Human Agent también ande así antes de la aprobación: si Meta la rechaza en la prueba, se graba igual el intento y se muestra en el subtítulo cómo se usaría.
 
 ## Texto para pegar (en inglés)
 
 **instagram_business_manage_messages**
 
-> Learnation is an education company. Our own sales team (setters) answers the Instagram DMs that people send to our business account, using our internal inbox (Learnation Work). The app receives incoming messages through the webhook, shows each conversation to the team member assigned to it, and sends the replies that the team member writes. An automated flow only sends the first answer to a keyword, always inside the 24-hour window. The app is used only with our own Instagram accounts; we do not offer it to other businesses.
+> Learnation is an education company. Our own sales team (setters) answers the Instagram DMs that people send to our business account, using our internal inbox (Learnation Work). The app receives incoming messages through the webhook, shows each conversation to the team member assigned to it, and sends the replies that the team member writes. Automated flows (the reply to a keyword and short reminders) only send inside the 24-hour window. The app is used only with our own Instagram accounts; we do not offer it to other businesses.
 
 **Human Agent**
 
@@ -64,6 +65,6 @@ Lo que más rechaza Meta en Human Agent: videos donde parece que manda un bot. Q
 
 ## Después de la aprobación
 
-1. `IG_HUMAN_AGENT=1` en Railway (producción).
+1. `IG_HUMAN_AGENT=1` en Railway (producción) y borrar `IG_HUMAN_AGENT_USUARIOS`.
 2. Probar un mensaje a una conversación de entre 24 h y 7 días.
 3. Avisarles a Paula y Elías que vuelven los 7 días.

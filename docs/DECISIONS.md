@@ -2649,3 +2649,10 @@
 - **Decisión:** con la ventana cerrada en WhatsApp, al lado del aviso aparece «Mandar plantilla». Abre las plantillas aprobadas que se llaman `seguimiento_…`, de texto y con a lo sumo `{{1}}`, que sale con el primer nombre del lead. Sale del número del Inbox a nombre de quien la manda (`POST /inbox/conversaciones/<id>/plantilla`), queda en el chat con su texto y lleva la casilla Seguimiento como cualquier mensaje. Las de campaña (reactivación, Black Friday, referidos) no aparecen: son del broadcast.
 - **Qué se pierde:** nada. Cada plantilla se paga por mensaje entregado, y una plantilla nueva tarda lo que tarde Meta en aprobarla.
 - **Consecuencias:** para sumar una al chat basta con crearla en Meta con el prefijo `seguimiento_`, sin tocar código. No cambia nada en Instagram: ahí sigue «Abrir Instagram» hasta que se apruebe Human Agent (ADR-W286).
+
+## ADR-W296 · Human Agent solo para algunos usuarios, para la App Review en producción
+- **Fecha:** 2026-11-30 · **Subsistema:** Inbox (`app/automatizaciones/escribir.py`, `api.py`) · **Estado:** implementado. Sigue a ADR-W281 y ADR-W286.
+- **Contexto:** revisando la App Review de Human Agent (Resultad-OS del 28/11) apareció un problema: con `IG_HUMAN_AGENT` apagada, el revisor de Meta ve «Copiar y abrir Instagram» pasadas las 24 h y nunca ve la función que pedimos. Grabar en el servidor de prueba tampoco sirve: los mensajes de Instagram solo le llegan a producción. Prender `IG_HUMAN_AGENT` en producción antes de la aprobación haría que a todos los setters se les rechace el envío.
+- **Decisión:** `IG_HUMAN_AGENT_USUARIOS` (ids de usuario de Work separados por coma) prende la ventana de 7 días solo para esos usuarios: el del revisor y quien graba. La bandeja le avisa al frontend con `human_agent` según quién mira, y el envío usa la etiqueta solo si lo manda a mano uno de ellos. `IG_HUMAN_AGENT=1` sigue prendiéndola para todos.
+- **Qué se pierde:** nada para los setters: sin la variable, todo sigue igual.
+- **Consecuencias:** sin migración. Con la aprobación de Meta se pone `IG_HUMAN_AGENT=1` y se borra `IG_HUMAN_AGENT_USUARIOS`. Guía actualizada en `docs/meta_app_review_human_agent.md`.

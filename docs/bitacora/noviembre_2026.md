@@ -1443,3 +1443,7 @@
 
 ### 28/11/2026 · Inbox: plantillas de seguimiento desde el chat de WhatsApp (ADR-W295)
 - Pasadas 24 h del último mensaje del lead, al lado del aviso aparece «Mandar plantilla»: abre las aprobadas que se llaman `seguimiento_…`, con el primer nombre del lead en `{{1}}`, y sale con la casilla Seguimiento ([PorPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/PorPlantilla.jsx), [plantilla_inbox.py](../../app/whatsapp/plantilla_inbox.py), [api_escribir.py](../../app/automatizaciones/api_escribir.py)).
+
+### 30/11/2026 · Inbox: Human Agent para el revisor de Meta (ADR-W296)
+- `IG_HUMAN_AGENT_USUARIOS` prende los 7 días de Instagram solo para los usuarios que se listen (el revisor de Meta y quien graba), en producción y sin tocar a los setters ([escribir.py](../../app/automatizaciones/escribir.py), [api.py](../../app/automatizaciones/api.py)).
+- La guía de la App Review queda con el texto corregido y los pasos que faltan ([meta_app_review_human_agent.md](../meta_app_review_human_agent.md)).
