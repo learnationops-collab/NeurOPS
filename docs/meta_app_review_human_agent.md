@@ -4,6 +4,14 @@ Para qué: que Work pueda contestarle al lead hasta 7 días después de su últi
 
 App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificado «Mario Bühler Aprendizaje Negocio». Tiempo de respuesta: unos 20 días; si rechazan, 7 días de espera para volver a mandar.
 
+## Dónde quedamos (30/11/2026)
+
+- Listo: URL de vuelta, Instagram conectado con @mario.buhler, usuario `meta_reviewer` (id 1146) e `IG_HUMAN_AGENT_USUARIOS=1146,1080` en producción.
+- Video 1 (manage_messages): se puede grabar ya. El DM de prueba, desde una cuenta que no sea santicorof.
+- Video 2 (Human Agent): entre el **1/12 11:30 y el 7/12 11:25** (Argentina), con la conversación de santicorof. **santicorof no escribe hasta grabarlo**: si escribe, la ventana se reinicia.
+- Después: mandar los tres en la misma solicitud. Pedir Human Agent pasa la app a proveedor de tecnología (aviso del panel, no se vuelve atrás); decidido intentarlo el 30/11.
+- Seguimiento en Leadership: proyecto «Permiso Human Agent de Meta» (200).
+
 ## Qué se pide
 
 | Permiso o función | Para qué |
