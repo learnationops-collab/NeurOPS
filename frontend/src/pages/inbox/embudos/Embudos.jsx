@@ -156,7 +156,7 @@ export default function Embudos() {
     const elegirCaja = (id, modo = 'caja') => setSel(id ? { id, modo } : null);
     const v = guia.version;
     return (
-        <div className={`em${editando ? ' em--flujo' : ''}`}>
+        <div className={`em${editando ? ' em--flujo' : ''}${vista === 'lienzo' ? ' em--lienzo' : ''}`}>
             <div className="em-barra">
                 <Segmented label="Embudo" value={embudo.id} onChange={elegirEmbudo}
                     options={lista.map((e) => ({ value: e.id, label: e.nombre, count: e.leads, props: { title: `${e.leads} leads escribieron en los últimos ${datos.dias_leads} días` } }))} />
