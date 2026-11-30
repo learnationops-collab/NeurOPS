@@ -2752,3 +2752,10 @@
   - La cabecera entra en un renglón: Filtros es un ícono y el período pierde la flecha cuando el ancho queda justo.
 - **Qué se pierde:** la pastilla «Solo activos» con su número de anuncios.
 - **Consecuencias:** sin migración ni cambios en el servidor.
+
+## ADR-W306 · Learnito 1.1: Work tiene su propio motor sin IA
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnito (Work) · **Estado:** propuesta · Ajusta ADR-W302
+- **Contexto:** ADR-W302 ponía la escalera (reglas y repartidor) en el cerebro de la Academia y el catálogo de capacidades en el conector. La Academia ya tuvo su motor sin IA para Learnito (avisos por rol, sugerencias primero, buscador sin modelo; su `LEARNITO.md` §2) y Santi pidió lo mismo para Work: «tener nuestro propio motor que haga eso».
+- **Decisión:** un motor de Learnito en Work (`app/services/learnito_motor/`) que recibe cada mensaje antes que el cerebro: reconoce la capacidad (botón, «/» o frases del catálogo, con el umbral y las 2–3 más cercanas del buscador de la Academia), la corre con los servicios de Work y devuelve su tarjeta. También es dueño del proveedor de candidatos por rol (la iniciativa), con el formato de los avisos de la Academia. Al cerebro va solo lo que necesita un modelo, con la última tarjeta como contexto. El repartidor de Haiku queda para después de medir. Plan: [plan_learnito_1_1.md](plan_learnito_1_1.md) §7.
+- **Qué se pierde:** los turnos que resuelve el motor quedan en Work y no en la conversación de la Academia (viajan como contexto al subir). Un motor por sistema en vez de uno compartido: cada mejora del reconocimiento se hace en cada lado, con el mismo formato.
+- **Consecuencias:** el contrato del conector casi no cambia. Tabla de paridad: «Motor propio sin IA» (cada sistema el suyo) e «Iniciativa» (solo Work por ahora).

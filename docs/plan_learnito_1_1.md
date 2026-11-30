@@ -1,6 +1,6 @@
 # Plan: Learnito 1.1
 
-Learnito pasa de «un chat con IA» a **un asistente que usa lo que Work ya sabe, piensa solo cuando hace falta y toma la iniciativa**. Sale de la sesión del 30/11/2026 con Santi, sobre el [diagnóstico de uso](learnito_diagnostico.md) y el pedido del Resultad-OS del 28/11 («más potencia» y llevarlo a los setters). Proyecto en Leadership: «Learnito más potente y para los setters» (203). Decisión: ADR-W302 (propuesta).
+Learnito pasa de «un chat con IA» a **un asistente que usa lo que Work ya sabe, piensa solo cuando hace falta y toma la iniciativa**. Sale de la sesión del 30/11/2026 con Santi, sobre el [diagnóstico de uso](learnito_diagnostico.md) y el pedido del Resultad-OS del 28/11 («más potencia» y llevarlo a los setters). Proyecto en Leadership: «Learnito más potente y para los setters» (203). Decisiones: ADR-W302 y ADR-W306 (propuestas).
 
 ## 1. La idea
 
@@ -39,8 +39,8 @@ Cada mensaje sube solo lo necesario:
 | Escalón | Qué lo resuelve | Costo | Ejemplo |
 |---|---|---|---|
 | 0. Botón o «/» | La capacidad directa, con sus parámetros | 0 | Tocar «Mis agendas de hoy» |
-| 1. Regla | Las frases de cada capacidad que declara Work (`QuickIntent` del cerebro) | 0 | «¿cuántas agendas tengo hoy?» |
-| 2. Repartidor | Haiku elige la capacidad y sus parámetros (herramienta obligatoria, ~300 tokens); Work la ejecuta | menos de 0,1 centavo | «¿a quién tengo que llamar hoy?» |
+| 1. Regla | El motor de Work: las frases de cada capacidad del catálogo | 0 | «¿cuántas agendas tengo hoy?» |
+| 2. Repartidor (después, si hace falta) | Haiku elige la capacidad y sus parámetros (herramienta obligatoria, ~300 tokens); el motor la ejecuta | menos de 0,1 centavo | «¿a quién tengo que llamar hoy?» |
 | 3. IA | Opus o Sonnet, con herramientas: analizar, cruzar fuentes, redactar, aconsejar | centavos | «¿por qué bajó mi cualificación esta semana?» |
 
 Reglas:
@@ -92,25 +92,29 @@ Reglas:
 - Si ya lo hizo (abrió los seguimientos, cargó la victoria), el momento no aparece.
 - Lo calcula Work, que es dueño de la agenda, el Inbox y la jornada. Queda en una tabla de Work (quién, momento, día y estado: mostrado, abierto, pospuesto o apagado) para medir si sirve.
 
-## 7. Dónde vive cada cosa
+## 7. Dónde vive cada cosa: el motor de Work
 
-Sigue la regla de [LEARNITO.md](MODELO/LEARNITO.md) §7: el cerebro está en la Academia y Work tiene su conector.
+Decisión del 30/11 (Santi): **Work tiene su propio motor**, como la Academia tuvo el suyo. Resuelve sin IA y sin salir de Work todo lo que sabe; al cerebro de la Academia va solo lo que necesita un modelo.
 
 | Pieza | Dónde |
 |---|---|
-| La escalera (reglas, repartidor, cuándo subir a IA) | Cerebro, en la Academia (`QuickIntent`, `LearnitoRouter`), igual para todos los sistemas |
-| El catálogo de capacidades, su ejecución y sus permisos | Conector de Work: operaciones nuevas `capabilities` y `runCapability` (generaliza `actions`) |
-| La tarjeta | Contrato nuevo en el mensaje (`tarjeta: {tipo, titulo, datos, botones}`), dibujado por cada sistema |
-| La iniciativa | Work: un proveedor de candidatos por rol con el formato de los avisos de la Academia (`{mensaje, severidad, acción}`), el reloj del motor, tabla propia y la sección Hoy. La Academia puede volver a mostrar los suyos (consultor, CES, rendimiento) con la misma pantalla |
+| **Motor de Learnito** (nuevo, `app/services/learnito_motor/`) | Work. Recibe cada mensaje antes que el cerebro: reconoce la capacidad (botón, «/», frases del catálogo con el método del buscador de la Academia), la corre con sus servicios y devuelve la tarjeta. Si nada llega al umbral, ofrece las 2–3 capacidades más cercanas o pasa al cerebro |
+| Catálogo de capacidades, ejecución y permisos | Work, dentro del motor (junta las acciones simples y las habilidades de hoy) |
+| Proveedor de candidatos (iniciativa) | Work, dentro del motor: uno por rol, con el formato de los avisos de la Academia (`{mensaje, severidad, acción}`), el reloj del motor de automatizaciones, tabla propia y la sección Hoy |
+| Tarjetas | Work: el motor las arma y el chat las dibuja con los componentes estándar |
+| Repartidor con Haiku (escalón 2) y la IA (escalón 3) | Cerebro de la Academia, como hoy. Recibe la pregunta con la última tarjeta como contexto |
 
-El contrato cambia en los dos lados (regla de coherencia 1): la tabla de paridad suma «Capacidades y tarjetas» (igual) e «Iniciativa» (solo Work por ahora).
+Consecuencias:
+- **Lo que resuelve el motor no pasa por la Academia:** cuesta 0 y no espera a otro servidor. Esos turnos quedan en Work (tabla propia de mensajes del motor) y viajan como contexto cuando la conversación sube al cerebro.
+- **El contrato con la Academia casi no cambia:** el conector sigue igual; se agrega la tarjeta como contexto de la pregunta. La tabla de paridad suma «Motor propio sin IA» (Work y Academia, cada uno el suyo, con el mismo formato de candidato) e «Iniciativa» (solo Work por ahora).
+- **El escalón 2 queda para después:** primero se mide cuánto resuelve el motor solo (§3, meta de la mitad sin modelo). Si hace falta, el repartidor de Haiku elige entre las capacidades del catálogo que Work le pase.
 
 ## 8. Etapas
 
 Cada etapa se puede hacer y subir sola.
 
 1. **Mockup** (`docs/mockups/learnito-1-1/`): el chat con tarjetas, la escalera visible, la sección Hoy y los tres momentos, para setter y closer, con datos reales. Lo aprueba Mario.
-2. **Contrato de capacidades**, Academia y Work: `capabilities` y `runCapability` en el conector, las reglas del cerebro leen las frases del catálogo, el repartidor elige capacidad y la tarjeta viaja en el mensaje. Sin capacidades nuevas todavía: se pasan las de hoy (comentario, aviso y las habilidades).
+2. **Motor de Work**: el catálogo, el reconocimiento por frases (umbral y las más cercanas), la ejecución con tarjeta, la tabla de mensajes del motor y el paso al cerebro con la tarjeta como contexto. Sin capacidades nuevas todavía: se pasan las de hoy (comentario, aviso y las habilidades).
 3. **Consultas del setter y del closer** (§4) con sus tarjetas en Work. «Elegí cuál» deja de aparecer para ellas.
 4. **Acciones** del setter y del closer, con confirmación. Sumar una victoria depende de dónde se guardan en el Reporte del setter v3 (proyecto 202).
 5. **Iniciativa**: el proveedor de candidatos del setter y del closer (como `StudentNudgeCandidateProvider`), los tres momentos, la sección Hoy, posponer y apagar, y la jornada de cada persona.
