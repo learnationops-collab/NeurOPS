@@ -2741,3 +2741,14 @@
   - «Solo activos», al lado del período, deja en la tabla y en las cifras solo los anuncios con `effective_status = ACTIVE` en Meta. Las campañas y conjuntos sin anuncios activos desaparecen.
 - **Qué se pierde:** en Setting, con «Solo activos», entrantes, calificados, agendas y ventas siguen siendo de toda la campaña (Work no los parte por anuncio); la tabla lo avisa.
 - **Consecuencias:** sin migración ni cambios en el servidor.
+
+## ADR-W305 · Marketing: el anuncio abre su guion, filtros por nivel y comparar en el calendario (corrige ADR-W303 y ADR-W304)
+- **Fecha:** 2026-11-30 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** Mario aclaró que «el copy» es el guion escrito en la app, no el texto del anuncio en Meta. «Solo activos» filtraba solo anuncios y no dejaba elegir por campaña o conjunto. La cabecera se partía en dos renglones.
+- **Decisión:**
+  - Tocar un anuncio abre primero su **Guion**: el hook que usa, cada body con lo que ese hook pone en los huecos y la CTA de cada tramo (`hookId`, `ctaIds`). «Texto en Meta» queda como segunda pestaña, y un lápiz abre el creativo.
+  - **Filtros** en un solo botón con su número: estado (Todos, Activos, Apagados) por campaña, conjunto y anuncio; solo lo que gastó en el período; buscar por nombre (con búsqueda, todo se despliega). El estado de campañas y conjuntos se pide a Meta; si no llega, se deduce del anuncio. Campañas y conjuntos muestran su punto de estado.
+  - **Comparar** pasa también al calendario del período.
+  - La cabecera entra en un renglón: Filtros es un ícono y el período pierde la flecha cuando el ancho queda justo.
+- **Qué se pierde:** la pastilla «Solo activos» con su número de anuncios.
+- **Consecuencias:** sin migración ni cambios en el servidor.

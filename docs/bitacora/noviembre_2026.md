@@ -1491,3 +1491,7 @@
 ### 30/11/2026 · Marketing: período personalizado y «Solo activos» (ADR-W304)
 - El período de Testeo, Escalado y Apagado se elige en un calendario con rápidos y dos meses, como en Meta ([pagina.html](../../app/marketing_app/pagina.html)).
 - «Solo activos» deja solo los anuncios que están corriendo en Meta.
+
+### 30/11/2026 · Marketing: guion del anuncio y filtros por nivel (ADR-W305)
+- Tocar un anuncio de Testeo, Escalado o Apagado abre su guion de la app (hook, bodies y CTAs); el texto de Meta queda en otra pestaña ([pagina.html](../../app/marketing_app/pagina.html)).
+- Filtros por estado de campaña, conjunto y anuncio, solo con gasto y búsqueda por nombre; comparar dentro del calendario; la cabecera en un solo renglón.
