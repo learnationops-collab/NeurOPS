@@ -256,12 +256,16 @@ class ComercialAgendasMixin:
 
         **Una persona cuenta una vez por setter** (ver `_una_por_persona`): el total, el show up y
         las ventas originadas salen de las filas ya depuradas, y la tabla devuelve esas mismas.
+
+        **La persona que compró en otra llamada también es venta del setter** (`cierre_posterior`,
+        ADR-W298): si volvió a agendar por otro lado y cerró ahí, su fila toma ese resultado.
         """
+        from app.services import cierre_posterior
         from app.services.comercial_service import ComercialService
         filas = ComercialService.agendas(start, end, setter_id=setter_id, basis=basis, de_setters=True)
         if basis == 'creacion':
             filas = ComercialService._sin_reagendas(filas, ComercialService._limites(start, end)[0])
-        return ComercialService._una_por_persona(filas)
+        return cierre_posterior.aplicar(ComercialService._una_por_persona(filas), REAGENDA_DIAS)
 
     @staticmethod
     def _sin_reagendas(filas, desde, dias=REAGENDA_DIAS):

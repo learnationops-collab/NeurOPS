@@ -81,7 +81,7 @@ El segmento de un lead lo calcula y guarda Thalamus (`segmento_service`, columna
 
 ### Dashboard comercial (setters y closers)
 
-`segmentos_comercial.py` reparte las MISMAS filas del dashboard (`ComercialService.agendas` para el closer, `generadas` para el setter):
+`segmentos_comercial.py` reparte las MISMAS filas del dashboard (`ComercialService.agendas` para el closer, `generadas` para el setter). En `generadas`, la persona que compró o dejó seña en una llamada posterior sin setter (workshop, VSL, directa; hasta 60 días después) cuenta como venta o seña del setter que la agendó, y su fila dice dónde cerró en `cierre_en` (`cierre_posterior.py`, ADR-W298):
 
 - `GET /api/comercial/segmentos?corte=`: por grupo y segmento, agendas, con resultado, asistieron (show up), ventas (cierre) y sin reporte, con `previo` y `delta` si el VS del header compara (`compare`). `corte`: `closer`, `setter`, `fuente` (Setting, Workshop, Otras), `origen` o sin corte. Closer: show up y cierre; setter: las agendas del mes que generó. Mismo alcance que el resto (`alcance_de`). La clave de cada grupo (`_clave_de`) es la misma para el panel y para sus listas.
 - `GET /api/comercial/segmentos/registros?metrica=&segmento=&corte=&grupo=[&previo=1]`: la lista de cada cifra (con `previo=1`, la del período comparado).
