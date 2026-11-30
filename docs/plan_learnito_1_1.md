@@ -9,6 +9,23 @@ Learnito pasa de «un chat con IA» a **un asistente que usa lo que Work ya sabe
 - **Se muestra como Work, no como texto.** Una pregunta por agendas devuelve la lista de agendas, con hora, lead, estado y botones (abrir la ficha, reportar, ir al chat). El texto queda en una línea de titular.
 - **Toma la iniciativa.** Al empezar el día le recuerda a cada uno de qué se tiene que ocupar; pasada una parte de la jornada le propone sumar una victoria; al cerrar, le dice lo que quedó suelto.
 
+## 1b. Lo que ya existe en la Academia y se reusa
+
+Learnito tuvo en la Academia un **motor sin IA** antes del chat con Claude: `docs/MODELO/LEARNITO.md` y `LEARNITO_VISION.md` de la Academia. Learnito 1.1 lo retoma en vez de inventarlo:
+
+| Pieza de la Academia | Qué hace | En Learnito 1.1 |
+|---|---|---|
+| **Avisos por rol** (`StudentNudgeCandidateProvider`; `ConsultorNudgeService`, `CesNudgeService`, `RendimientoNudgeService`) | Cada regla mira un dato que ya calcula una pantalla (clase en 15 min, devolución pendiente, checklist incompleto después de las 18 h) y devuelve un candidato `{mensaje, severidad, acción}`. Se evalúan todos, se ordenan por severidad y se muestra uno en un globo, o 2–3 como sugerencias al abrir | **La iniciativa (§6)**: un proveedor de candidatos por rol en Work (setter, closer) con el mismo formato. Los momentos del día son reglas de ese proveedor |
+| **Sugerencias primero** (`LEARNITO_VISION.md` §3) | Al abrir, 2–3 sugerencias sacadas del estado real de la persona, con el cuadro de texto abajo: «que la primera impresión sea que sabe algo de mí» | La sección **Hoy** |
+| **Buscador sin modelo** (`GuideSearchService`) | Texto libre contra etiquetas y palabras clave de un catálogo: coincidencia exacta, después parecida (umbral 65). Si no llega al umbral, no adivina: ofrece las 2–3 más cercanas | Cómo se reconocen las **capacidades (§4)** por sus frases, y qué pasa cuando ninguna llega |
+| **Reglas del cerebro** (`QuickIntent`, `QuickAnswer`, `PlanBank`) | Pregunta corta de datos, «qué es X» o una tarea con @ se arma sin modelo; lo largo o lo que pide interpretar («por qué», «compará», «conviene») va al modelo | **La escalera (§3)**: el escalón 1 suma el catálogo de capacidades del conector |
+
+Lo que la Academia aprendió y no se repite:
+- **Sin pantalla, se murió.** Los avisos siguen en el código desde el 16/09 pero nadie los muestra desde que el dock dejó de montar a Learnito. Acá la iniciativa nace con su lugar (la sección Hoy y el globo) y se mide.
+- **Umbrales escritos en el código** («después de las 14 h»): acá la jornada es de cada persona y los momentos son proporciones de ella.
+- **Lo descartado, en memoria del navegador:** se perdía al recargar y repetía lo ya atendido. Acá queda en una tabla.
+- La Academia descartó el LLM para el texto libre «para no depender de tokens en lo que un buen índice resuelve». Learnito 1.1 sigue esa regla y usa el modelo solo arriba de la escalera.
+
 ## 2. Por qué
 
 - Hoy el 100 % de las preguntas de Work van al modelo, y desde ADR-W300 al más caro (Opus). Las más comunes son las que el sistema ya sabe responder.
@@ -84,7 +101,7 @@ Sigue la regla de [LEARNITO.md](MODELO/LEARNITO.md) §7: el cerebro está en la 
 | La escalera (reglas, repartidor, cuándo subir a IA) | Cerebro, en la Academia (`QuickIntent`, `LearnitoRouter`), igual para todos los sistemas |
 | El catálogo de capacidades, su ejecución y sus permisos | Conector de Work: operaciones nuevas `capabilities` y `runCapability` (generaliza `actions`) |
 | La tarjeta | Contrato nuevo en el mensaje (`tarjeta: {tipo, titulo, datos, botones}`), dibujado por cada sistema |
-| La iniciativa | Work (reloj del motor, tabla propia y la sección Hoy). La Academia la puede sumar después con el mismo formato de tarjeta |
+| La iniciativa | Work: un proveedor de candidatos por rol con el formato de los avisos de la Academia (`{mensaje, severidad, acción}`), el reloj del motor, tabla propia y la sección Hoy. La Academia puede volver a mostrar los suyos (consultor, CES, rendimiento) con la misma pantalla |
 
 El contrato cambia en los dos lados (regla de coherencia 1): la tabla de paridad suma «Capacidades y tarjetas» (igual) e «Iniciativa» (solo Work por ahora).
 
@@ -96,7 +113,7 @@ Cada etapa se puede hacer y subir sola.
 2. **Contrato de capacidades**, Academia y Work: `capabilities` y `runCapability` en el conector, las reglas del cerebro leen las frases del catálogo, el repartidor elige capacidad y la tarjeta viaja en el mensaje. Sin capacidades nuevas todavía: se pasan las de hoy (comentario, aviso y las habilidades).
 3. **Consultas del setter y del closer** (§4) con sus tarjetas en Work. «Elegí cuál» deja de aparecer para ellas.
 4. **Acciones** del setter y del closer, con confirmación. Sumar una victoria depende de dónde se guardan en el Reporte del setter v3 (proyecto 202).
-5. **Iniciativa**: los tres momentos, la sección Hoy, posponer y apagar, y la jornada de cada persona.
+5. **Iniciativa**: el proveedor de candidatos del setter y del closer (como `StudentNudgeCandidateProvider`), los tres momentos, la sección Hoy, posponer y apagar, y la jornada de cada persona.
 6. **Medir a las dos semanas**: porcentaje sin modelo, costo por persona, uso diario y calificaciones. Ajustar las frases con las preguntas reales que no entraron.
 
 De paso, sin etapa propia: la identidad en el Inbox (los setters escriben como Mario) y buscar personas con nombres incompletos.
