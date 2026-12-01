@@ -8363,9 +8363,9 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-rangobtn .mx-chev{width:12px;height:12px;transform:rotate(90deg);transition:transform .26s var(--spring);opacity:.6}
 .mx-rangobtn[aria-expanded="true"] .mx-chev{transform:rotate(-90deg)}
 .mx-pop-panel{width:200px}
-/* Las ventanas no bajan hasta los docks de Work (abajo a la izquierda y a la
-   derecha): se acortan lo que ocupan y quedan centradas en lo que sobra. */
-:root{--docks:88px}
+/* Con una ventana abierta, Work esconde sus docks (puente.js avisa): las
+   ventanas usan todo el alto. --docks queda en 0 por si algún día vuelve. */
+:root{--docks:0px}
 .peek--center{top:calc(50% - var(--docks) / 2);height:min(860px,calc(100vh - 56px - var(--docks)))}
 .peek--center:has(.hoja){height:calc(100vh - 32px - var(--docks))}
 @media (max-width:1000px){.peek--center:has(.hoja){height:min(860px,calc(100vh - 56px - var(--docks)))}}

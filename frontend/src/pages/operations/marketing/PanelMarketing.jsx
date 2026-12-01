@@ -60,6 +60,22 @@ export default function PanelMarketing() {
     const [error, setError] = useState('');
     const marco = useRef(null);
     const lugar = useLugar(marco);
+    const [ventana, setVentana] = useState(false);
+
+    // Con una ventana abierta adentro (un creativo, un pop-up), los docks de Work se esconden y el
+    // iframe ocupa toda la pantalla: la ventana usa todo el alto. Al cerrarla vuelven.
+    useEffect(() => {
+        const oir = (ev) => {
+            if (ev.source !== marco.current?.contentWindow || ev.data?.tipo !== 'lm-ventana') return;
+            setVentana(!!ev.data.abierta);
+        };
+        window.addEventListener('message', oir);
+        return () => window.removeEventListener('message', oir);
+    }, []);
+    useEffect(() => {
+        document.body.classList.toggle('mk-ventana', ventana);
+        return () => document.body.classList.remove('mk-ventana');
+    }, [ventana]);
 
     useEffect(() => {
         let vivo = true;
@@ -70,7 +86,7 @@ export default function PanelMarketing() {
     }, []);
 
     return (
-        <div className="panel-marketing" style={lugar}>
+        <div className={`panel-marketing${ventana ? ' panel-marketing--ventana' : ''}`} style={ventana ? undefined : lugar}>
             {error && <p className="panel-marketing-error">{error}</p>}
             {!error && !html && <div className="panel-marketing-cargando" aria-label="Cargando" />}
             {html && (
