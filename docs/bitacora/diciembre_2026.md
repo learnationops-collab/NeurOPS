@@ -30,3 +30,4 @@
 
 ### 01/12/2026 · Embudos: arreglo del lienzo (ADR-W313)
 - Arreglo: cada columna del lienzo muestra su detalle (caminos, pasos, entradas) y el lienzo ya no arranca más chico que 85 %.
+- El lienzo abre en pantalla completa por defecto, como el mockup: tapa la cabecera y el dock, y «Achicar» (o Esc) vuelve al Inbox. La barra queda como la del mockup: el embudo y el flujo se eligen en desplegables (con «Quién es lead», «Ajustes», «Embudo nuevo» y «Ver todos los flujos» adentro), los botones son cuadrados (seguimientos, historial, vista previa) y «Publicar» queda al final ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [MenuBarra.jsx](../../frontend/src/pages/inbox/embudos/lienzo/MenuBarra.jsx)).

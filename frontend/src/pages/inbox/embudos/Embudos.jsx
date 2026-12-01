@@ -4,8 +4,8 @@
 // borrador y se publican juntos; los flujos se guardan y publican en su editor, como siempre. «Flujos» muestra
 // la lista de flujos del embudo para crearlos, pausarlos o clonarlos.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, FlaskConical, History, Maximize2, Minimize2, Plus, Settings2, UserCheck } from 'lucide-react';
-import { Button, EmptyState, IconButton, Modal, ModalHeader, Segmented, Select, Skeleton, SkeletonPanel, Switch, toast } from '../../../components/standard';
+import { AlertTriangle, BellOff, BellRing, History, List, Lock, Maximize2, Minimize2, Play, Plus, Settings2, UserCheck, Zap } from 'lucide-react';
+import { Button, EmptyState, IconButton, Modal, ModalHeader, Skeleton, SkeletonPanel, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
 import EditorFlujo from '../editor/EditorFlujo';
 import EditorMensajes from '../flujos/EditorMensajes';
@@ -18,6 +18,7 @@ import AjustesEmbudo from './AjustesEmbudo';
 import HistorialFlujo from './lienzo/HistorialFlujo';
 import Inspector from './lienzo/Inspector';
 import Lienzo from './lienzo/Lienzo';
+import MenuBarra from './lienzo/MenuBarra';
 import MenuVista from './lienzo/MenuVista';
 import { armarModelo } from './lienzo/modelo';
 import Revision from './lienzo/Revision';
@@ -28,7 +29,7 @@ import { SALIDAS, copia, nuevoId, useEmbudos, useGuiaDe } from './useEmbudos';
 import './embudos.css';
 
 const CLAVE = 'inbox-embudo';
-const CLAVE_PANTALLA = 'inbox-embudos-pantalla';
+const CLAVE_PANTALLA = 'inbox-embudos-pantalla-2';
 const cuando = (iso) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) : null);
 const leer = (k = CLAVE) => { try { return window.localStorage.getItem(k); } catch { return null; } };
 const guardar = (v, k = CLAVE) => { try { window.localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
@@ -64,8 +65,9 @@ export default function Embudos() {
     const [editando, setEditando] = useState(false);
     const [modal, setModal] = useState(null);
     const [publicando, setPublicando] = useState(false);
-    // Pantalla completa (como el mockup ADR-W299): tapa la cabecera y el dock; Esc la cierra.
-    const [pantalla, setPantallaEstado] = useState(() => leer(CLAVE_PANTALLA) === '1');
+    // Pantalla completa por defecto (como el mockup ADR-W299): el lienzo tapa la cabecera y el dock; Esc o «Achicar»
+    // vuelven al Inbox, y queda recordado.
+    const [pantalla, setPantallaEstado] = useState(() => leer(CLAVE_PANTALLA) !== '0');
     const setPantalla = useCallback((v) => { setPantallaEstado(v); guardar(v ? '1' : '0', CLAVE_PANTALLA); }, []);
     const enPantalla = pantalla && vista === 'lienzo' && !abierto && !textos;
     useEffect(() => {
@@ -174,34 +176,44 @@ export default function Embudos() {
     return (
         <div className={`em${editando ? ' em--flujo' : ''}${lienzo ? ' em--lienzo' : ''}${enPantalla ? ' em--pantalla' : ''}`}>
             <div className="em-barra">
-                {enPantalla && <><b className="em-marca">Embudos</b><span className="em-sep" aria-hidden="true">/</span></>}
-                <Segmented label="Embudo" value={embudo.id} onChange={elegirEmbudo}
-                    options={lista.map((e) => ({ value: e.id, label: e.nombre, count: e.leads, props: { title: `${e.leads} leads escribieron en los últimos ${datos.dias_leads} días` } }))} />
-                <Segmented label="Vista" value={vista} onChange={setVista} options={[{ value: 'lienzo', label: 'Lienzo' }, { value: 'flujos', label: 'Flujos' }]} />
-                {vista === 'lienzo' && lz.flujos.length > 1 && (
-                    <Select size="sm" label="Flujo del bot" value={String(lz.actual?.id ?? '')} onChange={(id) => { lz.elegir(Number(id)); setSel(null); }}
-                        options={lz.flujos.map((f) => ({ value: String(f.id), label: f.nombre }))} />
-                )}
-                {vista === 'lienzo' && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
+                {enPantalla && <>
+                    <b className="em-marca">Embudos</b>
+                    {!puede && <span className="em-lectura"><Lock size={12} />Solo lectura</span>}
+                    <span className="em-sep" aria-hidden="true">/</span>
+                </>}
+                <MenuBarra label="Embudo" boton={<>{embudo.nombre}<span className="lz-vista-q">{embudo.leads}</span></>} items={[
+                    { gr: `Embudos · leads en ${datos.dias_leads} días` },
+                    ...lista.map((e) => ({ label: e.nombre, q: e.leads, on: e.id === embudo.id, onClick: () => elegirEmbudo(e.id) })),
+                    { gr: 'Este embudo' },
+                    embudo.conversion && { icono: <UserCheck size={14} />, label: 'Quién es lead', onClick: () => setModal({ tipo: 'quien' }) },
+                    puede && { icono: <Settings2 size={14} />, label: 'Ajustes del embudo', sub: 'Etapas y macroetapas', onClick: () => setModal({ tipo: 'ajustes' }) },
+                    puede && { icono: <Plus size={14} />, label: 'Embudo nuevo', suave: true, onClick: () => setModal({ tipo: 'nuevo' }) },
+                ]} />
+                {lienzo ? (
+                    <MenuBarra label="Flujo del bot" boton={<><Zap size={14} />{lz.actual?.nombre || 'Sin flujo'}</>} items={[
+                        { gr: 'Flujos de este embudo' },
+                        ...lz.flujos.map((f) => ({ icono: <Zap size={14} />, label: f.nombre, sub: f.estado === 'pausado' ? 'Pausado' : undefined,
+                            on: f.id === lz.actual?.id, onClick: () => { lz.elegir(f.id); setSel(null); } })),
+                        { icono: <List size={14} />, label: 'Ver todos los flujos', sub: 'Crear, pausar o clonar', suave: true, onClick: () => setVista('flujos') },
+                    ]} />
+                ) : <Button variant="secondary" onClick={() => setVista('lienzo')}>Volver al lienzo</Button>}
+                {lienzo && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
                 <span className="em-barra-der">
-                    <label className="em-prender" data-tip="Seguimientos|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento: las de antes no reciben nada.">
-                        <Switch checked={embudo.seguimientos_activos} onChange={puede ? prender : undefined} label="Seguimientos" />
-                        Seguimientos
-                    </label>
-                    <IconButton icon={<FlaskConical />} label="Simular una conversación" data-tip="Simular una conversación" onClick={() => setModal({ tipo: 'simular' })} />
+                    <IconButton icon={embudo.seguimientos_activos ? <BellRing /> : <BellOff />} pressed={embudo.seguimientos_activos}
+                        className={embudo.seguimientos_activos ? 'em-ib-on' : undefined} label="Seguimientos"
+                        data-tip={`Seguimientos ${embudo.seguimientos_activos ? 'prendidos' : 'apagados'}|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento.${puede ? '' : ' Los prende o apaga quien edita el embudo.'}`}
+                        onClick={() => (puede ? prender(!embudo.seguimientos_activos) : toast('Los seguimientos los prende o apaga quien edita el embudo', 'error'))} />
                     <span className="em-ib">
                         <IconButton icon={<History />} label="Historial" data-tip={pendientes ? `Historial y propuestas|${pendientes} propuesta${pendientes > 1 ? 's' : ''} de la Guía pendiente${pendientes > 1 ? 's' : ''}` : 'Historial y propuestas'}
                             onClick={() => setModal(pendientes ? { tipo: 'historial', inicial: 'propuestas' } : { tipo: 'historialFlujo' })} />
                         {pendientes > 0 && <i className="em-nb">{pendientes}</i>}
                     </span>
-                    {embudo.conversion && <IconButton icon={<UserCheck />} label="Quién es lead" data-tip="Quién es lead" onClick={() => setModal({ tipo: 'quien' })} />}
-                    {puede && <IconButton icon={<Settings2 />} label="Ajustes del embudo" data-tip="Ajustes del embudo" onClick={() => setModal({ tipo: 'ajustes' })} />}
-                    {puede && <IconButton icon={<Plus />} label="Embudo nuevo" data-tip="Embudo nuevo" onClick={() => setModal({ tipo: 'nuevo' })} />}
+                    <IconButton icon={<Play />} label="Vista previa" data-tip="Vista previa: recorrerlo como un lead" onClick={() => setModal({ tipo: 'simular' })} />
                     {lienzo && (
-                        <IconButton icon={enPantalla ? <Minimize2 /> : <Maximize2 />} label={enPantalla ? 'Salir de pantalla completa' : 'Pantalla completa'}
-                            data-tip={enPantalla ? 'Salir de pantalla completa (Esc)' : 'Pantalla completa'} onClick={() => setPantalla(!enPantalla)} />
+                        <IconButton icon={enPantalla ? <Minimize2 /> : <Maximize2 />} label={enPantalla ? 'Achicar' : 'Pantalla completa'}
+                            data-tip={enPantalla ? 'Achicar: volver al Inbox (Esc)' : 'Pantalla completa'} onClick={() => setPantalla(!enPantalla)} />
                     )}
-                    <Button variant={sucias.size ? 'primary' : 'secondary'} className="em-publicar" onClick={() => setModal({ tipo: 'revision' })}
+                    <Button variant="primary" className="em-publicar" onClick={() => setModal({ tipo: 'revision' })}
                         data-tip={`Revisar y publicar|${sucias.size ? `${sucias.size} etapa${sucias.size > 1 ? 's' : ''} con cambios. ` : ''}${problemas.length ? `${problemas.length} aviso${problemas.length > 1 ? 's' : ''} en el flujo. ` : ''}${publicada}.`}>
                         {problemas.length > 0 && <span className={`em-alerta${conError ? ' em-alerta--err' : ''}`}><AlertTriangle />{problemas.length}</span>}
                         Publicar

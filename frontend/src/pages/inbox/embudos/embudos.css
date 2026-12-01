@@ -41,6 +41,20 @@
 .thalamus.inbox .em--pantalla .em-barra{padding:0 14px;border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
 .thalamus.inbox .em--pantalla .lz-zona{height:auto;min-height:0}
 .thalamus.inbox .em--pantalla .lz-zona--insp{gap:0}
+/* La barra y el lienzo como el mockup: barra de 56 px, botones cuadrados con borde, lienzo de borde a borde. */
+.thalamus.inbox .em-lectura{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:10.5px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--info);border:1px solid color-mix(in srgb,var(--info) 40%,transparent)}
+.thalamus.inbox .em--lienzo .em-barra{flex-wrap:nowrap}
+.thalamus.inbox .em--lienzo .em-barra-der{flex-wrap:nowrap;align-items:center}
+.thalamus.inbox .em--lienzo .em-barra .ui-ibtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--border-main);background:var(--bg-element)}
+.thalamus.inbox .em--lienzo .em-barra .ui-ibtn svg{width:17px;height:17px}
+.thalamus.inbox .em--lienzo .em-barra .em-ib-on{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,transparent);
+  background:color-mix(in srgb,var(--success) 10%,var(--bg-element))}
+.thalamus.inbox .em--pantalla .lz{border-radius:0;border:0}
+.thalamus.inbox .lz-vista-q{margin-left:auto;padding-left:12px;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap}
+.thalamus.inbox .lz-vista-b .lz-vista-q{margin-left:0;padding-left:0}
+.thalamus.inbox .lz-vista-pop .lz-vista-suave{color:var(--text-muted);border-top:1px solid var(--border-subtle);border-radius:0 0 9px 9px;margin-top:4px}
+.thalamus.inbox .lz-vista-fl{color:var(--text-muted)}
 
 /* Fase */
 .thalamus.inbox .em-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s3);align-items:start}
