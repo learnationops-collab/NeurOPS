@@ -42,3 +42,8 @@
 ### 01/12/2026 · Learnito: material del programa y avance de un alumno, sin IA (ADR-W315)
 - «Me siento ansioso por el examen», «qué le digo a un lead que no arranca» o «material sobre procrastinación» traen al instante lo que enseña el programa, con el link a cada lección, sin IA. «Redactar la respuesta con IA» arma el mensaje con ese material ([academia.py](../../app/services/learnito_motor/academia.py)).
 - «¿Cuántas sesiones avanzó @Fulano?» o «avance de Fulano» muestran sus sesiones (cuáles, cuándo y con quién, la próxima y el atraso), sus lecciones y su Pulso. La dirección ve a cualquier alumno; el resto, a sus clientes.
+
+### 01/12/2026 · WhatsApp con más de un número: el +55 es el de Dari (ADR-W316)
+- Work maneja más de un número de WhatsApp. El +55 41 9744-6766 pasa a ser el de Dari: lo que le escriben ahí es una conversación aparte que va a Dari, y lo que se contesta sale por ese número (antes entraba como del +54 y se contestaba desde el +54).
+- El ícono de WhatsApp del Inbox dice de qué número es la conversación, y «Mandar plantilla» ofrece las del número de esa conversación.
+- El broadcast puede mandar a 250 personas por día (antes 200).
