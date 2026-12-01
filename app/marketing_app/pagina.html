@@ -3025,6 +3025,34 @@ button.pb-camp:active{transform:scale(.99)}
 .pop-row--sub[aria-checked="true"]{color:var(--fg)}
 /* El siguiente paso: grande, arriba, imposible de no ver. */
 .lado-sec--sigue{padding-top:var(--s1);border-top:none}
+/* Fila de arriba: la acción y la duración, lado a lado. */
+.lado-fila{display:flex;align-items:stretch;gap:8px;padding-top:var(--s2);border-top:none}
+.lado-fila>.sigue,.lado-fila>.grabar-ya{flex:1;min-width:0}
+.lado-fila>.sigue .sigue-tx span,.lado-fila>.grabar-ya .grabar-tx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res--mini{flex:0 0 118px;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:9px 12px 11px;border-radius:14px}
+.lado-fila.is-sola .res--mini{flex:1}
+.res--mini .res-top{gap:6px;flex-wrap:nowrap}
+.res--mini .res-big{font-size:22px}
+.res--mini .res-est{height:19px;padding:0 6px;font-size:10px}
+.res--mini .res-linea{margin:0}
+.res--mini .res-linea .res-bar{height:5px;gap:2px}
+.res--mini .res-meta{top:-3px;bottom:-3px}
+.lado-sec--durpanel{padding-top:0;border-top:none;animation:rowIn .3s var(--spring) both}
+.res--panel{padding:0}
+/* Ver vacías y sumar: íconos en la línea del título. */
+.lado-sec--props{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+.lado-sec--props>.props-t,.lado-sec--props>.lado-t{flex:1;order:0;min-width:0}
+.lado-sec--props>.props-acc{order:1;display:inline-flex;gap:4px;margin-bottom:var(--s3)}
+.lado-sec--props>.props{order:2;flex-basis:100%}
+.lado-sec--props>:not(.props-t):not(.lado-t):not(.props-acc):not(.props){order:3;flex-basis:100%}
+.props-acc:empty{display:none}
+.props-ib{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;
+  font-size:11px;font-weight:700;color:var(--fg-3);border:1px solid var(--separator);font-variant-numeric:tabular-nums;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .2s var(--spring)}
+.props-ib svg{width:13px;height:13px}
+.props-ib:hover{color:var(--fg);background:var(--mat-2)}
+.props-ib:active{transform:scale(.92)}
+.props-ib.is-on{color:var(--fg);background:var(--mat-3);border-color:transparent}
 .sigue{
   appearance:none;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;
   cursor:pointer;text-align:left;font:inherit;color:#fff;position:relative;overflow:hidden;
@@ -9199,13 +9227,23 @@ body.lado-open .head .pop{margin-left:auto}
       icon: 'programar', c: '#E0A93F', run: function (b) { menuFecha(b, c.id); } };
     return null;
   }
-  function siguienteHTML(c, ro) {
+  function siguienteBtnHTML(c, ro) {
     var x = ro ? null : siguienteDe(c);
     if (!x) return '';
-    return '<section class="lado-sec lado-sec--sigue"><button type="button" class="sigue" data-siguiente="' + c.id +
+    return '<button type="button" class="sigue" data-siguiente="' + c.id +
       '" style="--c:' + x.c + '"><span class="sigue-ico">' + ico(x.icon) + '</span>' +
       '<span class="sigue-tx"><b>' + esc(x.label) + '</b><span>' + esc(x.sub) + '</span></span>' +
-      '<span class="sigue-fl">' + ico('arrowRight') + '</span></button></section>';
+      '<span class="sigue-fl">' + ico('arrowRight') + '</span></button>';
+  }
+  function siguienteHTML(c, ro) {
+    var b = siguienteBtnHTML(c, ro);
+    return b ? '<section class="lado-sec lado-sec--sigue">' + b + '</section>' : '';
+  }
+  /* Arriba del panel, en una sola fila: la acción que sigue (o Grabar) y la
+     duración chica al lado. La combinación y el ritmo se abren abajo. */
+  function filaArribaHTML(c, prim, partes) {
+    return '<section class="lado-sec lado-fila' + (prim ? '' : ' is-sola') + '">' + prim + resumenHTML(c, partes, true) + '</section>' +
+      (S.pop === 'dur' ? '<section class="lado-sec lado-sec--durpanel"><div class="res res--panel">' + durPanelHTML(c) + '</div></section>' : '');
   }
   /* La configuración de la campaña del creativo: si tiene una, se abre; si
      tiene varias, se elige; si no tiene, primero se le pone. */
@@ -23950,8 +23988,9 @@ body.lado-open .head .pop{margin-left:auto}
     var partes = [];
     if (v) partes.push(v + (v === 1 ? ' vacía' : ' vacías'));
     if (n) partes.push(n + (n === 1 ? ' oculta' : ' ocultas'));
-    return '<button type="button" class="prop-ocultas' + (S.verOcultas ? ' is-on' : '') + '" data-verocultas="1">' +
-      ico(S.verOcultas ? 'ojo' : 'ojoNo') + '<span>' + (S.verOcultas ? 'Esconder' : 'Ver ' + partes.join(' · ')) + '</span></button>';
+    return '<button type="button" class="props-ib' + (S.verOcultas ? ' is-on' : '') + '" data-verocultas="1" aria-pressed="' + !!S.verOcultas + '" title="' +
+      (S.verOcultas ? 'Esconder las vacías y ocultas' : 'Ver ' + partes.join(' · ')) + '" aria-label="' + (S.verOcultas ? 'Esconder' : 'Ver ' + partes.join(' y ')) + '">' +
+      ico(S.verOcultas ? 'ojo' : 'ojoNo') + '<b>' + (n + v) + '</b></button>';
   }
   function guardarOcultas(lista) {
     S.propsOcultas = lista;
@@ -24096,7 +24135,9 @@ body.lado-open .head .pop{margin-left:auto}
       if (pal) pal.textContent = tot;
       var est = r.querySelector('.res-est'), nuevo = resEstadoHTML(tot, seg, unTramo);
       if (est) { if (nuevo) est.outerHTML = nuevo; else est.remove(); }
-      else if (nuevo && pal) pal.parentNode.insertAdjacentHTML('afterend', nuevo);
+      else if (nuevo && (pal || big)) (pal ? pal.parentNode : big).insertAdjacentHTML('afterend', nuevo);
+      var top = r.querySelector('.res-top[title]');
+      if (top && r.classList.contains('res--mini')) top.title = tot + ' palabras · tocá para ver la combinación y el ritmo';
       Array.prototype.forEach.call(r.querySelectorAll('.res-bar i[data-p]'), function (i) {
         var n = por[i.getAttribute('data-p')] || 0, s2 = segundosDe(n);
         i.style.setProperty('--w', (s2 / escala * 100).toFixed(2) + '%');
@@ -24113,7 +24154,7 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   var durVivoT = null;
-  function resumenHTML(c, partes) {
+  function resumenHTML(c, partes, mini) {
     var k = comboActual(c);
     var pH = palabras(k.h && k.h.texto), pB = palabras(c.body), pT = palabras(k.t && k.t.texto);
     var tot = pH + pB + pT, seg = segundosDe(tot);
@@ -24121,6 +24162,18 @@ body.lado-open .head .pop{margin-left:auto}
     var escala = Math.max(seg, 60) * 1.12;
     var segs = [['hook', pH], ['body', pB], ['cta', pT]].filter(function (x) { return x[1]; });
     var estado = resEstadoHTML(tot, seg, unTramo);
+    if (mini) {
+      return '<div class="res res--mini">' +
+        '<button type="button" class="res-top" data-durpop="1" aria-expanded="' + (S.pop === 'dur') +
+          '" aria-label="Duración, combinación y ritmo" title="' + tot + ' palabras · tocá para ver la combinación y el ritmo">' +
+          '<span class="res-big num" data-seg="' + Math.round(seg) + '">' + fmtDur(seg) + '</span>' + estado + '</button>' +
+        '<div class="res-linea"><div class="res-bar">' + (segs.length ? segs.map(function (x, i) {
+            var s2 = segundosDe(x[1]);
+            return '<i data-p="' + x[0] + '" style="--c:' + PIEZAS[x[0]].c + ';--w:' + (s2 / escala * 100).toFixed(2) + '%;--d:' + (i * 120) + 'ms" title="' +
+              PIEZAS[x[0]].label + ': ' + fmtDur(s2) + ', ' + x[1] + ' palabras"></i>';
+          }).join('') : '<i class="vacio"></i>') + '</div>' +
+          '<span class="res-meta" style="--x:' + (60 / escala * 100).toFixed(2) + '%" aria-hidden="true"></span></div></div>';
+    }
     return '<div class="res">' +
       '<button type="button" class="res-top" data-durpop="1" aria-expanded="' + (S.pop === 'dur') +
         '" aria-label="Duración y ritmo" title="Combinación y ritmo">' +
@@ -24848,10 +24901,7 @@ body.lado-open .head .pop{margin-left:auto}
           '<button type="button" class="iconbtn iconbtn--bare" data-close="1" aria-label="Cerrar">' +
             ico('x') + '</button>' +
         '</div>' +
-        siguienteHTML(c, ro) +
-        '<section class="lado-sec lado-sec--dur">' +
-          resumenHTML(c, [{ p: 'body', c: PIEZAS.body.c, label: 'Bloques', n: ps.length }]) +
-        '</section>' +
+        filaArribaHTML(c, siguienteBtnHTML(c, ro), [{ p: 'body', c: PIEZAS.body.c, label: 'Bloques', n: ps.length }]) +
         '<section class="lado-sec lado-sec--props">' +
           propsTitulo(ro) +
           '<div class="props">' +
@@ -24865,9 +24915,9 @@ body.lado-open .head .pop{margin-left:auto}
             propFila('exportar', 'Entrega', celdaEntrega(c), null, '~entrega', !String(c.entrega || '').trim()) +
             propFila('programar', 'Publicar', celdaFecha(c), null, '~publicar', !String(c.fecha || '').trim()) +
           '</div>' +
-          ocultasHTML() +
-          (ro ? '' : '<button type="button" class="prop-mas" data-addcrit="c:' + c.id + '">' +
-            ico('plus') + 'Característica</button>') +
+          '<div class="props-acc">' + ocultasHTML() +
+          (ro ? '' : '<button type="button" class="props-ib" data-addcrit="c:' + c.id + '" title="Sumar una característica" aria-label="Sumar una característica">' +
+            ico('plus') + '</button>') + '</div>' +
         '</section>' +
         '<span class="hoja-sp" aria-hidden="true"></span>' +
         '<div class="peek-foot">' +
@@ -25176,24 +25226,23 @@ body.lado-open .head .pop{margin-left:auto}
             ' aria-label="Copiar link de este creativo" title="Copiar link para compartir">' + ico('link') + '</button>' +
           '<button type="button" class="iconbtn iconbtn--bare" data-close="1" aria-label="Cerrar">' + ico('x') + '</button>' +
         '</div>' +
-        (conTeleprompter() ? (function () {
-          var a = avanceGrab(c);
-          return '<section class="lado-sec lado-sec--grabar">' +
-            '<button type="button" class="grabar-ya" data-tele="1">' +
+        (function () {
+          var tele = conTeleprompter(), prim;
+          if (tele) {
+            var a = avanceGrab(c);
+            prim = '<button type="button" class="grabar-ya" data-tele="1">' +
               '<span class="grabar-ico">' + ico('play') + '</span>' +
               '<span class="grabar-tx"><b>' + (a.h ? (a.pct >= 100 ? 'Repasar la grabación' : 'Seguir grabando') : 'Grabar') + '</b>' +
                 '<span>' + a.h + ' de ' + a.t + ' partes</span></span>' +
-              avanceHTML(a, 'avance--hoja') + '</button></section>';
-        })() : '') +
-        siguienteHTML(c, ro) +
-        (!ro && !conTeleprompter() && !copiando() && puedeEnviar(c) ? enviarYaHTML(c) : '') +
-        '<section class="lado-sec lado-sec--dur' + (conTeleprompter() ? ' lado-sec--mini' : '') + '">' +
-          resumenHTML(c, [
+              avanceHTML(a, 'avance--hoja') + '</button>';
+          } else prim = siguienteBtnHTML(c, ro);
+          return filaArribaHTML(c, prim, [
             { p: 'hook', c: PIEZAS.hook.c, label: 'Hook', n: hooks.length },
             { p: 'body', c: PIEZAS.body.c, label: 'Body', n: psTodos.length },
             { p: 'cta', c: PIEZAS.cta.c, label: 'CTA', n: piezasDe(id, 'cta').length }
-          ]) +
-        '</section>' +
+          ]) + (tele ? siguienteHTML(c, ro) : '');
+        })() +
+        (!ro && !conTeleprompter() && !copiando() && puedeEnviar(c) ? enviarYaHTML(c) : '') +
         '<section class="lado-sec lado-sec--props">' +
           propsTitulo(ro) +
           '<div class="props">' +
@@ -25212,9 +25261,9 @@ body.lado-open .head .pop{margin-left:auto}
                 (S.bodyExtra && S.bodyExtra.cid === c.id) || !parrafosBody(c).length),
               tramos.length), null, '~formula') +
           '</div>' +
-          ocultasHTML() +
-          (ro ? '' : '<button type="button" class="prop-mas" data-addcrit="c:' + c.id + '">' +
-            ico('plus') + 'Característica</button>') +
+          '<div class="props-acc">' + ocultasHTML() +
+          (ro ? '' : '<button type="button" class="props-ib" data-addcrit="c:' + c.id + '" title="Sumar una característica" aria-label="Sumar una característica">' +
+            ico('plus') + '</button>') + '</div>' +
         '</section>' +
         '<span class="hoja-sp" aria-hidden="true"></span>' +
         (copiando() || enProduccion() ? '' : '<section class="lado-sec lado-sec--vista">' + capasH + '</section>')) +
