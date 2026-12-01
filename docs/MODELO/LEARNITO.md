@@ -63,7 +63,7 @@
 
 - Cada pregunta escrita (sin archivos) pasa primero por `learnito_motor.responder`. Reconoce una capacidad del catálogo por «/clave» o por sus frases (contenida = 100; si no, coincidencia por palabras con errores de tipeo). Desde 65 la corre y responde sin IA; entre 35 y 65 ofrece las 2–3 más cercanas y «Analizar con IA»; abajo, o si la pregunta pide interpretar («por qué», «compará»…), tiene más de 12 palabras o agrupa por algo que la capacidad no sabe («por closer»), sigue al cerebro como siempre.
 - La respuesta: `{conversacion_id (el mismo que vino), mensaje_indice: null, mensaje: {text, motor: {capacidad, resultado}, sugeridas: [{texto, pregunta, ia?}]}, uso: null}`. La pantalla le pone «⚡ Al instante · sin IA» y las sugeridas son preguntas nuevas; `ia: true` saltea el motor.
-- Capacidades: las del closer (para closer, director comercial y admin) y las habilidades (§5). Comentario y aviso se reconocen y van al cerebro. Lo que el rol no puede ver se dice («lo ven solo…»).
+- Capacidades: las del closer (para closer, director comercial y admin), las habilidades (§5) y dos de la Academia sin IA (ADR-W315): **material** (la situación se traduce a la competencia de la taxonomía de la Academia y se corre `buscar_material`; «Redactar la respuesta con IA» sube con ese material) y **avance** de un cliente (su expediente por email, mostrando solo sesiones, lecciones y Pulso; con el alcance de Work). Comentario y aviso se reconocen y van al cerebro. Lo que el rol no puede ver se dice («lo ven solo…»).
 - Cada turno queda en `learnito_motor_turnos` (`motor`, `cercanas`, `rol`, `cerebro`). Si la siguiente pregunta sube al cerebro antes de 15 minutos, lleva lo último que mostró el motor como contexto dentro de la pregunta.
 - El menú «/» (`/learnito/acciones`) lista las capacidades que la persona puede usar, con `motor` (sale sin IA).
 
@@ -129,7 +129,7 @@ Sobre quien pregunta, con los mismos servicios que sus pantallas. Están para to
 | Gráficos adjuntos | Tarjeta del Board | `card` del conector, dibujado con CSS | Igual |
 | Preguntas frecuentes | Banco que llena el equipo | Banco del cerebro y habilidades en código | Distinto |
 | Motor propio sin IA | El suyo (avisos, buscador, reglas del cerebro) | `learnito_motor/`, antes del cerebro, con el método del buscador de la Academia (ADR-W306, ADR-W314) | Cada uno el suyo |
-| Datos de un alumno | Expediente y ficha corta | Solo la dirección (agentes pares) | Distinto |
+| Datos de un alumno | Expediente y ficha corta | La dirección, el expediente (agentes pares); closers y setters, solo el avance de sus clientes (ADR-W315) | Distinto |
 | Potencia y topes | Equilibrado; conversación US$ 0,50, persona US$ 8 | Potente (Opus), también el plan; mes US$ 40, persona US$ 16, conversación US$ 1 (ADR-W300) | Distinto |
 | Voz | Dictado y lectura en voz alta | Dictado | Falta: lectura |
 | Métricas del motor | Más: mediana, correlación, comparar grupos | `count`, `avg`, `sum`, `min`, `max`, `pct` | Falta |

@@ -5,6 +5,7 @@ Lo que pide interpretar («por qué», «compará», «conviene») o una pregunt
 import re
 from difflib import SequenceMatcher
 
+from app.services.learnito_motor.academia import FRASES_AVANCE, FRASES_MATERIAL, es_situacion
 from app.services.learnito_motor.catalogo import CAPACIDADES, POR_CLAVE
 
 UMBRAL = 65
@@ -46,6 +47,11 @@ def reconocer(t):
     m = re.match(r'^/(\w+)', t)
     if m and m.group(1) in POR_CLAVE:
         return {'tipo': 'barra', 'cap': POR_CLAVE[m.group(1)], 'puntaje': 100}
+    # Lo educativo va antes que «interpretar»: «qué le digo a alguien ansioso» es material, no una pregunta abierta.
+    if any(f in t for f in FRASES_AVANCE):
+        return {'tipo': 'frase', 'cap': POR_CLAVE['avance'], 'puntaje': 100}
+    if es_situacion(t) or any(f in t for f in FRASES_MATERIAL):
+        return {'tipo': 'frase', 'cap': POR_CLAVE['material'], 'puntaje': 100}
     if INTERPRETAR.search(t) or len(t.split()) > MAX_PALABRAS:
         return {'tipo': 'cerebro', 'puntaje': None}
     puntajes = []

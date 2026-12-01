@@ -38,3 +38,7 @@
 - Cada pregunta queda en la tabla nueva `learnito_motor_turnos` para medir cuánto se resuelve sin modelo.
 
 - El lienzo queda siempre en pantalla completa con el dock encima (sin botón de achicar). Embudo y flujo se eligen en un solo desplegable: los flujos agrupados por embudo. Eventos especiales y Learnito están en la barra como en el mockup, todavía sin función.
+
+### 01/12/2026 · Learnito: material del programa y avance de un alumno, sin IA (ADR-W315)
+- «Me siento ansioso por el examen», «qué le digo a un lead que no arranca» o «material sobre procrastinación» traen al instante lo que enseña el programa, con el link a cada lección, sin IA. «Redactar la respuesta con IA» arma el mensaje con ese material ([academia.py](../../app/services/learnito_motor/academia.py)).
+- «¿Cuántas sesiones avanzó @Fulano?» o «avance de Fulano» muestran sus sesiones (cuáles, cuándo y con quién, la próxima y el atraso), sus lecciones y su Pulso. La dirección ve a cualquier alumno; el resto, a sus clientes.

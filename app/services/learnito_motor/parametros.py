@@ -23,6 +23,12 @@ def mencion(texto):
     return m.group(1).strip() if m else None
 
 
+def mencion_id(texto):
+    """El id de Work del primer cliente nombrado con @[Nombre, id N], o None."""
+    m = re.search(r'@\[[^\],]+,\s*id\s*(\d+)\]', texto or '')
+    return int(m.group(1)) if m else None
+
+
 def fecha(user, t):
     """AAAA-MM-DD si la frase dice otro día que hoy («mañana», «ayer», «el 3/12»); None es hoy."""
     hoy = hoy_del_usuario(user)

@@ -10,6 +10,7 @@ from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, RO
 from app.services import copiloto_herramientas as herr
 from app.services import habilidades as hab
 from app.services.learnito_conector import ACCIONES_SIMPLES
+from app.services.learnito_motor import academia
 from app.services.learnito_motor import parametros as p
 
 # Quienes atienden agendas como closer (el director comercial también cierra).
@@ -61,6 +62,13 @@ CAPACIDADES = [
      'frases': ['rendimiento de los anuncios', 'mejores anuncios', 'que anuncio rinde', 'costo por agenda',
                 'costo por resultado', 'como van los anuncios'],
      'correr': lambda user, t, o: hab.rendimiento_anuncios(user, p.dias(t, 7))},
+    # Lo educativo, pedido a la Academia sin IA (ADR-W315). El material ya viene en markdown con sus links.
+    {'clave': 'material', 'nombre': 'Material del programa',
+     'detalle': 'Qué enseña el programa sobre una situación («ansioso por el examen», «no arranca»)', 'roles': None,
+     'frases': academia.FRASES_MATERIAL, 'markdown': True,
+     'titular': 'Lo que enseña el programa sobre esto', 'correr': academia.material},
+    {'clave': 'avance', 'nombre': 'Avance de un alumno', 'detalle': 'Sesiones, lecciones y Pulso de @cliente',
+     'roles': None, 'frases': academia.FRASES_AVANCE, 'correr': academia.avance},
 ]
 
 # Las acciones simples: las reconoce el motor para no confundirlas, pero van al cerebro.

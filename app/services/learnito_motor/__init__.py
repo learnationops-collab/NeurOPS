@@ -67,13 +67,22 @@ def responder(user, pregunta):
         return _mensaje(texto, cap['clave'], 'rol', [analizar])
     try:
         crudo = cap['correr'](user, t, pregunta)
+    except catalogo.academia.OpcionesAvance as e:
+        _registrar(user, pregunta, 'cercanas', cap, r['puntaje'])
+        sugeridas = [{'texto': n, 'pregunta': f"/{cap['clave']} @[{n}, id {i}]"} for n, i in e.opciones]
+        return _mensaje(str(e), cap['clave'], 'cercanas', sugeridas)
     except (catalogo.hab.HabilidadError, catalogo.herr.HerramientaError) as e:
         crudo = str(e)
     except Exception as e:
         logger.error(f"[LEARNITO MOTOR] {cap['clave']} falló para {user.id}: {e}")
         return None
     _registrar(user, pregunta, 'motor', cap, r['puntaje'], crudo)
-    return _mensaje(_markdown(crudo), cap['clave'], 'motor', [analizar])
+    if cap.get('markdown'):
+        texto = f"**{cap['titular']}**\n\n{crudo}"
+        analizar = {**analizar, 'texto': 'Redactar la respuesta con IA ✦'}
+    else:
+        texto = _markdown(crudo)
+    return _mensaje(texto, cap['clave'], 'motor', [analizar])
 
 
 def al_cerebro(user, pregunta):
