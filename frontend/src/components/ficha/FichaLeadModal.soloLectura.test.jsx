@@ -59,7 +59,7 @@ describe('ficha de solo lectura', () => {
         await abrir({ soloLectura: true });
 
         expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Confirmación');
-        ['Reprogramar', 'Canceló', 'Descalificado', 'Eliminar lead'].forEach(nombre => {
+        ['Reprogramar', 'Canceló', 'Descalificado', 'Eliminar esta agenda'].forEach(nombre => {
             expect(screen.getByRole('button', { name: new RegExp(nombre) })).toBeDisabled();
         });
         // Ni la pestaña Resultado (reportar), ni el lápiz de los datos, ni pasar el lead a otro closer.

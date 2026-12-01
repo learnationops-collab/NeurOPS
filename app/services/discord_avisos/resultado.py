@@ -89,7 +89,7 @@ def _tiles_del_plan(datos):
 def armar(appt, datos, usuario):
     """El Aviso del reporte que se acaba de guardar en `appt`."""
     from app.models import User
-    from app.services.ficha_acciones_service import _no_cerro
+    from app.services.ficha_acciones_service import _no_cerro, paga_despues
 
     payload = appt.agenda_payload or {}
     lead = payload.get('lead') or {}
@@ -100,6 +100,8 @@ def armar(appt, datos, usuario):
     deck = datos.get('deck') if isinstance(datos.get('deck'), dict) else {}
     if estado == 'Asistió' and _no_cerro(datos, deck):
         estado, tono = 'No cerró', 'amarillo'
+    elif estado == 'Asistió' and paga_despues(datos):
+        estado, tono = 'Aceptó · paga después', 'azul'
     closer = db.session.get(User, appt.closer_id) if appt.closer_id else None
     setter = db.session.get(User, appt.setter_id) if appt.setter_id else None
     tipo = _tipo_de_llamada(appt)

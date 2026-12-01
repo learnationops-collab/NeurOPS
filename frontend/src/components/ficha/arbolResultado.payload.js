@@ -14,8 +14,9 @@
 
 import {
   esVenta, esNueva, esCompleto, esCuota, esRenovacionOUpsell, pagadoAntes, saldoPrevio, quedaSaldo, armaPlan,
-  cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta,
+  cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta, fechaCorta,
 } from './arbolResultado.venta';
+import { PAGA_DESPUES } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
@@ -78,6 +79,7 @@ export function notaFinal(r = {}) {
 function notaPorDefecto(r) {
   if (r.nopres_next === 'segunda') return 'Agendó 2ª llamada';
   if (r.reag_dejo_fecha === true) return `Reagendado por: ${motivoDeRama(r) || 'Sin especificar'}`;
+  if (r.cierre === PAGA_DESPUES) return seguimientoDeRama(r).sub;
   if (seguimientoDeRama(r)) return 'Programó seguimiento';
   return 'Reporte de llamada';
 }
@@ -108,6 +110,7 @@ const enSub = (texto) => {
 
 // Tipo y subestado del seguimiento, tal como los arma hoy cada rama antes de llegar a `follow`.
 function seguimientoDeRama(r, contexto = {}) {
+  if (r.cierre === PAGA_DESPUES) return { tipo: 'tomada', sub: `Aceptó · paga el ${fechaCorta(r.fecha_seguimiento)}` };
   if (r.nocierre_next === 'seguimiento') {
     return {
       tipo: 'tomada',

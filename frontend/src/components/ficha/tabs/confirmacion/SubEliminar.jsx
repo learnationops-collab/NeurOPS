@@ -1,32 +1,39 @@
 import React from 'react';
 import InlineConfirm from '../../../ui/InlineConfirm';
 import { Aviso, SubVista } from '../../piezas';
+import { instanteLegible } from '../../piezas/fecha';
 
 /**
- * Eliminar el lead. Borra de verdad y no hay endpoint para restaurar, así que la
- * única forma honesta de ofrecer «deshacer» es no haber borrado todavía: eso es lo
- * que hace `InlineConfirm`, que difiere el borrado durante la ventana de deshacer.
+ * Eliminar SOLO esta agenda (`DELETE /ficha/<agenda>`): el lead, sus pagos, su venta y sus otras agendas quedan.
+ * Decía «Eliminar lead» aunque borraba solo la agenda, y Jean Carlo (01/12/2026) no se animaba a sacar la agenda
+ * de una alumna activa por miedo a perder su historial. El lead entero se borra desde la papelera de la cabecera.
  *
- * Nada de `window.confirm`: el diálogo nativo lo dibuja el navegador, se puede
- * bloquear, y cuando no aparece el botón simplemente «no hace nada».
+ * No hay endpoint para restaurar: `InlineConfirm` difiere el borrado durante la ventana de deshacer.
  */
 const SubEliminar = ({ ficha, onVolver, onConfirmar }) => {
-    const nombre = ficha?.identidad?.nombre || 'este lead';
+    const id = ficha?.identidad?.appointment_id;
+    const agendas = ficha?.historial?.agendas || [];
+    const esta = agendas.find((a) => a.id === id);
+    const otras = agendas.filter((a) => a.id !== id).length;
+    const cuando = instanteLegible(esta?.fecha) || 'esta llamada';
+    const detalle = [esta?.fuente_label, esta?.closer].filter(Boolean).join(' · ');
+    const quedan = otras === 0 ? 'Es su única agenda: el lead queda sin llamadas, pero no se borra.'
+        : `El lead, sus pagos, su venta y ${otras === 1 ? 'su otra agenda quedan' : `sus otras ${otras} agendas quedan`} como están.`;
     return (
-        <SubVista titulo="Eliminar lead" onVolver={onVolver}
+        <SubVista titulo="Eliminar esta agenda" onVolver={onVolver}
             acciones={(
                 <InlineConfirm
                     tema="oscuro"
-                    label="Eliminar lead"
+                    label="Eliminar agenda"
                     question="¿Seguro?"
                     confirmLabel="Sí, eliminar"
-                    doneLabel="Eliminado"
-                    title={`Eliminar a ${nombre} y todo su historial`}
+                    doneLabel="Eliminada"
+                    title={`Eliminar la agenda del ${cuando}`}
                     onConfirm={onConfirmar}
                 />
             )}>
-            <Aviso tono="error" titulo={`Esto borra a ${nombre} y todo su historial. No se puede deshacer.`}>
-                Si no califica, usá Descalificado: queda guardado y la dirección lo cuenta.
+            <Aviso tono="warning" titulo={`${cuando}${detalle ? ` · ${detalle}` : ''}`}>
+                {quedan} Se borra esta llamada con su registro de eventos. No se puede deshacer.
             </Aviso>
         </SubVista>
     );
