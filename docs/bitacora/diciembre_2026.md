@@ -67,3 +67,7 @@
 - «Mi sueldo de noviembre» o «cuánto voy a cobrar este mes»: total, base, comisión por concepto, bonos y descuentos, lo mismo que Mi sueldo. La dirección comercial lo pide de cualquiera («sueldo de Paula el mes pasado») ([equipo.py](../../app/services/learnito_motor/equipo.py)).
 - «Mi reporte de ayer» o «qué me falta del reporte»: estado, lo que falta, los números del día y los avisos; «cómo me fue esta semana», el historial.
 - «Métricas de triage» (o «asistencia de triage esta semana», «triage por persona»): agendas, asistencia, calificados, low ticket y pases al closer, como el tablero de Triage. La triage ve lo suyo.
+
+### 01/12/2026 · Marketing: panel del creativo más corto
+- Arriba del panel, «Pasar a…» (o Grabar) y la duración van en una sola fila; la duración quedó chica (tiempo, aviso del minuto y barra) y al tocarla abre la combinación y el ritmo debajo ([pagina.html](../../app/marketing_app/pagina.html)).
+- «Ver vacías · ocultas» y «+ Característica» pasaron a ser dos íconos en la línea del título, al lado de «Elegir».
