@@ -58,3 +58,7 @@
 ### 01/12/2026 · Inbox: responder una historia con palabra clave siempre arranca su flujo (ADR-W318)
 - Responder una historia con OLVIDO y después otra con IRVING arranca IRVING: antes «Irving» se tomaba como la respuesta a la pregunta de OLVIDO. Un DM común no cambia: si el bot espera una respuesta, la palabra cuenta como respuesta ([motor.py](../../app/automatizaciones/motor.py), [eventos.py](../../app/automatizaciones/nucleo/eventos.py)).
 - Datos en producción: automatizaciones «Orgánico · Historia OLVIDO» (#5) e «Orgánico · Historia IRVING» (#6), publicadas y activas, con sus campañas orgánicas (#12 y #13, con variantes de la palabra y el reparto de PLAN). IRVING lleva el botón «Ver entrevista».
+
+### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W316)
+- Learnito responde al instante, con el mismo número que Analizar › Dashboard, unas 30 métricas: show up, close rate (por llamada, por presentación y real), cash, ticket, ventas, señas, comisión, CAC, por cobrar y, para setters, entrantes, cualificación, apertura, respuesta de aperturas, conversión, bienvenidas, follow-ups y ventas originadas. Con el período que digas («mes pasado», «semana», «noviembre») y el cambio contra el anterior ([metricas.py](../../app/services/learnito_motor/metricas.py)).
+- «Ranking de cash», «quién tiene mejor show up» o «entrantes por setter» responden con Comparativas. Cada uno ve lo suyo, como en el tablero; la dirección, el equipo o a quien nombre. «/metricas» lista las disponibles.

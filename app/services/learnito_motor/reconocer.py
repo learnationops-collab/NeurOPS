@@ -7,6 +7,7 @@ from difflib import SequenceMatcher
 
 from app.services.learnito_motor.academia import FRASES_AVANCE, FRASES_MATERIAL, es_situacion
 from app.services.learnito_motor.catalogo import CAPACIDADES, POR_CLAVE
+from app.services.learnito_motor.metricas import detectar as detectar_metricas
 
 UMBRAL = 65
 CERCA = 35
@@ -52,7 +53,12 @@ def reconocer(t):
         return {'tipo': 'frase', 'cap': POR_CLAVE['avance'], 'puntaje': 100}
     if es_situacion(t) or any(f in t for f in FRASES_MATERIAL):
         return {'tipo': 'frase', 'cap': POR_CLAVE['material'], 'puntaje': 100}
-    if INTERPRETAR.search(t) or len(t.split()) > MAX_PALABRAS:
+    if INTERPRETAR.search(t):
+        return {'tipo': 'cerebro', 'puntaje': None}
+    # Un número del dashboard («mi show up de noviembre», «ranking de cash») sale con la cuenta de la pantalla.
+    if detectar_metricas(t):
+        return {'tipo': 'frase', 'cap': POR_CLAVE['metricas'], 'puntaje': 100}
+    if len(t.split()) > MAX_PALABRAS:
         return {'tipo': 'cerebro', 'puntaje': None}
     puntajes = []
     for cap in CAPACIDADES:
