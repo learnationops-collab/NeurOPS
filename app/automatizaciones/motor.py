@@ -440,7 +440,8 @@ class Motor:
         if not self.en_ventana(contacto) and not ejecucion.comentario_id:
             self._cerrar(ejecucion, AutEjecucion.VENTANA_VENCIDA, 'Pasaron más de 24 h desde el último mensaje del contacto')
             return False
-        variables = {**(contacto.variables or {}), 'nombre': contacto.nombre or '', 'usuario': contacto.username or ''}
+        variables = {**(contacto.variables or {}), 'nombre': contacto.nombre or '', 'usuario': contacto.username or '',
+                     'primer_nombre': (contacto.nombre or '').strip().split(' ')[0]}
         # Cada mensaje con la hora en que sale (las pausas de «escribiendo» corren entre uno y otro), no la del
         # arranque de la vuelta: si el lead contesta en el medio, el chat tiene que quedar en ese orden.
         demora = timedelta()

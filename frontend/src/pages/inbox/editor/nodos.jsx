@@ -2,7 +2,7 @@
 // con el % de gente que la tomó. El paso que más gente pierde se marca, y los avisos del servidor
 // quedan pegados a su caja. Cada salida es un punto de conexión (Handle) a la derecha.
 import { Handle, Position } from '@xyflow/react';
-import { AlertTriangle, Clock, Flag, GitBranch, MessageSquare, Play, Zap } from 'lucide-react';
+import { AlertTriangle, Clock, ExternalLink, Flag, GitBranch, MessageSquare, Play, Zap } from 'lucide-react';
 import { rotuloSalida, salidas, TIPOS } from './grafoFlujo';
 import { porciento } from '../estadoFlujo';
 
@@ -85,6 +85,9 @@ function Caja({ data, selected }) {
             </div>
             {nodo.nombre && <p className="nf-titulo">{nodo.nombre}</p>}
             <div className="nf-cuerpo">{resumen(nodo)}</div>
+            {nodo.tipo === 'mensaje' && nodo.link && (
+                <p className="nf-meta"><ExternalLink size={11} aria-hidden="true" /> <b>{nodo.link.titulo || '…'}</b> abre un link</p>
+            )}
             {nodo.tipo === 'mensaje' && (nodo.espera || nodo.sin_respuesta) && (
                 <p className="nf-meta">
                     {nodo.espera && <>Guarda en <b>{nodo.espera.guardar_en || '…'}</b></>}
