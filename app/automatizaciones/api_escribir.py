@@ -70,10 +70,12 @@ def escribir_al_lead(contacto_id):
 
 @bp.route('/whatsapp/plantillas', methods=['GET'])
 def plantillas_para_el_chat():
-    """Las plantillas aprobadas que se pueden mandar desde el chat de WhatsApp (ADR-W295)."""
+    """Las plantillas aprobadas que se pueden mandar desde el chat de WhatsApp (ADR-W295). `?contacto=<id>`: las del
+    número de esa conversación."""
     from app.whatsapp import plantilla_inbox
+    contacto = db.session.get(IgContacto, request.args.get('contacto', type=int)) if request.args.get('contacto') else None
     try:
-        return jsonify({'plantillas': plantilla_inbox.disponibles()})
+        return jsonify({'plantillas': plantilla_inbox.disponibles(contacto)})
     except acciones.AccionInvalida as e:
         return jsonify({'message': str(e)}), 502
 

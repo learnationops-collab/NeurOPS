@@ -31,6 +31,27 @@ class WhatsappWebhookEvento(db.Model):
         }
 
 
+class WaLinea(db.Model):
+    """Un número de WhatsApp de la Cloud API además del principal (WA_PHONE_NUMBER_ID), con su dueño: lo que le
+    escriben a ese número es una conversación aparte (`wa:<número>@<clave>`) que va a su dueño, y lo que se le
+    contesta sale por ese número. El primero es el de Dari (+55), para confirmaciones y recordatorios."""
+    __tablename__ = 'wa_lineas'
+
+    id = db.Column(db.Integer, primary_key=True)
+    clave = db.Column(db.String(20), nullable=False, unique=True)
+    nombre = db.Column(db.String(60), nullable=False)
+    telefono = db.Column(db.String(20), nullable=False)  # solo dígitos, para mostrarlo
+    phone_number_id = db.Column(db.String(40), nullable=False, unique=True)
+    waba_id = db.Column(db.String(40), nullable=False)  # sus plantillas son de esta cuenta, no de la principal
+    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    activa = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
+    creado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {'clave': self.clave, 'nombre': self.nombre, 'telefono': self.telefono,
+                'usuario_id': self.usuario_id, 'activa': self.activa}
+
+
 class WaEnvio(db.Model):
     """Un número al que se le mandó (o se le está mandando) una plantilla desde la herramienta «Broadcast de
     WhatsApp» (ADR-W229). Una sola tabla: cada «Enviar» es un `lote`; los estados los va actualizando el webhook

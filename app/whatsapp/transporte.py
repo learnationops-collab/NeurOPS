@@ -11,7 +11,7 @@
 import time
 
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.whatsapp.cliente import ClienteWhatsapp, es_whatsapp, telefono_de
+from app.whatsapp.cliente import cliente_de, es_whatsapp, telefono_de
 
 MAX_BOTONES = 3
 MAX_FILAS = 10
@@ -53,13 +53,14 @@ def traducir(cuerpo):
 
 class TransporteWhatsapp:
     def __init__(self, cliente=None):
-        self.cliente = cliente or ClienteWhatsapp()
+        self.cliente = cliente  # fijo solo en las pruebas; si no, el del número de cada conversación
 
     def enviar(self, destinatario, cuerpo, etiqueta=None):
-        telefono = telefono_de(destinatario.get('id'))
+        igsid = destinatario.get('id')
+        telefono = telefono_de(igsid)
         if not telefono:
             raise ErrorDeEnvio('WhatsApp solo escribe a un número (no responde comentarios)')
-        return self.cliente.mandar(telefono, traducir(cuerpo))
+        return (self.cliente or cliente_de(igsid)).mandar(telefono, traducir(cuerpo))
 
     def escribiendo(self, igsid, segundos):
         time.sleep(min(segundos, ESPERA_MAXIMA))

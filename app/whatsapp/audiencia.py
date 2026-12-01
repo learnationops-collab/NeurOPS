@@ -13,7 +13,7 @@ from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.models.tag import TARGET_IG_CONTACT, Tag
 from app.models.whatsapp import WaEnvio
 from app.services import tags_service
-from app.whatsapp.cliente import PREFIJO, normalizar, telefono_de, variantes
+from app.whatsapp.cliente import PREFIJO, igsid_wa, normalizar, telefono_de, variantes
 
 ETIQUETA_BAJA = 'Baja WhatsApp'
 DESCARTES = ('agendados', 'clientes', 'alumnos')
@@ -37,11 +37,13 @@ def nombre_de(contacto):
     return (contacto.variables or {}).get('nombre_whatsapp') or contacto.nombre or None
 
 
-def contacto_wa(telefono, nombre, ahora):
-    """El contacto de ese número (en cualquiera de sus formas) o uno nuevo, sin setter."""
-    contacto = IgContacto.query.filter(IgContacto.igsid.in_([PREFIJO + v for v in variantes(telefono)])).first()
+def contacto_wa(telefono, nombre, ahora, linea=None):
+    """El contacto de ese número (en cualquiera de sus formas) con el número principal o con la `linea`, o uno nuevo,
+    sin setter. Con cada número la conversación es otra: el mismo lead puede hablar con los dos."""
+    igsids = [igsid_wa(v, linea) for v in variantes(telefono)]
+    contacto = IgContacto.query.filter(IgContacto.igsid.in_(igsids)).first()
     if contacto is None:
-        contacto = IgContacto(igsid=f'{PREFIJO}{telefono}', nombre=nombre, username=f'+{telefono}',
+        contacto = IgContacto(igsid=igsid_wa(telefono, linea), nombre=nombre, username=f'+{telefono}',
                               variables={'telefono': telefono, 'canal_mensajeria': 'whatsapp'}, creado_en=ahora)
         db.session.add(contacto)
         db.session.flush()

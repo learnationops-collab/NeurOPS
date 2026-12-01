@@ -13,11 +13,11 @@ function Elegir({ contacto, onCerrar, onMandar }) {
     const [elegida, setElegida] = useState(null);
     const [mandando, setMandando] = useState(false);
     useEffect(() => {
-        inboxApi.plantillasWhatsapp().then(setPlantillas).catch((e) => {
+        inboxApi.plantillasWhatsapp(contacto.id).then(setPlantillas).catch((e) => {
             toast(e.response?.data?.message || 'No se pudieron leer las plantillas', 'error');
             setPlantillas([]);
         });
-    }, []);
+    }, [contacto.id]);
     const clave = (p) => `${p.nombre}:${p.idioma}`;
     const mandar = async () => {
         setMandando(true);
