@@ -37,7 +37,7 @@
 .thalamus.inbox .em-alerta svg{width:11px;height:11px}
 .thalamus.inbox .em-marca{font-size:15px;white-space:nowrap}
 .thalamus.inbox .em-sep{color:var(--text-muted)}
-.thalamus.inbox .em.em--pantalla{position:fixed;inset:0;z-index:65;max-width:none;margin:0;gap:0;grid-template-rows:56px minmax(0,1fr);background:var(--page-base)}
+.thalamus.inbox .em.em--pantalla{position:fixed;inset:0;z-index:55;max-width:none;margin:0;gap:0;grid-template-rows:56px minmax(0,1fr);background:var(--page-base)}
 .thalamus.inbox .em--pantalla .em-barra{padding:0 14px;border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
 .thalamus.inbox .em--pantalla .lz-zona{height:auto;min-height:0}
 .thalamus.inbox .em--pantalla .lz-zona--insp{gap:0}
@@ -51,7 +51,7 @@
 .thalamus.inbox .em--lienzo .em-barra .em-ib-on{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,transparent);
   background:color-mix(in srgb,var(--success) 10%,var(--bg-element))}
 .thalamus.inbox .em--pantalla .lz{border-radius:0;border:0}
-.thalamus.inbox:has(.em--pantalla) .dock{z-index:66}
+/* 55: debajo del dock (60, en otro .dc-shell), encima de la cabecera del Inbox. */
 .thalamus.inbox .lz-vista-q{margin-left:auto;padding-left:12px;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap}
 .thalamus.inbox .lz-vista-b .lz-vista-q{margin-left:0;padding-left:0}
 .thalamus.inbox .lz-vista-pop .lz-vista-suave{color:var(--text-muted);border-top:1px solid var(--border-subtle);border-radius:0 0 9px 9px;margin-top:4px}
