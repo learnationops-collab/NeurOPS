@@ -6519,6 +6519,16 @@ a.lk-arch:hover svg{color:#2FBF8F;transform:scale(1.15) rotate(-6deg)}
 .org-lk svg{width:13px;height:13px}
 /* ============================ CONFIGURACIÓN EN UN BOTÓN ================= */
 .iconbtn--cfg{position:relative}
+/* Nuevo guion: el único botón de color de la cabecera. */
+.nuevo-btn{height:40px;gap:7px;padding:0 10px 0 13px;color:#fff;background:var(--brand);border-color:transparent;
+  box-shadow:0 6px 20px -8px color-mix(in srgb,var(--brand) 70%,transparent);animation:mxPop .4s var(--spring) both}
+.nuevo-btn svg{width:15px;height:15px;transition:transform .3s var(--spring)}
+.nuevo-btn:hover{filter:brightness(1.08)}
+.nuevo-btn:hover svg{transform:rotate(90deg)}
+.nuevo-btn:active{transform:scale(.95)}
+.nuevo-btn kbd{font:inherit;font-size:10.5px;font-weight:700;min-width:20px;height:20px;padding:0 5px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.2);color:#fff}
+@container cabeza (max-width:900px){ .head .nuevo-btn span,.head .nuevo-btn kbd{display:none} .head .nuevo-btn{width:40px;padding:0;justify-content:center} }
 .iconbtn--cfg svg{transition:transform .5s var(--spring)}
 .iconbtn--cfg:hover svg,.iconbtn--cfg[aria-expanded="true"] svg{transform:rotate(60deg)}
 .cfg-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:999px;background:var(--brand);
@@ -13457,6 +13467,15 @@ body.lado-open .head .pop{margin-left:auto}
            lo que cambia según la etapa (Links, Grabado, Editado) entra a la
            izquierda del engranaje, que es fijo y queda al lado de ellas. */
         (accion || '') +
+        /* Crear un guion nuevo: en la primera pestaña de Producción
+           (Copywriting), con la tecla N. Ctrl+N no: el navegador lo usa para
+           abrir otra ventana y no deja tomarlo. */
+        (function () {
+          var t = tabActual();
+          if (!t || t.tipo !== 'creativo' || dockActual().tabs[0] !== t || !writable()) return '';
+          return '<button type="button" class="btn btn--sm nuevo-btn" data-nuevo="1" title="Nuevo guion · tecla N" aria-keyshortcuts="N">' +
+            ico('plus') + '<span>Nuevo</span><kbd>N</kbd></button>';
+        })() +
         /* Buscar va con el atajo; visualización, vista y papelera viven en
            un solo botón de configuración. El perfil está en el dock. */
         (function () {
@@ -27460,7 +27479,8 @@ body.lado-open .head .pop{margin-left:auto}
     }
     /* Ningún atajo pisa lo que estás escribiendo ni lo que tenés abierto. */
     if (!libreParaAtajos()) return;
-    if (c === S.atajos.nuevo) {
+    var tN = tabActual();
+    if (c === S.atajos.nuevo || (c === 'n' && tN && tN.tipo === 'creativo')) {
       /* Con texto marcado, copiar sigue siendo copiar. */
       if (/\+c$/.test(c) && haySeleccion()) return;
       ev.preventDefault();
