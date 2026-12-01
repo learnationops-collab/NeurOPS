@@ -10,7 +10,7 @@ from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, RO
 from app.services import copiloto_herramientas as herr
 from app.services import habilidades as hab
 from app.services.learnito_conector import ACCIONES_SIMPLES
-from app.services.learnito_motor import academia, metricas
+from app.services.learnito_motor import academia, equipo, metricas
 from app.services.learnito_motor import parametros as p
 
 # Quienes atienden agendas como closer (el director comercial también cierra).
@@ -67,6 +67,13 @@ CAPACIDADES = [
      'detalle': 'Show up, close rate, cash, ticket, cualificación… del período que digas, o su ranking',
      'roles': None, 'frases': ['metricas del dashboard', 'dashboard comercial', 'mis metricas', 'mis numeros'],
      'correr': metricas.responder},
+    # Lo de cada uno (ADR-W317): Mi sueldo, el reporte del día y las métricas de Triage.
+    {'clave': 'sueldo', 'nombre': 'Mi sueldo', 'detalle': 'Base, comisión, bonos y total de un mes', 'roles': None,
+     'frases': equipo.FRASES_SUELDO, 'correr': equipo.sueldo},
+    {'clave': 'reporte', 'nombre': 'Mi reporte', 'detalle': 'Tu reporte de hoy o de ayer, qué falta, o tu semana',
+     'roles': None, 'frases': equipo.FRASES_REPORTE, 'correr': equipo.reporte},
+    {'clave': 'triage', 'nombre': 'Métricas de Triage', 'detalle': 'Asistencia, calificados, low ticket y pases al closer',
+     'roles': None, 'frases': equipo.FRASES_TRIAGE, 'correr': equipo.triage},
     # Lo educativo, pedido a la Academia sin IA (ADR-W315). El material ya viene en markdown con sus links.
     {'clave': 'material', 'nombre': 'Material del programa',
      'detalle': 'Qué enseña el programa sobre una situación («ansioso por el examen», «no arranca»)', 'roles': None,

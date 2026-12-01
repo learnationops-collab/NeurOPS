@@ -55,6 +55,10 @@ def reconocer(t):
         return {'tipo': 'frase', 'cap': POR_CLAVE['material'], 'puntaje': 100}
     if INTERPRETAR.search(t):
         return {'tipo': 'cerebro', 'puntaje': None}
+    # Lo de cada uno va antes que las métricas: «asistencia de triage» es Triage, no el show up de los closers.
+    for clave in ('sueldo', 'triage', 'reporte'):
+        if any(re.search(rf'(^|\s){re.escape(f)}(\s|$)', t) for f in POR_CLAVE[clave]['frases']):
+            return {'tipo': 'frase', 'cap': POR_CLAVE[clave], 'puntaje': 100}
     # Un número del dashboard («mi show up de noviembre», «ranking de cash») sale con la cuenta de la pantalla.
     if detectar_metricas(t):
         return {'tipo': 'frase', 'cap': POR_CLAVE['metricas'], 'puntaje': 100}
