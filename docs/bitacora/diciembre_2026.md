@@ -11,3 +11,6 @@
 - El creativo abierto desde Testeo, Escalado o Apagado se ve en tres columnas (Hook, Body, CTA) con costo, gancho y retención de cada pieza ([pagina.html](../../app/marketing_app/pagina.html)).
 - La lectura de Meta de Work trae las métricas de video ([meta_lectura.py](../../app/marketing_app/meta_lectura.py)).
 - Las ventanas ya no quedan debajo de los docks de Work.
+
+### 01/12/2026 · Marketing: botón «Nuevo» en Copywriting
+- En Producción › Copywriting hay un botón «Nuevo» al lado del engranaje y la tecla N crea un guion nuevo; antes solo existía el atajo escondido Ctrl+C sin texto marcado ([pagina.html](../../app/marketing_app/pagina.html)).
