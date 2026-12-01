@@ -86,6 +86,7 @@ export function CajaBot({ id, nodo, metricas, principal, terminal }) {
     const [Icono, tipo] = TIPO_BOT[pregunta ? 'pregunta' : real.tipo] || TIPO_BOT.fin;
     const titulo = variantes?.length && nodo.condicion ? nodo.condicion.nombre || nodo.nombre || tipo : nodo.nombre || tipo;
     const sin = salidas(nodo).includes('sin_respuesta');
+    const segs = real.seguimientos || nodo.seguimientos || [];
     return (
         <>
             <Cabecera icono={Icono} tipo={tipo} titulo={titulo} />
@@ -117,10 +118,23 @@ export function CajaBot({ id, nodo, metricas, principal, terminal }) {
                 {sin && (
                     <div className="lz-seg lz-seg--port" data-port={`${id}|sin_respuesta`}>
                         <span className="lz-seg-t"><Timer size={12} />Si no contesta</span>
-                        <span className="lz-toque lz-toque--auto">{duracion((real.sin_respuesta || nodo.sin_respuesta)?.minutos)} <Bot size={11} /></span>
+                        {segs.length ? segs.map((x, i) => (
+                            <span key={x.nodo.id} className="lz-toque-w">{i > 0 && <span className="lz-fl">›</span>}
+                                <span className="lz-toque lz-toque--auto">{duracion(x.minutos)} <Bot size={11} /></span></span>
+                        )) : <span className="lz-toque lz-toque--auto">{duracion((real.sin_respuesta || nodo.sin_respuesta)?.minutos)} <Bot size={11} /></span>}
                         <i className="lz-pt" />
                     </div>
                 )}
+                {segs.map((x, i) => {
+                    const texto = (x.nodo.contenido || []).find((c) => c.tipo === 'texto' && c.texto)?.texto;
+                    const recibieron = metricas?.[x.nodo.id]?.alcance;
+                    return (
+                        <div key={x.nodo.id} className="lz-segtxt">
+                            <span className="lz-segtxt-t">Seguimiento {segs.length > 1 ? `${i + 1} ` : ''}· a las {duracion(x.minutos)}{recibieron != null && <> · <b>{recibieron}</b> lo recibieron</>}</span>
+                            {texto ? <ConVariables texto={texto} /> : <em>Sin texto</em>}
+                        </div>
+                    );
+                })}
             </div>
             {metrica && (
                 <div className="lz-stats"><b>{metrica.alcance}</b> lo recibieron · 7 d

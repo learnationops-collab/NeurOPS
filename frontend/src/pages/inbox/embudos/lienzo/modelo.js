@@ -6,6 +6,7 @@
 //   · cables: [desde, salida, hacia, tipo] con tipo 'eje' (el camino principal), 'rama' u 'sin' (si no contesta).
 import { salidas } from '../../editor/grafoFlujo';
 import { SALIDAS, TRAMOS_EMBUDO } from '../useEmbudos';
+import { plegarSeguimientos } from './seguimientos';
 import { agruparVariantes } from './variantes';
 
 const PREFERIDAS = ['siguiente', 'respuesta', 'si'];
@@ -49,7 +50,11 @@ function caminoPrincipal(grafo) {
 /** Las etapas con lo que el setter tiene cargado (pasos y seguimientos) más las salidas que tengan algo. */
 export function armarModelo({ embudo, etapas, flujo, faseBot }) {
     const columnas = [], cajas = [], cables = [];
-    const { grafo, alias } = agruparVariantes(flujo?.grafo);
+    const plegado = plegarSeguimientos(flujo?.grafo);
+    const { grafo, alias: deVariantes } = agruparVariantes(plegado.grafo);
+    // Un seguimiento cuya caja quedó dentro de otra (una variante) apunta a esa caja.
+    const alias = { ...deVariantes };
+    Object.entries(plegado.alias).forEach(([k, v]) => { alias[k] = deVariantes[v] || v; });
     const ids = embudo.fases.map((f) => f.id);
     const nombre = Object.fromEntries([...embudo.fases, ...SALIDAS].map((f) => [f.id, f.nombre]));
     const tramo = Object.fromEntries(embudo.fases.map((f) => [f.id, f.tramo]));

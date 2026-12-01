@@ -139,3 +139,9 @@
 .thalamus.inbox .lz-seg--port .lz-pt{color:var(--warning)}
 .thalamus.inbox .lz-apagado{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--warning);text-transform:uppercase;letter-spacing:.05em}
 .thalamus.inbox .lz-err{color:var(--error)}
+.thalamus.inbox .lz-toque-w{display:inline-flex;align-items:center;gap:4px}
+.thalamus.inbox .lz-fl{color:var(--text-muted);font-size:11px}
+.thalamus.inbox .lz-segtxt{display:grid;gap:3px;padding:7px 9px;border-radius:10px;font-size:11.5px;line-height:1.4;color:var(--text-muted);
+  border:1px dashed color-mix(in srgb,var(--warning) 45%,transparent);background:color-mix(in srgb,var(--warning) 5%,transparent);
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.thalamus.inbox .lz-segtxt-t{display:block;font-size:10px;font-weight:800;color:var(--warning)}

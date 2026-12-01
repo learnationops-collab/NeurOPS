@@ -143,8 +143,9 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
                 {cajas.map((c) => {
                     const p = pos[c.id] || { x: xDe[c.col], y: c.fila * 300 };
                     const clase = `lz-caja${sel === c.id ? ' lz-sel' : ''}${apagada(c) ? ' lz-apag' : ''}`;
-                    const suyos = c.tipo === 'bot' ? [c.nodo.id, ...(c.nodo.variantes || []).map((v) => v.nodo.id), c.nodo.condicion?.id]
-                        .filter(Boolean).flatMap((n) => problemas[n] || []) : [];
+                    const suyos = c.tipo === 'bot' ? [...new Set([c.nodo, ...(c.nodo.variantes || []).map((v) => v.nodo)]
+                        .flatMap((n) => [n.id, ...(n.seguimientos || []).map((x) => x.nodo.id)]).concat(c.nodo.condicion?.id || []))]
+                        .flatMap((n) => problemas[n] || []) : [];
                     return (
                         <div key={c.id} data-caja={c.id} className={clase} style={{ left: p.x, top: p.y, '--c': COLOR[c.tipo] }}
                             onClick={(e) => { e.stopPropagation(); onElegir(c.id, 'caja'); }}>
