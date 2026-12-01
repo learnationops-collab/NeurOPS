@@ -8,6 +8,7 @@ import { inboxApi } from '../../api';
 import EditorEtapa from '../../guia/EditorEtapa';
 import PreviaGuia from '../../guia/PreviaGuia';
 import EditorSeguimientos from '../EditorSeguimientos';
+import { AGENDA, EditorAgenda } from './Agenda';
 import { CajaBot } from './Cajas';
 
 function Disparador({ campanas, prueba, puede, onCampanas }) {
@@ -62,18 +63,21 @@ function Disparador({ campanas, prueba, puede, onCampanas }) {
 }
 
 export default function Inspector({ sel, modelo, embudo, borrador, publicado, guia, puede, flujo, campanas, prueba,
-    onEtapa, onCopiar, onProponer, onAbrirFlujo, onTextos, onCampanas, onCerrar }) {
+    onEtapa, onCopiar, onProponer, onAbrirFlujo, onTextos, onCampanas, onCerrar, onRecargar }) {
     const caja = modelo.cajas.find((c) => c.id === sel.id);
     if (!caja) return null;
     let titulo, tipo, cuerpo;
     if (caja.tipo === 'disparador') {
         [tipo, titulo] = ['Cuando…', 'Entra un mensaje'];
         cuerpo = <Disparador campanas={campanas} prueba={prueba} puede={puede} onCampanas={onCampanas} />;
+    } else if (caja.tipo === 'agenda') {
+        [tipo, titulo] = ['Automático · Agenda', AGENDA[caja.agenda].titulo];
+        cuerpo = <EditorAgenda key={caja.agenda} tipo={caja.agenda} agenda={embudo.agenda} puede={puede} onGuardado={onRecargar} />;
     } else if (caja.tipo === 'bot') {
         [tipo, titulo] = ['Lo manda el bot', caja.nodo.nombre || 'Paso del bot'];
         cuerpo = (
             <div className="lz-insp-grid">
-                <div className="lz-caja lz-caja--plana"><CajaBot id={`insp:${caja.id}`} nodo={caja.nodo} metrica={flujo?.metricas?.nodos?.[caja.nodo.id]} principal={new Set()} /></div>
+                <div className="lz-caja lz-caja--plana"><CajaBot id={`insp:${caja.id}`} nodo={caja.nodo} metricas={flujo?.metricas?.nodos} principal={new Set()} /></div>
                 <div className="lz-insp-fila">
                     <Button icon={<FileText />} onClick={onTextos}>Editar textos</Button>
                     <Button icon={<Network />} onClick={() => onAbrirFlujo(caja.nodo.id)}>{puede ? 'Abrir el flujo' : 'Proponer un cambio'}</Button>

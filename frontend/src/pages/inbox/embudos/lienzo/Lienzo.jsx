@@ -3,11 +3,13 @@
 // dibujan, se miden y después se acomodan las filas y se tiran los cables (cada salida tiene su `data-port`).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { TRAMOS_EMBUDO } from '../useEmbudos';
-import { CajaBot, CajaDisparador, CajaSetter } from './Cajas';
+import { Plus } from 'lucide-react';
+import { CajaAgenda } from './Agenda';
+import { CajaBot, CajaDisparador, CajaSetter, MarcaAvisos } from './Cajas';
 import { RESALTAR, columnasVisibles } from './modelo';
 
 const ANCHO = 290, PASO = 350, ARRIBA = 60, ENTRE = 36;
-const COLOR = { bot: 'var(--info)', setter: '#7D63E6', disparador: 'var(--success)' };
+const COLOR = { bot: 'var(--info)', setter: '#7D63E6', disparador: 'var(--success)', agenda: 'var(--warning)' };
 const colorTramo = (t) => TRAMOS_EMBUDO[t]?.color || 'var(--error)';
 
 function camino([x1, y1], [x2, y2], misma) {
@@ -16,10 +18,12 @@ function camino([x1, y1], [x2, y2], misma) {
     return `M${x1},${y1} H${x1 + 14} V${y2 - 16} H${x2 + ANCHO / 2} V${y2}`;
 }
 
-export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onElegir, onVerGrupo, flujo, palabras, prueba, prendidos }) {
+export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onElegir, onVerGrupo, flujo, palabras, prueba, prendidos,
+    problemas = {}, flujosEmbudo = 1, onAgregarEtapa, agenda }) {
     const mundo = useRef(null);
     const marco = useRef(null);
     const [vista, setVista] = useState({ x: 24, y: 96, z: 0.85 });
+    const encuadrado = useRef(false);
     const [pos, setPos] = useState({});
     const [cables, setCables] = useState([]);
     const arrastre = useRef(null);
@@ -44,6 +48,13 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
             abajo[c.col] = y + alto(c.id) + ENTRE;
         });
         if (JSON.stringify(nuevo) !== JSON.stringify(pos)) { setPos(nuevo); return; }
+        // Al abrir, que entre todo el ancho del embudo (sin achicar tanto que no se lea).
+        if (!encuadrado.current && marco.current && visibles.length) {
+            encuadrado.current = true;
+            const ancho = visibles.length * PASO + (onAgregarEtapa ? PASO : 0);
+            const z = Math.min(0.9, Math.max(0.5, (marco.current.clientWidth - 48) / ancho));
+            setVista({ x: 24, y: 96 * z + 12, z });
+        }
         const lista = [];
         modelo.cables.forEach(([a, s, b, tipo]) => {
             const pa = pos[a], pb = pos[b];
@@ -59,8 +70,9 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
     });
 
     const bandas = grupos.map((g) => {
-        const xs = visibles.filter((c) => c.grupo === g.id).map((c) => xDe[c.i]);
-        return xs.length ? { ...g, x: Math.min(...xs), w: Math.max(...xs) - Math.min(...xs) + ANCHO } : null;
+        const cols = visibles.filter((c) => c.grupo === g.id);
+        const xs = cols.map((c) => xDe[c.i]);
+        return xs.length ? { ...g, propia: cols.some((c) => c.bot), x: Math.min(...xs), w: Math.max(...xs) - Math.min(...xs) + ANCHO } : null;
     }).filter(Boolean);
     const maxY = Math.max(400, ...cajas.map((c) => (pos[c.id]?.y || 0) + 300));
 
@@ -102,6 +114,9 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
                     <button key={g.id} type="button" className="lz-banda" style={{ left: g.x - 16, width: g.w + 32 }}
                         onClick={() => onVerGrupo(verGrupo === g.id ? null : g.id)} data-tip={verGrupo === g.id ? 'Ver todo el embudo' : `Ver solo ${g.nombre}`}>
                         <b>{g.nombre}</b><span>{g.fases.length} etapa{g.fases.length === 1 ? '' : 's'}</span>
+                        {g.propia
+                            ? <span className="lz-comp lz-comp--propia">Propia de este flujo</span>
+                            : flujosEmbudo > 1 && <span className="lz-comp" data-tip={`Compartida|La usan los ${flujosEmbudo} flujos del embudo: un cambio acá les llega a todos.`}>Compartida · {flujosEmbudo} flujos</span>}
                     </button>
                 ))}
                 {visibles.map((c) => (
@@ -112,6 +127,11 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
                         </div>
                     </div>
                 ))}
+                {onAgregarEtapa && !verGrupo && (
+                    <button type="button" className="lz-colnueva" style={{ left: visibles.length * PASO }} onClick={(e) => { e.stopPropagation(); onAgregarEtapa(); }}>
+                        <Plus size={15} />Agregar etapa
+                    </button>
+                )}
                 <svg className="lz-cables" width="1" height="1">
                     {cables.map((k) => {
                         const cerca = sel && (sel === k.a || sel === k.b);
@@ -122,15 +142,19 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
                 {cajas.map((c) => {
                     const p = pos[c.id] || { x: xDe[c.col], y: c.fila * 300 };
                     const clase = `lz-caja${sel === c.id ? ' lz-sel' : ''}${apagada(c) ? ' lz-apag' : ''}`;
+                    const suyos = c.tipo === 'bot' ? [c.nodo.id, ...(c.nodo.variantes || []).map((v) => v.nodo.id), c.nodo.condicion?.id]
+                        .filter(Boolean).flatMap((n) => problemas[n] || []) : [];
                     return (
                         <div key={c.id} data-caja={c.id} className={clase} style={{ left: p.x, top: p.y, '--c': COLOR[c.tipo] }}
                             onClick={(e) => { e.stopPropagation(); onElegir(c.id, 'caja'); }}>
+                            <MarcaAvisos problemas={suyos} />
                             {c.tipo === 'disparador' && <CajaDisparador id={c.id} palabras={palabras} prueba={prueba} entradas={flujo?.metricas?.entradas} />}
                             {c.tipo === 'bot' && (
-                                <CajaBot id={c.id} nodo={c.nodo} metrica={flujo?.metricas?.nodos?.[c.nodo.id]}
+                                <CajaBot id={c.id} nodo={c.nodo} metricas={flujo?.metricas?.nodos}
                                     principal={new Set(modelo.cables.filter(([a, , , t]) => a === c.id && t === 'eje').map(([, s]) => s))}
                                     terminal={modelo.cables.some(([a, s]) => a === c.id && s === '_fin')} />
                             )}
+                            {c.tipo === 'agenda' && agenda && <CajaAgenda id={c.id} tipo={c.agenda} agenda={agenda} />}
                             {c.tipo === 'setter' && (
                                 <CajaSetter id={c.id} etapa={c.etapa} titulo={modelo.nombre[c.fase]} salida={c.salida} prendidos={prendidos}
                                     conSiguiente={modelo.cables.some(([a, s]) => a === c.id && s === 'sig')} onElegir={onElegir} />

@@ -151,6 +151,13 @@ def mandar_seguimientos(momento=None, transporte=None):
     except Exception:  # una cadencia rota no puede frenar el resto del reloj
         db.session.rollback()
         logger.exception('[MOTOR IG] Falló la vuelta de las cadencias')
+    if transporte is None:  # lo automático de Agenda (ADR-W313) mira agendas reales: no corre en las simulaciones
+        try:
+            from app.automatizaciones import agenda_auto
+            enviados += agenda_auto.mandar(motor)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta de Agenda')
     return enviados
 
 

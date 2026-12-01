@@ -225,12 +225,12 @@ export default function Embudos() {
                 <div className={`lz-zona${sel ? ' lz-zona--insp' : ''}`}>
                     <Lienzo modelo={modelo} grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} sel={sel?.id} onElegir={elegirCaja}
                         onVerGrupo={setVerGrupo} flujo={lz.flujo} palabras={lz.palabras} prueba={lz.prueba} prendidos={embudo.seguimientos_activos}
-                        problemas={lz.problemas} flujosEmbudo={lz.flujos.length} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} />
+                        problemas={lz.problemas} flujosEmbudo={lz.flujos.length} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} agenda={embudo.agenda} />
                     {sel && (
                         <Inspector sel={sel} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
                             flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
                             onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
-                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} />
+                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} onRecargar={cargar} />
                     )}
                 </div>
             )}

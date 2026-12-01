@@ -1,16 +1,10 @@
-// «Publicar» del lienzo (ADR-W299): antes de publicar, la revisión del flujo (`GET /flujos/<id>/revision`) y lo que
+// «Publicar» del lienzo (ADR-W299): antes de publicar, la revisión del flujo (`GET /flujos/<id>/revision`, la carga useLienzo) y lo que
 // cambió en la Guía. Un error frena; un aviso se puede publicar igual. Tocar un problema lleva a su caja.
-import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { Button, Modal, ModalHeader, Skeleton, SkeletonPanel } from '../../../../components/standard';
-import { inboxApi } from '../../api';
 
-export default function Revision({ flujo, sucias, nombre, publicando, onPublicar, onDescartar, onIr, onAbrirFlujo, onCerrar }) {
-    const [chequeos, setChequeos] = useState(null);
-    useEffect(() => {
-        if (!flujo) { setChequeos([]); return; }
-        inboxApi.revisionFlujo(flujo.id).then((d) => setChequeos(d.chequeos), () => setChequeos([]));
-    }, [flujo]);
+export default function Revision({ flujo, chequeos: cargados, sucias, nombre, publicando, onPublicar, onDescartar, onIr, onAbrirFlujo, onCerrar }) {
+    const chequeos = flujo ? cargados : [];
     const errores = (chequeos || []).flatMap((c) => c.problemas).filter((p) => p.nivel === 'error').length;
     const fases = [...sucias].filter((f) => f !== 'quien');
     return (

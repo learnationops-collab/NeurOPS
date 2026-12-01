@@ -20,3 +20,7 @@
 
 ### 01/12/2026 · Embudos: el marco del lienzo como el mockup (ADR-W299)
 - El lienzo llega hasta el dock sin taparse, la barra queda en una fila y «Publicar» muestra cuántos avisos tiene el flujo; el historial marca las propuestas pendientes. Botón de pantalla completa (Esc sale) que tapa la cabecera y el dock, como el mockup ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [embudos.css](../../frontend/src/pages/inbox/embudos/embudos.css)).
+
+### 01/12/2026 · Embudos: lienzo como el mockup y Agenda automática (ADR-W313)
+- Las cajas casi iguales del bot se ven como una con pestañas (el saludo de cada setter, la clase de cada síntoma), cada columna tiene título, «Si no contesta» va al pie, las variables se resaltan, cada caja marca sus avisos y al final está «+ Agregar etapa» ([lienzo/](../../frontend/src/pages/inbox/embudos/lienzo/)).
+- Agenda automática en Conversión: «Agendó» por Instagram, recordatorios 24 h y 1 h por WhatsApp y «No vino» con el link para reagendar. Corre en el reloj del motor, arranca apagada y se configura desde las cajas de Agenda del lienzo ([agenda_auto.py](../../app/automatizaciones/agenda_auto.py), migración `a7c9e1f3b5d2`).

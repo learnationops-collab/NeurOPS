@@ -2815,3 +2815,20 @@
   - «Elegir», al lado del título, muestra todas las características posibles con un ojo en cada fila: se tocan varias seguidas para ocultarlas o mostrarlas, y «Listo» cierra. Ahí mismo, «Ocultar vacías» apaga o prende lo de esconder las vacías (queda guardado).
 - **Qué se pierde:** en un creativo nuevo casi todo arranca escondido; para poner Campaña o Funnel hay que tocar «Ver vacías».
 - **Consecuencias:** sin migración. La preferencia vive en `prefs.ocultarVacias`.
+
+## ADR-W313 · Embudos: el lienzo como el mockup (variantes en una caja, títulos por columna, avisos por caja) y Agenda automática
+- **Fecha:** 2026-12-01 · **Subsistema:** Inbox › Embudos (`frontend/src/pages/inbox/embudos/lienzo/`, `app/automatizaciones/agenda_auto.py`). Implementa lo que quedaba de ADR-W299 salvo canales por flujo, respuesta pública editable y Learnito.
+- **Contexto:** el lienzo publicado no se parecía al mockup: dibujaba el flujo nodo por nodo (una condición «Saludo según setter» y dos cajas casi iguales), las sub-columnas del bot no tenían título, «Si no contesta» era una salida más y la macroetapa Agenda no tenía nada automático: el setter mandaba /agendo a mano y nadie le recordaba la llamada al lead.
+- **Decisión:**
+  - Variantes: las cajas parecidas (mismo tipo y mismas salidas) a las que solo se llega desde el mismo paso se ven como una caja con pestañas. Si el paso es una condición de dos ramas, la condición desaparece del dibujo (pestañas «Paula / Resto»). Solo cambia el dibujo: el grafo guardado no se toca y el editor del flujo sigue igual (`variantes.js`).
+  - Cada columna tiene título y detalle («Bot · Perfil», «2 caminos», «Setter · Dolor · 5 pasos»); la banda dice «Compartida · N flujos» (etapas del setter, comunes a los flujos del embudo) o «Propia de este flujo» (donde está el bot).
+  - «Si no contesta» del bot va al pie de la caja, con su tiempo; las variables se resaltan; cada caja lleva ⚠ con los problemas de la revisión (cargada una vez en `useLienzo`); al final del lienzo, «+ Agregar etapa» abre los Ajustes; al abrir, el lienzo se encuadra al ancho del embudo.
+  - Agenda automática (Conversión): `aut_embudos.agenda` guarda la configuración y `aut_agenda_envios` lo que salió, una vez por llamada y tipo. El reloj del motor mira las agendas de Thalamus cada vuelta (no hay ganchos en agendas_v2):
+    - «Agendó»: el bot le escribe por Instagram (era /agendo) y pasa la conversación a Confirmación.
+    - Recordatorios 24 h y 1 h antes: por WhatsApp con plantilla aprobada (`{{1}}` nombre, `{{2}}` hora o link de la llamada).
+    - «No vino» cuando el closer marca No Show: por Instagram con el link para reagendar, o por plantilla de WhatsApp si la ventana está cerrada.
+    - Cancelada o reagendada, la llamada no recibe más recordatorios y la nueva trae los suyos.
+    - La conversación se encuentra por la que ya tiene la agenda o por el usuario de Instagram del formulario.
+  - Apagada por defecto. Al prenderla, solo cuentan las agendas creadas desde ese momento (el candado de los seguimientos). Se configura tocando las cajas de Agenda del lienzo.
+- **Qué se pierde:** las variantes no se editan desde la caja agrupada (cada pestaña abre su paso en el flujo). Sin la conversación de Instagram o con la ventana de 24 h cerrada, «Agendó» no sale y queda anotado como «sin enviar». Los recordatorios necesitan dos plantillas nuevas aprobadas en Meta (`recordatorio_llamada_24h`, `recordatorio_llamada_1h`); hasta entonces quedan como «sin enviar».
+- **Consecuencias:** migración `a7c9e1f3b5d2` (columna `aut_embudos.agenda` y tabla `aut_agenda_envios`). Los eventos «Canceló» y «Reprogramó» con mensaje propio quedan para después.

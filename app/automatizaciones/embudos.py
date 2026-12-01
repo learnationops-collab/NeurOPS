@@ -293,6 +293,16 @@ def actualizar(embudo, datos, puede_activar):
         if prender and not embudo.seguimientos_activos:
             embudo.seguimientos_desde = ahora()  # el candado: solo las conversaciones que empiecen desde ahora
         embudo.seguimientos_activos = prender
+    if 'agenda' in datos:
+        if not es_conversion(embudo):
+            raise EmbudoInvalido('Lo automático de Agenda es del embudo Conversión')
+        if not puede_activar:
+            raise PermissionError('Lo automático de Agenda lo cambia la dirección comercial')
+        from app.automatizaciones import agenda_auto
+        try:
+            embudo.agenda = agenda_auto.validar(datos['agenda'], embudo.agenda)
+        except agenda_auto.AgendaInvalida as error:
+            raise EmbudoInvalido(str(error))
 
 
 def resumen(embudo, leads=None):
@@ -301,4 +311,11 @@ def resumen(embudo, leads=None):
             'variables': embudo.variables or {},
             'seguimientos_activos': bool(embudo.seguimientos_activos),
             'seguimientos_desde': embudo.seguimientos_desde.isoformat() + 'Z' if embudo.seguimientos_desde else None,
-            'leads': leads}
+            'leads': leads, 'agenda': _agenda(embudo)}
+
+
+def _agenda(embudo):
+    if not es_conversion(embudo):
+        return None
+    from app.automatizaciones import agenda_auto
+    return agenda_auto.resumen(embudo)
