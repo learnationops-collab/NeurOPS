@@ -14,3 +14,6 @@
 
 ### 01/12/2026 · Marketing: botón «Nuevo» en Copywriting
 - En Producción › Copywriting hay un botón «Nuevo» al lado del engranaje y la tecla N crea un guion nuevo; antes solo existía el atajo escondido Ctrl+C sin texto marcado ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: características vacías escondidas y «Elegir» (ADR-W312)
+- En el panel Características del creativo, las vacías se esconden solas y «Elegir» deja ocultar o mostrar varias de una vez ([pagina.html](../../app/marketing_app/pagina.html)).

@@ -2806,3 +2806,12 @@
   - Todas las ventanas (hoja del creativo, pop-ups, Publicar, laterales) se acortan `--docks` (88 px) y quedan centradas en lo que sobra.
 - **Qué se pierde:** la retención por pieza es una estimación: supone que el video avanza parejo con las palabras del guion (no mide pausas ni cortes de edición). Las ventanas tienen 88 px menos de alto.
 - **Consecuencias:** sin migración.
+
+## ADR-W312 · Marketing: las características vacías se esconden solas y «Elegir» oculta varias de una vez
+- **Fecha:** 2026-12-01 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, panel Características del creativo)
+- **Contexto:** el panel mostraba todas las características usadas alguna vez, aunque en ese creativo estuvieran vacías, y para ocultar había que ir una por una desde el nombre.
+- **Decisión:**
+  - Por defecto, una característica sin valor (incluidas Campaña, Funnel, Editor, Idea, Entrega y Publicar) no se muestra. Abajo, «Ver N vacías · M ocultas» las trae; «Esconder» las vuelve a guardar.
+  - «Elegir», al lado del título, muestra todas las características posibles con un ojo en cada fila: se tocan varias seguidas para ocultarlas o mostrarlas, y «Listo» cierra. Ahí mismo, «Ocultar vacías» apaga o prende lo de esconder las vacías (queda guardado).
+- **Qué se pierde:** en un creativo nuevo casi todo arranca escondido; para poner Campaña o Funnel hay que tocar «Ver vacías».
+- **Consecuencias:** sin migración. La preferencia vive en `prefs.ocultarVacias`.
