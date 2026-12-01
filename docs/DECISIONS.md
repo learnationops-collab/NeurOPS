@@ -2786,3 +2786,12 @@
 - **Decisión:** (1) tercera opción «Aceptó, paga después» (`cierre = 'paga_despues'`): pide la fecha de pago (obligatoria), aviso por WhatsApp y qué acordaron; guarda Show up con oferta presentada, sin venta y con seguimiento `tomada` a esa fecha («Aceptó · paga el 5 dic»). El backend no la toma por «No cerró» (`_no_cerro`), así que no exige objeción; Discord dice «Aceptó · paga después». El pago se registra desde el seguimiento con «Cerró la venta». (2) El botón de Confirmación pasa a «Eliminar esta agenda», va por `eliminar_agenda` (si quedan otras, la ficha sigue en la más reciente) y su aviso dice qué se queda. La papelera de la cabecera sigue borrando el lead entero.
 - **Qué se pierde:** nada. Hasta que pague, la llamada cuenta en «No cerradas» (show up sin venta) sin objeción registrada.
 - **Consecuencias:** sin migración. La Momentum no cambia (tiene su propio «¿Hace el upsell?»).
+
+## ADR-W310 · Marketing: el ojo va en el creativo y abre el guion entero con las cifras de cada pieza (corrige ADR-W305)
+- **Fecha:** 2026-12-01 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo, Escalado y Apagado)
+- **Contexto:** el ojo estaba en cada anuncio, que es una combinación de hook y CTA del mismo creativo. Mario quiere abrir el creativo completo.
+- **Decisión:**
+  - Dentro del conjunto, los anuncios se agrupan por creativo. Si el conjunto tiene uno solo, el ojo va en la fila del conjunto; con varios, cada creativo es una fila desplegable con su ojo y sus anuncios abajo. Las filas de anuncio ya no se abren.
+  - El ojo abre el guion entero: todos los hooks, los bodies con las variantes de cada hook y todas las CTAs de cada tramo. Al lado de cada hook y cada CTA van el gasto, los resultados y el costo por resultado de los anuncios de ese conjunto que la usan; la más barata lleva «Gana». Se copia por pieza o entero, y el lápiz abre el creativo para editar.
+- **Qué se pierde:** la pestaña «Texto en Meta» (el texto publicado por anuncio).
+- **Consecuencias:** sin migración ni cambios en el servidor.
