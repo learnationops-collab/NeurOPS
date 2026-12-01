@@ -17,3 +17,6 @@
 
 ### 01/12/2026 · Marketing: características vacías escondidas y «Elegir» (ADR-W312)
 - En el panel Características del creativo, las vacías se esconden solas y «Elegir» deja ocultar o mostrar varias de una vez ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Embudos: el marco del lienzo como el mockup (ADR-W299)
+- El lienzo llega hasta el dock sin taparse, la barra queda en una fila y «Publicar» muestra cuántos avisos tiene el flujo; el historial marca las propuestas pendientes. Botón de pantalla completa (Esc sale) que tapa la cabecera y el dock, como el mockup ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [embudos.css](../../frontend/src/pages/inbox/embudos/embudos.css)).

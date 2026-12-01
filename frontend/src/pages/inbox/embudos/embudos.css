@@ -24,6 +24,24 @@
 .thalamus.inbox .em-salida{padding:6px 10px;border-radius:10px;border:1px dashed var(--border-main);background:transparent;color:var(--text-muted);
   font-size:12px;font-weight:700;text-align:left;cursor:pointer}
 
+/* Marco del lienzo (ADR-W299/W301): una barra y el lienzo hasta el dock; en pantalla completa, como el mockup. */
+.thalamus.inbox .em--lienzo{gap:var(--s2)}
+.thalamus.inbox .em--lienzo .lz-zona{height:max(460px,calc(var(--inbox-alto) - 44px))}
+.thalamus.inbox .em-ib{position:relative;display:inline-flex}
+.thalamus.inbox .em-nb{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;display:grid;place-items:center;
+  font-style:normal;font-size:10px;font-weight:900;background:var(--warning);color:var(--on-state);pointer-events:none}
+.thalamus.inbox .em-publicar.ui-btn{gap:6px}
+.thalamus.inbox .em-alerta{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:99px;font-size:10.5px;font-weight:900;
+  background:var(--warning);color:var(--on-state)}
+.thalamus.inbox .em-alerta--err{background:var(--error)}
+.thalamus.inbox .em-alerta svg{width:11px;height:11px}
+.thalamus.inbox .em-marca{font-size:15px;white-space:nowrap}
+.thalamus.inbox .em-sep{color:var(--text-muted)}
+.thalamus.inbox .em.em--pantalla{position:fixed;inset:0;z-index:65;max-width:none;margin:0;gap:0;grid-template-rows:56px minmax(0,1fr);background:var(--page-base)}
+.thalamus.inbox .em--pantalla .em-barra{padding:0 14px;border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
+.thalamus.inbox .em--pantalla .lz-zona{height:auto;min-height:0}
+.thalamus.inbox .em--pantalla .lz-zona--insp{gap:0}
+
 /* Fase */
 .thalamus.inbox .em-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s3);align-items:start}
 .thalamus.inbox .em-centro{display:grid;gap:var(--s4,20px)}
