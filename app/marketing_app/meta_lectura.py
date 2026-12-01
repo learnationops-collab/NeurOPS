@@ -24,6 +24,10 @@ METRICAS_DIRECTAS = {'impressions': 'impressions', 'clicks': 'clicks', 'reach': 
 ACCIONES = {'link_click': 'link_click', 'landing_page_view': 'landing_page_view', 'lead': 'lead',
             'post_engagement': 'post_engagement', 'page_engagement': 'page_engagement',
             'video_view': 'video_view', 'omni_purchase': 'omni_purchase', 'comment': 'comment', 'like': 'like'}
+# Métricas de video: Graph las da como lista de acciones [{action_type: 'video_view', value}].
+VIDEO = {'video_play_actions', 'video_continuous_2_sec_watched_actions', 'video_p25_watched_actions',
+         'video_p50_watched_actions', 'video_p75_watched_actions', 'video_p95_watched_actions',
+         'video_p100_watched_actions', 'video_thruplay_watched_actions', 'video_avg_time_watched_actions'}
 NIVELES = {'campaign': 'campaigns', 'adset': 'adsets', 'ad_set': 'adsets', 'ad': 'ads'}
 POR_DEFECTO = ['id', 'name', 'amount_spent', 'status', 'effective_status']
 
@@ -91,7 +95,7 @@ def _ventana(inp):
 
 
 def _es_metrica(c):
-    return c == 'amount_spent' or c in METRICAS_DIRECTAS or c in ACCIONES or c.startswith('actions:')
+    return c == 'amount_spent' or c in METRICAS_DIRECTAS or c in ACCIONES or c in VIDEO or c.startswith('actions:')
 
 
 def _campos_graph(pedidos, inp):
@@ -103,7 +107,8 @@ def _campos_graph(pedidos, inp):
             graph.add(EXPANDIDOS[c])
     if any(_es_metrica(c) for c in pedidos):
         graph.add('insights.' + _ventana(inp) + '{spend,account_currency,impressions,clicks,reach,frequency,cpm,cpc,'
-                  'ctr,unique_inline_link_clicks,actions}')
+                  'ctr,unique_inline_link_clicks,actions'
+                  + ''.join(',' + v for v in sorted(VIDEO) if v in pedidos) + '}')
     return ','.join(sorted(graph))
 
 
@@ -132,6 +137,9 @@ def _entidad(f, pedidos):
             out[c] = ins.get(METRICAS_DIRECTAS[c]) if ins else None
         elif c in ACCIONES:
             out[c] = _accion(ins, ACCIONES[c]) if ins else None
+        elif c in VIDEO:
+            lista = ins.get(c) if ins else None
+            out[c] = str(lista[0].get('value')) if isinstance(lista, list) and lista else None
         elif c.startswith('actions:'):
             out[c] = _accion(ins, c.split(':', 1)[1]) if ins else None
         else:
