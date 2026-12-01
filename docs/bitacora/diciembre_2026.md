@@ -71,3 +71,7 @@
 ### 01/12/2026 · Marketing: panel del creativo más corto
 - Arriba del panel, «Pasar a…» (o Grabar) y la duración van en una sola fila; la duración quedó chica (tiempo, aviso del minuto y barra) y al tocarla abre la combinación y el ritmo debajo ([pagina.html](../../app/marketing_app/pagina.html)).
 - «Ver vacías · ocultas» y «+ Característica» pasaron a ser dos íconos en la línea del título, al lado de «Elegir».
+
+### 01/12/2026 · Marketing: la hoja no salta arriba y copiar avisa en el botón
+- Cualquier botón de la hoja del creativo (elegir para copiar, copiar, características) la redibuja sin moverla: el panel de la derecha y las columnas quedan donde estaban ([pagina.html](../../app/marketing_app/pagina.html)).
+- Al copiar lo elegido, el botón se pone verde con «Copiadas N» y todo queda desmarcado; ya no sale el aviso abajo a la derecha.
