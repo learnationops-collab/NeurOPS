@@ -43,6 +43,8 @@ export function useLienzo(embudo) {
     const palabras = useMemo(() => propias.flatMap((c) => c.palabras.map((texto) => ({ texto, campana: c.nombre }))), [propias]);
     const prueba = useMemo(() => (flujo?.grafo?.disparadores || []).flatMap((d) => d.palabras || []), [flujo]);
     const elegir = (id) => { setElegido(id); guardar(id); };
-    return { flujos: delEmbudo, cargando: flujos === null, actual, flujo: flujo && actual && flujo.id === actual.id ? flujo : null,
+    const todos = useMemo(() => (flujos || []).filter((f) => f.estado !== 'borrador')
+        .sort((a, b) => (b.metricas?.entradas || 0) - (a.metricas?.entradas || 0)), [flujos]);
+    return { flujos: delEmbudo, todos, cargando: flujos === null, actual, flujo: flujo && actual && flujo.id === actual.id ? flujo : null,
         campanas: propias, palabras, prueba, elegir, cargarFlujo, cargarCampanas, chequeos, problemas };
 }

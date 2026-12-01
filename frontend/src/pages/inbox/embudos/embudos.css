@@ -51,6 +51,7 @@
 .thalamus.inbox .em--lienzo .em-barra .em-ib-on{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,transparent);
   background:color-mix(in srgb,var(--success) 10%,var(--bg-element))}
 .thalamus.inbox .em--pantalla .lz{border-radius:0;border:0}
+.thalamus.inbox:has(.em--pantalla) .dock{z-index:66}
 .thalamus.inbox .lz-vista-q{margin-left:auto;padding-left:12px;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap}
 .thalamus.inbox .lz-vista-b .lz-vista-q{margin-left:0;padding-left:0}
 .thalamus.inbox .lz-vista-pop .lz-vista-suave{color:var(--text-muted);border-top:1px solid var(--border-subtle);border-radius:0 0 9px 9px;margin-top:4px}

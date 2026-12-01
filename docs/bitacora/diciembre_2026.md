@@ -37,3 +37,4 @@
 - En el chat, esas respuestas dicen «⚡ Al instante · sin IA» y traen «Analizar con IA» para seguir con el cerebro, que recibe lo que mostró Work como contexto. El menú «/» muestra todo lo que sabe hacer ([LearnitoChat.jsx](../../frontend/src/pages/copiloto/LearnitoChat.jsx)).
 - Cada pregunta queda en la tabla nueva `learnito_motor_turnos` para medir cuánto se resuelve sin modelo.
 
+- El lienzo queda siempre en pantalla completa con el dock encima (sin botón de achicar). Embudo y flujo se eligen en un solo desplegable: los flujos agrupados por embudo. Eventos especiales y Learnito están en la barra como en el mockup, todavía sin función.
