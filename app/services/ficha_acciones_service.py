@@ -281,6 +281,15 @@ DESCARTES = ('Lead Perdido', 'No Lead')
 ESTADO_DEL_ARBOL = {'no_asistio': 'No Show', 'cancelo': 'Cancelado', 'reagenda': 'Reagendado'}
 
 
+# «Aceptó, paga después» (01/12/2026): ni venta ni «No cerró»; queda en seguimiento a la fecha de pago.
+PAGA_DESPUES = 'paga_despues'
+
+
+def paga_despues(datos):
+    respuestas = datos.get('respuestas') if isinstance(datos.get('respuestas'), dict) else {}
+    return PAGA_DESPUES in (datos.get('cierre'), respuestas.get('cierre'))
+
+
 def _no_cerro(datos, deck):
     """¿Es el reporte de una llamada en la que se presento la oferta y no se cerro?
 
@@ -288,7 +297,7 @@ def _no_cerro(datos, deck):
     que el lead asistio: por esta ruta no viaja ninguna venta —«Sí, cerró» va por la de venta—, asi
     que asistio + oferta presentada es siempre «No cerró», lo diga o no el pedido.
     """
-    if datos.get('resultado') != 'asistio':
+    if datos.get('resultado') != 'asistio' or paga_despues(datos):
         return False
     respuestas = datos.get('respuestas') if isinstance(datos.get('respuestas'), dict) else {}
     return (datos.get('cierre') is False or respuestas.get('cierre') is False

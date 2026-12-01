@@ -98,6 +98,9 @@ export const MOTIVO_MINIMO = 10;
 // backend, que la rechaza si no llega.
 export const OBJECION_MINIMA = 10;
 
+// El valor de «Aceptó, paga después» en `cierre` (ni true ni false): el backend lo lee igual.
+export const PAGA_DESPUES = 'paga_despues';
+
 const si = { valor: true, label: 'Sí', tono: 'success' };
 const no = { valor: false, label: 'No', tono: 'error' };
 const texto = (campo, label, extra = {}) => ({ campo, label, tipo: 'texto', ...extra });
@@ -233,8 +236,28 @@ export const PREGUNTAS = [
   { // ← venta (2621)
     clave: 'cierre', hito: 'cierre', campo: 'cierre', tipo: 'opciones',
     enunciado: '¿Se cerró la venta?',
-    opciones: [{ ...si, label: 'Sí, cerró', sub: 'Registrar el pago' }, { ...no, label: 'No cerró' }],
+    opciones: [
+      { ...si, label: 'Sí, cerró', sub: 'Registrar el pago' },
+      // Jean Carlo (01/12/2026): aceptó, pero paga en otra fecha. No es venta ni «No cerró».
+      { valor: PAGA_DESPUES, label: 'Aceptó, paga después', sub: 'Queda en seguimiento hasta que pague', tono: 'info' },
+      { ...no, label: 'No cerró' },
+    ],
     cuando: (r) => r.offer_presented === true && !r.sigue,
+  },
+  { // «Aceptó, paga después»: la fecha de pago es la del seguimiento, sin objeción.
+    clave: 'paga_despues', hito: 'cierre', tipo: 'formulario', enunciado: '¿Cuándo paga?',
+    ayuda: 'Ese día te aparece en Seguimiento para registrar el pago.',
+    campos: [
+      {
+        campo: 'fecha_seguimiento', label: 'Fecha de pago', tipo: 'fecha', requerido: true,
+        falta: 'Elegí la fecha en que paga',
+        presets: [{ label: 'En 1 semana', dias: 7 }, { label: 'En 15 días', dias: 15 }],
+      },
+      { campo: 'followup_reminder_enabled', label: 'Avisarme por WhatsApp', tipo: 'booleano' },
+      { campo: 'followup_reminder_time', label: 'Hora del aviso', tipo: 'hora', junto: 'followup_reminder_enabled' },
+      { campo: 'notes', label: 'Qué acordaron (opcional)', tipo: 'parrafo' },
+    ],
+    cuando: (r) => r.cierre === PAGA_DESPUES,
   },
   { // Pedido de Kerwin (09/10/2026): un «No cerró» dice por qué, siempre. Queda como la objeción
     // de esta llamada y como nota en Comunicación (`objeciones_service` en el backend, que también
