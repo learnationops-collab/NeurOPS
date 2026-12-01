@@ -8493,6 +8493,32 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-f--0 .mx-tit{font-weight:600;color:var(--fg)}
 .mx-f--1 .mx-tit{color:var(--fg-2)}
 .mx-f--2 td{height:40px;font-size:12px}
+.mx-f--3 td{height:38px;font-size:12px}
+.mx-f--3 .mx-tit{color:var(--fg-3)}
+/* El ojo del creativo: visible siempre, se enciende al pasar. */
+.mx-ver{width:24px;height:24px;flex-shrink:0;margin-left:auto;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-3);
+  transition:background-color .15s ease,color .15s ease,transform .22s var(--spring)}
+.mx-ver svg{width:14px;height:14px}
+.mx-f:hover .mx-ver{color:var(--fg-2)}
+.mx-ver:hover{background:color-mix(in srgb,var(--brand) 18%,transparent);color:var(--brand) !important;transform:scale(1.1)}
+.mx-ver:active{transform:scale(.9)}
+/* Las cifras de cada pieza del guion. */
+.mxamod .cm-caja{width:min(720px,100%)}
+.mxa-grupo{display:flex;flex-direction:column;gap:8px}
+.mxa-grupo+.mxa-grupo{margin-top:6px}
+.mxa-b header{gap:8px}
+.mxa-b header .mxa-k{margin-right:auto}
+.mxa-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:500;color:var(--fg-2);
+  background:var(--mat-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mxa-chip s{text-decoration:none;color:var(--fg-3)}
+.mxa-chip b{font-weight:700;color:var(--fg)}
+.mxa-chip.is-nada{color:var(--fg-3);background:none;border:1px dashed var(--separator)}
+.mxa-gana{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:700;color:var(--success);
+  background:color-mix(in srgb,var(--success) 15%,transparent);animation:mxPop .45s var(--spring) both}
+.mxa-gana svg{width:12px;height:12px}
+.mxa-b.is-gana{border-color:color-mix(in srgb,var(--success) 45%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--success) 20%,transparent)}
+.mxa-b.is-sin{opacity:.6}
+.mxa-b.is-sin:hover{opacity:1}
 .mx-f--2 .mx-tit{color:var(--fg-2)}
 .mx-tog{width:20px;height:20px;flex-shrink:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
   color:var(--fg-3);transition:background-color .15s ease,color .15s ease}
@@ -8500,9 +8526,6 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-tog svg{width:12px;height:12px;transition:transform .28s var(--spring)}
 .mx-tog[data-abierta] svg{transform:rotate(90deg)}
 .mx-tog--vacio{pointer-events:none}
-/* El anuncio se abre para leer su texto: el ojo lo avisa. */
-.mx-tog--ver svg{width:13px;height:13px;opacity:.55;transition:opacity .15s ease,transform .24s var(--spring)}
-.mx-f--abre:hover .mx-tog--ver svg,.mx-f--abre:focus-visible .mx-tog--ver svg{opacity:1;transform:scale(1.12)}
 .mxamod .cm-caja{width:min(640px,100%);outline:none}
 .mxa-head{gap:10px}
 .mxa-nom{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -17891,6 +17914,18 @@ body.lado-open .head .pop{margin-left:auto}
         j.r.leads = j.ads.reduce(function (s, x) { return s + x.r.leads; }, 0);
         mxDer(j.r);
         j.ads.sort(function (x, y) { return y.r.gasto - x.r.gasto; });
+        var porCr = {};
+        j.creas = [];
+        j.ads.forEach(function (x) {
+          var cid = x.a.creativoId || '', k = porCr[cid];
+          if (!k) {
+            var cv = cid ? creativoById(cid) : null;
+            k = porCr[cid] = { cid: cid, nom: (cv && cv.nombre) || 'Sin creativo', ads: [], r: mxCero() };
+            j.creas.push(k);
+          }
+          k.ads.push(x); mxSumar(k.r, x.r); k.r.leads += x.r.leads;
+        });
+        j.creas.forEach(function (k) { mxDer(k.r); });
       });
       c.r.leads = c.conjOrden.reduce(function (s, j) { return s + j.r.leads; }, 0);
       c.conjOrden.sort(function (x, y) { return y.r.gasto - x.r.gasto; });
@@ -17984,16 +18019,15 @@ body.lado-open .head .pop{margin-left:auto}
     var t = e === 'ACTIVE' ? 'Activo en Meta' : e ? 'Meta: ' + e.toLowerCase().replace(/_/g, ' ') : 'Sin datos de Meta';
     return '<span class="mx-dot' + (e === 'ACTIVE' ? ' is-vivo' : '') + '" style="--c:' + c + '" title="' + esc(t) + '"></span>';
   }
-  function mxFila(cols, nivel, id, nom, r, cargando, i, extra, adId) {
+  function mxFila(cols, nivel, id, nom, r, cargando, i, extra, ver) {
     var abierta = id && MX.abiertas[id];
     var tog = id ? '<span class="mx-tog" aria-hidden="true"' + (abierta ? ' data-abierta="1"' : '') + '>' + ico('chevronR') + '</span>'
-      : adId ? '<span class="mx-tog mx-tog--ver" aria-hidden="true">' + ico('ojo') + '</span>'
       : '<span class="mx-tog mx-tog--vacio"></span>';
-    return '<tr class="mx-f mx-f--' + nivel + (id || adId ? ' mx-f--abre' : '') + '"' +
-      (id ? ' data-mxfila="' + esc(id) + '" tabindex="0" aria-expanded="' + !!abierta + '"' : '') +
-      (adId ? ' data-mxad="' + esc(adId) + '" tabindex="0" role="button" aria-label="' + esc('Ver el texto de ' + nom) + '"' : '') + ' style="--i:' + i + '">' +
+    var ojo = ver ? '<button type="button" class="mx-ver" data-mxver="' + esc(ver.j + '|' + ver.cid) + '" title="Ver el creativo completo" aria-label="' + esc('Ver el creativo ' + ver.nom) + '">' + ico('ojo') + '</button>' : '';
+    return '<tr class="mx-f mx-f--' + Math.min(nivel, 3) + (id ? ' mx-f--abre' : '') + '"' +
+      (id ? ' data-mxfila="' + esc(id) + '" tabindex="0" aria-expanded="' + !!abierta + '"' : '') + ' style="--i:' + i + '">' +
       '<td class="mx-nom"><div class="mx-n" style="--lv:' + nivel + '">' + tog + (extra || '') +
-      '<span class="mx-tit" title="' + esc(nom) + '">' + esc(nom) + '</span></div></td>' +
+      '<span class="mx-tit" title="' + esc(nom) + '">' + esc(nom) + '</span>' + ojo + '</div></td>' +
       mxCeldas(cols, r, cargando) + '</tr>';
   }
   function vistaMetricas() {
@@ -18004,9 +18038,18 @@ body.lado-open .head .pop{margin-left:auto}
       var h = mxFila(cols, 0, 'c:' + c.id, c.nom, c.r, cargando, i++, punto(c.metaId));
       if (!todo && !MX.abiertas['c:' + c.id]) return h;
       c.conjOrden.forEach(function (j) {
-        h += mxFila(cols, 1, 'j:' + j.id, j.nom, j.r, cargando, i++, punto(j.metaId));
+        /* Un solo creativo en el conjunto: el conjunto es el creativo y lleva
+           el ojo. Con varios, cada creativo es una fila con el suyo. */
+        var uno = j.creas.length === 1 && j.creas[0].cid ? j.creas[0] : null;
+        h += mxFila(cols, 1, 'j:' + j.id, j.nom, j.r, cargando, i++, punto(j.metaId), uno ? { j: j.id, cid: uno.cid, nom: uno.nom } : null);
         if (!todo && !MX.abiertas['j:' + j.id]) return;
-        j.ads.forEach(function (x) { h += mxFila(cols, 2, '', x.nom, x.r, cargando, i++, mxEstadoAd(dato ? x.est : ''), String(x.a.metaId)); });
+        function ads(lista, nv) { lista.forEach(function (x) { h += mxFila(cols, nv, '', x.nom, x.r, cargando, i++, mxEstadoAd(dato ? x.est : '')); }); }
+        if (j.creas.length < 2) { ads(j.ads, 2); return; }
+        j.creas.forEach(function (k) {
+          var kid = 'k:' + j.id + '/' + k.cid;
+          h += mxFila(cols, 2, kid, k.nom, k.r, cargando, i++, '', k.cid ? { j: j.id, cid: k.cid, nom: k.nom } : null);
+          if (todo || MX.abiertas[kid]) ads(k.ads, 3);
+        });
       });
       return h;
     }).join('');
@@ -18319,110 +18362,65 @@ body.lado-open .head .pop{margin-left:auto}
     if (MX.abiertas[id]) delete MX.abiertas[id]; else MX.abiertas[id] = 1;
     render();
   }
-  /* --- El anuncio abierto: su texto, tal como salió en Meta (30/11/2026) -----
-     Tocar un anuncio de la tabla abre lo que dice: texto principal, título,
-     descripción y botón, con sus cifras al lado para saber cuál gana. Se lee
-     del creativo en Meta (no de lo que se escribió acá: pudo cambiar después)
-     y se guarda mientras la página esté abierta. */
-  var MXA_CAMPOS = ['id', 'name', 'body', 'title', 'call_to_action_type', 'thumbnail_url', 'object_type', 'object_story_spec', 'asset_feed_spec'];
-  var MXA_BASICOS = ['id', 'name', 'body', 'title', 'call_to_action_type', 'thumbnail_url'];
-  var MXA_CTA = { MESSAGE_PAGE: 'Enviar mensaje', SEND_MESSAGE: 'Enviar mensaje', INSTAGRAM_MESSAGE: 'Enviar mensaje', WHATSAPP_MESSAGE: 'Enviar mensaje de WhatsApp',
-    LEARN_MORE: 'Más información', SIGN_UP: 'Registrarte', APPLY_NOW: 'Solicitar', SUBSCRIBE: 'Suscribirte', DOWNLOAD: 'Descargar',
-    GET_OFFER: 'Obtener oferta', CONTACT_US: 'Contactarnos', BOOK_NOW: 'Reservar', WATCH_MORE: 'Ver más', NO_BUTTON: 'Sin botón' };
-  var mxa = null, mxaEl = null, mxaCopys = {};
-  function mxaLeer(tool, input) {
-    var cuenta = (metaCfg().cuenta || {}).id;
-    if (!MX.conv) MX.conv = idAzar();
-    var inp = { ad_account_id: cuenta, client_conversation_id: MX.conv, advertiser_job: 'creative_insights_and_ideas' };
-    for (var k in input) inp[k] = input[k];
-    return usarMcp().then(function (mcp) {
-      if (!mcp) throw { code: 'not_granted', message: 'Esta vista no puede hablar con Meta. Volvé a iniciar sesión en Work.' };
-      if (!cuenta) throw { code: 'sin_cuenta', message: 'Falta elegir la cuenta publicitaria en Publicar.' };
-      return mcp.callTool(META_SRV, tool, inp, { cache: false });
-    }).then(function (res) { return metaDesarmar(res && res.payload); });
-  }
-  function mxaCreativo(crId, campos) {
-    return mxaLeer('ads_get_creatives', { creative_ids: [crId], fields: campos }).then(function (pl) {
-      var cr = metaLista(pl, function (c) { return c && typeof c === 'object' && c.id != null; })[0];
-      if (!cr) throw { code: 'sin_creativo', message: 'Meta no devolvió el creativo de este anuncio.' };
-      return cr;
-    });
-  }
-  function mxaTraer(adId) {
-    return mxaLeer('ads_get_ad_entities', { level: 'ad', object_ids: [adId], fields: ['id', 'name', 'creative_id'],
-      reporting_purpose: ['entity_lookup'], include_additional_context: false }).then(function (pl) {
-      var lista = pl && Array.isArray(pl.ad_entities) ? pl.ad_entities : metaLista(pl, function (x) { return x && typeof x === 'object' && x.id != null; });
-      var crId = (lista[0] || {}).creative_id;
-      if (!crId) throw { code: 'sin_creativo', message: 'Meta no dijo qué creativo usa este anuncio.' };
-      return mxaCreativo(String(crId), MXA_CAMPOS).catch(function () { return mxaCreativo(String(crId), MXA_BASICOS); });
-    }).then(mxaCopy);
-  }
-  /* El texto puede venir en tres lugares según cómo se armó el anuncio; se
-     juntan sin repetir. Con textos flexibles hay más de una variante. */
-  function mxaCopy(cr) {
-    var oss = cr.object_story_spec || {}, vd = oss.video_data || {}, ld = oss.link_data || {}, afs = cr.asset_feed_spec || {};
-    function unicos(l) {
-      var out = [];
-      l.forEach(function (t) { t = typeof t === 'string' ? t.trim() : ''; if (t && out.indexOf(t) < 0) out.push(t); });
-      return out;
-    }
-    function deFeed(k) { return (Array.isArray(afs[k]) ? afs[k] : []).map(function (x) { return x && x.text; }); }
-    var cta = vd.call_to_action || ld.call_to_action || {};
-    var tipo = String(cta.type || cr.call_to_action_type || (afs.call_to_action_types || [])[0] || '');
-    return {
-      textos: unicos([vd.message, ld.message, cr.body].concat(deFeed('bodies'))),
-      titulos: unicos([vd.title, ld.name, cr.title].concat(deFeed('titles'))),
-      descs: unicos([vd.link_description, ld.description].concat(deFeed('descriptions'))),
-      boton: tipo ? (MXA_CTA[tipo] || tipo.toLowerCase().replace(/_/g, ' ')) : '',
-      link: String((cta.value || {}).link || ld.link || ''),
-      img: String(cr.thumbnail_url || vd.image_url || ld.picture || '')
-    };
-  }
-  function mxaBuscar(adId) {
+  /* --- El creativo abierto (01/12/2026) --------------------------------------
+     El ojo va en el creativo, no en cada anuncio: abre el guion entero (todos
+     los hooks, los bodies y todas las CTAs de cada tramo) y al lado de cada
+     hook y cada CTA, cómo le fue en los anuncios de este conjunto. La pieza
+     más barata por resultado lleva «Gana». */
+  var mxa = null, mxaEl = null;
+  function mxaBuscar(jid, cid) {
     var st = mxEstado(), hallado = null;
     ['workshop', 'setting'].forEach(function (emb) {
       st.arb.bloques[emb].camps.forEach(function (c) {
         c.conjOrden.forEach(function (j) {
-          j.ads.forEach(function (x) { if (String(x.a.metaId) === adId) hallado = { a: x.a, nom: x.nom, est: x.est, r: x.r, emb: emb, camp: c.nom, conj: j.nom, hayDato: !!st.dato }; });
+          if (j.id !== jid) return;
+          (j.creas || []).forEach(function (k) { if (k.cid === cid) hallado = { k: k, emb: emb, camp: c.nom, conj: j.nom, hayDato: !!st.dato }; });
         });
       });
     });
     return hallado;
   }
-  /* El guion de este anuncio, como se escribió en la app: su hook, cada body
-     con lo que ese hook pone en los huecos, y la CTA de cada tramo. */
-  function mxaGuion(a) {
-    var c = a && creativoById(a.creativoId);
+  /* Cómo le fue a cada pieza: la suma de los anuncios que la usan. */
+  function mxaRend(k, usa) {
+    var r = mxCero(), n = 0;
+    k.ads.forEach(function (x) { if (usa(x.a)) { mxSumar(r, x.r); r.leads += x.r.leads; n++; } });
+    return n ? mxDer(r) : null;
+  }
+  function mxaGuion(g) {
+    var c = creativoById(g.k.cid);
     if (!c) return null;
-    var h = hooksNumerados(c.id).filter(function (x) { return x.p.id === a.hookId; })[0], hv = h ? [h] : [];
-    var ids = (a.ctaIds && a.ctaIds.length) ? a.ctaIds : (a.ctaId ? [a.ctaId] : []);
-    var ps = parrafosBody(c), ts = tramosDe(c), out = [];
+    var hooks = hooksNumerados(c.id), ps = parrafosBody(c), ts = tramosDe(c), out = [];
     function limpio(t) { return sinEtiquetas(t).replace(/[ \t]+/g, ' ').trim(); }
-    if (h) out.push({ tipo: 'hook', k: 'Hook ' + dosCifras(h.n), t: limpio(h.p.texto) });
+    function ctas(a) { return (a.ctaIds && a.ctaIds.length) ? a.ctaIds : (a.ctaId ? [a.ctaId] : []); }
+    var hs = hooks.map(function (h) {
+      return { tipo: 'hook', k: 'Hook ' + dosCifras(h.n), t: limpio(h.p.texto), r: mxaRend(g.k, function (a) { return a.hookId === h.p.id; }) };
+    }).filter(function (x) { return x.t; });
+    if (hs.length) out.push({ grupo: 'Hooks', items: hs });
     ts.forEach(function (t) {
       var body = [];
-      for (var i = t.desde; i <= t.hasta && i < ps.length; i++) body.push(conVariantes(limpio(ps[i]), hv));
-      if (body.length) out.push({ tipo: 'body', k: 'Body' + (ts.length > 1 ? ' ' + (t.i + 1) : ''), t: body.join('\n\n') });
-      var cta = piezaById(ids[t.i]);
-      if (cta) out.push({ tipo: 'cta', k: 'CTA' + (ts.length > 1 ? ' ' + (t.i + 1) : ''), t: conVariantes(limpio(cta.texto), hv) });
+      for (var i = t.desde; i <= t.hasta && i < ps.length; i++) body.push(conVariantes(limpio(ps[i]), hooks));
+      var sfx = ts.length > 1 ? ' ' + (t.i + 1) : '';
+      if (body.length) out.push({ grupo: 'Body' + sfx, items: [{ tipo: 'body', k: 'Body' + sfx, t: body.join('\n\n') }] });
+      var cs = ctasDeTramo(c.id, t.i).map(function (p, n) {
+        return { tipo: 'cta', k: 'CTA' + sfx + ' · ' + dosCifras(n + 1), t: limpio(p.texto), r: mxaRend(g.k, function (a) { return ctas(a).indexOf(p.id) >= 0; }) };
+      }).filter(function (x) { return x.t; });
+      if (cs.length) out.push({ grupo: 'CTA' + sfx, items: cs });
     });
-    return { c: c, bloques: out.filter(function (x) { return x.t; }) };
+    return { c: c, grupos: out };
   }
-  function mxaAbrir(adId) {
-    var ad = mxaBuscar(String(adId));
-    if (!ad) return;
+  function mxaAbrir(jid, cid) {
+    var g = mxaBuscar(jid, cid);
+    if (!g) return;
     mxaCerrar(true);
-    mxa = { id: String(adId), ad: ad, tab: 'guion', guion: mxaGuion(ad.a), copy: mxaCopys[adId] || null, err: '', vuelve: document.activeElement };
+    mxa = { g: g, guion: mxaGuion(g), vuelve: document.activeElement };
     mxaEl = document.createElement('div');
     mxaEl.className = 'cmod mxamod';
     mxaEl.onclick = function (ev) {
       if (ev.target === mxaEl) { mxaCerrar(); return; }
-      var b = ev.target.closest ? ev.target.closest('[data-mxax],[data-mxacopiar],[data-mxatodo],[data-mxareintentar],[data-mxatab],[data-mxacreativo]') : null;
+      var b = ev.target.closest ? ev.target.closest('[data-mxax],[data-mxacopiar],[data-mxatodo],[data-mxacreativo]') : null;
       if (!b) return;
       if (b.hasAttribute('data-mxax')) mxaCerrar();
-      else if (b.hasAttribute('data-mxareintentar')) mxaPedir();
-      else if (b.hasAttribute('data-mxatab')) { mxa.tab = b.getAttribute('data-mxatab'); if (mxa.tab === 'meta' && !mxa.copy && !mxa.pidiendo) mxaPedir(); else mxaDibujar(); }
-      else if (b.hasAttribute('data-mxacreativo')) { var cid = mxa.guion && mxa.guion.c.id; mxaCerrar(true); if (cid) abrirCreativo(cid); }
+      else if (b.hasAttribute('data-mxacreativo')) { mxaCerrar(true); abrirCreativo(cid); }
       else mxaCopiar(b.hasAttribute('data-mxatodo') ? mxaTodo() : b.getAttribute('data-mxacopiar'), b);
     };
     mxaEl.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); mxaCerrar(); } });
@@ -18430,14 +18428,6 @@ body.lado-open .head .pop{margin-left:auto}
     mxaDibujar();
     var el = mxaEl;
     requestAnimationFrame(function () { el.classList.add('on'); var c = el.querySelector('.cm-caja'); if (c) c.focus(); });
-  }
-  function mxaPedir() {
-    var yo = mxa;
-    if (!yo) return;
-    yo.err = ''; yo.pidiendo = true;
-    mxaDibujar();
-    mxaTraer(yo.id).then(function (copy) { mxaCopys[yo.id] = yo.copy = copy; }, function (e) { yo.err = errorMeta(e); })
-      .then(function () { yo.pidiendo = false; if (mxa === yo) mxaDibujar(); });
   }
   function mxaCerrar(yaMismo) {
     if (!mxaEl) return;
@@ -18448,15 +18438,9 @@ body.lado-open .head .pop{margin-left:auto}
     if (!yaMismo && vuelve && vuelve.isConnected && vuelve.focus) { try { vuelve.focus(); } catch (e) {} }
   }
   function mxaTodo() {
-    if (!mxa) return '';
-    if (mxa.tab === 'guion') return mxa.guion ? mxa.guion.bloques.map(function (b) { return b.k.toUpperCase() + '\n' + b.t; }).join('\n\n') : '';
-    var c = mxa.copy, p = [];
-    if (!c) return '';
-    c.textos.forEach(function (t) { p.push(t); });
-    c.titulos.forEach(function (t) { p.push('Título: ' + t); });
-    c.descs.forEach(function (t) { p.push('Descripción: ' + t); });
-    if (c.boton) p.push('Botón: ' + c.boton);
-    return p.join('\n\n');
+    var g = mxa && mxa.guion;
+    if (!g) return '';
+    return g.grupos.map(function (gr) { return gr.items.map(function (b) { return b.k.toUpperCase() + '\n' + b.t; }).join('\n\n'); }).join('\n\n');
   }
   function mxaCopiar(txt, btn) {
     function listo(ok) {
@@ -18467,52 +18451,48 @@ body.lado-open .head .pop{margin-left:auto}
     try { navigator.clipboard.writeText(txt).then(function () { listo(true); }, function () { listo(false); }); }
     catch (e) { listo(false); }
   }
-  function mxaBloque(k, t, i, tipo) {
-    return '<section class="mxa-b' + (tipo ? ' mxa-b--' + tipo : '') + '" style="--i:' + i + '"><header><span class="mxa-k">' + (tipo ? ico(tipo) : '') + esc(k) + '</span>' +
-      '<button type="button" class="mxa-cp" data-mxacopiar="' + esc(t) + '" title="Copiar" aria-label="' + esc('Copiar ' + k) + '">' + ico('clipboard') + '</button></header>' +
-      '<p class="mxa-t">' + esc(t) + '</p></section>';
+  /* Las cifras de una pieza: lo que gastó y su costo por resultado. */
+  function mxaChip(b, E, gana) {
+    if (!b.r) return b.tipo === 'body' ? '' : '<span class="mxa-chip is-nada">Sin anuncio acá</span>';
+    var costo = E === 'workshop' ? b.r.cpl : b.r.cpm, res = E === 'workshop' ? b.r.leads : b.r.msj;
+    return (gana ? '<span class="mxa-gana">' + ico('check') + 'Gana</span>' : '') +
+      '<span class="mxa-chip" title="Gasto · ' + (E === 'workshop' ? 'leads' : 'mensajes') + ' · costo por resultado">' +
+      mxFmt(b.r.gasto, 'usd') + '<s>·</s>' + mxFmt(res, 'int') + '<s>·</s><b>' + (costo == null ? '—' : mxFmt(costo, 'usd')) + '</b></span>';
   }
-  function mxaLista(k, lista, i0) {
-    return lista.map(function (t, n) { return mxaBloque(k + (lista.length > 1 ? ' ' + (n + 1) + '/' + lista.length : ''), t, i0 + n); }).join('');
-  }
-  function mxaCuerpoGuion() {
-    var g = mxa.guion;
-    if (!g) return '<p class="mxa-vacio">Este anuncio no está unido a un creativo de Learnation Marketing.</p>';
-    if (!g.bloques.length) return '<p class="mxa-vacio">El creativo «' + esc(g.c.nombre || '') + '» todavía no tiene guion escrito.</p>';
-    return '<div class="mxa-txt">' + g.bloques.map(function (b, i) { return mxaBloque(b.k, b.t, i, b.tipo); }).join('') + '</div>';
-  }
-  function mxaCuerpoMeta() {
-    var c = mxa.copy;
-    if (c) {
-      var hay = c.textos.length + c.titulos.length + c.descs.length;
-      var bloques = mxaLista('Texto principal', c.textos, 0) + mxaLista('Título', c.titulos, c.textos.length) + mxaLista('Descripción', c.descs, c.textos.length + c.titulos.length);
-      if (c.boton) bloques += '<section class="mxa-b mxa-b--fila" style="--i:' + hay + '"><span class="mxa-k">Botón</span><span class="mxa-btn">' + esc(c.boton) + '</span></section>';
-      return '<div class="mxa-cols">' + (c.img ? '<img class="mxa-img" src="' + esc(c.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
-        '<div class="mxa-txt">' + (hay ? '' : '<p class="mxa-vacio">Este anuncio no tiene texto cargado en Meta.</p>') + bloques + '</div></div>';
-    }
-    if (mxa.err) return '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(mxa.err) + '</span></div>' +
-      '<button type="button" class="btn btn--plain btn--sm" data-mxareintentar="1">' + ico('regenerar') + '<span>Reintentar</span></button>';
-    return '<div class="mxa-cols"><i class="mxa-img mxa-img--sk"></i><div class="mxa-txt"><i class="mx-sk mxa-sk"></i><i class="mx-sk mxa-sk"></i><i class="mx-sk mxa-sk" style="width:62%"></i></div></div>';
+  function mxaGanador(items, E) {
+    var mejor = null, k = E === 'workshop' ? 'cpl' : 'cpm';
+    items.forEach(function (b) { if (b.r && b.r[k] != null && (!mejor || b.r[k] < mejor.r[k])) mejor = b; });
+    return items.filter(function (b) { return b.r; }).length > 1 ? mejor : null;
   }
   function mxaDibujar() {
     if (!mxaEl || !mxa) return;
-    var ad = mxa.ad, E = MX_EMBUDOS[ad.emb], g = mxa.guion;
+    var g = mxa.g, k = g.k, E = MX_EMBUDOS[g.emb], gu = mxa.guion, i = 0;
     var cifras = E.stats.slice(0, 3).map(function (s) {
-      var v = ad.r[s.k];
-      return '<div class="mxa-n"><span>' + esc(s.t) + '</span><b>' + (!ad.hayDato || v == null ? '—' : mxFmt(v, s.f)) + '</b></div>';
+      var v = k.r[s.k];
+      return '<div class="mxa-n"><span>' + esc(s.t) + '</span><b>' + (!g.hayDato || v == null ? '—' : mxFmt(v, s.f)) + '</b></div>';
     }).join('');
-    var tabs = '<div class="mxa-tabs" role="tablist">' + [['guion', 'Guion'], ['meta', 'Texto en Meta']].map(function (t) {
-      return '<button type="button" role="tab" data-mxatab="' + t[0] + '" aria-selected="' + (mxa.tab === t[0]) + '">' + t[1] + '</button>';
+    var cuerpo;
+    if (!gu) cuerpo = '<p class="mxa-vacio">Este creativo ya no está en Learnation Marketing.</p>';
+    else if (!gu.grupos.length) cuerpo = '<p class="mxa-vacio">«' + esc(gu.c.nombre || '') + '» todavía no tiene guion escrito.</p>';
+    else cuerpo = '<div class="mxa-txt">' + gu.grupos.map(function (gr) {
+      var gana = g.hayDato ? mxaGanador(gr.items, g.emb) : null;
+      return '<div class="mxa-grupo">' + gr.items.map(function (b) {
+        return '<section class="mxa-b mxa-b--' + b.tipo + (gana === b ? ' is-gana' : '') + (b.tipo !== 'body' && !b.r ? ' is-sin' : '') + '" style="--i:' + (i++) + '"><header>' +
+          '<span class="mxa-k">' + ico(b.tipo) + esc(b.k) + '</span>' + (g.hayDato ? mxaChip(b, g.emb, gana === b) : '') +
+          '<button type="button" class="mxa-cp" data-mxacopiar="' + esc(b.t) + '" title="Copiar" aria-label="' + esc('Copiar ' + b.k) + '">' + ico('clipboard') + '</button></header>' +
+          '<p class="mxa-t">' + esc(b.t) + '</p></section>';
+      }).join('') + '</div>';
     }).join('') + '</div>';
-    var todo = mxaTodo();
-    mxaEl.innerHTML = '<div class="cm-caja mxa" role="dialog" aria-modal="true" aria-label="' + esc(ad.nom) + '" tabindex="-1" style="--c:' + E.c + '">' +
-      '<div class="cm-head mxa-head">' + mxEstadoAd(ad.est) +
-      '<div class="mxa-nom"><b title="' + esc(ad.nom) + '">' + esc(ad.nom) + '</b><span title="' + esc(ad.camp + ' › ' + ad.conj) + '">' + esc(ad.camp + ' › ' + ad.conj) + '</span></div>' +
-      (g ? '<button type="button" class="mxa-x" data-mxacreativo="1" title="Abrir el creativo" aria-label="Abrir el creativo">' + ico('pen') + '</button>' : '') +
+    var nAds = k.ads.length;
+    mxaEl.innerHTML = '<div class="cm-caja mxa" role="dialog" aria-modal="true" aria-label="' + esc(k.nom) + '" tabindex="-1" style="--c:' + E.c + '">' +
+      '<div class="cm-head mxa-head"><span class="cm-ico">' + ico('guion') + '</span>' +
+      '<div class="mxa-nom"><b title="' + esc(k.nom) + '">' + esc(k.nom) + '</b><span title="' + esc(g.camp + ' › ' + g.conj) + '">' +
+        esc(g.camp + ' › ' + g.conj) + ' · ' + nAds + (nAds === 1 ? ' anuncio' : ' anuncios') + '</span></div>' +
+      (gu && gu.grupos.length ? '<button type="button" class="btn btn--plain btn--sm" data-mxatodo="1" title="Copiar el guion entero">' + ico('clipboard') + '<span>Copiar todo</span></button>' : '') +
+      (gu ? '<button type="button" class="mxa-x" data-mxacreativo="1" title="Abrir para editar" aria-label="Abrir el creativo para editar">' + ico('pen') + '</button>' : '') +
       '<button type="button" class="mxa-x" data-mxax="1" title="Cerrar" aria-label="Cerrar">' + ico('x') + '</button></div>' +
       '<div class="mxa-nums">' + cifras + '</div>' +
-      '<div class="mxa-bar">' + tabs + (todo ? '<button type="button" class="btn btn--plain btn--sm" data-mxatodo="1" title="Copiar todo">' + ico('clipboard') + '<span>Copiar todo</span></button>' : '') + '</div>' +
-      '<div class="cm-cuerpo mxa-cuerpo">' + (mxa.tab === 'guion' ? mxaCuerpoGuion() : mxaCuerpoMeta()) + '</div></div>';
+      '<div class="cm-cuerpo mxa-cuerpo">' + cuerpo + '</div></div>';
   }
   function wireMetricas() {
     mxLuz();
@@ -18551,9 +18531,9 @@ body.lado-open .head .pop{margin-left:auto}
       f.onclick = function (ev) { ev.stopPropagation(); mxAlternar(f.getAttribute('data-mxfila')); };
       f.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mxAlternar(f.getAttribute('data-mxfila')); } };
     });
-    each('[data-mxad]', function (f) {
-      f.onclick = function (ev) { ev.stopPropagation(); mxaAbrir(f.getAttribute('data-mxad')); };
-      f.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); mxaAbrir(f.getAttribute('data-mxad')); } };
+    each('[data-mxver]', function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); var x = b.getAttribute('data-mxver').split('|'); mxaAbrir(x[0], x[1]); };
+      b.onkeydown = function (ev) { ev.stopPropagation(); };
     });
     if (!MX.oyeDoc) { MX.oyeDoc = true; document.addEventListener('click', mxCerrarPop, true); }
     mxCablearAnchos();
