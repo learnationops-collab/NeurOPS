@@ -222,3 +222,5 @@
 .thalamus .lt-item.lt-item--edita input::placeholder{color:var(--text-muted)}
 .thalamus .lt-item--edita .lt-ico{flex:none;width:26px;height:26px}
 .thalamus .lt-item--edita .lt-ico--ok{color:var(--brand-secondary)}
+/* Learnito 1.1: lo que respondió el motor de Work sin IA */
+.thalamus .learnito .cp-sin-ia{margin-bottom:6px}

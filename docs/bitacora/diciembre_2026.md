@@ -31,3 +31,9 @@
 ### 01/12/2026 · Embudos: arreglo del lienzo (ADR-W313)
 - Arreglo: cada columna del lienzo muestra su detalle (caminos, pasos, entradas) y el lienzo ya no arranca más chico que 85 %.
 - El lienzo abre en pantalla completa por defecto, como el mockup: tapa la cabecera y el dock, y «Achicar» (o Esc) vuelve al Inbox. La barra queda como la del mockup: el embudo y el flujo se eligen en desplegables (con «Quién es lead», «Ajustes», «Embudo nuevo» y «Ver todos los flujos» adentro), los botones son cuadrados (seguimientos, historial, vista previa) y «Publicar» queda al final ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [MenuBarra.jsx](../../frontend/src/pages/inbox/embudos/lienzo/MenuBarra.jsx)).
+
+### 01/12/2026 · Learnito: el motor de Work, sin IA (ADR-W314)
+- Learnito resuelve en Work, sin IA y al instante, lo que Work ya sabe: mis agendas (hoy, mañana, ayer o una fecha), quién me debe, la deuda de un cliente, cuotas que vencen, estado de pagos, ventas por período, agendas por estado y el rendimiento de los anuncios. Lo reconoce por «/» o por sus frases; si duda, ofrece las más cercanas, y lo que pide interpretar sigue yendo a la IA ([learnito_motor/](../../app/services/learnito_motor/)).
+- En el chat, esas respuestas dicen «⚡ Al instante · sin IA» y traen «Analizar con IA» para seguir con el cerebro, que recibe lo que mostró Work como contexto. El menú «/» muestra todo lo que sabe hacer ([LearnitoChat.jsx](../../frontend/src/pages/copiloto/LearnitoChat.jsx)).
+- Cada pregunta queda en la tabla nueva `learnito_motor_turnos` para medir cuánto se resuelve sin modelo.
+

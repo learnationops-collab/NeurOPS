@@ -9,7 +9,7 @@
 // (ADR-W012, menciones.js).
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, AtSign, Bell, Check, Copy, Frown, Meh, MessageSquare, Mic, MicOff, Paperclip, Smile, Sparkles, X } from 'lucide-react';
-import { Button, EmptyState, FieldError, IconButton, TextArea } from '../../components/standard';
+import { Button, Chip, EmptyState, FieldError, IconButton, TextArea } from '../../components/standard';
 import api from '../../services/api';
 import { useLearnito } from '../../sesion/LearnitoContext';
 import { juntar } from './dictado';
@@ -34,6 +34,19 @@ const CALIFICACIONES = [
     { valor: 'regular', texto: 'Regular', icono: <Meh size={13} /> },
     { valor: 'satisfactoria', texto: 'Satisfactoria', icono: <Smile size={13} /> },
 ];
+
+// Lo que ofrece el motor de Work para seguir (Learnito 1.1): cada sugerencia es otra pregunta; `ia` va al cerebro.
+function SugeridasMotor({ sugeridas, enviar, deshabilitado }) {
+    if (!sugeridas?.length) return null;
+    return (
+        <div className="cp-siguientes">
+            {sugeridas.map((s) => (
+                <Button key={s.texto} disabled={deshabilitado} variant={s.ia ? 'ghost' : 'secondary'}
+                    onClick={() => enviar(s.pregunta, s.texto, { ia: s.ia })}>{s.texto}</Button>
+            ))}
+        </div>
+    );
+}
 
 // Los botones y las opciones que el cerebro ofrece para seguir (solo en la última respuesta).
 function Siguientes({ mensaje, indice, tocar, deshabilitado }) {
@@ -142,6 +155,7 @@ function Mensaje({ role, content, mensaje, archivos, confirmar }) {
         <li className={`cp-msg cp-msg--${role === 'user' ? 'closer' : 'copiloto'}`}>
             {mensaje ? (
                 <div className="cp-texto">
+                    {mensaje.motor && <Chip subtle className="cp-sin-ia">⚡ Al instante · sin IA</Chip>}
                     <Respuesta texto={content} adjuntos={mensaje.adjuntos} />
                     {mensaje.accion && <Accion accion={mensaje.accion} confirmar={confirmar} />}
                 </div>
@@ -157,7 +171,7 @@ function Mensaje({ role, content, mensaje, archivos, confirmar }) {
 export default function LearnitoChat() {
     const {
         mensajes, enviando, enviar, tocar, confirmar, agotado, uso, calificacion, calificar,
-        pendientes, cargarPendientes, calificarPendiente, trabado,
+        pendientes, cargarPendientes, calificarPendiente, trabado, conversacion,
         borrador: texto, setBorrador: setTexto,
     } = useLearnito();
     const bloqueado = agotado || trabado;
@@ -167,6 +181,11 @@ export default function LearnitoChat() {
     const tocarBoton = async (...args) => {
         setError(null);
         const fallo = await tocar(...args);
+        if (fallo) setError(fallo);
+    };
+    const enviarSugerida = async (...args) => {
+        setError(null);
+        const fallo = await enviar(...args);
         if (fallo) setError(fallo);
     };
     const dictado = useDictado((frase) => setTexto((t) => juntar(t, frase)));
@@ -318,16 +337,19 @@ export default function LearnitoChat() {
                         </div>
                     )}>
                     Escribí o tocá el micrófono y hablá. Veo tus agendas, tus clientes y quién te debe, y los números
-                    del equipo. Con @ nombrás a un cliente o a alguien del equipo, y con / dejás un comentario o un
-                    aviso sin esperar a la IA: se hace cuando lo confirmes.
+                    del equipo. Lo que Work ya sabe te lo respondo al instante, sin IA (⚡); con / ves todo lo que sé
+                    hacer así. Con @ nombrás a un cliente o a alguien del equipo.
                 </EmptyState>
             ) : (
                 <ul className="cp-lista" aria-live="polite" ref={listaRef}>
                     {mensajes.map((m, i) => <Mensaje key={i} {...m} confirmar={(opciones) => confirmar(i, opciones)} />)}
                     {!enviando && mensajes[ultima]?.mensaje && (
                         <li className="cp-siguientes-fila">
-                            <Siguientes mensaje={mensajes[ultima].mensaje} indice={mensajes[ultima].indice} tocar={tocarBoton}
-                                deshabilitado={enviando || bloqueado} />
+                            {mensajes[ultima].mensaje.motor
+                                ? <SugeridasMotor sugeridas={mensajes[ultima].mensaje.sugeridas} enviar={enviarSugerida}
+                                    deshabilitado={enviando || bloqueado} />
+                                : <Siguientes mensaje={mensajes[ultima].mensaje} indice={mensajes[ultima].indice} tocar={tocarBoton}
+                                    deshabilitado={enviando || bloqueado} />}
                         </li>
                     )}
                     {enviando && <li className="cp-msg cp-msg--copiloto cp-pensando">Pensando…</li>}
@@ -347,7 +369,7 @@ export default function LearnitoChat() {
                                 <li key={`${s.tipo}${s.id ?? s.clave}`} role="option" aria-selected={i === marcado}>
                                     <button type="button" className={i === marcado ? 'is-marcado' : ''}
                                         onMouseDown={(e) => { e.preventDefault(); elegir(s); }} onMouseEnter={() => setMarcado(i)}>
-                                        <strong>{s.tipo === 'accion' ? `/${s.clave} · ${s.nombre}` : s.nombre}</strong>
+                                        <strong>{s.tipo === 'accion' ? `/${s.clave} · ${s.nombre}${s.motor ? ' ⚡' : ''}` : s.nombre}</strong>
                                         <span>{s.detalle}</span>
                                     </button>
                                 </li>
@@ -373,7 +395,7 @@ export default function LearnitoChat() {
                             onChange={(e) => { adj.sumar(e.target.files); e.target.value = ''; }} />
                         <IconButton size="sm" icon={<Paperclip size={15} />} label="Adjuntar imagen, PDF o texto (también pegá una captura)"
                             data-tip="Adjuntar|Imagen, PDF o texto. También podés pegar una captura con Ctrl+V" onClick={() => archivo.current?.click()} disabled={bloqueado || enviando} />
-                        <span className="cp-pista"><kbd>@</kbd> nombra · <kbd>/</kbd> acciones</span>
+                        <span className="cp-pista"><kbd>@</kbd> nombra · <kbd>/</kbd> lo que sé hacer</span>
                         <IconButton size="sm"
                             icon={dictado.escuchando ? <MicOff size={15} /> : <Mic size={15} />}
                             label={dictado.soportado ? (dictado.escuchando ? 'Dejar de dictar' : 'Dictar') : 'Dictado no disponible: usá Chrome o Edge'}
@@ -388,7 +410,7 @@ export default function LearnitoChat() {
                 </div>
                 {(dictado.error || error || adj.aviso) && <FieldError>{dictado.error || error || adj.aviso}</FieldError>}
                 <div className="cp-pie">
-                    {respondio ? <Calificar calificacion={calificacion} calificar={calificar} /> : <span />}
+                    {respondio && conversacion ? <Calificar calificacion={calificacion} calificar={calificar} /> : <span />}
                     <UsoMensual uso={uso} />
                 </div>
             </div>

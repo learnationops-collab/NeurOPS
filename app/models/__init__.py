@@ -29,6 +29,7 @@ from .ficha_opcion import FichaOpcion
 from .client_merge_log import ClientMergeLog
 from .system_log import SystemLog
 from .learnito_conversacion import LearnitoConversacion
+from .learnito_motor_turno import LearnitoMotorTurno
 from .update_request import UpdateRequest
 from .person import Person, PersonIdentity, PersonEvent, Conversation, IDENTITY_KINDS, IDENTITY_USOS, PERSON_EVENT_KINDS
 from .academy_snapshot import AcademySnapshot
@@ -77,7 +78,7 @@ __all__ = [
     'AssistantApplication', 'AssistantClarityWeight', 'HiringForm', 'HiringConfig',
     'PlaybookRoadmap', 'PlaybookModule', 'PlaybookLesson', 'PlaybookQuestion', 'PlaybookOption',
     'PlaybookLessonProgress', 'PlaybookCompletion', 'QUESTION_TYPES',
-    'InstagramWebhookEvento', 'AiUsage', 'IntentoLimitado', 'LearnitoConversacion', 'UpdateRequest',
+    'InstagramWebhookEvento', 'AiUsage', 'IntentoLimitado', 'LearnitoConversacion', 'LearnitoMotorTurno', 'UpdateRequest',
     'MarketingAppDoc', 'MarketingAppAsset',
 ]
 
