@@ -24,3 +24,6 @@
 ### 01/12/2026 · Embudos: lienzo como el mockup y Agenda automática (ADR-W313)
 - Las cajas casi iguales del bot se ven como una con pestañas (el saludo de cada setter, la clase de cada síntoma), cada columna tiene título, «Si no contesta» va al pie, las variables se resaltan, cada caja marca sus avisos y al final está «+ Agregar etapa» ([lienzo/](../../frontend/src/pages/inbox/embudos/lienzo/)).
 - Agenda automática en Conversión: «Agendó» por Instagram, recordatorios 24 h y 1 h por WhatsApp y «No vino» con el link para reagendar. Corre en el reloj del motor, arranca apagada y se configura desde las cajas de Agenda del lienzo ([agenda_auto.py](../../app/automatizaciones/agenda_auto.py), migración `a7c9e1f3b5d2`).
+
+### 01/12/2026 · Marketing: la duración se actualiza al escribir
+- En la hoja del creativo, la duración total (con sus barras y el aviso del minuto) y el reloj de cada CTA se recalculan mientras escribís en un hook, un bloque del body o una CTA, sin redibujar la hoja ([pagina.html](../../app/marketing_app/pagina.html)).
