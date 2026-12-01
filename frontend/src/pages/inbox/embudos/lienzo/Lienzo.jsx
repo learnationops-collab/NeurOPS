@@ -48,11 +48,12 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
             abajo[c.col] = y + alto(c.id) + ENTRE;
         });
         if (JSON.stringify(nuevo) !== JSON.stringify(pos)) { setPos(nuevo); return; }
-        // Al abrir, que entre todo el ancho del embudo (sin achicar tanto que no se lea).
+        // Al abrir, que entre todo el ancho del embudo si se puede.
         if (!encuadrado.current && marco.current && visibles.length) {
             encuadrado.current = true;
             const ancho = visibles.length * PASO + (onAgregarEtapa ? PASO : 0);
-            const z = Math.min(0.9, Math.max(0.5, (marco.current.clientWidth - 48) / ancho));
+            // Nunca por debajo de 0,85: más chico no se lee. Lo que no entra se ve arrastrando.
+            const z = Math.min(1, Math.max(0.85, (marco.current.clientWidth - 48) / ancho));
             setVista({ x: 24, y: 96 * z + 12, z });
         }
         const lista = [];
@@ -123,7 +124,7 @@ export default function Lienzo({ modelo, grupos, verGrupo, resaltar, sel, onEleg
                     <div key={c.key}>
                         <div className="lz-col" style={{ left: xDe[c.i] - 16, width: ANCHO + 32, height: maxY + 70 }} />
                         <div className="lz-colcab" style={{ left: xDe[c.i], '--c': colorTramo(c.tramo) }}>
-                            {c.sub ? ' ' : c.titulo}<span>{c.sub ? '' : TRAMOS_EMBUDO[c.tramo]?.nombre || 'Fuera del embudo'}</span>
+                            {c.titulo}<span>{c.detalle || TRAMOS_EMBUDO[c.tramo]?.nombre || 'Fuera del embudo'}</span>
                         </div>
                     </div>
                 ))}

@@ -27,3 +27,6 @@
 
 ### 01/12/2026 · Marketing: la duración se actualiza al escribir
 - En la hoja del creativo, la duración total (con sus barras y el aviso del minuto) y el reloj de cada CTA se recalculan mientras escribís en un hook, un bloque del body o una CTA, sin redibujar la hoja ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Embudos: arreglo del lienzo (ADR-W313)
+- Arreglo: cada columna del lienzo muestra su detalle (caminos, pasos, entradas) y el lienzo ya no arranca más chico que 85 %.
