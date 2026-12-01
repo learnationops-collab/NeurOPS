@@ -6,3 +6,8 @@
 
 ### 01/12/2026 · Marketing: el ojo abre el creativo completo (ADR-W310)
 - En Testeo, Escalado y Apagado el ojo va en el creativo (el conjunto, si tiene uno solo) y abre el guion entero, con gasto, resultados y costo de cada hook y cada CTA, y «Gana» en la más barata ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: creativo en columnas con retención por pieza (ADR-W311)
+- El creativo abierto desde Testeo, Escalado o Apagado se ve en tres columnas (Hook, Body, CTA) con costo, gancho y retención de cada pieza ([pagina.html](../../app/marketing_app/pagina.html)).
+- La lectura de Meta de Work trae las métricas de video ([meta_lectura.py](../../app/marketing_app/meta_lectura.py)).
+- Las ventanas ya no quedan debajo de los docks de Work.

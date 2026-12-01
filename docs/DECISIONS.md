@@ -2795,3 +2795,14 @@
   - El ojo abre el guion entero: todos los hooks, los bodies con las variantes de cada hook y todas las CTAs de cada tramo. Al lado de cada hook y cada CTA van el gasto, los resultados y el costo por resultado de los anuncios de ese conjunto que la usan; la más barata lleva «Gana». Se copia por pieza o entero, y el lápiz abre el creativo para editar.
 - **Qué se pierde:** la pestaña «Texto en Meta» (el texto publicado por anuncio).
 - **Consecuencias:** sin migración ni cambios en el servidor.
+
+## ADR-W311 · Marketing: el creativo abierto en tres columnas, con retención por pieza, y ventanas que no tapan los docks (corrige ADR-W310)
+- **Fecha:** 2026-12-01 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, `app/marketing_app/meta_lectura.py`)
+- **Contexto:** el creativo abierto era una lista vertical larga; Mario prefiere leerlo como en el editor, de costado, y quiere saber la retención de cada parte. Además las ventanas grandes quedaban debajo de los docks de Work (abajo a la izquierda y a la derecha).
+- **Decisión:**
+  - El creativo se abre en tres columnas (Hook · Body · CTA), cada una con su scroll. Cada pieza muestra número, etiqueta de estructura, texto y una línea de cifras: costo por resultado (y «Gana» en la más barata), gancho del hook y cuántos llegan a esa parte y cuántos se van durante ella, con una barra al pie.
+  - Retención por pieza: Meta da las reproducciones al 25, 50, 75, 95 y 100 % del video (`video_p*_watched_actions`, `video_play_actions`). La posición de cada pieza en el video se estima por palabras del guion de ese anuncio (su hook y sus CTAs) y se lee la curva en ese punto, promediada por reproducciones entre los anuncios que la usan. Gancho = reproducciones de 2 s seguidos ÷ impresiones. Arriba van también ThruPlay y el tiempo visto promedio. Se pide al abrir, con el período de la tabla.
+  - El puente de Meta de Work (`meta_lectura.py`) lee esas métricas de video con los mismos nombres del conector.
+  - Todas las ventanas (hoja del creativo, pop-ups, Publicar, laterales) se acortan `--docks` (88 px) y quedan centradas en lo que sobra.
+- **Qué se pierde:** la retención por pieza es una estimación: supone que el video avanza parejo con las palabras del guion (no mide pausas ni cortes de edición). Las ventanas tienen 88 px menos de alto.
+- **Consecuencias:** sin migración.
