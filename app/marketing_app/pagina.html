@@ -2694,6 +2694,29 @@ button.pb-camp:active{transform:scale(.99)}
 .prop-k--btn:focus-visible{outline:2px solid var(--pc,var(--brand));outline-offset:1px}
 .prop.is-oculta{opacity:.5}
 .prop.is-oculta .prop-k span{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--fg-3) 60%,transparent)}
+/* Elegir cuáles se ven: cada fila con su ojo, todas a la vista. */
+.props-t{display:flex;align-items:center;gap:8px}
+.props-t h3{flex:1;margin:0;font:inherit;letter-spacing:inherit}
+.props-elegir{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:0;
+  text-transform:none;color:var(--fg-3);border:1px solid var(--separator);transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .2s var(--spring)}
+.props-elegir svg{width:12px;height:12px}
+.props-elegir:hover{color:var(--fg);background:var(--mat-2)}
+.props-elegir:active{transform:scale(.94)}
+.props-elegir.is-on{color:#fff;background:var(--brand);border-color:transparent}
+.props-sw{display:inline-flex;align-items:center;gap:7px;height:24px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--fg-2)}
+.props-sw i{position:relative;width:28px;height:16px;border-radius:999px;background:var(--mat-3);transition:background-color .2s ease}
+.props-sw i::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:999px;background:#fff;transition:transform .24s var(--spring)}
+.props-sw[aria-checked="true"] i{background:var(--brand)}
+.props-sw[aria-checked="true"] i::after{transform:translateX(12px)}
+.prop.is-eligiendo{position:relative;padding-left:30px;animation:rowIn .28s var(--spring) both}
+.prop.is-eligiendo.is-oculta{opacity:.42}
+.prop.is-eligiendo.is-oculta:hover{opacity:.7}
+.prop-ojo{position:absolute;left:0;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--brand);transition:background-color .15s ease,color .15s ease,transform .2s var(--spring)}
+.prop-ojo svg{width:15px;height:15px}
+.prop-ojo[aria-checked="false"]{color:var(--fg-3)}
+.prop-ojo:hover{background:var(--mat-3)}
+.prop-ojo:active{transform:translateY(-50%) scale(.88)}
 .prop-ocultas{
   appearance:none;display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
   margin:2px 0 8px;padding:5px 10px;border-radius:999px;border:1px solid var(--separator);background:transparent;
@@ -10235,6 +10258,7 @@ body.lado-open .head .pop{margin-left:auto}
       if (Array.isArray(pr.capas)) S.capas = pr.capas;
       if (Array.isArray(pr.propsOcultas)) S.propsOcultas = pr.propsOcultas;
       if (Array.isArray(pr.propsVisibles)) S.propsVisibles = pr.propsVisibles;
+      if (pr.ocultarVacias === false) S.ocultarVacias = false;
       if (Array.isArray(pr.propsOrden)) S.propsOrden = pr.propsOrden;
       /* Donde estabas, ahí volvés: recargar no te manda al principio. */
       var dGuardado = pr.dock ? byId(docks(), pr.dock) : null;
@@ -10357,7 +10381,7 @@ body.lado-open .head .pop{margin-left:auto}
       localStorage.setItem(LS, JSON.stringify({ peekMode: S.peekMode, anchos: S.anchos, anchosN: S.anchosN,
         vistas: S.vistas, recuVista: S.recuVista, orgVista: S.orgVista, entregaV: 2, grabV: 1, editorV: 1,
         wpm: S.wpm, ambito: S.ambito, app: S.app,
-        perfil: S.perfil, tema: S.tema, atajos: S.atajos, capa: S.capa, capas: S.capas, propsOcultas: S.propsOcultas || [], propsVisibles: S.propsVisibles || [],
+        perfil: S.perfil, tema: S.tema, atajos: S.atajos, capa: S.capa, capas: S.capas, propsOcultas: S.propsOcultas || [], propsVisibles: S.propsVisibles || [], ocultarVacias: S.ocultarVacias !== false,
         propsOrden: S.propsOrden || [], dock: S.dock, subtab: S.subtab }));
       lugarGuardado = S.dock + '|' + S.subtab;
     } catch (e) {}
@@ -23713,7 +23737,18 @@ body.lado-open .head .pop{margin-left:auto}
   /* Cada característica se toca por su nombre: la renombrás o la ocultás de
      esta lista. Ocultar es sólo de la vista: el valor sigue puesto y sigue
      sirviendo para filtrar y agrupar. */
-  var propsOcultasN = 0;
+  var propsOcultasN = 0, propsVaciasN = 0;
+  /* Las vacías se esconden solas (se puede apagar); en el modo «Elegir»
+     se ven todas con su ojo, para ocultar o mostrar varias de una vez. */
+  function vaciasOcultas() { return S.ocultarVacias !== false; }
+  function propsTitulo(ro) {
+    if (ro) return '<h3 class="lado-t">Características</h3>';
+    var ed = !!S.propsEditar;
+    return '<div class="lado-t props-t"><h3>Características</h3>' +
+      (ed ? '<button type="button" class="props-sw" data-propsvacias="1" role="switch" aria-checked="' + vaciasOcultas() + '"><span>Ocultar vacías</span><i></i></button>' : '') +
+      '<button type="button" class="props-elegir' + (ed ? ' is-on' : '') + '" data-propsedit="1" title="' + (ed ? 'Listo' : 'Elegir cuáles se ven') + '">' +
+        ico(ed ? 'check' : 'sliders') + '<span>' + (ed ? 'Listo' : 'Elegir') + '</span></button></div>';
+  }
   function propOculta(k) { return !!k && (S.propsOcultas || []).indexOf(k) >= 0; }
   /* El editor asignado: un nombre libre, para saber a quién le toca. */
   function editorFila(c, ro) {
@@ -23721,7 +23756,7 @@ body.lado-open .head .pop{margin-left:auto}
     return propFila('persona', 'Editor', ro
       ? (v ? '<span class="prop-ed is-lleno">' + esc(v) + '</span>' : '<span class="prop-ed">Sin asignar</span>')
       : '<input class="prop-ed' + (v ? ' is-lleno' : '') + '" id="pkEditor" value="' + esc(v) +
-        '" placeholder="Asignar editor" aria-label="Editor asignado" autocomplete="off" spellcheck="false">', null, '~editor');
+        '" placeholder="Asignar editor" aria-label="Editor asignado" autocomplete="off" spellcheck="false">', null, '~editor', !String(v).trim());
   }
   /* Link directo a un creativo: el mismo artifact con ?c=<id>. */
   var LINK_BASE = window.__LM_LINK_BASE || 'https://claude.ai/artifact/1qcx5xjEryYgaQkicNV2LB';
@@ -23888,15 +23923,20 @@ body.lado-open .head .pop{margin-left:auto}
     }
     return null;
   }
-  function propFila(icono, label, valor, color, k) {
-    var oculta = propOculta(k);
-    if (oculta) { propsOcultasN++; if (!S.verOcultas) return ''; }
-    var tocable = k && writable();
+  function propFila(icono, label, valor, color, k, vacia) {
+    var oculta = propOculta(k), ed = !!(S.propsEditar && k && writable());
+    if (!ed) {
+      if (oculta) { propsOcultasN++; if (!S.verOcultas) return ''; }
+      else if (vacia && k && vaciasOcultas()) { propsVaciasN++; if (!S.verOcultas) return ''; }
+    }
+    var tocable = k && writable() && !ed;
+    var ojo = ed ? '<button type="button" class="prop-ojo" data-propojo="' + esc(k) + '" role="switch" aria-checked="' + !oculta + '" aria-label="' +
+      esc((oculta ? 'Mostrar ' : 'Ocultar ') + label) + '" title="' + (oculta ? 'Oculta · tocá para mostrarla' : 'Visible · tocá para ocultarla') + '">' + ico(oculta ? 'ojoNo' : 'ojo') + '</button>' : '';
     /* El ícono se vuelve manija al pasar: de ahí se agarra la fila para
        subirla o bajarla. Tocarlo sin arrastrar sigue abriendo su menú. */
     var nombre = '<span class="prop-ico">' + ico(icono) + ico('grip') + '</span><span>' + esc(label) + '</span>';
-    return '<div class="prop' + (oculta ? ' is-oculta' : '') + '" data-propord="' + esc(k || '~l:' + label) + '"' +
-      (color ? ' style="--pc:' + color + '"' : '') + '>' +
+    return '<div class="prop' + (oculta ? ' is-oculta' : '') + (ed ? ' is-eligiendo' : '') + '" data-propord="' + esc(k || '~l:' + label) + '"' +
+      (color ? ' style="--pc:' + color + '"' : '') + '>' + ojo +
       (tocable
         ? '<button type="button" class="prop-k prop-k--btn" data-propk="' + esc(k) + '" title="' + esc(label) +
           '" aria-haspopup="menu">' + nombre + '</button>'
@@ -23904,12 +23944,14 @@ body.lado-open .head .pop{margin-left:auto}
       '<span class="prop-v">' + valor + '</span></div>';
   }
   function ocultasHTML() {
-    var n = propsOcultasN;
-    propsOcultasN = 0;
-    if (!n) return '';
+    var n = propsOcultasN, v = propsVaciasN;
+    propsOcultasN = 0; propsVaciasN = 0;
+    if ((!n && !v) || S.propsEditar) return '';
+    var partes = [];
+    if (v) partes.push(v + (v === 1 ? ' vacía' : ' vacías'));
+    if (n) partes.push(n + (n === 1 ? ' oculta' : ' ocultas'));
     return '<button type="button" class="prop-ocultas' + (S.verOcultas ? ' is-on' : '') + '" data-verocultas="1">' +
-      ico(S.verOcultas ? 'ojo' : 'ojoNo') + '<span>' + (S.verOcultas ? 'Esconder las ocultas'
-        : n + (n === 1 ? ' oculta' : ' ocultas')) + '</span></button>';
+      ico(S.verOcultas ? 'ojo' : 'ojoNo') + '<span>' + (S.verOcultas ? 'Esconder' : 'Ver ' + partes.join(' · ')) + '</span></button>';
   }
   function guardarOcultas(lista) {
     S.propsOcultas = lista;
@@ -23995,7 +24037,7 @@ body.lado-open .head .pop{margin-left:auto}
     var vis = S.propsVisibles || [];
     var lista = criterios().filter(function (c) {
       if (fijos.indexOf(c.id) >= 0 || !aptos[c.id]) return false;
-      return porId[c.id] || heredados[c.id] || vis.indexOf(c.id) >= 0;
+      return S.propsEditar || porId[c.id] || heredados[c.id] || vis.indexOf(c.id) >= 0;
     });
     function fila(cr) {
       var g = porId[cr.id];
@@ -24021,9 +24063,9 @@ body.lado-open .head .pop{margin-left:auto}
         }).join('');
         val += campSugHTML(obj, ro);
       }
-      return propFila(cr.icono, cr.nombre, val, cr.color, cr.id);
+      return propFila(cr.icono, cr.nombre, val, cr.color, cr.id, !g && !auto.length);
     }
-    if (soloCampana) { var cc0 = criterioById('campana'); propsOcultasN = 0; return cc0 ? fila(cc0) : ''; }
+    if (soloCampana) { var cc0 = criterioById('campana'), f0 = cc0 ? fila(cc0) : ''; propsOcultasN = 0; propsVaciasN = 0; return f0; }
     return fijos.map(function (id) { var cr = criterioById(id); return cr ? fila(cr) : ''; }).join('') +
       lista.map(fila).join('');
   }
@@ -24254,6 +24296,20 @@ body.lado-open .head .pop{margin-left:auto}
     });
     var vo = peekEl.querySelector('[data-verocultas]');
     if (vo) vo.onclick = function (ev) { ev.stopPropagation(); S.verOcultas = !S.verOcultas; refrescar(); };
+    Array.prototype.forEach.call(peekEl.querySelectorAll('[data-propsedit]'), function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); S.propsEditar = !S.propsEditar; S.verOcultas = false; refrescar(); };
+    });
+    Array.prototype.forEach.call(peekEl.querySelectorAll('[data-propsvacias]'), function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); S.ocultarVacias = !vaciasOcultas(); try { savePrefs(); } catch (e) {} refrescar(); };
+    });
+    Array.prototype.forEach.call(peekEl.querySelectorAll('[data-propojo]'), function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var k = b.getAttribute('data-propojo'), l = S.propsOcultas || [];
+        if (propOculta(k)) { if (criterioById(k)) sumarVisible(k); guardarOcultas(l.filter(function (x) { return x !== k; })); }
+        else guardarOcultas(l.concat([k]));
+      };
+    });
     Array.prototype.forEach.call(peekEl.querySelectorAll('[data-campsug]'), function (b) {
       b.onclick = function (ev) {
         ev.stopPropagation();
@@ -24760,7 +24816,7 @@ body.lado-open .head .pop{margin-left:auto}
           resumenHTML(c, [{ p: 'body', c: PIEZAS.body.c, label: 'Bloques', n: ps.length }]) +
         '</section>' +
         '<section class="lado-sec lado-sec--props">' +
-          '<h3 class="lado-t">Características</h3>' +
+          propsTitulo(ro) +
           '<div class="props">' +
             propFila('filter', 'Estado', ro ? chipEstadoC(c)
               : '<button type="button" class="cellbtn" data-cell="estado" data-cid="' + c.id +
@@ -24768,9 +24824,9 @@ body.lado-open .head .pop{margin-left:auto}
                 chipEstadoC(c) + '</button>') +
             editorFila(c, ro) +
             propsCriterios(c, ro) +
-            propFila('spark', 'Idea', refHTML(c, !ro), null, '~idea') +
-            propFila('exportar', 'Entrega', celdaEntrega(c), null, '~entrega') +
-            propFila('programar', 'Publicar', celdaFecha(c), null, '~publicar') +
+            propFila('spark', 'Idea', refHTML(c, !ro), null, '~idea', !String(c.referencia || '').trim()) +
+            propFila('exportar', 'Entrega', celdaEntrega(c), null, '~entrega', !String(c.entrega || '').trim()) +
+            propFila('programar', 'Publicar', celdaFecha(c), null, '~publicar', !String(c.fecha || '').trim()) +
           '</div>' +
           ocultasHTML() +
           (ro ? '' : '<button type="button" class="prop-mas" data-addcrit="c:' + c.id + '">' +
@@ -25102,7 +25158,7 @@ body.lado-open .head .pop{margin-left:auto}
           ]) +
         '</section>' +
         '<section class="lado-sec lado-sec--props">' +
-          '<h3 class="lado-t">Características</h3>' +
+          propsTitulo(ro) +
           '<div class="props">' +
             propFila('filter', 'Estado', ro ? chipEstadoC(c)
               : '<button type="button" class="cellbtn" data-cell="estado" data-cid="' + c.id +
@@ -25113,7 +25169,7 @@ body.lado-open .head .pop{margin-left:auto}
             (correccionesDe(c).length ? propFila('regenerar', 'Correcciones', corrChipHTML(c), '#E85C4A', '~corr') : '') +
             propsCriterios(c, ro) +
             (chipVersiones(c, !ro) ? propFila('version', 'Versiones', chipVersiones(c, !ro), null, '~versiones') : '') +
-            propFila('spark', 'Idea', refHTML(c, !ro), null, '~idea') +
+            propFila('spark', 'Idea', refHTML(c, !ro), null, '~idea', !String(c.referencia || '').trim()) +
             propFila('guion', 'Fórmula', formulaCadenaHTML(c,
               !(ro || grabando || !estructural() || copiando() ||
                 (S.bodyExtra && S.bodyExtra.cid === c.id) || !parrafosBody(c).length),
