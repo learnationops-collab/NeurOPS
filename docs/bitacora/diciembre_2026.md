@@ -75,3 +75,6 @@
 ### 01/12/2026 · Marketing: la hoja no salta arriba y copiar avisa en el botón
 - Cualquier botón de la hoja del creativo (elegir para copiar, copiar, características) la redibuja sin moverla: el panel de la derecha y las columnas quedan donde estaban ([pagina.html](../../app/marketing_app/pagina.html)).
 - Al copiar lo elegido, el botón se pone verde con «Copiadas N» y todo queda desmarcado; ya no sale el aviso abajo a la derecha.
+
+### 01/12/2026 · Marketing: las ventanas tapan los docks de Work (ADR-W319)
+- Al abrir un creativo o cualquier ventana de Marketing, los docks de Work se esconden y la ventana usa todo el alto; al cerrarla vuelven ([puente.js](../../app/marketing_app/puente.js), [PanelMarketing.jsx](../../frontend/src/pages/operations/marketing/PanelMarketing.jsx)).
