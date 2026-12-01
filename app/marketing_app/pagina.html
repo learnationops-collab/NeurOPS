@@ -24072,6 +24072,47 @@ body.lado-open .head .pop{margin-left:auto}
   /* La duración se lee contra la meta: llegar al llamado antes del minuto.
      La barra es tiempo, no proporción, así que la marca de 1:00 cae donde
      cae y se ve de un vistazo si el guion se pasa. */
+  function resEstadoHTML(tot, seg, unTramo) {
+    var dif = Math.round(seg) - 60;
+    return (!tot || !unTramo) ? ''
+      : dif <= 0
+        ? '<span class="res-est res-est--bien" title="Entra antes del minuto">' + ico('check') + '</span>'
+        : '<span class="res-est res-est--tarde" title="Se pasa del minuto">+' + fmtDur(dif) + '</span>';
+  }
+  /* Mientras escribís, la duración se recalcula sola: el total, sus barras,
+     el aviso del minuto y el reloj de cada tramo. Sin redibujar la hoja, así
+     el cursor no se mueve. */
+  function durVivo(cid) {
+    var c = creativoById(cid);
+    if (!c || !peekEl) return;
+    var k = comboActual(c);
+    var pH = palabras(k.h && k.h.texto), pB = palabras(c.body), pT = palabras(k.t && k.t.texto);
+    var tot = pH + pB + pT, seg = segundosDe(tot), escala = Math.max(seg, 60) * 1.12;
+    var unTramo = tramosDe(c).length < 2, por = { hook: pH, body: pB, cta: pT };
+    Array.prototype.forEach.call(peekEl.querySelectorAll('.res'), function (r) {
+      var big = r.querySelector('.res-big');
+      if (big) { big.textContent = fmtDur(seg); big.setAttribute('data-seg', Math.round(seg)); }
+      var pal = r.querySelector('.res-pal b');
+      if (pal) pal.textContent = tot;
+      var est = r.querySelector('.res-est'), nuevo = resEstadoHTML(tot, seg, unTramo);
+      if (est) { if (nuevo) est.outerHTML = nuevo; else est.remove(); }
+      else if (nuevo && pal) pal.parentNode.insertAdjacentHTML('afterend', nuevo);
+      Array.prototype.forEach.call(r.querySelectorAll('.res-bar i[data-p]'), function (i) {
+        var n = por[i.getAttribute('data-p')] || 0, s2 = segundosDe(n);
+        i.style.setProperty('--w', (s2 / escala * 100).toFixed(2) + '%');
+        i.title = PIEZAS[i.getAttribute('data-p')].label + ': ' + fmtDur(s2) + ', ' + n + ' palabras';
+      });
+      var meta = r.querySelector('.res-meta');
+      if (meta) meta.style.setProperty('--x', (60 / escala * 100).toFixed(2) + '%');
+    });
+    var dc = peekEl.querySelector('.dur-cifras b');
+    if (dc) dc.textContent = fmtDur(seg);
+    Array.prototype.forEach.call(peekEl.querySelectorAll('[data-reloj]'), function (el) {
+      var i = +el.getAttribute('data-reloj');
+      el.outerHTML = relojTramoHTML(palabrasHasta(c, i), i === 0, i);
+    });
+  }
+  var durVivoT = null;
   function resumenHTML(c, partes) {
     var k = comboActual(c);
     var pH = palabras(k.h && k.h.texto), pB = palabras(c.body), pT = palabras(k.t && k.t.texto);
@@ -24079,11 +24120,7 @@ body.lado-open .head .pop{margin-left:auto}
     var unTramo = tramosDe(c).length < 2;
     var escala = Math.max(seg, 60) * 1.12;
     var segs = [['hook', pH], ['body', pB], ['cta', pT]].filter(function (x) { return x[1]; });
-    var dif = Math.round(seg) - 60;
-    var estado = (!tot || !unTramo) ? ''
-      : dif <= 0
-        ? '<span class="res-est res-est--bien" title="Entra antes del minuto">' + ico('check') + '</span>'
-        : '<span class="res-est res-est--tarde" title="Se pasa del minuto">+' + fmtDur(dif) + '</span>';
+    var estado = resEstadoHTML(tot, seg, unTramo);
     return '<div class="res">' +
       '<button type="button" class="res-top" data-durpop="1" aria-expanded="' + (S.pop === 'dur') +
         '" aria-label="Duración y ritmo" title="Combinación y ritmo">' +
@@ -25054,7 +25091,7 @@ body.lado-open .head .pop{margin-left:auto}
           (copiando() ? casillaColumna('cta', t.i) : '') + '<span class="col-mark">' +
           '<span class="ring">' + ico(PIEZAS.cta.icon) + '</span>CTA' +
           (cadena ? ' ' + (t.i + 1) : '') + '</span>' +
-          (cadena && lista.length ? relojTramoHTML(palabrasHasta(c, t.i), t.i === 0) : '') +
+          (cadena && lista.length ? relojTramoHTML(palabrasHasta(c, t.i), t.i === 0, t.i) : '') +
           (cadena && !ro && !grabando
             ? '<button type="button" class="col-unir" data-sacatramo="' + t.i +
               '" title="Sacar esta CTA del guion" aria-label="Sacar esta CTA del guion">' +
@@ -25274,6 +25311,12 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function cablearHoja(c, ro) {
     function q(s) { return peekEl.querySelector(s); }
+    peekEl.oninput = function (ev) {
+      var t = ev.target;
+      if (!t || !t.matches || !t.matches('[data-ptexto],[data-bparrafo]')) return;
+      clearTimeout(durVivoT);
+      durVivoT = setTimeout(function () { durVivo(c.id); }, 120);
+    };
     function all(s, fn) { Array.prototype.forEach.call(peekEl.querySelectorAll(s), fn); }
     q('[data-close]').onclick = guardarYCerrar;
     /* Mientras elegís qué copiar, el pie es otro: estos botones no están. */
@@ -25857,12 +25900,12 @@ body.lado-open .head .pop{margin-left:auto}
   }
   /* El reloj del tramo. El primero se pinta: llegar al primer llamado antes
      del minuto es el objetivo, no un dato más. */
-  function relojTramoHTML(pal, primero) {
+  function relojTramoHTML(pal, primero, tramo) {
     var seg = segundosDe(pal);
     /* Se compara contra el número que se muestra, no contra el de adentro:
        un cartel que dice 1:00 no puede estar en ámbar por cuatro décimas. */
     var cls = primero ? (Math.round(seg) < 60 ? ' col-hasta--bien' : ' col-hasta--tarde') : '';
-    return '<span class="col-hasta' + cls + '" title="' + esc('El anuncio llega hasta acá en ' +
+    return '<span class="col-hasta' + cls + '"' + (tramo != null ? ' data-reloj="' + tramo + '"' : '') + ' title="' + esc('El anuncio llega hasta acá en ' +
       fmtDur(seg) + ', sobre ' + pal + ' palabras' +
       (primero ? (seg <= 60 ? ' · el primer llamado entra antes del minuto'
                             : ' · el primer llamado se pasa del minuto') : '')) + '">' +
