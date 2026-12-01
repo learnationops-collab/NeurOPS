@@ -145,3 +145,4 @@
   border:1px dashed color-mix(in srgb,var(--warning) 45%,transparent);background:color-mix(in srgb,var(--warning) 5%,transparent);
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .thalamus.inbox .lz-segtxt-t{display:block;font-size:10px;font-weight:800;color:var(--warning)}
+.thalamus.inbox .lz-fin{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font-size:10px;font-weight:700;color:var(--text-muted)}

@@ -48,3 +48,4 @@
 - El ícono de WhatsApp del Inbox dice de qué número es la conversación, y «Mandar plantilla» ofrece las del número de esa conversación.
 - El broadcast puede mandar a 250 personas por día (antes 200).
 - Los mensajes del bot a los que solo se llega por «si no contesta» se ven como seguimientos en el pie de su caja (la cadena de toques, el texto y cuántos lo recibieron), no como cajas aparte: en el Lead Magnet, el recordatorio del examen y el «¿estás por ahí?» después de la clase ([seguimientos.js](../../frontend/src/pages/inbox/embudos/lienzo/seguimientos.js)).
+- El «Termina» del bot ya no es una caja: la salida que llevaba ahí (o una salida sin cable, que el motor también termina) dice «sigue el setter» y el camino principal pasa al setter desde ella.

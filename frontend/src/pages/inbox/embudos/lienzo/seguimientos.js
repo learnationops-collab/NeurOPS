@@ -1,3 +1,5 @@
+import { salidas } from '../../editor/grafoFlujo';
+
 // Seguimientos del bot en el lienzo (ADR-W313): un mensaje al que solo se llega por «si no contesta» es un
 // seguimiento, no un paso. Se pliega en el pie «Si no contesta» de la caja de la que sale (como en el mockup): la
 // caja guarda `seguimientos: [{nodo, minutos}]` (la cadena, en orden) y lo que salía del seguimiento sale de su
@@ -46,4 +48,27 @@ export function plegarSeguimientos(grafo) {
         return { ...n, seguimientos: cadena };
     });
     return { grafo: { ...grafo, nodos, conexiones: nuevas }, alias };
+}
+
+/** Un «fin» no manda nada: no es caja. La salida que llevaba a él queda marcada en su caja (`fines`) como «sigue el
+ *  setter», sin cable; igual que una salida suelta. Un «fin» con acciones o contenido se deja como caja. */
+export function plegarFines(grafo) {
+    const alias = {};
+    if (!grafo) return { grafo, alias };
+    const vacio = (n) => n.tipo === 'fin' && !(n.acciones || []).length && !(n.contenido || []).length && n.id !== grafo.inicio;
+    const fin = new Set((grafo.nodos || []).filter(vacio).map((n) => n.id));
+    const fines = {};
+    (grafo.conexiones || []).forEach((c) => {
+        if (!fin.has(c.hacia)) return;
+        (fines[c.desde] ||= []).push(c.salida);
+        alias[c.hacia] = c.desde;
+    });
+    // Una salida sin cable también termina el flujo (lo dice el motor): se marca igual.
+    (grafo.nodos || []).forEach((n) => {
+        if (fin.has(n.id)) return;
+        salidas(n).filter((x) => x !== 'sin_respuesta' && !(grafo.conexiones || []).some((c) => c.desde === n.id && c.salida === x))
+            .forEach((x) => { if (!(fines[n.id] || []).includes(x)) (fines[n.id] ||= []).push(x); });
+    });
+    const nodos = (grafo.nodos || []).filter((n) => !fin.has(n.id)).map((n) => (fines[n.id] ? { ...n, fines: fines[n.id] } : n));
+    return { grafo: { ...grafo, nodos, conexiones: (grafo.conexiones || []).filter((c) => !fin.has(c.hacia) && !fin.has(c.desde)) }, alias };
 }

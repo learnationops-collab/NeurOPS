@@ -87,6 +87,7 @@ export function CajaBot({ id, nodo, metricas, principal, terminal }) {
     const titulo = variantes?.length && nodo.condicion ? nodo.condicion.nombre || nodo.nombre || tipo : nodo.nombre || tipo;
     const sin = salidas(nodo).includes('sin_respuesta');
     const segs = real.seguimientos || nodo.seguimientos || [];
+    const fines = nodo.fines || [];
     return (
         <>
             <Cabecera icono={Icono} tipo={tipo} titulo={titulo} />
@@ -109,12 +110,17 @@ export function CajaBot({ id, nodo, metricas, principal, terminal }) {
                 {real.tipo === 'accion' && (real.acciones || []).map((a, i) => <div key={i} className="lz-blq">{textoAccion(a)}</div>)}
                 {variantes && <span className="lz-nota">Una caja con {variantes.length} variantes (en el flujo son {variantes.length} cajas{nodo.condicion ? ' y una condición' : ''}).</span>}
                 {real.espera?.guardar_en && <span className="lz-nota">Guarda la respuesta en <b className="lz-var">{`{{${real.espera.guardar_en}}}`}</b></span>}
-                {salidas(nodo).filter((s) => s !== 'sin_respuesta').map((s) => (
-                    <Salida key={s} port={`${id}|${s}`} pct={metrica?.salidas?.[deVariante[s] || s]} clase={principal.has(s) ? 'lz-salida--eje' : ''}>
-                        {rotuloSalida(real, deVariante[s] || s)}
-                    </Salida>
-                ))}
-                {terminal && <Salida port={`${id}|_fin`} clase="lz-salida--eje">Sigue el setter</Salida>}
+                {salidas(nodo).filter((s) => s !== 'sin_respuesta').map((s) => {
+                    const termina = fines.includes(s);
+                    return (
+                        <Salida key={s} port={termina && terminal && s === fines[0] ? `${id}|_fin` : `${id}|${s}`} pct={metrica?.salidas?.[deVariante[s] || s]}
+                            clase={principal.has(s) || (termina && terminal) ? 'lz-salida--eje' : ''}>
+                            {rotuloSalida(real, deVariante[s] || s)}
+                            {termina && <span className="lz-fin"><Flag size={11} />sigue el setter</span>}
+                        </Salida>
+                    );
+                })}
+                {terminal && !fines.length && <Salida port={`${id}|_fin`} clase="lz-salida--eje">Sigue el setter</Salida>}
                 {sin && (
                     <div className="lz-seg lz-seg--port" data-port={`${id}|sin_respuesta`}>
                         <span className="lz-seg-t"><Timer size={12} />Si no contesta</span>
