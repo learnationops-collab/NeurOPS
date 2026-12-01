@@ -1,6 +1,6 @@
 """WhatsApp con más de un número (wa_lineas): el +55 de Dari para confirmaciones y recordatorios.
 
-Revision ID: b3d5f7a9c1e2
+Revision ID: c4e6a8b0d2f1
 Revises: e8c1d4f6a2b9
 Create Date: 2026-12-01
 
@@ -9,7 +9,7 @@ Idempotente. Carga la línea de Dari (+55 41 9744-6766) si encuentra su usuario.
 import sqlalchemy as sa
 from alembic import op
 
-revision = 'b3d5f7a9c1e2'
+revision = 'c4e6a8b0d2f1'
 down_revision = 'e8c1d4f6a2b9'
 branch_labels = None
 depends_on = None
