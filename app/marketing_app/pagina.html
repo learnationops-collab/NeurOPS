@@ -1935,6 +1935,15 @@ body.is-moviendo-prop,body.is-moviendo-prop *{cursor:grabbing !important;user-se
 .hoja-side .lado-borrar:hover{opacity:1}
 /* ---- Modo copiar: elegir todo no se pierde --------------------------- */
 .peek-foot--copia{gap:8px}
+/* Copiado: el mismo botón se pone verde, con el tilde que entra. */
+.copia-ok,.copia-ok:disabled{opacity:1;cursor:default;color:#fff;background:var(--success);border-color:transparent;
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--success) 55%,transparent);animation:copiaOk .9s var(--spring) both}
+.copia-ok-i{display:inline-flex;width:18px;height:18px;border-radius:999px;align-items:center;justify-content:center;background:rgba(255,255,255,.25);
+  animation:mxPop .45s var(--spring) .08s both}
+.copia-ok-i svg{width:12px;height:12px}
+@keyframes copiaOk{0%{transform:scale(.94);box-shadow:0 0 0 0 color-mix(in srgb,var(--success) 55%,transparent)}
+  45%{transform:scale(1.04)}100%{transform:none;box-shadow:0 0 0 14px transparent}}
+@media (prefers-reduced-motion:reduce){.copia-ok,.copia-ok-i{animation:none}}
 .copia-fila{flex:1 1 100%;display:flex;align-items:center;gap:6px}
 .copia-fila .copia-n{font-size:13px;color:var(--fg-2)}
 .copia-todo{
@@ -20889,10 +20898,14 @@ body.lado-open .head .pop{margin-left:auto}
     if (!c) return;
     var txt = textoCopia(c);
     if (!txt) { toast('Todavía no elegiste nada.', 'info'); return; }
-    var n = S.copiar.sel.length;
+    var n = S.copiar.sel.length, cp = S.copiar;
     alPortapapeles(txt, function (ok) {
       if (!ok) { toast('No se pudo copiar.', 'error'); return; }
-      toast(n === 1 ? 'Copiada 1 parte.' : 'Copiadas ' + n + ' partes.', 'success');
+      /* Ya está en el portapapeles: se desmarca todo y el botón lo dice. */
+      cp.sel = []; cp.hecho = n;
+      abrirCreativo(c.id, true);
+      clearTimeout(cp.hechoT);
+      cp.hechoT = setTimeout(function () { if (S.copiar === cp && cp.hecho) { cp.hecho = 0; abrirCreativo(c.id, true); } }, 2200);
     });
   }
 
@@ -20901,13 +20914,41 @@ body.lado-open .head .pop{margin-left:auto}
      ========================================================================== */
   var peekEl = null, scrimEl = null, lastFocus = null, saveTimer = null, pendiente = null;
 
+  /* Tocar un botón redibuja la hoja; lo que tenía scroll (el panel de la
+     derecha, las columnas) se queda donde estaba, así seguís en la misma
+     línea. Se reconoce cada caja por su clase y su orden. */
+  function claveScroll(el) { return el.tagName + '.' + String(el.className || '').trim().split(/\s+/).filter(function (x) { return !/^is-|^on$/.test(x); }).join('.'); }
+  function posicionesScroll(raiz) {
+    var out = {}, cuenta = {};
+    Array.prototype.forEach.call(raiz.querySelectorAll('*'), function (el) {
+      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return;
+      var k = claveScroll(el), i = cuenta[k] = (cuenta[k] || 0) + 1;
+      if (el.scrollTop || el.scrollLeft) out[k + '#' + i] = [el.scrollTop, el.scrollLeft];
+    });
+    return out;
+  }
+  function volverAScroll(raiz, pos) {
+    if (!Object.keys(pos).length) return;
+    var cuenta = {};
+    Array.prototype.forEach.call(raiz.querySelectorAll('*'), function (el) {
+      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return;
+      var k = claveScroll(el), i = cuenta[k] = (cuenta[k] || 0) + 1, v = pos[k + '#' + i];
+      if (v) { el.scrollTop = v[0]; el.scrollLeft = v[1]; }
+    });
+  }
   function montarPeek(html, etiqueta) {
     var mode = S.peekMode;
     /* Redibujar una hoja ya abierta no la cierra ni la vuelve a abrir: se le
        cambia el contenido y listo. Antes parpadeaba en cada paso. */
     if (peekEl && peekEl.classList.contains('peek--' + mode)) {
       peekEl.setAttribute('aria-label', etiqueta);
+      var pos = posicionesScroll(peekEl);
       peekEl.innerHTML = html;
+      volverAScroll(peekEl, pos);
+      /* Los textos crecen a su alto después de cablearse: se repite al
+         cuadro siguiente para que el panel no quede corto. */
+      var yo = peekEl;
+      requestAnimationFrame(function () { if (peekEl === yo) volverAScroll(yo, pos); });
       return;
     }
     if (peekEl) {
@@ -25278,14 +25319,17 @@ body.lado-open .head .pop{margin-left:auto}
                     ico('x') + '</button>' +
                   '<span class="copia-n">' + (nSel
                     ? nSel + (nSel === 1 ? ' parte elegida' : ' partes elegidas')
-                    : 'Elegí qué llevarte') + '</span>' +
+                    : S.copiar.hecho ? 'En el portapapeles' : 'Elegí qué llevarte') + '</span>' +
                 '</div>' +
                 '<button type="button" class="copia-todo' + (todas ? ' is-on' : nSel ? ' is-algo' : '') +
                   '" data-copitodo="1" aria-pressed="' + todas + '">' +
                   '<span class="copia-check">' + ico(todas || !nSel ? 'check' : 'minus') + '</span>' +
                   (todas ? 'Todo' : 'Elegir todo') + '</button>' +
-                '<button type="button" class="btn btn--primary" data-copiarya="1"' + (nSel ? '' : ' disabled') + '>' +
-                  ico('portapapeles') + 'Copiar' + (nSel ? ' ' + nSel : '') + '</button>' +
+                (S.copiar.hecho && !nSel
+                  ? '<button type="button" class="btn btn--primary copia-ok" disabled><span class="copia-ok-i">' + ico('check') + '</span>' +
+                      (S.copiar.hecho === 1 ? 'Copiada 1' : 'Copiadas ' + S.copiar.hecho) + '</button>'
+                  : '<button type="button" class="btn btn--primary" data-copiarya="1"' + (nSel ? '' : ' disabled') + '>' +
+                      ico('portapapeles') + 'Copiar' + (nSel ? ' ' + nSel : '') + '</button>') +
               '</div>';
             })()
           : '<div class="peek-foot">' +
@@ -25548,7 +25592,7 @@ body.lado-open .head .pop{margin-left:auto}
       };
     });
     all('[data-copiarno]', function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); S.copiar = null; abrirCreativo(c.id, true); };
+      b.onclick = function (ev) { ev.stopPropagation(); if (S.copiar) clearTimeout(S.copiar.hechoT); S.copiar = null; abrirCreativo(c.id, true); };
     });
     all('[data-copsel]', function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); tildarCopia([b.getAttribute('data-copsel')]); };
