@@ -28,8 +28,8 @@ describe('TabConfirmacion · Descalificado', () => {
 
         const nombres = screen.getAllByRole('button')
             .map(b => b.textContent.trim())
-            .filter(t => ['Reprogramar', 'Canceló', 'Descalificado', 'Descartar lead', 'Eliminar lead'].includes(t));
-        expect(nombres).toEqual(['Reprogramar', 'Canceló', 'Descalificado', 'Eliminar lead']);
+            .filter(t => ['Reprogramar', 'Canceló', 'Descalificado', 'Descartar lead', 'Eliminar esta agenda'].includes(t));
+        expect(nombres).toEqual(['Reprogramar', 'Canceló', 'Descalificado', 'Eliminar esta agenda']);
         expect(screen.queryByRole('button', { name: /Descartar lead/ })).toBeNull();
         expect(screen.getByRole('button', { name: /Descalificado/ })).toBeEnabled();
     });

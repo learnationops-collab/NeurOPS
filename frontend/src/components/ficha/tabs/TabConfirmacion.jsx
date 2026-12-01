@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BellRing, Calendar, CalendarX, CheckCircle2, PhoneMissed, Trash2 } from 'lucide-react';
+import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneMissed } from 'lucide-react';
 import { Aviso, StepperFicha, TarjetaAccion, useMovimiento } from '../piezas';
 import SubReprogramar from './confirmacion/SubReprogramar';
 import SubCancelo from './confirmacion/SubCancelo';
@@ -105,7 +105,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
                 )}
                 {modo === 'elim' && (
                     <SubEliminar ficha={ficha} onVolver={volver}
-                        onConfirmar={() => onAccion('eliminar', {}).catch(() => {})} />
+                        onConfirmar={() => onAccion('eliminar_agenda', {}).catch(() => {})} />
                 )}
             </motion.div>
         );
@@ -152,8 +152,9 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
                         {onVerificar && <BarraGuardado leidaEn={leidaEn} onVerificar={onVerificar} className="cf-eliminar cf-mini" />}
                         <button type="button" className="cf-eliminar"
                             disabled={!puedeEditar || ficha?.permisos?.eliminar === false}
+                            title="Borra solo esta llamada: el lead y su historial quedan"
                             onClick={() => setModo('elim')}>
-                            <Trash2 size={13} /> Eliminar lead
+                            <CalendarMinus size={13} /> Eliminar esta agenda
                         </button>
                     </div>
                 </div>

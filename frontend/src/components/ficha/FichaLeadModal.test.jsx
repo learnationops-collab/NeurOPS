@@ -357,12 +357,12 @@ describe('cerrar', () => {
         expect(lapiz).toHaveFocus();
     });
 
-    it('eliminar cierra la ficha en vez de recargar un lead que ya no existe', async () => {
+    it('eliminar la única agenda cierra la ficha', async () => {
         const usuario = userEvent.setup();
         const onCerrar = vi.fn();
         await abrir(fichaPrecall, { onCerrar });
-        await usuario.click(screen.getByRole('button', { name: /Eliminar lead/ }));
-        await usuario.click(screen.getByRole('button', { name: /Eliminar lead/ }));
+        await usuario.click(screen.getByRole('button', { name: /Eliminar esta agenda/ }));
+        await usuario.click(screen.getByRole('button', { name: /^Eliminar agenda/ }));
         await usuario.click(screen.getByRole('button', { name: /Sí, eliminar/ }));
         // El borrado se difiere durante la ventana de deshacer: recién al vencer se llama.
         await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/ficha/9012'), { timeout: 8000 });
