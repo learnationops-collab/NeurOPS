@@ -25,6 +25,17 @@ class Evento:
     username: str = None
     adjuntos: list = field(default_factory=list)
     anuncio_id: str = None         # el anuncio de Meta del que vino el DM (`referral` con source ADS)
+    historia: bool = False         # el DM es una respuesta a una historia (`reply_to.story`)
+    historia_id: str = None
+
+
+def contenido(evento):
+    """Lo que se guarda del entrante además del texto (`IgMensaje.contenido`), o None."""
+    if evento.tipo == COMENTARIO:
+        return {'comentario_id': evento.comentario_id, 'publicacion_id': evento.publicacion_id}
+    datos = {'adjuntos': evento.adjuntos, 'payload': evento.payload, 'anuncio_id': evento.anuncio_id,
+             'historia': (evento.historia_id or True) if evento.historia else None}
+    return {k: v for k, v in datos.items() if v} or None
 
 
 def _momento(marca):
@@ -58,9 +69,12 @@ def leer(payload):
                     continue
                 referral = mensaje.get('referral') or {}
                 anuncio_id = str(referral['ad_id'])[:40] if referral.get('source') == 'ADS' and referral.get('ad_id') else None
+                historia = (mensaje.get('reply_to') or {}).get('story')
                 eventos.append(Evento(MENSAJE, emisor, momento, mid=mensaje.get('mid'), texto=mensaje.get('text'),
                                       payload=(mensaje.get('quick_reply') or {}).get('payload'),
-                                      adjuntos=mensaje.get('attachments') or [], anuncio_id=anuncio_id))
+                                      adjuntos=mensaje.get('attachments') or [], anuncio_id=anuncio_id,
+                                      historia=historia is not None,
+                                      historia_id=str((historia or {}).get('id') or '')[:40] or None))
             elif 'postback' in m and emisor and emisor != cuenta:
                 pb = m['postback']
                 eventos.append(Evento(BOTON, emisor, momento, mid=pb.get('mid'), texto=pb.get('title'),

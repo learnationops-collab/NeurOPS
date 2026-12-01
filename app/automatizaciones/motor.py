@@ -5,6 +5,7 @@ Reglas que garantiza:
   · Prioridad ante un mensaje: botón propio > palabra clave de una campaña vigente > disparador propio
     del flujo > respuesta a lo que se estaba esperando. La palabra de una campaña NO reinicia la
     conversación en curso (`_sigue_la_conversacion`): así sirven palabras comunes como «examen».
+    La respuesta a una historia con la palabra de una campaña siempre es una entrada nueva.
   · Lo que entra por una campaña queda también en las tablas de ManyChat (`registro.py`).
   · Si la cuenta manda algo que no salió de este motor (una persona del equipo), el bot se pausa
     para ese contacto y se cancela lo que tenía abierto. La palabra clave de una campaña pasa igual,
@@ -73,7 +74,7 @@ class Motor:
             version, campana, clave = self._version_de_campana(evento.texto, evento.momento)
             if version:
                 abierta = self._abierta(contacto)
-                if not self._sigue_la_conversacion(abierta, campana):
+                if evento.historia or not self._sigue_la_conversacion(abierta, campana):
                     self._iniciar(contacto, version, campana=campana, clave=clave, meta_ad_id=evento.anuncio_id)
                     return 'flujo_iniciado'
                 if abierta.estado == AutEjecucion.ESPERANDO_RESPUESTA:
@@ -176,15 +177,8 @@ class Motor:
         mid = evento.mid or (f'comentario:{evento.comentario_id}' if evento.comentario_id else None)
         if mid and IgMensaje.query.filter_by(mid=mid).first():
             return False
-        contenido = {'adjuntos': evento.adjuntos} if evento.adjuntos else None
-        if evento.payload:
-            contenido = {**(contenido or {}), 'payload': evento.payload}
-        if evento.anuncio_id:
-            contenido = {**(contenido or {}), 'anuncio_id': evento.anuncio_id}
-        if evento.tipo == ev.COMENTARIO:
-            contenido = {'comentario_id': evento.comentario_id, 'publicacion_id': evento.publicacion_id}
         self._entrante = IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.ENTRANTE, origen=IgMensaje.LEAD,
-                                   texto=evento.texto, contenido=contenido, enviado_en=evento.momento)
+                                   texto=evento.texto, contenido=ev.contenido(evento), enviado_en=evento.momento)
         db.session.add(self._entrante)
         # Un comentario no abre la ventana de mensajes; un DM o un botón sí.
         if evento.tipo != ev.COMENTARIO and (not contacto.ultimo_entrante_en or evento.momento > contacto.ultimo_entrante_en):

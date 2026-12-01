@@ -54,3 +54,7 @@
 ### 01/12/2026 · Inbox: botón con link en los mensajes del bot (ADR-W317)
 - Un mensaje del bot puede llevar un botón que abre una web («Ver entrevista» → el link), debajo del último texto. No frena el flujo: el mensaje siguiente sale igual. Va solo o con hasta 2 botones de respuesta; no con respuestas rápidas ([paneles.jsx](../../frontend/src/pages/inbox/editor/paneles.jsx), [mensajes.py](../../app/automatizaciones/nucleo/mensajes.py)).
 - Variable nueva `{{primer_nombre}}`: «Como va, Mario?» en vez de «Como va, Mario Bühler?».
+
+### 01/12/2026 · Inbox: responder una historia con palabra clave siempre arranca su flujo (ADR-W318)
+- Responder una historia con OLVIDO y después otra con IRVING arranca IRVING: antes «Irving» se tomaba como la respuesta a la pregunta de OLVIDO. Un DM común no cambia: si el bot espera una respuesta, la palabra cuenta como respuesta ([motor.py](../../app/automatizaciones/motor.py), [eventos.py](../../app/automatizaciones/nucleo/eventos.py)).
+- Datos en producción: automatizaciones «Orgánico · Historia OLVIDO» (#5) e «Orgánico · Historia IRVING» (#6), publicadas y activas, con sus campañas orgánicas (#12 y #13, con variantes de la palabra y el reparto de PLAN). IRVING lleva el botón «Ver entrevista».
