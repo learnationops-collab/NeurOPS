@@ -108,3 +108,6 @@
 - Pestaña nueva **Analizar**, primera y por defecto: cifras (agendas, show up, ventas y cierre, señas), agendas por día coloreadas por closer, fuente, embudo, país o resultado, y tabla por closer; toda cifra abre su lista de agendas con la ficha ([agendasTab/](../../frontend/src/pages/admin/workshop/agendasTab/)).
 - Las agendas de los talleres traen país y segmento ([workshop_agendas_service.py](../../app/services/workshop_agendas_service.py)); Correlaciones acepta talleres elegidos a mano.
 - Anuncios de Meta y Tráfico miran los días de los talleres elegidos en lugar de un período propio.
+
+### 02/12/2026 · Inbox: la misma palabra en otra historia no repite el flujo (ADR-W328)
+- Quien responde dos historias con RETENER recibe la secuencia una sola vez. Si después responde con otra palabra (OLVIDO, IRVING), esa sí arranca ([motor.py](../../app/automatizaciones/motor.py), [campanas.py](../../app/automatizaciones/campanas.py)).

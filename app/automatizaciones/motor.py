@@ -5,7 +5,7 @@ Reglas que garantiza:
   · Prioridad ante un mensaje: botón propio > palabra clave de una campaña vigente > disparador propio
     del flujo > respuesta a lo que se estaba esperando. La palabra de una campaña NO reinicia la
     conversación en curso (`_sigue_la_conversacion`): así sirven palabras comunes como «examen».
-    La respuesta a una historia con la palabra de una campaña siempre es una entrada nueva.
+    La respuesta a una historia con la palabra de una campaña es una entrada nueva, salvo que ya haya entrado por ella.
   · Lo que entra por una campaña queda también en las tablas de ManyChat (`registro.py`).
   · Si la cuenta manda algo que no salió de este motor (una persona del equipo), el bot se pausa
     para ese contacto y se cancela lo que tenía abierto. La palabra clave de una campaña pasa igual,
@@ -76,6 +76,8 @@ class Motor:
             version, campana, clave = self._version_de_campana(evento.texto, evento.momento, evento.historia)
             if version:
                 abierta = self._abierta(contacto)
+                if evento.historia and campanas.ya_entro(contacto.id, campana.id):
+                    return 'historia_repetida'
                 if evento.historia or not self._sigue_la_conversacion(abierta, campana):
                     self._iniciar(contacto, version, campana=campana, clave=clave, meta_ad_id=evento.anuncio_id)
                     return 'flujo_iniciado'
@@ -131,7 +133,7 @@ class Motor:
         if datos:
             return self._boton(contacto, *datos, pausado=True)
         version, campana, clave = self._version_de_campana(evento.texto, evento.momento, evento.historia)
-        if version is None:
+        if version is None or (evento.historia and campanas.ya_entro(contacto.id, campana.id)):
             if evento.tipo != ev.COMENTARIO:
                 registro.respuesta_libre(contacto, evento.momento)
             return 'bot_pausado'

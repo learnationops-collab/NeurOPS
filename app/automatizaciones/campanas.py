@@ -20,7 +20,8 @@ Campaña por defecto (12/11/2026, ADR-W135): una sola a la vez atiende el primer
 nuevo que no es ninguna palabra clave (la escribió mal, o «hola, info»). Entra sin clave, con su reparto.
 """
 from app import db
-from app.automatizaciones.modelos import AutCampana, AutCampanaMeta, AutCampanaPalabra, AutCampanaSetter, AutFlujo, ahora
+from app.automatizaciones.modelos import (AutCampana, AutCampanaMeta, AutCampanaPalabra, AutCampanaSetter, AutEjecucion,
+                                          AutFlujo, ahora)
 from app.automatizaciones.reparto import setters_activos
 from app.models.marketing import clave_de_palabra
 
@@ -84,6 +85,11 @@ def campana_de(texto, momento, historia=False):
     else:
         candidatas = [c for c in candidatas if not c.solo_historias]
     return (candidatas[0] if candidatas else None), clave
+
+
+def ya_entro(contacto_id, campana_id):
+    """¿El contacto ya entró alguna vez por esa campaña? Responder otra historia con su palabra no repite el flujo."""
+    return AutEjecucion.query.filter_by(contacto_id=contacto_id, campana_id=campana_id).first() is not None
 
 
 def por_defecto(momento):
