@@ -78,3 +78,8 @@
 
 ### 01/12/2026 · Marketing: las ventanas tapan los docks de Work (ADR-W319)
 - Al abrir un creativo o cualquier ventana de Marketing, los docks de Work se esconden y la ventana usa todo el alto; al cerrarla vuelven ([puente.js](../../app/marketing_app/puente.js), [PanelMarketing.jsx](../../frontend/src/pages/operations/marketing/PanelMarketing.jsx)).
+
+### 01/12/2026 · Marketing: más rápido
+- La hoja del creativo guardaba el scroll recorriendo todos sus elementos en cada clic; ahora solo mira las cajas que se desplazaron ([pagina.html](../../app/marketing_app/pagina.html)).
+- Los puntos verdes de lo activo (tabla de Testeo y la luz de datos) latían animando una sombra, que se repinta en cada cuadro; ahora la onda se anima con transform y opacidad, que no repinta.
+- El árbol de campañas, conjuntos y anuncios de Testeo se armaba entre 2 y 4 veces por redibujo; ahora una.
