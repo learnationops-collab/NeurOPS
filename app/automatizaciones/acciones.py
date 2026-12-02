@@ -95,7 +95,7 @@ def retomar_pendiente(motor, contacto, evento):
     """El lead volvió a escribir: arranca lo que dejó pendiente un setter. True si arrancó."""
     pendiente = (AutEjecucion.query.filter_by(contacto_id=contacto.id, estado=AutEjecucion.PENDIENTE)
                  .order_by(AutEjecucion.id.desc()).first())
-    if pendiente is None or motor._version_de_campana(evento.texto, evento.momento)[0]:
+    if pendiente is None or motor._version_de_campana(evento.texto, evento.momento, evento.historia)[0]:
         return False
     pendiente.estado = AutEjecucion.EN_CURSO
     motor._correr(pendiente)

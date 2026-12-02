@@ -12,7 +12,7 @@ import './agendasTab.css';
 const corta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 
 /**
- * Pestaña Analizar de Workshop (ADR-W324, ADR-W325): las agendas de los talleres que deja el filtro de arriba, con sus
+ * Pestaña Analizar de Workshop (ADR-W326, ADR-W327): las agendas de los talleres que deja el filtro de arriba, con sus
  * fechas y el filtro de la Dirección comercial (país, segmento, closer, fuente, origen, resultado…), sus cifras, el
  * volumen diario y la tabla por closer. `a` es `useAgendasTab`, que vive en la página porque la barra de arriba
  * también lo usa. Toda cifra abre la lista de agendas que la suma.

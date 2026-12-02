@@ -96,3 +96,15 @@
 ### 02/12/2026 · Inbox: «El motor está ocupado» al escribir (ADR-W322)
 - El setter ya no se queda afuera mientras el bot trabaja: el reloj del motor suelta el candado entre evento y evento y entre cada tarea de la vuelta, y el envío desde el Inbox espera hasta 20 s en vez de 3 ([servicio.py](../../app/automatizaciones/servicio.py)). Lo reportó Paula el 01/12 a la noche.
 - Si un tramo del reloj retiene el candado más de 5 s, queda en el log con su nombre.
+
+### 02/12/2026 · Inbox: campañas solo de historias (ADR-W323)
+- Una campaña puede ser «Solo respuestas a historias»: sus palabras valen cuando alguien responde una historia, y pueden estar también en una campaña de anuncios. RETENER por DM sigue yendo al Lead Magnet; RETENER respondiendo una historia va a su secuencia propia ([campanas.py](../../app/automatizaciones/campanas.py), [EditorCampana.jsx](../../frontend/src/pages/inbox/campanas/EditorCampana.jsx)).
+
+### 02/12/2026 · Inbox: el «escribiendo…» del bot ya no frena al setter (ADR-W324)
+- El log de ADR-W322 mostró eventos que tenían el motor ocupado hasta 25 s: era la pausa de «escribiendo…» entre mensajes del bot. Ahora, durante esa pausa, el motor queda libre para que el setter escriba ([servicio.py](../../app/automatizaciones/servicio.py), [motor.py](../../app/automatizaciones/motor.py)).
+
+### 02/12/2026 · Workshop: filtro completo para analizar (ADR-W325, ADR-W326, ADR-W327)
+- Un solo filtro arriba para todas las pestañas: Vistas guardadas, Talleres, Fechas (contar cada agenda por creación, reunión o su taller, y qué días entran) y el Filtro completo de la Dirección comercial (país, segmento, closer, fuente, origen, embudo, resultado, asistió, presentó). «Estás viendo» lo dice en palabras ([analisis/](../../frontend/src/pages/admin/workshop/analisis/), [alcanceWorkshop.js](../../frontend/src/pages/admin/workshop/alcanceWorkshop.js)).
+- Pestaña nueva **Analizar**, primera y por defecto: cifras (agendas, show up, ventas y cierre, señas), agendas por día coloreadas por closer, fuente, embudo, país o resultado, y tabla por closer; toda cifra abre su lista de agendas con la ficha ([agendasTab/](../../frontend/src/pages/admin/workshop/agendasTab/)).
+- Las agendas de los talleres traen país y segmento ([workshop_agendas_service.py](../../app/services/workshop_agendas_service.py)); Correlaciones acepta talleres elegidos a mano.
+- Anuncios de Meta y Tráfico miran los días de los talleres elegidos en lugar de un período propio.

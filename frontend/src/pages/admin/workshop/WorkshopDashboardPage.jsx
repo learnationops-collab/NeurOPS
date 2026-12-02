@@ -47,7 +47,7 @@ import { alcanceDeWorkshop } from './alcanceWorkshop';
  */
 
 const PESTANAS = [
-    // Analizar primero y por defecto (ADR-W325): es la pestaña donde manda el filtro completo de arriba.
+    // Analizar primero y por defecto (ADR-W327): es la pestaña donde manda el filtro completo de arriba.
     { key: 'agendas', label: 'Analizar' },
     { key: 'resumen', label: 'Resumen' },
     { key: 'talleres', label: 'Talleres' },

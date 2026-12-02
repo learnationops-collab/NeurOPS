@@ -141,7 +141,7 @@ def agendas_de_talleres(talleres, tz_nombre='America/La_Paz'):
                         'landing': sum(1 for f in propias if f['embudo'] == 'landing'),
                         'ventana': ventana})
     filas.sort(key=lambda f: (f['fecha'] or '', f['id']), reverse=True)
-    # País y segmento, con la misma regla que Revisar: son facetas del filtro de la pestaña Agendas (ADR-W324).
+    # País y segmento, con la misma regla que Revisar: son facetas del filtro de la pestaña Agendas (ADR-W326).
     paises_lectura.con_pais(filas)
     for f, segmento in zip(filas, segmentos_lectura.de_filas(filas)):
         f['segmento'] = segmento
