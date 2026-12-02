@@ -102,3 +102,9 @@
 
 ### 02/12/2026 · Inbox: el «escribiendo…» del bot ya no frena al setter (ADR-W324)
 - El log de ADR-W322 mostró eventos que tenían el motor ocupado hasta 25 s: era la pausa de «escribiendo…» entre mensajes del bot. Ahora, durante esa pausa, el motor queda libre para que el setter escriba ([servicio.py](../../app/automatizaciones/servicio.py), [motor.py](../../app/automatizaciones/motor.py)).
+
+### 02/12/2026 · Workshop: filtro completo para analizar (ADR-W325, ADR-W326, ADR-W327)
+- Un solo filtro arriba para todas las pestañas: Vistas guardadas, Talleres, Fechas (contar cada agenda por creación, reunión o su taller, y qué días entran) y el Filtro completo de la Dirección comercial (país, segmento, closer, fuente, origen, embudo, resultado, asistió, presentó). «Estás viendo» lo dice en palabras ([analisis/](../../frontend/src/pages/admin/workshop/analisis/), [alcanceWorkshop.js](../../frontend/src/pages/admin/workshop/alcanceWorkshop.js)).
+- Pestaña nueva **Analizar**, primera y por defecto: cifras (agendas, show up, ventas y cierre, señas), agendas por día coloreadas por closer, fuente, embudo, país o resultado, y tabla por closer; toda cifra abre su lista de agendas con la ficha ([agendasTab/](../../frontend/src/pages/admin/workshop/agendasTab/)).
+- Las agendas de los talleres traen país y segmento ([workshop_agendas_service.py](../../app/services/workshop_agendas_service.py)); Correlaciones acepta talleres elegidos a mano.
+- Anuncios de Meta y Tráfico miran los días de los talleres elegidos en lugar de un período propio.
