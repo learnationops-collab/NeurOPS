@@ -8706,6 +8706,10 @@ body.lado-open .head .pop{margin-left:auto}
 @media (prefers-reduced-motion:reduce){.mxa-b,.mxa-img{animation:none}}
 .mx-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;background:var(--c)}
 .mx-dot{position:relative}
+.mx-ext{order:3;flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5B7CFF;padding:2px 6px;border-radius:6px;
+  background:color-mix(in srgb,#5B7CFF 15%,transparent);margin-left:2px}
+.mx-n .mx-tit{order:2}
+.mx-n .mx-ver{order:4}
 .mx-dot.is-vivo::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--success);animation:mxOnda 2.4s ease-out infinite;will-change:transform,opacity}
 @keyframes mxOnda{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.7);opacity:0}}
 .mx-nada{color:var(--fg-3) !important}
@@ -17816,7 +17820,76 @@ body.lado-open .head .pop{margin-left:auto}
     var t = tabActual();
     return S.app !== 'organico' && t.tipo === 'ad' && ['testeo', 'escalado', 'apagado'].indexOf(t.id) >= 0;
   }
-  function mxAds() { return adsVisibles().filter(function (a) { return esAnuncio(a) && a.metaId; }); }
+  function mxAds() {
+    var loc = adsVisibles().filter(function (a) { return esAnuncio(a) && a.metaId; });
+    if (tabActual().id !== 'testeo' || !MX.ext || !MX.ext.lista) return loc;
+    var tiene = {};
+    S.ads.forEach(function (a) { if (a.metaId) tiene[String(a.metaId)] = 1; });
+    return loc.concat(MX.ext.lista.filter(function (x) { return !tiene[x.metaId]; }));
+  }
+  /* --- Lo que se creó fuera de la app (01/12/2026) ----------------------------
+     Campañas armadas por consola o en el Administrador con los mismos
+     creativos: se leen todos los anuncios de la cuenta y se reconocen por el
+     nombre. «CEREBRO | H04 | REEL» es el creativo Cerebro con su hook 4; un
+     «C2» marca la CTA 2. Lo que no coincide con ningún creativo no entra.
+     Se vuelve a leer cada 10 minutos o al tocar la luz, así lo nuevo aparece
+     solo. Entran en Testeo, con sus campañas y conjuntos tal como están en
+     Meta. */
+  var MX_EXT_FRESCO = 10 * 60 * 1000;
+  function mxClave(t) { return mxNorm(t).replace(/[^a-z0-9]/g, ''); }
+  function mxReconocer(lista) {
+    var mapa = {};
+    S.creativos.forEach(function (c) { var k = mxClave(c.nombre); if (k && !mapa[k]) mapa[k] = c; });
+    var out = [];
+    lista.forEach(function (x) {
+      if (!x || !x.id || !x.name || /ARCHIVED|DELETED/.test(String(x.effective_status || '').toUpperCase())) return;
+      var toks = String(x.name).split('|').map(function (t) { return t.trim(); }).filter(Boolean);
+      var c = mapa[mxClave(toks[0])] || null;
+      for (var i = 1; !c && i < toks.length; i++) c = mapa[mxClave(toks[i])] || null;
+      if (!c) return;
+      var hooks = piezasDe(c.id, 'hook'), ctas = piezasDe(c.id, 'cta'), h = null, cs = [];
+      toks.forEach(function (t) {
+        var mh = /^H0*(\d+)$/i.exec(t), mc = /^C(?:TA)?0*(\d+)$/i.exec(t);
+        if (mh && hooks[+mh[1] - 1]) h = hooks[+mh[1] - 1];
+        if (mc && ctas[+mc[1] - 1]) cs.push(ctas[+mc[1] - 1].id);
+      });
+      out.push({ id: 'meta:' + x.id, metaId: String(x.id), externo: true, creativoId: c.id, hookId: h ? h.id : null,
+        ctaIds: cs, ctaId: cs[0] || null, criterios: {}, codigoMeta: String(x.name), creado: String(x.created_time || '') });
+    });
+    return out;
+  }
+  function mxDescubrir(forzar) {
+    var e = MX.ext;
+    if (e && (e.p || (!forzar && Date.now() - e.t < MX_EXT_FRESCO))) return null;
+    var cuenta = (metaCfg().cuenta || {}).id;
+    if (!cuenta) return null;
+    if (!MX.conv) MX.conv = idAzar();
+    MX.ext = { t: e ? e.t : 0, lista: e ? e.lista : null, crudo: e ? e.crudo : null, p: true };
+    var todas = [], vueltas = 0;
+    function pagina(cursor) {
+      var pedido = { ad_account_id: cuenta, level: 'ad', limit: 200, include_additional_context: false,
+        fields: ['id', 'name', 'effective_status', 'campaign_id', 'campaign_name', 'adset_id', 'adset_name', 'created_time'],
+        reporting_purpose: ['entity_lookup'], client_conversation_id: MX.conv, advertiser_job: 'report_measure_or_look_up',
+        advertiser_request: 'que la página reconozca cuando se crean otras campañas con los mismos anuncios' };
+      if (cursor) pedido.cursor = cursor;
+      return usarMcp().then(function (mcp) {
+        if (!mcp) throw { code: 'not_granted' };
+        return mcp.callTool(META_SRV, 'ads_get_ad_entities', pedido, { cache: false });
+      }).then(function (res) {
+        var pl = metaDesarmar(res && res.payload);
+        var l = pl && Array.isArray(pl.ad_entities) ? pl.ad_entities : metaLista(pl, function (x) { return x && typeof x === 'object' && x.id != null; });
+        todas = todas.concat(l);
+        var sig = pl && ((pl.pagination || {}).next_cursor || pl.next_cursor);
+        if (sig && ++vueltas < 15) return pagina(sig);
+      });
+    }
+    return pagina(null).then(function () {
+      MX.ext = { t: Date.now(), lista: mxReconocer(todas), crudo: todas };
+    }, function (err) {
+      console.warn('[mx] no se pudieron leer los anuncios de la cuenta:', err);
+      MX.ext = { t: Date.now(), lista: e ? e.lista : null, crudo: e ? e.crudo : null };
+    }).then(function () { if (mxEsTab()) { MX.animar = true; render(); } });
+  }
   function mxIds(ads) { return ads.map(function (a) { return String(a.metaId); }).sort(); }
   function mxDia(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
   function mxHaceDias(n) { var x = new Date(); x.setDate(x.getDate() - n); return mxDia(x); }
@@ -17981,6 +18054,7 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function mxCargar(forzar) {
     if (!mxEsTab()) return;
+    if (tabActual().id === 'testeo') mxDescubrir(forzar);
     var st = mxEstado();
     if (!st.ads.length) return;
     var ps = [mxTraer(st.per, st.ids, forzar)];
@@ -18118,7 +18192,12 @@ body.lado-open .head .pop{margin-left:auto}
     mxEstadoMemo = { n: renderN, v: v };
     return v;
   }
+  var mxCreasVistos = '';
   function mxEstadoCalc() {
+    if (MX.ext && MX.ext.crudo) {
+      var firma = S.creativos.length + '|' + S.piezas.length;
+      if (firma !== mxCreasVistos) { mxCreasVistos = firma; MX.ext.lista = mxReconocer(MX.ext.crudo); }
+    }
     var ads = mxAds(), ids = mxIds(ads), per = mxPeriodo(ads), pc = mxPeriodoComp(per);
     var dato = mxDato(per, ids), datoC = pc ? mxDato(pc, ids) : null;
     var arb = mxArbol(ads, dato), emb = MX.embudo;
@@ -18201,7 +18280,8 @@ body.lado-open .head .pop{margin-left:auto}
     var todo = !!MX.f.q;
     function punto(id) { return dato && id && MX.est[id] ? mxEstadoAd(MX.est[id]) : ''; }
     var filas = b.camps.map(function (c) {
-      var h = mxFila(cols, 0, 'c:' + c.id, c.nom, c.r, cargando, i++, punto(c.metaId));
+      var h = mxFila(cols, 0, 'c:' + c.id, c.nom, c.r, cargando, i++, punto(c.metaId) +
+        (c.v ? '' : '<span class="mx-ext" title="Creada fuera de la app (consola o Administrador). Se reconoce por el nombre de los anuncios.">Meta</span>'));
       if (!todo && !MX.abiertas['c:' + c.id]) return h;
       c.conjOrden.forEach(function (j) {
         /* Un solo creativo en el conjunto: el conjunto es el creativo y lleva
@@ -18774,6 +18854,7 @@ body.lado-open .head .pop{margin-left:auto}
       aviso + '<div class="mxa-cuerpo">' + cuerpo + '</div></div>';
   }
   function wireMetricas() {
+    if (mxEsTab() && tabActual().id === 'testeo') mxDescubrir(false);
     mxLuz();
     if (!mxEsTab() || !$view.querySelector('.mx, .mx-pop')) return;
     each('[data-mxpop]', function (b) {
