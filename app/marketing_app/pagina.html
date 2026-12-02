@@ -8705,8 +8705,9 @@ body.lado-open .head .pop{margin-left:auto}
 @media (max-width:560px){.mxa-img{width:76px}.mxa-nums{padding:10px 14px 0}.mxa-cuerpo{padding:12px 14px 18px}}
 @media (prefers-reduced-motion:reduce){.mxa-b,.mxa-img{animation:none}}
 .mx-dot{width:7px;height:7px;border-radius:999px;flex-shrink:0;background:var(--c)}
-.mx-dot.is-vivo{animation:mxLatidoV 2.4s ease-out infinite}
-@keyframes mxLatidoV{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--success) 50%,transparent)}70%,100%{box-shadow:0 0 0 6px transparent}}
+.mx-dot{position:relative}
+.mx-dot.is-vivo::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--success);animation:mxOnda 2.4s ease-out infinite;will-change:transform,opacity}
+@keyframes mxOnda{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.7);opacity:0}}
 .mx-nada{color:var(--fg-3) !important}
 .mx-bien{color:var(--success) !important}
 .mx-mal{color:var(--error) !important}
@@ -8726,15 +8727,16 @@ body.lado-open .head .pop{margin-left:auto}
 .mx-luz:active{transform:scale(.92)}
 .mx-luz svg{width:16px;height:16px;animation:mxGira .9s linear infinite}
 @keyframes mxGira{to{transform:rotate(360deg)}}
-.mx-luz i{width:9px;height:9px;border-radius:999px;background:var(--success);animation:mxLatido 2.4s ease-out infinite}
-.mx-luz[data-est="mal"] i{background:var(--warning);animation:none}
-@keyframes mxLatido{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--success) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.mx-luz i{position:relative;width:9px;height:9px;border-radius:999px;background:var(--success)}
+.mx-luz i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:inherit;animation:mxOnda 2.4s ease-out infinite;will-change:transform,opacity}
+.mx-luz[data-est="mal"] i{background:var(--warning)}
+.mx-luz[data-est="mal"] i::after{animation:none;opacity:0}
 @media (max-width:760px){
   .mx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){
   .mx,.mx-t tbody tr,.mx-aviso,.mx-stat,.mx-delta,.mx-sbar::before{animation:none}
-  .mx-luz i,.mx-luz svg,.mx-dot.is-vivo,.mx-sk{animation:none}
+  .mx-luz i::after,.mx-luz svg,.mx-dot.is-vivo::after,.mx-sk{animation:none}
 }
 /* Anchos a mano: el borde derecho de cada título se arrastra. La rayita se ve
    siempre, tenue, para que se sepa que está ahí. */
@@ -18109,7 +18111,14 @@ body.lado-open .head .pop{margin-left:auto}
   }
   /* Todo lo que la vista necesita en un solo lugar: período, comparación,
      datos y el embudo que se mira (si el elegido no tiene campañas, el otro). */
+  var mxEstadoMemo = null;
   function mxEstado() {
+    if (mxEstadoMemo && mxEstadoMemo.n === renderN) return mxEstadoMemo.v;
+    var v = mxEstadoCalc();
+    mxEstadoMemo = { n: renderN, v: v };
+    return v;
+  }
+  function mxEstadoCalc() {
     var ads = mxAds(), ids = mxIds(ads), per = mxPeriodo(ads), pc = mxPeriodoComp(per);
     var dato = mxDato(per, ids), datoC = pc ? mxDato(pc, ids) : null;
     var arb = mxArbol(ads, dato), emb = MX.embudo;
@@ -18811,7 +18820,9 @@ body.lado-open .head .pop{margin-left:auto}
     mxContar();
     mxCargar(false);
   }
+  var renderN = 0;
   function render() {
+    renderN++;
     clearTimeout(renderTimer);
     renderTimer = null;
     if (lugarGuardado !== S.dock + '|' + S.subtab) savePrefs();
@@ -20916,24 +20927,27 @@ body.lado-open .head .pop{margin-left:auto}
 
   /* Tocar un botón redibuja la hoja; lo que tenía scroll (el panel de la
      derecha, las columnas) se queda donde estaba, así seguís en la misma
-     línea. Se reconoce cada caja por su clase y su orden. */
-  function claveScroll(el) { return el.tagName + '.' + String(el.className || '').trim().split(/\s+/).filter(function (x) { return !/^is-|^on$/.test(x); }).join('.'); }
+     línea. Solo se miran las cajas que se desplazaron (las anota el evento
+     scroll), no toda la hoja: recorrerla entera en cada clic la frenaba. */
+  var peekMovidos = [];
+  function selScroll(el) {
+    var cls = String(el.className || '').trim().split(/\s+/).filter(function (x) { return x && !/^is-|^on$/.test(x) && /^[A-Za-z_][\w-]*$/.test(x); });
+    return el.tagName.toLowerCase() + (cls.length ? '.' + cls.join('.') : '');
+  }
   function posicionesScroll(raiz) {
-    var out = {}, cuenta = {};
-    Array.prototype.forEach.call(raiz.querySelectorAll('*'), function (el) {
-      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return;
-      var k = claveScroll(el), i = cuenta[k] = (cuenta[k] || 0) + 1;
-      if (el.scrollTop || el.scrollLeft) out[k + '#' + i] = [el.scrollTop, el.scrollLeft];
+    var out = [];
+    peekMovidos.forEach(function (el) {
+      if (!el.isConnected || !raiz.contains(el) || !(el.scrollTop || el.scrollLeft)) return;
+      var sel = selScroll(el), i = Array.prototype.indexOf.call(raiz.querySelectorAll(sel), el);
+      if (i >= 0) out.push([sel, i, el.scrollTop, el.scrollLeft]);
     });
+    peekMovidos = [];
     return out;
   }
   function volverAScroll(raiz, pos) {
-    if (!Object.keys(pos).length) return;
-    var cuenta = {};
-    Array.prototype.forEach.call(raiz.querySelectorAll('*'), function (el) {
-      if (el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth) return;
-      var k = claveScroll(el), i = cuenta[k] = (cuenta[k] || 0) + 1, v = pos[k + '#' + i];
-      if (v) { el.scrollTop = v[0]; el.scrollLeft = v[1]; }
+    pos.forEach(function (x) {
+      var el = raiz.querySelectorAll(x[0])[x[1]];
+      if (el) { el.scrollTop = x[2]; el.scrollLeft = x[3]; if (peekMovidos.indexOf(el) < 0) peekMovidos.push(el); }
     });
   }
   function montarPeek(html, etiqueta) {
@@ -20948,7 +20962,7 @@ body.lado-open .head .pop{margin-left:auto}
       /* Los textos crecen a su alto después de cablearse: se repite al
          cuadro siguiente para que el panel no quede corto. */
       var yo = peekEl;
-      requestAnimationFrame(function () { if (peekEl === yo) volverAScroll(yo, pos); });
+      if (pos.length) requestAnimationFrame(function () { if (peekEl === yo) volverAScroll(yo, pos); });
       return;
     }
     if (peekEl) {
@@ -20964,6 +20978,11 @@ body.lado-open .head .pop{margin-left:auto}
     } else document.body.classList.add('side-open');
     peekEl = document.createElement('div');
     peekEl.className = 'peek peek--' + mode;
+    peekMovidos = [];
+    peekEl.addEventListener('scroll', function (ev) {
+      var t = ev.target;
+      if (t && t.nodeType === 1 && t !== peekEl && peekMovidos.indexOf(t) < 0) peekMovidos.push(t);
+    }, true);
     peekEl.setAttribute('role', 'dialog');
     peekEl.setAttribute('aria-modal', mode === 'side' ? 'false' : 'true');
     peekEl.setAttribute('aria-label', etiqueta);
