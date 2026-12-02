@@ -17820,9 +17820,17 @@ body.lado-open .head .pop{margin-left:auto}
     var t = tabActual();
     return S.app !== 'organico' && t.tipo === 'ad' && ['testeo', 'escalado', 'apagado'].indexOf(t.id) >= 0;
   }
+  /* Apagado es todo lo que no corre en Meta: el anuncio pausado, o su
+     conjunto, o su campaña. Los candidatos son todo lo publicado (de la app y
+     lo reconocido de afuera); cuando llega el estado de Meta, queda lo que no
+     está activo (ver mxEstadoCalc). */
+  var MX_PUBLICADOS = ['testeo', 'escalado', 'apagado'];
   function mxAds() {
-    var loc = adsVisibles().filter(function (a) { return esAnuncio(a) && a.metaId; });
-    if (tabActual().id !== 'testeo' || !MX.ext || !MX.ext.lista) return loc;
+    var tab = tabActual().id;
+    var loc = tab === 'apagado'
+      ? S.ads.filter(function (a) { return esAnuncio(a) && a.metaId && MX_PUBLICADOS.indexOf(estadoDe(a, true)) >= 0; })
+      : adsVisibles().filter(function (a) { return esAnuncio(a) && a.metaId; });
+    if ((tab !== 'testeo' && tab !== 'apagado') || !MX.ext || !MX.ext.lista) return loc;
     var tiene = {};
     S.ads.forEach(function (a) { if (a.metaId) tiene[String(a.metaId)] = 1; });
     return loc.concat(MX.ext.lista.filter(function (x) { return !tiene[x.metaId]; }));
@@ -18000,10 +18008,10 @@ body.lado-open .head .pop{margin-left:auto}
   }
   /* Si el anuncio pasa los filtros. Los de estado y gasto esperan a Meta. */
   function mxPasa(a, m, conMeta) {
-    var f = MX.f;
+    var f = MX.f, enApagado = tabActual().id === 'apagado';
     if (conMeta) {
       var ok = ['camp', 'conj', 'ad'].every(function (k) {
-        if (f[k] === 'todos') return true;
+        if (f[k] === 'todos' || enApagado) return true;
         var e = mxEstadoDe(k, m);
         if (!e) return true;
         return f[k] === 'activos' ? e === 'ACTIVE' : e !== 'ACTIVE';
@@ -18054,7 +18062,7 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function mxCargar(forzar) {
     if (!mxEsTab()) return;
-    if (tabActual().id === 'testeo') mxDescubrir(forzar);
+    if (tabActual().id === 'testeo' || tabActual().id === 'apagado') mxDescubrir(forzar);
     var st = mxEstado();
     if (!st.ads.length) return;
     var ps = [mxTraer(st.per, st.ids, forzar)];
@@ -18200,10 +18208,17 @@ body.lado-open .head .pop{margin-left:auto}
     }
     var ads = mxAds(), ids = mxIds(ads), per = mxPeriodo(ads), pc = mxPeriodoComp(per);
     var dato = mxDato(per, ids), datoC = pc ? mxDato(pc, ids) : null;
-    var arb = mxArbol(ads, dato), emb = MX.embudo;
+    var vis = ads;
+    if (tabActual().id === 'apagado' && dato && dato.meta && Object.keys(dato.meta).length) {
+      vis = ads.filter(function (a) {
+        if (!a.externo && estadoDe(a, true) === 'apagado') return true;
+        return String((dato.meta[String(a.metaId)] || {}).effective_status || '').toUpperCase() !== 'ACTIVE';
+      });
+    }
+    var arb = mxArbol(vis, dato), emb = MX.embudo;
     if (!arb.bloques[emb].camps.length) { var otro = emb === 'workshop' ? 'setting' : 'workshop'; if (arb.bloques[otro].camps.length) emb = otro; }
     var base = null;
-    if (datoC) base = mxEscalar(mxArbol(ads, datoC).bloques[emb].total, per.dias / pc.dias);
+    if (datoC) base = mxEscalar(mxArbol(vis, datoC).bloques[emb].total, per.dias / pc.dias);
     return { ads: ads, ids: ids, per: per, pc: pc, dato: dato, datoC: datoC, arb: arb, emb: emb, base: base };
   }
 
@@ -18303,6 +18318,10 @@ body.lado-open .head .pop{margin-left:auto}
     if (dato && dato.errMeta) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errMeta) + '</span></div>';
     if (dato && dato.errWork) avisos += '<div class="mx-aviso">' + ico('alerta') + '<span>' + esc(dato.errWork) + '</span></div>';
     if (st.emb === 'workshop' && dato && dato.work && st.arb.wsCamps > 1) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Las agendas y ventas del workshop van en el total: el lead no dice de qué campaña vino.</span></div>';
+    if (tabActual().id === 'apagado' && dato && dato.meta && !b.camps.length && !mxCuantosFiltros())
+      avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>No hay nada apagado en Meta en ' + esc(MX_EMBUDOS[st.emb].label) + '.</span></div>';
+    if (tabActual().id === 'apagado' && ['camp', 'conj', 'ad'].some(function (k) { return MX.f[k] !== 'todos'; }))
+      avisos += '<div class="mx-aviso mx-aviso--info">' + ico('info') + '<span>Acá se ve todo lo apagado: los filtros de estado no cuentan en esta pestaña.</span></div>';
     if (mxCuantosFiltros() && dato) {
       var fl = MX.f;
       if (!b.camps.length) avisos += '<div class="mx-aviso mx-aviso--info">' + ico('filter') + '<span>Nada de ' + esc(MX_EMBUDOS[st.emb].label) + ' coincide con los filtros.</span><button type="button" class="mx-aviso-btn" data-mxflimpiar="1">Limpiar filtros</button></div>';
@@ -18854,7 +18873,7 @@ body.lado-open .head .pop{margin-left:auto}
       aviso + '<div class="mxa-cuerpo">' + cuerpo + '</div></div>';
   }
   function wireMetricas() {
-    if (mxEsTab() && tabActual().id === 'testeo') mxDescubrir(false);
+    if (mxEsTab() && tabActual().id !== 'escalado') mxDescubrir(false);
     mxLuz();
     if (!mxEsTab() || !$view.querySelector('.mx, .mx-pop')) return;
     each('[data-mxpop]', function (b) {
