@@ -46,6 +46,7 @@ const VistasGuardadas = ({ params, onAplicar }) => {
 
     const pie = (
         <div className="wa-vistas-pie">
+            {!lista.length && <p className="t-cap mut" style={{ margin: 0 }}>Todavía no guardaste vistas.</p>}
             {activa && (
                 <button type="button" className="wa-vistas-borrar" onClick={() => borrar(activa)}>
                     <Trash2 size={13} aria-hidden="true" /> Borrar «{activa.nombre}»
@@ -69,7 +70,7 @@ const VistasGuardadas = ({ params, onAplicar }) => {
             texto={activa ? activa.nombre : 'Vistas'}
             detalle={!activa && lista.length ? String(lista.length) : null}
             opciones={lista.map((v) => ({ key: v.nombre, label: v.nombre }))}
-            valor={activa?.nombre} ancho={280} pie={pie}
+            valor={activa?.nombre} ancho={280} pie={pie} lado="izq"
             onChange={(key) => {
                 const vista = lista.find((v) => v.nombre === key);
                 if (vista) onAplicar(Object.fromEntries(CLAVES_FILTRO.map((k) => [k, vista.filtro?.[k] || null])));
