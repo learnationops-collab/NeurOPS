@@ -99,3 +99,6 @@
 
 ### 02/12/2026 · Inbox: campañas solo de historias (ADR-W323)
 - Una campaña puede ser «Solo respuestas a historias»: sus palabras valen cuando alguien responde una historia, y pueden estar también en una campaña de anuncios. RETENER por DM sigue yendo al Lead Magnet; RETENER respondiendo una historia va a su secuencia propia ([campanas.py](../../app/automatizaciones/campanas.py), [EditorCampana.jsx](../../frontend/src/pages/inbox/campanas/EditorCampana.jsx)).
+
+### 02/12/2026 · Inbox: el «escribiendo…» del bot ya no frena al setter (ADR-W324)
+- El log de ADR-W322 mostró eventos que tenían el motor ocupado hasta 25 s: era la pausa de «escribiendo…» entre mensajes del bot. Ahora, durante esa pausa, el motor queda libre para que el setter escriba ([servicio.py](../../app/automatizaciones/servicio.py), [motor.py](../../app/automatizaciones/motor.py)).

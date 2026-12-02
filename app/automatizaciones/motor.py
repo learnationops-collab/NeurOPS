@@ -16,6 +16,7 @@ Reglas que garantiza:
   · El primer mensaje de alguien nuevo que no es ninguna palabra va a la campaña por defecto (ADR-W135).
   · El botón de otra app (ManyChat) no dispara nada, aunque su texto sea una palabra clave (ADR-W141).
 """
+from contextlib import nullcontext
 from datetime import timedelta
 
 from app import db
@@ -39,10 +40,11 @@ CORTADA_POR_PAUSA = 'Bot pausado: escribió una persona'
 
 
 class Motor:
-    def __init__(self, transporte, ahora, pausar_ante_ecos=True):
+    def __init__(self, transporte, ahora, pausar_ante_ecos=True, soltar=None):
         self.transporte = transporte
         self.ahora = ahora
         self.pausar_ante_ecos = pausar_ante_ecos
+        self.soltar = soltar or nullcontext  # el reloj suelta el candado durante el «escribiendo…» (ADR-W324)
         self._entrante = None  # el mensaje del lead que se está procesando, para anotarle su efecto
 
     # --- Entrada ------------------------------------------------------------------------------
@@ -441,7 +443,8 @@ class Motor:
         demora = timedelta()
         for cuerpo, pausa in zip(mensajes.construir(nodo, variables, ejecucion.version_id), mensajes.pausas(nodo)):
             if pausa and not ejecucion.comentario_id:
-                self.transporte.escribiendo(contacto.igsid, pausa)
+                with self.soltar():
+                    self.transporte.escribiendo(contacto.igsid, pausa)
                 demora += timedelta(seconds=pausa)
             if ejecucion.comentario_id:
                 # Respuesta privada al comentario: Instagram permite UNA; después hace falta que conteste.

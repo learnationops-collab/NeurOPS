@@ -55,7 +55,7 @@ def _motor(transporte, momento):
         from app.whatsapp.transporte import TransporteMixto
         # En real, los contactos `wa:` salen por WhatsApp (esperas vencidas, flujos de una difusión).
         transporte = TransporteMixto(TransporteMeta()) if actual == REAL else TransporteSimulado()
-    return Motor(transporte, momento, pausar_ante_ecos=(actual == REAL))
+    return Motor(transporte, momento, pausar_ante_ecos=(actual == REAL), soltar=soltar_candado)
 
 
 def procesar_pendientes(momento=None, transporte=None, limite=LOTE, turno=nullcontext):
@@ -190,12 +190,38 @@ def candado():
     with db.engine.connect() as conexion:
         tengo = conexion.execute(text('SELECT pg_try_advisory_lock(:k)'), {'k': CLAVE_DEL_CANDADO}).scalar()
         conexion.commit()
+        _hilo.conexion = conexion if tengo else None
         try:
             yield bool(tengo)
         finally:
+            _hilo.conexion = None
             if tengo:
                 conexion.execute(text('SELECT pg_advisory_unlock(:k)'), {'k': CLAVE_DEL_CANDADO})
                 conexion.commit()
+
+
+_hilo = threading.local()  # la conexión con el candado y si el tramo es del reloj, por hilo
+
+
+@contextmanager
+def soltar_candado():
+    """Mientras el bot «escribe…» (una pausa de hasta 10 s por mensaje), el reloj guarda lo hecho y suelta el
+    candado para que el setter pueda escribir; después lo vuelve a tomar esperándolo. En el Inbox no suelta nada."""
+    conexion = getattr(_hilo, 'conexion', None)
+    if conexion is None or not getattr(_hilo, 'del_reloj', False):
+        yield
+        return
+    db.session.commit()  # lo que ya salió queda guardado: el eco que llegue en la pausa lo encuentra
+    conexion.execute(text('SELECT pg_advisory_unlock(:k)'), {'k': CLAVE_DEL_CANDADO})
+    conexion.commit()
+    inicio = time.monotonic()
+    try:
+        yield
+    finally:
+        conexion.execute(text('SELECT pg_advisory_lock(:k)'), {'k': CLAVE_DEL_CANDADO})
+        _hilo.suelto = getattr(_hilo, 'suelto', 0) + time.monotonic() - inicio
+        conexion.commit()
+        db.session.expire_all()  # lo que cambió el setter en la pausa se relee
 
 
 class MotorOcupado(Exception):
@@ -213,11 +239,11 @@ def turno(nombre='inbox', intentos=40, espera=0.5):
     for _ in range(intentos):
         with candado() as tengo:
             if tengo:
-                inicio = time.monotonic()
+                inicio, _hilo.suelto = time.monotonic(), 0
                 try:
                     yield
                 finally:
-                    duro = time.monotonic() - inicio
+                    duro = time.monotonic() - inicio - _hilo.suelto  # sin las pausas en que lo soltó
                     if duro > TRAMO_LENTO:
                         logger.warning(f'[MOTOR IG] El tramo «{nombre}» retuvo el candado {duro:.1f} s')
                 return
@@ -228,8 +254,12 @@ def turno(nombre='inbox', intentos=40, espera=0.5):
 @contextmanager
 def _turno_del_reloj(nombre):
     with turno(nombre, intentos=240):  # el reloj espera hasta 2 min: nadie lo está mirando
-        yield
-        db.session.commit()  # lo del tramo queda guardado antes de soltar el candado
+        _hilo.del_reloj = True
+        try:
+            yield
+            db.session.commit()  # lo del tramo queda guardado antes de soltar el candado
+        finally:
+            _hilo.del_reloj = False
 
 
 @contextmanager
