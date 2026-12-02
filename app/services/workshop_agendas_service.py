@@ -17,6 +17,7 @@ No toca `workshop_metrics_service`: solo usa sus funciones de agrupación.
 from sqlalchemy.orm import joinedload
 
 from app.models import Appointment, WorkshopEvent
+from app.services import paises_lectura, segmentos_lectura
 from app.services import workshop_metrics_service as metricas
 from app.services.comercial_service import ComercialService
 from app.services.comercial_vocabulario import ASISTIO, DESCARTADAS, REALIZADAS, chip
@@ -140,6 +141,10 @@ def agendas_de_talleres(talleres, tz_nombre='America/La_Paz'):
                         'landing': sum(1 for f in propias if f['embudo'] == 'landing'),
                         'ventana': ventana})
     filas.sort(key=lambda f: (f['fecha'] or '', f['id']), reverse=True)
+    # País y segmento, con la misma regla que Revisar: son facetas del filtro de la pestaña Agendas (ADR-W324).
+    paises_lectura.con_pais(filas)
+    for f, segmento in zip(filas, segmentos_lectura.de_filas(filas)):
+        f['segmento'] = segmento
     return {'filas': filas, 'total': len(filas), 'talleres': resumen}
 
 
