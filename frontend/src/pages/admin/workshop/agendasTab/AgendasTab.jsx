@@ -2,23 +2,22 @@ import React, { useCallback } from 'react';
 import { Button, EmptyState, useVerRegistros } from '../../../../components/standard';
 import ListaAgendas from '../agendas/ListaAgendas';
 import AgendasPorDia from './AgendasPorDia';
-import BarraFiltroAgendas from './BarraFiltroAgendas';
+import { EtiquetasFiltro } from './BarraFiltroAgendas';
 import KpisAgendas from './KpisAgendas';
 import TablaClosers from './TablaClosers';
 import { KPIS } from './calculos';
-import useAgendasTab, { MAX_TALLERES } from './useAgendasTab';
+import { MAX_TALLERES } from './useAgendasTab';
 import './agendasTab.css';
 
 const corta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
 
 /**
- * Pestaña Agendas de Workshop (ADR-W324): las agendas de los talleres que deja el filtro único, con el filtro de
- * agendas de la Dirección comercial (país, closer, fuente, origen, segmento, resultado…), la fecha con la que se
- * cuentan por día (creación, reunión o taller), sus cifras, el volumen diario y la tabla por closer. Toda cifra abre
- * la lista de agendas que la suma.
+ * Pestaña Analizar de Workshop (ADR-W324, ADR-W325): las agendas de los talleres que deja el filtro de arriba, con sus
+ * fechas y el filtro de la Dirección comercial (país, segmento, closer, fuente, origen, resultado…), sus cifras, el
+ * volumen diario y la tabla por closer. `a` es `useAgendasTab`, que vive en la página porque la barra de arriba
+ * también lo usa. Toda cifra abre la lista de agendas que la suma.
  */
-const AgendasTab = ({ params, escribir, analizados, alcance }) => {
-    const a = useAgendasTab(params, escribir, analizados);
+const AgendasTab = ({ a, analizados, alcance }) => {
     const registros = useVerRegistros();
     const abrirRegistros = registros.abrir;
 
@@ -47,8 +46,7 @@ const AgendasTab = ({ params, escribir, analizados, alcance }) => {
 
     return (
         <div className="dc-shell dc-shell--embebido wag">
-            <BarraFiltroAgendas filas={a.filas} filtradas={a.filtradas} filtro={a.filtro} onFiltro={a.cambiarFiltro}
-                base={a.base} onBase={a.cambiarBase} />
+            <EtiquetasFiltro ag={a} />
             {a.recortados > 0 && (
                 <p className="t-cap mut wag-aviso">
                     Se muestran las agendas de los {MAX_TALLERES} talleres más nuevos de la selección ({a.recortados} quedaron afuera).

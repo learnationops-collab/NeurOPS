@@ -5,6 +5,7 @@ import api from '../../../services/api';
 import toast from 'react-hot-toast';
 import { Button, EmptyState, Tooltip } from '../../../components/standard';
 import AgendasTab from './agendasTab/AgendasTab';
+import useAgendasTab from './agendasTab/useAgendasTab';
 import CabeceraWorkshop, { EnCabecera } from './components/CabeceraWorkshop';
 import BarraAnalisis from './analisis/BarraAnalisis';
 import SinVentana from './analisis/SinVentana';
@@ -46,9 +47,10 @@ import { alcanceDeWorkshop } from './alcanceWorkshop';
  */
 
 const PESTANAS = [
+    // Analizar primero y por defecto (ADR-W325): es la pestaña donde manda el filtro completo de arriba.
+    { key: 'agendas', label: 'Analizar' },
     { key: 'resumen', label: 'Resumen' },
     { key: 'talleres', label: 'Talleres' },
-    { key: 'agendas', label: 'Agendas' },
     { key: 'planificar', label: 'Planificar' },
     { key: 'rendimiento', label: 'Anuncios de Meta' },
     { key: 'trafico', label: 'Tráfico landings' },
@@ -57,7 +59,7 @@ const PESTANAS = [
 
 // Todo lo que las pestañas guardan en la URL: pestaña, filtro y comparación. `periodo`, `desde` y `hasta`
 // eran el período propio de Anuncios y Tráfico: se restauran para pasarlos al filtro (`useFiltroWorkshop`).
-const CLAVES_DE_LA_URL = ['tab', 'rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'af', 'ab', 'ac', 'periodo', 'desde', 'hasta'];
+const CLAVES_DE_LA_URL = ['tab', 'rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'af', 'ab', 'ac', 'ad', 'ah', 'periodo', 'desde', 'hasta'];
 
 // Las pestañas viejas siguen abriendo lo mismo desde un link guardado.
 const PESTANA_VIEJA = { list: 'talleres', funnel: 'talleres', anuncios: 'talleres', landing: 'talleres',
@@ -93,11 +95,13 @@ const initialFormData = {
     replay_oferta_minutos: 2
 };
 
+const PESTANA_INICIAL = 'agendas';
+
 const WorkshopDashboardPage = () => {
     // La pestaña, el filtro del Resumen (rf…vi) y el período se recuerdan por usuario (`useParamsGuardados`).
     const [params, setParams, restaurando] = useParamsGuardados('ws_url', CLAVES_DE_LA_URL);
     const pedida = PESTANA_VIEJA[params.get('tab')] || params.get('tab');
-    const activeTab = PESTANAS.some((p) => p.key === pedida) ? pedida : 'resumen';
+    const activeTab = PESTANAS.some((p) => p.key === pedida) ? pedida : PESTANA_INICIAL;
     // Lo que una pestaña le pide a Planificar al mandar ahí (ver PlanificarTab). Un link viejo a
     // «Simulador» o «Acciones» abre esa sección.
     const [enfoquePlan, setEnfoquePlan] = useState(() => (
@@ -105,7 +109,7 @@ const WorkshopDashboardPage = () => {
 
     const irA = useCallback((tab, enfoque = null) => {
         const siguiente = new URLSearchParams(params);
-        if (tab === 'resumen') siguiente.delete('tab'); else siguiente.set('tab', tab);
+        if (tab === PESTANA_INICIAL) siguiente.delete('tab'); else siguiente.set('tab', tab);
         setParams(siguiente, { replace: true });
         if (tab === 'planificar') setEnfoquePlan(enfoque ? { ...enfoque } : null);
     }, [params, setParams]);
@@ -317,7 +321,8 @@ const WorkshopDashboardPage = () => {
     // el diagnóstico y el historial. Se ven y se editan en Planificar › Próximos.
     const realizados = useMemo(() => (events ? events.filter(e => !esProximo(e)) : null), [events]);
     const f = useFiltroWorkshop(params, setParams, realizados, !restaurando);
-    const frase = alcanceDeWorkshop(activeTab, { realizados, ...f });
+    const ag = useAgendasTab(params, f.escribir, f.analizados);
+    const frase = alcanceDeWorkshop(activeTab, { realizados, ...f, ag });
     const conFiltro = activeTab !== 'planificar';
 
     const formatCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
@@ -349,7 +354,7 @@ const WorkshopDashboardPage = () => {
                 {/* El filtro único va primero en la línea de la cabecera; cada pestaña suma sus controles después. */}
                 {conFiltro && (
                     <EnCabecera>
-                        <BarraAnalisis params={params} realizados={realizados} f={f} conVs={activeTab === 'resumen'} />
+                        <BarraAnalisis params={params} realizados={realizados} f={f} ag={ag} conVs={activeTab === 'resumen'} />
                     </EnCabecera>
                 )}
                 <div className="ws-contenido">
@@ -381,7 +386,7 @@ const WorkshopDashboardPage = () => {
                                 formatCurrency={formatCurrency}
                             />
                         ) : activeTab === 'agendas' ? (
-                            <AgendasTab params={params} escribir={f.escribir} analizados={f.analizados}
+                            <AgendasTab a={ag} analizados={f.analizados}
                                 alcance={frase && frase[0].toUpperCase() + frase.slice(1)} />
                         ) : activeTab === 'talleres' ? (
                             <HistorialTab

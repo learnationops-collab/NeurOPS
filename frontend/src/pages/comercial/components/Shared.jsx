@@ -189,7 +189,7 @@ const ariaLabel_ = (texto) => `Opciones de ${String(texto || '').toLowerCase()}`
  * fechas de "Personalizado"), y eso va en `pie`, debajo de las opciones. `rotulo` nombra el menú
  * cuando el texto de la píldora es un dato y no un nombre (un rango de fechas).
  */
-export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, ancho, pie, rotulo }) => {
+export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, ancho, pie, rotulo, lado = 'der' }) => {
     const [abierto, setAbierto] = useState(false);
     const ref = useRef(null);
     const menuRef = useRef(null);
@@ -205,6 +205,7 @@ export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, anc
      * El menú cuelga del borde derecho de su píldora. Una píldora contra el borde izquierdo (el
      * teléfono, o la primera de la barra) con un menú más ancho que ella lo sacaba de la pantalla:
      * `useEnPantalla` lo corre lo justo, también cuando crece al abrirse su pie (las fechas).
+     * `lado="izq"` lo cuelga del borde izquierdo: para la primera píldora de una barra con un menú ancho.
      */
     const enPantalla = useEnPantalla(menuRef);
 
@@ -218,7 +219,7 @@ export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, anc
                 <ChevronDown size={14} />
             </button>
             {abierto && (
-                <div ref={enPantalla} className={`menu menu--der${pie ? ' menu--pie' : ''}`} role="menu"
+                <div ref={enPantalla} className={`menu${lado === 'izq' ? '' : ' menu--der'}${pie ? ' menu--pie' : ''}`} role="menu"
                     aria-label={ariaLabel_(rotulo || texto)}
                     style={ancho ? { minWidth: ancho } : undefined}>
                     {opciones.map(o => (
