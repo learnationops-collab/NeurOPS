@@ -1,0 +1,33 @@
+/* Pestaña Agendas de Workshop (ADR-W324). */
+.wag { display: flex; flex-direction: column; gap: var(--s4, 16px); }
+.wag-aviso { margin: 0; }
+
+.wag-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.wag-cab .t-h3 small { font-size: 13px; font-weight: 500; }
+
+/* Columnas apiladas: el alto de cada pila es su total sobre el día más alto. */
+.wag-grafico { display: flex; align-items: stretch; gap: 3px; height: 220px; overflow-x: auto; padding-bottom: 2px; }
+.wag-col {
+    flex: 1 0 18px; max-width: 48px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch;
+    gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit;
+}
+.wag-col:disabled { cursor: default; }
+.wag-col:not(:disabled):hover .wag-pila, .wag-col:focus-visible .wag-pila { filter: brightness(1.12); outline: 2px solid var(--brand-secondary); outline-offset: 1px; }
+.wag-pila { display: flex; flex-direction: column-reverse; border-radius: 4px 4px 1px 1px; overflow: hidden; min-height: 0; transition: height .25s ease; }
+.wag-pila i { display: block; min-height: 2px; }
+.wag-n { font-size: 11px; text-align: center; opacity: .75; min-height: 14px; }
+.wag-dia { font-size: 10px; text-align: center; opacity: .6; white-space: nowrap; }
+
+.wag-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 12px 0 0; padding: 0; font-size: 12px; }
+.wag-leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.wag-leyenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+.wag-closers .t-h3 { margin-bottom: 12px; }
+.wag-tabla-caja { overflow: auto; max-height: 460px; }
+.wag-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wag-tabla th, .wag-tabla td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-subtle, rgba(127, 127, 127, .18)); white-space: nowrap; }
+.wag-tabla thead th { position: sticky; top: 0; z-index: 1; background: var(--ui-popover-bg, var(--bg-flotante, #fff)); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
+.wag-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.wag-tabla tbody th { font-weight: 600; }
+.wag-cifra { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.wag-cifra:hover { color: var(--brand-secondary); }

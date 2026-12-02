@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
 import { Button, EmptyState, Tooltip } from '../../../components/standard';
+import AgendasTab from './agendasTab/AgendasTab';
 import CabeceraWorkshop, { EnCabecera } from './components/CabeceraWorkshop';
 import BarraAnalisis from './analisis/BarraAnalisis';
 import SinVentana from './analisis/SinVentana';
@@ -47,6 +48,7 @@ import { alcanceDeWorkshop } from './alcanceWorkshop';
 const PESTANAS = [
     { key: 'resumen', label: 'Resumen' },
     { key: 'talleres', label: 'Talleres' },
+    { key: 'agendas', label: 'Agendas' },
     { key: 'planificar', label: 'Planificar' },
     { key: 'rendimiento', label: 'Anuncios de Meta' },
     { key: 'trafico', label: 'Tráfico landings' },
@@ -55,7 +57,7 @@ const PESTANAS = [
 
 // Todo lo que las pestañas guardan en la URL: pestaña, filtro y comparación. `periodo`, `desde` y `hasta`
 // eran el período propio de Anuncios y Tráfico: se restauran para pasarlos al filtro (`useFiltroWorkshop`).
-const CLAVES_DE_LA_URL = ['tab', 'rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'periodo', 'desde', 'hasta'];
+const CLAVES_DE_LA_URL = ['tab', 'rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'af', 'ab', 'ac', 'periodo', 'desde', 'hasta'];
 
 // Las pestañas viejas siguen abriendo lo mismo desde un link guardado.
 const PESTANA_VIEJA = { list: 'talleres', funnel: 'talleres', anuncios: 'talleres', landing: 'talleres',
@@ -378,6 +380,9 @@ const WorkshopDashboardPage = () => {
                                 onProgramado={() => fetchEvents(true)}
                                 formatCurrency={formatCurrency}
                             />
+                        ) : activeTab === 'agendas' ? (
+                            <AgendasTab params={params} escribir={f.escribir} analizados={f.analizados}
+                                alcance={frase && frase[0].toUpperCase() + frase.slice(1)} />
                         ) : activeTab === 'talleres' ? (
                             <HistorialTab
                                 events={events}

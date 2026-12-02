@@ -59,6 +59,8 @@ export const alcanceDeWorkshop = (pestana, { realizados, filtro, analizados, com
             return `${sel}${fechas}${textoComparacion(comparacion, comparado)}.`;
         case 'talleres':
             return `${sel}${fechas}, de ${plural(total, 'realizado', 'realizados')}.`;
+        case 'agendas':
+            return `las agendas de ${sel}${fechas}.`;
         case 'correlaciones':
             return `las correlaciones entre ${sel}${fechas}.`;
         case 'rendimiento':
