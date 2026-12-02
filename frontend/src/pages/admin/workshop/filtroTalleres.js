@@ -86,6 +86,31 @@ export function rangoDeSeleccion(talleres, filtro) {
     return { desde: elegidos[elegidos.length - 1].date, hasta: elegidos[0].date };
 }
 
+// Días de gasto del primer taller, que no tiene uno antes (`workshop_meta_service.DIAS_SIN_ANTERIOR`).
+export const DIAS_SIN_ANTERIOR = 7;
+
+/**
+ * Los días de Meta y de tráfico que corresponden a la selección (02/12/2026): desde el día siguiente al
+ * taller anterior al más viejo elegido hasta el más nuevo, la misma ventana que la inversión de cada
+ * taller (`workshop_meta_service.ventanas`). Con «Período» son esas fechas. `salteados` cuenta los
+ * talleres que caen dentro de la ventana sin estar elegidos (una elección a mano con huecos).
+ */
+export function ventanaDeSeleccion(talleres, filtro) {
+    if (filtro?.modo === 'periodo') {
+        const rango = rangoDeSeleccion(talleres, filtro);
+        return rango ? { ...rango, salteados: 0 } : null;
+    }
+    const ordenados = porFecha(talleres);
+    const elegidos = filtrarTalleres(ordenados, filtro);
+    if (!elegidos.length) return null;
+    const masViejo = elegidos[elegidos.length - 1];
+    const previo = ordenados[ordenados.indexOf(masViejo) + 1];
+    const desde = previo ? sumarDias(previo.date, 1) : sumarDias(masViejo.date, -(DIAS_SIN_ANTERIOR - 1));
+    const hasta = elegidos[0].date;
+    const salteados = entre(ordenados, desde, hasta).length - elegidos.length;
+    return { desde, hasta, salteados };
+}
+
 /** Lo que se compara si nadie eligió otra cosa: lo de antes del rediseño (todos y elegidos, nada). */
 export function comparacionPorDefecto(filtro) {
     if (filtro?.modo === 'ultimos') return { modo: 'anteriores' };
@@ -226,6 +251,9 @@ export function comparacionDeParams(params, filtro) {
     if (modo === 'elegidos') return { modo, ids: idsDe(params.get('vi')) };
     return { modo };
 }
+
+/** Las claves de la URL que forman el filtro de Workshop: lo que guarda una vista. */
+export const CLAVES_FILTRO = ['rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi'];
 
 /** Las claves a escribir (null = borrar) para un filtro. */
 export function paramsDeFiltro(filtro) {

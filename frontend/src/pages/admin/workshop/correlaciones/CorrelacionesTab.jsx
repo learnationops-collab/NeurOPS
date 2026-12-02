@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Button, EmptyState, Segmented, Select, Skeleton, SkeletonBlock } from '../../../../components/standard';
+import { Button, EmptyState, Segmented, Skeleton, SkeletonBlock } from '../../../../components/standard';
 import { Tip } from '../../../comercial/components/Shared';
 import { EnCabecera } from '../components/CabeceraWorkshop';
 import MapaCalor from './MapaCalor';
@@ -10,13 +10,6 @@ import {
     METODOS, TIP_LIGADA, TIP_METODO, confianzaDe, etiquetaConfianza, formatoR, frasePar, setLigadas, valorDe,
 } from './correlaciones';
 import './correlaciones.css';
-
-const VENTANAS = [
-    { value: 0, label: 'Todos los talleres' },
-    { value: 6, label: 'Últimos 6' },
-    { value: 10, label: 'Últimos 10' },
-    { value: 15, label: 'Últimos 15' },
-];
 
 const OBJETIVO_INICIAL = 'cash_collected';
 // Lo que Kerwin quiere ver de entrada: show up del taller contra cash collected.
@@ -41,12 +34,12 @@ const EsqueletoCorrelaciones = () => (
  * contra cash collected). Es exploración, no una conclusión: con pocos talleres y tantas parejas
  * comparadas, algunas salen fuertes por azar, y una correlación no dice quién causa a quién.
  */
-const CorrelacionesTab = () => {
-    const [ventana, setVentana] = useState(0);
+// `filtro`: el filtro único de Workshop (02/12/2026); antes tenía su propio «Talleres a analizar».
+const CorrelacionesTab = ({ filtro }) => {
     const [metodo, setMetodo] = useState('pearson');
     const [objetivo, setObjetivo] = useState(OBJETIVO_INICIAL);
     const [par, setPar] = useState(PAR_INICIAL);
-    const { datos, falla, recargando, reintentar } = useCorrelaciones(ventana);
+    const { datos, falla, recargando, reintentar } = useCorrelaciones(filtro);
 
     const metricas = datos?.metricas;
     const porClave = useMemo(
@@ -59,7 +52,6 @@ const CorrelacionesTab = () => {
     const filtros = (
         <EnCabecera>
             <div className="wc-filtros">
-                <Select value={ventana} options={VENTANAS} onChange={setVentana} size="sm" label="Talleres a analizar" />
                 <Segmented value={metodo} options={METODOS} onChange={setMetodo} size="sm" label="Método" />
                 <Tip titulo="Método" texto={TIP_METODO} />
             </div>

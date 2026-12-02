@@ -1,0 +1,16 @@
+/* Filtro único de Workshop: vistas guardadas (pie del menú) y la frase «Estás viendo». */
+.dc-shell .wa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.dc-shell .wa-vistas-pie { display: grid; gap: var(--s2); }
+.dc-shell .wa-vistas-borrar {
+    display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 26px; padding: 0 10px;
+    border-radius: var(--radius-pill); border: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted);
+}
+.dc-shell .wa-vistas-borrar:hover { color: var(--error); border-color: var(--error); }
+.dc-shell .wa-vistas-form { display: grid; gap: 6px; }
+.dc-shell .wa-vistas-fila { display: flex; gap: 6px; }
+.dc-shell .wa-vistas-input {
+    flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: var(--radius-pill);
+    background: var(--bg-input); border: 1px solid var(--border-control); color: var(--text-on-surface); font-size: 13px;
+}
+.dc-shell .wa-vistas-input[aria-invalid='true'] { border-color: var(--error); }
+.dc-shell .wa-vistas-error { margin: 0; font-size: 12px; color: var(--error); }

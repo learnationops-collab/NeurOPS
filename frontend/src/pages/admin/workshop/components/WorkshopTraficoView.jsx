@@ -1,13 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { CalendarDays, Eye, MessageCircle, RefreshCw } from 'lucide-react';
+import { Eye, MessageCircle, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../../../services/api';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
 import Cifra from '../../../comercial/components/Cifra';
-import { PanelCab, PillMenu, Segmented, Tip } from '../../../comercial/components/Shared';
-import RangoFechas, { esFecha, textoRango } from '../../../comercial/components/RangoFechas';
+import { PanelCab, Segmented, Tip } from '../../../comercial/components/Shared';
+import { textoRango } from '../../../comercial/components/RangoFechas';
 import ListaConfigurable from '../../../../components/listas/ListaConfigurable';
 import { CifraConCuenta, useVerRegistros } from '../../../../components/standard';
 import EsqueletoLista from '../../../../components/listas/EsqueletoLista';
@@ -17,7 +16,7 @@ import { EnCabecera } from './CabeceraWorkshop';
 import DetalleVisitas from '../trafico/DetalleVisitas';
 import ContenidoTrafico from '../trafico/ContenidoTrafico';
 import { AGRUPACIONES, FACETAS_RANKING, buscarRanking, claveRanking, columnasRanking, filasRanking } from '../trafico/columnas';
-import { PERIODOS, PERIODO_POR_DEFECTO, fechaHora, num, pct, rangoDePeriodo } from '../trafico/trafico';
+import { fechaHora, num, pct } from '../trafico/trafico';
 import '../../../../components/dashboard/pareja.css';
 import '../trafico/trafico.css';
 import '../../marketing/anuncios/anuncios.css';
@@ -31,8 +30,8 @@ import '../../marketing/anuncios/anuncios.css';
  * desde que institute-site empezó a mandarlos, así que la tasa solo usa las visitas posteriores a ese
  * primer clic (ver app/api/workshop_trafico.py). La grabación (/replay/) sale de sus sesiones.
  *
- * Estilo del dashboard comercial y Marketing (`.dc-shell`): período con `PillMenu` + `RangoFechas` (en la
- * URL: `periodo`, `desde`, `hasta`), KPIs con `Cifra`, la serie por día y dos `ListaConfigurable`: el
+ * Estilo del dashboard comercial y Marketing (`.dc-shell`): los días los pone el filtro único de Workshop
+ * (`rango`, desde el 02/12/2026), KPIs con `Cifra`, la serie por día y dos `ListaConfigurable`: el
  * ranking (por landing, fuente o campaña) y el detalle de cada visita.
  *
  * Carga: el período, los rótulos y los títulos se ven al instante; los KPIs, la serie y el ranking
@@ -104,24 +103,10 @@ const Ranking = ({ datos, medido }) => {
     );
 };
 
-const WorkshopTraficoView = () => {
-    const [params, setParams] = useSearchParams();
+// `rango`: la ventana de los talleres que elige el filtro único de la página (02/12/2026).
+const WorkshopTraficoView = ({ rango }) => {
     const reducir = useReducedMotion();
-    const periodo = PERIODOS.some((p) => p.key === params.get('periodo')) ? params.get('periodo') : PERIODO_POR_DEFECTO;
-    const pDesde = params.get('desde');
-    const pHasta = params.get('hasta');
-    const rango = useMemo(() => {
-        if (periodo === 'personalizado' && esFecha(pDesde) && esFecha(pHasta)) return { desde: pDesde, hasta: pHasta };
-        return rangoDePeriodo(periodo === 'personalizado' ? PERIODO_POR_DEFECTO : periodo);
-    }, [periodo, pDesde, pHasta]);
-
     const [version, setVersion] = useState(0);
-
-    const cambiar = useCallback((cambios) => {
-        const siguiente = new URLSearchParams(params);
-        Object.entries(cambios).forEach(([k, v]) => (v ? siguiente.set(k, v) : siguiente.delete(k)));
-        setParams(siguiente, { replace: true });
-    }, [params, setParams]);
 
     // Recordado por período (cacheDeVistas): volver a la pestaña no lo vuelve a pedir.
     const { datos, error: fallo, cargando } = useDatosCacheados(`ws:trafico:${rango.desde}:${rango.hasta}`,
@@ -156,25 +141,11 @@ const WorkshopTraficoView = () => {
             sub: 'de las visitas con botón al grupo' },
     ];
 
-    const textoPeriodo = periodo === 'personalizado' ? textoRango(rango) : PERIODOS.find((p) => p.key === periodo)?.label;
-
     return (
         <div className="dc-shell dc-shell--embebido wf-trafico">
             {/* El período y su recargar van a la línea de la cabecera de Workshop. */}
             <EnCabecera>
                 <div className="fila wf-barra">
-                    <PillMenu icono={<CalendarDays />} texto={textoPeriodo} rotulo="Período"
-                        detalle={periodo === 'personalizado' ? null : textoRango(rango)}
-                        opciones={PERIODOS} valor={periodo} ancho={230}
-                        onChange={(key) => cambiar(key === 'personalizado'
-                            ? { periodo: key, desde: rango.desde, hasta: rango.hasta }
-                            : { periodo: key === PERIODO_POR_DEFECTO ? null : key, desde: null, hasta: null })}
-                        pie={periodo === 'personalizado' && (
-                            <RangoFechas desde={rango.desde} hasta={rango.hasta} rotulo="Período"
-                                onCambiar={({ desde, hasta }) => {
-                                    if (esFecha(desde) && esFecha(hasta)) cambiar({ periodo: 'personalizado', desde, hasta });
-                                }} />
-                        )} />
                     <button type="button" className="ibtn" onClick={recargar} disabled={cargando}
                         title="Volver a cargar el tráfico" aria-label="Volver a cargar el tráfico">
                         <RefreshCw className={cargando ? 'wf-gira' : ''} aria-hidden="true" />
