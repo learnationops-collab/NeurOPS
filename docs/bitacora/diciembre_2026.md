@@ -3,3 +3,96 @@
 ### 01/12/2026 · Reporte «Aceptó, paga después» y eliminar solo la agenda (ADR-W309)
 - «¿Se cerró la venta?» suma «Aceptó, paga después»: pide la fecha de pago y deja la llamada como Show up, sin venta ni objeción, en seguimiento para ese día ([arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js), [arbolResultado.payload.js](../../frontend/src/components/ficha/arbolResultado.payload.js), [ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)). Caso: Adrián Arboleda, upsell que paga el 5.
 - El botón de la pestaña Confirmación dice «Eliminar esta agenda» y avisa que el lead, sus pagos y sus otras agendas quedan; antes decía «Eliminar lead» aunque borraba solo la agenda ([SubEliminar.jsx](../../frontend/src/components/ficha/tabs/confirmacion/SubEliminar.jsx)). Caso: Sadid Ayma, alumna activa con una agenda de workshop.
+
+### 01/12/2026 · Marketing: el ojo abre el creativo completo (ADR-W310)
+- En Testeo, Escalado y Apagado el ojo va en el creativo (el conjunto, si tiene uno solo) y abre el guion entero, con gasto, resultados y costo de cada hook y cada CTA, y «Gana» en la más barata ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: creativo en columnas con retención por pieza (ADR-W311)
+- El creativo abierto desde Testeo, Escalado o Apagado se ve en tres columnas (Hook, Body, CTA) con costo, gancho y retención de cada pieza ([pagina.html](../../app/marketing_app/pagina.html)).
+- La lectura de Meta de Work trae las métricas de video ([meta_lectura.py](../../app/marketing_app/meta_lectura.py)).
+- Las ventanas ya no quedan debajo de los docks de Work.
+
+### 01/12/2026 · Marketing: botón «Nuevo» en Copywriting
+- En Producción › Copywriting hay un botón «Nuevo» al lado del engranaje y la tecla N crea un guion nuevo; antes solo existía el atajo escondido Ctrl+C sin texto marcado ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: características vacías escondidas y «Elegir» (ADR-W312)
+- En el panel Características del creativo, las vacías se esconden solas y «Elegir» deja ocultar o mostrar varias de una vez ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Embudos: el marco del lienzo como el mockup (ADR-W299)
+- El lienzo llega hasta el dock sin taparse, la barra queda en una fila y «Publicar» muestra cuántos avisos tiene el flujo; el historial marca las propuestas pendientes. Botón de pantalla completa (Esc sale) que tapa la cabecera y el dock, como el mockup ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [embudos.css](../../frontend/src/pages/inbox/embudos/embudos.css)).
+
+### 01/12/2026 · Embudos: lienzo como el mockup y Agenda automática (ADR-W313)
+- Las cajas casi iguales del bot se ven como una con pestañas (el saludo de cada setter, la clase de cada síntoma), cada columna tiene título, «Si no contesta» va al pie, las variables se resaltan, cada caja marca sus avisos y al final está «+ Agregar etapa» ([lienzo/](../../frontend/src/pages/inbox/embudos/lienzo/)).
+- Agenda automática en Conversión: «Agendó» por Instagram, recordatorios 24 h y 1 h por WhatsApp y «No vino» con el link para reagendar. Corre en el reloj del motor, arranca apagada y se configura desde las cajas de Agenda del lienzo ([agenda_auto.py](../../app/automatizaciones/agenda_auto.py), migración `a7c9e1f3b5d2`).
+
+### 01/12/2026 · Marketing: la duración se actualiza al escribir
+- En la hoja del creativo, la duración total (con sus barras y el aviso del minuto) y el reloj de cada CTA se recalculan mientras escribís en un hook, un bloque del body o una CTA, sin redibujar la hoja ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Embudos: arreglo del lienzo (ADR-W313)
+- Arreglo: cada columna del lienzo muestra su detalle (caminos, pasos, entradas) y el lienzo ya no arranca más chico que 85 %.
+- El lienzo abre en pantalla completa por defecto, como el mockup: tapa la cabecera y el dock, y «Achicar» (o Esc) vuelve al Inbox. La barra queda como la del mockup: el embudo y el flujo se eligen en desplegables (con «Quién es lead», «Ajustes», «Embudo nuevo» y «Ver todos los flujos» adentro), los botones son cuadrados (seguimientos, historial, vista previa) y «Publicar» queda al final ([Embudos.jsx](../../frontend/src/pages/inbox/embudos/Embudos.jsx), [MenuBarra.jsx](../../frontend/src/pages/inbox/embudos/lienzo/MenuBarra.jsx)).
+
+### 01/12/2026 · Learnito: el motor de Work, sin IA (ADR-W314)
+- Learnito resuelve en Work, sin IA y al instante, lo que Work ya sabe: mis agendas (hoy, mañana, ayer o una fecha), quién me debe, la deuda de un cliente, cuotas que vencen, estado de pagos, ventas por período, agendas por estado y el rendimiento de los anuncios. Lo reconoce por «/» o por sus frases; si duda, ofrece las más cercanas, y lo que pide interpretar sigue yendo a la IA ([learnito_motor/](../../app/services/learnito_motor/)).
+- En el chat, esas respuestas dicen «⚡ Al instante · sin IA» y traen «Analizar con IA» para seguir con el cerebro, que recibe lo que mostró Work como contexto. El menú «/» muestra todo lo que sabe hacer ([LearnitoChat.jsx](../../frontend/src/pages/copiloto/LearnitoChat.jsx)).
+- Cada pregunta queda en la tabla nueva `learnito_motor_turnos` para medir cuánto se resuelve sin modelo.
+
+- El lienzo queda siempre en pantalla completa con el dock encima (sin botón de achicar). Embudo y flujo se eligen en un solo desplegable: los flujos agrupados por embudo. Eventos especiales y Learnito están en la barra como en el mockup, todavía sin función.
+
+### 01/12/2026 · Learnito: material del programa y avance de un alumno, sin IA (ADR-W315)
+- «Me siento ansioso por el examen», «qué le digo a un lead que no arranca» o «material sobre procrastinación» traen al instante lo que enseña el programa, con el link a cada lección, sin IA. «Redactar la respuesta con IA» arma el mensaje con ese material ([academia.py](../../app/services/learnito_motor/academia.py)).
+- «¿Cuántas sesiones avanzó @Fulano?» o «avance de Fulano» muestran sus sesiones (cuáles, cuándo y con quién, la próxima y el atraso), sus lecciones y su Pulso. La dirección ve a cualquier alumno; el resto, a sus clientes.
+
+### 01/12/2026 · WhatsApp con más de un número: el +55 es el de Dari (ADR-W316)
+- Work maneja más de un número de WhatsApp. El +55 41 9744-6766 pasa a ser el de Dari: lo que le escriben ahí es una conversación aparte que va a Dari, y lo que se contesta sale por ese número (antes entraba como del +54 y se contestaba desde el +54).
+- El ícono de WhatsApp del Inbox dice de qué número es la conversación, y «Mandar plantilla» ofrece las del número de esa conversación.
+- El broadcast puede mandar a 250 personas por día (antes 200).
+- Los mensajes del bot a los que solo se llega por «si no contesta» se ven como seguimientos en el pie de su caja (la cadena de toques, el texto y cuántos lo recibieron), no como cajas aparte: en el Lead Magnet, el recordatorio del examen y el «¿estás por ahí?» después de la clase ([seguimientos.js](../../frontend/src/pages/inbox/embudos/lienzo/seguimientos.js)).
+- El «Termina» del bot ya no es una caja: la salida que llevaba ahí (o una salida sin cable, que el motor también termina) dice «sigue el setter» y el camino principal pasa al setter desde ella.
+- Datos en producción: Lead Magnet (v10), Direct Sale (v3) y TEST Opustest (v4, sigue pausado) tienen «si no contesta» a la hora en las dos preguntas con botones (médico o estudiante, y qué quiere mejorar). El seguimiento repite la pregunta con los mismos botones, que llevan a lo mismo. Catálogo de Conversaciones: 13 «Seguimiento: médico o estudiante» y 14 «Seguimiento: qué quiere mejorar», para que sus envíos y respuestas cuenten en los tableros. Corre para quien entre desde ahora: quien ya está en medio sigue con su versión.
+
+### 01/12/2026 · Inbox: botón con link en los mensajes del bot (ADR-W317)
+- Un mensaje del bot puede llevar un botón que abre una web («Ver entrevista» → el link), debajo del último texto. No frena el flujo: el mensaje siguiente sale igual. Va solo o con hasta 2 botones de respuesta; no con respuestas rápidas ([paneles.jsx](../../frontend/src/pages/inbox/editor/paneles.jsx), [mensajes.py](../../app/automatizaciones/nucleo/mensajes.py)).
+- Variable nueva `{{primer_nombre}}`: «Como va, Mario?» en vez de «Como va, Mario Bühler?».
+
+### 01/12/2026 · Inbox: responder una historia con palabra clave siempre arranca su flujo (ADR-W318)
+- Responder una historia con OLVIDO y después otra con IRVING arranca IRVING: antes «Irving» se tomaba como la respuesta a la pregunta de OLVIDO. Un DM común no cambia: si el bot espera una respuesta, la palabra cuenta como respuesta ([motor.py](../../app/automatizaciones/motor.py), [eventos.py](../../app/automatizaciones/nucleo/eventos.py)).
+- Datos en producción: automatizaciones «Orgánico · Historia OLVIDO» (#5) e «Orgánico · Historia IRVING» (#6), publicadas y activas, con sus campañas orgánicas (#12 y #13, con variantes de la palabra y el reparto de PLAN). IRVING lleva el botón «Ver entrevista».
+
+### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W316)
+- Learnito responde al instante, con el mismo número que Analizar › Dashboard, unas 30 métricas: show up, close rate (por llamada, por presentación y real), cash, ticket, ventas, señas, comisión, CAC, por cobrar y, para setters, entrantes, cualificación, apertura, respuesta de aperturas, conversión, bienvenidas, follow-ups y ventas originadas. Con el período que digas («mes pasado», «semana», «noviembre») y el cambio contra el anterior ([metricas.py](../../app/services/learnito_motor/metricas.py)).
+- «Ranking de cash», «quién tiene mejor show up» o «entrantes por setter» responden con Comparativas. Cada uno ve lo suyo, como en el tablero; la dirección, el equipo o a quien nombre. «/metricas» lista las disponibles.
+
+### 01/12/2026 · Learnito: Mi sueldo, el reporte del día y Triage, sin IA (ADR-W317)
+- «Mi sueldo de noviembre» o «cuánto voy a cobrar este mes»: total, base, comisión por concepto, bonos y descuentos, lo mismo que Mi sueldo. La dirección comercial lo pide de cualquiera («sueldo de Paula el mes pasado») ([equipo.py](../../app/services/learnito_motor/equipo.py)).
+- «Mi reporte de ayer» o «qué me falta del reporte»: estado, lo que falta, los números del día y los avisos; «cómo me fue esta semana», el historial.
+- «Métricas de triage» (o «asistencia de triage esta semana», «triage por persona»): agendas, asistencia, calificados, low ticket y pases al closer, como el tablero de Triage. La triage ve lo suyo.
+
+### 01/12/2026 · Marketing: panel del creativo más corto
+- Arriba del panel, «Pasar a…» (o Grabar) y la duración van en una sola fila; la duración quedó chica (tiempo, aviso del minuto y barra) y al tocarla abre la combinación y el ritmo debajo ([pagina.html](../../app/marketing_app/pagina.html)).
+- «Ver vacías · ocultas» y «+ Característica» pasaron a ser dos íconos en la línea del título, al lado de «Elegir».
+
+### 01/12/2026 · Marketing: la hoja no salta arriba y copiar avisa en el botón
+- Cualquier botón de la hoja del creativo (elegir para copiar, copiar, características) la redibuja sin moverla: el panel de la derecha y las columnas quedan donde estaban ([pagina.html](../../app/marketing_app/pagina.html)).
+- Al copiar lo elegido, el botón se pone verde con «Copiadas N» y todo queda desmarcado; ya no sale el aviso abajo a la derecha.
+
+### 01/12/2026 · Marketing: las ventanas tapan los docks de Work (ADR-W319)
+- Al abrir un creativo o cualquier ventana de Marketing, los docks de Work se esconden y la ventana usa todo el alto; al cerrarla vuelven ([puente.js](../../app/marketing_app/puente.js), [PanelMarketing.jsx](../../frontend/src/pages/operations/marketing/PanelMarketing.jsx)).
+
+### 01/12/2026 · Marketing: más rápido
+- La hoja del creativo guardaba el scroll recorriendo todos sus elementos en cada clic; ahora solo mira las cajas que se desplazaron ([pagina.html](../../app/marketing_app/pagina.html)).
+- Los puntos verdes de lo activo (tabla de Testeo y la luz de datos) latían animando una sombra, que se repinta en cada cuadro; ahora la onda se anima con transform y opacidad, que no repinta.
+- El árbol de campañas, conjuntos y anuncios de Testeo se armaba entre 2 y 4 veces por redibujo; ahora una.
+
+### 01/12/2026 · Marketing: Testeo muestra las campañas creadas por consola (ADR-W320)
+- Testeo lee los anuncios de la cuenta de Meta y suma los que se reconocen por el nombre del creativo (y su hook y CTA), con su campaña marcada «Meta» ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: Apagado muestra lo pausado en Meta (ADR-W321)
+- La pestaña Apagado lista los anuncios pausados en Meta, o con su conjunto o campaña pausados, de la app y de campañas creadas afuera ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: Notas en el creativo
+- El panel Características suma «Notas», un texto libre que se guarda en el creativo (`notas`), visible siempre, también en Grabación; el creativo abierto desde la tabla de Publicación la muestra debajo del nombre ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 02/12/2026 · Inbox: «El motor está ocupado» al escribir (ADR-W322)
+- El setter ya no se queda afuera mientras el bot trabaja: el reloj del motor suelta el candado entre evento y evento y entre cada tarea de la vuelta, y el envío desde el Inbox espera hasta 20 s en vez de 3 ([servicio.py](../../app/automatizaciones/servicio.py)). Lo reportó Paula el 01/12 a la noche.
+- Si un tramo del reloj retiene el candado más de 5 s, queda en el log con su nombre.

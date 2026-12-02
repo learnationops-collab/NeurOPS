@@ -1,6 +1,6 @@
 // De qué red es la conversación: Instagram o WhatsApp (contactos `wa:`). Solo el ícono, con su tooltip.
 import { Instagram } from 'lucide-react';
-import { esWhatsapp } from './colas';
+import { esWhatsapp, lineaWa } from './colas';
 
 // El globo de WhatsApp en trazo, como los íconos de lucide (que no lo trae).
 function Whatsapp({ size }) {
@@ -15,8 +15,10 @@ function Whatsapp({ size }) {
 
 export default function IconoCanal({ c, size = 12 }) {
     const wa = esWhatsapp(c);
+    const linea = lineaWa(c);
+    const nombre = wa ? (linea ? `WhatsApp · número de ${linea.charAt(0).toUpperCase()}${linea.slice(1)}` : 'WhatsApp') : 'Instagram';
     return (
-        <span className={`cv-canal cv-canal--${wa ? 'wa' : 'ig'}`} data-tip={wa ? 'WhatsApp' : 'Instagram'} aria-label={wa ? 'WhatsApp' : 'Instagram'}>
+        <span className={`cv-canal cv-canal--${wa ? 'wa' : 'ig'}`} data-tip={nombre} aria-label={nombre}>
             {wa ? <Whatsapp size={size} /> : <Instagram size={size} aria-hidden="true" />}
         </span>
     );

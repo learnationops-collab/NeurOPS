@@ -1,48 +1,72 @@
-import { esFecha, textoRango } from '../../comercial/components/RangoFechas';
-import { PERIODOS, PERIODO_POR_DEFECTO, rangoDePeriodo } from '../marketing/anuncios/metricas';
-import { filtrarTalleres, filtroDeParams } from './filtroTalleres';
+import { COMPARACIONES } from './filtroTalleres';
 
 /**
- * De qué habla cada pestaña de Workshop (Kerwin, auditoría del 28/10/2026): Resumen, Talleres y Planificar
- * cuentan los talleres realizados; Anuncios de Meta y Tráfico, un período de Meta. Mismo nombre, dos
- * universos, y ninguna lo decía. Devuelve el renglón que va bajo la cabecera, o null mientras faltan datos.
+ * «Estás viendo…»: de qué habla la pestaña abierta, en una frase bajo la cabecera (02/12/2026). Antes cada
+ * pestaña tenía su filtro y su renglón «Habla de»; desde el filtro único todas salen de la misma selección
+ * de talleres (`useFiltroWorkshop`), y la frase dice qué talleres, qué días y contra qué se compara.
+ * Devuelve null mientras faltan los talleres.
  */
 const corta = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}`;
+const tramo = (desde, hasta) => (desde === hasta ? `el ${corta(desde)}` : `del ${corta(desde)} al ${corta(hasta)}`);
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-const periodoDe = (params) => {
-    const periodo = PERIODOS.some((p) => p.key === params.get('periodo')) ? params.get('periodo') : PERIODO_POR_DEFECTO;
-    const desde = params.get('desde');
-    const hasta = params.get('hasta');
-    const rango = periodo === 'personalizado' && esFecha(desde) && esFecha(hasta)
-        ? { desde, hasta } : rangoDePeriodo(periodo === 'personalizado' ? PERIODO_POR_DEFECTO : periodo);
-    const nombre = periodo === 'personalizado' ? 'período elegido' : PERIODOS.find((x) => x.key === periodo)?.label?.toLowerCase();
-    return `${nombre} (${textoRango(rango)})`;
-};
-
-const fechasDe = (talleres) => {
+const diasDe = (talleres) => {
     const dias = talleres.map((t) => t.date).filter(Boolean).sort();
-    return dias.length ? `del ${corta(dias[0])} al ${corta(dias[dias.length - 1])}` : '';
+    return dias.length ? tramo(dias[0], dias[dias.length - 1]) : '';
 };
 
-export const alcanceDeWorkshop = (pestana, realizados, params) => {
-    const total = realizados?.length;
-    const sobreTalleres = (texto) => (total == null ? null : texto);
+/** «los últimos 4 talleres» / «los 32 talleres realizados» / «3 talleres elegidos» / «los 5 talleres del…». */
+export const textoSeleccion = (filtro, analizados, total) => {
+    const n = analizados.length;
+    switch (filtro.modo) {
+        case 'ultimos':
+            return n >= total ? `los ${plural(total, 'taller realizado', 'talleres realizados')}` : `los últimos ${plural(n, 'taller', 'talleres')}`;
+        case 'periodo':
+            return filtro.desde && filtro.hasta
+                ? `${n === 1 ? 'el taller' : `los ${n} talleres`} ${tramo(filtro.desde, filtro.hasta)}`
+                : `${plural(n, 'taller', 'talleres')} del período`;
+        case 'elegidos':
+            return plural(n, 'taller elegido', 'talleres elegidos');
+        default:
+            return `los ${plural(total, 'taller realizado', 'talleres realizados')}`;
+    }
+};
+
+const textoComparacion = (comparacion, comparado) => {
+    if (comparacion.modo === 'none') return '';
+    if (!comparado) return ', sin talleres con qué comparar';
+    const cuantos = plural(comparado.talleres.length, 'taller', 'talleres');
+    if (comparacion.modo === 'anteriores') return `, comparados con los ${cuantos} anteriores (${diasDe(comparado.talleres)})`;
+    const nombre = COMPARACIONES.find((c) => c.key === comparacion.modo)?.label?.toLowerCase() || 'otra selección';
+    return `, comparados con ${nombre}: ${cuantos} ${diasDe(comparado.talleres)}`;
+};
+
+// Los días de Meta y de tráfico de la selección, y el aviso si la ventana cubre talleres no elegidos.
+const conVentana = (que, ventana, sel) => {
+    if (!ventana) return `${que}: ninguno, la selección no tiene talleres.`;
+    const aviso = ventana.salteados > 0
+        ? ` Incluye ${plural(ventana.salteados, 'taller no elegido que cae', 'talleres no elegidos que caen')} en medio.` : '';
+    return `${que} ${tramo(ventana.desde, ventana.hasta)}: los días que llenaron ${sel}.${aviso}`;
+};
+
+export const alcanceDeWorkshop = (pestana, { realizados, filtro, analizados, comparacion, comparado, ventana }) => {
+    if (realizados == null || analizados == null) return null;
+    const total = realizados.length;
+    const sel = textoSeleccion(filtro, analizados, total);
+    const fechas = filtro.modo === 'periodo' || !analizados.length ? '' : ` (${diasDe(analizados)})`;
     switch (pestana) {
-        case 'resumen': {
-            if (total == null) return null;
-            const analizados = filtrarTalleres(realizados, filtroDeParams(params));
-            return `${analizados.length} de ${total} talleres realizados${analizados.length ? `, ${fechasDe(analizados)}` : ''}.`;
-        }
+        case 'resumen':
+            return `${sel}${fechas}${textoComparacion(comparacion, comparado)}.`;
         case 'talleres':
-            return sobreTalleres(`Los ${total} talleres realizados, ${fechasDe(realizados || [])}.`);
-        case 'planificar':
-            return sobreTalleres(`Los talleres que vienen, con los ${total} realizados como base.`);
+            return `${sel}${fechas}, de ${plural(total, 'realizado', 'realizados')}.`;
         case 'correlaciones':
-            return sobreTalleres(`Los ${total} talleres realizados.`);
+            return `las correlaciones entre ${sel}${fechas}.`;
         case 'rendimiento':
-            return `El gasto y los anuncios de Meta de Workshop, no por taller: ${periodoDe(params)}.`;
+            return conVentana('el gasto y los anuncios de Meta', ventana, sel);
         case 'trafico':
-            return `Visitas y clics de las landings: ${periodoDe(params)}.`;
+            return conVentana('las visitas y los clics de las landings', ventana, sel);
+        case 'planificar':
+            return `los talleres que vienen, con los ${plural(total, 'realizado', 'realizados')} como base.`;
         default:
             return null;
     }

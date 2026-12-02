@@ -10,10 +10,10 @@ import TalleresVista from '../talleres/TalleresVista';
  * `onDelete` de la página ya no se usa acá: eliminar va con `InlineConfirm` (deshacer) en vez de
  * `window.confirm`, y el pedido lo hace la vista.
  */
-const HistorialTab = ({ events, realizados, onEdit, onRefresh, formatDate }) => (
+const HistorialTab = ({ events, realizados, onEdit, onRefresh, formatDate, alcance }) => (
     <div className="dc-shell dc-shell--embebido">
         <TalleresVista events={events} realizados={realizados} onEdit={onEdit} onRefresh={onRefresh}
-            formatDate={formatDate} />
+            formatDate={formatDate} alcance={alcance} />
     </div>
 );
 

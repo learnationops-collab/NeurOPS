@@ -23,7 +23,7 @@ from flask_login import current_user
 from app import db
 from app.decorators import copiloto_required
 from app.models import LearnitoConversacion
-from app.services import learnito_conector
+from app.services import learnito_conector, learnito_motor
 from app.services.learnation_service import LearnationAPIError, LearnationService
 
 bp = Blueprint('copiloto_api', __name__)
@@ -81,6 +81,15 @@ def learnito():
                                'datos': str(a['datos'])} for a in adjuntos]
     if not pedido.get('pregunta') and not isinstance(pedido.get('boton'), dict) and not adjuntos:
         return jsonify({'error': 'Escribí una pregunta.'}), 400
+    # El motor de Work primero (Learnito 1.1, ADR-W306): lo que Work ya sabe sale sin IA y sin ir a la Academia.
+    # `ia: true` (el botón «Analizar con IA») lo saltea.
+    if pedido.get('pregunta') and not adjuntos and not pedido.get('boton'):
+        if not cuerpo.get('ia'):
+            mensaje = learnito_motor.responder(current_user, pedido['pregunta'])
+            if mensaje:
+                return jsonify({'conversacion_id': pedido.get('conversacion_id'), 'mensaje_indice': None,
+                                'mensaje': mensaje, 'uso': None}), 200
+        pedido['pregunta'] = learnito_motor.al_cerebro(current_user, pedido['pregunta'])[:MAX_CARACTERES * 2]
     data, estado = _a_la_academia('ask', pedido)
     if estado != 200:
         return jsonify(data), estado
@@ -113,9 +122,9 @@ def learnito_personas():
 @bp.route('/learnito/acciones', methods=['GET'])
 @copiloto_required
 def learnito_acciones():
-    """El menú "/" del chat: {acciones: [{clave, nombre, detalle}]}."""
-    return jsonify({'acciones': [{'clave': a['tipo'], 'nombre': a['nombre'], 'detalle': a['descripcion']}
-                                 for a in learnito_conector.ACCIONES_SIMPLES]}), 200
+    """El menú "/" del chat: {acciones: [{clave, nombre, detalle, motor}]}: las capacidades del motor que esta persona
+    puede usar (`motor`: salen sin IA) y las acciones simples, que arma el cerebro."""
+    return jsonify({'acciones': learnito_motor.menu(current_user)}), 200
 
 
 @bp.route('/learnito/pendientes', methods=['GET'])

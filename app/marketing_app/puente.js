@@ -369,6 +369,22 @@
       return new Promise(function (ok) { setTimeout(function () { ok(CAPACIDADES[nombre] || null); }, 0); });
     }
   });
+  /* Con una ventana abierta (un creativo, un pop-up, Publicar, el visor) Work
+     esconde sus docks de abajo, así la ventana usa todo el alto. */
+  var VENTANAS = 'body > .peek, body > .cmod, body > .env, body > .visor, body > .tele, body > .recorte';
+  var ventanaAbierta = false;
+  function avisarVentana() {
+    var hay = !!document.querySelector(VENTANAS);
+    if (hay === ventanaAbierta) return;
+    ventanaAbierta = hay;
+    try { window.parent.postMessage({ tipo: 'lm-ventana', abierta: hay }, '*'); } catch (e) {}
+  }
+  function mirarVentanas() {
+    if (!document.body) { setTimeout(mirarVentanas, 50); return; }
+    new MutationObserver(avisarVentana).observe(document.body, { childList: true });
+    avisarVentana();
+  }
+  mirarVentanas();
   /* Los links «copiar link del creativo» llevan a Work, no a claude.ai. */
   try { window.__LM_LINK_BASE = window.top.location.origin + '/ops/dashboard?step=marketing&c='; } catch (e) { window.__LM_LINK_BASE = null; }
 })();

@@ -81,6 +81,29 @@ function Destino({ salida, destinos, metrica }) {
     return <span className="pf-destino">{n ? `→ paso ${n}` : 'sin conectar'}{pct != null ? ` · ${porciento(pct)}` : ''}</span>;
 }
 
+// Un botón que abre una web, debajo del último texto. No es una salida: el flujo sigue igual.
+function BotonLink({ nodo, cambiar, lectura, rapidas }) {
+    const link = nodo.link;
+    const poner = (cambio) => cambiar({ link: { ...link, ...cambio } });
+    if (!link) {
+        if (lectura) return null;
+        if (rapidas) return <span className="pf-ayuda">El botón con link no va con respuestas rápidas.</span>;
+        return <LinkButton icon={<Plus />} onClick={() => cambiar({ link: { titulo: '', url: '' } })}>Botón con link</LinkButton>;
+    }
+    const { link: _l, ...sinLink } = nodo;
+    return (
+        <Campo label="Botón con link" ayuda="Abre la web al tocarlo. Va debajo del último texto y no frena el flujo.">
+            <div className="pf-fila">
+                <Input value={link.titulo || ''} maxLength={20} disabled={lectura} placeholder="Ver entrevista" aria-label="Título del botón con link"
+                    onChange={(e) => poner({ titulo: e.target.value })} />
+                {!lectura && <Quitar titulo="Quitar botón con link" onClick={() => cambiar(sinLink, true)} />}
+            </div>
+            <Input value={link.url || ''} disabled={lectura} placeholder="https://…" aria-label="Link del botón"
+                onChange={(e) => poner({ url: e.target.value.trim() })} />
+        </Campo>
+    );
+}
+
 export function PanelMensaje({ nodo, cambiar, lectura, variables, destinos, metrica }) {
     const contenido = nodo.contenido || [];
     const modo = nodo.botones?.length ? 'botones' : nodo.espera ? 'texto' : 'nada';
@@ -139,6 +162,7 @@ export function PanelMensaje({ nodo, cambiar, lectura, variables, destinos, metr
             {!lectura && (
                 <LinkButton icon={<Plus />} onClick={() => cambiar({ contenido: [...contenido, { tipo: 'texto', texto: '' }] })}>Contenido</LinkButton>
             )}
+            <BotonLink nodo={nodo} cambiar={cambiar} lectura={lectura} rapidas={modo === 'botones' && estilo === 'respuestas_rapidas'} />
 
             <Campo label="Después de mandarlo">
                 <Select label="Después de mandarlo" value={modo} disabled={lectura} options={DESPUES} onChange={ponerModo} />
@@ -160,7 +184,7 @@ export function PanelMensaje({ nodo, cambiar, lectura, variables, destinos, metr
                             )}
                         </div>
                     ))}
-                    {!lectura && botones.length < LIMITE_BOTONES[estilo] && (
+                    {!lectura && botones.length + (nodo.link && estilo === 'botones' ? 1 : 0) < LIMITE_BOTONES[estilo] && (
                         <LinkButton icon={<Plus />} onClick={() => cambiar({ botones: [...botones, { id: nuevoId('b'), titulo: '' }] }, true)}>Botón</LinkButton>
                     )}
                     <span className="pf-ayuda">En Instagram cada botón entra en 20 caracteres.</span>

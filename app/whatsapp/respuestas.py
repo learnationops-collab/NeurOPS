@@ -26,7 +26,7 @@ from app.models.tag import TARGET_IG_CONTACT
 from app.models.user import User
 from app.models.whatsapp import WaEnvio, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente
 from app.services import tags_service
-from app.whatsapp.cliente import ClienteWhatsapp, telefono_de
+from app.whatsapp.cliente import cliente_de, telefono_de
 from app.whatsapp.transporte import _interactivo
 
 logger = logging.getLogger(__name__)
@@ -185,7 +185,7 @@ def _mandar_partes(contacto, partes, ahora, que):
     """Manda los mensajes en orden; si uno falla, no sigue. True si salieron todos."""
     for texto, cuerpo in partes:
         try:
-            mid = ClienteWhatsapp().mandar(telefono_de(contacto.igsid), cuerpo)
+            mid = cliente_de(contacto.igsid).mandar(telefono_de(contacto.igsid), cuerpo)
         except ErrorDeEnvio as error:
             logger.error(f'[WHATSAPP] {que}: {error}')
             return False
@@ -254,7 +254,7 @@ def _contestar_repetida(contacto, texto, ahora):
     texto = con_nombre(texto, _nombre_de(contacto))
     cuerpo = {'type': 'text', 'text': {'body': texto, 'preview_url': True}}
     try:
-        mid = ClienteWhatsapp().mandar(telefono_de(contacto.igsid), cuerpo)
+        mid = cliente_de(contacto.igsid).mandar(telefono_de(contacto.igsid), cuerpo)
     except ErrorDeEnvio as error:
         logger.error(f'[WHATSAPP] «Ya elegiste» a {contacto.id}: {error}')
         return 'opcion_repetida_fallo'

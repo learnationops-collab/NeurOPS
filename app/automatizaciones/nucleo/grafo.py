@@ -12,6 +12,7 @@ Tipos de nodo y sus salidas:
   · mensaje: `contenido` (texto, imagen, audio, video, archivo) y opcionalmente
       - `botones` [{id, titulo}] → una salida por botón (estilo "botones" hasta 3, "respuestas_rapidas" hasta 13), o
       - `espera` {guardar_en} → salida "respuesta" (el texto libre que conteste se guarda en esa variable).
+    `link` {titulo, url}: un botón que abre una web, debajo del último texto. No es una salida: no espera.
     Si espera algo puede tener `sin_respuesta` {minutos} → salida "sin_respuesta". Si no espera nada → "siguiente".
     Cada contenido puede tener `escribiendo` (segundos, hasta 10): antes de mandarlo se ve «escribiendo…».
     `registro` {mensaje_id, etapa, etapa_respuesta, califica} es lo que hoy manda ManyChat por webhook
@@ -99,6 +100,32 @@ def coincide(disparador, texto, canal, publicacion_id=None):
     return False
 
 
+def _errores_link(nodo, contenido, botones):
+    """El botón con link va en la plantilla de botones: debajo de un texto y, con los botones, hasta 3."""
+    link = nodo.get('link')
+    if link is None:
+        return []
+    nid, errores = nodo.get('id'), []
+    titulo = (link.get('titulo') or '').strip() if isinstance(link, dict) else ''
+    url = (link.get('url') or '').strip() if isinstance(link, dict) else ''
+    if not titulo:
+        errores.append(f'Nodo {nid}: el botón con link necesita un título')
+    elif len(titulo) > LARGO_TITULO_BOTON:
+        errores.append(f'Nodo {nid}: el botón «{titulo}» supera los {LARGO_TITULO_BOTON} caracteres')
+    if not url.startswith('https://'):
+        errores.append(f'Nodo {nid}: el botón con link necesita una URL https')
+    ultimo = contenido[-1] if contenido else {}
+    if ultimo.get('tipo') != 'texto':
+        errores.append(f'Nodo {nid}: el botón con link va debajo de un texto (el último contenido debe ser texto)')
+    elif len(ultimo.get('texto') or '') > LARGO_TEXTO_CON_BOTONES:
+        errores.append(f'Nodo {nid}: el texto con botones no puede superar {LARGO_TEXTO_CON_BOTONES} caracteres')
+    if botones and nodo.get('estilo_botones', 'botones') != 'botones':
+        errores.append(f'Nodo {nid}: el botón con link no va con respuestas rápidas')
+    elif len(botones) + 1 > ESTILOS_BOTONES['botones']:
+        errores.append(f'Nodo {nid}: Instagram admite hasta 3 botones contando el del link')
+    return errores
+
+
 def _errores_nodo(nodo, ids):
     errores = []
     nid, tipo = nodo.get('id'), nodo.get('tipo')
@@ -147,6 +174,7 @@ def _errores_nodo(nodo, ids):
                     errores.append(f'Nodo {nid}: hay un botón sin título')
                 elif len(titulo) > LARGO_TITULO_BOTON:
                     errores.append(f'Nodo {nid}: el botón «{titulo}» supera los {LARGO_TITULO_BOTON} caracteres')
+        errores += _errores_link(nodo, contenido, botones)
         if nodo.get('espera') is not None and not (nodo['espera'].get('guardar_en') or '').strip():
             errores.append(f'Nodo {nid}: falta la variable donde guardar la respuesta')
         registro = nodo.get('registro')

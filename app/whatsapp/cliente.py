@@ -18,12 +18,26 @@ logger = logging.getLogger(__name__)
 VENTANA_CERRADA = {131047, 131026}
 
 
+SEP_LINEA = '@'  # `wa:<número>@<línea>`: la conversación con un número que no es el principal (`WaLinea`)
+
+
 def es_whatsapp(igsid):
     return bool(igsid) and igsid.startswith(PREFIJO)
 
 
 def telefono_de(igsid):
-    return igsid[len(PREFIJO):] if es_whatsapp(igsid) else None
+    return igsid[len(PREFIJO):].split(SEP_LINEA)[0] if es_whatsapp(igsid) else None
+
+
+def linea_de(igsid):
+    """La clave de la `WaLinea` de la conversación, o None si es la del número principal."""
+    if not es_whatsapp(igsid) or SEP_LINEA not in igsid:
+        return None
+    return igsid.split(SEP_LINEA, 1)[1] or None
+
+
+def igsid_wa(telefono, linea=None):
+    return f'{PREFIJO}{telefono}{SEP_LINEA}{linea}' if linea else f'{PREFIJO}{telefono}'
 
 
 def normalizar(telefono):
@@ -49,6 +63,19 @@ def variantes(telefono):
 
 def configurado():
     return bool(os.environ.get('WA_ACCESS_TOKEN') and os.environ.get('WA_PHONE_NUMBER_ID'))
+
+
+def cliente_de(igsid=None, linea=None):
+    """El cliente que escribe desde el número de la conversación (o de la línea dada). Sin línea: el principal.
+    Una línea que ya no existe o está apagada no escribe: mandar desde el principal confundiría al lead."""
+    clave = linea or linea_de(igsid)
+    if not clave:
+        return ClienteWhatsapp()
+    from app.models.whatsapp import WaLinea
+    fila = WaLinea.query.filter_by(clave=clave, activa=True).first()
+    if fila is None:
+        raise ErrorDeEnvio(f'El número «{clave}» no está activo en Work')
+    return ClienteWhatsapp(phone_number_id=fila.phone_number_id, waba_id=fila.waba_id)
 
 
 class ClienteWhatsapp:

@@ -3,6 +3,7 @@
 Cada contenido sale como un mensaje aparte, en orden. Los botones viajan con el último texto:
   · estilo "botones": plantilla de botones (hasta 3, postback; quedan en el chat).
   · estilo "respuestas_rapidas": quick replies (hasta 13; desaparecen al tocar uno).
+  · `link`: un botón web_url al final de la plantilla de botones; abre la web y no avisa al motor.
 El payload de cada botón dice a qué versión, nodo y botón pertenece, así un toque en un mensaje
 viejo se puede ubicar aunque el contacto ya esté en otro lado del flujo.
 """
@@ -34,16 +35,18 @@ def construir(nodo, variables, version_id):
     contenido = nodo.get('contenido') or []
     botones = nodo.get('botones') or []
     estilo = nodo.get('estilo_botones', 'botones')
+    link = nodo.get('link')
     cuerpos = []
     for i, item in enumerate(contenido):
         ultimo = i == len(contenido) - 1
         if item['tipo'] == 'texto':
             texto = completar(item['texto'], variables)
-            if ultimo and botones and estilo == 'botones':
+            if ultimo and (link or (botones and estilo == 'botones')):
                 cuerpos.append({'attachment': {'type': 'template', 'payload': {
                     'template_type': 'button', 'text': texto,
                     'buttons': [{'type': 'postback', 'title': b['titulo'],
-                                 'payload': payload_boton(version_id, nodo['id'], b['id'])} for b in botones],
+                                 'payload': payload_boton(version_id, nodo['id'], b['id'])} for b in botones]
+                    + ([{'type': 'web_url', 'title': link['titulo'].strip(), 'url': link['url'].strip()}] if link else []),
                 }}})
             elif ultimo and botones:
                 cuerpos.append({'text': texto, 'quick_replies': [

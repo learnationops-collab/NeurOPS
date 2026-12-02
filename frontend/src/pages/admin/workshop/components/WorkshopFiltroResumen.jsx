@@ -44,7 +44,8 @@ export const ListaTalleres = ({ talleres, elegidos, onCambiar, rotulo }) => {
     );
 };
 
-const WorkshopFiltroResumen = ({ talleres, filtro, comparacion, comparado, onFiltro, onComparacion }) => {
+// `conVs` = false en las pestañas que no comparan (Talleres, Anuncios de Meta, Tráfico, Correlaciones).
+const WorkshopFiltroResumen = ({ talleres, filtro, comparacion, comparado, onFiltro, onComparacion, conVs = true }) => {
     const ordenados = filtrarTalleres(talleres, FILTRO_TODOS);
     const analizados = filtrarTalleres(talleres, filtro);
     const rangoSel = rangoDeSeleccion(talleres, filtro);
@@ -132,10 +133,12 @@ const WorkshopFiltroResumen = ({ talleres, filtro, comparacion, comparado, onFil
                 detalle={talleresTexto(analizados.length)}
                 opciones={opcionesFiltro} valor={claveFiltro} onChange={elegirFiltro}
                 ancho={conLista(filtro.modo)} pie={pieFiltro} />
-            <PillMenu icono={<small className="wr-vs" aria-hidden="true">VS</small>} rotulo="comparación"
-                texto={textoVs} detalle={detalleVs}
-                opciones={opcionesVs} valor={comparacion.modo} onChange={elegirComparacion}
-                ancho={conLista(comparacion.modo)} pie={pieVs} />
+            {conVs && (
+                <PillMenu icono={<small className="wr-vs" aria-hidden="true">VS</small>} rotulo="comparación"
+                    texto={textoVs} detalle={detalleVs}
+                    opciones={opcionesVs} valor={comparacion.modo} onChange={elegirComparacion}
+                    ancho={conLista(comparacion.modo)} pie={pieVs} />
+            )}
         </div>
     );
 };

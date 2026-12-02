@@ -10,7 +10,7 @@ from app import db
 from app.automatizaciones.acciones import AccionInvalida
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.whatsapp.cliente import ClienteWhatsapp, es_whatsapp, telefono_de
+from app.whatsapp.cliente import cliente_de, es_whatsapp, telefono_de
 from app.whatsapp.envios import _primer_nombre
 
 PREFIJO = 'seguimiento_'
@@ -34,9 +34,10 @@ def _forma(p):
             'botones': [b for b in botones if b], 'con_nombre': bool(variables)}
 
 
-def disponibles():
+def disponibles(contacto=None):
+    """Las de la cuenta del número de la conversación: cada número tiene sus plantillas."""
     try:
-        plantillas = ClienteWhatsapp().plantillas()
+        plantillas = cliente_de(contacto.igsid if contacto else None).plantillas()
     except ErrorDeEnvio as error:
         raise AccionInvalida(f'Meta no respondió: {error}')
     return sorted(filter(None, map(_forma, plantillas)), key=lambda p: p['nombre'])
@@ -46,12 +47,12 @@ def mandar(contacto, autor_id, nombre, idioma, ahora):
     """Manda la plantilla y la deja en el chat. Devuelve el `IgMensaje`."""
     if not es_whatsapp(contacto.igsid):
         raise AccionInvalida('Las plantillas son solo para WhatsApp')
-    elegida = next((p for p in disponibles() if p['nombre'] == nombre and p['idioma'] == idioma), None)
+    elegida = next((p for p in disponibles(contacto) if p['nombre'] == nombre and p['idioma'] == idioma), None)
     if elegida is None:
         raise AccionInvalida('Esa plantilla no está aprobada')
     primer = _primer_nombre(contacto.nombre)
     try:
-        mid = ClienteWhatsapp().plantilla(telefono_de(contacto.igsid), nombre, idioma,
+        mid = cliente_de(contacto.igsid).plantilla(telefono_de(contacto.igsid), nombre, idioma,
                                           [primer] if elegida['con_nombre'] else None)
     except ErrorDeEnvio as error:
         raise AccionInvalida(f'WhatsApp no la aceptó: {error}')

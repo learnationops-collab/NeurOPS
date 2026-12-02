@@ -46,7 +46,7 @@ function Controles({ nAvisos, onAvisos }) {
 
 // Lo que el inspector necesita saber del grafo entero: variables usables, nombres y destinos.
 function variablesDe(nodos) {
-    const nombres = new Set(['nombre', 'usuario']);
+    const nombres = new Set(['primer_nombre', 'nombre', 'usuario']);
     nodos.forEach((n) => {
         const nodo = n.data.nodo;
         if (nodo?.espera?.guardar_en) nombres.add(nodo.espera.guardar_en);

@@ -7,6 +7,8 @@
   · Si el contacto no tiene setter, se le asigna al setter activo con menos WhatsApp nuevos en 24 h.
   · Estado de un mensaje enviado (sent/delivered/read/failed): actualiza su `WaEnvio`.
   · Con el motor (`motor`, lo pasa el reloj en modo real), el mensaje sigue por `flujos.py`. Sin motor solo se guarda.
+  · Si llegó a otro número (`WaLinea`, p. ej. el +55 de Dari), la conversación es la de esa línea
+    (`wa:<número>@<clave>`) y va a su dueño, no al reparto; el broadcast es del principal y no se toca.
 """
 import logging
 from datetime import datetime, timedelta
@@ -15,11 +17,11 @@ from app import db
 from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.automatizaciones.reparto import setters_activos
 from app.models.tag import TARGET_IG_CONTACT
-from app.models.whatsapp import WaEnvio, WhatsappWebhookEvento
+from app.models.whatsapp import WaEnvio, WaLinea, WhatsappWebhookEvento
 from app.models.whatsapp_taller import WaPasoTaller
 from app.services import tags_service
 from app.whatsapp import audiencia, plantilla_en_chat
-from app.whatsapp.cliente import PREFIJO, variantes
+from app.whatsapp.cliente import PREFIJO, SEP_LINEA, variantes
 
 logger = logging.getLogger(__name__)
 
@@ -53,21 +55,31 @@ def _setter_con_menos_carga(ahora):
     if not candidatos:
         return None
     filas = (db.session.query(IgContacto.setter_id, db.func.count(IgContacto.id))
-             .filter(IgContacto.igsid.like(f'{PREFIJO}%'), IgContacto.asignado_en >= ahora - timedelta(hours=24),
+             .filter(IgContacto.igsid.like(f'{PREFIJO}%'), ~IgContacto.igsid.contains(SEP_LINEA),
+                     IgContacto.asignado_en >= ahora - timedelta(hours=24),
                      IgContacto.setter_id.in_([u.id for u in candidatos]))
              .group_by(IgContacto.setter_id).all())
     carga = dict(filas)
     return min(candidatos, key=lambda u: (carga.get(u.id, 0), u.id))
 
 
-def _contacto(telefono, nombre, ahora):
+def _linea(valor):
+    """La `WaLinea` del número que recibió el mensaje; None si es el principal (o uno que Work no conoce)."""
+    pnid = (valor.get('metadata') or {}).get('phone_number_id')
+    return WaLinea.query.filter_by(phone_number_id=pnid).first() if pnid else None
+
+
+def _contacto(telefono, nombre, ahora, linea=None):
     # El broadcast de un taller crea el contacto con el número del CSV (54…, 52…), que puede ser la otra forma
     # del que responde (549…, 521…): se busca por las dos (ADR-W259).
-    contacto = audiencia.contacto_wa(telefono, nombre, ahora)
+    contacto = audiencia.contacto_wa(telefono, nombre, ahora, linea.clave if linea else None)
     # El nombre de su perfil de WhatsApp es con el que se le escribe (ADR-W271): se guarda aparte y al día.
     if nombre and (contacto.variables or {}).get('nombre_whatsapp') != nombre:
         contacto.variables = {**(contacto.variables or {}), 'nombre_whatsapp': nombre}
-    if contacto.setter_id is None:
+    if contacto.setter_id is None and linea is not None:
+        if linea.usuario_id:
+            contacto.setter_id, contacto.asignado_en = linea.usuario_id, ahora
+    elif contacto.setter_id is None:
         setter = _setter_con_menos_carga(ahora)
         if setter:
             contacto.setter_id, contacto.asignado_en = setter.id, ahora
@@ -97,12 +109,12 @@ def _marcar_envio(contacto, telefono, texto, ahora):
         contacto.variables = variables
 
 
-def _entrante(mensaje, nombres, ahora, motor=None):
+def _entrante(mensaje, nombres, ahora, motor=None, linea=None):
     wamid = mensaje.get('id')
     if wamid and IgMensaje.query.filter_by(mid=wamid).first():
         return 'repetido'
     telefono = mensaje.get('from')
-    contacto = _contacto(telefono, nombres.get(telefono), ahora)
+    contacto = _contacto(telefono, nombres.get(telefono), ahora, linea)
     momento = datetime.utcfromtimestamp(int(mensaje['timestamp'])) if mensaje.get('timestamp') else ahora
     contacto.ultimo_entrante_en = max(contacto.ultimo_entrante_en or momento, momento)
     entrante = IgMensaje(contacto_id=contacto.id, mid=wamid, direccion=IgMensaje.ENTRANTE,
@@ -110,7 +122,8 @@ def _entrante(mensaje, nombres, ahora, motor=None):
                          enviado_en=momento)
     db.session.add(entrante)
     db.session.flush()
-    _marcar_envio(contacto, telefono, entrante.texto, ahora)
+    if linea is None:
+        _marcar_envio(contacto, telefono, entrante.texto, ahora)
     if audiencia.es_baja(entrante.texto):
         tags_service.poner(TARGET_IG_CONTACT, contacto.id, None, audiencia.ETIQUETA_BAJA, None)
     if motor is None:
@@ -141,7 +154,8 @@ def procesar(evento, ahora=None, motor=None):
             for cambio in entry.get('changes') or []:
                 valor = cambio.get('value') or {}
                 nombres = {c.get('wa_id'): (c.get('profile') or {}).get('name') for c in valor.get('contacts') or []}
-                resultados += [_entrante(m, nombres, ahora, motor) for m in valor.get('messages') or []]
+                linea = _linea(valor)
+                resultados += [_entrante(m, nombres, ahora, motor, linea) for m in valor.get('messages') or []]
                 resultados += [_estado(s, ahora) for s in valor.get('statuses') or []]
         evento.resultado = ','.join(dict.fromkeys(resultados))[:200] or 'sin_eventos'
     except Exception as error:  # el evento queda guardado: se reprocesa después

@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 ZONA = ZoneInfo('America/Argentina/Buenos_Aires')
 POR_VUELTA = 40  # un recordatorio de 10 minutos antes no puede tardar media hora en salir
-TOPE_DIARIO = 200  # Meta permite 250 personas en 24 h en este nivel; dejamos margen
+TOPE_DIARIO = 250  # el tope de Meta en este nivel; se usa entero desde la estrategia del 30/11
 VENTANA = timedelta(hours=24)
 
 

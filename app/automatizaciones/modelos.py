@@ -333,6 +333,29 @@ class AutEmbudo(db.Model):
     seguimientos_desde = db.Column(db.DateTime, nullable=True)
     orden = db.Column(db.Integer, nullable=False, default=0, server_default='0')
     creado_en = db.Column(db.DateTime, nullable=False, default=ahora)
+    # Lo automático de Agenda (ADR-W313, `agenda_auto.py`): {activo, desde, agendo, r24, r1, novino}. Solo Conversión.
+    agenda = db.Column(db.JSON, nullable=True)
+
+
+class AutAgendaEnvio(db.Model):
+    """Lo que mandó (o no pudo mandar) lo automático de Agenda por cada llamada: uno por agenda y tipo
+    ('agendo', 'r24', 'r1', 'novino'). Así nada sale dos veces aunque el reloj pase muchas veces."""
+    __tablename__ = 'aut_agenda_envios'
+
+    ENVIADO = 'enviado'
+    SALTADO = 'saltado'
+    ERROR = 'error'
+
+    id = db.Column(db.Integer, primary_key=True)
+    appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id', ondelete='CASCADE'), nullable=False, index=True)
+    contacto_id = db.Column(db.Integer, db.ForeignKey('ig_contactos.id', ondelete='SET NULL'), nullable=True)
+    tipo = db.Column(db.String(20), nullable=False)
+    canal = db.Column(db.String(20), nullable=True)
+    estado = db.Column(db.String(20), nullable=False)
+    detalle = db.Column(db.String(300), nullable=True)
+    en = db.Column(db.DateTime, nullable=False, default=ahora, index=True)
+
+    __table_args__ = (db.UniqueConstraint('appointment_id', 'tipo', name='uq_aut_agenda_envios'),)
 
 
 class GuiaVersion(db.Model):

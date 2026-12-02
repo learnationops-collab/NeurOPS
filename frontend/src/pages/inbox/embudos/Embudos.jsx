@@ -4,8 +4,8 @@
 // borrador y se publican juntos; los flujos se guardan y publican en su editor, como siempre. «Flujos» muestra
 // la lista de flujos del embudo para crearlos, pausarlos o clonarlos.
 import { useCallback, useMemo, useState } from 'react';
-import { ClipboardCheck, FlaskConical, History, Plus, Settings2, UserCheck } from 'lucide-react';
-import { Button, EmptyState, IconButton, Modal, ModalHeader, Segmented, Select, Skeleton, SkeletonPanel, Switch, toast } from '../../../components/standard';
+import { AlertTriangle, BellOff, BellRing, History, List, Lock, Play, Plus, Settings2, ShieldAlert, Sparkles, UserCheck, Zap } from 'lucide-react';
+import { Button, EmptyState, IconButton, Modal, ModalHeader, Skeleton, SkeletonPanel, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
 import EditorFlujo from '../editor/EditorFlujo';
 import EditorMensajes from '../flujos/EditorMensajes';
@@ -18,6 +18,7 @@ import AjustesEmbudo from './AjustesEmbudo';
 import HistorialFlujo from './lienzo/HistorialFlujo';
 import Inspector from './lienzo/Inspector';
 import Lienzo from './lienzo/Lienzo';
+import MenuBarra from './lienzo/MenuBarra';
 import MenuVista from './lienzo/MenuVista';
 import { armarModelo } from './lienzo/modelo';
 import Revision from './lienzo/Revision';
@@ -29,8 +30,8 @@ import './embudos.css';
 
 const CLAVE = 'inbox-embudo';
 const cuando = (iso) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' }) : null);
-const leer = () => { try { return window.localStorage.getItem(CLAVE); } catch { return null; } };
-const guardar = (v) => { try { window.localStorage.setItem(CLAVE, v); } catch { /* sin almacenamiento */ } };
+const leer = (k = CLAVE) => { try { return window.localStorage.getItem(k); } catch { return null; } };
+const guardar = (v, k = CLAVE) => { try { window.localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
 
 /** Cada fase del embudo con su etapa, aunque la guía publicada no la traiga todavía. */
 function completa(contenido, embudo) {
@@ -63,6 +64,8 @@ export default function Embudos() {
     const [editando, setEditando] = useState(false);
     const [modal, setModal] = useState(null);
     const [publicando, setPublicando] = useState(false);
+    // El lienzo ocupa toda la pantalla, como el mockup (ADR-W299): tapa la cabecera; el dock queda encima.
+    const enPantalla = vista === 'lienzo' && !abierto && !textos;
 
     // Solo al cargar y al publicar otra versión: refrescar la misma no pisa lo que se está editando.
     const vigente = embudo && guia?.contenido && guia.embudo?.id === embudo.id ? `${embudo.id}:${guia.version?.id ?? 'inicial'}` : null;
@@ -155,41 +158,71 @@ export default function Embudos() {
     }
     const elegirCaja = (id, modo = 'caja') => setSel(id ? { id, modo } : null);
     const v = guia.version;
+    const publicada = v.id ? `Guía publicada el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Guía sin publicar todavía';
+    const problemas = (lz.chequeos || []).flatMap((c) => c.problemas || []);
+    const conError = problemas.some((p) => p.nivel === 'error');
+    const pendientes = guia.propuestas_pendientes || 0;
+    const lienzo = vista === 'lienzo';
     return (
-        <div className={`em${editando ? ' em--flujo' : ''}${vista === 'lienzo' ? ' em--lienzo' : ''}`}>
+        <div className={`em${editando ? ' em--flujo' : ''}${lienzo ? ' em--lienzo' : ''}${enPantalla ? ' em--pantalla' : ''}`}>
             <div className="em-barra">
-                <Segmented label="Embudo" value={embudo.id} onChange={elegirEmbudo}
-                    options={lista.map((e) => ({ value: e.id, label: e.nombre, count: e.leads, props: { title: `${e.leads} leads escribieron en los últimos ${datos.dias_leads} días` } }))} />
-                <Segmented label="Vista" value={vista} onChange={setVista} options={[{ value: 'lienzo', label: 'Lienzo' }, { value: 'flujos', label: 'Flujos' }]} />
-                {vista === 'lienzo' && lz.flujos.length > 1 && (
-                    <Select size="sm" label="Flujo del bot" value={String(lz.actual?.id ?? '')} onChange={(id) => { lz.elegir(Number(id)); setSel(null); }}
-                        options={lz.flujos.map((f) => ({ value: String(f.id), label: f.nombre }))} />
-                )}
-                {vista === 'lienzo' && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
+                {enPantalla && <>
+                    <b className="em-marca">Embudos</b>
+                    {!puede && <span className="em-lectura"><Lock size={12} />Solo lectura</span>}
+                    <span className="em-sep" aria-hidden="true">/</span>
+                </>}
+                <MenuBarra label="Flujo" boton={<><Zap size={14} />{lz.actual?.nombre || embudo.nombre}</>} items={[
+                    ...lista.flatMap((e) => {
+                        const suyos = lz.todos.filter((f) => (f.embudo_id ?? null) === (e.pk ?? null));
+                        return [
+                            { gr: `${e.nombre} · ${e.leads} leads en ${datos.dias_leads} días` },
+                            ...(suyos.length ? suyos.map((f) => ({ icono: <Zap size={14} />, label: f.nombre, sub: f.estado === 'pausado' ? 'Pausado' : undefined,
+                                q: f.metricas?.entradas != null ? `${f.metricas.entradas} entraron` : undefined,
+                                on: e.id === embudo.id && f.id === lz.actual?.id,
+                                onClick: () => { elegirEmbudo(e.id); lz.elegir(f.id); setSel(null); setVista('lienzo'); } }))
+                                : [{ label: 'Sin flujos todavía', on: e.id === embudo.id, onClick: () => elegirEmbudo(e.id) }]),
+                        ];
+                    }),
+                    { gr: 'Opciones' },
+                    { icono: <List size={14} />, label: 'Ver todos los flujos', sub: 'Crear, pausar o clonar', onClick: () => setVista('flujos') },
+                    embudo.conversion && { icono: <UserCheck size={14} />, label: 'Quién es lead', onClick: () => setModal({ tipo: 'quien' }) },
+                    puede && { icono: <Settings2 size={14} />, label: 'Ajustes', sub: 'Etapas y macroetapas', onClick: () => setModal({ tipo: 'ajustes' }) },
+                    { icono: <Plus size={14} />, label: 'Nuevo flujo', sub: 'Desde la lista de flujos', suave: true, onClick: () => setVista('flujos') },
+                    puede && { icono: <Plus size={14} />, label: 'Nuevo embudo', sub: 'Con etapas propias', onClick: () => setModal({ tipo: 'nuevo' }) },
+                ]} />
+                {!lienzo && <Button variant="secondary" onClick={() => setVista('lienzo')}>Volver al lienzo</Button>}
+                {lienzo && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
                 <span className="em-barra-der">
-                    <label className="em-prender" data-tip="Seguimientos|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento: las de antes no reciben nada.">
-                        <Switch checked={embudo.seguimientos_activos} onChange={puede ? prender : undefined} label="Seguimientos" />
-                        Seguimientos
-                    </label>
-                    <IconButton icon={<FlaskConical />} label="Simular una conversación" data-tip="Simular una conversación" onClick={() => setModal({ tipo: 'simular' })} />
-                    <IconButton icon={<History />} label="Historial" data-tip="Historial y propuestas" onClick={() => setModal({ tipo: 'historialFlujo' })} />
-                    {embudo.conversion && <IconButton icon={<UserCheck />} label="Quién es lead" data-tip="Quién es lead" onClick={() => setModal({ tipo: 'quien' })} />}
-                    {puede && <IconButton icon={<Settings2 />} label="Ajustes del embudo" data-tip="Ajustes del embudo" onClick={() => setModal({ tipo: 'ajustes' })} />}
-                    {puede && <IconButton icon={<Plus />} label="Embudo nuevo" data-tip="Embudo nuevo" onClick={() => setModal({ tipo: 'nuevo' })} />}
-                    <Button variant={sucias.size ? 'primary' : 'secondary'} icon={<ClipboardCheck />} onClick={() => setModal({ tipo: 'revision' })}>
-                        {sucias.size ? `Publicar · ${sucias.size}` : 'Revisar'}
+                    <IconButton icon={<ShieldAlert />} label="Eventos especiales" data-tip="Eventos especiales|Lo que corta el flujo donde esté el lead. Próximamente."
+                        onClick={() => toast('Eventos especiales: próximamente')} />
+                    <IconButton icon={<Sparkles />} label="Learnito" data-tip="Learnito|Consultar o editar el flujo. Próximamente."
+                        onClick={() => toast('Learnito en el lienzo: próximamente')} />
+                    <IconButton icon={embudo.seguimientos_activos ? <BellRing /> : <BellOff />} pressed={embudo.seguimientos_activos}
+                        className={embudo.seguimientos_activos ? 'em-ib-on' : undefined} label="Seguimientos"
+                        data-tip={`Seguimientos ${embudo.seguimientos_activos ? 'prendidos' : 'apagados'}|Apagados, los automáticos no salen y a los setters no les llegan avisos. Al prenderlos solo cuentan las conversaciones que empiecen desde ese momento.${puede ? '' : ' Los prende o apaga quien edita el embudo.'}`}
+                        onClick={() => (puede ? prender(!embudo.seguimientos_activos) : toast('Los seguimientos los prende o apaga quien edita el embudo', 'error'))} />
+                    <span className="em-ib">
+                        <IconButton icon={<History />} label="Historial" data-tip={pendientes ? `Historial y propuestas|${pendientes} propuesta${pendientes > 1 ? 's' : ''} de la Guía pendiente${pendientes > 1 ? 's' : ''}` : 'Historial y propuestas'}
+                            onClick={() => setModal(pendientes ? { tipo: 'historial', inicial: 'propuestas' } : { tipo: 'historialFlujo' })} />
+                        {pendientes > 0 && <i className="em-nb">{pendientes}</i>}
+                    </span>
+                    <IconButton icon={<Play />} label="Vista previa" data-tip="Vista previa: recorrerlo como un lead" onClick={() => setModal({ tipo: 'simular' })} />
+                    <Button variant="primary" className="em-publicar" onClick={() => setModal({ tipo: 'revision' })}
+                        data-tip={`Revisar y publicar|${sucias.size ? `${sucias.size} etapa${sucias.size > 1 ? 's' : ''} con cambios. ` : ''}${problemas.length ? `${problemas.length} aviso${problemas.length > 1 ? 's' : ''} en el flujo. ` : ''}${publicada}.`}>
+                        {problemas.length > 0 && <span className={`em-alerta${conError ? ' em-alerta--err' : ''}`}><AlertTriangle />{problemas.length}</span>}
+                        Publicar
                     </Button>
                 </span>
             </div>
-            <div className="em-estado">
+            {!lienzo && <div className="em-estado">
                 {embudo.descripcion && <span className="t-cap mut">{embudo.descripcion}</span>}
-                <span className="t-cap mut">{v.id ? `Guía publicada el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Guía sin publicar todavía'}</span>
+                <span className="t-cap mut">{publicada}</span>
                 {guia.propuestas_pendientes > 0 && (
                     <Button variant="ghost" onClick={() => setModal({ tipo: 'historial', inicial: 'propuestas' })}>
                         {guia.propuestas_pendientes} propuesta{guia.propuestas_pendientes > 1 ? 's' : ''} de la Guía pendiente{guia.propuestas_pendientes > 1 ? 's' : ''}
                     </Button>
                 )}
-            </div>
+            </div>}
             {vista === 'flujos' ? (
                 <div className="em-cuerpo em-cuerpo--uno"><div className="em-centro"><section className="em-bloque em-bloque--flujos">
                     <Flujos incrustado puedeEditar={puede} deLaFase={deEmbudo} ubicacion={{ embudo: embudo.id, fase: embudo.fases[0]?.id }} onEditando={onEditando} />
@@ -197,19 +230,20 @@ export default function Embudos() {
             ) : (
                 <div className={`lz-zona${sel ? ' lz-zona--insp' : ''}`}>
                     <Lienzo modelo={modelo} grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} sel={sel?.id} onElegir={elegirCaja}
-                        onVerGrupo={setVerGrupo} flujo={lz.flujo} palabras={lz.palabras} prueba={lz.prueba} prendidos={embudo.seguimientos_activos} />
+                        onVerGrupo={setVerGrupo} flujo={lz.flujo} palabras={lz.palabras} prueba={lz.prueba} prendidos={embudo.seguimientos_activos}
+                        problemas={lz.problemas} flujosEmbudo={lz.flujos.length} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} agenda={embudo.agenda} />
                     {sel && (
                         <Inspector sel={sel} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
                             flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
                             onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
-                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} />
+                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} onRecargar={cargar} />
                     )}
                 </div>
             )}
             {modal?.tipo === 'revision' && (
-                <Revision flujo={lz.flujo} sucias={sucias} nombre={modelo.nombre} publicando={publicando}
+                <Revision flujo={lz.flujo} chequeos={lz.chequeos} sucias={sucias} nombre={modelo.nombre} publicando={publicando}
                     onPublicar={async () => { await publicar(); setModal(null); }} onDescartar={() => { setBorrador(copia(publicado)); setModal(null); }}
-                    onIr={(nodo) => { setModal(null); setVerGrupo(null); setSel({ id: `n:${nodo}`, modo: 'caja' }); }}
+                    onIr={(nodo) => { setModal(null); setVerGrupo(null); setSel({ id: `n:${modelo.alias[nodo] || nodo}`, modo: 'caja' }); }}
                     onAbrirFlujo={() => { setModal(null); abrirFlujo(); }} onCerrar={() => setModal(null)} />
             )}
             {modal?.tipo === 'historialFlujo' && (

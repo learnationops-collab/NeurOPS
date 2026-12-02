@@ -306,11 +306,14 @@ def _limpiar(valores, eventos, hoy):
     return avisos
 
 
-def armar(desde=None, hasta=None, objetivo=OBJETIVO_DEFECTO, ultimos=None, hoy=None):
-    """Todo lo que pinta la pestaña: talleres con sus valores, matriz, ranking y advertencias."""
+def armar(desde=None, hasta=None, objetivo=OBJETIVO_DEFECTO, ultimos=None, hoy=None, ids=None):
+    """Todo lo que pinta la pestaña: talleres con sus valores, matriz, ranking y advertencias.
+    `ids`: solo esos talleres (los elegidos a mano en el filtro de Workshop)."""
     if objetivo not in _POR_CLAVE:
         objetivo = OBJETIVO_DEFECTO
     eventos = _talleres_realizados(desde, hasta, hoy)
+    if ids:
+        eventos = [e for e in eventos if e.id in ids]
     if ultimos and ultimos > 0:
         eventos = eventos[-ultimos:]
 

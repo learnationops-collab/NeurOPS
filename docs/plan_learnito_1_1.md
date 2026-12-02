@@ -114,7 +114,7 @@ Consecuencias:
 Cada etapa se puede hacer y subir sola.
 
 1. **Mockup** (`docs/mockups/learnito-1-1/`): el chat con tarjetas, la escalera visible, la sección Hoy y los tres momentos, para setter y closer, con datos reales. Lo aprueba Mario.
-2. **Motor de Work**: el catálogo, el reconocimiento por frases (umbral y las más cercanas), la ejecución con tarjeta, la tabla de mensajes del motor y el paso al cerebro con la tarjeta como contexto. Sin capacidades nuevas todavía: se pasan las de hoy (comentario, aviso y las habilidades).
+2. **Motor de Work** (hecho el 01/12, ADR-W314): el catálogo, el reconocimiento por frases (umbral y las más cercanas), la ejecución con tarjeta, la tabla de mensajes del motor y el paso al cerebro con la tarjeta como contexto. Sin capacidades nuevas todavía: se pasan las de hoy (comentario, aviso y las habilidades).
 3. **Consultas del setter y del closer** (§4) con sus tarjetas en Work. «Elegí cuál» deja de aparecer para ellas.
 4. **Acciones** del setter y del closer, con confirmación. Sumar una victoria depende de dónde se guardan en el Reporte del setter v3 (proyecto 202).
 5. **Iniciativa**: el proveedor de candidatos del setter y del closer (como `StudentNudgeCandidateProvider`), los tres momentos, la sección Hoy, posponer y apagar, y la jornada de cada persona.

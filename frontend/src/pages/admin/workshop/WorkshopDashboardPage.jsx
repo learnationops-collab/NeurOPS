@@ -4,7 +4,10 @@ import { Plus } from 'lucide-react';
 import api from '../../../services/api';
 import toast from 'react-hot-toast';
 import { Button, EmptyState, Tooltip } from '../../../components/standard';
-import CabeceraWorkshop from './components/CabeceraWorkshop';
+import CabeceraWorkshop, { EnCabecera } from './components/CabeceraWorkshop';
+import BarraAnalisis from './analisis/BarraAnalisis';
+import SinVentana from './analisis/SinVentana';
+import useFiltroWorkshop from './analisis/useFiltroWorkshop';
 import useDatosWorkshop from './useDatosWorkshop';
 import '../../comercial/comercial.css';
 import './workshop-intel.css';
@@ -36,7 +39,9 @@ import { alcanceDeWorkshop } from './alcanceWorkshop';
  * envuelve solo en `.ws-shell` (`tabs/Legado.jsx`). La pestaña va en la URL (`?tab=`), así un link lleva a lo mismo.
  *
  * La página guarda solo lo que comparten las pestañas: los talleres (con su polling), metas,
- * acciones y el formulario de alta/edición.
+ * acciones, el formulario de alta/edición y, desde el 02/12/2026, el filtro único (`analisis/`): qué
+ * talleres se analizan, contra qué se comparan y las vistas guardadas, en la cabecera de todas las
+ * pestañas menos Planificar, con la frase «Estás viendo…» debajo.
  */
 
 const PESTANAS = [
@@ -48,7 +53,8 @@ const PESTANAS = [
     { key: 'correlaciones', label: 'Correlaciones' },
 ];
 
-// Todo lo que las pestañas guardan en la URL: pestaña, filtro y comparación del Resumen, y período.
+// Todo lo que las pestañas guardan en la URL: pestaña, filtro y comparación. `periodo`, `desde` y `hasta`
+// eran el período propio de Anuncios y Tráfico: se restauran para pasarlos al filtro (`useFiltroWorkshop`).
 const CLAVES_DE_LA_URL = ['tab', 'rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'periodo', 'desde', 'hasta'];
 
 // Las pestañas viejas siguen abriendo lo mismo desde un link guardado.
@@ -308,6 +314,9 @@ const WorkshopDashboardPage = () => {
     // Los talleres programados que todavía no empezaron tienen todo en cero: fuera de los totales,
     // el diagnóstico y el historial. Se ven y se editan en Planificar › Próximos.
     const realizados = useMemo(() => (events ? events.filter(e => !esProximo(e)) : null), [events]);
+    const f = useFiltroWorkshop(params, setParams, realizados, !restaurando);
+    const frase = alcanceDeWorkshop(activeTab, { realizados, ...f });
+    const conFiltro = activeTab !== 'planificar';
 
     const formatCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
     const formatDate = (dateStr) => {
@@ -333,14 +342,21 @@ const WorkshopDashboardPage = () => {
             <CabeceraWorkshop pestanas={PESTANAS} activa={activeTab} onPestana={(key) => irA(key)}
                 eventos={events} onIrAProximos={() => irA('planificar', { vista: 'proximos' })}
                 recargando={recargando} onRecargar={activeTab === 'trafico' || activeTab === 'rendimiento' ? null : recargar}
-                onRegistrar={handleOpenCreateModal} alcance={activeTab === 'talleres' ? null : alcanceDeWorkshop(activeTab, realizados, params)}>
+                onRegistrar={handleOpenCreateModal} alcance={frase}>
 
+                {/* El filtro único va primero en la línea de la cabecera; cada pestaña suma sus controles después. */}
+                {conFiltro && (
+                    <EnCabecera>
+                        <BarraAnalisis params={params} realizados={realizados} f={f} conVs={activeTab === 'resumen'} />
+                    </EnCabecera>
+                )}
                 <div className="ws-contenido">
-                        {/* Tráfico no depende de los talleres cargados: va fuera de los guards de abajo. */}
-                        {activeTab === 'correlaciones' ? <CorrelacionesTab /> : activeTab === 'rendimiento' ? (
-                            <RendimientoTab />
+                        {/* Correlaciones pide sus talleres al backend: va fuera de los guards de abajo. Anuncios y
+                            Tráfico esperan la ventana de días, que sale de los talleres. */}
+                        {activeTab === 'correlaciones' ? <CorrelacionesTab filtro={f.filtro} /> : activeTab === 'rendimiento' ? (
+                            f.ventana ? <RendimientoTab rango={f.ventana} /> : <SinVentana cargando={realizados == null} />
                         ) : activeTab === 'trafico' ? (
-                            <WorkshopTraficoView />
+                            f.ventana ? <WorkshopTraficoView rango={f.ventana} /> : <SinVentana cargando={realizados == null} />
                         ) : fallas.events && !events ? (
                             <div className="dc-shell dc-shell--embebido">
                                 <EmptyState title="No se pudieron cargar los talleres"
@@ -365,7 +381,8 @@ const WorkshopDashboardPage = () => {
                         ) : activeTab === 'talleres' ? (
                             <HistorialTab
                                 events={events}
-                                realizados={realizados}
+                                realizados={f.analizados}
+                                alcance={frase && frase[0].toUpperCase() + frase.slice(1)}
                                 onEdit={handleOpenEditModal}
                                 onDelete={handleDeleteEvent}
                                 onRefresh={fetchEvents}
@@ -385,7 +402,8 @@ const WorkshopDashboardPage = () => {
                             </Legado>
                         ) : (
                             <ResumenTab
-                                realizados={realizados}
+                                analizados={f.analizados}
+                                comparado={f.comparado}
                                 goals={goals}
                                 actions={actions}
                                 onEditGoals={() => setGoalsModalOpen(true)}

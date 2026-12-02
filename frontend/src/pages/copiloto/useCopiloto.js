@@ -67,8 +67,9 @@ export function useCopiloto() {
 
     // `muestra` es lo que se ve: la pregunta viaja con los nombrados como "@[Nombre, id N]" (menciones.js).
     // `adjuntos` (ADR-W252): [{nombre, tipo, datos en base64, url}] (useAdjuntos); la url queda solo para verlos acá.
-    const enviar = useCallback((texto, muestra = texto, { nueva = false, adjuntos = [] } = {}) => alCerebro(
-        { pregunta: texto, ...(adjuntos.length ? { adjuntos: adjuntos.map(({ nombre, tipo, datos }) => ({ nombre, tipo, datos })) } : {}) },
+    // `ia` (Learnito 1.1): saltea el motor de Work y va directo al cerebro («Analizar con IA»).
+    const enviar = useCallback((texto, muestra = texto, { nueva = false, adjuntos = [], ia = false } = {}) => alCerebro(
+        { pregunta: texto, ...(ia ? { ia: true } : {}), ...(adjuntos.length ? { adjuntos: adjuntos.map(({ nombre, tipo, datos }) => ({ nombre, tipo, datos })) } : {}) },
         muestra, nueva, adjuntos), [alCerebro]);
 
     // Un botón (tipo "boton") o una opción (tipo "opcion") de la respuesta `indice` del cerebro.

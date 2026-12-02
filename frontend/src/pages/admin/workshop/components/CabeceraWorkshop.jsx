@@ -58,8 +58,8 @@ const CabeceraWorkshop = ({
                         </button>
                     </div>
                 </header>
-                {/* De qué talleres o de qué período habla la pestaña (`alcanceWorkshop.js`). */}
-                {alcance && <p className="t-cap ws-cab-alcance" role="note"><b>Habla de:</b> {alcance}</p>}
+                {/* Qué talleres, qué días y contra qué: la frase del filtro único (`alcanceWorkshop.js`). */}
+                {alcance && <p className="t-cap ws-cab-alcance" role="note" aria-live="polite"><b>Estás viendo:</b> {alcance}</p>}
             </div>
             {children}
         </Slot.Provider>

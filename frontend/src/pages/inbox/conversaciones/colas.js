@@ -33,6 +33,8 @@ export function colorEspera(min) {
 
 // Un contacto de WhatsApp (el backend los guarda como `wa:<número>`).
 export const esWhatsapp = (c) => Boolean(c?.igsid?.startsWith('wa:'));
+// La línea de WhatsApp aparte del número principal (`wa:<número>@<línea>`, p. ej. el de Dari), o null.
+export const lineaWa = (c) => (esWhatsapp(c) && c.igsid.includes('@') ? c.igsid.split('@')[1] : null);
 
 // Minutos hasta que Work ya no le puede escribir (`ventana.js`): 7 días con HUMAN_AGENT aprobado, si no 24 h.
 // null si ya se cerró o nunca escribió. Se avisa desde las últimas 24 h (ventana de 24 h: 3 h).

@@ -17,6 +17,7 @@
 | Pieza | Archivo |
 |---|---|
 | El chat (pregunta, confirmar, calificar) | `app/api/copiloto.py` (`/api/copiloto/learnito`, `/learnito/confirmar`, `/learnito/calificar`) → `LearnationService.learnito` |
+| El motor de Work (sin IA, antes del cerebro; ADR-W314) | `app/services/learnito_motor/` (`catalogo`, `reconocer`, `parametros`), turnos en `learnito_motor_turnos` |
 | El conector de Work para el cerebro | `app/services/learnito_conector.py`, en `POST /api/external/academy/learnito/connector` (`app/api/external/learnito.py`) |
 | Lo suyo y el ranking | `app/services/tablas/alcance.py` (lo aplica `motor.run`) |
 | Permiso | `copiloto_required` en `app/decorators.py`: todos los roles menos fulfillment |
@@ -57,6 +58,14 @@
 - **Reglas de la Academia** (su ADR-191): una conversación que llegó a su tope responde `conversacion_agotada`; una pregunta sin `conversacion_id` con conversaciones sin calificar responde `calificar_pendientes` con `pendientes`. Work pasa los dos tal cual y la pantalla traba el cuadro.
 - **La conversación** la guarda la Academia (`learnito_conversations`, con `system = work` y `asker`); Work solo recuerda su id hasta recargar. Sin tope de mensajes: la Academia resume las largas.
 - **El gasto** lo lleva la Academia: un solo presupuesto, con tope de Work (US$ 20 por mes) y por persona (US$ 8). El `ai_usage` de Work no lo registra.
+
+### El motor de Work (Learnito 1.1, ADR-W314)
+
+- Cada pregunta escrita (sin archivos) pasa primero por `learnito_motor.responder`. Reconoce una capacidad del catálogo por «/clave» o por sus frases (contenida = 100; si no, coincidencia por palabras con errores de tipeo). Desde 65 la corre y responde sin IA; entre 35 y 65 ofrece las 2–3 más cercanas y «Analizar con IA»; abajo, o si la pregunta pide interpretar («por qué», «compará»…), tiene más de 12 palabras o agrupa por algo que la capacidad no sabe («por closer»), sigue al cerebro como siempre.
+- La respuesta: `{conversacion_id (el mismo que vino), mensaje_indice: null, mensaje: {text, motor: {capacidad, resultado}, sugeridas: [{texto, pregunta, ia?}]}, uso: null}`. La pantalla le pone «⚡ Al instante · sin IA» y las sugeridas son preguntas nuevas; `ia: true` saltea el motor.
+- Capacidades: las del closer (para closer, director comercial y admin), las habilidades (§5) y dos de la Academia sin IA (ADR-W315): **material** (la situación se traduce a la competencia de la taxonomía de la Academia y se corre `buscar_material`; «Redactar la respuesta con IA» sube con ese material) y **avance** de un cliente; además, las **métricas del Dashboard comercial** (ADR-W316: `metricas_dic.py` + `metricas.py`, la misma cuenta que Analizar › Dashboard y Comparativas, con el alcance de `alcance_de`), y **Mi sueldo, el reporte del día y Triage** (ADR-W317, `equipo.py`) (su expediente por email, mostrando solo sesiones, lecciones y Pulso; con el alcance de Work). Comentario y aviso se reconocen y van al cerebro. Lo que el rol no puede ver se dice («lo ven solo…»).
+- Cada turno queda en `learnito_motor_turnos` (`motor`, `cercanas`, `rol`, `cerebro`). Si la siguiente pregunta sube al cerebro antes de 15 minutos, lleva lo último que mostró el motor como contexto dentro de la pregunta.
+- El menú «/» (`/learnito/acciones`) lista las capacidades que la persona puede usar, con `motor` (sale sin IA).
 
 ### El conector (`learnito_conector.py`)
 
@@ -119,7 +128,8 @@ Sobre quien pregunta, con los mismos servicios que sus pantallas. Están para to
 | Acciones con confirmación | Observación, seguimiento, tarea, agendar, victoria | Comentario en un cliente, aviso a alguien | Distinto |
 | Gráficos adjuntos | Tarjeta del Board | `card` del conector, dibujado con CSS | Igual |
 | Preguntas frecuentes | Banco que llena el equipo | Banco del cerebro y habilidades en código | Distinto |
-| Datos de un alumno | Expediente y ficha corta | Solo la dirección (agentes pares) | Distinto |
+| Motor propio sin IA | El suyo (avisos, buscador, reglas del cerebro) | `learnito_motor/`, antes del cerebro, con el método del buscador de la Academia (ADR-W306, ADR-W314) | Cada uno el suyo |
+| Datos de un alumno | Expediente y ficha corta | La dirección, el expediente (agentes pares); closers y setters, solo el avance de sus clientes (ADR-W315) | Distinto |
 | Potencia y topes | Equilibrado; conversación US$ 0,50, persona US$ 8 | Potente (Opus), también el plan; mes US$ 40, persona US$ 16, conversación US$ 1 (ADR-W300) | Distinto |
 | Voz | Dictado y lectura en voz alta | Dictado | Falta: lectura |
 | Métricas del motor | Más: mediana, correlación, comparar grupos | `count`, `avg`, `sum`, `min`, `max`, `pct` | Falta |

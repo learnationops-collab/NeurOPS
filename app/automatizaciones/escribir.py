@@ -85,12 +85,12 @@ def _mandar(motor, contacto, cuerpo, etiqueta):
 
 def _por_whatsapp(contacto, cuerpo, ahora):
     """WhatsApp no tiene HUMAN_AGENT: fuera de las 24 h solo se puede con una plantilla."""
-    from app.whatsapp.cliente import ClienteWhatsapp, telefono_de
+    from app.whatsapp.cliente import cliente_de, telefono_de
     if ventana(contacto, ahora) != 'abierta':
         raise AccionInvalida('Pasaron más de 24 h desde el último mensaje del lead: WhatsApp solo deja escribirle '
                              'con una plantilla aprobada')
-    cliente, telefono = ClienteWhatsapp(), telefono_de(contacto.igsid)
     try:
+        cliente, telefono = cliente_de(contacto.igsid), telefono_de(contacto.igsid)
         if 'attachment' in cuerpo:
             return cliente.audio(telefono, cuerpo['attachment']['payload']['url'])
         return cliente.texto(telefono, cuerpo['text'])
