@@ -1,4 +1,6 @@
 import { COMPARACIONES } from './filtroTalleres';
+import { criteriosDe } from '../../comercial/components/filtroFacetas';
+import { DEF_AGENDAS_WS } from './agendasTab/defAgendas';
 
 /**
  * «Estás viendo…»: de qué habla la pestaña abierta, en una frase bajo la cabecera (02/12/2026). Antes cada
@@ -49,26 +51,45 @@ const conVentana = (que, ventana, sel) => {
     return `${que} ${tramo(ventana.desde, ventana.hasta)}: los días que llenaron ${sel}.${aviso}`;
 };
 
-export const alcanceDeWorkshop = (pestana, { realizados, filtro, analizados, comparacion, comparado, ventana }) => {
+// El filtro de agendas en palabras: «creadas del 01/11 al 30/11, País: Colombia o México y Segmento: A».
+const POR_BASE = { creacion: 'creadas', reunion: 'con reunión', taller: 'por taller' };
+const textoAgendas = (ag) => {
+    if (!ag) return '';
+    const partes = [];
+    if (ag.rango) partes.push(`${POR_BASE[ag.base.value]} ${tramo(ag.rango.desde, ag.rango.hasta)}`);
+    const porFaceta = new Map();
+    criteriosDe(DEF_AGENDAS_WS, ag.filtro.facetas).forEach((c) => porFaceta.set(c.faceta, [...(porFaceta.get(c.faceta) || []), c.valor]));
+    const condiciones = [...porFaceta.entries()].map(([faceta, valores]) => `${faceta}: ${valores.join(' o ')}`);
+    if (condiciones.length) partes.push(`${ag.filtro.modo === 'no_cumple' ? 'que NO cumplen ' : ''}${condiciones.join(' y ')}`);
+    return partes.length ? `, ${partes.join(', ')}` : '';
+};
+
+// En las pestañas que suman cifras guardadas por taller, el filtro de agendas no cambia nada: se dice.
+const avisoAgendas = (ag) => (ag?.conCondiciones ? ' Las fechas y el filtro de país, segmento o closer solo cambian Analizar.' : '');
+
+export const alcanceDeWorkshop = (pestana, { realizados, filtro, analizados, comparacion, comparado, ventana, ag }) => {
     if (realizados == null || analizados == null) return null;
     const total = realizados.length;
     const sel = textoSeleccion(filtro, analizados, total);
     const fechas = filtro.modo === 'periodo' || !analizados.length ? '' : ` (${diasDe(analizados)})`;
+    if (pestana === 'agendas') return `las agendas de ${sel}${fechas}${textoAgendas(ag)}.`;
+    if (pestana === 'planificar') return `los talleres que vienen, con los ${plural(total, 'realizado', 'realizados')} como base.`;
+    const texto = alcanceDeTalleres(pestana, { total, sel, fechas, comparacion, comparado, ventana });
+    return texto && texto + avisoAgendas(ag);
+};
+
+const alcanceDeTalleres = (pestana, { total, sel, fechas, comparacion, comparado, ventana }) => {
     switch (pestana) {
         case 'resumen':
             return `${sel}${fechas}${textoComparacion(comparacion, comparado)}.`;
         case 'talleres':
             return `${sel}${fechas}, de ${plural(total, 'realizado', 'realizados')}.`;
-        case 'agendas':
-            return `las agendas de ${sel}${fechas}.`;
         case 'correlaciones':
             return `las correlaciones entre ${sel}${fechas}.`;
         case 'rendimiento':
             return conVentana('el gasto y los anuncios de Meta', ventana, sel);
         case 'trafico':
             return conVentana('las visitas y los clics de las landings', ventana, sel);
-        case 'planificar':
-            return `los talleres que vienen, con los ${plural(total, 'realizado', 'realizados')} como base.`;
         default:
             return null;
     }
