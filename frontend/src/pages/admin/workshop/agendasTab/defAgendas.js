@@ -1,7 +1,7 @@
 import { TABLAS } from '../../../comercial/components/tablasDef';
 
 /**
- * Pestaña Agendas de Workshop (ADR-W324): las agendas de los talleres elegidos, filtradas con las MISMAS facetas
+ * Pestaña Agendas de Workshop (ADR-W326): las agendas de los talleres elegidos, filtradas con las MISMAS facetas
  * que Revisar › Agendas de la Dirección comercial (`tablasDef`), más el taller y el embudo de cada una.
  */
 const DE_REVISAR = Object.fromEntries(TABLAS.agendas.facetas.map((fa) => [fa.key, fa]));

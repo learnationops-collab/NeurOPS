@@ -8,7 +8,7 @@ import './analisis.css';
 
 /**
  * La barra del filtro único de Workshop (02/12/2026), en la línea de la cabecera de cada pestaña de
- * análisis: vistas guardadas, qué talleres, qué fechas, el filtro de agendas (país, segmento, closer…; ADR-W325) y,
+ * análisis: vistas guardadas, qué talleres, qué fechas, el filtro de agendas (país, segmento, closer…; ADR-W327) y,
  * donde se compara (Resumen), contra qué. Lo que se elige vale para todas las pestañas (`useFiltroWorkshop`,
  * `useAgendasTab`); las que suman cifras guardadas por taller avisan que país y segmento no las cambian.
  */

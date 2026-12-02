@@ -253,7 +253,7 @@ export function comparacionDeParams(params, filtro) {
 }
 
 /** Las claves de la URL que forman el filtro de Workshop: lo que guarda una vista. */
-// `af`, `ab`, `ad`/`ah` y `ac`: el filtro de agendas, la base de fecha, los días y el color de Analizar (ADR-W324, ADR-W325).
+// `af`, `ab`, `ad`/`ah` y `ac`: el filtro de agendas, la base de fecha, los días y el color de Analizar (ADR-W326, ADR-W327).
 export const CLAVES_FILTRO = ['rf', 'rn', 'rd', 'rh', 'ri', 'vs', 'vd', 'vh', 'vi', 'af', 'ab', 'ad', 'ah', 'ac'];
 
 /** Las claves a escribir (null = borrar) para un filtro. */

@@ -1,4 +1,4 @@
-/* Pestaña Agendas de Workshop (ADR-W324). */
+/* Pestaña Agendas de Workshop (ADR-W326). */
 .wag { display: flex; flex-direction: column; gap: var(--s4, 16px); }
 .wag-aviso { margin: 0; }
 
@@ -32,7 +32,7 @@
 .wag-cifra { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .wag-cifra:hover { color: var(--brand-secondary); }
 
-/* Fechas y filtro en la barra de arriba (ADR-W325). */
+/* Fechas y filtro en la barra de arriba (ADR-W327). */
 .dc-shell .wag-fechas { display: grid; gap: 8px; padding: 14px; min-width: 300px; }
 .dc-shell .wag-fechas .t-rotulo { margin: 4px 0 0; }
 .dc-shell .wag-fechas .t-cap { margin: 0; }

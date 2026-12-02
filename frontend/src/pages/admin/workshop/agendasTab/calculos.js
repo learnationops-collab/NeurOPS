@@ -1,5 +1,5 @@
 /**
- * Las cuentas de la pestaña Agendas (ADR-W324), sobre las filas ya filtradas. Mismas reglas que Revisar y el panel
+ * Las cuentas de la pestaña Agendas (ADR-W326), sobre las filas ya filtradas. Mismas reglas que Revisar y el panel
  * Cierre de la Dirección comercial: show up = asistieron ÷ las que ya debían ocurrir (`base_show_up`), cierre =
  * ventas (pago completo o split) ÷ asistieron, sin señas (ver `comercial_agendas.filas_de_citas`).
  */

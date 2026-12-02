@@ -127,6 +127,14 @@ export default function EditorCampana({ campana, plantilla = null, flujos, campa
                     <Switch checked={f.por_defecto} disabled={lectura} label="Atiende los mensajes sin palabra clave"
                         onChange={(v) => cambiar({ por_defecto: v })} />
                 </div>
+                <div className="pf-check">
+                    <span>
+                        Solo respuestas a historias
+                        <span className="pf-ayuda">Sus palabras solo valen cuando alguien responde una historia. Pueden estar también en una campaña de anuncios: el DM va a esa y la historia, a esta.</span>
+                    </span>
+                    <Switch checked={f.solo_historias} disabled={lectura} label="Solo respuestas a historias"
+                        onChange={(v) => cambiar({ solo_historias: v })} />
+                </div>
                 <Campo label="Campañas de Meta" ayuda="De acá sale su gasto. Puede ser ninguna (orgánica) o varias.">
                     {!lectura && metaLibres.length > 0 && (
                         <Select label="Sumar campaña de Meta" value="" options={[{ value: '', label: 'Sumar una campaña de Meta…' }, ...metaLibres]}

@@ -57,6 +57,7 @@ export function formulario(c) {
         reparto: c?.reparto || 'distribuido',
         solo_conectados: !!c?.solo_conectados,
         por_defecto: !!c?.por_defecto,
+        solo_historias: !!c?.solo_historias,
         setters: c?.setters || [],
         // Cuánto recibe cada setter respecto de los demás, por id (texto: es lo que se escribe en el campo).
         pesos: Object.fromEntries(Object.entries(c?.pesos || {}).map(([id, p]) => [id, String(p)])),
@@ -100,6 +101,7 @@ export function errorDe(f) {
     if (!f.desde) return 'Elegí desde qué día corre.';
     if (f.hasta && f.hasta < f.desde) return 'El último día no puede ser anterior al primero.';
     if (!f.palabras.length && !f.por_defecto) return 'Agregá al menos una palabra clave.';
+    if (f.por_defecto && f.solo_historias) return 'La campaña de los mensajes sin palabra clave no puede ser solo de historias.';
     if (f.reparto === 'distribuido' && f.setters.some((id) => !pesoValido(f.pesos[id] ?? 1))) {
         return `El peso de cada setter es un número entero de 1 a ${PESO_MAX}.`;
     }
@@ -119,6 +121,7 @@ export function cuerpo(f) {
         reparto: f.reparto,
         solo_conectados: f.solo_conectados,
         por_defecto: f.por_defecto,
+        solo_historias: f.solo_historias,
         setters: f.reparto === 'distribuido' ? f.setters : [],
         pesos: f.reparto === 'distribuido' ? Object.fromEntries(f.setters.map((id) => [String(id), Number(f.pesos[id] ?? 1)])) : {},
     };
