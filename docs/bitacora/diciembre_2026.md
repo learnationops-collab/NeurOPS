@@ -92,3 +92,7 @@
 
 ### 01/12/2026 · Marketing: Notas en el creativo
 - El panel Características suma «Notas», un texto libre que se guarda en el creativo (`notas`), visible siempre, también en Grabación; el creativo abierto desde la tabla de Publicación la muestra debajo del nombre ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 02/12/2026 · Inbox: «El motor está ocupado» al escribir (ADR-W322)
+- El setter ya no se queda afuera mientras el bot trabaja: el reloj del motor suelta el candado entre evento y evento y entre cada tarea de la vuelta, y el envío desde el Inbox espera hasta 20 s en vez de 3 ([servicio.py](../../app/automatizaciones/servicio.py)). Lo reportó Paula el 01/12 a la noche.
+- Si un tramo del reloj retiene el candado más de 5 s, queda en el log con su nombre.

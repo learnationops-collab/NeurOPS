@@ -10,13 +10,15 @@ Quién lo corre: el webhook guarda cada evento y despierta al «reloj» del proc
 procesa al instante y, sin avisos, cada INTERVALO para las esperas vencidas). Los eventos se
 procesan de a uno y en orden: un candado de Postgres impide que dos procesos corran a la vez, así
 el eco de un mensaje recién mandado nunca se lee antes de que el motor registre que lo mandó.
+El reloj toma el candado por tramo (cada evento, cada tarea de la vuelta) y lo suelta entre uno y otro:
+si lo tuviera la vuelta entera, el setter que escribe desde el Inbox se quedaría esperando (ADR-W322).
 """
 import copy
 import logging
 import os
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import timedelta
 
 from sqlalchemy import text
@@ -39,6 +41,7 @@ ANTIGUEDAD_MAXIMA = timedelta(minutes=60)
 LOTE = 200
 INTERVALO = 60  # segundos entre vueltas del reloj cuando no llega nada
 CLAVE_DEL_CANDADO = 7_412_031  # pg_advisory_lock: una sola corrida del motor a la vez entre procesos
+TRAMO_LENTO = 5  # segundos: un tramo que retiene el candado más que esto deja aviso en el log
 
 
 def modo():
@@ -55,8 +58,9 @@ def _motor(transporte, momento):
     return Motor(transporte, momento, pausar_ante_ecos=(actual == REAL))
 
 
-def procesar_pendientes(momento=None, transporte=None, limite=LOTE):
-    """Pasa por el motor los eventos del webhook que todavía no se procesaron, en orden, hasta vaciar la cola."""
+def procesar_pendientes(momento=None, transporte=None, limite=LOTE, turno=nullcontext):
+    """Pasa por el motor los eventos del webhook que todavía no se procesaron, en orden, hasta vaciar la cola.
+    `turno`: el candado, tomado de a un evento."""
     if modo() == APAGADO and transporte is None:
         return {'procesados': 0}
     momento = momento or ahora()
@@ -72,7 +76,11 @@ def procesar_pendientes(momento=None, transporte=None, limite=LOTE):
         if not lote:
             return resumen
         for fila in lote:
-            _procesar_fila(motor, fila)
+            with turno('evento'):
+                db.session.refresh(fila)
+                if fila.procesado_en is not None:  # otro proceso lo procesó mientras esperábamos el candado
+                    continue
+                _procesar_fila(motor, fila)
             resumen['procesados'] += 1
 
 
@@ -98,11 +106,11 @@ def despertar(momento=None, transporte=None):
     return cantidad
 
 
-def tick(momento=None, transporte=None):
+def tick(momento=None, transporte=None, turno=nullcontext):
     """Lo que corre el cron: primero lo nuevo, después los DMs que el webhook no trajo (solo en real) y
-    las esperas vencidas."""
+    las esperas vencidas. `turno` toma el candado de a un tramo; la recuperación y el token no tocan el motor."""
     momento = momento or ahora()
-    resumen = procesar_pendientes(momento, transporte)
+    resumen = procesar_pendientes(momento, transporte, turno=turno)
     if modo() == REAL and transporte is None:
         try:
             resumen['recuperados'] = recuperacion.recuperar(TransporteMeta(), momento)
@@ -111,50 +119,60 @@ def tick(momento=None, transporte=None):
             logger.exception('[MOTOR IG] Falló la recuperación de DMs por la API')
             resumen['recuperados'] = 0
         if resumen['recuperados']:
-            resumen['procesados'] += procesar_pendientes(momento)['procesados']
+            resumen['procesados'] += procesar_pendientes(momento, turno=turno)['procesados']
         try:  # el token dura 60 días: se renueva cada 7 (ADR-W286). Si falla, el reloj sigue igual.
             from app.automatizaciones import token_ig
             token_ig.renovar_si_toca(momento)
         except Exception:
             db.session.rollback()
             logger.exception('[IG TOKEN] Falló la renovación')
-    resumen['despertadas'] = despertar(momento, transporte)
-    resumen['seguimientos'] = mandar_seguimientos(momento, transporte)
+    with turno('despertar'):
+        resumen['despertadas'] = despertar(momento, transporte)
+    resumen['seguimientos'] = mandar_seguimientos(momento, transporte, turno=turno)
     if transporte is None:
-        resumen['whatsapp'] = _whatsapp(momento)
+        resumen['whatsapp'] = _whatsapp(momento, turno)
     return resumen
 
 
-def _whatsapp(momento):
+def _whatsapp(momento, turno=nullcontext):
     """Lo de WhatsApp en la misma vuelta: eventos que no se procesaron en el webhook y la tanda del broadcast."""
     from app.whatsapp import entrantes, envios, respuestas, taller
     try:
         motor = _motor(None, momento) if modo() == REAL else None
-        lanzados = taller.lanzar_vencidos(momento)
-        return {'eventos': entrantes.procesar_pendientes(motor), 'taller': lanzados, 'broadcast': envios.enviar_tanda(momento),
-                'respuestas': respuestas.mandar_pendientes(momento)}
+        with turno('wa_taller'):
+            lanzados = taller.lanzar_vencidos(momento)
+        with turno('wa_eventos'):
+            eventos = entrantes.procesar_pendientes(motor)
+        with turno('wa_broadcast'):
+            broadcast = envios.enviar_tanda(momento)
+        with turno('wa_respuestas'):
+            respondidas = respuestas.mandar_pendientes(momento)
+        return {'eventos': eventos, 'taller': lanzados, 'broadcast': broadcast, 'respuestas': respondidas}
     except Exception:  # WhatsApp no puede frenar el reloj de Instagram
         db.session.rollback()
         logger.exception('[MOTOR IG] Falló la vuelta de WhatsApp')
         return None
 
 
-def mandar_seguimientos(momento=None, transporte=None):
+def mandar_seguimientos(momento=None, transporte=None, turno=nullcontext):
     """Los seguimientos condicionales que ya tocan (`seguimientos.py`) y las cadencias por fase (`cadencias.py`)."""
     if modo() == APAGADO and transporte is None:
         return 0
     from app.automatizaciones import cadencias, seguimientos  # usan `escribir`, que importa el motor: acá no es circular
     motor = _motor(transporte, momento or ahora())
-    enviados = seguimientos.mandar_vencidos(motor)
+    with turno('seguimientos'):
+        enviados = seguimientos.mandar_vencidos(motor)
     try:
-        enviados += cadencias.mandar(motor)
+        with turno('cadencias'):
+            enviados += cadencias.mandar(motor)
     except Exception:  # una cadencia rota no puede frenar el resto del reloj
         db.session.rollback()
         logger.exception('[MOTOR IG] Falló la vuelta de las cadencias')
     if transporte is None:  # lo automático de Agenda (ADR-W313) mira agendas reales: no corre en las simulaciones
         try:
             from app.automatizaciones import agenda_auto
-            enviados += agenda_auto.mandar(motor)
+            with turno('agenda'):
+                enviados += agenda_auto.mandar(motor)
         except Exception:
             db.session.rollback()
             logger.exception('[MOTOR IG] Falló la vuelta de Agenda')
@@ -189,32 +207,51 @@ class MotorApagado(Exception):
 
 
 @contextmanager
-def con_motor(momento=None, intentos=6, espera=0.5):
+def turno(nombre='inbox', intentos=40, espera=0.5):
+    """El candado, esperándolo hasta intentos × espera segundos; si no se suelta, MotorOcupado. Un tramo que
+    lo retiene más de TRAMO_LENTO deja aviso: es lo que hace esperar al setter."""
+    for _ in range(intentos):
+        with candado() as tengo:
+            if tengo:
+                inicio = time.monotonic()
+                try:
+                    yield
+                finally:
+                    duro = time.monotonic() - inicio
+                    if duro > TRAMO_LENTO:
+                        logger.warning(f'[MOTOR IG] El tramo «{nombre}» retuvo el candado {duro:.1f} s')
+                return
+        time.sleep(espera)
+    raise MotorOcupado()
+
+
+@contextmanager
+def _turno_del_reloj(nombre):
+    with turno(nombre, intentos=240):  # el reloj espera hasta 2 min: nadie lo está mirando
+        yield
+        db.session.commit()  # lo del tramo queda guardado antes de soltar el candado
+
+
+@contextmanager
+def con_motor(momento=None):
     """El motor para una acción de la bandeja (`acciones.py`), con el candado tomado para no pisarse
     con el reloj. Guarda al salir; si algo falla, no guarda nada."""
     if modo() == APAGADO:
         raise MotorApagado()
-    for _ in range(intentos):
-        with candado() as tengo:
-            if not tengo:
-                time.sleep(espera)
-                continue
-            try:
-                yield _motor(None, momento or ahora())
-                db.session.commit()
-            except Exception:
-                db.session.rollback()
-                raise
-            return
-    raise MotorOcupado()
+    with turno():
+        try:
+            yield _motor(None, momento or ahora())
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
 
 
 def correr_una_vuelta():
-    """Una vuelta del reloj: lo nuevo y las esperas vencidas, si nadie más lo está corriendo."""
+    """Una vuelta del reloj: lo nuevo y las esperas vencidas, tomando el candado de a un tramo."""
     if modo() == APAGADO:
         return None
-    with candado() as tengo:
-        return tick() if tengo else None
+    return tick(turno=_turno_del_reloj)
 
 
 _aviso = threading.Event()
