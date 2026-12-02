@@ -86,3 +86,6 @@
 
 ### 01/12/2026 · Marketing: Testeo muestra las campañas creadas por consola (ADR-W320)
 - Testeo lee los anuncios de la cuenta de Meta y suma los que se reconocen por el nombre del creativo (y su hook y CTA), con su campaña marcada «Meta» ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: Apagado muestra lo pausado en Meta (ADR-W321)
+- La pestaña Apagado lista los anuncios pausados en Meta, o con su conjunto o campaña pausados, de la app y de campañas creadas afuera ([pagina.html](../../app/marketing_app/pagina.html)).

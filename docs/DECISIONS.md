@@ -2896,3 +2896,10 @@
 - **Decisión:** al abrir Testeo se leen todos los anuncios de la cuenta (`ads_get_ad_entities`, nivel anuncio, paginado) y se reconocen por el nombre, que la app arma como `CREATIVO | H## | FORMATO`: el primer segmento (o cualquiera) que coincida con el nombre de un creativo, sin mayúsculas ni signos; `H##` da el hook y `C##` la CTA. Los que coinciden entran en Testeo con su campaña y conjunto de Meta, marcados «Meta», con métricas, filtros y el ojo del creativo. Los archivados o borrados y los que no coinciden con ningún creativo quedan afuera. Se vuelve a leer cada 10 minutos o al tocar la luz; si cambian los creativos, se reconoce de nuevo sin volver a pedir.
 - **Qué se pierde:** no se guardan en la base: si un anuncio se renombra en Meta y deja de coincidir, sale de la tabla. Un anuncio externo no tiene estado propio (no pasa a Escalado ni a Apagado).
 - **Consecuencias:** sin migración. Una lectura más a Meta por cada apertura de Testeo (como mucho una cada 10 minutos).
+
+## ADR-W321 · Marketing: Apagado es lo que no corre en Meta
+- **Fecha:** 2026-12-01 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, pestaña Apagado de Publicación)
+- **Contexto:** Apagado solo mostraba los anuncios que se movían a mano a ese estado en la app (ninguno), aunque en Meta hay conjuntos y anuncios pausados con creativos que interesa revisar.
+- **Decisión:** Apagado toma todo lo publicado (anuncios de la app en Testeo, Escalado o Apagado, y los reconocidos de afuera, ADR-W320), pide su estado a Meta y deja los que no están activos: `effective_status` distinto de ACTIVE, que ya incluye conjunto o campaña pausados (ADSET_PAUSED, CAMPAIGN_PAUSED). Los marcados Apagado en la app entran siempre. Se ve con la misma tabla, métricas, fechas y ojo del creativo. Los filtros de estado no cuentan en esta pestaña.
+- **Qué se pierde:** el número de la pestaña sigue contando solo lo marcado en la app. Testeo sigue mostrando también lo pausado (con «Solo activos» en los filtros se separa).
+- **Consecuencias:** sin migración.
