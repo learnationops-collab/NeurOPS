@@ -3343,6 +3343,8 @@ body.is-ancheando,body.is-ancheando *{cursor:col-resize !important;user-select:n
   display:inline-flex;align-items:center;min-width:0;
 }
 .prop-ed::placeholder{color:var(--fg-3);opacity:.8}
+textarea.prop-notas{display:block;height:auto;min-height:30px;padding:6px 10px;line-height:1.45;resize:none;overflow:hidden;white-space:pre-wrap}
+span.prop-notas{font-size:12.5px;line-height:1.45;color:var(--fg-2);white-space:pre-wrap}
 .prop-ed.is-lleno{color:var(--fg);border-style:solid;border-color:transparent;background:var(--mat-1)}
 .prop-ed:hover{border-color:var(--fg-3)}
 .prop-ed:focus{border-style:solid;border-color:rgba(167,139,250,.6);background:var(--mat-1);box-shadow:0 0 0 3px rgba(167,139,250,.14)}
@@ -8424,6 +8426,8 @@ body.lado-open .head .pop{margin-left:auto}
 .mxa-ret::before{content:'';position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#2BB3C4,var(--success));
   animation:mxBarra 1s var(--spring) both}
 .mxa-vacio--c{margin:auto;text-align:center}
+.mxa-nota{font-style:normal;font-size:11.5px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mxa-nota::before{content:'✎ ';color:var(--fg-3)}
 @media (max-width:980px){
   .mxa-cols3{grid-template-columns:1fr;overflow-y:auto}
   .mxa-col-l{overflow:visible}
@@ -10772,6 +10776,7 @@ body.lado-open .head .pop{margin-left:auto}
     if (!el || el.nodeType !== 1 || !peekEl || !peekEl.contains(el)) return null;
     if (el.id === 'pkNombre') return '#pkNombre';
     if (el.id === 'pkEditor') return '#pkEditor';
+    if (el.id === 'pkNotas') return '#pkNotas';
     for (var i = 0; i < CAMPOS_HOJA.length; i++) {
       var v = el.getAttribute(CAMPOS_HOJA[i]);
       if (v != null) return '[' + CAMPOS_HOJA[i] + '="' + String(v).replace(/["\\]/g, '\\$&') + '"]';
@@ -18865,7 +18870,8 @@ body.lado-open .head .pop{margin-left:auto}
     mxaEl.innerHTML = '<div class="cm-caja mxa" role="dialog" aria-modal="true" aria-label="' + esc(k.nom) + '" tabindex="-1" style="--c:' + E.c + '">' +
       '<div class="cm-head mxa-head"><span class="cm-ico">' + ico('guion') + '</span>' +
       '<div class="mxa-nom"><b title="' + esc(k.nom) + '">' + esc(k.nom) + '</b><span title="' + esc(g.camp + ' › ' + g.conj) + '">' +
-        esc(g.camp + ' › ' + g.conj) + ' · ' + nAds + (nAds === 1 ? ' anuncio' : ' anuncios') + ' · ' + esc(mxRangoLabel()) + '</span></div>' +
+        esc(g.camp + ' › ' + g.conj) + ' · ' + nAds + (nAds === 1 ? ' anuncio' : ' anuncios') + ' · ' + esc(mxRangoLabel()) + '</span>' +
+        (gu && String(gu.c.notas || '').trim() ? '<em class="mxa-nota" title="Notas del creativo">' + esc(String(gu.c.notas).trim()) + '</em>' : '') + '</div>' +
       '<div class="mxa-nums">' + nums + '</div>' +
       (gu && !gu.vacio ? '<button type="button" class="mxa-x" data-mxatodo="1" title="Copiar el guion entero" aria-label="Copiar el guion entero">' + ico('clipboard') + '</button>' : '') +
       (gu ? '<button type="button" class="mxa-x" data-mxacreativo="1" title="Abrir para editar" aria-label="Abrir el creativo para editar">' + ico('pen') + '</button>' : '') +
@@ -23949,6 +23955,16 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function propOculta(k) { return !!k && (S.propsOcultas || []).indexOf(k) >= 0; }
   /* El editor asignado: un nombre libre, para saber a quién le toca. */
+  /* Notas del creativo: texto libre para decir de dónde salió o qué se
+     prueba («estructura de direct sale adaptada al lead magnet, para USA»).
+     Se ve siempre, aunque esté vacía, y después sirve para analizar. */
+  function notasFila(c, ro) {
+    var v = String(c.notas || '');
+    return propFila('nota', 'Notas', ro
+      ? (v.trim() ? '<span class="prop-notas is-lleno">' + esc(v) + '</span>' : '<span class="prop-nada">—</span>')
+      : '<textarea class="prop-ed prop-notas' + (v.trim() ? ' is-lleno' : '') + '" id="pkNotas" rows="1" placeholder="Qué se prueba, de dónde salió…" aria-label="Notas del creativo" spellcheck="true">' +
+        esc(v) + '</textarea>', null, '~notas');
+  }
   function editorFila(c, ro) {
     var v = c.editor || '';
     return propFila('persona', 'Editor', ro
@@ -25069,7 +25085,7 @@ body.lado-open .head .pop{margin-left:auto}
               : '<button type="button" class="cellbtn" data-cell="estado" data-cid="' + c.id +
                 '" aria-haspopup="menu" aria-expanded="false" aria-label="Estado">' +
                 chipEstadoC(c) + '</button>') +
-            editorFila(c, ro) +
+            editorFila(c, ro) + notasFila(c, ro) +
             propsCriterios(c, ro) +
             propFila('spark', 'Idea', refHTML(c, !ro), null, '~idea', !String(c.referencia || '').trim()) +
             propFila('exportar', 'Entrega', celdaEntrega(c), null, '~entrega', !String(c.entrega || '').trim()) +
@@ -25410,8 +25426,8 @@ body.lado-open .head .pop{margin-left:auto}
               : '<button type="button" class="cellbtn" data-cell="estado" data-cid="' + c.id +
                 '" aria-haspopup="menu" aria-expanded="false" aria-label="Estado del creativo">' +
                 chipEstadoC(c) + '</button>') +
-            (conTeleprompter() ? propsCriterios(c, ro, true) + '</div>' + '</section>' +
-              '<span class="hoja-sp" aria-hidden="true"></span>' + '<!--fin-grab-->' : editorFila(c, ro) +
+            (conTeleprompter() ? propsCriterios(c, ro, true) + notasFila(c, ro) + '</div>' + '</section>' +
+              '<span class="hoja-sp" aria-hidden="true"></span>' + '<!--fin-grab-->' : editorFila(c, ro) + notasFila(c, ro) +
             (correccionesDe(c).length ? propFila('regenerar', 'Correcciones', corrChipHTML(c), '#E85C4A', '~corr') : '') +
             propsCriterios(c, ro) +
             (chipVersiones(c, !ro) ? propFila('version', 'Versiones', chipVersiones(c, !ro), null, '~versiones') : '') +
@@ -25539,6 +25555,12 @@ body.lado-open .head .pop{margin-left:auto}
     pie('[data-enviar]', function () { flush(); abrirEnvio(c.id); });
     bindTexto(q('#pkNombre'), COLS.creativos, c.id, 'nombre');
     bindTexto(q('#pkEditor'), COLS.creativos, c.id, 'editor');
+    (function (e) {
+      if (!e) return;
+      bindTexto(e, COLS.creativos, c.id, 'notas');
+      autoGrow(e);
+      e.addEventListener('input', function () { e.classList.toggle('is-lleno', !!e.value.trim()); });
+    })(q('#pkNotas'));
     (function (e) {
       if (!e) return;
       e.addEventListener('input', function () { e.classList.toggle('is-lleno', !!e.value.trim()); });
