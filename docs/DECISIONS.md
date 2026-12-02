@@ -2889,3 +2889,10 @@
 - **Decisión:** las ventanas vuelven a su alto completo (`--docks: 0`). El puente mira si hay una ventana abierta (hoja del creativo, pop-ups, Publicar, visor, teleprompter, recorte) y le avisa a Work con `postMessage` (`lm-ventana`); Work esconde sus docks y pone el iframe a pantalla completa mientras dure. Al cerrarla, vuelven.
 - **Qué se pierde:** con un creativo abierto no se ven los avisos ni Learnito de Work; hay que cerrarlo para usarlos.
 - **Consecuencias:** sin migración. Solo aplica en la sección Marketing (`.operador-espacio--marketing`).
+
+## ADR-W320 · Marketing: Testeo reconoce los anuncios creados fuera de la app
+- **Fecha:** 2026-12-01 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, tabla de Testeo)
+- **Contexto:** la tabla solo mostraba anuncios creados desde la app. Las campañas armadas por consola o en el Administrador con los mismos creativos (p. ej. «SETTING | ROAS MAX 2 | WINNERS», «TEST LANDINGS | USMLE | LEADS | US») no aparecían.
+- **Decisión:** al abrir Testeo se leen todos los anuncios de la cuenta (`ads_get_ad_entities`, nivel anuncio, paginado) y se reconocen por el nombre, que la app arma como `CREATIVO | H## | FORMATO`: el primer segmento (o cualquiera) que coincida con el nombre de un creativo, sin mayúsculas ni signos; `H##` da el hook y `C##` la CTA. Los que coinciden entran en Testeo con su campaña y conjunto de Meta, marcados «Meta», con métricas, filtros y el ojo del creativo. Los archivados o borrados y los que no coinciden con ningún creativo quedan afuera. Se vuelve a leer cada 10 minutos o al tocar la luz; si cambian los creativos, se reconoce de nuevo sin volver a pedir.
+- **Qué se pierde:** no se guardan en la base: si un anuncio se renombra en Meta y deja de coincidir, sale de la tabla. Un anuncio externo no tiene estado propio (no pasa a Escalado ni a Apagado).
+- **Consecuencias:** sin migración. Una lectura más a Meta por cada apertura de Testeo (como mucho una cada 10 minutos).
