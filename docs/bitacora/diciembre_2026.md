@@ -96,3 +96,6 @@
 ### 02/12/2026 · Inbox: «El motor está ocupado» al escribir (ADR-W322)
 - El setter ya no se queda afuera mientras el bot trabaja: el reloj del motor suelta el candado entre evento y evento y entre cada tarea de la vuelta, y el envío desde el Inbox espera hasta 20 s en vez de 3 ([servicio.py](../../app/automatizaciones/servicio.py)). Lo reportó Paula el 01/12 a la noche.
 - Si un tramo del reloj retiene el candado más de 5 s, queda en el log con su nombre.
+
+### 02/12/2026 · Inbox: campañas solo de historias (ADR-W323)
+- Una campaña puede ser «Solo respuestas a historias»: sus palabras valen cuando alguien responde una historia, y pueden estar también en una campaña de anuncios. RETENER por DM sigue yendo al Lead Magnet; RETENER respondiendo una historia va a su secuencia propia ([campanas.py](../../app/automatizaciones/campanas.py), [EditorCampana.jsx](../../frontend/src/pages/inbox/campanas/EditorCampana.jsx)).

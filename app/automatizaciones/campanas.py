@@ -13,6 +13,9 @@ palabras no se guarda apuntando a un flujo en borrador, pausado o a ninguno, y u
 mientras lo use una (`que_lo_usan`). El 27/10 QUIERO APLICAR quedó sin flujo una noche y 14 leads no
 recibieron nada.
 
+Campaña de historias (02/12/2026, ADR-W323): `solo_historias` atiende solo respuestas a historias. Su
+palabra puede estar a la vez en una campaña de DM: la respuesta a una historia va a la de historias.
+
 Campaña por defecto (12/11/2026, ADR-W135): una sola a la vez atiende el primer mensaje de un contacto
 nuevo que no es ninguna palabra clave (la escribió mal, o «hola, info»). Entra sin clave, con su reparto.
 """
@@ -66,8 +69,9 @@ def _se_pisan(a_desde, a_hasta, b_desde, b_hasta):
     return (b_hasta is None or a_desde < b_hasta) and (a_hasta is None or b_desde < a_hasta)
 
 
-def campana_de(texto, momento):
-    """(campaña, clave) de un mensaje que es exactamente una palabra clave vigente, o (None, clave)."""
+def campana_de(texto, momento, historia=False):
+    """(campaña, clave) de un mensaje que es exactamente una palabra clave vigente, o (None, clave).
+    Una respuesta a una historia prefiere la campaña de historias; un DM nunca entra por una."""
     clave = clave_de_palabra(texto)
     if not clave:
         return None, None
@@ -75,6 +79,10 @@ def campana_de(texto, momento):
                   .filter(AutCampanaPalabra.clave == clave, AutCampana.desde <= momento,
                           db.or_(AutCampana.hasta.is_(None), AutCampana.hasta > momento))
                   .order_by(AutCampana.id).all())
+    if historia:
+        candidatas = sorted(candidatas, key=lambda c: not c.solo_historias)
+    else:
+        candidatas = [c for c in candidatas if not c.solo_historias]
     return (candidatas[0] if candidatas else None), clave
 
 
@@ -112,8 +120,8 @@ def _participante(fila, user_id, pesos):
     return fila
 
 
-def conflictos(claves, desde, hasta, excluir_id=None):
-    """[(clave, campaña)] de las palabras que ya están en otra campaña con vigencia que se pisa."""
+def conflictos(claves, desde, hasta, excluir_id=None, solo_historias=False):
+    """[(clave, campaña)] de las palabras que ya están en otra campaña del mismo canal con vigencia que se pisa."""
     if not claves:
         return []
     filas = (db.session.query(AutCampanaPalabra.clave, AutCampana)
@@ -121,7 +129,8 @@ def conflictos(claves, desde, hasta, excluir_id=None):
              .filter(AutCampanaPalabra.clave.in_(list(claves))))
     if excluir_id:
         filas = filas.filter(AutCampana.id != excluir_id)
-    return [(clave, otra) for clave, otra in filas.all() if _se_pisan(desde, hasta, otra.desde, otra.hasta)]
+    return [(clave, otra) for clave, otra in filas.all()
+            if bool(otra.solo_historias) == solo_historias and _se_pisan(desde, hasta, otra.desde, otra.hasta)]
 
 
 CONJUNTOS = ('palabras', 'campanas_meta')
@@ -134,7 +143,7 @@ def _foto(campana):
         'nombre': campana.nombre, 'embudo': campana.embudo, 'tipo': campana.tipo,
         'desde': fecha(campana.desde), 'hasta': fecha(campana.hasta), 'flujo_id': campana.flujo_id,
         'reparto': campana.reparto, 'solo_conectados': bool(campana.solo_conectados),
-        'por_defecto': bool(campana.por_defecto),
+        'por_defecto': bool(campana.por_defecto), 'solo_historias': bool(campana.solo_historias),
         'palabras': [p.texto for p in campana.palabras],
         'campanas_meta': [m.meta_campana_id for m in campana.campanas_meta],
         'pesos': {str(s.user_id): s.peso or 1 for s in campana.setters},
@@ -188,11 +197,14 @@ def guardar(campana, datos, por=None, motivo=None):
 
     palabras = _palabras(datos['palabras']) if 'palabras' in datos \
         else {p.clave: p.texto for p in campana.palabras}
-    choques = conflictos(palabras, desde, hasta, excluir_id=campana.id)
+    historias = bool(datos.get('solo_historias', campana.solo_historias or False))
+    choques = conflictos(palabras, desde, hasta, excluir_id=campana.id, solo_historias=historias)
     if choques:
         detalle = ', '.join(sorted(f'{clave} ({otra.nombre})' for clave, otra in choques))
         raise ErrorDeCampana(f'Estas palabras ya están en otra campaña vigente en esas fechas: {detalle}')
     defecto = bool(datos.get('por_defecto', campana.por_defecto or False))
+    if defecto and historias:
+        raise ErrorDeCampana('La campaña por defecto atiende mensajes sin palabra: no puede ser solo de historias')
     otra = _otra_por_defecto(desde, hasta, campana.id) if defecto else None
     if otra:
         raise ErrorDeCampana(f'«{otra.nombre}» ya atiende los mensajes sin palabra clave en esas fechas')
@@ -216,7 +228,7 @@ def guardar(campana, datos, por=None, motivo=None):
 
     campana.nombre, campana.embudo, campana.tipo = nombre, embudo, tipo
     campana.desde, campana.hasta, campana.flujo_id = desde, hasta, flujo_id
-    campana.reparto, campana.por_defecto = reparto, defecto
+    campana.reparto, campana.por_defecto, campana.solo_historias = reparto, defecto, historias
     campana.solo_conectados = bool(datos.get('solo_conectados', campana.solo_conectados or False))
     if setters is not None or pesos is not None:
         actuales = {s.user_id: s for s in campana.setters}
@@ -250,6 +262,7 @@ def resumen(campana, momento):
         'reparto': campana.reparto,
         'solo_conectados': bool(campana.solo_conectados),
         'por_defecto': bool(campana.por_defecto),
+        'solo_historias': bool(campana.solo_historias),
         'setters': [s.user_id for s in campana.setters],
         'pesos': {str(s.user_id): s.peso or 1 for s in campana.setters},
     }

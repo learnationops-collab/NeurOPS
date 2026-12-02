@@ -196,6 +196,8 @@ class AutCampana(db.Model):
     cambios = db.Column(db.JSON, nullable=True)
     # Atiende el primer mensaje de un contacto nuevo que no es ninguna palabra clave (`campanas.por_defecto`).
     por_defecto = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # Solo atiende respuestas a historias: su palabra puede estar también en una campaña de DM (ADR-W323).
+    solo_historias = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     creada_en = db.Column(db.DateTime, nullable=False, default=ahora)
     actualizada_en = db.Column(db.DateTime, nullable=False, default=ahora, onupdate=ahora)
 

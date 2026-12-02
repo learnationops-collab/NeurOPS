@@ -71,7 +71,7 @@ class Motor:
         if canal == 'dm' and acciones.retomar_pendiente(self, contacto, evento):
             return 'pendiente_arranca'
         if canal == 'dm':
-            version, campana, clave = self._version_de_campana(evento.texto, evento.momento)
+            version, campana, clave = self._version_de_campana(evento.texto, evento.momento, evento.historia)
             if version:
                 abierta = self._abierta(contacto)
                 if evento.historia or not self._sigue_la_conversacion(abierta, campana):
@@ -128,7 +128,7 @@ class Motor:
         datos = mensajes.leer_payload(evento.payload) if evento.payload else None
         if datos:
             return self._boton(contacto, *datos, pausado=True)
-        version, campana, clave = self._version_de_campana(evento.texto, evento.momento)
+        version, campana, clave = self._version_de_campana(evento.texto, evento.momento, evento.historia)
         if version is None:
             if evento.tipo != ev.COMENTARIO:
                 registro.respuesta_libre(contacto, evento.momento)
@@ -231,10 +231,10 @@ class Motor:
                     return version
         return None
 
-    def _version_de_campana(self, texto, momento):
+    def _version_de_campana(self, texto, momento, historia=False):
         """(versión, campaña, clave) si el mensaje es una palabra clave de una campaña vigente cuyo
         flujo está activo desde antes del mensaje; si no, (None, None, None)."""
-        campana, clave = campanas.campana_de(texto, momento)
+        campana, clave = campanas.campana_de(texto, momento, historia)
         flujo = campana.flujo if campana else None
         if flujo is None or flujo.estado != AutFlujo.ACTIVO or flujo.version_publicada is None:
             return None, None, None
