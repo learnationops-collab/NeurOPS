@@ -89,3 +89,6 @@
 
 ### 01/12/2026 · Marketing: Apagado muestra lo pausado en Meta (ADR-W321)
 - La pestaña Apagado lista los anuncios pausados en Meta, o con su conjunto o campaña pausados, de la app y de campañas creadas afuera ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 01/12/2026 · Marketing: Notas en el creativo
+- El panel Características suma «Notas», un texto libre que se guarda en el creativo (`notas`), visible siempre, también en Grabación; el creativo abierto desde la tabla de Publicación la muestra debajo del nombre ([pagina.html](../../app/marketing_app/pagina.html)).
