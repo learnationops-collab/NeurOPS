@@ -133,3 +133,6 @@
 
 ### 03/12/2026 · Los leads con agenda de Dari pasan a ella en el Inbox (ADR-W334)
 - Las conversaciones de WhatsApp (los dos números) de los leads que están en Confirmar o en el Seguir de Dari quedan asignadas a ella; antes de agendar siguen siendo del setter ([linea_asignar.py](../../app/whatsapp/linea_asignar.py)).
+
+### 03/12/2026 · Marketing: Drive vuelve a leer las carpetas
+- «Cargar links» fallaba con «Invalid field selection readOnly»: Drive v3 no tiene ese campo. Ahora se deduce de `capabilities.canEdit` ([drive_puente.py](../../app/marketing_app/drive_puente.py)).
