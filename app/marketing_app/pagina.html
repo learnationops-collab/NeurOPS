@@ -15928,9 +15928,9 @@ body.lado-open .head .pop{margin-left:auto}
     var bloques = [], inv = 0;
     function armar(camp) {
       var conjs = conjuntosDe(camp ? camp.id : null);
-      /* Vacío sólo se muestra el conjunto nuevo: uno ya publicado sin nada por
-         subir es de Testeo, no de Montaje. */
-      var visibles = conjs.filter(function (j) { return (porConj[j.id] || []).length || (vacios && !conjPublicado(j)); });
+      /* En Montaje va sólo el conjunto con anuncios por subir. Vacío, sólo el
+         que se acaba de crear acá, para poder llenarlo. */
+      var visibles = conjs.filter(function (j) { return (porConj[j.id] || []).length || (vacios && conjRecien[j.id]); });
       var esp = camp ? adsDe(esperan, camp.id) : sueltos.slice().sort(porOrden);
       var n = esp.length, choques = 0;
       esp.forEach(function (a) { if (chocaCanal(a, camp)) choques++; });
@@ -16548,7 +16548,8 @@ body.lado-open .head .pop{margin-left:auto}
         var camp = b.getAttribute('data-arnuevoconj');
         abrirMenu(b, { titulo: 'Nuevo conjunto', ancho: 264, forzar: true, items: [] });
         pedirTexto('Nombre del conjunto', function (l) {
-          crearValorUnico('conjunto', l, { campana: camp, icono: 'layers' });
+          var v = crearValorUnico('conjunto', l, { campana: camp, icono: 'layers' });
+          if (v) conjRecien[v.id] = 1;
           refrescar();
         });
       };
@@ -30121,9 +30122,7 @@ body.lado-open .head .pop{margin-left:auto}
   function adsDeConjunto(jid) {
     return S.ads.filter(function (a) { return critDe(a, 'conjunto') === jid; }).sort(porOrden);
   }
-  function conjPublicado(j) {
-    return S.ads.some(function (a) { return a.metaId && !a.borrado && critDe(a, 'conjunto') === j.id; });
-  }
+  var conjRecien = {};
   function sinConjunto(a) {
     var c = critConjunto();
     var j = critDe(a, 'conjunto');
