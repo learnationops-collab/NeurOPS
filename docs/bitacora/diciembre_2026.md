@@ -145,3 +145,6 @@
 - Montaje muestra sólo los conjuntos con anuncios por subir; uno vacío, sólo si se acaba de crear con «+ Conjunto».
 - Preparar videos abre sin link y su botón es «Pegar y preparar videos» (pega el link copiado y arranca).
 - Cargar links: no lee la carpeta Publicador; dos videos para el mismo lugar se eligen con «Usar este» en vez de ir a «Sin ubicar»; cada fila marca Meta y Drive; una casilla por creativo deja cargar sólo algunos ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Marketing: Publicar encuentra videos con el conjunto renombrado
+- Si el título del video en Meta no coincide entero (el conjunto cambió de edad después de Preparar videos, 27-35 → 27-40), Publicar busca el mismo anuncio en el conjunto igual salvo los números; si no, el anuncio solo cuando hay uno nomás con ese nombre (`videoParecido` en [pagina.html](../../app/marketing_app/pagina.html)).
