@@ -140,3 +140,8 @@
 ### 03/12/2026 · Marketing: Montaje sólo con conjuntos nuevos; Preparar videos reintenta
 - En Montaje, un conjunto ya publicado sin anuncios por subir no aparece; los nuevos (sin nada publicado) sí, aunque estén vacíos ([pagina.html](../../app/marketing_app/pagina.html), `conjPublicado`).
 - Preparar videos: si una copia falla por un corte (502 de Railway), mira la carpeta Publicador y, si no quedó, la reintenta una vez (`copiarPrep`). Lo que ya está en Publicador se saltea.
+
+### 03/12/2026 · Marketing: Montaje, Preparar videos y Cargar links (ADR-W335)
+- Montaje muestra sólo los conjuntos con anuncios por subir; uno vacío, sólo si se acaba de crear con «+ Conjunto».
+- Preparar videos abre sin link y su botón es «Pegar y preparar videos» (pega el link copiado y arranca).
+- Cargar links: no lee la carpeta Publicador; dos videos para el mismo lugar se eligen con «Usar este» en vez de ir a «Sin ubicar»; cada fila marca Meta y Drive; una casilla por creativo deja cargar sólo algunos ([pagina.html](../../app/marketing_app/pagina.html)).
