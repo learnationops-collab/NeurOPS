@@ -4110,6 +4110,26 @@ textarea::-webkit-scrollbar,.tele-body::-webkit-scrollbar{width:0;height:0;displ
 /* La guía pide 26% del lado libre alrededor de la marca: a 56, 14,6. Con el
    gap del dock, la separación llega a 15. */
 .dock-sep{width:1px;height:30px;background:var(--separator);flex-shrink:0;margin-inline:11px}
+/* Creativos minimizados: fichas con iniciales; el nombre aparece al pasar. */
+.dock-mins{display:flex;align-items:center;gap:6px}
+.dock-min{position:relative;display:inline-flex;animation:mxPop .35s var(--spring) both;animation-delay:calc(var(--i,0) * 40ms)}
+.dock-min.is-recien{animation:minCae .55s var(--spring) both}
+@keyframes minCae{0%{opacity:0;transform:translateY(-46px) scale(1.25)}60%{opacity:1}100%{transform:none}}
+.dock-min-b{display:inline-flex;align-items:center;gap:0;height:40px;padding:0 4px;border-radius:13px;color:var(--fg-2);
+  background:var(--mat-2);border:1px solid var(--separator);transition:background-color .18s ease,color .18s ease,gap .28s var(--spring),padding .28s var(--spring),transform .2s var(--spring)}
+.dock-min-b b{width:32px;height:32px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.02em;
+  color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 80%,#7B5BFF),#5B7CFF)}
+.dock-min-b span{max-width:0;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:600;transition:max-width .3s var(--spring)}
+.dock-min-b:hover{gap:8px;padding-right:12px;color:var(--fg);background:var(--mat-3)}
+.dock-min-b:hover span{max-width:140px}
+.dock-min-b:active{transform:scale(.94)}
+.dock-min.is-abierta .dock-min-b{border-color:color-mix(in srgb,var(--brand) 55%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.dock-min-x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--fg);background:var(--surface);border:1px solid var(--border);opacity:0;transform:scale(.6);transition:opacity .16s ease,transform .2s var(--spring)}
+.dock-min-x svg{width:10px;height:10px}
+.dock-min:hover .dock-min-x,.dock-min-x:focus-visible{opacity:1;transform:none}
+@media (max-width:760px){.dock-min-b span{display:none}}
+@media (prefers-reduced-motion:reduce){.dock-min,.dock-min.is-recien{animation:none}}
 .dock-cfg{display:flex;align-items:center;flex-shrink:0}
 .dock-logo{
   position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -12021,7 +12041,7 @@ body.lado-open .head .pop{margin-left:auto}
         (S.dock === t.id ? ' aria-current="page"' : '') + '>' +
         '<span class="dock-num">' + t.num + '</span>' + ico(t.icon) +
         '<span class="dock-label">' + esc(t.label) + '</span></button>';
-    }).join('') +
+    }).join('') + minimizadosHTML() +
       '<span class="dock-sep"></span>' +
       '<div class="dock-cfg"><button type="button" class="dock-logo" data-popconfig="1" aria-expanded="' +
         (!!cfgEl) + '" aria-label="Tu cuenta" title="Tu cuenta">' + logoHTML() + '</button></div>';
@@ -12029,6 +12049,18 @@ body.lado-open .head .pop{margin-left:auto}
     Array.prototype.forEach.call($dockItems.querySelectorAll('[data-nuevo]'), function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); nuevaIdea(); };
     });
+    Array.prototype.forEach.call($dockItems.querySelectorAll('[data-minabrir]'), function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); abrirMinimizado(b.getAttribute('data-minabrir')); };
+    });
+    Array.prototype.forEach.call($dockItems.querySelectorAll('[data-minquitar]'), function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var id = b.getAttribute('data-minquitar');
+        sacarMinimizado(id);
+        if (S.openCreativo === id) guardarYCerrar(); else renderDock();
+      };
+    });
+    S.minRecien = null;
     Array.prototype.forEach.call($dockItems.querySelectorAll('[data-recursos]'), function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); abrirRecursos(); };
     });
@@ -25074,6 +25106,7 @@ body.lado-open .head .pop{margin-left:auto}
             ' aria-label="Historial" title="Historial de versiones">' + ico('regenerar') + '</button>' +
           '<button type="button" class="iconbtn iconbtn--bare" data-linkc="1"' +
             ' aria-label="Copiar link de este creativo" title="Copiar link para compartir">' + ico('link') + '</button>' +
+          '<button type="button" class="iconbtn iconbtn--bare" data-minimizar="1" aria-label="Minimizar al dock" title="Minimizar al dock (queda abajo para volver)">' + ico('minus') + '</button>' +
           '<button type="button" class="iconbtn iconbtn--bare" data-close="1" aria-label="Cerrar">' +
             ico('x') + '</button>' +
         '</div>' +
@@ -25400,6 +25433,7 @@ body.lado-open .head .pop{margin-left:auto}
             ' aria-label="Historial" title="Historial de versiones">' + ico('regenerar') + '</button>' +
           '<button type="button" class="iconbtn iconbtn--bare" data-linkc="1"' +
             ' aria-label="Copiar link de este creativo" title="Copiar link para compartir">' + ico('link') + '</button>' +
+          '<button type="button" class="iconbtn iconbtn--bare" data-minimizar="1" aria-label="Minimizar al dock" title="Minimizar al dock (queda abajo para volver)">' + ico('minus') + '</button>' +
           '<button type="button" class="iconbtn iconbtn--bare" data-close="1" aria-label="Cerrar">' + ico('x') + '</button>' +
         '</div>' +
         (function () {
@@ -25547,6 +25581,8 @@ body.lado-open .head .pop{margin-left:auto}
     };
     function all(s, fn) { Array.prototype.forEach.call(peekEl.querySelectorAll(s), fn); }
     q('[data-close]').onclick = guardarYCerrar;
+    var bm = q('[data-minimizar]');
+    if (bm) bm.onclick = function (ev) { ev.stopPropagation(); minimizarHoja(); };
     /* Mientras elegís qué copiar, el pie es otro: estos botones no están. */
     function pie(sel, fn) { var e = q(sel); if (e) e.onclick = fn; }
     pie('[data-done]', guardarYCerrar);
@@ -27730,7 +27766,66 @@ body.lado-open .head .pop{margin-left:auto}
     setTimeout(function () { ajustarAlto(el); }, 0);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustarAlto(el); });
   }
-  function guardarYCerrar() { flush(); cerrarPeek(); }
+  /* --- Creativos minimizados (03/12/2026) -----------------------------------
+     Como las ventanas de Work (frontend/src/ventanas): el − de la hoja la
+     manda al dock y queda una ficha con su nombre; tocarla la vuelve a abrir
+     tal cual. Se pueden tener varias. Cerrar la hoja con la X la saca del
+     dock. Sobreviven a recargar la pestaña (sessionStorage), como en Work. */
+  var MIN_CLAVE = 'lm-minimizados', MIN_TOPE = 8;
+  var minimizados = (function () {
+    try { var v = JSON.parse(sessionStorage.getItem(MIN_CLAVE) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return x && x.id; }) : []; }
+    catch (e) { return []; }
+  })();
+  function guardarMinimizados() { try { sessionStorage.setItem(MIN_CLAVE, JSON.stringify(minimizados)); } catch (e) {} }
+  function minimizadosVivos() {
+    return minimizados.filter(function (x) { return x.app === S.app && creativoById(x.id); });
+  }
+  function sacarMinimizado(id) {
+    var antes = minimizados.length;
+    minimizados = minimizados.filter(function (x) { return x.id !== id; });
+    if (minimizados.length !== antes) { guardarMinimizados(); return true; }
+    return false;
+  }
+  function minimizarHoja() {
+    var id = S.openCreativo;
+    if (!id) { guardarYCerrar(); return; }
+    flush();
+    sacarMinimizado(id);
+    minimizados.push({ id: id, app: S.app });
+    if (minimizados.length > MIN_TOPE) minimizados = minimizados.slice(-MIN_TOPE);
+    guardarMinimizados();
+    S.minRecien = id;
+    cerrarPeek();
+  }
+  function abrirMinimizado(id) {
+    if (!creativoById(id)) { sacarMinimizado(id); renderDock(); return; }
+    if (peekEl && S.openCreativo && S.openCreativo !== id) minimizarHojaSinCerrar();
+    abrirCreativo(id);
+    renderDock();
+  }
+  /* Abrir otra ficha con una hoja abierta: la que estaba también queda abajo. */
+  function minimizarHojaSinCerrar() {
+    var id = S.openCreativo;
+    if (!id) return;
+    flush();
+    if (!minimizados.some(function (x) { return x.id === id; })) { minimizados.push({ id: id, app: S.app }); guardarMinimizados(); }
+  }
+  function iniciales(n) {
+    var p = String(n || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    return (p.length > 1 ? p[0].charAt(0) + p[1].charAt(0) : (p[0] || '?').slice(0, 2)).toUpperCase();
+  }
+  function minimizadosHTML() {
+    var l = minimizadosVivos();
+    if (!l.length) return '';
+    return '<span class="dock-sep"></span><div class="dock-mins" role="group" aria-label="Creativos minimizados">' + l.map(function (x, i) {
+      var c = creativoById(x.id), abierta = S.openCreativo === x.id, nom = c.nombre || 'Sin nombre';
+      return '<span class="dock-min' + (abierta ? ' is-abierta' : '') + (S.minRecien === x.id ? ' is-recien' : '') + '" style="--i:' + i + '">' +
+        '<button type="button" class="dock-min-b" data-minabrir="' + esc(x.id) + '" title="' + esc(nom + ' · tocá para abrirlo') + '" aria-label="' + esc('Abrir ' + nom) + '">' +
+          '<b>' + esc(iniciales(nom)) + '</b><span>' + esc(nom) + '</span></button>' +
+        '<button type="button" class="dock-min-x" data-minquitar="' + esc(x.id) + '" title="Sacar del dock" aria-label="' + esc('Sacar ' + nom + ' del dock') + '">' + ico('x') + '</button></span>';
+    }).join('') + '</div>';
+  }
+  function guardarYCerrar() { flush(); if (S.openCreativo) sacarMinimizado(S.openCreativo); cerrarPeek(); }
   function cerrarPeek() {
     if (!peekEl) return;
     /* Un menú abierto desde la hoja es de la hoja: se va con ella. Si no,
@@ -27750,7 +27845,11 @@ body.lado-open .head .pop{margin-left:auto}
   }
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && S.tele) { cerrarTele(); return; }
-    if (ev.key === 'Escape' && peekEl && !dupEl && !campEl && !fbEl && !hcEl && !vcEl) guardarYCerrar();
+    if (ev.key === 'Escape' && peekEl && !dupEl && !campEl && !fbEl && !hcEl && !vcEl) {
+      /* Si vino del dock, Escape lo devuelve al dock (como en las ventanas de Work). */
+      var enDock = S.openCreativo && minimizados.some(function (x) { return x.id === S.openCreativo; });
+      if (enDock) minimizarHoja(); else guardarYCerrar();
+    }
   });
   function escribiendoAhora() {
     var el = document.activeElement;
