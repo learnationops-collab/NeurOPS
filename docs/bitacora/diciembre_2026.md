@@ -111,3 +111,6 @@
 
 ### 02/12/2026 · Inbox: la misma palabra en otra historia no repite el flujo (ADR-W328)
 - Quien responde dos historias con RETENER recibe la secuencia una sola vez. Si después responde con otra palabra (OLVIDO, IRVING), esa sí arranca ([motor.py](../../app/automatizaciones/motor.py), [campanas.py](../../app/automatizaciones/campanas.py)).
+
+### 02/12/2026 · Marketing: los docks escondidos ya no tapan botones
+- Con una ventana abierta, los docks de Work se volvían invisibles pero seguían recibiendo el mouse (sus hijos tienen `pointer-events:auto`): tapaban Duplicar, Copiar y PDF y mostraban sus avisos. Ahora quedan con `visibility:hidden` y sin eventos ([panelMarketing.css](../../frontend/src/pages/operations/marketing/panelMarketing.css)).
