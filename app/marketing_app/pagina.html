@@ -21743,6 +21743,22 @@ body.lado-open .head .pop{margin-left:auto}
     out.push(codigoAd(a));
     return out;
   }
+  /* Si el conjunto cambió de nombre después de preparar los videos (otra edad,
+     por ejemplo), el título en Meta ya no coincide entero. Se busca el mismo
+     anuncio con el conjunto igual salvo los números; si no, el anuncio solo,
+     siempre que haya uno nomás con ese nombre. */
+  function videoParecido(videos, conj, ad) {
+    var sinNum = function (t) { return nombreBase(t).replace(/\b\d+\b/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var sa = nombreBase(ad), sc = sinNum(conj), mismos = [];
+    videos.forEach(function (v) {
+      var t = sinExt(String(v.title || '')), i = t.search(/\s[\u2014\u2013]\s/);
+      if (i < 0) return;
+      if (nombreBase(t.slice(i + 3)) === sa) mismos.push({ id: String(v.id), c: sinNum(t.slice(0, i)) });
+    });
+    var conConj = mismos.filter(function (m) { return m.c === sc; });
+    if (conConj.length === 1) return conConj[0].id;
+    return mismos.length === 1 ? mismos[0].id : null;
+  }
   /* --- Revisión -------------------------------------------------------------- */
   function pubRevisarLocal() {
     var m = metaCfg(), rs = [];
@@ -21808,6 +21824,7 @@ body.lado-open .head .pop{margin-left:auto}
         if (a.metaId) { ok++; return; }
         var id = null;
         nombresDeVideo(a, y.j).some(function (n) { id = porNom[nombreBase(n)] || null; return !!id; });
+        if (!id) id = videoParecido(todos, codigoConj(y.j), codigoAd(a));
         if (id) { pub.vid[a.id] = id; ok++; } else falt.push({ camp: x.camp.label, nom: nombresDeVideo(a, y.j)[0] });
       }); }); });
       pub.revVid = { ok: ok, falt: falt, vistos: todos.length };
