@@ -59,11 +59,11 @@
 - Responder una historia con OLVIDO y después otra con IRVING arranca IRVING: antes «Irving» se tomaba como la respuesta a la pregunta de OLVIDO. Un DM común no cambia: si el bot espera una respuesta, la palabra cuenta como respuesta ([motor.py](../../app/automatizaciones/motor.py), [eventos.py](../../app/automatizaciones/nucleo/eventos.py)).
 - Datos en producción: automatizaciones «Orgánico · Historia OLVIDO» (#5) e «Orgánico · Historia IRVING» (#6), publicadas y activas, con sus campañas orgánicas (#12 y #13, con variantes de la palabra y el reparto de PLAN). IRVING lleva el botón «Ver entrevista».
 
-### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W316)
+### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W330)
 - Learnito responde al instante, con el mismo número que Analizar › Dashboard, unas 30 métricas: show up, close rate (por llamada, por presentación y real), cash, ticket, ventas, señas, comisión, CAC, por cobrar y, para setters, entrantes, cualificación, apertura, respuesta de aperturas, conversión, bienvenidas, follow-ups y ventas originadas. Con el período que digas («mes pasado», «semana», «noviembre») y el cambio contra el anterior ([metricas.py](../../app/services/learnito_motor/metricas.py)).
 - «Ranking de cash», «quién tiene mejor show up» o «entrantes por setter» responden con Comparativas. Cada uno ve lo suyo, como en el tablero; la dirección, el equipo o a quien nombre. «/metricas» lista las disponibles.
 
-### 01/12/2026 · Learnito: Mi sueldo, el reporte del día y Triage, sin IA (ADR-W317)
+### 01/12/2026 · Learnito: Mi sueldo, el reporte del día y Triage, sin IA (ADR-W331)
 - «Mi sueldo de noviembre» o «cuánto voy a cobrar este mes»: total, base, comisión por concepto, bonos y descuentos, lo mismo que Mi sueldo. La dirección comercial lo pide de cualquiera («sueldo de Paula el mes pasado») ([equipo.py](../../app/services/learnito_motor/equipo.py)).
 - «Mi reporte de ayer» o «qué me falta del reporte»: estado, lo que falta, los números del día y los avisos; «cómo me fue esta semana», el historial.
 - «Métricas de triage» (o «asistencia de triage esta semana», «triage por persona»): agendas, asistencia, calificados, low ticket y pases al closer, como el tablero de Triage. La triage ve lo suyo.
@@ -117,3 +117,7 @@
 
 ### 03/12/2026 · Marketing: minimizar creativos al dock (ADR-W329)
 - La hoja del creativo tiene «−» para minimizarlo; queda como ficha en el dock de Marketing y se vuelve a abrir con un toque. Se pueden tener varios ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Learnito: Marketing, Programas y Workshop, sin IA (ADR-W332)
+- Learnito responde sin IA los números de Marketing (Setting, Workshop y Otras; palabras clave; por segmento), de Programas (AL, RR y SI) y de cada Workshop (el último, el de una fecha o los últimos N), con la misma cuenta que cada pantalla ([marketing.py](../../app/services/learnito_motor/marketing.py)).
+- Los ADR de Learnito del 01/12 pasan a W330 y W331: sus números ya estaban usados.

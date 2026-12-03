@@ -1,4 +1,4 @@
-"""Las métricas del Dashboard comercial desde Learnito, sin IA (ADR-W316).
+"""Las métricas del Dashboard comercial desde Learnito, sin IA (ADR-W330).
 
 Learnito da el MISMO número que la pantalla: llama a `comercial_analitica.resumen` (Analizar › Dashboard) y a
 `comparativas` (el ranking), con el alcance de `api/comercial.alcance_de` (un closer o un setter ven lo suyo; la

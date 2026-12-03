@@ -6,11 +6,12 @@ corre. Etapa 2 de Learnito 1.1 (docs/plan_learnito_1_1.md §4 y §7): sin capaci
 Cada capacidad: clave, nombre, detalle, frases (en texto plano, sin tildes), roles (None = todos), `por` (los
 «por X» que entiende; un «por closer» que no entiende la deja afuera) y `correr(user, t, original)` → texto.
 """
-from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING
+from app.models.user import (ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING,
+                             ROLE_OPERATOR)
 from app.services import copiloto_herramientas as herr
 from app.services import habilidades as hab
 from app.services.learnito_conector import ACCIONES_SIMPLES
-from app.services.learnito_motor import academia, equipo, metricas
+from app.services.learnito_motor import academia, equipo, marketing, metricas
 from app.services.learnito_motor import parametros as p
 
 # Quienes atienden agendas como closer (el director comercial también cierra).
@@ -62,18 +63,29 @@ CAPACIDADES = [
      'frases': ['rendimiento de los anuncios', 'mejores anuncios', 'que anuncio rinde', 'costo por agenda',
                 'costo por resultado', 'como van los anuncios'],
      'correr': lambda user, t, o: hab.rendimiento_anuncios(user, p.dias(t, 7))},
-    # Los números del Dashboard comercial, con la misma cuenta que la pantalla (ADR-W316).
+    # Los números del Dashboard comercial, con la misma cuenta que la pantalla (ADR-W330).
     {'clave': 'metricas', 'nombre': 'Métricas del dashboard',
      'detalle': 'Show up, close rate, cash, ticket, cualificación… del período que digas, o su ranking',
      'roles': None, 'frases': ['metricas del dashboard', 'dashboard comercial', 'mis metricas', 'mis numeros'],
      'correr': metricas.responder},
-    # Lo de cada uno (ADR-W317): Mi sueldo, el reporte del día y las métricas de Triage.
+    # Lo de cada uno (ADR-W331): Mi sueldo, el reporte del día y las métricas de Triage.
     {'clave': 'sueldo', 'nombre': 'Mi sueldo', 'detalle': 'Base, comisión, bonos y total de un mes', 'roles': None,
      'frases': equipo.FRASES_SUELDO, 'correr': equipo.sueldo},
     {'clave': 'reporte', 'nombre': 'Mi reporte', 'detalle': 'Tu reporte de hoy o de ayer, qué falta, o tu semana',
      'roles': None, 'frases': equipo.FRASES_REPORTE, 'correr': equipo.reporte},
     {'clave': 'triage', 'nombre': 'Métricas de Triage', 'detalle': 'Asistencia, calificados, low ticket y pases al closer',
      'roles': None, 'frases': equipo.FRASES_TRIAGE, 'correr': equipo.triage},
+    # Marketing, Programas y cada Workshop (ADR-W332), con la cuenta de su pantalla.
+    {'clave': 'marketing', 'nombre': 'Números de Marketing',
+     'detalle': 'Setting, Workshop y Otras: leads, gasto, CPL, agendas, ventas, CAC y ROAS; o las palabras clave',
+     'roles': {ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING}, 'por': {'segmento', 'fuente'},
+     'frases': marketing.FRASES_MARKETING, 'correr': marketing.marketing},
+    {'clave': 'programas', 'nombre': 'Por programa', 'detalle': 'AL, RR y SI: ventas, New Cash, ticket, CAC, ROAS y LTV',
+     'roles': {ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING, ROLE_DIRECTOR_COMERCIAL}, 'por': {'programa'},
+     'frases': marketing.FRASES_PROGRAMAS, 'correr': marketing.programas},
+    {'clave': 'workshop', 'nombre': 'Workshop', 'detalle': 'El embudo del último taller (o del 25/11), o los últimos 5',
+     'roles': {ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING},
+     'frases': marketing.FRASES_WORKSHOP, 'correr': marketing.workshop},
     # Lo educativo, pedido a la Academia sin IA (ADR-W315). El material ya viene en markdown con sus links.
     {'clave': 'material', 'nombre': 'Material del programa',
      'detalle': 'Qué enseña el programa sobre una situación («ansioso por el examen», «no arranca»)', 'roles': None,
@@ -90,7 +102,7 @@ for a in ACCIONES_SIMPLES:
 
 POR_CLAVE = {c['clave']: c for c in CAPACIDADES}
 ROL_LEGIBLE = {ROLE_CLOSER: 'los closers', ROLE_ADMIN: 'la dirección', ROLE_DIRECTOR_COMERCIAL: 'la dirección comercial',
-               ROLE_DIRECTOR_MARKETING: 'Marketing'}
+               ROLE_DIRECTOR_MARKETING: 'Marketing', ROLE_OPERATOR: 'operación'}
 
 
 def puede(user, cap):
