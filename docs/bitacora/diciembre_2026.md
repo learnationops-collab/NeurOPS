@@ -151,3 +151,6 @@
 
 ### 03/12/2026 · Marketing: aviso claro cuando falta el token de escritura de Meta
 - Publicar fallaba al crear el conjunto con «Object with ID act_… does not exist (subcode 33)»: Work no tiene `META_ADS_WRITE_TOKEN` y usa el de solo lectura (`ads_read`). Ahora el error lo dice así ([meta_graph.py](../../app/marketing_app/meta_graph.py)). Falta cargar el token en Railway.
+
+### 03/12/2026 · Automatizaciones: APROBADO entra a «Direct Sale | Gral»
+- La palabra clave APROBADO se sumó a la campaña de automatización «Direct Sale | Gral» (id 10), junto a APUNTES y BOTELLA: mismo flujo, misma campaña de Meta y mismo reparto (60/40). Cambio de datos en producción con `campanas.guardar`, queda en el log de cambios de la campaña.
