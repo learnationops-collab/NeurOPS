@@ -136,3 +136,7 @@
 
 ### 03/12/2026 · Marketing: Drive vuelve a leer las carpetas
 - «Cargar links» fallaba con «Invalid field selection readOnly»: Drive v3 no tiene ese campo. Ahora se deduce de `capabilities.canEdit` ([drive_puente.py](../../app/marketing_app/drive_puente.py)).
+
+### 03/12/2026 · Marketing: Montaje sólo con conjuntos nuevos; Preparar videos reintenta
+- En Montaje, un conjunto ya publicado sin anuncios por subir no aparece; los nuevos (sin nada publicado) sí, aunque estén vacíos ([pagina.html](../../app/marketing_app/pagina.html), `conjPublicado`).
+- Preparar videos: si una copia falla por un corte (502 de Railway), mira la carpeta Publicador y, si no quedó, la reintenta una vez (`copiarPrep`). Lo que ya está en Publicador se saltea.
