@@ -125,3 +125,8 @@
 ### 03/12/2026 · Comparativas sin meta_reviewer; mockup de Learnito 1.1
 - meta_reviewer (el usuario de la revisión de la app de Meta) ya no aparece en las Comparativas ni en el ranking de Learnito ([comercial_service.py](../../app/services/comercial_service.py)).
 - El mockup de Learnito 1.1 entra al repo con los números reales del 30/11 y los nombres de leads y clientes inventados ([docs/mockups/learnito-1-1/](../mockups/learnito-1-1/index.html)); el diagnóstico tampoco nombra leads.
+
+### 03/12/2026 · Dari le escribe por WhatsApp desde su número (ADR-W333)
+- En Confirmar, en Seguir y en el teléfono de la ficha, Dari (y admin u operador) tiene «Escribirle por WhatsApp»: elige una plantilla aprobada del +55, la ve completa con los datos de la llamada (nombre, día y hora en la zona del lead, closer, link) y sale desde su número. La conversación le queda en su Inbox ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
+- Qué va en cada variable sale del ejemplo que Meta guarda de la plantilla; los avisos al equipo (teléfono, grupo, fuente) no se ofrecen.
+- Entra al repo el mockup del número de Dari ([docs/mockups/numero-dari/](../mockups/numero-dari/index.html)).

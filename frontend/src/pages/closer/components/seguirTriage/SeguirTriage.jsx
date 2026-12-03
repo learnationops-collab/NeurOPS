@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { EmptyState, Segmented } from '../../../../components/standard';
+import useEscribirWhatsapp from '../../../../components/whatsapp/useEscribirWhatsapp';
 import FilaSeguir from './FilaSeguir';
 import useSeguirTriage from './useSeguirTriage';
 import './seguirTriage.css';
@@ -23,6 +24,7 @@ function Grupo({ titulo, filas, alerta, ...resto }) {
 export default function SeguirTriage({ refreshKey, onOpenLead }) {
     const { datos, error, accion } = useSeguirTriage(refreshKey);
     const [vista, setVista] = useState('hoy');
+    const wa = useEscribirWhatsapp(); // con número propio (Dari, ADR-W333), cada fila le escribe desde ahí
 
     if (error) return <EmptyState title="No se pudo cargar Seguir">{error}</EmptyState>;
     if (!datos) return <p className="st-cargando">Trayendo tus seguimientos…</p>;
@@ -35,10 +37,14 @@ export default function SeguirTriage({ refreshKey, onOpenLead }) {
     const abrir = (fila, clave) => onOpenLead({
         ...fila, fase: clave ? 'res' : 'seg', tipo: fila.seguimiento_tipo,
     });
-    const comunes = { motivos: datos.motivos, diasSinNoticias: datos.dias_sin_noticias, onAccion: accion, onAbrir: abrir };
+    const comunes = {
+        motivos: datos.motivos, diasSinNoticias: datos.dias_sin_noticias, onAccion: accion, onAbrir: abrir,
+        onWhatsapp: wa.linea ? (fila) => wa.abrir(fila.id, fila.lead_name) : null,
+    };
 
     return (
         <div className="st">
+            {wa.modal}
             <div className="st-barra">
                 <Segmented value={vista} onChange={setVista} options={[
                     { value: 'hoy', label: 'Hoy', count: pendientes },

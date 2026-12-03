@@ -588,6 +588,7 @@
   color:var(--text-on-surface);text-decoration:none}
 .dc-shell .fi-wa:hover{color:var(--brand-secondary)}
 .dc-shell .fi-wa svg{color:var(--success);flex-shrink:0}
+.dc-shell .fi-wa--linea{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:600;text-align:left}
 /* La grabacion de Fathom: el mismo boton redondo que copiar y editar, con el color de marca para
    que se distinga de los dos que estan siempre. */
 .dc-shell .fi-cab-grabacion{color:var(--brand-secondary);text-decoration:none}

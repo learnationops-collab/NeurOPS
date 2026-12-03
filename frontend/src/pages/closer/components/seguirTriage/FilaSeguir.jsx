@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import {
     Ban, Calendar, CalendarOff, CheckCircle2, ChevronDown, ChevronUp, Clock, Hourglass, MessageCircle,
-    PhoneMissed, Tag, Target, UserX, XCircle,
+    PhoneMissed, Send, Tag, Target, UserX, XCircle,
 } from 'lucide-react';
 import { Avatar, Button, Chip, Input } from '../../../../components/standard';
 import { datetimeLocalToUtcIso } from '../../../../utils/datetime';
@@ -113,7 +113,7 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
     );
 }
 
-export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAccion, onAbrir }) {
+export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAccion, onAbrir, onWhatsapp }) {
     const [abierta, setAbierta] = useState(false);
     const [salida, setSalida] = useState(null);
     const [confirmaCierre, setConfirmaCierre] = useState(false);
@@ -133,6 +133,7 @@ export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAcc
             </div>
             {modo === 'hoy' && (
                 <div className="st-acciones">
+                    {onWhatsapp && <Button icon={<Send size={14} />} onClick={() => onWhatsapp(fila)}>WhatsApp</Button>}
                     <Button icon={<PhoneMissed size={14} />} onClick={noRespondio}>No respondió</Button>
                     <Button variant="primary" icon={<MessageCircle size={14} />} onClick={() => (abierta ? cerrar() : setAbierta(true))}>
                         Contestó {abierta ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -141,6 +142,7 @@ export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAcc
             )}
             {modo === 'esperan' && (
                 <div className="st-acciones">
+                    {onWhatsapp && <Button icon={<Send size={14} />} onClick={() => onWhatsapp(fila)}>WhatsApp</Button>}
                     <Button icon={<Calendar size={14} />} onClick={() => { setAbierta(true); setSalida('ya_dio_fecha'); }}>Ya dio fecha</Button>
                     <Button variant="ghost" icon={<XCircle size={14} />} onClick={() => { setAbierta(true); setSalida('no_interesa'); }}>No le interesa</Button>
                 </div>

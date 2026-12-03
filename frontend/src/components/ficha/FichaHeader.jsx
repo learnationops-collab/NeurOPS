@@ -16,6 +16,7 @@ import { esDeFathom } from './fathom';
 import { gruposDeFuente } from './fuentes';
 import SegmentoLead from './piezas/SegmentoLead';
 import Desplegable from './historial/Desplegable';
+import useEscribirWhatsapp from '../whatsapp/useEscribirWhatsapp';
 
 /**
  * Cabecera de la ficha: una FRANJA, no un bloque de metadatos apilados.
@@ -184,6 +185,10 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
             .replace(/\s+/g, ' ').trim();
         return `https://wa.me/${digitos}?text=${encodeURIComponent(saludo)}`;
     })();
+
+    // Con número propio en Work (Dari, ADR-W333) el teléfono le escribe desde ahí, no desde el WhatsApp personal.
+    const wa = useEscribirWhatsapp();
+    const desdeLinea = !!(wa.linea && id.appointment_id && enlaceWhatsapp);
 
     const [copiado, setCopiado] = useState(false);
     // Todos los datos de la persona (mails, teléfonos, instagrams, con su uso y los dados de baja).
@@ -518,12 +523,22 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
                     <Dato rotulo="Teléfono" icono={Phone} orden={3}>
                         {enlaceWhatsapp ? (
                             <span className="fi-tel">
-                                <a className="fi-val trunc num fi-wa" href={enlaceWhatsapp}
-                                    target="_blank" rel="noreferrer"
-                                    title={`Escribirle por WhatsApp a ${id.nombre || 'el lead'}`}>
-                                    <i className="fi-tel-punto" aria-hidden="true" />
-                                    {telefonoLegible(id.telefono)}
-                                </a>
+                                {desdeLinea ? (
+                                    <button type="button" className="fi-val trunc num fi-wa fi-wa--linea"
+                                        onClick={() => wa.abrir(id.appointment_id, id.nombre)}
+                                        title={`Escribirle por WhatsApp desde el número de ${wa.linea.nombre}`}>
+                                        <i className="fi-tel-punto" aria-hidden="true" />
+                                        {telefonoLegible(id.telefono)}
+                                    </button>
+                                ) : (
+                                    <a className="fi-val trunc num fi-wa" href={enlaceWhatsapp}
+                                        target="_blank" rel="noreferrer"
+                                        title={`Escribirle por WhatsApp a ${id.nombre || 'el lead'}`}>
+                                        <i className="fi-tel-punto" aria-hidden="true" />
+                                        {telefonoLegible(id.telefono)}
+                                    </a>
+                                )}
+                                {wa.modal}
                                 <button type="button" className="fi-tel-copiar"
                                     aria-label="Copiar el teléfono" title={telCopiado ? 'Copiado' : 'Copiar el teléfono'}
                                     onClick={copiarTelefono}>
