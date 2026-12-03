@@ -15928,7 +15928,9 @@ body.lado-open .head .pop{margin-left:auto}
     var bloques = [], inv = 0;
     function armar(camp) {
       var conjs = conjuntosDe(camp ? camp.id : null);
-      var visibles = conjs.filter(function (j) { return vacios || (porConj[j.id] || []).length; });
+      /* Vacío sólo se muestra el conjunto nuevo: uno ya publicado sin nada por
+         subir es de Testeo, no de Montaje. */
+      var visibles = conjs.filter(function (j) { return (porConj[j.id] || []).length || (vacios && !conjPublicado(j)); });
       var esp = camp ? adsDe(esperan, camp.id) : sueltos.slice().sort(porOrden);
       var n = esp.length, choques = 0;
       esp.forEach(function (a) { if (chocaCanal(a, camp)) choques++; });
@@ -30119,6 +30121,9 @@ body.lado-open .head .pop{margin-left:auto}
   function adsDeConjunto(jid) {
     return S.ads.filter(function (a) { return critDe(a, 'conjunto') === jid; }).sort(porOrden);
   }
+  function conjPublicado(j) {
+    return S.ads.some(function (a) { return a.metaId && !a.borrado && critDe(a, 'conjunto') === j.id; });
+  }
   function sinConjunto(a) {
     var c = critConjunto();
     var j = critDe(a, 'conjunto');
@@ -31230,7 +31235,7 @@ body.lado-open .head .pop{margin-left:auto}
         return pr.then(function () {
           if (prep !== st) return;
           if (ya[it.nom]) { st.ya++; st.hecho++; dibujarPrepVideos(); return; }
-          return driveCall(mcp, 'copy_file', { fileId: it.fid, parentId: st.pubId, title: it.nom }).then(function () {
+          return copiarPrep(mcp, st.pubId, it).then(function () {
             ya[it.nom] = 1; st.nuevos++; st.hecho++; st.log.unshift({ e: 'ok', t: it.nom });
             dibujarPrepVideos();
           }, function (err) {
@@ -31247,6 +31252,21 @@ body.lado-open .head .pop{margin-left:auto}
       if (prep !== st) return;
       st.corriendo = false; st.paso = 'fin';
       dibujarPrepVideos();
+    });
+  }
+  /* Una copia que falla por un corte (Railway contesta 502 sin llegar a
+     Drive) se reintenta una vez; antes se mira la carpeta por si la primera
+     sí llegó, así no queda duplicada. */
+  function copiarPrep(mcp, pubId, it) {
+    function copiar() { return driveCall(mcp, 'copy_file', { fileId: it.fid, parentId: pubId, title: it.nom }); }
+    return copiar().catch(function (err) {
+      if (ordenFatal(err)) throw err;
+      return new Promise(function (ok) { setTimeout(ok, 2500); }).then(function () {
+        return listarCarpeta(mcp, pubId);
+      }).then(function (hay) {
+        var esta = (hay || []).some(function (f) { return nombreArch(f) === it.nom; });
+        return esta ? null : copiar();
+      });
     });
   }
   function dibujarPrepVideos(entra) {
