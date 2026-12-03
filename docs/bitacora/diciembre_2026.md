@@ -114,3 +114,6 @@
 
 ### 02/12/2026 · Marketing: los docks escondidos ya no tapan botones
 - Con una ventana abierta, los docks de Work se volvían invisibles pero seguían recibiendo el mouse (sus hijos tienen `pointer-events:auto`): tapaban Duplicar, Copiar y PDF y mostraban sus avisos. Ahora quedan con `visibility:hidden` y sin eventos ([panelMarketing.css](../../frontend/src/pages/operations/marketing/panelMarketing.css)).
+
+### 03/12/2026 · Marketing: minimizar creativos al dock (ADR-W329)
+- La hoja del creativo tiene «−» para minimizarlo; queda como ficha en el dock de Marketing y se vuelve a abrir con un toque. Se pueden tener varios ([pagina.html](../../app/marketing_app/pagina.html)).

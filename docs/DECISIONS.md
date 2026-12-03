@@ -2952,3 +2952,10 @@
 - **Decisión:** si el contacto ya entró alguna vez por esa campaña (`AutEjecucion.campana_id`), responder otra historia con una palabra de la misma campaña no hace nada (`historia_repetida`), también con el bot pausado. Una palabra de otra campaña sí arranca su flujo, como en ADR-W318. Variantes de la misma campaña (RETENER, QUIERO RETENER) cuentan como la misma. El DM común no cambia.
 - **Qué se pierde:** quien ya entró por una campaña de historia no la recibe de nuevo nunca, aunque pasen semanas; para repetirla hay que hacer otra campaña. Esa respuesta repetida tampoco cuenta como respuesta a la pregunta abierta del bot.
 - **Consecuencias:** sin migración.
+
+## ADR-W329 · Marketing: los creativos se minimizan al dock
+- **Fecha:** 2026-12-03 · **Subsistema:** Learnation Marketing en Work (`app/marketing_app/pagina.html`, hoja del creativo y dock de la app)
+- **Contexto:** para trabajar en varios creativos había que cerrar uno y volver a buscar el otro. Work ya tiene ventanas que se minimizan al dock (`frontend/src/ventanas`, de Santi), pero viven en React y no llegan adentro del iframe de Marketing.
+- **Decisión:** se copia el mismo comportamiento dentro de la app: la hoja del creativo suma «−» (minimizar al dock) al lado de la X. El creativo queda como ficha en el dock de la app (iniciales; el nombre aparece al pasar), con una x para sacarlo. Tocar la ficha lo vuelve a abrir; si había otro abierto, ese también queda en el dock. Cerrar con la X o «Guardar y cerrar» lo saca; Escape devuelve al dock lo que vino del dock. Hasta 8 fichas, por app (anuncios u orgánico), guardadas en la pestaña (`sessionStorage`, como las ventanas de Work).
+- **Qué se pierde:** no se ven dos creativos a la vez (es uno abierto y el resto en el dock), y las fichas no viajan a otra pestaña del navegador.
+- **Consecuencias:** sin migración.
