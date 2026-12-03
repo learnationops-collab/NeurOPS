@@ -148,3 +148,6 @@
 
 ### 03/12/2026 · Marketing: Publicar encuentra videos con el conjunto renombrado
 - Si el título del video en Meta no coincide entero (el conjunto cambió de edad después de Preparar videos, 27-35 → 27-40), Publicar busca el mismo anuncio en el conjunto igual salvo los números; si no, el anuncio solo cuando hay uno nomás con ese nombre (`videoParecido` en [pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Marketing: aviso claro cuando falta el token de escritura de Meta
+- Publicar fallaba al crear el conjunto con «Object with ID act_… does not exist (subcode 33)»: Work no tiene `META_ADS_WRITE_TOKEN` y usa el de solo lectura (`ads_read`). Ahora el error lo dice así ([meta_graph.py](../../app/marketing_app/meta_graph.py)). Falta cargar el token en Railway.
