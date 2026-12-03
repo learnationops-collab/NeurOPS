@@ -31194,8 +31194,7 @@ body.lado-open .head .pop{margin-left:auto}
   function abrirPrepVideos() {
     if (!writable()) { toast('Esta vista no puede escribir.', 'warning'); return; }
     cerrarMenu();
-    var r = raizDrive();
-    prep = { paso: 'link', url: r ? r.u : '', log: [], hecho: 0, total: 0, corriendo: false, pubId: null, err: '' };
+    prep = { paso: 'link', url: '', log: [], hecho: 0, total: 0, corriendo: false, pubId: null, err: '' };
     prepEl = document.createElement('div');
     prepEl.className = 'cmod apmod';
     prepEl.addEventListener('click', function (ev) { if (ev.target === prepEl && !prep.corriendo) cerrarPrepVideos(); });
@@ -31276,11 +31275,11 @@ body.lado-open .head .pop{margin-left:auto}
       cuerpo = '<p class="vc-preg">¿Dónde están los videos?</p>' +
         '<div class="vc-campo" style="--mc:#2FBF8F"><label class="vc-url">' + ico('carpeta') +
           '<input data-prepurl="1" type="url" spellcheck="false" autocomplete="off" value="' + esc(st.url) + '" placeholder="Link de la carpeta con las campañas"></label></div>' +
-        '<p class="ap-nota">' + ico('spark') + '<span>Adentro se crea (o se reutiliza) la carpeta <b>' + PREP_NOMBRE + '</b>, con una copia de cada video de los ' +
-          plan.items.length + ' anuncios en Montaje y su nombre para Meta. Los originales no se tocan.' +
+        '<p class="ap-nota">' + ico('spark') + '<span>Adentro se crea (o se reutiliza) la carpeta <b>' + PREP_NOMBRE + '</b>, con una copia de cada video ' +
+          'de los anuncios en Montaje y su nombre para Meta. Los que ya están no se copian de nuevo.' +
           (plan.sin.length ? ' ' + plan.sin.length + (plan.sin.length === 1 ? ' anuncio no tiene' : ' anuncios no tienen') + ' video y se saltean.' : '') + '</span></p>';
       pie = '<span class="sp"></span><button type="button" class="btn btn--quiet" data-prepx="1">Cancelar</button>' +
-        '<button type="button" class="btn vc-ok" data-prepgo="1"' + (plan.items.length ? '' : ' disabled') + '>' + ico('carpeta') + 'Preparar ' + plan.items.length + ' videos</button>';
+        '<button type="button" class="btn vc-ok" data-prepgo="1"' + (plan.items.length ? '' : ' disabled') + '>' + ico('portapapeles') + 'Pegar y preparar videos</button>';
     } else {
       var pct = st.total ? Math.round(st.hecho / st.total * 100) : 0, fin = st.paso === 'fin';
       var link = st.pubId ? 'https://drive.google.com/drive/folders/' + st.pubId : '';
@@ -31312,7 +31311,21 @@ body.lado-open .head .pop{margin-left:auto}
       if (!st.url) inp.focus();
     }
     var go = el.querySelector('[data-prepgo]');
-    if (go) go.onclick = function () { if (inp) st.url = inp.value.trim(); correrPrepVideos(); };
+    /* Con el campo vacío, pega el link copiado y arranca de una. */
+    if (go) go.onclick = function () {
+      if (inp) st.url = inp.value.trim();
+      if (st.url) { correrPrepVideos(); return; }
+      leerPortapapeles(function (t) {
+        if (prep !== st) return;
+        if (!t || !idCarpeta(t)) {
+          toast('Copiá el link de la carpeta de Drive y volvé a tocar.', 'warning');
+          if (inp) inp.focus();
+          return;
+        }
+        st.url = t;
+        correrPrepVideos();
+      });
+    };
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-prepvid]') : null;
