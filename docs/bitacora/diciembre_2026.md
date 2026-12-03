@@ -121,3 +121,7 @@
 ### 03/12/2026 · Learnito: Marketing, Programas y Workshop, sin IA (ADR-W332)
 - Learnito responde sin IA los números de Marketing (Setting, Workshop y Otras; palabras clave; por segmento), de Programas (AL, RR y SI) y de cada Workshop (el último, el de una fecha o los últimos N), con la misma cuenta que cada pantalla ([marketing.py](../../app/services/learnito_motor/marketing.py)).
 - Los ADR de Learnito del 01/12 pasan a W330 y W331: sus números ya estaban usados.
+
+### 03/12/2026 · Comparativas sin meta_reviewer; mockup de Learnito 1.1
+- meta_reviewer (el usuario de la revisión de la app de Meta) ya no aparece en las Comparativas ni en el ranking de Learnito ([comercial_service.py](../../app/services/comercial_service.py)).
+- El mockup de Learnito 1.1 entra al repo con los números reales del 30/11 y los nombres de leads y clientes inventados ([docs/mockups/learnito-1-1/](../mockups/learnito-1-1/index.html)); el diagnóstico tampoco nombra leads.
