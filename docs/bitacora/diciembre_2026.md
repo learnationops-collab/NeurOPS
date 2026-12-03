@@ -130,3 +130,6 @@
 - En Confirmar, en Seguir y en el teléfono de la ficha, Dari (y admin u operador) tiene «Escribirle por WhatsApp»: elige una plantilla aprobada del +55, la ve completa con los datos de la llamada (nombre, día y hora en la zona del lead, closer, link) y sale desde su número. La conversación le queda en su Inbox ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
 - Qué va en cada variable sale del ejemplo que Meta guarda de la plantilla; los avisos al equipo (teléfono, grupo, fuente) no se ofrecen.
 - Entra al repo el mockup del número de Dari ([docs/mockups/numero-dari/](../mockups/numero-dari/index.html)).
+
+### 03/12/2026 · Los leads con agenda de Dari pasan a ella en el Inbox (ADR-W334)
+- Las conversaciones de WhatsApp (los dos números) de los leads que están en Confirmar o en el Seguir de Dari quedan asignadas a ella; antes de agendar siguen siendo del setter ([linea_asignar.py](../../app/whatsapp/linea_asignar.py)).
