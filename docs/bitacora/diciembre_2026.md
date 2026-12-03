@@ -154,3 +154,6 @@
 
 ### 03/12/2026 · Automatizaciones: APROBADO entra a «Direct Sale | Gral»
 - La palabra clave APROBADO se sumó a la campaña de automatización «Direct Sale | Gral» (id 10), junto a APUNTES y BOTELLA: mismo flujo, misma campaña de Meta y mismo reparto (60/40). Cambio de datos en producción con `campanas.guardar`, queda en el log de cambios de la campaña.
+
+### 03/12/2026 · Agenda de la Academia: reuniones del equipo de una sola vez
+- `POST/PATCH /api/external/academy/agenda/reuniones` acepta `unica: true`: el evento de Google se crea sin repetición (sin RRULE, `hasta` ni `saltear`). Lo usan las reuniones de una sola vez y las que se agendan por disponibilidad (ADR-259 de la Academia) ([agenda.py](../../app/api/external/agenda.py)).
