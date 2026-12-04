@@ -363,7 +363,7 @@ def _reporte_valido(appt, datos):
     return deck, nuevo_inicio, descarte, objecion
 
 
-def _mover_la_llamada(appt, inicio, usuario):
+def _mover_la_llamada(appt, inicio, usuario, forzar=False):
     """La misma agenda pasa a la hora nueva, como hacia `PATCH /closer/appointments/<id>`.
 
     No se crea otra agenda (eso es `reprogramar`). La fecha vieja queda en la bitacora: se busco
@@ -374,7 +374,8 @@ def _mover_la_llamada(appt, inicio, usuario):
     anterior = appt.start_time
     if anterior == inicio:
         return
-    _asegurar_libre(appt, appt.closer_id, inicio)
+    if not forzar:  # «Agendar de todas formas» de la 2ª llamada (ADR-W339)
+        _asegurar_libre(appt, appt.closer_id, inicio)
     appt.start_time = inicio
     antes = anterior.strftime('%d/%m/%Y %H:%M') if anterior else 'sin fecha'
     BookingService.log_lead_event(appt.id, usuario.id, 'reschedule',
@@ -390,6 +391,14 @@ def _asegurar_libre(appt, closer_id, inicio):
         asegurar_libre(appt, closer_id, inicio)
     except AgendaManualError as e:
         raise ErrorDeAccion(e.mensaje) from e
+
+
+def _agenda_de_la_segunda(appt, inicio):
+    """La agenda nueva que creó «2da call» para este cliente a esa hora (o la misma, si no aparece)."""
+    nueva = (Appointment.query.filter(Appointment.client_id == appt.client_id, Appointment.start_time == inicio,
+                                      Appointment.id != appt.id)
+             .order_by(Appointment.id.desc()).first()) if appt.client_id else None
+    return nueva or appt
 
 
 def _segunda_en_agenda_nueva(datos, usuario):
@@ -428,7 +437,8 @@ def _resultado_del_arbol(appt, datos, usuario):
     despues el descarte y al final los referidos, la objecion de un «No cerró» (con su nota en
     Comunicacion, ver `objeciones_service`) y las respuestas crudas a la bitacora.
     """
-    from app.services import decisor_contradice, motivo_estado_service, motivos_no_cierre, objeciones_service
+    from app.services import (decisor_contradice, motivo_estado_service, motivos_no_cierre, objeciones_service,
+                              segunda_llamada_opciones)
 
     # Lo que el closer marcó a mano pide su motivo (ADR-W066): la rama que eligió dice el estado.
     estado_marcado = ESTADO_DEL_ARBOL.get(datos.get('resultado'))
@@ -455,8 +465,14 @@ def _resultado_del_arbol(appt, datos, usuario):
         deck.setdefault('result', descarte['status'])
 
     segunda = bool(nuevo_inicio) and _segunda_en_agenda_nueva(datos, usuario)
+    # Lo que se eligió al agendar la 2ª llamada (ADR-W339): agendarla sobre algo ocupado, sin evento y con un
+    # mensaje para quien confirma. Solo en una 2ª llamada: el resto de las reagendas sigue igual.
+    opciones = datos['reagenda'] if (isinstance(datos.get('reagenda'), dict)
+                                     and datos['reagenda'].get('modo') == 'segunda_llamada') else {}
+    forzar, sin_evento = opciones.get('forzar') is True, opciones.get('sin_evento') is True
+    mensaje = segunda_llamada_opciones.texto_valido(opciones.get('mensaje'))
     if nuevo_inicio and not segunda:
-        _mover_la_llamada(appt, nuevo_inicio, usuario)
+        _mover_la_llamada(appt, nuevo_inicio, usuario, forzar=forzar)
     if deck:
         if segunda:
             # Esta llamada ya pasó y el lead asistió: no vuelve a confirmaciones, eso es la nueva.
@@ -465,7 +481,8 @@ def _resultado_del_arbol(appt, datos, usuario):
     if segunda:
         _process_agenda(appt, usuario, {
             'status': '2da call', 'reschedule_date': nuevo_inicio.isoformat(),
-            'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha'})
+            'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha',
+            'forzar_horario': forzar, 'sin_evento': sin_evento})
     if destino:
         _descartar_sin_pisar(appt, usuario, descarte['note'], destino)
     elif descarte:
@@ -490,10 +507,18 @@ def _resultado_del_arbol(appt, datos, usuario):
     if contradice:
         decisor_contradice.registrar(appt, usuario, contradice)
     _guardar_respuestas_del_arbol(appt, datos.get('respuestas'), usuario)
+    if mensaje and nuevo_inicio:
+        segunda_llamada_opciones.guardar_mensaje(_agenda_de_la_segunda(appt, nuevo_inicio) if segunda else appt,
+                                                 usuario, mensaje)
     db.session.commit()
     if nuevo_inicio and not segunda:
         from app.agendas_v2 import evento_sigue
-        evento_sigue.seguir(appt)
+        if sin_evento:
+            # Ya lo creó a mano: Work no toca Google y suelta el evento viejo, así no la sigue a esa hora.
+            evento_sigue._soltar(appt)
+            db.session.commit()
+        else:
+            evento_sigue.seguir(appt)
     return {'id': appt.id, 'closer_result': appt.closer_result, 'referidos': referidos,
             'objecion': bool(objecion),
             'fecha': appt.start_time.isoformat() if appt.start_time else None}

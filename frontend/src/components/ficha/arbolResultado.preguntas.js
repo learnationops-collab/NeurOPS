@@ -480,11 +480,32 @@ export const PREGUNTAS = [
   },
   { // ← second (2725): PATCH start_time + deck(por_confirmar)
     clave: 'segunda_llamada', hito: 'resultado', tipo: 'formulario', enunciado: 'Agendar la 2ª llamada',
-    campos: [
+    // ADR-W339: el horario se revisa al elegirlo, el evento es opcional y se le puede dejar un mensaje a Dari.
+    campos: (r) => [
       { campo: 'nueva_fecha_agenda', label: 'Nueva fecha', tipo: 'fecha', requerido: true },
-      { campo: 'nueva_hora_agenda', label: 'Nueva hora', tipo: 'hora' },
+      { campo: 'nueva_hora_agenda', label: 'Nueva hora', tipo: 'hora', requerido: true },
+      {
+        campo: 'horario_estado', label: 'Horario', tipo: 'horario_libre',
+        resumir: (v, rr) => (v === 'ocupado' && rr.horario_forzado ? 'Ocupado · se agenda igual' : null),
+      },
+      {
+        campo: 'sin_evento', label: 'No crear el evento en Google Calendar (ya lo creé a mano)', tipo: 'booleano',
+        resumir: (v) => (v === true ? 'Sin evento: ya lo creé a mano' : null),
+      },
+      { campo: 'mensaje_dari_on', label: 'Dejarle un mensaje a Dari', tipo: 'booleano', enResumen: false },
+      ...(r.mensaje_dari_on === true ? [{
+        campo: 'mensaje_dari', label: 'Qué tiene que hacer Dari', tipo: 'parrafo', requerido: true,
+        placeholder: 'Ej.: mandale el material de procrastinación antes de la llamada',
+      }] : []),
       { campo: 'notes', label: 'Qué falta cubrir / Notas (opcional)', tipo: 'parrafo' },
     ],
+    validar: (r) => {
+      if (r.horario_estado === 'revisando') return ['Revisando el calendario del closer…'];
+      if (r.horario_estado === 'ocupado' && r.horario_forzado !== true) {
+        return ['Ese horario está ocupado: elegí otro o agendala de todas formas'];
+      }
+      return [];
+    },
     cuando: vaASegunda,
   },
 

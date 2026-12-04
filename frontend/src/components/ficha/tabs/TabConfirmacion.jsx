@@ -115,6 +115,11 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
         <motion.div key="menu" style={{ display: 'grid', gap: 'var(--s5)' }} {...mov.subvista}>
             <HiloPedidos pedidos={pedidos.pedidos} onResponder={pedidos.responder} />
 
+            {/* ADR-W339: lo que pidió el closer al agendar la 2ª llamada. */}
+            {conf.mensaje && (
+                <Aviso tono="info" titulo={`Mensaje de ${conf.mensaje.de}`}>{conf.mensaje.texto}</Aviso>
+            )}
+
             {cerrada && (
                 <Aviso tono="success" titulo="Lead 100% confirmado">
                     Queda listo para el día de la llamada.

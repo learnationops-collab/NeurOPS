@@ -164,7 +164,16 @@ function bloqueReagenda(r) {
   if (!iso) return null;
   const modo = vaASegunda(r) ? 'segunda_llamada'
     : r.contacto_result === 'agendo' ? 'seguimiento_agendo' : 'reagenda';
-  return { start_time: iso, modo };
+  if (modo !== 'segunda_llamada') return { start_time: iso, modo };
+  // Lo que se eligió al agendarla (ADR-W339). Solo viaja lo que se marcó: sin nada, el pedido es el de siempre.
+  const mensaje = r.mensaje_dari_on === true ? String(r.mensaje_dari || '').trim() : '';
+  return {
+    start_time: iso, modo,
+    // Solo para la hora que se revisó: si después se cambió en la revisión, el servidor la vuelve a revisar.
+    ...(r.horario_estado === 'ocupado' && r.horario_forzado === true && r.horario_iso === iso ? { forzar: true } : {}),
+    ...(r.sin_evento === true ? { sin_evento: true } : {}),
+    ...(mensaje ? { mensaje } : {}),
+  };
 }
 
 /** El `POST /closer/deck/<appt>` que corresponde al camino recorrido. */

@@ -283,6 +283,7 @@ export default function CampoArbol({
             rows={3}
             value={valor || ''}
             aria-labelledby={idRotulo}
+            placeholder={campo.placeholder}
             onChange={(e) => set(e.target.value)}
             style={{ resize: 'vertical' }}
           />

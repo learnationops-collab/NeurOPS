@@ -50,6 +50,10 @@ export const obtenerSeguimientoAcademia = ({ appointmentId = null, clientId = nu
     return api.get('/ficha/seguimiento-academia', { params, signal, timeout: 60000 }).then(r => r.data);
 };
 
+/** Si el closer de la agenda está libre a `inicio` (ISO): {estado: 'libre'|'ocupado'|'sin_calendario'|null}. */
+export const obtenerHorarioLibre = (appt, inicio, { signal } = {}) =>
+    api.get(`/ficha/${appt}/horario-libre`, { params: { inicio }, signal, timeout: 30000 }).then(r => r.data);
+
 /** Los closers de «Pasar», cada uno Libre u Ocupado a la hora de la llamada (su Google Calendar y Work). */
 export const obtenerClosersLibres = (appt, { signal } = {}) =>
     api.get(`/ficha/${appt}/closers-libres`, { signal, timeout: 30000 }).then(r => r.data);

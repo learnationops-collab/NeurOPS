@@ -181,3 +181,7 @@
 
 ### 04/12/2026 · Leadership elige qué calendarios de Google ver
 - `GET /api/external/leadership/calendarios` lista los calendarios de Google de la persona y `/eventos` acepta `calendarios` para traer solo los que eligió en el Calendar de Leadership, con el color de cada uno. Con la cuenta compartida (team@) solo se ofrecen los que eligió como suyos. No cambia los calendarios que cuentan para su disponibilidad ([leadership.py](../../app/api/external/leadership.py)).
+
+### 04/12/2026 · 2ª llamada: horario al elegirlo, evento opcional y mensaje para Dari (ADR-W339)
+- Al poner fecha y hora, Resultado revisa el calendario del closer en el momento; si está ocupado ofrece «Agendar de todas formas» ([HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx), `GET /ficha/<id>/horario-libre`).
+- «No crear el evento en Google Calendar (ya lo creé a mano)» y «Dejarle un mensaje a Dari»: el mensaje se ve en su tarjeta de Confirmar y en la pestaña Confirmación ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).

@@ -109,6 +109,7 @@ export const paisDe = (a) => {
 export const avisosDe = (a) => [
     a.desplazada && 'Reagendar: horario tomado',
     a.sin_horario && 'Ningún horario le sirve',
+    a.mensaje_confirmacion && `Mensaje de ${a.mensaje_confirmacion.de}: ${a.mensaje_confirmacion.texto}`,
     (a.origin || '').startsWith('Referido de') && 'Contactar y acordar fecha',
 ].filter(Boolean);
 

@@ -34,6 +34,7 @@ import { useChequeoVenta } from './useChequeoVenta';
 import SugerenciaNota from './SugerenciaNota';
 import { valoresMomentum, camposDeLaNota } from '../arbolResultado.momentum';
 import AccesoMomentum from './AccesoMomentum';
+import HorarioLibre from './HorarioLibre';
 import './resultado.css';
 import {
   estadoInicial, responder, actualizar, volverA, preguntaActual, faltantes,
@@ -615,6 +616,9 @@ function Pregunta({
         )}
         {pregunta.campos.map((campo) => {
           if (campo.junto || enTarjeta.includes(campo)) return null; // lo pinta su pareja o la tarjeta
+          if (campo.tipo === 'horario_libre') {
+            return <HorarioLibre key={campo.campo} respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />;
+          }
           if (campo.tipo === 'cronograma') {
             return <CronogramaVenta key={campo.campo} respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />;
           }

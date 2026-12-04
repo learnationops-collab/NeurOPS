@@ -209,3 +209,9 @@
   color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .dc-shell .fi-acceso-txt{font-size:14px;font-weight:600}
 .dc-shell .fi-acceso-sub{margin-left:auto;font-size:12px;opacity:.7}
+
+/* 2ª llamada: el horario se revisa al elegirlo (HorarioLibre.jsx, ADR-W339) */
+.dc-shell .fi-horario { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.dc-shell .fi-horario-gira { animation: fi-horario-gira 0.9s linear infinite; }
+@keyframes fi-horario-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .fi-horario-gira { animation: none; } }

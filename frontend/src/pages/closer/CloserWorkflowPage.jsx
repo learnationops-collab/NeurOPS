@@ -1265,6 +1265,8 @@ const CloserWorkflowPage = () => {
             ver('avisos') && a.desplazada && { texto: 'Reagendar: horario tomado', tono: 'var(--cl-warning)', title: 'Un lead A/B o una Momentum tomó este horario. La agenda sigue en pie: acordá otro con el lead.' },
             // ADR-W199: al agendar, el lead avisó que ningún horario le sirve.
             ver('avisos') && a.sin_horario && { texto: 'Reagendar: ningún horario le sirve', tono: 'var(--cl-warning)', title: 'El lead escribió: «' + a.sin_horario.texto + '». La agenda sigue en pie: acordá otro horario.' },
+            // ADR-W339: lo que dejó el closer al agendar la 2ª llamada, para quien confirma.
+            ver('avisos') && a.mensaje_confirmacion && { texto: `Mensaje de ${a.mensaje_confirmacion.de}`, tono: 'var(--cl-info)', title: a.mensaje_confirmacion.texto },
             ver('avisos') && isPendingReferral && { texto: 'Contactar y acordar fecha', tono: 'var(--cl-lila)' },
             // El triage confirma las agendas de todos los closers (ADR-W200): la tarjeta dice de quién es.
             tagDeCloser
@@ -1397,6 +1399,13 @@ const CloserWorkflowPage = () => {
                     </div>
                 )}
                 
+                {/* ADR-W339: el pedido del closer para quien confirma, entero (la etiqueta de arriba solo avisa). */}
+                {ver('avisos') && a.mensaje_confirmacion && (
+                    <div className="nt-v6 text-[10px] text-slate-350" title={`De ${a.mensaje_confirmacion.de}`}>
+                        {a.mensaje_confirmacion.de}: {a.mensaje_confirmacion.texto}
+                    </div>
+                )}
+
                 {ver('notas_setter') && a.setter_notes && (
                     <div className="nt-v6 text-[10px] text-slate-350">
                         {a.setter_notes}

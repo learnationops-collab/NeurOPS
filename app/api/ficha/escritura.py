@@ -222,6 +222,24 @@ def closers_libres(appt_id):
     return _ejecutar(appt_id, 'reasignar', ficha_pasar_closer.disponibilidad)
 
 
+@bp.route('/<int:appt_id>/horario-libre', methods=['GET'])
+def horario_libre(appt_id):
+    """Si el closer de la agenda está libre a `inicio` (ISO UTC): la 2ª llamada lo revisa al elegir la hora."""
+    from app.services import segunda_llamada_opciones
+    from app.services.ficha_agendas_service import _instante_utc
+
+    appt, error = _agenda_y_permiso(appt_id, 'reportar')
+    if error:
+        return error
+    try:
+        inicio = _instante_utc(request.args.get('inicio'))
+    except Exception as e:  # noqa: BLE001
+        return jsonify({'message': f'Hora inválida: {e}'}), 400
+    if not inicio or not appt.closer_id:
+        return jsonify({'estado': None}), 200
+    return jsonify({'estado': segunda_llamada_opciones.horario(appt, inicio)}), 200
+
+
 @bp.route('/<int:appt_id>/pasar-a-triage', methods=['POST'])
 def pasar_a_triage(appt_id):
     """«Pasar a triage»: la agenda va a la del triage libre a esa hora, con su evento de Google."""
