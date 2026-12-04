@@ -1,13 +1,14 @@
 import React from 'react';
-import { BarChart3, Banknote, BookOpen, GitCompareArrows, Percent, TrendingUp } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, CreditCard, GitCompareArrows, Percent, TrendingUp } from 'lucide-react';
 import { textoPeriodo } from '../comun';
 import VistaComisiones from './VistaComisiones';
 import VistaDashboard from './VistaDashboard';
 import VistaDiferencias from './VistaDiferencias';
 import VistaPayroll from './VistaPayroll';
+import VistaProcesadores from './VistaProcesadores';
 import VistaProfit from './VistaProfit';
 import { heroDe, money, montoParaBanco } from './modelo';
-import { copiar } from './piezas';
+import { MenuDelTitulo, copiar } from './piezas';
 import './finanzasApp.css';
 
 /**
@@ -22,15 +23,18 @@ export const SECCIONES_FINANZAS = [
     { id: 'comisiones', label: 'Comisiones', Icono: Percent },
     { id: 'diferencias', label: 'Diferencias', Icono: GitCompareArrows },
     { id: 'profit', label: 'Profit', Icono: TrendingUp },
+    { id: 'procesadores', label: 'Procesadores', Icono: CreditCard },
 ];
 export const SECCION_REGISTROS = { id: 'registros', label: 'Registros', Icono: BookOpen };
 export const IDS_FINANZAS = SECCIONES_FINANZAS.map((s) => s.id);
 
 const titular = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-const FinanzasApp = ({ seccion, periodo, app, onIr }) => {
+/** `menuPeriodo`: la píldora del mes, que cada vista muestra junto a su título (ver `Titulo`). */
+const FinanzasApp = ({ seccion, periodo, app, onIr, menuPeriodo = null }) => {
     const titulo = titular(textoPeriodo(periodo));
     return (
+        <MenuDelTitulo.Provider value={menuPeriodo}>
         <div className="fz">
             <div className="vista-in" key={seccion} style={{ display: 'grid', gap: 20, minWidth: 0 }}>
                 {seccion === 'dashboard' && <VistaDashboard app={app} periodo={periodo} onIr={onIr} />}
@@ -38,8 +42,10 @@ const FinanzasApp = ({ seccion, periodo, app, onIr }) => {
                 {seccion === 'comisiones' && <VistaComisiones app={app} titulo={titulo} mes={periodo.mes} />}
                 {seccion === 'diferencias' && <VistaDiferencias app={app} periodo={periodo} />}
                 {seccion === 'profit' && <VistaProfit app={app} />}
+                {seccion === 'procesadores' && <VistaProcesadores periodo={periodo} />}
             </div>
         </div>
+        </MenuDelTitulo.Provider>
     );
 };
 

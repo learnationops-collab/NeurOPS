@@ -442,7 +442,7 @@
 .dc-shell .fz .vchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--sec);background:color-mix(in srgb,var(--surface) 70%,transparent)}
 @keyframes fz-vin{from{opacity:0;transform:translateY(10px)}}
 .dc-shell .fz .vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:8px}
-.dc-shell .fz .vt{font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1}
+.dc-shell .fz .fz-vt{font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1}
 .dc-shell .fz .kpi{display:grid;gap:0;padding:28px}
 .dc-shell .fz .krow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:24px;padding-bottom:22px}
 .dc-shell .fz .krow.sm{border-top:1px solid var(--line);padding-top:20px}
@@ -575,3 +575,9 @@
 .ln-iso .ln-spark{transform-box:fill-box;transform-origin:center;animation:fz-lnbloom 4s cubic-bezier(.2,.7,.2,1) infinite}
 .ln-iso .ln-n{animation:fz-lngather 4s cubic-bezier(.65,0,.35,1) infinite}
 @media (prefers-reduced-motion:reduce){.ln-iso *,.dc-shell .fz *,.dc-shell .fz-flow *{animation:none!important}.ln-iso .ln-n{opacity:1}}
+/* Procesadores (04/12/2026): el reparto por plataforma a la derecha de las cifras, y la lista estándar en su tarjeta. */
+.dc-shell .fz .fz-pr-reparto{border-left:1px solid var(--line);padding-left:24px;align-content:start;min-width:0}
+.dc-shell .fz .fz-pr-reparto > span{font-size:12.5px;font-weight:600;color:var(--sec)}
+@media (max-width:760px){.dc-shell .fz .fz-pr-reparto{border-left:0;padding-left:0}}
+.dc-shell .fz .fz-pr{padding:16px 18px}
+.dc-shell .fz .vh-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

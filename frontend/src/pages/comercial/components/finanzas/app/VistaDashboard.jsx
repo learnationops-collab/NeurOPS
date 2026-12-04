@@ -62,7 +62,7 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
                 <div className="krow sm">
                     <div className="k"><span>Neto sistema</span><Numero valor={D.sis} /></div>
                     <div className="k"><span>Fees de plataformas</span><b className="neg">−{money(D.fees, 0)}</b></div>
-                    <a className="k" href="#diferencias" onClick={ir('diferencias')}><span>Diferencias</span><b className="amb">−{money(D.dif, 0)}</b></a>
+                    <a className="k" href="#diferencias" onClick={ir('diferencias')}><span>Diferencias</span><b className="amb">{D.dif > 0 ? '−' : D.dif < 0 ? '+' : ''}{money(Math.abs(D.dif), 0)}</b></a>
                 </div>
                 <div className="kbars">
                     <div className="kb"><span>Ingresos</span><div className="tr"><i className="grow" style={{ width: '100%', background: 'var(--mag)' }} /></div><b>{money(D.cobrado, 0)}</b></div>

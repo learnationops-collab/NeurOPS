@@ -60,7 +60,7 @@ def normal(texto):
 # sirven, gana el primero de la lista (en Hotmart, «mi comisión» es el neto con más certeza que
 # «precio de la oferta», que en la planilla de Kerwin es el neto).
 NOTAS = ['notas', 'nota', 'notes', 'note', 'comentarios', 'comentario', 'observaciones']
-ESTADO = ['status', 'estado', 'status de la transaccion', 'estado de la transaccion', 'status da transacao',
+ESTADO = ['status', 'estado', 'estatus', 'status de la transaccion', 'estado de la transaccion', 'status da transacao',
           'transaction status', 'payment status']
 ALIAS = {
     'stripe': {
@@ -82,7 +82,9 @@ ALIAS = {
                   'approval date', 'transaction date', 'fecha', 'data', 'date'],
         'bruto': ['precio bruto', 'valor bruto', 'monto bruto', 'bruto', 'valor de compra con impuestos',
                   'valor da compra com impostos', 'valor de compra com impostos', 'purchase value with taxes',
-                  'precio total', 'valor total', 'total price', 'gross', 'monto', 'importe', 'valor', 'amount'],
+                  # El export nuevo de Hotmart (12/2026) trae «Precio Total» en la moneda del comprador
+                  # (pesos, MXN, CLP) y «Precio Total Convertido» en dólares: va primero el convertido.
+                  'precio total convertido', 'valor total convertido', 'precio total', 'valor total', 'total price', 'gross', 'monto', 'importe', 'valor', 'amount'],
         'neto': ['mi comision', 'minha comissao', 'your commission', 'comision del productor',
                  'comissao do produtor', 'valor recibido', 'valor que recibi', 'valor liquido', 'neto',
                  'monto neto', 'net', 'precio de la oferta', 'preco da oferta', 'offer price'],

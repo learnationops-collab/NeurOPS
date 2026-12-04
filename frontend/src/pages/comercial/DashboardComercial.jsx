@@ -251,6 +251,10 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     // a pedir y el dock puede mostrar lo que falta pagar.
     const enFinanzas = espacio === 'finanzas';
     const appFinanzas = useFinanzasApp(periodoFinanzas, enFinanzas);
+    const menuPeriodo = (
+        <MenuPeriodoFinanzas eleccion={eleccionFinanzas}
+            onCambiar={(e) => { setEleccionFinanzas(e); guardarPeriodo(e); }} />
+    );
     // La fecha que alguien eligió A MANO en el toggle, por tabla. Sin elección manda `BASIS_INICIAL`.
     const [basisElegida, setBasisElegida] = useState({});
     const [resumen, setResumen] = useState(null);
@@ -840,10 +844,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
 
                         {/* Con "Personalizado" la píldora dice el rango, y su menú queda abierto
                             con las dos fechas debajo de los períodos. */}
-                        {delEspacio && !sinPermiso && (
-                            <MenuPeriodoFinanzas eleccion={eleccionFinanzas}
-                                onCambiar={(e) => { setEleccionFinanzas(e); guardarPeriodo(e); }} />
-                        )}
+                        {/* En las vistas de la app de Finanzas la píldora va junto al título (`menuPeriodo`). */}
+                        {delEspacio && !sinPermiso && !IDS_FINANZAS.includes(seccion) && menuPeriodo}
 
                         {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
                             <PillMenu icono={<Calendar size={14} />} rotulo="período"
@@ -974,7 +976,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {seccion === 'registros' && !sinPermiso && <Finanzas tab={tab} periodo={periodoFinanzas} />}
                     {IDS_FINANZAS.includes(seccion) && !sinPermiso && (
                         <FinanzasApp seccion={seccion} periodo={periodoFinanzas} app={appFinanzas}
-                            onIr={(s) => set({ s })} />
+                            onIr={(s) => set({ s })} menuPeriodo={menuPeriodo} />
                     )}
                     {seccion === 'simulador' && (
                         <Simulador permitido={!!contexto.puede_reportar} tab={tab} onTab={setTab} />

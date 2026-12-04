@@ -100,3 +100,7 @@ export const getCobros = (periodo) => api.get('/public/finance/cobros', { params
 // Profit (07/11/2026): la foto de saldos del mes ({accounts, ads_spent, next_income, taken_at} o null).
 export const getLiquidez = (mes) => api.get('/public/finance/liquidez', { params: { month: mes } }).then(datos);
 export const guardarLiquidez = (mes, foto) => api.put('/public/finance/liquidez', { month: mes, ...foto }).then(datos);
+
+// Procesadores (04/12/2026): cada cobro de los CSV de Stripe y Hotmart del período, por fecha
+// ({cobros: [{id, fecha, pasarela, nombre, email, bruto, comision, neto, bruto_desconocido}], pasarelas}).
+export const getProcesadores = (periodo) => api.get('/public/finance/procesadores', { params: delPeriodo(periodo) }).then(datos);
