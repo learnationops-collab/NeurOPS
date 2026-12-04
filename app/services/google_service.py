@@ -195,6 +195,7 @@ class GoogleService:
                         calendarios.append({
                             'id': c['id'], 'summary': c.get('summaryOverride') or c['summary'], 'primary': c.get('primary', False),
                             'escribe': c.get('accessRole') in ('owner', 'writer'),
+                            'color': c.get('backgroundColor'),
                         })
                 pagina = respuesta.get('nextPageToken')
                 if not pagina:
@@ -389,16 +390,21 @@ class GoogleService:
                 return out
 
     @staticmethod
-    def eventos_de_agenda(user_id, desde, hasta):
+    def eventos_de_agenda(user_id, desde, hasta, calendarios=None):
         """Los eventos de los calendarios de conflicto del usuario entre `desde` y `hasta` (datetime UTC sin
         zona), para que la Academia se los muestre a esa misma persona en su Agenda y pueda convertir uno en
         una sesión: [{id, calendar_id, serie, titulo, inicio, fin (ms), meet, escribe}]. Los recurrentes van
         cada uno por separado (`serie`: el id del evento que se repite). Cuenta lo mismo que freebusy: no
         los cancelados, los marcados «Disponible» ni los que rechazó. El título va salvo en los privados o
         confidenciales. `escribe`: se puede editar (invitar al alumno al convertirlo). Un mismo evento leído
-        por su calendario y como 'primary' va una vez. None si no se pudo leer ningún calendario."""
+        por su calendario y como 'primary' va una vez. None si no se pudo leer ningún calendario. Con
+        `calendarios` (ids) se leen esos en vez de los de conflicto (el Calendar de Leadership, que elige
+        cuáles ver)."""
         token = GoogleService.token_vigente(user_id)
-        calendarios = GoogleService.calendarios_de_conflicto(token)
+        if calendarios is None:
+            calendarios = GoogleService.calendarios_de_conflicto(token)
+        elif token is None:
+            return None
         if not calendarios:
             return []
         try:

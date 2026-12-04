@@ -178,3 +178,6 @@
 
 ### 04/12/2026 · Ficha › Formulario entra en una pantalla
 - Los datos cortos (Examen, Etapa, Duración trabajo, Presupuesto, Decisor, Correo) van en una grilla de tres; lo que escribió el lead (Motivación, Principal problema) en dos columnas de lectura debajo. Los puntos de cada respuesta van junto al rótulo y el segmento que dio la suma («Segmento A · +5 pts») arriba a la derecha ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx), [formulario.css](../../frontend/src/components/ficha/tabs/formulario.css)).
+
+### 04/12/2026 · Leadership elige qué calendarios de Google ver
+- `GET /api/external/leadership/calendarios` lista los calendarios de Google de la persona y `/eventos` acepta `calendarios` para traer solo los que eligió en el Calendar de Leadership, con el color de cada uno. Con la cuenta compartida (team@) solo se ofrecen los que eligió como suyos. No cambia los calendarios que cuentan para su disponibilidad ([leadership.py](../../app/api/external/leadership.py)).
