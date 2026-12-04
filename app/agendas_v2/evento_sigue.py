@@ -76,8 +76,10 @@ def _seguir(appt, dueno_evento, en_curso=False):
     if appt.google_event_id and (organizada or dueno_evento == appt.closer_id):
         fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
         try:
+            # La agenda es vigente: su evento también, aunque Work lo hubiera borrado al marcarla «Cancelado»
+            # (Manuel Sánchez, 04/12/2026: movido pero borrado, movidas.py la canceló de nuevo).
             GoogleService.mover_evento(dueno_evento, appt.google_event_id, appt.start_time, fin,
-                                       calendar_id=appt.calendar_id)
+                                       calendar_id=appt.calendar_id, revivir=True)
             if not organizada:
                 appt.calendar_evento_id, appt.calendar_vinculo = appt.google_event_id, 'propio'
             _al_dia(appt)

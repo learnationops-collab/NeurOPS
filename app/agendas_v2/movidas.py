@@ -31,9 +31,11 @@ CANCELADAS = ('cancelado', 'borrado')
 def _cancelar(appt, estado):
     """Cancela la agenda en Work (CloserService.process_agenda con 'Cancelado': libera el horario, deja el
     comentario y actualiza el registro de agendas). El evento ya no está: no se intenta borrar de nuevo."""
+    from app.agendas_v2.evento_sigue import _soltar
     from app.services.closer_service import CloserService
 
-    appt.google_event_id = None
+    # Se suelta entero: si el closer la reabre («La reagendé por fuera»), no se cancela de nuevo por el mismo evento.
+    _soltar(appt)
     como = 'canceló' if estado == 'cancelado' else 'borró'
     from app.services import cancelaciones_google
     CloserService.process_agenda(appt.closer_id, appt.id, {

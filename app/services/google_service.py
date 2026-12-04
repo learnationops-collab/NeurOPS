@@ -619,16 +619,20 @@ class GoogleService:
         return service.calendars().insert(body=cuerpo).execute()['id']
 
     @staticmethod
-    def mover_evento(user_id, event_id, inicio_utc, fin_utc, calendar_id=None):
+    def mover_evento(user_id, event_id, inicio_utc, fin_utc, calendar_id=None, revivir=False):
         """Cambia el horario del evento y Google avisa a los invitados. `calendar_id`: donde se creó (si
-        el usuario cambió de calendario después, el evento sigue en el original). Lanza si Google falla."""
+        el usuario cambió de calendario después, el evento sigue en el original). `revivir`: lo deja confirmado
+        aunque estuviera borrado (mover uno borrado no lo devuelve). Lanza si Google falla."""
         service = GoogleService.get_service(user_id)
         if not service:
             raise RuntimeError('El usuario no tiene Google Calendar conectado.')
+        cuerpo = {'start': {'dateTime': inicio_utc.isoformat() + 'Z'}, 'end': {'dateTime': fin_utc.isoformat() + 'Z'}}
+        if revivir:
+            cuerpo['status'] = 'confirmed'
         service.events().patch(
             calendarId=calendar_id or GoogleService._calendario(user_id),
             eventId=event_id,
-            body={'start': {'dateTime': inicio_utc.isoformat() + 'Z'}, 'end': {'dateTime': fin_utc.isoformat() + 'Z'}},
+            body=cuerpo,
             sendUpdates='all',
         ).execute()
 
