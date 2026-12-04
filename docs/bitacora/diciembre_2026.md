@@ -212,3 +212,6 @@
 ### 04/12/2026 · Aviso al confirmar una agenda y señas aparte de Por cobrar (ADR-W341)
 - Cuando se marca «Listo · 100% confirmado», al closer y a los admins les llega a la campanita «Confirmada: <lead>» con la hora y quién confirmó ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py), [avisos_service.py](../../app/services/avisos_service.py)).
 - Por cobrar deja afuera a los clientes que solo pagaron la seña: se ven aparte en el panel y como «Solo seña» en Clientes ([closer_dashboard_service.py](../../app/services/closer_dashboard_service.py), [PanelPorCobrar.jsx](../../frontend/src/pages/comercial/components/PanelPorCobrar.jsx)).
+
+### 04/12/2026 · Link de la llamada en #🔔-new-call
+- El resumen de cada mañana de las llamadas del día termina cada renglón con el link de Meet de la llamada, si la agenda lo tiene ([llamadas_del_dia.py](../../app/services/discord_avisos/llamadas_del_dia.py)).
