@@ -84,35 +84,28 @@ export const FilaPersona = ({ p, app, titulo, abierto, onAbrir }) => {
     );
 };
 
-const Hero = ({ personas, titulo }) => {
+// Compacto (04/12/2026, Mario): sin el mes en grande (ya está junto al título), el total y la misma
+// información en una sola franja: lo que salió y lo que falta, y lo que falta por Mercury y por AirTM.
+const Hero = ({ personas }) => {
     const h = heroDe(personas);
     const base = Math.max(h.tot, sum(h.seg, (s) => s[1])) || 1;
     const mx = Math.max(1, ...h.metodos.map((x) => x[1]));
-    const [mes, anio] = titulo.split(' ');
     return (
-        <header className="hero aura">
-            <Humo tam="big" />
-            <div className="hgrid">
-                <div>
-                    <h1>{mes}{anio && <span>{anio}</span>}</h1>
-                    <div className="mchips">
-                        {h.metodos.map(([m, v, n]) => (
-                            <div key={m} className="mc" style={{ '--c': MET[m][1] }}>
-                                <span>Falta por {MET[m][0]}</span><b>{money(v)}</b>
-                                <small>{n} {n === 1 ? 'persona' : 'personas'}</small>
-                                <i><em style={{ width: `${(v / mx) * 100}%` }} /></i>
-                            </div>
-                        ))}
+        <header className="hero hero-c aura">
+            <Humo tam="mid" />
+            <div className="hc-tot">
+                <div className="l">Total del período</div>
+                <div className="n"><Numero valor={h.tot} dec={2} /></div>
+                <div className="stbar">{h.seg.map(([l, v, c]) => <i key={l} title={`${l} ${money(v)}`} style={{ width: `${(v / base) * 100}%`, background: c }} />)}</div>
+            </div>
+            <div className="hc-tiles">
+                {h.seg.map(([l, v, c]) => <div key={l} className="pill" style={{ '--c': c }}><span>{l}</span><b>{money(v)}</b></div>)}
+                {h.metodos.map(([m, v, n]) => (
+                    <div key={m} className="mc" style={{ '--c': MET[m][1] }} title={`${n} ${n === 1 ? 'persona' : 'personas'}`}>
+                        <span>Falta por {MET[m][0]}</span><b>{money(v)}</b>
+                        <i><em style={{ width: `${(v / mx) * 100}%` }} /></i>
                     </div>
-                </div>
-                <div className="tot">
-                    <div className="l">Total del período</div>
-                    <div className="n"><Numero valor={h.tot} dec={2} /></div>
-                    <div className="stbar">{h.seg.map(([l, v, c]) => <i key={l} style={{ width: `${(v / base) * 100}%`, background: c }} />)}</div>
-                    <div className="pills">
-                        {h.seg.map(([l, v, c]) => <div key={l} className="pill" style={{ '--c': c }}><span>{l}</span><b>{money(v)}</b></div>)}
-                    </div>
-                </div>
+                ))}
             </div>
         </header>
     );
@@ -120,7 +113,7 @@ const Hero = ({ personas, titulo }) => {
 
 const APagar = ({ app, titulo, personas, abierto, setAbierto }) => (
     <>
-        <Hero personas={personas} titulo={titulo} />
+        <Hero personas={personas} />
         <section className="card">
             <div className="head"><div><div className="eyebrow">Pagos del período</div><h2>Quién cobra y cuánto</h2></div></div>
             <div className="areas">
