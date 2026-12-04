@@ -42,6 +42,7 @@ import {
   ventaDirecta, anterior, elegida, fechaCorta, RAICES, revisionVenta, normalizar, PREGUNTAS, faltantesDe,
   faltaDelCampo,
 } from '../arbolResultado';
+import { decisorDeRespuestas } from '../../../utils/decisorFormulario';
 
 // Cascada de entrada: las respuestas no aparecen todas de golpe, entran de arriba a abajo. El
 // retardo es corto a proposito (30 ms): el closer reporta llamadas todo el dia y una animacion
@@ -231,6 +232,9 @@ export default function TabResultado({
       momentum: ficha?.identidad?.momentum || null,
       // Cualquier Momentum es un alumno: no se pregunta por el decisor (ADR-W276).
       esMomentum: !!ficha?.identidad?.es_momentum,
+      // Lo que dijo el formulario sobre quién decide: si decía que decide solo y el closer marca «sin
+      // decisor», se pregunta qué pasó (04/12/2026).
+      decisorFormulario: decisorDeRespuestas(ficha?.formulario?.respuestas),
     };
   }, [ficha, venta.estado, venta.cargando, seguimientoPedido, modoElegido]);
 

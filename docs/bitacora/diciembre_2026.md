@@ -163,3 +163,11 @@
 
 ### 04/12/2026 · Confirmar: la tarjeta marcaba «No decisor» a todos
 - La pregunta del formulario es «¿Necesitás apoyo de alguien…?». «No, depende 100% de mí» caía en el «no» suelto y salía «No decisor», igual que «Sí, necesito el apoyo de mis padres/pareja»: todos los leads aparecían como no decisores. Ahora lo de decidir solo se mira primero, y un «no» o «sí» pelado contesta si necesita apoyo ([propiedades.js](../../frontend/src/pages/closer/confirmar/propiedades.js)). Los puntos del segmento ya lo leían bien.
+
+### 04/12/2026 · Decisor: formulario contra llamada (ADR-W337)
+- Resultado: si el closer marca «No, sin decisor» y el formulario decía que decide solo, pregunta qué fue (Objeción, Situación real u Otro) con comentario ([arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js), [decisor_contradice.py](../../app/services/decisor_contradice.py)).
+- Analizar › Por qué compran: bloque «Decía que decide solo» con el reparto y los comentarios ([PorQueCompran.jsx](../../frontend/src/pages/comercial/components/PorQueCompran.jsx)).
+- La lectura del decisor del formulario pasó a [decisorFormulario.js](../../frontend/src/utils/decisorFormulario.js): la usan la tarjeta de Confirmar y Resultado.
+
+### 04/12/2026 · Ficha › Formulario más fácil de leer
+- Cada pregunta con un rótulo corto (Examen, Etapa, Duración trabajo, Motivación, Principal problema, Presupuesto, Decisor, Correo); la pregunta entera queda en el tooltip. Las respuestas quedan alineadas aunque la fila no tenga puntos. El segmento se muestra como «Segmento A» con su color y los puntos, en vez de la regla de la suma ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx)).

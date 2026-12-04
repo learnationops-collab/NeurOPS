@@ -2994,3 +2994,10 @@
 - **Decisión:** «Agendar 2ª llamada» va primera en «Se presentó la oferta pero no se cerró. ¿Siguiente acción?» (no en Momentum). Lleva al mismo formulario (fecha, hora, qué falta cubrir) y guarda igual que la 2ª llamada sin oferta: vuelve a Por confirmar y la reagenda viaja como `segunda_llamada`. La objeción sigue siendo obligatoria antes.
 - **Qué se pierde:** nada: las otras dos opciones siguen.
 - **Consecuencias:** sin migración ni cambios de backend.
+
+## ADR-W337 · Formulario dice «decide solo», la llamada dice «sin decisor»: qué fue
+- **Fecha:** 2026-12-04 · **Subsistema:** Ficha › Resultado (`arbolResultado.preguntas.js`, `.payload.js`), backend (`app/services/decisor_contradice.py`, `ficha_acciones_service`), Analizar › Por qué compran (`comercial_por_que.py`, `PorQueCompran.jsx`) · **Estado:** implementada
+- **Contexto:** pedido de Mario: hay leads que en el formulario ponen «No, depende 100% de mí» y en la llamada no está el decisor. No se sabía si era una objeción para no comprar o una situación real, ni cuántos eran.
+- **Decisión:** si el closer marca «No, sin decisor» y el formulario decía que decide solo (`utils/decisorFormulario.js`, la misma lectura que la tarjeta de Confirmar), la pregunta siguiente es «En el formulario dijo que decide solo. ¿Qué fue?»: Objeción, Situación real u Otro, con comentario (obligatorio en Otro). Se guarda como `lead_event_logs` `decisor_contradice` (con la respuesta del formulario en el `payload`), también en una venta. Analizar › Por qué compran suma «Decía que decide solo»: cuántas de las llamadas con show up del período lo marcaron y el reparto por tipo, con los comentarios.
+- **Qué se pierde:** los reportes anteriores no tienen esta respuesta: el bloque cuenta desde hoy. Si el formulario no se entiende (ni «sí» ni «no»), no se pregunta.
+- **Consecuencias:** sin migración. La clave `decisor_contradice` solo viaja cuando hay contradicción: el contrato del reporte sin venta no cambia.

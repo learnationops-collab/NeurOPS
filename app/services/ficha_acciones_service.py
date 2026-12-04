@@ -428,7 +428,7 @@ def _resultado_del_arbol(appt, datos, usuario):
     despues el descarte y al final los referidos, la objecion de un «No cerró» (con su nota en
     Comunicacion, ver `objeciones_service`) y las respuestas crudas a la bitacora.
     """
-    from app.services import motivo_estado_service, motivos_no_cierre, objeciones_service
+    from app.services import decisor_contradice, motivo_estado_service, motivos_no_cierre, objeciones_service
 
     # Lo que el closer marcó a mano pide su motivo (ADR-W066): la rama que eligió dice el estado.
     estado_marcado = ESTADO_DEL_ARBOL.get(datos.get('resultado'))
@@ -439,6 +439,10 @@ def _resultado_del_arbol(appt, datos, usuario):
         motivo = motivos_no_cierre.motivo_valido(datos.get('motivo_no_cierre'))
     except motivos_no_cierre.MotivoInvalido as e:
         raise ErrorDeAccion(str(e), 'motivo_no_cierre') from None
+    try:
+        contradice = decisor_contradice.valida(datos.get('decisor_contradice'))
+    except decisor_contradice.ContradiccionInvalida as e:
+        raise ErrorDeAccion(str(e), 'decisor_contradice') from None
     # Descartar no pisa el destino de la llamada (ADR-W109, W113): un no show, un show up que no cerró o
     # una cancelación siguen contando como tales. Antes quedaban 'Lead Perdido' y salían del show up.
     destino = (DESTINO_AL_DESCARTAR.get(datos.get('resultado'))
@@ -483,6 +487,8 @@ def _resultado_del_arbol(appt, datos, usuario):
         objeciones_service.registrar_objecion(appt, usuario, objecion)
     if motivo:
         motivos_no_cierre.registrar_motivo(appt, usuario, motivo)
+    if contradice:
+        decisor_contradice.registrar(appt, usuario, contradice)
     _guardar_respuestas_del_arbol(appt, datos.get('respuestas'), usuario)
     db.session.commit()
     if nuevo_inicio and not segunda:
@@ -817,6 +823,12 @@ def _venta_del_arbol(appt, datos, usuario):
                                      lambda: _crear_referidos(appt, usuario, datos.get('referidos'),
                                                               f'Referido por {quien}'))
 
+    if datos.get('decisor_contradice'):
+        from app.services import decisor_contradice
+
+        _despues_de_la_venta(avisos, 'No se guardó qué pasó con el decisor',
+                             lambda: decisor_contradice.registrar(
+                                 appt, usuario, decisor_contradice.valida(datos['decisor_contradice'])))
     _despues_de_la_venta(avisos, 'No se guardaron las respuestas del reporte en la bitácora',
                          lambda: _guardar_respuestas_del_arbol(appt, datos.get('respuestas'),
                                                                usuario))

@@ -16,7 +16,7 @@ import {
   esVenta, esNueva, esCompleto, esCuota, esRenovacionOUpsell, pagadoAntes, saldoPrevio, quedaSaldo, armaPlan,
   cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta, fechaCorta,
 } from './arbolResultado.venta';
-import { PAGA_DESPUES, vaASegunda } from './arbolResultado.preguntas';
+import { PAGA_DESPUES, vaASegunda, decisorContradice } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
@@ -328,6 +328,7 @@ function payloadVenta(r, contexto) {
       seguimiento_realizado: false,
     } : null,
     agenda: { with_decision_maker: r.with_decision_maker ?? null, offer_presented: r.offer_presented ?? null },
+    ...(bloqueDecisorContra(r, contexto) ? { decisor_contradice: bloqueDecisorContra(r, contexto) } : {}),
     // No sale de la llamada de esta agenda: el backend no la marca como la agenda de la venta.
     ...(r.venta_directa === true ? { venta_directa: true } : {}),
     // Cuota de un plan que ya existía: se marca pagada en vez de recrear el cronograma (eso
@@ -357,6 +358,16 @@ function motivoNoCierre(r) {
     return { texto: texto(r.motivo_sin_oferta), oferta_presentada: false };
   }
   return null;
+}
+
+// Qué pasó con el decisor cuando el formulario decía que decide solo (`decisor_contradice` en el backend).
+function bloqueDecisorContra(r, contexto) {
+  if (!decisorContradice(r, contexto) || !r.decisor_contra) return null;
+  return {
+    tipo: r.decisor_contra,
+    comentario: String(r.decisor_contra_texto || '').trim() || null,
+    formulario: contexto.decisorFormulario?.texto || null,
+  };
 }
 
 /**
@@ -389,6 +400,8 @@ export function construirPayload(respuestas = {}, contexto = {}) {
       referidos: bloqueReferidos(r),
       momentum: bloqueMomentum(r, contexto),
       // Momentum · Cortar acceso (ADR-W276): el backend lo hace vencer hoy después de guardar el reporte.
+      // Solo si hubo contradicción: sin ella la clave no viaja (el contrato con el backend no cambia).
+      ...(bloqueDecisorContra(r, contexto) ? { decisor_contradice: bloqueDecisorContra(r, contexto) } : {}),
       cortar_acceso: [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar')
         ? { motivo: String(r.motivo_corte || '').trim() } : null,
       respuestas: r,

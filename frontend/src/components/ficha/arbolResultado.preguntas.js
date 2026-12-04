@@ -113,6 +113,10 @@ const vaASeguimiento = (r) => [r.nocierre_next, r.nopres_next, r.noshow_next, r.
 // La 2ª llamada sale de «No se presentó la oferta» y también de «Se presentó y no cerró»: muchas
 // veces no cierra porque no decide solo y hay que volver a hablar con el decisor (Mario, 03/12/2026).
 export const vaASegunda = (r) => r.nopres_next === 'segunda' || r.nocierre_next === 'segunda';
+// El formulario dijo que decide solo y el closer marcó «No, sin decisor».
+export const DECISOR_CONTRA = ['objecion', 'real', 'otro'];
+export const decisorContradice = (r, c = {}) => r.res === 'asistio' && r.with_decision_maker === false
+  && c.decisorFormulario?.solo === true;
 export const vaACortar = (r) => [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar');
 const esMomentum = (c) => !!(c.momentum || c.esMomentum);
 const CORTAR = { valor: 'cortar', label: 'Cortar acceso', sub: 'Le vence hoy', tono: 'error' };
@@ -223,6 +227,23 @@ export const PREGUNTAS = [
     enunciado: '¿Estuvo el decisor?',
     opciones: [{ ...si, label: 'Sí, con decisor' }, { ...no, label: 'No, sin decisor' }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'asistio' && !esMomentum(c),
+  },
+  { // Pedido de Mario (04/12/2026): el formulario dijo que decide solo y en la llamada no estuvo el
+    // decisor. Va a `decisor_contradice` en el backend y a Analizar › Por qué compran.
+    clave: 'decisor_contra', hito: 'resultado', tipo: 'formulario',
+    enunciado: 'En el formulario dijo que decide solo. ¿Qué fue?',
+    ayuda: (r, c) => `Respondió: «${c.decisorFormulario?.texto || ''}».`,
+    campos: (r) => [
+      {
+        campo: 'decisor_contra', label: 'Qué fue', tipo: 'opcion', requerido: true, opciones: DECISOR_CONTRA,
+        etiquetas: { objecion: 'Objeción', real: 'Situación real', otro: 'Otro' },
+      },
+      {
+        campo: 'decisor_contra_texto', label: r.decisor_contra === 'otro' ? 'Contá qué pasó' : 'Comentario (opcional)',
+        tipo: 'parrafo', requerido: r.decisor_contra === 'otro',
+      },
+    ],
+    cuando: decisorContradice,
   },
   { // ← pres (2600): offer_presented
     clave: 'oferta', hito: 'cierre', campo: 'offer_presented', tipo: 'opciones',
