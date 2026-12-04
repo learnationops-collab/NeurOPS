@@ -116,3 +116,13 @@
 .fz-acc-duenio b{font-weight:700}
 .fz-acc-duenio small{font-size:12px;font-weight:500;color:var(--warning, #D9A441)}
 .dc-shell .fz-dl-cliente small.fz-dl-closer b{font-size:inherit;font-weight:700;color:var(--ui-text)}
+
+/* Lista (04/12/2026): aire entre el núcleo y la lista, y los filtros (varios a la vez) al lado del buscador. */
+.dc-shell .fz-dif-lista{margin-top:28px}
+.dc-shell .fz-dif-filtros{display:flex;align-items:center;gap:12px;margin-bottom:var(--s4, 16px);flex-wrap:wrap}
+.dc-shell .fz-dif-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.dc-shell .fz-dif-chips .ui-chip{height:30px;padding:0 12px}
+.dc-shell .fz-dif-chips .ui-chip[aria-pressed="false"]{--c:var(--ui-muted);background:none;opacity:.8}
+.dc-shell .fz-dif-chips .ui-chip[aria-pressed="false"]:hover{opacity:1}
+.dc-shell .fz-dif-sep{width:1px;height:20px;background:var(--line, rgba(255,255,255,.12));margin:0 4px}
+.dc-shell .fz-dif-filtros .fz-dif-busca{flex:0 1 240px;margin-left:auto}

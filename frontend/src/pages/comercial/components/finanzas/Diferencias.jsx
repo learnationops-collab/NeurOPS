@@ -4,7 +4,7 @@ import { Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import FichaLeadModal from '../../../../components/ficha/FichaLeadModal';
 import { EsqueletoTablero } from '../Shared';
-import { Select } from '../../../../components/standard';
+import { Chip } from '../../../../components/standard';
 import Tip from '../Tip';
 import { esFresco, guardarCache, leerCache } from '../../../../services/cacheDeVistas';
 import * as apiFz from './finanzasApi';
@@ -27,10 +27,15 @@ export { ESTADOS, TIPOS, UMBRAL_CHICA, pasaFiltro, resumenDeCarga, tipoDe } from
  * parecido, mismo monto). Un solo botón, «Accionar», abre la fila con las decisiones; al resolver pasa a
  * la siguiente pendiente. Los CSV subidos se ven desde Procesadores («Ver CSV»).
  */
+const PENDIENTES = ['sin_reportar', 'sin_ingreso', 'grande', 'chica'];
+const TIPOS_FILTRO = [...PENDIENTES, 'coincide', 'revisadas'];
+const TONO_FILTRO = { sin_reportar: 'info', sin_ingreso: 'error', grande: 'error', chica: 'warning', coincide: 'success', revisadas: 'text-muted' };
+
 const Diferencias = ({ periodo }) => {
     const claveCache = `finanzas:diferencias:${periodo.desde}|${periodo.hasta}`;
     const [datos, setDatos] = useState(() => leerCache(claveCache)?.datos ?? null);
-    const [filtro, setFiltro] = useState('pendientes');
+    // Varios filtros a la vez (Mario, 04/12/2026): cada tipo se prende y se apaga; ninguno = todas.
+    const [filtros, setFiltros] = useState(PENDIENTES);
     const [buscar, setBuscar] = useState('');
     const [accionando, setAccionando] = useState(null); // clave de la fila abierta en «Accionar»
     const [ficha, setFicha] = useState(null);           // {clientId, seccion, personUuid}
@@ -59,8 +64,10 @@ const Diferencias = ({ periodo }) => {
 
     const filas = datos?.filas || [];
     const texto = normal(buscar);
-    const visibles = useMemo(() => filas.filter((f) => pasaFiltro(f, filtro) && (!texto || textoDeFila(f).includes(texto))),
-        [filas, filtro, texto]);
+    const visibles = useMemo(() => filas.filter((f) => (!filtros.length || filtros.some((k) => pasaFiltro(f, k)))
+        && (!texto || textoDeFila(f).includes(texto))), [filas, filtros, texto]);
+    const soloPendientes = filtros.length === PENDIENTES.length && PENDIENTES.every((k) => filtros.includes(k));
+    const alternar = (k) => setFiltros((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
 
     const subir = async (archivos, elegida = null) => {
         setSubiendo(true);
@@ -122,7 +129,9 @@ const Diferencias = ({ periodo }) => {
     if (!datos) return <EsqueletoTablero rotulo="Cargando las diferencias…" />;
 
     const conCsv = Object.values(datos.pasarelas).some((p) => p.con_csv);
-    const opcionesFiltro = FILTROS.map((f) => ({ ...f, cuenta: filas.filter((x) => pasaFiltro(x, f.key)).length }));
+    const cuenta = (k) => filas.filter((x) => pasaFiltro(x, k)).length;
+    const titulo = soloPendientes ? 'Pendientes' : !filtros.length ? 'Todas'
+        : filtros.length === 1 ? FILTROS.find((f) => f.key === filtros[0])?.label : 'Filtradas';
     const abierta = accionando && filas.find((f) => f.clave === accionando);
     const posicion = abierta && visibles.includes(abierta)
         ? { n: visibles.indexOf(abierta) + 1, total: visibles.length } : null;
@@ -131,29 +140,41 @@ const Diferencias = ({ periodo }) => {
     if (!filas.length) vacio = 'No hay ventas por Stripe o Hotmart ni cobros en este mes.';
     else if (!visibles.length) {
         vacio = texto ? `Nada coincide con «${buscar.trim()}».`
-            : filtro === 'pendientes' ? 'Nada pendiente: equipo y bancos cierran.' : 'Nada en este filtro.';
+            : soloPendientes ? 'Nada pendiente: equipo y bancos cierran.' : 'Nada en este filtro.';
     }
 
     return (
         <>
             <NucleoDiferencias nucleo={datos.kpis.nucleo} />
 
-            <section className="panel">
+            <section className="panel fz-dif-lista">
                 <div className="fz-dif-barra">
-                    <h2 className="t-h3">{FILTROS.find((f) => f.key === filtro)?.label}<span className="fz-dif-n">{visibles.length}</span></h2>
+                    <h2 className="t-h3">{titulo}<span className="fz-dif-n">{visibles.length}</span></h2>
                     <Tip texto={REGLA} titulo="Cómo se cruzan" />
-                    {conCsv && (
-                        <div className="fz-dif-barra-der">
-                            <Select size="sm" label="Filtro" value={filtro} onChange={setFiltro}
-                                options={opcionesFiltro.map((f) => ({ value: f.key, label: `${f.label} · ${f.cuenta}` }))} />
-                            <label className="busca busca--sm fz-dif-busca">
-                                <Search aria-hidden="true" />
-                                <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                                    placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
-                            </label>
-                        </div>
-                    )}
                 </div>
+                {conCsv && (
+                    <div className="fz-dif-filtros">
+                        <div className="fz-dif-chips" role="group" aria-label="Filtros">
+                            <Chip as="button" subtle color="var(--ui-brand)" aria-pressed={soloPendientes} onClick={() => setFiltros(PENDIENTES)}>
+                                Pendientes · {cuenta('pendientes')}
+                            </Chip>
+                            <Chip as="button" subtle aria-pressed={!filtros.length} onClick={() => setFiltros([])}>Todas · {filas.length}</Chip>
+                            <i className="fz-dif-sep" aria-hidden="true" />
+                            {TIPOS_FILTRO.map((k) => {
+                                const f = FILTROS.find((x) => x.key === k);
+                                return (
+                                    <Chip key={k} as="button" subtle color={`var(--${TONO_FILTRO[k]})`} aria-pressed={filtros.includes(k)}
+                                        onClick={() => alternar(k)}>{f.label} · {cuenta(k)}</Chip>
+                                );
+                            })}
+                        </div>
+                        <label className="busca busca--sm fz-dif-busca">
+                            <Search aria-hidden="true" />
+                            <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
+                                placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
+                        </label>
+                    </div>
+                )}
                 <ElegirPasarela archivos={porElegir} onElegir={(archivo, clave) => subir([archivo], clave)}
                     onDescartar={(archivo) => setPorElegir((lista) => lista.filter((a) => a !== archivo))} />
                 {!conCsv ? <ZonaDeCarga onArchivos={(a) => subir(a)} subiendo={subiendo} /> : (

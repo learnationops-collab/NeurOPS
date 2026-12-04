@@ -302,3 +302,7 @@
 ### 04/12/2026 · Los avisos de Discord también al chat de la Academia (ADR-W357)
 - Agendas, no califica, abandonos, llamadas del día, ventas, resultados y reportes llegan como tarjetas a los canales de Ventas del chat de la Academia, con Discord o sin él ([academia.py](../../app/services/discord_avisos/academia.py), [envio.py](../../app/services/discord_avisos/envio.py)). Va con la app del equipo con modo Chat (Academia ADR-261).
 - Entra al repo el mockup de la app ([docs/mockups/app-learnation/](../mockups/app-learnation/index.html)).
+
+### 04/12/2026 · Diferencias: tomar un lado y filtros combinables
+- Con montos distintos, Accionar ofrece «Tomar el de bancos» (corrige lo reportado) y «Tomar el de equipo» (queda lo reportado y la fila, revisada con la nota), cada uno con su monto ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+- La lista de Diferencias tiene más aire debajo del núcleo y los filtros son chips que se combinan (Pendientes, Todas y cada tipo con su cuenta), al lado del buscador ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
