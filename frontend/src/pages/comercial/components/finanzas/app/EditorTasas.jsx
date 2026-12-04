@@ -180,7 +180,8 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                     {ps.map(([, p]) => (
                         <div key={p.clave} className="tas-fila">
                             <b>{p.nombre}</b>
-                            <small>de lo que cobra</small>
+                            {/* Marlon (Mario, 04/12/2026): sus ventas van al 10% de closer; el 5% es solo de los otros. */}
+                            <small>{g === 'director' ? 'de lo que cobran los otros closers' : 'de lo que cobra'}</small>
                             <Paso v={+tasas[g][p.clave] || 0} etiqueta={`${p.nombre} ${rol}`} onCambiar={(v) => ponerVenta(g, p.clave, v)}
                                 clases={clases(+tasas[g][p.clave] || 0, +ok[g][p.clave] || 0, fabrica?.[g]?.[p.clave], false)} />
                         </div>
