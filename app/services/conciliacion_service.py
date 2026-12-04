@@ -89,8 +89,12 @@ def guardar_carga(leido, archivo, usuario):
     """Guarda lo leído de un CSV (`conciliacion_csv.leer`) sin duplicar: una fila cuya clave natural
     ya está (de otra carga o repetida en el mismo archivo) se cuenta como repetida y no se guarda.
 
-    Devuelve el resumen {carga, pasarela, archivo, filas, nuevas, repetidas, omitidas}. Si no entró
-    ninguna fila nueva no queda una carga vacía en la lista: `carga` es None.
+    Una fila que ya estaba con OTRO bruto (el mismo cobro: pasarela, hora, persona y neto) se corrige en
+    su lugar y se cuenta en `corregidas`: el export de Hotmart en moneda local se leía con el bruto en
+    pesos (ADR-W345), y volver a subirlo tiene que arreglarlo, no duplicarlo.
+
+    Devuelve el resumen {carga, pasarela, archivo, filas, nuevas, repetidas, corregidas, omitidas}. Si no
+    entró ninguna fila nueva no queda una carga vacía en la lista: `carga` es None.
     """
     filas = leido['filas']
     claves = [f['clave'][:400] for f in filas]
@@ -99,7 +103,7 @@ def guardar_carga(leido, archivo, usuario):
         vistas.update(c for (c,) in db.session.query(ConciliacionMovimiento.clave)
                       .filter(ConciliacionMovimiento.clave.in_(trozo)))
     resumen = {'pasarela': leido['pasarela'], 'archivo': archivo, 'filas': len(filas), 'nuevas': 0,
-               'repetidas': 0, 'omitidas': len(leido['omitidas']), 'detalle_omitidas': leido['omitidas'][:20]}
+               'repetidas': 0, 'corregidas': 0, 'omitidas': len(leido['omitidas']), 'detalle_omitidas': leido['omitidas'][:20]}
     carga = ConciliacionCarga(pasarela=leido['pasarela'], archivo=(archivo or '')[:255] or None,
                               filas=len(filas), omitidas=len(leido['omitidas']),
                               subido_por_id=getattr(usuario, 'id', None), subido_at=datetime.utcnow())
@@ -110,6 +114,12 @@ def guardar_carga(leido, archivo, usuario):
             resumen['repetidas'] += 1
             continue
         vistas.add(clave)
+        previo = _mismo_cobro(leido['pasarela'], fila)
+        if previo is not None:
+            previo.bruto, previo.comision, previo.neto = fila['bruto'], fila['comision'], fila['neto']
+            previo.bruto_desconocido, previo.clave = fila['bruto_desconocido'], clave
+            resumen['corregidas'] += 1
+            continue
         db.session.add(ConciliacionMovimiento(
             person=_persona_del_cobro(fila),
             carga_id=carga.id, pasarela=leido['pasarela'], fecha=fila['fecha'],
@@ -118,11 +128,31 @@ def guardar_carga(leido, archivo, usuario):
             bruto_desconocido=fila['bruto_desconocido'], nota=fila['nota'], clave=clave))
         resumen['nuevas'] += 1
     if not resumen['nuevas']:
-        db.session.rollback()
+        if resumen['corregidas']:
+            db.session.delete(carga)
+            db.session.commit()
+        else:
+            db.session.rollback()
         return {**resumen, 'carga': None}
     carga.nuevas, carga.repetidas = resumen['nuevas'], resumen['repetidas']
     db.session.commit()
     return {**resumen, 'carga': carga.id}
+
+
+def _mismo_cobro(pasarela, fila):
+    """El cobro ya guardado que es esta fila con otro bruto: misma pasarela, hora, persona y neto."""
+    if fila.get('neto') is None:
+        return None
+    consulta = ConciliacionMovimiento.query.filter(
+        ConciliacionMovimiento.pasarela == pasarela, ConciliacionMovimiento.fecha == fila['fecha'],
+        ConciliacionMovimiento.neto.between(fila['neto'] - CENTAVO, fila['neto'] + CENTAVO))
+    if fila.get('email'):
+        consulta = consulta.filter(ConciliacionMovimiento.email == fila['email'])
+    elif fila.get('nombre'):
+        consulta = consulta.filter(ConciliacionMovimiento.nombre == fila['nombre'][:255])
+    else:
+        return None
+    return consulta.first()
 
 
 def borrar_carga(carga_id):
@@ -146,7 +176,8 @@ def _cargas(inicio, fin):
                       .filter(ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin)
                       .group_by(ConciliacionMovimiento.carga_id).all())
     lista = []
-    for carga in ConciliacionCarga.query.order_by(ConciliacionCarga.subido_at.desc(), ConciliacionCarga.id.desc()):
+    for carga in (ConciliacionCarga.query.filter(ConciliacionCarga.pasarela.in_(list(PASARELAS)))
+                  .order_by(ConciliacionCarga.subido_at.desc(), ConciliacionCarga.id.desc())):
         desde, hasta, n = datos.get(carga.id, (None, None, 0))
         lista.append({
             'id': carga.id, 'pasarela': carga.pasarela, 'archivo': carga.archivo, 'filas': carga.filas,
@@ -293,8 +324,10 @@ def _correos_de_personas(uuids):
 
 def _movimientos(inicio, fin):
     """Los cobros de los CSV entre dos instantes, con el cliente del sistema que tiene su correo."""
+    # Solo los de las pasarelas: un pago cargado a mano (transferencia, Procesadores) no se concilia.
     movs = ConciliacionMovimiento.query.filter(
-        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin).all()
+        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin,
+        ConciliacionMovimiento.pasarela.in_(list(PASARELAS))).all()
     correos = sorted({m.email for m in movs if m.email})
     clientes = {}
     for trozo in _trozos(correos):

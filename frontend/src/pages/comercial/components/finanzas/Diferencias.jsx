@@ -111,9 +111,11 @@ const esTransferencia = (medio) => normal(medio).includes('transfer');
 /** Lo que dice el toast de un CSV subido. */
 export const resumenDeCarga = (r) => {
     const nombre = r.archivo || 'El archivo';
+    if (!r.nuevas && r.corregidas) return `${nombre}: ${r.corregidas} ${r.corregidas === 1 ? 'cobro corregido' : 'cobros corregidos'}`;
     if (!r.nuevas) return `${nombre}: ya estaba subido (${nCobros(r.repetidas)} repetidos)`;
     return [`${nombre}: ${r.nuevas} ${r.nuevas === 1 ? 'cobro nuevo' : 'cobros nuevos'} de ${PASARELAS[r.pasarela]}`,
         r.repetidas ? `${r.repetidas} ya estaban` : null,
+        r.corregidas ? `${r.corregidas} ${r.corregidas === 1 ? 'corregido' : 'corregidos'}` : null,
         r.omitidas ? `${r.omitidas} ${r.omitidas === 1 ? 'fila omitida' : 'filas omitidas'}` : null,
         // El cierre de mes de la verificación de pagos (ADR-W106).
         r.verificacion?.verificados ? `${r.verificacion.verificados} pagos verificados` : null,

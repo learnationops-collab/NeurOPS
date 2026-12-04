@@ -19,11 +19,13 @@ import './finanzasApp.css';
  */
 export const SECCIONES_FINANZAS = [
     { id: 'dashboard', label: 'Dashboard', Icono: BarChart3 },
+    // «Conciliación» (04/12/2026, Mario): los cobros de Stripe, Hotmart y transferencias. El id sigue
+    // siendo 'procesadores' para no romper los links ni el dock guardado.
+    { id: 'procesadores', label: 'Conciliación', Icono: CreditCard },
     { id: 'payroll', label: 'Payroll', Icono: Banknote },
     { id: 'comisiones', label: 'Comisiones', Icono: Percent },
     { id: 'diferencias', label: 'Diferencias', Icono: GitCompareArrows },
     { id: 'profit', label: 'Profit', Icono: TrendingUp },
-    { id: 'procesadores', label: 'Procesadores', Icono: CreditCard },
 ];
 export const SECCION_REGISTROS = { id: 'registros', label: 'Registros', Icono: BookOpen };
 export const IDS_FINANZAS = SECCIONES_FINANZAS.map((s) => s.id);

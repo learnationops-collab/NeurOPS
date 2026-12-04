@@ -104,3 +104,6 @@ export const guardarLiquidez = (mes, foto) => api.put('/public/finance/liquidez'
 // Procesadores (04/12/2026): cada cobro de los CSV de Stripe y Hotmart del período, por fecha
 // ({cobros: [{id, fecha, pasarela, nombre, email, bruto, comision, neto, bruto_desconocido}], pasarelas}).
 export const getProcesadores = (periodo) => api.get('/public/finance/procesadores', { params: delPeriodo(periodo) }).then(datos);
+// Un pago cargado a mano (una transferencia): {fecha, nombre, email?, monto, medio?, nota?}; y borrarlo.
+export const crearPagoManual = (pago) => api.post('/public/finance/procesadores/manual', pago).then(datos);
+export const borrarPagoManual = (id) => api.delete(`/public/finance/procesadores/manual/${id}`).then(datos);

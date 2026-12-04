@@ -15,7 +15,7 @@ const VistaComisiones = ({ app, titulo, mes }) => {
     const color = (p) => (p.a === 'ventas' ? 'var(--mag)' : 'var(--neu)');
     return (
         <>
-            <Titulo num="02" texto="Comisiones" chip={money(sum(conCom, (p) => p.com))} />
+            <Titulo num="03" texto="Comisiones" chip={money(sum(conCom, (p) => p.com))} />
             {!app.personas ? <section className="card"><div className="vacio">Cargando…</div></section> : (
                 <section className="card">
                     <div className="head"><div><div className="eyebrow">Del período</div><h2>Quién cobra comisión</h2></div></div>

@@ -38,21 +38,6 @@ def conciliacion_del_periodo():
                     'opciones': {'medios': list(MEDIOS_PAGO_VENTA), 'transferido_a': opciones()}}), 200
 
 
-@bp.route('/public/finance/procesadores', methods=['GET'])
-@login_required
-@finance_admin_required
-def cobros_de_procesadores():
-    """Los cobros de Stripe y Hotmart del período (`month`, o `start_date`/`end_date`), por fecha:
-    {cobros: [{id, fecha, pasarela, nombre, email, bruto, comision, neto, bruto_desconocido}], pasarelas}."""
-    from app.services.procesadores_service import cobros_del_periodo
-
-    periodo, error = _periodo_de_la_consulta()
-    if error:
-        return error
-    return jsonify({'cobros': cobros_del_periodo(periodo['desde'], periodo['hasta']),
-                    'pasarelas': lector.PASARELAS, 'mes': periodo['mes']}), 200
-
-
 @bp.route('/public/finance/conciliacion/cargas', methods=['POST'])
 @login_required
 @finance_admin_required

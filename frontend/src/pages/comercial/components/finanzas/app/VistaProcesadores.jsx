@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Chip, Skeleton, SkeletonPanel } from '../../../../../components/standard';
+import { Plus, Trash2 } from 'lucide-react';
+import { Button, Chip, ConfirmDelete, IconButton, Modal, Skeleton, SkeletonPanel } from '../../../../../components/standard';
 import ListaConfigurable from '../../../../../components/listas/ListaConfigurable';
 import { SubirCsv } from '../Cobros';
 import * as apiFz from '../finanzasApi';
 import { money, pctDe, sum } from './modelo';
 import { Apilada, Humo, Numero, Titulo } from './piezas';
+import PagoManual from './PagoManual';
 
 /**
  * Procesadores (04/12/2026): cada cobro que entró por Stripe y Hotmart en el período, del más viejo al
@@ -17,12 +19,13 @@ import { Apilada, Humo, Numero, Titulo } from './piezas';
 const PLATAFORMAS = {
     stripe: { label: 'Stripe', color: 'var(--blue)' },
     hotmart: { label: 'Hotmart', color: 'var(--amb)' },
+    transferencia: { label: 'Transferencia', color: 'var(--ok)' },
 };
 const plataforma = (f) => PLATAFORMAS[f.pasarela]?.label || f.pasarela;
 const fechaHora = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} · ${iso.slice(11, 16)}`;
 const nCobros = (n) => `${n} ${n === 1 ? 'cobro' : 'cobros'}`;
 
-const COLUMNAS = [
+const columnasDe = (onBorrar) => [
     { key: 'fecha', header: 'Fecha', width: '120px', valor: (f) => f.fecha, render: (f) => <span className="mut">{fechaHora(f.fecha)}</span> },
     { key: 'nombre', header: 'Nombre', width: 'minmax(170px,1.3fr)', valor: (f) => f.nombre || '',
         render: (f) => <b className="trunc">{f.nombre || 'Sin nombre'}</b> },
@@ -40,6 +43,11 @@ const COLUMNAS = [
             const com = sum(filas, (f) => f.comision);
             return { texto: money(-com), tipo: `${pctDe(com, com + sum(filas, (f) => f.neto))}%` };
         } },
+    { key: 'borrar', header: '', width: '44px', ordenable: false, valor: () => null,
+        render: (f) => (f.manual ? (
+            <IconButton size="xs" danger label="Borrar pago manual" icon={<Trash2 />}
+                onClick={(e) => { e.stopPropagation(); onBorrar(f); }} />
+        ) : null) },
 ];
 const FACETAS = [{ key: 'plataforma', label: 'Plataforma', de: plataforma }];
 const AGRUPABLES = [
@@ -79,11 +87,24 @@ const VistaProcesadores = ({ periodo }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clave]);
     useEffect(() => { setDatos(null); cargar(); }, [cargar]);
-    const columnas = useMemo(() => COLUMNAS, []);
+    const [agregando, setAgregando] = useState(false);
+    const [borrando, setBorrando] = useState(null);
+    const columnas = useMemo(() => columnasDe(setBorrando), []);
+    const borrar = async () => {
+        const f = borrando;
+        setBorrando(null);
+        try {
+            await apiFz.borrarPagoManual(f.id);
+            toast.success('Pago borrado');
+            cargar();
+        } catch (e) {
+            toast.error(e?.response?.data?.error || 'No se pudo borrar el pago');
+        }
+    };
 
     return (
         <>
-            <Titulo num="05" texto="Procesadores" />
+            <Titulo num="01" texto="Conciliación" />
             {datos == null ? (
                 <Skeleton label="Cargando los cobros de Stripe y Hotmart…"><SkeletonPanel className="card" rows={8} rowHeight={44} /></Skeleton>
             ) : (
@@ -96,9 +117,25 @@ const VistaProcesadores = ({ periodo }) => {
                             ordenInicial={{ key: 'fecha', dir: 'asc' }}
                             totales={{ etiqueta: 'Total', sub: (filas) => nCobros(filas.length) }}
                             vacio={datos.length ? 'Ningún cobro cumple el filtro.' : 'Sin cobros de Stripe ni Hotmart en el período: subí sus CSV.'}
-                            extra={<SubirCsv onListo={cargar} />} />
+                            extra={(
+                                <>
+                                    <Button icon={<Plus />} onClick={() => setAgregando(true)}>Agregar pago</Button>
+                                    <SubirCsv onListo={cargar} />
+                                </>
+                            )} />
                     </section>
                 </>
+            )}
+            {agregando && (
+                <PagoManual fechaInicial={periodo.hasta < new Date().toISOString().slice(0, 10) ? periodo.hasta : null}
+                    onCerrar={() => setAgregando(false)}
+                    onListo={() => { setAgregando(false); toast.success('Pago agregado'); cargar(); }} />
+            )}
+            {borrando && (
+                <Modal onClose={() => setBorrando(null)} labelledBy="pm-borrar">
+                    <ConfirmDelete name={`el pago de ${borrando.nombre} (${money(borrando.neto)})`}
+                        onCancel={() => setBorrando(null)} onConfirm={borrar} />
+                </Modal>
             )}
         </>
     );

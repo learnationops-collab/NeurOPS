@@ -239,3 +239,9 @@
 - «Ingresado» es lo que pagó la persona (antes de la comisión); la comisión de la pasarela se ve aparte y no cuenta como diferencia ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
 - Filtros por tamaño (menos de $10 / $10 o más), ingresó sin reporte y reportado sin ingreso, en vez de Stripe/Hotmart. Cada fila sola muestra con qué venta o cobro podría ir.
 - Botones con texto: «Usar ingresado» y «Revisada» con nota opcional. «Subir CSV de procesadores» arriba de la tabla.
+
+### 04/12/2026 · Finanzas › Conciliación: pagos a mano y Hotmart corregido (ADR-W348)
+- Procesadores pasa a llamarse «Conciliación» y va justo después del Dashboard ([FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx)).
+- Botón «Agregar pago» para cargar una transferencia (entra entera, sin comisión) y borrarla desde su fila ([PagoManual.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PagoManual.jsx), [procesadores.py](../../app/api/public/procesadores.py), [procesadores_service.py](../../app/services/procesadores_service.py)).
+- Volver a subir un CSV corrige los cobros que ya estaban con otro bruto en vez de duplicarlos, y Hotmart con el bruto en pesos se toma como bruto desconocido ([conciliacion_service.py](../../app/services/conciliacion_service.py), [conciliacion_csv.py](../../app/services/conciliacion_csv.py)).
+- Los pagos manuales no entran en la conciliación de Diferencias ni en el promedio de comisiones ([comision_plataforma_service.py](../../app/services/comision_plataforma_service.py)).

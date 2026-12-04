@@ -50,8 +50,11 @@ def _de_ventas():
 
 def _de_conciliacion():
     from app.models import ConciliacionMovimiento as M
+    from app.services.conciliacion_csv import PASARELAS
+    # Los pagos cargados a mano (transferencias, sin comisión) no cuentan: no son de una plataforma.
     filas = db.session.query(M.pasarela, func.count(M.id), func.sum(M.bruto), func.sum(M.comision)) \
-        .filter(M.comision.isnot(None), M.bruto > 0, M.bruto_desconocido.is_(False)).group_by(M.pasarela).all()
+        .filter(M.comision.isnot(None), M.bruto > 0, M.bruto_desconocido.is_(False),
+                M.pasarela.in_(list(PASARELAS))).group_by(M.pasarela).all()
     return {(p or '').strip().lower(): {'ventas': int(n), 'bruto': float(b), 'comision': float(c)}
             for p, n, b, c in filas}
 

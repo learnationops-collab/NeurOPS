@@ -334,6 +334,10 @@ def leer(contenido, archivo=None, pasarela=None):
         if bruto <= 0:
             omitidas.append({'fila': numero, 'motivo': 'monto negativo o cero (reembolso o ajuste)'})
             continue
+        # Hotmart con el bruto en la moneda del comprador (pesos, MXN): más del doble de lo que llegó no
+        # es una comisión. Se toma como bruto desconocido, igual que una fila sin precio bruto.
+        if pasarela == 'hotmart' and not desconocido and neto and bruto > neto * 2:
+            bruto, comision, desconocido = neto, None, True
         if not desconocido:
             if comision is None and neto is not None:
                 comision = round(bruto - neto, 2)

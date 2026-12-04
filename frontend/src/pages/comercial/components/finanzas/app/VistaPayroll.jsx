@@ -112,7 +112,7 @@ const VistaPayroll = ({ app, titulo, abierto: abiertoInicial = null }) => {
     const { personas } = app;
     return (
         <>
-            <Titulo num="01" texto="Payroll" />
+            <Titulo num="02" texto="Payroll" />
             {!personas ? <section className="card"><div className="vacio">Cargando la nómina…</div></section> : (
                 <>
                     <Hero personas={personas} titulo={titulo} />

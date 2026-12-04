@@ -80,7 +80,7 @@ const Puente = ({ puente }) => {
 
 const VistaDiferencias = ({ app, periodo }) => (
     <>
-        <Titulo num="03" texto="Diferencias" chip="Sistema contra plataformas" />
+        <Titulo num="04" texto="Diferencias" chip="Sistema contra plataformas" />
         {!app.puente ? <section className="card"><div className="vacio">Cargando los cobros…</div></section>
             : app.puente.vacio ? <section className="card"><div className="vacio">Sin cobros por Stripe ni Hotmart en el período.</div></section>
                 : <Puente key={app.puente.nodos.map((n) => n[1]).join('|')} puente={app.puente} />}
