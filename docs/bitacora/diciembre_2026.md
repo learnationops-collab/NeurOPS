@@ -307,3 +307,8 @@
 - Con montos distintos, Accionar ofrece «Tomar el de bancos» (corrige lo reportado) y «Tomar el de equipo» (queda lo reportado y la fila, revisada con la nota), cada uno con su monto ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
 - La lista de Diferencias tiene más aire debajo del núcleo y los filtros son chips que se combinan (Pendientes, Todas y cada tipo con su cuenta), al lado del buscador ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
 - El filtro de Diferencias vuelve a ser un desplegable, ahora con varios tipos a la vez (tildes), Pendientes y Todas como atajos, y al lado del buscador ([FiltroMultiple.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FiltroMultiple.jsx)).
+
+### 04/12/2026 · Comisiones sobre lo que llegó a bancos (ADR-W358)
+- El Payroll paga comisiones sobre el neto que llegó a bancos; lo que no llegó paga $0 y lo que no tiene CSV todavía, el estimado de siempre ([base_comision_service.py](../../app/services/base_comision_service.py), [nomina_service.py](../../app/services/nomina_service.py)).
+- En Accionar, «Tomar el de equipo» hace que esa venta pague sobre lo reportado ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx), [conciliacion.py](../../app/api/public/conciliacion.py)).
+- Diferencias muestra arriba lo conciliado y lo que falta conciliar ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx)) y el setter de cada venta junto al closer ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
