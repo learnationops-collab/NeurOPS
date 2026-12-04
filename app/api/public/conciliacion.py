@@ -34,6 +34,12 @@ def conciliacion_del_periodo():
     if error:
         return error
     datos = conciliacion.conciliar(periodo['desde'], periodo['hasta'])
+    # Closer, setter y origen de cada venta reportada (04/12/2026): la ventana de Accionar los muestra.
+    from app.services.conciliacion_quien import quien_de_ventas
+    quien = quien_de_ventas({f['venta']['id'] for f in datos['filas'] if f.get('venta')}, periodo['desde'], periodo['hasta'])
+    for f in datos['filas']:
+        if f.get('venta'):
+            f['venta'].update(quien.get(f['venta']['id'], {}))
     return jsonify({**datos, 'mes': periodo['mes'],
                     'opciones': {'medios': list(MEDIOS_PAGO_VENTA), 'transferido_a': opciones()}}), 200
 
@@ -132,3 +138,20 @@ def revisar_diferencia():
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     return jsonify({'clave': datos.get('clave'), 'revisada': revision is not None}), 200
+
+
+@bp.route('/public/finance/conciliacion/ventas/<int:venta_id>/cancelar', methods=['POST'])
+@login_required
+@finance_admin_required
+def cancelar_venta_reportada(venta_id):
+    """Cancelar una venta reportada que no se pagó (04/12/2026, Mario): queda «Cancelada», así sale
+    del ingreso, de la conciliación y de las comisiones (todos cuentan solo las completadas).
+    `{cancelar: false}` la vuelve a «Completada»."""
+    venta = db.session.get(FinancialSale, venta_id)
+    if venta is None:
+        return jsonify({'error': 'Esa venta no existe.'}), 404
+    cancelar = bool((request.get_json(silent=True) or {}).get('cancelar', True))
+    venta.estado = 'Cancelada' if cancelar else 'Completada'
+    db.session.commit()
+    current_app.logger.info(f"Diferencias: venta {venta_id} {venta.estado} por {current_user.id}")
+    return jsonify({'id': venta.id, 'estado': venta.estado}), 200

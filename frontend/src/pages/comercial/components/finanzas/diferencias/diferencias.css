@@ -39,7 +39,7 @@
 .fz-acc-lado--vacio{border-style:dashed;background:none}
 .fz-acc-lado small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ui-muted)}
 .fz-acc-lado small svg{width:13px;height:13px}
-.fz-acc-monto{font-size:24px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fz-acc-monto{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;width:max-content}
 .fz-acc-falta{margin:6px 0 0;font-size:14px;font-weight:600;color:var(--ui-muted)}
 .fz-acc-mut{color:var(--ui-muted);font-size:12.5px;margin:0}
 .fz-acc-dif{margin:-6px 0 0;font-size:13px;color:var(--ui-muted)}
@@ -87,3 +87,31 @@
 .fz-csv-borrar{display:flex;gap:6px}
 .fz-csv-vacio{margin:0;color:var(--ui-muted)}
 .dc-shell .fz-dl-cab .fz-der{text-align:right}
+
+/* Más clara (04/12/2026): fecha y procesador en grande, quién vendió en una línea, el análisis arriba. */
+.fz-acc-lado{gap:8px}
+.fz-acc-datos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;font-weight:700;color:var(--ui-text)}
+.fz-acc-datos > span{display:inline-flex;align-items:center;gap:6px}
+.fz-acc-datos svg{width:15px;height:15px;color:var(--ui-muted)}
+.fz-acc-datos em{font-style:normal;font-size:12px;font-weight:700;color:var(--warning, #D9A441)}
+.fz-acc-quien{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ui-muted);margin-top:2px}
+.fz-acc-quien b{color:var(--ui-text);font-weight:600}
+.fz-acc-dif{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
+.fz-acc-dif b{margin-left:0;font-size:18px}
+.fz-acc-bloque h3{display:flex;align-items:center;gap:6px}
+.fz-acc-bloque h3 svg{width:13px;height:13px}
+.fz-acc-pistas li{background:var(--ui-inset);border-color:var(--ui-border-subtle)}
+.fz-acc-pistas li b{font-weight:600}
+.fz-acc-pistas li small{color:var(--ui-muted)}
+.fz-acc-pistas li.is-fuerte{background:color-mix(in srgb,var(--ui-brand) 10%,transparent);border-color:color-mix(in srgb,var(--ui-brand) 40%,transparent)}
+.fz-acc-pistas li.is-fuerte b{color:var(--ui-brand)}
+.fz-acc-vinc{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.fz-acc-vinc i{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;
+  color:var(--ui-muted);background:color-mix(in srgb,var(--ui-text) 6%,transparent)}
+.fz-acc-vinc i svg{width:11px;height:11px}
+.fz-acc-vinc i.si{color:var(--success, #4FB286);background:color-mix(in srgb,var(--success, #4FB286) 12%,transparent)}
+.fz-acc-vinc i.no{color:var(--ui-muted);opacity:.75}
+.fz-acc-falta{display:grid;gap:10px}
+.fz-acc-duenio{display:grid;gap:3px;font-size:14px;font-weight:600;color:var(--ui-text)}
+.fz-acc-duenio b{font-weight:700}
+.fz-acc-duenio small{font-size:12px;font-weight:500;color:var(--warning, #D9A441)}

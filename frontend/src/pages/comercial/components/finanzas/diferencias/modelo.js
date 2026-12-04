@@ -117,14 +117,14 @@ const distancia = (a, b) => {
     return fila[b.length];
 };
 
-const correoParecido = (a, b) => {
+export const correoParecido = (a, b) => {
     const [x, y] = [local(a), local(b)];
     if (x.length < 4 || y.length < 4) return false;
     const corto = Math.min(x.length, y.length);
     return x === y || (corto >= 5 && (x.includes(y) || y.includes(x))) || (corto >= 6 && distancia(x, y) <= 2);
 };
 
-const nombreParecido = (a, b) => {
+export const nombreParecido = (a, b) => {
     const otras = palabras(b);
     return palabras(a).some((p) => otras.some((q) => q === p || (Math.min(p.length, q.length) >= 5 && distancia(p, q) <= 1)));
 };
@@ -137,7 +137,7 @@ const datosDe = (fila) => (fila.venta
     : { nombre: fila.movimientos[0]?.nombre, email: fila.movimientos[0]?.email, monto: fila.ingresado,
         fecha: fila.movimientos[0]?.fecha, pasarela: fila.pasarela });
 
-const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 86400000;
+export const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 86400000;
 
 /**
  * Las filas del otro lado con las que puede ir una fila suelta, lo más probable primero: las que ve el
@@ -172,5 +172,10 @@ export const pistasDe = (fila, filas) => {
     return [...pistas.values()].sort((a, b) => b.peso - a.peso).slice(0, 4);
 };
 
-/** La pista en una línea: «¿Flor MacQuhae? · $150,00 · mismo monto». */
-export const pistaCorta = (p) => `¿${p.nombre || 'Sin nombre'}? · ${money(p.monto)} · ${p.razones.join(' · ')}`;
+/** La pista en una línea: «¿Flor MacQuhae? · $150,00 · mismo día · mismo monto». */
+export const pistaCorta = (p, fila) => {
+    const f = fila && (fila.venta?.fecha || fila.movimientos[0]?.fecha);
+    const d = f && p.fecha ? Math.round((new Date(p.fecha) - new Date(f)) / 86400000) : null;
+    const cuando = d == null ? null : d === 0 ? 'mismo día' : `${Math.abs(d)} ${Math.abs(d) === 1 ? 'día' : 'días'} ${d > 0 ? 'después' : 'antes'}`;
+    return [`¿${p.nombre || 'Sin nombre'}?`, money(p.monto), cuando, ...p.razones].filter(Boolean).join(' · ');
+};

@@ -102,6 +102,8 @@ const Diferencias = ({ periodo }) => {
 
     const accionesDe = (fila) => ({
         corregir: (ventaId, cambios, aviso) => resolver(fila, () => apiFz.corregirVenta(ventaId, cambios), aviso || 'Venta corregida'),
+        excluir: (ventaId) => resolver(fila, () => apiFz.marcarExclusion(ventaId, true), 'Fuera del payroll: no suma comisiones'),
+        cancelar: (ventaId) => resolver(fila, () => apiFz.cancelarVenta(ventaId), 'Venta cancelada: no cuenta para ingresos ni comisiones'),
         revisar: (revisada, nota = '') => resolver(fila,
             () => apiFz.marcarRevisada(fila.clave, revisada, revisada ? { estado: fila.estado, nota } : {}),
             revisada ? 'Revisada' : 'Volvió a pendientes'),
@@ -173,7 +175,7 @@ const Diferencias = ({ periodo }) => {
 
             {/* En un portal: un `fixed` dentro de la vista animada queda atado a su caja. */}
             {abierta && createPortal(
-                <Accionar key={abierta.clave} fila={abierta} pistas={pistasDe(abierta, filas)} opciones={datos.opciones}
+                <Accionar key={abierta.clave} fila={abierta} filas={filas} pistas={pistasDe(abierta, filas)} opciones={datos.opciones}
                     posicion={posicion} acciones={accionesDe(abierta)} onCerrar={() => setAccionando(null)}
                     onSaltar={() => setAccionando(siguienteDe(abierta.clave))} />,
                 document.body,

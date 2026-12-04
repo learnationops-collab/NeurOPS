@@ -25,7 +25,7 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
             <span className="fz-dl-que" style={{ '--c': `var(--${fila.revisada ? 'text-muted' : tipo.tono})` }}>
                 <b><i aria-hidden="true" />{fila.revisada ? 'Revisada' : tipo.label}</b>
                 {abierta && pista && (
-                    <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista)}</button>
+                    <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista, fila)}</button>
                 )}
             </span>
             <Lado monto={venta ? venta.monto : null} sub={venta && `${dia(venta.fecha)}${venta.en_periodo ? '' : ' · otro mes'}`} />

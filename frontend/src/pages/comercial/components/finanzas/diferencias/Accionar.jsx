@@ -1,14 +1,20 @@
 import { useState } from 'react';
-import { AlertTriangle, ArrowRight, Landmark, Link2, Users, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarDays, Check, CreditCard, Landmark, Link2, Search, Users, X, Zap } from 'lucide-react';
 import { Button, Input, Modal, ModalHeader } from '../../../../../components/standard';
 import { money } from '../app/modelo';
+import { analisisDe, propioDe, vinculoDe } from './analisis';
 import EditorVenta from './EditorVenta';
-import { PASARELAS, TIPOS, comisionDe, dia, nCobros, nombreDe, pendiente, tipoDe } from './modelo';
+import { PASARELAS, TIPOS, comisionDe, dia, nCobros, nombreDe, nombreParecido, normal, pendiente, tipoDe } from './modelo';
 
 /**
  * «Accionar» (Mario, 04/12/2026): una fila por vez, los dos lados juntos (Equipo y Bancos), con qué
  * otra fila suelta puede ir y las decisiones posibles, la más probable primero. Al resolver pasa sola a
  * la siguiente pendiente; «Saltar» la deja para después.
+ *
+ * Más clara (Mario, 04/12/2026): cada lado muestra en grande lo que importa (monto, fecha y procesador)
+ * y nada más; el correo y la comisión, al pasar el mouse. Equipo dice de quién es la venta (closer,
+ * setter u origen). «Lo que encontré» trae el análisis (`analisisDe`): pagos partidos en dos, otra venta
+ * de la misma persona el mismo día. Las decisiones dicen qué pasa: cancelar la venta, cargarla…
  */
 const DEBILES = {
     nombre: 'Unidos por el nombre: el correo es otro.',
@@ -23,7 +29,52 @@ const Lado = ({ titulo, icono, vacio, children }) => (
     </div>
 );
 
+/** Lo que importa de un lado, en grande: la fecha y el procesador. */
+const Datos = ({ fecha, medio, extra }) => (
+    <span className="fz-acc-datos">
+        <span><CalendarDays />{dia(fecha)}</span>
+        {medio && <span><CreditCard />{medio}</span>}
+        {extra && <em>{extra}</em>}
+    </span>
+);
+
+// Un cobro chico que nadie reportó suele ser la cuota de una suscripción vieja.
+const SUSCRIPCION = 50;
+
+/** A quién pertenece un cobro que nadie reportó: el cliente de la base, o nadie. */
+const Duenio = ({ fila }) => {
+    const cliente = fila.movimientos.map((m) => m.cliente_nombre).find(Boolean);
+    return (
+        <span className="fz-acc-duenio">
+            {cliente ? <>Es de <b>{cliente}</b>, cliente</> : <>No es de ningún cliente</>}
+            {fila.ingresado < SUSCRIPCION && <small>Monto chico: suele ser la cuota de una suscripción vieja</small>}
+        </span>
+    );
+};
+
+/** Qué une a los dos pagos y qué no, en tildes chicos. */
+const Vinculo = ({ items }) => (
+    <span className="fz-acc-vinc">
+        {items.map(([t, ok]) => (
+            <i key={t} className={ok === true ? 'si' : ok === false ? 'no' : ''}>{ok === true ? <Check /> : ok === false ? <X /> : null}{t}</i>
+        ))}
+    </span>
+);
+
+/** De quién es la venta: closer y setter, o de dónde vino si no hubo setter. */
+const Quien = ({ venta }) => {
+    const partes = [
+        venta.closer && ['Closer', venta.closer],
+        venta.setter ? ['Setter', venta.setter] : venta.origen && ['Origen', [venta.origen, venta.origen_detalle].filter(Boolean).join(' · ')],
+    ].filter(Boolean);
+    if (!partes.length) return null;
+    return <span className="fz-acc-quien">{partes.map(([k, v]) => <span key={k}>{k} <b>{v}</b></span>)}</span>;
+};
+
 /** Lo que se puede hacer con la fila, la más probable primero. */
+const excluir = (v) => ({ id: 'excluir', titulo: 'Excluir del payroll', desc: v.is_excluded_from_payroll ? 'Ya está fuera' : 'Cuenta como ingreso, sin comisión para nadie',
+    tipo: 'directa', run: (a) => a.excluir(v.id) });
+
 const decisionesDe = (fila) => {
     const v = fila.venta;
     const s = fila.sugerencia;
@@ -36,6 +87,9 @@ const decisionesDe = (fila) => {
             tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Corregida a ${money(fila.ingresado)}`) });
         lista.push(ok('La diferencia está bien así'));
         lista.push({ id: 'editar', titulo: 'Editar a mano', desc: 'Otro monto, fecha o medio', tipo: 'editor' });
+        lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
+            tipo: 'directa', run: (a) => a.cancelar(v.id) });
+        lista.push(excluir(v));
         return lista;
     }
     if (s) {
@@ -43,17 +97,24 @@ const decisionesDe = (fila) => {
             tipo: 'directa', run: (a) => a.corregir(s.venta_id, { metodo_pago: s.metodo_pago }, `La venta pasó a ${s.metodo_pago}`) });
     }
     if (fila.estado === 'sin_ingreso') {
-        lista.push({ id: 'editar', titulo: 'Cambiar medio o monto', desc: 'Si fue transferencia u otro medio', tipo: 'editor' });
-        if (fila.cliente_id) lista.push({ id: 'ficha', titulo: 'Ver la ficha', desc: 'Revisar sus pagos', tipo: 'ficha', seccion: null });
-        lista.push(ok('Ej: todavía no pagó'));
+        lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
+            tipo: 'directa', run: (a) => a.cancelar(v.id) });
+        lista.push({ id: 'editar', titulo: 'Fue por otro medio', desc: 'Transferencia u otro: cambiar medio o monto', tipo: 'editor' });
+        lista.push({ id: 'ok', titulo: 'Todavía no pagó', desc: 'Queda la venta, marcada como revisada', tipo: 'nota' });
+        lista.push(excluir(v));
+        if (fila.cliente_id) lista.push({ id: 'ficha', titulo: 'Ver la ficha', desc: 'Sus pagos', tipo: 'ficha', seccion: null });
     } else if (fila.estado === 'sin_reportar') {
-        if (fila.cliente_id) lista.push({ id: 'ficha', titulo: 'Cargar el pago en su ficha', desc: 'Así entra en equipo', tipo: 'ficha', seccion: 'pagos' });
-        lista.push(ok(fila.cliente_id ? 'Ej: no es una venta' : 'Su correo no es de ningún cliente: no es una venta o falta cargarla'));
+        if (fila.cliente_id) lista.push({ id: 'ficha', titulo: 'Cargar la venta', desc: 'En su ficha: así entra en equipo', tipo: 'ficha', seccion: 'pagos' });
+        const viejo = 'Suscripción o pago viejo: fuera del payroll';
+        lista.push({ id: 'viejo', titulo: 'Suscripción o pago viejo', desc: 'No suma comisiones a nadie: queda resuelto',
+            tipo: 'directa', run: (a) => a.revisar(true, viejo) });
+        if (fila.ingresado < SUSCRIPCION && !fila.cliente_id) lista.unshift(lista.pop());
+        lista.push({ id: 'ok', titulo: 'No es una venta', desc: 'Reembolso, prueba u otra cosa', tipo: 'nota' });
     }
     return lista;
 };
 
-const Accionar = ({ fila, pistas, opciones, posicion, onCerrar, onSaltar, acciones }) => {
+const Accionar = ({ fila, filas = [], pistas, opciones, posicion, onCerrar, onSaltar, acciones }) => {
     const decisiones = decisionesDe(fila);
     const [elegida, setElegida] = useState(decisiones[0]?.id || null);
     const [nota, setNota] = useState('');
@@ -64,6 +125,11 @@ const Accionar = ({ fila, pistas, opciones, posicion, onCerrar, onSaltar, accion
     const comision = comisionDe(cobros);
     const decision = decisiones.find((d) => d.id === elegida);
     const unibles = pistas.filter((p) => p.fila && pendiente(p.fila) && !p.ocupado);
+    const hallazgos = analisisDe(fila, filas);
+    const propio = propioDe(fila);
+    const otrasPistas = pistas.filter((p) => !hallazgos.some((h) => h.fila && h.fila === p.fila));
+    const nombre = nombreDe(fila);
+    const pagador = cobros.map((m) => m.nombre).find((n) => n && !nombreParecido(n, nombre) && normal(n) !== normal(nombre));
 
     const hacer = async (fn) => {
         setHaciendo(true);
@@ -77,49 +143,63 @@ const Accionar = ({ fila, pistas, opciones, posicion, onCerrar, onSaltar, accion
                 actions={posicion ? <span className="fz-acc-pos">{posicion.n} de {posicion.total}</span> : null} />
 
             <div className="fz-acc-lados">
-                <Lado titulo="Equipo" icono={<Users />} vacio={!venta && 'No lo reportó nadie'}>
+                <Lado titulo="Equipo" icono={<Users />} vacio={!venta && <>No lo reportó nadie<Duenio fila={fila} /></>}>
                     {venta && (
                         <>
-                            <b className="fz-acc-monto">{money(venta.monto)}</b>
-                            <span>{dia(venta.fecha)} · {venta.metodo_pago}{venta.en_periodo ? '' : ' · otro mes'}</span>
-                            {venta.email && <span className="fz-acc-mut">{venta.email}</span>}
+                            <b className="fz-acc-monto" title={venta.email || undefined}>{money(venta.monto)}</b>
+                            <Datos fecha={venta.fecha} medio={venta.metodo_pago} extra={venta.en_periodo ? null : 'otro mes'} />
+                            <Quien venta={venta} />
                         </>
                     )}
                 </Lado>
                 <Lado titulo="Bancos" icono={<Landmark />} vacio={!cobros.length && `No está en ${PASARELAS[fila.pasarela] || 'bancos'}`}>
                     {cobros.length > 0 && (
                         <>
-                            <b className="fz-acc-monto">{money(fila.ingresado)}</b>
-                            <span>{PASARELAS[fila.pasarela]} · {dia(cobros[0].fecha)}{cobros.length > 1 ? ` · ${nCobros(cobros.length)}` : ''}</span>
-                            {cobros.map((m) => (
-                                <span key={m.id} className="fz-acc-mut">{m.nombre || 'Sin nombre'}{m.email ? ` · ${m.email}` : ''}</span>
-                            ))}
-                            {comision != null && <span className="fz-acc-mut">Comisión {money(comision)} · llegó {money(fila.ingresado - comision)}</span>}
+                            <b className="fz-acc-monto" title={[...cobros.map((m) => m.email).filter(Boolean),
+                                comision != null ? `Comisión ${money(comision)} · llegó ${money(fila.ingresado - comision)}` : null].filter(Boolean).join('\n') || undefined}>
+                                {money(fila.ingresado)}
+                            </b>
+                            <Datos fecha={cobros[0].fecha} medio={PASARELAS[fila.pasarela]} extra={cobros.length > 1 ? nCobros(cobros.length) : null} />
+                            {pagador && <span className="fz-acc-mut">Pagó {pagador}</span>}
                         </>
                     )}
                 </Lado>
             </div>
             {venta && cobros.length > 0 && (
-                <p className="fz-acc-dif">Diferencia <b style={{ color: `var(--${fila.diferencia > 0.004 ? 'success' : fila.diferencia < -0.004 ? 'error' : 'text-muted'})` }}>
-                    {fila.diferencia > 0.004 ? '+' : ''}{money(fila.diferencia)}</b></p>
+                <p className="fz-acc-dif">{fila.diferencia < -0.004 ? 'Faltan en bancos' : fila.diferencia > 0.004 ? 'Entró de más' : 'Diferencia'}
+                    <b style={{ color: `var(--${fila.diferencia > 0.004 ? 'success' : fila.diferencia < -0.004 ? 'error' : 'text-muted'})` }}>
+                        {money(Math.abs(fila.diferencia))}</b></p>
             )}
             {DEBILES[fila.identidad] && <p className="fz-acc-aviso"><AlertTriangle />{DEBILES[fila.identidad]}</p>}
             {fila.revisada && (
                 <p className="fz-acc-mut">Revisada por {fila.revisada.por || 'alguien'} el {dia(fila.revisada.at)}{fila.revisada.nota ? ` · «${fila.revisada.nota}»` : ''}</p>
             )}
 
-            {pistas.length > 0 && !fila.revisada && (
+            {(hallazgos.length > 0 || otrasPistas.length > 0) && !fila.revisada && (
                 <section className="fz-acc-bloque">
-                    <h3>Puede ir con</h3>
+                    <h3><Search /> Lo que encontré</h3>
                     <ul className="fz-acc-pistas">
-                        {pistas.map((p) => (
+                        {hallazgos.map((h, i) => (
+                            <li key={`h${i}`} className={h.fuerte ? 'is-fuerte' : ''}>
+                                <span>
+                                    <b>{h.texto}</b>
+                                    <small>{money(h.monto)} · {dia(h.fecha)}{h.pasarela ? ` · ${PASARELAS[h.pasarela] || h.pasarela}` : ''}</small>
+                                    {!h.sinVinculo && <Vinculo items={vinculoDe(propio, h, h.completa)} />}
+                                </span>
+                                {h.unible && h.fila && (
+                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(h.fila))}>Va con esta</Button>
+                                )}
+                            </li>
+                        ))}
+                        {otrasPistas.map((p) => (
                             <li key={p.clave}>
                                 <span>
-                                    <b>{p.nombre || 'Sin nombre'}</b> · {money(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}
-                                    <small>{p.razones.join(' · ')}{p.ocupado ? ' · ya va con otra' : ''}</small>
+                                    <b>¿{p.nombre || 'Sin nombre'}?</b>
+                                    <small>{money(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}{p.ocupado ? ' · ya va con otra' : ''}</small>
+                                    <Vinculo items={vinculoDe(propio, p)} />
                                 </span>
                                 {unibles.includes(p) && (
-                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(p.fila))}>Es esta</Button>
+                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(p.fila))}>Va con esta</Button>
                                 )}
                             </li>
                         ))}
