@@ -317,3 +317,8 @@
 ### 04/12/2026 · Diferencias más compacta y Facundo sin comisión de closer
 - La tarjeta de arriba de Diferencias (llegó, reportado, diferencia, conciliado y lo que falta) muestra lo mismo en menos alto: cifras y barras más chicas, conciliado y lo que falta en una línea cada uno ([nucleo.css](../../frontend/src/pages/comercial/components/finanzas/nucleo.css)).
 - Dato en producción: Facundo queda con 0% de closing desde noviembre de 2026 (juego de tasas `2026-11`); el director (Marlon) sigue igual.
+
+### 04/12/2026 · Fusionar en Accionar, transferencias y horas (ADR-W359)
+- «Fusionar» une de verdad la venta suelta con el cobro suelto y la comisión va sobre ese cobro; «Separar» lo deshace ([conciliacion_union.py](../../app/services/conciliacion_union.py)).
+- Una venta sin ingreso que se pagó por transferencia muestra la transferencia y se toma con un clic ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+- Equipo y Bancos muestran la hora; un cobro de Stripe cargado a mano lo reemplaza el CSV ([conciliacion_service.py](../../app/services/conciliacion_service.py)).
