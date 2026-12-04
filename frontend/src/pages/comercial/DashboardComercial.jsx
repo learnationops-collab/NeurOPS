@@ -20,7 +20,6 @@ import Analizar from './components/Analizar';
 import Comparativas from './components/Comparativas';
 import Variabilidad from './components/Variabilidad';
 import ProgramasSegmentos from '../programas/ProgramasSegmentos';
-import MarketingDireccion from '../direccion-marketing/MarketingDireccion';
 import Simulador from './components/simulador/Simulador';
 import Revisar, { TABLAS_POR_ROL, duplicadasDe } from './components/Revisar';
 import { AREA_CLOSING, puedeExportarRevisar } from './components/tablasDef';
@@ -122,8 +121,6 @@ const SECCIONES = [
     // closers (desde el 02/10/2026) y los setters (desde el 10/10/2026, en su «Mis datos»), cada uno
     // la de su rol.
     { id: 'analizar', label: 'Analizar', Icono: Search, tabs: [{ key: 'dashboard', label: 'Dashboard' },
-        // El marketing del período para la dirección (ADR-W360): embudo con costo por paso, palabras clave, talleres.
-        { key: 'marketing', label: 'Marketing', permiso: 'puede_reportar' },
         { key: 'comparativas', label: 'Comparativas', permiso: 'puede_comparar' },
         { key: 'variabilidad', label: 'Variabilidad' },
         // Por programa y CAC/ROAS por segmento (ADR-W177): solo la dirección, como en Marketing › Todos.
@@ -944,10 +941,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'variabilidad' && (
                         <Variabilidad datos={variabilidad} rol={rol} irA={irADetalle}
                             fallo={fallas.variabilidad} onReintentar={cargarAnalizar} />
-                    )}
-                    {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'marketing' && contexto.puede_reportar && (
-                        <MarketingDireccion periodo={filtros.period === 'custom'
-                            ? { period: 'custom', start_date: filtros.desde, end_date: filtros.hasta } : { period: filtros.period }} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'programas' && contexto.puede_reportar && (
                         <ProgramasSegmentos periodo={filtros.period === 'custom'

@@ -346,3 +346,9 @@
 ### 04/12/2026 · App Review: el revisor de Meta conecta su Instagram de prueba (ADR-W362)
 - `meta_reviewer` y quien graba ven «Conectar Instagram»; lo que conectan queda como cuenta de prueba y el Inbox sigue con @mario.buhler ([api_instagram.py](../../app/automatizaciones/api_instagram.py), [token_ig.py](../../app/automatizaciones/token_ig.py)).
 - El botón muestra el perfil conectado: foto, @usuario y nombre ([ConexionInstagram.jsx](../../frontend/src/pages/inbox/ConexionInstagram.jsx)).
+
+### 04/12/2026 · Pedidos de la reunión de Ventas del 03/12 (ADR-W363)
+- El marketing de la dirección pasa de Dirección comercial › Analizar a Marketing › Todos › «Dirección» ([TodosPage.jsx](../../frontend/src/pages/admin/marketing/TodosPage.jsx)).
+- La tarjeta de venta de #wins resalta lo que ingresó y por dónde; el saldo va abajo con su plan de cuotas, y closer y setter van etiquetados ([venta.py](../../app/services/discord_avisos/venta.py)).
+- El aviso diario de reportes pendientes suma los seguimientos atrasados de closers y triage y etiqueta a la dirección comercial ([reportes_faltantes.py](../../app/services/discord_avisos/reportes_faltantes.py)).
+- Las agendas que llegan del diagnóstico de la Academia dicen «Diagnóstico /free» en vez de «free»; se corrigieron las 3 que ya estaban ([operacion.py](../../app/agendas_v2/operacion.py)).

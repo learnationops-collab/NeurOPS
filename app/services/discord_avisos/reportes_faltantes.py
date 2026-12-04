@@ -5,7 +5,10 @@ llamadas sin resultado, con la persona etiquetada (reunión de estrategia del 16
   closers, setters y triage por igual (antes el triage se medía contra el reporte del closer y salía siempre
   como faltante). Si ayer no hubo trabajo (closer o triage sin agendas, setter un domingo) y la persona no
   lo tocó, no se avisa.
-- Closers y triage: aparte, las llamadas de los últimos DIAS_ATRASO días que ya pasaron sin resultado.
+- Closers y triage: aparte, las llamadas de los últimos DIAS_ATRASO días que ya pasaron sin resultado y los
+  seguimientos atrasados (fecha de seguimiento antes de hoy, como la bandeja de Seguir).
+- Al final se etiqueta a la dirección comercial: cuántos reportes y seguimientos debe cada closer es lo que
+  necesita para actuar (Mario, Ventas 03/12/2026).
 
 «Ayer» es el de la zona de cada persona. Si no falta nada, no sale mensaje. Corre una vez por día desde el
 scheduler (`reminder_scheduler`, en el proceso líder).
@@ -16,6 +19,7 @@ from datetime import timedelta
 
 from app import db
 from app.models import User
+from app.models.user import ROLE_DIRECTOR_COMERCIAL
 from app.services.discord_avisos import envio
 
 logger = logging.getLogger(__name__)
@@ -43,6 +47,16 @@ def _llamadas_sin_resultado(u):
     ayer = hoy_del_usuario(u) - timedelta(days=1)
     filas = ComercialService.agendas(ayer - timedelta(days=DIAS_ATRASO - 1), ayer, closer_id=u.id)
     return sum(1 for f in filas if f['post_call']['key'] == 'pendiente' and f['ya_paso'])
+
+
+def _seguimientos_atrasados(u):
+    """Los seguimientos con fecha anterior a hoy (zona de la persona), los mismos que «Atrasados» de Seguir."""
+    from app.services.triage_seguir_service import Seguimientos, es_de_la_bandeja
+    from app.services.user_time_service import hoy_del_usuario
+
+    hoy = hoy_del_usuario(u).isoformat()
+    return sum(1 for a in Seguimientos._base_query(u.id).all()
+               if es_de_la_bandeja(a) and (a.fecha_seguimiento or '')[:10] and (a.fecha_seguimiento or '')[:10] < hoy)
 
 
 def _ayer_incompleto(u):
@@ -89,6 +103,9 @@ def pendientes():
             sin_resultado = _llamadas_sin_resultado(u)
             if sin_resultado:
                 debe.append(_plural(sin_resultado, 'llamada sin resultado', 'llamadas sin resultado'))
+            atrasados = _seguimientos_atrasados(u)
+            if atrasados:
+                debe.append(_plural(atrasados, 'seguimiento atrasado', 'seguimientos atrasados'))
             # Las que canceló en su Google Calendar sin decir por qué (ADR-W191).
             from app.services.cancelaciones_google import pendientes as sin_motivo
             canceladas = len(sin_motivo(u.id))
@@ -105,6 +122,9 @@ def armar(lista):
         return None
     lineas = ['⏰ **Reportes pendientes**']
     lineas += [f"• {_mencion(u)}: {' · '.join(debe)}" for u, debe in lista]
+    direccion = User.query.filter(User.is_active.is_(True), User._role == ROLE_DIRECTOR_COMERCIAL).all()
+    if direccion:
+        lineas.append('cc ' + ' '.join(_mencion(u) for u in direccion))
     return '\n'.join(lineas)[:1990]
 
 

@@ -128,6 +128,11 @@ def cliente_por_telefono(telefono):
     return exacto or (candidatos[0] if candidatos else None)
 
 
+# Orígenes de link (?o=) que solos no dicen de dónde vino el lead: la fuente se guarda con este nombre.
+# «free» es el diagnóstico Learn System de la Academia (academy.thelearnation.com/free; Mario, Ventas 03/12/2026).
+NOMBRE_DE_ORIGEN = {'free': 'Diagnóstico /free'}
+
+
 def _fuente(payload, setter):
     """Lo que va en Appointment.origin / FinancialAgenda.nombre («Fuente»), según el tipo del funnel:
     - setting: el setter del link ('setting', «sin dueño», si el link no es de un setter activo);
@@ -145,7 +150,8 @@ def _fuente(payload, setter):
         return FUENTE_VSL
     if tipo == 'workshop':
         return FUENTE_WORKSHOP_LANDING if es_workshop_landing(f"workshop {payload.get('origen') or ''}")             else FUENTE_WORKSHOP_VIVO
-    return payload.get('origen') or payload.get('funnel_slug') or 'agendas 2.0'
+    origen = payload.get('origen')
+    return NOMBRE_DE_ORIGEN.get(origen, origen) or payload.get('funnel_slug') or 'agendas 2.0'
 
 
 def _espejo_de(appt, inicio_anterior):

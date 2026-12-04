@@ -53,8 +53,18 @@ def _plan_y_saldo(pago):
     return [(c.fecha_vencimiento, c.monto) for c in cuotas], saldo
 
 
+def _persona(nombre):
+    """El usuario de Work con ese nombre (el setter de la venta viene como texto); None si no es una persona (VSL, Referido…)."""
+    from app.models import User
+
+    if not nombre:
+        return None
+    return User.query.filter(db.func.lower(User.username) == nombre.strip().lower()).first()
+
+
 def armar(pago, convirtio_sena=False):
-    """El Aviso de un FinancialSale ya guardado."""
+    """El Aviso de un FinancialSale ya guardado. Lo grande es lo que ingresó y por dónde; el saldo va abajo, con su plan.
+    Closer y setter van etiquetados, no escritos (Mario, Ventas 03/12/2026: menos información repetida)."""
     from app.models import User
     from app.services.closer_service import PROGRAM_LABELS
     from app.services.sheets_service import SheetsService
@@ -63,38 +73,35 @@ def armar(pago, convirtio_sena=False):
     emoji, titulo, tono = TIPOS.get(tipo, ('💰', 'Pago registrado', 'verde'))
     tono = ESTADOS.get(pago.estado, tono)
     contacto = pago.contacto()
-    closer = User.query.filter(db.func.lower(User.email) == (pago.email_vendedor or '').lower()).first() \
-        if pago.email_vendedor else None
+    closer = User.query.filter(db.func.lower(User.email) == (pago.email_vendedor or '').lower()).first()         if pago.email_vendedor else None
+    setter = _persona(pago.setter)
     cuotas, saldo = _plan_y_saldo(pago)
 
-    chips = [{'icono': 'dinero', 'texto': _plata(pago.monto)}]
+    chips = []
     if programa:
         chips.append({'marca': programa, 'texto': PROGRAM_LABELS.get(programa, programa)})
-    if pago.metodo_pago:
-        chips.append({'icono': 'billetera', 'texto': pago.metodo_pago})
     if convirtio_sena:
         chips.append({'icono': 'check', 'texto': 'Convirtió su seña'})
+    # Sin setter de Work, el origen (VSL, Referido…) es lo único que dice de dónde vino.
+    if pago.setter and not setter:
+        chips.append({'icono': 'bandeja', 'texto': pago.setter})
 
-    cajas = [{'titulo': 'Closer', 'valor': closer.username if closer else (pago.email_vendedor or '-'),
-              'color': 'azul', 'icono': 'personas'},
-             {'titulo': 'Origen', 'valor': pago.setter or '-', 'color': 'verde', 'icono': 'bandeja'}]
-    if saldo is not None:
-        cajas.append({'titulo': 'Saldo', 'valor': _plata(saldo), 'sub': 'pagado' if saldo == 0 else 'por cobrar',
-                      'color': 'verde' if saldo == 0 else 'rojo', 'icono': 'dinero'})
+    cajas = [{'titulo': 'Ingresó', 'valor': _plata(pago.monto), 'sub': pago.metodo_pago or '', 'color': 'verde', 'icono': 'dinero'}]
+    if saldo:
+        plan = (f"{len(cuotas)} cuota{'s' if len(cuotas) > 1 else ''} · próxima {cuotas[0][0].strftime('%d/%m')}"
+                if cuotas else 'por cobrar')
+        cajas.append({'titulo': 'Saldo', 'valor': _plata(saldo), 'sub': plan, 'color': 'rojo', 'icono': 'cal'})
     tiles = []
-    if cuotas:
-        detalle = ' · '.join(f"{f.strftime('%d/%m')} {_plata(m)}" for f, m in cuotas[:6])
-        tiles.append({'icono': 'cal', 'titulo': f'Plan: {len(cuotas)} cuota{"s" if len(cuotas) > 1 else ""} pendiente{"s" if len(cuotas) > 1 else ""}',
-                      'sub': corto(detalle, 140)})
-    elif pago.segundo_pago:
+    if not cuotas and pago.segundo_pago and saldo != 0:
         tiles.append({'icono': 'cal', 'titulo': 'Segundo pago', 'sub': corto(pago.segundo_pago, 140)})
     if pago.examen:
         tiles.append({'icono': 'meta', 'titulo': 'Examen', 'sub': corto(pago.examen, 140)})
 
+    menciones = [u.discord_id for u in (closer, setter) if u and u.discord_id]
     return Aviso(emoji=emoji, titulo=titulo, nombre=contacto.get('nombre_cliente') or 'Cliente',
-                 telefono=contacto.get('telefono') or '', evento=titulo, estado=pago.estado or '', tono=tono,
-                 chips=chips, cajas=cajas, tiles=tiles, pie=f'Venta · pago #{pago.id}',
-                 menciones=[closer.discord_id] if closer and closer.discord_id else [])
+                 evento=f"{titulo} · {_plata(pago.monto)}" + (f" por {pago.metodo_pago}" if pago.metodo_pago else ''),
+                 estado=pago.estado or '', tono=tono, chips=chips, cajas=cajas, tiles=tiles, pie=f'Venta · pago #{pago.id}',
+                 menciones=menciones)
 
 
 def canales(pago):
