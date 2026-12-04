@@ -259,3 +259,8 @@
 - Diferencias muestra arriba lo que llegó a los bancos, lo reportado y la diferencia, antes y después de comisiones, con lo cargado a mano en Procesadores ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx), [conciliacion_service.py](../../app/services/conciliacion_service.py)).
 - La lista de Diferencias tiene una sola barra: filtro desplegable (Pendientes por defecto), buscador y subir CSV ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
 - Procesadores: Stripe y la comisión con colores legibles y sin la fila de totales repetida ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx)).
+
+### 04/12/2026 · Payroll con Fijos, Comisiones y A pagar (ADR-W351)
+- Payroll tiene tres pestañas junto al título, cada una con su monto: Fijos + Comisiones = A pagar ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx)).
+- Fijos: el sueldo base de cada persona, editable en borrador con «Guardar y aplicar»; en un mes actual o futuro vale desde ese mes, en uno pasado solo ese mes ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
+- Comisiones pasa a ser una pestaña de Payroll (los % arriba, quién cobra cuánto abajo) y sale del dock; los links viejos abren Payroll ([PestanaComisiones.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaComisiones.jsx), [FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
