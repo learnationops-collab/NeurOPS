@@ -160,3 +160,6 @@
 
 ### 04/12/2026 · Ficha: «Se presentó y no cerró» puede agendar una 2ª llamada
 - En el árbol de Resultado, «Se presentó la oferta pero no se cerró. ¿Siguiente acción?» suma «Agendar 2ª llamada» (primera opción, no en Momentum): mismo formulario y mismo guardado que la 2ª llamada sin oferta, vuelve a Por confirmar como `segunda_llamada` (ADR-W336, [arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js)).
+
+### 04/12/2026 · Confirmar: la tarjeta marcaba «No decisor» a todos
+- La pregunta del formulario es «¿Necesitás apoyo de alguien…?». «No, depende 100% de mí» caía en el «no» suelto y salía «No decisor», igual que «Sí, necesito el apoyo de mis padres/pareja»: todos los leads aparecían como no decisores. Ahora lo de decidir solo se mira primero, y un «no» o «sí» pelado contesta si necesita apoyo ([propiedades.js](../../frontend/src/pages/closer/confirmar/propiedades.js)). Los puntos del segmento ya lo leían bien.

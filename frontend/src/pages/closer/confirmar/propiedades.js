@@ -92,10 +92,16 @@ export const decisorCorto = (a) => {
     const clave = Object.keys(fd).find(k => /decisi|decid|acompa|qui[eé]n\s+(paga|financ|apoya)|apoyo/i.test(k));
     const v = clave ? String(fd[clave] ?? '').trim() : '';
     if (!v) return null;
-    if (/pareja|familia|padre|madre|espos|consult|acompa|otra persona|alguien|junto|no\b/i.test(v)) {
+    // La pregunta es «¿Necesitás apoyo de alguien…?»: «No, depende 100% de mí» es decisor. Antes el
+    // «no» suelto lo marcaba No decisor y TODOS salían así (Mario, 04/12/2026). Lo de decidir solo va primero.
+    const deciden = /depende\s+100|de\s+m[ií](?![a-záéíóúñ])|m[ií]\s+mism|por\s+m[ií]\s+cuenta|\byo\b|\bsol[oa]\b|no\s+necesito/i;
+    if (deciden.test(v)) return { texto: 'Decisor', solo: true, title: v };
+    if (/necesito|pareja|familia|padre|madre|espos|consult|acompa|otra persona|alguien|junto/i.test(v)) {
         return { texto: 'No decisor', solo: false, title: v };
     }
-    if (/yo\b|solo|sola|m[ií] mism|por mi cuenta|s[ií]\b/i.test(v)) return { texto: 'Decisor', solo: true, title: v };
+    // Un «no» o un «sí» pelados contestan si necesita apoyo: «no» decide solo.
+    if (/^\s*no\b/i.test(v)) return { texto: 'Decisor', solo: true, title: v };
+    if (/^\s*s[ií](?![a-záéíóúñ])/i.test(v)) return { texto: 'No decisor', solo: false, title: v };
     return { texto: v.length > 20 ? `${v.slice(0, 19)}…` : v, solo: null, title: v };
 };
 
