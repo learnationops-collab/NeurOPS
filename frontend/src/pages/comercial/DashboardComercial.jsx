@@ -795,7 +795,9 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     return (
         <div className={embebido ? 'dc-shell dc-shell--embebido' : 'dc-shell'}>
             <div className="wrap">
-                {!embebido && (
+                {/* En las vistas de la app de Finanzas el título es el de la vista («Conciliación», con el mes
+                    al lado): sin «Finances» arriba (Mario, 04/12/2026). Simulando queda, por «Volver a mi sesión». */}
+                {!embebido && !(IDS_FINANZAS.includes(seccion) && !salida && !user?.is_impersonating) && (
                 <header className="tope">
                     <div className="tope-id">
                         <Isotipo />
