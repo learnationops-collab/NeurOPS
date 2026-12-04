@@ -100,7 +100,7 @@ export default function InboxApp() {
                                     </Chip>
                                 )}
                                 {modo && <Status color={modo.color} className="inbox-modo" data-tip={modo.tip}>{modo.label}</Status>}
-                                {!lectura && estado && <ConexionInstagram />}
+                                {estado?.conecta_instagram && <ConexionInstagram />}
                             </>
                         )} />
                     <main className="vista">

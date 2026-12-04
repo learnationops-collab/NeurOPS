@@ -139,6 +139,8 @@ def estado():
     return jsonify({
         'modo': servicio.modo(),
         'puede_editar': current_user.role in ROLES_CON_ACCESO,
+        # El revisor de Meta ve «Conectar Instagram» aunque sea setter: conecta una cuenta de prueba (ADR-W362).
+        'conecta_instagram': current_user.role in ROLES_CON_ACCESO or escribir.es_de_revision(current_user.id),
         'flujos_activos': AutFlujo.query.filter_by(estado=AutFlujo.ACTIVO).count(),
         'contactos': IgContacto.query.count(),
         'eventos_sin_procesar': InstagramWebhookEvento.query.filter(InstagramWebhookEvento.procesado_en.is_(None)).count(),
