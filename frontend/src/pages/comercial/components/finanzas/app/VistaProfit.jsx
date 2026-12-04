@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { numero } from './PanelAjustes';
-import { CUENTAS, money, profitDe, r2, sum } from './modelo';
+import { cuentasDe, money, profitDe, r2, sum } from './modelo';
 import { BotonAnimar, Humo, Titulo, tween, wait } from './piezas';
 
 /**
@@ -15,45 +15,56 @@ const fechaFoto = (iso) => {
     return `Saldos al ${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+/**
+ * Los saldos, configurables (Mario, 04/12/2026): cada cuenta con su nombre y su monto; se agregan, se
+ * renombran y se borran. Abajo, lo gastado en anuncios y lo que entra el mes siguiente.
+ */
 const EditorSaldos = ({ foto, gastadoPlataforma, onGuardar, onCerrar }) => {
-    const inicial = () => {
-        const c = foto?.accounts || {};
-        return {
-            ...Object.fromEntries(CUENTAS.map(([k, , , n]) => [k, Array.from({ length: n }, (_, i) => String((c[k] || [])[i] ?? 0).replace('.', ','))])),
-            ads: String(foto?.ads_spent ?? gastadoPlataforma ?? 0).replace('.', ','),
-            sig: Array.from({ length: 2 }, (_, i) => String((foto?.next_income || [])[i] ?? 0).replace('.', ',')),
-        };
-    };
-    const [v, setV] = useState(inicial);
+    const coma = (x) => String(x ?? 0).replace('.', ',');
+    const [filas, setFilas] = useState(() => cuentasDe(foto).map((c) => ({ ...c, monto: coma(c.monto) })));
+    const [ads, setAds] = useState(() => coma(foto?.ads_spent ?? gastadoPlataforma ?? 0));
+    const [sig, setSig] = useState(() => Array.from({ length: 2 }, (_, i) => coma((foto?.next_income || [])[i] ?? 0)));
     const primero = useRef(null);
     useEffect(() => { primero.current?.focus(); primero.current?.select(); }, []);
-    const poner = (k, i, x) => setV((s) => ({ ...s, [k]: Array.isArray(s[k]) ? s[k].map((y, j) => (j === i ? x : y)) : x }));
-    const guardar = () => onGuardar({
-        accounts: Object.fromEntries(CUENTAS.map(([k]) => [k, v[k].map(numero)])),
-        ads_spent: numero(v.ads), next_income: v.sig.map(numero),
-    });
-    const fila = (k, l, c, vals, i0 = 0) => (
-        <div className="se-r" style={{ '--c': c }}>
-            <span>{l}</span>
-            <div className="se-in">
-                {vals.map((x, i) => (
-                    <React.Fragment key={i}>
-                        {i > 0 && <em>+</em>}
-                        <label><i>$</i><input ref={k === 'mercury' && i === 0 && !i0 ? primero : undefined} inputMode="decimal" value={x}
-                            aria-label={`${l}${vals.length > 1 ? ` ${i + 1}` : ''}`}
-                            onChange={(e) => (Array.isArray(v[k]) ? poner(k, i, e.target.value) : setV((s) => ({ ...s, [k]: e.target.value })))} /></label>
-                    </React.Fragment>
-                ))}
-            </div>
-        </div>
+    const poner = (i, campo, x) => setFilas((l) => l.map((f, j) => (j === i ? { ...f, [campo]: x } : f)));
+    const guardar = () => {
+        const accounts = {};
+        filas.forEach((f) => {
+            const nombre = f.nombre.trim().slice(0, 40);
+            if (nombre) accounts[nombre] = [r2((accounts[nombre]?.[0] || 0) + numero(f.monto))];
+        });
+        onGuardar({ accounts, ads_spent: numero(ads), next_income: sig.map(numero) });
+    };
+    const monto = (valor, alCambiar, rotulo, ref) => (
+        <label><i>$</i><input ref={ref} inputMode="decimal" value={valor} aria-label={rotulo} onChange={(e) => alCambiar(e.target.value)} /></label>
     );
     return (
         <div className="saled" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } else if (e.key === 'Escape') onCerrar(); }}>
             <div className="se-g">
-                {CUENTAS.map(([k, n, c]) => <React.Fragment key={k}>{fila(k, n, c, v[k])}</React.Fragment>)}
+                {filas.map((f, i) => (
+                    <div key={i} className="se-r se-cta" style={{ '--c': f.color }}>
+                        <span><input className="se-nom" value={f.nombre} maxLength={40} aria-label="Nombre de la cuenta"
+                            placeholder="Cuenta" onChange={(e) => poner(i, 'nombre', e.target.value)} /></span>
+                        <div className="se-in">
+                            {monto(f.monto, (x) => poner(i, 'monto', x), `Saldo de ${f.nombre || 'la cuenta'}`, i === 0 ? primero : undefined)}
+                            <button type="button" className="se-x" aria-label={`Quitar ${f.nombre || 'la cuenta'}`} title="Quitar"
+                                onClick={() => setFilas((l) => l.filter((_, j) => j !== i))}>×</button>
+                        </div>
+                    </div>
+                ))}
+                <button type="button" className="se-mas" onClick={() => setFilas((l) => [...l, { clave: `n${l.length}`, nombre: '', color: 'var(--sec)', monto: '0' }])}>
+                    + Agregar cuenta
+                </button>
                 <div className="se-sep" />
-                {fila('ads', 'Anuncios gastado', 'var(--neu)', [v.ads])}
-                {fila('sig', 'Mes siguiente', 'var(--mag)', v.sig)}
+                <div className="se-r" style={{ '--c': 'var(--neu)' }}><span>Anuncios gastado</span><div className="se-in">{monto(ads, setAds, 'Anuncios gastado')}</div></div>
+                <div className="se-r" style={{ '--c': 'var(--mag)' }}>
+                    <span>Mes siguiente</span>
+                    <div className="se-in">
+                        {sig.map((x, i) => (
+                            <React.Fragment key={i}>{i > 0 && <em>+</em>}{monto(x, (y) => setSig((l) => l.map((z, j) => (j === i ? y : z))), `Mes siguiente ${i + 1}`)}</React.Fragment>
+                        ))}
+                    </div>
+                </div>
             </div>
             <div className="se-f">
                 <button type="button" className="undo" onClick={onCerrar}>Cancelar</button>
@@ -70,7 +81,7 @@ const Liquidez = ({ app }) => {
     const presupuesto = app.anuncios?.budget || 0;
     const datos = profitDe({ personas: app.personas || [], foto: app.foto, presupuesto });
     const { liq, res, pro, mb } = datos;
-    const cuentas = app.foto?.accounts || {};
+    const cuentas = cuentasDe(app.foto);
 
     const shown = Math.min(res.length, Math.floor(lq * res.length + 1e-9));
     const part = lq * res.length - shown;
@@ -118,12 +129,12 @@ const Liquidez = ({ app }) => {
                         <div className="l">Disponible</div>
                         <div className="n">{money(liq * w)}</div>
                         <div className="lbar">
-                            {CUENTAS.flatMap(([k, n, c]) => (cuentas[k] || []).map((x, i) => (
-                                <i key={`${k}${i}`} title={`${n} ${money(x)}`} style={{ width: `${liq ? (x / liq) * 100 * w : 0}%`, background: c }} />
-                            )))}
+                            {cuentas.map((c) => (
+                                <i key={c.clave} title={`${c.nombre} ${money(c.monto)}`} style={{ width: `${liq ? (c.monto / liq) * 100 * w : 0}%`, background: c.color }} />
+                            ))}
                         </div>
                         <div className="lchips">
-                            {CUENTAS.map(([k, n, c]) => <span key={k} className="lc" style={{ '--c': c }}>{n}<b>{money(sum(cuentas[k] || []))}</b></span>)}
+                            {cuentas.map((c) => <span key={c.clave} className="lc" style={{ '--c': c.color }}>{c.nombre}<b>{money(c.monto)}</b></span>)}
                         </div>
                     </div>
                     <div className="lbig">

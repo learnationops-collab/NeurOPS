@@ -437,6 +437,15 @@
 .dc-shell .fz .se-in input:focus{outline:none;border-color:var(--mag)}
 .dc-shell .fz .se-sep{grid-column:1/-1;height:1px;background:var(--line)}
 .dc-shell .fz .se-f{display:flex;justify-content:flex-end;gap:8px}
+/* Cuentas configurables (04/12/2026): nombre editable, quitar y agregar. */
+.dc-shell .fz .se-cta{grid-template-columns:150px minmax(0,1fr)}
+.dc-shell .fz .se-nom{width:100%;min-width:0;border:1px solid transparent;background:none;color:var(--ink);border-radius:8px;padding:6px 6px;font:600 13px var(--font)}
+.dc-shell .fz .se-nom:hover{border-color:var(--line)}
+.dc-shell .fz .se-nom:focus{outline:none;border-color:var(--mag);background:var(--field)}
+.dc-shell .fz .se-x{flex-shrink:0;width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--meta);font-size:16px;line-height:1;cursor:pointer}
+.dc-shell .fz .se-x:hover{color:var(--bad);border-color:var(--bad)}
+.dc-shell .fz .se-mas{justify-self:start;border:1px dashed var(--line);background:none;color:var(--sec);border-radius:999px;padding:8px 14px;font:600 13px var(--font);cursor:pointer}
+.dc-shell .fz .se-mas:hover{color:var(--ink);border-color:var(--mag)}
 .dc-shell .fz .lbig .n.neg{color:var(--bad)}
 .dc-shell .fz body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 .dc-shell .fz .vchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--sec);background:color-mix(in srgb,var(--surface) 70%,transparent)}

@@ -334,3 +334,7 @@
 ### 04/12/2026 · Reagendar una agenda cancelada ya no la vuelve a cancelar
 - Al reagendar desde Work una agenda cuyo evento de Google se había borrado (al marcarla «Cancelado»), el evento se movía pero seguía borrado y a los minutos Work cancelaba la agenda y le pedía el motivo al closer (Dari, Manuel Sánchez). Ahora el evento vuelve a quedar confirmado al moverlo ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [google_service.py](../../app/services/google_service.py)).
 - Cuando Work cancela una agenda porque su evento se borró en Google, la suelta de ese evento: si el closer la reabre («La reagendé por fuera»), no se cancela de nuevo ([movidas.py](../../app/agendas_v2/movidas.py)).
+
+### 04/12/2026 · Profit › Liquidez con cuentas configurables
+- Los saldos ya no son una lista fija: cada cuenta tiene nombre y monto, y se agregan, renombran o quitan desde «Saldos» ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)). Las fotos viejas (mercury, stripe…) se leen igual.
+- Cargados los saldos de noviembre: Mercury, Payoneer, Hotmart, Stripe y Transferencia Mario.

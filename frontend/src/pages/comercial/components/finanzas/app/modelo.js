@@ -115,6 +115,22 @@ export const montoParaBanco = (p) => (p.falta || p.neto).toFixed(2).replace('.',
 export const CUENTAS = [['mercury', 'Mercury', 'var(--neu)', 1], ['payoneer', 'Payoneer', 'var(--vio)', 1],
     ['stripe', 'Stripe', 'var(--mag)', 2], ['hotmart', 'Hotmart', 'var(--amb)', 1]];
 
+/**
+ * Las cuentas de la liquidez, configurables (Mario, 04/12/2026): cada una es {clave, nombre, color, monto}
+ * y se guarda como {nombre: [monto]}. Las claves viejas (mercury, stripe…) se leen con su nombre y color.
+ */
+const COLORES = ['var(--neu)', 'var(--vio)', 'var(--amb)', 'var(--mag)', 'var(--ok)', 'var(--sec)'];
+export const CUENTAS_INICIALES = ['Mercury', 'Payoneer', 'Hotmart', 'Stripe'];
+export const cuentasDe = (foto) => {
+    const crudas = foto?.accounts && Object.keys(foto.accounts).length ? foto.accounts
+        : Object.fromEntries(CUENTAS_INICIALES.map((n) => [n, [0]]));
+    return Object.entries(crudas).map(([clave, partes], i) => {
+        const vieja = CUENTAS.find(([k]) => k === clave);
+        return { clave, nombre: vieja ? vieja[1] : clave, color: vieja ? vieja[2] : COLORES[i % COLORES.length],
+            monto: r2(sum([].concat(partes || []))) };
+    });
+};
+
 /** Lo que salió de las cuentas DESPUÉS de la foto de saldos: sigue en el saldo, así que resta. */
 const salioDespues = (personas, desde) => {
     const L = [];
@@ -133,7 +149,7 @@ const salioDespues = (personas, desde) => {
  */
 export const profitDe = ({ personas, foto, presupuesto }) => {
     const cuentas = foto?.accounts || {};
-    const liq = r2(sum(CUENTAS, ([k]) => sum(cuentas[k] || [])));
+    const liq = r2(sum(Object.values(cuentas), (partes) => sum([].concat(partes || []))));
     const desde = foto?.taken_at ? Date.parse(foto.taken_at) : 0;
     const pend = personas.filter((p) => !p.fijo && p.falta > 0 && p.estado !== 'transito');
     const salio = foto ? salioDespues(personas, desde) : [];
