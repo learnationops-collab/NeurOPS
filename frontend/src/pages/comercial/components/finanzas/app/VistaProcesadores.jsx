@@ -6,7 +6,7 @@ import ListaConfigurable from '../../../../../components/listas/ListaConfigurabl
 import { SubirCsv } from '../Cobros';
 import * as apiFz from '../finanzasApi';
 import { money, pctDe, sum } from './modelo';
-import { Apilada, Humo, Numero, Titulo } from './piezas';
+import { Humo, Numero, Titulo } from './piezas';
 import PagoManual from './PagoManual';
 
 /**
@@ -55,22 +55,42 @@ const AGRUPABLES = [
     { key: 'persona', label: 'Persona', de: (f) => f.email || f.nombre || null },
 ];
 
+/** La franja de totales: lo ingresado, cada plataforma con su % y la comisión; debajo, la barra del reparto. */
 const Resumen = ({ cobros }) => {
     const neto = sum(cobros, (c) => c.neto);
     const com = sum(cobros, (c) => c.comision);
     const personas = new Set(cobros.map((c) => c.email || c.nombre)).size;
-    const partes = Object.entries(PLATAFORMAS)
-        .map(([k, p]) => [p.label, sum(cobros.filter((c) => c.pasarela === k), (c) => c.neto), p.color])
-        .filter(([, v]) => v > 0);
+    const partes = Object.entries(PLATAFORMAS).map(([k, p]) => {
+        const suyos = cobros.filter((c) => c.pasarela === k);
+        return { k, ...p, v: sum(suyos, (c) => c.neto), n: suyos.length };
+    });
     return (
-        <div className="card kpi aura">
+        <section className="card aura fz-prk">
             <Humo />
-            <div className="krow">
-                <div className="k"><span>Entró</span><Numero valor={neto} /><small>{nCobros(cobros.length)} · {personas} {personas === 1 ? 'persona' : 'personas'}</small></div>
-                <div className="k"><span>Se quedaron las plataformas</span><Numero valor={-com} className="neg" signo /><small>{pctDe(com, com + neto)}% de lo cobrado</small></div>
-                <div className="st fz-pr-reparto"><span>Por plataforma</span><Apilada items={partes} total={neto} /></div>
+            <div className="fz-prk-fila">
+                <div className="fz-prk-t fz-prk-t--total">
+                    <span>Total ingresado</span><Numero valor={neto} />
+                    <small>{nCobros(cobros.length)} · {personas} {personas === 1 ? 'persona' : 'personas'}</small>
+                </div>
+                {partes.map((p) => (
+                    <div key={p.k} className={`fz-prk-t${p.v ? '' : ' fz-prk-t--cero'}`} style={{ '--c': p.color }}>
+                        <span><i aria-hidden="true" />{p.label}</span><Numero valor={p.v} />
+                        <small><b>{pctDe(p.v, neto)}%</b> · {nCobros(p.n)}</small>
+                    </div>
+                ))}
+                <div className="fz-prk-t fz-prk-t--com">
+                    <span>Comisiones</span><Numero valor={-com} className="neg" signo />
+                    <small><b>{pctDe(com, com + neto)}%</b> de lo cobrado</small>
+                </div>
             </div>
-        </div>
+            <div className="fz-prk-barra" role="img"
+                aria-label={partes.filter((p) => p.v).map((p) => `${p.label} ${pctDe(p.v, neto)}%`).join(', ')}>
+                {partes.filter((p) => p.v > 0).map((p, i) => (
+                    <i key={p.k} title={`${p.label} · ${money(p.v)} · ${pctDe(p.v, neto)}%`}
+                        style={{ flex: p.v, background: p.color, '--d': `${0.15 + i * 0.12}s` }} />
+                ))}
+            </div>
+        </section>
     );
 };
 
