@@ -44,6 +44,43 @@ def hora_del_lead(appt, inicio):
             'nombre': nombre[0] if nombre else None}
 
 
+def _corto(texto, n):
+    t = ' '.join(str(texto or '').split())
+    return t if len(t) <= n else t[: n - 1] + '…'
+
+
+def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None, notas=None):
+    """Lo central de la llamada que terminó en 2ª llamada, para el aviso de Discord (Mario, 04/12/2026): marcas
+    cortas (sin decisor, oferta) para el texto, y filas para la tarjeta. `anterior`: la agenda reportada, con el
+    reporte ya guardado. `contradice`: lo de `decisor_contradice.valida`."""
+    from app.services.decisor_contradice import TIPOS
+
+    marcas = []
+    if anterior.with_decision_maker is False:
+        marcas.append({'texto': 'Sin tomador de decisión', 'tono': 'rojo'})
+    if anterior.offer_presented is True:
+        marcas.append({'texto': 'Oferta presentada', 'tono': 'azul'})
+    elif anterior.offer_presented is False:
+        marcas.append({'texto': 'Sin oferta', 'tono': 'suave'})
+    filas = []
+    if objecion:
+        filas.append({'titulo': 'Objeción', 'texto': _corto(objecion, 400), 'icono': 'x', 'tono': 'rojo'})
+    if contradice:
+        texto = f"En el formulario decía que decide solo · {TIPOS.get(contradice.get('tipo'), 'Otro')}"
+        if contradice.get('comentario'):
+            texto += f": {contradice['comentario']}"
+        filas.append({'titulo': 'Decisor', 'texto': _corto(texto, 300), 'icono': 'personas', 'tono': 'rojo'})
+    if mensaje:
+        filas.append({'titulo': 'Para confirmación', 'texto': _corto(mensaje, 300), 'icono': 'nota', 'tono': 'rosa'})
+    if notas and str(notas).strip():
+        filas.append({'titulo': 'Qué falta cubrir', 'texto': _corto(notas, 300), 'icono': 'nota', 'tono': 'verde'})
+    if not marcas and not filas:
+        return None
+    return {'marcas': marcas, 'filas': filas,
+            'objecion': _corto(objecion, 160) if objecion else None,
+            'mensaje': _corto(mensaje, 160) if mensaje else None}
+
+
 def texto_valido(texto):
     t = str(texto or '').strip()
     return t[:MAXIMO] or None

@@ -199,3 +199,6 @@
 - «Evento en Google Calendar» y «Avisar en Discord» son interruptores prendidos por defecto; «Mensaje para Dari», apagado. El aviso de horario ocupado va a todo el ancho ([CampoArbol.jsx](../../frontend/src/components/ficha/acciones/CampoArbol.jsx), [HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx)).
 - Debajo del horario se ve la hora en tu zona y en la del lead ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).
 - La 2ª llamada sale en Discord como «2ª llamada agendada» ([avisos_discord.py](../../app/agendas_v2/avisos_discord.py)).
+
+### 04/12/2026 · Discord: la 2ª llamada trae lo central de la llamada
+- El aviso «2ª llamada agendada» dice en el texto si no estaba el tomador de decisión, si hubo oferta, la objeción y el mensaje para confirmación; la tarjeta suma la objeción, el decisor, el mensaje y lo que falta cubrir. Sale al final del guardado, con todo ya registrado ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py), [avisos_discord.py](../../app/agendas_v2/avisos_discord.py), [agenda_v2.html](../../app/templates/reports/agenda_v2.html)).

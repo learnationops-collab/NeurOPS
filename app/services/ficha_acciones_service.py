@@ -487,7 +487,8 @@ def _resultado_del_arbol(appt, datos, usuario):
         _process_agenda(appt, usuario, {
             'status': '2da call', 'reschedule_date': nuevo_inicio.isoformat(),
             'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha',
-            'forzar_horario': forzar, 'sin_evento': sin_evento, 'sin_discord': sin_discord})
+            # El aviso de Discord sale al final, con la objeción y el decisor ya guardados.
+            'forzar_horario': forzar, 'sin_evento': sin_evento, 'sin_discord': True})
     if destino:
         _descartar_sin_pisar(appt, usuario, descarte['note'], destino)
     elif descarte:
@@ -524,10 +525,15 @@ def _resultado_del_arbol(appt, datos, usuario):
             db.session.commit()
         else:
             evento_sigue.seguir(appt)
-        if opciones and not sin_discord:
-            # La 2ª llamada movida en la misma agenda también sale en Discord, como la que va en agenda nueva.
-            from app.agendas_v2 import avisos_discord
-            avisos_discord.avisar_agenda(appt, segunda=True)
+    if opciones and nuevo_inicio and not sin_discord:
+        # La 2ª llamada sale en Discord con lo central de esta llamada (Mario, 04/12/2026), vaya en agenda
+        # nueva o en la misma fila.
+        from app.agendas_v2 import avisos_discord
+        llamada = segunda_llamada_opciones.resumen_para_discord(
+            appt, objecion=objecion, contradice=contradice, mensaje=mensaje,
+            notas=(datos.get('respuestas') or {}).get('notes'))
+        avisos_discord.avisar_agenda(_agenda_de_la_segunda(appt, nuevo_inicio) if segunda else appt,
+                                     segunda=True, llamada=llamada)
     return {'id': appt.id, 'closer_result': appt.closer_result, 'referidos': referidos,
             'objecion': bool(objecion),
             'fecha': appt.start_time.isoformat() if appt.start_time else None}

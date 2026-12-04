@@ -263,7 +263,7 @@ def _datos_de_pase(appt, payload, origen, por, nota):
     return d
 
 
-def datos_de_agenda(appt, segunda=False):
+def datos_de_agenda(appt, segunda=False, llamada=None):
     """Todo lo del aviso de una agenda, ya resuelto (el hilo no toca la base). `segunda`: es la 2ª llamada
     aunque la agenda no lo diga (la que se mueve en la misma fila desde la ficha)."""
     payload = appt.agenda_payload or {}
@@ -287,6 +287,8 @@ def datos_de_agenda(appt, segunda=False):
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',
+        # Lo central de la llamada que terminó en esta 2ª (`segunda_llamada_opciones.resumen_para_discord`).
+        'llamada': llamada,
     }
 
 
@@ -336,6 +338,15 @@ def mensaje(d):
     va @everyone; sin triage activas no etiqueta a nadie."""
     partes = [f"{d['emoji']} **{d['titulo']}**", d['lead']['nombre'], d['lead']['telefono']]
     texto = ' · '.join(p for p in partes if p)
+    llamada = d.get('llamada')
+    if llamada:  # 2ª llamada: lo central en el texto, debajo del título
+        marcas = ' · '.join(m['texto'] for m in llamada.get('marcas') or [])
+        lineas = [marcas] if marcas else []
+        if llamada.get('objecion'):
+            lineas.append(f"**Objeción:** {llamada['objecion']}")
+        if llamada.get('mensaje'):
+            lineas.append(f"**Para confirmación:** {llamada['mensaje']}")
+        texto = '\n'.join([texto, *lineas])
     presentes = []
     for q in ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')
@@ -370,6 +381,8 @@ def embed_de_texto(d):
     if d['filas']:
         texto = '\n'.join(('🚫 ' if f['descalifica'] else '') + f"**{f['pregunta']}**: {f['respuesta']}" for f in d['filas'])
         campos.append({'name': 'Formulario', 'value': _corto(texto, 1024), 'inline': False})
+    for f in (d.get('llamada') or {}).get('filas') or []:
+        campos.append({'name': f['titulo'], 'value': _corto(f['texto'], 1024), 'inline': False})
     if d.get('meet'):
         campos.append({'name': 'Meet', 'value': d['meet'], 'inline': False})
     return {'title': _corto(f"{d['titulo']}: {d['evento']}", 256), 'color': d['color'], 'fields': campos,
@@ -388,10 +401,10 @@ def _mandar(canal, d, en_hilo=True):
     return envio.enviar(canal, mensaje(d), armar, **kw)
 
 
-def avisar_agenda(appt, segunda=False):
-    """Avisa una agenda nueva, reprogramada o una 2ª llamada. Nunca lanza."""
+def avisar_agenda(appt, segunda=False, llamada=None):
+    """Avisa una agenda nueva, reprogramada o una 2ª llamada (`llamada`: lo central de la anterior). Nunca lanza."""
     try:
-        return _mandar('agendas', datos_de_agenda(appt, segunda=segunda))
+        return _mandar('agendas', datos_de_agenda(appt, segunda=segunda, llamada=llamada))
     except Exception as e:  # noqa: BLE001
         current_app.logger.error(f'[AGENDAS 2.0] No se pudo armar el aviso de la agenda #{appt.id}: {e}')
         return False
