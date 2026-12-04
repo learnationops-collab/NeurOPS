@@ -194,3 +194,8 @@
 
 ### 04/12/2026 · Pasar una llamada en curso mueve el evento
 - Si se pasa a otro closer una llamada que ya empezó y no terminó, el evento sale del calendario del anterior y se crea en el del nuevo, sin avisarle ni reinvitar al lead. Antes quedaba en el calendario del anterior (William Toromoreno, pasado a Marlon a las 11:05 de una llamada de las 11:00) ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [operacion.py](../../app/agendas_v2/operacion.py)).
+
+### 04/12/2026 · 2ª llamada: interruptores, hora del lead y aviso en Discord (ADR-W340)
+- «Evento en Google Calendar» y «Avisar en Discord» son interruptores prendidos por defecto; «Mensaje para Dari», apagado. El aviso de horario ocupado va a todo el ancho ([CampoArbol.jsx](../../frontend/src/components/ficha/acciones/CampoArbol.jsx), [HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx)).
+- Debajo del horario se ve la hora en tu zona y en la del lead ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).
+- La 2ª llamada sale en Discord como «2ª llamada agendada» ([avisos_discord.py](../../app/agendas_v2/avisos_discord.py)).

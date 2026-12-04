@@ -238,13 +238,14 @@ def _reprogramar_en_neurops(previa, inicio, usuario):
     return nueva, bool(nueva.google_event_id)
 
 
-def terminar(appt, evento_a_borrar=None, crear_evento=True):
+def terminar(appt, evento_a_borrar=None, crear_evento=True, avisar_discord=True):
     """Lo que va después de guardar: evento con Meet e invitación, y los avisos. Nunca rompe la agenda.
     Devuelve True si el evento de Calendar quedó creado. `crear_evento=False`: el closer ya lo creó a mano
-    (2ª llamada desde la ficha, ADR-W339): solo los avisos."""
+    (2ª llamada desde la ficha, ADR-W339): solo los avisos. `avisar_discord=False`: el closer apagó el aviso."""
     servicio._google_cache.pop(appt.closer_id, None)
     con_evento = crear_evento and operacion.crear_evento(
         appt, (appt.agenda_payload or {}).get('evento_nombre') or 'Llamada', evento_a_borrar=evento_a_borrar)
-    avisos_discord.avisar_agenda(appt)
+    if avisar_discord:
+        avisos_discord.avisar_agenda(appt)
     operacion.avisar_whatsapp(appt)
     return con_evento

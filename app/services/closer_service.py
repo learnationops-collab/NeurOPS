@@ -1038,7 +1038,8 @@ class CloserService:
         db.session.commit()
         if nueva_agenda is not None and payload_nueva is not None:
             from app.agendas_v2 import manual
-            manual.terminar(nueva_agenda, crear_evento=not data.get('sin_evento'))
+            manual.terminar(nueva_agenda, crear_evento=not data.get('sin_evento'),
+                            avisar_discord=not data.get('sin_discord'))
         return appt
 
     @staticmethod

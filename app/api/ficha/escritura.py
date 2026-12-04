@@ -7,7 +7,7 @@ bloque `permisos` de la lectura (403 con motivo si el rol no puede) y delegar en
 Que un `director_comercial` pueda confirmar y reportar por aca es el punto del ejercicio: por
 `/api/closer/*` recibe 403 en todas las rutas, y por eso hoy hay dos modales para el mismo lead.
 """
-from flask import jsonify, request
+from flask import current_app, jsonify, request
 from flask_login import current_user
 
 from app import db
@@ -237,7 +237,12 @@ def horario_libre(appt_id):
         return jsonify({'message': f'Hora inválida: {e}'}), 400
     if not inicio or not appt.closer_id:
         return jsonify({'estado': None}), 200
-    return jsonify({'estado': segunda_llamada_opciones.horario(appt, inicio)}), 200
+    try:
+        lead = segunda_llamada_opciones.hora_del_lead(appt, inicio)
+    except Exception as e:  # noqa: BLE001  (sin la hora del lead igual se revisa el horario)
+        current_app.logger.warning(f'[FICHA] Sin hora del lead para la agenda #{appt.id}: {e}')
+        lead = None
+    return jsonify({'estado': segunda_llamada_opciones.horario(appt, inicio), 'lead': lead}), 200
 
 
 @bp.route('/<int:appt_id>/pasar-a-triage', methods=['POST'])

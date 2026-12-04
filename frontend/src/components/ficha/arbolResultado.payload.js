@@ -171,7 +171,8 @@ function bloqueReagenda(r) {
     start_time: iso, modo,
     // Solo para la hora que se revisó: si después se cambió en la revisión, el servidor la vuelve a revisar.
     ...(r.horario_estado === 'ocupado' && r.horario_forzado === true && r.horario_iso === iso ? { forzar: true } : {}),
-    ...(r.sin_evento === true ? { sin_evento: true } : {}),
+    ...(r.crear_evento === false ? { sin_evento: true } : {}),
+    ...(r.avisar_discord === false ? { sin_discord: true } : {}),
     ...(mensaje ? { mensaje } : {}),
   };
 }

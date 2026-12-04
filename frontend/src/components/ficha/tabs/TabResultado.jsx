@@ -593,7 +593,9 @@ function Pregunta({
   const enElCampo = new Set(pregunta.campos.filter((c) => c.minimoTexto)
     .map((c) => faltaDelCampo(c, respuestas)).filter(Boolean));
   const primeroDeTexto = pregunta.campos.find((c) => TIPOS_DE_TEXTO.has(c.tipo || 'texto'));
-  const conPareja = pregunta.campos.some((c) => c.junto);
+  // `columnas: 2` (la 2ª llamada): fecha y hora lado a lado y el resto a todo el ancho, como con pareja.
+  const conPareja = pregunta.campos.some((c) => c.junto) || pregunta.columnas === 2;
+  const interruptores = pregunta.campos.filter((c) => c.tipo === 'interruptor');
   const enTarjeta = corrigiendo ? [] : confirmables(pregunta, respuestas, precarga);
 
   return (
@@ -617,7 +619,22 @@ function Pregunta({
         {pregunta.campos.map((campo) => {
           if (campo.junto || enTarjeta.includes(campo)) return null; // lo pinta su pareja o la tarjeta
           if (campo.tipo === 'horario_libre') {
-            return <HorarioLibre key={campo.campo} respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />;
+            return (
+              <div key={campo.campo} className="fi-ancho">
+                <HorarioLibre respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />
+              </div>
+            );
+          }
+          if (campo.tipo === 'interruptor') {
+            // Todos juntos en un bloque, donde va el primero.
+            if (campo !== interruptores[0]) return null;
+            return (
+              <div key={campo.campo} className="fi-ancho fi-switches" role="group" aria-label="Al agendar">
+                {interruptores.map((c) => (
+                  <CampoArbol key={c.campo} campo={c} respuestas={respuestas} onCambio={onCambiar} />
+                ))}
+              </div>
+            );
           }
           if (campo.tipo === 'cronograma') {
             return <CronogramaVenta key={campo.campo} respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />;

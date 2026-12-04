@@ -4,6 +4,8 @@
   agendarla de todas formas (`reagenda.forzar`).
 - «No crear el evento» (`reagenda.sin_evento`): la llamada queda en Work sin evento ni invitación, para
   cuando ya la creó a mano en su calendario.
+- `hora_del_lead`: la misma hora en la zona del lead, para no agendarla a una hora rara para él.
+- «Avisar en Discord» (`reagenda.sin_discord` cuando se apaga): sale como «2ª llamada agendada».
 - El mensaje para quien confirma (Dari): queda en `agenda_payload['mensaje_confirmacion']` de la agenda de
   la 2ª llamada, con quién lo dejó, y se ve en su tarjeta de Confirmar y en la pestaña Confirmación.
 """
@@ -24,6 +26,22 @@ def horario(appt, inicio):
 
     ini, fin = _ventana(inicio, appt.agenda_payload or {})
     return _estado(appt, appt.closer_id, ini, fin)
+
+
+def hora_del_lead(appt, inicio):
+    """{hora, fecha, pais, bandera} de `inicio` (UTC sin zona) en la zona del lead: la ficha la muestra junto
+    a la del closer al elegir la 2ª llamada. La zona sale del WhatsApp, como en los avisos (`zona_del_lead`)."""
+    from app.agendas_v2.operacion import BANDERAS, zona_del_lead
+
+    lead = dict((appt.agenda_payload or {}).get('lead') or {})
+    if not lead.get('telefono') and appt.client and appt.client.phone:
+        lead['telefono'] = appt.client.phone
+    zona, pais = zona_del_lead(lead)
+    local = inicio.replace(tzinfo=timezone.utc).astimezone(zona)
+    nombre = (lead.get('nombre') or (appt.client.full_name if appt.client else '') or '').split()
+    return {'hora': local.strftime('%H:%M'), 'fecha': local.date().isoformat(), 'zona': zona.key,
+            'pais': pais.get('n'), 'bandera': BANDERAS.get(pais.get('c'), ''),
+            'nombre': nombre[0] if nombre else None}
 
 
 def texto_valido(texto):

@@ -470,6 +470,7 @@ def _resultado_del_arbol(appt, datos, usuario):
     opciones = datos['reagenda'] if (isinstance(datos.get('reagenda'), dict)
                                      and datos['reagenda'].get('modo') == 'segunda_llamada') else {}
     forzar, sin_evento = opciones.get('forzar') is True, opciones.get('sin_evento') is True
+    sin_discord = opciones.get('sin_discord') is True
     mensaje = segunda_llamada_opciones.texto_valido(opciones.get('mensaje'))
     if segunda and not forzar:
         # Antes de grabar nada: el guardado del mazo comitea la agenda como reportada, y si después
@@ -486,7 +487,7 @@ def _resultado_del_arbol(appt, datos, usuario):
         _process_agenda(appt, usuario, {
             'status': '2da call', 'reschedule_date': nuevo_inicio.isoformat(),
             'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha',
-            'forzar_horario': forzar, 'sin_evento': sin_evento})
+            'forzar_horario': forzar, 'sin_evento': sin_evento, 'sin_discord': sin_discord})
     if destino:
         _descartar_sin_pisar(appt, usuario, descarte['note'], destino)
     elif descarte:
@@ -523,6 +524,10 @@ def _resultado_del_arbol(appt, datos, usuario):
             db.session.commit()
         else:
             evento_sigue.seguir(appt)
+        if opciones and not sin_discord:
+            # La 2ª llamada movida en la misma agenda también sale en Discord, como la que va en agenda nueva.
+            from app.agendas_v2 import avisos_discord
+            avisos_discord.avisar_agenda(appt, segunda=True)
     return {'id': appt.id, 'closer_result': appt.closer_result, 'referidos': referidos,
             'objecion': bool(objecion),
             'fecha': appt.start_time.isoformat() if appt.start_time else None}

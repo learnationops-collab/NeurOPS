@@ -3015,3 +3015,10 @@
 - **Decisión:** con fecha y hora puestas, la pregunta revisa el Google Calendar y las agendas del closer en el momento («Libre», «Ocupado», «Sin calendario»); ocupado frena el paso hasta elegir otro horario o «Agendar de todas formas» (`reagenda.forzar`, solo para la hora revisada). La hora pasa a ser obligatoria. «No crear el evento (ya lo creé a mano)» (`reagenda.sin_evento`): no se crea evento ni invitación y, si se mueve la misma agenda, se suelta el evento viejo sin tocar Google. «Dejarle un mensaje a Dari» abre un texto obligatorio que queda en `agenda_payload['mensaje_confirmacion']` de la agenda de la 2ª llamada (con quién lo dejó) y en la bitácora; se ve en la tarjeta de Confirmar (etiqueta y texto) y arriba de la pestaña Confirmación.
 - **Qué se pierde:** nada: sin marcar ninguna opción el pedido es el de siempre. La reagenda con fecha todavía no tiene estas opciones.
 - **Consecuencias:** sin migración.
+
+## ADR-W340
+- **Fecha:** 2026-12-04 · **Subsistema:** Ficha › Resultado, 2ª llamada (`CampoArbol.jsx` tipo `interruptor`, `tabs/HorarioLibre.jsx`, `TabResultado.jsx`), backend (`segunda_llamada_opciones.hora_del_lead`, `avisos_discord` tipo `segunda`, `manual.terminar(avisar_discord)`).
+- **Contexto:** pedido de Mario sobre ADR-W339: el aviso de horario ocupado se aplastaba en una columna, las opciones eran casillas en negativo («No crear el evento») y faltaba ver la hora del lead y poder avisar en Discord.
+- **Decisión:** las opciones pasan a interruptores en un bloque (toda la fila se toca, dice Activado/Desactivado): «Evento en Google Calendar» y «Avisar en Discord» prendidos por defecto, «Mensaje para Dari» apagado. El aviso de ocupado va a todo el ancho. Debajo del horario, la misma hora en la zona del closer y en la del lead (la de su WhatsApp). Discord recibe la 2ª llamada como «2ª llamada agendada», también cuando la agenda se mueve en la misma fila (todos los closers, no solo Mario).
+- **Qué se pierde:** nada; apagar Discord es lo único nuevo que hay que acordarse de hacer si no se quiere el aviso.
+- **Consecuencias:** sin migración. El pedido manda `sin_discord` solo si se apaga.
