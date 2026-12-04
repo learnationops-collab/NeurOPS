@@ -234,3 +234,8 @@
 - La pestaña Comunicación se va: sus notas viven en Confirmación (o en «Notas», al final, cuando no hay nada que confirmar), con el contador y los accesos de la campanita y Compartidos ([estadoFicha.js](../../frontend/src/components/ficha/estadoFicha.js), [estado_lead.py](../../app/services/estado_lead.py)).
 - Cada nota guarda en qué hilo se escribió, sin migración ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py), [ficha_lead_secciones.py](../../app/services/ficha_lead_secciones.py)).
 - El aviso «Algo falló en la última acción ¿Querés reportarlo?» sale solo cuando falla una escritura, no por un sondeo en segundo plano que se corta ([api.js](../../frontend/src/services/api.js)).
+
+### 04/12/2026 · Finanzas › Diferencias: lo reportado contra lo que pagó (ADR-W347)
+- «Ingresado» es lo que pagó la persona (antes de la comisión); la comisión de la pasarela se ve aparte y no cuenta como diferencia ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
+- Filtros por tamaño (menos de $10 / $10 o más), ingresó sin reporte y reportado sin ingreso, en vez de Stripe/Hotmart. Cada fila sola muestra con qué venta o cobro podría ir.
+- Botones con texto: «Usar ingresado» y «Revisada» con nota opcional. «Subir CSV de procesadores» arriba de la tabla.

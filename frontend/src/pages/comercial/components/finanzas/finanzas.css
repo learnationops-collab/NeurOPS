@@ -336,3 +336,8 @@
 .dc-shell .fz-cab2 small{font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-muted)}
 .dc-shell .fz-cab > span.fz-cab2.fz-der{justify-items:end;text-align:right}
 @media print{.dc-shell .fz-scroll--fija{max-height:none;overflow:visible}}
+/* Diferencias (04/12/2026, ADR-W347): la pista de con qué puede ir una fila sola y «Revisada» con nota. */
+.dc-shell .fz-dif-pista{justify-self:start;max-width:100%;padding:0;border:0;background:none;font:inherit;font-size:11.5px;
+    font-weight:600;color:var(--brand-secondary);text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .fz-dif-pista:hover{text-decoration:underline}
+.dc-shell .fz-dif-confirma--nota input{width:170px;height:30px;padding:0 10px;cursor:text;border-radius:var(--radius-control)}

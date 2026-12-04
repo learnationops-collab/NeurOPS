@@ -23,6 +23,13 @@ import * as apiFz from './finanzasApi';
  * mismo («Usar $X», cambiar el método, editar monto o fecha), se abre la ficha del cliente para
  * registrar el pago, o se marca la diferencia como revisada. Cada cambio vuelve a pedir la
  * conciliación: la fila y los KPIs quedan al día al momento.
+ *
+ * Pedido de Mario (04/12/2026, ADR-W347): lo que importa es que se haya reportado lo que la persona
+ * pagó; la comisión de la pasarela no es una diferencia (se descuenta al pagar las comisiones). Se
+ * compara lo reportado con lo que pagó (el bruto) y la comisión queda a la vista, aparte. Las filas
+ * no se separan por pasarela sino por tamaño de la diferencia (menos de $10 o $10 o más) y por lo
+ * que falta de un lado: ingresó sin reporte o se reportó sin ingresar, con la pista de con qué
+ * podría ir (mismo correo, nombre o fecha). «Usar ingresado» pone lo que pagó como lo reportado.
  */
 
 const v = (tono) => `var(--${tono})`;
@@ -46,11 +53,27 @@ const IDENTIDADES = {
 const DEBILES = new Set(['nombre', 'nombre_otro_cliente', 'correo_parcial']);
 const MOTIVOS = { misma_persona: 'misma persona', mismo_monto: 'mismo monto', otra_pasarela: 'en la otra pasarela' };
 
+/** Hasta acá una diferencia es chica (redondeos, un cupón, el cambio de moneda). */
+export const UMBRAL_CHICA = 10;
+
+/** El tipo de la fila: el estado, con el monto distinto partido por tamaño. */
+export const tipoDe = (fila) => (fila.estado !== 'monto_distinto' ? fila.estado
+    : Math.abs(fila.diferencia) < UMBRAL_CHICA ? 'chica' : 'grande');
+
+export const TIPOS = {
+    chica: { label: 'Diferencia chica', tono: 'warning' },
+    grande: { label: 'Diferencia grande', tono: 'error' },
+    sin_reportar: { label: 'Sin reporte', tono: 'info' },
+    sin_ingreso: { label: 'No ingresó', tono: 'error' },
+    coincide: { label: 'Coincide', tono: 'success' },
+};
+
 const FILTROS = [
     { key: 'pendientes', label: 'Pendientes' },
-    { key: 'monto_distinto', label: 'Monto distinto' },
-    { key: 'sin_reportar', label: 'Sin reportar' },
-    { key: 'sin_ingreso', label: 'Sin ingreso' },
+    { key: 'chica', label: `Menos de $${UMBRAL_CHICA}` },
+    { key: 'grande', label: `$${UMBRAL_CHICA} o más` },
+    { key: 'sin_reportar', label: 'Ingresó sin reporte' },
+    { key: 'sin_ingreso', label: 'Reportado sin ingreso' },
     { key: 'coincide', label: 'Coinciden' },
     { key: 'revisadas', label: 'Revisadas' },
     { key: 'todas', label: 'Todas' },
@@ -69,6 +92,7 @@ export const pasaFiltro = (fila, filtro) => {
     if (filtro === 'revisadas') return !!fila.revisada;
     if (filtro === 'pendientes') return fila.estado !== 'coincide' && !fila.revisada;
     if (filtro === 'coincide') return fila.estado === 'coincide';
+    if (filtro === 'chica' || filtro === 'grande') return tipoDe(fila) === filtro && !fila.revisada;
     return fila.estado === filtro && !fila.revisada;
 };
 
@@ -105,12 +129,12 @@ export const resumenDeCarga = (r) => {
  * No es `InlineConfirm`: aquel es para borrar (tacho, deshacer diferido) y esto cambia un dato que
  * se puede volver a cambiar.
  */
-const Confirmar = ({ etiqueta, pregunta, onConfirmar, icono = null, titulo = null }) => {
+const Confirmar = ({ etiqueta, pregunta, onConfirmar, icono = null, titulo = null, fuerte = false }) => {
     const [fase, setFase] = useState('reposo');
     const quieto = useReducedMotion();
     if (fase === 'reposo') {
         return (
-            <button type="button" className="btn btn--linea btn--sm fz-dif-accion" onClick={() => setFase('pregunta')}
+            <button type="button" className={`btn ${fuerte ? 'btn--cta' : 'btn--linea'} btn--sm fz-dif-accion`} onClick={() => setFase('pregunta')}
                 title={titulo || undefined} aria-label={titulo || undefined}>
                 {icono}{etiqueta}
             </button>
@@ -140,6 +164,45 @@ const Confirmar = ({ etiqueta, pregunta, onConfirmar, icono = null, titulo = nul
     );
 };
 
+/** «Revisada»: se marca en su lugar, con una nota si hace falta (Enter guarda, Esc cancela). */
+const MarcarRevisada = ({ nombre, onRevisar }) => {
+    const [abierto, setAbierto] = useState(false);
+    const [nota, setNota] = useState('');
+    const [guardando, setGuardando] = useState(false);
+    if (!abierto) {
+        return (
+            <button type="button" className="btn btn--linea btn--sm fz-dif-accion" onClick={() => setAbierto(true)}
+                aria-label={`Marcar como revisada la diferencia de ${nombre}`} title="Ya lo miré: sale de pendientes">
+                <Check /> Revisada
+            </button>
+        );
+    }
+    const guardar = async () => {
+        setGuardando(true);
+        await onRevisar(nota.trim());
+        setGuardando(false);
+        setAbierto(false);
+    };
+    return (
+        <span className="fz-dif-confirma fz-dif-confirma--nota" role="group" aria-label={`Revisar la diferencia de ${nombre}`}>
+            <input className="fz-select" value={nota} maxLength={500} placeholder="Nota (opcional)" autoFocus
+                aria-label="Nota de la revisión" onChange={(e) => setNota(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') setAbierto(false); }} />
+            <button type="button" className="btn btn--linea btn--sm" disabled={guardando} onClick={() => setAbierto(false)}>No</button>
+            <button type="button" className="btn btn--cta btn--sm" disabled={guardando} onClick={guardar}>
+                {guardando ? '…' : 'Guardar'}
+            </button>
+        </span>
+    );
+};
+
+/** El candidato que mejor explica una fila sola: el libre de la misma persona, si no el primero libre. */
+export const pistaDe = (fila) => {
+    if (fila.estado !== 'sin_reportar' && fila.estado !== 'sin_ingreso') return null;
+    const libres = (fila.candidatos || []).filter(c => !c.ocupado);
+    return libres.find(c => c.motivo === 'misma_persona') || libres[0] || null;
+};
+
 /** El campo de archivos, escondido: lo abren el botón «Subir CSV» y la zona de arrastre. */
 const useElegirArchivos = (onArchivos) => {
     const input = useRef(null);
@@ -152,6 +215,20 @@ const useElegirArchivos = (onArchivos) => {
             }} />
     );
     return [campo, () => input.current?.click()];
+};
+
+/** Arriba de la tabla: subir los CSV de los procesadores sin bajar hasta «CSV subidos». */
+const BotonSubir = ({ onSubir, subiendo }) => {
+    const [campo, elegir] = useElegirArchivos(onSubir);
+    return (
+        <>
+            <button type="button" className="pastilla" onClick={elegir} disabled={subiendo}
+                title="Los exports de Stripe y Hotmart: se reconoce solo de cuál es cada uno">
+                <FileUp size={14} /><span>{subiendo ? 'Subiendo…' : 'Subir CSV de procesadores'}</span>
+            </button>
+            {campo}
+        </>
+    );
 };
 
 /** Sin ningún CSV en el período: la zona donde soltarlos, con lo que se puede subir. */
@@ -203,10 +280,10 @@ const ElegirPasarela = ({ archivos, onElegir, onDescartar }) => archivos.map(arc
 // KPIs
 
 const AYUDAS = {
-    reportado: 'Las ventas completadas del período reportadas por Stripe o Hotmart, por su monto bruto: lo mismo que suma el Resumen antes de descontar la comisión. Solo de las pasarelas con CSV en el período. En «Todas» van también las transferencias.',
-    ingresado: 'Lo que llegó de los cobros de los CSV con fecha en el período: el neto, ya sin la comisión real de la pasarela (Finanzas la estima en 4,4 % para Stripe y 8,2 % para Hotmart). Debajo, el bruto (lo que pagó el cliente) y esa comisión. En «Todas» suma también lo que entró por transferencia, que no viene en ningún CSV ni paga comisión: se cuenta igual en lo reportado, así que no cambia la diferencia.',
-    diferencia: 'Ingresado bruto menos reportado (los dos antes de la comisión). Positiva: entró más de lo que se reportó; negativa: se reportó algo que no entró. Se explica por las filas pendientes, las revisadas y las parejas con la venta o el cobro en otro período.',
-    pendientes: 'Las filas que no coinciden y nadie marcó como revisadas.',
+    reportado: 'Las ventas completadas del período reportadas por Stripe o Hotmart, por su monto bruto: lo que el equipo dijo que pagó cada persona. Solo de las pasarelas con CSV en el período. Van también las transferencias.',
+    ingresado: 'Lo que pagó cada persona en Stripe y Hotmart (el bruto de los CSV, con fecha en el período), antes de que la pasarela se quede su comisión. Es lo que se compara con lo reportado: la comisión no es una diferencia, se descuenta al pagar las comisiones. Debajo, la comisión y lo que llegó. Suma también lo que entró por transferencia, que no viene en ningún CSV ni paga comisión.',
+    diferencia: 'Lo que pagaron menos lo reportado (los dos antes de la comisión). Positiva: pagaron más de lo que se reportó; negativa: se reportó algo que no entró. Se explica por las filas pendientes, las revisadas y las parejas con la venta o el cobro en otro período.',
+    pendientes: `Las filas que no coinciden y nadie marcó como revisadas: diferencias chicas (menos de $${UMBRAL_CHICA}) y grandes, lo que ingresó sin reporte y lo reportado que no ingresó.`,
 };
 
 const partesDeLaDiferencia = (por) => {
@@ -219,7 +296,15 @@ const partesDeLaDiferencia = (por) => {
     return partes.length ? partes.join(' · ') : 'Todo coincide';
 };
 
-export const KpisDiferencias = ({ kpis }) => {
+const cuentaPendientes = (filas) => {
+    const n = { chica: 0, grande: 0, sin_reportar: 0, sin_ingreso: 0 };
+    filas.filter(f => pasaFiltro(f, 'pendientes')).forEach((f) => { n[tipoDe(f)] += 1; });
+    return [n.chica ? `${n.chica} chicas` : null, n.grande ? `${n.grande} grandes` : null,
+        n.sin_reportar ? `${n.sin_reportar} sin reporte` : null, n.sin_ingreso ? `${n.sin_ingreso} sin ingreso` : null]
+        .filter(Boolean).join(' · ');
+};
+
+export const KpisDiferencias = ({ kpis, filas = null }) => {
     const sinCsv = !kpis.con_csv;
     const p = kpis.pendientes;
     // Con el CSV de una sola pasarela, «Todas» es solo esa: se dice cuál falta.
@@ -238,12 +323,12 @@ export const KpisDiferencias = ({ kpis }) => {
                         : `${ventas} en el sistema`}
                     {porTransferencia && <><br /><span>{porTransferencia}</span></>}
                 </>} />
-            {/* El neto en grande y el bruto y la comisión debajo (pedido del usuario, 09/10/2026),
-                como el Cash de Payroll. La diferencia sigue siendo la del bruto. */}
-            <Cifron rotulo="Ingresado" valor={sinCsv ? '—' : dinero(kpis.neto)} tono={sinCsv ? undefined : 'success'}
+            {/* Lo que pagaron (el bruto) en grande: es lo que se compara con lo reportado (Mario,
+                04/12/2026). La comisión y lo que llegó, debajo y aparte. */}
+            <Cifron rotulo="Ingresado" valor={sinCsv ? '—' : dinero(kpis.ingresado)} tono={sinCsv ? undefined : 'success'}
                 humo={HUMOS.ingreso} ayuda={`${AYUDAS.ingresado} Finanzas estima ${dinero(kpis.comision_estimada)} de comisión para lo reportado.`}
                 sub={sinCsv ? 'Falta el CSV del período' : <>
-                    {`bruto ${dinero(kpis.ingresado)} · comisión ${dinero(kpis.comision)}`}
+                    {`lo que pagaron · la pasarela se quedó ${dinero(kpis.comision)} · llegó ${dinero(kpis.neto)}`}
                     {porTransferencia && <><br /><span>{porTransferencia}</span></>}
                 </>} />
             <Cifron rotulo="Diferencia" valor={sinCsv ? '—' : conSigno(kpis.diferencia)}
@@ -252,7 +337,7 @@ export const KpisDiferencias = ({ kpis }) => {
             <Cifron rotulo="Pendientes" valor={sinCsv ? '—' : String(p.total)}
                 tono={sinCsv ? undefined : p.total ? 'warning' : 'success'} humo={HUMOS.gasto} ayuda={AYUDAS.pendientes}
                 sub={sinCsv ? 'Subí el CSV para comparar'
-                    : p.total ? `${p.monto_distinto} monto · ${p.sin_reportar} sin reportar · ${p.sin_ingreso} sin ingreso`
+                    : p.total ? (filas ? cuentaPendientes(filas) : `${p.monto_distinto} monto · ${p.sin_reportar} sin reportar · ${p.sin_ingreso} sin ingreso`)
                         : `Nada pendiente${kpis.revisadas ? ` · ${kpis.revisadas} revisadas` : ''}`} />
         </div>
     );
@@ -365,14 +450,14 @@ const Detalle = ({ fila, opciones, onCorregir, onRevisar }) => {
                     ) : <p className="t-sm mut">Ninguna venta en el sistema.</p>}
                 </div>
                 <div className="fz-dif-lado">
-                    <small>Lo ingresado</small>
+                    <small>Lo que pagó (en la pasarela)</small>
                     {fila.movimientos.length ? fila.movimientos.map(m => (
                         <p key={m.id} className="t-sm">
                             <b>{dinero(m.bruto)}</b> · {diaHora(m.fecha)} · {m.nombre || 'Sin nombre'}
                             {m.email ? ` · ${m.email}` : ''}
                             {m.bruto_desconocido
                                 ? <span style={{ color: v('warning') }}> · sin precio bruto: se toma el neto</span>
-                                : m.neto != null && <span className="mut"> · neto {dinero(m.neto)}</span>}
+                                : m.neto != null && <span className="mut"> · la pasarela se quedó {dinero(m.bruto - m.neto)} · llegó {dinero(m.neto)}</span>}
                             {!m.en_periodo && <span className="mut"> · de otro período</span>}
                             {m.nota && <span className="fz-dif-nota"> · «{m.nota}»</span>}
                         </p>
@@ -391,7 +476,7 @@ const Detalle = ({ fila, opciones, onCorregir, onRevisar }) => {
             )}
             {fila.candidatos.length > 0 && (
                 <div className="fz-dif-candidatos">
-                    <small>También podría ir con</small>
+                    <small>Puede ir con (por correo, nombre, monto o fecha)</small>
                     <ul>
                         {fila.candidatos.map(c => (
                             <li key={`${c.tipo}-${c.id}`} className="t-sm">
@@ -436,10 +521,17 @@ const Detalle = ({ fila, opciones, onCorregir, onRevisar }) => {
 
 // Medido con la tabla a ~995px (la de Kerwin): el estado tiene piso para «Monto distinto» entero (con
 // 118px se leía «Monto dist…»), y las acciones, para un botón con texto y tres íconos en un renglón.
-const COLS = { '--cols': '144px minmax(150px,1.5fr) 112px 124px 104px minmax(252px,1.3fr)', '--min': '970px' };
+const COLS = { '--cols': '150px minmax(170px,1.5fr) 112px 132px 104px minmax(290px,1.3fr)', '--min': '1020px' };
+
+/** Cuánto se quedó la pasarela de esos cobros (si el CSV trae el neto). */
+const comisionDe = (cobros) => {
+    const con = cobros.filter(m => m.neto != null && !m.bruto_desconocido);
+    return con.length ? Math.round(con.reduce((s, m) => s + (m.bruto - m.neto), 0) * 100) / 100 : null;
+};
 
 const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha }) => {
-    const estado = ESTADOS[fila.estado];
+    const tipo = TIPOS[tipoDe(fila)];
+    const pista = pistaDe(fila);
     const venta = fila.venta;
     const cobros = fila.movimientos;
     const nombre = venta?.nombre || cobros[0]?.nombre || 'Sin nombre';
@@ -450,7 +542,8 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
     let principal = null;
     if (pendiente && fila.estado === 'monto_distinto') {
         principal = (
-            <Confirmar etiqueta={`Usar ${dinero(fila.ingresado)}`} pregunta={`¿Poner ${dinero(fila.ingresado)}?`}
+            <Confirmar fuerte etiqueta="Usar ingresado" titulo={`Poner ${dinero(fila.ingresado)} (lo que pagó) como lo reportado`}
+                pregunta={`¿Reportado = ${dinero(fila.ingresado)}?`}
                 onConfirmar={() => onCorregir(venta.id, { monto: fila.ingresado }, `Venta corregida a ${dinero(fila.ingresado)}`)} />
         );
     } else if (pendiente && sugerencia) {
@@ -480,11 +573,11 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
         <div className={`fz-fila fz-dif-fila${abierta ? ' fz-fila--abierta' : ''}${fila.revisada ? ' fz-dif-revisada' : ''}`}>
             <span className="fz-dif-estado">
                 {fila.revisada ? (
-                    <span className="chip" style={{ '--c': v('text-muted') }} title={`${estado.label}, revisada`}>
+                    <span className="chip" style={{ '--c': v('text-muted') }} title={`${tipo.label}, revisada`}>
                         <Check /><span className="trunc">Revisada</span>
                     </span>
                 ) : (
-                    <span className="chip" style={{ '--c': v(estado.tono) }}><span className="trunc">{estado.label}</span></span>
+                    <span className="chip" style={{ '--c': v(tipo.tono) }}><span className="trunc">{tipo.label}</span></span>
                 )}
             </span>
             <span className="fz-dif-nom">
@@ -497,6 +590,19 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
                     )}
                     {email ? ` · ${email}` : ''}
                 </span>
+                {pendiente && fila.estado === 'sin_reportar' && (
+                    <span className="fz-dif-sub">Ingresó en {PASARELAS[fila.pasarela]} y nadie lo reportó</span>
+                )}
+                {pendiente && fila.estado === 'sin_ingreso' && (
+                    <span className="fz-dif-sub">Se reportó por {PASARELAS[fila.pasarela]} y no está en su CSV</span>
+                )}
+                {pendiente && pista && (
+                    <button type="button" className="fz-dif-pista" onClick={onAbrir}
+                        title="Ver el detalle para corregir o unir">
+                        ¿Es {pista.tipo === 'venta' ? 'la venta' : 'el cobro'} de {pista.nombre || 'sin nombre'} · {dinero(pista.monto)} · {dia(pista.fecha)}
+                        {pista.pasarela !== fila.pasarela ? ` · ${PASARELAS[pista.pasarela]}` : ''} ({MOTIVOS[pista.motivo]})?
+                    </button>
+                )}
             </span>
             <span className="fz-dif-monto">
                 {venta ? (
@@ -516,6 +622,11 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
                             {cobros.length > 1 ? `${dia(cobros[0].fecha)} · ${nCobros(cobros.length)}`
                                 : `${dia(cobros[0].fecha)}${cobros[0].en_periodo ? '' : ' · otro mes'}`}
                         </span>
+                        {comisionDe(cobros) != null && (
+                            <span className="fz-dif-sub" title="La comisión de la pasarela: no cuenta como diferencia">
+                                comisión {dinero(comisionDe(cobros))}
+                            </span>
+                        )}
                     </>
                 ) : <b className="fz-n mut40">—</b>}
             </span>
@@ -528,12 +639,7 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
                         <User />
                     </button>
                 )}
-                {pendiente && (
-                    <button type="button" className="ibtn ibtn--sm" title="Marcar como revisada"
-                        aria-label={`Marcar como revisada la diferencia de ${nombre}`} onClick={() => onRevisar(fila, true)}>
-                        <Check />
-                    </button>
-                )}
+                {pendiente && <MarcarRevisada nombre={nombre} onRevisar={(nota) => onRevisar(fila, true, nota)} />}
                 {fila.revisada && (
                     <button type="button" className="ibtn ibtn--sm" title="Volver a pendientes"
                         aria-label={`Volver a pendientes la diferencia de ${nombre}`} onClick={() => onRevisar(fila, false)}>
@@ -541,7 +647,7 @@ const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha
                     </button>
                 )}
                 <button type="button" className="ibtn ibtn--sm fz-dif-abrir" aria-expanded={abierta}
-                    title={abierta ? 'Cerrar el detalle' : 'Ver el detalle y corregir'}
+                    title={abierta ? 'Cerrar el detalle' : 'Editar a mano y ver con qué más puede ir'}
                     aria-label={`${abierta ? 'Cerrar' : 'Ver'} el detalle de ${nombre}`} onClick={onAbrir}>
                     {venta ? <Pencil /> : <ChevronDown />}
                 </button>
@@ -618,7 +724,6 @@ const Cargas = ({ cargas, pasarelas, onBorrar, onSubir, subiendo }) => {
 const Diferencias = ({ periodo }) => {
     const claveCache = `finanzas:diferencias:${periodo.desde}|${periodo.hasta}`;
     const [datos, setDatos] = useState(() => leerCache(claveCache)?.datos ?? null);
-    const [pasarela, setPasarela] = useState('todas');
     const [filtro, setFiltro] = useState('pendientes');
     const [buscar, setBuscar] = useState('');
     const [abierta, setAbierta] = useState(null);
@@ -696,19 +801,17 @@ const Diferencias = ({ periodo }) => {
 
     if (!datos) return <EsqueletoTablero rotulo="Cargando las diferencias…" />;
 
-    const kpis = datos.kpis[pasarela] || datos.kpis.todas;
+    // Sin separar por pasarela (Mario, 04/12/2026): importa el tamaño de la diferencia, no dónde entró.
+    const kpis = datos.kpis.todas;
     const conCsv = Object.values(datos.pasarelas).some(p => p.con_csv);
-    const dePasarela = datos.filas.filter(f => pasarela === 'todas' || f.pasarela === pasarela);
+    const dePasarela = datos.filas;
     const texto = normal(buscar);
     const visibles = dePasarela.filter(f => pasaFiltro(f, filtro) && (!texto || textoDeFila(f).includes(texto)));
-    const opcionesPasarela = [{ key: 'todas', label: 'Todas' }, ...Object.entries(PASARELAS).map(([key, label]) => ({ key, label }))];
     const opcionesFiltro = FILTROS.map(f => ({ ...f, cuenta: dePasarela.filter(x => pasaFiltro(x, f.key)).length }));
 
     let vacio = null;
     if (!dePasarela.length) {
-        vacio = pasarela !== 'todas' && !datos.pasarelas[pasarela]?.con_csv
-            ? `No hay CSV de ${PASARELAS[pasarela]} en este período.`
-            : 'No hay ventas por Stripe o Hotmart ni cobros en este período.';
+        vacio = 'No hay ventas por Stripe o Hotmart ni cobros en este período.';
     } else if (!visibles.length) {
         vacio = texto ? `Ninguna fila coincide con «${buscar.trim()}».`
             : filtro === 'pendientes' ? 'Nada pendiente: lo reportado y lo ingresado cierran.'
@@ -717,10 +820,11 @@ const Diferencias = ({ periodo }) => {
 
     return (
         <>
-            <KpisDiferencias kpis={kpis} />
+            <KpisDiferencias kpis={kpis} filas={datos.filas} />
 
             <section className="panel">
                 <PanelCab titulo="Lo reportado contra lo ingresado" tip={REGLA}>
+                    {conCsv && <BotonSubir onSubir={(a) => subir(a)} subiendo={subiendo} />}
                     {conCsv && (
                         <label className="busca busca--sm fz-dif-busca">
                             <Search aria-hidden="true" />
@@ -734,8 +838,6 @@ const Diferencias = ({ periodo }) => {
                 {!conCsv ? <ZonaDeCarga onArchivos={(a) => subir(a)} subiendo={subiendo} /> : (
                     <>
                         <div className="fz-dif-filtros">
-                            <Segmented chico opciones={opcionesPasarela} valor={pasarela} onChange={setPasarela}
-                                ariaLabel="Pasarela" />
                             <Segmented chico opciones={opcionesFiltro} valor={filtro} onChange={setFiltro}
                                 ariaLabel="Estado de las filas" />
                         </div>
@@ -745,9 +847,9 @@ const Diferencias = ({ periodo }) => {
                                     <span>Estado</span>
                                     <span>Cliente</span>
                                     <span>Reportado</span>
-                                    <span>Ingresado</span>
+                                    <span title="Lo que pagó en la pasarela, antes de su comisión">Ingresado</span>
                                     <span className="fz-der">Diferencia</span>
-                                    <span className="fz-der">Corregir</span>
+                                    <span className="fz-der">Resolver</span>
                                 </div>
                                 {visibles.map(fila => (
                                     <React.Fragment key={fila.clave}>
