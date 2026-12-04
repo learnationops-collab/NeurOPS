@@ -390,7 +390,7 @@ class GoogleService:
                 return out
 
     @staticmethod
-    def eventos_de_agenda(user_id, desde, hasta, calendarios=None):
+    def eventos_de_agenda(user_id, desde, hasta, calendarios=None, con_libres=False):
         """Los eventos de los calendarios de conflicto del usuario entre `desde` y `hasta` (datetime UTC sin
         zona), para que la Academia se los muestre a esa misma persona en su Agenda y pueda convertir uno en
         una sesión: [{id, calendar_id, serie, titulo, inicio, fin (ms), meet, escribe}]. Los recurrentes van
@@ -399,7 +399,8 @@ class GoogleService:
         confidenciales. `escribe`: se puede editar (invitar al alumno al convertirlo). Un mismo evento leído
         por su calendario y como 'primary' va una vez. None si no se pudo leer ningún calendario. Con
         `calendarios` (ids) se leen esos en vez de los de conflicto (el Calendar de Leadership, que elige
-        cuáles ver)."""
+        cuáles ver). Con `con_libres` también van los marcados «Disponible» (`libre: True`): Leadership los
+        muestra igual, para que cada uno vea todo lo suyo."""
         token = GoogleService.token_vigente(user_id)
         if calendarios is None:
             calendarios = GoogleService.calendarios_de_conflicto(token)
@@ -428,7 +429,8 @@ class GoogleService:
                     ).execute()
                     zona, escribe = r.get('timeZone') or 'UTC', r.get('accessRole') in ('owner', 'writer')
                     for e in r.get('items') or []:
-                        if not e.get('id') or e.get('status') == 'cancelled' or e.get('transparency') == 'transparent':
+                        libre = e.get('transparency') == 'transparent'
+                        if not e.get('id') or e.get('status') == 'cancelled' or (libre and not con_libres):
                             continue
                         if any(a.get('self') and a.get('responseStatus') == 'declined' for a in e.get('attendees') or []):
                             continue
@@ -444,6 +446,7 @@ class GoogleService:
                             'inicio': inicio, 'fin': fin, 'meet': e.get('hangoutLink'), 'escribe': escribe,
                             # Lo que escribió Leadership (rituals y bloqueos, app/agendas_v2/leadership.py).
                             'leadership': ((e.get('extendedProperties') or {}).get('private') or {}).get('leadership'),
+                            'libre': libre,
                         }
                     pagina = r.get('nextPageToken')
                     if not pagina:

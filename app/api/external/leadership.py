@@ -94,11 +94,12 @@ def eventos():
             return jsonify({'eventos': [], 'estado': estado}), 200
         de = {c['id']: c for c in puede}
         pedidos = [c for c in dict.fromkeys(request.args['calendarios'].split(',')) if c in de][:20]
-        lista = GoogleService.eventos_de_agenda(u.id, ms_a_dt(desde), ms_a_dt(hasta), calendarios=pedidos) if pedidos else []
+        lista = GoogleService.eventos_de_agenda(u.id, ms_a_dt(desde), ms_a_dt(hasta), calendarios=pedidos, con_libres=True) if pedidos else []
         if lista is None:
             return jsonify({'eventos': [], 'estado': 'sin_google'}), 200
         salida = [{**{k: e.get(k) for k in campos}, 'calendario': e['calendar_id'],
-                   'calendario_nombre': de[e['calendar_id']]['nombre'], 'color': de[e['calendar_id']]['color']}
+                   'calendario_nombre': de[e['calendar_id']]['nombre'], 'color': de[e['calendar_id']]['color'],
+                   'libre': bool(e.get('libre'))}
                   for e in lista if not e.get('leadership')]
         return jsonify({'eventos': salida, 'estado': 'ok'}), 200
     from app.api.external.agenda import _estado

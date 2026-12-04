@@ -185,3 +185,6 @@
 ### 04/12/2026 · 2ª llamada: horario al elegirlo, evento opcional y mensaje para Dari (ADR-W339)
 - Al poner fecha y hora, Resultado revisa el calendario del closer en el momento; si está ocupado ofrece «Agendar de todas formas» ([HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx), `GET /ficha/<id>/horario-libre`).
 - «No crear el evento en Google Calendar (ya lo creé a mano)» y «Dejarle un mensaje a Dari»: el mensaje se ve en su tarjeta de Confirmar y en la pestaña Confirmación ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).
+
+### 04/12/2026 · Leadership ve también lo marcado «Disponible»
+- Con los calendarios elegidos en Leadership también van los eventos marcados «Disponible» en Google, con `libre: true`; la disponibilidad y la Academia siguen sin contarlos ([google_service.py](../../app/services/google_service.py)).
