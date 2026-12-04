@@ -275,3 +275,10 @@
 - Cada tarjeta de Fijos tiene «Congelar» y «Eliminar» al pasar el mouse; los congelados quedan al final con «Reactivar» ([EquipoFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EquipoFijos.jsx), [PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
 - Congelar saca a la persona de la nómina desde el mes elegido sin tocar lo ya pagado ([finance_equipo.py](../../app/api/public/finance_equipo.py)).
 - Eliminar se frena si la persona tiene pagos guardados o es de los variables que se crean solos: a esos se los congela ([finance.py](../../app/api/public/finance.py)).
+
+### 04/12/2026 · Diferencias con Equipo y Bancos, y Accionar (ADR-W354)
+- Cada fila dice qué pasó con los dos lados («En bancos, no en equipo») y tiene un solo botón, Accionar, que abre las decisiones y pasa a la siguiente pendiente ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx), [diferencias/](../../frontend/src/pages/comercial/components/finanzas/diferencias/)).
+- Pistas nuevas entre lo suelto: correo o nombre parecido y mismo monto; «Es esta» une dos filas ([modelo.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/modelo.js)).
+- Los CSV subidos se ven desde Procesadores con «Ver CSV» ([CargasCsv.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/CargasCsv.jsx)).
+- El mes va junto al título de cada vista y las pestañas de Conciliación, más grandes, contra la derecha ([piezas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/piezas.jsx)).
+- Registros sale del dock de Finanzas ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
