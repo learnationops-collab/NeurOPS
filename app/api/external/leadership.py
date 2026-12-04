@@ -36,9 +36,10 @@ def _persona(email):
 
 
 def _calendarios_para_ver(u):
-    """(estado, cuenta, [{id, nombre, color, principal}]): los calendarios de su Google que puede elegir para
-    ver en Leadership. Con su propia cuenta, todos los que tiene; con la compartida (team@) solo los que
-    eligió como suyos, para no ver los de los demás."""
+    """(estado, cuenta, [{id, nombre, color, principal, por_defecto}]): los calendarios de su Google que puede
+    elegir para ver en Leadership. Con su propia cuenta, todos los que tiene; con la compartida (team@) solo
+    los que eligió como suyos, para no ver los de los demás. `por_defecto`: los que ve mientras no elige
+    (los de su disponibilidad, si eligió su calendario)."""
     from app.agendas_v2 import organizador
     from app.api.external.agenda import _estado
     from app.services.google_service import GoogleService
@@ -55,8 +56,11 @@ def _calendarios_para_ver(u):
             return 'sin_calendario', cuenta, []
         suyos = set(GoogleService.calendarios_de_conflicto(token)) - {'primary', cuenta}
         todos = [c for c in todos if c['id'] in suyos]
-    return 'ok', cuenta, [{'id': c['id'], 'nombre': c['summary'], 'color': c.get('color'), 'principal': bool(c.get('primary'))}
-                          for c in todos]
+    defecto = set()
+    if _estado(u)['calendario_elegido']:
+        defecto = {cuenta if c == 'primary' else c for c in GoogleService.calendarios_de_conflicto(token)}
+    return 'ok', cuenta, [{'id': c['id'], 'nombre': c['summary'], 'color': c.get('color'), 'principal': bool(c.get('primary')),
+                           'por_defecto': c['id'] in defecto} for c in todos]
 
 
 @bp.route('/calendarios', methods=['GET'])
