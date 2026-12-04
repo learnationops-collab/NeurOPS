@@ -270,3 +270,8 @@
 
 ### 04/12/2026 · Payroll › Comisiones: configurar por pasos (ADR-W352)
 - Los porcentajes se configuran en una ventana: primero Fulfillment (por programa y fuente), después Ventas (setting, closing y director), y «Guardar y aplicar» al final. En la pestaña queda un resumen de cada área con «Configurar» ([EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).
+
+### 04/12/2026 · Payroll › Fijos: congelar o eliminar a alguien (ADR-W353)
+- Cada tarjeta de Fijos tiene «Congelar» y «Eliminar» al pasar el mouse; los congelados quedan al final con «Reactivar» ([EquipoFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EquipoFijos.jsx), [PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
+- Congelar saca a la persona de la nómina desde el mes elegido sin tocar lo ya pagado ([finance_equipo.py](../../app/api/public/finance_equipo.py)).
+- Eliminar se frena si la persona tiene pagos guardados o es de los variables que se crean solos: a esos se los congela ([finance.py](../../app/api/public/finance.py)).
