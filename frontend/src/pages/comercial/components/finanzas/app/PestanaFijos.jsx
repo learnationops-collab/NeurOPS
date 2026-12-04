@@ -5,6 +5,7 @@ import { nombreDelMes } from '../comun';
 import { AREAS, iniciales, money, r2, sum } from './modelo';
 import { numero } from './PanelAjustes';
 import { Numero } from './piezas';
+import { AccionesPersona, Congelados } from './EquipoFijos';
 import './pestanaFijos.css';
 
 /**
@@ -16,6 +17,9 @@ import './pestanaFijos.css';
  * Tarjetas (Mario, 04/12/2026): cada área es una grilla de tarjetas chicas con lo que importa (nombre,
  * puesto y el monto, que se edita tocándolo), para verlo todo sin deslizar. El área va en su cabecera y
  * en el borde de la tarjeta; sin fijo, la tarjeta queda apagada.
+ *
+ * Congelar o eliminar a alguien (04/12/2026): los íconos de cada tarjeta y, al final, los congelados
+ * con «Reactivar» (ver `EquipoFijos.jsx`).
  */
 const mesDeHoy = () => {
     const d = new Date();
@@ -34,6 +38,7 @@ const PestanaFijos = ({ app, mes }) => {
     const cambiados = personas.filter((p) => p.k in borrador && valor(p) !== p.base);
     const total = sum(personas, valor);
     const haciaAdelante = mes && mes >= mesDeHoy();
+    const frios = new Set((app.integrantes || []).filter((i) => !i.is_active).map((i) => i.id));
 
     const guardar = async () => {
         setGuardando(true);
@@ -74,19 +79,22 @@ const PestanaFijos = ({ app, mes }) => {
                                     const v = valor(p);
                                     const pen = p.k in borrador && v !== p.base;
                                     return (
-                                        <label key={p.k} className={`fjt${pen ? ' pen' : ''}${v ? '' : ' cero'}`}>
-                                            <span className="fjt-who">
-                                                <i className="fjt-av">{iniciales(p.n)}</i>
-                                                <span><b>{p.n}</b><small>{p.rol || t}</small></span>
-                                            </span>
-                                            <span className="fjt-monto">
-                                                <i>$</i>
-                                                <input inputMode="decimal" aria-label={`Fijo de ${p.n}`} placeholder="Sin fijo" disabled={!app.editable}
-                                                    value={p.k in borrador ? borrador[p.k] : texto(p.base)}
-                                                    onChange={(e) => setBorrador((bo) => ({ ...bo, [p.k]: e.target.value }))}
-                                                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-                                            </span>
-                                        </label>
+                                        <div key={p.k} className={`fjt${pen ? ' pen' : ''}${v ? '' : ' cero'}${frios.has(p.k) ? ' frio' : ''}`}>
+                                            <label className="fjt-in">
+                                                <span className="fjt-who">
+                                                    <i className="fjt-av">{iniciales(p.n)}</i>
+                                                    <span><b>{p.n}</b><small>{p.rol || t}</small></span>
+                                                </span>
+                                                <span className="fjt-monto">
+                                                    <i>$</i>
+                                                    <input inputMode="decimal" aria-label={`Fijo de ${p.n}`} placeholder="Sin fijo" disabled={!app.editable}
+                                                        value={p.k in borrador ? borrador[p.k] : texto(p.base)}
+                                                        onChange={(e) => setBorrador((bo) => ({ ...bo, [p.k]: e.target.value }))}
+                                                        onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+                                                </span>
+                                            </label>
+                                            <AccionesPersona p={p} app={app} mes={mes} congelado={frios.has(p.k)} />
+                                        </div>
                                     );
                                 })}
                             </div>
@@ -94,6 +102,7 @@ const PestanaFijos = ({ app, mes }) => {
                     );
                 })}
             </div>
+            <Congelados app={app} mes={mes} personas={personas} />
             <div className="edfoot">
                 <div className="sync">
                     {!app.editable ? 'Elegí un mes para editar los fijos.'

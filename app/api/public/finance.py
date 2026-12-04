@@ -67,6 +67,10 @@ def team_member_operations(id):
     member = TeamMember.query.get_or_404(id)
     
     if request.method == 'DELETE':
+        from .finance_equipo import puede_eliminarse
+        motivo = puede_eliminarse(member)
+        if motivo:
+            return jsonify({"error": motivo}), 409
         db.session.delete(member)
         db.session.commit()
         return jsonify({"message": "Integrante eliminado"}), 200
@@ -126,18 +130,22 @@ def get_commissions_calculated(month_str):
     comisiones['fulfillment'] = fulfillment
     return comisiones
 
+# Quienes cobran comisión variable: la nómina los crea si faltan (ver `_seed_variable_members`).
+MIEMBROS_VARIABLES = [
+    {'name': 'Elias',       'role': 'Setter',              'salary_type': 'variable', 'payment_method': 'AirTM'},
+    {'name': 'Paula',       'role': 'Setter',              'salary_type': 'variable', 'payment_method': 'Mercury'},
+    {'name': 'Jean Carlos', 'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
+    {'name': 'Facundo',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
+    # Closers con ventas en septiembre de 2026 que no estaban (08/10/2026); Gabriel es Hernandez.
+    {'name': 'Nerina',      'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
+    {'name': 'Gabriel',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
+    {'name': 'Marlon',      'role': 'Director de Ventas',  'salary_type': 'variable', 'payment_method': 'Mercury'},
+]
+
+
 def _seed_variable_members():
     """Crea en TeamMember a quienes cobran comision variable si no existen."""
-    defaults = [
-        {'name': 'Elias',       'role': 'Setter',              'salary_type': 'variable', 'payment_method': 'AirTM'},
-        {'name': 'Paula',       'role': 'Setter',              'salary_type': 'variable', 'payment_method': 'Mercury'},
-        {'name': 'Jean Carlos', 'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
-        {'name': 'Facundo',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
-        # Closers con ventas en septiembre de 2026 que no estaban (08/10/2026); Gabriel es Hernandez.
-        {'name': 'Nerina',      'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
-        {'name': 'Gabriel',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
-        {'name': 'Marlon',      'role': 'Director de Ventas',  'salary_type': 'variable', 'payment_method': 'Mercury'},
-    ]
+    defaults = MIEMBROS_VARIABLES
     changed = False
     for d in defaults:
         search_name = d['name'].lower().replace(' ', '')

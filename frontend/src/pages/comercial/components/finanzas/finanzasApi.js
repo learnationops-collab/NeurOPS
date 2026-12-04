@@ -48,6 +48,10 @@ export const guardarNomina = (cambio) => api.post('/public/finance/payroll', cam
 export const crearIntegrante = (integrante) => api.post('/public/finance/team-members', integrante).then(datos);
 export const editarIntegrante = (id, integrante) => api.put(`/public/finance/team-members/${id}`, integrante).then(datos);
 export const eliminarIntegrante = (id) => api.delete(`/public/finance/team-members/${id}`).then(datos);
+export const getIntegrantes = () => api.get('/public/finance/team-members').then(datos);
+// Congelar (04/12/2026): sale de la nómina desde `mes`, sin perder lo ya pagado; `false` lo reactiva.
+export const congelarIntegrante = (id, mes, congelar = true) => api.post(`/public/finance/team-members/${id}/congelar`,
+    { month: mes, congelar }).then(datos);
 
 // Rutas propias de Finanzas: las de /admin/finance son solo de admin y operaciones, y la dirección
 // comercial con «ver finanzas» quedaba afuera de esta vista.

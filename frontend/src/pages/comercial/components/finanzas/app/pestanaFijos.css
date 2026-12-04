@@ -37,3 +37,21 @@
 .dc-shell .fz .fjt.pen .fjt-monto input{color:var(--mag)}
 .dc-shell .fz .fjt-monto input:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){.dc-shell .fz .fjt{transition:none}.dc-shell .fz .fjt:hover{transform:none}}
+
+/* Congelar o eliminar (04/12/2026): los íconos aparecen al pasar por la tarjeta; los congelados van al final. */
+.dc-shell .fz .fjt-in{display:grid;gap:12px;min-width:0;cursor:text}
+.dc-shell .fz .fjt-acc{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .18s ease}
+.dc-shell .fz .fjt:hover .fjt-acc,.dc-shell .fz .fjt:focus-within .fjt-acc{opacity:1}
+.dc-shell .fz .fjt.frio{opacity:.6}
+.dc-shell .fz .fjt.frio::before{background:var(--neu)}
+.dc-shell .fz .fjt-frios{margin-top:18px}
+.dc-shell .fz .fjt-frios .fjt-ah h3::before{display:none}
+.dc-shell .fz .fjt-frios .fjt-ah h3{color:var(--neu)}
+.dc-shell .fz .fjt-frios-l{display:flex;flex-wrap:wrap;gap:8px}
+.dc-shell .fz .fjt-frio{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:var(--surface2);border:1px dashed var(--line);opacity:.75}
+.dc-shell .fz .fjt-frio:hover{opacity:1}
+.dc-shell .fz .fjt-frio > span{display:grid;min-width:0}
+.dc-shell .fz .fjt-frio b{font-size:13px;font-weight:700}
+.dc-shell .fz .fjt-frio small{font-size:11px;color:var(--meta)}
+.dc-shell .fz .fjt-frio .fjt-av{color:var(--meta);background:var(--off)}
+@media (hover:none){.dc-shell .fz .fjt-acc{opacity:1}}
