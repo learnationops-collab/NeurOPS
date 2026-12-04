@@ -10,7 +10,14 @@ import { money } from './modelo';
  */
 const PestanaComisiones = ({ app, titulo, mes }) => {
     const [abierta, setAbierta] = useState(null);
-    const conCom = (app.personas || []).filter((p) => p.clave && !p.fijo);
+    // Quien cobra dos partidas de áreas distintas (Dari: Triage y Fulfillment, ADR-W365) va en dos filas,
+    // cada una con su comisión y su detalle.
+    const conCom = (app.personas || []).filter((p) => p.clave && !p.fijo).flatMap((p) => {
+        const des = app.payroll?.[p.clave]?.desglose;
+        if (!des?.triage || !des?.fulfillment) return [p];
+        return [{ ...p, k: `${p.k}:triage`, rol: 'Triage', a: 'ventas', parte: 'triage', com: des.triage.comision_total },
+            { ...p, k: `${p.k}:fulfillment`, rol: 'Fulfillment', a: 'fulfillment', parte: 'fulfillment', com: des.fulfillment.comision_total }];
+    });
     const mx = Math.max(1, ...conCom.map((p) => p.com));
     const color = (p) => (p.a === 'ventas' ? 'var(--mag)' : 'var(--neu)');
     return (

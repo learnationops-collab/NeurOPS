@@ -36,7 +36,8 @@ const areaDe = (rol) => {
     if (/operac|admin/.test(r)) return 'operaciones';
     return 'otros';
 };
-const rolLimpio = (rol) => (rol || '').replace(/ful+fil+ment/i, 'Fulfillment');
+// «Call Confirmer» es el triage (Mario, 04/12/2026): en Payroll se lee Triage.
+const rolLimpio = (rol) => (rol || '').replace(/ful+fil+ment/i, 'Fulfillment').replace(/call\s*confirmer/i, 'Triage');
 // Los que figuran como Stripe se pagan por Mercury (así lo hacía el payroll de octubre).
 export const metodoDe = (m) => ((m || '').toLowerCase().includes('airtm') ? 'airtm' : 'mercury');
 const ms = (iso) => (iso ? Date.parse(iso) : 0);
