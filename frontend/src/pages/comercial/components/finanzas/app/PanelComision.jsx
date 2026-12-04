@@ -17,14 +17,18 @@ export const comisionDe = (p, payroll) => {
     const d = payroll?.[p.clave];
     if (!d) return null;
     const ff = d.sales.some((s) => s.fuente);
+    // Dari cobra Fulfillment y Triage (ADR-W365): la fila de triage dice «Triage» y el closer que vendió.
+    const tri = (s) => s.concepto === 'triage';
     const rows = [...d.sales].sort((a, b) => ((a.date || '') < (b.date || '') ? -1 : 1)).map((s) => ({
-        id: s.id, c1: ff ? PROGRAMAS[s.programa] || s.programa : fecha(s.date), cli: s.nombre_cliente || '—',
-        sub: s.concepto === 'director' ? s.closer : '', tipo: ff ? FUENTES[s.fuente] || s.fuente : s.tipo_pago || '—',
+        id: s.id, c1: tri(s) && ff ? 'Triage' : ff ? PROGRAMAS[s.programa] || s.programa : fecha(s.date), cli: s.nombre_cliente || '—',
+        sub: s.concepto === 'director' || tri(s) ? s.closer : '', tipo: ff && !tri(s) ? FUENTES[s.fuente] || s.fuente : s.tipo_pago || '—',
         pago: r2(s.monto_neto), pct: s.porcentaje, com: r2(s.comision), fuera: !!s.is_excluded_from_payroll,
         sinVerificar: s.verificacion !== 'verified',
     }));
     const pcts = [...new Set(rows.map((r) => r.pct))];
-    const regla = ff ? 'según programa y tipo de pago'
+    const conTriage = !!d.desglose?.triage;
+    const regla = ff ? `según programa y tipo de pago${conTriage ? ` · triage ${pctTxt(d.desglose.triage.porcentaje)}` : ''}`
+        : conTriage ? `${pctTxt(d.desglose.triage.porcentaje)} de lo que venden los closers con sus pases`
         : d.desglose ? 'ventas propias y de director' : pcts.length === 1 ? `${pctTxt(pcts[0])} de lo que cobró` : 'según el % de cada mes';
     return { h1: ff ? 'Programa' : 'Fecha', regla, rows };
 };

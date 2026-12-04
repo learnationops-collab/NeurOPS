@@ -10,7 +10,8 @@ Quién cobra y con qué %:
 - closers (`CLOSERS_CON_COMISION`): `resolver_nombre_closer` sobre `email_vendedor`;
 - Marlon como Director de Ventas, sobre lo que venden los OTROS closers con comisión, sin
   renovaciones; sus ventas propias las cobra aparte como closer, con su % de closer;
-- Fulfillment, por programa y fuente (`fulfillment_commission_service.nomina_por_persona`).
+- Fulfillment, por programa y fuente (`fulfillment_commission_service.nomina_por_persona`);
+- Triage (Dari), su % de lo que compran los leads que pasó a un closer (`triage_comision_service`).
 Cada venta cobra con el % del mes en que entró (`comision_tasas_service.por_mes`): un rango puede
 cruzar un cambio. Todo sobre el cash NETO (sin la fee de Stripe/Hotmart) de las ventas completadas.
 """
@@ -214,6 +215,9 @@ def comisiones_del_rango(desde=None, hasta=None):
     nomina = {clave: resumen(clave) for clave in claves}
     # Fulfillment: el % cambia venta a venta (programa y fuente), así que cada venta trae el suyo.
     nomina.update(nomina_por_persona(completadas, tasas_de_mes))
+    # Triage (ADR-W365): su % de lo que compran los leads que pasó a un closer; en Dari se suma a Fulfillment.
+    from app.services.triage_comision_service import sumar_a_la_nomina
+    sumar_a_la_nomina(nomina, completadas, tasas_de_mes, es_renovacion)
     nomina["totales"] = {"cash_neto": round(cash["neto"], 2), "cash_bruto": round(cash["bruto"], 2),
                          "ventas": cash["ventas"]}
     return nomina

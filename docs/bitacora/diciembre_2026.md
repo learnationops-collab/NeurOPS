@@ -358,3 +358,5 @@
 - «Escribirle por WhatsApp» (Confirmar, Seguir, ficha) deja escribir texto libre si el lead escribió a ese número en las últimas 24 h; si no, sigue con plantillas ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
 ### 04/12/2026 · Payroll: el % de director dice sobre qué es
 - En el editor de tasas, el 5% de Marlon dice «de lo que cobran los otros closers»: sus ventas propias van solo a su 10% de closer, nunca al 15% (ya era así en `nomina_service`; verificado en noviembre: 7 ventas propias al 10%, 26 de los otros al 5%, ninguna repetida).
+### 04/12/2026 · Payroll: comisión de Triage (ADR-W365)
+- Dari cobra su % de Triage sobre lo que venden los closers con los leads que ella les pasó, sin renovaciones; se edita en Porcentajes › Ventas › Triage y se suma a su comisión de Fulfillment ([triage_comision_service.py](../../app/services/triage_comision_service.py), [EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).

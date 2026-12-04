@@ -8,7 +8,7 @@ son los que había en el código, así que nada cambia hasta que alguien guarda 
 
 Todo en puntos porcentuales (8 = 8%). La forma del juego:
 
-    {'setters': {'elias': 8, ...}, 'closers': {'jeancarlo': 10, ...}, 'director': {'marlon': 5},
+    {'setters': {'elias': 8, ...}, 'closers': {'jeancarlo': 10, ...}, 'director': {'marlon': 5}, 'triage': {'dari': 5},
      'fulfillment': {'andy': {'AL': [renovación, upsell, conversión, cuota], 'RR': [...], 'SI': [...]}, ...}}
 """
 import copy
@@ -25,6 +25,7 @@ PERSONAS = {
     'closers': [('jeancarlo', 'Jean Carlo'), ('facundo', 'Facundo'), ('nerina', 'Nerina'), ('gabriel', 'Gabriel'),
                 ('marlon', 'Marlon')],
     'director': [('marlon', 'Marlon')],
+    'triage': [('dari', 'Dari')],
     'fulfillment': [('andy', 'Andy'), ('dari', 'Dari'), ('santi', 'Santi'), ('belu', 'Belu'), ('pedro', 'Pedro')],
 }
 
@@ -34,6 +35,9 @@ TASAS_DE_FABRICA = {
     # completa con estos. El de Marlon como director es aparte, sobre las ventas de los otros.
     'closers': {'jeancarlo': 10, 'facundo': 10, 'nerina': 10, 'gabriel': 10, 'marlon': 10},
     'director': {'marlon': 5},
+    # Triage (Mario, 04/12/2026, ADR-W365): de lo que compran los leads que pasó a un closer, sin renovaciones.
+    # Un juego guardado antes lo completa con este, así que vale desde el primer mes con juego.
+    'triage': {'dari': 5},
     # PDF «Comisiones por programa» de Fulfillment, de prueba desde septiembre de 2026.
     'fulfillment': {
         'andy': {'AL': [2, 2, 2, 1], 'RR': [2, 2, 2, 2], 'SI': [5, 5, 3, 5]},
@@ -64,7 +68,7 @@ def normalizar(tasas):
     nueva en el código no rompe un juego guardado antes de que existiera)."""
     tasas = tasas or {}
     base = copy.deepcopy(TASAS_DE_FABRICA)
-    for grupo in ('setters', 'closers', 'director'):
+    for grupo in ('setters', 'closers', 'director', 'triage'):
         for clave, _ in PERSONAS[grupo]:
             if clave in (tasas.get(grupo) or {}):
                 base[grupo][clave] = _porcentaje(tasas[grupo][clave], clave)

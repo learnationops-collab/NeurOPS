@@ -3191,3 +3191,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `GET /linea/plantillas` devuelve `ventana_hasta` (24 h desde el último mensaje del lead a esa línea, `IgContacto.ultimo_entrante_en`) o null. Con la ventana abierta, el modal muestra arriba «Escribirle sin plantilla»; si se escribe algo, eso es lo que sale (`POST /linea/escribir` con `texto`) y las plantillas se esconden. El backend vuelve a mirar la ventana antes de mandar.
 - **Qué se pierde:** nada; con la ventana cerrada el modal es el de siempre.
 - **Consecuencias:** sin migración.
+
+## ADR-W365 · Triage cobra su % de lo que venden los closers con sus pases
+- **Fecha:** 2026-12-04 · **Subsistema:** Payroll (`triage_comision_service.py`, `nomina_service.py`, `comision_tasas_service.py`, `EditorTasas.jsx`, `PanelComision.jsx`) · **Estado:** implementada · Pedido: Mario
+- **Contexto:** Dari tiene dos funciones: Engagement Specialist (Fulfillment, por programa y fuente) y triage. Por triage no cobraba nada. Mario: triage gana un % de las ventas de los leads que pasaron primero por ella y después por un closer.
+- **Decisión:** nuevo grupo `triage` en los % de comisión (Dari, de fábrica; un juego guardado antes lo completa, así que vale desde noviembre de 2026). Una venta le cuenta si la cerró un closer con comisión, no es renovación (sí pago completo, split, cuota y seña) y su lead tuvo una llamada de triage de esa persona pasada a un closer (`agenda_triage_id`), de hasta 90 días antes del pago. La base es la de la nómina (lo que llegó a bancos, ADR-W358). En Payroll se suma a la comisión de Dari como segunda partida (`desglose`: fulfillment y triage); el detalle muestra cada cobro de triage con el closer que vendió. En la ventana de %, Ventas suma «Triage · sin renovaciones».
+- **Qué se pierde:** las otras personas con rol triage no cobran (no están en `TRIAGE_CON_COMISION`). El low ticket que vende la propia persona de triage no entra.
+- **Consecuencias:** sin migración.

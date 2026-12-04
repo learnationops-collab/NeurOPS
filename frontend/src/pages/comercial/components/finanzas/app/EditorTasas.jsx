@@ -17,9 +17,10 @@ import { money, r2 } from './modelo';
  * «Guardar y aplicar». En la pestaña queda un resumen de cada área con su «Configurar». Cerrar la
  * ventana no pierde lo cambiado: queda en borrador hasta guardar o descartar.
  */
-const PASOS = [['fulfillment', 'Fulfillment', 'por programa y fuente'], ['ventas', 'Ventas', 'setting, closing y director']];
+const PASOS = [['fulfillment', 'Fulfillment', 'por programa y fuente'], ['ventas', 'Ventas', 'setting, closing, director y triage']];
 const FUENTES = [['renovacion', 'Renovación'], ['upsell', 'Upsell'], ['conversion', 'Conversión'], ['cuota', 'Cuota']];
 const PROGS = [['AL', 'Ace Learners'], ['RR', 'Residency Roadmap'], ['SI', 'SI']];
+const AYUDA = { director: 'de lo que cobran los otros closers', triage: 'de lo que venden los closers con sus pases' };
 const copia = (o) => JSON.parse(JSON.stringify(o));
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const limitar = (v) => Math.min(100, Math.max(0, Math.round(v * 2) / 2));
@@ -90,7 +91,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
     const nCambios = () => {
         let n = 0;
         ff.forEach((p) => PROGS.forEach(([g]) => tasas.fulfillment[p.clave][g].forEach((v, i) => { if (v !== ok.fulfillment[p.clave][g][i]) n += 1; })));
-        ['setters', 'closers', 'director'].forEach((g) => Object.keys(tasas[g] || {}).forEach((k) => { if (tasas[g][k] !== ok[g][k]) n += 1; }));
+        ['setters', 'closers', 'director', 'triage'].forEach((g) => Object.keys(tasas[g] || {}).forEach((k) => { if (tasas[g][k] !== ok?.[g]?.[k]) n += 1; }));
         return n;
     };
     const ponerFF = (k, i, v) => setTasas((t) => { const n = copia(t); n.fulfillment[k][prog][i] = v; return n; });
@@ -113,9 +114,10 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
     const clases = (v, vOk, vFab, vacio) => [!v && 'cero', vFab != null && v !== vFab && 'mod', v !== vOk && 'pen', vacio && 'vac'].filter(Boolean).join(' ');
     const ventas = [...(datos.personas.setters || []).map((p) => ['setters', p, 'Setting']),
         ...(datos.personas.closers || []).map((p) => ['closers', p, 'Closing']),
-        ...(datos.personas.director || []).map((p) => ['director', p, 'Director · sin renovaciones'])];
+        ...(datos.personas.director || []).map((p) => ['director', p, 'Director · sin renovaciones']),
+        ...(datos.personas.triage || []).map((p) => ['triage', p, 'Triage · sin renovaciones'])];
 
-    const grupos = [['setters', 'Setting'], ['closers', 'Closing'], ['director', 'Director · sin renovaciones']]
+    const grupos = [['setters', 'Setting'], ['closers', 'Closing'], ['director', 'Director · sin renovaciones'], ['triage', 'Triage · sin renovaciones']]
         .map(([g, rol]) => [g, rol, ventas.filter(([x]) => x === g)]).filter(([, , ps]) => ps.length);
     const totFF = r2(ff.reduce((t, p) => t + comFF(p.clave, tasas), 0));
     const n = pend ? nCambios() : 0;
@@ -181,7 +183,8 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                         <div key={p.clave} className="tas-fila">
                             <b>{p.nombre}</b>
                             {/* Marlon (Mario, 04/12/2026): sus ventas van al 10% de closer; el 5% es solo de los otros. */}
-                            <small>{g === 'director' ? 'de lo que cobran los otros closers' : 'de lo que cobra'}</small>
+                            {/* Triage (ADR-W365): de lo que compran los leads que pasó a un closer. */}
+                            <small>{AYUDA[g] || 'de lo que cobra'}</small>
                             <Paso v={+tasas[g][p.clave] || 0} etiqueta={`${p.nombre} ${rol}`} onCambiar={(v) => ponerVenta(g, p.clave, v)}
                                 clases={clases(+tasas[g][p.clave] || 0, +ok[g][p.clave] || 0, fabrica?.[g]?.[p.clave], false)} />
                         </div>
@@ -213,7 +216,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
                     <span className="tas-chips">
                         {ventas.map(([g, p]) => <i key={g + p.clave} title={g}><em>{p.nombre}</em>{(+tasas[g][p.clave] || 0).toString().replace('.', ',')} %</i>)}
                     </span>
-                    <span className="tas-area-pie"><span>Setting, closing y director</span><b>Configurar</b></span>
+                    <span className="tas-area-pie"><span>Setting, closing, director y triage</span><b>Configurar</b></span>
                 </button>
             </div>
             <div className="edfoot">
