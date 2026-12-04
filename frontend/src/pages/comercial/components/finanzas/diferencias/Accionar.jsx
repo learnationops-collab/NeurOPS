@@ -80,12 +80,14 @@ const decisionesDe = (fila) => {
     const s = fila.sugerencia;
     if (fila.revisada) return [{ id: 'volver', titulo: 'Volver a pendientes', tipo: 'directa', run: (a) => a.revisar(false) }];
     if (fila.estado === 'coincide') return v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : [];
-    const ok = (desc) => ({ id: 'ok', titulo: 'Ya lo revisé', desc, tipo: 'nota' });
     const lista = [];
     if (fila.estado === 'monto_distinto') {
-        lista.push({ id: 'usar', titulo: `Corregir equipo a ${money(fila.ingresado)}`, desc: 'Lo que entró en bancos pasa a ser lo reportado',
-            tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Corregida a ${money(fila.ingresado)}`) });
-        lista.push(ok('La diferencia está bien así'));
+        // Tomar uno de los dos lados (Mario, 04/12/2026): el de bancos corrige lo reportado; el de
+        // equipo lo deja como está y la fila queda revisada con la nota de por qué.
+        lista.push({ id: 'usar', titulo: `Tomar el de bancos · ${money(fila.ingresado)}`, desc: `Lo reportado pasa de ${money(v.monto)} a ${money(fila.ingresado)}`,
+            tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Tomado el de bancos: ${money(fila.ingresado)}`) });
+        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Queda lo reportado; la diferencia está bien así',
+            tipo: 'directa', run: (a) => a.revisar(true, `Vale el de equipo: ${money(v.monto)} (bancos ${money(fila.ingresado)})`) });
         lista.push({ id: 'editar', titulo: 'Editar a mano', desc: 'Otro monto, fecha o medio', tipo: 'editor' });
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
