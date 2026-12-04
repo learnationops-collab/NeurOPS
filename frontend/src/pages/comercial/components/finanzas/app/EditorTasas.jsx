@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Percent } from 'lucide-react';
+import { Button, Modal, ModalHeader } from '../../../../../components/standard';
+import './editorTasas.css';
 import * as apiFz from '../finanzasApi';
 import { nombreDelMes } from '../comun';
 import { money, r2 } from './modelo';
@@ -9,7 +12,12 @@ import { money, r2 } from './modelo';
  * de Fulfillment (persona × fuente) y una de Ventas (setting, closing y director). Los cambios quedan
  * en borrador, marcados en magenta, hasta «Guardar y aplicar», que los guarda desde el mes elegido y
  * recalcula el payroll. Ámbar: distinto a los de fábrica.
+ *
+ * En una ventana por pasos (Mario, 04/12/2026): primero Fulfillment, después Ventas, y al final
+ * «Guardar y aplicar». En la pestaña queda un resumen de cada área con su «Configurar». Cerrar la
+ * ventana no pierde lo cambiado: queda en borrador hasta guardar o descartar.
  */
+const PASOS = [['fulfillment', 'Fulfillment', 'por programa y fuente'], ['ventas', 'Ventas', 'setting, closing y director']];
 const FUENTES = [['renovacion', 'Renovación'], ['upsell', 'Upsell'], ['conversion', 'Conversión'], ['cuota', 'Cuota']];
 const PROGS = [['AL', 'Ace Learners'], ['RR', 'Residency Roadmap'], ['SI', 'SI']];
 const copia = (o) => JSON.parse(JSON.stringify(o));
@@ -56,6 +64,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
     const [ok, setOk] = useState(null);
     const [tasas, setTasas] = useState(null);
     const [prog, setProg] = useState('AL');
+    const [paso, setPaso] = useState(null);
     const [aviso, setAviso] = useState('');
     const [guardando, setGuardando] = useState(false);
 
@@ -93,6 +102,7 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
             await apiFz.guardarTasas(mes, tasas);
             setOk(copia(tasas));
             setAviso(`Guardado desde ${nombreDelMes(mes)} · comisiones del payroll actualizadas`);
+            setPaso(null);
             onGuardado();
         } catch (error) {
             setAviso('No se pudo guardar. Probá de nuevo.');
@@ -105,77 +115,139 @@ const EditorTasas = ({ mes, payroll, onGuardado }) => {
         ...(datos.personas.closers || []).map((p) => ['closers', p, 'Closing']),
         ...(datos.personas.director || []).map((p) => ['director', p, 'Director · sin renovaciones'])];
 
-    return (
-        <section className={`card ff${pend ? ' pending' : ''}`}>
-            <div className="head"><div><div className="eyebrow">Configuración</div><h2>Porcentajes de comisión</h2></div></div>
+    const grupos = [['setters', 'Setting'], ['closers', 'Closing'], ['director', 'Director · sin renovaciones']]
+        .map(([g, rol]) => [g, rol, ventas.filter(([x]) => x === g)]).filter(([, , ps]) => ps.length);
+    const totFF = r2(ff.reduce((t, p) => t + comFF(p.clave, tasas), 0));
+    const n = pend ? nCambios() : 0;
+    const iPaso = PASOS.findIndex(([k]) => k === paso);
+
+    const tablaFulfillment = (
+        <>
             <div className="tabs" role="tablist" aria-label="Programa">
-                {[...PROGS, ['ventas', 'Ventas']].map(([p, n]) => {
-                    const t = FUENTES.reduce((s, [f]) => s + (pool[p + f]?.v || 0), 0);
+                {PROGS.map(([p, nom]) => {
+                    const t = FUENTES.reduce((sm, [f]) => sm + (pool[p + f]?.v || 0), 0);
                     return (
                         <button key={p} type="button" className="tab" role="tab" aria-selected={p === prog} onClick={() => setProg(p)}>
-                            <b>{n}</b><small>{p === 'ventas' ? 'setting y closing' : t ? `${money(t, 0)} en el período` : 'sin ingresos'}</small>
+                            <b>{nom}</b><small>{t ? `${money(t, 0)} en el período` : 'sin ingresos'}</small>
                         </button>
                     );
                 })}
             </div>
             <div className="tscroll">
-                {prog === 'ventas' ? (
-                    <table className="ed">
-                        <thead><tr><th><b>Persona</b><small>&nbsp;</small></th><th><b>Porcentaje</b><small>de lo que cobra</small></th></tr></thead>
-                        <tbody>
-                            {ventas.map(([g, p, rol]) => (
-                                <tr key={g + p.clave}>
-                                    <td className="pn"><b>{p.nombre}</b><small>{rol}</small></td>
-                                    <td><Paso v={+tasas[g][p.clave] || 0} etiqueta={`${p.nombre} ${rol}`} onCambiar={(v) => ponerVenta(g, p.clave, v)}
-                                        clases={clases(+tasas[g][p.clave] || 0, +ok[g][p.clave] || 0, fabrica?.[g]?.[p.clave], false)} /></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                ) : (
-                    <table className="ed">
-                        <thead>
-                            <tr>
-                                <th><b>Persona</b><small>&nbsp;</small></th>
-                                {FUENTES.map(([f, l]) => {
-                                    const x = pool[prog + f];
-                                    return <th key={f} className={x ? '' : 'vac'}><b>{l}</b><small>{x ? `${money(x.v, 0)} · ${x.n} ${x.n === 1 ? 'pago' : 'pagos'}` : 'sin ingresos'}</small></th>;
-                                })}
-                                <th><b>Comisión</b><small>del período</small></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {ff.map((p) => {
-                                const tot = comFF(p.clave, tasas), guardada = comFF(p.clave, ok);
-                                return (
-                                    <tr key={p.clave}>
-                                        <td className="pn"><b>{p.nombre}</b><small>&nbsp;</small></td>
-                                        {FUENTES.map(([f, l], i) => {
-                                            const v = +tasas.fulfillment[p.clave][prog][i] || 0;
-                                            return (
-                                                <td key={f}><Paso v={v} etiqueta={`${l} de ${p.nombre}`} onCambiar={(x) => ponerFF(p.clave, i, x)}
-                                                    clases={clases(v, +ok.fulfillment[p.clave][prog][i] || 0, fabrica?.fulfillment?.[p.clave]?.[prog]?.[i], !pool[prog + f])} /></td>
-                                            );
-                                        })}
-                                        <td className="ct"><b>{money(tot)}</b><small>{tot !== guardada ? <><s>{money(guardada)}</s> sin guardar</> : `${money(r2(comProg(p.clave, prog, tasas)))} en ${prog}`}</small></td>
-                                    </tr>
-                                );
+                <table className="ed">
+                    <thead>
+                        <tr>
+                            <th><b>Persona</b><small>&nbsp;</small></th>
+                            {FUENTES.map(([f, l]) => {
+                                const x = pool[prog + f];
+                                return <th key={f} className={x ? '' : 'vac'}><b>{l}</b><small>{x ? `${money(x.v, 0)} · ${x.n} ${x.n === 1 ? 'pago' : 'pagos'}` : 'sin ingresos'}</small></th>;
                             })}
-                        </tbody>
-                    </table>
-                )}
+                            <th><b>Comisión</b><small>del período</small></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {ff.map((p) => {
+                            const tot = comFF(p.clave, tasas), guardada = comFF(p.clave, ok);
+                            return (
+                                <tr key={p.clave}>
+                                    <td className="pn"><b>{p.nombre}</b><small>&nbsp;</small></td>
+                                    {FUENTES.map(([f, l], i) => {
+                                        const v = +tasas.fulfillment[p.clave][prog][i] || 0;
+                                        return (
+                                            <td key={f}><Paso v={v} etiqueta={`${l} de ${p.nombre}`} onCambiar={(x) => ponerFF(p.clave, i, x)}
+                                                clases={clases(v, +ok.fulfillment[p.clave][prog][i] || 0, fabrica?.fulfillment?.[p.clave]?.[prog]?.[i], !pool[prog + f])} /></td>
+                                        );
+                                    })}
+                                    <td className="ct"><b>{money(tot)}</b><small>{tot !== guardada ? <><s>{money(guardada)}</s> sin guardar</> : `${money(r2(comProg(p.clave, prog, tasas)))} en ${prog}`}</small></td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
             </div>
             <div className="key">
                 <span><b>Conversión</b> pago de alguien que dejó seña antes</span><span><b>Cuota</b> pago de un plan en cuotas</span>
-                <span><b>Borde magenta</b> sin guardar</span>
+                <span><b>Borde magenta</b> sin guardar</span><span><b>Ámbar</b> distinto al de fábrica</span>
+            </div>
+        </>
+    );
+
+    const tablaVentas = (
+        <div className="tas-ventas">
+            {grupos.map(([g, rol, ps]) => (
+                <div key={g} className="tas-grupo">
+                    <h4>{rol}</h4>
+                    {ps.map(([, p]) => (
+                        <div key={p.clave} className="tas-fila">
+                            <b>{p.nombre}</b>
+                            <small>de lo que cobra</small>
+                            <Paso v={+tasas[g][p.clave] || 0} etiqueta={`${p.nombre} ${rol}`} onCambiar={(v) => ponerVenta(g, p.clave, v)}
+                                clases={clases(+tasas[g][p.clave] || 0, +ok[g][p.clave] || 0, fabrica?.[g]?.[p.clave], false)} />
+                        </div>
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+
+    return (
+        <section className={`card ff tas${pend ? ' pending' : ''}`}>
+            <div className="head">
+                <div><div className="eyebrow">Configuración</div><h2>Porcentajes de comisión</h2></div>
+                <Button variant="primary" icon={<Percent />} onClick={() => setPaso('fulfillment')}>Configurar</Button>
+            </div>
+            <div className="tas-areas">
+                <button type="button" className="tas-area" style={{ '--c': 'var(--neu)' }} onClick={() => setPaso('fulfillment')}>
+                    <span className="tas-area-cab"><b>Fulfillment</b><small>Paso 1 · {ff.length} {ff.length === 1 ? 'persona' : 'personas'}</small></span>
+                    <span className="tas-chips">
+                        {PROGS.map(([p, nom]) => {
+                            const t = FUENTES.reduce((sm, [f]) => sm + (pool[p + f]?.v || 0), 0);
+                            return <i key={p} title={nom}><em>{p}</em>{t ? money(t, 0) : 'sin ingresos'}</i>;
+                        })}
+                    </span>
+                    <span className="tas-area-pie"><span>Comisión del período</span><b>{money(totFF)}</b></span>
+                </button>
+                <button type="button" className="tas-area" style={{ '--c': 'var(--mag)' }} onClick={() => setPaso('ventas')}>
+                    <span className="tas-area-cab"><b>Ventas</b><small>Paso 2 · {ventas.length} {ventas.length === 1 ? 'persona' : 'personas'}</small></span>
+                    <span className="tas-chips">
+                        {ventas.map(([g, p]) => <i key={g + p.clave} title={g}><em>{p.nombre}</em>{(+tasas[g][p.clave] || 0).toString().replace('.', ',')} %</i>)}
+                    </span>
+                    <span className="tas-area-pie"><span>Setting, closing y director</span><b>Configurar</b></span>
+                </button>
             </div>
             <div className="edfoot">
-                <div className="sync">{pend ? `${nCambios()} ${nCambios() === 1 ? 'cambio' : 'cambios'} sin guardar · el payroll todavía usa los anteriores` : aviso}</div>
-                <div className="edbtns">
-                    {pend && <button type="button" className="undo" onClick={() => { setTasas(copia(ok)); setAviso('Cambios descartados.'); }}>Descartar</button>}
-                    <button type="button" className="save" disabled={!pend || guardando} onClick={guardar}>Guardar y aplicar</button>
-                </div>
+                <div className="sync">{pend ? `${n} ${n === 1 ? 'cambio' : 'cambios'} sin guardar · el payroll todavía usa los anteriores` : aviso}</div>
+                {pend && (
+                    <div className="edbtns">
+                        <button type="button" className="undo" onClick={() => { setTasas(copia(ok)); setAviso('Cambios descartados.'); }}>Descartar</button>
+                        <button type="button" className="save" disabled={guardando} onClick={guardar}>Guardar y aplicar</button>
+                    </div>
+                )}
             </div>
+
+            {paso && (
+                <Modal onClose={() => setPaso(null)} labelledBy="tas-tit" className="tas-modal">
+                    <ModalHeader title="Porcentajes de comisión" titleId="tas-tit" icon={<Percent />}
+                        subtitle={`Valen desde ${nombreDelMes(mes)} · primero Fulfillment, después Ventas`} onClose={() => setPaso(null)}>
+                        <div className="tas-pasos" role="tablist" aria-label="Pasos">
+                            {PASOS.map(([k, nom, sub], i) => (
+                                <button key={k} type="button" role="tab" aria-selected={k === paso} className={i < iPaso ? 'hecho' : ''} onClick={() => setPaso(k)}>
+                                    <i>{i + 1}</i><span><b>{nom}</b><small>{sub}</small></span>
+                                </button>
+                            ))}
+                        </div>
+                    </ModalHeader>
+                    <div className="tas-cuerpo">{paso === 'fulfillment' ? tablaFulfillment : tablaVentas}</div>
+                    <div className="tas-pie">
+                        <span className="sync">{pend ? `${n} ${n === 1 ? 'cambio' : 'cambios'} sin guardar` : 'Sin cambios'}</span>
+                        {pend && <Button variant="ghost" onClick={() => { setTasas(copia(ok)); setAviso('Cambios descartados.'); }}>Descartar</Button>}
+                        {paso === 'ventas' && <Button onClick={() => setPaso('fulfillment')}>Atrás</Button>}
+                        {paso === 'fulfillment'
+                            ? <Button variant="primary" onClick={() => setPaso('ventas')}>Siguiente: Ventas</Button>
+                            : <Button variant="primary" disabled={!pend || guardando} onClick={guardar}>{guardando ? 'Guardando…' : 'Guardar y aplicar'}</Button>}
+                    </div>
+                </Modal>
+            )}
         </section>
     );
 };

@@ -267,3 +267,6 @@
 
 ### 04/12/2026 · Payroll › Fijos en tarjetas
 - Cada área es una grilla de tarjetas chicas con nombre, puesto y el monto, que se edita tocándolo: se ve todo sin deslizar. Sin fijo, la tarjeta queda apagada; el cambio sin guardar, en magenta ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx), [pestanaFijos.css](../../frontend/src/pages/comercial/components/finanzas/app/pestanaFijos.css)).
+
+### 04/12/2026 · Payroll › Comisiones: configurar por pasos (ADR-W352)
+- Los porcentajes se configuran en una ventana: primero Fulfillment (por programa y fuente), después Ventas (setting, closing y director), y «Guardar y aplicar» al final. En la pestaña queda un resumen de cada área con «Configurar» ([EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).
