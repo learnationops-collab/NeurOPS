@@ -337,16 +337,8 @@ def mensaje(d):
     abandono es del triage (todas las que haya): etiqueta a las que tienen ID, y solo si ninguna lo tiene
     va @everyone; sin triage activas no etiqueta a nadie."""
     partes = [f"{d['emoji']} **{d['titulo']}**", d['lead']['nombre'], d['lead']['telefono']]
-    texto = ' · '.join(p for p in partes if p)
-    llamada = d.get('llamada')
-    if llamada:  # 2ª llamada: lo central en el texto, debajo del título
-        marcas = ' · '.join(m['texto'] for m in llamada.get('marcas') or [])
-        lineas = [marcas] if marcas else []
-        if llamada.get('objecion'):
-            lineas.append(f"**Objeción:** {llamada['objecion']}")
-        if llamada.get('mensaje'):
-            lineas.append(f"**Para confirmación:** {llamada['mensaje']}")
-        texto = '\n'.join([texto, *lineas])
+    # La 2ª llamada (Mario, 04/12/2026): el texto solo etiqueta; todo lo demás va en la tarjeta.
+    texto = '' if d['tipo'] == 'segunda' else ' · '.join(p for p in partes if p)
     presentes = []
     for q in ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')
@@ -357,9 +349,9 @@ def mensaje(d):
         con_id = [i for i in presentes if i]
         presentes = con_id or ['']
     if not presentes or '' in presentes:
-        return {'content': '@everyone ' + texto, 'allowed_mentions': {'parse': ['everyone']}}
+        return {'content': ('@everyone ' + texto).strip(), 'allowed_mentions': {'parse': ['everyone']}}
     ids = list(dict.fromkeys(presentes))
-    return {'content': ' '.join(f'<@{i}>' for i in ids) + ' ' + texto, 'allowed_mentions': {'users': ids}}
+    return {'content': (' '.join(f'<@{i}>' for i in ids) + ' ' + texto).strip(), 'allowed_mentions': {'users': ids}}
 
 
 def embed_de_texto(d):

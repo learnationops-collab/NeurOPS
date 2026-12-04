@@ -7,6 +7,7 @@
     {{ estilos(fuente_b64) }}
     <style>
         /* 2ª llamada: lo central de la llamada anterior (objeción, decisor, mensaje para confirmación). */
+        .quien { margin-top: 4px; font-size: 22px; font-weight: 600; color: var(--suave); }
         .llamada { display: grid; gap: 10px; margin-top: 12px; }
         .marcas { display: flex; flex-wrap: wrap; gap: 8px; }
         .marca { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--c);
@@ -26,8 +27,15 @@
         <div class="cuerpo">
             <div class="cab">
                 <div>
+                    {% if tipo == 'segunda' %}
+                    {# 2ª llamada (Mario, 04/12/2026): lo grande es qué pasó; el lead va debajo. #}
+                    <div class="evento">{{ evento }}</div>
+                    <h1>{{ titulo }}</h1>
+                    <div class="quien">{{ lead.nombre }}</div>
+                    {% else %}
                     <div class="evento">{{ evento }} · {{ titulo }}</div>
                     <h1>{{ lead.nombre }}</h1>
+                    {% endif %}
                 </div>
                 {% if segmento %}
                 <div class="seg">

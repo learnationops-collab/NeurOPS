@@ -51,7 +51,7 @@ def _corto(texto, n):
 
 def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None, notas=None):
     """Lo central de la llamada que terminó en 2ª llamada, para el aviso de Discord (Mario, 04/12/2026): marcas
-    cortas (sin decisor, oferta) para el texto, y filas para la tarjeta. `anterior`: la agenda reportada, con el
+    cortas (sin decisor, oferta) y filas, todo en la tarjeta: el texto del mensaje solo etiqueta. `anterior`: la agenda reportada, con el
     reporte ya guardado. `contradice`: lo de `decisor_contradice.valida`."""
     from app.services.decisor_contradice import TIPOS
 
@@ -76,9 +76,7 @@ def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None,
         filas.append({'titulo': 'Qué falta cubrir', 'texto': _corto(notas, 300), 'icono': 'nota', 'tono': 'verde'})
     if not marcas and not filas:
         return None
-    return {'marcas': marcas, 'filas': filas,
-            'objecion': _corto(objecion, 160) if objecion else None,
-            'mensaje': _corto(mensaje, 160) if mensaje else None}
+    return {'marcas': marcas, 'filas': filas}
 
 
 def texto_valido(texto):

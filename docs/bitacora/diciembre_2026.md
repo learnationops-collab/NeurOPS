@@ -202,3 +202,4 @@
 
 ### 04/12/2026 · Discord: la 2ª llamada trae lo central de la llamada
 - El aviso «2ª llamada agendada» dice en el texto si no estaba el tomador de decisión, si hubo oferta, la objeción y el mensaje para confirmación; la tarjeta suma la objeción, el decisor, el mensaje y lo que falta cubrir. Sale al final del guardado, con todo ya registrado ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py), [avisos_discord.py](../../app/agendas_v2/avisos_discord.py), [agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+- El mensaje de la 2ª llamada solo etiqueta a los que les toca; en la tarjeta lo grande es «2ª llamada agendada» y el nombre del lead va debajo ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
