@@ -1,14 +1,21 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Inbox } from 'lucide-react';
 import { Chip } from '../../standard';
 import { COLOR_SEGMENTO } from '../../../pages/admin/marketing/todos/segmentos';
+import useMovimiento from '../piezas/useMovimiento';
+import './formulario.css';
 
-const conSigno = (n) => (n > 0 ? '+' : '') + n;
-const tonoPuntos = (n) => (n > 0 ? 'var(--success)' : n < 0 ? 'var(--danger)' : 'var(--idle)');
-
-// La pregunta en una o dos palabras (Mario, 04/12/2026): la completa queda en el tooltip. El orden importa:
-// la de presupuesto también dice «4 meses», como la del problema.
+/**
+ * Formulario de origen del lead, solo lectura: el contexto con el que el closer entra a la llamada.
+ *
+ * Entra en una pantalla sin deslizar (Mario, 04/12/2026): los datos cortos (examen, etapa, presupuesto,
+ * decisor…) en una grilla de tres, y lo que el lead escribió con sus palabras (motivación, principal
+ * problema) en dos columnas debajo, en texto de lectura. Cada pregunta va con un rótulo corto y la pregunta
+ * entera en el tooltip. El segmento que dio la suma va arriba, junto al formulario de origen.
+ */
 const ROTULOS = [
+    // El orden importa: la de presupuesto también dice «4 meses», como la del problema.
     [/apoyo|decisi|decid/i, 'Decisor'],
     [/presupuesto|inversi/i, 'Presupuesto'],
     [/examen/i, 'Examen'],
@@ -20,55 +27,70 @@ const ROTULOS = [
 ];
 const rotuloDe = (pregunta) => ROTULOS.find(([re]) => re.test(pregunta || ''))?.[1] || pregunta;
 
+// Lo que se lee como texto y no como dato: estas dos, y cualquier respuesta larga.
+const DE_LECTURA = new Set(['Motivación', 'Principal problema']);
+const esLarga = (r) => DE_LECTURA.has(r.rotulo) || String(r.respuesta ?? '').length > 70;
+
 const REGLA_SEGMENTO = 'Suma de las respuestas que cuentan: A desde +4 · B +1 a +3 · C −1 a 0 · D −2 o menos';
 const letraDe = (pts) => (pts >= 4 ? 'A' : pts >= 1 ? 'B' : pts >= -1 ? 'C' : 'D');
+const conSigno = (n) => (n > 0 ? '+' : '') + n;
+const tonoDe = (n) => (n > 0 ? 'mas' : n < 0 ? 'menos' : 'cero');
 
-const COLUMNAS = { display: 'grid', gridTemplateColumns: 'minmax(110px, 170px) minmax(0, 1fr) 76px',
-    gap: 'var(--s4)', alignItems: 'baseline', padding: 'var(--s3) 0', borderTop: '1px solid var(--border-subtle)' };
+const Puntos = ({ n }) => (n == null ? null : (
+    <span className={`fo-pts fo-pts--${tonoDe(n)}`} title="Puntos de esta respuesta para el segmento">{conSigno(n)}</span>
+));
 
-// `puntos`: lo que esa respuesta suma o resta al segmento A/B/C/D (solo las preguntas que cuentan).
-const Fila = ({ pregunta, respuesta, puntos, corta = true }) => (
-    <div style={COLUMNAS}>
-        <span className="t-sm mut" title={corta ? pregunta : undefined}>{corta ? rotuloDe(pregunta) : pregunta}</span>
-        <span className="t-sm" style={{ fontWeight: 600 }}>{respuesta || '—'}</span>
-        <span style={{ justifySelf: 'end' }}>{puntos != null && (
-            <Chip subtle color={tonoPuntos(puntos)} title="Puntos de esta respuesta para el segmento">
-                {conSigno(puntos)} pts
-            </Chip>
-        )}</span>
-    </div>
+const Dato = ({ r, orden, mov }) => (
+    <motion.div className="fo-dato" {...mov.campo(orden)}>
+        <span className="fo-rotulo" title={r.pregunta}>{r.rotulo}<Puntos n={r.puntos} /></span>
+        <span className="fo-valor">{r.respuesta || '—'}</span>
+    </motion.div>
 );
 
-// El segmento que salió del formulario: su letra en el color del segmento y los puntos. El de la cabecera puede
-// haberse cambiado a mano; este es el que dio la suma.
-const FilaSegmento = ({ total }) => {
+const Lectura = ({ r, orden, mov }) => (
+    <motion.div className="fo-lectura" {...mov.campo(orden)}>
+        <span className="fo-rotulo" title={r.pregunta}>{r.rotulo}<Puntos n={r.puntos} /></span>
+        <p>{r.respuesta || '—'}</p>
+    </motion.div>
+);
+
+const Segmento = ({ total }) => {
     const letra = letraDe(total);
     return (
-        <div style={{ ...COLUMNAS, alignItems: 'center' }} title={REGLA_SEGMENTO}>
-            <span className="t-sm mut">Segmento</span>
-            <span className="fila" style={{ gap: 'var(--s2)' }}>
-                <span className="fi-segl-c fi-segl-c--chico" style={{ background: COLOR_SEGMENTO[letra] }}
-                    aria-hidden="true">{letra}</span>
-                <span className="t-sm" style={{ fontWeight: 600 }}>Segmento {letra}</span>
+        <span className="fo-seg" title={REGLA_SEGMENTO}>
+            <span className="fi-segl-c fi-segl-c--chico" style={{ background: COLOR_SEGMENTO[letra] }} aria-hidden="true">
+                {letra}
             </span>
-            <span style={{ justifySelf: 'end' }}>
-                <Chip subtle color={tonoPuntos(total)} title={REGLA_SEGMENTO}>{conSigno(total)} pts</Chip>
-            </span>
-        </div>
+            Segmento {letra}
+            <span className={`fo-pts fo-pts--${tonoDe(total)}`}>{conSigno(total)} pts</span>
+        </span>
     );
 };
 
-/**
- * Formulario de origen del lead, solo lectura.
- *
- * Es el contexto con el que el closer entra a la llamada, no un formulario para
- * editar: lo que el lead contestó en el setting o en el workshop no se corrige
- * desde acá. Rótulo corto en gris (la pregunta entera en el tooltip), respuesta en negrita.
- */
+const Bloque = ({ filas, mov, desde = 0 }) => {
+    const cortas = filas.filter(r => !esLarga(r));
+    const largas = filas.filter(esLarga);
+    return (
+        <>
+            {cortas.length > 0 && (
+                <div className="fo-datos">
+                    {cortas.map((r, i) => <Dato key={r.clave ?? i} r={r} orden={desde + i} mov={mov} />)}
+                </div>
+            )}
+            {largas.length > 0 && (
+                <div className="fo-lecturas">
+                    {largas.map((r, i) => <Lectura key={r.clave ?? i} r={r} orden={desde + cortas.length + i} mov={mov} />)}
+                </div>
+            )}
+        </>
+    );
+};
+
 const TabFormulario = ({ ficha }) => {
+    const mov = useMovimiento();
     const form = ficha?.formulario || {};
-    const respuestas = form.respuestas || [];
-    const encuesta = form.encuesta || [];
+    const respuestas = (form.respuestas || []).map(r => ({ ...r, rotulo: rotuloDe(r.pregunta) }));
+    const encuesta = (form.encuesta || []).map((r, i) => ({ ...r, clave: `enc-${i}`, rotulo: r.pregunta }));
     const conPuntos = respuestas.filter(r => r.puntos != null);
     const total = conPuntos.reduce((s, r) => s + r.puntos, 0);
 
@@ -85,29 +107,22 @@ const TabFormulario = ({ ficha }) => {
     }
 
     return (
-        <div style={{ display: 'grid', gap: 'var(--s6)' }}>
-            <div>
-                {form.fuente_form && (
-                    <div className="fila" style={{ gap: 'var(--s2)', marginBottom: 'var(--s3)' }}>
+        <div className="fo">
+            {respuestas.length > 0 && (
+                <section className="fo-seccion" aria-label="Formulario de origen">
+                    <header className="fo-cab">
                         <small className="t-rotulo">Formulario de origen</small>
-                        <span className="chip" style={{ '--c': 'var(--info)' }}>{form.fuente_form}</span>
-                    </div>
-                )}
-                {respuestas.map((r, i) => (
-                    <Fila key={r.clave ?? i} pregunta={r.pregunta} respuesta={r.respuesta} puntos={r.puntos} />
-                ))}
-                {conPuntos.length > 0 && <FilaSegmento total={total} />}
-            </div>
-
+                        {form.fuente_form && <Chip color="var(--info)">{form.fuente_form}</Chip>}
+                        {conPuntos.length > 0 && <Segmento total={total} />}
+                    </header>
+                    <Bloque filas={respuestas} mov={mov} />
+                </section>
+            )}
             {encuesta.length > 0 && (
-                <div>
-                    <small className="t-rotulo" style={{ display: 'block', marginBottom: 'var(--s3)' }}>
-                        Encuesta posterior
-                    </small>
-                    {encuesta.map((r, i) => (
-                        <Fila key={i} pregunta={r.pregunta} respuesta={r.respuesta} corta={false} />
-                    ))}
-                </div>
+                <section className="fo-seccion" aria-label="Encuesta posterior">
+                    <header className="fo-cab"><small className="t-rotulo">Encuesta posterior</small></header>
+                    <Bloque filas={encuesta} mov={mov} desde={respuestas.length} />
+                </section>
             )}
         </div>
     );

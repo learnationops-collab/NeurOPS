@@ -175,3 +175,6 @@
 ### 04/12/2026 · Ficha: «Pasar» lee el calendario del closer (ADR-W338)
 - El desplegable dice «Libre», «Ocupado a esa hora» o «Sin calendario conectado» según el Google Calendar y las agendas de cada closer a la hora de la llamada (`GET /ficha/<id>/closers-libres`, [ficha_pasar_closer.py](../../app/services/ficha_pasar_closer.py)). Antes «Libre» era no tener agendas hoy.
 - Elegir a uno ocupado abre un aviso: pasarlo a otro, cancelar o agendar de todas formas si ese closer confirmó que puede (queda en la bitácora) ([PasarCloser.jsx](../../frontend/src/components/ficha/piezas/PasarCloser.jsx)).
+
+### 04/12/2026 · Ficha › Formulario entra en una pantalla
+- Los datos cortos (Examen, Etapa, Duración trabajo, Presupuesto, Decisor, Correo) van en una grilla de tres; lo que escribió el lead (Motivación, Principal problema) en dos columnas de lectura debajo. Los puntos de cada respuesta van junto al rótulo y el segmento que dio la suma («Segmento A · +5 pts») arriba a la derecha ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx), [formulario.css](../../frontend/src/components/ficha/tabs/formulario.css)).
