@@ -232,7 +232,7 @@ const leerPestana = () => {
     try { return localStorage.getItem(PESTANA_GUARDADA) === 'simulador' ? 'simulador' : 'profit'; } catch { return 'profit'; }
 };
 
-const VistaProfit = ({ app }) => {
+const VistaProfit = ({ app, mes }) => {
     const [editando, setEditando] = useState(null);
     const [pestana, setPestana] = useState(leerPestana);
     const elegir = (p) => {
@@ -252,7 +252,7 @@ const VistaProfit = ({ app }) => {
                 </>
             )} />
             {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
-                : pestana === 'simulador' ? <Simulador app={app} /> : <Profit app={app} onEditar={setEditando} />}
+                : pestana === 'simulador' ? <Simulador app={app} mes={mes} /> : <Profit app={app} onEditar={setEditando} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
             {editando === 'gastos' && datos && (
                 <EditorGastos gastos={gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent)} payroll={datos.res[0][1]} liq={datos.liq}

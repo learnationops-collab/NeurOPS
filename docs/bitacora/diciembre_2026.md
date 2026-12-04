@@ -370,3 +370,4 @@
 
 ### 04/12/2026 · Profit › Simulador
 - Pestaña «Simulador» al lado de Profit: escenarios lado a lado contra el mes real. Cada uno parte de los ingresos brutos y descuenta comisión de plataformas, payroll fijo y variable, anuncios, software y otros; muestra profit, margen, punto de equilibrio y cuánto hay que cobrar para un profit objetivo ([Simulador.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Simulador.jsx)). Los escenarios se guardan en el navegador.
+- Simulador rehecho: las clases chocaban con las del simulador comercial (`sim-` → `psim-`) y las columnas quedaban de 46 px. Ahora hay una comparación arriba (ingresos, profit y margen de cada escenario, con quitar), las tarjetas se acomodan solas al ancho, cada dato editable muestra al lado lo que da en dólares y el payroll se abre en sueldos fijos y comisiones por rol (Setting, Closing, Dirección, Triage, Fulfillment) con el % de la configuración, editable por escenario.

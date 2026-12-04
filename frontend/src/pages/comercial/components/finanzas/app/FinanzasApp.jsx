@@ -46,7 +46,7 @@ const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) =
             <div className="vista-in" key={seccion} style={{ display: 'grid', gap: 20, minWidth: 0 }}>
                 {seccion === 'dashboard' && <VistaDashboard app={app} periodo={periodo} onIr={onIr} />}
                 {seccion === 'payroll' && <VistaPayroll app={app} titulo={titulo} mes={periodo.mes} />}
-                {seccion === 'profit' && <VistaProfit app={app} />}
+                {seccion === 'profit' && <VistaProfit app={app} mes={periodo.mes} />}
                 {seccion === 'procesadores' && <VistaConciliacion periodo={periodo} />}
             </div>
         </div>
