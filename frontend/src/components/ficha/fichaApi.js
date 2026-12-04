@@ -59,6 +59,18 @@ export const obtenerClosersLibres = (appt, { signal } = {}) =>
     api.get(`/ficha/${appt}/closers-libres`, { signal, timeout: 30000 }).then(r => r.data);
 
 /**
+ * El proceso de la llamada (pestaña Resultado › Proceso, ADR-W349): lo que el closer va marcando y anotando del
+ * guion, guardado en la agenda. Va aparte de `onAccion` a propósito: se autoguarda mientras se escribe, y una acción
+ * recarga la ficha entera y deja un aviso por cada guardado.
+ */
+export const guardarProceso = (appt, estado) =>
+    api.put(`/ficha/${appt}/proceso`, { estado }, { timeout: 30000 }).then(r => r.data);
+
+/** Learnito lee lo anotado y devuelve notas (dolor, alegría, problema, intento, objeción, dato) con su repregunta. */
+export const leerConLearnito = (appt, datos, { signal } = {}) =>
+    api.post(`/ficha/${appt}/proceso/lectura`, datos, { signal, timeout: 60000 }).then(r => r.data);
+
+/**
  * Mapa acción → petición. La clave es el nombre que usan las pestañas; el valor
  * recibe `(appt, payload)`.
  *

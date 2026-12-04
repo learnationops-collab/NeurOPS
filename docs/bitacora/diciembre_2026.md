@@ -247,3 +247,9 @@
 - Los pagos manuales no entran en la conciliación de Diferencias ni en el promedio de comisiones ([comision_plataforma_service.py](../../app/services/comision_plataforma_service.py)).
 - Las vistas de Finanzas ya no muestran «Finances» arriba: el título es el de la vista, con el mes al lado ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
 - Conciliación: arriba, una franja con el total ingresado, Stripe, Hotmart, transferencias (cada una con su %) y las comisiones, y una barra animada con el reparto; se va el bloque «Por plataforma» que se estiraba ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx)).
+
+### 04/12/2026 · Ficha: Resultado › Proceso, el guion de la llamada (ADR-W349)
+- Nuevo paso «Proceso» entre Confirmado y Resultado: el guion de discovery completo, una etapa por vez con «Siguiente», el riel para saltar y la ficha a casi pantalla completa ([ProcesoLlamada.jsx](../../frontend/src/components/ficha/proceso/ProcesoLlamada.jsx), [TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx), [FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
+- Personalizado con el nombre, el examen y lo que el lead ya dijo en el formulario, la confirmación, el triage y el setting; lo ya contestado queda «Ya lo dijo antes» ([contexto.js](../../frontend/src/components/ficha/proceso/contexto.js), [LoCentral.jsx](../../frontend/src/components/ficha/proceso/LoCentral.jsx)).
+- Se guarda solo en la agenda y deja un evento en la bitácora al arrancar y al completarlo ([proceso.py](../../app/api/ficha/proceso.py), [proceso_llamada_service.py](../../app/services/proceso_llamada_service.py)).
+- Learnito lee lo anotado y marca dónde repreguntar; la objeción de Proceso precarga la de Resultado ([useLearnito.js](../../frontend/src/components/ficha/proceso/useLearnito.js)).

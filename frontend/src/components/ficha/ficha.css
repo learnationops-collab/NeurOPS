@@ -474,6 +474,10 @@
 .dc-shell .fi-modal{width:min(1120px,100%);padding:0}
 .dc-shell .fi-modal-cab{padding:var(--s5) var(--s5) var(--s4)}
 .dc-shell .fi-modal-panel{padding:var(--s5)}
+/* Resultado › Proceso (ADR-W349): la ficha ocupa casi toda la pantalla mientras se sigue el guion. */
+.dc-shell .fi-modal.fi-modal--amplia{width:min(1680px,100%);height:calc(100dvh - 32px);max-height:none;
+  transition:width .35s var(--spring, cubic-bezier(.22,.7,.2,1))}
+@media (prefers-reduced-motion: reduce){ .dc-shell .fi-modal.fi-modal--amplia{transition:none} }
 
 /* El esqueleto de carga vivia aca como `.fi-hueso`, encerrado bajo `.dc-shell`.
    Se generalizo a `.hueso` en `components/huesos/huesos.css` cuando el tablero

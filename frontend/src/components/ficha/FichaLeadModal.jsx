@@ -374,6 +374,9 @@ const FichaLeadModal = ({
     // y esa tarea; las pestañas y la barra de guardado vuelven al tocar «Volver» (25/11/2026).
     const [enfoque, setEnfoque] = useState(false);
     useEffect(() => { setEnfoque(false); }, [pestana, appointmentId]);
+    // Resultado › Proceso agranda la ficha a casi toda la pantalla (ADR-W349); al salir de la pestaña vuelve.
+    const [amplia, setAmplia] = useState(false);
+    useEffect(() => { setAmplia(false); }, [pestana, appointmentId]);
     // El «Volver» de la sub-vista abierta, que se dibuja en la cabecera (piezas/volverArriba.js).
     const [volver, setVolver] = useState(null);
     const volverArriba = useMemo(() => ({ registrar: (fn) => setVolver(() => fn) }), []);
@@ -388,7 +391,8 @@ const FichaLeadModal = ({
             // La llamada de triage tiene su propio reporte (calificación y low ticket), no el árbol del closer.
             case 'resultado': if (ficha?.triage?.es_triage) return <ResultadoTriage {...props} seguimientoPedido={seguimientoPedido} />;
                 return TabResultado
-                ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido} /></Suspense>
+                ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido}
+                    amplia={amplia} onAmplia={setAmplia} /></Suspense>
                 : <Faltante label="Resultado" />;
             case 'acciones': return TabAcciones
                 ? <Suspense fallback={<Esqueleto />}><TabAcciones {...props} /></Suspense>
@@ -405,7 +409,7 @@ const FichaLeadModal = ({
     return (
         <div className="dc-shell scrim"
             onClick={(e) => { if (e.target === e.currentTarget) onCerrar?.(); }}>
-            <div className="modal fi-modal" role="dialog" aria-modal="true"
+            <div className={`modal fi-modal${amplia ? ' fi-modal--amplia' : ''}`} role="dialog" aria-modal="true"
                 aria-label={ficha?.identidad?.nombre
                     ? `Ficha de ${ficha.identidad.nombre}`
                     : 'Ficha del lead'}>

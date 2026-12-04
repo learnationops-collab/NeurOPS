@@ -528,6 +528,8 @@ def ficha(appointment_id=None, client_id=None, usuario=None, ahora=None, anclar=
                                          or 'seña' in tipos_vendidos),
         'formulario': secciones.formulario(client, appt),
         'comunicacion': {'notas': secciones.notas(client, appt), 'equipo': secciones.equipo()},
+        # Resultado > Proceso: el guion de la llamada, guardado en la agenda (ADR-W349).
+        'proceso': (appt.agenda_payload or {}).get('proceso_llamada'),
         'permisos': permisos_de(usuario, appt),
         'vocabulario': voc.vocabulario(),
         'triage': triage_service.bloque(appt),
