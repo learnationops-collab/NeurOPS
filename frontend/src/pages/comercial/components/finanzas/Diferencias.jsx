@@ -22,7 +22,7 @@ export { ESTADOS, TIPOS, UMBRAL_CHICA, pasaFiltro, resumenDeCarga, tipoDe } from
  * Conciliación › Diferencias. Lo que reportó el equipo contra lo que entró a los bancos (Stripe, Hotmart):
  * arriba el núcleo (llegó, se reportó, diferencia) y abajo la lista para ir bajando los pendientes.
  *
- * Rediseño de Mario (04/12/2026, ADR-W353): dos lados con nombre, «Equipo» y «Bancos»; cada fila dice qué
+ * Rediseño de Mario (04/12/2026, ADR-W354): dos lados con nombre, «Equipo» y «Bancos»; cada fila dice qué
  * pasó en pocas palabras («En bancos, no en equipo») y con qué fila suelta puede ir (correo o nombre
  * parecido, mismo monto). Un solo botón, «Accionar», abre la fila con las decisiones; al resolver pasa a
  * la siguiente pendiente. Los CSV subidos se ven desde Procesadores («Ver CSV»).
