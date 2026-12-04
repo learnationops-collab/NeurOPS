@@ -22,3 +22,18 @@
 @media (prefers-reduced-motion:reduce){.dc-shell .nuc-b i{animation:none}}
 .dc-shell .nuc-pie{margin:0;font-size:12px;color:var(--text-muted-40)}
 @media (max-width:860px){.dc-shell .nuc-fila{grid-template-columns:1fr}.dc-shell .nuc-c{padding-left:0;border-left:0}}
+/* Conciliado y lo que falta (04/12/2026): montos antes de comisiones, con la barra del avance. */
+.dc-shell .nuc-av{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;padding-top:16px;border-top:1px solid var(--border-subtle)}
+.dc-shell .nuc-av-c{display:grid;gap:2px;min-width:0}
+.dc-shell .nuc-av-c > span{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text-muted)}
+.dc-shell .nuc-av-c > span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.dc-shell .nuc-av-c > b{font-size:clamp(22px,2.4vw,30px);font-weight:900;letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums}
+.dc-shell .nuc-av-c small{font-size:12px;color:var(--text-muted-40)}
+.dc-shell .nuc-av-c--ok{--c:var(--success)}
+.dc-shell .nuc-av-c--falta{--c:var(--warning)}
+.dc-shell .nuc-av-barra{grid-column:1/-1;display:flex;gap:3px;height:10px}
+.dc-shell .nuc-av-barra i{display:block;border-radius:999px;background:var(--success);transform-origin:left;
+  animation:nuc-in .8s cubic-bezier(.34,1.56,.64,1) var(--d,0s) backwards}
+.dc-shell .nuc-av-barra i + i{background:var(--warning)}
+@media (prefers-reduced-motion:reduce){.dc-shell .nuc-av-barra i{animation:none}}
+@media (max-width:640px){.dc-shell .nuc-av{grid-template-columns:1fr}}

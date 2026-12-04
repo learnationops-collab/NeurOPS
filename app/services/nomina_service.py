@@ -121,13 +121,17 @@ def comisiones_del_rango(desde=None, hasta=None):
 
     # El cliente de cada venta, de su persona (`FinancialSale.contacto`).
     contactos = FinancialSale.contactos(sales)
+    # La base de la comisión es lo que llegó a bancos (Mario, 04/12/2026, ADR-W358; `base_comision_service`).
+    from app.services.base_comision_service import bases
+    base_de = bases([s for s in sales if venta_completada(s)])
     for s in sales:
         if not venta_completada(s):
             continue
         final_setter = setter_de_la_venta(s, attribution_map.get(s.id))
         final_closer = resolver_nombre_closer(s.email_vendedor)
         monto_original = float(s.monto or 0.0)
-        monto_ajustado = cash_neto(s)
+        base = base_de.get(s.id) or {'monto': cash_neto(s), 'origen': 'reportado'}
+        monto_ajustado = base['monto']
 
         sale_data = {
             "id": s.id,
@@ -144,6 +148,8 @@ def comisiones_del_rango(desde=None, hasta=None):
             "is_excluded_from_payroll": s.is_excluded_from_payroll or False,
             # Se paga igual, marcado (ADR-W106): verified | pending (sin comprobante) | unverified.
             "verificacion": s.transaction_status or 'pending',
+            # Sobre qué se paga: bancos · equipo · no_llego · estimado · reportado.
+            "base_origen": base['origen'],
         }
         completadas.append((s, sale_data))
         excluida = sale_data["is_excluded_from_payroll"]

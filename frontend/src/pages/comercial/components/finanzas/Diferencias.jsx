@@ -114,6 +114,15 @@ const Diferencias = ({ periodo }) => {
         revisar: (revisada, nota = '') => resolver(fila,
             () => apiFz.marcarRevisada(fila.clave, revisada, revisada ? { estado: fila.estado, nota } : {}),
             revisada ? 'Revisada' : 'Volvió a pendientes'),
+        // La comisión de la venta va sobre lo reportado (ADR-W358) y la fila queda revisada.
+        tomarEquipo: (nota) => resolver(fila, async () => {
+            await apiFz.elegirBaseComision(fila.venta.id, 'equipo');
+            await apiFz.marcarRevisada(fila.clave, true, { estado: fila.estado, nota });
+        }, 'Comisión sobre lo de equipo'),
+        volver: () => resolver(fila, async () => {
+            if (fila.venta?.base_comision === 'equipo') await apiFz.elegirBaseComision(fila.venta.id, 'bancos');
+            await apiFz.marcarRevisada(fila.clave, false);
+        }, 'Volvió a pendientes'),
         // Unir dos filas sueltas: quedan revisadas las dos, cada una con la nota de con cuál va.
         unir: (otra) => resolver(fila, async () => {
             const nota = (f) => `Va con ${nombreDe(f)} (${money(f.venta?.monto ?? f.ingresado)}, ${dia(f.venta?.fecha || f.movimientos[0]?.fecha)})`;
@@ -145,7 +154,7 @@ const Diferencias = ({ periodo }) => {
 
     return (
         <>
-            <NucleoDiferencias nucleo={datos.kpis.nucleo} />
+            <NucleoDiferencias nucleo={datos.kpis.nucleo} filas={filas} />
 
             <section className="panel fz-dif-lista">
                 <div className="fz-dif-barra">

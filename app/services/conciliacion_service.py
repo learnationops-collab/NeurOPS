@@ -48,6 +48,7 @@ from app import db
 from app.models import (Client, ConciliacionCarga, ConciliacionMovimiento, ConciliacionRevision, FinancialSale,
                         PersonIdentity)
 from app.services import conciliacion_csv as lector
+from app.services.base_comision_service import eleccion
 from app.services.comision_plataforma_service import tasa_promedio
 
 PASARELAS = lector.PASARELAS
@@ -476,7 +477,9 @@ def _venta_a_dict(v, inicio, fin):
     obj = v['obj']
     return {'id': obj.id, 'fecha': _iso(obj.date), 'monto': v['monto'], 'nombre': v['nombre'],
             'email': v['email'], 'tipo_pago': obj.tipo_pago, 'metodo_pago': obj.metodo_pago,
-            'cliente_id': v['cliente_id'], 'person_uuid': v['persona'], 'en_periodo': inicio <= obj.date <= fin}
+            'cliente_id': v['cliente_id'], 'person_uuid': v['persona'], 'en_periodo': inicio <= obj.date <= fin,
+            # Sobre qué se paga su comisión (ADR-W358): 'bancos' salvo que se eligiera 'equipo'.
+            'base_comision': eleccion(obj)}
 
 
 def _mov_a_dict(m, inicio, fin):

@@ -97,6 +97,9 @@ export const borrarCarga = (id) => api.delete(`/public/finance/conciliacion/carg
 export const corregirVenta = (id, cambios) => api.put(`/public/finance/conciliacion/ventas/${id}`, cambios).then(datos);
 // Una venta reportada que no se pagó (04/12/2026): queda «Cancelada» y sale de ingresos y comisiones.
 export const cancelarVenta = (id, cancelar = true) => api.post(`/public/finance/conciliacion/ventas/${id}/cancelar`, { cancelar }).then(datos);
+// Sobre qué se paga la comisión de una venta (ADR-W358): 'bancos' (lo que llegó) o 'equipo' (lo reportado).
+export const elegirBaseComision = (ventaId, base) => api.post('/public/finance/conciliacion/base-comision',
+    { venta_id: ventaId, base }).then(datos);
 export const marcarRevisada = (clave, revisada, extra = {}) => api.post('/public/finance/conciliacion/revisiones',
     { clave, revisada, ...extra }).then(datos);
 

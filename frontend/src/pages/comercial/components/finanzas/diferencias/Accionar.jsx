@@ -78,7 +78,8 @@ const excluir = (v) => ({ id: 'excluir', titulo: 'Excluir del payroll', desc: v.
 const decisionesDe = (fila) => {
     const v = fila.venta;
     const s = fila.sugerencia;
-    if (fila.revisada) return [{ id: 'volver', titulo: 'Volver a pendientes', tipo: 'directa', run: (a) => a.revisar(false) }];
+    if (fila.revisada) return [{ id: 'volver', titulo: 'Volver a pendientes', desc: v?.base_comision === 'equipo' ? 'La comisión vuelve a ir sobre bancos' : undefined,
+        tipo: 'directa', run: (a) => a.volver() }];
     if (fila.estado === 'coincide') return v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : [];
     const lista = [];
     if (fila.estado === 'monto_distinto') {
@@ -86,8 +87,9 @@ const decisionesDe = (fila) => {
         // equipo lo deja como está y la fila queda revisada con la nota de por qué.
         lista.push({ id: 'usar', titulo: `Tomar el de bancos · ${money(fila.ingresado)}`, desc: `Lo reportado pasa de ${money(v.monto)} a ${money(fila.ingresado)}`,
             tipo: 'directa', run: (a) => a.corregir(v.id, { monto: fila.ingresado }, `Tomado el de bancos: ${money(fila.ingresado)}`) });
-        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Queda lo reportado; la diferencia está bien así',
-            tipo: 'directa', run: (a) => a.revisar(true, `Vale el de equipo: ${money(v.monto)} (bancos ${money(fila.ingresado)})`) });
+        // «Equipo» también es la base de la comisión (ADR-W358): por defecto se paga sobre bancos.
+        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Queda lo reportado y la comisión se paga sobre esto',
+            tipo: 'directa', run: (a) => a.tomarEquipo(`Vale el de equipo: ${money(v.monto)} (bancos ${money(fila.ingresado)})`) });
         lista.push({ id: 'editar', titulo: 'Editar a mano', desc: 'Otro monto, fecha o medio', tipo: 'editor' });
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
@@ -102,7 +104,9 @@ const decisionesDe = (fila) => {
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
         lista.push({ id: 'editar', titulo: 'Fue por otro medio', desc: 'Transferencia u otro: cambiar medio o monto', tipo: 'editor' });
-        lista.push({ id: 'ok', titulo: 'Todavía no pagó', desc: 'Queda la venta, marcada como revisada', tipo: 'nota' });
+        lista.push({ id: 'equipo', titulo: `Tomar el de equipo · ${money(v.monto)}`, desc: 'Pagó por otro lado: la comisión va sobre lo reportado',
+            tipo: 'directa', run: (a) => a.tomarEquipo(`Vale el de equipo: ${money(v.monto)} (no está en bancos)`) });
+        lista.push({ id: 'ok', titulo: 'Todavía no pagó', desc: 'Comisión $0 hasta que llegue a bancos', tipo: 'nota' });
         lista.push(excluir(v));
         if (fila.cliente_id) lista.push({ id: 'ficha', titulo: 'Ver la ficha', desc: 'Sus pagos', tipo: 'ficha', seccion: null });
     } else if (fila.estado === 'sin_reportar') {
@@ -171,6 +175,12 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                 <p className="fz-acc-dif">{fila.diferencia < -0.004 ? 'Faltan en bancos' : fila.diferencia > 0.004 ? 'Entró de más' : 'Diferencia'}
                     <b style={{ color: `var(--${fila.diferencia > 0.004 ? 'success' : fila.diferencia < -0.004 ? 'error' : 'text-muted'})` }}>
                         {money(Math.abs(fila.diferencia))}</b></p>
+            )}
+            {venta && PASARELAS[fila.pasarela] && (
+                <p className="fz-acc-mut fz-acc-base">
+                    Comisión sobre {venta.base_comision === 'equipo' ? <b>lo de equipo</b>
+                        : cobros.length ? <b>lo que llegó a bancos</b> : <><b>bancos</b>: $0 hasta que llegue</>}
+                </p>
             )}
             {DEBILES[fila.identidad] && <p className="fz-acc-aviso"><AlertTriangle />{DEBILES[fila.identidad]}</p>}
             {fila.revisada && (

@@ -155,3 +155,22 @@ def cancelar_venta_reportada(venta_id):
     db.session.commit()
     current_app.logger.info(f"Diferencias: venta {venta_id} {venta.estado} por {current_user.id}")
     return jsonify({'id': venta.id, 'estado': venta.estado}), 200
+
+
+@bp.route('/public/finance/conciliacion/base-comision', methods=['POST'])
+@login_required
+@finance_admin_required
+def elegir_base_comision():
+    """Sobre qué se paga la comisión de una venta (ADR-W358): {venta_id, base: 'bancos' | 'equipo'}.
+    Por defecto es bancos (lo que llegó); «equipo» paga sobre lo reportado (un tipo de cambio, por ejemplo)."""
+    from app.services.base_comision_service import elegir
+    datos = request.get_json(silent=True)
+    datos = datos if isinstance(datos, dict) else {}
+    venta = db.session.get(FinancialSale, datos.get('venta_id')) if isinstance(datos.get('venta_id'), int) else None
+    if not venta:
+        return jsonify({'error': 'Venta no encontrada'}), 404
+    try:
+        elegir(venta, datos.get('base'), current_user)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    return jsonify({'venta_id': venta.id, 'base': datos.get('base')}), 200
