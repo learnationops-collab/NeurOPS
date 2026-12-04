@@ -188,3 +188,6 @@
 
 ### 04/12/2026 · Leadership ve también lo marcado «Disponible»
 - Con los calendarios elegidos en Leadership también van los eventos marcados «Disponible» en Google, con `libre: true`; la disponibilidad y la Academia siguen sin contarlos ([google_service.py](../../app/services/google_service.py)).
+
+### 04/12/2026 · 2ª llamada: si el horario está ocupado no se graba nada
+- En la 2ª llamada en agenda nueva, el horario se revisa antes de guardar el reporte. Antes se guardaba primero (la agenda quedaba como reportada y salía de Reportar) y después fallaba por ocupado sin crear la 2ª llamada: le pasó a Claudia Francia ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)).

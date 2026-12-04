@@ -471,6 +471,10 @@ def _resultado_del_arbol(appt, datos, usuario):
                                      and datos['reagenda'].get('modo') == 'segunda_llamada') else {}
     forzar, sin_evento = opciones.get('forzar') is True, opciones.get('sin_evento') is True
     mensaje = segunda_llamada_opciones.texto_valido(opciones.get('mensaje'))
+    if segunda and not forzar:
+        # Antes de grabar nada: el guardado del mazo comitea la agenda como reportada, y si después
+        # «2da call» la frenaba por ocupado, salía de Reportar sin 2ª llamada (Claudia Francia, 04/12/2026).
+        _asegurar_libre(appt, appt.closer_id, nuevo_inicio)
     if nuevo_inicio and not segunda:
         _mover_la_llamada(appt, nuevo_inicio, usuario, forzar=forzar)
     if deck:
