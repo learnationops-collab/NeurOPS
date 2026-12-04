@@ -632,3 +632,6 @@
 .dc-shell .fz .hero-c .mc i{height:4px;margin-top:7px}
 @media (max-width:820px){.dc-shell .fz .hero.hero-c{grid-template-columns:minmax(0,1fr)}}
 .dc-shell .fz .hero-c .hc-tot .l{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sec)}
+/* «Recibió» se toca y muestra los pagos que recibió por transferencia (04/12/2026). */
+.dc-shell .fz .chip.chip-bt{appearance:none;cursor:pointer;font-family:inherit;color:var(--sec);transition:border-color .15s,background .15s}
+.dc-shell .fz .chip.chip-bt:hover,.dc-shell .fz .chip.chip-bt[aria-expanded="true"]{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--field))}

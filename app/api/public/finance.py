@@ -167,18 +167,21 @@ def _seed_variable_members():
         db.session.commit()
 
 
-def _item_de_nomina(member, month, fila, auto, transferencias=0.0):
+def _item_de_nomina(member, month, fila, auto, transferencias=None):
     """Un integrante en la nómina del mes, con los valores que VALEN: la fila guardada si la hay
     (o lo del integrante si no) y la comisión escrita a mano o, sin ella, la calculada en vivo
     (`auto`). `commissions_auto` va siempre, para mostrar el cálculo al lado de lo escrito.
 
     `transferencias_recibidas` (09/10/2026) es lo que el integrante recibió en su cuenta por
     transferencia de un cliente en el mes: se le descuenta de lo que se le paga (`a_pagar_de_item`),
-    no de lo que cuesta (`total_de_item`)."""
+    no de lo que cuesta (`total_de_item`). `transferencias_pagos` (04/12/2026, Mario): cuáles fueron, para
+    confirmarlo desde Payroll. `transferencias`: el {'total', 'pagos'} de `transferencias_del_mes`."""
     from app.services.nomina_service import clave_de_nomina
+    transferencias = transferencias or {}
     return {**_valores_de_nomina(member, month, fila, auto), "role": member.role,
             "clave": clave_de_nomina(member.name),
-            "transferencias_recibidas": round(transferencias or 0.0, 2)}
+            "transferencias_recibidas": round(transferencias.get('total') or 0.0, 2),
+            "transferencias_pagos": transferencias.get('pagos') or []}
 
 
 def _valores_de_nomina(member, month, fila, auto):
@@ -218,7 +221,7 @@ def nomina_del_mes(month):
     miembros = _miembros_del_mes(guardadas)
     transferencias = transferencias_del_mes(month, miembros)
     return [_item_de_nomina(m, month, guardadas.get(m.id), comision_de_miembro(m, comisiones),
-                            transferencias.get(m.id, 0.0))
+                            transferencias.get(m.id))
             for m in miembros]
 
 
@@ -228,7 +231,7 @@ def _miembros_del_mes(guardadas):
 
 
 def transferencias_del_mes(month, miembros):
-    """{id del integrante -> lo que recibió por transferencia de un cliente en el mes 'YYYY-MM'}.
+    """{id del integrante -> {'total', 'pagos'}}: lo que recibió por transferencia de un cliente en el mes 'YYYY-MM'.
 
     La cuenta es la de Payroll (`transferencias_service.recibidas_por_persona` sobre el mes
     calendario): las dos dicen lo mismo. Cada persona de Payroll es UN integrante de `miembros`, el
@@ -246,7 +249,7 @@ def transferencias_del_mes(month, miembros):
         clave = clave_de_nomina(miembro.name)
         if clave in recibidas and clave not in asignadas:
             asignadas.add(clave)
-            por_miembro[miembro.id] = recibidas[clave]['total']
+            por_miembro[miembro.id] = recibidas[clave]
     return por_miembro
 
 
@@ -371,7 +374,7 @@ def manage_payroll():
     db.session.commit()
     # La fila vuelve con lo que recibió por transferencia, como en el GET: la tabla la reemplaza.
     guardadas = {p.member_id for p in MonthlyPayroll.query.filter_by(month=month).all()}
-    transferencias = transferencias_del_mes(month, _miembros_del_mes(guardadas)).get(member.id, 0.0)
+    transferencias = transferencias_del_mes(month, _miembros_del_mes(guardadas)).get(member.id)
     return jsonify(_item_de_nomina(member, month, fila, auto, transferencias)), 200
 
 @bp.route('/public/finance/balances', methods=['GET', 'POST'])

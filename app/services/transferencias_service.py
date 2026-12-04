@@ -110,11 +110,16 @@ def recibidas_por_persona(desde=None, hasta=None):
     nómina (`is_excluded_from_payroll`) no le paga comisión a nadie, pero la plata la tiene igual:
     se descuenta.
     """
-    from app.models import FinancialSale
+    from sqlalchemy import func
+
+    from app.models import FinancialSale, User
 
     recibidas = {clave: {'total': 0.0, 'pagos': []} for clave in NOMINA.values()}
     ventas = _transferencias_del_rango(desde, hasta)
     contactos = FinancialSale.contactos(ventas)
+    # Quién la cargó (04/12/2026, Mario): el nombre de la cuenta del vendedor, para confirmarlo desde Payroll.
+    correos = {(v.email_vendedor or '').strip().lower() for v in ventas} - {''}
+    nombres = {(u.email or '').lower(): u.username for u in User.query.filter(func.lower(User.email).in_(correos))} if correos else {}
     for venta in ventas:
         clave = NOMINA.get(venta.transferido_a)
         if not clave:
@@ -123,7 +128,8 @@ def recibidas_por_persona(desde=None, hasta=None):
         recibidas[clave]['pagos'].append({
             'id': venta.id, 'date': venta.date.isoformat() if venta.date else None,
             'person_uuid': venta.person_uuid, 'nombre_cliente': contactos[venta.id]['nombre_cliente'], 'tipo_pago': venta.tipo_pago,
-            'metodo_pago': venta.metodo_pago, 'monto': monto,
+            'metodo_pago': venta.metodo_pago, 'monto': monto, 'client_id': venta.client_id,
+            'cargo': nombres.get((venta.email_vendedor or '').strip().lower()) or venta.email_vendedor,
         })
         recibidas[clave]['total'] += monto
     for datos in recibidas.values():

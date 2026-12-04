@@ -322,3 +322,4 @@
 - «Fusionar» une de verdad la venta suelta con el cobro suelto y la comisión va sobre ese cobro; «Separar» lo deshace ([conciliacion_union.py](../../app/services/conciliacion_union.py)).
 - Una venta sin ingreso que se pagó por transferencia muestra la transferencia y se toma con un clic ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
 - Equipo y Bancos muestran la hora; un cobro de Stripe cargado a mano lo reemplaza el CSV ([conciliacion_service.py](../../app/services/conciliacion_service.py)).
+- Payroll › A pagar: el chip «Recibió» se toca y muestra los pagos que esa persona recibió por transferencia de un cliente (fecha, cliente, tipo, quién lo cargó, monto y su ficha) ([PanelRecibio.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PanelRecibio.jsx), [finance.py](../../app/api/public/finance.py), [transferencias_service.py](../../app/services/transferencias_service.py)).

@@ -4,6 +4,7 @@ import { Segmented } from '../../../../../components/standard';
 import MenuEstado from './MenuEstado';
 import PanelAjustes from './PanelAjustes';
 import PanelComision from './PanelComision';
+import PanelRecibio from './PanelRecibio';
 import PestanaComisiones from './PestanaComisiones';
 import PestanaFijos from './PestanaFijos';
 import { AREAS, MET, heroDe, iniciales, money, montoParaBanco, sum } from './modelo';
@@ -22,7 +23,7 @@ const leer = () => {
     try { const v = localStorage.getItem(PESTANA_PAYROLL); return IDS.includes(v) ? v : 'pagar'; } catch { return 'pagar'; }
 };
 
-const Chips = ({ p, onMetodo, editable }) => (
+const Chips = ({ p, onMetodo, editable, recibioAbierto, onRecibio }) => (
     <div className="chips">
         <span className="chip rl">{p.rol}</span>
         <button type="button" className="chip mt" style={{ '--c': MET[p.metodo][1] }} disabled={!editable}
@@ -30,7 +31,10 @@ const Chips = ({ p, onMetodo, editable }) => (
         {p.base > 0 && <span className="chip">Base <b>{money(p.base, 0)}</b></span>}
         {p.com > 0 && <span className="chip cm">Comisión <b>{money(p.com)}</b></span>}
         {p.bonos > 0 && <span className="chip dd">Bonos <b>{money(p.bonos)}</b></span>}
-        {p.recibio > 0 && <span className="chip ng" title="Lo recibió por transferencia de un cliente">Recibió <b>−{money(p.recibio)}</b></span>}
+        {p.recibio > 0 && (
+            <button type="button" className="chip ng chip-bt" aria-expanded={recibioAbierto} title="Ver qué pagos recibió por transferencia de un cliente"
+                onClick={onRecibio}>Recibió <b>−{money(p.recibio)}</b></button>
+        )}
         {p.desc > 0 && <span className="chip ng">Descuento <b>−{money(p.desc)}</b></span>}
     </div>
 );
@@ -62,10 +66,12 @@ export const FilaPersona = ({ p, app, titulo, abierto, onAbrir }) => {
         );
     }
     const cm = `c:${p.k}`;
+    const rc = `r:${p.k}`;
     return (
-        <div className={`pr${abierto === p.k || abierto === cm ? ' open' : ''}`}>
+        <div className={`pr${[p.k, cm, rc].includes(abierto) ? ' open' : ''}`}>
             <div className="av">{iniciales(p.n)}</div>
-            <div className="who"><b>{p.n}</b><Chips p={p} editable={app.editable} onMetodo={() => app.metodo(p)} /></div>
+            <div className="who"><b>{p.n}</b><Chips p={p} editable={app.editable} onMetodo={() => app.metodo(p)}
+                recibioAbierto={abierto === rc} onRecibio={() => onAbrir(abierto === rc ? null : rc)} /></div>
             <div className="amt"><Monto p={p} /></div>
             <div className="sc">
                 <MenuEstado persona={p} deshabilitado={!app.editable} onElegir={(e) => app.estado(p, e)} />
@@ -79,6 +85,7 @@ export const FilaPersona = ({ p, app, titulo, abierto, onAbrir }) => {
                 </div>
             </div>
             {abierto === p.k && <PanelAjustes p={p} titulo={titulo} editable={app.editable} onGuardar={(m) => app.movimientos(p, m)} />}
+            {abierto === rc && <PanelRecibio p={p} />}
             {abierto === cm && <PanelComision p={p} payroll={app.payroll} titulo={titulo} editable={app.editable} onExcluir={app.excluir} />}
         </div>
     );

@@ -54,7 +54,7 @@ export const persona = (it) => {
     const pagado = estado === 'pagado';
     const p = {
         k: it.member_id, id: it.id, n: (it.member_name || '').trim(), rol: rolLimpio(it.role),
-        a: areaDe(it.role), clave: it.clave || null, base, com, bonos, recibio, tot, mov, desc, pag, neto, estado,
+        a: areaDe(it.role), clave: it.clave || null, base, com, bonos, recibio, recibidos: it.transferencias_pagos || [], tot, mov, desc, pag, neto, estado,
         metodo: metodoDe(it.payment_method), salio: ms(it.sent_at), comManual: !!it.commissions_manual,
         variable: !!it.clave, fijo: tot === 0 && !mov.length && !com,
     };
