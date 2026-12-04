@@ -274,9 +274,10 @@ def _descripcion(payload):
     return (payload.get('indicaciones') or '').strip() or INDICACIONES_POR_DEFECTO
 
 
-def crear_evento(appt, nombre_evento, evento_a_borrar=None):
+def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
     """Evento en el Calendar del closer con Meet e invitacion al lead. Nunca rompe la agenda: si
-    Google falla, se avisa a admin y al closer para crearlo a mano."""
+    Google falla, se avisa a admin y al closer para crearlo a mano. `invitar=False`: sin el lead (una
+    llamada en curso que cambia de closer, ver evento_sigue)."""
     from app.services.google_service import GoogleService
 
     if evento_a_borrar:
@@ -292,7 +293,7 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None):
         nombre_evento = SESION_TRIAGE
     fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
     titulo = f'{nombre_evento}: {lead.get("nombre") or "Lead"} y {closer.username if closer else "Learnation"}'
-    email = _o_none(lead.get('email'))
+    email = _o_none(lead.get('email')) if invitar else None
     try:
         # Una C/D queda «Disponible» en Google: un lead A/B puede tomar su horario (desplazar.py).
         evento_id, meet = GoogleService.crear_evento_con_meet(

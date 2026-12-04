@@ -37,19 +37,29 @@ def seguir(appt, dueno_anterior_id=None, ahora=None):
     """Deja el evento de la agenda a su hora y en el calendario de su dueño. `dueno_anterior_id`: quien
     tenía el evento si la agenda cambió de manos. Con el mismo dueño se mueve el evento (Google avisa al
     lead); si no se puede o cambió el dueño, se borra el viejo y se crea otro. Una llamada que ya pasó no
-    se toca: no se le manda nada al lead por corregir el registro. Devuelve True si el evento quedó al día."""
+    se toca: no se le manda nada al lead por corregir el registro. Una en curso que cambia de dueño sí, sin
+    avisarle al lead: sale del calendario del anterior y queda en el del nuevo, sin invitación. Devuelve True si el evento quedó al día."""
     ahora = ahora or datetime.utcnow()
-    if not appt or not appt.start_time or not appt.closer_id or not _vigente(appt) or appt.start_time <= ahora:
+    if not appt or not appt.start_time or not appt.closer_id or not _vigente(appt):
+        return False
+    en_curso = appt.start_time <= ahora
+    # Una llamada que ya empezó y cambia de closer (Mario, 04/12/2026: la pasó a Marlon 5 minutos después de
+    # empezar y le quedó en su calendario): el evento pasa al calendario del nuevo sin avisarle nada al lead.
+    if en_curso and not (dueno_anterior_id and dueno_anterior_id != appt.closer_id and _sin_terminar(appt, ahora)):
         return False
     try:
-        return _seguir(appt, dueno_anterior_id or appt.closer_id)
+        return _seguir(appt, dueno_anterior_id or appt.closer_id, en_curso=en_curso)
     except Exception as e:  # noqa: BLE001  (la agenda ya está guardada: Google no puede romper la respuesta)
         db.session.rollback()
         logger.error(f'[EVENTO] No se pudo poner al día el evento de la agenda #{appt.id}: {e}')
         return False
 
 
-def _seguir(appt, dueno_evento):
+def _sin_terminar(appt, ahora):
+    return appt.start_time + timedelta(minutes=int((appt.agenda_payload or {}).get('duracion_min') or 60)) > ahora
+
+
+def _seguir(appt, dueno_evento, en_curso=False):
     from app.agendas_v2 import operacion, organizador
     from app.agendas_v2.a_triage import _payload_con_lead
     from app.services import avisos_service
@@ -60,6 +70,8 @@ def _seguir(appt, dueno_evento):
     # vincula (calendar_evento_id): movidas la buscaría en el calendario del closer y la daría por borrada.
     organizada = bool(payload.get('organizador'))
     if organizada:
+        if en_curso:  # la organiza team@ e invita al closer: no hay evento propio que pasar
+            return False
         dueno_evento = organizador.dueno(appt)[0]
     if appt.google_event_id and (organizada or dueno_evento == appt.closer_id):
         fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
@@ -74,7 +86,7 @@ def _seguir(appt, dueno_evento):
         except Exception as e:  # noqa: BLE001  (sigue con borrar y crear)
             logger.warning(f'[EVENTO] No se pudo mover el evento de la agenda #{appt.id}: {e}')
     if appt.google_event_id:
-        con_lead = bool((payload.get('lead') or {}).get('email'))
+        con_lead = bool((payload.get('lead') or {}).get('email')) and not en_curso
         if not GoogleService.delete_event(dueno_evento, appt.google_event_id, appt.calendar_id, avisar=con_lead):
             avisos_service.avisar(
                 'agenda_sin_evento', *avisos_service.destino(['admin'], [dueno_evento]),
@@ -89,7 +101,7 @@ def _seguir(appt, dueno_evento):
     payload.pop('organizador', None)
     appt.agenda_payload = payload
     db.session.commit()
-    creado = operacion.crear_evento(appt, payload.get('evento_nombre') or 'Llamada')
+    creado = operacion.crear_evento(appt, payload.get('evento_nombre') or 'Llamada', invitar=not en_curso)
     if creado:
         _al_dia(appt)
         db.session.commit()

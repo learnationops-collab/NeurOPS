@@ -191,3 +191,6 @@
 
 ### 04/12/2026 · 2ª llamada: si el horario está ocupado no se graba nada
 - En la 2ª llamada en agenda nueva, el horario se revisa antes de guardar el reporte. Antes se guardaba primero (la agenda quedaba como reportada y salía de Reportar) y después fallaba por ocupado sin crear la 2ª llamada: le pasó a Claudia Francia ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)).
+
+### 04/12/2026 · Pasar una llamada en curso mueve el evento
+- Si se pasa a otro closer una llamada que ya empezó y no terminó, el evento sale del calendario del anterior y se crea en el del nuevo, sin avisarle ni reinvitar al lead. Antes quedaba en el calendario del anterior (William Toromoreno, pasado a Marlon a las 11:05 de una llamada de las 11:00) ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [operacion.py](../../app/agendas_v2/operacion.py)).
