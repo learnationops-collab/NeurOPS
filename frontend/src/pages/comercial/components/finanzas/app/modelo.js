@@ -147,6 +147,27 @@ const salioDespues = (personas, desde) => {
  * El profit libre: lo que hay en las cuentas menos lo que todavía se va a pagar (payroll que falta y lo
  * que salió después de la foto), la reserva de anuncios y lo que entró del mes siguiente.
  */
+/**
+ * Profit › Gastos (Mario, 04/12/2026): lo que hay que guardar o pagar del mes además del payroll, cada
+ * uno con su total y lo que ya se gastó (anuncios: 4.500 del mes menos lo ya gastado). Se guarda en la
+ * foto (`expenses`); si el mes todavía no lo tiene, se arma con lo que ya decía la foto.
+ */
+const COLORES_GASTO = ['var(--mag)', 'var(--neu)', 'var(--vio)', 'var(--sec)', 'var(--ok)', 'var(--bad)'];
+export const gastosIniciales = (foto, presupuesto, gastadoPlataforma) => [
+    ...(foto?.next_income || []).map(Number).filter((v) => v > 0).map((v) => ({ nombre: 'Ahorro del mes', monto: v, gastado: 0 })),
+    { nombre: 'Anuncios', monto: r2(presupuesto || 0), gastado: r2(foto?.ads_spent ?? gastadoPlataforma ?? 0) },
+    { nombre: 'Software', monto: 150, gastado: 0 },
+];
+export const gastosDe = (foto, presupuesto, gastadoPlataforma) => (Array.isArray(foto?.expenses)
+    ? foto.expenses : gastosIniciales(foto, presupuesto, gastadoPlataforma));
+
+const filaGasto = (g, i) => {
+    const total = r2(g.monto), ya = Math.min(total, r2(g.gastado || 0)), queda = Math.max(0, r2(total - ya));
+    return [g.nombre, queda, COLORES_GASTO[i % COLORES_GASTO.length], ya > 0
+        ? [[ya, 'sp', `Gastado ${money(ya)}`], [queda, '', `Falta ${money(queda)} de ${money(total)}`]]
+        : [[queda, '', `${g.nombre} ${money(queda)}`]]];
+};
+
 export const profitDe = ({ personas, foto, presupuesto }) => {
     const cuentas = foto?.accounts || {};
     const liq = r2(sum(Object.values(cuentas), (partes) => sum([].concat(partes || []))));
@@ -156,15 +177,17 @@ export const profitDe = ({ personas, foto, presupuesto }) => {
     const gastado = r2(foto?.ads_spent ?? 0);
     const reserva = Math.max(0, r2((presupuesto || 0) - gastado));
     const sig = (foto?.next_income || []).map(Number).filter((v) => v > 0);
-    const res = [
-        ['Payroll', r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), 'var(--amb)',
-            [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])]],
+    const payroll = ['Payroll', r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), 'var(--amb)',
+        [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])]];
+    // Con los gastos del mes armados, son ellos los que se restan; si no, lo de antes.
+    const res = Array.isArray(foto?.expenses) ? [payroll, ...foto.expenses.map(filaGasto)] : [
+        payroll,
         ['Anuncios', reserva, 'var(--neu)', [[gastado, 'sp', `Gastado ${money(gastado)}`],
             [reserva, '', `Reserva ${money(reserva)} de ${money(presupuesto || 0, 0)}`]]],
         ['Mes siguiente', sum(sig), 'var(--mag)', sig.map((v) => [v, '', `Ingreso ${money(v)} · no se toca`])],
     ];
     const pro = r2(liq - sum(res, (r) => r[1]));
-    return { liq, res, pro, desde, mb: Math.max(presupuesto || 0, ...res.map((r) => sum(r[3], (x) => x[0]))) };
+    return { liq, res, pro, desde, mb: Math.max(...res.map((r) => sum(r[3], (x) => x[0])), 0) };
 };
 
 // ---------- Diferencias: sistema contra lo que llegó a las pasarelas

@@ -79,11 +79,11 @@ const useFinanzasApp = (periodo, activo = true) => {
     const metodo = useCallback((p) => cambiar(p.k, { payment_method: p.metodo === 'airtm' ? 'Mercury' : 'AirTM' }), [cambiar]);
     const movimientos = useCallback((p, movs) => cambiar(p.k, { movements: movs }), [cambiar]);
 
-    const guardarFoto = useCallback(async (nueva) => {
+    const guardarFoto = useCallback(async (nueva, aviso = 'Saldos guardados') => {
         try {
             const f = await apiFz.guardarLiquidez(mes, nueva);
             setFoto(f);
-            toast.success('Saldos guardados');
+            toast.success(aviso);
         } catch (error) {
             toast.error(error?.response?.data?.error || 'No se pudieron guardar los saldos');
         }

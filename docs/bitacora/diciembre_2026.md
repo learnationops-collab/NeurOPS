@@ -338,3 +338,7 @@
 ### 04/12/2026 · Profit › Liquidez con cuentas configurables
 - Los saldos ya no son una lista fija: cada cuenta tiene nombre y monto, y se agregan, renombran o quitan desde «Saldos» ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)). Las fotos viejas (mercury, stripe…) se leen igual.
 - Cargados los saldos de noviembre: Mercury, Payoneer, Hotmart, Stripe y Transferencia Mario.
+
+### 04/12/2026 · Profit › Gastos (ADR-W361)
+- Pestañas Liquidez | Gastos en Profit. Gastos: payroll que falta + gastos editables (total y ya gastado) y lo que sobra de la liquidez ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js), [finance_liquidez.py](../../app/api/public/finance_liquidez.py)).
+- Cargados los de noviembre: ahorro del mes (Stripe), anuncios (presupuesto y lo ya gastado) y software.

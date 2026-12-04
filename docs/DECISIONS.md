@@ -3160,3 +3160,13 @@
 - **Decisión:** una pestaña «Marketing» en Analizar, solo lectura, con el mismo período del header: cifras del período, embudo de Setting y Workshop con costo por paso, ranking de palabras clave ordenable, talleres frío contra caliente y costo por lead por día. No calcula nada propio: reordena `anuncios_service.tablero` y `fuentes_service`, y cada cifra abre la lista de `fuentes_registros_service` (con `clave`, acotada a la palabra; métrica nueva `calificados`). `Kpi` suma `valueText` para el contador animado.
 - **Qué se pierde:** nada; Marketing › Todos sigue igual. El ranking no filtra por segmento (como la tabla de palabras clave).
 - **Consecuencias:** sin migración. Blueprint nuevo `/api/direccion-marketing` (admin y las dos direcciones).
+
+## ADR-W361 · Finanzas › Profit › Gastos: lo que hay que guardar y pagar, y lo que sobra
+
+**Fecha:** 04/12/2026 · **Pedido:** Mario
+
+Profit pasa a tener dos pestañas contra la derecha, como Conciliación: **Liquidez** (los saldos de las cuentas) y **Gastos**. Gastos lista lo que hay que guardar o pagar del mes: el payroll que falta (sale solo de Payroll, no se edita acá) y gastos editables con nombre, total del mes y lo ya gastado (ahorro del mes, anuncios — presupuesto menos lo gastado —, software…). Arriba, Disponible − Gastos = **Sobra**.
+
+- Se guardan en la foto de saldos del mes: `finance_liquidity.expenses` = [{nombre, monto, gastado}] (migración `a9c2e4f6b8d0`). `null` = el mes no los armó: se proponen con lo que ya decía la foto (mes siguiente, anuncios) y software $150.
+- Con gastos armados, el Profit de Liquidez y del Dashboard resta esos gastos en lugar de «Anuncios» y «Mes siguiente», para que los tres números sean el mismo; el editor de Saldos deja de pedir esos dos campos.
+- `PUT /public/finance/liquidez` cambia solo los campos que trae; la fecha de la foto (`taken_at`, la que congela el payroll) se mueve solo al cambiar las cuentas.

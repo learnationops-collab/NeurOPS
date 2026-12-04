@@ -1,8 +1,9 @@
 """Finanzas › Profit (07/11/2026): la foto de saldos de las cuentas de cada mes.
 
-GET ?month=YYYY-MM devuelve la foto (o null si nadie la cargó). PUT {month, accounts, ads_spent,
-next_income} la reemplaza y la fecha con el momento: desde ahí, lo que se pague del payroll sigue
-restando en Profit (ver app/models/liquidez.py).
+GET ?month=YYYY-MM devuelve la foto (o null si nadie la cargó). PUT {month, accounts?, ads_spent?,
+next_income?, expenses?} cambia solo lo que trae. Cambiar las cuentas fecha la foto con el momento: desde
+ahí, lo que se pague del payroll sigue restando en Profit (ver app/models/liquidez.py). Los gastos
+(Profit › Gastos, 04/12/2026) no mueven esa fecha.
 """
 from datetime import datetime
 
@@ -17,6 +18,7 @@ from .finance import finance_admin_required
 
 MAX_CUENTAS = 12
 MAX_PARTES = 6
+MAX_GASTOS = 20
 
 
 def _mes_valido(mes):
@@ -37,6 +39,19 @@ def _cuentas(crudas):
     return limpias
 
 
+def _gastos(crudos):
+    if not isinstance(crudos, list) or len(crudos) > MAX_GASTOS:
+        raise ValueError('«expenses» tiene que ser una lista de {nombre, monto, gastado}')
+    limpios = []
+    for g in crudos:
+        if not isinstance(g, dict):
+            raise ValueError('Cada gasto es {nombre, monto, gastado}')
+        nombre = str(g.get('nombre') or '').strip()[:40]
+        if nombre:
+            limpios.append({'nombre': nombre, 'monto': _monto(g.get('monto')), 'gastado': _monto(g.get('gastado'))})
+    return limpios
+
+
 @bp.route('/public/finance/liquidez', methods=['GET', 'PUT'])
 @login_required
 @finance_admin_required
@@ -49,17 +64,25 @@ def liquidez_del_mes():
     if request.method == 'GET':
         return jsonify(foto.to_dict() if foto else None), 200
 
+    cambios = {}
     try:
-        cuentas = _cuentas(datos.get('accounts') or {})
-        siguiente = [_monto(m) for m in (datos.get('next_income') or [])[:MAX_PARTES]]
-        anuncios = None if datos.get('ads_spent') in (None, '') else _monto(datos['ads_spent'])
+        if 'accounts' in datos:
+            cambios['accounts'] = _cuentas(datos.get('accounts') or {})
+        if 'next_income' in datos:
+            cambios['next_income'] = [_monto(m) for m in (datos.get('next_income') or [])[:MAX_PARTES]]
+        if 'ads_spent' in datos:
+            cambios['ads_spent'] = None if datos.get('ads_spent') in (None, '') else _monto(datos['ads_spent'])
+        if 'expenses' in datos:
+            cambios['expenses'] = _gastos(datos.get('expenses') or [])
     except (TypeError, ValueError) as e:
         return jsonify({"error": str(e) or 'Montos inválidos'}), 400
     if not foto:
-        foto = FinanceLiquidity(month=mes)
+        foto = FinanceLiquidity(month=mes, accounts={}, next_income=[])
         db.session.add(foto)
-    foto.accounts, foto.next_income, foto.ads_spent = cuentas, siguiente, anuncios
-    foto.taken_at = datetime.utcnow()
+    for campo, valor in cambios.items():
+        setattr(foto, campo, valor)
+    if 'accounts' in cambios or not foto.taken_at:
+        foto.taken_at = datetime.utcnow()
     foto.updated_by_id = current_user.id
     db.session.commit()
     return jsonify(foto.to_dict()), 200

@@ -19,6 +19,9 @@ class FinanceLiquidity(db.Model):
     ads_spent = db.Column(db.Float, nullable=True)
     # Ingresos que ya están en los saldos pero son del mes siguiente: [monto, ...].
     next_income = db.Column(db.JSON, nullable=False, default=list)
+    # Profit › Gastos (04/12/2026): [{nombre, monto, gastado}], lo que hay que guardar o pagar del mes
+    # además del payroll (ahorro del mes, anuncios, software). None: todavía no se armó.
+    expenses = db.Column(db.JSON, nullable=True)
     taken_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
 
@@ -28,5 +31,6 @@ class FinanceLiquidity(db.Model):
             "accounts": self.accounts or {},
             "ads_spent": self.ads_spent,
             "next_income": self.next_income or [],
+            "expenses": self.expenses,
             "taken_at": self.taken_at.isoformat() + 'Z' if self.taken_at else None,
         }
