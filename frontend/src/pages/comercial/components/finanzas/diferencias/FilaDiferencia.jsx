@@ -1,0 +1,48 @@
+import { Zap } from 'lucide-react';
+import { money } from '../app/modelo';
+import { PASARELAS, TIPOS, dia, emailDe, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
+
+/**
+ * Una fila (Mario, 04/12/2026): el cliente, qué pasó dicho con los dos lados (Equipo / Bancos), lo de
+ * cada lado, la diferencia y un solo botón, «Accionar», que abre las decisiones.
+ */
+const Lado = ({ monto, sub }) => (monto == null ? <span className="fz-dl-monto fz-dl-falta">—</span> : (
+    <span className="fz-dl-monto"><b>{money(monto)}</b><small>{sub}</small></span>
+));
+
+const FilaDiferencia = ({ fila, pista, onAccionar }) => {
+    const tipo = TIPOS[tipoDe(fila)];
+    const venta = fila.venta;
+    const cobros = fila.movimientos;
+    const abierta = pendiente(fila);
+    const dif = fila.diferencia;
+    return (
+        <div className={`fz-dl-fila${fila.revisada ? ' fz-dl-revisada' : ''}`}>
+            <span className="fz-dl-cliente">
+                <b title={nombreDe(fila)}>{nombreDe(fila)}</b>
+                <small>{emailDe(fila) || '—'}</small>
+            </span>
+            <span className="fz-dl-que" style={{ '--c': `var(--${fila.revisada ? 'text-muted' : tipo.tono})` }}>
+                <b><i aria-hidden="true" />{fila.revisada ? 'Revisada' : tipo.label}</b>
+                {abierta && pista && (
+                    <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista)}</button>
+                )}
+            </span>
+            <Lado monto={venta ? venta.monto : null} sub={venta && `${dia(venta.fecha)}${venta.en_periodo ? '' : ' · otro mes'}`} />
+            <Lado monto={cobros.length ? fila.ingresado : null}
+                sub={cobros.length && `${PASARELAS[fila.pasarela]} · ${cobros.length > 1 ? nCobros(cobros.length) : dia(cobros[0].fecha)}`} />
+            <span className="fz-dl-dif" style={{ color: `var(--${dif > 0.004 ? 'success' : dif < -0.004 ? 'error' : 'text-muted'})` }}>
+                {dif > 0.004 ? '+' : ''}{money(dif)}
+            </span>
+            <span className="fz-dl-accion">
+                {abierta ? (
+                    <button type="button" className="btn btn--cta btn--sm" onClick={onAccionar}><Zap /> Accionar</button>
+                ) : (
+                    <button type="button" className="btn btn--linea btn--sm" onClick={onAccionar}>Ver</button>
+                )}
+            </span>
+        </div>
+    );
+};
+
+export default FilaDiferencia;

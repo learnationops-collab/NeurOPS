@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
-import { Plus, Trash2 } from 'lucide-react';
+import { FileText, Plus, Trash2 } from 'lucide-react';
 import { Button, Chip, ConfirmDelete, IconButton, Modal, Skeleton, SkeletonPanel } from '../../../../../components/standard';
 import ListaConfigurable from '../../../../../components/listas/ListaConfigurable';
 import { SubirCsv } from '../Cobros';
@@ -8,6 +9,7 @@ import * as apiFz from '../finanzasApi';
 import { money, pctDe, sum } from './modelo';
 import { Humo, Numero } from './piezas';
 import PagoManual from './PagoManual';
+import CargasCsv from '../diferencias/CargasCsv';
 
 /**
  * Procesadores (04/12/2026): cada cobro que entró por Stripe y Hotmart en el período, del más viejo al
@@ -105,6 +107,7 @@ const VistaProcesadores = ({ periodo }) => {
     useEffect(() => { setDatos(null); cargar(); }, [cargar]);
     const [agregando, setAgregando] = useState(false);
     const [borrando, setBorrando] = useState(null);
+    const [verCsv, setVerCsv] = useState(false);
     const columnas = useMemo(() => columnasDe(setBorrando), []);
     const borrar = async () => {
         const f = borrando;
@@ -135,6 +138,7 @@ const VistaProcesadores = ({ periodo }) => {
                                 <>
                                     <Button icon={<Plus />} onClick={() => setAgregando(true)}>Agregar pago</Button>
                                     <SubirCsv onListo={cargar} />
+                                    <Button icon={<FileText />} onClick={() => setVerCsv(true)}>Ver CSV</Button>
                                 </>
                             )} />
                     </section>
@@ -144,6 +148,10 @@ const VistaProcesadores = ({ periodo }) => {
                 <PagoManual fechaInicial={periodo.hasta < new Date().toISOString().slice(0, 10) ? periodo.hasta : null}
                     onCerrar={() => setAgregando(false)}
                     onListo={() => { setAgregando(false); toast.success('Pago agregado'); cargar(); }} />
+            )}
+            {verCsv && createPortal(
+                <CargasCsv periodo={periodo} onCerrar={() => setVerCsv(false)} onCambio={cargar} />,
+                document.body,
             )}
             {borrando && (
                 <Modal onClose={() => setBorrando(null)} labelledBy="pm-borrar">

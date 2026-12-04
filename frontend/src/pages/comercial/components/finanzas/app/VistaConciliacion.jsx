@@ -6,14 +6,14 @@ import VistaProcesadores from './VistaProcesadores';
 import { Titulo } from './piezas';
 
 /**
- * Conciliación (04/12/2026, Mario): dos pestañas junto al título, al lado del mes. «Procesadores», los
+ * Conciliación (04/12/2026, Mario): el mes junto al título y dos pestañas contra la derecha. «Procesadores», los
  * cobros de Stripe, Hotmart y transferencias; «Diferencias», lo que llegó contra lo reportado y la lista
  * para ir bajando los pendientes. La pestaña elegida queda guardada en el navegador.
  */
 export const PESTANA_GUARDADA = 'finanzas.conciliacion.pestana';
 const PESTANAS = [
-    { value: 'procesadores', label: 'Procesadores', icon: <CreditCard size={14} /> },
-    { value: 'diferencias', label: 'Diferencias', icon: <GitCompareArrows size={14} /> },
+    { value: 'procesadores', label: 'Procesadores', icon: <CreditCard /> },
+    { value: 'diferencias', label: 'Diferencias', icon: <GitCompareArrows /> },
 ];
 
 const leer = () => {
@@ -29,7 +29,7 @@ const VistaConciliacion = ({ periodo }) => {
     return (
         <>
             <Titulo num="01" texto="Conciliación"
-                chip={<Segmented size="sm" label="Vistas de Conciliación" value={pestana} options={PESTANAS} onChange={elegir} />} />
+                chip={<Segmented className="fz-tabs" label="Vistas de Conciliación" value={pestana} options={PESTANAS} onChange={elegir} />} />
             {pestana === 'procesadores'
                 ? <VistaProcesadores periodo={periodo} />
                 : <div className="fz-legado" key="diferencias"><Diferencias periodo={periodo} /></div>}

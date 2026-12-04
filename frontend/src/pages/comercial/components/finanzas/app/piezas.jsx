@@ -160,9 +160,13 @@ export const MenuDelTitulo = createContext(null);
 export const Titulo = ({ num, texto, chip = null }) => {
     const menu = useContext(MenuDelTitulo);
     return (
+        // El mes va pegado al título y lo demás (pestañas, chip) contra la derecha (Mario, 04/12/2026).
         <div className="vh">
-            <h1 className="fz-vt"><span className="vnum">{num}</span>{texto}</h1>
-            {(chip || menu) && <span className="vh-der">{chip && (React.isValidElement(chip) ? chip : <span className="vchip">{chip}</span>)}{menu}</span>}
+            <span className="vh-izq">
+                <h1 className="fz-vt"><span className="vnum">{num}</span>{texto}</h1>
+                {menu}
+            </span>
+            {chip && <span className="vh-der">{React.isValidElement(chip) ? chip : <span className="vchip">{chip}</span>}</span>}
         </div>
     );
 };

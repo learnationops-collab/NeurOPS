@@ -441,7 +441,7 @@
 .dc-shell .fz body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 .dc-shell .fz .vchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--sec);background:color-mix(in srgb,var(--surface) 70%,transparent)}
 @keyframes fz-vin{from{opacity:0;transform:translateY(10px)}}
-.dc-shell .fz .vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:8px}
+.dc-shell .fz .vh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
 .dc-shell .fz .fz-vt{font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:-.03em;line-height:1}
 .dc-shell .fz .kpi{display:grid;gap:0;padding:28px}
 .dc-shell .fz .krow{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:24px;padding-bottom:22px}
@@ -597,6 +597,11 @@
   .dc-shell .fz .fz-prk-t{padding-left:0;border-left:0}}
 .dc-shell .fz .fz-pr{padding:16px 18px}
 .dc-shell .fz .vh-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dc-shell .fz .vh-izq{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;min-width:0}
+/* Pestañas de una vista (Conciliación): más grandes que un Segmented común. */
+.dc-shell .fz .fz-tabs.ui-seg{padding:5px}
+.dc-shell .fz .fz-tabs .ui-seg__item.ui-seg__item{height:40px;padding:0 20px;font-size:14px;gap:8px}
+.dc-shell .fz .fz-tabs .ui-seg__item.ui-seg__item svg{width:16px;height:16px}
 
 /* Payroll › Fijos (04/12/2026): el sueldo base de cada uno, en borrador hasta «Guardar y aplicar». */
 .dc-shell .fz .fj-tot{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
