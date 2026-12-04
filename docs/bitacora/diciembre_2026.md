@@ -367,3 +367,6 @@
 - Una barra con qué pasó con cada dólar cobrado: comisiones de plataformas, payroll por departamento y lo que queda.
 - «Equipo contra bancos» (reportado y llegado, la diferencia y los pendientes) y «Nómina» (por departamento y por concepto); salen el anillo roto del reparto, «Neto sistema» y la «Diferencias» del puente viejo.
 - Los desgloses (programa, tipo de pago, origen, procesador, closer, ticket) con el mismo formato: barras con monto, cobros y %.
+
+### 04/12/2026 · Profit › Simulador
+- Pestaña «Simulador» al lado de Profit: escenarios lado a lado contra el mes real. Cada uno parte de los ingresos brutos y descuenta comisión de plataformas, payroll fijo y variable, anuncios, software y otros; muestra profit, margen, punto de equilibrio y cuánto hay que cobrar para un profit objetivo ([Simulador.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Simulador.jsx)). Los escenarios se guardan en el navegador.

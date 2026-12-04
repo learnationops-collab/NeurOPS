@@ -743,3 +743,60 @@
 @media (max-width:1200px){.dc-shell .fz .db-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.dc-shell .fz .db-3{grid-template-columns:minmax(0,1fr)}}
 .dc-shell .fz .db-3 .hr{grid-template-columns:minmax(0,130px) minmax(0,1fr) 76px;gap:10px}
+/* Simulador de Profit (04/12/2026): escenarios lado a lado contra el mes real. */
+.dc-shell .fz .sim .salb svg{width:15px;height:15px}
+.dc-shell .fz .sim-mas{border-color:var(--mag)}
+.dc-shell .fz .sim-fila{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.dc-shell .fz .sim-col{scroll-snap-align:start;border-radius:24px;padding:18px;background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);display:grid;gap:16px;align-content:start;min-width:0;transition:border-color .25s}
+.dc-shell .fz .sim-real{background:color-mix(in srgb,var(--surface) 30%,transparent);border-style:dashed}
+.dc-shell .fz .sim-mejor{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));background:linear-gradient(170deg,color-mix(in srgb,var(--ok) 10%,transparent),color-mix(in srgb,var(--surface) 55%,transparent) 60%)}
+.dc-shell .fz .sim-col header{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+.dc-shell .fz .sim-col h3{font-size:16px;font-weight:800;color:var(--sec)}
+.dc-shell .fz .sim-nom{flex:1;min-width:0;border:1px solid transparent;background:none;color:var(--ink);border-radius:10px;padding:6px 8px;margin-left:-8px;font:800 16px var(--font)}
+.dc-shell .fz .sim-nom:hover{border-color:var(--line)}
+.dc-shell .fz .sim-nom:focus{outline:none;border-color:var(--mag);background:var(--field)}
+.dc-shell .fz .sim-acc{display:flex;gap:4px}
+.dc-shell .fz .sim-acc button{width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--meta);cursor:pointer;display:grid;place-items:center}
+.dc-shell .fz .sim-acc button:hover{color:var(--ink);border-color:var(--mag)}
+.dc-shell .fz .sim-acc svg{width:14px;height:14px}
+.dc-shell .fz .sim-ing{display:grid;gap:8px}
+.dc-shell .fz .sim-ing>span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sec)}
+.dc-shell .fz .sim-ing>b{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dc-shell .fz .sim-ing .sim-campo{grid-template-columns:minmax(0,1fr)}
+.dc-shell .fz .sim-ing .sim-campo>span:first-child{display:none}
+.dc-shell .fz .sim-ing .sim-in input{font-size:24px;font-weight:800;padding:10px 12px 10px 28px;letter-spacing:-.02em}
+.dc-shell .fz .sim-ing .sim-in i{font-size:16px;left:12px}
+.dc-shell .fz .sim-ing input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:6px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(90deg,var(--mag) var(--p),var(--off) var(--p))}
+.dc-shell .fz .sim-ing input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--mag);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.dc-shell .fz .sim-ing input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--mag)}
+.dc-shell .fz .sim-campos{display:grid;gap:8px}
+.dc-shell .fz .sim-campo{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px;align-items:center;font-size:13px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .sim-campo>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}
+.dc-shell .fz .sim-campo>span:first-child::before{content:"";flex:none;width:8px;height:8px;border-radius:3px;background:var(--c,var(--sec))}
+.dc-shell .fz .sim-campo>b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;padding:8px 0}
+.dc-shell .fz .sim-in{position:relative;display:block}
+.dc-shell .fz .sim-in i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--meta);pointer-events:none}
+.dc-shell .fz .sim-in i.d{left:auto;right:10px}
+.dc-shell .fz .sim-in input{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:10px;padding:8px 22px 8px 22px;font:600 14px var(--font);font-variant-numeric:tabular-nums;text-align:right}
+.dc-shell .fz .sim-in input:focus{outline:none;border-color:var(--mag)}
+.dc-shell .fz .sim-ing .sim-in input{text-align:left}
+.dc-shell .fz .sim-res{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.dc-shell .fz .sim-res>span{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sec)}
+.dc-shell .fz .sim-res em{font-style:normal;letter-spacing:.04em;text-transform:none;font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.dc-shell .fz .sim-res>b{font-size:clamp(30px,3.2vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;transition:color .2s}
+.dc-shell .fz .sim-res>b.ok{color:var(--ok)}
+.dc-shell .fz .sim-res>b.neg{color:var(--bad)}
+.dc-shell .fz .sim-res small{font-size:12px;color:var(--meta);font-weight:500}
+.dc-shell .fz .sim-bar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden;background:var(--off);margin-top:8px}
+.dc-shell .fz .sim-bar i{display:block;height:100%;min-width:2px;transition:flex .35s cubic-bezier(.2,.8,.2,1)}
+.dc-shell .fz .sim-det{display:grid;gap:7px;margin:0}
+.dc-shell .fz .sim-det div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}
+.dc-shell .fz .sim-det dt{color:var(--meta);font-weight:500}
+.dc-shell .fz .sim-det dd{margin:0;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .sim-det dd small{color:var(--meta);font-weight:500}
+.dc-shell .fz .sim-meta{display:grid;gap:8px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ok) 7%,transparent);border:1px solid color-mix(in srgb,var(--ok) 25%,var(--line))}
+.dc-shell .fz .sim-meta p{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--sec);font-weight:600}
+.dc-shell .fz .sim-meta p b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:4px}
+.dc-shell .fz .sim-meta button{border:1px solid var(--ok);background:none;color:var(--ok);border-radius:999px;padding:4px 12px;font:700 12px var(--font);cursor:pointer}
+.dc-shell .fz .sim-meta button:hover{background:color-mix(in srgb,var(--ok) 18%,transparent)}

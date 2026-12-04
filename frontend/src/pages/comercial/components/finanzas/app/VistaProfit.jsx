@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Landmark, Plus, Receipt, X } from 'lucide-react';
-import { Button, IconButton, Input, InputGroup, Modal, ModalHeader } from '../../../../../components/standard';
+import { Landmark, Plus, Receipt, SlidersHorizontal, Wallet, X } from 'lucide-react';
+import { Button, IconButton, Input, InputGroup, Modal, ModalHeader, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
 import { cuentasDe, gastosDe, money, profitDe, r2, sum } from './modelo';
 import { BotonAnimar, Humo, Titulo, tween, wait } from './piezas';
+import Simulador from './Simulador';
 
 /**
  * Profit (Mario, 04/12/2026): una sola vista, sin pestañas. A la izquierda el Profit, al lado lo
@@ -221,16 +222,37 @@ const Profit = ({ app, onEditar }) => {
     );
 };
 
+// Profit y, al lado, el Simulador (Mario, 04/12/2026): la pestaña queda guardada en el navegador.
+const PESTANA_GUARDADA = 'finanzas.profit.pestana';
+const PESTANAS = [
+    { value: 'profit', label: 'Profit', icon: <Wallet /> },
+    { value: 'simulador', label: 'Simulador', icon: <SlidersHorizontal /> },
+];
+const leerPestana = () => {
+    try { return localStorage.getItem(PESTANA_GUARDADA) === 'simulador' ? 'simulador' : 'profit'; } catch { return 'profit'; }
+};
+
 const VistaProfit = ({ app }) => {
     const [editando, setEditando] = useState(null);
+    const [pestana, setPestana] = useState(leerPestana);
+    const elegir = (p) => {
+        setPestana(p);
+        try { localStorage.setItem(PESTANA_GUARDADA, p); } catch { /* sin almacenamiento */ }
+    };
     const cerrar = () => setEditando(null);
     const guardar = (aviso) => async (f) => { setEditando(null); await app.guardarFoto(f, aviso); };
     const cargando = app.foto === undefined || !app.personas;
     const datos = !cargando && profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent });
     return (
         <>
-            <Titulo num="03" texto="Profit" chip={fechaFoto(app.foto?.taken_at)} />
-            {cargando ? <section className="card"><div className="vacio">Cargando…</div></section> : <Profit app={app} onEditar={setEditando} />}
+            <Titulo num="03" texto="Profit" chip={(
+                <>
+                    <span className="vchip">{fechaFoto(app.foto?.taken_at)}</span>
+                    <Segmented className="fz-tabs" label="Vistas de Profit" value={pestana} options={PESTANAS} onChange={elegir} />
+                </>
+            )} />
+            {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
+                : pestana === 'simulador' ? <Simulador app={app} /> : <Profit app={app} onEditar={setEditando} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
             {editando === 'gastos' && datos && (
                 <EditorGastos gastos={gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent)} payroll={datos.res[0][1]} liq={datos.liq}
