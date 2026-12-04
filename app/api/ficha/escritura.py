@@ -214,6 +214,14 @@ def reasignar(appt_id):
     return _ejecutar(appt_id, 'reasignar', acciones.reasignar)
 
 
+@bp.route('/<int:appt_id>/closers-libres', methods=['GET'])
+def closers_libres(appt_id):
+    """Los closers del desplegable «Pasar», cada uno Libre u Ocupado a la hora de esta llamada."""
+    from app.services import ficha_pasar_closer
+
+    return _ejecutar(appt_id, 'reasignar', ficha_pasar_closer.disponibilidad)
+
+
 @bp.route('/<int:appt_id>/pasar-a-triage', methods=['POST'])
 def pasar_a_triage(appt_id):
     """«Pasar a triage»: la agenda va a la del triage libre a esa hora, con su evento de Google."""

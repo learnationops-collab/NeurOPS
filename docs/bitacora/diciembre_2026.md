@@ -171,3 +171,7 @@
 
 ### 04/12/2026 · Ficha › Formulario más fácil de leer
 - Cada pregunta con un rótulo corto (Examen, Etapa, Duración trabajo, Motivación, Principal problema, Presupuesto, Decisor, Correo); la pregunta entera queda en el tooltip. Las respuestas quedan alineadas aunque la fila no tenga puntos. El segmento se muestra como «Segmento A» con su color y los puntos, en vez de la regla de la suma ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx)).
+
+### 04/12/2026 · Ficha: «Pasar» lee el calendario del closer (ADR-W338)
+- El desplegable dice «Libre», «Ocupado a esa hora» o «Sin calendario conectado» según el Google Calendar y las agendas de cada closer a la hora de la llamada (`GET /ficha/<id>/closers-libres`, [ficha_pasar_closer.py](../../app/services/ficha_pasar_closer.py)). Antes «Libre» era no tener agendas hoy.
+- Elegir a uno ocupado abre un aviso: pasarlo a otro, cancelar o agendar de todas formas si ese closer confirmó que puede (queda en la bitácora) ([PasarCloser.jsx](../../frontend/src/components/ficha/piezas/PasarCloser.jsx)).

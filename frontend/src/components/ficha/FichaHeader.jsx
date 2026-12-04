@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, CalendarClock, Check, ChevronDown, ChevronRight, ClipboardCopy, Contact, Copy, GraduationCap, Megaphone, Pencil, Phone, User, Video, X } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, ClipboardCopy, Contact, Copy, GraduationCap, Megaphone, Pencil, Phone, User, Video, X } from 'lucide-react';
 import { IconButton } from '../standard';
 import IdentidadesPersona from './piezas/IdentidadesPersona';
 import useMovimiento from './piezas/useMovimiento';
-import usePopover from './piezas/usePopover';
+import PasarCloser from './piezas/PasarCloser';
 import FranjaBaja from './piezas/FranjaBaja';
 import BorrarLead from './piezas/BorrarLead';
 import { instanteLegible, soloDia } from './piezas/fecha';
@@ -143,7 +143,6 @@ const ErrorDeCampo = ({ id, texto }) => (
 );
 
 const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar = true }) => {
-    const { abierto, alternar, cerrar, caja, pop } = usePopover();
     const mov = useMovimiento();
     const id = ficha?.identidad || {};
     const closerActual = id.closer?.nombre || null;
@@ -212,7 +211,6 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
     }, [editando]);
 
     const abrirEdicion = () => {
-        cerrar();
         setBorrador(iniciales);
         setError(null);
         setEditando(true);
@@ -320,19 +318,6 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
         } catch {
             // Sin portapapeles el número sigue a la vista.
         }
-    };
-
-    const pasarA = (closer) => {
-        cerrar();
-        if (closer.nombre === closerActual) return;
-        // El error lo muestra el cascarón en su aviso: acá solo hay que no dejar
-        // un rechazo sin manejar.
-        onAccion?.('reasignar_closer', { closer_id: closer.id, closer: closer.nombre })?.catch?.(() => {});
-    };
-
-    const pasarATriage = () => {
-        cerrar();
-        onAccion?.('pasar_a_triage')?.catch?.(() => {});
     };
 
     return (
@@ -465,53 +450,11 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
                         ? <Dato rotulo="Ingresó" icono={CalendarClock} valor={soloDia(id.ingreso)} orden={1} />
                         : <DatoLlamada iso={id.llamada?.iso} respaldo={llamada} />}
 
-                    <motion.div className="fi-dato" ref={caja} style={{ position: 'relative' }} {...mov.campo(2)}>
+                    <motion.div className="fi-dato" {...mov.campo(2)}>
                         <Rotulo icono={User}>Closer</Rotulo>
                         {puedeReasignar ? (
-                            <>
-                                <button type="button" className="fi-closer-btn"
-                                    aria-haspopup="listbox" aria-expanded={abierto}
-                                    onClick={alternar}>
-                                    {closerActual && <span className="fi-avatar" aria-hidden="true">{inicialesDe(closerActual)}</span>}
-                                    <span>{closerActual || 'Sin asignar'}</span>
-                                    <span className="t-cap" style={{ color: 'var(--brand-secondary)', fontWeight: 700 }}>
-                                        Pasar
-                                    </span>
-                                    <span className="mut" style={{ display: 'flex' }}>
-                                        {abierto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                                    </span>
-                                </button>
-                                {abierto && (
-                                    <motion.div ref={pop} className="fi-pop" role="listbox"
-                                        aria-label="Pasar el lead a"
-                                        {...mov.popover}
-                                        style={{ ...(mov.popover.style || {}), minWidth: 240,
-                                            padding: 'var(--s2)', gap: 2,
-                                            left: 'calc(-1 * var(--s3))' }}>
-                                        <small className="t-rotulo" style={{ padding: 'var(--s2) var(--s3)' }}>
-                                            Pasar el lead a
-                                        </small>
-                                        {puedeTriage && (
-                                            <button type="button" className="fi-opcion" role="option"
-                                                aria-selected={false} onClick={pasarATriage}>
-                                                <span>Triage</span>
-                                                <span className="t-cap mut">La que esté libre</span>
-                                            </button>
-                                        )}
-                                        {closers.map(c => {
-                                            const on = c.nombre === closerActual;
-                                            return (
-                                                <button key={c.id ?? c.nombre} type="button" className="fi-opcion"
-                                                    role="option" aria-selected={on}
-                                                    onClick={() => pasarA(c)}>
-                                                    <span>{c.nombre}</span>
-                                                    <span className="t-cap mut">{on ? 'Actual' : c.pista}</span>
-                                                </button>
-                                            );
-                                        })}
-                                    </motion.div>
-                                )}
-                            </>
+                            <PasarCloser appointmentId={id.appointment_id} closers={closers} closerActual={closerActual}
+                                puedeTriage={puedeTriage} onAccion={onAccion} />
                         ) : (
                             <span className="fi-val trunc fi-closer-fijo">
                                 {closerActual && <span className="fi-avatar" aria-hidden="true">{inicialesDe(closerActual)}</span>}

@@ -965,7 +965,14 @@ def reasignar(appt, datos, usuario):
     nuevo = closer_activo(datos.get('closer_id'))
     if appt.closer_id == nuevo.id:
         raise ErrorDeAccion('Este lead ya es de ese closer.')
-    _asegurar_libre(appt, nuevo.id, appt.start_time)
+    # Pasarlo sobre un horario ocupado solo con la confirmación de ese closer (Mario, 04/12/2026,
+    # `ficha_pasar_closer`): queda anotado y el evento se crea en su calendario igual.
+    forzado = datos.get('forzar') is True
+    if forzado and datos.get('confirmado') is not True:
+        raise ErrorDeAccion(f'Para pasárselo en un horario ocupado, {nuevo.username} tiene que confirmar que puede.',
+                            'confirmado')
+    if not forzado:
+        _asegurar_libre(appt, nuevo.id, appt.start_time)
 
     from app.services import sale_service
 
@@ -974,8 +981,10 @@ def reasignar(appt, datos, usuario):
     ventas = sale_service.pasar_ventas_de_closer(appt.person_uuid, appt.closer, nuevo)
     appt.closer_id = nuevo.id
     con_ventas = f' Pasan también sus ventas ({", ".join(s.program_code or "?" for s in ventas)}).' if ventas else ''
-    lead_log_service.nota(f'Lead reasignado de {anterior} a {nuevo.username} (por {usuario.username}).{con_ventas}',
-                          usuario, appt=appt)
+    sobre_ocupado = (f' Tenía ese horario ocupado en su calendario y confirmó que puede igual.'
+                     if forzado else '')
+    lead_log_service.nota(f'Lead reasignado de {anterior} a {nuevo.username} (por {usuario.username}).'
+                          f'{sobre_ocupado}{con_ventas}', usuario, appt=appt)
     db.session.commit()
     from app.agendas_v2 import evento_sigue
     evento_sigue.seguir(appt, dueno_anterior_id)
