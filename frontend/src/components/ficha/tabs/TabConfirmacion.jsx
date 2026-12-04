@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneMissed } from 'lucide-react';
+import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneCall, PhoneMissed, PhoneOutgoing } from 'lucide-react';
 import { Aviso, StepperFicha, TarjetaAccion, useMovimiento } from '../piezas';
 import SubReprogramar from './confirmacion/SubReprogramar';
 import SubCancelo from './confirmacion/SubCancelo';
@@ -8,13 +8,20 @@ import SubNoShow from './confirmacion/SubNoShow';
 import { CajaPedido, HiloPedidos, usePedidos } from '../pedidos/PedidosActualizacion';
 import BarraGuardado from '../piezas/BarraGuardado';
 import SubEliminar from './confirmacion/SubEliminar';
+import HiloNotas from './confirmacion/HiloNotas';
+import NotaFija, { FijarNota, useNotaFija } from './confirmacion/NotaFija';
+import useHilosNotas from './confirmacion/useHilosNotas';
 import './confirmacion/reprogramar.css';
+import './confirmacion/confirmacion.css';
 
 /**
  * Pestaña de confirmación (precall).
  *
- * Es el reemplazo del paso `modalStep === 'confirm'` del mazo del closer: etapa
- * y la nota para la llamada.
+ * Es el reemplazo del paso `modalStep === 'confirm'` del mazo del closer: la etapa en un
+ * stepper vertical a la izquierda y, a la derecha, los dos hilos del equipo (ADR-W346):
+ * «Notas de confirmación» y «Notas para la llamada», con «@» para avisar. Absorbe la vieja
+ * pestaña Comunicación; sin nada que confirmar (`estado.confirmable` en false) quedan solo
+ * los hilos y la pestaña se llama «Notas».
  *
  * «Cómo viene» se sacó de acá (23/10/2026): la etapa ya dice cómo viene. La columna
  * sigue en la base con lo que ya se cargó.
@@ -39,6 +46,11 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     // Un lead confirmado se sigue pudiendo editar: la nota, las acciones y volver a una etapa
     // anterior si se marcó por error o pasó algo después.
     const bloqueado = !puedeEditar || ficha?.permisos?.confirmar === false;
+    const confirmable = ficha?.estado?.confirmable !== false;
+    // Las notas son de todo el equipo: también en solo lectura (Revisar, Compartidos) se puede escribir.
+    const sinNotas = !puedeEditar || ficha?.permisos?.comentar === false;
+    const hilos = useHilosNotas(ficha, confirmable);
+    const escribir = (tema) => (texto, notificar) => onAccion('enviar_nota', { texto, notificar, tema });
 
     const etapas = ficha?.vocabulario?.etapas_confirmacion || [];
     const indice = Math.max(0, etapas.findIndex(e => e.clave === conf.etapa));
@@ -46,10 +58,9 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     // Se puede confirmar desde Contactado: la última etapa es Confirmado misma.
     const listaParaCerrar = etapas.length > 0 && indice >= etapas.length - 2;
 
-    // La nota se edita en local y se guarda al salir del campo: un PATCH por tecla
-    // sería una petición cada 200 ms mientras se escribe.
-    const [nota, setNota] = useState(conf.nota || '');
-    useEffect(() => { setNota(conf.nota || ''); }, [ficha?.identidad?.appointment_id, conf.nota]);
+    // La nota fija de la llamada se edita en local y se guarda al salir del campo (ver `NotaFija`).
+    const notaFija = useNotaFija(conf, ficha?.identidad?.appointment_id);
+    const puedeFijar = confirmable && !bloqueado;
 
     const pasos = useMemo(() => etapas.map((e, i) => ({
         key: e.clave,
@@ -111,8 +122,34 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
         );
     }
 
+    const notas = (
+        <div className="cf-notas">
+            <HiloNotas titulo="Notas de confirmación" icono={PhoneOutgoing} tono="info" orden={0}
+                notas={hilos.confirmacion} equipo={hilos.equipo} bloqueado={sinNotas}
+                onEnviar={escribir('confirmacion')} />
+            <HiloNotas titulo="Notas para la llamada" icono={PhoneCall} tono="brand-secondary" orden={1}
+                notas={hilos.llamada} equipo={hilos.equipo} bloqueado={sinNotas}
+                onEnviar={escribir('llamada')}
+                accion={puedeFijar && !notaFija.editando && !(conf.nota || '').trim()
+                    ? <FijarNota onClick={() => notaFija.setEditando(true)} /> : null}
+                fija={confirmable ? (
+                    <NotaFija estado={notaFija} original={conf.nota || ''} bloqueado={!puedeFijar}
+                        onGuardar={(nota) => disparar('nota_llamada', { nota })} />
+                ) : null} />
+        </div>
+    );
+
+    // Sin nada que confirmar (llamada ya ocurrida, venta, descarte): solo los hilos.
+    if (!confirmable) {
+        return (
+            <motion.div key="menu" className="cf-tab" {...mov.subvista}>
+                {notas}
+            </motion.div>
+        );
+    }
+
     return (
-        <motion.div key="menu" style={{ display: 'grid', gap: 'var(--s5)' }} {...mov.subvista}>
+        <motion.div key="menu" className="cf-tab" {...mov.subvista}>
             <HiloPedidos pedidos={pedidos.pedidos} onResponder={pedidos.responder} />
 
             {/* ADR-W339: lo que pidió el closer al agendar la 2ª llamada. */}
@@ -120,25 +157,17 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
                 <Aviso tono="info" titulo={`Mensaje de ${conf.mensaje.de}`}>{conf.mensaje.texto}</Aviso>
             )}
 
-            {cerrada && (
-                <Aviso tono="success" titulo="Lead 100% confirmado">
-                    Queda listo para el día de la llamada.
-                </Aviso>
-            )}
-
-            <StepperFicha
-                rotulo="Etapa de confirmación"
-                pasos={pasos}
-                deshabilitado={bloqueado || guardando}
-                onPaso={bloqueado ? null : tocarEtapa} />
-
-            <div className="fi-campo">
-                <label className="t-rotulo" htmlFor="fi-nota">Nota para la llamada (opcional)</label>
-                <textarea id="fi-nota" className="area" rows={3} value={nota} disabled={bloqueado}
-                    style={{ minHeight: 104 }}
-                    placeholder="Ej: pidió que lo llamemos después de las 20 h. Trabaja de guardia."
-                    onChange={(e) => setNota(e.target.value)}
-                    onBlur={() => { if (!bloqueado && nota !== (conf.nota || '')) disparar('nota_llamada', { nota }); }} />
+            {/* ADR-W346: sin el aviso «Lead 100% confirmado» (el stepper ya lo dice). La etapa de arriba
+                abajo a la izquierda y los dos hilos a la derecha. */}
+            <div className="cf-layout">
+                <aside className="cf-etapas">
+                    <StepperFicha
+                        rotulo="Etapa"
+                        pasos={pasos}
+                        deshabilitado={bloqueado || guardando}
+                        onPaso={bloqueado ? null : tocarEtapa} />
+                </aside>
+                {notas}
             </div>
 
             {/* Jerarquía (25/11/2026): lo que cambió con la llamada en tres tarjetas iguales y, abajo, el CTA

@@ -137,7 +137,10 @@ api.interceptors.response.use(
         // red" y el widget ofrecía reportar "Algo falló en la última acción" sin que nada fallara.
         const isCanceled = error.code === 'ERR_CANCELED' || axios.isCancel(error);
         const isServerOrNetworkError = !isCanceled && (!error.response || error.response.status >= 500);
-        if (isServerOrNetworkError && !error.config?.skipBugReport) {
+        // Solo escrituras: una lectura en segundo plano (un sondeo) que falla por un corte de red no es
+        // una acción de la persona, y el aviso tapaba el botón que estaba por tocar (04/12/2026).
+        const isWrite = !['get', 'head', 'options'].includes(String(error.config?.method || 'get').toLowerCase());
+        if (isServerOrNetworkError && isWrite && !error.config?.skipBugReport) {
             triggerBugReport({
                 message: error.response?.data?.message || error.message,
                 status: error.response?.status || null,

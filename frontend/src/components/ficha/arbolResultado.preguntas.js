@@ -284,11 +284,11 @@ export const PREGUNTAS = [
     cuando: (r) => r.cierre === PAGA_DESPUES,
   },
   { // Pedido de Kerwin (09/10/2026): un «No cerró» dice por qué, siempre. Queda como la objeción
-    // de esta llamada y como nota en Comunicación (`objeciones_service` en el backend, que también
+    // de esta llamada y como nota en Notas para la llamada (`objeciones_service` en el backend, que también
     // la exige: sin ella el reporte no se guarda).
     clave: 'objecion', hito: 'cierre', tipo: 'formulario',
     enunciado: '¿Por qué no cerró? ¿Cuál es la objeción?',
-    ayuda: 'Lo que dijo, con sus palabras si podés. Queda en Comunicación y en la base de no cerradas.',
+    ayuda: 'Lo que dijo, con sus palabras si podés. Queda en Notas para la llamada y en la base de no cerradas.',
     campos: [{
       campo: 'objecion', label: 'Objeción', tipo: 'parrafo', requerido: true, minimoTexto: OBJECION_MINIMA,
     }],
@@ -522,7 +522,7 @@ export const PREGUNTAS = [
   // ---------- rama no asistió ----------
   { // Marcar «No asistió» a mano pide su motivo (ADR-W066): viaja como `motivo_estado` y el backend lo deja en el hilo.
     clave: 'noshow_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('No Show'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],
@@ -545,7 +545,7 @@ export const PREGUNTAS = [
   // ---------- rama canceló ----------
   { // Lo mismo para «Canceló» (ADR-W066).
     clave: 'cancel_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Cancelado'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],
@@ -568,7 +568,7 @@ export const PREGUNTAS = [
   // ---------- rama reagenda ----------
   { // Y para «Reagenda» (ADR-W066). Si viene de una cancelación («Reagendar ahora») ya dio su motivo arriba.
     clave: 'reag_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Reagendado'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],

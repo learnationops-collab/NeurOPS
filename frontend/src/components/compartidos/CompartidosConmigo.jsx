@@ -1,5 +1,5 @@
 // «Compartidos conmigo»: los leads en los que alguien me nombró con «@» en su chat (GET /api/avisos/compartidos),
-// sean míos o no. Se abren en su ficha para mirar y contestar en Comunicación; sin tocar la agenda
+// sean míos o no. Se abren en su ficha para mirar y contestar en Confirmación (sus notas); sin tocar la agenda
 // (la ficha va en solo lectura: la única acción es la nota).
 
 import { useCallback, useEffect, useState } from 'react';
@@ -59,7 +59,7 @@ export default function CompartidosConmigo() {
             </div>
             {abierto && (
                 <FichaLeadModal clientId={abierto.client_id} personUuid={abierto.client_id ? null : abierto.person_uuid}
-                    pestanaInicial="com" soloLectura onCerrar={cerrar} onCambio={cargar} />
+                    pestanaInicial="conf" soloLectura onCerrar={cerrar} onCambio={cargar} />
             )}
         </div>
     );

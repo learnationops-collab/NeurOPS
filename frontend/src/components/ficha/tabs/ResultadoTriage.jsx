@@ -186,7 +186,7 @@ export default function ResultadoTriage({ ficha, onAccion, irA = null, puedeEdit
       case 'reagenda': return <Fecha paso={paso} r={r} campo="nueva" conHora onCambiar={cambiar} nav={navCampos}
         texto="¿Para cuándo la pasa?" ayuda="La Sesión diagnóstica se mueve a la nueva fecha y vuelve a Confirmar." />;
       case 'nota': return <Nota paso={paso} r={r} campo="nota" minimo={MINIMO_MOTIVO} onCambiar={cambiar} nav={navCampos}
-        texto={preguntaDeMotivo(r.res)} ayuda="Queda anotado en Comunicación, con tu nombre." />;
+        texto={preguntaDeMotivo(r.res)} ayuda="Queda anotado en Notas para la llamada, con tu nombre." />;
       default: return (
         <Revision texto={vende(r) ? 'Revisá la venta antes de registrarla' : 'Revisá el resultado antes de guardarlo'}
           filas={filas(r, contexto)} error={error} guardando={guardando} textoGuardar={textoGuardar(r)}

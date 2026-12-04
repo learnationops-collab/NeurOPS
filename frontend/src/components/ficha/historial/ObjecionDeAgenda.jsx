@@ -140,7 +140,7 @@ const ObjecionDeAgenda = ({ agenda, puedeEditar = false, onGuardar }) => {
                                 <label className="t-rotulo" htmlFor={`${ids}-texto`}>
                                     ¿Por qué no cerró? ¿Cuál es la objeción?
                                 </label>
-                                <small className="t-cap mut">Queda en Comunicación</small>
+                                <small className="t-cap mut">Queda en Notas para la llamada</small>
                             </div>
                             <span className="ln-field" style={{ height: 'auto', padding: 'var(--s3) var(--s4)' }}>
                                 <textarea id={`${ids}-texto`} rows={3} value={texto} autoFocus

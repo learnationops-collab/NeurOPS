@@ -1,8 +1,8 @@
 """El log de cada persona: lo que pasó o se dijo sobre ella (`lead_event_logs`, docs/plan_notas_avisos_settings.md
 §2.1). Una entrada cuelga de la persona (`person_uuid`) y se conecta con una tabla (`origen` + `origen_id`).
 
-Es el único lugar donde se escribe una nota. `TIPOS_NOTA` dice qué tipos son notas del equipo (las muestra
-el hilo de Comunicación); el resto son eventos.
+Es el único lugar donde se escribe una nota. `TIPOS_NOTA` dice qué tipos son notas del equipo (las muestran
+los hilos de la pestaña Confirmación, `TEMAS_NOTA`); el resto son eventos.
 
   · `nota`: lo que alguien escribe sobre el lead (el hilo, un motivo de cancelación, una objeción).
   · `nota_llamada`: la nota de la llamada de una agenda. La actual es la última; las anteriores son su
@@ -18,6 +18,10 @@ from app import db
 from app.models import LeadEventLog
 
 TIPOS_NOTA = ('nota', 'nota_llamada', 'nota_setter', 'nota_para_closer')
+
+# Los dos hilos de la pestaña Confirmación (ADR-W346). Una nota escrita ahí lleva el suyo en `payload['tema']`;
+# las de antes y las de otras pantallas no lo tienen y se leen en 'llamada' (`tema_de`).
+TEMAS_NOTA = ('confirmacion', 'llamada')
 
 _espacios = re.compile(r'\s+')
 
@@ -97,6 +101,12 @@ def agregar_a_nota_llamada(appt, texto, usuario=None):
     """Suma un renglón a la nota de la llamada (lo que hacían los `closer_notes += ...`)."""
     actual = nota_llamada_de(appt) or appt.closer_notes or ''
     return guardar_nota_llamada(appt, f'{actual}\n{texto}'.strip(), usuario)
+
+
+def tema_de(entrada):
+    """El hilo de una nota: el que se eligió al escribirla o, si no tiene, 'llamada'."""
+    tema = (entrada.payload or {}).get('tema') if isinstance(entrada.payload, dict) else None
+    return tema if tema in TEMAS_NOTA else 'llamada'
 
 
 def notas_de(person_uuid):

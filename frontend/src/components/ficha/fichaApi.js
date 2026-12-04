@@ -167,7 +167,7 @@ const RUTAS = {
     cancelar_venta: (appt, p) => api.post(`/ficha/ventas/${p.sale_id}/cancelar`, { motivo: p.motivo }),
     reactivar_venta: (appt, p) => api.post(`/ficha/ventas/${p.sale_id}/reactivar`, {}),
 
-    // Comunicación.
+    // Notas del equipo, en uno de los dos hilos de Confirmación (`tema`: 'confirmacion' | 'llamada').
     enviar_nota: (appt, p) => api.post(`/ficha/${appt}/nota`, p),
 };
 

@@ -1965,7 +1965,9 @@ def nota(appt, datos, usuario):
     from app.services import avisos_service
 
     texto = _texto(datos, 'texto', obligatorio=True)
-    entrada = lead_log_service.nota(texto, usuario, appt=appt)
+    # El hilo de la pestaña Confirmación en el que se escribió (ADR-W346); va en el payload, sin columna.
+    tema = datos.get('tema') if datos.get('tema') in lead_log_service.TEMAS_NOTA else None
+    entrada = lead_log_service.nota(texto, usuario, appt=appt, payload={'tema': tema} if tema else None)
     entrada.parent_id = datos.get('parent_id')
     db.session.flush()
 
@@ -1979,7 +1981,9 @@ def nota(appt, datos, usuario):
         destino = ('user', appt.setter_id)
     else:
         destino = ('rol', 'setter')
-    avisos_service.avisar('nota', *destino, f'Nota sobre {nombre}', f'{usuario.username}: {texto}',
+    titulo = {'confirmacion': f'Nota de confirmación · {nombre}',
+              'llamada': f'Nota para la llamada · {nombre}'}.get(tema, f'Nota sobre {nombre}')
+    avisos_service.avisar('nota', *destino, titulo, f'{usuario.username}: {texto}',
                           origen='log', origen_id=entrada.id, person_uuid=entrada.person_uuid)
     db.session.commit()
     return lead_log_service.a_dict(entrada)

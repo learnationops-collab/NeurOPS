@@ -136,7 +136,7 @@ const TriageWorkflowPage = () => {
             await api.post(`/closer/leads/${clientId}/comments`, {
                 text: `${prefix}${noteText.trim()}`
             });
-            toast.success("Observación guardada en el Chat de Comunicación");
+            toast.success("Observación guardada en las notas del lead");
         } catch (err) {
             console.error("Error al registrar comentario de triaje:", err);
         }
