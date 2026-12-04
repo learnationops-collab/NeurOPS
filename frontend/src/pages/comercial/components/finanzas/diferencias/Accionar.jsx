@@ -114,7 +114,7 @@ const decisionesDe = (fila) => {
     return lista;
 };
 
-const Accionar = ({ fila, filas = [], pistas, opciones, posicion, onCerrar, onSaltar, acciones }) => {
+const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion, onCerrar, onSaltar, acciones }) => {
     const decisiones = decisionesDe(fila);
     const [elegida, setElegida] = useState(decisiones[0]?.id || null);
     const [nota, setNota] = useState('');
@@ -125,7 +125,7 @@ const Accionar = ({ fila, filas = [], pistas, opciones, posicion, onCerrar, onSa
     const comision = comisionDe(cobros);
     const decision = decisiones.find((d) => d.id === elegida);
     const unibles = pistas.filter((p) => p.fila && pendiente(p.fila) && !p.ocupado);
-    const hallazgos = analisisDe(fila, filas);
+    const hallazgos = analisisDe(fila, filas, pasarelas);
     const propio = propioDe(fila);
     const otrasPistas = pistas.filter((p) => !hallazgos.some((h) => h.fila && h.fila === p.fila));
     const nombre = nombreDe(fila);

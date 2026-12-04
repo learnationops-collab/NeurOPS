@@ -9,6 +9,7 @@ import { money } from '../app/modelo';
 import { correoParecido, dia, dias, emailDe, nombreDe, nombreParecido, normal } from './modelo';
 
 const VENTANA = 5;   // días alrededor de la fecha
+const VENTANA_CSV = 3;   // los días después de una venta en que el backend busca sus cobros (`VENTANA`)
 const r2 = (n) => Math.round(n * 100) / 100;
 
 const identidades = (fila) => [
@@ -25,7 +26,7 @@ const fechaDe = (fila) => fila.venta?.fecha || fila.movimientos[0]?.fecha;
 const suelta = (otra, lado) => !otra.revisada && (lado === 'bancos' ? !otra.venta && otra.movimientos.length > 0 : otra.venta && !otra.movimientos.length);
 
 /** [{texto, monto, fecha, pasarela, fuerte, fila, unible}], lo más importante primero. */
-export const analisisDe = (fila, filas) => {
+export const analisisDe = (fila, filas, pasarelas = {}) => {
     if (fila.estado === 'coincide') return [];
     const ids = identidades(fila);
     const fecha = fechaDe(fila);
@@ -65,6 +66,15 @@ export const analisisDe = (fila, filas) => {
     if (falta > 0.5 && sueltos.length > 1 && Math.abs(r2(sueltos.reduce((s, x) => s + x.m.bruto, 0)) - falta) < 1) {
         hallazgos.unshift({ monto: falta, fecha, pasarela: null, fila: null, unible: false, fuerte: true, sinVinculo: true, peso: 6,
             texto: `${sueltos.length} cobros más de la misma persona suman los ${money(falta)} que faltan` });
+    }
+    // El CSV no cubre los días después de la venta (Mario, 04/12/2026: Monica Rocca pagó $250 el 30/11 a
+    // las 22:15 y $250 el 1/12 a las 0:07): la otra parte puede estar en un CSV que falta subir.
+    const csv = pasarelas[fila.pasarela];
+    const sinCubrir = csv?.hasta && new Date(csv.hasta) < new Date(new Date(fecha).getTime() + VENTANA_CSV * 864e5);
+    if ((falta > 0.5 || (fila.venta && !fila.movimientos.length)) && sinCubrir && !hallazgos.some((h) => h.completa)) {
+        const nombre = fila.pasarela === 'hotmart' ? 'Hotmart' : 'Stripe';
+        hallazgos.push({ monto: falta || fila.venta.monto, fecha, pasarela: fila.pasarela, fila: null, unible: false, fuerte: true, sinVinculo: true, peso: 4,
+            texto: `El CSV de ${nombre} llega hasta el ${dia(csv.hasta)}: lo que falta puede haber entrado después. Subí el CSV con los días siguientes` });
     }
     return hallazgos.sort((a, b) => b.peso - a.peso).slice(0, 5);
 };

@@ -175,7 +175,7 @@ const Diferencias = ({ periodo }) => {
 
             {/* En un portal: un `fixed` dentro de la vista animada queda atado a su caja. */}
             {abierta && createPortal(
-                <Accionar key={abierta.clave} fila={abierta} filas={filas} pistas={pistasDe(abierta, filas)} opciones={datos.opciones}
+                <Accionar key={abierta.clave} fila={abierta} filas={filas} pasarelas={datos.pasarelas} pistas={pistasDe(abierta, filas)} opciones={datos.opciones}
                     posicion={posicion} acciones={accionesDe(abierta)} onCerrar={() => setAccionando(null)}
                     onSaltar={() => setAccionando(siguienteDe(abierta.clave))} />,
                 document.body,
