@@ -102,6 +102,8 @@ export const DESTINOS_CLOSER = {
         de: 'Por vencer', aviso: AVISO_POR_COBRAR },
     por_cobrar_sin_plan: { tabla: 'clientes', filtro: { estado: ESTADO_CARTERA.sin_plan },
         de: 'Sin cronograma', aviso: AVISO_POR_COBRAR },
+    por_cobrar_senas: { tabla: 'clientes', filtro: { estado: ESTADO_CARTERA.sena },
+        de: 'Solo seña', aviso: 'Clientes que solo pagaron la seña: lo que falta es una promesa y no entra en Por cobrar.' },
 
     // --- Panel Señas ---
     // El estado de una seña no es una columna: sale de buscar una venta POSTERIOR del mismo

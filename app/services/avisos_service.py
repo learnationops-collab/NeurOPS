@@ -20,6 +20,7 @@ TIPOS = {
     'aviso': {'rotulo': 'Avisos de un compañero', 'canales': ['centro'], 'obligatorio': False},
     'agenda_nueva': {'rotulo': 'Agenda nueva', 'canales': ['centro'], 'obligatorio': True},
     'agenda_reprogramada': {'rotulo': 'Agenda reprogramada', 'canales': ['centro'], 'obligatorio': True},
+    'agenda_confirmada': {'rotulo': 'El lead confirmó su agenda', 'canales': ['centro'], 'obligatorio': False},
     'sesion_adicional': {'rotulo': 'Sesión adicional de un lead que ya tenía agenda', 'canales': ['centro'],
                          'obligatorio': True},
     'momentum_nueva': {'rotulo': 'Momentum nueva', 'canales': ['centro'], 'obligatorio': False},

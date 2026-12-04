@@ -176,9 +176,33 @@ def confirmacion(appt, datos, usuario):
     payload.setdefault('confirm_status',
                        _confirm_status_de(appt, payload.get('confirmation_stage',
                                                             appt.confirmation_stage)))
+    ya_confirmada = (appt.result or '').strip().lower() == 'confirmado'
     aplicar_cambios(appt, payload, usuario)
+    if datos.get('cerrada') is True and not ya_confirmada:
+        _avisar_confirmada(appt, usuario)
     db.session.commit()
     return {'id': appt.id, 'etapa': appt.confirmation_stage, 'cerrada': appt.result}
+
+
+def _avisar_confirmada(appt, usuario):
+    """Campanita al closer y a los admins cuando el lead confirma (reunión de Ventas del 03/12/2026: aviso
+    interno en vez de una plantilla de WhatsApp, que cuesta por mensaje). Quien confirma no se avisa a sí mismo."""
+    from app.services import avisos_service
+
+    ids = [i for i in [appt.closer_id] if i and i != usuario.id]
+    target_type, target = avisos_service.destino(['admin'], ids)
+    if target_type == 'grupo':
+        target = [i for i in target if i != usuario.id]
+        if not target:
+            return
+    lead = (appt.agenda_payload or {}).get('lead') or {}
+    nombre = lead.get('nombre') or (appt.client.full_name if appt.client else '') or 'El lead'
+    cuando = appt.start_time.strftime('%d/%m %H:%M') + ' UTC' if appt.start_time else ''
+    closer = appt.closer.username if appt.closer else ''
+    avisos_service.avisar(
+        'agenda_confirmada', target_type, target, f'Confirmada: {nombre}',
+        ' · '.join(x for x in [cuando, f'con {closer}' if closer else '', f'confirmó {usuario.username}'] if x),
+        'appointment', appt.id, person_uuid=appt.person_uuid)
 
 
 # --- Resultado de la llamada ------------------------------------------------------------------

@@ -811,7 +811,8 @@ def por_cobrar_de(closer_id=None, clientes=None):
     _, totales = CloserDashboardService._pending_collections(closer_id, limit=0, solo_clientes=clientes)
     return {'total': totales['total'], 'vencido': totales['vencido'],
             'por_vencer': totales['por_vencer'], 'sin_plan': totales['sin_plan'],
-            'clientes': totales['count'], 'clientes_vencido': totales['count_vencido']}
+            'clientes': totales['count'], 'clientes_vencido': totales['count_vencido'],
+            'senas': totales['senas'], 'clientes_senas': totales['count_senas']}
 
 
 def ingresos_por_fuente(start, end, closer_nombre=None, agendas=None, leads=None):

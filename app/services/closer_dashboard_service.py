@@ -140,7 +140,7 @@ class CloserDashboardService:
 
         hoy = date.today()
         empty = {'total': 0.0, 'vencido': 0.0, 'por_vencer': 0.0, 'sin_plan': 0.0,
-                 'count': 0, 'count_vencido': 0, 'count_sin_plan': 0}
+                 'count': 0, 'count_vencido': 0, 'count_sin_plan': 0, 'senas': 0.0, 'count_senas': 0}
 
         # 1. Deuda por cliente, la misma que la ficha y la cola de cobro: por venta (`deuda_service`:
         # lo acordado en cada venta menos lo cobrado). Una persona con varios clientes cuenta una vez
@@ -164,6 +164,9 @@ class CloserDashboardService:
                 programas_de_venta.setdefault(cid, []).append(PROGRAM_CODE_NAMES.get(v.program_code, v.program_code))
 
         deuda_por_cliente = {cid: d for cid, d in por_venta.items() if d > 0.01}
+        # Solo seña: el cliente reservó y no pagó nada más. Su saldo es una promesa, no una cuota que se
+        # debe (reunión de Ventas del 03/12/2026): va aparte y no entra en el total ni en vencido.
+        solo_sena = CloserDashboardService._clientes_solo_sena(ventas, cliente_de_persona)
         programas_por_cliente = {cid: programas_de_venta.get(cid, []) for cid in deuda_por_cliente}
 
         if not deuda_por_cliente:
@@ -199,6 +202,19 @@ class CloserDashboardService:
                 continue
 
             cuotas = cuotas_por_cliente.get(client_id, [])
+            if client_id in solo_sena:
+                cliente = clientes.get(client_id)
+                rows.append({
+                    'client_id': client_id,
+                    'person_uuid': cliente.person_uuid if cliente else None,
+                    'client_name': (cliente.full_name or cliente.email) if cliente else 'Sin nombre',
+                    'program': ' · '.join(dict.fromkeys(programas_por_cliente.get(client_id, []))) or 'Sin programa',
+                    'pending_amount': round(deuda, 2), 'due_date': None, 'is_overdue': False,
+                    'days_overdue': 0, 'sin_plan': False, 'solo_sena': True,
+                })
+                totals['senas'] += deuda
+                totals['count_senas'] += 1
+                continue
             vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento and c.fecha_vencimiento < hoy)
             por_vencer = sum(c.monto for c in cuotas if not c.fecha_vencimiento or c.fecha_vencimiento >= hoy)
             # El cronograma puede sumar MÁS que la deuda real (cuotas armadas sobre un precio que
@@ -231,7 +247,8 @@ class CloserDashboardService:
                 'is_overdue': esta_vencida,
                 'days_overdue': (hoy - proxima.fecha_vencimiento).days if esta_vencida else 0,
                 # Sin cronograma armado: no está atrasado, pero nadie lo va a cobrar solo.
-                'sin_plan': not cuotas
+                'sin_plan': not cuotas,
+                'solo_sena': False,
             })
             totals['total'] += deuda
             totals['count'] += 1
@@ -245,10 +262,27 @@ class CloserDashboardService:
 
         # Lo vencido primero (y lo más atrasado antes), después lo más grande: es el orden en que
         # conviene ponerse a cobrar.
-        rows.sort(key=lambda r: (not r['is_overdue'], -r['days_overdue'], -r['pending_amount']))
-        for k in ('total', 'vencido', 'por_vencer', 'sin_plan'):
+        rows.sort(key=lambda r: (r['solo_sena'], not r['is_overdue'], -r['days_overdue'], -r['pending_amount']))
+        for k in ('total', 'vencido', 'por_vencer', 'sin_plan', 'senas'):
             totals[k] = round(totals[k], 2)
         return rows[:limit], totals
+
+    @staticmethod
+    def _clientes_solo_sena(ventas, cliente_de_persona):
+        """Los clientes cuyos pagos de ventas vivas son todos señas (al menos uno)."""
+        from app.models import FinancialSale
+        from app.services.sheets_service import SheetsService
+
+        cliente_de_venta = {v.id: (cliente_de_persona.get(v.person_uuid) if v.person_uuid else v.client_id)
+                            for v in ventas}
+        tipos = {}
+        if cliente_de_venta:
+            for sale_id, tipo_pago in (db.session.query(FinancialSale.sale_id, FinancialSale.tipo_pago)
+                                       .filter(FinancialSale.sale_id.in_(cliente_de_venta.keys()))):
+                cid = cliente_de_venta.get(sale_id)
+                if cid:
+                    tipos.setdefault(cid, set()).add(SheetsService.parse_tipo_pago(tipo_pago)[1])
+        return {cid for cid, t in tipos.items() if t == {'seña'}}
 
     @staticmethod
     def _reports_coverage(closer_id, start, end, active_closers):

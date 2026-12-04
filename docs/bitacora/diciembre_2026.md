@@ -209,3 +209,6 @@
 
 ### 04/12/2026 · Leadership: los calendarios de Google se piden juntos
 - `eventos_de_agenda` pide la primera página de todos los calendarios elegidos en un solo pedido a Google (batch) en vez de uno por uno; si el pedido entero falla, vuelve a uno por uno. El Calendar de Leadership tarda lo de un calendario, no la suma ([google_service.py](../../app/services/google_service.py)).
+### 04/12/2026 · Aviso al confirmar una agenda y señas aparte de Por cobrar (ADR-W341)
+- Cuando se marca «Listo · 100% confirmado», al closer y a los admins les llega a la campanita «Confirmada: <lead>» con la hora y quién confirmó ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py), [avisos_service.py](../../app/services/avisos_service.py)).
+- Por cobrar deja afuera a los clientes que solo pagaron la seña: se ven aparte en el panel y como «Solo seña» en Clientes ([closer_dashboard_service.py](../../app/services/closer_dashboard_service.py), [PanelPorCobrar.jsx](../../frontend/src/pages/comercial/components/PanelPorCobrar.jsx)).

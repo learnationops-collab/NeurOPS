@@ -93,6 +93,8 @@ ESTADO_CARTERA = [
     # deuda" — el que debe y tiene cuotas hay que cobrarlo, el que debe y no tiene cronograma
     # primero hay que armárselo. Confundirlos deja plata sin agenda de cobro.
     {'key': 'sin_plan', 'label': 'Sin cronograma', 'tone': 'warning'},
+    # Solo pagó la seña: lo que falta es una promesa, no deuda vencida. Va aparte de Por cobrar.
+    {'key': 'sena', 'label': 'Solo seña', 'tone': 'info'},
     {'key': 'al_dia', 'label': 'Al día', 'tone': 'success'},
     # Se fue del programa (`baja_service`): no debe nada y no se le cobra, pero lo que pagó es de la
     # cartera. No es "Al día" —no terminó de pagar— y la tabla lo saca del listado por defecto:
