@@ -54,6 +54,9 @@ from app.services.comision_plataforma_service import tasa_promedio
 
 PASARELAS = lector.PASARELAS
 VENTANA = timedelta(days=3)
+# Lo de la misma persona (mismo correo o cliente) se ofrece como candidato hasta acá: un pago partido cuyo
+# segundo cobro llegó días después (Mario, 04/12/2026: $200 el 31/10 y $50 el 04/11).
+VENTANA_PERSONA = timedelta(days=10)
 RAFAGA = timedelta(hours=1)
 CENTAVO = 0.005
 MAX_GRUPO = 3        # cobros que se juntan para cerrar una venta al centavo
@@ -335,13 +338,13 @@ def _correos_de_personas(uuids):
     return correos
 
 
-def _movimientos(inicio, fin, pasarelas=PASARELAS):
+def _movimientos(inicio, fin, pasarelas=PASARELAS, ids=None):
     """Los cobros de los CSV entre dos instantes, con el cliente del sistema que tiene su correo."""
     # Por defecto solo los de las pasarelas: un pago cargado a mano (transferencia, Procesadores) no se
     # empareja; se ofrece aparte a la venta sin ingreso de la misma persona (`_transferencia_de`).
-    movs = ConciliacionMovimiento.query.filter(
-        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin,
-        ConciliacionMovimiento.pasarela.in_(list(pasarelas))).all()
+    filtro = ([ConciliacionMovimiento.id.in_(list(ids))] if ids else
+              [ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin])
+    movs = ConciliacionMovimiento.query.filter(*filtro, ConciliacionMovimiento.pasarela.in_(list(pasarelas))).all()
     correos = sorted({m.email for m in movs if m.email})
     clientes = {}
     for trozo in _trozos(correos):
@@ -528,9 +531,12 @@ def _candidatos(venta, movs, todas_ventas, todos_movs, emparejados):
     vistas = {venta['id']} if venta else set()
     for mov in movs:
         for v in todas_ventas:
-            if v['id'] in vistas or abs(mov['fecha'] - v['fecha']) > VENTANA:
+            lejos = abs(mov['fecha'] - v['fecha'])
+            if v['id'] in vistas or lejos > VENTANA_PERSONA:
                 continue
             identidad = _identidad(v, mov)
+            if lejos > VENTANA and identidad not in ('correo', 'cliente'):
+                continue
             libre_y_igual = (sola and ('v', v['id']) not in emparejados and v['pasarela'] == propia
                              and abs(mov['bruto'] - v['monto']) < CENTAVO)
             if identidad is None and not libre_y_igual:
@@ -608,6 +614,11 @@ def conciliar(desde, hasta):
     inicio, fin = datetime.combine(desde, time.min), datetime.combine(hasta, time.max)
     ventas = _ventas(inicio - VENTANA, fin + VENTANA)
     movs = _movimientos(inicio - VENTANA, fin + VENTANA)
+    # Los cobros fusionados a mano con una de estas ventas, aunque caigan fuera de la ventana.
+    faltan = {i for v in ventas for i in unidos(v['obj'])} - {m['id'] for m in movs}
+    if faltan:
+        movs += _movimientos(None, None, ids=faltan)
+    cercanas = _ventas(inicio - VENTANA_PERSONA, fin + VENTANA)
     revisadas = {r.clave: r for r in ConciliacionRevision.query.all()}
     manuales = _movimientos(inicio - VENTANA, fin + VENTANA, pasarelas=('transferencia',))
 
@@ -647,7 +658,7 @@ def conciliar(desde, hasta):
             estado = 'sin_ingreso' if venta else 'sin_reportar'
         clave = clave_de_fila(venta, ms)
         revision = revisadas.get(clave) if estado != 'coincide' else None
-        candidatos = _candidatos(venta, ms, ventas, movs, emparejados)
+        candidatos = _candidatos(venta, ms, cercanas, movs, emparejados)
         referencia = ms[0]['fecha'] if ms else venta['fecha']
         filas.append({
             'clave': clave, 'estado': estado, 'pasarela': p, 'identidad': identidad, 'unida': identidad == 'unida',

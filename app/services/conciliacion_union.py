@@ -18,13 +18,25 @@ def unidos(venta):
     return [i for i in raw.get(UNIDOS) or [] if isinstance(i, int)]
 
 
-def unir(venta_id, movimiento_ids, usuario=None):
+def _cobros_actuales(venta):
+    """Los cobros con los que hoy va la venta en Diferencias (los fusionados o los que encontró el cruce)."""
+    from app.services.conciliacion_service import conciliar
+    dia = venta.date.date()
+    fila = next((f for f in conciliar(dia, dia)['filas'] if f['venta'] and f['venta']['id'] == venta.id), None)
+    return [m['id'] for m in fila['movimientos']] if fila else []
+
+
+def unir(venta_id, movimiento_ids, usuario=None, sumar=False):
     """Fusiona una venta con cobros de bancos (Mario, 04/12/2026: «el pago de Flor es de Juan»): la fila
-    queda con los dos lados y la comisión va sobre esos cobros. ValueError si algo no existe."""
+    queda con los dos lados y la comisión va sobre esos cobros. Con `sumar`, se suman a los que ya tenía.
+    ValueError si algo no existe."""
     venta = db.session.get(FinancialSale, venta_id)
     ids = sorted({int(i) for i in movimiento_ids or [] if str(i).isdigit()})
     if not venta or not ids or ConciliacionMovimiento.query.filter(ConciliacionMovimiento.id.in_(ids)).count() != len(ids):
         raise ValueError('No encontré la venta o el cobro.')
+    if sumar:
+        # «Sumar a su venta»: el cobro se agrega a los que la venta ya tenía (un pago partido).
+        ids = sorted(set(ids) | set(_cobros_actuales(venta)))
     raw = dict(venta.raw_data or {})
     raw[UNIDOS] = ids
     raw['conciliacion_unida'] = {'por': getattr(usuario, 'username', None), 'cuando': datetime.utcnow().isoformat(timespec='seconds')}

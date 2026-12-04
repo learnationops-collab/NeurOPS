@@ -159,7 +159,7 @@ export const pistasDe = (fila, filas) => {
     };
     (fila.candidatos || []).forEach((c) => {
         const otra = filas.find((f) => (c.tipo === 'venta' ? f.venta?.id === c.id : f.movimientos.some((m) => m.id === c.id)));
-        sumar(otra, { nombre: c.nombre, email: c.email, monto: c.monto, fecha: c.fecha, pasarela: c.pasarela },
+        sumar(otra, { nombre: c.nombre, email: c.email, monto: c.monto, fecha: c.fecha, pasarela: c.pasarela, id: c.id, tipo: c.tipo },
             MOTIVOS[c.motivo] || c.motivo, c.motivo === 'misma_persona' ? 3 : 1, c.ocupado);
     });
     const opuesto = lado === 'equipo' ? 'bancos' : 'equipo';

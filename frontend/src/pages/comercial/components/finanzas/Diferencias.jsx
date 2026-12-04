@@ -138,6 +138,8 @@ const Diferencias = ({ periodo }) => {
                 await apiFz.marcarRevisada(otra.clave, true, { estado: otra.estado, nota: nota(fila) });
             }, 'Unidas: las dos quedan revisadas', [otra.clave]);
         },
+        sumarAVenta: (p) => resolver(fila, () => apiFz.unirCobros(p.id, fila.movimientos.map((m) => m.id), true),
+            `Sumado: el cobro va con la venta de ${p.nombre || 'esa persona'}`),
         separar: () => resolver(fila, () => apiFz.separarCobros(fila.venta.id), 'Separadas: la venta y el cobro vuelven a ir solos'),
         ficha: (seccion) => {
             setAccionando(null);

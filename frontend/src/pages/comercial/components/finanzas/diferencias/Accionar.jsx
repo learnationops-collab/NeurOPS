@@ -228,11 +228,16 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                             <li key={p.clave}>
                                 <span>
                                     <b>¿{p.nombre || 'Sin nombre'}?</b>
-                                    <small>{money(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}{p.ocupado ? ' · ya va con otra' : ''}</small>
+                                    <small>{money(p.monto)} · {dia(p.fecha)}{p.pasarela ? ` · ${PASARELAS[p.pasarela] || p.pasarela}` : ''}{p.ocupado ? ' · ya tiene otro cobro' : ''}</small>
                                     <Vinculo items={vinculoDe(propio, p)} />
                                 </span>
                                 {unibles.includes(p) && (
                                     <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(p.fila))}>Fusionar</Button>
+                                )}
+                                {/* Un pago partido (Mario, 04/12/2026): el cobro suelto se suma a la venta de la misma
+                                    persona, aunque esa venta ya tenga otro cobro. */}
+                                {!unibles.includes(p) && p.tipo === 'venta' && !venta && cobros.length > 0 && (
+                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.sumarAVenta(p))}>Sumar a su venta</Button>
                                 )}
                             </li>
                         ))}

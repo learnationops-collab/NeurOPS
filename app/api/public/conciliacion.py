@@ -188,7 +188,7 @@ def fusionar_venta_y_cobros():
         if datos.get('separar'):
             union.separar(datos.get('venta_id'))
         else:
-            union.unir(datos.get('venta_id'), datos.get('movimientos'), current_user)
+            union.unir(datos.get('venta_id'), datos.get('movimientos'), current_user, sumar=bool(datos.get('sumar')))
     except (ValueError, TypeError) as e:
         return jsonify({'error': str(e)}), 400
     return jsonify({'venta_id': datos.get('venta_id'), 'unida': not datos.get('separar')}), 200

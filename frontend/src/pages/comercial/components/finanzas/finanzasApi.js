@@ -101,8 +101,8 @@ export const cancelarVenta = (id, cancelar = true) => api.post(`/public/finance/
 export const elegirBaseComision = (ventaId, base) => api.post('/public/finance/conciliacion/base-comision',
     { venta_id: ventaId, base }).then(datos);
 // Fusionar una venta con cobros de bancos (ADR-W358), y deshacerlo.
-export const unirCobros = (ventaId, movimientos) => api.post('/public/finance/conciliacion/unir',
-    { venta_id: ventaId, movimientos }).then(datos);
+export const unirCobros = (ventaId, movimientos, sumar = false) => api.post('/public/finance/conciliacion/unir',
+    { venta_id: ventaId, movimientos, sumar }).then(datos);
 export const separarCobros = (ventaId) => api.post('/public/finance/conciliacion/unir',
     { venta_id: ventaId, separar: true }).then(datos);
 export const marcarRevisada = (clave, revisada, extra = {}) => api.post('/public/finance/conciliacion/revisiones',
