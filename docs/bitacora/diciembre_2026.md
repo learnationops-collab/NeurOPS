@@ -292,3 +292,8 @@
 - Riel con completa / incompleta / sin cubrir, cuenta de frases y burbuja de tarjetas; un toque lleva a lo que falta y destella; los `[huecos]` llevan a su respuesta ([ProcesoVista.jsx](../../frontend/src/components/ficha/proceso/ProcesoVista.jsx), [navegar.js](../../frontend/src/components/ficha/proceso/navegar.js)).
 - El cuello de botella se llena solo con los problemas nombrados y el reloj arranca con la primera frase ([automaticos.js](../../frontend/src/components/ficha/proceso/automaticos.js)).
 - Objeciones ordenadas por cuántas veces salieron, con su barra y «No salieron en la llamada»; «Sugerida» en la pregunta de capa; atajos de duración, rótulos y textos del artifact ([PiezasObjecion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasObjecion.jsx), [PiezasEmocion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasEmocion.jsx)).
+
+### 04/12/2026 · Diferencias › Accionar más claro (ADR-W356)
+- Cada lado muestra en grande monto, fecha y procesador; Equipo dice el closer y el setter o el origen de la venta ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx), [conciliacion_quien.py](../../app/services/conciliacion_quien.py)).
+- «Lo que encontré»: pagos de la misma persona cerca de la fecha (partido en dos, venta repetida) y qué une a cada sugerencia (mismo día o cuántos días, monto, procesador, correo, nombre) ([analisis.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/analisis.js)).
+- Opciones nuevas: Cancelar la venta, Excluir del payroll, Suscripción o pago viejo, Cargar la venta, No es una venta; un cobro que nadie reportó dice a quién pertenece ([conciliacion.py](../../app/api/public/conciliacion.py)).
