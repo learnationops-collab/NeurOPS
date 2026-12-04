@@ -20,7 +20,10 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
         <div className={`fz-dl-fila${fila.revisada ? ' fz-dl-revisada' : ''}`}>
             <span className="fz-dl-cliente">
                 <b title={nombreDe(fila)}>{nombreDe(fila)}</b>
-                <small>{emailDe(fila) || '—'}</small>
+                {/* El closer (Mario, 04/12/2026): a quién preguntarle; el correo, al pasar el mouse. */}
+                {venta?.closer
+                    ? <small className="fz-dl-closer" title={emailDe(fila) || undefined}>Closer <b>{venta.closer}</b></small>
+                    : <small>{emailDe(fila) || '—'}</small>}
             </span>
             <span className="fz-dl-que" style={{ '--c': `var(--${fila.revisada ? 'text-muted' : tipo.tono})` }}>
                 <b><i aria-hidden="true" />{fila.revisada ? 'Revisada' : tipo.label}</b>

@@ -115,3 +115,4 @@
 .fz-acc-duenio{display:grid;gap:3px;font-size:14px;font-weight:600;color:var(--ui-text)}
 .fz-acc-duenio b{font-weight:700}
 .fz-acc-duenio small{font-size:12px;font-weight:500;color:var(--warning, #D9A441)}
+.dc-shell .fz-dl-cliente small.fz-dl-closer b{font-size:inherit;font-weight:700;color:var(--ui-text)}
