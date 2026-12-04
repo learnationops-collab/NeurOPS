@@ -9,28 +9,33 @@ import { Humo } from './piezas';
  * Simulador de Profit (Mario, 04/12/2026): «si cobráramos tanto, ¿cuál sería mi profit?». Cada escenario
  * parte de los ingresos brutos y descuenta la comisión de las plataformas, el payroll y los gastos; al
  * lado de cada dato editable va lo que da en dólares. El payroll son los sueldos fijos más las comisiones
- * de cada rol con su % de la configuración de Payroll (se puede cambiar por escenario): cada rol cobra su
- * % sobre la parte de lo cobrado que le tocó en el mes real (`peso`).
+ * de cada rol: su % de la configuración de Payroll sobre la parte de lo cobrado que le tocó en el mes real;
+ * las dos cosas se cambian por escenario.
  * Los escenarios van lado a lado, comparados arriba contra el mes real. Se guardan en el navegador.
  * Las clases son `psim-`: `sim-` es del simulador comercial (simulador.css) y se pisaban.
  */
-const GUARDADO = 'finanzas.simulador.v2';
+const GUARDADO = 'finanzas.simulador.v3';
 const MAX = 8;
 const ROLES = [['setting', 'Setting'], ['closing', 'Closing'], ['direccion', 'Dirección'], ['triage', 'Triage'], ['fulfillment', 'Fulfillment']];
 
-/** La cuenta de un escenario. `roles`: {clave: {peso}} del mes real. */
-export const simular = (e, roles) => {
+/**
+ * La cuenta de un escenario. Cada rol cobra su % (`com`) sobre la parte de lo cobrado que le toca
+ * (`base`, % de lo cobrado): Setting, lo que vino de un setter; Dirección, lo que cierran los otros
+ * closers sin renovaciones; Triage, lo que compraron leads que pasaron por triage.
+ */
+export const simular = (e) => {
     const ingresos = Math.max(0, e.ingresos || 0);
     const fees = r2(ingresos * (e.fee || 0) / 100);
     const neto = r2(ingresos - fees);
-    const coms = ROLES.filter(([k]) => roles[k]).map(([k, n]) => [k, n, r2(neto * ((e.com?.[k] || 0) / 100) * roles[k].peso)]);
+    const tasa = (k) => ((e.com?.[k] || 0) / 100) * ((e.base?.[k] ?? 100) / 100);
+    const activos = ROLES.filter(([k]) => e.com?.[k] != null);
+    const coms = activos.map(([k, n]) => [k, n, r2(neto * tasa(k))]);
     const variable = sum(coms, (c) => c[2]);
     const payroll = r2((e.payFijo || 0) + variable);
     const gastos = r2((e.ads || 0) + (e.software || 0) + (e.otros || 0));
     const profit = r2(neto - payroll - gastos);
     // Lo que queda de cada dólar cobrado después de comisiones de plataformas y del equipo.
-    const tasaVar = sum(ROLES.filter(([k]) => roles[k]), ([k]) => ((e.com?.[k] || 0) / 100) * roles[k].peso);
-    const porDolar = (1 - (e.fee || 0) / 100) * (1 - tasaVar);
+    const porDolar = (1 - (e.fee || 0) / 100) * (1 - sum(activos, ([k]) => tasa(k)));
     const paraGanar = (g) => (porDolar > 0 ? r2(((e.payFijo || 0) + gastos + g) / porDolar) : null);
     return { ingresos, fees, neto, coms, variable, payroll, gastos, profit, margen: pctDe(profit, ingresos),
         equilibrio: paraGanar(0), necesario: e.meta > 0 ? paraGanar(e.meta) : null,
@@ -41,45 +46,62 @@ export const simular = (e, roles) => {
 const promedio = (l) => (l.length ? r2(sum(l) / l.length) : 0);
 
 /**
- * El mes real con la forma de un escenario, y los roles: su % configurado y sobre qué parte de lo
- * cobrado cae (`peso` = comisión del rol / (cobrado × %)). Sin % configurado (Triage, Fulfillment: van
- * por tabla), el % es el efectivo sobre todo lo cobrado.
+ * El mes real con la forma de un escenario, de la nómina del mes (`app.payroll`, la de Payroll): el %
+ * configurado de cada rol y sobre qué parte de lo cobrado cayó (lo recaudado del rol / cash neto).
+ * Fulfillment va por tabla (programa y fuente): su % es el efectivo sobre todo lo cobrado.
+ * `notas`: de dónde sale cada parte, para la tarjeta.
  */
 const realDe = (app, tasas) => {
     const D = dashboardDe({ cobros: app.cobros || { filas: [] }, personas: app.personas || [], puente: app.puente });
     const act = (app.personas || []).filter((p) => !p.fijo);
-    const neto = D.cobrado || 0;
-    const plata = { setting: 0, closing: 0, direccion: 0, triage: 0, fulfillment: 0 };
-    const pct = { setting: [], closing: [] };
+    const P = app.payroll || {};
+    const N = P.totales?.cash_neto || D.cobrado || 0;
+    const ventas = P.totales?.ventas || D.n || 0;
+    const parte = (x) => (N ? r2((x / N) * 100) : 0);
+    const com = {}, base = {}, notas = {};
     const director = Object.keys(tasas?.director || {})[0];
-    act.forEach((p) => {
-        if (!p.com) return;
-        if (p.clave && p.clave === director) {
-            const propia = app.payroll?.[p.clave]?.desglose?.propia?.comision_total;
-            const suya = Math.min(p.com, propia ?? 0);
-            plata.closing += suya; plata.direccion += p.com - suya;
-            if (suya > 0 && tasas?.closers?.[p.clave]) pct.closing.push(tasas.closers[p.clave]);
-        } else if (p.clave && tasas?.setters?.[p.clave] != null) { plata.setting += p.com; pct.setting.push(tasas.setters[p.clave]); }
-        else if (p.clave && tasas?.closers?.[p.clave] != null) { plata.closing += p.com; pct.closing.push(tasas.closers[p.clave]); }
-        else if (/setter/i.test(p.rol)) plata.setting += p.com;
-        else if (/closer/i.test(p.rol)) plata.closing += p.com;
-        else if (/triage/i.test(p.rol)) plata.triage += p.com;
-        else plata.fulfillment += p.com;
+
+    const setters = Object.keys(tasas?.setters || {}).filter((k) => tasas.setters[k] > 0 && P[k]);
+    if (setters.length) {
+        com.setting = promedio(setters.map((k) => tasas.setters[k]));
+        base.setting = parte(sum(setters, (k) => P[k].total_recaudado_neto));
+        notas.setting = 'lo que vino de un setter';
+    }
+    const closers = Object.keys(tasas?.closers || {}).filter((k) => tasas.closers[k] > 0 && P[k]);
+    if (closers.length) {
+        const propio = (k) => (k === director ? P[k].desglose?.propia?.total_recaudado_neto ?? 0 : P[k].total_recaudado_neto);
+        com.closing = promedio(closers.filter((k) => propio(k) > 0).map((k) => tasas.closers[k]));
+        base.closing = parte(sum(closers, propio));
+        notas.closing = 'lo que cierran closers con comisión';
+    }
+    const dir = director && P[director]?.desglose?.director;
+    if (dir) {
+        com.direccion = Number(tasas.director[director]) || 0;
+        base.direccion = parte(dir.total_recaudado_neto);
+        const suyo = parte(P[director].desglose?.propia?.total_recaudado_neto || 0);
+        notas.direccion = `lo de los otros closers, sin renovaciones${suyo ? ` · Marlon cerró el ${Math.round(suyo)}% él mismo` : ''}`;
+    }
+    let triageCom = 0;
+    Object.keys(tasas?.triage || {}).forEach((k) => {
+        const t = P[k]?.desglose?.triage;
+        if (!t) return;
+        triageCom += t.comision_total;
+        com.triage = Number(tasas.triage[k]) || t.porcentaje || 0;
+        base.triage = parte(t.total_recaudado_neto);
+        notas.triage = `ventas que pasaron por triage: ${t.total_ventas} de ${ventas}`;
     });
-    const nominal = { setting: promedio(pct.setting.filter((x) => x > 0)), closing: promedio(pct.closing.filter((x) => x > 0)),
-        direccion: Number(tasas?.director?.[director]) || 0 };
-    const roles = {}, com = {};
-    ROLES.forEach(([k]) => {
-        if (!(plata[k] > 0) || !neto) return;
-        const efectivo = (plata[k] / neto) * 100;
-        const tasa = nominal[k] > 0 ? nominal[k] : r2(efectivo);
-        roles[k] = { peso: efectivo / tasa, configurado: nominal[k] > 0 };
-        com[k] = tasa;
-    });
+    // Fulfillment: las comisiones que no son de venta ni de triage.
+    const ventasCom = sum(Object.keys({ ...(tasas?.setters || {}), ...(tasas?.closers || {}) }), (k) => P[k]?.comision_total || 0);
+    const fulfillment = r2(sum(act, (p) => p.com) - ventasCom - triageCom);
+    if (fulfillment > 0 && N) {
+        com.fulfillment = r2((fulfillment / N) * 100);
+        base.fulfillment = 100;
+        notas.fulfillment = 'va por tabla según programa: % efectivo de todo lo cobrado';
+    }
     const gastos = gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent);
     const de = (nombre) => sum(gastos.filter((g) => g.nombre.toLowerCase().includes(nombre)), (g) => g.monto);
-    return { roles, real: { nombre: 'Mes real', ingresos: Math.round(D.bruto), fee: r2(D.bruto ? (D.fees / D.bruto) * 100 : 6),
-        payFijo: Math.round(sum(act, (p) => p.base + p.bonos)), com,
+    return { notas, real: { nombre: 'Mes real', ingresos: Math.round(D.bruto), fee: r2(D.bruto ? (D.fees / D.bruto) * 100 : 6),
+        payFijo: Math.round(sum(act, (p) => p.base + p.bonos)), com, base,
         ads: Math.round(de('anuncio')), software: Math.round(de('software')), otros: 0, meta: 0 } };
 };
 
@@ -110,6 +132,36 @@ const Fila = ({ rotulo, nota, unidad, valor, monto, onCambio, color }) => {
     );
 };
 
+/** Una comisión: «[8 %] sobre [71 %] de lo cobrado» y lo que da en dólares. */
+const Num = ({ valor, onCambio, rotulo }) => {
+    const [texto, setTexto] = useState(null);
+    return onCambio ? (
+        <label className="psim-in pc">
+            <input inputMode="decimal" value={texto ?? String(valor).replace('.', ',')} aria-label={rotulo}
+                onChange={(ev) => { setTexto(ev.target.value); onCambio(Math.max(0, numero(ev.target.value) || 0)); }}
+                onBlur={() => setTexto(null)} />
+            <i>%</i>
+        </label>
+    ) : <span className="psim-ro">{String(valor).replace('.', ',')}%</span>;
+};
+
+const Rol = ({ nombre, nota, com, base, monto, fijaBase, onCom, onBase }) => (
+    <div className="psim-rol">
+        <div className="psim-rt"><span className="psim-fn" style={{ '--c': 'var(--amb)' }}>{nombre}</span><b>{monto ? `−${money(monto, 0)}` : '$0'}</b></div>
+        <div className="psim-rx">
+            <Num valor={com} onCambio={onCom} rotulo={`% de ${nombre}`} />
+            {fijaBase ? <span>de todo lo cobrado</span> : (
+                <>
+                    <span>sobre</span>
+                    <Num valor={base} onCambio={onBase} rotulo={`Parte de lo cobrado de ${nombre}`} />
+                    <span>de lo cobrado</span>
+                </>
+            )}
+        </div>
+        {nota && <small>{nota}</small>}
+    </div>
+);
+
 const Bloque = ({ titulo, total, children }) => (
     <div className="psim-b">
         <div className="psim-bt"><span>{titulo}</span><b>−{money(total, 0)}</b></div>
@@ -117,11 +169,12 @@ const Bloque = ({ titulo, total, children }) => (
     </div>
 );
 
-const Escenario = ({ e, roles, real, mejor, tope, onCambio, onDuplicar, onQuitar, id }) => {
-    const r = simular(e, roles);
+const Escenario = ({ e, notas, real, mejor, tope, onCambio, onDuplicar, onQuitar, id }) => {
+    const r = simular(e);
     const fijo = !onCambio;
     const poner = (campo) => (onCambio ? (v) => onCambio({ ...e, [campo]: v }) : undefined);
     const ponerCom = (k) => (onCambio ? (v) => onCambio({ ...e, com: { ...e.com, [k]: v } }) : undefined);
+    const ponerBase = (k) => (onCambio ? (v) => onCambio({ ...e, base: { ...e.base, [k]: Math.min(100, v) } }) : undefined);
     const dif = real ? r2(r.profit - real.profit) : 0;
     const [ing, setIng] = useState(null);
     return (
@@ -170,8 +223,8 @@ const Escenario = ({ e, roles, real, mejor, tope, onCambio, onDuplicar, onQuitar
             <Bloque titulo={`Payroll · ${pctDe(r.payroll, r.neto)}% del neto`} total={r.payroll}>
                 <Fila rotulo="Sueldos fijos" unidad="$" color="var(--amb)" valor={e.payFijo || 0} monto={e.payFijo || 0} onCambio={poner('payFijo')} />
                 {r.coms.map(([k, n, v]) => (
-                    <Fila key={k} rotulo={n} nota={roles[k].configurado ? `sobre el ${Math.round(roles[k].peso * 100)}% de lo cobrado` : 'de todo lo cobrado'}
-                        unidad="%" color="var(--amb)" valor={e.com?.[k] || 0} monto={v} onCambio={ponerCom(k)} />
+                    <Rol key={k} nombre={n} nota={notas[k]} com={e.com?.[k] || 0} base={e.base?.[k] ?? 100} monto={v}
+                        fijaBase={k === 'fulfillment'} onCom={ponerCom(k)} onBase={ponerBase(k)} />
                 ))}
             </Bloque>
 
@@ -209,21 +262,21 @@ const Simulador = ({ app, mes }) => {
         apiFz.getTasas(mes || undefined).then((d) => { if (vivo) setTasas(d?.tasas || null); }).catch(() => { if (vivo) setTasas(null); });
         return () => { vivo = false; };
     }, [mes]);
-    const { real, roles } = useMemo(() => realDe(app, tasas), [app.cobros, app.personas, app.payroll, app.foto, app.anuncios, tasas]); // eslint-disable-line react-hooks/exhaustive-deps
-    const nuevo = (nombre, cambios = {}) => ({ ...real, com: { ...real.com }, nombre, ...cambios });
+    const { real, notas } = useMemo(() => realDe(app, tasas), [app.cobros, app.personas, app.payroll, app.foto, app.anuncios, tasas]); // eslint-disable-line react-hooks/exhaustive-deps
+    const nuevo = (nombre, cambios = {}) => ({ ...real, com: { ...real.com }, base: { ...real.base }, nombre, ...cambios });
     const iniciales = () => [nuevo('Igual que hoy'), nuevo('Objetivo', { ingresos: Math.round((real.ingresos * 1.5) / 250) * 250 })];
     const [lista, setLista] = useState(leer);
     // La primera vez (o tras «Reiniciar») los escenarios nacen del mes real, cuando ya llegaron los %.
-    useEffect(() => { if (!lista && tasas !== undefined) setLista(iniciales()); }, [lista, tasas]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => { if (!lista && tasas !== undefined && app.payroll) setLista(iniciales()); }, [lista, tasas, app.payroll]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => {
         if (!lista) return;
         try { localStorage.setItem(GUARDADO, JSON.stringify(lista)); } catch { /* sin almacenamiento: dura mientras la página está abierta */ }
     }, [lista]);
 
-    if (!lista || tasas === undefined) return <section className="card"><div className="vacio">Armando el simulador…</div></section>;
+    if (!lista || tasas === undefined || !app.payroll) return <section className="card"><div className="vacio">Armando el simulador…</div></section>;
 
-    const rReal = simular(real, roles);
-    const res = lista.map((e) => simular(e, roles));
+    const rReal = simular(real);
+    const res = lista.map((e) => simular(e));
     const mejor = lista.length > 1 ? res.reduce((m, r, i) => (r.profit > res[m].profit ? i : m), 0) : -1;
     const tope = Math.max(40000, Math.ceil((Math.max(real.ingresos, ...lista.map((e) => e.ingresos)) * 1.6) / 5000) * 5000);
     const cambiar = (i) => (e) => setLista((l) => l.map((x, j) => (j === i ? e : x)));
@@ -259,10 +312,10 @@ const Simulador = ({ app, mes }) => {
             </div>
 
             <div className="psim-g">
-                <Escenario id="psim--1" e={real} roles={roles} tope={tope} />
+                <Escenario id="psim--1" e={real} notas={notas} tope={tope} />
                 {lista.map((e, i) => (
-                    <Escenario key={i} id={`psim-${i}`} e={e} roles={roles} real={rReal} mejor={i === mejor} tope={tope} onCambio={cambiar(i)}
-                        onDuplicar={() => setLista((l) => (l.length < MAX ? [...l.slice(0, i + 1), { ...e, com: { ...e.com }, nombre: `${e.nombre} (copia)`.slice(0, 30) }, ...l.slice(i + 1)] : l))}
+                    <Escenario key={i} id={`psim-${i}`} e={e} notas={notas} real={rReal} mejor={i === mejor} tope={tope} onCambio={cambiar(i)}
+                        onDuplicar={() => setLista((l) => (l.length < MAX ? [...l.slice(0, i + 1), { ...e, com: { ...e.com }, base: { ...e.base }, nombre: `${e.nombre} (copia)`.slice(0, 30) }, ...l.slice(i + 1)] : l))}
                         onQuitar={() => quitar(i)} />
                 ))}
                 {lista.length < MAX && <button type="button" className="psim-add" onClick={agregar}><Plus /><span>Agregar escenario</span></button>}

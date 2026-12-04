@@ -825,3 +825,10 @@
 .dc-shell .fz .psim-add{min-height:180px;border-radius:24px;border:1px dashed var(--line);background:none;color:var(--sec);cursor:pointer;display:grid;place-content:center;justify-items:center;gap:8px;font:700 13px var(--font)}
 .dc-shell .fz .psim-add:hover{color:var(--ink);border-color:var(--mag)}
 .dc-shell .fz .psim-add svg{width:22px;height:22px}
+.dc-shell .fz .psim-rol{display:grid;gap:5px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.dc-shell .fz .psim-rt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .psim-rt b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.dc-shell .fz .psim-rx{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--meta);font-weight:500;flex-wrap:wrap}
+.dc-shell .fz .psim-rx .psim-in{width:74px;flex:none}
+.dc-shell .fz .psim-rx .psim-in input{padding:5px 20px 5px 6px;font-size:13px}
+.dc-shell .fz .psim-rol>small{font-size:10.5px;color:var(--meta);line-height:1.3}
