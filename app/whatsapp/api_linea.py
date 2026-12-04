@@ -4,7 +4,8 @@ admin y operador, también.
   · GET  /linea                         → {linea: {clave, nombre, telefono} | null}: si el usuario tiene número.
   · GET  /linea/plantillas?agenda=<id>  → {linea, valores, plantillas: [{nombre, idioma, texto, vista, botones,
                                            variables, faltan}], sugerida}
-  · POST /linea/escribir                → {agenda, nombre, idioma} → {contacto_id}
+  · POST /linea/escribir                → {agenda, nombre, idioma} → {contacto_id}; con `texto` en vez de plantilla,
+                                           texto libre (solo con la ventana de 24 h abierta, `ventana_hasta`)
 """
 from datetime import datetime
 
@@ -54,8 +55,11 @@ def escribir_desde_la_linea():
     if error:
         return error
     try:
-        contacto = linea_escribir.mandar(linea, appt, (datos.get('nombre') or '').strip(),
-                                         (datos.get('idioma') or 'es').strip(), current_user.id, datetime.utcnow())
+        if datos.get('texto') is not None:
+            contacto = linea_escribir.mandar_texto(linea, appt, datos.get('texto'), current_user.id, datetime.utcnow())
+        else:
+            contacto = linea_escribir.mandar(linea, appt, (datos.get('nombre') or '').strip(),
+                                             (datos.get('idioma') or 'es').strip(), current_user.id, datetime.utcnow())
     except linea_escribir.EscrituraInvalida as e:
         db.session.rollback()
         return jsonify({'message': str(e)}), 400

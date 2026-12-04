@@ -353,3 +353,6 @@
 - La tarjeta de venta de #wins resalta lo que ingresó y por dónde; el saldo va abajo con su plan de cuotas, y closer y setter van etiquetados ([venta.py](../../app/services/discord_avisos/venta.py)).
 - El aviso diario de reportes pendientes suma los seguimientos atrasados de closers y triage y etiqueta a la dirección comercial ([reportes_faltantes.py](../../app/services/discord_avisos/reportes_faltantes.py)).
 - Las agendas que llegan del diagnóstico de la Academia dicen «Diagnóstico /free» en vez de «free»; se corrigieron las 3 que ya estaban ([operacion.py](../../app/agendas_v2/operacion.py)).
+
+### 04/12/2026 · WhatsApp sin plantilla dentro de las 24 h (ADR-W364)
+- «Escribirle por WhatsApp» (Confirmar, Seguir, ficha) deja escribir texto libre si el lead escribió a ese número en las últimas 24 h; si no, sigue con plantillas ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).

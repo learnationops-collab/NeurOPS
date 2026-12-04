@@ -5,18 +5,24 @@ de la llamada completos. La conversación es la de esa línea (`wa:<número>@<cl
 
 Qué va en cada {{n}} lo dice el ejemplo que Meta guarda de la plantilla (`#lead_name#`, `#dia_call#`, `closer`…).
 Una plantilla con variables que Work no sabe completar (teléfono, grupo, fuente: los avisos al equipo) no se ofrece.
+
+Si el lead le escribió a ese número en las últimas 24 h, la ventana de WhatsApp está abierta: se le puede escribir
+texto libre, sin plantilla, que además sale más barato (Mario, Ventas 03/12/2026).
 """
 import re
+from datetime import datetime, timedelta
 
 from app import db
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
 from app.models.whatsapp import WaLinea
 from app.whatsapp import audiencia
-from app.whatsapp.cliente import cliente_de, normalizar
+from app.whatsapp.cliente import cliente_de, igsid_wa, normalizar, variantes
 
 ROLES_TODAS = ('admin', 'operador')  # pueden escribir desde cualquier línea, además de su dueño
 SUGERIDA = 'confirmacion_agenda'
+VENTANA = timedelta(hours=24)
+LARGO_TEXTO = 4096
 # El ejemplo de Meta (sin #, en minúsculas) → el dato de la llamada que lo completa.
 EJEMPLOS = {
     'nombre': {'lead_name', 'name', 'nombre', 'lead_user_first_name', 'first_name', 'primer_nombre'},
@@ -104,8 +110,27 @@ def plantillas(linea, appt):
         faltan = sorted({k for k in forma['variables'] if not datos.get(k)})
         salida.append({**forma, 'vista': completar(forma, datos), 'faltan': faltan})
     salida.sort(key=lambda p: (p['nombre'] != SUGERIDA, p['nombre']))
+    hasta = ventana_hasta(linea, appt, datetime.utcnow())
     return {'linea': linea.to_dict(), 'valores': datos, 'plantillas': salida,
-            'sugerida': SUGERIDA if any(p['nombre'] == SUGERIDA for p in salida) else None}
+            'sugerida': SUGERIDA if any(p['nombre'] == SUGERIDA for p in salida) else None,
+            'ventana_hasta': hasta.isoformat() + 'Z' if hasta else None}
+
+
+def _contacto_de(linea, telefono):
+    """La conversación de ese número con la línea, si ya existe (no crea una)."""
+    from app.automatizaciones.modelos import IgContacto
+
+    if not telefono:
+        return None
+    return IgContacto.query.filter(IgContacto.igsid.in_([igsid_wa(v, linea.clave) for v in variantes(telefono)])).first()
+
+
+def ventana_hasta(linea, appt, ahora):
+    """Hasta cuándo se le puede escribir sin plantilla (24 h desde su último mensaje a esa línea), o None si está cerrada."""
+    contacto = _contacto_de(linea, _telefono(appt))
+    if contacto is None or not contacto.ultimo_entrante_en or contacto.ultimo_entrante_en < ahora - VENTANA:
+        return None
+    return contacto.ultimo_entrante_en + VENTANA
 
 
 def _telefono(appt):
@@ -139,5 +164,29 @@ def mandar(linea, appt, nombre, idioma, autor_id, ahora):
     db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
                              texto=f'{texto}\n\n{pie}' if pie else texto, enviado_en=ahora, autor_id=autor_id,
                              contenido={'plantilla': {'nombre': nombre, 'idioma': idioma}, 'agenda_id': appt.id}))
+    db.session.commit()
+    return contacto
+
+
+def mandar_texto(linea, appt, texto, autor_id, ahora):
+    """Texto libre desde la línea, solo con la ventana de 24 h abierta. Devuelve el `IgContacto`."""
+    texto = (texto or '').strip()
+    if not texto:
+        raise EscrituraInvalida('Escribí el mensaje')
+    if len(texto) > LARGO_TEXTO:
+        raise EscrituraInvalida(f'El mensaje pasa de {LARGO_TEXTO} letras')
+    telefono = _telefono(appt)
+    if not telefono:
+        raise EscrituraInvalida('El lead no tiene un teléfono válido')
+    if ventana_hasta(linea, appt, ahora) is None:
+        raise EscrituraInvalida('Pasaron más de 24 h desde su último mensaje: hace falta una plantilla')
+    try:
+        mid = cliente_de(linea=linea.clave).texto(telefono, texto)
+    except ErrorDeEnvio as error:
+        raise EscrituraInvalida(f'WhatsApp no lo aceptó: {error}')
+    contacto = _contacto_de(linea, telefono)
+    contacto.variables = {**(contacto.variables or {}), 'agenda_id': appt.id}
+    db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
+                             texto=texto, enviado_en=ahora, autor_id=autor_id, contenido={'agenda_id': appt.id}))
     db.session.commit()
     return contacto

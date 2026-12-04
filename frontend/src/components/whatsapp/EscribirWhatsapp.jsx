@@ -1,14 +1,16 @@
 // Modal «Escribirle por WhatsApp» (ADR-W333, mockup docs/mockups/numero-dari): elegir una plantilla aprobada del
 // número propio, verla completa con los datos de la llamada y mandarla. La conversación queda en el Inbox.
+// Con la ventana de 24 h abierta (el lead escribió hace menos de un día), arriba se le escribe texto libre, sin plantilla.
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageCircle, Send } from 'lucide-react';
-import { Button, EmptyState, Modal, ModalHeader, Skeleton, SkeletonBlock, toast } from '../standard';
+import { Button, EmptyState, Modal, ModalHeader, Skeleton, SkeletonBlock, TextArea, toast } from '../standard';
 import api from '../../services/api';
 import './escribirWhatsapp.css';
 
 const DATO = { nombre: 'Nombre', dia: 'Día', hora: 'Hora', closer: 'Closer', link: 'Link de la llamada' };
 const telefono = (t) => (t ? `+${t}` : '');
+const hora = (iso) => new Date(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
 function Opcion({ p, elegida, onElegir }) {
     return (
@@ -35,6 +37,7 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
     const [error, setError] = useState(null);
     const [elegida, setElegida] = useState(null);
     const [mandando, setMandando] = useState(false);
+    const [texto, setTexto] = useState('');
 
     useEffect(() => {
         let vivo = true;
@@ -50,11 +53,14 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
     }, [agendaId]);
 
     const plantilla = datos?.plantillas.find((p) => `${p.nombre}|${p.idioma}` === elegida);
+    const libre = Boolean(datos?.ventana_hasta && texto.trim());
 
     const mandar = async () => {
         setMandando(true);
         try {
-            const r = await api.post('/whatsapp/linea/escribir', { agenda: agendaId, nombre: plantilla.nombre, idioma: plantilla.idioma });
+            const r = await api.post('/whatsapp/linea/escribir', libre
+                ? { agenda: agendaId, texto }
+                : { agenda: agendaId, nombre: plantilla.nombre, idioma: plantilla.idioma });
             toast(`Le escribiste a ${nombre || 'el lead'} por WhatsApp`, 'success',
                 { label: 'Ver en el Inbox', onClick: () => navigate(`/inbox?c=${r.data.contacto_id}`) });
             onEnviado?.(r.data);
@@ -73,10 +79,20 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
                 </Skeleton>
             );
         }
+        const escribir = datos.ventana_hasta && (
+            <div className="ew-col">
+                <span className="ew-rotulo">Escribirle sin plantilla · ventana abierta hasta {hora(datos.ventana_hasta)}</span>
+                <TextArea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={4096}
+                    placeholder="Te escribió hace menos de 24 h: podés seguir la conversación con tu mensaje" aria-label="Mensaje" />
+            </div>
+        );
         if (!datos.plantillas.length) {
-            return <EmptyState title="No hay plantillas para mandar">Este número no tiene plantillas aprobadas que Work sepa completar.</EmptyState>;
+            return escribir || <EmptyState title="No hay plantillas para mandar">Este número no tiene plantillas aprobadas que Work sepa completar.</EmptyState>;
         }
         return (
+            <>
+            {escribir}
+            {!libre && (
             <div className="ew-dos">
                 <div className="ew-col">
                     <span className="ew-rotulo">Plantillas aprobadas</span>
@@ -102,6 +118,8 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
                     {plantilla && <Vista p={plantilla} quien={nombre || 'Lead'} />}
                 </div>
             </div>
+            )}
+            </>
         );
     };
 
@@ -114,7 +132,7 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
             <div className="ew-pie">
                 <Button variant="ghost" onClick={onClose}>Cancelar</Button>
                 <Button variant="primary" icon={<Send size={14} />} onClick={mandar}
-                    disabled={!plantilla || plantilla.faltan.length > 0 || mandando}>
+                    disabled={mandando || (!libre && (!plantilla || plantilla.faltan.length > 0))}>
                     {mandando ? 'Mandando…' : 'Mandar'}
                 </Button>
             </div>
