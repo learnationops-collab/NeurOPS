@@ -701,3 +701,45 @@
 .pfe-total .pfe-ok{color:var(--ok,#34d399)}
 .pfe-total .pfe-neg{color:var(--bad,#f87171)}
 @media (max-width:640px){.pfe-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px}.pfe-3>:nth-child(3),.pfe-3>:nth-child(4){display:none}}
+/* Dashboard (04/12/2026): cuatro cifras, la barra de cada dólar cobrado y tarjetas con «Ver». */
+.dc-shell .fz .db-hero{display:grid;gap:26px}
+.dc-shell .fz .db-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.dc-shell .fz .db-k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.dc-shell .fz .db-k4{grid-template-columns:minmax(0,1fr)}}
+.dc-shell .fz .db-k{appearance:none;cursor:pointer;text-align:left;font:inherit;color:inherit;display:grid;align-content:start;gap:4px;min-width:0;
+  padding:18px 20px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent);transition:border-color .2s,transform .2s}
+.dc-shell .fz .db-k:hover{border-color:color-mix(in srgb,var(--mag) 55%,var(--line));transform:translateY(-1px)}
+.dc-shell .fz .db-k span{font-size:12.5px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .db-k b{font-size:clamp(26px,2.8vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.dc-shell .fz .db-k b.neg{color:var(--bad)}
+.dc-shell .fz .db-k small{font-size:12px;color:var(--meta);font-weight:500}
+.dc-shell .fz .db-pro{background:linear-gradient(160deg,color-mix(in srgb,var(--ok) 16%,transparent),color-mix(in srgb,var(--surface) 55%,transparent) 70%);border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
+.dc-shell .fz .db-pro b:not(.neg){color:var(--ok)}
+.dc-shell .fz .db-flujo{display:grid;gap:12px}
+.dc-shell .fz .db-fc{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .db-fc b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dc-shell .fz .db-fbar{display:flex;gap:3px;height:26px;border-radius:999px;overflow:hidden;background:var(--off)}
+.dc-shell .fz .db-fbar i{display:block;height:100%;min-width:3px}
+.dc-shell .fz .db-fley{display:flex;flex-wrap:wrap;gap:8px 22px}
+.dc-shell .fz .db-fley span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .db-fley span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.dc-shell .fz .db-fley i{font-style:normal}
+.dc-shell .fz .db-fley b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dc-shell .fz .db-fley em{font-style:normal;color:var(--meta);font-size:11.5px}
+.dc-shell .fz .db-th{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.dc-shell .fz .db-th p{margin:2px 0 0}
+.dc-shell .fz .db-ver{appearance:none;cursor:pointer;border:1px solid var(--line);background:none;color:var(--sec);border-radius:999px;padding:6px 14px;font:600 12px var(--font)}
+.dc-shell .fz .db-ver:hover{color:var(--ink);border-color:var(--mag)}
+.dc-shell .fz .db-pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .db-pie b{margin-left:6px;color:var(--ink)}
+.dc-shell .fz .db-pie b.ok{color:var(--ok)}
+.dc-shell .fz .db-pie b.amb{color:var(--amb)}
+.dc-shell .fz .db-cargando{color:var(--meta);font-size:13px;padding:12px 0}
+.dc-shell .fz .db-chips{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.dc-shell .fz .db-chips span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--sec)}
+.dc-shell .fz .db-chips span::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--c)}
+.dc-shell .fz .db-chips b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dc-shell .fz .db-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:1200px){.dc-shell .fz .db-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.dc-shell .fz .db-3{grid-template-columns:minmax(0,1fr)}}
+.dc-shell .fz .db-3 .hr{grid-template-columns:minmax(0,130px) minmax(0,1fr) 76px;gap:10px}

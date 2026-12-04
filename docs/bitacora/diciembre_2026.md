@@ -361,3 +361,9 @@
 ### 04/12/2026 · Payroll: comisión de Triage (ADR-W365)
 - Dari cobra su % de Triage sobre lo que venden los closers con los leads que ella les pasó, sin renovaciones; se edita en Porcentajes › Ventas › Triage y se suma a su comisión de Fulfillment ([triage_comision_service.py](../../app/services/triage_comision_service.py), [EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).
 - Payroll › Comisiones muestra a Dari en dos filas, Triage y Fulfillment, cada una con su comisión y su detalle; «Call Confirmer» se lee «Triage» en Payroll ([PestanaComisiones.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaComisiones.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)).
+
+### 04/12/2026 · Finanzas › Dashboard rehecho
+- Cuatro cifras, cada una lleva a su vista: lo que llegó a bancos (de Conciliación, neto), Payroll, lo que queda después del payroll y el Profit libre ([VistaDashboard.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaDashboard.jsx)).
+- Una barra con qué pasó con cada dólar cobrado: comisiones de plataformas, payroll por departamento y lo que queda.
+- «Equipo contra bancos» (reportado y llegado, la diferencia y los pendientes) y «Nómina» (por departamento y por concepto); salen el anillo roto del reparto, «Neto sistema» y la «Diferencias» del puente viejo.
+- Los desgloses (programa, tipo de pago, origen, procesador, closer, ticket) con el mismo formato: barras con monto, cobros y %.
