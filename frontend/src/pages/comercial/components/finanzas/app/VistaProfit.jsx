@@ -153,7 +153,7 @@ const Liquidez = ({ app }) => {
 
 const VistaProfit = ({ app }) => (
     <>
-        <Titulo num="04" texto="Profit" chip={fechaFoto(app.foto?.taken_at)} />
+        <Titulo num="03" texto="Profit" chip={fechaFoto(app.foto?.taken_at)} />
         {app.foto === undefined || !app.personas ? <section className="card"><div className="vacio">Cargando…</div></section> : <Liquidez app={app} />}
     </>
 );

@@ -1,15 +1,26 @@
 import React, { useState } from 'react';
+import { Banknote, Lock, Percent } from 'lucide-react';
+import { Segmented } from '../../../../../components/standard';
 import MenuEstado from './MenuEstado';
 import PanelAjustes from './PanelAjustes';
 import PanelComision from './PanelComision';
+import PestanaComisiones from './PestanaComisiones';
+import PestanaFijos from './PestanaFijos';
 import { AREAS, MET, heroDe, iniciales, money, montoParaBanco, sum } from './modelo';
 import { Humo, IconoCopiar, Numero, Titulo, useCopiado } from './piezas';
 
 /**
- * Payroll: el total del período con cuánto ya salió, lo que falta por Mercury y por AirTM, y cada
- * persona por área con su estado, su monto (un toque lo copia para el banco) y sus dos paneles,
- * Comisiones y Ajustes.
+ * Payroll (04/12/2026, Mario): tres pestañas junto al título. «Fijos», el sueldo base de cada uno;
+ * «Comisiones», los % y quién cobra cuánto (antes era su propia vista del dock); y «A pagar», bases
+ * más comisiones: el total del período con cuánto ya salió, lo que falta por Mercury y por AirTM, y
+ * cada persona por área con su estado, su monto (un toque lo copia para el banco) y sus paneles.
+ * Cada pestaña lleva su monto, así se lee la cuenta: fijos + comisiones = a pagar.
  */
+export const PESTANA_PAYROLL = 'finanzas.payroll.pestana';
+const IDS = ['fijos', 'comisiones', 'pagar'];
+const leer = () => {
+    try { const v = localStorage.getItem(PESTANA_PAYROLL); return IDS.includes(v) ? v : 'pagar'; } catch { return 'pagar'; }
+};
 
 const Chips = ({ p, onMetodo, editable }) => (
     <div className="chips">
@@ -107,35 +118,54 @@ const Hero = ({ personas, titulo }) => {
     );
 };
 
-const VistaPayroll = ({ app, titulo, abierto: abiertoInicial = null }) => {
+const APagar = ({ app, titulo, personas, abierto, setAbierto }) => (
+    <>
+        <Hero personas={personas} titulo={titulo} />
+        <section className="card">
+            <div className="head"><div><div className="eyebrow">Pagos del período</div><h2>Quién cobra y cuánto</h2></div></div>
+            <div className="areas">
+                {AREAS.map(([a, t, c]) => {
+                    const ps = personas.filter((p) => p.a === a);
+                    if (!ps.length) return null;
+                    return (
+                        <div key={a} style={{ '--c': c }}>
+                            <div className="ah"><h3>{t}</h3><span>{money(sum(ps.filter((p) => !p.fijo), (p) => p.neto))}</span></div>
+                            <div className="plist">
+                                {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+            {!app.editable && <div className="sync">Con un rango personalizado los pagos se ven sumados. Para marcar estados, elegí un mes.</div>}
+        </section>
+    </>
+);
+
+const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
     const [abierto, setAbierto] = useState(abiertoInicial);
+    const [pestana, setPestana] = useState(leer);
+    const elegir = (p) => {
+        setPestana(p);
+        try { localStorage.setItem(PESTANA_PAYROLL, p); } catch { /* sin almacenamiento: dura mientras la página está abierta */ }
+    };
     const { personas } = app;
+    const cuenta = (f) => (personas ? money(f(), 0) : null);
+    const pestanas = [
+        { value: 'fijos', label: 'Fijos', icon: <Lock size={14} />, count: cuenta(() => sum(personas, (p) => p.base)) },
+        { value: 'comisiones', label: 'Comisiones', icon: <Percent size={14} />, count: cuenta(() => sum(personas, (p) => p.com)) },
+        { value: 'pagar', label: 'A pagar', icon: <Banknote size={14} />, count: cuenta(() => heroDe(personas).tot) },
+    ];
     return (
         <>
-            <Titulo num="02" texto="Payroll" />
-            {!personas ? <section className="card"><div className="vacio">Cargando la nómina…</div></section> : (
-                <>
-                    <Hero personas={personas} titulo={titulo} />
-                    <section className="card">
-                        <div className="head"><div><div className="eyebrow">Pagos del período</div><h2>Quién cobra y cuánto</h2></div></div>
-                        <div className="areas">
-                            {AREAS.map(([a, t, c]) => {
-                                const ps = personas.filter((p) => p.a === a);
-                                if (!ps.length) return null;
-                                return (
-                                    <div key={a} style={{ '--c': c }}>
-                                        <div className="ah"><h3>{t}</h3><span>{money(sum(ps.filter((p) => !p.fijo), (p) => p.neto))}</span></div>
-                                        <div className="plist">
-                                            {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                        {!app.editable && <div className="sync">Con un rango personalizado los pagos se ven sumados. Para marcar estados, elegí un mes.</div>}
-                    </section>
-                </>
-            )}
+            <Titulo num="02" texto="Payroll"
+                chip={<Segmented size="sm" label="Pestañas de Payroll" value={pestana} options={pestanas} onChange={elegir} />} />
+            <div className="vista-in" key={pestana} style={{ display: 'grid', gap: 20, minWidth: 0 }}>
+                {pestana === 'fijos' && <PestanaFijos app={app} mes={mes} />}
+                {pestana === 'comisiones' && <PestanaComisiones app={app} titulo={titulo} mes={mes} />}
+                {pestana === 'pagar' && (!personas ? <section className="card"><div className="vacio">Cargando la nómina…</div></section>
+                    : <APagar app={app} titulo={titulo} personas={personas} abierto={abierto} setAbierto={setAbierto} />)}
+            </div>
         </>
     );
 };

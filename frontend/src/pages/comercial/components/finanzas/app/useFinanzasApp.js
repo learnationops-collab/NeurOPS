@@ -101,6 +101,7 @@ const useFinanzasApp = (periodo, activo = true) => {
         personas, payroll, cobros, foto, anuncios, puente, fallo, editable: !!mes,
         estado, metodo, movimientos, guardarFoto, excluir,
         recargarComisiones: () => cargar(['nomina', 'payroll']),
+        recargarNomina: () => cargar(['nomina']),
         recargar: () => cargar(),
     };
 };

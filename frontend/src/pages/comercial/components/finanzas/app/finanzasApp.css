@@ -597,3 +597,21 @@
   .dc-shell .fz .fz-prk-t{padding-left:0;border-left:0}}
 .dc-shell .fz .fz-pr{padding:16px 18px}
 .dc-shell .fz .vh-der{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Payroll › Fijos (04/12/2026): el sueldo base de cada uno, en borrador hasta «Guardar y aplicar». */
+.dc-shell .fz .fj-tot{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dc-shell .fz .fj-list{display:grid;gap:8px}
+.dc-shell .fz .fj-row{display:grid;grid-template-columns:44px minmax(0,190px) minmax(0,1fr) 140px;gap:14px;align-items:center;padding:10px 12px;
+  border-radius:20px;background:var(--surface2);border:1px solid var(--line);transition:border-color .2s}
+.dc-shell .fz .fj-row:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line))}
+.dc-shell .fz .fj-row.pen{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag) inset}
+.dc-shell .fz .fj-row.cero .av{background:var(--off);color:var(--meta)}
+.dc-shell .fz .fj-row .tr{height:10px;border-radius:999px;background:var(--off);overflow:hidden}
+.dc-shell .fz .fj-row .tr i{display:block;height:100%;border-radius:999px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.dc-shell .fz .fj-in input{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:12px;padding:9px 12px 9px 22px;
+  font:600 14px var(--font);text-align:right;min-width:0}
+.dc-shell .fz .fj-in input:focus{outline:none;border-color:var(--c)}
+.dc-shell .fz .fj-row.pen .fj-in input{border-color:var(--mag);color:var(--mag)}
+.dc-shell .fz .fj-in input:disabled{opacity:.6}
+@media (max-width:620px){.dc-shell .fz .fj-row{grid-template-columns:44px minmax(0,1fr) 120px}
+.dc-shell .fz .fj-row .tr{grid-column:1/-1;grid-row:2}}

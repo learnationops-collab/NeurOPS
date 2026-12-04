@@ -1,9 +1,8 @@
 import React from 'react';
-import { BarChart3, Banknote, BookOpen, CreditCard, Percent, TrendingUp } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, CreditCard, TrendingUp } from 'lucide-react';
 import { textoPeriodo } from '../comun';
-import VistaComisiones from './VistaComisiones';
 import VistaDashboard from './VistaDashboard';
-import VistaPayroll from './VistaPayroll';
+import VistaPayroll, { PESTANA_PAYROLL } from './VistaPayroll';
 import VistaConciliacion, { PESTANA_GUARDADA } from './VistaConciliacion';
 import VistaProfit from './VistaProfit';
 import { heroDe, money, montoParaBanco } from './modelo';
@@ -12,8 +11,7 @@ import './finanzasApp.css';
 
 /**
  * La app de /finanzas (07/11/2026): el artifact «Payroll Octubre» llevado a la plataforma y a
- * cualquier período. Cinco vistas en el dock (Dashboard, Payroll, Comisiones, Diferencias, Profit) y
- * Registros, con las pestañas de siempre (nómina e integrantes, software, anuncios, medios de pago,
+ * cualquier período. Cuatro vistas en el dock (Dashboard, Conciliación, Payroll, Profit) y Registros, con las pestañas de siempre (nómina e integrantes, software, anuncios, medios de pago,
  * CSV y cobros). El shell (dock, Learnito, menú de sesión, período) es el del dashboard comercial.
  */
 export const SECCIONES_FINANZAS = [
@@ -21,8 +19,8 @@ export const SECCIONES_FINANZAS = [
     // «Conciliación» (04/12/2026, Mario): los cobros de Stripe, Hotmart y transferencias. El id sigue
     // siendo 'procesadores' para no romper los links ni el dock guardado.
     { id: 'procesadores', label: 'Conciliación', Icono: CreditCard },
+    // Comisiones es una pestaña de Payroll desde el 04/12/2026 (Fijos, Comisiones, A pagar).
     { id: 'payroll', label: 'Payroll', Icono: Banknote },
-    { id: 'comisiones', label: 'Comisiones', Icono: Percent },
     { id: 'profit', label: 'Profit', Icono: TrendingUp },
 ];
 export const SECCION_REGISTROS = { id: 'registros', label: 'Registros', Icono: BookOpen };
@@ -32,11 +30,14 @@ const titular = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 /** `menuPeriodo`: la píldora del mes, que cada vista muestra junto a su título (ver `Titulo`). */
 const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) => {
-    // Diferencias es una pestaña de Conciliación (04/12/2026): los links a ella abren esa pestaña.
+    // Diferencias es una pestaña de Conciliación y Comisiones una de Payroll (04/12/2026): los links
+    // a ellas abren esa pestaña.
+    const PESTANA_DE = { diferencias: ['procesadores', PESTANA_GUARDADA], comisiones: ['payroll', PESTANA_PAYROLL] };
     const onIr = (s) => {
-        if (s !== 'diferencias') { irA(s); return; }
-        try { localStorage.setItem(PESTANA_GUARDADA, 'diferencias'); } catch { /* sin almacenamiento */ }
-        irA('procesadores');
+        const destino = PESTANA_DE[s];
+        if (!destino) { irA(s); return; }
+        try { localStorage.setItem(destino[1], s); } catch { /* sin almacenamiento */ }
+        irA(destino[0]);
     };
     const titulo = titular(textoPeriodo(periodo));
     return (
@@ -44,8 +45,7 @@ const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) =
         <div className="fz">
             <div className="vista-in" key={seccion} style={{ display: 'grid', gap: 20, minWidth: 0 }}>
                 {seccion === 'dashboard' && <VistaDashboard app={app} periodo={periodo} onIr={onIr} />}
-                {seccion === 'payroll' && <VistaPayroll app={app} titulo={titulo} />}
-                {seccion === 'comisiones' && <VistaComisiones app={app} titulo={titulo} mes={periodo.mes} />}
+                {seccion === 'payroll' && <VistaPayroll app={app} titulo={titulo} mes={periodo.mes} />}
                 {seccion === 'profit' && <VistaProfit app={app} />}
                 {seccion === 'procesadores' && <VistaConciliacion periodo={periodo} />}
             </div>
