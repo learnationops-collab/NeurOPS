@@ -17,7 +17,8 @@ import PagoManual from './PagoManual';
  * netos: el bruto no se muestra.
  */
 const PLATAFORMAS = {
-    stripe: { label: 'Stripe', color: 'var(--blue)' },
+    // Colores del tema que se leen sobre fondo oscuro y claro (el azul de marca no contrastaba).
+    stripe: { label: 'Stripe', color: 'var(--neu)' },
     hotmart: { label: 'Hotmart', color: 'var(--amb)' },
     transferencia: { label: 'Transferencia', color: 'var(--ok)' },
 };
@@ -34,15 +35,10 @@ const columnasDe = (onBorrar) => [
     { key: 'plataforma', header: 'Plataforma', width: '120px', valor: plataforma,
         render: (f) => <Chip color={PLATAFORMAS[f.pasarela]?.color} subtle>{plataforma(f)}</Chip> },
     { key: 'neto', header: 'Entró', width: '120px', alinear: 'der', valor: (f) => f.neto,
-        render: (f) => <b>{money(f.neto)}</b>,
-        total: (filas) => ({ texto: money(sum(filas, (f) => f.neto)), tipo: 'neto' }) },
+        render: (f) => <b>{money(f.neto)}</b> },
     { key: 'comision', header: 'Comisión', width: '120px', alinear: 'der', valor: (f) => f.comision,
         render: (f) => (f.comision == null ? <span className="mut" title="El CSV no trae el bruto: no se sabe cuánto se quedó">—</span>
-            : <span style={{ color: 'var(--bad)' }}>{money(-f.comision)}</span>),
-        total: (filas) => {
-            const com = sum(filas, (f) => f.comision);
-            return { texto: money(-com), tipo: `${pctDe(com, com + sum(filas, (f) => f.neto))}%` };
-        } },
+            : <span className="mut">{money(-f.comision)}</span>) },
     { key: 'borrar', header: '', width: '44px', ordenable: false, valor: () => null,
         render: (f) => (f.manual ? (
             <IconButton size="xs" danger label="Borrar pago manual" icon={<Trash2 />}
@@ -135,7 +131,6 @@ const VistaProcesadores = ({ periodo }) => {
                             clave={(f) => f.id} buscar={(f) => `${f.nombre || ''} ${f.email || ''}`}
                             buscarPlaceholder="Buscar nombre o correo…" claveGuardado="finanzas_procesadores_columnas"
                             ordenInicial={{ key: 'fecha', dir: 'asc' }}
-                            totales={{ etiqueta: 'Total', sub: (filas) => nCobros(filas.length) }}
                             vacio={datos.length ? 'Ningún cobro cumple el filtro.' : 'Sin cobros de Stripe ni Hotmart en el período: subí sus CSV.'}
                             extra={(
                                 <>
