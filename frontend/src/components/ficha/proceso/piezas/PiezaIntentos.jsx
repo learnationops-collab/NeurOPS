@@ -35,7 +35,7 @@ export function PiezaIntentos() {
             ))}
           </div>
           <div className="pl-fila">
-            <span className="pl-rotulo">Por qué no pasó</span>
+            <span className="pl-rotulo">El porqué de no haber pasado</span>
             <Segmented size="sm" value={modo} label="Modo" options={[{ value: 'ind', label: 'Por intento' }, { value: 'gen', label: 'En general' }]}
               onChange={(v) => a.anotar('int_modo', v)} />
           </div>
@@ -48,11 +48,11 @@ export function PiezaIntentos() {
                 {k === n && st.f.puntaje_actual && !String(st.f[`int_p${k}`] || '').trim() && (
                   <LinkButton onClick={() => a.anotar(`int_p${k}`, st.f.puntaje_actual)}>Usar lo que ya dijo: {st.f.puntaje_actual}%</LinkButton>
                 )}
-                {modo === 'ind' && <Respuesta clave={`int_w${k}`} placeholder="¿Por qué no pasó?" />}
+                {modo === 'ind' && <><span className="pl-rotulo">¿Por qué no pasó?</span><Respuesta clave={`int_w${k}`} placeholder="Lo que te dice" etiqueta="¿Por qué no pasó?" /></>}
               </div>
             );
           })}
-          {n > 0 && modo === 'gen' && <Respuesta clave="int_wgen" placeholder="¿Por qué no pasó, en general?" />}
+          {n > 0 && modo === 'gen' && <><span className="pl-rotulo">¿Por qué no pasó, en general?</span><Respuesta clave="int_wgen" placeholder="Lo que te dice" etiqueta="¿Por qué no pasó, en general?" /></>}
           <p className="pl-nota">Si está cerca del objetivo: O sea, no estás tan lejos.</p>
         </motion.div>
       )}
@@ -74,7 +74,7 @@ export function PiezaFecha() {
   return (
     <Frase id="qfecha" etapa="2" texto={texto(fx.texto)}>
       {fx.conChips && (
-        <div className="pl-fila">
+        <div className="pl-fila" data-clave={fx.propia ? undefined : 'fecha_examen'}>
           {fx.chips.map((ch) => (
             <Chip key={ch.y} as="button" type="button" subtle={!ch.on} aria-pressed={ch.on}
               onClick={() => a.cambiar((p) => ({ ...p, f: { ...p.f, fx_c: '', fecha_anio: String(ch.y) }, c: { ...p.c, qfecha: p.c.qfecha || 1 } }))}>{ch.label}</Chip>
@@ -84,7 +84,7 @@ export function PiezaFecha() {
         </div>
       )}
       {fx.propia && (
-        <div className="pl-fila">
+        <div className="pl-fila" data-clave="fecha_examen">
           <Select size="sm" label="Mes" value={st.f.fx_m || ''} onChange={(v) => propia('fx_m', v)}
             options={[{ value: '', label: 'Mes' }, ...MESES.map((m, i) => ({ value: String(i + 1), label: m }))]} />
           <Select size="sm" label="Año" value={st.f.fx_y || ''} onChange={(v) => propia('fx_y', v)}

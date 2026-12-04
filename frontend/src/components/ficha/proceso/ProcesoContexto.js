@@ -3,7 +3,8 @@ import { useReducedMotion } from 'framer-motion';
 
 /**
  * Lo que comparten todas las piezas del proceso: el estado (`st`), el contexto de Work (`ctx`), lo derivado
- * (`d`, de `derivados()`), las acciones del estado (`a`) y `texto(t, pieza)`, que llena los [huecos].
+ * (`d`, de `derivados()`), las acciones del estado (`a`), `texto(t, pieza)`, que llena los [huecos], e
+ * `ir(n, destino)`, que abre una etapa y lleva la vista a un punto (`navegar.js`).
  */
 export const ProcesoContexto = createContext(null);
 export const useProcesoCtx = () => useContext(ProcesoContexto);

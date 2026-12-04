@@ -3,7 +3,7 @@
 // estado del proceso (`st` = {c, f, nd, ia, cl}) y el contexto de Work (`ctx`, de `contexto.js`).
 import { AYUDAS, AYUDA_RE, OBJECIONES, CLAVES_OBJECION, PALABRAS_CLAVE } from './catalogos';
 import { DONDE_CLAVE, TITULO_ETAPA } from './guion';
-import { DURACIONES, PALABRAS, clean, low1, nrm, toVos } from './texto';
+import { DURACIONES, PALABRAS, clean, hash, low1, nrm, toVos } from './texto';
 
 export const lista = (v) => String(v || '').split('|').filter(Boolean);
 export const objSel = (st) => lista(st.f.obj_sel);
@@ -231,4 +231,70 @@ export function deDonde(nota) {
   const work = nota.origenes || [];
   const partes = [...etapas, ...work];
   return `${nota.src === 'ia' ? 'Learnito' : 'Lo dijo'}${partes.length ? ` en ${partes.join(', ')}` : ''}`;
+}
+
+// --- Individual o para otros (artifact: clsOf, renderMulti) ------------------------------------
+
+/** Las respuestas que se parten en renglones para marcar si cada cosa es para él o para otros. */
+export const CLAVES_VARIAS = ['esp_porque', 'objetivo', 'a_aclarar', 'a_concretar', 'a_origen', 'a_motor', 'placer', 'a_significa', 'emocional2'];
+const OTROS = /famil|hij|bebe|padres|mama|papa|pareja|espos|novi|pacientes|ayudar a|darle|darles|mis viejos|para ellos|comunidad|compartir con/;
+
+/** Una respuesta en renglones (uno por línea, «;» o «•»). */
+export const renglones = (v) => String(v || '').split(/\n|;|•/).map((x) => x.trim().replace(/[.\s]+$/, '')).filter(Boolean);
+export const claveClase = (x) => hash(nrm(x));
+/** 'yo' (individual) u 'otros': lo que marcó el closer o, si no marcó, lo que sugiere el texto. */
+export const claseDe = (st, x) => (st.cl || {})[claveClase(x)] || (OTROS.test(nrm(x)) ? 'otros' : 'yo');
+
+/** Lo que lo mueve, con de quién es: [{v (en voseo), clase}]. */
+export function alegriasConClase(st, ctx, tope = 2) {
+  const vistos = new Set();
+  const out = [];
+  String(st.f.emocional || '').split(/[.\n;•!?]+/).map((x) => x.trim().replace(/^(y|e|además|tambien|también)\s+/i, ''))
+    .filter((x) => x && x.length <= 70 && x.split(' ').length >= 2)
+    .forEach((x) => { const v = toVos(x); if (!vistos.has(v)) { vistos.add(v); out.push({ v, clase: claseDe(st, x) }); } });
+  if (!out.length) alegrias(st, ctx, tope).forEach((v) => out.push({ v, clase: v === 'tu familia' ? 'otros' : 'yo' }));
+  return out.slice(0, tope);
+}
+
+// --- Capas (etapa 3) ---------------------------------------------------------------------------
+
+const RECHAZO = /no quiero|no me gusta|cansad|harto|no me veo|para siempre|no aguanto|a las corridas|podrid|sin tiempo|no doy mas/;
+/** La pregunta que conviene después, por capa: la que se marca «Sugerida». */
+export const PREGUNTA_CAPA = { Aclarar: 'a_aclarar', Concretar: 'a_concretar', Origen: 'a_origen', Motor: 'a_motor' };
+const SIGUE_CAPA = [null, 'Aclarar', 'Concretar', 'Motor'];
+
+/** Lo último que dijo en el objetivo emocional, en qué capa está y qué preguntar después. */
+export function capaActual(st) {
+  let ultima = '';
+  let clave = '';
+  PALABRAS.forEach((k) => {
+    const v = String(st.f[k] || '').trim();
+    if (v) { ultima = k === 'emocional' ? (focoEmocional(st) || v) : v; clave = k; }
+  });
+  const capa = capaDe(ultima);
+  const sigue = !capa ? '' : capa === 3 ? 'Motor' : RECHAZO.test(nrm(ultima)) ? 'Origen' : SIGUE_CAPA[capa];
+  return { ultima, clave, capa, sigue, sugerida: sigue && !String(st.f[PREGUNTA_CAPA[sigue]] || '').trim() ? PREGUNTA_CAPA[sigue] : '' };
+}
+
+// --- Las tarjetas «Profundizar lo que ya dijo» (artifact: renderNotes, card) ------------------
+
+/** Las notas que se repreguntan en una etapa: no las objeciones (van en Intentos pasados), ni los intentos si ya
+ *  contó que buscó ayuda, ni lo que dijo en esta misma etapa. Primero las que tocan una objeción. */
+export function notasDeEtapa(st, notas, etapa) {
+  return notas
+    .filter((x) => x.t !== 'objecion' && !(x.t === 'intento' && st.c.yayu === 'Y') && String(x.e) === String(etapa)
+      && !((x.from || []).length && x.from.every((f) => f === String(etapa))))
+    .sort((a, b) => (b.ob || b.t === 'objecion' ? 1 : 0) - (a.ob || a.t === 'objecion' ? 1 : 0));
+}
+
+/** Qué ayudas nombra una nota (y lo dicho), como en el chip de Intentos pasados. `sinAyuda`: sin las respuestas de ayuda. */
+export function ayudasDeNota(st, ctx, nota, sinAyuda = false) {
+  const t = nrm(`${nota.x || ''} ${fuentes(st, ctx).filter((x) => !sinAyuda || !/^ayuda_/.test(x.k || '')).map((x) => x.a).join(' ')}`);
+  return AYUDA_RE.filter(([, r]) => r.test(t)).map(([l]) => l);
+}
+
+/** Las objeciones que suenan en lo dicho (para marcarlas como sugeridas). */
+export function objecionesSugeridas(st, ctx) {
+  const t = nrm(fuentes(st, ctx).map((x) => x.a).join(' | '));
+  return t ? CLAVES_OBJECION.filter((k) => OBJECIONES[k].re.test(t)) : [];
 }

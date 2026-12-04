@@ -9,6 +9,7 @@
 //   boton      frase con respuestas cerradas; cada una abre lo que sigue (`g` guía, `q` pregunta, `s` decile).
 //   el resto   piezas propias (especialidad, puntaje, intentos, fecha, validación, capa, cuello, ayuda,
 //              objeciones, sigue vigente, reframes, origen/motor): las dibuja `piezas/`.
+//   sugs       dónde van las tarjetas «Profundizar lo que ya dijo» (sin ancla, arriba de la etapa).
 // Los `[corchetes]` se llenan con lo que el lead ya dijo (`texto.js` › MAPA_HUECOS).
 
 const s = (texto, extra = {}) => ({ t: 'frase', texto, ...extra });
@@ -84,6 +85,7 @@ export const GUION = [
       ]),
       h('Pregunta 2 · Complemento'),
       s('Y aparte de eso, ¿hacés algo más dentro de tu plan de estudio?'),
+      { t: 'sugs' },
       h('Pregunta 3 · Cuello de botella'),
       { t: 'cuello' },
       casos(['Si', 'Hacés'], [['No identifica problemas', '¿Va más por retención, por postergar, por organizarte?']]),
@@ -97,6 +99,7 @@ export const GUION = [
     { n: '5', titulo: 'Intentos pasados', piezas: [
       h('Pregunta 1 · Ayuda previa'),
       { t: 'ayuda' },
+      { t: 'sugs' },
       { t: 'objeciones' },
       { t: 'objFlujo', piezas: [
         h('Debilitar la objeción · Paso 1 · Aclarar'),

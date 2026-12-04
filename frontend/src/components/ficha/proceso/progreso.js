@@ -49,7 +49,7 @@ export function progresoTotal(st) {
     hechas += p.hechas; total += p.total;
     porEtapa[e.n] = p.pct;
   });
-  return { pct: total ? Math.round((hechas / total) * 100) : 0, porEtapa };
+  return { pct: total ? Math.round((hechas / total) * 100) : 0, porEtapa, hechas };
 }
 
 // --- Fecha del examen ------------------------------------------------------------------------
@@ -81,7 +81,7 @@ export function fechaExamen(st) {
   const cd = fechaPropia(st.f);
   const elFecha = (txt) => `${/^\d/.test(txt) ? 'el' : 'en'} ${M(txt)}`;
   const r = { chips: [], propia: propiaOn, nota: '', fecha: cd?.txt || '', meses: cd ? cd.diff : null,
-    faltan: cd ? (cd.diff < 0 ? 'esa fecha ya pasó' : enMeses(cd.diff)) : '' };
+    faltan: cd ? (cd.diff < 0 ? 'esa fecha ya pasó' : cd.diff === 0 ? 'es este mes' : enMeses(cd.diff)) : '' };
   if (d) {
     const o = opcionesDe(d);
     const elegido = parseInt(st.f.fecha_anio, 10);

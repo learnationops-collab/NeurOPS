@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, CheckCheck, Minus, Plus, Undo2 } from 'lucide-react';
 import { Chip, LinkButton } from '../../../standard';
+import { NOTA_AUTOMATICA } from '../automaticos';
 import { useProcesoCtx } from '../ProcesoContexto';
 import { textoPlano, tipoNumero } from '../texto';
 import Aceptacion, { pideAceptacion } from './Aceptacion';
@@ -40,9 +41,10 @@ function Pistas({ id, clave }) {
 /**
  * Una frase del guion: se toca al decirla (queda tildada y la vista baja a la que sigue). Puede llevar respuesta
  * (texto, duración o lo que pase la pieza en `children`), la fila para elegir qué nombrar, «¿Entró?» y saltear.
- * La que ya contestó antes (`'auto'`) se ve cerrada: «Ya lo dijo antes», y se abre para ver o editar.
+ * La que ya contestó antes (`'auto'`) se ve cerrada: «Completada · ya lo dijo antes», y se abre para ver o editar.
+ * `sugerida`: la pregunta que conviene hacer ahora (etapa 3, según la capa). `sinSaltear`: las de las tarjetas.
  */
-export default function Frase({ id, texto, clave = null, etapa, elegir = null, sinRespuesta = false, extras = [], placeholder, children, cuenta = true }) {
+export default function Frase({ id, texto, clave = null, etapa, elegir = null, sinRespuesta = false, placeholder, children, cuenta = true, sugerida = false, sinSaltear = false }) {
   const { st, a } = useProcesoCtx();
   const reducido = useReducedMotion();
   const ref = useRef(null);
@@ -53,6 +55,8 @@ export default function Frase({ id, texto, clave = null, etapa, elegir = null, s
   const auto = estado === 'auto';
   const plano = textoPlano(texto);
   const numero = clave ? tipoNumero(plano) : null;
+  const marca = hecha ? (auto ? 'auto' : 'hecha') : salteada ? 'salteada' : '';
+  const notaAuto = auto ? NOTA_AUTOMATICA[id]?.(st) : '';
 
   const tocar = () => {
     a.alternar(id);
@@ -64,37 +68,39 @@ export default function Frase({ id, texto, clave = null, etapa, elegir = null, s
 
   if (auto && !abierta) {
     return (
-      <div className="pl-frase pl-frase--auto" data-frase={id} ref={ref}>
+      <div className="pl-frase pl-frase--auto" data-frase={cuenta ? id : undefined} data-estado="auto" data-clave={clave || undefined} ref={ref}>
         <span className="pl-tick pl-tick--on" aria-hidden="true"><CheckCheck size={14} /></span>
         <span className="pl-frase-corta">{plano}</span>
-        <Chip subtle color="#2EE6C8">Ya lo dijo antes</Chip>
+        <Chip subtle color="#2EE6C8">Completada · ya lo dijo antes</Chip>
         <LinkButton onClick={() => setAbierta(true)}>Ver o editar</LinkButton>
       </div>
     );
   }
 
   return (
-    <motion.div className={`pl-frase${hecha ? ' pl-frase--hecha' : ''}${salteada ? ' pl-frase--salteada' : ''}`}
-      data-frase={cuenta ? id : undefined} ref={ref} layout={reducido ? false : 'position'}>
+    <motion.div className={`pl-frase${hecha ? ' pl-frase--hecha' : ''}${salteada ? ' pl-frase--salteada' : ''}${sugerida && !hecha ? ' pl-frase--sugerida' : ''}`}
+      data-frase={cuenta ? id : undefined} data-estado={marca} data-clave={clave || undefined} ref={ref} layout={reducido ? false : 'position'}>
       <div className="pl-frase-cab">
         <button type="button" className="pl-decir" aria-pressed={hecha} onClick={tocar}>
           <span className={`pl-tick${hecha ? ' pl-tick--on' : ''}`} aria-hidden="true">{hecha && <Check size={14} strokeWidth={3} />}</span>
           <Texto texto={texto} />
+          {sugerida && !hecha && <Chip subtle color="#2EE6C8" className="pl-sugerida">Sugerida</Chip>}
         </button>
-        <button type="button" className="pl-saltear" aria-pressed={salteada}
+        {!sinSaltear && <button type="button" className="pl-saltear" aria-pressed={salteada}
           aria-label={salteada ? 'Volver a incluir esta pregunta' : 'No la voy a hacer'}
           data-tip={salteada ? 'La voy a hacer' : 'Saltear|No la voy a hacer'}
           onClick={() => a.marcar(id, salteada ? undefined : 'skip')}>
           {salteada ? <Undo2 size={15} /> : <Minus size={15} />}
-        </button>
+        </button>}
       </div>
       {!salteada && (
         <div className="pl-frase-cuerpo">
-          {auto && <LinkButton onClick={() => setAbierta(false)}>Cerrar</LinkButton>}
+          {auto && <LinkButton onClick={() => setAbierta(false)}>Contraer</LinkButton>}
+          {notaAuto && <p className="pl-nota">{notaAuto}</p>}
           {elegir && <Elegir {...elegir} />}
           {children}
           {clave && !sinRespuesta && (numero
-            ? <Duracion id={id} clave={clave} tipo={numero} extras={extras} />
+            ? <Duracion id={id} clave={clave} tipo={numero} />
             : <Respuesta id={id} clave={clave} placeholder={placeholder} />)}
           {clave && <Pistas id={id} clave={clave} />}
           {pideAceptacion(etapa, plano) && <Aceptacion id={id} />}

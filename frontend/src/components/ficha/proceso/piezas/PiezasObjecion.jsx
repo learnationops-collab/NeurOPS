@@ -4,7 +4,7 @@ import { Check, Plus } from 'lucide-react';
 import { Chip, Input, Segmented } from '../../../standard';
 import { AYUDAS, CLAVES_OBJECION, OBJECIONES, RESPUESTAS_REFRAME } from '../catalogos';
 import { FRASES, textoReframe } from '../frasesDinamicas';
-import { ayudasConocidas, ayudasTodas, cuentaObjeciones, lista, objSel, textoObjecion } from '../lector';
+import { ayudasConocidas, ayudasTodas, cuentaObjeciones, lista, objSel, objecionesSugeridas, textoObjecion } from '../lector';
 import { useEntrada, useProcesoCtx } from '../ProcesoContexto';
 import { joinY } from '../texto';
 import Frase from './Frase';
@@ -35,14 +35,16 @@ export function PiezaAyuda() {
         <Segmented size="sm" value={y} label="¿Buscó ayuda?" options={[{ value: 'Y', label: 'Sí' }, { value: 'N', label: 'No' }]}
           onChange={(v) => a.cambiar((p) => {
             const c = { ...p.c };
-            if (c.yayu === v) delete c.yayu; else { c.yayu = v; c.qayu = c.qayu && c.qayu !== 'skip' ? c.qayu : 1; }
-            return { ...p, c };
+            if (c.yayu === v) { delete c.yayu; delete c.qayu; return { ...p, c }; }
+            c.yayu = v;
+            c.qayu = c.qayu && c.qayu !== 'skip' ? c.qayu : 1;
+            return conAyuda({ ...p, c }, ctx, p.f);
           })} />
       </Frase>
       {y === 'Y' && (
         <motion.div {...entrada()}>
-          <div className="pl-fila" role="group" aria-label="Qué usó">
-            <span className="pl-rotulo">Qué usó</span>
+          <div className="pl-fila" role="group" aria-label="Qué usó" data-clave="ayuda">
+            <span className="pl-rotulo">{conocidas.length ? '¿Qué otras cosas usó? Marcá solo lo nuevo' : '¿Qué usó? Marcá todo lo que nombre'}</span>
             {AYUDAS.filter(([l]) => !conocidas.includes(l)).map(([l]) => (
               <Chip key={l} as="button" type="button" subtle={!usadas.includes(l)} aria-pressed={usadas.includes(l)}
                 onClick={() => alternarUso(l)}>{l}</Chip>
@@ -60,7 +62,7 @@ export function PiezaAyuda() {
           <Frase id="qayun" etapa="5" clave="ayuda_freno" placeholder="Lo que lo frenó, en sus palabras"
             texto="No te lo pregunto para juzgarte, sino para entender cómo pensás: ¿qué te frenó de buscarla antes?" />
           {String(st.f.ayuda_freno || '').trim() && (
-            <Frase id="qcamb" etapa="5" clave="ayuda_cambio" texto={texto(FRASES.ayudaCambio(d).texto)} />
+            <Frase id="qcamb" etapa="5" clave="ayuda_cambio" placeholder="Lo que cambió, en sus palabras" texto={texto(FRASES.ayudaCambio(d).texto)} />
           )}
         </motion.div>
       )}
@@ -68,27 +70,49 @@ export function PiezaAyuda() {
   );
 }
 
-/** Etapa 5 · Las objeciones para trabajar: las que más salieron primero; con número, cuántas veces apareció. */
+/**
+ * Etapa 5 · Las objeciones anotadas para trabajar (aparece cuando ya contestó si buscó ayuda). Arriba las que salieron
+ * en la llamada, con cuántas veces y una barra que lo muestra; las que suenan en lo dicho y no están marcadas, en
+ * punteado; abajo, «No salieron en la llamada».
+ */
 export function PiezaObjeciones() {
   const { st, ctx, a } = useProcesoCtx();
-  const cuenta = cuentaObjeciones(st, ctx);
+  const entrada = useEntrada();
   const sel = objSel(st);
-  const orden = [...CLAVES_OBJECION].sort((x, y) => cuenta[y] - cuenta[x]);
+  if (!st.c.yayu && !sel.length) return null;
+  const cuenta = cuentaObjeciones(st, ctx);
+  const sugeridas = objecionesSugeridas(st, ctx);
+  const tope = Math.max(1, ...Object.values(cuenta));
+  const peso = (k) => (cuenta[k] || 0) * 10 + (sel.includes(k) ? 5 : 0);
+  const orden = [...CLAVES_OBJECION].sort((x, y) => peso(y) - peso(x));
+  const calientes = orden.filter((k) => cuenta[k] > 0 || sel.includes(k));
+  const frias = [...orden.filter((k) => !calientes.includes(k)), 'otra'];
+  const nota = sugeridas.length && !sugeridas.every((k) => sel.includes(k))
+    ? 'Ordenadas por cuántas veces salió en la llamada.'
+    : (st.c.yayu === 'Y' && !sel.length ? 'Si de lo que le faltó no sale una objeción, pasás directo a Conciencia.' : '');
+  const chip = (k, i) => {
+    const on = sel.includes(k);
+    const n = cuenta[k] || 0;
+    const sugerida = sugeridas.includes(k) && !on;
+    return (
+      <motion.span key={k} className={`pl-obj${sugerida ? ' pl-obj--sug' : ''}`} style={{ '--p': `${(n / tope) * 100}%` }} {...entrada(i)}>
+        <Chip as="button" type="button" subtle={!on} color="#FFB547" aria-pressed={on}
+          icon={on ? <Check size={13} /> : <Plus size={13} />} onClick={() => alternarObjecion(a, k)}
+          data-tip={sugerida ? 'Suena en lo que dijo|Tocá para marcarla' : undefined}>
+          {k === 'otra' ? 'Otra' : OBJECIONES[k].l}
+          {n > 0 && <span className="pl-cuenta">{n === 1 ? '1 vez' : `${n} veces`}</span>}
+        </Chip>
+        {n > 0 && <i className="pl-obj-barra" aria-hidden="true" />}
+      </motion.span>
+    );
+  };
   return (
-    <div className="pl-objeciones">
-      <span className="pl-rotulo">Objeciones para trabajar</span>
+    <div className="pl-objeciones" data-clave="objecion">
+      <span className="pl-rotulo">Objeciones anotadas para trabajar</span>
       <div className="pl-fila" role="group" aria-label="Objeciones">
-        {[...orden, 'otra'].map((k) => {
-          const on = sel.includes(k);
-          return (
-            <Chip key={k} as="button" type="button" subtle={!on} color="#FFB547" aria-pressed={on}
-              icon={on ? <Check size={13} /> : <Plus size={13} />} onClick={() => alternarObjecion(a, k)}
-              data-tip={cuenta[k] ? `Salió ${cuenta[k] === 1 ? 'una vez' : `${cuenta[k]} veces`}` : undefined}>
-              {k === 'otra' ? 'Otra' : OBJECIONES[k].l}
-              {cuenta[k] > 0 && <span className="pl-cuenta">{cuenta[k]}</span>}
-            </Chip>
-          );
-        })}
+        {calientes.map(chip)}
+        {calientes.length > 0 && <span className="pl-obj-sep">No salieron en la llamada</span>}
+        {frias.map((k, i) => chip(k, calientes.length + i))}
         {sel.includes('otra') && (
           <Input className="pl-otro" value={st.f.objecion_otra || ''} maxLength={60} placeholder="¿Cuál?" aria-label="Otra objeción" autoFocus
             onChange={(e) => a.cambiar((p) => {
@@ -97,14 +121,16 @@ export function PiezaObjeciones() {
             })} />
         )}
       </div>
+      {nota && <p className="pl-nota">{nota}</p>}
     </div>
   );
 }
 
 const VIGENTE = [
   { v: 'si', label: 'Sí, todavía', g: 'Sigue vigente: pasá al paso 3, el reframe.' },
-  { v: 'no', label: 'No, ahora es distinto', q: '¿Y qué cambió?' },
-  { v: 'ext', label: 'Algo externo', q: 'Ok, pero más allá de eso, ¿qué cambió en vos? ¿Qué tenés distinto hoy, comparado con hace [tiempo]?' },
+  { v: 'no', label: 'No, ahora es distinto', q: '¿Y qué cambió?', ph: 'Lo que cambió, en sus palabras' },
+  { v: 'ext', label: 'Algo externo', q: 'Ok, pero más allá de eso, ¿qué cambió en vos? ¿Qué tenés distinto hoy, comparado con hace [tiempo]?',
+    rotulo: 'Preguntale · si nombró algo externo', ph: 'Lo que cambió en él, en sus palabras' },
 ];
 
 /** Etapa 5 · Debilitar la objeción, paso 2: ¿sigue vigente? */
@@ -138,7 +164,8 @@ export function Reframes() {
             if (!yn) return <Frase key={id} id={id} etapa="5" clave={`rfa_${k}_${i}`} texto={t} />;
             return (
               <Frase key={id} id={id} etapa="5" texto={t}>
-                <Ramas id={`ryn_${k}_${i}`} opciones={yn} marca={id} clave={(v) => `rfa_${k}_${i}_${v.toLowerCase()}`} />
+                <Ramas id={`ryn_${k}_${i}`} opciones={yn.map((o) => ({ ...o, rotulo: `Si dice «${o.label.toLowerCase()}» · preguntale` }))}
+                  marca={id} clave={(v) => `rfa_${k}_${i}_${v.toLowerCase()}`} />
               </Frase>
             );
           })}

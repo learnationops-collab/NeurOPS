@@ -285,3 +285,10 @@
 
 ### 04/12/2026 · Payroll › A pagar más compacto
 - La cabecera de A pagar ya no repite el mes: el total con su barra y, en una sola franja de tarjetas chicas, lo transferido, lo que falta, lo que hay que revisar y lo que falta por Mercury y por AirTM ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx), [finanzasApp.css](../../frontend/src/pages/comercial/components/finanzas/app/finanzasApp.css)).
+
+### 04/12/2026 · Ficha: Proceso trae todo el guion del artifact (ADR-W355)
+- Tarjetas «Profundizar lo que ya dijo» con «Anotar en Problemas» / «Anotar en Intentos pasados», «Ver las otras preguntas», «Otra pregunta», el chip de objeción, saltear y descartar; ancladas en las etapas 4 y 5 ([Tarjeta.jsx](../../frontend/src/components/ficha/proceso/piezas/Tarjeta.jsx), [Sugerencias.jsx](../../frontend/src/components/ficha/proceso/piezas/Sugerencias.jsx)).
+- «Individual / Para otros» por renglón en las respuestas con varias cosas y en el objetivo emocional; se ve en «Lo mueve» y sugiere el caso de la etapa 8 ([Clasificar.jsx](../../frontend/src/components/ficha/proceso/piezas/Clasificar.jsx)).
+- Riel con completa / incompleta / sin cubrir, cuenta de frases y burbuja de tarjetas; un toque lleva a lo que falta y destella; los `[huecos]` llevan a su respuesta ([ProcesoVista.jsx](../../frontend/src/components/ficha/proceso/ProcesoVista.jsx), [navegar.js](../../frontend/src/components/ficha/proceso/navegar.js)).
+- El cuello de botella se llena solo con los problemas nombrados y el reloj arranca con la primera frase ([automaticos.js](../../frontend/src/components/ficha/proceso/automaticos.js)).
+- Objeciones ordenadas por cuántas veces salieron, con su barra y «No salieron en la llamada»; «Sugerida» en la pregunta de capa; atajos de duración, rótulos y textos del artifact ([PiezasObjecion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasObjecion.jsx), [PiezasEmocion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasEmocion.jsx)).

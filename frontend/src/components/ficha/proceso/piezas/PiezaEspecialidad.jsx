@@ -36,7 +36,7 @@ export default function PiezaEspecialidad() {
   return (
     <>
       <Frase id="qesp" texto="¿A qué especialidad?" etapa="2">
-        <div className="pl-fila">
+        <div className="pl-fila" data-clave="especialidad">
           {sel.map((t) => (
             <Chip key={t} color="#FF3FA4" icon={null}>
               {t}

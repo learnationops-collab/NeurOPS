@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { guardarProceso } from '../fichaApi';
+import { conAutomaticos } from './automaticos';
 import { contextoDe, estadoInicial } from './contexto';
 import { progresoTotal } from './progreso';
 
@@ -53,16 +54,22 @@ export default function useProceso(ficha, { onCambio } = {}) {
   }, [enviar]);
 
   /** Cambia el estado con una función (`prev → nuevo`) y agenda el guardado. */
+  // Después de cada cambio se aplica lo automático (cuello de botella, reloj): `automaticos.js`.
   const sucio = useRef(false);
+  const ctxRef = useRef(ctx);
+  ctxRef.current = ctx;
   const cambiar = useCallback((fn) => {
     setSt((prev) => {
-      const nuevo = fn(prev);
+      const cambiado = fn(prev);
+      const nuevo = conAutomaticos(cambiado, ctxRef.current, progresoTotal(cambiado).hechas);
       if (nuevo === prev) return prev;
       sucio.current = true;
       const { pct, porEtapa } = progresoTotal(nuevo);
       return { ...nuevo, pc: pct, stp: porEtapa };
     });
   }, []);
+  // Al abrir: lo automático con lo que ya está (sin cambios, no se guarda nada).
+  useEffect(() => { cambiar((p) => p); }, [appt, cambiar]);
 
   // El guardado y el aviso hacia afuera van en un efecto, no dentro del `setSt`: ahí correrían dos veces en
   // StrictMode y avisarían al padre en medio de un render.
@@ -85,8 +92,11 @@ export default function useProceso(ficha, { onCambio } = {}) {
     // Anotar la respuesta de una frase la deja dicha; borrarla la desmarca (si no estaba salteada).
     responder: (id, k, v) => cambiar((p) => {
       const lleno = String(v ?? '').trim() !== '';
-      const c = id ? conValor(p.c, id, lleno ? (p.c[id] && p.c[id] !== 'skip' ? p.c[id] : 1) : (p.c[id] === 'skip' ? 'skip' : undefined)) : p.c;
-      return { ...p, c, f: conValor(p.f, k, v) };
+      const antes = p.c[id];
+      const c = id ? conValor(p.c, id, lleno ? (antes && antes !== 'skip' && antes !== 'auto' ? antes : 1) : (antes === 'skip' ? 'skip' : undefined)) : p.c;
+      const f = conValor(p.f, k, v);
+      if (k === 'problema') delete f.problema_auto; // editado a mano: ya no se llena solo
+      return { ...p, c, f };
     }),
     irA: (n) => cambiar((p) => (p.etapa === n ? p : { ...p, etapa: n })),
     guardarYa: enviar,

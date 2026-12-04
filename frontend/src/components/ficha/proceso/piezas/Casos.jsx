@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Segmented } from '../../../standard';
-import { FRASES } from '../frasesDinamicas';
+import { FRASES, elegidos } from '../frasesDinamicas';
+import { alegriasConClase } from '../lector';
 import { useEntrada, useProcesoCtx } from '../ProcesoContexto';
 import { hash } from '../texto';
 import Frase from './Frase';
@@ -42,12 +43,21 @@ function Celda({ col, celda, varias, etapa }) {
   );
 }
 
+/** Etapa 8: si lo que eligió de placer futuro es para otros (marcado en «Individual / Para otros»), se sugiere ese caso. */
+function casoSugerido(st, ctx, rotulos) {
+  if (!rotulos.includes('Para otros') || !rotulos.includes('Individual')) return null;
+  const todas = alegriasConClase(st, ctx, 6);
+  if (!todas.length) return null;
+  const sel = elegidos(st, 'pf1', todas.map((x) => x.v), todas.slice(0, 1).map((x) => x.v));
+  return todas.some((x) => sel.includes(x.v) && x.clase === 'otros') ? 'Para otros' : 'Individual';
+}
+
 /**
  * «Si pasa X, hacés Y». Cada caso tiene su Sí/No: el Sí abre lo que se hace. Si los casos son excluyentes (se abrió
  * o no), se elige uno con un selector.
  */
 export default function Casos({ pieza, etapa }) {
-  const { st, a } = useProcesoCtx();
+  const { st, ctx, a } = useProcesoCtx();
   const entrada = useEntrada();
   const { columnas, filas } = pieza;
   const ids = filas.map((f) => `y_${etapa}_${hash(f[0])}`);
@@ -59,6 +69,7 @@ export default function Casos({ pieza, etapa }) {
 
   if (excluyente) {
     const elegido = ids.findIndex((id) => st.c[id] === 'Y');
+    const sugerido = elegido < 0 ? casoSugerido(st, ctx, rotulos) : null;
     const elegir = (i) => a.cambiar((p) => {
       const c = { ...p.c };
       const ya = c[ids[i]] === 'Y';
@@ -72,6 +83,7 @@ export default function Casos({ pieza, etapa }) {
           <span className="pl-rotulo">{columnas[0].replace(/^Si\b/, '').trim() || 'Qué pasó'}</span>
           <Segmented size="sm" value={elegido >= 0 ? elegido : null} label="Qué pasó"
             options={rotulos.map((l, i) => ({ value: i, label: l }))} onChange={elegir} />
+          {sugerido && <span className="pl-origen" data-tip="Sale de lo que marcaste como individual o para otros">Sugerido: {sugerido}</span>}
         </div>
         {elegido >= 0 && (
           <motion.div key={elegido} className="pl-caso-cuerpo" {...entrada()}>

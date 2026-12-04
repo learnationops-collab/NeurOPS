@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { Chip, Input, Segmented, TextArea } from '../../../standard';
 import { CLAVES_OBJECION, OBJECIONES } from '../catalogos';
-import { objSel, textoObjecion } from '../lector';
+import { CLAVES_VARIAS, objSel, textoObjecion } from '../lector';
 import { useProcesoCtx } from '../ProcesoContexto';
-import { NUMEROS, leerNumero, nrm, textoNumero } from '../texto';
+import { NUMEROS, clean, leerNumero, nrm, textoNumero } from '../texto';
+import Clasificar from './Clasificar';
 
 /** Marca o desmarca una objeción para trabajar (etapa 5). */
 export const alternarObjecion = (a, k) => a.cambiar((p) => {
@@ -29,7 +30,7 @@ function PosibleObjecion({ valor }) {
       {ks.map((k) => (
         <Chip key={k} as="button" type="button" subtle={!sel.includes(k)} color="#FFB547" aria-pressed={sel.includes(k)}
           icon={sel.includes(k) ? <Check size={13} /> : <Plus size={13} />} onClick={() => alternarObjecion(a, k)}>
-          {OBJECIONES[k].l}
+          {OBJECIONES[k].l}{sel.includes(k) ? ' · marcada' : ''}
         </Chip>
       ))}
     </div>
@@ -60,23 +61,39 @@ function Completar({ clave, valor, onCambio }) {
   );
 }
 
-/** La respuesta escrita de una frase: crece sola, avisa si suena a objeción y ofrece completar. */
+// Las respuestas de las tarjetas y de los reframes no se vuelven a leer como objeción (ya están en ese flujo).
+const SIN_EXTRAS = /^(rfa_|nqa_)/;
+
+/**
+ * La respuesta escrita de una frase: crece sola, ofrece completar, separa las respuestas con varias cosas
+ * (individual o para otros) y avisa si suena a objeción.
+ */
 export default function Respuesta({ id = null, clave, placeholder = 'Escribí su respuesta', etiqueta = 'Respuesta', autoFocus = false }) {
   const { st, a } = useProcesoCtx();
   const valor = st.f[clave] || '';
   const cambiar = (v) => a.responder(id, clave, v);
+  const extras = !SIN_EXTRAS.test(clave);
   return (
-    <div className="pl-resp">
+    <div className="pl-resp" data-clave={clave}>
       <TextArea className="pl-area" value={valor} placeholder={placeholder} aria-label={etiqueta} rows={1}
         autoFocus={autoFocus} onChange={(e) => cambiar(e.target.value)} />
-      <Completar clave={clave} valor={valor} onCambio={cambiar} />
-      <PosibleObjecion valor={valor} />
+      {extras && <Completar clave={clave} valor={valor} onCambio={cambiar} />}
+      {CLAVES_VARIAS.includes(clave) && <Clasificar valor={valor} />}
+      {extras && <PosibleObjecion valor={valor} />}
     </div>
   );
 }
 
+/** Atajos de una duración con lo que ya se sabe: desde que se recibió, desde el primer intento. */
+function atajosDuracion(st, clave) {
+  const out = [];
+  if (st.c.yint === 'Y' && ['tiempo', 'tiempo_prob', 'tiempo_sol'].includes(clave)) out.push('desde el primer intento');
+  if (clean(st.f.graduado) && ['tiempo', 'tiempo_prob'].includes(clave)) out.push(`desde que se recibió, hace ${clean(st.f.graduado)}`);
+  return out;
+}
+
 /** Una cantidad con su unidad: «2 años», «3 horas por día». Chips rápidos y, en las duraciones, un detalle. */
-export function Duracion({ id = null, clave, tipo = 'dur', extras = [] }) {
+export function Duracion({ id = null, clave, tipo = 'dur' }) {
   const { st, a } = useProcesoCtx();
   const K = NUMEROS[tipo];
   const valor = st.f[clave] || '';
@@ -84,9 +101,9 @@ export function Duracion({ id = null, clave, tipo = 'dur', extras = [] }) {
   const [unidad, setUnidad] = useState(leido?.u || K.d);
   const u = leido?.u || unidad;
   const poner = (v) => a.responder(id, clave, v);
-  const rapidos = [...extras, ...K.q.map(([n, uu]) => textoNumero(n, uu, tipo))];
+  const rapidos = [...atajosDuracion(st, clave), ...K.q.map(([n, uu]) => textoNumero(n, uu, tipo))];
   return (
-    <div className="pl-dur">
+    <div className="pl-dur" data-clave={clave}>
       <div className="pl-fila">
         <Input variant="number" type="number" inputMode="numeric" min={0} max={K.max} placeholder="—" aria-label="Cantidad"
           value={leido ? leido.n : ''}
@@ -102,7 +119,7 @@ export function Duracion({ id = null, clave, tipo = 'dur', extras = [] }) {
         ))}
       </div>
       {tipo === 'dur' && (
-        <Input className="pl-detalle" value={st.f[`${clave}_x`] || ''} maxLength={90} placeholder="+ Detalle · ej.: desde que reprobó el examen"
+        <Input className="pl-detalle" value={st.f[`${clave}_x`] || ''} maxLength={90} placeholder="+ Detalle opcional · ej.: desde que reprobaste el examen"
           aria-label="Detalle opcional" onChange={(e) => a.anotar(`${clave}_x`, e.target.value)} />
       )}
     </div>
@@ -119,7 +136,7 @@ export function Porcentaje({ id = null, clave, etiqueta }) {
     a.responder(id, clave, limpio);
   };
   return (
-    <div className={`pl-pct${v === '' ? ' pl-pct--vacio' : ''}`}>
+    <div className={`pl-pct${v === '' ? ' pl-pct--vacio' : ''}`} data-clave={clave}>
       <div className="pl-fila">
         <Input variant="number" type="number" inputMode="numeric" min={0} max={100} placeholder="—" aria-label={etiqueta}
           value={v} onChange={(e) => poner(e.target.value)} />
@@ -127,6 +144,7 @@ export function Porcentaje({ id = null, clave, etiqueta }) {
       </div>
       <input type="range" className="pl-rango" min={0} max={100} step={1} value={v || 0} aria-label={`${etiqueta}, barra`}
         style={{ '--v': `${v || 0}%` }} onChange={(e) => poner(e.target.value)} />
+      <span className="pl-escala" aria-hidden="true"><span>0</span><span>50</span><span>100</span></span>
     </div>
   );
 }

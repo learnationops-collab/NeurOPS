@@ -16,7 +16,7 @@ export function PiezaPuntaje() {
       {!noFijo && <Porcentaje id="qpt1" clave="puntaje" etiqueta="Puntaje que debería tener" />}
       <div className="pl-fila">
         <Chip as="button" type="button" subtle={!noFijo} aria-pressed={noFijo} onClick={() => a.alternar('nofijo')}>
-          Dice que no hay puntaje fijo
+          Dice que no hay puntaje fijo, que depende de quién saque más
         </Chip>
       </div>
       {noFijo && (

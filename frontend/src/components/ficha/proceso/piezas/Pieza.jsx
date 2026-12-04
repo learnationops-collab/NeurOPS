@@ -1,6 +1,6 @@
 import React from 'react';
 import { FRASES } from '../frasesDinamicas';
-import { objSel } from '../lector';
+import { capaActual, objSel } from '../lector';
 import { useProcesoCtx } from '../ProcesoContexto';
 import Casos from './Casos';
 import Frase from './Frase';
@@ -10,6 +10,7 @@ import { PiezaPuntaje, PiezaPuntajeActual } from './PiezaPuntaje';
 import { PiezaCapa, PiezaDinamica, PiezaValidacion } from './PiezasEmocion';
 import { PiezaAyuda, PiezaObjeciones, Reframes, SigueVigente } from './PiezasObjecion';
 import Ramas from './Ramas';
+import Sugerencias from './Sugerencias';
 
 const PROPIAS = {
   especialidad: PiezaEspecialidad, puntaje: PiezaPuntaje, puntajeActual: PiezaPuntajeActual, intentos: PiezaIntentos,
@@ -23,7 +24,8 @@ export default function Pieza({ pieza: p, etapa }) {
   switch (p.t) {
     case 'frase': {
       const armada = p.din ? FRASES[p.din](d) : { texto: p.texto };
-      return <Frase id={p.id} texto={texto(armada.texto, p)} clave={p.clave} etapa={etapa} elegir={armada.elegir} />;
+      const sugerida = !!p.clave && capaActual(st).sugerida === p.clave;
+      return <Frase id={p.id} texto={texto(armada.texto, p)} clave={p.clave} etapa={etapa} elegir={armada.elegir} sugerida={sugerida} />;
     }
     case 'titulo': return <h4 className="pl-titulo">{p.texto}</h4>;
     case 'nota': return <p className="pl-nota">{p.texto}</p>;
@@ -38,6 +40,7 @@ export default function Pieza({ pieza: p, etapa }) {
       );
     }
     case 'dinamica': return <PiezaDinamica id={p.id} />;
+    case 'sugs': return <Sugerencias etapa={etapa} />;
     case 'objFlujo':
       if (!objSel(st).length) return null;
       return <div className="pl-flujo">{p.piezas.map((x, i) => <Pieza key={x.id || `${x.t}${i}`} pieza={x} etapa={etapa} />)}</div>;

@@ -14,13 +14,16 @@ const reloj = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s 
 function ritmo(pc, min) {
   if (min < 3) return null;
   const esperado = Math.min(100, (min / REFERENCIA) * 100);
-  if (pc >= esperado - 10) return ['En ritmo', 'ok'];
-  if (pc >= esperado - 25) return ['Un poco lento', 'mid'];
+  if (pc >= esperado - 8) return ['En ritmo', 'ok'];
+  if (pc >= esperado - 20) return ['Un poco lento', 'mid'];
   return ['Apurate', 'bad'];
 }
 
-/** La cabecera del proceso: el lead, su examen, el avance, el reloj de la llamada y el guardado. */
-export default function BarraProceso({ guardado, onReintentar, amplia, onAmplia }) {
+/**
+ * La cabecera del proceso: el lead, su examen, la etapa abierta, el avance, el reloj de la llamada (arranca solo con
+ * la primera frase tildada; se pausa y sigue con un toque) y el guardado.
+ */
+export default function BarraProceso({ etapa, guardado, onReintentar, amplia, onAmplia }) {
   const { st, ctx, a } = useProcesoCtx();
   const quieto = useReducedMotion();
   const ses = st.ses || null;
@@ -34,18 +37,21 @@ export default function BarraProceso({ guardado, onReintentar, amplia, onAmplia 
 
   const ms = transcurrido(ses, ahora);
   const pc = st.pc || 0;
-  const r = corriendo ? ritmo(pc, ms / 60000) : null;
+  const min = Math.floor(ms / 60000);
+  const r = ses ? ritmo(pc, ms / 60000) : null;
   const examen = st.f.examen || ctx.examen || '';
   const alternarReloj = () => a.cambiar((p) => {
     const s = p.ses || { acc: 0, since: null };
     const t = Date.now();
-    return { ...p, ses: s.since ? { acc: (s.acc || 0) + (t - s.since), since: null } : { acc: s.acc || 0, since: t } };
+    const st0 = s.st || t;
+    return { ...p, ses: s.since ? { st: st0, acc: (s.acc || 0) + (t - s.since), since: null } : { st: st0, acc: s.acc || 0, since: t } };
   });
 
   return (
     <div className="pl-barra">
       <div className="pl-barra-lead">
         <span className="pl-barra-nombre">{ctx.nombre || 'Lead'}</span>
+        {etapa && <span className="pl-barra-etapa" aria-live="polite">{etapa.n} · {etapa.titulo}</span>}
         <Select size="sm" label="Examen" value={examen} onChange={(v) => a.anotar('examen', v)}
           options={[{ value: '', label: 'Examen' }, ...EXAMENES.map((x) => ({ value: x, label: PAIS_EXAMEN[x] ? `${PAIS_EXAMEN[x].split(' ')[0]} ${x}` : x }))]} />
       </div>
@@ -55,11 +61,11 @@ export default function BarraProceso({ guardado, onReintentar, amplia, onAmplia 
       </div>
       <div className="pl-barra-acciones">
         <button type="button" className={`pl-reloj${corriendo ? ' pl-reloj--on' : ''}`} onClick={alternarReloj}
-          data-tip={corriendo ? 'Pausar el reloj' : 'Arrancar el reloj|Para ver el ritmo contra 60 minutos'}>
+          data-tip={corriendo ? 'Tiempo de la llamada|Tocá para pausar' : ses ? 'En pausa|Tocá para seguir' : 'Arrancar el reloj|Arranca solo con la primera frase'}>
           {corriendo ? <Pause size={14} /> : <Play size={14} />}
-          <span>{reloj(ms)}</span>
+          <span>{ses ? reloj(ms) : 'Iniciar'}</span>
         </button>
-        {r && <span className={`pl-ritmo pl-ritmo--${r[1]}`}>{r[0]}</span>}
+        {r && <span className={`pl-ritmo pl-ritmo--${r[1]}`} data-tip={`Ritmo|Referencia: ${REFERENCIA} min para todo el guion. Llevás ${pc}% en ${min} min.`}>{r[0]}</span>}
         <span className={`pl-guardado pl-guardado--${guardado.estado}`} aria-live="polite"
           data-tip={guardado.estado === 'error' ? `No se guardó|${guardado.motivo || 'Tocá para reintentar'}` : 'Se guarda solo'}>
           {guardado.estado === 'error'
