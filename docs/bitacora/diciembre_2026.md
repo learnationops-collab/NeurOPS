@@ -264,3 +264,6 @@
 - Payroll tiene tres pestañas junto al título, cada una con su monto: Fijos + Comisiones = A pagar ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx)).
 - Fijos: el sueldo base de cada persona, editable en borrador con «Guardar y aplicar»; en un mes actual o futuro vale desde ese mes, en uno pasado solo ese mes ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
 - Comisiones pasa a ser una pestaña de Payroll (los % arriba, quién cobra cuánto abajo) y sale del dock; los links viejos abren Payroll ([PestanaComisiones.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaComisiones.jsx), [FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+
+### 04/12/2026 · Payroll › Fijos en tarjetas
+- Cada área es una grilla de tarjetas chicas con nombre, puesto y el monto, que se edita tocándolo: se ve todo sin deslizar. Sin fijo, la tarjeta queda apagada; el cambio sin guardar, en magenta ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx), [pestanaFijos.css](../../frontend/src/pages/comercial/components/finanzas/app/pestanaFijos.css)).

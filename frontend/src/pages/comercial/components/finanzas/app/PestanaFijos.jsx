@@ -5,12 +5,17 @@ import { nombreDelMes } from '../comun';
 import { AREAS, iniciales, money, r2, sum } from './modelo';
 import { numero } from './PanelAjustes';
 import { Numero } from './piezas';
+import './pestanaFijos.css';
 
 /**
  * Payroll › Fijos (04/12/2026, Mario): el sueldo base de cada persona, editable en el lugar. Los
  * cambios quedan en borrador (borde magenta) hasta «Guardar y aplicar»: se guardan en la nómina del
  * mes elegido y, si es este mes o uno que viene, también en el integrante, para los meses siguientes.
  * Un mes pasado se corrige solo a sí mismo.
+ *
+ * Tarjetas (Mario, 04/12/2026): cada área es una grilla de tarjetas chicas con lo que importa (nombre,
+ * puesto y el monto, que se edita tocándolo), para verlo todo sin deslizar. El área va en su cabecera y
+ * en el borde de la tarjeta; sin fijo, la tarjeta queda apagada.
  */
 const mesDeHoy = () => {
     const d = new Date();
@@ -28,7 +33,6 @@ const PestanaFijos = ({ app, mes }) => {
     const valor = (p) => (p.k in borrador ? numero(borrador[p.k]) : p.base);
     const cambiados = personas.filter((p) => p.k in borrador && valor(p) !== p.base);
     const total = sum(personas, valor);
-    const mx = Math.max(1, ...personas.map(valor));
     const haciaAdelante = mes && mes >= mesDeHoy();
 
     const guardar = async () => {
@@ -53,30 +57,36 @@ const PestanaFijos = ({ app, mes }) => {
                 <div><div className="eyebrow">Configuración</div><h2>Sueldos fijos</h2></div>
                 <Numero valor={total} className="fj-tot" />
             </div>
-            <div className="areas">
+            <div className="fjt-areas">
                 {AREAS.map(([a, t, c]) => {
-                    const ps = personas.filter((p) => p.a === a).sort((x, y) => y.base - x.base);
+                    const ps = personas.filter((p) => p.a === a).sort((x, y) => valor(y) - valor(x) || x.n.localeCompare(y.n));
                     if (!ps.length) return null;
+                    const conFijo = ps.filter((p) => valor(p) > 0).length;
                     return (
-                        <div key={a} style={{ '--c': c }}>
-                            <div className="ah"><h3>{t}</h3><span>{money(sum(ps, valor), 0)}</span></div>
-                            <div className="fj-list">
-                                {ps.map((p, i) => {
+                        <div key={a} className="fjt-area" style={{ '--c': c }}>
+                            <div className="fjt-ah">
+                                <h3>{t}</h3>
+                                <small>{conFijo} de {ps.length} con fijo</small>
+                                <b>{money(sum(ps, valor), 0)}</b>
+                            </div>
+                            <div className="fjt-grid">
+                                {ps.map((p) => {
                                     const v = valor(p);
                                     const pen = p.k in borrador && v !== p.base;
                                     return (
-                                        <div key={p.k} className={`fj-row${pen ? ' pen' : ''}${v ? '' : ' cero'}`}>
-                                            <div className="av">{iniciales(p.n)}</div>
-                                            <div className="who"><b>{p.n}</b><small>{p.rol}</small></div>
-                                            <div className="tr"><i className="grow" style={{ width: `${(v / mx) * 100}%`, '--d': `${i * 0.06}s` }} /></div>
-                                            <label className="mm fj-in">
+                                        <label key={p.k} className={`fjt${pen ? ' pen' : ''}${v ? '' : ' cero'}`}>
+                                            <span className="fjt-who">
+                                                <i className="fjt-av">{iniciales(p.n)}</i>
+                                                <span><b>{p.n}</b><small>{p.rol || t}</small></span>
+                                            </span>
+                                            <span className="fjt-monto">
                                                 <i>$</i>
-                                                <input inputMode="decimal" aria-label={`Fijo de ${p.n}`} placeholder="0" disabled={!app.editable}
+                                                <input inputMode="decimal" aria-label={`Fijo de ${p.n}`} placeholder="Sin fijo" disabled={!app.editable}
                                                     value={p.k in borrador ? borrador[p.k] : texto(p.base)}
-                                                    onChange={(e) => setBorrador((b) => ({ ...b, [p.k]: e.target.value }))}
+                                                    onChange={(e) => setBorrador((bo) => ({ ...bo, [p.k]: e.target.value }))}
                                                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-                                            </label>
-                                        </div>
+                                            </span>
+                                        </label>
                                     );
                                 })}
                             </div>
