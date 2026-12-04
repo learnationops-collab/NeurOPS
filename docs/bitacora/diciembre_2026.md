@@ -206,3 +206,6 @@
 
 ### 04/12/2026 · Mover eventos de Google desde Leadership
 - `PATCH /api/external/leadership/eventos/<id>` cambia el horario de un evento de un calendario que la persona eligió ver y donde puede escribir ([leadership.py](../../app/api/external/leadership.py)).
+
+### 04/12/2026 · Leadership: los calendarios de Google se piden juntos
+- `eventos_de_agenda` pide la primera página de todos los calendarios elegidos en un solo pedido a Google (batch) en vez de uno por uno; si el pedido entero falla, vuelve a uno por uno. El Calendar de Leadership tarda lo de un calendario, no la suma ([google_service.py](../../app/services/google_service.py)).
