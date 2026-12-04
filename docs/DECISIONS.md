@@ -2987,3 +2987,10 @@
 - **Decisión:** la carpeta Publicador no se lee. Si dos videos caen en el mismo lugar de un creativo, no van a «Sin ubicar»: se listan debajo del elegido con «Usar este»; gana el que elegiste, si no el que ya estaba cargado, si no el primero. Si el elegido ya está cargado, los otros quedan plegados («Ver»). Cada fila marca «Meta» (nombre del anuncio) y «Drive» (nombre del archivo). Cada creativo con videos nuevos tiene una casilla: destildado, «No se carga» y Cargar lo saltea.
 - **Qué se pierde:** un video nuevo que alguien guarde adentro de Publicador no se ve en Cargar links. La elección de cuál video va dura mientras el cargador está abierto.
 - **Consecuencias:** sin migración.
+
+## ADR-W336 · «Se presentó y no cerró» también agenda una 2ª llamada
+- **Fecha:** 2026-12-03 · **Subsistema:** Ficha, árbol de Resultado (`components/ficha/arbolResultado.preguntas.js`, `.payload.js`, `arbolResultado.js`) · **Estado:** implementada
+- **Contexto:** pedido de Mario: cuando se presenta la oferta y no se cierra, muchas veces es porque el lead no decide solo y hay que volver a hablar con el decisor. El closer solo podía elegir «Programar seguimiento» o «Lead perdido»; la 2ª llamada existía únicamente si NO se presentaba la oferta.
+- **Decisión:** «Agendar 2ª llamada» va primera en «Se presentó la oferta pero no se cerró. ¿Siguiente acción?» (no en Momentum). Lleva al mismo formulario (fecha, hora, qué falta cubrir) y guarda igual que la 2ª llamada sin oferta: vuelve a Por confirmar y la reagenda viaja como `segunda_llamada`. La objeción sigue siendo obligatoria antes.
+- **Qué se pierde:** nada: las otras dos opciones siguen.
+- **Consecuencias:** sin migración ni cambios de backend.

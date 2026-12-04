@@ -6,7 +6,7 @@
 //
 // El inventario de preguntas y de dónde salió cada rama está en `arbolResultado.preguntas.js`.
 
-import { PREGUNTAS, PAGA_DESPUES } from './arbolResultado.preguntas';
+import { PREGUNTAS, PAGA_DESPUES, vaASegunda } from './arbolResultado.preguntas';
 import { esVenta, esPago, esCompleto, quedaSaldo, fechaCorta } from './arbolResultado.venta';
 
 export * from './arbolResultado.preguntas';
@@ -236,7 +236,7 @@ const sinVenta = (r) => SIN_VENTA_RES.includes(r.res) || r.offer_presented === f
 function siguientePaso(r, contexto) {
   const conFecha = (texto, fecha) => (fecha ? `${texto} · ${fechaCorta(fecha)}` : texto);
   const elegido = r.nocierre_next || r.nopres_next || r.noshow_next || r.cancel_next;
-  if (r.nopres_next === 'segunda') return { sub: conFecha('2ª llamada', r.nueva_fecha_agenda) };
+  if (vaASegunda(r)) return { sub: conFecha('2ª llamada', r.nueva_fecha_agenda) };
   if (r.cierre === PAGA_DESPUES) return r.fecha_seguimiento ? { sub: conFecha('Paga', r.fecha_seguimiento) } : null;
   if (r.cancel_next === 'reagendar' || r.noshow_next === 'reagendar' || r.reag_dejo_fecha === true
     || r.contacto_result === 'agendo') {

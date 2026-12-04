@@ -16,7 +16,7 @@ import {
   esVenta, esNueva, esCompleto, esCuota, esRenovacionOUpsell, pagadoAntes, saldoPrevio, quedaSaldo, armaPlan,
   cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta, fechaCorta,
 } from './arbolResultado.venta';
-import { PAGA_DESPUES } from './arbolResultado.preguntas';
+import { PAGA_DESPUES, vaASegunda } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
@@ -77,7 +77,7 @@ export function notaFinal(r = {}) {
 // La nota cuando el closer no escribió nada: la misma que ponía el mazo en cada rama, para que la
 // bitácora diga qué pasó y no un «Reporte de llamada» genérico.
 function notaPorDefecto(r) {
-  if (r.nopres_next === 'segunda') return 'Agendó 2ª llamada';
+  if (vaASegunda(r)) return 'Agendó 2ª llamada';
   if (r.reag_dejo_fecha === true) return `Reagendado por: ${motivoDeRama(r) || 'Sin especificar'}`;
   if (r.cierre === PAGA_DESPUES) return seguimientoDeRama(r).sub;
   if (seguimientoDeRama(r)) return 'Programó seguimiento';
@@ -162,7 +162,7 @@ function bloqueProcess(r, contexto = {}) {
 function bloqueReagenda(r) {
   const iso = fechaHoraAIso(r.nueva_fecha_agenda, r.nueva_hora_agenda);
   if (!iso) return null;
-  const modo = r.nopres_next === 'segunda' ? 'segunda_llamada'
+  const modo = vaASegunda(r) ? 'segunda_llamada'
     : r.contacto_result === 'agendo' ? 'seguimiento_agendo' : 'reagenda';
   return { start_time: iso, modo };
 }
@@ -176,7 +176,7 @@ function bloqueDeck(r, contexto) {
     offer_presented: r.offer_presented ?? null,
   };
   // Segunda llamada o reagenda con fecha: vuelve a confirmaciones.
-  if (r.nopres_next === 'segunda' || r.reag_dejo_fecha === true || r.noshow_next === 'reagendar') {
+  if (vaASegunda(r) || r.reag_dejo_fecha === true || r.noshow_next === 'reagendar') {
     return { ...base, confirm_status: 'por_confirmar', result: 'Pendiente' };
   }
   // Cadencia de seguimiento: el lead contestó y dejó fecha nueva.

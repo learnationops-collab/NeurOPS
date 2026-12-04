@@ -110,6 +110,9 @@ const opts = (lista, tono) => lista.map((l) => ({ valor: l, label: l, tono }));
 const vaASeguimiento = (r) => [r.nocierre_next, r.nopres_next, r.noshow_next, r.cancel_next]
   .includes('seguimiento') || r.reag_dejo_fecha === false || r.sig_action === 'next';
 // «Cortar acceso» en una Momentum (ADR-W276): desde No pagó, No asistió o Canceló.
+// La 2ª llamada sale de «No se presentó la oferta» y también de «Se presentó y no cerró»: muchas
+// veces no cierra porque no decide solo y hay que volver a hablar con el decisor (Mario, 03/12/2026).
+export const vaASegunda = (r) => r.nopres_next === 'segunda' || r.nocierre_next === 'segunda';
 export const vaACortar = (r) => [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar');
 const esMomentum = (c) => !!(c.momentum || c.esMomentum);
 const CORTAR = { valor: 'cortar', label: 'Cortar acceso', sub: 'Le vence hoy', tono: 'error' };
@@ -438,6 +441,7 @@ export const PREGUNTAS = [
       { valor: 'seguimiento', label: 'Programar seguimiento', sub: 'Sigue con acceso', tono: 'success' },
       CORTAR,
     ] : [
+      { valor: 'segunda', label: 'Agendar 2ª llamada', sub: 'Enviar a confirmación', tono: 'info' },
       { valor: 'seguimiento', label: 'Programar seguimiento', tono: 'success' },
       { valor: 'perdido', label: 'Lead perdido / descartado', sub: 'Descartar prospecto', tono: 'error' },
     ]),
@@ -460,7 +464,7 @@ export const PREGUNTAS = [
       { campo: 'nueva_hora_agenda', label: 'Nueva hora', tipo: 'hora' },
       { campo: 'notes', label: 'Qué falta cubrir / Notas (opcional)', tipo: 'parrafo' },
     ],
-    cuando: (r) => r.nopres_next === 'segunda',
+    cuando: vaASegunda,
   },
 
   // ---------- rama no asistió ----------

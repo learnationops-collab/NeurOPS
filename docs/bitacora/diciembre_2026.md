@@ -157,3 +157,6 @@
 
 ### 03/12/2026 · Agenda de la Academia: reuniones del equipo de una sola vez
 - `POST/PATCH /api/external/academy/agenda/reuniones` acepta `unica: true`: el evento de Google se crea sin repetición (sin RRULE, `hasta` ni `saltear`). Lo usan las reuniones de una sola vez y las que se agendan por disponibilidad (ADR-259 de la Academia) ([agenda.py](../../app/api/external/agenda.py)).
+
+### 04/12/2026 · Ficha: «Se presentó y no cerró» puede agendar una 2ª llamada
+- En el árbol de Resultado, «Se presentó la oferta pero no se cerró. ¿Siguiente acción?» suma «Agendar 2ª llamada» (primera opción, no en Momentum): mismo formulario y mismo guardado que la 2ª llamada sin oferta, vuelve a Por confirmar como `segunda_llamada` (ADR-W336, [arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js)).
