@@ -282,3 +282,6 @@
 - Los CSV subidos se ven desde Procesadores con «Ver CSV» ([CargasCsv.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/CargasCsv.jsx)).
 - El mes va junto al título de cada vista y las pestañas de Conciliación, más grandes, contra la derecha ([piezas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/piezas.jsx)).
 - Registros sale del dock de Finanzas ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+
+### 04/12/2026 · Payroll › A pagar más compacto
+- La cabecera de A pagar ya no repite el mes: el total con su barra y, en una sola franja de tarjetas chicas, lo transferido, lo que falta, lo que hay que revisar y lo que falta por Mercury y por AirTM ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx), [finanzasApp.css](../../frontend/src/pages/comercial/components/finanzas/app/finanzasApp.css)).
