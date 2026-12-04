@@ -4,7 +4,6 @@ import { Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import FichaLeadModal from '../../../../components/ficha/FichaLeadModal';
 import { EsqueletoTablero } from '../Shared';
-import { Chip } from '../../../../components/standard';
 import Tip from '../Tip';
 import { esFresco, guardarCache, leerCache } from '../../../../services/cacheDeVistas';
 import * as apiFz from './finanzasApi';
@@ -12,6 +11,7 @@ import NucleoDiferencias from './NucleoDiferencias';
 import { money } from './app/modelo';
 import Accionar from './diferencias/Accionar';
 import FilaDiferencia from './diferencias/FilaDiferencia';
+import FiltroMultiple from './diferencias/FiltroMultiple';
 import { ElegirPasarela, ZonaDeCarga } from './diferencias/carga';
 import { FILTROS, REGLA, dia, nombreDe, normal, pasaFiltro, pendiente, pistasDe, resumenDeCarga, textoDeFila } from './diferencias/modelo';
 import './diferencias/diferencias.css';
@@ -151,30 +151,22 @@ const Diferencias = ({ periodo }) => {
                 <div className="fz-dif-barra">
                     <h2 className="t-h3">{titulo}<span className="fz-dif-n">{visibles.length}</span></h2>
                     <Tip texto={REGLA} titulo="Cómo se cruzan" />
-                </div>
-                {conCsv && (
-                    <div className="fz-dif-filtros">
-                        <div className="fz-dif-chips" role="group" aria-label="Filtros">
-                            <Chip as="button" subtle color="var(--ui-brand)" aria-pressed={soloPendientes} onClick={() => setFiltros(PENDIENTES)}>
-                                Pendientes · {cuenta('pendientes')}
-                            </Chip>
-                            <Chip as="button" subtle aria-pressed={!filtros.length} onClick={() => setFiltros([])}>Todas · {filas.length}</Chip>
-                            <i className="fz-dif-sep" aria-hidden="true" />
-                            {TIPOS_FILTRO.map((k) => {
-                                const f = FILTROS.find((x) => x.key === k);
-                                return (
-                                    <Chip key={k} as="button" subtle color={`var(--${TONO_FILTRO[k]})`} aria-pressed={filtros.includes(k)}
-                                        onClick={() => alternar(k)}>{f.label} · {cuenta(k)}</Chip>
-                                );
-                            })}
+                    {conCsv && (
+                        <div className="fz-dif-barra-der">
+                            <FiltroMultiple texto={titulo} cuenta={visibles.length}
+                                atajos={[{ key: 'pendientes', label: 'Pendientes', cuenta: cuenta('pendientes'), activo: soloPendientes },
+                                    { key: 'todas', label: 'Todas', cuenta: filas.length, activo: !filtros.length }]}
+                                opciones={TIPOS_FILTRO.map((k) => ({ key: k, label: FILTROS.find((x) => x.key === k).label, cuenta: cuenta(k),
+                                    color: `var(--${TONO_FILTRO[k]})`, activo: filtros.includes(k) }))}
+                                onAtajo={(k) => setFiltros(k === 'todas' ? [] : PENDIENTES)} onAlternar={alternar} />
+                            <label className="busca busca--sm fz-dif-busca">
+                                <Search aria-hidden="true" />
+                                <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
+                                    placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
+                            </label>
                         </div>
-                        <label className="busca busca--sm fz-dif-busca">
-                            <Search aria-hidden="true" />
-                            <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                                placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
-                        </label>
-                    </div>
-                )}
+                    )}
+                </div>
                 <ElegirPasarela archivos={porElegir} onElegir={(archivo, clave) => subir([archivo], clave)}
                     onDescartar={(archivo) => setPorElegir((lista) => lista.filter((a) => a !== archivo))} />
                 {!conCsv ? <ZonaDeCarga onArchivos={(a) => subir(a)} subiendo={subiendo} /> : (
