@@ -313,3 +313,7 @@
 - El Payroll paga comisiones sobre el neto que llegó a bancos; lo que no llegó paga $0 y lo que no tiene CSV todavía, el estimado de siempre ([base_comision_service.py](../../app/services/base_comision_service.py), [nomina_service.py](../../app/services/nomina_service.py)).
 - En Accionar, «Tomar el de equipo» hace que esa venta pague sobre lo reportado ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx), [conciliacion.py](../../app/api/public/conciliacion.py)).
 - Diferencias muestra arriba lo conciliado y lo que falta conciliar ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx)) y el setter de cada venta junto al closer ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
+
+### 04/12/2026 · Diferencias más compacta y Facundo sin comisión de closer
+- La tarjeta de arriba de Diferencias (llegó, reportado, diferencia, conciliado y lo que falta) muestra lo mismo en menos alto: cifras y barras más chicas, conciliado y lo que falta en una línea cada uno ([nucleo.css](../../frontend/src/pages/comercial/components/finanzas/nucleo.css)).
+- Dato en producción: Facundo queda con 0% de closing desde noviembre de 2026 (juego de tasas `2026-11`); el director (Marlon) sigue igual.
