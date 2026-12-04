@@ -59,7 +59,7 @@ def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None,
     if anterior.with_decision_maker is False:
         marcas.append({'texto': 'Sin tomador de decisión', 'tono': 'rojo'})
     if anterior.offer_presented is True:
-        marcas.append({'texto': 'Oferta presentada', 'tono': 'azul'})
+        marcas.append({'texto': 'Oferta presentada', 'tono': 'verde'})
     elif anterior.offer_presented is False:
         marcas.append({'texto': 'Sin oferta', 'tono': 'suave'})
     filas = []
