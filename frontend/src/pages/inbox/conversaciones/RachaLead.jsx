@@ -6,35 +6,46 @@
 import { Hourglass, Send } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { cierreMin, esWhatsapp, haceDias } from './colas';
+import { corto, faseDe } from './fasesSetting';
 
 // «45 min», «3 h», «2 d».
 const duracion = (min) => (min < 60 ? `${Math.max(1, Math.round(min))} min` : min < 1440 ? `${Math.floor(min / 60)} h` : `${Math.floor(min / 1440)} d`);
 
 const DOCE_H = 12 * 3600000;
+// Los de la cadencia automática cuentan solos (ADR-W343).
+export const esAuto = (m) => m.origen === 'motor' && m.nodo_id === 'seguimiento';
 
 export function rachaDe(mensajes, setterId = null) {
     let total = 0;
     let n = 0;
     let previo = null;
     let del = [];
+    const porFase = {};
     (mensajes || []).forEach((m) => {
-        if (m.origen === 'motor') return;
+        const auto = esAuto(m);
+        if (m.origen === 'motor' && !auto) return;
         if (m.direccion === 'entrante') { previo = null; n = 0; del = []; return; }
         if (setterId != null && m.autor_id != null && m.autor_id !== setterId) return;
         const en = Date.parse(m.en);
-        const es = m.marca != null ? Boolean(m.marca) : previo != null && en - previo >= DOCE_H;
-        if (es) { n += 1; total += 1; }
+        const es = auto || (m.marca != null ? Boolean(m.marca) : previo != null && en - previo >= DOCE_H);
+        if (es) {
+            n += 1; total += 1;
+            const f = m.seguimiento_fase || 'conexion';
+            porFase[f] = (porFase[f] || 0) + 1;
+        }
         del.push(m);
         previo = en;
     });
-    return { total, racha: del.length ? { n, ultimo: del[del.length - 1].en } : null };
+    return { total, porFase, racha: del.length ? { n, ultimo: del[del.length - 1].en } : null };
 }
 
 // `fase`: si ya agendó (Confirmación) o salió del embudo, no hay seguimiento que hacer: queda solo el total.
 export default function RachaLead({ mensajes, fase, contacto }) {
     const { user } = useAuth() || {};
     const calculo = rachaDe(mensajes, user?.role === 'setter' ? user.id : null);
-    const { total } = calculo;
+    const { total, porFase } = calculo;
+    // Cuántos en cada etapa (Paula, 02/12/2026): «Cualificación 3 · Dolor 2».
+    const etapas = Object.entries(porFase).map(([f, k]) => `${corto(faseDe(f))} ${k}`).join(' · ');
     const racha = ['confirmacion', 'nolead', 'inabrible'].includes(fase) ? null : calculo.racha;
     if (!racha && !total) return null;
     const n = racha?.n ?? 0;
@@ -48,7 +59,7 @@ export default function RachaLead({ mensajes, fase, contacto }) {
     return (
         <div className="cv-racha">
             <span className="cv-racha-anillo"
-                data-tip={`${total} ${total === 1 ? 'seguimiento' : 'seguimientos'} en total|${racha ? `${n} desde su última respuesta (en magenta)` : 'Contestó tu último mensaje'}`}>
+                data-tip={`${total} ${total === 1 ? 'seguimiento' : 'seguimientos'} en total${etapas ? `: ${etapas}` : ''}|${racha ? `${n} desde su última respuesta (en magenta)` : 'Contestó tu último mensaje'}`}>
                 <svg viewBox="0 0 40 40" aria-hidden="true">
                     {Array.from({ length: segmentos }, (_, k) => (
                         <circle key={k} cx="20" cy="20" r="16" pathLength="100"
@@ -61,6 +72,7 @@ export default function RachaLead({ mensajes, fase, contacto }) {
             <div className="cv-racha-info">
                 <span className="cv-racha-tit">
                     Seguimientos
+                    {etapas && <span className="t-cap mut">{etapas}</span>}
                     {racha && !n && <em className="cv-racha-cero" data-tip="Sin seguimiento|Le escribiste y todavía no le volviste a escribir">Falta el primero</em>}
                 </span>
                 <span className="cv-racha-chips">

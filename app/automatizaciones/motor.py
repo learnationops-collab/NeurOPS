@@ -20,7 +20,7 @@ from contextlib import nullcontext
 from datetime import timedelta
 
 from app import db
-from app.automatizaciones import acciones, campanas, efectos, embudos, etapas, perfil, registro, reparto, respuesta_publica
+from app.automatizaciones import acciones, campanas, efectos, embudos, etapas, guia_avance, perfil, registro, reparto, respuesta_publica
 from app.automatizaciones.modelos import AutEjecucion, AutFlujo, AutFlujoVersion, IgContacto, IgMensaje
 from app.automatizaciones.nucleo import eventos as ev
 from app.automatizaciones.nucleo import grafo as g
@@ -56,6 +56,7 @@ class Motor:
             return self._eco(contacto, evento)
         if not self._registrar_entrante(contacto, evento):
             return 'repetido'
+        guia_avance.al_responder(contacto, self._entrante)  # un comentario no cuenta como respuesta
         if not contacto.username:
             perfil.si_falta(self.transporte, contacto, self.ahora)
         if evento.payload:
@@ -114,10 +115,9 @@ class Motor:
     def _campana_por_defecto(self, contacto, evento):
         """La campaña por defecto si este es el primer mensaje (con texto) de alguien que nunca habló con
         la cuenta ni pasó por un flujo; si ya hay historia, la conversación es de una persona del equipo."""
-        campana = campanas.por_defecto(evento.momento) if evento.texto else None
-        if campana is None or not campanas.corre(campana.flujo):
-            return None
-        if campana.flujo.activo_desde and evento.momento < campana.flujo.activo_desde:
+        campana = campanas.por_defecto(evento.momento) if campanas.parece_palabra(evento.texto) else None
+        if (campana is None or not campanas.corre(campana.flujo)
+                or (campana.flujo.activo_desde and evento.momento < campana.flujo.activo_desde)):
             return None
         if AutEjecucion.query.filter_by(contacto_id=contacto.id).first() is not None:
             return None

@@ -364,7 +364,7 @@ def ver_conversacion(contacto_id):
     elegidos = bandeja.elegidos(mensajes)
     comentarios = bandeja.comentarios(mensajes)
     from app.automatizaciones import seguimientos_hechos
-    numeros = seguimientos_hechos.numerados(mensajes)
+    numeros = seguimientos_hechos.numerados(mensajes, seguimientos_hechos.cambios_de(contacto.id))
     from app.whatsapp import medios  # WhatsApp: a qué mensaje responde y el sticker/foto/audio que mandó
     citas = medios.citas(mensajes, contacto.id)
     from app.automatizaciones import cliente_del_contacto
@@ -408,7 +408,8 @@ def ver_conversacion(contacto_id):
             'responde_a': citas.get(m.id),
             'medio': medios.para_chat(m, contacto.id),
             # Del equipo: «Seguimiento N» si cuenta como tal, y la marca a mano (ADR-W255).
-            'seguimiento': numeros.get(m.id), 'marca': m.seguimiento,
+            'seguimiento': (numeros.get(m.id) or (None,))[0], 'seguimiento_fase': (numeros.get(m.id) or (None, None))[1],
+            'marca': m.seguimiento,
         } for m in mensajes],
     })
 

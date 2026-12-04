@@ -9,6 +9,10 @@ import { Califica, Vence, hora } from './Fila';
 import { FASES, TRAMOS, colorDe, corto, faseDe } from './fasesSetting';
 import { EtapaMini } from './Indicadores';
 
+// Dónde quedó el scroll de cada columna: abrir un chat desmonta el Embudo y al volver se sigue desde ahí.
+const scrollDe = new Map();
+const recordarScroll = (fase) => (el) => { if (el) el.scrollTop = scrollDe.get(fase) || 0; };
+
 export default function Embudo({ lista, ahora, onAbrir, onMovida }) {
     const [arrastra, setArrastra] = useState(null);
     const [sobre, setSobre] = useState(null);
@@ -39,7 +43,7 @@ export default function Embudo({ lista, ahora, onAbrir, onMovida }) {
                             <b>{f.n} · {corto(f)}</b>
                             <span className="t-cap mut">{cs.length === 1 ? '1 lead' : `${cs.length} leads`}</span>
                         </header>
-                        <ul>
+                        <ul ref={recordarScroll(f.id)} onScroll={(e) => scrollDe.set(f.id, e.currentTarget.scrollTop)}>
                             {cs.map((c) => (
                                 <li key={c.id}>
                                     <button type="button" className="cv-kcard" draggable onDragStart={() => setArrastra(c.id)} onDragEnd={() => setArrastra(null)} onClick={() => onAbrir(c.id)}>

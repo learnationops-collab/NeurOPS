@@ -215,3 +215,11 @@
 
 ### 04/12/2026 · Link de la llamada en #🔔-new-call
 - El resumen de cada mañana de las llamadas del día termina cada renglón con el link de Meet de la llamada, si la agenda lo tiene ([llamadas_del_dia.py](../../app/services/discord_avisos/llamadas_del_dia.py)).
+
+### 04/12/2026 · Inbox: pedidos de Paula y Elías en #💰-sales (ADR-W342, ADR-W343, ADR-W344)
+- El bot ya no les contesta a los DMs para Mario («Hola Mario, soy closer…», links): la campaña por defecto solo toma mensajes con forma de palabra clave ([campanas.py](../../app/automatizaciones/campanas.py), [motor.py](../../app/automatizaciones/motor.py)).
+- Las notas internas del chat del Inbox aparecen en la ficha del lead, en Comunicación: Marlon no las veía ([ficha_lead_secciones.py](../../app/services/ficha_lead_secciones.py)).
+- El filtro y la vista (Chats o Embudo) quedan guardados: ya no se borran con la recarga por versión nueva ni al cambiar de sección ([Conversaciones.jsx](../../frontend/src/pages/inbox/Conversaciones.jsx), [filtros.js](../../frontend/src/pages/inbox/conversaciones/filtros.js)).
+- En el Embudo, abrir un chat y volver deja cada columna donde estaba y la tarjeta no salta ([Embudo.jsx](../../frontend/src/pages/inbox/conversaciones/Embudo.jsx)).
+- Las respuestas de la Guía que pasan de etapa la pasan cuando el lead contesta, no al mandarlas ([guia_avance.py](../../app/automatizaciones/guia_avance.py), [Composer.jsx](../../frontend/src/pages/inbox/conversaciones/Composer.jsx)).
+- Seguimientos: los automáticos cuentan solos («Seguimiento N · auto»), el número vuelve a 1 al cambiar de etapa y lleva la etapa, y el anillo muestra cuántos van en cada una ([seguimientos_hechos.py](../../app/automatizaciones/seguimientos_hechos.py), [RachaLead.jsx](../../frontend/src/pages/inbox/conversaciones/RachaLead.jsx), [MarcaSeguimiento.jsx](../../frontend/src/pages/inbox/conversaciones/MarcaSeguimiento.jsx)).

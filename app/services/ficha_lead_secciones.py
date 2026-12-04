@@ -227,9 +227,10 @@ def notas(client, appt):
 
 def _citas_del_inbox(client):
     """Lo que el setter resaltó de los mensajes del lead en el Inbox (ADR-W184), por su Instagram: va al hilo
-    como nota del setter, con la cita."""
-    from app.automatizaciones import api_fases
+    como nota del setter, con la cita; y las notas internas del chat del Inbox."""
+    from app.automatizaciones import api_fases, api_trabajo
     from app.automatizaciones.modelos import IgContacto
+    from app.models.inbox_work import NOTE
     from app.automatizaciones.progreso import _usuario_ig
 
     usuario = _usuario_ig(getattr(client, 'instagram', None))
@@ -238,9 +239,13 @@ def _citas_del_inbox(client):
     contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
     if contacto is None:
         return []
-    return [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
-             'texto': f'{c["tipo"]}: «{c["texto"]}»' + (f'\n{c["comentario"]}' if c['comentario'] else ''),
-             'notificados': []} for c in api_fases.citas(contacto.id)]
+    citas = [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
+              'texto': f'{c["tipo"]}: «{c["texto"]}»' + (f'\n{c["comentario"]}' if c['comentario'] else ''),
+              'notificados': []} for c in api_fases.citas(contacto.id)]
+    notas_chat = [{'id': f'nota-ig-{n["id"]}', 'autor': n['autor'] or 'Setter', 'rol': 'setter', 'fecha': n['en'],
+                   'texto': n['texto'], 'notificados': []}
+                  for n in api_trabajo.historial(contacto.id)[0] if n['tipo'] == NOTE and n['texto']]
+    return citas + notas_chat
 
 
 def equipo():

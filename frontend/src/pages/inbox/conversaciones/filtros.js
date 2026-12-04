@@ -63,6 +63,24 @@ export function guardarPropios(lista) {
     } catch { /* sin almacenamiento: el filtro dura lo que la pestaña */ }
 }
 
+// El filtro y la vista puestos, por usuario: sobreviven a la recarga por versión nueva y al cambio de sección.
+const claveActivo = (yo) => `inbox-filtro-activo:${yo ?? 'anon'}`;
+
+export function activoGuardado(yo) {
+    try {
+        const v = JSON.parse(window.localStorage.getItem(claveActivo(yo)));
+        return v && v.filtro ? { filtro: { ...VACIO, ...v.filtro }, vista: v.vista === 'embudo' ? 'embudo' : 'chats' } : null;
+    } catch {
+        return null;
+    }
+}
+
+export function guardarActivo(yo, filtro, vista) {
+    try {
+        window.localStorage.setItem(claveActivo(yo), JSON.stringify({ filtro, vista }));
+    } catch { /* sin almacenamiento: dura lo que la pestaña */ }
+}
+
 const dia = (iso) => (iso ? iso.split('-').reverse().slice(0, 2).join('/') : '…');
 export const RANGOS = [['hoy', 'Hoy'], ['ayer', 'Desde ayer'], ['semana', 'Esta semana']];
 const cuando = (f, k) => (f[k] === 'rango' ? `del ${dia(f[`${k}Desde`])} al ${dia(f[`${k}Hasta`])}`

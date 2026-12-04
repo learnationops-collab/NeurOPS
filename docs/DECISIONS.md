@@ -3028,3 +3028,24 @@
 - **Decisión:** al marcar «Listo · 100% confirmado», la campanita avisa al closer de la agenda y a los admins (tipo nuevo `agenda_confirmada`, que cada uno puede apagar; quien confirma no se avisa a sí mismo). En Por cobrar, un cliente cuyos pagos de ventas vivas son todos señas sale del total, de vencido, por vencer y sin cronograma, y se muestra aparte («Aparte: $X en señas»), con su estado «Solo seña» en la tabla Clientes.
 - **Qué se pierde:** el total de Por cobrar baja (ya no cuenta los saldos de seña) y deja de coincidir con la suma de deudas de todos los clientes. No hay aviso por WhatsApp ni push: solo la campanita.
 - **Consecuencias:** sin migración.
+
+## ADR-W342 · La campaña por defecto solo toma mensajes con forma de palabra clave
+- **Fecha:** 2026-12-04 · **Subsistema:** Inbox, motor (`campanas.parece_palabra`, `motor._campana_por_defecto`) · **Estado:** implementada · Sale del reporte de Elías en #💰-sales (03 y 04/12/2026)
+- **Contexto:** la campaña «Sin palabra clave (por defecto)» (ADR-W135) arrancaba Lead Magnet con el primer mensaje de cualquier contacto nuevo. En dos días fueron 14 flujos, la mayoría DMs para Mario: closers que se ofrecían, conocidos, links de spam. Mario tenía que escribir «soy Mario, no un bot».
+- **Decisión:** la campaña por defecto solo toma un primer mensaje con forma de palabra clave: de 3 a 30 letras, hasta 3 palabras y sin links ni puntos. «COMPETENCIA» o «Comeptencia» siguen entrando; «Hola Mario, soy closer…» queda para una persona.
+- **Qué se pierde:** un lead nuevo que escribe una frase larga («hola quiero info del curso») ya no recibe el flujo solo; lo atiende el setter.
+- **Consecuencias:** sin migración. COMPETENCIA no está en ninguna campaña: entra por la de por defecto hasta que se sume a una.
+
+## ADR-W343 · Seguimientos: los automáticos cuentan solos y el número va por etapa
+- **Fecha:** 2026-12-04 · **Subsistema:** Inbox (`seguimientos_hechos.numerados/resumen`, `RachaLead.jsx`, `MarcaSeguimiento.jsx`) · **Estado:** implementada · Pedido de Paula en #💰-sales (02/12/2026)
+- **Contexto:** los seguimientos que manda la cadencia (`nodo_id='seguimiento'`) no contaban ni se podían marcar. Y la ficha decía «5 seguimientos» sin separar por etapa; Paula los numera por etapa (cualificación 1, 2, 3; dolor 1, 2, 3) para saber cuál mandar.
+- **Decisión:** los de la cadencia cuentan solos como seguimiento en la conversación (filtros, anillo, número del chat) y se ven con la etiqueta «Seguimiento N · auto», sin marcar. El número de cada seguimiento vuelve a 1 cuando el lead contesta o cuando cambia la etapa, y lleva la etapa («Seguimiento 2 · Dolor»). El anillo suma el desglose por etapa.
+- **Qué se pierde:** el número ya no sigue corriendo al cambiar de etapa sin respuesta. Los automáticos no suman en las estadísticas del setter (`del_setter`) ni en su reporte: no los escribió él.
+- **Consecuencias:** sin migración; la etapa se saca del historial de `ig_fases`.
+
+## ADR-W344 · Un paso de la Guía que «pasa a la siguiente» mueve al lead cuando contesta
+- **Fecha:** 2026-12-04 · **Subsistema:** Inbox, Guía (`guia_avance.py`, `motor.procesar`, `whatsapp/entrantes`, `Composer.jsx`, `PasoGuia.jsx`) · **Estado:** implementada · Pedido de Paula en #💰-sales (02/12/2026)
+- **Contexto:** mandar un paso con `avanza` (por ejemplo «Método») pasaba la conversación a Dolor al salir, antes de que el lead respondiera, y con un paso de otra etapa la pasaba a la siguiente de esa etapa.
+- **Decisión:** al mandar no se mueve nada. Cuando el lead contesta (Instagram o WhatsApp), si lo último que salió de la Guía antes de su respuesta es un paso con `avanza` de la etapa en la que está, pasa a la siguiente del embudo y queda el evento en el chat. En el editor de la Guía el selector dice «Cuando contesta».
+- **Qué se pierde:** si el lead nunca contesta, la conversación queda en la etapa del paso (que es donde está de verdad).
+- **Consecuencias:** sin migración.

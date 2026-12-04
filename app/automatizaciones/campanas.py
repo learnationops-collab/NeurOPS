@@ -99,6 +99,16 @@ def por_defecto(momento):
             .order_by(AutCampana.id).first())
 
 
+def parece_palabra(texto):
+    """Si el primer mensaje tiene forma de palabra clave (mal escrita o que no está en ninguna campaña): de 3 a
+    30 letras, hasta 3 palabras y sin links. Una presentación («Hola Mario, soy closer…») o un link es para una
+    persona, no para el bot (ADR-W342)."""
+    clave = clave_de_palabra(texto)
+    if not clave or 'HTTP' in clave or '.' in (texto or '') or len(clave.split()) > 3:
+        return False
+    return 3 <= len(clave.replace(' ', '')) <= 30
+
+
 def _otra_por_defecto(desde, hasta, excluir_id):
     otras = AutCampana.query.filter(AutCampana.por_defecto.is_(True), AutCampana.id != (excluir_id or 0)).all()
     return next((o for o in otras if _se_pisan(desde, hasta, o.desde, o.hasta)), None)
