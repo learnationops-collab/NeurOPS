@@ -215,7 +215,7 @@ def create_app(config_class=Config):
     from app.api.programas_segmentos import bp as programas_segmentos_bp
     app.register_blueprint(programas_segmentos_bp, url_prefix='/api/programas-segmentos')
 
-    # Analizar › Marketing de Dirección comercial (ADR-W335): solo lectura, admin y las dos direcciones.
+    # Analizar › Marketing de Dirección comercial (ADR-W360): solo lectura, admin y las dos direcciones.
     from app.api.direccion_marketing import bp as direccion_marketing_bp
     app.register_blueprint(direccion_marketing_bp, url_prefix='/api/direccion-marketing')
 

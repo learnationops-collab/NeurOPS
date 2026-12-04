@@ -122,7 +122,7 @@ const SECCIONES = [
     // closers (desde el 02/10/2026) y los setters (desde el 10/10/2026, en su «Mis datos»), cada uno
     // la de su rol.
     { id: 'analizar', label: 'Analizar', Icono: Search, tabs: [{ key: 'dashboard', label: 'Dashboard' },
-        // El marketing del período para la dirección (ADR-W335): embudo con costo por paso, palabras clave, talleres.
+        // El marketing del período para la dirección (ADR-W360): embudo con costo por paso, palabras clave, talleres.
         { key: 'marketing', label: 'Marketing', permiso: 'puede_reportar' },
         { key: 'comparativas', label: 'Comparativas', permiso: 'puede_comparar' },
         { key: 'variabilidad', label: 'Variabilidad' },

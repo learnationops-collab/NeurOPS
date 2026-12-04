@@ -148,3 +148,9 @@ El programa de una campaña se elige en Marketing › Meta Ads, columna «Progra
 
 **Por segmento en Setting** (`segmentos_costos.py`): los hechos de Segmentos (`segmentos_marketing_service.hechos`, base alta; cada cobro trae `cliente` para contar compradores) y el gasto del embudo `setting`. A cada segmento le toca **gasto × sus agendas ÷ las agendas de Setting** (decisión 839, opción a). Es una estimación y la pantalla lo dice; el costo por agenda queda igual en todos. CAC = gasto estimado ÷ compradores, ROAS = New Cash ÷ gasto estimado. Workshop no entra (sus leads no se segmentan). Marketing › Segmentos y el filtro de segmento del resto de Marketing siguen sin gasto (`SIN_SEGMENTO_POSIBLE`).
 
+
+## Marketing de la dirección (ADR-W360)
+
+Pestaña «Marketing» de Dirección comercial › Analizar (permiso `puede_reportar`, con el período del header), para admin, dirección comercial y de marketing. `GET /api/direccion-marketing` (`period&start_date&end_date` o `desde&hasta`, hasta 400 días) y `GET /api/direccion-marketing/registros?fuente=&metrica=[&clave=]`. Servicio: `direccion_marketing_service.py`; pantalla: `frontend/src/pages/direccion-marketing/`; mockup: `docs/mockups/direccion-marketing/`.
+
+No cuenta nada nuevo: reordena `anuncios_service.tablero` y `fuentes_service` (agendas por fecha de alta, cash en neto). Muestra las cifras del período, el embudo de Setting y de Workshop con el costo de cada paso, el ranking de palabras clave (leads, % calificados, agendas, costo por agenda, ventas, costo por venta, gasto y ROAS New Cash), los talleres frío contra caliente (columnas guardadas de cada taller) y el costo por lead de Setting por día. Cada cifra abre su lista de `fuentes_registros_service`; con `clave`, acotada a esa palabra (las agendas, por los ids de `anuncios_service._agendas`, la misma cuenta de la columna Agendas de la tabla de palabras clave). `calificados` es una métrica nueva de esas listas: los leads de Setting calificados.

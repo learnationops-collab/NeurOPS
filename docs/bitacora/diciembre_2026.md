@@ -326,3 +326,11 @@
 
 ### 04/12/2026 · «Sumar a su venta» para pagos partidos (sigue a ADR-W359)
 - Un cobro que nadie reportó se puede sumar a la venta de la misma persona aunque esa venta ya tenga otro cobro (pagó en dos veces); la misma persona se busca hasta 10 días antes ([conciliacion_union.py](../../app/services/conciliacion_union.py), [conciliacion_service.py](../../app/services/conciliacion_service.py), [Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+
+### 04/12/2026 · Dirección comercial › Analizar › Marketing (ADR-W360)
+- Pestaña nueva para la dirección: cifras del período, embudo de Setting y Workshop con su costo por paso, ranking de palabras clave, talleres frío contra caliente y costo por lead por día; cada cifra abre la lista que la suma ([direccion-marketing/](../../frontend/src/pages/direccion-marketing/MarketingDireccion.jsx), [direccion_marketing_service.py](../../app/services/direccion_marketing_service.py)).
+- Las listas de Setting se abren por palabra clave y suman «calificados» ([fuentes_registros_service.py](../../app/services/fuentes_registros_service.py)).
+
+### 04/12/2026 · Reagendar una agenda cancelada ya no la vuelve a cancelar
+- Al reagendar desde Work una agenda cuyo evento de Google se había borrado (al marcarla «Cancelado»), el evento se movía pero seguía borrado y a los minutos Work cancelaba la agenda y le pedía el motivo al closer (Dari, Manuel Sánchez). Ahora el evento vuelve a quedar confirmado al moverlo ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [google_service.py](../../app/services/google_service.py)).
+- Cuando Work cancela una agenda porque su evento se borró en Google, la suelta de ese evento: si el closer la reabre («La reagendé por fuera»), no se cancela de nuevo ([movidas.py](../../app/agendas_v2/movidas.py)).
