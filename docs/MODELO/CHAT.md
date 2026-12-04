@@ -26,6 +26,10 @@
 6. **Tareas de Leadership:** un mensaje se podrá convertir en tarea; las tareas no entran a los canales. Una delegación, como mucho, deja un mensaje directo a la persona.
 7. **Errores:** si la Academia no responde, la barra del chat lo dice. Las consultas no abren el aviso de bugs (`skipBugReport`).
 
+## Avisos al chat
+
+Los avisos que Work manda a Discord llegan también al chat de la Academia como tarjetas (ADR-W357, `app/services/discord_avisos/academia.py`), haya Discord o no: a los canales de Ventas (Agendas de venta, Wins, Reportes de ventas) y a Agendas. En la Academia, la app del equipo tiene un modo Chat donde los setters entran con su cuenta del equipo (Academia ADR-261, su CHAT.md §16).
+
 ## Pendientes
 
 Bugs y estudiantes; llevar el diseño a la Academia y Leadership; hilos, adjuntos, mensaje → tarea de Leadership, tiempo real (con él, las reacciones de otros al instante) y la presencia con la sección (trabajo activo y pasivo).

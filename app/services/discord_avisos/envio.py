@@ -69,9 +69,13 @@ def _post(lugar, cuerpo, imagen, archivo):
                          files={'files[0]': (archivo, imagen, 'image/png')})
 
 
-def enviar(canal, cuerpo, armar_imagen=None, embed=None, color=None, archivo='aviso.png', etiqueta='DISCORD'):
+def enviar(canal, cuerpo, armar_imagen=None, embed=None, color=None, archivo='aviso.png', etiqueta='DISCORD', academia=None):
     """Manda `cuerpo` ({content, allowed_mentions}) al canal con la imagen de `armar_imagen()` o, si falla,
-    con el `embed` de texto. True si Discord lo aceptó. Nunca lanza."""
+    con el `embed` de texto. True si Discord lo aceptó. Nunca lanza.
+    También lo manda al chat de la Academia (academia.py, ADR-W357), haya Discord o no."""
+    from app.services.discord_avisos import academia as chat_academia
+
+    chat_academia.publicar(canal, cuerpo, embed, academia, etiqueta)
     lugar = destino(canal)
     if not lugar:
         current_app.logger.warning(f'[{etiqueta}] Canal «{canal}» sin configurar: no se avisa a Discord.')
@@ -103,7 +107,10 @@ def despachar(canal, cuerpo, armar_imagen=None, **kw):
     Lo que arma la imagen no debe tocar la base: los datos se resuelven antes."""
     if not configurado(canal):
         current_app.logger.warning(f"[{kw.get('etiqueta', 'DISCORD')}] Canal «{canal}» sin configurar: no se avisa a Discord.")
-        return False
+        # Sin Discord, el aviso igual llega al chat de la Academia (ADR-W357).
+        from app.services.discord_avisos import academia as chat_academia
+
+        return chat_academia.publicar(canal, cuerpo, kw.get('embed'), kw.get('academia'), kw.get('etiqueta', 'DISCORD'))
     if current_app.testing:
         return enviar(canal, cuerpo, armar_imagen, **kw)
     app = current_app._get_current_object()
@@ -129,7 +136,15 @@ def destino_reportes():
 
 def post_reporte(**kwargs):
     """`requests.post` al destino de los reportes (bot o webhook), con los mismos `data`/`json`/`files`.
-    None si no hay destino."""
+    None si no hay destino. El texto del reporte va también al chat de la Academia (ADR-W357)."""
+    from app.services.discord_avisos import academia as chat_academia
+
+    try:
+        datos = kwargs.get('json') or json.loads((kwargs.get('data') or {}).get('payload_json') or '{}') or (kwargs.get('data') or {})
+        chat_academia.publicar('reportes', {'content': datos.get('content') or '', 'embeds': datos.get('embeds') or []},
+                               etiqueta='REPORTE')
+    except Exception as e:  # noqa: BLE001  (el chat nunca frena el reporte)
+        current_app.logger.warning(f'[REPORTE] No se armó el aviso para la Academia: {e}')
     lugar = destino_reportes()
     if not lugar:
         return None

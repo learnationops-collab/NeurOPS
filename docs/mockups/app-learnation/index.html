@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-modo="oscuro" data-efectos="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Learnation · Chat y Plataforma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../chat-cruzado/temas.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!--
+  Mockup de la app del equipo (04/12/2026): la Academia instalada en el teléfono con dos modos del mismo peso.
+  Chat: el «modo Discord», solo el chat del equipo y Leadership rápido. Plataforma: lo de hoy, sin cambios.
+  Reemplaza a Discord (PLAN_CHAT_UNICO_SIN_DISCORD.md de la Academia). Nombres y datos inventados.
+-->
+<header class="mk-barra" aria-label="Controles del mockup">
+  <b class="mk-titulo">App Learnation</b>
+  <label class="mk-campo"><span>Mira</span>
+    <select id="mk-rol">
+      <option value="closer">Valentina (closer, cuenta de la Academia)</option>
+      <option value="setter">Tomás (setter, cuenta solo chat)</option>
+      <option value="ces">Andrés (CES)</option>
+      <option value="admin">Lucía (admin)</option>
+    </select>
+  </label>
+  <label class="mk-campo"><span>Pantalla</span>
+    <select id="mk-inicio">
+      <option value="app">La app</option>
+      <option value="primera">Primera vez</option>
+    </select>
+  </label>
+  <label class="mk-campo"><span>Tema</span>
+    <select id="mk-tema"><option value="learnation">Learnation</option><option value="solido">Sólido</option><option value="relampago">Relámpago</option><option value="puro">Puro</option></select>
+  </label>
+  <div class="mk-seg" role="group" aria-label="Claro u oscuro">
+    <button type="button" data-modo="oscuro">Oscuro</button>
+    <button type="button" data-modo="claro">Claro</button>
+  </div>
+  <button type="button" class="mk-btn" id="mk-notas">Notas</button>
+</header>
+
+<main class="escena">
+  <div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="telefono" id="telefono">
+    <div class="isla" aria-hidden="true"></div>
+    <div class="estado" aria-hidden="true"><b>9:41</b><span>5G ▮▮▮ 82%</span></div>
+    <div class="pantalla" id="pantalla"></div>
+  </div>
+</main>
+
+<aside class="notas" id="notas" hidden>
+  <h2>Cómo funcionaría</h2>
+  <h3>Una app, dos modos</h3>
+  <ul>
+    <li>Es la Academia instalada en el teléfono (ya tiene manifest, service worker y push). Una URL propia la abre directo; con la cuenta del equipo se entra con Google.</li>
+    <li><b>Chat</b> (el «modo Discord»): pantalla completa con el chat del equipo y Leadership rápido. Nada más: ni dock, ni herramientas, ni alumnos fuera de sus hilos.</li>
+    <li><b>Plataforma</b>: lo de hoy, sin cambios. Para quien tiene cuenta de la Academia, la Academia; para la cuenta solo chat (setters, triage, marketing), abre Work.</li>
+    <li><b>El selector está en el portal</b>: en la tarjeta de sesión (tu foto en el dock), al lado de Leadership. En el modo Chat, tu foto abre el mismo selector para volver. La app recuerda el último modo.</li>
+    <li>Para la cuenta solo chat el selector está en el dock de Work (su botón Mensajes ya abre este chat).</li>
+  </ul>
+  <h3>Qué ya existe</h3>
+  <ul>
+    <li>Canales por área, directas, conectados en los tres servicios, adjuntos, audios, reacciones, respuestas, buscar, Bugs, Learnito con @ y los hilos de alumnos (CHAT.md de la Academia).</li>
+    <li>Leadership rápido: Anotar, Lo mío y Lo que pedí, sobre la API v1/rapido (LEADERSHIP_RAPIDO.md, ADR-223).</li>
+    <li>Historial de Discord de Fulfillment importado; avisos de Work como tarjetas (hoy solo el resultado de la llamada).</li>
+  </ul>
+  <h3>Qué falta</h3>
+  <ul>
+    <li>El modo Chat a pantalla completa y el selector en la tarjeta de sesión; el ingreso de la cuenta solo chat solo a ese modo.</li>
+    <li>Los canales de Ventas (Ventas, Agendas de venta, Wins, Reportes de ventas) y que Work mande ahí sus avisos, primero a los dos lados y después solo acá.</li>
+    <li>Qué suena por canal (hoy el push sale solo con menciones) y @área / @todos.</li>
+    <li>Mensaje → tarea de Leadership (decidido el 17/11; está en el plan del chat cruzado).</li>
+    <li>Importar el historial de Ventas y Desarrollo de Discord, y el corte.</li>
+  </ul>
+  <h3>Para decidir</h3>
+  <ul>
+    <li>La URL (subdominio o una ruta como /chat).</li>
+    <li>Si el modo Chat también existe en la computadora o es solo del teléfono.</li>
+    <li>La fecha de corte de Discord.</li>
+  </ul>
+</aside>
+
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

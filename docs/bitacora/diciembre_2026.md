@@ -299,3 +299,6 @@
 - Opciones nuevas: Cancelar la venta, Excluir del payroll, Suscripción o pago viejo, Cargar la venta, No es una venta; un cobro que nadie reportó dice a quién pertenece ([conciliacion.py](../../app/api/public/conciliacion.py)).
 - Accionar avisa cuando al reportado le falta plata y el CSV de la plataforma no llega a los 3 días después de la venta: la otra parte puede haber entrado después (un pago partido que cruzó la medianoche del fin de mes) ([analisis.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/analisis.js)).
 - Cada fila de Diferencias dice el closer de la venta, para saber a quién preguntar; el correo queda al pasar el mouse ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
+### 04/12/2026 · Los avisos de Discord también al chat de la Academia (ADR-W357)
+- Agendas, no califica, abandonos, llamadas del día, ventas, resultados y reportes llegan como tarjetas a los canales de Ventas del chat de la Academia, con Discord o sin él ([academia.py](../../app/services/discord_avisos/academia.py), [envio.py](../../app/services/discord_avisos/envio.py)). Va con la app del equipo con modo Chat (Academia ADR-261).
+- Entra al repo el mockup de la app ([docs/mockups/app-learnation/](../mockups/app-learnation/index.html)).
