@@ -60,7 +60,7 @@ def _calendarios_para_ver(u):
     if _estado(u)['calendario_elegido']:
         defecto = {cuenta if c == 'primary' else c for c in GoogleService.calendarios_de_conflicto(token)}
     return 'ok', cuenta, [{'id': c['id'], 'nombre': c['summary'], 'color': c.get('color'), 'principal': bool(c.get('primary')),
-                           'por_defecto': c['id'] in defecto} for c in todos]
+                           'por_defecto': c['id'] in defecto, 'escribe': bool(c.get('escribe'))} for c in todos]
 
 
 @bp.route('/calendarios', methods=['GET'])
@@ -99,7 +99,7 @@ def eventos():
             return jsonify({'eventos': [], 'estado': 'sin_google'}), 200
         salida = [{**{k: e.get(k) for k in campos}, 'calendario': e['calendar_id'],
                    'calendario_nombre': de[e['calendar_id']]['nombre'], 'color': de[e['calendar_id']]['color'],
-                   'libre': bool(e.get('libre'))}
+                   'libre': bool(e.get('libre')), 'escribe': bool(e.get('escribe'))}
                   for e in lista if not e.get('leadership')]
         return jsonify({'eventos': salida, 'estado': 'ok'}), 200
     from app.api.external.agenda import _estado
@@ -111,6 +111,35 @@ def eventos():
         return jsonify({'eventos': [], 'estado': 'sin_google'}), 200
     salida = [{k: e.get(k) for k in campos} for e in lista if not e.get('leadership')]
     return jsonify({'eventos': salida, 'estado': 'ok'}), 200
+
+
+@bp.route('/eventos/<path:event_id>', methods=['PATCH'])
+@require_leadership_token
+def mover_evento(event_id):
+    """{email, calendario, inicio, fin (ms)}: mover o estirar un evento de su Google desde el Calendar de
+    Leadership. Solo en un calendario que eligió ver y donde puede escribir; Google avisa a los invitados.
+    Un evento que se repite: cambia solo esa vez (el id es el de esa vez)."""
+    from app.agendas_v2.servicio import ms_a_dt
+    from app.services.google_service import GoogleService
+
+    datos = request.get_json(silent=True) or {}
+    u = _persona((datos.get('email') or '').strip().lower())
+    inicio, fin, cal = datos.get('inicio'), datos.get('fin'), datos.get('calendario')
+    if not u or not isinstance(inicio, int) or not isinstance(fin, int) or not 0 < fin - inicio <= DIA_MS or not isinstance(cal, str):
+        return jsonify({'error': 'Datos inválidos'}), 400
+    estado, _cuenta, puede = _calendarios_para_ver(u)
+    c = next((x for x in puede if x['id'] == cal), None)
+    if estado != 'ok' or not c:
+        return jsonify({'error': 'Ese calendario no es tuyo', 'codigo': 'no_es_tuyo'}), 403
+    if not c['escribe']:
+        return jsonify({'error': 'En ese calendario solo podés ver', 'codigo': 'solo_lectura'}), 403
+    try:
+        GoogleService.mover_evento(u.id, event_id, ms_a_dt(inicio), ms_a_dt(fin), calendar_id=cal)
+    except Exception as e:  # noqa: BLE001
+        from flask import current_app
+        current_app.logger.info(f'[LEADERSHIP] No se pudo mover {event_id} de #{u.id}: {e}')
+        return jsonify({'error': 'Google no dejó cambiarlo', 'codigo': 'google'}), 502
+    return jsonify({'ok': True}), 200
 
 
 # --- Reuniones del equipo (calendario «🎥 Team Meetings», app/agendas_v2/reuniones_equipo.py) ---------
