@@ -66,6 +66,8 @@ export const textoDeFila = (fila) => [
 ].map(normal).join(' ');
 
 export const dia = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—');
+/** Día y hora («30/11 · 22:23»): a qué hora se reportó o se cobró. */
+export const diaHora = (iso) => (iso ? `${dia(iso)} · ${iso.slice(11, 16)}` : '—');
 export const nCobros = (n) => `${n} ${n === 1 ? 'cobro' : 'cobros'}`;
 export const esTransferencia = (medio) => normal(medio).includes('transfer');
 export const nombreDe = (fila) => fila.venta?.nombre || fila.movimientos[0]?.nombre || 'Sin nombre';

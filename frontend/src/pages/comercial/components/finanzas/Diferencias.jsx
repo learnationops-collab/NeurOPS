@@ -124,11 +124,21 @@ const Diferencias = ({ periodo }) => {
             await apiFz.marcarRevisada(fila.clave, false);
         }, 'Volvió a pendientes'),
         // Unir dos filas sueltas: quedan revisadas las dos, cada una con la nota de con cuál va.
-        unir: (otra) => resolver(fila, async () => {
+        // Fusionar (Mario, 04/12/2026): la venta suelta y el cobro suelto pasan a ser una sola fila, y la
+        // comisión va sobre ese cobro. Si los dos son del mismo lado, quedan revisadas con la nota.
+        unir: (otra) => {
+            const [conVenta, conCobro] = fila.venta && !fila.movimientos.length ? [fila, otra] : [otra, fila];
+            if (conVenta.venta && !conVenta.movimientos.length && !conCobro.venta && conCobro.movimientos.length) {
+                return resolver(fila, () => apiFz.unirCobros(conVenta.venta.id, conCobro.movimientos.map((m) => m.id)),
+                    `Fusionadas: el cobro de ${nombreDe(conCobro)} va con la venta de ${nombreDe(conVenta)}`, [otra.clave]);
+            }
             const nota = (f) => `Va con ${nombreDe(f)} (${money(f.venta?.monto ?? f.ingresado)}, ${dia(f.venta?.fecha || f.movimientos[0]?.fecha)})`;
-            await apiFz.marcarRevisada(fila.clave, true, { estado: fila.estado, nota: nota(otra) });
-            await apiFz.marcarRevisada(otra.clave, true, { estado: otra.estado, nota: nota(fila) });
-        }, 'Unidas: las dos quedan revisadas', [otra.clave]),
+            return resolver(fila, async () => {
+                await apiFz.marcarRevisada(fila.clave, true, { estado: fila.estado, nota: nota(otra) });
+                await apiFz.marcarRevisada(otra.clave, true, { estado: otra.estado, nota: nota(fila) });
+            }, 'Unidas: las dos quedan revisadas', [otra.clave]);
+        },
+        separar: () => resolver(fila, () => apiFz.separarCobros(fila.venta.id), 'Separadas: la venta y el cobro vuelven a ir solos'),
         ficha: (seccion) => {
             setAccionando(null);
             setFicha({ clientId: fila.cliente_id, seccion, personUuid: fila.person_uuid });

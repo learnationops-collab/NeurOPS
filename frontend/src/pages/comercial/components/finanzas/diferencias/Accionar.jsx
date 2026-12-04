@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { AlertTriangle, ArrowRight, CalendarDays, Check, CreditCard, Landmark, Link2, Search, Users, X, Zap } from 'lucide-react';
-import { Button, Input, Modal, ModalHeader } from '../../../../../components/standard';
+import { Button, Input, Modal, ModalHeader, Select } from '../../../../../components/standard';
 import { money } from '../app/modelo';
 import { analisisDe, propioDe, vinculoDe } from './analisis';
 import EditorVenta from './EditorVenta';
-import { PASARELAS, TIPOS, comisionDe, dia, nCobros, nombreDe, nombreParecido, normal, pendiente, tipoDe } from './modelo';
+import { PASARELAS, TIPOS, comisionDe, dia, diaHora, nCobros, nombreDe, nombreParecido, normal, pendiente, tipoDe } from './modelo';
 
 /**
  * «Accionar» (Mario, 04/12/2026): una fila por vez, los dos lados juntos (Equipo y Bancos), con qué
@@ -30,13 +30,16 @@ const Lado = ({ titulo, icono, vacio, children }) => (
 );
 
 /** Lo que importa de un lado, en grande: la fecha y el procesador. */
-const Datos = ({ fecha, medio, extra }) => (
+const Datos = ({ fecha, medio, extra, conHora = true }) => (
     <span className="fz-acc-datos">
-        <span><CalendarDays />{dia(fecha)}</span>
+        <span><CalendarDays />{conHora ? diaHora(fecha) : dia(fecha)}</span>
         {medio && <span><CreditCard />{medio}</span>}
         {extra && <em>{extra}</em>}
     </span>
 );
+
+/** El medio «transferencia» de la lista de la ficha. */
+const medioTransferencia = (opciones) => (opciones?.medios || []).map((m) => m.clave).find((c) => /transfer/i.test(c)) || 'Transferencia Bancaria';
 
 // Un cobro chico que nadie reportó suele ser la cuota de una suscripción vieja.
 const SUSCRIPCION = 50;
@@ -80,7 +83,10 @@ const decisionesDe = (fila) => {
     const s = fila.sugerencia;
     if (fila.revisada) return [{ id: 'volver', titulo: 'Volver a pendientes', desc: v?.base_comision === 'equipo' ? 'La comisión vuelve a ir sobre bancos' : undefined,
         tipo: 'directa', run: (a) => a.volver() }];
-    if (fila.estado === 'coincide') return v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : [];
+    const separar = { id: 'separar', titulo: 'Separar', desc: 'Se fusionaron a mano: la venta y el cobro vuelven a ir solos', tipo: 'directa', run: (a) => a.separar() };
+    if (fila.estado === 'coincide') {
+        return [...(v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : []), ...(fila.unida ? [separar] : [])];
+    }
     const lista = [];
     if (fila.estado === 'monto_distinto') {
         // Tomar uno de los dos lados (Mario, 04/12/2026): el de bancos corrige lo reportado; el de
@@ -94,11 +100,18 @@ const decisionesDe = (fila) => {
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
         lista.push(excluir(v));
+        if (fila.unida) lista.push(separar);
         return lista;
     }
     if (s) {
         lista.push({ id: 'medio', titulo: `Fue por ${s.metodo_pago}`, desc: 'Se reportó con la otra plataforma: cambiar el medio',
             tipo: 'directa', run: (a) => a.corregir(s.venta_id, { metodo_pago: s.metodo_pago }, `La venta pasó a ${s.metodo_pago}`) });
+    }
+    if (fila.estado === 'sin_ingreso' && fila.transferencia) {
+        // Pagó por transferencia (Mario, 04/12/2026): se toma lo de bancos y la venta pasa a transferencia.
+        const t = fila.transferencia;
+        lista.unshift({ id: 'transf', titulo: `Tomar el de bancos · ${money(t.monto)}`, desc: `Fue transferencia: lo reportado pasa de ${money(v.monto)} por ${v.metodo_pago} a ${money(t.monto)} por transferencia`,
+            tipo: 'transferencia', monto: t.monto });
     }
     if (fila.estado === 'sin_ingreso') {
         lista.push({ id: 'cancelar', titulo: 'Cancelar la venta', desc: 'No se pagó: sale de ingresos y comisiones',
@@ -124,6 +137,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
     const decisiones = decisionesDe(fila);
     const [elegida, setElegida] = useState(decisiones[0]?.id || null);
     const [nota, setNota] = useState('');
+    const [quien, setQuien] = useState('');
     const [haciendo, setHaciendo] = useState(false);
     const venta = fila.venta;
     const cobros = fila.movimientos;
@@ -158,7 +172,14 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                         </>
                     )}
                 </Lado>
-                <Lado titulo="Bancos" icono={<Landmark />} vacio={!cobros.length && `No está en ${PASARELAS[fila.pasarela] || 'bancos'}`}>
+                <Lado titulo="Bancos" icono={<Landmark />} vacio={!cobros.length && !fila.transferencia && `No está en ${PASARELAS[fila.pasarela] || 'bancos'}`}>
+                    {!cobros.length && fila.transferencia && (
+                        <>
+                            <b className="fz-acc-monto">{money(fila.transferencia.monto)}</b>
+                            <Datos fecha={fila.transferencia.fecha} medio="Transferencia" conHora={false} />
+                            <span className="fz-acc-mut">No está en {PASARELAS[fila.pasarela]}: llegó por transferencia (cargada en Procesadores)</span>
+                        </>
+                    )}
                     {cobros.length > 0 && (
                         <>
                             <b className="fz-acc-monto" title={[...cobros.map((m) => m.email).filter(Boolean),
@@ -199,7 +220,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                                     {!h.sinVinculo && <Vinculo items={vinculoDe(propio, h, h.completa)} />}
                                 </span>
                                 {h.unible && h.fila && (
-                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(h.fila))}>Va con esta</Button>
+                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(h.fila))}>Fusionar</Button>
                                 )}
                             </li>
                         ))}
@@ -211,7 +232,7 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                                     <Vinculo items={vinculoDe(propio, p)} />
                                 </span>
                                 {unibles.includes(p) && (
-                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(p.fila))}>Va con esta</Button>
+                                    <Button icon={<Link2 />} disabled={haciendo} onClick={() => hacer((a) => a.unir(p.fila))}>Fusionar</Button>
                                 )}
                             </li>
                         ))}
@@ -241,6 +262,15 @@ const Accionar = ({ fila, filas = [], pasarelas = {}, pistas, opciones, posicion
                                 onChange={(e) => setNota(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') hacer((a) => a.revisar(true, nota.trim())); }} />
                             <Button variant="primary" disabled={haciendo} onClick={() => hacer((a) => a.revisar(true, nota.trim()))}>Confirmar</Button>
+                        </div>
+                    )}
+                    {decision?.tipo === 'transferencia' && (
+                        <div className="fz-acc-hacer">
+                            <Select label="A quién se le hizo la transferencia" value={quien} onChange={setQuien}
+                                options={[{ value: '', label: 'Se le hizo a…' }, ...(opciones?.transferido_a || []).map((o) => ({ value: o.clave, label: o.label }))]} />
+                            <Button variant="primary" disabled={haciendo || !quien} onClick={() => hacer((a) => a.corregir(venta.id,
+                                { monto: decision.monto, metodo_pago: medioTransferencia(opciones), transferido_a: quien },
+                                `Tomado el de bancos: transferencia de ${money(decision.monto)}`))}>Confirmar</Button>
                         </div>
                     )}
                     {decision?.tipo === 'directa' && (

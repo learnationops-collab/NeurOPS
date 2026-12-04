@@ -1,6 +1,6 @@
 import { Zap } from 'lucide-react';
 import { money } from '../app/modelo';
-import { PASARELAS, TIPOS, dia, emailDe, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
+import { PASARELAS, TIPOS, dia, diaHora, emailDe, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
 
 /**
  * Una fila (Mario, 04/12/2026): el cliente, qué pasó dicho con los dos lados (Equipo / Bancos), lo de
@@ -15,7 +15,8 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
     const venta = fila.venta;
     const cobros = fila.movimientos;
     const abierta = pendiente(fila);
-    const dif = fila.diferencia;
+    const transf = fila.transferencia;
+    const dif = !cobros.length && transf && venta ? Math.round((transf.monto - venta.monto) * 100) / 100 : fila.diferencia;
     return (
         <div className={`fz-dl-fila${fila.revisada ? ' fz-dl-revisada' : ''}`}>
             <span className="fz-dl-cliente">
@@ -35,9 +36,12 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
                     <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista, fila)}</button>
                 )}
             </span>
-            <Lado monto={venta ? venta.monto : null} sub={venta && `${dia(venta.fecha)}${venta.en_periodo ? '' : ' · otro mes'}`} />
-            <Lado monto={cobros.length ? fila.ingresado : null}
-                sub={cobros.length && `${PASARELAS[fila.pasarela]} · ${cobros.length > 1 ? nCobros(cobros.length) : dia(cobros[0].fecha)}`} />
+            <Lado monto={venta ? venta.monto : null} sub={venta && `${diaHora(venta.fecha)}${venta.en_periodo ? '' : ' · otro mes'}`} />
+            {/* Sin cobro en la pasarela pero con una transferencia de la misma persona: esa es la de bancos. */}
+            {!cobros.length && transf ? <Lado monto={transf.monto} sub={`Transferencia · ${dia(transf.fecha)}`} /> : (
+                <Lado monto={cobros.length ? fila.ingresado : null}
+                    sub={cobros.length && `${PASARELAS[fila.pasarela]} · ${cobros.length > 1 ? nCobros(cobros.length) : diaHora(cobros[0].fecha)}`} />
+            )}
             <span className="fz-dl-dif" style={{ color: `var(--${dif > 0.004 ? 'success' : dif < -0.004 ? 'error' : 'text-muted'})` }}>
                 {dif > 0.004 ? '+' : ''}{money(dif)}
             </span>

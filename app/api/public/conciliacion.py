@@ -16,6 +16,7 @@ from app import db
 from app.models import FinancialSale
 from app.services import conciliacion_csv as lector
 from app.services import conciliacion_service as conciliacion
+from app.services import conciliacion_union as union
 
 from . import bp
 from .finance import _periodo_de_la_consulta, finance_admin_required
@@ -174,3 +175,20 @@ def elegir_base_comision():
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     return jsonify({'venta_id': venta.id, 'base': datos.get('base')}), 200
+
+
+@bp.route('/public/finance/conciliacion/unir', methods=['POST'])
+@login_required
+@finance_admin_required
+def fusionar_venta_y_cobros():
+    """Fusiona una venta con cobros de bancos: {venta_id, movimientos: [ids]}. Con `separar: true`, deshace."""
+    datos = request.get_json(silent=True)
+    datos = datos if isinstance(datos, dict) else {}
+    try:
+        if datos.get('separar'):
+            union.separar(datos.get('venta_id'))
+        else:
+            union.unir(datos.get('venta_id'), datos.get('movimientos'), current_user)
+    except (ValueError, TypeError) as e:
+        return jsonify({'error': str(e)}), 400
+    return jsonify({'venta_id': datos.get('venta_id'), 'unida': not datos.get('separar')}), 200
