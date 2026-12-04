@@ -1,11 +1,10 @@
 import React from 'react';
-import { BarChart3, Banknote, BookOpen, CreditCard, GitCompareArrows, Percent, TrendingUp } from 'lucide-react';
+import { BarChart3, Banknote, BookOpen, CreditCard, Percent, TrendingUp } from 'lucide-react';
 import { textoPeriodo } from '../comun';
 import VistaComisiones from './VistaComisiones';
 import VistaDashboard from './VistaDashboard';
-import VistaDiferencias from './VistaDiferencias';
 import VistaPayroll from './VistaPayroll';
-import VistaProcesadores from './VistaProcesadores';
+import VistaConciliacion, { PESTANA_GUARDADA } from './VistaConciliacion';
 import VistaProfit from './VistaProfit';
 import { heroDe, money, montoParaBanco } from './modelo';
 import { MenuDelTitulo, copiar } from './piezas';
@@ -24,7 +23,6 @@ export const SECCIONES_FINANZAS = [
     { id: 'procesadores', label: 'Conciliación', Icono: CreditCard },
     { id: 'payroll', label: 'Payroll', Icono: Banknote },
     { id: 'comisiones', label: 'Comisiones', Icono: Percent },
-    { id: 'diferencias', label: 'Diferencias', Icono: GitCompareArrows },
     { id: 'profit', label: 'Profit', Icono: TrendingUp },
 ];
 export const SECCION_REGISTROS = { id: 'registros', label: 'Registros', Icono: BookOpen };
@@ -33,7 +31,13 @@ export const IDS_FINANZAS = SECCIONES_FINANZAS.map((s) => s.id);
 const titular = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 /** `menuPeriodo`: la píldora del mes, que cada vista muestra junto a su título (ver `Titulo`). */
-const FinanzasApp = ({ seccion, periodo, app, onIr, menuPeriodo = null }) => {
+const FinanzasApp = ({ seccion, periodo, app, onIr: irA, menuPeriodo = null }) => {
+    // Diferencias es una pestaña de Conciliación (04/12/2026): los links a ella abren esa pestaña.
+    const onIr = (s) => {
+        if (s !== 'diferencias') { irA(s); return; }
+        try { localStorage.setItem(PESTANA_GUARDADA, 'diferencias'); } catch { /* sin almacenamiento */ }
+        irA('procesadores');
+    };
     const titulo = titular(textoPeriodo(periodo));
     return (
         <MenuDelTitulo.Provider value={menuPeriodo}>
@@ -42,9 +46,8 @@ const FinanzasApp = ({ seccion, periodo, app, onIr, menuPeriodo = null }) => {
                 {seccion === 'dashboard' && <VistaDashboard app={app} periodo={periodo} onIr={onIr} />}
                 {seccion === 'payroll' && <VistaPayroll app={app} titulo={titulo} />}
                 {seccion === 'comisiones' && <VistaComisiones app={app} titulo={titulo} mes={periodo.mes} />}
-                {seccion === 'diferencias' && <VistaDiferencias app={app} periodo={periodo} />}
                 {seccion === 'profit' && <VistaProfit app={app} />}
-                {seccion === 'procesadores' && <VistaProcesadores periodo={periodo} />}
+                {seccion === 'procesadores' && <VistaConciliacion periodo={periodo} />}
             </div>
         </div>
         </MenuDelTitulo.Provider>

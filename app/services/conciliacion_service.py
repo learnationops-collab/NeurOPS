@@ -644,6 +644,7 @@ def conciliar(desde, hasta):
     for p in PASARELAS:
         kpis[p] = _kpis([f for f in filas if f['pasarela'] == p], ventas, movs, inicio, fin, [p],
                         con_csv=pasarelas[p]['con_csv'])
+    kpis['nucleo'] = _nucleo(kpis['todas'], desde, hasta, inicio, fin)
     kpis['todas'] = _con_transferencias(kpis['todas'], desde, hasta)
     return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'filas': filas, 'kpis': kpis,
             'pasarelas': pasarelas, 'cargas': _cargas(inicio, fin)}
@@ -678,6 +679,42 @@ def _kpis(filas, ventas, movs, inicio, fin, pasarelas, con_csv=True):
         'revisadas': sum(1 for f in filas if f['revisada']),
         'con_csv': con_csv,
         'pasarelas': list(pasarelas),
+    }
+
+
+def _nucleo(kpis, desde, hasta, inicio, fin):
+    """Lo de arriba de Diferencias (Mario, 04/12/2026): cuánto llegó de verdad, cuánto se reportó y la
+    diferencia, cada uno antes y después de las comisiones de los procesadores.
+
+    REAL es lo de Conciliación › Procesadores: los cobros de los CSV de las pasarelas con CSV en el período
+    más las transferencias cargadas a mano (que no pagan comisión). REPORTADO son las ventas del sistema por
+    esas pasarelas más las transferencias reportadas; su «después de comisiones» descuenta la comisión que
+    estima Finanzas (`tasa_promedio`), porque la venta no trae lo que se quedó la pasarela. `kpis` es el de
+    «todas» SIN las transferencias del sistema (antes de `_con_transferencias`).
+    """
+    from app.services.procesadores_service import MEDIOS_MANUALES
+    from app.services.transferencias_service import resumen_del_periodo
+
+    transferencias = resumen_del_periodo(desde, hasta)
+    manuales = (db.session.query(func.count(ConciliacionMovimiento.id), func.sum(ConciliacionMovimiento.neto))
+                .filter(ConciliacionMovimiento.pasarela.in_(list(MEDIOS_MANUALES)),
+                        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin).one())
+    manual = round(float(manuales[1] or 0.0), 2)
+    rep_bruto = round(kpis['reportado'] + transferencias['total'], 2)
+    rep_neto = round(rep_bruto - kpis['comision_estimada'], 2)
+    real = {'bruto': None, 'neto': None, 'comision': None}
+    if kpis['con_csv']:
+        real = {'bruto': round(kpis['ingresado'] + manual, 2), 'neto': round(kpis['neto'] + manual, 2),
+                'comision': kpis['comision']}
+    dif = (lambda a, b: round(a - b, 2) if a is not None else None)
+    return {
+        'con_csv': kpis['con_csv'], 'pasarelas': kpis['pasarelas'],
+        'real': {**real, 'cobros': kpis['movimientos'] + int(manuales[0] or 0),
+                 'pasarelas': round((kpis['neto'] or 0.0), 2), 'transferencias': manual},
+        'reportado': {'bruto': rep_bruto, 'neto': rep_neto, 'comision': kpis['comision_estimada'],
+                      'ventas': kpis['ventas'] + transferencias['ventas'],
+                      'pasarelas': kpis['reportado'], 'transferencias': transferencias['total']},
+        'diferencia': {'neto': dif(real['neto'], rep_neto), 'bruto': dif(real['bruto'], rep_bruto)},
     }
 
 

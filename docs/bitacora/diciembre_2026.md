@@ -253,3 +253,9 @@
 - Personalizado con el nombre, el examen y lo que el lead ya dijo en el formulario, la confirmación, el triage y el setting; lo ya contestado queda «Ya lo dijo antes» ([contexto.js](../../frontend/src/components/ficha/proceso/contexto.js), [LoCentral.jsx](../../frontend/src/components/ficha/proceso/LoCentral.jsx)).
 - Se guarda solo en la agenda y deja un evento en la bitácora al arrancar y al completarlo ([proceso.py](../../app/api/ficha/proceso.py), [proceso_llamada_service.py](../../app/services/proceso_llamada_service.py)).
 - Learnito lee lo anotado y marca dónde repreguntar; la objeción de Proceso precarga la de Resultado ([useLearnito.js](../../frontend/src/components/ficha/proceso/useLearnito.js)).
+
+### 04/12/2026 · Conciliación en pestañas y Diferencias más simple (ADR-W350)
+- Conciliación tiene las pestañas Procesadores y Diferencias junto al título; Diferencias sale del dock ([VistaConciliacion.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaConciliacion.jsx), [FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx)).
+- Diferencias muestra arriba lo que llegó a los bancos, lo reportado y la diferencia, antes y después de comisiones, con lo cargado a mano en Procesadores ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx), [conciliacion_service.py](../../app/services/conciliacion_service.py)).
+- La lista de Diferencias tiene una sola barra: filtro desplegable (Pendientes por defecto), buscador y subir CSV ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
+- Procesadores: Stripe y la comisión con colores legibles y sin la fila de totales repetida ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx)).

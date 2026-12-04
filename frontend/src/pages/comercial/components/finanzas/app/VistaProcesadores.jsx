@@ -6,7 +6,7 @@ import ListaConfigurable from '../../../../../components/listas/ListaConfigurabl
 import { SubirCsv } from '../Cobros';
 import * as apiFz from '../finanzasApi';
 import { money, pctDe, sum } from './modelo';
-import { Humo, Numero, Titulo } from './piezas';
+import { Humo, Numero } from './piezas';
 import PagoManual from './PagoManual';
 
 /**
@@ -120,7 +120,6 @@ const VistaProcesadores = ({ periodo }) => {
 
     return (
         <>
-            <Titulo num="01" texto="Conciliación" />
             {datos == null ? (
                 <Skeleton label="Cargando los cobros de Stripe y Hotmart…"><SkeletonPanel className="card" rows={8} rowHeight={44} /></Skeleton>
             ) : (

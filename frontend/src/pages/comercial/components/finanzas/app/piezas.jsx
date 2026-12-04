@@ -162,7 +162,7 @@ export const Titulo = ({ num, texto, chip = null }) => {
     return (
         <div className="vh">
             <h1 className="fz-vt"><span className="vnum">{num}</span>{texto}</h1>
-            {(chip || menu) && <span className="vh-der">{chip && <span className="vchip">{chip}</span>}{menu}</span>}
+            {(chip || menu) && <span className="vh-der">{chip && (React.isValidElement(chip) ? chip : <span className="vchip">{chip}</span>)}{menu}</span>}
         </div>
     );
 };

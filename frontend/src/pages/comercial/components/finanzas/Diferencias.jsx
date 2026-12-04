@@ -5,10 +5,13 @@ import { AlertTriangle, ArrowRightLeft, Check, ChevronDown, FileUp, Pencil, Rota
 import toast from 'react-hot-toast';
 import InlineConfirm from '../../../../components/ui/InlineConfirm';
 import FichaLeadModal from '../../../../components/ficha/FichaLeadModal';
-import { EsqueletoTablero, PanelCab, Segmented } from '../Shared';
-import { Cifron, HUMOS, conSigno, dinero, tonoDe } from './comun';
+import { EsqueletoTablero, PanelCab } from '../Shared';
+import { conSigno, dinero, tonoDe } from './comun';
+import { IconButton, Select } from '../../../../components/standard';
+import Tip from '../Tip';
 import { esFresco, guardarCache, leerCache } from '../../../../services/cacheDeVistas';
 import * as apiFz from './finanzasApi';
+import NucleoDiferencias from './NucleoDiferencias';
 
 /**
  * Finanzas › Diferencias (09/10/2026): lo reportado en el sistema contra lo que entró de verdad por
@@ -224,10 +227,9 @@ const BotonSubir = ({ onSubir, subiendo }) => {
     const [campo, elegir] = useElegirArchivos(onSubir);
     return (
         <>
-            <button type="button" className="pastilla" onClick={elegir} disabled={subiendo}
-                title="Los exports de Stripe y Hotmart: se reconoce solo de cuál es cada uno">
-                <FileUp size={14} /><span>{subiendo ? 'Subiendo…' : 'Subir CSV de procesadores'}</span>
-            </button>
+            <IconButton size="sm" icon={<FileUp />} onClick={elegir} disabled={subiendo}
+                label={subiendo ? 'Subiendo…' : 'Subir CSV de procesadores'}
+                data-tip="Subir CSV de procesadores|Los exports de Stripe y Hotmart: se reconoce solo de cuál es cada uno" />
             {campo}
         </>
     );
@@ -280,70 +282,6 @@ const ElegirPasarela = ({ archivos, onElegir, onDescartar }) => archivos.map(arc
 
 // ------------------------------------------------------------------------------------------------
 // KPIs
-
-const AYUDAS = {
-    reportado: 'Las ventas completadas del período reportadas por Stripe o Hotmart, por su monto bruto: lo que el equipo dijo que pagó cada persona. Solo de las pasarelas con CSV en el período. Van también las transferencias.',
-    ingresado: 'Lo que pagó cada persona en Stripe y Hotmart (el bruto de los CSV, con fecha en el período), antes de que la pasarela se quede su comisión. Es lo que se compara con lo reportado: la comisión no es una diferencia, se descuenta al pagar las comisiones. Debajo, la comisión y lo que llegó. Suma también lo que entró por transferencia, que no viene en ningún CSV ni paga comisión.',
-    diferencia: 'Lo que pagaron menos lo reportado (los dos antes de la comisión). Positiva: pagaron más de lo que se reportó; negativa: se reportó algo que no entró. Se explica por las filas pendientes, las revisadas y las parejas con la venta o el cobro en otro período.',
-    pendientes: `Las filas que no coinciden y nadie marcó como revisadas: diferencias chicas (menos de $${UMBRAL_CHICA}) y grandes, lo que ingresó sin reporte y lo reportado que no ingresó.`,
-};
-
-const partesDeLaDiferencia = (por) => {
-    if (!por) return null;
-    const partes = [
-        Math.abs(por.pendientes) > 0.004 ? `${conSigno(por.pendientes)} pendientes` : null,
-        Math.abs(por.revisadas) > 0.004 ? `${conSigno(por.revisadas)} revisadas` : null,
-        Math.abs(por.otro_periodo) > 0.004 ? `${conSigno(por.otro_periodo)} otro período` : null,
-    ].filter(Boolean);
-    return partes.length ? partes.join(' · ') : 'Todo coincide';
-};
-
-const cuentaPendientes = (filas) => {
-    const n = { chica: 0, grande: 0, sin_reportar: 0, sin_ingreso: 0 };
-    filas.filter(f => pasaFiltro(f, 'pendientes')).forEach((f) => { n[tipoDe(f)] += 1; });
-    return [n.chica ? `${n.chica} chicas` : null, n.grande ? `${n.grande} grandes` : null,
-        n.sin_reportar ? `${n.sin_reportar} sin reporte` : null, n.sin_ingreso ? `${n.sin_ingreso} sin ingreso` : null]
-        .filter(Boolean).join(' · ');
-};
-
-export const KpisDiferencias = ({ kpis, filas = null }) => {
-    const sinCsv = !kpis.con_csv;
-    const p = kpis.pendientes;
-    // Con el CSV de una sola pasarela, «Todas» es solo esa: se dice cuál falta.
-    const falta = kpis.con_csv && kpis.pasarelas?.length === 1 && Object.keys(PASARELAS).length > 1
-        ? Object.keys(PASARELAS).find(clave => !kpis.pasarelas.includes(clave)) : null;
-    const ventas = `${kpis.ventas} ${kpis.ventas === 1 ? 'venta' : 'ventas'}`;
-    // Solo «Todas» trae transferencias: no son de ninguna pasarela (ver `_con_transferencias`).
-    const transferencias = kpis.transferencias?.ventas ? kpis.transferencias : null;
-    const porTransferencia = transferencias
-        ? `incluye ${dinero(transferencias.total)} por transferencia` : null;
-    return (
-        <div className="fz-grid fz-grid--4">
-            <Cifron rotulo="Reportado" valor={dinero(kpis.reportado)} humo={HUMOS.marca} ayuda={AYUDAS.reportado}
-                sub={<>
-                    {falta ? `${ventas} · solo ${PASARELAS[kpis.pasarelas[0]]}, falta el CSV de ${PASARELAS[falta]}`
-                        : `${ventas} en el sistema`}
-                    {porTransferencia && <><br /><span>{porTransferencia}</span></>}
-                </>} />
-            {/* Lo que pagaron (el bruto) en grande: es lo que se compara con lo reportado (Mario,
-                04/12/2026). La comisión y lo que llegó, debajo y aparte. */}
-            <Cifron rotulo="Ingresado" valor={sinCsv ? '—' : dinero(kpis.ingresado)} tono={sinCsv ? undefined : 'success'}
-                humo={HUMOS.ingreso} ayuda={`${AYUDAS.ingresado} Finanzas estima ${dinero(kpis.comision_estimada)} de comisión para lo reportado.`}
-                sub={sinCsv ? 'Falta el CSV del período' : <>
-                    {`lo que pagaron · la pasarela se quedó ${dinero(kpis.comision)} · llegó ${dinero(kpis.neto)}`}
-                    {porTransferencia && <><br /><span>{porTransferencia}</span></>}
-                </>} />
-            <Cifron rotulo="Diferencia" valor={sinCsv ? '—' : conSigno(kpis.diferencia)}
-                tono={sinCsv ? undefined : tonoDe(kpis.diferencia)} humo={HUMOS.info} ayuda={AYUDAS.diferencia}
-                sub={sinCsv ? 'Sin CSV no hay con qué comparar' : partesDeLaDiferencia(kpis.diferencia_por)} />
-            <Cifron rotulo="Pendientes" valor={sinCsv ? '—' : String(p.total)}
-                tono={sinCsv ? undefined : p.total ? 'warning' : 'success'} humo={HUMOS.gasto} ayuda={AYUDAS.pendientes}
-                sub={sinCsv ? 'Subí el CSV para comparar'
-                    : p.total ? (filas ? cuentaPendientes(filas) : `${p.monto_distinto} monto · ${p.sin_reportar} sin reportar · ${p.sin_ingreso} sin ingreso`)
-                        : `Nada pendiente${kpis.revisadas ? ` · ${kpis.revisadas} revisadas` : ''}`} />
-        </div>
-    );
-};
 
 // ------------------------------------------------------------------------------------------------
 // La fila y su detalle
@@ -804,7 +742,6 @@ const Diferencias = ({ periodo }) => {
     if (!datos) return <EsqueletoTablero rotulo="Cargando las diferencias…" />;
 
     // Sin separar por pasarela (Mario, 04/12/2026): importa el tamaño de la diferencia, no dónde entró.
-    const kpis = datos.kpis.todas;
     const conCsv = Object.values(datos.pasarelas).some(p => p.con_csv);
     const dePasarela = datos.filas;
     const texto = normal(buscar);
@@ -822,27 +759,31 @@ const Diferencias = ({ periodo }) => {
 
     return (
         <>
-            <KpisDiferencias kpis={kpis} filas={datos.filas} />
+            <NucleoDiferencias nucleo={datos.kpis.nucleo} />
 
             <section className="panel">
-                <PanelCab titulo="Lo reportado contra lo ingresado" tip={REGLA}>
-                    {conCsv && <BotonSubir onSubir={(a) => subir(a)} subiendo={subiendo} />}
+                {/* Una sola barra (Mario, 04/12/2026): el filtro (arranca en Pendientes) con su cuenta, el
+                    buscador y el ícono para subir los CSV. La lista se va bajando de a una. */}
+                <div className="fz-dif-barra">
+                    <h2 className="t-h3">{FILTROS.find(f => f.key === filtro)?.label}<span className="fz-dif-n">{visibles.length}</span></h2>
+                    <Tip texto={REGLA} titulo="Cómo se cruzan" />
                     {conCsv && (
-                        <label className="busca busca--sm fz-dif-busca">
-                            <Search aria-hidden="true" />
-                            <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                                placeholder="Buscar cliente, correo, monto…" aria-label="Buscar en las diferencias" />
-                        </label>
+                        <div className="fz-dif-barra-der">
+                            <Select size="sm" label="Filtro" value={filtro} onChange={setFiltro}
+                                options={opcionesFiltro.map(f => ({ value: f.key, label: `${f.label} · ${f.cuenta}` }))} />
+                            <label className="busca busca--sm fz-dif-busca">
+                                <Search aria-hidden="true" />
+                                <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
+                                    placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
+                            </label>
+                            <BotonSubir onSubir={(a) => subir(a)} subiendo={subiendo} />
+                        </div>
                     )}
-                </PanelCab>
+                </div>
                 <ElegirPasarela archivos={porElegir} onElegir={(archivo, clave) => subir([archivo], clave)}
                     onDescartar={(archivo) => setPorElegir(lista => lista.filter(a => a !== archivo))} />
                 {!conCsv ? <ZonaDeCarga onArchivos={(a) => subir(a)} subiendo={subiendo} /> : (
                     <>
-                        <div className="fz-dif-filtros">
-                            <Segmented chico opciones={opcionesFiltro} valor={filtro} onChange={setFiltro}
-                                ariaLabel="Estado de las filas" />
-                        </div>
                         <div className="fz-scroll">
                             <div className="fz-tabla fz-dif-tabla" style={COLS}>
                                 <div className="fz-cab">
