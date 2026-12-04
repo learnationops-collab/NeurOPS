@@ -40,7 +40,7 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
         return <><Titulo num="00" texto="Dashboard" /><section className="card"><div className="vacio">Cargando el período…</div></section></>;
     }
     const D = dashboardDe({ cobros: app.cobros, personas: app.personas, puente: app.puente });
-    const pro = app.foto ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0 }).pro : null;
+    const pro = app.foto ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent }).pro : null;
     const queda = r2(D.bruto - D.fees - D.out);
     const ing = [['Equipo', D.out, 'var(--mag)'], ['Plataformas', D.fees, 'var(--bad)'], ['Queda', Math.max(0, queda), 'var(--ok)']];
     const prog = agrupar(D.filas, 'programa').map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n}`]);

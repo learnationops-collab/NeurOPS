@@ -342,6 +342,7 @@
 ### 04/12/2026 · Profit › Gastos (ADR-W361)
 - Pestañas Liquidez | Gastos en Profit. Gastos: payroll que falta + gastos editables (total y ya gastado) y lo que sobra de la liquidez ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js), [finance_liquidez.py](../../app/api/public/finance_liquidez.py)).
 - Cargados los de noviembre: ahorro del mes (Stripe), anuncios (presupuesto y lo ya gastado) y software.
+- Rehecho sin pestañas: Profit | Disponible | Gastos en una vista, barra del reparto abajo y edición de saldos y gastos en ventana.
 
 ### 04/12/2026 · App Review: el revisor de Meta conecta su Instagram de prueba (ADR-W362)
 - `meta_reviewer` y quien graba ven «Conectar Instagram»; lo que conectan queda como cuenta de prueba y el Inbox sigue con @mario.buhler ([api_instagram.py](../../app/automatizaciones/api_instagram.py), [token_ig.py](../../app/automatizaciones/token_ig.py)).
