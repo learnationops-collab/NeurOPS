@@ -3292,7 +3292,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Consecuencias:** sin migraciones. Modelo vivo: `docs/MODELO/CHAT.md`.
 
 ## ADR-W375 · Leadership rápido: cada uno define lo que sabe
-- **Fecha:** 2026-12-05 · **Subsistema:** Leadership rápido (`ventanas/herramientas/leadership/Definir.jsx`) y Pedido a los devs (`PedidoDevsVentana.jsx`). Va con Leadership ADR-045 y Academia ADR-283 (mockup `academy/.mockups/leadership-pedido`).
+- **Fecha:** 2026-12-05 · **Subsistema:** Leadership rápido (`ventanas/herramientas/leadership/Definir.jsx`) y Pedido a los devs (`PedidoDevsVentana.jsx`). Va con Leadership ADR-046 y Academia ADR-283 (mockup `academy/.mockups/leadership-pedido`).
 - **Contexto:** todo caía en Quick: el formulario arrancaba con Quick elegido y quien pedía tenía que poner el tipo, los minutos y el arquetipo sin saber cuánto dura. El Pedido a los devs mandaba solo el título, y no había dónde decir cuándo está listo.
 - **Decisión:**
   1. «¿Quién la hace?» va arriba. Pedírsela a otro es un pedido: qué, «¿Cuándo está lista?» (obligatorio), para qué (opcional), qué tan importante (las cuatro de Leadership), para cuándo y qué devuelve; sin tipo, minutos ni arquetipo.

@@ -1,6 +1,6 @@
 // Crear, ajustar o definir un quick o un project con un arquetipo (el Simpler Clarity de Leadership): una sola
 // pantalla con preguntas cortas. Lo que falte no frena: sale «Al Inbox» y se termina después en Leadership.
-// Cada uno define lo que sabe (ADR-W375, Leadership ADR-045): pedírsela a otro es un pedido (qué, cuándo está lista,
+// Cada uno define lo que sabe (ADR-W375, Leadership ADR-046): pedírsela a otro es un pedido (qué, cuándo está lista,
 // qué tan importante, para cuándo y qué devuelve); quien la hace pone los minutos y los pasos. Para uno mismo no viene
 // Quick elegido: los minutos lo sugieren (más de 2 h = Project).
 import { useMemo, useState } from 'react';
