@@ -75,8 +75,9 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
         for (let i = 0; i < off; i++) celdas.push(<span key={'v' + i} />);
         for (let dd = 1; dd <= n; dd++) {
             const k = y + '-' + pad(m + 1) + '-' + pad(dd), c = dias[k] ? dias[k].length : 0;
+            const soloMas = c > 0 && dias[k].every(x => x.extra);
             celdas.push(
-                <button key={k} type="button" className="rv-dia" data-k={k} disabled={!c} aria-pressed={k === dia}
+                <button key={k} type="button" className={'rv-dia' + (soloMas ? ' rv-dia--mas' : '')} data-k={k} disabled={!c} aria-pressed={k === dia}
                     aria-label={fechaClave(k) + (c ? ', ' + c + ' horarios' : ', sin horarios')} onClick={() => acc.elegirDia(k)}>
                     {dd}{k === hoy && <i aria-hidden="true" />}
                 </button>,
@@ -105,7 +106,7 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
                     {hs.length > 0 && (
                         <div className="rv-horas-lista" role="group" aria-label="Horarios">
                             {hs.map(x => (
-                                <button key={x.t} type="button" className="rv-hora" data-t={x.t} aria-pressed={x.t === hora} onClick={() => acc.elegirHora(x.t)}>
+                                <button key={x.t} type="button" className={'rv-hora' + (x.extra ? ' rv-hora--mas' : '')} data-t={x.t} aria-pressed={x.t === hora} onClick={() => acc.elegirHora(x.t)}>
                                     {horaTxt(x.t, tz)}
                                 </button>
                             ))}
@@ -139,6 +140,13 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
             </div>
             {aviso && <div className="rv-zona"><Icono n="alerta" s={16} /><span>{aviso}</span></div>}
             {cal}
+            {/* Antes de agendar (ADR-W370): suma los horarios de respaldo de su estrategia; los nuevos, en verde. */}
+            {asig && s.mas && slots.some(x => x.extra) && (
+                <p className="rv-mas" role="status"><span className="rv-mas-ok"><Icono n="check" s={16} />Sumamos más horarios: los nuevos están en verde</span></p>
+            )}
+            {asig && !s.mas && asig.hayMas && (
+                <p className="rv-mas"><button type="button" className="rv-link" onClick={acc.masHorarios}>Ningún horario me sirve</button></p>
+            )}
             {envio && envio.error && (
                 <p key={envio.n} className="rv-err rv-sacude" role="alert"><Icono n="alerta" s={16} /><span>{envio.error}</span></p>
             )}

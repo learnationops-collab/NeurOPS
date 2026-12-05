@@ -12,6 +12,7 @@ import { useOrdenable } from '../../ui/useOrdenable';
 import { avisoPrioridad, textoEstrategia } from './cobertura';
 import { CampoNombre, Compo, Nivel, colorNivel } from './comun';
 import ElegirCloser, { useUsuariosReales } from './ElegirCloser';
+import Respaldo from './Respaldo';
 import { Card, Chip, EmptyState, Grid, IconButton, Input, Segmented, Select, Stepper } from '../../../../components/standard';
 
 const SUGERIDAS = ['Ultra cualificado', 'Medio cualificado', 'General'];
@@ -165,6 +166,7 @@ function Prioridad({ g, i, ordenable, usuarios }) {
                 {aviso && <><br /><span style={{ color: 'var(--warning)' }}>{aviso}</span></>}
             </p>
             <MinimoDiario g={g} />
+            <Respaldo g={g} />
         </Card>
     );
 }

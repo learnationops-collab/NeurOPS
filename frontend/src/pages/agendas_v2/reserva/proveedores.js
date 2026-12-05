@@ -66,10 +66,10 @@ function respuestasPrevias(form, ultima) {
 }
 
 export function proveedorLocal(d, reservas = [], crear = null) {
-    const asignar = (ctx, prueba) => asignacion(ctx, d, { ...opcionesDeOcupacion(reservas), prueba });
+    const asignar = (ctx, prueba, mas) => asignacion(ctx, d, { ...opcionesDeOcupacion(reservas), prueba, mas });
     return {
         tipo: 'local', sinc: true, d,
-        horarios({ ctx, prueba = false }) { return asignar(ctx, prueba); },
+        horarios({ ctx, prueba = false, mas = false }) { return asignar(ctx, prueba, mas); },
         async conocido({ form, email, telefono, pais }) {
             const mail = String(email || '').trim().toLowerCase();
             const tel = telefono ? telefonoE164(pais, telefono).replace(/\D/g, '').slice(-8) : '';
@@ -156,12 +156,14 @@ export function proveedorApi() {
             } catch (e) { throw errorPublico(e); }
         },
 
-        async horarios({ evento, resp, tz, pais, guardadas, signal }) {
+        async horarios({ evento, resp, tz, pais, guardadas, mas, signal }) {
             try {
-                const cuerpo = { resp, tz, pais, ...(guardadas ? { respuestas_guardadas: true } : {}) };
+                const cuerpo = { resp, tz, pais, ...(guardadas ? { respuestas_guardadas: true } : {}), ...(mas ? { mas: true } : {}) };
                 const { data } = await api.post(`/agendas-v2/publico/eventos/${seg(evento.id)}/horarios`, cuerpo, { ...OPC, signal });
                 const ts = (data && Array.isArray(data.slots) ? data.slots : []).filter(t => Number.isFinite(t)).sort((a, b) => a - b);
-                return { slots: ts.map(t => ({ t, p: null })), aviso: '' };
+                // `extra`: los que sumó «Ningún horario me sirve» (ADR-W370), en verde. `hayMas`: hay para sumar.
+                const extra = new Set(data && Array.isArray(data.extra) ? data.extra : []);
+                return { slots: ts.map(t => ({ t, p: null, ...(extra.has(t) ? { extra: true } : {}) })), aviso: '', hayMas: !!(data && data.hay_mas) };
             } catch (e) { throw errorPublico(e); }
         },
 
@@ -182,8 +184,9 @@ export function proveedorApi() {
             return api.post(`/agendas-v2/publico/eventos/${seg(evento.id)}/avance`, cuerpo, OPC).catch(() => { /* solo es para Stats */ });
         },
 
-        async reservar({ lead, evento, slot, origen, siYaTiene, datosGuardados, respuestasGuardadas }) {
+        async reservar({ lead, evento, slot, origen, siYaTiene, datosGuardados, respuestasGuardadas, mas }) {
             const cuerpo = {
+                ...(mas ? { mas: true } : {}),
                 evento_id: evento.id, resp: lead.resp, pais: lead.pais, tz: lead.tz,
                 inicio: slot ? new Date(slot.t).toISOString() : null, origen: origen || '',
                 ...(siYaTiene ? { si_ya_tiene: siYaTiene } : {}),

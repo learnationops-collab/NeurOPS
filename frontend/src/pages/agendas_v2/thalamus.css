@@ -1388,6 +1388,11 @@
 .thalamus .rv-hora{height:46px;border-radius:12px;border:1px solid var(--rv-campo-borde);background:var(--rv-campo);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rv-fg)}
 .thalamus .rv-hora:hover{border-color:var(--rv-acento)}
 .thalamus .rv-hora[aria-pressed="true"]{background:var(--rv-acento);color:var(--rv-on-acento);border-color:var(--rv-acento)}
+/* Los que sumó «Ningún horario me sirve» (ADR-W370) */
+.thalamus .rv-dia--mas:not([aria-pressed="true"]),.thalamus .rv-hora--mas:not([aria-pressed="true"]){border-color:var(--rv-ok)}
+.thalamus .rv-mas{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.thalamus .rv-mas .rv-link{background:none;border:0;padding:0;font-size:15px;cursor:pointer}
+.thalamus .rv-mas-ok{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--rv-ok-suave);color:var(--rv-ok);font-size:14px;font-weight:600}
 .thalamus .rv-navbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--rv-campo-borde);color:var(--rv-fg)}
 .thalamus .rv-navbtn svg{width:18px;height:18px}
 .thalamus .rv-navbtn:disabled{opacity:.3;cursor:default}

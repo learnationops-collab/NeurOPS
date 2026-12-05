@@ -206,19 +206,19 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
     // cambiar de zona o un "ocupado" (recalc) vuelve a calcular.
     const asigSinc = useMemo(() => {
         if (!enCal || !sinc) return null;
-        return proveedor.horarios({ ctx: ctxAsig(s), evento: ctx.evento, resp: s.resp, tz: s.tz, prueba });
+        return proveedor.horarios({ ctx: ctxAsig(s), evento: ctx.evento, resp: s.resp, tz: s.tz, prueba, mas: !!s.mas });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enCal, sinc, proveedor, ctx, s.resp, s.tz, s.recalc, prueba]);
+    }, [enCal, sinc, proveedor, ctx, s.resp, s.tz, s.recalc, prueba, s.mas]);
 
     // Proveedor de la API: los horarios llegan después. Cada pedido tiene una clave (respuestas, zona y
     // recalc); uno viejo se cancela. Mientras llega el nuevo se siguen mostrando los horarios anteriores
     // de las mismas respuestas, si los había (cambiar de zona o un "ocupado" no deja la pantalla en blanco).
-    const clavePedido = enCal && !sinc ? JSON.stringify([ctx.evento ? ctx.evento.id : '', s.resp, s.tz, s.recalc, s.usaPrevias === true]) : '';
+    const clavePedido = enCal && !sinc ? JSON.stringify([ctx.evento ? ctx.evento.id : '', s.resp, s.tz, s.recalc, s.usaPrevias === true, !!s.mas]) : '';
     const [remoto, setRemoto] = useState(SIN_REMOTO);
     useEffect(() => {
         if (!clavePedido) return undefined;
-        const ctl = new AbortController(), { resp, tz, pais, usaPrevias } = sRef.current;
-        proveedor.horarios({ evento: ctx.evento, resp, tz, pais, guardadas: usaPrevias === true, signal: ctl.signal }).then((asig) => {
+        const ctl = new AbortController(), { resp, tz, pais, usaPrevias, mas } = sRef.current;
+        proveedor.horarios({ evento: ctx.evento, resp, tz, pais, guardadas: usaPrevias === true, mas: !!mas, signal: ctl.signal }).then((asig) => {
             if (!ctl.signal.aborted && vivoRef.current) setRemoto({ clave: clavePedido, resp, asig, error: '' });
         }, (e) => {
             if (ctl.signal.aborted || !vivoRef.current || (e && e.code === 'cancelado')) return;
@@ -366,6 +366,8 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         elegirDia(k) { limpiarEnvio(); setS(p => conFoco({ ...p, dia: k, hora: null }, '.rv-dia[data-k="' + k + '"]')); },
         elegirHora(t) { limpiarEnvio(); setS(p => conFoco({ ...p, hora: t }, '[data-rv="confirmar"]')); },
         reintentarHorarios() { setS(p => ({ ...p, recalc: p.recalc + 1 })); },
+        // «Ningún horario me sirve» antes de agendar (ADR-W370): suma los horarios de respaldo de su estrategia.
+        masHorarios() { limpiarEnvio(); setS(p => ({ ...p, mas: true })); },
         // siYaTiene: la respuesta del lead que ya tenía otra agenda ('reprogramar' | 'adicional').
         confirmar(hora, siYaTiene) {
             const asig = asigViva, slot = asig && asig.slots.find(x => x.t === hora);
@@ -379,7 +381,7 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
             let envioP;
             try {
                 envioP = proveedor.reservar({ lead: { preguntas, resp: p.resp, pais: p.pais, tz: p.tz }, ctx: ctxAsig(p), evento: ctx.evento, form: ctx.form, asig, slot, origen, setter,
-                    siYaTiene: siYaTiene || p.siYaTiene || undefined, datosGuardados: p.guardados, respuestasGuardadas: p.usaPrevias === true });
+                    siYaTiene: siYaTiene || p.siYaTiene || undefined, datosGuardados: p.guardados, respuestasGuardadas: p.usaPrevias === true, mas: !!p.mas });
             } catch (e) { envioP = Promise.reject(e); }
             envioP.then((r) => {
                 if (!vivoRef.current) return;

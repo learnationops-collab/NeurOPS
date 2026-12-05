@@ -358,8 +358,16 @@ def normal_grupo(id, d):
         'miembros': [js_str(x) for x in lista(d.get('miembros'))][:30],
         'pesos': _pesos(d.get('pesos')),
         'minimo': _minimo(d.get('minimo')),
+        'respaldo': _respaldo(d.get('respaldo')),
         'orden': _orden(d.get('orden')),
     }
+
+
+def _respaldo(v):
+    """«Si ningún horario le sirve» (ADR-W370): {ps: [persona_id]}; sin nadie, {}."""
+    v = obj(v)
+    ps = list(dict.fromkeys(js_str(x) for x in lista(v.get('ps')) if x))[:30]
+    return {'ps': ps} if ps else {}
 
 
 def _minimo(v):

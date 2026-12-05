@@ -198,8 +198,15 @@ export function normalGrupo(id, d) {
     d = d || {};
     return {
         id, nombre: String(d.nombre || 'Sin nombre').slice(0, 60), estrategia: ESTRATEGIAS[d.estrategia] ? d.estrategia : 'llenar',
-        miembros: (Array.isArray(d.miembros) ? d.miembros : []).map(String).slice(0, 30), pesos: normalPesos(d.pesos), minimo: normalMinimo(d.minimo), orden: Number(d.orden) || 0,
+        miembros: (Array.isArray(d.miembros) ? d.miembros : []).map(String).slice(0, 30), pesos: normalPesos(d.pesos), minimo: normalMinimo(d.minimo),
+        respaldo: normalRespaldo(d.respaldo), orden: Number(d.orden) || 0,
     };
+}
+
+// «Si ningún horario le sirve» (ADR-W370): {ps: [personaId]}; sin nadie, {}.
+export function normalRespaldo(v) {
+    const ps = [...new Set((v && Array.isArray(v.ps) ? v.ps : []).filter(Boolean).map(String))].slice(0, 30);
+    return ps.length ? { ps } : {};
 }
 
 // Mínimo diario: {ps: [personaId], n: agendas por día de cada uno}. El viejo {p, n} se lee como ps = [p].

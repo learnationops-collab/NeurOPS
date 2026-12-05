@@ -1045,17 +1045,21 @@ def sesion_del_lead(d, evento, form, resp):
             'margen': otro.get('margen') or 0, 'paso': otro['paso'], 'indic': otro.get('indic') or ''}
 
 
-def horarios(d, evento, form, resp, ahora=None):
-    """Inicios libres (ms) para esas respuestas, sin decir de que closer es cada uno."""
+def horarios(d, evento, form, resp, ahora=None, mas=False):
+    """{slots, extra, hay_mas}: inicios libres (ms) para esas respuestas, sin decir de qué closer es cada uno.
+    `mas`: el lead tocó «Ningún horario me sirve»; `extra` son los que se sumaron por eso y `hay_mas`, si hay
+    más para sumar (ADR-W370)."""
     ahora = ahora or ahora_ms()
     limpias, _, descalifica = _limpiar_respuestas(preguntas_flujo(form), resp)
     if descalifica:
-        return []
+        return {'slots': [], 'extra': [], 'hay_mas': False}
     d, elegibles = solo_elegibles(d)
     libres = desplazar.libres(elegibles, ahora) if desplazar.desplaza(segmentar(form, limpias)) else {}
     sesion = sesion_del_lead(d, evento, form, limpias)
-    asig = asignacion(_contexto(sesion, form, limpias, evento), d, {**_ocupacion(ahora, elegibles, libres), 'prueba': False})
-    return sorted({s['t'] for s in asig['slots']})
+    asig = asignacion(_contexto(sesion, form, limpias, evento), d,
+                      {**_ocupacion(ahora, elegibles, libres), 'prueba': False, 'mas': bool(mas)})
+    return {'slots': sorted({s['t'] for s in asig['slots']}), 'extra': sorted({s['t'] for s in asig['slots'] if s.get('extra')}),
+            'hay_mas': bool(asig.get('hay_mas'))}
 
 
 def version_para_prueba(d, e):
@@ -1520,7 +1524,9 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
     # Un lead A/B puede tomar el horario de una agenda C/D (desplazar.py).
     libres = desplazar.libres(elegibles, ahora) if desplazar.desplaza(segmentar(form, limpias)) else {}
     sesion = sesion_del_lead(d, evento, form, limpias)
-    asig = asignacion(_contexto(sesion, form, limpias, evento), d, {**_ocupacion(ahora, elegibles, libres), 'prueba': False})
+    # Con «Ningún horario me sirve» (ADR-W370) se recalcula con los horarios de respaldo.
+    asig = asignacion(_contexto(sesion, form, limpias, evento), d,
+                      {**_ocupacion(ahora, elegibles, libres), 'prueba': False, 'mas': bool(cuerpo.get('mas'))})
     slot = next((s for s in asig['slots'] if s['t'] == inicio), None)
     if not slot or not slot['p'] or slot['p'] not in elegibles:
         raise ReservaRechazadaError('ocupado')

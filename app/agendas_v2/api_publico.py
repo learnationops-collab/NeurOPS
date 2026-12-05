@@ -64,7 +64,7 @@ def horarios(evento_id):
     cuerpo = _cuerpo()
     # El lead que confirmó sus respuestas guardadas: la segmentación sale de esas.
     resp = servicio.con_guardados(form, cuerpo, cuerpo.get('resp'))
-    return jsonify({'slots': servicio.horarios(d, evento, form, resp)})
+    return jsonify(servicio.horarios(d, evento, form, resp, mas=bool(cuerpo.get('mas'))))
 
 
 @bp.route('/eventos/<evento_id>/conocido', methods=['POST'])

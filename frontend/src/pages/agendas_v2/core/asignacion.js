@@ -81,6 +81,28 @@ export function conMinimo(d, g, x, slotsBase, enDia, conBase) {
     return { slots: [...mapa.keys()].sort((a, b) => a - b).map(t => mapa.get(t)), regla };
 }
 
+// «Si ningún horario le sirve» (ADR-W370): g.respaldo = {ps}. Sus horarios que no ofrece la estrategia se suman
+// recién con `mas` (el lead tocó «Ningún horario me sirve») o si la estrategia no tiene ninguno; van con `extra`.
+// Guardados, `hayMas` le dice a la página que muestre el link. Espejo de con_respaldo.
+export function conRespaldo(d, g, x, slotsDe, mas) {
+    const ps = (g.respaldo && g.respaldo.ps) || [];
+    if (!ps.length) return x;
+    const mapa = new Map(x.slots.map(s => [s.t, s])), extra = new Map(), nombres = [];
+    for (const pid of ps) {
+        const p = buscar(d, 'personas', pid);
+        if (!p || !(esCloser(d, p) || esTriage(d, p)) || horasSemana(p) <= 0) continue;
+        const suyos = slotsDe(p).filter(t => !mapa.has(t) && !extra.has(t));
+        if (!suyos.length) continue;
+        nombres.push(p.nombre);
+        suyos.forEach(t => extra.set(t, { t, p: p.id, extra: true }));
+    }
+    if (!extra.size) return x;
+    if (!mas && x.slots.length) return { ...x, hayMas: true };
+    extra.forEach((s, t) => mapa.set(t, s));
+    const regla = (x.regla ? x.regla + ' + ' : '') + nombres.join(' y ') + ' (ningún horario le sirve)';
+    return { slots: [...mapa.keys()].sort((a, b) => a - b).map(t => mapa.get(t)), regla };
+}
+
 // Si en los días del evento no queda ningún horario, se suma un día por vez hasta encontrar uno: el lead
 // nunca se queda sin agendar porque la ventana se llenó. Tope de días agregados.
 export const DIAS_EXTRA_MAX = 14;
@@ -115,7 +137,7 @@ export function asignacion(ctx, d, opts = {}) {
  * del evento; cada closer usa lo suyo si lo ajustó (sesionDe).
  * opts: {ahora, ocupado(personaId, t, dur), cargaDe(personaId) → agendas futuras,
  *        enSemana(personaId, t, tz) → agendas en la semana de t, enDia(personaId, t, tz) → agendas en el día de t,
- *        prueba, sinDesborde (solo su grupo)}
+ *        prueba, sinDesborde (solo su grupo), mas (tocó «Ningún horario me sirve», ADR-W370)}
  * ctx.base: {eventoId, dur, margen, paso} del evento que abrió el lead si la regla le cambió la sesión.
  * Devuelve {nota, grupo, grupoRegla, reglaIdx, desborde, slots:[{t, p}], regla, aviso}.
  */
@@ -166,8 +188,8 @@ function asignar(ctx, d, opts = {}) {
         for (const g of opts.sinDesborde ? grupos.slice(desde, desde + 1) : grupos.slice(desde)) {
             const miembros = miembrosValidos(d, g);
             const x0 = miembros.length ? porEstrategia(g.estrategia, miembros, slotsDe, { ahora, cargaDe }, g) : { slots: [], regla: '' };
-            const x = conMinimo(d, g, x0, slotsBase, enDia, !!eb);
-            if (x.slots.length) return { ...res, grupo: g, desborde: g.id !== g0.id, slots: x.slots, regla: (g.id !== g0.id ? g0.nombre + ' sin lugar → ' : '') + x.regla };
+            const x = conRespaldo(d, g, conMinimo(d, g, x0, slotsBase, enDia, !!eb), slotsDe, opts.mas);
+            if (x.slots.length) return { ...res, grupo: g, desborde: g.id !== g0.id, slots: x.slots, regla: (g.id !== g0.id ? g0.nombre + ' sin lugar → ' : '') + x.regla, hayMas: !!x.hayMas };
         }
         if (opts.sinDesborde) return { ...res, slots: [], regla: 'Sin horarios' };
     }

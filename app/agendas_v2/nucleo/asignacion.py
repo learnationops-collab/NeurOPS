@@ -123,6 +123,32 @@ def con_minimo(d, g, x, slots_base, en_dia, con_base):
     return {'slots': [mapa[t] for t in sorted(mapa)], 'regla': regla}
 
 
+def con_respaldo(d, g, x, slots_de, mas):
+    """«Si ningún horario le sirve» (ADR-W370): `g.respaldo` = {ps}. Los horarios de esas personas que no ofrece
+    la estrategia se suman recién cuando el lead toca «Ningún horario me sirve» (`mas`), o si la estrategia no
+    tiene ninguno. Van marcados `extra`; si quedaron guardados, `hay_mas` le dice a la página que muestre el link."""
+    ps = (g.get('respaldo') or {}).get('ps') or []
+    if not ps:
+        return x
+    mapa = {s['t']: s for s in x['slots']}
+    extra, nombres = {}, []
+    for pid in ps:
+        p = buscar(d, 'personas', pid)
+        if not p or not (es_closer(d, p) or es_triage(d, p)) or horas_semana(p) <= 0:
+            continue
+        suyos = [t for t in slots_de(p) if t not in mapa and t not in extra]
+        if suyos:
+            nombres.append(p['nombre'])
+            extra.update({t: {'t': t, 'p': p['id'], 'extra': True} for t in suyos})
+    if not extra:
+        return x
+    if not mas and x['slots']:
+        return {**x, 'hay_mas': True}
+    mapa.update(extra)
+    regla = (x['regla'] + ' + ' if x['regla'] else '') + ' y '.join(nombres) + ' (ningún horario le sirve)'
+    return {'slots': [mapa[t] for t in sorted(mapa)], 'regla': regla}
+
+
 def asignacion(ctx, d, opts=None):
     """Como _asignacion, con la ventana «N días» exacta: se ofrecen solo esos días aunque tengan pocos horarios
     (ADR-W148). Si el grupo del lead no tiene ningún horario en ellos, se abre un día más (y otro, hasta
@@ -159,9 +185,9 @@ def _asignacion(ctx, d, opts=None):
     propuesta del evento; cada closer usa lo suyo si lo ajustó (sesion_de).
     opts: {ahora, ocupado(persona_id, t, dur), carga_de(persona_id) → agendas futuras,
            en_semana(persona_id, t, tz) → agendas en la semana de t, en_dia(persona_id, t, tz) → agendas en el
-           día de t, prueba, sin_desborde (solo su grupo)}
+           día de t, prueba, sin_desborde (solo su grupo), mas (tocó «Ningún horario me sirve», ADR-W370)}
     ctx.base: {evento_id, dur, margen, paso} del evento que abrió el lead si la regla le cambió la sesión.
-    Devuelve {nota, grupo, grupo_regla, regla_idx, desborde, slots: [{t, p, base?}], regla, aviso}."""
+    Devuelve {nota, grupo, grupo_regla, regla_idx, desborde, slots: [{t, p, base?, extra?}], regla, aviso, hay_mas?}."""
     opts = opts or {}
     ahora = ahora_ms() if opts.get('ahora') is None else opts['ahora']
     ocupado = opts.get('ocupado') or (lambda pid, t, dur: False)
@@ -226,6 +252,7 @@ def _asignacion(ctx, d, opts=None):
             miembros = miembros_validos(d, g)
             x = _por_estrategia(g['estrategia'], miembros, slots_de, ahora, carga_de, g) if miembros else {'slots': [], 'regla': ''}
             x = con_minimo(d, g, x, slots_base, en_dia, bool(eb))
+            x = con_respaldo(d, g, x, slots_de, opts.get('mas'))
             if x['slots']:
                 otro = g['id'] != g0['id']
                 return {
@@ -234,6 +261,7 @@ def _asignacion(ctx, d, opts=None):
                     'desborde': otro,
                     'slots': x['slots'],
                     'regla': (g0['nombre'] + ' sin lugar → ' if otro else '') + x['regla'],
+                    'hay_mas': bool(x.get('hay_mas')),
                 }
 
         if opts.get('sin_desborde'):

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Decide solo: primero Marlon, Mario si ningún horario le sirve</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rv-bg: #030720; --rv-fg: #fff; --rv-mut: rgba(255,255,255,.64); --rv-mut40: rgba(255,255,255,.42); --rv-linea: rgba(255,255,255,.13);
+    --rv-campo: rgba(255,255,255,.05); --rv-campo-borde: rgba(255,255,255,.16); --rv-acento: #FF3FA4; --rv-acento-suave: rgba(255,63,164,.14);
+    --rv-ok: #2FBF8F; --rv-ok-suave: rgba(47,191,143,.14);
+    --bg: #dcdcf0; --win: #f6f6fa; --line: #dedee6; --ink: #1c2033; --mut: #5f6478; --mut2: #8a8ea0; --vio: #7D63E6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: radial-gradient(1200px 600px at 20% 0%, #cfd0f5, transparent), var(--bg); padding: 26px 16px 60px; font-size: 13px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .nota { max-width: 1100px; margin: 0 auto 18px; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+  .nota b { color: var(--ink); }
+  .nota ol { margin: 6px 0 0 18px; padding: 0; }
+  .titulo { max-width: 1100px; margin: 22px auto 8px; font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding-left: 4px; }
+  .nuevo { position: relative; outline: 2px dashed var(--rv-acento); outline-offset: 4px; border-radius: 12px; }
+  .nuevo::after { content: 'NUEVO'; position: absolute; top: -11px; right: 10px; background: var(--rv-acento); color: #fff; font: 800 9px Inter; letter-spacing: .1em; padding: 2px 6px; border-radius: 5px; }
+
+  /* Página del lead */
+  .lead { max-width: 1100px; margin: 0 auto; background: var(--rv-bg); color: var(--rv-fg); border-radius: 22px; padding: 34px 40px 40px; box-shadow: 0 24px 70px rgba(30,30,80,.25); }
+  .prog { display: flex; gap: 6px; margin-bottom: 26px; } .prog i { flex: 1; height: 3px; border-radius: 2px; background: var(--rv-acento); }
+  h1 { font-size: 28px; font-weight: 800; margin: 0 0 10px; letter-spacing: -.01em; }
+  .info { display: flex; gap: 18px; color: var(--rv-mut); font-size: 14px; margin-bottom: 14px; }
+  .tz { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--rv-linea); border-radius: 12px; padding: 8px 12px; color: var(--rv-mut); font-size: 13px; margin-bottom: 20px; }
+  .tz b { color: var(--rv-fg); }
+  .cal { display: grid; grid-template-columns: 1.2fr 1fr; gap: 34px; }
+  .mes { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .mes b { font-size: 16px; } .nav { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--rv-linea); background: none; color: var(--rv-mut); }
+  .sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .sem .h { text-align: center; font-size: 11px; color: var(--rv-mut40); text-transform: uppercase; font-weight: 700; padding-bottom: 4px; }
+  .dia { aspect-ratio: 1; border-radius: 12px; border: 0; background: none; color: var(--rv-mut40); font-weight: 600; font-size: 14px; position: relative; }
+  .dia.si { background: var(--rv-campo); color: var(--rv-fg); border: 1px solid var(--rv-campo-borde); }
+  .dia.si.mas { border-color: var(--rv-ok); }
+  .dia[aria-pressed="true"] { background: var(--rv-acento); color: #020617; border-color: var(--rv-acento); }
+  .dia:disabled { cursor: default; }
+  .horas .tit { font-weight: 700; margin: 4px 0 12px; }
+  .lista { display: grid; gap: 8px; max-height: 300px; overflow: auto; }
+  .hora { border: 1px solid var(--rv-campo-borde); background: var(--rv-campo); color: var(--rv-fg); border-radius: 12px; padding: 12px; font-weight: 700; font-size: 15px; }
+  .hora.mas { border-color: rgba(47,191,143,.5); }
+  .hora[aria-pressed="true"] { background: var(--rv-acento); color: #020617; border-color: var(--rv-acento); }
+  .pie-cal { margin-top: 22px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .link { background: none; border: 0; color: var(--rv-mut); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; font-size: 14px; }
+  .link:hover { color: var(--rv-fg); }
+  .sumados { display: inline-flex; gap: 8px; align-items: center; background: var(--rv-ok-suave); color: var(--rv-ok); border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+  .confirmar { margin-left: auto; background: var(--rv-acento); color: #020617; border: 0; border-radius: 14px; padding: 13px 22px; font-weight: 800; font-size: 15px; }
+  .confirmar:disabled { opacity: .35; cursor: default; }
+  .detras { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--rv-linea); font-size: 12px; color: var(--rv-mut40); }
+  .detras b { color: var(--rv-mut); }
+
+  /* Thalamus › Equipo › Estrategias */
+  .app { max-width: 1100px; margin: 0 auto; background: var(--win); border-radius: 22px; padding: 20px; box-shadow: 0 24px 70px rgba(30,30,80,.18); display: grid; gap: 12px; }
+  .est { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; }
+  .est-cab { display: flex; align-items: center; gap: 10px; }
+  .num { width: 24px; height: 24px; border-radius: 8px; background: #ece8fb; color: #4b3aa8; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+  .est-cab b { font-size: 14.5px; }
+  .seg { display: inline-flex; background: var(--win); border: 1px solid var(--line); border-radius: 10px; padding: 2px; margin-left: auto; }
+  .seg span { padding: 4px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: var(--mut); }
+  .seg span.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--mut); }
+  .fila > span:first-child { min-width: 112px; font-weight: 600; color: var(--ink); }
+  .per { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px 3px 4px; background: #fff; font-weight: 600; color: var(--ink); }
+  .per i { width: 20px; height: 20px; border-radius: 99px; background: #dcd6f6; color: #4b3aa8; font-style: normal; font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+  .mas-p { border: 1px dashed var(--line); border-radius: 99px; padding: 3px 10px; color: var(--mut2); background: none; }
+  .ayuda { font-size: 11.5px; color: var(--mut); }
+  .reglas { font-size: 12px; color: var(--mut); background: var(--win); border-radius: 10px; padding: 8px 10px; }
+  .reglas b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="nota">
+  <b>Qué cambia.</b> Al lead que decide solo («depende 100% de mí») le ofrecemos primero los horarios de <b>Marlon</b>. Los de <b>Mario</b> aparecen solo si toca «Ningún horario me sirve».
+  <ol>
+    <li><b>Página del lead</b>: debajo del calendario va «Ningún horario me sirve». Al tocarlo se suman al calendario los horarios de Mario, marcados en verde, y el lead elige como siempre. No ve nombres. Si después de eso tampoco encuentra uno, sigue como hoy: agenda el más cercano y avisa qué le sirve.</li>
+    <li><b>Thalamus › Equipo › Estrategias</b>: hay una estrategia nueva, «Decide solo», con Marlon, y un campo nuevo, <b>Si ningún horario le sirve</b>, con Mario. Sirve para cualquier estrategia.</li>
+    <li><b>Reglas del formulario</b>: las de los Segmentos Alfa, A y B donde el lead decide solo pasan a «Decide solo». Lo demás queda igual. El segmento A/B/C/D no cambia, porque no depende de la estrategia.</li>
+  </ol>
+  Probalo: tocá «Ningún horario me sirve» abajo del calendario. Los horarios son de ejemplo.
+</div>
+
+<div class="titulo">Página de agenda · paso del calendario (lead que decide solo)</div>
+<div class="lead">
+  <div class="prog"><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Laura, elegí día y horario</h1>
+  <div class="info"><span>🕒 45 min</span><span>📹 Google Meet</span></div>
+  <div class="tz">🌐 <b>Argentina</b> · GMT-3 <span style="text-decoration:underline">Cambiar</span></div>
+  <div class="cal">
+    <div>
+      <div class="mes"><button class="nav">‹</button><b>Diciembre 2026</b><button class="nav">›</button></div>
+      <div class="sem" id="sem"></div>
+    </div>
+    <div class="horas">
+      <p class="tit" id="diaTit">Elegí un día</p>
+      <div class="lista" id="lista"></div>
+    </div>
+  </div>
+  <div class="pie-cal">
+    <span id="pie"></span>
+    <button class="confirmar" id="conf" disabled>Confirmar ✓</button>
+  </div>
+  <div class="detras" id="detras"></div>
+</div>
+
+<div class="titulo">Thalamus › Equipo › Estrategias</div>
+<div class="app">
+  <div class="est nuevo">
+    <div class="est-cab"><span class="num">1</span><b>Decide solo</b><span class="seg"><span>Llenar en orden</span><span>Máxima disponibilidad</span><span class="on">Repartir</span></span></div>
+    <div class="fila"><span>Closers</span><span class="per"><i>MG</i>Marlon Garcia</span><button class="mas-p">+ Sumar</button></div>
+    <div class="fila nuevo" style="padding:8px">
+      <span>Si ningún horario le sirve</span><span class="per"><i>MB</i>Mario Bühler</span><button class="mas-p">+ Sumar</button>
+      <span class="ayuda" style="flex-basis:100%">Sus horarios aparecen solo cuando el lead toca «Ningún horario me sirve». Las agendas que toma desde ahí son suyas.</span>
+    </div>
+    <div class="reglas">Lo usan las reglas <b>alfa-1, a-1, a-3, a-5, a-7</b> y copias de <b>a-4, a-8, b-2, b-6</b> para el que decide solo (las que no preguntaban quién decide).</div>
+  </div>
+  <div class="est">
+    <div class="est-cab"><span class="num">2</span><b>Segmento Alfa</b><span class="seg"><span>Llenar en orden</span><span>Máxima disponibilidad</span><span class="on">Repartir</span></span></div>
+    <div class="fila"><span>Closers</span><span class="per"><i>MB</i>Mario Bühler</span><span class="per"><i>MG</i>Marlon Garcia</span><button class="mas-p">+ Sumar</button></div>
+    <div class="fila"><span>Si ningún horario le sirve</span><button class="mas-p">+ Sumar</button><span class="ayuda">Nadie: el lead ve solo los de arriba.</span></div>
+  </div>
+  <div class="est">
+    <div class="est-cab"><span class="num">3</span><b>Segmento A</b><span class="seg"><span>Llenar en orden</span><span>Máxima disponibilidad</span><span class="on">Repartir</span></span></div>
+    <div class="fila"><span>Closers</span><span class="per"><i>MB</i>Mario Bühler</span><span class="per"><i>MG</i>Marlon Garcia</span><button class="mas-p">+ Sumar</button></div>
+  </div>
+</div>
+
+<script>
+// Diciembre 2026 empieza martes. Marlon: martes, jueves y viernes; Mario: lunes, miércoles y sábado.
+const MARLON = { 8: ['10:00', '11:00', '17:00'], 10: ['15:00', '16:00'], 11: ['09:00', '18:00'], 15: ['10:00', '11:00'], 17: ['16:00'], 18: ['09:00'] };
+const MARIO = { 7: ['18:00', '19:00'], 8: ['19:00', '20:00'], 9: ['12:00', '19:00'], 12: ['10:00', '11:00'], 14: ['18:00'], 16: ['19:00'] };
+let todos = false, dia = null, hora = null;
+const $ = (id) => document.getElementById(id);
+
+function horasDe(d) {
+  const a = (MARLON[d] || []).map((h) => ({ h, mas: false }));
+  const b = todos ? (MARIO[d] || []).filter((h) => !a.some((x) => x.h === h)).map((h) => ({ h, mas: true })) : [];
+  return [...a, ...b].sort((x, y) => x.h.localeCompare(y.h));
+}
+
+function render() {
+  const sem = $('sem'); sem.innerHTML = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map((x) => `<span class="h">${x}</span>`).join('');
+  sem.insertAdjacentHTML('beforeend', '<span></span>');
+  for (let d = 1; d <= 31; d++) {
+    const hs = horasDe(d), b = document.createElement('button');
+    const soloMas = hs.length && hs.every((x) => x.mas);
+    b.className = 'dia' + (hs.length ? ' si' : '') + (soloMas ? ' mas' : '');
+    b.textContent = d; b.disabled = !hs.length; b.setAttribute('aria-pressed', d === dia);
+    b.onclick = () => { dia = d; hora = null; render(); };
+    sem.appendChild(b);
+  }
+  $('diaTit').textContent = dia ? `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][(dia + 1) % 7]} ${dia} de diciembre` : 'Elegí un día';
+  const l = $('lista'); l.innerHTML = '';
+  (dia ? horasDe(dia) : []).forEach((x) => {
+    const b = document.createElement('button'); b.className = 'hora' + (x.mas ? ' mas' : ''); b.textContent = x.h;
+    b.setAttribute('aria-pressed', x.h === hora); b.onclick = () => { hora = x.h; render(); }; l.appendChild(b);
+  });
+  $('conf').disabled = !hora;
+  $('pie').innerHTML = todos
+    ? '<span class="sumados nuevo">✓ Sumamos más horarios: los nuevos están en verde</span>'
+    : '<button class="link nuevo" id="ninguno">Ningún horario me sirve</button>';
+  if (!todos) $('ninguno').onclick = () => { todos = true; render(); };
+  const elegido = dia && hora && horasDe(dia).find((x) => x.h === hora);
+  $('detras').innerHTML = 'Lo que no ve el lead · ' + (elegido
+    ? `la agenda va a <b>${elegido.mas ? 'Mario Bühler' : 'Marlon Garcia'}</b>`
+    : todos ? 'en el calendario están los horarios de <b>Marlon y Mario</b>' : 'en el calendario están solo los horarios de <b>Marlon</b>');
+}
+render();
+</script>
+</body>
+</html>

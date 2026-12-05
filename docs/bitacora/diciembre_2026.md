@@ -397,3 +397,7 @@
 
 ### 05/12/2026 · Fulfillment sale de Discord
 - Se cortó solo Fulfillment: en Discord la categoría quedó como «📦 ARCHIVO · FULFILLMENT», de solo lectura (salvo admins); en Work `DISCORD_APAGADO=onboarding,resultados` (el interruptor ahora acepta una lista de canales, [envio.py](../../app/services/discord_avisos/envio.py)); en la Academia `DISCORD_APAGADO=1`, que corta el reporte diario del staff. Ventas y Desarrollo siguen en Discord.
+
+### 05/12/2026 · Decide solo: primero Marlon, Mario si ningún horario le sirve (ADR-W370)
+- El lead que decide solo ve primero los horarios de Marlon. Abajo del calendario, «Ningún horario me sirve» suma los de Mario (en verde), antes de agendar.
+- Thalamus › Equipo › Estrategias: cada estrategia tiene «Si ningún horario le sirve» para elegir esos closers. La estrategia nueva «Decide solo» la usan las reglas del que decide solo ([decide_solo_marlon.py](../../scripts/decide_solo_marlon.py)).
