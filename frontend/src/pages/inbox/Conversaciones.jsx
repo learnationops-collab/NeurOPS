@@ -41,6 +41,8 @@ import TourFiltros from './tour/TourFiltros';
 
 // De a cuántas se cargan (pedido de los setters, 24/11: con 300 se perdían los seguimientos de hace 4 días).
 const LIMITE = 500;
+// Los de un broadcast de taller van todos juntos (un taller son 300 a 400).
+const BROADCAST_TOPE = 1000;
 const VISTAS = [
     { value: 'chats', label: 'Chats', icon: <MessageSquare size={14} /> },
     { value: 'embudo', label: 'Embudo', icon: <Kanban size={14} /> },
@@ -57,19 +59,24 @@ function useAhora() {
 }
 
 // La lista: al buscar, a los 250 ms; después, cada REFRESCO sin vaciar lo que se ve. `vuelta` la pide ya.
-function useConversaciones(buscar, limite) {
-    const [datos, setDatos] = useState(() => recordado(`conversaciones:${buscar.trim()}`));
+// `broadcast` (ADR-W369): todos los de ese broadcast de taller; '' no pide nada.
+function useConversaciones(buscar, limite, broadcast = null) {
+    const clave = `conversaciones:${buscar.trim()}${broadcast ? `|${broadcast}` : ''}`;
+    // Lo guardado va con su clave: al cambiar de broadcast no se muestran los números del anterior.
+    const [guardado, setGuardado] = useState(() => ({ clave, datos: recordado(clave) }));
+    const datos = guardado.clave === clave ? guardado.datos : recordado(clave);
     const [error, setError] = useState(null);
     const [vuelta, setVuelta] = useState(0);
     useEffect(() => {
+        if (broadcast === '') return undefined;
         let vivo = true;
-        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite)
-            .then((d) => { recordar(`conversaciones:${buscar.trim()}`, d); if (vivo) { setDatos(d); setError(null); } })
+        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite, broadcast)
+            .then((d) => { recordar(clave, d); if (vivo) { setGuardado({ clave, datos: d }); setError(null); } })
             .catch(() => { if (vivo) setError('No se pudieron cargar las conversaciones'); });
         const primera = setTimeout(pedir, vuelta ? 0 : 250);
         const cada = setInterval(pedir, REFRESCO);
         return () => { vivo = false; clearTimeout(primera); clearInterval(cada); };
-    }, [buscar, vuelta, limite]);
+    }, [buscar, vuelta, limite, broadcast, clave]);
     const recargar = useCallback(() => setVuelta((v) => v + 1), []);
     return [datos, error, recargar];
 }
@@ -129,7 +136,14 @@ export default function Conversaciones() {
     const marcarLeida = useCallback((id) => setLeidas((l) => ({ ...l, [id]: new Date() })), []);
     // Buscando, se ve todo lo que encontró: el filtro de la bandeja escondía los resultados (ADR-W294).
     const buscando = Boolean(buscar.trim());
-    const visibles = useOrdenEstable(filtrar(lista, buscando ? { ...VACIO, conCerradas: true, ahora } : { ...filtro, ahora }),
+    // Un broadcast de taller elegido (ADR-W369): la lista son todos los que lo recibieron, contestaran o no, sin los
+    // demás filtros (a los que no contestaron todavía no los tiene nadie).
+    const recientes = datos?.broadcasts || [];
+    const bcTaller = filtro.canal === 'wa' && filtro.broadcast && recientes.some((b) => b.nombre === filtro.broadcast) ? filtro.broadcast : '';
+    const [datosBc] = useConversaciones(buscar, BROADCAST_TOPE, bcTaller);
+    const delBroadcast = bcTaller ? (datosBc?.conversaciones || []) : null;
+    const enBroadcast = delBroadcast && delBroadcast.filter((c) => !filtro.respuesta || (c.broadcast_contesto !== false) === (filtro.respuesta === 'si'));
+    const visibles = useOrdenEstable(enBroadcast || filtrar(lista, buscando ? { ...VACIO, conCerradas: true, ahora } : { ...filtro, ahora }),
         `${JSON.stringify(filtro)}|${buscar.trim()}`);
     // El Embudo tampoco reacomoda la tarjeta a la que se acaba de escribir.
     const enEmbudo = useOrdenEstable(filtrar(lista, { ...filtro, ahora, conCerradas: true }), `embudo|${JSON.stringify(filtro)}`);
@@ -163,7 +177,7 @@ export default function Conversaciones() {
     const macro = <MacroFiltro lista={lista} filtro={filtro} onCambiar={setFiltro} ahora={ahora} yo={yo} />;
     let listado;
     if (error && !datos) listado = <EmptyState>{error}</EmptyState>;
-    else if (!datos) listado = <EmptyState>Cargando…</EmptyState>;
+    else if (!datos || (bcTaller && !datosBc)) listado = <EmptyState>Cargando…</EmptyState>;
     else if (!lista.length) {
         listado = (
             <EmptyState icon={<MessageSquare size={22} />}>
@@ -180,7 +194,7 @@ export default function Conversaciones() {
                     : <ListaCab visibles={visibles} orden={orden} ahora={ahora} />}
                 <ul>{visibles.map((c) => <Fila key={c.id} c={c} ahora={ahora} yo={yo} conAsignado={conAsignado} elegida={elegida === c.id} borrador={borradores[c.id]} onElegir={setElegida}
                     eligiendo={eligiendo} marcada={marcadas.includes(c.id)} onMarcar={marcar} fases={filtro.fases} />)}</ul>
-                {lista.length >= limite && (
+                {!delBroadcast && lista.length >= limite && (
                     <button type="button" className="cv-mas" data-tip="Cargar más|Los filtros miran solo las conversaciones cargadas"
                         onClick={() => setLimite((n) => n + LIMITE)}>Cargar {LIMITE} más</button>
                 )}
@@ -237,7 +251,7 @@ export default function Conversaciones() {
                     <Panel as="section" size="sm" className="cv-lista" aria-label="Conversaciones">
                         <Tirador lado="izq" />
                         <div className="cv-lista-buscar">{buscador}</div>
-                        <Canales lista={lista} filtro={filtro} onCambiar={setFiltro} />
+                        <Canales lista={lista} filtro={filtro} onCambiar={setFiltro} recientes={recientes} delBroadcast={delBroadcast} />
                         {listado}
                     </Panel>
                     {elegida

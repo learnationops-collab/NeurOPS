@@ -20,8 +20,10 @@ export const inboxApi = {
     // Solo los textos de la versión publicada (app/automatizaciones/api_mensajes.py)
     mensajesFlujo: (id) => api.get(`/inbox/flujos/${id}/mensajes`).then(datos),
     guardarMensajes: (id, cambios) => api.put(`/inbox/flujos/${id}/mensajes`, { cambios }).then(datos),
-    // { conversaciones, mediana_respuesta, medianas_setters, human_agent }. `human_agent` fija la ventana de Instagram.
-    conversaciones: (buscar, limite) => api.get('/inbox/conversaciones', { params: { ...(buscar ? { buscar } : {}), ...(limite ? { limite } : {}) } })
+    // { conversaciones, mediana_respuesta, medianas_setters, broadcasts, human_agent }. `human_agent` fija la ventana de
+    // Instagram. `broadcast`: solo los de ese broadcast de taller, contestaran o no (ADR-W369).
+    conversaciones: (buscar, limite, broadcast) => api.get('/inbox/conversaciones', {
+        params: { ...(buscar ? { buscar } : {}), ...(limite ? { limite } : {}), ...(broadcast ? { broadcast } : {}) } })
         .then((r) => { setHumanAgent(r.data.human_agent); return r.data; }),
     conversacion: (id) => api.get(`/inbox/conversaciones/${id}`).then(datos),
     // Acciones del setter (app/automatizaciones/api_acciones.py)

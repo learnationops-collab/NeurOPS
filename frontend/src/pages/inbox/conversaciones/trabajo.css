@@ -202,3 +202,8 @@
 .thalamus.inbox .cv-copiar{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:0 6px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;opacity:.85}
 .thalamus.inbox .cv-copiar:hover{opacity:1}
 .thalamus.inbox .cv-plantilla-texto{white-space:pre-wrap}
+/* Recibió el broadcast del taller y no contestó (ADR-W369): en gris, con lo que pasó con el mensaje. */
+.thalamus.inbox .cv-item--mudo .cv-item-cab strong,.thalamus.inbox .cv-item--mudo .cv-item-texto{opacity:.6}
+.thalamus.inbox .cv-item--mudo .cv-item-avatar{opacity:.5}
+.thalamus.inbox .cv-entrega{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--text-muted);white-space:nowrap}
+.thalamus.inbox .cv-entrega--leido{color:var(--info)}

@@ -9,7 +9,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
-from app.automatizaciones import bandeja, busqueda, campanas, escribir, fases, metricas, progreso, servicio
+from app.automatizaciones import bandeja, bandeja_broadcast, busqueda, campanas, escribir, fases, metricas, progreso, servicio
 from app.automatizaciones.modelos import AutEjecucion, AutEmbudo, AutFlujo, IgContacto, IgMensaje
 from app.automatizaciones.nucleo import grafo as g
 from app.models.instagram import InstagramWebhookEvento
@@ -276,6 +276,12 @@ def listar_conversaciones():
                 .join(ultimo, ultimo.c.contacto_id == IgContacto.id))
     # «#palabra»: lo que el equipo ya le escribió (buscar una devolución dada a otro lead, ADR-W294).
     consulta, patron = busqueda.filtrar(consulta, request.args.get('buscar'))
+    # Los de un broadcast de taller, contestaran o no; sin elegirlo ni buscar, los que no escribieron nunca no van (ADR-W369).
+    del_broadcast = (request.args.get('broadcast') or '').strip()
+    if del_broadcast:
+        consulta = bandeja_broadcast.de_la_etiqueta(consulta, del_broadcast)
+    elif not patron and not (request.args.get('buscar') or '').strip():
+        consulta = bandeja_broadcast.sin_los_mudos(consulta)
     filas = consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
     ahora = servicio.ahora()
     ids = [c.id for c, _, _, _ in filas]
@@ -299,6 +305,7 @@ def listar_conversaciones():
     reales = cliente_del_contacto.nombres([c for c, _, _, _ in filas])
     de_funnel = bandeja.funnels(ids)
     coinciden = busqueda.coincidencias(ids, patron)
+    entregas = bandeja_broadcast.estados([c for c, _, _, _ in filas])
     salida = []
     for contacto, momento, cantidad, _ in filas:
         variables = contacto.variables or {}
@@ -332,6 +339,9 @@ def listar_conversaciones():
             'bot_pausado': bool(contacto.bot_pausado_hasta and contacto.bot_pausado_hasta > ahora),
             # El broadcast de WhatsApp al que respondió (ADR-W259): la etiqueta del taller o «Broadcast».
             'broadcast': variables.get('broadcast_nombre') or ('Broadcast' if variables.get('broadcast') else None),
+            # Si escribió desde que le llegó ese broadcast y qué pasó con el mensaje (ADR-W369).
+            'broadcast_contesto': bandeja_broadcast.contesto(contacto),
+            'broadcast_estado': entregas.get(contacto.id),
             'examen': variables.get('examen'),
             # De qué funnel es el anuncio del que vino (ADR-W287): 'direct' (venta directa) o 'lead_magnet'.
             'funnel': de_funnel.get(contacto.id),
@@ -351,6 +361,7 @@ def listar_conversaciones():
         })
     return jsonify({'conversaciones': salida, 'mediana_respuesta': bandeja.mediana_respuesta(ahora),
                     'medianas_setters': bandeja.medianas_por_setter(ahora),
+                    'broadcasts': bandeja_broadcast.recientes(),
                     'human_agent': escribir.human_agent_aprobado(current_user.id)})
 
 
@@ -407,6 +418,8 @@ def ver_conversacion(contacto_id):
             # Vino de un comentario en una publicación, no de un DM: no siempre se le puede escribir.
             'comentario': comentarios.get(m.id),
             'efecto': (m.contenido or {}).get('efecto') if isinstance(m.contenido, dict) else None,
+            # La plantilla de un broadcast (ADR-W369): el chat la rotula como tal y no como «Automático».
+            'broadcast': isinstance(m.contenido, dict) and 'broadcast' in m.contenido,
             'responde_a': citas.get(m.id),
             'medio': medios.para_chat(m, contacto.id),
             # Del equipo: «Seguimiento N» si cuenta como tal, y la marca a mano (ADR-W255).

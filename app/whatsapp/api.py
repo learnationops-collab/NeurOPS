@@ -21,7 +21,7 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.decorators import admin_required, workshop_required
+from app.decorators import admin_required, broadcast_taller_required
 from app.whatsapp import envios, historial
 from app.whatsapp.cliente import ClienteWhatsapp
 
@@ -123,7 +123,7 @@ def frenar(lote):
 
 @bp.route('/plantillas', methods=['GET'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def plantillas():
     try:
         return jsonify({'plantillas': ClienteWhatsapp().plantillas()})
@@ -155,7 +155,7 @@ def _botones(pedidos):
 
 @bp.route('/plantillas', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def crear_plantilla():
     """Una plantilla de texto. Si el texto lleva {{1}}, `ejemplo_nombre` es el ejemplo que pide Meta.
     `botones`: textos de respuesta rápida; al enviarla no llevan parámetros y el toque llega como texto."""

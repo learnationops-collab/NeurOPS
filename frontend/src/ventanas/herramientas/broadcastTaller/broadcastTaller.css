@@ -123,3 +123,6 @@
 .lz-tag--saca{color:var(--ln-error,#c8433a)}
 .bt-activo{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ln-text-faint,#8a8ea0) 10%,transparent)}
 .bt-activo .bt-fila>span{display:inline}
+/* Elegir el taller, abierto desde el menú (ADR-W369) */
+.bt-taller{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln-border-subtle);border-radius:14px;background:var(--ln-inset-bg)}
+.bt-taller--hoy{border-color:var(--brand-secondary,#FF3FA4)}

@@ -3,7 +3,7 @@
 // variable). Debajo de cada respuesta del lead, qué activó en el flujo. Al final, lo que el setter acaba de
 // mandar y todavía no confirmó Instagram (`useEnvio`): «enviando…» o «no salió» con Reintentar.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Bot, CalendarCheck, Check, Copy, History, Hourglass, MessageCircle, RotateCcw, StickyNote, X, Zap } from 'lucide-react';
+import { Bot, CalendarCheck, Check, Copy, History, Hourglass, Megaphone, MessageCircle, RotateCcw, StickyNote, X, Zap } from 'lucide-react';
 import { Button, IconButton, toast } from '../../../components/standard';
 import { rotuloPaso } from '../estadoFlujo';
 import { ADJUNTOS } from './colas';
@@ -107,7 +107,8 @@ function Burbuja({ m, onCambio, resaltado }) {
                 </div>
             )}
             <span className="cv-meta">
-                {m.origen === 'motor' && <><Bot size={12} aria-hidden="true" />Automático · </>}
+                {m.broadcast ? <><Megaphone size={12} aria-hidden="true" />Broadcast · </>
+                    : m.origen === 'motor' && <><Bot size={12} aria-hidden="true" />Automático · </>}
                 {m.origen === 'otro' && (m.autor ? `${m.autor} · ` : 'Equipo · ')}
                 {momento(m.en)}
                 <MarcaEnMensaje m={m} onCambio={onCambio} />

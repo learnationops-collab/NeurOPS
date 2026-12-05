@@ -389,3 +389,8 @@
 - Publicado también en el artifact Learnation Marketing; la copia de Work quedó igual al artifact (trae el encendido en Meta de campañas que ya estaban en vivo y Testeo sin lo apagado creado fuera de la app).
 - Presentar: «Ya los renombré» no veía los nombres nuevos porque la lectura de la carpeta salía de la caché; ahora se lee fresca (también «Volver a leer» de Links) y cada video asignado se pregunta a Drive por su id. Un archivo que ya tiene el nombre pedido gana su versión, y los videos de otros creativos de la misma carpeta no se asignan: quedan contados en una línea.
 - Presentar ubica cada video por su cuenta: en una carpeta compartida, los videos de otros creativos («MI BOTELLA | H01») le quitaban el lugar a los del creativo («Aprobar H1»). Y el nombre real de cada video asignado se le pide a Drive siempre, no solo al verificar, porque la búsqueda devuelve el nombre viejo un rato.
+
+### 05/12/2026 · Broadcast del taller para Dari y el Inbox con todos los que lo recibieron (ADR-W369)
+- Triage puede abrir «Broadcast del taller» desde el menú de Herramientas: elige el taller y arma la audiencia, el flujo y las plantillas como desde Planificar.
+- La plantilla de un taller queda en el chat apenas sale, rotulada «Broadcast», no recién cuando contestan.
+- Inbox › WhatsApp › Broadcast: con un broadcast de taller elegido se ve a todos los que lo recibieron, con el filtro Todos · Contestaron · Sin contestar. Los que no contestaron aparecen en gris, sin setter, con «Entregado» o «Leído». La bandeja de siempre no los muestra.

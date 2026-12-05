@@ -177,6 +177,10 @@ def _mandar_uno(cliente, envio, ahora):
         motivo = 'Ventana de 24 h cerrada' if getattr(error, 'ventana_cerrada', False) else str(error)
         envio.estado, envio.error = WaEnvio.FALLO, motivo[:300]
     envio.enviado_en = envio.actualizado_en = ahora
+    if envio.estado == WaEnvio.ENVIADO and not envio.mensaje:
+        # La plantilla de un taller entra al chat al salir (ADR-W369), no recién cuando contestan.
+        from app.whatsapp import plantilla_en_chat
+        plantilla_en_chat.al_salir(envio)
     return envio.estado == WaEnvio.ENVIADO
 
 

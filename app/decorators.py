@@ -68,6 +68,10 @@ operator_required = _requiere_roles((ROLE_ADMIN, ROLE_OPERATOR), "Operator acces
 workshop_required = _requiere_roles(
     (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING), "Workshop access required")
 
+# El broadcast de los talleres y sus plantillas (ADR-W369): los de Workshop y triage (Dari manda el del lunes).
+broadcast_taller_required = _requiere_roles(
+    (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING, ROLE_TRIAGE), "Broadcast access required")
+
 # Acceso al panel de contratacion (`/admin/hiring` y su API): admin y el rol hiring (revisa las
 # postulaciones a Asistente Administrativa y Personal, pero no debe heredar el resto de
 # `admin_required` — finanzas, equipo, base de datos — que no se le pidio).

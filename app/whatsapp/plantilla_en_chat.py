@@ -1,5 +1,6 @@
-"""El mensaje del broadcast en el chat: cuando el lead responde, la plantilla que recibió queda como primer
-mensaje saliente (con su nombre y los botones al pie), para que el setter vea a qué está respondiendo.
+"""El mensaje del broadcast en el chat: la plantilla que recibió el lead queda como mensaje saliente (con su nombre
+y los botones al pie), para que el setter vea a qué está respondiendo. La de un taller entra al salir (ADR-W369):
+así el Inbox muestra también a los que no contestaron; la de un broadcast a mano, cuando el lead responde.
 
 El texto de la plantilla sale de Meta (una vez por proceso; una plantilla nueva fuerza otra lectura). Su `mid`
 es el `wamid` del envío: se agrega una sola vez.
@@ -7,7 +8,7 @@ es el `wamid` del envío: se agrega una sola vez.
 import logging
 
 from app import db
-from app.automatizaciones.modelos import IgMensaje
+from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
 from app.whatsapp.cliente import ClienteWhatsapp
 
@@ -51,6 +52,32 @@ def registrar(contacto, envio):
     if contenido is None:
         return
     db.session.add(IgMensaje(contacto_id=contacto.id, mid=envio.wamid, direccion=IgMensaje.SALIENTE,
-                             origen=IgMensaje.OTRO, texto=contenido, autor_id=envio.enviado_por_id,
+                             # Como el bot: no es un seguimiento del setter ni le contesta a nadie.
+                             origen=IgMensaje.MOTOR, texto=contenido, autor_id=envio.enviado_por_id,
                              contenido={'broadcast': {'lote': envio.lote, 'plantilla': envio.plantilla}},
                              enviado_en=envio.enviado_en))
+
+
+def marcar(contacto, envio):
+    """El broadcast con que el Inbox agrupa al contacto: la etiqueta del taller o «Broadcast» si salió a mano.
+    `broadcast_en` (el primer mensaje de ese broadcast que le salió) separa a los que contestaron de los que no:
+    un recordatorio del mismo taller no lo mueve."""
+    variables = dict(contacto.variables or {})
+    if variables.get('broadcast') == envio.lote:
+        return
+    from app.models.whatsapp_taller import WaPasoTaller
+    paso = db.session.get(WaPasoTaller, envio.paso_id) if envio.paso_id else None
+    nombre = (paso.plan.etiqueta if paso else None) or 'Broadcast'
+    desde = variables.get('broadcast_en') if variables.get('broadcast_nombre') == nombre else None
+    variables.update(origen='broadcast', broadcast=envio.lote, plantilla=envio.plantilla, broadcast_nombre=nombre,
+                     broadcast_en=desde or (envio.enviado_en.isoformat() if envio.enviado_en else None))
+    contacto.variables = variables
+
+
+def al_salir(envio):
+    """Una plantilla de un taller recién mandada: al chat de su contacto y el contacto, a ese broadcast."""
+    contacto = db.session.get(IgContacto, envio.contacto_id) if envio.contacto_id and envio.paso_id else None
+    if contacto is None:
+        return
+    registrar(contacto, envio)
+    marcar(contacto, envio)

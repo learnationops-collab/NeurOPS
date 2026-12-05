@@ -40,8 +40,9 @@ function Fuentes({ datos, tallerId }) {
     const [ocupado, setOcupado] = useState(false);
 
     useEffect(() => {
-        api.get('workshop/events').then((r) => {
-            const pasados = (r.data || []).filter((e) => e.id !== tallerId && new Date(e.date) <= new Date()).slice(0, 12);
+        // La misma lista que el selector del menú: triage no entra a Workshop (ADR-W369).
+        api.get('/whatsapp/talleres/lista').then((r) => {
+            const pasados = (r.data.talleres || []).filter((e) => e.id !== tallerId && new Date(e.fecha) <= new Date()).slice(0, 12);
             setTalleres(pasados);
             if (pasados[0]) setTaller(String(pasados[0].id));
         }).catch(() => setTalleres([]));
@@ -68,7 +69,7 @@ function Fuentes({ datos, tallerId }) {
             </Fuente>
             <Fuente icono={<CalendarX />} titulo="Agendaron y no cerraron" ayuda="Los que agendaron en ese taller y no compraron ni dejaron seña">
                 <Select size="sm" label="Taller" value={taller} onChange={setTaller}
-                    options={talleres.map((t) => ({ value: String(t.id), label: t.name }))} />
+                    options={talleres.map((t) => ({ value: String(t.id), label: t.nombre }))} />
                 <Button disabled={ocupado || !taller} onClick={() => sumar({ no_cerraron: [Number(taller)] })}>Sumar</Button>
             </Fuente>
             <Fuente icono={<Tag />} titulo="Los de otra etiqueta" ayuda="Por ejemplo, los que tocaron «Sí, voy» en otro taller">

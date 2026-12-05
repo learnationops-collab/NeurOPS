@@ -1,6 +1,7 @@
-"""/api/whatsapp/talleres: el broadcast de cada taller (ADR-W259), desde Planificar. Mismo permiso que Workshop.
+"""/api/whatsapp/talleres: el broadcast de cada taller (ADR-W259), desde Planificar o el menú. Workshop y triage (ADR-W369).
 
   · GET  /talleres?ids=1,2              → {talleres: {id: {contactos, pasos, programados, lanzados}}, estandar}
+  · GET  /talleres/lista                → los de las últimas 8 semanas y los próximos, para elegir (ADR-W369).
   · GET  /talleres/<id>                 → el plan (lo crea con la copia del estándar), su audiencia y sus pasos.
   · PUT  /talleres/<id>                 → {descartes?, etiqueta?, pasos?}: cambia lo que todavía no salió.
   · POST /talleres/<id>/audiencia       → {csv} | {no_cerraron: [taller ids]} | {etiqueta}: suma a la audiencia.
@@ -10,13 +11,13 @@
   · POST /talleres/<id>/estandar        → sus pasos pasan a ser el flujo con que arranca cada taller nuevo.
   · GET  /talleres/<id>/pasos/<paso>    → los números de ese paso, con lo que pasó con cada uno.
 """
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 from flask import jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
-from app.decorators import workshop_required
+from app.decorators import broadcast_taller_required
 from app.models import WorkshopEvent
 from app.models.whatsapp_taller import WaPasoTaller
 from app.whatsapp import audiencia, envios, historial, taller
@@ -40,7 +41,7 @@ def _respuesta(plan, evento, **extra):
 
 @bp.route('/talleres', methods=['GET'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def resumen_talleres():
     try:
         ids = [int(x) for x in request.args.get('ids', '').split(',') if x.strip()]
@@ -49,9 +50,22 @@ def resumen_talleres():
     return jsonify(taller.resumenes(ids[:60]))
 
 
+@bp.route('/talleres/lista', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def lista_talleres():
+    """Para elegir el taller: [{id, nombre, fecha, inicio_at, contactos, pasos, programados, lanzados}], el más nuevo primero."""
+    eventos = (WorkshopEvent.query.filter(WorkshopEvent.date >= date.today() - timedelta(weeks=8))
+               .order_by(WorkshopEvent.date.desc()).limit(30).all())
+    resumen = taller.resumenes([e.id for e in eventos])['talleres']
+    return jsonify({'talleres': [{'id': e.id, 'nombre': e.name, 'fecha': e.date.isoformat(),
+                                  'inicio_at': taller._iso(e.inicio_at), **resumen.get(e.id, {})}
+                                 for e in eventos]})
+
+
 @bp.route('/talleres/<int:evento_id>', methods=['GET'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def ver_taller(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -61,7 +75,7 @@ def ver_taller(evento_id):
 
 @bp.route('/talleres/<int:evento_id>', methods=['PUT'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def guardar_taller(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -77,7 +91,7 @@ def guardar_taller(evento_id):
 
 @bp.route('/talleres/<int:evento_id>/audiencia', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def sumar_audiencia(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -101,7 +115,7 @@ def sumar_audiencia(evento_id):
 
 @bp.route('/talleres/<int:evento_id>/programar', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def programar_taller(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -116,7 +130,7 @@ def programar_taller(evento_id):
 
 @bp.route('/talleres/<int:evento_id>/pausar', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def pausar_taller(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -127,7 +141,7 @@ def pausar_taller(evento_id):
 
 @bp.route('/talleres/<int:evento_id>/pasos/<int:paso_id>/estado', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def estado_del_paso(evento_id, paso_id):
     """{activo: bool}: programa o desactiva ese paso solo (ADR-W270)."""
     evento, error = _evento_o_404(evento_id)
@@ -143,7 +157,7 @@ def estado_del_paso(evento_id, paso_id):
 
 @bp.route('/talleres/<int:evento_id>/estandar', methods=['POST'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def guardar_estandar(evento_id):
     evento, error = _evento_o_404(evento_id)
     if error:
@@ -153,7 +167,7 @@ def guardar_estandar(evento_id):
 
 @bp.route('/talleres/<int:evento_id>/pasos/<int:paso_id>', methods=['GET'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def numeros_del_paso(evento_id, paso_id):
     paso = db.session.get(WaPasoTaller, paso_id)
     if paso is None or paso.plan.event_id != evento_id:

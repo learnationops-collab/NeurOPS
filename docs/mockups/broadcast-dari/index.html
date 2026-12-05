@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Broadcast del taller para Dari y los setters</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d1f; --card: #151830; --card2: #1b1f3b; --line: #2a2f52; --in: #10132a;
+    --ink: #eef0ff; --mut: #9aa0c3; --mut2: #6d7299;
+    --ok: #2fc58a; --info: #5b9bff; --warn: #f0b440; --err: #ff6b6b; --wa: #25D366; --mag: #ff3d9a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); padding: 24px 16px 60px; }
+  .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 22px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; }
+  .nota { font-size: 13px; color: var(--mut); line-height: 1.55; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 16px; }
+  .nota b { color: var(--ink); }
+  .paso { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; }
+  .paso i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--mag); display: grid; place-items: center; font-size: 13px; }
+  .rot { font: 700 10.5px Inter; letter-spacing: .09em; text-transform: uppercase; color: var(--mut2); display: block; margin-bottom: 8px; }
+  .s { font-size: 12px; color: var(--mut); }
+  .sp { flex: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .c-ok { background: #123b2c; color: var(--ok); } .c-info { background: #15274a; color: var(--info); }
+  .c-warn { background: #3b2e12; color: var(--warn); } .c-mut { background: #22264a; color: var(--mut); }
+  .c-mag { background: #3a1430; color: var(--mag); } .c-wa { background: #0f3522; color: var(--wa); }
+  .c-nuevo { background: var(--mag); color: #fff; }
+  .btn { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: 700 11.5px Inter; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-p { background: var(--mag); border-color: var(--mag); color: #fff; }
+  .ventana { background: #12152b; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; }
+  .v-cab { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .v-cab .ic { width: 34px; height: 34px; border-radius: 10px; background: #0f3522; display: grid; place-items: center; color: var(--wa); font-weight: 800; }
+  .v-cab b { font-size: 16px; }
+  .cuerpo { padding: 18px; }
+  .nuevo { outline: 2px solid var(--mag); outline-offset: 3px; border-radius: 14px; position: relative; }
+  .nuevo::before { content: 'NUEVO'; position: absolute; top: -11px; right: 12px; background: var(--mag); color: #fff; font: 800 9.5px Inter; letter-spacing: .1em; padding: 3px 7px; border-radius: 6px; }
+
+  /* 1 · Elegir taller */
+  .dock { display: flex; gap: 14px; align-items: flex-start; }
+  .menu { width: 290px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px; flex: none; }
+  .mi { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--mut); }
+  .mi.on { background: var(--card2); color: var(--ink); }
+  .mi small { display: block; font-size: 11px; font-weight: 500; color: var(--mut2); }
+  .talleres { flex: 1; display: grid; gap: 8px; }
+  .taller { display: flex; align-items: center; gap: 12px; background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .taller.hoy { border-color: var(--mag); background: #2a1532; }
+  .taller .f { width: 52px; text-align: center; flex: none; }
+  .taller .f b { display: block; font-size: 20px; } .taller .f span { font-size: 11px; color: var(--mut); text-transform: uppercase; font-weight: 700; }
+  .taller .t b { font-size: 14.5px; } .taller .t .s { display: block; margin-top: 2px; }
+
+  /* 2 · Audiencia */
+  .dos { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; } @media (max-width: 980px) { .dos { grid-template-columns: 1fr; } }
+  .caja { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .caja + .caja { margin-top: 12px; }
+  .fuente { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--in); margin-top: 8px; }
+  .fuente .ic { width: 30px; height: 30px; border-radius: 9px; background: var(--card2); display: grid; place-items: center; color: var(--mut); flex: none; font-size: 15px; }
+  .fuente .t b { font-size: 13.5px; } .fuente .t small { display: block; font-size: 11.5px; color: var(--mut); margin-top: 2px; }
+  .sel { border: 1px solid var(--line); background: var(--card2); color: var(--ink); border-radius: 10px; padding: 6px 10px; font: 600 12px Inter; }
+  .grande { font-size: 40px; font-weight: 800; line-height: 1; display: block; margin: 4px 0; }
+  .eb { display: grid; grid-template-columns: 170px 1fr 48px; align-items: center; gap: 10px; font-size: 12.5px; margin-top: 6px; }
+  .eb .barra { height: 10px; border-radius: 99px; background: #23284a; overflow: hidden; }
+  .eb .barra i { display: block; height: 100%; background: var(--err); border-radius: 99px; }
+  .eb.total .barra i { background: var(--info); } .eb.fin .barra i { background: var(--wa); }
+  .eb .v { text-align: right; font-weight: 800; }
+  .listo { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px; border-radius: 12px; background: #0f3522; color: var(--wa); font-size: 13px; font-weight: 700; }
+
+  /* 3 · Inbox del setter */
+  .inbox { display: grid; grid-template-columns: 380px 1fr; min-height: 520px; } @media (max-width: 980px) { .inbox { grid-template-columns: 1fr; } }
+  .lista { border-right: 1px solid var(--line); padding: 14px; }
+  .canales { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--in); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg span { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--mut); }
+  .seg span.on { background: var(--card2); color: var(--ink); }
+  .seg span em { font-style: normal; color: var(--mut2); margin-left: 4px; }
+  .bc { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .conv { display: flex; gap: 10px; padding: 10px; border-radius: 12px; margin-top: 6px; align-items: flex-start; }
+  .conv.on { background: var(--card2); }
+  .conv.muda { opacity: .62; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: #2b3160; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; }
+  .conv .t { flex: 1; min-width: 0; }
+  .conv .t b { font-size: 13.5px; } .conv .t p { margin: 3px 0 0; font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv .h { font-size: 11px; color: var(--mut2); text-align: right; }
+  .chat { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .chat-cab { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .msg { max-width: 70%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
+  .msg.sale { align-self: flex-end; background: #173a2b; border: 1px solid #1d6b43; }
+  .msg .pie { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 6px; font-size: 11px; color: var(--mut); }
+  .btns { display: flex; gap: 6px; margin-top: 8px; } .btns span { flex: 1; text-align: center; border: 1px solid #1d6b43; border-radius: 10px; padding: 6px; font-size: 12px; color: var(--wa); font-weight: 700; }
+  .espera { align-self: center; font-size: 12px; color: var(--mut); background: var(--in); border: 1px dashed var(--line); border-radius: 999px; padding: 6px 12px; }
+  .caja-escribir { margin-top: auto; border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--in); font-size: 12.5px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Broadcast del taller: Dari lo manda y los setters ven a quién le llegó</h1>
+  <div class="nota">
+    Tres cambios para el envío del lunes. <b>1.</b> Dari abre el broadcast desde su menú, sin pasar por Planificar, y elige el taller.
+    <b>2.</b> En la audiencia, una fuente nueva: <b>los inscriptos del taller</b> (los que se registraron y entran al grupo de WhatsApp).
+    <b>3.</b> En el Inbox, el setter ve a <b>todos</b> los que recibieron el broadcast, contestaran o no, y filtra por los que contestaron.
+    Lo marcado en rosa es lo nuevo; el resto ya existe y queda igual.
+  </div>
+
+  <!-- 1 -->
+  <div class="paso"><i>1</i> Dari abre «Broadcast del taller» desde su menú y elige el taller</div>
+  <div class="dock">
+    <div class="menu">
+      <span class="rot" style="padding:6px 10px 0">Herramientas</span>
+      <div class="mi">📋 Mis reportes</div>
+      <div class="mi on nuevo">📣 <span>Broadcast del taller<small>Mandar a los inscriptos de un taller</small></span></div>
+      <div class="mi">💬 Chat</div>
+    </div>
+    <div class="talleres">
+      <span class="rot">¿De qué taller?</span>
+      <div class="taller hoy">
+        <div class="f"><span>sáb</span><b>05</b><span>dic</span></div>
+        <div class="t"><b>Workshop 05/12</b><span class="s">Hoy · 412 inscriptos · todavía sin broadcast</span></div>
+        <span class="sp"></span><span class="chip c-mag">Hoy</span><button class="btn btn-p">Abrir</button>
+      </div>
+      <div class="taller">
+        <div class="f"><span>sáb</span><b>28</b><span>nov</span></div>
+        <div class="t"><b>Workshop 28/11</b><span class="s">388 inscriptos · broadcast: 341 enviados, 57 contestaron</span></div>
+        <span class="sp"></span><button class="btn">Abrir</button>
+      </div>
+      <div class="taller">
+        <div class="f"><span>sáb</span><b>12</b><span>dic</span></div>
+        <div class="t"><b>Workshop 12/12</b><span class="s">Próximo · 96 inscriptos hasta ahora</span></div>
+        <span class="sp"></span><button class="btn">Abrir</button>
+      </div>
+      <span class="s">Los talleres de las últimas 3 semanas y los próximos. Se abre la misma ventana que usa Planificar.</span>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="paso"><i>2</i> Audiencia: sumar los inscriptos del taller con un clic</div>
+  <div class="ventana">
+    <div class="v-cab"><span class="ic">✆</span><b>Broadcast del taller · Workshop 05/12</b><span class="sp"></span>
+      <span class="chip c-mut">Audiencia</span><span class="chip c-mut">Flujo</span><span class="chip c-mut">Historial</span></div>
+    <div class="cuerpo">
+      <div class="dos">
+        <div>
+          <div class="caja">
+            <span class="rot">Etiqueta de la audiencia</span>
+            <div class="fuente" style="margin-top:0"><b>WS 05/12</b></div>
+            <small class="s">Cada número cargado lleva esta etiqueta: en el Inbox se filtra por ella.</small>
+          </div>
+          <div class="caja">
+            <span class="rot">Sumar a la audiencia</span>
+            <div class="fuente nuevo">
+              <span class="ic">👥</span>
+              <span class="t"><b>Inscriptos del taller</b><small>Los que se registraron con su teléfono. Son los que entran al grupo de WhatsApp.</small></span>
+              <span class="sp"></span>
+              <select class="sel"><option>Workshop 05/12 · 412</option><option>Workshop 28/11 · 388</option></select>
+              <button class="btn btn-p">Sumar</button>
+            </div>
+            <div class="fuente"><span class="ic">⇪</span><span class="t"><b>Un CSV</b><small>Columna teléfono y, si querés, nombre</small></span><span class="sp"></span><button class="btn">Subir CSV</button></div>
+            <div class="fuente"><span class="ic">✕</span><span class="t"><b>Agendaron y no cerraron</b><small>Los que agendaron en ese taller y no compraron</small></span><span class="sp"></span><select class="sel"><option>Workshop 28/11</option></select><button class="btn">Sumar</button></div>
+            <div class="fuente"><span class="ic">#</span><span class="t"><b>Los de otra etiqueta</b><small>Por ejemplo, los que tocaron «Sí, voy»</small></span><span class="sp"></span><button class="btn">Sumar</button></div>
+            <p class="s">Última carga: 398 sumados · 9 repetidos · 5 sin teléfono válido</p>
+          </div>
+          <div class="caja">
+            <span class="rot">Descartar al mandar</span>
+            <div class="fuente"><span class="t"><b>Ya agendaron llamada</b></span><span class="sp"></span><b>−41</b> <span class="chip c-mag">sí</span></div>
+            <div class="fuente"><span class="t"><b>Ya cerraron (clientes)</b></span><span class="sp"></span><b>−12</b> <span class="chip c-mag">sí</span></div>
+            <div class="fuente"><span class="t"><b>Alumnos activos</b></span><span class="sp"></span><b>−6</b> <span class="chip c-mag">sí</span></div>
+          </div>
+        </div>
+        <div class="caja">
+          <span class="rot">A cuántos se les puede mandar</span>
+          <span class="grande">337</span>
+          <span class="s">personas distintas, de 398 con la etiqueta «WS 05/12»</span>
+          <div class="eb total"><span>Cargados</span><span class="barra"><i style="width:100%"></i></span><span class="v">398</span></div>
+          <div class="eb"><span>Ya agendaron llamada</span><span class="barra"><i style="width:10%"></i></span><span class="v">−41</span></div>
+          <div class="eb"><span>Ya cerraron</span><span class="barra"><i style="width:3%"></i></span><span class="v">−12</span></div>
+          <div class="eb"><span>Alumnos activos</span><span class="barra"><i style="width:2%"></i></span><span class="v">−6</span></div>
+          <div class="eb"><span>Se dieron de baja</span><span class="barra"><i style="width:1%"></i></span><span class="v">−2</span></div>
+          <div class="eb fin"><span>Se puede enviar</span><span class="barra"><i style="width:85%"></i></span><span class="v">337</span></div>
+          <div class="listo">✓ Entran todos en el tope de hoy. Siguiente: en «Flujo», elegí la plantilla y programá el envío del lunes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="paso"><i>3</i> Inbox del setter: todos los que recibieron el broadcast, y el filtro «Contestaron»</div>
+  <div class="ventana">
+    <div class="inbox">
+      <div class="lista">
+        <div class="canales"><div class="seg"><span>Todos</span><span>Instagram</span><span class="on">WhatsApp</span></div></div>
+        <div class="bc">
+          <span class="rot">Broadcast</span>
+          <select class="sel" style="width:100%"><option>WS 05/12 · enviado lun 08/12 10:00</option></select>
+          <div class="seg nuevo" style="margin-top:10px;width:100%">
+            <span>Todos <em>337</em></span><span class="on">Contestaron <em>48</em></span><span>Sin contestar <em>289</em></span>
+          </div>
+          <p class="s" style="margin:8px 0 0">Los que contestaron se asignan como siempre al setter con menos chats nuevos.</p>
+        </div>
+        <div class="conv on"><span class="av">LM</span><span class="t"><b>Laura Méndez</b><p>Sí! Me interesa, ¿cuándo puedo hablar con alguien?</p></span><span class="h">10:14<br><span class="chip c-info">Kerwin</span></span></div>
+        <div class="conv"><span class="av">JP</span><span class="t"><b>Juan Pablo R.</b><p>Tocó «Quiero saber más»</p></span><span class="h">10:09<br><span class="chip c-info">Paula</span></span></div>
+        <div class="conv"><span class="av">AC</span><span class="t"><b>Ana Castro</b><p>¿Cuánto cuesta el programa?</p></span><span class="h">10:03<br><span class="chip c-info">Elías</span></span></div>
+        <div class="rot" style="margin:14px 0 0">Así se ven con «Sin contestar»</div>
+        <div class="conv muda nuevo"><span class="av">MV</span><span class="t"><b>María Vargas</b><p>Tú: Hola María! Ayer en el workshop… · <span class="chip c-ok">leído</span></p></span><span class="h">10:00<br><span class="chip c-mut">sin setter</span></span></div>
+        <div class="conv muda"><span class="av">+57</span><span class="t"><b>+57 300 •••• 812</b><p>Tú: Hola! Ayer en el workshop… · <span class="chip c-mut">entregado</span></p></span><span class="h">10:00<br><span class="chip c-mut">sin setter</span></span></div>
+      </div>
+      <div class="chat">
+        <div class="chat-cab"><span class="av">LM</span><b>Laura Méndez</b><span class="chip c-wa">WhatsApp</span><span class="chip c-mag">WS 05/12</span><span class="sp"></span><span class="chip c-info">Kerwin</span></div>
+        <div class="msg sale nuevo">
+          Hola Laura! Ayer en el workshop te quedaste con ganas de más 😊 Esta semana abrimos llamadas para armar tu plan de estudio. ¿Te interesa?
+          <div class="btns"><span>Quiero saber más</span><span>Ahora no</span></div>
+          <div class="pie"><span class="chip c-mag">Broadcast · WS 05/12</span> lun 08/12 10:00 · leído ✓✓</div>
+        </div>
+        <div class="msg" style="background:var(--card2)">Sí! Me interesa, ¿cuándo puedo hablar con alguien?<div class="pie" style="justify-content:flex-start">10:14</div></div>
+        <div class="espera">El mensaje del broadcast se ve en el chat desde que sale, no recién cuando contestan</div>
+        <div class="caja-escribir">Escribile a Laura… (ventana de 24 h abierta: contestó 10:14)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nota">
+    <b>Qué no cambia:</b> los topes del número (200 personas por día), los descartes, las bajas, el flujo de pasos y el Historial.
+    <b>A decidir:</b> los que no contestaron ¿los ve cualquier setter (sin asignar) o solo Dari y la dirección? En el mockup los ve cualquiera, en gris y «sin setter».
+  </div>
+</div>
+</body>
+</html>

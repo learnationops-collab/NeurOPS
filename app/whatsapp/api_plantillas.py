@@ -12,7 +12,7 @@ from flask_login import login_required
 from app import db
 from app.automatizaciones import reparto
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.decorators import admin_required, workshop_required
+from app.decorators import admin_required, broadcast_taller_required
 from app.models.whatsapp import WaPlantillaConfig, WaRespuestaBoton
 from app.whatsapp import respuestas
 from app.whatsapp.api import bp
@@ -52,7 +52,7 @@ def borrar_plantilla(nombre):
 
 @bp.route('/plantillas/<nombre>/respuestas', methods=['GET'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def respuestas_de(nombre):
     reglas = WaRespuestaBoton.query.filter_by(plantilla=nombre).all()
     return jsonify({'respuestas': [respuestas.a_json(r) for r in reglas], 'config': respuestas.config_json(nombre),
@@ -61,7 +61,7 @@ def respuestas_de(nombre):
 
 @bp.route('/plantillas/<nombre>/config', methods=['PUT'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def guardar_config(nombre):
     """{opcion_unica, texto_repetida}: opción única para los botones de esa plantilla (ADR-W260)."""
     try:
@@ -72,7 +72,7 @@ def guardar_config(nombre):
 
 @bp.route('/plantillas/<nombre>/respuestas/<path:boton>', methods=['PUT'])
 @login_required
-@workshop_required
+@broadcast_taller_required
 def guardar_respuesta(nombre, boton):
     try:
         botones = _botones_de(nombre)

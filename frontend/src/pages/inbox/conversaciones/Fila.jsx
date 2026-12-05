@@ -2,7 +2,7 @@
 // califica, cuánto hace que espera, la tarea que vence y a quién está asignada. Se decide a quién atender
 // sin abrir el chat. Lo no leído va en negrita con su cuenta. También: el borrador sin mandar, el seguimiento
 // programado y cuánto falta para que Instagram no deje escribirle (últimas 24 h).
-import { AlarmClock, Bot, Check, Clock, PencilLine, Repeat2, Search, User, X } from 'lucide-react';
+import { AlarmClock, Bot, Check, CheckCheck, Clock, PencilLine, Repeat2, Search, User, X } from 'lucide-react';
 import { Avatar, Chip } from '../../../components/standard';
 import Funnel from './Funnel';
 import { avisoCierre, cierreMin, esperaMin, esperaSeguimiento, examenDe, haceDias, quien, seguimientosDe, vistaPrevia } from './colas';
@@ -50,6 +50,14 @@ export function Vence({ tarea, ahora }) {
     return <span className={`cv-vence${tarde ? ' cv-vence--tarde' : ''}`} data-tip={`Tarea|${tarea.titulo}`}><Clock size={11} aria-hidden="true" />{cuando}</span>;
 }
 
+// Lo que pasó con el broadcast que no contestó (ADR-W369): entregado o leído, como en WhatsApp.
+const ENTREGA = { enviado: ['Enviado', false], entregado: ['Entregado', false], leido: ['Leído', true] };
+function Entrega({ estado }) {
+    const [label, leido] = ENTREGA[estado] || [];
+    if (!label) return null;
+    return <span className={`cv-entrega${leido ? ' cv-entrega--leido' : ''}`} data-tip={`El broadcast|${label}, sin respuesta`}><CheckCheck size={12} aria-hidden="true" />{label}</span>;
+}
+
 // La fase del setting, con el color de su etapa (ADR-W184).
 export function ChipFase({ fase }) {
     if (!fase) return null;
@@ -69,7 +77,7 @@ export default function Fila({ c, elegida, ahora, yo, conAsignado, borrador, onE
     const hechos = seguimientosDe(c, fases);
     return (
         <li>
-            <button type="button" className={`cv-item${c.sin_leer ? ' cv-item--nuevo' : ''}${marcada ? ' cv-item--marcada' : ''}`}
+            <button type="button" className={`cv-item${c.sin_leer ? ' cv-item--nuevo' : ''}${marcada ? ' cv-item--marcada' : ''}${c.broadcast_contesto === false ? ' cv-item--mudo' : ''}`}
                 aria-pressed={eligiendo ? marcada : elegida} data-conversacion={c.id} onClick={() => (eligiendo ? onMarcar(c.id) : onElegir(c.id))}>
                 {eligiendo && <span className="cv-item-check" aria-hidden="true">{marcada && <Check size={12} strokeWidth={3} />}</span>}
                 {/* Solo la red, grande (Mario, 26/11/2026): las iniciales no decían nada. */}
@@ -95,6 +103,7 @@ export default function Fila({ c, elegida, ahora, yo, conAsignado, borrador, onE
                             ? <span className="cv-borrador"><PencilLine size={11} aria-hidden="true" />{borrador}</span>
                             : <span>{vistaPrevia(c)}</span>}
                         <span className="cv-item-der">
+                            {c.broadcast_contesto === false && <Entrega estado={c.broadcast_estado} />}
                             <EtapaMini fase={c.fase} etapas={c.etapas} compacta />
                             {cierre != null && cierre <= avisoCierre(c) && <Ventana contacto={c} queda={cierre} aviso={avisoCierre(c)} mini />}
                             <Vence tarea={c.tarea} ahora={ahora} />

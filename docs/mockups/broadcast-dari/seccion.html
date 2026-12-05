@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Inbox › Conversaciones: los del broadcast</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dcdcf0; --win: #f1f1f4; --panel: #ffffff; --line: #dedee6; --soft: #f5f5f8;
+    --ink: #1c2033; --mut: #5f6478; --mut2: #8a8ea0;
+    --ok: #1f9d6b; --err: #c8433a; --warn: #c98a14; --vio: #7D63E6; --info: #2f7fd6; --rosa: #FF3FA4; --wa: #25D366;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 13px;
+         background: radial-gradient(1200px 600px at 20% 0%, #cfd0f5, transparent), var(--bg); padding: 26px 16px 60px; }
+  button, select { font: inherit; color: inherit; cursor: pointer; }
+  .nota { max-width: 1220px; margin: 0 auto 16px; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+  .nota b { color: var(--ink); }
+  .nota ol { margin: 6px 0 0 18px; padding: 0; }
+
+  /* Cabecera de la app */
+  .app { max-width: 1220px; margin: 0 auto; background: var(--win); border-radius: 22px; box-shadow: 0 24px 70px rgba(30,30,80,.2); overflow: hidden; }
+  .tope { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #FF3FA4, #FF6AD5); display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .tope h2 { margin: 0; font-size: 19px; font-weight: 800; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--c, var(--mut)) 13%, transparent); color: var(--c, var(--mut)); }
+  .sp { flex: 1; }
+  .barra-sup { display: flex; gap: 8px; align-items: center; padding: 0 18px 12px; }
+  .bb { border: 1px solid var(--line); background: var(--panel); border-radius: 11px; padding: 7px 11px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+
+  .cuerpo { display: grid; grid-template-columns: 390px 1fr; gap: 12px; padding: 0 12px 12px; min-height: 690px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+
+  /* Lista */
+  .buscar { margin: 12px 12px 8px; border: 1px solid var(--line); border-radius: 11px; padding: 8px 11px; color: var(--mut2); background: var(--soft); }
+  .canales { display: grid; gap: 8px; padding: 0 12px 10px; }
+  .seg { display: flex; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 5px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--mut); display: inline-flex; gap: 5px; justify-content: center; align-items: center; }
+  .seg button em { font-style: normal; font-size: 11px; color: var(--mut2); }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .campo { display: grid; gap: 4px; }
+  .campo label { font: 600 10.5px Inter; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); }
+  .campo select { border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; background: #fff; font-size: 12.5px; }
+  .nuevo { position: relative; outline: 2px dashed var(--rosa); outline-offset: 3px; border-radius: 10px; }
+  .nuevo::after { content: 'NUEVO'; position: absolute; top: -10px; right: 8px; background: var(--rosa); color: #fff; font: 800 9px Inter; letter-spacing: .1em; padding: 2px 6px; border-radius: 5px; }
+  .ayuda { font-size: 11.5px; color: var(--mut); line-height: 1.45; margin: 0; }
+
+  .lc { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .lc-n { font-size: 22px; font-weight: 800; }
+  .lc b { font-weight: 600; }
+  .filas { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; max-height: 470px; }
+  .item { width: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 9px; padding: 9px 12px; border: 0; border-bottom: 1px solid #ececf1; background: none; text-align: left; }
+  .item:hover { background: var(--soft); }
+  .item[aria-pressed="true"] { background: #f1edfd; }
+  .item.muda { color: var(--mut); }
+  .item.muda .red { opacity: .55; }
+  .red { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; background: #e6f9ee; color: #128c4a; font-weight: 800; font-size: 13px; }
+  .l1, .l2 { display: flex; gap: 6px; align-items: center; min-width: 0; }
+  .l1 strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.nuevo-msg strong { font-weight: 800; }
+  .l2 { margin-top: 3px; font-size: 12px; color: var(--mut); }
+  .l2 .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .der { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; flex: none; }
+  .hora { font-size: 11px; color: var(--mut2); }
+  .crono { font-size: 11px; font-weight: 700; color: var(--rosa); }
+  .asig { width: 20px; height: 20px; border-radius: 99px; background: #dcd6f6; color: #4b3aa8; font-size: 9.5px; font-weight: 800; display: grid; place-items: center; }
+  .asig.sin { background: #eee; color: var(--mut2); }
+  .leido { font-size: 11px; color: var(--info); font-weight: 700; }
+  .entregado { font-size: 11px; color: var(--mut2); font-weight: 700; }
+  .sinleer { font-style: normal; min-width: 18px; height: 18px; border-radius: 99px; background: var(--rosa); color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; padding: 0 5px; }
+  .nada { padding: 30px 16px; color: var(--mut); text-align: center; }
+
+  /* Detalle */
+  .det-cab { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .det-cab b { font-size: 15px; }
+  .mensajes { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 10px; background: var(--soft); overflow: auto; }
+  .burbuja { max-width: 64%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; background: #fff; border: 1px solid var(--line); }
+  .burbuja.sale { align-self: flex-end; background: #ece8fb; border-color: #dcd3fa; }
+  .burbuja.bc { background: #e7f8ee; border-color: #bfe9cf; }
+  .pie-b { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 6px; font-size: 11px; color: var(--mut); flex-wrap: wrap; }
+  .botones { display: flex; gap: 6px; margin-top: 8px; }
+  .botones span { flex: 1; text-align: center; border: 1px solid #bfe9cf; background: #fff; border-radius: 10px; padding: 6px; font-size: 12px; color: #128c4a; font-weight: 600; }
+  .aviso { align-self: center; font-size: 12px; color: var(--mut); background: #fff; border: 1px dashed var(--line); border-radius: 999px; padding: 6px 12px; text-align: center; }
+  .composer { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 10px; align-items: center; }
+  .composer .in { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--mut2); background: #fff; }
+  .composer .in.cerrada { background: var(--soft); }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+  .btn.pri { background: var(--vio); border-color: var(--vio); color: #fff; }
+  .titulo-escena { max-width: 1220px; margin: 0 auto 8px; font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding-left: 4px; }
+</style>
+</head>
+<body>
+
+<div class="nota">
+  <b>Inbox › Conversaciones, como lo ve un setter.</b> Lo marcado con borde rosa es lo nuevo. Lo demás ya existe.
+  <ol>
+    <li>Con <b>WhatsApp</b> y un <b>Broadcast</b> elegido aparece el selector <b>Todos · Contestaron · Sin contestar</b>, con cuántos hay en cada uno.</li>
+    <li><b>Sin contestar</b> lista a los que recibieron el mensaje y no respondieron. Se ven en gris, sin setter, y muestran si el mensaje quedó entregado o leído.</li>
+    <li>Al abrir cualquiera, el mensaje del broadcast ya está en el chat. A los que no contestaron solo se les puede escribir con una plantilla, porque WhatsApp no abre la ventana de 24 h hasta que responden.</li>
+  </ol>
+  Probalo: cambiá entre Contestaron y Sin contestar y abrí una conversación de cada lista. Los datos son de ejemplo.
+</div>
+
+<div class="titulo-escena">Inbox · Conversaciones</div>
+<div class="app">
+  <div class="tope">
+    <span class="logo">✉</span><h2>Conversaciones</h2>
+    <span class="chip" style="--c: var(--info)">🔒 Solo lectura</span>
+    <span class="sp"></span>
+  </div>
+  <div class="barra-sup">
+    <span class="bb">⚙ Filtro</span><span class="bb">Mis tareas</span><span class="sp"></span><span class="bb">Stats</span>
+  </div>
+  <div class="cuerpo">
+    <section class="panel">
+      <div class="buscar">🔍 Buscar por nombre, @usuario o teléfono…</div>
+      <div class="canales">
+        <div class="seg" id="canal"></div>
+        <div class="campo" id="campoBc">
+          <label>Broadcast</label>
+          <select id="bc"><option value="ws0512">WS 05/12 · enviado lun 08/12 10:00</option><option value="ws2811">WS 28/11 · enviado lun 01/12 10:00</option><option value="">Todos los broadcasts</option></select>
+        </div>
+        <div class="nuevo" id="campoResp">
+          <div class="seg" id="resp"></div>
+        </div>
+        <p class="ayuda" id="ayudaResp"></p>
+      </div>
+      <div class="lc"><span class="lc-n" id="n">0</span><b id="nTxt">conversaciones</b><span class="sp"></span><span class="hora">⇅</span></div>
+      <ul class="filas" id="filas"></ul>
+    </section>
+    <section class="panel" id="detalle"></section>
+  </div>
+</div>
+
+<script>
+const NOMBRES = ['Laura Méndez', 'Juan Pablo R.', 'Ana Castro', 'Diego Salas', 'Carolina P.', 'Martín Ortiz', 'Sofía Gil', 'Pedro Núñez',
+  'María Vargas', '+57 300 •••• 812', 'Lucía Romero', '+54 9 11 •••• 4410', 'Valentina Ruiz', 'Andrés Mora', '+52 55 •••• 0921', 'Camila Soto',
+  'Jorge Lima', '+51 987 •••• 233', 'Paula Herrera', 'Tomás Rey'];
+const RESP = ['Sí! Me interesa, ¿cuándo puedo hablar con alguien?', 'Tocó «Quiero saber más»', '¿Cuánto cuesta el programa?', 'Tocó «Quiero saber más»',
+  'Hola, sí, me quedé con dudas del workshop', 'Tocó «Ahora no»', 'Me interesa pero esta semana no puedo', 'Tocó «Quiero saber más»'];
+const SETTERS = ['KE', 'PA', 'EL', null];
+const CONVS = NOMBRES.map((nombre, i) => {
+  const contesto = i < 8;
+  return {
+    id: i, nombre, bc: i % 5 === 4 ? 'ws2811' : 'ws0512', contesto,
+    texto: contesto ? RESP[i] : (i % 3 ? 'Vos: Hola! Ayer en el workshop te quedaste…' : `Vos: Hola ${nombre.split(' ')[0]}! Ayer en el workshop…`),
+    hora: contesto ? `10:${String(14 - i).padStart(2, '0')}` : '10:00',
+    asig: contesto ? SETTERS[i % 3] : null,
+    leido: !contesto && i % 2 === 0, sinLeer: contesto && i < 3 ? 1 : 0, espera: contesto && i < 4 ? `${3 + i * 4} min` : null,
+  };
+});
+
+let canal = 'wa', bc = 'ws0512', resp = 'contestaron', abierta = 0;
+const $ = (id) => document.getElementById(id);
+
+function seg(el, opciones, valor, onClick) {
+  el.innerHTML = '';
+  opciones.forEach(([v, l, n]) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', v === valor);
+    b.innerHTML = `${l}${n != null ? `<em>${n}</em>` : ''}`;
+    b.onclick = () => onClick(v);
+    el.appendChild(b);
+  });
+}
+
+function render() {
+  const delBc = CONVS.filter((c) => !bc || c.bc === bc);
+  const totalIg = 143;
+  seg($('canal'), [['todos', 'Todos', totalIg + CONVS.length], ['ig', 'Instagram', totalIg], ['wa', 'WhatsApp', CONVS.length]], canal, (v) => { canal = v; render(); });
+  const conBc = canal === 'wa' && bc;
+  $('campoBc').style.display = canal === 'wa' ? '' : 'none';
+  $('campoResp').style.display = conBc ? '' : 'none';
+  $('ayudaResp').style.display = conBc ? '' : 'none';
+  const k = { todos: delBc.length, contestaron: delBc.filter((c) => c.contesto).length, sin: delBc.filter((c) => !c.contesto).length };
+  // Los números son de un broadcast de 337: la lista de ejemplo muestra una parte.
+  const escala = bc === 'ws0512' ? { todos: 337, contestaron: 48, sin: 289 } : bc === 'ws2811' ? { todos: 341, contestaron: 57, sin: 284 } : k;
+  seg($('resp'), [['todos', 'Todos', escala.todos], ['contestaron', 'Contestaron', escala.contestaron], ['sin', 'Sin contestar', escala.sin]], resp, (v) => { resp = v; abierta = null; render(); });
+  $('ayudaResp').textContent = resp === 'sin'
+    ? 'Recibieron el mensaje y todavía no respondieron. No tienen setter: se asignan solos cuando contestan.'
+    : 'Los que contestan se asignan al setter con menos chats nuevos, como siempre.';
+
+  let lista = canal === 'ig' ? [] : delBc;
+  if (conBc && resp === 'contestaron') lista = lista.filter((c) => c.contesto);
+  if (conBc && resp === 'sin') lista = lista.filter((c) => !c.contesto);
+  if (abierta == null || !lista.some((c) => c.id === abierta)) abierta = lista[0]?.id ?? null;
+
+  $('n').textContent = conBc ? escala[resp] : lista.length;
+  $('nTxt').textContent = 'conversaciones';
+  const fl = $('filas'); fl.innerHTML = '';
+  if (!lista.length) fl.innerHTML = '<li class="nada">Las de Instagram quedan igual que hoy.</li>';
+  lista.forEach((c) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'item' + (c.contesto ? '' : ' muda') + (c.sinLeer ? ' nuevo-msg' : '');
+    b.setAttribute('aria-pressed', c.id === abierta);
+    const estado = c.contesto ? '' : (c.leido ? '<span class="leido">✓✓ leído</span>' : '<span class="entregado">✓✓ entregado</span>');
+    b.innerHTML = `<span class="red">✆</span><span>
+      <span class="l1"><strong>${c.nombre}</strong><span class="der">${c.espera ? `<span class="crono">${c.espera}</span>` : ''}<span class="hora">${c.hora}</span></span></span>
+      <span class="l2"><span class="txt">${c.texto}</span><span class="der">${estado}<span class="chip" style="--c: var(--wa)">${c.bc === 'ws0512' ? 'WS 05/12' : 'WS 28/11'}</span>
+        <span class="asig ${c.asig ? '' : 'sin'}" title="${c.asig ? 'Asignada' : 'Sin asignar'}">${c.asig || '–'}</span>${c.sinLeer ? `<i class="sinleer">${c.sinLeer}</i>` : ''}</span></span>
+    </span>`;
+    b.onclick = () => { abierta = c.id; render(); };
+    li.appendChild(b); fl.appendChild(li);
+  });
+  detalle(CONVS.find((c) => c.id === abierta));
+}
+
+function detalle(c) {
+  const d = $('detalle');
+  if (!c) { d.innerHTML = '<div class="nada" style="margin:auto">Elegí una conversación.</div>'; return; }
+  const nom = c.nombre.startsWith('+') ? '' : c.nombre.split(' ')[0];
+  const etiqueta = c.bc === 'ws0512' ? 'WS 05/12' : 'WS 28/11';
+  const enviado = c.bc === 'ws0512' ? 'lun 08/12 10:00' : 'lun 01/12 10:00';
+  const estado = c.contesto || c.leido ? 'leído ✓✓' : 'entregado ✓✓';
+  d.innerHTML = `
+    <div class="det-cab"><span class="red">✆</span><b>${c.nombre}</b><span class="chip" style="--c: var(--wa)">WhatsApp</span><span class="chip" style="--c: var(--wa)">${etiqueta}</span>
+      <span class="sp"></span>${c.asig ? `<span class="chip" style="--c: var(--vio)">Asignada a ${({ KE: 'Kerwin', PA: 'Paula', EL: 'Elías' })[c.asig]}</span>` : '<span class="chip">Sin asignar</span>'}</div>
+    <div class="mensajes">
+      <div class="burbuja sale bc nuevo">Hola${nom ? ' ' + nom : ''}! Ayer en el workshop te quedaste con ganas de más 😊 Esta semana abrimos llamadas para armar tu plan de estudio. ¿Te interesa?
+        <div class="botones"><span>Quiero saber más</span><span>Ahora no</span></div>
+        <div class="pie-b"><span class="chip" style="--c: var(--wa)">📣 Broadcast · ${etiqueta}</span>${enviado} · ${estado}</div>
+      </div>
+      ${c.contesto
+        ? `<div class="burbuja">${c.texto.startsWith('Tocó') ? c.texto.replace('Tocó ', '🔘 Tocó ') : c.texto}<div class="pie-b" style="justify-content:flex-start">${c.hora}</div></div>`
+        : '<div class="aviso">Todavía no contestó. Cuando conteste, se asigna a un setter y se abre la ventana de 24 h.</div>'}
+    </div>
+    <div class="composer">
+      ${c.contesto
+        ? `<div class="in">Escribile a ${nom || 'este contacto'}… (ventana abierta: contestó ${c.hora})</div><button class="btn pri">Enviar</button>`
+        : '<div class="in cerrada">No contestó: WhatsApp solo deja escribirle con una plantilla aprobada.</div><button class="btn">Mandar plantilla</button>'}
+    </div>`;
+}
+
+$('bc').onchange = (e) => { bc = e.target.value; render(); };
+render();
+</script>
+</body>
+</html>

@@ -44,14 +44,14 @@ export const HERRAMIENTAS = [
         ancho: 620,
         Componente: lazy(() => import('./herramientas/broadcastWa/BroadcastVentana.jsx')),
     },
-    // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. No va en el menú: se abre
-    // desde Planificar › Próximos talleres con `{ tallerId }`.
+    // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. Desde Planificar › Próximos
+    // talleres se abre con `{ tallerId }`; desde el menú, eligiendo el taller (ADR-W369: Dari manda el del lunes).
     {
         key: 'broadcast-taller',
         label: 'Broadcast del taller',
+        hint: 'Mandar a la audiencia de un taller y programar sus recordatorios',
         Icono: Megaphone,
-        roles: ['admin', 'operator', 'director_marketing'],
-        enMenu: false,
+        roles: ['admin', 'operator', 'director_marketing', 'triage'],
         ancho: 1180,
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
     },
