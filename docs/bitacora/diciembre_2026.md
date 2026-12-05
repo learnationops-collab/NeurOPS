@@ -378,3 +378,6 @@
 
 ### 05/12/2026 · Triage primero en el formulario de agenda (ADR-W366)
 - El lead que no decide solo, no trabaja (o frenó hace más de 6 meses) o está en el rural, y no puede invertir ahora, va directo a triage, sin pasar por el mínimo diario de los closers ([triage_primero.py](../../scripts/triage_primero.py)).
+
+### 05/12/2026 · Corte de Discord (ADR-W367)
+- `DISCORD_APAGADO=1` apaga Discord entero: los avisos y los reportes de setter, closer y triage salen solo al chat de la Academia. Antes, sin Discord, los reportes no se mandaban a ningún lado ([envio.py](../../app/services/discord_avisos/envio.py)).

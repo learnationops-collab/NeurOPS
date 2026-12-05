@@ -348,10 +348,7 @@ def _trigger_closer_report_discord(report):
         import json
         from app.services.image_service import ImageService
 
-        from app.services.discord_avisos.envio import destino_reportes, post_reporte
-        if not destino_reportes():
-            print("[Discord Closer] No webhook URL configured in environment or database.")
-            return
+        from app.services.discord_avisos.envio import post_reporte
 
         # Obtener los datos estructurados del reporte y generar la imagen única
         img_data = _prepare_report_data(report)

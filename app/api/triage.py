@@ -172,10 +172,7 @@ def submit_triage_tracker():
 
             img_buf = ImageService.generate_triage_tracker_card(render_data)
             
-            from app.services.discord_avisos.envio import destino_reportes, post_reporte
-            if not destino_reportes():
-                print("[Discord Triage Tracker] No webhook URL configured in environment or database.")
-                return
+            from app.services.discord_avisos.envio import post_reporte
             payload = {
                 "content": f"🎯 **Reporte de triage** · {report.triage_name} · {render_data['date_str']}",
                 "username": "NeurOPS Triage AI",

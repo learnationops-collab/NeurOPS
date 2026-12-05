@@ -12,12 +12,16 @@ Canales (variables de entorno):
   · new_call (#🔔-new-call de adquisitions, las llamadas del día): solo el bot.
   · reportes_ventas (#📋-reportes de adquisitions, los reportes que faltan): solo el bot.
 
+DISCORD_APAGADO=1 corta Discord entero (el corte del 05/12/2026, ADR-W367): ningún canal tiene destino y todo
+sale solo al chat de la Academia (academia.py), que es donde vive el equipo.
+
 El mensaje va con la imagen adjunta; si la imagen no se pudo armar, con el embed de texto. Discord o Chromium
 nunca frenan lo que dispara el aviso: los errores quedan en el log.
 """
 import json
 import os
 import threading
+from types import SimpleNamespace
 
 import requests
 from flask import current_app
@@ -43,8 +47,14 @@ BOT = {
 }
 
 
+def apagado():
+    return (os.environ.get('DISCORD_APAGADO') or '').strip().lower() in ('1', 'true', 'si')
+
+
 def destino(canal):
-    """('bot', id_de_canal) | ('webhook', url) | None si el canal no está configurado."""
+    """('bot', id_de_canal) | ('webhook', url) | None si el canal no está configurado o Discord está apagado."""
+    if apagado():
+        return None
     token = os.environ.get('DISCORD_BOT_TOKEN')
     if canal in BOT and token:
         variable, por_defecto = BOT[canal]
@@ -125,6 +135,8 @@ def despachar(canal, cuerpo, armar_imagen=None, **kw):
 
 def destino_reportes():
     """A dónde van los reportes del día: el canal `reportes` o, sin él, la integración `discord_reports`."""
+    if apagado():
+        return None
     lugar = destino('reportes')
     if lugar:
         return lugar
@@ -136,7 +148,7 @@ def destino_reportes():
 
 def post_reporte(**kwargs):
     """`requests.post` al destino de los reportes (bot o webhook), con los mismos `data`/`json`/`files`.
-    None si no hay destino. El texto del reporte va también al chat de la Academia (ADR-W357)."""
+    El texto del reporte va también al chat de la Academia (ADR-W357); sin Discord, solo ahí (status_code 202)."""
     from app.services.discord_avisos import academia as chat_academia
 
     try:
@@ -147,7 +159,7 @@ def post_reporte(**kwargs):
         current_app.logger.warning(f'[REPORTE] No se armó el aviso para la Academia: {e}')
     lugar = destino_reportes()
     if not lugar:
-        return None
+        return SimpleNamespace(status_code=202, text='solo al chat de la Academia')
     tipo, valor = lugar
     url = f'{API}/channels/{valor}/messages' if tipo == 'bot' else valor
     headers = {'Authorization': f"Bot {os.environ['DISCORD_BOT_TOKEN']}"} if tipo == 'bot' else {}

@@ -12,7 +12,6 @@ from flask import jsonify, request
 
 from app.api.external import bp
 from app.decorators import require_academy_token
-from app.services.discord_avisos import envio
 from app.services.discord_avisos.tarjeta import TONOS, Aviso, avisar, corto
 
 CANALES = ('onboarding', 'reportes')
@@ -53,7 +52,5 @@ def discord_aviso():
         return jsonify({'error': f'canal tiene que ser uno de {", ".join(CANALES)}'}), 400
     if not d.get('titulo') or not d.get('nombre'):
         return jsonify({'error': 'titulo y nombre son obligatorios'}), 400
-    if not envio.configurado(canal):
-        return jsonify({'error': 'canal_sin_configurar'}), 503
     avisar(canal, _limpiar(d), etiqueta=f'ACADEMIA {canal.upper()}')
     return jsonify({'en_curso': True}), 202

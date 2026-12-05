@@ -3205,3 +3205,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** dos reglas nuevas al principio del formulario: necesita el apoyo de padres o pareja + («No inicié mi vida laboral o se pausó hace más de 6 meses» o «Servicio Rural / Social») + «podría conseguir ayuda» o «no estoy dispuesto». Van al grupo Segmento D (solo triage, sin mínimo) con la sesión diagnóstica. El segmento A/B/C/D que se guarda sigue saliendo de los puntos.
 - **Qué se pierde:** los closers ya no completan su mínimo con estos leads.
 - **Consecuencias:** solo configuración, sin código ni migración. Se ve y se cambia en Thalamus › Formularios › Segmentación (reglas «triage-primero-…»). Probado en producción con seis casos antes de guardar.
+
+## ADR-W367 · Discord se apaga: un interruptor y todo sale solo al chat de la Academia
+- **Fecha:** 2026-12-05 · **Subsistema:** avisos de Work (`app/services/discord_avisos/envio.py`), reportes de setter, closer y triage, `/api/external/academy/discord/aviso` · **Estado:** implementada · Pedido de Santi (05/12/2026). Sigue a ADR-W357; Academia ADR-266 y ADR-267.
+- **Contexto:** el equipo pasa a usar el chat de la Academia (Team) y Discord se apaga el 05/12 a la noche. Sacar las variables de Discord no alcanzaba: los reportes de setter, closer y triage y los avisos que pide la Academia se cortaban antes si no había Discord, y con eso tampoco llegaban al chat.
+- **Decisión:** `DISCORD_APAGADO=1` deja a todos los canales sin destino en Discord; cada aviso y cada reporte sale igual al chat de la Academia (`academia.publicar`). Los reportes ya no preguntan si hay Discord antes de armarse, y el endpoint de la Academia ya no responde 503 sin Discord.
+- **Qué se pierde:** nada llega a Discord, que queda como archivo de solo lectura. Las imágenes de los reportes se siguen dibujando aunque nadie las use, hasta que se borren junto con el resto del código de Discord.
+- **Consecuencias:** sin migración. Se vuelve atrás sacando la variable. Lo que queda del plan: borrar los envíos a Discord y las imágenes (`templates/reports/aviso.html`, `_tarjeta.html`, `setter_report`, `closer_report`).

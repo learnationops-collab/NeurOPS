@@ -37,10 +37,7 @@ def _trigger_setter_report_webhook(stat):
         import json
         from app.services.image_service import ImageService
 
-        from app.services.discord_avisos.envio import destino_reportes, post_reporte
-        if not destino_reportes():
-            print("[Discord Setter] No webhook URL configured in environment or database.")
-            return
+        from app.services.discord_avisos.envio import post_reporte
 
         # El reporte v2 (por canal, desde el 10/10/2026) tiene su propio mensaje y su tarjeta. El
         # v1 sigue saliendo exactamente como antes.
