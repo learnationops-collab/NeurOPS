@@ -3254,3 +3254,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El audio es el dictado del micrófono de Learnito, que ya existía (Web Speech API).
 - **Qué se pierde:** una nota de voz grabada no se transcribe: no hay servicio de transcripción en Work. La separación por números dichos puede cortar mal una frase que diga «dos,» en medio; para eso está la tarjeta, que se corrige antes de confirmar. «Pedido a los devs» (a Leadership) sigue aparte y no aparece en Pedidos.
 - **Consecuencias:** no hay migración. En `docs/MODELO/LEARNITO.md` se suman las capacidades y una fila «Solo Work» en la paridad.
+
+## ADR-W372 · Palabras clave: costo por calificado, hasta dónde avanza la conversación y de qué países agendan
+
+- **Fecha:** 05/12/2026 · **Subsistema:** Dirección comercial › Analizar › Marketing (`direccion_marketing_service.py`, `claves_avance_service.py` nuevo, `anuncios_service.tablero(detalle=True)`; `RankingClaves.jsx`) · **Estado:** implementada
+- **Contexto:** Mario pidió, en el tablero de marketing, el costo por lead calificado y por agenda de cada palabra clave, qué palabra avanza más en la conversación y qué países avanzan o agendan con cada una. La tabla de palabras clave ya tenía el costo por agenda; el costo por calificado se calculaba pero no se mostraba.
+- **Decisión:**
+  - Tres columnas nuevas en la tabla de palabras clave: **$ por calificado**; **Avance**, con tres barras anidadas (cuántos llegaron a Dolor, a la Propuesta de agenda y al Link) y el % que llegó al Link; y **Países**, los dos que más agendan, con el resto y los países de los que llegaron al Link en el tooltip. Dos órdenes nuevos: por costo por calificado y por avance (% al Link).
+  - El avance se mide sobre los leads de la palabra que tienen conversación en el Inbox propio (`Conversation` `ig:<IGSID>` ↔ `IgContacto`). Cuenta la fase más lejana que alcanzaron, la de hoy o cualquiera de su historial (`ig_fases`), por el orden del embudo de Conversión.
+  - El país sale del teléfono de la persona (el principal o cualquiera de los suyos) con los códigos de Agendas (`pais_por_telefono`).
+  - El tablero calcula una sola vez: con `detalle`, cada fila trae sus leads y las personas que agendaron, y el servicio nuevo los convierte en avance y países.
+- **Qué se pierde:** los leads que entraron por ManyChat no tienen fase y quedan fuera del avance (el tooltip dice sobre cuántas conversaciones es). Un lead de Instagram casi nunca tiene teléfono antes de agendar, así que el país es sobre todo el de las agendas. Los de Link sin teléfono no suman país.
+- **Consecuencias:** no hay migración. El tablero de Marketing (Anuncios) no cambia: `detalle` es solo para Dirección.

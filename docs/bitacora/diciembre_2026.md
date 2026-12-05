@@ -405,3 +405,6 @@
 ### 05/12/2026 · Pedidos con estado y cargarlos con Learnito (ADR-W371)
 - «Mis reportes» pasa a llamarse Pedidos: tres columnas por estado (Pendiente, En revisión y Resuelto), la última respuesta de los devs y, para el equipo comercial, «Del equipo» con lo que pidieron todos.
 - Learnito: «cargá estos pedidos» y una lista (dictada o escrita) arma una tarjeta con un pedido por renglón para confirmar. «¿Cómo van mis pedidos?» responde el estado. Sin IA.
+
+### 05/12/2026 · Palabras clave: costo por calificado, avance y países (ADR-W372)
+- Dirección › Marketing: la tabla de palabras clave suma el costo por lead calificado, hasta dónde avanza la conversación (Dolor, Propuesta, Link) y los países que más agendan con cada palabra. Se puede ordenar por costo por calificado y por avance.

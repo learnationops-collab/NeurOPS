@@ -105,9 +105,10 @@ def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     atribucion = atribucion or {}
     por_clave = defaultdict(lambda: {'entrantes': 0, 'calificados': 0, 'descalificados': 0,
                                      'en_conversacion': 0, 'dias': defaultdict(lambda: [0, 0, 0, 0]),
-                                     'por_grupo': defaultdict(Counter)})
+                                     'por_grupo': defaultdict(Counter), 'leads': []})
     for e in entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
         fila = por_clave[e['clave']]
+        fila['leads'].append((e['lead_id'], e['persona']))  # para el avance y los países (ADR-W372)
         dia = fila['dias'][e['cuando'].date().isoformat()]
         propia = fila['por_grupo'][atribucion[(e['persona'], e['clave'])]] if (e['persona'], e['clave']) in atribucion else Counter()
         fila['entrantes'] += 1
@@ -161,7 +162,7 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
 
     atribucion = atribucion or {}
     # `ids`: las agendas de cada palabra (las abre la lista por palabra clave de `fuentes_registros_service`).
-    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter), 'ids': []})
+    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter), 'ids': [], 'personas': []})
     sin_atribuir = 0
     for p in personas:
         # La cita más reciente que diga una palabra clave (la que eligió el setter, si la hay).
@@ -173,6 +174,7 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
         por_clave[clave]['agendas'] += 1
         por_clave[clave]['dias'][p['alta']] += 1
         por_clave[clave]['ids'].append(p['agenda_id'])
+        por_clave[clave]['personas'].append(p['person_uuid'])
         grupo = atribucion.get((p['person_uuid'], clave))
         if grupo:
             por_clave[clave]['por_grupo'][grupo]['agendas'] += 1
@@ -374,7 +376,7 @@ SUMABLES = ('entrantes', 'calificados', 'descalificados', 'en_conversacion', 'ag
             'cobrado', 'new_cash')
 
 
-def tablero(desde, hasta, base=None, segmento=None):
+def tablero(desde, hasta, base=None, segmento=None, detalle=False):
     """La tabla de Marketing para el período [desde, hasta] (fechas, ambos incluidos).
 
     Devuelve una fila por palabra clave con movimiento en el período (entrantes, agendas, ventas o
@@ -385,6 +387,7 @@ def tablero(desde, hasta, base=None, segmento=None):
     Workshop y Otras). La tabla de palabras clave cuenta siempre por fecha de alta: es la de los costos.
     `segmento` (A, B, C, D, sin; coma): las cifras de las fuentes (no la tabla de palabras clave ni el gasto) acotadas a esos
     segmentos, por fecha de alta (`segmentos_marketing_service.acotar_fuentes`).
+    `detalle`: cada fila suma `_leads` [(lead_id, persona)] y `_agendadas` [persona] (Dirección › Marketing, ADR-W372).
     """
     desde_dt, hasta_dt = _limites(desde, hasta)
     clave_de_anuncio = _clave_de_cada_anuncio()
@@ -455,6 +458,7 @@ def tablero(desde, hasta, base=None, segmento=None):
             'gasto_por_grupo': reparto,
             'atribuido_por_grupo': movidas,
             'dias': {fecha: valores for fecha, valores in sorted(dias.items())},
+            **({'_leads': e['leads'] if e else [], '_agendadas': a['personas'] if a else []} if detalle else {}),
         }))
     filas.sort(key=lambda f: (f['clave'] is None, -f['entrantes'], -f['gasto'], f['nombre']))
 

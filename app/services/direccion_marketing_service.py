@@ -8,7 +8,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from app.models.workshop import WorkshopEvent
-from app.services import anuncios_service, fuentes_registros_service
+from app.services import anuncios_service, claves_avance_service, fuentes_registros_service
 from app.services.marketing_formulas import dividir
 
 # Lo que la pantalla lee de cada fuente (el resto del tablero no viaja).
@@ -16,7 +16,7 @@ _CIFRAS_FUENTE = ('key', 'label', 'leads', 'agendas', 'agendas_alta', 'show_up',
                   'clientes_nuevos', 'new_cash', 'cash_total', 'gasto', 'cpl', 'costo_agenda', 'costo_show', 'costo_venta', 'cac',
                   'roas_new_cash', 'roas_total', 'pct_show_up', 'pct_show_venta')
 _CIFRAS_CLAVE = ('clave', 'nombre', 'entrantes', 'calificados', 'pct_calificados', 'agendas', 'ventas', 'new_cash', 'gasto',
-                 'cpl', 'cpl_calificado', 'costo_agenda', 'costo_venta', 'roas_new_cash')
+                 'cpl', 'cpl_calificado', 'costo_agenda', 'costo_venta', 'roas_new_cash', 'avance', 'paises', 'pct_link')
 TIPOS_TALLER = (('frio', 'Frío'), ('caliente', 'Caliente'), (None, 'Sin tipo'))
 
 
@@ -72,7 +72,9 @@ def _serie(filas, embudos, desde, hasta):
 
 
 def resumen(desde: date, hasta: date):
-    tablero = anuncios_service.tablero(desde, hasta)
+    tablero = anuncios_service.tablero(desde, hasta, detalle=True)
+    # Hasta dónde avanza la conversación y de qué países agendan, por palabra (ADR-W372).
+    claves_avance_service.por_clave(tablero['filas'])
     filas = [f for f in tablero['filas'] if not f['archivado']]
     fuentes = {f['key']: {k: f.get(k) for k in _CIFRAS_FUENTE} for f in tablero['fuentes']['fuentes']}
     # Calificados de Setting: los de las palabras clave que cuentan como leads (sin las archivadas), como los leads de la fuente.
