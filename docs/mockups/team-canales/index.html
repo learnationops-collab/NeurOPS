@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-modo="oscuro" data-efectos="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team · canales limpios, menciones con función y casos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../chat-cruzado/temas.css">
+<link rel="stylesheet" href="canales.css">
+</head>
+<body>
+<!--
+  Mockup (05/12/2026) del rediseño de los canales de Team después de dejar Discord, sobre el análisis de lo que el
+  equipo escribió desde agosto. Los nombres del equipo son reales; alumnos, leads, cifras y mensajes, inventados.
+-->
+<header class="mk-barra" aria-label="Controles del mockup">
+  <b>Team · canales</b>
+  <label>Mira
+    <select id="mk-yo">
+      <option value="dari">Dari (CES)</option>
+      <option value="andres">Andrés (consultor)</option>
+      <option value="belu">Belu (rendimiento)</option>
+      <option value="marlon">Marlon (closer)</option>
+      <option value="elias">Elias (setter, cuenta solo chat)</option>
+      <option value="mario">Mario (admin)</option>
+      <option value="santi">Santiago (operador)</option>
+    </select>
+  </label>
+  <label>Tema
+    <select id="mk-tema"><option value="learnation">Learnation</option><option value="solido">Sólido</option><option value="relampago">Relámpago</option><option value="puro">Puro</option></select>
+  </label>
+  <div class="mk-seg" role="group" aria-label="Claro u oscuro">
+    <button type="button" data-modo="oscuro" aria-pressed="true">Oscuro</button>
+    <button type="button" data-modo="claro" aria-pressed="false">Claro</button>
+  </div>
+  <button type="button" class="mk-btn" id="mk-notas">Notas</button>
+</header>
+
+<main class="app">
+  <nav class="col lista" id="lista" aria-label="Canales"></nav>
+  <section class="col" style="position:relative">
+    <div class="cab" id="cab"></div>
+    <div class="cuerpo" id="cuerpo"></div>
+    <div class="composer" id="composer">
+      <div class="borrador" id="borrador"></div>
+      <div class="fila-in">
+        <button class="btn" id="b-mencion" title="Mencionar">@</button>
+        <button class="btn" id="b-caso" title="Vincular un alumno o un lead">#</button>
+        <textarea id="texto" rows="1" placeholder="Escribí. Con @ pedís algo a alguien; con # lo enganchás a un alumno o a un lead."></textarea>
+        <button class="btn btn--c1" id="b-enviar">Enviar</button>
+      </div>
+      <div class="pop" id="pop" hidden></div>
+    </div>
+  </section>
+  <aside class="col panel" id="panel" hidden></aside>
+</main>
+
+<aside class="notas" id="notas" hidden>
+  <h2>Cómo funcionaría</h2>
+  <p>Sale del análisis de lo que el equipo escribió en Discord desde agosto (unos 3.100 mensajes de personas y 1.900 avisos). Cambiá «Mira» para verlo como cada rol.</p>
+
+  <h3>1. Tres tipos de cosa, cada una en su lugar</h3>
+  <ul>
+    <li><b>El dato que ya está en una herramienta</b> (agenda, venta, reporte, alumno nuevo) es una tarjeta viva con su estado y botones. El canal muestra <b>lo de hoy</b>; el historial queda en la herramienta (botón arriba a la derecha).</li>
+    <li><b>El trabajo sobre un caso</b> va al caso: el <b>alumno</b> si se habla en Fulfillment, el <b>lead</b> si se habla en Ventas o Marketing. Vive en la ficha y en la bitácora; desde el canal se ve con <code>#</code> y en la lista («Casos de alumnos», «Leads en conversación»).</li>
+    <li><b>La charla del equipo</b> queda en los canales, que bajan de 20 a 12.</li>
+  </ul>
+
+  <h3>2. Menciones con función</h3>
+  <ul>
+    <li>Al mencionar se elige: <b>Para que sepas</b> (botón Visto), <b>Pregunta</b> (abierta hasta que responde) o <b>Pedido</b> (abierto hasta Hecho, o pasa a Leadership con responsable).</li>
+    <li><b>Para vos</b> junta lo abierto: «Me piden» y «Pedí». Reemplaza al «¿pudiste ver esto?».</li>
+    <li>@todos y los anuncios muestran quién lo vio y a quién le falta.</li>
+    <li>Una mención sola no se manda: pide escribir qué se necesita.</li>
+  </ul>
+
+  <h3>3. El caso, integrado con Leadership</h3>
+  <ul>
+    <li>Estado, responsable, datos de la ficha y «Qué falta» (por ejemplo, la baja: accesos, grupos, sesiones).</li>
+    <li>«Registrar un cambio» tipado: baja, renovación, cambio de programa, extensión, congelar, acceso, reclamo (alumno); reasignar, dato mal, reprogramar (lead). Queda en la bitácora con el porqué y la plataforma hace lo que corresponde.</li>
+    <li>Las tareas de Leadership del caso se ven ahí; un pedido se pasa a Leadership desde la mención.</li>
+  </ul>
+
+  <h3>4. Canal por canal</h3>
+  <table>
+    <tr><th>Antes (Discord)</th><th>Ahora</th></tr>
+    <tr><td>#new-call + #agendas</td><td>Agendas: cada agenda nueva del setter, con reacciones y el marcador del día; la tarjeta avanza (confirmada, tuvo la llamada, resultado). Lo que no llegó a agenda (abandonos, no califica, triage), en una pestaña aparte. La charla del lead, en su caso</td></tr>
+    <tr><td>#reportes, #reports</td><td>Reportes de hoy: enviado o pendiente, Ver, Corregir, Recordar</td></tr>
+    <tr><td>#onboardings</td><td>Onboarding: nota del closer y el avance del alumno (Contactado → Onboarding agendada → hecha, con su reporte); pestaña de Reactivaciones</td></tr>
+    <tr><td>#testimonios + lo de #general</td><td>Casos de éxito: victoria → testimonio agendado → escrito → Muro de Honor, con quién está a cargo (hoy: chat, Excel y Drive)</td></tr>
+    <tr><td>#wins</td><td>Wins: festejo; «Corregir venta» abre la venta</td></tr>
+    <tr><td>#sales</td><td>Ventas: charla; bugs a Bugs, leads a su caso, links fijados</td></tr>
+    <tr><td>#general + #estudiantes</td><td>Fulfillment + casos de alumnos</td></tr>
+    <tr><td>4 de Desarrollo</td><td>Desarrollo (uno); pedidos a Leadership</td></tr>
+  </table>
+
+  <h3>Los números detrás</h3>
+  <ul>
+    <li>Trabajo sobre un caso puntual: ~80% en #new-call y #onboardings, ~80% en #estudiantes, ~43% en #general.</li>
+    <li>Las menciones piden algo (respuesta o acción) en el 60-75% de los casos; sin respuesta visible en 24 h: 28% en Fulfillment, 32% en Ventas; 40% de los pedidos de Desarrollo sin cierre visible.</li>
+    <li>Reportes: ninguna respuesta después de 72 h; 1% con reacción. Nadie mira los viejos.</li>
+    <li>Ruido: 27% de los mensajes con menos de 25 caracteres; ~105 que son solo «@Dari»; «¿apellido?» o «¿quién es?» al menos 8 veces.</li>
+    <li>Ventas: 25% son fallas de herramientas (van a Bugs); 14 pedidos de la grabación del workshop (van fijados).</li>
+  </ul>
+
+  <h3>Fulfillment: qué se hacía en las últimas 4 semanas y cómo se hace acá</h3>
+  <table>
+    <tr><th>Uso real (7/11 al 5/12)</th><th>Acá</th></tr>
+    <tr><td>Coordinar sesiones del equipo («¿quién toma las Momentum?»)</td><td>Pregunta a Mario, abierta hasta que responde</td></tr>
+    <tr><td>Problemas de la plataforma («cargame el bug»)</td><td>«Es un bug» en el mensaje: va a Bugs y el estado se ve en el chat</td></tr>
+    <tr><td>Material para revisar (planificación de clases, QSS)</td><td>Adjunto + Pedido «revisar», o tarea de Leadership</td></tr>
+    <tr><td>Closer pega la captura del alumno y etiqueta a Dari</td><td>Con # queda en el caso del alumno, con sus capturas y prioridad</td></tr>
+    <tr><td>«¿Por qué tiene 6 semanas extra?» (20 mensajes)</td><td>El caso muestra cada extensión con quién y por qué</td></tr>
+    <tr><td>Alumno nuevo → «ya hablé, ya está agendada»</td><td>El avance en la tarjeta de Onboarding</td></tr>
+    <tr><td>Reporte de reactivación pegado en #estudiantes</td><td>Pestaña Reactivaciones y en la bitácora del alumno</td></tr>
+    <tr><td>«Recuerden sus reportes» / «falta cerrar el día»</td><td>Reportes de hoy: pendiente con «Recordar»</td></tr>
+    <tr><td>Resultados de llamadas de venta en #agendas</td><td>Van a Ventas (lo pidió Mario): en la tarjeta de la agenda</td></tr>
+    <tr><td>Avisos a todos (instalar la app, dar acceso a las clases)</td><td>@todos con «Visto» y quién falta</td></tr>
+  </table>
+
+  <h3>Regla: se conserva el uso y se mejora</h3>
+  <ul>
+    <li>Cada canal sigue sirviendo para lo mismo que en Discord. Lo que cambia es que el dato es la herramienta (se actualiza solo) y lo de un caso queda en su ficha.</li>
+    <li>Las llamadas del día no van al chat: el closer ya las ve en su espacio de Work.</li>
+  </ul>
+
+  <h3>Quién está a cargo</h3>
+  <ul>
+    <li>No hay «tomo yo»: en Discord casi nunca alguien se ofrecía a tomar un lead o un alumno (7 veces en 578 mensajes de #new-call) ni se lo pedía a otro (11). El responsable ya lo define el sistema: el setter y el closer de la agenda, la CES del alumno nuevo.</li>
+    <li>Lo que fallaba era confirmar el traspaso: por eso «Recibido» en Onboarding y «Pasar a…» para delegar con motivo (llega como Pedido y queda en el caso).</li>
+  </ul>
+
+  <h3>Lo que no cambia</h3>
+  <ul>
+    <li>Wins sigue siendo el lugar del festejo, con sus reacciones.</li>
+    <li>Las directas, Learnito, Bugs y el resto de Team quedan igual.</li>
+  </ul>
+</aside>
+
+<script src="../chat-cruzado/iconos.js"></script>
+<script src="datos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
