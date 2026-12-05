@@ -6422,6 +6422,49 @@ button.vrow-est:active{transform:scale(.95)}
    Una carpeta de Drive entra, cada video sale a su anuncio. Se ve el reparto
    entero antes de guardarlo: qué va a dónde, qué falta y qué no se ubicó. */
 .lk-body{overflow-y:auto;gap:var(--s4);padding-bottom:var(--s4)}
+/* ---- Presentar: el editor renombra, revisa y sube ---- */
+.pr-lista{display:flex;flex-direction:column;gap:6px}
+.pr-fila{
+  display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:var(--s3);align-items:center;
+  padding:10px var(--s3) 10px var(--s3);border-radius:14px;background:var(--mat-1);
+  box-shadow:inset 0 0 0 1px var(--separator);animation:rowIn .34s var(--spring) both;
+  transition:background .2s ease,box-shadow .2s ease;
+}
+.pr-fila--rev{grid-template-columns:30px auto minmax(0,1fr)}
+.pr-est{width:30px;height:30px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--mat-2);color:var(--fg-2);font-size:11px}
+.pr-est b{font-weight:900}
+.pr-est svg{width:14px;height:14px}
+.pr-nom{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pr-nom b{font-size:13.5px;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-nom b em{font-style:normal}
+.pr-nom b s{text-decoration:none;color:var(--fg-3);margin:0 5px}
+.pr-nom small{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-nom small svg{width:12px;height:12px;flex-shrink:0}
+.pr-copiar{
+  width:38px;height:38px;border-radius:12px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,#2BB3C4 16%,transparent);color:#2BB3C4;transition:transform .2s var(--spring),background .2s ease;
+}
+.pr-copiar svg{width:16px;height:16px}
+.pr-copiar:hover{background:color-mix(in srgb,#2BB3C4 26%,transparent);transform:scale(1.06)}
+.pr-copiar:active{transform:scale(.92)}
+.pr-tipo{opacity:0;transition:opacity .16s ease}
+.pr-fila:hover .pr-tipo,.pr-tipo:focus-visible{opacity:1}
+.pr-fila.is-copiado .pr-est{background:color-mix(in srgb,#2BB3C4 18%,transparent);color:#2BB3C4}
+.pr-fila.is-listo{background:color-mix(in srgb,#2FBF8F 8%,var(--mat-1))}
+.pr-fila.is-listo .pr-est{background:color-mix(in srgb,#2FBF8F 18%,transparent);color:#2FBF8F}
+.pr-fila.is-listo .pr-est .lk-chk{width:14px;height:14px}
+.pr-fila.is-listo .pr-copiar{background:color-mix(in srgb,#2FBF8F 14%,transparent);color:#2FBF8F}
+.pr-fila.is-falta{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warning) 55%,transparent);animation:prSacude .4s var(--spring)}
+.pr-fila.is-sin .pr-est{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
+.pr-cual{grid-column:3/5}
+.pr-combo{display:flex;gap:6px}
+.pr-combo .chip{height:24px;padding:0 8px;font-size:11.5px;gap:4px}
+.pr-combo .chip svg{width:12px;height:12px}
+.pr-ver{min-width:0}
+.pr-aviso{font-size:12px;font-weight:700;color:var(--warning)}
+@keyframes prSacude{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.pr-fila,.pr-fila.is-falta{animation:none}}
 .lk-form{display:flex;gap:var(--s2);align-items:center;flex-shrink:0}
 .lk-campo{position:relative;flex:1;min-width:0;display:flex}
 .lk-campo>svg{position:absolute;left:13px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--fg-3);pointer-events:none}
@@ -9161,18 +9204,19 @@ body.lado-open .head .pop{margin-left:auto}
   var EST_DE_CREATIVO = EST_CREATIVO.concat(['edicion', 'montaje']);
   /* ==========================================================================
      PASOS DE EDICIÓN — un recorrido aparte del estado general.
-     Mandarlo, que lo editen, revisarlo y subirlo. Subir ya es publicar: el
-     creativo pasa a Publicación. Se anota la hora en que lo mandás a editar y
-     la hora en que vuelve para revisar: de ahí sale la demora de cada editor.
+     Que lo editen, revisarlo y subirlo. Entra directo en Editar cuando se
+     sube el material de Grabación; el editor lo presenta (nombres y videos) y
+     pasa a Revisar. Subir ya es publicar: el creativo pasa a Publicación. Se
+     anota la hora en que entra a Editar y la hora en que vuelve para revisar:
+     de ahí sale la demora de cada editor.
      ========================================================================== */
   var PASOS_ED = [
-    { id: 'enviar', label: 'Enviar', icon: 'arrowRight', c: '#5B7CFF' },
     { id: 'editar', label: 'Editar', icon: 'recortar', c: '#2BB3C4' },
     { id: 'revisar', label: 'Revisar', icon: 'ojo', c: '#E0A93F' },
     { id: 'subir', label: 'Subir', icon: 'exportar', c: '#2FBF8F' }
   ];
   /* Grabación también tiene su recorrido: grabarlo y subir el material.
-     Después sigue Edición, que arranca en Enviar. */
+     Después sigue Edición, que arranca en Editar. */
   var PASOS_GR = [
     { id: 'grabar', label: 'Grabar', icon: 'camara', c: '#C2CC57' },
     { id: 'subir', label: 'Subir', icon: 'exportar', c: '#F2994A' }
@@ -9254,15 +9298,16 @@ body.lado-open .head .pop{margin-left:auto}
         return { label: 'Ya está grabado', sub: 'Falta subir el material', icon: 'check', c: '#C2CC57',
           run: function () { ponerPasoGr(c.id, 'subir'); } };
       }
-      return { label: 'Material subido', sub: 'Pasa a Edición para mandarlo', icon: 'exportar', c: '#2BB3C4',
-        run: function () { ponerPaso(c.id, 'enviar', { estado: 'edicion' }); } };
+      var edG = String(c.editor || '').trim();
+      return { label: 'Material subido', sub: edG ? 'Pasa a Editar con ' + edG : 'Pasa a Editar', icon: 'exportar', c: '#2BB3C4',
+        run: function () { ponerPaso(c.id, 'editar', { estado: 'edicion' }); } };
     }
     if (e === 'edicion') {
-      var p = pasoDe(c), ed = String(c.editor || '').trim();
-      if (p === 'enviar') return { label: ed ? 'Mandar a ' + ed : 'Mandar a editar', sub: 'Empieza a contar la demora',
-        icon: 'recortar', c: '#2BB3C4', run: function () { ponerPaso(c.id, 'editar'); } };
-      if (p === 'editar') return { label: 'Llegó la edición', sub: 'Pasa a Revisar', icon: 'ojo', c: '#E0A93F',
-        run: function () { ponerPaso(c.id, 'revisar'); } };
+      var p = pasoDe(c);
+      /* El editor presenta: nombres en Drive, cada video en su versión y a
+         Revisar. Es el único botón mientras se edita. */
+      if (p === 'editar') return { label: 'Presentar', sub: 'Nombres, videos y a Revisar', icon: 'exportar', c: '#2BB3C4',
+        run: function () { abrirPresentar(c.id); } };
       /* En anuncios, aprobar es mandarlo a producción: eso lo hace el botón
          grande de Enviar a producción, que va justo abajo. */
       if (!org) return null;
@@ -9645,7 +9690,8 @@ body.lado-open .head .pop{margin-left:auto}
     if (pasoDe(c) === paso && !mover && paso !== 'subir') return;
     /* Volver de Revisar a Editar es una corrección: antes de mandarlo se pide
        qué hay que corregir, con texto o con un Loom. */
-    if (paso === 'editar' && ['revisar', 'subir'].indexOf(pasoDe(c)) >= 0 && pasoAplica(c) && !(opts && opts.fb)) {
+    if (paso === 'editar' && estadoDe(c, false) === 'edicion' && ['revisar', 'subir'].indexOf(pasoDe(c)) >= 0 &&
+      pasoAplica(c) && !(opts && opts.fb)) {
       pedirCorreccion(cid, opts);
       return;
     }
@@ -9666,7 +9712,6 @@ body.lado-open .head .pop{margin-left:auto}
         rondas.push(nueva);
       } else if (fbR) { abierta.corr = true; abierta.fb = fbR; }
     }
-    else if (paso === 'enviar') { if (abierta) rondas.pop(); }
     else if (abierta) { abierta.fin = ahora; cerrada = abierta; }
     var patch = { edPaso: paso, edFechas: fechas, edRondas: rondas };
     if (mover && paso !== 'subir') patch.estado = opts.estado;
@@ -14264,7 +14309,15 @@ body.lado-open .head .pop{margin-left:auto}
     var v = String(txt || '').trim();
     var c = creativoById(cid);
     if (c) c.editor = v;
-    escribir(COLS.creativos, cid, { editor: v });
+    var patch = { editor: v };
+    /* Si se está editando, la vuelta abierta es del editor nuevo: su demora
+       cuenta desde que entró a Editar. */
+    var rs = c ? rondasDe(c) : [], ur = rs[rs.length - 1];
+    if (c && ur && !ur.fin && estadoDe(c, false) === 'edicion' && pasoDe(c) === 'editar' && ur.ed !== v) {
+      patch.edRondas = rs.map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; return o; });
+      patch.edRondas[patch.edRondas.length - 1].ed = v;
+    }
+    escribir(COLS.creativos, cid, patch);
     refrescar();
   }
   function menuEditor(anchor, cid) {
@@ -17007,7 +17060,7 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   function leyendaPasos() {
-    var nombres = { enviar: 'Por enviar', editar: 'Editándose', revisar: 'En revisión', subir: 'Subido' };
+    var nombres = { editar: 'Editándose', revisar: 'En revisión', subir: 'Subido' };
     return '<span class="leyenda">' + PASOS_ED.map(function (p) {
       return '<span><i style="background:' + p.c + '"></i>' + nombres[p.id] + '</span>';
     }).join('') + '</span>';
@@ -17067,7 +17120,7 @@ body.lado-open .head .pop{margin-left:auto}
     var pctTomas = totTomas ? Math.round(totHechas / totTomas * 100) : 0;
     var saldran = enGrab.reduce(function (a, c) { return a + anunciosPosibles(c); }, 0);
     var ap = avancePasos(enEdic.concat(subidos));
-    var pasosTxt = [['enviar', 'por enviar'], ['editar', 'editándose'], ['revisar', 'en revisión']].map(function (x) {
+    var pasosTxt = [['editar', 'editándose'], ['revisar', 'en revisión']].map(function (x) {
       var n = enEdic.filter(function (c) { return pasoDe(c) === x[0] || (x[0] === 'revisar' && pasoDe(c) === 'subir'); }).length;
       return n ? n + ' ' + x[1] : '';
     }).filter(Boolean).join(' · ');
@@ -17248,7 +17301,8 @@ body.lado-open .head .pop{margin-left:auto}
       var ed = String((entregada && cerrada && cerrada.ed) || c.editor || '').trim();
       if (!ed) return;
       var f = c.edFechas || {};
-      out.push({ c: c, ed: ed, k: ed.toLowerCase(), entregada: entregada, enCurso: !entregada && paso === 'editar',
+      out.push({ c: c, ed: ed, k: ed.toLowerCase(), entregada: entregada,
+        enCurso: !entregada && (paso === 'editar' || paso === 'enviar'),
         t: (cerrada && cerrada.fin) || f.revisar || f.subir || null });
     });
     return out;
@@ -25485,7 +25539,8 @@ body.lado-open .head .pop{margin-left:auto}
             { p: 'cta', c: PIEZAS.cta.c, label: 'CTA', n: piezasDe(id, 'cta').length }
           ]) + (tele ? siguienteHTML(c, ro) : '');
         })() +
-        (!ro && !conTeleprompter() && !copiando() && puedeEnviar(c) ? enviarYaHTML(c) : '') +
+        (!ro && !conTeleprompter() && !copiando() && puedeEnviar(c) &&
+          !(estadoDe(c, false) === 'edicion' && pasoDe(c) === 'editar') ? enviarYaHTML(c) : '') +
         '<section class="lado-sec lado-sec--props">' +
           propsTitulo(ro) +
           '<div class="props">' +
@@ -28077,7 +28132,7 @@ body.lado-open .head .pop{margin-left:auto}
     });
   }
   function avancePasos(cs) {
-    var n = { enviar: 0, editar: 0, revisar: 0, subir: 0 }, vistos = {}, t = 0;
+    var n = { editar: 0, revisar: 0, subir: 0 }, vistos = {}, t = 0;
     (cs || []).forEach(function (c) {
       if (!c || vistos[c.id]) return;
       vistos[c.id] = 1;
@@ -28097,7 +28152,7 @@ body.lado-open .head .pop{margin-left:auto}
   function barraPasosHTML(a, cls) {
     var orden = PASOS_ED.slice().reverse();
     var tit = orden.filter(function (p) { return a.n[p.id]; }).map(function (p) {
-      return a.n[p.id] + ' ' + ({ subir: 'subido', revisar: 'en revisión', editar: 'editándose', enviar: 'por enviar' })[p.id] +
+      return a.n[p.id] + ' ' + ({ subir: 'subido', revisar: 'en revisión', editar: 'editándose' })[p.id] +
         (a.n[p.id] > 1 && p.id === 'subir' ? 's' : '');
     }).join(' · ');
     var k = 0;
@@ -30826,7 +30881,7 @@ body.lado-open .head .pop{margin-left:auto}
      que revisar: vuelve al editor —Editar— con esas correcciones. */
   function aEditarSiTodoCorregir(cid) {
     var c = creativoById(cid);
-    if (!c || !writable() || estadoDe(c, false) !== 'edicion' || pasoDe(c) === 'editar' || pasoDe(c) === 'enviar') return false;
+    if (!c || !writable() || estadoDe(c, false) !== 'edicion' || pasoDe(c) === 'editar') return false;
     var mm = linksComboDe(c), ep = enProdDe(c);
     var quedan = combosDe(c).filter(function (k) { return !ep[k.clave] && mm[k.clave] && mm[k.clave].u; });
     if (!quedan.length) return false;
@@ -32224,7 +32279,7 @@ body.lado-open .head .pop{margin-left:auto}
   /* El cargador está a la vista: otra hoja que se abrió encima no lo deja
      volver por la espalda cuando llega la respuesta de Drive. */
   function linksVivo() {
-    return !!(S.links && peekEl && peekEl.getAttribute('aria-label') === 'Cargar links');
+    return !!(S.links && peekEl && ['Cargar links', 'Presentar'].indexOf(peekEl.getAttribute('aria-label')) >= 0);
   }
   /* Con el cargador abierto, un ⌘V con un link de carpeta la carga, esté
      donde esté el foco (menos en otro campo de texto). */
@@ -32249,7 +32304,8 @@ body.lado-open .head .pop{margin-left:auto}
     S.openCreativo = null; S.openAd = null; S.armador = null;
     S.biblio = null; S.recursos = null; S.organiza = null;
     /* Siempre arranca vacío: la carpeta de la vez anterior casi nunca es la de hoy. */
-    S.links = { url: op.url || '', solo: op.solo || null, estado: 'idle', filas: [], msg: '' };
+    S.links = { url: op.url || '', solo: op.solo || null, estado: 'idle', filas: [], msg: '',
+      pres: op.pres ? { paso: 'carpeta', asig: {} } : null };
     dibujarLinks();
     if (op.url) leerCarpeta();
   }
@@ -32276,10 +32332,12 @@ body.lado-open .head .pop{margin-left:auto}
       if (S.links !== L || L.turno !== turno || !linksVivo()) return;
       armarFilasLinks(L, archivos);
       L.estado = 'listo';
+      if (L.pres) presTrasLeer(L);
       dibujarLinks();
     }).catch(function (err) {
       if (S.links !== L || L.turno !== turno || !linksVivo()) return;
       L.estado = 'error'; L.msg = errorDrive(err);
+      if (L.pres) L.pres.verificar = false;
       dibujarLinks();
     });
   }
@@ -32359,12 +32417,17 @@ body.lado-open .head .pop{margin-left:auto}
     ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M6 12.5l4 4L18 8"/></svg>';
   /* Con qué nombre entra el video en Meta: conjunto — anuncio, con la sigla
      del editor si el creativo tiene versiones (RETENER | LU, RETENER | JO). */
-  function destinoLk(f) {
-    if (!f.c || !f.k) return '';
-    var dv = destinoVersion(f.c, f.k);
+  function destinoLk(f) { return f.c && f.k ? nombreParaVersion(f.c, f.k) : ''; }
+  /* Sin anuncio todavía, el nombre dice el hook y, si hay más de un
+     recorrido, la CTA: así dos versiones nunca se llaman igual y el
+     cargador lo vuelve a ubicar al leerlo. */
+  function nombreParaVersion(c, k) {
+    if (!c || !k) return '';
+    var dv = destinoVersion(c, k);
     if (dv) return (dv.j ? codigoConj(dv.j) + ' \u2014 ' : '') + codigoAd(dv.a);
-    var v = versionesEd(f.c);
-    return [codTxt(v ? v.raiz.nombre : f.c.nombre), siglaDeVersion(f.c), 'H' + dosCifras(f.k.h)].filter(Boolean).join(' | ');
+    var v = versionesEd(c);
+    return [codTxt(v ? v.raiz.nombre : c.nombre), siglaDeVersion(c), 'H' + dosCifras(k.h),
+      recorridosDe(c) > 1 ? 'CTA ' + k.r : ''].filter(Boolean).join(' | ');
   }
   function archLkHTML(f) {
     var dest = destinoLk(f), sg = f.c ? siglaDeVersion(f.c) : '', n = f.c && f.k ? adsDeCombo(f.c, f.k).length : 0;
@@ -32412,6 +32475,7 @@ body.lado-open .head .pop{margin-left:auto}
   function dibujarLinks() {
     var L = S.links;
     if (!L) return;
+    if (L.pres) { dibujarPresentar(L); return; }
     var act = document.activeElement;
     var enInput = !!(peekEl && act && act.id === 'lkUrl'), pos = enInput ? act.selectionStart : null;
     var leyendo = L.estado === 'leyendo', filas = L.filas || [];
@@ -32677,6 +32741,243 @@ body.lado-open .head .pop{margin-left:auto}
     cerrarPeek();
     toast(nL + (nL === 1 ? ' link repartido' : ' links repartidos') +
       (nc ? ' en ' + nc + (nc === 1 ? ' creativo' : ' creativos') : '') + '.', 'success');
+  }
+  /* ==========================================================================
+     PRESENTAR — lo que hace el editor cuando termina. Tres pasos, uno por
+     pantalla: pega la carpeta, renombra cada video con el nombre que le
+     toca (se copia con un toque) y revisa que cada versión tenga el suyo.
+     Subir carga los videos y pasa el creativo a Revisar.
+     ========================================================================== */
+  function abrirPresentar(cid) {
+    var c = creativoById(cid);
+    if (!c) return;
+    if (appDe(c) === 'organico' || !combosDe(c).length) { ponerPaso(cid, 'revisar'); return; }
+    flush();
+    var ent = String(c.entrega || '').trim();
+    abrirLinks({ solo: cid, pres: true, url: idCarpeta(ent) ? ent : '' });
+  }
+  function mismoNombre(a, b) {
+    function n(x) { return String(x || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toUpperCase(); }
+    return n(a) === n(b);
+  }
+  /* Cada archivo queda atado a su versión por su id de Drive: después de
+     renombrarlo se lo sigue reconociendo aunque el nombre cambie. */
+  function presTrasLeer(L) {
+    var P = L.pres, c = creativoById(L.solo);
+    if (!P || !c) return;
+    var por = {}, hay = {}, usadas = {};
+    combosDe(c).forEach(function (k) { por[k.clave] = k; });
+    L.filas.forEach(function (f) { hay[f.id] = 1; });
+    Object.keys(P.asig).forEach(function (id) {
+      if (!hay[id] || !por[P.asig[id]]) delete P.asig[id]; else usadas[P.asig[id]] = 1;
+    });
+    L.filas.forEach(function (f) {
+      if (!f.u || P.asig[f.id] || !f.k || !f.c || f.c.id !== c.id || usadas[f.k.clave]) return;
+      P.asig[f.id] = f.k.clave; usadas[f.k.clave] = 1;
+    });
+    if (P.paso === 'carpeta' && presFilas(L).length) P.paso = 'nombres';
+    if (P.verificar) {
+      P.verificar = false;
+      var faltan = presFilas(L).filter(function (r) { return r.k && !r.listo; }).length;
+      P.faltan = faltan;
+      if (!faltan) P.paso = 'revisar';
+    }
+  }
+  function presFilas(L) {
+    var c = creativoById(L.solo), P = L.pres, cs = combosDe(c), por = {};
+    cs.forEach(function (k, i) { k.i = i; por[k.clave] = k; });
+    return (L.filas || []).filter(function (f) { return f.u; }).map(function (f) {
+      var k = por[P.asig[f.id]] || null, nom = k ? nombreParaVersion(c, k) : '';
+      return { f: f, k: k, nom: nom, listo: !!k && mismoNombre(sinExt(f.n), nom) };
+    }).sort(function (a, b) { return (a.k ? a.k.i : 1e3) - (b.k ? b.k.i : 1e3); });
+  }
+  function presElegir(anchor, L, fid) {
+    var c = creativoById(L.solo), P = L.pres;
+    if (!c) return;
+    var dueno = {};
+    Object.keys(P.asig).forEach(function (id) { dueno[P.asig[id]] = id; });
+    var items = combosDe(c).map(function (k) {
+      var otro = dueno[k.clave] && dueno[k.clave] !== fid;
+      return { tipo: 'radio', on: P.asig[fid] === k.clave, icon: 'version', color: PIEZAS.hook.c,
+        label: etiquetaComboTxt(c, k), sub: otro ? 'Ya tiene video: se cambian' : '',
+        run: function () {
+          var antes = P.asig[fid];
+          if (dueno[k.clave] && dueno[k.clave] !== fid) {
+            if (antes) P.asig[dueno[k.clave]] = antes; else delete P.asig[dueno[k.clave]];
+          }
+          P.asig[fid] = k.clave;
+          P.faltan = null;
+          dibujarLinks();
+        } };
+    });
+    if (P.asig[fid]) items.push({ tipo: 'plano', label: 'No es de ninguna', icon: 'x',
+      run: function () { delete P.asig[fid]; dibujarLinks(); } });
+    abrirMenu(anchor, { titulo: 'Este video es', ancho: 260, forzar: true, items: items });
+  }
+  function dibujarPresentar(L) {
+    var P = L.pres, c = creativoById(L.solo);
+    if (!c) { cerrarPeek(); return; }
+    var act = document.activeElement;
+    var enInput = !!(peekEl && act && act.id === 'lkUrl'), pos = enInput ? act.selectionStart : null;
+    var leyendo = L.estado === 'leyendo', filas = presFilas(L), cs = combosDe(c);
+    var asig = filas.filter(function (r) { return r.k; }), tiene = {};
+    asig.forEach(function (r) { tiene[r.k.clave] = r; });
+    var faltan = cs.filter(function (k) { return !tiene[k.clave]; });
+    var cuerpo = '', pie = '';
+    if (P.paso === 'carpeta') {
+      cuerpo = '<form class="lk-form" id="lkForm" autocomplete="off">' +
+          '<label class="lk-campo">' + ico('enlace') +
+            '<input class="lk-in" id="lkUrl" type="url" inputmode="url" spellcheck="false" placeholder="Link de la carpeta de Drive"' +
+            ' aria-label="Link de la carpeta de Drive" value="' + esc(L.url || '') + '">' +
+            '<span class="lk-kbd">' + (ES_MAC ? '⌘V' : 'Ctrl+V') + '</span></label>' +
+          '<button type="button" class="btn btn--primary lk-pegar" data-lkpegar="1"' +
+            ' title="Pega el link que copiaste y lee la carpeta">' + ico('portapapeles') + 'Pegar</button>' +
+        '</form>' +
+        (leyendo ? '<div class="lk-cargando"><i></i><i></i><i></i><span>Leyendo la carpeta</span></div>'
+          : L.estado === 'error' ? '<div class="note note--warning">' + ico('alert') + '<span class="txt">' + esc(L.msg) + '</span></div>'
+          : L.estado === 'listo' ? '<div class="lk-vacio">' + ico('inbox') + '<span>No hay videos en esa carpeta.</span></div>'
+          : '<div class="lk-vacio">' + ico('film') + '<span>Pegá la carpeta con los videos</span></div>');
+    } else if (P.paso === 'nombres') {
+      var n = 0;
+      cuerpo = '<div class="pr-lista">' + filas.map(function (r) {
+        var d = Math.min(n++ * 40, 400), id = esc(r.f.id), copiado = !!(P.copiados && P.copiados[r.f.id]);
+        var falta = P.faltan && r.k && !r.listo;
+        if (!r.k) return '<div class="pr-fila is-sin" style="animation-delay:' + d + 'ms">' +
+            '<span class="pr-est">' + ico('alert') + '</span>' +
+            '<span class="pr-nom"><b>' + esc(sinExt(r.f.n)) + '</b><small>No supe qué versión es</small></span>' +
+            '<button type="button" class="btn btn--sm pr-cual" data-prcual="' + id + '" aria-haspopup="menu">' +
+              ico('version') + 'Elegir</button></div>';
+        return '<div class="pr-fila' + (r.listo ? ' is-listo' : copiado ? ' is-copiado' : '') + (falta ? ' is-falta' : '') +
+            '" style="animation-delay:' + d + 'ms">' +
+            '<span class="pr-est">' + (r.listo ? CHK_LK : '<b class="num">' + dosCifras(r.k.i + 1) + '</b>') + '</span>' +
+            '<span class="pr-nom"><b>' + tokensHTML(r.nom) + '</b>' +
+              (r.listo ? '' : '<small title="Cómo se llama hoy en Drive">' + ico('film') + esc(sinExt(r.f.n)) + '</small>') + '</span>' +
+            '<button type="button" class="iconbtn iconbtn--bare pr-tipo" data-prcual="' + id + '" aria-haspopup="menu"' +
+              ' title="Cambiar de versión" aria-label="Cambiar de versión">' + ico('retarget') + '</button>' +
+            '<button type="button" class="pr-copiar" data-prcopiar="' + id + '" title="Copiar el nombre"' +
+              ' aria-label="Copiar el nombre">' + ico(r.listo || copiado ? 'check' : 'copy') + '</button></div>';
+      }).join('') + '</div>' +
+        (faltan.length ? '<div class="lk-falta"><b>Sin video</b> · ' +
+          faltan.map(function (k) { return esc(etiquetaComboTxt(c, k)); }).join(', ') + '</div>' : '');
+      var todos = asig.length && asig.every(function (r) { return r.listo; });
+      pie = '<button type="button" class="btn btn--plain" data-pratras="carpeta">' + ico('arrowLeft') + 'Atrás</button>' +
+        '<span class="sp"></span>' +
+        (P.faltan ? '<span class="pr-aviso">' + P.faltan + (P.faltan === 1 ? ' sin renombrar' : ' sin renombrar') + '</span>' +
+          '<button type="button" class="btn btn--plain" data-prpaso="revisar">Seguir igual</button>' : '') +
+        (todos
+          ? '<button type="button" class="btn btn--primary" data-prpaso="revisar">' + ico('arrowRight') + 'Siguiente</button>'
+          : '<button type="button" class="btn btn--primary" data-prverificar="1"' + (leyendo || !asig.length ? ' disabled' : '') + '>' +
+              ico('check') + (leyendo ? 'Revisando…' : 'Ya los renombré') + '</button>');
+    } else {
+      cuerpo = '<div class="pr-lista">' + cs.map(function (k, i) {
+        var r = tiene[k.clave];
+        return '<div class="pr-fila pr-fila--rev' + (r ? '' : ' is-sin') + '" style="animation-delay:' + Math.min(i * 40, 400) + 'ms">' +
+          '<span class="pr-est">' + (r ? '<b class="num">' + dosCifras(i + 1) + '</b>' : ico('alert')) + '</span>' +
+          '<span class="pr-combo">' + comboHTML(c, k) + '</span>' +
+          (r ? '<a class="lk-arch pr-ver" href="' + esc(r.f.u) + '" target="_blank" rel="noopener noreferrer" title="Ver el video">' +
+                ico('play') + '<span>' + esc(sinExt(r.f.n)) + '</span></a>'
+            : '<span class="pr-nom"><small>Sin video</small></span>') + '</div>';
+      }).join('') + '</div>';
+      pie = '<button type="button" class="btn btn--plain" data-pratras="nombres">' + ico('arrowLeft') + 'Atrás</button>' +
+        '<span class="sp"></span>' +
+        '<span class="arm-cuenta"><b>' + asig.length + '</b><span>de ' + cs.length + (cs.length === 1 ? ' video' : ' videos') + '</span></span>' +
+        '<button type="button" class="btn btn--primary" data-prsubir="1"' + (asig.length ? '' : ' disabled') + '>' +
+          ico('exportar') + 'Subir</button>';
+    }
+    var html = '<div class="peek-head">' +
+        '<h2 class="peek-h">' + ico('exportar') + 'Presentar</h2>' +
+        '<span class="peek-de">«' + esc(c.nombre || 'Creativo') + '»</span>' +
+        '<span class="sp"></span>' +
+        '<button type="button" class="iconbtn iconbtn--bare" data-close="1" aria-label="Cerrar">' + ico('x') + '</button></div>' +
+      '<div class="peek-body lk-body pr-body pr-body--' + P.paso + '">' + cuerpo + '</div>' +
+      (pie ? '<div class="peek-foot">' + pie + '</div>' : '');
+    montarPeek(html, 'Presentar');
+    function each(sel, fn) { Array.prototype.forEach.call(peekEl.querySelectorAll(sel), fn); }
+    peekEl.querySelector('[data-close]').onclick = guardarYCerrar;
+    var form = peekEl.querySelector('#lkForm'), inp = peekEl.querySelector('#lkUrl');
+    if (form) {
+      form.onsubmit = function (ev) { ev.preventDefault(); leerCarpeta(); };
+      inp.oninput = function () { L.url = inp.value; inp.parentNode.classList.remove('is-pega'); };
+      inp.onfocus = function () { try { inp.select(); } catch (e) {} };
+      inp.onblur = function () { inp.parentNode.classList.remove('is-pega'); };
+      var pg = peekEl.querySelector('[data-lkpegar]');
+      if (pg) pg.onclick = function (ev) {
+        ev.preventDefault();
+        function pedirTecla() {
+          var i2 = peekEl && peekEl.querySelector('#lkUrl');
+          if (!i2 || !linksVivo()) return;
+          i2.focus(); try { i2.select(); } catch (e) {}
+          i2.parentNode.classList.add('is-pega');
+        }
+        var espera = setTimeout(pedirTecla, 700);
+        leerPortapapeles(function (t) {
+          clearTimeout(espera);
+          if (!linksVivo()) return;
+          if (t && idCarpeta(t)) { leerCarpeta(t); return; }
+          if (t) { toast('Lo que copiaste no es una carpeta de Drive.', 'warning'); return; }
+          pedirTecla();
+        });
+      };
+      if (enInput) {
+        inp.focus({ preventScroll: true });
+        try { inp.setSelectionRange(pos, pos); } catch (e) {}
+      } else if (L.estado === 'idle' && !L.url) setTimeout(function () {
+        if (inp && document.body.contains(inp)) inp.focus({ preventScroll: true });
+      }, 80);
+    }
+    each('[data-prcopiar]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var fid = b.getAttribute('data-prcopiar'), r = presFilas(L).filter(function (x) { return x.f.id === fid; })[0];
+        if (!r || !r.nom) return;
+        alPortapapeles(r.nom, function (ok) {
+          if (!ok) { toast('No se pudo copiar.', 'error'); return; }
+          if (!P.copiados) P.copiados = {};
+          P.copiados[fid] = 1;
+          dibujarLinks();
+        });
+      };
+    });
+    each('[data-prcual]', function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); presElegir(b, L, b.getAttribute('data-prcual')); };
+    });
+    each('[data-pratras]', function (b) {
+      b.onclick = function () { P.paso = b.getAttribute('data-pratras'); P.faltan = null; dibujarLinks(); };
+    });
+    each('[data-prpaso]', function (b) {
+      b.onclick = function () { P.paso = b.getAttribute('data-prpaso'); P.faltan = null; dibujarLinks(); };
+    });
+    var vf = peekEl.querySelector('[data-prverificar]');
+    if (vf) vf.onclick = function () { P.verificar = true; P.faltan = null; leerCarpeta(); };
+    var sb = peekEl.querySelector('[data-prsubir]');
+    if (sb) sb.onclick = function () { subirPresentacion(L); };
+  }
+  /* Subir: cada video a su versión (como el cargador) y el creativo a
+     Revisar. Ahí se cierra la vuelta del editor y se cuenta su demora. */
+  function subirPresentacion(L) {
+    var c = creativoById(L.solo);
+    if (!c || !writable()) return;
+    var filas = presFilas(L).filter(function (r) { return r.k; });
+    if (!filas.length) return;
+    var m = {}, viejo = linksComboDe(c);
+    for (var x in viejo) m[x] = viejo[x];
+    filas.forEach(function (r) {
+      m[r.k.clave] = { u: r.f.u, n: r.f.n, id: r.f.id };
+      adsDeCombo(c, r.k).forEach(function (a) {
+        if (String(a.link || '').trim()) escribir(COLS.ads, a.id, { link: '', linkNombre: '' });
+      });
+    });
+    var parche = { linksCombo: m };
+    if (idCarpeta(L.url) && !String(c.entrega || '').trim()) parche.entrega = L.url;
+    escribir(COLS.creativos, c.id, parche);
+    var cid = c.id, rs = rondasDe(c), ur = rs[rs.length - 1];
+    var cierra = pasoDe(c) === 'editar' && ur && ur.ini && !ur.fin;
+    S.links = null;
+    if (pasoDe(c) === 'editar') ponerPaso(cid, 'revisar');
+    abrirCreativo(cid);
+    /* Si se cerró la vuelta, ponerPaso ya avisó con la demora. */
+    if (!cierra) toast('«' + (c.nombre || 'Creativo') + '» quedó presentado: ' + filas.length +
+      (filas.length === 1 ? ' video' : ' videos') + ' para revisar.', 'success');
   }
   /* En la celda el nombre del creativo sobra: ya está en la fila. Queda lo
      que distingue a cada video, «H3 CTA2» o «Video 4». */

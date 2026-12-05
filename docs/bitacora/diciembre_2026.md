@@ -381,3 +381,8 @@
 
 ### 05/12/2026 · Corte de Discord (ADR-W367)
 - `DISCORD_APAGADO=1` apaga Discord entero: los avisos y los reportes de setter, closer y triage salen solo al chat de la Academia. Antes, sin Discord, los reportes no se mandaban a ningún lado ([envio.py](../../app/services/discord_avisos/envio.py)).
+
+### 05/12/2026 · Marketing › Edición: un solo botón y «Presentar» (ADR-W368)
+- Edición ya no tiene el paso «Enviar»: «Material subido» en Grabación lo deja directo en Editar con su editor ([pagina.html](../../app/marketing_app/pagina.html)).
+- En Editar hay un solo botón, «Presentar»: carpeta de Drive → copiar el nombre de cada video y renombrarlo → revisar cada versión → «Subir», que carga los videos y lo pasa a Revisar. En Revisar queda solo «Enviar a producción».
+- Cambiar el editor mientras se edita le pasa la vuelta abierta al nuevo, para que su demora cuente bien. El nombre de una versión sin anuncio suma «CTA n» cuando hay más de un recorrido.
