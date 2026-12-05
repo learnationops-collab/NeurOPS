@@ -3279,3 +3279,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Discord Ventas convive hasta el lunes 07/12 a la noche**; después se corta como Fulfillment y Desarrollo.
 - **Qué se pierde (nombrado):** Learnito al costado del chat y su conversación en la lista (Learnito sigue en su ventana y con @Learnito dentro del chat). La letra «W» de conectado solo aparece por la presencia de cada minuto. Una mención hecha en el chat avisa en la Academia, no en la campanita de Work. «Hacer tarea en Leadership» desde un mensaje no abre nada dentro de Work.
 - **Consecuencias:** sin migraciones ni variables nuevas. Modelo vivo: `docs/MODELO/CHAT.md`.
+
+## ADR-W374 · Menciones y directas del chat en la campanita, y tareas de Leadership desde un mensaje
+
+- **Fecha:** 2026-12-05 · **Subsistema:** chat del equipo (`app/api/external/academy_chat.py`, `avisos_service` `chat_directa`, `ventanas/chats/ChatsPanel.jsx`, Leadership rápido). Academia: ADR-280. Sigue a ADR-W373. Pedido de Santiago: «vamos con los avisos y lo de Leadership».
+- **Contexto:** con Chats, el chat es el de la Academia y sus avisos quedaban en la campana de allá. «Hacer tarea en Leadership» de un mensaje no hacía nada dentro de Work.
+- **Decisión:**
+  - **`POST /api/external/academy/chat/avisos`** (token de la Academia): recibe las menciones y directas juntas y crea avisos `chat_mencion` («X te etiquetó en Canal») y `chat_directa` («X te escribió»). Las directas de una conversación se juntan en un aviso sin leer que suma la cuenta y sube arriba. Quien no tiene cuenta activa en Work se ignora. Cada uno se puede apagar en Configuración › Notificaciones.
+  - **Tocar el aviso** abre Chats en esa conversación (`payload.canal` → `abrirChats(canal)`, que pide una entrada nueva a ese canal).
+  - **Leadership:** el chat avisa con `postMessage` (solo se acepta del origen de la Academia) y se abre Leadership rápido en «Definir» con el texto del mensaje.
+- **Qué se pierde (nombrado):** quien usa también la Academia recibe el aviso en las dos campanas. Un mensaje común de un canal (sin mención) no avisa en Work, aunque en la Academia suene.
+- **Consecuencias:** sin migraciones. Modelo vivo: `docs/MODELO/CHAT.md`.

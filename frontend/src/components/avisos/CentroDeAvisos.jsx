@@ -88,10 +88,10 @@ const CentroDeAvisos = () => {
             setAvisos((lista) => lista && lista.map((a) => (a.id === aviso.id ? { ...a, leido: true } : a)));
             api.post(`/avisos/${aviso.id}/leido`).then(contar).catch(() => {});
         }
-        // Una etiqueta del chat del equipo (ADR-W174): abre la sección Chats (ADR-W373).
+        // Una mención o directa del chat del equipo (ADR-W374): abre Chats en esa conversación.
         if (aviso.origen === 'chat') {
             setAbierto(false);
-            abrirChats();
+            abrirChats(aviso.payload?.canal);
             return;
         }
         if (aviso.person_uuid || (PEDIDOS.includes(aviso.tipo) && aviso.origen_id)) {

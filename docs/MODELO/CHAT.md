@@ -12,7 +12,9 @@
 | Abierta, canal y lo no leído | `ventanas/chats/chats.js` (`abrirChats`, `cerrarChats`, `useChats`, `useSinLeerChat`) |
 | Chats en el dock de todos los espacios | `pages/comercial/components/DockSecciones.jsx` la suma sola, con su número; elegirla abre el panel, elegir otra lo cierra |
 | Conectado en Work y el número | `ventanas/chats/usePresencia.js` (una vez por minuto: `conectados` y `bandeja`, cuyo `senal` es el número) |
-| Otros que abren Chats | Mensajes de la tarjeta de sesión (`TarjetaSesion.jsx`), las etiquetas en la campanita (`CentroDeAvisos.jsx`) |
+| Otros que abren Chats | Mensajes de la tarjeta de sesión (`TarjetaSesion.jsx`), los avisos del chat en la campanita (`CentroDeAvisos.jsx`, en su conversación) |
+| Menciones y directas en la campanita (ADR-W374) | `app/api/external/academy_chat.py` (`POST /api/external/academy/chat/avisos`, lo manda la Academia: `Chat\WorkAvisos`); tipos `chat_mencion` y `chat_directa` |
+| Tarea de Leadership desde un mensaje | `ChatsPanel.jsx` (`postMessage` de la Academia) → Leadership rápido en «Definir» (`LeadershipVentana.jsx`, `item.definir`) |
 | API de antes (canal, enviar, reacción, personas, conectados, bandeja) | `app/api/chat.py`: sigue para la presencia y los avisos de etiquetas |
 
 ## Reglas
@@ -28,4 +30,4 @@ Los avisos que Work manda a Discord llegan también al chat de la Academia como 
 
 ## Pendientes
 
-Corte de Discord Ventas el lunes 07/12 a la noche. Aviso en Work (campanita) de una mención o directa del chat; «Hacer tarea en Leadership» desde un mensaje dentro de Work.
+Corte de Discord Ventas el lunes 07/12 a la noche.

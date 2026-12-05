@@ -32,6 +32,7 @@ TIPOS = {
     'closer_sin_resolver': {'rotulo': 'Agenda con un closer que no existe', 'canales': ['centro'],
                             'obligatorio': False},
     'chat_mencion': {'rotulo': 'Te etiquetaron en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
+    'chat_directa': {'rotulo': 'Te escribieron directo en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
     'pedido_actualizacion': {'rotulo': 'Te piden una actualización', 'canales': ['centro'], 'obligatorio': True},
     'respuesta_actualizacion': {'rotulo': 'Respondieron tu pedido de actualización', 'canales': ['centro'],
                                 'obligatorio': True},

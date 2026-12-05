@@ -33,6 +33,12 @@ export default function LeadershipVentana({ item }) {
     const [texto, setTexto] = useState('');
     const [vista, setVista] = useState(null);           // { modo, ruta, base } = el formulario abierto
     const [entrega, setEntrega] = useState(null);       // { fila, id, pide } = la tarea que pide entrega
+    // Un mensaje del chat que se hace tarea (ADR-W374): abre «Definir» con su texto, una vez por pedido.
+    const [definido, setDefinido] = useState(null);
+    if (item?.definirId && item.definirId !== definido) {
+        setDefinido(item.definirId);
+        setVista({ modo: 'nuevo', ruta: '/crear', base: { titulo: item.definir } });
+    }
 
     useEffect(() => { if (activa) cargarOpciones(); }, [activa, cargarOpciones]);
 

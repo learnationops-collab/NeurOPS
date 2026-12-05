@@ -6,8 +6,24 @@ import { useLocation } from 'react-router-dom';
 import { MessagesSquare, RotateCw } from 'lucide-react';
 import api from '../../services/api';
 import { Button, EmptyState, SkeletonPanel } from '../../components/standard';
+import { abrirVentana } from '../ventanasStore';
 import { cerrarChats, useChats } from './chats';
 import './chats.css';
+
+const ACADEMIA = 'https://academy.thelearnation.com';
+
+// «Hacer tarea en Leadership» de un mensaje (ADR-W374): el chat de la Academia lo avisa con postMessage y se abre
+// Leadership rápido de Work con el texto en «Definir».
+function useTareaDesdeElChat() {
+    useEffect(() => {
+        const recibir = (e) => {
+            if (e.origin !== ACADEMIA || e.data?.tipo !== 'leadership-desde-mensaje' || !e.data.texto) return;
+            abrirVentana('leadership', { definir: String(e.data.texto).slice(0, 300), definirId: Date.now() });
+        };
+        window.addEventListener('message', recibir);
+        return () => window.removeEventListener('message', recibir);
+    }, []);
+}
 
 function useEntrada(montado, canal) {
     const [entrada, setEntrada] = useState({ url: null, error: null });
@@ -24,6 +40,7 @@ function useEntrada(montado, canal) {
 export default function ChatsPanel() {
     const { abierto, montado, canal } = useChats();
     const { url, error, pedir } = useEntrada(montado, canal);
+    useTareaDesdeElChat();
     // Navegar a otra pantalla (no una sección del mismo dock, que cierra DockSecciones) también la cierra.
     const { pathname } = useLocation();
     const ruta = useRef(pathname);

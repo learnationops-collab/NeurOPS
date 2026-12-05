@@ -419,3 +419,7 @@
 - Transferir: el setter se puede asignar a sí mismo un chat sin asignar o de otro. #42.
 - La ventana de «Iniciar flujo» ya no queda encerrada en la tarjeta del lead con botones encima (animaciones con `backwards`). #31 y #35.
 - Reporte del día: «-», «nada» o «ninguna» en la traba de la plataforma no crean un reporte de bug. #37–#40.
+
+### 05/12/2026 · El chat avisa en la campanita y hace tareas de Leadership (ADR-W374)
+- Si te etiquetan (por tu nombre, @todos o @Área) o te escriben directo en el chat, te llega a la campanita de Work; las directas de una misma conversación se juntan en un aviso. Tocarlo abre Chats en esa conversación ([academy_chat.py](../../app/api/external/academy_chat.py)).
+- «Hacer tarea en Leadership» de un mensaje abre Leadership rápido de Work con el texto, listo para definir.

@@ -1,0 +1,77 @@
+"""Las menciones y directas del chat del equipo, en la campanita de Work (ADR-W374, Academia ADR-280).
+
+El chat vive en la Academia y en Work se usa desde la sección Chats (ADR-W373). La Academia manda acá, juntos y después
+de responder, los avisos de quien fue etiquetado (por su nombre, @todos o @Área) o recibió una directa. Quien no tiene
+cuenta activa en Work se ignora. Las directas de una misma conversación se juntan en un aviso sin leer: el último mensaje
+reemplaza al anterior y suma la cuenta.
+"""
+import logging
+from datetime import datetime
+
+from flask import jsonify, request
+
+from app import db
+from app.api.external import bp
+from app.decorators import require_academy_token
+from app.models import User
+from app.models.crm import Notification
+from app.services import avisos_service
+
+logger = logging.getLogger(__name__)
+
+TOPE = 200
+TIPOS = {'mencion': 'chat_mencion', 'directa': 'chat_directa'}
+
+
+def _sin_leer_de(usuario_id, tipo, canal_id):
+    """El aviso sin leer de esa conversación para esa persona, si hay."""
+    recientes = (Notification.query.filter_by(tipo=tipo, target_type='user', origen='chat', origen_id=canal_id)
+                 .order_by(Notification.id.desc()).limit(50).all())
+    aviso = next((x for x in recientes if str(x.target) == str(usuario_id)), None)
+    return aviso if aviso and usuario_id not in (aviso.leido_por or []) else None
+
+
+def _avisar(usuario, a):
+    tipo = TIPOS[a['tipo']]
+    canal_id = int(a['canal_id']) if str(a.get('canal_id') or '').isdigit() else None
+    quien = str(a.get('quien') or 'Alguien')[:60]
+    texto = str(a.get('texto') or '')[:300]
+    payload = {'abrir': 'chat', 'canal': canal_id}
+    if tipo == 'chat_directa':
+        previo = canal_id and _sin_leer_de(usuario.id, tipo, canal_id)
+        if previo:
+            n = int((previo.payload or {}).get('cuenta') or 1) + 1
+            previo.asunto = f'{quien} te escribió ({n} mensajes)'[:100]
+            previo.descripcion = texto
+            previo.payload = {**payload, 'cuenta': n}
+            previo.created_at = datetime.utcnow()
+            return
+        asunto = f'{quien} te escribió'
+    else:
+        asunto = f"{quien} te etiquetó en {str(a.get('canal') or 'el chat')[:40]}"
+    avisos_service.avisar(tipo, 'user', usuario.id, asunto[:100], texto, origen='chat', origen_id=canal_id,
+                          payload=payload)
+
+
+@bp.route('/chat/avisos', methods=['POST'])
+@require_academy_token
+def chat_avisos():
+    """{avisos: [{email, tipo: mencion|directa, quien, canal_id, canal, texto}]} → {creados}."""
+    avisos = [a for a in ((request.get_json(silent=True) or {}).get('avisos') or [])[:TOPE]
+              if isinstance(a, dict) and a.get('tipo') in TIPOS and a.get('email')]
+    correos = {str(a['email']).strip().lower() for a in avisos}
+    usuarios = {u.email.lower(): u for u in User.query.filter(db.func.lower(User.email).in_(correos),
+                                                               User.is_active.is_(True)).all()} if correos else {}
+    creados = 0
+    for a in avisos:
+        usuario = usuarios.get(str(a['email']).strip().lower())
+        if usuario:
+            _avisar(usuario, a)
+            creados += 1
+    try:
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f'chat avisos: {e}')
+        return jsonify({'error': 'No se pudieron guardar los avisos'}), 500
+    return jsonify({'creados': creados})
