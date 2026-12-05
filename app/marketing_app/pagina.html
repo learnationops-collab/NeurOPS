@@ -17932,15 +17932,20 @@ body.lado-open .head .pop{margin-left:auto}
      lo reconocido de afuera); cuando llega el estado de Meta, queda lo que no
      está activo (ver mxEstadoCalc). */
   var MX_PUBLICADOS = ['testeo', 'escalado', 'apagado'];
+  /* Estados de Meta (effective_status): corre o está apagado. */
+  var EST_META_ON = ['ACTIVE', 'IN_PROCESS', 'PENDING_REVIEW', 'PREAPPROVED', 'WITH_ISSUES', 'PENDING_BILLING_INFO'];
+  var EST_META_OFF = ['PAUSED', 'ADSET_PAUSED', 'CAMPAIGN_PAUSED', 'CAMPAIGN_GROUP_PAUSED', 'ARCHIVED', 'DELETED', 'DISAPPROVED'];
   function mxAds() {
     var tab = tabActual().id;
     var loc = tab === 'apagado'
       ? S.ads.filter(function (a) { return esAnuncio(a) && a.metaId && MX_PUBLICADOS.indexOf(estadoDe(a, true)) >= 0; })
       : adsVisibles().filter(function (a) { return esAnuncio(a) && a.metaId; });
-    if ((tab !== 'testeo' && tab !== 'apagado') || !MX.ext || !MX.ext.lista) return loc;
+    /* Lo creado fuera de la app entra sólo en Testeo y sólo si corre: Apagado
+       es únicamente lo que se publicó desde acá (05/12/2026). */
+    if (tab !== 'testeo' || !MX.ext || !MX.ext.lista) return loc;
     var tiene = {};
     S.ads.forEach(function (a) { if (a.metaId) tiene[String(a.metaId)] = 1; });
-    return loc.concat(MX.ext.lista.filter(function (x) { return !tiene[x.metaId]; }));
+    return loc.concat(MX.ext.lista.filter(function (x) { return !tiene[x.metaId] && EST_META_OFF.indexOf(x.metaEstado || '') < 0; }));
   }
   /* --- Lo que se creó fuera de la app (01/12/2026) ----------------------------
      Campañas armadas por consola o en el Administrador con los mismos
@@ -17969,7 +17974,8 @@ body.lado-open .head .pop{margin-left:auto}
         if (mc && ctas[+mc[1] - 1]) cs.push(ctas[+mc[1] - 1].id);
       });
       out.push({ id: 'meta:' + x.id, metaId: String(x.id), externo: true, creativoId: c.id, hookId: h ? h.id : null,
-        ctaIds: cs, ctaId: cs[0] || null, criterios: {}, codigoMeta: String(x.name), creado: String(x.created_time || '') });
+        ctaIds: cs, ctaId: cs[0] || null, criterios: {}, codigoMeta: String(x.name), creado: String(x.created_time || ''),
+        metaEstado: String(x.effective_status || '').toUpperCase() });
     });
     return out;
   }
@@ -22011,9 +22017,13 @@ body.lado-open .head .pop{margin-left:auto}
       st.prog = { hecho: hechas, total: ts.length };
       for (var i = 0; i < ts.length; i++) if (!pubHecha(ts[i])) { t = ts[i]; break; }
       if (!t && st.autoPublicar) {
-        st.corriendo = false; st.paso = 'listo'; st.autoPublicar = false; pubLog('ok', 'Creado en Meta', 'Publicando…'); dibujarPublicar();
-        var cola = pubSel().filter(function (x) { var c = valorDe('campana', x.camp.id) || {}; return c.metaId && !c.metaActiva; }).map(function (x) { return x.camp.id; });
-        (function sigueAct(i) { if (i >= cola.length || pub !== st) return; pubActivar(cola[i], true).then(function () { sigueAct(i + 1); }); })(0);
+        st.corriendo = false; st.paso = 'listo'; st.autoPublicar = false; pubLog('ok', 'Todo está en Meta', 'Ahora lo enciendo'); dibujarPublicar();
+        var cola = pubSel();
+        (function sigueAct(i) {
+          if (i >= cola.length || pub !== st) return;
+          var c = valorDe('campana', cola[i].camp.id) || {};
+          (c.metaId && !c.metaActiva ? pubActivar(cola[i].camp.id, true) : pubEncender(cola[i])).then(function () { sigueAct(i + 1); });
+        })(0);
         return Promise.resolve();
       }
       if (!t) { st.corriendo = false; st.paso = 'listo'; pubLog('ok', 'Borradores listos', ''); dibujarPublicar();
@@ -22380,6 +22390,60 @@ body.lado-open .head .pop{margin-left:auto}
     pub.err = null;
     pubCrear();
   }
+  /* La campaña ya estaba en vivo (por ejemplo, un conjunto nuevo dentro de
+     una campaña que ya corre). Publicar lee en Meta la campaña, los conjuntos
+     y los anuncios elegidos y enciende, de arriba hacia abajo, lo que esté
+     pausado. Si no hay nada pausado, lo dice: nunca se queda esperando. */
+  function pubEncender(x) {
+    var camp = valorDe('campana', x.camp.id) || x.camp, label = x.camp.label, nom = {};
+    var ids = { campaign: [], ad_set: [], ad: [] };
+    if (camp.metaId) ids.campaign.push(String(camp.metaId));
+    x.conjs.forEach(function (y) {
+      var jm = (valorDe('conjunto', y.j.id) || {}).metaId;
+      if (jm) { ids.ad_set.push(String(jm)); nom[jm] = partesNombre(y.j.label).kw; }
+      y.ads.forEach(function (a) { var am = (adById(a.id) || a).metaId; if (am) { ids.ad.push(String(am)); nom[am] = codigoAd(a); } });
+    });
+    var NIVEL = { campaign: 'campaign', ad_set: 'adset', ad: 'ad' }, prendidos = 0, fallas = 0;
+    pub.activando = x.camp.id; dibujarPublicar();
+    function leer(t) {
+      if (!ids[t].length) return Promise.resolve([]);
+      return metaCall('ads_get_ad_entities', { level: NIVEL[t], object_ids: ids[t], fields: ['id', 'name', 'status', 'effective_status'],
+        reporting_purpose: ['entity_lookup'], include_additional_context: false }).then(function (pl) {
+        return metaLista(pl, function (e) { return e && typeof e === 'object' && e.id != null; });
+      });
+    }
+    function encender(t) {
+      return leer(t).then(function (ents) {
+        return ents.filter(function (e) { return String(e.status || '').toUpperCase() === 'PAUSED'; }).reduce(function (pr, e) {
+          return pr.then(function () {
+            return metaCall('ads_activate_entity', { entity_id: String(e.id), entity_type: t }).then(function () {
+              prendidos++; pubLog('ok', 'Encendido en Meta', e.name || nom[e.id] || e.id);
+            }, function (err) { fallas++; pubLog('err', 'No se pudo encender ' + (e.name || nom[e.id] || e.id), errorMeta(err)); });
+          });
+        }, Promise.resolve());
+      });
+    }
+    return encender('campaign').then(function () { return encender('ad_set'); }).then(function () { return encender('ad'); }).then(function () {
+      pub.activando = null;
+      x.conjs.forEach(function (y) { y.ads.forEach(function (a) {
+        var a2 = adById(a.id) || a;
+        if (a2.metaId && estadoDe(a2, true) === 'montaje') escribir(COLS.ads, a.id, { estado: 'testeo' });
+      }); });
+      refrescar(); dibujarPublicar();
+      if (fallas) { pubClaude('Quise encender «' + label + '» en Meta y ' + fallas + ' cosas fallaron (están en el registro). Explicame en dos líneas qué pasó y qué hago.', true); return; }
+      if (prendidos) {
+        pubDecir('«' + label + '» ya estaba en Meta: encendí ' + prendidos + (prendidos === 1 ? ' cosa que estaba pausada' : ' cosas que estaban pausadas') + '. Ahora confirmo que cada anuncio esté bien…');
+        confirmarPublicada(x.camp.id, 0);
+      } else {
+        pubLog('ok', 'Ya estaba en vivo', label);
+        pubDecir('«' + label + '» ya está en vivo en Meta y no había nada pausado: no hizo falta tocar nada.');
+      }
+    }, function (err) {
+      pub.activando = null;
+      pubLog('err', 'No pude leer «' + label + '» en Meta', errorMeta(err));
+      dibujarPublicar();
+    });
+  }
   function pubActivar(campId, yaConfirmado) {
     var camp = valorDe('campana', campId);
     if (!camp || !camp.metaId) return Promise.resolve();
@@ -22579,7 +22643,13 @@ body.lado-open .head .pop{margin-left:auto}
     var m = metaCfg();
     if (!(m.cuenta || {}).id) return;
     var camps = campanas().filter(function (c) { return c.metaId && !c.metaActiva; });
-    if (!camps.length) return;
+    if (!camps.length) {
+      metaSyncVa = true; metaSyncAt = Date.now();
+      if (!metaSyncConv) metaSyncConv = idAzar();
+      usarMcp().then(function (mcp) { if (mcp) return syncEstadosAds(mcp, m); })
+        .catch(function () {}).then(function () { metaSyncVa = false; });
+      return;
+    }
     metaSyncVa = true; metaSyncAt = Date.now();
     if (!metaSyncConv) metaSyncConv = idAzar();
     var mcp0 = null;
@@ -22617,7 +22687,51 @@ body.lado-open .head .pop{margin-left:auto}
       return noVistas.reduce(function (pr, camp) {
         return pr.then(function () { return syncBorrada(mcp0, m, camp); });
       }, Promise.resolve());
-    }).catch(function () { /* sin conexión con Meta: se reintenta la próxima vez */ }).then(function () { metaSyncVa = false; });
+    }).then(function () { return syncEstadosAds(mcp0, m); })
+      .catch(function () { /* sin conexión con Meta: se reintenta la próxima vez */ }).then(function () { metaSyncVa = false; });
+  }
+  /* El estado de cada anuncio sigue a Meta (05/12/2026). Lo publicado desde la
+     app que corre va a Testeo (Escalado se respeta); lo que se apagó en Meta
+     —el anuncio, su conjunto o su campaña— va a Apagado. Lo que todavía es
+     borrador no aparece publicado y no se toca. */
+  function syncEstadosAds(mcp, m) {
+    var porId = {};
+    S.ads.forEach(function (a) {
+      if (!esAnuncio(a) || !a.metaId || a.externo) return;
+      if (['montaje', 'testeo', 'escalado', 'apagado'].indexOf(estadoDe(a, true)) < 0) return;
+      (porId[String(a.metaId)] = porId[String(a.metaId)] || []).push(a);
+    });
+    var ids = Object.keys(porId), tandas = [], aTesteo = 0, aApagado = 0;
+    if (!ids.length) return Promise.resolve();
+    for (var i = 0; i < ids.length; i += 100) tandas.push(ids.slice(i, i + 100));
+    return tandas.reduce(function (pr, t) {
+      return pr.then(function () {
+        return mcp.callTool(META_SRV, 'ads_get_ad_entities', {
+          ad_account_id: m.cuenta.id, level: 'ad', object_ids: t, fields: ['id', 'status', 'effective_status'],
+          reporting_purpose: ['entity_lookup'], include_additional_context: false,
+          client_conversation_id: metaSyncConv, advertiser_job: 'report_measure_or_look_up'
+        }, { cache: false }).then(function (res) {
+          var pl = metaDesarmar(res && res.payload);
+          if (pl && typeof pl === 'object' && pl.client_conversation_id) metaSyncConv = String(pl.client_conversation_id);
+          metaLista(pl, function (e) { return e && typeof e === 'object' && e.id != null && 'effective_status' in e; }).forEach(function (e) {
+            var ef = String(e.effective_status || '').toUpperCase();
+            (porId[String(e.id)] || []).forEach(function (a) {
+              var est = estadoDe(a, true), nuevo = null;
+              if (EST_META_OFF.indexOf(ef) >= 0 && est !== 'apagado') nuevo = 'apagado';
+              else if (EST_META_ON.indexOf(ef) >= 0 && (est === 'montaje' || est === 'apagado')) nuevo = 'testeo';
+              if (!nuevo) return;
+              escribir(COLS.ads, a.id, { estado: nuevo });
+              if (nuevo === 'apagado') aApagado++; else aTesteo++;
+            });
+          });
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      if (!aTesteo && !aApagado) return;
+      refrescar();
+      toast([aTesteo ? aTesteo + (aTesteo === 1 ? ' anuncio pasa' : ' anuncios pasan') + ' a Testeo' : '',
+        aApagado ? aApagado + (aApagado === 1 ? ' anuncio pasa' : ' anuncios pasan') + ' a Apagado' : ''].filter(Boolean).join(' y ') + ', como está en Meta.', 'info');
+    });
   }
   /* Una campaña que no aparece publicada puede seguir en borrador. Sólo si
      tampoco está en el borrador (y Meta contestó bien) se da por borrada. */
@@ -22884,7 +22998,7 @@ body.lado-open .head .pop{margin-left:auto}
         return '<button type="button" class="pb-camp' + (on ? ' is-on' : '') + '" data-pbsel="' + esc(x.camp.id) + '" aria-pressed="' + on + '" style="--d:' + (i * 50) + 'ms">' +
           '<span class="pb-casilla">' + ico('check') + '</span>' +
           '<span class="pb-camp-tx"><b>' + esc(x.camp.label) + '</b><small>' + esc(codigoCamp(x.camp, adsDeCampana(x.camp.id))) + '</small></span>' +
-          (hecha ? '<em class="pb-tag">' + (x.hechos >= x.n ? 'Ya en borrador' : 'A medias: ' + x.hechos + ' de ' + x.n) + '</em>' : '') +
+          (hecha ? '<em class="pb-tag">' + (x.hechos >= x.n ? (x.camp.metaActiva ? 'Ya en Meta' : 'Ya en borrador') : 'A medias: ' + x.hechos + ' de ' + x.n) + '</em>' : '') +
           '<span class="pb-num"><b>' + x.conjs.length + '</b> conj.</span><span class="pb-num"><b>' + x.n + '</b> anuncios</span>' +
           '<span class="pb-num pb-num--usd"><b>' + esc(fmtUsd(x.total)) + '</b> /día</span></button>';
       }).join('') + '</div>' + (function () {
@@ -22926,7 +23040,7 @@ body.lado-open .head .pop{margin-left:auto}
       var pg = pub.prog || { hecho: 0, total: 0 }, pct = pg.total ? Math.round(pg.hecho / pg.total * 100) : 0;
       var listo = pub.paso === 'listo';
       cuerpo = '<div class="pb-avance' + (listo ? ' is-listo' : pub.err ? ' is-err' : '') + '" style="--p:' + pct + '%">' +
-          '<div class="pb-avance-t"><b class="num">' + pct + '%</b><span>' + (listo ? 'Todo en borrador' : pub.err ? 'Frenado: hay que resolver un error' : 'Creando · ' + esc(pub.ahora || '')) + '</span>' +
+          '<div class="pb-avance-t"><b class="num">' + pct + '%</b><span>' + (listo ? (sel.every(function (x) { return (valorDe('campana', x.camp.id) || x.camp).metaActiva; }) ? 'Todo en Meta' : 'Todo en borrador') : pub.err ? 'Frenado: hay que resolver un error' : 'Creando · ' + esc(pub.ahora || '')) + '</span>' +
             '<em class="num">' + pg.hecho + ' de ' + pg.total + '</em></div><span class="pb-barra"><i></i></span></div>' +
         (pub.err ? '<div class="pb-error">' + ico('alert') + '<span><b>' + esc(pub.err.t ? pub.err.t.nom : 'Videos') + '</b><small>' + esc(pub.err.msg) + '</small></span></div>' : '') +
         (listo && sel.some(function (x) { var c = valorDe('campana', x.camp.id) || x.camp; return c.metaId && !c.metaActiva; }) ?
@@ -22937,7 +23051,7 @@ body.lado-open .head .pop{margin-left:auto}
             return '<div class="pb-camp pb-camp--fin"><span class="pb-camp-tx"><b>' + esc(x.camp.label) + '</b><small>' + x.conjs.length + ' conjuntos · ' + x.n + ' anuncios · ' + esc(fmtUsd(x.total)) + ' por día</small></span>' +
               (c.metaId ? '<button type="button" class="btn btn--quiet btn--sm pb-cor-bt" data-pbcor="' + esc(x.camp.id) + '">' + ico('pen') + 'Corregir</button>' : '') +
               '<a class="btn btn--quiet btn--sm" target="_blank" rel="noopener noreferrer" href="https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=' + esc(cuenta) + '">' + ico('expand') + 'Ver en Meta</a>' +
-              (act ? '<em class="pb-tag pb-tag--ok">Activada</em>'
+              (pub.activando === x.camp.id ? '<em class="pb-tag">Encendiendo…</em>' : act ? '<em class="pb-tag pb-tag--ok">Activada</em>'
                 : '<button type="button" class="btn vc-ok btn--sm" data-pbactivar="' + esc(x.camp.id) + '"' + (pub.activando ? ' disabled' : '') + '>' +
                   (pub.activando === x.camp.id ? 'Publicando…' : 'Publicar') + '</button>') + '</div>';
           }).join('') + '</div>' : '') +
@@ -33784,4 +33898,72 @@ body.lado-open .head .pop{margin-left:auto}
 })();
 </script>
 
+<script>
+/* Una sola vez: trae lo de Learnation Work (copies, anuncios, campañas) a la base del artifact. */
+(function () {
+  'use strict';
+  var STAMP = '20261203160228', COLS = ['creativos', 'piezas', 'ads', 'criterios', 'historia'];
+  if (!window.claude || !window.claude.use) return;
+  var caja = null;
+  function aviso(t, fin) {
+    if (!caja) {
+      caja = document.createElement('div');
+      caja.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border-radius:12px;' +
+        'background:rgba(9,13,40,.96);color:#fff;font:600 13px Montserrat,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12)';
+      document.body.appendChild(caja);
+    }
+    caja.textContent = t;
+    if (fin) setTimeout(function () { if (caja) { caja.remove(); caja = null; } }, 6000);
+  }
+  function estable(v) {
+    if (Array.isArray(v)) return '[' + v.map(estable).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + estable(v[k]); }).join(',') + '}';
+    return JSON.stringify(v);
+  }
+  function espera(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function conReintento(fn, n) {
+    return fn().catch(function (e) { if (n <= 0) throw e; return espera(1500).then(function () { return conReintento(fn, n - 1); }); });
+  }
+  Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
+    var db = r[0], u = r[1];
+    if (!db) return;
+    return Promise.resolve(u && u.can ? u.can('data.write') : true).then(function (can) {
+      if (can === false) return;
+      return db.doc('sync/work').get().then(function (d) {
+        var b = d && d.data ? d.data() : null;
+        if (b && b.stamp === STAMP) return;
+        aviso('Trayendo lo de Work…');
+        return fetch('work_datos.json').then(function (res) {
+          if (!res.ok) throw new Error('sin archivo');
+          return res.json();
+        }).then(function (datos) {
+          var tareas = [];
+          return COLS.reduce(function (pr, c) {
+            return pr.then(function () { return db.collection(c).get(); }).then(function (snap) {
+              var quiero = (datos.cols || {})[c] || {}, hay = {};
+              snap.docs.forEach(function (x) { hay[x.id] = x.data() || {}; });
+              Object.keys(hay).forEach(function (id) { if (!(id in quiero)) tareas.push({ p: c + '/' + id, del: true }); });
+              Object.keys(quiero).forEach(function (id) {
+                if (!(id in hay) || estable(hay[id]) !== estable(quiero[id])) tareas.push({ p: c + '/' + id, d: quiero[id] });
+              });
+            });
+          }, Promise.resolve()).then(function () {
+            var hecho = 0;
+            return tareas.reduce(function (pr, t) {
+              return pr.then(function () {
+                return conReintento(function () { return Promise.resolve(t.del ? db.doc(t.p).delete() : db.doc(t.p).set(t.d)); }, 3);
+              }).then(function () {
+                hecho++;
+                if (hecho % 10 === 0 || hecho === tareas.length) aviso('Actualizando desde Work · ' + hecho + ' de ' + tareas.length);
+              });
+            }, Promise.resolve()).then(function () {
+              return db.doc('sync/work').set({ stamp: STAMP, cambios: tareas.length, en: new Date().toISOString() });
+            }).then(function () { aviso('Listo: quedó igual que Work (' + tareas.length + ' cambios).', true); });
+          });
+        });
+      });
+    });
+  }).catch(function (e) { aviso('No se pudo traer lo de Work: ' + ((e && e.message) || e), true); });
+})();
+</script>
 </body></html>

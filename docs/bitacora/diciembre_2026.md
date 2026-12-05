@@ -386,3 +386,4 @@
 - Edición ya no tiene el paso «Enviar»: «Material subido» en Grabación lo deja directo en Editar con su editor ([pagina.html](../../app/marketing_app/pagina.html)).
 - En Editar hay un solo botón, «Presentar»: carpeta de Drive → copiar el nombre de cada video y renombrarlo → revisar cada versión → «Subir», que carga los videos y lo pasa a Revisar. En Revisar queda solo «Enviar a producción».
 - Cambiar el editor mientras se edita le pasa la vuelta abierta al nuevo, para que su demora cuente bien. El nombre de una versión sin anuncio suma «CTA n» cuando hay más de un recorrido.
+- Publicado también en el artifact Learnation Marketing; la copia de Work quedó igual al artifact (trae el encendido en Meta de campañas que ya estaban en vivo y Testeo sin lo apagado creado fuera de la app).
