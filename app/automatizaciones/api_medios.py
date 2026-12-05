@@ -16,8 +16,11 @@ def medio_de_mensaje(contacto_id, mensaje_id):
     if datos is None:
         return jsonify({'message': 'Not found'}), 404
     try:
-        contenido, mime = medios.descargar(datos['media_id'])
+        if datos.get('url_origen'):  # Instagram: la URL de su CDN
+            contenido, mime = medios.descargar_de_instagram(datos['url_origen'], datos['tipo'])
+        else:
+            contenido, mime = medios.descargar(datos['media_id'])
     except ErrorDeEnvio as error:
-        return jsonify({'message': f'WhatsApp ya no lo tiene: {error}'}), 410
+        return jsonify({'message': f'Meta ya no lo tiene: {error}'}), 410
     # El id de Meta no cambia: el navegador lo guarda una semana y no lo vuelve a pedir.
     return Response(contenido, mimetype=mime, headers={'Cache-Control': 'private, max-age=604800'})

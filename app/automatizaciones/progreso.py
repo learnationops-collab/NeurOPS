@@ -84,8 +84,9 @@ def _del_equipo(ids, desde):
     return {cid: en for cid, en in filas if en and en >= desde.get(cid, en)}
 
 
-def _sin_leer(ids, usuario_id, salientes, ahora):
-    """{contacto_id: mensajes del lead después del último del equipo o el bot y de lo que ya leyó}."""
+def _sin_leer(ids, usuario_id, salientes, ahora, resueltas):
+    """{contacto_id: mensajes del lead después del último del equipo o el bot, de lo que ya leyó y de «no requiere
+    respuesta»}. Esa marca es de la conversación, no de quien la puso: la saca para todo el equipo (Elías, #43)."""
     leidos = dict(db.session.query(InboxRead.contact_id, InboxRead.read_at)
                   .filter(InboxRead.user_id == usuario_id, InboxRead.contact_id.in_(ids)).all())
     filas = (db.session.query(IgMensaje.contacto_id, IgMensaje.enviado_en)
@@ -93,7 +94,8 @@ def _sin_leer(ids, usuario_id, salientes, ahora):
                      IgMensaje.enviado_en >= ahora - VENTANA_LEIDOS).all())
     cuenta = {}
     for cid, en in filas:
-        corte = max(filter(None, [leidos.get(cid), (salientes.get(cid) or (None,))[0]]), default=None)
+        cortes = [leidos.get(cid), (salientes.get(cid) or (None,))[0], resueltas.get(cid)]
+        corte = max(filter(None, cortes), default=None)
         if corte is None or en > corte:
             cuenta[cid] = cuenta.get(cid, 0) + 1
     return cuenta
@@ -126,7 +128,7 @@ def de_contactos(contactos, ejecuciones, ahora, usuario_id, primeros):
     entrantes = _ultimos(ids, IgMensaje.ENTRANTE)
     equipo = _del_equipo(ids, inicios)
     agendadas = agendas(contactos)
-    sin_leer = _sin_leer(ids, usuario_id, salientes, ahora)
+    sin_leer = _sin_leer(ids, usuario_id, salientes, ahora, {c.id: c.resuelta_en for c in contactos})
     tareas = tareas_abiertas(ids)
     salida = {}
     for c in contactos:

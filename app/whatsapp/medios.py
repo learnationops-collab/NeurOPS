@@ -5,12 +5,19 @@
   · Medio: sticker, foto, audio, video o documento. Llega solo el id de Meta; el archivo se baja con el token
     cuando el chat lo pide (`descargar`) y vale 30 días en Meta. Lo último que se bajó queda en memoria.
 """
+import logging
 from collections import OrderedDict
 
+import requests
+
 from app.automatizaciones.modelos import IgMensaje
+from app.automatizaciones.transporte import ErrorDeEnvio
 from app.whatsapp.cliente import ClienteWhatsapp
 
+logger = logging.getLogger(__name__)
+
 TIPOS = ('sticker', 'image', 'audio', 'video', 'document')
+TIPOS_INSTAGRAM = ('audio',)
 CACHE_MAX = 60
 CACHE_BYTES_MAX = 2 * 1024 * 1024  # lo más grande (videos) no se guarda: se baja cada vez
 _cache = OrderedDict()
@@ -28,13 +35,24 @@ def _citado(original):
     return (original.get('context') or {}).get('id')
 
 
+def _de_instagram(mensaje):
+    """El audio que manda Instagram: llega con la URL de su CDN (sigue andando semanas después). Se baja desde el
+    servidor, como el de WhatsApp, para que el chat lo reproduzca."""
+    contenido = mensaje.contenido if isinstance(mensaje.contenido, dict) else {}
+    for adjunto in contenido.get('adjuntos') or []:
+        url = (adjunto.get('payload') or {}).get('url') if isinstance(adjunto, dict) else None
+        if url and adjunto.get('type') in TIPOS_INSTAGRAM:
+            return {'tipo': adjunto['type'], 'media_id': None, 'url_origen': url, 'leyenda': None, 'nombre': None}
+    return None
+
+
 def medio(mensaje):
-    """{tipo, media_id, leyenda, nombre} o None."""
+    """{tipo, media_id, leyenda, nombre} (el de Instagram, con `url_origen`) o None."""
     original = _whatsapp(mensaje)
     tipo = original.get('type')
     datos = original.get(tipo) if tipo in TIPOS else None
     if not isinstance(datos, dict) or not datos.get('id'):
-        return None
+        return _de_instagram(mensaje)
     return {'tipo': tipo, 'media_id': datos['id'], 'leyenda': datos.get('caption'), 'nombre': datos.get('filename')}
 
 
@@ -82,3 +100,17 @@ def descargar(media_id):
         while len(_cache) > CACHE_MAX:
             _cache.popitem(last=False)
     return datos
+
+
+def descargar_de_instagram(url, tipo):
+    """(bytes, mime) del CDN de Instagram. Su audio viene como video/mp4: se rotula audio/mp4 para el reproductor."""
+    try:
+        respuesta = requests.get(url, timeout=30)
+    except requests.RequestException as error:
+        logger.error(f'[INSTAGRAM] medio: {error}')
+        raise ErrorDeEnvio(str(error))
+    if respuesta.status_code >= 400:
+        logger.error(f'[INSTAGRAM] medio: HTTP {respuesta.status_code}')
+        raise ErrorDeEnvio(f'HTTP {respuesta.status_code}')
+    mime = (respuesta.headers.get('Content-Type') or 'application/octet-stream').split(';')[0]
+    return respuesta.content, 'audio/mp4' if tipo == 'audio' and mime in ('video/mp4', 'application/octet-stream') else mime

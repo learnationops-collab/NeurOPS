@@ -1,5 +1,6 @@
 // «Transferir» (Mario, 26/11/2026; antes la pastilla «Vos» que delegaba): pasa la conversación a otra persona. Un
-// setter solo ve a los otros setters (Paula → Eli, no a Dari); triage, a triage. La dirección ve a todos y «Sin asignar».
+// setter solo ve a los setters (Paula → Eli, no a Dari); triage, a triage. La dirección ve a todos y «Sin asignar».
+// El setter también se ve a sí mismo («Vos»): toma la conversación sin asignar o la de otro (pedido #42, 05/12/2026).
 import { ArrowLeftRight, Check } from 'lucide-react';
 import useEnPantalla from '../../../components/ui/useEnPantalla';
 import { Avatar, toast } from '../../../components/standard';
@@ -16,7 +17,7 @@ export default function Transferir({ contacto, asignado, yo, onCambio }) {
     const d = useDesplegable();
     const pop = useEnPantalla();
     const deEquipo = DE_EQUIPO.includes(user?.role);
-    const opciones = equipo.filter((s) => s.id !== asignado?.id && (deEquipo ? s.rol === user.role && s.id !== yo : true));
+    const opciones = equipo.filter((s) => s.id !== asignado?.id && (deEquipo ? s.rol === user.role : true));
     const elegir = async (id) => {
         d.setAbierto(false);
         try {

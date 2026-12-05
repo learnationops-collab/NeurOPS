@@ -77,7 +77,7 @@ def subir_audio():
         return jsonify({'message': 'Falta el audio o su nombre'}), 400
     tipo = audio_formato.tipo_de(archivo.mimetype, archivo.filename)
     if tipo is None:
-        return jsonify({'message': 'Subí un audio (mp3, m4a, ogg, opus, wav o webm)'}), 400
+        return jsonify({'message': 'Subí un audio (m4a, aac, mp3, ogg, opus, wav o webm)'}), 400
     datos = archivo.read(MAX_AUDIO + 1)
     if len(datos) > MAX_AUDIO:
         return jsonify({'message': 'El audio pesa más de 8 MB'}), 400

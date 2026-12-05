@@ -98,7 +98,7 @@ function Burbuja({ m, onCambio, resaltado }) {
             {m.responde_a && <Cita cita={m.responde_a} />}
             {m.medio && <Medio medio={m.medio} />}
             {(m.medio ? m.medio.leyenda : m.texto) && <p>{m.medio ? m.medio.leyenda : m.texto}</p>}
-            {m.adjuntos.map((a, i) => <p key={i} className="mut">{ADJUNTOS[a] || `📎 ${a}`}</p>)}
+            {m.adjuntos.filter((a) => a !== m.medio?.tipo).map((a, i) => <p key={i} className="mut">{ADJUNTOS[a] || `📎 ${a}`}</p>)}
             {m.botones.length > 0 && (
                 <div className={`cv-botones${m.elegido ? ' cv-botones--respondido' : ''}`}>
                     {m.botones.map((b) => (b === m.elegido

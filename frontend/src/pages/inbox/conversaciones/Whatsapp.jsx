@@ -28,7 +28,7 @@ export function Cita({ cita }) {
 
 export function Medio({ medio }) {
     const [roto, setRoto] = useState(false);
-    if (roto) return <p className="mut">WhatsApp ya no tiene este archivo (dura 30 días): miralo en el teléfono</p>;
+    if (roto) return <p className="mut">Meta ya no tiene este archivo: miralo en la app</p>;
     const caer = () => setRoto(true);
     if (medio.tipo === 'sticker') return <img className="cv-medio-sticker" src={medio.url} alt="Sticker" loading="lazy" onError={caer} />;
     if (medio.tipo === 'image') {

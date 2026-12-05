@@ -57,6 +57,15 @@ def _victoria(nueva, anterior):
     return v
 
 
+SIN_TRABA = {'no', 'nada', 'ninguna', 'ninguno', 'na', 'n/a', 'ok', 'todo bien', 'sin traba', 'sin trabas'}
+
+
+def _es_traba_real(texto):
+    """«-», «nada» o «ninguna» llenan el campo pero no son un bug (reportes vacíos #37–#40)."""
+    limpio = texto.strip().strip('.!-_ ').lower()
+    return any(c.isalpha() for c in limpio) and limpio not in SIN_TRABA
+
+
 def _bug_de_plataforma(autor, user, dia, texto):
     """La traba de la plataforma entra como reporte de bug, igual que desde el BugReportWidget."""
     from app.models import BugReport
@@ -86,7 +95,7 @@ def guardar(user, rol, dia, body, autor):
             close.tomorrow = _texto(manana['mejor'])
         if 'traba' in manana:
             traba = _texto(manana['traba'])
-            if traba and traba != (close.platform_issue or '').strip():
+            if _es_traba_real(traba) and traba != (close.platform_issue or '').strip():
                 bug = traba
             close.platform_issue = traba
         if 'flujo' in manana:

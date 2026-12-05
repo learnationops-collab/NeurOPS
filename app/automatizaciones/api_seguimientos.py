@@ -7,9 +7,8 @@ from app import db
 from app.automatizaciones import seguimientos, servicio
 from app.automatizaciones.acciones import AccionInvalida
 from app.automatizaciones.api import bp
-from app.automatizaciones.api_escribir import NO_ACEPTA_IG, url_publica_de
+from app.automatizaciones.api_escribir import audio_para_enviar, url_publica_de
 from app.automatizaciones.modelos import AutSeguimiento, IgContacto
-from app.models.inbox_work import AudioClip
 
 
 @bp.route('/conversaciones/<int:contacto_id>/seguimientos', methods=['POST'])
@@ -21,11 +20,9 @@ def programar_seguimiento(contacto_id):
     datos = request.get_json(silent=True) or {}
     audio = None
     if datos.get('audio_id'):
-        audio = db.session.get(AudioClip, int(datos['audio_id']))
-        if audio is None:
-            return jsonify({'message': 'Ese audio ya no está'}), 404
-        if audio.mime in NO_ACEPTA_IG:
-            return jsonify({'message': 'Instagram no reproduce ogg ni webm: subilo en m4a, mp3 o wav'}), 400
+        audio, error = audio_para_enviar(datos['audio_id'])
+        if error:
+            return error
     try:
         s = seguimientos.programar(contacto, current_user.id, datos.get('horas'), servicio.ahora(),
                                    texto=datos.get('texto'), audio=audio,

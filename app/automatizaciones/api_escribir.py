@@ -8,7 +8,7 @@ from flask_login import current_user
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from app import db
-from app.automatizaciones import acciones, escribir, guia, servicio
+from app.automatizaciones import acciones, audio_formato, escribir, guia, servicio
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import IgContacto
 from app.models.inbox_work import AudioClip
@@ -16,8 +16,17 @@ from app.models.inbox_work import AudioClip
 bp_publico = Blueprint('inbox_publico', __name__)
 SAL_AUDIO = 'inbox-audio'
 VIGENCIA_LINK = 7 * 24 * 3600  # Meta lo baja en el momento; una semana sobra
-# Instagram no reproduce estos: hay que subirlos en m4a, aac, wav o mp3.
-NO_ACEPTA_IG = ('audio/ogg', 'audio/webm')
+
+
+def audio_para_enviar(audio_id):
+    """(AudioClip listo para Instagram, None) o (None, respuesta de error)."""
+    audio = db.session.get(AudioClip, int(audio_id))
+    if audio is None:
+        return None, (jsonify({'message': 'Ese audio ya no está'}), 404)
+    try:
+        return audio_formato.para_enviar(audio), None
+    except audio_formato.AudioInvalido as error:
+        return None, (jsonify({'message': str(error)}), 400)
 
 
 def _firmador():
@@ -38,11 +47,9 @@ def escribir_al_lead(contacto_id):
     datos = request.get_json(silent=True) or {}
     audio = None
     if datos.get('audio_id'):
-        audio = db.session.get(AudioClip, int(datos['audio_id']))
-        if audio is None:
-            return jsonify({'message': 'Ese audio ya no está'}), 404
-        if audio.mime in NO_ACEPTA_IG:
-            return jsonify({'message': 'Instagram no reproduce ogg ni webm: subilo en m4a, mp3 o wav'}), 400
+        audio, error = audio_para_enviar(datos['audio_id'])
+        if error:
+            return error
     try:
         with servicio.con_motor() as motor:
             contacto = db.session.get(IgContacto, contacto_id)
@@ -113,4 +120,10 @@ def audio_publico(token):
     a = db.session.get(AudioClip, audio_id)
     if a is None:
         return jsonify({'message': 'Not found'}), 404
+    if a.mime not in audio_formato.SIRVEN:  # un seguimiento programado con un audio viejo (mp3)
+        try:
+            audio_formato.para_enviar(a)
+            db.session.commit()
+        except audio_formato.AudioInvalido:
+            db.session.rollback()
     return Response(a.data, mimetype=a.mime, headers={'Cache-Control': 'public, max-age=3600'})

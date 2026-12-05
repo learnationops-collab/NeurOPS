@@ -412,3 +412,10 @@
 ### 05/12/2026 · Chats: el mismo chat de Fulfillment, en todos los docks (ADR-W373)
 - Todos los docks de Work suman la sección **Chats**, con el número de lo que espera. Adentro está el chat de la Academia, el mismo que usa Fulfillment: Equipo, el general de Fulfillment, los canales de Ventas, directas, Para vos, adjuntos, audios y búsqueda ([ChatsPanel.jsx](../../frontend/src/ventanas/chats/ChatsPanel.jsx)).
 - Se retira la ventana Chat: Mensajes y las etiquetas de la campanita abren Chats. Discord Ventas convive hasta el lunes 07/12 a la noche.
+
+### 05/12/2026 · Bugs reportados: audios, «Sin leer», Transferir y botones encimados
+- Audios: lo que sube el equipo se convierte a m4a (AAC), que Instagram acepta (el mp3 lo rechazaba y ningún audio salía). Los clips viejos se convierten al mandarlos. Los audios que mandan los leads por Instagram se escuchan en el chat ([audio_formato.py](../../app/automatizaciones/audio_formato.py), [medios.py](../../app/whatsapp/medios.py)). Reportes #23, #27 y #33.
+- «Sin leer»: «No requiere respuesta» saca el chat de pendientes para todo el equipo, no solo para quien lo marcó ([progreso.py](../../app/automatizaciones/progreso.py)). #41 y #43.
+- Transferir: el setter se puede asignar a sí mismo un chat sin asignar o de otro. #42.
+- La ventana de «Iniciar flujo» ya no queda encerrada en la tarjeta del lead con botones encima (animaciones con `backwards`). #31 y #35.
+- Reporte del día: «-», «nada» o «ninguna» en la traba de la plataforma no crean un reporte de bug. #37–#40.

@@ -44,7 +44,7 @@ function Subir({ onSubido }) {
         <form className="cv-audio-subir" onSubmit={subir}>
             <label className="cv-audio-archivo">
                 <Upload size={14} aria-hidden="true" />{archivo ? archivo.name : 'Elegir audio'}
-                <input type="file" accept="audio/*,.opus,.ogg,.oga,.webm,.m4a" onChange={(e) => {
+                <input type="file" accept="audio/*,.aac,.m4a,.mp3,.wav,.opus,.ogg,.oga,.webm" onChange={(e) => {
                     const f = e.target.files?.[0] || null;
                     setArchivo(f);
                     if (f && !nombre) setNombre(f.name.replace(/\.[^.]+$/, ''));
@@ -115,7 +115,7 @@ export default function Audios({ onCerrar, onMandar }) {
             )}
             <div className="cv-modal-pie">
                 <span className="t-cap mut cv-bloqueado">
-                    {onMandar ? 'Elegí uno y mandalo. Instagram reproduce m4a, mp3, aac y wav.' : 'La ventana de Instagram está cerrada: no se puede mandar.'}
+                    {onMandar ? 'Elegí uno y mandalo. Sale en m4a (AAC), que el lead puede escuchar.' : 'La ventana de Instagram está cerrada: no se puede mandar.'}
                 </span>
                 <Button onClick={onCerrar}>Cerrar</Button>
                 <Button variant="primary" icon={<Send />} disabled={!onMandar || !elegido || mandando} onClick={mandar}>Mandar</Button>
