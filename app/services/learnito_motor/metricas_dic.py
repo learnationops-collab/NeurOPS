@@ -1,4 +1,4 @@
-"""El diccionario de métricas del Dashboard comercial para el motor de Learnito (ADR-W316).
+"""El diccionario de métricas del Dashboard comercial para el motor de Learnito (ADR-W330).
 
 Cada métrica dice de dónde sale el número en el resultado de `comercial_analitica.resumen` (la misma cuenta que
 Analizar › Dashboard, así que Learnito da el mismo número que la pantalla), su clave en `comparativas` (para el

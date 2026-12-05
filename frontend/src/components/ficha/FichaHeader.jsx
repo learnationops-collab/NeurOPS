@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, CalendarClock, Check, ChevronDown, ChevronRight, ClipboardCopy, Contact, Copy, GraduationCap, Megaphone, Pencil, Phone, User, Video, X } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Check, ClipboardCopy, Contact, Copy, GraduationCap, Megaphone, Pencil, Phone, User, Video, X } from 'lucide-react';
 import { IconButton } from '../standard';
 import IdentidadesPersona from './piezas/IdentidadesPersona';
 import useMovimiento from './piezas/useMovimiento';
-import usePopover from './piezas/usePopover';
+import PasarCloser from './piezas/PasarCloser';
 import FranjaBaja from './piezas/FranjaBaja';
 import BorrarLead from './piezas/BorrarLead';
 import { instanteLegible, soloDia } from './piezas/fecha';
@@ -16,6 +16,7 @@ import { esDeFathom } from './fathom';
 import { gruposDeFuente } from './fuentes';
 import SegmentoLead from './piezas/SegmentoLead';
 import Desplegable from './historial/Desplegable';
+import useEscribirWhatsapp from '../whatsapp/useEscribirWhatsapp';
 
 /**
  * Cabecera de la ficha: una FRANJA, no un bloque de metadatos apilados.
@@ -142,7 +143,6 @@ const ErrorDeCampo = ({ id, texto }) => (
 );
 
 const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar = true }) => {
-    const { abierto, alternar, cerrar, caja, pop } = usePopover();
     const mov = useMovimiento();
     const id = ficha?.identidad || {};
     const closerActual = id.closer?.nombre || null;
@@ -185,6 +185,10 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
         return `https://wa.me/${digitos}?text=${encodeURIComponent(saludo)}`;
     })();
 
+    // Con número propio en Work (Dari, ADR-W333) el teléfono le escribe desde ahí, no desde el WhatsApp personal.
+    const wa = useEscribirWhatsapp();
+    const desdeLinea = !!(wa.linea && id.appointment_id && enlaceWhatsapp);
+
     const [copiado, setCopiado] = useState(false);
     // Todos los datos de la persona (mails, teléfonos, instagrams, con su uso y los dados de baja).
     const [verIdentidades, setVerIdentidades] = useState(false);
@@ -207,7 +211,6 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
     }, [editando]);
 
     const abrirEdicion = () => {
-        cerrar();
         setBorrador(iniciales);
         setError(null);
         setEditando(true);
@@ -315,19 +318,6 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
         } catch {
             // Sin portapapeles el número sigue a la vista.
         }
-    };
-
-    const pasarA = (closer) => {
-        cerrar();
-        if (closer.nombre === closerActual) return;
-        // El error lo muestra el cascarón en su aviso: acá solo hay que no dejar
-        // un rechazo sin manejar.
-        onAccion?.('reasignar_closer', { closer_id: closer.id, closer: closer.nombre })?.catch?.(() => {});
-    };
-
-    const pasarATriage = () => {
-        cerrar();
-        onAccion?.('pasar_a_triage')?.catch?.(() => {});
     };
 
     return (
@@ -460,53 +450,11 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
                         ? <Dato rotulo="Ingresó" icono={CalendarClock} valor={soloDia(id.ingreso)} orden={1} />
                         : <DatoLlamada iso={id.llamada?.iso} respaldo={llamada} />}
 
-                    <motion.div className="fi-dato" ref={caja} style={{ position: 'relative' }} {...mov.campo(2)}>
+                    <motion.div className="fi-dato" {...mov.campo(2)}>
                         <Rotulo icono={User}>Closer</Rotulo>
                         {puedeReasignar ? (
-                            <>
-                                <button type="button" className="fi-closer-btn"
-                                    aria-haspopup="listbox" aria-expanded={abierto}
-                                    onClick={alternar}>
-                                    {closerActual && <span className="fi-avatar" aria-hidden="true">{inicialesDe(closerActual)}</span>}
-                                    <span>{closerActual || 'Sin asignar'}</span>
-                                    <span className="t-cap" style={{ color: 'var(--brand-secondary)', fontWeight: 700 }}>
-                                        Pasar
-                                    </span>
-                                    <span className="mut" style={{ display: 'flex' }}>
-                                        {abierto ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                                    </span>
-                                </button>
-                                {abierto && (
-                                    <motion.div ref={pop} className="fi-pop" role="listbox"
-                                        aria-label="Pasar el lead a"
-                                        {...mov.popover}
-                                        style={{ ...(mov.popover.style || {}), minWidth: 240,
-                                            padding: 'var(--s2)', gap: 2,
-                                            left: 'calc(-1 * var(--s3))' }}>
-                                        <small className="t-rotulo" style={{ padding: 'var(--s2) var(--s3)' }}>
-                                            Pasar el lead a
-                                        </small>
-                                        {puedeTriage && (
-                                            <button type="button" className="fi-opcion" role="option"
-                                                aria-selected={false} onClick={pasarATriage}>
-                                                <span>Triage</span>
-                                                <span className="t-cap mut">La que esté libre</span>
-                                            </button>
-                                        )}
-                                        {closers.map(c => {
-                                            const on = c.nombre === closerActual;
-                                            return (
-                                                <button key={c.id ?? c.nombre} type="button" className="fi-opcion"
-                                                    role="option" aria-selected={on}
-                                                    onClick={() => pasarA(c)}>
-                                                    <span>{c.nombre}</span>
-                                                    <span className="t-cap mut">{on ? 'Actual' : c.pista}</span>
-                                                </button>
-                                            );
-                                        })}
-                                    </motion.div>
-                                )}
-                            </>
+                            <PasarCloser appointmentId={id.appointment_id} closers={closers} closerActual={closerActual}
+                                puedeTriage={puedeTriage} onAccion={onAccion} />
                         ) : (
                             <span className="fi-val trunc fi-closer-fijo">
                                 {closerActual && <span className="fi-avatar" aria-hidden="true">{inicialesDe(closerActual)}</span>}
@@ -518,12 +466,22 @@ const FichaHeader = ({ ficha, onAccion, onCerrar, onVolver = null, puedeEditar =
                     <Dato rotulo="Teléfono" icono={Phone} orden={3}>
                         {enlaceWhatsapp ? (
                             <span className="fi-tel">
-                                <a className="fi-val trunc num fi-wa" href={enlaceWhatsapp}
-                                    target="_blank" rel="noreferrer"
-                                    title={`Escribirle por WhatsApp a ${id.nombre || 'el lead'}`}>
-                                    <i className="fi-tel-punto" aria-hidden="true" />
-                                    {telefonoLegible(id.telefono)}
-                                </a>
+                                {desdeLinea ? (
+                                    <button type="button" className="fi-val trunc num fi-wa fi-wa--linea"
+                                        onClick={() => wa.abrir(id.appointment_id, id.nombre)}
+                                        title={`Escribirle por WhatsApp desde el número de ${wa.linea.nombre}`}>
+                                        <i className="fi-tel-punto" aria-hidden="true" />
+                                        {telefonoLegible(id.telefono)}
+                                    </button>
+                                ) : (
+                                    <a className="fi-val trunc num fi-wa" href={enlaceWhatsapp}
+                                        target="_blank" rel="noreferrer"
+                                        title={`Escribirle por WhatsApp a ${id.nombre || 'el lead'}`}>
+                                        <i className="fi-tel-punto" aria-hidden="true" />
+                                        {telefonoLegible(id.telefono)}
+                                    </a>
+                                )}
+                                {wa.modal}
                                 <button type="button" className="fi-tel-copiar"
                                     aria-label="Copiar el teléfono" title={telCopiado ? 'Copiado' : 'Copiar el teléfono'}
                                     onClick={copiarTelefono}>

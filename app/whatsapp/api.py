@@ -189,3 +189,4 @@ def crear_plantilla():
 
 from app.whatsapp import api_plantillas  # noqa: E402,F401  (registra sus rutas en este blueprint)
 from app.whatsapp import api_taller  # noqa: E402,F401
+from app.whatsapp import api_linea  # noqa: E402,F401  (escribir desde el número propio, ADR-W333)

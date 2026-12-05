@@ -1,6 +1,7 @@
 """«Conectar Instagram» del Inbox (ADR-W286): el estado del token y el login con Instagram.
 
-Solo admin, operador y dirección comercial: conectar reemplaza el token con el que escribe todo el Inbox.
+Admin, operador y dirección comercial: conectar reemplaza el token con el que escribe todo el Inbox. Los de
+IG_HUMAN_AGENT_USUARIOS (el revisor de Meta) conectan una cuenta de prueba que solo se muestra (ADR-W362).
 La vuelta de Instagram llega sin el token de Work (es una redirección del navegador): va por `bp_publico` y
 quién la pidió viaja firmado en `state` (15 minutos).
 """
@@ -10,7 +11,7 @@ from flask import current_app, jsonify, redirect, request
 from flask_login import current_user
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from app.automatizaciones import servicio, token_ig
+from app.automatizaciones import escribir, servicio, token_ig
 from app.automatizaciones.api import ROLES_CON_ACCESO, bp
 from app.automatizaciones.api_escribir import bp_publico
 
@@ -33,17 +34,25 @@ def _redirect_uri():
     return raiz + '/api/inbox-publico/instagram/vuelta'
 
 
+def _de_prueba(usuario):
+    return escribir.es_de_revision(usuario.id)
+
+
+def puede_conectar(usuario):
+    return usuario.role in ROLES_CON_ACCESO or _de_prueba(usuario)
+
+
 @bp.route('/instagram/conexion', methods=['GET'])
 def conexion_instagram():
-    if current_user.role not in ROLES_CON_ACCESO:
+    if not puede_conectar(current_user):
         return jsonify({'message': 'Forbidden'}), 403
-    return jsonify({**token_ig.estado(), 'redirect_uri': _redirect_uri()})
+    return jsonify({**token_ig.estado(_de_prueba(current_user)), 'redirect_uri': _redirect_uri()})
 
 
 @bp.route('/instagram/conectar', methods=['GET'])
 def conectar_instagram():
     """La URL del login con Instagram; el navegador va ahí y vuelve a `/instagram/vuelta`."""
-    if current_user.role not in ROLES_CON_ACCESO:
+    if not puede_conectar(current_user):
         return jsonify({'message': 'Forbidden'}), 403
     try:
         url = token_ig.url_de_conexion(_redirect_uri(), _firma().dumps({'u': current_user.id}))
@@ -64,10 +73,10 @@ def vuelta_de_instagram():
     except BadSignature:
         return redirect(destino + 'vencido')
     quien = db.session.get(User, datos.get('u'))
-    if quien is None or quien.role not in ROLES_CON_ACCESO or not request.args.get('code'):
+    if quien is None or not puede_conectar(quien) or not request.args.get('code'):
         return redirect(destino + 'error')
     try:
-        token_ig.conectar(request.args['code'], _redirect_uri(), servicio.ahora())
+        token_ig.conectar(request.args['code'], _redirect_uri(), servicio.ahora(), prueba=_de_prueba(quien))
     except Exception as e:  # noqa: BLE001  (lo que diga Meta, en el log; la persona vuelve al Inbox con el aviso)
         db.session.rollback()
         current_app.logger.error(f'[IG TOKEN] No se pudo conectar: {e}')

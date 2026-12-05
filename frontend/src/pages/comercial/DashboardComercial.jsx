@@ -133,10 +133,12 @@ const SECCIONES = [
     { id: 'reportar', label: 'Reportar', Icono: Inbox, tabs: [{ key: 'reporte', label: 'Reporte del día' }, { key: 'historial', label: 'Historial' }], soloDireccion: true },
     // Las de plata son de /finanzas, no del dock de Comercial (ver `ESPACIOS`). `permiso` en una
     // sección, como en una tab: solo para quien tiene «ver finanzas» (ver `puede_ver_finanzas` en
-    // app/api/comercial.py). Desde el 07/11/2026 son la app de Finanzas (Dashboard, Payroll,
-    // Comisiones, Diferencias, Profit) y Registros, con las pestañas que antes eran «Finanzas».
+    // app/api/comercial.py). Desde el 07/11/2026 son la app de Finanzas (Dashboard, Conciliación,
+    // Payroll con Fijos, Comisiones y A pagar, Profit) y Registros, con las pestañas que antes eran «Finanzas».
     ...SECCIONES_FINANZAS.map((s) => ({ ...s, tabs: [], permiso: 'puede_ver_finanzas' })),
-    { ...SECCION_REGISTROS, tabs: TABS_FINANZAS, permiso: 'puede_ver_finanzas' },
+    // Registros sale del dock (Mario, 04/12/2026: «no me hace falta en el proceso»); un link a ella
+    // (`?s=registros`, «Registros › Nómina») sigue abriéndola.
+    { ...SECCION_REGISTROS, tabs: TABS_FINANZAS, permiso: 'puede_ver_finanzas', fueraDelDock: true },
 ];
 
 // Las secciones con su propio período: la píldora del tablero (Hoy, 7 días, Este mes…) no aplica.
@@ -152,7 +154,7 @@ const CON_PERIODO_PROPIO = [...IDS_FINANZAS, 'registros', 'simulador'];
  * (`/admin/comercial?s=payroll`) lleva al espacio con el resto de la query.
  */
 // `finanzas` es la sección vieja (hoy Registros): un link a ella sigue llevando al espacio.
-const ESPACIOS = { finanzas: [...IDS_FINANZAS, 'registros', 'finanzas'] };
+const ESPACIOS = { finanzas: [...IDS_FINANZAS, 'registros', 'finanzas', 'comisiones'] };
 const RUTA_DE_ESPACIO = { finanzas: RUTA_FINANZAS };
 const espacioDe = (s) => Object.keys(ESPACIOS).find(e => ESPACIOS[e].includes(s)) || null;
 
@@ -165,7 +167,8 @@ const espacioDe = (s) => Object.keys(ESPACIOS).find(e => ESPACIOS[e].includes(s)
 const BASIS_INICIAL = { generadas: 'creacion' };
 
 // `?s=triage` (el link de cuando era una sección) abre Analizar con el interruptor en Triage (ver `rolPedido`).
-const SECCION_ALIAS = { proyectar: 'simulador', triage: 'analizar', finanzas: 'registros' };
+// Comisiones es una pestaña de Payroll desde el 04/12/2026: un link viejo a ella abre Payroll.
+const SECCION_ALIAS = { proyectar: 'simulador', triage: 'analizar', finanzas: 'registros', comisiones: 'payroll' };
 
 /** En lugar de los datos, mientras a un rango personalizado le falta una fecha: con los campos
  *  ahí mismo, para no tener que ir a buscarlos a la píldora. */
@@ -251,6 +254,10 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     // a pedir y el dock puede mostrar lo que falta pagar.
     const enFinanzas = espacio === 'finanzas';
     const appFinanzas = useFinanzasApp(periodoFinanzas, enFinanzas);
+    const menuPeriodo = (
+        <MenuPeriodoFinanzas eleccion={eleccionFinanzas}
+            onCambiar={(e) => { setEleccionFinanzas(e); guardarPeriodo(e); }} />
+    );
     // La fecha que alguien eligió A MANO en el toggle, por tabla. Sin elección manda `BASIS_INICIAL`.
     const [basisElegida, setBasisElegida] = useState({});
     const [resumen, setResumen] = useState(null);
@@ -791,7 +798,9 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     return (
         <div className={embebido ? 'dc-shell dc-shell--embebido' : 'dc-shell'}>
             <div className="wrap">
-                {!embebido && (
+                {/* En las vistas de la app de Finanzas el título es el de la vista («Conciliación», con el mes
+                    al lado): sin «Finances» arriba (Mario, 04/12/2026). Simulando queda, por «Volver a mi sesión». */}
+                {!embebido && !(IDS_FINANZAS.includes(seccion) && !salida && !user?.is_impersonating) && (
                 <header className="tope">
                     <div className="tope-id">
                         <Isotipo />
@@ -840,10 +849,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
 
                         {/* Con "Personalizado" la píldora dice el rango, y su menú queda abierto
                             con las dos fechas debajo de los períodos. */}
-                        {delEspacio && !sinPermiso && (
-                            <MenuPeriodoFinanzas eleccion={eleccionFinanzas}
-                                onCambiar={(e) => { setEleccionFinanzas(e); guardarPeriodo(e); }} />
-                        )}
+                        {/* En las vistas de la app de Finanzas la píldora va junto al título (`menuPeriodo`). */}
+                        {delEspacio && !sinPermiso && !IDS_FINANZAS.includes(seccion) && menuPeriodo}
 
                         {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
                             <PillMenu icono={<Calendar size={14} />} rotulo="período"
@@ -974,7 +981,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {seccion === 'registros' && !sinPermiso && <Finanzas tab={tab} periodo={periodoFinanzas} />}
                     {IDS_FINANZAS.includes(seccion) && !sinPermiso && (
                         <FinanzasApp seccion={seccion} periodo={periodoFinanzas} app={appFinanzas}
-                            onIr={(s) => set({ s })} />
+                            onIr={(s) => set({ s })} menuPeriodo={menuPeriodo} />
                     )}
                     {seccion === 'simulador' && (
                         <Simulador permitido={!!contexto.puede_reportar} tab={tab} onTab={setTab} />
@@ -1013,7 +1020,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                 ))}
 
                 {!embebido && (
-                    <DockSecciones secciones={secciones} activa={seccion}
+                    <DockSecciones secciones={secciones.filter(s => !s.fueraDelDock)} activa={seccion}
                         onElegir={(id) => set({ s: id, ver: null })}
                         ariaLabel="Secciones del dashboard comercial" siempreNombres
                         despues={(

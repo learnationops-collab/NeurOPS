@@ -474,6 +474,10 @@
 .dc-shell .fi-modal{width:min(1120px,100%);padding:0}
 .dc-shell .fi-modal-cab{padding:var(--s5) var(--s5) var(--s4)}
 .dc-shell .fi-modal-panel{padding:var(--s5)}
+/* Resultado › Proceso (ADR-W349): la ficha ocupa casi toda la pantalla mientras se sigue el guion. */
+.dc-shell .fi-modal.fi-modal--amplia{width:min(1680px,100%);height:calc(100dvh - 32px);max-height:none;
+  transition:width .35s var(--spring, cubic-bezier(.22,.7,.2,1))}
+@media (prefers-reduced-motion: reduce){ .dc-shell .fi-modal.fi-modal--amplia{transition:none} }
 
 /* El esqueleto de carga vivia aca como `.fi-hueso`, encerrado bajo `.dc-shell`.
    Se generalizo a `.hueso` en `components/huesos/huesos.css` cuando el tablero
@@ -588,6 +592,7 @@
   color:var(--text-on-surface);text-decoration:none}
 .dc-shell .fi-wa:hover{color:var(--brand-secondary)}
 .dc-shell .fi-wa svg{color:var(--success);flex-shrink:0}
+.dc-shell .fi-wa--linea{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:600;text-align:left}
 /* La grabacion de Fathom: el mismo boton redondo que copiar y editar, con el color de marca para
    que se distinga de los dos que estan siempre. */
 .dc-shell .fi-cab-grabacion{color:var(--brand-secondary);text-decoration:none}

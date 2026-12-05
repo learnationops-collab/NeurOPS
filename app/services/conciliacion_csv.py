@@ -60,7 +60,7 @@ def normal(texto):
 # sirven, gana el primero de la lista (en Hotmart, «mi comisión» es el neto con más certeza que
 # «precio de la oferta», que en la planilla de Kerwin es el neto).
 NOTAS = ['notas', 'nota', 'notes', 'note', 'comentarios', 'comentario', 'observaciones']
-ESTADO = ['status', 'estado', 'status de la transaccion', 'estado de la transaccion', 'status da transacao',
+ESTADO = ['status', 'estado', 'estatus', 'status de la transaccion', 'estado de la transaccion', 'status da transacao',
           'transaction status', 'payment status']
 ALIAS = {
     'stripe': {
@@ -82,7 +82,9 @@ ALIAS = {
                   'approval date', 'transaction date', 'fecha', 'data', 'date'],
         'bruto': ['precio bruto', 'valor bruto', 'monto bruto', 'bruto', 'valor de compra con impuestos',
                   'valor da compra com impostos', 'valor de compra com impostos', 'purchase value with taxes',
-                  'precio total', 'valor total', 'total price', 'gross', 'monto', 'importe', 'valor', 'amount'],
+                  # El export nuevo de Hotmart (12/2026) trae «Precio Total» en la moneda del comprador
+                  # (pesos, MXN, CLP) y «Precio Total Convertido» en dólares: va primero el convertido.
+                  'precio total convertido', 'valor total convertido', 'precio total', 'valor total', 'total price', 'gross', 'monto', 'importe', 'valor', 'amount'],
         'neto': ['mi comision', 'minha comissao', 'your commission', 'comision del productor',
                  'comissao do produtor', 'valor recibido', 'valor que recibi', 'valor liquido', 'neto',
                  'monto neto', 'net', 'precio de la oferta', 'preco da oferta', 'offer price'],
@@ -332,6 +334,10 @@ def leer(contenido, archivo=None, pasarela=None):
         if bruto <= 0:
             omitidas.append({'fila': numero, 'motivo': 'monto negativo o cero (reembolso o ajuste)'})
             continue
+        # Hotmart con el bruto en la moneda del comprador (pesos, MXN): más del doble de lo que llegó no
+        # es una comisión. Se toma como bruto desconocido, igual que una fila sin precio bruto.
+        if pasarela == 'hotmart' and not desconocido and neto and bruto > neto * 2:
+            bruto, comision, desconocido = neto, None, True
         if not desconocido:
             if comision is None and neto is not None:
                 comision = round(bruto - neto, 2)

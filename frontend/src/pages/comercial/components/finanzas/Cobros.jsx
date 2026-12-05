@@ -153,7 +153,7 @@ const FilaCobro = ({ f, abierta, onAbrir, onAprobar }) => {
     );
 };
 
-const SubirCsv = ({ onListo }) => {
+export const SubirCsv = ({ onListo }) => {
     const input = useRef(null);
     const [subiendo, setSubiendo] = useState(false);
     const subir = async (archivos) => {

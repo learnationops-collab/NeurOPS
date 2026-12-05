@@ -176,9 +176,33 @@ def confirmacion(appt, datos, usuario):
     payload.setdefault('confirm_status',
                        _confirm_status_de(appt, payload.get('confirmation_stage',
                                                             appt.confirmation_stage)))
+    ya_confirmada = (appt.result or '').strip().lower() == 'confirmado'
     aplicar_cambios(appt, payload, usuario)
+    if datos.get('cerrada') is True and not ya_confirmada:
+        _avisar_confirmada(appt, usuario)
     db.session.commit()
     return {'id': appt.id, 'etapa': appt.confirmation_stage, 'cerrada': appt.result}
+
+
+def _avisar_confirmada(appt, usuario):
+    """Campanita al closer y a los admins cuando el lead confirma (reunión de Ventas del 03/12/2026: aviso
+    interno en vez de una plantilla de WhatsApp, que cuesta por mensaje). Quien confirma no se avisa a sí mismo."""
+    from app.services import avisos_service
+
+    ids = [i for i in [appt.closer_id] if i and i != usuario.id]
+    target_type, target = avisos_service.destino(['admin'], ids)
+    if target_type == 'grupo':
+        target = [i for i in target if i != usuario.id]
+        if not target:
+            return
+    lead = (appt.agenda_payload or {}).get('lead') or {}
+    nombre = lead.get('nombre') or (appt.client.full_name if appt.client else '') or 'El lead'
+    cuando = appt.start_time.strftime('%d/%m %H:%M') + ' UTC' if appt.start_time else ''
+    closer = appt.closer.username if appt.closer else ''
+    avisos_service.avisar(
+        'agenda_confirmada', target_type, target, f'Confirmada: {nombre}',
+        ' · '.join(x for x in [cuando, f'con {closer}' if closer else '', f'confirmó {usuario.username}'] if x),
+        'appointment', appt.id, person_uuid=appt.person_uuid)
 
 
 # --- Resultado de la llamada ------------------------------------------------------------------
@@ -363,7 +387,7 @@ def _reporte_valido(appt, datos):
     return deck, nuevo_inicio, descarte, objecion
 
 
-def _mover_la_llamada(appt, inicio, usuario):
+def _mover_la_llamada(appt, inicio, usuario, forzar=False):
     """La misma agenda pasa a la hora nueva, como hacia `PATCH /closer/appointments/<id>`.
 
     No se crea otra agenda (eso es `reprogramar`). La fecha vieja queda en la bitacora: se busco
@@ -374,7 +398,8 @@ def _mover_la_llamada(appt, inicio, usuario):
     anterior = appt.start_time
     if anterior == inicio:
         return
-    _asegurar_libre(appt, appt.closer_id, inicio)
+    if not forzar:  # «Agendar de todas formas» de la 2ª llamada (ADR-W339)
+        _asegurar_libre(appt, appt.closer_id, inicio)
     appt.start_time = inicio
     antes = anterior.strftime('%d/%m/%Y %H:%M') if anterior else 'sin fecha'
     BookingService.log_lead_event(appt.id, usuario.id, 'reschedule',
@@ -390,6 +415,14 @@ def _asegurar_libre(appt, closer_id, inicio):
         asegurar_libre(appt, closer_id, inicio)
     except AgendaManualError as e:
         raise ErrorDeAccion(e.mensaje) from e
+
+
+def _agenda_de_la_segunda(appt, inicio):
+    """La agenda nueva que creó «2da call» para este cliente a esa hora (o la misma, si no aparece)."""
+    nueva = (Appointment.query.filter(Appointment.client_id == appt.client_id, Appointment.start_time == inicio,
+                                      Appointment.id != appt.id)
+             .order_by(Appointment.id.desc()).first()) if appt.client_id else None
+    return nueva or appt
 
 
 def _segunda_en_agenda_nueva(datos, usuario):
@@ -428,7 +461,8 @@ def _resultado_del_arbol(appt, datos, usuario):
     despues el descarte y al final los referidos, la objecion de un «No cerró» (con su nota en
     Comunicacion, ver `objeciones_service`) y las respuestas crudas a la bitacora.
     """
-    from app.services import motivo_estado_service, motivos_no_cierre, objeciones_service
+    from app.services import (decisor_contradice, motivo_estado_service, motivos_no_cierre, objeciones_service,
+                              segunda_llamada_opciones)
 
     # Lo que el closer marcó a mano pide su motivo (ADR-W066): la rama que eligió dice el estado.
     estado_marcado = ESTADO_DEL_ARBOL.get(datos.get('resultado'))
@@ -439,6 +473,10 @@ def _resultado_del_arbol(appt, datos, usuario):
         motivo = motivos_no_cierre.motivo_valido(datos.get('motivo_no_cierre'))
     except motivos_no_cierre.MotivoInvalido as e:
         raise ErrorDeAccion(str(e), 'motivo_no_cierre') from None
+    try:
+        contradice = decisor_contradice.valida(datos.get('decisor_contradice'))
+    except decisor_contradice.ContradiccionInvalida as e:
+        raise ErrorDeAccion(str(e), 'decisor_contradice') from None
     # Descartar no pisa el destino de la llamada (ADR-W109, W113): un no show, un show up que no cerró o
     # una cancelación siguen contando como tales. Antes quedaban 'Lead Perdido' y salían del show up.
     destino = (DESTINO_AL_DESCARTAR.get(datos.get('resultado'))
@@ -451,8 +489,19 @@ def _resultado_del_arbol(appt, datos, usuario):
         deck.setdefault('result', descarte['status'])
 
     segunda = bool(nuevo_inicio) and _segunda_en_agenda_nueva(datos, usuario)
+    # Lo que se eligió al agendar la 2ª llamada (ADR-W339): agendarla sobre algo ocupado, sin evento y con un
+    # mensaje para quien confirma. Solo en una 2ª llamada: el resto de las reagendas sigue igual.
+    opciones = datos['reagenda'] if (isinstance(datos.get('reagenda'), dict)
+                                     and datos['reagenda'].get('modo') == 'segunda_llamada') else {}
+    forzar, sin_evento = opciones.get('forzar') is True, opciones.get('sin_evento') is True
+    sin_discord = opciones.get('sin_discord') is True
+    mensaje = segunda_llamada_opciones.texto_valido(opciones.get('mensaje'))
+    if segunda and not forzar:
+        # Antes de grabar nada: el guardado del mazo comitea la agenda como reportada, y si después
+        # «2da call» la frenaba por ocupado, salía de Reportar sin 2ª llamada (Claudia Francia, 04/12/2026).
+        _asegurar_libre(appt, appt.closer_id, nuevo_inicio)
     if nuevo_inicio and not segunda:
-        _mover_la_llamada(appt, nuevo_inicio, usuario)
+        _mover_la_llamada(appt, nuevo_inicio, usuario, forzar=forzar)
     if deck:
         if segunda:
             # Esta llamada ya pasó y el lead asistió: no vuelve a confirmaciones, eso es la nueva.
@@ -461,7 +510,9 @@ def _resultado_del_arbol(appt, datos, usuario):
     if segunda:
         _process_agenda(appt, usuario, {
             'status': '2da call', 'reschedule_date': nuevo_inicio.isoformat(),
-            'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha'})
+            'note': (datos.get('respuestas') or {}).get('motivo_sin_oferta') or 'Agendada desde la ficha',
+            # El aviso de Discord sale al final, con la objeción y el decisor ya guardados.
+            'forzar_horario': forzar, 'sin_evento': sin_evento, 'sin_discord': True})
     if destino:
         _descartar_sin_pisar(appt, usuario, descarte['note'], destino)
     elif descarte:
@@ -483,11 +534,30 @@ def _resultado_del_arbol(appt, datos, usuario):
         objeciones_service.registrar_objecion(appt, usuario, objecion)
     if motivo:
         motivos_no_cierre.registrar_motivo(appt, usuario, motivo)
+    if contradice:
+        decisor_contradice.registrar(appt, usuario, contradice)
     _guardar_respuestas_del_arbol(appt, datos.get('respuestas'), usuario)
+    if mensaje and nuevo_inicio:
+        segunda_llamada_opciones.guardar_mensaje(_agenda_de_la_segunda(appt, nuevo_inicio) if segunda else appt,
+                                                 usuario, mensaje)
     db.session.commit()
     if nuevo_inicio and not segunda:
         from app.agendas_v2 import evento_sigue
-        evento_sigue.seguir(appt)
+        if sin_evento:
+            # Ya lo creó a mano: Work no toca Google y suelta el evento viejo, así no la sigue a esa hora.
+            evento_sigue._soltar(appt)
+            db.session.commit()
+        else:
+            evento_sigue.seguir(appt)
+    if opciones and nuevo_inicio and not sin_discord:
+        # La 2ª llamada sale en Discord con lo central de esta llamada (Mario, 04/12/2026), vaya en agenda
+        # nueva o en la misma fila.
+        from app.agendas_v2 import avisos_discord
+        llamada = segunda_llamada_opciones.resumen_para_discord(
+            appt, objecion=objecion, contradice=contradice, mensaje=mensaje,
+            notas=(datos.get('respuestas') or {}).get('notes'))
+        avisos_discord.avisar_agenda(_agenda_de_la_segunda(appt, nuevo_inicio) if segunda else appt,
+                                     segunda=True, llamada=llamada)
     return {'id': appt.id, 'closer_result': appt.closer_result, 'referidos': referidos,
             'objecion': bool(objecion),
             'fecha': appt.start_time.isoformat() if appt.start_time else None}
@@ -817,6 +887,12 @@ def _venta_del_arbol(appt, datos, usuario):
                                      lambda: _crear_referidos(appt, usuario, datos.get('referidos'),
                                                               f'Referido por {quien}'))
 
+    if datos.get('decisor_contradice'):
+        from app.services import decisor_contradice
+
+        _despues_de_la_venta(avisos, 'No se guardó qué pasó con el decisor',
+                             lambda: decisor_contradice.registrar(
+                                 appt, usuario, decisor_contradice.valida(datos['decisor_contradice'])))
     _despues_de_la_venta(avisos, 'No se guardaron las respuestas del reporte en la bitácora',
                          lambda: _guardar_respuestas_del_arbol(appt, datos.get('respuestas'),
                                                                usuario))
@@ -953,7 +1029,14 @@ def reasignar(appt, datos, usuario):
     nuevo = closer_activo(datos.get('closer_id'))
     if appt.closer_id == nuevo.id:
         raise ErrorDeAccion('Este lead ya es de ese closer.')
-    _asegurar_libre(appt, nuevo.id, appt.start_time)
+    # Pasarlo sobre un horario ocupado solo con la confirmación de ese closer (Mario, 04/12/2026,
+    # `ficha_pasar_closer`): queda anotado y el evento se crea en su calendario igual.
+    forzado = datos.get('forzar') is True
+    if forzado and datos.get('confirmado') is not True:
+        raise ErrorDeAccion(f'Para pasárselo en un horario ocupado, {nuevo.username} tiene que confirmar que puede.',
+                            'confirmado')
+    if not forzado:
+        _asegurar_libre(appt, nuevo.id, appt.start_time)
 
     from app.services import sale_service
 
@@ -962,8 +1045,10 @@ def reasignar(appt, datos, usuario):
     ventas = sale_service.pasar_ventas_de_closer(appt.person_uuid, appt.closer, nuevo)
     appt.closer_id = nuevo.id
     con_ventas = f' Pasan también sus ventas ({", ".join(s.program_code or "?" for s in ventas)}).' if ventas else ''
-    lead_log_service.nota(f'Lead reasignado de {anterior} a {nuevo.username} (por {usuario.username}).{con_ventas}',
-                          usuario, appt=appt)
+    sobre_ocupado = (f' Tenía ese horario ocupado en su calendario y confirmó que puede igual.'
+                     if forzado else '')
+    lead_log_service.nota(f'Lead reasignado de {anterior} a {nuevo.username} (por {usuario.username}).'
+                          f'{sobre_ocupado}{con_ventas}', usuario, appt=appt)
     db.session.commit()
     from app.agendas_v2 import evento_sigue
     evento_sigue.seguir(appt, dueno_anterior_id)
@@ -1880,7 +1965,9 @@ def nota(appt, datos, usuario):
     from app.services import avisos_service
 
     texto = _texto(datos, 'texto', obligatorio=True)
-    entrada = lead_log_service.nota(texto, usuario, appt=appt)
+    # El hilo de la pestaña Confirmación en el que se escribió (ADR-W346); va en el payload, sin columna.
+    tema = datos.get('tema') if datos.get('tema') in lead_log_service.TEMAS_NOTA else None
+    entrada = lead_log_service.nota(texto, usuario, appt=appt, payload={'tema': tema} if tema else None)
     entrada.parent_id = datos.get('parent_id')
     db.session.flush()
 
@@ -1894,7 +1981,9 @@ def nota(appt, datos, usuario):
         destino = ('user', appt.setter_id)
     else:
         destino = ('rol', 'setter')
-    avisos_service.avisar('nota', *destino, f'Nota sobre {nombre}', f'{usuario.username}: {texto}',
+    titulo = {'confirmacion': f'Nota de confirmación · {nombre}',
+              'llamada': f'Nota para la llamada · {nombre}'}.get(tema, f'Nota sobre {nombre}')
+    avisos_service.avisar('nota', *destino, titulo, f'{usuario.username}: {texto}',
                           origen='log', origen_id=entrada.id, person_uuid=entrada.person_uuid)
     db.session.commit()
     return lead_log_service.a_dict(entrada)

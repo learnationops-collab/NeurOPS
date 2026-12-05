@@ -82,8 +82,9 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
 
     # Quienes no cuentan en las Comparativas ni en su fila «Equipo» (Kerwin, 02/11/2026): Mario (dueño),
     # Santiago (cuenta de pruebas) y los dos Gabriel. El triage tampoco está: tiene su tablero (ADR-W188).
+    # meta_reviewer: el usuario de la revisión de la app de Meta, no es del equipo.
     EXCLUIDOS_DE_COMPARATIVAS = frozenset({
-        'mario buhler', 'mario cierra', 'gabriel hernandez', 'gabriel cardozo', 'santiago',
+        'mario buhler', 'mario cierra', 'gabriel hernandez', 'gabriel cardozo', 'santiago', 'meta_reviewer',
     })
 
     @staticmethod

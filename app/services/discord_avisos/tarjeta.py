@@ -52,6 +52,17 @@ class Aviso:
         return {'rgb': TONOS[self.tono][0], 'evento': self.evento or self.titulo, 'nombre': self.nombre,
                 'estado': self.estado, 'chips': self.chips, 'cajas': self.cajas, 'tiles': self.tiles, 'pie': self.pie}
 
+    def para_academia(self):
+        """Los datos de la tarjeta del chat de la Academia (academia.py): los mismos de la imagen."""
+        return {
+            'titulo': self.titulo, 'nombre': self.nombre, 'telefono': self.telefono, 'estado': self.estado,
+            'tono': {'verde': 'verde', 'rojo': 'rojo', 'amarillo': 'ambar', 'azul': 'azul'}.get(self.tono),
+            'chips': [{'texto': c.get('texto', '')} for c in self.chips if c.get('texto')],
+            'cajas': [{'titulo': c.get('titulo', ''), 'valor': str(c.get('valor', '')), 'sub': c.get('sub', '')} for c in self.cajas],
+            'tiles': [{'titulo': t.get('titulo', ''), 'sub': t.get('sub', '')} for t in self.tiles],
+            'texto': self.texto_extra, 'pie': self.pie or 'Work',
+        }
+
     def embed(self):
         """El aviso sin imagen (si Chromium falla): las cajas y las fichas como campos."""
         campos = [{'name': b['titulo'], 'value': corto(f"{b['valor']}" + (f" · {b['sub']}" if b.get('sub') else ''), 1024),
@@ -68,7 +79,7 @@ def avisar(canal, aviso, etiqueta='DISCORD', en_hilo=True):
     from app.services.report_image_service import ReportImageService
 
     datos = aviso.datos_de_tarjeta()
-    kw = {'embed': aviso.embed(), 'color': TONOS[aviso.tono][1], 'etiqueta': etiqueta}
+    kw = {'embed': aviso.embed(), 'color': TONOS[aviso.tono][1], 'etiqueta': etiqueta, 'academia': aviso.para_academia()}
     armar = lambda: ReportImageService.generate_aviso_card(datos)  # noqa: E731
     if en_hilo:
         return envio.despachar(canal, aviso.cuerpo(), armar, **kw)

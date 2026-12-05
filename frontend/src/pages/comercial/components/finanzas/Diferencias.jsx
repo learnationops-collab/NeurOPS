@@ -1,650 +1,73 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotion } from 'framer-motion';
-import { AlertTriangle, ArrowRightLeft, Check, ChevronDown, FileUp, Pencil, RotateCcw, Search, User, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import toast from 'react-hot-toast';
-import InlineConfirm from '../../../../components/ui/InlineConfirm';
 import FichaLeadModal from '../../../../components/ficha/FichaLeadModal';
-import { EsqueletoTablero, PanelCab, Segmented } from '../Shared';
-import { Cifron, HUMOS, conSigno, dinero, tonoDe } from './comun';
+import { EsqueletoTablero } from '../Shared';
+import Tip from '../Tip';
 import { esFresco, guardarCache, leerCache } from '../../../../services/cacheDeVistas';
 import * as apiFz from './finanzasApi';
+import NucleoDiferencias from './NucleoDiferencias';
+import { money } from './app/modelo';
+import Accionar from './diferencias/Accionar';
+import FilaDiferencia from './diferencias/FilaDiferencia';
+import FiltroMultiple from './diferencias/FiltroMultiple';
+import { ElegirPasarela, ZonaDeCarga } from './diferencias/carga';
+import { FILTROS, REGLA, dia, nombreDe, normal, pasaFiltro, pendiente, pistasDe, resumenDeCarga, textoDeFila } from './diferencias/modelo';
+import './diferencias/diferencias.css';
+
+export { ESTADOS, TIPOS, UMBRAL_CHICA, pasaFiltro, resumenDeCarga, tipoDe } from './diferencias/modelo';
 
 /**
- * Finanzas › Diferencias (09/10/2026): lo reportado en el sistema contra lo que entró de verdad por
- * Stripe y Hotmart. Pedido de Kerwin: «agregá una pestaña de Diferencias, para agregar CSVs [...]
- * para revisar las diferencias entre lo reportado y lo ingresado realmente, con KPIs que muestren lo
- * reportado y lo ingresado, y que me permita hacer correcciones rápidas en lo reportado».
+ * Conciliación › Diferencias. Lo que reportó el equipo contra lo que entró a los bancos (Stripe, Hotmart):
+ * arriba el núcleo (llegó, se reportó, diferencia) y abajo la lista para ir bajando los pendientes.
  *
- * Se suben los exports de cada pasarela (uno o varios; la pasarela se reconoce sola o se elige) y el
- * backend los cruza con las ventas del período (`conciliacion_service`): cada fila coincide, tiene
- * otro monto, entró sin reportarse o se reportó sin entrar. Arriba, lo reportado, lo ingresado, la
- * diferencia y cuántas quedan pendientes, por pasarela. Desde cada fila se corrige lo reportado ahí
- * mismo («Usar $X», cambiar el método, editar monto o fecha), se abre la ficha del cliente para
- * registrar el pago, o se marca la diferencia como revisada. Cada cambio vuelve a pedir la
- * conciliación: la fila y los KPIs quedan al día al momento.
+ * Rediseño de Mario (04/12/2026, ADR-W354): dos lados con nombre, «Equipo» y «Bancos»; cada fila dice qué
+ * pasó en pocas palabras («En bancos, no en equipo») y con qué fila suelta puede ir (correo o nombre
+ * parecido, mismo monto). Un solo botón, «Accionar», abre la fila con las decisiones; al resolver pasa a
+ * la siguiente pendiente. Los CSV subidos se ven desde Procesadores («Ver CSV»).
  */
-
-const v = (tono) => `var(--${tono})`;
-const PASARELAS = { stripe: 'Stripe', hotmart: 'Hotmart' };
-
-export const ESTADOS = {
-    monto_distinto: { label: 'Monto distinto', tono: 'warning' },
-    sin_reportar: { label: 'Sin reportar', tono: 'info' },
-    sin_ingreso: { label: 'Sin ingreso', tono: 'error' },
-    coincide: { label: 'Coincide', tono: 'success' },
-};
-
-// Cómo se supo que la venta y el cobro son de la misma persona; lo débil se dice en la fila.
-const IDENTIDADES = {
-    correo: 'Mismo correo',
-    cliente: 'El correo del cobro es el de su ficha',
-    correo_parcial: 'El correo quedó cortado en el sistema: coincide lo de antes de la «@»',
-    nombre: 'Por el nombre: el correo del cobro es otro',
-    nombre_otro_cliente: 'Por el nombre: el correo del cobro figura en la ficha de otro cliente',
-};
-const DEBILES = new Set(['nombre', 'nombre_otro_cliente', 'correo_parcial']);
-const MOTIVOS = { misma_persona: 'misma persona', mismo_monto: 'mismo monto', otra_pasarela: 'en la otra pasarela' };
-
-const FILTROS = [
-    { key: 'pendientes', label: 'Pendientes' },
-    { key: 'monto_distinto', label: 'Monto distinto' },
-    { key: 'sin_reportar', label: 'Sin reportar' },
-    { key: 'sin_ingreso', label: 'Sin ingreso' },
-    { key: 'coincide', label: 'Coinciden' },
-    { key: 'revisadas', label: 'Revisadas' },
-    { key: 'todas', label: 'Todas' },
-];
-
-export const REGLA = 'Una venta y un cobro van juntos si son de la misma persona y están a 3 días o menos (el reporte '
-    + 'se carga cuando se cierra la venta, y en septiembre el cobro llegó hasta 31 h después). Misma persona: el '
-    + 'mismo correo (el de la venta o el de su ficha), el correo cortado en el sistema, o dos palabras del nombre '
-    + '(sin tildes; una letra de diferencia vale). Primero se busca el mismo monto, después dos o tres cobros que '
-    + 'lo sumen (un pago partido) y al final la misma persona con otro monto (por nombre solo, hasta un 20 % de '
-    + 'diferencia). Stripe viene en UTC y se pasa a UTC−3. Cada fila deja ver con qué más podría ir.';
-
-/** Si la fila entra en el filtro de estado elegido. */
-export const pasaFiltro = (fila, filtro) => {
-    if (filtro === 'todas') return true;
-    if (filtro === 'revisadas') return !!fila.revisada;
-    if (filtro === 'pendientes') return fila.estado !== 'coincide' && !fila.revisada;
-    if (filtro === 'coincide') return fila.estado === 'coincide';
-    return fila.estado === filtro && !fila.revisada;
-};
-
-const normal = (texto) => String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
-
-const textoDeFila = (fila) => [
-    fila.venta?.nombre, fila.venta?.email, fila.venta?.tipo_pago, fila.reportado, fila.ingresado,
-    ...fila.movimientos.flatMap(m => [m.nombre, m.email, m.nota]),
-].map(normal).join(' ');
-
-const dia = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—');
-const diaHora = (iso) => (iso ? `${dia(iso)} ${iso.slice(11, 16)}` : '—');
-const nCobros = (n) => `${n} ${n === 1 ? 'cobro' : 'cobros'}`;
-const esTransferencia = (medio) => normal(medio).includes('transfer');
-
-/** Lo que dice el toast de un CSV subido. */
-export const resumenDeCarga = (r) => {
-    const nombre = r.archivo || 'El archivo';
-    if (!r.nuevas) return `${nombre}: ya estaba subido (${nCobros(r.repetidas)} repetidos)`;
-    return [`${nombre}: ${r.nuevas} ${r.nuevas === 1 ? 'cobro nuevo' : 'cobros nuevos'} de ${PASARELAS[r.pasarela]}`,
-        r.repetidas ? `${r.repetidas} ya estaban` : null,
-        r.omitidas ? `${r.omitidas} ${r.omitidas === 1 ? 'fila omitida' : 'filas omitidas'}` : null,
-        // El cierre de mes de la verificación de pagos (ADR-W106).
-        r.verificacion?.verificados ? `${r.verificacion.verificados} pagos verificados` : null,
-        r.verificacion?.no_cuadran ? `${r.verificacion.no_cuadran} no cuadran` : null,
-    ].filter(Boolean).join(' · ');
-};
-
-// ------------------------------------------------------------------------------------------------
-// Piezas
-
-/**
- * Un botón que pregunta en su lugar antes de corregir una venta («Usar $480.77», «Pasar a Hotmart»).
- * No es `InlineConfirm`: aquel es para borrar (tacho, deshacer diferido) y esto cambia un dato que
- * se puede volver a cambiar.
- */
-const Confirmar = ({ etiqueta, pregunta, onConfirmar, icono = null, titulo = null }) => {
-    const [fase, setFase] = useState('reposo');
-    const quieto = useReducedMotion();
-    if (fase === 'reposo') {
-        return (
-            <button type="button" className="btn btn--linea btn--sm fz-dif-accion" onClick={() => setFase('pregunta')}
-                title={titulo || undefined} aria-label={titulo || undefined}>
-                {icono}{etiqueta}
-            </button>
-        );
-    }
-    const confirmar = async () => {
-        setFase('guardando');
-        try {
-            await onConfirmar();
-        } catch {
-            // El aviso ya lo dio quien corrige: el botón vuelve a su lugar.
-        } finally {
-            setFase('reposo');
-        }
-    };
-    return (
-        <motion.span className="fz-dif-confirma" role="group" aria-label={pregunta}
-            initial={quieto ? false : { opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}
-            transition={quieto ? { duration: 0 } : { duration: 0.2, ease: [0.32, 0.72, 0, 1] }}>
-            <small>{pregunta}</small>
-            <button type="button" className="btn btn--linea btn--sm" disabled={fase === 'guardando'}
-                onClick={() => setFase('reposo')}>No</button>
-            <button type="button" className="btn btn--cta btn--sm" disabled={fase === 'guardando'} onClick={confirmar}>
-                {fase === 'guardando' ? '…' : 'Sí'}
-            </button>
-        </motion.span>
-    );
-};
-
-/** El campo de archivos, escondido: lo abren el botón «Subir CSV» y la zona de arrastre. */
-const useElegirArchivos = (onArchivos) => {
-    const input = useRef(null);
-    const campo = (
-        <input ref={input} type="file" accept=".csv,text/csv" multiple hidden aria-label="Archivos CSV"
-            onChange={(e) => {
-                const archivos = [...(e.target.files || [])];
-                e.target.value = '';
-                if (archivos.length) onArchivos(archivos);
-            }} />
-    );
-    return [campo, () => input.current?.click()];
-};
-
-/** Sin ningún CSV en el período: la zona donde soltarlos, con lo que se puede subir. */
-const ZonaDeCarga = ({ onArchivos, subiendo }) => {
-    const [encima, setEncima] = useState(false);
-    const [campo, elegir] = useElegirArchivos(onArchivos);
-    return (
-        <div className={`fz-dif-zona${encima ? ' fz-dif-zona--encima' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setEncima(true); }}
-            onDragLeave={() => setEncima(false)}
-            onDrop={(e) => {
-                e.preventDefault();
-                setEncima(false);
-                const archivos = [...(e.dataTransfer?.files || [])];
-                if (archivos.length) onArchivos(archivos);
-            }}>
-            <span className="vacio-icono"><FileUp size={24} /></span>
-            <p className="t-sm">Subí los CSV de Stripe y Hotmart del período para ver qué no cierra.</p>
-            <p className="t-cap mut">
-                Sirven los exports de cada pasarela y los de la planilla de conciliación (Stripe: fecha en UTC,
-                Amount, Fee, Total, nombre y correo; Hotmart: fecha de venta, precio bruto, precio de la oferta,
-                comisión, nombre y correo). Se pueden soltar acá.
-            </p>
-            <button type="button" className="btn btn--cta btn--sm" onClick={elegir} disabled={subiendo}>
-                <FileUp /> {subiendo ? 'Subiendo…' : 'Elegir archivos'}
-            </button>
-            {campo}
-        </div>
-    );
-};
-
-/** Los archivos que no dicen de qué pasarela son: se elige y se vuelven a subir. */
-const ElegirPasarela = ({ archivos, onElegir, onDescartar }) => archivos.map(archivo => (
-    <div key={archivo.name} className="fz-dif-elegir" role="group" aria-label={`Pasarela de ${archivo.name}`}>
-        <AlertTriangle aria-hidden="true" />
-        <span className="fz-dif-elegir-txt">No se reconoce de qué pasarela es <b>{archivo.name}</b>.</span>
-        {Object.entries(PASARELAS).map(([clave, label]) => (
-            <button key={clave} type="button" className="btn btn--linea btn--sm" onClick={() => onElegir(archivo, clave)}>
-                Es de {label}
-            </button>
-        ))}
-        <button type="button" className="ibtn ibtn--sm" aria-label={`Descartar ${archivo.name}`} onClick={() => onDescartar(archivo)}>
-            <X />
-        </button>
-    </div>
-));
-
-// ------------------------------------------------------------------------------------------------
-// KPIs
-
-const AYUDAS = {
-    reportado: 'Las ventas completadas del período reportadas por Stripe o Hotmart, por su monto bruto: lo mismo que suma el Resumen antes de descontar la comisión. Solo de las pasarelas con CSV en el período. En «Todas» van también las transferencias.',
-    ingresado: 'Lo que llegó de los cobros de los CSV con fecha en el período: el neto, ya sin la comisión real de la pasarela (Finanzas la estima en 4,4 % para Stripe y 8,2 % para Hotmart). Debajo, el bruto (lo que pagó el cliente) y esa comisión. En «Todas» suma también lo que entró por transferencia, que no viene en ningún CSV ni paga comisión: se cuenta igual en lo reportado, así que no cambia la diferencia.',
-    diferencia: 'Ingresado bruto menos reportado (los dos antes de la comisión). Positiva: entró más de lo que se reportó; negativa: se reportó algo que no entró. Se explica por las filas pendientes, las revisadas y las parejas con la venta o el cobro en otro período.',
-    pendientes: 'Las filas que no coinciden y nadie marcó como revisadas.',
-};
-
-const partesDeLaDiferencia = (por) => {
-    if (!por) return null;
-    const partes = [
-        Math.abs(por.pendientes) > 0.004 ? `${conSigno(por.pendientes)} pendientes` : null,
-        Math.abs(por.revisadas) > 0.004 ? `${conSigno(por.revisadas)} revisadas` : null,
-        Math.abs(por.otro_periodo) > 0.004 ? `${conSigno(por.otro_periodo)} otro período` : null,
-    ].filter(Boolean);
-    return partes.length ? partes.join(' · ') : 'Todo coincide';
-};
-
-export const KpisDiferencias = ({ kpis }) => {
-    const sinCsv = !kpis.con_csv;
-    const p = kpis.pendientes;
-    // Con el CSV de una sola pasarela, «Todas» es solo esa: se dice cuál falta.
-    const falta = kpis.con_csv && kpis.pasarelas?.length === 1 && Object.keys(PASARELAS).length > 1
-        ? Object.keys(PASARELAS).find(clave => !kpis.pasarelas.includes(clave)) : null;
-    const ventas = `${kpis.ventas} ${kpis.ventas === 1 ? 'venta' : 'ventas'}`;
-    // Solo «Todas» trae transferencias: no son de ninguna pasarela (ver `_con_transferencias`).
-    const transferencias = kpis.transferencias?.ventas ? kpis.transferencias : null;
-    const porTransferencia = transferencias
-        ? `incluye ${dinero(transferencias.total)} por transferencia` : null;
-    return (
-        <div className="fz-grid fz-grid--4">
-            <Cifron rotulo="Reportado" valor={dinero(kpis.reportado)} humo={HUMOS.marca} ayuda={AYUDAS.reportado}
-                sub={<>
-                    {falta ? `${ventas} · solo ${PASARELAS[kpis.pasarelas[0]]}, falta el CSV de ${PASARELAS[falta]}`
-                        : `${ventas} en el sistema`}
-                    {porTransferencia && <><br /><span>{porTransferencia}</span></>}
-                </>} />
-            {/* El neto en grande y el bruto y la comisión debajo (pedido del usuario, 09/10/2026),
-                como el Cash de Payroll. La diferencia sigue siendo la del bruto. */}
-            <Cifron rotulo="Ingresado" valor={sinCsv ? '—' : dinero(kpis.neto)} tono={sinCsv ? undefined : 'success'}
-                humo={HUMOS.ingreso} ayuda={`${AYUDAS.ingresado} Finanzas estima ${dinero(kpis.comision_estimada)} de comisión para lo reportado.`}
-                sub={sinCsv ? 'Falta el CSV del período' : <>
-                    {`bruto ${dinero(kpis.ingresado)} · comisión ${dinero(kpis.comision)}`}
-                    {porTransferencia && <><br /><span>{porTransferencia}</span></>}
-                </>} />
-            <Cifron rotulo="Diferencia" valor={sinCsv ? '—' : conSigno(kpis.diferencia)}
-                tono={sinCsv ? undefined : tonoDe(kpis.diferencia)} humo={HUMOS.info} ayuda={AYUDAS.diferencia}
-                sub={sinCsv ? 'Sin CSV no hay con qué comparar' : partesDeLaDiferencia(kpis.diferencia_por)} />
-            <Cifron rotulo="Pendientes" valor={sinCsv ? '—' : String(p.total)}
-                tono={sinCsv ? undefined : p.total ? 'warning' : 'success'} humo={HUMOS.gasto} ayuda={AYUDAS.pendientes}
-                sub={sinCsv ? 'Subí el CSV para comparar'
-                    : p.total ? `${p.monto_distinto} monto · ${p.sin_reportar} sin reportar · ${p.sin_ingreso} sin ingreso`
-                        : `Nada pendiente${kpis.revisadas ? ` · ${kpis.revisadas} revisadas` : ''}`} />
-        </div>
-    );
-};
-
-// ------------------------------------------------------------------------------------------------
-// La fila y su detalle
-
-/** Corregir a mano la venta reportada: monto, fecha y medio (con a quién, si pasa a transferencia). */
-const EditorVenta = ({ fila, opciones, onCorregir }) => {
-    const venta = fila.venta;
-    const [monto, setMonto] = useState(String(venta.monto));
-    const [fecha, setFecha] = useState(venta.fecha.slice(0, 10));
-    const [medio, setMedio] = useState(venta.metodo_pago || '');
-    const [quien, setQuien] = useState('');
-    const [error, setError] = useState(null);
-    const [guardando, setGuardando] = useState(false);
-    const medios = opciones?.medios || [];
-    const conActual = medios.some(m => m.clave === venta.metodo_pago) || !venta.metodo_pago
-        ? medios : [{ clave: venta.metodo_pago, label: venta.metodo_pago }, ...medios];
-    const cobro = fila.movimientos[0];
-
-    const cambios = {};
-    if (monto.trim() !== '' && Number(monto) !== venta.monto) cambios.monto = Number.isFinite(Number(monto)) ? Number(monto) : monto;
-    if (fecha && fecha !== venta.fecha.slice(0, 10)) cambios.fecha = fecha;
-    if (medio && medio !== venta.metodo_pago) cambios.metodo_pago = medio;
-    if (esTransferencia(medio) && quien) cambios.transferido_a = quien;
-    const hayCambios = Object.keys(cambios).length > 0;
-
-    const guardar = async () => {
-        setGuardando(true);
-        setError(null);
-        try {
-            await onCorregir(venta.id, cambios, 'Venta corregida');
-        } catch (e) {
-            setError(e?.response?.data?.error || 'No se pudo corregir la venta');
-        } finally {
-            setGuardando(false);
-        }
-    };
-
-    return (
-        <div className="fz-dif-editor" role="group" aria-label={`Corregir la venta de ${venta.nombre || 'este cliente'}`}>
-            <label className="fz-atr-campo">
-                <small>Monto reportado</small>
-                <span className="fz-monto">
-                    <span aria-hidden="true">$</span>
-                    <input type="number" inputMode="decimal" step="0.01" value={monto} aria-label="Monto reportado"
-                        onChange={(e) => setMonto(e.target.value)} />
-                </span>
-            </label>
-            <label className="fz-atr-campo">
-                <small>Fecha</small>
-                <input type="date" className="fz-select fz-dif-fecha" value={fecha} aria-label="Fecha de la venta"
-                    onChange={(e) => setFecha(e.target.value)} />
-            </label>
-            <label className="fz-atr-campo">
-                <small>Medio de pago</small>
-                <select className="fz-select" value={medio} aria-label="Medio de pago" onChange={(e) => setMedio(e.target.value)}>
-                    {conActual.map(m => <option key={m.clave} value={m.clave}>{m.label}</option>)}
-                </select>
-            </label>
-            {esTransferencia(medio) && (
-                <label className="fz-atr-campo">
-                    <small>Se le hizo a</small>
-                    <select className="fz-select" value={quien} aria-label="A quién se le hizo la transferencia"
-                        onChange={(e) => setQuien(e.target.value)}>
-                        <option value="">Elegí…</option>
-                        {(opciones?.transferido_a || []).map(o => <option key={o.clave} value={o.clave}>{o.label}</option>)}
-                    </select>
-                </label>
-            )}
-            {cobro && (
-                <span className="fz-dif-atajos">
-                    <button type="button" className="btn btn--linea btn--sm" onClick={() => setMonto(String(fila.ingresado))}>
-                        Monto del cobro
-                    </button>
-                    <button type="button" className="btn btn--linea btn--sm" onClick={() => setFecha(cobro.fecha.slice(0, 10))}>
-                        Fecha del cobro
-                    </button>
-                </span>
-            )}
-            {error && <p className="fz-nota fz-dif-error"><AlertTriangle /><span>{error}</span></p>}
-            <span className="fz-acciones">
-                <button type="button" className="btn btn--cta btn--sm" disabled={!hayCambios || guardando} onClick={guardar}>
-                    {guardando ? 'Guardando…' : 'Guardar corrección'}
-                </button>
-            </span>
-        </div>
-    );
-};
-
-const Detalle = ({ fila, opciones, onCorregir, onRevisar }) => {
-    const quieto = useReducedMotion();
-    const [nota, setNota] = useState(fila.revisada?.nota || '');
-    const venta = fila.venta;
-    return (
-        <motion.div className="fz-dif-detalle" role="region" aria-label="Detalle de la diferencia"
-            initial={quieto ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
-            transition={quieto ? { duration: 0 } : { duration: 0.22, ease: [0.32, 0.72, 0, 1] }}>
-            <div className="fz-dif-lados">
-                <div className="fz-dif-lado">
-                    <small>Lo reportado</small>
-                    {venta ? (
-                        <p className="t-sm">
-                            <b>{dinero(venta.monto)}</b> · {diaHora(venta.fecha)} · {venta.metodo_pago}
-                            {venta.tipo_pago ? ` · ${venta.tipo_pago}` : ''}
-                            {!venta.en_periodo && <span className="mut"> · de otro período</span>}
-                        </p>
-                    ) : <p className="t-sm mut">Ninguna venta en el sistema.</p>}
-                </div>
-                <div className="fz-dif-lado">
-                    <small>Lo ingresado</small>
-                    {fila.movimientos.length ? fila.movimientos.map(m => (
-                        <p key={m.id} className="t-sm">
-                            <b>{dinero(m.bruto)}</b> · {diaHora(m.fecha)} · {m.nombre || 'Sin nombre'}
-                            {m.email ? ` · ${m.email}` : ''}
-                            {m.bruto_desconocido
-                                ? <span style={{ color: v('warning') }}> · sin precio bruto: se toma el neto</span>
-                                : m.neto != null && <span className="mut"> · neto {dinero(m.neto)}</span>}
-                            {!m.en_periodo && <span className="mut"> · de otro período</span>}
-                            {m.nota && <span className="fz-dif-nota"> · «{m.nota}»</span>}
-                        </p>
-                    )) : <p className="t-sm mut">Ningún cobro en el CSV de {PASARELAS[fila.pasarela]}.</p>}
-                </div>
-            </div>
-            {fila.identidad && DEBILES.has(fila.identidad) && (
-                <p className="fz-nota fz-dif-aviso">
-                    <AlertTriangle />
-                    <span>
-                        {IDENTIDADES[fila.identidad]}
-                        {fila.identidad === 'nombre_otro_cliente' && fila.movimientos[0]?.cliente_nombre
-                            ? ` (${fila.movimientos[0].cliente_nombre}).` : '.'}
-                    </span>
-                </p>
-            )}
-            {fila.candidatos.length > 0 && (
-                <div className="fz-dif-candidatos">
-                    <small>También podría ir con</small>
-                    <ul>
-                        {fila.candidatos.map(c => (
-                            <li key={`${c.tipo}-${c.id}`} className="t-sm">
-                                <span className="chip" style={{ '--c': v(c.motivo === 'otra_pasarela' ? 'brand-secondary' : 'info') }}>
-                                    <span className="trunc">{MOTIVOS[c.motivo]}</span>
-                                </span>
-                                <span>
-                                    {c.tipo === 'venta' ? 'Venta' : 'Cobro'} de {c.nombre || 'sin nombre'} · <b>{dinero(c.monto)}</b>
-                                    {' '}· {dia(c.fecha)} · {PASARELAS[c.pasarela]}
-                                    {c.ocupado && <span className="mut"> · ya está en otra fila</span>}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-            {venta && <EditorVenta fila={fila} opciones={opciones} onCorregir={onCorregir} />}
-            {fila.estado !== 'coincide' && !fila.revisada && (
-                <div className="fz-dif-revisar">
-                    <label className="fz-atr-campo fz-dif-campo-nota">
-                        <small>Nota de la revisión (opcional)</small>
-                        <input className="fz-select" value={nota} maxLength={500} placeholder="Ej: redondeo de la pasarela"
-                            aria-label="Nota de la revisión" onChange={(e) => setNota(e.target.value)} />
-                    </label>
-                    <button type="button" className="btn btn--linea btn--sm" onClick={() => onRevisar(fila, true, nota)}>
-                        <Check /> Marcar como revisada
-                    </button>
-                </div>
-            )}
-            {fila.revisada && (
-                <p className="fz-nota">
-                    <Check />
-                    <span>
-                        Revisada por {fila.revisada.por || 'alguien'} el {dia(fila.revisada.at)}
-                        {fila.revisada.nota ? ` · «${fila.revisada.nota}»` : ''}
-                    </span>
-                </p>
-            )}
-        </motion.div>
-    );
-};
-
-// Medido con la tabla a ~995px (la de Kerwin): el estado tiene piso para «Monto distinto» entero (con
-// 118px se leía «Monto dist…»), y las acciones, para un botón con texto y tres íconos en un renglón.
-const COLS = { '--cols': '144px minmax(150px,1.5fr) 112px 124px 104px minmax(252px,1.3fr)', '--min': '970px' };
-
-const FilaDiferencia = ({ fila, abierta, onAbrir, onCorregir, onRevisar, onFicha }) => {
-    const estado = ESTADOS[fila.estado];
-    const venta = fila.venta;
-    const cobros = fila.movimientos;
-    const nombre = venta?.nombre || cobros[0]?.nombre || 'Sin nombre';
-    const email = venta?.email || cobros[0]?.email;
-    const pendiente = fila.estado !== 'coincide' && !fila.revisada;
-    const sugerencia = fila.sugerencia;
-
-    let principal = null;
-    if (pendiente && fila.estado === 'monto_distinto') {
-        principal = (
-            <Confirmar etiqueta={`Usar ${dinero(fila.ingresado)}`} pregunta={`¿Poner ${dinero(fila.ingresado)}?`}
-                onConfirmar={() => onCorregir(venta.id, { monto: fila.ingresado }, `Venta corregida a ${dinero(fila.ingresado)}`)} />
-        );
-    } else if (pendiente && sugerencia) {
-        principal = (
-            // «A Hotmart» y no «Pasar a Hotmart»: con el texto entero el último ícono bajaba de renglón.
-            <Confirmar etiqueta={`A ${sugerencia.metodo_pago}`} icono={<ArrowRightLeft />}
-                titulo={`Pasar la venta a ${sugerencia.metodo_pago}`}
-                pregunta={`¿La venta fue por ${sugerencia.metodo_pago}?`}
-                onConfirmar={() => onCorregir(sugerencia.venta_id, { metodo_pago: sugerencia.metodo_pago },
-                    `La venta pasó a ${sugerencia.metodo_pago}`)} />
-        );
-    } else if (pendiente && fila.estado === 'sin_reportar') {
-        principal = fila.cliente_id ? (
-            <button type="button" className="btn btn--linea btn--sm fz-dif-accion"
-                onClick={() => onFicha(fila.cliente_id, 'pagos', fila.person_uuid)}>
-                <User /> Agregar pago
-            </button>
-        ) : (
-            <span className="chip fz-dif-sin-cliente" style={{ '--c': v('text-muted') }}
-                title="El correo del cobro no es de ningún cliente del sistema: hay que cargar la venta.">
-                <span className="trunc">Sin cliente</span>
-            </span>
-        );
-    }
-
-    return (
-        <div className={`fz-fila fz-dif-fila${abierta ? ' fz-fila--abierta' : ''}${fila.revisada ? ' fz-dif-revisada' : ''}`}>
-            <span className="fz-dif-estado">
-                {fila.revisada ? (
-                    <span className="chip" style={{ '--c': v('text-muted') }} title={`${estado.label}, revisada`}>
-                        <Check /><span className="trunc">Revisada</span>
-                    </span>
-                ) : (
-                    <span className="chip" style={{ '--c': v(estado.tono) }}><span className="trunc">{estado.label}</span></span>
-                )}
-            </span>
-            <span className="fz-dif-nom">
-                <b title={nombre}>{nombre}</b>
-                <span className="fz-dif-sub" title={[email, PASARELAS[fila.pasarela], fila.identidad && IDENTIDADES[fila.identidad]].filter(Boolean).join(' · ')}>
-                    {PASARELAS[fila.pasarela]}
-                    {/* Antes del correo: un correo largo lo cortaría con «…». */}
-                    {fila.identidad && DEBILES.has(fila.identidad) && (
-                        <span className="fz-dif-debil">{fila.identidad === 'correo_parcial' ? ' · correo cortado' : ' · por nombre'}</span>
-                    )}
-                    {email ? ` · ${email}` : ''}
-                </span>
-            </span>
-            <span className="fz-dif-monto">
-                {venta ? (
-                    <>
-                        <b className="fz-n">{dinero(venta.monto)}</b>
-                        <span className="fz-dif-sub" title={venta.tipo_pago || ''}>
-                            {dia(venta.fecha)}{venta.en_periodo ? '' : ' · otro mes'}
-                        </span>
-                    </>
-                ) : <b className="fz-n mut40">—</b>}
-            </span>
-            <span className="fz-dif-monto">
-                {cobros.length ? (
-                    <>
-                        <b className="fz-n">{dinero(fila.ingresado)}</b>
-                        <span className="fz-dif-sub">
-                            {cobros.length > 1 ? `${dia(cobros[0].fecha)} · ${nCobros(cobros.length)}`
-                                : `${dia(cobros[0].fecha)}${cobros[0].en_periodo ? '' : ' · otro mes'}`}
-                        </span>
-                    </>
-                ) : <b className="fz-n mut40">—</b>}
-            </span>
-            <span className="fz-n fz-der" style={{ color: v(tonoDe(fila.diferencia)) }}>{conSigno(fila.diferencia)}</span>
-            <span className="fz-acciones fz-dif-acciones">
-                {principal}
-                {fila.cliente_id && !(pendiente && fila.estado === 'sin_reportar' && !sugerencia) && (
-                    <button type="button" className="ibtn ibtn--sm" title="Abrir la ficha del cliente"
-                        aria-label={`Abrir la ficha de ${nombre}`} onClick={() => onFicha(fila.cliente_id, null, fila.person_uuid)}>
-                        <User />
-                    </button>
-                )}
-                {pendiente && (
-                    <button type="button" className="ibtn ibtn--sm" title="Marcar como revisada"
-                        aria-label={`Marcar como revisada la diferencia de ${nombre}`} onClick={() => onRevisar(fila, true)}>
-                        <Check />
-                    </button>
-                )}
-                {fila.revisada && (
-                    <button type="button" className="ibtn ibtn--sm" title="Volver a pendientes"
-                        aria-label={`Volver a pendientes la diferencia de ${nombre}`} onClick={() => onRevisar(fila, false)}>
-                        <RotateCcw />
-                    </button>
-                )}
-                <button type="button" className="ibtn ibtn--sm fz-dif-abrir" aria-expanded={abierta}
-                    title={abierta ? 'Cerrar el detalle' : 'Ver el detalle y corregir'}
-                    aria-label={`${abierta ? 'Cerrar' : 'Ver'} el detalle de ${nombre}`} onClick={onAbrir}>
-                    {venta ? <Pencil /> : <ChevronDown />}
-                </button>
-            </span>
-        </div>
-    );
-};
-
-// ------------------------------------------------------------------------------------------------
-// Las cargas
-
-const Cargas = ({ cargas, pasarelas, onBorrar, onSubir, subiendo }) => {
-    const [campo, elegir] = useElegirArchivos(onSubir);
-    return (
-        <section className="panel">
-            <PanelCab titulo="CSV subidos"
-                tip="Cada archivo subido, con los cobros que trajo. Volver a subir el mismo (o uno que se pisa con otro) no duplica nada: las filas que ya estaban se cuentan como repetidas. Borrar una carga saca los cobros que entraron con ella.">
-                <button type="button" className="pastilla" onClick={elegir} disabled={subiendo}>
-                    <FileUp size={14} /><span>{subiendo ? 'Subiendo…' : 'Subir CSV'}</span>
-                </button>
-                {campo}
-            </PanelCab>
-            <div className="fz-dif-cobertura">
-                {Object.entries(PASARELAS).map(([clave, label]) => {
-                    const p = pasarelas[clave];
-                    return (
-                        <span key={clave} className="chip" style={{ '--c': v(p?.con_csv ? 'success' : 'text-muted') }}>
-                            <span className="trunc">
-                                {label} · {p?.con_csv ? `${nCobros(p.movimientos)} del ${dia(p.desde)} al ${dia(p.hasta)}` : 'sin CSV en el período'}
-                            </span>
-                        </span>
-                    );
-                })}
-            </div>
-            {cargas.length ? (
-                <div className="fz-scroll">
-                    <div className="fz-tabla" style={{ '--cols': 'minmax(170px,1.4fr) 150px 120px minmax(150px,1fr) 44px', '--min': '680px' }}>
-                        <div className="fz-cab">
-                            <span>Archivo</span><span>Cobros</span><span>Fechas</span><span>Subido</span><span />
-                        </div>
-                        {cargas.map(c => (
-                            <div key={c.id} className={`fz-fila${c.en_periodo ? '' : ' fz-dif-otra-carga'}`}>
-                                <span className="fz-dif-nom">
-                                    <b title={c.archivo || ''}>{c.archivo || 'Sin nombre'}</b>
-                                    <span className="fz-dif-sub">{PASARELAS[c.pasarela]}{c.en_periodo ? '' : ' · fuera del período'}</span>
-                                </span>
-                                <span className="fz-dif-nom">
-                                    <b className="num">{nCobros(c.movimientos)}</b>
-                                    <span className="fz-dif-sub">
-                                        {[c.repetidas ? `${c.repetidas} repetidas` : null, c.omitidas ? `${c.omitidas} omitidas` : null]
-                                            .filter(Boolean).join(' · ') || 'Todas nuevas'}
-                                    </span>
-                                </span>
-                                <span className="num mut">{c.desde ? `${dia(c.desde)} – ${dia(c.hasta)}` : '—'}</span>
-                                <span className="fz-dif-sub" title={c.subido_por || ''}>
-                                    {c.subido_por || 'Alguien'} · {dia(c.subido_at)}
-                                </span>
-                                <span className="fz-acciones">
-                                    <InlineConfirm tema="oscuro" compacto alto={32} tamIcono={13}
-                                        label={`Borrar la carga ${c.archivo || ''}`.trim()} question="¿Borrar?" confirmLabel="Sí"
-                                        doneLabel="Borrada" onConfirm={() => onBorrar(c)} />
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            ) : <p className="fz-vacio">Todavía no se subió ningún CSV.</p>}
-        </section>
-    );
-};
-
-// ------------------------------------------------------------------------------------------------
+const PENDIENTES = ['sin_reportar', 'sin_ingreso', 'grande', 'chica'];
+const TIPOS_FILTRO = [...PENDIENTES, 'coincide', 'revisadas'];
+const TONO_FILTRO = { sin_reportar: 'info', sin_ingreso: 'error', grande: 'error', chica: 'warning', coincide: 'success', revisadas: 'text-muted' };
 
 const Diferencias = ({ periodo }) => {
     const claveCache = `finanzas:diferencias:${periodo.desde}|${periodo.hasta}`;
     const [datos, setDatos] = useState(() => leerCache(claveCache)?.datos ?? null);
-    const [pasarela, setPasarela] = useState('todas');
-    const [filtro, setFiltro] = useState('pendientes');
+    // Varios filtros a la vez (Mario, 04/12/2026): cada tipo se prende y se apaga; ninguno = todas.
+    const [filtros, setFiltros] = useState(PENDIENTES);
     const [buscar, setBuscar] = useState('');
-    const [abierta, setAbierta] = useState(null);
-    const [ficha, setFicha] = useState(null);       // {clientId, seccion}
+    const [accionando, setAccionando] = useState(null); // clave de la fila abierta en «Accionar»
+    const [ficha, setFicha] = useState(null);           // {clientId, seccion, personUuid}
     const [subiendo, setSubiendo] = useState(false);
-    const [porElegir, setPorElegir] = useState([]); // archivos sin pasarela reconocida
+    const [porElegir, setPorElegir] = useState([]);     // archivos sin pasarela reconocida
     const pedido = useRef(0);
 
-    // Solo la respuesta del último pedido llega a la pantalla: una corrección rápida tras otra no
-    // deja la tabla con la conciliación de antes.
+    // Solo la respuesta del último pedido llega a la pantalla.
     const cargar = useCallback(async () => {
         const n = ++pedido.current;
         try {
             const respuesta = await apiFz.getConciliacion(periodo);
             guardarCache(claveCache, respuesta);
             if (n === pedido.current) setDatos(respuesta);
+            return respuesta;
         } catch {
             if (n === pedido.current) toast.error('No se pudo cargar la conciliación');
+            return null;
         }
     }, [periodo, claveCache]);
-    // Recordado por período (cacheDeVistas): volver a Diferencias no lo vuelve a pedir.
     useEffect(() => {
         const guardado = leerCache(claveCache);
         setDatos(guardado ? guardado.datos : null);
         if (!esFresco(guardado)) cargar();
     }, [cargar]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const filas = datos?.filas || [];
+    const texto = normal(buscar);
+    const visibles = useMemo(() => filas.filter((f) => (!filtros.length || filtros.some((k) => pasaFiltro(f, k)))
+        && (!texto || textoDeFila(f).includes(texto))), [filas, filtros, texto]);
+    const soloPendientes = filtros.length === PENDIENTES.length && PENDIENTES.every((k) => filtros.includes(k));
+    const alternar = (k) => setFiltros((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]));
 
     const subir = async (archivos, elegida = null) => {
         setSubiendo(true);
@@ -658,121 +81,139 @@ const Diferencias = ({ periodo }) => {
                 else toast.error(`${archivo.name}: ${cuerpo?.error || 'no se pudo subir'}`);
             }
         }
-        setPorElegir(lista => [...lista.filter(a => !archivos.includes(a)), ...sinPasarela]);
+        setPorElegir((lista) => [...lista.filter((a) => !archivos.includes(a)), ...sinPasarela]);
         setSubiendo(false);
         await cargar();
     };
 
-    const corregir = async (ventaId, cambios, aviso) => {
+    // La que sigue a `clave` en la lista, salteando las que se acaban de resolver.
+    const siguienteDe = (clave, saltear = []) => {
+        const i = visibles.findIndex((f) => f.clave === clave);
+        return visibles.slice(i + 1).find((f) => !saltear.includes(f.clave) && pendiente(f))?.clave || null;
+    };
+
+    /** Hace la acción, recarga y abre la siguiente pendiente (o cierra si no hay más). */
+    const resolver = async (fila, fn, aviso, saltear = []) => {
+        const siguiente = siguienteDe(fila.clave, [fila.clave, ...saltear]);
         try {
-            const r = await apiFz.corregirVenta(ventaId, cambios);
-            toast.success(aviso || 'Venta corregida');
-            await cargar();
-            return r;
+            await fn();
         } catch (e) {
-            toast.error(e?.response?.data?.error || 'No se pudo corregir la venta');
+            toast.error(e?.response?.data?.error || 'No se pudo guardar');
             throw e;
         }
+        toast.success(aviso);
+        const nuevos = await cargar();
+        const sigue = nuevos?.filas.find((f) => f.clave === siguiente);
+        setAccionando(sigue && pendiente(sigue) ? siguiente : null);
     };
 
-    const revisar = async (fila, revisada, nota = '') => {
-        try {
-            await apiFz.marcarRevisada(fila.clave, revisada, revisada ? { estado: fila.estado, nota } : {});
-            toast.success(revisada ? 'Diferencia marcada como revisada' : 'La diferencia volvió a pendientes');
-            await cargar();
-        } catch {
-            toast.error('No se pudo guardar la revisión');
-        }
-    };
-
-    const borrarCarga = async (carga) => {
-        try {
-            await apiFz.borrarCarga(carga.id);
-            await cargar();
-        } catch {
-            toast.error('No se pudo borrar la carga');
-        }
-    };
+    const accionesDe = (fila) => ({
+        corregir: (ventaId, cambios, aviso) => resolver(fila, () => apiFz.corregirVenta(ventaId, cambios), aviso || 'Venta corregida'),
+        excluir: (ventaId) => resolver(fila, () => apiFz.marcarExclusion(ventaId, true), 'Fuera del payroll: no suma comisiones'),
+        cancelar: (ventaId) => resolver(fila, () => apiFz.cancelarVenta(ventaId), 'Venta cancelada: no cuenta para ingresos ni comisiones'),
+        revisar: (revisada, nota = '') => resolver(fila,
+            () => apiFz.marcarRevisada(fila.clave, revisada, revisada ? { estado: fila.estado, nota } : {}),
+            revisada ? 'Revisada' : 'Volvió a pendientes'),
+        // La comisión de la venta va sobre lo reportado (ADR-W358) y la fila queda revisada.
+        tomarEquipo: (nota) => resolver(fila, async () => {
+            await apiFz.elegirBaseComision(fila.venta.id, 'equipo');
+            await apiFz.marcarRevisada(fila.clave, true, { estado: fila.estado, nota });
+        }, 'Comisión sobre lo de equipo'),
+        volver: () => resolver(fila, async () => {
+            if (fila.venta?.base_comision === 'equipo') await apiFz.elegirBaseComision(fila.venta.id, 'bancos');
+            await apiFz.marcarRevisada(fila.clave, false);
+        }, 'Volvió a pendientes'),
+        // Unir dos filas sueltas: quedan revisadas las dos, cada una con la nota de con cuál va.
+        // Fusionar (Mario, 04/12/2026): la venta suelta y el cobro suelto pasan a ser una sola fila, y la
+        // comisión va sobre ese cobro. Si los dos son del mismo lado, quedan revisadas con la nota.
+        unir: (otra) => {
+            const [conVenta, conCobro] = fila.venta && !fila.movimientos.length ? [fila, otra] : [otra, fila];
+            if (conVenta.venta && !conVenta.movimientos.length && !conCobro.venta && conCobro.movimientos.length) {
+                return resolver(fila, () => apiFz.unirCobros(conVenta.venta.id, conCobro.movimientos.map((m) => m.id)),
+                    `Fusionadas: el cobro de ${nombreDe(conCobro)} va con la venta de ${nombreDe(conVenta)}`, [otra.clave]);
+            }
+            const nota = (f) => `Va con ${nombreDe(f)} (${money(f.venta?.monto ?? f.ingresado)}, ${dia(f.venta?.fecha || f.movimientos[0]?.fecha)})`;
+            return resolver(fila, async () => {
+                await apiFz.marcarRevisada(fila.clave, true, { estado: fila.estado, nota: nota(otra) });
+                await apiFz.marcarRevisada(otra.clave, true, { estado: otra.estado, nota: nota(fila) });
+            }, 'Unidas: las dos quedan revisadas', [otra.clave]);
+        },
+        sumarAVenta: (p) => resolver(fila, () => apiFz.unirCobros(p.id, fila.movimientos.map((m) => m.id), true),
+            `Sumado: el cobro va con la venta de ${p.nombre || 'esa persona'}`),
+        separar: () => resolver(fila, () => apiFz.separarCobros(fila.venta.id), 'Separadas: la venta y el cobro vuelven a ir solos'),
+        ficha: (seccion) => {
+            setAccionando(null);
+            setFicha({ clientId: fila.cliente_id, seccion, personUuid: fila.person_uuid });
+        },
+    });
 
     if (!datos) return <EsqueletoTablero rotulo="Cargando las diferencias…" />;
 
-    const kpis = datos.kpis[pasarela] || datos.kpis.todas;
-    const conCsv = Object.values(datos.pasarelas).some(p => p.con_csv);
-    const dePasarela = datos.filas.filter(f => pasarela === 'todas' || f.pasarela === pasarela);
-    const texto = normal(buscar);
-    const visibles = dePasarela.filter(f => pasaFiltro(f, filtro) && (!texto || textoDeFila(f).includes(texto)));
-    const opcionesPasarela = [{ key: 'todas', label: 'Todas' }, ...Object.entries(PASARELAS).map(([key, label]) => ({ key, label }))];
-    const opcionesFiltro = FILTROS.map(f => ({ ...f, cuenta: dePasarela.filter(x => pasaFiltro(x, f.key)).length }));
+    const conCsv = Object.values(datos.pasarelas).some((p) => p.con_csv);
+    const cuenta = (k) => filas.filter((x) => pasaFiltro(x, k)).length;
+    const titulo = soloPendientes ? 'Pendientes' : !filtros.length ? 'Todas'
+        : filtros.length === 1 ? FILTROS.find((f) => f.key === filtros[0])?.label : 'Filtradas';
+    const abierta = accionando && filas.find((f) => f.clave === accionando);
+    const posicion = abierta && visibles.includes(abierta)
+        ? { n: visibles.indexOf(abierta) + 1, total: visibles.length } : null;
 
     let vacio = null;
-    if (!dePasarela.length) {
-        vacio = pasarela !== 'todas' && !datos.pasarelas[pasarela]?.con_csv
-            ? `No hay CSV de ${PASARELAS[pasarela]} en este período.`
-            : 'No hay ventas por Stripe o Hotmart ni cobros en este período.';
-    } else if (!visibles.length) {
-        vacio = texto ? `Ninguna fila coincide con «${buscar.trim()}».`
-            : filtro === 'pendientes' ? 'Nada pendiente: lo reportado y lo ingresado cierran.'
-                : 'Ninguna fila en este estado.';
+    if (!filas.length) vacio = 'No hay ventas por Stripe o Hotmart ni cobros en este mes.';
+    else if (!visibles.length) {
+        vacio = texto ? `Nada coincide con «${buscar.trim()}».`
+            : soloPendientes ? 'Nada pendiente: equipo y bancos cierran.' : 'Nada en este filtro.';
     }
 
     return (
         <>
-            <KpisDiferencias kpis={kpis} />
+            <NucleoDiferencias nucleo={datos.kpis.nucleo} filas={filas} />
 
-            <section className="panel">
-                <PanelCab titulo="Lo reportado contra lo ingresado" tip={REGLA}>
+            <section className="panel fz-dif-lista">
+                <div className="fz-dif-barra">
+                    <h2 className="t-h3">{titulo}<span className="fz-dif-n">{visibles.length}</span></h2>
+                    <Tip texto={REGLA} titulo="Cómo se cruzan" />
                     {conCsv && (
-                        <label className="busca busca--sm fz-dif-busca">
-                            <Search aria-hidden="true" />
-                            <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
-                                placeholder="Buscar cliente, correo, monto…" aria-label="Buscar en las diferencias" />
-                        </label>
+                        <div className="fz-dif-barra-der">
+                            <FiltroMultiple texto={titulo} cuenta={visibles.length}
+                                atajos={[{ key: 'pendientes', label: 'Pendientes', cuenta: cuenta('pendientes'), activo: soloPendientes },
+                                    { key: 'todas', label: 'Todas', cuenta: filas.length, activo: !filtros.length }]}
+                                opciones={TIPOS_FILTRO.map((k) => ({ key: k, label: FILTROS.find((x) => x.key === k).label, cuenta: cuenta(k),
+                                    color: `var(--${TONO_FILTRO[k]})`, activo: filtros.includes(k) }))}
+                                onAtajo={(k) => setFiltros(k === 'todas' ? [] : PENDIENTES)} onAlternar={alternar} />
+                            <label className="busca busca--sm fz-dif-busca">
+                                <Search aria-hidden="true" />
+                                <input type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)}
+                                    placeholder="Buscar…" aria-label="Buscar cliente, correo o monto" />
+                            </label>
+                        </div>
                     )}
-                </PanelCab>
+                </div>
                 <ElegirPasarela archivos={porElegir} onElegir={(archivo, clave) => subir([archivo], clave)}
-                    onDescartar={(archivo) => setPorElegir(lista => lista.filter(a => a !== archivo))} />
+                    onDescartar={(archivo) => setPorElegir((lista) => lista.filter((a) => a !== archivo))} />
                 {!conCsv ? <ZonaDeCarga onArchivos={(a) => subir(a)} subiendo={subiendo} /> : (
-                    <>
-                        <div className="fz-dif-filtros">
-                            <Segmented chico opciones={opcionesPasarela} valor={pasarela} onChange={setPasarela}
-                                ariaLabel="Pasarela" />
-                            <Segmented chico opciones={opcionesFiltro} valor={filtro} onChange={setFiltro}
-                                ariaLabel="Estado de las filas" />
-                        </div>
-                        <div className="fz-scroll">
-                            <div className="fz-tabla fz-dif-tabla" style={COLS}>
-                                <div className="fz-cab">
-                                    <span>Estado</span>
-                                    <span>Cliente</span>
-                                    <span>Reportado</span>
-                                    <span>Ingresado</span>
-                                    <span className="fz-der">Diferencia</span>
-                                    <span className="fz-der">Corregir</span>
-                                </div>
-                                {visibles.map(fila => (
-                                    <React.Fragment key={fila.clave}>
-                                        <FilaDiferencia fila={fila} abierta={abierta === fila.clave}
-                                            onAbrir={() => setAbierta(a => (a === fila.clave ? null : fila.clave))}
-                                            onCorregir={corregir} onRevisar={revisar}
-                                            onFicha={(clientId, seccion, personUuid) => setFicha({ clientId, seccion, personUuid })} />
-                                        {abierta === fila.clave && (
-                                            <Detalle fila={fila} opciones={datos.opciones}
-                                                onCorregir={corregir} onRevisar={revisar} />
-                                        )}
-                                    </React.Fragment>
-                                ))}
-                                {vacio && <p className="fz-vacio">{vacio}</p>}
+                    <div className="fz-scroll">
+                        <div className="fz-dl">
+                            <div className="fz-dl-cab">
+                                <span>Cliente</span><span>Qué pasó</span><span>Equipo</span><span>Bancos</span>
+                                <span className="fz-der">Diferencia</span><span />
                             </div>
+                            {visibles.map((fila) => (
+                                <FilaDiferencia key={fila.clave} fila={fila} pista={pendiente(fila) ? pistasDe(fila, filas)[0] : null}
+                                    onAccionar={() => setAccionando(fila.clave)} />
+                            ))}
+                            {vacio && <p className="fz-vacio">{vacio}</p>}
                         </div>
-                    </>
+                    </div>
                 )}
             </section>
 
-            <Cargas cargas={datos.cargas} pasarelas={datos.pasarelas} onBorrar={borrarCarga}
-                onSubir={(a) => subir(a)} subiendo={subiendo} />
-
-            {/* En un portal: la `.vista` anima a sus hijos con `transform`, y un `fixed` adentro de
-                uno de ellos queda atado a esa caja en vez de a la ventana. */}
+            {/* En un portal: un `fixed` dentro de la vista animada queda atado a su caja. */}
+            {abierta && createPortal(
+                <Accionar key={abierta.clave} fila={abierta} filas={filas} pasarelas={datos.pasarelas} pistas={pistasDe(abierta, filas)} opciones={datos.opciones}
+                    posicion={posicion} acciones={accionesDe(abierta)} onCerrar={() => setAccionando(null)}
+                    onSaltar={() => setAccionando(siguienteDe(abierta.clave))} />,
+                document.body,
+            )}
             {ficha && createPortal(
                 <FichaLeadModal clientId={ficha.clientId} personUuid={ficha.personUuid || null} pestanaInicial="hist" seccionInicial={ficha.seccion}
                     onCerrar={() => setFicha(null)} onCambio={cargar} />,

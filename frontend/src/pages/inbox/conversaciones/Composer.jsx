@@ -168,7 +168,8 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
         return onEnviar(conMarca({ ...cuerpo, pausar }), rotulo || cuerpo.texto);
     };
     // Lo pegado de la Guía: sin [corchetes] sin completar, una línea en blanco separa los mensajes, el primero lleva
-    // la marca de la opción y, si el paso «pasa a la siguiente», el lead cambia de etapa al salir.
+    // la marca de la opción. Si el paso «pasa a la siguiente», el lead cambia de etapa cuando contesta, no al salir
+    // (ADR-W344, `guia_avance.py`).
     const enviarTexto = async () => {
         if (!deGuia) { enviar({ texto }); return; }
         if (faltaCompletar(texto)) { toast('Completá lo que está entre [corchetes] antes de mandar', 'error'); return; }
@@ -178,16 +179,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
         setTexto('');
         guardarBorrador(contacto.id, '');
         // Salen de a uno, con unos segundos entre cada uno (`useEnvio`); el primero lleva la marca de la Guía.
-        const ok = await onEnviarVarios(lista.map((t, i) => [i === 0 ? conMarca({ texto: t, pausar, guia: elegido.clave }) : { texto: t, pausar }, t]));
-        if (!ok) return;
-        if (elegido.pasaA) {
-            try {
-                await inboxApi.moverFase(contacto.id, elegido.pasaA);
-                onCambio();
-            } catch (e) {
-                toast(e.response?.data?.message || 'No se pudo pasar de etapa', 'error');
-            }
-        }
+        await onEnviarVarios(lista.map((t, i) => [i === 0 ? conMarca({ texto: t, pausar, guia: elegido.clave }) : { texto: t, pausar }, t]));
     };
     // WhatsApp pasadas las 24 h: una plantilla aprobada, con la casilla Seguimiento (ADR-W295).
     const mandarPlantilla = async (p) => {

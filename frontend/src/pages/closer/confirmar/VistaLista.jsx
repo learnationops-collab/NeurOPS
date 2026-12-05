@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Check, ChevronDown, MessageCircle } from 'lucide-react';
 import { Button, EmptyState } from '../../../components/standard';
+import useEscribirWhatsapp from '../../../components/whatsapp/useEscribirWhatsapp';
 import Celda, { Etiqueta, urgenciaDe } from './Celda';
 import { siguienteEtapa } from './etapas';
 
@@ -11,6 +12,8 @@ const whatsapp = (tel) => `https://wa.me/${String(tel || '').replace(/\D/g, '')}
 
 export default function VistaLista({ vista, grupos, catalogo, ahora, nombreCloser, seleccionada, onAbrir, onMover, primario }) {
     const [abiertos, setAbiertos] = useState({}); // clave de grupo → true/false (sin tocar: lo que diga el grupo)
+    // Con número propio en Work (Dari, ADR-W333) se le escribe desde ahí; si no, se abre WhatsApp.
+    const wa = useEscribirWhatsapp();
     const props = vista.props.map(k => catalogo.find(p => p.clave === k)).filter(Boolean);
     const columnas = ['minmax(var(--cv-col1, 200px),1.3fr)', ...props.map(p => p.ancho), '170px'].join(' ');
     const conGrupos = vista.agrupar !== 'ninguno';
@@ -19,6 +22,7 @@ export default function VistaLista({ vista, grupos, catalogo, ahora, nombreClose
     }
     return (
         <div className="cv-lista">
+            {wa.modal}
             {grupos.filter(g => g.items.length).map(g => {
                 const id = `${vista.id}:${g.clave}`;
                 const abierto = abiertos[id] ?? !g.plegado;
@@ -52,7 +56,13 @@ export default function VistaLista({ vista, grupos, catalogo, ahora, nombreClose
                                             </div>
                                             {props.map(p => <div key={p.clave} role="cell"><Celda agenda={a} clave={p.clave} ahora={ahora} nombreCloser={nombreCloser} /></div>)}
                                             <div role="cell" className="cv-acc" onClick={(e) => e.stopPropagation()}>
-                                                {a.phone && (
+                                                {a.phone && wa.linea && a.id > 0 && (
+                                                    <button type="button" className="cv-wa" onClick={() => wa.abrir(a.id, a.lead_name)}
+                                                        aria-label={`Escribirle por WhatsApp a ${a.lead_name}`} title={`Escribirle desde el número de ${wa.linea.nombre}`}>
+                                                        <MessageCircle aria-hidden="true" />
+                                                    </button>
+                                                )}
+                                                {a.phone && !(wa.linea && a.id > 0) && (
                                                     <a className="cv-wa" href={whatsapp(a.phone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${a.lead_name}`} title="Abrir WhatsApp">
                                                         <MessageCircle aria-hidden="true" />
                                                     </a>

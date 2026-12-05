@@ -59,11 +59,11 @@
 - Responder una historia con OLVIDO y después otra con IRVING arranca IRVING: antes «Irving» se tomaba como la respuesta a la pregunta de OLVIDO. Un DM común no cambia: si el bot espera una respuesta, la palabra cuenta como respuesta ([motor.py](../../app/automatizaciones/motor.py), [eventos.py](../../app/automatizaciones/nucleo/eventos.py)).
 - Datos en producción: automatizaciones «Orgánico · Historia OLVIDO» (#5) e «Orgánico · Historia IRVING» (#6), publicadas y activas, con sus campañas orgánicas (#12 y #13, con variantes de la palabra y el reparto de PLAN). IRVING lleva el botón «Ver entrevista».
 
-### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W316)
+### 01/12/2026 · Learnito: los números del Dashboard comercial, sin IA (ADR-W330)
 - Learnito responde al instante, con el mismo número que Analizar › Dashboard, unas 30 métricas: show up, close rate (por llamada, por presentación y real), cash, ticket, ventas, señas, comisión, CAC, por cobrar y, para setters, entrantes, cualificación, apertura, respuesta de aperturas, conversión, bienvenidas, follow-ups y ventas originadas. Con el período que digas («mes pasado», «semana», «noviembre») y el cambio contra el anterior ([metricas.py](../../app/services/learnito_motor/metricas.py)).
 - «Ranking de cash», «quién tiene mejor show up» o «entrantes por setter» responden con Comparativas. Cada uno ve lo suyo, como en el tablero; la dirección, el equipo o a quien nombre. «/metricas» lista las disponibles.
 
-### 01/12/2026 · Learnito: Mi sueldo, el reporte del día y Triage, sin IA (ADR-W317)
+### 01/12/2026 · Learnito: Mi sueldo, el reporte del día y Triage, sin IA (ADR-W331)
 - «Mi sueldo de noviembre» o «cuánto voy a cobrar este mes»: total, base, comisión por concepto, bonos y descuentos, lo mismo que Mi sueldo. La dirección comercial lo pide de cualquiera («sueldo de Paula el mes pasado») ([equipo.py](../../app/services/learnito_motor/equipo.py)).
 - «Mi reporte de ayer» o «qué me falta del reporte»: estado, lo que falta, los números del día y los avisos; «cómo me fue esta semana», el historial.
 - «Métricas de triage» (o «asistencia de triage esta semana», «triage por persona»): agendas, asistencia, calificados, low ticket y pases al closer, como el tablero de Triage. La triage ve lo suyo.
@@ -108,3 +108,270 @@
 - Pestaña nueva **Analizar**, primera y por defecto: cifras (agendas, show up, ventas y cierre, señas), agendas por día coloreadas por closer, fuente, embudo, país o resultado, y tabla por closer; toda cifra abre su lista de agendas con la ficha ([agendasTab/](../../frontend/src/pages/admin/workshop/agendasTab/)).
 - Las agendas de los talleres traen país y segmento ([workshop_agendas_service.py](../../app/services/workshop_agendas_service.py)); Correlaciones acepta talleres elegidos a mano.
 - Anuncios de Meta y Tráfico miran los días de los talleres elegidos en lugar de un período propio.
+
+### 02/12/2026 · Inbox: la misma palabra en otra historia no repite el flujo (ADR-W328)
+- Quien responde dos historias con RETENER recibe la secuencia una sola vez. Si después responde con otra palabra (OLVIDO, IRVING), esa sí arranca ([motor.py](../../app/automatizaciones/motor.py), [campanas.py](../../app/automatizaciones/campanas.py)).
+
+### 02/12/2026 · Marketing: los docks escondidos ya no tapan botones
+- Con una ventana abierta, los docks de Work se volvían invisibles pero seguían recibiendo el mouse (sus hijos tienen `pointer-events:auto`): tapaban Duplicar, Copiar y PDF y mostraban sus avisos. Ahora quedan con `visibility:hidden` y sin eventos ([panelMarketing.css](../../frontend/src/pages/operations/marketing/panelMarketing.css)).
+
+### 03/12/2026 · Marketing: minimizar creativos al dock (ADR-W329)
+- La hoja del creativo tiene «−» para minimizarlo; queda como ficha en el dock de Marketing y se vuelve a abrir con un toque. Se pueden tener varios ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Learnito: Marketing, Programas y Workshop, sin IA (ADR-W332)
+- Learnito responde sin IA los números de Marketing (Setting, Workshop y Otras; palabras clave; por segmento), de Programas (AL, RR y SI) y de cada Workshop (el último, el de una fecha o los últimos N), con la misma cuenta que cada pantalla ([marketing.py](../../app/services/learnito_motor/marketing.py)).
+- Los ADR de Learnito del 01/12 pasan a W330 y W331: sus números ya estaban usados.
+
+### 03/12/2026 · Comparativas sin meta_reviewer; mockup de Learnito 1.1
+- meta_reviewer (el usuario de la revisión de la app de Meta) ya no aparece en las Comparativas ni en el ranking de Learnito ([comercial_service.py](../../app/services/comercial_service.py)).
+- El mockup de Learnito 1.1 entra al repo con los números reales del 30/11 y los nombres de leads y clientes inventados ([docs/mockups/learnito-1-1/](../mockups/learnito-1-1/index.html)); el diagnóstico tampoco nombra leads.
+
+### 03/12/2026 · Dari le escribe por WhatsApp desde su número (ADR-W333)
+- En Confirmar, en Seguir y en el teléfono de la ficha, Dari (y admin u operador) tiene «Escribirle por WhatsApp»: elige una plantilla aprobada del +55, la ve completa con los datos de la llamada (nombre, día y hora en la zona del lead, closer, link) y sale desde su número. La conversación le queda en su Inbox ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
+- Qué va en cada variable sale del ejemplo que Meta guarda de la plantilla; los avisos al equipo (teléfono, grupo, fuente) no se ofrecen.
+- Entra al repo el mockup del número de Dari ([docs/mockups/numero-dari/](../mockups/numero-dari/index.html)).
+
+### 03/12/2026 · Los leads con agenda de Dari pasan a ella en el Inbox (ADR-W334)
+- Las conversaciones de WhatsApp (los dos números) de los leads que están en Confirmar o en el Seguir de Dari quedan asignadas a ella; antes de agendar siguen siendo del setter ([linea_asignar.py](../../app/whatsapp/linea_asignar.py)).
+
+### 03/12/2026 · Marketing: Drive vuelve a leer las carpetas
+- «Cargar links» fallaba con «Invalid field selection readOnly»: Drive v3 no tiene ese campo. Ahora se deduce de `capabilities.canEdit` ([drive_puente.py](../../app/marketing_app/drive_puente.py)).
+
+### 03/12/2026 · Marketing: Montaje sólo con conjuntos nuevos; Preparar videos reintenta
+- En Montaje, un conjunto ya publicado sin anuncios por subir no aparece; los nuevos (sin nada publicado) sí, aunque estén vacíos ([pagina.html](../../app/marketing_app/pagina.html), `conjPublicado`).
+- Preparar videos: si una copia falla por un corte (502 de Railway), mira la carpeta Publicador y, si no quedó, la reintenta una vez (`copiarPrep`). Lo que ya está en Publicador se saltea.
+
+### 03/12/2026 · Marketing: Montaje, Preparar videos y Cargar links (ADR-W335)
+- Montaje muestra sólo los conjuntos con anuncios por subir; uno vacío, sólo si se acaba de crear con «+ Conjunto».
+- Preparar videos abre sin link y su botón es «Pegar y preparar videos» (pega el link copiado y arranca).
+- Cargar links: no lee la carpeta Publicador; dos videos para el mismo lugar se eligen con «Usar este» en vez de ir a «Sin ubicar»; cada fila marca Meta y Drive; una casilla por creativo deja cargar sólo algunos ([pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Marketing: Publicar encuentra videos con el conjunto renombrado
+- Si el título del video en Meta no coincide entero (el conjunto cambió de edad después de Preparar videos, 27-35 → 27-40), Publicar busca el mismo anuncio en el conjunto igual salvo los números; si no, el anuncio solo cuando hay uno nomás con ese nombre (`videoParecido` en [pagina.html](../../app/marketing_app/pagina.html)).
+
+### 03/12/2026 · Marketing: aviso claro cuando falta el token de escritura de Meta
+- Publicar fallaba al crear el conjunto con «Object with ID act_… does not exist (subcode 33)»: Work no tiene `META_ADS_WRITE_TOKEN` y usa el de solo lectura (`ads_read`). Ahora el error lo dice así ([meta_graph.py](../../app/marketing_app/meta_graph.py)). Falta cargar el token en Railway.
+
+### 03/12/2026 · Automatizaciones: APROBADO entra a «Direct Sale | Gral»
+- La palabra clave APROBADO se sumó a la campaña de automatización «Direct Sale | Gral» (id 10), junto a APUNTES y BOTELLA: mismo flujo, misma campaña de Meta y mismo reparto (60/40). Cambio de datos en producción con `campanas.guardar`, queda en el log de cambios de la campaña.
+
+### 03/12/2026 · Agenda de la Academia: reuniones del equipo de una sola vez
+- `POST/PATCH /api/external/academy/agenda/reuniones` acepta `unica: true`: el evento de Google se crea sin repetición (sin RRULE, `hasta` ni `saltear`). Lo usan las reuniones de una sola vez y las que se agendan por disponibilidad (ADR-259 de la Academia) ([agenda.py](../../app/api/external/agenda.py)).
+
+### 04/12/2026 · Ficha: «Se presentó y no cerró» puede agendar una 2ª llamada
+- En el árbol de Resultado, «Se presentó la oferta pero no se cerró. ¿Siguiente acción?» suma «Agendar 2ª llamada» (primera opción, no en Momentum): mismo formulario y mismo guardado que la 2ª llamada sin oferta, vuelve a Por confirmar como `segunda_llamada` (ADR-W336, [arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js)).
+
+### 04/12/2026 · Confirmar: la tarjeta marcaba «No decisor» a todos
+- La pregunta del formulario es «¿Necesitás apoyo de alguien…?». «No, depende 100% de mí» caía en el «no» suelto y salía «No decisor», igual que «Sí, necesito el apoyo de mis padres/pareja»: todos los leads aparecían como no decisores. Ahora lo de decidir solo se mira primero, y un «no» o «sí» pelado contesta si necesita apoyo ([propiedades.js](../../frontend/src/pages/closer/confirmar/propiedades.js)). Los puntos del segmento ya lo leían bien.
+
+### 04/12/2026 · Decisor: formulario contra llamada (ADR-W337)
+- Resultado: si el closer marca «No, sin decisor» y el formulario decía que decide solo, pregunta qué fue (Objeción, Situación real u Otro) con comentario ([arbolResultado.preguntas.js](../../frontend/src/components/ficha/arbolResultado.preguntas.js), [decisor_contradice.py](../../app/services/decisor_contradice.py)).
+- Analizar › Por qué compran: bloque «Decía que decide solo» con el reparto y los comentarios ([PorQueCompran.jsx](../../frontend/src/pages/comercial/components/PorQueCompran.jsx)).
+- La lectura del decisor del formulario pasó a [decisorFormulario.js](../../frontend/src/utils/decisorFormulario.js): la usan la tarjeta de Confirmar y Resultado.
+
+### 04/12/2026 · Ficha › Formulario más fácil de leer
+- Cada pregunta con un rótulo corto (Examen, Etapa, Duración trabajo, Motivación, Principal problema, Presupuesto, Decisor, Correo); la pregunta entera queda en el tooltip. Las respuestas quedan alineadas aunque la fila no tenga puntos. El segmento se muestra como «Segmento A» con su color y los puntos, en vez de la regla de la suma ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx)).
+
+### 04/12/2026 · Ficha: «Pasar» lee el calendario del closer (ADR-W338)
+- El desplegable dice «Libre», «Ocupado a esa hora» o «Sin calendario conectado» según el Google Calendar y las agendas de cada closer a la hora de la llamada (`GET /ficha/<id>/closers-libres`, [ficha_pasar_closer.py](../../app/services/ficha_pasar_closer.py)). Antes «Libre» era no tener agendas hoy.
+- Elegir a uno ocupado abre un aviso: pasarlo a otro, cancelar o agendar de todas formas si ese closer confirmó que puede (queda en la bitácora) ([PasarCloser.jsx](../../frontend/src/components/ficha/piezas/PasarCloser.jsx)).
+
+### 04/12/2026 · Ficha › Formulario entra en una pantalla
+- Los datos cortos (Examen, Etapa, Duración trabajo, Presupuesto, Decisor, Correo) van en una grilla de tres; lo que escribió el lead (Motivación, Principal problema) en dos columnas de lectura debajo. Los puntos de cada respuesta van junto al rótulo y el segmento que dio la suma («Segmento A · +5 pts») arriba a la derecha ([TabFormulario.jsx](../../frontend/src/components/ficha/tabs/TabFormulario.jsx), [formulario.css](../../frontend/src/components/ficha/tabs/formulario.css)).
+
+### 04/12/2026 · Leadership elige qué calendarios de Google ver
+- `GET /api/external/leadership/calendarios` lista los calendarios de Google de la persona y `/eventos` acepta `calendarios` para traer solo los que eligió en el Calendar de Leadership, con el color de cada uno. Con la cuenta compartida (team@) solo se ofrecen los que eligió como suyos. No cambia los calendarios que cuentan para su disponibilidad ([leadership.py](../../app/api/external/leadership.py)).
+
+### 04/12/2026 · 2ª llamada: horario al elegirlo, evento opcional y mensaje para Dari (ADR-W339)
+- Al poner fecha y hora, Resultado revisa el calendario del closer en el momento; si está ocupado ofrece «Agendar de todas formas» ([HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx), `GET /ficha/<id>/horario-libre`).
+- «No crear el evento en Google Calendar (ya lo creé a mano)» y «Dejarle un mensaje a Dari»: el mensaje se ve en su tarjeta de Confirmar y en la pestaña Confirmación ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).
+
+### 04/12/2026 · Leadership ve también lo marcado «Disponible»
+- Con los calendarios elegidos en Leadership también van los eventos marcados «Disponible» en Google, con `libre: true`; la disponibilidad y la Academia siguen sin contarlos ([google_service.py](../../app/services/google_service.py)).
+
+### 04/12/2026 · 2ª llamada: si el horario está ocupado no se graba nada
+- En la 2ª llamada en agenda nueva, el horario se revisa antes de guardar el reporte. Antes se guardaba primero (la agenda quedaba como reportada y salía de Reportar) y después fallaba por ocupado sin crear la 2ª llamada: le pasó a Claudia Francia ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py)).
+
+### 04/12/2026 · Pasar una llamada en curso mueve el evento
+- Si se pasa a otro closer una llamada que ya empezó y no terminó, el evento sale del calendario del anterior y se crea en el del nuevo, sin avisarle ni reinvitar al lead. Antes quedaba en el calendario del anterior (William Toromoreno, pasado a Marlon a las 11:05 de una llamada de las 11:00) ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [operacion.py](../../app/agendas_v2/operacion.py)).
+
+### 04/12/2026 · 2ª llamada: interruptores, hora del lead y aviso en Discord (ADR-W340)
+- «Evento en Google Calendar» y «Avisar en Discord» son interruptores prendidos por defecto; «Mensaje para Dari», apagado. El aviso de horario ocupado va a todo el ancho ([CampoArbol.jsx](../../frontend/src/components/ficha/acciones/CampoArbol.jsx), [HorarioLibre.jsx](../../frontend/src/components/ficha/tabs/HorarioLibre.jsx)).
+- Debajo del horario se ve la hora en tu zona y en la del lead ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py)).
+- La 2ª llamada sale en Discord como «2ª llamada agendada» ([avisos_discord.py](../../app/agendas_v2/avisos_discord.py)).
+
+### 04/12/2026 · Discord: la 2ª llamada trae lo central de la llamada
+- El aviso «2ª llamada agendada» dice en el texto si no estaba el tomador de decisión, si hubo oferta, la objeción y el mensaje para confirmación; la tarjeta suma la objeción, el decisor, el mensaje y lo que falta cubrir. Sale al final del guardado, con todo ya registrado ([segunda_llamada_opciones.py](../../app/services/segunda_llamada_opciones.py), [avisos_discord.py](../../app/agendas_v2/avisos_discord.py), [agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+- El mensaje de la 2ª llamada solo etiqueta a los que les toca; en la tarjeta lo grande es «2ª llamada agendada» y el nombre del lead va debajo ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+
+### 04/12/2026 · Mover eventos de Google desde Leadership
+- `PATCH /api/external/leadership/eventos/<id>` cambia el horario de un evento de un calendario que la persona eligió ver y donde puede escribir ([leadership.py](../../app/api/external/leadership.py)).
+
+### 04/12/2026 · Leadership: los calendarios de Google se piden juntos
+- `eventos_de_agenda` pide la primera página de todos los calendarios elegidos en un solo pedido a Google (batch) en vez de uno por uno; si el pedido entero falla, vuelve a uno por uno. El Calendar de Leadership tarda lo de un calendario, no la suma ([google_service.py](../../app/services/google_service.py)).
+### 04/12/2026 · Aviso al confirmar una agenda y señas aparte de Por cobrar (ADR-W341)
+- Cuando se marca «Listo · 100% confirmado», al closer y a los admins les llega a la campanita «Confirmada: <lead>» con la hora y quién confirmó ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py), [avisos_service.py](../../app/services/avisos_service.py)).
+- Por cobrar deja afuera a los clientes que solo pagaron la seña: se ven aparte en el panel y como «Solo seña» en Clientes ([closer_dashboard_service.py](../../app/services/closer_dashboard_service.py), [PanelPorCobrar.jsx](../../frontend/src/pages/comercial/components/PanelPorCobrar.jsx)).
+
+### 04/12/2026 · Link de la llamada en #🔔-new-call
+- El resumen de cada mañana de las llamadas del día termina cada renglón con el link de Meet de la llamada, si la agenda lo tiene ([llamadas_del_dia.py](../../app/services/discord_avisos/llamadas_del_dia.py)).
+
+### 04/12/2026 · Inbox: pedidos de Paula y Elías en #💰-sales (ADR-W342, ADR-W343, ADR-W344)
+- El bot ya no les contesta a los DMs para Mario («Hola Mario, soy closer…», links): la campaña por defecto solo toma mensajes con forma de palabra clave ([campanas.py](../../app/automatizaciones/campanas.py), [motor.py](../../app/automatizaciones/motor.py)).
+- Las notas internas del chat del Inbox aparecen en la ficha del lead, en Comunicación: Marlon no las veía ([ficha_lead_secciones.py](../../app/services/ficha_lead_secciones.py)).
+- El filtro y la vista (Chats o Embudo) quedan guardados: ya no se borran con la recarga por versión nueva ni al cambiar de sección ([Conversaciones.jsx](../../frontend/src/pages/inbox/Conversaciones.jsx), [filtros.js](../../frontend/src/pages/inbox/conversaciones/filtros.js)).
+- En el Embudo, abrir un chat y volver deja cada columna donde estaba y la tarjeta no salta ([Embudo.jsx](../../frontend/src/pages/inbox/conversaciones/Embudo.jsx)).
+- Las respuestas de la Guía que pasan de etapa la pasan cuando el lead contesta, no al mandarlas ([guia_avance.py](../../app/automatizaciones/guia_avance.py), [Composer.jsx](../../frontend/src/pages/inbox/conversaciones/Composer.jsx)).
+- Seguimientos: los automáticos cuentan solos («Seguimiento N · auto»), el número vuelve a 1 al cambiar de etapa y lleva la etapa, y el anillo muestra cuántos van en cada una ([seguimientos_hechos.py](../../app/automatizaciones/seguimientos_hechos.py), [RachaLead.jsx](../../frontend/src/pages/inbox/conversaciones/RachaLead.jsx), [MarcaSeguimiento.jsx](../../frontend/src/pages/inbox/conversaciones/MarcaSeguimiento.jsx)).
+
+### 04/12/2026 · Finanzas: Procesadores y el mes junto al título (ADR-W345)
+- Nueva sección «Procesadores» en el dock de Finanzas: cada cobro de Stripe y Hotmart de los CSV, por fecha, con nombre, correo, plataforma, lo que entró y la comisión; búsqueda, filtro y agrupación por plataforma o persona, totales y Subir CSV ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx), [procesadores_service.py](../../app/services/procesadores_service.py), [conciliacion.py](../../app/api/public/conciliacion.py)).
+- La píldora del mes vuelve a verse y va junto al título de cada vista: el título usaba la clase de las ventanas flotantes y la tapaba ([piezas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/piezas.jsx), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+- El export nuevo de Hotmart toma el precio en dólares («Precio Total Convertido») y omite reembolsos y cancelaciones por «Estatus» ([conciliacion_csv.py](../../app/services/conciliacion_csv.py)).
+- El Dashboard muestra el signo de Diferencias una sola vez ([VistaDashboard.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaDashboard.jsx)).
+### 04/12/2026 · Ficha: Confirmación con la etapa vertical y dos hilos de notas (ADR-W346)
+- Sin el aviso «Lead 100% confirmado»; la etapa va de arriba abajo a la izquierda y a la derecha están «Notas de confirmación» y «Notas para la llamada», con «@» para avisar a alguien ([TabConfirmacion.jsx](../../frontend/src/components/ficha/tabs/TabConfirmacion.jsx), [HiloNotas.jsx](../../frontend/src/components/ficha/tabs/confirmacion/HiloNotas.jsx), [NotaFija.jsx](../../frontend/src/components/ficha/tabs/confirmacion/NotaFija.jsx)).
+- La pestaña Comunicación se va: sus notas viven en Confirmación (o en «Notas», al final, cuando no hay nada que confirmar), con el contador y los accesos de la campanita y Compartidos ([estadoFicha.js](../../frontend/src/components/ficha/estadoFicha.js), [estado_lead.py](../../app/services/estado_lead.py)).
+- Cada nota guarda en qué hilo se escribió, sin migración ([ficha_acciones_service.py](../../app/services/ficha_acciones_service.py), [ficha_lead_secciones.py](../../app/services/ficha_lead_secciones.py)).
+- El aviso «Algo falló en la última acción ¿Querés reportarlo?» sale solo cuando falla una escritura, no por un sondeo en segundo plano que se corta ([api.js](../../frontend/src/services/api.js)).
+
+### 04/12/2026 · Finanzas › Diferencias: lo reportado contra lo que pagó (ADR-W347)
+- «Ingresado» es lo que pagó la persona (antes de la comisión); la comisión de la pasarela se ve aparte y no cuenta como diferencia ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
+- Filtros por tamaño (menos de $10 / $10 o más), ingresó sin reporte y reportado sin ingreso, en vez de Stripe/Hotmart. Cada fila sola muestra con qué venta o cobro podría ir.
+- Botones con texto: «Usar ingresado» y «Revisada» con nota opcional. «Subir CSV de procesadores» arriba de la tabla.
+
+### 04/12/2026 · Finanzas › Conciliación: pagos a mano y Hotmart corregido (ADR-W348)
+- Procesadores pasa a llamarse «Conciliación» y va justo después del Dashboard ([FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx)).
+- Botón «Agregar pago» para cargar una transferencia (entra entera, sin comisión) y borrarla desde su fila ([PagoManual.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PagoManual.jsx), [procesadores.py](../../app/api/public/procesadores.py), [procesadores_service.py](../../app/services/procesadores_service.py)).
+- Volver a subir un CSV corrige los cobros que ya estaban con otro bruto en vez de duplicarlos, y Hotmart con el bruto en pesos se toma como bruto desconocido ([conciliacion_service.py](../../app/services/conciliacion_service.py), [conciliacion_csv.py](../../app/services/conciliacion_csv.py)).
+- Los pagos manuales no entran en la conciliación de Diferencias ni en el promedio de comisiones ([comision_plataforma_service.py](../../app/services/comision_plataforma_service.py)).
+- Las vistas de Finanzas ya no muestran «Finances» arriba: el título es el de la vista, con el mes al lado ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+- Conciliación: arriba, una franja con el total ingresado, Stripe, Hotmart, transferencias (cada una con su %) y las comisiones, y una barra animada con el reparto; se va el bloque «Por plataforma» que se estiraba ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx)).
+
+### 04/12/2026 · Ficha: Resultado › Proceso, el guion de la llamada (ADR-W349)
+- Nuevo paso «Proceso» entre Confirmado y Resultado: el guion de discovery completo, una etapa por vez con «Siguiente», el riel para saltar y la ficha a casi pantalla completa ([ProcesoLlamada.jsx](../../frontend/src/components/ficha/proceso/ProcesoLlamada.jsx), [TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx), [FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
+- Personalizado con el nombre, el examen y lo que el lead ya dijo en el formulario, la confirmación, el triage y el setting; lo ya contestado queda «Ya lo dijo antes» ([contexto.js](../../frontend/src/components/ficha/proceso/contexto.js), [LoCentral.jsx](../../frontend/src/components/ficha/proceso/LoCentral.jsx)).
+- Se guarda solo en la agenda y deja un evento en la bitácora al arrancar y al completarlo ([proceso.py](../../app/api/ficha/proceso.py), [proceso_llamada_service.py](../../app/services/proceso_llamada_service.py)).
+- Learnito lee lo anotado y marca dónde repreguntar; la objeción de Proceso precarga la de Resultado ([useLearnito.js](../../frontend/src/components/ficha/proceso/useLearnito.js)).
+
+### 04/12/2026 · Conciliación en pestañas y Diferencias más simple (ADR-W350)
+- Conciliación tiene las pestañas Procesadores y Diferencias junto al título; Diferencias sale del dock ([VistaConciliacion.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaConciliacion.jsx), [FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx)).
+- Diferencias muestra arriba lo que llegó a los bancos, lo reportado y la diferencia, antes y después de comisiones, con lo cargado a mano en Procesadores ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx), [conciliacion_service.py](../../app/services/conciliacion_service.py)).
+- La lista de Diferencias tiene una sola barra: filtro desplegable (Pendientes por defecto), buscador y subir CSV ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
+- Procesadores: Stripe y la comisión con colores legibles y sin la fila de totales repetida ([VistaProcesadores.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProcesadores.jsx)).
+
+### 04/12/2026 · Payroll con Fijos, Comisiones y A pagar (ADR-W351)
+- Payroll tiene tres pestañas junto al título, cada una con su monto: Fijos + Comisiones = A pagar ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx)).
+- Fijos: el sueldo base de cada persona, editable en borrador con «Guardar y aplicar»; en un mes actual o futuro vale desde ese mes, en uno pasado solo ese mes ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
+- Comisiones pasa a ser una pestaña de Payroll (los % arriba, quién cobra cuánto abajo) y sale del dock; los links viejos abren Payroll ([PestanaComisiones.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaComisiones.jsx), [FinanzasApp.jsx](../../frontend/src/pages/comercial/components/finanzas/app/FinanzasApp.jsx), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+
+### 04/12/2026 · Payroll › Fijos en tarjetas
+- Cada área es una grilla de tarjetas chicas con nombre, puesto y el monto, que se edita tocándolo: se ve todo sin deslizar. Sin fijo, la tarjeta queda apagada; el cambio sin guardar, en magenta ([PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx), [pestanaFijos.css](../../frontend/src/pages/comercial/components/finanzas/app/pestanaFijos.css)).
+
+### 04/12/2026 · Payroll › Comisiones: configurar por pasos (ADR-W352)
+- Los porcentajes se configuran en una ventana: primero Fulfillment (por programa y fuente), después Ventas (setting, closing y director), y «Guardar y aplicar» al final. En la pestaña queda un resumen de cada área con «Configurar» ([EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).
+
+### 04/12/2026 · Payroll › Fijos: congelar o eliminar a alguien (ADR-W353)
+- Cada tarjeta de Fijos tiene «Congelar» y «Eliminar» al pasar el mouse; los congelados quedan al final con «Reactivar» ([EquipoFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EquipoFijos.jsx), [PestanaFijos.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaFijos.jsx)).
+- Congelar saca a la persona de la nómina desde el mes elegido sin tocar lo ya pagado ([finance_equipo.py](../../app/api/public/finance_equipo.py)).
+- Eliminar se frena si la persona tiene pagos guardados o es de los variables que se crean solos: a esos se los congela ([finance.py](../../app/api/public/finance.py)).
+
+### 04/12/2026 · Diferencias con Equipo y Bancos, y Accionar (ADR-W354)
+- Cada fila dice qué pasó con los dos lados («En bancos, no en equipo») y tiene un solo botón, Accionar, que abre las decisiones y pasa a la siguiente pendiente ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx), [diferencias/](../../frontend/src/pages/comercial/components/finanzas/diferencias/)).
+- Pistas nuevas entre lo suelto: correo o nombre parecido y mismo monto; «Es esta» une dos filas ([modelo.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/modelo.js)).
+- Los CSV subidos se ven desde Procesadores con «Ver CSV» ([CargasCsv.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/CargasCsv.jsx)).
+- El mes va junto al título de cada vista y las pestañas de Conciliación, más grandes, contra la derecha ([piezas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/piezas.jsx)).
+- Registros sale del dock de Finanzas ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+
+### 04/12/2026 · Payroll › A pagar más compacto
+- La cabecera de A pagar ya no repite el mes: el total con su barra y, en una sola franja de tarjetas chicas, lo transferido, lo que falta, lo que hay que revisar y lo que falta por Mercury y por AirTM ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx), [finanzasApp.css](../../frontend/src/pages/comercial/components/finanzas/app/finanzasApp.css)).
+
+### 04/12/2026 · Ficha: Proceso trae todo el guion del artifact (ADR-W355)
+- Tarjetas «Profundizar lo que ya dijo» con «Anotar en Problemas» / «Anotar en Intentos pasados», «Ver las otras preguntas», «Otra pregunta», el chip de objeción, saltear y descartar; ancladas en las etapas 4 y 5 ([Tarjeta.jsx](../../frontend/src/components/ficha/proceso/piezas/Tarjeta.jsx), [Sugerencias.jsx](../../frontend/src/components/ficha/proceso/piezas/Sugerencias.jsx)).
+- «Individual / Para otros» por renglón en las respuestas con varias cosas y en el objetivo emocional; se ve en «Lo mueve» y sugiere el caso de la etapa 8 ([Clasificar.jsx](../../frontend/src/components/ficha/proceso/piezas/Clasificar.jsx)).
+- Riel con completa / incompleta / sin cubrir, cuenta de frases y burbuja de tarjetas; un toque lleva a lo que falta y destella; los `[huecos]` llevan a su respuesta ([ProcesoVista.jsx](../../frontend/src/components/ficha/proceso/ProcesoVista.jsx), [navegar.js](../../frontend/src/components/ficha/proceso/navegar.js)).
+- El cuello de botella se llena solo con los problemas nombrados y el reloj arranca con la primera frase ([automaticos.js](../../frontend/src/components/ficha/proceso/automaticos.js)).
+- Objeciones ordenadas por cuántas veces salieron, con su barra y «No salieron en la llamada»; «Sugerida» en la pregunta de capa; atajos de duración, rótulos y textos del artifact ([PiezasObjecion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasObjecion.jsx), [PiezasEmocion.jsx](../../frontend/src/components/ficha/proceso/piezas/PiezasEmocion.jsx)).
+
+### 04/12/2026 · Diferencias › Accionar más claro (ADR-W356)
+- Cada lado muestra en grande monto, fecha y procesador; Equipo dice el closer y el setter o el origen de la venta ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx), [conciliacion_quien.py](../../app/services/conciliacion_quien.py)).
+- «Lo que encontré»: pagos de la misma persona cerca de la fecha (partido en dos, venta repetida) y qué une a cada sugerencia (mismo día o cuántos días, monto, procesador, correo, nombre) ([analisis.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/analisis.js)).
+- Opciones nuevas: Cancelar la venta, Excluir del payroll, Suscripción o pago viejo, Cargar la venta, No es una venta; un cobro que nadie reportó dice a quién pertenece ([conciliacion.py](../../app/api/public/conciliacion.py)).
+- Accionar avisa cuando al reportado le falta plata y el CSV de la plataforma no llega a los 3 días después de la venta: la otra parte puede haber entrado después (un pago partido que cruzó la medianoche del fin de mes) ([analisis.js](../../frontend/src/pages/comercial/components/finanzas/diferencias/analisis.js)).
+- Cada fila de Diferencias dice el closer de la venta, para saber a quién preguntar; el correo queda al pasar el mouse ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
+### 04/12/2026 · Los avisos de Discord también al chat de la Academia (ADR-W357)
+- Agendas, no califica, abandonos, llamadas del día, ventas, resultados y reportes llegan como tarjetas a los canales de Ventas del chat de la Academia, con Discord o sin él ([academia.py](../../app/services/discord_avisos/academia.py), [envio.py](../../app/services/discord_avisos/envio.py)). Va con la app del equipo con modo Chat (Academia ADR-261).
+- Entra al repo el mockup de la app ([docs/mockups/app-learnation/](../mockups/app-learnation/index.html)).
+
+### 04/12/2026 · Diferencias: tomar un lado y filtros combinables
+- Con montos distintos, Accionar ofrece «Tomar el de bancos» (corrige lo reportado) y «Tomar el de equipo» (queda lo reportado y la fila, revisada con la nota), cada uno con su monto ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+- La lista de Diferencias tiene más aire debajo del núcleo y los filtros son chips que se combinan (Pendientes, Todas y cada tipo con su cuenta), al lado del buscador ([Diferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/Diferencias.jsx)).
+- El filtro de Diferencias vuelve a ser un desplegable, ahora con varios tipos a la vez (tildes), Pendientes y Todas como atajos, y al lado del buscador ([FiltroMultiple.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FiltroMultiple.jsx)).
+- El filtro y el buscador de Diferencias quedan lado a lado, con la misma altura y los colores del tablero ([diferencias.css](../../frontend/src/pages/comercial/components/finanzas/diferencias/diferencias.css)).
+
+### 04/12/2026 · Comisiones sobre lo que llegó a bancos (ADR-W358)
+- El Payroll paga comisiones sobre el neto que llegó a bancos; lo que no llegó paga $0 y lo que no tiene CSV todavía, el estimado de siempre ([base_comision_service.py](../../app/services/base_comision_service.py), [nomina_service.py](../../app/services/nomina_service.py)).
+- En Accionar, «Tomar el de equipo» hace que esa venta pague sobre lo reportado ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx), [conciliacion.py](../../app/api/public/conciliacion.py)).
+- Diferencias muestra arriba lo conciliado y lo que falta conciliar ([NucleoDiferencias.jsx](../../frontend/src/pages/comercial/components/finanzas/NucleoDiferencias.jsx)) y el setter de cada venta junto al closer ([FilaDiferencia.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/FilaDiferencia.jsx)).
+
+### 04/12/2026 · Diferencias más compacta y Facundo sin comisión de closer
+- La tarjeta de arriba de Diferencias (llegó, reportado, diferencia, conciliado y lo que falta) muestra lo mismo en menos alto: cifras y barras más chicas, conciliado y lo que falta en una línea cada uno ([nucleo.css](../../frontend/src/pages/comercial/components/finanzas/nucleo.css)).
+- Dato en producción: Facundo queda con 0% de closing desde noviembre de 2026 (juego de tasas `2026-11`); el director (Marlon) sigue igual.
+
+### 04/12/2026 · Fusionar en Accionar, transferencias y horas (ADR-W359)
+- «Fusionar» une de verdad la venta suelta con el cobro suelto y la comisión va sobre ese cobro; «Separar» lo deshace ([conciliacion_union.py](../../app/services/conciliacion_union.py)).
+- Una venta sin ingreso que se pagó por transferencia muestra la transferencia y se toma con un clic ([Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+- Equipo y Bancos muestran la hora; un cobro de Stripe cargado a mano lo reemplaza el CSV ([conciliacion_service.py](../../app/services/conciliacion_service.py)).
+- Payroll › A pagar: el chip «Recibió» se toca y muestra los pagos que esa persona recibió por transferencia de un cliente (fecha, cliente, tipo, quién lo cargó, monto y su ficha) ([PanelRecibio.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PanelRecibio.jsx), [finance.py](../../app/api/public/finance.py), [transferencias_service.py](../../app/services/transferencias_service.py)).
+
+### 04/12/2026 · «Sumar a su venta» para pagos partidos (sigue a ADR-W359)
+- Un cobro que nadie reportó se puede sumar a la venta de la misma persona aunque esa venta ya tenga otro cobro (pagó en dos veces); la misma persona se busca hasta 10 días antes ([conciliacion_union.py](../../app/services/conciliacion_union.py), [conciliacion_service.py](../../app/services/conciliacion_service.py), [Accionar.jsx](../../frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx)).
+
+### 04/12/2026 · Dirección comercial › Analizar › Marketing (ADR-W360)
+- Pestaña nueva para la dirección: cifras del período, embudo de Setting y Workshop con su costo por paso, ranking de palabras clave, talleres frío contra caliente y costo por lead por día; cada cifra abre la lista que la suma ([direccion-marketing/](../../frontend/src/pages/direccion-marketing/MarketingDireccion.jsx), [direccion_marketing_service.py](../../app/services/direccion_marketing_service.py)).
+- Las listas de Setting se abren por palabra clave y suman «calificados» ([fuentes_registros_service.py](../../app/services/fuentes_registros_service.py)).
+
+### 04/12/2026 · Reagendar una agenda cancelada ya no la vuelve a cancelar
+- Al reagendar desde Work una agenda cuyo evento de Google se había borrado (al marcarla «Cancelado»), el evento se movía pero seguía borrado y a los minutos Work cancelaba la agenda y le pedía el motivo al closer (Dari, Manuel Sánchez). Ahora el evento vuelve a quedar confirmado al moverlo ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py), [google_service.py](../../app/services/google_service.py)).
+- Cuando Work cancela una agenda porque su evento se borró en Google, la suelta de ese evento: si el closer la reabre («La reagendé por fuera»), no se cancela de nuevo ([movidas.py](../../app/agendas_v2/movidas.py)).
+
+### 04/12/2026 · Profit › Liquidez con cuentas configurables
+- Los saldos ya no son una lista fija: cada cuenta tiene nombre y monto, y se agregan, renombran o quitan desde «Saldos» ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)). Las fotos viejas (mercury, stripe…) se leen igual.
+- Cargados los saldos de noviembre: Mercury, Payoneer, Hotmart, Stripe y Transferencia Mario.
+
+### 04/12/2026 · Profit › Gastos (ADR-W361)
+- Pestañas Liquidez | Gastos en Profit. Gastos: payroll que falta + gastos editables (total y ya gastado) y lo que sobra de la liquidez ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js), [finance_liquidez.py](../../app/api/public/finance_liquidez.py)).
+- Cargados los de noviembre: ahorro del mes (Stripe), anuncios (presupuesto y lo ya gastado) y software.
+- Rehecho sin pestañas: Profit | Disponible | Gastos en una vista, barra del reparto abajo y edición de saldos y gastos en ventana.
+
+### 04/12/2026 · App Review: el revisor de Meta conecta su Instagram de prueba (ADR-W362)
+- `meta_reviewer` y quien graba ven «Conectar Instagram»; lo que conectan queda como cuenta de prueba y el Inbox sigue con @mario.buhler ([api_instagram.py](../../app/automatizaciones/api_instagram.py), [token_ig.py](../../app/automatizaciones/token_ig.py)).
+- El botón muestra el perfil conectado: foto, @usuario y nombre ([ConexionInstagram.jsx](../../frontend/src/pages/inbox/ConexionInstagram.jsx)).
+
+### 04/12/2026 · Pedidos de la reunión de Ventas del 03/12 (ADR-W363)
+- El marketing de la dirección pasa de Dirección comercial › Analizar a Marketing › Todos › «Dirección» ([TodosPage.jsx](../../frontend/src/pages/admin/marketing/TodosPage.jsx)).
+- La tarjeta de venta de #wins resalta lo que ingresó y por dónde; el saldo va abajo con su plan de cuotas, y closer y setter van etiquetados ([venta.py](../../app/services/discord_avisos/venta.py)).
+- El aviso diario de reportes pendientes suma los seguimientos atrasados de closers y triage y etiqueta a la dirección comercial ([reportes_faltantes.py](../../app/services/discord_avisos/reportes_faltantes.py)).
+- Las agendas que llegan del diagnóstico de la Academia dicen «Diagnóstico /free» en vez de «free»; se corrigieron las 3 que ya estaban ([operacion.py](../../app/agendas_v2/operacion.py)).
+
+### 04/12/2026 · WhatsApp sin plantilla dentro de las 24 h (ADR-W364)
+- «Escribirle por WhatsApp» (Confirmar, Seguir, ficha) deja escribir texto libre si el lead escribió a ese número en las últimas 24 h; si no, sigue con plantillas ([linea_escribir.py](../../app/whatsapp/linea_escribir.py), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
+### 04/12/2026 · Payroll: el % de director dice sobre qué es
+- En el editor de tasas, el 5% de Marlon dice «de lo que cobran los otros closers»: sus ventas propias van solo a su 10% de closer, nunca al 15% (ya era así en `nomina_service`; verificado en noviembre: 7 ventas propias al 10%, 26 de los otros al 5%, ninguna repetida).
+### 04/12/2026 · Payroll: comisión de Triage (ADR-W365)
+- Dari cobra su % de Triage sobre lo que venden los closers con los leads que ella les pasó, sin renovaciones; se edita en Porcentajes › Ventas › Triage y se suma a su comisión de Fulfillment ([triage_comision_service.py](../../app/services/triage_comision_service.py), [EditorTasas.jsx](../../frontend/src/pages/comercial/components/finanzas/app/EditorTasas.jsx)).
+- Payroll › Comisiones muestra a Dari en dos filas, Triage y Fulfillment, cada una con su comisión y su detalle; «Call Confirmer» se lee «Triage» en Payroll ([PestanaComisiones.jsx](../../frontend/src/pages/comercial/components/finanzas/app/PestanaComisiones.jsx), [modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)).
+
+### 04/12/2026 · Finanzas › Dashboard rehecho
+- Cuatro cifras, cada una lleva a su vista: lo que llegó a bancos (de Conciliación, neto), Payroll, lo que queda después del payroll y el Profit libre ([VistaDashboard.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaDashboard.jsx)).
+- Una barra con qué pasó con cada dólar cobrado: comisiones de plataformas, payroll por departamento y lo que queda.
+- «Equipo contra bancos» (reportado y llegado, la diferencia y los pendientes) y «Nómina» (por departamento y por concepto); salen el anillo roto del reparto, «Neto sistema» y la «Diferencias» del puente viejo.
+- Los desgloses (programa, tipo de pago, origen, procesador, closer, ticket) con el mismo formato: barras con monto, cobros y %.
+
+### 04/12/2026 · Profit › Simulador
+- Pestaña «Simulador» al lado de Profit: escenarios lado a lado contra el mes real. Cada uno parte de los ingresos brutos y descuenta comisión de plataformas, payroll fijo y variable, anuncios, software y otros; muestra profit, margen, punto de equilibrio y cuánto hay que cobrar para un profit objetivo ([Simulador.jsx](../../frontend/src/pages/comercial/components/finanzas/app/Simulador.jsx)). Los escenarios se guardan en el navegador.
+- Simulador rehecho: las clases chocaban con las del simulador comercial (`sim-` → `psim-`) y las columnas quedaban de 46 px. Ahora hay una comparación arriba (ingresos, profit y margen de cada escenario, con quitar), las tarjetas se acomodan solas al ancho, cada dato editable muestra al lado lo que da en dólares y el payroll se abre en sueldos fijos y comisiones por rol (Setting, Closing, Dirección, Triage, Fulfillment) con el % de la configuración, editable por escenario.
+- Simulador: cada comisión es «X % sobre Y % de lo cobrado», las dos editables por escenario, con la parte del mes real sacada de la nómina (Setting: lo que vino de un setter; Dirección: lo de los otros closers sin renovaciones; Triage: 5% sobre las ventas que pasaron por triage). Triage ya no mezcla la comisión de Fulfillment de Dari.
+
+### 05/12/2026 · Equipo › Editar miembro
+- Guardar a alguien con roles que el formulario no muestra (`fulfillment`, que pone la Academia, u otros viejos) ya no da «Elegí al menos un rol válido»: esos roles se conservan tal cual y se pueden sumar los del equipo. Pasaba con Dari, a quien no se le podía dar Dirección de marketing ([admin.py](../../app/api/admin.py)).

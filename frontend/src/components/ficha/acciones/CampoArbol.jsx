@@ -2,7 +2,8 @@
 // saber cómo se dibuja un monto o un grupo de píldoras: solo pide «pintá estos campos».
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Minus, Plus, X } from 'lucide-react';
+import { CalendarPlus, Check, MessageSquare, MessagesSquare, Minus, Plus, X } from 'lucide-react';
+import { Switch } from '../../standard';
 import { SelectorFecha, SelectorHora } from './piezas';
 import { fechaCorta } from '../arbolResultado.venta';
 import { moneda } from './planCuotas';
@@ -43,6 +44,8 @@ const ORIGENES = {
 const Origen = ({ origen }) => (ORIGENES[origen] ? (
   <small className="ln-t-caption" style={{ color: ORIGENES[origen].color }}>{ORIGENES[origen].texto}</small>
 ) : null);
+
+const ICONOS_INTERRUPTOR = { calendario: CalendarPlus, discord: MessagesSquare, mensaje: MessageSquare };
 
 const ESTADO_CUOTA = { vencido: 'Vencida', pendiente: 'Pendiente' };
 
@@ -111,6 +114,24 @@ export default function CampoArbol({
           ))}
         </div>
       </div>
+    );
+  }
+
+  if (campo.tipo === 'interruptor') {
+    // Toda la fila es el interruptor (el `Switch` sin acción es solo el dibujo): sin tocar, vale `porDefecto`.
+    const on = typeof valor === 'boolean' ? valor : campo.porDefecto === true;
+    const Icono = ICONOS_INTERRUPTOR[campo.icono];
+    return (
+      <button type="button" role="switch" aria-checked={on} aria-labelledby={idRotulo}
+        className={`fi-switch-fila${on ? ' is-on' : ''}`} onClick={() => set(!on)}>
+        {Icono && <span className="fi-switch-ico" aria-hidden="true"><Icono size={16} /></span>}
+        <span className="fi-switch-texto">
+          <span id={idRotulo} className="fi-switch-tit">{campo.label}</span>
+          {campo.pista && <small className="fi-switch-pista">{campo.pista(on)}</small>}
+        </span>
+        <small className="fi-switch-estado" aria-hidden="true">{on ? 'Activado' : 'Desactivado'}</small>
+        <Switch checked={on} />
+      </button>
     );
   }
 
@@ -283,6 +304,7 @@ export default function CampoArbol({
             rows={3}
             value={valor || ''}
             aria-labelledby={idRotulo}
+            placeholder={campo.placeholder}
             onChange={(e) => set(e.target.value)}
             style={{ resize: 'vertical' }}
           />

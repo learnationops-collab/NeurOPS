@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { PAL, agrupar, dashboardDe, money, origenDe, pctDe, porDia, procesadorDe, profitDe, r2, sum, tipoDe } from './modelo';
-import { Anillo, Apilada, Barras, Humo, Leyenda, Numero, Titulo } from './piezas';
+import { useEffect, useState } from 'react';
+import * as apiFz from '../finanzasApi';
+import { PAL, agrupar, dashboardDe, money, origenDe, pctDe, porDia, procesadorDe, profitDe, r2, tipoDe } from './modelo';
+import { Barras, Humo, Numero, Titulo } from './piezas';
 
 /**
- * Dashboard: lo cobrado, el payroll y el profit arriba; abajo el reparto del ingreso, la nómina por
- * departamento, los egresos por categoría, el cash por día y el cash por programa, tipo de pago,
- * origen, procesador y closer. Cada cifra de arriba lleva a su vista.
+ * Dashboard (rehecho el 04/12/2026, Mario: «las estadísticas están mal diseñadas»). Una sola fuente por
+ * cifra: lo que llegó sale de Conciliación (los CSV y los pagos a mano, como Diferencias), el payroll de
+ * la nómina y el profit de Profit. Arriba, cuatro cifras y una barra con qué pasó con cada dólar que
+ * entró; después Equipo contra Bancos y la nómina; abajo, el cash por día y de dónde vino.
  */
 const Dias = ({ filas, desde, hasta }) => {
     const d = porDia(filas, desde, hasta);
@@ -31,89 +33,121 @@ const Dias = ({ filas, desde, hasta }) => {
     );
 };
 
-const Tarjeta = ({ titulo, sub, clase, children }) => (
-    <div className="card dc"><h3>{titulo}</h3><p>{sub}</p><div className={clase}>{children}</div></div>
+const Tarjeta = ({ titulo, sub, children, onVer }) => (
+    <div className="card dc">
+        <div className="db-th">
+            <div><h3>{titulo}</h3>{sub && <p>{sub}</p>}</div>
+            {onVer && <button type="button" className="db-ver" onClick={onVer}>Ver</button>}
+        </div>
+        <div className="hb">{children}</div>
+    </div>
 );
 
+const Cifra = ({ rotulo, valor, sub, clase = '', onIr }) => (
+    <button type="button" className={`db-k ${clase}`} onClick={onIr}>
+        <span>{rotulo}</span>
+        {valor == null ? <b>—</b> : <Numero valor={valor} className={valor < 0 ? 'neg' : undefined} />}
+        <small>{sub}</small>
+    </button>
+);
+
+/** Las filas de un desglose con su parte del total: «3 cobros · 24%». */
+const desglose = (filas, clave, total) => agrupar(filas, clave)
+    .map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n} ${n === 1 ? 'cobro' : 'cobros'} · ${pctDe(v, total)}%`]);
+
 const VistaDashboard = ({ app, periodo, onIr }) => {
+    const [conc, setConc] = useState(null);
+    useEffect(() => {
+        let vivo = true;
+        apiFz.getConciliacion(periodo).then((d) => { if (vivo) setConc(d?.kpis || null); }).catch(() => { if (vivo) setConc(null); });
+        return () => { vivo = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [periodo.desde, periodo.hasta]);
+
     if (!app.cobros || !app.personas) {
         return <><Titulo num="00" texto="Dashboard" /><section className="card"><div className="vacio">Cargando el período…</div></section></>;
     }
     const D = dashboardDe({ cobros: app.cobros, personas: app.personas, puente: app.puente });
-    const pro = app.foto ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0 }).pro : null;
-    const queda = r2(D.bruto - D.fees - D.out);
-    const ing = [['Equipo', D.out, 'var(--mag)'], ['Plataformas', D.fees, 'var(--bad)'], ['Queda', Math.max(0, queda), 'var(--ok)']];
-    const prog = agrupar(D.filas, 'programa').map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n}`]);
+    const pro = app.foto ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent }).pro : null;
+
+    // Lo que llegó: el de Conciliación si hay CSV; si no, el de los cobros del período.
+    const n = conc?.nucleo;
+    const real = n?.con_csv ? n.real : null;
+    const neto = real ? real.neto : D.cobrado;
+    const comisiones = real ? real.comision : D.fees;
+    const bruto = r2(neto + comisiones);
+    const cobrosN = real ? real.cobros : D.n;
+    const queda = r2(neto - D.out);
+    const flujo = [['Comisiones de plataformas', comisiones, 'var(--bad)'],
+        ...D.areas.map(([t, v, c]) => [`Payroll ${t}`, v, c]),
+        ['Queda', Math.max(0, queda), 'var(--ok)']].filter((x) => x[1] > 0);
+    const reportado = n?.reportado?.neto;
+    const dif = n?.diferencia?.neto;
+    const pendientes = conc?.todas?.pendientes?.total ?? 0;
     const tipo = agrupar(D.filas, tipoDe);
-    const ir = (s) => (e) => { e.preventDefault(); onIr(s); };
-    const ctot = sum(D.cats, (c) => c[1]) || 1;
+
     return (
         <>
             <Titulo num="00" texto="Dashboard" />
-            <div className="card kpi aura">
+            <section className="card kpi aura db-hero">
                 <Humo />
-                <div className="krow">
-                    <a className="k" href="#diferencias" onClick={ir('diferencias')}><span>Cash collected</span><Numero valor={D.cobrado} />
-                        <small>{D.n} cobros · ticket {money(D.n ? D.cobrado / D.n : 0, 0)}</small></a>
-                    <a className="k" href="#payroll" onClick={ir('payroll')}><span>Payroll</span><Numero valor={D.out} /><small>{pctDe(D.out, D.cobrado)}% de lo cobrado</small></a>
-                    <a className="k big" href="#profit" onClick={ir('profit')}><span>Profit libre</span>
-                        {pro == null ? <b>—</b> : <Numero valor={pro} className={pro < 0 ? 'neg' : undefined} />}<small>{pro == null ? 'faltan los saldos' : 'libre hoy en las cuentas'}</small></a>
+                <div className="db-k4">
+                    <Cifra rotulo="Llegó a bancos" valor={neto} onIr={() => onIr('procesadores')}
+                        sub={`${cobrosN} ${cobrosN === 1 ? 'cobro' : 'cobros'} · neto de comisiones`} />
+                    <Cifra rotulo="Payroll" valor={D.out} onIr={() => onIr('payroll')} sub={`${pctDe(D.out, neto)}% de lo que llegó`} />
+                    <Cifra rotulo="Queda después del payroll" valor={queda} onIr={() => onIr('payroll')} sub={`margen ${pctDe(queda, neto)}%`} />
+                    <Cifra rotulo="Profit libre" clase="db-pro" valor={pro} onIr={() => onIr('profit')}
+                        sub={pro == null ? 'faltan los saldos' : 'en las cuentas, después de gastos'} />
                 </div>
-                <div className="krow sm">
-                    <div className="k"><span>Neto sistema</span><Numero valor={D.sis} /></div>
-                    <div className="k"><span>Fees de plataformas</span><b className="neg">−{money(D.fees, 0)}</b></div>
-                    <a className="k" href="#diferencias" onClick={ir('diferencias')}><span>Diferencias</span><b className="amb">−{money(D.dif, 0)}</b></a>
+                <div className="db-flujo">
+                    <div className="db-fc"><span>Qué pasó con cada dólar cobrado</span><b>{money(bruto, 0)} bruto</b></div>
+                    <div className="db-fbar">
+                        {flujo.map(([t, v, c], i) => (
+                            <i key={t} className="grow" title={`${t} ${money(v, 0)}`} style={{ flex: v, background: c, '--d': `${i * 0.1}s` }} />
+                        ))}
+                    </div>
+                    <div className="db-fley">
+                        {flujo.map(([t, v, c]) => (
+                            <span key={t} style={{ '--c': c }}><i>{t}</i><b>{money(v, 0)}</b><em>{pctDe(v, bruto)}%</em></span>
+                        ))}
+                    </div>
                 </div>
-                <div className="kbars">
-                    <div className="kb"><span>Ingresos</span><div className="tr"><i className="grow" style={{ width: '100%', background: 'var(--mag)' }} /></div><b>{money(D.cobrado, 0)}</b></div>
-                    <div className="kb"><span>Payroll</span>
-                        <div className="tr" style={{ background: 'none' }}>
-                            <div style={{ display: 'flex', gap: 2, width: `${Math.min(100, D.cobrado ? (D.out / D.cobrado) * 100 : 0)}%` }}>
-                                {D.areas.map(([t, v, c], i) => <i key={t} className="grow" title={`${t} ${money(v, 0)}`} style={{ flex: v, background: c, '--d': `${0.2 + i * 0.12}s` }} />)}
+            </section>
+
+            <div className="dgrid">
+                <Tarjeta titulo="Equipo contra bancos" sub="Lo reportado y lo que llegó, netos" onVer={() => onIr('diferencias')}>
+                    {n ? (
+                        <>
+                            <Barras items={[['Equipo', reportado || 0, 'var(--vio)', `${n.reportado.ventas} ventas`],
+                                ['Bancos', real?.neto || 0, 'var(--neu)', real ? `${real.cobros} cobros` : 'falta el CSV']]} />
+                            <div className="db-pie">
+                                <span>Diferencia <b className={dif == null ? '' : Math.abs(dif) < 10 ? 'ok' : 'amb'}>{dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${money(Math.abs(dif), 0)}`}</b></span>
+                                <span>{pendientes ? `${pendientes} ${pendientes === 1 ? 'pendiente' : 'pendientes'} de conciliar` : 'Todo conciliado'}</span>
                             </div>
-                            <div style={{ flex: 1, background: 'var(--off)', borderRadius: '0 999px 999px 0' }} />
-                        </div>
-                        <b>{money(D.out, 0)}</b></div>
-                </div>
-            </div>
-            <div className="dgrid">
-                <Tarjeta titulo="Reparto del ingreso" sub="Qué pasó con cada dólar cobrado" clase="dn">
-                    <Anillo items={ing} total={D.bruto} centro={D.bruto} sub="cobrado bruto" />
-                    <Leyenda items={ing} total={D.bruto} pie={<div className="lgf"><span>Queda para la empresa</span><b>{money(queda, 0)}</b></div>} />
+                        </>
+                    ) : <div className="db-cargando">Cargando la conciliación…</div>}
                 </Tarjeta>
-                <Tarjeta titulo="Nómina por departamento" sub="Ventas, Fulfillment y Operaciones" clase="hb">
-                    <Barras items={D.areas.map(([t, v, c, n]) => [t, v, c, `${n} ${n === 1 ? 'persona' : 'personas'} · ${pctDe(v, D.out)}%`])} />
+                <Tarjeta titulo="Nómina" sub="Por departamento y por concepto" onVer={() => onIr('payroll')}>
+                    <Barras items={D.areas.map(([t, v, c, k]) => [t, v, c, `${k} ${k === 1 ? 'persona' : 'personas'} · ${pctDe(v, D.out)}%`])} />
+                    <div className="db-chips">
+                        {D.cats.map(([t, v, c]) => <span key={t} style={{ '--c': c }}>{t}<b>{money(v, 0)}</b></span>)}
+                    </div>
                 </Tarjeta>
             </div>
-            <div className="card dc"><h3>Egresos por categoría</h3><p>Cómo se compone el payroll</p>
-                <div className="tiles">
-                    {D.cats.map(([n, v, c], i) => (
-                        <div key={n} className="tile" style={{ '--c': c, '--w': `${(v / ctot) * 100}%`, '--d': `${i * 0.1}s` }}>
-                            <span>{n}</span><Numero valor={v} /><small>{pctDe(v, ctot)}% del payroll</small>
-                        </div>
-                    ))}
-                </div>
+
+            <div className="card dc">
+                <div className="db-th"><div><h3>Cash por día</h3><p>Lo que entró cada día · ticket promedio {money(D.n ? D.cobrado / D.n : 0, 0)}</p></div></div>
+                <Dias filas={D.filas} desde={periodo.desde} hasta={periodo.hasta} />
             </div>
-            <div className="card dc"><h3>Cash por día</h3><p>Lo que entró cada día del período</p><Dias filas={D.filas} desde={periodo.desde} hasta={periodo.hasta} /></div>
-            <div className="dgrid">
-                <Tarjeta titulo="Por programa" sub="Qué producto sostiene el período" clase="dn">
-                    <Anillo items={prog} total={D.cobrado} centro={D.cobrado} sub="cash collected" />
-                    <Leyenda items={prog.map((x) => [x[0], x[1], x[2]])} total={D.cobrado} />
-                </Tarjeta>
-                <Tarjeta titulo="Por tipo de pago" sub="Cómo se compone el cobro" clase="st">
-                    <Apilada items={tipo.map(([k, v], i) => [k, v, PAL[i % PAL.length]])} total={D.cobrado} />
-                </Tarjeta>
-                <Tarjeta titulo="Por origen de la venta" sub="De dónde vino cada venta" clase="hb">
-                    <Barras items={agrupar(D.filas, origenDe).map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n} ${n === 1 ? 'cobro' : 'cobros'}`])} />
-                </Tarjeta>
-                <Tarjeta titulo="Por procesador" sub="Dónde entró la plata" clase="st">
-                    <Apilada items={agrupar(D.filas, procesadorDe).map(([k, v], i) => [k, v, PAL[i % PAL.length]])} total={D.cobrado} />
-                </Tarjeta>
-                <Tarjeta titulo="Por closer" sub="Quién cerró cada cobro" clase="hb">
-                    <Barras items={agrupar(D.filas, 'closer').map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n} ${n === 1 ? 'cobro' : 'cobros'}`])} />
-                </Tarjeta>
-                <Tarjeta titulo="Ticket por tipo" sub="Promedio que entra por cobro" clase="hb">
-                    <Barras items={tipo.map(([k, v, n], i) => [k, r2(v / n), PAL[i % PAL.length], `${n} ${n === 1 ? 'cobro' : 'cobros'}`]).sort((a, b) => b[1] - a[1])} />
+
+            <div className="dgrid db-3">
+                <Tarjeta titulo="Por programa"><Barras items={desglose(D.filas, 'programa', D.cobrado)} /></Tarjeta>
+                <Tarjeta titulo="Por tipo de pago"><Barras items={desglose(D.filas, tipoDe, D.cobrado)} /></Tarjeta>
+                <Tarjeta titulo="Por origen"><Barras items={desglose(D.filas, origenDe, D.cobrado)} /></Tarjeta>
+                <Tarjeta titulo="Por procesador"><Barras items={desglose(D.filas, procesadorDe, D.cobrado)} /></Tarjeta>
+                <Tarjeta titulo="Por closer"><Barras items={desglose(D.filas, 'closer', D.cobrado)} /></Tarjeta>
+                <Tarjeta titulo="Ticket por tipo" sub="Promedio por cobro">
+                    <Barras items={tipo.map(([k, v, c], i) => [k, r2(v / c), PAL[i % PAL.length], `${c} ${c === 1 ? 'cobro' : 'cobros'}`]).sort((x, y) => y[1] - x[1])} />
                 </Tarjeta>
             </div>
         </>

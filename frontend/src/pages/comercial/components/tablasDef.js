@@ -93,6 +93,7 @@ export const ESTADO_CARTERA = {
     vencida: 'Cuota vencida',
     por_vencer: 'Con deuda',
     sin_plan: 'Sin cronograma',
+    sena: 'Solo seña',
     al_dia: 'Al día',
     baja: 'Dado de baja',
 };

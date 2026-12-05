@@ -17,6 +17,7 @@ import ResumenTodos, { EsqueletoResumen } from './todos/ResumenTodos';
 import MetricaPorMetrica from './todos/MetricaPorMetrica';
 import SegmentosVista from './todos/SegmentosVista';
 import ProgramasSegmentos from '../../programas/ProgramasSegmentos';
+import MarketingDireccion from '../../direccion-marketing/MarketingDireccion';
 import FiltroSegmentoMarketing, { segmentoDeUrl } from './todos/FiltroSegmentoMarketing';
 import LeyendaFuentes from './todos/LeyendaFuentes';
 import { SETTING, WORKSHOP, gruposDe } from './todos/comparacion';
@@ -44,6 +45,8 @@ import './todos/todos.css';
  */
 const VISTAS = [
     { key: 'resumen', label: 'Resumen' },
+    // El marketing del período de un vistazo (ADR-W360, W363): embudo con costo por paso, palabras clave, frío/caliente.
+    { key: 'direccion', label: 'Dirección' },
     { key: 'detalle', label: 'Métrica por métrica' },
     { key: 'segmentos', label: 'Segmentos' },
     { key: 'programas', label: 'Programas y segmentos' },
@@ -65,7 +68,7 @@ const TodosPage = () => {
     const { datos, error: fallo, cargando } = useDatosCacheados(`mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
         (signal) => pedirTablero(rango.desde, rango.hasta, { signal, base, segmento }),
         // Segmentos pide lo suyo y avisa sus propios errores: el del tablero no lo bloquea ni lo repite.
-        { version, onError: (e) => { if (!['segmentos', 'programas'].includes(vista)) toast.error(mensajeDeError(e, 'No se pudo cargar la comparación.')); } });
+        { version, onError: (e) => { if (!['segmentos', 'programas', 'direccion'].includes(vista)) toast.error(mensajeDeError(e, 'No se pudo cargar la comparación.')); } });
     const error = fallo ? mensajeDeError(fallo, 'No se pudo cargar la comparación.') : null;
 
     const setting = datos?.fuentes?.fuentes?.find((f) => f.key === SETTING.key);
@@ -85,6 +88,9 @@ const TodosPage = () => {
     const contenido = () => {
         if (vista === 'segmentos') {
             return <SegmentosVista rango={rango} version={version} params={params} cambiar={cambiar} onReintentar={recargar} />;
+        }
+        if (vista === 'direccion') {
+            return <MarketingDireccion periodo={{ desde: rango.desde, hasta: rango.hasta }} />;
         }
         if (vista === 'programas') {
             return (

@@ -23,7 +23,7 @@ import MacroFiltro from './conversaciones/MacroFiltro';
 import MisTareas from './conversaciones/MisTareas';
 import Stats from './conversaciones/Stats';
 import Actividad from './conversaciones/Actividad';
-import { VACIO } from './conversaciones/filtros';
+import { VACIO, activoGuardado, guardarActivo } from './conversaciones/filtros';
 import { useBorradores } from './conversaciones/borradores';
 import useOrdenEstable from './conversaciones/ordenEstable';
 import useAvisos from './conversaciones/useAvisos';
@@ -105,9 +105,11 @@ export default function Conversaciones() {
     const [bandeja, alto] = useAltoLibre();
     // Los anchos que la persona dejó con las manijas (se leen una vez; la manija los cambia directo en `.cv`).
     const [anchos] = useState(anchosGuardados);
-    // El setter arranca en lo suyo sin respuesta; el resto, en todo lo que espera.
-    const [filtro, setFiltro] = useState(() => ({ ...VACIO, cola: 'esperan', asignado: ['setter', 'triage'].includes(user?.role) ? yo : null }));
-    const [vista, setVista] = useState('chats');
+    // Vuelve al filtro y la vista que tenía; si no hay, el setter arranca en lo suyo sin respuesta y el resto, en todo lo que espera.
+    const [filtro, setFiltro] = useState(() => activoGuardado(yo)?.filtro
+        || { ...VACIO, cola: 'esperan', asignado: ['setter', 'triage'].includes(user?.role) ? yo : null });
+    const [vista, setVista] = useState(() => activoGuardado(yo)?.vista || 'chats');
+    useEffect(() => { guardarActivo(yo, filtro, vista); }, [yo, filtro, vista]);
     // `?c=<id>` abre esa conversación (el link «Abrir chat» de la lista del reporte del setter).
     const [elegida, setElegida] = useState(() => Number(new URLSearchParams(window.location.search).get('c')) || null);
     const [leidas, setLeidas] = useState({});
@@ -129,6 +131,8 @@ export default function Conversaciones() {
     const buscando = Boolean(buscar.trim());
     const visibles = useOrdenEstable(filtrar(lista, buscando ? { ...VACIO, conCerradas: true, ahora } : { ...filtro, ahora }),
         `${JSON.stringify(filtro)}|${buscar.trim()}`);
+    // El Embudo tampoco reacomoda la tarjeta a la que se acaba de escribir.
+    const enEmbudo = useOrdenEstable(filtrar(lista, { ...filtro, ahora, conCerradas: true }), `embudo|${JSON.stringify(filtro)}`);
     const orden = ordenDe(filtro);
     const marcar = useCallback((id) => setMarcadas((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id])), []);
     const dejarDeElegir = () => { setEligiendo(false); setMarcadas([]); };
@@ -228,7 +232,7 @@ export default function Conversaciones() {
                     </div>
                 </div>
             </HeaderActions>
-            {vista === 'embudo' ? <Embudo lista={filtrar(lista, { ...filtro, ahora, conCerradas: true })} ahora={ahora} onAbrir={abrir} onMovida={recargar} /> : (
+            {vista === 'embudo' ? <Embudo lista={enEmbudo} ahora={ahora} onAbrir={abrir} onMovida={recargar} /> : (
                 <div className={`cv${elegida ? ' cv--abierta' : ''}`} ref={bandeja} style={{ ...anchos, ...(alto ? { height: alto, minHeight: 0 } : null) }}>
                     <Panel as="section" size="sm" className="cv-lista" aria-label="Conversaciones">
                         <Tirador lado="izq" />

@@ -55,9 +55,9 @@ export default function PasoGuia({ fase, paso, n, guia, siguiente, editado, onCa
             <TextArea className="gu-nota" value={paso.nota || ''} onChange={(e) => set({ nota: e.target.value })}
                 placeholder="Nota para el setter (opcional): qué revisar antes de mandarlo" aria-label="Nota del paso" />
             <div className="gu-paso-pie">
-                {siguiente && <span className="t-cap mut">Al mandarlo</span>}
+                {siguiente && <span className="t-cap mut">Cuando contesta</span>}
                 {siguiente && (
-                    <Select size="sm" label="Al mandarlo" value={paso.avanza ? 'avanza' : 'sigue'} onChange={(v) => set({ avanza: v === 'avanza' })}
+                    <Select size="sm" label="Cuando contesta" value={paso.avanza ? 'avanza' : 'sigue'} onChange={(v) => set({ avanza: v === 'avanza' })}
                         options={[{ value: 'sigue', label: 'Sigue en esta etapa' }, { value: 'avanza', label: `Pasa a ${siguiente}` }]} />
                 )}
                 <span className="gu-pie-der">

@@ -27,3 +27,5 @@
 .pq-modal .pq-textos li { padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, .08); }
 .pq-modal .pq-textos p { margin: 0 0 4px; font-size: 13px; line-height: 1.45; }
 .pq-modal .pq-textos small { opacity: .65; font-size: 11px; }
+.dc-shell .pq-obj-cab--sep { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .pq-riel--decisor i { background: var(--warning); }

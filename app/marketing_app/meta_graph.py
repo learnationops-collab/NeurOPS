@@ -84,7 +84,14 @@ def post(ruta, data=None):
     except requests.RequestException as e:
         raise ErrorDeTool(f'Meta no respondió: {e}', code='server_unavailable', retryable=True) from e
     if r.status_code != 200:
-        raise _error(r)
+        e = _error(r)
+        # Con el token de solo lectura, Meta contesta «la cuenta no existe» (subcode 33) a cualquier alta.
+        if e.extra.get('error_subcode') == 33 and not (os.environ.get('META_ADS_WRITE_TOKEN') or '').strip():
+            raise ErrorDeTool('Work tiene el token de Meta de solo lectura: falta META_ADS_WRITE_TOKEN en Railway '
+                              '(un usuario del sistema con ads_management y acceso a la cuenta, la página y el '
+                              'Instagram). Hasta cargarlo, no se puede crear ni publicar desde Work.',
+                              extra=e.extra) from None
+        raise e
     return r.json()
 
 

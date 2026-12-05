@@ -192,6 +192,10 @@ class ComercialClientesMixin:
         cuota = item['proxima_cuota']
         if not cuota:
             return 'al_dia'
+        # Solo reservó: el saldo es una promesa, no una cuota que se debe (Ventas, 03/12/2026).
+        tipos = {p['tipo'] for p in item['pagos']}
+        if item['deuda'] > 0.01 and tipos == {'seña'}:
+            return 'sena'
         if cuota['sin_plan']:
             return 'sin_plan'
         return 'vencida' if cuota['vencida'] else 'por_vencer'

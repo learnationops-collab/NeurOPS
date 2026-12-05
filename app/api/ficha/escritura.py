@@ -7,7 +7,7 @@ bloque `permisos` de la lectura (403 con motivo si el rol no puede) y delegar en
 Que un `director_comercial` pueda confirmar y reportar por aca es el punto del ejercicio: por
 `/api/closer/*` recibe 403 en todas las rutas, y por eso hoy hay dos modales para el mismo lead.
 """
-from flask import jsonify, request
+from flask import current_app, jsonify, request
 from flask_login import current_user
 
 from app import db
@@ -212,6 +212,37 @@ def descalificar(appt_id):
 @bp.route('/<int:appt_id>/closer', methods=['PATCH'])
 def reasignar(appt_id):
     return _ejecutar(appt_id, 'reasignar', acciones.reasignar)
+
+
+@bp.route('/<int:appt_id>/closers-libres', methods=['GET'])
+def closers_libres(appt_id):
+    """Los closers del desplegable «Pasar», cada uno Libre u Ocupado a la hora de esta llamada."""
+    from app.services import ficha_pasar_closer
+
+    return _ejecutar(appt_id, 'reasignar', ficha_pasar_closer.disponibilidad)
+
+
+@bp.route('/<int:appt_id>/horario-libre', methods=['GET'])
+def horario_libre(appt_id):
+    """Si el closer de la agenda está libre a `inicio` (ISO UTC): la 2ª llamada lo revisa al elegir la hora."""
+    from app.services import segunda_llamada_opciones
+    from app.services.ficha_agendas_service import _instante_utc
+
+    appt, error = _agenda_y_permiso(appt_id, 'reportar')
+    if error:
+        return error
+    try:
+        inicio = _instante_utc(request.args.get('inicio'))
+    except Exception as e:  # noqa: BLE001
+        return jsonify({'message': f'Hora inválida: {e}'}), 400
+    if not inicio or not appt.closer_id:
+        return jsonify({'estado': None}), 200
+    try:
+        lead = segunda_llamada_opciones.hora_del_lead(appt, inicio)
+    except Exception as e:  # noqa: BLE001  (sin la hora del lead igual se revisa el horario)
+        current_app.logger.warning(f'[FICHA] Sin hora del lead para la agenda #{appt.id}: {e}')
+        lead = None
+    return jsonify({'estado': segunda_llamada_opciones.horario(appt, inicio), 'lead': lead}), 200
 
 
 @bp.route('/<int:appt_id>/pasar-a-triage', methods=['POST'])

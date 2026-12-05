@@ -819,8 +819,11 @@ def _reunion(datos):
         fin_dia = datetime.strptime(hasta, '%Y-%m-%d').replace(hour=23, minute=59, second=59, tzinfo=zona)
         regla += ';UNTIL=' + fin_dia.astimezone(ZoneInfo('UTC')).strftime('%Y%m%dT%H%M%SZ')
     recurrencia = [regla]
+    # Reunión de una sola vez (REUNIONES.md §1 de la Academia): un evento sin repetición, sin hasta ni salteadas.
+    if datos.get('unica') is True:
+        recurrencia = []
     saltear = [f for f in (datos.get('saltear') or []) if isinstance(f, str) and FECHA.match(f)]
-    if saltear:
+    if saltear and recurrencia:
         hhmm = hora.replace(':', '') + '00'
         fechas = ','.join(f.replace('-', '') + 'T' + hhmm for f in sorted(set(saltear)))
         recurrencia.append(f'EXDATE;TZID={tz}:{fechas}')
@@ -838,7 +841,7 @@ def _textos(datos):
 @require_academy_token
 def agenda_reunion_crear():
     """{email (quien organiza), tz, fecha (la primera), hora, duracion, dias [0 = domingo], titulo, descripcion,
-    invitados [emails], saltear [fechas], hasta?} → {event_id, calendar_id, meet}. Solo pide su calendario elegido
+    invitados [emails], saltear [fechas], hasta?, unica? (true: una sola vez, sin repetir)} → {event_id, calendar_id, meet}. Solo pide su calendario elegido
     (no el WhatsApp: acá no se avisa por WhatsApp)."""
     from app.services.google_service import GoogleService
 

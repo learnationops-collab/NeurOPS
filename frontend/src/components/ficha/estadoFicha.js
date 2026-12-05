@@ -18,6 +18,7 @@
 
 // El orden del catálogo es el orden del tablist. No se reordena por estado.
 export const PESTANAS = [
+    // Tiene también las notas del equipo, en dos hilos: la vieja pestaña Comunicación (ADR-W346).
     { id: 'conf', label: 'Confirmación', permiso: null },
     // La triage reporta su llamada con su propio recorrido (`triar`), en la misma pestaña.
     { id: 'resultado', label: 'Resultado', permiso: ['reportar', 'triar'] },
@@ -31,8 +32,11 @@ export const PESTANAS = [
     // Las notas de Gemini de las sesiones de Meet con el lead (04/11/2026).
     { id: 'meet', label: 'Reuniones', permiso: null },
     { id: 'form', label: 'Formulario', permiso: null },
-    { id: 'com', label: 'Comunicación', permiso: 'comentar' },
 ];
+
+// Sin nada que confirmar (`estado.confirmable` en false: la llamada ya pasó, venta, descarte) la
+// pestaña Confirmación tiene solo los hilos: se llama «Notas» y va al final, donde estaba Comunicación.
+const NOTAS = { id: 'conf', label: 'Notas', permiso: null, icono: 'notas' };
 
 const ORDEN = PESTANAS.map(p => p.id);
 
@@ -56,9 +60,11 @@ export const pestanasVisibles = (ficha) => {
     // Sin lista del servidor se muestran todas las que el rol puede ver: es mejor
     // una ficha completa que una ficha vacía.
     const claves = declaradas.length ? declaradas : ORDEN;
-    return PESTANAS
+    const visibles = PESTANAS
         .filter(p => claves.includes(p.id))
         .filter(p => !(p.permiso && vetado(permisos, p.permiso)));
+    if (estado.confirmable !== false || !visibles.some(p => p.id === 'conf')) return visibles;
+    return [...visibles.filter(p => p.id !== 'conf'), NOTAS];
 };
 
 export const pestanaPorDefecto = (ficha) => {

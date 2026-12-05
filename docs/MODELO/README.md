@@ -20,3 +20,4 @@ La diferencia entre las dos del pasado: la bitácora dice **qué se subió**; `D
 - **[CHAT.md](CHAT.md)**: el chat del equipo dentro de Work, que es el de la Academia: canales, conectados por servicio y Learnito adentro.
 - **[MARKETING.md](MARKETING.md)**: Marketing por fuente (Setting y Workshop) y por segmento A/B/C/D: de dónde sale cada cifra, la matriz de Todos › Segmentos, el panel de segmentos del dashboard de setters y closers, y lo que falta (costo por lead por segmento).
 - **[LEARNATION_MARKETING.md](LEARNATION_MARKETING.md)**: el artifact Learnation Marketing dentro de Work (/ops/dashboard › Marketing): el puente de `window.claude`, la base, Learnito y los conectores Meta, Drive y Work.
+- **[PROCESO_LLAMADA.md](PROCESO_LLAMADA.md)**: Resultado › Proceso, el guion de discovery dentro de la ficha: piezas, estado guardado en la agenda, contexto de Work, lector por palabras clave y Learnito.

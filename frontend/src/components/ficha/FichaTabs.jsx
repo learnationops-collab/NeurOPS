@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, ClipboardCheck, FileText, History, MessageSquare, PhoneCall, Video, Wallet } from 'lucide-react';
+import { BookOpen, ClipboardCheck, FileText, History, MessagesSquare, PhoneCall, Video, Wallet } from 'lucide-react';
 import useMovimiento from './piezas/useMovimiento';
 
 /**
@@ -25,7 +25,8 @@ const ICONOS = {
     bita: BookOpen,
     meet: Video,
     form: FileText,
-    com: MessageSquare,
+    // La pestaña Confirmación cuando solo tiene las notas del equipo (ver `estadoFicha.js`).
+    notas: MessagesSquare,
 };
 
 const FichaTabs = ({ pestanas = [], activa, onCambiar, contadores = {} }) => {
@@ -65,7 +66,7 @@ const FichaTabs = ({ pestanas = [], activa, onCambiar, contadores = {} }) => {
             aria-label="Secciones de la ficha" onKeyDown={mover}>
             {pestanas.map(p => {
                 const on = p.id === activa;
-                const Icono = ICONOS[p.id];
+                const Icono = ICONOS[p.icono || p.id];
                 const cuenta = contadores[p.id];
                 return (
                     <button key={p.id} type="button" role="tab" className="fi-tab"
@@ -79,7 +80,7 @@ const FichaTabs = ({ pestanas = [], activa, onCambiar, contadores = {} }) => {
                         {p.label}
                         {/* Fuera del nombre accesible: el número duplica lo que ya se lee
                             dentro del panel, y pegado al rótulo haría que la pestaña se
-                            anuncie "Comunicación 3". */}
+                            anuncie "Confirmación 3". */}
                         {cuenta > 0 && (
                             <small className="fi-tab-cuenta" aria-hidden="true">{cuenta}</small>
                         )}

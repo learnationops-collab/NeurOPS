@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { money, pctDe } from './modelo';
 
 /**
@@ -151,9 +151,22 @@ export const useCopiado = () => {
     return [marca, hacer];
 };
 
-export const Titulo = ({ num, texto, chip = null }) => (
-    <div className="vh">
-        <h1 className="vt"><span className="vnum">{num}</span>{texto}</h1>
-        {chip && <span className="vchip">{chip}</span>}
-    </div>
-);
+/** La píldora del período que la app pone junto al título de cada vista (04/12/2026: Mario elige el mes
+ *  desde el Dashboard, sin buscarlo arriba). */
+export const MenuDelTitulo = createContext(null);
+
+// `fz-vt` y no `vt`: `.vt` es la ventana flotante (ventanas.css, position:fixed) y el título quedaba
+// suelto encima de la barra, tapando la píldora del mes.
+export const Titulo = ({ num, texto, chip = null }) => {
+    const menu = useContext(MenuDelTitulo);
+    return (
+        // El mes va pegado al título y lo demás (pestañas, chip) contra la derecha (Mario, 04/12/2026).
+        <div className="vh">
+            <span className="vh-izq">
+                <h1 className="fz-vt"><span className="vnum">{num}</span>{texto}</h1>
+                {menu}
+            </span>
+            {chip && <span className="vh-der">{React.isValidElement(chip) ? chip : <span className="vchip">{chip}</span>}</span>}
+        </div>
+    );
+};

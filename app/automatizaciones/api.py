@@ -139,6 +139,8 @@ def estado():
     return jsonify({
         'modo': servicio.modo(),
         'puede_editar': current_user.role in ROLES_CON_ACCESO,
+        # El revisor de Meta ve «Conectar Instagram» aunque sea setter: conecta una cuenta de prueba (ADR-W362).
+        'conecta_instagram': current_user.role in ROLES_CON_ACCESO or escribir.es_de_revision(current_user.id),
         'flujos_activos': AutFlujo.query.filter_by(estado=AutFlujo.ACTIVO).count(),
         'contactos': IgContacto.query.count(),
         'eventos_sin_procesar': InstagramWebhookEvento.query.filter(InstagramWebhookEvento.procesado_en.is_(None)).count(),
@@ -364,7 +366,7 @@ def ver_conversacion(contacto_id):
     elegidos = bandeja.elegidos(mensajes)
     comentarios = bandeja.comentarios(mensajes)
     from app.automatizaciones import seguimientos_hechos
-    numeros = seguimientos_hechos.numerados(mensajes)
+    numeros = seguimientos_hechos.numerados(mensajes, seguimientos_hechos.cambios_de(contacto.id))
     from app.whatsapp import medios  # WhatsApp: a qué mensaje responde y el sticker/foto/audio que mandó
     citas = medios.citas(mensajes, contacto.id)
     from app.automatizaciones import cliente_del_contacto
@@ -408,7 +410,8 @@ def ver_conversacion(contacto_id):
             'responde_a': citas.get(m.id),
             'medio': medios.para_chat(m, contacto.id),
             # Del equipo: «Seguimiento N» si cuenta como tal, y la marca a mano (ADR-W255).
-            'seguimiento': numeros.get(m.id), 'marca': m.seguimiento,
+            'seguimiento': (numeros.get(m.id) or (None,))[0], 'seguimiento_fase': (numeros.get(m.id) or (None, None))[1],
+            'marca': m.seguimiento,
         } for m in mensajes],
     })
 

@@ -28,7 +28,7 @@ const PanelPorCobrar = ({ porCobrar, irA }) => {
         <Panel id="p-por-cobrar" className="pp" cab={
             <PanelCab titulo="Por cobrar"
                 ayuda={'El precio que negoció cada cliente menos lo que ya pagó, a hoy. No depende del período '
-                    + 'elegido arriba.'}>
+                    + 'elegido arriba. Los que solo pagaron la seña van aparte: es una promesa, no una deuda.'}>
                 <span className="pp-hoy">a hoy</span>
             </PanelCab>
         }>
@@ -39,6 +39,12 @@ const PanelPorCobrar = ({ porCobrar, irA }) => {
                         <small className="num">{fmt.plural(porCobrar.clientes, 'cliente', 'clientes')} con saldo</small>
                         {porCobrar.clientes_vencido > 0 && (
                             <small className="num pp-chip-mal">{porCobrar.clientes_vencido} con cuota vencida</small>
+                        )}
+                        {porCobrar.senas > 0 && (
+                            <small className="num" role="button" tabIndex={0} onClick={abrir(irA, D.por_cobrar_senas)}
+                                title="Solo pagaron la seña: es una promesa, no entra en el total">
+                                Aparte: {fmt.money(porCobrar.senas)} en señas ({porCobrar.clientes_senas})
+                            </small>
                         )}
                     </span>
                 </Tocable>

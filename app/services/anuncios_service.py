@@ -160,7 +160,8 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
         return clave or atribuidor.clave(normalize_ig(f.instagram), f.start_time, f.full_name, f.person_uuid)
 
     atribucion = atribucion or {}
-    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter)})
+    # `ids`: las agendas de cada palabra (las abre la lista por palabra clave de `fuentes_registros_service`).
+    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter), 'ids': []})
     sin_atribuir = 0
     for p in personas:
         # La cita más reciente que diga una palabra clave (la que eligió el setter, si la hay).
@@ -171,6 +172,7 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
             continue
         por_clave[clave]['agendas'] += 1
         por_clave[clave]['dias'][p['alta']] += 1
+        por_clave[clave]['ids'].append(p['agenda_id'])
         grupo = atribucion.get((p['person_uuid'], clave))
         if grupo:
             por_clave[clave]['por_grupo'][grupo]['agendas'] += 1

@@ -192,6 +192,8 @@ def _identidad(appt, client, programa_nombre, ingreso, baja=None):
 # --- Confirmacion -----------------------------------------------------------------------------
 
 def _confirmacion(appt):
+    from app.services import segunda_llamada_opciones
+
     if not appt:
         return {'etapa': None, 'cerrada': False, 'como_viene': None, 'dolores': [],
                 'nota': None, 'recordatorio_previo': None}
@@ -209,6 +211,8 @@ def _confirmacion(appt):
         # La nota actual de la llamada sale del log; la columna es su copia.
         'nota': lead_log_service.nota_llamada_de(appt) or appt.closer_notes or None,
         'recordatorio_previo': _iso(appt.pre_call_reminder_at),
+        # El mensaje que dejó el closer al agendar la 2ª llamada, para quien confirma (ADR-W339).
+        'mensaje': segunda_llamada_opciones.mensaje_de(appt),
     }
 
 
@@ -524,6 +528,8 @@ def ficha(appointment_id=None, client_id=None, usuario=None, ahora=None, anclar=
                                          or 'seña' in tipos_vendidos),
         'formulario': secciones.formulario(client, appt),
         'comunicacion': {'notas': secciones.notas(client, appt), 'equipo': secciones.equipo()},
+        # Resultado > Proceso: el guion de la llamada, guardado en la agenda (ADR-W349).
+        'proceso': (appt.agenda_payload or {}).get('proceso_llamada'),
         'permisos': permisos_de(usuario, appt),
         'vocabulario': voc.vocabulario(),
         'triage': triage_service.bloque(appt),

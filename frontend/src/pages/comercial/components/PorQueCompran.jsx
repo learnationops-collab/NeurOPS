@@ -18,13 +18,33 @@ const celda = (cruce, d, i) => cruce?.find(c => c.decide === d && c.invierte ===
 
 const Textos = ({ cat, onCerrar }) => (
     <Modal onClose={onCerrar} labelledBy="pq-t" className="pq-modal">
-        <ModalHeader title={`${cat.label} · ${cat.n}`} titleId="pq-t" subtitle="Lo que escribió el closer al reportar «No cerró»" onClose={onCerrar} />
+        <ModalHeader title={`${cat.label} · ${cat.n}`} titleId="pq-t" subtitle={cat.subtitulo || 'Lo que escribió el closer al reportar «No cerró»'} onClose={onCerrar} />
         <ul className="pq-textos">
             {cat.textos.map((t, i) => (
                 <li key={i}><p>«{t.texto}»</p><small>{[t.cliente, t.closer, t.fecha].filter(Boolean).join(' · ')}</small></li>
             ))}
         </ul>
     </Modal>
+);
+
+// Decía que decide solo y en la llamada no estuvo el decisor: qué fue, según el closer (04/12/2026).
+const SUB_DECISOR = 'El formulario decía que decide solo; en la llamada no estuvo el decisor';
+const DecisorContra = ({ decisor, onAbrir }) => (
+    <>
+        <div className="pq-obj-cab pq-obj-cab--sep">
+            <h4>Decía que decide solo</h4>
+            <small>{decisor.total} de {decisor.asistieron} llamadas con show up: en la llamada no estuvo el decisor</small>
+        </div>
+        {decisor.tipos.length ? decisor.tipos.map(t => (
+            <button key={t.clave} type="button" className="pq-fila" onClick={() => onAbrir({ ...t, subtitulo: SUB_DECISOR })}
+                title="Ver lo que escribió el closer">
+                <span className="pq-rot">{t.label}</span>
+                <span className="pq-riel pq-riel--decisor"><i style={{ width: `${t.pct}%` }} /></span>
+                <b className="num">{pctTexto(t.pct)}</b>
+                <small className="num">{t.n}</small>
+            </button>
+        )) : <Vacio texto="Ningún reporte del período lo marcó todavía." />}
+    </>
 );
 
 const PorQueCompran = ({ filtros, onVerSegmentos }) => {
@@ -73,6 +93,7 @@ const PorQueCompran = ({ filtros, onVerSegmentos }) => {
                                 <small className="num">{c.n}</small>
                             </button>
                         )) : <Vacio texto="Ninguna llamada del período que no cerró tiene la objeción escrita." />}
+                        {datos.decisor && <DecisorContra decisor={datos.decisor} onAbrir={setAbierta} />}
                         <p className="pq-falta">Lo que casi frenó a los que sí compraron (para comparar si se resolvió) llega con el formulario de ingreso de la Academia.</p>
                     </div>
                 </div>

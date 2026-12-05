@@ -8,13 +8,15 @@ import { toast } from '../../../components/standard';
 import useDesplegable from './useDesplegable';
 import { abrirTourSeguimientos } from '../tour/TourSeguimientos';
 import { inboxApi } from '../api';
+import { corto, faseDe } from './fasesSetting';
+import { esAuto } from './RachaLead';
 import './marcaSeguimiento.css';
 
 const SUGERIR_H = 1;
 
 // {sugerida, n}: si la casilla viene tildada y qué número de seguimiento sería (desde la última respuesta del lead).
 export function sugerencia(mensajes, ahora = Date.now()) {
-    const propios = (mensajes || []).filter((m) => m.origen !== 'motor');
+    const propios = (mensajes || []).filter((m) => m.origen !== 'motor' || esAuto(m));
     const ultimo = propios[propios.length - 1];
     let n = 1;
     for (let i = propios.length - 1; i >= 0 && propios[i].direccion !== 'entrante'; i -= 1) if (propios[i].seguimiento) n += 1;
@@ -76,6 +78,11 @@ export const valorDeMarca = (mensajes, marca) => marca.actual ?? (sugerencia(men
 
 export function MarcaEnMensaje({ m, onCambio }) {
     const [enviando, setEnviando] = useState(false);
+    const etapa = m.seguimiento_fase ? ` · ${corto(faseDe(m.seguimiento_fase))}` : '';
+    // Los de la cadencia ya cuentan solos: se ven, no se marcan (ADR-W343).
+    if (esAuto(m) && m.seguimiento) {
+        return <span className="cv-seg-tag" data-tip="Seguimiento automático|Lo mandó la cadencia y ya cuenta"><Repeat size={11} aria-hidden="true" />Seguimiento {m.seguimiento}{etapa} · auto</span>;
+    }
     if (m.direccion !== 'saliente' || m.origen !== 'otro' || !m.id) return null;
     const marcar = async (marca) => {
         setEnviando(true);
@@ -92,7 +99,7 @@ export function MarcaEnMensaje({ m, onCambio }) {
         return (
             <button type="button" className="cv-seg-tag" disabled={enviando} data-tip={`Seguimiento ${m.seguimiento}|Tocalo si no fue un seguimiento`}
                 onClick={() => marcar(false)}>
-                <Repeat size={11} aria-hidden="true" />Seguimiento {m.seguimiento}
+                <Repeat size={11} aria-hidden="true" />Seguimiento {m.seguimiento}{etapa}
             </button>
         );
     }

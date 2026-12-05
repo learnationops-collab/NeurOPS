@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · El número de Dari en Work</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dcdcf0; --win: #f1f1f4; --panel: #e9e9ee; --line: #d6d6dc; --in: #ffffff;
+    --ink: #1c2033; --mut: #5f6478; --mut2: #8a8ea0;
+    --ok: #1f9d6b; --info: #3b7dd8; --warn: #c98a14; --err: #c8433a; --wa: #25D366; --vio: #7D63E6; --mag: #d6336c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: var(--ink);
+         background: radial-gradient(1200px 600px at 20% 0%, #cfd0f5, transparent), var(--bg); padding: 28px 16px 40px; }
+  h1 { max-width: 1240px; margin: 0 auto 6px; font-size: 22px; }
+  .nota { max-width: 1240px; margin: 0 auto 18px; font-size: 13px; color: var(--mut); line-height: 1.55; }
+  .nota b { color: var(--ink); }
+  .escena { max-width: 1240px; margin: 0 auto 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .escena.una { grid-template-columns: 1fr; }
+  @media (max-width: 1000px) { .escena { grid-template-columns: 1fr; } }
+  .titulo-escena { font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); margin: 0 0 8px 4px; }
+  .modal { background: var(--win); border-radius: 20px; box-shadow: 0 24px 70px rgba(30, 30, 80, .25); overflow: hidden; }
+  .m-cab { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .m-cab .ic { width: 30px; height: 30px; border-radius: 9px; background: #e3f8ea; display: grid; place-items: center; font-size: 15px; }
+  .m-cab b { font-size: 15.5px; font-weight: 600; }
+  .m-cab .s { margin-left: 2px; }
+  .m-cab .sp { flex: 1; }
+  .m-cuerpo { padding: 16px; display: grid; gap: 14px; }
+  .btn { border: 0; border-radius: 11px; padding: 9px 14px; font: 600 13.5px Inter; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-p { background: var(--ink); color: #fff; }
+  .btn-s { background: var(--in); color: var(--ink); border: 1px solid var(--line); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+  .rot { font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--mut2); display: block; margin-bottom: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .c-ok { background: #e3f5ec; color: var(--ok); } .c-info { background: #e3edfb; color: var(--info); }
+  .c-warn { background: #fbf0da; color: #9a6a0c; } .c-mut { background: #e2e2e7; color: var(--mut); }
+  .c-wa { background: #dcf8e6; color: #128c4a; } .c-vio { background: #ece8fb; color: var(--vio); }
+  .s { font-size: 12px; color: var(--mut); }
+  .seg { display: inline-flex; background: var(--panel); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg span { padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--mut); }
+  .seg span.on { background: var(--in); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .inp { border: 1px solid var(--line); background: var(--in); border-radius: 11px; padding: 8px 12px; font: 13.5px Inter; color: var(--ink); width: 100%; display: flex; align-items: center; gap: 8px; }
+  .inp .sp { flex: 1; }
+  .campo { display: grid; gap: 5px; }
+  .campo > label { font-size: 12.5px; font-weight: 600; }
+  .chat { background: #efe7dd; border-radius: 14px; padding: 12px; display: grid; gap: 6px; }
+  .burbuja { background: #fff; border-radius: 4px 12px 12px 12px; padding: 9px 11px; font-size: 13px; line-height: 1.45; white-space: pre-line; max-width: 88%; }
+  .burbuja.yo { background: #d9fdd3; border-radius: 12px 4px 12px 12px; justify-self: end; }
+  .burbuja small { display: block; text-align: right; font-size: 10.5px; color: var(--mut2); margin-top: 3px; }
+  .botones { display: grid; gap: 4px; max-width: 88%; justify-self: end; width: 88%; }
+  .botones span { text-align: center; background: #fff; border-radius: 8px; padding: 7px; font-size: 12.5px; color: #0a7cc1; font-weight: 600; }
+  .var { background: #fbf0da; border-radius: 4px; padding: 0 3px; font-weight: 600; }
+
+  /* Lienzo: la columna Agenda */
+  .lienzo { background: #e6e6ee; background-image: radial-gradient(#c9c9d6 1px, transparent 1px); background-size: 18px 18px; padding: 18px; display: flex; gap: 14px; align-items: center; overflow-x: auto; }
+  .caja { min-width: 168px; background: var(--in); border-radius: 14px; border: 1px solid var(--line); border-top: 3px solid var(--warn); padding: 10px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+  .caja.nueva { box-shadow: 0 0 0 2px var(--mag), 0 8px 24px rgba(214, 51, 108, .2); }
+  .caja b { font-size: 13px; }
+  .caja .fila { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .flecha { color: var(--mut2); font-size: 18px; }
+  .nuevo { font: 700 9.5px Inter; letter-spacing: .06em; text-transform: uppercase; color: var(--mag); }
+
+  /* Variantes */
+  .vars { display: grid; gap: 8px; }
+  .v { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--in); }
+  .v .l { width: 26px; height: 26px; border-radius: 8px; background: var(--panel); display: grid; place-items: center; font-weight: 700; font-size: 12.5px; }
+  .v .t { font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v .n { font-weight: 600; font-size: 13px; }
+  .metrica { text-align: right; }
+  .metrica b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .barra { height: 6px; border-radius: 4px; background: var(--panel); overflow: hidden; margin-top: 4px; width: 110px; }
+  .barra i { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
+  .gana { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+  .regla { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12.5px; padding: 10px 12px; background: var(--in); border-radius: 12px; border: 1px solid var(--line); }
+  .regla .bt { background: #eef5fc; color: #0a7cc1; border-radius: 7px; padding: 3px 8px; font-weight: 600; }
+
+  /* Inbox */
+  .inbox { display: grid; grid-template-columns: 250px 1fr; min-height: 470px; }
+  .lista { border-right: 1px solid var(--line); background: var(--panel); padding: 10px; display: grid; gap: 6px; align-content: start; }
+  .conv { background: var(--in); border-radius: 12px; padding: 9px 10px; display: grid; gap: 3px; font-size: 12.5px; }
+  .conv.on { box-shadow: 0 0 0 2px var(--ink); }
+  .conv .fila { display: flex; align-items: center; gap: 6px; }
+  .conv .fila .sp { flex: 1; }
+  .pendiente { width: 8px; height: 8px; border-radius: 50%; background: var(--mag); }
+  .derecha { display: grid; grid-template-rows: auto auto 1fr auto; }
+  .cab-chat { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .cab-chat .sp { flex: 1; }
+  .llamada { margin: 10px 14px 0; padding: 10px 12px; border-radius: 14px; background: var(--in); border: 1px solid var(--line); display: grid; gap: 8px; }
+  .llamada .fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .llamada .fila .sp { flex: 1; }
+  .composer { margin: 10px 14px 14px; border: 1px solid var(--line); background: var(--in); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--mut2); display: flex; gap: 8px; align-items: center; }
+  .composer .sp { flex: 1; }
+
+  .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .num { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--in); display: grid; gap: 6px; }
+  .num.on { box-shadow: 0 0 0 2px var(--ink); }
+  .num .fila { display: flex; align-items: center; gap: 6px; }
+  .num .fila .sp { flex: 1; }
+  .decisiones { max-width: 1240px; margin: 0 auto; background: var(--in); border-radius: 16px; padding: 16px 20px; font-size: 13px; line-height: 1.6; color: var(--mut); }
+  .decisiones b { color: var(--ink); }
+  .decisiones ol { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<h1>El número de Dari en Work</h1>
+<p class="nota">Reunión de estrategia del 30/11. La base ya está en producción (ADR-W316): el <b>+55 41 9744-6766</b> es el número de Dari, lo que le escriben ahí le llega a ella en el Inbox y lo que contesta sale por ese número. Este mockup es lo que sigue: <b>la confirmación sale sola desde su número, con varias versiones del mensaje y el porcentaje de respuesta de cada una</b>; los recordatorios también salen desde su número; Dari confirma la llamada desde el chat con un toque; y puede mandar broadcast desde su número.</p>
+
+<!-- ESCENA 0: plantillas por motivo -->
+<div class="escena">
+  <div>
+    <p class="titulo-escena">A · Desde Confirmar, Seguir o la ficha: «Escribirle por WhatsApp»</p>
+    <div class="modal">
+      <div class="m-cab"><div class="ic">💬</div><b>Escribirle a Laura Pérez</b><span class="s">desde tu número · +55</span><span class="sp"></span><span class="x" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mut)">✕</span></div>
+      <div class="m-cuerpo">
+        <div>
+          <span class="rot">Motivo · ya viene elegido según cómo está la llamada</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap">
+            <span class="chip c-ok" style="box-shadow:0 0 0 2px var(--ok)">Por confirmar</span>
+            <span class="chip c-mut">Recordatorio</span><span class="chip c-mut">No asistió</span><span class="chip c-mut">Canceló</span>
+            <span class="chip c-mut">Reprogramó sin fecha</span><span class="chip c-mut">Lo va a pensar</span><span class="chip c-mut">Low ticket</span>
+          </div>
+        </div>
+        <div>
+          <span class="rot">Plantillas de «Por confirmar» · respuesta en los últimos 30 días</span>
+          <div class="vars">
+            <div class="v gana"><span class="l">✓</span><div><div class="n">confirmacion_agenda <span class="chip c-ok">la que más responden</span></div><div class="t">Hola Laura, cómo estás? Te escribe Darian, directora de diagnósticos de Learnation…</div></div>
+              <div class="metrica"><b>61%</b><div class="s">de 44 enviadas</div><div class="barra"><i style="width:61%"></i></div></div></div>
+            <div class="v"><span class="l"> </span><div><div class="n">confirmacion_dari_corta</div><div class="t">Laura! Ya quedó tu sesión del jueves 3/12 a las 18:00. Te sirve ese horario?</div></div>
+              <div class="metrica"><b>47%</b><div class="s">de 19 enviadas</div><div class="barra"><i style="width:47%; background: var(--warn)"></i></div></div></div>
+          </div>
+        </div>
+        <div class="chat">
+          <div class="burbuja">Hola <span class="var">Laura</span>, cómo estás?
+Te escribe Darian, directora de diagnósticos de Learnation.
+Veo que solicitaste una Sesión de Aceleración para este <span class="var">jueves 3/12</span> a las <span class="var">16:00</span>
+Ese horario te queda 100% cómodo para enfocarte al máximo?</div>
+        </div>
+        <p class="s" style="margin:0">Las variables se completan solas: el nombre, el día y la hora en la zona del lead. Al mandarla, la conversación se abre en tu Inbox y la llamada anota «Le escribí · 14:02».</p>
+        <div style="display:flex; gap:8px; align-items:center"><button class="btn btn-s btn-sm">✎ Sugerir una plantilla nueva</button><span class="sp" style="flex:1"></span><button class="btn btn-p">Mandar</button></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="titulo-escena">B · Dari sugiere una plantilla nueva</p>
+    <div class="modal">
+      <div class="m-cab"><div class="ic">✎</div><b>Sugerir plantilla</b><span class="s">para «No asistió»</span></div>
+      <div class="m-cuerpo">
+        <div class="campo"><label>Mensaje</label>
+          <div class="inp" style="display:block; min-height:96px; line-height:1.5">Hola <span class="var">{nombre}</span>! Te estuvimos esperando en la sesión de hoy. Pasó algo? Si querés buscamos otro horario que te quede mejor</div>
+          <span class="s">Variables: {nombre} {dia} {hora} {closer} {link_reagenda}. Sin «¿» de apertura ni punto final, como escribe Mario.</span></div>
+        <div class="campo"><label>Botones (opcional)</label><div class="inp">Buscar otro horario<span class="sp"></span><span class="s">19/20</span></div></div>
+        <div class="campo"><label>Por qué la proponés</label><div class="inp" style="color:var(--mut)">La de ahora suena a reproche y casi nadie contesta</div></div>
+        <div style="display:flex; justify-content:flex-end"><button class="btn btn-p">Mandar a revisión</button></div>
+      </div>
+    </div>
+    <p class="titulo-escena" style="margin-top:18px">C · Herramientas › Plantillas de WhatsApp: lo que revisa Mario (o Santi)</p>
+    <div class="modal">
+      <div class="m-cuerpo">
+        <div class="seg"><span class="on">Sugeridas · 2</span><span>En Meta · 1</span><span>Aprobadas · 9</span><span>Rechazadas</span></div>
+        <div class="vars">
+          <div class="v"><span class="l">D</span><div><div class="n">No asistió · <span class="s">sugerida por Dari, hace 2 h</span></div><div class="t">Hola {nombre}! Te estuvimos esperando en la sesión de hoy. Pasó algo?…</div></div>
+            <div style="display:flex; gap:6px"><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-ok btn-sm">Aprobar y mandar a Meta</button></div></div>
+          <div class="v"><span class="l">D</span><div><div class="n">Lo va a pensar · <span class="s">sugerida por Dari, ayer</span></div><div class="t">{nombre}, cómo venís con la decisión? Si te quedó alguna duda…</div></div>
+            <div style="display:flex; gap:6px"><button class="btn btn-s btn-sm">Editar</button><button class="btn btn-ok btn-sm">Aprobar y mandar a Meta</button></div></div>
+        </div>
+        <p class="s" style="margin:0">Al aprobarla, Work la crea en la cuenta del +55 como utilidad, con el nombre por motivo (<code>dari_no_asistio_2</code>). Meta la revisa en minutos u horas y, cuando la aprueba, aparece sola en el motivo. Si la rechaza, vuelve a Dari con el motivo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCENA 1 -->
+<div class="escena una">
+  <div>
+    <p class="titulo-escena">1 · Inbox › Embudos › Conversión: la macroetapa Agenda, con una caja nueva</p>
+    <div class="modal">
+      <div class="lienzo">
+        <div class="caja"><div class="fila"><b>Agendó</b></div><span class="chip c-vio">Instagram · bot</span><span class="s">Apenas agenda</span></div>
+        <span class="flecha">→</span>
+        <div class="caja nueva"><span class="nuevo">Nuevo</span><div class="fila"><b>Confirmación</b></div><span class="chip c-wa">WhatsApp · Dari +55</span><span class="s">Apenas agenda · 2 versiones</span><span class="s"><b style="color:var(--ok)">46%</b> responde · 7 días</span></div>
+        <span class="flecha">→</span>
+        <div class="caja"><div class="fila"><b>Recordatorio 24 h</b></div><span class="chip c-wa">WhatsApp · Dari +55</span><span class="s">Solo si no confirmó</span></div>
+        <span class="flecha">→</span>
+        <div class="caja"><div class="fila"><b>Recordatorio 1 h</b></div><span class="chip c-wa">WhatsApp · Dari +55</span><span class="s">Con el link de Meet</span></div>
+        <span class="flecha">→</span>
+        <div class="caja"><div class="fila"><b>No vino</b></div><span class="chip c-vio">Instagram</span><span class="chip c-wa">o Dari +55</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="escena">
+  <div>
+    <p class="titulo-escena">2 · Al tocar «Confirmación»: el panel de la derecha</p>
+    <div class="modal">
+      <div class="m-cab"><div class="ic">✅</div><b>Confirmación</b><span class="s">Automático · Agenda</span><span class="sp"></span><span class="chip c-ok">Prendida</span></div>
+      <div class="m-cuerpo">
+        <div class="campo"><label>Sale desde</label><div class="inp">📱 <b>Dari</b> · +55 41 9744-6766<span class="sp"></span><span class="s">▾</span></div></div>
+        <div class="campo"><label>Cuándo</label><div class="seg"><span class="on">Apenas agenda</span><span>1 h después</span><span>La mañana del día anterior</span></div>
+          <span class="s">Si la llamada es en menos de 3 h, sale igual al instante.</span></div>
+        <div>
+          <span class="rot">Versiones del mensaje · cada lead recibe una al azar · últimos 7 días</span>
+          <div class="vars">
+            <div class="v gana"><span class="l">A</span><div><div class="n">confirmacion_dari_a <span class="chip c-ok">la que más responden</span></div><div class="t">Hola {{1}}! Soy Dari de Learnation 👋 Te escribo por tu llamada del {{2}} a las {{3}}…</div></div>
+              <div class="metrica"><b>58%</b><div class="s">18 de 31 responden</div><div class="barra"><i style="width:58%"></i></div><div class="s">15 confirmaron con el botón</div></div></div>
+            <div class="v"><span class="l">B</span><div><div class="n">confirmacion_dari_b</div><div class="t">{{1}}, ya quedó tu llamada con el equipo para el {{2}} {{3}}. Te sirve ese horario?</div></div>
+              <div class="metrica"><b>34%</b><div class="s">10 de 29 responden</div><div class="barra"><i style="width:34%; background: var(--warn)"></i></div><div class="s">7 confirmaron con el botón</div></div></div>
+            <button class="btn btn-s btn-sm">+ Sumar versión (plantilla aprobada del +55)</button>
+          </div>
+        </div>
+        <div>
+          <span class="rot">Qué hace cada botón</span>
+          <div class="regla">
+            <span class="bt">Confirmo</span><span>Marca la llamada <b>Confirmada</b> y contesta «Genial {nombre}, te esperamos!». Dari no tiene que hacer nada.</span>
+            <span class="bt">Necesito cambiarla</span><span>Contesta con el link para reagendar y la conversación queda <b>pendiente para Dari</b>.</span>
+            <span class="s">Escribe otra cosa</span><span>Queda pendiente para Dari, como cualquier chat.</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end"><button class="btn btn-p">Guardar</button></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="titulo-escena">Así le llega al lead (versión A)</p>
+    <div class="modal">
+      <div class="m-cab"><div class="ic">💬</div><b>Mario Bühler</b><span class="s">+55 41 9744-6766</span></div>
+      <div class="m-cuerpo">
+        <div class="chat">
+          <div class="burbuja">Hola Laura! Soy Dari de Learnation 👋
+Te escribo por tu llamada del <span class="var">jueves 3/12</span> a las <span class="var">18:00</span> con nuestro equipo. Me confirmás que vas a estar?<small>14:02</small></div>
+          <div class="botones" style="justify-self:start"><span>Confirmo</span><span>Necesito cambiarla</span></div>
+          <div class="burbuja yo">Confirmo<small>14:31 ✓✓</small></div>
+          <div class="burbuja">Genial Laura, te esperamos! El jueves te paso el link por acá 🙌<small>14:31</small></div>
+        </div>
+        <p class="s" style="margin:0">El nombre que ve el lead arriba es el de la cuenta de Meta. Hoy dice «Mario Bühler»; se puede pedir el cambio a «Learnation» (Meta lo revisa en 1 o 2 días).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCENA 2 -->
+<div class="escena una">
+  <div>
+    <p class="titulo-escena">3 · El Inbox de Dari: la llamada del lead arriba del chat, para confirmarla con un toque</p>
+    <div class="modal">
+      <div class="inbox">
+        <div class="lista">
+          <div class="seg" style="width:100%"><span class="on">Mi número</span><span>Todos</span></div>
+          <div class="conv on"><div class="fila"><b>Laura Pérez</b><span class="sp"></span><span class="chip c-wa">+55</span></div><span class="s">«Una pregunta, dura una hora?»</span><div class="fila"><span class="chip c-warn">Por confirmar · jue 18:00</span><span class="sp"></span><span class="pendiente"></span></div></div>
+          <div class="conv"><div class="fila"><b>Jorge Ruiz</b><span class="sp"></span><span class="chip c-wa">+55</span></div><span class="s">Tocó «Confirmo»</span><div class="fila"><span class="chip c-ok">Confirmada · hoy 20:00</span></div></div>
+          <div class="conv"><div class="fila"><b>Ana Gómez</b><span class="sp"></span><span class="chip c-wa">+55</span></div><span class="s">Recordatorio 24 h · leído</span><div class="fila"><span class="chip c-mut">Sin respuesta · vie 11:00</span></div></div>
+          <div class="conv"><div class="fila"><b>Pedro Silva</b><span class="sp"></span><span class="chip c-wa">+55</span></div><span class="s">«Necesito cambiarla»</span><div class="fila"><span class="chip c-info">Pidió reagendar</span><span class="sp"></span><span class="pendiente"></span></div></div>
+        </div>
+        <div class="derecha">
+          <div class="cab-chat"><b>Laura Pérez</b><span class="chip c-wa">WhatsApp · número de Dari</span><span class="sp"></span><span class="s">Ventana abierta · 23 h</span></div>
+          <div class="llamada">
+            <div class="fila"><span>📅</span><b>Llamada del jueves 3/12, 18:00</b><span class="s">(su hora: 16:00 🇲🇽)</span><span class="s">con Marlon</span><span class="sp"></span><span class="chip c-warn">Por confirmar</span></div>
+            <div class="fila"><button class="btn btn-ok btn-sm">✓ Confirmada</button><button class="btn btn-s btn-sm">No contesta</button><button class="btn btn-s btn-sm">Reagendar</button><button class="btn btn-s btn-sm">Cancelar</button><span class="sp"></span><span class="s">Es lo mismo que la pestaña Confirmación de la ficha</span></div>
+          </div>
+          <div class="chat" style="margin:10px 14px 0; border-radius:14px">
+            <div class="burbuja">Hola Laura! Soy Dari de Learnation 👋
+Te escribo por tu llamada del jueves 3/12 a las 18:00 con nuestro equipo. Me confirmás que vas a estar?<small>Confirmación · versión A · 14:02</small></div>
+            <div class="burbuja yo" style="justify-self:start; background:#fff; border-radius:4px 12px 12px 12px">Sí! una pregunta, dura una hora?<small>14:40</small></div>
+          </div>
+          <div class="composer">Escribí desde el +55…<span class="sp"></span><span class="chip c-mut">/ atajos</span><span class="chip c-mut">🎤</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ESCENA 3 -->
+<div class="escena">
+  <div>
+    <p class="titulo-escena">4 · Broadcast de WhatsApp: elegir desde qué número sale</p>
+    <div class="modal">
+      <div class="m-cab"><div class="ic">📣</div><b>Broadcast de WhatsApp</b><span class="sp"></span></div>
+      <div class="m-cuerpo">
+        <span class="rot">Sale desde</span>
+        <div class="numeros">
+          <div class="num"><div class="fila"><b>Neurocogniciones</b><span class="sp"></span><span class="chip c-ok">Calidad alta</span></div><span class="s">+54 9 387 547-2662 · talleres y reactivación</span><span class="s"><b>182</b> de 250 hoy</span></div>
+          <div class="num on"><div class="fila"><b>Dari</b><span class="sp"></span><span class="chip c-ok">Calidad alta</span></div><span class="s">+55 41 9744-6766 · confirmaciones</span><span class="s"><b>36</b> de 250 hoy (las confirmaciones también cuentan)</span></div>
+        </div>
+        <p class="s" style="margin:0">Las plantillas que se ofrecen son las del número elegido. Lo que contesten le llega a la dueña del número (Dari), no a los setters.</p>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="titulo-escena">Lo que mide Work de Dari (en su reporte del día)</p>
+    <div class="modal">
+      <div class="m-cuerpo">
+        <div class="numeros">
+          <div class="num"><span class="s">Confirmaciones enviadas</span><b style="font-size:22px">60</b><span class="s">automáticas, últimos 7 días</span></div>
+          <div class="num"><span class="s">Confirmadas</span><b style="font-size:22px">41</b><span class="s">22 con el botón · 19 por Dari desde el chat</span></div>
+          <div class="num"><span class="s">Mensajes de Dari</span><b style="font-size:22px">134</b><span class="s">a 38 leads</span></div>
+          <div class="num"><span class="s">Responde en</span><b style="font-size:22px">12 min</b><span class="s">mediana, en su horario</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="decisiones">
+  <b>Para decidir sobre el mockup</b>
+  <ol>
+    <li><b>Plantillas por motivo de contacto</b> (pantallas A, B y C): los motivos son los de la bandeja de Dari más el recordatorio. Dari elige el motivo y la plantilla (ya vienen sugeridos), ve cuál responde más y puede sugerir nuevas. ¿Las sugeridas las aprueba Mario antes de ir a Meta, o van directo?</li>
+    <li><b>El botón «Confirmo» confirma solo la llamada</b>, sin que Dari la toque. Si preferís que Dari la revise igual, el botón la marca como «Confirmó el lead» y Dari la pasa a Confirmada.</li>
+    <li><b>Los recordatorios de 24 h y 1 h pasan a salir del número de Dari.</b> El de 24 h solo sale si la llamada todavía no está confirmada; el de 1 h sale siempre, con el link de Meet.</li>
+    <li><b>«Agendó» sigue por Instagram</b> (le avisa que Dari le va a escribir por WhatsApp); «No vino» sigue igual, pero si no hay Instagram va por el número de Dari.</li>
+    <li><b>Hay que aprobar en Meta</b> las plantillas en la cuenta del +55: <code>confirmacion_dari_a</code>, <code>confirmacion_dari_b</code>, <code>recordatorio_llamada_24h</code> y <code>recordatorio_llamada_1h</code> (de utilidad, con botones). Las armo yo desde Work.</li>
+    <li><b>El nombre que ve el lead</b> («Mario Bühler»): ¿pedimos el cambio a «Learnation» o a «Dari · Learnation»?</li>
+  </ol>
+</div>
+</body>
+</html>

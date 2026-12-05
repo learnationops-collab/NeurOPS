@@ -99,7 +99,8 @@ const CentroDeAvisos = () => {
             setFicha({
                 personUuid: aviso.person_uuid,
                 appointmentId: aviso.origen === 'appointment' ? aviso.origen_id : null,
-                pestana: aviso.tipo === 'nota' ? 'com' : PEDIDOS.includes(aviso.tipo) ? 'conf' : null,
+                // Las notas viven en Confirmación (ADR-W346), igual que los pedidos de actualización.
+                pestana: aviso.tipo === 'nota' || PEDIDOS.includes(aviso.tipo) ? 'conf' : null,
             });
         }
     };

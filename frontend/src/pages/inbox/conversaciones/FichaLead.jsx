@@ -63,7 +63,7 @@ function NotasVenta({ citas, quien }) {
             {abierta && (
                 <Modal onClose={() => setAbierta(false)} className="cv-notas-venta" labelledBy="cv-nv-t">
                     <ModalHeader icon={<Highlighter size={18} />} titleId="cv-nv-t" title={`Notas para la venta · ${quien}`}
-                        subtitle="Lo que resaltaron de sus mensajes. El closer las ve en la ficha del lead › Comunicación." onClose={() => setAbierta(false)} />
+                        subtitle="Lo que resaltaron de sus mensajes. El closer las ve en la ficha del lead › Confirmación." onClose={() => setAbierta(false)} />
                     <ul className="cv-notas-venta-lista">
                         {citas.map((c) => (
                             <li key={c.id} className="cv-nota-venta">

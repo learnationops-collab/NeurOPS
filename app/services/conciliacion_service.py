@@ -48,10 +48,15 @@ from app import db
 from app.models import (Client, ConciliacionCarga, ConciliacionMovimiento, ConciliacionRevision, FinancialSale,
                         PersonIdentity)
 from app.services import conciliacion_csv as lector
+from app.services.base_comision_service import eleccion
+from app.services.conciliacion_union import unidos
 from app.services.comision_plataforma_service import tasa_promedio
 
 PASARELAS = lector.PASARELAS
 VENTANA = timedelta(days=3)
+# Lo de la misma persona (mismo correo o cliente) se ofrece como candidato hasta acá: un pago partido cuyo
+# segundo cobro llegó días después (Mario, 04/12/2026: $200 el 31/10 y $50 el 04/11).
+VENTANA_PERSONA = timedelta(days=10)
 RAFAGA = timedelta(hours=1)
 CENTAVO = 0.005
 MAX_GRUPO = 3        # cobros que se juntan para cerrar una venta al centavo
@@ -89,8 +94,12 @@ def guardar_carga(leido, archivo, usuario):
     """Guarda lo leído de un CSV (`conciliacion_csv.leer`) sin duplicar: una fila cuya clave natural
     ya está (de otra carga o repetida en el mismo archivo) se cuenta como repetida y no se guarda.
 
-    Devuelve el resumen {carga, pasarela, archivo, filas, nuevas, repetidas, omitidas}. Si no entró
-    ninguna fila nueva no queda una carga vacía en la lista: `carga` es None.
+    Una fila que ya estaba con OTRO bruto (el mismo cobro: pasarela, hora, persona y neto) se corrige en
+    su lugar y se cuenta en `corregidas`: el export de Hotmart en moneda local se leía con el bruto en
+    pesos (ADR-W345), y volver a subirlo tiene que arreglarlo, no duplicarlo.
+
+    Devuelve el resumen {carga, pasarela, archivo, filas, nuevas, repetidas, corregidas, omitidas}. Si no
+    entró ninguna fila nueva no queda una carga vacía en la lista: `carga` es None.
     """
     filas = leido['filas']
     claves = [f['clave'][:400] for f in filas]
@@ -99,7 +108,7 @@ def guardar_carga(leido, archivo, usuario):
         vistas.update(c for (c,) in db.session.query(ConciliacionMovimiento.clave)
                       .filter(ConciliacionMovimiento.clave.in_(trozo)))
     resumen = {'pasarela': leido['pasarela'], 'archivo': archivo, 'filas': len(filas), 'nuevas': 0,
-               'repetidas': 0, 'omitidas': len(leido['omitidas']), 'detalle_omitidas': leido['omitidas'][:20]}
+               'repetidas': 0, 'corregidas': 0, 'omitidas': len(leido['omitidas']), 'detalle_omitidas': leido['omitidas'][:20]}
     carga = ConciliacionCarga(pasarela=leido['pasarela'], archivo=(archivo or '')[:255] or None,
                               filas=len(filas), omitidas=len(leido['omitidas']),
                               subido_por_id=getattr(usuario, 'id', None), subido_at=datetime.utcnow())
@@ -110,6 +119,12 @@ def guardar_carga(leido, archivo, usuario):
             resumen['repetidas'] += 1
             continue
         vistas.add(clave)
+        previo = _mismo_cobro(leido['pasarela'], fila)
+        if previo is not None:
+            previo.bruto, previo.comision, previo.neto = fila['bruto'], fila['comision'], fila['neto']
+            previo.bruto_desconocido, previo.clave, previo.fecha = fila['bruto_desconocido'], clave, fila['fecha']
+            resumen['corregidas'] += 1
+            continue
         db.session.add(ConciliacionMovimiento(
             person=_persona_del_cobro(fila),
             carga_id=carga.id, pasarela=leido['pasarela'], fecha=fila['fecha'],
@@ -118,11 +133,42 @@ def guardar_carga(leido, archivo, usuario):
             bruto_desconocido=fila['bruto_desconocido'], nota=fila['nota'], clave=clave))
         resumen['nuevas'] += 1
     if not resumen['nuevas']:
-        db.session.rollback()
+        if resumen['corregidas']:
+            db.session.delete(carga)
+            db.session.commit()
+        else:
+            db.session.rollback()
         return {**resumen, 'carga': None}
     carga.nuevas, carga.repetidas = resumen['nuevas'], resumen['repetidas']
     db.session.commit()
     return {**resumen, 'carga': carga.id}
+
+
+def _mismo_cobro(pasarela, fila):
+    """El cobro ya guardado que es esta fila con otro bruto: misma pasarela, hora, persona y neto. O uno
+    de la pasarela cargado a mano desde su panel antes del CSV (clave 'manual|…'): mismo bruto y persona
+    y la hora al minuto (el panel no da los segundos). El CSV lo reemplaza con sus datos."""
+    manual = ConciliacionMovimiento.query.filter(
+        ConciliacionMovimiento.pasarela == pasarela, ConciliacionMovimiento.clave.like('manual|%'),
+        ConciliacionMovimiento.fecha.between(fila['fecha'] - timedelta(minutes=2), fila['fecha'] + timedelta(minutes=2)),
+        ConciliacionMovimiento.bruto.between(fila['bruto'] - CENTAVO, fila['bruto'] + CENTAVO))
+    if fila.get('email'):
+        manual = manual.filter(ConciliacionMovimiento.email == fila['email'])
+        previo = manual.first()
+        if previo is not None:
+            return previo
+    if fila.get('neto') is None:
+        return None
+    consulta = ConciliacionMovimiento.query.filter(
+        ConciliacionMovimiento.pasarela == pasarela, ConciliacionMovimiento.fecha == fila['fecha'],
+        ConciliacionMovimiento.neto.between(fila['neto'] - CENTAVO, fila['neto'] + CENTAVO))
+    if fila.get('email'):
+        consulta = consulta.filter(ConciliacionMovimiento.email == fila['email'])
+    elif fila.get('nombre'):
+        consulta = consulta.filter(ConciliacionMovimiento.nombre == fila['nombre'][:255])
+    else:
+        return None
+    return consulta.first()
 
 
 def borrar_carga(carga_id):
@@ -146,7 +192,8 @@ def _cargas(inicio, fin):
                       .filter(ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin)
                       .group_by(ConciliacionMovimiento.carga_id).all())
     lista = []
-    for carga in ConciliacionCarga.query.order_by(ConciliacionCarga.subido_at.desc(), ConciliacionCarga.id.desc()):
+    for carga in (ConciliacionCarga.query.filter(ConciliacionCarga.pasarela.in_(list(PASARELAS)))
+                  .order_by(ConciliacionCarga.subido_at.desc(), ConciliacionCarga.id.desc())):
         desde, hasta, n = datos.get(carga.id, (None, None, 0))
         lista.append({
             'id': carga.id, 'pasarela': carga.pasarela, 'archivo': carga.archivo, 'filas': carga.filas,
@@ -291,10 +338,13 @@ def _correos_de_personas(uuids):
     return correos
 
 
-def _movimientos(inicio, fin):
+def _movimientos(inicio, fin, pasarelas=PASARELAS, ids=None):
     """Los cobros de los CSV entre dos instantes, con el cliente del sistema que tiene su correo."""
-    movs = ConciliacionMovimiento.query.filter(
-        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin).all()
+    # Por defecto solo los de las pasarelas: un pago cargado a mano (transferencia, Procesadores) no se
+    # empareja; se ofrece aparte a la venta sin ingreso de la misma persona (`_transferencia_de`).
+    filtro = ([ConciliacionMovimiento.id.in_(list(ids))] if ids else
+              [ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin])
+    movs = ConciliacionMovimiento.query.filter(*filtro, ConciliacionMovimiento.pasarela.in_(list(pasarelas))).all()
     correos = sorted({m.email for m in movs if m.email})
     clientes = {}
     for trozo in _trozos(correos):
@@ -443,7 +493,9 @@ def _venta_a_dict(v, inicio, fin):
     obj = v['obj']
     return {'id': obj.id, 'fecha': _iso(obj.date), 'monto': v['monto'], 'nombre': v['nombre'],
             'email': v['email'], 'tipo_pago': obj.tipo_pago, 'metodo_pago': obj.metodo_pago,
-            'cliente_id': v['cliente_id'], 'person_uuid': v['persona'], 'en_periodo': inicio <= obj.date <= fin}
+            'cliente_id': v['cliente_id'], 'person_uuid': v['persona'], 'en_periodo': inicio <= obj.date <= fin,
+            # Sobre qué se paga su comisión (ADR-W358): 'bancos' salvo que se eligiera 'equipo'.
+            'base_comision': eleccion(obj)}
 
 
 def _mov_a_dict(m, inicio, fin):
@@ -479,9 +531,12 @@ def _candidatos(venta, movs, todas_ventas, todos_movs, emparejados):
     vistas = {venta['id']} if venta else set()
     for mov in movs:
         for v in todas_ventas:
-            if v['id'] in vistas or abs(mov['fecha'] - v['fecha']) > VENTANA:
+            lejos = abs(mov['fecha'] - v['fecha'])
+            if v['id'] in vistas or lejos > VENTANA_PERSONA:
                 continue
             identidad = _identidad(v, mov)
+            if lejos > VENTANA and identidad not in ('correo', 'cliente'):
+                continue
             libre_y_igual = (sola and ('v', v['id']) not in emparejados and v['pasarela'] == propia
                              and abs(mov['bruto'] - v['monto']) < CENTAVO)
             if identidad is None and not libre_y_igual:
@@ -527,6 +582,15 @@ def _sugerencia(venta, movs, candidatos):
     return None
 
 
+def _transferencia_de(venta, manuales):
+    """La transferencia cargada a mano de la misma persona, a `VENTANA` o menos: {id, monto, fecha, nombre}."""
+    suyas = [m for m in manuales if abs(m['fecha'] - venta['fecha']) <= VENTANA and _identidad(venta, m) in RANGO]
+    if not suyas:
+        return None
+    m = min(suyas, key=lambda x: abs(x['fecha'] - venta['fecha']))
+    return {'id': m['id'], 'monto': m['bruto'], 'fecha': _iso(m['fecha']), 'nombre': m['obj'].nombre, 'email': m['obj'].email}
+
+
 def _total(numeros):
     return round(sum(numeros), 2)
 
@@ -550,7 +614,13 @@ def conciliar(desde, hasta):
     inicio, fin = datetime.combine(desde, time.min), datetime.combine(hasta, time.max)
     ventas = _ventas(inicio - VENTANA, fin + VENTANA)
     movs = _movimientos(inicio - VENTANA, fin + VENTANA)
+    # Los cobros fusionados a mano con una de estas ventas, aunque caigan fuera de la ventana.
+    faltan = {i for v in ventas for i in unidos(v['obj'])} - {m['id'] for m in movs}
+    if faltan:
+        movs += _movimientos(None, None, ids=faltan)
+    cercanas = _ventas(inicio - VENTANA_PERSONA, fin + VENTANA)
     revisadas = {r.clave: r for r in ConciliacionRevision.query.all()}
+    manuales = _movimientos(inicio - VENTANA, fin + VENTANA, pasarelas=('transferencia',))
 
     pasarelas = {}
     for p in PASARELAS:
@@ -558,11 +628,20 @@ def conciliar(desde, hasta):
         pasarelas[p] = {'con_csv': bool(suyos), 'desde': _iso(min((m['fecha'] for m in suyos), default=None)),
                         'hasta': _iso(max((m['fecha'] for m in suyos), default=None)), 'movimientos': len(suyos)}
 
-    crudas = []
+    # Primero lo fusionado a mano en Accionar (`unir`): esa venta va con esos cobros, aunque no se parezcan.
+    crudas, unidas_v, unidas_m = [], set(), set()
+    por_id = {m['id']: m for m in movs}
+    for v in ventas:
+        suyos = [por_id[i] for i in unidos(v['obj']) if i in por_id and i not in unidas_m]
+        if suyos and v['pasarela'] and pasarelas.get(v['pasarela'], {}).get('con_csv'):
+            crudas.append((v['pasarela'], v, suyos, 'unida'))
+            unidas_v.add(v['id'])
+            unidas_m.update(m['id'] for m in suyos)
     for p in PASARELAS:
         if pasarelas[p]['con_csv']:
-            crudas.extend((p, *fila) for fila in emparejar([v for v in ventas if v['pasarela'] == p],
-                                                            [m for m in movs if m['pasarela'] == p]))
+            crudas.extend((p, *fila) for fila in emparejar(
+                [v for v in ventas if v['pasarela'] == p and v['id'] not in unidas_v],
+                [m for m in movs if m['pasarela'] == p and m['id'] not in unidas_m]))
     emparejados = {('v', v['id']) for _, v, ms, _ in crudas if v and ms} | {
         ('m', m['id']) for _, v, ms, _ in crudas if v and ms for m in ms}
 
@@ -579,10 +658,10 @@ def conciliar(desde, hasta):
             estado = 'sin_ingreso' if venta else 'sin_reportar'
         clave = clave_de_fila(venta, ms)
         revision = revisadas.get(clave) if estado != 'coincide' else None
-        candidatos = _candidatos(venta, ms, ventas, movs, emparejados)
+        candidatos = _candidatos(venta, ms, cercanas, movs, emparejados)
         referencia = ms[0]['fecha'] if ms else venta['fecha']
         filas.append({
-            'clave': clave, 'estado': estado, 'pasarela': p, 'identidad': identidad,
+            'clave': clave, 'estado': estado, 'pasarela': p, 'identidad': identidad, 'unida': identidad == 'unida',
             'fecha': _iso(referencia),
             'venta': _venta_a_dict(venta, inicio, fin) if venta else None,
             'movimientos': [_mov_a_dict(m, inicio, fin) for m in ms],
@@ -602,6 +681,8 @@ def conciliar(desde, hasta):
                           'at': _iso(revision.revisada_at), 'nota': revision.nota} if revision else None),
             'candidatos': candidatos,
             'sugerencia': _sugerencia(venta, ms, candidatos),
+            # Una venta sin ingreso que la misma persona pagó por transferencia (cargada en Procesadores).
+            'transferencia': _transferencia_de(venta, manuales) if venta and not ms else None,
         })
     filas.sort(key=lambda f: (f['fecha'] or '', f['clave']), reverse=True)
 
@@ -611,6 +692,7 @@ def conciliar(desde, hasta):
     for p in PASARELAS:
         kpis[p] = _kpis([f for f in filas if f['pasarela'] == p], ventas, movs, inicio, fin, [p],
                         con_csv=pasarelas[p]['con_csv'])
+    kpis['nucleo'] = _nucleo(kpis['todas'], desde, hasta, inicio, fin)
     kpis['todas'] = _con_transferencias(kpis['todas'], desde, hasta)
     return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'filas': filas, 'kpis': kpis,
             'pasarelas': pasarelas, 'cargas': _cargas(inicio, fin)}
@@ -645,6 +727,42 @@ def _kpis(filas, ventas, movs, inicio, fin, pasarelas, con_csv=True):
         'revisadas': sum(1 for f in filas if f['revisada']),
         'con_csv': con_csv,
         'pasarelas': list(pasarelas),
+    }
+
+
+def _nucleo(kpis, desde, hasta, inicio, fin):
+    """Lo de arriba de Diferencias (Mario, 04/12/2026): cuánto llegó de verdad, cuánto se reportó y la
+    diferencia, cada uno antes y después de las comisiones de los procesadores.
+
+    REAL es lo de Conciliación › Procesadores: los cobros de los CSV de las pasarelas con CSV en el período
+    más las transferencias cargadas a mano (que no pagan comisión). REPORTADO son las ventas del sistema por
+    esas pasarelas más las transferencias reportadas; su «después de comisiones» descuenta la comisión que
+    estima Finanzas (`tasa_promedio`), porque la venta no trae lo que se quedó la pasarela. `kpis` es el de
+    «todas» SIN las transferencias del sistema (antes de `_con_transferencias`).
+    """
+    from app.services.procesadores_service import MEDIOS_MANUALES
+    from app.services.transferencias_service import resumen_del_periodo
+
+    transferencias = resumen_del_periodo(desde, hasta)
+    manuales = (db.session.query(func.count(ConciliacionMovimiento.id), func.sum(ConciliacionMovimiento.neto))
+                .filter(ConciliacionMovimiento.pasarela.in_(list(MEDIOS_MANUALES)),
+                        ConciliacionMovimiento.fecha >= inicio, ConciliacionMovimiento.fecha <= fin).one())
+    manual = round(float(manuales[1] or 0.0), 2)
+    rep_bruto = round(kpis['reportado'] + transferencias['total'], 2)
+    rep_neto = round(rep_bruto - kpis['comision_estimada'], 2)
+    real = {'bruto': None, 'neto': None, 'comision': None}
+    if kpis['con_csv']:
+        real = {'bruto': round(kpis['ingresado'] + manual, 2), 'neto': round(kpis['neto'] + manual, 2),
+                'comision': kpis['comision']}
+    dif = (lambda a, b: round(a - b, 2) if a is not None else None)
+    return {
+        'con_csv': kpis['con_csv'], 'pasarelas': kpis['pasarelas'],
+        'real': {**real, 'cobros': kpis['movimientos'] + int(manuales[0] or 0),
+                 'pasarelas': round((kpis['neto'] or 0.0), 2), 'transferencias': manual},
+        'reportado': {'bruto': rep_bruto, 'neto': rep_neto, 'comision': kpis['comision_estimada'],
+                      'ventas': kpis['ventas'] + transferencias['ventas'],
+                      'pasarelas': kpis['reportado'], 'transferencias': transferencias['total']},
+        'diferencia': {'neto': dif(real['neto'], rep_neto), 'bruto': dif(real['bruto'], rep_bruto)},
     }
 
 

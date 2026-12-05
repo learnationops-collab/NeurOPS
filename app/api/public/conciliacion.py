@@ -16,6 +16,7 @@ from app import db
 from app.models import FinancialSale
 from app.services import conciliacion_csv as lector
 from app.services import conciliacion_service as conciliacion
+from app.services import conciliacion_union as union
 
 from . import bp
 from .finance import _periodo_de_la_consulta, finance_admin_required
@@ -34,6 +35,12 @@ def conciliacion_del_periodo():
     if error:
         return error
     datos = conciliacion.conciliar(periodo['desde'], periodo['hasta'])
+    # Closer, setter y origen de cada venta reportada (04/12/2026): la ventana de Accionar los muestra.
+    from app.services.conciliacion_quien import quien_de_ventas
+    quien = quien_de_ventas({f['venta']['id'] for f in datos['filas'] if f.get('venta')}, periodo['desde'], periodo['hasta'])
+    for f in datos['filas']:
+        if f.get('venta'):
+            f['venta'].update(quien.get(f['venta']['id'], {}))
     return jsonify({**datos, 'mes': periodo['mes'],
                     'opciones': {'medios': list(MEDIOS_PAGO_VENTA), 'transferido_a': opciones()}}), 200
 
@@ -132,3 +139,56 @@ def revisar_diferencia():
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     return jsonify({'clave': datos.get('clave'), 'revisada': revision is not None}), 200
+
+
+@bp.route('/public/finance/conciliacion/ventas/<int:venta_id>/cancelar', methods=['POST'])
+@login_required
+@finance_admin_required
+def cancelar_venta_reportada(venta_id):
+    """Cancelar una venta reportada que no se pagó (04/12/2026, Mario): queda «Cancelada», así sale
+    del ingreso, de la conciliación y de las comisiones (todos cuentan solo las completadas).
+    `{cancelar: false}` la vuelve a «Completada»."""
+    venta = db.session.get(FinancialSale, venta_id)
+    if venta is None:
+        return jsonify({'error': 'Esa venta no existe.'}), 404
+    cancelar = bool((request.get_json(silent=True) or {}).get('cancelar', True))
+    venta.estado = 'Cancelada' if cancelar else 'Completada'
+    db.session.commit()
+    current_app.logger.info(f"Diferencias: venta {venta_id} {venta.estado} por {current_user.id}")
+    return jsonify({'id': venta.id, 'estado': venta.estado}), 200
+
+
+@bp.route('/public/finance/conciliacion/base-comision', methods=['POST'])
+@login_required
+@finance_admin_required
+def elegir_base_comision():
+    """Sobre qué se paga la comisión de una venta (ADR-W358): {venta_id, base: 'bancos' | 'equipo'}.
+    Por defecto es bancos (lo que llegó); «equipo» paga sobre lo reportado (un tipo de cambio, por ejemplo)."""
+    from app.services.base_comision_service import elegir
+    datos = request.get_json(silent=True)
+    datos = datos if isinstance(datos, dict) else {}
+    venta = db.session.get(FinancialSale, datos.get('venta_id')) if isinstance(datos.get('venta_id'), int) else None
+    if not venta:
+        return jsonify({'error': 'Venta no encontrada'}), 404
+    try:
+        elegir(venta, datos.get('base'), current_user)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    return jsonify({'venta_id': venta.id, 'base': datos.get('base')}), 200
+
+
+@bp.route('/public/finance/conciliacion/unir', methods=['POST'])
+@login_required
+@finance_admin_required
+def fusionar_venta_y_cobros():
+    """Fusiona una venta con cobros de bancos: {venta_id, movimientos: [ids]}. Con `separar: true`, deshace."""
+    datos = request.get_json(silent=True)
+    datos = datos if isinstance(datos, dict) else {}
+    try:
+        if datos.get('separar'):
+            union.separar(datos.get('venta_id'))
+        else:
+            union.unir(datos.get('venta_id'), datos.get('movimientos'), current_user, sumar=bool(datos.get('sumar')))
+    except (ValueError, TypeError) as e:
+        return jsonify({'error': str(e)}), 400
+    return jsonify({'venta_id': datos.get('venta_id'), 'unida': not datos.get('separar')}), 200

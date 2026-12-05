@@ -793,8 +793,10 @@ class CloserService:
                     if persona:
                         dur, margen = a_triage.sesion_de_la_persona(d, persona)
                         payload_nueva.update({'duracion_min': int(dur), 'margen_min': int(margen or 0)})
-            manual.verificar_horario(destino.id, datetime.fromisoformat(reschedule_date.replace('Z', '')),
-                                     payload_nueva, propia=appt if destino.id == appt.closer_id else None)
+            # «Agendar de todas formas» de la 2ª llamada desde la ficha (ADR-W339): el closer ya vio que estaba ocupado.
+            if not data.get('forzar_horario'):
+                manual.verificar_horario(destino.id, datetime.fromisoformat(reschedule_date.replace('Z', '')),
+                                         payload_nueva, propia=appt if destino.id == appt.closer_id else None)
 
         formatted_reschedule = reschedule_date
         if reschedule_date:
@@ -1036,7 +1038,8 @@ class CloserService:
         db.session.commit()
         if nueva_agenda is not None and payload_nueva is not None:
             from app.agendas_v2 import manual
-            manual.terminar(nueva_agenda)
+            manual.terminar(nueva_agenda, crear_evento=not data.get('sin_evento'),
+                            avisar_discord=not data.get('sin_discord'))
         return appt
 
     @staticmethod

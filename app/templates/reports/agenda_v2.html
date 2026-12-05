@@ -5,6 +5,20 @@
     <meta charset="UTF-8">
     {% from "reports/_tarjeta.html" import estilos, icono %}
     {{ estilos(fuente_b64) }}
+    <style>
+        /* 2ª llamada: lo central de la llamada anterior (objeción, decisor, mensaje para confirmación). */
+        .quien { margin-top: 4px; font-size: 22px; font-weight: 600; color: var(--suave); }
+        .llamada { display: grid; gap: 10px; margin-top: 12px; }
+        .marcas { display: flex; flex-wrap: wrap; gap: 8px; }
+        .marca { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--c);
+            border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+        .fila { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 14px 16px;
+            border-radius: 16px; border: 1px solid var(--borde); background: var(--sutil); }
+        .fila > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #fff; background: var(--c); }
+        .fila > span svg.ic { width: 18px; height: 18px; }
+        .fila small { display: block; font-size: 13px; color: var(--suave); }
+        .fila p { margin: 3px 0 0; font-size: 16px; line-height: 1.4; word-break: break-word; }
+    </style>
 </head>
 
 <body>
@@ -13,8 +27,15 @@
         <div class="cuerpo">
             <div class="cab">
                 <div>
+                    {% if tipo == 'segunda' %}
+                    {# 2ª llamada (Mario, 04/12/2026): lo grande es qué pasó; el lead va debajo. #}
+                    <div class="evento">{{ evento }}</div>
+                    <h1>{{ titulo }}</h1>
+                    <div class="quien">{{ lead.nombre }}</div>
+                    {% else %}
                     <div class="evento">{{ evento }} · {{ titulo }}</div>
                     <h1>{{ lead.nombre }}</h1>
+                    {% endif %}
                 </div>
                 {% if segmento %}
                 <div class="seg">
@@ -43,6 +64,21 @@
                     <div><small>Origen</small><div>{{ setter }}{% if funnel %} <em>· {{ funnel }}</em>{% endif %}</div></div>
                 </div>
             </div>
+
+            {% if llamada %}
+            <div class="llamada">
+                {% if llamada.marcas %}
+                <div class="marcas">
+                    {% for m in llamada.marcas %}<span class="marca" style="--c: var(--{{ 'texto' if m.tono == 'suave' else m.tono }})">{{ m.texto }}</span>{% endfor %}
+                </div>
+                {% endif %}
+                {% for f in llamada.filas %}
+                <div class="fila" style="--c: var(--{{ f.tono }})"><span>{{ icono(f.icono) }}</span>
+                    <div><small>{{ f.titulo }}</small><p>{{ f.texto }}</p></div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
 
             {% if tiles %}
             <div class="tiles">

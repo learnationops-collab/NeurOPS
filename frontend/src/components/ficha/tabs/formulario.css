@@ -1,0 +1,35 @@
+/* Ficha › Formulario (TabFormulario.jsx): entra en una pantalla. Datos cortos en grilla, texto del lead debajo. */
+.dc-shell .fo { display: grid; gap: var(--s5); }
+.dc-shell .fo-seccion { display: grid; gap: var(--s3); }
+.dc-shell .fo-cab { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+
+/* Segmento que dio la suma: a la derecha de la cabecera */
+.dc-shell .fo-seg { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2);
+    font-size: 13px; font-weight: 700; color: var(--text-on-surface); }
+
+/* Datos cortos: grilla de hasta tres, separada por líneas finas y no por tarjetas */
+.dc-shell .fo-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border-subtle); }
+.dc-shell .fo-dato { display: grid; gap: 4px; align-content: start; min-width: 0;
+    padding: var(--s3) var(--s4) var(--s3) 0; border-bottom: 1px solid var(--border-subtle); }
+.dc-shell .fo-valor { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text-on-surface);
+    overflow-wrap: anywhere; }
+
+/* Lo que escribió el lead: dos columnas de lectura */
+.dc-shell .fo-lecturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s5);
+    padding-top: var(--s1); }
+.dc-shell .fo-lectura { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.dc-shell .fo-lectura p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text-on-surface); max-width: 62ch;
+    text-wrap: pretty; }
+
+.dc-shell .fo-rotulo { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); cursor: help; }
+
+/* Puntos para el segmento, sin pastilla: el número en su color */
+.dc-shell .fo-pts { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dc-shell .fo-pts--mas { color: var(--success); }
+.dc-shell .fo-pts--menos { color: var(--error); }
+.dc-shell .fo-pts--cero { color: var(--text-muted); }
+
+@media (max-width: 760px) { .dc-shell .fo-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .dc-shell .fo-datos { grid-template-columns: 1fr; } .dc-shell .fo-seg { margin-left: 0; } }

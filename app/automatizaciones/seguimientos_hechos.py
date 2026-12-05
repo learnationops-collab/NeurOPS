@@ -5,6 +5,8 @@ contestara el mensaje anterior del equipo, o el que el equipo marcó como seguim
 desmarcó, no cuenta aunque haya pasado ese tiempo. Cuenta en la fase del setting en que estaba la conversación en ese
 momento (`ig_fases`, sin las salidas No lead e In-abrible; sin ninguna marca, Conexión: ya le había escrito el
 equipo). Es la misma regla del reporte del setter (`reporte_inbox`), así el filtro y el reporte dan lo mismo.
+Los de la cadencia automática (`cadencias.py`, nodo «seguimiento») cuentan solos en la conversación, pero no en las
+estadísticas del setter (`del_setter`): no los escribió él (Paula, 02/12/2026, ADR-W343).
 """
 from collections import defaultdict
 from datetime import timedelta
@@ -14,6 +16,12 @@ from app.automatizaciones.modelos import IgFase, IgMensaje
 
 SEGUIMIENTO_H = 12
 SIN_MARCA = 'conexion'
+NODO_AUTO = 'seguimiento'
+
+
+def es_auto(origen, nodo_id):
+    """Un seguimiento que mandó la cadencia automática."""
+    return origen == IgMensaje.MOTOR and nodo_id == NODO_AUTO
 
 
 def fase_en(cambios, momento):
@@ -56,21 +64,32 @@ def de_conversacion(msgs, cambios, cuenta=None, marcas=None):
     return salida
 
 
-def numerados(mensajes):
-    """{mensaje_id: N} de los seguimientos de un chat: N cuenta desde la última respuesta del lead (el chat dice
-    «Seguimiento 2», como la cadencia). `mensajes`: IgMensaje en orden; los del bot no cuentan."""
-    salida, previo, n = {}, None, 0
+def numerados(mensajes, cambios=()):
+    """{mensaje_id: (N, fase)} de los seguimientos de un chat: N cuenta dentro de la etapa y vuelve a 1 cuando el lead
+    contesta o la conversación cambia de etapa (Paula: «en cualificación 1, 2, 3; en dolor 1, 2, 3»). `mensajes`:
+    IgMensaje en orden; del bot solo cuentan los de la cadencia. `cambios`: [(en, fase)] en orden."""
+    salida, previo, n, etapa = {}, None, 0, None
     for m in mensajes:
-        if m.origen == IgMensaje.MOTOR:
+        auto = es_auto(m.origen, m.nodo_id)
+        if m.origen == IgMensaje.MOTOR and not auto:
             continue
         if m.direccion == IgMensaje.ENTRANTE:
             previo, n = None, 0
             continue
-        if es_seguimiento(m.enviado_en, previo, m.seguimiento):
+        fase = fase_en(cambios, m.enviado_en) or SIN_MARCA
+        if fase != etapa:
+            etapa, n = fase, 0
+        if auto or es_seguimiento(m.enviado_en, previo, m.seguimiento):
             n += 1
-            salida[m.id] = n
+            salida[m.id] = (n, fase)
         previo = m.enviado_en
     return salida
+
+
+def cambios_de(contacto_id):
+    """[(en, fase)] en orden, para `numerados`."""
+    return [(en, f) for en, f in IgFase.query.with_entities(IgFase.en, IgFase.fase)
+            .filter(IgFase.contacto_id == contacto_id).order_by(IgFase.en)]
 
 
 def racha(msgs, marcas=None, cuenta=None):
@@ -111,12 +130,14 @@ def resumen(contacto_ids, setter_id=None):
     msgs = defaultdict(list)
     marcas = defaultdict(dict)
     ajenos = defaultdict(set)
-    for cid, en, direccion, origen, marca, autor in (IgMensaje.query.with_entities(
+    for cid, en, direccion, origen, marca, autor, nodo in (IgMensaje.query.with_entities(
             IgMensaje.contacto_id, IgMensaje.enviado_en, IgMensaje.direccion, IgMensaje.origen, IgMensaje.seguimiento,
-            IgMensaje.autor_id).filter(IgMensaje.contacto_id.in_(contacto_ids)).order_by(IgMensaje.enviado_en)):
-        if origen != IgMensaje.MOTOR:
+            IgMensaje.autor_id, IgMensaje.nodo_id).filter(IgMensaje.contacto_id.in_(contacto_ids)).order_by(IgMensaje.enviado_en)):
+        if origen != IgMensaje.MOTOR or es_auto(origen, nodo):
             msgs[cid].append((en, direccion == IgMensaje.ENTRANTE))
-            if marca is not None:
+            if es_auto(origen, nodo):
+                marcas[cid][en] = True
+            elif marca is not None:
                 marcas[cid][en] = marca
             if setter_id is not None and direccion != IgMensaje.ENTRANTE and autor not in (None, setter_id):
                 ajenos[cid].add(en)

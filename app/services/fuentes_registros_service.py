@@ -30,7 +30,7 @@ from app.services.comision_plataforma_service import etiqueta_de
 from app.services.commission_service import cash_neto
 
 METRICAS = ('agendas', 'agendas_alta', 'reportadas', 'show_up', 'ventas', 'ventas_asistieron', 'ventas_fuera', 'new_cash', 'cash_total', 'cash_anterior',
-            'leads', 'gasto')
+            'leads', 'calificados', 'gasto')
 
 TIPOS = {'cuota': 'Cuota', 'sena': 'Seña', 'seña': 'Seña', 'renovacion': 'Renovación', 'upsell': 'Upsell'}
 
@@ -243,18 +243,54 @@ def _gasto(fuente, metrica, desde, hasta):
     return _COLUMNAS_GASTO, filas, f"{len(filas)} anuncios · ${sum(f['gasto'] for f in filas):,.2f} de Meta"
 
 
-def registros(fuente, metrica, desde, hasta, base=None, origen=None):
+def _de_la_clave(fuente, metrica, filas, desde, hasta, clave):
+    """Las filas de una palabra clave de Setting. Leads, cobros y gasto traen su `clave`; las agendas no: se toman las de
+    la palabra según `anuncios_service._agendas` (la misma cuenta de la columna Agendas de la tabla de palabras clave)."""
+    if fuente != 'setting':
+        raise ValueError('Solo Setting se abre por palabra clave.')
+    if metrica in ('agendas', 'agendas_alta', 'reportadas', 'show_up'):
+        desde_dt, hasta_dt = anuncios_service._limites(desde, hasta)
+        por_clave, _sin = anuncios_service._agendas(desde_dt, hasta_dt, anuncios_service._clave_de_cada_anuncio())
+        ids = {str(i) for i in por_clave.get(clave, {}).get('ids', [])}
+        return [f for f in filas if f['id'] in ids]
+    return [f for f in filas if f.get('clave') == clave]
+
+
+def registros(fuente, metrica, desde, hasta, base=None, origen=None, clave=None):
     """{columnas, filas, resumen} de lo que suma `metrica` en `fuente` ('setting', 'workshop' u 'otras').
-    `origen`: solo las agendas de ese grupo de origen (para Otras: VSL, Momentum, Referido…)."""
+    `origen`: solo las agendas de ese grupo de origen (para Otras: VSL, Momentum, Referido…).
+    `calificados`: los leads de Setting calificados. `clave`: solo los de esa palabra clave de Setting (las agendas, por
+    fecha de alta como la tabla de palabras clave)."""
     if fuente not in conteo_agendas_service.FUENTES:
         raise ValueError('Fuente desconocida.')
     if metrica not in METRICAS:
         raise ValueError('Esa cifra todavía no tiene lista.')
-    if fuente == 'otras' and metrica in ('leads', 'gasto'):
+    if fuente == 'otras' and metrica in ('leads', 'calificados', 'gasto'):
         raise ValueError('Otras no tiene leads ni gasto: no viene de anuncios.')
+    if metrica == 'calificados' and fuente != 'setting':
+        raise ValueError('Solo Setting califica leads.')
+    if clave and metrica in ('agendas', 'reportadas', 'show_up'):
+        base = 'alta'
     if metrica in ('agendas', 'agendas_alta', 'reportadas', 'show_up'):
         columnas, filas, resumen = _agendas(fuente, metrica, desde, hasta, base, origen)
+    elif metrica in ('leads', 'calificados'):
+        columnas, filas, resumen = _leads(fuente, metrica, desde, hasta)
+        if metrica == 'calificados':
+            filas = [f for f in filas if f['estado'] == ESTADO_ENTRANTE['true']]
+            resumen = f"{len(filas):,} leads calificados"
+    elif metrica == 'gasto':
+        columnas, filas, resumen = _gasto(fuente, metrica, desde, hasta)
     else:
-        hacer = _leads if metrica == 'leads' else _gasto if metrica == 'gasto' else _cobros
-        columnas, filas, resumen = _cobros(fuente, metrica, desde, hasta, base) if hacer is _cobros             else hacer(fuente, metrica, desde, hasta)
+        columnas, filas, resumen = _cobros(fuente, metrica, desde, hasta, base)
+    if clave:
+        filas = _de_la_clave(fuente, metrica, filas, desde, hasta, clave)
+        resumen = _resumen_de_clave(metrica, filas, clave)
     return {'fuente': fuente, 'metrica': metrica, 'columnas': columnas, 'filas': filas, 'resumen': resumen}
+
+
+def _resumen_de_clave(metrica, filas, clave):
+    if metrica == 'gasto':
+        return f"{len(filas)} anuncios de {clave} · ${sum(f['gasto'] for f in filas):,.2f} de Meta"
+    if 'monto' in (filas[0] if filas else {}):
+        return f"{len(filas)} cobros de {clave} · ${sum(f['monto'] for f in filas):,.2f}"
+    return f"{len(filas):,} de {clave}"

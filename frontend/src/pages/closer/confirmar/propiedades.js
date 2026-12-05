@@ -3,6 +3,7 @@
 import { parseUtcIso, splitLocalDateTime } from '../../../utils/datetime';
 import { ETAPAS_CONFIRMACION, etapaDeConfirmacion } from './etapas';
 import { COUNTRY_CODES } from '../../public/booking/constants';
+import { ES_PREGUNTA_DECISOR, decideSolo } from '../../../utils/decisorFormulario';
 
 export const PROPIEDADES_AGENDA = [
     { clave: 'hora', titulo: 'Hora', ancho: '150px' },
@@ -49,7 +50,7 @@ export const inversionDe = (a) => {
 };
 export const decisionDe = (a) => {
     const fd = respuestas(a);
-    const k = Object.keys(fd).find(x => /decisi|decid|acompa|qui[eé]n\s+(paga|financ|apoya)|apoyo/i.test(x));
+    const k = Object.keys(fd).find(x => ES_PREGUNTA_DECISOR.test(x));
     return k ? texto(fd[k]) : '';
 };
 
@@ -85,17 +86,15 @@ export const inversionCorta = (txt) => {
     return { texto: t.length > 22 ? `${t.slice(0, 21)}…` : t };
 };
 
-// Si decide solo o necesita a alguien más, sacado del formulario: la pregunta que habla de
-// decidir, de acompañamiento o de quién paga. Sin una pregunta así, no se muestra nada.
+// Si decide solo o necesita a alguien más, sacado del formulario (`decideSolo`). Sin esa pregunta, nada.
 export const decisorCorto = (a) => {
     const fd = a.form_data && typeof a.form_data === 'object' ? a.form_data : {};
-    const clave = Object.keys(fd).find(k => /decisi|decid|acompa|qui[eé]n\s+(paga|financ|apoya)|apoyo/i.test(k));
+    const clave = Object.keys(fd).find(k => ES_PREGUNTA_DECISOR.test(k));
     const v = clave ? String(fd[clave] ?? '').trim() : '';
     if (!v) return null;
-    if (/pareja|familia|padre|madre|espos|consult|acompa|otra persona|alguien|junto|no\b/i.test(v)) {
-        return { texto: 'No decisor', solo: false, title: v };
-    }
-    if (/yo\b|solo|sola|m[ií] mism|por mi cuenta|s[ií]\b/i.test(v)) return { texto: 'Decisor', solo: true, title: v };
+    const solo = decideSolo(v);
+    if (solo === true) return { texto: 'Decisor', solo: true, title: v };
+    if (solo === false) return { texto: 'No decisor', solo: false, title: v };
     return { texto: v.length > 20 ? `${v.slice(0, 19)}…` : v, solo: null, title: v };
 };
 
@@ -110,6 +109,7 @@ export const paisDe = (a) => {
 export const avisosDe = (a) => [
     a.desplazada && 'Reagendar: horario tomado',
     a.sin_horario && 'Ningún horario le sirve',
+    a.mensaje_confirmacion && `Mensaje de ${a.mensaje_confirmacion.de}: ${a.mensaje_confirmacion.texto}`,
     (a.origin || '').startsWith('Referido de') && 'Contactar y acordar fecha',
 ].filter(Boolean);
 

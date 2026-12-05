@@ -1,5 +1,5 @@
 // Anotar resaltando (ADR-W184): el setter selecciona parte de un mensaje del lead y aparece este globo. La cita va
-// a «Notas para la venta» y a la ficha del lead (Comunicación), donde la ve el closer.
+// a «Notas para la venta» y a la ficha del lead (Confirmación › Notas para la llamada), donde la ve el closer.
 import { useEffect, useRef, useState } from 'react';
 import { Highlighter } from 'lucide-react';
 import { Button, Chip, InputGroup, toast } from '../../../components/standard';

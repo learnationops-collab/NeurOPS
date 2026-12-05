@@ -37,6 +37,11 @@ def human_agent_aprobado(usuario_id=None):
     coma) la prende solo para esos usuarios: el revisor de Meta y la grabación, en producción (ADR-W296)."""
     if (os.environ.get('IG_HUMAN_AGENT') or '').strip().lower() in ('1', 'true', 'si', 'sí'):
         return True
+    return es_de_revision(usuario_id)
+
+
+def es_de_revision(usuario_id):
+    """Los de IG_HUMAN_AGENT_USUARIOS: el revisor de Meta y quien graba el video (ADR-W296, ADR-W362)."""
     if usuario_id is None:
         return False
     ids = (os.environ.get('IG_HUMAN_AGENT_USUARIOS') or '').replace(' ', '').split(',')

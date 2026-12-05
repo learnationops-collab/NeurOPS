@@ -20,6 +20,7 @@ const useFinanzasApp = (periodo, activo = true) => {
     const [cobros, setCobros] = useState(null);
     const [foto, setFoto] = useState(undefined);
     const [anuncios, setAnuncios] = useState(null);
+    const [integrantes, setIntegrantes] = useState(null);
     const [fallo, setFallo] = useState(null);
     const vigente = useRef(clave);
 
@@ -41,13 +42,14 @@ const useFinanzasApp = (periodo, activo = true) => {
         pedir('payroll', () => apiFz.getPayroll(desde, hasta), setPayroll);
         pedir('cobros', () => apiFz.getCobros(periodo), setCobros);
         pedir('anuncios', () => apiFz.getAnuncios(periodo), setAnuncios);
+        pedir('integrantes', apiFz.getIntegrantes, setIntegrantes);
         pedir('foto', () => (mes ? apiFz.getLiquidez(mes) : Promise.resolve(null)), setFoto);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clave, cargarNomina, activo]);
 
     useEffect(() => {
         vigente.current = clave;
-        setNomina(null); setPayroll(null); setCobros(null); setFoto(undefined); setAnuncios(null); setFallo(null);
+        setNomina(null); setPayroll(null); setCobros(null); setFoto(undefined); setAnuncios(null); setIntegrantes(null); setFallo(null);
         cargar();
     }, [clave, cargar]);
 
@@ -77,11 +79,11 @@ const useFinanzasApp = (periodo, activo = true) => {
     const metodo = useCallback((p) => cambiar(p.k, { payment_method: p.metodo === 'airtm' ? 'Mercury' : 'AirTM' }), [cambiar]);
     const movimientos = useCallback((p, movs) => cambiar(p.k, { movements: movs }), [cambiar]);
 
-    const guardarFoto = useCallback(async (nueva) => {
+    const guardarFoto = useCallback(async (nueva, aviso = 'Saldos guardados') => {
         try {
             const f = await apiFz.guardarLiquidez(mes, nueva);
             setFoto(f);
-            toast.success('Saldos guardados');
+            toast.success(aviso);
         } catch (error) {
             toast.error(error?.response?.data?.error || 'No se pudieron guardar los saldos');
         }
@@ -98,9 +100,11 @@ const useFinanzasApp = (periodo, activo = true) => {
     }, [cargar]);
 
     return {
-        personas, payroll, cobros, foto, anuncios, puente, fallo, editable: !!mes,
+        personas, payroll, cobros, foto, anuncios, puente, fallo, integrantes, editable: !!mes,
         estado, metodo, movimientos, guardarFoto, excluir,
         recargarComisiones: () => cargar(['nomina', 'payroll']),
+        recargarNomina: () => cargar(['nomina']),
+        recargarEquipo: () => cargar(['nomina', 'integrantes']),
         recargar: () => cargar(),
     };
 };

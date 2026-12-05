@@ -24,9 +24,11 @@ export const Grid = forwardRef(function Grid({ as: Tag = 'div', variant = 'list'
 
 // Número grande con su rótulo arriba y el detalle abajo (comparación, aclaración en <small>).
 // `onSelect` lo vuelve un botón que abre los registros que lo componen (`useVerRegistros`).
-export function Kpi({ label, value, aura, className, onSelect, selectLabel = 'Ver registros', children }) {
+// `valueText`: el número como texto cuando `value` es un nodo (un contador animado), para el lector de pantalla.
+export function Kpi({ label, value, valueText, aura, className, onSelect, selectLabel = 'Ver registros', children }) {
+    const leido = valueText ?? (typeof value === 'object' ? '' : value);
     const botonera = onSelect ? {
-        role: 'button', tabIndex: 0, onClick: onSelect, 'aria-label': `${label}: ${value}. ${selectLabel}`,
+        role: 'button', tabIndex: 0, onClick: onSelect, 'aria-label': `${label}: ${leido}. ${selectLabel}`,
         onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } },
     } : null;
     return (

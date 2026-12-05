@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learnito 1.1 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<link rel="stylesheet" href="../../../frontend/src/components/standard/standard.css">
+<link rel="stylesheet" href="learnito.css">
+</head>
+<body>
+
+<!-- Controles del mockup -->
+<div class="mk">
+  <b>Mockup · Learnito 1.1</b>
+  <span>Quién</span>
+  <button data-persona="paula" class="on">Paula · setter</button>
+  <button data-persona="marlon">Marlon · closer</button>
+  <span>Momento del día</span>
+  <button data-momento="inicio" class="on">Al empezar</button>
+  <button data-momento="mitad">Pasado el 70 %</button>
+  <button data-momento="cierre">Al cerrar</button>
+  <span>Tema</span>
+  <button data-tema="oscuro" class="on">Oscuro</button>
+  <button data-tema="claro">Claro</button>
+  <p>Números reales del 30/11, con nombres de leads y clientes inventados. Probá las sugerencias de abajo del chat: ⚡ las resuelve el motor sin IA, ✦ sube a la IA.</p>
+</div>
+
+<div class="app">
+  <nav class="riel" aria-label="Dock">
+    <button title="Inbox">✉</button>
+    <button title="Agendas">◷</button>
+    <button title="Reporte">▤</button>
+    <button class="lito on" id="lito" title="Learnito">✦<i class="globo" id="globo">1</i></button>
+  </nav>
+
+  <div class="fondo"><p>La pantalla de siempre queda detrás.</p></div>
+
+  <section class="ventana" aria-label="Learnito">
+    <aside class="lado">
+      <div class="lado__cab"><b>Learnito</b><button class="nueva" id="nueva">+ Nueva</button></div>
+      <h4>Hoy</h4>
+      <div id="hoy"></div>
+      <h4>Conversaciones</h4>
+      <ul class="convs">
+        <li class="on">Hoy</li>
+        <li>Agendas del mes</li>
+        <li>Ayudame con @frida.mayahuel</li>
+      </ul>
+      <div class="uso"><span>Este mes</span><i><b style="width:6%"></b></i><small>6 % · 7 de 10 respuestas sin IA</small></div>
+    </aside>
+
+    <main class="chat">
+      <header class="chat__cab">
+        <div><h2 id="titulo">Hoy</h2><small id="quien"></small></div>
+        <div class="leyenda"><span class="tag motor">⚡ Al instante · sin IA</span><span class="tag ia">✦ Con IA</span></div>
+      </header>
+      <div class="mensajes" id="mensajes"></div>
+      <footer class="compositor">
+        <div class="sugs" id="sugs"></div>
+        <div class="caja">
+          <input id="entrada" placeholder="Escribí, o «/» para ver lo que sé hacer sin IA">
+          <button class="mic" title="Dictar">🎙</button>
+          <button class="enviar" id="enviar">Enviar</button>
+        </div>
+      </footer>
+    </main>
+  </section>
+</div>
+
+<script src="datos.js"></script>
+<script src="learnito.js"></script>
+</body>
+</html>

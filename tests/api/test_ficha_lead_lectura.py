@@ -148,7 +148,7 @@ def test_la_ficha_trae_todos_los_bloques_del_contrato(client, db, lead, equipo, 
     datos = abrir(client, auth_headers, equipo['director'], appointment_id=lead.id).get_json()
 
     assert set(datos) == {'identidad', 'estado', 'confirmacion', 'resultado', 'cobro', 'historial',
-                          'formulario', 'comunicacion', 'permisos', 'vocabulario', 'triage'}
+                          'formulario', 'comunicacion', 'permisos', 'vocabulario', 'triage', 'proceso'}
 
 
 def test_lo_que_falta_viaja_en_null_y_no_ausente(client, db, equipo, auth_headers):

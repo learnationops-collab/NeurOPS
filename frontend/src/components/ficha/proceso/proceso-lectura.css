@@ -1,0 +1,86 @@
+/* Resultado › Proceso (ADR-W349, ADR-W358): lo que se sumó al portar todo el artifact. El riel con estados, el
+   destello al saltar, las tarjetas «Profundizar lo que ya dijo», individual o para otros, el espectro de objeciones. */
+
+/* ---------- Destello al llegar a un punto ---------- */
+.dc-shell .pl-destello{animation:plDestello 1.6s ease-out}
+@keyframes plDestello{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand-secondary) 70%,transparent)}
+  30%{box-shadow:0 0 0 6px color-mix(in srgb,var(--brand-secondary) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- Riel: completa, incompleta, sin cubrir ---------- */
+.dc-shell .pl-riel-fila{display:flex;align-items:center;gap:4px}
+.dc-shell .pl-riel-fila .pl-riel-etapa{flex:1;min-width:0}
+.dc-shell .pl-riel-tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .pl-riel-c{flex:none;font-size:11px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.dc-shell .pl-riel-fila--parcial .pl-anillo-lleno{stroke:var(--warning)}
+.dc-shell .pl-riel-fila--parcial .pl-riel-c{color:var(--warning)}
+.dc-shell .pl-riel-fila--completa .pl-anillo-lleno{stroke:var(--success)}
+.dc-shell .pl-riel-fila--completa .pl-anillo-n{color:var(--success)}
+.dc-shell .pl-riel-sb{flex:none;min-width:20px;height:20px;padding:0 6px;border:0;border-radius:var(--radius-pill);
+  background:var(--brand-primary);color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:transform .2s}
+.dc-shell .pl-riel-sb:hover{transform:scale(1.1)}
+.dc-shell .pl-riel-leyenda{display:flex;flex-direction:column;gap:4px;padding:var(--s2) 6px 0;border-top:1px solid var(--border-subtle);
+  font-size:11px;color:var(--text-muted)}
+.dc-shell .pl-riel-leyenda span{display:inline-flex;align-items:center;gap:6px}
+.dc-shell .pl-punto{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--border-control)}
+.dc-shell .pl-punto--completa{background:var(--success);border-color:var(--success)}
+.dc-shell .pl-punto--parcial{background:var(--warning);border-color:var(--warning)}
+
+/* ---------- Etapa: cuenta y lo que falta en una etapa a medias ---------- */
+.dc-shell .pl-etapa-c{margin-left:auto;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.dc-shell .pl-etapa--parcial .pl-etapa-c{color:var(--warning)}
+.dc-shell .pl-etapa--parcial .pl-frase[data-frase][data-estado=""]{border-left:3px solid var(--warning)}
+.dc-shell .pl-barra-etapa{font-size:12px;color:var(--text-muted);white-space:nowrap}
+
+/* ---------- Huecos que llevan a su respuesta · pregunta sugerida ---------- */
+.dc-shell .pl-hueco--ir{cursor:pointer}
+.dc-shell .pl-hueco--ir:hover{border-bottom-style:solid}
+.dc-shell .pl-frase--sugerida{border-color:color-mix(in srgb,var(--success) 55%,transparent)}
+.dc-shell .pl-sugerida{align-self:flex-start;margin-left:auto}
+
+/* ---------- Varias respuestas: individual o para otros ---------- */
+.dc-shell .pl-varias{display:flex;flex-direction:column;gap:var(--s1)}
+.dc-shell .pl-varias-fila{display:flex;align-items:center;gap:var(--s3);padding:4px var(--s2);border-radius:8px;border-left:2px solid var(--border-subtle)}
+.dc-shell .pl-varias-fila--otros{border-left-color:#B07CFF;background:color-mix(in srgb,#B07CFF 7%,transparent)}
+.dc-shell .pl-varias-tx{flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-on-surface)}
+.dc-shell .pl-varias-fila--otros .pl-varias-tx svg,.dc-shell .pl-capa-item--otros .pl-capa-elegir svg{color:#B07CFF}
+.dc-shell .pl-cls{flex:none}
+
+/* ---------- Capas: lista de lo que dijo ---------- */
+.dc-shell .pl-capa .pl-capa-item{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;cursor:default}
+.dc-shell .pl-capa-item--foco{color:var(--text-on-surface);border-color:var(--brand-secondary)}
+.dc-shell .pl-capa-item--otros{background:color-mix(in srgb,#B07CFF 6%,transparent)}
+.dc-shell .pl-capa-elegir{flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;
+  color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dc-shell .pl-capa-c{font-size:11px;color:var(--text-muted)}
+.dc-shell .pl-capa-ultima{display:flex;flex-direction:column;gap:2px}
+.dc-shell .pl-capa-cita{margin:0;font-size:14px;color:var(--text-on-surface);font-style:italic}
+
+/* ---------- Tarjetas «Profundizar lo que ya dijo» ---------- */
+.dc-shell .pl-sugs-cab{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--brand-primary)}
+.dc-shell .pl-sug-cab{flex-wrap:wrap}
+.dc-shell .pl-sug-l{font-size:14px;font-weight:600;color:var(--text-on-surface)}
+.dc-shell .pl-sug--salteada{opacity:.5}
+.dc-shell .pl-sug-q{position:relative}
+.dc-shell .pl-sug-punto{position:absolute;left:-6px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--warning);
+  box-shadow:0 0 6px var(--warning);z-index:1}
+.dc-shell .pl-sug-q--obj .pl-frase{border-color:color-mix(in srgb,var(--warning) 45%,transparent)}
+.dc-shell .pl-sug-otra{display:flex;flex-direction:column;gap:var(--s2)}
+.dc-shell .pl-sug-oq{flex:1;min-width:180px}
+.dc-shell .pl-decir--mini{flex:none;padding:0;width:28px;height:28px;align-items:center;justify-content:center}
+.dc-shell .pl-sug-acc{gap:var(--s3)}
+.dc-shell .pl-girado{transform:rotate(180deg)}
+
+/* ---------- Objeciones: espectro y orden ---------- */
+.dc-shell .pl-obj{position:relative;display:inline-flex;flex-direction:column;gap:2px}
+.dc-shell .pl-obj--sug .ui-chip,.dc-shell .pl-obj--sug > *:first-child{outline:1px dashed var(--warning);outline-offset:2px}
+.dc-shell .pl-obj-barra{display:block;height:3px;width:var(--p);border-radius:var(--radius-pill);background:var(--warning);opacity:.8}
+.dc-shell .pl-obj-sep{flex-basis:100%;font-size:11px;color:var(--text-muted);letter-spacing:.04em;padding-top:var(--s1)}
+
+/* ---------- Porcentaje y termómetro ---------- */
+.dc-shell .pl-escala{display:flex;justify-content:space-between;max-width:420px;font-size:11px;color:var(--text-muted)}
+.dc-shell .pl-termo-tx{grid-column:1 / -1;font-size:12px;color:var(--text-muted)}
+
+@media (prefers-reduced-motion: reduce){
+  .dc-shell .pl-destello{animation:none;box-shadow:0 0 0 2px var(--brand-secondary)}
+  .dc-shell .pl-riel-sb:hover{transform:none}
+}

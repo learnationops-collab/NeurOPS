@@ -165,7 +165,8 @@ def nomina_por_persona(ventas, tasas_de_mes=None):
             if not tasa:
                 continue
             datos = datos_de[id(venta)]
-            monto_neto = cash_neto(venta)
+            # La base que ya calculó la nómina (lo que llegó a bancos, ADR-W358).
+            monto_neto = datos.get('monto_neto', cash_neto(venta))
             fila = {**datos, 'programa': programa, 'fuente': fuente, 'porcentaje': tasa,
                     'comision': round(monto_neto * tasa / 100, 2)}
             filas.append(fila)

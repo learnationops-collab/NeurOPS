@@ -125,7 +125,7 @@
 .cv-nombre{font-weight:800;color:var(--cv-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-urg{width:3px;align-self:stretch;border-radius:2px;background:var(--t);margin:8px 0;flex-shrink:0}
 .cv-acc{gap:4px}
-.cv-wa{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#25d366}
+.cv-wa{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#25d366;border:0;background:none;padding:0;cursor:pointer}
 .cv-wa:hover{background:var(--cv-suave)}
 .cv-listo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--cl-success,#3ecf8e);padding:0 6px}
 

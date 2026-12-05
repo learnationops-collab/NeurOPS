@@ -363,7 +363,9 @@ from . import financial_agendas_dedup
 from . import lead_roadmap
 from . import lead_roadmap_edit
 from . import finance
+from . import finance_equipo
 from . import conciliacion
+from . import procesadores
 from . import finance_cobros
 from . import finance_liquidez
 from . import new_clients

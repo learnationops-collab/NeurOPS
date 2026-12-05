@@ -110,6 +110,13 @@ const opts = (lista, tono) => lista.map((l) => ({ valor: l, label: l, tono }));
 const vaASeguimiento = (r) => [r.nocierre_next, r.nopres_next, r.noshow_next, r.cancel_next]
   .includes('seguimiento') || r.reag_dejo_fecha === false || r.sig_action === 'next';
 // «Cortar acceso» en una Momentum (ADR-W276): desde No pagó, No asistió o Canceló.
+// La 2ª llamada sale de «No se presentó la oferta» y también de «Se presentó y no cerró»: muchas
+// veces no cierra porque no decide solo y hay que volver a hablar con el decisor (Mario, 03/12/2026).
+export const vaASegunda = (r) => r.nopres_next === 'segunda' || r.nocierre_next === 'segunda';
+// El formulario dijo que decide solo y el closer marcó «No, sin decisor».
+export const DECISOR_CONTRA = ['objecion', 'real', 'otro'];
+export const decisorContradice = (r, c = {}) => r.res === 'asistio' && r.with_decision_maker === false
+  && c.decisorFormulario?.solo === true;
 export const vaACortar = (r) => [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar');
 const esMomentum = (c) => !!(c.momentum || c.esMomentum);
 const CORTAR = { valor: 'cortar', label: 'Cortar acceso', sub: 'Le vence hoy', tono: 'error' };
@@ -221,6 +228,23 @@ export const PREGUNTAS = [
     opciones: [{ ...si, label: 'Sí, con decisor' }, { ...no, label: 'No, sin decisor' }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'asistio' && !esMomentum(c),
   },
+  { // Pedido de Mario (04/12/2026): el formulario dijo que decide solo y en la llamada no estuvo el
+    // decisor. Va a `decisor_contradice` en el backend y a Analizar › Por qué compran.
+    clave: 'decisor_contra', hito: 'resultado', tipo: 'formulario',
+    enunciado: 'En el formulario dijo que decide solo. ¿Qué fue?',
+    ayuda: (r, c) => `Respondió: «${c.decisorFormulario?.texto || ''}».`,
+    campos: (r) => [
+      {
+        campo: 'decisor_contra', label: 'Qué fue', tipo: 'opcion', requerido: true, opciones: DECISOR_CONTRA,
+        etiquetas: { objecion: 'Objeción', real: 'Situación real', otro: 'Otro' },
+      },
+      {
+        campo: 'decisor_contra_texto', label: r.decisor_contra === 'otro' ? 'Contá qué pasó' : 'Comentario (opcional)',
+        tipo: 'parrafo', requerido: r.decisor_contra === 'otro',
+      },
+    ],
+    cuando: decisorContradice,
+  },
   { // ← pres (2600): offer_presented
     clave: 'oferta', hito: 'cierre', campo: 'offer_presented', tipo: 'opciones',
     enunciado: '¿Se presentó la oferta?', opciones: [{ ...si, label: 'Sí, se presentó' }, { ...no, label: 'No se presentó' }],
@@ -260,11 +284,11 @@ export const PREGUNTAS = [
     cuando: (r) => r.cierre === PAGA_DESPUES,
   },
   { // Pedido de Kerwin (09/10/2026): un «No cerró» dice por qué, siempre. Queda como la objeción
-    // de esta llamada y como nota en Comunicación (`objeciones_service` en el backend, que también
+    // de esta llamada y como nota en Notas para la llamada (`objeciones_service` en el backend, que también
     // la exige: sin ella el reporte no se guarda).
     clave: 'objecion', hito: 'cierre', tipo: 'formulario',
     enunciado: '¿Por qué no cerró? ¿Cuál es la objeción?',
-    ayuda: 'Lo que dijo, con sus palabras si podés. Queda en Comunicación y en la base de no cerradas.',
+    ayuda: 'Lo que dijo, con sus palabras si podés. Queda en Notas para la llamada y en la base de no cerradas.',
     campos: [{
       campo: 'objecion', label: 'Objeción', tipo: 'parrafo', requerido: true, minimoTexto: OBJECION_MINIMA,
     }],
@@ -438,6 +462,7 @@ export const PREGUNTAS = [
       { valor: 'seguimiento', label: 'Programar seguimiento', sub: 'Sigue con acceso', tono: 'success' },
       CORTAR,
     ] : [
+      { valor: 'segunda', label: 'Agendar 2ª llamada', sub: 'Enviar a confirmación', tono: 'info' },
       { valor: 'seguimiento', label: 'Programar seguimiento', tono: 'success' },
       { valor: 'perdido', label: 'Lead perdido / descartado', sub: 'Descartar prospecto', tono: 'error' },
     ]),
@@ -454,19 +479,50 @@ export const PREGUNTAS = [
     cuando: (r) => r.offer_presented === false,
   },
   { // ← second (2725): PATCH start_time + deck(por_confirmar)
-    clave: 'segunda_llamada', hito: 'resultado', tipo: 'formulario', enunciado: 'Agendar la 2ª llamada',
-    campos: [
+    clave: 'segunda_llamada', hito: 'resultado', tipo: 'formulario', enunciado: 'Agendar la 2ª llamada', columnas: 2,
+    // ADR-W339: el horario se revisa al elegirlo, el evento es opcional y se le puede dejar un mensaje a Dari.
+    campos: (r) => [
       { campo: 'nueva_fecha_agenda', label: 'Nueva fecha', tipo: 'fecha', requerido: true },
-      { campo: 'nueva_hora_agenda', label: 'Nueva hora', tipo: 'hora' },
+      { campo: 'nueva_hora_agenda', label: 'Nueva hora', tipo: 'hora', requerido: true },
+      {
+        campo: 'horario_estado', label: 'Horario', tipo: 'horario_libre',
+        resumir: (v, rr) => (v === 'ocupado' && rr.horario_forzado ? 'Ocupado · se agenda igual' : null),
+      },
+      // Interruptores (Mario, 04/12/2026): el evento y el aviso a Discord van prendidos por defecto.
+      {
+        campo: 'crear_evento', label: 'Evento en Google Calendar', tipo: 'interruptor', porDefecto: true,
+        icono: 'calendario', pista: (on) => (on ? 'Con Meet e invitación al lead' : 'No se crea: ya lo creaste a mano'),
+        resumir: (v) => (v === false ? 'No: ya lo creé a mano' : null),
+      },
+      {
+        campo: 'avisar_discord', label: 'Avisar en Discord', tipo: 'interruptor', porDefecto: true,
+        icono: 'discord', pista: (on) => (on ? 'Sale en el canal de agendas como 2ª llamada' : 'No se avisa'),
+        resumir: (v) => (v === false ? 'No' : null),
+      },
+      {
+        campo: 'mensaje_dari_on', label: 'Mensaje para Dari', tipo: 'interruptor', porDefecto: false, enResumen: false,
+        icono: 'mensaje', pista: (on) => (on ? 'Lo ve en su tarjeta de Confirmar' : 'Sin mensaje'),
+      },
+      ...(r.mensaje_dari_on === true ? [{
+        campo: 'mensaje_dari', label: 'Qué tiene que hacer Dari', tipo: 'parrafo', requerido: true,
+        placeholder: 'Ej.: mandale el material de procrastinación antes de la llamada',
+      }] : []),
       { campo: 'notes', label: 'Qué falta cubrir / Notas (opcional)', tipo: 'parrafo' },
     ],
-    cuando: (r) => r.nopres_next === 'segunda',
+    validar: (r) => {
+      if (r.horario_estado === 'revisando') return ['Revisando el calendario del closer…'];
+      if (r.horario_estado === 'ocupado' && r.horario_forzado !== true) {
+        return ['Ese horario está ocupado: elegí otro o agendala de todas formas'];
+      }
+      return [];
+    },
+    cuando: vaASegunda,
   },
 
   // ---------- rama no asistió ----------
   { // Marcar «No asistió» a mano pide su motivo (ADR-W066): viaja como `motivo_estado` y el backend lo deja en el hilo.
     clave: 'noshow_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('No Show'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],
@@ -489,7 +545,7 @@ export const PREGUNTAS = [
   // ---------- rama canceló ----------
   { // Lo mismo para «Canceló» (ADR-W066).
     clave: 'cancel_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Cancelado'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],
@@ -512,7 +568,7 @@ export const PREGUNTAS = [
   // ---------- rama reagenda ----------
   { // Y para «Reagenda» (ADR-W066). Si viene de una cancelación («Reagendar ahora») ya dio su motivo arriba.
     clave: 'reag_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Reagendado'),
-    ayuda: 'Queda anotado en Comunicación, con tu nombre.',
+    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
     campos: [{
       campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
     }],

@@ -214,22 +214,28 @@ def formulario(client, appt=None):
 
 def notas(client, appt):
     """El hilo del equipo: las notas del log de la persona (docs/plan_notas_avisos_settings.md), de todas sus
-    agendas y de la persona misma, con a quién se le avisó de cada una."""
+    agendas y de la persona misma, con a quién se le avisó de cada una.
+
+    `tema` dice en cuál de los dos hilos de la pestaña Confirmación va (ADR-W346); `tipo` y `agenda_id` dejan
+    que el frontend saque del hilo la nota de la llamada de esta agenda, que se muestra fija arriba."""
     from app.services import avisos_service, lead_log_service
 
     entradas = lead_log_service.notas_de(client.person_uuid if client else getattr(appt, 'person_uuid', None))
     notificados = avisos_service.destinatarios_de_log([e.id for e in entradas])
     salida = [{'id': f'log-{e.id}', 'autor': e.user.username if e.user else 'Sistema',
                'rol': e.user.role if e.user else 'system', 'fecha': _iso(e.created_at),
-               'texto': e.description, 'notificados': notificados.get(e.id, [])} for e in entradas]
+               'texto': e.description, 'notificados': notificados.get(e.id, []),
+               'tema': lead_log_service.tema_de(e), 'tipo': e.action_type,
+               'agenda_id': e.origen_id if e.origen == 'appointment' else None} for e in entradas]
     return sorted(salida + _citas_del_inbox(client), key=lambda n: n['fecha'] or '')
 
 
 def _citas_del_inbox(client):
     """Lo que el setter resaltó de los mensajes del lead en el Inbox (ADR-W184), por su Instagram: va al hilo
-    como nota del setter, con la cita."""
-    from app.automatizaciones import api_fases
+    como nota del setter, con la cita; y las notas internas del chat del Inbox."""
+    from app.automatizaciones import api_fases, api_trabajo
     from app.automatizaciones.modelos import IgContacto
+    from app.models.inbox_work import NOTE
     from app.automatizaciones.progreso import _usuario_ig
 
     usuario = _usuario_ig(getattr(client, 'instagram', None))
@@ -238,9 +244,13 @@ def _citas_del_inbox(client):
     contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
     if contacto is None:
         return []
-    return [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
-             'texto': f'{c["tipo"]}: «{c["texto"]}»' + (f'\n{c["comentario"]}' if c['comentario'] else ''),
-             'notificados': []} for c in api_fases.citas(contacto.id)]
+    citas = [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
+              'texto': f'{c["tipo"]}: «{c["texto"]}»' + (f'\n{c["comentario"]}' if c['comentario'] else ''),
+              'notificados': [], 'tema': 'llamada'} for c in api_fases.citas(contacto.id)]
+    notas_chat = [{'id': f'nota-ig-{n["id"]}', 'autor': n['autor'] or 'Setter', 'rol': 'setter', 'fecha': n['en'],
+                   'texto': n['texto'], 'notificados': [], 'tema': 'llamada'}
+                  for n in api_trabajo.historial(contacto.id)[0] if n['tipo'] == NOTE and n['texto']]
+    return citas + notas_chat
 
 
 def equipo():

@@ -1,0 +1,100 @@
+/* Motion del mockup. Todo lo que entra cuelga de .vivo: anim.js lo saca y lo vuelve a poner al cambiar de versión. */
+@keyframes sube{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes llenaX{from{transform:scaleX(0)}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes brillo{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+@keyframes flujo{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes cae{from{background-position:0 -16px}to{background-position:0 16px}}
+@keyframes trazo{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes anillo{0%{box-shadow:0 0 0 0 rgba(243,208,138,.55)}70%,100%{box-shadow:0 0 0 9px rgba(243,208,138,0)}}
+@keyframes latido{0%,100%{r:4}50%{r:6.5}}
+@keyframes alerta{0%,100%{background:transparent}50%{background:rgba(245,169,156,.09)}}
+@keyframes rebota{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+@keyframes corona{0%{transform:translateY(6px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+
+/* Entradas: paneles por --i, piezas de adentro por --j */
+.vivo .panel,.vivo .base,.vivo .aviso-hoy{opacity:0;animation:sube .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0) * 90ms)}
+.vivo :is(.chip,.kpi,.fila,.conj,.bfila,.cifra,.tf,.resto span,.cambios li,.paso,.conv){opacity:0;animation:entra .5s cubic-bezier(.2,.8,.2,1) forwards;
+  animation-delay:calc(var(--i,0) * 90ms + 180ms + var(--j,0) * 55ms)}
+.vivo .kpi,.vivo .chip{animation-name:sube}
+
+/* Barras que se llenan */
+.pbar i,.riel i{transform-origin:left}
+.vivo :is(.pbar i,.riel i){animation:llenaX .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 90ms + 300ms + var(--j,0) * 70ms)}
+.vivo .conv span,.vivo .fila .roas,.vivo .contra{display:inline-block;animation:pop .45s cubic-bezier(.3,1.4,.5,1) both;
+  animation-delay:calc(var(--i,0) * 90ms + 650ms + var(--j,0) * 70ms)}
+
+/* Flujo por el embudo: brillo que corre por las barras y gotas que bajan entre pasos */
+.pbar{overflow:hidden}
+.pbar i::after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent) 0 0/50% 100% no-repeat;animation:flujo 3.2s linear infinite;
+  animation-delay:calc(var(--j,0) * .25s)}
+.conv{position:relative}
+.conv::before{content:'';position:absolute;left:118px;top:-3px;bottom:-3px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,transparent 0,var(--mk) 45%,transparent 55%) 0 0/2px 16px repeat-y;animation:cae 1s linear infinite;opacity:.7}
+.conv span.cambia{display:inline-block;animation:pop .4s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--j,0) * 60ms)}
+
+/* KPIs: brillo al entrar y elevación al pasar */
+.kpi{position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s}
+.kpi:hover{transform:translateY(-4px);border-color:var(--b2);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+.kpi::after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateX(-120%);
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%)}
+.vivo .kpi::after{animation:brillo 1.3s ease-out both;animation-delay:calc(var(--j,0) * 90ms + 500ms)}
+.kpi b,.pbar span,.pc,.big,.cifra b,.fila span{font-variant-numeric:tabular-nums}
+.embudo,.lado,.cifra{transition:transform .25s,border-color .25s}
+.embudo:hover,.lado:hover,.cifra:hover{transform:translateY(-3px);border-color:var(--b2)}
+
+/* Marcadores de cambio con anillo */
+.mk{animation:anillo 2.4s ease-out infinite}
+
+/* Palabras clave: la que pierde late; la columna que ordena se marca */
+.fila{transition:background .2s}
+.fila.pierde{animation:alerta 2.6s ease-in-out infinite}
+.vivo .fila.pierde{animation:entra .5s cubic-bezier(.2,.8,.2,1) forwards,alerta 2.6s 1.6s ease-in-out infinite;
+  animation-delay:calc(var(--i,0) * 90ms + 180ms + var(--j,0) * 55ms),1.6s}
+#claves .fila>span{transition:color .3s}
+#claves[data-col="8"] .fila>span:nth-child(8),
+#claves[data-col="5"] .fila>span:nth-child(5),
+#claves[data-col="3"] .fila>span:nth-child(3){color:var(--mk)}
+#claves[data-col="3"] .fila:not(.h)>span:nth-child(3) i{background:var(--mk)}
+
+/* Frío contra caliente: el que gana se enciende */
+.lado{position:relative}
+.lado.gana{border-color:rgba(125,234,192,.45);box-shadow:0 0 0 1px rgba(125,234,192,.15),0 10px 40px -16px rgba(125,234,192,.5)}
+.lado.gana::after{content:'gana';position:absolute;top:-9px;right:12px;font-size:9.5px;font-weight:900;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;background:var(--si);color:#020617;animation:corona .5s 1.4s cubic-bezier(.3,1.4,.5,1) both}
+
+/* Serie: las líneas se dibujan, el área aparece, el último punto late */
+.serie{position:relative}
+.serie .s1,.serie .s2{stroke-dasharray:1;stroke-dashoffset:0}
+.vivo .serie .s1,.vivo .serie .s2{stroke-dashoffset:1;animation:trazo 1.6s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(var(--i,0) * 90ms + 300ms)}
+.vivo .serie .s1{animation-delay:calc(var(--i,0) * 90ms + 500ms)}
+.serie .area{opacity:1}
+.vivo .serie .area{opacity:0;animation:fade .8s forwards;animation-delay:calc(var(--i,0) * 90ms + 1.5s)}
+.serie .p1{animation:latido 1.8s ease-in-out infinite}
+.serie .cruz{stroke:var(--b2);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity .2s}
+.serie .m1{fill:var(--c1)} .serie .m2{fill:var(--c2)}
+.serie .m1,.serie .m2{opacity:0;transition:opacity .2s}
+.serie.apunta :is(.cruz,.m1,.m2){opacity:1}
+.serie.apunta .p1{opacity:.25}
+.globo{position:absolute;top:-6px;transform:translateX(-50%);padding:6px 10px;border-radius:10px;background:#0B1240;border:1px solid var(--b2);
+  font-size:11px;display:grid;gap:1px;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}
+.globo .g1{color:var(--c1)} .globo .g2{color:var(--c2)}
+
+/* Discord: escribiendo… y las líneas llegan de a una */
+.discord p{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+.discord p.ve{opacity:1;transform:none}
+.escribe{font-size:11.5px;color:var(--faint);display:flex;align-items:center;gap:3px}
+.escribe i{width:5px;height:5px;border-radius:50%;background:var(--faint);animation:rebota 1s infinite}
+.escribe i:nth-child(2){animation-delay:.15s} .escribe i:nth-child(3){animation-delay:.3s}
+
+/* Interruptor de versión */
+.pills span{transition:background .25s,color .25s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .vivo *{opacity:1!important}
+  .discord p{opacity:1;transform:none}
+}

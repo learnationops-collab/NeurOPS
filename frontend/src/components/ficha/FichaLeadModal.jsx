@@ -16,7 +16,6 @@ import TabHistorial from './tabs/TabHistorial';
 import TabBitacora from './tabs/TabBitacora';
 import TabReuniones from './tabs/TabReuniones';
 import TabFormulario from './tabs/TabFormulario';
-import TabComunicacion from './tabs/TabComunicacion';
 import ResultadoTriage from './tabs/ResultadoTriage';
 import './ficha.css';
 import './ficha-telefono.css';
@@ -151,7 +150,7 @@ const MENSAJES = {
     reportar_triage: (r) => (r?.avisos?.length
         ? { tono: 'warning', texto: `${r.vendio ? 'Venta del low ticket registrada, pero ' : ''}${r.avisos.join(' · ')}` }
         : r?.vendio ? 'Venta del low ticket registrada y acceso a la Academia dado.' : 'Llamada de triage guardada.'),
-    guardar_objecion: 'Objeción guardada: quedó también en Comunicación.',
+    guardar_objecion: 'Objeción guardada: quedó también en Notas para la llamada.',
     editar_agenda: 'Agenda corregida.',
     agendar_seguimiento: 'Seguimiento agendado.',
     corregir_seguimiento: 'Seguimiento corregido.',
@@ -281,7 +280,9 @@ const FichaLeadModal = ({
         // Quien abre la ficha desde una columna del mazo ya dijo a qué venía: el closer que
         // está confirmando no quiere caer en Resultado porque la llamada ya pasó. Solo se
         // respeta si esa pestaña existe para este lead y este rol.
-        const pedida = estado.pestanas.some(p => p.id === pestanaInicial) ? pestanaInicial : null;
+        // 'com' (Comunicación) ya no existe: sus notas viven en Confirmación (ADR-W346).
+        const inicial = pestanaInicial === 'com' ? 'conf' : pestanaInicial;
+        const pedida = estado.pestanas.some(p => p.id === inicial) ? inicial : null;
         setPestana(pedida || estado.porDefecto);
         fijada.current = true;
     }, [ficha, estado.porDefecto, estado.pestanas, pestanaInicial]);
@@ -373,6 +374,9 @@ const FichaLeadModal = ({
     // y esa tarea; las pestañas y la barra de guardado vuelven al tocar «Volver» (25/11/2026).
     const [enfoque, setEnfoque] = useState(false);
     useEffect(() => { setEnfoque(false); }, [pestana, appointmentId]);
+    // Resultado › Proceso agranda la ficha a casi toda la pantalla (ADR-W349); al salir de la pestaña vuelve.
+    const [amplia, setAmplia] = useState(false);
+    useEffect(() => { setAmplia(false); }, [pestana, appointmentId]);
     // El «Volver» de la sub-vista abierta, que se dibuja en la cabecera (piezas/volverArriba.js).
     const [volver, setVolver] = useState(null);
     const volverArriba = useMemo(() => ({ registrar: (fn) => setVolver(() => fn) }), []);
@@ -387,7 +391,8 @@ const FichaLeadModal = ({
             // La llamada de triage tiene su propio reporte (calificación y low ticket), no el árbol del closer.
             case 'resultado': if (ficha?.triage?.es_triage) return <ResultadoTriage {...props} seguimientoPedido={seguimientoPedido} />;
                 return TabResultado
-                ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido} /></Suspense>
+                ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido}
+                    amplia={amplia} onAmplia={setAmplia} /></Suspense>
                 : <Faltante label="Resultado" />;
             case 'acciones': return TabAcciones
                 ? <Suspense fallback={<Esqueleto />}><TabAcciones {...props} /></Suspense>
@@ -397,7 +402,6 @@ const FichaLeadModal = ({
             case 'bita': return <TabBitacora {...props} />;
             case 'meet': return <TabReuniones {...props} />;
             case 'form': return <TabFormulario {...props} />;
-            case 'com': return <TabComunicacion {...props} />;
             default: return null;
         }
     };
@@ -405,7 +409,7 @@ const FichaLeadModal = ({
     return (
         <div className="dc-shell scrim"
             onClick={(e) => { if (e.target === e.currentTarget) onCerrar?.(); }}>
-            <div className="modal fi-modal" role="dialog" aria-modal="true"
+            <div className={`modal fi-modal${amplia ? ' fi-modal--amplia' : ''}`} role="dialog" aria-modal="true"
                 aria-label={ficha?.identidad?.nombre
                     ? `Ficha de ${ficha.identidad.nombre}`
                     : 'Ficha del lead'}>
@@ -425,7 +429,7 @@ const FichaLeadModal = ({
                     entero y se verían seis pestañas que todavía no se sabe si aplican. */}
                 {ficha && !enfoque && estado.pestanas.length > 0 && (
                     <FichaTabs pestanas={estado.pestanas} activa={pestana} onCambiar={setPestana}
-                        contadores={{ com: ficha.comunicacion?.notas?.length || 0 }} />
+                        contadores={{ conf: ficha.comunicacion?.notas?.length || 0 }} />
                 )}
 
                 <VolverArriba.Provider value={volverArriba}>
@@ -439,7 +443,7 @@ const FichaLeadModal = ({
                         )}
                         {/* La agenda de closing que pasó el triage: quién lo aprobó y su nota, a la
                             vista en cualquier pestaña para que el closer llegue con contexto. */}
-                        {/* Solo el título: la nota completa (que también queda en Comunicación) se
+                        {/* Solo el título: la nota completa (que también queda en Notas para la llamada) se
                             lee con formato al pasar el ratón, para no ocupar media ficha. */}
                         {!enfoque && ficha?.triage?.viene_de_triage && (
                             <NotaEnTooltip texto={ficha.triage.viene_de_triage.nota || 'Sin nota del triage.'}>
@@ -461,7 +465,7 @@ const FichaLeadModal = ({
                             </motion.div>
                         )}
                         {/* «Verificar guardado» abajo y chico (27/11/2026); en Confirmación va con sus botones. */}
-                        {ficha && pestana !== 'conf' && verificable && (
+                        {ficha && (pestana !== 'conf' || ficha.estado?.confirmable === false) && verificable && (
                             <div className="fi-pie-guardado"><BarraGuardado leidaEn={leidaEn} onVerificar={() => cargar()} /></div>
                         )}
                     </div>

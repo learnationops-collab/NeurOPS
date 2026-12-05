@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dirección comercial › Analizar con marketing · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="modal.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Cabecera de Dirección comercial, como hoy -->
+  <header class="top">
+    <div class="migas">Dirección comercial <i>›</i> Analizar <i>›</i> <b>Dashboard</b></div>
+    <div class="barra">
+      <div class="pills"><span class="on">Este mes</span><span>Mes pasado</span><span>30 días</span><span>Rango…</span></div>
+      <div class="pills"><span>VS</span><span class="on">mes anterior</span></div>
+      <div class="pills seg"><span class="on">Todos</span><span>A</span><span>B</span><span>C</span><span>D</span><span>Sin</span></div>
+      <div class="pills version" id="version"><span data-v="hoy">Hoy</span><span data-v="propuesta" class="on">Propuesta</span></div>
+    </div>
+  </header>
+
+  <!-- Versión de hoy: los paneles que tiene Analizar › Dashboard -->
+  <div id="v-hoy" class="vista" hidden></div>
+
+  <div id="v-propuesta" class="vista">
+
+  <!-- 1. Qué estás viendo: base explícita (cambio 1) -->
+  <div class="base">
+    <span class="mk">1</span>
+    <b>Estás viendo:</b>
+    <span class="chip">03/11 – 02/12</span>
+    <span class="chip">Closing <em>sin triage</em></span>
+    <span class="chip">Cash en neto</span>
+    <span class="chip">Agendas por fecha de alta</span>
+    <span class="faint">Cada cifra dice su base. Así no vuelve a pasar el 6% contra 15%.</span>
+  </div>
+
+  <!-- 2. Titular: las 5 cifras de Mario (cambio 2) -->
+  <section class="panel">
+    <div class="pcab"><span class="mk">2</span><h2>El mes en cinco cifras</h2><span class="tip">?</span>
+      <small class="faint">Las que fijó Mario el 12/11: cierre, New Cash, CAC, costo por resultado, LTV</small></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <!-- 3. Embudo con costo por paso, Setting y Workshop lado a lado (cambio 3) -->
+  <section class="panel">
+    <div class="pcab"><span class="mk">3</span><h2>De dónde sale cada venta</h2><span class="tip">?</span>
+      <div class="pills chico" id="modo-embudo"><span class="on" data-m="pct">Porcentajes</span><span data-m="abs">Absolutos</span></div></div>
+    <p class="nota">Cada paso en % del anterior, nunca en números sueltos (Stats numbers, 09/11). Abajo de cada barra, cuánto costó llegar ahí.</p>
+    <div class="embudos">
+      <div class="embudo" id="emb-setting"></div>
+      <div class="embudo" id="emb-workshop"></div>
+    </div>
+  </section>
+
+  <!-- 4. Palabras clave (cambio 4) -->
+  <section class="panel">
+    <div class="pcab"><span class="mk">4</span><h2>Palabras clave</h2><span class="tip">?</span>
+      <div class="pills chico" id="orden-claves"><span class="on" data-o="roas">Por ROAS</span><span data-o="cagenda">Por costo por agenda</span><span data-o="calif">Por % calificados</span></div></div>
+    <p class="nota">Antes este informe lo armaba Kerwin a mano todos los días (Estrategia, 23/11). Ahora sale de acá.</p>
+    <div class="tabla" id="claves"></div>
+  </section>
+
+  <div class="dos">
+    <!-- 5. Workshop frío vs caliente y por conjunto (cambio 5) -->
+    <section class="panel">
+      <div class="pcab"><span class="mk">5</span><h2>Talleres: frío contra caliente</h2>
+        <span class="fase">Necesita fases 2–4 de ADR-W152</span></div>
+      <div class="vs2" id="frio-caliente"></div>
+      <h3 class="sub">Por conjunto de anuncios <small class="faint">· taller 21/11</small></h3>
+      <div class="conjuntos" id="conjuntos"></div>
+    </section>
+
+    <!-- 6. Costo por resultado diario (cambio 6) -->
+    <section class="panel">
+      <div class="pcab"><span class="mk">6</span><h2>Costo por resultado, día a día</h2></div>
+      <div class="serie" id="serie"></div>
+      <div class="leyenda"><span><i class="l1"></i>Setting</span><span><i class="l2"></i>Workshop</span><span><i class="l3"></i>Promedio del mes</span></div>
+      <div class="discord">
+        <div class="dcab"><b>#adquisicion</b> <small>Work · todos los días 10:00</small></div>
+        <p><b>Ayer:</b> 74 leads, 39% calificados · costo por resultado <b>$0,91</b> (▼ 12%)</p>
+        <p><b>Mejor palabra:</b> ENARM, $13 por agenda · <b>Peor:</b> FOCO, $41 por agenda</p>
+        <p><b>Grupo del taller:</b> +19 adentro de 26 clics (73%)</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Lo que ya existe, más abajo y sin cambios -->
+  <section class="panel apagado">
+    <div class="pcab"><h2>Sigue igual, más abajo</h2></div>
+    <div class="resto">
+      <span>Estados de las agendas</span><span>Embudo de closing</span><span>Cierre</span><span>Cash neto</span>
+      <span>Por qué compran</span><span>Por cobrar</span><span>Pagos y fuentes</span><span>Programas</span><span>Señas</span>
+    </div>
+  </section>
+
+  <!-- Qué cambia -->
+  <section class="panel cambios">
+    <div class="pcab"><h2>Qué cambia respecto de hoy</h2></div>
+    <ol>
+      <li><b>Base a la vista.</b> Una franja dice período, closing sin triage, neto y fecha de alta. <span class="faint">Stats numbers 09/11: los filtros mezclaban triage y closing.</span></li>
+      <li><b>Cinco cifras arriba.</b> Close rate, New Cash, CAC, costo por resultado y LTV, con el VS. Hoy están en tres paneles distintos. <span class="faint">Post-venta 12/11.</span></li>
+      <li><b>Un embudo de marketing dentro de Analizar.</b> Setting y Workshop lado a lado, en %, con el costo de cada paso. En Workshop separa clics de gente que entró al grupo. <span class="faint">09/11 y 16/11. Hoy está en Marketing › Todos, en tablas.</span></li>
+      <li><b>Ranking de palabras clave.</b> Ordenable, con barra de calificación y semáforo de ROAS. <span class="faint">Estrategia 16/11 y 23/11.</span></li>
+      <li><b>Frío contra caliente y por conjunto.</b> Requiere terminar ADR-W152 (cruce de miembros, ficha y cifras). <span class="faint">Estrategia 16/11.</span></li>
+      <li><b>Cada cifra se abre.</b> Al tocarla, un modal muestra la lista que la compone (ventas, agendas, leads, cobros), con su cuenta, búsqueda, suma y CSV. La lista sale del mismo cálculo, así que suma exacto. <span class="faint">Pedido de Santi, 03/12.</span></li>
+      <li><b>Serie diaria y resumen en Discord.</b> Reemplaza el informe diario que hacía Kerwin. <span class="faint">Estrategia 23/11.</span></li>
+    </ol>
+    <p class="faint">Datos inventados. Los nombres de palabras, conjuntos y talleres son de ejemplo.</p>
+  </section>
+
+  </div>
+</div>
+<script src="datos.js"></script>
+<script src="listas.js"></script>
+<script src="catalogo.js"></script>
+<script src="pintar.js"></script>
+<script src="hoy.js"></script>
+<script src="modal.js"></script>
+<script src="anim.js"></script>
+</body>
+</html>

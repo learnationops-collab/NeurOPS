@@ -135,7 +135,7 @@ def avisar(appt):
         from app.services.discord_avisos.reportes_faltantes import CANAL, _mencion
 
         closer = appt.closer
-        if not closer or not envio.configurado(CANAL):
+        if not closer:
             return False
         cliente = appt.client
         nombre = (cliente.full_name or cliente.email) if cliente else 'un lead'

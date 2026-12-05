@@ -1,5 +1,6 @@
 """Cada mañana, en #🔔-new-call, las llamadas del día (triage y aceleración) agrupadas por setter, con el
 setter etiquetado, para que le escriba al lead por Instagram antes de la llamada (pedido de Elias, 10/11/2026).
+Cada renglón termina con el link de la llamada, si la agenda lo tiene.
 
 La hora va con el formato de Discord `<t:…:t>`: cada persona la ve en su propia zona. Corre una vez por
 día desde el scheduler (`reminder_scheduler`, en el proceso líder). Cubre hasta las 06:00 UTC del día
@@ -41,7 +42,10 @@ def _linea(appt):
     tipo = 'Triage' if es_de_triage(appt) else 'Aceleración'
     closer = appt.closer.username if appt.closer else '-'
     unix = calendar.timegm(appt.start_time.timetuple())  # start_time es UTC sin zona
-    return f"• <t:{unix}:t> {tipo} · {nombre}{f' (@{ig})' if ig else ''} con {closer}"
+    # El link de la llamada va al final (reunión de Ventas del 03/12/2026), entre <> para que Discord no
+    # arme una vista previa por renglón.
+    meet = ((appt.agenda_payload or {}).get('meet') or '').strip()
+    return f"• <t:{unix}:t> {tipo} · {nombre}{f' (@{ig})' if ig else ''} con {closer}{f' · <{meet}>' if meet else ''}"
 
 
 def armar(agendas):

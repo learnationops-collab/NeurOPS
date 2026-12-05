@@ -36,7 +36,8 @@ const areaDe = (rol) => {
     if (/operac|admin/.test(r)) return 'operaciones';
     return 'otros';
 };
-const rolLimpio = (rol) => (rol || '').replace(/ful+fil+ment/i, 'Fulfillment');
+// «Call Confirmer» es el triage (Mario, 04/12/2026): en Payroll se lee Triage.
+const rolLimpio = (rol) => (rol || '').replace(/ful+fil+ment/i, 'Fulfillment').replace(/call\s*confirmer/i, 'Triage');
 // Los que figuran como Stripe se pagan por Mercury (así lo hacía el payroll de octubre).
 export const metodoDe = (m) => ((m || '').toLowerCase().includes('airtm') ? 'airtm' : 'mercury');
 const ms = (iso) => (iso ? Date.parse(iso) : 0);
@@ -54,7 +55,7 @@ export const persona = (it) => {
     const pagado = estado === 'pagado';
     const p = {
         k: it.member_id, id: it.id, n: (it.member_name || '').trim(), rol: rolLimpio(it.role),
-        a: areaDe(it.role), clave: it.clave || null, base, com, bonos, recibio, tot, mov, desc, pag, neto, estado,
+        a: areaDe(it.role), clave: it.clave || null, base, com, bonos, recibio, recibidos: it.transferencias_pagos || [], tot, mov, desc, pag, neto, estado,
         metodo: metodoDe(it.payment_method), salio: ms(it.sent_at), comManual: !!it.commissions_manual,
         variable: !!it.clave, fijo: tot === 0 && !mov.length && !com,
     };
@@ -115,6 +116,22 @@ export const montoParaBanco = (p) => (p.falta || p.neto).toFixed(2).replace('.',
 export const CUENTAS = [['mercury', 'Mercury', 'var(--neu)', 1], ['payoneer', 'Payoneer', 'var(--vio)', 1],
     ['stripe', 'Stripe', 'var(--mag)', 2], ['hotmart', 'Hotmart', 'var(--amb)', 1]];
 
+/**
+ * Las cuentas de la liquidez, configurables (Mario, 04/12/2026): cada una es {clave, nombre, color, monto}
+ * y se guarda como {nombre: [monto]}. Las claves viejas (mercury, stripe…) se leen con su nombre y color.
+ */
+const COLORES = ['var(--neu)', 'var(--vio)', 'var(--amb)', 'var(--mag)', 'var(--ok)', 'var(--sec)'];
+export const CUENTAS_INICIALES = ['Mercury', 'Payoneer', 'Hotmart', 'Stripe'];
+export const cuentasDe = (foto) => {
+    const crudas = foto?.accounts && Object.keys(foto.accounts).length ? foto.accounts
+        : Object.fromEntries(CUENTAS_INICIALES.map((n) => [n, [0]]));
+    return Object.entries(crudas).map(([clave, partes], i) => {
+        const vieja = CUENTAS.find(([k]) => k === clave);
+        return { clave, nombre: vieja ? vieja[1] : clave, color: vieja ? vieja[2] : COLORES[i % COLORES.length],
+            monto: r2(sum([].concat(partes || []))) };
+    });
+};
+
 /** Lo que salió de las cuentas DESPUÉS de la foto de saldos: sigue en el saldo, así que resta. */
 const salioDespues = (personas, desde) => {
     const L = [];
@@ -128,27 +145,44 @@ const salioDespues = (personas, desde) => {
 };
 
 /**
- * El profit libre: lo que hay en las cuentas menos lo que todavía se va a pagar (payroll que falta y lo
- * que salió después de la foto), la reserva de anuncios y lo que entró del mes siguiente.
+ * Los gastos de Profit (Mario, 04/12/2026): lo que hay que guardar o pagar del mes además del payroll, cada
+ * uno con su total y lo que ya se gastó (anuncios: 4.500 del mes menos lo ya gastado). Se guarda en la
+ * foto (`expenses`); si el mes todavía no lo tiene, se arma con lo que ya decía la foto.
  */
-export const profitDe = ({ personas, foto, presupuesto }) => {
+const COLORES_GASTO = ['var(--mag)', 'var(--neu)', 'var(--vio)', 'var(--sec)', 'var(--ok)', 'var(--bad)'];
+export const gastosIniciales = (foto, presupuesto, gastadoPlataforma) => [
+    ...(foto?.next_income || []).map(Number).filter((v) => v > 0).map((v) => ({ nombre: 'Ahorro del mes', monto: v, gastado: 0 })),
+    { nombre: 'Anuncios', monto: r2(presupuesto || 0), gastado: r2(foto?.ads_spent ?? gastadoPlataforma ?? 0) },
+    { nombre: 'Software', monto: 150, gastado: 0 },
+];
+export const gastosDe = (foto, presupuesto, gastadoPlataforma) => (Array.isArray(foto?.expenses)
+    ? foto.expenses : gastosIniciales(foto, presupuesto, gastadoPlataforma));
+
+/** Un gasto en la fila de Profit: [nombre, lo que queda por guardar, color, partes, {total, ya}]. */
+const filaGasto = (g, i) => {
+    const total = r2(g.monto), ya = Math.min(total, r2(g.gastado || 0)), queda = Math.max(0, r2(total - ya));
+    return [g.nombre, queda, COLORES_GASTO[i % COLORES_GASTO.length], ya > 0
+        ? [[ya, 'sp', `Gastado ${money(ya)}`], [queda, '', `Falta ${money(queda)} de ${money(total)}`]]
+        : [[queda, '', `${g.nombre} ${money(queda)}`]], { total, ya }];
+};
+
+/**
+ * Profit = Disponible − Gastos. Los gastos son el payroll que falta (lo pagado después de la foto sigue
+ * restando: salió de estas cuentas) y los del mes (`expenses`, o los propuestos si no se armaron).
+ */
+export const profitDe = ({ personas, foto, presupuesto, gastadoAnuncios }) => {
     const cuentas = foto?.accounts || {};
-    const liq = r2(sum(CUENTAS, ([k]) => sum(cuentas[k] || [])));
+    const liq = r2(sum(Object.values(cuentas), (partes) => sum([].concat(partes || []))));
     const desde = foto?.taken_at ? Date.parse(foto.taken_at) : 0;
     const pend = personas.filter((p) => !p.fijo && p.falta > 0 && p.estado !== 'transito');
     const salio = foto ? salioDespues(personas, desde) : [];
-    const gastado = r2(foto?.ads_spent ?? 0);
-    const reserva = Math.max(0, r2((presupuesto || 0) - gastado));
-    const sig = (foto?.next_income || []).map(Number).filter((v) => v > 0);
-    const res = [
-        ['Payroll', r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), 'var(--amb)',
-            [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])]],
-        ['Anuncios', reserva, 'var(--neu)', [[gastado, 'sp', `Gastado ${money(gastado)}`],
-            [reserva, '', `Reserva ${money(reserva)} de ${money(presupuesto || 0, 0)}`]]],
-        ['Mes siguiente', sum(sig), 'var(--mag)', sig.map((v) => [v, '', `Ingreso ${money(v)} · no se toca`])],
-    ];
-    const pro = r2(liq - sum(res, (r) => r[1]));
-    return { liq, res, pro, desde, mb: Math.max(presupuesto || 0, ...res.map((r) => sum(r[3], (x) => x[0]))) };
+    const payroll = ['Payroll', r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), 'var(--amb)',
+        [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])],
+        { total: r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), ya: sum(salio, (x) => x[0]), personas: pend.length }];
+    const res = [payroll, ...gastosDe(foto, presupuesto, gastadoAnuncios).map(filaGasto)];
+    const gastos = sum(res, (r) => r[1]);
+    const pro = r2(liq - gastos);
+    return { liq, res, pro, gastos, desde, mb: Math.max(...res.map((r) => sum(r[3], (x) => x[0])), 0) };
 };
 
 // ---------- Diferencias: sistema contra lo que llegó a las pasarelas

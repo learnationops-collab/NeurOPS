@@ -23,6 +23,7 @@ from app.agendas_v2.operacion import BANDERAS, DIAS, ZONA_EQUIPO, zona_del_lead
 TIPOS = {
     'nueva': {'titulo': 'Nueva agenda', 'emoji': '📅', 'color': 0x2ECC71},
     'reprogramada': {'titulo': 'Agenda reprogramada', 'emoji': '🔁', 'color': 0xF1C40F},
+    'segunda': {'titulo': '2ª llamada agendada', 'emoji': '📞', 'color': 0x9B59B6},
     'pase': {'titulo': 'Pasó de Triage a Closing', 'emoji': '🤝', 'color': 0x3498DB},
     'no_califica': {'titulo': 'No calificó', 'emoji': '🚫', 'color': 0x95A5A6},
     'abandono': {'titulo': 'No terminó de agendar', 'emoji': '⏳', 'color': 0xE67E22},
@@ -30,7 +31,8 @@ TIPOS = {
 # A quién le interesa cada aviso: el que no califica, al setter (lo sigue); la agenda nueva, a los dos;
 # la reprogramada, solo al closer (el setter ya la cerró). En las agendas de closing, además, al triage que las
 # confirma (ADR-W207; sin las Momentum ni la suya, ver `_triage_que_confirma`).
-ETIQUETA = {'nueva': ('closer', 'setter', 'triage'), 'reprogramada': ('closer', 'triage'), 'pase': ('closer', 'triage'),
+ETIQUETA = {'nueva': ('closer', 'setter', 'triage'), 'reprogramada': ('closer', 'triage'), 'segunda': ('closer', 'triage'),
+            'pase': ('closer', 'triage'),
             'no_califica': ('setter',), 'abandono': ('triage',)}
 FUNNELS = {'setting': 'Setting', 'workshop': 'Workshop', 'otro': '', 'manual': ''}
 MOTIVOS = {
@@ -261,18 +263,21 @@ def _datos_de_pase(appt, payload, origen, por, nota):
     return d
 
 
-def datos_de_agenda(appt):
-    """Todo lo del aviso de una agenda, ya resuelto (el hilo no toca la base)."""
+def datos_de_agenda(appt, segunda=False, llamada=None):
+    """Todo lo del aviso de una agenda, ya resuelto (el hilo no toca la base). `segunda`: es la 2ª llamada
+    aunque la agenda no lo diga (la que se mueve en la misma fila desde la ficha)."""
     payload = appt.agenda_payload or {}
-    pase = _pase_de_triage(payload)
+    pase = None if segunda else _pase_de_triage(payload)
     if pase:
         return _datos_de_pase(appt, payload, *pase)
     lead = payload.get('lead') or {}
     closer = db.session.get(User, appt.closer_id)
     setter = db.session.get(User, appt.setter_id) if appt.setter_id else None
     reprogramada = bool(payload.get('reprogramada_desde'))
+    tipo = ('segunda' if segunda or payload.get('llamada') == 'segunda'
+            else 'reprogramada' if reprogramada else 'nueva')
     return {
-        **_base('reprogramada' if reprogramada else 'nueva', payload, setter, payload.get('evento_nombre')),
+        **_base(tipo, payload, setter, payload.get('evento_nombre')),
         'closer': closer.username if closer else '-',
         'closer_discord': _id_discord(closer),
         # El segmento A/B/C/D del lead; el nombre de la prioridad («Grupo 4») solo si el formulario no segmenta.
@@ -282,6 +287,8 @@ def datos_de_agenda(appt):
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',
+        # Lo central de la llamada que terminó en esta 2ª (`segunda_llamada_opciones.resumen_para_discord`).
+        'llamada': llamada,
     }
 
 
@@ -330,7 +337,8 @@ def mensaje(d):
     abandono es del triage (todas las que haya): etiqueta a las que tienen ID, y solo si ninguna lo tiene
     va @everyone; sin triage activas no etiqueta a nadie."""
     partes = [f"{d['emoji']} **{d['titulo']}**", d['lead']['nombre'], d['lead']['telefono']]
-    texto = ' · '.join(p for p in partes if p)
+    # La 2ª llamada (Mario, 04/12/2026): el texto solo etiqueta; todo lo demás va en la tarjeta.
+    texto = '' if d['tipo'] == 'segunda' else ' · '.join(p for p in partes if p)
     presentes = []
     for q in ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')
@@ -341,9 +349,9 @@ def mensaje(d):
         con_id = [i for i in presentes if i]
         presentes = con_id or ['']
     if not presentes or '' in presentes:
-        return {'content': '@everyone ' + texto, 'allowed_mentions': {'parse': ['everyone']}}
+        return {'content': ('@everyone ' + texto).strip(), 'allowed_mentions': {'parse': ['everyone']}}
     ids = list(dict.fromkeys(presentes))
-    return {'content': ' '.join(f'<@{i}>' for i in ids) + ' ' + texto, 'allowed_mentions': {'users': ids}}
+    return {'content': (' '.join(f'<@{i}>' for i in ids) + ' ' + texto).strip(), 'allowed_mentions': {'users': ids}}
 
 
 def embed_de_texto(d):
@@ -365,6 +373,8 @@ def embed_de_texto(d):
     if d['filas']:
         texto = '\n'.join(('🚫 ' if f['descalifica'] else '') + f"**{f['pregunta']}**: {f['respuesta']}" for f in d['filas'])
         campos.append({'name': 'Formulario', 'value': _corto(texto, 1024), 'inline': False})
+    for f in (d.get('llamada') or {}).get('filas') or []:
+        campos.append({'name': f['titulo'], 'value': _corto(f['texto'], 1024), 'inline': False})
     if d.get('meet'):
         campos.append({'name': 'Meet', 'value': d['meet'], 'inline': False})
     return {'title': _corto(f"{d['titulo']}: {d['evento']}", 256), 'color': d['color'], 'fields': campos,
@@ -383,10 +393,10 @@ def _mandar(canal, d, en_hilo=True):
     return envio.enviar(canal, mensaje(d), armar, **kw)
 
 
-def avisar_agenda(appt):
-    """Avisa una agenda nueva o reprogramada. Nunca lanza."""
+def avisar_agenda(appt, segunda=False, llamada=None):
+    """Avisa una agenda nueva, reprogramada o una 2ª llamada (`llamada`: lo central de la anterior). Nunca lanza."""
     try:
-        return _mandar('agendas', datos_de_agenda(appt))
+        return _mandar('agendas', datos_de_agenda(appt, segunda=segunda, llamada=llamada))
     except Exception as e:  # noqa: BLE001
         current_app.logger.error(f'[AGENDAS 2.0] No se pudo armar el aviso de la agenda #{appt.id}: {e}')
         return False

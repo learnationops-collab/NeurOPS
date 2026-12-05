@@ -3,7 +3,7 @@ import { mensajeDeError, obtenerComentariosAcademia } from './fichaApi';
 
 /**
  * Lo que anotó el equipo de la Academia (Dari, consultores, CES) sobre el alumno: `{datos, error}`, `datos`
- * null mientras carga. Lo usan Fulfillment y el hilo de Comunicación, que lo mezcla con las notas de Work.
+ * null mientras carga. Lo usan Fulfillment y el hilo «Notas de confirmación», que lo mezcla con las notas de Work.
  */
 export default function useComentariosAcademia(ficha) {
     const appointmentId = ficha?.identidad?.appointment_id ?? null;
@@ -23,7 +23,7 @@ export default function useComentariosAcademia(ficha) {
     return { datos, error };
 }
 
-/** Un comentario de la Academia con la forma de una nota del hilo de Comunicación. */
+/** Un comentario de la Academia con la forma de una nota de los hilos de Confirmación. */
 export const comoNota = (c) => ({
     id: `academia-${c.id}`,
     autor: c.por || 'Academia',

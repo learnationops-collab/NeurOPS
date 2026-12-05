@@ -128,6 +128,11 @@ def cliente_por_telefono(telefono):
     return exacto or (candidatos[0] if candidatos else None)
 
 
+# Orígenes de link (?o=) que solos no dicen de dónde vino el lead: la fuente se guarda con este nombre.
+# «free» es el diagnóstico Learn System de la Academia (academy.thelearnation.com/free; Mario, Ventas 03/12/2026).
+NOMBRE_DE_ORIGEN = {'free': 'Diagnóstico /free'}
+
+
 def _fuente(payload, setter):
     """Lo que va en Appointment.origin / FinancialAgenda.nombre («Fuente»), según el tipo del funnel:
     - setting: el setter del link ('setting', «sin dueño», si el link no es de un setter activo);
@@ -145,7 +150,8 @@ def _fuente(payload, setter):
         return FUENTE_VSL
     if tipo == 'workshop':
         return FUENTE_WORKSHOP_LANDING if es_workshop_landing(f"workshop {payload.get('origen') or ''}")             else FUENTE_WORKSHOP_VIVO
-    return payload.get('origen') or payload.get('funnel_slug') or 'agendas 2.0'
+    origen = payload.get('origen')
+    return NOMBRE_DE_ORIGEN.get(origen, origen) or payload.get('funnel_slug') or 'agendas 2.0'
 
 
 def _espejo_de(appt, inicio_anterior):
@@ -274,9 +280,10 @@ def _descripcion(payload):
     return (payload.get('indicaciones') or '').strip() or INDICACIONES_POR_DEFECTO
 
 
-def crear_evento(appt, nombre_evento, evento_a_borrar=None):
+def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
     """Evento en el Calendar del closer con Meet e invitacion al lead. Nunca rompe la agenda: si
-    Google falla, se avisa a admin y al closer para crearlo a mano."""
+    Google falla, se avisa a admin y al closer para crearlo a mano. `invitar=False`: sin el lead (una
+    llamada en curso que cambia de closer, ver evento_sigue)."""
     from app.services.google_service import GoogleService
 
     if evento_a_borrar:
@@ -292,7 +299,7 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None):
         nombre_evento = SESION_TRIAGE
     fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
     titulo = f'{nombre_evento}: {lead.get("nombre") or "Lead"} y {closer.username if closer else "Learnation"}'
-    email = _o_none(lead.get('email'))
+    email = _o_none(lead.get('email')) if invitar else None
     try:
         # Una C/D queda «Disponible» en Google: un lead A/B puede tomar su horario (desplazar.py).
         evento_id, meet = GoogleService.crear_evento_con_meet(

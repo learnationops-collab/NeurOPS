@@ -4,6 +4,7 @@ import pytz
 from flask_login import login_required, current_user
 from app.api.errores import error_interno
 from app.agendas_v2 import sin_horario
+from app.services import segunda_llamada_opciones
 from app.services.closer_service import CloserService
 from app.models import DailyReportQuestion, CloserDailyStats, DailyReportAnswer, db, Appointment, WeeklyAvailability, Event, Client, SurveyAnswer, SurveyQuestion, FeatureToggle
 from app.decorators import role_required
@@ -1536,6 +1537,8 @@ def get_closer_deck():
         formatted["desplazada"] = bool(a.desplazada_por_id)
         # El lead avisó al agendar que ningún horario le sirve (ADR-W199): sigue en pie, hay que reagendarla.
         formatted["sin_horario"] = sin_horario.de(a)
+        # Lo que dejó el closer al agendar la 2ª llamada para quien confirma (ADR-W339).
+        formatted["mensaje_confirmacion"] = segunda_llamada_opciones.mensaje_de(a)
         formatted["viene_de_triage"] = bool(a.agenda_triage_id)
         # Quién toma la llamada: el calendario de Confirmar separa las de triage de las de closing.
         formatted["closer_role"] = a.closer.role if a.closer else None

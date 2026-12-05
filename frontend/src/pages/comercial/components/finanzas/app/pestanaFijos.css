@@ -1,0 +1,57 @@
+/* Payroll › Fijos en tarjetas (04/12/2026): cada área, una grilla de tarjetas chicas; el monto se edita tocándolo. */
+.dc-shell .fz .fjt-areas{display:grid;gap:18px}
+.dc-shell .fz .fjt-ah{display:flex;align-items:baseline;gap:10px;padding:0 4px 10px}
+.dc-shell .fz .fjt-ah h3{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.dc-shell .fz .fjt-ah h3::before{content:"";width:9px;height:9px;border-radius:3px;transform:rotate(45deg);background:var(--c)}
+.dc-shell .fz .fjt-ah small{font-size:11.5px;font-weight:600;color:var(--meta)}
+.dc-shell .fz .fjt-ah b{margin-left:auto;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.dc-shell .fz .fjt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px}
+
+.dc-shell .fz .fjt{position:relative;display:grid;gap:12px;padding:12px 14px 12px 16px;border-radius:18px;min-width:0;cursor:text;
+  background:color-mix(in srgb,var(--c) 7%,var(--surface2));border:1px solid color-mix(in srgb,var(--c) 22%,var(--line));
+  transition:border-color .18s ease,background-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+.dc-shell .fz .fjt::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
+.dc-shell .fz .fjt:hover{border-color:color-mix(in srgb,var(--c) 50%,var(--line));transform:translateY(-1px)}
+.dc-shell .fz .fjt:focus-within{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.dc-shell .fz .fjt.pen{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag) inset}
+.dc-shell .fz .fjt.cero{background:var(--surface2);border-color:var(--line)}
+.dc-shell .fz .fjt.cero::before{background:var(--off)}
+
+.dc-shell .fz .fjt-who{display:flex;align-items:center;gap:10px;min-width:0}
+.dc-shell .fz .fjt-av{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:10px;font-style:normal;font-size:11px;font-weight:800;
+  color:#fff;background:var(--c)}
+.dc-shell .fz .fjt.cero .fjt-av{color:var(--meta);background:var(--off)}
+.dc-shell .fz .fjt-who > span{display:grid;min-width:0}
+.dc-shell .fz .fjt-who b{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .fz .fjt-who small{font-size:11.5px;color:var(--meta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* El monto: grande y limpio; al pasar el mouse o tocarlo se ve que se edita. */
+.dc-shell .fz .fjt-monto{display:flex;align-items:baseline;gap:3px;padding:2px 0 3px;border-bottom:1px dashed transparent;transition:border-color .18s ease}
+.dc-shell .fz .fjt:hover .fjt-monto{border-bottom-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.dc-shell .fz .fjt:focus-within .fjt-monto{border-bottom:1px solid var(--c)}
+.dc-shell .fz .fjt-monto i{font-style:normal;font-size:14px;font-weight:700;color:var(--sec)}
+.dc-shell .fz .fjt-monto input{flex:1;min-width:0;padding:0;border:0;outline:none;background:none;color:var(--ink);
+  font:inherit;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;cursor:text}
+.dc-shell .fz .fjt-monto input::placeholder{font-size:13px;font-weight:600;letter-spacing:0;color:var(--meta)}
+.dc-shell .fz .fjt.cero .fjt-monto i{color:var(--meta)}
+.dc-shell .fz .fjt.pen .fjt-monto input{color:var(--mag)}
+.dc-shell .fz .fjt-monto input:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){.dc-shell .fz .fjt{transition:none}.dc-shell .fz .fjt:hover{transform:none}}
+
+/* Congelar o eliminar (04/12/2026): los íconos aparecen al pasar por la tarjeta; los congelados van al final. */
+.dc-shell .fz .fjt-in{display:grid;gap:12px;min-width:0;cursor:text}
+.dc-shell .fz .fjt-acc{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .18s ease}
+.dc-shell .fz .fjt:hover .fjt-acc,.dc-shell .fz .fjt:focus-within .fjt-acc{opacity:1}
+.dc-shell .fz .fjt.frio{opacity:.6}
+.dc-shell .fz .fjt.frio::before{background:var(--neu)}
+.dc-shell .fz .fjt-frios{margin-top:18px}
+.dc-shell .fz .fjt-frios .fjt-ah h3::before{display:none}
+.dc-shell .fz .fjt-frios .fjt-ah h3{color:var(--neu)}
+.dc-shell .fz .fjt-frios-l{display:flex;flex-wrap:wrap;gap:8px}
+.dc-shell .fz .fjt-frio{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:var(--surface2);border:1px dashed var(--line);opacity:.75}
+.dc-shell .fz .fjt-frio:hover{opacity:1}
+.dc-shell .fz .fjt-frio > span{display:grid;min-width:0}
+.dc-shell .fz .fjt-frio b{font-size:13px;font-weight:700}
+.dc-shell .fz .fjt-frio small{font-size:11px;color:var(--meta)}
+.dc-shell .fz .fjt-frio .fjt-av{color:var(--meta);background:var(--off)}
+@media (hover:none){.dc-shell .fz .fjt-acc{opacity:1}}

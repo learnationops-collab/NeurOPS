@@ -16,7 +16,7 @@ import {
   esVenta, esNueva, esCompleto, esCuota, esRenovacionOUpsell, pagadoAntes, saldoPrevio, quedaSaldo, armaPlan,
   cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta, fechaCorta,
 } from './arbolResultado.venta';
-import { PAGA_DESPUES } from './arbolResultado.preguntas';
+import { PAGA_DESPUES, vaASegunda, decisorContradice } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
@@ -77,7 +77,7 @@ export function notaFinal(r = {}) {
 // La nota cuando el closer no escribió nada: la misma que ponía el mazo en cada rama, para que la
 // bitácora diga qué pasó y no un «Reporte de llamada» genérico.
 function notaPorDefecto(r) {
-  if (r.nopres_next === 'segunda') return 'Agendó 2ª llamada';
+  if (vaASegunda(r)) return 'Agendó 2ª llamada';
   if (r.reag_dejo_fecha === true) return `Reagendado por: ${motivoDeRama(r) || 'Sin especificar'}`;
   if (r.cierre === PAGA_DESPUES) return seguimientoDeRama(r).sub;
   if (seguimientoDeRama(r)) return 'Programó seguimiento';
@@ -162,9 +162,19 @@ function bloqueProcess(r, contexto = {}) {
 function bloqueReagenda(r) {
   const iso = fechaHoraAIso(r.nueva_fecha_agenda, r.nueva_hora_agenda);
   if (!iso) return null;
-  const modo = r.nopres_next === 'segunda' ? 'segunda_llamada'
+  const modo = vaASegunda(r) ? 'segunda_llamada'
     : r.contacto_result === 'agendo' ? 'seguimiento_agendo' : 'reagenda';
-  return { start_time: iso, modo };
+  if (modo !== 'segunda_llamada') return { start_time: iso, modo };
+  // Lo que se eligió al agendarla (ADR-W339). Solo viaja lo que se marcó: sin nada, el pedido es el de siempre.
+  const mensaje = r.mensaje_dari_on === true ? String(r.mensaje_dari || '').trim() : '';
+  return {
+    start_time: iso, modo,
+    // Solo para la hora que se revisó: si después se cambió en la revisión, el servidor la vuelve a revisar.
+    ...(r.horario_estado === 'ocupado' && r.horario_forzado === true && r.horario_iso === iso ? { forzar: true } : {}),
+    ...(r.crear_evento === false ? { sin_evento: true } : {}),
+    ...(r.avisar_discord === false ? { sin_discord: true } : {}),
+    ...(mensaje ? { mensaje } : {}),
+  };
 }
 
 /** El `POST /closer/deck/<appt>` que corresponde al camino recorrido. */
@@ -176,7 +186,7 @@ function bloqueDeck(r, contexto) {
     offer_presented: r.offer_presented ?? null,
   };
   // Segunda llamada o reagenda con fecha: vuelve a confirmaciones.
-  if (r.nopres_next === 'segunda' || r.reag_dejo_fecha === true || r.noshow_next === 'reagendar') {
+  if (vaASegunda(r) || r.reag_dejo_fecha === true || r.noshow_next === 'reagendar') {
     return { ...base, confirm_status: 'por_confirmar', result: 'Pendiente' };
   }
   // Cadencia de seguimiento: el lead contestó y dejó fecha nueva.
@@ -328,6 +338,7 @@ function payloadVenta(r, contexto) {
       seguimiento_realizado: false,
     } : null,
     agenda: { with_decision_maker: r.with_decision_maker ?? null, offer_presented: r.offer_presented ?? null },
+    ...(bloqueDecisorContra(r, contexto) ? { decisor_contradice: bloqueDecisorContra(r, contexto) } : {}),
     // No sale de la llamada de esta agenda: el backend no la marca como la agenda de la venta.
     ...(r.venta_directa === true ? { venta_directa: true } : {}),
     // Cuota de un plan que ya existía: se marca pagada en vez de recrear el cronograma (eso
@@ -357,6 +368,16 @@ function motivoNoCierre(r) {
     return { texto: texto(r.motivo_sin_oferta), oferta_presentada: false };
   }
   return null;
+}
+
+// Qué pasó con el decisor cuando el formulario decía que decide solo (`decisor_contradice` en el backend).
+function bloqueDecisorContra(r, contexto) {
+  if (!decisorContradice(r, contexto) || !r.decisor_contra) return null;
+  return {
+    tipo: r.decisor_contra,
+    comentario: String(r.decisor_contra_texto || '').trim() || null,
+    formulario: contexto.decisorFormulario?.texto || null,
+  };
 }
 
 /**
@@ -389,6 +410,8 @@ export function construirPayload(respuestas = {}, contexto = {}) {
       referidos: bloqueReferidos(r),
       momentum: bloqueMomentum(r, contexto),
       // Momentum · Cortar acceso (ADR-W276): el backend lo hace vencer hoy después de guardar el reporte.
+      // Solo si hubo contradicción: sin ella la clave no viaja (el contrato con el backend no cambia).
+      ...(bloqueDecisorContra(r, contexto) ? { decisor_contradice: bloqueDecisorContra(r, contexto) } : {}),
       cortar_acceso: [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar')
         ? { motivo: String(r.motivo_corte || '').trim() } : null,
       respuestas: r,

@@ -195,6 +195,7 @@ class GoogleService:
                         calendarios.append({
                             'id': c['id'], 'summary': c.get('summaryOverride') or c['summary'], 'primary': c.get('primary', False),
                             'escribe': c.get('accessRole') in ('owner', 'writer'),
+                            'color': c.get('backgroundColor'),
                         })
                 pagina = respuesta.get('nextPageToken')
                 if not pagina:
@@ -389,16 +390,22 @@ class GoogleService:
                 return out
 
     @staticmethod
-    def eventos_de_agenda(user_id, desde, hasta):
+    def eventos_de_agenda(user_id, desde, hasta, calendarios=None, con_libres=False):
         """Los eventos de los calendarios de conflicto del usuario entre `desde` y `hasta` (datetime UTC sin
         zona), para que la Academia se los muestre a esa misma persona en su Agenda y pueda convertir uno en
         una sesión: [{id, calendar_id, serie, titulo, inicio, fin (ms), meet, escribe}]. Los recurrentes van
         cada uno por separado (`serie`: el id del evento que se repite). Cuenta lo mismo que freebusy: no
         los cancelados, los marcados «Disponible» ni los que rechazó. El título va salvo en los privados o
         confidenciales. `escribe`: se puede editar (invitar al alumno al convertirlo). Un mismo evento leído
-        por su calendario y como 'primary' va una vez. None si no se pudo leer ningún calendario."""
+        por su calendario y como 'primary' va una vez. None si no se pudo leer ningún calendario. Con
+        `calendarios` (ids) se leen esos en vez de los de conflicto (el Calendar de Leadership, que elige
+        cuáles ver). Con `con_libres` también van los marcados «Disponible» (`libre: True`): Leadership los
+        muestra igual, para que cada uno vea todo lo suyo."""
         token = GoogleService.token_vigente(user_id)
-        calendarios = GoogleService.calendarios_de_conflicto(token)
+        if calendarios is None:
+            calendarios = GoogleService.calendarios_de_conflicto(token)
+        elif token is None:
+            return None
         if not calendarios:
             return []
         try:
@@ -409,39 +416,65 @@ class GoogleService:
         if not service:
             return None
         unicos, leidos = {}, 0
-        for cal in calendarios:
-            pagina = None
+        campos = ('timeZone,accessRole,nextPageToken,'
+                  'items(id,recurringEventId,summary,start,end,status,transparency,visibility,'
+                  'hangoutLink,attendees(self,responseStatus),extendedProperties(private))')
+
+        def pedido(cal, pagina=None):
+            return service.events().list(calendarId=cal, timeMin=_iso_utc(desde), timeMax=_iso_utc(hasta),
+                                         singleEvents=True, maxResults=250, pageToken=pagina, fields=campos)
+
+        def procesar(cal, r):
+            zona, escribe = r.get('timeZone') or 'UTC', r.get('accessRole') in ('owner', 'writer')
+            for e in r.get('items') or []:
+                libre = e.get('transparency') == 'transparent'
+                if not e.get('id') or e.get('status') == 'cancelled' or (libre and not con_libres):
+                    continue
+                if any(a.get('self') and a.get('responseStatus') == 'declined' for a in e.get('attendees') or []):
+                    continue
+                inicio, fin = _ms_punto(e.get('start'), zona), _ms_punto(e.get('end'), zona)
+                if inicio is None or fin is None or fin <= inicio:
+                    continue
+                if e['id'] in unicos and unicos[e['id']]['calendar_id'] != 'primary':
+                    continue
+                privado = e.get('visibility') in ('private', 'confidential')
+                unicos[e['id']] = {
+                    'id': e['id'], 'calendar_id': cal, 'serie': e.get('recurringEventId'),
+                    'titulo': None if privado else ((e.get('summary') or '').strip() or None),
+                    'inicio': inicio, 'fin': fin, 'meet': e.get('hangoutLink'), 'escribe': escribe,
+                    # Lo que escribió Leadership (rituals y bloqueos, app/agendas_v2/leadership.py).
+                    'leadership': ((e.get('extendedProperties') or {}).get('private') or {}).get('leadership'),
+                    'libre': libre,
+                }
+
+        # La primera página de todos los calendarios va en un solo pedido a Google (batch): con varios
+        # calendarios es mucho más rápido que uno por uno. Si el batch falla entero, uno por uno.
+        primeras = {}
+        if len(calendarios) > 1:
+            def guardar(request_id, respuesta, error):
+                primeras[int(request_id)] = error if error is not None else respuesta
             try:
+                lote = service.new_batch_http_request(callback=guardar)
+                for n, cal in enumerate(calendarios):
+                    lote.add(pedido(cal), request_id=str(n))
+                lote.execute()
+            except Exception as e:  # noqa: BLE001
+                current_app.logger.info(f'[GOOGLE] El batch de la agenda del usuario #{user_id} falló, uno por uno: {e}')
+                primeras = {}
+
+        for n, cal in enumerate(calendarios):
+            try:
+                r = primeras.get(n)
+                if isinstance(r, Exception):
+                    raise r
+                if r is None:
+                    r = pedido(cal).execute()
                 while True:
-                    r = service.events().list(
-                        calendarId=cal, timeMin=_iso_utc(desde), timeMax=_iso_utc(hasta), singleEvents=True,
-                        maxResults=250, pageToken=pagina,
-                        fields='timeZone,accessRole,nextPageToken,'
-                               'items(id,recurringEventId,summary,start,end,status,transparency,visibility,'
-                               'hangoutLink,attendees(self,responseStatus),extendedProperties(private))',
-                    ).execute()
-                    zona, escribe = r.get('timeZone') or 'UTC', r.get('accessRole') in ('owner', 'writer')
-                    for e in r.get('items') or []:
-                        if not e.get('id') or e.get('status') == 'cancelled' or e.get('transparency') == 'transparent':
-                            continue
-                        if any(a.get('self') and a.get('responseStatus') == 'declined' for a in e.get('attendees') or []):
-                            continue
-                        inicio, fin = _ms_punto(e.get('start'), zona), _ms_punto(e.get('end'), zona)
-                        if inicio is None or fin is None or fin <= inicio:
-                            continue
-                        if e['id'] in unicos and unicos[e['id']]['calendar_id'] != 'primary':
-                            continue
-                        privado = e.get('visibility') in ('private', 'confidential')
-                        unicos[e['id']] = {
-                            'id': e['id'], 'calendar_id': cal, 'serie': e.get('recurringEventId'),
-                            'titulo': None if privado else ((e.get('summary') or '').strip() or None),
-                            'inicio': inicio, 'fin': fin, 'meet': e.get('hangoutLink'), 'escribe': escribe,
-                            # Lo que escribió Leadership (rituals y bloqueos, app/agendas_v2/leadership.py).
-                            'leadership': ((e.get('extendedProperties') or {}).get('private') or {}).get('leadership'),
-                        }
+                    procesar(cal, r)
                     pagina = r.get('nextPageToken')
                     if not pagina:
                         break
+                    r = pedido(cal, pagina).execute()
                 leidos += 1
             except Exception as e:  # noqa: BLE001  (un calendario que no se puede leer no frena a los otros)
                 current_app.logger.info(f'[GOOGLE] No se pudo leer el calendario {cal} del usuario #{user_id}: {e}')
@@ -586,16 +619,20 @@ class GoogleService:
         return service.calendars().insert(body=cuerpo).execute()['id']
 
     @staticmethod
-    def mover_evento(user_id, event_id, inicio_utc, fin_utc, calendar_id=None):
+    def mover_evento(user_id, event_id, inicio_utc, fin_utc, calendar_id=None, revivir=False):
         """Cambia el horario del evento y Google avisa a los invitados. `calendar_id`: donde se creó (si
-        el usuario cambió de calendario después, el evento sigue en el original). Lanza si Google falla."""
+        el usuario cambió de calendario después, el evento sigue en el original). `revivir`: lo deja confirmado
+        aunque estuviera borrado (mover uno borrado no lo devuelve). Lanza si Google falla."""
         service = GoogleService.get_service(user_id)
         if not service:
             raise RuntimeError('El usuario no tiene Google Calendar conectado.')
+        cuerpo = {'start': {'dateTime': inicio_utc.isoformat() + 'Z'}, 'end': {'dateTime': fin_utc.isoformat() + 'Z'}}
+        if revivir:
+            cuerpo['status'] = 'confirmed'
         service.events().patch(
             calendarId=calendar_id or GoogleService._calendario(user_id),
             eventId=event_id,
-            body={'start': {'dateTime': inicio_utc.isoformat() + 'Z'}, 'end': {'dateTime': fin_utc.isoformat() + 'Z'}},
+            body=cuerpo,
             sendUpdates='all',
         ).execute()
 

@@ -67,23 +67,31 @@ def _fecha(texto):
         return None
 
 
-def estado():
-    """Para la pantalla: de dónde sale el token, la cuenta y cuándo vence."""
+def estado(prueba=False):
+    """Para la pantalla: de dónde sale el token, la cuenta y cuándo vence. Con `prueba`, la cuenta que conectó
+    el revisor de Meta (ADR-W362): se muestra, pero el Inbox sigue con su token."""
     d = _datos(_fila())
+    if prueba:
+        perfil = d.get('prueba')
+        return {'origen': 'prueba' if perfil else None, 'prueba': True, 'usuario': (perfil or {}).get('usuario'),
+                'perfil': perfil, 'renovado_en': None, 'vence_en': None, 'error': None}
     if d.get('token'):
-        return {'origen': 'conexion', 'usuario': d.get('usuario'), 'renovado_en': _iso(_fecha(d.get('renovado_en'))),
-                'vence_en': _iso(_fecha(d.get('vence_en'))), 'error': d.get('error')}
-    return {'origen': 'railway' if os.environ.get('IG_ACCESS_TOKEN') else None, 'usuario': None,
+        return {'origen': 'conexion', 'usuario': d.get('usuario'), 'perfil': d.get('perfil'),
+                'renovado_en': _iso(_fecha(d.get('renovado_en'))), 'vence_en': _iso(_fecha(d.get('vence_en'))),
+                'error': d.get('error')}
+    return {'origen': 'railway' if os.environ.get('IG_ACCESS_TOKEN') else None, 'usuario': None, 'perfil': None,
             'renovado_en': None, 'vence_en': None, 'error': d.get('error')}
 
 
-def _guardar(token, segundos, ahora, usuario=None):
+def _guardar(token, segundos, ahora, usuario=None, perfil=None):
     fila = _fila(crear=True)
     d = _datos(fila)
     d.update(token=token, renovado_en=ahora.isoformat(), error=None,
              vence_en=(ahora + (timedelta(seconds=int(segundos)) if segundos else DURA)).isoformat())
     if usuario:
         d['usuario'] = usuario
+    if perfil:
+        d['perfil'] = perfil
     fila.payload_config = d  # JSON entero de nuevo: SQLAlchemy no ve los cambios dentro del dict
     db.session.flush()
 
@@ -144,8 +152,21 @@ def url_de_conexion(redirect_uri, state):
     })
 
 
-def conectar(codigo, redirect_uri, ahora):
-    """Canjea el código del login por el token corto, después por el largo (60 días) y lo guarda."""
+def _perfil(token, ahora):
+    """Lo que Meta pide ver en el video de instagram_business_basic: usuario, nombre, foto y tipo de cuenta."""
+    try:
+        yo = _get(f'{GRAPH}/{API_VERSION}/me',
+                  {'fields': 'user_id,username,name,profile_picture_url,account_type', 'access_token': token})
+    except ErrorDeConexion as e:
+        logger.error(f'[IG TOKEN] No se pudo leer el perfil: {e}')
+        return {}
+    return {'usuario': yo.get('username'), 'nombre': yo.get('name'), 'foto': yo.get('profile_picture_url'),
+            'tipo': yo.get('account_type'), 'conectado_en': ahora.isoformat()}
+
+
+def conectar(codigo, redirect_uri, ahora, prueba=False):
+    """Canjea el código del login por el token corto, después por el largo (60 días) y lo guarda. Con `prueba`
+    (el revisor de Meta, ADR-W362) solo guarda el perfil: el Inbox sigue con su cuenta y su token."""
     app_id, secreto = _app()
     r = requests.post('https://api.instagram.com/oauth/access_token', timeout=20, data={
         'client_id': app_id, 'client_secret': secreto, 'grant_type': 'authorization_code',
@@ -159,10 +180,11 @@ def conectar(codigo, redirect_uri, ahora):
                               or f'HTTP {r.status_code}')
     largo = _get(f'{GRAPH}/access_token', {'grant_type': 'ig_exchange_token', 'client_secret': secreto,
                                            'access_token': corto['access_token']})
-    try:
-        yo = _get(f'{GRAPH}/{API_VERSION}/me', {'fields': 'user_id,username', 'access_token': largo['access_token']})
-    except ErrorDeConexion:
-        yo = {}
-    _guardar(largo['access_token'], largo.get('expires_in'), ahora, usuario=yo.get('username'))
+    perfil = _perfil(largo['access_token'], ahora)
+    if prueba:
+        fila = _fila(crear=True)
+        fila.payload_config = {**_datos(fila), 'prueba': perfil or {'conectado_en': ahora.isoformat()}}
+    else:
+        _guardar(largo['access_token'], largo.get('expires_in'), ahora, usuario=perfil.get('usuario'), perfil=perfil)
     db.session.commit()
-    return estado()
+    return estado(prueba)

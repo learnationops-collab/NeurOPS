@@ -1,4 +1,4 @@
-"""Lo de cada uno, desde Learnito y sin IA (ADR-W317): Mi sueldo, el reporte del día (y su semana) y las métricas
+"""Lo de cada uno, desde Learnito y sin IA (ADR-W331): Mi sueldo, el reporte del día (y su semana) y las métricas
 de Triage. Cada capacidad llama al mismo servicio que su pantalla y repite su regla de quién ve qué:
 
 - Mi sueldo (`mi_sueldo_service.composicion`): cada uno el suyo; la dirección comercial, admin y operador eligen a

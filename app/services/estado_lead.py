@@ -17,8 +17,14 @@ from app.services.lead_cobro_service import UMBRAL_DEUDA
 
 # Identificadores de pestaña, en el orden en que se muestran. El frontend obedece este orden.
 # 'ful' (Fulfillment: cómo le va al alumno en la Academia) va pegada a 'acciones' porque las dos
-# son post-venta: una cobra y la otra entrega.
-PESTANAS = ('conf', 'resultado', 'acciones', 'ful', 'hist', 'bita', 'meet', 'form', 'com')
+# son post-venta: una cobra y la otra entrega. 'com' (Comunicación) ya no existe: sus notas viven en
+# 'conf', en dos hilos (ADR-W346).
+PESTANAS = ('conf', 'resultado', 'acciones', 'ful', 'hist', 'bita', 'meet', 'form')
+
+# Estados en los que todavía hay algo que confirmar: la pestaña muestra el stepper y las acciones de la
+# llamada. En el resto, la misma pestaña muestra solo las notas del equipo.
+_CONFIRMABLE = ('sin_agenda', 'por_confirmar', 'confirmando', 'confirmada', 'sin_reportar',
+                'reportada_sin_resultado')
 
 # Estados de `derivar_estado` que significan "la llamada todavía no ocurrió".
 _PRE_CALL = ('por_confirmar', 'confirmada')
@@ -100,7 +106,7 @@ def _clave(estado_agenda, etapa_confirmacion, descartado, tiene_venta, deuda, ba
 
 def resolver_estado(estado_agenda=None, etapa_confirmacion=None, tiene_venta=False, deuda=0.0,
                     descartado=None, baja=False, solo_sena=False):
-    """`{clave, etiqueta, tono, pestanas, pestana_por_defecto}` del lead.
+    """`{clave, etiqueta, tono, pestanas, pestana_por_defecto, confirmable}` del lead.
 
     `estado_agenda` es lo que devuelve `derivar_estado` para la agenda vigente, o None cuando el
     lead todavía no tiene ninguna. `deuda` y `tiene_venta` son el estado de cobro ya calculado
@@ -121,11 +127,12 @@ def resolver_estado(estado_agenda=None, etapa_confirmacion=None, tiene_venta=Fal
                    solo_sena)
 
     etiqueta, tono = _ETIQUETAS.get(clave, (str(clave), 'idle'))
+    confirmable = clave in _CONFIRMABLE
     visibles = {
-        # Confirmación solo mientras haya algo que confirmar: en una llamada ya ocurrida el
-        # stepper de precall no tiene nada que ofrecer y el 100% confirmado es mentira.
-        'conf': clave in ('sin_agenda', 'por_confirmar', 'confirmando', 'confirmada',
-                          'sin_reportar', 'reportada_sin_resultado'),
+        # Confirmación siempre: tiene las notas del equipo (ADR-W346). El stepper y las acciones de
+        # precall solo mientras haya algo que confirmar (`confirmable`): en una llamada ya ocurrida
+        # no tienen nada que ofrecer y el 100% confirmado es mentira.
+        'conf': True,
         'resultado': bool(estado_agenda),
         # Cobro: solo para quien ya compró. Sin venta no hay deuda ni plan que armar. Un dado de
         # baja la conserva siempre: ahí se ve la baja y se revierte.
@@ -139,7 +146,6 @@ def resolver_estado(estado_agenda=None, etapa_confirmacion=None, tiene_venta=Fal
         # Reuniones: las notas de Gemini de sus sesiones de Meet (app/services/notas_meet/, 04/11/2026).
         'meet': True,
         'form': True,
-        'com': True,
     }
     pestanas = [p for p in PESTANAS if visibles[p]]
     por_defecto = _POR_DEFECTO.get(clave, 'hist')
@@ -151,6 +157,7 @@ def resolver_estado(estado_agenda=None, etapa_confirmacion=None, tiene_venta=Fal
         'pestanas': pestanas,
         # Nunca puede apuntar a una pestaña que no se muestra: el frontend abriría un panel vacío.
         'pestana_por_defecto': por_defecto if por_defecto in pestanas else 'hist',
+        'confirmable': confirmable,
     }
 
 

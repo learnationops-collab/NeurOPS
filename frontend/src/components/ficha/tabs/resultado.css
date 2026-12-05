@@ -209,3 +209,47 @@
   color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .dc-shell .fi-acceso-txt{font-size:14px;font-weight:600}
 .dc-shell .fi-acceso-sub{margin-left:auto;font-size:12px;opacity:.7}
+
+/* 2ª llamada: el horario se revisa al elegirlo (HorarioLibre.jsx, ADR-W339) */
+.dc-shell .fi-horario { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.dc-shell .fi-horario-gira { animation: fi-horario-gira 0.9s linear infinite; }
+@keyframes fi-horario-gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .fi-horario-gira { animation: none; } }
+
+/* ---------- 2ª llamada: lo ancho, la hora en las dos zonas y los interruptores ---------- */
+.dc-shell .fi-form-par > .fi-ancho{grid-column:1 / -1;min-width:0}
+.dc-shell .fi-horario-caja{display:grid;gap:var(--s2)}
+.dc-shell .fi-zonas{display:flex;flex-wrap:wrap;align-items:center;gap:6px var(--s3);margin:0;font-size:13px;
+  color:var(--text-muted)}
+.dc-shell .fi-zonas b{font-weight:600;color:var(--text-on-surface)}
+.dc-shell .fi-zonas-lugar{opacity:.75}
+.dc-shell .fi-zonas-sep{width:1px;height:14px;background:var(--border-subtle)}
+
+/* Ocupado: una franja a lo ancho, el texto se lee de corrido y el botón a la derecha. */
+.dc-shell .fi-ocupado{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;padding:var(--s3) var(--s4);
+  border-radius:12px;border:1px solid color-mix(in srgb,var(--warning) 35%,transparent);
+  background:color-mix(in srgb,var(--warning) 8%,transparent)}
+.dc-shell .fi-ocupado-ico{color:var(--warning);flex:none}
+.dc-shell .fi-ocupado-texto{display:grid;gap:2px;flex:1 1 220px;min-width:0}
+.dc-shell .fi-ocupado-tit{font-size:14px;font-weight:600;color:var(--warning)}
+.dc-shell .fi-ocupado-texto small{font-size:13px;color:var(--text-muted)}
+.dc-shell .fi-ocupado > button{flex:none}
+
+/* Interruptores: filas en un mismo bloque, toda la fila se toca. */
+.dc-shell .fi-switches{display:grid;border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+.dc-shell .fi-switch-fila{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:var(--s3);width:100%;
+  padding:var(--s3) var(--s4);cursor:pointer;transition:background .15s ease}
+.dc-shell .fi-switch-fila + .fi-switch-fila{border-top:1px solid var(--border-subtle)}
+.dc-shell .fi-switch-fila:hover{background:color-mix(in srgb,var(--text-on-surface) 4%,transparent)}
+.dc-shell .fi-switch-fila:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px}
+.dc-shell .fi-switch-ico{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;
+  color:var(--text-muted);background:color-mix(in srgb,var(--text-on-surface) 6%,transparent);transition:color .15s,background .15s}
+.dc-shell .fi-switch-fila.is-on .fi-switch-ico{color:var(--brand-secondary);
+  background:color-mix(in srgb,var(--brand-secondary) 14%,transparent)}
+.dc-shell .fi-switch-texto{display:grid;gap:2px;flex:1;min-width:0}
+.dc-shell .fi-switch-tit{font-size:14px;font-weight:600;color:var(--text-on-surface)}
+.dc-shell .fi-switch-pista{font-size:12.5px;color:var(--text-muted)}
+.dc-shell .fi-switch-estado{font-size:12px;color:var(--text-muted);min-width:8ch;text-align:right}
+.dc-shell .fi-switch-fila.is-on .fi-switch-estado{color:var(--success)}
+@media (max-width:460px){.dc-shell .fi-switch-estado{display:none}}
+@media (prefers-reduced-motion:reduce){.dc-shell .fi-switch-fila,.dc-shell .fi-switch-ico{transition:none}}

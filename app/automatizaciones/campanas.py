@@ -20,7 +20,8 @@ Campaña por defecto (12/11/2026, ADR-W135): una sola a la vez atiende el primer
 nuevo que no es ninguna palabra clave (la escribió mal, o «hola, info»). Entra sin clave, con su reparto.
 """
 from app import db
-from app.automatizaciones.modelos import AutCampana, AutCampanaMeta, AutCampanaPalabra, AutCampanaSetter, AutFlujo, ahora
+from app.automatizaciones.modelos import (AutCampana, AutCampanaMeta, AutCampanaPalabra, AutCampanaSetter, AutEjecucion,
+                                          AutFlujo, ahora)
 from app.automatizaciones.reparto import setters_activos
 from app.models.marketing import clave_de_palabra
 
@@ -86,11 +87,26 @@ def campana_de(texto, momento, historia=False):
     return (candidatas[0] if candidatas else None), clave
 
 
+def ya_entro(contacto_id, campana_id):
+    """¿El contacto ya entró alguna vez por esa campaña? Responder otra historia con su palabra no repite el flujo."""
+    return AutEjecucion.query.filter_by(contacto_id=contacto_id, campana_id=campana_id).first() is not None
+
+
 def por_defecto(momento):
     """La campaña que atiende el primer mensaje de un contacto nuevo que no es ninguna palabra clave."""
     return (AutCampana.query.filter(AutCampana.por_defecto.is_(True), AutCampana.desde <= momento,
                                     db.or_(AutCampana.hasta.is_(None), AutCampana.hasta > momento))
             .order_by(AutCampana.id).first())
+
+
+def parece_palabra(texto):
+    """Si el primer mensaje tiene forma de palabra clave (mal escrita o que no está en ninguna campaña): de 3 a
+    30 letras, hasta 3 palabras y sin links. Una presentación («Hola Mario, soy closer…») o un link es para una
+    persona, no para el bot (ADR-W342)."""
+    clave = clave_de_palabra(texto)
+    if not clave or 'HTTP' in clave or '.' in (texto or '') or len(clave.split()) > 3:
+        return False
+    return 3 <= len(clave.replace(' ', '')) <= 30
 
 
 def _otra_por_defecto(desde, hasta, excluir_id):

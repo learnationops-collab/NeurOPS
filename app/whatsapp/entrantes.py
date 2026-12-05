@@ -126,6 +126,8 @@ def _entrante(mensaje, nombres, ahora, motor=None, linea=None):
         _marcar_envio(contacto, telefono, entrante.texto, ahora)
     if audiencia.es_baja(entrante.texto):
         tags_service.poner(TARGET_IG_CONTACT, contacto.id, None, audiencia.ETIQUETA_BAJA, None)
+    from app.automatizaciones import guia_avance
+    guia_avance.al_responder(contacto, entrante)
     if motor is None:
         return 'mensaje'
     from app.whatsapp import flujos

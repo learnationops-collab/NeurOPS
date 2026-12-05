@@ -48,6 +48,10 @@ export const guardarNomina = (cambio) => api.post('/public/finance/payroll', cam
 export const crearIntegrante = (integrante) => api.post('/public/finance/team-members', integrante).then(datos);
 export const editarIntegrante = (id, integrante) => api.put(`/public/finance/team-members/${id}`, integrante).then(datos);
 export const eliminarIntegrante = (id) => api.delete(`/public/finance/team-members/${id}`).then(datos);
+export const getIntegrantes = () => api.get('/public/finance/team-members').then(datos);
+// Congelar (04/12/2026): sale de la nómina desde `mes`, sin perder lo ya pagado; `false` lo reactiva.
+export const congelarIntegrante = (id, mes, congelar = true) => api.post(`/public/finance/team-members/${id}/congelar`,
+    { month: mes, congelar }).then(datos);
 
 // Rutas propias de Finanzas: las de /admin/finance son solo de admin y operaciones, y la dirección
 // comercial con «ver finanzas» quedaba afuera de esta vista.
@@ -91,6 +95,16 @@ export const subirCsv = (archivo, pasarela = null) => {
 };
 export const borrarCarga = (id) => api.delete(`/public/finance/conciliacion/cargas/${id}`).then(datos);
 export const corregirVenta = (id, cambios) => api.put(`/public/finance/conciliacion/ventas/${id}`, cambios).then(datos);
+// Una venta reportada que no se pagó (04/12/2026): queda «Cancelada» y sale de ingresos y comisiones.
+export const cancelarVenta = (id, cancelar = true) => api.post(`/public/finance/conciliacion/ventas/${id}/cancelar`, { cancelar }).then(datos);
+// Sobre qué se paga la comisión de una venta (ADR-W358): 'bancos' (lo que llegó) o 'equipo' (lo reportado).
+export const elegirBaseComision = (ventaId, base) => api.post('/public/finance/conciliacion/base-comision',
+    { venta_id: ventaId, base }).then(datos);
+// Fusionar una venta con cobros de bancos (ADR-W358), y deshacerlo.
+export const unirCobros = (ventaId, movimientos, sumar = false) => api.post('/public/finance/conciliacion/unir',
+    { venta_id: ventaId, movimientos, sumar }).then(datos);
+export const separarCobros = (ventaId) => api.post('/public/finance/conciliacion/unir',
+    { venta_id: ventaId, separar: true }).then(datos);
 export const marcarRevisada = (clave, revisada, extra = {}) => api.post('/public/finance/conciliacion/revisiones',
     { clave, revisada, ...extra }).then(datos);
 
@@ -100,3 +114,10 @@ export const getCobros = (periodo) => api.get('/public/finance/cobros', { params
 // Profit (07/11/2026): la foto de saldos del mes ({accounts, ads_spent, next_income, taken_at} o null).
 export const getLiquidez = (mes) => api.get('/public/finance/liquidez', { params: { month: mes } }).then(datos);
 export const guardarLiquidez = (mes, foto) => api.put('/public/finance/liquidez', { month: mes, ...foto }).then(datos);
+
+// Procesadores (04/12/2026): cada cobro de los CSV de Stripe y Hotmart del período, por fecha
+// ({cobros: [{id, fecha, pasarela, nombre, email, bruto, comision, neto, bruto_desconocido}], pasarelas}).
+export const getProcesadores = (periodo) => api.get('/public/finance/procesadores', { params: delPeriodo(periodo) }).then(datos);
+// Un pago cargado a mano (una transferencia): {fecha, nombre, email?, monto, medio?, nota?}; y borrarlo.
+export const crearPagoManual = (pago) => api.post('/public/finance/procesadores/manual', pago).then(datos);
+export const borrarPagoManual = (id) => api.delete(`/public/finance/procesadores/manual/${id}`).then(datos);

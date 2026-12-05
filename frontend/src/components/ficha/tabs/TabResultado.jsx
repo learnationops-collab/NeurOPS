@@ -29,11 +29,13 @@ import GrabacionFathom from './GrabacionFathom';
 import PasarARecuperacion from './PasarARecuperacion';
 import PasoSeguimiento from './PasoSeguimiento';
 import TabConfirmacion from './TabConfirmacion';
+import ProcesoLlamada from '../proceso/ProcesoLlamada';
 import ConfirmarDatos, { confirmables } from './ConfirmarDatos';
 import { useChequeoVenta } from './useChequeoVenta';
 import SugerenciaNota from './SugerenciaNota';
 import { valoresMomentum, camposDeLaNota } from '../arbolResultado.momentum';
 import AccesoMomentum from './AccesoMomentum';
+import HorarioLibre from './HorarioLibre';
 import './resultado.css';
 import {
   estadoInicial, responder, actualizar, volverA, preguntaActual, faltantes,
@@ -42,6 +44,7 @@ import {
   ventaDirecta, anterior, elegida, fechaCorta, RAICES, revisionVenta, normalizar, PREGUNTAS, faltantesDe,
   faltaDelCampo,
 } from '../arbolResultado';
+import { decisorDeRespuestas } from '../../../utils/decisorFormulario';
 
 // Cascada de entrada: las respuestas no aparecen todas de golpe, entran de arriba a abajo. El
 // retardo es corto a proposito (30 ms): el closer reporta llamadas todo el dia y una animacion
@@ -86,10 +89,15 @@ const hoyIso = () => enDias(0);
 const esCorreoInventado = (email) => /no[-_]email[-_]|@neurops\.(com|temp)$/i
   .test(String(email || '').trim());
 
-function precargar(ficha) {
+// La objeción que el closer marcó en Proceso (ADR-W349) precarga la de Resultado, si no escribió otra.
+const objecionDelProceso = (proceso) => String(proceso?.f?.objecion || '').trim();
+
+function precargar(ficha, proceso = ficha?.proceso) {
   const id = ficha?.identidad || {};
+  const objecion = objecionDelProceso(proceso);
   return {
     ...estadoInicial(),
+    ...(objecion ? { objecion } : {}),
     nombre_cliente: id.nombre || '',
     instagram: (id.instagram || '').replace(/@/g, ''),
     mail_cliente: esCorreoInventado(id.email) ? '' : (id.email || ''),
@@ -154,7 +162,7 @@ function useEstadoVenta(ficha, programa, onConsultar) {
 
 export default function TabResultado({
   ficha, onAccion, onConsultar = null, irA, puedeEditar = true, arrancarEnVenta = false,
-  seguimientoPedido = null,
+  seguimientoPedido = null, amplia = false, onAmplia = null,
   sinProgreso = false,   // dentro del Resultado del triage, que pinta su propio progreso
 }) {
   const reducido = useReducedMotion();
@@ -197,6 +205,18 @@ export default function TabResultado({
   // reabre el reporte de la llamada o el del siguiente contacto, sin esperar a que la agenda lo diga.
   const [seccion, setSeccion] = useState(null);
   const [modoElegido, setModoElegido] = useState(null);
+  // Lo último de Proceso (el guion de la llamada): la ficha no se recarga con cada autoguardado.
+  const procesoVivo = useRef(null);
+  const alCambiarProceso = useCallback((st) => {
+    const antes = objecionDelProceso(procesoVivo.current || ficha?.proceso);
+    procesoVivo.current = st;
+    const ahora = objecionDelProceso(st);
+    if (ahora === antes) return;
+    setRespuestas((prev) => {
+      const actual = String(prev.objecion || '').trim();
+      return !actual || actual === antes ? actualizar(prev, { objecion: ahora }) : prev;
+    });
+  }, [ficha]);
 
   // El programa de la venta, o el del plan de la Momentum que sigue sin pagar hoy: de él sale lo ya pagado.
   const programa = esVenta(respuestas) || respuestas.sigue === 'plan' ? respuestas.programa : null;
@@ -231,6 +251,9 @@ export default function TabResultado({
       momentum: ficha?.identidad?.momentum || null,
       // Cualquier Momentum es un alumno: no se pregunta por el decisor (ADR-W276).
       esMomentum: !!ficha?.identidad?.es_momentum,
+      // Lo que dijo el formulario sobre quién decide: si decía que decide solo y el closer marca «sin
+      // decisor», se pregunta qué pasó (04/12/2026).
+      decisorFormulario: decisorDeRespuestas(ficha?.formulario?.respuestas),
     };
   }, [ficha, venta.estado, venta.cargando, seguimientoPedido, modoElegido]);
 
@@ -282,7 +305,7 @@ export default function TabResultado({
     setError(null);
     setHecho(null);
     sugerido.current = '';
-    setRespuestas(precargar(ficha));
+    setRespuestas(precargar(ficha, procesoVivo.current || ficha?.proceso));
   };
 
   const guardar = async () => {
@@ -341,6 +364,8 @@ export default function TabResultado({
   // contacto que sigue) reabren su reporte; Cierre y lo demás se corrigen desde la revisión.
   const alTocarHito = (clave) => {
     setError(null);
+    if (clave === 'proceso') { setSeccion('proceso'); onAmplia?.(true); return; }
+    onAmplia?.(false);
     if (clave === 'confirmado') { setSeccion('conf'); return; }
     setSeccion(null);
     if (clave === 'resultado' || clave === 'siguiente' || clave === 'seguimiento') {
@@ -354,7 +379,12 @@ export default function TabResultado({
     ...pasos, { key: 'seguimiento', label: 'Seguimiento', sub: 'Qué pasó en el contacto',
       estado: contexto.modo === 'seguimiento' ? 'actual' : 'pendiente' },
   ];
-  const pasosTocables = conSeguimiento.map((p) => (p.key === 'confirmado' && seccion === 'conf' ? { ...p, estado: 'actual' } : p));
+  // Proceso va entre Confirmado y Resultado: el guion que se sigue durante la llamada (ADR-W349).
+  const pcProceso = (procesoVivo.current || ficha?.proceso)?.pc || 0;
+  const pasoProceso = { key: 'proceso', label: 'Proceso',
+    estado: seccion === 'proceso' ? 'actual' : pcProceso >= 90 ? 'hecho' : 'pendiente' };
+  const conProceso = conSeguimiento.flatMap((p) => (p.key === 'confirmado' ? [p, pasoProceso] : [p]));
+  const pasosTocables = conProceso.map((p) => (p.key === 'confirmado' && seccion === 'conf' ? { ...p, estado: 'actual' } : p));
 
   return (
     <div className={sinProgreso ? undefined : 'fi-res'}>
@@ -366,7 +396,11 @@ export default function TabResultado({
     )}
     <div className="fi-res-main">
       {seccion === 'conf' && <TabConfirmacion ficha={ficha} onAccion={onAccion} irA={irA} puedeEditar={puedeEditar} />}
-      {seccion !== 'conf' && (<>
+      {seccion === 'proceso' && (
+        <ProcesoLlamada ficha={ficha} onCambio={alCambiarProceso} amplia={amplia} onAmplia={onAmplia}
+          onTerminar={() => { setSeccion(null); onAmplia?.(false); }} />
+      )}
+      {seccion !== 'conf' && seccion !== 'proceso' && (<>
       {error && (
         <div className="ln-alert ln-alert--error" role="alert">
           <span className="ln-alert-ico"><AlertTriangle /></span>
@@ -588,7 +622,9 @@ function Pregunta({
   const enElCampo = new Set(pregunta.campos.filter((c) => c.minimoTexto)
     .map((c) => faltaDelCampo(c, respuestas)).filter(Boolean));
   const primeroDeTexto = pregunta.campos.find((c) => TIPOS_DE_TEXTO.has(c.tipo || 'texto'));
-  const conPareja = pregunta.campos.some((c) => c.junto);
+  // `columnas: 2` (la 2ª llamada): fecha y hora lado a lado y el resto a todo el ancho, como con pareja.
+  const conPareja = pregunta.campos.some((c) => c.junto) || pregunta.columnas === 2;
+  const interruptores = pregunta.campos.filter((c) => c.tipo === 'interruptor');
   const enTarjeta = corrigiendo ? [] : confirmables(pregunta, respuestas, precarga);
 
   return (
@@ -611,6 +647,24 @@ function Pregunta({
         )}
         {pregunta.campos.map((campo) => {
           if (campo.junto || enTarjeta.includes(campo)) return null; // lo pinta su pareja o la tarjeta
+          if (campo.tipo === 'horario_libre') {
+            return (
+              <div key={campo.campo} className="fi-ancho">
+                <HorarioLibre respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />
+              </div>
+            );
+          }
+          if (campo.tipo === 'interruptor') {
+            // Todos juntos en un bloque, donde va el primero.
+            if (campo !== interruptores[0]) return null;
+            return (
+              <div key={campo.campo} className="fi-ancho fi-switches" role="group" aria-label="Al agendar">
+                {interruptores.map((c) => (
+                  <CampoArbol key={c.campo} campo={c} respuestas={respuestas} onCambio={onCambiar} />
+                ))}
+              </div>
+            );
+          }
           if (campo.tipo === 'cronograma') {
             return <CronogramaVenta key={campo.campo} respuestas={respuestas} contexto={contexto} onCambiar={onCambiar} />;
           }

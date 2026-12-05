@@ -1,0 +1,95 @@
+/* ============================================================
+   PESTAÑA CONFIRMACIÓN (ADR-W346) — la etapa de arriba abajo a la izquierda
+   y, a la derecha, los dos hilos del equipo: confirmación y llamada.
+   ============================================================ */
+
+.dc-shell .cf-tab{display:grid;gap:var(--s5)}
+.dc-shell .cf-layout{display:grid;grid-template-columns:168px minmax(0,1fr);gap:var(--s6);align-items:start}
+
+/* ---------- Stepper vertical (clicable) ----------
+   El mismo `StepperFicha` horizontal, acostado: una columna con el punto y el rótulo al lado. El riel
+   va de centro a centro de los puntos y el verde baja con `--avance` (lo calcula el componente). No usa
+   `fi-stepper--v`: ese es el del Resultado, chico y de solo lectura. */
+.dc-shell .cf-etapas{position:sticky;top:0;padding:var(--s2) var(--s4) var(--s2) 0;
+  border-right:1px solid var(--border-subtle)}
+.dc-shell .cf-etapas .fi-stepper{grid-template-columns:minmax(0,1fr);gap:var(--s7,28px)}
+.dc-shell .cf-etapas .fi-stepper-riel{top:16px;bottom:16px;left:15px;right:auto;width:2px;height:auto}
+.dc-shell .cf-etapas .fi-stepper-riel i{width:100%;height:var(--avance,0%);
+  background:linear-gradient(180deg,var(--success),var(--brand-secondary));transition:height .5s var(--crecer)}
+.dc-shell .cf-etapas .fi-paso{flex-direction:row;align-items:center;gap:var(--s3);text-align:left;min-height:32px;
+  transition:transform .2s var(--crecer)}
+.dc-shell .cf-etapas button.fi-paso:not(:disabled):hover{transform:translateX(3px)}
+.dc-shell .cf-etapas .fi-paso-punto{flex:none}
+.dc-shell .cf-etapas .fi-paso-lbl{font-weight:500}
+/* La etapa actual late con el halo de marca: es lo que falta hacer. */
+.dc-shell .cf-etapas .fi-paso[data-estado="actual"] .fi-paso-punto{animation:cf-late 2.2s ease-in-out infinite}
+.dc-shell .cf-etapas .fi-paso[data-estado="hecho"] .fi-paso-punto{animation:cf-pop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cf-late{
+  0%,100%{box-shadow:0 0 0 4px var(--brand-secondary-surface)}
+  50%{box-shadow:0 0 0 8px var(--brand-secondary-surface),0 0 14px 2px color-mix(in srgb,var(--brand-secondary) 35%,transparent)}
+}
+@keyframes cf-pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+
+/* ---------- Los dos hilos ---------- */
+.dc-shell .cf-notas{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start;min-width:0}
+.dc-shell .cf-hilo{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border-subtle);
+  border-radius:var(--radius-control);background:var(--bg-surface);overflow:hidden;
+  transition:border-color .2s ease,box-shadow .2s ease}
+.dc-shell .cf-hilo:focus-within{border-color:color-mix(in srgb,var(--c) 55%,var(--border-subtle));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 12%,transparent)}
+.dc-shell .cf-hilo-cab{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);
+  border-bottom:1px solid var(--border-subtle)}
+.dc-shell .cf-hilo-ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;
+  color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.dc-shell .cf-hilo-ico svg{width:14px;height:14px}
+.dc-shell .cf-hilo:hover .cf-hilo-ico svg{animation:cf-hilo-ico .6s cubic-bezier(.16,1,.3,1)}
+@keyframes cf-hilo-ico{0%{transform:none}40%{transform:rotate(-12deg) scale(1.1)}100%{transform:none}}
+.dc-shell .cf-hilo-tit{margin:0;font-size:13px;font-weight:600;color:var(--text-on-surface)}
+.dc-shell .cf-hilo-cuenta{font-size:11px;color:var(--text-muted);padding:0 6px;border-radius:var(--radius-pill);
+  background:var(--bg-element)}
+.dc-shell .cf-hilo-accion{margin-left:auto;display:inline-flex}
+
+.dc-shell .cf-hilo-lista{display:grid;align-content:start;gap:var(--s3);max-height:320px;min-height:72px;overflow-y:auto;
+  padding:var(--s4);overscroll-behavior:contain}
+.dc-shell .cf-hilo-vacio{margin:auto 0;text-align:center}
+.dc-shell .cf-nota .fi-avatar{width:28px;height:28px;font-size:12px}
+.dc-shell .cf-nota-cuerpo{display:grid;gap:var(--s1);min-width:0;flex:1}
+.dc-shell .cf-nota-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s1) var(--s3)}
+.dc-shell .cf-nota .fi-globo{overflow-wrap:anywhere}
+.dc-shell .cf-mencion{color:var(--brand-secondary);font-weight:600}
+
+.dc-shell .cf-hilo-campo{display:flex;align-items:flex-end;gap:var(--s2);padding:var(--s3) var(--s4);
+  border-top:1px solid var(--border-subtle)}
+.dc-shell .cf-hilo-campo .entrada{height:40px !important}
+.dc-shell .cf-hilo-campo .ui-ibtn.cf-enviar{width:40px;height:40px;flex:none;background:var(--c);border-color:var(--c);
+  color:var(--on-brand,#fff);transition:transform .2s var(--crecer),opacity .2s ease}
+.dc-shell .cf-hilo-campo .ui-ibtn.cf-enviar:hover:not(:disabled){transform:translateY(-2px)}
+.dc-shell .cf-hilo-campo .ui-ibtn.cf-enviar:hover:not(:disabled) svg{animation:cf-vuela .5s cubic-bezier(.16,1,.3,1)}
+.dc-shell .cf-hilo-campo .ui-ibtn.cf-enviar:disabled{opacity:.35}
+@keyframes cf-vuela{0%{transform:none}45%{transform:translate(4px,-4px)}100%{transform:none}}
+
+/* ---------- La nota fija de la llamada ---------- */
+.dc-shell .cf-fija{display:flex;align-items:flex-start;gap:var(--s2);margin:var(--s3) var(--s4) 0;padding:var(--s3);
+  border-radius:var(--radius-control);border:1px dashed color-mix(in srgb,var(--c) 45%,var(--border-subtle));
+  background:color-mix(in srgb,var(--c) 6%,transparent)}
+.dc-shell .cf-fija-ico{flex:none;margin-top:3px;color:var(--c)}
+.dc-shell .cf-fija-texto{flex:1;min-width:0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.dc-shell .cf-fija-area{flex:1;min-width:0;min-height:64px;resize:none;border:0;outline:0;background:none;
+  color:var(--text-on-surface);font:inherit;font-size:14px;line-height:1.5}
+
+@media (max-width:760px){
+  .dc-shell .cf-layout{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+  .dc-shell .cf-etapas{position:static;border-right:0;border-bottom:1px solid var(--border-subtle);padding:0 0 var(--s3)}
+  .dc-shell .cf-etapas .fi-stepper{grid-template-columns:repeat(var(--pasos,3),minmax(0,1fr));gap:var(--s2)}
+  .dc-shell .cf-etapas .fi-stepper-riel{display:none}
+  .dc-shell .cf-etapas .fi-paso{flex-direction:column;text-align:center}
+  .dc-shell .cf-notas{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .cf-etapas .fi-paso-punto,
+  .dc-shell .cf-hilo-ico svg,
+  .dc-shell .cf-enviar svg{animation:none !important}
+  .dc-shell .cf-etapas .fi-paso,
+  .dc-shell .cf-etapas .fi-stepper-riel i,
+  .dc-shell .cf-hilo-campo .ui-ibtn.cf-enviar{transition:none}
+}

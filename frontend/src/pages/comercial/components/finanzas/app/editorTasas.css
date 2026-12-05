@@ -1,0 +1,43 @@
+/* Porcentajes de comisión (04/12/2026): resumen por área en la pestaña y la ventana por pasos. */
+.dc-shell .fz .tas .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dc-shell .fz .tas-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dc-shell .fz .tas-area{appearance:none;display:grid;gap:12px;padding:16px 18px;border-radius:20px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;
+  background:color-mix(in srgb,var(--c) 7%,var(--surface2));border:1px solid color-mix(in srgb,var(--c) 24%,var(--line));
+  transition:border-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+.dc-shell .fz .tas-area:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line));transform:translateY(-1px)}
+.dc-shell .fz .tas-area-cab{display:flex;align-items:baseline;gap:10px}
+.dc-shell .fz .tas-area-cab b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800}
+.dc-shell .fz .tas-area-cab b::before{content:"";width:9px;height:9px;border-radius:3px;transform:rotate(45deg);background:var(--c)}
+.dc-shell .fz .tas-area-cab small{font-size:11.5px;font-weight:600;color:var(--meta)}
+.dc-shell .fz .tas-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dc-shell .fz .tas-chips i{display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;background:var(--field);border:1px solid var(--line)}
+.dc-shell .fz .tas-chips em{font-style:normal;font-weight:600;color:var(--sec)}
+.dc-shell .fz .tas-area-pie{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dc-shell .fz .tas-area-pie span{font-size:12px;color:var(--meta);font-weight:600}
+.dc-shell .fz .tas-area-pie b{font-size:16px;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+
+.dc-shell .fz .ui-modal.tas-modal{width:min(1040px,94vw);max-width:none;display:grid;gap:16px}
+.dc-shell .fz .tas-pasos{display:flex;gap:8px;margin-top:12px}
+.dc-shell .fz .tas-pasos button{appearance:none;flex:1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;
+  color:var(--sec);background:var(--surface2);border:1px solid var(--line)}
+.dc-shell .fz .tas-pasos button i{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:12px;font-weight:800;background:var(--off)}
+.dc-shell .fz .tas-pasos button span{display:grid}
+.dc-shell .fz .tas-pasos button b{font-size:13.5px;font-weight:800;color:var(--ink)}
+.dc-shell .fz .tas-pasos button small{font-size:11px;color:var(--meta)}
+.dc-shell .fz .tas-pasos button[aria-selected="true"]{border-color:var(--mag);background:color-mix(in srgb,var(--mag) 10%,var(--surface2))}
+.dc-shell .fz .tas-pasos button[aria-selected="true"] i{background:var(--mag);color:#fff}
+.dc-shell .fz .tas-pasos button.hecho i{background:var(--ok);color:#fff}
+.dc-shell .fz .tas-cuerpo{max-height:min(60vh,560px);overflow:auto;min-width:0}
+.dc-shell .fz .tas-pie{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.dc-shell .fz .tas-pie .sync{margin-right:auto;font-size:12.5px;color:var(--sec)}
+
+.dc-shell .fz .tas-ventas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dc-shell .fz .tas-grupo{display:grid;gap:8px;align-content:start;padding:14px;border-radius:18px;background:var(--surface2);border:1px solid var(--line)}
+.dc-shell .fz .tas-grupo h4{margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mag)}
+.dc-shell .fz .tas-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:10px;align-items:center}
+.dc-shell .fz .tas-fila b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .fz .tas-fila small{grid-row:2;font-size:11px;color:var(--meta)}
+.dc-shell .fz .tas-fila .stp{grid-row:1/3;grid-column:2}
+@media (max-width:760px){.dc-shell .fz .tas-areas{grid-template-columns:minmax(0,1fr)}.dc-shell .fz .tas-pasos{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){.dc-shell .fz .tas-area{transition:none}.dc-shell .fz .tas-area:hover{transform:none}}

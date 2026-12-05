@@ -159,6 +159,8 @@ class CommissionService:
             all_agendas = FinancialAgenda.query.all()
             attribution_map = AttributionService.get_sales_attribution(sales=sales, agendas=all_agendas)
             username = (user.username or '').strip().lower()
+            from app.services.base_comision_service import bases
+            base_de = bases(sales)
 
             for s in sales:
                 estado = (s.estado or '').strip().lower()
@@ -182,7 +184,7 @@ class CommissionService:
                 if resolved != username:
                     continue
 
-                neto_total += cash_neto(s)
+                neto_total += (base_de.get(s.id) or {}).get('monto', cash_neto(s))
 
         tasa = _tasa_propia('setters', SETTERS_CON_COMISION.get((user.username or '').strip().lower()),
                             mes, SETTER_RATE)
