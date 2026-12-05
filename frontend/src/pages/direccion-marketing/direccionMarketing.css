@@ -98,3 +98,4 @@
 @media (prefers-reduced-motion:reduce){
   .dm-vista *,.dm-vista *::before,.dm-vista *::after{animation:none!important;transition:none!important}
 }
+.dm-ordenar{display:inline-flex;align-items:center;gap:6px;color:var(--text-muted)}

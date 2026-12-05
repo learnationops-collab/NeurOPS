@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Button, CifraConCuenta, Panel, Segmented } from '../../components/standard';
+import { ArrowUpDown } from 'lucide-react';
+import { Button, CifraConCuenta, Panel, Select } from '../../components/standard';
 import { formatear, ordenar } from '../admin/marketing/anuncios/metricas';
 import useFlip from './useFlip';
 
@@ -61,8 +62,12 @@ const RankingClaves = ({ claves, moneda, ver }) => {
         <Panel className="dm-claves dm-entra">
             <div className="dm-cab">
                 <h3 className="t-h3">Palabras clave</h3>
-                <Segmented size="sm" label="Ordenar las palabras clave" value={orden} onChange={setOrden}
-                    options={ORDENES.map(({ value, label }) => ({ value, label }))} />
+                {/* Un selector y no botones: con seis órdenes, los botones no entraban en una línea (Santi, 05/12/2026). */}
+                <span className="dm-ordenar">
+                    <ArrowUpDown size={14} aria-hidden="true" />
+                    <Select size="sm" label="Ordenar las palabras clave" value={orden} onChange={setOrden}
+                        options={ORDENES.map(({ value, label }) => ({ value, label }))} />
+                </span>
             </div>
             <div className="dm-tabla" ref={caja} role="table" aria-label="Palabras clave de Setting">
                 <div className="dm-fila dm-fila--cab" role="row" data-orden={orden}>
