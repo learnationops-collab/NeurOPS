@@ -6463,6 +6463,8 @@ button.vrow-est:active{transform:scale(.95)}
 .pr-combo .chip svg{width:12px;height:12px}
 .pr-ver{min-width:0}
 .pr-aviso{font-size:12px;font-weight:700;color:var(--warning)}
+.pr-otros{display:flex;align-items:center;gap:6px;padding:4px 2px;font-size:12px;font-weight:600;color:var(--fg-3)}
+.pr-otros svg{width:13px;height:13px}
 @keyframes prSacude{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.pr-fila,.pr-fila.is-falta{animation:none}}
 .lk-form{display:flex;gap:var(--s2);align-items:center;flex-shrink:0}
@@ -32327,7 +32329,7 @@ body.lado-open .head .pop{margin-left:auto}
     function pagina(token, reintento) {
       var input = { query: "parentId = '" + id + "'", excludeContentSnippets: true, pageSize: 100 };
       if (token) input.pageToken = token;
-      return mcp.callTool(DRIVE, 'search_files', input).then(function (res) {
+      return mcp.callTool(DRIVE, 'search_files', input, { cache: false }).then(function (res) {
         var p = res && res.payload;
         if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
         out = out.concat((p && Array.isArray(p.files)) ? p.files : []);
@@ -32439,12 +32441,18 @@ body.lado-open .head .pop{margin-left:auto}
     L.estado = 'leyendo'; L.msg = '';
     dibujarLinks();
     var usar = window.claude && window.claude.use ? Promise.resolve(window.claude.use('mcp')) : Promise.resolve(null);
+    var mcpV = null;
+    function vieja() { return S.links !== L || L.turno !== turno || !linksVivo(); }
     usar.then(function (mcp) {
       if (!mcp) throw { code: 'not_granted' };
+      mcpV = mcp;
       return listarArbol(mcp, id);
     }).then(function (archivos) {
-      if (S.links !== L || L.turno !== turno || !linksVivo()) return;
+      if (vieja()) return null;
       armarFilasLinks(L, archivos);
+      return L.pres && L.pres.verificar ? presFrescos(L, mcpV) : null;
+    }).then(function () {
+      if (vieja()) return;
       L.estado = 'listo';
       if (L.pres) presTrasLeer(L);
       dibujarLinks();
@@ -32870,24 +32878,56 @@ body.lado-open .head .pop{margin-left:auto}
     var ent = String(c.entrega || '').trim();
     abrirLinks({ solo: cid, pres: true, url: idCarpeta(ent) ? ent : '' });
   }
-  function mismoNombre(a, b) {
-    function n(x) { return String(x || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toUpperCase(); }
-    return n(a) === n(b);
+  function nomClave(x) { return String(x || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toUpperCase(); }
+  function mismoNombre(a, b) { return nomClave(a) === nomClave(b); }
+  /* Al verificar, el nombre de cada video asignado se pregunta a Drive por
+     su id: la búsqueda de la carpeta puede tardar en ver el nombre nuevo. */
+  function presFrescos(L, mcp) {
+    var P = L.pres, c = creativoById(L.solo);
+    if (!P || !c || !mcp) return Promise.resolve();
+    var por = {};
+    combosDe(c).forEach(function (k) { por[k.clave] = k; });
+    var filas = (L.filas || []).filter(function (f) {
+      var k = por[P.asig[f.id]];
+      return k && !mismoNombre(sinExt(f.n), nombreParaVersion(c, k));
+    });
+    return Promise.all(filas.map(function (f) {
+      return driveCall(mcp, 'get_file_metadata', { fileId: f.id, excludeContentSnippets: true }).then(function (m) {
+        if (m && (m.title || m.name)) f.n = nombreArch(m);
+      }, function (err) { console.warn('Presentar: no se pudo leer ' + f.id, err); });
+    }));
   }
   /* Cada archivo queda atado a su versión por su id de Drive: después de
      renombrarlo se lo sigue reconociendo aunque el nombre cambie. */
   function presTrasLeer(L) {
     var P = L.pres, c = creativoById(L.solo);
     if (!P || !c) return;
-    var por = {}, hay = {}, usadas = {};
-    combosDe(c).forEach(function (k) { por[k.clave] = k; });
-    L.filas.forEach(function (f) { hay[f.id] = 1; });
-    Object.keys(P.asig).forEach(function (id) {
-      if (!hay[id] || !por[P.asig[id]]) delete P.asig[id]; else usadas[P.asig[id]] = 1;
-    });
+    var por = {}, hay = {}, usadas = {}, objetivo = {}, base = nombreBase(c.nombre);
+    combosDe(c).forEach(function (k) { por[k.clave] = k; objetivo[nomClave(nombreParaVersion(c, k))] = k.clave; });
     L.filas.forEach(function (f) {
-      if (!f.u || P.asig[f.id] || !f.k || !f.c || f.c.id !== c.id || usadas[f.k.clave]) return;
-      P.asig[f.id] = f.k.clave; usadas[f.k.clave] = 1;
+      hay[f.id] = 1;
+      /* En la carpeta suele haber videos de otros creativos: esos no se
+         ofrecen ni se asignan solos. */
+      var o = f.u ? ubicarArchivo(f.n, '', null, null) : null;
+      var on = o && o.c ? nombreBase(o.c.nombre) : '';
+      f.otro = !!(on && o.c.id !== c.id && on.indexOf(base) !== 0 && base.indexOf(on) !== 0);
+      f.suyo = (' ' + nombreBase(sinExt(f.n)) + ' ').indexOf(' ' + base + ' ') >= 0;
+    });
+    Object.keys(P.asig).forEach(function (id) { if (!hay[id] || !por[P.asig[id]]) delete P.asig[id]; });
+    /* El que ya se llama como pide su versión es el de esa versión. */
+    L.filas.forEach(function (f) {
+      var cl = f.u ? objetivo[nomClave(sinExt(f.n))] : null;
+      if (!cl) return;
+      Object.keys(P.asig).forEach(function (id) { if (P.asig[id] === cl && id !== f.id) delete P.asig[id]; });
+      P.asig[f.id] = cl;
+    });
+    Object.keys(P.asig).forEach(function (id) { usadas[P.asig[id]] = 1; });
+    /* Después, los que dicen el nombre del creativo; al final, los sueltos. */
+    [true, false].forEach(function (conNombre) {
+      L.filas.forEach(function (f) {
+        if (!f.u || f.otro || f.suyo !== conNombre || P.asig[f.id] || !f.k || !f.c || f.c.id !== c.id || usadas[f.k.clave]) return;
+        P.asig[f.id] = f.k.clave; usadas[f.k.clave] = 1;
+      });
     });
     if (P.paso === 'carpeta' && presFilas(L).length) P.paso = 'nombres';
     if (P.verificar) {
@@ -32900,7 +32940,7 @@ body.lado-open .head .pop{margin-left:auto}
   function presFilas(L) {
     var c = creativoById(L.solo), P = L.pres, cs = combosDe(c), por = {};
     cs.forEach(function (k, i) { k.i = i; por[k.clave] = k; });
-    return (L.filas || []).filter(function (f) { return f.u; }).map(function (f) {
+    return (L.filas || []).filter(function (f) { return f.u && (!f.otro || P.asig[f.id]); }).map(function (f) {
       var k = por[P.asig[f.id]] || null, nom = k ? nombreParaVersion(c, k) : '';
       return { f: f, k: k, nom: nom, listo: !!k && mismoNombre(sinExt(f.n), nom) };
     }).sort(function (a, b) { return (a.k ? a.k.i : 1e3) - (b.k ? b.k.i : 1e3); });
@@ -32937,6 +32977,7 @@ body.lado-open .head .pop{margin-left:auto}
     var asig = filas.filter(function (r) { return r.k; }), tiene = {};
     asig.forEach(function (r) { tiene[r.k.clave] = r; });
     var faltan = cs.filter(function (k) { return !tiene[k.clave]; });
+    var nOtros = (L.filas || []).filter(function (f) { return f.u && f.otro && !P.asig[f.id]; }).length;
     var cuerpo = '', pie = '';
     if (P.paso === 'carpeta') {
       cuerpo = '<form class="lk-form" id="lkForm" autocomplete="off">' +
@@ -32972,7 +33013,9 @@ body.lado-open .head .pop{margin-left:auto}
               ' aria-label="Copiar el nombre">' + ico(r.listo || copiado ? 'check' : 'copy') + '</button></div>';
       }).join('') + '</div>' +
         (faltan.length ? '<div class="lk-falta"><b>Sin video</b> · ' +
-          faltan.map(function (k) { return esc(etiquetaComboTxt(c, k)); }).join(', ') + '</div>' : '');
+          faltan.map(function (k) { return esc(etiquetaComboTxt(c, k)); }).join(', ') + '</div>' : '') +
+        (nOtros ? '<div class="pr-otros">' + ico('layers') + nOtros +
+          (nOtros === 1 ? ' video es de otro creativo' : ' videos son de otros creativos') + '</div>' : '');
       var todos = asig.length && asig.every(function (r) { return r.listo; });
       pie = '<button type="button" class="btn btn--plain" data-pratras="carpeta">' + ico('arrowLeft') + 'Atrás</button>' +
         '<span class="sp"></span>' +
