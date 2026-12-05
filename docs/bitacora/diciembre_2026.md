@@ -394,3 +394,6 @@
 - Triage puede abrir «Broadcast del taller» desde el menú de Herramientas: elige el taller y arma la audiencia, el flujo y las plantillas como desde Planificar.
 - La plantilla de un taller queda en el chat apenas sale, rotulada «Broadcast», no recién cuando contestan.
 - Inbox › WhatsApp › Broadcast: con un broadcast de taller elegido se ve a todos los que lo recibieron, con el filtro Todos · Contestaron · Sin contestar. Los que no contestaron aparecen en gris, sin setter, con «Entregado» o «Leído». La bandeja de siempre no los muestra.
+
+### 05/12/2026 · Fulfillment sale de Discord
+- Se cortó solo Fulfillment: en Discord la categoría quedó como «📦 ARCHIVO · FULFILLMENT», de solo lectura (salvo admins); en Work `DISCORD_APAGADO=onboarding,resultados` (el interruptor ahora acepta una lista de canales, [envio.py](../../app/services/discord_avisos/envio.py)); en la Academia `DISCORD_APAGADO=1`, que corta el reporte diario del staff. Ventas y Desarrollo siguen en Discord.
