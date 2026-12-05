@@ -32450,7 +32450,12 @@ body.lado-open .head .pop{margin-left:auto}
     }).then(function (archivos) {
       if (vieja()) return null;
       armarFilasLinks(L, archivos);
-      return L.pres && L.pres.verificar ? presFrescos(L, mcpV) : null;
+      if (!L.pres) return null;
+      var ver = L.pres.verificar;
+      L.pres.verificar = false;
+      presTrasLeer(L);
+      L.pres.verificar = ver;
+      return presFrescos(L, mcpV);
     }).then(function () {
       if (vieja()) return;
       L.estado = 'listo';
@@ -32880,8 +32885,8 @@ body.lado-open .head .pop{margin-left:auto}
   }
   function nomClave(x) { return String(x || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toUpperCase(); }
   function mismoNombre(a, b) { return nomClave(a) === nomClave(b); }
-  /* Al verificar, el nombre de cada video asignado se pregunta a Drive por
-     su id: la búsqueda de la carpeta puede tardar en ver el nombre nuevo. */
+  /* El nombre de cada video asignado se pregunta a Drive por su id: la
+     búsqueda de la carpeta tarda en ver el nombre nuevo. */
   function presFrescos(L, mcp) {
     var P = L.pres, c = creativoById(L.solo);
     if (!P || !c || !mcp) return Promise.resolve();
@@ -32912,6 +32917,10 @@ body.lado-open .head .pop{margin-left:auto}
       var on = o && o.c ? nombreBase(o.c.nombre) : '';
       f.otro = !!(on && o.c.id !== c.id && on.indexOf(base) !== 0 && base.indexOf(on) !== 0);
       f.suyo = (' ' + nombreBase(sinExt(f.n)) + ' ').indexOf(' ' + base + ' ') >= 0;
+      /* La versión se busca acá y no en el cargador: allá los videos de
+         otros creativos ocupaban los lugares de los suyos. */
+      var u = f.u && !f.otro ? ubicarArchivo(f.n, '', c, null) : null;
+      f.pk = u && u.k ? u.k : null;
     });
     Object.keys(P.asig).forEach(function (id) { if (!hay[id] || !por[P.asig[id]]) delete P.asig[id]; });
     /* El que ya se llama como pide su versión es el de esa versión. */
@@ -32925,8 +32934,8 @@ body.lado-open .head .pop{margin-left:auto}
     /* Después, los que dicen el nombre del creativo; al final, los sueltos. */
     [true, false].forEach(function (conNombre) {
       L.filas.forEach(function (f) {
-        if (!f.u || f.otro || f.suyo !== conNombre || P.asig[f.id] || !f.k || !f.c || f.c.id !== c.id || usadas[f.k.clave]) return;
-        P.asig[f.id] = f.k.clave; usadas[f.k.clave] = 1;
+        if (!f.u || f.otro || f.suyo !== conNombre || P.asig[f.id] || !f.pk || usadas[f.pk.clave]) return;
+        P.asig[f.id] = f.pk.clave; usadas[f.pk.clave] = 1;
       });
     });
     if (P.paso === 'carpeta' && presFilas(L).length) P.paso = 'nombres';
