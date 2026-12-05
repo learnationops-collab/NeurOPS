@@ -95,3 +95,8 @@
   .lr-tipos{flex-direction:column}
   .lr-fila__mas,.lr-entregar{padding-left:10px;margin-left:10px}
 }
+/* El pedido (ADR-W375): lo que definió quien pidió, y las cuatro importancias de a dos */
+.lr-pedido{margin:6px 4px 4px;padding:10px 12px;border-radius:12px;background:var(--ln-ct3-bg);display:grid;gap:4px;font-size:12.5px;color:var(--ln-text)}
+.lr-pedido b{color:var(--ln-text-muted);margin-right:6px}
+.lr-tipos--2x2{flex-wrap:wrap}
+.lr-tipos--2x2 .lr-tipo{flex:1 1 calc(50% - 6px)}

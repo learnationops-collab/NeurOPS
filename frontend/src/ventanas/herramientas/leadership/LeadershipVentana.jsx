@@ -103,7 +103,7 @@ export default function LeadershipVentana({ item }) {
         definir(b) {
             setVista({
                 modo: 'definir', ruta: `/inbox/${b.id}`, base: {
-                    titulo: b.titulo, tipo: b.clase === 'project' ? 'project' : 'quick', arquetipo: b.arquetipo?.clave || '',
+                    titulo: b.titulo, tipo: ['quick', 'project'].includes(b.clase) ? b.clase : '', arquetipo: b.arquetipo?.clave || '', pedido: b.pedido || null,
                     minutos: b.minutos, fecha: b.fecha || '', area: b.area?.clave || '', de: b.de,
                     entregaDe: b.entrega ? (b.entrega.nota || 'una entrega') : null,
                     pasos: b.pasos?.length ? b.pasos.map(t => ({ titulo: t, para: '' })) : PASOS_VACIOS,

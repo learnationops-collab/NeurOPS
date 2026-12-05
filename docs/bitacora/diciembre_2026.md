@@ -423,3 +423,8 @@
 ### 05/12/2026 · El chat avisa en la campanita y hace tareas de Leadership (ADR-W374)
 - Si te etiquetan (por tu nombre, @todos o @Área) o te escriben directo en el chat, te llega a la campanita de Work; las directas de una misma conversación se juntan en un aviso. Tocarlo abre Chats en esa conversación ([academy_chat.py](../../app/api/external/academy_chat.py)).
 - «Hacer tarea en Leadership» de un mensaje abre Leadership rápido de Work con el texto, listo para definir.
+
+### 05/12/2026 · Leadership rápido: cada uno define lo que sabe (ADR-W375)
+- Pedirle una tarea a otro pide qué, cuándo está lista, para qué, qué tan importante, para cuándo y qué devuelve; cuánto lleva y si es Quick o Project lo pone quien la hace ([Definir.jsx](../../frontend/src/ventanas/herramientas/leadership/Definir.jsx)).
+- Para uno mismo ya no viene Quick elegido: lo sugieren los minutos.
+- El Pedido a los devs suma «¿Cuándo está listo?» y la importancia.

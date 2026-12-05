@@ -3290,3 +3290,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Leadership:** el chat avisa con `postMessage` (solo se acepta del origen de la Academia) y se abre Leadership rápido en «Definir» con el texto del mensaje.
 - **Qué se pierde (nombrado):** quien usa también la Academia recibe el aviso en las dos campanas. Un mensaje común de un canal (sin mención) no avisa en Work, aunque en la Academia suene.
 - **Consecuencias:** sin migraciones. Modelo vivo: `docs/MODELO/CHAT.md`.
+
+## ADR-W375 · Leadership rápido: cada uno define lo que sabe
+- **Fecha:** 2026-12-05 · **Subsistema:** Leadership rápido (`ventanas/herramientas/leadership/Definir.jsx`) y Pedido a los devs (`PedidoDevsVentana.jsx`). Va con Leadership ADR-045 y Academia ADR-283 (mockup `academy/.mockups/leadership-pedido`).
+- **Contexto:** todo caía en Quick: el formulario arrancaba con Quick elegido y quien pedía tenía que poner el tipo, los minutos y el arquetipo sin saber cuánto dura. El Pedido a los devs mandaba solo el título, y no había dónde decir cuándo está listo.
+- **Decisión:**
+  1. «¿Quién la hace?» va arriba. Pedírsela a otro es un pedido: qué, «¿Cuándo está lista?» (obligatorio), para qué (opcional), qué tan importante (las cuatro de Leadership), para cuándo y qué devuelve; sin tipo, minutos ni arquetipo.
+  2. Quien la hace ve el pedido al definirla y pone cuánto lleva y si tiene pasos; el arquetipo lo arma Leadership con la importancia y sus minutos (se puede cambiar).
+  3. Para uno mismo no viene Quick elegido: los minutos lo sugieren (más de 2 h = Project) y se cambia con un toque.
+  4. El Pedido a los devs suma «¿Cuándo está listo?» y la importancia.
+- **Qué se pierde:** quien pide ya no fija la duración ni el arquetipo; sin «cuándo está lista» no se manda.
+- **Consecuencias:** el proxy no cambia (pasa el cuerpo); sin migraciones.
