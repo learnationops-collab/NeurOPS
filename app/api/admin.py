@@ -322,9 +322,13 @@ def _roles_pedidos(data, actual=None):
             return None, f'Rol desconocido: {principal}'
         extra = [r for r in (actual.roles[1:] if actual else []) if r != principal]
         return (principal, extra), None
-    if not isinstance(roles, list) or not roles or any(r not in ROLES_DE_EQUIPO for r in roles):
+    # Los roles que el formulario no muestra (fulfillment, que pone la Academia) se conservan tal cual.
+    ajenos = [r for r in (actual.roles if actual else []) if r not in ROLES_DE_EQUIPO]
+    if not isinstance(roles, list) or any(r not in ROLES_DE_EQUIPO and r not in ajenos for r in roles):
         return None, 'Elegí al menos un rol válido'
-    roles = list(dict.fromkeys(roles))
+    roles = list(dict.fromkeys([*roles, *ajenos]))
+    if not roles:
+        return None, 'Elegí al menos un rol válido'
     principal = data.get('role') if data.get('role') in roles else roles[0]
     return (principal, [r for r in roles if r != principal]), None
 
