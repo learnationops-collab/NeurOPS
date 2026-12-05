@@ -76,6 +76,8 @@ def responder(user, pregunta):
     except Exception as e:
         logger.error(f"[LEARNITO MOTOR] {cap['clave']} falló para {user.id}: {e}")
         return None
+    if cap.get('propuesta'):
+        return _propuesta(user, pregunta, cap, r['puntaje'], crudo)
     _registrar(user, pregunta, 'motor', cap, r['puntaje'], crudo)
     if cap.get('markdown'):
         texto = f"**{cap['titular']}**\n\n{crudo}"
@@ -83,6 +85,19 @@ def responder(user, pregunta):
     else:
         texto = _markdown(crudo)
     return _mensaje(texto, cap['clave'], 'motor', [analizar])
+
+
+def _propuesta(user, pregunta, cap, puntaje, items):
+    """Cargar pedidos (ADR-W371): la pantalla dibuja `pedidos` como tarjeta para corregir y confirmar."""
+    if not items:
+        texto = 'Decime qué querés pedir: un error, un pedido o una mejora. Para varios, uno por renglón o numerados.'
+        _registrar(user, pregunta, 'motor', cap, puntaje, texto)
+        return _mensaje(texto, cap['clave'], 'motor', [])
+    n = len(items)
+    texto = (f'Entendí {n} pedidos. Revisalos y confirmá: después los ves en **Pedidos** con su estado.' if n > 1 else
+             'Entendí este pedido. Revisalo y confirmá: después lo ves en **Pedidos** con su estado.')
+    _registrar(user, pregunta, 'motor', cap, puntaje, '\n'.join(i['texto'] for i in items))
+    return {**_mensaje(texto, cap['clave'], 'motor', []), 'pedidos': items}
 
 
 def al_cerebro(user, pregunta):

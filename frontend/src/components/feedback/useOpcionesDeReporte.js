@@ -15,7 +15,7 @@ export default function useOpcionesDeReporte() {
         opciones: [
             {
                 id: 'mis-reportes',
-                label: 'Mis reportes',
+                label: 'Pedidos',
                 Icono: History,
                 cuenta: sinLeer || null,
                 titulo: sinLeer ? `${sinLeer} ${sinLeer === 1 ? 'respuesta sin leer' : 'respuestas sin leer'}` : undefined,

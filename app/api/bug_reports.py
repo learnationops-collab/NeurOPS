@@ -78,8 +78,22 @@ def create_bug_report():
 @bp.route('/bug-reports/mine', methods=['GET'])
 @login_required
 def list_my_bug_reports():
+    from app.services import pedidos
     reports = BugReport.query.filter_by(user_id=current_user.id).order_by(BugReport.created_at.desc()).all()
-    return jsonify([r.to_dict() for r in reports]), 200
+    # La última respuesta de los devs y si salió de Learnito, para Pedidos (ADR-W371).
+    respuestas = pedidos.ultimas_respuestas(reports)
+    return jsonify([{**r.to_dict(), 'ultima_respuesta': respuestas.get(r.id), 'learnito': r.route == pedidos.DESDE_LEARNITO}
+                    for r in reports]), 200
+
+
+@bp.route('/bug-reports/equipo', methods=['GET'])
+@login_required
+def list_team_bug_reports():
+    """Pedidos › Del equipo (ADR-W371): lo que pidió el equipo comercial, sin captura ni datos técnicos."""
+    from app.services import pedidos
+    if current_user.role not in pedidos.VEN_EQUIPO:
+        return jsonify({"message": "Forbidden"}), 403
+    return jsonify(pedidos.del_equipo()), 200
 
 
 @bp.route('/bug-reports', methods=['GET'])

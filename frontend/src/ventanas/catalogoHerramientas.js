@@ -20,7 +20,7 @@ const CATALOGO = {
     inbox: { grupo: 'Pendientes', desc: 'Tus conversaciones de Instagram y WhatsApp.', color: 'rosa', va: true },
     avisos: { grupo: 'Pendientes', desc: 'Lo que el sistema te avisó.', color: 'ambar' },
     conflictos: { grupo: 'Pendientes', desc: 'Datos sueltos para revisar.', color: 'rojo' },
-    'mis-reportes': { grupo: 'Pendientes', desc: 'Lo que reportaste o pediste, y sus respuestas.', color: 'verde' },
+    'mis-reportes': { grupo: 'Pendientes', desc: 'Lo que pediste o reportaste vos y el equipo, por estado, y sus respuestas.', color: 'verde' },
     // Secciones del Workspace del triage que van ocultas de fábrica (ADR-W256): se abren desde acá.
     'sec:compartidos': { grupo: 'Pendientes', desc: 'Leads en los que alguien te nombró con @ en el chat.', color: 'azul', va: true },
     'sec:abandonos': { grupo: 'Pendientes', desc: 'Dejaron sus datos y no agendaron (últimas 48 h).', color: 'ambar', va: true },

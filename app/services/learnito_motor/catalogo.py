@@ -9,6 +9,7 @@ Cada capacidad: clave, nombre, detalle, frases (en texto plano, sin tildes), rol
 from app.models.user import (ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING,
                              ROLE_OPERATOR)
 from app.services import copiloto_herramientas as herr
+from app.services import pedidos
 from app.services import habilidades as hab
 from app.services.learnito_conector import ACCIONES_SIMPLES
 from app.services.learnito_motor import academia, equipo, marketing, metricas
@@ -93,6 +94,16 @@ CAPACIDADES = [
      'titular': 'Lo que enseña el programa sobre esto', 'correr': academia.material},
     {'clave': 'avance', 'nombre': 'Avance de un alumno', 'detalle': 'Sesiones, lecciones y Pulso de @cliente',
      'roles': None, 'frases': academia.FRASES_AVANCE, 'correr': academia.avance},
+    # Pedidos a los devs (ADR-W371): una lista dictada o escrita se vuelve una tarjeta para confirmar, y su estado.
+    {'clave': 'cargar_pedidos', 'nombre': 'Cargar pedidos',
+     'detalle': 'Un error, un pedido o una mejora para los devs; también una lista dictada', 'roles': None,
+     'frases': ['cargar pedidos', 'carga estos pedidos', 'cargame un pedido', 'reportar un error', 'cargar un pedido',
+                'anota estos pedidos'],
+     'propuesta': True, 'correr': lambda user, t, o: pedidos.partir(o)},
+    {'clave': 'mis_pedidos', 'nombre': 'Mis pedidos', 'detalle': 'En qué estado están tus pedidos y qué respondieron',
+     'roles': None, 'frases': ['mis pedidos', 'como van mis pedidos', 'estado de mis pedidos', 'mis reportes',
+                               'que paso con mis pedidos', 'como va mi pedido'],
+     'correr': lambda user, t, o: pedidos.estado_de(user)},
 ]
 
 # Las acciones simples: las reconoce el motor para no confundirlas, pero van al cerebro.

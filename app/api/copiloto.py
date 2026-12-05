@@ -112,6 +112,18 @@ def learnito_confirmar():
     return jsonify(data), estado
 
 
+@bp.route('/learnito/pedidos', methods=['POST'])
+@copiloto_required
+def learnito_pedidos():
+    """{items: [{tipo, texto}]}: carga los pedidos de la tarjeta que armó el motor, ya corregidos (ADR-W371)."""
+    from app.services import pedidos
+    items = (request.get_json(silent=True) or {}).get('items')
+    if not isinstance(items, list) or not any(isinstance(i, dict) and str(i.get('texto') or '').strip() for i in items):
+        return jsonify({'error': 'No hay ningún pedido para cargar.'}), 400
+    creados = pedidos.crear(current_user, [i for i in items if isinstance(i, dict)], request.headers.get('User-Agent'))
+    return jsonify({'pedidos': creados}), 201
+
+
 @bp.route('/learnito/personas', methods=['GET'])
 @copiloto_required
 def learnito_personas():

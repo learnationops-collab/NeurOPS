@@ -224,3 +224,6 @@
 .thalamus .lt-item--edita .lt-ico--ok{color:var(--brand-secondary)}
 /* Learnito 1.1: lo que respondió el motor de Work sin IA */
 .thalamus .learnito .cp-sin-ia{margin-bottom:6px}
+/* Cargar pedidos desde Learnito (ADR-W371) */
+.thalamus .learnito .cp-pedido{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:start}
+.thalamus .learnito .cp-pedido textarea{min-height:34px}

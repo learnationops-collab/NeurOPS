@@ -20,6 +20,7 @@ import { useDictado } from './useDictado';
 import UsoMensual from './UsoMensual';
 import Calificar from './Calificar';
 import Adjuntos from './Adjuntos';
+import PedidosLearnito from './PedidosLearnito';
 import { TIPOS, useAdjuntos } from './useAdjuntos';
 import './copiloto.css';
 
@@ -158,6 +159,7 @@ function Mensaje({ role, content, mensaje, archivos, confirmar }) {
                     {mensaje.motor && <Chip subtle className="cp-sin-ia">⚡ Al instante · sin IA</Chip>}
                     <Respuesta texto={content} adjuntos={mensaje.adjuntos} />
                     {mensaje.accion && <Accion accion={mensaje.accion} confirmar={confirmar} />}
+                    {mensaje.pedidos?.length > 0 && <PedidosLearnito propuestos={mensaje.pedidos} />}
                 </div>
             ) : <div className="cp-texto"><Adjuntos archivos={archivos} />{content && <p>{content}</p>}</div>}
             {role === 'assistant' && (

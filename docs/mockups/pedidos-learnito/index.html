@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Pedidos con estado y cargarlos con Learnito</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #dcdcf0; --win: #f6f6fa; --panel: #fff; --line: #e1e1e8; --soft: #f3f3f7;
+    --ink: #1c2033; --mut: #5f6478; --mut2: #8a8ea0;
+    --err: #c8433a; --warn: #c98a14; --ok: #1f9d6b; --info: #2f7fd6; --vio: #7D63E6; --rosa: #FF3FA4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); font-size: 13px; background: radial-gradient(1200px 600px at 20% 0%, #cfd0f5, transparent), var(--bg); padding: 26px 16px 60px; }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .nota { max-width: 1120px; margin: 0 auto 18px; font-size: 13.5px; color: var(--mut); line-height: 1.55; }
+  .nota b { color: var(--ink); }
+  .nota ol { margin: 6px 0 0 18px; padding: 0; }
+  .titulo { max-width: 1120px; margin: 24px auto 8px; font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding-left: 4px; }
+  .nuevo { position: relative; outline: 2px dashed var(--rosa); outline-offset: 3px; border-radius: 12px; }
+  .nuevo::after { content: 'NUEVO'; position: absolute; top: -10px; right: 10px; background: var(--rosa); color: #fff; font: 800 9px Inter; letter-spacing: .1em; padding: 2px 6px; border-radius: 5px; }
+  .ventana { max-width: 1120px; margin: 0 auto; background: var(--win); border-radius: 20px; box-shadow: 0 24px 70px rgba(30,30,80,.2); overflow: hidden; }
+  .v-cab { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .v-cab b { font-size: 16px; }
+  .sp { flex: 1; }
+  .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .seg button { border: 0; background: none; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  .seg button em { font-style: normal; color: var(--mut2); margin-left: 4px; }
+  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; font-weight: 600; }
+  .btn.pri { background: var(--vio); border-color: var(--vio); color: #fff; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 99px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; white-space: nowrap; background: color-mix(in srgb, var(--c, var(--mut)) 13%, transparent); color: var(--c, var(--mut)); }
+
+  /* Pedidos */
+  .barra { display: flex; gap: 10px; align-items: center; padding: 12px 18px; flex-wrap: wrap; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 18px 18px; }
+  .col { background: var(--soft); border-radius: 14px; padding: 10px; display: grid; gap: 8px; align-content: start; min-height: 380px; }
+  .col-cab { display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 2px 4px 4px; }
+  .col-cab i { width: 8px; height: 8px; border-radius: 99px; background: var(--c); }
+  .col-cab span { color: var(--mut2); font-weight: 600; }
+  .ped { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; }
+  .ped .t { font-weight: 600; line-height: 1.35; }
+  .ped .m { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--mut); }
+  .ped .resp { font-size: 12px; color: var(--mut); background: var(--soft); border-radius: 8px; padding: 6px 8px; line-height: 1.4; }
+  .ped .resp b { color: var(--ink); }
+  .vacio { color: var(--mut2); text-align: center; padding: 20px 8px; font-size: 12px; }
+
+  /* Learnito */
+  .lt { display: grid; grid-template-columns: 230px 1fr; min-height: 620px; }
+  .lt-lado { border-right: 1px solid var(--line); padding: 14px; background: var(--panel); display: grid; align-content: start; gap: 6px; }
+  .lt-lado .c { padding: 8px 10px; border-radius: 10px; font-size: 12.5px; color: var(--mut); }
+  .lt-lado .c.on { background: #f1edfd; color: #4b3aa8; font-weight: 600; }
+  .chat { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; }
+  .yo { align-self: flex-end; max-width: 70%; background: #ece8fb; border-radius: 14px 14px 4px 14px; padding: 10px 13px; line-height: 1.5; }
+  .yo small { display: block; color: var(--mut); font-size: 11px; margin-top: 4px; }
+  .el { align-self: flex-start; max-width: 82%; display: grid; gap: 8px; }
+  .el .txt { background: #fff; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 10px 13px; line-height: 1.5; }
+  .rapido { font-size: 11px; color: var(--mut); font-weight: 600; }
+  .card { background: #fff; border: 1px solid #d9d0fb; border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+  .card h4 { margin: 0; font-size: 13.5px; }
+  .item { display: grid; grid-template-columns: 110px 1fr 28px; gap: 8px; align-items: start; }
+  .item select { border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff; font-size: 12px; }
+  .item textarea { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical; min-height: 34px; font-size: 12.5px; line-height: 1.4; }
+  .item .x { border: 0; background: none; color: var(--mut2); font-size: 16px; }
+  .acc { display: flex; gap: 8px; align-items: center; }
+  .acc .s { font-size: 11.5px; color: var(--mut); }
+  .hecho { display: grid; gap: 4px; font-size: 12.5px; }
+  .tabla { display: grid; grid-template-columns: auto 1fr auto auto; gap: 6px 12px; font-size: 12.5px; align-items: center; }
+  .tabla .h { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut2); font-weight: 700; }
+  .composer { margin-top: auto; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 10px 12px; color: var(--mut2); }
+  .mic { width: 34px; height: 34px; border-radius: 99px; background: var(--rosa); color: #fff; display: grid; place-items: center; font-size: 15px; border: 0; }
+</style>
+</head>
+<body>
+
+<div class="nota">
+  <b>Qué resuelve.</b> Setters, closers, triage y la dirección comercial piden cosas y no saben en qué quedaron. Además, para cargar varias tienen que abrir el reporte una vez por cada una.
+  <ol>
+    <li><b>Pedidos</b> (reemplaza a «Mis reportes», en el mismo lugar del menú): «Míos» y <b>«Del equipo»</b>, que muestra lo que pidió todo el equipo comercial para no pedir dos veces lo mismo. Se ordenan por estado: <b>Pendiente</b>, <b>En revisión</b> y <b>Resuelto</b>, con la última respuesta de los devs a la vista. Tocar uno abre la conversación de siempre. La captura y los datos técnicos los ve solo quien lo pidió.</li>
+    <li><b>Con Learnito</b>: decís o escribís «cargá estos pedidos» y una lista (con el micrófono, numerada o por renglones). Learnito arma un pedido por renglón, adivina si es un error, un pedido o una mejora, y muestra una tarjeta para corregirlos y <b>Confirmar</b>. Sale sin IA y no gasta el tope.</li>
+    <li>«¿Cómo van mis pedidos?» le pregunta a Learnito y responde al instante, sin IA, con el estado de cada uno.</li>
+  </ol>
+  «Pedido a los devs» (a Leadership) queda como está. Los datos son de ejemplo.
+</div>
+
+<div class="titulo">Herramientas › Pedidos</div>
+<div class="ventana nuevo">
+  <div class="v-cab"><b>Pedidos</b><span class="sp"></span><button class="btn pri">+ Nuevo pedido</button></div>
+  <div class="barra">
+    <div class="seg" id="quien"></div>
+    <div class="seg" id="tipo"></div>
+    <span class="sp"></span>
+    <span class="chip" style="--c: var(--vio)">✨ También se cargan desde Learnito</span>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+
+<div class="titulo">Learnito · cargar pedidos con una lista dictada</div>
+<div class="ventana">
+  <div class="lt">
+    <div class="lt-lado"><button class="btn">+ Nueva conversación</button><div class="c on">Pedidos de hoy</div><div class="c">Mis agendas de mañana</div><div class="c">Quién me debe más</div></div>
+    <div class="chat" id="chat">
+      <div class="yo">Cargá estos pedidos: uno, el botón de reagendar no funciona en el celular. Dos, que en la ficha se vea el país del lead. Tres, necesito acceso al reporte de triage del mes pasado.<small>🎙 Dictado</small></div>
+      <div class="el" id="respuesta"></div>
+      <div class="composer"><span class="sp">Preguntá o dictá…</span><button class="mic">🎙</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TIPOS = { bug: ['Error', 'var(--err)'], solicitud: ['Pedido', 'var(--info)'], mejora: ['Mejora', 'var(--vio)'] };
+const ESTADOS = [['open', 'Pendiente', 'var(--warn)'], ['reviewed', 'En revisión', 'var(--info)'], ['resolved', 'Resuelto', 'var(--ok)']];
+const YO = 'Paula';
+const PEDIDOS = [
+  { t: 'El botón de reagendar no funciona en el celular', tipo: 'bug', est: 'open', quien: 'Paula', rol: 'setter', hace: 'hace 5 min', learnito: true },
+  { t: 'Que en la ficha se vea el país del lead', tipo: 'mejora', est: 'open', quien: 'Paula', rol: 'setter', hace: 'hace 5 min', learnito: true },
+  { t: 'Acceso al reporte de triage del mes pasado', tipo: 'solicitud', est: 'open', quien: 'Paula', rol: 'setter', hace: 'hace 5 min', learnito: true },
+  { t: 'No me llegan los avisos de agendas nuevas', tipo: 'bug', est: 'reviewed', quien: 'Marlon', rol: 'closer', hace: 'ayer', resp: ['Santi', 'Lo estamos viendo: es el permiso del navegador.'], msgs: 3 },
+  { t: 'Poder filtrar el Inbox por país', tipo: 'mejora', est: 'reviewed', quien: 'Elías', rol: 'setter', hace: 'hace 2 días', msgs: 1 },
+  { t: 'Exportar mis ventas del mes a Excel', tipo: 'solicitud', est: 'open', quien: 'Dari', rol: 'triage', hace: 'hace 3 h' },
+  { t: 'La seña no aparece en el reporte del día', tipo: 'bug', est: 'resolved', quien: 'Paula', rol: 'setter', hace: 'hace 4 días', resp: ['Kerwin', 'Listo, ya aparece. Era la zona horaria.'], msgs: 4 },
+  { t: 'Sumar «no contesta» como motivo de no show', tipo: 'mejora', est: 'resolved', quien: 'Jean Carlo', rol: 'dirección comercial', hace: 'hace 6 días', resp: ['Santi', 'Ya está en el reporte del closer.'], msgs: 2 },
+];
+let quien = 'mios', tipo = null;
+const $ = (id) => document.getElementById(id);
+
+function seg(el, ops, val, on) {
+  el.innerHTML = '';
+  ops.forEach(([v, l, n]) => {
+    const b = document.createElement('button'); b.setAttribute('aria-pressed', v === val);
+    b.innerHTML = l + (n != null ? `<em>${n}</em>` : ''); b.onclick = () => on(v); el.appendChild(b);
+  });
+}
+
+function render() {
+  const mios = PEDIDOS.filter((p) => p.quien === YO);
+  seg($('quien'), [['mios', 'Míos', mios.length], ['equipo', 'Del equipo', PEDIDOS.length]], quien, (v) => { quien = v; render(); });
+  seg($('tipo'), [[null, 'Todos'], ['bug', 'Errores'], ['solicitud', 'Pedidos'], ['mejora', 'Mejoras']], tipo, (v) => { tipo = v; render(); });
+  const lista = (quien === 'mios' ? mios : PEDIDOS).filter((p) => !tipo || p.tipo === tipo);
+  $('cols').innerHTML = ESTADOS.map(([k, l, c]) => {
+    const suyos = lista.filter((p) => p.est === k);
+    return `<div class="col"><div class="col-cab" style="--c:${c}"><i></i>${l}<span>${suyos.length}</span></div>${suyos.length ? suyos.map((p) => `
+      <div class="ped"><span class="t">${p.t}</span>
+        <span class="m"><span class="chip" style="--c:${TIPOS[p.tipo][1]}">${TIPOS[p.tipo][0]}</span>${quien === 'equipo' ? `<b>${p.quien === YO ? 'Vos' : p.quien}</b> · ${p.rol} ·` : ''} ${p.hace}
+          ${p.learnito ? '<span class="chip" style="--c: var(--vio)">✨ Learnito</span>' : ''}${p.msgs ? `<span>💬 ${p.msgs}</span>` : ''}</span>
+        ${p.resp ? `<span class="resp"><b>${p.resp[0]}:</b> ${p.resp[1]}</span>` : ''}
+      </div>`).join('') : '<div class="vacio">Nada acá</div>'}</div>`;
+  }).join('');
+}
+render();
+
+// Learnito: la tarjeta para confirmar los pedidos de la lista dictada.
+const ITEMS = [['bug', 'El botón de reagendar no funciona en el celular'], ['mejora', 'Que en la ficha se vea el país del lead'], ['solicitud', 'Necesito acceso al reporte de triage del mes pasado']];
+function tarjeta() {
+  $('respuesta').innerHTML = `
+    <span class="rapido">⚡ Al instante · sin IA</span>
+    <div class="txt">Entendí ${ITEMS.length} pedidos. Revisalos y confirmá: los ves en <b>Pedidos</b> con su estado.</div>
+    <div class="card nuevo"><h4>Cargar ${ITEMS.length} pedidos</h4>
+      ${ITEMS.map(([t, x], i) => `<div class="item"><select>${Object.entries(TIPOS).map(([k, [l]]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <textarea rows="1">${x}</textarea><button class="x" title="Sacar" data-i="${i}">×</button></div>`).join('')}
+      <div class="acc"><button class="btn pri" id="confirmar">Confirmar</button><button class="btn">Descartar</button><span class="s">La pantalla y el dispositivo se adjuntan solos, como en «Reportar».</span></div>
+    </div>`;
+  document.querySelectorAll('.item .x').forEach((b) => { b.onclick = () => { ITEMS.splice(+b.dataset.i, 1); tarjeta(); }; });
+  $('confirmar').onclick = listo;
+}
+function listo() {
+  $('respuesta').innerHTML = `
+    <span class="rapido">⚡ Al instante · sin IA</span>
+    <div class="card"><div class="hecho">✓ Cargué ${ITEMS.length} pedidos: ${ITEMS.map((_, i) => `<b>#${412 + i}</b>`).join(', ')}. Están en <b>Pedidos › Pendiente</b>; te aviso cuando los devs respondan.</div></div>
+    <div class="yo" style="justify-self:end">¿Cómo van mis pedidos?</div>
+    <span class="rapido">⚡ Al instante · sin IA</span>
+    <div class="txt nuevo"><div class="tabla">
+      <span class="h">#</span><span class="h">Pedido</span><span class="h">Estado</span><span class="h">Última respuesta</span>
+      ${ITEMS.map(([t, x], i) => `<span>${412 + i}</span><span>${x}</span><span class="chip" style="--c: var(--warn)">Pendiente</span><span>—</span>`).join('')}
+      <span>398</span><span>La seña no aparece en el reporte del día</span><span class="chip" style="--c: var(--ok)">Resuelto</span><span>Kerwin: «Listo, ya aparece»</span>
+    </div></div>`;
+}
+tarjeta();
+</script>
+</body>
+</html>

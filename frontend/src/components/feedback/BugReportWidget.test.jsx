@@ -8,7 +8,7 @@ import {
 } from '../../utils/bugReportBus';
 
 /**
- * El botón flotante rosado se fue (07/10/2026): reportar y «Mis reportes» son opciones del menú del
+ * El botón flotante rosado se fue (07/10/2026): reportar y «Pedidos» son opciones del menú del
  * usuario. El widget sigue teniendo el chat y el historial, y se abren con eventos del bus.
  */
 
@@ -64,7 +64,7 @@ describe('BugReportWidget sin botón flotante', () => {
         await montar();
 
         expect(screen.queryByTitle('Reportar un problema o feedback')).toBeNull();
-        expect(screen.queryByTitle('Mis reportes')).toBeNull();
+        expect(screen.queryByTitle('Pedidos')).toBeNull();
         expect(abierto('chat')).toBe(false);
         expect(abierto('historial')).toBe(false);
     });
@@ -111,8 +111,8 @@ describe('BugReportWidget sin botón flotante', () => {
         await act(async () => {});
 
         expect(screen.getByTestId('estado').textContent).toBe('2|false');
-        expect(screen.getByText('Mis reportes (2)')).toBeTruthy();
-        // Una sola fila: «Mis reportes» y al lado el «+» para reportar uno nuevo.
+        expect(screen.getByText('Pedidos (2)')).toBeTruthy();
+        // Una sola fila: «Pedidos» y al lado el «+» para reportar uno nuevo.
         expect(screen.getByRole('button', { name: 'Reportar o pedir algo' })).toBeTruthy();
 
         act(() => triggerBugReport({ message: 'x', autoOpen: true }));
@@ -122,13 +122,13 @@ describe('BugReportWidget sin botón flotante', () => {
         expect(screen.getByRole('button', { name: 'Continuar reporte en progreso' })).toBeTruthy();
     });
 
-    it('abrir «Mis reportes» baja la cuenta a cero', async () => {
+    it('abrir «Pedidos» baja la cuenta a cero', async () => {
         api.get.mockResolvedValue({ data: [{ unread_for_user: true }] });
         render(<><BugReportWidget /><Opciones /></>);
         await act(async () => {});
         expect(screen.getByTestId('estado').textContent).toBe('1|false');
 
-        fireEvent.click(screen.getByText('Mis reportes (1)'));
+        fireEvent.click(screen.getByText('Pedidos (1)'));
 
         expect(screen.getByTestId('estado').textContent).toBe('0|false');
     });

@@ -349,7 +349,7 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
         await abrirSesion('Tu sesión: Ana Setter, 3 videos pendientes del Playbook');
         expect(screen.getByText('Setter')).toBeInTheDocument();
         expect(screen.getAllByRole('menuitem').map(i => i.getAttribute('aria-label') || i.textContent))
-            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal, 3 videos pendientes del Playbook, en Cortex', 'Mis reportes',
+            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal, 3 videos pendientes del Playbook, en Cortex', 'Pedidos',
                 'Reportar o pedir algo', 'Cerrar sesión']);
     });
 
@@ -364,7 +364,7 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
         await abrirSesion('Tu sesión: Ana Setter');
         expect(screen.getByText('Setter · simulación')).toBeInTheDocument();
         expect(screen.getAllByRole('menuitem').map(i => i.getAttribute('aria-label') || i.textContent))
-            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal', 'Mis reportes', 'Reportar o pedir algo', 'Volver a mi sesión', 'Cerrar sesión']);
+            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal', 'Pedidos', 'Reportar o pedir algo', 'Volver a mi sesión', 'Cerrar sesión']);
     });
 
     it('«Tálamus», en el encabezado, lleva a Agendas 2.0, donde el setter mira en solo lectura', async () => {

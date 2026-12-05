@@ -9,6 +9,10 @@ from app.services.learnito_motor.academia import FRASES_AVANCE, FRASES_MATERIAL,
 from app.services.learnito_motor.catalogo import CAPACIDADES, POR_CLAVE
 from app.services.learnito_motor.metricas import detectar as detectar_metricas
 
+# «Cargá estos pedidos: …» (ADR-W371): va antes que todo, porque una lista dictada es larga y puede decir «escribí».
+CARGAR_PEDIDOS = re.compile(r'^(?:learnito\s+)?(?:carg|report|anot|registr)\w*\s+(?:est[eoa]s?\s+|un[oa]?s?\s+|mis\s+)?'
+                            r'(?:pedidos?|errore?s?|bugs?|mejoras?|reportes?|problemas?)\b')
+MIS_PEDIDOS = re.compile(r'\b(?:mis pedidos|mi pedido|mis reportes)\b')
 UMBRAL = 65
 CERCA = 35
 MAX_PALABRAS = 12
@@ -48,6 +52,10 @@ def reconocer(t):
     m = re.match(r'^/(\w+)', t)
     if m and m.group(1) in POR_CLAVE:
         return {'tipo': 'barra', 'cap': POR_CLAVE[m.group(1)], 'puntaje': 100}
+    if CARGAR_PEDIDOS.search(t):
+        return {'tipo': 'frase', 'cap': POR_CLAVE['cargar_pedidos'], 'puntaje': 100}
+    if MIS_PEDIDOS.search(t) and len(t.split()) <= MAX_PALABRAS:
+        return {'tipo': 'frase', 'cap': POR_CLAVE['mis_pedidos'], 'puntaje': 100}
     # Lo educativo va antes que «interpretar»: «qué le digo a alguien ansioso» es material, no una pregunta abierta.
     if any(f in t for f in FRASES_AVANCE):
         return {'tipo': 'frase', 'cap': POR_CLAVE['avance'], 'puntaje': 100}

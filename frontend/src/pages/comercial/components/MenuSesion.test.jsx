@@ -48,9 +48,9 @@ describe('MenuSesion', () => {
         const menu = screen.getByRole('menu', { name: 'Tu sesión' });
         expect(menu.textContent).toContain('Marlon Closer');
         expect(screen.getAllByRole('group')).toHaveLength(4);
-        // «Mis reportes», con el «+» al lado para reportar uno nuevo, se agrega solo antes del último grupo.
+        // «Pedidos», con el «+» al lado para reportar uno nuevo, se agrega solo antes del último grupo.
         expect(screen.getAllByRole('menuitem').map(i => i.getAttribute('aria-label') || i.textContent))
-            .toEqual(['Nueva agenda', 'Playbook, 5 pendientes', 'Mis reportes', 'Reportar o pedir algo', 'Cerrar sesión']);
+            .toEqual(['Nueva agenda', 'Playbook, 5 pendientes', 'Pedidos', 'Reportar o pedir algo', 'Cerrar sesión']);
         expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Nueva agenda' }));
     });
 
@@ -68,7 +68,7 @@ describe('MenuSesion', () => {
         expect(document.activeElement.textContent).toBe('Cerrar sesión');
     });
 
-    it('«Reportar o pedir algo» y «Mis reportes» le piden al widget que abra su vista', async () => {
+    it('«Reportar o pedir algo» y «Pedidos» le piden al widget que abra su vista', async () => {
         const pedidos = [];
         const alPedir = (e) => pedidos.push(e.detail.vista);
         window.addEventListener(BUG_REPORT_VISTA_EVENT, alPedir);
@@ -77,7 +77,7 @@ describe('MenuSesion', () => {
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Tu sesión: Marlon Closer' })); });
         fireEvent.click(screen.getByRole('menuitem', { name: 'Reportar o pedir algo' }));
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Tu sesión: Marlon Closer' })); });
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Mis reportes' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Pedidos' }));
 
         window.removeEventListener(BUG_REPORT_VISTA_EVENT, alPedir);
         expect(pedidos).toEqual(['chat', 'historial']);
@@ -92,7 +92,7 @@ describe('MenuSesion', () => {
         expect(boton.querySelector('.dock-sesion-aviso').textContent).toBe('7');
 
         await act(async () => { fireEvent.click(boton); });
-        expect(screen.getByRole('menuitem', { name: 'Mis reportes, 2 respuestas sin leer' }).textContent).toContain('2');
+        expect(screen.getByRole('menuitem', { name: 'Pedidos, 2 respuestas sin leer' }).textContent).toContain('2');
 
         publicarEstadoDeReportes({ sinLeer: 0, enProgreso: true });
     });

@@ -81,7 +81,7 @@ export const HERRAMIENTAS = [
         key: 'pedido-devs',
         label: 'Pedido a los devs',
         hint: 'Un cambio, un error o una duda de la plataforma, directo al Inbox de los devs',
-        // Al triage no le sirve (ADR-W257): lo suyo se reporta desde Mis reportes.
+        // Al triage no le sirve (ADR-W257): lo suyo se reporta desde Pedidos.
         sinRoles: ['triage'],
         Icono: MessageSquarePlus,
         roles: null,

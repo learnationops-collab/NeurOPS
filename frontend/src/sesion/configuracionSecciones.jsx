@@ -46,7 +46,7 @@ export function TabAyuda() {
             <p className="t-sm">Contanos qué pasó o qué necesitás: te contestamos en tus reportes.</p>
             <div className="cu-botones">
                 <Button variant="primary" icon={<LifeBuoy size={15} aria-hidden="true" />} onClick={abrirReporteDeBug}>Reportar o pedir algo</Button>
-                <Button icon={<History size={15} aria-hidden="true" />} onClick={abrirMisReportes}>Mis reportes</Button>
+                <Button icon={<History size={15} aria-hidden="true" />} onClick={abrirMisReportes}>Pedidos</Button>
             </div>
         </section>
     );

@@ -401,3 +401,7 @@
 ### 05/12/2026 · Decide solo: primero Marlon, Mario si ningún horario le sirve (ADR-W370)
 - El lead que decide solo ve primero los horarios de Marlon. Abajo del calendario, «Ningún horario me sirve» suma los de Mario (en verde), antes de agendar.
 - Thalamus › Equipo › Estrategias: cada estrategia tiene «Si ningún horario le sirve» para elegir esos closers. La estrategia nueva «Decide solo» la usan las reglas del que decide solo ([decide_solo_marlon.py](../../scripts/decide_solo_marlon.py)).
+
+### 05/12/2026 · Pedidos con estado y cargarlos con Learnito (ADR-W371)
+- «Mis reportes» pasa a llamarse Pedidos: tres columnas por estado (Pendiente, En revisión y Resuelto), la última respuesta de los devs y, para el equipo comercial, «Del equipo» con lo que pidieron todos.
+- Learnito: «cargá estos pedidos» y una lista (dictada o escrita) arma una tarjeta con un pedido por renglón para confirmar. «¿Cómo van mis pedidos?» responde el estado. Sin IA.
