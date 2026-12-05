@@ -375,3 +375,6 @@
 
 ### 05/12/2026 · Equipo › Editar miembro
 - Guardar a alguien con roles que el formulario no muestra (`fulfillment`, que pone la Academia, u otros viejos) ya no da «Elegí al menos un rol válido»: esos roles se conservan tal cual y se pueden sumar los del equipo. Pasaba con Dari, a quien no se le podía dar Dirección de marketing ([admin.py](../../app/api/admin.py)).
+
+### 05/12/2026 · Triage primero en el formulario de agenda (ADR-W366)
+- El lead que no decide solo, no trabaja (o frenó hace más de 6 meses) o está en el rural, y no puede invertir ahora, va directo a triage, sin pasar por el mínimo diario de los closers ([triage_primero.py](../../scripts/triage_primero.py)).
