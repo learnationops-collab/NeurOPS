@@ -12,8 +12,9 @@ Canales (variables de entorno):
   · new_call (#🔔-new-call de adquisitions, las llamadas del día): solo el bot.
   · reportes_ventas (#📋-reportes de adquisitions, los reportes que faltan): solo el bot.
 
-DISCORD_APAGADO=1 corta Discord entero (el corte del 05/12/2026, ADR-W367): ningún canal tiene destino y todo
-sale solo al chat de la Academia (academia.py), que es donde vive el equipo.
+DISCORD_APAGADO=1 corta Discord entero (ADR-W367): ningún canal tiene destino y todo sale solo al chat de la
+Academia (academia.py). Con una lista (DISCORD_APAGADO=onboarding,resultados) se cortan solo esos canales: así se
+cortó Fulfillment el 05/12/2026.
 
 El mensaje va con la imagen adjunta; si la imagen no se pudo armar, con el embed de texto. Discord o Chromium
 nunca frenan lo que dispara el aviso: los errores quedan en el log.
@@ -47,13 +48,16 @@ BOT = {
 }
 
 
-def apagado():
-    return (os.environ.get('DISCORD_APAGADO') or '').strip().lower() in ('1', 'true', 'si')
+def apagado(canal=None):
+    valor = (os.environ.get('DISCORD_APAGADO') or '').strip().lower()
+    if valor in ('1', 'true', 'si'):
+        return True
+    return canal is not None and canal in {c.strip() for c in valor.split(',')}
 
 
 def destino(canal):
     """('bot', id_de_canal) | ('webhook', url) | None si el canal no está configurado o Discord está apagado."""
-    if apagado():
+    if apagado(canal):
         return None
     token = os.environ.get('DISCORD_BOT_TOKEN')
     if canal in BOT and token:
@@ -135,7 +139,7 @@ def despachar(canal, cuerpo, armar_imagen=None, **kw):
 
 def destino_reportes():
     """A dónde van los reportes del día: el canal `reportes` o, sin él, la integración `discord_reports`."""
-    if apagado():
+    if apagado('reportes'):
         return None
     lugar = destino('reportes')
     if lugar:
