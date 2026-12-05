@@ -3266,3 +3266,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El tablero calcula una sola vez: con `detalle`, cada fila trae sus leads y las personas que agendaron, y el servicio nuevo los convierte en avance y países.
 - **Qué se pierde:** los leads que entraron por ManyChat no tienen fase y quedan fuera del avance (el tooltip dice sobre cuántas conversaciones es). Un lead de Instagram casi nunca tiene teléfono antes de agendar, así que el país es sobre todo el de las agendas. Los de Link sin teléfono no suman país.
 - **Consecuencias:** no hay migración. El tablero de Marketing (Anuncios) no cambia: `detalle` es solo para Dirección.
+
+## ADR-W373 · Chats: el chat de la Academia como sección de todos los docks
+
+- **Fecha:** 2026-12-05 · **Subsistema:** chat del equipo (`ventanas/chats/`, `DockSecciones`, `HostVentanas`, `app/api/chat.py` `entrada`). Academia: ADR-278. Pedido de Santiago: «se inspira en Discord: deben poder ver el canal general de Fulfillment, los de Equipo y los de Ventas; el objetivo es un mismo sistema de chat, podés usar literalmente el mismo chat que en Academy; una única forma de chatear; por ahora debe ser en la práctica igual que lo que ya hace Fulfillment».
+- **Contexto:** la Academia sacó su modo Team y la cuenta solo chat pasó a escribir desde Work (Academia ADR-276). El chat de Work era una ventana con General · Equipo y directas por la API: sin áreas, Para vos, adjuntos, audios, tarjetas ni búsqueda en todo. Discord Ventas no se podía cortar porque desde Work no se veía el área Ventas.
+- **Decisión:**
+  - **Chats es una sección de todos los docks** de Work: `DockSecciones` la suma sola al final (se puede ordenar, renombrar u ocultar como las demás), con el número de lo que espera en el chat (`senal` de la bandeja). Elegirla abre el panel; elegir otra sección o ir a otra pantalla lo cierra.
+  - **El panel muestra el chat de la Academia** (`/chat/embed`, el mismo de Fulfillment). Lo dibuja `HostVentanas`, que no se desmonta al navegar: se carga la primera vez y queda montado escondido.
+  - **Entrada:** `GET /api/chat/entrada` pide a la Academia una URL firmada de un solo uso. Simulando no se abre (sería con la cuenta del simulado).
+  - **Una única forma de chatear:** se retira la ventana Chat (sus 14 archivos). Mensajes de la tarjeta de sesión y las etiquetas de la campanita abren Chats.
+  - **Discord Ventas convive hasta el lunes 07/12 a la noche**; después se corta como Fulfillment y Desarrollo.
+- **Qué se pierde (nombrado):** Learnito al costado del chat y su conversación en la lista (Learnito sigue en su ventana y con @Learnito dentro del chat). La letra «W» de conectado solo aparece por la presencia de cada minuto. Una mención hecha en el chat avisa en la Academia, no en la campanita de Work. «Hacer tarea en Leadership» desde un mensaje no abre nada dentro de Work.
+- **Consecuencias:** sin migraciones ni variables nuevas. Modelo vivo: `docs/MODELO/CHAT.md`.

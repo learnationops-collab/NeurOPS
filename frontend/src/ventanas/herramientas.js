@@ -2,7 +2,7 @@
 // Academia y `DockTools` de Leadership. Cada una aparece en el menú de sesión (y se puede fijar en el dock)
 // y se abre encima de cualquier pantalla. Sumar una es agregar un item acá y su componente en ./herramientas/.
 import { lazy } from 'react';
-import { CalendarClock, Compass, Megaphone, MessageCircle, MessageSquarePlus, Search, Settings, Wallet } from 'lucide-react';
+import { CalendarClock, Compass, Megaphone, MessageSquarePlus, Search, Settings, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
 
 export const HERRAMIENTAS = [
@@ -54,16 +54,6 @@ export const HERRAMIENTAS = [
         roles: ['admin', 'operator', 'director_marketing', 'triage'],
         ancho: 1180,
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
-    },
-    // El chat del equipo, que vive en la Academia (ADR-W171): General · Equipo, quién está conectado y Learnito.
-    {
-        key: 'chat',
-        label: 'Chat',
-        hint: 'El chat del equipo con la Academia y Leadership, quién está conectado y Learnito',
-        Icono: MessageCircle,
-        roles: null,
-        ancho: 1080,
-        Componente: lazy(() => import('./herramientas/chat/ChatVentana.jsx')),
     },
     // Leadership rápido: lo tuyo de Leadership sin salir de Work (app/api/leadership_rapido.py → /api/v1/rapido).
     // Lo abre el botón Leadership de la tarjeta de sesión; también se fija en el dock.

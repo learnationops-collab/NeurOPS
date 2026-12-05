@@ -408,3 +408,7 @@
 
 ### 05/12/2026 · Palabras clave: costo por calificado, avance y países (ADR-W372)
 - Dirección › Marketing: la tabla de palabras clave suma el costo por lead calificado, hasta dónde avanza la conversación (Dolor, Propuesta, Link) y los países que más agendan con cada palabra. Se puede ordenar por costo por calificado y por avance.
+
+### 05/12/2026 · Chats: el mismo chat de Fulfillment, en todos los docks (ADR-W373)
+- Todos los docks de Work suman la sección **Chats**, con el número de lo que espera. Adentro está el chat de la Academia, el mismo que usa Fulfillment: Equipo, el general de Fulfillment, los canales de Ventas, directas, Para vos, adjuntos, audios y búsqueda ([ChatsPanel.jsx](../../frontend/src/ventanas/chats/ChatsPanel.jsx)).
+- Se retira la ventana Chat: Mensajes y las etiquetas de la campanita abren Chats. Discord Ventas convive hasta el lunes 07/12 a la noche.

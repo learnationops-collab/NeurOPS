@@ -61,6 +61,22 @@ def canal():
     return jsonify(datos), estado
 
 
+@bp.route('/entrada', methods=['GET'])
+@login_required
+def entrada():
+    """La entrada al chat completo de la Academia para la sección Chats (ADR-W373, su ADR-278): una URL firmada de un
+    solo uso (60 s) que la sección carga adentro. Con `canal` (un id de la Academia) abre esa conversación. Simulando no:
+    la entrada sería con la cuenta del simulado."""
+    from app.models import get_impersonation_state
+    if get_impersonation_state()[0]:
+        return jsonify({'error': 'Simulando no se abre el chat: sería con la cuenta de la otra persona.'}), 403
+    if not current_user.email:
+        return jsonify({'error': 'Tu cuenta no tiene correo.'}), 400
+    canal = request.args.get('canal', type=int)
+    datos, estado = _a_la_academia('entrada', {'canal_id': canal} if canal else {})
+    return jsonify(datos), estado
+
+
 @bp.route('/bandeja', methods=['GET'])
 @login_required
 def bandeja():

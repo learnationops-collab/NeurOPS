@@ -14,7 +14,8 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, Plus, Receipt, Wrench } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, MessagesSquare, Plus, Receipt, Wrench } from 'lucide-react';
+import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
 import { usePlaybook } from '../../../contexts/PlaybookContext';
 import { abrirSimulacion, puedeSimular } from '../../../sesion/simulacion';
@@ -82,10 +83,22 @@ const marcasDe = (s) => s.marcas || (s.marca ? [s.marca] : []);
 const claseDeMarca = (m) => ['dock-marca', m.tipo && `dock-marca--${m.tipo}`, m.apagada && 'dock-marca--apagada']
     .filter(Boolean).join(' ');
 
-const DockSecciones = ({ secciones: todasLasSecciones, activa, onElegir, ariaLabel, antes = null, despues = null,
+const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: elegirPropia, ariaLabel, antes = null, despues = null,
     siempreNombres = false }) => {
     const auth = useAuth();
     const usuario = auth?.user;
+    // Chats (ADR-W373): el chat del equipo es una sección más de todos los docks. Lo dibuja HostVentanas (no la pantalla),
+    // así que elegirla lo abre encima y elegir otra lo cierra.
+    const chats = useChats();
+    const todasLasSecciones = useMemo(() => (usuario ? [...propias, { id: 'chats', label: 'Chats', Icono: MessagesSquare,
+        marcas: chats.sinLeer > 0 ? [{ tipo: 'cuenta', texto: chats.sinLeer > 99 ? '99+' : String(chats.sinLeer),
+            titulo: `${chats.sinLeer} sin leer` }] : [] }] : propias), [propias, usuario, chats.sinLeer]);
+    const activa = chats.abierto ? 'chats' : activaPropia;
+    const onElegir = useCallback((id) => {
+        if (id === 'chats') { abrirChats(); return; }
+        cerrarChats();
+        elegirPropia(id);
+    }, [elegirPropia]);
     // El dock guardado en la cuenta pisa al del navegador (ADR-W164).
     useEffect(() => { hidratarDock(usuario); }, [usuario]);
     const nav = useNavegacionDock(usuario, ariaLabel, todasLasSecciones);
