@@ -82,11 +82,15 @@ def por_clave(filas):
     for f in filas:
         propios = f.pop('_leads', None) or []
         agendadas = f.pop('_agendadas', None) or []
-        con = [lejana[lid] for lid, _ in propios if lid in lejana]
+        # Si agendó, está en Confirmación aunque la fase marcada haya quedado atrás (la regla de `fases`).
+        agendo = set(agendadas)
+        confirmo = indice.get('confirmacion', len(indice))
+        alcance = {lid: max(lejana[lid], confirmo if p in agendo else -1) for lid, p in propios if lid in lejana}
+        con = list(alcance.values())
         llegaron = {h: sum(1 for o in con if o >= indice.get(h, 99)) for h in HITOS}
         f['avance'] = {'con_conversacion': len(con), **llegaron,
                        **{f'pct_{h}': round(100 * llegaron[h] / len(con), 1) if con else None for h in HITOS}}
-        en_link = {p for lid, p in propios if lid in lejana and lejana[lid] >= indice.get('link', 99)}
+        en_link = {p for lid, p in propios if lid in alcance and alcance[lid] >= indice.get('link', 99)}
         f['paises'] = {
             'agendas': _top(Counter(pais_de[p]['c'] for p in agendadas if p in pais_de), nombres),
             'agendas_sin_pais': sum(1 for p in agendadas if p not in pais_de),
