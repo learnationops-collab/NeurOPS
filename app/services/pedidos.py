@@ -70,12 +70,13 @@ ARRANQUE = re.compile(r'^\s*(?:/\w+\s*)?(?:learnito[,:]?\s*)?(?:(?:carg|report|a
                       r'(?:est[eoa]s?\s+|un[oa]?s?\s+|mis\s+|los\s+|las\s+)?'
                       r'(?:pedidos?|errore?s?|bugs?|mejoras?|reportes?|problemas?|cosas?)?\s*'
                       r'(?:(?:para|a)\s+(?:los\s+)?devs?\s*)?[:.,-]?\s*', re.IGNORECASE)
-ES_BUG = re.compile(r'\b(no (?:funciona|anda|carga|aparece|me llega|llega|deja|guarda|abre|sale|se ve|muestra)|'
-                    r'error|falla|fallo|se rompe|roto|bug|se traba|se cuelga|no puedo)\b', re.IGNORECASE)
+ES_BUG = re.compile(r'\b(no (?:me |se |nos |le |les )?(?:funciona|anda|carga|aparece|llega|deja|guarda|abre|sale|ve|'
+                    r'muestra|actualiza|manda|envia|envía)\w*|error\w*|falla\w*|fallo|se rompe|roto|bug|se traba|'
+                    r'se cuelga|no puedo)\b', re.IGNORECASE)
 ES_PEDIDO = re.compile(r'\b(necesito|acceso|exporta\w*|pasame|dame|quiero (?:el|la|los|las)|reporte de|permiso|'
                        r'dar de alta|crear(?:me)? (?:un|una) usuario|cambiar mi)\b', re.IGNORECASE)
-ES_MEJORA = re.compile(r'\b(que se vea|que aparezca|que muestre|poder|agregar|sumar|estaria bueno|mejorar|filtrar|'
-                       r'ordenar|que se pueda)\b', re.IGNORECASE)
+ES_MEJORA = re.compile(r'\b(se vea|aparezca|se muestre|que muestre|poder|agregar|sumar|estaria bueno|estaría bueno|'
+                       r'mejorar|filtrar|ordenar|que se pueda)\b', re.IGNORECASE)
 
 
 def tipo_de(texto):
