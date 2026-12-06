@@ -146,3 +146,55 @@
 .dc-shell .cc-tasa-rot { gap: 6px; font-size: 11px; }
 .dc-shell .cc-tasa-n { font-size: 14px; }
 .dc-shell #p-cash .pc-dias { max-height: 340px; align-self: end; height: 100%; }
+
+/* ================= Tercera ronda (06/12/2026): márgenes a los lados, todo un punto más chico y menos recuadros ================= */
+
+/* ---------- Márgenes: el tablero embebido no tocaba los bordes del Workspace ---------- */
+.ws-area.ws-area--sin-riel > .dc-shell { padding-inline: clamp(28px, 6vw, 112px); padding-top: 12px; }
+.ws-area.ws-area--sin-riel > .dc-shell > .wrap { max-width: 1320px; margin-inline: auto; }
+@media (max-width: 640px) { .ws-area.ws-area--sin-riel > .dc-shell { padding-inline: 16px; } }
+
+/* ---------- Un punto más chico ---------- */
+.dc-shell .vista { gap: 24px; }
+.dc-shell .vista > .grid, .dc-shell .vista > .grid-2 { gap: 24px; }
+.dc-shell .vista .panel { padding: 30px; }
+.dc-shell .vista .panel-cab { margin-bottom: 22px; }
+.dc-shell .vista .panel-cab .t-h3 { font-size: 17px; }
+.dc-shell .vista .kpi { padding: 22px; gap: 12px; }
+.dc-shell .vista .kpi-n { font-size: clamp(24px, 2.2vw, 32px); }
+.dc-shell .vista .kpi-cuenta { font-size: 11px; gap: 7px; }
+.dc-shell .vista .kpi-cuenta-riel { height: 4px; max-width: 180px; }
+.dc-shell .vista .kpi-sub { font-size: 11px; }
+.dc-shell .dc-funnel--barras .dc-funnel-bar { height: 34px; border-radius: 10px; font-size: 14px; }
+.dc-shell .dc-funnel--barras .dc-funnel-parte { border-radius: 8px; }
+.dc-shell .dc-funnel--barras .dc-funnel-pct { font-size: 14px; }
+.dc-shell .dc-funnel--barras .dc-funnel-paso { max-height: 72px; }
+.dc-shell .dc-mix-total b { font-size: 28px; }
+.dc-shell .dc-mix-barra { height: 8px; }
+.dc-shell #p-cash .pc-hero-n { font-size: clamp(30px, 3vw, 40px); }
+.dc-shell #p-cash .pc-prom-n { font-size: 22px; }
+.dc-shell #p-cash .pc-dias { max-height: 220px; }
+.dc-shell .cc-n { font-size: 28px; }
+.dc-shell .cc-camino .cc-paso-n { font-size: 22px; }
+.dc-shell .cc-anillo { width: min(100%, 128px); }
+.dc-shell .cc-pct { font-size: 22px; }
+.dc-shell .cc-canales .cc-canal-pct { font-size: 24px; }
+
+/* ---------- Menos recuadros: adentro de un panel, las piezas se separan con aire y una línea, no con cajas ---------- */
+.dc-shell .cc-conteo, .dc-shell .cc-camino .cc-paso, .dc-shell .cc-lectura, .dc-shell .cc-canales .cc-canal,
+.dc-shell #p-cash .pc-hero, .dc-shell #p-cash .pc-prom, .dc-shell .est-caja {
+    border: 0; background: none; box-shadow: none; padding: 0; border-radius: 0;
+}
+.dc-shell .cc-camino .cc-paso + .cc-paso { border-left: 0; }
+.dc-shell .est-caja .est-aura { display: none; }
+.dc-shell .cc-conteos { gap: 28px; }
+.dc-shell .cc-conteo--clic { border-radius: 12px; }
+.dc-shell .cc-conteo .cc-flecha { top: 4px; right: 0; }
+.dc-shell .cc-camino { gap: 28px; padding-top: 24px; border-top: 1px solid var(--border-subtle); border-radius: 0; }
+.dc-shell .cc-lecturas { gap: 28px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .cc-tabla { border-top: 0; padding-top: 4px; }
+.dc-shell .cc-canales { gap: 28px; padding-top: 24px; }
+.dc-shell #p-cash .pc-hero { gap: 18px; }
+.dc-shell #p-cash .pc-proms { gap: 28px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
+.dc-shell #p-cash .tocable:hover { transform: none; box-shadow: none; }
+.dc-shell #p-cash .tocable-flecha { top: 0; right: 0; }

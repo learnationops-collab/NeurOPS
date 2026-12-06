@@ -443,3 +443,7 @@
 ### 06/12/2026 · Dashboard: más aire, menos texto y gráficos más claros (ADR-W378)
 - Show up y Close rate muestran la cuenta bajo el número; Embudo, Cierre y Cash rediseñados; el close rate por canal son tarjetas ([dashboardPulido.css](../../frontend/src/pages/comercial/components/dashboardPulido.css), [CierreComercial.jsx](../../frontend/src/pages/comercial/components/CierreComercial.jsx)).
 - Sin chips «=», aura más viva y entrada en cascada.
+
+### 06/12/2026 · Dashboard: márgenes a los lados, más chico y menos recuadros (sigue a ADR-W378)
+- El tablero embebido en el Workspace deja margen a izquierda y derecha y no pasa de 1320 px; cifras, barras y anillos un punto más chicos.
+- Dentro de Cierre, Cash y Destino de las agendas las piezas ya no van en cajas: se separan con aire y una línea ([dashboardPulido.css](../../frontend/src/pages/comercial/components/dashboardPulido.css)).
