@@ -3308,3 +3308,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la isla de fijadas muestra solo lo que la persona fijó, en el orden en que lo fijó. Con pendientes, una herramienta fijada conserva su cuenta y el resaltado; una sin fijar se ve con su cuenta en Herramientas, y el pin siempre se puede poner o sacar. Vale para todas las cuentas.
 - **Qué se pierde:** lo pendiente ya no salta al dock: se ve en el globito de Herramientas.
 - **Consecuencias:** sin cambios de backend ni migraciones.
+
+## ADR-W377 · «Tu día» solo donde se trabaja el mazo, y Chats tapa toda la ventana
+- **Fecha:** 2026-12-06 · **Subsistema:** Workspace del closer (`pages/closer/CloserWorkflowPage.jsx`, `sidebar-v6.css`) y Chats (`ventanas/chats/chats.css`). Ajusta ADR-W217 y ADR-W373.
+- **Contexto:** el riel derecho («Tu día», Hoy, comisión) salía en todas las vistas menos el Reporte: en Mis datos, Mi cartera y Chats achicaba el tablero sin aportar. Chats se abría en un recuadro que dejaba ver la pantalla de abajo entre el chat y el dock y en los bordes.
+- **Decisión:**
+  1. El riel va solo en Confirmar, Reportar, Seguir y Compartidos. En las demás vistas (Mis datos, Mi cartera, Métricas, Abandonos, Auditoría) el contenido usa todo el ancho en una columna.
+  2. Chats cubre toda la ventana con el fondo de la app; el chat va en su marco, arriba del dock, sin que se vea la sección de abajo.
+- **Qué se pierde:** fuera de esas cuatro vistas, el avance del día y la comisión no se ven sin cambiar de sección.
+- **Consecuencias:** solo frontend; vale para todas las cuentas.

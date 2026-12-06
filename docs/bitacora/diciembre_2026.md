@@ -432,3 +432,7 @@
 ### 06/12/2026 · Dock: solo lo que cada uno fijó (ADR-W376)
 - Avisos, Conflictos, Mis reportes, Playbook, Inbox y las secciones con pendientes ya no se fijan solas en el dock ni quedan con candado ([DockFijadas.jsx](../../frontend/src/pages/comercial/components/DockFijadas.jsx), [BotonHerramientas.jsx](../../frontend/src/ventanas/BotonHerramientas.jsx)).
 - Lo pendiente se ve en el globito de Herramientas; si la persona lo fijó, sigue con su cuenta y su resaltado.
+
+### 06/12/2026 · Workspace: «Tu día» solo en el mazo y Chats a pantalla completa (ADR-W377)
+- El riel derecho sale solo en Confirmar, Reportar, Seguir y Compartidos; Mis datos, Mi cartera y las demás usan todo el ancho ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
+- Chats tapa toda la ventana: ya no se ve la sección de abajo entre el chat y el dock ([chats.css](../../frontend/src/ventanas/chats/chats.css)).
