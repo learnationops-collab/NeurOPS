@@ -1597,8 +1597,10 @@ const CloserWorkflowPage = () => {
     // La página scrollea dentro de su propio contenedor, no en la ventana: al cambiar de sección se
     // vuelve arriba ahí, para no caer en la mitad de la otra.
     const paginaRef = useRef(null);
-    // El riel derecho va en todas las vistas menos «Cerrar el día» (ADR-W217); --ws-top es el alto del header.
-    const conRiel = activeView !== 'report';
+    // El área a todo el ancho va en todas las vistas menos «Cerrar el día» (ADR-W217); --ws-top es el alto del header.
+    // El riel derecho («Tu día»), solo en Confirmar, Reportar, Seguir y Compartidos (ADR-W377).
+    const anchoCompleto = activeView !== 'report';
+    const conRiel = activeView === 'inbox' || activeView === 'compartidos';
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
         if (id === seccionDelDock) return;
@@ -1613,8 +1615,8 @@ const CloserWorkflowPage = () => {
 
 
     return (
-        <div ref={paginaRef} className={`h-screen overflow-y-auto bg-v6 text-slate-100 flex flex-col custom-scrollbar${activeView === 'inbox' && (activeStep === 'confirmations' || activeStep === 'calls') ? ' clarity-v6' : ''}${conRiel ? ' ws-pagina' : ''}`}
-            style={{ paddingBottom: conRiel ? 0 : 'calc(132px + env(safe-area-inset-bottom, 0px))' }}>
+        <div ref={paginaRef} className={`h-screen overflow-y-auto bg-v6 text-slate-100 flex flex-col custom-scrollbar${activeView === 'inbox' && (activeStep === 'confirmations' || activeStep === 'calls') ? ' clarity-v6' : ''}${anchoCompleto ? ' ws-pagina' : ''}`}
+            style={{ paddingBottom: anchoCompleto ? 0 : 'calc(132px + env(safe-area-inset-bottom, 0px))' }}>
 
             {/* Header del Espacio de Trabajo Premium v6. Solo la marca y el buscador (pedido del
                 30/09/2026): crear una agenda o un referido, "Quiero procrastinar" y la sesión
@@ -1813,7 +1815,7 @@ const CloserWorkflowPage = () => {
             {/* Área de Trabajo Principal */}
             {/* Con el sidebar a la derecha (25/11/2026) el contenido va a la izquierda; en «Cerrar el día» no
                 hay sidebar. */}
-            <div className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${conRiel ? ' ws-area' : ''}`}>
+            <div className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${anchoCompleto ? ` ws-area${conRiel ? '' : ' ws-area--sin-riel'}` : ''}`}>
                 
                 {/* SIGUIENTE · CONFIRMACIÓN (o TU DÍA) · COMISIÓN: desde el 25/11/2026 un sidebar chico a la
                     derecha, pegado al scrollear, con menos texto y más movimiento (pedido de Mario). Antes,
@@ -1823,7 +1825,7 @@ const CloserWorkflowPage = () => {
                     media pantalla. En `.pareja` para que, si no entran las tres, se apilen las tres
                     y nunca quede una sola abajo. En «Cerrar el día» no van (pedido del 28/10/2026):
                     esa vista ya trae su propio resumen del día. */}
-                {activeView !== 'report' && (() => {
+                {conRiel && (() => {
                     // "Tu día" tiene que reflejar el trabajo real de HOY en las 3 pestañas, no solo lo
                     // que trajo la pestaña activa (`agendas` es la lista de una sola pestaña, y para
                     // "Confirmar"/"Reportar" solo incluye lo PENDIENTE por diseño del backend — nunca

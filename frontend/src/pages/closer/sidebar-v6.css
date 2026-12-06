@@ -12,6 +12,8 @@
   background:linear-gradient(to left,rgba(255,255,255,.022) calc(var(--ws-rail) - 1px),rgba(255,255,255,.07) calc(var(--ws-rail) - 1px) var(--ws-rail),transparent var(--ws-rail));
   max-width:none;margin:0;padding:0;min-height:calc(100dvh - var(--ws-top,64px))}
 .ws-area > *{grid-column:1;min-width:0}
+/* Mis datos, Mi cartera y las demás sin «Tu día» (ADR-W377): una sola columna a todo el ancho, sin la franja del riel. */
+.ws-area.ws-area--sin-riel{grid-template-columns:minmax(0,1fr);background:none}
 /* El contenido: sin margen arriba (la barra de Confirmar va pegada al header) y con lugar abajo para el dock.
    Las capas de Novedades se montan acá pero son fijas: con este relleno la barra «Probando» medía 172 px. */
 .ws-area > :not(.ws-side):not(.dc-shell):not(.nv-portada):not(.nv-rec):not(.nv-probando){padding:0 var(--ws-pad) calc(var(--ws-dock) + 20px + env(safe-area-inset-bottom,0px))}
