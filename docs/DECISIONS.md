@@ -3301,3 +3301,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   4. El Pedido a los devs suma «¿Cuándo está listo?» y la importancia.
 - **Qué se pierde:** quien pide ya no fija la duración ni el arquetipo; sin «cuándo está lista» no se manda.
 - **Consecuencias:** el proxy no cambia (pasa el cuerpo); sin migraciones.
+
+## ADR-W376 · En el dock va solo lo que cada uno fijó
+- **Fecha:** 2026-12-06 · **Subsistema:** dock (`pages/comercial/components/DockFijadas.jsx`, `sesion/fijadas.js`, `ventanas/BotonHerramientas.jsx`, `comercial.css`). Deja sin efecto la fijación forzada de ADR-W242 y el punto 3 de ADR-W256.
+- **Contexto:** Avisos, Conflictos, Mis reportes, Playbook, Inbox y las secciones ocultas con pendientes se fijaban solas a la izquierda del dock y su pin pasaba a candado. El dock se llenaba de cosas que nadie eligió.
+- **Decisión:** la isla de fijadas muestra solo lo que la persona fijó, en el orden en que lo fijó. Con pendientes, una herramienta fijada conserva su cuenta y el resaltado; una sin fijar se ve con su cuenta en Herramientas, y el pin siempre se puede poner o sacar. Vale para todas las cuentas.
+- **Qué se pierde:** lo pendiente ya no salta al dock: se ve en el globito de Herramientas.
+- **Consecuencias:** sin cambios de backend ni migraciones.

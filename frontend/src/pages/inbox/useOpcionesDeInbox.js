@@ -8,8 +8,8 @@ const ROLES = ['setter', 'triage'];
 const CADA = 60000;
 
 /**
- * «Inbox» en el menú de sesión (ADR-W242): las conversaciones asignadas que esperan respuesta. Con alguna,
- * queda fijado en el dock hasta resolverse (`tienePendientes`, sesion/fijadas.js).
+ * «Inbox» en el menú de sesión (ADR-W242): las conversaciones asignadas que esperan respuesta. Va al dock
+ * solo si la persona lo fija (ADR-W376).
  */
 export default function useOpcionesDeInbox() {
     const { user } = useAuth() || {};

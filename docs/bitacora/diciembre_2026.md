@@ -428,3 +428,7 @@
 - Pedirle una tarea a otro pide qué, cuándo está lista, para qué, qué tan importante, para cuándo y qué devuelve; cuánto lleva y si es Quick o Project lo pone quien la hace ([Definir.jsx](../../frontend/src/ventanas/herramientas/leadership/Definir.jsx)).
 - Para uno mismo ya no viene Quick elegido: lo sugieren los minutos.
 - El Pedido a los devs suma «¿Cuándo está listo?» y la importancia.
+
+### 06/12/2026 · Dock: solo lo que cada uno fijó (ADR-W376)
+- Avisos, Conflictos, Mis reportes, Playbook, Inbox y las secciones con pendientes ya no se fijan solas en el dock ni quedan con candado ([DockFijadas.jsx](../../frontend/src/pages/comercial/components/DockFijadas.jsx), [BotonHerramientas.jsx](../../frontend/src/ventanas/BotonHerramientas.jsx)).
+- Lo pendiente se ve en el globito de Herramientas; si la persona lo fijó, sigue con su cuenta y su resaltado.

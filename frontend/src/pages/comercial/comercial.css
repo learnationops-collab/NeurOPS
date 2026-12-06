@@ -668,7 +668,6 @@
 .dc-shell .dock-fijada--pendiente .dock-sesion-aviso{background:var(--tono, var(--brand-secondary));color:#0d1030}
 @keyframes dockAura{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.dc-shell .dock-fijada--pendiente::before{animation:none}}
-.dc-shell .menu-fijar--candado{opacity:1;color:var(--error, #c8433a);cursor:default}
 /* Las ventanas abiertas (ventanas/IslaVentanas.jsx): la que está a la vista lleva una rayita abajo. */
 .dc-shell .dock-ventana--abierta{color:var(--text-on-surface)}
 .dc-shell .dock-ventana--abierta::after{content:'';position:absolute;left:30%;right:30%;bottom:4px;height:3px;border-radius:2px;background:var(--brand-secondary)}

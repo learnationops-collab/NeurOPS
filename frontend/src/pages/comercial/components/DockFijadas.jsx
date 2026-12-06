@@ -16,10 +16,8 @@ const fichaDe = (op) => { const f = conFicha(op); return { tip: f.desc ? `${op.l
 const DockFijadas = ({ usuario, opciones, onElegir, sep = 'despues', tope = null, onMas = null }) => {
     const { fijadas } = useFijadas(usuario);
     const porId = new Map(opciones.map((op) => [op.id, op]));
-    // Lo que tiene pendientes va primero aunque no esté fijado, hasta resolverse (ADR-W242).
-    const pendientes = opciones.filter(tienePendientes);
-    const todas = [...pendientes, ...fijadas.filter((id) => !pendientes.some((p) => p.id === id))
-        .map((id) => porId.get(id)).filter(Boolean)];
+    // Solo lo que la persona fijó (ADR-W376): nada entra solo por tener pendientes.
+    const todas = fijadas.map((id) => porId.get(id)).filter(Boolean);
     if (!todas.length) return null;
     const visibles = tope ? todas.slice(0, tope) : todas;
     const resto = todas.length - visibles.length;
