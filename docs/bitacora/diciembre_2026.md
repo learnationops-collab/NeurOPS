@@ -447,3 +447,7 @@
 ### 06/12/2026 · Dashboard: márgenes a los lados, más chico y menos recuadros (sigue a ADR-W378)
 - El tablero embebido en el Workspace deja margen a izquierda y derecha y no pasa de 1320 px; cifras, barras y anillos un punto más chicos.
 - Dentro de Cierre, Cash y Destino de las agendas las piezas ya no van en cajas: se separan con aire y una línea ([dashboardPulido.css](../../frontend/src/pages/comercial/components/dashboardPulido.css)).
+
+### 06/12/2026 · Dashboard: «Por país» abre las agendas del país y el dock ya no tapa el final
+- Tocar un país en «Por país» abre sus agendas en Revisar, con el lead que agendó ([PanelPaises.jsx](../../frontend/src/pages/comercial/components/PanelPaises.jsx)); filtrar todo el tablero sigue en el filtro País de arriba.
+- El tablero embebido deja abajo el alto del dock: la última tarjeta se puede leer entera.
