@@ -52,7 +52,7 @@ const PASOS = [
     },
     {
         id: 'herramientas', target: boton(/^Herramientas/),
-        mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Mis datos', 'Mi cartera'],
+        mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Dashboard', 'Mi cartera'],
             nota: 'Salieron del dock: ahora están en Herramientas.' },
         titulo: 'Un dock más corto',
         texto: 'En el dock quedan Confirmar, Reportar, Seguir y Reporte. Lo demás está en Herramientas, y solo con lo que es tuyo.',

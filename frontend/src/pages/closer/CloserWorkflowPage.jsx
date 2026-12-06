@@ -1550,7 +1550,7 @@ const CloserWorkflowPage = () => {
             { id: 'abandonos', label: 'Abandonos', Icono: UserX, ocultaDeFabrica: true, pendientes: abandonosPorContactar,
                 titulo: abandonosPorContactar ? `${abandonosPorContactar} por contactar` : undefined },
             { id: 'metricas', label: 'Métricas', Icono: Filter, ocultaDeFabrica: true },
-            { id: 'dashboard', label: 'Mis datos', Icono: BarChart3, ocultaDeFabrica: true },
+            { id: 'dashboard', label: 'Dashboard', Icono: BarChart3, ocultaDeFabrica: true },
             { id: 'cartera', label: 'Mi cartera', Icono: Briefcase, ocultaDeFabrica: true },
         ] : []),
     ];
@@ -1558,7 +1558,7 @@ const CloserWorkflowPage = () => {
     // a las 10:00 del día siguiente.
     seccionesDelDock.push({ id: 'report', label: 'Reporte', Icono: ClipboardList, marcas: marcasDelReporte });
     if (!esTriage) seccionesDelDock.push(
-        { id: 'dashboard', label: 'Mis datos', Icono: BarChart3 },
+        { id: 'dashboard', label: 'Dashboard', Icono: BarChart3 },
         { id: 'cartera', label: 'Mi cartera', Icono: Briefcase },
         // Temporal: solo mientras Operaciones la tenga activada (GET /closer/leads-audit/status).
         ...(auditEnabled ? [{ id: 'auditoria', label: 'Auditoría', Icono: FileSearch }] : []),

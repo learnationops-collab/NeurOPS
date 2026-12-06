@@ -755,7 +755,7 @@ const PublicSetterStatsPage = ({ embebido = false }) => {
                                                             <StatTooltip
                                                                 label="Agendas reportadas"
                                                                 value={stats.totals.funnel_agenda}
-                                                                calculation="Suma de las agendas cargadas en los reportes diarios del periodo. Las generadas son las de Mis datos."
+                                                                calculation="Suma de las agendas cargadas en los reportes diarios del periodo. Las generadas son las de Dashboard."
                                                             >
                                                                 {stats.totals.funnel_agenda}
                                                             </StatTooltip>
@@ -766,7 +766,7 @@ const PublicSetterStatsPage = ({ embebido = false }) => {
                                                             </span>
                                                             {stats.generadas != null && filters.agg_type === 'sum' && (
                                                                 <span className="px-2 py-0.5 rounded-full text-xs font-black text-emerald-400 bg-emerald-500/10 border border-emerald-500/30"
-                                                                    title="Agendas generadas en Mis datos, mismo período">
+                                                                    title="Agendas generadas en Dashboard, mismo período">
                                                                     {stats.generadas} {stats.generadas === 1 ? 'generada' : 'generadas'}
                                                                 </span>
                                                             )}

@@ -663,7 +663,7 @@ const ConversationalStatsTab = () => {
                   <StatTooltip
                     label="Agendas atribuidas"
                     value={fmt(kpis.total_agendas)}
-                    calculation="Agendas del equipo de leads que recibieron un mensaje en el periodo, atribuidas al último. Tus agendas generadas están en Mis datos."
+                    calculation="Agendas del equipo de leads que recibieron un mensaje en el periodo, atribuidas al último. Tus agendas generadas están en Dashboard."
                   >
                     {fmt(kpis.total_agendas)}
                   </StatTooltip>

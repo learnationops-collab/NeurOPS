@@ -81,7 +81,7 @@ const SECCIONES = [
     { id: 'reporte', label: 'Reporte', Icono: ClipboardList, sub: 'Así cerraste el día.' },
     // El Analizar del dashboard comercial, el mismo tablero de setters que ve la dirección, con sus
     // pestañas Dashboard · Comparativas · Variabilidad (las dibuja el dashboard, no el encabezado).
-    { id: 'datos', label: 'Mis datos', Icono: BarChart3, sub: 'Así vienen tus números.' },
+    { id: 'datos', label: 'Dashboard', Icono: BarChart3, sub: 'Así vienen tus números.' },
     // Una pestaña por tabla, y la tabla la elige la pestaña (`tablaFija`): su Ventas no es una de las
     // tablas de setters de la dirección, así que la `t` de la URL sola no la podía abrir.
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, sub: 'Tus agendas, tus ventas y tus leads.',

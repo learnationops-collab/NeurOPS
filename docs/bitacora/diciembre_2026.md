@@ -436,3 +436,6 @@
 ### 06/12/2026 · Workspace: «Tu día» solo en el mazo y Chats a pantalla completa (ADR-W377)
 - El riel derecho sale solo en Confirmar, Reportar, Seguir y Compartidos; Mis datos, Mi cartera y las demás usan todo el ancho ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
 - Chats tapa toda la ventana: ya no se ve la sección de abajo entre el chat y el dock ([chats.css](../../frontend/src/ventanas/chats/chats.css)).
+
+### 06/12/2026 · «Mis datos» pasa a llamarse «Dashboard»
+- La sección del dock del closer, del triage y del setter se llama Dashboard; los textos que la nombraban también.

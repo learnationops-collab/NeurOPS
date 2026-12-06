@@ -197,7 +197,7 @@ const Historial = ({ setterId }) => {
                     <span className="rd-k">Agendas reportadas</span>
                     <Numero valor={reportes ? totales.agendas : null} />
                     {generadas !== null && (
-                        <span className="rd-chip" style={{ '--c': 'var(--success)' }} title="Agendas generadas en Mis datos, mismo período">
+                        <span className="rd-chip" style={{ '--c': 'var(--success)' }} title="Agendas generadas en Dashboard, mismo período">
                             <b>{fmtInt(generadas)}</b> {generadas === 1 ? 'generada' : 'generadas'}
                         </span>
                     )}
