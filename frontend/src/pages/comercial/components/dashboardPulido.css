@@ -1,0 +1,148 @@
+/* Pulido del tablero (ADR-W378): menos texto, tarjetas que llenan su alto, títulos en una línea y entrada en cascada.
+   Va después de los estilos de cada panel y solo ajusta: no cambia qué se muestra ni de dónde sale. */
+
+/* ---------- Entrada en cascada ---------- */
+@keyframes dpSube { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.dc-shell .vista > .grid > *, .dc-shell .vista > .grid-2 > *, .dc-shell .vista > .panel {
+    animation: dpSube .55s both cubic-bezier(.2, .8, .2, 1);
+}
+.dc-shell .vista > .grid > :nth-child(2) { animation-delay: 60ms; }
+.dc-shell .vista > .grid > :nth-child(3) { animation-delay: 120ms; }
+.dc-shell .vista > .grid > :nth-child(4) { animation-delay: 180ms; }
+.dc-shell .vista > .grid-2 > * { animation-delay: 220ms; }
+.dc-shell .vista > .grid-2 > :nth-child(2) { animation-delay: 300ms; }
+.dc-shell .vista > .grid-2 ~ .grid-2 > *, .dc-shell .vista > .grid-2 ~ .panel { animation-delay: 380ms; }
+
+/* ---------- Comparado: «antes $28,050 ▲ 29%» en una línea, sin caja ---------- */
+.dc-shell .cmp { display: inline-flex; align-items: center; gap: 8px; margin-top: 2px; padding: 0; border: 0; background: none; }
+.dc-shell .cmp > .cmp-rot { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.dc-shell .cmp > .cmp-fila { display: inline-flex; grid-template-columns: none; align-items: center; gap: 8px; padding: 0; border: 0; }
+.dc-shell .cmp > .cmp-fila > .cmp-n { display: inline; font-size: 13px; font-weight: 800; }
+.dc-shell .cmp > .cmp-fila > .cmp-d { font-size: 11px; padding: 1px 8px; }
+
+/* ---------- Cash: la cifra arriba y los días a todo el ancho; la tarjeta llena el alto del panel ---------- */
+.dc-shell #p-cash { display: flex; flex-direction: column; }
+.dc-shell #p-cash .pc-hero { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(96px, 1fr); gap: 16px; padding: 18px; align-items: stretch; }
+.dc-shell #p-cash .pc-hero-n { font-size: clamp(40px, 4.4vw, 56px); }
+.dc-shell #p-cash .pc-dias { height: auto; min-height: 96px; gap: 4px; align-self: stretch; }
+.dc-shell #p-cash .pc-dias i { border-radius: 6px 6px 2px 2px; }
+.dc-shell #p-cash .pc-dias i:hover { filter: brightness(1.35); }
+.dc-shell #p-cash .pc-prom { padding: 18px; gap: 8px; align-content: start; }
+
+/* ---------- Embudo: el nombre y su número en una línea, las filas reparten el alto ---------- */
+.dc-shell .dc-funnel--barras { display: flex; flex-direction: column; }
+.dc-shell .dc-funnel--barras .dc-funnel-paso { flex: 1 1 0; display: grid; align-content: center; max-height: 92px; }
+.dc-shell .dc-funnel--barras .dc-funnel-row { grid-template-columns: 168px 1fr 64px; gap: 14px; padding: 5px 0; }
+.dc-shell .dc-funnel--barras .dc-funnel-cab { row-gap: 5px; }
+.dc-shell .dc-funnel--barras .dc-funnel-label { white-space: nowrap; letter-spacing: .1em; }
+.dc-shell .dc-funnel--barras .dc-funnel-cab { flex-wrap: nowrap; }
+.dc-shell .dc-funnel--barras .dc-funnel-cab:has(.dc-funnel-chip) { flex-wrap: wrap; }
+.dc-shell .dc-funnel--barras .dc-funnel-bar { height: 46px; border-radius: 14px; }
+.dc-shell .dc-funnel--barras .dc-funnel-parte { border-radius: 11px; transition: filter .2s, transform .2s; }
+.dc-shell .dc-funnel--barras button.dc-funnel-parte:hover { transform: translateY(-1px); }
+.dc-shell .dc-funnel--barras .dc-mix { margin-bottom: var(--s4, 18px); }
+@media (max-width: 560px) {
+    .dc-shell .dc-funnel--barras .dc-funnel-row { grid-template-columns: 104px 1fr 56px; gap: 8px; }
+    .dc-shell .dc-funnel--barras .dc-funnel-label { white-space: normal; }
+    .dc-shell .dc-funnel--barras .dc-funnel-cab { flex-wrap: wrap; }
+    .dc-shell .dc-funnel--barras .dc-funnel-bar { height: 40px; }
+}
+
+/* ---------- Cierre: títulos en una línea, anillos a la misma altura, filas de una línea ---------- */
+.dc-shell .cc-lectura { align-content: start; }
+.dc-shell .cc-titulo { white-space: nowrap; letter-spacing: .12em; }
+.dc-shell .cc-lectura-cab { min-height: 20px; }
+.dc-shell .cc-tasa { grid-template-columns: minmax(0, 1fr) auto minmax(52px, auto); column-gap: 10px; min-height: 26px; }
+.dc-shell .cc-tasa > span[role="cell"]:last-child { grid-column: auto; justify-self: end; padding-left: 0; }
+.dc-shell .cc-tabla { gap: 4px; }
+.dc-shell .cc-canales { gap: 12px; padding-top: 16px; }
+.dc-shell .cc-canal-riel { height: 12px; }
+.dc-shell .cc-celda { gap: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .vista > .grid > *, .dc-shell .vista > .grid-2 > *, .dc-shell .vista > .panel { animation: none; }
+    .dc-shell .dc-funnel--barras .dc-funnel-parte { transition: none; }
+}
+
+/* ================= Segunda ronda (06/12/2026): más aire, aura más viva, gráficos que se explican ================= */
+
+/* ---------- Aire ---------- */
+.dc-shell .vista { gap: 28px; }
+.dc-shell .vista > .grid, .dc-shell .vista > .grid-2 { gap: 28px; }
+.dc-shell .vista .panel { padding: 36px; }
+.dc-shell .vista .panel-cab { margin-bottom: 28px; }
+.dc-shell .vista .kpi { padding: 26px; gap: 16px; }
+.dc-shell .vista .kpi-cifra { gap: 10px; }
+.dc-shell .cc { gap: 28px; }
+.dc-shell .cc-conteos { gap: 16px; }
+.dc-shell .cc-conteo { padding: 18px 20px; }
+.dc-shell .cc-lecturas { gap: 16px; }
+.dc-shell .cc-lectura { padding: 22px 20px; gap: 18px; }
+.dc-shell #p-cash .pc-hero { padding: 26px; gap: 22px; }
+.dc-shell #p-cash .pc-prom { padding: 24px; gap: 10px; }
+.dc-shell #p-cash .pc-proms { gap: 16px; margin-top: 16px; }
+.ws-area.ws-area--sin-riel { --ws-pad: clamp(24px, 4vw, 64px); }
+.ws-area.ws-area--sin-riel > :not(.ws-side):not(.dc-shell) > :first-child:not(:has(.cv)) { margin-top: 36px; }
+@media (max-width: 640px) {
+    .dc-shell .vista { gap: 18px; }
+    .dc-shell .vista > .grid, .dc-shell .vista > .grid-2 { gap: 18px; }
+    .dc-shell .vista .panel { padding: 22px 18px; }
+    .dc-shell .vista .kpi { padding: 20px; }
+}
+
+/* ---------- Aura: se mueve más (más rápido y con más recorrido) ---------- */
+@keyframes dpAura1 { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .55; } 30% { transform: translate(110%, 40%) scale(1.45); opacity: .9; } 65% { transform: translate(30%, -40%) scale(.8); opacity: .45; } }
+@keyframes dpAura2 { 0%, 100% { transform: translate(0, 0) scale(1.1); opacity: .5; } 40% { transform: translate(-90%, -50%) scale(1.5); opacity: .85; } 75% { transform: translate(40%, 30%) scale(.8); opacity: .4; } }
+@keyframes dpAura3 { 0%, 100% { transform: translate(0, 0) scale(.95); opacity: .5; } 35% { transform: translate(-70%, 70%) scale(1.4); opacity: .85; } 70% { transform: translate(-130%, 10%) scale(1); opacity: .45; } }
+.dc-shell .vista .humo i:nth-child(1) { animation: dpAura1 11s ease-in-out infinite; }
+.dc-shell .vista .humo i:nth-child(2) { animation: dpAura2 13s ease-in-out infinite; }
+.dc-shell .vista .humo i:nth-child(3) { animation: dpAura3 15s ease-in-out infinite; }
+.dc-shell .vista .humo i:nth-child(4) { animation: dpAura2 17s ease-in-out infinite reverse; }
+
+/* ---------- Tiles: la cuenta de la tasa, con su barra ---------- */
+.dc-shell .kpi-cuenta { display: grid; gap: 8px; margin: 0; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--text-on-surface) 72%, transparent); }
+.dc-shell .kpi-cuenta b { font-weight: 900; color: var(--text-on-surface); }
+.dc-shell .kpi-cuenta-riel { display: block; height: 6px; max-width: 220px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
+.dc-shell .kpi-cuenta-riel i { display: block; height: 100%; width: var(--w); border-radius: 999px; transform-origin: left; animation: dpCrece 1s .35s both cubic-bezier(.2, .8, .2, 1); }
+@keyframes dpCrece { from { transform: scaleX(0); } to { transform: none; } }
+
+/* ---------- Camino: cuatro pasos unidos por su tasa ---------- */
+.dc-shell .cc-camino { border: 0; border-radius: 0; background: none; gap: 12px; overflow: visible; }
+.dc-shell .cc-camino .cc-paso { position: relative; padding: 18px 18px 16px; gap: 10px; border: 1px solid var(--border-subtle); border-radius: 18px;
+    background: color-mix(in srgb, var(--text-on-surface) 4%, transparent); }
+.dc-shell .cc-camino .cc-paso + .cc-paso { border-left: 1px solid var(--border-subtle); }
+.dc-shell .cc-camino .cc-paso-n { font-size: 30px; letter-spacing: -.03em; }
+.dc-shell .cc-paso-salto { position: absolute; top: 14px; right: 12px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 9px 2px 5px;
+    border-radius: 999px; font-size: 12px; font-weight: 900; color: var(--text-on-surface);
+    background: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
+.dc-shell .cc-paso--venta .cc-paso-salto { color: var(--cc-v); background: color-mix(in srgb, var(--cc-v) 18%, transparent); }
+.dc-shell .cc-camino .cc-paso .vsp-d { justify-self: start; }
+
+/* ---------- Canales: una tarjeta por canal ---------- */
+.dc-shell .cc-canales { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; padding-top: 28px; }
+.dc-shell .cc-canales .cc-canal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; padding: 22px 20px; border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+    background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 14%, transparent), transparent 70%); }
+.dc-shell .cc-canal-cifra { display: flex; align-items: center; gap: 10px; }
+.dc-shell .cc-canales .cc-canal-pct { font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: -.03em; text-align: left; color: var(--c); }
+.dc-shell .cc-canales .cc-canal-riel { display: flex; height: 12px; }
+.dc-shell .cc-canal-cuenta { font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--text-on-surface) 72%, transparent); }
+.dc-shell .cc-canal-cuenta b { font-weight: 900; color: var(--text-on-surface); }
+.dc-shell .cc-canal-extras { display: flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .cc-canal-extra { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+    background: color-mix(in srgb, var(--text-on-surface) 7%, transparent); }
+.dc-shell .cc-canal-extra b { font-weight: 900; color: var(--text-on-surface); }
+.dc-shell .cc-canal-extra.cc-canal-con b { color: var(--cc-s); }
+
+@media (prefers-reduced-motion: reduce) { .dc-shell .kpi-cuenta-riel i { animation: none; } }
+
+/* Ajustes de la segunda ronda: el salto al lado del número, filas de tasa con aire y los días apoyados abajo. */
+.dc-shell .cc-camino .cc-paso { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; }
+.dc-shell .cc-camino .cc-paso > * { grid-column: 1 / -1; }
+.dc-shell .cc-camino .cc-paso > .cc-paso-n { grid-column: 1; }
+.dc-shell .cc-camino .cc-paso > .cc-paso-salto { grid-column: 2; position: static; justify-self: start; }
+.dc-shell .cc-lectura { padding: 22px 16px; }
+.dc-shell .cc-tasa { column-gap: 8px; }
+.dc-shell .cc-tasa-rot { gap: 6px; font-size: 11px; }
+.dc-shell .cc-tasa-n { font-size: 14px; }
+.dc-shell #p-cash .pc-dias { max-height: 340px; align-self: end; height: 100%; }

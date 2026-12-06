@@ -28,7 +28,7 @@ import './reparto-estados.css';
 export const GRUPOS = [
     { key: 'show_up', label: 'Se presentó', tone: 'success', base: true, fijo: true },
     { key: 'no_show', label: 'No show', tone: 'error', base: true, fijo: true },
-    { key: 'canceladas', label: 'Canceló', tone: 'brand-primary', base: true, fijo: true },
+    { key: 'canceladas', label: 'Canceló', tone: 'idle', base: true, fijo: true },
     { key: 'reprogramadas', label: 'Reprogramó', tone: 'info', base: true, fijo: true },
     { key: 'sin_reporte', label: 'Sin reportar', tone: 'warning', base: true },
     { key: 'por_ocurrir', label: 'Aún no ocurren', tone: 'idle' },

@@ -20,6 +20,7 @@ import { DESTINOS_CLOSER as D, DESTINO_PROCEDENCIAS_TOTAL, PASOS_CLOSER, destino
 // El tile, la barra gruesa y el panel los comparte el tablero de setters (10/10/2026).
 import { Panel, PanelCab, Riel, Tabs, Tile, Vacio, bajarA, tasa, v } from './PiezasAnalizar';
 import DashboardSetters, { VISTAS_CANAL } from './DashboardSetters';
+import './dashboardPulido.css';
 
 /**
  * Analizar → Dashboard.
@@ -577,7 +578,8 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
                     + 'Las que todavía no llegan no cuentan.'}
                 antes={previo ? { actual: bloque.show_up, previo: previo.show_up, texto: fmt.pct(previo.show_up), vs: vsLabel } : null}
                 humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                cuenta={{ a: String(bloque.asistieron), b: fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas') }}
+                cuenta={{ a: String(bloque.asistieron), b: fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas'),
+                    pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas')}` }}
                 ver={abrir(irA, D.show_up)} baja="p-estados" />
             {/* Los dos tiles de tasa llevan al NUMERADOR de su tasa, que es lo que se viene a
                 buscar. La contradiccion que esto genera —arriba la tasa del tile, abajo la misma
@@ -593,7 +595,8 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
                 antes={previo ? { actual: bloque.close_rate_real, previo: previo.close_rate_real,
                     texto: fmt.pct(previo.close_rate_real), vs: vsLabel } : null}
                 humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
-                cuenta={bloque.cierres?.reales ? { a: String(bloque.cierres.reales.cierres), b: `${bloque.cierres.reales.base} oportunidades` } : null}
+                cuenta={bloque.cierres?.reales ? { a: String(bloque.cierres.reales.cierres), b: `${bloque.cierres.reales.base} oportunidades`,
+                    pct: bloque.close_rate_real, frase: `${bloque.cierres.reales.cierres === 1 ? 'cierre' : 'cierres'} de ${fmt.plural(bloque.cierres.reales.base, 'llamada', 'llamadas')}` } : null}
                 sub={bloque.cierres?.reales?.anteriores ? `${fmt.plural(bloque.cierres.reales.anteriores, 'de llamada anterior', 'de llamadas anteriores')}` : undefined}
                 ver={abrir(irA, D.close_rate_real)} baja="p-cierre" />
             {/* Cash y ticket van en neto, con el bruto debajo (14/11/2026, ADR-W142): lo mismo que ve el

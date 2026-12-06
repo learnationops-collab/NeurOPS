@@ -16,7 +16,8 @@ export const cambioRelativo = (actual, previo) => {
 /** El chip del cambio: flecha y %, verde si mejoró y rojo si empeoró. */
 export const Delta = ({ actual, previo, mejorBaja = false }) => {
     const c = cambioRelativo(actual, previo);
-    if (!c) return <small className="vsp-d vsp-d--igual num">=</small>;
+    // Sin cambio no se dibuja nada (ADR-W378): el «=» suelto era ruido.
+    if (!c) return null;
     const bueno = c.sube !== mejorBaja;
     const Icono = c.sube ? ArrowUpRight : ArrowDownRight;
     return (

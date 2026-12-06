@@ -121,7 +121,7 @@ const Embudo = ({ pasos, sinCuello = false, sinFinal = false, canales = null, ch
                 const anchoSig = i < pasos.length - 1 ? (montado ? ancho(pasos[i + 1].n) : 0) : null;
                 const estiloCuello = i === cuello ? { color: 'var(--error)' } : undefined;
                 return (
-                    <div key={p.paso}>
+                    <div key={p.paso} className="dc-funnel-paso">
                         <div className="dc-funnel-row">
                             <span className="dc-funnel-cab" style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                                 {p.ir ? (
@@ -203,7 +203,7 @@ const Embudo = ({ pasos, sinCuello = false, sinFinal = false, canales = null, ch
                 );
             })}
             {children}
-            <div className="leyenda" style={{ justifyContent: 'space-between' }}>
+            {!sinFinal && <div className="leyenda" style={{ justifyContent: 'space-between' }}>
                 <span className="t-cap mut num">
                     de {primero} {pasos[0]?.paso.toLowerCase()} a {pasos[pasos.length - 1]?.n} {pasos[pasos.length - 1]?.paso.toLowerCase()}
                 </span>
@@ -216,7 +216,7 @@ const Embudo = ({ pasos, sinCuello = false, sinFinal = false, canales = null, ch
                 ) : (
                     <span className="t-cap num">{final}% final</span>
                 )}
-            </div>
+            </div>}
         </div>
     );
 };

@@ -3317,3 +3317,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   2. Chats cubre toda la ventana con el fondo de la app; el chat va en su marco, arriba del dock, sin que se vea la sección de abajo.
 - **Qué se pierde:** fuera de esas cuatro vistas, el avance del día y la comisión no se ven sin cambiar de sección.
 - **Consecuencias:** solo frontend; vale para todas las cuentas.
+
+## ADR-W378 · Dashboard comercial: más aire, menos texto y gráficos que se explican
+- **Fecha:** 2026-12-06 · **Subsistema:** Analizar del tablero comercial (`components/dashboardPulido.css`, `Analizar.jsx`, `PiezasAnalizar.jsx`, `CierreComercial.jsx`, `Embudo.jsx`, `VsPrevio.jsx`, `RepartoEstados.jsx`). Pedido de Mario, revisado sobre una vista previa con datos de ejemplo. Ajusta ADR-W186.
+- **Contexto:** el tablero tenía tarjetas con huecos, títulos partidos en dos líneas, chips «=» sueltos, cajas «Período anterior» y tablas (Ahora/Antes, close rate por canal) donde alcanzaba un gráfico. En Show up y Close rate no se veía de cuántas llamadas salía la tasa.
+- **Decisión:**
+  1. **Aire:** más relleno en paneles y tiles, más separación entre tarjetas y más margen lateral en el Workspace sin riel.
+  2. **Tiles de tasa:** debajo del número, la cuenta escrita con su barra («41 se presentaron de 58 agendas», «13 cierres de 41 llamadas»).
+  3. **Embudo:** nombre y número en una línea, barras más altas que reparten el alto, sin la frase del pie cuando no hay «final».
+  4. **Cierre:** el camino son cuatro tarjetas con la tasa del salto al lado del número; bajo cada anillo quedan la tasa y su cambio (sin columnas Ahora/Antes); el close rate por canal pasa de tabla a una tarjeta por canal (tasa por llamada, barra, «8 ventas de 30 llamadas» y las otras lecturas como pastillas).
+  5. **Cash:** la cifra arriba y los días a todo el ancho llenando el alto; «Período anterior» es una línea («antes $28,050 ▲ 29%»).
+  6. Sin cambio no se dibuja el chip «=». «Canceló» pasa a gris (en azul marino no se leía). Las tarjetas entran en cascada y el aura se mueve más rápido y con más recorrido.
+- **Qué se pierde:** a la vista ya no están el valor de antes ni las fracciones de cada tasa del Cierre y de los canales: quedan en el title (al pasar el mouse). El cambio le llega también al tablero de la dirección y al de setters (comparten las piezas).
+- **Consecuencias:** solo frontend. Los tests que esperaban el «=» o las columnas Ahora/Antes quedan por actualizar.

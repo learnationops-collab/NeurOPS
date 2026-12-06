@@ -439,3 +439,7 @@
 
 ### 06/12/2026 · «Mis datos» pasa a llamarse «Dashboard»
 - La sección del dock del closer, del triage y del setter se llama Dashboard; los textos que la nombraban también.
+
+### 06/12/2026 · Dashboard: más aire, menos texto y gráficos más claros (ADR-W378)
+- Show up y Close rate muestran la cuenta bajo el número; Embudo, Cierre y Cash rediseñados; el close rate por canal son tarjetas ([dashboardPulido.css](../../frontend/src/pages/comercial/components/dashboardPulido.css), [CierreComercial.jsx](../../frontend/src/pages/comercial/components/CierreComercial.jsx)).
+- Sin chips «=», aura más viva y entrada en cascada.

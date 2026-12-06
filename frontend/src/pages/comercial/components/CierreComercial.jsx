@@ -49,17 +49,11 @@ const FilaTasa = ({ rotulo, tono, num, den, previoNum, previoDen, vs }) => {
     const antes = previoDen != null ? tasa(previoNum, previoDen) : null;
     return (
         <div className="cc-tasa" role="row"
-            title={`${rotulo}: ${num} de ${den}${previoDen != null ? ` · ${vs || 'Período comparado'}: ${previoNum} de ${previoDen}` : ''}`}>
+            title={`${rotulo}: ${num} de ${den}${previoDen != null ? ` · ${vs || 'Período comparado'}: ${pctTexto(antes)} (${previoNum} de ${previoDen})` : ''}`}>
             <span className="cc-tasa-rot" role="rowheader"><i className={`cc-punto cc-punto--${tono}`} />{rotulo}</span>
             <b className={`cc-tasa-n cc-tasa-n--${tono} num`} role="cell">{pctTexto(ahora)}</b>
-            {previoDen != null ? (
-                <>
-                    <span className="cc-tasa-antes num" role="cell">
-                        {pctTexto(antes)}<small>{previoNum}/{previoDen}</small>
-                    </span>
-                    <span role="cell"><Delta actual={ahora} previo={antes} /></span>
-                </>
-            ) : <><span role="cell" /><span role="cell" /></>}
+            {/* La de antes y su cuenta van en el title (ADR-W378): a la vista, la tasa y cuánto cambió. */}
+            <span role="cell">{previoDen != null && <Delta actual={ahora} previo={antes} />}</span>
         </div>
     );
 };
@@ -82,12 +76,6 @@ const Lectura = ({ titulo, ayuda, ventas, senas, den, unidad, destino, irA, prev
                 <small className="cc-frac" title={`${ventas} ventas de ${den} ${unidad}`}>{ventas}/{den}</small>
             </Anillo>
             <div className="cc-tabla" role="table" aria-label={`${titulo}: ahora y antes`}>
-                {hayPrevio && (
-                    <div className="cc-tasa cc-tasa--cab" role="row">
-                        <span role="columnheader" /><small role="columnheader">Ahora</small>
-                        <small role="columnheader">Antes</small><span role="columnheader" />
-                    </div>
-                )}
                 <FilaTasa rotulo="Ventas" tono="ventas" num={ventas} den={den} vs={vs}
                     previoNum={previo?.ventas} previoDen={hayPrevio ? previo.den : null} />
                 <FilaTasa rotulo="+ Señas" tono="senas" num={ventas + senas} den={den} vs={vs}
@@ -122,10 +110,12 @@ const PasoCamino = ({ rotulo, n, celda, previo, vs, titulo, clase = '' }) => (
         <b className="cc-paso-n num">{n}</b>
         {celda && (
             <>
+                {/* La tasa contra el paso anterior, como flecha entre los dos (ADR-W378); la cuenta va en el title. */}
+                <span className="cc-paso-salto num" title={`${celda.num} de ${celda.den}${previo ? ` · ${vs || 'antes'}: ${pctTexto(previo.pct)}` : ''}`}>
+                    <ChevronRight size={12} aria-hidden="true" />{pctTexto(celda.pct)}
+                </span>
                 <span className="cc-pres-riel" aria-hidden="true"><i style={{ '--w': `${celda.pct || 0}%` }} /></span>
-                <span className="cc-paso-pct"><b className="num">{pctTexto(celda.pct)}</b><small className="num">{celda.num}/{celda.den}</small></span>
-                <VsPrevio actual={celda.pct} previo={previo?.pct} texto={pctTexto(previo?.pct)} vs={vs}
-                    detalle={previo ? `${previo.num}/${previo.den}` : null} className="cc-pres-vs" />
+                {previo && <Delta actual={celda.pct} previo={previo.pct} />}
             </>
         )}
     </div>
@@ -163,17 +153,8 @@ const AvisoSinResultado = ({ datos, onVer }) => (datos?.n ? (
     </div>
 ) : null);
 
-/** Una celda de la tabla por canal: la tasa y, debajo, la de antes con su cambio. */
-const CeldaCanal = ({ ahora, antes, clase, titulo }) => (
-    <span className="cc-celda" role="cell" title={titulo}>
-        <b className={`num ${clase}`}>{pctTexto(ahora)}</b>
-        {antes != null && (
-            <small className="cc-celda-antes num">{pctTexto(antes)} <Delta actual={ahora} previo={antes} /></small>
-        )}
-    </span>
-);
-
-/** Close rate por canal: barra de ventas + señas sobre las que asistieron de ese canal. */
+/** Close rate de un canal (ADR-W378): una tarjeta con la tasa por llamada, su barra (ventas y señas sobre las que
+ * asistieron) y la cuenta escrita. Las otras lecturas (por agenda, por presentación, con señas) van como pastillas. */
 const FilaCanal = ({ canal, d, p }) => {
     const ancho = (x) => `${d.asistieron ? (x / d.asistieron) * 100 : 0}%`;
     const de = (x, k) => {
@@ -182,28 +163,34 @@ const FilaCanal = ({ canal, d, p }) => {
         if (k === 'agenda') return x.agendas == null ? undefined : tasa(x.ventas, x.agendas);
         return tasa(x.ventas + (k === 'con' ? x.senas : 0), x.asistieron);
     };
-    const celdas = [
-        { k: 'agenda', clase: 'cc-canal-v2', t: 'Close rate por agenda' },
-        { k: 'solo', clase: 'cc-canal-pct', t: 'Close rate por llamada' },
-        { k: 'pres', clase: 'cc-canal-v2', t: 'Close rate por presentación' },
-        { k: 'con', clase: 'cc-canal-v2 cc-canal-con', t: 'Ventas + señas, por llamada' },
-    ];
+    const extras = [
+        { k: 'agenda', t: 'por agenda' },
+        { k: 'pres', t: 'por presentación' },
+        { k: 'con', t: 'con señas', clase: 'cc-canal-con' },
+    ].filter(c => de(d, c.k) != null);
     return (
-        <div className="cc-canal" role="row" style={{ '--c': canal.color }}>
-            <span className="cc-canal-nombre" role="rowheader"
-                title={`${canal.nombre}: ${d.ventas} ventas y ${d.senas} señas de ${d.asistieron} llamadas con show up`
-                    + ` (${d.presentaciones} presentaciones, ${d.agendas ?? '—'} agendas)`
-                    + (d.asistieron < 10 ? '. Con menos de 10 llamadas, una venta mueve mucho el porcentaje.' : '')}>
-                <i className="cc-punto" style={{ background: canal.color }} />{canal.nombre}
+        <div className="cc-canal" role="group" aria-label={canal.nombre} style={{ '--c': canal.color }}
+            title={`${canal.nombre}: ${d.ventas} ventas y ${d.senas} señas de ${d.asistieron} llamadas con show up`
+                + ` (${d.presentaciones} presentaciones, ${d.agendas ?? '—'} agendas)`
+                + (d.asistieron < 10 ? '. Con menos de 10 llamadas, una venta mueve mucho el porcentaje.' : '')}>
+            <span className="cc-canal-nombre"><i className="cc-punto" style={{ background: canal.color }} />{canal.nombre}</span>
+            <span className="cc-canal-cifra">
+                <b className="cc-canal-pct num">{pctTexto(de(d, 'solo'))}</b>
+                {p && <Delta actual={de(d, 'solo')} previo={de(p, 'solo')} />}
             </span>
             <span className="cc-canal-riel" aria-hidden="true">
                 <i className="cc-canal-v" style={{ '--w': ancho(d.ventas) }} />
                 <i className="cc-canal-s" style={{ '--w': ancho(d.senas) }} />
             </span>
-            {celdas.map(c => (
-                <CeldaCanal key={c.k} clase={c.clase} ahora={de(d, c.k)} antes={p ? de(p, c.k) : undefined}
-                    titulo={p ? `${c.t}: ${pctTexto(de(d, c.k))} · antes ${pctTexto(de(p, c.k))}` : c.t} />
-            ))}
+            <small className="cc-canal-cuenta num"><b>{d.ventas}</b> {d.ventas === 1 ? 'venta' : 'ventas'} de {d.asistieron} llamadas</small>
+            <span className="cc-canal-extras">
+                {extras.map(c => (
+                    <small key={c.k} className={`cc-canal-extra num ${c.clase || ''}`}
+                        title={p && de(p, c.k) != null ? `antes ${pctTexto(de(p, c.k))}` : undefined}>
+                        <b>{pctTexto(de(d, c.k))}</b> {c.t}
+                    </small>
+                ))}
+            </span>
         </div>
     );
 };
@@ -252,14 +239,7 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                     previo={p ? { ventas: p.ventas, senas: p.senas, den: p.presentaciones } : null} />
             </div>
             {porCanal && (
-                <div className="cc-canales" role="table" aria-label="Close rate por canal">
-                    <div className="cc-canal cc-canal--cab" role="row">
-                        <span role="columnheader" /><span role="columnheader" />
-                        <small role="columnheader">Agenda</small>
-                        <small role="columnheader">Llamada</small>
-                        <small role="columnheader">Present.</small>
-                        <small role="columnheader" className="cc-canal-con">+ Señas</small>
-                    </div>
+                <div className="cc-canales" role="group" aria-label="Close rate por canal">
                     {CANALES.map(k => porCanal[k.clave] && (
                         <FilaCanal key={k.clave} canal={k} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} />
                     ))}

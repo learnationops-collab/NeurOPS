@@ -54,10 +54,10 @@ export const Comparado = ({ vs, actual, previo, f, detalle = null, puntos = fals
     return (
         <span className="cmp" title={`${rot}: ${f(previo)}${detalle ? ` (${detalle})` : ''}`
             + `${puntos && !igual ? ` · ${pts > 0 ? '+' : ''}${pts} pts` : ''}`}>
-            <small className="cmp-rot">{rot}</small>
+            {/* Una línea, como «antes» en el resto del tablero (ADR-W378); el detalle queda en el title. */}
+            <small className="cmp-rot">antes</small>
             <span className="cmp-fila">
                 <b className="cmp-n num">{f(previo)}</b>
-                {detalle && <small className="cmp-det num">{detalle}</small>}
                 {!igual && rel !== null && (
                     <small className="cmp-d num" style={{ '--c': v(sube !== mejorBaja ? 'success' : 'error') }}>
                         {sube ? '▲' : '▼'} {Math.abs(rel)}%
@@ -158,6 +158,13 @@ export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, c
             ) : (
                 <Cifra tag="p" className="kpi-n" valor={valor}
                     style={{ color: color || v('text-on-surface') }} />
+            )}
+            {/* La cuenta de la tasa, a la vista (ADR-W378): «41 de 58 agendas» y su barra. */}
+            {cuenta?.frase && (
+                <p className="kpi-cuenta num">
+                    <span className="kpi-cuenta-riel" aria-hidden="true"><i style={{ '--w': `${Math.max(0, Math.min(100, cuenta.pct || 0))}%`, background: color }} /></span>
+                    <span><b>{cuenta.a}</b> {cuenta.frase}</span>
+                </p>
             )}
             {sub && <p className="kpi-sub num">{sub}</p>}
         </div>
