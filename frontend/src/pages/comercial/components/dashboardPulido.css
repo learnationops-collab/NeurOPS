@@ -198,3 +198,6 @@
 .dc-shell #p-cash .pc-proms { gap: 28px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-subtle); }
 .dc-shell #p-cash .tocable:hover { transform: none; box-shadow: none; }
 .dc-shell #p-cash .tocable-flecha { top: 0; right: 0; }
+
+/* El dock no tapa el final (06/12/2026): el tablero embebido deja abajo el alto del dock más aire. */
+.ws-area > .dc-shell:has(> .wrap) { padding-bottom: calc(var(--ws-dock, 112px) + 48px + env(safe-area-inset-bottom, 0px)); }

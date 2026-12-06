@@ -23,3 +23,8 @@ button.pp-fila:hover { background: color-mix(in srgb, currentColor 6%, transpare
 button.pp-fila[aria-pressed="true"] { background: color-mix(in srgb, var(--brand, #ff3fa4) 14%, transparent); }
 .pp-total { font-weight: 600; border-bottom: 0; }
 .pp-fila small { opacity: .6; font-weight: 400; }
+/* La fila abre las agendas del país (06/12/2026): la flecha aparece al pasar el mouse. */
+.pp-pais { display: inline-flex; align-items: center; gap: 6px; }
+.pp-ir { opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; }
+button.pp-fila:hover .pp-ir, button.pp-fila:focus-visible .pp-ir { opacity: .8; transform: none; }
+@media (prefers-reduced-motion: reduce) { .pp-ir { transition: none; } }

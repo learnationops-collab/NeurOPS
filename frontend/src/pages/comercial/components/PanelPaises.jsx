@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { useDatosCacheados } from '../../../services/cacheDeVistas';
 import { getPaises } from '../comercialApi';
 import { Panel, PanelCab, Vacio } from './PiezasAnalizar';
@@ -6,8 +7,8 @@ import './panelPaises.css';
 /**
  * Analizar › Por país (Kerwin, 04/11/2026): las agendas del período por el país del lead (el código de su WhatsApp),
  * con show up, ventas, cierre y cash de cada uno. Los países suman el total de arriba. Siempre muestra todos los
- * países, también con el filtro «País» puesto, para poder compararlos; tocar uno activa el filtro (`onElegir`) y las
- * cifras y listas del dashboard se acotan a él. Cuentas en `app/services/paises_comercial.py`.
+ * países, también con el filtro «País» puesto, para poder compararlos. Tocar uno abre sus agendas en Revisar (`irA`, pedido de
+ * Mario 06/12/2026: «me tiene que ir a la persona de Venezuela que agendó»); sin lista a la que ir, activa el filtro (`onElegir`). Cuentas en `app/services/paises_comercial.py`.
  */
 const POR_ROL = {
     closers: { agendas: 'Agendas', cash: true },
@@ -28,7 +29,7 @@ const Celdas = ({ f, cash }) => (
     </>
 );
 
-const PanelPaises = ({ filtros, rol, elegidos, onElegir, version = 0 }) => {
+const PanelPaises = ({ filtros, rol, elegidos, onElegir, irA = null, version = 0 }) => {
     const texto = POR_ROL[rol] || POR_ROL.closers;
     const base = { ...filtros, pais: null };
     const clave = JSON.stringify(base);
@@ -36,14 +37,15 @@ const PanelPaises = ({ filtros, rol, elegidos, onElegir, version = 0 }) => {
     if (error && !datos) return null;
 
     const alternar = (key) => onElegir(elegidos.includes(key) ? elegidos.filter((k) => k !== key) : [...elegidos, key]);
+    const tocar = (f) => (irA ? irA('agendas', { pais: f.label }) : alternar(f.pais));
     const filas = datos?.paises || [];
     const estilo = { '--pp-cols': `minmax(120px,1.6fr) repeat(${texto.cash ? 5 : 4}, minmax(58px,1fr))` };
 
     return (
         <Panel id="p-paises" cab={(
             <PanelCab titulo="Por país"
-                ayuda={'Las agendas del período por país del lead, según el código de su WhatsApp. Tocá un país para filtrar '
-                    + 'todo el dashboard por él. «Sin país» son los leads sin teléfono o con un código que no reconocemos.'} />
+                ayuda={'Las agendas del período por país del lead, según el código de su WhatsApp. Tocá un país para ver sus agendas. '
+                    + 'Para filtrar todo el dashboard, usá el filtro País de arriba. «Sin país» son los leads sin teléfono o con un código que no reconocemos.'} />
         )}>
             {!datos ? <Vacio texto="Cargando los países…" /> : !filas.length ? <Vacio texto="No hay agendas en este período." /> : (
                 <div className="pp-tabla" role="table" aria-label="Agendas por país" style={estilo}>
@@ -57,8 +59,8 @@ const PanelPaises = ({ filtros, rol, elegidos, onElegir, version = 0 }) => {
                     </div>
                     {filas.map((f) => (
                         <button key={f.pais} type="button" role="row" className="pp-fila" aria-pressed={elegidos.includes(f.pais)}
-                            onClick={() => alternar(f.pais)}>
-                            <span role="cell" className="trunc">{f.label}</span>
+                            onClick={() => tocar(f)} title={irA ? `Ver las agendas de ${f.label}` : undefined}>
+                            <span role="cell" className="trunc pp-pais">{f.label}{irA && <ChevronRight size={14} aria-hidden="true" className="pp-ir" />}</span>
                             <Celdas f={f} cash={texto.cash} />
                         </button>
                     ))}

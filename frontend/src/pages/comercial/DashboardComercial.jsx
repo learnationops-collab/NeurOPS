@@ -926,7 +926,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (
                         <PanelPaises filtros={filtrosPaneles} rol={rol} elegidos={compartir ? paisCompartido : elegidosPais}
-                            onElegir={elegirPais} />
+                            onElegir={elegirPais} irA={irADetalle} />
                     )}
                     {/* Seguimientos y motivos van al final: son de consulta, no lo primero que se mira (Kerwin, 20/11/2026). */}
                     {!esperaFechas && compartir && seccion === 'analizar' && tab === 'dashboard' && filtroAnalizar.listo && (
