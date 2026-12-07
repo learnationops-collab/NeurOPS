@@ -487,3 +487,6 @@
 
 ### 07/12/2026 · El dock muestra todos los nombres (ADR-W389)
 - Todas las secciones del dock se leen con su nombre, no solo la activa ([DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
+
+### 07/12/2026 · Tarjeta de reagenda: fuente, íconos y motivo completo (ADR-W390)
+- Fuente, Closer, Examen e Inversión en casillas con ícono; el motivo ya no se corta ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).

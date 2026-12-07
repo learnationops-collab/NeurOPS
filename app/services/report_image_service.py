@@ -136,7 +136,9 @@ class ReportImageService:
     def generate_agenda_v2_card(data):
         # Alto de sobra según las fichas de respuestas (dos por fila); después se recorta el fondo que sobra.
         filas = -(-len(data.get('tiles') or []) // 2)
-        alto = min(4000, 700 + 90 * filas + 140 * len((data.get('llamada') or {}).get('filas') or []))
+        # Cada fila de la llamada (el motivo de una reagenda, la objeción) suma lo que ocupa su texto entero.
+        textos = (data.get('llamada') or {}).get('filas') or []
+        alto = min(4000, 700 + 90 * filas + sum(140 + 30 * (len(str(f.get('texto') or '')) // 70) for f in textos))
         datos = {**data, 'fuente_b64': ReportImageService._montserrat_b64()}
         buf = ReportImageService._render_and_capture('templates/reports/agenda_v2.html', datos, (900, alto), 'agenda_v2')
         return ReportImageService._recortar_abajo(buf)

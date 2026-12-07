@@ -3411,3 +3411,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `siempreNombres` pasa a ser lo de siempre: Confirmar, Reportar, Seguir, Compartidos, Dashboard, Cartera, Chats… se leen todos. Si no entran, el dock se aprieta (menos aire, letra un punto más chica) y, si ni así, scrollea de costado.
 - **Qué se pierde:** el dock es más ancho; en una laptop chica puede tener que apretarse o scrollear.
 - **Consecuencias:** solo frontend; vale para todas las cuentas. El test de `DockSecciones` que esperaba los nombres escondidos queda por actualizar.
+
+## ADR-W390 · Tarjeta de reagenda: la fuente como casilla, íconos y el motivo entero
+- **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `app/agendas_v2/movida_decision.py`, `ReportImageService.generate_agenda_v2_card`. Ajusta ADR-W386.
+- **Contexto:** la fuente iba como rótulo chico arriba, las casillas no tenían íconos y el motivo se cortaba a los 400 caracteres.
+- **Decisión:** cuatro casillas con ícono, de a dos: Fuente («Workshop», «Setting · 2.eli»), Closer, Examen e Inversión. Antes y Ahora llevan su ícono. El motivo va entero y la tarjeta crece con el largo del texto.
+- **Qué se pierde:** nada.
+- **Consecuencias:** solo backend; el alto de las tarjetas de 2ª llamada también crece con el texto de sus filas.

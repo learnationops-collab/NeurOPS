@@ -123,7 +123,7 @@ def decidir(appt, datos, usuario):
         _marcar(appt, 'reagenda', usuario)
         db.session.commit()
         _avisar_discord(appt, previa, usuario, llamada={'marcas': [], 'filas': [
-            {'titulo': 'Motivo', 'texto': motivo[:400], 'icono': 'nota', 'tono': 'rosa'}]})
+            {'titulo': 'Motivo', 'texto': motivo, 'icono': 'nota', 'tono': 'rosa'}]})
         return {'id': appt.id, 'movida': 'reagenda'}
 
     # Segunda llamada: el reporte del árbol (rama «Asistió») es de la llamada vieja. Sin fecha nueva (ya está la

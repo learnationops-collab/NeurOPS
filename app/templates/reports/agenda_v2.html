@@ -37,9 +37,13 @@
         .mueve-ahora small { color: rgb(var(--rgb)); }
         .mueve-flecha { display: grid; place-items: center; padding: 0 !important; border: 0 !important; background: none !important; color: rgb(var(--rgb)); }
         .mueve-flecha svg { width: 22px; height: 22px; }
-        .datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .datos > div { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--sutil); min-width: 0; }
-        .datos b { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+        .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .dato { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--sutil); min-width: 0; }
+        .dato > span { flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--c); color: #fff; }
+        .dato > span svg.ic { width: 17px; height: 17px; }
+        .dato > div { min-width: 0; }
+        .dato b { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+        .mueve small .ic { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
         .reag .llamada { margin-top: 0; }
         .reag .fila { padding: 12px 14px; }
         .reag .fila > span { width: 30px; height: 30px; }
@@ -55,7 +59,6 @@
             <div class="reag">
                 <div class="cab">
                     <div>
-                        <div class="evento">{{ fuente }}</div>
                         <h1>{{ titulo }}</h1>
                         <div class="quien">{{ lead.nombre }}</div>
                     </div>
@@ -67,19 +70,20 @@
                     {% endif %}
                 </div>
                 <div class="mueve">
-                    <div class="mueve-antes"><small>Antes</small>
+                    <div class="mueve-antes"><small>{{ icono('antes') }}Antes</small>
                         {% if antes_det %}<b>{{ antes_det.dia }}</b><span class="hora">{{ antes_det.hora }}</span>{% else %}<b>{{ antes or '—' }}</b>{% endif %}
                     </div>
                     <div class="mueve-flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-                    <div class="mueve-ahora"><small>Ahora</small>
+                    <div class="mueve-ahora"><small>{{ icono('cal') }}Ahora</small>
                         {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>
                         <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
                     </div>
                 </div>
                 <div class="datos">
-                    <div><small>Closer</small><b>{{ closer }}</b></div>
-                    {% for t in tiles if t.icono == 'meta' %}{% if loop.first %}<div><small>Examen</small><b>{{ t.titulo }}</b></div>{% endif %}{% endfor %}
-                    {% for t in tiles if t.icono == 'billetera' %}{% if loop.first %}<div><small>Inversión</small><b>{{ t.titulo }}</b></div>{% endif %}{% endfor %}
+                    <div class="dato" style="--c: var(--verde)"><span>{{ icono('bandeja') }}</span><div><small>Fuente</small><b>{{ fuente }}</b></div></div>
+                    <div class="dato" style="--c: var(--azul)"><span>{{ icono('personas') }}</span><div><small>Closer</small><b>{{ closer }}</b></div></div>
+                    {% for t in tiles if t.icono == 'meta' %}{% if loop.first %}<div class="dato" style="--c: var(--rosa)"><span>{{ icono('meta') }}</span><div><small>Examen</small><b>{{ t.titulo }}</b></div></div>{% endif %}{% endfor %}
+                    {% for t in tiles if t.icono == 'billetera' %}{% if loop.first %}<div class="dato" style="--c: var(--amarillo, #f2b347)"><span>{{ icono('billetera') }}</span><div><small>Inversión</small><b>{{ t.titulo }}</b></div></div>{% endif %}{% endfor %}
                 </div>
                 {% if llamada %}
                 <div class="llamada">
