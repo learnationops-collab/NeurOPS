@@ -19,7 +19,7 @@ from app.automatizaciones.reparto import setters_activos
 from app.models.tag import TARGET_IG_CONTACT
 from app.models.whatsapp import WaEnvio, WaLinea, WhatsappWebhookEvento
 from app.services import tags_service
-from app.whatsapp import audiencia, plantilla_en_chat
+from app.whatsapp import academia, audiencia, plantilla_en_chat
 from app.whatsapp.cliente import PREFIJO, SEP_LINEA, variantes
 
 logger = logging.getLogger(__name__)
@@ -117,6 +117,8 @@ def _entrante(mensaje, nombres, ahora, motor=None, linea=None):
     db.session.flush()
     if linea is None:
         _marcar_envio(contacto, telefono, entrante.texto, ahora)
+    elif academia.es_de_fulfillment(linea):  # pasa a la Academia en la próxima vuelta del reloj (ADR-W403)
+        academia.marcar_entrante(contacto, entrante)
     if audiencia.es_baja(entrante.texto):
         tags_service.poner(TARGET_IG_CONTACT, contacto.id, None, audiencia.ETIQUETA_BAJA, None)
     from app.automatizaciones import guia_avance
@@ -129,9 +131,14 @@ def _entrante(mensaje, nombres, ahora, motor=None, linea=None):
 
 def _estado(estado, ahora):
     envio = WaEnvio.query.filter_by(wamid=estado.get('id')).first()
-    if envio is None:
-        return 'estado_ajeno'
     nuevo = ESTADOS_META.get(estado.get('status'))
+    if envio is None:
+        mensaje = IgMensaje.query.filter_by(mid=estado.get('id')).first() if estado.get('id') else None
+        error = (estado.get('errors') or [{}])[0] if nuevo == WaEnvio.FALLO else {}
+        texto_error = f"{error.get('code')}: {error.get('title') or error.get('message')}"[:300] if error else None
+        if mensaje is not None and nuevo and academia.marcar_estado(mensaje, nuevo, texto_error):
+            return f"estado_academia_{estado.get('status')}"
+        return 'estado_ajeno'
     if nuevo and WaEnvio.ORDEN[nuevo] > WaEnvio.ORDEN[envio.estado]:
         envio.estado, envio.actualizado_en = nuevo, ahora
         if nuevo == WaEnvio.FALLO:

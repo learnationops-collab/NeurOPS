@@ -151,8 +151,11 @@ def _whatsapp(momento, turno=nullcontext):
         with turno('wa_lineas'):  # los leads con agenda de triage pasan a triage (ADR-W334, ADR-W402)
             from app.whatsapp import linea_asignar
             pasadas = linea_asignar.asignar(momento)
+        with turno('wa_academia'):  # lo que entró al +55 y los estados de lo que mandó la Academia (ADR-W403)
+            from app.whatsapp import academia
+            a_la_academia = academia.pasar_pendientes(momento)
         return {'eventos': eventos, 'taller': lanzados, 'broadcast': broadcast, 'respuestas': respondidas,
-                'a_su_linea': pasadas}
+                'a_su_linea': pasadas, 'a_la_academia': a_la_academia}
     except Exception:  # WhatsApp no puede frenar el reloj de Instagram
         db.session.rollback()
         logger.exception('[MOTOR IG] Falló la vuelta de WhatsApp')

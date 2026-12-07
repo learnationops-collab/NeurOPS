@@ -531,3 +531,7 @@
 - Dari, admin y operador les escriben a los leads desde el número principal (+54, ventas) en Confirmar, Seguir y la ficha ([linea_escribir.py](../../app/whatsapp/linea_escribir.py)). `confirmacion_agenda` y `call_confirmation` quedaron aprobadas en esa cuenta.
 - El +55 pasa a ser el número de fulfillment, prestado a Dari. El reparto de las conversaciones de los leads con agenda va por persona de triage ([linea_asignar.py](../../app/whatsapp/linea_asignar.py)).
 - Propuesta ADR-W403: Contacto y Chats de la Academia escriben y reciben por el +55.
+
+### 07/12/2026 · El +55 (fulfillment) conectado con Chats y Contacto de la Academia (ADR-W404)
+- Lo que los alumnos le escriben al número de fulfillment pasa a la Academia en cada vuelta del reloj y sale del Inbox ([academia.py](../../app/whatsapp/academia.py)). Los leads de triage siguen en el Inbox.
+- La Academia manda plantillas o texto por el +55 y recibe sus estados ([academy_whatsapp.py](../../app/api/external/academy_whatsapp.py)).

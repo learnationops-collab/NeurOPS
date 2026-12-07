@@ -3515,3 +3515,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Lo que entra al +55 de un alumno con programa vigente va a la Academia, no al Inbox: el equipo lo maneja en Chats → Estudiantes, donde se junta con el hilo de la plataforma de ese alumno (`chats.html` del mockup), y con Contacto. Lo de un número que no es de ningún alumno queda en «Sin identificar» de la Academia, y si es un lead se pasa al Inbox de triage.
 - **Qué se pierde:** nada todavía (propuesta).
 - **Consecuencias:** a definir al implementarla.
+
+## ADR-W404 · El número de fulfillment conectado con la Academia (implementa ADR-W403)
+- **Fecha:** 2026-12-07 · **Subsistema:** WhatsApp (`app/whatsapp/academia.py`, `academia_escribir.py`, `app/api/external/academy_whatsapp.py`) · **Estado:** implementada. En la Academia, ADR-289.
+- **Decisión:**
+  - **Lo que entra al +55 pasa a la Academia** (`POST /api/v1/whatsapp/entrante`), salvo el de un lead de triage (su conversación tiene agenda, o la Academia dijo `lead`). El mensaje queda marcado (`contenido.academia = pendiente`) y lo manda la vuelta del reloj (`wa_academia`): si la Academia no responde, se reintenta durante 3 días.
+  - **La Academia contesta qué es** (`alumno` o `desconocido`) y queda en `variables.academia`: esas conversaciones salen del Inbox (no al buscar). `POST /whatsapp/destino` lo cambia (`lead` vuelve al Inbox).
+  - **La Academia manda por el +55** (`GET /whatsapp/plantillas`, `POST /whatsapp/escribir`): plantillas aprobadas que se completan con el nombre, o texto con la ventana de 24 h abierta. Queda en la conversación del +55 con `contenido.academia_autor`; sus estados (entregado, leído, falló) también pasan a la Academia, sin que uno viejo pise a uno nuevo.
+- **Qué se pierde:** lo que escriben los alumnos al +55 ya no se ve en el Inbox de Dari en Work (se maneja en Chats de la Academia). Las conversaciones del +55 de antes de hoy siguen en el Inbox hasta que el alumno vuelva a escribir.
+- **Consecuencias:** sin migración. Usa el token de siempre en las dos direcciones (`ACADEMY_API_TOKEN` hacia la Academia, `ACADEMY_INBOUND_API_TOKEN` desde ella). `WA_LINEA_FULFILLMENT` (por defecto `dari`) dice cuál es la línea.

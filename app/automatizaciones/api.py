@@ -282,7 +282,11 @@ def listar_conversaciones():
         consulta = bandeja_broadcast.de_la_etiqueta(consulta, del_broadcast)
     elif not patron and not (request.args.get('buscar') or '').strip():
         consulta = bandeja_broadcast.sin_los_mudos(consulta)
-    filas = consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
+    if not (request.args.get('buscar') or '').strip():  # lo del +55 que maneja la Academia, no (ADR-W403)
+        from app.whatsapp.academia import FUERA_DEL_INBOX
+        de_academia = IgContacto.variables['academia'].as_string()
+        consulta = consulta.filter(db.or_(de_academia.is_(None), de_academia.notin_(FUERA_DEL_INBOX)))
+    filas =consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
     ahora = servicio.ahora()
     ids = [c.id for c, _, _, _ in filas]
     ejecuciones = bandeja.ultimas_ejecuciones(ids)
