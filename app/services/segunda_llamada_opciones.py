@@ -49,7 +49,7 @@ def _corto(texto, n):
     return t if len(t) <= n else t[: n - 1] + '…'
 
 
-def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None, notas=None):
+def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None, notas=None, primera=None):
     """Lo central de la llamada que terminó en 2ª llamada, para el aviso de Discord (Mario, 04/12/2026): marcas
     cortas (sin decisor, oferta) y filas, todo en la tarjeta: el texto del mensaje solo etiqueta. `anterior`: la agenda reportada, con el
     reporte ya guardado. `contradice`: lo de `decisor_contradice.valida`."""
@@ -74,9 +74,10 @@ def resumen_para_discord(anterior, objecion=None, contradice=None, mensaje=None,
         filas.append({'titulo': 'Para confirmación', 'texto': _corto(mensaje, 300), 'icono': 'nota', 'tono': 'rosa'})
     if notas and str(notas).strip():
         filas.append({'titulo': 'Qué falta cubrir', 'texto': _corto(notas, 300), 'icono': 'nota', 'tono': 'verde'})
-    if not marcas and not filas:
-        return None
-    return {'marcas': marcas, 'filas': filas}
+    # `primera`: cuándo fue la llamada que terminó en 2ª (la tarjeta la muestra 1ª → 2ª, Mario 07/12/2026).
+    primera = primera or getattr(anterior, 'start_time', None)
+    return {'marcas': marcas, 'filas': filas,
+            'primera': primera.replace(tzinfo=None).isoformat() if hasattr(primera, 'isoformat') else primera}
 
 
 def texto_valido(texto):

@@ -297,6 +297,9 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
     reprogramada = bool(payload.get('reprogramada_desde'))
     tipo = ('segunda' if segunda or payload.get('llamada') == 'segunda'
             else 'reprogramada' if reprogramada else 'nueva')
+    # Lo de antes: el horario viejo de una reagenda, o el de la 1ª llamada en una 2ª.
+    desde = (llamada or {}).get('primera') if tipo == 'segunda' else None
+    desde = desde or (payload.get('reprogramada_desde') if reprogramada else None)
     return {
         **_base(tipo, payload, setter, payload.get('evento_nombre')),
         'closer': closer.username if closer else '-',
@@ -304,8 +307,8 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         # El segmento A/B/C/D del lead; el nombre de la prioridad («Grupo 4») solo si el formulario no segmenta.
         'prioridad': _segmento(payload) or payload.get('prioridad_nombre') or '-',
         'horario': _horario(appt.start_time, lead, closer),
-        'antes': _antes(payload.get('reprogramada_desde'), lead) if reprogramada else None,
-        'antes_det': _antes_det(payload.get('reprogramada_desde'), lead) if reprogramada else None,
+        'antes': _antes(desde, lead),
+        'antes_det': _antes_det(desde, lead),
         'fuente': _fuente(payload, setter),
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),

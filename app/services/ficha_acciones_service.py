@@ -469,6 +469,8 @@ def _resultado_del_arbol(appt, datos, usuario):
     from app.services import (decisor_contradice, motivo_estado_service, motivos_no_cierre, objeciones_service,
                               segunda_llamada_opciones)
 
+    primera = appt.start_time  # antes de moverla: la tarjeta de la 2ª muestra 1ª → 2ª
+
     # Lo que el closer marcó a mano pide su motivo (ADR-W066): la rama que eligió dice el estado.
     estado_marcado = ESTADO_DEL_ARBOL.get(datos.get('resultado'))
     motivo_marcado = (_motivo_de(estado_marcado, datos.get('motivo_estado'), 'motivo_estado')
@@ -560,7 +562,7 @@ def _resultado_del_arbol(appt, datos, usuario):
         from app.agendas_v2 import avisos_discord
         llamada = segunda_llamada_opciones.resumen_para_discord(
             appt, objecion=objecion, contradice=contradice, mensaje=mensaje,
-            notas=(datos.get('respuestas') or {}).get('notes'))
+            notas=(datos.get('respuestas') or {}).get('notes'), primera=primera)
         avisos_discord.avisar_agenda(_agenda_de_la_segunda(appt, nuevo_inicio) if segunda else appt,
                                      segunda=True, llamada=llamada)
     return {'id': appt.id, 'closer_result': appt.closer_result, 'referidos': referidos,

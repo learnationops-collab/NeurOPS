@@ -45,6 +45,10 @@
         .dato b { display: block; margin-top: 2px; font-size: 14.5px; line-height: 1.3; word-break: break-word; }
         .mueve small .ic { width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; }
         .reag .llamada { margin-top: 0; }
+        /* 2ª llamada (Mario, 07/12/2026): la 1ª no se tacha, ya pasó. */
+        .es2 .mueve-antes { opacity: .75; }
+        .es2 .mueve-antes .hora { text-decoration: none; }
+        .reag .marca { font-size: 12.5px; padding: 5px 11px; }
         .reag .fila { padding: 12px 14px; }
         .reag .fila > span { width: 30px; height: 30px; }
         .reag .fila p { font-size: 15px; }
@@ -55,8 +59,9 @@
 
     <div class="card" style="--rgb: {{ segmento.rgb if segmento else ('125,139,255' if tipo == 'reprogramada' else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
         <div class="cuerpo">
-            {% if tipo == 'reprogramada' %}
-            <div class="reag">
+            {% if tipo in ('reprogramada', 'segunda') %}
+            {% set es2 = tipo == 'segunda' %}
+            <div class="reag{{ ' es2' if es2 }}">
                 <div class="cab">
                     <div>
                         <h1>{{ titulo }}</h1>
@@ -70,11 +75,11 @@
                     {% endif %}
                 </div>
                 <div class="mueve">
-                    <div class="mueve-antes"><small>{{ icono('antes') }}Antes</small>
+                    <div class="mueve-antes"><small>{{ icono('antes') }}{{ '1ª llamada' if es2 else 'Antes' }}</small>
                         {% if antes_det %}<b>{{ antes_det.dia }}</b><span class="hora">{{ antes_det.hora }}</span>{% else %}<b>{{ antes or '—' }}</b>{% endif %}
                     </div>
                     <div class="mueve-flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-                    <div class="mueve-ahora"><small>{{ icono('cal') }}Ahora</small>
+                    <div class="mueve-ahora"><small>{{ icono('cal') }}{{ '2ª llamada' if es2 else 'Ahora' }}</small>
                         {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>
                         <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
                     </div>
@@ -87,6 +92,11 @@
                 </div>
                 {% if llamada %}
                 <div class="llamada">
+                    {% if llamada.marcas %}
+                    <div class="marcas">
+                        {% for m in llamada.marcas %}<span class="marca" style="--c: var(--{{ 'texto' if m.tono == 'suave' else m.tono }})">{{ m.texto }}</span>{% endfor %}
+                    </div>
+                    {% endif %}
                     {% for f in llamada.filas %}
                     <div class="fila" style="--c: var(--{{ f.tono }})"><span>{{ icono(f.icono) }}</span>
                         <div><small>{{ f.titulo }}</small><p>{{ f.texto }}</p></div>

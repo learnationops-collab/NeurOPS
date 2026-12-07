@@ -3440,3 +3440,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** arriba la ecuación (Disponible y Comprometido con su lápiz, Profit en rojo o verde con la cobertura). Debajo, dos barras a la misma escala con un tramo por cuenta y por gasto; el déficit va rayado en la de Disponible y el excedente en la de Comprometido; los tramos chicos y las cuentas en cero van en la línea de abajo. A la derecha, Ejecutado (lo que ya salió, con su %) y el presupuesto de publicidad (el gasto cuyo nombre dice anuncios o publicidad). Un gasto toma el color de la cuenta que nombra. La animación se repite con un botón junto a la fecha de los saldos.
 - **Qué se pierde:** el anillo de % y la barra del reparto.
 - **Consecuencias:** solo frontend.
+
+## ADR-W391 · Tarjeta de 2ª llamada con el armado de la reagenda
+- **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `avisos_discord.datos_de_agenda`, `segunda_llamada_opciones.resumen_para_discord`. Ajusta ADR-W390.
+- **Contexto:** la tarjeta de 2ª llamada repetía el teléfono, el origen y todas las respuestas del formulario; lo central (cuándo fue la 1ª, cuándo es la 2ª) no se veía.
+- **Decisión:** el mismo armado que la reagenda. Arriba el título, el lead y el segmento; después 1ª llamada → 2ª llamada (la 1ª no se tacha); las casillas Fuente, Closer, Examen e Inversión; las marcas (decisor, oferta presentada o no) y las notas de la llamada. Sin teléfono, sin email y sin las demás respuestas del formulario. `resumen_para_discord` lleva `primera`, la hora de la 1ª, tomada antes de mover la agenda.
+- **Qué se pierde:** las respuestas del formulario que no son examen ni inversión ya no van en la tarjeta de la 2ª; siguen en la ficha.

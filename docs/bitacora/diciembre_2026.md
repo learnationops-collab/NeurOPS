@@ -501,3 +501,6 @@
 
 ### 07/12/2026 · Profit híbrido (ADR-W393)
 - Ecuación arriba, barras Disponible contra Comprometido, Ejecutado y publicidad a la derecha ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx)).
+
+### 07/12/2026 · Tarjeta de 2ª llamada como la de reagenda (ADR-W391)
+- 1ª → 2ª llamada, Fuente, Closer, Examen, Inversión, segmento, marcas de decisor y oferta, y las notas. Sin teléfono ni las respuestas repetidas.
