@@ -24,7 +24,7 @@ from datetime import timedelta
 from sqlalchemy import text
 
 from app import db
-from app.automatizaciones import recuperacion
+from app.automatizaciones import cortadas, recuperacion
 from app.automatizaciones.modelos import AutFlujo, AutFlujoVersion, ahora
 from app.automatizaciones.motor import Motor
 from app.automatizaciones.nucleo import eventos as ev
@@ -101,7 +101,8 @@ def _procesar_fila(motor, fila):
 def despertar(momento=None, transporte=None):
     if modo() == APAGADO and transporte is None:
         return 0
-    cantidad = _motor(transporte, momento or ahora()).despertar_vencidas()
+    motor = _motor(transporte, momento or ahora())
+    cantidad = cortadas.retomar(motor) + motor.despertar_vencidas()  # cortadas: ADR-W396
     db.session.commit()
     return cantidad
 

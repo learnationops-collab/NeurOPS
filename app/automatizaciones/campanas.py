@@ -21,7 +21,7 @@ nuevo que no es ninguna palabra clave (la escribió mal, o «hola, info»). Entr
 """
 from app import db
 from app.automatizaciones.modelos import (AutCampana, AutCampanaMeta, AutCampanaPalabra, AutCampanaSetter, AutEjecucion,
-                                          AutFlujo, ahora)
+                                          AutFlujo, IgMensaje, ahora)
 from app.automatizaciones.reparto import setters_activos
 from app.models.marketing import clave_de_palabra
 
@@ -97,6 +97,18 @@ def por_defecto(momento):
     return (AutCampana.query.filter(AutCampana.por_defecto.is_(True), AutCampana.desde <= momento,
                                     db.or_(AutCampana.hasta.is_(None), AutCampana.hasta > momento))
             .order_by(AutCampana.id).first())
+
+
+def por_defecto_para(contacto, evento):
+    """La campaña por defecto si este es el primer mensaje (con texto) de alguien que nunca habló con
+    la cuenta ni pasó por un flujo; si ya hay historia, la conversación es de una persona del equipo."""
+    campana = por_defecto(evento.momento) if parece_palabra(evento.texto) else None
+    if (campana is None or not corre(campana.flujo)
+            or (campana.flujo.activo_desde and evento.momento < campana.flujo.activo_desde)):
+        return None
+    if AutEjecucion.query.filter_by(contacto_id=contacto.id).first() is not None:
+        return None
+    return campana if IgMensaje.query.filter_by(contacto_id=contacto.id).count() == 1 else None
 
 
 def parece_palabra(texto):

@@ -25,11 +25,13 @@ logger = logging.getLogger(__name__)
 class ErrorDeEnvio(Exception):
     """Meta rechazó el mensaje. `ventana_cerrada` si fue por la ventana de 24 h / usuario no disponible."""
 
-    def __init__(self, mensaje, ventana_cerrada=False, sin_control=False):
+    def __init__(self, mensaje, ventana_cerrada=False, sin_control=False, temporal=False):
         super().__init__(mensaje)
         self.ventana_cerrada = ventana_cerrada
         # La conversación es de otra app (p. ej. ManyChat): hay que tomar el control antes de escribir.
         self.sin_control = sin_control
+        # Meta o la red fallaron un momento («Service temporarily unavailable»): se reintenta (ADR-W396).
+        self.temporal = temporal
 
 
 class TransporteSimulado:
@@ -155,12 +157,16 @@ class TransporteMeta:
         if not self.token or not self.cuenta_id:
             raise ErrorDeEnvio('Falta IG_ACCESS_TOKEN')
         url = f'{API}/{self.cuenta_id}/{ruta}' if en_cuenta else f'{API}/{ruta}'
-        respuesta = self.sesion.post(url, json=cuerpo,
-                                     headers={'Authorization': f'Bearer {self.token}'}, timeout=15)
-        datos = respuesta.json() if respuesta.content else {}
+        try:
+            respuesta = self.sesion.post(url, json=cuerpo,
+                                         headers={'Authorization': f'Bearer {self.token}'}, timeout=15)
+            datos = respuesta.json() if respuesta.content else {}
+        except (requests.RequestException, ValueError) as error:
+            raise ErrorDeEnvio(f'Sin respuesta de Meta: {error}', temporal=True) from error
         if respuesta.status_code >= 400 or 'error' in datos:
             error = datos.get('error') or {}
             mensaje = error.get('message') or f'HTTP {respuesta.status_code}'
+            temporal = respuesta.status_code >= 500 or bool(error.get('is_transient')) or error.get('code') in (1, 2)
             raise ErrorDeEnvio(mensaje, ventana_cerrada=error.get('code') in self.VENTANA_CERRADA,
-                               sin_control='thread owner' in mensaje.lower())
+                               sin_control='thread owner' in mensaje.lower(), temporal=temporal)
         return datos

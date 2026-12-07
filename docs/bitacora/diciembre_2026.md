@@ -429,7 +429,7 @@
 - Para uno mismo ya no viene Quick elegido: lo sugieren los minutos.
 - El Pedido a los devs suma «¿Cuándo está listo?» y la importancia.
 
-### 06/12/2026 · Dock: solo lo que cada uno fijó (ADR-W376)
+### 06/12/2026 · Dock: solo lo que cada uno fijó (ADR-W396)
 - Avisos, Conflictos, Mis reportes, Playbook, Inbox y las secciones con pendientes ya no se fijan solas en el dock ni quedan con candado ([DockFijadas.jsx](../../frontend/src/pages/comercial/components/DockFijadas.jsx), [BotonHerramientas.jsx](../../frontend/src/ventanas/BotonHerramientas.jsx)).
 - Lo pendiente se ve en el globito de Herramientas; si la persona lo fijó, sigue con su cuenta y su resaltado.
 
@@ -507,3 +507,7 @@
 
 ### 07/12/2026 · Profit › Mes actual (ADR-W395)
 - Pestaña nueva: ingresado del mes contra lo necesario para el próximo (déficit anterior, nómina, comisiones y plan editable), ritmo y proyección ([MesActual.jsx](../../frontend/src/pages/comercial/components/finanzas/app/MesActual.jsx)).
+
+### 07/12/2026 · El motor retoma los mensajes cortados por un deploy o una caída de Meta (ADR-W396)
+- Si un deploy reinicia el proceso mientras el bot «escribe…», o Meta falla un momento, el lead ya no se queda sin el mensaje: el reloj lo retoma a los 2 minutos desde donde quedó, sin repetir lo que ya salió ([cortadas.py](../../app/automatizaciones/cortadas.py)). Pasada media hora no se contesta tarde.
+- Caso: dos leads de «cerebro» del 04/12 (reporte de Paula) y uno del 02/12.

@@ -105,23 +105,12 @@ class Motor:
         abierta = self._abierta(contacto)
         if abierta and abierta.estado == AutEjecucion.ESPERANDO_RESPUESTA:
             return self._respuesta(abierta, evento)
-        defecto = self._campana_por_defecto(contacto, evento)
+        defecto = campanas.por_defecto_para(contacto, evento)
         if defecto:
             self._iniciar(contacto, defecto.flujo.version_publicada, campana=defecto, meta_ad_id=evento.anuncio_id)
             return 'flujo_por_defecto'
         registro.respuesta_libre(contacto, evento.momento)
         return 'sin_disparador'
-
-    def _campana_por_defecto(self, contacto, evento):
-        """La campaña por defecto si este es el primer mensaje (con texto) de alguien que nunca habló con
-        la cuenta ni pasó por un flujo; si ya hay historia, la conversación es de una persona del equipo."""
-        campana = campanas.por_defecto(evento.momento) if campanas.parece_palabra(evento.texto) else None
-        if (campana is None or not campanas.corre(campana.flujo)
-                or (campana.flujo.activo_desde and evento.momento < campana.flujo.activo_desde)):
-            return None
-        if AutEjecucion.query.filter_by(contacto_id=contacto.id).first() is not None:
-            return None
-        return campana if IgMensaje.query.filter_by(contacto_id=contacto.id).count() == 1 else None
 
     def _pausado(self, contacto, evento):
         """Con el bot pausado solo pasa una palabra clave de una campaña vigente: es un pedido explícito
@@ -392,8 +381,9 @@ class Motor:
             pass  # el control vence solo a las 24 h sin actividad
         contacto.variables = {k: v for k, v in contacto.variables.items() if k != CONTROL_TOMADO}
 
-    def _correr(self, ejecucion):
-        """Ejecuta nodos hasta llegar a una espera o al final."""
+    def _correr(self, ejecucion, saltear=0):
+        """Ejecuta nodos hasta llegar a una espera o al final. `saltear`: las partes del primer mensaje que ya
+        salieron antes de que se cortara (`cortadas.py`)."""
         grafo = ejecucion.version.grafo
         nodos = g.nodos_por_id(grafo)
         for _ in range(MAX_PASOS):
@@ -405,7 +395,8 @@ class Motor:
             if tipo == 'fin':
                 return self._cerrar(ejecucion, AutEjecucion.TERMINADA)
             if tipo == 'mensaje':
-                if not self._enviar(ejecucion, nodo):
+                enviado, saltear = self._enviar(ejecucion, nodo, saltear), 0
+                if not enviado:
                     return
                 if nodo.get('botones') or nodo.get('espera'):
                     ejecucion.estado = AutEjecucion.ESPERANDO_RESPUESTA
@@ -432,8 +423,8 @@ class Motor:
 
     # --- Nodos --------------------------------------------------------------------------------
 
-    def _enviar(self, ejecucion, nodo):
-        """Manda el mensaje del nodo. False si no se pudo (y deja la ejecución cerrada)."""
+    def _enviar(self, ejecucion, nodo, saltear=0):
+        """Manda el mensaje del nodo. False si no se pudo: la deja cerrada, o en curso si Meta falló un momento."""
         contacto = ejecucion.contacto
         if not self.en_ventana(contacto) and not ejecucion.comentario_id:
             self._cerrar(ejecucion, AutEjecucion.VENTANA_VENCIDA, 'Pasaron más de 24 h desde el último mensaje del contacto')
@@ -443,7 +434,8 @@ class Motor:
         # Cada mensaje con la hora en que sale (las pausas de «escribiendo» corren entre uno y otro), no la del
         # arranque de la vuelta: si el lead contesta en el medio, el chat tiene que quedar en ese orden.
         demora = timedelta()
-        for cuerpo, pausa in zip(mensajes.construir(nodo, variables, ejecucion.version_id), mensajes.pausas(nodo)):
+        partes = zip(mensajes.construir(nodo, variables, ejecucion.version_id), mensajes.pausas(nodo))
+        for cuerpo, pausa in list(partes)[saltear:]:
             if pausa and not ejecucion.comentario_id:
                 with self.soltar():
                     self.transporte.escribiendo(contacto.igsid, pausa)
@@ -457,6 +449,10 @@ class Motor:
             try:
                 mid = self._enviar_con_control(contacto, destinatario, cuerpo)
             except ErrorDeEnvio as error:
+                if error.temporal:  # queda en curso en este paso: lo retoma `cortadas.py` (ADR-W396)
+                    ejecucion.detalle = f'Meta no respondió, se reintenta: {error}'[:300]
+                    db.session.flush()
+                    return False
                 estado = AutEjecucion.VENTANA_VENCIDA if error.ventana_cerrada else AutEjecucion.ERROR
                 self._cerrar(ejecucion, estado, f'Meta rechazó el mensaje: {error}')
                 return False
