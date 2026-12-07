@@ -470,3 +470,6 @@
 
 ### 07/12/2026 · La movida en Google reportada avisa en Discord (ADR-W383)
 - Reagenda: «Agenda reprogramada» con el motivo; Segunda llamada: el aviso de 2ª llamada ([movida_decision.py](../../app/agendas_v2/movida_decision.py)).
+
+### 07/12/2026 · Filtro de país junto al período, con buscador (ADR-W384)
+- La píldora de país va al lado de «Este mes» y «Período anterior»; filtrando se marca y tiene una X para quitarlo; el menú busca y pone los elegidos primero ([BarraPais.jsx](../../frontend/src/pages/comercial/components/BarraPais.jsx)).

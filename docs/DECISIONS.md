@@ -3370,3 +3370,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** después de guardar, va el aviso al canal de agendas como una reagenda hecha en Work («Agenda reprogramada», con el horario anterior y el motivo en la tarjeta); en «Segunda llamada», el aviso de 2ª llamada con lo central de la llamada (decisor, oferta, objeción, notas). Una agenda de n8n sin payload arma el aviso con el de una reprogramada, sin guardarlo en la fila.
 - **Qué se pierde:** nada.
 - **Consecuencias:** solo backend. Si el aviso falla, el reporte queda guardado y el error va al log.
+
+## ADR-W384 · El filtro de país va con el período, con buscador y «Quitar filtro»
+- **Fecha:** 2026-12-07 · **Subsistema:** Dashboard comercial (`components/BarraPais.jsx`, `components/barraPais.css`, `DashboardComercial.jsx`). Ajusta el filtro de país (Kerwin, 04/11/2026).
+- **Contexto:** la píldora «País: Todos los países» iba sola en una fila debajo de la barra, la lista no se podía buscar y, filtrando, no se notaba ni se quitaba rápido.
+- **Decisión:** la píldora pasa a la barra, antes del período y la comparación, y dice solo «País». Filtrando, queda marcada con el país elegido y una X que quita el filtro. El menú trae un buscador (sin acentos), los elegidos arriba separados del resto, casillas y «Quitar filtro». La aclaración de qué acota pasa al title de la píldora; en las vistas sin país (el reporte del setter) el texto sigue abajo.
+- **Qué se pierde:** la frase «Acota los KPIs…» a la vista mientras se filtra.
+- **Consecuencias:** solo frontend. Los tests que buscaban «País: Todos los países» quedan por actualizar.

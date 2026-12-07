@@ -1,0 +1,22 @@
+/* El filtro de país en la barra, junto al período (Mario, 07/12/2026). Filtrando, la píldora queda marcada y la X
+   ocupa el lugar de la flecha. */
+.dc-shell .pais-pildora{position:relative;display:inline-flex}
+.dc-shell .pais-pildora .pastilla{max-width:240px}
+.dc-shell .pais-pildora--on .pastilla{padding-right:8px;color:var(--text-on-surface)}
+.dc-shell .pais-pildora--on .pastilla > svg:first-child{color:var(--brand-secondary)}
+.dc-shell .pais-hueco{display:inline-block;width:22px;flex:none}
+.dc-shell .pais-quitar{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+  color:var(--text-on-surface);background:color-mix(in srgb,var(--brand-secondary) 22%,transparent);
+  transition:background-color .15s ease,transform .15s ease}
+.dc-shell .pais-quitar:hover{background:var(--brand-secondary);color:var(--on-brand);transform:translateY(-50%) scale(1.06)}
+.dc-shell .pais-menu{min-width:240px;max-height:380px;display:flex;flex-direction:column;overflow:hidden;padding-top:var(--s2)}
+.dc-shell .pais-busca{margin:0 2px var(--s2)}
+.dc-shell .pais-busca input{width:100%}
+.dc-shell .pais-estado{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  padding:4px 10px var(--s2);font-size:12px;color:var(--text-muted)}
+.dc-shell .pais-lista{overflow-y:auto;min-height:0}
+.dc-shell .pais-lista .menu-item{gap:10px}
+.dc-shell .pais-corte{margin-top:6px;position:relative}
+.dc-shell .pais-corte::before{content:"";position:absolute;left:10px;right:10px;top:-4px;border-top:1px solid var(--border-subtle)}
+.dc-shell .pais-nada{padding:10px 12px;margin:0}

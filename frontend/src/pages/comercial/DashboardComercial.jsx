@@ -31,7 +31,7 @@ import RangoFechas, { mesEnCurso, rangoAnterior, rangoDe, textoRango } from './c
 import SegmentosPanel from './components/SegmentosPanel';
 import TriageDireccion from './components/TriageDireccion';
 import BarraSegmento, { segmentoDeLaVista } from './components/BarraSegmento';
-import BarraPais, { paisDeLaVista } from './components/BarraPais';
+import BarraPais, { PildoraPais, paisDeLaVista } from './components/BarraPais';
 import PanelPaises from './components/PanelPaises';
 import FiltroAnalizar from './components/filtroAnalizar/FiltroAnalizar';
 import SeguimientosMotivos from './components/filtroAnalizar/SeguimientosMotivos';
@@ -852,6 +852,13 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         {/* En las vistas de la app de Finanzas la píldora va junto al título (`menuPeriodo`). */}
                         {delEspacio && !sinPermiso && !IDS_FINANZAS.includes(seccion) && menuPeriodo}
 
+                        {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
+                        {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
+                            <PildoraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
+                                paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
+                                onElegir={elegirPais} />
+                        )}
+
                         {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
                             <PillMenu icono={<Calendar size={14} />} rotulo="período"
                                 texto={rango ? textoRango(rango) : etiquetaPeriodo}
@@ -887,9 +894,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
                 )}
                 {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
-                    <BarraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
-                        paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
-                        onElegir={elegirPais} />
+                    <BarraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />
                 )}
                 <div className="vista">
                     {/* Sin las dos fechas no se pide nada: se piden acá, en vez de mostrar los

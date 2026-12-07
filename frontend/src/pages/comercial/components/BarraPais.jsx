@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Globe } from 'lucide-react';
+import { Check, ChevronDown, Globe, Search, X } from 'lucide-react';
+import './barraPais.css';
 import { useEnPantalla } from '../../../components/ui/useEnPantalla';
 
 /**
@@ -34,55 +35,86 @@ const resumen = (paises, elegidos) => {
     return nombres.length <= 2 ? nombres.join(', ') : `${nombres.length} países`;
 };
 
-const BarraPais = ({ vista, paises = [], elegidos, onElegir }) => {
+const normal = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * La píldora del país, en la barra junto al período y la comparación (Mario, 07/12/2026). El menú trae un buscador,
+ * los elegidos primero y «Quitar filtro»; filtrando, la píldora queda marcada y con una X que lo quita de un toque.
+ */
+export const PildoraPais = ({ vista, paises = [], elegidos, onElegir }) => {
     const [abierto, setAbierto] = useState(false);
+    const [busca, setBusca] = useState('');
     const ref = useRef(null);
     const menuRef = useRef(null);
     const enPantalla = useEnPantalla(menuRef);
 
     useEffect(() => {
-        if (!abierto) return undefined;
+        if (!abierto) { setBusca(''); return undefined; }
         const fuera = (e) => { if (ref.current && !ref.current.contains(e.target)) setAbierto(false); };
         document.addEventListener('mousedown', fuera);
         return () => document.removeEventListener('mousedown', fuera);
     }, [abierto]);
 
-    if (!vista || !paises.length) return null;
+    if (!vista?.chips || !paises.length) return null;
     const alternar = (key) => onElegir(elegidos.includes(key) ? elegidos.filter((k) => k !== key) : [...elegidos, key]);
+    const filtrando = elegidos.length > 0;
+    const q = normal(busca.trim());
+    const visibles = paises.filter((p) => !q || normal(p.label).includes(q));
+    const orden = [...visibles.filter((p) => elegidos.includes(p.key)), ...visibles.filter((p) => !elegidos.includes(p.key))];
 
     return (
-        <div className="sg-barra" data-testid="barra-pais">
-            {vista.chips && (
-                <div style={{ position: 'relative' }} ref={ref}>
-                    <button type="button" className={`pastilla${abierto || elegidos.length ? ' pastilla--on' : ''}`}
-                        aria-expanded={abierto} aria-haspopup="true" onClick={() => setAbierto((a) => !a)}>
-                        <Globe size={14} />
-                        <span className="trunc">País: {resumen(paises, elegidos)}</span>
-                        <ChevronDown size={14} />
-                    </button>
-                    {abierto && (
-                        <div ref={enPantalla}
-                            className="menu menu--der" role="menu" aria-label="Filtrar por país"
-                            style={{ maxHeight: 320, overflowY: 'auto', minWidth: 210 }}>
-                            {paises.map((p) => (
-                                <button key={p.key} type="button" className="menu-item" role="menuitemcheckbox"
-                                    aria-checked={elegidos.includes(p.key)} onClick={() => alternar(p.key)}>
-                                    <span className="trunc">{p.label}</span>
-                                    {elegidos.includes(p.key) && <Check size={13} style={{ marginLeft: 'auto' }} />}
-                                </button>
-                            ))}
-                            {elegidos.length > 0 && (
-                                <div className="menu-pie">
-                                    <button type="button" className="link-btn" onClick={() => { onElegir([]); setAbierto(false); }}>Ver todos</button>
-                                </div>
-                            )}
+        <div className={`pais-pildora${filtrando ? ' pais-pildora--on' : ''}`} ref={ref} data-testid="barra-pais">
+            <button type="button" className={`pastilla${abierto || filtrando ? ' pastilla--on' : ''}`}
+                aria-expanded={abierto} aria-haspopup="true" onClick={() => setAbierto((a) => !a)}
+                title={filtrando ? vista.texto : undefined}>
+                <Globe size={14} />
+                <span className="trunc">{filtrando ? resumen(paises, elegidos) : 'País'}</span>
+                {filtrando ? <span className="pais-hueco" aria-hidden="true" /> : <ChevronDown size={14} />}
+            </button>
+            {filtrando && (
+                <button type="button" className="pais-quitar" aria-label="Quitar el filtro de país"
+                    title="Quitar el filtro" onClick={() => onElegir([])}>
+                    <X size={13} />
+                </button>
+            )}
+            {abierto && (
+                <div ref={enPantalla} className="menu menu--der pais-menu" role="menu" aria-label="Filtrar por país">
+                    <label className="busca busca--sm pais-busca">
+                        <span className="mut40" style={{ display: 'flex' }}><Search size={14} /></span>
+                        <input type="search" autoFocus value={busca} onChange={(e) => setBusca(e.target.value)}
+                            placeholder="Buscar país" aria-label="Buscar país" />
+                    </label>
+                    {filtrando && (
+                        <div className="pais-estado">
+                            <span>{elegidos.length === 1 ? '1 elegido' : `${elegidos.length} elegidos`}</span>
+                            <button type="button" className="link-btn" onClick={() => onElegir([])}>Quitar filtro</button>
                         </div>
                     )}
+                    <div className="pais-lista">
+                        {orden.map((p, i) => {
+                            const on = elegidos.includes(p.key);
+                            const corte = filtrando && !q && i === elegidos.length && i > 0;
+                            return (
+                                <button key={p.key} type="button"
+                                    className={`menu-item${corte ? ' pais-corte' : ''}`} role="menuitemcheckbox"
+                                    aria-checked={on} onClick={() => alternar(p.key)}>
+                                    <span className="menu-caja" aria-hidden="true">{on && <Check size={11} />}</span>
+                                    <span className="trunc">{p.label}</span>
+                                </button>
+                            );
+                        })}
+                        {!orden.length && <p className="pais-nada t-cap mut">Ningún país con «{busca.trim()}».</p>}
+                    </div>
                 </div>
             )}
-            {(!vista.chips || elegidos.length > 0) && <span className="t-cap mut">{vista.texto}</span>}
         </div>
     );
+};
+
+/** Lo que se dice abajo de la barra cuando la vista no filtra por país (el reporte del setter). */
+const BarraPais = ({ vista }) => {
+    if (!vista || vista.chips) return null;
+    return <div className="sg-barra"><span className="t-cap mut">{vista.texto}</span></div>;
 };
 
 export default BarraPais;
