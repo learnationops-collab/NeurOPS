@@ -3395,9 +3395,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 ## ADR-W387 · Payroll › A pagar: filtro por estado o método, sin título repetido y total chico
 - **Fecha:** 2026-12-07 · **Subsistema:** `frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx`, `finanzasApp.css`.
 - **Contexto:** Mario quería ver solo los pendientes o solo los de Mercury o AirTM; «Pagos del período / Quién cobra y cuánto» repetía lo obvio y el total del período ocupaba demasiado.
-- **Decisión:** desplegable propio (`Select`) junto a las pestañas, solo en «A pagar»: Todos, cada estado y cada método, con cuántos hay. Filtra la lista de personas; el total y las franjas de arriba siguen siendo del período entero. Se quita el título de la tarjeta y el total queda del tamaño de las casillas.
+- **Decisión:** dos desplegables propios (`Select`) junto a las pestañas, solo en «A pagar»: uno por estado del pago y otro por medio de pago, que se combinan; cada opción dice cuántos hay con el otro filtro puesto. Filtran la lista de personas; el total y las franjas de arriba siguen siendo del período entero. Se quita el título de la tarjeta y el total queda del tamaño de las casillas.
 - **Qué se pierde:** el título «Quién cobra y cuánto».
-- **Consecuencias:** solo frontend. El filtro no se guarda: al recargar vuelve a Todos.
+- **Consecuencias:** solo frontend. Los filtros no se guardan: al recargar vuelven a «Todos».
+
 ## ADR-W388 · El segmento pasa a la barra, al lado del país, como puntos de color
 - **Fecha:** 2026-12-07 · **Subsistema:** Dashboard comercial (`components/BarraSegmento.jsx`, `components/barraPais.css`, `DashboardComercial.jsx`). Sigue a ADR-W384.
 - **Contexto:** «Segmento A B C D Sin segmento» ocupaba una fila entera debajo de la barra, con rótulo y chips largos.

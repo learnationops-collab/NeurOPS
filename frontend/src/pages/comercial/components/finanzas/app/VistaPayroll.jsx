@@ -118,23 +118,29 @@ const Hero = ({ personas }) => {
     );
 };
 
-// Filtro de «A pagar» (07/12/2026, Mario): por estado o por método de pago, junto a las pestañas. El
-// total y las franjas de arriba siguen siendo del período entero; filtra la lista de personas.
-const FILTROS = [...Object.entries(EST).map(([v, [l, c]]) => [`e:${v}`, l, c, (p) => p.estado === v]),
-    ...Object.entries(MET).map(([v, [l, c]]) => [`m:${v}`, l, c, (p) => p.metodo === v])];
-const filtroDe = (f) => FILTROS.find((x) => x[0] === f)?.[3];
-
-const FiltroPagar = ({ personas, valor, onCambiar }) => {
-    const act = personas.filter((p) => !p.fijo);
-    const options = [{ value: '', label: `Todos · ${act.length}` },
-        ...FILTROS.map(([v, l, c, f]) => ({ value: v, label: `${l} · ${act.filter(f).length}`,
-            icon: <i style={{ display: 'block', width: 8, height: 8, borderRadius: '50%', background: c }} />, iconColor: c }))];
-    return <Select size="sm" label="Filtrar pagos por estado o método" value={valor} options={options} onChange={onCambiar} />;
+// Filtros de «A pagar» (07/12/2026, Mario): dos desplegables junto a las pestañas, uno por estado del
+// pago y otro por medio de pago, que se combinan. Cada opción cuenta cuántos hay con el otro filtro
+// puesto. El total y las franjas de arriba siguen siendo del período entero; filtran la lista.
+const GRUPOS = {
+    estado: { dic: EST, campo: 'estado', todos: 'Todos los estados', label: 'Filtrar por estado del pago' },
+    metodo: { dic: MET, campo: 'metodo', todos: 'Todos los medios', label: 'Filtrar por medio de pago' },
 };
+const pasa = (p, f) => !p.fijo && (!f.estado || p.estado === f.estado) && (!f.metodo || p.metodo === f.metodo);
+
+const FiltroPagar = ({ personas, filtro, onCambiar }) => (
+    <>
+        {Object.entries(GRUPOS).map(([g, { dic, campo, todos, label }]) => {
+            const base = personas.filter((p) => pasa(p, { ...filtro, [g]: '' }));
+            const options = [{ value: '', label: `${todos} · ${base.length}` },
+                ...Object.entries(dic).map(([v, [l, c]]) => ({ value: v, label: `${l} · ${base.filter((p) => p[campo] === v).length}`,
+                    icon: <i style={{ display: 'block', width: 8, height: 8, borderRadius: '50%', background: c }} />, iconColor: c }))];
+            return <Select key={g} size="sm" label={label} value={filtro[g]} options={options} onChange={(v) => onCambiar({ ...filtro, [g]: v })} />;
+        })}
+    </>
+);
 
 const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
-    const f = filtroDe(filtro);
-    const lista = f ? personas.filter((p) => !p.fijo && f(p)) : personas;
+    const lista = filtro.estado || filtro.metodo ? personas.filter((p) => pasa(p, filtro)) : personas;
     return (
         <>
             <Hero personas={personas} />
@@ -163,7 +169,7 @@ const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
 const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
     const [abierto, setAbierto] = useState(abiertoInicial);
     const [pestana, setPestana] = useState(leer);
-    const [filtro, setFiltro] = useState('');
+    const [filtro, setFiltro] = useState({ estado: '', metodo: '' });
     const elegir = (p) => {
         setPestana(p);
         try { localStorage.setItem(PESTANA_PAYROLL, p); } catch { /* sin almacenamiento: dura mientras la página está abierta */ }
@@ -180,7 +186,7 @@ const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
             <Titulo num="02" texto="Payroll"
                 chip={(
                     <>
-                        {pestana === 'pagar' && personas && <FiltroPagar personas={personas} valor={filtro} onCambiar={setFiltro} />}
+                        {pestana === 'pagar' && personas && <FiltroPagar personas={personas} filtro={filtro} onCambiar={setFiltro} />}
                         <Segmented size="sm" label="Pestañas de Payroll" value={pestana} options={pestanas} onChange={elegir} />
                     </>
                 )} />
