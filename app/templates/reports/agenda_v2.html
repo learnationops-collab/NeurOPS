@@ -64,11 +64,12 @@
 
     <div class="card" style="--rgb: {{ segmento.rgb if segmento else ('125,139,255' if tipo == 'reprogramada' else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
         <div class="cuerpo">
-            {% if tipo in ('reprogramada', 'segunda', 'pase') %}
+            {% if tipo in ('reprogramada', 'segunda', 'pase', 'reporte') %}
             {% set es2 = tipo == 'segunda' %}
             <div class="reag{{ ' es2' if es2 }}">
                 <div class="cab">
                     <div>
+                        {% if tipo == 'reporte' %}<div class="evento">{{ evento }}</div>{% endif %}
                         <h1>{{ titulo }}</h1>
                         <div class="quien">{{ lead.nombre }}</div>
                     </div>
@@ -79,7 +80,16 @@
                     </div>
                     {% endif %}
                 </div>
-                {% if tipo == 'pase' %}
+                {% if tipo == 'reporte' %}
+                {% if prox %}
+                <div class="mueve solo">
+                    <div class="mueve-ahora"><small>{{ icono('flecha' if prox.rotulo == 'Seguimiento' else 'cal') }}{{ prox.rotulo }}</small>
+                        <b>{{ prox.dia }}</b><span class="hora">{{ prox.hora }}</span>
+                        {% if prox.sub %}<span class="pais">{{ prox.sub }}</span>{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                {% elif tipo == 'pase' %}
                 <div class="mueve solo">
                     <div class="mueve-ahora"><small>{{ icono('cal') }}Llamada de closing</small>
                         {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>

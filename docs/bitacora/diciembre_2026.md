@@ -542,3 +542,6 @@
 
 ### 07/12/2026 · Notas de Meet: se guardan las notas completas, no las «Notas rápidas»
 - Desde diciembre Gemini arranca el Doc con la pestaña «Notas rápidas» (los próximos pasos y poco más); el pie de esa pestaña cortaba el Doc y se perdían Resumen, Decisiones y Detalles. Ahora, si el Doc arranca así, se guarda la pestaña de las notas completas ([parseo.py](../../app/services/notas_meet/parseo.py)); la transcripción sigue afuera. Se volvieron a bajar las notas que habían entrado cortas.
+
+### 07/12/2026 · Reportes de llamada a #📋-reportes (ADR-W406)
+- Cada reporte del closer sale con su tarjeta: resultado, seguimiento con hora y WhatsApp, closer, fuente, examen, inversión, objeción y ángulo.

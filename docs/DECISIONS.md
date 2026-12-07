@@ -3531,3 +3531,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Google decide que una agenda vigente ya no ocupa solo si el evento es de NeurOPS (`google_event_id`). Una agenda sin evento propio (2ª llamada, vinculada por email) bloquea siempre su rato.
 - **Qué se pierde:** si se cancela en Google el evento de una agenda sin evento propio, el horario sigue bloqueado hasta que se marque en Work. Hoy es una sola agenda futura.
 - **Consecuencias:** sin migraciones. La 2ª llamada sigue sin crear evento en el calendario del closer.
+
+## ADR-W406 · Cada reporte de llamada del closer a #📋-reportes
+- **Fecha:** 2026-12-07 · **Subsistema:** `app/services/discord_avisos/reporte_llamada.py`, `resultado.avisar_resultado`, `templates/reports/agenda_v2.html` (tipo «reporte»).
+- **Contexto:** desde el 25/11/2026 solo las Momentum avisaban su resultado (a fulfillment); los reportes de las llamadas de venta no llegaban a ningún lado.
+- **Decisión:** todo reporte de una llamada de venta (ficha o mazo) va a #📋-reportes de adquisitions, con la tarjeta de Agendas 2.0: qué pasó de título y el lead abajo; el seguimiento (día, hora y si avisa por WhatsApp) o la fecha nueva de una reagenda o 2ª llamada; Fuente, Closer, Examen, Inversión; decisor y oferta; la objeción o el motivo, la contradicción del decisor y el ángulo, enteros. El mensaje no etiqueta. La venta sigue en #wins y las Momentum en fulfillment; el triage no se avisa acá.
+- **Qué se pierde:** nada.

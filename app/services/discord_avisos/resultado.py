@@ -143,8 +143,13 @@ def avisar_resultado(appt, datos, usuario):
         from app.services.momentum_academia import es_momentum
         from app.services.triage_service import es_de_triage
 
-        if not appt or not (appt.closer_result or '').strip() or es_de_triage(appt) or not es_momentum(appt):
+        if not appt or not (appt.closer_result or '').strip() or es_de_triage(appt):
             return False
+        if not es_momentum(appt):
+            # Las llamadas de venta van a #📋-reportes de adquisitions (Mario, 07/12/2026), no a fulfillment.
+            from app.services.discord_avisos import reporte_llamada
+
+            return reporte_llamada.avisar(appt, datos or {}, usuario)
         aviso = armar(appt, datos or {}, usuario)
         payload = dict(appt.agenda_payload or {})
         if payload.get('discord_resultado') == aviso.estado:
