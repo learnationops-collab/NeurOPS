@@ -3464,8 +3464,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** un lead cortado recibe el mensaje hasta 2–3 minutos tarde. Si Meta aceptó una parte pero la respuesta no llegó (timeout), esa parte puede salir dos veces.
 - **Consecuencias:** sin migraciones. Al subir, las ejecuciones viejas que quedaron en curso se cierran como error en la primera vuelta. La elección de la campaña por defecto pasa de `motor.py` a `campanas.por_defecto_para` (límite de 500 líneas).
 
+<<<<<<< Updated upstream
 ## ADR-W397 · Tarjeta «De Triage a Closing» con el armado de la reagenda
 - **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `avisos_discord._datos_de_pase`. Sigue a ADR-W390 y W394.
 - **Contexto:** la tarjeta del pase repetía teléfono y respuestas del formulario, y la nota del triage salía cortada en una ficha chica.
 - **Decisión:** «De Triage a Closing» de título y el lead abajo; la fecha de la llamada de closing; Closer, Presupuesto (más de 500 USD: es lo que confirma el triage al calificar), Fuente y Examen; la nota del triage entera. El segmento es el con que pasa (C→A, D→B). El mensaje solo etiqueta.
 - **Qué se pierde:** el teléfono y las demás respuestas del formulario en la tarjeta; siguen en la ficha.
+=======
+## ADR-W398 · Filtro de la bandeja por cuánto hace que escribió el lead
+- **Fecha:** 2026-12-07 · **Subsistema:** Inbox, Filtro › Fechas (`colas.js`, `filtros.js`, `seccionesFiltro.jsx`). Amplía ADR-W254.
+- **Contexto:** para el video de App Review de HUMAN_AGENT (#1534) y para los seguimientos hace falta encontrar leads cuya ventana de 24 h ya se cerró pero siguen dentro de los 7 días. «Último mensaje enviado» mira lo último de la conversación, sea de quien sea, y no sirve para eso.
+- **Decisión:** opción nueva «El lead escribió por última vez» sobre `ultimo_entrante_en`, en los tramos de la ventana de Instagram: menos de 24 h · entre 24 h y 7 días · más de 7 días. Cada tramo muestra su cuenta, como el resto del Filtro, y se puede guardar.
+- **Qué se pierde:** no hay rango libre de horas; los tramos son los de la ventana. Cuenta sobre las conversaciones cargadas en la bandeja (las más viejas entran con «Cargar más»).
+- **Consecuencias:** sin cambios en el backend (la lista ya trae `ultimo_entrante_en`). Los filtros guardados antes lo toman vacío.
+>>>>>>> Stashed changes

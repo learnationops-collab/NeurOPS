@@ -1,3 +1,5 @@
+import { ESCRIBIO } from './colas';
+
 // El filtro de la bandeja y los filtros guardados: los predefinidos y los que arma cada uno, que viven en
 // este navegador (localStorage, sin tabla: decidido el 27/10/2026).
 
@@ -9,14 +11,15 @@
 // `sinResp` (Mario, 27/11/2026): lo último es del equipo y el lead no contestó; con cuántos seguimientos desde su
 // última respuesta: 'todos' · 0 · 1 · 2 · '3+' (la `racha` de cada conversación). `respuesta` (ADR-W369), con un
 // broadcast de taller elegido: 'si' (contestaron) · 'no' (sin contestar) · null (todos los que lo recibieron).
+// `escribio`: cuánto hace que escribió el lead, por tramo de la ventana ('dia' · 'semana' · 'vieja', `ESCRIBIO` de colas.js).
 export const VACIO = {
     cola: 'todas', canal: null, broadcast: null, asignado: null, etiqueta: null, etapa: null, califica: null, fases: [], etiquetas: [], orden: null,
     inicio: null, inicioDesde: '', inicioHasta: '', envioPor: null, envio: null, envioDesde: '', envioHasta: '',
-    origen: null, fuCant: null, fuCuando: null, fuResp: null, toca: false, sinResp: null, respuesta: null,
+    origen: null, fuCant: null, fuCuando: null, fuResp: null, toca: false, sinResp: null, respuesta: null, escribio: null,
 };
 // Las que cuentan como «un filtro puesto» (las fechas de un rango van con su filtro; el orden no filtra).
 const CLAVES = ['cola', 'canal', 'broadcast', 'asignado', 'etiqueta', 'etapa', 'califica', 'fases', 'etiquetas', 'inicio', 'envioPor', 'envio',
-    'origen', 'fuCant', 'fuCuando', 'fuResp', 'toca', 'sinResp', 'respuesta'];
+    'origen', 'fuCant', 'fuCuando', 'fuResp', 'toca', 'sinResp', 'respuesta', 'escribio'];
 const DOLOR = ['dolor', 'consecuencia', 'compromiso'];
 const CLAVE = 'inbox-filtros';
 
@@ -117,6 +120,7 @@ export function resumen(f, { colas, etapas, nombre, etiqueta, fase = (x) => x })
     if (f.respuesta) poner('personas', f.respuesta === 'si' ? 'Contestaron el broadcast' : 'No contestaron el broadcast', { respuesta: null });
     if (f.califica) poner('personas', f.califica === 'si' ? 'Califican' : 'No califican', { califica: null });
     if (f.inicio) poner('fechas', `Empezaron ${cuando(f, 'inicio')}`, { inicio: null, inicioDesde: '', inicioHasta: '' });
+    if (f.escribio) poner('fechas', `El lead escribió ${(ESCRIBIO.find(([v]) => v === f.escribio)?.[1] || f.escribio).toLowerCase()}`, { escribio: null });
     if (f.envio) poner('fechas', `Último mensaje ${cuando(f, 'envio')}`, { envio: null, envioDesde: '', envioHasta: '' });
     if (f.etiqueta) poner('etiquetas', `Con la etiqueta ${etiqueta(f.etiqueta)}`, { etiqueta: null });
     if (f.etiquetas?.length) poner('etiquetas', `Con ${f.etiquetas.map(etiqueta).join(', ')}`, { etiquetas: [] });

@@ -49,6 +49,17 @@ const porCerrarse = (c, ahora) => { const m = cierreMin(c, ahora); return m != n
 // Sin ningún recorrido: escribió pero ninguna palabra clave arrancó un flujo.
 export const flujoCortado = (c) => !c.ejecucion || CORTADOS.includes(c.ejecucion.estado);
 
+// Cuánto hace que escribió el lead (`ultimo_entrante_en`), en los tramos de la ventana de Instagram: 'dia' (menos de
+// 24 h: se le escribe normal) · 'semana' (de 24 h a 7 días: respuesta humana) · 'vieja' (más de 7 días: ya no se puede).
+export const ESCRIBIO = [['dia', 'Hace menos de 24 h'], ['semana', 'Entre 24 h y 7 días'], ['vieja', 'Hace más de 7 días']];
+function cumpleEscribio(c, tramo, ahora) {
+    if (!c.ultimo_entrante_en) return false;
+    const horas = (ahora - new Date(c.ultimo_entrante_en)) / 3600000;
+    if (tramo === 'dia') return horas < 24;
+    if (tramo === 'semana') return horas >= 24 && horas < 7 * 24;
+    return horas >= 7 * 24;
+}
+
 const vencida = (t, ahora) => Boolean(t?.vence) && new Date(t.vence) < ahora;
 
 export const COLAS = [
@@ -179,6 +190,7 @@ export function cumpleFiltro(c, f, ahora) {
     if (f.fases?.length && !f.fases.includes(c.fase)) return false;
     if (f.origen && c.canal !== f.origen) return false;
     if (!cumpleSeguimientos(c, f, ahora)) return false;
+    if (f.escribio && !cumpleEscribio(c, f.escribio, ahora)) return false;
     if (f.envioPor === 'lead') return c.ultimo_de === 'lead' && enRango(c.ultimo_en, f.envio, f.envioDesde, f.envioHasta, ahora)
         && cumpleFiltro(c, { ...f, envioPor: null, envio: null }, ahora);
     if (f.asignado === 'ninguno' && c.asignado) return false;

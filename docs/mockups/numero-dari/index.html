@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Mockup · El número de Dari en el Inbox</title>
+<title>Mockup v2 · El número de Dari en Work</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -195,12 +195,41 @@ textarea.campo{height:auto;min-height:90px;padding:9px 10px;resize:vertical;line
 .decisiones b{color:var(--text-on-surface)}
 code{font-family:ui-monospace,Consolas,monospace}
 [hidden]{display:none!important}
+
+/* v2: Confirmar y Seguir (las pantallas de Dari) */
+.vista{display:grid;gap:12px}
+.panel-pad{padding:16px}
+.tabla{display:grid;gap:4px}
+.tr{display:grid;grid-template-columns:minmax(180px,1.4fr) 150px 120px 150px minmax(170px,1fr) 190px;gap:10px;align-items:center;padding:9px 12px;border-radius:14px}
+.tr--cab{font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted-40);padding-top:2px;padding-bottom:2px}
+.tr--fila{background:var(--hundido);border:1px solid transparent}
+.tr--fila:hover{border-color:var(--border-subtle)}
+.tr--ok{opacity:.72}
+.grupo{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:800;margin:10px 4px 2px}
+.grupo .n{color:var(--text-muted-40);font-weight:700}
+.acc{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.ibtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;border:0;background:none;color:var(--wa)}
+.ibtn:hover{background:var(--bg-element)}
+.estado-wa{display:flex;flex-direction:column;gap:2px;font-size:11.5px;min-width:0}
+.estado-wa small{color:var(--text-muted);font-size:10.5px}
+.st-fila{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--hundido)}
+.st-quien{display:grid;gap:5px;min-width:0}
+.st-quien b{font-size:13.5px}
+.st-chips{display:flex;gap:5px;flex-wrap:wrap}
+.desde-ctx{display:inline-flex;gap:6px;align-items:center;font-size:11.5px;color:var(--text-muted);padding:6px 10px;border-radius:999px;background:var(--hundido)}
+.solo{display:grid;gap:4px;margin:0}
+.solo div{display:grid;grid-template-columns:110px 1fr;gap:6px;font-size:12px}
+.solo dt{color:var(--text-muted)} .solo dd{margin:0;font-weight:700}
+.solo .falta{color:var(--error)}
+.nota-v2{display:inline-flex;gap:5px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-secondary);border:1px dashed var(--brand-secondary-border);border-radius:99px;padding:2px 8px}
+.asignar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.asignar select{height:28px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);padding:0 8px;font-size:11.5px}
+.decisiones li{margin-bottom:4px}
 </style>
 </head>
-<body class="thalamus inbox" data-theme="dark">
+<body class="thalamus" data-theme="dark">
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 9.5c.3 1.6 1.9 3.6 4.4 4.8l1.2-1.2 2 .9c-.2 1.1-1.1 1.8-2.2 1.7-3.5-.4-6.6-3.5-6.9-6.9-.1-1.1.6-2 1.7-2.2l.9 2-1.1.9z"/></symbol>
-  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
   <symbol id="i-checks" viewBox="0 0 24 24"><path d="M18 6L7 17l-5-5"/><path d="M22 10l-7.5 7.5L13 16"/></symbol>
@@ -209,54 +238,48 @@ code{font-family:ui-monospace,Consolas,monospace}
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
 </svg>
 
 <div class="wrap">
   <header class="tope">
     <div class="logo">L</div>
-    <h1>Inbox</h1>
+    <h1>Work · Dari</h1>
     <div class="seg" id="vistas">
-      <button data-vista="chats" aria-pressed="true"><svg class="i s"><use href="#i-msg"/></svg>Conversaciones</button>
-      <button data-vista="plantillas" aria-pressed="false"><svg class="i s"><use href="#i-tpl"/></svg>Plantillas de WhatsApp <span class="n" id="nSug"></span></button>
+      <button data-vista="confirmar"><svg class="i s"><use href="#i-cal"/></svg>Confirmar</button>
+      <button data-vista="seguir"><svg class="i s"><use href="#i-msg"/></svg>Seguir</button>
+      <button data-vista="chats"><svg class="i s"><use href="#i-wa"/></svg>Inbox <span class="n" id="nInbox"></span></button>
+      <button data-vista="plantillas"><svg class="i s"><use href="#i-tpl"/></svg>Plantillas <span class="n" id="nSug"></span></button>
     </div>
     <div class="der">
       <span class="mut" style="font-size:11.5px">Ver como</span>
-      <div class="seg" id="roles">
-        <button data-rol="dari" aria-pressed="true">Dari</button>
-        <button data-rol="mario" aria-pressed="false">Mario</button>
-      </div>
+      <div class="seg" id="roles"><button data-rol="dari">Dari</button><button data-rol="mario">Mario</button></div>
       <button class="btn btn--sm" id="tema"><svg class="i s"><use href="#i-sun"/></svg>Claro / oscuro</button>
     </div>
   </header>
 
-  <div class="guia" id="guia">
+  <div class="guia">
     <svg class="i" style="color:var(--brand-secondary);margin-top:2px"><use href="#i-bolt"/></svg>
-    <div><b>Mockup que se puede usar.</b> Es el Inbox de Dari con su número (+55): todo lo que se le escribe a ese número le llega a ella, y lo que ella contesta sale por ese número.
+    <div><b>Mockup v2, sobre lo que ya está en producción.</b> El botón de WhatsApp de Confirmar, Seguir y la ficha ya existe (ADR-W333); acá se ve cómo quedaría con lo que falta. Los porcentajes son inventados: así se vería tras dos semanas de uso.
       <ol>
-        <li>Abrí <b>Laura Pérez</b> (por confirmar, sin chat todavía) y tocá <b>Elegir plantilla</b>: el motivo ya viene puesto y la plantilla que más responden, marcada.</li>
-        <li>Mandala: a los segundos Laura toca «Confirmo» y la llamada queda confirmada sola.</li>
-        <li>Probá <b>Martín Gómez</b> (no asistió) y, desde el modal, <b>Sugerir una plantilla nueva</b>.</li>
-        <li>Pasá a <b>Plantillas de WhatsApp</b> «viendo como Mario» para aprobarla y mandarla a Meta.</li>
+        <li>En <b>Confirmar</b>, tocá el ícono de WhatsApp de <b>Laura Pérez</b>: el motivo viene puesto y la que más responde, marcada. Mandala y a los segundos toca «Confirmo»: la fila pasa sola a Confirmados.</li>
+        <li>Probá con <b>Martín Gómez</b>: toca «Necesito cambiarla», le sale el link para reagendar y la conversación queda para Dari.</li>
+        <li>En <b>Seguir</b>, el motivo sale de la situación de cada fila. En <b>Inbox</b> está el chat con la tarjeta de la llamada y los recordatorios automáticos.</li>
+        <li>En <b>Plantillas</b>, «viendo como Mario», se aprueban las sugerencias de Dari y se ordenan las plantillas sin motivo.</li>
       </ol></div>
   </div>
 
-  <!-- Conversaciones -->
+  <section id="vConfirmar" class="vista panel panel-pad"></section>
+  <section id="vSeguir" class="vista panel panel-pad"></section>
   <section id="vChats" class="cv">
-    <aside class="panel cv-lista">
-      <div class="cv-lista-filtro" id="filtroLinea"></div>
-      <div class="buscar"><svg class="i s"><use href="#i-search"/></svg>Buscar por nombre o número</div>
-      <ul id="lista"></ul>
-    </aside>
+    <aside class="panel cv-lista"><ul id="lista"></ul></aside>
     <main class="panel cv-detalle" id="detalle"></main>
     <aside class="panel cv-ficha" id="ficha"></aside>
   </section>
-
-  <!-- Plantillas -->
-  <section id="vPlantillas" class="plt" hidden>
+  <section id="vPlantillas" class="plt">
     <aside class="panel plt-motivos" id="motivosPlt"></aside>
     <main class="panel plt-main" id="pltMain"></main>
   </section>
@@ -264,56 +287,58 @@ code{font-family:ui-monospace,Consolas,monospace}
   <section class="panel decisiones">
     <h3>Lo que falta decidir</h3>
     <ol>
-      <li><b>¿Quién aprueba las plantillas que sugiere Dari?</b> En el mockup, Mario (con «Ver como: Mario» aparecen Aprobar y Rechazar). La otra opción es que vayan directo a Meta.</li>
-      <li><b>«Confirmo» confirma sola la llamada.</b> Si preferís que Dari la revise, el botón la deja en «Confirmó el lead» y Dari la pasa a Confirmada.</li>
-      <li><b>Los recordatorios de 24 h y 1 h salen del número de Dari</b> (en la ficha, «Automático en este número»). El de 24 h sale solo si la llamada no está confirmada; el de 1 h sale siempre, con el link.</li>
-      <li><b>«Agendó» sigue por Instagram</b> y le avisa que Dari le va a escribir por WhatsApp.</li>
-      <li><b>El nombre que ve el lead:</b> hoy es «Mario Bühler». ¿Lo cambiamos a «Learnation» o a «Dari · Learnation»?</li>
+      <li><b>Las plantillas sin motivo no se ofrecen a leads.</b> De las 37 aprobadas del +55, casi todas son para alumnos (recuperación, vencidos, onboarding). Quedan en «Sin motivo» hasta que alguien les asigne uno; las de alumnos se marcan como tales y no aparecen en el modal.</li>
+      <li><b>Una primera tanda a Meta para arrancar:</b> <code>confirmacion_dari</code> (con «Confirmo» y «Necesito cambiarla», porque <code>confirmacion_agenda</code> no tiene botones), los dos recordatorios y una por motivo de Seguir. Los textos son los de la pestaña Plantillas: ¿los ajustamos antes de mandarlos?</li>
+      <li><b>Qué cuenta como «respondió»:</b> que el lead escriba o toque un botón dentro de las 48 h siguientes a la plantilla.</li>
+      <li><b>Escribirle desde Confirmar pasa la agenda a «Contactado» sola.</b> Desde Seguir no resuelve la fila: la fila sigue en Hoy con «Escrito, esperando respuesta» hasta que Dari marque qué pasó.</li>
+      <li><b>«Confirmo» confirma sola la llamada</b> y «Necesito cambiarla» le manda el link para reagendar y deja la conversación para Dari.</li>
+      <li><b>Los datos no se editan en el modal:</b> salen de la agenda. Si falta uno (por ejemplo, el link), esa plantilla no se puede mandar y lo dice.</li>
+      <li><b>Las sugerencias de Dari las aprueba Mario</b> antes de ir a Meta.</li>
+      <li><b>El nombre que ve el lead</b> sigue siendo «Mario Bühler». ¿Lo cambiamos a «Dari · Learnation»?</li>
     </ol>
   </section>
 </div>
 
-<!-- Modal: escribirle por WhatsApp -->
+<!-- Modal: escribirle por WhatsApp (el de producción, con motivo y porcentaje) -->
 <div class="scrim" id="mEscribir"><div class="modal" role="dialog">
-  <div class="modal-cab"><div><h3 id="mEscTitulo"></h3>
-    <span class="desde"><svg class="i s" style="color:var(--wa)"><use href="#i-wa"/></svg>Sale desde el <b>número de Dari · +55 41 9744-6766</b> · el lead lo ve como «Mario Bühler»</span></div>
+  <div class="modal-cab"><div style="display:grid;gap:4px"><h3 id="mEscTitulo"></h3>
+    <span class="desde"><svg class="i s" style="color:var(--wa)"><use href="#i-wa"/></svg>Sale desde el <b>número de Dari (+55 41 9744-6766)</b> y la conversación queda en su Inbox</span></div>
     <button class="cerrar" data-cerrar><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div><div class="rotulo" style="margin-bottom:6px">Motivo del contacto</div><div class="inserta" id="mMotivos" style="gap:6px"></div></div>
+  <div><div class="rotulo" style="margin-bottom:6px">Motivo <span class="nota-v2">nuevo</span></div><div class="inserta" id="mMotivos" style="gap:6px"></div></div>
   <div class="dos">
-    <div class="sec"><div class="rotulo">Plantillas de este motivo · cuánto responden</div><div class="plantillas" id="mPlantillas"></div>
-      <div class="sec" style="margin-top:6px"><div class="rotulo">Se completa solo</div><div class="vars" id="mVars"></div></div></div>
+    <div class="sec"><div class="rotulo">Plantillas de este motivo · cuánto responden <span class="nota-v2">nuevo</span></div><div class="plantillas" id="mPlantillas"></div>
+      <div class="sec" style="margin-top:6px"><div class="rotulo">Se completa solo</div><dl class="solo" id="mVars"></dl></div></div>
     <div class="sec"><div class="rotulo">Así le llega</div><div class="wa-prev" id="mPrev"></div></div>
   </div>
   <div class="modal-pie">
-    <button class="btn btn--link" id="aSugerir"><svg class="i s"><use href="#i-bulb"/></svg>Sugerir una plantilla nueva para este motivo</button>
+    <button class="btn btn--link" id="aSugerir"><svg class="i s"><use href="#i-bulb"/></svg>Sugerir una plantilla para este motivo</button>
     <div class="der"><button class="btn" data-cerrar>Cancelar</button><button class="btn btn--pri" id="mMandar"><svg class="i s"><use href="#i-send"/></svg>Mandar</button></div>
   </div>
 </div></div>
 
 <!-- Modal: sugerir plantilla -->
 <div class="scrim" id="mSugerir"><div class="modal" role="dialog" style="width:min(820px,100%)">
-  <div class="modal-cab"><div><h3>Sugerir una plantilla</h3><span class="mut" style="font-size:12px">Va a revisión. Si se aprueba, Work la crea en Meta (cuenta del +55) y aparece en su motivo.</span></div>
+  <div class="modal-cab"><div><h3>Sugerir una plantilla</h3><span class="mut" style="font-size:12px">Va a revisión de Mario. Si la aprueba, Work la crea en Meta (cuenta del +55) y aparece en su motivo.</span></div>
     <button class="cerrar" data-cerrar><svg class="i"><use href="#i-x"/></svg></button></div>
   <div class="dos">
     <div class="sec" style="gap:10px">
       <label class="sec"><span class="rotulo">Motivo</span><select class="campo" id="sMotivo"></select></label>
-      <label class="sec"><span class="rotulo">Mensaje</span><textarea class="campo" id="sTexto">{nombre}, te escribo porque ayer no pudimos conectarnos a las {hora}. ¿Te busco otro horario esta semana? Así no perdés tu lugar.</textarea>
+      <label class="sec"><span class="rotulo">Mensaje</span><textarea class="campo" id="sTexto">{nombre}, te escribo porque ayer no pudimos conectarnos a las {hora}. ¿Te busco otro horario esta semana?</textarea>
         <div class="inserta" id="sVars"></div></label>
       <div class="sec"><span class="rotulo">Botones (hasta 3)</span>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px"><input class="campo" id="sB1" value="Sí, otro horario" maxlength="20"><input class="campo" id="sB2" value="Ya no me interesa" maxlength="20"><input class="campo" id="sB3" placeholder="(opcional)" maxlength="20"></div></div>
       <label class="sec"><span class="rotulo">¿Por qué la proponés?</span><input class="campo" id="sPorque" value="Los que no vinieron me contestan más si les ofrezco el horario directo"></label>
     </div>
-    <div class="sec"><div class="rotulo">Así le llegaría (con los datos de Martín)</div><div class="wa-prev" id="sPrev"></div>
-      <div class="aviso"><svg class="i s"><use href="#i-lock"/></svg>Meta la revisa como «de utilidad»: nada de promociones ni descuentos, o la rechaza o la pasa a marketing (más cara y con menos entrega).</div></div>
+    <div class="sec"><div class="rotulo">Así le llegaría</div><div class="wa-prev" id="sPrev"></div>
+      <div class="aviso"><svg class="i s"><use href="#i-lock"/></svg>Meta la revisa como «de utilidad»: nada de promociones ni descuentos, o la rechaza.</div></div>
   </div>
   <div class="modal-pie"><span class="mut" style="font-size:11.5px">Nombre en Meta: <code id="sNombre"></code></span>
     <div class="der"><button class="btn" data-cerrar>Cancelar</button><button class="btn btn--pri" id="sMandar">Mandar a revisión</button></div></div>
 </div></div>
 
-<!-- Modal: rechazar -->
 <div class="scrim" id="mRechazo"><div class="modal" role="dialog" style="width:min(480px,100%)">
   <div class="modal-cab"><h3>Devolverla a Dari</h3><button class="cerrar" data-cerrar><svg class="i"><use href="#i-x"/></svg></button></div>
-  <label class="sec"><span class="rotulo">Qué cambiar</span><textarea class="campo" id="rMotivo">Suena a venta: sacá «no perdés tu lugar» y dejá solo la pregunta del horario.</textarea></label>
+  <label class="sec"><span class="rotulo">Qué cambiar</span><textarea class="campo" id="rMotivo">Suena a venta: dejá solo la pregunta del horario.</textarea></label>
   <div class="modal-pie"><div class="der"><button class="btn" data-cerrar>Cancelar</button><button class="btn btn--pri" id="rMandar">Devolver</button></div></div>
 </div></div>
 
@@ -322,7 +347,7 @@ code{font-family:ui-monospace,Consolas,monospace}
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const ico = (id, cls = 'i s') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
-const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = (t) => String(t ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 const MOTIVOS = {
   confirmar: { l: 'Por confirmar', c: 'var(--info)' },
@@ -333,221 +358,217 @@ const MOTIVOS = {
   pensar: { l: 'Lo va a pensar', c: '#7D63E6' },
   low_ticket: { l: 'Low ticket', c: '#3B9555' },
 };
-const VAR_LABEL = { nombre: 'Nombre', dia: 'Día', hora: 'Hora', closer: 'Closer', link: 'Link' };
+const DATO = { nombre: 'Nombre', dia: 'Día', hora: 'Hora', closer: 'Closer', link: 'Link de la llamada' };
 
-// estado: aprobada · meta · sugerida · rechazada
+// e: aprobada · meta · sugerida · rechazada. m: el motivo (null = sin motivo; alumnos: true = es para alumnos)
 let PLANTILLAS = [
-  { n: 'confirmacion_agenda', m: 'confirmar', e: 'aprobada', env: 212, resp: 129, vars: ['nombre', 'dia', 'hora'], botones: ['Confirmo', 'Necesito cambiarla'],
-    t: 'Hola {{1}}, cómo estás? Te escribe Darian, directora de diagnósticos de Learnation. Veo que solicitaste una Sesión de Aceleración para este {{2}} a las {{3}}. ¿Ese horario te queda 100% cómodo?' },
-  { n: 'confirmacion_dari_corta', m: 'confirmar', e: 'aprobada', env: 58, resp: 27, vars: ['nombre', 'dia', 'hora', 'closer'], botones: ['Confirmo', 'Necesito cambiarla'],
-    t: 'Hola {{1}}! Soy Dari de Learnation 👋 Te espero el {{2}} a las {{3}} para tu sesión con {{4}}. ¿Me confirmás?' },
-  { n: 'recordatorio_llamada_24h', m: 'recordatorio', e: 'meta', env: 0, resp: 0, vars: ['nombre', 'hora', 'closer'], botones: ['Ahí estaré', 'Necesito cambiarla'],
+  { n: 'confirmacion_dari', m: 'confirmar', e: 'aprobada', env: 96, resp: 71, vars: ['nombre', 'dia', 'hora', 'closer'], botones: ['Confirmo', 'Necesito cambiarla'], nueva: true,
+    t: 'Hola {{1}}! Soy Dari de Learnation 👋 Te espero el {{2}} a las {{3}} para tu Sesión de Aceleración con {{4}}. ¿Me confirmás?' },
+  { n: 'confirmacion_agenda', m: 'confirmar', e: 'aprobada', env: 212, resp: 129, vars: ['nombre', 'dia', 'hora'], botones: [],
+    t: 'Hola {{1}}, cómo estás?\n\nTe escribe Darian, directora de diagnósticos de Learnation.\n\nVeo que solicitaste una Sesión de Aceleración para este {{2}} a las {{3}}\n\nEse horario te queda 100% cómodo para enfocarte al máximo?' },
+  { n: 'call_confirmation', m: 'confirmar', e: 'aprobada', env: 40, resp: 15, vars: ['nombre', 'closer', 'dia', 'hora'], botones: [],
+    t: 'Hola {{1}}, cómo estás?\n\nTe escribe {{2}}, director de diagnósticos de Learnation.\n\nVeo que solicitaste una Sesión de Aceleración para este {{3}} a las {{4}}\n\nEse horario te queda 100% cómodo para enfocarte al máximo?' },
+  { n: 'recordatorio_llamada_24h', m: 'recordatorio', e: 'aprobada', env: 58, resp: 31, vars: ['nombre', 'hora', 'closer'], botones: ['Ahí estaré', 'Necesito cambiarla'], nueva: true,
     t: '{{1}}, mañana a las {{2}} es tu Sesión de Aceleración con {{3}}. ¿Seguimos en pie?' },
-  { n: 'recordatorio_llamada_1h', m: 'recordatorio', e: 'meta', env: 0, resp: 0, vars: ['nombre', 'link'], botones: [],
+  { n: 'recordatorio_llamada_1h', m: 'recordatorio', e: 'aprobada', env: 61, resp: 18, vars: ['nombre', 'link'], botones: [], nueva: true,
     t: '{{1}}, en una hora arrancamos 🙌 Este es el link de la llamada: {{2}}' },
-  { n: 'dari_no_asistio_1', m: 'no_asistio', e: 'aprobada', env: 74, resp: 28, vars: ['nombre', 'hora'], botones: ['Sí, otro horario', 'Ya no me interesa'],
+  { n: 'dari_no_asistio_1', m: 'no_asistio', e: 'aprobada', env: 34, resp: 14, vars: ['nombre', 'hora'], botones: ['Sí, otro horario', 'Ya no me interesa'], nueva: true,
     t: 'Hola {{1}}, te esperamos a las {{2}} y no pudimos conectarnos. ¿Pasó algo? Si querés, te busco otro horario esta semana.' },
-  { n: 'dari_cancelo_1', m: 'cancelo', e: 'aprobada', env: 41, resp: 12, vars: ['nombre'], botones: ['Fue el horario', 'Otra cosa'],
+  { n: 'dari_cancelo_1', m: 'cancelo', e: 'aprobada', env: 21, resp: 7, vars: ['nombre'], botones: ['Fue el horario', 'Otra cosa'], nueva: true,
     t: 'Hola {{1}}, vi que cancelaste tu sesión. ¿Fue por el horario o por otra cosa? Si es el horario, te lo acomodo.' },
-  { n: 'dari_sin_fecha_1', m: 'sin_fecha', e: 'aprobada', env: 63, resp: 21, vars: ['nombre', 'link'], botones: [],
-    t: '{{1}}, quedamos en buscar otro día para tu sesión. Te dejo el link para que elijas el que te quede mejor: {{2}}' },
-  { n: 'vencidos', m: 'sin_fecha', e: 'aprobada', env: 180, resp: 40, vars: ['nombre'], botones: ['Sí', 'Ahora no'],
-    t: 'Hola {{1}}! ¿Seguís con ganas de mejorar tu forma de estudiar?' },
-  { n: 'dari_pensar_1', m: 'pensar', e: 'aprobada', env: 52, resp: 21, vars: ['nombre', 'closer'], botones: [],
+  { n: 'dari_sin_fecha_1', m: 'sin_fecha', e: 'aprobada', env: 27, resp: 9, vars: ['nombre'], botones: ['Elegir otro día', 'Más adelante'], nueva: true,
+    t: '{{1}}, quedamos en buscar otro día para tu sesión. ¿Te paso los horarios de esta semana?' },
+  { n: 'dari_pensar_1', m: 'pensar', e: 'aprobada', env: 30, resp: 12, vars: ['nombre', 'closer'], botones: [], nueva: true,
     t: '{{1}}, ¿cómo venís con la decisión? Si te quedó alguna duda de la sesión con {{2}}, contame y lo vemos.' },
-  { n: 'follow_ups', m: 'pensar', e: 'aprobada', env: 95, resp: 25, vars: ['nombre'], botones: [],
-    t: 'Hola {{1}}, ¿pudiste pensarlo?' },
-  { n: 'dari_low_ticket_1', m: 'low_ticket', e: 'aprobada', env: 33, resp: 10, vars: ['nombre', 'link'], botones: ['Pasame los detalles'],
-    t: '{{1}}, tenemos una opción más accesible para empezar: {{2}}. ¿Te paso los detalles?' },
+  { n: 'dari_low_ticket_1', m: 'low_ticket', e: 'aprobada', env: 18, resp: 5, vars: ['nombre'], botones: ['Pasame los detalles'], nueva: true,
+    t: '{{1}}, tenemos una opción más accesible para empezar a ordenar tu estudio. ¿Te paso los detalles?' },
   { n: 'dari_pensar_2', m: 'pensar', e: 'sugerida', env: 0, resp: 0, vars: ['nombre', 'closer'], botones: [], autor: 'Dari', cuando: 'ayer',
-    porque: 'Las de «pensar» que preguntan algo concreto me las contestan más por chat',
-    t: '{{1}}, me quedé pensando en lo que charlaste con {{2}}. ¿Qué es lo que más te frena hoy?' },
+    porque: 'Las de «pensar» que preguntan algo concreto me las contestan más', t: '{{1}}, me quedé pensando en lo que charlaste con {{2}}. ¿Qué es lo que más te frena hoy?' },
   { n: 'dari_cancelo_2', m: 'cancelo', e: 'rechazada', env: 0, resp: 0, vars: ['nombre'], botones: [], autor: 'Dari', cuando: 'hace 3 días',
     rechazo: 'Meta: «contenido promocional en una plantilla de utilidad»', t: '{{1}}, si reagendás esta semana te regalo una clase extra 🎁' },
+  // Las que ya están en el +55 y no son para leads (37 aprobadas en total; acá, una muestra)
+  ...['recuperation_one', 'recuperation_two', 'vencidos', 'unmesvencimiento', 'onboarding_dos', 'variante_i', 'estancados_unod', 'lunes_rr_'].map((n) =>
+    ({ n, m: null, e: 'aprobada', env: 0, resp: 0, vars: ['nombre'], botones: [], t: 'Hola {{1}}, te saluda Dari de Learnation. (texto para alumnos)' })),
+  ...['webinar_quince_agosto', 'testing'].map((n) => ({ n, m: null, e: 'aprobada', env: 0, resp: 0, vars: [], botones: [], t: n === 'testing' ? 'Hola' : 'Holaa! Soy Mario, te acordás de mi? (texto del webinar)' })),
 ];
 
-const ZONA = '(hora Argentina)';
-let CONVS = [
-  { id: 1, nombre: 'Laura Pérez', tel: '+54 9 11 5523-8841', ig: '@lauperez.med', linea: 'dari', motivo: 'confirmar', ventana: false, sinLeer: 0, hora: 'ayer',
-    llamada: { estado: 'pendiente', dia: 'jueves 4/12', hora: '18:00', closer: 'Jean Carlo' }, link: 'learnation.app/r/lp84',
-    msgs: [{ t: 'ev', x: 'Agendó por Instagram · Sesión de Aceleración, jue 4/12 18:00' }, { t: 'ev', x: 'Pasó a «Por confirmar» de Dari' }],
-    hist: [], previa: 'Agendó por Instagram' },
-  { id: 2, nombre: 'Martín Gómez', tel: '+52 1 55 4021-7730', ig: '@martingomez', linea: 'dari', motivo: 'no_asistio', ventana: false, sinLeer: 0, hora: 'lun',
-    llamada: { estado: 'no_asistio', dia: 'lunes 1/12', hora: '17:00', closer: 'Kerwin' }, link: 'learnation.app/r/mg21',
-    msgs: [{ t: 'out', x: 'Hola Martín! Soy Dari de Learnation 👋 Te espero el lunes 1/12 a las 17:00 para tu sesión con Kerwin. ¿Me confirmás?', pl: 'confirmacion_dari_corta', st: 3 },
-      { t: 'in', x: 'Confirmo', boton: true }, { t: 'ev', x: 'La llamada quedó confirmada (tocó «Confirmo»)', k: 'ok' }, { t: 'ev', x: 'No asistió a la llamada · lun 1/12 17:00' }],
-    hist: [{ m: 'confirmar', pl: 'confirmacion_dari_corta', c: 'sáb 29/11', r: 'Respondió' }], previa: 'Confirmo' },
-  { id: 3, nombre: 'Sofía Ruiz', tel: '+54 9 351 662-1190', ig: '@sofi.ruiz', linea: 'dari', motivo: 'recordatorio', ventana: true, sinLeer: 2, hora: '10:42',
-    llamada: { estado: 'confirmada', dia: 'hoy', hora: '19:00', closer: 'Jean Carlo' }, link: 'learnation.app/r/sr90',
-    msgs: [{ t: 'out', x: 'Hola Sofía, cómo estás? Te escribe Darian, directora de diagnósticos de Learnation. Veo que solicitaste una Sesión de Aceleración para este martes 2/12 a las 19:00. ¿Ese horario te queda 100% cómodo?', pl: 'confirmacion_agenda', st: 3 },
-      { t: 'in', x: 'Confirmo', boton: true }, { t: 'ev', x: 'La llamada quedó confirmada (tocó «Confirmo»)', k: 'ok' },
-      { t: 'in', x: 'Una pregunta, ¿la llamada es por Meet?' }, { t: 'in', x: 'Y dura una hora más o menos?' }],
-    hist: [{ m: 'confirmar', pl: 'confirmacion_agenda', c: 'dom 30/11', r: 'Confirmó' }], previa: 'Y dura una hora más o menos?' },
-  { id: 4, nombre: 'Diego Fernández', tel: '+57 300 812-4467', ig: '@diegofz', linea: 'dari', motivo: 'sin_fecha', ventana: false, sinLeer: 0, hora: '28 nov',
-    llamada: { estado: 'reagendar', dia: 'sin fecha', hora: '—', closer: 'Kerwin' }, link: 'learnation.app/r/df07',
-    msgs: [{ t: 'in', x: 'Esta semana no puedo, después te aviso' }, { t: 'ev', x: 'Reprogramó sin fecha' }], hist: [], previa: 'Esta semana no puedo, después te aviso' },
-  { id: 5, nombre: 'Camila Torres', tel: '+54 9 261 503-2211', ig: '@cami.torres', linea: 'dari', motivo: 'pensar', ventana: false, sinLeer: 0, hora: '27 nov',
-    llamada: { estado: 'hecha', dia: 'jue 27/11', hora: '16:00', closer: 'Jean Carlo' }, link: 'learnation.app/r/ct33',
-    msgs: [{ t: 'ev', x: 'Llamada hecha · «Lo va a pensar»' }], hist: [], previa: 'Llamada hecha · lo va a pensar' },
-  { id: 6, nombre: 'Lucas Díaz', tel: '+54 9 11 3301-8820', ig: '@lucasdiaz', linea: null, setter: 'Ana', motivo: null, ventana: true, sinLeer: 1, hora: '11:05',
-    llamada: null, msgs: [{ t: 'in', x: 'Hola! vi lo del taller, ¿cuándo es?' }], hist: [], previa: 'Hola! vi lo del taller, ¿cuándo es?' },
+// Las agendas de Dari: en Confirmar (etapa) o en Seguir (situacion). conv: la conversación con el +55.
+let LEADS = [
+  { id: 1, nombre: 'Laura Pérez', tel: '+54 9 11 5523-8841', closer: 'Jean Carlo', dia: 'jueves 4/12', hora: '18:00', link: 'meet.google.com/abc-defg-hij',
+    lugar: 'confirmar', etapa: 'por_contactar', responde: 'confirmo', conv: null },
+  { id: 2, nombre: 'Martín Gómez', tel: '+52 1 55 4021-7730', closer: 'Marlon', dia: 'jueves 4/12', hora: '17:00', link: 'meet.google.com/klm-nopq-rst',
+    lugar: 'confirmar', etapa: 'por_contactar', responde: 'cambiar', conv: null },
+  { id: 3, nombre: 'Sofía Ruiz', tel: '+54 9 351 662-1190', closer: 'Jean Carlo', dia: 'hoy', hora: '19:00', link: 'meet.google.com/uvw-xyza-bcd',
+    lugar: 'confirmar', etapa: 'confirmado', responde: 'texto', estado: 'confirmada',
+    conv: { ventana: true, sinLeer: 2, hora: '10:42', hist: [{ m: 'confirmar', pl: 'confirmacion_dari', c: 'mar 2/12', r: 'Confirmó' }],
+      msgs: [{ t: 'out', x: 'Hola Sofía! Soy Dari de Learnation 👋 Te espero el miércoles 3/12 a las 19:00 para tu Sesión de Aceleración con Jean Carlo. ¿Me confirmás?', pl: 'confirmacion_dari', botones: ['Confirmo', 'Necesito cambiarla'], st: 3 },
+        { t: 'in', x: 'Confirmo', boton: true }, { t: 'ev', x: 'La llamada quedó confirmada (tocó «Confirmo»)', k: 'ok' },
+        { t: 'ev', x: 'Recordatorio 24 h: no salió (ya había confirmado)', k: 'auto' },
+        { t: 'in', x: 'Una pregunta, ¿la llamada es por Meet?' }, { t: 'in', x: 'Y dura una hora más o menos?' }] } },
+  { id: 4, nombre: 'Lucía Benítez', tel: '+57 300 812-4467', closer: 'Marlon', dia: 'viernes 5/12', hora: '11:00', link: '',
+    lugar: 'confirmar', etapa: 'contactado', responde: 'texto', conv: null },
+  { id: 5, nombre: 'Diego Fernández', tel: '+57 300 115-2290', closer: 'Kerwin', dia: 'lunes 1/12', hora: '17:00', link: '',
+    lugar: 'seguir', situacion: 'no_asistio', intento: 1, responde: 'texto', conv: null },
+  { id: 6, nombre: 'Camila Torres', tel: '+54 9 261 503-2211', closer: 'Jean Carlo', dia: 'jueves 27/11', hora: '16:00', link: '',
+    lugar: 'seguir', situacion: 'pensar', intento: 2, responde: 'texto', conv: null },
+  { id: 7, nombre: 'Andrés Molina', tel: '+56 9 8812 4410', closer: 'Marlon', dia: 'sábado 29/11', hora: '12:00', link: '',
+    lugar: 'seguir', situacion: 'cancelo', intento: 1, responde: 'texto', conv: null },
 ];
 
-let S = { vista: 'chats', rol: 'dari', abierta: 1, linea: 'dari', motivoPlt: 'todos', tabPlt: 'aprobada', mMotivo: null, mPl: null, rechazando: null };
-
+let S = { vista: 'confirmar', rol: 'dari', abierta: 3, motivoPlt: 'todos', tabPlt: 'aprobada', lead: null, mMotivo: null, mPl: null, rechazando: null };
 const pct = (p) => (p.env ? Math.round((p.resp / p.env) * 100) : null);
-const conv = () => CONVS.find((c) => c.id === S.abierta);
-function valores(c) {
-  const l = c.llamada || {};
-  return { nombre: c.nombre.split(' ')[0], dia: l.dia || '', hora: l.hora ? `${l.hora} ${ZONA}` : '', closer: l.closer || '', link: c.link || '' };
-}
-function rellenar(p, v, marcar) {
-  return esc(p.t).replace(/\{\{(\d)\}\}/g, (_, n) => { const k = p.vars[n - 1]; const x = esc(v[k] ?? ''); return marcar ? `<mark>${x}</mark>` : x; });
-}
-function toast(txt) {
-  const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = ico('check', 'i') + `<span>${txt}</span>`;
-  $('#toasts').appendChild(d); setTimeout(() => d.remove(), 4200);
-}
+const lead = (id) => LEADS.find((l) => l.id === id);
+const valores = (l) => ({ nombre: l.nombre.split(' ')[0], dia: l.dia, hora: l.hora, closer: l.closer, link: l.link });
+const rellenar = (p, v, marcar) => esc(p.t).replace(/\{\{(\d)\}\}/g, (_, n) => { const x = esc(v[p.vars[n - 1]] || '…'); return marcar ? `<mark>${x}</mark>` : x; });
+function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = ico('check', 'i') + `<span>${txt}</span>`; $('#toasts').appendChild(d); setTimeout(() => d.remove(), 4500); }
 const ESTADOS = { pendiente: ['Por confirmar', 'var(--info)'], confirmada: ['Confirmada', 'var(--success)'], no_contesta: ['No contesta', 'var(--warning)'],
-  no_asistio: ['No asistió', 'var(--error)'], reagendar: ['Reagendar', 'var(--warning)'], cancelada: ['Cancelada', 'var(--error)'], hecha: ['Hecha', 'var(--idle)'] };
+  reagendar: ['Reagendar', 'var(--warning)'], cancelada: ['Cancelada', 'var(--error)'] };
 
-/* ---------- Lista ---------- */
-function renderFiltro() {
-  const n = (f) => CONVS.filter((c) => (f === 'todas' ? true : f === 'dari' ? c.linea === 'dari' : !c.linea)).length;
-  $('#filtroLinea').innerHTML = [['dari', 'Número de Dari'], ['principal', 'Principal'], ['todas', 'Todas']].map(([k, l]) =>
-    `<button class="chip chip--btn" style="--c:var(--brand-secondary)" aria-pressed="${S.linea === k}" data-linea="${k}">${l} · ${n(k)}</button>`).join('');
+/* ---------- Estado de WhatsApp de una fila (Confirmar y Seguir) ---------- */
+function estadoWa(l) {
+  if (!l.wa) return '<span class="mut40" style="font-size:11.5px">—</span>';
+  const t = { escrito: ['Le escribiste', 'var(--info)', 'esperando respuesta'], confirmo: ['Confirmó por WhatsApp', 'var(--success)', 'tocó «Confirmo»'],
+    cambiar: ['Pidió cambiarla', 'var(--warning)', 'le salió el link · te toca'], respondio: ['Respondió', 'var(--success)', 'abrí el chat'] }[l.wa];
+  return `<span class="estado-wa"><span class="chip" style="--c:${t[1]};justify-self:start">${ico('wa')}${t[0]}</span><small>${l.waHora || 'ahora'} · ${t[2]}${l.wa !== 'escrito' ? ` · <button class="btn btn--link" style="font-size:10.5px" data-chat="${l.id}">Ver chat</button>` : ''}</small></span>`;
 }
+
+/* ---------- Confirmar ---------- */
+function renderConfirmar() {
+  const grupos = [['por_contactar', 'Por contactar'], ['contactado', 'Contactados'], ['confirmado', 'Confirmados']];
+  const filas = (k) => LEADS.filter((l) => l.lugar === 'confirmar' && l.etapa === k);
+  $('#vConfirmar').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><b style="font-size:15px">Confirmar</b>
+      <span class="desde-ctx">${ico('wa')}El ícono abre el modal y le escribe desde tu número (+55)</span></div>
+    <div class="tabla"><div class="tr tr--cab"><span>Nombre</span><span>Llamada</span><span>Closer</span><span>Teléfono</span><span>WhatsApp <span class="nota-v2">nuevo</span></span><span></span></div>
+    ${grupos.map(([k, t]) => filas(k).length ? `<div class="grupo"><span class="chip" style="--c:${k === 'confirmado' ? 'var(--success)' : k === 'contactado' ? 'var(--warning)' : 'var(--info)'}">${t}</span><span class="n">${filas(k).length}</span></div>` +
+      filas(k).map((l) => `<div class="tr tr--fila${k === 'confirmado' ? ' tr--ok' : ''}"><b>${l.nombre}</b><span>${l.dia} · ${l.hora}</span><span>${l.closer}</span><span class="mut">${l.tel}</span>
+        <span>${estadoWa(l)}</span>
+        <span class="acc"><button class="ibtn" title="Escribirle por WhatsApp" data-escribir="${l.id}">${ico('wa', 'i')}</button>
+          ${k === 'confirmado' ? `<span class="chip" style="--c:var(--success)">${ico('check')}Listo</span>` : `<button class="btn btn--sm${k === 'contactado' ? ' btn--pri' : ''}" data-avanzar="${l.id}">${k === 'contactado' ? 'Confirmar' : 'Contactado'}</button>`}</span></div>`).join('') : '').join('')}</div>`;
+}
+
+/* ---------- Seguir ---------- */
+const SIT = { no_asistio: 'No asistió', pensar: 'Lo va a pensar', cancelo: 'Canceló', sin_fecha: 'Reprogramó sin fecha', low_ticket: 'Low ticket en seguimiento' };
+function renderSeguir() {
+  const filas = LEADS.filter((l) => l.lugar === 'seguir');
+  $('#vSeguir').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><b style="font-size:15px">Seguir · Hoy</b><span class="mut">${filas.length} pendientes</span>
+      <span class="desde-ctx">${ico('wa')}El motivo de la plantilla sale de la situación de la fila</span></div>` +
+    filas.map((l) => `<div class="st-fila"><span class="av">${l.nombre.split(' ').map((p) => p[0]).join('')}</span>
+      <div class="st-quien"><b>${l.nombre}</b><div class="st-chips"><span class="chip" style="--c:${MOTIVOS[l.situacion].c}">${SIT[l.situacion]}</span><span class="chip">Contacto ${l.intento} de 3</span>
+        <span class="chip mut">${l.closer} · ${l.dia}</span>${l.wa ? estadoWa(l) : ''}</div></div>
+      <div class="acc"><button class="btn btn--sm" data-escribir="${l.id}">${ico('send')}WhatsApp</button><button class="btn btn--sm">${ico('phone')}No respondió</button><button class="btn btn--sm btn--pri">Contestó</button></div></div>`).join('');
+}
+
+/* ---------- Inbox de Dari ---------- */
+function conLeads() { return LEADS.filter((l) => l.conv); }
 function renderLista() {
-  renderFiltro();
-  const filas = CONVS.filter((c) => (S.linea === 'todas' ? true : S.linea === 'dari' ? c.linea === 'dari' : !c.linea));
-  $('#lista').innerHTML = filas.map((c) => {
-    const m = c.motivo && MOTIVOS[c.motivo]; const e = c.llamada && ESTADOS[c.llamada.estado];
-    return `<li><button class="cv-item${c.sinLeer ? ' cv-item--nuevo' : ''}" aria-pressed="${c.id === S.abierta}" data-conv="${c.id}">
-      <span class="red">${ico('wa', 'i')}${c.linea ? '<span class="linea">+55</span>' : ''}</span>
-      <span class="cv-item-cuerpo">
-        <span class="cv-item-cab"><strong>${c.nombre}</strong><span class="cv-item-hora">${c.hora}</span></span>
-        <span class="cv-item-texto"><span>${esc(c.previa)}</span>${c.sinLeer ? `<i class="cv-sin-leer">${c.sinLeer}</i>` : ''}</span>
-        <span class="cv-item-pie">${m ? `<span class="chip" style="--c:${m.c}">${m.l}</span>` : ''}${e ? `<span class="chip" style="--c:${e[1]}">${ico('cal')}${c.llamada.dia} ${c.llamada.hora}</span>` : ''}
-          ${!c.linea ? `<span class="chip">Setter: ${c.setter}</span>` : ''}${!c.ventana && c.linea ? `<span class="chip" style="--c:var(--idle)">${ico('lock')}24 h</span>` : ''}</span>
-      </span></button></li>`;
-  }).join('') || '<li class="mut" style="padding:20px;text-align:center">Nada por acá</li>';
+  $('#lista').innerHTML = conLeads().map((l) => {
+    const c = l.conv; const ult = [...c.msgs].reverse().find((m) => m.t !== 'ev');
+    return `<li><button class="cv-item${c.sinLeer ? ' cv-item--nuevo' : ''}" aria-pressed="${l.id === S.abierta}" data-conv="${l.id}">
+      <span class="red">${ico('wa', 'i')}<span class="linea">+55</span></span>
+      <span class="cv-item-cuerpo"><span class="cv-item-cab"><strong>${l.nombre}</strong><span class="cv-item-hora">${c.hora}</span></span>
+        <span class="cv-item-texto"><span>${esc(ult ? (ult.t === 'out' ? 'Vos: ' : '') + ult.x : '')}</span>${c.sinLeer ? `<i class="cv-sin-leer">${c.sinLeer}</i>` : ''}</span>
+        <span class="cv-item-pie">${c.teToca ? '<span class="chip" style="--c:var(--warning)">Te toca</span>' : ''}<span class="chip" style="--c:${ESTADOS[l.estado || 'pendiente'][1]}">${ico('cal')}${l.dia} ${l.hora}</span></span></span></button></li>`;
+  }).join('') || '<li class="mut" style="padding:20px;text-align:center">Todavía no le escribiste a nadie</li>';
 }
-
-/* ---------- Chat ---------- */
 function burbuja(m) {
   if (m.t === 'ev') return `<li class="cv-evento${m.k ? ' cv-evento--' + m.k : ''}">${m.k === 'auto' ? ico('bolt') : m.k === 'ok' ? ico('check') : ''}${esc(m.x)}</li>`;
-  if (m.t === 'in') return `<li class="cv-burbuja cv-burbuja--entrante">${m.boton ? `<span class="toco">${ico('check')}Tocó un botón</span>\n` : ''}${esc(m.x)}<span class="meta">${m.h || ''}</span></li>`;
-  const tilde = m.st >= 2 ? ico('checks') : ico('check');
+  if (m.t === 'in') return `<li class="cv-burbuja cv-burbuja--entrante">${m.boton ? `<span class="toco">${ico('check')}Tocó un botón</span>\n` : ''}${esc(m.x)}</li>`;
   const estado = ['Enviando…', 'Enviado', 'Entregado', 'Leído'][m.st || 0];
-  return `<li class="cv-burbuja cv-burbuja--saliente">${m.pl ? `<span class="pl">${ico('tpl')}${m.pl}</span>` : ''}${esc(m.x)}${m.botones?.length ? `<span class="botones">${m.botones.map((b) => `<span>${esc(b)}</span>`).join('')}</span>` : ''}<span class="meta">${m.h || ''} · ${estado} ${tilde}</span></li>`;
+  return `<li class="cv-burbuja cv-burbuja--saliente">${m.pl ? `<span class="pl">${ico('tpl')}${m.pl}</span>` : ''}${esc(m.x)}${m.botones?.length ? `<span class="botones">${m.botones.map((b) => `<span>${esc(b)}</span>`).join('')}</span>` : ''}<span class="meta">${estado} ${m.st >= 2 ? ico('checks') : ico('check')}</span></li>`;
 }
 function renderDetalle() {
-  const c = conv(); const d = $('#detalle');
-  if (!c) { d.innerHTML = '<div class="vacio">Elegí una conversación</div>'; return; }
-  const l = c.llamada; const e = l && ESTADOS[l.estado];
-  const acciones = l && !['hecha', 'cancelada'].includes(l.estado) ? `<div class="llamada-acc">
-      <button class="btn btn--sm${l.estado === 'confirmada' ? ' btn--ok' : ''}" data-est="confirmada">${ico('check')}Confirmada</button>
-      <button class="btn btn--sm" data-est="no_contesta">No contesta</button>
-      <button class="btn btn--sm" data-est="reagendar">Reagendar</button>
-      <button class="btn btn--sm" data-est="cancelada">Cancelar</button></div>` : '';
-  d.innerHTML = `
-    <div class="cv-chat-cab"><span class="red">${ico('wa', 'i')}${c.linea ? '<span class="linea">+55</span>' : ''}</span>
-      <div style="display:grid;gap:2px;min-width:0"><h2>${c.nombre}</h2>
-        <span class="desde">${c.tel} · ${c.linea ? 'le escribe el <b>número de Dari (+55)</b>' : 'número principal · setter ' + c.setter}</span></div>
-      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">${c.motivo ? `<span class="chip" style="--c:${MOTIVOS[c.motivo].c}">${MOTIVOS[c.motivo].l}</span>` : ''}</div></div>
-    ${l ? `<div class="llamada" style="--c:${e[1]}"><span class="llamada-ico">${ico('cal', 'i')}</span>
-      <div class="llamada-txt"><b>Sesión de Aceleración · ${l.dia} ${l.hora !== '—' ? l.hora : ''}</b><small>Closer ${l.closer} · <span style="color:${e[1]};font-weight:800">${e[0]}</span></small></div>${acciones}</div>` : ''}
-    <ul class="cv-mensajes" id="mensajes"><li class="cv-dia">Esta semana</li>${c.msgs.map(burbuja).join('')}</ul>
-    <div class="cv-composer">${c.ventana || !c.linea
-      ? `<div class="cv-comp-fila"><button class="btn redondo" title="Plantilla" data-abrir-pl>${ico('tpl', 'i')}</button><textarea id="texto" placeholder="Escribí un mensaje… (sale por ${c.linea ? 'el número de Dari' : 'el número principal'})"></textarea><button class="btn btn--pri redondo" id="mandarTexto">${ico('send', 'i')}</button></div>`
-      : `<div class="cv-bloqueado">${ico('lock', 'i')}<span><b>Fuera de las 24 h.</b> Por WhatsApp solo puede salir una plantilla aprobada; cuando conteste, se abre el chat libre.</span>
-          <button class="btn btn--pri btn--sm" style="margin-left:auto" data-abrir-pl>${ico('tpl')}Elegir plantilla</button></div>`}</div>`;
+  const l = lead(S.abierta); const d = $('#detalle');
+  if (!l || !l.conv) { d.innerHTML = '<div class="vacio">Elegí una conversación</div>'; return; }
+  const c = l.conv; const e = ESTADOS[l.estado || 'pendiente'];
+  d.innerHTML = `<div class="cv-chat-cab"><span class="red">${ico('wa', 'i')}<span class="linea">+55</span></span>
+      <div style="display:grid;gap:2px"><h2>${l.nombre}</h2><span class="desde">${l.tel} · le escribe el <b>número de Dari (+55)</b></span></div></div>
+    <div class="llamada" style="--c:${e[1]}"><span class="llamada-ico">${ico('cal', 'i')}</span>
+      <div class="llamada-txt"><b>Sesión de Aceleración · ${l.dia} ${l.hora} <span class="nota-v2">nuevo</span></b><small>Closer ${l.closer} · <span style="color:${e[1]};font-weight:800">${e[0]}</span></small></div>
+      ${l.estado === 'cancelada' ? '' : `<div class="llamada-acc">${[['confirmada', 'Confirmada'], ['no_contesta', 'No contesta'], ['reagendar', 'Reagendar'], ['cancelada', 'Cancelar']].map(([k, t]) =>
+        `<button class="btn btn--sm${l.estado === k && k === 'confirmada' ? ' btn--ok' : ''}" data-est="${k}">${k === 'confirmada' ? ico('check') : ''}${t}</button>`).join('')}</div>`}</div>
+    <ul class="cv-mensajes" id="mensajes">${c.msgs.map(burbuja).join('')}</ul>
+    <div class="cv-composer">${c.ventana
+      ? `<div class="cv-comp-fila"><button class="btn redondo" title="Plantilla" data-escribir="${l.id}">${ico('tpl', 'i')}</button><textarea id="texto" placeholder="Escribí un mensaje… (sale por el número de Dari)"></textarea><button class="btn btn--pri redondo" id="mandarTexto">${ico('send', 'i')}</button></div>`
+      : `<div class="cv-bloqueado">${ico('lock', 'i')}<span><b>Fuera de las 24 h.</b> Solo puede salir una plantilla aprobada.</span><button class="btn btn--pri btn--sm" style="margin-left:auto" data-escribir="${l.id}">${ico('tpl')}Elegir plantilla</button></div>`}</div>`;
   const ul = $('#mensajes'); ul.scrollTop = ul.scrollHeight;
 }
-
-/* ---------- Ficha ---------- */
 function renderFicha() {
-  const c = conv(); const f = $('#ficha'); if (!c) { f.innerHTML = ''; return; }
-  const l = c.llamada;
-  const r24 = l && l.estado !== 'confirmada';
-  f.innerHTML = `
-    <div class="sec"><div class="rotulo">Lead</div>
-      <div class="dato"><span>Teléfono</span><b>${c.tel}</b></div><div class="dato"><span>Instagram</span><b>${c.ig}</b></div>
-      <div class="dato"><span>Responsable</span><b>${c.linea ? 'Dari González' : c.setter}</b></div></div>
-    ${l ? `<div class="sec"><div class="rotulo">Llamada</div>
-      <div class="dato"><span>Cuándo</span><b>${l.dia} ${l.hora}</b></div><div class="dato"><span>Closer</span><b>${l.closer}</b></div>
-      <div class="dato"><span>Estado</span><b style="color:${ESTADOS[l.estado][1]}">${ESTADOS[l.estado][0]}</b></div></div>` : ''}
-    ${c.linea ? `<div class="sec"><div class="rotulo">Le escribió Dari</div>
-      ${c.hist.length ? `<ul class="hist">${c.hist.map((h) => `<li><b>${MOTIVOS[h.m].l}</b><small><code>${h.pl}</code> · ${h.c} · ${h.r}</small></li>`).join('')}</ul>` : '<span class="mut" style="font-size:12px">Todavía nada.</span>'}
-      <button class="btn btn--sm" style="justify-self:start;margin-top:2px" data-abrir-pl>${ico('wa')}Escribirle por WhatsApp</button></div>` : ''}
-    ${l && c.linea && !['hecha', 'cancelada', 'no_asistio'].includes(l.estado) && l.hora !== '—' ? `<div class="sec"><div class="rotulo">Automático en este número</div>
-      <ul class="hist auto">
-        <li class="${r24 ? '' : 'hecho'}"><b>Recordatorio 24 h</b><small>${r24 ? 'Sale el día anterior, ' + l.hora : 'No sale: ya confirmó'} · <code>recordatorio_llamada_24h</code></small></li>
-        <li><b>Recordatorio 1 h</b><small>Sale a las ${l.hora === '—' ? '' : String(+l.hora.slice(0, 2) - 1).padStart(2, '0') + ':00'} con el link · <code>recordatorio_llamada_1h</code></small></li>
-      </ul></div>` : ''}
-    ${!c.linea ? `<div class="aviso">${ico('lock')}Esta conversación es del número principal: la atiende el setter. Dari ve solo las de su número.</div>` : ''}`;
+  const l = lead(S.abierta); const f = $('#ficha'); if (!l || !l.conv) { f.innerHTML = ''; return; }
+  const confirmada = l.estado === 'confirmada';
+  f.innerHTML = `<div class="sec"><div class="rotulo">Lead</div><div class="dato"><span>Teléfono</span><b>${l.tel}</b></div><div class="dato"><span>Responsable</span><b>Dari González</b></div></div>
+    <div class="sec"><div class="rotulo">Llamada</div><div class="dato"><span>Cuándo</span><b>${l.dia} ${l.hora}</b></div><div class="dato"><span>Closer</span><b>${l.closer}</b></div></div>
+    <div class="sec"><div class="rotulo">Le escribió Dari</div><ul class="hist">${l.conv.hist.map((h) => `<li><b>${MOTIVOS[h.m].l}</b><small><code>${h.pl}</code> · ${h.c} · ${h.r}</small></li>`).join('')}</ul>
+      <button class="btn btn--sm" style="justify-self:start" data-escribir="${l.id}">${ico('wa')}Escribirle por WhatsApp</button></div>
+    ${l.estado !== 'cancelada' ? `<div class="sec"><div class="rotulo">Automático en este número <span class="nota-v2">nuevo</span></div><ul class="hist auto">
+      <li class="${confirmada ? 'hecho' : ''}"><b>Recordatorio 24 h</b><small>${confirmada ? 'No sale: ya confirmó' : 'Sale el día anterior a las ' + l.hora} · <code>recordatorio_llamada_24h</code></small></li>
+      <li><b>Recordatorio 1 h</b><small>Sale a las ${String(+l.hora.slice(0, 2) - 1).padStart(2, '0')}:00 con el link · <code>recordatorio_llamada_1h</code></small></li></ul></div>` : ''}`;
 }
 
 /* ---------- Modal: escribir ---------- */
-function abrirEscribir() {
-  const c = conv(); S.mMotivo = c.motivo || 'confirmar'; S.mPl = null;
-  $('#mEscTitulo').textContent = `Escribirle a ${c.nombre}`; renderModal(); $('#mEscribir').classList.add('abierto');
+function abrirEscribir(id) {
+  const l = lead(id); S.lead = id; S.mPl = null;
+  S.mMotivo = l.lugar === 'seguir' ? l.situacion : l.estado === 'confirmada' ? 'recordatorio' : 'confirmar';
+  $('#mEscTitulo').textContent = `Escribirle a ${l.nombre}`; renderModal(); $('#mEscribir').classList.add('abierto');
 }
 function renderModal() {
-  const c = conv(); const v = valores(c);
+  const l = lead(S.lead); const v = valores(l);
+  const ctx = l.lugar === 'seguir' ? l.situacion : 'confirmar';
   $('#mMotivos').innerHTML = Object.entries(MOTIVOS).map(([k, m]) =>
-    `<button class="chip chip--btn" style="--c:${m.c}" aria-pressed="${S.mMotivo === k}" data-mmot="${k}">${m.l}${k === c.motivo ? ' · el de ahora' : ''}</button>`).join('');
+    `<button class="chip chip--btn" style="--c:${m.c}" aria-pressed="${S.mMotivo === k}" data-mmot="${k}">${m.l}${k === ctx ? ' · el de ahora' : ''}</button>`).join('');
   const lista = PLANTILLAS.filter((p) => p.m === S.mMotivo && p.e === 'aprobada').sort((a, b) => (pct(b) ?? -1) - (pct(a) ?? -1));
-  if (!lista.find((p) => p.n === S.mPl)) S.mPl = lista[0]?.n || null;
-  const enMeta = PLANTILLAS.filter((p) => p.m === S.mMotivo && p.e === 'meta').length;
+  const faltan = (p) => p.vars.filter((k) => !v[k]);
+  if (!lista.find((p) => p.n === S.mPl)) S.mPl = (lista.find((p) => !faltan(p).length) || lista[0])?.n || null;
   $('#mPlantillas').innerHTML = lista.map((p, i) => `<button class="pl-op" aria-pressed="${p.n === S.mPl}" data-mpl="${p.n}">
-      <span class="pl-op-cab"><code>${p.n}</code>${i === 0 && lista.length > 1 ? '<span class="chip" style="--c:var(--success)">La que más responden</span>' : ''}<span class="pct">${pct(p) ?? '—'}%</span></span>
-      <p>${rellenar(p, v)}</p>
-      <span class="barra"><i style="width:${pct(p) || 0}%"></i></span><span class="mut40" style="font-size:10.5px">${p.resp} de ${p.env} respondieron</span></button>`).join('')
-    || `<div class="aviso">${ico('lock')}No hay plantillas aprobadas para este motivo${enMeta ? ` (${enMeta} esperando a Meta)` : ''}. Sugerí una abajo.</div>`;
+      <span class="pl-op-cab"><code>${p.n}</code>${i === 0 && lista.length > 1 ? '<span class="chip" style="--c:var(--success)">La que más responden</span>' : ''}
+        ${p.botones.length ? `<span class="chip">${p.botones.length} botones</span>` : ''}${faltan(p).length ? '<span class="chip" style="--c:var(--error)">Falta el link</span>' : ''}
+        <span class="pct" title="${p.resp} de ${p.env} respondieron en 48 h">${pct(p) ?? '—'}%</span></span>
+      <p>${rellenar(p, v)}</p><span class="barra"><i style="width:${pct(p) || 0}%"></i></span><span class="mut40" style="font-size:10.5px">${p.resp} de ${p.env} respondieron en 48 h</span></button>`).join('')
+    || `<div class="aviso">${ico('lock')}No hay plantillas aprobadas para este motivo. Sugerí una abajo.</div>`;
   const p = PLANTILLAS.find((x) => x.n === S.mPl);
-  $('#mVars').innerHTML = p ? p.vars.map((k, i) => `<div class="var"><code>{{${i + 1}}}</code><input class="campo" data-var="${k}" value="${esc(v[k])}"></div>`).join('') : '';
-  $('#mPrev').innerHTML = `<div class="wa-quien"><span class="av" style="--fc:#128C7E">MB</span>Mario Bühler</div>` +
+  $('#mVars').innerHTML = p ? [...new Set(p.vars)].map((k) => `<div><dt>${DATO[k]}</dt><dd class="${v[k] ? '' : 'falta'}">${esc(v[k] || 'Sin dato en la agenda')}</dd></div>`).join('') : '';
+  $('#mPrev').innerHTML = `<div class="wa-quien"><span class="av" style="--fc:#128C7E">MB</span>Mario Bühler · lo que ve el lead</div>` +
     (p ? `<div class="wa-b">${rellenar(p, v, true)}</div>${p.botones.map((b) => `<div class="wa-btn">${esc(b)}</div>`).join('')}` : '');
-  $('#mMandar').disabled = !p;
+  $('#mMandar').disabled = !p || faltan(p).length > 0;
 }
 function mandarPlantilla() {
-  const c = conv(); const p = PLANTILLAS.find((x) => x.n === S.mPl); if (!p) return;
-  const v = valores(c); document.querySelectorAll('#mVars [data-var]').forEach((i) => { v[i.dataset.var] = i.value; });
+  const l = lead(S.lead); const p = PLANTILLAS.find((x) => x.n === S.mPl); const v = valores(l);
   const texto = rellenar(p, v).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const msg = { t: 'out', x: texto, pl: p.n, botones: p.botones, st: 0, h: 'ahora' };
-  c.msgs.push(msg); c.msgs.push({ t: 'ev', x: `Dari le escribió · ${MOTIVOS[S.mMotivo].l}` });
-  c.hist.unshift({ m: S.mMotivo, pl: p.n, c: 'hoy', r: 'Sin respuesta' }); p.env++;
-  c.previa = 'Vos: ' + texto; c.hora = 'ahora';
-  $('#mEscribir').classList.remove('abierto'); toast(`Salió <code>${p.n}</code> desde el número de Dari`); render();
-  [1, 2, 3].forEach((st, i) => setTimeout(() => { msg.st = st; if (S.abierta === c.id) renderDetalle(); }, 900 * (i + 1)));
-  setTimeout(() => responder(c, p, msg), 4200);
+  l.conv = l.conv || { ventana: false, sinLeer: 0, hora: 'ahora', hist: [], msgs: [] };
+  const msg = { t: 'out', x: texto, pl: p.n, botones: p.botones, st: 0 };
+  l.conv.msgs.push(msg); l.conv.hist.unshift({ m: S.mMotivo, pl: p.n, c: 'hoy', r: 'Sin respuesta' }); l.conv.hora = 'ahora'; p.env++;
+  l.wa = 'escrito'; l.waHora = 'ahora';
+  if (l.lugar === 'confirmar' && l.etapa === 'por_contactar') { l.etapa = 'contactado'; l.conv.msgs.push({ t: 'ev', x: 'La agenda pasó a «Contactado»' }); }
+  $('#mEscribir').classList.remove('abierto'); toast(`Le escribiste a ${l.nombre} desde el +55 · <b>Ver en el Inbox</b>`); render();
+  [1, 2, 3].forEach((st, i) => setTimeout(() => { msg.st = st; if (S.vista === 'chats') render(); }, 800 * (i + 1)));
+  setTimeout(() => responder(l, p), 4200);
 }
-function responder(c, p, msg) {
-  p.resp++; c.ventana = true; c.hora = 'ahora';
-  const b = p.botones[0];
-  if (p.m === 'confirmar' && b) {
-    c.msgs.push({ t: 'in', x: b, boton: true, h: 'ahora' });
-    c.msgs.push({ t: 'ev', x: `La llamada quedó confirmada (tocó «${b}»)`, k: 'ok' });
-    c.llamada.estado = 'confirmada'; c.motivo = 'recordatorio'; c.hist[0].r = 'Confirmó';
-    c.msgs.push({ t: 'ev', x: 'Recordatorio 24 h: no sale (ya confirmó). Recordatorio 1 h: sigue programado', k: 'auto' });
-    toast(`${c.nombre} confirmó la llamada`);
+function responder(l, p) {
+  const c = l.conv; p.resp++; c.ventana = true; c.hora = 'ahora'; c.sinLeer++;
+  if (p.botones[0] === 'Confirmo' && l.responde === 'confirmo') {
+    c.msgs.push({ t: 'in', x: 'Confirmo', boton: true }, { t: 'ev', x: 'La llamada quedó confirmada (tocó «Confirmo»)', k: 'ok' },
+      { t: 'ev', x: 'Recordatorio 24 h: no va a salir (ya confirmó). El de 1 h sigue programado', k: 'auto' });
+    l.estado = 'confirmada'; l.etapa = 'confirmado'; l.wa = 'confirmo'; c.hist[0].r = 'Confirmó';
+    toast(`${l.nombre} tocó «Confirmo»: la llamada quedó confirmada sola`);
+  } else if (p.botones.includes('Necesito cambiarla') && l.responde === 'cambiar') {
+    c.msgs.push({ t: 'in', x: 'Necesito cambiarla', boton: true },
+      { t: 'out', x: 'Sin problema 🙌 Elegí el horario que te quede mejor acá: learnation.app/agendar/sesion', st: 2 },
+      { t: 'ev', x: 'Salió el link para reagendar. La conversación queda para Dari', k: 'auto' });
+    l.estado = 'reagendar'; l.wa = 'cambiar'; c.teToca = true; c.hist[0].r = 'Pidió cambiarla';
+    toast(`${l.nombre} pidió cambiar la llamada: le salió el link y te toca a vos`);
   } else {
-    const x = b ? b : '¡Hola! Sí, perdón, se me complicó. ¿Puede ser el viernes?';
-    c.msgs.push({ t: 'in', x, boton: !!b, h: 'ahora' }); c.hist[0].r = 'Respondió';
-    toast(`${c.nombre} respondió`);
+    c.msgs.push({ t: 'in', x: l.lugar === 'seguir' ? 'Hola! Sí, perdón, se me complicó. ¿Puede ser la semana que viene?' : 'Sí, perfecto! Ahí estaré' });
+    l.wa = 'respondio'; c.hist[0].r = 'Respondió'; c.teToca = true;
+    toast(`${l.nombre} respondió${p.botones.length ? '' : ' (la plantilla no tiene botones: la confirmás vos)'}`);
   }
-  c.previa = c.msgs.filter((m) => m.t === 'in').pop().x;
-  if (S.abierta !== c.id) c.sinLeer++;
   render();
 }
 
-/* ---------- Modal: sugerir ---------- */
-const MUESTRA = { nombre: 'Martín', dia: 'lunes 1/12', hora: `17:00 ${ZONA}`, closer: 'Kerwin', link: 'learnation.app/r/mg21' };
+/* ---------- Sugerir ---------- */
+const MUESTRA = { nombre: 'Diego', dia: 'lunes 1/12', hora: '17:00', closer: 'Kerwin', link: 'meet.google.com/abc' };
 function nombreSugerido() { const m = $('#sMotivo').value; return `dari_${m}_${PLANTILLAS.filter((p) => p.m === m).length + 1}`; }
 function abrirSugerir() {
   $('#sMotivo').innerHTML = Object.entries(MOTIVOS).map(([k, m]) => `<option value="${k}" ${k === (S.mMotivo || 'no_asistio') ? 'selected' : ''}>${m.l}</option>`).join('');
-  $('#sVars').innerHTML = Object.keys(VAR_LABEL).map((k) => `<button type="button" data-ins="${k}">+ {${k}}</button>`).join('');
+  $('#sVars').innerHTML = Object.keys(DATO).map((k) => `<button type="button" data-ins="${k}">+ {${k}}</button>`).join('');
   previaSugerida(); $('#mEscribir').classList.remove('abierto'); $('#mSugerir').classList.add('abierto');
 }
 function previaSugerida() {
@@ -560,49 +581,59 @@ function mandarSugerida() {
   const vars = []; const t = $('#sTexto').value.replace(/\{(\w+)\}/g, (_, k) => { let i = vars.indexOf(k); if (i < 0) { vars.push(k); i = vars.length - 1; } return `{{${i + 1}}}`; });
   const p = { n: nombreSugerido(), m: $('#sMotivo').value, e: 'sugerida', env: 0, resp: 0, vars, t, autor: 'Dari', cuando: 'recién',
     botones: ['#sB1', '#sB2', '#sB3'].map((s) => $(s).value.trim()).filter(Boolean), porque: $('#sPorque').value };
-  PLANTILLAS.push(p); $('#mSugerir').classList.remove('abierto');
-  toast(`<code>${p.n}</code> quedó en revisión. ${S.rol === 'dari' ? 'Te aviso cuando la aprueben.' : ''}`); render();
+  PLANTILLAS.push(p); $('#mSugerir').classList.remove('abierto'); toast(`<code>${p.n}</code> quedó en revisión de Mario`); render();
 }
 
-/* ---------- Plantillas (Herramientas) ---------- */
+/* ---------- Plantillas ---------- */
 const TABS = [['aprobada', 'Aprobadas'], ['sugerida', 'Sugeridas'], ['meta', 'En Meta'], ['rechazada', 'Rechazadas']];
 function renderPlantillas() {
-  const enMot = (p) => S.motivoPlt === 'todos' || p.m === S.motivoPlt;
-  $('#motivosPlt').innerHTML = `<button aria-pressed="${S.motivoPlt === 'todos'}" data-mplt="todos"><span class="punto" style="--c:var(--text-muted)"></span>Todos los motivos<span class="n">${PLANTILLAS.length}</span></button>` +
-    Object.entries(MOTIVOS).map(([k, m]) => `<button aria-pressed="${S.motivoPlt === k}" data-mplt="${k}"><span class="punto" style="--c:${m.c}"></span>${m.l}<span class="n">${PLANTILLAS.filter((p) => p.m === k).length}</span></button>`).join('') +
-    `<div class="aviso" style="padding:10px">${ico('wa')}Son las de la cuenta del +55 (número de Dari). Las del número principal siguen en Broadcast.</div>`;
-  const lista = PLANTILLAS.filter((p) => enMot(p) && p.e === S.tabPlt).sort((a, b) => (pct(b) ?? -1) - (pct(a) ?? -1));
-  const cuenta = (e) => PLANTILLAS.filter((p) => enMot(p) && p.e === e).length;
-  const puedeAprobar = S.rol === 'mario';
+  const enMot = (p) => S.motivoPlt === 'todos' || (S.motivoPlt === 'sin' ? p.m === null : S.motivoPlt === 'alumnos' ? p.m === 'alumnos' : p.m === S.motivoPlt);
+  const n = (f) => PLANTILLAS.filter(f).length;
+  $('#motivosPlt').innerHTML = `<button aria-pressed="${S.motivoPlt === 'todos'}" data-mplt="todos"><span class="punto" style="--c:var(--text-muted)"></span>Todas<span class="n">${PLANTILLAS.length}</span></button>` +
+    Object.entries(MOTIVOS).map(([k, m]) => `<button aria-pressed="${S.motivoPlt === k}" data-mplt="${k}"><span class="punto" style="--c:${m.c}"></span>${m.l}<span class="n">${n((p) => p.m === k)}</span></button>`).join('') +
+    `<button aria-pressed="${S.motivoPlt === 'sin'}" data-mplt="sin"><span class="punto" style="--c:var(--warning)"></span>Sin motivo <span class="nota-v2">nuevo</span><span class="n">${n((p) => p.m === null)}</span></button>` +
+    `<button aria-pressed="${S.motivoPlt === 'alumnos'}" data-mplt="alumnos"><span class="punto" style="--c:var(--idle)"></span>De alumnos<span class="n">${n((p) => p.m === 'alumnos')}</span></button>` +
+    `<div class="aviso" style="padding:10px">${ico('wa')}Son las de la cuenta del +55. Las de «Sin motivo» y «De alumnos» no aparecen al escribirle a un lead.</div>`;
+  const tab = S.motivoPlt === 'sin' || S.motivoPlt === 'alumnos' ? 'aprobada' : S.tabPlt;
+  const lista = PLANTILLAS.filter((p) => enMot(p) && p.e === tab).sort((a, b) => (pct(b) ?? -1) - (pct(a) ?? -1));
+  const cuenta = (e) => n((p) => enMot(p) && p.e === e);
+  const mario = S.rol === 'mario';
   $('#pltMain').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <div class="seg">${TABS.map(([k, l]) => `<button aria-pressed="${S.tabPlt === k}" data-tab="${k}">${l} ${cuenta(k) ? `<span class="n" ${k === 'aprobada' ? 'style="background:var(--bg-element);color:var(--text-muted)"' : ''}>${cuenta(k)}</span>` : ''}</button>`).join('')}</div>
+      ${S.motivoPlt === 'sin' ? `<span class="mut" style="font-size:12px">Estaban en el +55 antes de Work. Asignales un motivo para que aparezcan, o marcalas como de alumnos.</span>`
+        : `<div class="seg">${TABS.map(([k, l]) => `<button aria-pressed="${tab === k}" data-tab="${k}">${l}${cuenta(k) ? ` <span class="n">${cuenta(k)}</span>` : ''}</button>`).join('')}</div>`}
       <button class="btn btn--pri btn--sm" style="margin-left:auto" id="nuevaSug">${ico('bulb')}Sugerir una plantilla</button></div>` +
     (lista.map((p) => {
-      const m = MOTIVOS[p.m]; const ej = rellenar(p, MUESTRA, true);
-      let pie = '';
-      if (p.e === 'aprobada') pie = `<div class="num" style="margin-left:auto"><b>${pct(p) ?? '—'}%</b><small>${p.resp} de ${p.env} respondieron</small></div>`;
-      if (p.e === 'sugerida') pie = `<span class="mut" style="font-size:11.5px">Sugerida por ${p.autor}, ${p.cuando}</span><div class="der" style="display:flex;gap:6px">${puedeAprobar
+      const m = MOTIVOS[p.m]; let pie = '';
+      if (p.m === null) pie = `<div class="asignar">${mario ? `<select data-asignar="${p.n}"><option value="">Asignar motivo…</option>${Object.entries(MOTIVOS).map(([k, x]) => `<option value="${k}">${x.l}</option>`).join('')}<option value="alumnos">Es de alumnos</option></select>` : '<span class="chip" style="--c:var(--warning)">Mario le asigna el motivo</span>'}</div>`;
+      else if (p.e === 'aprobada' && p.m !== 'alumnos') pie = `${p.nueva ? '<span class="chip" style="--c:var(--info)">Primera tanda</span>' : ''}<div class="num" style="margin-left:auto"><b>${pct(p) ?? '—'}%</b><small>${p.resp} de ${p.env} respondieron en 48 h</small></div>`;
+      if (p.e === 'sugerida') pie = `<span class="mut" style="font-size:11.5px">Sugerida por ${p.autor}, ${p.cuando}</span><div class="der" style="display:flex;gap:6px">${mario
         ? `<button class="btn btn--sm" data-rechazar="${p.n}">Devolver a Dari</button><button class="btn btn--pri btn--sm" data-aprobar="${p.n}">${ico('check')}Aprobar y mandar a Meta</button>`
         : '<span class="chip" style="--c:var(--warning)">Esperando a Mario</span>'}</div>`;
-      if (p.e === 'meta') pie = `<span class="chip" style="--c:var(--info)"><span class="girando"></span>Meta la está revisando</span><span class="mut" style="font-size:11.5px">De utilidad · suele tardar minutos</span>`;
+      if (p.e === 'meta') pie = `<span class="chip" style="--c:var(--info)"><span class="girando"></span>Meta la está revisando</span>`;
       if (p.e === 'rechazada') pie = `<span class="chip" style="--c:var(--error)">${ico('x')}${esc(p.rechazo || '')}</span>`;
-      return `<div class="tarjeta"><div class="tarjeta-cab"><code>${p.n}</code><span class="chip" style="--c:${m.c}">${m.l}</span>${p.botones.map((b) => `<span class="chip">${esc(b)}</span>`).join('')}</div>
-        <p>${ej}</p>${p.porque ? `<span class="porque">«${esc(p.porque)}» — ${p.autor}</span>` : ''}
-        ${p.e === 'aprobada' ? `<span class="barra"><i style="width:${pct(p) || 0}%"></i></span>` : ''}<div class="tarjeta-pie">${pie}</div></div>`;
-    }).join('') || '<div class="vacio" style="padding:40px">Nada en esta pestaña.</div>');
+      return `<div class="tarjeta"><div class="tarjeta-cab"><code>${p.n}</code>${m ? `<span class="chip" style="--c:${m.c}">${m.l}</span>` : ''}${p.botones.map((b) => `<span class="chip">${esc(b)}</span>`).join('')}</div>
+        <p>${rellenar(p, MUESTRA, true)}</p>${p.porque ? `<span class="porque">«${esc(p.porque)}» · ${p.autor}</span>` : ''}
+        ${p.e === 'aprobada' && p.m && p.m !== 'alumnos' ? `<span class="barra"><i style="width:${pct(p) || 0}%"></i></span>` : ''}<div class="tarjeta-pie">${pie}</div></div>`;
+    }).join('') || '<div class="vacio" style="padding:40px">Nada acá.</div>');
 }
 function aprobar(n) {
   const p = PLANTILLAS.find((x) => x.n === n); p.e = 'meta'; S.tabPlt = 'meta'; toast(`<code>${n}</code> se creó en Meta (cuenta del +55)`); render();
-  setTimeout(() => { p.e = 'aprobada'; toast(`Meta aprobó <code>${n}</code>: ya aparece en «${MOTIVOS[p.m].l}»`); render(); }, 5000);
+  setTimeout(() => { p.e = 'aprobada'; p.nueva = false; toast(`Meta aprobó <code>${n}</code>: ya aparece en «${MOTIVOS[p.m].l}»`); render(); }, 5000);
 }
 
 /* ---------- Render y eventos ---------- */
 function render() {
-  const sug = PLANTILLAS.filter((p) => p.e === 'sugerida').length; $('#nSug').textContent = sug || ''; $('#nSug').hidden = !sug;
+  const sug = PLANTILLAS.filter((p) => p.e === 'sugerida').length + PLANTILLAS.filter((p) => p.m === null).length;
+  $('#nSug').textContent = sug || ''; $('#nSug').hidden = !sug;
+  const sinLeer = conLeads().reduce((a, l) => a + l.conv.sinLeer, 0); $('#nInbox').textContent = sinLeer || ''; $('#nInbox').hidden = !sinLeer;
+  $('#vConfirmar').hidden = S.vista !== 'confirmar'; $('#vSeguir').hidden = S.vista !== 'seguir';
   $('#vChats').hidden = S.vista !== 'chats'; $('#vPlantillas').hidden = S.vista !== 'plantillas';
   document.querySelectorAll('#vistas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
   document.querySelectorAll('#roles button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.rol === S.rol));
-  if (S.vista === 'chats') { renderLista(); renderDetalle(); renderFicha(); } else renderPlantillas();
+  if (S.vista === 'confirmar') renderConfirmar();
+  if (S.vista === 'seguir') renderSeguir();
+  if (S.vista === 'chats') { renderLista(); renderDetalle(); renderFicha(); }
+  if (S.vista === 'plantillas') renderPlantillas();
   if ($('#mEscribir').classList.contains('abierto')) renderModal();
 }
 document.addEventListener('click', (ev) => {
@@ -610,18 +641,18 @@ document.addEventListener('click', (ev) => {
   const d = t.dataset;
   if (d.vista) { S.vista = d.vista; render(); }
   else if (d.rol) { S.rol = d.rol; render(); }
-  else if (d.linea) { S.linea = d.linea; render(); }
-  else if (d.conv) { S.abierta = +d.conv; const c = conv(); c.sinLeer = 0; render(); }
-  else if ('abrirPl' in d) abrirEscribir();
+  else if (d.escribir) abrirEscribir(+d.escribir);
+  else if (d.chat) { S.vista = 'chats'; S.abierta = +d.chat; lead(+d.chat).conv.sinLeer = 0; render(); }
+  else if (d.conv) { S.abierta = +d.conv; lead(+d.conv).conv.sinLeer = 0; render(); }
+  else if (d.avanzar) { const l = lead(+d.avanzar); l.etapa = l.etapa === 'por_contactar' ? 'contactado' : 'confirmado'; if (l.etapa === 'confirmado') l.estado = 'confirmada'; render(); }
   else if (d.mmot) { S.mMotivo = d.mmot; S.mPl = null; renderModal(); }
   else if (d.mpl) { S.mPl = d.mpl; renderModal(); }
   else if ('cerrar' in d) t.closest('.scrim').classList.remove('abierto');
   else if (d.est) {
-    const c = conv(); c.llamada.estado = d.est;
+    const l = lead(S.abierta); l.estado = d.est; l.conv.teToca = false;
+    if (d.est === 'confirmada' && l.lugar === 'confirmar') l.etapa = 'confirmado';
     const txt = { confirmada: 'Dari la marcó como confirmada', no_contesta: 'Dari: no contesta', reagendar: 'Dari: hay que reagendarla', cancelada: 'Dari la canceló' }[d.est];
-    c.msgs.push({ t: 'ev', x: txt, k: d.est === 'confirmada' ? 'ok' : '' });
-    if (d.est === 'reagendar') c.motivo = 'sin_fecha'; if (d.est === 'cancelada') c.motivo = 'cancelo'; if (d.est === 'confirmada') c.motivo = 'recordatorio';
-    render();
+    l.conv.msgs.push({ t: 'ev', x: txt, k: d.est === 'confirmada' ? 'ok' : '' }); render();
   }
   else if (d.mplt) { S.motivoPlt = d.mplt; render(); }
   else if (d.tab) { S.tabPlt = d.tab; render(); }
@@ -636,24 +667,23 @@ document.addEventListener('click', (ev) => {
     $('#mRechazo').classList.remove('abierto'); toast(`<code>${p.n}</code> volvió a Dari con tu comentario`); render();
   }
   else if (t.id === 'mandarTexto') {
-    const ta = $('#texto'); if (!ta.value.trim()) return; const c = conv(); const m = { t: 'out', x: ta.value.trim(), st: 0, h: 'ahora' };
-    c.msgs.push(m); c.previa = 'Vos: ' + m.x; render(); [1, 2].forEach((st, i) => setTimeout(() => { m.st = st; if (S.abierta === c.id) renderDetalle(); }, 700 * (i + 1)));
+    const ta = $('#texto'); if (!ta.value.trim()) return; const l = lead(S.abierta);
+    l.conv.msgs.push({ t: 'out', x: ta.value.trim(), st: 1 }); l.conv.teToca = false; render();
   }
   else if (t.id === 'tema') { const b = document.body; b.dataset.theme = b.dataset.theme === 'dark' ? 'light' : 'dark'; }
 });
-document.addEventListener('input', (ev) => {
-  if (ev.target.closest('#mSugerir')) previaSugerida();
-  if (ev.target.dataset.var) {
-    const p = PLANTILLAS.find((x) => x.n === S.mPl); const v = valores(conv());
-    document.querySelectorAll('#mVars [data-var]').forEach((i) => { v[i.dataset.var] = i.value; });
-    $('#mPrev .wa-b').innerHTML = rellenar(p, v, true);
+document.addEventListener('input', (ev) => { if (ev.target.closest('#mSugerir')) previaSugerida(); });
+document.addEventListener('change', (ev) => {
+  if (ev.target.id === 'sMotivo') previaSugerida();
+  if (ev.target.dataset.asignar && ev.target.value) {
+    const p = PLANTILLAS.find((x) => x.n === ev.target.dataset.asignar); p.m = ev.target.value;
+    toast(ev.target.value === 'alumnos' ? `<code>${p.n}</code> quedó como de alumnos` : `<code>${p.n}</code> ahora aparece en «${MOTIVOS[p.m].l}»`); render();
   }
 });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') document.querySelectorAll('.scrim.abierto').forEach((s) => s.classList.remove('abierto'));
   if (ev.key === 'Enter' && !ev.shiftKey && ev.target.id === 'texto') { ev.preventDefault(); $('#mandarTexto').click(); }
 });
-document.addEventListener('change', (ev) => { if (ev.target.id === 'sMotivo') previaSugerida(); });
 render();
 </script>
 </body>

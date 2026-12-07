@@ -2,7 +2,7 @@
 // abierta. Dentro de una sección, las opciones de un mismo grupo se suman; entre secciones, se cumplen todas.
 // Cada opción dice cuántas conversaciones quedarían con ella puesta, contando lo demás que ya está.
 import { Segmented } from '../../../components/standard';
-import { COLAS, asignados, contar, esWhatsapp } from './colas';
+import { COLAS, ESCRIBIO, asignados, contar, esWhatsapp } from './colas';
 import { faseDe, corto } from './fasesSetting';
 import { EtiquetasFiltro, Fases, Opciones, Rango } from './piezasFiltro';
 import VistasFiltro from './VistasFiltro';
@@ -134,6 +134,10 @@ export default function SeccionFiltro({ sec, lista, filtro, cambiar, onCambiar, 
         return (
             <>
                 <Grupo titulo="Empezó la última conversación"><Rango clave="inicio" filtro={filtro} cambiar={cambiar} cuenta={cuenta} /></Grupo>
+                <Grupo titulo="El lead escribió por última vez" ayuda="Por la ventana de Instagram: hasta 24 h se le escribe normal; de 24 h a 7 días, solo como respuesta humana.">
+                    <Opciones valor={filtro.escribio} onElegir={(escribio) => cambiar({ escribio })}
+                        opciones={ESCRIBIO.map(([v, l]) => [v, l, cuenta({ escribio: v })])} />
+                </Grupo>
                 <Grupo titulo="Último mensaje enviado"><Rango clave="envio" filtro={filtro} cambiar={cambiar} cuenta={cuenta} /></Grupo>
             </>
         );
