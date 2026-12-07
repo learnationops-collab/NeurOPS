@@ -3547,3 +3547,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_llamada.py`, `tarjeta.Aviso.encabezado`, `venta.canales`.
 - **Decisión:** el mensaje de cada reporte es «📋 Reporte de llamada · @closer @setter»; todo lo demás va en la tarjeta. Cada pago que llega a #wins llega también a #📋-reportes, con la misma tarjeta y ese texto.
 - **Qué se pierde:** el nombre, la llamada, el segmento y el seguimiento en el texto (siguen en la tarjeta).
+
+## ADR-W409 · Puntualidad del reporte de llamada en la tarjeta
+- **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_llamada._puntualidad`, `agenda_v2.html`.
+- **Decisión:** arriba, al lado del segmento, la tarjeta del reporte dice «A tiempo» (verde) si se reportó dentro de la hora siguiente al fin de la llamada (inicio + duración de la sesión), o cuánto se pasó de esa hora: ámbar hasta 3 h, rojo después. Debajo, a qué hora reportó (zona del closer).
+- **Qué se pierde:** nada.

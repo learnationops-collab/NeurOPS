@@ -48,6 +48,14 @@
         /* 2ª llamada (Mario, 07/12/2026): la 1ª no se tacha, ya pasó. */
         .es2 .mueve-antes { opacity: .75; }
         .es2 .mueve-antes .hora { text-decoration: none; }
+        /* Puntualidad del reporte (Mario, 07/12/2026): al lado del segmento. */
+        .reag .cab { align-items: center; }
+        .puntual { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px;
+            border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 12%, transparent); }
+        .puntual > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--c); color: #fff; }
+        .puntual > span svg.ic { width: 18px; height: 18px; }
+        .puntual b { display: block; font-size: 15px; color: var(--c); line-height: 1.15; }
+        .puntual small { display: block; font-size: 11.5px; color: var(--suave); }
         .mueve.solo { grid-template-columns: 1fr; }
         .mueve.solo .mueve-ahora { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 14px; }
         .mueve.solo small { grid-column: 1 / -1; margin-bottom: 4px; }
@@ -73,6 +81,11 @@
                         <h1>{{ titulo }}</h1>
                         <div class="quien">{{ lead.nombre }}</div>
                     </div>
+                    {% if puntual %}
+                    <div class="puntual" style="--c: {{ {'verde': 'var(--verde)', 'rojo': 'var(--rojo)'}.get(puntual.tono, '#f2b347') }}"><span>{{ icono('reloj') }}</span>
+                        <div><b>{{ puntual.texto }}</b><small>{{ puntual.sub }}</small></div>
+                    </div>
+                    {% endif %}
                     {% if segmento %}
                     <div class="seg">
                         <div class="anillo"><b>{{ segmento.puntos if segmento.puntos is not none else segmento.letra }}</b></div>

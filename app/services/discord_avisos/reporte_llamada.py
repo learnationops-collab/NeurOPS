@@ -140,7 +140,30 @@ def _segmento(appt, d):
     return {'letra': letra, 'rgb': RGB_SEGMENTO[letra], 'puntos': None, 'anillo': 100} if letra in RGB_SEGMENTO else None
 
 
-def datos_del_reporte(appt, datos, usuario):
+PLAZO_MIN = 60  # una hora desde que termina la llamada para reportarla a tiempo
+
+
+def _demora(minutos):
+    h, m = divmod(int(minutos), 60)
+    return f'{h} h {m:02d} min' if h else f'{m} min'
+
+
+def _puntualidad(appt, closer, reportado_en=None):
+    """{texto, sub, tono}: a tiempo si se reportó dentro de la hora después del fin de la llamada (Mario, 07/12/2026);
+    si no, cuánto se pasó de esa hora. None sin horario."""
+    if not appt.start_time:
+        return None
+    reportado_en = reportado_en or datetime.utcnow()
+    fin = appt.start_time + timedelta(minutes=int((appt.agenda_payload or {}).get('duracion_min') or 60))
+    tarde = (reportado_en - (fin + timedelta(minutes=PLAZO_MIN))).total_seconds() / 60
+    hora = reportado_en.replace(tzinfo=timezone.utc).astimezone(_zona(closer)).strftime('%H:%M')
+    if tarde <= 0:
+        return {'texto': 'A tiempo', 'sub': f'Reportó a las {hora}', 'tono': 'verde'}
+    return {'texto': f'{_demora(tarde)} tarde', 'sub': f'Reportó a las {hora}',
+            'tono': 'amarillo' if tarde < 180 else 'rojo'}
+
+
+def datos_del_reporte(appt, datos, usuario, reportado_en=None):
     """Lo de la tarjeta, con la base de la de Agendas 2.0 (fuente, closer, examen, inversión, segmento)."""
     from app import db
     from app.agendas_v2.avisos_discord import _fuente, _id_discord, datos_de_agenda
@@ -161,6 +184,7 @@ def datos_del_reporte(appt, datos, usuario):
         **d,
         # Más datos (Mario, 07/12/2026): qué llamada fue y cuándo, el tipo de lead, y se etiqueta al closer y al setter.
         'numero': _numero(appt),
+        'puntual': _puntualidad(appt, closer, reportado_en),
         'cuando': f"{horario.get('dia', '')} {horario.get('hora', '')}".strip(),
         'segmento': segmento,
         'fuente': _fuente(appt.agenda_payload or {}, setter),
@@ -184,14 +208,14 @@ def encabezado(ids):
     return '📋 Reporte de llamada' + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
 
 
-def avisar(appt, datos, usuario):
+def avisar(appt, datos, usuario, reportado_en=None):
     """Manda el reporte a #📋-reportes. Nunca lanza."""
     try:
         from app.agendas_v2.avisos_discord import embed_de_texto
         from app.services.discord_avisos import envio
         from app.services.report_image_service import ReportImageService
 
-        d = datos_del_reporte(appt, datos or {}, usuario)
+        d = datos_del_reporte(appt, datos or {}, usuario, reportado_en)
         ids = list(dict.fromkeys(d['menciones']))
         texto = encabezado(ids)
         cuerpo = {'content': texto, 'allowed_mentions': {'users': ids}}

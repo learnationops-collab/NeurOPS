@@ -551,3 +551,6 @@
 
 ### 07/12/2026 · #📋-reportes: texto corto y ventas (ADR-W408)
 - «📋 Reporte de llamada · @closer @setter»; las ventas de #wins también van a #📋-reportes.
+
+### 07/12/2026 · Puntualidad del reporte (ADR-W409)
+- «A tiempo» o «X tarde» al lado del segmento: una hora de plazo desde que termina la llamada.
