@@ -540,6 +540,9 @@ def sigue_en_google(appt, franjas, ahora=None, leido_desde=None):
     tomar su horario (desplazar.py, que la saca de lo ocupado para ese lead)."""
     if desplazar.desplazable(appt):
         return True
+    # Sin evento propio (una 2ª llamada, enganchada por email a un evento que puede figurar libre): bloquea (ADR-W405).
+    if not appt.google_event_id:
+        return True
     t = dt_a_ms(appt.start_time)
     if franjas is None or (leido_desde is not None and t < leido_desde):
         return True

@@ -535,3 +535,7 @@
 ### 07/12/2026 · El +55 (fulfillment) conectado con Chats y Contacto de la Academia (ADR-W404)
 - Lo que los alumnos le escriben al número de fulfillment pasa a la Academia en cada vuelta del reloj y sale del Inbox ([academia.py](../../app/whatsapp/academia.py)). Los leads de triage siguen en el Inbox.
 - La Academia manda plantillas o texto por el +55 y recibe sus estados ([academy_whatsapp.py](../../app/api/external/academy_whatsapp.py)).
+
+### 07/12/2026 · Thalamus no da un horario ocupado por una 2ª llamada (ADR-W405)
+- Una agenda sin evento propio en Google bloquea siempre su horario ([servicio.py](../../app/agendas_v2/servicio.py)). Caso: Mario, 08/12, 2ª llamada a las 00:00 UTC y un lead del workshop a las 00:30.
+- Seguimientos automáticos del embudo Conversión prendidos (invitación al workshop del sábado 12/12).

@@ -3524,3 +3524,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **La Academia manda por el +55** (`GET /whatsapp/plantillas`, `POST /whatsapp/escribir`): plantillas aprobadas que se completan con el nombre, o texto con la ventana de 24 h abierta. Queda en la conversación del +55 con `contenido.academia_autor`; sus estados (entregado, leído, falló) también pasan a la Academia, sin que uno viejo pise a uno nuevo.
 - **Qué se pierde:** lo que escriben los alumnos al +55 ya no se ve en el Inbox de Dari en Work (se maneja en Chats de la Academia). Las conversaciones del +55 de antes de hoy siguen en el Inbox hasta que el alumno vuelva a escribir.
 - **Consecuencias:** sin migración. Usa el token de siempre en las dos direcciones (`ACADEMY_API_TOKEN` hacia la Academia, `ACADEMY_INBOUND_API_TOKEN` desde ella). `WA_LINEA_FULFILLMENT` (por defecto `dari`) dice cuál es la línea.
+
+## ADR-W405 · Thalamus: una agenda sin evento propio en Google bloquea siempre
+- **Fecha:** 2026-12-07 · **Subsistema:** Agendas 2.0, ocupación (`app/agendas_v2/servicio.sigue_en_google`). Tarea de Leadership #1484 (reparto de Mario y Marlon sin superposiciones).
+- **Contexto:** revisando las agendas de Mario y Marlon desde el 16/11 aparecieron dos superposiciones. Una: la 2ª llamada que Dari cargó a Mario para el 08/12 00:00 UTC no crea evento de NeurOPS; quedó enganchada por el email del lead a un evento de otro calendario que Google no da como ocupado, así que Thalamus la tomó por libre y le dio a un lead del workshop las 00:30. La otra (Marlon, 06/12 22:00) tenía evento propio y Google no la mostraba ocupada a esa hora: no se puede confirmar el porqué desde Work.
+- **Decisión:** Google decide que una agenda vigente ya no ocupa solo si el evento es de NeurOPS (`google_event_id`). Una agenda sin evento propio (2ª llamada, vinculada por email) bloquea siempre su rato.
+- **Qué se pierde:** si se cancela en Google el evento de una agenda sin evento propio, el horario sigue bloqueado hasta que se marque en Work. Hoy es una sola agenda futura.
+- **Consecuencias:** sin migraciones. La 2ª llamada sigue sin crear evento en el calendario del closer.
