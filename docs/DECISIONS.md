@@ -3537,3 +3537,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** desde el 25/11/2026 solo las Momentum avisaban su resultado (a fulfillment); los reportes de las llamadas de venta no llegaban a ningún lado.
 - **Decisión:** todo reporte de una llamada de venta (ficha o mazo) va a #📋-reportes de adquisitions, con la tarjeta de Agendas 2.0: qué pasó de título y el lead abajo; el seguimiento (día, hora y si avisa por WhatsApp) o la fecha nueva de una reagenda o 2ª llamada; Fuente, Closer, Examen, Inversión; decisor y oferta; la objeción o el motivo, la contradicción del decisor y el ángulo, enteros. El mensaje no etiqueta. La venta sigue en #wins y las Momentum en fulfillment; el triage no se avisa acá.
 - **Qué se pierde:** nada.
+
+## ADR-W407 · Reporte de llamada: etiqueta a closer y setter, tipo de lead y qué llamada fue
+- **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_llamada.py`, `agenda_v2.html`, `CloserService.process_agenda` («2da call»). Sigue a ADR-W406.
+- **Decisión:** el mensaje etiqueta al closer y al setter y dice 1ª o 2ª llamada, el segmento y el seguimiento. La tarjeta suma dos casillas: la llamada (1ª/2ª con día y hora) y el tipo de lead (segmento, del payload o de la agenda). La 2ª llamada nueva hereda el setter de la primera; para las que ya existen, el reporte lo busca en la agenda anterior del lead.
+- **Qué se pierde:** nada.

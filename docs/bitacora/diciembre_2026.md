@@ -545,3 +545,6 @@
 
 ### 07/12/2026 · Reportes de llamada a #📋-reportes (ADR-W406)
 - Cada reporte del closer sale con su tarjeta: resultado, seguimiento con hora y WhatsApp, closer, fuente, examen, inversión, objeción y ángulo.
+
+### 07/12/2026 · Reporte de llamada con etiquetas, segmento y n.º de llamada (ADR-W407)
+- Etiqueta closer y setter; casillas de 1ª/2ª llamada y tipo de lead; la 2ª llamada hereda el setter.

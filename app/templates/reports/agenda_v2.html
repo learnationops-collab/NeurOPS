@@ -109,6 +109,10 @@
                 </div>
                 {% endif %}
                 <div class="datos">
+                    {% if tipo == 'reporte' %}
+                    <div class="dato" style="--c: var(--rosa)"><span>{{ icono('cal') }}</span><div><small>{{ numero }}</small><b>{{ cuando or '—' }}</b></div></div>
+                    <div class="dato" style="--c: rgb({{ segmento.rgb if segmento else '127,140,168' }})"><span>{{ icono('personas') }}</span><div><small>Tipo de lead</small><b>{{ ('Segmento ' ~ segmento.letra) if segmento else 'Sin segmento' }}</b></div></div>
+                    {% endif %}
                     {% if tipo == 'pase' %}
                     <div class="dato" style="--c: var(--azul)"><span>{{ icono('personas') }}</span><div><small>Closer</small><b>{{ closer }}</b></div></div>
                     <div class="dato" style="--c: var(--amarillo, #f2b347)"><span>{{ icono('billetera') }}</span><div><small>Presupuesto</small><b>{{ presupuesto }}</b></div></div>

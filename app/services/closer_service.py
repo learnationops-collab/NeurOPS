@@ -957,6 +957,7 @@ class CloserService:
                 if new_appt:
                     new_appt.result = '2TH Call' # Etiqueta al crear la segunda agenda
                     new_appt.closer_result = 'Pendiente'
+                    new_appt.setter_id = new_appt.setter_id or appt.setter_id
                     db.session.add(new_appt)
                     
                     # Intentar crear una FinancialAgenda correspondiente a esta segunda llamada

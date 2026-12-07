@@ -100,10 +100,50 @@ def _filas(datos, estado, con_seguimiento):
     return filas
 
 
+SEGUNDAS = {'2th call', '2da call', 'segunda llamada', 'segunda agenda'}
+
+
+def _setter_de(appt):
+    """El setter de la agenda o, si no tiene (una 2ª llamada nueva), el de la agenda anterior del mismo lead."""
+    from app import db
+    from app.models import Appointment, User
+
+    setter_id = appt.setter_id
+    if not setter_id and appt.client_id:
+        previa = (Appointment.query.filter(Appointment.client_id == appt.client_id, Appointment.id != appt.id,
+                                           Appointment.setter_id.isnot(None))
+                  .order_by(Appointment.start_time.desc()).first())
+        setter_id = previa.setter_id if previa else None
+    return db.session.get(User, setter_id) if setter_id else None
+
+
+def _numero(appt):
+    """«1ª llamada» o «2ª llamada»: la 2ª lleva la marca en la agenda, o hubo una anterior que terminó en «2da call»."""
+    from app.models import Appointment
+
+    if (appt.agenda_payload or {}).get('llamada') == 'segunda' or (appt.result or '').strip().lower() in SEGUNDAS:
+        return '2ª llamada'
+    if appt.client_id and Appointment.query.filter(Appointment.client_id == appt.client_id, Appointment.id != appt.id,
+                                                   Appointment.start_time < appt.start_time,
+                                                   Appointment.closer_result == '2da call').first():
+        return '2ª llamada'
+    return '1ª llamada'
+
+
+def _segmento(appt, d):
+    """El segmento de la tarjeta (el del payload) o, si la agenda no lo trae, el de la agenda (`appt.segmento`)."""
+    from app.agendas_v2.avisos_discord import RGB_SEGMENTO
+
+    if d.get('segmento'):
+        return d['segmento']
+    letra = (appt.segmento or '').strip().upper()
+    return {'letra': letra, 'rgb': RGB_SEGMENTO[letra], 'puntos': None, 'anillo': 100} if letra in RGB_SEGMENTO else None
+
+
 def datos_del_reporte(appt, datos, usuario):
     """Lo de la tarjeta, con la base de la de Agendas 2.0 (fuente, closer, examen, inversión, segmento)."""
     from app import db
-    from app.agendas_v2.avisos_discord import datos_de_agenda
+    from app.agendas_v2.avisos_discord import _fuente, _id_discord, datos_de_agenda
     from app.models import User
 
     aviso = armar(appt, datos, usuario)
@@ -114,8 +154,18 @@ def datos_del_reporte(appt, datos, usuario):
     lead = (appt.agenda_payload or {}).get('lead') or {}
     nombre = (lead.get('nombre') or (appt.client.full_name if appt.client else '') or aviso.nombre or 'Lead')
     prox = _seguimiento(datos, closer) or _fecha_nueva(datos, aviso.estado, lead)
+    setter = _setter_de(appt)
+    segmento = _segmento(appt, d)
+    horario = d.get('horario') or {}
     return {
         **d,
+        # Más datos (Mario, 07/12/2026): qué llamada fue y cuándo, el tipo de lead, y se etiqueta al closer y al setter.
+        'numero': _numero(appt),
+        'cuando': f"{horario.get('dia', '')} {horario.get('hora', '')}".strip(),
+        'segmento': segmento,
+        'fuente': _fuente(appt.agenda_payload or {}, setter),
+        'setter_discord': _id_discord(setter),
+        'menciones': [i for i in (d.get('closer_discord'), _id_discord(setter)) if i],
         'tipo': 'reporte',
         'titulo': TITULOS.get(aviso.estado, aviso.estado),
         'emoji': '📋',
@@ -137,10 +187,14 @@ def avisar(appt, datos, usuario):
         from app.services.report_image_service import ReportImageService
 
         d = datos_del_reporte(appt, datos or {}, usuario)
-        texto = f"📋 **Reporte de llamada · {d['titulo']}** · {d['lead']['nombre']}"
+        partes = [f"📋 **Reporte de llamada · {d['titulo']}**", d['lead']['nombre'], d['numero']]
+        if d['segmento']:
+            partes.append(f"Segmento {d['segmento']['letra']}")
         if d['prox']:
-            texto += f" · {d['prox']['rotulo']}: {d['prox']['dia']} {d['prox']['hora']}"
-        cuerpo = {'content': texto, 'allowed_mentions': {'parse': []}}
+            partes.append(f"{d['prox']['rotulo']}: {d['prox']['dia']} {d['prox']['hora']}")
+        ids = list(dict.fromkeys(d['menciones']))
+        texto = ' '.join(f'<@{i}>' for i in ids) + (' ' if ids else '') + ' · '.join(partes)
+        cuerpo = {'content': texto, 'allowed_mentions': {'users': ids}}
         return envio.despachar('reportes', cuerpo, lambda: ReportImageService.generate_agenda_v2_card(d),
                                embed=embed_de_texto(d), color=d['color'], archivo='reporte.png', etiqueta='REPORTE')
     except Exception as e:  # noqa: BLE001
