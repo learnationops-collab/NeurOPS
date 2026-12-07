@@ -3441,7 +3441,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** el anillo de % y la barra del reparto.
 - **Consecuencias:** solo frontend.
 
-## ADR-W391 · Tarjeta de 2ª llamada con el armado de la reagenda
+## ADR-W394 · Tarjeta de 2ª llamada con el armado de la reagenda
 - **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `avisos_discord.datos_de_agenda`, `segunda_llamada_opciones.resumen_para_discord`. Ajusta ADR-W390.
 - **Contexto:** la tarjeta de 2ª llamada repetía el teléfono, el origen y todas las respuestas del formulario; lo central (cuándo fue la 1ª, cuándo es la 2ª) no se veía.
 - **Decisión:** el mismo armado que la reagenda. Arriba el título, el lead y el segmento; después 1ª llamada → 2ª llamada (la 1ª no se tacha); las casillas Fuente, Closer, Examen e Inversión; las marcas (decisor, oferta presentada o no) y las notas de la llamada. Sin teléfono, sin email y sin las demás respuestas del formulario. `resumen_para_discord` lleva `primera`, la hora de la 1ª, tomada antes de mover la agenda.
