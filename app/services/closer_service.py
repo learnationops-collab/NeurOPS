@@ -184,6 +184,9 @@ def _codigo_de_program_id(program_id):
     return CODIGOS.get((programa.name or '').strip().lower()) if programa else None
 
 
+# Lo que dura una 2ª llamada agendada (Mario, 07/12/2026).
+DURACION_SEGUNDA_MIN = 30
+
 class CloserService:
     @staticmethod
     def get_leads_pagination(closer_id, page=1, per_page=50, filters=None):
@@ -780,8 +783,9 @@ class CloserService:
         if new_status in ('Reagendado', '2da call') and reschedule_date and appt.closer and appt.client:
             from app.agendas_v2 import manual
             if new_status == '2da call':
+                # La 2ª llamada dura 30 minutos (Mario, 07/12/2026): no hereda la hora de la primera.
                 payload_nueva = {**manual.armar_payload(appt.client, appt.closer, user, '2da_call', anterior=appt),
-                                 'llamada': 'segunda'}
+                                 'llamada': 'segunda', 'duracion_min': DURACION_SEGUNDA_MIN}
             else:
                 payload_nueva = {**manual.payload_reprogramada(appt, destino, user),
                                  'reprogramada_desde': appt.start_time.isoformat() + 'Z', 'reagenda_de': appt.id}

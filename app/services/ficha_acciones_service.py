@@ -16,7 +16,6 @@ diria una cosa y el mazo del closer otra sobre el mismo lead.
 `ErrorDeAccion` es un pedido mal hecho (400). Lo que revienta adentro de un servicio se propaga.
 """
 import re
-import unicodedata
 from datetime import datetime
 
 from app import db
@@ -434,12 +433,9 @@ def _segunda_en_agenda_nueva(datos, usuario):
     """La 2ª llamada desde la ficha va en una agenda NUEVA, como en el mazo («2da call»): la que
     pasó queda como asistida (`segunda_llamada` cuenta como show up) y la nueva lleva la marca de
     segunda. Antes se movía la misma agenda y la llamada a la que el lead asistió desaparecía
-    (26/10/2026). A prueba solo para Mario Bühler; el resto sigue moviendo la agenda."""
-    if (datos.get('reagenda') or {}).get('modo') != 'segunda_llamada':
-        return False
-    nombre = unicodedata.normalize('NFD', usuario.username or '')
-    nombre = ''.join(c for c in nombre if not unicodedata.combining(c)).strip().lower()
-    return nombre == 'mario buhler' or (usuario.email or '').lower() == 'mario@neurocogniciones.com'
+    (26/10/2026). Para todos desde el 07/12/2026 (Mario): la reagenda mueve, la 2ª crea otro evento.
+    Antes solo Mario, y actuando en nombre de un closer se movía la agenda."""
+    return (datos.get('reagenda') or {}).get('modo') == 'segunda_llamada'
 
 
 # El destino real de la llamada cuando el closer descarta al lead (regla de Mario, ADR-W109 y W113): el

@@ -3478,3 +3478,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** no hay rango libre de horas; los tramos son los de la ventana. Cuenta sobre las conversaciones cargadas en la bandeja (las más viejas entran con «Cargar más»).
 - **Consecuencias:** sin cambios en el backend (la lista ya trae `ultimo_entrante_en`). Los filtros guardados antes lo toman vacío.
 >>>>>>> Stashed changes
+
+## ADR-W399 · La 2ª llamada crea otro evento de 30 minutos, para todos
+- **Fecha:** 2026-12-07 · **Subsistema:** `ficha_acciones_service._segunda_en_agenda_nueva`, `CloserService.process_agenda` («2da call»).
+- **Contexto:** la 2ª llamada desde la ficha iba en una agenda nueva solo si quien reportaba era Mario; actuando en nombre de un closer (o cualquier otro closer) se movía la misma agenda y su evento, como una reagenda. Además la nueva heredaba la duración de la primera.
+- **Decisión:** la reagenda mueve el evento; la 2ª llamada siempre crea una agenda y un evento nuevos y la primera queda donde estaba. La 2ª dura 30 minutos (`DURACION_SEGUNDA_MIN`).
+- **Qué se pierde:** nada.

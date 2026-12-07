@@ -520,3 +520,6 @@
 
 ### 07/12/2026 · Notas de Meet: las sesiones de (re)implementación cuentan como sesión con estudiante
 - «implementación» se suma a las palabras de estudiante ([categorias.py](../../app/services/notas_meet/categorias.py)); las 4 notas que había (en `other`) pasaron a `student`.
+
+### 07/12/2026 · La 2ª llamada crea otro evento de 30 minutos (ADR-W399)
+- Antes, fuera de la cuenta de Mario, la 2ª llamada movía la agenda. Ahora siempre crea una nueva, de 30 minutos.
