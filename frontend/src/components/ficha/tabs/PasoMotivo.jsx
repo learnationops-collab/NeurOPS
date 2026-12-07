@@ -1,7 +1,7 @@
 // El motivo de No asistió / Canceló / Reagenda (ADR-W379, Mario 07/12/2026). «Motivo» arriba, el
-// texto ocupa tres cuartos del ancho y los botones van juntos al costado: «Continuar» grande y,
-// debajo, «Anterior» y «Empezar de nuevo» como íconos. La barrita se llena mientras se escribe y,
-// cuando alcanza, «Continuar» se enciende. ⌘/Ctrl + Enter también continúa.
+// texto ocupa tres cuartos del ancho y todo el alto, y al costado van los tres botones como bloques
+// redondeados que llenan ese alto: «Continuar» (el más grande), «Anterior» y «Empezar de nuevo».
+// La barrita se llena mientras se escribe y, cuando alcanza, «Continuar» se enciende. ⌘/Ctrl + Enter también continúa.
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react';
@@ -29,7 +29,7 @@ export default function PasoMotivo({
     <div className="fi-mot">
       <motion.label htmlFor={id} className="fi-mot-tit ln-t-h3" {...entra(0)}>Motivo</motion.label>
       <motion.div className="ln-field fi-mot-campo" {...entra(1)}>
-        <textarea id={id} rows={5} autoFocus value={valor || ''} placeholder={placeholder}
+        <textarea id={id} autoFocus value={valor || ''} placeholder={placeholder}
           aria-label={etiqueta} onChange={(e) => onCambiar(e.target.value)} onKeyDown={alTeclear} />
         <small className={`fi-mot-cuenta${listo ? ' fi-mot-cuenta--listo' : ''}`} aria-live="polite">
           {listo ? <><Check aria-hidden="true" /> Listo</> : `${n}/${minimo}`}
@@ -40,24 +40,21 @@ export default function PasoMotivo({
         </div>
       </motion.div>
       <motion.div className="fi-mot-acciones" {...entra(2)}>
-        <motion.button type="button" className={`btn btn--cta fi-mot-seguir${puede ? ' fi-mot-seguir--on' : ''}`}
+        <motion.button type="button" className={`btn btn--cta fi-mot-btn fi-mot-seguir${puede ? ' fi-mot-seguir--on' : ''}`}
           disabled={!puede} onClick={onContinuar} whileTap={reducido || !puede ? undefined : { scale: 0.97 }}>
-          Continuar <ArrowRight />
+          <ArrowRight aria-hidden="true" /> Continuar
         </motion.button>
-        {(onAnterior || onReiniciar) && (
-          <div className="fi-mot-atras">
-            {onAnterior && (
-              <button type="button" className="btn btn--linea" onClick={onAnterior}>
-                <ArrowLeft /> Anterior
-              </button>
-            )}
-            {onReiniciar && (
-              <button type="button" className="btn btn--linea fi-mot-ico" onClick={onReiniciar}
-                aria-label="Empezar de nuevo" title="Empezar de nuevo">
-                <RotateCcw />
-              </button>
-            )}
-          </div>
+        {onAnterior && (
+          <motion.button type="button" className="btn btn--linea fi-mot-btn" onClick={onAnterior}
+            whileTap={reducido ? undefined : { scale: 0.97 }}>
+            <ArrowLeft aria-hidden="true" /> Anterior
+          </motion.button>
+        )}
+        {onReiniciar && (
+          <motion.button type="button" className="btn btn--linea fi-mot-btn" onClick={onReiniciar}
+            whileTap={reducido ? undefined : { scale: 0.97 }}>
+            <RotateCcw aria-hidden="true" /> Empezar de nuevo
+          </motion.button>
         )}
       </motion.div>
     </div>

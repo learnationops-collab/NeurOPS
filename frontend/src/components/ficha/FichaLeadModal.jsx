@@ -464,8 +464,9 @@ const FichaLeadModal = ({
                                 {panel()}
                             </motion.div>
                         )}
-                        {/* «Verificar guardado» abajo y chico (27/11/2026); en Confirmación va con sus botones. */}
-                        {ficha && (pestana !== 'conf' || ficha.estado?.confirmable === false) && verificable && (
+                        {/* «Verificar guardado» abajo y chico (27/11/2026); en Confirmación va con sus botones. En
+                            Resultado no va (07/12/2026): el paso a paso tiene sus botones y le quitaba alto. */}
+                        {ficha && pestana !== 'resultado' && (pestana !== 'conf' || ficha.estado?.confirmable === false) && verificable && (
                             <div className="fi-pie-guardado"><BarraGuardado leidaEn={leidaEn} onVerificar={() => cargar()} /></div>
                         )}
                     </div>

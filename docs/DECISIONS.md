@@ -3344,3 +3344,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** un componente propio (`PasoMotivo`, clases `.fi-mot-*`) para el closer y el setter. «Motivo» arriba; el texto ocupa tres cuartos del ancho y es más bajo (5 renglones); los botones van juntos al costado, apoyados abajo: «Continuar» grande y, debajo, «Anterior» con «Empezar de nuevo» como ícono. La barrita del mínimo es el borde de abajo del campo y la cuenta («4/10» → «Listo») va dentro, abajo a la derecha. Entrada en cascada con desenfoque, la barrita se llena con resorte, «Continuar» se enciende con un pulso al alcanzar el mínimo, y ⌘/Ctrl + Enter continúa. Cada motivo tiene su ejemplo en el placeholder.
 - **Qué se pierde:** «Empezar de nuevo» ya no se lee como texto: es un ícono con su nombre al pasar el mouse.
 - **Consecuencias:** solo frontend; el campo, el mínimo y lo que se guarda no cambian. En pantallas angostas va todo en una columna.
+
+## ADR-W381 · «Motivo» ocupa todo el alto y los tres botones son bloques
+- **Fecha:** 2026-12-07 · **Subsistema:** Resultado de la ficha (`tabs/PasoMotivo.jsx`, `tabs/pasoMotivo.css`, `FichaLeadModal.jsx`). Ajusta ADR-W380.
+- **Contexto:** debajo del paso quedaba una franja vacía, «Verificar guardado» ocupaba el pie de Resultado y «Empezar de nuevo» como ícono solo no se entendía.
+- **Decisión:** el campo llena todo el alto que deja el progreso de la izquierda. Al costado, tres bloques redondeados que llenan ese alto, con ícono arriba y nombre abajo: «Continuar» (la mitad), «Anterior» y «Empezar de nuevo» (un cuarto cada uno). En angosto, los tres en fila debajo del campo. «Verificar guardado» ya no se muestra en la pestaña Resultado.
+- **Qué se pierde:** verificar lo guardado desde Resultado; sigue en las demás pestañas y en Confirmación.
+- **Consecuencias:** solo frontend.

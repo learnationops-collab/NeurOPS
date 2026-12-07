@@ -459,3 +459,7 @@
 ### 07/12/2026 · «Motivo» rehecho: texto ancho y botones juntos (ADR-W380)
 - «Motivo» arriba, el texto a tres cuartos del ancho y los botones agrupados al costado; la barrita y la cuenta van dentro del campo ([PasoMotivo.jsx](../../frontend/src/components/ficha/tabs/PasoMotivo.jsx)).
 - Arregla el choque con la clase `.fi-motivo` que dejaba el título al costado y en rojo.
+
+### 07/12/2026 · «Motivo» a todo el alto, con tres botones grandes (ADR-W381)
+- El campo llena el alto del paso y «Continuar», «Anterior» y «Empezar de nuevo» son tres bloques redondeados al costado ([pasoMotivo.css](../../frontend/src/components/ficha/tabs/pasoMotivo.css)).
+- «Verificar guardado» ya no aparece en la pestaña Resultado ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
