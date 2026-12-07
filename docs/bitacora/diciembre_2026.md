@@ -514,3 +514,9 @@
 
 ### 07/12/2026 · Tarjeta «De Triage a Closing» (ADR-W397)
 - Fecha de closing, closer, presupuesto, fuente, examen y la nota entera del triage; sin teléfono ni formulario.
+
+### 07/12/2026 · Filtro: cuándo escribió el lead por última vez (ADR-W398)
+- En Filtro › Fechas: menos de 24 h, entre 24 h y 7 días (solo respuesta humana) o más de 7 días ([colas.js](../../frontend/src/pages/inbox/conversaciones/colas.js)).
+
+### 07/12/2026 · Notas de Meet: las sesiones de (re)implementación cuentan como sesión con estudiante
+- «implementación» se suma a las palabras de estudiante ([categorias.py](../../app/services/notas_meet/categorias.py)); las 4 notas que había (en `other`) pasaron a `student`.

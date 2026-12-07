@@ -27,7 +27,7 @@ PALABRAS = (
     ('sales', re.compile(r'\[plan\]', re.I)),
     ('interview', re.compile(r'entrevista|reclutamiento|hiring|interview', re.I)),
     ('student', re.compile(r'scale session|consultor[ií]a|consulting session|ns session|exam session|tesis|'
-                           r'hall of fame|sesi[oó]n privada|acompañamiento', re.I)),
+                           r'hall of fame|sesi[oó]n privada|acompañamiento|implementaci[oó]n', re.I)),
     ('team', re.compile(r'\bteam\b|closers|setters|rrhh|fulfillment|meeting|onboarding|formaci[oó]n|'
                         r'capacitaci[oó]n|coworking|operaciones|project', re.I)),
 )
