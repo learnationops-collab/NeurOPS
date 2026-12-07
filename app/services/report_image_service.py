@@ -138,7 +138,7 @@ class ReportImageService:
         filas = -(-len(data.get('tiles') or []) // 2)
         # Cada fila de la llamada (el motivo de una reagenda, la objeción) suma lo que ocupa su texto entero.
         textos = (data.get('llamada') or {}).get('filas') or []
-        alto = min(4000, 700 + 90 * filas + sum(140 + 30 * (len(str(f.get('texto') or '')) // 70) for f in textos))
+        alto = min(4000, 700 + 90 * filas + sum(140 + 30 * (len(str(f.get('texto') or '')) // 70 + str(f.get('texto') or '').count('\n')) for f in textos))
         datos = {**data, 'fuente_b64': ReportImageService._montserrat_b64()}
         buf = ReportImageService._render_and_capture('templates/reports/agenda_v2.html', datos, (900, alto), 'agenda_v2')
         return ReportImageService._recortar_abajo(buf)

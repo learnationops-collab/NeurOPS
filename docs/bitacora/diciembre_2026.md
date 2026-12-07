@@ -511,3 +511,6 @@
 ### 07/12/2026 · El motor retoma los mensajes cortados por un deploy o una caída de Meta (ADR-W396)
 - Si un deploy reinicia el proceso mientras el bot «escribe…», o Meta falla un momento, el lead ya no se queda sin el mensaje: el reloj lo retoma a los 2 minutos desde donde quedó, sin repetir lo que ya salió ([cortadas.py](../../app/automatizaciones/cortadas.py)). Pasada media hora no se contesta tarde.
 - Caso: dos leads de «cerebro» del 04/12 (reporte de Paula) y uno del 02/12.
+
+### 07/12/2026 · Tarjeta «De Triage a Closing» (ADR-W397)
+- Fecha de closing, closer, presupuesto, fuente, examen y la nota entera del triage; sin teléfono ni formulario.

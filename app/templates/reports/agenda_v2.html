@@ -48,6 +48,11 @@
         /* 2ª llamada (Mario, 07/12/2026): la 1ª no se tacha, ya pasó. */
         .es2 .mueve-antes { opacity: .75; }
         .es2 .mueve-antes .hora { text-decoration: none; }
+        .mueve.solo { grid-template-columns: 1fr; }
+        .mueve.solo .mueve-ahora { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 14px; }
+        .mueve.solo small { grid-column: 1 / -1; margin-bottom: 4px; }
+        .mueve.solo .pais { justify-self: end; }
+        .reag .fila p { white-space: pre-line; }
         .reag .marca { font-size: 12.5px; padding: 5px 11px; }
         .reag .fila { padding: 12px 14px; }
         .reag .fila > span { width: 30px; height: 30px; }
@@ -59,7 +64,7 @@
 
     <div class="card" style="--rgb: {{ segmento.rgb if segmento else ('125,139,255' if tipo == 'reprogramada' else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
         <div class="cuerpo">
-            {% if tipo in ('reprogramada', 'segunda') %}
+            {% if tipo in ('reprogramada', 'segunda', 'pase') %}
             {% set es2 = tipo == 'segunda' %}
             <div class="reag{{ ' es2' if es2 }}">
                 <div class="cab">
@@ -74,6 +79,14 @@
                     </div>
                     {% endif %}
                 </div>
+                {% if tipo == 'pase' %}
+                <div class="mueve solo">
+                    <div class="mueve-ahora"><small>{{ icono('cal') }}Llamada de closing</small>
+                        {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>
+                        <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
+                    </div>
+                </div>
+                {% else %}
                 <div class="mueve">
                     <div class="mueve-antes"><small>{{ icono('antes') }}{{ '1ª llamada' if es2 else 'Antes' }}</small>
                         {% if antes_det %}<b>{{ antes_det.dia }}</b><span class="hora">{{ antes_det.hora }}</span>{% else %}<b>{{ antes or '—' }}</b>{% endif %}
@@ -84,11 +97,19 @@
                         <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
                     </div>
                 </div>
+                {% endif %}
                 <div class="datos">
+                    {% if tipo == 'pase' %}
+                    <div class="dato" style="--c: var(--azul)"><span>{{ icono('personas') }}</span><div><small>Closer</small><b>{{ closer }}</b></div></div>
+                    <div class="dato" style="--c: var(--amarillo, #f2b347)"><span>{{ icono('billetera') }}</span><div><small>Presupuesto</small><b>{{ presupuesto }}</b></div></div>
+                    <div class="dato" style="--c: var(--verde)"><span>{{ icono('bandeja') }}</span><div><small>Fuente</small><b>{{ fuente }}</b></div></div>
+                    {% for t in tiles if t.icono == 'meta' %}{% if loop.first %}<div class="dato" style="--c: var(--rosa)"><span>{{ icono('meta') }}</span><div><small>Examen</small><b>{{ t.titulo }}</b></div></div>{% endif %}{% endfor %}
+                    {% else %}
                     <div class="dato" style="--c: var(--verde)"><span>{{ icono('bandeja') }}</span><div><small>Fuente</small><b>{{ fuente }}</b></div></div>
                     <div class="dato" style="--c: var(--azul)"><span>{{ icono('personas') }}</span><div><small>Closer</small><b>{{ closer }}</b></div></div>
                     {% for t in tiles if t.icono == 'meta' %}{% if loop.first %}<div class="dato" style="--c: var(--rosa)"><span>{{ icono('meta') }}</span><div><small>Examen</small><b>{{ t.titulo }}</b></div></div>{% endif %}{% endfor %}
                     {% for t in tiles if t.icono == 'billetera' %}{% if loop.first %}<div class="dato" style="--c: var(--amarillo, #f2b347)"><span>{{ icono('billetera') }}</span><div><small>Inversión</small><b>{{ t.titulo }}</b></div></div>{% endif %}{% endfor %}
+                    {% endif %}
                 </div>
                 {% if llamada %}
                 <div class="llamada">

@@ -3463,3 +3463,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   3. Pasada media hora desde el corte se cierran como error («no se contesta tarde»); si el bot está pausado (escribió el equipo), se cancelan. En curso no usaba `despertar_en`: ahí queda desde cuándo está cortada.
 - **Qué se pierde (nombrado):** un lead cortado recibe el mensaje hasta 2–3 minutos tarde. Si Meta aceptó una parte pero la respuesta no llegó (timeout), esa parte puede salir dos veces.
 - **Consecuencias:** sin migraciones. Al subir, las ejecuciones viejas que quedaron en curso se cierran como error en la primera vuelta. La elección de la campaña por defecto pasa de `motor.py` a `campanas.por_defecto_para` (límite de 500 líneas).
+
+## ADR-W397 · Tarjeta «De Triage a Closing» con el armado de la reagenda
+- **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `avisos_discord._datos_de_pase`. Sigue a ADR-W390 y W394.
+- **Contexto:** la tarjeta del pase repetía teléfono y respuestas del formulario, y la nota del triage salía cortada en una ficha chica.
+- **Decisión:** «De Triage a Closing» de título y el lead abajo; la fecha de la llamada de closing; Closer, Presupuesto (más de 500 USD: es lo que confirma el triage al calificar), Fuente y Examen; la nota del triage entera. El segmento es el con que pasa (C→A, D→B). El mensaje solo etiqueta.
+- **Qué se pierde:** el teléfono y las demás respuestas del formulario en la tarjeta; siguen en la ficha.

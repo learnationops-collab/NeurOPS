@@ -24,7 +24,7 @@ TIPOS = {
     'nueva': {'titulo': 'Nueva agenda', 'emoji': '📅', 'color': 0x2ECC71},
     'reprogramada': {'titulo': 'Llamada reagendada', 'emoji': '🔁', 'color': 0x7D8BFF},
     'segunda': {'titulo': '2ª llamada agendada', 'emoji': '📞', 'color': 0x9B59B6},
-    'pase': {'titulo': 'Pasó de Triage a Closing', 'emoji': '🤝', 'color': 0x3498DB},
+    'pase': {'titulo': 'De Triage a Closing', 'emoji': '🤝', 'color': 0x3498DB},
     'no_califica': {'titulo': 'No calificó', 'emoji': '🚫', 'color': 0x95A5A6},
     'abandono': {'titulo': 'No terminó de agendar', 'emoji': '⏳', 'color': 0xE67E22},
 }
@@ -276,11 +276,17 @@ def _datos_de_pase(appt, payload, origen, por, nota):
         'pie': f'Agendas 2.0 · agenda #{appt.id} · viene de la #{origen.id}',
         'setter': f'Triage · {por}',
         'funnel': FUNNELS.get(funnel, str(funnel or '').capitalize()),
+        # Tarjeta (Mario, 07/12/2026): De Triage a Closing, el lead, cuándo es la de closing, closer, el
+        # presupuesto que confirmó el triage (calificar es poder invertir +500 USD), fuente, examen y la nota
+        # entera del triage. Sin teléfono ni las respuestas del formulario.
+        'fuente': FUNNELS.get(funnel, str(funnel or '').capitalize()) or previo.get('origen') or 'Agenda',
+        'presupuesto': 'Más de 500 USD',
+        'triage': por,
+        'llamada': {'marcas': [], 'filas': [{'titulo': f'Nota de {por} para el closer', 'texto': '\n'.join(_lineas_de_nota(nota)),
+                                             'icono': 'nota', 'tono': 'rosa'}]} if nota else None,
     }
-    if nota:
-        # En la imagen, el título y las primeras líneas en chico; la nota entera queda en la ficha.
-        d['tiles'] = [{'icono': 'bandeja', 'titulo': f'Nota de {por} para el closer', 'sub': _resumen_de_nota(nota)},
-                      *d['tiles']][:MAX_TILES]
+    # El segmento con el que pasa (C→A, D→B: `triage_service._segmento_al_pasar`), no el del formulario.
+    d['segmento'] = _segmento_visual(payload) or d['segmento']
     return d
 
 
@@ -364,7 +370,7 @@ def mensaje(d):
     va @everyone; sin triage activas no etiqueta a nadie."""
     partes = [f"{d['emoji']} **{d['titulo']}**", d['lead']['nombre'], d['lead']['telefono']]
     # La 2ª llamada (Mario, 04/12/2026) y la reagenda (07/12/2026): el texto solo etiqueta; todo va en la tarjeta.
-    texto = '' if d['tipo'] in ('segunda', 'reprogramada') else ' · '.join(p for p in partes if p)
+    texto = '' if d['tipo'] in ('segunda', 'reprogramada', 'pase') else ' · '.join(p for p in partes if p)
     presentes = []
     for q in ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')
