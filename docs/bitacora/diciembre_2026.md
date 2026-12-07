@@ -485,5 +485,5 @@
 ### 07/12/2026 · Segmento al lado del país, en puntos de color (ADR-W388)
 - A, B, C, D y sin segmento como puntos que se encienden al tocarlos, en la barra junto a País y Período ([BarraSegmento.jsx](../../frontend/src/pages/comercial/components/BarraSegmento.jsx)).
 
-### 07/12/2026 · El dock muestra todos los nombres (ADR-W388)
+### 07/12/2026 · El dock muestra todos los nombres (ADR-W389)
 - Todas las secciones del dock se leen con su nombre, no solo la activa ([DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
