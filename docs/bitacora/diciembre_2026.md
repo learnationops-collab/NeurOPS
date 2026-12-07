@@ -523,3 +523,6 @@
 
 ### 07/12/2026 · La 2ª llamada crea otro evento de 30 minutos (ADR-W399)
 - Antes, fuera de la cuenta de Mario, la 2ª llamada movía la agenda. Ahora siempre crea una nueva, de 30 minutos.
+
+### 07/12/2026 · «Pasar» con Closing y Triage (ADR-W400)
+- Solo Mario y Marlon en Closing y Dari en Triage (los del reparto); el triage se elige por persona y también para llamadas que ya pasaron.

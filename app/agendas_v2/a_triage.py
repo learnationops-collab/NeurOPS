@@ -61,6 +61,21 @@ def candidatas(appt, ahora=None):
     return sorted(filas, key=lambda f: (not f[1], _carga(f[0].id, ahora), f[0].username))
 
 
+def _plano(texto):
+    import unicodedata
+    t = unicodedata.normalize('NFD', str(texto or ''))
+    return ''.join(c for c in t if not unicodedata.combining(c)).strip().lower()
+
+
+def closers_del_reparto():
+    """Los nombres (sin tildes, en minúscula) de quienes cierran y están en algún grupo de reparto de Team: los
+    únicos a los que se pasa un lead (Mario, 07/12/2026: Facundo, Jean Carlo y Santiago ya no). Vacío si Team no
+    tiene grupos: entonces no se filtra."""
+    d = servicio.colecciones()
+    en_grupos = {m for g in d.get('grupos') or [] for m in g.get('miembros') or []}
+    return {_plano(p.get('nombre')) for p in d['personas'] if p['id'] in en_grupos and not es_triage(d, p)}
+
+
 def sesion_evento(d, p, evento_id):
     """(duración, margen) de las sesiones de esa persona en ese evento: la que ajustó o la del evento."""
     e = buscar(d, 'eventos', evento_id) or {}
@@ -173,8 +188,8 @@ def _validar(appt, ahora):
         raise ValueError('Este lead ya pasó por el triage y calificó: reagendala o pasala a otro closer.')
     if not servicio._vigente(appt):
         raise ValueError('La agenda ya no está vigente.')
-    if not appt.start_time or appt.start_time <= ahora:
-        raise ValueError('Solo se pasa al triage una agenda que todavía no empezó.')
+    if not appt.start_time:
+        raise ValueError('La agenda no tiene horario.')
 
 
 def _payload_con_lead(appt):
@@ -185,27 +200,35 @@ def _payload_con_lead(appt):
     return payload
 
 
-def pasar(appt, usuario, ahora=None, motivo=None):
+def pasar(appt, usuario, ahora=None, motivo=None, triage_id=None):
     """Le pasa la agenda a la triage elegida y mueve su evento de Google. Devuelve lo que muestra la ficha.
-    `motivo`: la pasa Work y no una persona (`usuario` None), con ese porqué (una C/D desplazada, desplazar.py)."""
+    `motivo`: la pasa Work y no una persona (`usuario` None), con ese porqué (una C/D desplazada, desplazar.py).
+    `triage_id`: la que eligió quien la pasa desde la ficha; sin él, la libre con menos carga.
+    Una llamada que ya pasó (un no show) también se le pasa (Mario, 07/12/2026): sin mirar el horario ni tocar
+    Google, para que el triage siga al lead."""
     from app.services.booking_service import BookingService
     from app.services.google_service import GoogleService
 
     ahora = ahora or datetime.utcnow()
     _validar(appt, ahora)
     filas = candidatas(appt, ahora)
+    if triage_id:
+        filas = [f for f in filas if f[0].id == int(triage_id)]
     if not filas:
         raise ValueError('No hay nadie del triage con su cuenta activa en Team.')
     triage, libre = filas[0]
-    if not libre:
+    futura = appt.start_time > ahora
+    if futura and not libre:
         # Cero superposiciones (Estrategia 16/11): sin una triage libre a esa hora no se pasa. La desplazada
         # sigue con el closer y le llega el aviso para reagendarla (desplazar.pasar_al_triage).
-        raise ValueError('Ninguna persona del triage tiene libre ese horario: reagendala primero o dejala con el closer.')
+        raise ValueError(f'{triage.username} no tiene libre ese horario: elegí otra o reagendala primero.' if triage_id
+                         else 'Ninguna persona del triage tiene libre ese horario: reagendala primero o dejala con el closer.')
 
     anterior = appt.closer.username if appt.closer else 'sin asignar'
     viejo = (appt.closer_id, appt.google_event_id, appt.calendar_id) if appt.google_event_id else None
     appt.closer_id = triage.id
-    appt.google_event_id = None
+    if futura:  # una que ya pasó deja su evento como está
+        appt.google_event_id = None
     appt.agenda_payload = _payload_con_lead(appt)
     nombre = (appt.client.full_name if appt.client else None) or 'un lead'
     cuando = appt.start_time.strftime('%d/%m/%Y %H:%M')
@@ -225,6 +248,9 @@ def pasar(appt, usuario, ahora=None, motivo=None):
     BookingService.sync_appointment_to_financial_agenda(appt)
     db.session.commit()
 
+    if not futura:
+        return {'id': appt.id, 'closer_id': triage.id, 'closer_name': triage.username, 'libre': True,
+                'con_evento': False}
     if viejo:
         GoogleService.delete_event(*viejo)
     servicio._google_cache.pop(viejo[0] if viejo else None, None)

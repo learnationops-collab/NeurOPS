@@ -475,10 +475,9 @@ def permisos_de(usuario, appt=None):
         # El director de marketing mira la ficha desde sus listas y no escribe en ella (`ROLES_SOLO_LECTURA`).
         'comentar': rol != 'director_marketing',
         'triar': de_triage and (direccion or rol == 'triage'),
-        # Una agenda del closer que todavía no empezó (app/agendas_v2/a_triage.py).
+        # Una agenda del closer sin reportar (app/agendas_v2/a_triage.py); también una que ya pasó (07/12/2026).
         'pasar_triage': (direccion or rol == 'closer') and appt is not None and not de_triage
-                        and not appt.closer_processed and bool(appt.start_time)
-                        and appt.start_time > datetime.utcnow(),
+                        and not appt.closer_processed and bool(appt.start_time),
     }
 
 

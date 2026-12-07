@@ -431,6 +431,15 @@ def closers_disponibles():
     from app.models.user import ROLE_CLOSER
 
     usuarios = User.query.filter_by(role=ROLE_CLOSER, is_active=True).order_by(User.username).all()
+    try:
+        # Solo los que están en el reparto de Team (Mario, 07/12/2026); sin grupos, todos.
+        from app.agendas_v2.a_triage import _plano, closers_del_reparto
+
+        reparto = closers_del_reparto()
+        if reparto and any(_plano(u.username) in reparto for u in usuarios):
+            usuarios = [u for u in usuarios if _plano(u.username) in reparto]
+    except Exception:  # noqa: BLE001  (sin Team, la lista de siempre)
+        pass
     if not usuarios:
         return []
     hoy = date.today()

@@ -115,8 +115,8 @@ const RUTAS = {
     // Lo mismo para un lead sin ninguna agenda (solo está en el libro): se pide por su cliente, no por una agenda.
     eliminar_lead_cliente: (clienteId, p) => api.delete(`/ficha/cliente/${clienteId}/lead`, p?.con_plata ? { params: { con_plata: 1 } } : undefined),
     reasignar_closer: (appt, p) => api.patch(`/ficha/${appt}/closer`, p),
-    // A la del triage libre a esa hora; el evento de Google pasa a su calendario.
-    pasar_a_triage: (appt) => api.post(`/ficha/${appt}/pasar-a-triage`),
+    // A la del triage elegida (`{ triage_id }`) o, sin elegir, la libre a esa hora; el evento pasa a su calendario.
+    pasar_a_triage: (appt, p) => api.post(`/ficha/${appt}/pasar-a-triage`, p || {}),
     // Los datos del cliente (nombre, teléfono, correo, instagram) y el examen de la agenda,
     // corregidos en el lugar desde la cabecera. Viaja solo lo que cambió.
     editar_datos: (appt, p) => api.patch(`/ficha/${appt}/datos`, p),

@@ -3484,3 +3484,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** la 2ª llamada desde la ficha iba en una agenda nueva solo si quien reportaba era Mario; actuando en nombre de un closer (o cualquier otro closer) se movía la misma agenda y su evento, como una reagenda. Además la nueva heredaba la duración de la primera.
 - **Decisión:** la reagenda mueve el evento; la 2ª llamada siempre crea una agenda y un evento nuevos y la primera queda donde estaba. La 2ª dura 30 minutos (`DURACION_SEGUNDA_MIN`).
 - **Qué se pierde:** nada.
+
+## ADR-W400 · «Pasar» de la ficha: Closing y Triage, solo el reparto
+- **Fecha:** 2026-12-07 · **Subsistema:** `PasarCloser.jsx`, `ficha_pasar_closer.disponibilidad`, `ficha_vocabulario.closers_disponibles`, `a_triage.pasar`.
+- **Contexto:** el desplegable listaba a todos los closers activos (Facundo, Jean Carlo, Santiago) y Triage solo aparecía si la llamada no había empezado; no se podía elegir a quién del triage.
+- **Decisión:** dos grupos, Closing y Triage. En Closing, solo quienes están en un grupo de reparto de Team (hoy Mario y Marlon; sin grupos, todos). En Triage, cada persona del triage del reparto (hoy Dari) con Libre u Ocupada; elegirla manda `triage_id`. Una llamada que ya pasó sin reportar (un no show) también se pasa al triage: sin mirar el horario ni tocar Google.
+- **Qué se pierde:** pasar desde la ficha a un closer que no está en el reparto; se lo suma a un grupo de Team.

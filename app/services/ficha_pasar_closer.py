@@ -43,11 +43,29 @@ def disponibilidad(appt, datos=None, usuario=None):
     from app.agendas_v2.manual import _ventana
 
     closers = closers_disponibles()
+    triage = _triage(appt)
     if not appt.start_time or appt.start_time <= datetime.utcnow():
-        return {'closers': closers}
+        return {'closers': closers, 'triage': triage}
     ini, fin = _ventana(appt.start_time, appt.agenda_payload or {})
     for c in closers:
         c['estado'] = _estado(appt, c['id'], ini, fin)
         c['pista'] = {LIBRE: 'Libre', OCUPADO: 'Ocupado a esa hora',
                       SIN_CALENDARIO: 'Sin calendario conectado'}[c['estado']]
-    return {'closers': closers}
+    return {'closers': closers, 'triage': triage}
+
+
+def _triage(appt):
+    """Las personas del triage del reparto, cada una Libre u Ocupada a la hora de la llamada (si no pasó)."""
+    from app.agendas_v2 import a_triage
+
+    try:
+        filas = a_triage.candidatas(appt) if appt.start_time else []
+    except Exception:  # noqa: BLE001
+        return []
+    futura = bool(appt.start_time) and appt.start_time > datetime.utcnow()
+    salida = []
+    for u, libre in sorted(filas, key=lambda f: f[0].username.lower()):
+        estado = (LIBRE if libre else OCUPADO) if futura else None
+        salida.append({'id': u.id, 'nombre': u.username, 'estado': estado,
+                       'pista': {LIBRE: 'Libre', OCUPADO: 'Ocupada a esa hora'}.get(estado, 'Triage')})
+    return salida

@@ -77,10 +77,31 @@ const PasarCloser = ({ appointmentId, closers, closerActual, puedeTriage, onAcci
         pasar(closer)?.catch?.((e) => { if (ES_OCUPADO.test(mensajeDeError(e))) setOcupado(closer); });
     };
 
-    const pasarATriage = () => {
+    const pasarATriage = (persona) => {
         cerrar();
-        onAccion?.('pasar_a_triage')?.catch?.(() => {});
+        if (persona?.nombre === closerActual) return;
+        onAccion?.('pasar_a_triage', persona ? { triage_id: persona.id } : undefined)?.catch?.(() => {});
     };
+
+    // Ordenado en dos (Mario, 07/12/2026): Closing y Triage, cada persona con su estado a la hora de la llamada.
+    const triage = (libres && libres.triage) || [];
+    const opcion = (c, onClick) => {
+        const on = c.nombre === closerActual;
+        const pista = on ? 'Actual' : revisando ? 'Revisando…' : c.pista;
+        return (
+            <button key={c.id ?? c.nombre} type="button" className="fi-opcion" role="option"
+                aria-selected={on} onClick={onClick}>
+                <span>{c.nombre}</span>
+                <span className="t-cap mut"
+                    style={!on && c.estado === 'ocupado' ? { color: 'var(--warning)' } : undefined}>
+                    {pista}
+                </span>
+            </button>
+        );
+    };
+    const rotulo = (texto) => (
+        <small className="t-rotulo" style={{ padding: 'var(--s2) var(--s3) var(--s1)', opacity: 0.7 }}>{texto}</small>
+    );
 
     return (
         <div ref={caja} style={{ position: 'relative' }}>
@@ -98,28 +119,13 @@ const PasarCloser = ({ appointmentId, closers, closerActual, puedeTriage, onAcci
                     {...mov.popover}
                     style={{ ...(mov.popover.style || {}), minWidth: 260, padding: 'var(--s2)', gap: 2,
                         left: 'calc(-1 * var(--s3))' }}>
-                    <small className="t-rotulo" style={{ padding: 'var(--s2) var(--s3)' }}>Pasar el lead a</small>
-                    {puedeTriage && (
-                        <button type="button" className="fi-opcion" role="option" aria-selected={false}
-                            onClick={pasarATriage}>
-                            <span>Triage</span>
-                            <span className="t-cap mut">La que esté libre</span>
-                        </button>
-                    )}
-                    {lista.map(c => {
-                        const on = c.nombre === closerActual;
-                        const pista = on ? 'Actual' : revisando ? 'Revisando…' : c.pista;
-                        return (
-                            <button key={c.id ?? c.nombre} type="button" className="fi-opcion" role="option"
-                                aria-selected={on} onClick={() => pasarA(c)}>
-                                <span>{c.nombre}</span>
-                                <span className="t-cap mut"
-                                    style={!on && c.estado === 'ocupado' ? { color: 'var(--warning)' } : undefined}>
-                                    {pista}
-                                </span>
-                            </button>
-                        );
-                    })}
+                    {rotulo('Closing')}
+                    {lista.map(c => opcion(c, () => pasarA(c)))}
+                    {puedeTriage && rotulo('Triage')}
+                    {puedeTriage && (triage.length
+                        ? triage.map(t => opcion(t, () => pasarATriage(t)))
+                        : opcion({ nombre: 'Triage', pista: revisando ? 'Revisando…' : 'La que esté libre' },
+                            () => pasarATriage()))}
                 </motion.div>
             )}
             {ocupado && (

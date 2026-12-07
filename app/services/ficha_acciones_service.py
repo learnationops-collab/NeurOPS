@@ -1062,7 +1062,7 @@ def pasar_a_triage(appt, datos, usuario):
     from app.agendas_v2 import a_triage
 
     try:
-        return a_triage.pasar(appt, usuario)
+        return a_triage.pasar(appt, usuario, triage_id=datos.get('triage_id'))
     except ValueError as e:
         raise ErrorDeAccion(str(e)) from e
 
