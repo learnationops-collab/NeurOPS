@@ -1,9 +1,9 @@
 """Finanzas › Profit (07/11/2026): la foto de saldos de las cuentas de cada mes.
 
 GET ?month=YYYY-MM devuelve la foto (o null si nadie la cargó). PUT {month, accounts?, ads_spent?,
-next_income?, expenses?} cambia solo lo que trae. Cambiar las cuentas fecha la foto con el momento: desde
+next_income?, expenses?, plan?} cambia solo lo que trae. Cambiar las cuentas fecha la foto con el momento: desde
 ahí, lo que se pague del payroll sigue restando en Profit (ver app/models/liquidez.py). Los gastos
-(Profit › Gastos, 04/12/2026) no mueven esa fecha.
+(Profit › Gastos, 04/12/2026) y el plan (Profit › Mes actual, 07/12/2026) no mueven esa fecha.
 """
 from datetime import datetime
 
@@ -52,6 +52,19 @@ def _gastos(crudos):
     return limpios
 
 
+def _plan(crudo):
+    if not isinstance(crudo, list) or len(crudo) > MAX_GASTOS:
+        raise ValueError('«plan» tiene que ser una lista de {nombre, monto}')
+    limpio = []
+    for g in crudo:
+        if not isinstance(g, dict):
+            raise ValueError('Cada parte del plan es {nombre, monto}')
+        nombre = str(g.get('nombre') or '').strip()[:40]
+        if nombre:
+            limpio.append({'nombre': nombre, 'monto': _monto(g.get('monto'))})
+    return limpio
+
+
 @bp.route('/public/finance/liquidez', methods=['GET', 'PUT'])
 @login_required
 @finance_admin_required
@@ -74,6 +87,8 @@ def liquidez_del_mes():
             cambios['ads_spent'] = None if datos.get('ads_spent') in (None, '') else _monto(datos['ads_spent'])
         if 'expenses' in datos:
             cambios['expenses'] = _gastos(datos.get('expenses') or [])
+        if 'plan' in datos:
+            cambios['plan'] = _plan(datos.get('plan') or [])
     except (TypeError, ValueError) as e:
         return jsonify({"error": str(e) or 'Montos inválidos'}), 400
     if not foto:

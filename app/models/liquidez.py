@@ -22,6 +22,9 @@ class FinanceLiquidity(db.Model):
     # Profit › Gastos (04/12/2026): [{nombre, monto, gastado}], lo que hay que guardar o pagar del mes
     # además del payroll (ahorro del mes, anuncios, software). None: todavía no se armó.
     expenses = db.Column(db.JSON, nullable=True)
+    # Profit › Mes actual (07/12/2026): [{nombre, monto}], lo que el mes en curso tiene que dejar listo
+    # además de la nómina (retiro, anuncios, software). None: el de siempre.
+    plan = db.Column(db.JSON, nullable=True)
     taken_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
 
@@ -32,5 +35,6 @@ class FinanceLiquidity(db.Model):
             "ads_spent": self.ads_spent,
             "next_income": self.next_income or [],
             "expenses": self.expenses,
+            "plan": self.plan,
             "taken_at": self.taken_at.isoformat() + 'Z' if self.taken_at else None,
         }

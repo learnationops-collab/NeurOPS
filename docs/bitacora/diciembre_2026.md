@@ -504,3 +504,6 @@
 
 ### 07/12/2026 · Tarjeta de 2ª llamada como la de reagenda (ADR-W394)
 - 1ª → 2ª llamada, Fuente, Closer, Examen, Inversión, segmento, marcas de decisor y oferta, y las notas. Sin teléfono ni las respuestas repetidas.
+
+### 07/12/2026 · Profit › Mes actual (ADR-W394)
+- Pestaña nueva: ingresado del mes contra lo necesario para el próximo (déficit anterior, nómina, comisiones y plan editable), ritmo y proyección ([MesActual.jsx](../../frontend/src/pages/comercial/components/finanzas/app/MesActual.jsx)).

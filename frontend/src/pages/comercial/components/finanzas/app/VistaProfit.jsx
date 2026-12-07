@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Landmark, Pencil, Plus, Receipt, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
-import { Button, IconButton, Input, InputGroup, Modal, ModalHeader, Segmented } from '../../../../../components/standard';
+import { useState } from 'react';
+import { CalendarClock, Landmark, Plus, Receipt, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
+import { Button, IconButton, Input, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
 import { cuentasDe, gastosDe, money, profitDe, r2, sum } from './modelo';
-import { Humo, Titulo, tween, wait } from './piezas';
+import { Humo, Titulo } from './piezas';
+import MesActual from './MesActual';
+import { Barra, ETIQUETA, Editar, Lapiz, Monto, Ventana, coma, money0, tieneSaldos, useAnimacion } from './profitPiezas';
 import Simulador from './Simulador';
 
 /**
@@ -20,33 +22,7 @@ const fechaFoto = (iso) => {
     const p = (n) => String(n).padStart(2, '0');
     return `Saldos al ${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
-const coma = (x) => String(x ?? 0).replace('.', ',');
-
-const Lapiz = () => (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
-);
-
 // ---------- Las ventanas de edición
-
-const Monto = ({ valor, onCambio, rotulo }) => (
-    <InputGroup prefix="$" className="pfe-monto">
-        <input inputMode="decimal" value={valor} aria-label={rotulo} onChange={(e) => onCambio(e.target.value)} />
-    </InputGroup>
-);
-
-const Ventana = ({ id, icono, titulo, subtitulo, onCerrar, onGuardar, guardar, pie, children }) => (
-    <Modal onClose={onCerrar} labelledBy={id} className="pfe">
-        <form onSubmit={(e) => { e.preventDefault(); onGuardar(); }} className="pfe-form">
-            <ModalHeader title={titulo} subtitle={subtitulo} icon={icono} titleId={id} onClose={onCerrar} />
-            {children}
-            <div className="pfe-pie">
-                <span className="pfe-total">{pie}</span>
-                <Button type="button" onClick={onCerrar}>Cancelar</Button>
-                <Button type="submit" variant="primary">{guardar}</Button>
-            </div>
-        </form>
-    </Modal>
-);
 
 /** Las cuentas: nombre y saldo, se agregan y se quitan. */
 const EditorSaldos = ({ foto, onGuardar, onCerrar }) => {
@@ -140,36 +116,12 @@ const colorDe = (nombre, cuentas, propio) => {
     const c = cuentas.find((x) => new RegExp(`\\b${x.nombre}\\b`, 'i').test(nombre));
     return c ? c.color : propio;
 };
-const money0 = (n) => money(n, 0);
-const ETIQUETA = 0.09; // un tramo más angosto que esto no lleva texto: va en la línea de abajo
-
-const Editar = ({ que, onEditar }) => (
-    <button type="button" className="pfh-ed" aria-label={`Editar ${que}`} title={`Editar ${que}`} onClick={onEditar}><Pencil /></button>
-);
-
-const Barra = ({ items, escala, hueco, w }) => (
-    <div className="pfh-bar">
-        {items.filter((x) => x.v > 0).map((x, i) => (
-            <div key={x.n} className="pfh-sg" title={`${x.n} ${money(x.v)}`}
-                style={{ width: `${(x.v / escala) * 100 * w}%`, '--c': x.c, '--d': `${i * 60}ms` }}>
-                {x.v / escala > ETIQUETA && <><small>{x.n}</small><strong>{money0(x.v)}</strong></>}
-            </div>
-        ))}
-        {hueco && <div className={`pfh-sg ${hueco.clase}`} title={hueco.t} style={{ width: `${(hueco.v / escala) * 100 * w}%` }} />}
-    </div>
-);
-
 const Profit = ({ app, onEditar, vuelta }) => {
-    const [w, setW] = useState(0);
+    const w = useAnimacion(vuelta);
     const presupuesto = app.anuncios?.budget || 0;
     const gastadoAnuncios = app.anuncios?.spent;
-    useEffect(() => {
-        let vivo = true;
-        (async () => { setW(0); await wait(200); if (vivo) await tween(1400, (x) => vivo && setW(x)); })();
-        return () => { vivo = false; };
-    }, [vuelta]);
 
-    if (!app.foto) {
+    if (!tieneSaldos(app.foto)) {
         return (
             <section className="card pf">
                 <div className="vacio">
@@ -269,12 +221,14 @@ const Profit = ({ app, onEditar, vuelta }) => {
 
 // Profit y, al lado, el Simulador (Mario, 04/12/2026): la pestaña queda guardada en el navegador.
 const PESTANA_GUARDADA = 'finanzas.profit.pestana';
+// «Mes actual» (07/12/2026, Mario): cómo viene el mes en curso, antes de cerrarlo.
 const PESTANAS = [
     { value: 'profit', label: 'Profit', icon: <Wallet /> },
+    { value: 'mes', label: 'Mes actual', icon: <CalendarClock /> },
     { value: 'simulador', label: 'Simulador', icon: <SlidersHorizontal /> },
 ];
 const leerPestana = () => {
-    try { return localStorage.getItem(PESTANA_GUARDADA) === 'simulador' ? 'simulador' : 'profit'; } catch { return 'profit'; }
+    try { const v = localStorage.getItem(PESTANA_GUARDADA); return PESTANAS.some((x) => x.value === v) ? v : 'profit'; } catch { return 'profit'; }
 };
 
 const VistaProfit = ({ app, mes }) => {
@@ -293,8 +247,8 @@ const VistaProfit = ({ app, mes }) => {
         <>
             <Titulo num="03" texto="Profit" chip={(
                 <>
-                    <span className="vchip">{fechaFoto(app.foto?.taken_at)}</span>
-                    {pestana === 'profit' && app.foto && (
+                    {pestana === 'profit' && <span className="vchip">{fechaFoto(tieneSaldos(app.foto) ? app.foto.taken_at : null)}</span>}
+                    {pestana !== 'simulador' && (pestana === 'mes' || tieneSaldos(app.foto)) && (
                         <button type="button" className="pfh-re" aria-label="Ver la animación de nuevo" title="Ver de nuevo"
                             onClick={() => setVuelta((v) => v + 1)}><RotateCcw /></button>
                     )}
@@ -302,7 +256,9 @@ const VistaProfit = ({ app, mes }) => {
                 </>
             )} />
             {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
-                : pestana === 'simulador' ? <Simulador app={app} mes={mes} /> : <Profit app={app} onEditar={setEditando} vuelta={vuelta} />}
+                : pestana === 'simulador' ? <Simulador app={app} mes={mes} />
+                    : pestana === 'mes' ? <MesActual app={app} mes={mes} vuelta={vuelta} />
+                        : <Profit app={app} onEditar={setEditando} vuelta={vuelta} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
             {editando === 'gastos' && datos && (
                 <EditorGastos gastos={gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent)} payroll={datos.res[0][1]} liq={datos.liq}

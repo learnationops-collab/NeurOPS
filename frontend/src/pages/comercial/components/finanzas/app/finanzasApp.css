@@ -711,7 +711,16 @@
 .dc-shell .fz .pfh-track{height:8px;border-radius:999px;background:color-mix(in srgb,var(--pub) 18%,transparent);overflow:hidden}
 .dc-shell .fz .pfh-track i{display:block;height:100%;border-radius:999px;background:var(--pub)}
 .dc-shell .fz .pfh-nota{font-size:12px;color:var(--sec)}
-@media (prefers-reduced-motion:reduce){.dc-shell .fz .pfh-pn{animation:none}.dc-shell .fz .pfh-re svg{transition:none}}
+/* Mes actual (07/12/2026): el subtítulo de cada cifra, los días del mes y la nómina partida. */
+.dc-shell .fz .pfh-sub{display:block;margin-top:2px;font-size:11.5px;color:var(--meta);font-weight:500}
+.dc-shell .fz .pfh-tot small{font-size:13px;font-weight:500;color:var(--sec);letter-spacing:0;margin-left:4px}
+.dc-shell .fz .pfh-dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(5px,1fr));gap:3px}
+.dc-shell .fz .pfh-dias i{display:block;height:14px;border-radius:3px;background:color-mix(in srgb,var(--line) 70%,transparent)}
+.dc-shell .fz .pfh-dias i.on{background:var(--ok);animation:fz-dia .4s cubic-bezier(.32,.72,0,1) both;animation-delay:var(--d)}
+@keyframes fz-dia{from{transform:scaleY(.2);opacity:0}}
+.dc-shell .fz .pfh-split{display:flex;gap:2px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.dc-shell .fz .pfh-split i{flex:none;border-radius:0}
+@media (prefers-reduced-motion:reduce){.dc-shell .fz .pfh-pn,.dc-shell .fz .pfh-dias i.on{animation:none}.dc-shell .fz .pfh-re svg{transition:none}}
 .dc-shell .fz .pf .vacio .salb{margin-left:8px;vertical-align:middle}
 .pfe.ui-modal{width:min(720px,100%);max-height:min(88vh,860px);overflow-y:auto}
 .pfe-form{display:grid;gap:14px}

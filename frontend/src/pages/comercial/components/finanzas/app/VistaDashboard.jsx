@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import * as apiFz from '../finanzasApi';
 import { PAL, agrupar, dashboardDe, money, origenDe, pctDe, porDia, procesadorDe, profitDe, r2, tipoDe } from './modelo';
 import { Barras, Humo, Numero, Titulo } from './piezas';
+import { tieneSaldos } from './profitPiezas';
 
 /**
  * Dashboard (rehecho el 04/12/2026, Mario: «las estadísticas están mal diseñadas»). Una sola fuente por
@@ -68,7 +69,7 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
         return <><Titulo num="00" texto="Dashboard" /><section className="card"><div className="vacio">Cargando el período…</div></section></>;
     }
     const D = dashboardDe({ cobros: app.cobros, personas: app.personas, puente: app.puente });
-    const pro = app.foto ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent }).pro : null;
+    const pro = tieneSaldos(app.foto) ? profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent }).pro : null;
 
     // Lo que llegó: el de Conciliación si hay CSV; si no, el de los cobros del período.
     const n = conc?.nucleo;
