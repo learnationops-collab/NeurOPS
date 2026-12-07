@@ -492,3 +492,6 @@
 
 ### 07/12/2026 · Tarjeta de reagenda: fuente, íconos y motivo completo (ADR-W390)
 - Fuente, Closer, Examen e Inversión en casillas con ícono; el motivo ya no se corta ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+
+### 07/12/2026 · Payroll: área Editores (ADR-W391)
+- Nueva área en A pagar y Fijos para los roles de editor ([modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)).

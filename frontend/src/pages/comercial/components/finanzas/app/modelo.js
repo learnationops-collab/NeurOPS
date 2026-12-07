@@ -18,7 +18,7 @@ export const pctDe = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 export const iniciales = (n) => (n || '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 export const AREAS = [['ventas', 'Ventas', 'var(--mag)'], ['fulfillment', 'Fulfillment', 'var(--neu)'],
-    ['operaciones', 'Operaciones', 'var(--amb)'], ['otros', 'Otros', 'var(--vio)']];
+    ['operaciones', 'Operaciones', 'var(--amb)'], ['editores', 'Editores', 'var(--ok)'], ['otros', 'Otros', 'var(--vio)']];
 export const MET = { mercury: ['Mercury', 'var(--neu)'], airtm: ['AirTM', 'var(--ok)'] };
 export const EST = {
     pendiente: ['Pendiente', 'var(--amb)', 'Todavía no salió'],
@@ -34,6 +34,7 @@ const areaDe = (rol) => {
     if (/closer|setter|director|venta/.test(r)) return 'ventas';
     if (/ful+fil|confirm|soporte|coach/.test(r)) return 'fulfillment';
     if (/operac|admin/.test(r)) return 'operaciones';
+    if (/edit/.test(r)) return 'editores';   // los editores de video (07/12/2026, Mario)
     return 'otros';
 };
 // «Call Confirmer» es el triage (Mario, 04/12/2026): en Payroll se lee Triage.

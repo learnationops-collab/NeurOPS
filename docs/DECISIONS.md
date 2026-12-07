@@ -3419,3 +3419,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cuatro casillas con ícono, de a dos: Fuente («Workshop», «Setting · 2.eli»), Closer, Examen e Inversión. Antes y Ahora llevan su ícono. El motivo va entero y la tarjeta crece con el largo del texto.
 - **Qué se pierde:** nada.
 - **Consecuencias:** solo backend; el alto de las tarjetas de 2ª llamada también crece con el texto de sus filas.
+
+## ADR-W391 · Payroll: área «Editores»
+- **Fecha:** 2026-12-07 · **Subsistema:** `frontend/src/pages/comercial/components/finanzas/app/modelo.js` (`AREAS`, `areaDe`).
+- **Contexto:** se suman editores de video a la nómina y caían en «Otros».
+- **Decisión:** un área «Editores» entre Operaciones y Otros; todo rol que diga «edit» va ahí.
+- **Qué se pierde:** nada.
+- **Consecuencias:** solo frontend; vale también para la pestaña Fijos.
