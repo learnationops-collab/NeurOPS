@@ -253,3 +253,7 @@
 .dc-shell .fi-switch-fila.is-on .fi-switch-estado{color:var(--success)}
 @media (max-width:460px){.dc-shell .fi-switch-estado{display:none}}
 @media (prefers-reduced-motion:reduce){.dc-shell .fi-switch-fila,.dc-shell .fi-switch-ico{transition:none}}
+
+/* De dónde a dónde se movió la cita en Google Calendar (ADR-W382). */
+.dc-shell .fi-movida-de{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s1);font-variant-numeric:tabular-nums}
+.dc-shell .fi-movida-de svg{width:14px;height:14px;opacity:.7}

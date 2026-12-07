@@ -224,6 +224,11 @@ def resultado(appt, datos, usuario):
         perdido) y los campos que no son un estado —decisor, oferta, notas, seguimiento— por el
         write del mazo.
     """
+    if datos.get('movida'):
+        # La agenda nació de mover el evento en Google: el closer dice si fue reagenda o 2ª llamada (ADR-W382).
+        from app.agendas_v2 import movida_decision
+
+        return movida_decision.decidir(appt, datos, usuario)
     if isinstance(datos.get('deck'), dict):
         return _resultado_del_arbol(appt, datos, usuario)
 

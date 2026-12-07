@@ -37,6 +37,16 @@ export const RAICES = [
   { valor: 'reagenda', label: 'Reagenda', sub: 'Pidió nueva fecha', tono: 'info' },
 ];
 
+// La cita se movió en Google Calendar (ADR-W382): Resultado pregunta qué fue. «Segunda llamada» es la rama
+// «Asistió» (la llamada vieja se presentó) y la agenda movida queda como 2ª llamada, a la hora que ya tiene.
+export const OPCIONES_MOVIDA = [
+  { valor: 'reagenda', label: 'Reagenda', sub: 'Pidió otro horario', tono: 'info' },
+  { valor: 'asistio', label: 'Segunda llamada', sub: 'Se presentó y siguen', tono: 'success' },
+];
+/** 'reagenda' | 'segunda' si se reporta una agenda movida en Google; si no, null. */
+export const tipoDeMovida = (r, c = {}) => (!c.movida ? null
+  : r.res === 'reagenda' ? 'reagenda' : r.res === 'asistio' ? 'segunda' : null);
+
 // ← los 4 motivos de cierre del paso `seg` (3237).
 // La cadencia de venta: días desde el primer contacto. Igual a `CADENCIA` de `closer_followup_service`.
 export const CADENCIA_DIAS = [0, 3, 7];
@@ -105,6 +115,8 @@ const si = { valor: true, label: 'Sí', tono: 'success' };
 const no = { valor: false, label: 'No', tono: 'error' };
 const texto = (campo, label, extra = {}) => ({ campo, label, tipo: 'texto', ...extra });
 const opts = (lista, tono) => lista.map((l) => ({ valor: l, label: l, tono }));
+// La 2ª llamada de una agenda movida en Google ya tiene fecha: es la única salida (ADR-W382).
+const SEGUNDA_MOVIDA = { valor: 'segunda', label: '2ª llamada', sub: 'Ya está en el calendario', tono: 'info' };
 
 // Destinos comunes: varias ramas terminan en el mismo formulario.
 const vaASeguimiento = (r) => [r.nocierre_next, r.nopres_next, r.noshow_next, r.cancel_next]
@@ -198,7 +210,8 @@ export const PREGUNTAS = [
   // ---------- tronco de la llamada ----------
   { // ← root (2562)
     clave: 'res', hito: 'resultado', campo: 'res', tipo: 'opciones', destacada: true,
-    enunciado: '¿Qué pasó con esta llamada?', opciones: RAICES, cuando: enLlamada,
+    enunciado: (r, c) => (c.movida ? 'Se movió en el calendario: ¿qué fue?' : '¿Qué pasó con esta llamada?'),
+    opciones: (r, c) => (c.movida ? OPCIONES_MOVIDA : RAICES), cuando: enLlamada,
   },
   { // ← seg (3120): ¿Qué pasó con este contacto? · segventa (3405): ¿Qué pasó con el cobro?
     clave: 'contacto_result', hito: 'resultado', campo: 'contacto_result', tipo: 'opciones',
@@ -458,7 +471,7 @@ export const PREGUNTAS = [
   { // ← nocierre (2663)
     clave: 'nocierre_next', hito: 'cierre', campo: 'nocierre_next', tipo: 'opciones',
     enunciado: (r, c) => (esMomentum(c) ? 'No pagó. ¿Siguiente paso?' : 'Se presentó la oferta pero no se cerró. ¿Siguiente acción?'),
-    opciones: (r, c) => (esMomentum(c) ? [
+    opciones: (r, c) => (tipoDeMovida(r, c) === 'segunda' ? [SEGUNDA_MOVIDA] : esMomentum(c) ? [
       { valor: 'seguimiento', label: 'Programar seguimiento', sub: 'Sigue con acceso', tono: 'success' },
       CORTAR,
     ] : [
@@ -471,11 +484,11 @@ export const PREGUNTAS = [
   { // ← nopres (2694)
     clave: 'nopres_next', hito: 'cierre', campo: 'nopres_next', tipo: 'opciones',
     enunciado: 'No se le presentó la oferta. ¿Siguiente paso?',
-    opciones: [
+    opciones: (r, c) => (tipoDeMovida(r, c) === 'segunda' ? [SEGUNDA_MOVIDA] : [
       { valor: 'segunda', label: 'Agendar 2ª llamada', sub: 'Enviar a confirmación', tono: 'info' },
       { valor: 'seguimiento', label: 'Seguimiento', sub: 'Agendar más tarde', tono: 'success' },
       { valor: 'descartar', label: 'Descartar lead', sub: 'No califica', tono: 'error' },
-    ],
+    ]),
     cuando: (r) => r.offer_presented === false,
   },
   { // ← second (2725): PATCH start_time + deck(por_confirmar)
@@ -516,7 +529,7 @@ export const PREGUNTAS = [
       }
       return [];
     },
-    cuando: vaASegunda,
+    cuando: (r, c) => vaASegunda(r) && !tipoDeMovida(r, c),
   },
 
   // ---------- rama no asistió ----------
@@ -582,7 +595,8 @@ export const PREGUNTAS = [
       { ...si, label: 'Sí, dejó fecha', sub: 'Vuelve a confirmaciones' },
       { ...no, label: 'No dejó fecha', sub: 'Mandar a seguimiento' },
     ],
-    cuando: (r, c) => (enLlamada(r, c) && r.res === 'reagenda') || r.cancel_next === 'reagendar',
+    // En una agenda movida en Google la fecha ya está en el calendario (ADR-W382): no se pregunta.
+    cuando: (r, c) => (enLlamada(r, c) && r.res === 'reagenda' && !tipoDeMovida(r, c)) || r.cancel_next === 'reagendar',
   },
   { // Momentum · No asistió → Reagendar (ADR-W276): directo a la fecha nueva.
     clave: 'reag_fecha_noshow', hito: 'resultado', tipo: 'formulario', enunciado: '¿Para cuándo queda?',

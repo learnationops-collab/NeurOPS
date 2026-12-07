@@ -16,7 +16,7 @@ import {
   esVenta, esNueva, esCompleto, esCuota, esRenovacionOUpsell, pagadoAntes, saldoPrevio, quedaSaldo, armaPlan,
   cobraCuotaExistente, cantidadCuotas, fechasCuotas, montosCuotas, saldoVenta, fechaCorta,
 } from './arbolResultado.venta';
-import { PAGA_DESPUES, vaASegunda, decisorContradice } from './arbolResultado.preguntas';
+import { PAGA_DESPUES, vaASegunda, decisorContradice, tipoDeMovida } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
@@ -406,7 +406,7 @@ export function construirPayload(respuestas = {}, contexto = {}) {
       motivo_descarte: r.motivo_descarte || null,
       deck: bloqueDeck(r, contexto),
       process: bloqueProcess(r, contexto),
-      reagenda: bloqueReagenda(r),
+      reagenda: tipoDeMovida(r, contexto) ? null : bloqueReagenda(r),
       referidos: bloqueReferidos(r),
       momentum: bloqueMomentum(r, contexto),
       // Momentum · Cortar acceso (ADR-W276): el backend lo hace vencer hoy después de guardar el reporte.
@@ -414,6 +414,8 @@ export function construirPayload(respuestas = {}, contexto = {}) {
       ...(bloqueDecisorContra(r, contexto) ? { decisor_contradice: bloqueDecisorContra(r, contexto) } : {}),
       cortar_acceso: [r.nocierre_next, r.noshow_next, r.cancel_next].includes('cortar')
         ? { motivo: String(r.motivo_corte || '').trim() } : null,
+      // Agenda movida en Google (ADR-W382): reagenda o 2ª llamada, la fecha ya está en el calendario.
+      ...(tipoDeMovida(r, contexto) ? { movida: tipoDeMovida(r, contexto) } : {}),
       respuestas: r,
     },
   };

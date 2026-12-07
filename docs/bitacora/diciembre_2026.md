@@ -463,3 +463,7 @@
 ### 07/12/2026 · «Motivo» a todo el alto, con tres botones grandes (ADR-W381)
 - El campo llena el alto del paso y «Continuar», «Anterior» y «Empezar de nuevo» son tres bloques redondeados al costado ([pasoMotivo.css](../../frontend/src/components/ficha/tabs/pasoMotivo.css)).
 - «Verificar guardado» ya no aparece en la pestaña Resultado ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx)).
+
+### 07/12/2026 · Cita movida en Google: Resultado pregunta si fue reagenda o 2ª llamada (ADR-W382)
+- Si la agenda se movió en el Google Calendar, Resultado arranca con «Se movió en el calendario: ¿qué fue?» y el horario viejo → nuevo ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx)).
+- Reagenda pide solo el motivo; Segunda llamada sigue con «Asistió» y deja la llamada vieja como 2ª call, sin pedir fecha ni crear evento ([movida_decision.py](../../app/agendas_v2/movida_decision.py)).

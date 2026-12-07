@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ComprobanteDeVenta from '../acciones/ComprobanteDeVenta';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  Check, CheckCircle2, XCircle, CalendarX, CalendarClock, RotateCcw, AlertTriangle, ArrowLeft, X,
+  Check, CheckCircle2, XCircle, CalendarX, CalendarClock, PhoneForwarded, RotateCcw, AlertTriangle, ArrowLeft, X,
   ArrowRight, History, DollarSign, Pencil, UserCheck, UserX, Eye, EyeOff, ThumbsUp, ThumbsDown,
 } from 'lucide-react';
 import { StepperFicha, TarjetaAccion } from '../acciones/piezas';
@@ -42,7 +42,7 @@ import {
   estadoInicial, responder, actualizar, volverA, preguntaActual, faltantes,
   puedeAvanzar, completo, arrancado, hitos, resumen, esVenta, quedaDeuda, construirPayload,
   progresoVenta, saldoVenta, armaPlan, cuotasPendientes, fechasCuotas, montosCuotas, esCompleto,
-  ventaDirecta, anterior, elegida, fechaCorta, RAICES, revisionVenta, normalizar, PREGUNTAS, faltantesDe,
+  ventaDirecta, anterior, elegida, fechaCorta, RAICES, OPCIONES_MOVIDA, revisionVenta, normalizar, PREGUNTAS, faltantesDe,
   faltaDelCampo,
 } from '../arbolResultado';
 import { decisorDeRespuestas } from '../../../utils/decisorFormulario';
@@ -71,6 +71,14 @@ const ICONOS = {
 // Los colores del aura de Learnation (el mismo conic de Clarity), no el semáforo verde/rojo/ámbar/azul.
 const COLORES = {
   asistio: '#2EE6C8', no_asistio: '#FF3FA4', cancelo: '#FFB547', reagenda: '#7D8BFF',
+};
+
+// «lun 7 dic · 08:00», en la hora de quien mira: de dónde a dónde se movió la cita en el calendario.
+const cuandoCorto = (iso) => {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return '—';
+  const dia = d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+  return `${dia} · ${d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
 };
 
 const enDias = (dias) => {
@@ -255,6 +263,8 @@ export default function TabResultado({
       // Lo que dijo el formulario sobre quién decide: si decía que decide solo y el closer marca «sin
       // decisor», se pregunta qué pasó (04/12/2026).
       decisorFormulario: decisorDeRespuestas(ficha?.formulario?.respuestas),
+      // La agenda nació de mover el evento en Google y falta decir qué fue (ADR-W382).
+      movida: res.movida || null,
     };
   }, [ficha, venta.estado, venta.cargando, seguimientoPedido, modoElegido]);
 
@@ -434,14 +444,21 @@ export default function TabResultado({
           </motion.section>
         ) : !arrancado(respuestas) && contexto.modo === 'llamada' ? (
           <motion.section key="raices" {...animar} aria-label="¿Qué pasó con esta llamada?">
-            <h3 className="ln-t-h3">¿Qué pasó con esta llamada?</h3>
-            <div className="ln-grid ln-grid-4 fi-raices" style={{ marginTop: 'var(--space-4)' }}>
-              {RAICES.map((o) => (
+            {contexto.movida ? (
+              <>
+                <h3 className="ln-t-h3">Se movió en el calendario: ¿qué fue?</h3>
+                <p className="ln-t-body-sm ln-muted fi-movida-de">
+                  {cuandoCorto(contexto.movida.desde)} <ArrowRight aria-hidden="true" /> {cuandoCorto(contexto.movida.hasta)}
+                </p>
+              </>
+            ) : <h3 className="ln-t-h3">¿Qué pasó con esta llamada?</h3>}
+            <div className={`ln-grid ${contexto.movida ? 'ln-grid-2' : 'ln-grid-4'} fi-raices`} style={{ marginTop: 'var(--space-4)' }}>
+              {(contexto.movida ? OPCIONES_MOVIDA : RAICES).map((o) => (
                 <TarjetaAccion
                   key={o.valor}
                   tono={o.tono}
                   color={COLORES[o.valor]}
-                  icono={ICONOS[o.valor]}
+                  icono={contexto.movida && o.valor === 'asistio' ? PhoneForwarded : ICONOS[o.valor]}
                   label={o.label}
                   onClick={() => elegir('res', { res: o.valor })}
                 />
@@ -449,7 +466,7 @@ export default function TabResultado({
             </div>
             {/* La venta que no sale de reportar ESTA llamada (renovación, upsell, cuota, venta por
                 fuera) y la llamada que no se tomó: dos botones compactos, sin bloques de texto. */}
-            <PasarARecuperacion
+            {!contexto.movida && <PasarARecuperacion
               llamadaIso={ficha?.identidad?.llamada?.iso}
               onAccion={onAccion}
               antes={(
@@ -463,7 +480,7 @@ export default function TabResultado({
                   <DollarSign aria-hidden="true" /> Registrar una venta
                 </motion.button>
               )}
-            />
+            />}
             {grabacion}
           </motion.section>
         ) : listo ? (

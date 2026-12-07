@@ -339,7 +339,15 @@ def _resultado(appt, ventas, estado_libro, confirmada, deuda, tipos_vendidos, co
         'seguimiento_activo': con_seguimiento,
         'seguimiento_intento': appt.seguimiento_intento or 1,
         'seguimiento_tipo': appt.seguimiento_tipo or None,
+        # Movida en Google sin decir qué fue: Resultado pregunta primero si fue reagenda o 2ª llamada (ADR-W382).
+        'movida': _movida(appt),
     }
+
+
+def _movida(appt):
+    from app.agendas_v2 import movida_decision
+
+    return movida_decision.pendiente(appt)
 
 
 # --- Cobro ------------------------------------------------------------------------------------

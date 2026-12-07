@@ -3351,3 +3351,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el campo llena todo el alto que deja el progreso de la izquierda. Al costado, tres bloques redondeados que llenan ese alto, con ícono arriba y nombre abajo: «Continuar» (la mitad), «Anterior» y «Empezar de nuevo» (un cuarto cada uno). En angosto, los tres en fila debajo del campo. «Verificar guardado» ya no se muestra en la pestaña Resultado.
 - **Qué se pierde:** verificar lo guardado desde Resultado; sigue en las demás pestañas y en Confirmación.
 - **Consecuencias:** solo frontend.
+
+## ADR-W382 · Cita movida en Google Calendar: Resultado pregunta si fue reagenda o 2ª llamada
+- **Fecha:** 2026-12-07 · **Subsistema:** Resultado de la ficha (`arbolResultado.preguntas.js`, `arbolResultado.payload.js`, `tabs/TabResultado.jsx`) y movidas de Google (`app/agendas_v2/movida_decision.py`, `ficha_acciones_service.resultado`, `ficha_lead_service._resultado`). Sigue a ADR-W240.
+- **Contexto:** cuando el closer mueve el evento en su Google Calendar, Work pasa la agenda a la hora nueva como reagenda (`reagenda.seguir_movida`). Pero mover el evento es también la forma rápida de dejar la 2ª llamada. Al reportar, Resultado no sabía nada de la movida: con «Reagenda» volvía a pedir la fecha y armaba otra reagenda encima de la que ya estaba.
+- **Decisión:**
+  1. La ficha trae `resultado.movida` ({desde, hasta}) cuando la agenda nació de una movida en Google y nadie dijo todavía qué fue: misma `calendar_evento_id` que una anterior que quedó 'Reagendado' (y, si tiene payload, con `movida_en_google`).
+  2. En Resultado, la primera pregunta pasa a ser «Se movió en el calendario: ¿qué fue?», con el horario viejo y el nuevo, y dos tarjetas: Reagenda y Segunda llamada.
+  3. **Reagenda:** solo pide el Motivo. Se deja como motivo de la reagenda en la agenda vieja; no se pregunta ni se mueve la fecha.
+  4. **Segunda llamada:** sigue la rama «Asistió» (decisor, oferta, cierre, objeción) y el siguiente paso solo puede ser la 2ª llamada, que ya está en el calendario. El reporte se guarda en la agenda vieja, que pasa de 'Reagendado' a '2da call' (cuenta como show up); la movida queda como la 2ª llamada, sin crear otro evento.
+  5. Lo decidido queda en el registro de eventos de la agenda (`movida_decidida`); una de n8n no tiene payload donde anotarlo.
+- **Qué se pierde:** en «Segunda llamada» la copia del registro de agendas (FinancialAgenda) no pasa a «2TH Call» como en la 2ª llamada agendada desde Work.
+- **Consecuencias:** backend y frontend. El aviso del resultado a Discord sale con la agenda movida. Los tests del árbol que esperaban `nopres_next` como lista fija quedan por actualizar.
