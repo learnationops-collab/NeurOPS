@@ -495,3 +495,6 @@
 
 ### 07/12/2026 · Payroll: área Editores (ADR-W391)
 - Nueva área en A pagar y Fijos para los roles de editor ([modelo.js](../../frontend/src/pages/comercial/components/finanzas/app/modelo.js)).
+
+### 07/12/2026 · Profit: Por gastar y Ya gastado (ADR-W392)
+- Lo que resta y lo que ya salió en bloques separados; el Profit no cambia ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx)).

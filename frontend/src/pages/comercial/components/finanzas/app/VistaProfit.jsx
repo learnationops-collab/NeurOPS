@@ -177,7 +177,7 @@ const Profit = ({ app, onEditar }) => {
                             </div>
                             <div className="pf-kpis">
                                 <span><i>Disponible</i><b>{money(liq)}</b></span>
-                                <span><i>Gastos</i><b>−{money(gastos)}</b></span>
+                                <span><i>Por gastar</i><b>−{money(gastos)}</b></span>
                             </div>
                         </Columna>
                         <Columna rotulo="Disponible" valor={money(liq * w)} accion={editar('saldos')}>
@@ -192,20 +192,33 @@ const Profit = ({ app, onEditar }) => {
                                 ))}
                             </ul>
                         </Columna>
-                        <Columna rotulo="Gastos" valor={<span className="pf-gas">−{money(gastos * w)}</span>} accion={editar('gastos')}>
+                        {/* «Por gastar» y «Ya gastado» (07/12/2026, Mario): resta solo lo que falta; lo que ya
+                            salió (la nómina pagada, un pago ya hecho, lo gastado en anuncios) se ve aparte. */}
+                        <Columna rotulo="Por gastar" valor={<span className="pf-gas">−{money(gastos * w)}</span>} accion={editar('gastos')}>
                             <ul className="pf-lista">
-                                {res.map(([n, x, c, ps, meta], i) => (
-                                    <li key={i} style={{ '--c': c }}>
+                                {res.filter((r) => r[1] > 0).map(([n, x, c, ps, meta]) => (
+                                    <li key={n} style={{ '--c': c }}>
                                         <span className="pf-nom" title={n}>{n}</span>
                                         <span className="pf-bar">
-                                            {ps.map(([y, k, t], j) => <i key={j} className={k} title={t} style={{ width: `${mb ? (y / mb) * 100 * w : 0}%` }} />)}
+                                            {ps.filter((q) => n === 'Payroll' || q[1] !== 'sp').map(([y, k, t], j) => <i key={j} className={k} title={t} style={{ width: `${mb ? (y / mb) * 100 * w : 0}%` }} />)}
                                         </span>
                                         <b>{money(x)}</b>
-                                        <small>{i === 0 ? `${meta.personas} ${meta.personas === 1 ? 'persona' : 'personas'}`
-                                            : meta.ya > 0 ? `${pct(meta.ya, meta.total)} gastado` : pct(x, liq)}</small>
+                                        <small>{n === 'Payroll' ? `${meta.personas} ${meta.personas === 1 ? 'persona' : 'personas'}`
+                                            : meta.ya > 0 ? `falta de ${money(meta.total, 0)}` : pct(x, liq)}</small>
                                     </li>
                                 ))}
+                                {!res.some((r) => r[1] > 0) && <li className="pf-nada">Nada por gastar</li>}
                             </ul>
+                            {res.some((r) => r[4].ya > 0) && (
+                                <div className="pf-ya">
+                                    <span className="pf-ya-t">Ya gastado <b>{money(sum(res, (r) => r[4].ya))}</b></span>
+                                    <ul>
+                                        {res.filter((r) => r[4].ya > 0).map(([n, , c, , meta]) => (
+                                            <li key={n} style={{ '--c': c }}><span>{n}</span><b>{money(meta.ya)}</b></li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </Columna>
                     </div>
                     <div className="pf-reparto">

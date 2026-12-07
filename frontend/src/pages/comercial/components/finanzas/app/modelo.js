@@ -177,9 +177,13 @@ export const profitDe = ({ personas, foto, presupuesto, gastadoAnuncios }) => {
     const desde = foto?.taken_at ? Date.parse(foto.taken_at) : 0;
     const pend = personas.filter((p) => !p.fijo && p.falta > 0 && p.estado !== 'transito');
     const salio = foto ? salioDespues(personas, desde) : [];
-    const payroll = ['Payroll', r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), 'var(--amb)',
+    // `ya` (07/12/2026, Mario): lo que ya se pagó ANTES de la foto. No resta (ya no está en las cuentas),
+    // pero se muestra en «Ya gastado», como lo gastado de los otros gastos.
+    const queda = r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0]));
+    const ya = r2(Math.max(0, sum(personas.filter((p) => !p.fijo), (p) => p.trans) - sum(salio, (x) => x[0])));
+    const payroll = ['Payroll', queda, 'var(--amb)',
         [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])],
-        { total: r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0])), ya: sum(salio, (x) => x[0]), personas: pend.length }];
+        { total: r2(queda + ya), ya, personas: pend.length }];
     const res = [payroll, ...gastosDe(foto, presupuesto, gastadoAnuncios).map(filaGasto)];
     const gastos = sum(res, (r) => r[1]);
     const pro = r2(liq - gastos);

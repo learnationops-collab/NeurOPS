@@ -3426,3 +3426,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** un área «Editores» entre Operaciones y Otros; todo rol que diga «edit» va ahí.
 - **Qué se pierde:** nada.
 - **Consecuencias:** solo frontend; vale también para la pestaña Fijos.
+
+## ADR-W392 · Profit: «Por gastar» y «Ya gastado» separados
+- **Fecha:** 2026-12-07 · **Subsistema:** `frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx`, `modelo.js` (`profitDe`), `finanzasApp.css`.
+- **Contexto:** con los saldos cargados después de pagar, la columna Gastos mostraba el Payroll y un pago ya hecho en $0 junto a lo que falta guardar: parecía un error aunque el Profit estaba bien.
+- **Decisión:** la columna pasa a «Por gastar» y lista solo lo que resta (ahorros, lo que falta de anuncios, software, payroll pendiente). Debajo, «Ya gastado»: la nómina pagada antes de la foto, los gastos marcados como gastados y lo gastado de anuncios; se ve pero no resta. El KPI «Gastos» pasa a «Por gastar». El cálculo del Profit no cambia.
+- **Qué se pierde:** nada.
+- **Consecuencias:** solo frontend.

@@ -671,6 +671,15 @@
 .dc-shell .fz .pf-nom::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
 .dc-shell .fz .pf-lista b{grid-area:monto;font-size:14px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .dc-shell .fz .pf-lista small{grid-area:pct;font-size:11px;color:var(--meta);text-align:right;font-weight:600}
+.dc-shell .fz .pf-nada{color:var(--meta);font-size:13px;font-weight:600}
+.dc-shell .fz .pf-ya{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:8px}
+.dc-shell .fz .pf-ya-t{display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--meta)}
+.dc-shell .fz .pf-ya-t b{font-size:13px;letter-spacing:0;color:var(--sec);font-variant-numeric:tabular-nums}
+.dc-shell .fz .pf-ya ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dc-shell .fz .pf-ya li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--sec)}
+.dc-shell .fz .pf-ya li span{display:flex;align-items:center;gap:8px}
+.dc-shell .fz .pf-ya li span::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c);opacity:.6}
+.dc-shell .fz .pf-ya li b{font-weight:600;font-variant-numeric:tabular-nums}
 .dc-shell .fz .pf-bar{grid-area:bar;display:flex;gap:2px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--line) 60%,transparent);overflow:hidden}
 .dc-shell .fz .pf-bar i{display:block;height:100%;background:var(--c);border-radius:999px}
 .dc-shell .fz .pf-bar i.sp{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 7px);opacity:.6}
