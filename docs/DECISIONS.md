@@ -3363,3 +3363,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   5. Lo decidido queda en el registro de eventos de la agenda (`movida_decidida`); una de n8n no tiene payload donde anotarlo.
 - **Qué se pierde:** en «Segunda llamada» la copia del registro de agendas (FinancialAgenda) no pasa a «2TH Call» como en la 2ª llamada agendada desde Work.
 - **Consecuencias:** backend y frontend. El aviso del resultado a Discord sale con la agenda movida. Los tests del árbol que esperaban `nopres_next` como lista fija quedan por actualizar.
+
+## ADR-W383 · La movida en Google reportada avisa en Discord
+- **Fecha:** 2026-12-07 · **Subsistema:** `app/agendas_v2/movida_decision.py`. Ajusta ADR-W382.
+- **Contexto:** al reportar una cita movida en Google como reagenda no salía nada en Discord: `seguir_movida` no avisa y el reporte tampoco.
+- **Decisión:** después de guardar, va el aviso al canal de agendas como una reagenda hecha en Work («Agenda reprogramada», con el horario anterior y el motivo en la tarjeta); en «Segunda llamada», el aviso de 2ª llamada con lo central de la llamada (decisor, oferta, objeción, notas). Una agenda de n8n sin payload arma el aviso con el de una reprogramada, sin guardarlo en la fila.
+- **Qué se pierde:** nada.
+- **Consecuencias:** solo backend. Si el aviso falla, el reporte queda guardado y el error va al log.

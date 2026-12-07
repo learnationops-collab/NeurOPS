@@ -467,3 +467,6 @@
 ### 07/12/2026 · Cita movida en Google: Resultado pregunta si fue reagenda o 2ª llamada (ADR-W382)
 - Si la agenda se movió en el Google Calendar, Resultado arranca con «Se movió en el calendario: ¿qué fue?» y el horario viejo → nuevo ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx)).
 - Reagenda pide solo el motivo; Segunda llamada sigue con «Asistió» y deja la llamada vieja como 2ª call, sin pedir fecha ni crear evento ([movida_decision.py](../../app/agendas_v2/movida_decision.py)).
+
+### 07/12/2026 · La movida en Google reportada avisa en Discord (ADR-W383)
+- Reagenda: «Agenda reprogramada» con el motivo; Segunda llamada: el aviso de 2ª llamada ([movida_decision.py](../../app/agendas_v2/movida_decision.py)).

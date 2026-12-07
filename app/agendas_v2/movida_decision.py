@@ -9,9 +9,14 @@ saber cuál fue. Lo dice el closer en Resultado, la primera vez que reporta la a
   y la nueva queda marcada como 2ª llamada, a la hora a la que ya está.
 """
 
+import logging
+from types import SimpleNamespace
+
 from sqlalchemy.orm.attributes import flag_modified
 
 from app import db
+
+logger = logging.getLogger(__name__)
 
 TIPOS = ('reagenda', 'segunda')
 
@@ -67,6 +72,36 @@ def _marcar(appt, tipo, usuario):
         flag_modified(appt, 'agenda_payload')
 
 
+def _avisar_discord(appt, previa, usuario, segunda=False, llamada=None):
+    """El aviso al canal de agendas, como una reagenda o una 2ª llamada hecha en Work: la movida en Google no
+    avisaba (Mario, 07/12/2026). Una agenda de n8n no tiene payload: el aviso se arma con el de una reprogramada,
+    sin guardarlo en la fila. Nunca lanza."""
+    from app.agendas_v2 import avisos_discord, manual
+
+    try:
+        objetivo = appt
+        if not appt.agenda_payload:
+            payload = {**manual.payload_reprogramada(previa, appt.closer, usuario),
+                       'reprogramada_desde': _iso(previa.start_time), 'reagenda_de': previa.id}
+            objetivo = SimpleNamespace(id=appt.id, agenda_payload=payload, closer_id=appt.closer_id,
+                                       setter_id=appt.setter_id, start_time=appt.start_time, origin=appt.origin)
+        avisos_discord.avisar_agenda(objetivo, segunda=segunda, llamada=llamada)
+    except Exception as e:  # noqa: BLE001  (el reporte ya quedó guardado)
+        logger.error(f'[MOVIDAS] No se pudo avisar en Discord la agenda #{appt.id}: {e}')
+
+
+def _resumen_segunda(previa, datos):
+    from app.services import decisor_contradice, segunda_llamada_opciones
+
+    try:
+        contradice = decisor_contradice.valida(datos.get('decisor_contradice'))
+    except Exception:  # noqa: BLE001
+        contradice = None
+    objecion = datos.get('objecion') if datos.get('cierre') is False else None
+    return segunda_llamada_opciones.resumen_para_discord(
+        previa, objecion=objecion, contradice=contradice, notas=(datos.get('respuestas') or {}).get('notes'))
+
+
 def decidir(appt, datos, usuario):
     """El reporte de Resultado de una agenda movida en Google (`datos['movida']`). Devuelve lo que quedó."""
     from app.services import lead_log_service, motivo_estado_service
@@ -87,6 +122,8 @@ def decidir(appt, datos, usuario):
         motivo_estado_service.registrar(previa, usuario, 'Reagendado', motivo, nueva_fecha=cuando)
         _marcar(appt, 'reagenda', usuario)
         db.session.commit()
+        _avisar_discord(appt, previa, usuario, llamada={'marcas': [], 'filas': [
+            {'titulo': 'Motivo', 'texto': motivo[:400], 'icono': 'nota', 'tono': 'rosa'}]})
         return {'id': appt.id, 'movida': 'reagenda'}
 
     # Segunda llamada: el reporte del árbol (rama «Asistió») es de la llamada vieja. Sin fecha nueva (ya está la
@@ -103,4 +140,5 @@ def decidir(appt, datos, usuario):
         f'el lead se presentó a la del {_en_la_zona(previa.start_time, zona_del_usuario(usuario))}.',
         usuario, appt=appt)
     db.session.commit()
+    _avisar_discord(appt, previa, usuario, segunda=True, llamada=_resumen_segunda(previa, datos))
     return {**(resultado if isinstance(resultado, dict) else {}), 'id': appt.id, 'movida': 'segunda'}
