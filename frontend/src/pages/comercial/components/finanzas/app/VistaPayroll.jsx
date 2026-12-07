@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Banknote, Lock, Percent } from 'lucide-react';
-import { Segmented } from '../../../../../components/standard';
+import { Segmented, Select } from '../../../../../components/standard';
 import MenuEstado from './MenuEstado';
 import PanelAjustes from './PanelAjustes';
 import PanelComision from './PanelComision';
 import PanelRecibio from './PanelRecibio';
 import PestanaComisiones from './PestanaComisiones';
 import PestanaFijos from './PestanaFijos';
-import { AREAS, MET, heroDe, iniciales, money, montoParaBanco, sum } from './modelo';
+import { AREAS, EST, MET, heroDe, iniciales, money, montoParaBanco, sum } from './modelo';
 import { Humo, IconoCopiar, Numero, Titulo, useCopiado } from './piezas';
 
 /**
@@ -118,33 +118,52 @@ const Hero = ({ personas }) => {
     );
 };
 
-const APagar = ({ app, titulo, personas, abierto, setAbierto }) => (
-    <>
-        <Hero personas={personas} />
-        <section className="card">
-            <div className="head"><div><div className="eyebrow">Pagos del período</div><h2>Quién cobra y cuánto</h2></div></div>
-            <div className="areas">
-                {AREAS.map(([a, t, c]) => {
-                    const ps = personas.filter((p) => p.a === a);
-                    if (!ps.length) return null;
-                    return (
-                        <div key={a} style={{ '--c': c }}>
-                            <div className="ah"><h3>{t}</h3><span>{money(sum(ps.filter((p) => !p.fijo), (p) => p.neto))}</span></div>
-                            <div className="plist">
-                                {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
+// Filtro de «A pagar» (07/12/2026, Mario): por estado o por método de pago, junto a las pestañas. El
+// total y las franjas de arriba siguen siendo del período entero; filtra la lista de personas.
+const FILTROS = [...Object.entries(EST).map(([v, [l, c]]) => [`e:${v}`, l, c, (p) => p.estado === v]),
+    ...Object.entries(MET).map(([v, [l, c]]) => [`m:${v}`, l, c, (p) => p.metodo === v])];
+const filtroDe = (f) => FILTROS.find((x) => x[0] === f)?.[3];
+
+const FiltroPagar = ({ personas, valor, onCambiar }) => {
+    const act = personas.filter((p) => !p.fijo);
+    const options = [{ value: '', label: `Todos · ${act.length}` },
+        ...FILTROS.map(([v, l, c, f]) => ({ value: v, label: `${l} · ${act.filter(f).length}`,
+            icon: <i style={{ display: 'block', width: 8, height: 8, borderRadius: '50%', background: c }} />, iconColor: c }))];
+    return <Select size="sm" label="Filtrar pagos por estado o método" value={valor} options={options} onChange={onCambiar} />;
+};
+
+const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
+    const f = filtroDe(filtro);
+    const lista = f ? personas.filter((p) => !p.fijo && f(p)) : personas;
+    return (
+        <>
+            <Hero personas={personas} />
+            <section className="card">
+                <div className="areas">
+                    {AREAS.map(([a, t, c]) => {
+                        const ps = lista.filter((p) => p.a === a);
+                        if (!ps.length) return null;
+                        return (
+                            <div key={a} style={{ '--c': c }}>
+                                <div className="ah"><h3>{t}</h3><span>{money(sum(ps.filter((p) => !p.fijo), (p) => p.neto))}</span></div>
+                                <div className="plist">
+                                    {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
+                                </div>
                             </div>
-                        </div>
-                    );
-                })}
-            </div>
-            {!app.editable && <div className="sync">Con un rango personalizado los pagos se ven sumados. Para marcar estados, elegí un mes.</div>}
-        </section>
-    </>
-);
+                        );
+                    })}
+                    {!lista.length && <div className="vacio">Nadie con ese filtro en el período.</div>}
+                </div>
+                {!app.editable && <div className="sync">Con un rango personalizado los pagos se ven sumados. Para marcar estados, elegí un mes.</div>}
+            </section>
+        </>
+    );
+};
 
 const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
     const [abierto, setAbierto] = useState(abiertoInicial);
     const [pestana, setPestana] = useState(leer);
+    const [filtro, setFiltro] = useState('');
     const elegir = (p) => {
         setPestana(p);
         try { localStorage.setItem(PESTANA_PAYROLL, p); } catch { /* sin almacenamiento: dura mientras la página está abierta */ }
@@ -159,12 +178,17 @@ const VistaPayroll = ({ app, titulo, mes, abierto: abiertoInicial = null }) => {
     return (
         <>
             <Titulo num="02" texto="Payroll"
-                chip={<Segmented size="sm" label="Pestañas de Payroll" value={pestana} options={pestanas} onChange={elegir} />} />
+                chip={(
+                    <>
+                        {pestana === 'pagar' && personas && <FiltroPagar personas={personas} valor={filtro} onCambiar={setFiltro} />}
+                        <Segmented size="sm" label="Pestañas de Payroll" value={pestana} options={pestanas} onChange={elegir} />
+                    </>
+                )} />
             <div className="vista-in" key={pestana} style={{ display: 'grid', gap: 20, minWidth: 0 }}>
                 {pestana === 'fijos' && <PestanaFijos app={app} mes={mes} />}
                 {pestana === 'comisiones' && <PestanaComisiones app={app} titulo={titulo} mes={mes} />}
                 {pestana === 'pagar' && (!personas ? <section className="card"><div className="vacio">Cargando la nómina…</div></section>
-                    : <APagar app={app} titulo={titulo} personas={personas} abierto={abierto} setAbierto={setAbierto} />)}
+                    : <APagar app={app} titulo={titulo} personas={personas} abierto={abierto} setAbierto={setAbierto} filtro={filtro} />)}
             </div>
         </>
     );

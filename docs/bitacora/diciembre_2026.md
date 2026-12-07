@@ -479,3 +479,6 @@
 
 ### 07/12/2026 · Tarjeta de reagenda: más chica y con lo que faltaba (ADR-W386)
 - «Llamada reagendada», fuente, segmento con su color, closer, examen, inversión y el motivo ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+
+### 07/12/2026 · Payroll: filtro por estado o método (ADR-W387)
+- Desplegable junto a las pestañas en «A pagar»; sin «Quién cobra y cuánto»; total del período más chico ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx)).

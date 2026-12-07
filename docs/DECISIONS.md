@@ -3391,3 +3391,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** se titula «Llamada reagendada»; arriba la fuente («Workshop», «Setting · setter»), el lead chico y el anillo del segmento; el color de la tarjeta es el del segmento. Antes → ahora más chico; debajo, Closer, Examen e Inversión en tres casillas, y el motivo.
 - **Qué se pierde:** nada frente a ADR-W385.
 - **Consecuencias:** solo backend.
+
+## ADR-W387 · Payroll › A pagar: filtro por estado o método, sin título repetido y total chico
+- **Fecha:** 2026-12-07 · **Subsistema:** `frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx`, `finanzasApp.css`.
+- **Contexto:** Mario quería ver solo los pendientes o solo los de Mercury o AirTM; «Pagos del período / Quién cobra y cuánto» repetía lo obvio y el total del período ocupaba demasiado.
+- **Decisión:** desplegable propio (`Select`) junto a las pestañas, solo en «A pagar»: Todos, cada estado y cada método, con cuántos hay. Filtra la lista de personas; el total y las franjas de arriba siguen siendo del período entero. Se quita el título de la tarjeta y el total queda del tamaño de las casillas.
+- **Qué se pierde:** el título «Quién cobra y cuánto».
+- **Consecuencias:** solo frontend. El filtro no se guarda: al recargar vuelve a Todos.
