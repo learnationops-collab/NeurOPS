@@ -526,3 +526,8 @@
 
 ### 07/12/2026 · «Pasar» con Closing y Triage (ADR-W400)
 - Solo Mario y Marlon en Closing y Dari en Triage (los del reparto); el triage se elige por persona y también para llamadas que ya pasaron.
+
+### 07/12/2026 · Un número de WhatsApp para ventas y otro para fulfillment (ADR-W402)
+- Dari, admin y operador les escriben a los leads desde el número principal (+54, ventas) en Confirmar, Seguir y la ficha ([linea_escribir.py](../../app/whatsapp/linea_escribir.py)). `confirmacion_agenda` y `call_confirmation` quedaron aprobadas en esa cuenta.
+- El +55 pasa a ser el número de fulfillment, prestado a Dari. El reparto de las conversaciones de los leads con agenda va por persona de triage ([linea_asignar.py](../../app/whatsapp/linea_asignar.py)).
+- Propuesta ADR-W403: Contacto y Chats de la Academia escriben y reciben por el +55.

@@ -3512,6 +3512,6 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** WhatsApp sigue viviendo en Work (una app de Meta tiene un solo webhook) y la Academia lo usa por API, como Work usa el chat de la Academia:
   - `GET/POST /api/external/academy/whatsapp/…`: plantillas de la línea de fulfillment, escribir (plantilla o texto con la ventana abierta) y la conversación de un alumno, por su teléfono y su `work_uuid`.
   - Work le avisa a la Academia cada entrante y cada estado (entregado, leído, falló) de lo que salió por esa línea.
-  - Lo que entra al +55 de un alumno con programa vigente va a Contacto, no al Inbox; lo de un lead sigue en el Inbox de triage.
+  - Lo que entra al +55 de un alumno con programa vigente va a la Academia, no al Inbox: el equipo lo maneja en Chats → Estudiantes, donde se junta con el hilo de la plataforma de ese alumno (`chats.html` del mockup), y con Contacto. Lo de un número que no es de ningún alumno queda en «Sin identificar» de la Academia, y si es un lead se pasa al Inbox de triage.
 - **Qué se pierde:** nada todavía (propuesta).
 - **Consecuencias:** a definir al implementarla.
