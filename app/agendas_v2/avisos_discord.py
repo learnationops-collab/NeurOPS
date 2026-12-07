@@ -22,7 +22,7 @@ from app.agendas_v2.operacion import BANDERAS, DIAS, ZONA_EQUIPO, zona_del_lead
 
 TIPOS = {
     'nueva': {'titulo': 'Nueva agenda', 'emoji': '📅', 'color': 0x2ECC71},
-    'reprogramada': {'titulo': 'Agenda reagendada', 'emoji': '🔁', 'color': 0x7D8BFF},
+    'reprogramada': {'titulo': 'Llamada reagendada', 'emoji': '🔁', 'color': 0x7D8BFF},
     'segunda': {'titulo': '2ª llamada agendada', 'emoji': '📞', 'color': 0x9B59B6},
     'pase': {'titulo': 'Pasó de Triage a Closing', 'emoji': '🤝', 'color': 0x3498DB},
     'no_califica': {'titulo': 'No calificó', 'emoji': '🚫', 'color': 0x95A5A6},
@@ -113,6 +113,15 @@ def _antes(iso, lead):
     except ValueError:
         return None
     return _hora(dt if dt.tzinfo else dt.replace(tzinfo=ZoneInfo('UTC')), zona_del_lead(lead)[0])[1]
+
+
+def _fuente(payload, setter):
+    """De dónde vino la agenda, para la tarjeta de una reagenda: «Workshop», «Setting · Ana» o el origen."""
+    funnel = FUNNELS.get(payload.get('funnel_tipo'), str(payload.get('funnel_tipo') or '').capitalize())
+    quien = setter.username if setter else None
+    if funnel and quien:
+        return f'{funnel} · {quien}'
+    return funnel or quien or payload.get('origen') or payload.get('evento_nombre') or 'Agenda'
 
 
 def _antes_det(iso, lead):
@@ -297,6 +306,7 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         'horario': _horario(appt.start_time, lead, closer),
         'antes': _antes(payload.get('reprogramada_desde'), lead) if reprogramada else None,
         'antes_det': _antes_det(payload.get('reprogramada_desde'), lead) if reprogramada else None,
+        'fuente': _fuente(payload, setter),
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',

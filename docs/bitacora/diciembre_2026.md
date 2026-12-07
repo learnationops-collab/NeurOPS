@@ -476,3 +476,6 @@
 
 ### 07/12/2026 · Tarjeta de reagenda en Discord, rehecha (ADR-W385)
 - Funnel y «Agenda reagendada» arriba, antes tachado → ahora en grande y el motivo; el mensaje solo etiqueta ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).
+
+### 07/12/2026 · Tarjeta de reagenda: más chica y con lo que faltaba (ADR-W386)
+- «Llamada reagendada», fuente, segmento con su color, closer, examen, inversión y el motivo ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).

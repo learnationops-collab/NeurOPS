@@ -18,35 +18,54 @@
         .fila > span svg.ic { width: 18px; height: 18px; }
         .fila small { display: block; font-size: 13px; color: var(--suave); }
         .fila p { margin: 3px 0 0; font-size: 16px; line-height: 1.4; word-break: break-word; }
-        /* Reagenda (Mario, 07/12/2026): lo central es que se movió, de qué funnel, el antes y el después y el motivo. */
-        .mueve { display: grid; grid-template-columns: 1fr 56px 1.25fr; align-items: stretch; gap: 0; margin-top: 22px; }
-        .mueve > div { padding: 18px 20px; border-radius: 18px; border: 1px solid var(--borde); background: var(--sutil); }
-        .mueve small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); }
-        .mueve b { display: block; margin-top: 8px; font-size: 20px; }
-        .mueve .hora { display: block; margin-top: 2px; font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
-        .mueve .pais { display: block; margin-top: 6px; font-size: 14px; color: var(--suave); }
-        .mueve-antes { opacity: .6; }
-        .mueve-antes .hora { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: rgba(255,255,255,.35); }
-        .mueve-ahora { border-color: rgba(125,139,255,.55) !important; background: rgba(125,139,255,.12) !important; }
-        .mueve-ahora small { color: #9aa6ff; }
-        .mueve-flecha { display: grid; place-items: center; padding: 0 !important; border: 0 !important; background: none !important; color: #9aa6ff; }
-        .mueve-flecha svg { width: 30px; height: 30px; }
-        .reag .llamada { margin-top: 16px; }
-        .reag .fila p { font-size: 18px; }
+        /* Reagenda (Mario, 07/12/2026): qué se movió, de qué fuente, antes → ahora, closer, segmento, examen,
+           inversión y el motivo. Más chica que la de una agenda nueva. */
+        .reag { display: flex; flex-direction: column; gap: 16px; }
+        .reag h1 { font-size: 32px; margin-top: 4px; }
+        .reag .quien { font-size: 17px; margin-top: 2px; }
+        .reag .evento { font-size: 11px; }
+        .reag .seg span { font-size: 14px; }
+        .mueve { display: grid; grid-template-columns: 1fr 40px 1.3fr; align-items: stretch; }
+        .mueve > div { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--borde); background: var(--sutil); }
+        .mueve small, .datos small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); }
+        .mueve b { display: block; margin-top: 6px; font-size: 15px; }
+        .mueve .hora { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+        .mueve .pais { display: block; margin-top: 2px; font-size: 12.5px; color: var(--suave); }
+        .mueve-antes { opacity: .55; }
+        .mueve-antes .hora { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: rgba(255,255,255,.4); }
+        .mueve-ahora { border-color: rgba(var(--rgb), .55) !important; background: rgba(var(--rgb), .12) !important; }
+        .mueve-ahora small { color: rgb(var(--rgb)); }
+        .mueve-flecha { display: grid; place-items: center; padding: 0 !important; border: 0 !important; background: none !important; color: rgb(var(--rgb)); }
+        .mueve-flecha svg { width: 22px; height: 22px; }
+        .datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .datos > div { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--borde); background: var(--sutil); min-width: 0; }
+        .datos b { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.3; word-break: break-word; }
+        .reag .llamada { margin-top: 0; }
+        .reag .fila { padding: 12px 14px; }
+        .reag .fila > span { width: 30px; height: 30px; }
+        .reag .fila p { font-size: 15px; }
     </style>
 </head>
 
 <body>
 
-    <div class="card" style="--rgb: {{ '125,139,255' if tipo == 'reprogramada' else (segmento.rgb if segmento else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
+    <div class="card" style="--rgb: {{ segmento.rgb if segmento else ('125,139,255' if tipo == 'reprogramada' else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
         <div class="cuerpo">
             {% if tipo == 'reprogramada' %}
             <div class="reag">
-                <div class="cab"><div>
-                    <div class="evento">{{ funnel or evento }}</div>
-                    <h1>{{ titulo }}</h1>
-                    <div class="quien">{{ lead.nombre }}</div>
-                </div></div>
+                <div class="cab">
+                    <div>
+                        <div class="evento">{{ fuente }}</div>
+                        <h1>{{ titulo }}</h1>
+                        <div class="quien">{{ lead.nombre }}</div>
+                    </div>
+                    {% if segmento %}
+                    <div class="seg">
+                        <div class="anillo"><b>{{ segmento.puntos if segmento.puntos is not none else segmento.letra }}</b></div>
+                        <span>Segmento {{ segmento.letra }}</span>
+                    </div>
+                    {% endif %}
+                </div>
                 <div class="mueve">
                     <div class="mueve-antes"><small>Antes</small>
                         {% if antes_det %}<b>{{ antes_det.dia }}</b><span class="hora">{{ antes_det.hora }}</span>{% else %}<b>{{ antes or '—' }}</b>{% endif %}
@@ -56,6 +75,11 @@
                         {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>
                         <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
                     </div>
+                </div>
+                <div class="datos">
+                    <div><small>Closer</small><b>{{ closer }}</b></div>
+                    {% for t in tiles if t.icono == 'meta' %}{% if loop.first %}<div><small>Examen</small><b>{{ t.titulo }}</b></div>{% endif %}{% endfor %}
+                    {% for t in tiles if t.icono == 'billetera' %}{% if loop.first %}<div><small>Inversión</small><b>{{ t.titulo }}</b></div>{% endif %}{% endfor %}
                 </div>
                 {% if llamada %}
                 <div class="llamada">
