@@ -22,7 +22,7 @@ from app.agendas_v2.operacion import BANDERAS, DIAS, ZONA_EQUIPO, zona_del_lead
 
 TIPOS = {
     'nueva': {'titulo': 'Nueva agenda', 'emoji': '📅', 'color': 0x2ECC71},
-    'reprogramada': {'titulo': 'Agenda reprogramada', 'emoji': '🔁', 'color': 0xF1C40F},
+    'reprogramada': {'titulo': 'Agenda reagendada', 'emoji': '🔁', 'color': 0x7D8BFF},
     'segunda': {'titulo': '2ª llamada agendada', 'emoji': '📞', 'color': 0x9B59B6},
     'pase': {'titulo': 'Pasó de Triage a Closing', 'emoji': '🤝', 'color': 0x3498DB},
     'no_califica': {'titulo': 'No calificó', 'emoji': '🚫', 'color': 0x95A5A6},
@@ -113,6 +113,18 @@ def _antes(iso, lead):
     except ValueError:
         return None
     return _hora(dt if dt.tzinfo else dt.replace(tzinfo=ZoneInfo('UTC')), zona_del_lead(lead)[0])[1]
+
+
+def _antes_det(iso, lead):
+    """El horario de antes partido en día y hora, para la tarjeta de una reagenda."""
+    if not iso:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(iso).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    local = (dt if dt.tzinfo else dt.replace(tzinfo=ZoneInfo('UTC'))).astimezone(zona_del_lead(lead)[0])
+    return {'dia': f"{DIAS[local.weekday()][:3].capitalize()} {local.strftime('%d/%m')}", 'hora': local.strftime('%H:%M')}
 
 
 def _segmento(payload):
@@ -284,6 +296,7 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         'prioridad': _segmento(payload) or payload.get('prioridad_nombre') or '-',
         'horario': _horario(appt.start_time, lead, closer),
         'antes': _antes(payload.get('reprogramada_desde'), lead) if reprogramada else None,
+        'antes_det': _antes_det(payload.get('reprogramada_desde'), lead) if reprogramada else None,
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',
@@ -337,8 +350,8 @@ def mensaje(d):
     abandono es del triage (todas las que haya): etiqueta a las que tienen ID, y solo si ninguna lo tiene
     va @everyone; sin triage activas no etiqueta a nadie."""
     partes = [f"{d['emoji']} **{d['titulo']}**", d['lead']['nombre'], d['lead']['telefono']]
-    # La 2ª llamada (Mario, 04/12/2026): el texto solo etiqueta; todo lo demás va en la tarjeta.
-    texto = '' if d['tipo'] == 'segunda' else ' · '.join(p for p in partes if p)
+    # La 2ª llamada (Mario, 04/12/2026) y la reagenda (07/12/2026): el texto solo etiqueta; todo va en la tarjeta.
+    texto = '' if d['tipo'] in ('segunda', 'reprogramada') else ' · '.join(p for p in partes if p)
     presentes = []
     for q in ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')

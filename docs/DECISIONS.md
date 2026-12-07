@@ -3377,3 +3377,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la píldora pasa a la barra, antes del período y la comparación, y dice solo «País». Filtrando, queda marcada con el país elegido y una X que quita el filtro. El menú trae un buscador (sin acentos), los elegidos arriba separados del resto, casillas y «Quitar filtro». La aclaración de qué acota pasa al title de la píldora; en las vistas sin país (el reporte del setter) el texto sigue abajo.
 - **Qué se pierde:** la frase «Acota los KPIs…» a la vista mientras se filtra.
 - **Consecuencias:** solo frontend. Los tests que buscaban «País: Todos los países» quedan por actualizar.
+
+## ADR-W385 · El aviso de una reagenda en Discord: qué se movió, antes y después, y el motivo
+- **Fecha:** 2026-12-07 · **Subsistema:** avisos de Agendas 2.0 (`app/agendas_v2/avisos_discord.py`, `app/templates/reports/agenda_v2.html`). Ajusta ADR-W383.
+- **Contexto:** la tarjeta de «Agenda reprogramada» era la de una agenda nueva: nombre en grande, teléfono, segmento, closer, origen y las respuestas del formulario; el antes iba en un chip chico y el motivo no estaba.
+- **Decisión:** en una reagenda la tarjeta dice el funnel (Workshop) y «Agenda reagendada» en grande, el lead chico debajo, el antes tachado → el ahora en grande (hora del lead, país y la del closer) y el motivo. Sin teléfono, segmento, closer ni formulario. El mensaje solo etiqueta, como en la 2ª llamada.
+- **Qué se pierde:** en el aviso de una reagenda ya no están el teléfono, el segmento ni las respuestas del formulario (siguen en la ficha).
+- **Consecuencias:** vale para toda reagenda que avisa (la del link del lead, la hecha en Work y la movida en Google).

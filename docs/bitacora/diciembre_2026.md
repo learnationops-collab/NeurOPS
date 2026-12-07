@@ -473,3 +473,6 @@
 
 ### 07/12/2026 · Filtro de país junto al período, con buscador (ADR-W384)
 - La píldora de país va al lado de «Este mes» y «Período anterior»; filtrando se marca y tiene una X para quitarlo; el menú busca y pone los elegidos primero ([BarraPais.jsx](../../frontend/src/pages/comercial/components/BarraPais.jsx)).
+
+### 07/12/2026 · Tarjeta de reagenda en Discord, rehecha (ADR-W385)
+- Funnel y «Agenda reagendada» arriba, antes tachado → ahora en grande y el motivo; el mensaje solo etiqueta ([agenda_v2.html](../../app/templates/reports/agenda_v2.html)).

@@ -18,13 +18,56 @@
         .fila > span svg.ic { width: 18px; height: 18px; }
         .fila small { display: block; font-size: 13px; color: var(--suave); }
         .fila p { margin: 3px 0 0; font-size: 16px; line-height: 1.4; word-break: break-word; }
+        /* Reagenda (Mario, 07/12/2026): lo central es que se movió, de qué funnel, el antes y el después y el motivo. */
+        .mueve { display: grid; grid-template-columns: 1fr 56px 1.25fr; align-items: stretch; gap: 0; margin-top: 22px; }
+        .mueve > div { padding: 18px 20px; border-radius: 18px; border: 1px solid var(--borde); background: var(--sutil); }
+        .mueve small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); }
+        .mueve b { display: block; margin-top: 8px; font-size: 20px; }
+        .mueve .hora { display: block; margin-top: 2px; font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+        .mueve .pais { display: block; margin-top: 6px; font-size: 14px; color: var(--suave); }
+        .mueve-antes { opacity: .6; }
+        .mueve-antes .hora { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: rgba(255,255,255,.35); }
+        .mueve-ahora { border-color: rgba(125,139,255,.55) !important; background: rgba(125,139,255,.12) !important; }
+        .mueve-ahora small { color: #9aa6ff; }
+        .mueve-flecha { display: grid; place-items: center; padding: 0 !important; border: 0 !important; background: none !important; color: #9aa6ff; }
+        .mueve-flecha svg { width: 30px; height: 30px; }
+        .reag .llamada { margin-top: 16px; }
+        .reag .fila p { font-size: 18px; }
     </style>
 </head>
 
 <body>
 
-    <div class="card" style="--rgb: {{ segmento.rgb if segmento else '127,140,168' }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
+    <div class="card" style="--rgb: {{ '125,139,255' if tipo == 'reprogramada' else (segmento.rgb if segmento else '127,140,168') }}{% if segmento %}; --lleno: {{ segmento.anillo }}%{% endif %}">
         <div class="cuerpo">
+            {% if tipo == 'reprogramada' %}
+            <div class="reag">
+                <div class="cab"><div>
+                    <div class="evento">{{ funnel or evento }}</div>
+                    <h1>{{ titulo }}</h1>
+                    <div class="quien">{{ lead.nombre }}</div>
+                </div></div>
+                <div class="mueve">
+                    <div class="mueve-antes"><small>Antes</small>
+                        {% if antes_det %}<b>{{ antes_det.dia }}</b><span class="hora">{{ antes_det.hora }}</span>{% else %}<b>{{ antes or '—' }}</b>{% endif %}
+                    </div>
+                    <div class="mueve-flecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+                    <div class="mueve-ahora"><small>Ahora</small>
+                        {% if horario %}<b>{{ horario.dia }}</b><span class="hora">{{ horario.hora }}</span>
+                        <span class="pais">{{ horario.pais }}{% if horario.equipo %} · {{ horario.equipo }}{% endif %}</span>{% endif %}
+                    </div>
+                </div>
+                {% if llamada %}
+                <div class="llamada">
+                    {% for f in llamada.filas %}
+                    <div class="fila" style="--c: var(--{{ f.tono }})"><span>{{ icono(f.icono) }}</span>
+                        <div><small>{{ f.titulo }}</small><p>{{ f.texto }}</p></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
             <div class="cab">
                 <div>
                     {% if tipo == 'segunda' %}
@@ -89,6 +132,7 @@
                 </div>
                 {% endfor %}
             </div>
+            {% endif %}
             {% endif %}
 
             <div class="pie">
