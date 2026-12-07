@@ -1,7 +1,9 @@
-"""Escribirle a un lead desde el número de su dueño (ADR-W333; la línea de Dari, +55, ADR-W316).
+"""Escribirle a un lead desde el número de ventas (ADR-W333; desde ADR-W402, el principal +54).
 
-Desde Confirmar, Seguir o la ficha, Dari elige una plantilla aprobada en la cuenta de su número y sale con los datos
-de la llamada completos. La conversación es la de esa línea (`wa:<número>@<clave>`) y le queda a ella en el Inbox.
+Los números son de la empresa, uno por área: ventas (+54, el principal: broadcast, setters y confirmaciones) y
+fulfillment (+55, la `WaLinea` que antes era «de Dari»). Desde Confirmar, Seguir o la ficha, triage (Dari), admin y
+operador eligen una plantilla aprobada en la cuenta del +54 y sale con los datos de la llamada completos. La
+conversación es la del número principal (`wa:<número>`) y queda en el Inbox de quien escribió.
 
 Qué va en cada {{n}} lo dice el ejemplo que Meta guarda de la plantilla (`#lead_name#`, `#dia_call#`, `closer`…).
 Una plantilla con variables que Work no sabe completar (teléfono, grupo, fuente: los avisos al equipo) no se ofrece.
@@ -9,17 +11,17 @@ Una plantilla con variables que Work no sabe completar (teléfono, grupo, fuente
 Si el lead le escribió a ese número en las últimas 24 h, la ventana de WhatsApp está abierta: se le puede escribir
 texto libre, sin plantilla, que además sale más barato (Mario, Ventas 03/12/2026).
 """
+import os
 import re
 from datetime import datetime, timedelta
 
 from app import db
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.models.whatsapp import WaLinea
 from app.whatsapp import audiencia
-from app.whatsapp.cliente import cliente_de, igsid_wa, normalizar, variantes
+from app.whatsapp.cliente import cliente_de, configurado, igsid_wa, normalizar, variantes
 
-ROLES_TODAS = ('admin', 'operador')  # pueden escribir desde cualquier línea, además de su dueño
+ROLES_VENTAS = ('triage', 'admin', 'operador')  # escriben a los leads desde el número de ventas
 SUGERIDA = 'confirmacion_agenda'
 VENTANA = timedelta(hours=24)
 LARGO_TEXTO = 4096
@@ -38,14 +40,29 @@ class EscrituraInvalida(ValueError):
     pass
 
 
+class _LineaVentas:
+    """El número principal (WA_PHONE_NUMBER_ID), con la forma de una `WaLinea`: sin clave, su conversación es `wa:<número>`
+    y `cliente_de(linea=None)` escribe desde él."""
+    clave = None
+    nombre = 'Ventas'
+    usuario_id = None
+
+    @property
+    def telefono(self):
+        return os.environ.get('WA_TELEFONO_PRINCIPAL', '5493875472662')
+
+    def to_dict(self):
+        return {'clave': None, 'nombre': self.nombre, 'telefono': self.telefono, 'usuario_id': None, 'activa': True}
+
+
+VENTAS = _LineaVentas()
+
+
 def linea_de(usuario):
-    """La línea activa de la que es dueño; admin y operador, la primera activa. None si no tiene."""
-    if not usuario or not getattr(usuario, 'is_authenticated', False):
+    """El número desde el que le escribe a los leads: el de ventas, si es triage, admin u operador. None si no."""
+    if not usuario or not getattr(usuario, 'is_authenticated', False) or not configurado():
         return None
-    propia = WaLinea.query.filter_by(usuario_id=usuario.id, activa=True).order_by(WaLinea.id).first()
-    if propia or usuario.role not in ROLES_TODAS:
-        return propia
-    return WaLinea.query.filter_by(activa=True).order_by(WaLinea.id).first()
+    return VENTAS if any(usuario.tiene_rol(r) for r in ROLES_VENTAS) else None
 
 
 def _variables(componente):
@@ -156,8 +173,8 @@ def mandar(linea, appt, nombre, idioma, autor_id, ahora):
         raise EscrituraInvalida(f'WhatsApp no la aceptó: {error}')
     contacto = audiencia.contacto_wa(telefono, (appt.client.full_name if appt.client else None) or datos['nombre'],
                                      ahora, linea.clave)
-    if contacto.setter_id is None and linea.usuario_id:
-        contacto.setter_id, contacto.asignado_en = linea.usuario_id, ahora
+    if contacto.setter_id is None:
+        contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id, ahora
     contacto.variables = {**(contacto.variables or {}), 'agenda_id': appt.id}
     pie = '  '.join(f'[{b}]' for b in forma['botones'])
     texto = completar(forma, datos)

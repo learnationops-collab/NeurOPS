@@ -3495,3 +3495,23 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el aviso de la Academia trae `mensaje` y `canal`; Leadership rápido de Work los manda como `chat` al crear y, con la `captura` que devuelve Leadership, avisa al chat (`postMessage` `leadership-tarea-creada` al iframe, solo al origen de la Academia). La Academia verifica en Leadership que la captura salió de ese mensaje antes de guardarla.
 - **Qué se pierde:** nada.
 - **Consecuencias:** sin cambios en el backend de Work: el proxy de Leadership rápido pasa `chat` tal cual.
+
+## ADR-W402 · Un número de WhatsApp para ventas y otro para fulfillment
+- **Fecha:** 2026-12-07 · **Subsistema:** WhatsApp (`app/whatsapp/linea_escribir.py`, `api_linea.py`, `linea_asignar.py`; `app/models/whatsapp.py` `WaLinea`) · **Estado:** implementada · Sigue a ADR-W316, W333 y W334. Pedido de Santi (07/12): los números son de la empresa y se les prestan a las personas.
+- **Contexto:** Work tenía dos números: el principal (+54 9 387 547-2662: broadcast, setters y avisos al equipo) y el +55 41 9744-6766, la «línea de Dari», desde donde confirma las llamadas de triage. Fulfillment quiere escribirles a los alumnos desde Contacto de la Academia, con su conversación y su respuesta registradas (ADR-W403). La cuenta del +55 ya tiene las plantillas de alumnos de cuando se usaba con Whatchimp (`onboarding`, `recuperation_*`, `vencidos`, `students_invitation`…).
+- **Decisión:**
+  - **Ventas = el principal (+54).** Triage, admin y operador les escriben a los leads desde ese número en Confirmar, Seguir y la ficha (`linea_de` devuelve `VENTAS`, la forma de una línea sin clave: la conversación es `wa:<número>`). Se crearon `confirmacion_agenda` y `call_confirmation` en su cuenta (WABA 412127238640522), con el mismo texto que en la del +55. La conversación queda a nombre de quien escribe si no tenía a nadie.
+  - **Fulfillment = el +55.** La `WaLinea` pasa a llamarse «Fulfillment» y su `usuario_id` es a quién se presta (Dari). La clave sigue siendo `dari` porque está en el `igsid` de las conversaciones que ya existen.
+  - **La asignación de ADR-W334 va por persona de triage**, no por dueño de una línea: cada persona activa con el rol triage recibe la conversación de sus leads con agenda, con el principal y con cada línea (así, quien confirmó desde el +55 estos días sigue con ella hasta su llamada).
+- **Qué se pierde:** el lead que confirmó desde el +55 y vuelve a tener agenda recibe la confirmación nueva desde el +54: dos conversaciones con el mismo lead. Un problema de calidad del +54 por el broadcast ahora también afecta las confirmaciones (ya afectaba a los avisos al equipo); a cambio, fulfillment queda aparte.
+- **Consecuencias:** sin migración. El nombre de la línea se cambia en la base. El nombre visible en WhatsApp del +55 sigue siendo «Mario Bühler» hasta que se cambie en Meta.
+
+## ADR-W403 · Contacto de la Academia escribe y recibe por el número de fulfillment
+- **Fecha:** 2026-12-07 · **Subsistema:** WhatsApp (API externa para la Academia, aviso de entrantes y estados) · **Estado:** propuesta · Mockup en la Academia: `.mockups/contacto-whatsapp/` (su ADR-288). Sigue a ADR-W402.
+- **Contexto:** en Contacto de la Academia los protocolos arman los contactos con alumnos, pero el contacto sale por `wa.me` desde el teléfono de Dari y la respuesta se carga a mano. Work ya tiene el número de fulfillment en la Cloud API, con webhook, plantillas y conversaciones.
+- **Decisión:** WhatsApp sigue viviendo en Work (una app de Meta tiene un solo webhook) y la Academia lo usa por API, como Work usa el chat de la Academia:
+  - `GET/POST /api/external/academy/whatsapp/…`: plantillas de la línea de fulfillment, escribir (plantilla o texto con la ventana abierta) y la conversación de un alumno, por su teléfono y su `work_uuid`.
+  - Work le avisa a la Academia cada entrante y cada estado (entregado, leído, falló) de lo que salió por esa línea.
+  - Lo que entra al +55 de un alumno con programa vigente va a Contacto, no al Inbox; lo de un lead sigue en el Inbox de triage.
+- **Qué se pierde:** nada todavía (propuesta).
+- **Consecuencias:** a definir al implementarla.

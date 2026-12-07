@@ -148,7 +148,7 @@ def _whatsapp(momento, turno=nullcontext):
             broadcast = envios.enviar_tanda(momento)
         with turno('wa_respuestas'):
             respondidas = respuestas.mandar_pendientes(momento)
-        with turno('wa_lineas'):  # los leads con agenda de Dari pasan a ella (ADR-W334)
+        with turno('wa_lineas'):  # los leads con agenda de triage pasan a triage (ADR-W334, ADR-W402)
             from app.whatsapp import linea_asignar
             pasadas = linea_asignar.asignar(momento)
         return {'eventos': eventos, 'taller': lanzados, 'broadcast': broadcast, 'respuestas': respondidas,

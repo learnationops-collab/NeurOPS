@@ -32,9 +32,10 @@ class WhatsappWebhookEvento(db.Model):
 
 
 class WaLinea(db.Model):
-    """Un número de WhatsApp de la Cloud API además del principal (WA_PHONE_NUMBER_ID), con su dueño: lo que le
-    escriben a ese número es una conversación aparte (`wa:<número>@<clave>`) que va a su dueño, y lo que se le
-    contesta sale por ese número. El primero es el de Dari (+55), para confirmaciones y recordatorios."""
+    """Un número de WhatsApp de la Cloud API además del principal (WA_PHONE_NUMBER_ID, el de ventas). Los números son
+    de la empresa, uno por área (ADR-W402): `usuario_id` es a quién se le presta. Lo que le escriben es una
+    conversación aparte (`wa:<número>@<clave>`) que va a esa persona, y lo que se le contesta sale por ese número.
+    La primera es la de fulfillment (+55; su clave sigue siendo `dari`, porque está en las conversaciones)."""
     __tablename__ = 'wa_lineas'
 
     id = db.Column(db.Integer, primary_key=True)

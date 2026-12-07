@@ -127,7 +127,7 @@ export default function EscribirWhatsapp({ linea, agendaId, nombre, onClose, onE
         <Modal onClose={onClose} className="ew-modal" labelledBy="ew-titulo">
             <ModalHeader titleId="ew-titulo" icon={<MessageCircle size={20} />} onClose={onClose}
                 title={`Escribirle a ${nombre || 'el lead'}`}
-                subtitle={`Sale desde el número de ${linea.nombre} (${telefono(linea.telefono)}) y la conversación queda en su Inbox`} />
+                subtitle={`Sale desde el número de ${linea.nombre} (${telefono(linea.telefono)}) y la conversación queda en tu Inbox`} />
             {cuerpo()}
             <div className="ew-pie">
                 <Button variant="ghost" onClick={onClose}>Cancelar</Button>

@@ -1,9 +1,10 @@
-"""Las conversaciones de WhatsApp de los leads que trabaja Dari quedan a su nombre (ADR-W334).
+"""Las conversaciones de WhatsApp de los leads que trabaja triage quedan a su nombre (ADR-W334, ADR-W402).
 
-Dari les escribe desde los dos números (el principal y el suyo, ADR-W316). Un lead con una agenda en su Confirmar
-(todas las que tienen closer y todavía no pasaron, ADR-W200) o en su Seguir (sus seguimientos de triage) pasa a ella
-en el Inbox: la conversación con el número principal y la de su línea, si existen. Antes de agendar, el lead es del
-setter; desde la agenda, de Dari.
+Triage (Dari) les escribe desde el número de ventas (el principal, ADR-W402); antes, también desde el +55, que ahora es
+el de fulfillment. Un lead con una agenda en su Confirmar (todas las que tienen closer y todavía no pasaron, ADR-W200)
+o en su Seguir (sus seguimientos de triage) pasa a ella en el Inbox: su conversación con el principal y, si existe,
+la de cada línea (las que quedaron abiertas en el +55 hasta su llamada). Antes de agendar, el lead es del setter;
+desde la agenda, de triage.
 
 Corre en cada vuelta del reloj. Cada conversación se pasa una vez por agenda (`variables.agenda_de_linea`): si
 después alguien la reasigna a mano, queda así hasta que el lead tenga otra agenda.
@@ -16,7 +17,7 @@ from sqlalchemy import or_
 from app import db
 from app.automatizaciones.modelos import IgContacto
 from app.models.booking import Appointment
-from app.models.user import User
+from app.models.user import ROLE_TRIAGE, User
 from app.models.whatsapp import WaLinea
 from app.whatsapp.cliente import igsid_wa, normalizar, variantes
 
@@ -48,20 +49,17 @@ def _telefono(appt):
     return normalizar(agenda_auto._telefono(appt) or '')
 
 
-def _igsids(telefono, linea):
-    """Las conversaciones posibles de ese número: con el principal y con la línea, en cada forma del número."""
-    return {igsid for v in variantes(telefono) for igsid in (igsid_wa(v), igsid_wa(v, linea.clave))}
+def _igsids(telefono, claves):
+    """Las conversaciones posibles de ese número: con el principal y con cada línea, en cada forma del número."""
+    return {igsid_wa(v, c) for v in variantes(telefono) for c in (None, *claves)}
 
 
-def asignar_linea(linea, ahora):
-    usuario = db.session.get(User, linea.usuario_id)
-    if usuario is None or not usuario.is_active:
-        return 0
+def asignar_a(usuario, claves, ahora):
     agenda_de = {}  # igsid → id de la agenda (la más próxima gana)
     for appt in sorted(_de_confirmar(usuario, ahora) + _de_seguir(usuario), key=lambda a: a.start_time or ahora, reverse=True):
         telefono = _telefono(appt)
         if telefono:
-            agenda_de.update({igsid: appt.id for igsid in _igsids(telefono, linea)})
+            agenda_de.update({igsid: appt.id for igsid in _igsids(telefono, claves)})
     if not agenda_de:
         return 0
     pasadas = 0
@@ -79,12 +77,13 @@ def asignar_linea(linea, ahora):
 
 
 def asignar(ahora):
-    """Una vuelta: las líneas activas con dueño. Devuelve cuántas conversaciones pasaron a su dueño."""
+    """Una vuelta: cada persona activa de triage. Devuelve cuántas conversaciones pasaron a triage."""
+    claves = [l.clave for l in WaLinea.query.filter_by(activa=True).all()]
     total = 0
-    for linea in WaLinea.query.filter(WaLinea.activa.is_(True), WaLinea.usuario_id.isnot(None)).all():
+    for usuario in User.query.filter(User.role == ROLE_TRIAGE, User.is_active.is_(True)).all():
         try:
-            total += asignar_linea(linea, ahora)
-        except Exception:  # una línea rota no frena las demás ni el reloj
+            total += asignar_a(usuario, claves, ahora)
+        except Exception:  # una persona con datos rotos no frena a las demás ni al reloj
             db.session.rollback()
-            logger.exception(f'[WHATSAPP] Falló la asignación de la línea {linea.clave}')
+            logger.exception(f'[WHATSAPP] Falló la asignación de las conversaciones de {usuario.id}')
     return total

@@ -1,5 +1,5 @@
-"""/api/whatsapp/linea: escribirle a un lead desde el número propio (ADR-W333). Lo usa el dueño de la línea (Dari);
-admin y operador, también.
+"""/api/whatsapp/linea: escribirle a un lead desde el número de ventas (ADR-W333; el principal desde ADR-W402).
+Lo usan triage (Dari), admin y operador.
 
   · GET  /linea                         → {linea: {clave, nombre, telefono} | null}: si el usuario tiene número.
   · GET  /linea/plantillas?agenda=<id>  → {linea, valores, plantillas: [{nombre, idioma, texto, vista, botones,
