@@ -37,7 +37,7 @@ export default function LeadershipVentana({ item }) {
     const [definido, setDefinido] = useState(null);
     if (item?.definirId && item.definirId !== definido) {
         setDefinido(item.definirId);
-        setVista({ modo: 'nuevo', ruta: '/crear', base: { titulo: item.definir } });
+        setVista({ modo: 'nuevo', ruta: '/crear', base: { titulo: item.definir }, chat: item.chat || null });
     }
 
     useEffect(() => { if (activa) cargarOpciones(); }, [activa, cargarOpciones]);
@@ -120,7 +120,12 @@ export default function LeadershipVentana({ item }) {
     };
 
     const guardar = async (datos) => {
-        const d = await pedir(vista.modo === 'nuevo' ? 'post' : 'patch', vista.ruta, datos);
+        // De un mensaje del chat (ADR-W401): Leadership guarda de dónde salió; la captura vuelve al chat (ChatsPanel).
+        const chat = vista.modo === 'nuevo' ? vista.chat : null;
+        const d = await pedir(vista.modo === 'nuevo' ? 'post' : 'patch', vista.ruta, chat ? { ...datos, chat } : datos);
+        if (chat && d.captura) {
+            window.dispatchEvent(new CustomEvent('leadership-tarea-creada', { detail: { mensaje: chat.mensaje, captura: d.captura } }));
+        }
         const r = d.elemento?.r;
         toast(d.donde === 'inbox_de' ? `Se la pasaste a ${d.persona?.nombre}`
             : d.donde === 'inbox' ? 'Quedó en tu Inbox, para terminar de definir'

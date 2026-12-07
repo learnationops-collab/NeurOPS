@@ -13,16 +13,24 @@ import './chats.css';
 const ACADEMIA = 'https://academy.thelearnation.com';
 
 // «Hacer tarea en Leadership» de un mensaje (ADR-W374): el chat de la Academia lo avisa con postMessage y se abre
-// Leadership rápido de Work con el texto en «Definir».
-function useTareaDesdeElChat() {
+// Leadership rápido de Work con el texto en «Definir». Con el mensaje (ADR-W401): al crearla, Leadership rápido avisa la
+// captura (evento `leadership-tarea-creada`) y se la pasamos al chat, que la deja en el mensaje.
+function useTareaDesdeElChat(marco) {
     useEffect(() => {
         const recibir = (e) => {
             if (e.origin !== ACADEMIA || e.data?.tipo !== 'leadership-desde-mensaje' || !e.data.texto) return;
-            abrirVentana('leadership', { definir: String(e.data.texto).slice(0, 300), definirId: Date.now() });
+            const mensaje = Number(e.data.mensaje) || 0;
+            const chat = mensaje > 0 ? { mensaje, ...(e.data.canal ? { canal: String(e.data.canal).slice(0, 120) } : {}) } : null;
+            abrirVentana('leadership', { definir: String(e.data.texto).slice(0, 300), definirId: Date.now(), chat });
         };
+        const creada = (e) => marco.current?.contentWindow?.postMessage({ tipo: 'leadership-tarea-creada', ...e.detail }, ACADEMIA);
         window.addEventListener('message', recibir);
-        return () => window.removeEventListener('message', recibir);
-    }, []);
+        window.addEventListener('leadership-tarea-creada', creada);
+        return () => {
+            window.removeEventListener('message', recibir);
+            window.removeEventListener('leadership-tarea-creada', creada);
+        };
+    }, [marco]);
 }
 
 function useEntrada(montado, canal) {
@@ -40,7 +48,8 @@ function useEntrada(montado, canal) {
 export default function ChatsPanel() {
     const { abierto, montado, canal } = useChats();
     const { url, error, pedir } = useEntrada(montado, canal);
-    useTareaDesdeElChat();
+    const marco = useRef(null);
+    useTareaDesdeElChat(marco);
     // Navegar a otra pantalla (no una sección del mismo dock, que cierra DockSecciones) también la cierra.
     const { pathname } = useLocation();
     const ruta = useRef(pathname);
@@ -59,7 +68,7 @@ export default function ChatsPanel() {
                 </EmptyState>
             ) : url ? (
                 <>
-                    <iframe className="chats-marco" src={url} title="Chat del equipo" allow="microphone; clipboard-write; autoplay" />
+                    <iframe ref={marco} className="chats-marco" src={url} title="Chat del equipo" allow="microphone; clipboard-write; autoplay" />
                     <button type="button" className="chats-reentrar" onClick={pedir} title="Volver a entrar al chat (si pide iniciar sesión)"
                         aria-label="Volver a entrar al chat"><RotateCw size={13} /></button>
                 </>

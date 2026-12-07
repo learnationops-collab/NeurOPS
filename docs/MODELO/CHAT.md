@@ -14,7 +14,7 @@
 | Conectado en Work y el número | `ventanas/chats/usePresencia.js` (una vez por minuto: `conectados` y `bandeja`, cuyo `senal` es el número) |
 | Otros que abren Chats | Mensajes de la tarjeta de sesión (`TarjetaSesion.jsx`), los avisos del chat en la campanita (`CentroDeAvisos.jsx`, en su conversación) |
 | Menciones y directas en la campanita (ADR-W374) | `app/api/external/academy_chat.py` (`POST /api/external/academy/chat/avisos`, lo manda la Academia: `Chat\WorkAvisos`); tipos `chat_mencion` y `chat_directa` |
-| Tarea de Leadership desde un mensaje | `ChatsPanel.jsx` (`postMessage` de la Academia) → Leadership rápido en «Definir» (`LeadershipVentana.jsx`, `item.definir`) |
+| Tarea de Leadership desde un mensaje | `ChatsPanel.jsx` (`postMessage` de la Academia, con `mensaje` y `canal`) → Leadership rápido en «Definir» (`LeadershipVentana.jsx`, `item.definir`, `item.chat`). Al crearla manda `chat` a Leadership y la `captura` que devuelve vuelve al iframe (`leadership-tarea-creada`): la Academia la deja en el mensaje y pinta su seguimiento (ADR-W401; Academia ADR-286, Leadership ADR-047) |
 | API de antes (canal, enviar, reacción, personas, conectados, bandeja) | `app/api/chat.py`: sigue para la presencia y los avisos de etiquetas |
 
 ## Reglas

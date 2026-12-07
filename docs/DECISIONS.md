@@ -3464,20 +3464,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** un lead cortado recibe el mensaje hasta 2–3 minutos tarde. Si Meta aceptó una parte pero la respuesta no llegó (timeout), esa parte puede salir dos veces.
 - **Consecuencias:** sin migraciones. Al subir, las ejecuciones viejas que quedaron en curso se cierran como error en la primera vuelta. La elección de la campaña por defecto pasa de `motor.py` a `campanas.por_defecto_para` (límite de 500 líneas).
 
-<<<<<<< Updated upstream
 ## ADR-W397 · Tarjeta «De Triage a Closing» con el armado de la reagenda
 - **Fecha:** 2026-12-07 · **Subsistema:** `app/templates/reports/agenda_v2.html`, `avisos_discord._datos_de_pase`. Sigue a ADR-W390 y W394.
 - **Contexto:** la tarjeta del pase repetía teléfono y respuestas del formulario, y la nota del triage salía cortada en una ficha chica.
 - **Decisión:** «De Triage a Closing» de título y el lead abajo; la fecha de la llamada de closing; Closer, Presupuesto (más de 500 USD: es lo que confirma el triage al calificar), Fuente y Examen; la nota del triage entera. El segmento es el con que pasa (C→A, D→B). El mensaje solo etiqueta.
 - **Qué se pierde:** el teléfono y las demás respuestas del formulario en la tarjeta; siguen en la ficha.
-=======
+
 ## ADR-W398 · Filtro de la bandeja por cuánto hace que escribió el lead
 - **Fecha:** 2026-12-07 · **Subsistema:** Inbox, Filtro › Fechas (`colas.js`, `filtros.js`, `seccionesFiltro.jsx`). Amplía ADR-W254.
 - **Contexto:** para el video de App Review de HUMAN_AGENT (#1534) y para los seguimientos hace falta encontrar leads cuya ventana de 24 h ya se cerró pero siguen dentro de los 7 días. «Último mensaje enviado» mira lo último de la conversación, sea de quien sea, y no sirve para eso.
 - **Decisión:** opción nueva «El lead escribió por última vez» sobre `ultimo_entrante_en`, en los tramos de la ventana de Instagram: menos de 24 h · entre 24 h y 7 días · más de 7 días. Cada tramo muestra su cuenta, como el resto del Filtro, y se puede guardar.
 - **Qué se pierde:** no hay rango libre de horas; los tramos son los de la ventana. Cuenta sobre las conversaciones cargadas en la bandeja (las más viejas entran con «Cargar más»).
 - **Consecuencias:** sin cambios en el backend (la lista ya trae `ultimo_entrante_en`). Los filtros guardados antes lo toman vacío.
->>>>>>> Stashed changes
 
 ## ADR-W399 · La 2ª llamada crea otro evento de 30 minutos, para todos
 - **Fecha:** 2026-12-07 · **Subsistema:** `ficha_acciones_service._segunda_en_agenda_nueva`, `CloserService.process_agenda` («2da call»).
@@ -3490,3 +3488,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** el desplegable listaba a todos los closers activos (Facundo, Jean Carlo, Santiago) y Triage solo aparecía si la llamada no había empezado; no se podía elegir a quién del triage.
 - **Decisión:** dos grupos, Closing y Triage. En Closing, solo quienes están en un grupo de reparto de Team (hoy Mario y Marlon; sin grupos, todos). En Triage, cada persona del triage del reparto (hoy Dari) con Libre u Ocupada; elegirla manda `triage_id`. Una llamada que ya pasó sin reportar (un no show) también se pasa al triage: sin mirar el horario ni tocar Google.
 - **Qué se pierde:** pasar desde la ficha a un closer que no está en el reparto; se lo suma a un grupo de Team.
+
+## ADR-W401 · La tarea que sale de un mensaje del chat vuelve al mensaje
+- **Fecha:** 2026-12-07 · **Subsistema:** Chats (`ChatsPanel.jsx`) y Leadership rápido (`LeadershipVentana.jsx`). Sigue a ADR-W374. Del lado de la Academia es su ADR-286; de Leadership, su ADR-047.
+- **Contexto:** con el chat del equipo dentro de Work, «Hacer tarea en Leadership» de un mensaje abría Leadership rápido de Work con el texto, pero la tarea creada no quedaba en el mensaje. En la Academia ahora el mensaje muestra «Tarea creada» con su seguimiento.
+- **Decisión:** el aviso de la Academia trae `mensaje` y `canal`; Leadership rápido de Work los manda como `chat` al crear y, con la `captura` que devuelve Leadership, avisa al chat (`postMessage` `leadership-tarea-creada` al iframe, solo al origen de la Academia). La Academia verifica en Leadership que la captura salió de ese mensaje antes de guardarla.
+- **Qué se pierde:** nada.
+- **Consecuencias:** sin cambios en el backend de Work: el proxy de Leadership rápido pasa `chat` tal cual.
