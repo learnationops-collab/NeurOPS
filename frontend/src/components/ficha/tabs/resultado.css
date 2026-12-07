@@ -155,6 +155,22 @@
 /* «Anterior» y «Empezar de nuevo», juntos a la izquierda de la botonera. */
 .dc-shell .fi-atras{display:flex;flex-wrap:wrap;gap:var(--s2);margin-right:auto}
 
+/* ---------- Motivo (No asistió · Canceló · Reagenda) ----------
+   El texto se lleva el ancho y la altura; los botones van en columna a la derecha, «Continuar»
+   arriba. En angosto, todo en una columna. */
+.dc-shell .fi-motivo{display:grid;grid-template-columns:minmax(0,1fr) 216px;column-gap:var(--s6);row-gap:var(--s4);align-items:start}
+.dc-shell .fi-motivo > h3{grid-column:1/-1;margin:0}
+.dc-shell .fi-motivo-campo{min-width:0}
+.dc-shell .fi-motivo-campo textarea{min-height:200px;line-height:1.55}
+.dc-shell .fi-motivo-acciones{display:flex;flex-direction:column;gap:var(--s2)}
+.dc-shell .fi-motivo-acciones .fi-atras{flex-direction:column;flex-wrap:nowrap;margin:0;gap:var(--s2)}
+.dc-shell .fi-motivo-acciones .btn{width:100%;justify-content:center}
+.dc-shell .fi-motivo-acciones .btn--cta{margin-bottom:var(--s2)}
+@media (max-width:760px){
+  .dc-shell .fi-motivo{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .fi-motivo-acciones .fi-atras{flex-direction:row}
+}
+
 /* ---------- Formulario de a dos (fecha + aviso) ----------
    Lo corto lado a lado y el párrafo a todo el ancho debajo; en angosto, una columna. El aviso es
    la casilla y su hora en la misma fila, a la altura del campo de al lado. */

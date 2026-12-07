@@ -15,14 +15,14 @@ import TabConfirmacion from './TabConfirmacion';
 import { mensajeDeError } from '../fichaApi';
 import { instanteLegible } from '../piezas/fecha';
 import { Button } from '../../standard';
-import { MINIMO_MOTIVO, preguntaDeMotivo } from '../../../utils/motivoEstado';
+import { MINIMO_MOTIVO } from '../../../utils/motivoEstado';
 import { localDateFromNow } from '../../../utils/datetime';
 import {
   CALIFICACION, DEJO_FECHA, LOW_TICKET, RAICES, actual, califica, filas, piensa, hastaAntesDe, hitos, inicial, payload,
   respuestasGuardadas, secuencia, sinFecha, textoGuardar, vende,
 } from '../triage/recorrido';
 import {
-  Fecha, Horario, Motivo, Nota, Opciones, Revision, Titulo, Venta,
+  Fecha, Horario, Motivo, Nota, NotaMotivo, Opciones, Revision, Titulo, Venta,
 } from '../triage/PantallasTriage';
 import { motivoDe } from '../../../utils/motivosTriage';
 import './resultado.css';
@@ -185,8 +185,7 @@ export default function ResultadoTriage({ ficha, onAccion, irA = null, puedeEdit
         atajos={atajosDeAviso()} />;
       case 'reagenda': return <Fecha paso={paso} r={r} campo="nueva" conHora onCambiar={cambiar} nav={navCampos}
         texto="¿Para cuándo la pasa?" ayuda="La Sesión diagnóstica se mueve a la nueva fecha y vuelve a Confirmar." />;
-      case 'nota': return <Nota paso={paso} r={r} campo="nota" minimo={MINIMO_MOTIVO} onCambiar={cambiar} nav={navCampos}
-        texto={preguntaDeMotivo(r.res)} ayuda="Queda anotado en Notas para la llamada, con tu nombre." />;
+      case 'nota': return <NotaMotivo paso={paso} r={r} campo="nota" minimo={MINIMO_MOTIVO} onCambiar={cambiar} nav={navCampos} />;
       default: return (
         <Revision texto={vende(r) ? 'Revisá la venta antes de registrarla' : 'Revisá el resultado antes de guardarlo'}
           filas={filas(r, contexto)} error={error} guardando={guardando} textoGuardar={textoGuardar(r)}

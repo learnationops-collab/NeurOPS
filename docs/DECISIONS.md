@@ -3330,3 +3330,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   6. Sin cambio no se dibuja el chip «=». «Canceló» pasa a gris (en azul marino no se leía). Las tarjetas entran en cascada y el aura se mueve más rápido y con más recorrido.
 - **Qué se pierde:** a la vista ya no están el valor de antes ni las fracciones de cada tasa del Cierre y de los canales: quedan en el title (al pasar el mouse). El cambio le llega también al tablero de la dirección y al de setters (comparten las piezas).
 - **Consecuencias:** solo frontend. Los tests que esperaban el «=» o las columnas Ahora/Antes quedan por actualizar.
+
+## ADR-W379 · El motivo de No asistió, Canceló y Reagenda: «Motivo», texto grande y botones a la derecha
+- **Fecha:** 2026-12-07 · **Subsistema:** Resultado de la ficha (`tabs/TabResultado.jsx`, `arbolResultado.preguntas.js`, `acciones/CampoArbol.jsx`, `tabs/resultado.css`) y el reporte de triage del setter (`triage/PantallasTriage.jsx`, `tabs/ResultadoTriage.jsx`). Ajusta ADR-W066.
+- **Contexto:** el paso del motivo repetía la pregunta tres veces («¿Por qué se reagenda?», «Queda anotado en Notas…», «Por qué se reagenda»), el cuadro de texto era de tres renglones a todo el ancho y los botones quedaban abajo con mucho hueco: escribir un motivo largo era incómodo.
+- **Decisión:** el paso se titula «Motivo», sin ayuda ni rótulo. A la izquierda, el cuadro de texto de ocho renglones; a la derecha, los botones en columna («Continuar» arriba, «Anterior» y «Empezar de nuevo» debajo). En pantallas angostas va todo en una columna. Lo mismo en el reporte del setter.
+- **Qué se pierde:** el aviso de que el motivo queda en Notas con el nombre de quien lo escribe (sigue pasando, ya no se dice).
+- **Consecuencias:** solo frontend; el campo, el mínimo de 10 caracteres y lo que se guarda no cambian. Los modales que piden motivo en otros lados siguen con su pregunta.

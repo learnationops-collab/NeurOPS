@@ -110,6 +110,31 @@ export const Nota = ({ paso, r, campo, texto, ayuda, placeholder, minimo = MINIM
   </Campos>
 );
 
+/** El motivo de No asistió / Canceló / Reagenda, como en el reporte del closer (`.fi-motivo`): «Motivo», el
+ *  texto grande a la izquierda y los botones en columna a la derecha, «Continuar» arriba. */
+export const NotaMotivo = ({ paso, r, campo, minimo, onCambiar, nav }) => {
+  const { onAnterior, onReiniciar, onContinuar } = nav;
+  return (
+    <div className="fi-motivo">
+      <h3 className="ln-t-h3">Motivo</h3>
+      <div className="fi-motivo-campo">
+        <TextArea autoFocus rows={8} aria-label="Motivo" value={r[campo] || ''}
+          onChange={(e) => onCambiar({ [campo]: e.target.value })} />
+        <Minimo texto={r[campo]} minimo={minimo} />
+      </div>
+      <div className="fi-motivo-acciones">
+        <Button variant="primary" disabled={faltanDe(paso, r).length > 0} onClick={onContinuar}>
+          Continuar <ArrowRight aria-hidden="true" />
+        </Button>
+        <span className="fi-atras">
+          {onAnterior && <Button icon={<ArrowLeft />} onClick={onAnterior}>Anterior</Button>}
+          {onReiniciar && <Button icon={<RotateCcw />} onClick={onReiniciar}>Empezar de nuevo</Button>}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 /** Por qué no pasó a closing: el motivo y su texto en la misma pantalla. Elegir no avanza, porque dos de
  *  los motivos piden contar cuál fue. A lo sumo dos columnas: cuatro opciones nunca quedan 3 + 1. */
 export const Motivo = ({ paso, r, onCambiar, nav }) => {

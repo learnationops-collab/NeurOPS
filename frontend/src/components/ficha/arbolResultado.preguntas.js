@@ -23,7 +23,7 @@ import {
 import { camposDelPlan, opcionesMomentum as opcionesDeMomentum } from './arbolResultado.momentum';
 export { opcionesMomentum } from './arbolResultado.momentum';
 import { PREGUNTA_TRANSFERENCIA, efectoDeTransferido, esTransferencia } from './transferencia';
-import { MINIMO_MOTIVO, preguntaDeMotivo } from '../../utils/motivoEstado';
+import { MINIMO_MOTIVO } from '../../utils/motivoEstado';
 
 // Cómo se cuenta en la revisión lo que en crudo no se lee.
 const enPlata = (v) => (v === '' || v === undefined || v === null ? null : moneda(v));
@@ -521,10 +521,9 @@ export const PREGUNTAS = [
 
   // ---------- rama no asistió ----------
   { // Marcar «No asistió» a mano pide su motivo (ADR-W066): viaja como `motivo_estado` y el backend lo deja en el hilo.
-    clave: 'noshow_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('No Show'),
-    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
+    clave: 'noshow_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'no_asistio',
   },
@@ -544,10 +543,9 @@ export const PREGUNTAS = [
 
   // ---------- rama canceló ----------
   { // Lo mismo para «Canceló» (ADR-W066).
-    clave: 'cancel_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Cancelado'),
-    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
+    clave: 'cancel_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'cancelo',
   },
@@ -567,10 +565,9 @@ export const PREGUNTAS = [
 
   // ---------- rama reagenda ----------
   { // Y para «Reagenda» (ADR-W066). Si viene de una cancelación («Reagendar ahora») ya dio su motivo arriba.
-    clave: 'reag_detalle', hito: 'resultado', tipo: 'formulario', enunciado: preguntaDeMotivo('Reagendado'),
-    ayuda: 'Queda anotado en Notas para la llamada, con tu nombre.',
+    clave: 'reag_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'reagenda',
   },

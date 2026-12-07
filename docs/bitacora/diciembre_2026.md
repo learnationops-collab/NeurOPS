@@ -451,3 +451,7 @@
 ### 06/12/2026 · Dashboard: «Por país» abre las agendas del país y el dock ya no tapa el final
 - Tocar un país en «Por país» abre sus agendas en Revisar, con el lead que agendó ([PanelPaises.jsx](../../frontend/src/pages/comercial/components/PanelPaises.jsx)); filtrar todo el tablero sigue en el filtro País de arriba.
 - El tablero embebido deja abajo el alto del dock: la última tarjeta se puede leer entera.
+
+### 07/12/2026 · Resultado: el motivo de No asistió, Canceló y Reagenda, más cómodo de escribir (ADR-W379)
+- El paso se llama «Motivo» y nada más; el texto es grande a la izquierda y los botones van en columna a la derecha ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx), [resultado.css](../../frontend/src/components/ficha/tabs/resultado.css)).
+- Igual en el reporte de triage del setter ([PantallasTriage.jsx](../../frontend/src/components/ficha/triage/PantallasTriage.jsx)).
