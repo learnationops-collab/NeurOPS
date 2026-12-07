@@ -3433,3 +3433,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la columna pasa a «Por gastar» y lista solo lo que resta (ahorros, lo que falta de anuncios, software, payroll pendiente). Debajo, «Ya gastado»: la nómina pagada antes de la foto, los gastos marcados como gastados y lo gastado de anuncios; se ve pero no resta. El KPI «Gastos» pasa a «Por gastar». El cálculo del Profit no cambia.
 - **Qué se pierde:** nada.
 - **Consecuencias:** solo frontend.
+
+## ADR-W393 · Profit híbrido: Disponible − Comprometido = Profit, barras a escala y Ejecutado aparte
+- **Fecha:** 2026-12-07 · **Subsistema:** `frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx`, `finanzasApp.css`. Reemplaza la vista de ADR-W392; el cálculo (`profitDe`) no cambia.
+- **Contexto:** Mario pasó un diseño («Híbrido A + C») porque las tres columnas con listas no dejaban leer la cuenta.
+- **Decisión:** arriba la ecuación (Disponible y Comprometido con su lápiz, Profit en rojo o verde con la cobertura). Debajo, dos barras a la misma escala con un tramo por cuenta y por gasto; el déficit va rayado en la de Disponible y el excedente en la de Comprometido; los tramos chicos y las cuentas en cero van en la línea de abajo. A la derecha, Ejecutado (lo que ya salió, con su %) y el presupuesto de publicidad (el gasto cuyo nombre dice anuncios o publicidad). Un gasto toma el color de la cuenta que nombra. La animación se repite con un botón junto a la fecha de los saldos.
+- **Qué se pierde:** el anillo de % y la barra del reparto.
+- **Consecuencias:** solo frontend.

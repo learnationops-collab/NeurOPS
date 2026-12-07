@@ -498,3 +498,6 @@
 
 ### 07/12/2026 · Profit: Por gastar y Ya gastado (ADR-W392)
 - Lo que resta y lo que ya salió en bloques separados; el Profit no cambia ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx)).
+
+### 07/12/2026 · Profit híbrido (ADR-W393)
+- Ecuación arriba, barras Disponible contra Comprometido, Ejecutado y publicidad a la derecha ([VistaProfit.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx)).

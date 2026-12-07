@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { Landmark, Plus, Receipt, SlidersHorizontal, Wallet, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Landmark, Pencil, Plus, Receipt, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
 import { Button, IconButton, Input, InputGroup, Modal, ModalHeader, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
 import { cuentasDe, gastosDe, money, profitDe, r2, sum } from './modelo';
-import { BotonAnimar, Humo, Titulo, tween, wait } from './piezas';
+import { Humo, Titulo, tween, wait } from './piezas';
 import Simulador from './Simulador';
 
 /**
@@ -21,7 +21,6 @@ const fechaFoto = (iso) => {
     return `Saldos al ${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 const coma = (x) => String(x ?? 0).replace('.', ',');
-const pct = (x, de) => (de > 0 ? `${Math.round((x / de) * 100)}%` : '—');
 
 const Lapiz = () => (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>
@@ -96,7 +95,7 @@ const EditorGastos = ({ gastos, payroll, liq, onGuardar, onCerrar }) => {
             .map((f) => ({ nombre: f.nombre.trim().slice(0, 40), monto: numero(f.monto), gastado: numero(f.gastado) })),
     });
     return (
-        <Ventana id="pfe-gastos" icono={<Receipt />} titulo="Gastos del mes" subtitulo="Lo que hay que guardar o pagar. Se resta lo que falta."
+        <Ventana id="pfe-gastos" icono={<Receipt />} titulo="Comprometido del mes" subtitulo="Lo que hay que guardar o pagar. Resta lo que falta; lo gastado pasa a Ejecutado."
             onCerrar={onCerrar} onGuardar={guardar} guardar="Guardar gastos"
             pie={<>Sobra <b className={sobra < 0 ? 'pfe-neg' : 'pfe-ok'}>{money(sobra)}</b></>}>
             <div className="pfe-lista">
@@ -126,112 +125,145 @@ const EditorGastos = ({ gastos, payroll, liq, onGuardar, onCerrar }) => {
 
 // ---------- La vista
 
-const Columna = ({ rotulo, valor, clase = '', accion, children }) => (
-    <div className={`pf-col ${clase}`}>
-        <div className="pf-cab">
-            <span className="l">{rotulo}</span>
-            {accion}
-        </div>
-        <div className="pf-n">{valor}</div>
-        {children}
+/**
+ * Profit híbrido (07/12/2026, Mario): la cuenta arriba (Disponible − Comprometido = Profit, con la
+ * cobertura), debajo las dos barras a la misma escala (el déficit rayado en la de Disponible, el
+ * excedente en la de Comprometido) y a la derecha lo Ejecutado y el presupuesto de publicidad.
+ * Comprometido es lo que falta de cada gasto; Ejecutado, lo que ya salió y no resta.
+ */
+const esAnuncios = (n) => /anunc|public/i.test(n);
+const colorDe = (nombre, cuentas, propio) => {
+    if (esAnuncios(nombre)) return 'var(--pub)';
+    if (/payroll|n[oó]mina/i.test(nombre)) return 'var(--blue)';
+    if (/software/i.test(nombre)) return 'var(--sec)';
+    if (/mario/i.test(nombre)) return 'var(--ok)';
+    const c = cuentas.find((x) => new RegExp(`\\b${x.nombre}\\b`, 'i').test(nombre));
+    return c ? c.color : propio;
+};
+const money0 = (n) => money(n, 0);
+const ETIQUETA = 0.09; // un tramo más angosto que esto no lleva texto: va en la línea de abajo
+
+const Editar = ({ que, onEditar }) => (
+    <button type="button" className="pfh-ed" aria-label={`Editar ${que}`} title={`Editar ${que}`} onClick={onEditar}><Pencil /></button>
+);
+
+const Barra = ({ items, escala, hueco, w }) => (
+    <div className="pfh-bar">
+        {items.filter((x) => x.v > 0).map((x, i) => (
+            <div key={x.n} className="pfh-sg" title={`${x.n} ${money(x.v)}`}
+                style={{ width: `${(x.v / escala) * 100 * w}%`, '--c': x.c, '--d': `${i * 60}ms` }}>
+                {x.v / escala > ETIQUETA && <><small>{x.n}</small><strong>{money0(x.v)}</strong></>}
+            </div>
+        ))}
+        {hueco && <div className={`pfh-sg ${hueco.clase}`} title={hueco.t} style={{ width: `${(hueco.v / escala) * 100 * w}%` }} />}
     </div>
 );
 
-const Profit = ({ app, onEditar }) => {
-    const [w, setW] = useState(1);
+const Profit = ({ app, onEditar, vuelta }) => {
+    const [w, setW] = useState(0);
     const presupuesto = app.anuncios?.budget || 0;
     const gastadoAnuncios = app.anuncios?.spent;
-    const { liq, res, pro, gastos, mb } = profitDe({ personas: app.personas || [], foto: app.foto, presupuesto, gastadoAnuncios });
-    const cuentas = cuentasDe(app.foto);
-    const maxCuenta = Math.max(...cuentas.map((c) => c.monto), 0) || 1;
-    const base = Math.max(liq, gastos) || 1;
-    const reparto = [...res.map((r) => ({ n: r[0], v: r[1], c: r[2] })), { n: 'Profit', v: Math.max(0, pro), c: 'var(--ok)' }].filter((x) => x.v > 0);
+    useEffect(() => {
+        let vivo = true;
+        (async () => { setW(0); await wait(200); if (vivo) await tween(1400, (x) => vivo && setW(x)); })();
+        return () => { vivo = false; };
+    }, [vuelta]);
 
-    const animar = async () => {
-        setW(0);
-        await wait(250);
-        await tween(1500, setW);
-    };
-    const editar = (que) => app.editable && (
-        <button type="button" className="salb pf-ed" title={`Editar ${que}`} onClick={() => onEditar(que)}><Lapiz />Editar</button>
-    );
-
-    return (
-        <section className="liq aura pf">
-            <Humo />
-            <div className="head" style={{ margin: 0 }}>
-                <div><div className="eyebrow">Liquidez</div><h2>Lo que queda libre</h2></div>
-                <div className="lqb"><BotonAnimar onAnimar={animar} auto={!!app.foto} /></div>
-            </div>
-            {!app.foto ? (
+    if (!app.foto) {
+        return (
+            <section className="card pf">
                 <div className="vacio">
                     {app.editable ? <>Cargá los saldos de las cuentas antes de pagar el payroll. <button type="button" className="salb" onClick={() => onEditar('saldos')}><Lapiz />Cargar saldos</button></>
                         : 'Elegí un mes para ver la liquidez.'}
                 </div>
-            ) : (
-                <>
-                    <div className="pf-grid">
-                        <Columna rotulo="Profit" clase="pf-pro" valor={<span className={pro < 0 ? 'neg' : 'ok'}>{money(pro * w)}</span>}>
-                            <div className="pf-anillo" style={{ '--p': `${Math.max(0, Math.min(100, liq ? (pro / liq) * 100 : 0)) * w}%` }}>
-                                <span><b>{pct(Math.max(0, pro), liq)}</b>de lo disponible</span>
-                            </div>
-                            <div className="pf-kpis">
-                                <span><i>Disponible</i><b>{money(liq)}</b></span>
-                                <span><i>Por gastar</i><b>−{money(gastos)}</b></span>
-                            </div>
-                        </Columna>
-                        <Columna rotulo="Disponible" valor={money(liq * w)} accion={editar('saldos')}>
-                            <ul className="pf-lista">
-                                {cuentas.map((c) => (
-                                    <li key={c.clave} style={{ '--c': c.color }}>
-                                        <span className="pf-nom">{c.nombre}</span>
-                                        <span className="pf-bar"><i style={{ width: `${(c.monto / maxCuenta) * 100 * w}%` }} /></span>
-                                        <b>{money(c.monto)}</b>
-                                        <small>{pct(c.monto, liq)}</small>
-                                    </li>
-                                ))}
-                            </ul>
-                        </Columna>
-                        {/* «Por gastar» y «Ya gastado» (07/12/2026, Mario): resta solo lo que falta; lo que ya
-                            salió (la nómina pagada, un pago ya hecho, lo gastado en anuncios) se ve aparte. */}
-                        <Columna rotulo="Por gastar" valor={<span className="pf-gas">−{money(gastos * w)}</span>} accion={editar('gastos')}>
-                            <ul className="pf-lista">
-                                {res.filter((r) => r[1] > 0).map(([n, x, c, ps, meta]) => (
-                                    <li key={n} style={{ '--c': c }}>
-                                        <span className="pf-nom" title={n}>{n}</span>
-                                        <span className="pf-bar">
-                                            {ps.filter((q) => n === 'Payroll' || q[1] !== 'sp').map(([y, k, t], j) => <i key={j} className={k} title={t} style={{ width: `${mb ? (y / mb) * 100 * w : 0}%` }} />)}
-                                        </span>
-                                        <b>{money(x)}</b>
-                                        <small>{n === 'Payroll' ? `${meta.personas} ${meta.personas === 1 ? 'persona' : 'personas'}`
-                                            : meta.ya > 0 ? `falta de ${money(meta.total, 0)}` : pct(x, liq)}</small>
-                                    </li>
-                                ))}
-                                {!res.some((r) => r[1] > 0) && <li className="pf-nada">Nada por gastar</li>}
-                            </ul>
-                            {res.some((r) => r[4].ya > 0) && (
-                                <div className="pf-ya">
-                                    <span className="pf-ya-t">Ya gastado <b>{money(sum(res, (r) => r[4].ya))}</b></span>
-                                    <ul>
-                                        {res.filter((r) => r[4].ya > 0).map(([n, , c, , meta]) => (
-                                            <li key={n} style={{ '--c': c }}><span>{n}</span><b>{money(meta.ya)}</b></li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </Columna>
+            </section>
+        );
+    }
+
+    const { liq, res, pro, gastos } = profitDe({ personas: app.personas || [], foto: app.foto, presupuesto, gastadoAnuncios });
+    const cuentas = cuentasDe(app.foto);
+    const disp = cuentas.map((c) => ({ n: c.nombre, v: c.monto, c: c.color }));
+    const comp = res.filter((r) => r[1] > 0).map((r) => ({ n: r[0], v: r[1], c: colorDe(r[0], cuentas, r[2]) }));
+    const ejec = res.filter((r) => r[4].ya > 0).map((r) => ({ n: r[0], v: r[4].ya, c: colorDe(r[0], cuentas, r[2]) }));
+    const totEjec = sum(ejec, (x) => x.v);
+    const ads = res.find((r) => esAnuncios(r[0]));
+    const neg = pro < 0;
+    const escala = Math.max(liq, gastos) || 1;
+    const cobertura = gastos ? (liq / gastos) * 100 : 100;
+    const chicos = (l) => l.filter((x) => x.v > 0 && x.v / escala <= ETIQUETA);
+    const ceros = disp.filter((x) => !x.v);
+    const editar = (que, clave) => app.editable && <Editar que={que} onEditar={() => onEditar(clave)} />;
+
+    return (
+        <div className="pfh">
+            <div className="pfh-col">
+                <section className="pfh-pn pfh-eq aura">
+                    <Humo tam="mid" />
+                    <div className="pfh-k">
+                        <div className="pfh-kh"><span className="eb">Disponible</span>{editar('disponible', 'saldos')}</div>
+                        <b>{money(liq * w)}</b>
                     </div>
-                    <div className="pf-reparto">
-                        <div className="pf-rbar">
-                            {reparto.map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ width: `${(x.v / base) * 100 * w}%`, background: x.c }} />)}
-                        </div>
-                        <div className="pf-rley">
-                            {reparto.map((x) => <span key={x.n} style={{ '--c': x.c }}>{x.n}<b>{pct(x.v, liq)}</b></span>)}
+                    <span className="pfh-op" aria-hidden="true">−</span>
+                    <div className="pfh-k gold">
+                        <div className="pfh-kh"><span className="eb">Comprometido</span>{editar('comprometido', 'gastos')}</div>
+                        <b>{money(gastos * w)}</b>
+                    </div>
+                    <span className="pfh-op" aria-hidden="true">=</span>
+                    <div className={`pfh-res ${neg ? 'neg' : 'pos'}`}>
+                        <div><span className="eb">Profit</span><b>{money(pro * w)}</b></div>
+                        <div className="pfh-cov"><b>{`${(Math.min(cobertura, 999) * w).toLocaleString('es-AR', { maximumFractionDigits: 1 })}%`}</b><span>cobertura</span></div>
+                    </div>
+                </section>
+
+                <section className="pfh-pn pfh-bars">
+                    <div className="pfh-bh"><span className="eb">Disponible vs. comprometido</span><span>Escala {money0(escala)}</span></div>
+                    <div className="pfh-fila">
+                        <span className="pfh-rl">Disponible</span>
+                        <Barra items={disp} escala={escala} w={w} hueco={neg ? { clase: 'deficit', v: -pro, t: `Déficit ${money(-pro)}` } : null} />
+                        <div className="pfh-meta">
+                            <span>{[...ceros, ...chicos(disp)].map((x) => `${x.n} ${money(x.v)}`).join(' · ')}</span>
+                            {neg && <span className="neg">Déficit {money(-pro)}</span>}
                         </div>
                     </div>
-                </>
-            )}
-        </section>
+                    <div className="pfh-fila">
+                        <span className="pfh-rl">Comprometido</span>
+                        <Barra items={comp} escala={escala} w={w} hueco={!neg && pro > 0 ? { clase: 'excedente', v: pro, t: `Excedente ${money(pro)}` } : null} />
+                        <div className="pfh-meta">
+                            {!neg && pro > 0 ? <span className="pos">Excedente {money(pro)}</span> : <span />}
+                            <span>{chicos(comp).map((x) => `${x.n} ${money0(x.v)}`).join(' · ')}</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div className="pfh-col">
+                <section className="pfh-pn pfh-ej">
+                    <div><span className="eb">Ejecutado</span><b className="pfh-tot">{money(totEjec * w)}</b></div>
+                    <div className="pfh-stack">
+                        {ejec.map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ width: `${totEjec ? (x.v / totEjec) * 100 * w : 0}%`, '--c': x.c }} />)}
+                    </div>
+                    <ul className="pfh-li">
+                        {ejec.map((x) => (
+                            <li key={x.n} style={{ '--c': x.c }}>
+                                <span>{x.n}</span><b>{money(x.v)}</b><em>{totEjec ? Math.round((x.v / totEjec) * 100) : 0}%</em>
+                            </li>
+                        ))}
+                        {!ejec.length && <li className="pfh-nada">Nada ejecutado todavía</li>}
+                    </ul>
+                </section>
+                {ads && ads[4].total > 0 && (
+                    <section className="pfh-pn pfh-ads">
+                        <span className="eb">Presupuesto publicitario</span>
+                        <div className="pfh-adv">
+                            <span><b>{money0(ads[4].ya)}</b> / {money0(ads[4].total)}</span>
+                            <b className="pfh-pct">{Math.round((ads[4].ya / ads[4].total) * 100)}%</b>
+                        </div>
+                        <div className="pfh-track"><i style={{ width: `${Math.min(100, (ads[4].ya / ads[4].total) * 100) * w}%` }} /></div>
+                        <span className="pfh-nota">Saldo {money0(ads[1])}</span>
+                    </section>
+                )}
+            </div>
+        </div>
     );
 };
 
@@ -248,6 +280,7 @@ const leerPestana = () => {
 const VistaProfit = ({ app, mes }) => {
     const [editando, setEditando] = useState(null);
     const [pestana, setPestana] = useState(leerPestana);
+    const [vuelta, setVuelta] = useState(0);
     const elegir = (p) => {
         setPestana(p);
         try { localStorage.setItem(PESTANA_GUARDADA, p); } catch { /* sin almacenamiento */ }
@@ -261,11 +294,15 @@ const VistaProfit = ({ app, mes }) => {
             <Titulo num="03" texto="Profit" chip={(
                 <>
                     <span className="vchip">{fechaFoto(app.foto?.taken_at)}</span>
+                    {pestana === 'profit' && app.foto && (
+                        <button type="button" className="pfh-re" aria-label="Ver la animación de nuevo" title="Ver de nuevo"
+                            onClick={() => setVuelta((v) => v + 1)}><RotateCcw /></button>
+                    )}
                     <Segmented className="fz-tabs" label="Vistas de Profit" value={pestana} options={PESTANAS} onChange={elegir} />
                 </>
             )} />
             {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
-                : pestana === 'simulador' ? <Simulador app={app} mes={mes} /> : <Profit app={app} onEditar={setEditando} />}
+                : pestana === 'simulador' ? <Simulador app={app} mes={mes} /> : <Profit app={app} onEditar={setEditando} vuelta={vuelta} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
             {editando === 'gastos' && datos && (
                 <EditorGastos gastos={gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent)} payroll={datos.res[0][1]} liq={datos.liq}
