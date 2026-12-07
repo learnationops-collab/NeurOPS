@@ -539,3 +539,6 @@
 ### 07/12/2026 · Thalamus no da un horario ocupado por una 2ª llamada (ADR-W405)
 - Una agenda sin evento propio en Google bloquea siempre su horario ([servicio.py](../../app/agendas_v2/servicio.py)). Caso: Mario, 08/12, 2ª llamada a las 00:00 UTC y un lead del workshop a las 00:30.
 - Seguimientos automáticos del embudo Conversión prendidos (invitación al workshop del sábado 12/12).
+
+### 07/12/2026 · Notas de Meet: se guardan las notas completas, no las «Notas rápidas»
+- Desde diciembre Gemini arranca el Doc con la pestaña «Notas rápidas» (los próximos pasos y poco más); el pie de esa pestaña cortaba el Doc y se perdían Resumen, Decisiones y Detalles. Ahora, si el Doc arranca así, se guarda la pestaña de las notas completas ([parseo.py](../../app/services/notas_meet/parseo.py)); la transcripción sigue afuera. Se volvieron a bajar las notas que habían entrado cortas.

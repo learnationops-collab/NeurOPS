@@ -26,6 +26,9 @@ _EMAIL = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}')
 _GRABACION = re.compile(r'\[(?:Grabación|Recording)\]\((https://drive\.google\.com/[^)\s]+)\)')
 _SECCION = re.compile(r'^#{1,6}\s*\**\s*(.+?)\s*\**\s*$', re.M)
 _PIE = re.compile(r'\n\s*\*?(?:Revisa las notas de Gemini|You should review Gemini)', re.I)
+# Desde dic 2026 el Doc arranca con la pestaña «Notas rápidas» (corta, termina en «Ver las notas completas»); las
+# notas completas (Resumen, Decisiones, Próximos pasos, Detalles) son la pestaña siguiente.
+_RAPIDAS = re.compile(r'Notas rápidas|Quick notes|Ver las notas completas|See full notes', re.I)
 _TITULOS_RESUMEN = ('resumen', 'summary')
 
 
@@ -116,5 +119,9 @@ def resumen(texto):
 
 
 def contenido(texto):
-    """El Doc sin el pie de Google (la encuesta y el aviso de revisar las notas)."""
-    return _PIE.split(texto or '', maxsplit=1)[0].strip()
+    """Las notas del Doc sin el pie de Google (la encuesta y el aviso de revisar las notas) ni la transcripción.
+    Si arranca con «Notas rápidas», las completas: la pestaña siguiente."""
+    partes = _PIE.split(texto or '', maxsplit=2)
+    if len(partes) > 2 and _RAPIDAS.search(partes[0]):
+        return partes[1].split('\n', 1)[-1].strip()  # sin el resto de la línea del pie
+    return partes[0].strip()
