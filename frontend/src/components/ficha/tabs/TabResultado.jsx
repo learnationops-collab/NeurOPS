@@ -28,6 +28,7 @@ import { moneda } from '../acciones/planCuotas';
 import GrabacionFathom from './GrabacionFathom';
 import PasarARecuperacion from './PasarARecuperacion';
 import PasoSeguimiento from './PasoSeguimiento';
+import PasoMotivo from './PasoMotivo';
 import TabConfirmacion from './TabConfirmacion';
 import ProcesoLlamada from '../proceso/ProcesoLlamada';
 import ConfirmarDatos, { confirmables } from './ConfirmarDatos';
@@ -620,8 +621,10 @@ function Pregunta({
   }
   if (pregunta.motivo) {
     return (
-      <PasoMotivo pregunta={pregunta} respuestas={respuestas} onCambiar={onCambiar} puede={puede}
-        avanzar={avanzar} onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
+      <PasoMotivo valor={respuestas[pregunta.campos[0].campo]} minimo={pregunta.campos[0].minimoTexto}
+        etiqueta={pregunta.campos[0].label} placeholder={pregunta.campos[0].placeholder}
+        onCambiar={(v) => onCambiar({ [pregunta.campos[0].campo]: v })} puede={puede} onContinuar={avanzar}
+        onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
     );
   }
   // Lo que ya cuenta su propio campo (el mínimo de un texto, con su barrita) no se repite abajo.
@@ -716,28 +719,6 @@ function Pregunta({
         </motion.button>
       </div>
     </>
-  );
-}
-
-// El motivo de No asistió / Canceló / Reagenda (Mario, 07/12/2026): «Motivo» y nada más, el texto
-// grande a la izquierda y los botones en columna a la derecha. La barrita del mínimo ya dice lo que falta.
-function PasoMotivo({ pregunta, respuestas, onCambiar, puede, avanzar, onAnterior, onReiniciar, reducido }) {
-  return (
-    <div className="fi-motivo">
-      <h3 className="ln-t-h3">{pregunta.enunciado}</h3>
-      <div className="fi-motivo-campo">
-        {pregunta.campos.map((campo) => (
-          <CampoArbol key={campo.campo} campo={campo} respuestas={respuestas} onCambio={onCambiar} autoFocus />
-        ))}
-      </div>
-      <div className="fi-motivo-acciones">
-        <motion.button type="button" className="btn btn--cta" disabled={!puede}
-          whileTap={reducido || !puede ? undefined : { scale: 0.97 }} onClick={avanzar}>
-          Continuar <ArrowRight />
-        </motion.button>
-        <BotonesAtras onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
-      </div>
-    </div>
   );
 }
 

@@ -1,0 +1,45 @@
+/* ---------- Motivo (No asistió · Canceló · Reagenda) · ADR-W379 ----------
+   «Motivo» arriba; el texto se lleva tres cuartos del ancho y los botones van juntos al costado,
+   apoyados abajo, a la altura donde termina el texto. La barrita es el borde de abajo del campo. */
+.dc-shell .fi-mot{display:grid;grid-template-columns:minmax(0,3fr) minmax(208px,1fr);
+  grid-template-areas:"tit tit" "campo acc";column-gap:var(--s5);row-gap:var(--s3);align-items:stretch}
+.dc-shell .fi-mot-tit{grid-area:tit;margin:0;cursor:text;color:var(--text-primary)}
+
+.dc-shell .ln-field.fi-mot-campo{grid-area:campo;position:relative;display:block;height:auto;min-width:0;
+  padding:var(--s4) var(--s5) calc(var(--s5) + 14px);overflow:hidden;
+  transition:border-color .2s ease,box-shadow .25s ease}
+.dc-shell .fi-mot .ln-field.fi-mot-campo textarea{display:block;width:100%;min-height:136px;resize:vertical;
+  font-size:15px;line-height:1.6;caret-color:var(--brand-secondary);background:none;border:0;outline:none}
+.dc-shell .fi-mot .ln-field.fi-mot-campo textarea::placeholder{color:var(--text-muted);opacity:.7}
+.dc-shell .fi-mot .ln-field.fi-mot-campo textarea::selection{background:color-mix(in srgb,var(--brand-secondary) 35%,transparent)}
+.dc-shell .fi-mot-riel{position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:color-mix(in srgb,var(--text-muted) 14%,transparent)}
+.dc-shell .fi-mot-riel i{display:block;height:100%;transform-origin:left center;
+  background:linear-gradient(90deg,var(--brand-secondary),color-mix(in srgb,var(--brand-secondary) 60%,#7d8bff));
+  transition:background .4s ease}
+.dc-shell .fi-mot-riel--listo i{background:var(--success)}
+
+.dc-shell .fi-mot-acciones{grid-area:acc;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s2);min-width:0}
+.dc-shell .fi-mot-cuenta{position:absolute;right:var(--s4);bottom:12px;display:inline-flex;align-items:center;gap:4px;pointer-events:none;
+  font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:var(--text-muted);
+  transition:color .3s ease}
+.dc-shell .fi-mot-cuenta svg{width:13px;height:13px}
+.dc-shell .fi-mot-cuenta--listo{color:var(--success)}
+.dc-shell .fi-mot-acciones .btn{width:100%;justify-content:center;white-space:nowrap}
+.dc-shell .fi-mot-seguir svg{transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.dc-shell .fi-mot-seguir--on:hover svg{transform:translateX(3px)}
+.dc-shell .fi-mot-seguir--on{animation:fi-mot-enciende .6s cubic-bezier(.16,1,.3,1)}
+.dc-shell .fi-mot-atras{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2)}
+.dc-shell .fi-mot-atras .btn.fi-mot-ico{width:auto;aspect-ratio:1;padding:0}
+.dc-shell .fi-mot-atras .btn:only-child{grid-column:1/-1}
+@keyframes fi-mot-enciende{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand-secondary) 55%,transparent)}
+  100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--brand-secondary) 0%,transparent)}
+}
+
+@media (max-width:760px){
+  .dc-shell .fi-mot{grid-template-columns:minmax(0,1fr);grid-template-areas:"tit" "campo" "acc"}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .fi-mot-seguir--on{animation:none}
+}

@@ -3337,3 +3337,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el paso se titula «Motivo», sin ayuda ni rótulo. A la izquierda, el cuadro de texto de ocho renglones; a la derecha, los botones en columna («Continuar» arriba, «Anterior» y «Empezar de nuevo» debajo). En pantallas angostas va todo en una columna. Lo mismo en el reporte del setter.
 - **Qué se pierde:** el aviso de que el motivo queda en Notas con el nombre de quien lo escribe (sigue pasando, ya no se dice).
 - **Consecuencias:** solo frontend; el campo, el mínimo de 10 caracteres y lo que se guarda no cambian. Los modales que piden motivo en otros lados siguen con su pregunta.
+
+## ADR-W380 · El paso «Motivo», rehecho: texto a tres cuartos y botones juntos al costado
+- **Fecha:** 2026-12-07 · **Subsistema:** Resultado de la ficha y reporte de triage (`tabs/PasoMotivo.jsx`, `tabs/pasoMotivo.css`, `TabResultado.jsx`, `triage/PantallasTriage.jsx`). Corrige ADR-W379.
+- **Contexto:** la primera versión chocó con una clase que ya existía (`.fi-motivo`, la del motivo de un fallo de Fathom, en flex y rojo): «Motivo» quedó al costado y en rojo, el texto angosto y los botones en una columna larga con mucho hueco.
+- **Decisión:** un componente propio (`PasoMotivo`, clases `.fi-mot-*`) para el closer y el setter. «Motivo» arriba; el texto ocupa tres cuartos del ancho y es más bajo (5 renglones); los botones van juntos al costado, apoyados abajo: «Continuar» grande y, debajo, «Anterior» con «Empezar de nuevo» como ícono. La barrita del mínimo es el borde de abajo del campo y la cuenta («4/10» → «Listo») va dentro, abajo a la derecha. Entrada en cascada con desenfoque, la barrita se llena con resorte, «Continuar» se enciende con un pulso al alcanzar el mínimo, y ⌘/Ctrl + Enter continúa. Cada motivo tiene su ejemplo en el placeholder.
+- **Qué se pierde:** «Empezar de nuevo» ya no se lee como texto: es un ícono con su nombre al pasar el mouse.
+- **Consecuencias:** solo frontend; el campo, el mínimo y lo que se guarda no cambian. En pantallas angostas va todo en una columna.

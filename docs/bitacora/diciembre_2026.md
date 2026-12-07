@@ -455,3 +455,7 @@
 ### 07/12/2026 · Resultado: el motivo de No asistió, Canceló y Reagenda, más cómodo de escribir (ADR-W379)
 - El paso se llama «Motivo» y nada más; el texto es grande a la izquierda y los botones van en columna a la derecha ([TabResultado.jsx](../../frontend/src/components/ficha/tabs/TabResultado.jsx), [resultado.css](../../frontend/src/components/ficha/tabs/resultado.css)).
 - Igual en el reporte de triage del setter ([PantallasTriage.jsx](../../frontend/src/components/ficha/triage/PantallasTriage.jsx)).
+
+### 07/12/2026 · «Motivo» rehecho: texto ancho y botones juntos (ADR-W380)
+- «Motivo» arriba, el texto a tres cuartos del ancho y los botones agrupados al costado; la barrita y la cuenta van dentro del campo ([PasoMotivo.jsx](../../frontend/src/components/ficha/tabs/PasoMotivo.jsx)).
+- Arregla el choque con la clase `.fi-motivo` que dejaba el título al costado y en rojo.

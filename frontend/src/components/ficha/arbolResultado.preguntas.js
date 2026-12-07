@@ -523,7 +523,8 @@ export const PREGUNTAS = [
   { // Marcar «No asistió» a mano pide su motivo (ADR-W066): viaja como `motivo_estado` y el backend lo deja en el hilo.
     clave: 'noshow_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
+      campo: 'motivo_noshow', label: 'Por qué no asistió', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      placeholder: 'Qué pasó y si respondió después.',
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'no_asistio',
   },
@@ -545,7 +546,8 @@ export const PREGUNTAS = [
   { // Lo mismo para «Canceló» (ADR-W066).
     clave: 'cancel_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
+      campo: 'motivo_cancelo', label: 'Por qué se canceló', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      placeholder: 'Qué dijo al cancelar.',
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'cancelo',
   },
@@ -567,7 +569,8 @@ export const PREGUNTAS = [
   { // Y para «Reagenda» (ADR-W066). Si viene de una cancelación («Reagendar ahora») ya dio su motivo arriba.
     clave: 'reag_detalle', hito: 'resultado', tipo: 'formulario', enunciado: 'Motivo', motivo: true,
     campos: [{
-      campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO, sinRotulo: true, filas: 8,
+      campo: 'motivo_reagenda', label: 'Por qué se reagenda', tipo: 'parrafo', requerido: true, minimoTexto: MINIMO_MOTIVO,
+      placeholder: 'Qué dijo y por qué no pudo.',
     }],
     cuando: (r, c) => enLlamada(r, c) && r.res === 'reagenda',
   },

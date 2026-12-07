@@ -12,6 +12,7 @@ import api from '../../../services/api';
 import { browserTimezone } from '../../../utils/datetime';
 import { zonedToUtc } from '../../../pages/agendas_v2/core/tiempo';
 import { MINIMO_MOTIVO } from '../../../utils/motivoEstado';
+import PasoMotivo from '../tabs/PasoMotivo';
 import { MOTIVOS, motivoDe } from '../../../utils/motivosTriage';
 import { MINIMO_NOTA, esTransferencia, faltan as faltanDe } from './recorrido';
 
@@ -110,30 +111,12 @@ export const Nota = ({ paso, r, campo, texto, ayuda, placeholder, minimo = MINIM
   </Campos>
 );
 
-/** El motivo de No asistió / Canceló / Reagenda, como en el reporte del closer (`.fi-motivo`): «Motivo», el
- *  texto grande a la izquierda y los botones en columna a la derecha, «Continuar» arriba. */
-export const NotaMotivo = ({ paso, r, campo, minimo, onCambiar, nav }) => {
-  const { onAnterior, onReiniciar, onContinuar } = nav;
-  return (
-    <div className="fi-motivo">
-      <h3 className="ln-t-h3">Motivo</h3>
-      <div className="fi-motivo-campo">
-        <TextArea autoFocus rows={8} aria-label="Motivo" value={r[campo] || ''}
-          onChange={(e) => onCambiar({ [campo]: e.target.value })} />
-        <Minimo texto={r[campo]} minimo={minimo} />
-      </div>
-      <div className="fi-motivo-acciones">
-        <Button variant="primary" disabled={faltanDe(paso, r).length > 0} onClick={onContinuar}>
-          Continuar <ArrowRight aria-hidden="true" />
-        </Button>
-        <span className="fi-atras">
-          {onAnterior && <Button icon={<ArrowLeft />} onClick={onAnterior}>Anterior</Button>}
-          {onReiniciar && <Button icon={<RotateCcw />} onClick={onReiniciar}>Empezar de nuevo</Button>}
-        </span>
-      </div>
-    </div>
-  );
-};
+/** El motivo de No asistió / Canceló / Reagenda: la misma pantalla que en el reporte del closer. */
+export const NotaMotivo = ({ paso, r, campo, minimo, onCambiar, nav }) => (
+  <PasoMotivo valor={r[campo]} minimo={minimo} onCambiar={(v) => onCambiar({ [campo]: v })}
+    puede={faltanDe(paso, r).length === 0} onContinuar={nav.onContinuar}
+    onAnterior={nav.onAnterior} onReiniciar={nav.onReiniciar} placeholder="Qué dijo y qué quedaron en hacer." />
+);
 
 /** Por qué no pasó a closing: el motivo y su texto en la misma pantalla. Elegir no avanza, porque dos de
  *  los motivos piden contar cuál fue. A lo sumo dos columnas: cuatro opciones nunca quedan 3 + 1. */

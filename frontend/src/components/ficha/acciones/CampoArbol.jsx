@@ -298,14 +298,12 @@ export default function CampoArbol({
   if (campo.tipo === 'parrafo') {
     return (
       <div className="ln-field-wrap">
-        {!campo.sinRotulo && <Rotulo id={idRotulo}>{campo.label}</Rotulo>}
+        <Rotulo id={idRotulo}>{campo.label}</Rotulo>
         <span className="ln-field" style={{ height: 'auto', padding: 'var(--space-3) var(--space-4)' }}>
           <textarea
-            rows={campo.filas || 3}
+            rows={3}
             value={valor || ''}
-            autoFocus={autoFocus}
-            aria-labelledby={campo.sinRotulo ? undefined : idRotulo}
-            aria-label={campo.sinRotulo ? campo.label : undefined}
+            aria-labelledby={idRotulo}
             placeholder={campo.placeholder}
             onChange={(e) => set(e.target.value)}
             style={{ resize: 'vertical' }}
