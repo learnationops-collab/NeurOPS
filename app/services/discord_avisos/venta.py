@@ -105,11 +105,12 @@ def armar(pago, convirtio_sena=False):
 
 
 def canales(pago):
-    """#wins, siempre; #onboardings, solo si entra un alumno nuevo (pago completo, primer pago o seña), como hacía n8n."""
+    """#wins y #📋-reportes (Mario, 07/12/2026: todos los reportes de venta ahí), siempre; #onboardings, solo si entra
+    un alumno nuevo (pago completo, primer pago o seña), como hacía n8n."""
     from app.services.sheets_service import SheetsService
 
     _, tipo = SheetsService.parse_tipo_pago(pago.tipo_pago)
-    return ['wins', 'onboarding'] if tipo in ALUMNO_NUEVO else ['wins']
+    return ['wins', 'reportes', 'onboarding'] if tipo in ALUMNO_NUEVO else ['wins', 'reportes']
 
 
 def avisar_pago(pago_id, convirtio_sena=False):
@@ -128,6 +129,8 @@ def avisar_pago(pago_id, convirtio_sena=False):
                     for canal in canales(pago):
                         # #onboardings lleva lo educativo, no la plata (onboarding.py, ADR-W195).
                         aviso = onboarding.armar(pago) if canal == 'onboarding' else armar(pago, convirtio_sena)
+                        if canal == 'reportes':
+                            aviso.encabezado = '📋 Reporte de llamada'
                         avisar(canal, aviso, etiqueta='VENTA', en_hilo=False)
             except Exception as e:  # noqa: BLE001
                 app.logger.error(f'[VENTA] No se pudo avisar el pago #{pago_id} a Discord: {e}')

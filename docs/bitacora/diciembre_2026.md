@@ -548,3 +548,6 @@
 
 ### 07/12/2026 · Reporte de llamada con etiquetas, segmento y n.º de llamada (ADR-W407)
 - Etiqueta closer y setter; casillas de 1ª/2ª llamada y tipo de lead; la 2ª llamada hereda el setter.
+
+### 07/12/2026 · #📋-reportes: texto corto y ventas (ADR-W408)
+- «📋 Reporte de llamada · @closer @setter»; las ventas de #wins también van a #📋-reportes.

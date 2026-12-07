@@ -3542,3 +3542,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_llamada.py`, `agenda_v2.html`, `CloserService.process_agenda` («2da call»). Sigue a ADR-W406.
 - **Decisión:** el mensaje etiqueta al closer y al setter y dice 1ª o 2ª llamada, el segmento y el seguimiento. La tarjeta suma dos casillas: la llamada (1ª/2ª con día y hora) y el tipo de lead (segmento, del payload o de la agenda). La 2ª llamada nueva hereda el setter de la primera; para las que ya existen, el reporte lo busca en la agenda anterior del lead.
 - **Qué se pierde:** nada.
+
+## ADR-W408 · #📋-reportes: el texto solo etiqueta, y las ventas también llegan ahí
+- **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_llamada.py`, `tarjeta.Aviso.encabezado`, `venta.canales`.
+- **Decisión:** el mensaje de cada reporte es «📋 Reporte de llamada · @closer @setter»; todo lo demás va en la tarjeta. Cada pago que llega a #wins llega también a #📋-reportes, con la misma tarjeta y ese texto.
+- **Qué se pierde:** el nombre, la llamada, el segmento y el seguimiento en el texto (siguen en la tarjeta).

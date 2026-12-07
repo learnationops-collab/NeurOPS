@@ -179,6 +179,11 @@ def datos_del_reporte(appt, datos, usuario):
     }
 
 
+def encabezado(ids):
+    """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @closer @setter»; todo lo demás va en la tarjeta."""
+    return '📋 Reporte de llamada' + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
+
+
 def avisar(appt, datos, usuario):
     """Manda el reporte a #📋-reportes. Nunca lanza."""
     try:
@@ -187,13 +192,8 @@ def avisar(appt, datos, usuario):
         from app.services.report_image_service import ReportImageService
 
         d = datos_del_reporte(appt, datos or {}, usuario)
-        partes = [f"📋 **Reporte de llamada · {d['titulo']}**", d['lead']['nombre'], d['numero']]
-        if d['segmento']:
-            partes.append(f"Segmento {d['segmento']['letra']}")
-        if d['prox']:
-            partes.append(f"{d['prox']['rotulo']}: {d['prox']['dia']} {d['prox']['hora']}")
         ids = list(dict.fromkeys(d['menciones']))
-        texto = ' '.join(f'<@{i}>' for i in ids) + (' ' if ids else '') + ' · '.join(partes)
+        texto = encabezado(ids)
         cuerpo = {'content': texto, 'allowed_mentions': {'users': ids}}
         return envio.despachar('reportes', cuerpo, lambda: ReportImageService.generate_agenda_v2_card(d),
                                embed=embed_de_texto(d), color=d['color'], archivo='reporte.png', etiqueta='REPORTE')

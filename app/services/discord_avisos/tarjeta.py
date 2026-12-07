@@ -37,8 +37,13 @@ class Aviso:
     pie: str = ''
     menciones: list = field(default_factory=list)  # IDs de Discord
     texto_extra: str = ''  # va debajo, en el texto (una nota larga que no entra en la imagen)
+    encabezado: str = ''  # si está, es todo el texto con las etiquetas detrás (la venta en #📋-reportes)
 
     def cuerpo(self):
+        if self.encabezado:
+            ids = list(dict.fromkeys(i for i in self.menciones if i))
+            texto = self.encabezado + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
+            return {'content': corto(texto, 1990), 'allowed_mentions': {'users': ids}}
         partes = [f'{self.emoji} **{self.titulo}**', self.nombre, self.telefono]
         texto = ' · '.join(p for p in partes if p)
         ids = list(dict.fromkeys(i for i in self.menciones if i))
