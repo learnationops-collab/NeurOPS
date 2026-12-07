@@ -84,7 +84,8 @@ const claseDeMarca = (m) => ['dock-marca', m.tipo && `dock-marca--${m.tipo}`, m.
     .filter(Boolean).join(' ');
 
 const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: elegirPropia, ariaLabel, antes = null, despues = null,
-    siempreNombres = false }) => {
+    // Desde el 07/12/2026 todos los docks muestran todos los nombres (Mario): solo el de la activa no se entendía.
+    siempreNombres = true }) => {
     const auth = useAuth();
     const usuario = auth?.user;
     // Chats (ADR-W373): el chat del equipo es una sección más de todos los docks. Lo dibuja HostVentanas (no la pantalla),

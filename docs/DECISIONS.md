@@ -3404,3 +3404,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** una píldora en la barra, antes del país: cinco puntos con la letra y su color (A, B, C, D, «–» sin segmento). Sin filtro se ven todos a media luz; el elegido se llena de color con un rebote y una onda, los demás se apagan; una X aparece para quitar el filtro. El nombre de cada punto va al pasar el mouse.
 - **Qué se pierde:** el rótulo «Segmento» y «Sin segmento» escritos a la vista (quedan en el title).
 - **Consecuencias:** solo frontend. Los tests de `FiltroSegmentos` en el dashboard quedan por actualizar.
+
+## ADR-W388 · Todos los docks muestran el nombre de todas las secciones
+- **Fecha:** 2026-12-07 · **Subsistema:** `pages/comercial/components/DockSecciones.jsx`. Extiende `siempreNombres` (08/10/2026) a todos los docks.
+- **Contexto:** en el Workspace del closer y del setter solo se leía el nombre de la sección activa; el resto eran íconos con su cuenta.
+- **Decisión:** `siempreNombres` pasa a ser lo de siempre: Confirmar, Reportar, Seguir, Compartidos, Dashboard, Cartera, Chats… se leen todos. Si no entran, el dock se aprieta (menos aire, letra un punto más chica) y, si ni así, scrollea de costado.
+- **Qué se pierde:** el dock es más ancho; en una laptop chica puede tener que apretarse o scrollear.
+- **Consecuencias:** solo frontend; vale para todas las cuentas. El test de `DockSecciones` que esperaba los nombres escondidos queda por actualizar.
