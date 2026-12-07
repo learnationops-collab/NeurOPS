@@ -30,7 +30,7 @@ import Reportar from './components/Reportar';
 import RangoFechas, { mesEnCurso, rangoAnterior, rangoDe, textoRango } from './components/RangoFechas';
 import SegmentosPanel from './components/SegmentosPanel';
 import TriageDireccion from './components/TriageDireccion';
-import BarraSegmento, { segmentoDeLaVista } from './components/BarraSegmento';
+import BarraSegmento, { PildoraSegmento, segmentoDeLaVista } from './components/BarraSegmento';
 import BarraPais, { PildoraPais, paisDeLaVista } from './components/BarraPais';
 import PanelPaises from './components/PanelPaises';
 import FiltroAnalizar from './components/filtroAnalizar/FiltroAnalizar';
@@ -854,9 +854,13 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
 
                         {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
                         {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
-                            <PildoraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
-                                paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
-                                onElegir={elegirPais} />
+                            <>
+                                <PildoraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
+                                    elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
+                                <PildoraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
+                                    paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
+                                    onElegir={elegirPais} />
+                            </>
                         )}
 
                         {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
@@ -890,8 +894,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                 {/* Con el filtro compartido, segmento y país se eligen en el Filtro completo de Analizar y de
                     Revisar › Agendas (ADR-W190): ahí las barras no van; en el resto de las tablas, eligen lo mismo. */}
                 {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
-                    <BarraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
-                        elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
+                    <BarraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />
                 )}
                 {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
                     <BarraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />

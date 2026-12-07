@@ -482,3 +482,5 @@
 
 ### 07/12/2026 · Payroll: filtro por estado o método (ADR-W387)
 - Desplegable junto a las pestañas en «A pagar»; sin «Quién cobra y cuánto»; total del período más chico ([VistaPayroll.jsx](../../frontend/src/pages/comercial/components/finanzas/app/VistaPayroll.jsx)).
+### 07/12/2026 · Segmento al lado del país, en puntos de color (ADR-W388)
+- A, B, C, D y sin segmento como puntos que se encienden al tocarlos, en la barra junto a País y Período ([BarraSegmento.jsx](../../frontend/src/pages/comercial/components/BarraSegmento.jsx)).

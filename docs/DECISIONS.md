@@ -3398,3 +3398,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** desplegable propio (`Select`) junto a las pestañas, solo en «A pagar»: Todos, cada estado y cada método, con cuántos hay. Filtra la lista de personas; el total y las franjas de arriba siguen siendo del período entero. Se quita el título de la tarjeta y el total queda del tamaño de las casillas.
 - **Qué se pierde:** el título «Quién cobra y cuánto».
 - **Consecuencias:** solo frontend. El filtro no se guarda: al recargar vuelve a Todos.
+## ADR-W388 · El segmento pasa a la barra, al lado del país, como puntos de color
+- **Fecha:** 2026-12-07 · **Subsistema:** Dashboard comercial (`components/BarraSegmento.jsx`, `components/barraPais.css`, `DashboardComercial.jsx`). Sigue a ADR-W384.
+- **Contexto:** «Segmento A B C D Sin segmento» ocupaba una fila entera debajo de la barra, con rótulo y chips largos.
+- **Decisión:** una píldora en la barra, antes del país: cinco puntos con la letra y su color (A, B, C, D, «–» sin segmento). Sin filtro se ven todos a media luz; el elegido se llena de color con un rebote y una onda, los demás se apagan; una X aparece para quitar el filtro. El nombre de cada punto va al pasar el mouse.
+- **Qué se pierde:** el rótulo «Segmento» y «Sin segmento» escritos a la vista (quedan en el title).
+- **Consecuencias:** solo frontend. Los tests de `FiltroSegmentos` en el dashboard quedan por actualizar.
