@@ -1,144 +1,154 @@
-import React from 'react';
-import { AlertTriangle, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, ChevronRight, RotateCcw } from 'lucide-react';
 import MetricaClicable, { abrir } from '../../../components/dashboard/MetricaClicable';
-import { Pct } from '../../../components/dashboard/piezasCierres';
 import { Tip } from './Shared';
-import VsPrevio, { Delta } from './VsPrevio';
+import { cambioRelativo } from './VsPrevio';
 import { CANALES } from './embudoCanales';
 import './cierreComercial.css';
+import './cierreHibrido.css';
 
 /**
- * Panel Cierre del dashboard comercial (09/11/2026, pedido de Mario): cuántas ventas, señas y no cerradas hubo, y
- * el close rate por llamada y por presentación, solo ventas y con señas. Abajo, el mismo close rate por canal
- * (directas / desde triage). CADA cifra lleva al lado la del período comparado y el cambio (`VsPrevio`); el
- * período se nombra una vez, en la cabecera del panel.
+ * Panel Cierre del dashboard comercial. Diseño «Cierre híbrido» de Mario (08/12/2026, ADR-W414): arriba las
+ * ventas, señas y no cerradas sobre las agendas, cada una con la de antes; la tira de oferta (presentaciones
+ * sobre llamadas con show up); la tasa de cierre en tres anillos (por agenda, por llamada, por presentación:
+ * azul las ventas, rosa ventas + señas); y abajo el mismo cierre por origen (directas / desde triage) y por
+ * llamada (1ª / 2ª o más). Todo entra animado y «Repetir» lo vuelve a correr.
  *
- * Lee `bloque.cierres` (`matriz_de_cierres`) y `bloque.cierres_canal`, y lo mismo del bloque comparado.
- *
- * 20/11/2026 (ADR-W186, pedido de Mario para la dirección comercial), sin sacar nada de lo que ya mostraba:
- * un aviso con las agendas sin resultado (no cuentan como tomadas, así que bajan las tasas), el camino entero
- * alrededor de la barra de presentación (agendas → se presentaron → presentación → compraron), el close rate
- * por agenda como tercer anillo y como columna en el corte por canal.
+ * Lee `bloque.cierres` (`matriz_de_cierres`), `bloque.cierres_canal` y `bloque.cierres_llamada`, y lo mismo
+ * del bloque comparado. Las cifras siguen abriendo su lista (`irA`, `onVerNoCerradas`, `onVerLlamada`).
  */
-const tasa = (num, den) => (den ? Math.round((num / den) * 1000) / 10 : null);
-const pctTexto = (x) => (x == null ? '—' : `${x}%`);
+const tasa = (num, den) => (den ? (num / den) * 100 : null);
+const fmt = (v) => (v == null ? '—' : v.toLocaleString('es-AR', { maximumFractionDigits: 1 }));
+const plural = (n, uno, varios) => `${n ?? 0} ${n === 1 ? uno : varios}`;
 
-/** Anillo: ventas (azul) y, a continuación, señas (rosa), sobre el denominador. */
-const Anillo = ({ ventas, senas, den, children }) => {
-    const r = 46;
-    const largo = 2 * Math.PI * r;
-    const pv = den ? ventas / den : 0;
-    const ps = den ? senas / den : 0;
-    return (
-        <div className="cc-anillo">
-            <svg viewBox="0 0 110 110" aria-hidden="true">
-                <circle className="cc-anillo-pista" cx="55" cy="55" r={r} />
-                <circle className="cc-anillo-arco cc-anillo-arco--senas" cx="55" cy="55" r={r}
-                    style={{ '--fin': largo * (1 - pv - ps), '--largo': largo, '--demora': '380ms' }} />
-                <circle className="cc-anillo-arco cc-anillo-arco--ventas" cx="55" cy="55" r={r}
-                    style={{ '--fin': largo * (1 - pv), '--largo': largo, '--demora': '160ms' }} />
-            </svg>
-            <div className="cc-anillo-centro">{children}</div>
-        </div>
-    );
+/** Un número que cuenta desde 0 al entrar (1,5 s, sale frenando). Quieto con reduced-motion. */
+const Cuenta = ({ valor }) => {
+    const [v, setV] = useState(0);
+    useEffect(() => {
+        if (valor == null) return undefined;
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setV(valor); return undefined; }
+        let raf;
+        const inicio = performance.now();
+        const paso = (t) => {
+            const x = Math.min((t - inicio) / 1500, 1);
+            setV(valor * (1 - (1 - x) ** 3));
+            if (x < 1) raf = requestAnimationFrame(paso);
+        };
+        raf = requestAnimationFrame(paso);
+        return () => cancelAnimationFrame(raf);
+    }, [valor]);
+    return valor == null ? '—' : fmt(v);
 };
 
-/** Una fila de la tabla bajo el anillo: la tasa de ahora, la de antes con su cuenta y el cambio. */
-const FilaTasa = ({ rotulo, tono, num, den, previoNum, previoDen, vs }) => {
-    const ahora = tasa(num, den);
-    const antes = previoDen != null ? tasa(previoNum, previoDen) : null;
-    return (
-        <div className="cc-tasa" role="row"
-            title={`${rotulo}: ${num} de ${den}${previoDen != null ? ` · ${vs || 'Período comparado'}: ${pctTexto(antes)} (${previoNum} de ${previoDen})` : ''}`}>
-            <span className="cc-tasa-rot" role="rowheader"><i className={`cc-punto cc-punto--${tono}`} />{rotulo}</span>
-            <b className={`cc-tasa-n cc-tasa-n--${tono} num`} role="cell">{pctTexto(ahora)}</b>
-            {/* La de antes y su cuenta van en el title (ADR-W378): a la vista, la tasa y cuánto cambió. */}
-            <span role="cell">{previoDen != null && <Delta actual={ahora} previo={antes} />}</span>
-        </div>
-    );
+/** «↑ antes 2»: verde si mejoró, rojo si empeoró, gris si quedó igual. Nada sin período comparado. */
+const ChipAntes = ({ actual, antes, mejorBaja = false }) => {
+    if (antes == null) return null;
+    if (actual === antes) return <span className="ch-chip ch-chip--eq">= antes {antes}</span>;
+    const sube = actual > antes;
+    return <span className={`ch-chip ch-chip--${sube !== mejorBaja ? 'up' : 'dn'}`}>{sube ? '↑' : '↓'} antes {antes}</span>;
 };
 
-const Lectura = ({ titulo, ayuda, ventas, senas, den, unidad, destino, irA, previo, vs }) => {
-    const solo = tasa(ventas, den);
-    const hayPrevio = previo && previo.den != null;
-    return (
-        <div className="cc-lectura" role="group" aria-label={titulo}>
-            <div className="cc-lectura-cab">
-                <small className="cc-titulo">{titulo}</small>
-                <Tip titulo={titulo} texto={`${ayuda} Close rate: ${ventas} ventas de ${den} ${unidad}. `
-                    + `Con señas: ${ventas + senas} de ${den}.`} />
-            </div>
-            <Anillo ventas={ventas} senas={senas} den={den}>
-                <MetricaClicable irA={irA} destino={destino} vacio={!ventas} subrayar={false}
-                    detalle={`${titulo} · ${ventas} de ${den}`}>
-                    <Pct valor={solo} className="cc-pct" />
-                </MetricaClicable>
-                <small className="cc-frac" title={`${ventas} ventas de ${den} ${unidad}`}>{ventas}/{den}</small>
-            </Anillo>
-            <div className="cc-tabla" role="table" aria-label={`${titulo}: ahora y antes`}>
-                <FilaTasa rotulo="Ventas" tono="ventas" num={ventas} den={den} vs={vs}
-                    previoNum={previo?.ventas} previoDen={hayPrevio ? previo.den : null} />
-                <FilaTasa rotulo="+ Señas" tono="senas" num={ventas + senas} den={den} vs={vs}
-                    previoNum={hayPrevio ? previo.ventas + previo.senas : null} previoDen={hayPrevio ? previo.den : null} />
-            </div>
-        </div>
-    );
+/** El cambio relativo de una tasa («↓ 20%»). */
+const ChipCambio = ({ actual, antes, ocultarIgual = false }) => {
+    const c = cambioRelativo(actual == null ? null : Math.round(actual * 10) / 10, antes == null ? null : Math.round(antes * 10) / 10);
+    if (antes == null) return null;
+    if (!c) return ocultarIgual ? null : <span className="ch-chip ch-chip--eq">=</span>;
+    return <span className={`ch-chip ch-chip--${c.sube ? 'up' : 'dn'}`}>{c.sube ? '↑' : '↓'} {c.nuevo ? 'nuevo' : `${c.rel}%`}</span>;
 };
 
-/** Una cifra grande de arriba (ventas, señas o no cerradas) con la de antes debajo. */
-const Conteo = ({ n, previo, rotulo, tono, onClick, titulo, mejorBaja, vs }) => {
+const Kpi = ({ nombre, n, antes, color, mejorBaja, base, onClick, titulo, orden }) => {
     const cuerpo = (
         <>
-            <span className="cc-conteo-fila">
-                <Pct valor={String(n ?? 0)} sufijo="" className={`cc-n cc-n--${tono}`} />
-                <small className="cc-conteo-rot">{rotulo}</small>
+            <span className="ch-glow" aria-hidden="true" style={{ background: color, opacity: n ? 0.55 : 0.2 }} />
+            <span className="ch-kpi-top"><span className="ch-eb">{nombre}</span><ChipAntes actual={n ?? 0} antes={antes} mejorBaja={mejorBaja} /></span>
+            <span className="ch-kpi-v">
+                <b style={{ color, textShadow: `0 0 28px ${color}` }}>{n ?? 0}</b>
+                {base != null && <small>de {plural(base, 'agenda', 'agendas')}</small>}
+                {onClick && <ChevronRight size={14} className="ch-kpi-flecha" aria-hidden="true" />}
             </span>
-            <VsPrevio actual={n ?? 0} previo={previo} texto={String(previo)} mejorBaja={mejorBaja} vs={vs} />
         </>
     );
-    return onClick ? (
-        <button type="button" className="cc-conteo cc-conteo--clic" onClick={onClick} title={titulo}>
-            {cuerpo}<ChevronRight size={14} className="cc-flecha" aria-hidden="true" />
-        </button>
-    ) : <div className="cc-conteo" title={titulo}>{cuerpo}</div>;
+    const props = { className: 'ch-pn ch-kpi ch-fu', style: { animationDelay: `${orden * 0.12}s` }, title: titulo };
+    return onClick ? <button type="button" {...props} onClick={onClick}>{cuerpo}</button> : <div {...props}>{cuerpo}</div>;
 };
 
-/** Un paso del camino: la tasa sobre el paso anterior, su cuenta y la de antes. */
-const PasoCamino = ({ rotulo, n, celda, previo, vs, titulo, clase = '' }) => (
-    <div className={`cc-paso ${clase}`} title={titulo}>
-        <small className="cc-paso-rot">{rotulo}</small>
-        <b className="cc-paso-n num">{n}</b>
-        {celda && (
-            <>
-                {/* La tasa contra el paso anterior, como flecha entre los dos (ADR-W378); la cuenta va en el title. */}
-                <span className="cc-paso-salto num" title={`${celda.num} de ${celda.den}${previo ? ` · ${vs || 'antes'}: ${pctTexto(previo.pct)}` : ''}`}>
-                    <ChevronRight size={12} aria-hidden="true" />{pctTexto(celda.pct)}
+/** Anillo doble: afuera ventas + señas (rosa), adentro ventas (azul), sobre la base de su lectura. */
+const Anillo = ({ nombre, ayuda, ventas, senas, base, antes, orden, irA, destino }) => {
+    const pv = tasa(ventas, base);
+    const ps = tasa(ventas + senas, base);
+    const arco = (p, r, tono, demora) => {
+        if (!p) return null;
+        const largo = 2 * Math.PI * r;
+        return (
+            <circle className="ch-rd" cx="75" cy="75" r={r} fill="none" stroke={`var(--ch-${tono})`} strokeWidth="12"
+                strokeLinecap="round" strokeDasharray={largo} transform="rotate(-90 75 75)"
+                style={{ '--c': largo, strokeDashoffset: largo * (1 - Math.min(p, 100) / 100), filter: `drop-shadow(0 0 6px var(--ch-${tono}))`, animationDelay: `${demora}s` }} />
+        );
+    };
+    return (
+        <div className="ch-ring ch-fu" style={{ animationDelay: `${0.7 + orden * 0.15}s` }}>
+            <div className="ch-ring-box">
+                <span className="ch-halo ch-pl" aria-hidden="true" style={{ animationDelay: `${orden * 0.6}s` }} />
+                <svg width="150" height="150" viewBox="0 0 150 150" role="img"
+                    aria-label={`${nombre}: ventas ${pv == null ? '—' : `${fmt(pv)}%`}, con señas ${ps == null ? '—' : `${fmt(ps)}%`}`}>
+                    <circle cx="75" cy="75" r="58" fill="none" stroke="var(--ch-pista)" strokeWidth="12" />
+                    <circle cx="75" cy="75" r="42" fill="none" stroke="var(--ch-pista)" strokeWidth="12" />
+                    {arco(ps, 58, 'senas', 0.9 + orden * 0.15)}
+                    {arco(pv, 42, 'ventas', 1 + orden * 0.15)}
+                </svg>
+                <div className="ch-ring-c">
+                    <MetricaClicable irA={irA} destino={destino} vacio={!ventas} subrayar={false} detalle={`${nombre} · ${ventas} de ${base ?? '—'}`}>
+                        <b className="ch-ring-v">{pv == null ? '—' : <><Cuenta valor={pv} />%</>}</b>
+                    </MetricaClicable>
+                    <b className="ch-ring-s">{ps == null ? '—' : <><Cuenta valor={ps} />%</>}</b>
+                </div>
+            </div>
+            <span className="ch-ring-l">{nombre} <Tip titulo={nombre} texto={ayuda} /></span>
+            <span className="ch-ring-f">{base == null ? 'sin base' : `${ventas}/${base} · ${ventas + senas}/${base}`}</span>
+            {antes && antes.base != null && <ChipCambio actual={pv} antes={tasa(antes.ventas, antes.base)} ocultarIgual />}
+        </div>
+    );
+};
+
+/** Una fila de Origen o Llamada: llamadas con show up, ventas y ventas + señas, con su barra apilada. */
+const Fila = ({ nombre, d, p, demora, onClick, titulo }) => {
+    const pv = tasa(d.ventas, d.asistieron);
+    const ps = tasa(d.ventas + d.senas, d.asistieron);
+    const cuerpo = (
+        <>
+            <span className="ch-srow-h">
+                <b>{nombre}</b><small>{plural(d.asistieron, 'llamada', 'llamadas')}</small>
+                <span className="ch-r">
+                    {d.asistieron ? (
+                        <>
+                            <b style={{ color: 'var(--ch-ventas)' }}><Cuenta valor={pv} />%</b> <span className="ch-mu">·</span>{' '}
+                            <b style={{ color: 'var(--ch-senas)' }}><Cuenta valor={ps} />%</b>
+                        </>
+                    ) : <span className="ch-mu">Sin llamadas</span>}
+                    {p && p.asistieron > 0 && d.asistieron > 0 && <ChipCambio actual={pv} antes={tasa(p.ventas, p.asistieron)} ocultarIgual />}
                 </span>
-                <span className="cc-pres-riel" aria-hidden="true"><i style={{ '--w': `${celda.pct || 0}%` }} /></span>
-                {previo && <Delta actual={celda.pct} previo={previo.pct} />}
-            </>
-        )}
-    </div>
-);
+            </span>
+            <span className="ch-tk">
+                {d.asistieron > 0 && (
+                    <>
+                        <i className="ch-fill ch-gr ch-fill--senas" style={{ width: `${ps}%`, animationDelay: `${demora + 0.2}s` }}>
+                            {ps > 0 && <i className="ch-sh" style={{ animationDelay: `${demora + 1.2}s` }} />}
+                        </i>
+                        <i className="ch-fill ch-gr ch-fill--ventas" style={{ width: `${pv}%`, animationDelay: `${demora + 0.3}s` }} />
+                    </>
+                )}
+            </span>
+        </>
+    );
+    const props = { className: 'ch-srow ch-fu', style: { animationDelay: `${demora}s` }, title: titulo };
+    return onClick && d.asistieron ? <button type="button" {...props} onClick={onClick}>{cuerpo}</button> : <div {...props}>{cuerpo}</div>;
+};
 
-const celdaDe = (num, den) => (den ? { num, den, pct: tasa(num, den) } : null);
-
-/** El camino de la agenda a la venta, alrededor de la tasa de presentación (lo que responde el closer en el
- * reporte: «¿presentaste la oferta?»), que conserva su cuenta y la de antes. Muestra dónde se pierde la venta:
- * en que no se presentan, en que no se presenta la oferta o en el cierre. */
-const Camino = ({ agendas, c, previoAgendas, p, vs }) => (
-    <div className="cc-camino" role="group" aria-label="De la agenda a la venta">
-        <PasoCamino rotulo="Agendas" n={agendas} vs={vs} titulo="Agendas del período"
-            previo={null} celda={null} />
-        <PasoCamino rotulo="Se presentaron" n={c.asistieron} vs={vs} titulo="Llamadas con show up, sobre las agendas"
-            celda={celdaDe(c.asistieron, agendas)} previo={p ? celdaDe(p.asistieron, previoAgendas) : null} />
-        <PasoCamino rotulo="Presentación" n={c.presentaciones} vs={vs}
-            titulo={c.presentacion ? `Presentaron la oferta en ${c.presentacion.num} de ${c.presentacion.den} llamadas con show up` : ''}
-            celda={c.presentacion} previo={p?.presentacion} />
-        <PasoCamino rotulo="Compraron" n={c.ventas} vs={vs} clase="cc-paso--venta" titulo="Ventas sobre las presentaciones"
-            celda={celdaDe(c.ventas, c.presentaciones)} previo={p ? celdaDe(p.ventas, p.presentaciones) : null} />
-    </div>
-);
+const LLAMADAS = [
+    { clave: 'primera', nombre: '1ª llamada', largo: 'Primera llamada' },
+    { clave: 'segunda', nombre: '2ª o más', largo: 'Segunda llamada o más' },
+    { clave: 'momentum', nombre: 'Momentum', largo: 'Momentum', aparte: true },
+];
 
 /** Las agendas que ya pasaron sin resultado: mientras falten, las tasas son más bajas de lo real. */
 const AvisoSinResultado = ({ datos, onVer }) => (datos?.n ? (
@@ -153,100 +163,105 @@ const AvisoSinResultado = ({ datos, onVer }) => (datos?.n ? (
     </div>
 ) : null);
 
-/** Close rate de un canal (ADR-W378): una tarjeta con la tasa por llamada, su barra (ventas y señas sobre las que
- * asistieron) y la cuenta escrita. Las otras lecturas (por agenda, por presentación, con señas) van como pastillas. */
-const FilaCanal = ({ canal, d, p }) => {
-    const ancho = (x) => `${d.asistieron ? (x / d.asistieron) * 100 : 0}%`;
-    const de = (x, k) => {
-        if (!x) return undefined;
-        if (k === 'pres') return tasa(x.ventas, x.presentaciones);
-        if (k === 'agenda') return x.agendas == null ? undefined : tasa(x.ventas, x.agendas);
-        return tasa(x.ventas + (k === 'con' ? x.senas : 0), x.asistieron);
-    };
-    const extras = [
-        { k: 'agenda', t: 'por agenda' },
-        { k: 'pres', t: 'por presentación' },
-        { k: 'con', t: 'con señas', clase: 'cc-canal-con' },
-    ].filter(c => de(d, c.k) != null);
-    return (
-        <div className="cc-canal" role="group" aria-label={canal.nombre} style={{ '--c': canal.color }}
-            title={`${canal.nombre}: ${d.ventas} ventas y ${d.senas} señas de ${d.asistieron} llamadas con show up`
-                + ` (${d.presentaciones} presentaciones, ${d.agendas ?? '—'} agendas)`
-                + (d.asistieron < 10 ? '. Con menos de 10 llamadas, una venta mueve mucho el porcentaje.' : '')}>
-            <span className="cc-canal-nombre"><i className="cc-punto" style={{ background: canal.color }} />{canal.nombre}</span>
-            <span className="cc-canal-cifra">
-                <b className="cc-canal-pct num">{pctTexto(de(d, 'solo'))}</b>
-                {p && <Delta actual={de(d, 'solo')} previo={de(p, 'solo')} />}
-            </span>
-            <span className="cc-canal-riel" aria-hidden="true">
-                <i className="cc-canal-v" style={{ '--w': ancho(d.ventas) }} />
-                <i className="cc-canal-s" style={{ '--w': ancho(d.senas) }} />
-            </span>
-            <small className="cc-canal-cuenta num"><b>{d.ventas}</b> {d.ventas === 1 ? 'venta' : 'ventas'} de {d.asistieron} llamadas</small>
-            <span className="cc-canal-extras">
-                {extras.map(c => (
-                    <small key={c.k} className={`cc-canal-extra num ${c.clase || ''}`}
-                        title={p && de(p, c.k) != null ? `antes ${pctTexto(de(p, c.k))}` : undefined}>
-                        <b>{pctTexto(de(d, c.k))}</b> {c.t}
-                    </small>
-                ))}
-            </span>
-        </div>
-    );
-};
-
 const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, destinos, irA, onVerNoCerradas,
-    agendas = null, previoAgendas = null, sinResultado = null, children = null }) => {
+    agendas = null, previoAgendas = null, sinResultado = null, porLlamada = null, previoLlamada = null, onVerLlamada = null }) => {
     const c = cierres;
     const p = previo;
+    // «Repetir»: una vuelta nueva vuelve a montar todo, con sus animaciones y sus cuentas desde 0.
+    const [vuelta, setVuelta] = useState(0);
     const abrirLista = (d) => abrir(irA, d);
     const verSinResultado = sinResultado?.n && irA
         ? abrirLista({ tabla: 'agendas', filtro: { estado: sinResultado.filtros }, de: 'Sin resultado' }) : null;
-    const conAgenda = agendas != null;
+    const base = agendas;
+    const oferta = tasa(c.presentaciones, c.asistieron);
+    const ofertaAntes = p ? tasa(p.presentaciones, p.asistieron) : null;
+    const filasLlamada = porLlamada ? LLAMADAS.filter(f => porLlamada[f.clave] && (!f.aparte || porLlamada[f.clave].asistieron > 0)) : [];
     return (
-        <div className="cc">
+        <div className="ch">
             <AvisoSinResultado datos={sinResultado} onVer={verSinResultado} />
-            <div className="cc-conteos">
-                <Conteo n={c.ventas} previo={p?.ventas} rotulo="ventas" tono="ventas" vs={vsLabel}
-                    titulo={`${c.ventas_completo} pago completo + ${c.ventas_split} split pay`}
-                    onClick={c.ventas ? abrirLista(destinos.sin_senas.por_llamada) : undefined} />
-                <Conteo n={c.senas} previo={p?.senas} rotulo="señas" tono="senas" vs={vsLabel} titulo="Señas sin completar"
-                    onClick={c.senas ? abrirLista(destinos.solo_senas.por_llamada) : undefined} />
-                <Conteo n={c.no_cerradas?.num} previo={p?.no_cerradas?.num} rotulo="no cerradas" tono="no" mejorBaja
-                    vs={vsLabel} titulo="Asistieron y no compraron ni dejaron seña"
-                    onClick={c.no_cerradas?.num ? (onVerNoCerradas || abrirLista(destinos.no_cerradas)) : undefined} />
-            </div>
-            {conAgenda
-                ? <Camino agendas={agendas} c={c} previoAgendas={previoAgendas} p={p} vs={vsLabel} />
-                : <PasoCamino rotulo="Presentación" n={c.presentaciones} celda={c.presentacion} previo={p?.presentacion} vs={vsLabel} />}
-            <div className={`cc-lecturas${conAgenda ? ' cc-lecturas--3' : ''}`}>
-                {conAgenda && (
-                    <Lectura titulo="Por agenda" unidad="agendas" irA={irA} vs={vsLabel}
-                        ayuda="Sobre todas las agendas del período, también las de quienes no se presentaron."
-                        ventas={c.ventas} senas={c.senas} den={agendas}
-                        destino={destinos.sin_senas.por_llamada}
-                        previo={p && previoAgendas != null ? { ventas: p.ventas, senas: p.senas, den: previoAgendas } : null} />
-                )}
-                <Lectura titulo="Por llamada" unidad="llamadas con show up" irA={irA} vs={vsLabel}
-                    ayuda="Sobre todas las llamadas a las que el lead se presentó."
-                    ventas={c.ventas} senas={c.senas} den={c.asistieron}
-                    destino={destinos.sin_senas.por_llamada}
-                    previo={p ? { ventas: p.ventas, senas: p.senas, den: p.asistieron } : null} />
-                <Lectura titulo="Por presentación" unidad="presentaciones" irA={irA} vs={vsLabel}
-                    ayuda="Sobre las llamadas donde se llegó a presentar la oferta."
-                    ventas={c.ventas} senas={c.senas} den={c.presentaciones}
-                    destino={destinos.sin_senas.por_presentacion}
-                    previo={p ? { ventas: p.ventas, senas: p.senas, den: p.presentaciones } : null} />
-            </div>
-            {porCanal && (
-                <div className="cc-canales" role="group" aria-label="Close rate por canal">
-                    {CANALES.map(k => porCanal[k.clave] && (
-                        <FilaCanal key={k.clave} canal={k} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} />
-                    ))}
+            <section className="ch-card ch-play" key={vuelta} aria-label="Cierre">
+                <span className="ch-au" aria-hidden="true" style={{ width: 360, height: 260, left: -120, top: -110, background: '#ff3fa4', opacity: 0.35 }} />
+                <span className="ch-au" aria-hidden="true" style={{ width: 380, height: 300, right: -150, top: 240, background: '#1323c6', opacity: 0.55, animationDuration: '19s' }} />
+                <span className="ch-au" aria-hidden="true" style={{ width: 300, height: 220, left: 120, bottom: -140, background: '#d9a441', opacity: 0.18, animationDuration: '23s' }} />
+                <div className="ch-in">
+                    <header className="ch-hd">
+                        <span className="ch-mu ch-base">Base <b>{base == null ? '—' : plural(base, 'agenda', 'agendas')}</b>
+                            {vsLabel && p && <> · <span>vs {vsLabel}</span></>}</span>
+                        <button type="button" className="ch-btn" onClick={() => setVuelta(v => v + 1)}>
+                            <RotateCcw size={14} aria-hidden="true" />Repetir
+                        </button>
+                    </header>
+
+                    <div className="ch-kpis">
+                        <Kpi nombre="Ventas" n={c.ventas} antes={p?.ventas} color="var(--ch-ventas)" base={base} orden={0}
+                            titulo={`${c.ventas_completo} pago completo + ${c.ventas_split} split pay`}
+                            onClick={c.ventas ? abrirLista(destinos.sin_senas.por_llamada) : undefined} />
+                        <Kpi nombre="Señas" n={c.senas} antes={p?.senas} color="var(--ch-senas)" base={base} orden={1}
+                            titulo="Señas sin completar"
+                            onClick={c.senas ? abrirLista(destinos.solo_senas.por_llamada) : undefined} />
+                        <Kpi nombre="No cerradas" n={c.no_cerradas?.num} antes={p?.no_cerradas?.num} color="var(--ch-nc)" mejorBaja base={base} orden={2}
+                            titulo="Asistieron y no compraron ni dejaron seña"
+                            onClick={c.no_cerradas?.num ? (onVerNoCerradas || abrirLista(destinos.no_cerradas)) : undefined} />
+                    </div>
+
+                    <div className="ch-pn ch-oferta ch-fu" style={{ animationDelay: '.4s' }}
+                        title={`Presentaron la oferta en ${c.presentaciones} de ${c.asistieron} llamadas con show up`}>
+                        <div className="ch-oferta-row">
+                            <span className="ch-eb">Oferta</span><b className="ch-of-n">{c.presentaciones}</b>
+                            <span className="ch-mu ch-of-base">de {plural(c.asistieron, 'llamada', 'llamadas')}</span>
+                            <b className="ch-of-p"><Cuenta valor={oferta} />{oferta != null && '%'}</b>
+                            <span className="ch-of-chip"><ChipCambio actual={oferta} antes={ofertaAntes} /></span>
+                        </div>
+                        <div className="ch-tk">
+                            <i className="ch-fill ch-gr ch-fill--oferta" style={{ width: `${oferta || 0}%`, animationDelay: '.6s' }}>
+                                <i className="ch-sh" style={{ animationDelay: '1.6s' }} />
+                            </i>
+                        </div>
+                    </div>
+
+                    <section className="ch-sec">
+                        <div className="ch-sec-h"><span className="ch-eb">Tasa de cierre</span>
+                            <span className="ch-legend"><span><i style={{ background: 'var(--ch-ventas)' }} />Ventas</span><span><i style={{ background: 'var(--ch-senas)' }} />+ Señas</span></span>
+                        </div>
+                        <div className="ch-rings">
+                            <Anillo nombre="Por agenda" orden={0} ventas={c.ventas} senas={c.senas} base={base} irA={irA}
+                                destino={destinos.sin_senas.por_llamada}
+                                ayuda="Sobre todas las agendas del período, también las de quienes no se presentaron."
+                                antes={p ? { ventas: p.ventas, base: previoAgendas } : null} />
+                            <Anillo nombre="Por llamada" orden={1} ventas={c.ventas} senas={c.senas} base={c.asistieron} irA={irA}
+                                destino={destinos.sin_senas.por_llamada}
+                                ayuda="Sobre las llamadas a las que el lead se presentó (show up)."
+                                antes={p ? { ventas: p.ventas, base: p.asistieron } : null} />
+                            <Anillo nombre="Por presentación" orden={2} ventas={c.ventas} senas={c.senas} base={c.presentaciones} irA={irA}
+                                destino={destinos.sin_senas.por_presentacion}
+                                ayuda="Sobre las llamadas donde se llegó a presentar la oferta."
+                                antes={p ? { ventas: p.ventas, base: p.presentaciones } : null} />
+                        </div>
+                    </section>
+
+                    {(porCanal || filasLlamada.length > 0) && <div className="ch-hr" />}
+
+                    <section className="ch-split">
+                        {porCanal && (
+                            <div className="ch-group"><span className="ch-eb">Origen</span>
+                                {CANALES.map((k, j) => porCanal[k.clave] && (
+                                    <Fila key={k.clave} nombre={k.nombre} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} demora={1.3 + j * 0.1}
+                                        titulo={`${k.nombre}: ${porCanal[k.clave].ventas} ventas y ${porCanal[k.clave].senas} señas de ${porCanal[k.clave].asistieron} llamadas con show up`} />
+                                ))}
+                            </div>
+                        )}
+                        {filasLlamada.length > 0 && (
+                            <div className="ch-group"><span className="ch-eb">Llamada</span>
+                                {filasLlamada.map((f, j) => (
+                                    <Fila key={f.clave} nombre={f.nombre} d={porLlamada[f.clave]} p={f.aparte ? null : previoLlamada?.[f.clave]} demora={1.4 + j * 0.1}
+                                        titulo={`${f.largo}: ${porLlamada[f.clave].ventas} ventas y ${porLlamada[f.clave].senas} señas de ${porLlamada[f.clave].asistieron} llamadas con show up`}
+                                        onClick={onVerLlamada ? () => onVerLlamada('asistieron', `Asistieron · ${f.largo}`, { llamada: f.clave }) : null} />
+                                ))}
+                            </div>
+                        )}
+                    </section>
                 </div>
-            )}
-            {/* Lo que el tablero suma debajo, dentro del mismo panel (la tira «1ª y 2ª llamada», ADR-W144). */}
-            {children}
+            </section>
         </div>
     );
 };
