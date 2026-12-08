@@ -3563,3 +3563,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/venta.canales`. Revierte la segunda mitad de ADR-W408.
 - **Decisión:** cada pago se avisa en #wins (y en #onboardings si entra un alumno nuevo). #📋-reportes queda para los reportes de llamada.
 - **Qué se pierde:** la copia de la venta en #📋-reportes.
+
+## ADR-W412 · El seguimiento hecho no es un reporte de llamada
+- **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/reporte_seguimiento.py`, `reporte_llamada.datos_del_reporte`, `agenda_v2.html`.
+- **Contexto:** al reportar un seguimiento de la cadencia (la ficha pregunta «¿Qué pasó con este contacto?»), #📋-reportes lo mostraba como reporte de llamada: el título era el resultado viejo de la llamada («Asistió») y la puntualidad se medía contra el fin de la llamada, así que salía horas tarde.
+- **Decisión:** si lo reportado trae `contacto_result` y no un resultado de llamada, el mensaje es «🔁 Seguimiento hecho · @closer @setter» y la tarjeta dice «Seguimiento hecho». La casilla de la llamada pasa a ser «Contacto N de 3», con cómo fue (contestó, no respondió…) y por dónde (mensaje, llamada). Muestra el próximo seguimiento y la nota «Qué le dijo y qué respondió»; si se cerró la cadencia, el motivo. Sin las marcas de decisor y oferta, que son de la llamada. La puntualidad se mide contra el seguimiento que estaba programado (el del reporte anterior): a tiempo hasta una hora después de su hora, o en el día si no tenía hora.
+- **Qué se pierde:** nada.

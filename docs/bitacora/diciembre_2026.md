@@ -560,3 +560,6 @@
 
 ### 07/12/2026 · Ventas solo en #wins (ADR-W411)
 - Las ventas dejan de ir a #📋-reportes; ahí quedan solo los reportes de llamada.
+
+### 07/12/2026 · Seguimiento hecho en #📋-reportes (ADR-W412)
+- El seguimiento ya no sale como reporte de llamada: título «Seguimiento hecho», contacto N de 3, próximo seguimiento y puntualidad contra la hora programada.
