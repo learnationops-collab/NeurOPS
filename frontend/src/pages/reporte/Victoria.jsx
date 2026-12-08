@@ -1,8 +1,7 @@
 // «Tu victoria»: con quién fue (o por qué no hubo leads), qué pasó, por qué, prueba y otras victorias.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link2, X } from 'lucide-react';
 import { Avatar, InputGroup, LinkButton, TextArea } from '../../components/standard';
-import { CabCard } from './piezas';
 
 export const okVictoria = (v) => (v?.tipo === 'sin_gente'
     ? String(v.motivo || '').trim().length >= 5
@@ -22,6 +21,10 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
     const [buscar, setBuscar] = useState('');
     const [conLink, setConLink] = useState(false);
     const cuando = pasado ? 'ese día' : 'hoy';
+    // Elegir a la persona ya deja escribiendo qué pasó.
+    const que = useRef(null);
+    const recienElegida = useRef(false);
+    useEffect(() => { if (recienElegida.current) { recienElegida.current = false; que.current?.focus(); } });
     const v = { tipo: 'persona', persona: null, que: '', por: '', prueba_url: '', motivo: '', mas: [], ...victoria };
     const set = (patch, ya = false) => editar({ victoria: patch }, ya);
     const mas = v.mas || [];
@@ -33,11 +36,11 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
         cuerpo = (
             <>
                 <div className="rp-campo">
-                    <label htmlFor="rp-motivo">Por qué no hubo leads {cuando}</label>
-                    <TextArea id="rp-motivo" value={v.motivo || ''} placeholder="Por ejemplo: estuve todo el día armando el workshop"
+                    <label htmlFor="rp-motivo">Por qué no hubo leads</label>
+                    <TextArea id="rp-motivo" name="motivo" value={v.motivo || ''} placeholder="Ej.: armé el workshop todo el día…"
                         onChange={(e) => set({ motivo: e.target.value })} />
                 </div>
-                <LinkButton className="rp-solo" onClick={() => set({ tipo: 'persona' }, true)}>Mejor elijo un lead</LinkButton>
+                <LinkButton className="rp-solo" onClick={() => set({ tipo: 'persona' }, true)}>Elegir un lead</LinkButton>
             </>
         );
     } else if (!v.persona) {
@@ -45,23 +48,23 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
         const lista = q ? candidatos.filter((c) => c.nombre.toLowerCase().includes(q)) : candidatos;
         cuerpo = (
             <>
-                <p className="rp-sub">¿Con quién fue? Elegí un lead con el que trabajaste {cuando}.</p>
+                <h3 className="rp-preg">¿Con quién?</h3>
                 {lista.length > 0 && (
                     <div className="rp-lista">
                         {lista.map((c) => (
-                            <button key={c.id} type="button" className="rp-persona" onClick={() => set({ persona: c }, true)}>
+                            <button key={c.id} type="button" className="rp-persona" onClick={() => { recienElegida.current = true; set({ persona: c }, true); }}>
                                 <Avatar name={c.nombre} size="sm" />
                                 <span><b>{c.nombre}</b><small>{c.detalle}</small></span>
                             </button>
                         ))}
                     </div>
                 )}
-                {q && lista.length === 0 && <p className="rp-sub">Ningún lead de {cuando} coincide con «{buscar}».</p>}
+                {q && lista.length === 0 && <p className="rp-sub">Nadie de {cuando} coincide con «{buscar}».</p>}
                 <div className="rp-fila-acc">
                     {candidatos.length > 0 && (
-                        <input className="rp-buscar" placeholder="Buscar otro lead" aria-label="Buscar" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+                        <input className="rp-buscar" type="search" name="buscar-lead" autoComplete="off" placeholder="Buscar…" aria-label="Buscar un lead" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
                     )}
-                    <LinkButton onClick={() => set({ tipo: 'sin_gente' }, true)}>Hoy no trabajé con leads</LinkButton>
+                    <LinkButton onClick={() => set({ tipo: 'sin_gente' }, true)}>Sin leads {cuando}</LinkButton>
                 </div>
             </>
         );
@@ -72,42 +75,40 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
                 <div className="rp-dos">
                     <div className="rp-campo">
                         <label htmlFor="rp-que">Qué pasó</label>
-                        <TextArea id="rp-que" value={v.que || ''} placeholder="Lo concreto: qué hizo, qué logró" onChange={(e) => set({ que: e.target.value })} />
+                        <TextArea id="rp-que" name="que" ref={que} value={v.que || ''} placeholder="Qué hizo, qué logró…" onChange={(e) => set({ que: e.target.value })} />
                     </div>
                     <div className="rp-campo">
-                        <label htmlFor="rp-por">Por qué es una victoria <small>· opcional</small></label>
-                        <TextArea id="rp-por" value={v.por || ''} placeholder="Qué cambia para esa persona o para el equipo" onChange={(e) => set({ por: e.target.value })} />
+                        <label htmlFor="rp-por">Por qué importa</label>
+                        <TextArea id="rp-por" name="por" value={v.por || ''} placeholder="Opcional…" onChange={(e) => set({ por: e.target.value })} />
                     </div>
                 </div>
                 <div className="rp-prueba">
                     {conLink || v.prueba_url ? (
                         <InputGroup prefix={<Link2 size={16} />} className="rp-prueba__in">
-                            <input value={v.prueba_url || ''} placeholder="Link a la captura, el chat o el archivo" aria-label="Link de la prueba"
+                            <input value={v.prueba_url || ''} type="url" name="prueba" autoComplete="off" placeholder="Link a la captura o al chat…" aria-label="Link de la prueba"
                                 autoFocus={conLink && !v.prueba_url} onChange={(e) => set({ prueba_url: e.target.value })} />
                         </InputGroup>
                     ) : (
-                        <button type="button" onClick={() => setConLink(true)}><Link2 size={16} />Sumar link o captura</button>
+                        <button type="button" onClick={() => setConLink(true)}><Link2 size={16} aria-hidden="true" />Sumar prueba</button>
                     )}
-                    <span className="rp-nota">Prueba opcional</span>
                 </div>
                 {mas.map((m, i) => (
                     <div key={m.persona?.id || i} className="rp-mas">
                         <Elegido p={m.persona || { nombre: 'Otra victoria' }}>
                             <button type="button" aria-label="Quitar esta victoria" onClick={() => set({ mas: mas.filter((_, j) => j !== i) }, true)}><X size={14} /></button>
                         </Elegido>
-                        <TextArea value={m.que || ''} placeholder="Qué pasó" aria-label={`Qué pasó con ${m.persona?.nombre || 'esta persona'}`}
+                        <TextArea value={m.que || ''} placeholder="Qué pasó…" aria-label={`Qué pasó con ${m.persona?.nombre || 'esta persona'}`}
                             onChange={(e) => set({ mas: mas.map((x, j) => (j === i ? { ...x, que: e.target.value } : x)) })} />
                     </div>
                 ))}
                 {libres.length > 0 && (
-                    <button className="rp-sumar" type="button" onClick={() => set({ mas: [...mas, { persona: libres[0], que: '' }] }, true)}>+ Sumar otra victoria</button>
+                    <button className="rp-sumar" type="button" onClick={() => set({ mas: [...mas, { persona: libres[0], que: '' }] }, true)}>+ Otra victoria</button>
                 )}
             </>
         );
     }
     return (
         <section className="rp-card ui-panel" id="rp-c-vic">
-            <CabCard n={1} titulo="Tu victoria" ok={okVictoria(v)} />
             {cuerpo}
         </section>
     );

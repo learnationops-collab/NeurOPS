@@ -1642,6 +1642,19 @@ const CloserWorkflowPage = () => {
         paginaRef.current?.scrollTo({ top: 0 });
     };
 
+    // Desde el Reporte, un número abre Mi cartera en ese día para corroborarlo (ADR-W431): el período y la
+    // tabla viajan en la query string, como el drill-down de «Mis datos» (ver DashboardComercial).
+    const verDesdeReporte = (tabla, fecha) => {
+        if (tabla === 'seguimientos') { irASeccion('seguimientos'); return; }
+        const sig = new URLSearchParams(searchParams);
+        sig.set('p', 'custom'); sig.set('d', fecha); sig.set('h', fecha); sig.set('t', tabla);
+        sig.delete('f');
+        sig.set('ft', String((Number(sig.get('ft')) || 0) + 1));
+        setSearchParams(sig, { replace: true });
+        setActiveView('cartera');
+        paginaRef.current?.scrollTo({ top: 0 });
+    };
+
 
     return (
         <div ref={paginaRef} className={`h-screen overflow-y-auto bg-v6 text-slate-100 flex flex-col custom-scrollbar${activeView === 'inbox' && (activeStep === 'confirmations' || activeStep === 'calls') ? ' clarity-v6' : ''}${anchoCompleto ? ' ws-pagina' : ''}`}
@@ -2161,9 +2174,9 @@ const CloserWorkflowPage = () => {
                 </div>
                 </div>
                 ) : activeView === 'report' ? (
-                    /* El reporte único (docs/plan_reporte_unico.md): Hoy + Historial, sin botón de enviar.
+                    /* El reporte único (docs/plan_reporte_unico.md): Hoy paso a paso + Historial (ADR-W431).
                        Cada cambio del día de hoy le avisa al dock para su marca. */
-                    <ReporteSeccion onDia={actualizarMarcaDelReporte} />
+                    <ReporteSeccion onDia={actualizarMarcaDelReporte} onVerEn={esTriage ? undefined : verDesdeReporte} />
                 ) : activeView === 'abandonos' ? (
                     <TriageAbandonos />
                 ) : activeView === 'metricas' ? (

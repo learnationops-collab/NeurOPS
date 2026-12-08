@@ -156,19 +156,22 @@ export default function useReporteDia({ userId, onDia } = {}) {
     // «Enviar reporte» (ADR-W423): primero se guarda lo que esté escribiendo, después se cierra y se manda.
     // Nada lo bloquea: lo que falta se avisa en la cabecera.
     const [mandando, setMandando] = useState(false);
-    const enviarReporte = useCallback(async () => {
+    // `tiempo`: lo que tardó ({segundos, pasos, iniciado_en}); va solo en el primer envío. Devuelve si salió.
+    const enviarReporte = useCallback(async (tiempo) => {
         const d = diaRef.current;
-        if (!d || mandando) return;
+        if (!d || mandando) return false;
         setMandando(true);
         try {
             if (pend.current) await enviar();
-            const res = await api.post('/reporte/enviar', { fecha: d.fecha }, { params: extraRef.current });
+            const res = await api.post('/reporte/enviar', { fecha: d.fecha, ...(tiempo ? { tiempo } : {}) }, { params: extraRef.current });
             alEco(res.data);
             if (res.data?.discord === false) toast('Reporte guardado. No se pudo avisar en Discord.');
             else toast.success('Reporte enviado');
+            return true;
         } catch (e) {
             console.error(`Error al enviar el reporte: ${e}`);
-            toast.error(e.response?.data?.error || 'No se pudo enviar el reporte.');
+            toast.error(e.response?.data?.error || 'No se pudo enviar el reporte. Probá de nuevo.');
+            return false;
         } finally {
             setMandando(false);
         }

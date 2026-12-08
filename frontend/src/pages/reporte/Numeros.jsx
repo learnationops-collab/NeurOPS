@@ -1,8 +1,8 @@
-// «Tus números»: KPIs, embudo, bloques por tipo, tasas y logros. Se dibuja (y anima) al verse.
+// Los números de setter y triage: KPIs, embudo, bloques por tipo, tasas y logros. Se dibujan (y animan) al verse.
+// El closer tiene su vista compacta (`NumerosCloser`).
 import { useRef } from 'react';
 import clsx from 'clsx';
 import { AnimCtx, useAlVerse, useListo } from './animar';
-import { CabCard } from './piezas';
 import Kpis from './bloques/Kpis';
 import Embudo from './bloques/Embudo';
 import Comparar from './bloques/Comparar';
@@ -10,7 +10,6 @@ import Mix from './bloques/Mix';
 import Pasos from './bloques/Pasos';
 import Cifras, { ListaCifras } from './bloques/Cifras';
 import Tasas from './bloques/Tasas';
-import Personas from './bloques/Personas';
 import { sinCargar } from './bloques/comun';
 
 const BLOQUE = { comparar: Comparar, mix: Mix, pasos: Pasos, cifras: Cifras };
@@ -20,8 +19,8 @@ function Vacio({ b, onIrPendientes }) {
         <>
             <h4>{b.tit}<em className="rp-tag-m">a mano</em></h4>
             <div className="rp-bl-vacio">
-                <span>Todavía no cargaste estos datos.</span>
-                <button type="button" className="rp-otra" onClick={onIrPendientes}>Cargarlos en «Antes de que se cierre»</button>
+                <span>Sin cargar.</span>
+                <button type="button" className="rp-otra" onClick={onIrPendientes}>Cargarlos</button>
             </div>
         </>
     );
@@ -36,11 +35,6 @@ function Contenido({ numeros, fecha, corrigiendo, onCorregir, editar, onIrPendie
         <>
             {numeros.kpis?.length > 0 && <Kpis kpis={numeros.kpis} fecha={fecha} />}
             <div className="rp-bloques">
-                {numeros.personas?.length > 0 && (
-                    <div className="rp-caja full bl-personas" style={{ animationDelay: '120ms' }}>
-                        <Personas personas={numeros.personas} fecha={fecha} />
-                    </div>
-                )}
                 {(numeros.embudo || enEmbudo.length > 0) && (
                     <div className="rp-caja">
                         <Embudo embudo={numeros.embudo} fecha={fecha}>
@@ -77,7 +71,6 @@ export default function Numeros({ numeros, fecha, ...rest }) {
     const listo = useListo(visto);
     return (
         <section className="rp-card ui-panel" id="rp-c-num">
-            <CabCard n={3} titulo="Tus números" ok><small>{numeros?.fuente}</small></CabCard>
             <div ref={ref} className="rp-numeros">
                 {visto && numeros && (
                     <AnimCtx.Provider value={listo}>

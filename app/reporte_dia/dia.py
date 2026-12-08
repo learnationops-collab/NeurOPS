@@ -93,6 +93,8 @@ def armar(user, dia, rol, calc=None):
         'faltan': calc['faltan'],
         # Cuándo lo mandó con «Enviar» (ISO UTC), o None (ADR-W423).
         'enviado_en': datos(close).get('enviado_en') if close else None,
+        # Lo que tardó en hacerlo, con el reparto por paso (ADR-W431), o None.
+        'tiempo': datos(close).get('tiempo') if close else None,
         'victoria': victoria_de(close),
         'manana': _manana(close),
         'candidatos': m.candidatos(user, calc['ctx']),

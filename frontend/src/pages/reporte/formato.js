@@ -13,6 +13,7 @@ export const fechaLarga = (s) => {
 export function partes(v, f = 'n') {
     if (f === 'usd') return { txt: 'US$ ' + Math.round(v).toLocaleString('es-AR') };
     if (f === '%') return { txt: String(Math.round(v)), suf: '%' };
+    if (f === 'seg') return { txt: `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}` };
     if (f === 'min') return { txt: String(Math.floor(v / 60)), suf: 'h', post: ' ' + String(Math.round(v % 60)).padStart(2, '0') };
     return { txt: Math.round(v).toLocaleString('es-AR') };
 }

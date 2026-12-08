@@ -32,7 +32,14 @@ COLUMNAS = tuple(c.name for c in CloserDailyReport.__table__.columns
 HIST = (('cash', 'Cash', 'usd', 'sum'), ('ventas', 'Ventas', 'n', 'sum'), ('show_rate', 'Show up', '%', 'avg'))
 # Lo que no tiene columna en `closer_daily_reports` (por persona, neto, revenue) se guarda en `DailyClose.data`.
 CALCULADOS = ('personas', 'personas_asistieron', 'ventas_p', 'senas_p', 'no_cerradas', 'cash_neto', 'revenue',
-              'show_base', 'show_asistieron')
+              'show_base', 'show_asistieron', 'seg_pendientes')
+# El desglose del cash en la vista compacta (ADR-W431): solo se muestra lo que tuvo cobros.
+GRUPOS_CASH = (('nuevo', 'Nuevo', ('pif', 'split', 'deposit')), ('cuotas', 'Cuotas', ('installment',)),
+               ('upsell', 'Upsell', ('upsell',)), ('renovacion', 'Renovación', ('renewal',)))
+# A qué tabla de Mi cartera lleva cada kpi.
+KPI_IR = {'cash': 'ventas', 'revenue': 'ventas', 'show_rate': 'agendas', 'close_llamada': 'agendas'}
+TTL_COMISION = 120
+_COMISION = {}
 
 
 def fila(user, dia):
@@ -80,7 +87,67 @@ def auto(user, dia, ctx):
     r = (ctx or {}).get('resumen')
     vals.update(closer_dia.a_columnas(r))
     vals.update(closer_dia.extra(r))
+    vals['seg_pendientes'] = _seguimientos_pendientes(user, dia)
     return vals
+
+
+def _seguimientos_pendientes(user, dia):
+    """Los seguimientos que tocaban hasta ese día y siguen sin hacerse (la lista del paso Seguimientos)."""
+    from app.services.closer_followup_service import CloserFollowUpService
+    try:
+        return sum(len(v) for v in CloserFollowUpService.get_today_grouped(user.id, dia.isoformat()).values())
+    except Exception as e:
+        logger.error(f"[reporte closer] seguimientos pendientes de {user.id} {dia}: {e}")
+        db.session.rollback()
+        return None
+
+
+def _comision(user, cash_dia):
+    """{dia, mes, tasa}: la comisión del cash del día y la que va del mes (la de la tarjeta del mazo).
+    La del mes se guarda en memoria un par de minutos: el autoguardado arma el día en cada tecla."""
+    import time
+    hit = _COMISION.get(user.id)
+    if not hit or time.time() - hit[0] > TTL_COMISION:
+        from app.services.commission_service import CommissionService
+        try:
+            c = CommissionService.get_closer_commission(user)
+            hit = (time.time(), {'tasa': c['rate'], 'mes': c['commission']})
+        except Exception as e:
+            logger.error(f"[reporte closer] comisión de {user.id}: {e}")
+            db.session.rollback()
+            return None
+        if len(_COMISION) > 500:
+            _COMISION.clear()
+        _COMISION[user.id] = hit
+    c = hit[1]
+    return {'dia': round((cash_dia or 0) * c['tasa'], 2), 'mes': c['mes'], 'tasa': c['tasa']}
+
+
+def _compacto(vals, d, r, cob):
+    """El día en una pantalla (ADR-W431): desglose del cash, embudo de llamadas y seguimientos."""
+    g = lambda k: vals.get(k) or 0  # noqa: E731
+    ll = r['llamadas'] if r else None
+    fugas = [('cancelo', 'Cancelaron', d['canceladas']), ('reagendo', 'Reagendaron', d['reprogramadas']),
+             ('no_show', 'No show', d['no_show'])]
+    if ll:
+        fugas.append(('sin_resultado', 'Sin resultado', ll['primera']['sin_resultado'] + ll['segunda']['sin_resultado']))
+        fugas.append(('por_ocurrir', 'Todavía no pasaron', ll['primera']['por_ocurrir'] + ll['segunda']['por_ocurrir']))
+    hechos = g('follow_ups_sent') + g('recoveries_contacted')
+    pendientes = vals.get('seg_pendientes')
+    return {
+        'cash': [{'k': k, 'l': l, 'v': round(sum((cob['por_tipo'].get(t) or {}).get('neto', 0) for t in tipos), 2)}
+                 for k, l, tipos in GRUPOS_CASH if any((cob['por_tipo'].get(t) or {}).get('neto') for t in tipos)],
+        'llamadas': {
+            'agendas': d['agendas'], 'primeras': g('first_call_scheduled'), 'segundas': g('second_call_scheduled'),
+            'fugas': [{'k': k, 'l': l, 'v': v} for k, l, v in fugas if v],
+            'presentes': d['asistieron'],
+            'oferta': r['presentaciones'] if r else g('offers_made'),
+            'ventas': d['ventas'], 'senas': d['senas'],
+            'ocupacion': d['slots_ocupados'],
+        },
+        'seguimientos': {'lista': hechos + (pendientes or 0), 'hechos': hechos,
+                         'respondieron': g('follow_ups_replied') + g('recoveries_replied'), 'pendientes': pendientes},
+    }
 
 
 def sugeridos(user, dia, ctx, vals):
@@ -154,7 +221,7 @@ def pendientes(user, dia, ctx, vals):
                                ('llamadas_sin_registrar', 'llamada sin registrar', 'llamadas sin registrar'),
                                ('seguimientos_sin_realizar', 'seguimiento atrasado', 'seguimientos atrasados')):
         if a.get(clave):
-            avisos.append({'titulo': plural(a[clave], uno, varios), 'detalle': 'De días anteriores. No bloquea el cierre.'})
+            avisos.append({'titulo': plural(a[clave], uno, varios), 'detalle': 'De días anteriores'})
     return {'agendas': agendas, 'avisos': avisos}
 
 
@@ -194,7 +261,12 @@ def numeros(user, dia, ctx, vals, kpis):
     g = lambda k: vals.get(k) or 0  # noqa: E731
     r = ctx.get('resumen')
     subs = _subs(r, d)
-    kpis = [{**k, 'sub': subs.get(k['clave'])} for k in kpis]
+    base_show = vals.get('show_base')
+    cuentas = {'show_rate': (vals.get('show_asistieron') or 0, base_show) if base_show else None,
+               'close_llamada': (d['ventas'], r['asistieron']) if r and r['asistieron'] else None}
+    kpis = [{**k, 'sub': subs.get(k['clave']), 'ir': KPI_IR.get(k['clave']),
+             'cuenta': f"{cuentas[k['clave']][0]:g} de {cuentas[k['clave']][1]:g}" if cuentas.get(k['clave']) else None}
+            for k in kpis]
     ll = r['llamadas'] if r else None
     celda = lambda k: {'clave': k, 'v': g(k)}  # noqa: E731
     filas_llamadas = [{'l': l, 'celdas': [celda(f'first_call_{k}'), celda(f'second_call_{k}')]}
@@ -209,9 +281,12 @@ def numeros(user, dia, ctx, vals, kpis):
     limpio = not _sin_resultado(ctx) and not (ctx.get('atraso') or {}).get('total')
     faltan_seg = _meta_seguimientos(user, dia)
     personas = r['personas'] if r else 0
+    compacto = _compacto(vals, d, r, cob)
+    compacto['comision'] = _comision(user, cob['neto'])
     return {
         'fuente': FUENTE,
         'kpis': kpis,
+        'closer': compacto,
         # Por persona, como el embudo del dashboard (ADR-W421): cada lead una vez aunque tenga 1ª y 2ª.
         'embudo': {'tit': 'Del día · por persona', 'unidad': 'n', 'pasos': [
             {'clave': 'personas', 'l': 'Personas', 'v': personas},

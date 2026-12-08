@@ -79,6 +79,11 @@ def armar(user, rol, periodo):
         serie = [x['kpis'].get(clave) for x in dias]
         kpis.append({'clave': clave, 'l': l, 'v': _agregar(serie, modo), 'f': f, 'modo': modo,
                      'prev': _agregar([x['kpis'].get(clave) for x in previos], modo), 'serie': serie})
+    # Cuánto tardan en hacer el reporte (ADR-W431): promedio del período y el de cada día.
+    seg = lambda x: ((x['close'].data or {}).get('tiempo') or {}).get('segundos') if x['close'] else None  # noqa: E731
+    kpis.append({'l': 'Tiempo del reporte', 'v': _agregar([seg(x) for x in dias], 'avg'), 'f': 'seg', 'modo': 'avg',
+                 'menos': True, 'prev': _agregar([seg(x) for x in previos], 'avg'),
+                 'serie': [seg(x) for x in dias]})
     clave, l, f, _ = m.HIST[0]
     return {
         'kpis': kpis,
@@ -88,6 +93,7 @@ def armar(user, rol, periodo):
             'fecha': x['fecha'].isoformat(), 'estado': x['estado'],
             'victoria': texto_victoria(x['close']) if x['close'] else _victoria_vieja(x['row']),
             'manana': (x['close'].tomorrow or '') if x['close'] else '',
+            'tiempo': ((x['close'].data or {}).get('tiempo') or None) if x['close'] else None,
             'numeros': [{'clave': c, 'l': lab, 'v': x['kpis'].get(c), 'f': fmt} for c, lab, fmt, _ in m.HIST],
         } for x in reversed(dias)],
     }

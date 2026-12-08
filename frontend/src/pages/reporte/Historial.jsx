@@ -1,6 +1,7 @@
 // Historial: KPIs del período, barras por día, constancia y el día por día (con «Editar este día»).
 import { useState } from 'react';
 import clsx from 'clsx';
+import { Timer } from 'lucide-react';
 import { Chip, Segmented, Skeleton, SkeletonKpi, SkeletonPanel } from '../../components/standard';
 import useHistorial from './useHistorial';
 import Exp from './Exp';
@@ -9,6 +10,7 @@ import { Kpi, MetaBar } from './piezas';
 import { CLASE_ESTADO, COLOR_ESTADO, TEXTO_ESTADO, nomDia, plano } from './formato';
 
 const PERIODOS = [{ value: '7', label: '7 días' }, { value: 'mes', label: 'Este mes' }, { value: '30', label: '30 días' }];
+const PASOS_TIEMPO = [['numeros', 'Números'], ['victoria', 'Victoria'], ['manana', 'Mañana']];
 const NOMBRE_PERIODO = { 7: '7 días', mes: 'este mes', 30: '30 días' };
 
 function Barras({ barras, hoy }) {
@@ -61,7 +63,14 @@ function Dia({ d, k, hoy, onEditar }) {
                 <b>{nomDia(d.fecha)}</b>
                 <Chip subtle color={COLOR_ESTADO[d.estado]}>{TEXTO_ESTADO[d.estado] || d.estado}</Chip>
                 <span className="txt">{libre ? '' : d.victoria || '—'}</span>
-                <span className="num">{libre || !primero ? '' : plano(primero.v, primero.f)}</span>
+                <span className="num">
+                    {d.tiempo?.segundos > 0 && (
+                        <small data-tip={`Tiempo del reporte|${PASOS_TIEMPO.map(([k, l]) => `${l} ${plano(d.tiempo.pasos?.[k] || 0, 'seg')}`).join(' · ')}`}>
+                            <Timer size={12} aria-hidden="true" />{plano(d.tiempo.segundos, 'seg')}
+                        </small>
+                    )}
+                    {libre || !primero ? '' : plano(primero.v, primero.f)}
+                </span>
             </summary>
             <div className="rp-dia__cuerpo">
                 {libre ? <p>No laborable.</p> : (
@@ -120,7 +129,7 @@ export default function Historial({ userId, hoy, onEditar }) {
                     </div>
                 </section>
                 <section className="rp-card ui-panel">
-                    <div className="rp-card__cab"><h3>Día por día</h3><small>Tocá un día para ver el cierre completo</small></div>
+                    <div className="rp-card__cab"><h3>Día por día</h3></div>
                     <div className="rp-dias">
                         {dias.map((d, k) => <Dia key={d.fecha} d={d} k={k} hoy={hoy} onEditar={onEditar} />)}
                         {dias.length === 0 && <p className="rp-sub">Todavía no hay días en este período.</p>}

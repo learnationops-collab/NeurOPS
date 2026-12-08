@@ -96,7 +96,7 @@ def post_enviar():
     if error:
         return error
     try:
-        calc, discord = enviar(user, rol, dia)
+        calc, discord = enviar(user, rol, dia, body.get('tiempo') if user.id == current_user.id else None)
         return jsonify({**dia_mod.armar(user, dia, rol, calc), 'discord': discord}), 200
     except Exception as e:
         db.session.rollback()

@@ -18,8 +18,31 @@ from app.reporte_dia.estado import status_guardado
 logger = logging.getLogger(__name__)
 
 
-def enviar(user, rol, dia):
-    """Cierra y manda el día. Devuelve (calc, salió_a_discord)."""
+PASOS_TIEMPO = ('numeros', 'victoria', 'manana')
+MAX_SEGUNDOS = 6 * 3600
+
+
+def _tiempo(crudo):
+    """Lo que tardó en hacer el reporte (ADR-W431): {segundos, pasos:{numeros, victoria, manana}, iniciado_en}.
+    None si no vino o no sirve."""
+    if not isinstance(crudo, dict):
+        return None
+    def seg(v):
+        try:
+            return max(0, min(MAX_SEGUNDOS, int(float(v))))
+        except (TypeError, ValueError):
+            return 0
+    pasos = crudo.get('pasos') if isinstance(crudo.get('pasos'), dict) else {}
+    limpio = {k: seg(pasos.get(k)) for k in PASOS_TIEMPO}
+    total = sum(limpio.values()) or seg(crudo.get('segundos'))
+    if not total:
+        return None
+    return {'segundos': total, 'pasos': limpio, 'iniciado_en': str(crudo.get('iniciado_en') or '')[:40]}
+
+
+def enviar(user, rol, dia, tiempo=None):
+    """Cierra y manda el día. Devuelve (calc, salió_a_discord). `tiempo` se guarda solo la primera vez:
+    volver a enviar no pisa lo que tardó el reporte original."""
     m = modulo(rol)
     close = cierre_o_nuevo(user, dia, rol, m, nacer_cerrado=False)
     calc = calcular(user, dia, rol, close, recalcular=True)
@@ -28,6 +51,9 @@ def enviar(user, rol, dia):
         if item['clave'] not in d['mano'] and item['valor'] is not None:
             d['mano'][item['clave']] = item['valor']
     d['enviado_en'] = datetime.utcnow().isoformat() + 'Z'
+    t = _tiempo(tiempo)
+    if t and not d.get('tiempo'):
+        d['tiempo'] = {**t, 'enviado_en': d['enviado_en']}
     close.data = d
     flag_modified(close, 'data')
     close.escrito_en = datetime.utcnow()

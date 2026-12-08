@@ -1,8 +1,7 @@
-// «Antes de que se cierre»: agendas sin resultado (con su select), avisos y datos a mano por grupo.
+// «Falta cargar»: agendas sin resultado (con su select), avisos y datos a mano por grupo.
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Button, Input, Select } from '../../components/standard';
-import { CabCard } from './piezas';
 import { aNumero } from './bloques/comun';
 
 export const manoVacio = (m) => m.valor == null || m.valor === '';
@@ -14,7 +13,7 @@ function Tile({ m, k, onCambio }) {
     // Lo que trae el servidor entra solo si la persona no está escribiendo en este campo.
     useEffect(() => { if (!foco.current) setTxt(m.valor == null ? '' : String(m.valor)); }, [m.valor]);
     const lleno = txt.trim() !== '';
-    const rotulo = !lleno ? 'A mano' : m.sugerido && !tocado ? 'Sugerido · confirmalo' : 'Cargado';
+    const rotulo = !lleno ? 'A mano' : m.sugerido && !tocado ? 'Sugerido' : 'Cargado';
     return (
         <label className={clsx('rp-tile mano', lleno && 'lleno')} style={{ animationDelay: `${k * 40}ms` }}>
             <em>{rotulo}</em>
@@ -39,23 +38,23 @@ function PedirMotivo({ pedido, onGuardar, onCancelar }) {
     );
 }
 
-export default function Pendientes({ pendientes, resueltas, pasado, editar, cargarResultado: cargar }) {
+// `sinMano`: los datos a mano se cargan en otro lado (los slots del closer van en su embudo).
+export default function Pendientes({ pendientes, resueltas, sinMano = false, editar, cargarResultado: cargar }) {
     const [pedido, setPedido] = useState(null);
     const cargarResultado = async (a, resultado, motivo) => {
         const r = await cargar(a, resultado, motivo);
         setPedido(r?.pregunta ? { id: a.id, agenda: a, resultado, pregunta: r.pregunta } : null);
     };
-    const agendas = pendientes?.agendas || [], avisos = pendientes?.avisos || [], mano = pendientes?.mano || [];
+    const agendas = pendientes?.agendas || [], avisos = pendientes?.avisos || [], mano = sinMano ? [] : pendientes?.mano || [];
     const hechas = Object.values(resueltas).filter((r) => !agendas.some((a) => a.id === r.agenda.id));
     const p = agendas.filter((a) => !resueltas[a.id]).length + mano.filter(manoVacio).length;
     const grupos = [...new Set(mano.map((m) => m.grupo))];
     return (
         <section className="rp-card ui-panel" id="rp-c-pen">
-            <CabCard n="!" titulo="Antes de que se cierre" ok={!p} warn={p > 0}>
-                <small>{p
-                    ? `${p} pendiente${p > 1 ? 's' : ''} · ${pasado ? 'mientras falten, el día queda incompleto' : 'si quedan a las 10:00, el día se cierra incompleto'}`
-                    : 'Todo cargado'}</small>
-            </CabCard>
+            <div className="rp-card__cab">
+                <h3>{p ? 'Falta cargar' : 'Todo cargado'}</h3>
+                {p > 0 && <span className="rp-cta">{p}</span>}
+            </div>
             {(agendas.length > 0 || avisos.length > 0 || hechas.length > 0) && (
                 <div className="rp-rv">
                     {agendas.map((a) => {
