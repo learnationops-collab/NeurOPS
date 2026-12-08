@@ -7,11 +7,11 @@ import useEstadoGuardado from '../../../hooks/useEstadoGuardado';
 import { modoCumple } from './filtroFacetas';
 
 /** Las condiciones de un filtro sin vacíos y en orden: dos filtros iguales dan el mismo texto. */
-const huella = (facetas, modo) => JSON.stringify([modoCumple(modo), Object.keys(facetas || {}).sort()
+export const huella = (facetas, modo) => JSON.stringify([modoCumple(modo), Object.keys(facetas || {}).sort()
     .filter(k => (facetas[k] || []).length).map(k => [k, [...facetas[k]].sort()])]);
 
 /** «Cumple · Closer, Fuente ×3»: qué guarda un filtro, sin listar cada valor. */
-const resumenDe = (def, g) => {
+export const resumenDe = (def, g) => {
     const partes = def.facetas.filter(fa => (g.facetas[fa.key] || []).length)
         .map(fa => (g.facetas[fa.key].length > 1 ? `${fa.label} ×${g.facetas[fa.key].length}` : fa.label));
     return `${g.modo === 'no_cumple' ? 'No cumple' : 'Cumple'} · ${partes.join(', ') || 'sin condiciones'}`;

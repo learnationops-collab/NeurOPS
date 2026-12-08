@@ -11,6 +11,7 @@ import { DIAS_DATO_VIEJO, diasDesde, formatoAcademia, haceCuanto } from './acade
 import { SIN_PALABRA_CLAVE } from './tablasSetter';
 import { CeldaMotivo, ConMotivo, llevaMotivo } from './MotivoDeEstado';
 import EtiquetaDescartado from '../../../components/shared/EtiquetaDescartado';
+import { CeldaRecorrido } from './CeldasLead';
 
 // 2ª de presentación o de seguimiento (ADR-W420).
 const SEGUNDA_DE = { presentacion: '2ª de presentación', seguimiento: '2ª de seguimiento' };
@@ -78,7 +79,7 @@ const Celda = ({ fila, col }) => {
         // `title` con el texto entero: la celda lo corta con «…» cuando no entra.
         // Una agenda de 2ª llamada lo dice (Mario, 08/12/2026: la 1ª y la 2ª del mismo lead parecían copias).
         case 'cliente': {
-            const segunda = fila.tipo_llamada === 'segunda'
+            const segunda = !fila._lead && fila.tipo_llamada === 'segunda'
                 ? (SEGUNDA_DE[fila.segunda_de] || '2ª llamada') : null;
             const sub = [segunda, fila.ig].filter(Boolean).join(' · ');
             return (
@@ -138,6 +139,11 @@ const Celda = ({ fila, col }) => {
             );
         case 'estado':
             return <ChipTono chip={fila.estado} />;
+        // Mi cartera por lead (ADR-W424): sus llamadas en orden y en qué terminó.
+        case 'recorrido':
+            return <CeldaRecorrido fila={fila} />;
+        case 'estado_final':
+            return fila.estado_final ? <ChipTono chip={fila.estado_final} /> : <span className="celda mut40">—</span>;
         case 'tipo_pago':
             return (
                 <>
@@ -309,7 +315,7 @@ const Celda = ({ fila, col }) => {
 };
 
 /** Las columnas que se leen como un chip de estado: en una tarjeta van arriba, no en la lista de datos. */
-const COLS_CHIP = new Set(['pre_call', 'post_call', 'estado', 'estado_venta', 'academia']);
+const COLS_CHIP = new Set(['pre_call', 'post_call', 'estado', 'estado_final', 'estado_venta', 'academia']);
 /** Y estas ya están en el encabezado de la tarjeta o no son un dato. */
 const COLS_FUERA = new Set(['cliente', 'ver']);
 

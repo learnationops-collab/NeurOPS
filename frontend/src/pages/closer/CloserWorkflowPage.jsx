@@ -1634,11 +1634,18 @@ const CloserWorkflowPage = () => {
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
                 <div className="topin topin--buscador">
                     <div className="brand-v6">
-                        <div className="logo-v6">L</div>
-                        <div>
-                            <h1>{esTriage ? 'Triage Workspace' : 'Closer Workspace'}</h1>
-                            <small>Learnation</small>
-                        </div>
+                        {/* Solo el isotipo (Mario, 08/12/2026): el aprobado de la biblioteca de logos, sin aura por el tamaño. */}
+                        <svg className="logo-v6" viewBox="0 0 100 100" role="img" aria-label="Learnation">
+                            <defs>
+                                <linearGradient id="ln-ws" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
+                                    <stop offset="0%" stopColor="#FF3FA4" /><stop offset="100%" stopColor="#FF6AD5" />
+                                </linearGradient>
+                            </defs>
+                            <rect width="100" height="100" rx="26" fill="url(#ln-ws)" />
+                            <path fill="#FFF" stroke="#FFF" strokeWidth="4" strokeLinejoin="round"
+                                d="M22 18 H40 C40 46 56 60 82 60 V82 H22 Z" />
+                        </svg>
+                        <h1 className="sr-only">{esTriage ? 'Triage Workspace' : 'Closer Workspace'}</h1>
                         {/* El recordatorio de las novedades sin terminar (ADR-W263). */}
                         <span data-nv-recuerda="" style={{ display: 'contents' }} />
                     </div>
@@ -1654,7 +1661,7 @@ const CloserWorkflowPage = () => {
                             <input
                                 id="q"
                                 ref={buscadorRef}
-                                placeholder={paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar lead por nombre, @IG o examen…'}
+                                placeholder={paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
                                 autoComplete="off"
                                 aria-busy={resolviendoLead}
                                 value={searchQuery}

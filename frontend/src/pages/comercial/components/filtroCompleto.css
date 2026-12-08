@@ -1,0 +1,84 @@
+/* La ventana «Filtros» de Revisar y la barra nueva de Mi cartera (ADR-W424). */
+.dc-shell.scrim.fc-capa{z-index:1100}
+.dc-shell .fc{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(1040px,100%);
+  max-height:min(88dvh,900px);background:var(--bg-surface);border:1px solid var(--border-main);
+  border-top-color:var(--sheen);border-radius:28px;box-shadow:var(--shadow-main);overflow:hidden;
+  animation:fcIn .22s cubic-bezier(.22,1,.36,1) both}
+.dc-shell .fc:focus{outline:none}
+@keyframes fcIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.dc-shell .fc-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4);
+  padding:var(--s5) var(--s5) var(--s4)}
+.dc-shell .fc-tit{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 2px;color:var(--text-on-surface);text-wrap:balance}
+.dc-shell .fc-nota{font-size:12px;line-height:1.45;color:var(--text-muted);margin:0}
+.dc-shell .fc-rotulo{display:block;font-size:11.5px;font-weight:700;color:var(--text-muted);margin:0 0 8px}
+.dc-shell .fc-cuerpo{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:0;
+  border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)}
+.dc-shell .fc-riel{display:flex;flex-direction:column;gap:var(--s3);min-height:0;padding:var(--s4);
+  border-right:1px solid var(--border-subtle);background:var(--bg-element);overflow-y:auto;overscroll-behavior:contain}
+.dc-shell .fc-riel-tit{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin:0;color:var(--text-on-surface)}
+.dc-shell .fc-riel-lista{display:grid;gap:4px}
+.dc-shell .fc-riel-pie{margin-top:auto;padding-top:var(--s3);border-top:1px solid var(--border-subtle);display:grid;gap:6px}
+.dc-shell .fc-guardado{display:flex;align-items:center;gap:2px;border-radius:14px;padding-right:4px;
+  transition:background-color .15s ease}
+.dc-shell .fc-guardado:hover,.dc-shell .fc-guardado[data-on]{background:var(--mat-3)}
+.dc-shell .fc-guardado[data-on]{box-shadow:inset 2px 0 0 var(--brand-secondary)}
+.dc-shell .fc-guardado-btn{flex:1;min-width:0;display:grid;gap:1px;text-align:left;padding:8px 10px;border-radius:14px;cursor:pointer}
+.dc-shell .fc-guardado-btn b{font-size:13px;font-weight:700;color:var(--text-on-surface)}
+.dc-shell .fc-guardado-btn small{font-size:11px;color:var(--text-muted-40)}
+.dc-shell .fc-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s4) var(--s5) var(--s5);
+  display:grid;gap:var(--s5);align-content:start}
+.dc-shell .fc-sec{display:grid;gap:var(--s3);min-width:0}
+.dc-shell .fc-sec--fila{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);align-items:flex-start}
+.dc-shell .fc-sec--fila .fc-nota{margin-top:6px}
+.dc-shell .fc-sec-tit{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14px;font-weight:800;
+  margin:0;padding-top:var(--s4);border-top:1px solid var(--border-subtle);color:var(--text-on-surface)}
+.dc-shell .fc-sec-tit small{font-size:12px;font-weight:500;color:var(--text-muted)}
+.dc-shell .fc-faceta{min-width:0}
+.dc-shell .fc-busca{height:42px;max-width:420px}
+.dc-shell .fc-ops{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.dc-shell .fc-op{display:inline-flex;align-items:center;gap:8px;max-width:260px;height:32px;padding:0 12px;
+  border-radius:var(--radius-pill);border:1px solid var(--border-control);font-size:12.5px;font-weight:600;
+  color:var(--text-muted);cursor:pointer;touch-action:manipulation;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease}
+.dc-shell .fc-op small{font-size:11px;font-weight:600;color:var(--text-muted-40);font-variant-numeric:tabular-nums}
+.dc-shell .fc-op:hover{border-color:var(--text-muted);color:var(--text-on-surface)}
+.dc-shell .fc-op:active{transform:scale(.97)}
+.dc-shell .fc-op[aria-checked="true"]{background:var(--brand-secondary-surface);border-color:var(--brand-secondary-border);
+  color:var(--text-on-surface)}
+.dc-shell .fc-op[aria-checked="true"] small{color:var(--brand-secondary)}
+.dc-shell .fc-op:focus-visible,.dc-shell .fc-guardado-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dc-shell .fc-pie{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s3) var(--s5)}
+.dc-shell .fc-pie .fc-nota{margin-right:auto}
+.dc-shell .fc-ver{background:var(--brand-secondary);border-color:var(--brand-secondary);color:#fff;font-variant-numeric:tabular-nums}
+.dc-shell .fc-ver:hover{filter:brightness(1.08)}
+@media (max-width:820px){
+  .dc-shell .fc{max-height:92dvh;border-radius:24px}
+  .dc-shell .fc-cuerpo{grid-template-columns:1fr;overflow-y:auto}
+  .dc-shell .fc-riel{order:2;border-right:0;border-top:1px solid var(--border-subtle);overflow:visible}
+  .dc-shell .fc-main{overflow:visible}}
+@media (prefers-reduced-motion:reduce){.dc-shell .fc{animation:none}.dc-shell .fc-op{transition:none}}
+
+/* ---- Mi cartera sin recuadro: las pestañas arriba con el alcance, y una sola barra de controles. ---- */
+.dc-shell .panel.panel--plano{background:none;border:0;padding:0;box-shadow:none;backdrop-filter:none}
+.dc-shell .panel.panel--plano::before,.dc-shell .panel.panel--plano::after{content:none}
+.dc-shell .rev-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
+.dc-shell .rev-cab .barra-der{margin-left:auto}
+.dc-shell .rev-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-bottom:var(--s4)}
+.dc-shell .rev-barra .rev-fin{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.dc-shell .menu-rot{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-muted-40);padding:8px 12px 4px;margin:0}
+
+/* ---- El recorrido de un lead: una pastilla por llamada, en orden. Color de estado + su nombre. ---- */
+.dc-shell .recorrido{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.dc-shell .rec-paso{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;min-width:0;
+  border-radius:var(--radius-pill);background:color-mix(in srgb,var(--c) 12%,transparent);
+  font-size:11.5px;font-weight:600;color:var(--text-on-surface);white-space:nowrap}
+.dc-shell .rec-paso b{display:inline-grid;place-items:center;min-width:20px;height:16px;padding:0 5px;border-radius:var(--radius-pill);
+  background:var(--c);color:var(--bg-surface);font-size:10px;font-weight:800}
+.dc-shell .rec-paso[data-fuera]{opacity:.62}
+.dc-shell .rec-paso[data-fuera] .trunc{text-decoration:line-through}
+.dc-shell .rec-flecha{color:var(--text-muted-40);font-size:11px}
+
+/* En Revisar el período, el segmento y el país subieron a la lista: la barra de la página, vacía, no ocupa lugar. */
+.dc-shell .barra-der:empty{display:none}
+.dc-shell .barra:has(> .barra-der:empty:only-child){display:none}

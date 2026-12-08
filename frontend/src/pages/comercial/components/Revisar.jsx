@@ -1,23 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Download, Filter, Inbox, LayoutGrid, List, Plus, Rows, RotateCcw, Search,
-    SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, Download, Inbox, Plus, Rows, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 // El ícono "i" es el `Tip` compartido: la burbuja va en un portal porque acá cae al final de la
 // barra, pegada al borde derecho, y antes se cortaba (ver `Tip.jsx`).
 import { FalloCarga, Tip, fmt } from './Shared';
-import Cifra from './Cifra';
-import { DIMENSION_PROPIA, TABLAS_POR_ROL, defDe, valoresVigentes, ventaSuma } from './tablasDef';
+import { DIMENSION_PROPIA, TABLAS_POR_ROL, defDe, valoresVigentes } from './tablasDef';
 import { defDeTabla } from './tablasSetter';
-import PanelConfigurar from './PanelConfigurar';
-import FiltrosGuardados from './FiltrosGuardados';
+import FiltroCompleto from './FiltroCompleto';
+import MenuVista from './MenuVista';
+import TotalesTira from './TotalesTira';
+import { totalesDe } from './totalesRevisar';
+import { admiteLeads, defDeLeads, leadsDe, quienEs } from './leadsDeAgendas';
 import PanelExportar from './PanelExportar';
 import { useEnPantalla } from '../../../components/ui/useEnPantalla';
 import RevisarLista, { EsqueletoRevisar, claveDe } from './RevisarLista';
 import { columnasOrdenables, ordenarFilas, siguienteOrden } from './ordenFilas';
 import MenuOrdenar from './MenuOrdenar';
 import AcademiaBarra, { SelectorColumnas } from './AcademiaBarra';
-import ConciliacionAgendas from './ConciliacionAgendas';
-import { itemTotalAcademia } from './academia';
-import { itemsDeAgendas } from './tiraAgendas';
 import { useModoVista } from '../../../components/listas/useModoVista';
 import { useGruposElegidos } from '../../../components/listas/useGruposElegidos';
 import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple, rotuloDe, rotuloModo } from './filtroFacetas';
@@ -31,8 +29,8 @@ export { TABLAS_POR_ROL, duplicadasDe, estadoDeAgenda, fueConfirmada, asistio, p
 export { ChipTono } from './RevisarLista';
 
 /**
- * Revisar: el libro de registros con un buscador, un filtro rápido, UN botón que abre todas las
- * facetas y la tira de totales de lo filtrado arriba de la tabla.
+ * Revisar: el libro de registros con UNA barra (Filtros, Agrupar, Ordenar, Vista) y la tira de totales de
+ * lo filtrado arriba de la tabla. Todo lo que recorta la lista vive en la ventana «Filtros» (ADR-W424).
  *
  * Todo el filtrado (búsqueda, facetas y filtro rápido) se hace en el cliente sobre las filas del
  * período, que ya vienen del backend. Eso es lo que permite que los contadores del filtro rápido,
@@ -55,65 +53,6 @@ export { ChipTono } from './RevisarLista';
  */
 
 
-const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** "1 cliente" / "3 clientes": el rótulo de una cuenta concuerda con su número. */
-const segun = (n, uno, varios) => (n === 1 ? uno : varios);
-
-/**
- * Totales de lo filtrado: una tira de verificación, no un panel de tarjetas.
- *
- * Cada número lleva un rótulo corto y, como mucho, una bajada que sirve para comprobarlo ("18 de
- * 22", "9 con saldo"). Lo que antes iba escrito al lado para que no se lo malinterprete ("deuda ·
- * de esta cartera", "cobrado · desde siempre") pasó al "i" del rótulo: el usuario pidió menos texto
- * (30/09/2026) y esas aclaraciones se leen una vez, no cada vez que se mira la tira.
- *
- * El dibujo sigue a la tarjeta de Cierre del dashboard: el número grande y en negrita, y debajo su
- * rótulo y su bajada, chicos y apagados. Arriba, de quién es la lista (`alcance`, corto: la
- * búsqueda ya se lee en su campo).
- *
- * `filtrada` (hay filtro rápido, etiquetas o búsqueda) se dice sin palabras: el borde y un embudo
- * junto al alcance toman el rosa de las pastillas de filtro encendidas, que es la misma señal que
- * el usuario ya lee arriba. No se repite "11 de 40" en cada número: el "mostrando X de Y" de la
- * barra ya lo cuenta, y en una tasa ("63%") ese "de" no significa nada.
- *
- * La grilla (CSS, `.tot-grid`) nunca deja un número solo en la última fila: `data-n` es cuántos
- * hay, y con eso cada ancho elige una fila, una grilla pareja o una columna.
- *
- * Cada número cuenta hasta su valor (`Cifra`, la del dashboard): desde 0 al llegar la tabla y
- * desde el que se veía cuando cambia el filtro. Con movimiento reducido, quieto. Sin
- * `AnimatePresence` a propósito: Revisar vive también dentro del mazo del closer.
- */
-const TotalesTira = ({ items, alcance, filtrada }) => (
-    <div className={`tot-tira${filtrada ? ' tot-tira--filtrada' : ''}`} data-n={items.length}
-        style={{ '--n': items.length }} role="group"
-        aria-label={filtrada ? 'Totales de lo filtrado' : 'Totales de la lista'}>
-        {alcance && (
-            <small className="tot-alcance" title={filtrada ? 'Totales de lo filtrado' : undefined}>
-                {filtrada && <Filter size={11} strokeWidth={2.6} className="tot-embudo" aria-hidden="true" />}
-                <small className="trunc">{alcance}</small>
-            </small>
-        )}
-        <div className="tot-grid">
-            {items.map(t => (
-                <div key={t.key} className="tot-celda" data-total={t.key}>
-                    {/* `<b>` y `<small>`, no `<span>`: fuera de `.dc-shell` el CSS global fuerza el
-                        peso de los span con !important, y estas dos conservan el suyo. La cifra
-                        cuenta desde la que se estaba viendo: al cambiar el filtro se ve moverse. */}
-                    <Cifra tag="b" className="tot-n" style={{ color: t.color }} valor={t.valor}
-                        desdeAnterior duracion={600} />
-                    <span className="tot-pie">
-                        <small className="tot-rot">
-                            {t.label}
-                            {t.ayuda && <Tip titulo={mayuscula(t.label)} texto={t.ayuda} />}
-                        </small>
-                        {t.hint && <small className="tot-hint">{t.hint}</small>}
-                    </span>
-                </div>
-            ))}
-        </div>
-    </div>
-);
 
 /**
  * `tablas` son las que ofrece la fila de pestañas (por defecto, las del rol). Con una sola no hay
@@ -127,7 +66,7 @@ const TotalesTira = ({ items, alcance, filtrada }) => (
 const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcance, onAbrirFila,
     filtroInicial, onOlvidarFiltro, puedeElegirEquipo = true, onSincronizarAcademia = null,
     tablas = null, puedeExportar = false, operacion = null, onRecargar = null, fallo = false,
-    conTodas = false, compartido = null }) => {
+    conTodas = false, compartido = null, controles = null, sinBusqueda = false }) => {
     const [query, setQuery] = useState('');
     // `compartido` (ADR-W190): el Filtro completo de Agendas que Revisar comparte con Analizar,
     // `{facetas, modo, onCambiar}`. Lo que se elige acá se ve allá y al revés.
@@ -137,7 +76,6 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const [chip, setChip] = useState(null);
     const [menu, setMenu] = useState(null);
     // Los menús de la barra quedan enteros en la pantalla (ver `useEnPantalla`).
-    const rapidoEnPantalla = useEnPantalla();
     const agruparEnPantalla = useEnPantalla();
     const [agrupacion, setAgrupacion] = useState(null);
     // `{ key, dir }` de la columna por la que se ordena, o null para el orden de la tabla.
@@ -145,6 +83,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     // Qué juego de columnas se ve: el de siempre o el de la Academia (solo Clientes y Ventas, las
     // tablas con `colsAcademia`). Son las mismas filas y el mismo filtro: cambia qué se muestra.
     const [columnas, setColumnas] = useState('base');
+    // Agendas se lee por lead (ADR-W424); quien llega desde un número la ve por llamada, que es lo que ese número contó.
+    const [unidad, setUnidad] = useState('leads');
     // Operar (10/10/2026): las filas tildadas, por su clave, y la acción abierta con su panel.
     const [seleccion, setSeleccion] = useState(() => new Set());
     const [abierta, setAbierta] = useState(null);
@@ -236,6 +176,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
             setAgrupacion(null);
             setOrden(null);
             setColumnas('base');
+            setUnidad(token !== null && token !== origen.token ? 'llamadas' : 'leads');
             // Lo tildado es de una tabla: en otra, o con otro filtro de origen, son otras filas.
             setSeleccion(new Set());
         }
@@ -271,7 +212,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     useEffect(() => {
         if (!menu) return undefined;
         const fuera = (e) => {
-            if (mas.current?.contains(e.target)) return;
+            if (menu === 'config' || mas.current?.contains(e.target)) return;
             if (barra.current && !barra.current.contains(e.target)) setMenu(null);
         };
         const escape = (e) => {
@@ -310,11 +251,20 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
         [filtradas, rapido, facetas]);
     // El orden va DESPUÉS de todo el filtrado (ver `ordenFilas.js`): no cambia qué filas entran,
     // así que los contadores y la tira de totales no se enteran.
-    const ordenables = useMemo(() => columnasOrdenables(def), [def]);
+    const porLeads = !operacion && unidad === 'leads' && admiteLeads(tabla, def);
+    const leads = useMemo(() => (porLeads ? leadsDe(filas, mostradas) : null), [porLeads, filas, mostradas]);
+    // La definición con la que se dibuja, ordena y agrupa: por lead cambian las columnas, no los filtros.
+    const defLista = useMemo(() => (porLeads ? defDeLeads(def) : def), [porLeads, def]);
+    const ordenables = useMemo(() => columnasOrdenables(defLista), [defLista]);
     const colOrden = ordenables.find(c => c.key === orden?.key) || null;
     const visibles = useMemo(
-        () => ordenarFilas(mostradas, colOrden?.orden, orden?.dir),
-        [mostradas, colOrden, orden]);
+        () => ordenarFilas(leads || mostradas, colOrden?.orden, orden?.dir),
+        [leads, mostradas, colOrden, orden]);
+    // Cuántas filas deja cada opción de «Qué mostrar»: leads o llamadas, según cómo se mira.
+    const cuentaDe = (c) => {
+        const pasan = filtradas.filter(pasaRapido(c));
+        return porLeads ? new Set(pasan.map(quienEs)).size : pasan.length;
+    };
     // El período entero para Exportar, con el mismo orden de columna que la lista. Solo se ordena
     // con el panel abierto: el resto del tiempo nadie lo lee.
     const todasOrdenadas = useMemo(
@@ -356,11 +306,11 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     };
 
     const activas = def.facetas.reduce((a, f) => a + (facetas[f.key]?.length || 0), 0);
-    const conAcademia = columnas === 'academia' && !!def.colsAcademia;
+    const conAcademia = columnas === 'academia' && !!defLista.colsAcademia;
     // La definición que se DIBUJA: la de la tabla con el juego de columnas elegido. Filtros, chips,
     // facetas y totales siguen leyendo `def`, que es la misma para los dos juegos.
-    const defVista = useMemo(() => (conAcademia ? { ...def, cols: def.colsAcademia } : def),
-        [def, conAcademia]);
+    const defVista = useMemo(() => (conAcademia ? { ...defLista, cols: defLista.colsAcademia } : defLista),
+        [defLista, conAcademia]);
     // `min` (px) es el ancho del que una columna no baja (ver `COLS_ACADEMIA`): la que no lo trae
     // puede angostarse hasta 0 y corta su texto con «…».
     // Quien opera suma dos columnas fijas: la casilla adelante y el «⋯» al final (ver `RevisarLista`).
@@ -372,8 +322,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     // Quien ve solo sus propias filas no puede agruparse por sí mismo: sería un grupo único con
     // todo adentro. La dirección conserva todas las dimensiones (ver `DIMENSION_PROPIA`).
     const agrupables = useMemo(
-        () => (def.agrupables || []).filter(d => puedeElegirEquipo || d.key !== DIMENSION_PROPIA[rol]),
-        [def, puedeElegirEquipo, rol]);
+        () => (defLista.agrupables || []).filter(d => puedeElegirEquipo || d.key !== DIMENSION_PROPIA[rol]),
+        [defLista, puedeElegirEquipo, rol]);
     const dimension = agrupables.find(d => d.key === agrupacion) || null;
 
     // Qué grupos abrió el usuario se guarda ACÁ y no en la lista, porque Revisar la desmonta
@@ -439,230 +389,65 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const criterios = def.facetas.flatMap(fa => (facetas[fa.key] || []).map(
         valor => ({ clave: fa.key, faceta: fa.label, valor })));
 
-    /**
-     * Los números de la tira, recalculados sobre las filas que muestra la lista (búsqueda, facetas
-     * y filtro rápido) con las mismas reglas del backend. Se recalculan acá y no se leen de
-     * `datos.totales` porque los del backend son del período completo: la tira tiene que cerrar
-     * con lo que se ve debajo, y su cuenta es la del "mostrando X".
-     *
-     * Cada número lleva una `key` estable: el rótulo puede cambiar (singular y plural) y la tira
-     * la usa para no volver a montar la cifra cuando cambia el filtro.
-     */
-    const totales = useMemo(() => {
-        const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : null);
-        const lista = mostradas;
-        // "1,057 de 1,836": las bajadas con separador de miles, como los números.
-        const de = (a, b) => `${fmt.num(a)} de ${fmt.num(b)}`;
-
-        if (tabla === 'ventas') {
-            // Una venta no completada no es cash: quien opera la ve en la lista para corregirla
-            // («No completadas», o pidiendo su estado), pero la tira cuenta solo las completadas,
-            // igual que `totales_ventas` en el backend. Así ningún número de la dirección se mueve.
-            const cobros = lista.filter(ventaSuma);
-            const fuera = lista.length - cobros.length;
-            // Todo en neto (04/11/2026): lo cobrado menos la comisión de la pasarela.
-            const cash = cobros.reduce((a, f) => a + f.monto_neto, 0);
-            // El ticket promedia solo lo cobrado en las ventas nuevas: las cuotas y las señas
-            // suman al cash pero no son ventas (igual que `totales_ventas` en el backend).
-            const nuevas = cobros.filter(f => f.es_venta);
-            const ventas = nuevas.length;
-            const cashVentas = nuevas.reduce((a, f) => a + f.monto, 0); // el ticket se ve en bruto y en neto
-            const cashVentasNeto = nuevas.reduce((a, f) => a + f.monto_neto, 0);
-            const deCobros = fmt.plural(cobros.length, 'cobro', 'cobros');
-            return [
-                { key: 'cash', label: 'cash neto', valor: fmt.money(Math.round(cash * 100) / 100),
-                    color: 'var(--text-on-surface)',
-                    // Con no completadas a la vista, la bajada dice cuántas quedaron afuera: si no, la
-                    // lista mostraría más filas que cobros cuenta la tira, sin explicación.
-                    hint: fuera ? `${deCobros} · ${fmt.num(fuera)} no ${fuera === 1 ? 'suma' : 'suman'}` : deCobros,
-                    ayuda: fuera ? 'Lo cobrado, neto de la comisión de la pasarela, en las ventas completadas de la lista. Las no completadas '
-                        + '(pendientes, reembolsadas, canceladas) se ven para corregirlas, pero no son cash.'
-                        : 'Todo lo cobrado en la lista, neto de la comisión de la pasarela: ventas, cuotas y señas.' },
-                { key: 'ventas', label: segun(ventas, 'venta', 'ventas'), valor: fmt.num(ventas),
-                    color: 'var(--brand-secondary)',
-                    ayuda: 'Pago completo y split pay. Una seña es una reserva: no cuenta como venta.' },
-                { key: 'ticket', label: 'ticket', color: 'var(--text-on-surface)',
-                    valor: fmt.money(ventas ? Math.round((cashVentas / ventas) * 100) / 100 : null),
-                    hint: ventas ? `neto ${fmt.money(Math.round((cashVentasNeto / ventas) * 100) / 100)}` : undefined,
-                    ayuda: 'Ticket promedio: lo cobrado en las ventas nuevas dividido por cuántas '
-                        + 'fueron. Las cuotas y las señas no entran.' },
-                                itemTotalAcademia(cobros),
-            ].filter(Boolean);
-        }
-
-        if (tabla === 'clientes') {
-            const deuda = lista.reduce((a, f) => a + f.deuda, 0);
-            const conDeuda = lista.filter(f => f.deuda > 0.01).length;
-            const vencidas = lista.filter(f => f.cuota_vencida);
-            const vencido = vencidas.reduce((a, f) => a + (f.cuota_monto || 0), 0);
-            const pagado = lista.reduce((a, f) => a + f.pagado, 0);
-            // Un dado de baja no debe nada pero no está "al día": se cuenta aparte. Si la lista lo
-            // muestra («Dados de baja», o su estado pedido en el filtro), lo que pagó suma en
-            // "cobrado", que es plata que entró (mismo criterio que `totales_clientes`).
-            const bajas = lista.filter(f => f.baja).length;
-            const alDia = lista.length - conDeuda - bajas;
-            return [
-                { key: 'clientes', label: segun(lista.length, 'cliente', 'clientes'),
-                    valor: fmt.num(lista.length), color: 'var(--text-on-surface)',
-                    // Sin ceros: en «Con deuda» "0 al día" y en «Dados de baja» "0 al día" son ruido.
-                    // Con saldo, al día y de baja suman la cuenta (el "con saldo" va en deuda).
-                    hint: [alDia ? `${fmt.num(alDia)} al día` : null, bajas ? `${fmt.num(bajas)} de baja` : null]
-                        .filter(Boolean).join(' · ') || null },
-                // La aclaración va en el "i" y no en el rótulo (antes decía "deuda · de esta
-                // cartera"): el panel Cash de Analizar muestra otro "por cobrar", atribuido por quién
-                // tiene HOY la agenda del cliente y sobre todos los saldos del sistema. Los dos son
-                // correctos y dan distinto; el "i" es lo que evita que parezca que uno está mal.
-                { key: 'deuda', label: 'deuda', valor: fmt.money(Math.round(deuda * 100) / 100),
-                    color: conDeuda ? 'var(--error)' : 'var(--success)', hint: `${fmt.num(conDeuda)} con saldo`,
-                    ayuda: 'Lo que deben hoy los clientes de esta lista. No coincide con el «por cobrar» '
-                        + 'de Cash, que atribuye cada saldo por otra regla.' },
-                { key: 'vencido', label: 'vencido', valor: fmt.money(Math.round(vencido * 100) / 100),
-                    color: 'var(--warning)',
-                    hint: fmt.plural(vencidas.length, 'cuota', 'cuotas') },
-                { key: 'cobrado', label: 'cobrado', valor: fmt.money(Math.round(pagado * 100) / 100),
-                    color: 'var(--success)',
-                    ayuda: 'Todo lo que pagaron los clientes de esta lista desde su primer cobro: no '
-                        + 'depende del período.' },
-                itemTotalAcademia(lista),
-            ].filter(Boolean);
-        }
-
-        if (tabla === 'leads') {
-            const respondieron = lista.filter(f => f.respondio).length;
-            const cualificados = lista.filter(f => f.cualificado).length;
-            const agendaron = lista.filter(f => f.agendo).length;
-            const mensajes = lista.reduce((a, f) => a + f.mensajes, 0);
-            return [
-                { key: 'leads', label: segun(lista.length, 'lead', 'leads'), valor: fmt.num(lista.length),
-                    color: 'var(--text-on-surface)', hint: fmt.plural(mensajes, 'mensaje', 'mensajes'),
-                    ayuda: 'Los leads de la lista, con los filtros puestos.' },
-                { key: 'respuesta', label: 'respuesta', valor: fmt.pct(pct(respondieron, lista.length)),
-                    color: 'var(--info)', hint: de(respondieron, lista.length),
-                    ayuda: 'Los que respondieron, sobre todos los leads.' },
-                { key: 'cualificacion', label: 'cualificación', valor: fmt.pct(pct(cualificados, respondieron)),
-                    color: 'var(--success)', hint: de(cualificados, respondieron),
-                    ayuda: 'Los cualificados, sobre los que respondieron.' },
-                { key: 'conversion', label: 'conversión', valor: fmt.pct(pct(agendaron, lista.length)),
-                    color: 'var(--brand-secondary)', hint: fmt.plural(agendaron, 'agendó', 'agendaron'),
-                    ayuda: 'Los que agendaron, sobre todos los leads.' },
-            ];
-        }
-
-        // Agendas: por persona, con el show up de 1ª y 2ª llamada aparte (`tiraAgendas`).
-        return itemsDeAgendas(lista, def);
-    }, [mostradas, tabla, def]);
+    const totales = useMemo(() => totalesDe(tabla, mostradas, def, leads),
+        [tabla, mostradas, def, leads]);
 
     // ¿La lista está recortada por algo que eligió el usuario? Es lo que enciende la tira (ver
     // `TotalesTira`). El período no cuenta: es el de toda la pantalla y ya lo dice el alcance.
     const filtrando = chipActivo !== def.chips[0].key || activas > 0 || query.trim() !== '';
 
-    return (
-        <section className={cargando && datos ? 'panel revisar--recargando' : 'panel'} ref={panel} aria-busy={cargando || undefined}>
-            {deLaFila.length > 1 && (
-                <div className="tabs" role="tablist" aria-label="Tabla"
-                    style={{ marginBottom: 'var(--s4)' }}>
-                    {deLaFila.map(k => (
-                        <button key={k} type="button" role="tab" aria-selected={tabla === k}
-                            className="tab" onClick={() => setTabla(k)}>
-                            {defDeTabla(k, rol, !puedeElegirEquipo).label}
-                        </button>
-                    ))}
-                </div>
-            )}
+    const elegirChip = (c) => {
+        setChip(c.key);
+        // "Activos en la Academia" sin sus columnas mostraría una lista que no dice por qué entró cada fila.
+        if (c.academia) setColumnas('academia');
+    };
+    const porDefecto = chipActivo === def.chips[0].key;
+    const buscando = query.trim() !== '';
+    // Lo que cuenta el botón «Filtros»: las condiciones, y «Qué mostrar» y la búsqueda si no son las de siempre.
+    const puestos = activas + (porDefecto ? 0 : 1) + (buscando && sinBusqueda ? 1 : 0);
+    const unidadTexto = porLeads ? (visibles.length === 1 ? 'lead' : 'leads')
+        : (visibles.length === 1 ? 'registro' : 'registros');
+    const alternarMenu = (k) => () => setMenu(m => (m === k ? null : k));
 
-            {/* Todo el control en una línea: rápido, completo, búsqueda y la cuenta de lo visible. */}
-            <div className="fila barra-tabla" ref={barra}>
-                <div style={{ position: 'relative' }}>
-                    <button type="button"
-                        className={`pastilla${chipActivo !== def.chips[0].key ? ' pastilla--on' : ''}`}
-                        aria-expanded={menu === 'rapido'} aria-haspopup="menu"
-                        onClick={() => setMenu(m => (m === 'rapido' ? null : 'rapido'))}>
-                        <Filter size={15} />
-                        {rapido.label}
-                        <span className="mut40 num" style={{ fontSize: 11.5 }}>{visibles.length}</span>
-                        <ChevronDown size={14} />
-                    </button>
-                    {menu === 'rapido' && (
-                        <div ref={rapidoEnPantalla} className="menu" role="menu" aria-label="Filtro rápido">
-                            {chips.map(c => (
-                                <button key={c.key} type="button" className="menu-item"
-                                    role="menuitemradio" aria-checked={chipActivo === c.key}
-                                    onClick={() => {
-                                        setChip(c.key);
-                                        // "Activos en la Academia" sin sus columnas mostraría
-                                        // una lista que no dice por qué entró cada fila.
-                                        if (c.academia) setColumnas('academia');
-                                        setMenu(null);
-                                    }}>
-                                    <span className="trunc">{c.label}</span>
-                                    <span className="cuenta">{filtradas.filter(pasaRapido(c)).length}</span>
+    return (
+        <section className={`panel panel--plano${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
+            {/* Arriba, el contenedor: qué tabla y de qué período, segmento y país (ADR-W424). */}
+            {(deLaFila.length > 1 || controles) && (
+                <div className="rev-cab">
+                    {deLaFila.length > 1 && (
+                        <div className="tabs" role="tablist" aria-label="Tabla">
+                            {deLaFila.map(k => (
+                                <button key={k} type="button" role="tab" aria-selected={tabla === k}
+                                    className="tab" onClick={() => setTabla(k)}>
+                                    {defDeTabla(k, rol, !puedeElegirEquipo).label}
                                 </button>
                             ))}
                         </div>
                     )}
+                    {controles && <div className="barra-der">{controles}</div>}
                 </div>
+            )}
 
-                {/* Exportar comparte la envoltura del filtro completo: los dos paneles se anclan en el
-                    MISMO lugar (el borde izquierdo de «Filtro completo») y debajo de 900px se
-                    despliegan en la misma fila. Anclado a su propio botón, más a la derecha, el
-                    panel de 680px se salía de la pantalla en los anchos apenas arriba de 900px. */}
-                <div className="config-envoltura">
-                    <button type="button" className={`pastilla${activas ? ' pastilla--on' : ''}`}
-                        aria-expanded={menu === 'config'} aria-haspopup="dialog"
-                        onClick={() => setMenu(m => (m === 'config' ? null : 'config'))}>
-                        <SlidersHorizontal size={15} />
-                        Filtro completo
-                        {activas > 0 && <span className="cuenta-burbuja">{activas}</span>}
-                        <ChevronDown size={14} />
-                    </button>
-                    {puedeExportar && (
-                        <button ref={botonExportar} type="button" className="pastilla"
-                            aria-expanded={menu === 'exportar'} aria-haspopup="dialog"
-                            onClick={() => setMenu(m => (m === 'exportar' ? null : 'exportar'))}>
-                            <Download size={15} />
-                            Exportar
-                            <ChevronDown size={14} />
-                        </button>
-                    )}
-                    {menu === 'config' && (
-                        <PanelConfigurar def={def} filas={filas} facetas={facetas} setFacetas={cambiarFacetas}
-                            modo={modo} setModo={setModo} modos={MODOS_CUMPLE} tabla={tabla} basis={basis} setBasis={setBasis}
-                            onLimpiar={() => cambiarFacetas({})} onCerrar={() => setMenu(null)} />
-                    )}
-                    {/* Lo que estás viendo va en el orden de la lista (`visibles`), que tiene las
-                        mismas filas que `mostradas` (las de la tira de totales). */}
-                    {puedeExportar && menu === 'exportar' && (
-                        <PanelExportar def={def} tabla={tabla} colsVistas={defVista.cols}
-                            filasVista={visibles} filasTodas={todasOrdenadas}
-                            fechas={datos?.dates} onCerrar={cerrarExportar} />
-                    )}
-                </div>
+            {/* Una sola barra: filtros, agrupar, ordenar y vista. Todo lo que recorta la lista vive en «Filtros». */}
+            <div className="rev-barra" ref={barra}>
+                <button type="button" className={`pastilla${puestos ? ' pastilla--on' : ''}`}
+                    aria-expanded={menu === 'config'} aria-haspopup="dialog" aria-label="Filtro completo"
+                    onClick={alternarMenu('config')}>
+                    <SlidersHorizontal size={15} aria-hidden="true" />
+                    Filtros
+                    {puestos > 0 && <span className="cuenta-burbuja">{puestos}</span>}
+                </button>
 
-                {/* Filtros guardados (20/11/2026): el filtro de esta tabla con un nombre, para ponerlo con un clic. */}
-                <FiltrosGuardados tabla={tabla} def={def} facetas={facetas} modo={modo}
-                    onAplicar={(g) => { setModoPropio(modoCumple(g.modo)); cambiarFacetas(g.facetas, modoCumple(g.modo)); }} />
-
-                {/* Las herramientas de Operaciones (Duplicados, …): botones sueltos de la barra que
-                    abren su panel con las filas que muestra la lista. */}
-                {operacion?.herramientas.map(h => (
-                    <button key={h.id} type="button" className="pastilla"
-                        onClick={() => abrirAccion(h, visibles)}>
-                        {h.Icono && <h.Icono size={15} />}
-                        {h.label}
-                    </button>
-                ))}
-
-                {/* Agrupar por: la dimensión sale de `def.agrupables`, así que cada tabla ofrece
-                    las suyas y agregar un criterio nuevo es una línea en `tablasDef.js`. */}
+                {/* Agrupar por: la dimensión sale de `agrupables`, así que cada tabla ofrece las suyas. */}
                 {agrupables.length > 0 && (
                     <div style={{ position: 'relative' }}>
                         <button type="button"
                             className={`pastilla${dimension ? ' pastilla--on' : ''}`}
                             aria-expanded={menu === 'agrupar'} aria-haspopup="menu"
-                            onClick={() => setMenu(m => (m === 'agrupar' ? null : 'agrupar'))}>
-                            <Rows size={15} />
-                            {dimension ? `Por ${dimension.label.toLowerCase()}` : 'Sin agrupar'}
-                            <ChevronDown size={14} />
+                            onClick={alternarMenu('agrupar')}>
+                            <Rows size={15} aria-hidden="true" />
+                            {dimension ? `Por ${dimension.label.toLowerCase()}` : 'Agrupar'}
+                            <ChevronDown size={14} aria-hidden="true" />
                         </button>
                         {menu === 'agrupar' && (
                             <div ref={agruparEnPantalla} className="menu" role="menu" aria-label="Agrupar por">
@@ -677,7 +462,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                                         onClick={() => { setAgrupacion(d.key); setMenu(null); }}>
                                         <span className="trunc">{d.label}</span>
                                         <span className="cuenta">
-                                            {new Set(visibles.map(f => d.de(f) || '—')).size}
+                                            {new Set(visibles.map(f => d.de(f) || 'Sin dato')).size}
                                         </span>
                                     </button>
                                 ))}
@@ -687,65 +472,96 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                 )}
 
                 <MenuOrdenar ordenables={ordenables} orden={orden} abierto={menu === 'ordenar'}
-                    onAlternar={() => setMenu(m => (m === 'ordenar' ? null : 'ordenar'))}
-                    onElegir={elegirOrden} />
+                    onAlternar={alternarMenu('ordenar')} onElegir={elegirOrden} />
+
+                <MenuVista abierto={menu === 'vista'} onAlternar={alternarMenu('vista')}
+                    modo={modoVista} setModo={(m) => { setModoVista(m); setMenu(null); }}
+                    unidad={!operacion && admiteLeads(tabla, def) ? unidad : null}
+                    setUnidad={(u) => { setUnidad(u); setAgrupacion(null); setOrden(null); setMenu(null); }} />
 
                 {def.colsAcademia && (
                     <SelectorColumnas base={def.vistaBase} academia={conAcademia} onCambiar={setColumnas} />
                 )}
 
-                {/* Lista o tarjetas. Dos posiciones, no un menú: es una sola decisión. */}
-                <div className="seg" role="group" aria-label="Forma de ver la lista">
-                    <button type="button" aria-pressed={modoVista === 'lista'}
-                        title="Ver como lista" aria-label="Ver como lista"
-                        onClick={() => setModoVista('lista')}>
-                        <List size={14} />
-                    </button>
-                    <button type="button" aria-pressed={modoVista === 'tarjetas'}
-                        title="Ver como tarjetas" aria-label="Ver como tarjetas"
-                        onClick={() => setModoVista('tarjetas')}>
-                        <LayoutGrid size={14} />
-                    </button>
+                <div className="rev-fin">
+                    {/* Las herramientas de Operaciones (Duplicados, …) abren su panel con las filas de la lista. */}
+                    {operacion?.herramientas.map(h => (
+                        <button key={h.id} type="button" className="pastilla"
+                            onClick={() => abrirAccion(h, visibles)}>
+                            {h.Icono && <h.Icono size={15} />}
+                            {h.label}
+                        </button>
+                    ))}
+                    {puedeExportar && (
+                        <div className="config-envoltura">
+                            <button ref={botonExportar} type="button" className="pastilla"
+                                aria-expanded={menu === 'exportar'} aria-haspopup="dialog"
+                                onClick={alternarMenu('exportar')}>
+                                <Download size={15} aria-hidden="true" />
+                                Exportar
+                            </button>
+                            {/* Exporta las filas de la tabla (por lead se bajan sus llamadas, que es lo que el CSV sabe escribir). */}
+                            {menu === 'exportar' && (
+                                <PanelExportar def={def} tabla={tabla} colsVistas={porLeads ? def.cols : defVista.cols}
+                                    filasVista={porLeads ? mostradas : visibles} filasTodas={todasOrdenadas}
+                                    fechas={datos?.dates} onCerrar={cerrarExportar} />
+                            )}
+                        </div>
+                    )}
+                    {/* Donde la página ya tiene un buscador (el espacio del closer), este no se repite: se busca desde «Filtros». */}
+                    {!sinBusqueda && (
+                        <label className="busca busca--sm">
+                            <Search size={14} aria-hidden="true" />
+                            <input type="search" name="buscar" autoComplete="off" value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Buscar…" aria-label="Buscar" />
+                        </label>
+                    )}
+                    <Tip titulo="Qué estás mirando" texto={porLeads
+                        ? 'Los leads con llamadas en el período, cada uno con su recorrido y en qué terminó. Tocá una fila para abrir el lead.'
+                        : def.ayuda} />
                 </div>
-
-                <label className="busca busca--sm">
-                    <span className="mut40" style={{ display: 'flex' }}><Search size={14} /></span>
-                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Buscar cliente, @ig, persona…" aria-label="Buscar" />
-                </label>
-
-                {/* La cuenta y su "i" van juntos: sueltos, cuando la barra no entraba en una
-                    línea el "i" caía solo en la de abajo, lejos de lo que explica. */}
-                <span className="barra-cuenta">
-                    <span className="t-cap mut40 num">
-                        mostrando {visibles.length} de {filtradas.length}
-                    </span>
-                    <Tip titulo="Qué estás mirando" texto={def.ayuda} />
-                </span>
             </div>
 
-            {tabla === 'agendas' && chips.some(c => c.key === 'descartadas') && chips.some(c => c.key === 'todas') && (
-                // Sobre las filas ya filtradas: con «workshop» elegido contaba las de todas las fuentes y no
-                // cuadraba con la lista ni con el «mostrando X de Y» (Kerwin, 11/11/2026).
-                <ConciliacionAgendas total={filtradas.length} descartadas={filtradas.filter(f => f.descartada).length}
-                    chipActivo={chipActivo} elegir={setChip} />
+            {menu === 'config' && (
+                <FiltroCompleto def={def} filas={filas} facetas={facetas} setFacetas={cambiarFacetas}
+                    modo={modo} setModo={setModo} modos={MODOS_CUMPLE} tabla={tabla} basis={basis} setBasis={setBasis}
+                    chips={chips} chipActivo={chipActivo} setChip={elegirChip} cuentaDe={cuentaDe}
+                    query={query} setQuery={setQuery} resultado={fmt.num(visibles.length)} unidad={unidadTexto}
+                    onLimpiar={limpiar} onCerrar={() => setMenu(null)}
+                    onAplicarGuardado={(g) => { setModoPropio(modoCumple(g.modo)); cambiarFacetas(g.facetas, modoCumple(g.modo)); }} />
             )}
 
-            {/* Las etiquetas del filtro: el único lugar que las muestra, cada una con su X, más el
-                "+" que abre el panel Filtro completo para sumar otra. Hubo arriba un aviso grande
-                ("Viniste de… · 13 de 238 registros", con las mismas etiquetas repetidas y un
-                "Quitar el filtro"); se sacó por pedido del usuario (30/09) y de qué número viene
-                la lista quedó en el "i" del rótulo. La cuenta ya la dice "mostrando X de Y". */}
-            {activas > 0 && (
+            {/* Lo que está puesto, cada cosa con su X, y el "+" que abre «Filtros» para sumar otra. De qué
+                número viene la lista lo dice el "i" del rótulo. */}
+            {puestos > 0 && (
                 <div className="fila filtro-fila">
-                    <span className="filtro-rotulo">
-                        <span className="t-rotulo">
-                            {rotuloModo(modo)}
+                    {!porDefecto && (
+                        <button type="button" className="chip filtro-tag"
+                            style={{ '--c': 'var(--brand-secondary)', textTransform: 'none', letterSpacing: 0, fontWeight: 700 }}
+                            aria-label={`Quitar ${rapido.label}`} onClick={() => setChip(null)}>
+                            {rapido.label}
+                            <X size={12} aria-hidden="true" />
+                        </button>
+                    )}
+                    {buscando && sinBusqueda && (
+                        <button type="button" className="chip filtro-tag"
+                            style={{ '--c': 'var(--brand-secondary)', textTransform: 'none', letterSpacing: 0, fontWeight: 700 }}
+                            aria-label="Quitar la búsqueda" onClick={() => setQuery('')}>
+                            «{query.trim()}»
+                            <X size={12} aria-hidden="true" />
+                        </button>
+                    )}
+                    {activas > 0 && (
+                        <span className="filtro-rotulo">
+                            <span className="t-rotulo">
+                                {rotuloModo(modo)}
+                            </span>
+                            {origen.de && (
+                                <Tip titulo={`Filtro de ${origen.de}`} texto="Viene del número que tocaste." />
+                            )}
                         </span>
-                        {origen.de && (
-                            <Tip titulo={`Filtro de ${origen.de}`} texto="Viene del número que tocaste." />
-                        )}
-                    </span>
+                    )}
                     {criterios.map(c => (
                         <button key={`${c.clave}-${c.valor}`} type="button" className="chip filtro-tag"
                             style={{ '--c': 'var(--brand-secondary)', textTransform: 'none',
@@ -753,17 +569,17 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                             aria-label={`Quitar ${c.faceta}: ${c.valor}`}
                             onClick={() => quitarCriterio(c.clave, c.valor)}>
                             {rotuloDe(c)}
-                            <X size={12} />
+                            <X size={12} aria-hidden="true" />
                         </button>
                     ))}
                     <button ref={mas} type="button" className="chip filtro-mas"
                         aria-label="Agregar filtro" title="Agregar filtro"
                         aria-expanded={menu === 'config'} aria-haspopup="dialog"
-                        onClick={() => setMenu(m => (m === 'config' ? null : 'config'))}>
-                        <Plus size={14} />
+                        onClick={alternarMenu('config')}>
+                        <Plus size={14} aria-hidden="true" />
                     </button>
                     <button type="button" className="btn btn--linea btn--sm" onClick={limpiar}>
-                        <RotateCcw size={13} />
+                        <RotateCcw size={13} aria-hidden="true" />
                         Limpiar
                     </button>
                 </div>

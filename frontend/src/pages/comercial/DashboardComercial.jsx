@@ -795,6 +795,35 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
         return false;
     };
 
+    // El período, el segmento y el país: en Revisar van arriba de la lista, junto a sus pestañas (ADR-W424).
+    const pildorasAlcance = (
+        <>
+            {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
+            {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
+                <>
+                    <PildoraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
+                        elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
+                    <PildoraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
+                        paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
+                        onElegir={elegirPais} />
+                </>
+            )}
+
+            {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
+                <PillMenu icono={<Calendar size={14} />} rotulo="período"
+                    texto={rango ? textoRango(rango) : etiquetaPeriodo}
+                    detalle={period !== 'custom' && !vistaTriage && resumen?.dates
+                        ? `${resumen.dates.start.slice(8)}–${resumen.dates.end.slice(8)}` : null}
+                    valor={period}
+                    opciones={contexto.periodos.map(p => (p.key === 'custom' ? { ...p, quedaAbierto: true } : p))}
+                    ancho={period === 'custom' ? 324 : undefined}
+                    pie={period === 'custom' ? camposDelPeriodo : null}
+                    onChange={elegirPeriodo} />
+            )}
+        </>
+    );
+    const enRevisar = seccion === 'revisar' && !esperaFechas && !sinPermiso;
+
     return (
         <div className={embebido ? 'dc-shell dc-shell--embebido' : 'dc-shell'}>
             <div className="wrap">
@@ -852,28 +881,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         {/* En las vistas de la app de Finanzas la píldora va junto al título (`menuPeriodo`). */}
                         {delEspacio && !sinPermiso && !IDS_FINANZAS.includes(seccion) && menuPeriodo}
 
-                        {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
-                        {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
-                            <>
-                                <PildoraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
-                                    elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
-                                <PildoraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
-                                    paises={contexto?.paises || []} elegidos={compartir ? paisCompartido : elegidosPais}
-                                    onElegir={elegirPais} />
-                            </>
-                        )}
-
-                        {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
-                            <PillMenu icono={<Calendar size={14} />} rotulo="período"
-                                texto={rango ? textoRango(rango) : etiquetaPeriodo}
-                                detalle={period !== 'custom' && !vistaTriage && resumen?.dates
-                                    ? `${resumen.dates.start.slice(8)}–${resumen.dates.end.slice(8)}` : null}
-                                valor={period}
-                                opciones={contexto.periodos.map(p => (p.key === 'custom' ? { ...p, quedaAbierto: true } : p))}
-                                ancho={period === 'custom' ? 324 : undefined}
-                                pie={period === 'custom' ? camposDelPeriodo : null}
-                                onChange={elegirPeriodo} />
-                        )}
+                        {!enRevisar && pildorasAlcance}
 
                         {seccion === 'analizar' && !vistaTriage && (
                             <PillMenu icono={<span className="ln-muted" style={{ fontSize: 10, fontWeight: 900, letterSpacing: '.14em' }}>VS</span>}
@@ -962,6 +970,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             datos={datosVigentes} fallo={fallas.tabla && !datosVigentes}
                             onReintentar={cargarTabla} cargando={cargandoTabla || !datosVigentes} rol={rol} basis={basis} setBasis={setBasis}
                             alcance={alcance} filtroInicial={filtroInicial}
+                            controles={pildorasAlcance} sinBusqueda={embebido && !espacio && !tablaFija}
                             compartido={compartir && tablaActual === 'agendas'
                                 ? { ...filtroAgendas, onCambiar: guardarFiltroAgendas } : null}
                             puedeElegirEquipo={!!contexto.puede_elegir_equipo}
