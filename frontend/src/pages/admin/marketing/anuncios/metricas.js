@@ -50,8 +50,11 @@ export const rangoDePeriodo = (key, hoy = new Date()) => {
     }
 };
 
+// Quién descalificó (Setting › Analizar, 08/12/2026): `calificacion_service.MOTIVOS` del backend.
+export const DESC_POR_MOTIVO = ['desc_apertura', 'desc_setter', 'desc_formulario', 'desc_closer'];
+
 export const SUMABLES = ['entrantes', 'calificados', 'descalificados', 'en_conversacion', 'agendas', 'ventas', 'clientes_nuevos',
-    'gasto', 'cobrado', 'new_cash'];
+    'gasto', 'cobrado', 'new_cash', 'mensajes', ...DESC_POR_MOTIVO];
 
 /** Completa una base con las sumas: las cuentas (porcentajes, costos, ROAS, ticket, CAC) vienen del backend
  *  (`formulas.js`); acá solo se restan los grupos. Sin gasto, los costos son null («—»): un 0 diría que salió gratis. */
@@ -80,12 +83,22 @@ export const totalesDe = (filas) => completar(Object.fromEntries(
  * donde menos es mejor (se usa para el orden por defecto al tocar el encabezado).
  */
 export const COLUMNAS = [
+    { key: 'mensajes', label: 'Mensajes (Meta)', formato: 'num',
+        ayuda: 'Conversaciones por mensaje que cuenta Meta. No todos llegan a escribir: compará con los leads entrantes. Se guardan desde el 08/12/2026.' },
     { key: 'entrantes', label: 'Leads entrantes', formato: 'num',
         ayuda: 'Personas que escribieron esta palabra clave.' },
     { key: 'calificados', label: 'Calificados', formato: 'num', pct: 'pct_calificados',
         ayuda: 'Entrantes que ManyChat marcó como calificados.' },
     { key: 'descalificados', label: 'Descalificados', formato: 'num', pct: 'pct_descalificados',
         ayuda: 'ManyChat los marcó como no calificados.' },
+    { key: 'desc_apertura', label: 'Descartó la apertura', formato: 'num',
+        ayuda: 'Descalificados por el flujo, por lo que respondieron. Hasta el 08/12/2026 incluye lo que el setter corrigió a mano.' },
+    { key: 'desc_setter', label: 'Descartó el setter', formato: 'num',
+        ayuda: 'Descalificados a mano en Entrantes. Se registra desde el 08/12/2026.' },
+    { key: 'desc_formulario', label: 'Descartó el formulario', formato: 'num',
+        ayuda: 'El formulario de agenda los cortó por una respuesta que descalifica.' },
+    { key: 'desc_closer', label: 'Descartó el closer', formato: 'num',
+        ayuda: 'El closer los marcó «Descalificado» o «No Lead» en la llamada.' },
     { key: 'en_conversacion', label: 'En conversación', formato: 'num', pct: 'pct_en_conversacion',
         ayuda: 'Respondieron, todavía sin calificar.' },
     { key: 'sin_respuesta', label: 'Sin respuesta', formato: 'num', pct: 'pct_sin_respuesta',
@@ -233,7 +246,7 @@ export const claveDeConjunto = (campana, conjunto) => `${campana ?? ''}${SEP}${c
 export const claveDeAnuncio = (fila) => fila.clave ?? '__sin';
 
 const SUMADAS_POR_GRUPO = ['entrantes', 'calificados', 'descalificados', 'en_conversacion', 'agendas', 'ventas',
-    'clientes_nuevos', 'cobrado', 'new_cash'];
+    'clientes_nuevos', 'cobrado', 'new_cash', 'mensajes', ...DESC_POR_MOTIVO];
 
 /** Las filas de campañas o de conjuntos a partir de las de palabras clave. */
 export const agruparFilas = (filas, nivel) => {

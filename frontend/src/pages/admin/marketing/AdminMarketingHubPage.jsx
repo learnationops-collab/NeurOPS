@@ -8,6 +8,7 @@ import { CalendarDays, RefreshCw } from 'lucide-react';
 import { Isotipo, PillMenu, Segmented } from '../../comercial/components/Shared';
 import RangoFechas, { esFecha, textoRango } from '../../comercial/components/RangoFechas';
 import EntrantesVista from './entrantes/EntrantesVista';
+import AnalizarSetting from './setting/AnalizarSetting';
 import TablaAnuncios, { EsqueletoTablaAnuncios } from './anuncios/TablaAnuncios';
 import { ErrorDeCarga } from './esqueletos';
 import ConexionMeta from './anuncios/ConexionMeta';
@@ -51,6 +52,8 @@ import './anuncios/anuncios.css';
  */
 
 const PESTANAS = [
+    // Cómo va Setting en el período (reunión de estrategia del 07/12/2026): embudo, por qué no califican y demora a la agenda.
+    { key: 'analizar', label: 'Analizar' },
     // «Rendimiento» también era una pestaña de Workshop (28/10/2026): cada nombre dice qué mide.
     { key: 'anuncios', label: 'Palabras clave' },
     { key: 'entrantes', label: 'Entrantes' },
@@ -60,7 +63,7 @@ const PESTANAS = [
 ];
 // «Webhooks» pasó a ser «Entrantes» (16/10/2026): un link viejo abre la nueva.
 const PESTANA_VIEJA = { webhooks: 'entrantes' };
-const CON_PERIODO = ['anuncios', 'entrantes', 'meta'];
+const CON_PERIODO = ['analizar', 'anuncios', 'entrantes', 'meta'];
 const AdminMarketingHubPage = () => {
     // La pestaña y el período se recuerdan por usuario: sin parámetros en el link, se abre donde se dejó.
     const [params, setParams] = useParamsGuardados('mk_setting_url', ['tab', 'periodo', 'desde', 'hasta']);
@@ -211,6 +214,7 @@ const AdminMarketingHubPage = () => {
                                 )}
                             </div>
                         )}
+                        {pestana === 'analizar' && <AnalizarSetting desde={rango.desde} hasta={rango.hasta} version={version} />}
                         {pestana === 'entrantes' && (
                             <EntrantesVista desde={rango.desde} hasta={rango.hasta} version={version} />
                         )}

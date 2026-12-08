@@ -95,12 +95,41 @@ def por_formulario():
     return vale_hasta
 
 
+# Quién descalificó (Setting › Analizar, reunión de estrategia del 07/12/2026): el flujo en la apertura, el setter a mano
+# en Entrantes, el formulario de agenda o el closer en la llamada.
+MOTIVOS = ('apertura', 'setter', 'formulario', 'closer')
+
+
+def descalificados_con_motivo():
+    """{lead_id: (instante hasta el que vale, 'closer' | 'formulario')}: el corte más tardío y quién lo hizo."""
+    resultado = {}
+    for motivo, fuente in (('closer', por_closer), ('formulario', por_formulario)):
+        for lead_id, tope in fuente().items():
+            if lead_id not in resultado or tope > resultado[lead_id][0]:
+                resultado[lead_id] = (tope, motivo)
+    return resultado
+
+
 def descalificados():
     """{lead_id: instante hasta el que vale} de quien descalificó el closer o el formulario."""
-    resultado = por_closer()
-    for lead_id, tope in por_formulario().items():
-        resultado[lead_id] = max(resultado.get(lead_id, tope), tope)
-    return resultado
+    return {lead_id: tope for lead_id, (tope, _) in descalificados_con_motivo().items()}
+
+
+def a_mano():
+    """Las conversaciones que una persona descalificó a mano en Entrantes (`calificada_a_mano`, desde el 08/12/2026)."""
+    from app.models import LeadAnswer
+    return {lid for (lid,) in db.session.query(LeadAnswer.conversation_id).filter(
+        LeadAnswer.calificada_a_mano.is_(True), LeadAnswer.qualification == 'false').distinct()}
+
+
+def motivo(final, entro, corte=None, manual=False):
+    """Quién dejó descalificada una entrada: el corte del closer o del formulario si la alcanza, si no el setter (a mano)
+    o la apertura del flujo. None si no quedó descalificada. Antes del 08/12/2026 lo manual no se marcaba: cuenta como apertura."""
+    if final != 'false':
+        return None
+    if corte and entro is not None and entro <= corte[0]:
+        return corte[1]
+    return 'setter' if manual else 'apertura'
 
 
 def efectiva(valor, entro, descalificado_hasta=None):

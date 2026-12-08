@@ -14,7 +14,9 @@ export const PCT_CALIFICACION = {
     key: 'pct_calificados', label: '% de calificación', formato: 'pct',
     ayuda: 'Calificados ÷ leads entrantes.',
 };
-export const OCULTAS_INICIALES = [PCT_CALIFICACION.key, 'clientes_nuevos'];
+// Las de Setting › Analizar (08/12/2026) arrancan ocultas: la tabla de siempre no cambia hasta que se las pida.
+export const NUEVAS_V3 = ['mensajes', 'desc_apertura', 'desc_setter', 'desc_formulario', 'desc_closer'];
+export const OCULTAS_INICIALES = [PCT_CALIFICACION.key, 'clientes_nuevos', ...NUEVAS_V3];
 
 /** Todas las columnas que se pueden elegir, en el orden de siempre (el % va después del costo por calificado). */
 export const COLUMNAS_TABLA = (() => {
@@ -25,7 +27,8 @@ export const COLUMNAS_TABLA = (() => {
 
 /** Las columnas semejantes, que se pueden juntar en una sola. `corto` es el rótulo dentro de la celda. */
 export const GRUPOS = [
-    { key: 'leads', label: 'Leads', cols: ['entrantes', 'calificados', 'descalificados', 'en_conversacion', 'sin_respuesta'] },
+    { key: 'leads', label: 'Leads', cols: ['mensajes', 'entrantes', 'calificados', 'descalificados', 'desc_apertura', 'desc_setter',
+        'desc_formulario', 'desc_closer', 'en_conversacion', 'sin_respuesta'] },
     { key: 'costos', label: 'Inversión y costos', cols: ['gasto', 'cpl', 'cpl_calificado', 'costo_agenda', 'costo_venta', 'cac'] },
     { key: 'resultados', label: 'Resultados', cols: ['agendas', 'ventas', 'clientes_nuevos', 'ingreso_venta', 'cobrado', 'roas'] },
 ];
@@ -35,7 +38,8 @@ export const CORTO = {
     sin_respuesta: 'Sin resp.', gasto: 'Gastado', cpl: 'Por lead', cpl_calificado: 'Por calif.',
     costo_agenda: 'Por agenda', costo_venta: 'Por venta', agendas: 'Agendas', ventas: 'Ventas',
     cobrado: 'Cobrado', roas: 'ROAS Total', pct_calificados: '% calif.', clientes_nuevos: 'Compradores',
-    cac: 'CAC', ingreso_venta: 'Por venta',
+    cac: 'CAC', ingreso_venta: 'Por venta', mensajes: 'Mensajes', desc_apertura: 'Apertura', desc_setter: 'Setter',
+    desc_formulario: 'Formulario', desc_closer: 'Closer',
 };
 
 const grupoDe = Object.fromEntries(GRUPOS.flatMap((g) => g.cols.map((k) => [k, g])));
@@ -106,7 +110,12 @@ export const ORDEN_EMBUDO = ['calificados', 'en_conversacion', 'sin_respuesta', 
     'pct_calificados', 'agendas', 'costo_agenda', 'ventas', 'costo_venta', 'cobrado', 'roas'];
 export const PRESETS = [
     { id: 'todas', nombre: 'Todas', ocultas: OCULTAS_INICIALES, juntados: [], orden: [] },
-    { id: 'embudo', nombre: 'Embudo y costos', ocultas: ['entrantes', 'descalificados'], juntados: [], orden: ORDEN_EMBUDO },
+    { id: 'embudo', nombre: 'Embudo y costos', ocultas: ['entrantes', 'descalificados', ...NUEVAS_V3], juntados: [], orden: ORDEN_EMBUDO },
+    // Mario, reunión de estrategia del 07/12/2026: mensajes de Meta contra entrantes reales y quién descalifica.
+    { id: 'calidad', nombre: 'Calidad del lead', ocultas: ['gasto', 'cpl', 'cpl_calificado', 'costo_agenda', 'costo_venta', 'cac',
+        'ventas', 'clientes_nuevos', 'ingreso_venta', 'cobrado', 'roas', 'en_conversacion'], juntados: [],
+      orden: ['mensajes', 'entrantes', 'calificados', 'pct_calificados', 'descalificados', 'desc_apertura', 'desc_setter',
+          'desc_formulario', 'desc_closer', 'sin_respuesta', 'agendas'] },
 ];
 
 const mismoConjunto = (a, b) => a.length === b.length && a.every((k) => b.includes(k));

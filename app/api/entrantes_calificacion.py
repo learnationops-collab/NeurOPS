@@ -24,11 +24,12 @@ def calificar(lead_id, valor):
     if valor == 'null':
         cambio = any(r.qualification in ('true', 'false') for r in respuestas)
         for r in respuestas:
-            r.qualification, r.calificacion_por_rama = 'null', False
+            r.qualification, r.calificacion_por_rama, r.calificada_a_mano = 'null', False, False
         return cambio
     actual = next((r.qualification for r in respuestas if r.qualification in ('true', 'false')), None)
     # Lo elegido a mano ya no es deducido de la rama del mensaje (`rama_mensajes`).
     respuestas[0].qualification, respuestas[0].calificacion_por_rama = valor, False
+    respuestas[0].calificada_a_mano = True
     return actual != valor
 
 

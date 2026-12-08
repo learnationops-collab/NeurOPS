@@ -10,3 +10,7 @@ export const pedirMarketingDireccion = (periodo, config = {}) =>
 /** La lista de una cifra: `{ fuente, metrica, clave? }`, con las fechas que usó la cifra. */
 export const pedirRegistrosDireccion = (fechas, cual, config = {}) =>
     api.get('/direccion-marketing/registros', { params: { ...fechas, ...cual }, ...config }).then((r) => r.data);
+
+/** Marketing › Setting › Analizar: embudo, por qué no califican y demora a la agenda (`setting_analisis_service`). */
+export const pedirSettingAnalisis = (fechas, config = {}) =>
+    api.get('/direccion-marketing/setting', { params: fechas, ...config }).then((r) => r.data);

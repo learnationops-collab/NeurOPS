@@ -60,6 +60,16 @@ CAMPOS_DE_INSIGHTS = ('ad_id,ad_name,campaign_id,campaign_name,adset_id,adset_na
 TIPOS_DE_LEAD = ('lead', 'offsite_conversion.fb_pixel_lead')
 
 
+# Las conversaciones por mensaje (DM de Instagram, Messenger, WhatsApp) que Meta cuenta como resultado.
+TIPOS_DE_MENSAJE = ('onsite_conversion.messaging_conversation_started_7d',)
+
+
+def mensajes_de(fila):
+    """Las conversaciones por mensaje de una fila de insights (0 si no tuvo)."""
+    acciones = {a.get('action_type'): a.get('value') for a in (fila.get('actions') or [])}
+    return next((_entero(acciones[t]) or 0 for t in TIPOS_DE_MENSAJE if t in acciones), 0)
+
+
 def leads_de(fila):
     """Los Leads de una fila de insights (0 si no tuvo)."""
     acciones = {a.get('action_type'): a.get('value') for a in (fila.get('actions') or [])}
@@ -356,6 +366,7 @@ def _guardar_gastos(cuenta, insights, desde, hasta):
         registro.clics = _entero(fila.get('clicks'))
         registro.clics_enlace = _entero(fila.get('inline_link_clicks'))
         registro.leads = leads_de(fila)
+        registro.mensajes = mensajes_de(fila)
         registro.actualizado_at = datetime.utcnow()
         filas += 1
         total += gasto

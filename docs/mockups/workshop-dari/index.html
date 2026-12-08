@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Workshop para Dari</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --wa:#25D366; --mag:#ff3d9a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:24px 16px 60px; }
+  .wrap { max-width:1240px; margin:0 auto; display:grid; gap:20px; }
+  h1 { margin:0; font-size:24px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.55; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); } .nota ul { margin:6px 0 0; padding-left:18px; }
+  .ventana { background:#12152b; border:1px solid var(--line); border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.5); overflow:hidden; }
+  .v-cab { display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .v-cab b { font-size:17px; } .s { font-size:12px; color:var(--mut); }
+  .sp { flex:1; }
+  .tabs { display:flex; gap:4px; padding:0 18px; border-bottom:1px solid var(--line); }
+  .tabs button { border:0; background:transparent; color:var(--mut); font:700 13px Inter; padding:12px 14px; cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--ink); border-bottom-color:var(--mag); }
+  .tabs button em { font-style:normal; background:var(--mag); color:#fff; border-radius:99px; padding:1px 7px; font-size:10.5px; margin-left:6px; }
+  .panel { display:none; padding:18px; } .panel.on { display:grid; gap:16px; }
+  .btn { border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px; padding:7px 13px; font:700 11.5px Inter; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .btn-p { background:var(--mag); border-color:var(--mag); color:#fff; } .btn-wa { border-color:#1d6b43; color:var(--wa); }
+  .chip { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .c-ok{background:#123b2c;color:var(--ok);} .c-info{background:#15274a;color:var(--info);} .c-warn{background:#3b2e12;color:var(--warn);}
+  .c-err{background:#3d1820;color:var(--err);} .c-mut{background:#22264a;color:var(--mut);} .c-wa{background:#0f3522;color:var(--wa);} .c-mag{background:#3a1430;color:var(--mag);}
+  .rot { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); display:block; margin-bottom:8px; }
+  .caja { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .dos { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; } @media (max-width:980px){ .dos{grid-template-columns:1fr;} }
+  .tres { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } @media (max-width:980px){ .tres{grid-template-columns:1fr;} }
+  .campo { display:grid; grid-template-columns:130px 1fr; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid #1f2342; font-size:13.5px; }
+  .campo:last-child { border-bottom:0; } .campo > span { color:var(--mut); font-size:12.5px; }
+  .val { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .val code { background:var(--in); border:1px solid var(--line); border-radius:8px; padding:4px 8px; font-size:12px; color:var(--info); }
+  .grupo { display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--in); margin-top:8px; }
+  .grupo .ic { width:32px; height:32px; border-radius:9px; background:#0f3522; color:var(--wa); display:grid; place-items:center; font-weight:800; flex:none; }
+  .grupo b { font-size:13.5px; } .grupo small { display:block; color:var(--mut); font-size:11.5px; margin-top:2px; }
+  .lnd { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; padding:7px 0; border-bottom:1px solid #1f2342; }
+  .lnd:last-child { border-bottom:0; }
+  .grande { font-size:34px; font-weight:800; line-height:1; display:block; margin:6px 0 4px; }
+  /* En vivo */
+  .contadores { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; } @media (max-width:980px){ .contadores{grid-template-columns:1fr 1fr;} }
+  .cont { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:grid; gap:8px; }
+  .cont.auto { border-style:dashed; }
+  .cont .num { font-size:36px; font-weight:800; text-align:center; }
+  .cont .ctl { display:flex; gap:6px; justify-content:center; }
+  .cont .ctl button { width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--ink); font:800 16px Inter; cursor:pointer; }
+  .cont input { width:70px; text-align:center; background:var(--in); border:1px solid var(--line); border-radius:10px; color:var(--ink); font:700 14px Inter; }
+  .cont small { text-align:center; color:var(--mut); font-size:11.5px; }
+  .linea { display:flex; gap:0; align-items:stretch; }
+  .linea div { flex:1; padding:10px; border-left:3px solid var(--line); font-size:12.5px; color:var(--mut); }
+  .linea div.ya { border-color:var(--ok); color:var(--ink); } .linea div.ahora { border-color:var(--mag); color:var(--ink); background:#2a1532; }
+  .linea b { display:block; font-size:13px; }
+  /* Mensajes */
+  .dias { display:flex; gap:6px; }
+  .dia { flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px; text-align:center; font-size:12px; color:var(--mut); }
+  .dia b { display:block; font-size:17px; color:var(--ink); } .dia.hoy { border-color:var(--mag); background:#2a1532; } .dia.taller { border-color:var(--wa); }
+  .item { display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .item + .item { margin-top:8px; }
+  .item .h { font-size:15px; font-weight:800; } .item .h small { display:block; font-size:11px; color:var(--mut2); font-weight:600; }
+  .item b { font-size:13.5px; } .item p { margin:3px 0 0; font-size:12.5px; color:var(--mut); }
+  .item.hecho { opacity:.55; }
+  .cola { display:grid; grid-template-columns:1fr 70px 90px; gap:8px; font-size:12.5px; padding:6px 0; border-bottom:1px solid #1f2342; align-items:center; }
+  .cola .barra { height:8px; border-radius:99px; background:#23284a; overflow:hidden; } .cola .barra i { display:block; height:100%; background:var(--wa); }
+  /* Analizar */
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; } @media (max-width:980px){ .kpis{grid-template-columns:1fr 1fr;} }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .kpi span { font:700 10px Inter; letter-spacing:.08em; text-transform:uppercase; color:var(--mut2); }
+  .kpi b { display:block; font-size:22px; margin:6px 0 2px; } .kpi small { font-size:11.5px; color:var(--mut); }
+  .eb { display:grid; grid-template-columns:200px 1fr 70px 110px; gap:10px; align-items:center; font-size:12.5px; padding:6px 0; }
+  .eb .barra { height:12px; border-radius:99px; background:#23284a; overflow:hidden; } .eb .barra i { display:block; height:100%; background:var(--info); border-radius:99px; }
+  .eb .v { text-align:right; font-weight:800; } .eb .c { text-align:right; color:var(--mut); }
+  .eb.manual .barra i { background:var(--mag); }
+  .quitado { font-size:12.5px; color:var(--mut); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .quitado s { color:var(--mut2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Workshop · la vista de Dari</h1>
+  <div class="nota">Reunión de estrategia del <b>07/12</b>: Dari pasa a operar el workshop. Mario: «lo que se pueda cargar solo, que se cargue solo; lo que se cargue a mano, a mano», y sacar lo que no hace falta.
+    <ul>
+      <li><b>Taller</b>: fecha, hora (con la hora de cada país), Meet tomado del calendario, los <b>dos grupos</b> (leads nuevos y antiguos) y el control de que todas las landings de Meta apuntan al grupo nuevo. El taller siguiente se crea solo.</li>
+      <li><b>En vivo</b>: los conteos que solo se ven durante la clase (show up, inicio y fin del pitch), con la gente del grupo y los leads de Meta automáticos.</li>
+      <li><b>Mensajes de hoy</b>: el calendario de envíos al grupo y los broadcasts a grupos anteriores, de los más nuevos a los más viejos.</li>
+      <li><b>Analizar</b>: el resumen entra acá, con costo por lead real, por agenda, por venta y ROAS de New Cash y de cuotas.</li>
+    </ul></div>
+
+  <div class="ventana">
+    <div class="v-cab">
+      <div><b>Workshop · sáb 12/12, 13:30 (ARG)</b><div class="s">Faltan 4 días · grupo nuevo con 212 personas · 18 agendas</div></div>
+      <span class="sp"></span>
+      <span class="chip c-ok">Próximo taller creado (19/12)</span>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="on" data-p="taller">Taller</button>
+      <button data-p="vivo">En vivo</button>
+      <button data-p="mensajes">Mensajes de hoy<em>3</em></button>
+      <button data-p="analizar">Analizar</button>
+    </div>
+
+    <!-- TALLER -->
+    <section class="panel on" id="p-taller">
+      <div class="dos">
+        <div class="caja">
+          <span class="rot">Datos del taller</span>
+          <div class="campo"><span>Fecha</span><div class="val"><b>Sábado 12/12/2026</b></div></div>
+          <div class="campo"><span>Hora</span><div class="val"><b>13:30 ARG</b><span class="chip c-mut">11:30 MX/CO</span><span class="chip c-mut">17:30 ES</span><span class="chip c-mut">11:30 Miami</span></div></div>
+          <div class="campo"><span>Google Meet</span><div class="val"><code>meet.google.com/xqa-kbzt-pmw</code><span class="chip c-info">Del calendario</span></div></div>
+          <div class="campo"><span>Evento</span><div class="val"><span class="s">«Workshop Learnation» en team@ · 13:30 a 15:30</span></div></div>
+          <span class="rot" style="margin-top:14px">Grupos de WhatsApp</span>
+          <div class="grupo"><div class="ic">N</div><div><b>Leads nuevos · Workshop 12/12</b><small>212 personas · solo entra quien viene de Meta (mide el costo por lead real)</small></div><span class="sp"></span><span class="chip c-wa">Conectado</span></div>
+          <div class="grupo"><div class="ic">A</div><div><b>Antiguos · Workshop 12/12</b><small>87 personas · llegan por broadcast desde grupos anteriores</small></div><span class="sp"></span><span class="chip c-wa">Conectado</span></div>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="caja">
+            <span class="rot">Landings de Meta → grupo nuevo</span>
+            <div class="lnd"><span>institute / workshop-ar</span><span class="chip c-ok">Grupo 12/12</span></div>
+            <div class="lnd"><span>institute / workshop-mx</span><span class="chip c-ok">Grupo 12/12</span></div>
+            <div class="lnd"><span>institute / workshop-us</span><span class="chip c-ok">Grupo 12/12</span></div>
+            <div class="lnd"><span>institute / clase-gratis</span><span class="chip c-err">Grupo 05/12 · cambiar</span></div>
+            <div style="margin-top:10px"><button class="btn btn-p">Apuntar todas al grupo nuevo</button></div>
+          </div>
+          <div class="caja">
+            <span class="rot">Agendas en tiempo real</span>
+            <span class="grande">18</span><span class="s">agendas de este taller · 6 en las últimas 24 h</span>
+            <div class="eb"><span>Aplicaron al formulario</span><div class="barra"><i style="width:100%"></i></div><span class="v">41</span><span class="c"></span></div>
+            <div class="eb"><span>Agendaron</span><div class="barra"><i style="width:44%"></i></div><span class="v">18</span><span class="c"></span></div>
+            <div class="eb"><span>Quedaron en el camino</span><div class="barra"><i style="width:56%;background:var(--warn)"></i></div><span class="v">23</span><span class="c"><button class="btn" style="padding:3px 8px">Ver</button></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="caja quitado"><span class="rot" style="margin:0">Sale de la vista</span><s>Simulador</s><s>Resumen (entra en Analizar)</s><s>Anuncios de Meta (Mario los ve en su sistema)</s><s>Aplicaciones y agendas a mano (se cargan solas)</s></div>
+    </section>
+
+    <!-- EN VIVO -->
+    <section class="panel" id="p-vivo">
+      <div class="linea">
+        <div class="ya"><b>13:20 · Grupo</b>Abrió el Meet</div>
+        <div class="ya"><b>13:35 · Show up</b>Anotado: 96</div>
+        <div class="ahora"><b>14:40 · Empieza el pitch</b>Anotalo ahora</div>
+        <div><b>15:10 · Termina el pitch</b>—</div>
+      </div>
+      <div class="contadores">
+        <div class="cont auto"><span class="rot">En el grupo</span><div class="num">212</div><small>Automático desde WhatsApp</small></div>
+        <div class="cont"><span class="rot">En vivo (show up)</span><div class="num" data-n>96</div><div class="ctl"><button data-d="-1">−</button><input value="96"><button data-d="1">+</button></div><small>anotado 13:35</small></div>
+        <div class="cont" style="border-color:var(--mag)"><span class="rot">Al empezar el pitch</span><div class="num" data-n>0</div><div class="ctl"><button data-d="-1">−</button><input value="0"><button data-d="1">+</button></div><small>se guarda con la hora</small></div>
+        <div class="cont"><span class="rot">Al terminar el pitch</span><div class="num" data-n>0</div><div class="ctl"><button data-d="-1">−</button><input value="0"><button data-d="1">+</button></div><small>—</small></div>
+        <div class="cont auto"><span class="rot">Leads de Meta</span><div class="num">274</div><small>Automático · clics en «unirme»</small></div>
+      </div>
+      <div class="nota"><b>Más adelante:</b> una extensión del navegador que lee los participantes del Meet y la cantidad del grupo, y los manda a Work con un clic. Mientras tanto, se anota a mano.
+        Mientras el vivo corre, el taller de la semana siguiente ya está creado (pestaña Taller del 19/12).</div>
+    </section>
+
+    <!-- MENSAJES -->
+    <section class="panel" id="p-mensajes">
+      <div class="dias">
+        <div class="dia hoy">Mar<b>8</b>hoy</div><div class="dia">Mié<b>9</b>3 envíos</div><div class="dia">Jue<b>10</b>4 envíos</div>
+        <div class="dia">Vie<b>11</b>5 envíos</div><div class="dia taller">Sáb<b>12</b>taller</div><div class="dia">Dom<b>13</b>—</div><div class="dia">Lun<b>14</b>grupo 19/12</div>
+      </div>
+      <div class="dos">
+        <div>
+          <span class="rot">Al grupo del taller</span>
+          <div class="item hecho"><div class="h">09:00<small>Nuevos</small></div><div><b>Bienvenida + qué vas a aprender</b><p>Enviado 09:02 · 204 vistos</p></div><span class="chip c-ok">Enviado</span></div>
+          <div class="item"><div class="h">13:00<small>Ambos</small></div><div><b>Pregunta de calentamiento</b><p>«¿Cuántas horas estudiás por día y cuántas rendís?»</p></div><button class="btn btn-wa">Copiar y abrir</button></div>
+          <div class="item"><div class="h">19:30<small>Antiguos</small></div><div><b>Recordatorio de fecha y hora</b><p>Con las horas por país</p></div><button class="btn btn-wa">Copiar y abrir</button></div>
+        </div>
+        <div>
+          <span class="rot">Broadcast a grupos anteriores · hoy 100 de 100</span>
+          <div class="caja">
+            <div class="s" style="margin-bottom:8px">De los más nuevos a los más viejos, para llevarlos al grupo «Antiguos» del 12/12.</div>
+            <div class="cola"><span><b>Grupo 05/12</b> · 180 personas</span><div class="barra"><i style="width:55%"></i></div><span class="s">hoy 100</span></div>
+            <div class="cola"><span><b>Grupo 28/11</b> · 160</span><div class="barra"><i style="width:0"></i></div><span class="s">mañana</span></div>
+            <div class="cola"><span><b>Grupo 21/11</b> · 140</span><div class="barra"><i style="width:0"></i></div><span class="s">jueves</span></div>
+            <div class="cola"><span><b>Grupo 14/11</b> · 150</span><div class="barra"><i style="width:0"></i></div><span class="s">viernes</span></div>
+            <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-p">Enviar los 100 de hoy</button><button class="btn">Ver plantilla</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALIZAR -->
+    <section class="panel" id="p-analizar">
+      <div class="kpis">
+        <div class="kpi"><span>Costo por lead real</span><b>US$ 3,10</b><small>gasto ÷ personas en el grupo nuevo</small></div>
+        <div class="kpi"><span>Según Meta</span><b>US$ 2,40</b><small>gasto ÷ clics «unirme» · 77% entra</small></div>
+        <div class="kpi"><span>Costo por agenda</span><b>US$ 36</b><small>18 agendas</small></div>
+        <div class="kpi"><span>Costo por venta</span><b>US$ 218</b><small>3 ventas</small></div>
+        <div class="kpi"><span>ROAS New Cash</span><b style="color:var(--ok)">3,4×</b><small>US$ 2.230 cobrado</small></div>
+        <div class="kpi"><span>ROAS con cuotas</span><b style="color:var(--ok)">5,1×</b><small>+ US$ 1.100 en cuotas</small></div>
+      </div>
+      <div class="caja">
+        <span class="rot">Embudo del taller 05/12 · gasto US$ 655 · <span style="color:var(--mag)">■</span> cargado en vivo</span>
+        <div class="eb"><span>Clics «unirme» (Meta)</span><div class="barra"><i style="width:100%"></i></div><span class="v">274</span><span class="c">US$ 2,40 c/u</span></div>
+        <div class="eb"><span>Entraron al grupo</span><div class="barra"><i style="width:77%"></i></div><span class="v">212</span><span class="c">US$ 3,10 c/u</span></div>
+        <div class="eb manual"><span>Show up</span><div class="barra"><i style="width:35%"></i></div><span class="v">96</span><span class="c">45% del grupo</span></div>
+        <div class="eb manual"><span>Al empezar el pitch</span><div class="barra"><i style="width:26%"></i></div><span class="v">71</span><span class="c">74% del vivo</span></div>
+        <div class="eb manual"><span>Al terminar el pitch</span><div class="barra"><i style="width:20%"></i></div><span class="v">54</span><span class="c">76% del pitch</span></div>
+        <div class="eb"><span>Aplicaron</span><div class="barra"><i style="width:15%"></i></div><span class="v">41</span><span class="c">US$ 16 c/u</span></div>
+        <div class="eb"><span>Agendaron</span><div class="barra"><i style="width:7%"></i></div><span class="v">18</span><span class="c">US$ 36 c/u</span></div>
+        <div class="eb"><span>Compraron</span><div class="barra"><i style="width:1.5%"></i></div><span class="v">3</span><span class="c">US$ 218 c/u</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="nota"><b>Por qué dos grupos.</b> Meta cuenta los clics en «unirme», no quién entra. Si el grupo nuevo solo recibe gente de Meta, la diferencia entre clics y miembros da el costo por lead real; los antiguos van a su propio grupo para no ensuciar ese número.
+    <b>Pendiente de confirmar:</b> qué número manda los broadcasts (hoy lo tiene Kerwin); si no se recupera, Mario consigue uno nuevo.</div>
+</div>
+<script>
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+});
+document.querySelectorAll('.cont .ctl').forEach((c) => {
+  const inp = c.querySelector('input'), num = c.parentElement.querySelector('[data-n]');
+  const set = (v) => { inp.value = Math.max(0, v); num.textContent = inp.value; };
+  c.addEventListener('click', (e) => { const d = e.target.dataset.d; if (d) set(+inp.value + +d); });
+  inp.addEventListener('input', () => set(+inp.value || 0));
+});
+</script>
+</body>
+</html>

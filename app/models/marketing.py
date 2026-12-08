@@ -177,6 +177,8 @@ class MetaGastoDiario(db.Model):
     clics_enlace = db.Column(db.Integer, nullable=True)  # clics en el enlace (`inline_link_clicks`)
     # La columna Leads de Meta (evento Lead del píxel; 16/10/2026). Null en los días sincronizados antes.
     leads = db.Column(db.Integer, nullable=True)
+    # Conversaciones por mensaje que cuenta Meta (`messaging_conversation_started_7d`). Null en los días sincronizados antes.
+    mensajes = db.Column(db.Integer, nullable=True)
     actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
@@ -215,6 +217,8 @@ class LeadAnswer(db.Model):
     # True si `qualification` no la mandó ManyChat sino la rama del mensaje enviado
     # (`ConversationalMessage.rama`, ver `rama_mensajes`): se recalcula si cambia la rama.
     calificacion_por_rama = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # True si la calificación la eligió una persona (setter o dirección) en Entrantes, no el flujo (Setting › Analizar).
+    calificada_a_mano = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     id_option = db.Column(db.String(100))
     id_option_send = db.Column(db.String(100))
     id_question = db.Column(db.String(100))

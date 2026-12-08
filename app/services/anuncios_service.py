@@ -41,7 +41,7 @@ from app.models import MetaAnuncio, MetaGastoDiario
 from app.models.marketing import clave_de_palabra as clave_de  # noqa: F401  (lo importa meta_ads_service)
 from app.models.marketing import clave_de_reporte
 from app.services.comercial_service import ComercialService, clientes_de_ventas, no_es_marcador, venta_completada
-from app.services import calificacion_service, fuentes_service, marketing_formulas as formulas
+from app.services import calificacion_service, fuentes_service, marketing_formulas as formulas, meta_mensajes_service
 from app.services.commission_service import cash_neto
 from app.services.anuncios_atribuidor import _Atribuidor  # noqa: F401  (otros lo importan desde acá)
 from app.services.origen_service import clave_guardada, claves_guardadas
@@ -79,10 +79,11 @@ def entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
     las dos salen de acá, así que la lista suma la cifra."""
     lead_ids = {lid for (lid,) in db.session.query(LeadAnswer.conversation_id).filter(
         LeadAnswer.created_at >= desde_dt, LeadAnswer.created_at <= hasta_dt).distinct()}
-    descalificados = calificacion_service.descalificados()
+    cortes, manuales = calificacion_service.descalificados_con_motivo(), calificacion_service.a_mano()
     for persona, grupo in _por_persona(lead_ids, clave_de_anuncio).items():
         filas = grupo['filas']
-        tope = max((descalificados[lid] for lid in grupo['leads'] if lid in descalificados), default=None)
+        corte = max((cortes[lid] for lid in grupo['leads'] if lid in cortes), default=None)
+        tope, manual = (corte[0] if corte else None), any(lid in manuales for lid in grupo['leads'])
         primera, calificacion, respondio = {}, {}, set()
         for creada, clave, valor, contesto in filas:
             primera.setdefault(clave, creada)
@@ -93,8 +94,9 @@ def entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
         for clave, cuando in primera.items():
             if not (desde_dt <= cuando <= hasta_dt):
                 continue
+            final = calificacion_service.efectiva(calificacion.get(clave), cuando, tope)
             yield {'lead_id': grupo['leads'][0], 'persona': persona, 'clave': clave, 'cuando': cuando, 'respondio': clave in respondio,
-                   'calificacion': calificacion_service.efectiva(calificacion.get(clave), cuando, tope)}
+                   'calificacion': final, 'motivo': calificacion_service.motivo(final, cuando, corte, manual)}
 
 
 def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
@@ -121,6 +123,8 @@ def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
         elif e['calificacion'] == 'false':
             fila['descalificados'] += 1
             propia['descalificados'] += 1
+            fila[f"desc_{e['motivo']}"] = fila.get(f"desc_{e['motivo']}", 0) + 1
+            propia[f"desc_{e['motivo']}"] += 1
             dia[2] += 1
         elif e['respondio']:
             fila['en_conversacion'] += 1
@@ -336,8 +340,9 @@ def _gasto(desde, hasta, clave_de_anuncio):
     return por_clave, sin_clave, moneda
 
 
+DESC_POR_MOTIVO = tuple(f'desc_{m}' for m in calificacion_service.MOTIVOS)
 _CIFRAS_MOVIDAS = ('entrantes', 'calificados', 'descalificados', 'en_conversacion', 'agendas', 'ventas',
-                   'clientes_nuevos', 'cobrado', 'new_cash')
+                   'clientes_nuevos', 'cobrado', 'new_cash', *DESC_POR_MOTIVO)
 
 
 def _movidas(principal, origen, *partes):
@@ -373,7 +378,7 @@ def metricas(base):
 
 
 SUMABLES = ('entrantes', 'calificados', 'descalificados', 'en_conversacion', 'agendas', 'ventas', 'clientes_nuevos', 'gasto',
-            'cobrado', 'new_cash')
+            'cobrado', 'new_cash', 'mensajes', *DESC_POR_MOTIVO)
 
 
 def tablero(desde, hasta, base=None, segmento=None, detalle=False):
@@ -400,6 +405,7 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
     ventas, ventas_sin_atribuir, cobros, _sin_clave, claves_de_cobro = _ventas(
         desde_dt, hasta_dt, clave_de_anuncio, atribucion)
     gasto, gasto_sin_clave, moneda = _gasto(desde, hasta, clave_de_anuncio)
+    mensajes = meta_mensajes_service.por_clave(desde, hasta)
 
     anuncios_por_clave = defaultdict(list)
     for anuncio in Ad.query.filter(Ad.clave.isnot(None)).all():
@@ -446,6 +452,8 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
             'calificados': e['calificados'] if e else 0,
             'descalificados': e['descalificados'] if e else 0,
             'en_conversacion': e['en_conversacion'] if e else 0,
+            **{k: (e.get(k, 0) if e else 0) for k in DESC_POR_MOTIVO},
+            'mensajes': mensajes.get(clave, 0),
             'agendas': a['agendas'] if a else 0,
             'ventas': v['ventas'] if v else 0,
             'clientes_nuevos': len(v['personas']) if v else 0,

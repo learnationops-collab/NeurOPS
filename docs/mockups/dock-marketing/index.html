@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Dock de Marketing reordenado</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --mag:#ff3d9a;
+    --d1:#a78bfa; --d2:#38bdf8; --d3:#f0b440; --d4:#2fc58a; --d5:#ff7aa8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:24px 16px 80px; }
+  .wrap { max-width:1280px; margin:0 auto; display:grid; gap:22px; }
+  h1 { margin:0; font-size:24px; font-weight:800; } h2 { margin:0 0 10px; font-size:17px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.6; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); } .nota ul { margin:6px 0 0; padding-left:18px; }
+  .rot { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); display:block; margin-bottom:8px; }
+  .s { font-size:12px; color:var(--mut); } .sp { flex:1; }
+  .chip { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:2px 8px; font-size:10.5px; font-weight:700; white-space:nowrap; background:#22264a; color:var(--mut); }
+  /* Antes y después */
+  .comparar { display:grid; grid-template-columns:1fr 60px 1fr; gap:0; align-items:start; }
+  @media (max-width:980px){ .comparar{grid-template-columns:1fr;} .flecha-g{display:none;} }
+  .flecha-g { text-align:center; font-size:28px; color:var(--mut2); padding-top:120px; }
+  .arbol { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px; }
+  .rama { margin-top:10px; } .rama:first-of-type { margin-top:0; }
+  .rama > b { display:flex; align-items:center; gap:8px; font-size:14px; padding:6px 8px; border-radius:10px; background:var(--card2); }
+  .rama > b small { font-weight:500; color:var(--mut2); font-size:11px; }
+  .hojas { display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 0 14px; }
+  .hoja { font-size:12px; padding:5px 9px; border-radius:8px; border:1px solid var(--line); background:var(--in); color:var(--mut); display:inline-flex; gap:6px; align-items:center; cursor:default; }
+  .hoja i { width:8px; height:8px; border-radius:50%; flex:none; }
+  .hoja.sale { text-decoration:line-through; opacity:.55; }
+  .hoja.foco { outline:2px solid var(--ink); color:var(--ink); }
+  .ley { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--mut); margin-top:12px; }
+  .ley span { display:inline-flex; gap:6px; align-items:center; cursor:pointer; } .ley i { width:10px; height:10px; border-radius:50%; }
+  /* Dock nuevo interactivo */
+  .app { background:#12152b; border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  .app-cab { display:flex; gap:10px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .tabs { display:flex; gap:4px; padding:0 16px; border-bottom:1px solid var(--line); min-height:44px; }
+  .tabs button { border:0; background:transparent; color:var(--mut); font:700 13px Inter; padding:12px 14px; cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--ink); border-bottom-color:var(--mag); }
+  .lienzo { padding:18px; min-height:300px; display:grid; gap:14px; align-content:start; }
+  .bloque { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center; }
+  .bloque .fx { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-weight:800; flex:none; background:var(--card2); }
+  .bloque b { font-size:13.5px; } .bloque p { margin:2px 0 0; font-size:12px; color:var(--mut); }
+  .viene { margin-left:auto; text-align:right; font-size:11.5px; color:var(--mut2); max-width:340px; }
+  .viene em { font-style:normal; color:var(--mut); }
+  .dock { display:flex; gap:6px; justify-content:center; padding:12px; border-top:1px solid var(--line); background:#0f1229; }
+  .dock button { border:1px solid var(--line); background:var(--card); color:var(--mut); border-radius:14px; padding:9px 16px; font:700 12.5px Inter; cursor:pointer; display:flex; gap:8px; align-items:center; }
+  .dock button.on { color:var(--ink); border-color:var(--mag); background:#2a1532; }
+  .dock button i { width:9px; height:9px; border-radius:50%; }
+  .dock .sep { width:1px; background:var(--line); margin:0 6px; }
+  .tabla-map { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .tabla-map th { text-align:left; font:700 10px Inter; letter-spacing:.08em; text-transform:uppercase; color:var(--mut2); padding:8px; border-bottom:1px solid var(--line); }
+  .tabla-map td { padding:8px; border-bottom:1px solid #1f2342; vertical-align:top; }
+  .tabla-map td:first-child { color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dock de Marketing: de 17 pestañas a 5 entradas (v2)</h1>
+
+  <div class="nota"><b>Qué se usa hoy.</b> Work no registra qué pantallas abre cada persona, y Railway guarda menos de 2 días de logs HTTP. Lo que se pudo ver:
+    <ul>
+      <li>En esos casi 2 días no hubo <b>ningún pedido</b> a las pantallas de Marketing (Todos, Dirección, Setting, Workshops). En el mismo lapso, <b>Learnation Marketing</b> (el sistema de Mario dentro de Work, hoy escondido en Operaciones) se usó sin parar.</li>
+      <li>Todos, Otras y «Solo activas» los diseñó Kerwin, que era quien más entraba a Marketing. Ya no está.</li>
+      <li>Mario, en la reunión: los anuncios de Meta «ya no los necesito porque los tengo en mi otro sistema»; el resumen del taller va dentro de Analizar; el Simulador sale.</li>
+      <li>El área Marketing es solo de admin y dirección de marketing. Según el código, el admin (Mario) ve en el dock las entradas de Operaciones y no las de Marketing: <b>hay que confirmarlo</b>.</li>
+    </ul>
+    Conclusión: se puede reordenar sin romperle el día a nadie. El riesgo de sacar algo usado es bajo.</div>
+
+  <div>
+    <h2>Antes y después</h2>
+    <div class="comparar">
+      <div class="arbol" id="antes"><span class="rot">Hoy · por fuente</span></div>
+      <div class="flecha-g">→</div>
+      <div class="arbol" id="despues"><span class="rot">Propuesta · según para qué entrás</span></div>
+    </div>
+    <div class="ley" id="ley"></div>
+    <p class="s">Pasá el mouse por una pestaña de la derecha para ver de dónde sale; tocá un color de la leyenda para resaltar todo lo que va a esa entrada.</p>
+  </div>
+
+  <div>
+    <h2>El dock nuevo, para probar</h2>
+    <div class="app">
+      <div class="app-cab"><b>Marketing</b><span class="s" id="donde"></span><span class="sp"></span><span class="chip">Período: diciembre</span></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="lienzo" id="lienzo"></div>
+      <div class="dock" id="dock"></div>
+    </div>
+  </div>
+
+  <div class="arbol">
+    <h2>Qué pasa con cada pestaña de hoy</h2>
+    <table class="tabla-map"><thead><tr><th>Hoy</th><th>Va a</th><th>Cómo</th></tr></thead><tbody id="mapa"></tbody></table>
+  </div>
+
+  <div class="nota"><b>Lo que queda para decidir.</b>
+    <ul>
+      <li><b>Palabras clave contra Learnation Marketing:</b> los dos muestran campañas. Propuesta: Learnation Marketing produce (creativos, guiones, publicación) y las tablas de Setting y Workshop miden (costos y resultados). Cada fila abre su creativo en Learnation Marketing.</li>
+      <li><b>Programas y segmentos:</b> hoy está en Ventas › Analizar y en Marketing › Todos. Propuesta: queda solo en Marketing › Leads, y Ventas lleva un acceso.</li>
+      <li><b>Setters como personas:</b> quedan en Ventas › Analizar (dirección comercial). Setting › Analizar solo lleva el acceso.</li>
+      <li><b>Período único:</b> un solo selector arriba para las cinco entradas (hoy Todos, Setting y Workshops guardan cada uno el suyo).</li>
+      <li><b>Links viejos:</b> cada URL de hoy redirige a su nuevo lugar, como ya se hizo con otras pestañas.</li>
+    </ul></div>
+</div>
+
+<script>
+const D = {
+  resumen: { l: 'Resumen', c: 'var(--d1)', q: '¿Cómo vamos? Setting contra Workshop' },
+  setting: { l: 'Setting', c: 'var(--d2)', q: '¿Cómo va Setting y qué palabra rinde?' },
+  workshop: { l: 'Workshop', c: 'var(--d3)', q: 'Operar y analizar el taller (Dari)' },
+  leads: { l: 'Leads', c: 'var(--d4)', q: '¿Quiénes entraron?' },
+  lm: { l: 'Learnation Marketing', c: 'var(--d5)', q: 'Producir creativos (Mario y Marlon)' },
+};
+// Hoy: [rama, pestaña, destino, cómo]
+const HOY = [
+  ['Todos', 'Resumen', 'resumen', 'Se une con Dirección: cifras del mes y embudo de cada fuente, comparados.'],
+  ['Todos', 'Dirección', 'resumen', 'Es la base de Resumen. Su ranking de palabras clave pasa a Setting › Palabras clave.'],
+  ['Todos', 'Métrica por métrica', 'resumen', 'Queda como un modo «comparar Setting y Workshop» dentro de Resumen.'],
+  ['Todos', 'Segmentos', 'leads', 'Pasa a Leads como agrupación por segmento A/B/C/D.'],
+  ['Todos', 'Programas y segmentos', 'leads', 'Se une con Segmentos. Hoy también está en Ventas › Analizar: queda en un solo lugar (ver abajo).'],
+  ['Todos', 'Gasto en Meta', 'resumen', 'El gasto por embudo y por día va a Resumen; el de cada campaña, a la tabla de su embudo. Las UTMs (son de las landings de Workshop) van a Workshop › Analizar.'],
+  ['Workshops', 'Analizar', 'workshop', 'Analizar de Workshop, con el resumen adentro.'],
+  ['Workshops', 'Resumen', 'workshop', 'Entra en Analizar (pedido de Mario).'],
+  ['Workshops', 'Talleres', 'workshop', 'Pasa a Taller: la lista de talleres y la ficha de cada uno.'],
+  ['Workshops', 'Planificar', 'workshop', 'Se divide en Taller y Mensajes de hoy. El Simulador sale.'],
+  ['Workshops', 'Anuncios de Meta', 'workshop', 'Entra en Analizar: la misma tabla de anuncios, filtrada a Workshop.'],
+  ['Workshops', 'Tráfico landings', 'workshop', 'Entra en Analizar, como una sección.'],
+  ['Workshops', 'Correlaciones', 'workshop', 'Entra en Analizar, como una sección.'],
+  ['Setting', 'Palabras clave', 'setting', 'Es Setting › Palabras clave (campaña › conjunto › palabra, columnas a elección).'],
+  ['Setting', 'Meta Ads', 'setting', 'Se une con Palabras clave: el árbol de Meta es la misma tabla con otras columnas.'],
+  ['Setting', 'Entrantes', 'leads', 'Es la base de Leads (filtrada a Setting, es la lista de entrantes de hoy).'],
+  ['Otras', 'Otras', 'leads', 'Pasa a Leads como fuente «Otras» (entrevistas, VSL, referidos).'],
+  ['Operaciones', 'Learnation Marketing', 'lm', 'Se muda al dock de Marketing: hoy está escondido en Operaciones.'],
+];
+const NUEVO = {
+  resumen: [['Resumen', [
+    ['5', 'Cinco cifras del mes', 'Close rate, New Cash, CAC, costo por lead, ROAS. Setting, Workshop o juntos.', 'Todos › Dirección'],
+    ['⇄', 'Setting contra Workshop', 'Cada cifra de las dos fuentes lado a lado, con quién gana.', 'Todos › Resumen y Métrica por métrica'],
+    ['$', 'Gasto por embudo, día por día', 'Cuánto se fue a cada embudo.', 'Todos › Gasto en Meta'],
+    ['❄', 'Talleres frío contra caliente', 'Sin cambios.', 'Todos › Dirección'],
+  ]]],
+  setting: [['Analizar', [
+    ['▾', 'Embudo de Setting con costo por paso', 'Mensajes de Meta → entrantes reales → calificados → agendas → presentados → compraron.', 'Todos › Dirección (+ mensajes de Meta, nuevo)'],
+    ['✕', 'Por qué no califican', 'Formulario contra setter, y qué respuesta descarta más.', 'Nuevo (reunión 07/12)'],
+    ['7', 'Ventana de 7 días de Instagram', 'Demora y % que agenda a tiempo (cuando Meta apruebe).', 'Nuevo (reunión 07/12)'],
+    ['→', 'El equipo de setters', 'Acceso a Ventas › Analizar con setters: cualificación, follow-ups, constancia. Marketing mide la plata; Ventas mide a la gente.', 'Ventas › Analizar (queda allá)'],
+  ]], ['Palabras clave', [
+    ['≡', 'Campaña › conjunto › palabra clave', 'Lista estándar: vista, columnas, agrupar y filtro desde la barra. Incluye «Solo activas».', 'Setting › Palabras clave y Meta Ads, ranking de Dirección'],
+    ['+', 'Columnas nuevas', 'Mensajes de Meta, descartó el formulario, descartó el setter.', 'Nuevo (reunión 07/12)'],
+    ['↗', 'Cada fila abre su creativo', 'Guion y anuncio en Learnation Marketing.', 'Nuevo'],
+  ]]],
+  workshop: [['Taller', [
+    ['▦', 'Talleres y la ficha de cada uno', 'Fecha, hora por país, Meet, los dos grupos, landings apuntando al grupo nuevo.', 'Workshops › Talleres y Planificar'],
+  ]], ['En vivo', [
+    ['●', 'Contadores del vivo', 'Show up, inicio y fin del pitch; grupo y leads de Meta solos.', 'Workshops › Planificar (registro a mano)'],
+  ]], ['Mensajes de hoy', [
+    ['✉', 'Calendario de envíos', 'Al grupo y broadcasts a grupos anteriores.', 'Workshops › Planificar (broadcast)'],
+  ]], ['Analizar', [
+    ['▤', 'Embudo del taller con el resumen adentro', 'Costo por lead real, por agenda, por venta, ROAS de New Cash y de cuotas.', 'Workshops › Analizar y Resumen'],
+    ['≡', 'Anuncios del taller', 'La misma tabla de Setting › Palabras clave, filtrada a Workshop. UTMs en su barra.', 'Workshops › Anuncios de Meta, Todos › Gasto en Meta (UTMs)'],
+    ['↯', 'Tráfico de landings y correlaciones', 'Como secciones de Analizar.', 'Workshops › Tráfico landings y Correlaciones'],
+  ]]],
+  leads: [['Leads', [
+    ['☰', 'Todos los que entraron', 'Lista estándar, agrupable por fuente (Setting, Workshop, Otras), segmento o programa.', 'Setting › Entrantes, Otras'],
+    ['▥', 'Segmentos y programas', 'La matriz A/B/C/D por programa como agrupación de la lista.', 'Todos › Segmentos y Programas y segmentos'],
+  ]]],
+  lm: [['Learnation Marketing', [
+    ['✦', 'El sistema de Mario, igual que hoy', 'Creativos, guiones, producción y publicación.', 'Operaciones › Marketing'],
+  ]]],
+};
+let foco = null;
+function pintarArboles() {
+  const ramas = [...new Set(HOY.map((h) => h[0]))];
+  document.getElementById('antes').innerHTML = '<span class="rot">Hoy · por fuente · 17 pestañas en 4 entradas (+1 en Operaciones)</span>' + ramas.map((r) =>
+    `<div class="rama"><b>${r}<small>${HOY.filter((h) => h[0] === r).length}</small></b><div class="hojas">${HOY.filter((h) => h[0] === r).map((h) =>
+      `<span class="hoja ${foco && foco !== h[2] ? 'sale' : ''} ${foco === h[2] ? 'foco' : ''}" title="${h[3]}"><i style="background:${D[h[2]].c}"></i>${h[1]}</span>`).join('')}</div></div>`).join('');
+  document.getElementById('despues').innerHTML = '<span class="rot">Propuesta · 5 entradas, 9 pestañas · cada embudo con su lugar</span>' + Object.entries(D).map(([k, d]) =>
+    `<div class="rama"><b><i style="width:10px;height:10px;border-radius:50%;background:${d.c}"></i>${d.l}<small>${d.q}</small></b><div class="hojas">${NUEVO[k].map(([t]) =>
+      `<span class="hoja" data-d="${k}" title="Viene de: ${HOY.filter((h) => h[2] === k).map((h) => h[0] + ' › ' + h[1]).join(', ')}"><i style="background:${d.c}"></i>${t}</span>`).join('')}</div></div>`).join('');
+  document.getElementById('ley').innerHTML = Object.entries(D).map(([k, d]) => `<span data-d="${k}"><i style="background:${d.c}"></i>${d.l}</span>`).join('') + '<span data-d="">Ver todo</span>';
+}
+document.getElementById('ley').addEventListener('click', (e) => { const s = e.target.closest('span'); if (s) { foco = s.dataset.d || null; pintarArboles(); } });
+document.getElementById('despues').addEventListener('mouseover', (e) => { const h = e.target.closest('.hoja'); if (h && foco !== h.dataset.d) { foco = h.dataset.d; pintarArboles(); } });
+document.getElementById('despues').addEventListener('mouseleave', () => { foco = null; pintarArboles(); });
+
+let entrada = 'resumen', pest = 0;
+function pintarApp() {
+  document.getElementById('dock').innerHTML = Object.entries(D).map(([k, d], i) =>
+    `${i === 4 ? '<span class="sep"></span>' : ''}<button class="${k === entrada ? 'on' : ''}" data-k="${k}"><i style="background:${d.c}"></i>${d.l}</button>`).join('');
+  const ps = NUEVO[entrada];
+  document.getElementById('tabs').innerHTML = ps.length > 1 ? ps.map(([t], i) => `<button class="${i === pest ? 'on' : ''}" data-i="${i}">${t}</button>`).join('') : '';
+  document.getElementById('donde').textContent = '· ' + D[entrada].q;
+  document.getElementById('lienzo').innerHTML = ps[pest][1].map(([ic, t, p, v]) =>
+    `<div class="bloque"><div class="fx" style="color:${D[entrada].c}">${ic}</div><div><b>${t}</b><p>${p}</p></div><div class="viene">Viene de<br><em>${v}</em></div></div>`).join('');
+}
+document.getElementById('dock').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { entrada = b.dataset.k; pest = 0; pintarApp(); } });
+document.getElementById('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pest = +b.dataset.i; pintarApp(); } });
+document.getElementById('mapa').innerHTML = HOY.map((h) => `<tr><td>${h[0]} › ${h[1]}</td><td><span class="chip" style="color:${D[h[2]].c}">${D[h[2]].l}</span></td><td>${h[3]}</td></tr>`).join('');
+pintarArboles(); pintarApp();
+</script>
+</body>
+</html>

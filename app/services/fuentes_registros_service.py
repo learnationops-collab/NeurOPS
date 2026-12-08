@@ -30,7 +30,10 @@ from app.services.comision_plataforma_service import etiqueta_de
 from app.services.commission_service import cash_neto
 
 METRICAS = ('agendas', 'agendas_alta', 'reportadas', 'show_up', 'ventas', 'ventas_asistieron', 'ventas_fuera', 'new_cash', 'cash_total', 'cash_anterior',
-            'leads', 'calificados', 'gasto')
+            'leads', 'calificados', 'gasto', 'desc_apertura', 'desc_setter', 'desc_formulario', 'desc_closer')
+# Los descalificados de Setting según quién los cortó (Setting › Analizar, `calificacion_service.MOTIVOS`).
+_DESC = {'desc_apertura': 'en la apertura', 'desc_setter': 'por el setter', 'desc_formulario': 'por el formulario',
+         'desc_closer': 'por el closer'}
 
 TIPOS = {'cuota': 'Cuota', 'sena': 'Seña', 'seña': 'Seña', 'renovacion': 'Renovación', 'upsell': 'Upsell'}
 
@@ -217,7 +220,7 @@ def _leads(fuente, metrica, desde, hasta):
         filas.append({
             'id': f"{e['lead_id']}-{e['clave'] or 'sin'}", 'persona': (c.name if c and c.name else None) or (f'@{c.ig}' if c and c.ig else 'Sin nombre'),
             'instagram': (c.ig if c else '') or '—', 'clave': e['clave'] or 'Sin palabra clave',
-            'fecha': e['cuando'].isoformat(), 'estado': estado, 'setter': (c.setter if c else '') or '—',
+            'fecha': e['cuando'].isoformat(), 'estado': estado, 'setter': (c.setter if c else '') or '—', 'motivo': e.get('motivo'),
             'ficha': ficha_de_fila.ficha_de(person_uuid=c.person_uuid if c else None, con_cliente=con_cliente),
         })
     filas.sort(key=lambda f: f['fecha'], reverse=True)
@@ -267,17 +270,20 @@ def registros(fuente, metrica, desde, hasta, base=None, origen=None, clave=None)
         raise ValueError('Esa cifra todavía no tiene lista.')
     if fuente == 'otras' and metrica in ('leads', 'calificados', 'gasto'):
         raise ValueError('Otras no tiene leads ni gasto: no viene de anuncios.')
-    if metrica == 'calificados' and fuente != 'setting':
+    if (metrica == 'calificados' or metrica in _DESC) and fuente != 'setting':
         raise ValueError('Solo Setting califica leads.')
     if clave and metrica in ('agendas', 'reportadas', 'show_up'):
         base = 'alta'
     if metrica in ('agendas', 'agendas_alta', 'reportadas', 'show_up'):
         columnas, filas, resumen = _agendas(fuente, metrica, desde, hasta, base, origen)
-    elif metrica in ('leads', 'calificados'):
+    elif metrica in ('leads', 'calificados', *_DESC):
         columnas, filas, resumen = _leads(fuente, metrica, desde, hasta)
         if metrica == 'calificados':
             filas = [f for f in filas if f['estado'] == ESTADO_ENTRANTE['true']]
             resumen = f"{len(filas):,} leads calificados"
+        elif metrica in _DESC:
+            filas = [f for f in filas if f['motivo'] == metrica[5:]]
+            resumen = f"{len(filas):,} descalificados {_DESC[metrica]}"
     elif metrica == 'gasto':
         columnas, filas, resumen = _gasto(fuente, metrica, desde, hasta)
     else:

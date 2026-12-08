@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Cuotas por cobrar (Dari)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --wa:#25D366; --mag:#ff3d9a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:24px 16px 60px; }
+  .wrap { max-width:1240px; margin:0 auto; display:grid; gap:20px; }
+  h1 { margin:0; font-size:24px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.55; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); }
+  .ventana { background:#12152b; border:1px solid var(--line); border-radius:22px; box-shadow:0 30px 80px rgba(0,0,0,.5); overflow:hidden; }
+  .v-cab { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .v-cab b { font-size:17px; } .v-cab .s { font-size:12px; color:var(--mut); }
+  .sp { flex:1; }
+  .btn { border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:999px; padding:7px 13px; font:700 11.5px Inter; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .btn-p { background:var(--mag); border-color:var(--mag); color:#fff; }
+  .btn-wa { border-color:#1d6b43; color:var(--wa); }
+  .cuerpo { padding:18px; display:grid; gap:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; } @media (max-width:900px){ .kpis{grid-template-columns:1fr 1fr;} }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .kpi span { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
+  .kpi b { display:block; font-size:28px; margin:6px 0 2px; } .kpi small { color:var(--mut); font-size:12px; }
+  .kpi.err b { color:var(--err); } .kpi.warn b { color:var(--warn); } .kpi.ok b { color:var(--ok); }
+  /* Antigüedad: barra apilada que también filtra */
+  .tramos { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+  .tramo { cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:left; color:var(--ink); font:inherit; }
+  .tramo.on { border-color:var(--mag); background:#2a1532; }
+  .tramo i { display:block; height:6px; border-radius:99px; margin-bottom:8px; }
+  .tramo b { font-size:18px; } .tramo small { display:block; font-size:11.5px; color:var(--mut); margin-top:2px; }
+  .tramo em { font-style:normal; display:block; font-size:12px; font-weight:700; margin-top:4px; }
+  .filtros { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .seg { display:inline-flex; background:var(--in); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; }
+  .seg button { border:0; background:transparent; color:var(--mut); padding:6px 12px; border-radius:999px; font:700 12px Inter; cursor:pointer; }
+  .seg button.on { background:var(--card2); color:var(--ink); }
+  .seg button em { font-style:normal; color:var(--mut2); margin-left:4px; }
+  .rot { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
+  .buscar { background:var(--in); border:1px solid var(--line); border-radius:999px; padding:7px 14px; color:var(--ink); font:500 13px Inter; min-width:220px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font:700 10.5px Inter; letter-spacing:.08em; text-transform:uppercase; color:var(--mut2); padding:8px 10px; border-bottom:1px solid var(--line); }
+  th.n, td.n { text-align:right; }
+  td { padding:11px 10px; border-bottom:1px solid #1f2342; vertical-align:middle; }
+  tr:hover td { background:#161a35; }
+  .per b { font-size:14px; display:block; } .per small { color:var(--mut); font-size:11.5px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .c-ok{background:#123b2c;color:var(--ok);} .c-info{background:#15274a;color:var(--info);} .c-warn{background:#3b2e12;color:var(--warn);}
+  .c-err{background:#3d1820;color:var(--err);} .c-mut{background:#22264a;color:var(--mut);}
+  .cuando b { display:block; font-size:13.5px; } .cuando small { font-size:11.5px; color:var(--mut); }
+  .cuota b { font-size:14px; } .cuota small { display:block; color:var(--mut); font-size:11.5px; }
+  .pts { display:inline-flex; gap:3px; margin-top:4px; } .pts i { width:14px; height:5px; border-radius:2px; background:#2b3160; }
+  .pts i.p { background:var(--ok); } .pts i.v { background:var(--err); }
+  .acc { display:flex; gap:6px; justify-content:flex-end; }
+  .vacio { text-align:center; color:var(--mut); padding:30px; }
+  .pie { display:flex; gap:12px; align-items:center; font-size:12.5px; color:var(--mut); }
+  .pie b { color:var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cuotas por cobrar</h1>
+  <div class="nota">Reunión de estrategia del <b>07/12</b>: el cobro de cuotas pasa de los closers a fulfillment, con <b>Dari</b> como responsable (Mario también la usa para armar la estrategia con Marlon).
+    La vista responde a «si no tuvieras la consola, ¿qué querrías ver para cobrar?»: <b>quién debe, cuánto en la próxima cuota y en total, y hace cuánto</b>.
+    Filtros pedidos: <b>con plan de cuotas / sin plan</b>, <b>activo / inactivo</b> y <b>antigüedad</b> (este mes, 2, 4, 6 semanas): cuanto más vieja la deuda, menos probable el pago y otra estrategia.
+    Va en el espacio de Dari (Fulfillment) y en Comercial para dirección. Los filtros funcionan en el mockup.</div>
+
+  <div class="ventana">
+    <div class="v-cab">
+      <div><b>Cuotas por cobrar</b><div class="s">Fulfillment · actualizado hace 2 min</div></div>
+      <span class="sp"></span>
+      <button class="btn">Exportar</button>
+      <button class="btn btn-p">Registrar pago</button>
+    </div>
+    <div class="cuerpo">
+      <div class="kpis">
+        <div class="kpi err"><span>Vencido</span><b>US$ 8.940</b><small>23 personas</small></div>
+        <div class="kpi warn"><span>Vence este mes</span><b>US$ 6.300</b><small>17 cuotas</small></div>
+        <div class="kpi"><span>Deuda total</span><b>US$ 31.480</b><small>incluye cuotas futuras</small></div>
+        <div class="kpi ok"><span>Cobrado en diciembre</span><b>US$ 2.150</b><small>7 cuotas · 25% de lo que vence</small></div>
+      </div>
+
+      <div>
+        <div class="rot" style="margin-bottom:8px">Antigüedad · tocá un tramo para filtrar</div>
+        <div class="tramos" id="tramos"></div>
+      </div>
+
+      <div class="filtros">
+        <span class="rot">Plan</span>
+        <div class="seg" data-f="plan"><button class="on" data-v="">Todos</button><button data-v="si">Con cuotas</button><button data-v="no">Sin plan</button></div>
+        <span class="rot">Alumno</span>
+        <div class="seg" data-f="activo"><button class="on" data-v="">Todos</button><button data-v="si">Activo</button><button data-v="no">Inactivo</button></div>
+        <span class="sp"></span>
+        <input class="buscar" id="q" placeholder="Buscar por nombre o correo">
+      </div>
+
+      <table>
+        <thead><tr><th>Persona</th><th>Alumno</th><th>Cuándo</th><th class="n">Próxima cuota</th><th class="n">Debe en total</th><th>Último contacto</th><th></th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <div class="pie" id="pie"></div>
+    </div>
+  </div>
+
+  <div class="nota"><b>Decisiones del mockup.</b> «Sin plan» = venta con saldo pendiente sin cuotas pactadas (hoy solo se ve en la consola). La antigüedad se mide desde la cuota vencida más vieja.
+    «Abrir chat» lleva a la conversación en el número de fulfillment (ya conectado, ADR-W404), así el historial del cobro queda donde lo ve todo el equipo.
+    «Activo» es el estado de la suscripción en la Academia. El orden por defecto es el más vencido arriba.</div>
+</div>
+
+<script>
+const TRAMOS = [
+  { k: 'mes', l: 'Vencen este mes', c: 'var(--info)' },
+  { k: 'v2', l: 'Vencidas ≤ 2 sem', c: 'var(--warn)' },
+  { k: 'v4', l: '2 a 4 semanas', c: '#f08a40' },
+  { k: 'v6', l: '4 a 6 semanas', c: 'var(--err)' },
+  { k: 'v6m', l: 'Más de 6 semanas', c: '#b83355' },
+  { k: '', l: 'Todas', c: 'var(--mut2)' },
+];
+// dias < 0: vencida hace N días; dias >= 0: vence en N días
+const P = [
+  ['Lucía Fernández', 'AL · Venta 12/09', true, true, -52, 2, 4, 1, 300, 900, 'hace 3 sem · Andi'],
+  ['Martín Gómez', 'RR · Venta 03/10', true, false, -38, 2, 3, 1, 450, 900, 'hace 12 días · Dari'],
+  ['Camila Ruiz', 'SI · Venta 20/10', false, true, -33, 0, 0, 0, 0, 600, 'nunca'],
+  ['Joaquín Herrera', 'AL · Venta 25/10', true, true, -21, 2, 4, 1, 300, 900, 'hace 5 días · Dari'],
+  ['Valentina Sosa', 'RR · Venta 01/11', true, true, -16, 3, 4, 2, 250, 500, 'hace 2 días · Dari'],
+  ['Diego Álvarez', 'AL · Venta 08/11', true, true, -9, 2, 4, 1, 300, 900, 'ayer · Dari'],
+  ['Sofía Medina', 'SI · Venta 10/11', false, false, -6, 0, 0, 0, 0, 350, 'nunca'],
+  ['Tomás Pereyra', 'AL · Venta 15/11', true, true, -3, 2, 3, 1, 400, 800, 'hoy · Dari'],
+  ['Florencia Castro', 'RR · Venta 18/11', true, true, 2, 2, 4, 1, 250, 750, 'hace 4 días · Dari'],
+  ['Nicolás Romero', 'AL · Venta 22/11', true, true, 6, 2, 4, 1, 300, 900, '—'],
+  ['Agustina Molina', 'AL · Venta 27/11', true, true, 13, 2, 3, 1, 500, 1000, '—'],
+  ['Bruno Acosta', 'SI · Venta 30/11', true, true, 19, 2, 4, 1, 200, 600, '—'],
+];
+const tramoDe = (d) => d >= 0 ? 'mes' : d >= -14 ? 'v2' : d >= -28 ? 'v4' : d >= -42 ? 'v6' : 'v6m';
+const usd = (n) => 'US$ ' + n.toLocaleString('es-AR');
+const f = { tramo: '', plan: '', activo: '', q: '' };
+
+function pintarTramos() {
+  document.getElementById('tramos').innerHTML = TRAMOS.map((t) => {
+    const ps = P.filter((p) => !t.k || tramoDe(p[4]) === t.k);
+    const monto = ps.reduce((s, p) => s + (p[8] || p[9]), 0);
+    return `<button class="tramo ${f.tramo === t.k ? 'on' : ''}" data-k="${t.k}"><i style="background:${t.c}"></i>
+      <b>${ps.length}</b><small>${t.l}</small><em>${usd(monto)}</em></button>`;
+  }).join('');
+}
+function cuando(d) {
+  if (d >= 0) return `<span class="cuando"><b style="color:var(--info)">Vence en ${d} días</b><small>${new Date(Date.UTC(2026, 11, 8 + d)).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}</small></span>`;
+  const col = d >= -14 ? 'var(--warn)' : d >= -28 ? '#f08a40' : 'var(--err)';
+  return `<span class="cuando"><b style="color:${col}">Vencida hace ${-d} días</b><small>${Math.ceil(-d / 7)} sem de atraso</small></span>`;
+}
+function pintar() {
+  pintarTramos();
+  const q = f.q.toLowerCase();
+  const ps = P.filter((p) => (!f.tramo || tramoDe(p[4]) === f.tramo)
+    && (!f.plan || (f.plan === 'si') === p[2]) && (!f.activo || (f.activo === 'si') === p[3])
+    && (!q || p[0].toLowerCase().includes(q))).sort((a, b) => a[4] - b[4]);
+  document.getElementById('filas').innerHTML = ps.length ? ps.map((p) => {
+    const [n, prog, plan, activo, d, num, tot, pag, monto, total, ult] = p;
+    const pts = plan ? `<div class="pts">${Array.from({ length: tot }, (_, i) => `<i class="${i < pag ? 'p' : i === pag && d < 0 ? 'v' : ''}"></i>`).join('')}</div>` : '';
+    const prox = plan ? `<span class="cuota"><b>${usd(monto)}</b><small>cuota ${num} de ${tot}</small>${pts}</span>` : `<span class="chip c-mut">Sin plan</span>`;
+    return `<tr><td class="per"><b>${n}</b><small>${prog}</small></td>
+      <td>${activo ? '<span class="chip c-ok">Activo</span>' : '<span class="chip c-mut">Inactivo</span>'}</td>
+      <td>${cuando(d)}</td><td class="n">${prox}</td><td class="n"><b>${usd(total)}</b></td>
+      <td style="color:var(--mut);font-size:12.5px">${ult}</td>
+      <td><div class="acc"><button class="btn btn-wa">Abrir chat</button><button class="btn">Pago</button></div></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="vacio">Nadie con esos filtros.</td></tr>';
+  const suma = ps.reduce((s, p) => s + p[9], 0);
+  document.getElementById('pie').innerHTML = `<b>${ps.length}</b> personas · deben <b>${usd(suma)}</b> en total`;
+}
+document.getElementById('tramos').addEventListener('click', (e) => {
+  const b = e.target.closest('.tramo'); if (!b) return; f.tramo = b.dataset.k; pintar();
+});
+document.querySelectorAll('.seg').forEach((s) => s.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  s.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  f[s.dataset.f] = b.dataset.v; pintar();
+}));
+document.getElementById('q').addEventListener('input', (e) => { f.q = e.target.value; pintar(); });
+pintar();
+</script>
+</body>
+</html>

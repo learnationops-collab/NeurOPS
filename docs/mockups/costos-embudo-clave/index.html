@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup v2 · Marketing › Dirección: embudos y palabras clave</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --wa:#25D366; --mag:#ff3d9a; --set:#a78bfa; --ws:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:24px 16px 60px; }
+  .wrap { max-width:1340px; margin:0 auto; display:grid; gap:18px; }
+  h1 { margin:0; font-size:24px; font-weight:800; }
+  h3 { margin:0; font-size:15px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.55; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); } .nota ol { margin:6px 0 0; padding-left:20px; }
+  .ley-mock { display:flex; gap:16px; font-size:12px; color:var(--mut); align-items:center; }
+  .ley-mock i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-3px; margin-right:6px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .cab { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .sp { flex:1; } .mut { color:var(--mut); } .s { font-size:12px; color:var(--mut); }
+  .chip { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 9px; font-size:11px; font-weight:700; white-space:nowrap; background:#22264a; color:var(--mut); }
+  .base { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12px; }
+  .rot { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
+  /* lo nuevo */
+  .nuevo { outline:2px solid var(--mag); outline-offset:3px; border-radius:14px; position:relative; }
+  .nuevo::before { content:'NUEVO'; position:absolute; top:-11px; right:12px; background:var(--mag); color:#fff; font:800 9.5px Inter; letter-spacing:.1em; padding:3px 7px; border-radius:6px; z-index:2; }
+  .n-dot { display:inline-block; background:var(--mag); color:#fff; font:800 8.5px Inter; letter-spacing:.08em; padding:2px 5px; border-radius:5px; margin-left:5px; vertical-align:1px; }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .kpi span { font:700 10.5px Inter; letter-spacing:.08em; text-transform:uppercase; color:var(--mut2); }
+  .kpi b { display:block; font-size:26px; margin:6px 0 2px; } .kpi small { font-size:11.5px; color:var(--mut); }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:1000px){ .dos,.kpis{grid-template-columns:1fr;} }
+  .paso { display:grid; grid-template-columns:170px 1fr 60px 150px; gap:10px; align-items:center; font-size:12.5px; padding:5px 0; }
+  .paso .barra { height:12px; border-radius:99px; background:#23284a; overflow:hidden; } .paso .barra i { display:block; height:100%; border-radius:99px; }
+  .paso .v { text-align:right; font-weight:800; } .paso .c { color:var(--mut); font-size:11.5px; }
+  .paso.es-nuevo { background:#2a1532; border-radius:8px; padding:5px 6px; margin:0 -6px; }
+  .pie-emb { display:flex; gap:18px; border-top:1px solid var(--line); margin-top:10px; padding-top:10px; font-size:12.5px; color:var(--mut); }
+  .pie-emb b { color:var(--ink); }
+  .partes { display:flex; height:12px; border-radius:99px; overflow:hidden; margin:10px 0 8px; }
+  .ley { display:flex; gap:12px; font-size:11.5px; color:var(--mut); flex-wrap:wrap; } .ley i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
+  .grande { font-size:30px; font-weight:800; display:block; margin:6px 0 2px; }
+  .seg { display:inline-flex; background:var(--in); border:1px solid var(--line); border-radius:999px; padding:3px; gap:2px; }
+  .seg button { border:0; background:transparent; color:var(--mut); padding:6px 12px; border-radius:999px; font:700 12px Inter; cursor:pointer; }
+  .seg button.on { background:var(--card2); color:var(--ink); }
+  .sel { border:1px solid var(--line); background:var(--card2); color:var(--ink); border-radius:10px; padding:6px 10px; font:600 12px Inter; }
+  .tabla-caja { overflow-x:auto; }
+  .barra { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .env { position:relative; }
+  .pastilla { border:1px solid var(--line); background:var(--card2); color:var(--ink); border-radius:999px; padding:6px 12px; font:600 12px Inter; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .pastilla b { font-weight:800; } .pastilla.on { border-color:var(--mag); }
+  .burbuja { background:var(--mag); color:#fff; border-radius:99px; font-size:10px; font-weight:800; padding:1px 6px; }
+  .menu { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:5; background:#1a1e3c; border:1px solid var(--line); border-radius:12px; padding:6px; min-width:210px; box-shadow:0 14px 40px rgba(0,0,0,.5); }
+  .menu.abierto { display:block; } .menu.ancho { min-width:320px; padding:12px; }
+  .mi { display:flex; gap:8px; align-items:center; width:100%; border:0; background:transparent; color:var(--ink); font:500 12.5px Inter; padding:7px 8px; border-radius:8px; cursor:pointer; text-align:left; }
+  .mi:hover { background:var(--card2); } .mi .caja { width:15px; height:15px; border:1px solid var(--line); border-radius:4px; display:grid; place-items:center; font-size:10px; flex:none; }
+  .mi.on .caja { background:var(--mag); border-color:var(--mag); } .mi .cuenta { margin-left:auto; color:var(--mut2); font-size:11px; }
+  .mi.fija { opacity:.5; cursor:default; } .mi.sep { border-top:1px solid var(--line); border-radius:0; margin-top:4px; padding-top:9px; color:var(--mut); }
+  .faceta + .faceta { margin-top:10px; } .faceta .rot { display:block; margin-bottom:6px; }
+  .faceta .ops { display:flex; gap:6px; flex-wrap:wrap; }
+  .op { border:1px solid var(--line); background:transparent; color:var(--mut); border-radius:999px; padding:4px 10px; font:600 11.5px Inter; cursor:pointer; }
+  .op.on { background:#3a1430; border-color:var(--mag); color:var(--ink); }
+  .chips-fil .chip { background:#3a1430; color:var(--ink); margin-right:4px; }
+  .buscar { background:var(--in); border:1px solid var(--line); border-radius:999px; padding:6px 12px; color:var(--ink); font:500 12px Inter; width:170px; }
+  th.ord { cursor:pointer; } th.ord:hover { color:var(--ink); } th .flechita { color:var(--mag); }
+  .mi[disabled] { opacity:.5; cursor:default; }
+  .dif-s { display:block; font-size:10.5px; color:var(--mut); font-weight:500; }
+  tr.tot td { font-weight:800; border-bottom:1px solid var(--line); color:var(--ink); background:#12152b; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:1240px; }
+  th { text-align:right; font:700 10px Inter; letter-spacing:.06em; text-transform:uppercase; color:var(--mut2); padding:8px 7px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child { text-align:left; } th.nv { color:var(--mag); }
+  td { padding:9px 7px; border-bottom:1px solid #1f2342; text-align:right; white-space:nowrap; }
+  td:first-child { text-align:left; }
+  tr.emb td { background:var(--card2); font-weight:700; cursor:pointer; }
+  tr.emb .flecha { display:inline-block; width:16px; color:var(--mut); transition:transform .15s; }
+  tr.emb.abierto .flecha { transform:rotate(90deg); }
+  tr.clave td:first-child { padding-left:28px; } tr.clave { cursor:pointer; } tr.clave:hover td { background:#161a35; }
+  tr.oculta { display:none; }
+  td.nv { background:rgba(255,61,154,.06); }
+  .calif small { display:block; font-size:10.5px; color:var(--mut); font-weight:500; }
+  .av { display:inline-flex; align-items:center; gap:6px; } .av i { display:inline-flex; width:46px; height:7px; background:#23284a; border-radius:99px; overflow:hidden; }
+  .av i b { display:block; height:100%; background:var(--set); }
+  .roas.bien { color:var(--ok); } .roas.medio { color:var(--warn); } .roas.mal { color:var(--err); }
+  tr.det td { background:#0f1229; padding:14px 28px; text-align:left; white-space:normal; }
+  .det-g { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:14px; }
+  .det-g .caja { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:12.5px; color:var(--mut); line-height:1.5; }
+  .det-g .caja b { color:var(--ink); }
+  .anuncio { display:flex; gap:10px; align-items:center; margin-top:6px; }
+  .anuncio i { width:44px; height:56px; border-radius:8px; background:linear-gradient(160deg,#3a1430,#15274a); flex:none; }
+  .tipos { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tipo { border:1px solid var(--line); border-radius:14px; padding:12px; background:var(--card2); font-size:12.5px; }
+  .tipo.gana { border-color:var(--ok); } .tipo b.r { display:block; font-size:24px; margin:4px 0; }
+  .serie { display:flex; align-items:flex-end; gap:4px; height:120px; padding-top:10px; }
+  .serie i { flex:1; background:var(--info); border-radius:4px 4px 0 0; opacity:.8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Marketing › Dirección · embudos y palabras clave</h1>
+  <div class="nota">La vista de hoy (ADR-W360) completa, con lo que Mario pidió en la reunión de estrategia del <b>07/12</b> marcado como nuevo:
+    <ol>
+      <li><b>Palabras clave agrupadas por embudo</b>, de Setting y de Workshop (hoy es una lista plana, solo de Setting).</li>
+      <li><b>Por qué no califican</b>: lo que descarta el formulario por las preguntas contra lo que descartan los setters.</li>
+      <li><b>Mensajes de Meta contra entrantes reales</b>.</li>
+      <li><b>Filtro de campañas</b>: activas, apagadas o todas.</li>
+      <li><b>Cada palabra abre su guion y su anuncio</b>, como en Learnation Marketing.</li>
+      <li><b>La ventana de 7 días de Instagram</b>: demora y cuántos entran a tiempo (depende de que Meta apruebe el acceso).</li>
+    </ol>
+    <div class="ley-mock" style="margin-top:8px"><span><i style="background:var(--mag)"></i>Nuevo</span><span><i style="background:var(--card2);border:1px solid var(--line)"></i>Ya está hoy</span></div>
+  </div>
+
+  <div class="base"><b class="rot">Estás viendo</b><span class="chip">01/11 a 30/11</span><span class="chip">Agendas por fecha de alta</span><span class="chip">Cash en neto</span><span class="chip">Compraron: quienes se presentaron y pagaron</span>
+</div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Close rate</span><b>21,4%</b><small>15 compraron ÷ 70 se presentaron</small></div>
+    <div class="kpi"><span>New Cash</span><b>US$ 13.830</b><small>neto, ventas nuevas</small></div>
+    <div class="kpi"><span>CAC</span><b>US$ 214</b><small>US$ 3.205 ÷ 15 compradores</small></div>
+    <div class="kpi"><span>Costo por lead</span><b>US$ 2,32</b><small>US$ 3.205 ÷ 1.380 entrantes</small></div>
+    <div class="kpi"><span>ROAS New Cash</span><b style="color:var(--ok)">4,32x</b><small>US$ 13.830 ÷ US$ 3.205</small></div>
+  </div>
+
+  <div class="dos">
+    <div class="panel">
+      <div class="cab"><h3 style="color:var(--set)">Setting</h3><span class="sp"></span><span class="s">Gasto en Meta US$ 2.140</span></div>
+      <div class="paso es-nuevo"><span>Mensajes (Meta)<span class="n-dot">NUEVO</span></span><div class="barra"><i style="width:100%;background:var(--set);opacity:.45"></i></div><span class="v">1.410</span><span class="c">US$ 1,52 c/u</span></div>
+      <div class="paso"><span>Entrantes reales</span><div class="barra"><i style="width:72%;background:var(--set)"></i></div><span class="v">1.020</span><span class="c">72% escriben · US$ 2,10</span></div>
+      <div class="paso"><span>Calificados</span><div class="barra"><i style="width:22%;background:var(--set)"></i></div><span class="v">312</span><span class="c">31% · US$ 6,86</span></div>
+      <div class="paso"><span>Agendas</span><div class="barra"><i style="width:4%;background:var(--set)"></i></div><span class="v">56</span><span class="c">18% · US$ 38</span></div>
+      <div class="paso"><span>Se presentaron</span><div class="barra"><i style="width:3%;background:var(--set)"></i></div><span class="v">41</span><span class="c">73% · US$ 52</span></div>
+      <div class="paso"><span>Compraron</span><div class="barra"><i style="width:1%;background:var(--set)"></i></div><span class="v">10</span><span class="c">24% · US$ 214</span></div>
+      <div class="pie-emb"><span>New Cash <b>US$ 11.600</b></span><span>ROAS <b style="color:var(--ok)">5,4x</b></span></div>
+    </div>
+    <div class="panel">
+      <div class="cab"><h3 style="color:var(--ws)">Workshop</h3><span class="sp"></span><span class="s">Gasto en Meta US$ 1.065</span></div>
+      <div class="paso es-nuevo"><span>Clics «unirme» (Meta)<span class="n-dot">NUEVO</span></span><div class="barra"><i style="width:100%;background:var(--ws);opacity:.45"></i></div><span class="v">500</span><span class="c">US$ 2,13 c/u</span></div>
+      <div class="paso"><span>Entraron al grupo</span><div class="barra"><i style="width:72%;background:var(--ws)"></i></div><span class="v">360</span><span class="c">72% · US$ 2,96</span></div>
+      <div class="paso"><span>Aplicaron</span><div class="barra"><i style="width:20%;background:var(--ws)"></i></div><span class="v">100</span><span class="c">28% · US$ 10,65</span></div>
+      <div class="paso"><span>Agendas</span><div class="barra"><i style="width:5%;background:var(--ws)"></i></div><span class="v">24</span><span class="c">24% · US$ 44</span></div>
+      <div class="paso"><span>Se presentaron</span><div class="barra"><i style="width:3.5%;background:var(--ws)"></i></div><span class="v">29</span><span class="c">· US$ 37</span></div>
+      <div class="paso"><span>Compraron</span><div class="barra"><i style="width:1%;background:var(--ws)"></i></div><span class="v">5</span><span class="c">17% · US$ 213</span></div>
+      <div class="pie-emb"><span>New Cash <b>US$ 2.230</b></span><span>ROAS <b style="color:var(--warn)">2,1x</b></span></div>
+    </div>
+  </div>
+
+  <div class="dos">
+    <div class="panel nuevo">
+      <div class="cab"><h3>Por qué no califican</h3><span class="sp"></span><span class="s">Setting · 1.020 entrantes reales</span></div>
+      <div class="partes"><i style="width:31%;background:var(--ok)"></i><i style="width:38%;background:var(--err)"></i><i style="width:14%;background:var(--warn)"></i><i style="width:17%;background:#2b3160"></i></div>
+      <div class="ley"><span><i style="background:var(--ok)"></i>Calificados 312</span><span><i style="background:var(--err)"></i>Descartó el formulario 390</span><span><i style="background:var(--warn)"></i>Descartó el setter 146</span><span><i style="background:#2b3160"></i>No respondieron 172</span></div>
+      <p class="s" style="margin:10px 0 0">El formulario: «no puedo invertir» 210 · «no trabajo» 118 · otros 62. Se calcula hacia atrás con lo que ya está guardado.</p>
+    </div>
+    <div class="panel nuevo">
+      <div class="cab"><h3>Ventana de 7 días de Instagram</h3><span class="sp"></span><span class="chip">Cuando Meta apruebe</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><span class="rot">Del lead a la agenda</span><span class="grande">2,6 días</span><span class="s">mediana</span></div>
+        <div><span class="rot">Agendan dentro de los 7 días</span><span class="grande">71%</span><span class="s">el 29% restante llega por seguimiento</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel nuevo">
+    <div class="cab"><h3>Palabras clave</h3><span class="s">lista estándar (ListaConfigurable): vista, columnas, agrupar y filtro desde la barra</span></div>
+    <div class="barra" id="barra">
+      <div class="env"><button class="pastilla" data-m="vista">Vista: <b id="lbl-vista">Costos</b> ▾</button>
+        <div class="menu" id="m-vista"></div></div>
+      <div class="env"><button class="pastilla" data-m="cols">Columnas ▾</button>
+        <div class="menu" id="m-cols"></div></div>
+      <div class="env"><button class="pastilla" data-m="grp">Agrupar: <b id="lbl-grp">Embudo</b> ▾</button>
+        <div class="menu" id="m-grp"></div></div>
+      <div class="env"><button class="pastilla" data-m="fil" id="b-fil">Filtro completo <span class="burbuja" id="n-fil">1</span></button>
+        <div class="menu ancho" id="m-fil"></div></div>
+      <span class="chips-fil" id="chips-fil"></span>
+      <span class="sp"></span>
+      <input class="buscar" id="q" placeholder="Buscar palabra">
+      <span class="s" id="mostrando"></span>
+    </div>
+    <div class="tabla-caja">
+      <table>
+        <thead><tr id="cab"></tr></thead>
+        <tbody id="t"></tbody>
+      </table>
+    </div>
+    <p class="s" style="margin:10px 0 0">Tocá un grupo para abrirlo o cerrarlo; tocá una palabra para ver su guion, su anuncio y dónde se pierden los leads. Cada encabezado ordena.</p>
+  </div>
+
+  <div class="dos">
+    <div class="panel">
+      <div class="cab"><h3>Talleres: frío contra caliente</h3></div>
+      <div class="tipos">
+        <div class="tipo gana"><b>Frío</b> <span class="s">3 talleres</span><b class="r">2,6x</b><span class="s">Inversión US$ 780 · Agendas 17 · Show up 58% · Ventas 4</span></div>
+        <div class="tipo"><b>Caliente</b> <span class="s">1 taller</span><b class="r">0,8x</b><span class="s">Inversión US$ 285 · Agendas 7 · Show up 43% · Ventas 1</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="cab"><h3>Costo por lead por día</h3></div>
+      <div class="serie" id="serie"></div>
+    </div>
+  </div>
+</div>
+<script>
+// Filas planas: cada palabra con su embudo, fuente y estado de campaña.
+const F = [
+  { p: 'ROADMAP', emb: 'Setting · Roadmap', fu: 'Setting', act: true, m: 620, l: 470, c: 160, df: 160, ds: 60, av: 38, ag: 31, pa: 'AR 12 · MX 9', v: 6, g: 980, nc: 7200, gu: 'Reel «El error de estudiar 10 horas»', an: 'Reel 23/11 · CTR 2,1%' },
+  { p: 'MAPA', emb: 'Setting · Roadmap', fu: 'Setting', act: true, m: 210, l: 150, c: 52, df: 50, ds: 20, av: 33, ag: 9, pa: 'CO 4 · AR 3', v: 2, g: 330, nc: 2300, gu: 'Story «Tu mapa al examen»', an: 'Story 18/11 · CTR 1,4%' },
+  { p: 'SISTEMA', emb: 'Setting · Sistemas', fu: 'Setting', act: true, m: 410, l: 300, c: 98, df: 120, ds: 40, av: 29, ag: 17, pa: 'MX 7 · PE 4', v: 3, g: 640, nc: 3300, gu: 'Carrusel «Repetición espaciada»', an: 'Carrusel 15/11 · CTR 1,6%' },
+  { p: 'PLAN', emb: 'Setting · Sistemas', fu: 'Setting', act: false, m: 170, l: 100, c: 12, df: 60, ds: 26, av: 12, ag: 4, pa: 'AR 2', v: 0, g: 190, nc: 0, gu: 'Story «Plan de 90 días»', an: 'Story 28/11 · CTR 0,9%' },
+  { p: 'TALLER', emb: 'Workshop · Argentina', fu: 'Workshop', act: true, m: 274, l: 212, c: 70, df: 80, ds: 0, av: 0, ag: 18, pa: 'AR 10 · UY 3', v: 3, g: 655, nc: 2230, gu: 'Clase gratis sábado', an: 'Video 02/12 · CTR 1,8%' },
+  { p: 'WORKSHOP', emb: 'Workshop · Estados Unidos', fu: 'Workshop', act: true, m: 226, l: 148, c: 30, df: 60, ds: 0, av: 0, ag: 6, pa: 'US 4 · MX 2', v: 2, g: 410, nc: 0, gu: 'Clase gratis (inglés)', an: 'Video 01/12 · CTR 1,1%' },
+  { p: 'CLASE', emb: 'Workshop · Argentina', fu: 'Workshop', act: false, m: 90, l: 61, c: 14, df: 30, ds: 0, av: 0, ag: 3, pa: 'AR 3', v: 0, g: 150, nc: 0, gu: 'Story «Clase del sábado»', an: 'Story 10/11 · CTR 0,7%' },
+];
+const usd = (n) => n == null ? '—' : 'US$ ' + (n < 10 ? n.toFixed(2).replace('.', ',') : Math.round(n).toLocaleString('es-AR'));
+const div = (a, b) => b ? a / b : null;
+const tono = (r) => r == null ? '' : r >= 3 ? 'bien' : r >= 1 ? 'medio' : 'mal';
+const pct = (n) => n == null ? '—' : Math.round(n) + '%';
+// Columnas: val ordena y se suma en totales (si suma); txt dibuja. nv = columna nueva.
+const COLS = [
+  { k: 'p', h: 'Palabra', fija: true, val: (r) => r.p, txt: (r) => `<b>${r.p}</b>${r.act === false ? ' <span class="chip">apagada</span>' : ''}` },
+  { k: 'emb', h: 'Embudo', nv: true, val: (r) => r.emb, txt: (r) => `<span class="mut">${r.emb || ''}</span>` },
+  { k: 'm', h: 'Mensajes Meta', nv: true, suma: true, val: (r) => r.m },
+  { k: 'l', h: 'Leads', suma: true, val: (r) => r.l, txt: (r) => `${r.l}<span class="dif-s">${pct(r.l / r.m * 100)} escriben</span>` },
+  { k: 'pc', h: '% calificados', val: (r) => div(r.c * 100, r.l), txt: (r) => `<span class="calif">${pct(div(r.c * 100, r.l))}<small>${r.c} de ${r.l}</small></span>` },
+  { k: 'df', h: 'Descartó form.', nv: true, suma: true, val: (r) => r.df },
+  { k: 'ds', h: 'Descartó setter', nv: true, suma: true, val: (r) => r.ds },
+  { k: 'cc', h: '$ por calificado', val: (r) => div(r.g, r.c), txt: (r) => usd(div(r.g, r.c)) },
+  { k: 'av', h: 'Avance', val: (r) => r.av, txt: (r) => r.av ? `<span class="av"><i><b style="width:${r.av}%"></b></i>${r.av}%</span>` : '<span class="mut">—</span>' },
+  { k: 'ag', h: 'Agendas', suma: true, val: (r) => r.ag },
+  { k: 'ca', h: '$ por agenda', val: (r) => div(r.g, r.ag), txt: (r) => usd(div(r.g, r.ag)) },
+  { k: 'pa', h: 'Países', val: (r) => r.pa, txt: (r) => `<span class="mut">${r.pa || '—'}</span>` },
+  { k: 'v', h: 'Ventas', suma: true, val: (r) => r.v },
+  { k: 'cv', h: '$ por venta', val: (r) => div(r.g, r.v), txt: (r) => usd(div(r.g, r.v)) },
+  { k: 'g', h: 'Gasto', suma: true, val: (r) => r.g, txt: (r) => usd(r.g) },
+  { k: 'nc', h: 'New Cash', suma: true, val: (r) => r.nc, txt: (r) => usd(r.nc) },
+  { k: 'ro', h: 'ROAS', val: (r) => div(r.nc, r.g), txt: (r) => { const x = div(r.nc, r.g); return `<span class="roas ${tono(x)}">${x == null ? '—' : x.toFixed(2).replace('.', ',') + 'x'}</span>`; } },
+];
+const VISTAS = [
+  { k: 'costos', l: 'Costos', c: ['p', 'l', 'cc', 'ca', 'cv', 'g', 'nc', 'ro'] },
+  { k: 'embudo', l: 'Embudo', c: ['p', 'm', 'l', 'pc', 'df', 'ds', 'av', 'ag', 'v'] },
+  { k: 'hoy', l: 'Como hoy', c: ['p', 'l', 'pc', 'cc', 'av', 'ag', 'ca', 'pa', 'v', 'cv', 'g', 'ro'] },
+  { k: 'todo', l: 'Todo', c: COLS.map((c) => c.k) },
+];
+const GRUPOS = [
+  { k: 'emb', l: 'Embudo', de: (r) => r.emb },
+  { k: 'fu', l: 'Fuente', de: (r) => r.fu },
+  { k: 'act', l: 'Estado de campaña', de: (r) => r.act ? 'Activas' : 'Apagadas' },
+];
+const FACETAS = [
+  { k: 'fu', l: 'Fuente', de: (r) => r.fu },
+  { k: 'emb', l: 'Embudo', de: (r) => r.emb },
+  { k: 'act', l: 'Campaña', de: (r) => r.act ? 'Activa' : 'Apagada' },
+  { k: 'ro', l: 'ROAS', de: (r) => { const x = div(r.nc, r.g); return x == null || x < 1 ? 'Pierde (< 1x)' : x < 3 ? 'Recupera (1–3x)' : 'Gana (3x o más)'; } },
+];
+const st = { vista: 'costos', cols: new Set(VISTAS[0].c), grp: 'emb', fil: { act: ['Activa'] }, q: '', ord: 'ro', dir: -1, cerrados: new Set(), abiertas: new Set() };
+
+const visibles = () => COLS.filter((c) => st.cols.has(c.k));
+const filtradas = () => F.filter((r) => FACETAS.every((f) => !st.fil[f.k]?.length || st.fil[f.k].includes(f.de(r)))
+  && (!st.q || r.p.toLowerCase().includes(st.q.toLowerCase())));
+function total(rs, nombre) {
+  const t = { p: nombre, emb: '', pa: '', av: null, act: true };
+  COLS.filter((c) => c.suma).forEach((c) => { t[c.k] = rs.reduce((s, r) => s + r[c.k], 0); });
+  t.c = rs.reduce((s, r) => s + r.c, 0);
+  return t;
+}
+const celda = (c, r) => `<td class="${c.nv ? 'nv' : ''}">${c.txt ? c.txt(r) : (c.val(r) ?? '—')}</td>`;
+function ordenar(rs) {
+  const c = COLS.find((x) => x.k === st.ord);
+  return [...rs].sort((a, b) => {
+    const x = c.val(a), y = c.val(b);
+    if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(y)) * st.dir;
+  });
+}
+function filasDe(rs) {
+  return ordenar(rs).map((r) => {
+    const id = r.p;
+    return `<tr class="clave" data-id="${id}">${visibles().map((c) => celda(c, r)).join('')}</tr>
+      <tr class="det ${st.abiertas.has(id) ? '' : 'oculta'}"><td colspan="${visibles().length}"><div class="det-g">
+        <div class="caja"><span class="rot">Guion</span><br><b>${r.gu}</b><br>Gancho, desarrollo y pedido de la palabra · <u>abrir guion</u></div>
+        <div class="caja"><span class="rot">Anuncio que corre</span><div class="anuncio"><i></i><div><b>${r.an}</b><br><u>Ver en Meta</u></div></div></div>
+        <div class="caja"><span class="rot">Dónde se pierden</span><br>Meta → escriben: <b>${pct(r.l / r.m * 100)}</b><br>Descartó el formulario: <b>${r.df}</b> · el setter: <b>${r.ds}</b></div>
+      </div></td></tr>`;
+  }).join('');
+}
+function pintar() {
+  const cols = visibles();
+  document.getElementById('cab').innerHTML = cols.map((c) =>
+    `<th class="ord ${c.nv ? 'nv' : ''}" data-k="${c.k}">${c.h}${c.nv ? '<span class="n-dot">N</span>' : ''} ${st.ord === c.k ? `<span class="flechita">${st.dir < 0 ? '↓' : '↑'}</span>` : ''}</th>`).join('');
+  const rs = filtradas();
+  let html = `<tr class="tot">${cols.map((c, i) => i ? celda(c, total(rs, '')) : `<td>Total · ${rs.length} palabras</td>`).join('')}</tr>`;
+  const g = GRUPOS.find((x) => x.k === st.grp);
+  if (!g) html += filasDe(rs);
+  else {
+    const grupos = [...new Set(rs.map(g.de))];
+    html += grupos.map((n) => {
+      const del = rs.filter((r) => g.de(r) === n);
+      const cerrado = st.cerrados.has(n);
+      return `<tr class="emb ${cerrado ? '' : 'abierto'}" data-g="${n}">${cols.map((c, i) => i ? celda(c, total(del, n)) : `<td><span class="flecha">▶</span>${n} <span class="chip">${del.length}</span></td>`).join('')}</tr>`
+        + (cerrado ? '' : filasDe(del));
+    }).join('');
+  }
+  document.getElementById('t').innerHTML = html;
+  document.getElementById('mostrando').textContent = `mostrando ${rs.length} de ${F.length}`;
+  const nfil = Object.values(st.fil).filter((v) => v.length).length;
+  document.getElementById('n-fil').textContent = nfil; document.getElementById('n-fil').style.display = nfil ? '' : 'none';
+  document.getElementById('b-fil').classList.toggle('on', nfil > 0);
+  document.getElementById('chips-fil').innerHTML = FACETAS.filter((f) => st.fil[f.k]?.length)
+    .map((f) => `<span class="chip">${f.l}: ${st.fil[f.k].join(', ')}</span>`).join('');
+  document.getElementById('lbl-vista').textContent = VISTAS.find((v) => v.k === st.vista)?.l || 'Personalizada';
+  document.getElementById('lbl-grp').textContent = g ? g.l : 'Sin agrupar';
+  pintarMenus();
+}
+function pintarMenus() {
+  const mi = (on, txt, attrs, extra = '') => `<button class="mi ${on ? 'on' : ''}" ${attrs}><span class="caja">${on ? '✓' : ''}</span>${txt}${extra}</button>`;
+  document.getElementById('m-vista').innerHTML = VISTAS.map((v) => mi(st.vista === v.k, v.l, `data-vista="${v.k}"`, `<span class="cuenta">${v.c.length}</span>`)).join('');
+  document.getElementById('m-cols').innerHTML = COLS.map((c) => mi(st.cols.has(c.k), c.h + (c.nv ? ' <span class="n-dot">N</span>' : ''), `data-col="${c.k}" ${c.fija ? 'disabled' : ''}`))
+    .join('') + '<button class="mi sep" data-vista="costos">Columnas por defecto</button>';
+  document.getElementById('m-grp').innerHTML = mi(!st.grp, 'Sin agrupar', 'data-grp=""') + GRUPOS.map((g) =>
+    mi(st.grp === g.k, g.l, `data-grp="${g.k}"`, `<span class="cuenta">${new Set(F.map(g.de)).size}</span>`)).join('');
+  document.getElementById('m-fil').innerHTML = FACETAS.map((f) => `<div class="faceta"><span class="rot">${f.l}</span><div class="ops">${[...new Set(F.map(f.de))]
+    .map((o) => `<button class="op ${st.fil[f.k]?.includes(o) ? 'on' : ''}" data-fac="${f.k}" data-op="${o}">${o}</button>`).join('')}</div></div>`).join('')
+    + '<div class="faceta"><button class="mi sep" data-limpiar>Quitar filtros</button></div>';
+}
+document.getElementById('barra').addEventListener('click', (e) => {
+  const p = e.target.closest('.pastilla');
+  if (p) {
+    const m = document.getElementById('m-' + p.dataset.m), abierto = m.classList.contains('abierto');
+    document.querySelectorAll('.menu').forEach((x) => x.classList.remove('abierto'));
+    if (!abierto) m.classList.add('abierto');
+    return;
+  }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.vista) { st.vista = b.dataset.vista; st.cols = new Set(VISTAS.find((v) => v.k === b.dataset.vista).c); }
+  else if (b.dataset.col) { st.cols.has(b.dataset.col) ? st.cols.delete(b.dataset.col) : st.cols.add(b.dataset.col); st.vista = ''; }
+  else if (b.dataset.grp !== undefined) { st.grp = b.dataset.grp; st.cerrados.clear(); }
+  else if (b.dataset.fac) { const a = st.fil[b.dataset.fac] ||= []; const i = a.indexOf(b.dataset.op); i < 0 ? a.push(b.dataset.op) : a.splice(i, 1); }
+  else if (b.hasAttribute('data-limpiar')) st.fil = {};
+  else return;
+  const abierto = document.querySelector('.menu.abierto')?.id;
+  pintar();
+  if (abierto && abierto !== 'm-vista' && abierto !== 'm-grp') document.getElementById(abierto).classList.add('abierto');
+});
+document.addEventListener('mousedown', (e) => { if (!e.target.closest('.env')) document.querySelectorAll('.menu').forEach((x) => x.classList.remove('abierto')); });
+document.getElementById('q').addEventListener('input', (e) => { st.q = e.target.value; pintar(); });
+document.getElementById('cab').addEventListener('click', (e) => {
+  const th = e.target.closest('th'); if (!th) return;
+  if (st.ord === th.dataset.k) st.dir *= -1; else { st.ord = th.dataset.k; st.dir = -1; }
+  pintar();
+});
+document.getElementById('t').addEventListener('click', (e) => {
+  const g = e.target.closest('tr.emb');
+  if (g) { st.cerrados.has(g.dataset.g) ? st.cerrados.delete(g.dataset.g) : st.cerrados.add(g.dataset.g); pintar(); return; }
+  const cl = e.target.closest('tr.clave');
+  if (cl) { st.abiertas.has(cl.dataset.id) ? st.abiertas.delete(cl.dataset.id) : st.abiertas.add(cl.dataset.id); pintar(); }
+});
+document.getElementById('serie').innerHTML = [2.1, 2.4, 1.9, 2.8, 2.2, 2.0, 3.1, 2.6, 2.3, 1.8, 2.0, 2.4, 2.9, 2.5, 2.1, 2.2, 1.7, 2.0, 2.6, 2.4, 2.8, 3.3, 2.5, 2.1, 2.0, 1.9, 2.3, 2.6, 2.2, 2.4]
+  .map((v) => `<i style="height:${v / 3.5 * 100}%" title="US$ ${v}"></i>`).join('');
+pintar();
+</script>
+</body>
+</html>

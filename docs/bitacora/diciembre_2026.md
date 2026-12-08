@@ -667,3 +667,7 @@
 - Cada llamada muestra su estado con color: por reportar, asistió, 2ª llamada, no asistió, canceló, confirmada o sin confirmar.
 - La dirección comercial tiene «Mías / Equipo»: ve las llamadas de todos, un color por closer, y puede ocultar a cualquiera.
 - Nuevo `GET /closer/llamadas` (hasta 9 días).
+### 08/12/2026 · Marketing › Analizar: cómo va Setting en una pantalla (ADR-W442)
+- Pestaña nueva «Analizar» en Marketing, sin tocar las demás ([AnalizarSetting.jsx](../../frontend/src/pages/admin/marketing/setting/AnalizarSetting.jsx), [setting_analisis_service.py](../../app/services/setting_analisis_service.py)): gasto, costo por calificado y por agenda, ROAS New Cash; el embudo desde los mensajes de Meta hasta la venta con el costo por paso; por qué no califican (apertura, formulario, setter, closer) y los días del lead a la agenda (ventana de 7 días de Instagram).
+- Meta guarda los mensajes iniciados por anuncio ([meta_ads_service.py](../../app/services/meta_ads_service.py)) y Entrantes marca la descalificación a mano del setter (migración `f4b8d2a6c0e1`).
+- Anuncios suma las columnas de mensajes y descalificados por motivo, ocultas de entrada, y la vista «Calidad del lead».

@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, request
 
 from app.decorators import _acceso_denegado
 from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING
-from app.services import direccion_marketing_service
+from app.services import direccion_marketing_service, setting_analisis_service
 from app.services.comercial_service import ComercialService
 
 bp = Blueprint('direccion_marketing', __name__)
@@ -44,6 +44,16 @@ def resumen():
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
     return jsonify(direccion_marketing_service.resumen(desde, hasta)), 200
+
+
+@bp.route('/setting', methods=['GET'])
+def setting():
+    """Marketing › Setting › Analizar: embudo, por qué no califican y demora a la agenda (`setting_analisis_service`)."""
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_analisis_service.resumen(desde, hasta)), 200
 
 
 @bp.route('/registros', methods=['GET'])

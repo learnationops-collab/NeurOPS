@@ -1,0 +1,21 @@
+/* Marketing › Setting › Analizar */
+.sa-vista { display: grid; gap: var(--s4, 16px); }
+.sa-dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4, 16px); align-items: start; }
+@media (max-width: 1000px) { .sa-dos { grid-template-columns: 1fr; } }
+.sa-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sa-nota { margin: 0; }
+.sa-embudo .sa-nota { margin-top: 10px; }
+
+.sa-partes { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; margin-bottom: 12px; background: var(--ln-track); }
+.sa-partes i { display: block; min-width: 3px; }
+.sa-ley { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sa-parte { display: grid; grid-template-columns: 10px 1fr auto 52px; gap: 10px; align-items: center; width: 100%; padding: 7px 8px;
+    border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; }
+button.sa-parte { cursor: pointer; }
+button.sa-parte:hover, button.sa-parte:focus-visible { background: color-mix(in srgb, var(--text-main) 6%, transparent); }
+.sa-parte i { width: 10px; height: 10px; border-radius: 3px; }
+.sa-parte small { text-align: right; }
+
+.sa-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.sa-cifras > div { display: grid; gap: 2px; }
+.sa-grande { font-size: 28px; font-weight: 800; line-height: 1.1; }

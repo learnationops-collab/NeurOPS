@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { useEstadoGuardado } from '../../../../hooks/useEstadoGuardado';
 import {
-    COLUMNAS_TABLA, GRUPOS, OCULTAS_INICIALES, PRESETS, acotar, anchoDe, columnasEnOrden, mismaVista, moverColumna,
+    COLUMNAS_TABLA, GRUPOS, NUEVAS_V3, OCULTAS_INICIALES, PRESETS, acotar, anchoDe, columnasEnOrden, mismaVista, moverColumna,
     piezasDeLaTabla, soltarColumna,
 } from './columnasTabla';
 
@@ -13,7 +13,7 @@ import {
  */
 const CLAVE = 'mk_rendimiento_columnas';
 const MAXIMO_DE_VISTAS = 8;
-const VERSION = 2;
+const VERSION = 3;
 
 const lista = (v) => (Array.isArray(v) ? v.filter((k) => typeof k === 'string') : []);
 
@@ -27,8 +27,10 @@ const INICIAL = {
 
 // Lo guardado puede venir de otra versión (o de la clave vieja por navegador): se limpia campo a campo.
 const normalizar = (m, inicial, g) => {
-    // Antes de la v2 no existía el «% de calificación»: queda oculto salvo que se lo pida.
-    const ocultas = g.v === VERSION ? lista(g.ocultas) : [...new Set([...lista(g.ocultas), ...OCULTAS_INICIALES])];
+    // Antes de la v2 no existía el «% de calificación»; antes de la v3, las columnas de Setting › Analizar: quedan
+    // ocultas salvo que se las pida (a quien venía de la v2 no se le vuelve a ocultar lo que ya había mostrado).
+    const nuevas = g.v === 2 ? NUEVAS_V3 : OCULTAS_INICIALES;
+    const ocultas = g.v === VERSION ? lista(g.ocultas) : [...new Set([...lista(g.ocultas), ...nuevas])];
     return {
         v: VERSION, ocultas, juntados: lista(g.juntados), orden: lista(g.orden),
         anchos: g.anchos && typeof g.anchos === 'object' && !Array.isArray(g.anchos) ? g.anchos : inicial.anchos,
