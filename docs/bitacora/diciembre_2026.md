@@ -617,3 +617,6 @@
 ### 08/12/2026 · Ficha en blanco desde Mi cartera y Ctrl+P (ADR-W428)
 - Abrir un lead con mensaje de confirmación dejaba la pantalla vacía: el historial dibujaba el mensaje (un objeto) como texto. Ahora muestra el texto, quién y cuándo.
 - Ctrl+P abre el buscador en una ventana al centro; más aire entre la barra y la tabla de Mi cartera.
+
+### 08/12/2026 · Historial en línea de tiempo vertical (ADR-W429)
+- Cada llamada con sus pasos hacia abajo (se confirmó, se presentó, vio la oferta, en qué terminó), con íconos y lo escrito debajo del paso donde pasó, en orden. Títulos simples: 1ª llamada, 2ª llamada.

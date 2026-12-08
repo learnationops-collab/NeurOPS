@@ -3670,3 +3670,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Ctrl+P (y ⌘P) abre el buscador de leads al centro, sobre un velo; Escape o tocar afuera lo cierra, y elegir un resultado lo cierra y abre el lead. En Mi cartera la lupa abre la misma ventana. La tabla de Mi cartera arranca más abajo de la barra.
 - **Qué se pierde:** ⌘P ya no imprime dentro del espacio.
 - **Consecuencias:** aplica a todos los que usan el espacio (closers y triage), en cualquier vista.
+
+## ADR-W429 · Historial: una línea de tiempo vertical, con lo escrito en el paso donde pasó
+- **Fecha:** 2026-12-08 · **Subsistema:** ficha, pestaña Historial (`Recorrido.jsx`, `PasoDeLlamada.jsx`, `relato.js`, `recorrido.css`; `AgendarSeguimiento.jsx` suma `enLinea`). Rehace la vista de ADR-W425.
+- **Contexto:** Mario (08/12): el historial tenía la información pero no se leía en orden. Los pasos iban en horizontal, los textos (mensaje de confirmación, motivo, objeción) quedaban todos abajo y fuera de orden (el mensaje del 4/12 aparecía después de la cancelación del 5/12), y títulos como «2ª de seguimiento» confundían.
+- **Decisión:** una sola línea vertical. Cada llamada es un nodo lleno («1ª llamada», «2ª llamada», sin variantes) y sus pasos son nodos con ícono propio sobre la misma línea: confirmación, asistencia, oferta, resultado y, si hay, seguimiento. Lo escrito cuelga de su paso con un ícono que dice qué es: el mensaje y la nota de confirmación (y la etapa) del paso de confirmación; el motivo, del paso que salió mal; la objeción, de «Vio la oferta»; los seguimientos, de su propio paso. «Qué sigue» junta «Agendar otra llamada» y «Agendar seguimiento» en una fila.
+- **Qué se pierde:** los rótulos escritos («Motivo», «Mensaje para quien confirma», «Nota de confirmación») pasan a ícono con tooltip y texto para lector de pantalla; «2ª de presentación / de seguimiento» deja de distinguirse en el título.
+- **Consecuencias:** aplica a la ficha de todos. Corregir una llamada sigue en el lápiz de su nodo, igual que antes.
