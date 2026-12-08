@@ -1,0 +1,29 @@
+/* El fantasma de la simulación en el dock (BotonSimulando.jsx, ADR-W439). Ámbar, el color de aviso: no es una
+   acción del closer sino un estado. Entra materializándose, flota con su sombra en el piso, el aura respira, y al
+   tocarlo se desvanece hacia arriba. */
+.dc-shell .sim-fantasma { color: var(--warning, #e8b04a); isolation: isolate; overflow: visible;
+    animation: simEntra .6s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.dc-shell .sim-fantasma:hover { color: var(--warning, #e8b04a); background: color-mix(in srgb, var(--warning, #e8b04a) 12%, transparent); }
+.dc-shell .sim-fantasma:focus-visible { outline-color: var(--warning, #e8b04a); }
+.dc-shell .sim-fantasma-aura { position: absolute; inset: 8px 6px; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--warning, #e8b04a) 70%, transparent), transparent 85%);
+    filter: blur(6px); animation: simAura 3.2s ease-in-out infinite; }
+.dc-shell .sim-fantasma-cuerpo { display: grid; place-items: center; animation: simFlota 3.2s ease-in-out infinite;
+    transition: translate .3s var(--spring, cubic-bezier(.34, 1.56, .64, 1)), scale .3s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.dc-shell .sim-fantasma-sombra { position: absolute; left: 50%; bottom: 12px; width: 14px; height: 3px; margin-left: -7px; border-radius: 50%;
+    background: color-mix(in srgb, var(--warning, #e8b04a) 45%, transparent); filter: blur(1px); animation: simSombra 3.2s ease-in-out infinite; }
+/* `translate` y `scale` sueltos: se suman al `transform` de la flotación en vez de pisarlo. */
+.dc-shell .sim-fantasma:hover .sim-fantasma-cuerpo { translate: 0 -3px; scale: 1.08; }
+.dc-shell .sim-fantasma:hover .sim-fantasma-aura { animation-duration: 1.6s; }
+.dc-shell .sim-fantasma--sale .sim-fantasma-cuerpo { animation: simSale .3s ease-in forwards; }
+.dc-shell .sim-fantasma--sale .sim-fantasma-aura, .dc-shell .sim-fantasma--sale .sim-fantasma-sombra { animation: simApaga .3s ease-in forwards; }
+@keyframes simEntra { from { opacity: 0; transform: translateY(6px) scale(.6); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes simFlota { 0%, 100% { transform: translateY(1px) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+@keyframes simSombra { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.6); opacity: .4; } }
+@keyframes simAura { 0%, 100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes simSale { to { opacity: 0; transform: translateY(-12px) scale(.8); filter: blur(3px); } }
+@keyframes simApaga { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .sim-fantasma, .dc-shell .sim-fantasma-cuerpo, .dc-shell .sim-fantasma-aura, .dc-shell .sim-fantasma-sombra { animation: none; }
+    .dc-shell .sim-fantasma--sale .sim-fantasma-cuerpo { opacity: .4; }
+}

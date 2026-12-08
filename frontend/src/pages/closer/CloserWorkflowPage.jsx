@@ -9,7 +9,7 @@ import {
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
-    CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
+    CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
 import { IconButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
@@ -30,7 +30,6 @@ import { escalonDe, useVentanaDeEntrada } from '../../components/huesos/Huesos';
 import DashboardComercial from '../comercial/DashboardComercial';
 import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
-import { revertImpersonation } from '../../utils/impersonation';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import '../comercial/comercial.css';
@@ -1595,13 +1594,6 @@ const CloserWorkflowPage = () => {
     // procrastinar" sale solo si hay seguimientos, como antes; "Volver a mi sesión", solo si es una
     // simulación (igual que en el espacio del setter).
     const nombreDeSesion = user?.name || user?.username || 'Closer';
-    const volverAMiSesion = async () => {
-        try {
-            await revertImpersonation();
-        } catch (error) {
-            toast.error(error?.response?.data?.message || 'No se pudo volver a tu sesión');
-        }
-    };
     const gruposDeSesion = armarMenuSesion({
         user, logout, navigate: (ruta) => window.location.assign(ruta),
         acciones: [
@@ -1811,20 +1803,7 @@ const CloserWorkflowPage = () => {
                         )}
                     </div>
 
-                    {/* Simulando (la dirección comercial o un admin que entró como este closer), la
-                        salida va a la vista, a la derecha del buscador, y no solo en el menú del
-                        dock: es lo primero que busca quien termina de mirar. Dice a quién se
-                        simula, porque la cabecera ya no muestra el nombre. */}
-                    {user?.is_impersonating && (
-                        <button type="button" className="sim-v6" onClick={volverAMiSesion}
-                            title={`Estás simulando a ${nombreDeSesion}`}>
-                            <Ghost size={16} aria-hidden="true" />
-                            <span>
-                                <small>Simulando a {nombreDeSesion.trim().split(/\s+/)[0]}</small>
-                                <b>Volver a mi sesión</b>
-                            </span>
-                        </button>
-                    )}
+                    {/* Simulando, la salida es el fantasma del dock, al lado de Herramientas (ADR-W439). */}
                 </div>
                 {/* Mientras dura, el buscador elige a quién se le vende y no qué lead abrir: se
                     dice acá, pegado al buscador, y no en un aviso que se va solo. */}

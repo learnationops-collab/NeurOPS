@@ -652,3 +652,6 @@
 
 ### 08/12/2026 · La franja de los tiles, en los paneles del closer (ADR-W438)
 - Cierre (tasa de cierre, origen y llamada), Ticket y CAC de Cash, las partes de Por cobrar, y los estados y la plata de Señas pasan a la franja de celdas con ícono en anillo. Las cuentas escritas quedan en el tooltip.
+
+### 08/12/2026 · Simulando: fantasma en el dock (ADR-W439)
+- La pastilla «Simulando a … · Volver a mi sesión» sale de la cabecera del mazo del closer, el dashboard, el operador y el setter. Ahora es un fantasma ámbar animado en la isla derecha del dock, al lado de Herramientas.

@@ -3746,3 +3746,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En celular, la franja va de a dos y, si la cantidad es impar, la última celda ocupa todo el ancho.
 - **Qué se pierde:** las cuentas escritas («0 ventas», «$276 en ads · 0 clientes», los clientes de las señas) y el chip de cambio de cada tasa de cierre. Todo eso queda en el `title` de cada celda. Ya no hay un punto por persona (`Puntos`) ni la flecha entre lo cobrado y lo desbloqueado.
 - **Consecuencias:** el tablero habla un solo idioma visual en tiles y paneles. Una cifra nueva se suma como un ítem más de una franja.
+
+## ADR-W439 · Simulando: un fantasma en el dock en vez de la pastilla de la cabecera
+- **Fecha:** 2026-12-08 · **Subsistema:** sesión y dock: `BotonSimulando.jsx` (nuevo), `botonSimulando.css`, `DockSecciones.jsx`; sale la pastilla de `CloserWorkflowPage.jsx`, `DashboardComercial.jsx`, `OperadorEspacioPage.jsx` y `SetterEspacioPage.jsx` (y `.sim-v6` de `index.css`).
+- **Contexto:** Mario (08/12): «Simulando a … · Volver a mi sesión» se veía feo y rompía la estética de todas las pantallas. Pidió el fantasma a la derecha, al lado de Herramientas, con mejor motion.
+- **Decisión:** mientras se simula, la isla derecha del dock (y el final del dock en celular) suma un botón con un fantasma ámbar.
+  - Entra materializándose, flota con su sombra en el piso y el aura respira.
+  - El tip del dock dice a quién se simula y «Tocá para volver a tu sesión».
+  - Al tocarlo, el fantasma se desvanece hacia arriba y vuelve a la sesión propia.
+  - Con movimiento reducido queda quieto.
+  - La cabecera ya no muestra nada de la simulación en ninguna pantalla.
+- **Qué se pierde:** el nombre de a quién se simula ya no se ve sin pasar el mouse; queda en el tip, en la tarjeta del avatar y en el menú de sesión. En la barra lateral sigue la salida que ya tenía (`dock-lado-volver`).
+- **Consecuencias:** una sola salida de la simulación, en el mismo lugar en todas las pantallas que usan el dock.

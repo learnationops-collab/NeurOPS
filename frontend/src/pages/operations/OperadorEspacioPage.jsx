@@ -1,10 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { ClipboardCheck, Database, Ghost, GraduationCap, LifeBuoy, Megaphone, Mic, Plug, Table2, Users } from 'lucide-react';
+import { ClipboardCheck, Database, GraduationCap, LifeBuoy, Megaphone, Mic, Plug, Table2, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePlaybook } from '../../contexts/PlaybookContext';
-import { revertImpersonation } from '../../utils/impersonation';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../../sesion/simulacion';
@@ -89,7 +87,6 @@ const OperadorEspacioPage = () => {
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const { pendingCount, openPlaybook } = usePlaybook();
     const [params, setParams] = useSearchParams();
-    const [saliendo, setSaliendo] = useState(false);
 
     // `/ops/agendas`, `/ops/ventas` y los `?step=agendas|ventas` guardados llevan a Registros, con la
     // tabla que era (la elige el Revisar embebido por su parámetro `t`).
@@ -133,16 +130,6 @@ const OperadorEspacioPage = () => {
         return () => window.removeEventListener('keydown', alTeclear);
     }, []);
 
-    const volverAMiSesion = async () => {
-        setSaliendo(true);
-        try {
-            await revertImpersonation();
-        } catch (error) {
-            toast.error(error?.response?.data?.message || 'No se pudo volver a tu sesión');
-            setSaliendo(false);
-        }
-    };
-
     const nombre = user?.name || user?.username || 'Operador';
 
     const gruposDeSesion = armarMenuSesion({
@@ -161,15 +148,6 @@ const OperadorEspacioPage = () => {
                             <Isotipo idGrad="lnGradOperador" />
                             <h1 className="t-h1">{seccionActual.label}</h1>
                         </div>
-                        {user?.is_impersonating && (
-                            <div className="tope-meta tope-acciones">
-                                <button type="button" className="btn btn--linea btn--sm" disabled={saliendo}
-                                    title="Volver a tu sesión original" onClick={volverAMiSesion}>
-                                    <Ghost size={15} />
-                                    {saliendo ? 'Volviendo…' : 'Volver a mi sesión'}
-                                </button>
-                            </div>
-                        )}
                     </header>
 
                     {seccionActual.tabs && (

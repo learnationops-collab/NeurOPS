@@ -10,6 +10,7 @@ import { useNavegacionDock } from '../../../ventanas/navegacionDock';
 import { useAuth } from '../../../contexts/AuthContext';
 import DockEdicion from './DockEdicion';
 import DockLateral from './DockLateral';
+import BotonSimulando from './BotonSimulando';
 import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
@@ -298,6 +299,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             {angosto && (
                 <div className="dock-despues">
                     <span className="dock-sep" />
+                    <BotonSimulando usuario={usuario} />
                     {herr}
                     {despues}
                 </div>
@@ -324,6 +326,8 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                     <div className="dock-isla dock-isla--izq">{fijadas}</div>
                     {centro}
                     <div className="dock-isla dock-isla--der">
+                        {/* Simulando, el fantasma para volver va acá, al lado de Herramientas (ADR-W439). */}
+                        <BotonSimulando usuario={usuario} />
                         {herr}
                         {despues && <span className="dock-sep" />}
                         {despues && (

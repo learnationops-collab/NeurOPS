@@ -1,13 +1,11 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import toast from 'react-hot-toast';
-import { BarChart3, BookOpen, CalendarClock, CalendarDays, CheckCircle2, ClipboardList, Ghost, Link2, MessagesSquare, Share2 } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarClock, CalendarDays, CheckCircle2, ClipboardList, Link2, MessagesSquare, Share2 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
 import { usePlaybook } from '../../contexts/PlaybookContext';
-import { revertImpersonation } from '../../utils/impersonation';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../../sesion/simulacion';
@@ -113,7 +111,6 @@ const SetterEspacioPage = () => {
     const { pendingCount, openPlaybook } = usePlaybook();
     const [params, setParams] = useSearchParams();
     const reducir = useReducedMotion();
-    const [saliendo, setSaliendo] = useState(false);
     // La marca de «Reporte» en el dock: ✓ con hoy completo, ámbar si hoy o ayer quedan incompletos.
     const { marcas: marcasDelReporte, actualizar: actualizarMarcaDelReporte } = useMarcaReporte(!!user?.id);
     // El resumen de la bandeja de "Mis agendas": de ahí sale su marca en el dock (ver `marcaDelDock`:
@@ -169,16 +166,6 @@ const SetterEspacioPage = () => {
         window.addEventListener('keydown', alTeclear);
         return () => window.removeEventListener('keydown', alTeclear);
     }, []);
-
-    const volverAMiSesion = async () => {
-        setSaliendo(true);
-        try {
-            await revertImpersonation();
-        } catch (error) {
-            toast.error(error?.response?.data?.message || 'No se pudo volver a tu sesión');
-            setSaliendo(false);
-        }
-    };
 
     useEffect(() => {
         if (!user?.id || seccion === 'agendas' || resumenAgendas !== null) return;
@@ -241,15 +228,9 @@ const SetterEspacioPage = () => {
                             <Segmented opciones={seccionActual.tabs} valor={tab} onChange={elegirTab}
                                 ariaLabel={`Vistas de ${seccionActual.label}`} />
                         )}
-                        {/* A la derecha, un grupo de botones pegados (Mario, 26/11): Links, Turnos y, simulando, el fantasma para volver a la sesión propia (solo lo ve quien simula; también
-                            está en el menú del avatar). Al pasar el mouse cada uno se estira y dice qué es. */}
+                        {/* A la derecha, un grupo de botones pegados (Mario, 26/11): Links y Turnos. Simulando, el fantasma para volver está en el dock (ADR-W439). Al pasar el mouse cada uno se estira y dice qué es. */}
                         <MisLinks>
                             <BotonIcono icono={CalendarClock} rotulo="Los turnos que quedan de triage y de closers, por día" onClick={() => abrirVentana('turnos')}>Turnos</BotonIcono>
-                            {user?.is_impersonating && (
-                                <BotonIcono icono={Ghost} tono="simula" rotulo="Estás simulando su sesión: tocá para volver a la tuya" disabled={saliendo} onClick={volverAMiSesion}>
-                                    {saliendo ? 'Volviendo…' : 'Volver'}
-                                </BotonIcono>
-                            )}
                         </MisLinks>
                     </header>
                 </div>

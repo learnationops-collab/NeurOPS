@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Ghost, Inbox, Search, Target, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Inbox, Search, Target, Users, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
-import { revertImpersonation } from '../../utils/impersonation';
 import { RUTA_FINANZAS, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
 import { usePlaybook } from '../../contexts/PlaybookContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
@@ -203,7 +202,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     const { pendingCount, openPlaybook } = usePlaybook();
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const navigate = useNavigate();
-    const [saliendo, setSaliendo] = useState(false);
 
     // En un espacio, una `s` que no es de sus secciones abre la primera. Fuera de uno, una `s` que
     // es de un espacio (un link viejo a Finanzas o Payroll) lleva a ese espacio (ver `ESPACIOS`).
@@ -761,16 +759,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
             onCambiar={({ desde, hasta }) => set({ vs: 'custom', vd: desde || null, vh: hasta || null })} />
     );
 
-    const volverAMiSesion = async () => {
-        setSaliendo(true);
-        try {
-            await revertImpersonation();
-        } catch (error) {
-            toast.error(error?.response?.data?.message || 'No se pudo volver a tu sesión');
-            setSaliendo(false);
-        }
-    };
-
     // Comercial y Finances son dos vistas separadas: se pasa de una a la otra con «Cambiar de vista»
     // (el Portal, utils/portal.js).
     // En /finanzas: Learnito con su isotipo animado y, fijable al dock, copiar lo que falta pagar.
@@ -838,8 +826,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
         <div className={embebido ? 'dc-shell dc-shell--embebido' : 'dc-shell'}>
             <div className="wrap">
                 {/* En las vistas de la app de Finanzas el título es el de la vista («Conciliación», con el mes
-                    al lado): sin «Finances» arriba (Mario, 04/12/2026). Simulando queda, por «Volver a mi sesión». */}
-                {!embebido && !(IDS_FINANZAS.includes(seccion) && !salida && !user?.is_impersonating) && (
+                    al lado): sin «Finances» arriba (Mario, 04/12/2026). Simulando, la salida es el fantasma del dock (ADR-W439). */}
+                {!embebido && !(IDS_FINANZAS.includes(seccion) && !salida) && (
                 <header className="tope">
                     <div className="tope-id">
                         <Isotipo />
@@ -854,13 +842,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                                 <ArrowLeft size={15} />
                                 {salida.label}
                             </Link>
-                        )}
-                        {user?.is_impersonating && (
-                            <button type="button" className="btn btn--linea btn--sm" disabled={saliendo}
-                                title="Volver a tu sesión original" onClick={volverAMiSesion}>
-                                <Ghost size={15} />
-                                {saliendo ? 'Volviendo…' : 'Volver a mi sesión'}
-                            </button>
                         )}
                     </div>
                 </header>
