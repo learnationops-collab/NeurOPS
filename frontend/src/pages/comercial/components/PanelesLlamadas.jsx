@@ -19,7 +19,8 @@ import { Panel, PanelCab, Tabs, Vacio } from './PiezasAnalizar';
 
 const TABS_VISTA = [['grafico', 'Gráfico', PieChart], ['tabla', 'Tabla', Rows]];
 // Primera o segunda por ORDEN: a cuántas llamadas ya asistió ese lead (`comercial_llamadas`).
-const TABS_LLAMADA = [['todas', 'Todas'], ['primera', '1ª llamada'], ['segunda', '2ª o más']];
+// Abre en la 1ª llamada (Mario, 08/12/2026, ADR-W421): es la que dice el show up del tile; «Todas» queda al final.
+const TABS_LLAMADA = [['primera', '1ª llamada'], ['segunda', '2ª o más'], ['todas', 'Todas']];
 const ROTULO_LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada o más' };
 
 /**
@@ -28,9 +29,9 @@ const ROTULO_LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada o más' }
  */
 export const PanelEstados = ({ bloque, irA, filtros = null }) => {
     const [vista, setVista] = useState('grafico');
-    const [llamada, setLlamada] = useState('todas');
-    const registros = useRegistrosLlamadas(filtros);
     const porLlamada = bloque.estados_por_llamada;
+    const [llamada, setLlamada] = useState(porLlamada ? 'primera' : 'todas');
+    const registros = useRegistrosLlamadas(filtros);
     const elegida = llamada !== 'todas' && porLlamada?.[llamada];
     const total = elegida ? elegida.agendas : bloque.agendas;
     const estados = elegida ? elegida.estados : bloque.estados;
@@ -94,7 +95,7 @@ export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, on
                 : (
                     <CierreComercial cierres={c} previo={previo?.cierres} previoCanal={previo?.cierres_canal} vsLabel={vsLabel}
                         porCanal={bloque.cierres_canal} irA={irA} destinos={DESTINOS_CIERRES}
-                        agendas={bloque.agendas ?? null} previoAgendas={previo?.agendas ?? null} sinResultado={bloque.sin_resultado}
+                        agendas={bloque.personas ?? bloque.agendas ?? null} previoAgendas={previo ? (previo.personas ?? previo.agendas ?? null) : null} sinResultado={bloque.sin_resultado}
                         onVerNoCerradas={cargarNoCerradas ? () => setVerNoCerradas(true) : undefined}
                         porLlamada={bloque.cierres_llamada} previoLlamada={previo?.cierres_llamada} onVerLlamada={registros.abrir}
                         ayuda={AYUDA_CIERRE} />

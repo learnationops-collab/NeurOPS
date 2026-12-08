@@ -63,7 +63,7 @@ const Kpi = ({ nombre, n, antes, color, mejorBaja, base, onClick, titulo, orden 
             <span className="ch-kpi-top"><span className="ch-eb">{nombre}</span><ChipAntes actual={n ?? 0} antes={antes} mejorBaja={mejorBaja} /></span>
             <span className="ch-kpi-v">
                 <b style={{ color, textShadow: `0 0 28px ${color}` }}>{n ?? 0}</b>
-                {base != null && <small>de {plural(base, 'agenda', 'agendas')}</small>}
+                {base != null && <small>de {plural(base, 'persona', 'personas')}</small>}
                 {onClick && <ChevronRight size={14} className="ch-kpi-flecha" aria-hidden="true" />}
             </span>
         </>
@@ -111,13 +111,13 @@ const Anillo = ({ nombre, ayuda, ventas, senas, base, antes, orden, irA, destino
 };
 
 /** Una fila de Origen o Llamada: llamadas con show up, ventas y ventas + señas, con su barra apilada. */
-const Fila = ({ nombre, d, p, demora, onClick, titulo }) => {
+const Fila = ({ nombre, d, p, demora, onClick, titulo, unidad = ['llamada', 'llamadas'] }) => {
     const pv = tasa(d.ventas, d.asistieron);
     const ps = tasa(d.ventas + d.senas, d.asistieron);
     const cuerpo = (
         <>
             <span className="ch-srow-h">
-                <b>{nombre}</b><small>{plural(d.asistieron, 'llamada', 'llamadas')}</small>
+                <b>{nombre}</b><small>{plural(d.asistieron, unidad[0], unidad[1])}</small>
                 <span className="ch-r">
                     {d.asistieron ? (
                         <>
@@ -201,7 +201,7 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                 <div className="ch-in">
                     <header className="ch-hd">
                         <div className="ch-tit"><h2>{titulo}</h2>{ayuda && <Tip titulo={titulo} texto={ayuda} />}</div>
-                        <span className="ch-mu ch-base">Base <b>{base == null ? '—' : plural(base, 'agenda', 'agendas')}</b></span>
+                        <span className="ch-mu ch-base">Base <b>{base == null ? '—' : plural(base, 'persona', 'personas')}</b></span>
                         <button type="button" className="ch-btn" onClick={() => setVuelta(v => v + 1)}>
                             <RotateCcw size={14} aria-hidden="true" />Repetir
                         </button>
@@ -224,7 +224,7 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                         title={`Presentaron la oferta en ${c.presentaciones} de ${c.asistieron} llamadas con show up`}>
                         <div className="ch-oferta-row">
                             <span className="ch-eb">Oferta</span><b className="ch-of-n">{c.presentaciones}</b>
-                            <span className="ch-mu ch-of-base">de {plural(c.asistieron, 'llamada', 'llamadas')}</span>
+                            <span className="ch-mu ch-of-base">de {plural(c.asistieron, 'persona', 'personas')} que se presentaron</span>
                             <b className="ch-of-p"><Cuenta valor={oferta} />{oferta != null && '%'}</b>
                             <span className="ch-of-chip"><ChipCambio actual={oferta} antes={ofertaAntes} /></span>
                         </div>
@@ -240,17 +240,17 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                             <span className="ch-legend"><span><i style={{ background: 'var(--ch-ventas)' }} />Ventas</span><span><i style={{ background: 'var(--ch-senas)' }} />+ Señas</span></span>
                         </div>
                         <div className="ch-rings">
-                            <Anillo nombre="Por agenda" orden={0} ventas={c.ventas} senas={c.senas} base={base} irA={irA}
+                            <Anillo nombre="Por persona" orden={0} ventas={c.ventas} senas={c.senas} base={base} irA={irA}
                                 destino={destinos.sin_senas.por_llamada}
-                                ayuda="Sobre todas las agendas del período, también las de quienes no se presentaron."
+                                ayuda="Sobre todas las personas con una llamada en el período, también las que no se presentaron. Cada lead cuenta una vez."
                                 antes={p ? { ventas: p.ventas, base: previoAgendas } : null} />
-                            <Anillo nombre="Por llamada" orden={1} ventas={c.ventas} senas={c.senas} base={c.asistieron} irA={irA}
+                            <Anillo nombre="Se presentaron" orden={1} ventas={c.ventas} senas={c.senas} base={c.asistieron} irA={irA}
                                 destino={destinos.sin_senas.por_llamada}
-                                ayuda="Sobre las llamadas a las que el lead se presentó (show up)."
+                                ayuda="Sobre las personas que se presentaron a alguna de sus llamadas."
                                 antes={p ? { ventas: p.ventas, base: p.asistieron } : null} />
                             <Anillo nombre="Por presentación" orden={2} ventas={c.ventas} senas={c.senas} base={c.presentaciones} irA={irA}
                                 destino={destinos.sin_senas.por_presentacion}
-                                ayuda="Sobre las llamadas donde se llegó a presentar la oferta."
+                                ayuda="Sobre las personas a las que se les presentó la oferta."
                                 antes={p ? { ventas: p.ventas, base: p.presentaciones } : null} />
                         </div>
                     </section>
@@ -261,8 +261,8 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                         {porCanal && (
                             <div className="ch-group"><span className="ch-eb">Origen</span>
                                 {CANALES.map((k, j) => porCanal[k.clave] && (
-                                    <Fila key={k.clave} nombre={k.nombre} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} demora={1.3 + j * 0.1}
-                                        titulo={`${k.nombre}: ${porCanal[k.clave].ventas} ventas y ${porCanal[k.clave].senas} señas de ${porCanal[k.clave].asistieron} llamadas con show up`} />
+                                    <Fila key={k.clave} nombre={k.nombre} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} demora={1.3 + j * 0.1} unidad={['persona', 'personas']}
+                                        titulo={`${k.nombre}: ${porCanal[k.clave].ventas} ventas y ${porCanal[k.clave].senas} señas de ${porCanal[k.clave].asistieron} personas que se presentaron`} />
                                 ))}
                             </div>
                         )}

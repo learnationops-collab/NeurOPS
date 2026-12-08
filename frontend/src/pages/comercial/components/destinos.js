@@ -196,27 +196,27 @@ export const DESTINOS_SETTER = {
    ============================================================ */
 
 export const PASOS_CLOSER = {
-    Agendas: {
-        ayuda: 'Llamadas agendadas en el período, sin importar la fuente.',
+    // Por persona (ADR-W421): cada lead una vez aunque tenga 1ª, 2ª y seguimiento.
+    Personas: {
+        ayuda: 'Personas con una llamada agendada en el período: cada lead una vez aunque tenga 1ª, 2ª y seguimiento.',
         // «Todas»: el embudo cuenta también las descartadas, y la lista por defecto («Vigentes») las deja afuera.
         destino: { tabla: 'agendas', filtro: {}, chip: 'todas_las', de: 'Embudo · Agendas' },
         destinoDescartadas: { tabla: 'agendas', filtro: {}, chip: 'descartadas', de: 'Embudo · Agendas descartadas' },
     },
     // Sin «Confirmadas»: el usuario la sacó del embudo (09/10/2026). La confirmación se sigue
     // viendo en el pre call de cada agenda y se filtra con la faceta «Confirmada» de Revisar.
-    Asistieron: {
-        ayuda: 'La llamada ocurrió y el lead estaba del otro lado. El % es el show up de la tarjeta de arriba: leads que '
-            + 'se presentaron ÷ leads con resultado (las agendas sin reportar no entran).',
+    'Se presentaron': {
+        ayuda: 'Personas que se presentaron a alguna de sus llamadas. El % es el show up de la 1ª llamada, el de la '
+            + 'tarjeta de arriba.',
         destino: { tabla: 'agendas', filtro: { asistio: 'Sí' }, de: 'Embudo · Asistieron' },
     },
-    Presentaciones: {
-        ayuda: 'Llamadas donde además se llegó a presentar la oferta.',
+    Presentación: {
+        ayuda: 'Personas a las que se les presentó la oferta en alguna llamada.',
         destino: { tabla: 'agendas', filtro: { presento: 'Sí' }, de: 'Embudo · Presentaciones' },
     },
     Ventas: {
-        ayuda: 'Cierres del período: pago completo o split pay. Una seña no es un cierre. Cuenta '
-            + 'agendas y no cobros: dos cuotas del mismo lead salen de una sola llamada. El % es sobre las '
-            + 'presentaciones; el close rate real de la tarjeta de arriba es por cobro y otra base.',
+        ayuda: 'Personas que compraron: pago completo o split pay. Una seña no es un cierre. El % es sobre '
+            + 'las personas con presentación; el close rate real de la tarjeta de arriba es por cobro.',
         destino: { tabla: 'agendas', filtro: { post_call: 'Venta' }, de: 'Embudo · Ventas' },
     },
 };

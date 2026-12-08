@@ -51,7 +51,7 @@ const filas = (container) => [...container.querySelectorAll('.dc-funnel-label')]
 
 describe('Embudo de closers', () => {
     it('el vocabulario de pasos ya no tiene Confirmadas', () => {
-        expect(Object.keys(PASOS_CLOSER)).toEqual(['Agendas', 'Asistieron', 'Presentaciones', 'Ventas']);
+        expect(Object.keys(PASOS_CLOSER)).toEqual(['Personas', 'Se presentaron', 'Presentación', 'Ventas']);
     });
 
     it('cada tasa es contra el paso de arriba: Asistieron contra Agendas', () => {

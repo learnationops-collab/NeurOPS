@@ -19,7 +19,7 @@ from app.services.comercial_service import (
     DIAS_SENA_CAIDA, POST_CALL, ROL_CLOSERS, ROL_SETTERS, TIPOS_PAGO_COBROS, ComercialService,
     chip, pct,
 )
-from app.services import comercial_llamadas, descalificados_service, setter_analitica
+from app.services import comercial_llamadas, descalificados_service, personas_closing, setter_analitica
 from app.services.area_venta import cobros_de_closing, de_closing
 from app.services.commission_service import CLOSER_RATE, cash_neto
 from app.services.procedencia_ingresos_service import agendas_para_atribuir, procedencia_de_ventas
@@ -439,19 +439,23 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         agendas = [f for f in agendas if f['id'] in ids]
         ventas = de_los_leads(ventas, leads or leads_de(agendas))
     tot_a = ComercialService.totales_agendas(agendas)
+    show_up = _show_up_por_llamada(agendas)
     tot_v = ComercialService.totales_ventas(ventas)
     estados = estados_de(agendas)
     # Las Momentum son alumnos: no cuentan en show up ni en closing (ADR-W276). Sí en estados y agendas.
     closing = [f for f in agendas if f.get('tipo_llamada') != 'momentum']
-    reales = (cierres_reales(start, end, ventas, tot_a['asistieron'], closer_nombre=closer_nombre,
-                             asistieron_canal=partir_por_canal(f for f in closing if f['asistio']))
+    # Por PERSONA (Mario, 08/12/2026, ADR-W421): embudo, oferta y cierre cuentan a cada lead una vez aunque
+    # tenga 1ª, 2ª y seguimiento. Lo que es de cada llamada (destinos, show up de 1ª y 2ª) sigue por agenda.
+    pt = personas_closing.totales(closing)
+    reales = (cierres_reales(start, end, ventas, pt['asistieron'], closer_nombre=closer_nombre,
+                             asistieron_canal=partir_por_canal(p for p in pt['filas'] if p['asistio']))
               if con_reales else None)
 
     # Presentaciones: asistencias en las que se presentó la oferta. Una venta cuenta como
     # presentación aunque nadie haya tildado el campo — sin eso el embudo mostraría más ventas
     # que presentaciones, que es imposible.
-    presentaciones = sum(1 for f in closing if f['asistio'] and f['presento'])
-    descartadas = sum(1 for f in agendas if f['descartada'])
+    presentaciones = pt['presentaciones']
+    descartadas = pt['descartadas']
 
     por_tipo, programas = {}, {}
     for f in ventas:
@@ -477,13 +481,16 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
 
     return {
         'agendas': tot_a['agendas'],
+        'personas': pt['personas'],
         'realizadas': tot_a['realizadas'],
-        'asistieron': tot_a['asistieron'],
+        # Personas que se presentaron a alguna llamada; las agendas con show up, aparte.
+        'asistieron': pt['asistieron'],
+        'agendas_asistidas': tot_a['asistieron'],
         # El tile Show up mide la 1ª llamada y la 2ª va aparte (Mario, 08/12/2026, ADR-W419): con las dos
         # juntas, el no show de una 2ª bajaba el show up de personas que sí se presentaron a la 1ª. Cada
         # una sobre sus cuatro destinos (ADR-W112). `asistieron` y `base_show_up` siguen siendo de todas
         # las agendas: con eso cuentan el embudo y el panel Cierre.
-        **_show_up_por_llamada(agendas),
+        **show_up,
         'base_show_up': tot_a['base_show_up'],
         # Los estados y el cierre por orden de llamada (1ª / 2ª o más, ADR-W144); None sin el orden.
         'estados_por_llamada': comercial_llamadas.estados_por_llamada(agendas) if con_reales else None,
@@ -495,16 +502,16 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         # mes puede haber cerrado en otro. Usar las filas de venta acá daba 20.6% en la tarjeta
         # contra 35.3% en "Totales de lo filtrado", que es exactamente lo que el diseño pide
         # que no pase.
-        'cerradas': tot_a['ventas'],
-        'close_rate': tot_a['close_rate'],
+        'cerradas': pt['ventas'],
+        'close_rate': pct(pt['ventas'], pt['asistieron']),
         # Las presentaciones ya se contaban para el embudo; salen acá también porque el panel
         # Cierre necesita las DOS tasas de cierre para que la diferencia entre ellas se pueda
         # leer: `close_rate` mide sobre todas las llamadas con show up y `close_presentacion`
         # solo sobre las que además llegaron a mostrar la oferta. La brecha entre las dos es
         # cuánto se pierde ANTES de presentar, que es un problema distinto de no cerrar.
         'presentaciones': presentaciones,
-        'presentacion_rate': pct(presentaciones, tot_a['asistieron']),
-        'close_presentacion': pct(tot_a['ventas'], presentaciones),
+        'presentacion_rate': pct(presentaciones, pt['asistieron']),
+        'close_presentacion': pct(pt['ventas'], presentaciones),
         # Las cuatro lecturas del cierre —ventas (pago completo + split pay) y señas, cada una por
         # llamada y por presentación— con numerador y denominador de cada una. Es la MISMA forma
         # que el bloque `cierres` del dashboard del closer (`matriz_de_cierres`), así la tarjeta
@@ -513,14 +520,14 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         # completo / split pay es por agenda (`venta_tipo`), como las ventas. Las «No cerradas» se
         # cuentan por la marca de cada fila (`no_cerrada`), la misma con la que Revisar las filtra:
         # el número y la lista no pueden dar distinto.
-        'cierres': matriz_de_cierres(completo=tot_a['ventas_completo'], split=tot_a['ventas_split'],
-                                     senas=tot_a['senas'], asistieron=tot_a['asistieron'],
+        'cierres': matriz_de_cierres(completo=pt['ventas_completo'], split=pt['ventas_split'],
+                                     senas=pt['senas'], asistieron=pt['asistieron'],
                                      presentaciones=presentaciones,
-                                     no_cerradas=sum(1 for f in closing if f['no_cerrada']),
+                                     no_cerradas=pt['no_cerradas'],
                                      reales=reales),
         # Las mismas cuentas partidas en agendas directas y desde triage (09/11/2026): el panel Cierre
         # muestra el close rate de cada canal con la misma regla que el total.
-        'cierres_canal': _cierres_por_canal(closing),
+        'cierres_canal': _cierres_por_canal(pt['filas']),
         'sin_resultado': sin_resultado(agendas),
         # El close rate real, por cobro (ver `cierres_reales`): lo que ve el tile de arriba. El de
         # por llamada (`close_rate`) queda en la matriz de abajo.
@@ -572,19 +579,18 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         # Revisar; lo que se fue es el escalón, y con él la tasa de asistencia pasa a medirse
         # contra las agendas.
         'funnel': [
-            # Las descartadas (canceló, lead perdido, descalificada, archivada sin reporte) salen de la
-            # lista «Vigentes» de Revisar: el embudo cuenta todas y dice cuántas de cada una (28/10/2026).
-            {'paso': 'Agendas', 'n': tot_a['agendas'], 'vigentes': tot_a['agendas'] - descartadas,
-             'descartadas': descartadas, 'por_canal': partir_por_canal(agendas)},
-            # Asistieron y Ventas dicen con qué cuenta se calcula su tasa (28/10/2026): el show up es el de la
-            # tarjeta (leads con resultado, no las agendas) y las ventas se miden sobre las presentaciones.
-            {'paso': 'Asistieron', 'n': tot_a['asistieron'], 'show_up': tot_a['show_up'],
-             'base_show_up': tot_a['base_show_up'],
-             'por_canal': partir_por_canal(f for f in agendas if f['asistio'])},
-            {'paso': 'Presentaciones', 'n': presentaciones,
-             'por_canal': partir_por_canal(f for f in agendas if f['asistio'] and f['presento'])},
-            {'paso': 'Ventas', 'n': tot_a['ventas'], 'presentaciones': presentaciones,
-             'por_canal': partir_por_canal(f for f in agendas if f['post_call']['key'] == 'venta')},
+            # Por persona (ADR-W421): cada lead una vez. Las descartadas son las personas cuyas agendas fueron
+            # todas descartadas (canceló, lead perdido, descalificada, archivada sin reporte).
+            {'paso': 'Personas', 'n': pt['personas'], 'vigentes': pt['personas'] - descartadas,
+             'descartadas': descartadas, 'por_canal': partir_por_canal(pt['filas'])},
+            # El % de este paso es el show up de la 1ª llamada, el del tile de arriba.
+            {'paso': 'Se presentaron', 'n': pt['asistieron'], 'show_up': show_up['show_up'],
+             'base_show_up': show_up['base_1'],
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'])},
+            {'paso': 'Presentación', 'n': presentaciones,
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'] and p['presento'])},
+            {'paso': 'Ventas', 'n': pt['ventas'], 'presentaciones': presentaciones,
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['post_call']['key'] == 'venta')},
         ],
         'senas': senas_de(ventas),
     }

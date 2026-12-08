@@ -565,7 +565,7 @@ const pasosDe = (funnel, vocabulario, irA) => funnel.map(p => {
         chip: p.descartadas ? { t: `${p.descartadas} descartadas`, ir: abrir(irA, def.destinoDescartadas) } : undefined,
         // El show up del paso es el de la tarjeta de arriba: presentes sobre los cuatro destinos (ADR-W112).
         tasa: p.show_up != null ? `${p.show_up}%` : undefined,
-        subTasa: p.show_up != null ? `Show up: ${p.n} de ${p.base_show_up} agendas` : undefined,
+        subTasa: p.show_up != null ? `Show up de la 1ª llamada (${p.base_show_up} ${p.base_show_up === 1 ? 'llamada' : 'llamadas'})` : undefined,
     };
 });
 
@@ -626,7 +626,7 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
         <div className="grid-2">
             <PanelEstados bloque={bloque} irA={irA} filtros={filtros} />
             <Embudo pasos={pasosDe(bloque.funnel, PASOS_CLOSER, irA)} sinFinal
-                canales={canalesDe(bloque.funnel, PASOS_CLOSER.Agendas.destino, irA)} />
+                canales={canalesDe(bloque.funnel, PASOS_CLOSER.Personas.destino, irA)} />
         </div>
 
         {/* Cierre a todo el ancho y Cash debajo (08/12/2026): al lado del Cierre nuevo, más alto, el
