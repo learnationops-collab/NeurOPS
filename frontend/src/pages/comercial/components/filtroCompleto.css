@@ -95,3 +95,6 @@
 /* El «i» de la barra de arriba con la misma forma que la lupa y el «+» del header. */
 .dc-shell.rev-arriba .tip-dot{width:34px;height:34px;font-size:13px;font-weight:800;background:none;
   border-color:var(--border-main);color:var(--text-muted)}
+
+/* Con la barra en el header, la tabla toma aire debajo de ella (Mario, 08/12/2026). */
+.dc-shell .panel.panel--plano.rev--arriba{margin-top:var(--s6)}

@@ -159,11 +159,18 @@ const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vo
                             </div>
                             <Momentos momentos={momentos} />
                             {a.motivo && <Motivo motivo={a.motivo} />}
-                            {notas.map(([rotulo, texto]) => (
-                                <p key={rotulo} className="rc-cita rc-cita--nota">
-                                    <span><b>{rotulo}</b>{texto}</span>
-                                </p>
-                            ))}
+                            {notas.map(([rotulo, valor]) => {
+                                // El mensaje llega como {texto, de, en}; la nota y la etapa, como texto.
+                                const texto = typeof valor === 'object' ? valor?.texto : valor;
+                                if (!texto) return null;
+                                const pie = typeof valor === 'object'
+                                    ? [valor.de, valor.en ? instanteLegible(valor.en) : null].filter(Boolean).join(' · ') : null;
+                                return (
+                                    <p key={rotulo} className="rc-cita rc-cita--nota">
+                                        <span><b>{rotulo}</b>{String(texto)}{pie && <small>{pie}</small>}</span>
+                                    </p>
+                                );
+                            })}
 
                             {abierta && (
                                 <div className="rc-corregir">
@@ -184,7 +191,7 @@ const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vo
                                     </FilaAgenda>
                                 </div>
                             )}
-                            {pendiente?.agendaId === a.id && (
+                            {pendiente && pendiente.agendaId === a.id && (
                                 <MotivoDeEstado estado={pendiente.valor} etiqueta={pendiente.etiqueta}
                                     onCancelar={() => setPendiente(null)}
                                     onConfirmar={async (motivo) => {

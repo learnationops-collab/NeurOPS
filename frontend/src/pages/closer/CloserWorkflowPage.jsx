@@ -164,6 +164,12 @@ const CloserWorkflowPage = () => {
     const [paraVender, setParaVender] = useState(pideVenta);
     if (pideVenta && !paraVender) setParaVender(true);
     const buscadorRef = useRef(null);
+    // El buscador en ventana (Mario, 08/12/2026): Ctrl+P (o ⌘P) lo abre al centro, como en Leadership.
+    const [buscadorPop, setBuscadorPop] = useState(false);
+    const abrirBuscador = () => {
+        setBuscadorPop(true);
+        setTimeout(() => buscadorRef.current?.focus(), 0);
+    };
     // «¿No está? Registrar cliente nuevo»: `{busqueda}` con lo que se había buscado, o null.
     const [clienteNuevo, setClienteNuevo] = useState(null);
     useEffect(() => {
@@ -181,6 +187,16 @@ const CloserWorkflowPage = () => {
     // hereda el HotkeysManager global y necesita su propio listener.
     useEffect(() => {
         const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') {
+                e.preventDefault();
+                abrirBuscador();
+                return;
+            }
+            if (e.key === 'Escape' && document.activeElement === buscadorRef.current) {
+                setBuscadorPop(false);
+                buscadorRef.current?.blur();
+                return;
+            }
             if (
                 e.target.tagName === 'INPUT' ||
                 e.target.tagName === 'TEXTAREA' ||
@@ -464,6 +480,7 @@ const CloserWorkflowPage = () => {
     // confirmar, se muestra un selector para elegir sobre cuál marcar el estado.
     const handleSelectSearchResult = async (lead) => {
         setShowSearchResults(false);
+        setBuscadorPop(false);
         setSearchQuery('');
 
         if (paraVender) {
@@ -1653,7 +1670,13 @@ const CloserWorkflowPage = () => {
                         queda en la lupa (Mario, 08/12/2026). La llena `Revisar` por un portal. */}
                     {activeView === 'cartera' && <div id="ws-barra" className="ws-barra" />}
 
-                    <div className={`search-v6${activeView === 'cartera' && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}>
+                    {buscadorPop && (
+                        <div className="buscar-pop-velo" aria-hidden="true"
+                            onClick={() => { setBuscadorPop(false); setShowSearchResults(false); }} />
+                    )}
+                    <div className={`search-v6${buscadorPop ? ' search-v6--pop'
+                        : activeView === 'cartera' && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}
+                        role={buscadorPop ? 'dialog' : undefined} aria-label={buscadorPop ? 'Buscar un lead' : undefined}>
                         <div className="buscar-fila-v6">
                         <div className="sinner-v6">
                             {/* Mientras se abre el lead que se tocó, la lupa gira: es un aviso de
@@ -1670,7 +1693,12 @@ const CloserWorkflowPage = () => {
                                 aria-busy={resolviendoLead}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                onFocus={() => { if (searchResults.length > 0) setShowSearchResults(true); }}
+                                title="Buscar un lead (Ctrl+P)"
+                                onFocus={() => {
+                                    // En Mi cartera la lupa abre el buscador en ventana.
+                                    if (activeView === 'cartera' && !paraVender) setBuscadorPop(true);
+                                    if (searchResults.length > 0) setShowSearchResults(true);
+                                }}
                             />
                         </div>
                         {/* Una agenda que se tomó por fuera de Thalamus se carga a mano acá. */}
@@ -1685,7 +1713,7 @@ const CloserWorkflowPage = () => {
                             anuncia los cambios de una región que ya estaba en la página. */}
                         <span className="sr-only" role="status">{resolviendoLead ? 'Abriendo el lead…' : ''}</span>
                         {showSearchResults && (
-                            <div id="qres" className="sresults-v6">
+                            <div id="qres" className="sresults-v6" onClickCapture={() => setBuscadorPop(false)}>
                                 {searching ? (
                                     <div className="p-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
                                         <Loader2 className="animate-spin text-pink-500" size={14} />

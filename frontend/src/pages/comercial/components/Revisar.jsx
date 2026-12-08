@@ -417,7 +417,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
         ? createPortal(<div className="dc-shell dc-shell--embebido rev-arriba">{nodo}</div>, arriba) : nodo);
 
     return (
-        <section className={`panel panel--plano${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
+        <section className={`panel panel--plano${arriba ? ' rev--arriba' : ''}${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
             {/* Una sola barra (Mario, 08/12/2026): tablas, filtros, agrupar, ordenar y el período. Todo lo que
                 recorta la lista vive en «Filtros». En el espacio del closer sube a la barra de arriba. */}
             {enBarra(

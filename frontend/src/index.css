@@ -2619,3 +2619,19 @@ select option {
   .topin--barra .ws-barra { grid-column: 1 / -1; order: 3; }
   .topin--barra .search-v6 { justify-self: end; }
 }
+
+/* El buscador en ventana (Ctrl+P): al centro, sobre un velo. El header deja su blur mientras tanto, porque con
+   `backdrop-filter` un hijo `fixed` se ubica contra el header y no contra la pantalla. */
+header.top-v6:has(.search-v6--pop) { z-index: 1200; backdrop-filter: none; }
+.buscar-pop-velo { position: fixed; inset: 0; z-index: 1; background: rgba(2, 6, 23, .62); backdrop-filter: blur(6px);
+  animation: buscarPopIn .18s ease-out both; }
+.search-v6.search-v6--pop { position: fixed; top: 14vh; left: 50%; transform: translateX(-50%); z-index: 2;
+  width: min(640px, calc(100vw - 32px)); max-width: none; margin: 0; animation: buscarPopIn .22s cubic-bezier(.22, 1, .36, 1) both; }
+.search-v6.search-v6--pop .mas-v6 { display: none; }
+.search-v6.search-v6--pop .sinner-v6 { width: auto; height: 56px; border-radius: 18px;
+  background: var(--ln-page-base, #0a0e3d); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.search-v6.search-v6--pop .sinner-v6 > svg { width: 19px; height: 19px; margin-left: 18px; }
+.search-v6.search-v6--pop .sinner-v6 input { font-size: 16px !important; padding: 0 14px !important; }
+.search-v6.search-v6--pop .sresults-v6 { position: static; width: auto; margin-top: 10px; max-height: 60vh; overflow-y: auto; }
+@keyframes buscarPopIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .buscar-pop-velo, .search-v6.search-v6--pop { animation: none; } }

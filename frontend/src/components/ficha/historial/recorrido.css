@@ -33,7 +33,7 @@
 .dc-shell .rc-cita{display:flex;gap:var(--s2);margin:var(--s3) 0 0;padding:var(--s3) var(--s4);max-width:70ch;
   border-radius:14px;background:var(--hundido);font-size:13px;line-height:1.5;color:var(--text-on-surface)}
 .dc-shell .rc-cita svg{flex:none;margin-top:3px;color:var(--text-muted-40)}
-.dc-shell .rc-cita span{min-width:0;overflow-wrap:anywhere}
+.dc-shell .rc-cita span{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
 .dc-shell .rc-cita b{display:block;font-size:11.5px;font-weight:700;color:var(--text-muted)}
 .dc-shell .rc-cita small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-muted-40)}
 .dc-shell .rc-corregir{margin-top:var(--s3)}
