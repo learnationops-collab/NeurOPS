@@ -100,6 +100,8 @@ class ComercialVentasMixin:
         return {
             'id': v.id,
             'tipo': 'venta',
+            # La venta (`Sale`) a la que pertenece el cobro: con ella se suma el revenue (`revenue_comercial`).
+            'sale_id': v.sale_id,
             # `None` cuando la venta no se pudo cruzar con ningún cliente: esa fila sigue
             # abriendo el modal viejo, porque no hay ficha que abrir.
             'client_id': client_id,

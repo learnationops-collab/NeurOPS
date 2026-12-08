@@ -573,38 +573,31 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
     filtrado }) => (
     <>
         <div className="grid grid--4">
+            {/* Show up promedio, close rate por llamada (con y sin señas), cash y revenue (Mario, 08/12/2026, ADR-W422). */}
             <Tile label="Show up" valor={fmt.pct(bloque.show_up)} color={v('success')}
-                help={'Primeras llamadas: se presentaron, sobre las que ya pasaron (también las sin reportar; '
-                    + 'las que todavía no llegan no cuentan). La 2ª llamada se mide aparte, abajo.'}
+                help={'Promedio de todas las llamadas, 1ª y 2ª juntas: se presentaron, sobre las que ya pasaron '
+                    + '(también las sin reportar; las que todavía no llegan no cuentan). Debajo, cada llamada por separado.'}
                 antes={previo ? { actual: bloque.show_up, previo: previo.show_up, texto: fmt.pct(previo.show_up), vs: vsLabel } : null}
                 humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                cuenta={bloque.base_1 != null
-                    ? { a: String(bloque.asistieron_1), b: fmt.plural(bloque.base_1, 'primera llamada', 'primeras llamadas'),
-                        pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_1, 'primera llamada', 'primeras llamadas')}` }
-                    : { a: String(bloque.asistieron), b: fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas'),
-                        pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas')}` }}
-                sub={bloque.base_2 ? `2ª llamada: ${fmt.pct(bloque.show_up_2)} · ${bloque.asistieron_2} de ${bloque.base_2}` : undefined}
+                cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(bloque.base_llamadas ?? bloque.base_show_up, 'llamada', 'llamadas'),
+                    pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_llamadas ?? bloque.base_show_up, 'llamada', 'llamadas')}` }}
+                sub={bloque.base_1 != null
+                    ? [`1ª: ${fmt.pct(bloque.show_up_1)} (${bloque.asistieron_1}/${bloque.base_1})`,
+                        bloque.base_2 ? `2ª: ${fmt.pct(bloque.show_up_2)} (${bloque.asistieron_2}/${bloque.base_2})` : null].filter(Boolean).join(' · ')
+                    : undefined}
                 ver={abrir(irA, D.show_up)} baja="p-estados" />
-            {/* Los dos tiles de tasa llevan al NUMERADOR de su tasa, que es lo que se viene a
-                buscar. La contradiccion que esto genera —arriba la tasa del tile, abajo la misma
-                tasa al 100% porque el denominador quedo afuera del filtro— la explica el aviso de
-                procedencia de la lista, que dice exactamente eso. Antes abrian el periodo entero
-                sin filtrar para evitarla, y el precio era que el clic no llevaba a ningun lado. */}
-            <Tile label="Close rate real" valor={fmt.pct(bloque.close_rate_real)} color={v('error')}
-                help={'Cierres cobrados en el período sobre las oportunidades que se trabajaron: las '
-                    + 'llamadas con show up más las llamadas de antes que cerraron ahora (una seña, un '
-                    + 'seguimiento, una segunda llamada). Cuenta por cobro, así que una seña del mes '
-                    + 'pasado que se paga hoy suma. El close rate por llamada, que mide solo las '
-                    + 'llamadas de este período, está en el panel Cierre.'}
-                antes={previo ? { actual: bloque.close_rate_real, previo: previo.close_rate_real,
-                    texto: fmt.pct(previo.close_rate_real), vs: vsLabel } : null}
+            <Tile label="Close rate / call" valor={fmt.pct(bloque.close_rate)} color={v('error')}
+                help={'Ventas (pago completo o split pay) sobre las personas que se presentaron a una llamada del período. '
+                    + 'Debajo, el mismo cierre contando también las señas.'}
+                antes={previo ? { actual: bloque.close_rate, previo: previo.close_rate, texto: fmt.pct(previo.close_rate), vs: vsLabel } : null}
                 humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
-                cuenta={bloque.cierres?.reales ? { a: String(bloque.cierres.reales.cierres), b: `${bloque.cierres.reales.base} oportunidades`,
-                    pct: bloque.close_rate_real, frase: `${bloque.cierres.reales.cierres === 1 ? 'cierre' : 'cierres'} de ${fmt.plural(bloque.cierres.reales.base, 'llamada', 'llamadas')}` } : null}
-                sub={bloque.cierres?.reales?.anteriores ? `${fmt.plural(bloque.cierres.reales.anteriores, 'de llamada anterior', 'de llamadas anteriores')}` : undefined}
-                ver={abrir(irA, D.close_rate_real)} baja="p-cierre" />
-            {/* Cash y ticket van en neto, con el bruto debajo (14/11/2026, ADR-W142): lo mismo que ve el
-                closer en su tablero. El monto del período comparado va al pie (pedido de Mario, 09/11/2026). */}
+                cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
+                    frase: `${bloque.cerradas === 1 ? 'venta' : 'ventas'} de ${fmt.plural(bloque.asistieron, 'persona que se presentó', 'personas que se presentaron')}` }}
+                sub={bloque.close_rate_senas != null
+                    ? `Con señas: ${fmt.pct(bloque.close_rate_senas)} · ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron}`
+                    : undefined}
+                ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
+            {/* Cash en neto, con el bruto debajo (ADR-W142). */}
             <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
                 help={'Dinero que entró en el período, descontadas las fees de la pasarela: pagos '
                     + 'completos, primeras cuotas, cuotas de ventas anteriores y señas. Debajo, el '
@@ -613,14 +606,14 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
                 humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
                 antes={previo ? { actual: bloque.cash_neto, previo: previo.cash_neto, texto: fmt.money(previo.cash_neto), vs: vsLabel } : null}
                 ver={abrir(irA, D.cash)} baja="p-cash" />
-            <Tile label="Ticket promedio" valor={fmt.money(bloque.ticket_neto ?? bloque.ticket)} color={v('info')}
-                help={`Lo cobrado en las ${bloque.ventas} ventas nuevas, neto de la pasarela, dividido por cuántas fueron. `
-                    + 'Cada venta suma su seña y su primera cuota. Debajo, el bruto.'}
-                antes={previo ? { actual: bloque.ticket_neto ?? bloque.ticket, previo: previo.ticket_neto ?? previo.ticket,
-                    texto: fmt.money(previo.ticket_neto ?? previo.ticket), vs: vsLabel } : null}
+            {/* El ticket promedio sigue en el panel Cash, abajo. */}
+            <Tile label="Revenue" valor={fmt.money(bloque.revenue ?? 0)} color={v('info')}
+                help={'Lo vendido en el período, no lo cobrado: el total que acordó pagar cada venta o seña nueva '
+                    + '(el precio del programa). Una seña de $150 por un programa de $1.500 suma $1.500 acá y $150 al cash.'}
+                antes={previo?.revenue != null ? { actual: bloque.revenue, previo: previo.revenue, texto: fmt.money(previo.revenue), vs: vsLabel } : null}
                 humo={[v('info'), v('brand-primary'), v('info'), v('brand-navy')]}
-                sub={`Bruto ${fmt.money(bloque.ticket)} · ${fmt.plural(bloque.ventas, 'venta nueva', 'ventas nuevas')}`}
-                ver={abrir(irA, D.ticket)} baja="p-cash" />
+                sub={bloque.ventas_revenue ? `De ${bloque.ventas_revenue === 1 ? '1 venta o seña' : `${bloque.ventas_revenue} ventas y señas`}` : 'Sin ventas ni señas nuevas'}
+                ver={abrir(irA, D.cash)} baja="p-cash" />
         </div>
 
         <div className="grid-2">
@@ -631,8 +624,8 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
 
         {/* Cierre a todo el ancho y Cash debajo (08/12/2026): al lado del Cierre nuevo, más alto, el
             Cash se estiraba a su altura y el gráfico de días quedaba gigante. */}
-        <PanelCierre bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA} cargarNoCerradas={cargarNoCerradas}
-            onAbrirFila={onAbrirFila} filtros={filtros} />
+        <PanelCierre bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA}
+            filtros={filtros} />
         <PanelCash bloque={bloque} previo={previo} adquisicion={adquisicion} vsLabel={vsLabel} irA={irA} />
 
         {/* Por qué compran y por qué no (ADR-W187): «Ver por respuesta» baja a Segmentos con el corte «Respuesta». */}

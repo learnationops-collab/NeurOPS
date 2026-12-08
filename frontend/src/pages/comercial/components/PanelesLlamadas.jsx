@@ -3,7 +3,6 @@ import { PieChart, Rows } from 'lucide-react';
 import CierreComercial from './CierreComercial';
 import RepartoEstados from './RepartoEstados';
 import TiraDescalificadas from './TiraDescalificadas';
-import ModalNoCerradas from './ModalNoCerradas';
 import useRegistrosLlamadas from './llamadas/useRegistrosLlamadas';
 import { DESTINOS_CIERRES } from './destinos';
 import { fmt } from './Shared';
@@ -63,27 +62,19 @@ export const PanelEstados = ({ bloque, irA, filtros = null }) => {
  * El cierre en sus cuatro lecturas: ventas (pago completo + split pay, el close rate de verdad) y
  * señas, cada una por llamada y por presentación; abajo, por canal y por primera o segunda llamada.
  *
- * «No cerradas» abre un modal con cada lead y su objeción (`ModalNoCerradas`), que pide su lista
- * con `cargarNoCerradas` y desde el que se va a Revisar. Tocar un lead cierra el modal y abre su
- * ficha (`onAbrirFila`, la misma de Revisar); al cerrar la ficha se vuelve a la lista, que se pide
- * de nuevo por si en la ficha se cargó una objeción. Sin `cargarNoCerradas` el número va directo a
- * Revisar, como el resto de la tarjeta.
+ * «No cerradas» abre la lista de Revisar filtrada en las no cerradas, como Señas (Mario, 08/12/2026):
+ * antes abría un modal aparte.
  */
 const AYUDA_CIERRE = 'El close rate cuenta solo pagos completos y split pay, una venta por lead. El '
     + 'anillo azul son las ventas y el rosa ventas + señas, sobre las agendas, sobre las llamadas con show up y '
     + 'sobre las presentaciones. Arriba, ventas, señas y no cerradas, y la tasa de oferta. Abajo, el mismo cierre por origen '
     + '(directas o desde triage) y por llamada (1ª o 2ª). Cada cifra trae la del período comparado.';
 
-export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, onAbrirFila, filtros = null }) => {
-    const [verNoCerradas, setVerNoCerradas] = useState(false);
+export const PanelCierre = ({ bloque, previo, vsLabel, irA, filtros = null }) => {
     const registros = useRegistrosLlamadas(filtros);
     const c = bloque.cierres;
     // Sin llamadas de este período pero con cierres de llamadas anteriores, el panel se muestra igual.
     const vacio = !c || (bloque.asistieron === 0 && !c.reales?.base);
-    const abrirLead = onAbrirFila ? (fila) => {
-        setVerNoCerradas(false);
-        onAbrirFila(fila, { alCerrar: () => setVerNoCerradas(true) });
-    } : null;
     return (
         <Panel id="p-cierre" className={vacio ? undefined : 'panel--ch'} cab={vacio ? (
             <PanelCab titulo="Cierre" ayuda={AYUDA_CIERRE}>
@@ -96,15 +87,9 @@ export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, on
                     <CierreComercial cierres={c} previo={previo?.cierres} previoCanal={previo?.cierres_canal} vsLabel={vsLabel}
                         porCanal={bloque.cierres_canal} irA={irA} destinos={DESTINOS_CIERRES}
                         agendas={bloque.personas ?? bloque.agendas ?? null} previoAgendas={previo ? (previo.personas ?? previo.agendas ?? null) : null} sinResultado={bloque.sin_resultado}
-                        onVerNoCerradas={cargarNoCerradas ? () => setVerNoCerradas(true) : undefined}
                         porLlamada={bloque.cierres_llamada} previoLlamada={previo?.cierres_llamada} onVerLlamada={registros.abrir}
                         ayuda={AYUDA_CIERRE} />
                 )}
-            {verNoCerradas && cargarNoCerradas && (
-                <ModalNoCerradas cargar={cargarNoCerradas} total={c?.no_cerradas?.num ?? null}
-                    irA={irA} destino={DESTINOS_CIERRES.no_cerradas} onAbrir={abrirLead}
-                    onCerrar={() => setVerNoCerradas(false)} />
-            )}
             {registros.panel}
         </Panel>
     );

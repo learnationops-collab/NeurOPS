@@ -19,7 +19,8 @@ from app.services.comercial_service import (
     DIAS_SENA_CAIDA, POST_CALL, ROL_CLOSERS, ROL_SETTERS, TIPOS_PAGO_COBROS, ComercialService,
     chip, pct,
 )
-from app.services import comercial_llamadas, descalificados_service, personas_closing, setter_analitica
+from app.services import (comercial_llamadas, descalificados_service, personas_closing, revenue_comercial,
+                          setter_analitica)
 from app.services.area_venta import cobros_de_closing, de_closing
 from app.services.commission_service import CLOSER_RATE, cash_neto
 from app.services.procedencia_ingresos_service import agendas_para_atribuir, procedencia_de_ventas
@@ -126,14 +127,16 @@ COLUMNAS_INFO = {
 
 
 def _show_up_por_llamada(filas):
-    """Show up de la 1ª llamada (`show_up`) y de la 2ª (`show_up_2`), con sus cuentas. Sin Momentum."""
+    """Show up promedio (`show_up`), de la 1ª llamada (`show_up_1`) y de la 2ª (`show_up_2`), con sus cuentas. Sin Momentum."""
     def de(tipo):
         base = [f for f in filas if f.get('base_show_up') and (f.get('tipo_llamada') or 'primera') == tipo]
         asis = sum(1 for f in base if f.get('asistio'))
         return asis, len(base), pct(asis, len(base))
     a1, b1, p1 = de('primera')
     a2, b2, p2 = de('segunda')
-    return {'show_up': p1, 'asistieron_1': a1, 'base_1': b1, 'show_up_2': p2, 'asistieron_2': a2, 'base_2': b2}
+    # `show_up`: el promedio de todas las llamadas, 1ª y 2ª juntas (Mario, 08/12/2026, ADR-W422).
+    return {'show_up': pct(a1 + a2, b1 + b2), 'asistieron_llamadas': a1 + a2, 'base_llamadas': b1 + b2,
+            'show_up_1': p1, 'asistieron_1': a1, 'base_1': b1, 'show_up_2': p2, 'asistieron_2': a2, 'base_2': b2}
 
 def delta(actual, previo, modo):
     """Diferencia contra el período comparado. None cuando no hay contra qué comparar, o cuando
@@ -478,6 +481,7 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
     cuotas = primeras_cuotas(sin_cuotas([pago_de_fila(f) for f in ventas]))
 
     dias, mejor_dia = _cash_por_dia(ventas, start, end)
+    rev = revenue_comercial.revenue(ventas, start, end)
 
     return {
         'agendas': tot_a['agendas'],
@@ -504,6 +508,9 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         # que no pase.
         'cerradas': pt['ventas'],
         'close_rate': pct(pt['ventas'], pt['asistieron']),
+        # El mismo close rate por llamada contando las señas (Mario, 08/12/2026, ADR-W422): va debajo en el tile.
+        'senas_llamada': pt['senas'],
+        'close_rate_senas': pct(pt['ventas'] + pt['senas'], pt['asistieron']),
         # Las presentaciones ya se contaban para el embudo; salen acá también porque el panel
         # Cierre necesita las DOS tasas de cierre para que la diferencia entre ellas se pueda
         # leer: `close_rate` mide sobre todas las llamadas con show up y `close_presentacion`
@@ -540,6 +547,9 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         'cash': tot_v['cash'],
         'cash_neto': tot_v['cash_neto'],
         'ventas': tot_v['ventas'],
+        # Lo vendido en el período, no lo cobrado (ADR-W422).
+        'revenue': rev['revenue'],
+        'ventas_revenue': rev['ventas'],
         # Personas distintas con una venta nueva: el denominador del CAC (`marketing_formulas`).
         'clientes_nuevos': len({f['cliente'] for f in ventas if f['es_venta']}),
         'ticket': tot_v['ticket'],
@@ -584,7 +594,7 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
             {'paso': 'Personas', 'n': pt['personas'], 'vigentes': pt['personas'] - descartadas,
              'descartadas': descartadas, 'por_canal': partir_por_canal(pt['filas'])},
             # El % de este paso es el show up de la 1ª llamada, el del tile de arriba.
-            {'paso': 'Se presentaron', 'n': pt['asistieron'], 'show_up': show_up['show_up'],
+            {'paso': 'Se presentaron', 'n': pt['asistieron'], 'show_up': show_up['show_up_1'],
              'base_show_up': show_up['base_1'],
              'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'])},
             {'paso': 'Presentación', 'n': presentaciones,
