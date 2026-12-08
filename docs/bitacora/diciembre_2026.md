@@ -563,3 +563,6 @@
 
 ### 07/12/2026 · Seguimiento hecho en #📋-reportes (ADR-W412)
 - El seguimiento ya no sale como reporte de llamada: título «Seguimiento hecho», contacto N de 3, próximo seguimiento y puntualidad contra la hora programada.
+
+### 07/12/2026 · Seguir en tarjetas y riel cerrable (ADR-W413)
+- Atrasados y para hoy de los tres tipos en tarjetas (ya no dice «todo resuelto» con seguimientos de llamadas pendientes); el pool sin fecha va en el riel; el riel se puede cerrar.
