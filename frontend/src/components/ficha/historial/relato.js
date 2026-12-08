@@ -1,44 +1,43 @@
 /**
- * El recorrido de una llamada contado en tres momentos (ADR-W425, Mario 08/12/2026): se confirmó o
- * no, se presentó o no, y en qué terminó. Cada momento es `{clave, tono, texto}`; el tono es uno de
- * los del sistema (success, error, warning, info, idle) y siempre va con su texto.
+ * El recorrido de una llamada contado en pasos (ADR-W425, rehecho en ADR-W429): se confirmó o no,
+ * se presentó o no, vio la oferta y en qué terminó. Cada paso es `{clave, tono, texto, icono}`; el
+ * tono es uno de los del sistema (success, error, warning, info, idle) y siempre va con su texto;
+ * `icono` es el nombre del dibujo que pinta el componente.
  */
 const RESULTADO = {
-    venta: ['success', 'Compró'],
-    sena: ['warning', 'Dejó una seña'],
-    seguimiento: ['warning', 'Quedó en seguimiento'],
-    segunda_llamada: ['info', 'Agendó 2ª llamada'],
+    venta: ['success', 'Compró', 'compra'],
+    sena: ['warning', 'Dejó una seña', 'sena'],
+    seguimiento: ['warning', 'Quedó en seguimiento', 'seguimiento'],
+    segunda_llamada: ['info', 'Agendó 2ª llamada', 'llamada'],
 };
 
-export const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum',
-    'segunda:presentacion': '2ª de presentación', 'segunda:seguimiento': '2ª de seguimiento' };
+// Mario (08/12/2026): «es primera llamada, segunda llamada», sin «de seguimiento» ni «de presentación».
+export const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum' };
 
-export const rotuloDeLlamada = (a) => (a.tipo_llamada === 'segunda' && LLAMADA[`segunda:${a.segunda_de}`])
-    || LLAMADA[a.tipo_llamada] || 'Llamada';
+export const rotuloDeLlamada = (a) => LLAMADA[a.tipo_llamada] || 'Llamada';
 
-export const momentosDe = (a, ahora = new Date()) => {
+const paso = (clave, [tono, texto, icono]) => ({ clave, tono, texto, icono });
+
+export const pasosDe = (a, ahora = new Date()) => {
     const post = a.post_call;
     const futura = a.fecha && new Date(a.fecha) > ahora;
-    const confirmacion = a.pre_call === 'confirmada' ? ['success', 'Se confirmó']
-        : a.pre_call === 'cancelo' ? ['error', 'Canceló antes de la llamada']
-            : (a.asistio ? ['idle', 'No se confirmó'] : ['idle', 'Sin confirmar']);
-    const momentos = [{ clave: 'confirmacion', tono: confirmacion[0], texto: confirmacion[1] }];
-    if (a.pre_call === 'cancelo' && post !== 'reagendo') return momentos;
+    const pasos = [paso('confirmacion', a.pre_call === 'confirmada' ? ['success', 'Se confirmó', 'confirmo']
+        : a.pre_call === 'cancelo' ? ['error', 'Canceló antes', 'cancelo']
+            : ['idle', 'Sin confirmar', 'espera'])];
+    if (a.pre_call === 'cancelo' && post !== 'reagendo') return pasos;
 
-    const asistencia = a.asistio ? ['success', 'Se presentó']
-        : post === 'no_show' ? ['error', 'No se presentó']
-            : post === 'cancelo' ? ['error', 'Canceló']
-                : post === 'reagendo' ? ['warning', 'Reagendó']
-                    : futura ? ['info', 'Todavía no fue'] : ['warning', 'Falta reportarla'];
-    momentos.push({ clave: 'asistencia', tono: asistencia[0], texto: asistencia[1] });
-    if (!a.asistio) return momentos;
+    pasos.push(paso('asistencia', a.asistio ? ['success', 'Se presentó', 'presente']
+        : post === 'no_show' ? ['error', 'No se presentó', 'ausente']
+            : post === 'cancelo' ? ['error', 'Canceló', 'cancelo']
+                : post === 'reagendo' ? ['warning', 'Reagendó', 'reagendo']
+                    : futura ? ['info', 'Todavía no fue', 'espera'] : ['warning', 'Falta reportarla', 'falta']));
+    if (!a.asistio) return pasos;
 
-    if (a.presento === true) momentos.push({ clave: 'oferta', tono: 'success', texto: 'Vio la oferta' });
-    if (a.presento === false) momentos.push({ clave: 'oferta', tono: 'idle', texto: 'No se le presentó la oferta' });
-    const fin = RESULTADO[post];
-    if (fin) momentos.push({ clave: 'resultado', tono: fin[0], texto: fin[1] });
-    return momentos;
+    if (a.presento === true) pasos.push(paso('oferta', ['success', 'Vio la oferta', 'oferta']));
+    if (a.presento === false) pasos.push(paso('oferta', ['idle', 'Sin oferta', 'sinOferta']));
+    if (RESULTADO[post]) pasos.push(paso('resultado', RESULTADO[post]));
+    return pasos;
 };
 
-/** El tono del punto de la línea: el del último momento. */
-export const tonoDe = (momentos) => momentos[momentos.length - 1]?.tono || 'idle';
+/** El tono del punto de la llamada: el de su último paso. */
+export const tonoDe = (pasos) => pasos[pasos.length - 1]?.tono || 'idle';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Clock, Minus, Pencil, Quote, X } from 'lucide-react';
+import { MessageCircle, Pencil, PhoneCall, Quote, StickyNote } from 'lucide-react';
 import { instanteLegible } from '../piezas/fecha';
 import { datetimeLocalToUtcIso } from '../../../utils/datetime';
 import { pideMotivo } from '../../../utils/motivoEstado';
@@ -8,21 +8,20 @@ import FilaSeguimiento from './FilaSeguimiento';
 import AgendarSeguimiento from './AgendarSeguimiento';
 import ObjecionDeAgenda from './ObjecionDeAgenda';
 import MotivoDeEstado from './MotivoDeEstado';
-import { momentosDe, rotuloDeLlamada, tonoDe } from './relato';
+import { Adjunto, PasoDeLlamada } from './PasoDeLlamada';
+import { pasosDe, rotuloDeLlamada, tonoDe } from './relato';
 import './recorrido.css';
 
 /**
- * El historial como PROCESO (ADR-W425, Mario 08/12/2026): una línea de tiempo con una parada por
- * llamada, de la primera a la última. Cada parada cuenta lo que pasó en orden (se confirmó, se
- * presentó, en qué terminó), con el motivo de un no show o una cancelación, la objeción y el
- * seguimiento que salió de esa llamada. Antes eran tres cajas por área (Confirmación, Agendas,
- * Seguimientos) y había que abrir las tres para reconstruir la historia.
+ * El historial como PROCESO (ADR-W425; ADR-W429, Mario 08/12/2026): una sola línea de tiempo
+ * vertical. Cada llamada es un nodo y debajo, en la misma línea, sus pasos en orden (se confirmó,
+ * se presentó, vio la oferta, en qué terminó). Lo que se escribió cuelga del paso en que pasó: el
+ * mensaje y la nota de confirmación, del «Se confirmó»; el motivo, del «Canceló» o «No se
+ * presentó»; la objeción, del «Vio la oferta»; los seguimientos, de un paso propio al final.
  *
- * Corregir sigue en el sitio: el lápiz de la parada abre la misma `FilaAgenda` de siempre, con sus
+ * Corregir sigue en el sitio: el lápiz de la llamada abre la misma `FilaAgenda` de siempre, con sus
  * estados, fecha, fuente, closer y la papelera.
  */
-const ICONO = { success: Check, error: X, warning: Clock, info: ArrowRight, idle: Minus };
-
 const hoyMasUnDia = () => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -42,38 +41,14 @@ const SelectorEstado = ({ etiqueta, valor, opciones, disabled, onCambiar }) => (
     </span>
 );
 
-const Momentos = ({ momentos }) => (
-    <ol className="rc-momentos">
-        {momentos.map((m) => {
-            const Icono = ICONO[m.tono] || Minus;
-            return (
-                <li key={m.clave} className="rc-momento" style={{ '--c': `var(--${m.tono})` }}>
-                    <span className="rc-momento-ico" aria-hidden="true"><Icono size={12} strokeWidth={3} /></span>
-                    {m.texto}
-                </li>
-            );
-        })}
-    </ol>
-);
-
 /** Por qué no se presentó, canceló o reagendó: lo que escribió quien lo marcó. */
-const Motivo = ({ motivo }) => {
-    const texto = motivo.falta ? 'Se canceló en Google y falta decir por qué.'
-        : (motivo.texto || 'Sin motivo registrado.');
-    const pie = [motivo.auto ? 'Registrado por el sistema' : motivo.quien,
-        motivo.cuando ? instanteLegible(motivo.cuando) : null,
-        motivo.nueva_cita ? `nueva cita ${instanteLegible(motivo.nueva_cita)}` : null].filter(Boolean).join(' · ');
-    return (
-        <p className="rc-cita">
-            <Quote size={13} aria-hidden="true" />
-            <span>
-                <b>Motivo</b>
-                {texto}
-                {pie && <small>{pie}</small>}
-            </span>
-        </p>
-    );
-};
+const motivoComoAdjunto = (motivo, tono) => (
+    <Adjunto key="motivo" icono={Quote} rotulo="Motivo" tono={tono}
+        texto={motivo.falta ? 'Falta decir por qué se canceló.' : (motivo.texto || 'Sin motivo registrado.')}
+        pie={[motivo.auto ? 'Registrado por el sistema' : motivo.quien,
+            motivo.cuando ? instanteLegible(motivo.cuando) : null,
+            motivo.nueva_cita ? `nueva cita ${instanteLegible(motivo.nueva_cita)}` : null].filter(Boolean).join(' · ')} />
+);
 
 const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vocabulario, closerId,
     puedeEditar, puedeReasignar, puedeBorrar, onAccion }) => {
@@ -127,53 +102,81 @@ const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vo
             onBorrar={() => onAccion?.('borrar_seguimiento', {}, s.agenda_id)} />
     );
 
+    /** Los pasos de una llamada con lo que se escribió en cada uno, en el orden en que pasó. */
+    const pasosConAdjuntos = (a) => {
+        const pasos = pasosDe(a);
+        const adjuntos = Object.fromEntries(pasos.map(p => [p.clave, []]));
+        const meta = {};
+        // El mensaje y la nota de confirmación son de la llamada que abrió la ficha.
+        if (a.id === citaAbierta) {
+            meta.confirmacion = etapa || null;
+            const m = confirmacion?.mensaje;
+            const textoMensaje = typeof m === 'object' ? m?.texto : m;
+            if (textoMensaje) {
+                adjuntos.confirmacion.push(<Adjunto key="mensaje" icono={MessageCircle} rotulo="Mensaje para quien confirma"
+                    texto={String(textoMensaje)}
+                    pie={typeof m === 'object' ? [m.de, m.en ? instanteLegible(m.en) : null].filter(Boolean).join(' · ') : null} />);
+            }
+            if (confirmacion?.nota) {
+                adjuntos.confirmacion.push(<Adjunto key="nota" icono={StickyNote} rotulo="Nota de confirmación"
+                    texto={String(confirmacion.nota)} />);
+            }
+        }
+        // El motivo va en el paso que salió mal: la asistencia o, si canceló antes, la confirmación.
+        if (a.motivo) {
+            const dondeMotivo = adjuntos.asistencia ? 'asistencia' : 'confirmacion';
+            const tono = pasos.find(p => p.clave === dondeMotivo)?.tono;
+            adjuntos[dondeMotivo].push(motivoComoAdjunto(a.motivo, tono));
+        }
+        // La objeción sale de la oferta; si no hubo oferta, del último paso.
+        const dondeObjecion = adjuntos.oferta ? 'oferta' : pasos[pasos.length - 1].clave;
+        adjuntos[dondeObjecion].push(
+            <ObjecionDeAgenda key="objecion" agenda={a} puedeEditar={puedeEditar}
+                onGuardar={(texto) => onAccion?.('guardar_objecion', { texto }, a.id)} />,
+        );
+        return { pasos, adjuntos, meta };
+    };
+
+    const pasoDeSeguimientos = (lista, orden) => (
+        <PasoDeLlamada orden={orden}
+            paso={{ clave: 'seguimiento', icono: 'seguimiento',
+                tono: lista.every(s => s.realizado) ? 'success' : 'warning',
+                texto: lista.length === 1 ? 'Seguimiento' : `${lista.length} seguimientos` }}>
+            <div className="rc-seguimientos">{lista.map(filaSeguimiento)}</div>
+        </PasoDeLlamada>
+    );
+
     return (
         <section className="rc" aria-label="Recorrido del lead">
             {enOrden.length === 0 && <p className="rc-vacio">Este lead todavía no tiene ninguna llamada agendada.</p>}
             <ol className="rc-linea">
                 {enOrden.map((a) => {
-                    const momentos = momentosDe(a);
+                    const { pasos, adjuntos, meta } = pasosConAdjuntos(a);
                     const fecha = instanteLegible(a.fecha) || 'Sin fecha';
                     const quien = [a.fuente_label, a.closer].filter(Boolean).join(' · ');
+                    const titulo = rotuloDeLlamada(a);
                     const abierta = corrigiendo === a.id;
                     const suyos = seguimientos.filter(s => s.agenda_id === a.id);
-                    // La nota y el mensaje de confirmación son de la llamada que abrió la ficha.
-                    const notas = a.id === citaAbierta
-                        ? [['Confirmación', etapa], ['Mensaje para quien confirma', confirmacion?.mensaje],
-                            ['Nota de confirmación', confirmacion?.nota]]
-                            .filter(([, t]) => t) : [];
                     return (
-                        <li key={a.id} className="rc-parada" style={{ '--c': `var(--${tonoDe(momentos)})` }}>
-                            <span className="rc-punto" aria-hidden="true" />
-                            <div className="rc-cab">
-                                <h3 className="rc-tit">{rotuloDeLlamada(a)}</h3>
+                        <li key={a.id} className="rc-parada" style={{ '--c': `var(--${tonoDe(pasos)})` }}>
+                            <div className="rc-fila rc-cab">
+                                <span className="rc-nodo rc-nodo--llamada" aria-hidden="true">
+                                    <PhoneCall size={12} strokeWidth={2.6} />
+                                </span>
+                                <h3 className="rc-tit">{titulo}</h3>
                                 <span className="rc-cuando num">{fecha}</span>
                                 {quien && <span className="rc-quien trunc" title={quien}>{quien}</span>}
                                 {puedeEditar && (
                                     <button type="button" className="ibtn ibtn--sm rc-lapiz" aria-expanded={abierta}
-                                        aria-label={`Corregir la ${rotuloDeLlamada(a)} del ${fecha}`} title="Corregir esta llamada"
+                                        aria-label={`Corregir la ${titulo} del ${fecha}`} title="Corregir esta llamada"
                                         onClick={() => setCorrigiendo(abierta ? null : a.id)}>
                                         <Pencil aria-hidden="true" />
                                     </button>
                                 )}
                             </div>
-                            <Momentos momentos={momentos} />
-                            {a.motivo && <Motivo motivo={a.motivo} />}
-                            {notas.map(([rotulo, valor]) => {
-                                // El mensaje llega como {texto, de, en}; la nota y la etapa, como texto.
-                                const texto = typeof valor === 'object' ? valor?.texto : valor;
-                                if (!texto) return null;
-                                const pie = typeof valor === 'object'
-                                    ? [valor.de, valor.en ? instanteLegible(valor.en) : null].filter(Boolean).join(' · ') : null;
-                                return (
-                                    <p key={rotulo} className="rc-cita rc-cita--nota">
-                                        <span><b>{rotulo}</b>{String(texto)}{pie && <small>{pie}</small>}</span>
-                                    </p>
-                                );
-                            })}
 
                             {abierta && (
-                                <div className="rc-corregir">
+                                <div className="rc-fila rc-corregir">
                                     <FilaAgenda agenda={a} fuentes={vocabulario?.fuentes || []} closers={vocabulario?.closers || []}
                                         puedeEditar={puedeEditar} puedeReasignar={puedeReasignar}
                                         onEditar={(cambios) => onAccion?.('editar_agenda', cambios, a.id)}
@@ -192,42 +195,44 @@ const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vo
                                 </div>
                             )}
                             {pendiente && pendiente.agendaId === a.id && (
-                                <MotivoDeEstado estado={pendiente.valor} etiqueta={pendiente.etiqueta}
-                                    onCancelar={() => setPendiente(null)}
-                                    onConfirmar={async (motivo) => {
-                                        await onAccion?.('estado_agenda',
-                                            { campo: pendiente.campo, valor: pendiente.valor, motivo }, a.id);
-                                        setPendiente(null);
-                                    }} />
-                            )}
-                            <ObjecionDeAgenda agenda={a} puedeEditar={puedeEditar}
-                                onGuardar={(texto) => onAccion?.('guardar_objecion', { texto }, a.id)} />
-
-                            {suyos.length > 0 && (
-                                <div className="rc-sub">
-                                    <h4 className="rc-sub-tit">Seguimiento de esta llamada</h4>
-                                    {suyos.map(filaSeguimiento)}
+                                <div className="rc-fila rc-corregir">
+                                    <MotivoDeEstado estado={pendiente.valor} etiqueta={pendiente.etiqueta}
+                                        onCancelar={() => setPendiente(null)}
+                                        onConfirmar={async (motivo) => {
+                                            await onAccion?.('estado_agenda',
+                                                { campo: pendiente.campo, valor: pendiente.valor, motivo }, a.id);
+                                            setPendiente(null);
+                                        }} />
                                 </div>
                             )}
+
+                            <ol className="rc-pasos" aria-label={`Pasos de la ${titulo}`}>
+                                {pasos.map((p, i) => (
+                                    <PasoDeLlamada key={p.clave} paso={p} meta={meta[p.clave]} orden={i}>
+                                        {adjuntos[p.clave]}
+                                    </PasoDeLlamada>
+                                ))}
+                                {suyos.length > 0 && pasoDeSeguimientos(suyos, pasos.length)}
+                            </ol>
                         </li>
                     );
                 })}
 
                 {sueltos.length > 0 && (
                     <li className="rc-parada" style={{ '--c': 'var(--warning)' }}>
-                        <span className="rc-punto" aria-hidden="true" />
-                        <div className="rc-cab"><h3 className="rc-tit">Seguimientos</h3></div>
-                        <div className="rc-sub">{sueltos.map(filaSeguimiento)}</div>
+                        <ol className="rc-pasos" aria-label="Seguimientos sin llamada">{pasoDeSeguimientos(sueltos, 0)}</ol>
                     </li>
                 )}
 
                 {puedeEditar && (
-                    <li className="rc-parada rc-parada--sigue" style={{ '--c': 'var(--idle)' }}>
-                        <span className="rc-punto" aria-hidden="true" />
-                        <div className="rc-cab"><h3 className="rc-tit">Qué sigue</h3></div>
+                    <li className="rc-parada rc-parada--sigue">
+                        <div className="rc-fila rc-cab">
+                            <span className="rc-nodo rc-nodo--sigue" aria-hidden="true" />
+                            <h3 className="rc-tit">Qué sigue</h3>
+                        </div>
                         <div className="rc-acciones">
                             {agregando ? (
-                                <>
+                                <div className="rc-nueva">
                                     <span className="ln-field" style={{ height: 34 }}>
                                         <input type="datetime-local" name="nueva-llamada" autoComplete="off" value={cuando}
                                             aria-label="Fecha y hora de la llamada" onChange={(e) => setCuando(e.target.value)} />
@@ -240,18 +245,18 @@ const Recorrido = ({ agendas, seguimientos, confirmacion, etapa, citaAbierta, vo
                                         disabled={ocupada === 'nueva' || !cuando} onClick={agendar}>
                                         Agendar
                                     </button>
-                                </>
+                                </div>
                             ) : (
                                 <button type="button" className="btn btn--linea btn--sm" onClick={() => setAgregando(true)}>
                                     Agendar otra llamada
                                 </button>
                             )}
+                            {agendas.length > 0 && (
+                                <AgendarSeguimiento agendas={agendas} seguimientos={seguimientos} tipos={tipos}
+                                    closers={vocabulario?.closers || []} enLinea
+                                    onAgendar={(datos, agendaId) => onAccion?.('agendar_seguimiento', datos, agendaId)} />
+                            )}
                         </div>
-                        {agendas.length > 0 && (
-                            <AgendarSeguimiento agendas={agendas} seguimientos={seguimientos} tipos={tipos}
-                                closers={vocabulario?.closers || []}
-                                onAgendar={(datos, agendaId) => onAccion?.('agendar_seguimiento', datos, agendaId)} />
-                        )}
                     </li>
                 )}
             </ol>

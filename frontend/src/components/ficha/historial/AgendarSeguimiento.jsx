@@ -30,7 +30,8 @@ const tipoPorDefecto = (tipos, agenda) => (
     tipos.some(t => t.clave === agenda?.tipo_seguimiento) ? agenda.tipo_seguimiento : tipos[0]?.clave
 ) || '';
 
-const AgendarSeguimiento = ({ agendas = [], seguimientos = [], tipos = [], closers = [], onAgendar }) => {
+// `enLinea`: cerrado, el botón va al lado de «Agendar otra llamada» en vez de a la derecha (ADR-W429).
+const AgendarSeguimiento = ({ agendas = [], seguimientos = [], tipos = [], closers = [], enLinea = false, onAgendar }) => {
     const reducido = useReducedMotion();
     const ids = useId();
     const boton = useRef(null);
@@ -110,7 +111,7 @@ const AgendarSeguimiento = ({ agendas = [], seguimientos = [], tipos = [], close
 
     if (!abierto) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 'var(--s3)' }}>
+            <div style={enLinea ? { display: 'contents' } : { display: 'flex', justifyContent: 'flex-end', paddingTop: 'var(--s3)' }}>
                 <button type="button" ref={boton} className="btn btn--linea btn--sm" onClick={abrir}>
                     Agendar seguimiento
                 </button>

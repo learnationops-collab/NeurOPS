@@ -1,49 +1,62 @@
-/* El historial como proceso (ADR-W425): una línea con una parada por llamada. */
+/* El historial como proceso (ADR-W425, ADR-W429): UNA línea vertical. Cada llamada es un nodo
+   lleno y sus pasos, nodos teñidos sobre la misma línea; lo escrito cuelga del paso donde pasó.
+   La línea se arma por filas (`.rc-fila`): cada una la dibuja a lo alto de sí misma, sin huecos
+   (las filas usan padding, no margin), y el hueco entre llamadas lo cubre `.rc-parada::after`. */
 .dc-shell .rc{border:1px solid var(--border-main);border-radius:var(--radius-control);background:var(--bg-element);
-  padding:var(--s5) var(--s6) var(--s4)}
+  padding:var(--s5) var(--s6) var(--s4);--riel:var(--border-main)}
 .dc-shell .rc-vacio{font-size:13px;color:var(--text-muted);margin:0 0 var(--s3)}
-.dc-shell .rc-linea{list-style:none;margin:0;padding:0;display:grid}
-.dc-shell .rc-parada{position:relative;padding:0 0 var(--s5) 30px;min-width:0;
-  animation:rcIn .32s cubic-bezier(.22,1,.36,1) both}
-.dc-shell .rc-parada:nth-child(2){animation-delay:.05s}
-.dc-shell .rc-parada:nth-child(3){animation-delay:.1s}
-.dc-shell .rc-parada:nth-child(n+4){animation-delay:.15s}
-@keyframes rcIn{from{opacity:0;transform:translateY(8px)}}
-/* El riel: une cada punto con el siguiente. La última parada no lo lleva. */
-.dc-shell .rc-parada::before{content:"";position:absolute;left:6px;top:20px;bottom:-4px;width:2px;
-  border-radius:2px;background:var(--border-main)}
+.dc-shell .rc-linea,.dc-shell .rc-pasos{list-style:none;margin:0;padding:0}
+.dc-shell .rc-parada{position:relative;padding-bottom:var(--s5);min-width:0}
+.dc-shell .rc-parada::after{content:"";position:absolute;left:11px;bottom:0;height:var(--s5);width:2px;background:var(--riel)}
 .dc-shell .rc-parada:last-child{padding-bottom:0}
-.dc-shell .rc-parada:last-child::before{content:none}
-.dc-shell .rc-punto{position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:999px;
-  background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
-.dc-shell .rc-parada--sigue .rc-punto{background:none;box-shadow:inset 0 0 0 2px var(--text-muted-40)}
-.dc-shell .rc-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--s3);min-height:24px}
-.dc-shell .rc-tit{font-size:15px;font-weight:800;margin:0;color:var(--text-on-surface);text-wrap:balance}
+.dc-shell .rc-parada:last-child::after{content:none}
+
+.dc-shell .rc-fila{position:relative;padding:0 0 var(--s3) 38px;min-width:0}
+.dc-shell .rc-fila::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--riel)}
+.dc-shell .rc-cab::before{top:12px}
+.dc-shell .rc-parada:last-child .rc-paso:last-child{padding-bottom:0}
+.dc-shell .rc-parada:last-child .rc-paso:last-child::before{bottom:auto;height:12px}
+.dc-shell .rc-parada--sigue .rc-cab::before{content:none}
+
+/* Nodos: 24 px, todos en la misma columna. El anillo del color del fondo los separa de la línea. */
+.dc-shell .rc-nodo{position:absolute;left:0;top:0;z-index:1;display:grid;place-items:center;width:24px;height:24px;
+  border-radius:999px;box-shadow:0 0 0 3px var(--bg-element)}
+.dc-shell .rc-nodo--llamada{background:var(--c);color:var(--bg-element)}
+.dc-shell .rc-nodo--paso{background:color-mix(in srgb,var(--c) 16%,var(--bg-element));color:var(--c)}
+.dc-shell .rc-nodo--sigue{background:var(--bg-element);box-shadow:0 0 0 3px var(--bg-element),inset 0 0 0 2px var(--text-muted-40)}
+
+/* La llamada: título, cuándo y quién en una línea; el lápiz a la derecha. */
+.dc-shell .rc-cab{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--s3);min-height:24px}
+.dc-shell .rc-tit{font-size:15px;font-weight:800;margin:0;line-height:24px;color:var(--text-on-surface)}
 .dc-shell .rc-cuando{font-size:13px;font-weight:600;color:var(--text-on-surface);font-variant-numeric:tabular-nums}
 .dc-shell .rc-quien{font-size:12.5px;color:var(--text-muted);min-width:0}
-.dc-shell .rc-lapiz{margin-left:auto;align-self:center}
-/* Los momentos de la llamada, en orden: color de estado, ícono y su texto. */
-.dc-shell .rc-momentos{list-style:none;margin:var(--s2) 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0}
-.dc-shell .rc-momento{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
-  color:var(--text-on-surface)}
-.dc-shell .rc-momento + .rc-momento::before{content:"";width:18px;height:2px;margin:0 8px;border-radius:2px;
-  background:var(--border-control)}
-.dc-shell .rc-momento-ico{display:grid;place-items:center;width:20px;height:20px;border-radius:999px;flex:none;
-  background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
-.dc-shell .rc-cita{display:flex;gap:var(--s2);margin:var(--s3) 0 0;padding:var(--s3) var(--s4);max-width:70ch;
-  border-radius:14px;background:var(--hundido);font-size:13px;line-height:1.5;color:var(--text-on-surface)}
-.dc-shell .rc-cita svg{flex:none;margin-top:3px;color:var(--text-muted-40)}
-.dc-shell .rc-cita span{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
-.dc-shell .rc-cita b{display:block;font-size:11.5px;font-weight:700;color:var(--text-muted)}
-.dc-shell .rc-cita small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-muted-40)}
-.dc-shell .rc-corregir{margin-top:var(--s3)}
+.dc-shell .rc-lapiz{margin-left:auto}
+
+/* Un paso: lo que pasó en pocas palabras y, debajo, lo que se escribió ahí. */
+.dc-shell .rc-paso{animation:rcIn .28s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 40ms)}
+@keyframes rcIn{from{opacity:0;transform:translateY(6px)}}
+.dc-shell .rc-paso-tit{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--s2);
+  font-size:13.5px;font-weight:600;line-height:24px;color:var(--text-on-surface)}
+.dc-shell .rc-paso-meta{font-size:12px;font-weight:500;color:var(--text-muted)}
+.dc-shell .rc-adj{display:grid;grid-template-columns:14px minmax(0,1fr);gap:var(--s2);margin-top:6px;max-width:68ch;
+  --a:var(--text-muted-40)}
+.dc-shell .rc-adj > svg{margin-top:3px;color:var(--a)}
+.dc-shell .rc-adj p{margin:0;font-size:13px;line-height:1.5;color:var(--text-on-surface);
+  white-space:pre-line;overflow-wrap:anywhere}
+.dc-shell .rc-adj small{display:block;margin-top:2px;font-size:11.5px;color:var(--text-muted)}
+/* La objeción, el formulario de motivo y los seguimientos van dentro del paso, sin la sangría
+   de 150 px que tenían en la vieja lista de agendas. */
+.dc-shell .rc .fi-objecion-cita,.dc-shell .rc .fi-objecion-falta{margin:var(--s2) 0 0;max-width:68ch}
+.dc-shell .rc-seguimientos{margin-top:2px}
+.dc-shell .rc-seguimientos .fi-seguimiento:first-child{border-top:0}
 .dc-shell .rc-corregir .fi-agenda{border-top:0}
-.dc-shell .rc-sub{margin-top:var(--s3)}
-.dc-shell .rc-sub-tit{font-size:11.5px;font-weight:700;color:var(--text-muted);margin:0 0 2px}
-.dc-shell .rc-sub .fi-seguimiento:first-of-type > .fi-sec-fila{border-top:0}
-.dc-shell .rc-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s2)}
+
+.dc-shell .rc-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding-left:38px}
+.dc-shell .rc-acciones > .fi-agenda-editor{flex-basis:100%}
+.dc-shell .rc-nueva{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+
 @media (max-width:640px){
   .dc-shell .rc{padding:var(--s4)}
-  .dc-shell .rc-momentos{flex-direction:column;align-items:flex-start;gap:6px}
-  .dc-shell .rc-momento + .rc-momento::before{content:none}}
-@media (prefers-reduced-motion:reduce){.dc-shell .rc-parada{animation:none}}
+  .dc-shell .rc-fila{padding-left:34px}
+  .dc-shell .rc-acciones{padding-left:34px}}
+@media (prefers-reduced-motion:reduce){.dc-shell .rc-paso{animation:none}}
