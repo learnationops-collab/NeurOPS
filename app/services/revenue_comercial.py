@@ -8,7 +8,7 @@ Se parte de los cobros del período ya filtrados (closer, segmento, país, Filtr
 cortes: cada venta cuenta una vez, si se vendió dentro del período y sigue activa.
 """
 import logging
-from datetime import date, datetime
+from datetime import datetime
 
 from app.models.sale import Sale
 from app.services.deuda_service import total_de
@@ -16,8 +16,13 @@ from app.services.deuda_service import total_de
 logger = logging.getLogger(__name__)
 
 
-def _dia(x):
-    return x.date() if isinstance(x, datetime) else x
+def _adentro(sold_at, start, end):
+    """Días (`date`, el período del tablero) o instantes UTC (`datetime`, el día local del reporte)."""
+    if not sold_at:
+        return False
+    if isinstance(start, datetime):
+        return start <= sold_at <= end
+    return start <= sold_at.date() <= end
 
 
 def revenue(ventas, start, end):
@@ -25,10 +30,9 @@ def revenue(ventas, start, end):
     ids = {f['sale_id'] for f in ventas if f.get('sale_id')}
     if not ids:
         return {'revenue': 0.0, 'ventas': 0}
-    desde, hasta = _dia(start), _dia(end)
     total, n = 0.0, 0
     for s in Sale.query.filter(Sale.id.in_(ids), Sale.status == 'active').all():
-        if not s.sold_at or not (desde <= s.sold_at.date() <= hasta):
+        if not _adentro(s.sold_at, start, end):
             continue
         valor = total_de(s)
         if valor:

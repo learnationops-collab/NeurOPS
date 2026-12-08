@@ -153,11 +153,32 @@ export default function useReporteDia({ userId, onDia } = {}) {
         }
     }, [alEco]);
 
+    // «Enviar reporte» (ADR-W423): primero se guarda lo que esté escribiendo, después se cierra y se manda.
+    // Nada lo bloquea: lo que falta se avisa en la cabecera.
+    const [mandando, setMandando] = useState(false);
+    const enviarReporte = useCallback(async () => {
+        const d = diaRef.current;
+        if (!d || mandando) return;
+        setMandando(true);
+        try {
+            if (pend.current) await enviar();
+            const res = await api.post('/reporte/enviar', { fecha: d.fecha }, { params: extraRef.current });
+            alEco(res.data);
+            if (res.data?.discord === false) toast('Reporte guardado. No se pudo avisar en Discord.');
+            else toast.success('Reporte enviado');
+        } catch (e) {
+            console.error(`Error al enviar el reporte: ${e}`);
+            toast.error(e.response?.data?.error || 'No se pudo enviar el reporte.');
+        } finally {
+            setMandando(false);
+        }
+    }, [alEco, enviar, mandando]);
+
     // Ver otro día: null o la fecha de hoy = hoy.
     const verDia = useCallback((f) => {
         const hoy = diaRef.current?.hoy;
         setFecha(!f || f === hoy ? null : f);
     }, []);
 
-    return { dia, cargando, error, editar, cargarResultado, resueltas, verDia, fecha };
+    return { dia, cargando, error, editar, cargarResultado, resueltas, verDia, fecha, enviarReporte, mandando };
 }

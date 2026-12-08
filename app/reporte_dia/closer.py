@@ -1,13 +1,16 @@
 """Reporte único del closer: números, pendientes, candidatos y guardado en `closer_daily_reports`.
 
-Los números salen de `CloserService.compute_daily_report_fields` (las mismas ~40 columnas del reporte de
-siempre) y de `get_daily_activity_summary` (referidos). Lo único a mano son los slots.
+Las llamadas, las personas, el show up, el cierre y el cash salen de las agendas y cobros del día contados
+como el dashboard (`closer_dia`, ADR-W423); el resto (seguimientos, confirmaciones, decisores) sigue en
+`CloserService.compute_daily_report_fields`, y los referidos en `get_daily_activity_summary`. Lo único a
+mano son los slots.
 """
 import logging
 from datetime import datetime
 
 from app import db
 from app.models import CloserDailyReport
+from app.reporte_dia import closer_dia
 from app.reporte_dia.comun import hora_local, pct, plural
 from app.services.closer_service import CloserService
 
@@ -17,8 +20,8 @@ FUENTE = 'Salen de tus agendas y ventas en Work.'
 FUENTE_DETALLE = 'Agendas y ventas de Work'
 MANO = (('slots', 'Slots', 'Slots disponibles'),)
 CORREGIBLES = ()
-# `auto` no usa el contexto (agendas de la cartera): el promedio de 7 días no lo pide.
-AUTO_USA_CONTEXTO = False
+# `auto` cuenta las llamadas desde las agendas del día (`closer_dia`): necesita el contexto.
+AUTO_USA_CONTEXTO = True
 OPCIONES = ['Show up', 'No show', 'Reagendado', 'Cancelado']
 TIPOS_VENTA = (('pif', 'PIF'), ('deposit', 'Seña'), ('split', 'Split'), ('installment', 'Cuotas'),
                ('renewal', 'Renovación'), ('upsell', 'Upsell'))
@@ -27,6 +30,9 @@ COLUMNAS = tuple(c.name for c in CloserDailyReport.__table__.columns
                                    'reflection_victory', 'reflection_opportunity', 'reflections'))
 # Lo que se muestra en el historial y en el promedio de 7 días.
 HIST = (('cash', 'Cash', 'usd', 'sum'), ('ventas', 'Ventas', 'n', 'sum'), ('show_rate', 'Show up', '%', 'avg'))
+# Lo que no tiene columna en `closer_daily_reports` (por persona, neto, revenue) se guarda en `DailyClose.data`.
+CALCULADOS = ('personas', 'personas_asistieron', 'ventas_p', 'senas_p', 'no_cerradas', 'cash_neto', 'revenue',
+              'show_base', 'show_asistieron')
 
 
 def fila(user, dia):
@@ -48,13 +54,14 @@ def valores_de_fila(row):
 
 def contexto(user, dia):
     """Las agendas del día (las filas de Mi cartera) y el atraso de días anteriores."""
-    from app.services.comercial_service import ComercialService
-    ctx = {'filas': [], 'atraso': None}
+    ctx = {'filas': [], 'atraso': None, 'resumen': None}
     try:
-        ctx['filas'] = ComercialService.agendas(dia, dia, closer_id=user.id)
+        # El día LOCAL del closer, con la 1ª/2ª del dashboard (antes: el día UTC de Mi cartera).
+        ctx['filas'] = closer_dia.filas_del_dia(user, dia)
     except Exception as e:
         logger.error(f"[reporte closer] agendas de {user.id} {dia}: {e}")
         db.session.rollback()
+    ctx['resumen'] = closer_dia.resumen(user, dia, ctx['filas'])
     try:
         ctx['atraso'] = CloserService.get_previous_days_pending(user.id, dia)
     except Exception as e:
@@ -69,6 +76,10 @@ def auto(user, dia, ctx):
     actividad = CloserService.get_daily_activity_summary(user.id, dia)
     vals['referrals_sourced'] = actividad.get('referidos_capturados', 0)
     vals['referrals_scheduled'] = actividad.get('referidos_capturados', 0)
+    # Llamadas, presentaciones y lo que no tiene columna, contados como el dashboard (ADR-W423).
+    r = (ctx or {}).get('resumen')
+    vals.update(closer_dia.a_columnas(r))
+    vals.update(closer_dia.extra(r))
     return vals
 
 
@@ -85,25 +96,32 @@ def sugeridos(user, dia, ctx, vals):
 
 
 def derivados(v):
+    """Las cuentas del día desde los valores. Con lo calculado por persona (`closer_dia.extra`) usa eso;
+    un día viejo sin eso cae a las columnas por agenda."""
     g = lambda k: v.get(k) or 0  # noqa: E731
     agendas = g('first_call_scheduled') + g('second_call_scheduled')
     asistieron = g('first_call_attended') + g('second_call_attended')
     no_show = g('first_call_no_show') + g('second_call_no_show')
     reprog = g('first_call_rescheduled') + g('second_call_rescheduled')
     canc = g('first_call_canceled') + g('second_call_canceled')
-    ventas = sum(g(f'{k}_count') for k, _ in TIPOS_VENTA)
-    cash = sum(g(f'{k}_cash_collected') for k, _ in TIPOS_VENTA)
+    por_persona = v.get('personas_asistieron') is not None
+    # Una seña no es una venta (ADR-W421): las ventas son todo lo demás.
+    ventas = g('ventas_p') if por_persona else sum(g(f'{k}_count') for k, _ in TIPOS_VENTA if k != 'deposit')
+    senas = g('senas_p') if por_persona else g('deposit_count')
+    presentes = g('personas_asistieron') if por_persona else asistieron
+    bruto = sum(g(f'{k}_cash_collected') for k, _ in TIPOS_VENTA)
+    cash = v['cash_neto'] if v.get('cash_neto') is not None else bruto
     en_llamada = sum(g(f'{k}_in_call_cash') for k, _ in TIPOS_VENTA)
+    # Show up sobre los cuatro destinos (ADR-W112), 1ª y 2ª juntas.
+    base = g('show_base') if v.get('show_base') is not None else asistieron + no_show + reprog + canc
+    presentes_llamada = g('show_asistieron') if v.get('show_base') is not None else asistieron
     return {
         'agendas': agendas, 'asistieron': asistieron, 'no_show': no_show, 'reprogramadas': reprog,
-        'canceladas': canc, 'ventas': ventas, 'cash': round(cash, 2), 'in_call_cash': round(en_llamada, 2),
-        'out_call_cash': round(cash - en_llamada, 2), 'ticket_promedio': round(cash / ventas, 2) if ventas else 0,
-        'show_rate': pct(asistieron, agendas - reprog),
-        'pitch_rate': pct(g('offers_made'), asistieron),
-        'close_promesa': pct(ventas, g('offers_made')),
-        'close_operativo': pct(ventas, asistieron),
-        'no_show_rate': pct(no_show, agendas),
-        'canc_reprog_rate': pct(canc + reprog, agendas),
+        'canceladas': canc, 'ventas': ventas, 'senas': senas, 'cash': round(cash, 2), 'bruto': round(bruto, 2),
+        'revenue': round(g('revenue'), 2), 'in_call_cash': round(en_llamada, 2),
+        'show_rate': pct(presentes_llamada, base),
+        'close_llamada': pct(ventas, presentes),
+        'close_senas': pct(ventas + senas, presentes),
         'slots_ocupados': pct(agendas, v.get('slots')),
     }
 
@@ -111,8 +129,8 @@ def derivados(v):
 def kpis_de(vals):
     """{clave: v} de lo que va en los kpis y en el historial (para el promedio de 7 días)."""
     d = derivados(vals)
-    return {'cash': d['cash'], 'ventas': d['ventas'], 'show_rate': d['show_rate'],
-            'close_operativo': d['close_operativo']}
+    return {'cash': d['cash'], 'revenue': d['revenue'], 'ventas': d['ventas'], 'show_rate': d['show_rate'],
+            'close_llamada': d['close_llamada']}
 
 
 def hubo_trabajo(vals, dia=None):
@@ -149,33 +167,73 @@ def _meta_seguimientos(user, dia):
         return None
 
 
+def _usd(v):
+    return f"US$ {round(v or 0):,}".replace(',', '.')
+
+
+def _subs(r, d):
+    """La línea de debajo de cada kpi: de dónde sale el número."""
+    if not r:
+        return {}
+    ll, cob = r['llamadas'], r['cobros']
+    partes = [f"{closer_dia.ROTULO_LLAMADA[t]} {ll[t]['show']:g}% ({ll[t]['asistio']}/{ll[t]['base']})"
+              for t in closer_dia.TIPOS if ll[t]['base']]
+    n_cobros = sum(x['n'] for x in cob['por_tipo'].values())
+    return {
+        'cash': f"Bruto {_usd(cob['bruto'])} · {plural(n_cobros, 'cobro', 'cobros')}" if n_cobros else 'Sin cobros',
+        'revenue': ('Lo vendido, no lo cobrado' if not cob['ventas_revenue']
+                    else f"De {plural(cob['ventas_revenue'], 'venta o seña', 'ventas y señas')}"),
+        'show_rate': ' · '.join(partes) or 'Sin llamadas que ya pasaron',
+        'close_llamada': (f"Con señas: {d['close_senas']}% · {r['ventas'] + r['senas']} de {r['asistieron']}"
+                          if r['asistieron'] else 'Nadie se presentó todavía'),
+    }
+
+
 def numeros(user, dia, ctx, vals, kpis):
     d = derivados(vals)
     g = lambda k: vals.get(k) or 0  # noqa: E731
+    r = ctx.get('resumen')
+    subs = _subs(r, d)
+    kpis = [{**k, 'sub': subs.get(k['clave'])} for k in kpis]
+    ll = r['llamadas'] if r else None
     celda = lambda k: {'clave': k, 'v': g(k)}  # noqa: E731
     filas_llamadas = [{'l': l, 'celdas': [celda(f'first_call_{k}'), celda(f'second_call_{k}')]}
-                      for l, k in (('Agendas', 'scheduled'), ('Asistencias', 'attended'), ('No show', 'no_show'),
-                                   ('Reprogramaciones', 'rescheduled'), ('Cancelaciones', 'canceled'))]
-    partes = [{'clave': f'{k}_cash_collected', 'l': l, 'v': g(f'{k}_cash_collected'),
-               'sub': plural(g(f'{k}_count'), 'venta', 'ventas') if g(f'{k}_count') else ''} for k, l in TIPOS_VENTA]
+                      for l, k in (('Agendas', 'scheduled'), ('Se presentaron', 'attended'), ('No show', 'no_show'),
+                                   ('Reagendaron', 'rescheduled'), ('Cancelaron', 'canceled'))]
+    if ll and (ll['primera']['sin_resultado'] or ll['segunda']['sin_resultado']):
+        filas_llamadas.append({'l': 'Sin resultado', 'celdas': [{'clave': 'l1_sin_resultado', 'v': ll['primera']['sin_resultado']},
+                                                               {'clave': 'l2_sin_resultado', 'v': ll['segunda']['sin_resultado']}]})
+    cob = r['cobros'] if r else {'por_tipo': {}, 'neto': d['cash'], 'bruto': d['bruto'], 'revenue': d['revenue'], 'ventas_revenue': 0}
+    partes = [{'clave': f'{k}_cash_collected', 'l': l, 'v': (cob['por_tipo'].get(k) or {}).get('neto', 0),
+               'sub': plural(cob['por_tipo'][k]['n'], 'cobro', 'cobros') if k in cob['por_tipo'] else ''} for k, l in TIPOS_VENTA]
     limpio = not _sin_resultado(ctx) and not (ctx.get('atraso') or {}).get('total')
     faltan_seg = _meta_seguimientos(user, dia)
+    personas = r['personas'] if r else 0
     return {
         'fuente': FUENTE,
         'kpis': kpis,
-        'embudo': {'tit': 'Del día', 'unidad': 'n', 'pasos': [
-            {'clave': 'agendas', 'l': 'Agendas', 'v': d['agendas']},
-            {'clave': 'asistieron', 'l': 'Asistieron', 'v': d['asistieron']},
-            {'clave': 'offers_made', 'l': 'Presentaciones', 'v': g('offers_made')},
-            {'clave': 'ventas', 'l': 'Ventas', 'v': d['ventas']}]},
+        # Por persona, como el embudo del dashboard (ADR-W421): cada lead una vez aunque tenga 1ª y 2ª.
+        'embudo': {'tit': 'Del día · por persona', 'unidad': 'n', 'pasos': [
+            {'clave': 'personas', 'l': 'Personas', 'v': personas},
+            {'clave': 'personas_asistieron', 'l': 'Se presentaron', 'v': r['asistieron'] if r else 0},
+            {'clave': 'presentaciones', 'l': 'Presentación', 'v': r['presentaciones'] if r else g('offers_made')},
+            {'clave': 'ventas_p', 'l': 'Ventas', 'v': d['ventas']}]},
+        'personas': r['lista'] if r else [],
         'bloques': [
-            {'t': 'comparar', 'tit': 'Llamadas', 'cols': ['1.ª', '2.ª'], 'corr': False, 'conv': False,
+            {'t': 'cifras', 'tit': 'Cierre y agenda', 'en_embudo': True, 'items': [
+                {'clave': 'senas_p', 'l': 'Señas', 'v': d['senas'], 'suf': ''},
+                {'clave': 'no_cerradas', 'l': 'No cerradas', 'v': r['no_cerradas'] if r else None, 'suf': ''},
+                {'clave': 'slots', 'l': 'Slots disponibles', 'v': vals.get('slots'), 'mano': True, 'suf': ''},
+                {'clave': 'confirmations_done', 'l': 'Confirmaciones', 'v': g('confirmations_done'),
+                 'suf': f"de {d['agendas']}" if d['agendas'] else ''},
+                {'clave': 'decision_makers', 'l': 'Decisores', 'v': g('decision_makers'), 'suf': ''},
+                {'clave': 'referrals_sourced', 'l': 'Referidos', 'v': g('referrals_sourced'), 'suf': ''}]},
+            {'t': 'comparar', 'tit': 'Llamadas', 'cols': ['1ª', '2ª'], 'corr': False, 'conv': False,
              'filas': filas_llamadas},
-            {'t': 'mix', 'tit': 'Ventas', 'f': 'usd', 'total': {'clave': 'cash', 'v': d['cash']},
-             'sub': f"en {plural(d['ventas'], 'venta', 'ventas')}", 'partes': partes,
-             'pie': [{'clave': 'in_call_cash', 'l': 'En llamada', 'v': d['in_call_cash'], 'f': 'usd'},
-                     {'clave': 'out_call_cash', 'l': 'Fuera de llamada', 'v': d['out_call_cash'], 'f': 'usd'},
-                     {'clave': 'ticket_promedio', 'l': 'Ticket promedio', 'v': d['ticket_promedio'], 'f': 'usd'}]},
+            {'t': 'mix', 'tit': 'Cobros', 'f': 'usd', 'total': {'clave': 'cash', 'v': cob['neto']},
+             'sub': f"neto · bruto {_usd(cob['bruto'])}", 'partes': partes,
+             'pie': [{'clave': 'revenue', 'l': 'Revenue', 'v': cob['revenue'], 'f': 'usd'},
+                     {'clave': 'in_call_cash', 'l': 'Cobrado en llamada (bruto)', 'v': d['in_call_cash'], 'f': 'usd'}]},
             {'t': 'pasos', 'tit': 'Seguimiento y recuperación', 'series': [
                 {'nombre': 'Seguimientos', 'pasos': [
                     {'clave': 'follow_ups_sent', 'l': 'Contactados', 'v': g('follow_ups_sent')},
@@ -185,25 +243,22 @@ def numeros(user, dia, ctx, vals, kpis):
                     {'clave': 'recoveries_contacted', 'l': 'Contactados', 'v': g('recoveries_contacted')},
                     {'clave': 'recoveries_replied', 'l': 'Respuestas', 'v': g('recoveries_replied')},
                     {'clave': 'recoveries_scheduled', 'l': 'Agendas', 'v': g('recoveries_scheduled')}]}]},
-            {'t': 'cifras', 'tit': 'Agenda y llamada', 'en_embudo': True, 'items': [
-                {'clave': 'slots', 'l': 'Slots disponibles', 'v': vals.get('slots'), 'mano': True, 'suf': ''},
-                {'clave': 'decision_makers', 'l': 'Decisores', 'v': g('decision_makers'), 'suf': ''},
-                {'clave': 'referrals_sourced', 'l': 'Referidos', 'v': g('referrals_sourced'), 'suf': ''},
-                {'clave': 'confirmations_done', 'l': 'Confirmaciones', 'v': g('confirmations_done'),
-                 'suf': f"de {d['agendas']}" if d['agendas'] else ''}]},
         ],
-        'tasas': [{'clave': k, 'l': l, 'v': d[k]} for k, l in TASAS],
-        'logros': [{'l': 'Primer cobro', 'si': d['ventas'] > 0},
+        'tasas': [
+            {'clave': 'show_1', 'l': 'Show up 1ª', 'v': ll['primera']['show'] if ll else None},
+            {'clave': 'show_2', 'l': 'Show up 2ª', 'v': ll['segunda']['show'] if ll else None},
+            {'clave': 'presentacion_rate', 'l': 'Presentación', 'v': r['presentacion_rate'] if r else None},
+            {'clave': 'close_llamada', 'l': 'Close / call', 'v': d['close_llamada']},
+            {'clave': 'close_senas', 'l': 'Close con señas', 'v': d['close_senas']},
+            {'clave': 'slots_ocupados', 'l': 'Slots ocupados', 'v': d['slots_ocupados']}],
+        'logros': [{'l': 'Primer cobro', 'si': cob['neto'] > 0},
                    {'l': 'Día limpio', 'si': limpio},
                    {'l': 'Meta de seguimientos', 'si': faltan_seg == 0}],
     }
 
 
-TASAS = (('show_rate', 'Show'), ('pitch_rate', 'Pitch'), ('close_promesa', 'Close promesa'),
-         ('close_operativo', 'Close operativo'), ('no_show_rate', 'No show'), ('canc_reprog_rate', 'Canc. + reprog.'),
-         ('slots_ocupados', 'Slots ocupados'))
-KPIS = (('cash', 'Cash del día', 'usd'), ('ventas', 'Ventas', 'n'), ('show_rate', 'Show up', '%'),
-        ('close_operativo', 'Close operativo', '%'))
+KPIS = (('cash', 'Cash collected', 'usd'), ('revenue', 'Revenue', 'usd'), ('show_rate', 'Show up', '%'),
+        ('close_llamada', 'Close rate / call', '%'))
 
 
 def candidatos(user, ctx):
@@ -232,6 +287,12 @@ def persistir(user, dia, close, vals):
         if c in vals:
             setattr(row, c, vals[c] if vals[c] is not None else 0)
     row.slots = vals.get('slots') or 0
+    # Lo que no tiene columna, para que el día cerrado se vea igual que abierto (ADR-W423).
+    from sqlalchemy.orm.attributes import flag_modified
+    d = dict(close.data or {})
+    d['calculados'] = {k: vals[k] for k in CALCULADOS if vals.get(k) is not None}
+    close.data = d
+    flag_modified(close, 'data')
     row.is_non_working_day = bool(close.is_non_working_day)
     victoria = texto_victoria(close)
     row.reflection_victory = victoria or None

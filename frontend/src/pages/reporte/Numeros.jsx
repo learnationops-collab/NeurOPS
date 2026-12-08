@@ -10,6 +10,7 @@ import Mix from './bloques/Mix';
 import Pasos from './bloques/Pasos';
 import Cifras, { ListaCifras } from './bloques/Cifras';
 import Tasas from './bloques/Tasas';
+import Personas from './bloques/Personas';
 import { sinCargar } from './bloques/comun';
 
 const BLOQUE = { comparar: Comparar, mix: Mix, pasos: Pasos, cifras: Cifras };
@@ -35,6 +36,11 @@ function Contenido({ numeros, fecha, corrigiendo, onCorregir, editar, onIrPendie
         <>
             {numeros.kpis?.length > 0 && <Kpis kpis={numeros.kpis} fecha={fecha} />}
             <div className="rp-bloques">
+                {numeros.personas?.length > 0 && (
+                    <div className="rp-caja full bl-personas" style={{ animationDelay: '120ms' }}>
+                        <Personas personas={numeros.personas} fecha={fecha} />
+                    </div>
+                )}
                 {(numeros.embudo || enEmbudo.length > 0) && (
                     <div className="rp-caja">
                         <Embudo embudo={numeros.embudo} fecha={fecha}>

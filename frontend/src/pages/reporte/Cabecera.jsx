@@ -1,4 +1,5 @@
 // Fila del título: «Reporte» con su estado, la tira de los últimos 7 días, Hoy/Historial y «Hoy no trabajé».
+// Lo que falta va en la tarjeta de envío (`Enviar`), donde se ve que no bloquea.
 import clsx from 'clsx';
 import { Button, Chip, Segmented } from '../../components/standard';
 import { CLASE_ESTADO, COLOR_ESTADO, NDIA, TEXTO_ESTADO, aFecha, fechaLarga, nomDia } from './formato';
@@ -29,7 +30,7 @@ function Semana({ semana, hoy, sel, tab, onDia }) {
     );
 }
 
-export default function Cabecera({ dia, estado, faltan, tab, onTab, onDia, onNoLaborable }) {
+export default function Cabecera({ dia, estado, tab, onTab, onDia, onNoLaborable }) {
     const pasado = dia && dia.fecha !== dia.hoy;
     return (
         <header className="rp-cab">
@@ -39,7 +40,6 @@ export default function Cabecera({ dia, estado, faltan, tab, onTab, onDia, onNoL
                     <p>
                         {fechaLarga(dia.fecha)} · <Chip subtle color={COLOR_ESTADO[estado]}>{TEXTO_ESTADO[estado]}</Chip>
                         {estado === 'en_curso' && <span>{hastaCuando(dia)}</span>}
-                        {estado !== 'no_laborable' && faltan.length > 0 && <span>· falta {faltan.join(', ')}</span>}
                         {pasado && <>· <button type="button" className="rp-otra" onClick={() => onDia(null)}>Volver a hoy</button></>}
                     </p>
                 )}

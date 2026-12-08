@@ -81,6 +81,7 @@ export function Kpi({ k, dato, txtDelta, sufijo, children, fecha }) {
         <Exp className="rp-k" style={{ animationDelay: `${k * 90}ms` }} dato={{ ...dato, fecha }}>
             <span className="rp-k__lbl">{l}</span>
             <span className="rp-k__val"><Cuenta v={v} f={f} delay={k * 40} />{sufijo}</span>
+            {dato.sub && <span className="rp-k__sub">{dato.sub}</span>}
             <Delta v={v} prom={prom} menos={menos} txt={txtDelta} />
             {children}
             {!children && meta != null && <MetaBar v={v} meta={meta} txt={`${Math.round(Math.min(1, (v || 0) / meta) * 100)}% de la meta (${plano(meta, f)})`} />}

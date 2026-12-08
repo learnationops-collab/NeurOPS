@@ -1,5 +1,5 @@
-// Sección «Reporte» (cierre del día) de closer, setter y triage: Hoy + Historial. No hay botón de
-// enviar: todo se guarda al escribir y el día se cierra solo a las 10:00 del día siguiente.
+// Sección «Reporte» (cierre del día) de closer, setter y triage: Hoy + Historial. Todo se guarda al escribir;
+// «Enviar reporte» lo manda ya (ADR-W423) y, si no, el día se cierra solo a las 10:00 del día siguiente.
 // Plan y contrato: docs/plan_reporte_unico.md. Mockup: docs/mockups/cierre-del-dia/seccion.html.
 import { useCallback, useRef, useState } from 'react';
 import clsx from 'clsx';
@@ -15,6 +15,7 @@ import { manoVacio } from './Pendientes';
 import { okVictoria } from './Victoria';
 import { okManana } from './Manana';
 import './reporte.css';
+import './reporte-hoy.css';
 
 // Estado y «falta …» del día con lo que hay en pantalla (sin esperar al eco del servidor).
 function estadoLocal(dia, resueltas) {
@@ -26,7 +27,8 @@ function estadoLocal(dia, resueltas) {
     if (n) faltan.push(`${n} pendiente${n > 1 ? 's' : ''}`);
     if (!okVictoria(dia.victoria)) faltan.push('la victoria');
     if (!okManana(dia.manana)) faltan.push('el «mañana»');
-    const abierto = dia.cierra_en ? new Date(dia.cierra_en) > new Date() : dia.estado === 'en_curso';
+    // Enviado con el botón, ya no está «en curso» aunque no haya llegado la hora del cierre.
+    const abierto = !dia.enviado_en && (dia.cierra_en ? new Date(dia.cierra_en) > new Date() : dia.estado === 'en_curso');
     return { estado: abierto ? 'en_curso' : faltan.length ? 'incompleto' : 'completo', faltan };
 }
 
@@ -44,7 +46,7 @@ export default function ReporteSeccion({ userId, onDia, tabInicial = 'hoy' }) {
     const raiz = useRef(null);
     const [detalle, setDetalle] = useState(null);
     const [corrigiendo, setCorrigiendo] = useState(null);
-    const { dia, cargando, error, editar, cargarResultado, resueltas, verDia } = useReporteDia({ userId: otro, onDia });
+    const { dia, cargando, error, editar, cargarResultado, resueltas, verDia, enviarReporte, mandando } = useReporteDia({ userId: otro, onDia });
     const { estado, faltan } = estadoLocal(dia, resueltas);
 
     // La tira usa el estado en vivo del día que se está viendo.
@@ -60,13 +62,14 @@ export default function ReporteSeccion({ userId, onDia, tabInicial = 'hoy' }) {
     return (
         <DetalleCtx.Provider value={setDetalle}>
             <div ref={raiz} className="dc-shell dc-shell--embebido rp">
-                <Cabecera dia={diaCab} estado={estado} faltan={faltan} tab={tab} onTab={setTab} onDia={irADia}
+                <Cabecera dia={diaCab} estado={estado} tab={tab} onTab={setTab} onDia={irADia}
                     onNoLaborable={() => editar({ no_laborable: true }, true)} />
                 {tab === 'hoy' && (
                     !dia ? (error ? <p className="rp-sub">{error}</p> : <Esqueleto />) : (
                         <div key={dia.fecha} className={clsx('rp-col', cargando && 'rp-cargando')}>
                             <Hoy dia={dia} resueltas={resueltas} editar={editar} cargarResultado={cargarResultado}
-                                corrigiendo={corrigiendo} onCorregir={setCorrigiendo} />
+                                corrigiendo={corrigiendo} onCorregir={setCorrigiendo}
+                                faltan={faltan} onEnviar={enviarReporte} mandando={mandando} />
                         </div>
                     )
                 )}

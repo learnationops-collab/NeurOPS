@@ -11,6 +11,7 @@ from app.reporte_dia import dia as dia_mod
 from app.reporte_dia import historial as historial_mod
 from app.reporte_dia.comun import parse_fecha, rol_de
 from app.reporte_dia.detalle import armar_detalle
+from app.reporte_dia.enviar import enviar
 from app.reporte_dia.guardar import EntradaInvalida, guardar
 from app.reporte_dia.resultado import ResultadoInvalido, cargar
 
@@ -81,6 +82,25 @@ def put_dia():
     except Exception as e:
         db.session.rollback()
         return error_interno(e, 'Error al guardar el reporte del día')
+
+
+@bp.route('/enviar', methods=['POST'])
+@login_required
+def post_enviar():
+    """Manda el reporte del día ya (ADR-W423). Nada lo bloquea."""
+    body = request.get_json(silent=True) or {}
+    user, rol, error = _objetivo(body)
+    if error:
+        return error
+    dia, error = _fecha(user, body.get('fecha'))
+    if error:
+        return error
+    try:
+        calc, discord = enviar(user, rol, dia)
+        return jsonify({**dia_mod.armar(user, dia, rol, calc), 'discord': discord}), 200
+    except Exception as e:
+        db.session.rollback()
+        return error_interno(e, 'Error al enviar el reporte del día')
 
 
 @bp.route('/agenda-resultado', methods=['POST'])

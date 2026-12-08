@@ -1,7 +1,7 @@
 """`GET /api/reporte/detalle`: el modal de cada número (valor, cómo se calcula y los registros que lo componen)."""
 from datetime import datetime
 
-from app.reporte_dia import closer_detalle, setter_detalle
+from app.reporte_dia import closer_detalle, closer_dia, setter_detalle
 from app.reporte_dia.comun import cierre_de, datos, hora_local
 from app.reporte_dia.dia import armar, calcular, modulo
 from app.services.user_time_service import hoy_del_usuario
@@ -60,7 +60,8 @@ def _cuando(user, iso):
 
 def _registros(user, dia, rol, clave, ctx):
     if rol == 'closer':
-        r = closer_detalle.registros(user, dia, clave)
+        # Lo que se cuenta desde las agendas del día como el dashboard (ADR-W423) va primero.
+        r = closer_dia.registros(user, dia, clave, ctx) or closer_detalle.registros(user, dia, clave)
         if r is not None:
             r.setdefault('como', closer_detalle.como(clave))
         return r
@@ -89,7 +90,8 @@ def armar_detalle(user, dia, rol, clave):
     como = r.get('como') or f'Cada registro del día que entra en «{l}».'
     cuando = 'Hoy' if dia == hoy_del_usuario(user) else 'Ese día'
     filas = r.get('filas') or []
-    if clave in SI_NO and v is not None and filas:
+    # El closer arma su propia cuenta en `closer_dia.registros` (ADR-W423).
+    if clave in SI_NO and v is not None and filas and not (rol == 'closer' and clave in closer_dia.SHOW):
         a = sum(1 for fila in filas if fila and fila[-1] in SI)
         como = f"{como} {cuando}: {a} de {len(filas)} = {v}%."
     corregido = datos(close)['correcciones'].get(clave)

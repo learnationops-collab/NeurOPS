@@ -36,6 +36,9 @@ def valores(user, dia, rol, close, ctx, recalcular=False):
     row = m.fila(user, dia)
     congelado = row is not None and (d.get('legado') or (not recalcular and _congelado(user, dia, close, row)))
     base = m.valores_de_fila(row) if congelado else m.auto(user, dia, ctx)
+    if congelado:
+        # Lo calculado que no tiene columna en la fila del rol (closer: por persona, neto, revenue).
+        base.update(d.get('calculados') or {})
     automaticos = dict(base)
     for clave, v in d['correcciones'].items():
         if clave in m.CORREGIBLES and v is not None:
@@ -88,6 +91,8 @@ def armar(user, dia, rol, calc=None):
         'cierra_en': cierra_en(user, dia),
         'no_laborable': bool(close.is_non_working_day) if close else bool(getattr(row, 'is_non_working_day', False)),
         'faltan': calc['faltan'],
+        # Cuándo lo mandó con «Enviar» (ISO UTC), o None (ADR-W423).
+        'enviado_en': datos(close).get('enviado_en') if close else None,
         'victoria': victoria_de(close),
         'manana': _manana(close),
         'candidatos': m.candidatos(user, calc['ctx']),
