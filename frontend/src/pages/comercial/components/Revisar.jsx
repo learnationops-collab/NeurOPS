@@ -472,16 +472,25 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                                     onClick={() => { setAgrupacion(null); setMenu(null); }}>
                                     <span className="trunc">Sin agrupar</span>
                                 </button>
-                                {agrupables.map(d => (
-                                    <button key={d.key} type="button" className="menu-item"
-                                        role="menuitemradio" aria-checked={agrupacion === d.key}
-                                        onClick={() => { setAgrupacion(d.key); setMenu(null); }}>
-                                        <span className="trunc">{d.label}</span>
-                                        <span className="cuenta">
-                                            {new Set(visibles.map(f => d.de(f) || 'Sin dato')).size}
-                                        </span>
-                                    </button>
-                                ))}
+                                {[['dato', null], ['fecha', 'Por fecha']].map(([g, rotulo]) => {
+                                    const de = agrupables.filter(d => (d.grupo || 'dato') === g);
+                                    if (!de.length) return null;
+                                    return (
+                                        <React.Fragment key={g}>
+                                            {rotulo && <p className="menu-rot">{rotulo}</p>}
+                                            {de.map(d => (
+                                                <button key={d.key} type="button" className="menu-item"
+                                                    role="menuitemradio" aria-checked={agrupacion === d.key}
+                                                    onClick={() => { setAgrupacion(d.key); setMenu(null); }}>
+                                                    <span className="trunc">{d.label}</span>
+                                                    <span className="cuenta">
+                                                        {new Set(visibles.map(f => d.de(f) || 'Sin dato')).size}
+                                                    </span>
+                                                </button>
+                                            ))}
+                                        </React.Fragment>
+                                    );
+                                })}
                             </div>
                         )}
                     </div>
@@ -619,10 +628,11 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
             )}
 
             {!datos ? (fallo ? <FalloCarga texto="No se pudo cargar la tabla" onReintentar={onRecargar} enPanel={false} />
-                : <EsqueletoRevisar def={defVista} plantilla={plantilla} modo={modoVista} totales={totales.length} operar={operar} />) : (
+                : <EsqueletoRevisar def={defVista} plantilla={plantilla} modo={modoVista} totales={arriba ? 0 : totales.length} operar={operar} />) : (
                 <>
                     {conAcademia && <AcademiaBarra filas={filas} onSincronizar={onSincronizarAcademia} />}
-                    <TotalesTira items={totales} alcance={alcance} filtrada={filtrando} />
+                    {/* En Mi cartera no van los números (Mario, 08/12/2026): ya están en Mis datos. */}
+                    {!arriba && <TotalesTira items={totales} alcance={alcance} filtrada={filtrando} />}
 
                     {/* Sin ninguna fila en el período no hay filtro que sacar: la tabla que lo sabe
                         decir (las del setter, ver `tablasSetter.js`) lo dice con sus palabras. */}

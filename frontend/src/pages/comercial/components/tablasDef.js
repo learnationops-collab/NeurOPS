@@ -16,6 +16,7 @@
  */
 
 import { AGRUPABLE_ACADEMIA, CHIP_ACADEMIA, COLS_ACADEMIA, FACETAS_ACADEMIA } from './academia';
+import { agrupablesDeFecha } from './agruparFechas';
 
 /**
  * El estado con el que el panel Estados cuenta cada agenda.
@@ -354,6 +355,10 @@ export const TABLAS = {
             { key: 'closer', label: 'Closer', de: (f) => f.closer },
             { key: 'fuente', label: 'Fuente', de: (f) => f.fuente },
             { key: 'estado', label: 'Estado', de: estadoDeAgenda },
+            { key: 'segmento', label: 'Segmento del lead', de: segmentoDe },
+            { key: 'pais', label: 'País', de: (f) => f.pais_nombre || null },
+            { key: 'canal', label: 'Origen', de: canalDe },
+            ...agrupablesDeFecha(),
         ],
     },
     ventas: {
@@ -423,7 +428,10 @@ export const TABLAS = {
             // El subtotal de cada grupo es el monto de esa fuente en la tarjeta: los mismos cobros,
             // en neto.
             { key: 'fuente', label: 'Fuente', de: fuenteDe },
+            { key: 'segmento', label: 'Segmento del lead', de: segmentoDe },
+            { key: 'pais', label: 'País', de: (f) => f.pais_nombre || null },
             AGRUPABLE_ACADEMIA,
+            ...agrupablesDeFecha(),
         ],
     },
     leads: {

@@ -2593,7 +2593,18 @@ select option {
 }
 
 /* Mi cartera (Mario, 08/12/2026): la barra de la lista va en el header y el buscador queda en la lupa. */
-.topin.topin--buscador.topin--barra { max-width: none; grid-template-columns: auto minmax(0, 1fr) auto; }
+.topin.topin--buscador.topin--barra { grid-template-columns: auto minmax(0, 1fr) auto; }
+/* Mismos bordes que la lista de abajo (`dashboardPulido.css`: relleno lateral y caja de 1320 px): el logo arranca
+   donde arranca la tabla y la lupa y el «+» terminan donde termina. */
+.ws-pagina header.top-v6 .topin.topin--barra {
+  max-width: calc(1320px + 2 * clamp(28px, 6vw, 112px));
+  margin-inline: auto;
+  padding-left: clamp(28px, 6vw, 112px);
+  padding-right: clamp(28px, 6vw, 112px);
+}
+@media (max-width: 640px) {
+  .ws-pagina header.top-v6 .topin.topin--barra { max-width: none; padding-left: 16px; padding-right: 16px; }
+}
 .topin--barra .ws-barra { min-width: 0; }
 .topin--barra .search-v6 { margin: 0; max-width: none; }
 .topin--barra .sinner-v6 { width: 230px; }

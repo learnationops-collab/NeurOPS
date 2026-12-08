@@ -89,3 +89,9 @@
 .dc-shell.rev-arriba .rev-barra{margin:0;flex-wrap:nowrap}
 .dc-shell.rev-arriba .rev-barra .rev-fin{flex-wrap:nowrap}
 @media (max-width:1100px){.dc-shell.rev-arriba .rev-barra,.dc-shell.rev-arriba .rev-barra .rev-fin{flex-wrap:wrap}}
+
+/* Con más formas de agrupar, el menú scrollea en vez de pasarse de la pantalla. */
+.dc-shell .rev-barra .menu{max-height:min(70vh,520px);overflow-y:auto;overscroll-behavior:contain}
+/* El «i» de la barra de arriba con la misma forma que la lupa y el «+» del header. */
+.dc-shell.rev-arriba .tip-dot{width:34px;height:34px;font-size:13px;font-weight:800;background:none;
+  border-color:var(--border-main);color:var(--text-muted)}
