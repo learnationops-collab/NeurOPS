@@ -592,3 +592,6 @@
 
 ### 08/12/2026 · Dashboard de closers por persona (ADR-W421)
 - Embudo, Cierre y tasas cuentan cada lead una vez; Destino abre en 1ª llamada. Para todos los closers.
+
+### 08/12/2026 · Tiles de closers y revenue (ADR-W422)
+- Show up promedio (1ª y 2ª debajo), Close rate / call con señas debajo, Cash collected y Revenue (lo vendido). «No cerradas» abre Revisar filtrado.
