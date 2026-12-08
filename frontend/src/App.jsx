@@ -49,6 +49,7 @@ import AdminSalesHubPage from './pages/admin/reports/AdminSalesHubPage';
 import AdminMarketingHubPage from './pages/admin/marketing/AdminMarketingHubPage';
 import TodosPage from './pages/admin/marketing/TodosPage';
 import OtrasPage from './pages/admin/marketing/OtrasPage';
+import MarketingNuevoPage from './pages/admin/marketing/nuevo/MarketingNuevoPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
@@ -283,6 +284,17 @@ function App() {
                 <ProtectedRoute roles={['admin', 'director_marketing']}>
                   <MainLayout>
                     <OtrasPage />
+                  </MainLayout>
+                </ProtectedRoute>
+              }
+            />
+            {/* Marketing nuevo (ADR-W443): las mismas pantallas en 5 entradas; convive con las de arriba. */}
+            <Route
+              path="/marketing"
+              element={
+                <ProtectedRoute roles={['admin', 'director_marketing']}>
+                  <MainLayout>
+                    <MarketingNuevoPage />
                   </MainLayout>
                 </ProtectedRoute>
               }

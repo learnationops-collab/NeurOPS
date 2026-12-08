@@ -1,0 +1,21 @@
+/* Marketing nuevo (ADR-W443): la cabecera con las 5 entradas y, debajo, la pantalla de hoy sin su navegación. */
+.mkn {
+  min-height: 100%;
+  background: linear-gradient(135deg, var(--ln-page-base, #020617) 0%, var(--ln-page-base, #0A0E3D) 50%, var(--ln-page-base, #05082D) 100%) fixed, var(--ln-page-base, #020617);
+  color: var(--ln-text-out, #e2e8f0);
+}
+.mkn > .dc-shell { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 24px) 0; }
+.mkn-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.mkn-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.mkn-id > svg { width: 32px; height: 32px; flex-shrink: 0; }
+.mkn-id h1 { margin: 0; }
+.mkn-pestanas { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 16px; }
+.mkn-lm { max-width: 520px; display: grid; gap: 10px; justify-items: start; margin-top: 24px; }
+
+/* La pantalla de adentro: su título y sus pestañas los pone esta cabecera. */
+.mkn-incrustado > .mk-espacio > .dc-shell > .mk-wrap > .tope > .tope-id,
+.mkn-incrustado > .mk-espacio > .dc-shell > .mk-wrap > .barra,
+.mkn-incrustado > .ws-espacio .ws-cab-id,
+.mkn-incrustado > .ws-espacio .ws-cab-tabs { display: none; }
+.mkn-incrustado > .mk-espacio > .dc-shell > .mk-wrap > .tope { justify-content: flex-end; }
+.mkn-incrustado > .mk-espacio > .dc-shell > .mk-wrap { padding-top: 12px; }

@@ -101,7 +101,9 @@ const useDockNavigation = () => {
                 { id: 'todos', icon: Layers, label: 'Todos', path: '/admin/todos' },
                 { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' },
                 { id: 'marketing', icon: Activity, label: 'Setting', path: '/admin/marketing' },
-                { id: 'otras', icon: MoreHorizontal, label: 'Otras', path: '/admin/otras' }
+                { id: 'otras', icon: MoreHorizontal, label: 'Otras', path: '/admin/otras' },
+                // Marketing nuevo (ADR-W443): las 5 entradas de la propuesta, a prueba junto a las de hoy.
+                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing (nuevo)', path: '/marketing' }
             ];
         } else if (user?.role === 'hiring' || user?.role === 'hiring_closers') {
             // Rol de una sola pantalla: el panel de contratación para el puesto

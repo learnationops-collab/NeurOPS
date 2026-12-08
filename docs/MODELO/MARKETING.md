@@ -164,3 +164,7 @@ No cuenta nada nuevo: reordena `anuncios_service.tablero` y `fuentes_service` (a
 - **Del lead a la agenda:** de cada persona que agendó por Setting en el período (base alta), los días desde su entrada más reciente por una palabra clave (antes del día del alta) hasta el alta. Mediana, cuántos dentro de 7 días (la ventana de Instagram) y tramos. No cuenta a quien no tiene entrada registrada.
 
 En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formulario, closer) existen pero arrancan ocultas (`NUEVAS_V3`, vista de columnas v3), con la vista hecha «Calidad del lead».
+
+## Marketing nuevo (ADR-W443)
+
+`/marketing` ordena las pantallas de Marketing en 5 entradas (Resumen, Setting, Workshop, Leads, Learnation Marketing). El mapa lugar → pantalla y pestaña está en `pages/admin/marketing/nuevo/entradas.js`; la URL lleva `e`, `p` y `v` (entrada, pestaña, vista), más lo que lee la pantalla de destino (`tab` o `vista`) y el período compartido. Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras`.
