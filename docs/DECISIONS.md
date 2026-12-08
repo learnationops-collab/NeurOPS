@@ -3801,7 +3801,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** la demora a la agenda y el embudo desde los mensajes de Meta salen de esta vista. Los mensajes quedan como dato de control.
 - **Consecuencias:** hace falta guardar las referencias (una tabla de configuración) y el promedio histórico por cifra, y contar las ventas por cohorte de entrada de cada keyword.
 
-## ADR-W442: quien mira las Comparativas se ve en su ranking aunque no cuente para el equipo
+## ADR-W445: quien mira las Comparativas se ve en su ranking aunque no cuente para el equipo
 
 - **Fecha:** 08/12/2026 · **Subsistema:** Analizar › Comparativas (`ComercialService.miembros_comparativas`, `comercial_analitica.comparativas`, `api/comercial.py` `/comparativas`) · **Estado:** implementada
 - **Contexto:** Mario cierra con su cuenta (operador con rol closer y dirección) y no aparecía en el ranking: lo sacan la lista de excluidos de las Comparativas (Kerwin, 02/11/2026) y la regla de que admin u operador no se ve (`es_visible_a_direccion`). Quiere compararse con el equipo.
