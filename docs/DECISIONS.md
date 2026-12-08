@@ -3656,3 +3656,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** en Revisar, segmento y país se eligen en «Filtros» (País se suma como condición a Ventas y a las agendas del setter); las píldoras solo aparecen si vienen puestas desde Analizar, para poder sacarlas. «Vista» se va: «Una fila por lead / llamada» pasa al menú Agrupar y la lista es siempre lista. Pestañas de tabla, Filtros, Agrupar, Ordenar y período quedan en una sola fila; en el espacio del closer esa fila sube al header (`#ws-barra`, por portal) y el buscador queda en la lupa, que se abre al tocarla.
 - **Qué se pierde:** la vista en tarjetas de Revisar y las píldoras de segmento y país a un toque.
 - **Consecuencias:** aplica a todos los que usan Revisar; fuera del espacio del closer la fila única va sobre la lista. `MenuVista.jsx` se borra.
+
+## ADR-W427 · Mi cartera: header alineado, agrupar por más cosas y sin números
+- **Fecha:** 2026-12-08 · **Subsistema:** `Revisar.jsx`, `tablasDef.js`, `agruparFechas.js` (nuevo), `index.css`, `filtroCompleto.css`. Sigue a ADR-W426.
+- **Contexto:** Mario (08/12): el logo y el «+» del header no caían en los bordes de la tabla; el «i» se veía raro; Agrupar ofrecía pocas dimensiones; la tira de números de Mi cartera repetía lo que ya está en Mis datos.
+- **Decisión:** en Mi cartera el header usa los mismos márgenes y la misma caja de 1320 px que la lista, y el «i» toma la forma de la lupa. Agendas y Ventas se agrupan además por segmento del lead, país (y origen en Agendas) y por fecha: día, cada 3 días, semana (de lunes) y mes, bajo su propio rótulo en el menú. En Mi cartera no se muestra la tira de totales.
+- **Qué se pierde:** los números arriba de la lista de Mi cartera (siguen en Mis datos y en el Revisar de la dirección).
+- **Consecuencias:** aplica a todos los closers; las agrupaciones nuevas también a la dirección, setters y operaciones.

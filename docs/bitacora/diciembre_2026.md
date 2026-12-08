@@ -610,3 +610,6 @@
 
 ### 08/12/2026 · Mi cartera en una sola barra (ADR-W426)
 - Segmento y país pasan a «Filtros»; «Por lead / por llamada» pasa a Agrupar y se va el menú de vista. Pestañas, filtros, orden y período en una fila, que en el espacio del closer vive en el header con el buscador en la lupa.
+
+### 08/12/2026 · Mi cartera alineada y con más agrupaciones (ADR-W427)
+- Header con los mismos bordes que la tabla; agrupar por segmento, país, origen y por día, 3 días, semana o mes; sin la tira de números en Mi cartera.
