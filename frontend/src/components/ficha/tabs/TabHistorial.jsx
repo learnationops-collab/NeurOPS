@@ -1,22 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { diaLegible, fechaLegible as fecha, instanteLegible, SeccionColapsable } from '../piezas';
-import { datetimeLocalToUtcIso } from '../../../utils/datetime';
-import { mensajeDeError } from '../fichaApi';
+import { fechaLegible as fecha, SeccionColapsable } from '../piezas';
 import PlanCuotasForm from '../acciones/PlanCuotasForm';
 import { CampoPrograma, CampoTotal } from '../acciones/CamposCobro';
 import BorrarConConfirmacion from '../historial/BorrarConConfirmacion';
-import MotivoDelFallo from '../historial/MotivoDelFallo';
-import FilaAgenda from '../historial/FilaAgenda';
-import ObjecionDeAgenda from '../historial/ObjecionDeAgenda';
-import MotivoDeEstado from '../historial/MotivoDeEstado';
-import { pideMotivo } from '../../../utils/motivoEstado';
-import FilaSeguimiento, { estadoDeSeguimiento } from '../historial/FilaSeguimiento';
-import AgendarSeguimiento from '../historial/AgendarSeguimiento';
+import Recorrido from '../historial/Recorrido';
 import FilaPago from '../historial/FilaPago';
 import AgregarPago from '../historial/AgregarPago';
-
-const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum',
-    'segunda:presentacion': '2ª de presentación', 'segunda:seguimiento': '2ª de seguimiento' };
 
 const plata = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
 
@@ -104,195 +93,6 @@ const ResumenCobro = ({ cobro, programas, puedeEditar, onAccion }) => {
  * con la misma aritmética (`planCuotas.js`) y la misma acción de guardado, y se monta también en
  * la sub-vista «Armar plan de cuotas» de Acciones.
  */
-const hoyMasUnDia = () => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setMinutes(0, 0, 0);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T10:00`;
-};
-
-/** Un desplegable chico de estado, con el vocabulario que manda el backend. */
-// El tooltip del desplegable es la `ayuda` del estado elegido, si la tiene (ver `Chip`).
-const SelectorEstado = ({ etiqueta, valor, opciones, disabled, onCambiar }) => (
-    <span className="ln-field" style={{ height: 34, minWidth: 0 }}>
-        <select value={valor || ''} disabled={disabled} aria-label={etiqueta}
-            title={opciones.find(o => o.key === valor)?.ayuda}
-            onChange={(e) => onCambiar(e.target.value)}>
-            {opciones.map(o => (
-                // Los no editables se muestran pero no se eligen: «Venta» no es un estado que se
-                // fije a mano —es que exista una venta cruzada— y ponerlo acá marcaría una venta
-                // que la contabilidad no tiene. Mismo criterio que el libro de registros.
-                <option key={o.key} value={o.key} disabled={o.editable === false}
-                    title={o.ayuda}>{o.label}</option>
-            ))}
-        </select>
-    </span>
-);
-
-/**
- * La sección «Agendas»: todas las llamadas del cliente, con su estado corregible en la fila, un
- * lápiz para corregir la fecha, la fuente y el closer (`FilaAgenda`), y un formulario para agendar
- * otra.
- *
- * Se corrige acá y no saltando al reporte de la llamada porque son dos cosas distintas: reportar
- * es contar cómo fue la llamada, y esto es arreglar un dato que quedó mal cargado en CUALQUIERA
- * de las agendas del cliente — incluida la de hace tres meses, que es justamente la que ninguna
- * otra pantalla deja tocar.
- */
-const Agendas = ({ agendas, vocabulario, closerId, puedeEditar, puedeReasignar, puedeBorrar, onAccion }) => {
-    const [agregando, setAgregando] = useState(false);
-    const [cuando, setCuando] = useState(hoyMasUnDia);
-    const [ocupada, setOcupada] = useState(null);
-    // El estado que espera su motivo: «Reagendado», «No Show» y «Cancelado» no se corrigen sin él.
-    const [pendiente, setPendiente] = useState(null);
-
-    const preCall = vocabulario?.pre_call || [];
-    // En la fila de una llamada, «2da llamada» se leía como que ESA era la segunda (Mario, 08/12/2026):
-    // el resultado dice lo que pasó.
-    const postCall = (vocabulario?.post_call || [])
-        .map(o => (o.key === 'segunda_llamada' ? { ...o, label: 'Agendó 2ª llamada' } : o));
-
-    const corregir = async (agendaId, campo, valor) => {
-        setOcupada(`${agendaId}:${campo}`);
-        try {
-            // El tercer argumento apunta la acción a ESTA agenda, no a la que abrió la ficha.
-            await onAccion?.('estado_agenda', { campo, valor }, agendaId);
-        } catch {
-            // El aviso del cascarón ya lo dice; la fila vuelve a su valor al recargar la ficha.
-        } finally {
-            setOcupada(null);
-        }
-    };
-
-    const elegirEstado = (a, campo, valor, opciones) => {
-        if (!pideMotivo(valor)) { corregir(a.id, campo, valor); return; }
-        setPendiente({ agendaId: a.id, campo, valor, etiqueta: opciones.find((o) => o.key === valor)?.label || valor });
-    };
-
-    const agendar = async () => {
-        setOcupada('nueva');
-        try {
-            // El `datetime-local` da la hora LOCAL sin zona y el backend la guarda como UTC: sin
-            // convertirla, una llamada a las 10:00 de La Paz quedaba a las 06:00 para el mazo.
-            await onAccion?.('crear_agenda', {
-                fecha: datetimeLocalToUtcIso(cuando), closer_id: closerId || null,
-            });
-            setAgregando(false);
-        } catch {
-            // Se queda abierto: el error más común es que ese closer ya tiene esa hora ocupada.
-        } finally {
-            setOcupada(null);
-        }
-    };
-
-    return (
-        <>
-            {/* La fila y su editor de fecha, fuente y closer viven en `FilaAgenda`; los dos
-                desplegables de estado se le pasan de hijos y se quedan como estaban. */}
-            {agendas.length ? agendas.map((a) => (
-                <FilaAgenda key={a.id} agenda={a} fuentes={vocabulario?.fuentes || []} llamada={(a.tipo_llamada === 'segunda' && LLAMADA[`segunda:${a.segunda_de}`]) || LLAMADA[a.tipo_llamada]}
-                    closers={vocabulario?.closers || []}
-                    puedeEditar={puedeEditar} puedeReasignar={puedeReasignar}
-                    // El tercer argumento apunta la acción a ESTA agenda, no a la que abrió la ficha.
-                    onEditar={(cambios) => onAccion?.('editar_agenda', cambios, a.id)}
-                    puedeBorrar={puedeBorrar} unica={agendas.length === 1}
-                    onBorrar={() => onAccion?.('eliminar_agenda', {}, a.id)}
-                    // La objeción de una llamada que no cerró: se agrega o se reemplaza acá, con el
-                    // mismo permiso que corregir la agenda (es la ruta de reportar).
-                    pie={(
-                        <>
-                            {pendiente?.agendaId === a.id && (
-                                <MotivoDeEstado estado={pendiente.valor} etiqueta={pendiente.etiqueta}
-                                    onCancelar={() => setPendiente(null)}
-                                    onConfirmar={async (motivo) => {
-                                        await onAccion?.('estado_agenda',
-                                            { campo: pendiente.campo, valor: pendiente.valor, motivo }, a.id);
-                                        setPendiente(null);
-                                    }} />
-                            )}
-                            <ObjecionDeAgenda agenda={a} puedeEditar={puedeEditar}
-                                onGuardar={(texto) => onAccion?.('guardar_objecion', { texto }, a.id)} />
-                        </>
-                    )}>
-                    {puedeEditar ? (
-                        <>
-                            {/* Una llamada cancelada no se confirmó ni dejó de confirmarse: el pre call ahí es ruido. */}
-                            {a.post_call !== 'cancelo' && (
-                                <SelectorEstado etiqueta={`Pre call de la agenda del ${instanteLegible(a.fecha)}`}
-                                    valor={a.pre_call} opciones={preCall}
-                                    disabled={ocupada === `${a.id}:pre_call`}
-                                    onCambiar={(v) => elegirEstado(a, 'pre_call', v, preCall)} />
-                            )}
-                            <SelectorEstado etiqueta={`Post call de la agenda del ${instanteLegible(a.fecha)}`}
-                                valor={a.post_call} opciones={postCall}
-                                disabled={ocupada === `${a.id}:post_call`}
-                                onCambiar={(v) => elegirEstado(a, 'post_call', v, postCall)} />
-                        </>
-                    ) : a.chip && <Chip label={a.chip.label} tono={a.chip.tone} ayuda={a.chip.ayuda} />}
-                </FilaAgenda>
-            )) : <Vacio texto="Este lead todavía no tiene ninguna agenda." />}
-
-            {puedeEditar && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--s3)',
-                    alignItems: 'center', paddingTop: 'var(--s3)', flexWrap: 'wrap' }}>
-                    {agregando ? (
-                        <>
-                            <span className="ln-field" style={{ height: 34 }}>
-                                <input type="datetime-local" value={cuando} aria-label="Fecha y hora de la llamada"
-                                    onChange={(e) => setCuando(e.target.value)} />
-                            </span>
-                            <button type="button" className="btn btn--linea btn--sm"
-                                disabled={ocupada === 'nueva'} onClick={() => setAgregando(false)}>
-                                Cancelar
-                            </button>
-                            <button type="button" className="btn btn--sm"
-                                disabled={ocupada === 'nueva' || !cuando} onClick={agendar}>
-                                Agendar
-                            </button>
-                        </>
-                    ) : (
-                        <button type="button" className="btn btn--linea btn--sm" onClick={() => setAgregando(true)}>
-                            Agendar otra llamada
-                        </button>
-                    )}
-                </div>
-            )}
-        </>
-    );
-};
-
-/**
- * La sección «Seguimientos»: el seguimiento de cada agenda del cliente, con su estado corregible
- * en la fila y un lápiz para el día, el tipo y la nota (`FilaSeguimiento`), y al pie un
- * formulario para agendar otro (`AgendarSeguimiento`).
- *
- * Un seguimiento vive en su agenda —uno por agenda—, así que cada pedido viaja con el id de ESA
- * agenda y no con el de la que abrió la ficha. Cuando el cliente tiene más de una agenda, la fila
- * dice de cuál es y el formulario pregunta sobre cuál.
- */
-const Seguimientos = ({ seguimientos, agendas, vocabulario, puedeEditar, onAccion }) => {
-    const tipos = vocabulario?.tipos_seguimiento || [];
-    return (
-        <>
-            {seguimientos.length
-                ? seguimientos.map((s, i) => (
-                    <FilaSeguimiento key={s.agenda_id ?? `${s.fecha}-${i}`} seguimiento={s} tipos={tipos}
-                        mostrarAgenda={agendas.length > 1}
-                        // Sin el id de su agenda no hay a dónde mandar la corrección (datos viejos).
-                        puedeEditar={puedeEditar && s.agenda_id != null}
-                        onCorregir={(cambios) => onAccion?.('corregir_seguimiento', cambios, s.agenda_id)}
-                        onBorrar={() => onAccion?.('borrar_seguimiento', {}, s.agenda_id)} />
-                ))
-                : <Vacio texto="No se registró ningún seguimiento." />}
-            {puedeEditar && (
-                <AgendarSeguimiento agendas={agendas} seguimientos={seguimientos} tipos={tipos}
-                    closers={vocabulario?.closers || []}
-                    onAgendar={(datos, agendaId) => onAccion?.('agendar_seguimiento', datos, agendaId)} />
-            )}
-        </>
-    );
-};
-
 /**
  * La sección «Pagos»: los pagos del cliente, cada uno corregible y borrable en la fila
  * (`FilaPago`), y al pie un formulario para agregar uno que quedó sin registrar (`AgregarPago`).
@@ -328,22 +128,6 @@ const Pagos = ({ pagos, ventas = [], programaDelCliente, vocabulario, puedeEdita
             )}
         </>
     );
-};
-
-/** «2 seguimientos · 1 atrasado · próximo 9 oct 2026»: lo que importa, sin abrir la sección. */
-const resumenDeSeguimientos = (seguimientos) => {
-    if (!seguimientos.length) return 'Sin seguimientos';
-    const estados = seguimientos.map(s => ({ s, estado: estadoDeSeguimiento(s) }));
-    const atrasados = estados.filter(e => e.estado.clave === 'atrasado').length;
-    const proximo = estados
-        .filter(e => e.estado.clave === 'pendiente' && e.s.fecha)
-        .map(e => String(e.s.fecha).slice(0, 10))
-        .sort()[0];
-    return [
-        `${seguimientos.length} ${seguimientos.length === 1 ? 'seguimiento' : 'seguimientos'}`,
-        atrasados ? `${atrasados} ${atrasados === 1 ? 'atrasado' : 'atrasados'}` : null,
-        proximo ? `próximo ${diaLegible(proximo)}` : null,
-    ].filter(Boolean).join(' · ');
 };
 
 /**
@@ -461,7 +245,9 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
     const comoViene = (ficha?.vocabulario?.como_viene || [])
         .flatMap(g => g.opciones || [])
         .find(o => o.clave === claveComoViene);
-    const etapaLabel = etapas.find(e => e.clave === conf.etapa)?.label;
+    // «Confirmado · viene con dudas»: va en la parada de la llamada que abrió la ficha.
+    const etapa = [etapas.find(e => e.clave === conf.etapa)?.label,
+        claveComoViene && claveComoViene !== 'pendiente' ? comoViene?.label : null].filter(Boolean).join(', ');
 
     const cuenta = (estado) => cuotas.filter(c => (c.estado || '').toLowerCase() === estado).length;
     const resumenCuotas = !cuotas.length
@@ -473,7 +259,6 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
         ].filter(Boolean).join(' · ');
 
     const totalPagado = pagos.reduce((x, p) => x + (Number(p.monto) || 0), 0);
-    const sinObjecion = agendas.filter(a => a.admite_objecion && !a.objecion).length;
 
     // La banda del cobro es de un cliente: un lead que todavía no compró no tiene nada que poner
     // ahí y la franja quedaría en cuatro guiones.
@@ -487,33 +272,11 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                     puedeEditar={puedeCobrar} onAccion={onAccion} />
             )}
 
-            <SeccionColapsable titulo="Confirmación"
-                resumen={[etapaLabel || 'Sin contactar', claveComoViene && claveComoViene !== 'pendiente' ? comoViene?.label : null]
-                    .filter(Boolean).join(' · ')}>
-                {etapas.length ? etapas.map((e, i) => {
-                    const idx = Math.max(0, etapas.findIndex(x => x.clave === conf.etapa));
-                    const chip = conf.cerrada || i < idx
-                        ? { label: 'Hecho', tone: 'success' }
-                        : i === idx ? { label: 'Actual', tone: 'info' } : { label: 'Pendiente', tone: 'idle' };
-                    return <Fila key={e.clave} a="" b={e.label} chip={chip} />;
-                }) : <Vacio texto="Sin etapas registradas." />}
-            </SeccionColapsable>
-
-            <SeccionColapsable titulo="Agendas"
-                resumen={agendas.length
-                    ? `${agendas.length} ${agendas.length === 1 ? 'llamada' : 'llamadas'}`
-                        + (agendas[0]?.fecha
-                            ? ` · ${new Date(agendas[0].fecha) > new Date() ? 'próxima' : 'última'} ${instanteLegible(agendas[0].fecha)}`
-                            : '')
-                        // Las llamadas que no cerraron y no dicen por qué se ven sin abrir nada.
-                        + (puedeReportar && sinObjecion
-                            ? ` · ${sinObjecion} sin objeción` : '')
-                    : 'Sin agendas'}>
-                <Agendas agendas={agendas} vocabulario={ficha?.vocabulario}
-                    closerId={ficha?.identidad?.closer?.id}
-                    puedeEditar={puedeReportar} puedeReasignar={puedeReasignar}
-                    puedeBorrar={puedeBorrar} onAccion={onAccion} />
-            </SeccionColapsable>
+            <Recorrido agendas={agendas} seguimientos={seguimientos} confirmacion={conf}
+                etapa={etapa} citaAbierta={ficha?.identidad?.appointment_id}
+                vocabulario={ficha?.vocabulario} closerId={ficha?.identidad?.closer?.id}
+                puedeEditar={puedeReportar} puedeReasignar={puedeReasignar}
+                puedeBorrar={puedeBorrar} onAccion={onAccion} />
 
             {/* El historial solo muestra lo que pasó (Mario, 08/12/2026): sin plan, sin pagos y sin
                 cobro no hay sección; a un cliente se le ve aunque esté vacía, para cargarle el plan. */}
@@ -523,13 +286,6 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                         puedeEditar={puedeCobrar} />
                 </SeccionColapsable>
             )}
-
-            <SeccionColapsable titulo="Seguimientos" resumen={resumenDeSeguimientos(seguimientos)}>
-                {/* Mismo permiso que corregir una agenda: es la misma ruta de reportar. */}
-                <Seguimientos seguimientos={seguimientos} agendas={agendas}
-                    vocabulario={ficha?.vocabulario} puedeEditar={puedeReportar}
-                    onAccion={onAccion} />
-            </SeccionColapsable>
 
             {(esCliente || seccionAbierta === 'pagos') && <div ref={pagosRef}>
                 <SeccionColapsable titulo="Pagos" abiertaPorDefecto={seccionAbierta === 'pagos'}

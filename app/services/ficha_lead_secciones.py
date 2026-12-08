@@ -68,6 +68,25 @@ def _chip_de_agenda(label, tono, estado):
     return chip
 
 
+def _con_motivo(agendas):
+    """Suma `motivo` ({texto, quien, cuando, auto, nueva_cita, falta}) a las llamadas en no show, cancelación
+    o reagenda: el mismo dato de la columna «Motivo» de Revisar (`comercial_agendas._con_motivo`)."""
+    from app.services import motivos_agenda
+    from app.services.cancelaciones_google import es_automatica
+
+    claves = {'no_show': 'no_show', 'reagendo': 'reagendado', 'cancelo': 'cancelado'}
+    pedidas = []
+    for f in agendas:
+        clave = claves.get(f['post_call']) or ('cancelado' if f['pre_call'] == 'cancelo' else None)
+        if clave:
+            pedidas.append((f['id'], clave, f['person_uuid']))
+    motivos = motivos_agenda.de_agendas(pedidas)
+    for f in agendas:
+        m = motivos.get(f['id'])
+        if m:
+            f['motivo'] = {**m, 'falta': True} if es_automatica(m.get('texto')) else m
+
+
 def tiene_seguimiento(appt):
     """Si esta agenda tiene un seguimiento registrado.
 
@@ -93,7 +112,7 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
     """
     from app.services import objeciones_service
     from app.services.closer_followup_service import CloserFollowUpService
-    from app.services.comercial_service import post_call_de, pre_call_de
+    from app.services.comercial_service import ASISTIO, post_call_de, pre_call_de
     from app.agendas_v2.manual import tipo_de_llamada
 
     objeciones = objeciones_service.objeciones_por_agenda([a.id for a in appts])
@@ -137,6 +156,9 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
                         'admite_objecion': objeciones_service.admite_objecion(a, estado, cerro),
                         # 'primera', 'segunda' o 'momentum': la fila dice qué llamada fue (08/12/2026).
                         'tipo_llamada': tipo_de_llamada(a),
+                        # El recorrido del historial (ADR-W425): si se presentó y si se le presentó la oferta.
+                        'asistio': post_call_de(estado, False) in ASISTIO,
+                        'presento': a.offer_presented,
                         'person_uuid': a.person_uuid, 'client_id': a.client_id})
         if tiene_seguimiento(a):
             seguimientos.append({
@@ -174,6 +196,7 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
     # 2ª de presentación o de seguimiento (ADR-W420).
     from app.services import segunda_llamada
     segunda_llamada.marcar(agendas)
+    _con_motivo(agendas)
     return {'agendas': agendas, 'seguimientos': seguimientos, 'eventos': eventos}
 
 
