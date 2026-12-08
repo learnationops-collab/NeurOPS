@@ -649,3 +649,6 @@
 ### 08/12/2026 · Tiles del closer alineados, con franja integrada (ADR-W437)
 - El pie de los cuatro tiles es una franja de celdas con ícono, rótulo corto y número; sin «5 de 7 llamadas» ni «0 de 4 personas». Todo queda a la misma altura.
 - Diagnóstico de Marlon (solo lectura): no registra ninguna 2ª llamada (0 marcadas «2da call» desde noviembre); el cálculo está bien.
+
+### 08/12/2026 · La franja de los tiles, en los paneles del closer (ADR-W438)
+- Cierre (tasa de cierre, origen y llamada), Ticket y CAC de Cash, las partes de Por cobrar, y los estados y la plata de Señas pasan a la franja de celdas con ícono en anillo. Las cuentas escritas quedan en el tooltip.

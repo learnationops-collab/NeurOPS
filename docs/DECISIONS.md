@@ -3734,3 +3734,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el pie de cada tile es una franja con celdas iguales separadas por una línea: ícono en un anillo que se llena con el %, rótulo corto (Primeras, Segundas, Con señas, Ticket, Revenue, Hoy, Posibles) y el número. Una cifra sin base queda en su lugar con «—» y Hoy se muestra aunque sea $0, así cada tile conserva su forma. Show up y Close rate pierden la cuenta escrita y su barra. La cabecera de los cuatro tiles tiene el mismo alto haya o no variación, para que la cifra y la franja queden en línea.
 - **Qué se pierde:** la cuenta «X de Y» a la vista (queda en el tooltip de cada celda y en la lista que abre el ojo).
 - **Consecuencias:** aplica a todos los closers y a la dirección cuando mira el tablero de closers.
+
+## ADR-W438 · La franja de los tiles, también dentro de los paneles del closer
+- **Fecha:** 2026-12-08 · **Subsistema:** Analizar › closers: `MiniGraficos.jsx` (`Fichas`), `CierreComercial.jsx`, `PanelCash.jsx`, `PanelPorCobrar.jsx`, `PanelSenas.jsx`, `tableroCloser.css`. Sigue a ADR-W437.
+- **Contexto:** Mario (08/12) aprobó la franja de los tiles («por fin encontramos un sistema») y pidió llevarla a los bloques de datos que se veían raros: las tasas de cierre con puntos, Ticket/CAC de Cash, las partes de Por cobrar y el recorrido Cobrado → Desbloqueado de Señas.
+- **Decisión:** todos esos bloques usan `Fichas`, la misma franja de celdas con ícono en anillo, rótulo corto y número.
+  - Cierre: tres franjas apiladas (tasa de cierre, origen y llamada). Cada anillo es azul hasta la tasa de ventas y sigue en rosa con la de señas (`pct2`), y al lado del número va la tasa con señas. Se fue la cuenta «4 de 4» de la oferta.
+  - Cash: Ticket y CAC en una franja, con el cambio contra el período anterior al lado (`extra`).
+  - Por cobrar y los estados de Señas: una grilla de 2×2 (`cols`); el anillo es la parte de cada una en el total.
+  - El recorrido de Señas es una franja de tres celdas: Cobrado, Ticket y Desbloqueado.
+  - En celular, la franja va de a dos y, si la cantidad es impar, la última celda ocupa todo el ancho.
+- **Qué se pierde:** las cuentas escritas («0 ventas», «$276 en ads · 0 clientes», los clientes de las señas) y el chip de cambio de cada tasa de cierre. Todo eso queda en el `title` de cada celda. Ya no hay un punto por persona (`Puntos`) ni la flecha entre lo cobrado y lo desbloqueado.
+- **Consecuencias:** el tablero habla un solo idioma visual en tiles y paneles. Una cifra nueva se suma como un ítem más de una franja.

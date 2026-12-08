@@ -1,18 +1,19 @@
-import { ArrowRight } from 'lucide-react';
-import { fmt, Tip } from './Shared';
+import { CheckCircle2, Clock, Coins, PieChart, Ticket, Unlock, XCircle } from 'lucide-react';
+import { fmt } from './Shared';
 import { abrir } from '../../../components/dashboard/MetricaClicable';
 import { DESTINOS_CLOSER as D } from './destinos';
 import { Panel, PanelCab, Vacio, v } from './PiezasAnalizar';
+import { Fichas } from './MiniGraficos';
 
 /**
  * Señas (ADR-W432): en qué terminó cada seña del período, como un punto por seña; la conversión en un anillo, y la
- * plata como un recorrido: lo cobrado en señas → lo que desbloquearon las ventas que arrancaron con una.
+ * plata en una franja: lo cobrado en señas, su ticket y lo que desbloquearon las ventas que arrancaron con una (ADR-W438).
  */
 const ESTADOS = [
-    { key: 'completo', label: 'Pago completo', tone: 'cat-1', destino: 'senas_completo' },
-    { key: 'parcial', label: 'Pago parcial', tone: 'cat-2', destino: 'senas_parcial' },
-    { key: 'espera', label: 'En espera', tone: 'cat-3', destino: 'senas_espera' },
-    { key: 'caida', label: 'Caída', tone: 'cat-4', destino: 'senas_caida' },
+    { key: 'completo', label: 'Pago completo', tone: 'cat-1', destino: 'senas_completo', Icono: CheckCircle2 },
+    { key: 'parcial', label: 'Pago parcial', tone: 'cat-2', destino: 'senas_parcial', Icono: PieChart },
+    { key: 'espera', label: 'En espera', tone: 'cat-3', destino: 'senas_espera', Icono: Clock },
+    { key: 'caida', label: 'Caída', tone: 'cat-4', destino: 'senas_caida', Icono: XCircle },
 ];
 
 const Anillo = ({ pct }) => {
@@ -27,18 +28,6 @@ const Anillo = ({ pct }) => {
                     style={{ '--largo': largo, strokeDashoffset: largo * (1 - Math.min(pct, 100) / 100) }} />
             )}
         </svg>
-    );
-};
-
-/** Un monto que abre su lista. */
-const Monto = ({ label, valor, ayuda, destino, irA, chico }) => {
-    const ir = abrir(irA, destino);
-    const Tag = ir ? 'button' : 'div';
-    return (
-        <Tag className={`sn-monto${ir ? ' tc-ir' : ''}`} {...(ir ? { type: 'button', onClick: ir, 'aria-label': `${label}: ${valor}. Ver la lista` } : {})}>
-            <span className="tc-rot">{label}<Tip titulo={label} texto={ayuda} /></span>
-            <b className={chico ? 'sn-monto-n sn-monto-n--chico' : 'sn-monto-n'}>{valor}</b>
-        </Tag>
     );
 };
 
@@ -73,33 +62,24 @@ const PanelSenas = ({ senas, irA }) => {
                             <div className="tc-pc-barra" aria-hidden="true">
                                 {ESTADOS.map(e => senas[e.key] > 0 && <span key={e.key} style={{ flex: senas[e.key], background: v(e.tone) }} />)}
                             </div>
-                            {ESTADOS.map((e) => {
+                            {/* Un estado por celda (ADR-W438): el anillo es su parte de las señas. */}
+                            <Fichas className="mg-tira--panel" cols={2} items={ESTADOS.map((e) => {
                                 const n = senas[e.key] || 0;
-                                const ir = n ? abrir(irA, D[e.destino]) : undefined;
-                                const Tag = ir ? 'button' : 'div';
-                                return (
-                                    <Tag key={e.key} className={`tc-pc-parte${ir ? ' tc-ir' : ''}`} style={{ '--c': v(e.tone), opacity: n ? 1 : 0.45 }}
-                                        {...(ir ? { type: 'button', onClick: ir, 'aria-label': `${e.label}: ${n}. Ver la lista` } : {})}>
-                                        <i aria-hidden="true" />
-                                        <span className="tc-pc-parte-nom">{e.label}</span>
-                                        <b>{n}</b>
-                                        <small>{Math.round((n / total) * 100)}%</small>
-                                    </Tag>
-                                );
-                            })}
+                                const pct = Math.round((n / total) * 100);
+                                return { clave: e.key, Icono: e.Icono, rot: e.label, color: v(e.tone), base: n || 0, valor: n, pct,
+                                    titulo: `${e.label}: ${fmt.plural(n, 'seña', 'señas')}, ${pct}% del total.`, onClick: n ? abrir(irA, D[e.destino]) : undefined };
+                            })} />
                         </div>
                     </div>
-                    <div className="sn-flujo">
-                        <div className="sn-flujo-par">
-                            <Monto label="Cobrado" valor={fmt.money(senas.cobrado)} destino={D.senas_cobrado} irA={irA}
-                                ayuda="Cobrado en señas, neto. Ya está dentro del cash collected." />
-                            <Monto label="Ticket" valor={fmt.money(senas.ticket)} destino={D.senas_ticket} irA={irA} chico
-                                ayuda="Monto promedio de cada seña." />
-                        </div>
-                        <ArrowRight size={18} className="sn-flecha" aria-hidden="true" />
-                        <Monto label="Desbloqueado" valor={fmt.money(senas.desbloqueado)} destino={D.senas_desbloqueado} irA={irA}
-                            ayuda="Cash neto de las ventas que arrancaron con una seña." />
-                    </div>
+                    {/* La plata en la franja de los tiles (ADR-W438): lo cobrado en señas, su ticket y lo que desbloquearon. */}
+                    <Fichas className="mg-tira--panel" items={[
+                        { clave: 'cobrado', Icono: Coins, rot: 'Cobrado', color: v('brand-secondary'), valor: fmt.money(senas.cobrado),
+                            titulo: 'Cobrado en señas, neto. Ya está dentro del cash collected.', onClick: abrir(irA, D.senas_cobrado) },
+                        { clave: 'ticket', Icono: Ticket, rot: 'Ticket', color: v('brand-secondary-light'), valor: fmt.money(senas.ticket),
+                            titulo: 'Monto promedio de cada seña.', onClick: abrir(irA, D.senas_ticket) },
+                        { clave: 'desbloqueado', Icono: Unlock, rot: 'Desbloqueado', color: v('success'), valor: fmt.money(senas.desbloqueado),
+                            titulo: 'Cash neto de las ventas que arrancaron con una seña.', onClick: abrir(irA, D.senas_desbloqueado) },
+                    ]} />
                 </div>
             )}
         </Panel>

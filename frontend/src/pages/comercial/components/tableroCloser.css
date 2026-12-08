@@ -124,29 +124,13 @@
 .dc-shell button.tc-ci-kpi:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
 .dc-shell .tc-ci-kpi > span { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }
 .dc-shell .tc-ci-kpi b { font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--c); font-variant-numeric: tabular-nums; }
-.dc-shell .tc-ci-oferta { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; align-items: center; gap: 12px; }
+.dc-shell .tc-ci-oferta { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 12px; }
 .dc-shell .tc-ci-oferta b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dc-shell .tc-ci-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-.dc-shell .tc-ci-anillos { display: grid; grid-template-columns: repeat(3, 108px); gap: 8px; align-items: start; }
-.dc-shell .tc-ci-anillo { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.dc-shell .tc-ci-anillo-caja { position: relative; width: 84px; height: 84px; }
-.dc-shell .tc-ci-anillo-caja svg { width: 100%; height: 100%; display: block; }
+.dc-shell .tc-ci-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
 .dc-shell .tc-ci-arco { animation: tcArco .9s both cubic-bezier(.2, .8, .2, 1); }
 @keyframes tcArco { from { stroke-dashoffset: var(--largo); } }
-.dc-shell .tc-ci-anillo-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1.1; }
-.dc-shell .tc-ci-anillo-c b { font-size: 15px; font-weight: 900; color: var(--ci-v); font-variant-numeric: tabular-nums; }
-.dc-shell .tc-ci-anillo-c small { font-size: 11px; font-weight: 800; color: var(--ci-s); font-variant-numeric: tabular-nums; }
-.dc-shell .tc-ci-anillo-l { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-.dc-shell .tc-ci-anillo-f { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dc-shell .tc-ci-grupos { display: grid; gap: 12px; min-width: 0; }
-.dc-shell .tc-ci-grupo { display: grid; gap: 4px; }
-.dc-shell .tc-ci-linea { display: grid; grid-template-columns: 168px minmax(32px, 1fr) minmax(128px, auto); align-items: center; gap: 10px;
-    width: 100%; padding: 5px 8px; border: 0; background: none; text-align: left; }
-.dc-shell .tc-ci-linea-nom { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.dc-shell .tc-ci-linea-nom small { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.dc-shell .tc-ci-linea-p { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dc-shell .tc-ci-doble { position: relative; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
-.dc-shell .tc-ci-doble > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transform-origin: left; animation: tcCrece .7s .2s both cubic-bezier(.2, .8, .2, 1); }
+.dc-shell .tc-ci-grupo { display: grid; gap: 8px; min-width: 0; }
 .dc-shell .tc-ci-ley { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .tc-ci-ley i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .dc-shell .tc-icono { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-subtle);
@@ -157,11 +141,7 @@
     color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
 .dc-shell .tc-aviso button { margin-left: auto; border: 0; background: none; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) {
-    .dc-shell .tc-ci-cuerpo { grid-template-columns: minmax(0, 1fr); }
-    .dc-shell .tc-ci-linea { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
-    .dc-shell .tc-ci-doble { grid-column: 1 / -1; order: 3; }
     .dc-shell .tc-ci-kpi { padding: 10px; }
-    .dc-shell .tc-ci-anillos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- Cash ---------- */
@@ -176,9 +156,6 @@
 .dc-shell .tc-dias > i[data-cero] { background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
 .dc-shell .tc-dias > i:hover { filter: brightness(1.3); }
 @keyframes tcSubeBarra { from { transform: scaleY(0); } }
-.dc-shell .tc-proms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
-.dc-shell .tc-prom { display: grid; gap: 3px; justify-items: start; padding: 6px 8px; margin: -6px -8px; border: 0; background: none; text-align: left; min-width: 0; }
-.dc-shell .tc-prom-n { font-size: 20px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Por qué compran y por qué no ---------- */
 .dc-shell .tc-pq { display: grid; grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); gap: 24px; flex: 1; align-items: start; }
@@ -205,12 +182,6 @@
 .dc-shell .tc-pc-barra { display: flex; gap: 2px; height: 14px; border-radius: 999px; overflow: hidden; }
 .dc-shell .tc-pc-barra > button { min-width: 4px; border: 0; padding: 0; background: var(--c); cursor: pointer; transition: flex .7s cubic-bezier(.2, .8, .2, 1), filter .15s; }
 .dc-shell .tc-pc-barra > button:hover { filter: brightness(1.25); }
-.dc-shell .tc-pc-partes { display: grid; gap: 2px; }
-.dc-shell .tc-pc-parte { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 40px; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }
-.dc-shell .tc-pc-parte > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-.dc-shell .tc-pc-parte-nom { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
-.dc-shell .tc-pc-parte b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dc-shell .tc-pc-parte small { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Segmentos y Por país: mismo ritmo que el resto ---------- */
 .dc-shell .vista > #p-segmentos, .dc-shell .vista > #p-paises { padding: 22px 24px; border-radius: 24px; }
@@ -229,7 +200,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .dc-shell .vista .tc > *, .dc-shell .vista .tc-kpis > *, .dc-shell .tc-pista > i, .dc-shell .tc-dona circle.tc-seg, .dc-shell .tc-emb-banda > i,
-    .dc-shell .tc-ci-arco, .dc-shell .tc-ci-doble > i, .dc-shell .tc-dias > i { animation: none; }
+    .dc-shell .tc-ci-arco, .dc-shell .tc-dias > i { animation: none; }
     .dc-shell .tc-emb-banda > i, .dc-shell .tc-pc-barra > button { transition: none; }
 }
 
@@ -244,7 +215,19 @@
     background: color-mix(in srgb, var(--text-on-surface) 4%, transparent); overflow: hidden; }
 .dc-shell .mg-celda { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 10px; border: 0; background: none;
     font: inherit; color: inherit; text-align: left; animation: mgCelda .45s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.15s + var(--i) * 90ms); }
-.dc-shell .mg-celda + .mg-celda { border-left: 1px solid color-mix(in srgb, var(--text-on-surface) 9%, transparent); }
+/* Divisores con sombra hacia arriba y a la izquierda: los de la primera fila y columna los corta la franja, así sirve
+   en una fila o en una grilla de 2×2. */
+.dc-shell .mg-celda { box-shadow: -1px 0 0 color-mix(in srgb, var(--text-on-surface) 9%, transparent), 0 -1px 0 color-mix(in srgb, var(--text-on-surface) 9%, transparent); }
+.dc-shell .mg-celda-val { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+.dc-shell .mg-celda-val > small { font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-shell .mg-anillo-arco--dos { stroke: var(--c2); }
+@media (max-width: 560px) {
+    .dc-shell .mg-tira { grid-template-columns: repeat(var(--nm), minmax(0, 1fr)); }
+    .dc-shell .mg-tira > .mg-celda:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }
+}
+/* Dentro de un panel la franja es un bloque más: celdas un poco más altas. */
+.dc-shell .mg-tira--panel .mg-celda { padding: 10px 12px; }
+.dc-shell .mg-tira--panel .mg-celda b { font-size: 16px; }
 .dc-shell .mg-celda-ico { position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; color: var(--c); }
 .dc-shell .mg-anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .dc-shell .mg-anillo circle { fill: none; stroke-width: 3; }
@@ -272,19 +255,9 @@
 .dc-shell .mg-med-pista { display: block; height: 4px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
 .dc-shell .mg-med-pista > i { display: block; height: 100%; border-radius: 999px; background: var(--c); transform-origin: left; animation: tcCrece .7s .2s both cubic-bezier(.2, .8, .2, 1); }
 .dc-shell .mg-med b { font-weight: 800; color: var(--text-on-surface); text-align: right; }
-.dc-shell .mg-puntos { display: flex; flex-wrap: wrap; gap: 4px; align-content: center; min-height: 10px; }
-.dc-shell .mg-puntos > i { width: 9px; height: 9px; border-radius: 50%; animation: mgPunto .3s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i) * 18ms); }
-.dc-shell .mg-puntos > i[data-vacio] { background: color-mix(in srgb, var(--text-on-surface) 16%, transparent); }
-@keyframes mgPunto { from { opacity: 0; transform: scale(.3); } }
-.dc-shell .mg-barra { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
-.dc-shell .mg-barra > i { height: 100%; }
-@media (prefers-reduced-motion: reduce) { .dc-shell .mg-med-pista > i, .dc-shell .mg-puntos > i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .mg-med-pista > i { animation: none; } }
 
 /* Cierre: una línea por origen o llamada, con un punto por persona. */
-.dc-shell .tc-ci-fila { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }
-.dc-shell .tc-ci-fila > span:first-child { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.dc-shell .tc-ci-fila > b { font-size: 14px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Por qué: la matriz quién decide × puede invertir. */
 .dc-shell .tc-pq-mat { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
@@ -313,31 +286,9 @@
 .dc-shell .sn-conv-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1.1; pointer-events: none; }
 .dc-shell .sn-conv-c b { font-size: 20px; font-weight: 900; color: var(--success); font-variant-numeric: tabular-nums; }
 .dc-shell .sn-conv-c small { font-size: 10px; font-weight: 600; color: var(--text-muted); }
-.dc-shell .sn-estados { display: grid; gap: 2px; min-width: 0; }
-.dc-shell .sn-estados > .mg-puntos, .dc-shell .sn-estados > .mg-barra { margin: 0 8px 6px; }
-.dc-shell .sn-estados > .mg-puntos > i { width: 12px; height: 12px; }
-.dc-shell .sn-flujo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
-    padding-top: 14px; border-top: 1px solid var(--border-subtle); }
-.dc-shell .sn-flujo-par { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.dc-shell .sn-flecha { color: var(--text-muted); animation: snFlecha 1.6s 1s ease-in-out 2; }
-@keyframes snFlecha { 50% { transform: translateX(4px); color: var(--success); } }
-.dc-shell .sn-monto { display: grid; gap: 2px; justify-items: start; padding: 4px 8px; margin: -4px -8px; border: 0; background: none; text-align: left; }
-.dc-shell .sn-monto-n { font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.dc-shell .sn-monto-n--chico { font-size: 15px; font-weight: 800; color: var(--text-muted); }
-@media (prefers-reduced-motion: reduce) { .dc-shell .sn-flecha { animation: none; } }
+.dc-shell .sn-estados { display: grid; gap: 0; min-width: 0; }
 
 .dc-shell .tc-ci-mas { font-size: 10px; font-weight: 800; color: var(--ci-s); white-space: nowrap; font-variant-numeric: tabular-nums; }
-@media (min-width: 721px) { .dc-shell .tc-ci-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.dc-shell .tc-ci-fila .mg-puntos { gap: 3px; }
-.dc-shell .tc-ci-fila .mg-puntos > i { width: 7px; height: 7px; }
-.dc-shell .tc-ci-val { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
-.dc-shell .tc-ci-val > span { display: grid; justify-items: end; line-height: 1.15; }
-@media (max-width: 720px) {
-    .dc-shell .tc-ci-fila { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
-    .dc-shell .tc-ci-fila > .mg-puntos, .dc-shell .tc-ci-fila > .mg-barra { grid-column: 1 / -1; order: 3; }
-}
-.dc-shell .tc-pc-parte--aparte { margin-top: 6px; border-top: 1px dashed var(--border-subtle); border-radius: 0 0 10px 10px; padding-top: 10px; }
-.dc-shell .tc-pc-parte--aparte > i { background: none; box-shadow: inset 0 0 0 2px var(--c); }
 
 /* Segmentos simple (Mis datos del closer). */
 .dc-shell .sgs { display: grid; gap: 14px; align-content: start; }
@@ -379,5 +330,5 @@
     .dc-shell .ppx-cab > :nth-child(4) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dc-shell .sgs-item, .dc-shell .ppx-entra, .dc-shell .ppx-barra > span { animation: none; } }
-.dc-shell .sn-estados > .tc-pc-barra { margin: 0 8px 8px; }
+.dc-shell .sn-estados > .tc-pc-barra { margin: 0 0 8px; }
 .dc-shell .tc-pc-barra > span { min-width: 4px; transform-origin: left; animation: tcCrece .7s .15s both cubic-bezier(.2, .8, .2, 1); }

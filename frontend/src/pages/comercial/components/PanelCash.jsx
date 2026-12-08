@@ -1,12 +1,14 @@
-import { fmt, Tip } from './Shared';
+import { Megaphone, Ticket } from 'lucide-react';
+import { fmt } from './Shared';
 import { abrir } from '../../../components/dashboard/MetricaClicable';
 import { DESTINOS_CLOSER as D } from './destinos';
 import { Delta } from './VsPrevio';
-import { Panel, PanelCab } from './PiezasAnalizar';
+import { Panel, PanelCab, v } from './PiezasAnalizar';
+import { Fichas } from './MiniGraficos';
 
 /**
  * Panel Cash del dashboard comercial, compacto (ADR-W430; nació el 09/11/2026): el dinero del período, neto
- * de la pasarela. El Cash collected con sus días y abajo dos promedios, ticket y CAC (gasto de Meta en Setting
+ * de la pasarela. El Cash collected con sus días y abajo, en una franja, ticket y CAC (gasto de Meta en Setting
  * y Workshop ÷ clientes nuevos, `datos.adquisicion`; con filtro, su parte del gasto por agendas).
  * Lo que falta cobrar vive en `PanelPorCobrar`: es un saldo, no una cifra del período.
  */
@@ -30,21 +32,12 @@ const Dias = ({ dias, mejor }) => {
     );
 };
 
-const Promedio = ({ label, help, valor, previo, onClick, pie, mejorBaja }) => (
-    <Abre className="tc-prom" onClick={onClick} titulo={`${label}: ${fmt.money(valor)}. Ver los registros`}>
-        <span className="tc-rot">{label}<Tip titulo={label} texto={help} /></span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <b className="tc-prom-n">{valor == null ? '—' : fmt.money(valor)}</b>
-            <span title={previo != null ? `Antes: ${fmt.money(previo)}` : undefined}><Delta actual={valor} previo={previo} mejorBaja={mejorBaja} /></span>
-        </span>
-        <small className="tc-cash-sub">{pie}</small>
-    </Abre>
-);
-
 const PanelCash = ({ bloque, previo, adquisicion, irA, className }) => {
     const cac = adquisicion?.actual;
     const cacPrevio = adquisicion?.previo;
     const mejor = bloque.mejor_dia;
+    const ticket = bloque.ticket_neto ?? bloque.ticket ?? null;
+    const ticketPrevio = previo ? (previo.ticket_neto ?? previo.ticket ?? null) : null;
     return (
         <Panel id="p-cash" className={className} cab={
             <PanelCab titulo="Cash" ayuda="Lo que entró en el período, neto de la comisión de la pasarela. Cada barra es un día." />
@@ -63,19 +56,19 @@ const PanelCash = ({ bloque, previo, adquisicion, irA, className }) => {
                     </span>
                 </Abre>
                 <Dias dias={bloque.cash_por_dia || []} mejor={mejor} />
-                <div className="tc-proms">
-                    <Promedio label="Ticket" onClick={abrir(irA, D.ticket_promedio)}
-                        help="Ticket promedio: lo cobrado en las ventas nuevas, neto, ÷ cuántas fueron."
-                        valor={bloque.ticket_neto ?? bloque.ticket} previo={previo ? (previo.ticket_neto ?? previo.ticket) : null}
-                        pie={fmt.plural(bloque.ventas, 'venta', 'ventas')} />
-                    <Promedio label="CAC" mejorBaja
-                        help={'Costo por cliente: gasto de Meta (Setting y Workshop) ÷ clientes nuevos.'
-                            + (cac && cac.parte < 1
-                                ? ` Con filtro, el gasto es la parte que le toca por sus agendas: ${Math.round(cac.parte * 100)}% de las del equipo.`
-                                : '')}
-                        valor={cac?.cac ?? null} previo={cacPrevio?.cac ?? null}
-                        pie={cac ? `${fmt.money(cac.gasto)} en ads · ${fmt.plural(cac.clientes, 'cliente', 'clientes')}` : 'sin datos'} />
-                </div>
+                {/* Ticket y CAC en la franja de los tiles (ADR-W438): la cuenta y la ayuda quedan en el title. */}
+                <Fichas className="mg-tira--panel tc-cash-tira" items={[
+                    { clave: 'ticket', Icono: Ticket, rot: 'Ticket', color: v('brand-secondary-light'), base: ticket == null ? 0 : undefined,
+                        valor: fmt.money(ticket), extra: <Delta actual={ticket} previo={ticketPrevio} />, onClick: abrir(irA, D.ticket_promedio),
+                        titulo: `Ticket promedio: lo cobrado en las ventas nuevas, neto, ÷ ${fmt.plural(bloque.ventas, 'venta', 'ventas')}.`
+                            + (ticketPrevio != null ? ` Antes: ${fmt.money(ticketPrevio)}.` : '') },
+                    { clave: 'cac', Icono: Megaphone, rot: 'CAC', color: v('info'), base: cac?.cac == null ? 0 : undefined,
+                        valor: fmt.money(cac?.cac), extra: <Delta actual={cac?.cac ?? null} previo={cacPrevio?.cac ?? null} mejorBaja />,
+                        titulo: (cac ? `Costo por cliente: ${fmt.money(cac.gasto)} de Meta (Setting y Workshop) ÷ ${fmt.plural(cac.clientes, 'cliente nuevo', 'clientes nuevos')}.`
+                            : 'Costo por cliente: sin datos de Meta en el período.')
+                            + (cac && cac.parte < 1 ? ` Con filtro, el gasto es la parte que le toca por sus agendas: ${Math.round(cac.parte * 100)}% de las del equipo.` : '')
+                            + (cacPrevio?.cac != null ? ` Antes: ${fmt.money(cacPrevio.cac)}.` : '') },
+                ]} />
             </div>
         </Panel>
     );
