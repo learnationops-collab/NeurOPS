@@ -569,3 +569,7 @@
 
 ### 08/12/2026 · Panel Cierre nuevo (ADR-W414)
 - Diseño «Cierre híbrido»: conteos con «antes», tira de oferta, tres anillos dobles, origen y 1ª/2ª llamada con barras; animado con «Repetir».
+
+### 08/12/2026 · Seguir por tipo y Cierre integrado (ADR-W415)
+- Seguir: no tomadas, tomadas y cobros, cada grupo con su rótulo; filtro por mes de la llamada.
+- Cierre: el título va dentro de la tarjeta aura; las cajas de Señas y No cerradas vuelven a tener borde y fondo.
