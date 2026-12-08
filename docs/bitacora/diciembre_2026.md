@@ -566,3 +566,6 @@
 
 ### 07/12/2026 · Seguir en tarjetas y riel cerrable (ADR-W413)
 - Atrasados y para hoy de los tres tipos en tarjetas (ya no dice «todo resuelto» con seguimientos de llamadas pendientes); el pool sin fecha va en el riel; el riel se puede cerrar.
+
+### 08/12/2026 · Panel Cierre nuevo (ADR-W414)
+- Diseño «Cierre híbrido»: conteos con «antes», tira de oferta, tres anillos dobles, origen y 1ª/2ª llamada con barras; animado con «Repetir».
