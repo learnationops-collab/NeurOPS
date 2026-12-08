@@ -3558,3 +3558,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** en la tarjeta genérica una seña no se distinguía de un pago completo («Completada» parecía «pagó todo»), no decía quién era el closer ni de dónde vino el lead, y el plan era una línea («3 cuotas · próxima 11/12»).
 - **Decisión:** las ventas tienen tarjeta propia. Arriba: un sello con el ícono del tipo de pago (seña = apretón de manos, completo, primer pago, cuota, upsell, renovación), el programa y el segmento del lead. Al centro: lo que entró, en grande, con el medio de pago, y una barra de lo pagado contra el total acordado. Debajo: la línea de cuotas (hoy hecho, y cada cuota con fecha, monto y en cuántos días; más de 4 van como «+N»). Al pie: closer, setter, triage (si la agenda salió de un pase de triage) y fuente (workshop, setting · setter, o el origen escrito). Se etiqueta a closer, setter y triage. El estado solo se muestra si no es «Completada».
 - **Qué se pierde:** el estado «Completada» en la tarjeta.
+
+## ADR-W411 · Las ventas van solo a #wins, no a #📋-reportes
+- **Fecha:** 2026-12-07 · **Subsistema:** `discord_avisos/venta.canales`. Revierte la segunda mitad de ADR-W408.
+- **Decisión:** cada pago se avisa en #wins (y en #onboardings si entra un alumno nuevo). #📋-reportes queda para los reportes de llamada.
+- **Qué se pierde:** la copia de la venta en #📋-reportes.

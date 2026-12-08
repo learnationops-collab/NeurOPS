@@ -557,3 +557,6 @@
 
 ### 07/12/2026 · Tarjeta de venta nueva (ADR-W410)
 - Sello del tipo de pago (la seña con su ícono), barra de pagado contra total, línea de cuotas con fecha y en cuántos días, y closer, setter, triage y fuente; etiqueta a los tres.
+
+### 07/12/2026 · Ventas solo en #wins (ADR-W411)
+- Las ventas dejan de ir a #📋-reportes; ahí quedan solo los reportes de llamada.
