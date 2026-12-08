@@ -576,3 +576,7 @@
 
 ### 08/12/2026 · Revisar por persona (ADR-W416)
 - Tira de Agendas: personas, show up de 1ª y de 2ª, presentación y close rate por persona; la 2ª llamada se marca en la fila.
+
+### 08/12/2026 · Llamadas en el centro del mazo (ADR-W417)
+- Dock del closer sin Confirmar ni Compartidos; Reportar se llama Llamadas y abre por defecto.
+- Cada llamada sin reportar dice si está Confirmada, En confirmación o Sin contactar.
