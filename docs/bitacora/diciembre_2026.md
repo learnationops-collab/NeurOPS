@@ -604,3 +604,6 @@
 
 ### 08/12/2026 · Mi cartera por lead y barra nueva (ADR-W424)
 - Agendas muestra un lead por fila con su recorrido de llamadas y su estado final; la tira cuenta como el dashboard. Barra única (Filtros, Agrupar, Ordenar, Vista), ventana «Filtros» con los guardados adentro, sin recuadro ni cuentas de más. Header del espacio del closer: solo el isotipo, buscador chico.
+
+### 08/12/2026 · Historial de la ficha por proceso (ADR-W425)
+- El Historial es una línea de tiempo por llamada: se confirmó, se presentó, en qué terminó, con el motivo del no show y el seguimiento de esa llamada. Se corrige con el lápiz de cada parada.
