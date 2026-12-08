@@ -93,10 +93,17 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
         return normalizar_nombre(nombre) not in ComercialService.EXCLUIDOS_DE_COMPARATIVAS
 
     @staticmethod
-    def miembros_comparativas(rol):
+    def miembros_comparativas(rol, yo=None):
         """Las filas de las Comparativas: lo de `miembros` sin los excluidos. El triage ya no se compara con
-        los closers (ADR-W188, revierte ADR-W062): se lo mide en su propio tablero."""
-        return [m for m in ComercialService.miembros(rol) if ComercialService.comparable(m['nombre'])]
+        los closers (ADR-W188, revierte ADR-W062): se lo mide en su propio tablero.
+
+        `yo`: quien mira. Si tiene el rol de la tabla y quedó afuera (excluido o admin, como Mario), se suma
+        a SU ranking para compararse con el equipo (ADR-W442); los demás no lo ven y la fila «Equipo» no cambia."""
+        filas = [m for m in ComercialService.miembros(rol) if ComercialService.comparable(m['nombre'])]
+        role = 'closer' if rol == ROL_CLOSERS else 'setter'
+        if yo is not None and role in yo.roles and yo.is_active and all(m['id'] != yo.id for m in filas):
+            filas = sorted(filas + [{'id': yo.id, 'nombre': yo.username, 'rol': role}], key=lambda m: m['nombre'].lower())
+        return filas
 
     @staticmethod
     def miembros_triage():

@@ -245,7 +245,10 @@ def comparativas():
         return jsonify({'message': 'Forbidden'}), 403
     rol, miembro_id, _ = _alcance()
     start, end, prev_start, prev_end = _rangos()
-    datos = analitica.comparativas(rol, start, end, prev_start, prev_end)
+    datos = analitica.comparativas(rol, start, end, prev_start, prev_end, yo=current_user)
+    # Quien mira está en su ranking aunque no cuente para el equipo (ADR-W442): se marca su fila.
+    if miembro_id is None and any(f['id'] == current_user.id for f in datos['filas']):
+        miembro_id = current_user.id
     return jsonify({**datos, 'yo': miembro_id, 'dates': _fechas(start, end, prev_start, prev_end)}), 200
 
 

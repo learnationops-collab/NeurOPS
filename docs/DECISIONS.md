@@ -3800,3 +3800,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** arriba, entrantes, cualificados, agendas y ventas con su costo, más New Cash y ROAS. Al centro, una tabla de las keywords del período (gasto o entrantes entre las fechas) con volumen, costo por paso, dos calidades (cualificación en la conversación y % A+B de las agendas), quién descalifica y un veredicto (escalar, mantener, revisar, cortar). Debajo, un cuadrante con las dos calidades. Las ventas van por cohorte de entrada; se puede cambiar a cobradas en el período. El veredicto usa la etapa más avanzada con datos suficientes y una keyword sin madurez no se juzga por ROAS. Mario elige, cifra por cifra, si se compara contra el promedio histórico (90 días) o contra un valor fijo, y fija los mínimos de volumen y los días de madurez.
 - **Qué se pierde:** la demora a la agenda y el embudo desde los mensajes de Meta salen de esta vista. Los mensajes quedan como dato de control.
 - **Consecuencias:** hace falta guardar las referencias (una tabla de configuración) y el promedio histórico por cifra, y contar las ventas por cohorte de entrada de cada keyword.
+
+## ADR-W442: quien mira las Comparativas se ve en su ranking aunque no cuente para el equipo
+
+- **Fecha:** 08/12/2026 · **Subsistema:** Analizar › Comparativas (`ComercialService.miembros_comparativas`, `comercial_analitica.comparativas`, `api/comercial.py` `/comparativas`) · **Estado:** implementada
+- **Contexto:** Mario cierra con su cuenta (operador con rol closer y dirección) y no aparecía en el ranking: lo sacan la lista de excluidos de las Comparativas (Kerwin, 02/11/2026) y la regla de que admin u operador no se ve (`es_visible_a_direccion`). Quiere compararse con el equipo.
+- **Decisión:** si quien pide las Comparativas tiene el rol de la tabla (closer o setter) y quedó afuera, se suma una fila suya, en orden alfabético y marcada «· vos». Vale para cualquiera en esa situación, no solo Mario. Los demás no lo ven, la fila «Equipo» sigue sin los excluidos y «Quién entra» lo trae marcado.
+- **Qué se pierde:** nada para el resto del equipo; su ranking no cambia.
+- **Consecuencias:** sin migración. Su fila se calcula igual que la de cualquiera (sus agendas y sus ventas por nombre).

@@ -675,3 +675,6 @@
 ### 08/12/2026 · Marketing nuevo: 5 entradas, sin reemplazar las de hoy (ADR-W443)
 - Sección nueva en `/marketing` (en el dock de dirección de marketing como «Marketing (nuevo)»): Resumen, Setting (Analizar y Palabras clave), Workshop (Taller, En vivo y mensajes, Analizar), Leads (Entrantes, Otras, Segmentos, Programas) y Learnation Marketing ([MarketingNuevoPage.jsx](../../frontend/src/pages/admin/marketing/nuevo/MarketingNuevoPage.jsx), [entradas.js](../../frontend/src/pages/admin/marketing/nuevo/entradas.js)). Cada lugar abre la pantalla de hoy; el período se comparte.
 - Entrada «Marketing (nuevo)» también en el dock de admin y operador; el operador puede abrir `/marketing` y las API de Setting.
+
+### 08/12/2026 · Comparativas: quien mira se ve en su ranking (ADR-W442)
+- Quien cierra pero no cuenta para el equipo (como Mario) ahora aparece en su propio ranking, marcado «· vos». Los demás no lo ven y la fila «Equipo» no cambia.

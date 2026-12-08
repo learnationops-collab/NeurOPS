@@ -1015,7 +1015,7 @@ def _fila_comparativa(rol, bloque):
     }
 
 
-def comparativas(rol, start, end, prev_start=None, prev_end=None):
+def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
     """Ranking por métrica + mapa del equipo, con el delta de cada persona en cada métrica.
 
     Con Setters trae además `embudos` (pedido del usuario, 10/10/2026): el embudo de punta a punta de
@@ -1024,7 +1024,7 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None):
     equipo se leen una sola vez por período y se reparten (`setter_analitica.lecturas_por_setter`):
     el bloque de cada persona ya recorre sus agendas.
     """
-    miembros = ComercialService.miembros_comparativas(rol)
+    miembros = ComercialService.miembros_comparativas(rol, yo)
     bloque = _bloque_de(rol)
     de_setters = rol == ROL_SETTERS
     reportes = {}
