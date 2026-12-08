@@ -20,7 +20,7 @@ export const Medidores = ({ items }) => {
 };
 
 /**
- * Cifras chicas al pie de un tile (ADR-W433): rótulo arriba y monto debajo. Con `onClick` la cifra abre su lista.
+ * Cifras chicas al pie de un tile (ADR-W434): rótulo arriba y monto debajo. Con `onClick` la cifra abre su lista.
  */
 export const Cifras = ({ items }) => (
     <span className="mg-cifras">

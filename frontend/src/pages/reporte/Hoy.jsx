@@ -1,6 +1,6 @@
 // La vista de un día, paso a paso (ADR-W431): Números → Victoria → Mañana → Enviar. Un paso por pantalla,
 // con el reloj de cuánto tarda. Nada bloquea el envío (ADR-W423): lo que falta se ve en la barra de avance.
-// Un día ya enviado se ve como hecho (ADR-W433); «Revisar» abre los pasos.
+// Un día ya enviado se ve como hecho (ADR-W434); «Revisar» abre los pasos.
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Play, Send } from 'lucide-react';
 import clsx from 'clsx';

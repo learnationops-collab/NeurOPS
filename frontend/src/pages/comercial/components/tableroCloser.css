@@ -235,7 +235,7 @@
 
 /* ---------- Gráficos chicos (MiniGraficos.jsx, ADR-W432) ---------- */
 .dc-shell .mg-meds { display: grid; gap: 5px; }
-/* Cifras chicas al pie de Cash collected y Comisiones (ADR-W433). */
+/* Cifras chicas al pie de Cash collected y Comisiones (ADR-W434). */
 .dc-shell .mg-cifras { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .dc-shell .mg-cifra { display: grid; gap: 1px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
 .dc-shell .mg-cifra-rot { font-size: 11px; font-weight: 600; color: var(--text-muted-40); white-space: nowrap; }

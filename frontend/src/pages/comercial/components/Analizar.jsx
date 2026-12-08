@@ -345,7 +345,7 @@ const PanelFuentes = ({ fuentes, irA, filtrado = false }) => {
  * y cada cifra abre su lista en Revisar con el mismo corte con el que se contó.
  */
 /**
- * Comisiones (ADR-W433, en el lugar de Revenue): la del período grande y, debajo, la de hoy y la posible (lo que
+ * Comisiones (ADR-W434, en el lugar de Revenue): la del período grande y, debajo, la de hoy y la posible (lo que
  * falta cobrar a hoy, llevado a neto con las fees del período). Estimadas: Payroll paga sobre lo que llega a bancos.
  */
 const TileComisiones = ({ bloque, antes, tasa, porCobrar, ver }) => {
@@ -397,7 +397,7 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                             titulo: `Contando las señas: ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron} personas` }]} />
                     ) : undefined}
                     ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
-                {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. Ticket y revenue, chicos debajo (ADR-W433). */}
+                {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. Ticket y revenue, chicos debajo (ADR-W434). */}
                 <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
                     help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}. Debajo, el ticket promedio de las ventas nuevas y el revenue: lo vendido, no lo cobrado (una seña de $150 por un programa de $1.500 suma $1.500 al revenue).`}
                     humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}

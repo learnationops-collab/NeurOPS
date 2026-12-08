@@ -635,3 +635,6 @@
 
 ### 08/12/2026 · Reporte enviado: hecho, uno solo en Discord y tarjeta compacta (ADR-W433)
 - Al enviar el reporte aparece una felicitación y el día queda como hecho (hora y tiempo), con «Revisar» y el paso al día siguiente. En Discord queda un solo mensaje por día (el reenvío reemplaza al anterior), dice «Reporte del día» y etiqueta a la persona. La tarjeta del closer es mucho más baja: cinco cifras, el embudo en una fila, ventas, seguimientos, victoria y mañana. Para closers, setters y triage; la tarjeta nueva es la del closer.
+
+### 08/12/2026 · Tablero de closers: Cash y Comisiones (ADR-W434)
+- Cash collected muestra debajo, chicos, el ticket promedio y el revenue. La tarjeta de Revenue pasa a ser Comisiones: la del período, la de hoy y las posibles.

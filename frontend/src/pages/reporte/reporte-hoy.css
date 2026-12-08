@@ -122,7 +122,7 @@
 /* KPI de setter y triage: de dónde sale el número */
 .rp .rp-k__sub{font-size:12px;font-weight:600;color:var(--ln-text-muted);line-height:1.35}
 
-/* Día enviado (ADR-W433) */
+/* Día enviado (ADR-W434) */
 .rp .rp-hecho{display:grid;justify-items:center;gap:10px;text-align:center;padding:44px 20px;border-color:color-mix(in srgb,var(--rp-ok) 35%,transparent);animation:rp-paso .4s var(--rp-ease) both}
 .rp .rp-hecho__ico{position:relative;width:68px;height:68px;border-radius:999px;display:grid;place-items:center;color:var(--rp-ok);background:color-mix(in srgb,var(--rp-ok) 16%,transparent)}
 .rp .rp-hecho__ico svg{animation:rp-pop .5s var(--rp-ease) both}
