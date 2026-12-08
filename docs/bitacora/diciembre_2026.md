@@ -607,3 +607,6 @@
 
 ### 08/12/2026 · Historial de la ficha por proceso (ADR-W425)
 - El Historial es una línea de tiempo por llamada: se confirmó, se presentó, en qué terminó, con el motivo del no show y el seguimiento de esa llamada. Se corrige con el lápiz de cada parada.
+
+### 08/12/2026 · Mi cartera en una sola barra (ADR-W426)
+- Segmento y país pasan a «Filtros»; «Por lead / por llamada» pasa a Agrupar y se va el menú de vista. Pestañas, filtros, orden y período en una fila, que en el espacio del closer vive en el header con el buscador en la lupa.
