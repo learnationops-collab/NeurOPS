@@ -632,3 +632,6 @@
 ### 08/12/2026 · Mis datos del closer: más gráficos, menos texto (ADR-W432)
 - Show up y Close rate con medidores; tasa de cierre en puntos por persona (ventas y señas); matriz 2×2 en Por qué compran; Señas con anillo y barra por estado; Destino con Todas primero.
 - Segmentos del closer muestra solo el reparto de sus agendas y va al lado de Por país, que ahora lleva bandera, barra y puntos. Por cobrar muestra la fila Señas y atribuye bien la deuda cuando la persona tiene más de un registro.
+
+### 08/12/2026 · Reporte enviado: hecho, uno solo en Discord y tarjeta compacta (ADR-W433)
+- Al enviar el reporte aparece una felicitación y el día queda como hecho (hora y tiempo), con «Revisar» y el paso al día siguiente. En Discord queda un solo mensaje por día (el reenvío reemplaza al anterior), dice «Reporte del día» y etiqueta a la persona. La tarjeta del closer es mucho más baja: cinco cifras, el embudo en una fila, ventas, seguimientos, victoria y mañana. Para closers, setters y triage; la tarjeta nueva es la del closer.
