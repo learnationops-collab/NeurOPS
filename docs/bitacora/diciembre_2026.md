@@ -586,3 +586,6 @@
 
 ### 08/12/2026 · Show up por 1ª llamada y Cash arreglado (ADR-W419)
 - Tile Show up: primeras llamadas, con la 2ª abajo. Cierre a todo el ancho; Cash debajo, sin el gráfico estirado.
+
+### 08/12/2026 · 2ª de presentación o de seguimiento (ADR-W420)
+- Se deduce de si ya se presentó la oferta antes; se ve en Revisar, la ficha y el panel Cierre.
