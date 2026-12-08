@@ -45,7 +45,7 @@ describe('LoginPage', () => {
 
     it('con un solo rol entra a su pantalla', async () => {
         await entrar({ id: 1, username: 'ana', role: 'closer', roles: ['closer'], email: 'a@x.com' });
-        await waitFor(() => expect(navigate).toHaveBeenCalledWith('/closer/deck?step=confirmations'));
+        await waitFor(() => expect(navigate).toHaveBeenCalledWith('/closer/deck?step=calls'));
         expect(bus.abrirPortal).not.toHaveBeenCalled();
     });
 

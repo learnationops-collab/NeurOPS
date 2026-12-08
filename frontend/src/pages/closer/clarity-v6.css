@@ -795,3 +795,7 @@
   .clarity-v6 .kb-etapas::-webkit-scrollbar { display: none; }
   .clarity-v6 .kb-etapas .kcol-v6 { scroll-snap-align: start; }
 }
+
+/* Llamadas: el estado de confirmación, primero en la línea de datos y en su color (ADR-W417). */
+.clarity-v6 .kc-conf { --d: var(--cl-warning); }
+.clarity-v6 .kcard-franja .kc-conf { color: var(--d); flex: none; }

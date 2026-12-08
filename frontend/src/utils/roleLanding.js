@@ -13,7 +13,7 @@ export const ROLE_LANDING_PATHS = {
     // "Mis agendas": desde el 10/10/2026 Cualificación ya no es una sección del setter.
     setter: '/setter/deck?step=agendas',
     triage: '/triage/deck',
-    closer: '/closer/deck?step=confirmations',
+    closer: '/closer/deck?step=calls',
     // El dashboard comercial, no el hub de Ventas: es la pantalla desde la que el director
     // trabaja el día (analizar, revisar y el reporte diario). Ventas le queda a un clic en el
     // dock. Esto también decide dónde cae una simulación desde Equipo: aterrizar en la pantalla

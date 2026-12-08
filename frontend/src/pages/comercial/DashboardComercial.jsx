@@ -112,7 +112,7 @@ const esFichaUnificada = (fila) => (fila?.tipo === 'agenda' && !!fila.id)
  * al hub de «Administración», que se retiró; se va por el Portal, como la dirección.
  */
 const SALIDA = {
-    closer: { to: '/closer/deck?step=confirmations', label: 'Volver al mazo' },
+    closer: { to: '/closer/deck?step=calls', label: 'Volver al mazo' },
 };
 
 const SECCIONES = [

@@ -16,7 +16,7 @@ import {
 export const AREAS = {
     ventas: { id: 'ventas', label: 'Ventas', ruta: '/admin/comercial', Icono: BarChart3 },
     agendamiento: { id: 'agendamiento', label: 'Agendamiento', ruta: '/agendas-v2', Icono: CalendarDays },
-    cierres: { id: 'cierres', label: 'Cierres', ruta: '/closer/deck?step=confirmations', Icono: PhoneCall },
+    cierres: { id: 'cierres', label: 'Cierres', ruta: '/closer/deck?step=calls', Icono: PhoneCall },
     inbox: { id: 'inbox', label: 'Inbox', ruta: '/inbox', Icono: Inbox },
     setting: { id: 'setting', label: 'Setting', ruta: '/setter/deck?step=agendas', Icono: MessageCircle },
     triage: { id: 'triage', label: 'Triage', ruta: '/triage/deck', Icono: Filter },

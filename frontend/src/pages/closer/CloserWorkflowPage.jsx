@@ -8,8 +8,8 @@ import {
     CalendarDays, AlertCircle, CreditCard,
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
-    CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
-    CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Share2, Sparkles, PanelRightClose, PanelRightOpen
+    PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
+    CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
 import { IconButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
@@ -41,7 +41,6 @@ import { useAltoHeader } from './useAltoHeader';
 import './sidebar-v6.css';
 import ComisionMesCard from './components/ComisionMesCard';
 import TriageAbandonos, { useAbandonosPorContactar } from '../triage/components/TriageAbandonos';
-import CompartidosConmigo, { useCompartidos } from '../../components/compartidos/CompartidosConmigo';
 import ProcrastinarModal from './components/ProcrastinarModal';
 import YaTieneAgenda from './components/YaTieneAgenda';
 import EliminarLead from './components/EliminarLead';
@@ -57,6 +56,7 @@ import { agendaParaVender, ejecutarAccion, mensajeDeError } from '../../componen
 import { ayudaDeResultado } from '../../utils/estadosAgenda';
 import ConfirmarVistas from './confirmar/ConfirmarVistas';
 import { etapaDeConfirmacion } from './confirmar/etapas';
+import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
 import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
@@ -149,7 +149,10 @@ const CloserWorkflowPage = () => {
     // «Métricas» con el embudo de sus llamadas.
     const esTriage = user?.role === 'triage';
 
-    const activeStep = searchParams.get('step') || 'confirmations';
+    // Confirmar salió del dock (Mario, 08/12/2026, ADR-W417): el centro es Llamadas, y un link viejo a
+    // Confirmar cae ahí.
+    const pasoPedido = searchParams.get('step');
+    const activeStep = !pasoPedido || pasoPedido === 'confirmations' ? 'calls' : pasoPedido;
 
     // «Declarar venta» del dock (antes la página /closer/sales/new) llega con `?venta=1`: el closer
     // elige al cliente en el buscador y la ficha se abre en «Registrar una venta». El parámetro se
@@ -207,10 +210,6 @@ const CloserWorkflowPage = () => {
     const cambiarRiel = (cerrado) => { setRielCerrado(cerrado); localStorage.setItem('closer:riel-cerrado', cerrado ? '1' : '0'); };
     // En Seguir, el riel lleva los botones del pool sin fecha (SeguimientosPane los dibuja acá).
     const [rielPool, setRielPool] = useState(null);
-    // Cuántos leads compartidos son nuevos (el punto del dock); se vuelve a contar al cambiar de sección.
-    const { lista: compartidos, cargar: contarCompartidos } = useCompartidos();
-    useEffect(() => { contarCompartidos(); }, [activeView, contarCompartidos]);
-    const compartidosSinLeer = (compartidos || []).filter((l) => l.sin_leer).length;
     const abandonosPorContactar = useAbandonosPorContactar(esTriage, activeView);
     // Configuración es la de todos (sesion/ConfiguracionContext.jsx): una hoja encima del mazo. Al
     // cerrarla se vuelve a mirar si faltan Calendar o WhatsApp.
@@ -1195,6 +1194,7 @@ const CloserWorkflowPage = () => {
         const isViewed = selectedLead?.id === a.id;
         // Las propiedades que eligió en la vista (ADR-W201); sin vista, se ve todo.
         const ver = (clave) => !props || props.has(clave);
+        const confirmacion = phase === 'call' && a.id > 0 ? estadoDeConfirmacion(a) : null;
 
         // Un referido manual se crea sin fecha real de cita (todavía no se acordó una) —
         // el backend le pone start_time=ahora solo para que entre al pipeline de confirmación
@@ -1372,7 +1372,14 @@ const CloserWorkflowPage = () => {
 
                 {/* Cada dato con su ícono, en una línea separada por filetes: inversión, decisión
                     y origen (un evento lleva calendario; una persona, su inicial). */}
-                {(ver('inversion') || ver('decision') || ver('origen')) && <div className="kc-datos">
+                {(ver('inversion') || ver('decision') || ver('origen') || confirmacion) && <div className="kc-datos">
+                    {/* En Llamadas, cómo viene la confirmación (Mario, 08/12/2026, ADR-W417): Confirmar ya no está en el dock. */}
+                    {confirmacion && (
+                        <span className="kc-dato kc-conf" style={{ '--d': confirmacion.color }} title={`Confirmación: ${confirmacion.titulo}`}>
+                            <span className="kc-dato-pt" aria-hidden="true" />
+                            <span className="kc-dato-tx">{confirmacion.titulo}</span>
+                        </span>
+                    )}
                     {ver('inversion') && inversion && (
                         <span className={`kc-dato kc-plata${inversion.sin ? ' kc-plata--sin' : ''}`} title={`Inversión: ${inversionTxt}`}>
                             <span className="kc-dato-ic" aria-hidden="true">$</span>
@@ -1536,19 +1543,10 @@ const CloserWorkflowPage = () => {
     const llamadasHechas = counts.calls_done || 0;
     const seguimientosHechos = dailyActivity?.seguimientos_hechos || 0;
     const seccionesDelDock = [
-        { id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
-            marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') },
-        { id: 'calls', label: 'Reportar', Icono: PhoneCall,
+        { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
             marca: cuentaDelDock(llamadasHechas, llamadasHechas + counts.calls, counts.calls === 0, 'reportadas') },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
             marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
-        // Los leads en los que alguien lo nombró con «@» en el chat (ADR-W047): el punto dice cuántos son nuevos.
-        { id: 'compartidos', label: 'Compartidos', Icono: Share2,
-            marcas: compartidosSinLeer > 0 ? [{ tipo: 'aviso', texto: String(compartidosSinLeer),
-                titulo: `${compartidosSinLeer} ${compartidosSinLeer === 1 ? 'lead compartido nuevo' : 'leads compartidos nuevos'}` }] : [],
-            // Al triage le va mejor como herramienta (ADR-W256): oculta de fábrica, y fijada mientras haya nuevos.
-            ...(esTriage ? { ocultaDeFabrica: true, pendientes: compartidosSinLeer,
-                titulo: compartidosSinLeer ? `${compartidosSinLeer} ${compartidosSinLeer === 1 ? 'lead compartido nuevo' : 'leads compartidos nuevos'}` : undefined } : {}) },
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
         // su cartera: el dashboard comercial acotado a sus agendas (`alcance_de`, app/api/comercial.py).
         // Todas ocultas de fábrica, en Herramientas (ADR-W256); Abandonos se fija sola mientras haya por contactar.
@@ -1604,9 +1602,9 @@ const CloserWorkflowPage = () => {
     // vuelve arriba ahí, para no caer en la mitad de la otra.
     const paginaRef = useRef(null);
     // El área a todo el ancho va en todas las vistas menos «Cerrar el día» (ADR-W217); --ws-top es el alto del header.
-    // El riel derecho («Tu día»), solo en Confirmar, Reportar, Seguir y Compartidos (ADR-W377).
+    // El riel derecho («Tu día»), solo en Llamadas y Seguir (ADR-W377, ADR-W417).
     const anchoCompleto = activeView !== 'report';
-    const conRiel = activeView === 'inbox' || activeView === 'compartidos';
+    const conRiel = activeView === 'inbox';
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
@@ -2120,8 +2118,6 @@ const CloserWorkflowPage = () => {
                     /* El reporte único (docs/plan_reporte_unico.md): Hoy + Historial, sin botón de enviar.
                        Cada cambio del día de hoy le avisa al dock para su marca. */
                     <ReporteSeccion onDia={actualizarMarcaDelReporte} />
-                ) : activeView === 'compartidos' ? (
-                    <CompartidosConmigo />
                 ) : activeView === 'abandonos' ? (
                     <TriageAbandonos />
                 ) : activeView === 'metricas' ? (

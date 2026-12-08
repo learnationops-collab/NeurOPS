@@ -47,7 +47,7 @@ const useDockNavigation = () => {
 
         if (isCloser) {
             return [
-                { id: 'step-1', icon: Layers, label: '1. Agendas del Día', path: '/closer/deck?step=confirmations' },
+                { id: 'step-1', icon: Layers, label: '1. Agendas del Día', path: '/closer/deck?step=calls' },
                 // La venta se declara en la ficha: el mazo abre con el buscador listo para
                 // elegir al cliente (antes era una página aparte, /closer/sales/new).
                 { id: 'step-2', icon: DollarSign, label: '2. Declarar Venta', path: '/closer/deck?venta=1' },

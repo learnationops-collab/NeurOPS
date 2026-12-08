@@ -147,7 +147,7 @@ def avisar(appt):
             cuando = pytz.utc.localize(appt.start_time).astimezone(zona_del_usuario(closer)).strftime('%d/%m %H:%M')
         base = (os.environ.get('FRONTEND_URL') or 'https://work.thelearnation.com').rstrip('/')
         texto = (f'🗓️ {_mencion(closer)} cancelaste en tu Google Calendar la agenda de **{nombre}** ({cuando}). '
-                 f'¿Por qué se canceló? Escribilo en tu mazo: {base}/closer/deck?step=confirmations')
+                 f'¿Por qué se canceló? Escribilo en tu mazo: {base}/closer/deck?step=calls')
         return envio.despachar(CANAL, {'content': texto[:1990], 'allowed_mentions': {'parse': ['users']}},
                                etiqueta='CANCELADA EN GOOGLE')
     except Exception as e:  # noqa: BLE001  (el aviso nunca frena la cancelación)

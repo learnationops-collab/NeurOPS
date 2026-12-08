@@ -109,7 +109,7 @@ describe('a dónde entra', () => {
         expect(bus.abrirPortal).toHaveBeenCalledTimes(1);
 
         entrarAlIniciar({ id: 1, role: 'closer', roles: ['closer'] }, navegar);
-        expect(navegar).toHaveBeenLastCalledWith('/closer/deck?step=confirmations');
+        expect(navegar).toHaveBeenLastCalledWith('/closer/deck?step=calls');
         expect(bus.abrirPortal).toHaveBeenCalledTimes(1);
 
         fijarTarjetaPorDefecto(dir, 'director_comercial:agendamiento');
@@ -169,7 +169,7 @@ describe('entrar por una tarjeta', () => {
         await entrarPorTarjeta(marlon, tarjetasDelPortal(marlon).find((t) => t.clave === 'cuenta-2:cierres'), vi.fn());
         expect(post).toHaveBeenCalledWith('/auth/switch-role', { user_id: 2, isolated: false });
         expect(localStorage.getItem('auth_token')).toBe('tk');
-        expect(window.location.href).toBe('/closer/deck?step=confirmations');
+        expect(window.location.href).toBe('/closer/deck?step=calls');
     });
 
     it('en una pestaña aislada pide el cambio aislado', async () => {
