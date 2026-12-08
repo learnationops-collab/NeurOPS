@@ -18,7 +18,7 @@ const PARTES = [
 ];
 // Los que solo pagaron la seña: lo que falta es una promesa, no una deuda. Va a la vista, pero fuera del total.
 const SENAS = { label: 'Señas', campo: 'senas', tone: 'cat-4', destino: 'por_cobrar_senas', aparte: true,
-    help: 'Lo que falta pagar de quienes solo dejaron la seña. Es una promesa: no suma al total.' };
+    help: 'Lo que falta pagar de quienes solo dejaron la seña. Lo cobra quien la tomó, al cerrar la venta: no suma al total.' };
 
 const PanelPorCobrar = ({ porCobrar, irA, className }) => {
     const total = porCobrar.total || 0;

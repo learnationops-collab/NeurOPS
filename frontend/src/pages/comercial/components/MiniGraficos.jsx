@@ -20,21 +20,37 @@ export const Medidores = ({ items }) => {
 };
 
 /**
- * Cifras chicas al pie de un tile (ADR-W434): rótulo arriba y monto debajo. Con `onClick` la cifra abre su lista.
+ * El pie de un tile sin palabras (ADR-W435): cada cifra es un ícono dentro de un anillo, con el número al lado. Con
+ * `pct` el anillo se llena hasta ese %; sin él queda entero y tenue. `marca` es un número chico sobre el ícono (1, 2).
+ * El rótulo va en el `title` y en el `aria-label`. Las de `base` 0 no se dibujan; con `onClick` la cifra abre su lista.
  */
-export const Cifras = ({ items }) => (
-    <span className="mg-cifras">
-        {items.filter(Boolean).map(x => (x.onClick ? (
-            <button key={x.rot} type="button" className="mg-cifra" title={x.titulo} onClick={x.onClick}>
-                <span className="mg-cifra-rot">{x.rot}</span><b>{x.valor}</b>
-            </button>
-        ) : (
-            <span key={x.rot} className="mg-cifra" title={x.titulo}>
-                <span className="mg-cifra-rot">{x.rot}</span><b>{x.valor}</b>
-            </span>
-        )))}
-    </span>
-);
+export const Fichas = ({ items }) => {
+    const visibles = items.filter(x => x && x.base !== 0);
+    if (!visibles.length) return null;
+    return (
+        <span className="mg-fichas">
+            {visibles.map(({ clave, Icono, marca, pct, valor, titulo, color = 'var(--info)', onClick }, i) => {
+                const Tag = onClick ? 'button' : 'span';
+                const lleno = pct == null ? 100 : Math.max(0, Math.min(100, pct));
+                return (
+                    <Tag key={clave} className="mg-ficha" title={titulo} aria-label={titulo}
+                        style={{ '--c': color, '--i': i }} {...(onClick ? { type: 'button', onClick } : {})}>
+                        <span className="mg-ficha-ico" aria-hidden="true">
+                            <svg className="mg-ficha-anillo" viewBox="0 0 36 36">
+                                <circle className="mg-ficha-pista" cx="18" cy="18" r="15.5" />
+                                <circle className={`mg-ficha-arco${pct == null ? ' mg-ficha-arco--entero' : ''}`} cx="18" cy="18"
+                                    r="15.5" pathLength="100" style={{ '--p': lleno }} />
+                            </svg>
+                            <Icono size={14} strokeWidth={2.2} />
+                            {marca && <sup>{marca}</sup>}
+                        </span>
+                        <b>{pct == null ? valor : `${Math.round(pct)}%`}</b>
+                    </Tag>
+                );
+            })}
+        </span>
+    );
+};
 
 // Con más personas que esto un punto por persona ya no se cuenta a ojo: va la barra.
 const MAX_PUNTOS = 48;

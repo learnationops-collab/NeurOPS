@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, PieChart, Rows } from 'lucide-react';
+import { ChevronDown, Coins, Hourglass, PhoneCall, PhoneForwarded, PieChart, Rows, Sun, Ticket, TrendingUp } from 'lucide-react';
 import EmbudoCloser from './EmbudoCloser';
 // «Destino de las agendas» y «Cierre»: los paneles que miran las llamadas (ADR-W144).
 import { PanelCierre, PanelEstados } from './PanelesLlamadas';
@@ -9,7 +9,7 @@ import PanelCash from './PanelCash';
 import PanelPorCobrar from './PanelPorCobrar';
 import PanelSenas from './PanelSenas';
 import PanelProgramas from './PanelProgramas';
-import { Cifras, Medidores } from './MiniGraficos';
+import { Fichas } from './MiniGraficos';
 import { localToday } from '../../../utils/datetime';
 // El "i" era una copia local con una prop `der` para forzar el lado a mano. El `Tip` compartido
 // mide y elige el lado que entra, así que la prop desapareció de todas las llamadas.
@@ -351,15 +351,18 @@ const PanelFuentes = ({ fuentes, irA, filtrado = false }) => {
 const TileComisiones = ({ bloque, antes, tasa, porCobrar, ver }) => {
     const hoy = (bloque.cash_por_dia || []).find(d => d.dia === localToday());
     const neto = bloque.cash ? bloque.cash_neto / bloque.cash : 1;
-    const posibles = porCobrar?.total != null && tasa != null ? porCobrar.total * neto * tasa : null;
+    // Lo que falta cobrar incluye las señas del closer (ADR-W435): son suyas aunque la deuda en cuotas la cobre otro.
+    const falta = porCobrar?.total != null ? porCobrar.total + (porCobrar.senas || 0) : null;
+    const posibles = falta != null && tasa != null ? falta * neto * tasa : null;
     return (
         <Tile label="Comisiones" valor={fmt.money(bloque.comision ?? 0)} color={v('success')}
             help={`${Math.round((tasa ?? 0.1) * 100)}% del cash neto del período. Hoy: la del cash que entró hoy. Posibles: la de lo que falta cobrar a hoy, neto con las fees del período. Son estimadas: Payroll paga sobre lo que llega a bancos.`}
             antes={antes} humo={[v('success'), v('brand-primary'), v('success'), v('brand-navy')]}
-            sub={<Cifras items={[
-                hoy && tasa != null && { rot: 'Hoy', valor: fmt.money(hoy.cash * tasa), titulo: `Cash neto de hoy: ${fmt.money(hoy.cash)}` },
-                posibles != null && { rot: 'Posibles', valor: fmt.money(posibles),
-                    titulo: `Falta cobrar a hoy: ${fmt.money(porCobrar.total)}` },
+            sub={<Fichas items={[
+                hoy && tasa != null && { clave: 'hoy', Icono: Sun, color: v('warning'), valor: fmt.money(hoy.cash * tasa),
+                    titulo: `Hoy: ${fmt.money(hoy.cash * tasa)} (cash neto de hoy: ${fmt.money(hoy.cash)})` },
+                posibles != null && { clave: 'posibles', Icono: Hourglass, color: v('info'), valor: fmt.money(posibles),
+                    titulo: `Posibles: ${fmt.money(posibles)} (falta cobrar a hoy: ${fmt.money(falta)})` },
             ]} />}
             ver={ver} baja="p-cash" />
     );
@@ -379,10 +382,10 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                     cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(llamadas, 'llamada', 'llamadas'),
                         pct: bloque.show_up, frase: `de ${fmt.plural(llamadas, 'llamada', 'llamadas')}` }}
                     sub={bloque.base_1 != null ? (
-                        <Medidores items={[
-                            { rot: '1ª', pct: bloque.show_up_1, base: bloque.base_1, color: v('success'),
+                        <Fichas items={[
+                            { clave: '1', Icono: PhoneCall, marca: '1', pct: bloque.show_up_1, base: bloque.base_1, color: v('success'),
                                 titulo: `1ª llamada: ${bloque.asistieron_1} de ${bloque.base_1} se presentaron` },
-                            { rot: '2ª +', pct: bloque.show_up_2, base: bloque.base_2, color: v('success'),
+                            { clave: '2', Icono: PhoneForwarded, marca: '2', pct: bloque.show_up_2, base: bloque.base_2, color: v('info'),
                                 titulo: `2ª llamada o más: ${bloque.asistieron_2} de ${bloque.base_2} se presentaron` },
                         ]} />
                     ) : undefined}
@@ -393,7 +396,8 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                     cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
                         frase: `de ${fmt.plural(bloque.asistieron, 'persona', 'personas')}` }}
                     sub={bloque.close_rate_senas != null ? (
-                        <Medidores items={[{ rot: '+ señas', pct: bloque.close_rate_senas, base: bloque.asistieron, color: v('brand-secondary'),
+                        <Fichas items={[{ clave: 'senas', Icono: Coins, pct: bloque.close_rate_senas, base: bloque.asistieron,
+                            color: v('brand-secondary'),
                             titulo: `Contando las señas: ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron} personas` }]} />
                     ) : undefined}
                     ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
@@ -401,11 +405,12 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                 <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
                     help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}. Debajo, el ticket promedio de las ventas nuevas y el revenue: lo vendido, no lo cobrado (una seña de $150 por un programa de $1.500 suma $1.500 al revenue).`}
                     humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
-                    sub={<Cifras items={[
-                        { rot: 'Ticket promedio', valor: bloque.ticket_neto != null ? fmt.money(bloque.ticket_neto) : '—',
-                            titulo: 'Lo cobrado en cada venta nueva, en promedio, neto' },
-                        { rot: 'Revenue', valor: fmt.money(bloque.revenue ?? 0), onClick: abrir(irA, D.revenue),
-                            titulo: bloque.ventas_revenue ? `Lo vendido: ${fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas')}` : 'Sin ventas nuevas' },
+                    sub={<Fichas items={[
+                        { clave: 'ticket', Icono: Ticket, color: v('brand-secondary-light'),
+                            valor: bloque.ticket_neto != null ? fmt.money(bloque.ticket_neto) : '—',
+                            titulo: 'Ticket promedio: lo cobrado en cada venta nueva, neto' },
+                        { clave: 'revenue', Icono: TrendingUp, color: v('info'), valor: fmt.money(bloque.revenue ?? 0), onClick: abrir(irA, D.revenue),
+                            titulo: `Revenue: ${bloque.ventas_revenue ? `lo vendido en ${fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas')}` : 'sin ventas nuevas'}` },
                     ]} />}
                     antes={antes('cash_neto', fmt.money)} ver={abrir(irA, D.cash)} baja="p-cash" />
                 <TileComisiones bloque={bloque} antes={antes('comision', fmt.money)} tasa={comisionTasa}

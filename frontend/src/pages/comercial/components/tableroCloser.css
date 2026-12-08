@@ -235,15 +235,27 @@
 
 /* ---------- Gráficos chicos (MiniGraficos.jsx, ADR-W432) ---------- */
 .dc-shell .mg-meds { display: grid; gap: 5px; }
-/* Cifras chicas al pie de Cash collected y Comisiones (ADR-W434). */
-.dc-shell .mg-cifras { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.dc-shell .mg-cifra { display: grid; gap: 1px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
-.dc-shell .mg-cifra-rot { font-size: 11px; font-weight: 600; color: var(--text-muted-40); white-space: nowrap; }
-.dc-shell .mg-cifra b { font-size: 15px; font-weight: 800; color: var(--text-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dc-shell button.mg-cifra { cursor: pointer; border-radius: 6px; transition: transform .15s ease; }
-.dc-shell button.mg-cifra:hover b { color: var(--info); }
-.dc-shell button.mg-cifra:active { transform: scale(.97); }
-.dc-shell button.mg-cifra:focus-visible { outline: 2px solid var(--focus, var(--info)); outline-offset: 3px; }
+/* Pie de los tiles sin palabras: ícono en un anillo que se llena (Fichas, ADR-W435). */
+.dc-shell .mg-fichas { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.dc-shell .mg-ficha { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; color: inherit;
+    animation: mgFicha .45s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.15s + var(--i) * 90ms); }
+.dc-shell .mg-ficha-ico { position: relative; display: grid; place-items: center; width: 34px; height: 34px; color: var(--c); flex: none; }
+.dc-shell .mg-ficha-anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dc-shell .mg-ficha-anillo circle { fill: none; stroke-width: 3; }
+.dc-shell .mg-ficha-pista { stroke: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
+.dc-shell .mg-ficha-arco { stroke: var(--c); stroke-linecap: round; stroke-dasharray: var(--p) 100;
+    animation: mgArco .9s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.25s + var(--i) * 90ms); }
+.dc-shell .mg-ficha-arco--entero { opacity: .35; }
+.dc-shell .mg-ficha-ico sup { position: absolute; top: -3px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px;
+    display: grid; place-items: center; font-size: 9px; font-weight: 800; line-height: 1; color: var(--surface, #0d1020); background: var(--c); }
+.dc-shell .mg-ficha b { font-size: 15px; font-weight: 800; color: var(--text-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-shell button.mg-ficha { cursor: pointer; border-radius: 999px; transition: transform .15s ease; }
+.dc-shell button.mg-ficha:hover .mg-ficha-arco--entero { opacity: 1; }
+.dc-shell button.mg-ficha:active { transform: scale(.96); }
+.dc-shell button.mg-ficha:focus-visible { outline: 2px solid var(--focus, var(--info)); outline-offset: 3px; }
+@keyframes mgFicha { from { opacity: 0; transform: translateY(4px) scale(.9); } }
+@keyframes mgArco { from { stroke-dasharray: 0 100; } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .mg-ficha, .dc-shell .mg-ficha-arco { animation: none; } }
 .dc-shell .mg-med { display: grid; grid-template-columns: 52px minmax(40px, 120px) 38px; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dc-shell .mg-med-rot { white-space: nowrap; }

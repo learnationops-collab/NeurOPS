@@ -638,3 +638,7 @@
 
 ### 08/12/2026 · Tablero de closers: Cash y Comisiones (ADR-W434)
 - Cash collected muestra debajo, chicos, el ticket promedio y el revenue. La tarjeta de Revenue pasa a ser Comisiones: la del período, la de hoy y las posibles.
+
+### 08/12/2026 · Señas en Por cobrar del closer y tiles con íconos (ADR-W435)
+- Por cobrar: la seña de un cliente le aparece al closer que la tomó (antes, con el cobrador, no le aparecía a nadie). Comisiones posibles las suma.
+- El pie de los tiles de Mis datos pasa a íconos en anillos animados (1ª y 2ª llamada, señas, ticket, revenue, hoy, posibles); el texto queda en el tooltip.

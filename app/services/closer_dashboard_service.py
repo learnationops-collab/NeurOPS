@@ -196,12 +196,17 @@ class CloserDashboardService:
             cuotas_por_cliente.setdefault(cid, []).append(p)
 
         clientes = {c.id: c for c in Client.query.filter(Client.id.in_(deuda_por_cliente.keys())).all()}
+        vendedor = CloserDashboardService._vendedor_de_sena(ventas, cliente_de_persona, solo_sena)
 
         rows, totals = [], dict(empty)
-        # Con cobrador (`cobrador.py`), toda la deuda es suya y de nadie más.
+        # Con cobrador (`cobrador.py`), la deuda en cuotas es suya y de nadie más. La seña no: es una venta que el
+        # closer todavía tiene que cerrar, y la ve quien la tomó (o, si no se sabe, el dueño de la agenda) (ADR-W435).
         quien_cobra = cobrador()
         for client_id, deuda in deuda_por_cliente.items():
-            dueño_de_la_deuda = quien_cobra.id if quien_cobra else dueño.get(client_id)
+            if client_id in solo_sena:
+                dueño_de_la_deuda = vendedor.get(client_id) or dueño.get(client_id)
+            else:
+                dueño_de_la_deuda = quien_cobra.id if quien_cobra else dueño.get(client_id)
             if closer_id and dueño_de_la_deuda != closer_id:
                 continue
             # El Filtro completo de Analizar: solo las deudas de los leads filtrados (ADR-W190).
@@ -273,6 +278,20 @@ class CloserDashboardService:
         for k in ('total', 'vencido', 'por_vencer', 'sin_plan', 'senas'):
             totals[k] = round(totals[k], 2)
         return rows[:limit], totals
+
+    @staticmethod
+    def _vendedor_de_sena(ventas, cliente_de_persona, solo_sena):
+        """{client_id: user_id} del closer que tomó la seña más reciente de cada cliente que solo dejó seña."""
+        email_de = {}
+        for v in sorted(ventas, key=lambda v: v.sold_at or datetime.min):
+            cid = cliente_de_persona.get(v.person_uuid) if v.person_uuid else v.client_id
+            if cid in solo_sena and v.closer_email:
+                email_de[cid] = v.closer_email.strip().lower()
+        if not email_de:
+            return {}
+        ids = {e.lower(): uid for uid, e in db.session.query(User.id, User.email)
+               .filter(func.lower(User.email).in_(set(email_de.values()))) if e}
+        return {cid: ids[e] for cid, e in email_de.items() if e in ids}
 
     @staticmethod
     def _clientes_solo_sena(ventas, cliente_de_persona):
