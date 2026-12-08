@@ -115,7 +115,7 @@
                 <div class="linea">
                     {% for n in plan.nodos %}
                     <div class="nodo{% if n.hecho %} hecho{% endif %}{% if n.vencida %} vencida{% endif %}">
-                        <div class="punto">{% if n.hecho %}{{ icono('check') }}{% endif %}</div>
+                        <div class="punto">{% if n.hecho %}{{ icono('tilde') }}{% endif %}</div>
                         <div class="f">{{ n.fecha }}</div>
                         <div class="m">{{ n.monto }}</div>
                         <div class="s">{{ n.sub }}</div>
