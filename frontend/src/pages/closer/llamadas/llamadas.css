@@ -1,0 +1,46 @@
+/* Llamadas con vistas (ADR-W441). Toma las piezas de Confirmar (cv-*) y suma la leyenda, el «Mías / Equipo» y la tabla por día. */
+.ll{--ll-spring:var(--cl-spring,cubic-bezier(.32,.72,0,1))}
+
+/* Mías / Equipo: el ícono se enciende cuando mira al equipo */
+.ll-equipo{display:inline-flex;align-items:center;gap:8px;margin-right:2px;color:var(--cv-muted)}
+.ll-equipo > svg{transition:color .25s,transform .35s var(--ll-spring)}
+.ll-equipo--on > svg{color:var(--cl-magenta,#ff3fa4);transform:scale(1.12)}
+
+/* Leyenda: personas (tocar oculta o muestra) o estados con su cuenta */
+.ll-leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;margin-top:-6px}
+.ll-persona,.ll-estado{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 6px;border-radius:99px;
+  font-size:12px;font-weight:700;color:var(--cv-text);white-space:nowrap;
+  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 34%,transparent);
+  animation:ll-entra .4s var(--ll-spring) backwards;animation-delay:calc(var(--i,0) * 40ms)}
+.ll-estado{padding-left:10px}
+.ll-persona b,.ll-estado > b:last-child{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ll-persona{cursor:pointer;transition:opacity .2s,filter .2s,background .2s,transform .15s}
+.ll-persona:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.ll-persona:active{transform:scale(.96)}
+.ll-persona:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.ll-persona--off{opacity:.4;filter:saturate(.2)}
+.ll-nada{font-size:12px;color:var(--cv-faint)}
+.ll--cargando .cv-semana,.ll--cargando .ll-tabla{opacity:.55;transition:opacity .2s}
+
+/* Tabla: un bloque por día */
+.ll-tabla{display:grid;gap:18px;min-width:0;transition:opacity .2s}
+.ll-dia__tit{display:flex;align-items:center;gap:8px;margin:0 0 6px 2px;font-size:12px;font-weight:800;color:var(--cv-muted)}
+.ll-dia__tit span:first-letter{text-transform:uppercase}
+.ll-dia__tit b{min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:10.5px;background:var(--cv-linea);color:var(--cv-text)}
+.ll-dia--hoy .ll-dia__tit{color:var(--cl-magenta,#ff3fa4)}
+.ll-dia--hoy .ll-dia__tit b{background:var(--cl-magenta,#ff3fa4);color:#fff}
+.ll-vacio{margin:0 0 0 2px;font-size:12px;color:var(--cv-faint)}
+.ll-tabla .cv-tabla{border:1px solid var(--cv-linea);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.ll-tabla .cv-tr:last-child{border-bottom:0}
+.ll-fila{animation:ll-entra .35s var(--ll-spring) backwards;animation-delay:calc(var(--i,0) * 25ms)}
+.ll-fila:focus-visible{outline:2px solid var(--cl-magenta,#ff3fa4);outline-offset:-2px}
+.ll-tabla .cv-tr > div:last-child{justify-content:flex-start}
+
+@keyframes ll-entra{from{opacity:0;transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.ll-persona,.ll-estado,.ll-fila,.ll-equipo > svg{animation:none;transition:none}}
+@media (max-width:720px){
+  .ll-equipo{flex-shrink:0;padding:6px 0}
+  .ll-leyenda{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:0}
+  .ll-leyenda::-webkit-scrollbar{display:none}
+}
+.ll--tabla .cv-zoom{display:none}

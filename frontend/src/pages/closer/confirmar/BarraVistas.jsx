@@ -40,7 +40,7 @@ function Pestana({ vista, activa, puedeBorrar, onElegir, onRenombrar, onBorrar }
 }
 
 // Segunda fila del calendario: moverse por el período, cuántos días ver y el zoom (como Planning de Leadership).
-function BarraCalendario({ c }) {
+export function BarraCalendario({ c }) {
     const nivel = ALTOS_CALENDARIO.indexOf(c.alto);
     const unidad = c.dias === 1 ? 'Día' : c.dias === 7 ? 'Semana' : `${c.dias} días`;
     return (

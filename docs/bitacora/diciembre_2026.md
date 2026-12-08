@@ -661,3 +661,9 @@
 - Botón «Columnas»: mostrar, ocultar y reordenar columnas, y cambiarles el ancho desde el encabezado. Queda guardado por persona.
 - Columnas opcionales en Agendas y Mi cartera: Setter, Se presentó, Seguimiento, Agendada, Segmento, País y Origen.
 - La tabla toma el estilo de Learnation Marketing.
+
+### 08/12/2026 · Llamadas: Tablero, Tabla y Calendario (ADR-W441)
+- Llamadas suma las vistas Tabla y Calendario (1 día, 2, 3 o semana), como Confirmar.
+- Cada llamada muestra su estado con color: por reportar, asistió, 2ª llamada, no asistió, canceló, confirmada o sin confirmar.
+- La dirección comercial tiene «Mías / Equipo»: ve las llamadas de todos, un color por closer, y puede ocultar a cualquiera.
+- Nuevo `GET /closer/llamadas` (hasta 9 días).

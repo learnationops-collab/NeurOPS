@@ -2854,3 +2854,4 @@ def get_leads_audit():
 
 # Rutas que viven en su propio archivo y se cuelgan de este blueprint (ADR-W191).
 from app.api import closer_canceladas  # noqa: E402,F401
+from app.api import closer_llamadas  # noqa: E402,F401

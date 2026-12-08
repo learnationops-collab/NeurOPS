@@ -54,6 +54,7 @@ import useMarcaReporte from '../reporte/useMarcaReporte';
 import { agendaParaVender, ejecutarAccion, mensajeDeError } from '../../components/ficha/fichaApi';
 import { ayudaDeResultado } from '../../utils/estadosAgenda';
 import ConfirmarVistas from './confirmar/ConfirmarVistas';
+import LlamadasVistas from './llamadas/LlamadasVistas';
 import { etapaDeConfirmacion } from './confirmar/etapas';
 import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
 import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
@@ -2087,7 +2088,9 @@ const CloserWorkflowPage = () => {
                                 </div>
                             )}
 
-                            {loading ? (
+                            {/* Tablero, Tabla y Calendario (ADR-W441); el tablero son las tres columnas de siempre. */}
+                            <LlamadasVistas user={user} fechaBase={selectedDate} ahora={nowTick} seleccionada={selectedLead?.id}
+                                onAbrir={handleSelectLead} version={agendas} renderTablero={() => (loading ? (
                                 /* Ídem Confirmar: las tres columnas de abajo, en hueso. */
                                 <EsqueletoKanban rotulo="Cargando llamadas…" columnas={[
                                     { clase: 'k1-v6', titulo: 'Atrasadas' },
@@ -2146,7 +2149,7 @@ const CloserWorkflowPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                            )}
+                            ))} />
                         </>
                     )}
                 </div>

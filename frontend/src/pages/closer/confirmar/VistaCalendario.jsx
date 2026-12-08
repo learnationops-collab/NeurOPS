@@ -9,7 +9,7 @@ import { cuandoEs } from './propiedades';
 import { textoDe } from './Celda';
 import { Chips, chipsDe, PREFIJO } from './ChipsLead';
 
-const DURACION = 45;
+export const DURACION = 45;
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -30,7 +30,7 @@ export function periodoDe(base, offset = 0, dias = 7) {
 
 // Las que se pisan: si empiezan a distinta hora se escalonan (se lee el comienzo de cada una, como en
 // Google Calendar); si empiezan juntas, van lado a lado.
-function ubicar(items) {
+export function ubicar(items) {
     const ord = [...items].sort((x, y) => x.minuto - y.minuto);
     let grupo = [], fin = -1;
     const cerrar = () => {
