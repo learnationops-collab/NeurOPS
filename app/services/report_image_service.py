@@ -153,6 +153,13 @@ class ReportImageService:
         return ReportImageService._recortar_abajo(buf)
 
     @staticmethod
+    def generate_venta_card(data):
+        """La tarjeta de una venta (discord_avisos/venta.py): alto de sobra y se recorta lo que sobra."""
+        datos = {**data, 'fuente_b64': ReportImageService._montserrat_b64()}
+        buf = ReportImageService._render_and_capture('templates/reports/venta.html', datos, (900, 1500), 'venta')
+        return ReportImageService._recortar_abajo(buf)
+
+    @staticmethod
     def generate_setter_report_card(data):
         return ReportImageService._render_and_capture(
             'templates/reports/setter_report.html',

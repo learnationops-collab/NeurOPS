@@ -16,6 +16,8 @@ from flask import current_app
 from app import db
 from app.services.discord_avisos import onboarding
 from app.services.discord_avisos.tarjeta import Aviso, avisar, corto
+from app.services.discord_avisos.venta_tarjeta import (SELLO, agenda, cuentas, fuente, linea_de_pagos, persona, plata,
+                                                        segmento, titulo_del_plan, triage_de)
 
 ESPERA = 4  # segundos, para que la request termine de guardar el plan
 
@@ -32,27 +34,6 @@ ESTADOS = {'Pendiente': 'amarillo', 'Cancelada': 'rojo'}
 ALUMNO_NUEVO = ('completo', 'parcial', 'seña')
 
 
-def _plata(n):
-    return f"${n:,.0f}".replace(',', '.') if n is not None else '-'
-
-
-def _plan_y_saldo(pago):
-    """(cuotas pendientes [(fecha, monto)], saldo) de la venta del pago; ([], None) si no hay venta."""
-    from app.models import FinancialSale, InstallmentPlan, Sale
-
-    if not pago.sale_id:
-        return [], None
-    venta = db.session.get(Sale, pago.sale_id)
-    cuotas = (InstallmentPlan.query.filter_by(sale_id=pago.sale_id, estado='pendiente')
-              .order_by(InstallmentPlan.fecha_vencimiento).all())
-    saldo = None
-    if venta and venta.agreed_total:
-        pagado = db.session.query(db.func.coalesce(db.func.sum(FinancialSale.monto), 0)).filter(
-            FinancialSale.sale_id == pago.sale_id).scalar() or 0
-        saldo = max(0.0, float(venta.agreed_total) - float(pagado))
-    return [(c.fecha_vencimiento, c.monto) for c in cuotas], saldo
-
-
 def _persona(nombre):
     """El usuario de Work con ese nombre (el setter de la venta viene como texto); None si no es una persona (VSL, Referido…)."""
     from app.models import User
@@ -63,45 +44,69 @@ def _persona(nombre):
 
 
 def armar(pago, convirtio_sena=False):
-    """El Aviso de un FinancialSale ya guardado. Lo grande es lo que ingresó y por dónde; el saldo va abajo, con su plan.
-    Closer y setter van etiquetados, no escritos (Mario, Ventas 03/12/2026: menos información repetida)."""
+    """El Aviso de un FinancialSale ya guardado, con su tarjeta (venta.html, venta_tarjeta.py): el sello del tipo de
+    pago, lo que entró y por dónde, cuánto del total lleva pagado, la línea de cuotas que vienen y quién la trajo
+    (closer, setter, triage, fuente). Se etiqueta a los tres (Mario, 07/12/2026)."""
     from app.models import User
     from app.services.closer_service import PROGRAM_LABELS
+    from app.services.discord_avisos.resultado import ZONA_EQUIPO
+    from app.services.discord_avisos.reporte_llamada import _setter_de
     from app.services.sheets_service import SheetsService
 
     programa, tipo = SheetsService.parse_tipo_pago(pago.tipo_pago)
     emoji, titulo, tono = TIPOS.get(tipo, ('💰', 'Pago registrado', 'verde'))
     tono = ESTADOS.get(pago.estado, tono)
     contacto = pago.contacto()
-    closer = User.query.filter(db.func.lower(User.email) == (pago.email_vendedor or '').lower()).first()         if pago.email_vendedor else None
-    setter = _persona(pago.setter)
-    cuotas, saldo = _plan_y_saldo(pago)
+    closer = User.query.filter(db.func.lower(User.email) == (pago.email_vendedor or '').lower()).first() \
+        if pago.email_vendedor else None
+    c = cuentas(pago)
+    venta, cuotas, saldo = c['venta'], c['cuotas'], c['saldo']
+    ap = agenda(pago, venta)
+    setter = _persona(pago.setter) or _persona(venta.setter if venta else None) or (_setter_de(ap) if ap else None)
+    triage = triage_de(ap)
+    if closer is None and ap is not None:
+        closer = ap.closer
+    # Sin setter de Work, el texto (VSL, Referido…) es lo único que dice de dónde vino.
+    origen_texto = pago.setter if pago.setter and not _persona(pago.setter) else None
+    de_donde = fuente(ap, setter, origen_texto)
+    programa_nombre = PROGRAM_LABELS.get(programa, programa) if programa else ''
 
-    chips = []
-    if programa:
-        chips.append({'marca': programa, 'texto': PROGRAM_LABELS.get(programa, programa)})
-    if convirtio_sena:
-        chips.append({'icono': 'check', 'texto': 'Convirtió su seña'})
-    # Sin setter de Work, el origen (VSL, Referido…) es lo único que dice de dónde vino.
-    if pago.setter and not setter:
-        chips.append({'icono': 'bandeja', 'texto': pago.setter})
-
-    cajas = [{'titulo': 'Ingresó', 'valor': _plata(pago.monto), 'sub': pago.metodo_pago or '', 'color': 'verde', 'icono': 'dinero'}]
+    chips = [{'marca': programa, 'texto': programa_nombre}] if programa else []
+    cajas = [{'titulo': 'Ingresó', 'valor': plata(pago.monto), 'sub': pago.metodo_pago or '', 'color': 'verde', 'icono': 'dinero'}]
     if saldo:
-        plan = (f"{len(cuotas)} cuota{'s' if len(cuotas) > 1 else ''} · próxima {cuotas[0][0].strftime('%d/%m')}"
-                if cuotas else 'por cobrar')
-        cajas.append({'titulo': 'Saldo', 'valor': _plata(saldo), 'sub': plan, 'color': 'rojo', 'icono': 'cal'})
-    tiles = []
-    if not cuotas and pago.segundo_pago and saldo != 0:
-        tiles.append({'icono': 'cal', 'titulo': 'Segundo pago', 'sub': corto(pago.segundo_pago, 140)})
+        cajas.append({'titulo': 'Saldo', 'valor': plata(saldo), 'sub': titulo_del_plan(cuotas, ZONA_EQUIPO) or 'por cobrar',
+                      'color': 'rojo', 'icono': 'cal'})
+    nota = corto(pago.segundo_pago, 140) if not cuotas and pago.segundo_pago and saldo != 0 else ''
+    tiles = [{'icono': 'embudo', 'titulo': 'Fuente', 'sub': de_donde}]
+    if nota:
+        tiles.append({'icono': 'cal', 'titulo': 'Segundo pago', 'sub': nota})
     if pago.examen:
         tiles.append({'icono': 'meta', 'titulo': 'Examen', 'sub': corto(pago.examen, 140)})
 
-    menciones = [u.discord_id for u in (closer, setter) if u and u.discord_id]
+    icono, sello, dice = SELLO.get(tipo, ('dinero', 'Pago', 'Ingresó'))
+    total, pagado = c['total'], c['pagado']
+    pct = min(100, round(100 * pagado / total)) if total and pagado is not None else None
+    extra = {
+        'sello': {'icono': icono, 'texto': sello},
+        'programa': programa_nombre,
+        'convirtio': convirtio_sena,
+        'ingreso': {'rotulo': dice, 'monto': plata(pago.monto), 'metodo': pago.metodo_pago or ''},
+        'avance': {'total': plata(total), 'pct': pct, 'pagado': plata(pagado), 'falta': plata(saldo or 0)} if pct is not None else None,
+        'plan': {'titulo': titulo_del_plan(cuotas, ZONA_EQUIPO), 'nodos': linea_de_pagos(pago, tipo, cuotas, ZONA_EQUIPO)} if cuotas else None,
+        'nota': nota,
+        'examen': corto(pago.examen, 90) if pago.examen else '',
+        'personas': [p for p in (persona('Closer', closer, 'persona', '#ff3fa4', 'Sin closer'),
+                                 persona('Setter', setter, 'persona', '#4e8bd8', 'Sin setter'),
+                                 persona('Triage', triage, 'escudo', '#2fbf8f'),
+                                 {'rol': 'Fuente', 'nombre': de_donde, 'icono': 'embudo', 'color': '#d9a441', 'vacio': False}) if p],
+        'segmento': segmento(ap),
+    }
+    menciones = [u.discord_id for u in (closer, setter, triage) if u and u.discord_id]
     return Aviso(emoji=emoji, titulo=titulo, nombre=contacto.get('nombre_cliente') or 'Cliente',
-                 evento=f"{titulo} · {_plata(pago.monto)}" + (f" por {pago.metodo_pago}" if pago.metodo_pago else ''),
-                 estado=pago.estado or '', tono=tono, chips=chips, cajas=cajas, tiles=tiles, pie=f'Venta · pago #{pago.id}',
-                 menciones=menciones)
+                 evento=f"{titulo} · {plata(pago.monto)}" + (f" por {pago.metodo_pago}" if pago.metodo_pago else ''),
+                 # «Completada» parecía «pago completo»: el estado solo va si es otro (Pendiente, Cancelada).
+                 estado=pago.estado if pago.estado in ESTADOS else '', tono=tono, chips=chips, cajas=cajas, tiles=tiles,
+                 pie=f'Venta · pago #{pago.id}', menciones=menciones, plantilla='venta', extra=extra)
 
 
 def canales(pago):

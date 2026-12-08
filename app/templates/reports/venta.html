@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    {% from "reports/_tarjeta.html" import estilos, icono, logo %}
+    {{ estilos(fuente_b64) }}
+    <style>
+        /* Tarjeta de venta (Mario, 07/12/2026): el sello dice qué tipo de pago es; abajo, cuánto lleva pagado,
+           las cuotas que vienen y quién la trajo. */
+        .cab { align-items: center; }
+        .titular { display: flex; align-items: center; gap: 22px; min-width: 0; }
+        .sello { flex-shrink: 0; width: 76px; height: 76px; border-radius: 22px; display: grid; place-items: center;
+                 background: rgb(var(--rgb)); color: var(--ink); box-shadow: 0 10px 30px rgba(var(--rgb), .35); }
+        .sello svg.ic { width: 38px; height: 38px; stroke-width: 1.9; }
+        .evento { color: rgb(var(--rgb)); }
+        .evento span { color: var(--suave); }
+        .convirtio { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--verde); }
+        .convirtio svg.ic { width: 16px; height: 16px; }
+        .derecha { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .estado { padding: 10px 20px; border-radius: 999px; font-size: 16px; font-weight: 800; white-space: nowrap;
+                  color: var(--rojo); background: rgba(232, 92, 74, .14); border: 1px solid rgba(232, 92, 74, .6); }
+
+        .panel { border-radius: 22px; border: 1px solid var(--borde); background: rgba(2, 6, 23, .45); }
+
+        .hero { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: center; padding: 26px 30px; }
+        .hero small, .plan-tit, .quien small { font-size: 13px; color: var(--suave); }
+        .monto { margin-top: 2px; font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: -.02em; color: rgb(var(--rgb)); }
+        .metodo { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 14px 6px 8px; border-radius: 999px;
+                  background: var(--elemento); border: 1px solid var(--borde); font-size: 15px; font-weight: 700; }
+        .metodo span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #fff; }
+        .metodo svg.ic { width: 15px; height: 15px; }
+        .avance .tot { display: flex; justify-content: space-between; align-items: baseline; }
+        .avance .tot b { font-size: 22px; font-weight: 800; }
+        .barra { position: relative; height: 16px; margin: 12px 0 10px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+        .barra i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, rgba(var(--rgb), .75), rgb(var(--rgb))); }
+        .avance .pies { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; }
+        .avance .pies em { font-style: normal; color: var(--suave); font-weight: 600; }
+        .avance .pies .falta { color: var(--rojo); }
+
+        .plan { padding: 22px 30px 26px; }
+        .plan-tit { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: var(--texto); }
+        .plan-tit svg.ic { color: rgb(var(--rgb)); }
+        .linea { position: relative; display: grid; grid-template-columns: repeat({{ (plan.nodos | length) if plan else 1 }}, 1fr); margin-top: 22px; }
+        .linea::before { content: ''; position: absolute; top: 13px; left: calc(50% / {{ (plan.nodos | length) if plan else 1 }});
+                         right: calc(50% / {{ (plan.nodos | length) if plan else 1 }}); height: 2px; background: rgba(255, 255, 255, .16); }
+        .nodo { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 6px; }
+        .punto { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink);
+                 border: 2px solid rgba(255, 255, 255, .35); }
+        .nodo.hecho .punto { background: rgb(var(--rgb)); border-color: rgb(var(--rgb)); color: var(--ink); }
+        .nodo.hecho .punto svg.ic { width: 16px; height: 16px; stroke-width: 3; }
+        .nodo .f { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+        .nodo .m { margin-top: 4px; font-size: 22px; font-weight: 800; }
+        .nodo .s { margin-top: 2px; font-size: 13px; color: var(--suave); }
+        .nodo.hecho .s { color: rgb(var(--rgb)); font-weight: 700; }
+        .nodo.vencida .s { color: var(--rojo); font-weight: 700; }
+
+        .gente { display: grid; grid-template-columns: repeat({{ personas | length }}, 1fr); gap: 12px; }
+        .quien { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border-radius: 16px;
+                 border: 1px solid var(--borde); background: var(--elemento); }
+        .quien > span { flex-shrink: 0; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--c); color: #fff; }
+        .quien b { display: block; margin-top: 1px; font-size: 16px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+        .quien.vacio b { color: var(--tenue); font-weight: 600; }
+        .quien.vacio > span { background: rgba(255, 255, 255, .1); color: var(--tenue); }
+
+        .notas { display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--suave); }
+        .notas b { color: var(--texto); font-weight: 700; }
+    </style>
+</head>
+
+<body>
+    <div class="card" style="--rgb: {{ rgb }}">
+        <div class="cuerpo">
+            <div class="cab">
+                <div class="titular">
+                    <div class="sello">{{ icono(sello.icono) }}</div>
+                    <div>
+                        <div class="evento">{{ sello.texto }}{% if programa %} <span>· {{ programa }}</span>{% endif %}</div>
+                        <h1>{{ nombre }}</h1>
+                        {% if convirtio %}<div class="convirtio">{{ icono('check') }} Convirtió su seña</div>{% endif %}
+                    </div>
+                </div>
+                <div class="derecha">
+                    {% if estado %}<div class="estado">{{ estado }}</div>{% endif %}
+                    {% if segmento %}
+                    <div class="seg" style="--rgb: {{ segmento.rgb }}; --lleno: {{ segmento.anillo }}%">
+                        <div class="anillo"><b>{{ segmento.puntos if segmento.puntos is not none else segmento.letra }}</b></div>
+                        <span>Segmento {{ segmento.letra }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="panel hero">
+                <div>
+                    <small>{{ ingreso.rotulo }}</small>
+                    <div class="monto">{{ ingreso.monto }}</div>
+                    {% if ingreso.metodo %}<div class="metodo"><span style="background: {{ {'stripe': '#635bff', 'paypal': '#0070e0', 'airtm': '#14b8a6', 'binance': '#f0b90b'}.get(ingreso.metodo | lower, 'rgba(255,255,255,.18)') }}">{{ icono('tarjeta') }}</span>{{ ingreso.metodo }}</div>{% endif %}
+                </div>
+                {% if avance %}
+                <div class="avance">
+                    <div class="tot"><small>Total acordado</small><b>{{ avance.total }}</b></div>
+                    <div class="barra"><i style="width: {{ [avance.pct, 3] | max }}%"></i></div>
+                    <div class="pies">
+                        <span>{{ avance.pagado }} <em>pagado · {{ avance.pct }}%</em></span>
+                        {% if avance.pct < 100 %}<span class="falta">Faltan {{ avance.falta }}</span>{% else %}<span style="color: var(--verde)">Pagado completo</span>{% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if plan %}
+            <div class="panel plan">
+                <div class="plan-tit">{{ icono('cal') }} {{ plan.titulo }}</div>
+                <div class="linea">
+                    {% for n in plan.nodos %}
+                    <div class="nodo{% if n.hecho %} hecho{% endif %}{% if n.vencida %} vencida{% endif %}">
+                        <div class="punto">{% if n.hecho %}{{ icono('check') }}{% endif %}</div>
+                        <div class="f">{{ n.fecha }}</div>
+                        <div class="m">{{ n.monto }}</div>
+                        <div class="s">{{ n.sub }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="gente">
+                {% for p in personas %}
+                <div class="quien{% if p.vacio %} vacio{% endif %}" style="--c: {{ p.color }}"><span>{{ icono(p.icono) }}</span>
+                    <div><small>{{ p.rol }}</small><b>{{ p.nombre }}</b></div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if nota or examen %}
+            <div class="notas">
+                {% if nota %}<div><b>Segundo pago:</b> {{ nota }}</div>{% endif %}
+                {% if examen %}<div><b>Examen:</b> {{ examen }}</div>{% endif %}
+            </div>
+            {% endif %}
+
+            <div class="pie">
+                <span>{{ pie }}</span>
+                {{ logo() }}
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

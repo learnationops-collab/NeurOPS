@@ -38,6 +38,8 @@ class Aviso:
     menciones: list = field(default_factory=list)  # IDs de Discord
     texto_extra: str = ''  # va debajo, en el texto (una nota larga que no entra en la imagen)
     encabezado: str = ''  # si está, es todo el texto con las etiquetas detrás (la venta en #📋-reportes)
+    plantilla: str = 'aviso'  # 'venta' dibuja templates/reports/venta.html con `extra`
+    extra: dict = field(default_factory=dict)
 
     def cuerpo(self):
         if self.encabezado:
@@ -55,7 +57,7 @@ class Aviso:
 
     def datos_de_tarjeta(self):
         return {'rgb': TONOS[self.tono][0], 'evento': self.evento or self.titulo, 'nombre': self.nombre,
-                'estado': self.estado, 'chips': self.chips, 'cajas': self.cajas, 'tiles': self.tiles, 'pie': self.pie}
+                'estado': self.estado, 'chips': self.chips, 'cajas': self.cajas, 'tiles': self.tiles, 'pie': self.pie, **self.extra}
 
     def para_academia(self):
         """Los datos de la tarjeta del chat de la Academia (academia.py): los mismos de la imagen."""
@@ -85,7 +87,8 @@ def avisar(canal, aviso, etiqueta='DISCORD', en_hilo=True):
 
     datos = aviso.datos_de_tarjeta()
     kw = {'embed': aviso.embed(), 'color': TONOS[aviso.tono][1], 'etiqueta': etiqueta, 'academia': aviso.para_academia()}
-    armar = lambda: ReportImageService.generate_aviso_card(datos)  # noqa: E731
+    generar = ReportImageService.generate_venta_card if aviso.plantilla == 'venta' else ReportImageService.generate_aviso_card
+    armar = lambda: generar(datos)  # noqa: E731
     if en_hilo:
         return envio.despachar(canal, aviso.cuerpo(), armar, **kw)
     return envio.enviar(canal, aviso.cuerpo(), armar, **kw)
