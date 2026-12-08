@@ -96,6 +96,11 @@
 .rail-prox__n{font-size:13px;color:rgba(255,255,255,.88);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail-prox small{font-size:11px;color:var(--cv-faint)}
 
+/* Cerrar el riel (Mario, 07/12/2026): arriba a la derecha; cerrado, un botón fijo lo vuelve a abrir. */
+.ws-side-cab{display:flex;justify-content:flex-end;margin:-6px -6px 2px}
+.ws-riel-abrir.ws-riel-abrir{position:fixed;top:calc(var(--ws-top,64px) + 12px);right:16px;z-index:30;
+  background:var(--ln-popover-bg,#0d1022);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px -10px rgba(0,0,0,.6)}
+
 /* Comisión: al final del riel. */
 .ws-area .ws-side .ws-com{margin-top:auto;padding:16px 4px 4px;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;box-shadow:none;min-height:0}
 .ws-area .ws-side .ws-com .tud-lbl-v6{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--cv-muted)}
@@ -113,6 +118,7 @@
     display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 20px;padding:16px var(--ws-pad)}
   .ws-area > .ws-side > *{border-top:0}
   .ws-area > :not(.ws-side):not(.dc-shell){grid-row:2}
+  .ws-side-cab{display:none}
 }
 /* Teléfono: el riel es una tira de tarjetas que se desliza de costado (progreso, Hoy, comisión), así el
    tablero arranca a la vista. Las tarjetas miden lo mismo y asoma la siguiente. */

@@ -9,8 +9,9 @@ import {
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
-    CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Share2, Sparkles
+    CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Share2, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
+import { IconButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
 import TourTriage, { abrirTourTriage } from './tourTriage/TourTriage';
 import api from '../../services/api';
@@ -201,6 +202,11 @@ const CloserWorkflowPage = () => {
     // Vista activa v6: 'inbox' (bandeja), 'report' (reporte del día) u otra sección del dock.
     // `?view=report` abre directo el reporte (las rutas viejas /closer/report y /triage/report).
     const [activeView, setActiveView] = useState(() => (searchParams.get('view') === 'report' ? 'report' : 'inbox'));
+    // El riel de la derecha se puede cerrar (Mario, 07/12/2026); se recuerda en este navegador.
+    const [rielCerrado, setRielCerrado] = useState(() => localStorage.getItem('closer:riel-cerrado') === '1');
+    const cambiarRiel = (cerrado) => { setRielCerrado(cerrado); localStorage.setItem('closer:riel-cerrado', cerrado ? '1' : '0'); };
+    // En Seguir, el riel lleva los botones del pool sin fecha (SeguimientosPane los dibuja acá).
+    const [rielPool, setRielPool] = useState(null);
     // Cuántos leads compartidos son nuevos (el punto del dock); se vuelve a contar al cambiar de sección.
     const { lista: compartidos, cargar: contarCompartidos } = useCompartidos();
     useEffect(() => { contarCompartidos(); }, [activeView, contarCompartidos]);
@@ -1601,6 +1607,7 @@ const CloserWorkflowPage = () => {
     // El riel derecho («Tu día»), solo en Confirmar, Reportar, Seguir y Compartidos (ADR-W377).
     const anchoCompleto = activeView !== 'report';
     const conRiel = activeView === 'inbox' || activeView === 'compartidos';
+    const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
         if (id === seccionDelDock) return;
@@ -1815,7 +1822,11 @@ const CloserWorkflowPage = () => {
             {/* Área de Trabajo Principal */}
             {/* Con el sidebar a la derecha (25/11/2026) el contenido va a la izquierda; en «Cerrar el día» no
                 hay sidebar. */}
-            <div className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${anchoCompleto ? ` ws-area${conRiel ? '' : ' ws-area--sin-riel'}` : ''}`}>
+            {conRiel && rielCerrado && (
+                <IconButton className="ws-riel-abrir" icon={<PanelRightOpen size={16} />} label="Abrir el panel" data-tip="Abrir el panel"
+                    onClick={() => cambiarRiel(false)} />
+            )}
+            <div className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${anchoCompleto ? ` ws-area${rielVisible ? '' : ' ws-area--sin-riel'}` : ''}`}>
                 
                 {/* SIGUIENTE · CONFIRMACIÓN (o TU DÍA) · COMISIÓN: desde el 25/11/2026 un sidebar chico a la
                     derecha, pegado al scrollear, con menos texto y más movimiento (pedido de Mario). Antes,
@@ -1825,7 +1836,7 @@ const CloserWorkflowPage = () => {
                     media pantalla. En `.pareja` para que, si no entran las tres, se apilen las tres
                     y nunca quede una sola abajo. En «Cerrar el día» no van (pedido del 28/10/2026):
                     esa vista ya trae su propio resumen del día. */}
-                {conRiel && (() => {
+                {rielVisible && (() => {
                     // "Tu día" tiene que reflejar el trabajo real de HOY en las 3 pestañas, no solo lo
                     // que trajo la pestaña activa (`agendas` es la lista de una sola pestaña, y para
                     // "Confirmar"/"Reportar" solo incluye lo PENDIENTE por diseño del backend — nunca
@@ -1884,6 +1895,12 @@ const CloserWorkflowPage = () => {
                     const streakDays = dailyActivity?.streak_days ?? 0;
                     return (
                         <aside className="tsprow-v6 ws-side" aria-label="Tu día">
+                            <div className="ws-side-cab">
+                                <IconButton icon={<PanelRightClose size={16} />} label="Cerrar el panel" data-tip="Cerrar el panel" size="sm"
+                                    onClick={() => cambiarRiel(true)} />
+                            </div>
+                            {/* En Seguir, el pool sin fecha en lugar del resumen del día (Mario, 07/12/2026). */}
+                            {activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage ? <div ref={setRielPool} /> : (<>
                             <RailResumen paso={activeView === 'inbox' ? activeStep : null} agendas={agendas}
                                 progreso={metrica
                                     ? { titulo: metrica.lbl, hechas: metrica.hechas, total: metrica.total, detalle: metrica.partes?.map(p => `${p.lbl} ${p.texto}`).join(' · ') }
@@ -1892,6 +1909,7 @@ const CloserWorkflowPage = () => {
                                 racha={streakDays} xp={xp} onIr={irASeccion} />
 
                             {!esTriage && <ComisionMesCard />}
+                            </>)}
                         </aside>
                     );
                 })()}
@@ -1975,7 +1993,8 @@ const CloserWorkflowPage = () => {
                     ) : activeStep === 'seguimientos' ? (
                         esTriage
                             ? <SeguirTriage onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} />
-                            : <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero} />
+                            : <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
+                                rielPool={rielVisible ? rielPool : null} />
                     ) : (
                         /* Renderizado Kanban para Llamadas (v7): mismo lenguaje visual que
                            Confirmaciones (3 columnas, kcard-v6), agrupado por urgencia en vez de por

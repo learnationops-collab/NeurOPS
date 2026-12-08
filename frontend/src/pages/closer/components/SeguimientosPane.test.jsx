@@ -25,7 +25,7 @@ const RESPUESTAS = {
     '/closer/followups/pool': { items: POOL },
 };
 
-const retrasos = (filas) => filas.map(f => f.closest('.row-v6').style.animationDelay);
+const retrasos = (filas) => filas.map(f => f.closest('.sg-card').style.animationDelay);
 
 describe('SeguimientosPane: entrada de las filas', () => {
     beforeEach(() => {

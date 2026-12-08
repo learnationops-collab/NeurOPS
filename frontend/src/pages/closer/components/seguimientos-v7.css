@@ -1,0 +1,79 @@
+/* Seguir en tarjetas (Mario, 07/12/2026): atrasados y para hoy en grilla, y el pool sin fecha en el riel.
+   El color de cada tipo (--c) es el de siempre: cobros verde, tomadas ámbar, no tomadas rojo. */
+
+.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+
+.sg-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;
+  min-height:164px;padding:16px 16px 14px;border-radius:18px;border:1px solid var(--v6-bd,rgba(255,255,255,.09));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 9%,transparent),rgba(255,255,255,.02) 55%);
+  transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s,box-shadow .25s;
+  animation:sg-entra .45s cubic-bezier(.16,1,.3,1) backwards}
+.sg-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--c);opacity:.85}
+.sg-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 45%,transparent);
+  box-shadow:0 10px 28px -14px color-mix(in srgb,var(--c) 60%,transparent)}
+.sg-card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sg-card--emerald{--c:#2fbf8f}
+.sg-card--amber{--c:#d9a441}
+.sg-card--rose{--c:#e85c4a}
+.sg-card--hueso{--c:rgba(255,255,255,.12);cursor:default;pointer-events:none}
+
+.sg-card__top{display:flex;align-items:center;gap:8px}
+.sg-card__tipo{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;line-height:1;
+  background:color-mix(in srgb,var(--c) 16%,transparent)}
+.sg-card__tipo-txt{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.sg-card__cuando{margin-left:auto;padding:3px 9px;border-radius:8px;border:1px solid;font-size:11px;font-weight:800;white-space:nowrap}
+.sg-card__nombre{font-size:17px;font-weight:800;line-height:1.2;color:#fff;letter-spacing:-.01em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sg-card .chips-v6{margin-top:0}
+.sg-card__pie{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.sg-card__fuente{min-width:0;font-size:11.5px;font-weight:600;color:var(--v6-tx3,rgba(255,255,255,.4));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-card__gana{display:flex;flex-direction:column;align-items:flex-end;flex:none;line-height:1.1}
+.sg-card__gana small{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--v6-tx3,rgba(255,255,255,.4))}
+.sg-card__gana b{font-size:17px;font-weight:900;color:var(--ln-success-text,#7DEAC0);font-variant-numeric:tabular-nums}
+
+/* Secciones: atrasados, para hoy y el pool abierto. */
+.sg-sec{padding:22px 24px 24px;border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95);scroll-margin-top:calc(var(--ws-top,64px) + 12px)}
+.sg-sec__cab{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sg-sec__cab h3{margin:0;font-size:16px;font-weight:900;color:#fff;letter-spacing:-.01em}
+.sg-sec__cab p{margin:2px 0 0;font-size:12px;font-weight:600;color:#94a3b8}
+.sg-sec__ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;
+  color:var(--ln-brand-2-text,#BFD3FF);background:color-mix(in srgb,var(--ln-brand-2-accent,#4e8bd8) 16%,transparent)}
+.sg-sec__n{font-size:26px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.sg-sec--atrasados{border-color:color-mix(in srgb,#e85c4a 32%,transparent);
+  background:linear-gradient(160deg,color-mix(in srgb,#e85c4a 8%,transparent),rgba(17,18,25,.95) 40%)}
+.sg-sec--atrasados .sg-sec__ico{color:#F5A99C;background:color-mix(in srgb,#e85c4a 18%,transparent);animation:sg-late 2.4s ease-in-out infinite}
+.sg-sec--atrasados .sg-sec__n{color:#F5A99C}
+.sg-sec--pool{border-color:color-mix(in srgb,var(--cl-magenta,#FF3FA4) 28%,transparent)}
+
+.sg-vacio{padding:28px 12px;text-align:center;font-size:12px;font-weight:700;color:#64748b}
+.sg-vacio--ok{border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95);color:#34d399}
+
+/* Los botones del pool: tres en fila arriba (riel cerrado) o apilados en el riel. */
+.sg-pool{padding:18px 20px 20px;border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95)}
+.sg-pool__cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sg-pool__cab b{font-size:14px;font-weight:800;color:#fff}
+.sg-pool__cab span{font-size:12px;font-weight:600;color:var(--cv-muted,rgba(255,255,255,.62))}
+.sg-pool__botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sg-pool__btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;
+  border:1px solid var(--v6-bd,rgba(255,255,255,.09));background:rgba(255,255,255,.03);transition:background .2s,border-color .2s,transform .2s}
+.sg-pool__btn:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
+.sg-pool__btn:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sg-pool__btn[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:var(--c)}
+.sg-pool__btn--emerald{--c:#2fbf8f}
+.sg-pool__btn--amber{--c:#d9a441}
+.sg-pool__btn--rose{--c:#e85c4a}
+.sg-pool__ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.sg-pool__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sg-pool__txt b{font-size:13px;font-weight:700;color:#fff;line-height:1.2}
+.sg-pool__txt small{font-size:11px;line-height:1.3;color:var(--cv-faint,rgba(255,255,255,.42))}
+.sg-pool__n{flex:none;min-width:26px;height:24px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#fff;background:color-mix(in srgb,var(--c) 30%,transparent);font-variant-numeric:tabular-nums}
+
+/* En el riel: sin caja, apilados, con el lenguaje de las secciones del riel. */
+.sg-pool--riel{padding:4px 4px 14px;border:0;border-radius:0;background:none}
+.sg-pool--riel .sg-pool__botones{grid-template-columns:1fr;gap:8px}
+.sg-pool--riel .sg-pool__cab b{font-size:13px;color:var(--cv-muted,rgba(255,255,255,.62))}
+
+@keyframes sg-entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes sg-late{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e85c4a 12%,transparent)}}
+@media (prefers-reduced-motion:reduce){.sg-card,.sg-sec--atrasados .sg-sec__ico{animation:none}.sg-card:hover,.sg-pool__btn:hover{transform:none}}
