@@ -601,3 +601,6 @@
 
 ### 08/12/2026 · Reporte del día: Enviar y números como el dashboard (ADR-W423)
 - Botón «Enviar reporte» (nada lo bloquea; lo que falta se avisa). Números del closer contados como el dashboard: show up 1ª/2ª/promedio, seña aparte de venta, cash neto y revenue. Vista en dos columnas con «Quién suma en cada número».
+
+### 08/12/2026 · Mi cartera por lead y barra nueva (ADR-W424)
+- Agendas muestra un lead por fila con su recorrido de llamadas y su estado final; la tira cuenta como el dashboard. Barra única (Filtros, Agrupar, Ordenar, Vista), ventana «Filtros» con los guardados adentro, sin recuadro ni cuentas de más. Header del espacio del closer: solo el isotipo, buscador chico.
