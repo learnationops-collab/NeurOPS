@@ -595,3 +595,6 @@
 
 ### 08/12/2026 · Tiles de closers y revenue (ADR-W422)
 - Show up promedio (1ª y 2ª debajo), Close rate / call con señas debajo, Cash collected y Revenue (lo vendido). «No cerradas» abre Revisar filtrado.
+
+### 08/12/2026 · Triage recupera Confirmar
+- Confirmar vuelve al dock del triage y es su paso de inicio; en closing sigue afuera (ADR-W417).
