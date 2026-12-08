@@ -11,7 +11,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user
 
 from app.decorators import _acceso_denegado, require_cron_secret
-from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING
+from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import (
     anuncios_service, fuentes_registros_service, meta_ads_service, meta_programas_service, segmentos_marketing_service,
     workshop_meta_service,
@@ -20,7 +20,7 @@ from app.services.comercial_service import ComercialService
 
 bp = Blueprint('marketing_anuncios', __name__)
 
-ROLES_CON_ACCESO = (ROLE_ADMIN, ROLE_DIRECTOR_MARKETING)
+ROLES_CON_ACCESO = (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING)  # operador: Marketing nuevo (ADR-W443)
 PERIODO_MAXIMO = 400
 
 

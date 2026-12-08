@@ -84,7 +84,9 @@ const useDockNavigation = () => {
                 { id: 'settings', icon: Settings, label: 'Control Técnico', path: '/ops/dashboard' },
                 { id: 'agendas', icon: CalendarDays, label: 'Registro Agendas', path: '/ops/agendas' },
                 { id: 'ventas', icon: DollarSign, label: 'Registro Ventas', path: '/ops/ventas' },
-                { id: 'course-editor', icon: GraduationCap, label: 'Editor de Curso', path: '/ops/course-editor' }
+                { id: 'course-editor', icon: GraduationCap, label: 'Editor de Curso', path: '/ops/course-editor' },
+                // Marketing nuevo (ADR-W443), a prueba.
+                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing (nuevo)', path: '/marketing' }
             ];
         } else if (user?.role === 'director_comercial') {
             // Rol enfocado en ventas: closing (Closers) y setting (Setters), sin

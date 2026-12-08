@@ -5,13 +5,13 @@ from datetime import date
 from flask import Blueprint, jsonify, request
 
 from app.decorators import _acceso_denegado
-from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING
+from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import direccion_marketing_service, setting_analisis_service
 from app.services.comercial_service import ComercialService
 
 bp = Blueprint('direccion_marketing', __name__)
 
-ROLES_CON_ACCESO = (ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING)
+ROLES_CON_ACCESO = (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING)  # operador: ADR-W443
 PERIODO_MAXIMO = 400
 
 
