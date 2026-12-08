@@ -397,6 +397,7 @@ export const TABLAS = {
             { key: 'setter', label: 'Setter', de: setterDeVenta },
             { key: 'fuente_detalle', label: 'Detalle de la fuente', de: detalleFuenteDe, oculta: true },
             FACETA_SEGMENTO,
+            FACETA_PAIS,
             // El estado de la seña lo agrega el backend a la fila (`sena_estado`): en qué terminó
             // esa reserva, con la MISMA derivación con la que el panel Señas la cuenta. Viene la
             // clave (`pago_completo`…) y acá se traduce a la etiqueta, que es contra lo que se
@@ -539,6 +540,7 @@ export const TABLAS = {
             { key: 'post_call', label: 'Post call', de: (f) => f.post_call.label, ayuda: ayudaDelEstado },
             { key: 'closer', label: 'Closer', de: (f) => f.closer },
             FACETA_SEGMENTO,
+            FACETA_PAIS,
             { key: 'confirmada', label: 'Confirmada', de: fueConfirmada },
             { key: 'asistio', label: 'Asistió', de: asistio },
             { key: 'presento', label: 'Presentó', de: presento },

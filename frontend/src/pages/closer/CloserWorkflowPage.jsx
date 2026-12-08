@@ -1632,7 +1632,7 @@ const CloserWorkflowPage = () => {
                 30/09/2026): crear una agenda o un referido, "Quiero procrastinar" y la sesión
                 viven al final del dock, en `MenuSesion`; el Playbook y Learnito, en Cortex (el Portal). */}
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-                <div className="topin topin--buscador">
+                <div className={`topin topin--buscador${activeView === 'cartera' ? ' topin--barra' : ''}`}>
                     <div className="brand-v6">
                         {/* Solo el isotipo (Mario, 08/12/2026): el aprobado de la biblioteca de logos, sin aura por el tamaño. */}
                         <svg className="logo-v6" viewBox="0 0 100 100" role="img" aria-label="Learnation">
@@ -1649,8 +1649,11 @@ const CloserWorkflowPage = () => {
                         {/* El recordatorio de las novedades sin terminar (ADR-W263). */}
                         <span data-nv-recuerda="" style={{ display: 'contents' }} />
                     </div>
-                    
-                    <div className="search-v6">
+                    {/* En Mi cartera la barra de la lista (tablas, filtros, período) sube acá y el buscador
+                        queda en la lupa (Mario, 08/12/2026). La llena `Revisar` por un portal. */}
+                    {activeView === 'cartera' && <div id="ws-barra" className="ws-barra" />}
+
+                    <div className={`search-v6${activeView === 'cartera' && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}>
                         <div className="buscar-fila-v6">
                         <div className="sinner-v6">
                             {/* Mientras se abre el lead que se tocó, la lupa gira: es un aviso de
@@ -1663,6 +1666,7 @@ const CloserWorkflowPage = () => {
                                 ref={buscadorRef}
                                 placeholder={paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
                                 autoComplete="off"
+                                aria-label="Buscar un lead"
                                 aria-busy={resolviendoLead}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}

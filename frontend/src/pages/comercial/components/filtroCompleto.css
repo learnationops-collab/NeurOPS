@@ -82,3 +82,10 @@
 /* En Revisar el período, el segmento y el país subieron a la lista: la barra de la página, vacía, no ocupa lugar. */
 .dc-shell .barra-der:empty{display:none}
 .dc-shell .barra:has(> .barra-der:empty:only-child){display:none}
+
+/* La barra de Revisar en una sola fila; en el espacio del closer sube al header (`#ws-barra`). */
+.dc-shell .rev-barra .tabs{margin-right:var(--s2)}
+.dc-shell.rev-arriba{min-width:0}
+.dc-shell.rev-arriba .rev-barra{margin:0;flex-wrap:nowrap}
+.dc-shell.rev-arriba .rev-barra .rev-fin{flex-wrap:nowrap}
+@media (max-width:1100px){.dc-shell.rev-arriba .rev-barra,.dc-shell.rev-arriba .rev-barra .rev-fin{flex-wrap:wrap}}

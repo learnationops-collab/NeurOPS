@@ -2591,3 +2591,20 @@ select option {
     background-color: #0f172a;
     color: #f8fafc;
 }
+
+/* Mi cartera (Mario, 08/12/2026): la barra de la lista va en el header y el buscador queda en la lupa. */
+.topin.topin--buscador.topin--barra { max-width: none; grid-template-columns: auto minmax(0, 1fr) auto; }
+.topin--barra .ws-barra { min-width: 0; }
+.topin--barra .search-v6 { margin: 0; max-width: none; }
+.topin--barra .sinner-v6 { width: 230px; }
+.topin--barra .sresults-v6 { left: auto; right: 0; width: min(420px, 92vw); }
+.topin--barra .search-v6--icono .sinner-v6 { position: relative; width: 34px; height: 34px; border-radius: 999px; }
+.topin--barra .search-v6--icono .sinner-v6 > svg { margin-left: 8px; }
+.topin--barra .search-v6--icono .sinner-v6 input { position: absolute; inset: 0; width: 100%; padding: 0 !important; opacity: 0; cursor: pointer; }
+.topin--barra .search-v6--icono .sinner-v6:focus-within { width: 230px; border-radius: 13px; }
+.topin--barra .search-v6--icono .sinner-v6:focus-within input { position: static; opacity: 1; padding: 8px 10px !important; cursor: text; }
+@media (max-width: 900px) {
+  .topin.topin--buscador.topin--barra { grid-template-columns: auto 1fr; }
+  .topin--barra .ws-barra { grid-column: 1 / -1; order: 3; }
+  .topin--barra .search-v6 { justify-self: end; }
+}

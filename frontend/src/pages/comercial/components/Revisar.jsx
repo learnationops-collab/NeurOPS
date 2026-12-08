@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, Download, Inbox, Plus, Rows, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 // El ícono "i" es el `Tip` compartido: la burbuja va en un portal porque acá cae al final de la
 // barra, pegada al borde derecho, y antes se cortaba (ver `Tip.jsx`).
@@ -6,7 +7,6 @@ import { FalloCarga, Tip, fmt } from './Shared';
 import { DIMENSION_PROPIA, TABLAS_POR_ROL, defDe, valoresVigentes } from './tablasDef';
 import { defDeTabla } from './tablasSetter';
 import FiltroCompleto from './FiltroCompleto';
-import MenuVista from './MenuVista';
 import TotalesTira from './TotalesTira';
 import { totalesDe } from './totalesRevisar';
 import { admiteLeads, defDeLeads, leadsDe, quienEs } from './leadsDeAgendas';
@@ -16,7 +16,6 @@ import RevisarLista, { EsqueletoRevisar, claveDe } from './RevisarLista';
 import { columnasOrdenables, ordenarFilas, siguienteOrden } from './ordenFilas';
 import MenuOrdenar from './MenuOrdenar';
 import AcademiaBarra, { SelectorColumnas } from './AcademiaBarra';
-import { useModoVista } from '../../../components/listas/useModoVista';
 import { useGruposElegidos } from '../../../components/listas/useGruposElegidos';
 import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple, rotuloDe, rotuloModo } from './filtroFacetas';
 
@@ -101,7 +100,11 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
 
     // Lista o tarjetas, con la elección recordada. La clave es por tabla: mirar las agendas como
     // lista y las ventas como tarjetas es una preferencia razonable, no una inconsistencia.
-    const { modo: modoVista, setModo: setModoVista } = useModoVista(`comercial_view_mode_${tabla}`);
+    // Siempre lista (Mario, 08/12/2026): «Vista» se fue de la barra; por lead o por llamada se elige en Agrupar.
+    const modoVista = 'lista';
+    // El espacio del closer ofrece su barra de arriba (`#ws-barra`): ahí va esta, en vez de sobre la lista.
+    const [arriba, setArriba] = useState(null);
+    useEffect(() => { setArriba(document.getElementById('ws-barra')); }, []);
 
     // Quien opera ve Ventas con su estado, su agenda y las no completadas (ver `defDe`). Quien mira
     // solo sus filas con rol setters (el setter mismo) ve las tablas a su medida: sin la columna de sí
@@ -408,28 +411,27 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const unidadTexto = porLeads ? (visibles.length === 1 ? 'lead' : 'leads')
         : (visibles.length === 1 ? 'registro' : 'registros');
     const alternarMenu = (k) => () => setMenu(m => (m === k ? null : k));
+    const conUnidad = !operacion && admiteLeads(tabla, def);
+    const porLlamada = conUnidad && unidad === 'llamadas';
+    const enBarra = (nodo) => (arriba
+        ? createPortal(<div className="dc-shell dc-shell--embebido rev-arriba">{nodo}</div>, arriba) : nodo);
 
     return (
         <section className={`panel panel--plano${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
-            {/* Arriba, el contenedor: qué tabla y de qué período, segmento y país (ADR-W424). */}
-            {(deLaFila.length > 1 || controles) && (
-                <div className="rev-cab">
-                    {deLaFila.length > 1 && (
-                        <div className="tabs" role="tablist" aria-label="Tabla">
-                            {deLaFila.map(k => (
-                                <button key={k} type="button" role="tab" aria-selected={tabla === k}
-                                    className="tab" onClick={() => setTabla(k)}>
-                                    {defDeTabla(k, rol, !puedeElegirEquipo).label}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                    {controles && <div className="barra-der">{controles}</div>}
-                </div>
-            )}
-
-            {/* Una sola barra: filtros, agrupar, ordenar y vista. Todo lo que recorta la lista vive en «Filtros». */}
+            {/* Una sola barra (Mario, 08/12/2026): tablas, filtros, agrupar, ordenar y el período. Todo lo que
+                recorta la lista vive en «Filtros». En el espacio del closer sube a la barra de arriba. */}
+            {enBarra(
             <div className="rev-barra" ref={barra}>
+                {deLaFila.length > 1 && (
+                    <div className="tabs" role="tablist" aria-label="Tabla">
+                        {deLaFila.map(k => (
+                            <button key={k} type="button" role="tab" aria-selected={tabla === k}
+                                className="tab tab--sm" onClick={() => setTabla(k)}>
+                                {defDeTabla(k, rol, !puedeElegirEquipo).label}
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <button type="button" className={`pastilla${puestos ? ' pastilla--on' : ''}`}
                     aria-expanded={menu === 'config'} aria-haspopup="dialog" aria-label="Filtro completo"
                     onClick={alternarMenu('config')}>
@@ -442,15 +444,29 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                 {agrupables.length > 0 && (
                     <div style={{ position: 'relative' }}>
                         <button type="button"
-                            className={`pastilla${dimension ? ' pastilla--on' : ''}`}
+                            className={`pastilla${dimension || porLlamada ? ' pastilla--on' : ''}`}
                             aria-expanded={menu === 'agrupar'} aria-haspopup="menu"
                             onClick={alternarMenu('agrupar')}>
                             <Rows size={15} aria-hidden="true" />
-                            {dimension ? `Por ${dimension.label.toLowerCase()}` : 'Agrupar'}
+                            {dimension ? `Por ${dimension.label.toLowerCase()}` : porLlamada ? 'Por llamada' : 'Agrupar'}
                             <ChevronDown size={14} aria-hidden="true" />
                         </button>
                         {menu === 'agrupar' && (
                             <div ref={agruparEnPantalla} className="menu" role="menu" aria-label="Agrupar por">
+                                {conUnidad && (
+                                    <>
+                                        <p className="menu-rot">Una fila por</p>
+                                        {[['leads', 'Lead', 'con su estado final'], ['llamadas', 'Llamada', 'cada agenda']].map(([k, label, nota]) => (
+                                            <button key={k} type="button" className="menu-item" role="menuitemradio"
+                                                aria-checked={unidad === k}
+                                                onClick={() => { setUnidad(k); setAgrupacion(null); setOrden(null); setMenu(null); }}>
+                                                <span className="trunc">{label}</span>
+                                                <span className="cuenta">{nota}</span>
+                                            </button>
+                                        ))}
+                                        <p className="menu-rot">Agrupar por</p>
+                                    </>
+                                )}
                                 <button type="button" className="menu-item" role="menuitemradio"
                                     aria-checked={!agrupacion}
                                     onClick={() => { setAgrupacion(null); setMenu(null); }}>
@@ -473,11 +489,6 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
 
                 <MenuOrdenar ordenables={ordenables} orden={orden} abierto={menu === 'ordenar'}
                     onAlternar={alternarMenu('ordenar')} onElegir={elegirOrden} />
-
-                <MenuVista abierto={menu === 'vista'} onAlternar={alternarMenu('vista')}
-                    modo={modoVista} setModo={(m) => { setModoVista(m); setMenu(null); }}
-                    unidad={!operacion && admiteLeads(tabla, def) ? unidad : null}
-                    setUnidad={(u) => { setUnidad(u); setAgrupacion(null); setOrden(null); setMenu(null); }} />
 
                 {def.colsAcademia && (
                     <SelectorColumnas base={def.vistaBase} academia={conAcademia} onCambiar={setColumnas} />
@@ -520,8 +531,9 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                     <Tip titulo="Qué estás mirando" texto={porLeads
                         ? 'Los leads con llamadas en el período, cada uno con su recorrido y en qué terminó. Tocá una fila para abrir el lead.'
                         : def.ayuda} />
+                    {controles}
                 </div>
-            </div>
+            </div>)}
 
             {menu === 'config' && (
                 <FiltroCompleto def={def} filas={filas} facetas={facetas} setFacetas={cambiarFacetas}

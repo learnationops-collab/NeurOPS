@@ -799,7 +799,10 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     const pildorasAlcance = (
         <>
             {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
-            {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
+            {/* En Revisar el segmento y el país se eligen en «Filtros» (Mario, 08/12/2026): acá solo quedan si
+                vienen puestos de Analizar, para poder sacarlos. */}
+            {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas'))
+                && (seccion !== 'revisar' || segmentoDeUrl || paisDeUrl) && (
                 <>
                     <PildoraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })}
                         elegidos={compartir ? segCompartido : elegidosSeg} onElegir={elegirSeg} />
@@ -901,10 +904,16 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     entre todas). Ademas trae la animacion de entrada de la referencia. */}
                 {/* Con el filtro compartido, segmento y país se eligen en el Filtro completo de Analizar y de
                     Revisar › Agendas (ADR-W190): ahí las barras no van; en el resto de las tablas, eligen lo mismo. */}
-                {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
+                {/* En Revisar el segmento y el país se eligen en «Filtros» (Mario, 08/12/2026): acá solo quedan si
+                vienen puestos de Analizar, para poder sacarlos. */}
+            {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas'))
+                && (seccion !== 'revisar' || segmentoDeUrl || paisDeUrl) && (
                     <BarraSegmento vista={segmentoDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />
                 )}
-                {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas')) && (
+                {/* En Revisar el segmento y el país se eligen en «Filtros» (Mario, 08/12/2026): acá solo quedan si
+                vienen puestos de Analizar, para poder sacarlos. */}
+            {!esperaFechas && !(compartir && (seccion === 'analizar' || tablaActual === 'agendas'))
+                && (seccion !== 'revisar' || segmentoDeUrl || paisDeUrl) && (
                     <BarraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />
                 )}
                 <div className="vista">
