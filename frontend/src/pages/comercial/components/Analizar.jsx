@@ -359,9 +359,9 @@ const TileComisiones = ({ bloque, antes, tasa, porCobrar, ver }) => {
             help={`${Math.round((tasa ?? 0.1) * 100)}% del cash neto del período. Hoy: la del cash que entró hoy. Posibles: la de lo que falta cobrar a hoy, neto con las fees del período. Son estimadas: Payroll paga sobre lo que llega a bancos.`}
             antes={antes} humo={[v('success'), v('brand-primary'), v('success'), v('brand-navy')]}
             sub={<Fichas items={[
-                hoy && tasa != null && { clave: 'hoy', Icono: Sun, color: v('warning'), valor: fmt.money(hoy.cash * tasa),
-                    titulo: `Hoy: ${fmt.money(hoy.cash * tasa)} (cash neto de hoy: ${fmt.money(hoy.cash)})` },
-                posibles != null && { clave: 'posibles', Icono: Hourglass, color: v('info'), valor: fmt.money(posibles),
+                tasa != null && { clave: 'hoy', Icono: Sun, rot: 'Hoy', color: v('warning'), valor: fmt.money((hoy?.cash || 0) * tasa),
+                    titulo: `Hoy: ${fmt.money((hoy?.cash || 0) * tasa)} (cash neto de hoy: ${fmt.money(hoy?.cash || 0)})` },
+                posibles != null && { clave: 'posibles', Icono: Hourglass, rot: 'Posibles', color: v('info'), valor: fmt.money(posibles),
                     titulo: `Posibles: ${fmt.money(posibles)} (falta cobrar a hoy: ${fmt.money(falta)})` },
             ]} />}
             ver={ver} baja="p-cash" />
@@ -369,7 +369,6 @@ const TileComisiones = ({ bloque, antes, tasa, porCobrar, ver }) => {
 };
 
 const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion, vsLabel, fuentes, irA, filtros, filtrado }) => {
-    const llamadas = bloque.base_llamadas ?? bloque.base_show_up;
     const antes = (campo, f) => (previo?.[campo] != null
         ? { actual: bloque[campo], previo: previo[campo], texto: f(previo[campo]), vs: vsLabel } : null);
     return (
@@ -379,13 +378,11 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                 <Tile label="Show up" valor={fmt.pct(bloque.show_up)} color={v('success')}
                     help="Se presentaron, sobre las llamadas que ya pasaron (1ª y 2ª juntas, también las sin reportar). Debajo, cada llamada."
                     antes={antes('show_up', fmt.pct)} humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                    cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(llamadas, 'llamada', 'llamadas'),
-                        pct: bloque.show_up, frase: `de ${fmt.plural(llamadas, 'llamada', 'llamadas')}` }}
                     sub={bloque.base_1 != null ? (
                         <Fichas items={[
-                            { clave: '1', Icono: PhoneCall, marca: '1', pct: bloque.show_up_1, base: bloque.base_1, color: v('success'),
+                            { clave: '1', Icono: PhoneCall, rot: 'Primeras', pct: bloque.show_up_1, base: bloque.base_1, color: v('success'),
                                 titulo: `1ª llamada: ${bloque.asistieron_1} de ${bloque.base_1} se presentaron` },
-                            { clave: '2', Icono: PhoneForwarded, marca: '2', pct: bloque.show_up_2, base: bloque.base_2, color: v('info'),
+                            { clave: '2', Icono: PhoneForwarded, rot: 'Segundas', pct: bloque.show_up_2, base: bloque.base_2, color: v('info'),
                                 titulo: `2ª llamada o más: ${bloque.asistieron_2} de ${bloque.base_2} se presentaron` },
                         ]} />
                     ) : undefined}
@@ -393,10 +390,8 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                 <Tile label="Close rate" valor={fmt.pct(bloque.close_rate)} color={v('error')}
                     help="Ventas (pago completo o split pay) sobre las personas que se presentaron. Debajo, contando también las señas."
                     antes={antes('close_rate', fmt.pct)} humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
-                    cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
-                        frase: `de ${fmt.plural(bloque.asistieron, 'persona', 'personas')}` }}
                     sub={bloque.close_rate_senas != null ? (
-                        <Fichas items={[{ clave: 'senas', Icono: Coins, pct: bloque.close_rate_senas, base: bloque.asistieron,
+                        <Fichas items={[{ clave: 'senas', Icono: Coins, rot: 'Con señas', pct: bloque.close_rate_senas, base: bloque.asistieron,
                             color: v('brand-secondary'),
                             titulo: `Contando las señas: ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron} personas` }]} />
                     ) : undefined}
@@ -406,10 +401,10 @@ const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion
                     help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}. Debajo, el ticket promedio de las ventas nuevas y el revenue: lo vendido, no lo cobrado (una seña de $150 por un programa de $1.500 suma $1.500 al revenue).`}
                     humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
                     sub={<Fichas items={[
-                        { clave: 'ticket', Icono: Ticket, color: v('brand-secondary-light'),
+                        { clave: 'ticket', Icono: Ticket, rot: 'Ticket', color: v('brand-secondary-light'),
                             valor: bloque.ticket_neto != null ? fmt.money(bloque.ticket_neto) : '—',
                             titulo: 'Ticket promedio: lo cobrado en cada venta nueva, neto' },
-                        { clave: 'revenue', Icono: TrendingUp, color: v('info'), valor: fmt.money(bloque.revenue ?? 0), onClick: abrir(irA, D.revenue),
+                        { clave: 'revenue', Icono: TrendingUp, rot: 'Revenue', color: v('info'), valor: fmt.money(bloque.revenue ?? 0), onClick: abrir(irA, D.revenue),
                             titulo: `Revenue: ${bloque.ventas_revenue ? `lo vendido en ${fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas')}` : 'sin ventas nuevas'}` },
                     ]} />}
                     antes={antes('cash_neto', fmt.money)} ver={abrir(irA, D.cash)} baja="p-cash" />

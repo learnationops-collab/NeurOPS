@@ -645,3 +645,7 @@
 
 ### 08/12/2026 · Tarjeta del closer con marca y gráficos, y victoria general (ADR-W436)
 - La tarjeta de Discord del closer lleva el logo y los colores de Learnation: cash destacado, embudo de llamadas dibujado, tasas en anillos y slots en puntos. La victoria puede ser «De un lead» o «General» (sin persona), y mañana pide «Tu objetivo para mañana». La victoria general es para closers, setters y triage.
+
+### 08/12/2026 · Tiles del closer alineados, con franja integrada (ADR-W437)
+- El pie de los cuatro tiles es una franja de celdas con ícono, rótulo corto y número; sin «5 de 7 llamadas» ni «0 de 4 personas». Todo queda a la misma altura.
+- Diagnóstico de Marlon (solo lectura): no registra ninguna 2ª llamada (0 marcadas «2da call» desde noviembre); el cálculo está bien.

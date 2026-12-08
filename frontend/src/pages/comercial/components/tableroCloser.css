@@ -235,27 +235,37 @@
 
 /* ---------- Gráficos chicos (MiniGraficos.jsx, ADR-W432) ---------- */
 .dc-shell .mg-meds { display: grid; gap: 5px; }
-/* Pie de los tiles sin palabras: ícono en un anillo que se llena (Fichas, ADR-W435). */
-.dc-shell .mg-fichas { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.dc-shell .mg-ficha { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font: inherit; color: inherit;
-    animation: mgFicha .45s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.15s + var(--i) * 90ms); }
-.dc-shell .mg-ficha-ico { position: relative; display: grid; place-items: center; width: 34px; height: 34px; color: var(--c); flex: none; }
-.dc-shell .mg-ficha-anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.dc-shell .mg-ficha-anillo circle { fill: none; stroke-width: 3; }
-.dc-shell .mg-ficha-pista { stroke: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
-.dc-shell .mg-ficha-arco { stroke: var(--c); stroke-linecap: round; stroke-dasharray: var(--p) 100;
+/* Los cuatro tiles con la cabecera del mismo alto, haya o no variación: así la cifra y la franja quedan en línea. */
+.dc-shell .tc-kpis .kpi-cab { min-height: 26px; }
+/* Pie de los tiles: una franja de celdas iguales con ícono en anillo, rótulo y número (Fichas, ADR-W437). */
+.dc-shell .kpi-sub:has(> .mg-tira) { margin-top: 12px; }
+.dc-shell .mg-tira { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: 100%;
+    border: 1px solid color-mix(in srgb, var(--text-on-surface) 9%, transparent); border-radius: 12px;
+    background: color-mix(in srgb, var(--text-on-surface) 4%, transparent); overflow: hidden; }
+.dc-shell .mg-celda { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 8px 10px; border: 0; background: none;
+    font: inherit; color: inherit; text-align: left; animation: mgCelda .45s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.15s + var(--i) * 90ms); }
+.dc-shell .mg-celda + .mg-celda { border-left: 1px solid color-mix(in srgb, var(--text-on-surface) 9%, transparent); }
+.dc-shell .mg-celda-ico { position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; color: var(--c); }
+.dc-shell .mg-anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.dc-shell .mg-anillo circle { fill: none; stroke-width: 3; }
+.dc-shell .mg-anillo-pista { stroke: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
+.dc-shell .mg-anillo-arco { stroke: var(--c); stroke-linecap: round; stroke-dasharray: var(--p) 100;
     animation: mgArco .9s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(.25s + var(--i) * 90ms); }
-.dc-shell .mg-ficha-arco--entero { opacity: .35; }
-.dc-shell .mg-ficha-ico sup { position: absolute; top: -3px; right: -5px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 999px;
-    display: grid; place-items: center; font-size: 9px; font-weight: 800; line-height: 1; color: var(--surface, #0d1020); background: var(--c); }
-.dc-shell .mg-ficha b { font-size: 15px; font-weight: 800; color: var(--text-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dc-shell button.mg-ficha { cursor: pointer; border-radius: 999px; transition: transform .15s ease; }
-.dc-shell button.mg-ficha:hover .mg-ficha-arco--entero { opacity: 1; }
-.dc-shell button.mg-ficha:active { transform: scale(.96); }
-.dc-shell button.mg-ficha:focus-visible { outline: 2px solid var(--focus, var(--info)); outline-offset: 3px; }
-@keyframes mgFicha { from { opacity: 0; transform: translateY(4px) scale(.9); } }
+.dc-shell .mg-anillo-arco--entero { opacity: .35; }
+.dc-shell .mg-celda-txt { display: grid; gap: 1px; min-width: 0; }
+.dc-shell .mg-celda-rot { font-size: 11px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-shell .mg-celda b { font-size: 15px; font-weight: 800; line-height: 1.15; color: var(--text-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-shell .mg-celda--vacia { color: var(--text-muted); }
+.dc-shell .mg-celda--vacia .mg-celda-ico { color: var(--text-muted-40, var(--text-muted)); }
+.dc-shell .mg-celda--vacia b { color: var(--text-muted); }
+.dc-shell button.mg-celda { cursor: pointer; transition: background .15s ease; }
+.dc-shell button.mg-celda:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.dc-shell button.mg-celda:hover .mg-anillo-arco--entero { opacity: 1; }
+.dc-shell button.mg-celda:active { transform: scale(.98); }
+.dc-shell button.mg-celda:focus-visible { outline: 2px solid var(--focus, var(--info)); outline-offset: -2px; }
+@keyframes mgCelda { from { opacity: 0; transform: translateY(4px); } }
 @keyframes mgArco { from { stroke-dasharray: 0 100; } }
-@media (prefers-reduced-motion: reduce) { .dc-shell .mg-ficha, .dc-shell .mg-ficha-arco { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .mg-celda, .dc-shell .mg-anillo-arco { animation: none; } }
 .dc-shell .mg-med { display: grid; grid-template-columns: 52px minmax(40px, 120px) 38px; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dc-shell .mg-med-rot { white-space: nowrap; }

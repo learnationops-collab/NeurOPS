@@ -20,31 +20,36 @@ export const Medidores = ({ items }) => {
 };
 
 /**
- * El pie de un tile sin palabras (ADR-W435): cada cifra es un ícono dentro de un anillo, con el número al lado. Con
- * `pct` el anillo se llena hasta ese %; sin él queda entero y tenue. `marca` es un número chico sobre el ícono (1, 2).
- * El rótulo va en el `title` y en el `aria-label`. Las de `base` 0 no se dibujan; con `onClick` la cifra abre su lista.
+ * El pie de un tile (ADR-W437): una franja con celdas iguales, cada una con su ícono en un anillo, un rótulo corto y el
+ * número. Con `pct` el anillo se llena hasta ese %; sin él queda entero y tenue. Una cifra sin base (`base` 0) queda
+ * en su lugar con «—», así todos los tiles tienen la misma forma. Con `onClick` la celda abre su lista.
  */
 export const Fichas = ({ items }) => {
-    const visibles = items.filter(x => x && x.base !== 0);
+    const visibles = items.filter(Boolean);
     if (!visibles.length) return null;
     return (
-        <span className="mg-fichas">
-            {visibles.map(({ clave, Icono, marca, pct, valor, titulo, color = 'var(--info)', onClick }, i) => {
+        <span className="mg-tira" style={{ '--n': visibles.length }}>
+            {visibles.map(({ clave, Icono, rot, pct, valor, base, titulo, color = 'var(--info)', onClick }, i) => {
                 const Tag = onClick ? 'button' : 'span';
-                const lleno = pct == null ? 100 : Math.max(0, Math.min(100, pct));
+                const vacio = base === 0;
+                const conPct = pct != null && !vacio;
                 return (
-                    <Tag key={clave} className="mg-ficha" title={titulo} aria-label={titulo}
+                    <Tag key={clave} className={`mg-celda${vacio ? ' mg-celda--vacia' : ''}`} title={titulo}
                         style={{ '--c': color, '--i': i }} {...(onClick ? { type: 'button', onClick } : {})}>
-                        <span className="mg-ficha-ico" aria-hidden="true">
-                            <svg className="mg-ficha-anillo" viewBox="0 0 36 36">
-                                <circle className="mg-ficha-pista" cx="18" cy="18" r="15.5" />
-                                <circle className={`mg-ficha-arco${pct == null ? ' mg-ficha-arco--entero' : ''}`} cx="18" cy="18"
-                                    r="15.5" pathLength="100" style={{ '--p': lleno }} />
+                        <span className="mg-celda-ico" aria-hidden="true">
+                            <svg className="mg-anillo" viewBox="0 0 36 36">
+                                <circle className="mg-anillo-pista" cx="18" cy="18" r="15.5" />
+                                {!vacio && (
+                                    <circle className={`mg-anillo-arco${conPct ? '' : ' mg-anillo-arco--entero'}`} cx="18" cy="18"
+                                        r="15.5" pathLength="100" style={{ '--p': conPct ? Math.max(0, Math.min(100, pct)) : 100 }} />
+                                )}
                             </svg>
-                            <Icono size={14} strokeWidth={2.2} />
-                            {marca && <sup>{marca}</sup>}
+                            <Icono size={13} strokeWidth={2.2} />
                         </span>
-                        <b>{pct == null ? valor : `${Math.round(pct)}%`}</b>
+                        <span className="mg-celda-txt">
+                            <span className="mg-celda-rot">{rot}</span>
+                            <b>{vacio ? '—' : conPct ? `${Math.round(pct)}%` : valor}</b>
+                        </span>
                     </Tag>
                 );
             })}
