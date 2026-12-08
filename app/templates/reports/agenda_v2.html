@@ -96,7 +96,7 @@
                 {% if tipo == 'reporte' %}
                 {% if prox %}
                 <div class="mueve solo">
-                    <div class="mueve-ahora"><small>{{ icono('flecha' if prox.rotulo == 'Seguimiento' else 'cal') }}{{ prox.rotulo }}</small>
+                    <div class="mueve-ahora"><small>{{ icono('flecha' if 'eguimiento' in prox.rotulo else 'cal') }}{{ prox.rotulo }}</small>
                         <b>{{ prox.dia }}</b><span class="hora">{{ prox.hora }}</span>
                         {% if prox.sub %}<span class="pais">{{ prox.sub }}</span>{% endif %}
                     </div>
@@ -123,7 +123,7 @@
                 {% endif %}
                 <div class="datos">
                     {% if tipo == 'reporte' %}
-                    <div class="dato" style="--c: var(--rosa)"><span>{{ icono('cal') }}</span><div><small>{{ numero }}</small><b>{{ cuando or '—' }}</b></div></div>
+                    <div class="dato" style="--c: var(--rosa)"><span>{{ icono(numero_icono or 'cal') }}</span><div><small>{{ numero }}</small><b>{{ cuando or '—' }}</b></div></div>
                     <div class="dato" style="--c: rgb({{ segmento.rgb if segmento else '127,140,168' }})"><span>{{ icono('personas') }}</span><div><small>Tipo de lead</small><b>{{ ('Segmento ' ~ segmento.letra) if segmento else 'Sin segmento' }}</b></div></div>
                     {% endif %}
                     {% if tipo == 'pase' %}

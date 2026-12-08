@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 from flask import current_app
 
+from app.services.discord_avisos import reporte_seguimiento
 from app.services.discord_avisos.resultado import ZONA_EQUIPO, _texto, armar
 
 DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -180,7 +181,9 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
     setter = _setter_de(appt)
     segmento = _segmento(appt, d)
     horario = d.get('horario') or {}
-    return {
+    # Un seguimiento hecho no es un reporte de llamada (Mario, 07/12/2026): cambia título, datos y puntualidad.
+    contacto = reporte_seguimiento.contacto_de(datos)
+    datos_tarjeta = {
         **d,
         # Más datos (Mario, 07/12/2026): qué llamada fue y cuándo, el tipo de lead, y se etiqueta al closer y al setter.
         'numero': _numero(appt),
@@ -201,11 +204,17 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
         'llamada': {'marcas': _marcas(appt), 'filas': _filas(datos, aviso.estado, bool(prox and prox['rotulo'] == 'Seguimiento'))},
         'pie': f'Reporte · agenda #{appt.id}',
     }
+    if contacto:
+        datos_tarjeta.update(reporte_seguimiento.datos(appt, datos, contacto, d, closer, _zona(closer),
+                                                       reportado_en or datetime.utcnow()))
+    return datos_tarjeta
 
 
-def encabezado(ids):
-    """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @closer @setter»; todo lo demás va en la tarjeta."""
-    return '📋 Reporte de llamada' + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
+def encabezado(ids, d=None):
+    """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @closer @setter» (o «🔁 Seguimiento hecho»);
+    todo lo demás va en la tarjeta."""
+    titulo = '🔁 Seguimiento hecho' if d and d.get('evento') == 'Seguimiento' else '📋 Reporte de llamada'
+    return titulo + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
 
 
 def avisar(appt, datos, usuario, reportado_en=None):
@@ -217,7 +226,7 @@ def avisar(appt, datos, usuario, reportado_en=None):
 
         d = datos_del_reporte(appt, datos or {}, usuario, reportado_en)
         ids = list(dict.fromkeys(d['menciones']))
-        texto = encabezado(ids)
+        texto = encabezado(ids, d)
         cuerpo = {'content': texto, 'allowed_mentions': {'users': ids}}
         return envio.despachar('reportes', cuerpo, lambda: ReportImageService.generate_agenda_v2_card(d),
                                embed=embed_de_texto(d), color=d['color'], archivo='reporte.png', etiqueta='REPORTE')
