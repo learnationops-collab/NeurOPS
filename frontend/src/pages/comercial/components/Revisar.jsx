@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Download, Inbox, Plus, Rows, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Columns, Download, Inbox, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 // El ícono "i" es el `Tip` compartido: la burbuja va en un portal porque acá cae al final de la
 // barra, pegada al borde derecho, y antes se cortaba (ver `Tip.jsx`).
 import { FalloCarga, Tip, fmt } from './Shared';
@@ -17,7 +17,12 @@ import { columnasOrdenables, ordenarFilas, siguienteOrden } from './ordenFilas';
 import MenuOrdenar from './MenuOrdenar';
 import AcademiaBarra, { SelectorColumnas } from './AcademiaBarra';
 import { useGruposElegidos } from '../../../components/listas/useGruposElegidos';
-import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple, rotuloDe, rotuloModo } from './filtroFacetas';
+import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple } from './filtroFacetas';
+import MenuAgrupar from './MenuAgrupar';
+import PanelColumnas from './PanelColumnas';
+import { useColumnasVista } from './columnasVista';
+
+const SIN_EXTRA = [];
 
 // La definición de las tablas vive en `tablasDef.js` (ver su docstring). Se re-exporta lo que ya
 // importaban otros archivos por este camino, para no mover los imports de media pantalla.
@@ -90,7 +95,6 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const seleccionable = !!operacion?.lote?.length;
     const conMenuDeFila = !!operacion?.fila;
     const barra = useRef(null);
-    const mas = useRef(null);
     const botonExportar = useRef(null);
     // Cerrar con su X o después de bajar el archivo devuelve el foco al botón, como Escape.
     const cerrarExportar = () => {
@@ -216,7 +220,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     useEffect(() => {
         if (!menu) return undefined;
         const fuera = (e) => {
-            if (menu === 'config' || mas.current?.contains(e.target)) return;
+            if (menu === 'config') return;
             if (barra.current && !barra.current.contains(e.target)) setMenu(null);
         };
         const escape = (e) => {
@@ -259,7 +263,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const leads = useMemo(() => (porLeads ? leadsDe(filas, mostradas) : null), [porLeads, filas, mostradas]);
     // La definición con la que se dibuja, ordena y agrupa: por lead cambian las columnas, no los filtros.
     const defLista = useMemo(() => (porLeads ? defDeLeads(def) : def), [porLeads, def]);
-    const ordenables = useMemo(() => columnasOrdenables(defLista), [defLista]);
+    // Las columnas opcionales también ordenan, aunque estén ocultas: se eligen desde «Ordenar».
+    const ordenables = useMemo(() => columnasOrdenables({ ...defLista, cols: [...defLista.cols, ...(defLista.colsExtra || [])] }), [defLista]);
     const colOrden = ordenables.find(c => c.key === orden?.key) || null;
     const visibles = useMemo(
         () => ordenarFilas(leads || mostradas, colOrden?.orden, orden?.dir),
@@ -318,9 +323,12 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     // `min` (px) es el ancho del que una columna no baja (ver `COLS_ACADEMIA`): la que no lo trae
     // puede angostarse hasta 0 y corta su texto con «…».
     // Quien opera suma dos columnas fijas: la casilla adelante y el «⋯» al final (ver `RevisarLista`).
+    const vista = useColumnasVista(`${tabla}.${porLeads ? 'leads' : 'filas'}.${conAcademia ? 'academia' : 'base'}`,
+        defVista.cols, conAcademia ? SIN_EXTRA : (defLista.colsExtra || SIN_EXTRA));
+    const defDibujo = { ...defVista, cols: vista.cols };
     const plantilla = [
         ...(seleccionable ? ['34px'] : []),
-        ...defVista.cols.map(c => `minmax(${c.min || 0}px,${c.width})`),
+        ...defDibujo.cols.map(c => `minmax(${c.min || 0}px,${c.width})`),
         ...(conMenuDeFila ? ['40px'] : []),
     ].join(' ');
     // Quien ve solo sus propias filas no puede agruparse por sí mismo: sería un grupo único con
@@ -385,14 +393,6 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
         olvidarOrigen();
     };
 
-    const quitarCriterio = (clave, valor) => cambiarFacetas({
-        ...facetas, [clave]: (facetas[clave] || []).filter(x => x !== valor),
-    });
-
-    /** Las condiciones activas, con el nombre de su faceta, para la fila de etiquetas. */
-    const criterios = def.facetas.flatMap(fa => (facetas[fa.key] || []).map(
-        valor => ({ clave: fa.key, faceta: fa.label, valor })));
-
     const totales = useMemo(() => totalesDe(tabla, mostradas, def, leads),
         [tabla, mostradas, def, leads]);
 
@@ -418,7 +418,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
         ? createPortal(<div className="dc-shell dc-shell--embebido rev-arriba">{nodo}</div>, arriba) : nodo);
 
     return (
-        <section className={`panel panel--plano${arriba ? ' rev--arriba' : ''}${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
+        <section className={`panel panel--plano rev-mk${arriba ? ' rev--arriba' : ''}${cargando && datos ? ' revisar--recargando' : ''}`} ref={panel} aria-busy={cargando || undefined}>
             {/* Una sola barra (Mario, 08/12/2026): tablas, filtros, agrupar, ordenar y el período. Todo lo que
                 recorta la lista vive en «Filtros». En el espacio del closer sube a la barra de arriba. */}
             {enBarra(
@@ -442,63 +442,24 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                 </button>
 
                 {/* Agrupar por: la dimensión sale de `agrupables`, así que cada tabla ofrece las suyas. */}
-                {agrupables.length > 0 && (
-                    <div style={{ position: 'relative' }}>
-                        <button type="button"
-                            className={`pastilla${dimension || porLlamada ? ' pastilla--on' : ''}`}
-                            aria-expanded={menu === 'agrupar'} aria-haspopup="menu"
-                            onClick={alternarMenu('agrupar')}>
-                            <Rows size={15} aria-hidden="true" />
-                            {dimension ? `Por ${dimension.label.toLowerCase()}` : porLlamada ? 'Por llamada' : 'Agrupar'}
-                            <ChevronDown size={14} aria-hidden="true" />
-                        </button>
-                        {menu === 'agrupar' && (
-                            <div ref={agruparEnPantalla} className="menu" role="menu" aria-label="Agrupar por">
-                                {conUnidad && (
-                                    <>
-                                        <p className="menu-rot">Una fila por</p>
-                                        {[['leads', 'Lead', 'con su estado final'], ['llamadas', 'Llamada', 'cada agenda']].map(([k, label, nota]) => (
-                                            <button key={k} type="button" className="menu-item" role="menuitemradio"
-                                                aria-checked={unidad === k}
-                                                onClick={() => { setUnidad(k); setAgrupacion(null); setOrden(null); setMenu(null); }}>
-                                                <span className="trunc">{label}</span>
-                                                <span className="cuenta">{nota}</span>
-                                            </button>
-                                        ))}
-                                        <p className="menu-rot">Agrupar por</p>
-                                    </>
-                                )}
-                                <button type="button" className="menu-item" role="menuitemradio"
-                                    aria-checked={!agrupacion}
-                                    onClick={() => { setAgrupacion(null); setMenu(null); }}>
-                                    <span className="trunc">Sin agrupar</span>
-                                </button>
-                                {[['dato', null], ['fecha', 'Por fecha']].map(([g, rotulo]) => {
-                                    const de = agrupables.filter(d => (d.grupo || 'dato') === g);
-                                    if (!de.length) return null;
-                                    return (
-                                        <React.Fragment key={g}>
-                                            {rotulo && <p className="menu-rot">{rotulo}</p>}
-                                            {de.map(d => (
-                                                <button key={d.key} type="button" className="menu-item"
-                                                    role="menuitemradio" aria-checked={agrupacion === d.key}
-                                                    onClick={() => { setAgrupacion(d.key); setMenu(null); }}>
-                                                    <span className="trunc">{d.label}</span>
-                                                    <span className="cuenta">
-                                                        {new Set(visibles.map(f => d.de(f) || 'Sin dato')).size}
-                                                    </span>
-                                                </button>
-                                            ))}
-                                        </React.Fragment>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </div>
-                )}
+                <MenuAgrupar agrupables={agrupables} agrupacion={agrupacion} dimension={dimension} conUnidad={conUnidad}
+                    unidad={unidad} porLlamada={porLlamada} visibles={visibles} abierto={menu === 'agrupar'}
+                    refMenu={agruparEnPantalla} onAlternar={alternarMenu('agrupar')}
+                    onUnidad={(k) => { setUnidad(k); setAgrupacion(null); setOrden(null); setMenu(null); }}
+                    onAgrupar={(k) => { setAgrupacion(k); setMenu(null); }} />
 
                 <MenuOrdenar ordenables={ordenables} orden={orden} abierto={menu === 'ordenar'}
                     onAlternar={alternarMenu('ordenar')} onElegir={elegirOrden} />
+
+                {/* Qué columnas se ven, en qué orden y con qué ancho (ADR-W440): lo de cada uno, guardado en su navegador. */}
+                <div style={{ position: 'relative' }}>
+                    <button type="button" className={`pastilla${vista.personalizada ? ' pastilla--on' : ''}`}
+                        aria-expanded={menu === 'columnas'} aria-haspopup="dialog" onClick={alternarMenu('columnas')}>
+                        <Columns size={15} aria-hidden="true" />
+                        Columnas
+                    </button>
+                    {menu === 'columnas' && <PanelColumnas vista={vista} onCerrar={() => setMenu(null)} />}
+                </div>
 
                 {def.colsAcademia && (
                     <SelectorColumnas base={def.vistaBase} academia={conAcademia} onCambiar={setColumnas} />
@@ -554,59 +515,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                     onAplicarGuardado={(g) => { setModoPropio(modoCumple(g.modo)); cambiarFacetas(g.facetas, modoCumple(g.modo)); }} />
             )}
 
-            {/* Lo que está puesto, cada cosa con su X, y el "+" que abre «Filtros» para sumar otra. De qué
-                número viene la lista lo dice el "i" del rótulo. */}
-            {puestos > 0 && (
-                <div className="fila filtro-fila">
-                    {!porDefecto && (
-                        <button type="button" className="chip filtro-tag"
-                            style={{ '--c': 'var(--brand-secondary)', textTransform: 'none', letterSpacing: 0, fontWeight: 700 }}
-                            aria-label={`Quitar ${rapido.label}`} onClick={() => setChip(null)}>
-                            {rapido.label}
-                            <X size={12} aria-hidden="true" />
-                        </button>
-                    )}
-                    {buscando && sinBusqueda && (
-                        <button type="button" className="chip filtro-tag"
-                            style={{ '--c': 'var(--brand-secondary)', textTransform: 'none', letterSpacing: 0, fontWeight: 700 }}
-                            aria-label="Quitar la búsqueda" onClick={() => setQuery('')}>
-                            «{query.trim()}»
-                            <X size={12} aria-hidden="true" />
-                        </button>
-                    )}
-                    {activas > 0 && (
-                        <span className="filtro-rotulo">
-                            <span className="t-rotulo">
-                                {rotuloModo(modo)}
-                            </span>
-                            {origen.de && (
-                                <Tip titulo={`Filtro de ${origen.de}`} texto="Viene del número que tocaste." />
-                            )}
-                        </span>
-                    )}
-                    {criterios.map(c => (
-                        <button key={`${c.clave}-${c.valor}`} type="button" className="chip filtro-tag"
-                            style={{ '--c': 'var(--brand-secondary)', textTransform: 'none',
-                                letterSpacing: 0, fontWeight: 700 }}
-                            aria-label={`Quitar ${c.faceta}: ${c.valor}`}
-                            onClick={() => quitarCriterio(c.clave, c.valor)}>
-                            {rotuloDe(c)}
-                            <X size={12} aria-hidden="true" />
-                        </button>
-                    ))}
-                    <button ref={mas} type="button" className="chip filtro-mas"
-                        aria-label="Agregar filtro" title="Agregar filtro"
-                        aria-expanded={menu === 'config'} aria-haspopup="dialog"
-                        onClick={alternarMenu('config')}>
-                        <Plus size={14} aria-hidden="true" />
-                    </button>
-                    <button type="button" className="btn btn--linea btn--sm" onClick={limpiar}>
-                        <RotateCcw size={13} aria-hidden="true" />
-                        Limpiar
-                    </button>
-                </div>
-            )}
-
+            {/* Lo puesto ya no va en una fila sobre la tabla: está adentro de «Filtros» (ADR-W440). */}
             {/* Lo tildado y qué se le puede hacer. Aparece al tildar la primera fila y se va al
                 destildar la última o al terminar una acción. */}
             {seleccionadas.length > 0 && (
@@ -629,7 +538,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
             )}
 
             {!datos ? (fallo ? <FalloCarga texto="No se pudo cargar la tabla" onReintentar={onRecargar} enPanel={false} />
-                : <EsqueletoRevisar def={defVista} plantilla={plantilla} modo={modoVista} totales={arriba ? 0 : totales.length} operar={operar} />) : (
+                : <EsqueletoRevisar def={defDibujo} plantilla={plantilla} modo={modoVista} totales={arriba ? 0 : totales.length} operar={operar} />) : (
                 <>
                     {conAcademia && <AcademiaBarra filas={filas} onSincronizar={onSincronizarAcademia} />}
                     {/* En Mi cartera no van los números (Mario, 08/12/2026): ya están en Mis datos. */}
@@ -660,7 +569,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                             </div>
                         </div>
                     ) : (
-                        <RevisarLista def={defVista} visibles={visibles} plantilla={plantilla}
+                        <RevisarLista def={defDibujo} visibles={visibles} plantilla={plantilla} onAncho={vista.ancho}
                             onAbrirFila={onAbrirFila} dimension={dimension} modo={modoVista}
                             gruposElegidos={gruposElegidos} onElegirGrupo={elegirGrupo}
                             orden={orden} onOrdenar={ordenar} operar={modoVista === 'lista' ? operar : null}

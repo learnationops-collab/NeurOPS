@@ -3758,3 +3758,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La cabecera ya no muestra nada de la simulación en ninguna pantalla.
 - **Qué se pierde:** el nombre de a quién se simula ya no se ve sin pasar el mouse; queda en el tip, en la tarjeta del avatar y en el menú de sesión. En la barra lateral sigue la salida que ya tenía (`dock-lado-volver`).
 - **Consecuencias:** una sola salida de la simulación, en el mismo lugar en todas las pantallas que usan el dock.
+
+## ADR-W440 · Revisar: «Columnas» como en Marketing, lo puesto dentro de Filtros y la tabla con su piel
+- **Fecha:** 2026-12-08 · **Subsistema:** Revisar (Mi cartera y todas sus tablas): `Revisar.jsx`, `RevisarLista.jsx`, `FiltroCompleto.jsx`, `CeldasLead.jsx`, `tablasDef.js`. Archivos nuevos: `PanelColumnas.jsx`, `columnasVista.js`, `columnasVista.css`, `TiradorColumna.jsx`, `MenuAgrupar.jsx`.
+- **Contexto:** Mario (08/12): la fila «No cumple: Aún no ocurrió (x) · + · Limpiar» sobre la tabla gastaba espacio y tenía que ir dentro del filtro. Además pidió elegir qué columnas ver, ordenarlas y cambiarles el ancho como en Learnation Marketing, y traer ese color.
+- **Decisión:**
+  - **Filtros:** sale la fila de etiquetas. Lo puesto se ve arriba del panel «Filtros», bajo «Cumple» o «No cumple», cada cosa con su X; ahí siguen el modo y Limpiar. El botón «Filtros» sigue contando cuántas cosas hay puestas.
+  - **Columnas:** un botón nuevo abre el panel. Cada columna tiene su ícono, un ojo para mostrarla u ocultarla y un agarre para moverla (arrastrando o con las flechas del teclado). También tiene «Mostrar todo / Ocultar todo» y «Volver a las de siempre».
+  - **Ancho:** se cambia tirando del divisor del encabezado.
+  - **Dónde se guarda:** cada uno guarda lo suyo en su navegador, por tabla y por vista (lead o llamada).
+  - **Columnas opcionales de Agendas y Mi cartera:** Setter, Se presentó (por lead, si se presentó a alguna llamada), Seguimiento (próximo contacto y fecha), Agendada (cuándo se reservó), Segmento, País y Origen. También ordenan.
+  - **Piel de Marketing:** vidrio claro, cabecera con divisores, filas con separadores suaves y chips de esquina redondeada en minúscula en lugar de pastillas en mayúscula.
+  - `Revisar.jsx` pasa de 681 a 590 líneas: el menú Agrupar se mudó a `MenuAgrupar.jsx`.
+- **Qué se pierde:** las etiquetas de lo puesto ya no se ven sin abrir «Filtros», y el «i» que decía de qué número venía la lista. Monto y mensajes no están entre las opcionales: las filas de agendas no los traen del backend.
+- **Consecuencias:** cada persona arma su tabla. Una columna nueva se suma a `colsExtra` con su celda en `CELDAS_EXTRA`.

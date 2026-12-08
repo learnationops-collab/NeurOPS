@@ -323,6 +323,18 @@ export const TABLAS = {
             { key: 'motivo', header: 'Motivo', width: '1.3fr' },
             { key: 'ver', header: '', width: '0.4fr' },
         ],
+        // Las que se suman desde «Columnas» (ADR-W440): ocultas hasta que alguien las pide.
+        colsExtra: [
+            { key: 'setter', header: 'Setter', width: '1fr', orden: (f) => f.setter || '' },
+            { key: 'presento', header: 'Se presentó', width: '0.8fr', orden: (f) => ((f._llamadas || [f]).some(l => l.asistio) ? 1 : 0),
+                ordenLabel: 'Se presentó' },
+            { key: 'seguimiento', header: 'Seguimiento', width: '0.9fr', orden: (f) => (f.en_seguimiento ? f.seguimiento_fecha || '' : null),
+                ayuda: 'El próximo contacto que tiene programado y para cuándo.' },
+            { key: 'creada', header: 'Agendada', width: '0.9fr', orden: (f) => f.creada, ordenLabel: 'Fecha en que se agendó' },
+            { key: 'segmento', header: 'Segmento', width: '0.7fr', orden: segmentoDe },
+            { key: 'pais_nombre', header: 'País', width: '0.9fr', orden: (f) => f.pais_nombre || '' },
+            { key: 'canal', header: 'Origen', width: '0.8fr', orden: canalDe },
+        ],
         facetas: [
             { key: 'estado', label: 'Estado', de: estadoDeAgenda, ayuda: ayudaDelEstado },
             { key: 'pre_call', label: 'Pre call', de: (f) => f.pre_call.label },

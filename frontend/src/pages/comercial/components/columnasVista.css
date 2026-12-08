@@ -1,0 +1,63 @@
+/* Columnas de Revisar (ADR-W440): el panel, los tiradores de ancho y la tabla con la piel de Learnation Marketing
+   (vidrio claro, cabecera con divisores, filas suaves y chips de esquina redondeada en vez de pastillas en mayúscula). */
+
+/* ---------- Panel «Columnas» ---------- */
+.dc-shell .pcol { width: 300px; max-width: min(300px, calc(100vw - 32px)); padding: 14px 10px 10px; border-radius: 22px; }
+.dc-shell .pcol-cab { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 10px; }
+.dc-shell .pcol-tit { font-size: 11px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.dc-shell .pcol-x { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 9px; background: none;
+    color: var(--text-muted); cursor: pointer; }
+.dc-shell .pcol-x:hover { background: var(--bg-element); color: var(--text-on-surface); }
+.dc-shell .pcol-sub { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 8px; }
+.dc-shell .pcol-sub > span { font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted-40); }
+.dc-shell .pcol-sub > button { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--info); cursor: pointer; }
+.dc-shell .pcol-sub > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dc-shell .pcol-lista { display: grid; gap: 2px; max-height: min(420px, 60vh); overflow-y: auto; margin: 0; padding: 0; list-style: none; scrollbar-width: thin; }
+.dc-shell .pcol-fila { display: grid; grid-template-columns: 24px 20px minmax(0, 1fr) 32px; align-items: center; gap: 10px; height: 44px;
+    padding: 0 4px 0 2px; border-radius: 12px; transition: background-color .15s ease, opacity .2s ease, transform .25s var(--spring);
+    animation: pcolEntra .32s var(--spring) both; animation-delay: calc(var(--i) * 28ms); }
+.dc-shell .pcol-fila:hover { background: var(--bg-element); }
+.dc-shell .pcol-fila--arrastra { opacity: .45; transform: scale(.98); }
+.dc-shell .pcol-fila--sobre { box-shadow: inset 0 2px 0 var(--brand-secondary); }
+.dc-shell .pcol-grip { display: grid; place-items: center; width: 24px; height: 30px; border: 0; border-radius: 8px; background: none;
+    color: var(--text-muted); opacity: .35; cursor: grab; }
+.dc-shell .pcol-fila:hover .pcol-grip, .dc-shell .pcol-grip:focus-visible { opacity: 1; }
+.dc-shell .pcol-grip:focus-visible, .dc-shell .pcol-ojo:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: -2px; }
+.dc-shell .pcol-ico { color: var(--c); }
+.dc-shell .pcol-nom { font-size: 14px; font-weight: 700; color: var(--text-on-surface); }
+.dc-shell .pcol-ojo { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: none;
+    color: var(--brand-secondary); cursor: pointer; transition: transform .2s var(--spring), color .15s ease; }
+.dc-shell .pcol-ojo:hover { background: color-mix(in srgb, var(--brand-secondary) 12%, transparent); }
+.dc-shell .pcol-ojo:active { transform: scale(.9); }
+.dc-shell .pcol-fila--oculta .pcol-nom, .dc-shell .pcol-fila--oculta .pcol-ico { opacity: .45; }
+.dc-shell .pcol-fila--oculta .pcol-ojo { color: var(--text-muted); }
+.dc-shell .pcol-rest { display: flex; align-items: center; gap: 6px; margin: 8px 8px 2px; border: 0; background: none; font: inherit;
+    font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.dc-shell .pcol-rest:hover { color: var(--text-on-surface); }
+@keyframes pcolEntra { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- Tiradores de ancho en la cabecera ---------- */
+.dc-shell .tabla-cab > * { position: relative; }
+.dc-shell .cab-via { position: absolute; top: -10px; bottom: -10px; right: calc(var(--s3) / -2 - 6px); width: 12px; z-index: 4;
+    cursor: col-resize; touch-action: none; }
+.dc-shell .cab-via::after { content: ""; position: absolute; left: 5px; top: 30%; bottom: 30%; width: 2px; border-radius: 2px;
+    background: rgba(255, 255, 255, .14); opacity: .8; transition: opacity .16s ease, transform .25s var(--spring), background-color .16s ease; }
+.dc-shell .cab-via:hover::after, .dc-shell .cab-via--on::after { background: var(--brand-secondary); opacity: 1; transform: scaleY(1.4); }
+.dc-shell .tabla--ajustando, .dc-shell .tabla--ajustando * { cursor: col-resize !important; user-select: none; }
+
+/* ---------- La piel de Marketing ---------- */
+.dc-shell .rev-mk .tabla { border-radius: 16px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .075);
+    border-top-color: rgba(255, 255, 255, .10); }
+.dc-shell .rev-mk .tabla-cab { height: 46px; border-bottom: 1px solid rgba(255, 255, 255, .075); border-radius: 15px 15px 0 0;
+    background: color-mix(in srgb, var(--bg-flotante) 92%, #fff 4%); }
+.dc-shell .rev-mk .tabla-cab > span { font-size: 10px; font-weight: 900; letter-spacing: .14em; color: rgba(255, 255, 255, .42); }
+.dc-shell .rev-mk .tabla-fila { border-bottom: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .075); }
+.dc-shell .rev-mk .tabla-cab + .tabla-fila { box-shadow: none; }
+.dc-shell .rev-mk .tabla-fila[role="button"]:hover { background: rgba(255, 255, 255, .085); }
+.dc-shell .rev-mk .tabla-fila .chip { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    letter-spacing: -.01em; text-transform: none; background: color-mix(in srgb, var(--c) 15%, transparent);
+    border-color: color-mix(in srgb, var(--c) 36%, transparent); }
+.dc-shell .rev-mk .tabla-fila[role="button"]:hover .chip { background: color-mix(in srgb, var(--c) 22%, transparent);
+    border-color: color-mix(in srgb, var(--c) 52%, transparent); }
+@media (prefers-reduced-motion: reduce) { .dc-shell .pcol-fila { animation: none; } }
+.dc-shell .tabla-cab > .cab-celda { overflow: visible; min-width: 0; }

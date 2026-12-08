@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, Search, X } from 'lucide-react';
 import { esTablaDeAgendas } from './tablasDef';
+import { rotuloModo } from './filtroFacetas';
 import GuardadosRiel from './GuardadosRiel';
 import './filtroCompleto.css';
 
@@ -56,6 +57,8 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
     ].filter(s => s.lista.length);
     const condiciones = def.facetas.reduce((a, fa) => a + (facetas[fa.key]?.length || 0), 0);
     const hayAlgo = condiciones > 0 || chipActivo !== chips[0].key || query.trim() !== '';
+    // Lo puesto, arriba y cada cosa con su X (ADR-W440): antes era una fila suelta sobre la tabla.
+    const puestas = def.facetas.flatMap(fa => (facetas[fa.key] || []).map(valor => ({ faceta: fa, valor })));
 
     return createPortal(
         <div className="dc-shell scrim fc-capa" onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
@@ -74,6 +77,20 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
                     <GuardadosRiel tabla={tabla} def={def} facetas={facetas} modo={modo} onAplicar={onAplicarGuardado} />
 
                     <div className="fc-main">
+                        {puestas.length > 0 && (
+                            <section className="fc-sec">
+                                <h3 className="fc-rotulo">{rotuloModo(modo).replace(':', '')}</h3>
+                                <div className="fc-ops">
+                                    {puestas.map(({ faceta, valor }) => (
+                                        <button key={`${faceta.key}-${valor}`} type="button" className="fc-op" aria-checked="true" role="checkbox"
+                                            aria-label={`Quitar ${faceta.label}: ${valor}`} onClick={() => alternar(faceta, valor)}>
+                                            <span className="trunc">{valor === 'Sí' || valor === 'No' ? `${faceta.label}: ${valor}` : valor}</span>
+                                            <X size={12} aria-hidden="true" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
                         <section className="fc-sec">
                             <label className="busca fc-busca">
                                 <Search size={15} aria-hidden="true" />

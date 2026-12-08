@@ -655,3 +655,9 @@
 
 ### 08/12/2026 · Simulando: fantasma en el dock (ADR-W439)
 - La pastilla «Simulando a … · Volver a mi sesión» sale de la cabecera del mazo del closer, el dashboard, el operador y el setter. Ahora es un fantasma ámbar animado en la isla derecha del dock, al lado de Herramientas.
+
+### 08/12/2026 · Revisar: Columnas, filtros adentro y piel de Marketing (ADR-W440)
+- Sale la fila «No cumple · + · Limpiar» de arriba de la tabla. Lo puesto se ve y se quita dentro de «Filtros».
+- Botón «Columnas»: mostrar, ocultar y reordenar columnas, y cambiarles el ancho desde el encabezado. Queda guardado por persona.
+- Columnas opcionales en Agendas y Mi cartera: Setter, Se presentó, Seguimiento, Agendada, Segmento, País y Origen.
+- La tabla toma el estilo de Learnation Marketing.

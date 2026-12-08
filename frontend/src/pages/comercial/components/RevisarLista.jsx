@@ -11,7 +11,8 @@ import { DIAS_DATO_VIEJO, diasDesde, formatoAcademia, haceCuanto } from './acade
 import { SIN_PALABRA_CLAVE } from './tablasSetter';
 import { CeldaMotivo, ConMotivo, llevaMotivo } from './MotivoDeEstado';
 import EtiquetaDescartado from '../../../components/shared/EtiquetaDescartado';
-import { CeldaRecorrido } from './CeldasLead';
+import { CELDAS_EXTRA, CeldaRecorrido } from './CeldasLead';
+import Tirador from './TiradorColumna';
 
 // 2ª de presentación o de seguimiento (ADR-W420).
 const SEGUNDA_DE = { presentacion: '2ª de presentación', seguimiento: '2ª de seguimiento' };
@@ -310,6 +311,7 @@ const Celda = ({ fila, col }) => {
         case 'ver':
             return <span className="celda-ver"><ArrowRight size={14} /></span>;
         default:
+            if (CELDAS_EXTRA[col.key]) return CELDAS_EXTRA[col.key](fila);
             return <span className="celda" title={fila[col.key] || undefined}>{fila[col.key] || '—'}</span>;
     }
 };
@@ -416,13 +418,14 @@ const CasillaTodas = ({ estado, onAlternar }) => (
  */
 const RotuloOrden = { desc: 'de mayor a menor', asc: 'de menor a mayor' };
 
-const Encabezado = ({ def, plantilla, orden, onOrdenar, operar = null }) => (
+const Encabezado = ({ def, plantilla, orden, onOrdenar, operar = null, onAncho = null }) => (
     <div className="tabla-cab" style={{ '--cols': plantilla }}>
         {operar?.seleccionable && <CasillaTodas estado={operar.estadoTodas} onAlternar={operar.onAlternarTodas} />}
-        {def.cols.map(c => {
+        {def.cols.map((c, i) => {
             const ordenable = !!(c.orden && onOrdenar);
             const dir = orden?.key === c.key ? orden.dir : null;
-            if (!ordenable && !c.ayuda) return <span key={c.key}>{c.header}</span>;
+            const via = onAncho && c.key !== 'ver' && i < def.cols.length - 1 ? <Tirador col={c} onAncho={onAncho} /> : null;
+            if (!ordenable && !c.ayuda) return <span key={c.key} className="cab-celda"><span className="trunc">{c.header}</span>{via}</span>;
             return (
                 <span key={c.key} className="cab-celda">
                     {ordenable ? (
@@ -442,6 +445,7 @@ const Encabezado = ({ def, plantilla, orden, onOrdenar, operar = null }) => (
                         </button>
                     ) : <span className="trunc">{c.header}</span>}
                     {c.ayuda && <Tip texto={c.ayuda} titulo={c.ordenLabel || c.header} />}
+                    {via}
                 </span>
             );
         })}
@@ -575,7 +579,7 @@ export const EsqueletoRevisar = ({ def, plantilla, modo, filas = 8, totales = 5,
  * lista; en tarjetas no, que es una vista para leer.
  */
 const RevisarLista = ({ def, visibles, plantilla, onAbrirFila, dimension, modo, gruposElegidos,
-    onElegirGrupo, orden = null, onOrdenar = null, variante = '', operar = null }) => {
+    onElegirGrupo, orden = null, onOrdenar = null, variante = '', operar = null, onAncho = null }) => {
     const quieto = useReducedMotion();
     const esTarjetas = modo === 'tarjetas';
 
@@ -617,7 +621,7 @@ const RevisarLista = ({ def, visibles, plantilla, onAbrirFila, dimension, modo, 
                         sin él las columnas quedaban sin rótulo, y repetirlo por grupo convertía
                         la lista en cinco tablas en vez de una repartida. */}
                     {!esTarjetas && (
-                        <Encabezado def={def} plantilla={plantilla} orden={orden} onOrdenar={onOrdenar}
+                        <Encabezado def={def} plantilla={plantilla} orden={orden} onOrdenar={onOrdenar} onAncho={onAncho}
                             operar={operar} />
                     )}
                     {/* `filas` son TODAS las filtradas: así los subtotales de cada grupo cierran
@@ -634,7 +638,7 @@ const RevisarLista = ({ def, visibles, plantilla, onAbrirFila, dimension, modo, 
         }
         return (
             <div className="tabla">
-                <Encabezado def={def} plantilla={plantilla} orden={orden} onOrdenar={onOrdenar}
+                <Encabezado def={def} plantilla={plantilla} orden={orden} onOrdenar={onOrdenar} onAncho={onAncho}
                     operar={operar} />
                 <Filas def={def} filas={pagina} plantilla={plantilla} onAbrirFila={onAbrirFila}
                     desde={dibujadas} quieto={quieto} operar={operar} />
