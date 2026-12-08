@@ -239,6 +239,9 @@ class ComercialAgendasMixin:
         _con_motivo_no_cierre(filas)
         from app.services import noshow_descartado
         noshow_descartado.marcar(filas, es_no_show=lambda f: f['post_call']['key'] == 'no_show')
+        # 2ª de presentación o de seguimiento (ADR-W420).
+        from app.services import segunda_llamada
+        segunda_llamada.marcar(filas)
         return filas
 
     @staticmethod

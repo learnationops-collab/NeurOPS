@@ -136,7 +136,8 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
                         'objecion': objeciones.get(a.id),
                         'admite_objecion': objeciones_service.admite_objecion(a, estado, cerro),
                         # 'primera', 'segunda' o 'momentum': la fila dice qué llamada fue (08/12/2026).
-                        'tipo_llamada': tipo_de_llamada(a)})
+                        'tipo_llamada': tipo_de_llamada(a),
+                        'person_uuid': a.person_uuid, 'client_id': a.client_id})
         if tiene_seguimiento(a):
             seguimientos.append({
                 # De qué agenda es: con ese id se corrige (`PATCH /ficha/<id>/seguimiento`), y
@@ -170,6 +171,9 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
                    for e in LeadEventLog.query
                    .filter(LeadEventLog.appointment_id.in_(ids))
                    .order_by(LeadEventLog.created_at.desc()).all()]
+    # 2ª de presentación o de seguimiento (ADR-W420).
+    from app.services import segunda_llamada
+    segunda_llamada.marcar(agendas)
     return {'agendas': agendas, 'seguimientos': seguimientos, 'eventos': eventos}
 
 

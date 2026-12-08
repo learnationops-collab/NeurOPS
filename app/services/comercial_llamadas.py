@@ -83,6 +83,9 @@ def marcar(filas):
             n += sum(1 for m in antes if tope - _VENTANA <= m < tope)
         f['llamada_n'] = n
         f['llamada'] = MOMENTUM if f.get('tipo_llamada') == 'momentum' else (PRIMERA if n == 1 else SEGUNDA)
+    # Las segundas por orden que no traen la marca de 2ª también dicen si son de presentación o de seguimiento.
+    from app.services import segunda_llamada
+    segunda_llamada.marcar(filas, es_segunda=lambda f: f['llamada'] == SEGUNDA and not f.get('segunda_de'))
     return filas
 
 
@@ -119,17 +122,24 @@ def estados_por_llamada(filas):
 def cierres_por_llamada(filas):
     """`{primera | segunda | momentum: {asistieron, ventas, senas}}`: suman las del panel Cierre. La segunda
     lleva además `terceras`: cuántas de sus llamadas con show up son la tercera o más."""
+    from app.services.segunda_llamada import PRESENTACION, SEGUIMIENTO
+
     salida = {g: {'asistieron': 0, 'ventas': 0, 'senas': 0} for g in GRUPOS}
     salida[SEGUNDA]['terceras'] = 0
+    # La 2ª partida en presentación y seguimiento (ADR-W420): suman la 2ª exacto.
+    salida[SEGUNDA]['por_motivo'] = {m: {'asistieron': 0, 'ventas': 0, 'senas': 0} for m in (PRESENTACION, SEGUIMIENTO)}
     for f in filas:
         if not f['asistio']:
             continue
-        c = salida[f['llamada']]
-        c['asistieron'] += 1
-        c['ventas'] += 1 if f['post_call']['key'] == 'venta' else 0
-        c['senas'] += 1 if f['post_call']['key'] == 'sena' else 0
+        grupos = [salida[f['llamada']]]
+        if f['llamada'] == SEGUNDA:
+            grupos.append(salida[SEGUNDA]['por_motivo'][f.get('segunda_de') or PRESENTACION])
+        for c in grupos:
+            c['asistieron'] += 1
+            c['ventas'] += 1 if f['post_call']['key'] == 'venta' else 0
+            c['senas'] += 1 if f['post_call']['key'] == 'sena' else 0
         if f['llamada'] == SEGUNDA and f['llamada_n'] >= 3:
-            c['terceras'] += 1
+            salida[SEGUNDA]['terceras'] += 1
     return salida
 
 
@@ -158,12 +168,17 @@ def registros(filas, que, llamada=None):
     del panel o un estado) en `llamada` (None o 'todas' = todas). Su cantidad es la cifra."""
     from app.services.comercial_analitica import POR_OCURRIR, SIN_REPORTE
 
+    from app.services.segunda_llamada import PRESENTACION, ROTULO as ROTULO_SEGUNDA
+
     rotulo, suma = _condicion(que)
-    if llamada in (None, '', 'todas'):
+    # 'segunda:presentacion' o 'segunda:seguimiento': la 2ª partida por motivo (ADR-W420).
+    llamada, _, motivo = (llamada or '').partition(':')
+    if llamada in ('', 'todas'):
         llamada = None
-    elif llamada not in GRUPOS:
+    elif llamada not in GRUPOS or (motivo and (llamada != SEGUNDA or motivo not in ROTULO_SEGUNDA)):
         raise ValueError('Esa llamada no existe.')
-    elegidas = [f for f in filas if suma(f) and (llamada is None or f.get('llamada') == llamada)]
+    elegidas = [f for f in filas if suma(f) and (llamada is None or f.get('llamada') == llamada)
+                and (not motivo or (f.get('segunda_de') or PRESENTACION) == motivo)]
 
     def estado(f):
         if f['post_call']['key'] != 'pendiente':
@@ -173,10 +188,11 @@ def registros(filas, que, llamada=None):
     salida = [{
         'id': str(f['id']), 'persona': f['cliente'], 'cita': f['fecha'] or '', 'closer': f['closer'] or '—',
         'estado': estado(f),
-        'llamada': ROTULO[MOMENTUM] if f.get('llamada') == MOMENTUM else '{}ª'.format(f.get('llamada_n', 1)),
+        'llamada': ROTULO[MOMENTUM] if f.get('llamada') == MOMENTUM else '{}ª{}'.format(
+            f.get('llamada_n', 1), ' · {}'.format(f['segunda_de']) if f.get('llamada') == SEGUNDA and f.get('segunda_de') else ''),
         'setter': f['setter'] or '—', 'fuente': f['fuente'] or '—', 'ficha': ficha_de(appointment_id=f['id']),
     } for f in elegidas]
-    cual = ' · {}'.format(ROTULO[llamada]) if llamada else ''
+    cual = ' · {}'.format(ROTULO_SEGUNDA[motivo] if motivo else ROTULO[llamada]) if llamada else ''
     cuantas = '{} {}'.format(len(salida), 'agenda' if len(salida) == 1 else 'agendas')
     return {'que': que, 'llamada': llamada, 'columnas': _COLUMNAS, 'filas': salida,
             'resumen': '{} · {}{}'.format(cuantas, rotulo, cual)}

@@ -12,6 +12,9 @@ import { SIN_PALABRA_CLAVE } from './tablasSetter';
 import { CeldaMotivo, ConMotivo, llevaMotivo } from './MotivoDeEstado';
 import EtiquetaDescartado from '../../../components/shared/EtiquetaDescartado';
 
+// 2ª de presentación o de seguimiento (ADR-W420).
+const SEGUNDA_DE = { presentacion: '2ª de presentación', seguimiento: '2ª de seguimiento' };
+
 /**
  * Cómo se dibujan las filas de Revisar: como tabla o como tarjetas, sueltas o repartidas en grupos.
  *
@@ -75,7 +78,9 @@ const Celda = ({ fila, col }) => {
         // `title` con el texto entero: la celda lo corta con «…» cuando no entra.
         // Una agenda de 2ª llamada lo dice (Mario, 08/12/2026: la 1ª y la 2ª del mismo lead parecían copias).
         case 'cliente': {
-            const sub = [fila.tipo_llamada === 'segunda' ? '2ª llamada' : null, fila.ig].filter(Boolean).join(' · ');
+            const segunda = fila.tipo_llamada === 'segunda'
+                ? (SEGUNDA_DE[fila.segunda_de] || '2ª llamada') : null;
+            const sub = [segunda, fila.ig].filter(Boolean).join(' · ');
             return (
                 <span className="celda" title={fila.cliente || undefined}>
                     {fila.cliente}

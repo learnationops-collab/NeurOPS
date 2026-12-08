@@ -15,7 +15,8 @@ import AgendarSeguimiento from '../historial/AgendarSeguimiento';
 import FilaPago from '../historial/FilaPago';
 import AgregarPago from '../historial/AgregarPago';
 
-const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum' };
+const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum',
+    'segunda:presentacion': '2ª de presentación', 'segunda:seguimiento': '2ª de seguimiento' };
 
 const plata = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
 
@@ -189,7 +190,7 @@ const Agendas = ({ agendas, vocabulario, closerId, puedeEditar, puedeReasignar, 
             {/* La fila y su editor de fecha, fuente y closer viven en `FilaAgenda`; los dos
                 desplegables de estado se le pasan de hijos y se quedan como estaban. */}
             {agendas.length ? agendas.map((a) => (
-                <FilaAgenda key={a.id} agenda={a} fuentes={vocabulario?.fuentes || []} llamada={LLAMADA[a.tipo_llamada]}
+                <FilaAgenda key={a.id} agenda={a} fuentes={vocabulario?.fuentes || []} llamada={(a.tipo_llamada === 'segunda' && LLAMADA[`segunda:${a.segunda_de}`]) || LLAMADA[a.tipo_llamada]}
                     closers={vocabulario?.closers || []}
                     puedeEditar={puedeEditar} puedeReasignar={puedeReasignar}
                     // El tercer argumento apunta la acción a ESTA agenda, no a la que abrió la ficha.

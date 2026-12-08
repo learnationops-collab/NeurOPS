@@ -144,6 +144,11 @@ const Fila = ({ nombre, d, p, demora, onClick, titulo }) => {
     return onClick && d.asistieron ? <button type="button" {...props} onClick={onClick}>{cuerpo}</button> : <div {...props}>{cuerpo}</div>;
 };
 
+const MOTIVOS_SEGUNDA = [
+    { clave: 'presentacion', nombre: '2ª presentación', largo: 'Segunda llamada de presentación' },
+    { clave: 'seguimiento', nombre: '2ª seguimiento', largo: 'Segunda llamada de seguimiento' },
+];
+
 const LLAMADAS = [
     { clave: 'primera', nombre: '1ª llamada', largo: 'Primera llamada' },
     { clave: 'segunda', nombre: '2ª o más', largo: 'Segunda llamada o más' },
@@ -176,7 +181,16 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
     const base = agendas;
     const oferta = tasa(c.presentaciones, c.asistieron);
     const ofertaAntes = p ? tasa(p.presentaciones, p.asistieron) : null;
-    const filasLlamada = porLlamada ? LLAMADAS.filter(f => porLlamada[f.clave] && (!f.aparte || porLlamada[f.clave].asistieron > 0)) : [];
+    // La 2ª va partida en presentación y seguimiento cuando el backend la manda así (ADR-W420).
+    const filasLlamada = porLlamada ? LLAMADAS.flatMap((f) => {
+        const d = porLlamada[f.clave];
+        if (!d || (f.aparte && !d.asistieron)) return [];
+        if (f.clave === 'segunda' && d.por_motivo) {
+            return MOTIVOS_SEGUNDA.map(m => ({ ...m, clave: `segunda:${m.clave}`, d: d.por_motivo[m.clave],
+                p: previoLlamada?.segunda?.por_motivo?.[m.clave] }));
+        }
+        return [{ ...f, d, p: f.aparte ? null : previoLlamada?.[f.clave] }];
+    }) : [];
     return (
         <div className="ch">
             <AvisoSinResultado datos={sinResultado} onVer={verSinResultado} />
@@ -255,8 +269,8 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                         {filasLlamada.length > 0 && (
                             <div className="ch-group"><span className="ch-eb">Llamada</span>
                                 {filasLlamada.map((f, j) => (
-                                    <Fila key={f.clave} nombre={f.nombre} d={porLlamada[f.clave]} p={f.aparte ? null : previoLlamada?.[f.clave]} demora={1.4 + j * 0.1}
-                                        titulo={`${f.largo}: ${porLlamada[f.clave].ventas} ventas y ${porLlamada[f.clave].senas} señas de ${porLlamada[f.clave].asistieron} llamadas con show up`}
+                                    <Fila key={f.clave} nombre={f.nombre} d={f.d} p={f.p} demora={1.4 + j * 0.1}
+                                        titulo={`${f.largo}: ${f.d.ventas} ventas y ${f.d.senas} señas de ${f.d.asistieron} llamadas con show up`}
                                         onClick={onVerLlamada ? () => onVerLlamada('asistieron', `Asistieron · ${f.largo}`, { llamada: f.clave }) : null} />
                                 ))}
                             </div>
