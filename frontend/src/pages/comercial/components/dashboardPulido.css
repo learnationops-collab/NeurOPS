@@ -201,3 +201,11 @@
 
 /* El dock no tapa el final (06/12/2026): el tablero embebido deja abajo el alto del dock más aire. */
 .ws-area > .dc-shell:has(> .wrap) { padding-bottom: calc(var(--ws-dock, 112px) + 48px + env(safe-area-inset-bottom, 0px)); }
+
+/* Cash a todo el ancho (08/12/2026): la cifra a la izquierda y los días a la derecha, con alto fijo. */
+.dc-shell #p-cash .pc-hero { flex: none; grid-template-columns: minmax(200px, auto) minmax(0, 1fr); grid-template-rows: auto; align-items: end; }
+.dc-shell #p-cash .pc-dias { height: 120px; min-height: 0; }
+@media (max-width: 760px) {
+    .dc-shell #p-cash .pc-hero { grid-template-columns: minmax(0, 1fr); }
+    .dc-shell #p-cash .pc-dias { height: 96px; }
+}

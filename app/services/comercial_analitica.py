@@ -124,6 +124,17 @@ COLUMNAS_INFO = {
 }
 
 
+
+def _show_up_por_llamada(filas):
+    """Show up de la 1ª llamada (`show_up`) y de la 2ª (`show_up_2`), con sus cuentas. Sin Momentum."""
+    def de(tipo):
+        base = [f for f in filas if f.get('base_show_up') and (f.get('tipo_llamada') or 'primera') == tipo]
+        asis = sum(1 for f in base if f.get('asistio'))
+        return asis, len(base), pct(asis, len(base))
+    a1, b1, p1 = de('primera')
+    a2, b2, p2 = de('segunda')
+    return {'show_up': p1, 'asistieron_1': a1, 'base_1': b1, 'show_up_2': p2, 'asistieron_2': a2, 'base_2': b2}
+
 def delta(actual, previo, modo):
     """Diferencia contra el período comparado. None cuando no hay contra qué comparar, o cuando
     el valor anterior es cero y el porcentaje sería infinito."""
@@ -468,8 +479,11 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         'agendas': tot_a['agendas'],
         'realizadas': tot_a['realizadas'],
         'asistieron': tot_a['asistieron'],
-        # Por agenda, sobre los cuatro destinos (regla de Mario, ADR-W112): la 2ª llamada se mide igual.
-        'show_up': tot_a['show_up'],
+        # El tile Show up mide la 1ª llamada y la 2ª va aparte (Mario, 08/12/2026, ADR-W419): con las dos
+        # juntas, el no show de una 2ª bajaba el show up de personas que sí se presentaron a la 1ª. Cada
+        # una sobre sus cuatro destinos (ADR-W112). `asistieron` y `base_show_up` siguen siendo de todas
+        # las agendas: con eso cuentan el embudo y el panel Cierre.
+        **_show_up_por_llamada(agendas),
         'base_show_up': tot_a['base_show_up'],
         # Los estados y el cierre por orden de llamada (1ª / 2ª o más, ADR-W144); None sin el orden.
         'estados_por_llamada': comercial_llamadas.estados_por_llamada(agendas) if con_reales else None,

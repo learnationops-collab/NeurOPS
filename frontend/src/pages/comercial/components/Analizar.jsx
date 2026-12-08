@@ -574,12 +574,16 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
     <>
         <div className="grid grid--4">
             <Tile label="Show up" valor={fmt.pct(bloque.show_up)} color={v('success')}
-                help={'Se presentaron, sobre las agendas que ya pasaron: también las sin reportar. '
-                    + 'Las que todavía no llegan no cuentan.'}
+                help={'Primeras llamadas: se presentaron, sobre las que ya pasaron (también las sin reportar; '
+                    + 'las que todavía no llegan no cuentan). La 2ª llamada se mide aparte, abajo.'}
                 antes={previo ? { actual: bloque.show_up, previo: previo.show_up, texto: fmt.pct(previo.show_up), vs: vsLabel } : null}
                 humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                cuenta={{ a: String(bloque.asistieron), b: fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas'),
-                    pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas')}` }}
+                cuenta={bloque.base_1 != null
+                    ? { a: String(bloque.asistieron_1), b: fmt.plural(bloque.base_1, 'primera llamada', 'primeras llamadas'),
+                        pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_1, 'primera llamada', 'primeras llamadas')}` }
+                    : { a: String(bloque.asistieron), b: fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas'),
+                        pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_show_up ?? bloque.realizadas, 'agenda', 'agendas')}` }}
+                sub={bloque.base_2 ? `2ª llamada: ${fmt.pct(bloque.show_up_2)} · ${bloque.asistieron_2} de ${bloque.base_2}` : undefined}
                 ver={abrir(irA, D.show_up)} baja="p-estados" />
             {/* Los dos tiles de tasa llevan al NUMERADOR de su tasa, que es lo que se viene a
                 buscar. La contradiccion que esto genera —arriba la tasa del tile, abajo la misma
@@ -625,11 +629,11 @@ const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLa
                 canales={canalesDe(bloque.funnel, PASOS_CLOSER.Agendas.destino, irA)} />
         </div>
 
-        <div className="grid-2">
-            <PanelCierre bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA} cargarNoCerradas={cargarNoCerradas}
-                onAbrirFila={onAbrirFila} filtros={filtros} />
-            <PanelCash bloque={bloque} previo={previo} adquisicion={adquisicion} vsLabel={vsLabel} irA={irA} />
-        </div>
+        {/* Cierre a todo el ancho y Cash debajo (08/12/2026): al lado del Cierre nuevo, más alto, el
+            Cash se estiraba a su altura y el gráfico de días quedaba gigante. */}
+        <PanelCierre bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA} cargarNoCerradas={cargarNoCerradas}
+            onAbrirFila={onAbrirFila} filtros={filtros} />
+        <PanelCash bloque={bloque} previo={previo} adquisicion={adquisicion} vsLabel={vsLabel} irA={irA} />
 
         {/* Por qué compran y por qué no (ADR-W187): «Ver por respuesta» baja a Segmentos con el corte «Respuesta». */}
         {filtros && (

@@ -47,11 +47,11 @@
 .ch button.ch-kpi:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .18); }
 .ch-glow { position: absolute; width: 90px; height: 90px; left: 4px; top: 18px; border-radius: 50%; filter: blur(34px); animation: ch-pulso 3s ease-in-out infinite; }
 .ch-kpi-top, .ch-kpi-v { position: relative; display: flex; align-items: center; gap: 8px; }
-.ch-kpi-top { justify-content: space-between; }
+.ch-kpi-top { justify-content: space-between; flex-wrap: wrap; row-gap: 6px; }
 .ch-kpi-top .ch-eb { letter-spacing: .1em; white-space: nowrap; }
 .ch-kpi-v { align-items: baseline; }
 .ch-kpi-v b { font-size: 44px; font-weight: 900; line-height: 1; }
-.ch-kpi-v small { font-size: 12px; color: var(--ch-mu); }
+.ch-kpi-v small { font-size: 12px; color: var(--ch-mu); white-space: nowrap; }
 .ch-kpi-flecha { margin-left: auto; align-self: center; color: var(--ch-mu); opacity: 0; transition: opacity .2s; }
 button.ch-kpi:hover .ch-kpi-flecha { opacity: 1; }
 

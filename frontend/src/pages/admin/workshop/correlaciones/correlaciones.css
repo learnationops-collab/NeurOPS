@@ -9,7 +9,7 @@
 .dc-shell .wc-filtros { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .dc-shell .wc-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* --- Sin datos suficientes ------------------------------------------------------------------------ */ */
+/* --- Sin datos suficientes ------------------------------------------------------------------------ */
 .dc-shell .wc-vacio { display: grid; gap: var(--s3); justify-items: start; padding: var(--s8) var(--s6); }
 
 /* --- Distribución: mapa a la izquierda, ranking y par a la derecha ------------------------------- */
