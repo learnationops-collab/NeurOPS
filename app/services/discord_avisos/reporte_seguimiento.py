@@ -57,7 +57,8 @@ def puntualidad(appt, zona, reportado_en):
         return None
     dia, hora = prog
     local = reportado_en.replace(tzinfo=timezone.utc).astimezone(zona)
-    sub = f"Programado {dia.strftime('%d/%m')}" + (f' {hora}' if hora else '') + f" · hecho {local.strftime('%H:%M')}"
+    cuando = ('' if dia == local.date() else dia.strftime('%d/%m')) + (f' {hora}' if hora else '')
+    sub = f'Tocaba {cuando.strip()}' if cuando.strip() else 'Tocaba hoy'
     if hora:
         try:
             limite = datetime.combine(dia, time.fromisoformat(hora), zona) + timedelta(minutes=PLAZO_MIN)
@@ -95,13 +96,15 @@ def datos(appt, datos_rep, contacto, base, closer, zona, reportado_en):
         filas.append({'titulo': 'Seguimiento cerrado', 'texto': r.get('cierre_motivo') or 'Lead perdido',
                       'icono': 'x', 'tono': 'rojo'})
     return {
-        'titulo': 'Seguimiento hecho',
-        'evento': 'Seguimiento',
+        # Arriba «Seguimiento hecho»; de título, cómo fue el contacto (entra en una línea al lado de las píldoras).
+        'titulo': texto,
+        'evento': 'Seguimiento hecho',
+        'es_seguimiento': True,
         'emoji': '🔁',
         'color': COLOR.get(tono, COLOR['gris']),
         'numero': f'Contacto {hecho} de 3' if hecho else 'Contacto',
         'numero_icono': 'telefono',
-        'cuando': texto + (f' · por {modo}' if modo else ''),
+        'cuando': f'Por {modo}' if modo else texto,
         'prox': prox,
         'puntual': puntualidad(appt, zona, reportado_en),
         'llamada': {'marcas': [], 'filas': filas},

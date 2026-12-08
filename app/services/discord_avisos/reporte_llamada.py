@@ -213,7 +213,7 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
 def encabezado(ids, d=None):
     """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @closer @setter» (o «🔁 Seguimiento hecho»);
     todo lo demás va en la tarjeta."""
-    titulo = '🔁 Seguimiento hecho' if d and d.get('evento') == 'Seguimiento' else '📋 Reporte de llamada'
+    titulo = '🔁 Seguimiento hecho' if d and d.get('es_seguimiento') else '📋 Reporte de llamada'
     return titulo + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
 
 
