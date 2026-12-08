@@ -112,16 +112,4 @@ describe('la objeción de una llamada que no cerró, en el historial', () => {
         expect(screen.queryByText('Asistió y no cerró: falta la objeción.')).toBeNull();
         expect(screen.getByRole('button', { name: /Agendas/ })).not.toHaveTextContent('sin objeción');
     });
-
-    it('en el registro de eventos una objeción lleva su rótulo', async () => {
-        const usuario = userEvent.setup();
-        const f = ficha([AGENDA]);
-        f.historial = { ...f.historial, eventos: [
-            { id: 9, fecha: '2026-09-12T22:00:00', tipo: 'objecion', detalle: 'Lo tiene que pensar bien', autor: 'Jean Carlo' },
-        ] };
-        render(<TabHistorial ficha={f} onAccion={vi.fn()} />);
-        await usuario.click(screen.getByRole('button', { name: /Registro de eventos/ }));
-        const fila = screen.getByText('Lo tiene que pensar bien').closest('.fi-sec-fila');
-        expect(within(fila).getByText('Objeción')).toBeInTheDocument();
-    });
 });

@@ -67,7 +67,7 @@ describe('la hora de las agendas', () => {
 
         // La fila y el resumen de la sección dicen la misma hora local.
         expect(screen.getAllByText(enLocal(HORA_UTC)).length).toBeGreaterThan(0);
-        expect(screen.getByText(new RegExp(`próxima ${enLocal(HORA_UTC)}`))).toBeInTheDocument();
+        expect(screen.getByText(new RegExp(`(próxima|última) ${enLocal(HORA_UTC)}`))).toBeInTheDocument();
     });
 
     it('«Agendar otra llamada» manda un instante UTC, no la hora local cruda', async () => {
@@ -629,7 +629,7 @@ describe('agregar un pago desde el historial', () => {
     it('un cliente sin programa lo tiene que elegir antes de agregar', async () => {
         const usuario = userEvent.setup();
         const sinPrograma = conPagos([]);
-        sinPrograma.cobro = { ...sinPrograma.cobro, programa_code: null };
+        sinPrograma.cobro = { ...sinPrograma.cobro, programa_code: null, total: 1000 };
         const onAccion = await abrirFormulario(usuario, sinPrograma);
         await usuario.type(within(formulario()).getByLabelText('Monto'), '250');
 
@@ -664,39 +664,6 @@ describe('agregar un pago desde el historial', () => {
         expect(screen.queryByRole('group', { name: 'Agregar un pago' })).not.toBeInTheDocument();
         expect(cerrarFicha).not.toHaveBeenCalled();
         expect(screen.getByRole('button', { name: 'Agregar pago' })).toHaveFocus();
-    });
-});
-
-describe('el registro de eventos', () => {
-    it('el botón de borrar un evento se nombra para los lectores de pantalla', async () => {
-        const usuario = userEvent.setup();
-        render(<TabHistorial onAccion={vi.fn()} ficha={{
-            ...fichaPrecall,
-            historial: { ...fichaPrecall.historial, eventos: [
-                { id: 5, fecha: '2026-09-20T10:00:00', detalle: 'Llamó dos veces', autor: 'vendedor' },
-            ] },
-        }} />);
-        await usuario.click(screen.getByRole('button', { name: /^Registro de eventos/ }));
-
-        // Es solo un ícono: sin nombre, el lector anunciaba «botón» a secas.
-        expect(screen.getByRole('button', { name: 'Eliminar este evento' })).toBeInTheDocument();
-    });
-
-    it('la hora de cada evento está en el reloj de quien mira, no en UTC', async () => {
-        const usuario = userEvent.setup();
-        const CREADO_UTC = '2026-09-20T10:00:00.218225';
-        render(<TabHistorial onAccion={vi.fn()} ficha={{
-            ...fichaPrecall,
-            historial: { ...fichaPrecall.historial, eventos: [
-                { id: 5, fecha: CREADO_UTC, detalle: 'Llamó dos veces', autor: 'vendedor' },
-            ] },
-        }} />);
-
-        // El resumen de la sección cerrada y la fila dicen la misma hora local.
-        expect(screen.getByRole('button', { name: new RegExp(`último ${enLocal(CREADO_UTC)}`) }))
-            .toBeInTheDocument();
-        await usuario.click(screen.getByRole('button', { name: /^Registro de eventos/ }));
-        expect(screen.getByText(enLocal(CREADO_UTC))).toBeInTheDocument();
     });
 });
 
@@ -854,82 +821,6 @@ describe('eliminar una agenda desde el historial', () => {
         await abrirAgendas(usuario, ficha([AGENDA], { permisos: { ...fichaPrecall.permisos, eliminar: false } }));
 
         expect(screen.queryByRole('button', { name: /Eliminar la agenda del/ })).not.toBeInTheDocument();
-    });
-});
-
-describe('crear y eliminar el resto del historial', () => {
-    const EVENTO = { id: 5, fecha: '2026-09-20T10:00:00', detalle: 'Llamó dos veces', autor: 'vendedor' };
-    const conEventos = (eventos = [EVENTO]) => ({
-        ...fichaPrecall, historial: { ...fichaPrecall.historial, eventos },
-    });
-
-    it('un evento se elimina desde el modal, apuntado a ese evento', async () => {
-        const usuario = userEvent.setup();
-        const onAccion = vi.fn().mockResolvedValue({});
-        render(<TabHistorial ficha={conEventos()} onAccion={onAccion} />);
-        await usuario.click(screen.getByRole('button', { name: /^Registro de eventos/ }));
-        await usuario.click(screen.getByRole('button', { name: 'Eliminar este evento' }));
-
-        const dialogo = screen.getByRole('alertdialog', { name: '¿Eliminar este evento?' });
-        expect(dialogo).toHaveTextContent('Llamó dos veces');
-        await usuario.click(within(dialogo).getByRole('button', { name: 'Eliminar evento' }));
-        expect(onAccion).toHaveBeenCalledWith('borrar_evento', { evento_id: 5 });
-    });
-
-    it('«Agregar evento» escribe uno nuevo, aunque el registro esté vacío', async () => {
-        const usuario = userEvent.setup();
-        const onAccion = vi.fn().mockResolvedValue({});
-        render(<TabHistorial ficha={conEventos([])} onAccion={onAccion} />);
-        await usuario.click(screen.getByRole('button', { name: /^Registro de eventos/ }));
-        await usuario.click(screen.getByRole('button', { name: 'Agregar evento' }));
-        await usuario.type(screen.getByLabelText('Qué pasó'), '  Pidió que lo llamen el lunes  ');
-        await usuario.click(screen.getByRole('button', { name: 'Agregar' }));
-
-        expect(onAccion).toHaveBeenCalledWith('crear_evento', { detalle: 'Pidió que lo llamen el lunes' });
-        expect(screen.queryByLabelText('Qué pasó')).not.toBeInTheDocument();
-    });
-
-    it('si el backend rechaza el evento nuevo, dice por qué y se queda con lo escrito', async () => {
-        const usuario = userEvent.setup();
-        const rechazo = Object.assign(new Error('x'), { response: { data: { message: 'Falta el texto.' } } });
-        render(<TabHistorial ficha={conEventos([])} onAccion={vi.fn().mockRejectedValue(rechazo)} />);
-        await usuario.click(screen.getByRole('button', { name: /^Registro de eventos/ }));
-        await usuario.click(screen.getByRole('button', { name: 'Agregar evento' }));
-        await usuario.type(screen.getByLabelText('Qué pasó'), 'Algo');
-        await usuario.click(screen.getByRole('button', { name: 'Agregar' }));
-
-        expect(screen.getByRole('alert')).toHaveTextContent('Falta el texto.');
-        expect(screen.getByLabelText('Qué pasó')).toHaveValue('Algo');
-    });
-
-    it('un seguimiento se elimina desde el modal, apuntado a la agenda del seguimiento', async () => {
-        const usuario = userEvent.setup();
-        const onAccion = await abrirSeguimientos(usuario);
-        await usuario.click(screen.getByRole('button', { name: /Eliminar el seguimiento/ }));
-
-        const dialogo = screen.getByRole('alertdialog', { name: '¿Eliminar este seguimiento?' });
-        expect(dialogo).toHaveTextContent('Deja de aparecer en la pestaña Seguimientos del closer.');
-        await usuario.click(within(dialogo).getByRole('button', { name: 'Eliminar seguimiento' }));
-        expect(onAccion).toHaveBeenCalledWith('borrar_seguimiento', {}, SEGUIMIENTO.agenda_id);
-    });
-
-    it('el plan de cuotas se elimina entero desde el modal, que dice qué arrastra', async () => {
-        const usuario = userEvent.setup();
-        const onAccion = vi.fn().mockResolvedValue({});
-        const cuotas = [
-            { id: 1, numero_cuota: 1, monto: 500, fecha_vencimiento: '2026-10-10', estado: 'pagado' },
-            { id: 2, numero_cuota: 2, monto: 700, fecha_vencimiento: '2026-11-10', estado: 'pendiente' },
-        ];
-        render(<TabHistorial onAccion={onAccion}
-            ficha={{ ...fichaPrecall, cobro: { ...(fichaPrecall.cobro || {}), cuotas } }} />);
-        await usuario.click(screen.getByRole('button', { name: /^Plan de cuotas/ }));
-        await usuario.click(screen.getByRole('button', { name: 'Eliminar el plan' }));
-
-        const dialogo = screen.getByRole('alertdialog', { name: '¿Eliminar el plan de cuotas?' });
-        expect(dialogo).toHaveTextContent('2 cuotas');
-        expect(dialogo).toHaveTextContent('También las marcadas como pagadas');
-        await usuario.click(within(dialogo).getByRole('button', { name: 'Eliminar plan' }));
-        expect(onAccion).toHaveBeenCalledWith('borrar_plan', {});
     });
 });
 

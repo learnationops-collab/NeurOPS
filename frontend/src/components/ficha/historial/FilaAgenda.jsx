@@ -34,7 +34,7 @@ import MotivoDelFallo from './MotivoDelFallo';
 // `pie` va debajo de la fila (y de su editor), dentro de la misma franja: la objeción de una
 // llamada que no cerró (`ObjecionDeAgenda`).
 const FilaAgenda = ({
-    agenda, fuentes = [], closers = [], puedeEditar = false, puedeReasignar = false, onEditar,
+    agenda, llamada = null, fuentes = [], closers = [], puedeEditar = false, puedeReasignar = false, onEditar,
     puedeBorrar = false, unica = false, onBorrar, children = null, pie = null,
 }) => {
     const reducido = useReducedMotion();
@@ -117,7 +117,10 @@ const FilaAgenda = ({
     return (
         <div className="fi-agenda" data-editando={editando || undefined}>
             <div className="fi-sec-fila fi-agenda-fila">
-                <span className="t-sm mut num">{fecha}</span>
+                <span className="fi-agenda-cuando">
+                    {llamada && <b className="fi-agenda-llamada">{llamada}</b>}
+                    <span className="t-sm mut num">{fecha}</span>
+                </span>
                 {/* El nombre largo («Entrevista Diagnóstica Gratuita con la Dra. …») se corta con
                     puntos suspensivos y se lee entero al pasar el mouse o al abrir el editor. */}
                 <span className="t-sm trunc" title={quien}>{quien}</span>

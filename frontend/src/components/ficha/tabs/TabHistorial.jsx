@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pencil } from 'lucide-react';
 import { diaLegible, fechaLegible as fecha, instanteLegible, SeccionColapsable } from '../piezas';
 import { datetimeLocalToUtcIso } from '../../../utils/datetime';
 import { mensajeDeError } from '../fichaApi';
@@ -15,6 +14,8 @@ import FilaSeguimiento, { estadoDeSeguimiento } from '../historial/FilaSeguimien
 import AgendarSeguimiento from '../historial/AgendarSeguimiento';
 import FilaPago from '../historial/FilaPago';
 import AgregarPago from '../historial/AgregarPago';
+
+const LLAMADA = { primera: '1ª llamada', segunda: '2ª llamada', momentum: 'Momentum' };
 
 const plata = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
 
@@ -128,153 +129,6 @@ const SelectorEstado = ({ etiqueta, valor, opciones, disabled, onCambiar }) => (
 );
 
 /**
- * La sección «Registro de eventos»: la bitácora del lead, reescribible, borrable y con eventos
- * nuevos escritos a mano.
- *
- * Decisión explícita del usuario (29/09/2026), tomada sabiendo lo que cuesta: con esto el
- * registro deja de servir como auditoría. Las entradas que dejan las correcciones de la propia
- * ficha —el total a pagar, el programa, el estado de una agenda— se pueden reescribir o hacer
- * desaparecer desde la misma pantalla que las produjo. Y "que los demás datos de las pestañas de
- * historial también se puedan eliminar o crear nuevos": «Agregar evento» escribe uno a mano.
- *
- * Eliminar pide confirmación en el modal de la página (`BorrarConConfirmacion`), como todo lo que
- * se elimina en el historial: la fila se borra y no hay endpoint que la devuelva.
- */
-const Eventos = ({ eventos, puedeEditar, onAccion }) => {
-    const [editando, setEditando] = useState(null);
-    const [texto, setTexto] = useState('');
-    const [ocupado, setOcupado] = useState(null);
-
-    const abrir = (e) => { setEditando(e.id); setTexto(e.detalle || ''); };
-
-    const guardar = async (id) => {
-        setOcupado(id);
-        try {
-            await onAccion?.('editar_evento', { evento_id: id, detalle: texto });
-            setEditando(null);
-        } catch {
-            // El aviso del cascarón ya lo dice; el editor se queda con lo tipeado.
-        } finally {
-            setOcupado(null);
-        }
-    };
-
-    // «Agregar evento»: el texto se escribe en el lugar y el motivo de un rechazo se dice al lado
-    // del botón, como en los otros formularios del historial.
-    const [agregando, setAgregando] = useState(false);
-    const [nuevo, setNuevo] = useState('');
-    const [motivo, setMotivo] = useState(null);
-    const agregar = async () => {
-        if (!nuevo.trim()) return;
-        setOcupado('nuevo');
-        setMotivo(null);
-        try {
-            await onAccion?.('crear_evento', { detalle: nuevo.trim() });
-            setNuevo('');
-            setAgregando(false);
-        } catch (err) {
-            setMotivo(mensajeDeError(err));
-        } finally {
-            setOcupado(null);
-        }
-    };
-
-    // `created_at` del log se guarda en UTC y llega sin la Z: `fechaLegible` lo leía como hora
-    // local y el evento aparecía cuatro horas corrido respecto de la agenda que lo produjo.
-    const filas = eventos.map((e, i) => (
-        <div key={e.id ?? i} className="fi-sec-fila">
-            <span className="t-sm mut">{instanteLegible(e.fecha) || '—'}</span>
-            {editando === e.id ? (
-                <span className="fila" style={{ gap: 'var(--s2)', minWidth: 0 }}>
-                    <span className="ln-field" style={{ height: 34, flex: 1, minWidth: 0 }}>
-                        <input value={texto} autoFocus aria-label="Texto del evento"
-                            onChange={(ev) => setTexto(ev.target.value)}
-                            onKeyDown={(ev) => {
-                                if (ev.key === 'Enter') guardar(e.id);
-                                if (ev.key === 'Escape') setEditando(null);
-                            }} />
-                    </span>
-                    <button type="button" className="btn btn--sm" disabled={ocupado === e.id || !texto.trim()}
-                        onClick={() => guardar(e.id)}>Guardar</button>
-                    <button type="button" className="btn btn--linea btn--sm"
-                        onClick={() => setEditando(null)}>Cancelar</button>
-                </span>
-            ) : e.tipo === 'objecion' ? (
-                // La fila guarda la objeción tal cual (es el contrato que lee el dashboard): sin el
-                // rótulo, un «Lo tiene que pensar» suelto no dice qué es.
-                <span className="t-sm fila" style={{ gap: 'var(--s2)', minWidth: 0, alignItems: 'flex-start' }}>
-                    <Chip label="Objeción" tono="warning" />
-                    <span>{e.detalle}</span>
-                </span>
-            ) : (
-                <span className="t-sm">{e.detalle}</span>
-            )}
-            <span className="fila" style={{ gap: 'var(--s2)', justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
-                <span className="t-sm mut">{e.autor}</span>
-                {puedeEditar && editando !== e.id && (
-                    <>
-                        <button type="button" className="ibtn" aria-label="Reescribir este evento"
-                            title="Reescribir este evento" onClick={() => abrir(e)}>
-                            <Pencil size={14} />
-                        </button>
-                        <BorrarConConfirmacion etiqueta="Eliminar este evento" chico={false}
-                            titulo="¿Eliminar este evento?" confirmar="Eliminar evento"
-                            onBorrar={() => onAccion?.('borrar_evento', { evento_id: e.id })}>
-                            <span><strong>{instanteLegible(e.fecha) || 'Sin fecha'}</strong> · {e.autor}</span>
-                            <span>«{e.detalle}»</span>
-                        </BorrarConConfirmacion>
-                    </>
-                )}
-            </span>
-        </div>
-    ));
-
-    return (
-        <>
-            {filas.length ? filas : <Vacio texto="Todavía no hay eventos registrados." />}
-            {puedeEditar && (
-                <div style={{ display: 'grid', gap: 'var(--s2)', paddingTop: 'var(--s3)' }}>
-                    {agregando ? (
-                        <div className="fila" role="group" aria-label="Agregar un evento"
-                            style={{ gap: 'var(--s2)', flexWrap: 'wrap' }}>
-                            <span className="ln-field" style={{ height: 34, flex: 1, minWidth: 220 }}>
-                                <input value={nuevo} autoFocus aria-label="Qué pasó"
-                                    placeholder="Qué pasó (ej. llamó para preguntar por el pago)"
-                                    onChange={(ev) => { setNuevo(ev.target.value); setMotivo(null); }}
-                                    onKeyDown={(ev) => {
-                                        if (ev.key === 'Enter') agregar();
-                                        if (ev.key === 'Escape') {
-                                            // Cierra ESTE formulario, no la ficha entera.
-                                            ev.stopPropagation();
-                                            setAgregando(false);
-                                        }
-                                    }} />
-                            </span>
-                            <button type="button" className="btn btn--linea btn--sm"
-                                disabled={ocupado === 'nuevo'} onClick={() => setAgregando(false)}>
-                                Cancelar
-                            </button>
-                            <button type="button" className="btn btn--cta btn--sm"
-                                disabled={ocupado === 'nuevo' || !nuevo.trim()} onClick={agregar}>
-                                Agregar
-                            </button>
-                        </div>
-                    ) : (
-                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                            <button type="button" className="btn btn--linea btn--sm"
-                                onClick={() => { setAgregando(true); setMotivo(null); }}>
-                                Agregar evento
-                            </button>
-                        </div>
-                    )}
-                    <MotivoDelFallo motivo={motivo} />
-                </div>
-            )}
-        </>
-    );
-};
-
-/**
  * La sección «Agendas»: todas las llamadas del cliente, con su estado corregible en la fila, un
  * lápiz para corregir la fecha, la fuente y el closer (`FilaAgenda`), y un formulario para agendar
  * otra.
@@ -292,7 +146,10 @@ const Agendas = ({ agendas, vocabulario, closerId, puedeEditar, puedeReasignar, 
     const [pendiente, setPendiente] = useState(null);
 
     const preCall = vocabulario?.pre_call || [];
-    const postCall = vocabulario?.post_call || [];
+    // En la fila de una llamada, «2da llamada» se leía como que ESA era la segunda (Mario, 08/12/2026):
+    // el resultado dice lo que pasó.
+    const postCall = (vocabulario?.post_call || [])
+        .map(o => (o.key === 'segunda_llamada' ? { ...o, label: 'Agendó 2ª llamada' } : o));
 
     const corregir = async (agendaId, campo, valor) => {
         setOcupada(`${agendaId}:${campo}`);
@@ -332,7 +189,7 @@ const Agendas = ({ agendas, vocabulario, closerId, puedeEditar, puedeReasignar, 
             {/* La fila y su editor de fecha, fuente y closer viven en `FilaAgenda`; los dos
                 desplegables de estado se le pasan de hijos y se quedan como estaban. */}
             {agendas.length ? agendas.map((a) => (
-                <FilaAgenda key={a.id} agenda={a} fuentes={vocabulario?.fuentes || []}
+                <FilaAgenda key={a.id} agenda={a} fuentes={vocabulario?.fuentes || []} llamada={LLAMADA[a.tipo_llamada]}
                     closers={vocabulario?.closers || []}
                     puedeEditar={puedeEditar} puedeReasignar={puedeReasignar}
                     // El tercer argumento apunta la acción a ESTA agenda, no a la que abrió la ficha.
@@ -358,10 +215,13 @@ const Agendas = ({ agendas, vocabulario, closerId, puedeEditar, puedeReasignar, 
                     )}>
                     {puedeEditar ? (
                         <>
-                            <SelectorEstado etiqueta={`Pre call de la agenda del ${instanteLegible(a.fecha)}`}
-                                valor={a.pre_call} opciones={preCall}
-                                disabled={ocupada === `${a.id}:pre_call`}
-                                onCambiar={(v) => elegirEstado(a, 'pre_call', v, preCall)} />
+                            {/* Una llamada cancelada no se confirmó ni dejó de confirmarse: el pre call ahí es ruido. */}
+                            {a.post_call !== 'cancelo' && (
+                                <SelectorEstado etiqueta={`Pre call de la agenda del ${instanteLegible(a.fecha)}`}
+                                    valor={a.pre_call} opciones={preCall}
+                                    disabled={ocupada === `${a.id}:pre_call`}
+                                    onCambiar={(v) => elegirEstado(a, 'pre_call', v, preCall)} />
+                            )}
                             <SelectorEstado etiqueta={`Post call de la agenda del ${instanteLegible(a.fecha)}`}
                                 valor={a.post_call} opciones={postCall}
                                 disabled={ocupada === `${a.id}:post_call`}
@@ -585,7 +445,6 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
     const seguimientos = hist.seguimientos || [];
     const pagos = cobro.pagos || [];
     const cuotas = cobro.cuotas || [];
-    const eventos = hist.eventos || [];
 
     const puedeCobrar = puedeEditar && ficha?.permisos?.cobrar !== false;
     // Corregir el estado de una agenda es reportar, no cobrar: es el mismo permiso con el que la
@@ -617,7 +476,7 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
 
     // La banda del cobro es de un cliente: un lead que todavía no compró no tiene nada que poner
     // ahí y la franja quedaría en cuatro guiones.
-    const esCliente = pagos.length > 0 || cuotas.length > 0 || cobro.total != null
+    const esCliente = pagos.length > 0 || cuotas.length > 0 || cobro.total != null || Boolean(cobro.programa_code)
         || (Number(cobro.deuda) || 0) > 0;
 
     return (
@@ -628,7 +487,7 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
             )}
 
             <SeccionColapsable titulo="Confirmación"
-                resumen={[etapaLabel && `Etapa: ${etapaLabel}`, comoViene?.label || 'Sin estado']
+                resumen={[etapaLabel || 'Sin contactar', claveComoViene && claveComoViene !== 'pendiente' ? comoViene?.label : null]
                     .filter(Boolean).join(' · ')}>
                 {etapas.length ? etapas.map((e, i) => {
                     const idx = Math.max(0, etapas.findIndex(x => x.clave === conf.etapa));
@@ -641,8 +500,10 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
 
             <SeccionColapsable titulo="Agendas"
                 resumen={agendas.length
-                    ? `${agendas.length} ${agendas.length === 1 ? 'agenda' : 'agendas'}`
-                        + (agendas[0]?.fecha ? ` · próxima ${instanteLegible(agendas[0].fecha)}` : '')
+                    ? `${agendas.length} ${agendas.length === 1 ? 'llamada' : 'llamadas'}`
+                        + (agendas[0]?.fecha
+                            ? ` · ${new Date(agendas[0].fecha) > new Date() ? 'próxima' : 'última'} ${instanteLegible(agendas[0].fecha)}`
+                            : '')
                         // Las llamadas que no cerraron y no dicen por qué se ven sin abrir nada.
                         + (puedeReportar && sinObjecion
                             ? ` · ${sinObjecion} sin objeción` : '')
@@ -653,10 +514,14 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                     puedeBorrar={puedeBorrar} onAccion={onAccion} />
             </SeccionColapsable>
 
-            <SeccionColapsable titulo="Plan de cuotas" resumen={resumenCuotas}>
-                <PlanDeCuotas ficha={ficha} cuotas={cuotas} onAccion={onAccion}
-                    puedeEditar={puedeCobrar} />
-            </SeccionColapsable>
+            {/* El historial solo muestra lo que pasó (Mario, 08/12/2026): sin plan, sin pagos y sin
+                cobro no hay sección; a un cliente se le ve aunque esté vacía, para cargarle el plan. */}
+            {(cuotas.length > 0 || esCliente) && (
+                <SeccionColapsable titulo="Plan de cuotas" resumen={resumenCuotas}>
+                    <PlanDeCuotas ficha={ficha} cuotas={cuotas} onAccion={onAccion}
+                        puedeEditar={puedeCobrar} />
+                </SeccionColapsable>
+            )}
 
             <SeccionColapsable titulo="Seguimientos" resumen={resumenDeSeguimientos(seguimientos)}>
                 {/* Mismo permiso que corregir una agenda: es la misma ruta de reportar. */}
@@ -665,7 +530,7 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                     onAccion={onAccion} />
             </SeccionColapsable>
 
-            <div ref={pagosRef}>
+            {(esCliente || seccionAbierta === 'pagos') && <div ref={pagosRef}>
                 <SeccionColapsable titulo="Pagos" abiertaPorDefecto={seccionAbierta === 'pagos'}
                     resumen={pagos.length
                         ? `${pagos.length} ${pagos.length === 1 ? 'pago' : 'pagos'} · ${plata(totalPagado)} en total`
@@ -675,19 +540,8 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                         vocabulario={ficha?.vocabulario} puedeEditar={puedeCobrar}
                         agendaId={ficha?.identidad?.appointment_id} onAccion={onAccion} />
                 </SeccionColapsable>
-            </div>
+            </div>}
 
-            {/* Los eventos del log solo aparecen si el backend los manda: son ruido
-                para el uso diario y sirven cuando hay que auditar algo. */}
-            {(eventos.length > 0 || puedeReportar) && (
-                <SeccionColapsable titulo="Registro de eventos"
-                    resumen={eventos.length
-                        ? `${eventos.length} ${eventos.length === 1 ? 'evento' : 'eventos'}`
-                            + (eventos[0]?.fecha ? ` · último ${instanteLegible(eventos[0].fecha)}` : '')
-                        : 'Sin eventos'}>
-                    <Eventos eventos={eventos} puedeEditar={puedeReportar} onAccion={onAccion} />
-                </SeccionColapsable>
-            )}
         </div>
     );
 };

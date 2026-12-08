@@ -212,6 +212,9 @@
    quede dentro de la misma franja que la agenda que corrige. */
 .dc-shell .fi-agenda{border-top:1px solid var(--border-subtle)}
 .dc-shell .fi-agenda > .fi-agenda-fila{border-top:0;grid-template-columns:150px minmax(0,1fr) auto}
+/* Qué llamada fue, arriba de la fecha (Mario, 08/12/2026: la 1ª y la 2ª se confundían). */
+.dc-shell .fi-agenda-cuando{display:grid;gap:2px;min-width:0}
+.dc-shell .fi-agenda-llamada{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--info)}
 /* La papelera de la agenda se tiñe de rojo recién al apuntarla: en reposo no compite con el lápiz. */
 /* También el «Eliminar el plan» con texto: rojo recién al apuntarlo. */
 .dc-shell .ibtn--borrar:hover,
@@ -241,13 +244,16 @@
    `.fi-agenda-editor` tal cual y ocupa el ancho entero, como el de la fecha y la fuente. */
 .dc-shell .fi-objecion-cita,
 .dc-shell .fi-objecion-falta{margin:0 0 var(--s3) calc(150px + var(--s4))}
-.dc-shell .fi-objecion-cita{display:grid;gap:var(--s1);padding:var(--s3) var(--s4);
-  border-radius:var(--radius-control);background:var(--hundido);
-  border:1px solid var(--border-subtle);border-left:3px solid var(--warning)}
+.dc-shell .fi-objecion-cita{display:grid;gap:6px;padding:10px var(--s4) 12px;
+  border-radius:var(--radius-control);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--warning) 9%,transparent),transparent 70%);
+  border:0;box-shadow:inset 2px 0 0 var(--warning)}
+.dc-shell .fi-objecion-cab{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap;min-width:0}
+.dc-shell .fi-objecion-cab .fi-objecion-editar{margin-left:auto}
 .dc-shell .fi-objecion-rotulo{display:inline-flex;align-items:center;gap:6px;color:var(--warning);
   font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .dc-shell .fi-objecion-cita blockquote{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
-  line-height:1.5;color:var(--text-on-surface)}
+  line-height:1.5;color:var(--text-on-surface);font-size:13px}
 .dc-shell .fi-objecion-pie{display:flex;flex-wrap:wrap;align-items:center;
   justify-content:space-between;gap:var(--s2) var(--s3)}
 .dc-shell .fi-objecion-falta{display:flex;flex-wrap:wrap;align-items:center;

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MessageSquarePlus, Quote } from 'lucide-react';
+import { MessageSquarePlus, Pencil, Quote } from 'lucide-react';
 import { instanteLegible } from '../piezas/fecha';
 import { mensajeDeError } from '../fichaApi';
 import { OBJECION_MINIMA } from '../arbolResultado.preguntas';
@@ -86,22 +86,23 @@ const ObjecionDeAgenda = ({ agenda, puedeEditar = false, onGuardar }) => {
                         animate: { opacity: 1, y: 0 },
                         transition: { duration: 0.22, ease: [0.22, 0.7, 0.2, 1] },
                     } : {})}>
-                    <small className="fi-objecion-rotulo">
-                        <Quote size={12} aria-hidden="true" /> Objeción
-                    </small>
-                    <blockquote className="t-sm">{objecion.texto}</blockquote>
-                    <figcaption className="fi-objecion-pie">
+                    {/* Una línea: rótulo, quién y cuándo, y el lápiz; el texto debajo (Mario, 08/12/2026). */}
+                    <figcaption className="fi-objecion-cab">
+                        <small className="fi-objecion-rotulo">
+                            <Quote size={12} aria-hidden="true" /> Objeción
+                        </small>
                         <span className="t-cap mut">
                             {[objecion.autor, instanteLegible(objecion.fecha)].filter(Boolean).join(' · ')}
                         </span>
                         {puedeEditar && (
-                            <motion.button type="button" className="btn btn--linea btn--sm" ref={disparador}
+                            <motion.button type="button" className="ibtn ibtn--sm fi-objecion-editar" ref={disparador}
                                 aria-label={`Reemplazar la objeción de la agenda del ${fecha}`}
-                                onClick={abrir} {...tap}>
-                                Reemplazar
+                                title="Reemplazar la objeción" onClick={abrir} {...tap}>
+                                <Pencil />
                             </motion.button>
                         )}
                     </figcaption>
+                    <blockquote className="t-sm">{objecion.texto}</blockquote>
                 </motion.figure>
             )}
 

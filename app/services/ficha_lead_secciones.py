@@ -94,6 +94,7 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
     from app.services import objeciones_service
     from app.services.closer_followup_service import CloserFollowUpService
     from app.services.comercial_service import post_call_de, pre_call_de
+    from app.agendas_v2.manual import tipo_de_llamada
 
     objeciones = objeciones_service.objeciones_por_agenda([a.id for a in appts])
     agendas, seguimientos = [], []
@@ -133,7 +134,9 @@ def historial(appts, ahora, tiene_venta=False, cerro=False):
                         # La objeción vigente de esta llamada ({texto, autor, fecha}) y si se le
                         # puede agregar una: asistió y no cerró (ver `objeciones_service`).
                         'objecion': objeciones.get(a.id),
-                        'admite_objecion': objeciones_service.admite_objecion(a, estado, cerro)})
+                        'admite_objecion': objeciones_service.admite_objecion(a, estado, cerro),
+                        # 'primera', 'segunda' o 'momentum': la fila dice qué llamada fue (08/12/2026).
+                        'tipo_llamada': tipo_de_llamada(a)})
         if tiene_seguimiento(a):
             seguimientos.append({
                 # De qué agenda es: con ese id se corrige (`PATCH /ficha/<id>/seguimiento`), y
