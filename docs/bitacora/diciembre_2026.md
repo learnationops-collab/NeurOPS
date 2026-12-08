@@ -589,3 +589,6 @@
 
 ### 08/12/2026 · 2ª de presentación o de seguimiento (ADR-W420)
 - Se deduce de si ya se presentó la oferta antes; se ve en Revisar, la ficha y el panel Cierre.
+
+### 08/12/2026 · Dashboard de closers por persona (ADR-W421)
+- Embudo, Cierre y tasas cuentan cada lead una vez; Destino abre en 1ª llamada. Para todos los closers.
