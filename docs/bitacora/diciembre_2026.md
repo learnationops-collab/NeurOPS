@@ -583,3 +583,6 @@
 
 ### 08/12/2026 · Historial de la ficha (ADR-W418)
 - Sin registro de eventos; plan y pagos solo en clientes; cada agenda dice si fue 1ª o 2ª llamada; objeción compacta.
+
+### 08/12/2026 · Show up por 1ª llamada y Cash arreglado (ADR-W419)
+- Tile Show up: primeras llamadas, con la 2ª abajo. Cierre a todo el ancho; Cash debajo, sin el gráfico estirado.
