@@ -164,7 +164,8 @@ const AvisoSinResultado = ({ datos, onVer }) => (datos?.n ? (
 ) : null);
 
 const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, destinos, irA, onVerNoCerradas,
-    agendas = null, previoAgendas = null, sinResultado = null, porLlamada = null, previoLlamada = null, onVerLlamada = null }) => {
+    agendas = null, previoAgendas = null, sinResultado = null, porLlamada = null, previoLlamada = null, onVerLlamada = null,
+    titulo = 'Cierre', ayuda = null }) => {
     const c = cierres;
     const p = previo;
     // «Repetir»: una vuelta nueva vuelve a montar todo, con sus animaciones y sus cuentas desde 0.
@@ -185,11 +186,12 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                 <span className="ch-au" aria-hidden="true" style={{ width: 300, height: 220, left: 120, bottom: -140, background: '#d9a441', opacity: 0.18, animationDuration: '23s' }} />
                 <div className="ch-in">
                     <header className="ch-hd">
-                        <span className="ch-mu ch-base">Base <b>{base == null ? '—' : plural(base, 'agenda', 'agendas')}</b>
-                            {vsLabel && p && <> · <span>vs {vsLabel}</span></>}</span>
+                        <div className="ch-tit"><h2>{titulo}</h2>{ayuda && <Tip titulo={titulo} texto={ayuda} />}</div>
+                        <span className="ch-mu ch-base">Base <b>{base == null ? '—' : plural(base, 'agenda', 'agendas')}</b></span>
                         <button type="button" className="ch-btn" onClick={() => setVuelta(v => v + 1)}>
                             <RotateCcw size={14} aria-hidden="true" />Repetir
                         </button>
+                        {p && <span className="ch-btn ch-btn--vs">vs. {vsLabel || 'período comparado'}</span>}
                     </header>
 
                     <div className="ch-kpis">

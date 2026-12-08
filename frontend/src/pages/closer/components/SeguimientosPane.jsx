@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AlarmClock, CalendarClock, X } from 'lucide-react';
 import { IconButton, Select } from '../../../components/standard';
 import { Esqueleto, Hueso, Renglon, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
-import { TIPOS, textoDeItem, estimateEarning, money, SeguimientoCard, HuesoCard, PoolBotones } from './seguimientosPiezas';
+import { TIPOS, ORDEN_TIPOS, MESES_LLAMADA, enMes, textoDeItem, estimateEarning, money, SeguimientoCard, HuesoCard, PoolBotones } from './seguimientosPiezas';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import './seguimientos-v7.css';
@@ -52,6 +52,8 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     const [earnings, setEarnings] = useState(leerCache('closer:ganancias')?.datos || null);
     const [loading, setLoading] = useState(!recuerdo);
     const [openPool, setOpenPool] = useState(null);
+    const [mesLlamada, setMesLlamada] = useState(() => localStorage.getItem('seguir:mes-llamada') || '');
+    const elegirMes = (v) => { setMesLlamada(v); localStorage.setItem('seguir:mes-llamada', v); };
     const [poolItems, setPoolItems] = useState([]);
     const [poolLoading, setPoolLoading] = useState(false);
     const [poolFilters, setPoolFilters] = useState({ sub: '', days_since: '', programa: '', deuda: '' });
@@ -216,24 +218,36 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     }
 
     // Todos los asignados hasta hoy, de los tres tipos (Mario, 07/12/2026: antes solo se veían los cobros
-    // y decía «todos resueltos» con 10 de llamadas pendientes). Atrasados primero, del más viejo al más
-    // nuevo; después los de hoy, cobros → tomadas → no tomadas (el orden de `TIPOS`).
-    const todos = Object.keys(TIPOS).flatMap(tipo => (grouped[tipo] || []).map(item => ({ item, tipo })));
-    const atrasados = todos.filter(x => (x.item.dias_retraso || 0) > 0)
-        .sort((a, b) => (b.item.dias_retraso || 0) - (a.item.dias_retraso || 0));
-    const paraHoy = todos.filter(x => (x.item.dias_retraso || 0) <= 0);
+    // y decía «todos resueltos» con 10 de llamadas pendientes). Mario, 08/12: por tipo, primero las
+    // llamadas no tomadas, después las tomadas y los cobros (`ORDEN_TIPOS`); adentro de cada tipo, el
+    // más atrasado primero. El filtro de mes mira la fecha de la llamada.
+    const asignados = ORDEN_TIPOS.flatMap(tipo => (grouped[tipo] || []).map(item => ({ item, tipo })));
+    const todos = asignados.filter(x => enMes(x.item.call_date, mesLlamada));
+    const porTipo = (a, b) => (ORDEN_TIPOS.indexOf(a.tipo) - ORDEN_TIPOS.indexOf(b.tipo))
+        || ((b.item.dias_retraso || 0) - (a.item.dias_retraso || 0));
+    const atrasados = todos.filter(x => (x.item.dias_retraso || 0) > 0).sort(porTipo);
+    const paraHoy = todos.filter(x => (x.item.dias_retraso || 0) <= 0).sort(porTipo);
     const totalPotencial = todos.reduce((s, x) => s + estimateEarning(x.item, x.tipo, earnings), 0);
     const q = poolQuery.trim().toLowerCase();
     const poolVisibles = q ? poolItems.filter(item => textoDeItem(item).includes(q)) : poolItems;
 
-    const grilla = (lista) => (
-        <div className="sg-grid">
-            {lista.map(({ item, tipo }, i) => (
-                <SeguimientoCard key={`${tipo}-${item.id}`} item={item} tipo={tipo} earnings={earnings} orden={i}
-                    escalonar={hoyEntrando} onClick={() => openLead(item, tipo)} />
-            ))}
-        </div>
-    );
+    // Una grilla por tipo, con su rótulo, en el orden de `ORDEN_TIPOS`.
+    const grilla = (lista) => ORDEN_TIPOS.filter(t => lista.some(x => x.tipo === t)).map(t => {
+        const deTipo = lista.filter(x => x.tipo === t);
+        return (
+            <div key={t} className="sg-tipo">
+                <div className={`sg-tipo__cab sg-tipo__cab--${TIPOS[t].cls}`}>
+                    <span aria-hidden="true">{TIPOS[t].icon}</span>{TIPOS[t].label}<b>{deTipo.length}</b>
+                </div>
+                <div className="sg-grid">
+                    {deTipo.map(({ item, tipo }, i) => (
+                        <SeguimientoCard key={`${tipo}-${item.id}`} item={item} tipo={tipo} earnings={earnings} orden={i}
+                            escalonar={hoyEntrando} onClick={() => openLead(item, tipo)} />
+                    ))}
+                </div>
+            </div>
+        );
+    });
 
     return (
         <div className="space-y-6">
@@ -320,8 +334,17 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
                 )}
             </div>
 
+            {asignados.length > 0 && (
+                <div className="sg-filtro">
+                    <Select size="sm" value={mesLlamada} label="Mes de la llamada" onChange={elegirMes} options={MESES_LLAMADA} />
+                    {mesLlamada && <span>{todos.length} de {asignados.length}</span>}
+                </div>
+            )}
+
             {todos.length === 0 && (
-                <div className="sg-vacio sg-vacio--ok">✓ No tenés seguimientos atrasados ni para hoy.</div>
+                <div className="sg-vacio sg-vacio--ok">
+                    {asignados.length ? 'No hay seguimientos de llamadas de ese mes.' : '✓ No tenés seguimientos atrasados ni para hoy.'}
+                </div>
             )}
 
             {atrasados.length > 0 && (
@@ -344,7 +367,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
                         <span className="sg-sec__ico" aria-hidden="true"><CalendarClock size={18} /></span>
                         <div className="flex-1 min-w-0">
                             <h3>Para hoy</h3>
-                            <p>Cobros primero, después las llamadas tomadas y las no tomadas</p>
+                            <p>Llamadas no tomadas, tomadas y cobros</p>
                         </div>
                         <span className="sg-sec__n">{paraHoy.length}</span>
                     </div>

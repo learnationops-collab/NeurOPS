@@ -68,6 +68,11 @@ export const PanelEstados = ({ bloque, irA, filtros = null }) => {
  * de nuevo por si en la ficha se cargó una objeción. Sin `cargarNoCerradas` el número va directo a
  * Revisar, como el resto de la tarjeta.
  */
+const AYUDA_CIERRE = 'El close rate cuenta solo pagos completos y split pay, una venta por lead. El '
+    + 'anillo azul son las ventas y el rosa ventas + señas, sobre las agendas, sobre las llamadas con show up y '
+    + 'sobre las presentaciones. Arriba, ventas, señas y no cerradas, y la tasa de oferta. Abajo, el mismo cierre por origen '
+    + '(directas o desde triage) y por llamada (1ª o 2ª). Cada cifra trae la del período comparado.';
+
 export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, onAbrirFila, filtros = null }) => {
     const [verNoCerradas, setVerNoCerradas] = useState(false);
     const registros = useRegistrosLlamadas(filtros);
@@ -79,15 +84,11 @@ export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, on
         onAbrirFila(fila, { alCerrar: () => setVerNoCerradas(true) });
     } : null;
     return (
-        <Panel id="p-cierre" cab={
-            <PanelCab titulo="Cierre"
-                ayuda={'El close rate cuenta solo pagos completos y split pay, una venta por lead. El '
-                    + 'anillo azul son las ventas y el rosa ventas + señas, sobre las agendas, sobre las llamadas con show up y '
-                    + 'sobre las presentaciones. Arriba, ventas, señas y no cerradas, y la tasa de oferta. Abajo, el mismo cierre por origen '
-                    + '(directas o desde triage) y por llamada (1ª o 2ª). Cada cifra trae la del período comparado.'}>
+        <Panel id="p-cierre" className={vacio ? undefined : 'panel--ch'} cab={vacio ? (
+            <PanelCab titulo="Cierre" ayuda={AYUDA_CIERRE}>
                 {previo && <span className="cc-vs-cab"><small>vs</small>{vsLabel || 'Período comparado'}</span>}
             </PanelCab>
-        }>
+        ) : null}>
             {vacio
                 ? <Vacio texto="Ninguna llamada del período tiene todavía un show up cargado." />
                 : (
@@ -95,7 +96,8 @@ export const PanelCierre = ({ bloque, previo, vsLabel, irA, cargarNoCerradas, on
                         porCanal={bloque.cierres_canal} irA={irA} destinos={DESTINOS_CIERRES}
                         agendas={bloque.agendas ?? null} previoAgendas={previo?.agendas ?? null} sinResultado={bloque.sin_resultado}
                         onVerNoCerradas={cargarNoCerradas ? () => setVerNoCerradas(true) : undefined}
-                        porLlamada={bloque.cierres_llamada} previoLlamada={previo?.cierres_llamada} onVerLlamada={registros.abrir} />
+                        porLlamada={bloque.cierres_llamada} previoLlamada={previo?.cierres_llamada} onVerLlamada={registros.abrir}
+                        ayuda={AYUDA_CIERRE} />
                 )}
             {verNoCerradas && cargarNoCerradas && (
                 <ModalNoCerradas cargar={cargarNoCerradas} total={c?.no_cerradas?.num ?? null}

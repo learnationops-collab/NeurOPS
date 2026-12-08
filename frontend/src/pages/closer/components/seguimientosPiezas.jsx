@@ -14,6 +14,30 @@ export const TIPOS = {
 };
 
 
+/** Orden de las tarjetas (Mario, 08/12/2026): llamadas no tomadas, tomadas y cobros. */
+export const ORDEN_TIPOS = ['no_tomada', 'tomada', 'cerrada'];
+
+/** Filtro por el mes de la llamada que originó el seguimiento. */
+export const MESES_LLAMADA = [
+    { value: '', label: 'Llamadas: todas' },
+    { value: 'este', label: 'Llamadas de este mes' },
+    { value: 'pasado', label: 'Llamadas del mes pasado' },
+    { value: 'antes', label: 'Llamadas más viejas' },
+];
+
+export const enMes = (fecha, mes) => {
+    if (!mes) return true;
+    if (!fecha) return mes === 'antes';
+    const hoy = new Date();
+    const clave = (a, m) => a * 12 + m;
+    const ahora = clave(hoy.getFullYear(), hoy.getMonth());
+    const [a, m] = String(fecha).slice(0, 7).split('-').map(Number);
+    const suya = clave(a, m - 1);
+    if (mes === 'este') return suya === ahora;
+    if (mes === 'pasado') return suya === ahora - 1;
+    return suya < ahora - 1;
+};
+
 export const money = (n) => '$' + Math.round(n || 0).toLocaleString('en-US');
 
 /** Texto sobre el que busca el pool. Mismo criterio que la lista de Revisar del tablero. */

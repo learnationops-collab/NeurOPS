@@ -77,3 +77,15 @@
 @keyframes sg-entra{from{opacity:0;transform:translateY(8px)}}
 @keyframes sg-late{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e85c4a 12%,transparent)}}
 @media (prefers-reduced-motion:reduce){.sg-card,.sg-sec--atrasados .sg-sec__ico{animation:none}.sg-card:hover,.sg-pool__btn:hover{transform:none}}
+
+/* Mario, 08/12/2026: las tarjetas van agrupadas por tipo (no tomadas, tomadas, cobros) y se filtran por mes de la llamada. */
+.sg-tipo + .sg-tipo{margin-top:18px}
+.sg-tipo__cab{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:#94a3b8}
+.sg-tipo__cab b{font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;color:#fff;
+  background:color-mix(in srgb,var(--c,#94a3b8) 28%,transparent)}
+.sg-tipo__cab--rose{--c:#e85c4a}
+.sg-tipo__cab--amber{--c:#d9a441}
+.sg-tipo__cab--emerald{--c:#2fbf8f}
+.sg-filtro{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sg-filtro > span{font-size:12px;font-weight:700;color:#94a3b8}

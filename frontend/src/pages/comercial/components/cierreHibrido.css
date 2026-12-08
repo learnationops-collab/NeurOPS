@@ -15,9 +15,9 @@
 .ch-chip--up { color: var(--ch-up); background: rgba(47, 191, 143, .12); }
 .ch-chip--dn { color: var(--ch-dn); background: rgba(232, 92, 74, .12); }
 .ch-chip--eq { color: var(--ch-mu); background: rgba(255, 255, 255, .06); }
-.ch-btn { height: 30px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; cursor: pointer;
+.ch .ch-btn { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; cursor: pointer;
     border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .04); color: #fff; font: 600 12px Montserrat, sans-serif; }
-.ch-btn:hover { background: rgba(255, 255, 255, .09); }
+.ch .ch-btn:hover { background: rgba(255, 255, 255, .09); }
 .ch-btn:focus-visible, .ch-kpi:focus-visible, .ch-srow:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91, 124, 255, .85); }
 .ch-tk { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .07); position: relative; overflow: hidden; }
 .ch-fill { position: absolute; left: 0; top: 0; bottom: 0; transform-origin: left; border-radius: 4px; overflow: hidden; }
@@ -32,16 +32,19 @@
 .ch-legend span { display: flex; align-items: center; gap: 6px; }
 .ch-legend i { width: 8px; height: 8px; border-radius: 2px; }
 
-.ch-hd { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
-.ch-base { font-size: 12px; margin-right: auto; }
+.ch-hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ch-tit { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+.ch-tit h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+.ch-base { font-size: 13px; }
+.ch .ch-btn--vs { cursor: default; border-color: rgba(255, 255, 255, .25); }
 .ch-base b { color: #fff; }
 
 /* Resultados */
 .ch-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.ch-kpi { all: unset; box-sizing: border-box; position: relative; overflow: hidden; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+.ch .ch-kpi { all: unset; box-sizing: border-box; position: relative; overflow: hidden; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
     background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .09); border-radius: 12px; }
-button.ch-kpi { cursor: pointer; transition: border-color .2s, background .2s; }
-button.ch-kpi:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .18); }
+.ch button.ch-kpi { cursor: pointer; transition: border-color .2s, background .2s; }
+.ch button.ch-kpi:hover { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .18); }
 .ch-glow { position: absolute; width: 90px; height: 90px; left: 4px; top: 18px; border-radius: 50%; filter: blur(34px); animation: ch-pulso 3s ease-in-out infinite; }
 .ch-kpi-top, .ch-kpi-v { position: relative; display: flex; align-items: center; gap: 8px; }
 .ch-kpi-top { justify-content: space-between; }
@@ -76,7 +79,7 @@ button.ch-kpi:hover .ch-kpi-flecha { opacity: 1; }
 .ch-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .ch-split:empty { display: none; }
 .ch-group { display: flex; flex-direction: column; gap: 12px; }
-.ch-srow { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; border-radius: 8px; }
+.ch .ch-srow { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; border-radius: 8px; }
 button.ch-srow { cursor: pointer; }
 button.ch-srow:hover .ch-srow-h > b { text-decoration: underline; text-underline-offset: 3px; }
 .ch-srow-h { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
@@ -99,3 +102,6 @@ button.ch-srow:hover .ch-srow-h > b { text-decoration: underline; text-underline
 .ch-play .ch-rd { animation: ch-arco 1.6s cubic-bezier(.2, .8, .2, 1) backwards; }
 @media (max-width: 760px) { .ch-kpis, .ch-rings, .ch-split { grid-template-columns: 1fr; } .ch-in { padding: 20px; } }
 @media (prefers-reduced-motion: reduce) { .ch-card *, .ch-card { animation: none !important; } }
+
+/* El panel Cierre es la tarjeta aura entera: sin la caja del panel alrededor. */
+.dc-shell .panel.panel--ch { background: none; border: 0; padding: 0; box-shadow: none; }
