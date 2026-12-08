@@ -554,3 +554,6 @@
 
 ### 07/12/2026 · Puntualidad del reporte (ADR-W409)
 - «A tiempo» o «X tarde» al lado del segmento: una hora de plazo desde que termina la llamada.
+
+### 07/12/2026 · Tarjeta de venta nueva (ADR-W410)
+- Sello del tipo de pago (la seña con su ícono), barra de pagado contra total, línea de cuotas con fecha y en cuántos días, y closer, setter, triage y fuente; etiqueta a los tres.
