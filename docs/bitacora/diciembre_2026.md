@@ -580,3 +580,6 @@
 ### 08/12/2026 · Llamadas en el centro del mazo (ADR-W417)
 - Dock del closer sin Confirmar ni Compartidos; Reportar se llama Llamadas y abre por defecto.
 - Cada llamada sin reportar dice si está Confirmada, En confirmación o Sin contactar.
+
+### 08/12/2026 · Historial de la ficha (ADR-W418)
+- Sin registro de eventos; plan y pagos solo en clientes; cada agenda dice si fue 1ª o 2ª llamada; objeción compacta.
