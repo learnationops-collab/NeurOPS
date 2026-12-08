@@ -8,7 +8,7 @@ import {
     CalendarDays, AlertCircle, CreditCard,
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
-    PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
+    CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Ghost, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
 import { IconButton } from '../../components/standard';
@@ -151,8 +151,11 @@ const CloserWorkflowPage = () => {
 
     // Confirmar salió del dock (Mario, 08/12/2026, ADR-W417): el centro es Llamadas, y un link viejo a
     // Confirmar cae ahí.
+    // El triage sí confirma (es su función principal, Mario 08/12/2026): Confirmar sigue en su dock y es su inicio.
     const pasoPedido = searchParams.get('step');
-    const activeStep = !pasoPedido || pasoPedido === 'confirmations' ? 'calls' : pasoPedido;
+    const activeStep = esTriage
+        ? (pasoPedido || 'confirmations')
+        : (!pasoPedido || pasoPedido === 'confirmations' ? 'calls' : pasoPedido);
 
     // «Declarar venta» del dock (antes la página /closer/sales/new) llega con `?venta=1`: el closer
     // elige al cliente en el buscador y la ficha se abre en «Registrar una venta». El parámetro se
@@ -1543,6 +1546,8 @@ const CloserWorkflowPage = () => {
     const llamadasHechas = counts.calls_done || 0;
     const seguimientosHechos = dailyActivity?.seguimientos_hechos || 0;
     const seccionesDelDock = [
+        ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
+            marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') }] : []),
         { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
             marca: cuentaDelDock(llamadasHechas, llamadasHechas + counts.calls, counts.calls === 0, 'reportadas') },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
