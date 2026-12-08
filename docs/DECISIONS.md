@@ -3663,3 +3663,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** en Mi cartera el header usa los mismos márgenes y la misma caja de 1320 px que la lista, y el «i» toma la forma de la lupa. Agendas y Ventas se agrupan además por segmento del lead, país (y origen en Agendas) y por fecha: día, cada 3 días, semana (de lunes) y mes, bajo su propio rótulo en el menú. En Mi cartera no se muestra la tira de totales.
 - **Qué se pierde:** los números arriba de la lista de Mi cartera (siguen en Mis datos y en el Revisar de la dirección).
 - **Consecuencias:** aplica a todos los closers; las agrupaciones nuevas también a la dirección, setters y operaciones.
+
+## ADR-W428 · El buscador del espacio se abre con Ctrl+P, en ventana
+- **Fecha:** 2026-12-08 · **Subsistema:** `CloserWorkflowPage.jsx` (header), `index.css`; `Revisar.jsx` y `filtroCompleto.css` (aire bajo la barra). Sigue a ADR-W426 y W427.
+- **Contexto:** Mario (08/12): quiere abrir el buscador con Ctrl+P como en Leadership, en una ventana al centro y no en la barra; y la tabla de Mi cartera quedaba pegada a la barra de arriba.
+- **Decisión:** Ctrl+P (y ⌘P) abre el buscador de leads al centro, sobre un velo; Escape o tocar afuera lo cierra, y elegir un resultado lo cierra y abre el lead. En Mi cartera la lupa abre la misma ventana. La tabla de Mi cartera arranca más abajo de la barra.
+- **Qué se pierde:** ⌘P ya no imprime dentro del espacio.
+- **Consecuencias:** aplica a todos los que usan el espacio (closers y triage), en cualquier vista.

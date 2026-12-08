@@ -613,3 +613,7 @@
 
 ### 08/12/2026 · Mi cartera alineada y con más agrupaciones (ADR-W427)
 - Header con los mismos bordes que la tabla; agrupar por segmento, país, origen y por día, 3 días, semana o mes; sin la tira de números en Mi cartera.
+
+### 08/12/2026 · Ficha en blanco desde Mi cartera y Ctrl+P (ADR-W428)
+- Abrir un lead con mensaje de confirmación dejaba la pantalla vacía: el historial dibujaba el mensaje (un objeto) como texto. Ahora muestra el texto, quién y cuándo.
+- Ctrl+P abre el buscador en una ventana al centro; más aire entre la barra y la tabla de Mi cartera.
