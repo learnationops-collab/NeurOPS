@@ -73,13 +73,16 @@ const Celda = ({ fila, col }) => {
             );
         }
         // `title` con el texto entero: la celda lo corta con «…» cuando no entra.
-        case 'cliente':
+        // Una agenda de 2ª llamada lo dice (Mario, 08/12/2026: la 1ª y la 2ª del mismo lead parecían copias).
+        case 'cliente': {
+            const sub = [fila.tipo_llamada === 'segunda' ? '2ª llamada' : null, fila.ig].filter(Boolean).join(' · ');
             return (
                 <span className="celda" title={fila.cliente || undefined}>
                     {fila.cliente}
-                    {fila.ig && <span className="celda-sub">{fila.ig}</span>}
+                    {sub && <span className="celda-sub">{sub}</span>}
                 </span>
             );
+        }
         case 'pre_call':
             return llevaMotivo(fila, 'pre_call')
                 ? <ConMotivo fila={fila} grupo="pre_call" chip={<ChipTono chip={fila.pre_call} sinTitulo />} />

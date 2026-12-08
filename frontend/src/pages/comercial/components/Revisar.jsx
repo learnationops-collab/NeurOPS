@@ -17,7 +17,7 @@ import MenuOrdenar from './MenuOrdenar';
 import AcademiaBarra, { SelectorColumnas } from './AcademiaBarra';
 import ConciliacionAgendas from './ConciliacionAgendas';
 import { itemTotalAcademia } from './academia';
-import { isMomentum } from '../../../utils/momentum';
+import { itemsDeAgendas } from './tiraAgendas';
 import { useModoVista } from '../../../components/listas/useModoVista';
 import { useGruposElegidos } from '../../../components/listas/useGruposElegidos';
 import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple, rotuloDe, rotuloModo } from './filtroFacetas';
@@ -548,47 +548,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
             ];
         }
 
-        const realizadas = lista.filter(f => f.realizada).length;
-        // La base del show up de esta tira son las agendas de la lista (pedido de Mario, 09/11/2026: «de las
-        // 17 agendas, cuántas»), menos las Momentum: suman como agenda, no en show up, close rate ni no show (ADR-W276).
-        const deCierre = lista.filter(f => !isMomentum(f));
-        const base = deCierre.length;
-        // Las llamadas de triage de la lista: cuántas de las que asistieron pasaron a closing.
-        const triage = lista.filter(f => f.es_triage);
-        const triageAsistieron = triage.filter(f => f.asistio).length;
-        const pasaron = triage.filter(f => f.closing).length;
-        const asistieron = deCierre.filter(f => f.asistio).length;
-        const ventas = deCierre.filter(f => f.post_call.key === 'venta').length;
-        const noShow = deCierre.filter(f => f.post_call.key === 'no_show').length;
-        const pendientes = lista.filter(f => f.post_call.key === 'pendiente');
-        const conRetraso = pendientes.filter(f => f.retraso_dias > 0).length;
-        const seguimiento = lista.filter(f => f.post_call.key === 'seguimiento').length;
-        return [
-            { key: 'agendas', label: segun(lista.length, 'agenda', 'agendas'), valor: fmt.num(lista.length),
-                color: 'var(--text-on-surface)',
-                // La del setter dice cuántas no tienen palabra clave (ver `tablasSetter.js`).
-                hint: def.pistaDelTotal ? def.pistaDelTotal(lista)
-                    : fmt.plural(realizadas, 'realizada', 'realizadas'),
-                ayuda: 'Las agendas de la lista, con los filtros puestos.' },
-            { key: 'show_up', label: 'show up', valor: fmt.pct(pct(asistieron, base)),
-                color: 'var(--success)', hint: de(asistieron, base),
-                ayuda: 'Se presentaron, sobre las agendas de la lista sin las Momentum.' },
-            ...(triage.length ? [{ key: 'pasaron', label: 'pasó a closing', valor: fmt.pct(pct(pasaron, triageAsistieron)),
-                color: 'var(--info)', hint: `${pasaron} de ${triageAsistieron} que asistieron`,
-                ayuda: 'De las llamadas de triage que asistieron, cuántas pasaron a una llamada de closing.' }] : []),
-            { key: 'close_rate', label: 'close rate', valor: fmt.pct(pct(ventas, asistieron)),
-                color: 'var(--brand-secondary)', hint: de(ventas, asistieron),
-                ayuda: 'Ventas sobre los que asistieron. Una seña no cuenta como venta.' },
-            { key: 'seguimiento', label: 'seguimiento', valor: fmt.num(seguimiento), color: 'var(--warning)',
-                ayuda: 'Asistieron y no cerraron: siguen en seguimiento.' },
-            { key: 'no_show', label: 'no show', valor: fmt.num(noShow), color: 'var(--error)',
-                hint: base ? `${fmt.pct(pct(noShow, base))} de ${fmt.num(base)}` : null,
-                ayuda: 'No se presentaron a la llamada.' },
-            { key: 'pendientes', label: segun(pendientes.length, 'pendiente', 'pendientes'),
-                valor: fmt.num(pendientes.length), color: conRetraso ? 'var(--warning)' : 'var(--idle)',
-                hint: conRetraso ? `${fmt.num(conRetraso)} con retraso` : 'al día',
-                ayuda: 'Llamadas que todavía no tienen resultado cargado.' },
-        ];
+        // Agendas: por persona, con el show up de 1ª y 2ª llamada aparte (`tiraAgendas`).
+        return itemsDeAgendas(lista, def);
     }, [mostradas, tabla, def]);
 
     // ¿La lista está recortada por algo que eligió el usuario? Es lo que enciende la tira (ver

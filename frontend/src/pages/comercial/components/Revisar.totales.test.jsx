@@ -151,7 +151,7 @@ describe('Totales · Clientes', () => {
         unmount();
 
         render(<Revisar {...props({ tabla: 'agendas', datos: { filas: AGENDAS } })} />);
-        expect(tira()).toHaveAttribute('data-n', '6');
+        expect(tira()).toHaveAttribute('data-n', '7');
     });
 
     it('sin nadie con cuenta en la Academia, su número no aparece', () => {
@@ -215,8 +215,9 @@ describe('Totales · la cifra se mueve con el filtro', () => {
 
 // --- Agendas ---------------------------------------------------------------------------------
 
-const agenda = (id, post, { asistio = true, presento = true, closer = 'Nerina', retraso = 0 } = {}) => ({
-    tipo: 'agenda', id, client_id: id, cliente: `Cliente ${id}`, ig: '', fecha: '2026-09-10T10:00:00',
+const agenda = (id, post, { asistio = true, presento = true, closer = 'Nerina', retraso = 0, cliente = id, llamada = 'primera' } = {}) => ({
+    tipo: 'agenda', id, client_id: cliente, tipo_llamada: llamada,
+    base_show_up: post !== 'Pendiente' || retraso > 0, con_venta: post === 'Venta', cliente: `Cliente ${id}`, ig: '', fecha: '2026-09-10T10:00:00',
     fuente: 'Instagram', closer, realizada: post !== 'Pendiente' || retraso > 0, retraso_dias: retraso,
     asistio, presento,
     pre_call: { key: 'confirmada', label: 'Confirmada', tone: 'success' },
@@ -235,14 +236,14 @@ describe('Totales · Agendas', () => {
     it('con una etiqueta y el filtro rápido, cada número sale de las filas que se ven', () => {
         render(<Revisar {...props({ tabla: 'agendas', datos: { filas: AGENDAS },
             filtroInicial: { closer: 'Nerina', __t: 1 } })} />);
-        expect(valor('agendas')).toBe('4');
+        expect(valor('personas')).toBe('4');
         expect(valor('show_up')).toBe('50%');
         expect(valor('no_show')).toBe('1');
 
         elegirRapido('Vigentes', 'Asistieron');
 
         expect(registros()).toHaveLength(2);
-        expect(valor('agendas')).toBe('2');
+        expect(valor('personas')).toBe('2');
         expect(valor('show_up')).toBe('100%');
         expect(valor('close_rate')).toBe('50%');
         expect(valor('seguimiento')).toBe('1');
@@ -255,14 +256,14 @@ describe('Totales · Agendas', () => {
             filtroInicial: { closer: 'Marlon', post_call: 'No show', __t: 1 } })} />);
         // «Cumple todas»: un No show de Marlon no hay.
         expect(registros()).toHaveLength(0);
-        expect(valor('agendas')).toBe('0');
+        expect(valor('personas')).toBe('0');
 
         fireEvent.click(screen.getByRole('button', { name: /Filtro completo/ }));
         fireEvent.click(within(screen.getByRole('dialog', { name: 'Filtro completo' }))
             .getByRole('button', { name: 'Alguna' }));
 
         expect(registros()).toHaveLength(3);
-        expect(valor('agendas')).toBe('3');
+        expect(valor('personas')).toBe('3');
         expect(valor('no_show')).toBe('1');
         expect(valor('close_rate')).toBe('50%');
     });
@@ -334,5 +335,20 @@ describe('Totales · Leads', () => {
         expect(valor('respuesta')).toBe('100%');
         expect(valor('conversion')).toBe('100%');
         expect(mostrando()).toBe('mostrando 2 de 4');
+    });
+
+    it('cuenta personas: la 1ª y la 2ª llamada del mismo lead son una persona, con su show up aparte', () => {
+        const filas = [
+            agenda(11, 'Seguimiento', { cliente: 100 }),
+            agenda(12, 'Seguimiento', { cliente: 100, llamada: 'segunda' }),
+            agenda(13, 'Seguimiento', { cliente: 200 }),
+            agenda(14, 'No show', { cliente: 200, llamada: 'segunda', asistio: false, presento: false }),
+        ];
+        render(<Revisar {...props({ tabla: 'agendas', datos: { filas } })} />);
+        expect(valor('personas')).toBe('2');
+        expect(valor('show_up')).toBe('100%');
+        expect(valor('show_up_2')).toBe('50%');
+        expect(valor('presentacion')).toBe('100%');
+        expect(valor('no_show')).toBe('1');
     });
 });
