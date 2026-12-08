@@ -598,3 +598,6 @@
 
 ### 08/12/2026 · Triage recupera Confirmar
 - Confirmar vuelve al dock del triage y es su paso de inicio; en closing sigue afuera (ADR-W417).
+
+### 08/12/2026 · Reporte del día: Enviar y números como el dashboard (ADR-W423)
+- Botón «Enviar reporte» (nada lo bloquea; lo que falta se avisa). Números del closer contados como el dashboard: show up 1ª/2ª/promedio, seña aparte de venta, cash neto y revenue. Vista en dos columnas con «Quién suma en cada número».
