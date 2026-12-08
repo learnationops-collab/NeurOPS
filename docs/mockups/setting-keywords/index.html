@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Setting › Analizar: costo contra resultado por keyword</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --mag:#ff3d9a; --set:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:24px 16px 80px; }
+  .wrap { max-width:1400px; margin:0 auto; display:grid; gap:18px; }
+  h1 { margin:0; font-size:24px; font-weight:800; } h2 { margin:0; font-size:16px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.6; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); } .nota ul { margin:6px 0 0; padding-left:18px; }
+  .nuevo { font:800 9.5px Inter; letter-spacing:.08em; color:var(--mag); border:1px solid var(--mag); border-radius:6px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
+  .mut { color:var(--mut); } .mut2 { color:var(--mut2); } .num { font-variant-numeric:tabular-nums; }
+  .s { font-size:12px; color:var(--mut); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; }
+  .cab { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .sp { flex:1; }
+  .ctl { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); }
+  .seg { display:inline-flex; background:var(--in); border:1px solid var(--line); border-radius:10px; padding:2px; }
+  .seg button { border:0; background:transparent; color:var(--mut); font:600 12px Inter; padding:6px 10px; border-radius:8px; cursor:pointer; }
+  .seg button.on { background:var(--card2); color:var(--ink); }
+  .btn { border:1px solid var(--line); background:var(--card2); color:var(--ink); font:700 12px Inter; padding:8px 12px; border-radius:10px; cursor:pointer; }
+  .btn.cta { background:var(--mag); border-color:var(--mag); color:#fff; }
+  .eyebrow { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
+  /* KPIs */
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+  @media (max-width:1100px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:grid; gap:4px; }
+  .kpi .v { font-size:26px; font-weight:800; }
+  .kpi .c { display:flex; align-items:baseline; gap:6px; font-size:13px; }
+  .kpi .c b { font-size:16px; }
+  .kpi .ref { font-size:11.5px; color:var(--mut2); }
+  .tono-ok { color:var(--ok); } .tono-warn { color:var(--warn); } .tono-err { color:var(--err); } .tono-gris { color:var(--mut2); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; }
+  /* Tabla */
+  .tw { overflow:auto; border:1px solid var(--line); border-radius:14px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:1250px; }
+  th { position:sticky; top:0; background:#12152b; text-align:right; font:700 10px Inter; letter-spacing:.06em; text-transform:uppercase; color:var(--mut2); padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th.izq, td.izq { text-align:left; }
+  th.grupo { text-align:center; color:var(--mut); border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid #1f2342; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.fila { cursor:pointer; } tr.fila:hover td { background:#181c38; }
+  tr.total td { font-weight:800; background:#12152b; }
+  td.sep, th.sep { border-left:1px solid var(--line); }
+  .kw b { font-size:13px; } .kw small { display:block; color:var(--mut2); font-size:11px; }
+  .pill { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 9px; font:700 11px Inter; }
+  .v-escalar { background:rgba(47,197,138,.15); color:var(--ok); }
+  .v-mantener { background:rgba(91,155,255,.15); color:var(--info); }
+  .v-revisar { background:rgba(240,180,64,.15); color:var(--warn); }
+  .v-cortar { background:rgba(255,107,107,.15); color:var(--err); }
+  .v-temprano { background:#22264a; color:var(--mut); }
+  .madura { font-size:10.5px; color:var(--mut2); display:block; }
+  .barrita { display:inline-flex; width:90px; height:8px; border-radius:99px; overflow:hidden; background:#22264a; vertical-align:middle; gap:1px; }
+  .barrita i { display:block; }
+  .chico { font-size:10.5px; color:var(--mut2); }
+  /* Cuadrante */
+  .dos { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; }
+  @media (max-width:1100px){ .dos{grid-template-columns:1fr;} }
+  svg text { font-family:Inter; }
+  .lect { display:grid; gap:10px; font-size:13px; line-height:1.5; }
+  .lect div { background:var(--in); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .lect b { display:block; margin-bottom:2px; }
+  /* Referencias */
+  .velo { position:fixed; inset:0; background:rgba(3,5,18,.65); display:none; align-items:flex-start; justify-content:flex-end; }
+  .velo.on { display:flex; }
+  .cajon { width:min(560px,100%); height:100%; overflow:auto; background:#12152b; border-left:1px solid var(--line); padding:20px; display:grid; gap:14px; align-content:start; }
+  .ref-fila { display:grid; grid-template-columns:1fr auto; gap:8px 12px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .ref-fila .det { grid-column:1/-1; display:flex; gap:10px; align-items:center; font-size:12px; color:var(--mut); }
+  .ref-fila input { width:110px; background:var(--in); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:6px 8px; font:600 13px Inter; }
+  .ref-fila input:disabled { opacity:.45; }
+  /* Detalle de keyword */
+  .det-kw { display:none; }
+  .det-kw.on { display:grid; gap:14px; }
+  .emb { display:grid; gap:6px; }
+  .emb-f { display:grid; grid-template-columns:120px 1fr 70px 90px; gap:10px; align-items:center; font-size:12.5px; }
+  .emb-f .bar { height:14px; border-radius:6px; background:var(--set); }
+  .ley { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--mut); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Setting › Analizar: cuánto cuesta cada keyword contra lo que trae</h1>
+
+  <div class="nota"><b>Qué responde.</b> En el período, cuántos leads trajo cada keyword de Setting, de qué calidad y cuánto costaron contra lo que generaron. Los números son de ejemplo.
+    <ul>
+      <li><b>Keywords del período:</b> las que tuvieron gasto o entrantes entre las fechas elegidas.</li>
+      <li><b>Calidad con dos lentes:</b> la <b>cualificación en la conversación</b> (todos los entrantes) y el <b>segmento A/B/C/D</b> (solo quien llenó el formulario de agenda).</li>
+      <li><b>Ventas por cohorte</b> (más fiable): las de quienes entraron en el período, aunque compren después. Se puede cambiar a «cobradas en el período».</li>
+      <li><b>Madurez:</b> una keyword nueva no se juzga por su ROAS. El veredicto usa la etapa más avanzada que ya tiene datos suficientes; la fila dice cuál.</li>
+      <li><b>Referencias:</b> Mario elige, cifra por cifra, si se compara contra el promedio histórico o contra un umbral fijo.</li>
+    </ul></div>
+
+  <!-- Cabecera de la vista -->
+  <div class="panel cab">
+    <div><span class="eyebrow">Marketing · Setting</span><h2 style="font-size:22px">Analizar</h2></div>
+    <span class="sp"></span>
+    <span class="ctl">Período <span class="seg" id="per"><button>7 días</button><button>14 días</button><button class="on">Este mes</button><button>30 días</button><button>Personalizado</button></span></span>
+    <span class="ctl">Ventas de <span class="seg" id="coh"><button class="on" title="Ventas de quienes entraron en el período, aunque compren después">Entraron en el período</button><button title="Ventas cobradas en el período, entren cuando entren">Cobradas en el período</button></span></span>
+    <button class="btn" id="abrirRef">⚙ Referencias</button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- Tabla por keyword -->
+  <div class="panel" style="display:grid;gap:12px">
+    <div class="cab">
+      <h2>Keywords del período</h2><span class="s" id="cuenta"></span>
+      <span class="sp"></span>
+      <span class="ctl">Juzgar por <span class="seg" id="juz"><button class="on" data-j="auto" title="La etapa más avanzada que ya tiene datos suficientes">Automático</button><button data-j="cual">Cualificado</button><button data-j="agenda">Agenda</button><button data-j="venta">Venta</button></span></span>
+      <span class="ctl"><label><input type="checkbox" id="pocas"> Ocultar las de pocos datos</label></span>
+    </div>
+    <div class="tw"><table>
+      <thead>
+        <tr><th class="izq"></th><th></th>
+          <th class="grupo sep" colspan="2">Entrantes</th>
+          <th class="grupo sep" colspan="4">Cualificados · calidad <span class="nuevo">NUEVO</span></th>
+          <th class="grupo sep" colspan="3">Agendas</th>
+          <th class="grupo sep" colspan="4">Ventas</th>
+          <th class="sep"></th></tr>
+        <tr><th class="izq">Keyword</th><th>Gasto</th>
+          <th class="sep">N</th><th>$ c/u</th>
+          <th class="sep">N</th><th>% cualif.</th><th>$ c/u</th><th title="Quién descalificó: flujo, setter, formulario, closer">Quién descalifica</th>
+          <th class="sep">N</th><th>$ c/u</th><th title="Agendas de segmento A o B">A+B</th>
+          <th class="sep">N</th><th>CAC</th><th>New Cash</th><th>ROAS</th>
+          <th class="sep izq">Veredicto</th></tr>
+      </thead>
+      <tbody id="filas"></tbody>
+    </table></div>
+    <div class="ley"><span><i class="dot" style="background:var(--ok)"></i>Mejor que la referencia</span><span><i class="dot" style="background:var(--warn)"></i>Hasta 25 % peor</span><span><i class="dot" style="background:var(--err)"></i>Más de 25 % peor</span><span><i class="dot" style="background:var(--mut2)"></i>Pocos datos o en maduración</span><span>Clic en una fila: su detalle.</span></div>
+  </div>
+
+  <!-- Detalle de una keyword -->
+  <div class="panel det-kw" id="det"></div>
+
+  <!-- Cuadrante de calidad -->
+  <div class="dos">
+    <div class="panel"><h2>Las dos calidades de cada keyword <span class="nuevo">NUEVO</span></h2>
+      <p class="s" style="margin:4px 0 8px">Cualificación en la conversación contra segmento de las agendas. El tamaño es el gasto. Las líneas son la referencia.</p>
+      <svg id="cuad" viewBox="0 0 560 360" width="100%"></svg></div>
+    <div class="panel lect"><h2>Cómo se lee</h2>
+      <div><b class="tono-ok">Arriba a la derecha: escalar</b>Trae gente buena y pasa la conversación.</div>
+      <div><b class="tono-warn">Arriba a la izquierda: problema de conversación</b>El perfil es bueno pero se pierde con el setter o el guion. No es de Marketing: va a Ventas › Analizar.</div>
+      <div><b class="tono-warn">Abajo a la derecha: problema de filtro o de anuncio</b>Pasa la conversación pero llega a la agenda con perfil C/D. Revisar las preguntas del flujo o el creativo.</div>
+      <div><b class="tono-err">Abajo a la izquierda: público equivocado</b>Cortar o cambiar el creativo.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Referencias -->
+<div class="velo" id="velo"><div class="cajon">
+  <div class="cab"><h2>Referencias de Setting</h2><span class="sp"></span><button class="btn" id="cerrarRef">Cerrar</button></div>
+  <p class="s" style="margin:0">Contra qué se colorea cada cifra y se calcula el veredicto. Las pone Mario y valen para todos. <b>Promedio histórico</b> = los últimos 90 días de Setting, sin el período que se mira.</p>
+  <div id="refs" style="display:grid;gap:10px"></div>
+  <div class="ref-fila"><b>Datos suficientes</b><span></span>
+    <div class="det">Una etapa cuenta para el veredicto con al menos <input value="20" style="width:60px"> entrantes, <input value="5" style="width:60px"> agendas o <input value="3" style="width:60px"> ventas.</div></div>
+  <div class="ref-fila"><b>Madurez de las ventas</b><span></span>
+    <div class="det">El ROAS de una keyword cuenta después de <input value="21" style="width:60px"> días desde su primer entrante.</div></div>
+  <button class="btn cta" id="guardarRef">Guardar referencias</button>
+</div></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const plata = (n) => n == null ? '—' : 'US$ ' + Math.round(n).toLocaleString('es-AR');
+const pct = (n) => n == null ? '—' : Math.round(n) + ' %';
+
+// Ejemplo: keywords del período (diciembre). dias = días desde su primer entrante.
+const KW = [
+  { k:'ROADMAP', c:'Residencia › Lead magnet', g:1840, e:212, q:96, d:{f:58,s:31,fo:12,cl:6}, a:31, ab:22, v:6, nc:13800, dias:64 },
+  { k:'ENARM', c:'Residencia › México', g:1320, e:168, q:61, d:{f:62,s:24,fo:11,cl:4}, a:19, ab:9, v:3, nc:6100, dias:41 },
+  { k:'PLAN', c:'Residencia › Lead magnet', g:960, e:141, q:72, d:{f:30,s:20,fo:8,cl:3}, a:21, ab:16, v:4, nc:9200, dias:38 },
+  { k:'MIR', c:'Residencia › España', g:780, e:66, q:18, d:{f:30,s:10,fo:6,cl:2}, a:6, ab:2, v:0, nc:0, dias:52 },
+  { k:'GUIA', c:'Estudio › Lead magnet', g:520, e:94, q:22, d:{f:41,s:22,fo:5,cl:1}, a:5, ab:4, v:1, nc:2300, dias:27 },
+  { k:'EXAMEN', c:'Residencia › Reel', g:410, e:57, q:31, d:{f:12,s:9,fo:3,cl:0}, a:8, ab:6, v:0, nc:0, dias:9 },
+  { k:'FOCO', c:'Estudio › Reel', g:150, e:12, q:5, d:{f:4,s:2,fo:0,cl:0}, a:1, ab:1, v:0, nc:0, dias:4 },
+];
+const TOT = KW.reduce((t, r) => { ['g','e','q','a','ab','v','nc'].forEach((x) => t[x] += r[x]); return t; }, {g:0,e:0,q:0,a:0,ab:0,v:0,nc:0});
+
+// Referencias: modo 'hist' (promedio histórico) o 'fijo'. menor = mejor si es costo.
+const REF = {
+  ent:  { l:'Costo por entrante', hist:7.4, fijo:8, modo:'hist', costo:true },
+  cual: { l:'Costo por cualificado', hist:16.5, fijo:15, modo:'fijo', costo:true },
+  pcual:{ l:'% cualificado en la conversación', hist:44, fijo:40, modo:'hist', costo:false, pct:true },
+  age:  { l:'Costo por agenda', hist:68, fijo:70, modo:'fijo', costo:true },
+  ab:   { l:'% de agendas A+B', hist:62, fijo:60, modo:'hist', costo:false, pct:true },
+  cac:  { l:'CAC (costo por venta)', hist:420, fijo:450, modo:'fijo', costo:true },
+  roas: { l:'ROAS New Cash', hist:3.1, fijo:3, modo:'fijo', costo:false, veces:true },
+};
+const MIN = { e:20, a:5, v:3, madurez:21 };
+const ref = (k) => REF[k][REF[k].modo];
+// Desvío contra la referencia, positivo = mejor.
+const desvio = (k, v) => v == null ? null : (REF[k].costo ? (ref(k) - v) / ref(k) : (v - ref(k)) / ref(k));
+const tono = (k, v, ok = true) => { if (!ok || v == null) return 'tono-gris'; const d = desvio(k, v); return d >= 0 ? 'tono-ok' : d >= -0.25 ? 'tono-warn' : 'tono-err'; };
+
+const met = (r) => ({ ent: r.g / r.e, cual: r.q ? r.g / r.q : null, pcual: r.q * 100 / r.e, age: r.a ? r.g / r.a : null,
+  ab: r.a ? r.ab * 100 / r.a : null, cac: r.v ? r.g / r.v : null, roas: r.g ? r.nc / r.g : null });
+
+let juzgar = 'auto';
+function veredicto(r) {
+  const m = met(r);
+  const okE = r.e >= MIN.e, okA = r.a >= MIN.a, okV = r.v >= MIN.v && r.dias >= MIN.madurez;
+  let etapa = juzgar;
+  if (etapa === 'auto') etapa = okV ? 'venta' : okA ? 'agenda' : okE ? 'cual' : null;
+  if (!etapa || (etapa === 'venta' && !okV) || (etapa === 'agenda' && !okA) || (etapa === 'cual' && !okE)) {
+    return { v:'temprano', t:'Pocos datos', e: r.dias < MIN.madurez ? `${r.dias} días: en maduración` : 'Falta volumen' };
+  }
+  const claves = { cual:['cual','pcual'], agenda:['age','ab'], venta:['cac','roas'] }[etapa];
+  const d = Math.min(...claves.map((k) => desvio(k, m[k]) ?? -1));
+  const nombre = { cual:'por cualificado', agenda:'por agenda', venta:'por venta' }[etapa];
+  if (d >= 0.15) return { v:'escalar', t:'Escalar', e:`Juzgada ${nombre}` };
+  if (d >= 0) return { v:'mantener', t:'Mantener', e:`Juzgada ${nombre}` };
+  if (d >= -0.25) return { v:'revisar', t:'Revisar', e:`Juzgada ${nombre}` };
+  return { v:'cortar', t:'Cortar', e:`Juzgada ${nombre}` };
+}
+
+function kpis() {
+  const m = met(TOT);
+  const c = [
+    ['Entrantes', TOT.e, 'ent', m.ent, 'por entrante'],
+    ['Cualificados', TOT.q, 'cual', m.cual, 'por cualificado', `${pct(m.pcual)} de los entrantes`],
+    ['Agendas', TOT.a, 'age', m.age, 'por agenda', `${pct(m.ab)} A+B`],
+    ['Ventas', TOT.v, 'cac', m.cac, 'por venta (CAC)'],
+  ];
+  $('#kpis').innerHTML = c.map(([l, n, k, costo, por, extra]) => `<div class="kpi"><span class="eyebrow">${l}</span><span class="v num">${n}</span>
+    <span class="c"><b class="num ${tono(k, costo)}">${plata(costo)}</b><span class="mut">${por}</span></span>
+    <span class="ref">Ref. ${REF[k].modo === 'hist' ? 'histórica' : 'fija'}: ${plata(ref(k))}${extra ? ' · ' + extra : ''}</span></div>`).join('')
+    + `<div class="kpi"><span class="eyebrow">Lo que generaron</span><span class="v num">${plata(TOT.nc)}</span>
+    <span class="c"><b class="num ${tono('roas', m.roas)}">${m.roas.toFixed(1)}×</b><span class="mut">ROAS New Cash · gasto ${plata(TOT.g)}</span></span>
+    <span class="ref">Ref. ${REF.roas.modo === 'hist' ? 'histórica' : 'fija'}: ${ref('roas')}× · ventas de quienes entraron en el período</span></div>`;
+}
+
+function barrita(d) {
+  const t = d.f + d.s + d.fo + d.cl || 1;
+  const p = [['f','var(--err)','flujo'],['s','#a78bfa','setter'],['fo','var(--warn)','formulario'],['cl','var(--info)','closer']];
+  return `<span class="barrita" title="${p.map(([k,,l]) => `${l}: ${d[k]}`).join(' · ')}">${p.map(([k, c]) => `<i style="width:${d[k]*100/t}%;background:${c}"></i>`).join('')}</span>`;
+}
+
+function filas() {
+  const ocultar = $('#pocas').checked;
+  const lista = KW.filter((r) => !ocultar || veredicto(r).v !== 'temprano').sort((a, b) => b.g - a.g);
+  $('#cuenta').textContent = `${lista.length} de ${KW.length} con gasto o entrantes en el período`;
+  const fila = (r, total) => {
+    const m = met(r), ve = total ? null : veredicto(r);
+    const okV = total || (r.v >= MIN.v && r.dias >= MIN.madurez), okA = total || r.a >= MIN.a, okE = total || r.e >= MIN.e;
+    return `<tr class="${total ? 'total' : 'fila'}" data-k="${r.k || ''}">
+      <td class="izq kw">${total ? 'Total Setting' : `<b>${r.k}</b><small>${r.c} · ${r.dias} días</small>`}</td>
+      <td>${plata(r.g)}</td>
+      <td class="sep">${r.e}</td><td class="${tono('ent', m.ent, okE)}">${plata(m.ent)}</td>
+      <td class="sep">${r.q}</td><td class="${tono('pcual', m.pcual, okE)}">${pct(m.pcual)}</td><td class="${tono('cual', m.cual, okE)}">${plata(m.cual)}</td>
+      <td>${total ? '' : barrita(r.d)}</td>
+      <td class="sep">${r.a}</td><td class="${tono('age', m.age, okA)}">${plata(m.age)}</td><td class="${tono('ab', m.ab, okA)}">${pct(m.ab)}</td>
+      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac, okV)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td>
+      <td class="${tono('roas', m.roas, okV)}">${m.roas == null ? '—' : m.roas.toFixed(1) + '×'}${!total && r.dias < MIN.madurez ? '<span class="madura">madurando</span>' : ''}</td>
+      <td class="sep izq">${ve ? `<span class="pill v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
+  };
+  $('#filas').innerHTML = lista.map((r) => fila(r)).join('') + fila(TOT, true);
+}
+
+function detalle(k) {
+  const r = KW.find((x) => x.k === k); if (!r) return;
+  const m = met(r), ve = veredicto(r);
+  const pasos = [['Entrantes', r.e, m.ent], ['Cualificados', r.q, m.cual], ['Agendas', r.a, m.age], ['Agendas A+B', r.ab, r.ab ? r.g / r.ab : null], ['Ventas', r.v, m.cac]];
+  const dx = m.pcual >= ref('pcual') ? (m.ab >= ref('ab') ? 'escalar' : 'filtro') : (m.ab >= ref('ab') ? 'conversacion' : 'publico');
+  const txt = { escalar:'Trae buen perfil y pasa la conversación.', filtro:'Pasa la conversación pero llega con perfil C/D: revisar las preguntas del flujo o el creativo.',
+    conversacion:'El perfil es bueno pero se pierde en la conversación: mirarlo en Ventas › Analizar con los setters.', publico:'Trae al público equivocado: cortar o cambiar el creativo.' }[dx];
+  $('#det').innerHTML = `<div class="cab"><div><span class="eyebrow">${r.c}</span><h2 style="font-size:20px">${r.k} <span class="pill v-${ve.v}">${ve.t}</span></h2></div><span class="sp"></span>
+    <a class="btn" href="#" onclick="return false">Ver el creativo en Learnation Marketing ↗</a><button class="btn" onclick="document.getElementById('det').classList.remove('on')">Cerrar</button></div>
+    <div class="dos"><div class="emb"><span class="eyebrow">Embudo y costo por paso</span>${pasos.map(([l, n, c]) =>
+      `<div class="emb-f"><span>${l}</span><span><span class="bar" style="display:block;width:${Math.max(2, n * 100 / r.e)}%"></span></span><b class="num">${n}</b><span class="num mut">${plata(c)}</span></div>`).join('')}
+      <span class="s">Cada número abre la lista de personas.</span></div>
+    <div class="lect"><div><b>Diagnóstico</b>${txt}</div>
+      <div><b>Quién descalificó (${r.d.f + r.d.s + r.d.fo + r.d.cl})</b>Flujo ${r.d.f} · setter ${r.d.s} · formulario ${r.d.fo} · closer ${r.d.cl}</div>
+      <div><b>Segmento de sus agendas</b>${r.ab} de ${r.a} en A o B (${pct(m.ab)}). Referencia: ${pct(ref('ab'))}.</div>
+      <div><b>Madurez</b>${r.dias} días desde su primer entrante. ${r.dias < MIN.madurez ? `Su ROAS cuenta desde el día ${MIN.madurez}.` : 'Ya se juzga por venta si tiene volumen.'}</div></div></div>`;
+  $('#det').classList.add('on');
+  $('#det').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function cuadrante() {
+  const W = 560, H = 360, P = 44, x = (v) => P + (v / 100) * (W - P - 16), y = (v) => H - P - (v / 100) * (H - P - 16);
+  const rx = x(ref('pcual')), ry = y(ref('ab'));
+  let s = `<rect x="${P}" y="16" width="${W-P-16}" height="${H-P-16}" fill="#10132a" rx="10"/>
+    <line x1="${rx}" y1="16" x2="${rx}" y2="${H-P}" stroke="#3a4070" stroke-dasharray="4 4"/><line x1="${P}" y1="${ry}" x2="${W-16}" y2="${ry}" stroke="#3a4070" stroke-dasharray="4 4"/>
+    <text x="${W-24}" y="32" text-anchor="end" fill="#2fc58a" font-size="11" font-weight="700">Escalar</text>
+    <text x="${P+8}" y="32" fill="#f0b440" font-size="11" font-weight="700">Problema de conversación</text>
+    <text x="${W-24}" y="${H-P-8}" text-anchor="end" fill="#f0b440" font-size="11" font-weight="700">Problema de filtro</text>
+    <text x="${P+8}" y="${H-P-8}" fill="#ff6b6b" font-size="11" font-weight="700">Público equivocado</text>
+    <text x="${W/2}" y="${H-12}" text-anchor="middle" fill="#9aa0c3" font-size="11">% cualificado en la conversación →</text>
+    <text x="14" y="${H/2}" fill="#9aa0c3" font-size="11" transform="rotate(-90 14 ${H/2})" text-anchor="middle">% de agendas A+B →</text>`;
+  KW.forEach((r) => {
+    const m = met(r); if (m.ab == null) return;
+    const ve = veredicto(r), rad = 6 + Math.sqrt(r.g) / 3.2;
+    const col = { escalar:'#2fc58a', mantener:'#5b9bff', revisar:'#f0b440', cortar:'#ff6b6b', temprano:'#6d7299' }[ve.v];
+    s += `<g style="cursor:pointer" onclick="detalle('${r.k}')"><circle cx="${x(m.pcual)}" cy="${y(m.ab)}" r="${rad}" fill="${col}" fill-opacity=".28" stroke="${col}"/>
+      <text x="${x(m.pcual)}" y="${y(m.ab) - rad - 4}" text-anchor="middle" fill="#eef0ff" font-size="11" font-weight="700">${r.k}</text></g>`;
+  });
+  $('#cuad').innerHTML = s;
+}
+
+function refs() {
+  $('#refs').innerHTML = Object.entries(REF).map(([k, r]) => {
+    const f = (v) => r.pct ? v + ' %' : r.veces ? v + '×' : plata(v);
+    return `<div class="ref-fila"><b>${r.l}</b><span class="seg" data-r="${k}"><button data-m="hist" class="${r.modo === 'hist' ? 'on' : ''}">Promedio histórico</button><button data-m="fijo" class="${r.modo === 'fijo' ? 'on' : ''}">Valor fijo</button></span>
+      <div class="det">Histórico: <b class="num" style="color:var(--ink)">${f(r.hist)}</b><span class="sp"></span>Fijo: <input data-i="${k}" value="${r.fijo}" ${r.modo === 'fijo' ? '' : 'disabled'}> ${r.costo ? 'máximo' : 'mínimo'}</div></div>`;
+  }).join('');
+}
+
+function todo() { kpis(); filas(); cuadrante(); }
+document.querySelectorAll('.seg').forEach((sg) => sg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || sg.dataset.r) return;
+  sg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  if (sg.id === 'juz') { juzgar = b.dataset.j; todo(); }
+}));
+$('#refs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  REF[b.parentElement.dataset.r].modo = b.dataset.m; refs(); todo();
+});
+$('#refs').addEventListener('input', (e) => { const k = e.target.dataset.i; if (k) { REF[k].fijo = parseFloat(e.target.value) || 0; todo(); } });
+$('#pocas').addEventListener('change', filas);
+$('#filas').addEventListener('click', (e) => { const tr = e.target.closest('tr.fila'); if (tr) detalle(tr.dataset.k); });
+$('#abrirRef').onclick = () => { refs(); $('#velo').classList.add('on'); };
+$('#cerrarRef').onclick = $('#guardarRef').onclick = () => $('#velo').classList.remove('on');
+$('#velo').addEventListener('click', (e) => { if (e.target.id === 'velo') $('#velo').classList.remove('on'); });
+todo();
+</script>
+</body>
+</html>
