@@ -9,7 +9,8 @@ import PanelCash from './PanelCash';
 import PanelPorCobrar from './PanelPorCobrar';
 import PanelSenas from './PanelSenas';
 import PanelProgramas from './PanelProgramas';
-import { Medidores } from './MiniGraficos';
+import { Cifras, Medidores } from './MiniGraficos';
+import { localToday } from '../../../utils/datetime';
 // El "i" era una copia local con una prop `der` para forzar el lado a mano. El `Tip` compartido
 // mide y elige el lado que entra, así que la prop desapareció de todas las llamadas.
 import { FalloCarga, Segmented, Tip, fmt, useMontado } from './Shared';
@@ -343,7 +344,28 @@ const PanelFuentes = ({ fuentes, irA, filtrado = false }) => {
  * El tablero del closer, compacto (ADR-W430): una grilla de 12 columnas (`tableroCloser.css`), los paneles de a dos
  * y cada cifra abre su lista en Revisar con el mismo corte con el que se contó.
  */
-const DashboardClosers = ({ bloque, previo, porCobrar, adquisicion, vsLabel, fuentes, irA, filtros, filtrado }) => {
+/**
+ * Comisiones (ADR-W433, en el lugar de Revenue): la del período grande y, debajo, la de hoy y la posible (lo que
+ * falta cobrar a hoy, llevado a neto con las fees del período). Estimadas: Payroll paga sobre lo que llega a bancos.
+ */
+const TileComisiones = ({ bloque, antes, tasa, porCobrar, ver }) => {
+    const hoy = (bloque.cash_por_dia || []).find(d => d.dia === localToday());
+    const neto = bloque.cash ? bloque.cash_neto / bloque.cash : 1;
+    const posibles = porCobrar?.total != null && tasa != null ? porCobrar.total * neto * tasa : null;
+    return (
+        <Tile label="Comisiones" valor={fmt.money(bloque.comision ?? 0)} color={v('success')}
+            help={`${Math.round((tasa ?? 0.1) * 100)}% del cash neto del período. Hoy: la del cash que entró hoy. Posibles: la de lo que falta cobrar a hoy, neto con las fees del período. Son estimadas: Payroll paga sobre lo que llega a bancos.`}
+            antes={antes} humo={[v('success'), v('brand-primary'), v('success'), v('brand-navy')]}
+            sub={<Cifras items={[
+                hoy && tasa != null && { rot: 'Hoy', valor: fmt.money(hoy.cash * tasa), titulo: `Cash neto de hoy: ${fmt.money(hoy.cash)}` },
+                posibles != null && { rot: 'Posibles', valor: fmt.money(posibles),
+                    titulo: `Falta cobrar a hoy: ${fmt.money(porCobrar.total)}` },
+            ]} />}
+            ver={ver} baja="p-cash" />
+    );
+};
+
+const DashboardClosers = ({ bloque, previo, porCobrar, comisionTasa, adquisicion, vsLabel, fuentes, irA, filtros, filtrado }) => {
     const llamadas = bloque.base_llamadas ?? bloque.base_show_up;
     const antes = (campo, f) => (previo?.[campo] != null
         ? { actual: bloque[campo], previo: previo[campo], texto: f(previo[campo]), vs: vsLabel } : null);
@@ -375,16 +397,19 @@ const DashboardClosers = ({ bloque, previo, porCobrar, adquisicion, vsLabel, fue
                             titulo: `Contando las señas: ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron} personas` }]} />
                     ) : undefined}
                     ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
-                {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. */}
+                {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. Ticket y revenue, chicos debajo (ADR-W433). */}
                 <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
-                    help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}.`}
+                    help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}. Debajo, el ticket promedio de las ventas nuevas y el revenue: lo vendido, no lo cobrado (una seña de $150 por un programa de $1.500 suma $1.500 al revenue).`}
                     humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
+                    sub={<Cifras items={[
+                        { rot: 'Ticket promedio', valor: bloque.ticket_neto != null ? fmt.money(bloque.ticket_neto) : '—',
+                            titulo: 'Lo cobrado en cada venta nueva, en promedio, neto' },
+                        { rot: 'Revenue', valor: fmt.money(bloque.revenue ?? 0), onClick: abrir(irA, D.revenue),
+                            titulo: bloque.ventas_revenue ? `Lo vendido: ${fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas')}` : 'Sin ventas nuevas' },
+                    ]} />}
                     antes={antes('cash_neto', fmt.money)} ver={abrir(irA, D.cash)} baja="p-cash" />
-                <Tile label="Revenue" valor={fmt.money(bloque.revenue ?? 0)} color={v('info')}
-                    help="Lo vendido, no lo cobrado: el precio que acordó pagar cada venta o seña nueva. Una seña de $150 por un programa de $1.500 suma $1.500 acá y $150 al cash."
-                    antes={antes('revenue', fmt.money)} humo={[v('info'), v('brand-primary'), v('info'), v('brand-navy')]}
-                    sub={bloque.ventas_revenue ? fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas') : 'Sin ventas nuevas'}
-                    ver={abrir(irA, D.revenue)} baja="p-cash" />
+                <TileComisiones bloque={bloque} antes={antes('comision', fmt.money)} tasa={comisionTasa}
+                    porCobrar={porCobrar} ver={abrir(irA, D.cash)} />
             </div>
 
             <PanelEstados className="tc-c5" bloque={bloque} irA={irA} />
@@ -444,6 +469,7 @@ const Analizar = ({ datos, rol, irA, cargarNoCerradas = null, onAbrirFila = null
         ? <DashboardSetters bloque={actual} deltas={deltas} deltasCanales={datos.deltas_canales}
             comision={datos.comision} canal={canal} onCanal={onCanal} irA={irA} />
         : <DashboardClosers bloque={actual} previo={datos.previo} porCobrar={datos.por_cobrar} filtrado={filtrado}
+            comisionTasa={datos.comision_tasa ?? 0.1}
             adquisicion={datos.adquisicion} vsLabel={vsLabel}
             fuentes={datos.fuentes} irA={irA} filtros={filtros} />;
 };

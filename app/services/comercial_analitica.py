@@ -956,6 +956,8 @@ def resumen(rol, start, end, prev_start=None, prev_end=None, miembro_id=None, se
     # Fuera de `actual` a propósito: no es una cifra del período (ver `por_cobrar_de`).
     if rol == ROL_CLOSERS:
         datos['por_cobrar'] = por_cobrar_de(miembro_id, leads[1] if leads else None)
+        # La tasa con la que se calcula `comision`: el tile Comisiones la usa para «Hoy» y «Posibles» (ADR-W433).
+        datos['comision_tasa'] = CLOSER_RATE
         # Solo con closers, que es donde está el Cash collected con el que cierra.
         datos['fuentes'] = fuentes_de(start, end, prev_start, prev_end, nombre, leads, leads_previo)
         # CAC (09/11/2026): el gasto de Meta en los embudos que traen ventas ÷ clientes nuevos.

@@ -235,6 +235,15 @@
 
 /* ---------- Gráficos chicos (MiniGraficos.jsx, ADR-W432) ---------- */
 .dc-shell .mg-meds { display: grid; gap: 5px; }
+/* Cifras chicas al pie de Cash collected y Comisiones (ADR-W433). */
+.dc-shell .mg-cifras { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.dc-shell .mg-cifra { display: grid; gap: 1px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+.dc-shell .mg-cifra-rot { font-size: 11px; font-weight: 600; color: var(--text-muted-40); white-space: nowrap; }
+.dc-shell .mg-cifra b { font-size: 15px; font-weight: 800; color: var(--text-on-surface); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-shell button.mg-cifra { cursor: pointer; border-radius: 6px; transition: transform .15s ease; }
+.dc-shell button.mg-cifra:hover b { color: var(--info); }
+.dc-shell button.mg-cifra:active { transform: scale(.97); }
+.dc-shell button.mg-cifra:focus-visible { outline: 2px solid var(--focus, var(--info)); outline-offset: 3px; }
 .dc-shell .mg-med { display: grid; grid-template-columns: 52px minmax(40px, 120px) 38px; align-items: center; gap: 8px;
     font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dc-shell .mg-med-rot { white-space: nowrap; }

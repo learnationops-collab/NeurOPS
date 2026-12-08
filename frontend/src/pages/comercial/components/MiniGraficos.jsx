@@ -19,6 +19,23 @@ export const Medidores = ({ items }) => {
     return <span className="mg-meds">{visibles.map(x => <Medidor key={x.rot} {...x} />)}</span>;
 };
 
+/**
+ * Cifras chicas al pie de un tile (ADR-W433): rótulo arriba y monto debajo. Con `onClick` la cifra abre su lista.
+ */
+export const Cifras = ({ items }) => (
+    <span className="mg-cifras">
+        {items.filter(Boolean).map(x => (x.onClick ? (
+            <button key={x.rot} type="button" className="mg-cifra" title={x.titulo} onClick={x.onClick}>
+                <span className="mg-cifra-rot">{x.rot}</span><b>{x.valor}</b>
+            </button>
+        ) : (
+            <span key={x.rot} className="mg-cifra" title={x.titulo}>
+                <span className="mg-cifra-rot">{x.rot}</span><b>{x.valor}</b>
+            </span>
+        )))}
+    </span>
+);
+
 // Con más personas que esto un punto por persona ya no se cuenta a ojo: va la barra.
 const MAX_PUNTOS = 48;
 
