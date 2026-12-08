@@ -11,7 +11,7 @@ import { Panel, PanelCab, Tabs, Vacio } from './PiezasAnalizar';
  */
 
 // Primera o segunda por ORDEN o por su marca (`comercial_llamadas.marcar`). Abre en la 1ª (ADR-W421).
-const TABS_LLAMADA = [['primera', '1ª'], ['segunda', '2ª +'], ['todas', 'Todas']];
+const TABS_LLAMADA = [['todas', 'Todas'], ['primera', '1ª'], ['segunda', '2ª +']];
 
 /** El destino de cada agenda del período, sobre la misma base que el tile Show up; lo que no cuenta va en la tira de abajo. */
 export const PanelEstados = ({ bloque, irA, className }) => {

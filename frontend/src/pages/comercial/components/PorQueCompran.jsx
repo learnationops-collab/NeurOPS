@@ -31,49 +31,56 @@ const Textos = ({ cat, onCerrar }) => (
 // Decía que decide solo y en la llamada no estuvo el decisor: qué fue, según el closer (04/12/2026).
 const SUB_DECISOR = 'El formulario decía que decide solo; en la llamada no estuvo el decisor';
 
-/** Una barra que abre lo que escribió el closer. */
+/** Una objeción: el nombre entero arriba, la barra y el % abajo. La cantidad, en el tooltip. */
 const Barra = ({ c, ancho, color, onAbrir }) => (
-    <button type="button" className="tc-barra tc-ir" style={{ '--c': color }} onClick={() => onAbrir(c)}
-        aria-label={`${c.label}: ${pctTexto(c.pct)}, ${c.n}. Ver lo que escribió el closer`}>
-        <span className="tc-barra-nom">{c.label}</span>
+    <button type="button" className="tc-obj tc-ir" style={{ '--c': color }} onClick={() => onAbrir(c)}
+        title={`${c.n} · ver lo que escribió el closer`} aria-label={`${c.label}: ${pctTexto(c.pct)}, ${c.n}. Ver lo que escribió el closer`}>
+        <span>{c.label}</span>
         <span className="tc-pista" aria-hidden="true"><i style={{ width: `${ancho}%` }} /></span>
         <b>{pctTexto(c.pct)}</b>
-        <small>{c.n}</small>
     </button>
 );
 
-const Caso = ({ c, color, texto }) => (
-    <div className="tc-pq-caso" style={{ '--c': color }}>
-        <b>{pctTexto(c.pct)}</b>
-        <span>{texto}</span>
-        <small>{c.compraron} de {c.n}</small>
-    </div>
-);
+/** Quién decide × si puede invertir: cuánto compra cada combinación, más verde cuanto más compra. */
+const Matriz = ({ cruce }) => {
+    const max = Math.max(1, ...cruce.map(c => c.pct || 0));
+    const celdaDe = (d, i) => {
+        const c = celda(cruce, d, i);
+        return (
+            <span className="tc-pq-celda" style={{ '--t': c ? (c.pct || 0) / max : 0 }} title={c ? `Compraron ${c.compraron} de ${c.n}` : 'Sin respuestas'}>
+                <b>{c ? pctTexto(c.pct) : '—'}</b><small>{c ? `${c.compraron}/${c.n}` : ''}</small>
+            </span>
+        );
+    };
+    return (
+        <div className="tc-pq-mat" role="group" aria-label="Cuánto compran según quién decide y si puede invertir">
+            <small /><small className="tc-pq-col">Puede invertir</small><small className="tc-pq-col">No puede</small>
+            <small>Decide solo</small>{celdaDe('solo', 'puede')}{celdaDe('solo', 'no_puede')}
+            <small>Con apoyo</small>{celdaDe('apoyo', 'puede')}{celdaDe('apoyo', 'no_puede')}
+        </div>
+    );
+};
 
 const PorQueCompran = ({ filtros, onVerSegmentos, className }) => {
     const [abierta, setAbierta] = useState(null);
     const { datos, error } = useDatosCacheados(`comercial:por-que:${JSON.stringify(filtros)}`,
         (signal) => getPorQueCompran(filtros, { signal }));
-    const mejor = celda(datos?.cruce, 'solo', 'puede');
-    const peor = celda(datos?.cruce, 'apoyo', 'no_puede');
     const obj = datos?.objeciones;
     const dec = datos?.decisor;
     const max = Math.max(1, ...(obj?.categorias || []).map(c => c.pct));
     return (
         <Panel id="p-por-que" className={className} cab={
             <PanelCab titulo="Por qué compran y por qué no"
-                ayuda={'Izquierda: cuánto compran según quién decide y si puede invertir (formulario de agenda y ventas reales '
-                    + 'desde junio); poder invertir es lo que más separa, después quién decide. Derecha: las objeciones que escribió '
-                    + 'el closer en las llamadas que no cerraron, por palabras clave; una puede caer en más de un grupo. '
+                ayuda={'Izquierda: cuánto compra cada combinación de quién decide y si puede invertir (formulario de agenda y '
+                    + 'ventas reales desde junio). Derecha: las objeciones de las llamadas que no cerraron, por palabras clave. '
                     + 'Tocá una barra para leerlas.'} />
         }>
             {error && !datos ? <Vacio texto="No se pudo cargar. Recargá la página." /> : !datos ? <Vacio texto="Cargando…" /> : (
                 <div className="tc-pq">
-                    {mejor && peor && (
+                    {datos.cruce?.length > 0 && (
                         <div className="tc-pq-vs">
                             <span className="tc-rot">Compran</span>
-                            <Caso c={mejor} color="var(--success)" texto="deciden solos y pueden invertir" />
-                            <Caso c={peor} color="var(--error)" texto="con apoyo y sin poder invertir" />
+                            <Matriz cruce={datos.cruce} />
                             <div className="tc-pq-pie">
                                 <span className="tc-chip" title="Close rate promedio de todas las respuestas">Promedio {pctTexto(datos.promedio)}</span>
                                 {onVerSegmentos && (

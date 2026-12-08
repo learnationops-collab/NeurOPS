@@ -5,6 +5,7 @@ import { Tip } from './Shared';
 import { cambioRelativo } from './VsPrevio';
 import { CANALES } from './embudoCanales';
 import { destinoAsistieronLlamada, destinoPresentaronCanal } from './destinos';
+import { Puntos } from './MiniGraficos';
 
 /**
  * Panel Cierre del dashboard comercial, compacto (ADR-W430, sobre el «Cierre híbrido» ADR-W414): ventas,
@@ -42,56 +43,21 @@ const Kpi = ({ nombre, n, antes, color, mejorBaja, onClick, titulo }) => {
     );
 };
 
-/** Anillo doble: afuera ventas + señas (rosa), adentro ventas (azul), sobre la base de su lectura. */
-const Anillo = ({ nombre, ayuda, ventas, senas, base, antes, onClick }) => {
-    const pv = tasa(ventas, base);
-    const ps = tasa(ventas + senas, base);
-    const arco = (p, r, color) => {
-        if (!p) return null;
-        const largo = 2 * Math.PI * r;
-        return (
-            <circle className="tc-ci-arco" cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="7" strokeLinecap="round"
-                strokeDasharray={largo} transform="rotate(-90 42 42)"
-                style={{ '--largo': largo, strokeDashoffset: largo * (1 - Math.min(p, 100) / 100) }} />
-        );
-    };
-    const Caja = onClick && ventas ? 'button' : 'div';
-    return (
-        <div className="tc-ci-anillo">
-            <Caja className={`tc-ci-anillo-caja${Caja === 'button' ? ' tc-ir' : ''}`}
-                {...(Caja === 'button' ? { type: 'button', onClick, 'aria-label': `${nombre}: ${fmt(pv)}. Ver las ventas`, style: { border: 0, background: 'none', padding: 0, borderRadius: '50%' } } : {})}>
-                <svg viewBox="0 0 84 84" role="img" aria-label={`${nombre}: ventas ${fmt(pv)}, con señas ${fmt(ps)}`}>
-                    <circle cx="42" cy="42" r="37" fill="none" stroke="var(--hueco)" strokeWidth="7" />
-                    <circle cx="42" cy="42" r="27" fill="none" stroke="var(--hueco)" strokeWidth="7" />
-                    {arco(ps, 37, 'var(--ci-s)')}
-                    {arco(pv, 27, 'var(--ci-v)')}
-                </svg>
-                <span className="tc-ci-anillo-c"><b>{fmt(pv)}</b><small>{fmt(ps)}</small></span>
-            </Caja>
-            <span className="tc-ci-anillo-l">{nombre}<Tip titulo={nombre} texto={ayuda} /></span>
-            <span className="tc-ci-anillo-f" title={`${ventas} ventas y ${ventas + senas} con señas, de ${base ?? '—'}`}>
-                {base == null ? 'sin base' : `${ventas} de ${base}`}
-            </span>
-            {antes?.base != null && <Chip actual={pv} antes={tasa(antes.ventas, antes.base)} />}
-        </div>
-    );
-};
-
-/** Una línea de Origen o Llamada: su base, la barra (rosa con señas, azul ventas) y la tasa de ventas. */
-const Linea = ({ nombre, d, p, onClick, titulo, unidad }) => {
+/** Una línea de cierre (por base, origen o llamada): un punto por persona (azul venta, rosa seña) y la tasa de ventas. */
+const Linea = ({ nombre, d, p, onClick, titulo }) => {
     const pv = tasa(d.ventas, d.asistieron);
-    const ps = tasa(d.ventas + d.senas, d.asistieron);
     const Tag = onClick && d.asistieron ? 'button' : 'div';
     return (
-        <Tag className={`tc-ci-linea${Tag === 'button' ? ' tc-ir' : ''}`} title={titulo}
+        <Tag className={`tc-ci-fila${Tag === 'button' ? ' tc-ir' : ''}`} title={titulo}
             {...(Tag === 'button' ? { type: 'button', onClick } : {})}>
-            <span className="tc-ci-linea-nom">{nombre}<small>{plural(d.asistieron, unidad[0], unidad[1])}</small></span>
-            <span className="tc-ci-doble" aria-hidden="true">
-                {d.asistieron > 0 && <><i style={{ width: `${ps}%`, background: 'var(--ci-s)' }} /><i style={{ width: `${pv}%`, background: 'var(--ci-v)' }} /></>}
-            </span>
-            <span className="tc-ci-linea-p">
-                {d.asistieron ? <>{fmt(pv)}<span className="tc-mut">{fmt(ps)}</span></> : <span className="tc-mut">—</span>}
-                {p?.asistieron > 0 && d.asistieron > 0 && <Chip actual={pv} antes={tasa(p.ventas, p.asistieron)} />}
+            <span>{nombre}</span>
+            <Puntos total={d.asistieron} partes={[{ n: d.ventas, color: 'var(--ci-v)' }, { n: d.senas, color: 'var(--ci-s)' }]} />
+            <span className="tc-ci-val">
+                {p?.asistieron > 0 && <Chip actual={pv} antes={tasa(p.ventas, p.asistieron)} />}
+                <span>
+                    <b style={{ fontSize: 14, fontWeight: 800 }}>{fmt(pv)}</b>
+                    {d.senas > 0 && <small className="tc-ci-mas" title="Contando las señas">{fmt(tasa(d.ventas + d.senas, d.asistieron))}</small>}
+                </span>
             </span>
         </Tag>
     );
@@ -130,9 +96,9 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
     // La 2ª va partida en presentación y seguimiento cuando el backend la manda así (ADR-W420).
     const filasLlamada = porLlamada ? LLAMADAS.flatMap((f) => {
         const d = porLlamada[f.clave];
-        if (!d || (f.aparte && !d.asistieron)) return [];
+        if (!d || !d.asistieron) return [];
         if (f.clave === 'segunda' && d.por_motivo) {
-            return MOTIVOS_SEGUNDA.map(m => ({ ...m, llamada: 'segunda', clave: `segunda:${m.clave}`, d: d.por_motivo[m.clave],
+            return MOTIVOS_SEGUNDA.filter(m => d.por_motivo[m.clave]?.asistieron).map(m => ({ ...m, llamada: 'segunda', clave: `segunda:${m.clave}`, d: d.por_motivo[m.clave],
                 p: previoLlamada?.segunda?.por_motivo?.[m.clave] }));
         }
         return [{ ...f, llamada: f.clave, d, p: f.aparte ? null : previoLlamada?.[f.clave] }];
@@ -181,23 +147,21 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                         <span className="tc-ci-ley"><span className="tc-rot">Tasa de cierre</span>
                             <span><i style={{ background: 'var(--ci-v)' }} />Ventas</span><span><i style={{ background: 'var(--ci-s)' }} />+ Señas</span>
                         </span>
-                        <div className="tc-ci-anillos">
-                            <Anillo nombre="Por persona" ventas={c.ventas} senas={c.senas} base={base} onClick={ir(destinos.sin_senas.por_llamada)}
-                                ayuda="Sobre todas las personas con una llamada en el período, también las que no se presentaron."
-                                antes={p ? { ventas: p.ventas, base: previoAgendas } : null} />
-                            <Anillo nombre="Se presentaron" ventas={c.ventas} senas={c.senas} base={c.asistieron} onClick={ir(destinos.sin_senas.por_llamada)}
-                                ayuda="Sobre las personas que se presentaron a alguna de sus llamadas."
-                                antes={p ? { ventas: p.ventas, base: p.asistieron } : null} />
-                            <Anillo nombre="Con oferta" ventas={c.ventas} senas={c.senas} base={c.presentaciones} onClick={ir(destinos.sin_senas.por_presentacion)}
-                                ayuda="Sobre las personas a las que se les presentó la oferta."
-                                antes={p ? { ventas: p.ventas, base: p.presentaciones } : null} />
+                        {/* Las mismas ventas sobre tres bases que se achican: menos puntos, misma cantidad pintada, más tasa. */}
+                        <div className="tc-ci-grupo">
+                            <Linea nombre="Todas" d={{ asistieron: base || 0, ventas: c.ventas, senas: c.senas }} p={p ? { asistieron: previoAgendas, ventas: p.ventas } : null}
+                                onClick={ir(destinos.sin_senas.por_llamada)} titulo="Sobre todas las personas con una llamada en el período, también las que no se presentaron." />
+                            <Linea nombre="Se presentaron" d={{ asistieron: c.asistieron, ventas: c.ventas, senas: c.senas }} p={p ? { asistieron: p.asistieron, ventas: p.ventas } : null}
+                                onClick={ir(destinos.sin_senas.por_llamada)} titulo="Sobre las personas que se presentaron a alguna de sus llamadas." />
+                            <Linea nombre="Con oferta" d={{ asistieron: c.presentaciones, ventas: c.ventas, senas: c.senas }} p={p ? { asistieron: p.presentaciones, ventas: p.ventas } : null}
+                                onClick={ir(destinos.sin_senas.por_presentacion)} titulo="Sobre las personas a las que se les presentó la oferta." />
                         </div>
                     </div>
                     <div className="tc-ci-grupos">
-                        {porCanal && (
+                        {porCanal && CANALES.some(k => porCanal[k.clave]?.asistieron > 0) && (
                             <div className="tc-ci-grupo"><span className="tc-rot" style={{ paddingLeft: 8 }}>Origen</span>
-                                {CANALES.map(k => porCanal[k.clave] && (
-                                    <Linea key={k.clave} nombre={k.nombre} d={porCanal[k.clave]} p={previoCanal?.[k.clave]} unidad={['persona', 'personas']}
+                                {CANALES.map(k => porCanal[k.clave]?.asistieron > 0 && (
+                                    <Linea key={k.clave} nombre={k.nombre} d={porCanal[k.clave]} p={previoCanal?.[k.clave]}
                                         onClick={ir(destinoPresentaronCanal(k.clave))}
                                         titulo={`${k.nombre}: ${porCanal[k.clave].ventas} ventas y ${porCanal[k.clave].senas} señas de ${porCanal[k.clave].asistieron} personas que se presentaron`} />
                                 ))}
@@ -206,7 +170,7 @@ const CierreComercial = ({ cierres, previo, previoCanal, vsLabel, porCanal, dest
                         {filasLlamada.length > 0 && (
                             <div className="tc-ci-grupo"><span className="tc-rot" style={{ paddingLeft: 8 }}>Llamada</span>
                                 {filasLlamada.map(f => (
-                                    <Linea key={f.clave} nombre={f.nombre} d={f.d} p={f.p} unidad={['llamada', 'llamadas']}
+                                    <Linea key={f.clave} nombre={f.nombre} d={f.d} p={f.p}
                                         onClick={ir(destinoAsistieronLlamada(f.llamada, f.largo))}
                                         titulo={`${f.largo}: ${f.d.ventas} ventas y ${f.d.senas} señas de ${f.d.asistieron} llamadas con show up`} />
                                 ))}

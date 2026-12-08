@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, CreditCard, PieChart, Rows } from 'lucide-react';
+import { ChevronDown, PieChart, Rows } from 'lucide-react';
 import EmbudoCloser from './EmbudoCloser';
 // «Destino de las agendas» y «Cierre»: los paneles que miran las llamadas (ADR-W144).
 import { PanelCierre, PanelEstados } from './PanelesLlamadas';
@@ -7,6 +7,9 @@ import PorQueCompran from './PorQueCompran';
 import { EVENTO_CORTE } from './SegmentosPanel';
 import PanelCash from './PanelCash';
 import PanelPorCobrar from './PanelPorCobrar';
+import PanelSenas from './PanelSenas';
+import PanelProgramas from './PanelProgramas';
+import { Medidores } from './MiniGraficos';
 // El "i" era una copia local con una prop `der` para forzar el lado a mano. El `Tip` compartido
 // mide y elige el lado que entra, así que la prop desapareció de todas las llamadas.
 import { FalloCarga, Segmented, Tip, fmt, useMontado } from './Shared';
@@ -114,12 +117,6 @@ const Torta = ({ items, total, f, centro }) => {
  * estados. El orden es el de `TIPOS_PAGO`, que es el mismo en el que llega `payment_types`.
  */
 const CAT = ['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6'];
-
-const marcaPrograma = (programa) => {
-    if (programa === 'Residency Roadmap') return v('prog-elite-b');
-    if (programa === 'Sin programa') return v('prog-free');
-    return v('prog-ace');
-};
 
 /* ============================================================
    PANELES · CLOSERS
@@ -338,210 +335,6 @@ const PanelFuentes = ({ fuentes, irA, filtrado = false }) => {
     );
 };
 
-/**
- * Programas. "Collected" es lo que cobró cada programa y con qué ticket; "Payments" abre esa
- * misma plata por forma de pago, con la cantidad de cobros debajo del monto.
- */
-const PanelProgramas = ({ bloque, irA }) => {
-    const [vista, setVista] = useState('tabla');
-    const cols = bloque.payment_types.map((t, i) => ({ ...t, i }))
-        .filter(t => t.cash > 0 || t.ventas > 0 || bloque.programas.some(p => p.por_tipo.some(x => x.key === t.key)));
-    const totales = cols.map(c => bloque.programas.reduce((a, p) => {
-        const seg = p.por_tipo.find(t => t.key === c.key);
-        return [a[0] + (seg ? seg.ventas : 0), a[1] + (seg ? seg.cash : 0)];
-    }, [0, 0]));
-    const unidad = (key, n) => (key === 'seña'
-        ? fmt.plural(n, 'seña', 'señas')
-        : fmt.plural(n, 'cobro', 'cobros'));
-
-    return (
-        <Panel cab={
-            <PanelCab titulo="Programas"
-                ayuda={'Collected es lo que cobró cada programa, neto de la comisión, y con qué ticket. Payments abre esa '
-                    + 'misma plata por forma de pago: el monto grande y debajo cuántos cobros lo '
-                    + 'componen, que no son lo mismo que las ventas.'}>
-                <Tabs valor={vista} onChange={setVista} aria="Vista de programas"
-                    ops={[['tabla', 'Collected', Rows], ['grafico', 'Payments', CreditCard]]} />
-            </PanelCab>
-        }>
-            {bloque.programas.length === 0 && <Vacio texto="Sin cobros en el período." />}
-
-            {bloque.programas.length > 0 && vista === 'grafico' && (
-                <div className="tdatos tdatos--pagos" style={{ '--n': cols.length }}>
-                    <div className="tdatos-cab">
-                        <span>Programa</span>
-                        {cols.map(c => (
-                            <span key={c.key}>
-                                <i className="cab-punto" style={{ background: v(CAT[c.i]) }} />{c.label}
-                            </span>
-                        ))}
-                    </div>
-                    {bloque.programas.map(p => (
-                        <div key={p.programa} className="tdatos-fila">
-                            <span className="tdatos-nom tdatos-nom--fuerte">
-                                <i className="prog-marca" style={{ background: marcaPrograma(p.programa) }} />
-                                <span className="trunc">{p.programa}</span>
-                            </span>
-                            {cols.map(c => {
-                                const seg = p.por_tipo.find(t => t.key === c.key);
-                                if (!seg) {
-                                    return (
-                                        <span key={c.key} className="cel-pago">
-                                            <b className="cel-vacia">—</b>
-                                        </span>
-                                    );
-                                }
-                                const titulo = `${p.programa} · ${c.label} · ${unidad(c.key, seg.ventas)}`
-                                    + ` · ${fmt.money(seg.cash)}`;
-                                return (
-                                    <button key={c.key} type="button" className="cel-pago" title={titulo}
-                                        aria-label={titulo}
-                                        onClick={() => irA('ventas', { programa: p.programa, tipo_pago: c.label,
-                                            __de: `${p.programa}: ${c.label}` })}>
-                                        <b className="num">{fmt.money(seg.cash)}</b>
-                                        <span className="cel-cuenta num">{unidad(c.key, seg.ventas)}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    ))}
-                    <div className="tdatos-fila tdatos-total">
-                        <span className="tdatos-nom">Total</span>
-                        {totales.map((t, i) => (
-                            <span key={cols[i].key} className="cel-pago">
-                                <b className="num">{fmt.money(t[1])}</b>
-                                <span className="cel-cuenta num">{unidad(cols[i].key, t[0])}</span>
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {bloque.programas.length > 0 && vista !== 'grafico' && (
-                <div className="tdatos tdatos--prog">
-                    <div className="tdatos-cab">
-                        <span>Programa</span><span>Ventas</span><span>Ticket</span><span>Cash</span>
-                    </div>
-                    {bloque.programas.map(p => (
-                        <button key={p.programa} type="button" className="tdatos-fila"
-                            onClick={() => irA('ventas', { programa: p.programa, __de: `Programa: ${p.programa}` })}>
-                            <span className="tdatos-nom tdatos-nom--fuerte">
-                                <i className="prog-marca" style={{ background: marcaPrograma(p.programa) }} />
-                                <span className="trunc">{p.programa}</span>
-                                <span className="solo-ancho">
-                                    <Tip titulo={p.programa}
-                                        texto={`${fmt.plural(p.ventas, 'venta nueva', 'ventas nuevas')} y `
-                                            + `${fmt.plural(p.cobros, 'cobro', 'cobros')} en el período. El `
-                                            + 'ticket promedia solo lo cobrado en las ventas nuevas: las cuotas '
-                                            + 'y las señas entran en el cash pero no en el ticket.'} />
-                                </span>
-                            </span>
-                            <span className="tdatos-p" style={{ fontSize: 13 }}>{p.ventas}</span>
-                            <span className="tdatos-p" style={{ fontSize: 13 }}>{fmt.money(p.ticket)}</span>
-                            <span className="tdatos-n" style={{ color: marcaPrograma(p.programa) }}>
-                                {fmt.money(p.cash)}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-            )}
-        </Panel>
-    );
-};
-
-/**
- * Señas: cuántas reservas se tomaron y cómo terminó cada una. Cantidad y porcentaje, sin cajas
- * de color: el color va en una regla fina arriba de cada número.
- */
-const PanelSenas = ({ senas, irA }) => {
-    const estados = [
-        { label: 'Pago completo', n: senas.completo, tone: CAT[0], destino: D.senas_completo },
-        { label: 'Pago parcial', n: senas.parcial, tone: CAT[1], destino: D.senas_parcial },
-        { label: 'En espera', n: senas.espera, tone: CAT[2], destino: D.senas_espera },
-        { label: 'Caída', n: senas.caida, tone: CAT[3], destino: D.senas_caida },
-    ];
-    const cifras = [
-        {
-            l: 'convirtió', valor: fmt.pct(senas.conversion), color: v('success'),
-            destino: D.senas_convirtio,
-            help: `${senas.completo + senas.parcial} de las ${senas.total} señas del período ya `
-                + 'pasaron a pago completo o parcial.',
-        },
-        {
-            l: 'cobrado', valor: fmt.money(senas.cobrado), color: v('text-on-surface'),
-            destino: D.senas_cobrado,
-            help: 'Cobrado sólo en concepto de seña. Ya está contado dentro del cash collected.',
-        },
-        {
-            l: 'ticket', valor: fmt.money(senas.ticket), color: v('text-on-surface'),
-            destino: D.senas_ticket,
-            help: 'Monto promedio de cada seña.',
-        },
-        {
-            l: 'desbloqueado', valor: fmt.money(senas.desbloqueado), color: v('text-on-surface'),
-            destino: D.senas_desbloqueado,
-            help: 'Cash neto cobrado en las ventas que arrancaron con una seña. Es el argumento para '
-                + 'seguir pidiéndolas.',
-        },
-    ];
-    return (
-        <Panel humo={[v('cat-3'), v('brand-secondary'), v('brand-primary'), v('brand-navy')]} cab={
-            <PanelCab titulo="Señas"
-                ayuda={'Reservas con un pago inicial chico. Cada una bloquea un cupo hasta que se '
-                    + 'completa el pago. Una seña no es una venta: lo que importa es en qué terminó. '
-                    + 'Las cuotas y los depósitos van al cash, no a este conteo.'}>
-                <MetricaClicable irA={irA} destino={D.senas_total} className="t-cap mut40 num"
-                    detalle={`${fmt.plural(senas.total, 'seña', 'señas')} del período`}>
-                    {fmt.plural(senas.total, 'seña', 'señas')}
-                </MetricaClicable>
-            </PanelCab>
-        }>
-            {senas.total === 0 ? <Vacio texto="Sin señas en el período." /> : (
-                <>
-                    <div className="grid-sm pareja">
-                        {/* Sin drill-down, a diferencia del resto del tablero: estas celdas
-                            cuentan SEÑAS según en qué terminaron después, y el único corte que la
-                            tabla sabe hacer sobre las ventas es por tipo de pago. El clic en
-                            "Pago completo" llevaba a las ventas de pago completo del período,
-                            que son otras filas — el número de arriba y el de abajo nunca iban a
-                            coincidir. El total sí es clickeable: son exactamente los depósitos. */}
-                        {estados.map(e => (
-                            <div key={e.label} className="sena-celda" style={{ '--c': v(e.tone) }}>
-                                <span className="ficha-lbl" style={{ lineHeight: 1.3 }}>{e.label}</span>
-                                <MetricaClicable irA={irA} destino={e.destino} subrayar={false}
-                                    vacio={!e.n} className="sena-n"
-                                    detalle={`${e.n} señas · ${e.label}`}>
-                                    <Cifra tag="b" valor={String(e.n)} />
-                                    <span>{`${Math.round((e.n / senas.total) * 100)}%`}</span>
-                                </MetricaClicable>
-                            </div>
-                        ))}
-                    </div>
-                    <hr className="sep" />
-                    <div className="grid-sm pareja">
-                        {cifras.map(c => (
-                            <div key={c.l} style={{ display: 'grid', gap: 5, minWidth: 0 }}>
-                                <span className="fila" style={{ gap: 5, alignItems: 'flex-start' }}>
-                                    <span className="ficha-lbl" style={{ lineHeight: 1.3 }}>{c.l}</span>
-                                    <Tip texto={c.help} titulo={c.l} />
-                                </span>
-                                <MetricaClicable irA={irA} destino={c.destino} subrayar={false}
-                                    detalle={`Señas · ${c.l} ${c.valor}`}>
-                                    <Cifra className="num" valor={c.valor}
-                                        style={{
-                                            fontSize: 22, lineHeight: 1, fontWeight: 900,
-                                            letterSpacing: '-.025em', color: c.color,
-                                        }} />
-                                </MetricaClicable>
-                            </div>
-                        ))}
-                    </div>
-                </>
-            )}
-        </Panel>
-    );
-};
-
 /* ============================================================
    DASHBOARD · CLOSERS
    ============================================================ */
@@ -563,19 +356,24 @@ const DashboardClosers = ({ bloque, previo, porCobrar, adquisicion, vsLabel, fue
                     antes={antes('show_up', fmt.pct)} humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
                     cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(llamadas, 'llamada', 'llamadas'),
                         pct: bloque.show_up, frase: `de ${fmt.plural(llamadas, 'llamada', 'llamadas')}` }}
-                    sub={bloque.base_1 != null
-                        ? [`1ª ${fmt.pct(bloque.show_up_1)} (${bloque.asistieron_1}/${bloque.base_1})`,
-                            bloque.base_2 ? `2ª ${fmt.pct(bloque.show_up_2)} (${bloque.asistieron_2}/${bloque.base_2})` : null].filter(Boolean).join(' · ')
-                        : undefined}
+                    sub={bloque.base_1 != null ? (
+                        <Medidores items={[
+                            { rot: '1ª', pct: bloque.show_up_1, base: bloque.base_1, color: v('success'),
+                                titulo: `1ª llamada: ${bloque.asistieron_1} de ${bloque.base_1} se presentaron` },
+                            { rot: '2ª +', pct: bloque.show_up_2, base: bloque.base_2, color: v('success'),
+                                titulo: `2ª llamada o más: ${bloque.asistieron_2} de ${bloque.base_2} se presentaron` },
+                        ]} />
+                    ) : undefined}
                     ver={abrir(irA, D.show_up)} baja="p-estados" />
                 <Tile label="Close rate" valor={fmt.pct(bloque.close_rate)} color={v('error')}
                     help="Ventas (pago completo o split pay) sobre las personas que se presentaron. Debajo, contando también las señas."
                     antes={antes('close_rate', fmt.pct)} humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
                     cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
                         frase: `de ${fmt.plural(bloque.asistieron, 'persona', 'personas')}` }}
-                    sub={bloque.close_rate_senas != null
-                        ? `Con señas ${fmt.pct(bloque.close_rate_senas)} (${bloque.cerradas + (bloque.senas_llamada || 0)}/${bloque.asistieron})`
-                        : undefined}
+                    sub={bloque.close_rate_senas != null ? (
+                        <Medidores items={[{ rot: '+ señas', pct: bloque.close_rate_senas, base: bloque.asistieron, color: v('brand-secondary'),
+                            titulo: `Contando las señas: ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron} personas` }]} />
+                    ) : undefined}
                     ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
                 {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. */}
                 <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}

@@ -30,6 +30,8 @@ export const GRUPOS = [
 // sigan sumando el total: perderlo de la suma rompería las cuentas en silencio.
 const GRUPO_POR_DEFECTO = 'descartadas';
 
+// La dona se pinta por grupo, como las filas: un «Venta» azul dentro de «Se presentó» verde confundía.
+const TONO_DE_GRUPO = Object.fromEntries(GRUPOS.map(g => [g.key, g.tone]));
 const ORDEN_DE_GRUPO = Object.fromEntries(GRUPOS.map((g, i) => [g.key, i]));
 const BASE = new Set(GRUPOS.filter(g => g.base).map(g => g.key));
 const grupoDe = (e) => (e.grupo in ORDEN_DE_GRUPO ? e.grupo : GRUPO_POR_DEFECTO);
@@ -119,7 +121,7 @@ const Dona = ({ estados, base, presentes, showUp, activo, ver }) => {
                     const texto = `${e.label}: ${plural(e.n, 'agenda', 'agendas')}, ${pct1(pcts[i])}%`;
                     return (
                         <circle key={e.key} className="tc-seg" data-apagado={activo && activo !== e.grupo ? '1' : undefined}
-                            cx={C} cy={C} r={R} fill="none" stroke={color(e.tone)} strokeWidth={GRUESO}
+                            cx={C} cy={C} r={R} fill="none" stroke={color(TONO_DE_GRUPO[grupoDe(e)] || e.tone)} strokeWidth={GRUESO}
                             pathLength="100" strokeDasharray={`${largo.toFixed(3)} ${(100 - largo).toFixed(3)}`}
                             strokeDashoffset={(-arranques[i]).toFixed(3)} transform={`rotate(-90 ${C} ${C})`}
                             {...(ir ? {

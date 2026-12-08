@@ -10,6 +10,7 @@ import CorteRespuesta from './CorteRespuesta';
 import { Panel, PanelCab, Vacio } from './PiezasAnalizar';
 import { Segmented, fmt, useMontado } from './Shared';
 import { destinoDeSegmento } from './destinos';
+import { Medidores } from './MiniGraficos';
 import { abrir as abrirLista } from '../../../components/dashboard/MetricaClicable';
 import '../../admin/marketing/todos/segmentos.css';
 import './segmentosPanel.css';
@@ -104,15 +105,42 @@ const General = ({ grupo, campo, onVer, montado, hayPrevio, filtrado }) => {
                             title={`Ver ${p.n} ${campo.label.toLowerCase()} del segmento ${p.label}`}>
                             <span className="sgp-seg-cab"><i />{p.label}</span>
                             <b className="sgp-seg-pct num">{redondo(p.pct)}%</b>
-                            <small className="sgp-mut num">
+                            <span className="sgp-seg-n" title={pp ? `${pp > 0 ? '+' : ''}${pp} puntos contra el período comparado` : undefined}>
                                 {p.n}
-                                {pp ? <em style={{ color: pp > 0 ? 'var(--success)' : 'var(--error)' }} title="Cambio de su parte, en puntos"> {pp > 0 ? '+' : ''}{pp} pp</em> : null}
-                            </small>
-                            <span className="sgp-seg-tasas num">
-                                <span title="Show up: asistieron ÷ agendas con resultado"><i>Show</i>{p.show_up == null ? '—' : `${p.show_up}%`}</span>
-                                <span title="Cierre: ventas ÷ asistieron"><i>Cierre</i>{p.cierre == null ? '—' : `${p.cierre}%`}</span>
+                                {pp ? <span className={`tc-chip tc-chip--${pp > 0 ? 'up' : 'dn'}`}>{pp > 0 ? '↑' : '↓'} {Math.abs(pp)}</span> : null}
                             </span>
+                            {p.n > 0 && (
+                                <Medidores items={[
+                                    { rot: 'Show', pct: p.show_up, base: 1, color: 'var(--success)', titulo: 'Show up: asistieron ÷ agendas con resultado' },
+                                    { rot: 'Cierre', pct: p.cierre, base: 1, color: 'var(--info)', titulo: 'Cierre: ventas ÷ asistieron' },
+                                ]} />
+                            )}
                         </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
+/** El reparto de las agendas por segmento: la barra y, debajo, cada segmento con su % (ADR-W432). */
+const Reparto = ({ grupo, onVer, montado }) => {
+    const partes = reparto(grupo, 'agendas');
+    const total = grupo.total.agendas || 0;
+    if (!total) return <Vacio texto="Sin agendas en el período." />;
+    return (
+        <div className="sgs">
+            <Barra partes={partes} alto="lg" montado={montado} nombre="Agendas" onVer={(p) => onVer(grupo, p, true)} />
+            <div className="sgs-items">
+                {partes.map((p, i) => {
+                    const Tag = p.n ? 'button' : 'span';
+                    return (
+                        <Tag key={p.segmento} className="sgs-item" data-cero={p.n ? undefined : '1'} style={{ '--c': COLOR_SEGMENTO[p.segmento], '--i': i }}
+                            title={`${p.n} de ${total} agendas`}
+                            {...(p.n ? { type: 'button', onClick: () => onVer(grupo, p, true), 'aria-label': `${p.label}: ${redondo(p.pct)}%, ${p.n} agendas. Ver la lista` } : {})}>
+                            <span className="sgs-letra">{p.segmento === 'sin' ? '–' : p.segmento}</span>
+                            <b>{redondo(p.pct)}%</b>
+                        </Tag>
                     );
                 })}
             </div>
@@ -141,13 +169,14 @@ const FilaGrupo = ({ grupo, campo, onVer, montado, hayPrevio, i }) => {
     );
 };
 
-const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrado = false, irA = null }) => {
+const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrado = false, irA = null, simple = false, className }) => {
     const [guardado, poner] = useEstadoGuardado('cm_segmentos_vista_v2', INICIAL, { normalizar });
     const { corte, campo: campoKey } = guardado;
     const montado = useMontado();
     const registros = useVerRegistros();
-    const porRespuesta = corte === RESPUESTA.key;
-    const corteDatos = porRespuesta ? 'ninguno' : corte;
+    const porRespuesta = !simple && corte === RESPUESTA.key;
+    // Simple (Mis datos del closer, ADR-W432): solo el reparto general; el segmento se filtra arriba.
+    const corteDatos = porRespuesta || simple ? 'ninguno' : corte;
     const clave = JSON.stringify({ filtros, corte: corteDatos });
     const { datos, error: falla } = useDatosCacheados(`comercial:segmentos:${clave}`,
         (signal) => getSegmentos(filtros, { signal }, corteDatos), { version });
@@ -157,7 +186,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
         return () => window.removeEventListener(EVENTO_CORTE, ver);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    const campo = CIFRAS.find(c => c.key === campoKey) || CIFRAS[0];
+    const campo = simple ? CIFRAS[0] : (CIFRAS.find(c => c.key === campoKey) || CIFRAS[0]);
 
     const abrir = useCallback((grupo, parte, esGeneral) => {
         // El closer lo ve en su lista (Revisar), con el mismo corte, para poder corroborarlo (ADR-W430).
@@ -176,6 +205,15 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
     }, [registros.abrir, clave, campo, datos, irA, rol]);
 
     if (falla && !datos) return null;
+    if (simple) {
+        return (
+            <Panel id="p-segmentos" className={className} cab={
+                <PanelCab titulo="Segmentos" ayuda="Qué parte de tus agendas del período es de cada segmento. Tocá uno para ver la lista." />
+            }>
+                {!datos?.general ? <Vacio texto="Cargando…" /> : <Reparto grupo={datos.general} onVer={abrir} montado={montado} />}
+            </Panel>
+        );
+    }
     const hayPrevio = Boolean(datos?.comparacion);
     // Sin filtro, también los que solo tienen datos en el período comparado; con el Filtro completo, solo los de este.
     const grupos = (datos?.grupos || []).filter(g => (g.total[campo.key] || 0) > 0
@@ -183,7 +221,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
     const cortes = [...(datos?.cortes || []).filter(c => CORTES.includes(c.key)), RESPUESTA];
 
     return (
-        <Panel id="p-segmentos" cab={
+        <Panel id="p-segmentos" className={className} cab={
             <PanelCab titulo={rol === 'setters' ? 'Agendas por segmento' : 'Segmentos'}
                 ayuda="Qué parte es de cada segmento: cada barra suma 100% y la finita de abajo es el período comparado. Tocá un tramo para ver la lista." />
         }>
@@ -200,7 +238,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
                     {hayPrevio && (
                         <p className="sgp-leyenda">
                             <span className="sgp-ley-actual" /> ahora
-                            <span className="sgp-ley-antes" /> {datos.comparacion.desde} a {datos.comparacion.hasta}
+                            <span className="sgp-ley-antes" /> {fmt.fecha(datos.comparacion.desde)} a {fmt.fecha(datos.comparacion.hasta)}
                         </p>
                     )}
                     <div className="sgp-filas">

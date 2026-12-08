@@ -16,6 +16,9 @@ const PARTES = [
     { label: 'Sin cronograma', campo: 'sin_plan', tone: 'warning', destino: 'por_cobrar_sin_plan',
         help: 'Saldo sin ninguna cuota programada: falta armarle un plan de cobro.' },
 ];
+// Los que solo pagaron la seña: lo que falta es una promesa, no una deuda. Va a la vista, pero fuera del total.
+const SENAS = { label: 'Señas', campo: 'senas', tone: 'cat-4', destino: 'por_cobrar_senas', aparte: true,
+    help: 'Lo que falta pagar de quienes solo dejaron la seña. Es una promesa: no suma al total.' };
 
 const PanelPorCobrar = ({ porCobrar, irA, className }) => {
     const total = porCobrar.total || 0;
@@ -33,17 +36,11 @@ const PanelPorCobrar = ({ porCobrar, irA, className }) => {
                 <Total className={`tc-pc-total${irTotal ? ' tc-ir' : ''}`}
                     {...(irTotal ? { type: 'button', onClick: irTotal, 'aria-label': `Por cobrar: ${fmt.money(total)}. Ver todos los saldos` } : {})}>
                     <b className="tc-cash-n">{fmt.money(total)}</b>
-                    <span className="tc-cash-sub">{fmt.plural(porCobrar.clientes, 'cliente', 'clientes')}</span>
+                    {porCobrar.clientes > 0 && <span className="tc-cash-sub">{fmt.plural(porCobrar.clientes, 'cliente', 'clientes')}</span>}
                 </Total>
                 <div className="tc-pc-chips">
                     {porCobrar.clientes_vencido > 0 && (
                         <span className="tc-chip tc-chip--dn" title="Clientes con al menos una cuota vencida">{porCobrar.clientes_vencido} con cuota vencida</span>
-                    )}
-                    {porCobrar.senas > 0 && (
-                        <button type="button" className="tc-chip tc-ir" onClick={abrir(irA, D.por_cobrar_senas)}
-                            title="Solo pagaron la seña: es una promesa, no entra en el total. Ver la lista">
-                            + {fmt.money(porCobrar.senas)} en señas · {porCobrar.clientes_senas}
-                        </button>
                     )}
                 </div>
                 {total > 0 && (
@@ -56,16 +53,17 @@ const PanelPorCobrar = ({ porCobrar, irA, className }) => {
                     </div>
                 )}
                 <div className="tc-pc-partes">
-                    {PARTES.map((x) => {
+                    {[...PARTES, SENAS].map((x) => {
                         const ir = porCobrar[x.campo] ? abrir(irA, D[x.destino]) : undefined;
                         const Tag = ir ? 'button' : 'div';
                         return (
-                            <Tag key={x.campo} className={`tc-pc-parte${ir ? ' tc-ir' : ''}`} style={{ '--c': v(x.tone) }} title={x.help}
+                            <Tag key={x.campo} className={`tc-pc-parte${ir ? ' tc-ir' : ''}${x.aparte ? ' tc-pc-parte--aparte' : ''}`}
+                                style={{ '--c': v(x.tone), opacity: porCobrar[x.campo] ? 1 : 0.45 }} title={x.help}
                                 {...(ir ? { type: 'button', onClick: ir } : {})}>
                                 <i aria-hidden="true" />
                                 <span className="tc-pc-parte-nom">{x.label}</span>
                                 <b>{fmt.money(porCobrar[x.campo])}</b>
-                                <small>{pct(porCobrar[x.campo])}%</small>
+                                <small>{x.aparte ? (porCobrar.clientes_senas || '') : `${pct(porCobrar[x.campo])}%`}</small>
                             </Tag>
                         );
                     })}

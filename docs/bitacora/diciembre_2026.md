@@ -628,3 +628,7 @@
 ### 08/12/2026 · Reporte del día paso a paso y con reloj (ADR-W431)
 - Hoy va en tres pasos (Números, Victoria, Mañana) con reloj y «Enviar reporte» al final; menos texto en todo. El closer ve cinco cifras (con comisión del día y del mes), el cash partido por tipo, el embudo de llamadas con los slots y los seguimientos; cada cifra abre Mi cartera en ese día. El tiempo que tardan se guarda por día y por paso y se ve en el Historial. Para closers, setters y triage.
 
+
+### 08/12/2026 · Mis datos del closer: más gráficos, menos texto (ADR-W432)
+- Show up y Close rate con medidores; tasa de cierre en puntos por persona (ventas y señas); matriz 2×2 en Por qué compran; Señas con anillo y barra por estado; Destino con Todas primero.
+- Segmentos del closer muestra solo el reparto de sus agendas y va al lado de Por país, que ahora lleva bandera, barra y puntos. Por cobrar muestra la fila Señas y atribuye bien la deuda cuando la persona tiene más de un registro.

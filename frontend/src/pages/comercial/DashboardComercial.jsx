@@ -954,14 +954,19 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             canal={canal} onCanal={(c) => set({ canal: c })}
                             vsLabel={rangoVs ? textoRango(rangoVs) : contexto?.comparaciones?.find(c => c.key === compare)?.label} />
                     )}
-                    {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (
-                        <SegmentosPanel filtros={filtrosPaneles} filtrado={!!idsResumen} rol={rol} elegidos={compartir ? segCompartido : elegidosSeg}
-                            onElegir={elegirSeg} irA={irADetalle} />
-                    )}
-                    {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (
-                        <PanelPaises filtros={filtrosPaneles} rol={rol} elegidos={compartir ? paisCompartido : elegidosPais}
-                            onElegir={elegirPais} irA={irADetalle} />
-                    )}
+                    {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (() => {
+                        // En Mis datos del closer, Segmentos va simple y comparte la fila con Por país (ADR-W432).
+                        const deACuatro = embebido && rol === 'closers';
+                        const paneles = (
+                            <>
+                                <SegmentosPanel filtros={filtrosPaneles} filtrado={!!idsResumen} rol={rol} elegidos={compartir ? segCompartido : elegidosSeg}
+                                    onElegir={elegirSeg} irA={irADetalle} simple={deACuatro} className={deACuatro ? 'tc-c5' : undefined} />
+                                <PanelPaises filtros={filtrosPaneles} rol={rol} elegidos={compartir ? paisCompartido : elegidosPais}
+                                    onElegir={elegirPais} irA={irADetalle} className={deACuatro ? 'tc-c7' : undefined} />
+                            </>
+                        );
+                        return deACuatro ? <div className="tc">{paneles}</div> : paneles;
+                    })()}
                     {/* Seguimientos y motivos van al final: son de consulta, no lo primero que se mira (Kerwin, 20/11/2026). */}
                     {!esperaFechas && compartir && seccion === 'analizar' && tab === 'dashboard' && filtroAnalizar.listo && (
                         <SeguimientosMotivos filtradas={filtroAnalizar.filtradas} irA={irADetalle} />

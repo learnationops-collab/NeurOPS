@@ -150,11 +150,12 @@ class CloserDashboardService:
         ventas = Sale.query.filter(Sale.status == 'active').all()
         personas = {v.person_uuid for v in ventas if v.person_uuid}
         sueltos = {v.client_id for v in ventas if not v.person_uuid and v.client_id}
-        cliente_de_persona = {}
+        cliente_de_persona, persona_de_cliente = {}, {}
         if personas:
             for cid, puuid in (db.session.query(Client.id, Client.person_uuid)
                                .filter(Client.person_uuid.in_(personas)).order_by(Client.id)):
                 cliente_de_persona.setdefault(puuid, cid)
+                persona_de_cliente[cid] = puuid
         con_ventas = (set(cliente_de_persona.values()) | sueltos) - de_baja
         por_venta = deuda_service.deudas(Client.query.filter(Client.id.in_(con_ventas)).all()) if con_ventas else {}
         programas_de_venta = {}
@@ -172,18 +173,24 @@ class CloserDashboardService:
         if not deuda_por_cliente:
             return [], empty
 
-        # 2. Atribución: el closer de la agenda más reciente de cada cliente.
+        # 2. Atribución: el closer de la agenda más reciente de cada cliente. Las agendas y las cuotas pueden
+        # colgar de otro cliente de la misma persona: cuentan para el que la representa (ADR-W432; antes la
+        # deuda quedaba sin dueño y no le aparecía a nadie en «Por cobrar»).
+        rep_de = {cid: cliente_de_persona[puuid] for cid, puuid in persona_de_cliente.items()
+                  if cliente_de_persona.get(puuid) in deuda_por_cliente}
+        for cid in deuda_por_cliente:
+            rep_de.setdefault(cid, cid)
         dueño = {}
         filas = db.session.query(Appointment.client_id, Appointment.closer_id, Appointment.start_time) \
-            .filter(Appointment.client_id.in_(deuda_por_cliente.keys())) \
+            .filter(Appointment.client_id.in_(rep_de.keys())) \
             .order_by(Appointment.start_time.asc()).all()
         for client_id, owner_id, _ in filas:
-            dueño[client_id] = owner_id  # el orden ascendente deja el más reciente al final
+            dueño[rep_de[client_id]] = owner_id  # el orden ascendente deja el más reciente al final
 
         # 3. Cronograma de cobro, donde exista: cuotas pendientes por cliente.
         cuotas_por_cliente = {}
         for p in InstallmentPlan.query.filter(InstallmentPlan.estado != 'pagado').all():
-            cid = p.client_id
+            cid = rep_de.get(p.client_id, p.client_id)
             if not cid or not p.monto or p.monto <= 1:
                 continue
             cuotas_por_cliente.setdefault(cid, []).append(p)
