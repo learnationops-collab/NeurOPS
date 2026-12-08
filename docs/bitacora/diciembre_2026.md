@@ -573,3 +573,6 @@
 ### 08/12/2026 · Seguir por tipo y Cierre integrado (ADR-W415)
 - Seguir: no tomadas, tomadas y cobros, cada grupo con su rótulo; filtro por mes de la llamada.
 - Cierre: el título va dentro de la tarjeta aura; las cajas de Señas y No cerradas vuelven a tener borde y fondo.
+
+### 08/12/2026 · Revisar por persona (ADR-W416)
+- Tira de Agendas: personas, show up de 1ª y de 2ª, presentación y close rate por persona; la 2ª llamada se marca en la fila.
