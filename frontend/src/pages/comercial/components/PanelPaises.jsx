@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { useDatosCacheados } from '../../../services/cacheDeVistas';
 import { getPaises } from '../comercialApi';
 import { Panel, PanelCab, Vacio } from './PiezasAnalizar';
+import { abrir } from '../../../components/dashboard/MetricaClicable';
 import './panelPaises.css';
 
 /**
@@ -37,17 +38,19 @@ const PanelPaises = ({ filtros, rol, elegidos, onElegir, irA = null, version = 0
     if (error && !datos) return null;
 
     const alternar = (key) => onElegir(elegidos.includes(key) ? elegidos.filter((k) => k !== key) : [...elegidos, key]);
-    const tocar = (f) => (irA ? irA('agendas', { pais: f.label }) : alternar(f.pais));
+    // «Todas»: el país cuenta también las agendas descartadas, y la lista por defecto las deja afuera (ADR-W430).
+    const tocar = (f) => (irA
+        ? (rol === 'closers' ? abrir(irA, { tabla: 'agendas', filtro: { pais: f.label }, chip: 'todas_las', de: `País · ${f.label}` })() : irA('agendas', { pais: f.label }))
+        : alternar(f.pais));
     const filas = datos?.paises || [];
     const estilo = { '--pp-cols': `minmax(120px,1.6fr) repeat(${texto.cash ? 5 : 4}, minmax(58px,1fr))` };
 
     return (
         <Panel id="p-paises" cab={(
             <PanelCab titulo="Por país"
-                ayuda={'Las agendas del período por país del lead, según el código de su WhatsApp. Tocá un país para ver sus agendas. '
-                    + 'Para filtrar todo el dashboard, usá el filtro País de arriba. «Sin país» son los leads sin teléfono o con un código que no reconocemos.'} />
+                ayuda="Agendas por país del lead, según el código de su WhatsApp. Tocá un país para ver sus agendas. «Sin país»: sin teléfono o con un código desconocido." />
         )}>
-            {!datos ? <Vacio texto="Cargando los países…" /> : !filas.length ? <Vacio texto="No hay agendas en este período." /> : (
+            {!datos ? <Vacio texto="Cargando…" /> : !filas.length ? <Vacio texto="Sin agendas en el período." /> : (
                 <div className="pp-tabla" role="table" aria-label="Agendas por país" style={estilo}>
                     <div className="pp-fila pp-cab" role="row">
                         <span role="columnheader">País</span>

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { ChevronDown, CreditCard, PieChart, Rows } from 'lucide-react';
-import Embudo from './Embudo';
+import EmbudoCloser from './EmbudoCloser';
 // «Destino de las agendas» y «Cierre»: los paneles que miran las llamadas (ADR-W144).
 import { PanelCierre, PanelEstados } from './PanelesLlamadas';
 import PorQueCompran from './PorQueCompran';
 import { EVENTO_CORTE } from './SegmentosPanel';
 import PanelCash from './PanelCash';
 import PanelPorCobrar from './PanelPorCobrar';
-import { canalesDe, partesDe } from './embudoCanales';
 // El "i" era una copia local con una prop `der` para forzar el lado a mano. El `Tip` compartido
 // mide y elige el lado que entra, así que la prop desapareció de todas las llamadas.
 import { FalloCarga, Segmented, Tip, fmt, useMontado } from './Shared';
@@ -16,11 +15,12 @@ import EsqueletoAnalizar from './EsqueletoAnalizar';
 import Cifra from './Cifra';
 import MetricaClicable, { abrir } from '../../../components/dashboard/MetricaClicable';
 import { AYUDA_PROCEDENCIA } from './procedencias';
-import { DESTINOS_CLOSER as D, DESTINO_PROCEDENCIAS_TOTAL, PASOS_CLOSER, destinoProcedencia } from './destinos';
+import { DESTINOS_CLOSER as D, DESTINO_PROCEDENCIAS_TOTAL, destinoProcedencia } from './destinos';
 // El tile, la barra gruesa y el panel los comparte el tablero de setters (10/10/2026).
 import { Panel, PanelCab, Riel, Tabs, Tile, Vacio, bajarA, tasa, v } from './PiezasAnalizar';
 import DashboardSetters, { VISTAS_CANAL } from './DashboardSetters';
 import './dashboardPulido.css';
+import './tableroCloser.css';
 
 /**
  * Analizar → Dashboard.
@@ -547,113 +547,72 @@ const PanelSenas = ({ senas, irA }) => {
    ============================================================ */
 
 /**
- * El embudo se arma con el vocabulario de `destinos.js` y se dibuja en `Embudo`: `ayuda` es el
- * tooltip de la fila y `destino` el drill-down. Los pasos del medio se cortan con las facetas de
- * si/no de Revisar, que repiten el criterio con el que el backend cuenta cada paso: no hay ninguna
- * columna que los diga, son condiciones sobre la fila.
+ * El tablero del closer, compacto (ADR-W430): una grilla de 12 columnas (`tableroCloser.css`), los paneles de a dos
+ * y cada cifra abre su lista en Revisar con el mismo corte con el que se contó.
  */
-const pasosDe = (funnel, vocabulario, irA) => funnel.map(p => {
-    const def = vocabulario[p.paso] || {};
-    return {
-        paso: p.paso,
-        n: p.n,
-        ayuda: def.ayuda,
-        ir: abrir(irA, def.destino),
-        // El paso partido en agendas directas y desde triage (solo en el embudo de closers).
-        ...partesDe(p.por_canal, def.destino, irA),
-        // Agendas: cuántas son vigentes y cuántas descartadas; la segunda cifra abre las descartadas.
-        chip: p.descartadas ? { t: `${p.descartadas} descartadas`, ir: abrir(irA, def.destinoDescartadas) } : undefined,
-        // El show up del paso es el de la tarjeta de arriba: presentes sobre los cuatro destinos (ADR-W112).
-        tasa: p.show_up != null ? `${p.show_up}%` : undefined,
-        subTasa: p.show_up != null ? `Show up de la 1ª llamada (${p.base_show_up} ${p.base_show_up === 1 ? 'llamada' : 'llamadas'})` : undefined,
-    };
-});
-
-const DashboardClosers = ({ bloque, previo, deltas, porCobrar, adquisicion, vsLabel, fuentes, irA, cargarNoCerradas, onAbrirFila, filtros,
-    filtrado }) => (
-    <>
-        <div className="grid grid--4">
-            {/* Show up promedio, close rate por llamada (con y sin señas), cash y revenue (Mario, 08/12/2026, ADR-W422). */}
-            <Tile label="Show up" valor={fmt.pct(bloque.show_up)} color={v('success')}
-                help={'Promedio de todas las llamadas, 1ª y 2ª juntas: se presentaron, sobre las que ya pasaron '
-                    + '(también las sin reportar; las que todavía no llegan no cuentan). Debajo, cada llamada por separado.'}
-                antes={previo ? { actual: bloque.show_up, previo: previo.show_up, texto: fmt.pct(previo.show_up), vs: vsLabel } : null}
-                humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(bloque.base_llamadas ?? bloque.base_show_up, 'llamada', 'llamadas'),
-                    pct: bloque.show_up, frase: `se presentaron de ${fmt.plural(bloque.base_llamadas ?? bloque.base_show_up, 'llamada', 'llamadas')}` }}
-                sub={bloque.base_1 != null
-                    ? [`1ª: ${fmt.pct(bloque.show_up_1)} (${bloque.asistieron_1}/${bloque.base_1})`,
-                        bloque.base_2 ? `2ª: ${fmt.pct(bloque.show_up_2)} (${bloque.asistieron_2}/${bloque.base_2})` : null].filter(Boolean).join(' · ')
-                    : undefined}
-                ver={abrir(irA, D.show_up)} baja="p-estados" />
-            <Tile label="Close rate / call" valor={fmt.pct(bloque.close_rate)} color={v('error')}
-                help={'Ventas (pago completo o split pay) sobre las personas que se presentaron a una llamada del período. '
-                    + 'Debajo, el mismo cierre contando también las señas.'}
-                antes={previo ? { actual: bloque.close_rate, previo: previo.close_rate, texto: fmt.pct(previo.close_rate), vs: vsLabel } : null}
-                humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
-                cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
-                    frase: `${bloque.cerradas === 1 ? 'venta' : 'ventas'} de ${fmt.plural(bloque.asistieron, 'persona que se presentó', 'personas que se presentaron')}` }}
-                sub={bloque.close_rate_senas != null
-                    ? `Con señas: ${fmt.pct(bloque.close_rate_senas)} · ${bloque.cerradas + (bloque.senas_llamada || 0)} de ${bloque.asistieron}`
-                    : undefined}
-                ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
-            {/* Cash en neto, con el bruto debajo (ADR-W142). */}
-            <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
-                help={'Dinero que entró en el período, descontadas las fees de la pasarela: pagos '
-                    + 'completos, primeras cuotas, cuotas de ventas anteriores y señas. Debajo, el '
-                    + 'bruto: lo cobrado antes de las fees.'}
-                sub={`Bruto ${fmt.money(bloque.cash)}`}
-                humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
-                antes={previo ? { actual: bloque.cash_neto, previo: previo.cash_neto, texto: fmt.money(previo.cash_neto), vs: vsLabel } : null}
-                ver={abrir(irA, D.cash)} baja="p-cash" />
-            {/* El ticket promedio sigue en el panel Cash, abajo. */}
-            <Tile label="Revenue" valor={fmt.money(bloque.revenue ?? 0)} color={v('info')}
-                help={'Lo vendido en el período, no lo cobrado: el total que acordó pagar cada venta o seña nueva '
-                    + '(el precio del programa). Una seña de $150 por un programa de $1.500 suma $1.500 acá y $150 al cash.'}
-                antes={previo?.revenue != null ? { actual: bloque.revenue, previo: previo.revenue, texto: fmt.money(previo.revenue), vs: vsLabel } : null}
-                humo={[v('info'), v('brand-primary'), v('info'), v('brand-navy')]}
-                sub={bloque.ventas_revenue ? `De ${bloque.ventas_revenue === 1 ? '1 venta o seña' : `${bloque.ventas_revenue} ventas y señas`}` : 'Sin ventas ni señas nuevas'}
-                ver={abrir(irA, D.cash)} baja="p-cash" />
-        </div>
-
-        <div className="grid-2">
-            <PanelEstados bloque={bloque} irA={irA} filtros={filtros} />
-            <Embudo pasos={pasosDe(bloque.funnel, PASOS_CLOSER, irA)} sinFinal
-                canales={canalesDe(bloque.funnel, PASOS_CLOSER.Personas.destino, irA)} />
-        </div>
-
-        {/* Cierre a todo el ancho y Cash debajo (08/12/2026): al lado del Cierre nuevo, más alto, el
-            Cash se estiraba a su altura y el gráfico de días quedaba gigante. */}
-        <PanelCierre bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA}
-            filtros={filtros} />
-        <PanelCash bloque={bloque} previo={previo} adquisicion={adquisicion} vsLabel={vsLabel} irA={irA} />
-
-        {/* Por qué compran y por qué no (ADR-W187): «Ver por respuesta» baja a Segmentos con el corte «Respuesta». */}
-        {filtros && (
-            <PorQueCompran filtros={filtros} onVerSegmentos={() => {
-                window.dispatchEvent(new CustomEvent(EVENTO_CORTE, { detail: 'respuesta' }));
-                bajarA('p-segmentos');
-            }} />
-        )}
-
-        {porCobrar && <PanelPorCobrar porCobrar={porCobrar} irA={irA} />}
-
-        {/* Las dos maneras de abrir el mismo cash: por forma de pago y por la fuente que lo trajo.
-            Sin `fuentes` (un payload viejo en mano mientras llega el nuevo) Payment types vuelve a
-            ocupar la fila entera, como antes. */}
-        {fuentes ? (
-            <div className="grid-2">
-                <PanelPagos bloque={bloque} irA={irA} />
-                <PanelFuentes fuentes={fuentes} irA={irA} filtrado={filtrado} />
+const DashboardClosers = ({ bloque, previo, porCobrar, adquisicion, vsLabel, fuentes, irA, filtros, filtrado }) => {
+    const llamadas = bloque.base_llamadas ?? bloque.base_show_up;
+    const antes = (campo, f) => (previo?.[campo] != null
+        ? { actual: bloque[campo], previo: previo[campo], texto: f(previo[campo]), vs: vsLabel } : null);
+    return (
+        <div className="tc">
+            <div className="tc-kpis">
+                {/* Show up promedio, close rate por llamada (con y sin señas), cash y revenue (ADR-W422). */}
+                <Tile label="Show up" valor={fmt.pct(bloque.show_up)} color={v('success')}
+                    help="Se presentaron, sobre las llamadas que ya pasaron (1ª y 2ª juntas, también las sin reportar). Debajo, cada llamada."
+                    antes={antes('show_up', fmt.pct)} humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
+                    cuenta={{ a: String(bloque.asistieron_llamadas ?? bloque.asistieron), b: fmt.plural(llamadas, 'llamada', 'llamadas'),
+                        pct: bloque.show_up, frase: `de ${fmt.plural(llamadas, 'llamada', 'llamadas')}` }}
+                    sub={bloque.base_1 != null
+                        ? [`1ª ${fmt.pct(bloque.show_up_1)} (${bloque.asistieron_1}/${bloque.base_1})`,
+                            bloque.base_2 ? `2ª ${fmt.pct(bloque.show_up_2)} (${bloque.asistieron_2}/${bloque.base_2})` : null].filter(Boolean).join(' · ')
+                        : undefined}
+                    ver={abrir(irA, D.show_up)} baja="p-estados" />
+                <Tile label="Close rate" valor={fmt.pct(bloque.close_rate)} color={v('error')}
+                    help="Ventas (pago completo o split pay) sobre las personas que se presentaron. Debajo, contando también las señas."
+                    antes={antes('close_rate', fmt.pct)} humo={[v('error'), v('warning'), v('brand-primary'), v('error')]}
+                    cuenta={{ a: String(bloque.cerradas), b: fmt.plural(bloque.asistieron, 'persona', 'personas'), pct: bloque.close_rate,
+                        frase: `de ${fmt.plural(bloque.asistieron, 'persona', 'personas')}` }}
+                    sub={bloque.close_rate_senas != null
+                        ? `Con señas ${fmt.pct(bloque.close_rate_senas)} (${bloque.cerradas + (bloque.senas_llamada || 0)}/${bloque.asistieron})`
+                        : undefined}
+                    ver={abrir(irA, D.close_llamada)} baja="p-cierre" />
+                {/* Siempre neto (ADR-W142): el bruto queda en la ayuda. */}
+                <Tile label="Cash collected" valor={fmt.money(bloque.cash_neto)}
+                    help={`Lo que entró en el período, neto de la pasarela: pagos completos, cuotas y señas. Antes de las fees: ${fmt.money(bloque.cash)}.`}
+                    humo={[v('brand-secondary'), v('brand-primary'), v('brand-secondary-light'), v('brand-navy')]}
+                    antes={antes('cash_neto', fmt.money)} ver={abrir(irA, D.cash)} baja="p-cash" />
+                <Tile label="Revenue" valor={fmt.money(bloque.revenue ?? 0)} color={v('info')}
+                    help="Lo vendido, no lo cobrado: el precio que acordó pagar cada venta o seña nueva. Una seña de $150 por un programa de $1.500 suma $1.500 acá y $150 al cash."
+                    antes={antes('revenue', fmt.money)} humo={[v('info'), v('brand-primary'), v('info'), v('brand-navy')]}
+                    sub={bloque.ventas_revenue ? fmt.plural(bloque.ventas_revenue, 'venta o seña', 'ventas y señas') : 'Sin ventas nuevas'}
+                    ver={abrir(irA, D.revenue)} baja="p-cash" />
             </div>
-        ) : <PanelPagos bloque={bloque} irA={irA} />}
 
-        <div className="grid-2">
-            <PanelProgramas bloque={bloque} irA={irA} />
-            <PanelSenas senas={bloque.senas} irA={irA} />
+            <PanelEstados className="tc-c5" bloque={bloque} irA={irA} />
+            <EmbudoCloser className="tc-c7" funnel={bloque.funnel} irA={irA} />
+
+            <PanelCierre className="tc-c7" bloque={bloque} previo={previo} vsLabel={vsLabel} irA={irA} />
+            <PanelCash className="tc-c5" bloque={bloque} previo={previo} adquisicion={adquisicion} irA={irA} />
+
+            {/* «Por respuesta» baja a Segmentos con el corte «Respuesta» (ADR-W187). */}
+            {filtros && (
+                <PorQueCompran className={porCobrar ? 'tc-c7' : undefined} filtros={filtros} onVerSegmentos={() => {
+                    window.dispatchEvent(new CustomEvent(EVENTO_CORTE, { detail: 'respuesta' }));
+                    bajarA('p-segmentos');
+                }} />
+            )}
+            {porCobrar && <PanelPorCobrar className={filtros ? 'tc-c5' : undefined} porCobrar={porCobrar} irA={irA} />}
+
+            {/* El mismo cash por forma de pago y por la fuente que lo trajo. Sin `fuentes` (un payload viejo), Pagos a todo el ancho. */}
+            <div className={fuentes ? 'tc-c6' : undefined}><PanelPagos bloque={bloque} irA={irA} /></div>
+            {fuentes && <div className="tc-c6"><PanelFuentes fuentes={fuentes} irA={irA} filtrado={filtrado} /></div>}
+
+            <div className="tc-c6"><PanelProgramas bloque={bloque} irA={irA} /></div>
+            <div className="tc-c6"><PanelSenas senas={bloque.senas} irA={irA} /></div>
         </div>
-    </>
-);
+    );
+};
 
 /* ============================================================
    VISTA
@@ -686,10 +645,9 @@ const Analizar = ({ datos, rol, irA, cargarNoCerradas = null, onAbrirFila = null
     return rol === 'setters'
         ? <DashboardSetters bloque={actual} deltas={deltas} deltasCanales={datos.deltas_canales}
             comision={datos.comision} canal={canal} onCanal={onCanal} irA={irA} />
-        : <DashboardClosers bloque={actual} previo={datos.previo} deltas={deltas} porCobrar={datos.por_cobrar} filtrado={filtrado}
+        : <DashboardClosers bloque={actual} previo={datos.previo} porCobrar={datos.por_cobrar} filtrado={filtrado}
             adquisicion={datos.adquisicion} vsLabel={vsLabel}
-            fuentes={datos.fuentes} irA={irA} cargarNoCerradas={cargarNoCerradas}
-            onAbrirFila={onAbrirFila} filtros={filtros} />;
+            fuentes={datos.fuentes} irA={irA} filtros={filtros} />;
 };
 
 export default Analizar;

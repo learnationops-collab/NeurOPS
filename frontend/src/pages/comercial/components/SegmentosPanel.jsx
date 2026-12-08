@@ -9,6 +9,8 @@ import { getSegmentos, getSegmentosRegistros } from '../comercialApi';
 import CorteRespuesta from './CorteRespuesta';
 import { Panel, PanelCab, Vacio } from './PiezasAnalizar';
 import { Segmented, fmt, useMontado } from './Shared';
+import { destinoDeSegmento } from './destinos';
+import { abrir as abrirLista } from '../../../components/dashboard/MetricaClicable';
 import '../../admin/marketing/todos/segmentos.css';
 import './segmentosPanel.css';
 
@@ -84,7 +86,6 @@ const General = ({ grupo, campo, onVer, montado, hayPrevio, filtrado }) => {
     return (
         <div className="sgp-general">
             <div className="sgp-general-cab">
-                <span className="sgp-rot">General</span>
                 <b className="sgp-general-n num">{fmt.num(grupo.total[campo.key] || 0)}</b>
                 <small className="sgp-mut">{campo.label.toLowerCase()}</small>
                 {hayPrevio && <Cambio actual={grupo.total[campo.key] || 0} previo={grupo.total.previo?.[campo.key]} />}
@@ -104,12 +105,12 @@ const General = ({ grupo, campo, onVer, montado, hayPrevio, filtrado }) => {
                             <span className="sgp-seg-cab"><i />{p.label}</span>
                             <b className="sgp-seg-pct num">{redondo(p.pct)}%</b>
                             <small className="sgp-mut num">
-                                {p.n} {campo.label.toLowerCase()}
-                                {pp ? <em style={{ color: pp > 0 ? 'var(--success)' : 'var(--error)' }}> {pp > 0 ? '+' : ''}{pp} pp</em> : null}
+                                {p.n}
+                                {pp ? <em style={{ color: pp > 0 ? 'var(--success)' : 'var(--error)' }} title="Cambio de su parte, en puntos"> {pp > 0 ? '+' : ''}{pp} pp</em> : null}
                             </small>
                             <span className="sgp-seg-tasas num">
-                                <span title="Show up: asistieron ÷ agendas con resultado">SU {p.show_up == null ? '—' : `${p.show_up}%`}</span>
-                                <span title="Cierre: ventas ÷ asistieron">CR {p.cierre == null ? '—' : `${p.cierre}%`}</span>
+                                <span title="Show up: asistieron ÷ agendas con resultado"><i>Show</i>{p.show_up == null ? '—' : `${p.show_up}%`}</span>
+                                <span title="Cierre: ventas ÷ asistieron"><i>Cierre</i>{p.cierre == null ? '—' : `${p.cierre}%`}</span>
                             </span>
                         </button>
                     );
@@ -140,7 +141,7 @@ const FilaGrupo = ({ grupo, campo, onVer, montado, hayPrevio, i }) => {
     );
 };
 
-const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrado = false }) => {
+const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrado = false, irA = null }) => {
     const [guardado, poner] = useEstadoGuardado('cm_segmentos_vista_v2', INICIAL, { normalizar });
     const { corte, campo: campoKey } = guardado;
     const montado = useMontado();
@@ -159,6 +160,11 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
     const campo = CIFRAS.find(c => c.key === campoKey) || CIFRAS[0];
 
     const abrir = useCallback((grupo, parte, esGeneral) => {
+        // El closer lo ve en su lista (Revisar), con el mismo corte, para poder corroborarlo (ADR-W430).
+        if (irA && rol === 'closers') {
+            abrirLista(irA, destinoDeSegmento(campo.key, parte.segmento, esGeneral ? null : corte, esGeneral ? null : grupo.label))();
+            return;
+        }
         const delGrupo = esGeneral ? {} : { corte, grupo: grupo.key };
         registros.abrir({
             titulo: `${campo.label} · ${parte.label}${esGeneral ? '' : ` · ${grupo.label}`}`,
@@ -167,7 +173,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
                 cargar={({ signal }) => getSegmentosRegistros(filtros, campo.lista, parte.segmento, { signal }, delGrupo)} />,
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [registros.abrir, clave, campo, datos]);
+    }, [registros.abrir, clave, campo, datos, irA, rol]);
 
     if (falla && !datos) return null;
     const hayPrevio = Boolean(datos?.comparacion);
@@ -179,9 +185,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
     return (
         <Panel id="p-segmentos" cab={
             <PanelCab titulo={rol === 'setters' ? 'Agendas por segmento' : 'Segmentos'}
-                ayuda={'Qué parte de las agendas (o de las que asistieron, o de las ventas) es de cada segmento. Cada '
-                    + 'barra suma 100%; la finita de abajo es el período comparado. SU = show up, CR = cierre. Tocá un '
-                    + 'tramo para ver la lista.'} />
+                ayuda="Qué parte es de cada segmento: cada barra suma 100% y la finita de abajo es el período comparado. Tocá un tramo para ver la lista." />
         }>
             {datos && (
                 <div className="sgp-controles">
@@ -190,12 +194,12 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
                     {!porRespuesta && <FiltroSegmentos segmentos={datos.segmentos} elegidos={elegidos} cuentas={datos.cuentas} onCambiar={onElegir} />}
                 </div>
             )}
-            {datos && porRespuesta ? <CorteRespuesta version={version} /> : !datos ? <Vacio texto="Cargando los segmentos…" /> : (
+            {datos && porRespuesta ? <CorteRespuesta version={version} /> : !datos ? <Vacio texto="Cargando…" /> : (
                 <>
                     {datos.general && <General grupo={datos.general} campo={campo} onVer={abrir} montado={montado} hayPrevio={hayPrevio} filtrado={filtrado} />}
                     {hayPrevio && (
                         <p className="sgp-leyenda">
-                            <span className="sgp-ley-actual" /> este período
+                            <span className="sgp-ley-actual" /> ahora
                             <span className="sgp-ley-antes" /> {datos.comparacion.desde} a {datos.comparacion.hasta}
                         </p>
                     )}
@@ -203,7 +207,7 @@ const SegmentosPanel = ({ filtros, rol, elegidos, onElegir, version = 0, filtrad
                         {grupos.length ? grupos.map((g, i) => (
                             <FilaGrupo key={g.key} grupo={g} campo={campo} onVer={abrir} montado={montado}
                                 hayPrevio={hayPrevio} i={i} />
-                        )) : <Vacio texto="Nadie en este corte tiene datos en el período." />}
+                        )) : <Vacio texto="Sin datos en este corte." />}
                     </div>
                 </>
             )}

@@ -152,6 +152,11 @@ export const presento = siNo((f) => f.asistio && f.presento);
 // De dónde llegó la agenda (02/11/2026): directo al closer o pasada por el triage. El nombre de cada canal es la
 // etiqueta de la faceta «Origen» y el rótulo del embudo de Closing, así que vive acá.
 export const CANAL = { directa: 'Directa', triage: 'Desde triage' };
+// El orden de la llamada (ADR-W144): la 1ª, la 2ª o más, o Momentum. Etiquetas de la faceta oculta «Llamada».
+export const LLAMADA = { primera: '1ª llamada', segunda: '2ª o más', momentum: 'Momentum' };
+export const llamadaDe = (f) => LLAMADA[f.llamada] || null;
+// Las llamadas de closing: todas menos las Momentum, que no cuentan en el embudo ni en el cierre (ADR-W276).
+export const DE_CLOSING = [LLAMADA.primera, LLAMADA.segunda];
 export const canalDe = (f) => CANAL[f.canal] || CANAL.directa;
 // Quién hizo el triage (Dari, Juliana…) o «Directa» (06/11/2026): la columna y la faceta «Triage».
 export const triageDe = (f) => f.triage || CANAL.directa;
@@ -339,6 +344,12 @@ export const TABLAS = {
             { key: 'dia', label: 'Día de la reunión', de: (f) => diaDe(f.fecha), oculta: true },
             // Oculta: a dónde lleva cada fila de «Seguimientos en curso» de Analizar (ADR-W190).
             { key: 'seguimiento', label: 'Seguimiento', de: contactoDe, oculta: true },
+            // Ocultas (ADR-W430): con qué corta cada cifra de Analizar al abrir su lista. Las marca el backend en
+            // cada fila con las reglas del tablero (`comercial_llamadas.marcar`, `segmentos_comercial.marcar_fuente`).
+            { key: 'llamada', label: 'Llamada', de: llamadaDe, oculta: true },
+            { key: 'fuente_tipo', label: 'Fuente (embudo)', de: (f) => f.fuente_tipo || null, oculta: true },
+            { key: 'origen_tipo', label: 'Origen (segmentos)', de: (f) => f.origen_tipo || null, oculta: true },
+            { key: 'setter', label: 'Setter', de: (f) => f.setter || 'Sin setter', oculta: true },
         ],
         chips: [
             // "Vigentes" y no "Todas": el listado por defecto deja afuera a las descartadas.

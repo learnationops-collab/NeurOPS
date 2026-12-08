@@ -129,7 +129,8 @@ COLUMNAS_INFO = {
 def _show_up_por_llamada(filas):
     """Show up promedio (`show_up`), de la 1ª llamada (`show_up_1`) y de la 2ª (`show_up_2`), con sus cuentas. Sin Momentum."""
     def de(tipo):
-        base = [f for f in filas if f.get('base_show_up') and (f.get('tipo_llamada') or 'primera') == tipo]
+        # El mismo orden que «Destino de las agendas» y «Cierre por llamada» (`llamada`, ADR-W430); sin él, la marca.
+        base = [f for f in filas if f.get('base_show_up') and (f.get('llamada') or f.get('tipo_llamada') or 'primera') == tipo]
         asis = sum(1 for f in base if f.get('asistio'))
         return asis, len(base), pct(asis, len(base))
     a1, b1, p1 = de('primera')
@@ -446,6 +447,8 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
     tot_v = ComercialService.totales_ventas(ventas)
     estados = estados_de(agendas)
     # Las Momentum son alumnos: no cuentan en show up ni en closing (ADR-W276). Sí en estados y agendas.
+    from app.services.segmentos_comercial import marcar_fuente
+    marcar_fuente(agendas)
     closing = [f for f in agendas if f.get('tipo_llamada') != 'momentum']
     # Por PERSONA (Mario, 08/12/2026, ADR-W421): embudo, oferta y cierre cuentan a cada lead una vez aunque
     # tenga 1ª, 2ª y seguimiento. Lo que es de cada llamada (destinos, show up de 1ª y 2ª) sigue por agenda.
@@ -592,15 +595,19 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
             # Por persona (ADR-W421): cada lead una vez. Las descartadas son las personas cuyas agendas fueron
             # todas descartadas (canceló, lead perdido, descalificada, archivada sin reporte).
             {'paso': 'Personas', 'n': pt['personas'], 'vigentes': pt['personas'] - descartadas,
-             'descartadas': descartadas, 'por_canal': partir_por_canal(pt['filas'])},
+             'descartadas': descartadas, 'por_canal': partir_por_canal(pt['filas']),
+             'por_fuente': personas_closing.partir_por_fuente(pt['filas'])},
             # El % de este paso es el show up de la 1ª llamada, el del tile de arriba.
             {'paso': 'Se presentaron', 'n': pt['asistieron'], 'show_up': show_up['show_up_1'],
              'base_show_up': show_up['base_1'],
-             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'])},
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio']),
+             'por_fuente': personas_closing.partir_por_fuente([p for p in pt['filas'] if p['asistio']])},
             {'paso': 'Presentación', 'n': presentaciones,
-             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'] and p['presento'])},
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['asistio'] and p['presento']),
+             'por_fuente': personas_closing.partir_por_fuente([p for p in pt['filas'] if p['asistio'] and p['presento']])},
             {'paso': 'Ventas', 'n': pt['ventas'], 'presentaciones': presentaciones,
-             'por_canal': partir_por_canal(p for p in pt['filas'] if p['post_call']['key'] == 'venta')},
+             'por_canal': partir_por_canal(p for p in pt['filas'] if p['post_call']['key'] == 'venta'),
+             'por_fuente': personas_closing.partir_por_fuente([p for p in pt['filas'] if p['post_call']['key'] == 'venta'])},
         ],
         'senas': senas_de(ventas),
     }

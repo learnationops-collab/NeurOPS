@@ -1,4 +1,4 @@
-import { CANAL, ESTADO_CARTERA, NO, SENA_ESTADO, diaDe, rotuloDetalleFuente } from './tablasDef';
+import { CANAL, DE_CLOSING, ESTADO_CARTERA, LLAMADA, NO, SENA_ESTADO, diaDe, rotuloDetalleFuente } from './tablasDef';
 
 /**
  * El mapa "dato del dashboard comercial → lista que lo compone".
@@ -49,8 +49,7 @@ const AVISO_POR_COBRAR = 'Este monto atribuye por quién tiene HOY la agenda del
 
 export const DESTINOS_CLOSER = {
     // --- Tiles ---
-    show_up: { tabla: 'agendas', filtro: { asistio: 'Sí' }, de: 'Show up',
-        aviso: AVISO_TASA_NUMERADOR },
+    show_up: { tabla: 'agendas', filtro: { asistio: 'Sí', llamada: DE_CLOSING }, de: 'Show up', chip: 'todas_las' },
     close_rate: { tabla: 'agendas', filtro: { post_call: 'Venta' }, de: 'Close rate',
         aviso: AVISO_TASA_NUMERADOR },
     // El close rate real cuenta cobros: la lista son las ventas nuevas del período. No trae la seña
@@ -60,14 +59,14 @@ export const DESTINOS_CLOSER = {
         aviso: 'La lista son los cobros de venta nueva del período. El origen de cada uno (de qué '
             + 'llamada salió) está en «Ver cobros», dentro del panel Cierre.' },
     cash: { tabla: 'ventas', filtro: {}, de: 'Cash collected' },
+    revenue: { tabla: 'ventas', filtro: { tipo_pago: [...VENTAS_NUEVAS, 'Depósitos'] }, de: 'Revenue',
+        aviso: 'La lista son los cobros que abrieron cada venta o seña del período. El revenue suma el precio acordado, no lo cobrado.' },
     // El ticket ahora se calcula sobre estas mismas ventas nuevas: la lista cierra con él.
     ticket: { tabla: 'ventas', filtro: { tipo_pago: VENTAS_NUEVAS }, de: 'Ticket promedio' },
 
     // --- Panel Cierre: las tres tasas comparten numerador (las agendas que cerraron) ---
-    presentacion_rate: { tabla: 'agendas', filtro: { presento: 'Sí' }, de: 'Presentación',
-        aviso: AVISO_TASA_NUMERADOR },
-    close_llamada: { tabla: 'agendas', filtro: { post_call: 'Venta' }, de: 'Cierre por llamada',
-        aviso: AVISO_TASA_NUMERADOR },
+    presentacion_rate: { tabla: 'agendas', filtro: { presento: 'Sí', llamada: DE_CLOSING }, de: 'Presentación', unidad: 'leads', chip: 'todas_las' },
+    close_llamada: { tabla: 'agendas', filtro: { post_call: 'Venta', llamada: DE_CLOSING }, de: 'Ventas', unidad: 'leads', chip: 'todas_las' },
     close_presentacion: { tabla: 'agendas', filtro: { post_call: 'Venta' },
         de: 'Cierre por presentación',
         aviso: 'El numerador son TODAS las ventas del período, no solo las que además tienen la '
@@ -76,8 +75,7 @@ export const DESTINOS_CLOSER = {
     // La fila "Señas" de la matriz de cierres: SOLO las agendas que terminaron en una seña sin
     // completar ("Seña" es un post call propio, ver `post_call_de`). Hasta el 09/10/2026 era "con
     // señas" y sumaba también las ventas; el usuario pidió que ahí solo se vean las señas.
-    senas_llamada: { tabla: 'agendas', filtro: { post_call: 'Seña' }, de: 'Señas por llamada',
-        aviso: AVISO_TASA_NUMERADOR },
+    senas_llamada: { tabla: 'agendas', filtro: { post_call: 'Seña', llamada: DE_CLOSING }, de: 'Señas', unidad: 'leads', chip: 'todas_las' },
     senas_presentacion: { tabla: 'agendas', filtro: { post_call: 'Seña' },
         de: 'Señas por presentación',
         aviso: 'El numerador son TODAS las señas del período, no solo las que además tienen la '
@@ -85,7 +83,7 @@ export const DESTINOS_CLOSER = {
     // «No cerradas» del panel Cierre: asistieron y no terminaron en venta ni en seña. La faceta
     // `cerro` lee la marca `no_cerrada` de cada fila, la misma con la que se cuenta el número: la
     // lista cierra exacto con él.
-    no_cerradas: { tabla: 'agendas', filtro: { cerro: NO }, de: 'No cerradas' },
+    no_cerradas: { tabla: 'agendas', filtro: { cerro: NO, llamada: DE_CLOSING }, de: 'No cerradas', unidad: 'leads', chip: 'todas_las' },
 
     // --- Panel Cash ---
     cash_collected: { tabla: 'ventas', filtro: {}, de: 'Cash collected' },
@@ -200,7 +198,7 @@ export const PASOS_CLOSER = {
     Personas: {
         ayuda: 'Personas con una llamada agendada en el período: cada lead una vez aunque tenga 1ª, 2ª y seguimiento.',
         // «Todas»: el embudo cuenta también las descartadas, y la lista por defecto («Vigentes») las deja afuera.
-        destino: { tabla: 'agendas', filtro: {}, chip: 'todas_las', de: 'Embudo · Agendas' },
+        destino: { tabla: 'agendas', filtro: { llamada: DE_CLOSING }, chip: 'todas_las', unidad: 'leads', de: 'Embudo · Personas' },
         destinoDescartadas: { tabla: 'agendas', filtro: {}, chip: 'descartadas', de: 'Embudo · Agendas descartadas' },
     },
     // Sin «Confirmadas»: el usuario la sacó del embudo (09/10/2026). La confirmación se sigue
@@ -208,16 +206,16 @@ export const PASOS_CLOSER = {
     'Se presentaron': {
         ayuda: 'Personas que se presentaron a alguna de sus llamadas. El % es el show up de la 1ª llamada, el de la '
             + 'tarjeta de arriba.',
-        destino: { tabla: 'agendas', filtro: { asistio: 'Sí' }, de: 'Embudo · Asistieron' },
+        destino: { tabla: 'agendas', filtro: { asistio: 'Sí', llamada: DE_CLOSING }, chip: 'todas_las', unidad: 'leads', de: 'Embudo · Se presentaron' },
     },
     Presentación: {
         ayuda: 'Personas a las que se les presentó la oferta en alguna llamada.',
-        destino: { tabla: 'agendas', filtro: { presento: 'Sí' }, de: 'Embudo · Presentaciones' },
+        destino: { tabla: 'agendas', filtro: { presento: 'Sí', llamada: DE_CLOSING }, chip: 'todas_las', unidad: 'leads', de: 'Embudo · Presentación' },
     },
     Ventas: {
         ayuda: 'Personas que compraron: pago completo o split pay. Una seña no es un cierre. El % es sobre '
             + 'las personas con presentación; el close rate real de la tarjeta de arriba es por cobro.',
-        destino: { tabla: 'agendas', filtro: { post_call: 'Venta' }, de: 'Embudo · Ventas' },
+        destino: { tabla: 'agendas', filtro: { post_call: 'Venta', llamada: DE_CLOSING }, chip: 'todas_las', unidad: 'leads', de: 'Embudo · Ventas' },
     },
 };
 
@@ -229,6 +227,39 @@ export const PASOS_CLOSER = {
 export const destinoDeCanal = (destino, canal) => (destino
     ? { ...destino, filtro: { ...destino.filtro, canal: CANAL[canal] }, de: `${destino.de} · ${CANAL[canal]}` }
     : undefined);
+
+/** El mismo destino cortado por la fuente del lead (Setting · Workshop · Otras, ADR-W430). */
+export const destinoDeFuente = (destino, fuente) => (destino
+    ? { ...destino, filtro: { ...destino.filtro, fuente_tipo: fuente }, de: `${destino.de} · ${fuente}` }
+    : undefined);
+
+/** Un grupo de «Destino de las agendas»: sus estados, en la 1ª, la 2ª o todas las llamadas. */
+export const destinoDeEstados = (estados, rotulo, llamada = null) => ({
+    tabla: 'agendas', chip: 'todas_las',
+    filtro: { estado: estados, ...(LLAMADA[llamada] ? { llamada: LLAMADA[llamada] } : {}) },
+    de: `${rotulo}${LLAMADA[llamada] ? ` · ${LLAMADA[llamada]}` : ''}`,
+});
+
+/** Las llamadas con show up de una llamada (1ª, 2ª o Momentum): la fila «Llamada» del panel Cierre. */
+export const destinoAsistieronLlamada = (llamada, rotulo) => ({
+    tabla: 'agendas', chip: 'todas_las', filtro: { asistio: 'Sí', llamada: LLAMADA[llamada] }, de: `Se presentaron · ${rotulo}`,
+});
+
+/** Una celda de Segmentos: el segmento, la cifra (agendas · asistieron · ventas) y, si hay, su grupo del corte. */
+const FACETA_DE_CORTE = { closer: 'closer', triage: 'closer', setter: 'setter', fuente: 'fuente_tipo', origen: 'origen_tipo' };
+const FILTRO_DE_CIFRA = { agendas: {}, asistieron: { asistio: 'Sí' }, ventas: { post_call: 'Venta' } };
+export const destinoDeSegmento = (cifra, segmento, corte = null, grupo = null) => ({
+    tabla: 'agendas', chip: 'todas_las',
+    filtro: { ...FILTRO_DE_CIFRA[cifra], segmento: segmento === 'sin' ? 'Sin segmento' : segmento,
+        ...(corte && grupo && FACETA_DE_CORTE[corte] ? { [FACETA_DE_CORTE[corte]]: grupo } : {}) },
+    de: `Segmento ${segmento === 'sin' ? 'sin asignar' : segmento}${grupo ? ` · ${grupo}` : ''}`,
+});
+
+/** Las personas que se presentaron de un canal: la fila «Origen» del panel Cierre (por persona, sin Momentum). */
+export const destinoPresentaronCanal = (canal) => ({
+    tabla: 'agendas', chip: 'todas_las', unidad: 'leads',
+    filtro: { asistio: 'Sí', llamada: DE_CLOSING, canal: CANAL[canal] }, de: `Se presentaron · ${CANAL[canal]}`,
+});
 
 /** Las llamadas con show up de un canal (`null` = todas): lo que el close rate real tiene por base. */
 export const destinoAsistieronCanal = (canal) => ({

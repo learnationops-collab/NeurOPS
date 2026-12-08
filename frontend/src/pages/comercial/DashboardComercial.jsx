@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Ghost, Inbox, Search, Target, Users, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -577,6 +578,12 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
      */
     const irADetalle = embebido && !onIrASeccion ? null : irA;
 
+    // El espacio del closer ofrece su barra de arriba (`#ws-barra`): ahí va la de Analizar, como la de Revisar (ADR-W430).
+    const [arriba, setArriba] = useState(null);
+    useEffect(() => { setArriba(embebido && seccionFija === 'analizar' ? document.getElementById('ws-barra') : null); }, [embebido, seccionFija]);
+    const enBarra = (nodo) => (arriba
+        ? createPortal(<div className="dc-shell dc-shell--embebido rev-arriba an-arriba">{nodo}</div>, arriba) : nodo);
+
     /**
      * Ir a la lista de UNA persona, opcionalmente con el corte de una métrica.
      *
@@ -859,6 +866,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                 </header>
                 )}
 
+                {enBarra(
                 <div className="barra">
                     {tabsVisibles.length > 0 && !sinPermiso && !vistaTriage && (
                         <Segmented opciones={tabsVisibles} valor={tab} onChange={setTab}
@@ -898,6 +906,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         )}
                     </div>
                 </div>
+                )}
 
                 {/* `.vista` es lo que separa las filas de paneles: sin el, cada seccion
                     renderiza sus filas como hermanas sueltas y quedan pegadas (medido: 0px
@@ -947,7 +956,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (
                         <SegmentosPanel filtros={filtrosPaneles} filtrado={!!idsResumen} rol={rol} elegidos={compartir ? segCompartido : elegidosSeg}
-                            onElegir={elegirSeg} />
+                            onElegir={elegirSeg} irA={irADetalle} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (
                         <PanelPaises filtros={filtrosPaneles} rol={rol} elegidos={compartir ? paisCompartido : elegidosPais}

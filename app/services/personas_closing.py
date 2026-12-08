@@ -35,6 +35,8 @@ def personas(filas):
         post = 'venta' if venta else 'sena' if sena else (g[-1]['post_call']['key'])
         salida.append({
             'clave': clave, 'agendas': len(g), 'canal': g[0].get('canal') or 'directa',
+            # La fuente de su primera agenda (ADR-W430): el embudo se mira también por fuente.
+            'fuente': g[0].get('fuente_tipo'),
             'asistio': asistio,
             'presento': any(f['asistio'] and f['presento'] for f in g),
             'post_call': {'key': post},
@@ -62,3 +64,12 @@ def totales(filas):
         'no_cerradas': sum(1 for p in ps if p['no_cerrada']),
         'descartadas': sum(1 for p in ps if p['descartada']),
     }
+
+
+def partir_por_fuente(filas):
+    """`{fuente: n}` de esas personas. Suman `len(filas)`; sin la marca de fuente, vacío."""
+    cuenta = {}
+    for p in filas:
+        if p.get('fuente'):
+            cuenta[p['fuente']] = cuenta.get(p['fuente'], 0) + 1
+    return cuenta

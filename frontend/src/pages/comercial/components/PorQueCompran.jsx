@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronsDown } from 'lucide-react';
 import { Modal, ModalHeader } from '../../../components/standard';
 import { useDatosCacheados } from '../../../services/cacheDeVistas';
 import { getPorQueCompran } from '../comercialApi';
@@ -29,72 +30,81 @@ const Textos = ({ cat, onCerrar }) => (
 
 // Decía que decide solo y en la llamada no estuvo el decisor: qué fue, según el closer (04/12/2026).
 const SUB_DECISOR = 'El formulario decía que decide solo; en la llamada no estuvo el decisor';
-const DecisorContra = ({ decisor, onAbrir }) => (
-    <>
-        <div className="pq-obj-cab pq-obj-cab--sep">
-            <h4>Decía que decide solo</h4>
-            <small>{decisor.total} de {decisor.asistieron} llamadas con show up: en la llamada no estuvo el decisor</small>
-        </div>
-        {decisor.tipos.length ? decisor.tipos.map(t => (
-            <button key={t.clave} type="button" className="pq-fila" onClick={() => onAbrir({ ...t, subtitulo: SUB_DECISOR })}
-                title="Ver lo que escribió el closer">
-                <span className="pq-rot">{t.label}</span>
-                <span className="pq-riel pq-riel--decisor"><i style={{ width: `${t.pct}%` }} /></span>
-                <b className="num">{pctTexto(t.pct)}</b>
-                <small className="num">{t.n}</small>
-            </button>
-        )) : <Vacio texto="Ningún reporte del período lo marcó todavía." />}
-    </>
+
+/** Una barra que abre lo que escribió el closer. */
+const Barra = ({ c, ancho, color, onAbrir }) => (
+    <button type="button" className="tc-barra tc-ir" style={{ '--c': color }} onClick={() => onAbrir(c)}
+        aria-label={`${c.label}: ${pctTexto(c.pct)}, ${c.n}. Ver lo que escribió el closer`}>
+        <span className="tc-barra-nom">{c.label}</span>
+        <span className="tc-pista" aria-hidden="true"><i style={{ width: `${ancho}%` }} /></span>
+        <b>{pctTexto(c.pct)}</b>
+        <small>{c.n}</small>
+    </button>
 );
 
-const PorQueCompran = ({ filtros, onVerSegmentos }) => {
+const Caso = ({ c, color, texto }) => (
+    <div className="tc-pq-caso" style={{ '--c': color }}>
+        <b>{pctTexto(c.pct)}</b>
+        <span>{texto}</span>
+        <small>{c.compraron} de {c.n}</small>
+    </div>
+);
+
+const PorQueCompran = ({ filtros, onVerSegmentos, className }) => {
     const [abierta, setAbierta] = useState(null);
     const { datos, error } = useDatosCacheados(`comercial:por-que:${JSON.stringify(filtros)}`,
         (signal) => getPorQueCompran(filtros, { signal }));
     const mejor = celda(datos?.cruce, 'solo', 'puede');
     const peor = celda(datos?.cruce, 'apoyo', 'no_puede');
     const obj = datos?.objeciones;
+    const dec = datos?.decisor;
     const max = Math.max(1, ...(obj?.categorias || []).map(c => c.pct));
     return (
-        <Panel id="p-por-que" cab={
+        <Panel id="p-por-que" className={className} cab={
             <PanelCab titulo="Por qué compran y por qué no"
-                ayuda={'Arriba: cuánto compran según quién decide y si puede invertir (formulario de agenda y ventas '
-                    + 'reales desde junio). Abajo: las objeciones que escribió el closer en las llamadas del período que '
-                    + 'no cerraron, agrupadas por palabras clave. Una objeción puede caer en más de un grupo.'} />
+                ayuda={'Izquierda: cuánto compran según quién decide y si puede invertir (formulario de agenda y ventas reales '
+                    + 'desde junio); poder invertir es lo que más separa, después quién decide. Derecha: las objeciones que escribió '
+                    + 'el closer en las llamadas que no cerraron, por palabras clave; una puede caer en más de un grupo. '
+                    + 'Tocá una barra para leerlas.'} />
         }>
-            {error && !datos ? <Vacio texto="No se pudo cargar el panel." /> : !datos ? <Vacio texto="Cargando…" /> : (
-                <div className="pq">
+            {error && !datos ? <Vacio texto="No se pudo cargar. Recargá la página." /> : !datos ? <Vacio texto="Cargando…" /> : (
+                <div className="tc-pq">
                     {mejor && peor && (
-                        <div className="pq-clave">
-                            <div className="pq-vs">
-                                <b className="num" style={{ color: 'var(--success)' }}>{pctTexto(mejor.pct)}</b>
-                                <span>deciden solos y pueden invertir <small className="num">({mejor.compraron} de {mejor.n})</small></span>
-                                <em>contra</em>
-                                <b className="num" style={{ color: 'var(--error)' }}>{pctTexto(peor.pct)}</b>
-                                <span>con apoyo y sin poder invertir <small className="num">({peor.compraron} de {peor.n})</small></span>
+                        <div className="tc-pq-vs">
+                            <span className="tc-rot">Compran</span>
+                            <Caso c={mejor} color="var(--success)" texto="deciden solos y pueden invertir" />
+                            <Caso c={peor} color="var(--error)" texto="con apoyo y sin poder invertir" />
+                            <div className="tc-pq-pie">
+                                <span className="tc-chip" title="Close rate promedio de todas las respuestas">Promedio {pctTexto(datos.promedio)}</span>
+                                {onVerSegmentos && (
+                                    <button type="button" className="tc-chip tc-ir" onClick={onVerSegmentos} title="Ver el detalle por respuesta en Segmentos">
+                                        Por respuesta <ChevronsDown size={12} aria-hidden="true" />
+                                    </button>
+                                )}
                             </div>
-                            <p>
-                                <b>Poder invertir es lo que más separa a los que compran, y después quién decide.</b> Promedio:
-                                {' '}{pctTexto(datos.promedio)}.{' '}
-                                {onVerSegmentos && <button type="button" className="pq-link" onClick={onVerSegmentos}>Ver por respuesta en Segmentos →</button>}
-                            </p>
                         </div>
                     )}
-                    <div className="pq-obj">
-                        <div className="pq-obj-cab">
-                            <h4>Por qué no cerraron</h4>
-                            <small>{obj.con_texto} de {obj.total} llamadas que no cerraron tienen la objeción escrita</small>
+                    <div className="tc-pq-obj">
+                        <div className="tc-pq-cab">
+                            <span className="tc-rot">No cerraron</span>
+                            <small className="tc-mut" style={{ fontSize: 11 }} title="Llamadas que no cerraron con la objeción escrita">
+                                {obj.con_texto} de {obj.total} con objeción
+                            </small>
                         </div>
-                        {obj.categorias.length ? obj.categorias.map(c => (
-                            <button key={c.clave} type="button" className="pq-fila" onClick={() => setAbierta(c)} title="Ver lo que escribió el closer">
-                                <span className="pq-rot">{c.label}</span>
-                                <span className="pq-riel"><i style={{ width: `${(c.pct / max) * 100}%` }} /></span>
-                                <b className="num">{pctTexto(c.pct)}</b>
-                                <small className="num">{c.n}</small>
-                            </button>
-                        )) : <Vacio texto="Ninguna llamada del período que no cerró tiene la objeción escrita." />}
-                        {datos.decisor && <DecisorContra decisor={datos.decisor} onAbrir={setAbierta} />}
-                        <p className="pq-falta">Lo que casi frenó a los que sí compraron (para comparar si se resolvió) llega con el formulario de ingreso de la Academia.</p>
+                        {obj.categorias.length
+                            ? obj.categorias.map(c => <Barra key={c.clave} c={c} ancho={(c.pct / max) * 100} color="var(--error)" onAbrir={setAbierta} />)
+                            : <Vacio texto="Sin objeciones escritas en el período." />}
+                        {dec && (
+                            <>
+                                <div className="tc-pq-cab" style={{ marginTop: 10 }}>
+                                    <span className="tc-rot" title={SUB_DECISOR}>Faltó el decisor</span>
+                                    <small className="tc-mut" style={{ fontSize: 11 }} title={SUB_DECISOR}>{dec.total} de {dec.asistieron} con show up</small>
+                                </div>
+                                {dec.tipos.map(t => (
+                                    <Barra key={t.clave} c={t} ancho={t.pct} color="var(--warning)" onAbrir={(x) => setAbierta({ ...x, subtitulo: SUB_DECISOR })} />
+                                ))}
+                            </>
+                        )}
                     </div>
                 </div>
             )}

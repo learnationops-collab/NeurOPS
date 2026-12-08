@@ -39,6 +39,7 @@ import './drill.css';
  */
 export const cargaDe = (destino) => ({
     ...destino.filtro, __de: destino.de, __aviso: destino.aviso || null, __chip: destino.chip || null,
+    __unidad: destino.unidad || null,
 });
 
 /**

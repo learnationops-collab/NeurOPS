@@ -1,0 +1,234 @@
+/* Tablero del closer, compacto (ADR-W430): una grilla de 12 columnas, paneles más bajos, filas alineadas y
+   menos texto. Todo cuelga de `.tc` (el tablero de closers); el de setters no cambia. Va después de
+   `dashboardPulido.css` y usa los tokens de `comercial.css`. */
+
+/* ---------- Grilla ---------- */
+.dc-shell .tc { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.dc-shell .tc > * { grid-column: 1 / -1; min-width: 0; }
+.dc-shell .tc > .tc-c5 { grid-column: span 5; }
+.dc-shell .tc > .tc-c6 { grid-column: span 6; }
+.dc-shell .tc > .tc-c7 { grid-column: span 7; }
+.dc-shell .tc > div.tc-c6 { display: grid; }
+.dc-shell .tc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) {
+    .dc-shell .tc > .tc-c5, .dc-shell .tc > .tc-c6, .dc-shell .tc > .tc-c7 { grid-column: 1 / -1; }
+    .dc-shell .tc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .dc-shell .tc-kpis { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Paneles y tiles: un punto más bajos ---------- */
+@keyframes tcSube { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.dc-shell .vista .tc > *, .dc-shell .vista .tc-kpis > * { animation: tcSube .32s both cubic-bezier(.2, .8, .2, 1); }
+.dc-shell .vista .tc > :nth-child(n+2) { animation-delay: 60ms; }
+.dc-shell .vista .tc > :nth-child(n+4) { animation-delay: 120ms; }
+.dc-shell .vista .tc .panel { padding: 22px 24px; border-radius: 24px; display: flex; flex-direction: column; }
+.dc-shell .vista .tc .panel-cab { margin-bottom: 16px; align-items: center; min-height: 32px; }
+.dc-shell .vista .tc .panel-cab .t-h3 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.dc-shell .vista .tc .kpi { padding: 18px 20px; gap: 8px; border-radius: 24px; }
+.dc-shell .vista .tc .kpi-cifra { gap: 7px; }
+.dc-shell .vista .tc .kpi-n { font-size: clamp(26px, 2.2vw, 32px); }
+.dc-shell .vista .tc .kpi-acciones { padding-top: 6px; }
+.dc-shell .tc .tab--sm { height: 28px; padding: 0 12px; font-size: 12px; font-weight: 700; }
+.dc-shell .tc .tabs { padding: 3px; }
+.dc-shell .tc .panel-cab { flex-wrap: wrap; row-gap: 10px; }
+.dc-shell .tc .panel-cab .tabs, .dc-shell.an-arriba .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.dc-shell .tc .panel-cab .tab, .dc-shell.an-arriba .tab { flex: none; }
+.dc-shell .tc-ci-kpi .tc-rot { white-space: nowrap; }
+.dc-shell .tc-cuenta { font-size: 11px; font-weight: 700; opacity: .65; font-variant-numeric: tabular-nums; margin-left: 2px; }
+
+/* Rótulo chico de un bloque dentro de un panel (sin mayúsculas espaciadas). */
+.dc-shell .tc-rot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .tc-mut { color: var(--text-muted); font-weight: 600; }
+.dc-shell .tc-chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+    color: var(--c, var(--text-muted)); background: color-mix(in srgb, var(--c, var(--text-on-surface)) 14%, transparent); }
+.dc-shell .tc-chip--up { --c: var(--success); }
+.dc-shell .tc-chip--dn { --c: var(--error); }
+.dc-shell .tc-pista { display: block; height: 6px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
+.dc-shell .tc-pista > i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--info));
+    transform-origin: left; animation: tcCrece .7s .15s both cubic-bezier(.2, .8, .2, 1); }
+@keyframes tcCrece { from { transform: scaleX(0); } to { transform: none; } }
+.dc-shell .tc button { font-family: inherit; color: inherit; }
+.dc-shell .tc button.tc-chip { border: 0; cursor: pointer; }
+.dc-shell .tc-ir { cursor: pointer; border-radius: 10px; transition: background .15s; }
+.dc-shell .tc-ir:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .tc-ir:focus-visible, .dc-shell .tc button:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+
+/* ---------- Destino de las agendas ---------- */
+.dc-shell .tc-dest { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: center; flex: 1; }
+.dc-shell .tc-dona { position: relative; width: 148px; aspect-ratio: 1; }
+.dc-shell .tc-dona svg { width: 100%; height: 100%; display: block; }
+.dc-shell .tc-dona circle.tc-seg { transition: opacity .15s, stroke-width .15s; animation: tcBarre .8s both cubic-bezier(.2, .8, .2, 1); }
+.dc-shell .tc-dona circle.tc-seg[role="button"] { cursor: pointer; }
+.dc-shell .tc-dona circle.tc-seg[data-apagado] { opacity: .28; }
+.dc-shell .tc-dona circle.tc-seg:focus-visible { outline: 0; stroke-width: 22; }
+@keyframes tcBarre { from { stroke-dasharray: 0 100; } }
+.dc-shell .tc-dona-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1px; pointer-events: none; }
+.dc-shell .tc-dona-centro b { font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-dona-centro small { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-filas { display: grid; gap: 2px; min-width: 0; }
+.dc-shell .tc-fila { display: grid; grid-template-columns: 8px minmax(84px, 1fr) minmax(40px, 1.2fr) 28px 52px; align-items: center; gap: 10px;
+    width: 100%; padding: 7px 8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-fila > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.dc-shell .tc-fila-nom { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-shell .tc-fila-n { font-size: 13px; font-weight: 700; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-fila-p { font-size: 14px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-fila[data-cero] { opacity: .5; }
+.dc-shell .tc-fuera { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--border-subtle); }
+.dc-shell .tc-fuera-celda { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 0;
+    font-size: 12px; font-weight: 600; color: var(--text-muted); background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .tc-fuera-celda b { font-weight: 800; color: var(--text-on-surface); font-variant-numeric: tabular-nums; }
+.dc-shell button.tc-fuera-celda { cursor: pointer; }
+.dc-shell button.tc-fuera-celda:hover { background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
+.dc-shell .tc-fuera-total { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+    .dc-shell .tc-dest { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .dc-shell .tc-filas { width: 100%; }
+}
+
+/* ---------- Embudo ---------- */
+.dc-shell .tc-emb { display: grid; gap: 3px; flex: 1; align-content: center; }
+.dc-shell .tc-emb-paso { display: grid; grid-template-columns: 132px minmax(0, 1fr) 84px; align-items: center; gap: 16px; }
+.dc-shell .tc-emb-id { display: grid; gap: 1px; min-width: 0; }
+.dc-shell .tc-emb-nom { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.dc-shell .tc-emb-n { font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-emb-banda { display: block; width: 100%; height: 46px; padding: 0; border: 0; background: none; }
+.dc-shell .tc-emb-banda > i { display: block; width: 100%; height: 100%; background: var(--c);
+    clip-path: polygon(var(--a) 0, calc(100% - var(--a)) 0, calc(100% - var(--b)) 100%, var(--b) 100%);
+    transition: clip-path .5s cubic-bezier(.2, .8, .2, 1), filter .15s; animation: tcBanda .5s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i) * 70ms); }
+.dc-shell .tc-emb-paso:first-child .tc-emb-banda > i { border-radius: 10px 10px 0 0; }
+.dc-shell .tc-emb-paso:last-child .tc-emb-banda > i { border-radius: 0 0 10px 10px; }
+.dc-shell button.tc-emb-banda { cursor: pointer; }
+.dc-shell button.tc-emb-banda:hover > i { filter: brightness(1.18); }
+.dc-shell button.tc-emb-banda:focus-visible { outline: 0; }
+.dc-shell button.tc-emb-banda:focus-visible > i { filter: brightness(1.3); }
+@keyframes tcBanda { from { opacity: 0; transform: scaleX(.7); } to { opacity: 1; transform: none; } }
+.dc-shell .tc-emb-tasa { display: grid; justify-items: end; gap: 3px; }
+.dc-shell .tc-emb-tasa b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-emb-tasa[data-cuello] b { color: var(--error); }
+.dc-shell .tc-emb-vacio { font-size: 12px; color: var(--text-muted); }
+@media (max-width: 560px) {
+    .dc-shell .tc-emb-paso { grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 10px; }
+    .dc-shell .tc-emb-banda { height: 38px; }
+}
+
+/* ---------- Cierre ---------- */
+.dc-shell .tc-ci { --ci-v: var(--info); --ci-s: var(--brand-secondary); --ci-nc: var(--idle); display: grid; gap: 16px; flex: 1; align-content: start; }
+.dc-shell .tc-ci-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dc-shell .tc-ci-kpi { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 10px 12px; border: 0; text-align: left;
+    border-radius: 14px; background: color-mix(in srgb, var(--c) 10%, transparent); }
+.dc-shell button.tc-ci-kpi { cursor: pointer; transition: background .15s; }
+.dc-shell button.tc-ci-kpi:hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.dc-shell button.tc-ci-kpi:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+.dc-shell .tc-ci-kpi > span { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }
+.dc-shell .tc-ci-kpi b { font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--c); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-oferta { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; align-items: center; gap: 12px; }
+.dc-shell .tc-ci-oferta b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .tc-ci-anillos { display: grid; grid-template-columns: repeat(3, 108px); gap: 8px; align-items: start; }
+.dc-shell .tc-ci-anillo { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.dc-shell .tc-ci-anillo-caja { position: relative; width: 84px; height: 84px; }
+.dc-shell .tc-ci-anillo-caja svg { width: 100%; height: 100%; display: block; }
+.dc-shell .tc-ci-arco { animation: tcArco .9s both cubic-bezier(.2, .8, .2, 1); }
+@keyframes tcArco { from { stroke-dashoffset: var(--largo); } }
+.dc-shell .tc-ci-anillo-c { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; line-height: 1.1; }
+.dc-shell .tc-ci-anillo-c b { font-size: 15px; font-weight: 900; color: var(--ci-v); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-anillo-c small { font-size: 11px; font-weight: 800; color: var(--ci-s); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-anillo-l { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.dc-shell .tc-ci-anillo-f { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-grupos { display: grid; gap: 12px; min-width: 0; }
+.dc-shell .tc-ci-grupo { display: grid; gap: 4px; }
+.dc-shell .tc-ci-linea { display: grid; grid-template-columns: 168px minmax(32px, 1fr) minmax(128px, auto); align-items: center; gap: 10px;
+    width: 100%; padding: 5px 8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-ci-linea-nom { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.dc-shell .tc-ci-linea-nom small { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-ci-linea-p { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-shell .tc-ci-doble { position: relative; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
+.dc-shell .tc-ci-doble > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transform-origin: left; animation: tcCrece .7s .2s both cubic-bezier(.2, .8, .2, 1); }
+.dc-shell .tc-ci-ley { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .tc-ci-ley i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.dc-shell .tc-icono { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-subtle);
+    background: none; color: var(--text-muted); cursor: pointer; }
+.dc-shell .tc-icono:hover { color: var(--text-on-surface); background: var(--bg-element); }
+.dc-shell .tc-icono:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+.dc-shell .tc-aviso { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.dc-shell .tc-aviso button { margin-left: auto; border: 0; background: none; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 720px) {
+    .dc-shell .tc-ci-cuerpo { grid-template-columns: minmax(0, 1fr); }
+    .dc-shell .tc-ci-linea { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+    .dc-shell .tc-ci-doble { grid-column: 1 / -1; order: 3; }
+    .dc-shell .tc-ci-kpi { padding: 10px; }
+    .dc-shell .tc-ci-anillos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Cash ---------- */
+.dc-shell .tc-cash { display: grid; gap: 16px; flex: 1; grid-template-rows: auto minmax(64px, 1fr) auto; }
+.dc-shell .tc-cash-hero { display: grid; gap: 4px; justify-items: start; padding: 4px 8px; margin: -4px -8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-cash-n { font-size: clamp(30px, 2.8vw, 38px); line-height: 1; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-cash-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-dias { display: flex; align-items: flex-end; gap: 3px; height: 100%; min-height: 72px; }
+.dc-shell .tc-dias > i { flex: 1 1 0; min-width: 2px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--brand-secondary) 55%, transparent);
+    transform-origin: bottom; animation: tcSubeBarra .6s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i) * 18ms); }
+.dc-shell .tc-dias > i[data-pico] { background: var(--brand-secondary); }
+.dc-shell .tc-dias > i[data-cero] { background: color-mix(in srgb, var(--text-on-surface) 12%, transparent); }
+.dc-shell .tc-dias > i:hover { filter: brightness(1.3); }
+@keyframes tcSubeBarra { from { transform: scaleY(0); } }
+.dc-shell .tc-proms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .tc-prom { display: grid; gap: 3px; justify-items: start; padding: 6px 8px; margin: -6px -8px; border: 0; background: none; text-align: left; min-width: 0; }
+.dc-shell .tc-prom-n { font-size: 20px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* ---------- Por qué compran y por qué no ---------- */
+.dc-shell .tc-pq { display: grid; grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); gap: 24px; flex: 1; align-items: start; }
+.dc-shell .tc-pq-vs { display: grid; gap: 12px; }
+.dc-shell .tc-pq-caso { display: grid; gap: 2px; }
+.dc-shell .tc-pq-caso b { font-size: 26px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--c); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-pq-caso span { font-size: 12px; font-weight: 600; line-height: 1.35; }
+.dc-shell .tc-pq-caso small { font-size: 11px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .tc-pq-pie { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .tc-pq-obj { display: grid; gap: 2px; min-width: 0; }
+.dc-shell .tc-pq-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 4px; }
+.dc-shell .tc-pq-cab + .tc-barra ~ .tc-pq-cab { margin-top: 10px; }
+.dc-shell .tc-barra { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(40px, 1.2fr) 48px 24px; align-items: center; gap: 10px;
+    width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-barra-nom { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-shell .tc-barra b { font-size: 13px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-barra small { font-size: 12px; font-weight: 600; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .dc-shell .tc-pq { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Por cobrar ---------- */
+.dc-shell .tc-pc { display: grid; gap: 14px; flex: 1; align-content: start; }
+.dc-shell .tc-pc-total { display: grid; gap: 6px; justify-items: start; padding: 4px 8px; margin: -4px -8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-pc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .tc-pc-barra { display: flex; gap: 2px; height: 14px; border-radius: 999px; overflow: hidden; }
+.dc-shell .tc-pc-barra > button { min-width: 4px; border: 0; padding: 0; background: var(--c); cursor: pointer; transition: flex .7s cubic-bezier(.2, .8, .2, 1), filter .15s; }
+.dc-shell .tc-pc-barra > button:hover { filter: brightness(1.25); }
+.dc-shell .tc-pc-partes { display: grid; gap: 2px; }
+.dc-shell .tc-pc-parte { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 40px; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }
+.dc-shell .tc-pc-parte > i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.dc-shell .tc-pc-parte-nom { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.dc-shell .tc-pc-parte b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dc-shell .tc-pc-parte small { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Segmentos y Por país: mismo ritmo que el resto ---------- */
+.dc-shell .vista > #p-segmentos, .dc-shell .vista > #p-paises { padding: 22px 24px; border-radius: 24px; }
+.dc-shell .vista > #p-segmentos .panel-cab, .dc-shell .vista > #p-paises .panel-cab { margin-bottom: 16px; }
+.dc-shell .vista > #p-segmentos .t-h3, .dc-shell .vista > #p-paises .t-h3 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.dc-shell .vista:has(> .tc) { gap: 16px; }
+
+/* Segmentos: rótulos sin mayúsculas espaciadas y las dos tasas legibles. */
+.dc-shell .sgp-seg-cab, .dc-shell .sgp-rot { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.dc-shell .sgp-seg-tasas i { font-style: normal; font-weight: 600; color: var(--text-muted); margin-right: 4px; }
+
+/* ---------- La barra del tablero, arriba (espacio del closer) ---------- */
+.dc-shell.an-arriba .barra { margin: 0; flex-wrap: nowrap; gap: 10px; }
+.dc-shell.an-arriba .barra-der { flex-wrap: nowrap; margin-left: auto; }
+@media (max-width: 1180px) { .dc-shell.an-arriba .barra, .dc-shell.an-arriba .barra-der { flex-wrap: wrap; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .vista .tc > *, .dc-shell .vista .tc-kpis > *, .dc-shell .tc-pista > i, .dc-shell .tc-dona circle.tc-seg, .dc-shell .tc-emb-banda > i,
+    .dc-shell .tc-ci-arco, .dc-shell .tc-ci-doble > i, .dc-shell .tc-dias > i { animation: none; }
+    .dc-shell .tc-emb-banda > i, .dc-shell .tc-pc-barra > button { transition: none; }
+}

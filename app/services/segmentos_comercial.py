@@ -94,6 +94,16 @@ def _clave_de(corte):
     return lambda f: TODO
 
 
+def marcar_fuente(filas):
+    """Suma `fuente_tipo` (Setting · Workshop · Otras) y `origen_tipo` a cada agenda, con la misma regla de los cortes
+    «Fuente» y «Origen» del panel: así el embudo por fuente y la lista de Revisar cuentan igual (ADR-W430)."""
+    fuente, origen = _clave_de('fuente'), _clave_de('origen')
+    for f in filas:
+        f['fuente_tipo'] = fuente(f)
+        f['origen_tipo'] = origen(f)
+    return filas
+
+
 def _grupo(corte, clave, filas, elegidos):
     por = cortes.separar(filas, lambda f: f['segmento'])
     grupos = [s for s in lectura.ORDEN if not elegidos or s in elegidos]

@@ -179,7 +179,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
             setAgrupacion(null);
             setOrden(null);
             setColumnas('base');
-            setUnidad(token !== null && token !== origen.token ? 'llamadas' : 'leads');
+            // Una cifra contada por persona (el embudo, el cierre) pide la lista por lead (`__unidad`, ADR-W430).
+            setUnidad(token !== null && token !== origen.token ? (filtroInicial.__unidad || 'llamadas') : 'leads');
             // Lo tildado es de una tabla: en otra, o con otro filtro de origen, son otras filas.
             setSeleccion(new Set());
         }

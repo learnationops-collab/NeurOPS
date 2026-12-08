@@ -81,8 +81,11 @@ def marcar(filas):
         if tope:
             antes = por_persona.get(f.get('person_uuid'), set()) | por_cliente.get(f.get('client_id'), set())
             n += sum(1 for m in antes if tope - _VENTANA <= m < tope)
-        f['llamada_n'] = n
-        f['llamada'] = MOMENTUM if f.get('tipo_llamada') == 'momentum' else (PRIMERA if n == 1 else SEGUNDA)
+        f['llamada_n'] = max(n, 2) if f.get('tipo_llamada') == SEGUNDA else n
+        # Segunda por orden O por su marca (ADR-W430): la «2ª llamada» del árbol de Resultado mueve la misma agenda,
+        # así que por orden sola contaba como primera, y el tile Show up (que lee la marca) decía otra cosa.
+        tipo = f.get('tipo_llamada')
+        f['llamada'] = MOMENTUM if tipo == 'momentum' else (PRIMERA if n == 1 and tipo != SEGUNDA else SEGUNDA)
     # Las segundas por orden que no traen la marca de 2ª también dicen si son de presentación o de seguimiento.
     from app.services import segunda_llamada
     segunda_llamada.marcar(filas, es_segunda=lambda f: f['llamada'] == SEGUNDA and not f.get('segunda_de'))

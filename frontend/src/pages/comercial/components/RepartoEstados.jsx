@@ -1,26 +1,15 @@
 import { useState } from 'react';
-import { Humo } from './Shared';
 import { abrir } from '../../../components/dashboard/MetricaClicable';
-import { Pct } from '../../../components/dashboard/MatrizCierres';
-import './reparto-estados.css';
+import { destinoDeEstados } from './destinos';
 
 /**
- * El destino de las agendas del período, en las dos vistas del panel (ADR-W144, 16/11/2026).
+ * El destino de las agendas del período (ADR-W144; compacto y sin la vista Tabla desde ADR-W430): la dona y las
+ * filas reparten el 100% entre los destinos que cuentan en el show up (se presentó, no show, canceló, reprogramó
+ * y sin reportar), la MISMA base del tile Show up. Lo que no cuenta (aún no ocurre, descalificadas, descartadas,
+ * lo que cortó el formulario) va en la tira de abajo.
  *
- *   · Gráfico: la dona y las filas reparten el 100% entre los cuatro destinos (se presentó, no show,
- *     canceló, reprogramó) más «Sin reportar», que es la MISMA base de la tarjeta Show up. Al medio,
- *     el show up con su cuenta. Lo que no tiene destino (aún no ocurre, descalificadas, descartadas) va
- *     debajo, en la tira «No cuentan en el show up». Detrás, el humo del tablero (`Humo`).
- *   · Tabla: una fila por estado, con la barra escalada al estado más grande y el % sobre todas.
- *
- * Qué estado va en qué grupo lo decide el backend (`GRUPO_DE_ESTADO` en `comercial_analitica.py`):
- * cada estado llega con su `grupo` y acá solo se suma.
- *
- * Cada cifra abre su lista con `onVer(clave, rótulo)` (las agendas que la suman, ni una más). Sin
- * `onVer` lleva a Revisar por la etiqueta del estado, como antes.
- *
- * Los colores salen del `tone` de cada estado (`var(--tone)`). Los pesos van en `<b>` / `<small>`,
- * como en `MatrizCierres`: son las etiquetas que el CSS global no fuerza a 400.
+ * Qué estado va en qué grupo lo decide el backend (`GRUPO_DE_ESTADO` en `comercial_analitica.py`). Cada cifra abre
+ * su lista en Revisar por la etiqueta de sus estados y su llamada. Los colores salen del `tone` de cada estado.
  */
 
 // `base`: cuenta en el show up. `fijo`: se dibuja también en cero, para que lo que se viene a mirar
@@ -102,202 +91,136 @@ export const showUpDe = (grupos) => {
 const pct1 = (x) => x.toFixed(1);
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-/** Lo que abre una cifra: su lista (`onVer`) o, sin ella, Revisar con la etiqueta de sus estados. */
-const irDe = ({ onVer, irA }, clave, label, filtros) => (onVer
-    ? () => onVer(clave, label)
-    : abrir(irA, { tabla: 'agendas', filtro: { estado: filtros.length === 1 ? filtros[0] : filtros }, de: `Estados: ${label}` }));
+/** Lo que abre una cifra: la lista de Revisar (Mi cartera) con sus estados y su llamada (ADR-W430). */
+const irDe = ({ irA, llamada }, label, filtros) => abrir(irA, destinoDeEstados(filtros, label, llamada));
 
-/* --- Gráfico ------------------------------------------------------------------------------- */
-
-// Geometría de la dona, en px del viewBox: 168 de diámetro como en el diseño, con 4 de margen
-// para que el arco que se resalta (más grueso) no quede cortado por el borde del SVG.
-const LADO = 176;
+// La dona en un viewBox de 100 de vuelta (`pathLength`): cada arco es su % y arranca donde termina el anterior.
+const LADO = 148;
 const C = LADO / 2;
-const GRUESO = 22;
-const R = 84 - GRUESO / 2;
-// La rendija entre arcos, en % de la vuelta. A un arco muy chico se le come a lo sumo el 40%, así
-// un estado con una sola agenda sigue viéndose.
-const RENDIJA = 0.7;
+const GRUESO = 18;
+const R = C - GRUESO / 2 - 2;
+// La rendija entre arcos, en % de la vuelta; a un arco muy chico se le come a lo sumo el 40%.
+const RENDIJA = 0.9;
 
 const Dona = ({ estados, base, presentes, showUp, activo, ver }) => {
-    // Dónde arranca cada arco: la suma de los anteriores, en % de la vuelta.
-    const arranques = estados.map((_, i) => estados
-        .slice(0, i).reduce((a, e) => a + (e.n / base) * 100, 0));
+    const arranques = estados.map((_, i) => estados.slice(0, i).reduce((a, e) => a + (e.n / base) * 100, 0));
     const pcts = repartir(estados.map(e => e.n));
     const resumen = estados.map((e, i) => `${e.label} ${e.n} (${pct1(pcts[i])}%)`).join(', ');
-    const clicable = Boolean(ver.onVer || ver.irA);
+    const clicable = Boolean(ver.irA);
     return (
-        <div className="est-dona" role={clicable ? 'group' : 'img'}
+        <div className="tc-dona" role={clicable ? 'group' : 'img'}
             aria-label={`${plural(base, 'agenda', 'agendas')} con destino${resumen ? `: ${resumen}` : ''}`}>
-            <svg className="est-dona-svg" viewBox={`0 0 ${LADO} ${LADO}`}
-                aria-hidden={clicable ? undefined : 'true'}>
+            <svg viewBox={`0 0 ${LADO} ${LADO}`} aria-hidden={clicable ? undefined : 'true'}>
+                <circle cx={C} cy={C} r={R} fill="none" stroke="var(--hueco)" strokeWidth={GRUESO} />
                 {estados.map((e, i) => {
                     const p = (e.n / base) * 100;
                     const largo = Math.max(p - Math.min(RENDIJA, p * 0.4), 0);
-                    const ir = irDe(ver, e.key, e.label, [e.filtro]);
+                    const ir = irDe(ver, e.label, [e.filtro]);
                     const texto = `${e.label}: ${plural(e.n, 'agenda', 'agendas')}, ${pct1(pcts[i])}%`;
                     return (
-                        <circle key={e.key} className="est-seg" data-grupo={e.grupo}
-                            data-apagado={activo && activo !== e.grupo ? '1' : undefined}
+                        <circle key={e.key} className="tc-seg" data-apagado={activo && activo !== e.grupo ? '1' : undefined}
                             cx={C} cy={C} r={R} fill="none" stroke={color(e.tone)} strokeWidth={GRUESO}
                             pathLength="100" strokeDasharray={`${largo.toFixed(3)} ${(100 - largo).toFixed(3)}`}
                             strokeDashoffset={(-arranques[i]).toFixed(3)} transform={`rotate(-90 ${C} ${C})`}
                             {...(ir ? {
-                                role: 'button', tabIndex: 0, 'aria-label': `${texto}. Ver la lista`,
-                                onClick: ir,
-                                onKeyDown: (ev) => {
-                                    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); }
-                                },
+                                role: 'button', tabIndex: 0, 'aria-label': `${texto}. Ver la lista`, onClick: ir,
+                                onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ir(); } },
                             } : {})}>
                             <title>{e.ayuda ? `${texto}. ${e.ayuda}` : texto}</title>
                         </circle>
                     );
                 })}
             </svg>
-            <span className="est-centro">
-                {showUp === null
-                    ? <b className="est-centro-pct">—</b>
-                    : <Pct valor={Math.round(showUp)} className="est-centro-pct" />}
-                <small className="est-centro-rot">show up</small>
-                {base > 0 && <small className="est-centro-cta num">{presentes} de {base}</small>}
+            <span className="tc-dona-centro">
+                <b>{showUp === null ? '—' : `${Math.round(showUp)}%`}</b>
+                <small>show up</small>
+                {base > 0 && <small>{presentes} de {base}</small>}
             </span>
         </div>
     );
 };
 
-const FilaGrupo = ({ g, i, base, ver, onActivo }) => {
-    const ir = g.n ? irDe(ver, g.key, g.label, g.estados.map(e => e.filtro)) : undefined;
+const FilaGrupo = ({ g, base, ver, onActivo }) => {
+    const ir = g.n ? irDe(ver, g.label, g.estados.map(e => e.filtro)) : undefined;
     const Tag = ir ? 'button' : 'div';
     const detalle = g.estados.map(e => `${e.label} ${e.n}`).join(' · ');
     // Los no show que el closer descartó (no respondieron) siguen dentro del no show (ADR-W110).
     const descartados = g.estados.reduce((a, e) => a + (e.descartados || 0), 0);
+    const titulo = [detalle, descartados ? `${descartados} ${descartados === 1 ? 'descartado' : 'descartados'} por no responder` : null]
+        .filter(Boolean).join(' · ');
     return (
-        <Tag className="est-grupo" style={{ '--c': color(g.tone), '--i': i }}
+        <Tag className={`tc-fila${ir ? ' tc-ir' : ''}`} style={{ '--c': color(g.tone) }} data-cero={g.n ? undefined : '1'}
             {...(ir ? {
                 type: 'button', onClick: ir,
-                'aria-label': `${g.label}: ${g.n} de ${plural(base, 'agenda', 'agendas')} con destino, `
-                    + `${pct1(g.pct)}%${detalle ? ` (${detalle})` : ''}. Ver la lista`,
+                'aria-label': `${g.label}: ${g.n} de ${plural(base, 'agenda', 'agendas')}, ${pct1(g.pct)}%. Ver la lista`,
             } : {})}
-            title={detalle || undefined}
+            title={titulo || undefined}
             onMouseEnter={() => onActivo(g.key)} onMouseLeave={() => onActivo(null)}
             onFocus={() => onActivo(g.key)} onBlur={() => onActivo(null)}>
-            <span className="est-grupo-cab">
-                <small className="est-grupo-nom">{g.label}</small>
-                <span className="est-grupo-der">
-                    <small className="est-grupo-n num">{g.n}</small>
-                    <Pct valor={pct1(g.pct)} className="est-grupo-pct" />
-                </span>
-            </span>
-            <span className="est-riel" aria-hidden="true">
-                <i style={{ '--ancho': `${g.pct}%` }} />
-            </span>
-            {descartados > 0 && (
-                <small className="est-grupo-sub" title="No respondieron ningún mensaje; el closer los descartó.">
-                    {descartados} {descartados === 1 ? 'descartado' : 'descartados'} · {g.n - descartados} sin descartar
-                </small>
-            )}
+            <i aria-hidden="true" />
+            <span className="tc-fila-nom">{g.label}</span>
+            <span className="tc-pista" aria-hidden="true"><i style={{ width: `${g.pct}%` }} /></span>
+            <span className="tc-fila-n">{g.n}</span>
+            <span className="tc-fila-p">{pct1(g.pct)}%</span>
         </Tag>
     );
 };
 
-/** Lo que no tiene destino: una cifra por grupo, y por estado en «Descartadas» (lead perdido, archivada). */
-const Fuera = ({ grupos, ver }) => {
+/** Lo que no cuenta en el show up, en una tira: una pastilla por grupo (y por estado en «Descartadas»). */
+const Fuera = ({ grupos, ver, total, formulario }) => {
     const celdas = grupos.flatMap(g => (g.key === 'descartadas'
         ? g.estados.map(e => ({ key: e.key, label: e.label, n: e.n, ayuda: e.ayuda, filtros: [e.filtro] }))
         : [{ key: g.key, label: g.label, n: g.n, ayuda: g.estados.find(e => e.ayuda)?.ayuda, filtros: g.estados.map(e => e.filtro) }]));
-    if (!celdas.length) return null;
     return (
-        <div className="est-desc est-fuera" role="group" aria-label="No cuentan en el show up">
-            <small className="est-desc-tit">No cuentan en el show up</small>
+        <div className="tc-fuera" role="group" aria-label="No cuentan en el show up">
             {celdas.map((c) => {
-                const ir = c.n ? irDe(ver, c.key, c.label, c.filtros) : undefined;
+                const ir = c.n ? irDe(ver, c.label, c.filtros) : undefined;
                 const Tag = ir ? 'button' : 'span';
                 return (
-                    <Tag key={c.key} className="est-desc-celda est-fuera-celda" title={c.ayuda}
+                    <Tag key={c.key} className="tc-fuera-celda" title={c.ayuda || 'No cuenta en el show up'}
                         {...(ir ? { type: 'button', onClick: ir,
                             'aria-label': `${c.label}: ${plural(c.n, 'agenda', 'agendas')}, fuera del show up. Ver la lista` } : {})}>
-                        <b className="est-desc-n num">{c.n}</b>
-                        <small className="est-desc-rot">{c.label}</small>
+                        {c.label}<b>{c.n}</b>
                     </Tag>
                 );
             })}
-        </div>
-    );
-};
-
-const Grafico = ({ estados, ver }) => {
-    const [activo, setActivo] = useState(null);
-    const grupos = agrupar(estados);
-    const deBase = grupos.filter(g => !g.fuera);
-    const base = baseDe(grupos);
-    // Los arcos van en el orden de los grupos, así cada grupo queda en un tramo seguido de la dona.
-    const enOrden = estados.filter(e => BASE.has(grupoDe(e))).sort((a, b) => ordenDe(a) - ordenDe(b));
-    return (
-        <>
-            <div className="est-caja caja">
-                <Humo clase="est-aura" colores={[color('success'), color('brand-secondary'), color('brand-primary')]} />
-                <Dona estados={enOrden} base={base} presentes={deBase.find(g => g.key === 'show_up')?.n || 0}
-                    showUp={showUpDe(grupos)} activo={activo} ver={ver} />
-                <div className="est-grupos">
-                    {deBase.map((g, i) => (
-                        <FilaGrupo key={g.key} g={g} i={i} base={base} ver={ver} onActivo={setActivo} />
-                    ))}
-                </div>
-            </div>
-            <Fuera grupos={grupos.filter(g => g.fuera)} ver={ver} />
-        </>
-    );
-};
-
-/* --- Tabla --------------------------------------------------------------------------------- */
-
-const Tabla = ({ estados: crudos, ver }) => {
-    const estados = [...crudos].sort((a, b) => ordenDe(a) - ordenDe(b));
-    const max = Math.max(...estados.map(e => e.n), 1);
-    const pcts = repartir(estados.map(e => e.n));
-    return (
-        <div className="est-tabla">
-            {estados.map((e, i) => {
-                const ir = irDe(ver, e.key, e.label, [e.filtro]);
-                const Tag = ir ? 'button' : 'div';
-                return (
-                    <Tag key={e.key} className="est-fila" data-grupo={e.grupo}
-                        style={{ '--c': color(e.tone), '--i': i }} title={e.ayuda}
-                        {...(ir ? {
-                            type: 'button', onClick: ir,
-                            'aria-label': `${e.label}: ${plural(e.n, 'agenda', 'agendas')}, `
-                                + `${pct1(pcts[i])}%. Ver la lista`,
-                        } : {})}>
-                        <i className="est-punto" aria-hidden="true" />
-                        <small className="est-fila-nom">{e.label}</small>
-                        <span className="est-fila-riel" aria-hidden="true">
-                            <i style={{ '--ancho': `${(e.n / max) * 100}%` }} />
-                        </span>
-                        <b className="est-fila-n">{e.n}</b>
-                        <small className="est-fila-p">{pct1(pcts[i])}%</small>
-                    </Tag>
-                );
-            })}
+            {formulario !== null && formulario !== undefined && (
+                <span className="tc-fuera-celda" title="Leads que el formulario no dejó agendar: no calificaban y no llegaron a un closer. No son agendas.">
+                    Cortó el formulario<b>{formulario}</b>
+                </span>
+            )}
+            <span className="tc-fuera-total">{plural(total, 'agenda', 'agendas')}</span>
         </div>
     );
 };
 
 /**
- * `estados`: `[{key, label, tone, n, filtro, grupo}]` tal como los manda `estados_de`, más `ayuda`
- * (el tooltip) en los estados que hay que explicar: «Lead perdido» y «Archivada sin reporte».
- * `vista`: 'grafico' | 'tabla'. `onVer(clave, rótulo)`: abre la lista de un grupo o de un estado.
- * `irA`: el drill-down a Revisar, si no hay `onVer`; sin ninguno de los dos nada es cliqueable.
+ * `estados`: `[{key, label, tone, n, filtro, grupo}]` tal como los manda `estados_de`, más `ayuda` en los que hay
+ * que explicar. `llamada`: 'primera' · 'segunda' · null (todas), para que la lista corte igual que la cifra.
+ * `formulario`: los leads que cortó el formulario (no son agendas; null si no aplica). Sin `irA` nada es cliqueable.
  */
-const RepartoEstados = ({ estados, vista = 'grafico', irA, onVer = null }) => {
+const RepartoEstados = ({ estados, irA, llamada = null, formulario = null }) => {
+    const [activo, setActivo] = useState(null);
     const total = estados.reduce((a, e) => a + e.n, 0);
-    if (!total) return null;
-    const ver = { onVer, irA };
+    const ver = { irA, llamada };
+    const grupos = agrupar(estados);
+    const deBase = grupos.filter(g => !g.fuera);
+    const base = baseDe(grupos);
+    // Los arcos van en el orden de los grupos, así cada grupo queda en un tramo seguido de la dona.
+    const enOrden = estados.filter(e => BASE.has(grupoDe(e)) && e.n > 0).sort((a, b) => ordenDe(a) - ordenDe(b));
     return (
-        // `key`: al cambiar de vista la nueva entra con su animación (la dona barre, las barras
-        // crecen) en vez de aparecer de golpe.
-        <div key={vista} className={`est est--${vista}`}>
-            {vista === 'tabla' ? <Tabla estados={estados} ver={ver} /> : <Grafico estados={estados} ver={ver} />}
-        </div>
+        <>
+            {total > 0 && (
+                <div className="tc-dest">
+                    <Dona estados={base ? enOrden : []} base={base || 1} presentes={deBase.find(g => g.key === 'show_up')?.n || 0}
+                        showUp={showUpDe(grupos)} activo={activo} ver={ver} />
+                    <div className="tc-filas">
+                        {deBase.map(g => <FilaGrupo key={g.key} g={g} base={base} ver={ver} onActivo={setActivo} />)}
+                    </div>
+                </div>
+            )}
+            <Fuera grupos={grupos.filter(g => g.fuera)} ver={ver} total={total} formulario={formulario} />
+        </>
     );
 };
 

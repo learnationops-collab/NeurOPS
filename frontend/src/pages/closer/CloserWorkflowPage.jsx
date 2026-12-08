@@ -1627,6 +1627,8 @@ const CloserWorkflowPage = () => {
     // El riel derecho («Tu día»), solo en Llamadas y Seguir (ADR-W377, ADR-W417).
     const anchoCompleto = activeView !== 'report';
     const conRiel = activeView === 'inbox';
+    // Mi cartera y Mis datos (y las métricas de triage) suben su barra al header: una sola línea (ADR-W426, ADR-W430).
+    const conBarra = !['inbox', 'report', 'abandonos', 'auditoria'].includes(activeView);
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
@@ -1649,7 +1651,7 @@ const CloserWorkflowPage = () => {
                 30/09/2026): crear una agenda o un referido, "Quiero procrastinar" y la sesión
                 viven al final del dock, en `MenuSesion`; el Playbook y Learnito, en Cortex (el Portal). */}
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-                <div className={`topin topin--buscador${activeView === 'cartera' ? ' topin--barra' : ''}`}>
+                <div className={`topin topin--buscador${conBarra ? ' topin--barra' : ''}`}>
                     <div className="brand-v6">
                         {/* Solo el isotipo (Mario, 08/12/2026): el aprobado de la biblioteca de logos, sin aura por el tamaño. */}
                         <svg className="logo-v6" viewBox="0 0 100 100" role="img" aria-label="Learnation">
@@ -1666,16 +1668,16 @@ const CloserWorkflowPage = () => {
                         {/* El recordatorio de las novedades sin terminar (ADR-W263). */}
                         <span data-nv-recuerda="" style={{ display: 'contents' }} />
                     </div>
-                    {/* En Mi cartera la barra de la lista (tablas, filtros, período) sube acá y el buscador
-                        queda en la lupa (Mario, 08/12/2026). La llena `Revisar` por un portal. */}
-                    {activeView === 'cartera' && <div id="ws-barra" className="ws-barra" />}
+                    {/* En Mi cartera y Mis datos la barra (tablas, pestañas, filtros, período) sube acá y el buscador
+                        queda en la lupa (Mario, 08/12/2026). La llenan `Revisar` y `DashboardComercial` por un portal. */}
+                    {conBarra && <div id="ws-barra" className="ws-barra" />}
 
                     {buscadorPop && (
                         <div className="buscar-pop-velo" aria-hidden="true"
                             onClick={() => { setBuscadorPop(false); setShowSearchResults(false); }} />
                     )}
                     <div className={`search-v6${buscadorPop ? ' search-v6--pop'
-                        : activeView === 'cartera' && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}
+                        : conBarra && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}
                         role={buscadorPop ? 'dialog' : undefined} aria-label={buscadorPop ? 'Buscar un lead' : undefined}>
                         <div className="buscar-fila-v6">
                         <div className="sinner-v6">
@@ -1695,8 +1697,8 @@ const CloserWorkflowPage = () => {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 title="Buscar un lead (Ctrl+P)"
                                 onFocus={() => {
-                                    // En Mi cartera la lupa abre el buscador en ventana.
-                                    if (activeView === 'cartera' && !paraVender) setBuscadorPop(true);
+                                    // Con la barra arriba (Mi cartera, Mis datos) la lupa abre el buscador en ventana.
+                                    if (conBarra && !paraVender) setBuscadorPop(true);
                                     if (searchResults.length > 0) setShowSearchResults(true);
                                 }}
                             />

@@ -620,3 +620,7 @@
 
 ### 08/12/2026 · Historial en línea de tiempo vertical (ADR-W429)
 - Cada llamada con sus pasos hacia abajo (se confirmó, se presentó, vio la oferta, en qué terminó), con íconos y lo escrito debajo del paso donde pasó, en orden. Títulos simples: 1ª llamada, 2ª llamada.
+
+### 08/12/2026 · Mis datos del closer, rediseñado (ADR-W430)
+- Una sola línea arriba: pestañas, período y filtros en el header, buscador en la lupa. Tablero compacto en grilla: destino sin vista Tabla, embudo en bandas con corte por Setting, Workshop, Otras y Triage, y Cierre, Cash, Por qué y Por cobrar más chicos y con menos texto.
+- Cada cifra abre Mi cartera con el mismo corte (por lead o por llamada, 1ª o 2ª, fuente, segmento, país). La regla de 1ª y 2ª llamada quedó igual en el tile Show up, Destino y Cierre.

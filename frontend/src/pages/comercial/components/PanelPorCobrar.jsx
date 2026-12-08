@@ -1,76 +1,75 @@
-import React from 'react';
-import { fmt, Tip, useMontado } from './Shared';
-import Cifra from './Cifra';
+import { fmt } from './Shared';
 import { abrir } from '../../../components/dashboard/MetricaClicable';
 import { DESTINOS_CLOSER as D } from './destinos';
 import { Panel, PanelCab, v } from './PiezasAnalizar';
-import { Tocable } from './PanelCash';
 
 /**
- * Por cobrar a hoy (09/11/2026, separado de Cash por pedido de Mario): el saldo de las inscripciones vivas,
+ * Por cobrar a hoy, compacto (ADR-W430; separado de Cash el 09/11/2026): el saldo de las inscripciones vivas,
  * partido en vencido, por vencer y sin cronograma. No es del período: no cambia con las fechas ni compara.
- * El total arriba con la barra partida (cada tramo abre su lista) y una tarjeta-botón por parte.
+ * El total, la barra partida y una fila por parte; cada cosa abre su lista.
  */
 const PARTES = [
     { label: 'Vencido', campo: 'vencido', tone: 'error', destino: 'por_cobrar_vencido',
-        help: 'Cuotas con vencimiento ya pasado y sin pagar: plata que había que cobrar y no se cobró.' },
+        help: 'Cuotas con vencimiento ya pasado y sin pagar.' },
     { label: 'Por vencer', campo: 'por_vencer', tone: 'info', destino: 'por_cobrar_por_vencer',
         help: 'Cuotas con fecha futura: el cronograma normal.' },
     { label: 'Sin cronograma', campo: 'sin_plan', tone: 'warning', destino: 'por_cobrar_sin_plan',
-        help: 'Saldo sin ninguna cuota programada: nadie le armó un plan de cobro.' },
+        help: 'Saldo sin ninguna cuota programada: falta armarle un plan de cobro.' },
 ];
 
-const PanelPorCobrar = ({ porCobrar, irA }) => {
-    const montado = useMontado();
+const PanelPorCobrar = ({ porCobrar, irA, className }) => {
     const total = porCobrar.total || 0;
     const pct = (x) => (total ? Math.round((x / total) * 100) : 0);
+    const irTotal = abrir(irA, D.por_cobrar);
+    const Total = irTotal ? 'button' : 'div';
     return (
-        <Panel id="p-por-cobrar" className="pp" cab={
+        <Panel id="p-por-cobrar" className={className} cab={
             <PanelCab titulo="Por cobrar"
-                ayuda={'El precio que negoció cada cliente menos lo que ya pagó, a hoy. No depende del período '
-                    + 'elegido arriba. Los que solo pagaron la seña van aparte: es una promesa, no una deuda.'}>
-                <span className="pp-hoy">a hoy</span>
+                ayuda="El precio que negoció cada cliente menos lo que ya pagó, a hoy: no cambia con el período. Las señas van aparte: son una promesa, no una deuda.">
+                <span className="tc-chip">a hoy</span>
             </PanelCab>
         }>
-            <div className="pp-top">
-                <Tocable className="pp-total" onClick={abrir(irA, D.por_cobrar)} titulo="Ver todos los saldos">
-                    <Cifra className="pp-total-n num" valor={fmt.money(total)} />
-                    <span className="pp-chips">
-                        <small className="num">{fmt.plural(porCobrar.clientes, 'cliente', 'clientes')} con saldo</small>
-                        {porCobrar.clientes_vencido > 0 && (
-                            <small className="num pp-chip-mal">{porCobrar.clientes_vencido} con cuota vencida</small>
-                        )}
-                        {porCobrar.senas > 0 && (
-                            <small className="num" role="button" tabIndex={0} onClick={abrir(irA, D.por_cobrar_senas)}
-                                title="Solo pagaron la seña: es una promesa, no entra en el total">
-                                Aparte: {fmt.money(porCobrar.senas)} en señas ({porCobrar.clientes_senas})
-                            </small>
-                        )}
-                    </span>
-                </Tocable>
-                <div className="pp-barra">
-                    {PARTES.map(x => porCobrar[x.campo] > 0 && (
-                        <button key={x.campo} type="button" onClick={abrir(irA, D[x.destino])}
-                            title={`${x.label}: ${fmt.money(porCobrar[x.campo])} (${pct(porCobrar[x.campo])}%)`}
-                            style={{ flex: montado ? porCobrar[x.campo] : 0.0001, background: v(x.tone) }}>
-                            {pct(porCobrar[x.campo]) >= 12 && <span className="num">{pct(porCobrar[x.campo])}%</span>}
+            <div className="tc-pc">
+                <Total className={`tc-pc-total${irTotal ? ' tc-ir' : ''}`}
+                    {...(irTotal ? { type: 'button', onClick: irTotal, 'aria-label': `Por cobrar: ${fmt.money(total)}. Ver todos los saldos` } : {})}>
+                    <b className="tc-cash-n">{fmt.money(total)}</b>
+                    <span className="tc-cash-sub">{fmt.plural(porCobrar.clientes, 'cliente', 'clientes')}</span>
+                </Total>
+                <div className="tc-pc-chips">
+                    {porCobrar.clientes_vencido > 0 && (
+                        <span className="tc-chip tc-chip--dn" title="Clientes con al menos una cuota vencida">{porCobrar.clientes_vencido} con cuota vencida</span>
+                    )}
+                    {porCobrar.senas > 0 && (
+                        <button type="button" className="tc-chip tc-ir" onClick={abrir(irA, D.por_cobrar_senas)}
+                            title="Solo pagaron la seña: es una promesa, no entra en el total. Ver la lista">
+                            + {fmt.money(porCobrar.senas)} en señas · {porCobrar.clientes_senas}
                         </button>
-                    ))}
+                    )}
                 </div>
-            </div>
-            <div className="pp-partes">
-                {PARTES.map((x, i) => (
-                    <Tocable key={x.campo} className="pp-parte" style={{ '--c': v(x.tone), '--i': i }}
-                        onClick={porCobrar[x.campo] ? abrir(irA, D[x.destino]) : undefined}
-                        titulo={`Ver las cuotas: ${x.label.toLowerCase()}`}>
-                        <span className="pp-rot"><i />{x.label}<Tip titulo={x.label} texto={x.help} /></span>
-                        <Cifra className="pp-n num" valor={fmt.money(porCobrar[x.campo])} />
-                        <span className="pp-meter" aria-hidden="true">
-                            <i style={{ width: montado ? `${pct(porCobrar[x.campo])}%` : 0 }} />
-                        </span>
-                        <small className="pp-pct num">{pct(porCobrar[x.campo])}% del total</small>
-                    </Tocable>
-                ))}
+                {total > 0 && (
+                    <div className="tc-pc-barra">
+                        {PARTES.map(x => porCobrar[x.campo] > 0 && (
+                            <button key={x.campo} type="button" onClick={abrir(irA, D[x.destino])} style={{ flex: porCobrar[x.campo], '--c': v(x.tone) }}
+                                title={`${x.label}: ${fmt.money(porCobrar[x.campo])} (${pct(porCobrar[x.campo])}%)`}
+                                aria-label={`${x.label}: ${fmt.money(porCobrar[x.campo])}, ${pct(porCobrar[x.campo])}%. Ver la lista`} />
+                        ))}
+                    </div>
+                )}
+                <div className="tc-pc-partes">
+                    {PARTES.map((x) => {
+                        const ir = porCobrar[x.campo] ? abrir(irA, D[x.destino]) : undefined;
+                        const Tag = ir ? 'button' : 'div';
+                        return (
+                            <Tag key={x.campo} className={`tc-pc-parte${ir ? ' tc-ir' : ''}`} style={{ '--c': v(x.tone) }} title={x.help}
+                                {...(ir ? { type: 'button', onClick: ir } : {})}>
+                                <i aria-hidden="true" />
+                                <span className="tc-pc-parte-nom">{x.label}</span>
+                                <b>{fmt.money(porCobrar[x.campo])}</b>
+                                <small>{pct(porCobrar[x.campo])}%</small>
+                            </Tag>
+                        );
+                    })}
+                </div>
             </div>
         </Panel>
     );

@@ -358,6 +358,12 @@ def tabla():
         setter_id = miembro_id if rol == ROL_SETTERS else None
         filas = ComercialService.agendas(start, end, closer_id=closer_id, setter_id=setter_id, basis=basis)
         totales = ComercialService.totales_agendas(filas)
+        if rol == ROL_CLOSERS:
+            # El orden de la llamada (1ª, 2ª) y la fuente, con las reglas del tablero: cada cifra de Analizar
+            # abre acá su lista con esas mismas marcas (ADR-W430).
+            from app.services import comercial_llamadas
+            comercial_llamadas.marcar(filas)
+            segmentos_comercial.marcar_fuente(filas)
         if request.args.get('previo') in ('1', 'true') and _prev_start:
             # El Filtro completo de Analizar (ADR-W190): las agendas del período comparado, para filtrarlas
             # igual y comparar contra lo mismo. Con su segmento y su país, como las del período.
