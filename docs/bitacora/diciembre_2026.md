@@ -642,3 +642,6 @@
 ### 08/12/2026 · Señas en Por cobrar del closer y tiles con íconos (ADR-W435)
 - Por cobrar: la seña de un cliente le aparece al closer que la tomó (antes, con el cobrador, no le aparecía a nadie). Comisiones posibles las suma.
 - El pie de los tiles de Mis datos pasa a íconos en anillos animados (1ª y 2ª llamada, señas, ticket, revenue, hoy, posibles); el texto queda en el tooltip.
+
+### 08/12/2026 · Tarjeta del closer con marca y gráficos, y victoria general (ADR-W436)
+- La tarjeta de Discord del closer lleva el logo y los colores de Learnation: cash destacado, embudo de llamadas dibujado, tasas en anillos y slots en puntos. La victoria puede ser «De un lead» o «General» (sin persona), y mañana pide «Tu objetivo para mañana». La victoria general es para closers, setters y triage.

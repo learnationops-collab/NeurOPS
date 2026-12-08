@@ -43,7 +43,7 @@ def _victoria(nueva, anterior):
     v = dict(anterior)
     if 'tipo' in nueva:
         if nueva['tipo'] not in TIPOS_VICTORIA:
-            raise EntradaInvalida("Tipo de victoria inválido: 'persona' o 'sin_gente'.")
+            raise EntradaInvalida("Tipo de victoria inválido: 'persona', 'general' o 'sin_gente'.")
         v['tipo'] = nueva['tipo']
     if 'persona' in nueva:
         v['persona'] = _persona(nueva['persona'])

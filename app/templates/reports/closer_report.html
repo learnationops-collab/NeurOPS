@@ -1,197 +1,180 @@
 <!DOCTYPE html>
 <html lang="es">
-{# Tarjeta del reporte del día del closer para Discord (ADR-W433): compacta, misma lectura que la pantalla
-   (números → embudo → ventas y seguimientos → victoria y mañana). Sin emojis: el servidor no tiene esa fuente. #}
+{# Tarjeta del reporte del día del closer para Discord (ADR-W433, W436): se lee de un vistazo. Cash, embudo dibujado,
+   tasas en anillos, slots en puntos, victoria y mañana. Marca Learnation (isotipo, magenta, Montserrat).
+   Sin emojis: el servidor no tiene esa fuente. #}
 
 <head>
     <meta charset="UTF-8">
     <style>
-        :root {
-            --bg: #05061a; --panel: #0f1226; --line: #232846; --text: #f4f5fb; --mute: #9aa0bd;
-            --d1: #8b7bff; --d2: #1e9fc9; --d3: #ee4f9f; --d4: #c0901a; --ok: #3ecf8e; --mal: #f87171; --warn: #f5b84a;
+        @font-face {
+            font-family: 'Montserrat';
+            src: url(data:font/ttf;base64,{{ fuente_b64 }}) format('truetype');
+            font-weight: 100 900;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif; }
+        :root {
+            --ink: #020617; --navy: #0A0E3D; --azul: #1323C6; --mag: #FF3FA4; --mag2: #FF6AD5;
+            --panel: rgba(16, 21, 74, .62); --line: rgba(120, 132, 255, .2); --text: #fff; --mute: #a9b0d6;
+            --ok: #3ecf8e; --mal: #ff7a8a; --warn: #f5b84a;
+        }
 
-        body { background: var(--bg); color: var(--text); padding: 26px; width: 1100px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
 
-        .cab { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
-        .cab h1 { font-size: 30px; font-weight: 800; letter-spacing: -.4px; }
-        .cab .que { font-size: 17px; font-weight: 600; color: var(--mute); }
-        .cab .tarde { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--warn);
-            border: 1px solid rgba(245, 184, 74, .45); border-radius: 99px; padding: 4px 12px; }
+        /* El fondo de página es liso: la captura se recorta contra ese color. */
+        html, body { background: var(--ink); }
+        body { width: 1100px; color: var(--text); }
+        .lienzo { padding: 26px; border-bottom: 1px solid var(--line);
+            background: radial-gradient(700px 380px at 0% 0%, rgba(255, 63, 164, .2), transparent 70%),
+                radial-gradient(800px 500px at 100% 100%, rgba(19, 35, 198, .4), transparent 70%), var(--ink); }
+
+        .cab { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .cab svg { width: 46px; height: 46px; flex: none; }
+        .cab h1 { font-size: 28px; font-weight: 800; letter-spacing: -.4px; line-height: 1.1; }
+        .cab .que { font-size: 14px; font-weight: 600; color: var(--mute); margin-top: 2px; }
+        .cab .tarde { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--warn);
+            border: 1px solid rgba(245, 184, 74, .45); border-radius: 99px; padding: 5px 13px; }
 
         .fila { display: grid; gap: 10px; margin-bottom: 10px; }
-        .caja { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
-        .lbl { font-size: 12.5px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .6px; }
-        .num { font-size: 34px; font-weight: 800; line-height: 1.1; margin-top: 4px; letter-spacing: -.5px; }
-        .sub { font-size: 13.5px; font-weight: 600; color: var(--mute); margin-top: 2px; }
-
-        /* Números del día */
-        .kpis { grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr; }
-        .cash .num { font-size: 44px; }
-        .cash .lado { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-        .cash .lado .sub { margin: 0; white-space: nowrap; }
-        .cash .lbl { white-space: nowrap; }
-        .partes { display: flex; gap: 2px; height: 8px; margin-top: 10px; }
-        .partes i { display: block; height: 100%; border-radius: 4px; }
-        .ley { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 13px; font-weight: 600; color: var(--mute); }
-        .ley b { color: var(--text); font-weight: 700; }
-        .ley i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; }
-
-        /* Embudo */
-        .emb { display: grid; grid-template-columns: repeat(7, 1fr); }
-        .emb > div { padding: 0 14px; border-left: 1px solid var(--line); }
-        .emb > div:first-child { padding-left: 0; border-left: 0; }
-        .emb .lbl { white-space: nowrap; }
-        .emb .num { font-size: 30px; }
-        .emb .cae .num { color: var(--mal); }
-        .emb .cero .num { color: var(--mute); }
-        .emb .gana .num { color: var(--ok); }
-        .pie { display: flex; gap: 18px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
-            font-size: 13.5px; font-weight: 600; color: var(--mute); }
-        .pie b { color: var(--text); font-weight: 700; margin-left: 4px; }
-
-        /* Ventas y seguimientos */
-        .dos { grid-template-columns: 1fr 1fr; }
-        .lista { margin-top: 8px; display: grid; gap: 6px; }
-        .lista p { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600; }
-        .lista p b { font-weight: 800; }
-        .lista p span { color: var(--mute); font-size: 13.5px; }
-        .lista p em { margin-left: auto; font-style: normal; font-weight: 800; color: var(--ok); }
-        .tres { display: flex; gap: 22px; margin-top: 6px; }
-        .tres div b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; }
-        .tres div span { font-size: 13px; font-weight: 600; color: var(--mute); }
-        .tres .sep { border-left: 1px solid var(--line); padding-left: 22px; }
-
-        .txt { font-size: 16px; line-height: 1.45; font-weight: 500; margin-top: 6px; }
-        .vic .lbl { color: var(--ok); }
-        .man .lbl { color: var(--d1); }
         .fila:last-child { margin-bottom: 0; }
+        .caja { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0; }
+        .lbl { font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+        .sub { font-size: 13px; font-weight: 600; color: var(--mute); }
+
+        /* Cash + embudo */
+        .arriba { grid-template-columns: 330px 1fr; }
+        .cash { display: flex; flex-direction: column; border-color: rgba(255, 106, 213, .45);
+            background: linear-gradient(135deg, rgba(255, 63, 164, .3), rgba(19, 35, 198, .3)); }
+        .cash .lbl { color: #ffd3ec; }
+        .cash .num { font-size: 60px; font-weight: 900; line-height: 1.05; letter-spacing: -1.5px; margin-top: 6px; }
+        .cash .sub { color: #e6dcf5; margin-top: 2px; }
+        .partes { display: flex; gap: 2px; height: 9px; margin-top: 16px; }
+        .partes i { display: block; height: 100%; border-radius: 5px; }
+        .tipos { margin-top: auto; padding-top: 14px; display: grid; gap: 6px; }
+        .tipos p { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; }
+        .tipos p i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+        .tipos p b { margin-left: auto; font-weight: 800; }
+        .nada { margin-top: auto; padding-top: 14px; font-size: 14px; font-weight: 600; color: #e6dcf5; }
+
+        .emb svg { display: block; width: 100%; height: auto; margin-top: 4px; }
+        .emb text { font-family: 'Montserrat', sans-serif; }
+
+        /* Tasas, slots, seguimientos */
+        .tasas { grid-template-columns: 205px 205px 205px 180px 1fr; }
+        .tasa { display: flex; align-items: center; gap: 10px; }
+        .tasa svg { width: 58px; height: 58px; flex: none; }
+        .tasa b, .mini b { display: block; font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+        .puntos { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+        .puntos i { width: 17px; height: 17px; border-radius: 6px; border: 2px solid rgba(169, 176, 214, .45); }
+        .puntos i.on { border: 0; background: linear-gradient(135deg, var(--mag), var(--mag2)); }
+        .mini .sub { margin-top: 3px; }
+
+        .dos { grid-template-columns: 1fr 1fr; }
+        .txt { font-size: 15.5px; line-height: 1.45; font-weight: 500; margin-top: 6px; }
+        .vic .lbl { color: var(--ok); }
+        .man .lbl { color: var(--mag2); }
     </style>
 </head>
 
 <body>
+<div class="lienzo">
     {% set t = agendas.totals %}
-    {% set fugas = t.canceled + t.rescheduled %}
+    {% set e = funnel_chart %}
+    {% set C = 163.36 %}
     <div class="cab">
-        <h1>{{ closer_name }}</h1>
-        <span class="que">Reporte del día · {{ report_day_label }}</span>
+        <svg viewBox="0 0 100 100" role="img" aria-label="Learnation">
+            <defs>
+                <linearGradient id="ln" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100">
+                    <stop offset="0%" stop-color="#FF3FA4"/><stop offset="100%" stop-color="#FF6AD5"/>
+                </linearGradient>
+            </defs>
+            <rect width="100" height="100" rx="26" fill="url(#ln)"/>
+            <path fill="#FFF" stroke="#FFF" stroke-width="4" stroke-linejoin="round" d="M22 18 H40 C40 46 56 60 82 60 V82 H22 Z"/>
+        </svg>
+        <div>
+            <h1>{{ closer_name }}</h1>
+            <div class="que">Reporte del día · {{ report_day_label }}</div>
+        </div>
         {% if late %}<span class="tarde">Enviado el {{ sent_date_str }}</span>{% endif %}
     </div>
 
-    <div class="fila kpis">
+    <div class="fila arriba">
         <div class="caja cash">
-            <div class="lado">
-                <div class="lbl">Cash collected</div>
-                <div class="sub">{{ sales.totals.count }} {{ 'cobro' if sales.totals.count == 1 else 'cobros' }} · {{ sales.totals.in_call_count }} en llamada</div>
-            </div>
+            <div class="lbl">Cash collected</div>
             <div class="num">${{ sales.totals.cash }}</div>
-            {% if cash_parts %}
+            {% if sales.totals.count > 0 %}
+            <div class="sub">{{ sales.totals.count }} {{ 'cobro' if sales.totals.count == 1 else 'cobros' }} · {{ sales.totals.in_call_count }} en llamada</div>
             <div class="partes">{% for p in cash_parts %}<i style="flex: {{ p.pct }}; background: {{ p.color }};"></i>{% endfor %}</div>
-            <div class="ley">{% for p in cash_parts %}<span><i style="background: {{ p.color }};"></i>{{ p.label }} <b>${{ p.cash }}</b></span>{% endfor %}</div>
+            <div class="tipos">
+                {% for p in cash_parts %}<p><i style="background: {{ p.color }};"></i>{{ p.label }}<b>${{ p.cash }}</b></p>{% endfor %}
+            </div>
+            {% else %}
+            <div class="nada">Sin cobros en el día</div>
             {% endif %}
         </div>
-        <div class="caja">
-            <div class="lbl">Show up</div>
-            <div class="num">{{ rates.show_rate }}%</div>
-            <div class="sub">{{ t.attended }} de {{ t.attended + t.no_show }}</div>
-        </div>
-        <div class="caja">
-            <div class="lbl">Close rate</div>
-            <div class="num">{{ rates.close_rate_operativo }}%</div>
-            <div class="sub">{{ rates.close_rate_promesa }}% con señas</div>
-        </div>
-        <div class="caja">
-            <div class="lbl">Oferta</div>
-            <div class="num">{{ rates.pitch_rate }}%</div>
-            <div class="sub">{{ general.offers_made }} de {{ t.attended }}</div>
-        </div>
-        <div class="caja">
-            <div class="lbl">Slots</div>
-            <div class="num">{{ general.slots }}</div>
-            <div class="sub">{{ general.slots_available_pct }}% libres</div>
-        </div>
-    </div>
 
-    <div class="fila">
-        <div class="caja">
-            <div class="emb">
-                <div>
-                    <div class="lbl">Agendas</div>
-                    <div class="num">{{ t.scheduled }}</div>
-                    <div class="sub">1ª {{ agendas.first_call.scheduled }} · 2ª {{ agendas.second_call.scheduled }}</div>
-                </div>
-                <div class="{{ 'cae' if fugas else 'cero' }}">
-                    <div class="lbl">Cancel./reprog.</div>
-                    <div class="num">{{ fugas }}</div>
-                    <div class="sub">{{ rates.canc_rep_rate }}%</div>
-                </div>
-                <div class="{{ 'cae' if t.no_show else 'cero' }}">
-                    <div class="lbl">No show</div>
-                    <div class="num">{{ t.no_show }}</div>
-                    <div class="sub">{{ rates.no_show_rate }}%</div>
-                </div>
-                <div>
-                    <div class="lbl">Presentes</div>
-                    <div class="num">{{ t.attended }}</div>
-                    <div class="sub">1ª {{ agendas.first_call.attended }} · 2ª {{ agendas.second_call.attended }}</div>
-                </div>
-                <div class="{{ '' if general.offers_made else 'cero' }}">
-                    <div class="lbl">Oferta</div>
-                    <div class="num">{{ general.offers_made }}</div>
-                    <div class="sub">{{ rates.pitch_rate }}%</div>
-                </div>
-                <div class="{{ 'gana' if funnel.sales else 'cero' }}">
-                    <div class="lbl">Ventas</div>
-                    <div class="num">{{ funnel.sales }}</div>
-                    <div class="sub">{{ rates.close_rate_operativo }}%</div>
-                </div>
-                <div class="{{ 'gana' if funnel.deposits else 'cero' }}">
-                    <div class="lbl">Señas</div>
-                    <div class="num">{{ funnel.deposits }}</div>
-                    <div class="sub">&nbsp;</div>
-                </div>
-            </div>
-            <div class="pie">
-                <span>Confirmaciones<b>{{ general.confirmations_done }}</b></span>
-                <span>Decisores<b>{{ general.decision_makers }}</b></span>
-                <span>Reagendadas<b>{{ general.rescheduled_calls }}</b></span>
-            </div>
-        </div>
-    </div>
-
-    {% set hay_rec = recoveries.contacted or recoveries.replied or recoveries.scheduled %}
-    {% set hay_ref = referrals.sourced or referrals.scheduled %}
-    <div class="fila {{ 'dos' if sales.totals.count > 0 else '' }}">
-        {% if sales.totals.count > 0 %}
-        <div class="caja">
-            <div class="lbl">Ventas</div>
-            <div class="lista">
-                {% for key in ['pif', 'split', 'deposit', 'installment', 'renewal', 'upsell'] %}
-                {% set s = sales[key] %}
-                {% if s.count > 0 or s.cash != '0' %}
-                <p><b>{{ s.count }}</b> {{ s.label }} <span>{{ s.in_call_count }} en llamada</span> <em>${{ s.cash }}</em></p>
-                {% endif %}
+        <div class="caja emb">
+            <div class="lbl">Llamadas</div>
+            <svg viewBox="0 0 {{ e.ancho }} {{ e.alto }}" role="img" aria-label="Embudo de llamadas">
+                <defs>
+                    <linearGradient id="emb" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#1323C6"/><stop offset="55%" stop-color="#B03AD8"/><stop offset="100%" stop-color="#FF3FA4"/>
+                    </linearGradient>
+                </defs>
+                <path d="{{ e.path }}" fill="url(#emb)" stroke="url(#emb)" stroke-width="10" stroke-linejoin="round"/>
+                {% for s in e.etapas %}
+                <text x="{{ s.cx }}" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#a9b0d6" letter-spacing=".8">{{ s.l | upper }}</text>
+                <text x="{{ s.cx }}" y="{{ s.y + 14 }}" text-anchor="middle" font-size="40" font-weight="900" fill="#fff"
+                      stroke="#020617" stroke-opacity=".35" stroke-width="5" paint-order="stroke">{{ s.v }}</text>
+                {% if s.nota %}<text x="{{ s.cx }}" y="{{ e.pie }}" text-anchor="middle" font-size="13" font-weight="600" fill="#a9b0d6">{{ s.nota }}</text>{% endif %}
                 {% endfor %}
+                {% for p in e.puentes %}
+                {% if p.pct is not none %}
+                <text x="{{ p.cx }}" y="{{ e.cy + 5 }}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff"
+                      stroke="#020617" stroke-opacity=".4" stroke-width="4" paint-order="stroke">{{ p.pct }}%</text>
+                {% endif %}
+                {% for c in p.caidas %}
+                <text x="{{ p.cx }}" y="{{ e.pie + 18 + loop.index0 * 17 }}" text-anchor="middle" font-size="13" font-weight="700" fill="#ff7a8a">{{ c }}</text>
+                {% endfor %}
+                {% endfor %}
+            </svg>
+        </div>
+    </div>
+
+    <div class="fila tasas">
+        {% for rotulo, pct, nota in [('Show up', rates.show_rate, t.attended ~ ' de ' ~ (t.attended + t.no_show)),
+                                      ('Oferta', rates.pitch_rate, general.offers_made ~ ' de ' ~ t.attended),
+                                      ('Close rate', rates.close_rate_operativo, rates.close_rate_promesa ~ '% con señas')] %}
+        <div class="caja tasa">
+            <svg viewBox="0 0 66 66" role="img" aria-label="{{ rotulo }} {{ pct }}%">
+                <circle cx="33" cy="33" r="26" fill="none" stroke="rgba(169,176,214,.22)" stroke-width="8"/>
+                {% if pct > 0 %}
+                <circle cx="33" cy="33" r="26" fill="none" stroke="url(#ln)" stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="{{ (C * pct / 100) | round(1) }} {{ C }}" transform="rotate(-90 33 33)"/>
+                {% endif %}
+            </svg>
+            <div>
+                <div class="lbl">{{ rotulo }}</div>
+                <b>{{ pct }}%</b>
+                <div class="sub">{{ nota }}</div>
             </div>
         </div>
-        {% endif %}
-        <div class="caja">
-            <div class="lbl">Seguimientos{% if hay_rec %} · recuperaciones{% endif %}{% if hay_ref %} · referidos{% endif %}</div>
-            <div class="tres">
-                <div><b>{{ follow_up.total_sent }}</b><span>hechos</span></div>
-                <div><b>{{ follow_up.total_replied }}</b><span>respondieron</span></div>
-                <div><b>{{ follow_up.closed }}</b><span>cierres</span></div>
-                {% if hay_rec %}
-                <div class="sep"><b>{{ recoveries.contacted }}</b><span>recuperaciones</span></div>
-                <div><b>{{ recoveries.scheduled }}</b><span>reagendadas</span></div>
-                {% endif %}
-                {% if hay_ref %}
-                <div class="sep"><b>{{ referrals.sourced }}</b><span>referidos</span></div>
-                <div><b>{{ referrals.scheduled }}</b><span>concretados</span></div>
-                {% endif %}
-            </div>
+        {% endfor %}
+        <div class="caja mini">
+            <div class="lbl">Slots · {{ general.slots }}</div>
+            {% if general.slots %}
+            <div class="puntos">{% for i in range([general.slots, 16] | min) %}<i class="{{ 'on' if i < t.scheduled else '' }}"></i>{% endfor %}</div>
+            <div class="sub" style="margin-top: 8px;">{{ general.slots_available_pct }}% libres</div>
+            {% else %}
+            <b>—</b>
+            {% endif %}
+        </div>
+        <div class="caja mini">
+            <div class="lbl">Seguimientos</div>
+            <b>{{ follow_up.total_sent }}</b>
+            <div class="sub">{{ follow_up.total_replied }} respondieron · {{ follow_up.closed }} {{ 'cierre' if follow_up.closed == 1 else 'cierres' }}</div>
+            {% if recoveries.contacted or recoveries.scheduled %}<div class="sub">{{ recoveries.contacted }} recuperaciones · {{ recoveries.scheduled }} reagendadas</div>{% endif %}
+            {% if referrals.sourced or referrals.scheduled %}<div class="sub">{{ referrals.sourced }} referidos · {{ referrals.scheduled }} concretados</div>{% endif %}
         </div>
     </div>
 
@@ -205,6 +188,7 @@
             <div class="txt">{{ reflections.opportunity }}</div>
         </div>
     </div>
+</div>
 </body>
 
 </html>

@@ -181,14 +181,14 @@ class ReportImageService:
 
     @staticmethod
     def generate_closer_report_card(data):
-        # Tarjeta compacta (ADR-W433): se captura alta y se recorta al contenido, sin fondo de sobra.
+        # Tarjeta compacta (ADR-W433, W436): se captura alta y se recorta al contenido, sin fondo de sobra.
         buf = ReportImageService._render_and_capture(
             'templates/reports/closer_report.html',
-            data,
+            {**data, 'fuente_b64': ReportImageService._montserrat_b64()},
             (1100, 1300),
             'closer_report'
         )
-        return ReportImageService._recortar_abajo(buf, margen=26)
+        return ReportImageService._recortar_abajo(buf, margen=0)
 
     @staticmethod
     def generate_triage_report_card(data):

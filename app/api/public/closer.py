@@ -260,9 +260,22 @@ def _prepare_report_data(report):
             cash_parts.append({'label': label, 'cash': money(monto), 'color': color,
                                'pct': max(4, round(monto / total_cash * 100)) if total_cash > 0 else 0})
 
+    from app.services.reporte_closer_tarjeta import embudo
+    cierres = sales_operativo + (report.deposit_count or 0)
+    fc, sc = report.first_call_scheduled or 0, report.second_call_scheduled or 0
+    fa, sa = report.first_call_attended or 0, report.second_call_attended or 0
+    sin_oferta, sin_cierre = max(0, total_attended - offers_made), max(0, offers_made - cierres)
+    funnel_chart = embudo(
+        [('Agendas', total_scheduled, f'1ª {fc} · 2ª {sc}'), ('Presentes', total_attended, f'1ª {fa} · 2ª {sa}'),
+         ('Oferta', offers_made, ''),
+         ('Cierres', cierres, f"{sales_operativo} {'venta' if sales_operativo == 1 else 'ventas'} · {report.deposit_count or 0} {'seña' if (report.deposit_count or 0) == 1 else 'señas'}")],
+        [[t for n, t in ((total_no_show, f'{total_no_show} no show'), (total_canc_rep, f'{total_canc_rep} cancel.')) if n],
+         [f'{sin_oferta} sin oferta'] if sin_oferta else [], [f'{sin_cierre} sin cierre'] if sin_cierre else []])
+
     return {
         "closer_name": closer_name,
         "date_str": date_str,
+        "funnel_chart": funnel_chart,
         "cash_parts": cash_parts,
         "funnel": {"sales": sales_operativo, "deposits": report.deposit_count or 0},
         # Un reporte mandado al día siguiente (el de ayer) tiene que decir de qué día es y cuándo

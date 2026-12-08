@@ -10,7 +10,8 @@ from app.services.user_time_service import hoy_del_usuario, zona_del_usuario
 
 ROLES = ('closer', 'setter', 'triage')
 HORA_CIERRE = 10  # 10:00 local del día siguiente
-TIPOS_VICTORIA = ('persona', 'sin_gente')
+# 'general': una victoria del día que no es de un lead (ADR-W436).
+TIPOS_VICTORIA = ('persona', 'sin_gente', 'general')
 MIN_MOTIVO = 5
 
 
@@ -127,6 +128,8 @@ def texto_victoria(close):
     v = victoria_de(close)
     if v['tipo'] == 'sin_gente':
         return v['motivo']
+    if v['tipo'] == 'general':
+        return v['que']
     nombre = (v['persona'] or {}).get('nombre') or ''
     return f"{nombre}: {v['que']}" if nombre and v['que'] else (v['que'] or nombre)
 
@@ -134,6 +137,8 @@ def texto_victoria(close):
 def victoria_completa(v):
     if v['tipo'] == 'sin_gente':
         return len(v['motivo'].strip()) >= MIN_MOTIVO
+    if v['tipo'] == 'general':
+        return bool(v['que'].strip())
     return bool((v['persona'] or {}).get('nombre')) and bool(v['que'].strip())
 
 

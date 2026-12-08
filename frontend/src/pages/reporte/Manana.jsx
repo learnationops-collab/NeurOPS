@@ -12,8 +12,8 @@ export default function Manana({ manana = {}, rol, editar }) {
         <section className="rp-card ui-panel" id="rp-c-man">
             <div className="rp-dos">
                 <div className="rp-campo">
-                    <label htmlFor="rp-mejor">Qué vas a hacer mejor</label>
-                    <TextArea id="rp-mejor" name="mejor" autoFocus={ESCRITORIO} value={manana.mejor || ''} placeholder="Una o dos líneas…" onChange={(e) => set({ mejor: e.target.value })} />
+                    <label htmlFor="rp-mejor">Tu objetivo para mañana</label>
+                    <TextArea id="rp-mejor" name="mejor" autoFocus={ESCRITORIO} value={manana.mejor || ''} placeholder="Qué vas a lograr o hacer mejor…" onChange={(e) => set({ mejor: e.target.value })} />
                 </div>
                 <div className="rp-campo">
                     <label htmlFor="rp-traba">Algo de Work que te trabó</label>

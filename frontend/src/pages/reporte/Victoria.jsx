@@ -1,11 +1,18 @@
-// «Tu victoria»: con quién fue (o por qué no hubo leads), qué pasó, por qué, prueba y otras victorias.
+// «Tu victoria»: de un lead (con quién, qué pasó, por qué, prueba y otras) o general, del día (ADR-W436).
 import { useEffect, useRef, useState } from 'react';
-import { Link2, X } from 'lucide-react';
-import { Avatar, InputGroup, LinkButton, TextArea } from '../../components/standard';
+import { Link2, Trophy, User, X } from 'lucide-react';
+import { Avatar, InputGroup, LinkButton, Segmented, TextArea } from '../../components/standard';
 
-export const okVictoria = (v) => (v?.tipo === 'sin_gente'
-    ? String(v.motivo || '').trim().length >= 5
-    : !!v?.persona && !!String(v.que || '').trim());
+export const okVictoria = (v) => {
+    if (v?.tipo === 'sin_gente') return String(v.motivo || '').trim().length >= 5;
+    if (v?.tipo === 'general') return !!String(v.que || '').trim();
+    return !!v?.persona && !!String(v.que || '').trim();
+};
+
+const TIPOS = [
+    { value: 'persona', label: 'De un lead', icon: <User size={14} aria-hidden="true" /> },
+    { value: 'general', label: 'General', icon: <Trophy size={14} aria-hidden="true" /> },
+];
 
 function Elegido({ p, children }) {
     return (
@@ -32,7 +39,20 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
     const libres = candidatos.filter((c) => !usados.has(c.id));
 
     let cuerpo;
-    if (v.tipo === 'sin_gente') {
+    if (v.tipo === 'general') {
+        cuerpo = (
+            <div className="rp-dos">
+                <div className="rp-campo">
+                    <label htmlFor="rp-que">Qué lograste</label>
+                    <TextArea id="rp-que" name="que" ref={que} value={v.que || ''} placeholder="Algo tuyo, del día…" onChange={(e) => set({ que: e.target.value })} />
+                </div>
+                <div className="rp-campo">
+                    <label htmlFor="rp-por">Por qué importa</label>
+                    <TextArea id="rp-por" name="por" value={v.por || ''} placeholder="Opcional…" onChange={(e) => set({ por: e.target.value })} />
+                </div>
+            </div>
+        );
+    } else if (v.tipo === 'sin_gente') {
         cuerpo = (
             <>
                 <div className="rp-campo">
@@ -109,6 +129,8 @@ export default function Victoria({ victoria = {}, candidatos = [], pasado, edita
     }
     return (
         <section className="rp-card ui-panel" id="rp-c-vic">
+            <Segmented radio size="sm" label="Tipo de victoria" className="rp-solo" options={TIPOS} value={v.tipo === 'general' ? 'general' : 'persona'}
+                onChange={(t) => { recienElegida.current = t === 'general'; set({ tipo: t }, true); }} />
             {cuerpo}
         </section>
     );
