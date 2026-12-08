@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy.orm.attributes import flag_modified
 
 from app import db
-from app.reporte_dia.comun import cierre_o_nuevo, datos
+from app.reporte_dia.comun import a_discord, cierre_o_nuevo, datos
 from app.reporte_dia.dia import calcular, modulo
 from app.reporte_dia.estado import status_guardado
 
@@ -62,7 +62,7 @@ def enviar(user, rol, dia, tiempo=None):
     row = m.persistir(user, dia, close, calc['vals'])
     db.session.commit()
     try:
-        m.discord(row)
+        a_discord(m, row, close)
         return calc, True
     except Exception as e:
         logger.error(f"[reporte] Discord al enviar {user.username} {dia}: {e}")

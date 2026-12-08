@@ -253,7 +253,8 @@ def texto_corto(stat, setter_name):
     """El mensaje que acompaña la tarjeta: una línea y, debajo, qué pasó con sus agendas (eso no
     está en la imagen)."""
     no_laborable = setter_reporte_v2.leer(stat)['no_laborable']
-    linea = f"🚀 **Reporte de setter** · {setter_name} · {stat.date.strftime('%d/%m/%Y')}"
+    from app.services.discord_avisos.envio import etiqueta
+    linea = f"🚀 **Reporte del día** · {etiqueta(getattr(stat, 'setter', None), setter_name)} · {stat.date.strftime('%d/%m/%Y')}"
     if no_laborable:
         return linea + " · día no laborable"
     agendas = linea_de_agendas(stat)

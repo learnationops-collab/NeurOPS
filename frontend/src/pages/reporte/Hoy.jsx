@@ -1,7 +1,8 @@
 // La vista de un día, paso a paso (ADR-W431): Números → Victoria → Mañana → Enviar. Un paso por pantalla,
 // con el reloj de cuánto tarda. Nada bloquea el envío (ADR-W423): lo que falta se ve en la barra de avance.
+// Un día ya enviado se ve como hecho (ADR-W433); «Revisar» abre los pasos.
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Play, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Eye, Play, Send } from 'lucide-react';
 import clsx from 'clsx';
 import { Button, IconButton } from '../../components/standard';
 import Pendientes from './Pendientes';
@@ -20,13 +21,46 @@ const hora = (iso) => {
     return d && !Number.isNaN(d.getTime()) ? d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 };
 
+const diaSiguiente = (f) => {
+    const d = new Date(`${f}T12:00:00`);
+    d.setDate(d.getDate() + 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// El día ya enviado: hecho, con la hora y lo que tardó. Recién enviado, felicita.
+function Hecho({ dia, recien, onRevisar, onDia }) {
+    const sig = dia.fecha < dia.hoy ? diaSiguiente(dia.fecha) : null;
+    return (
+        <section className={clsx('rp-hecho ui-panel', recien && 'recien')} role="status">
+            <span className="rp-hecho__ico">
+                <Check size={30} strokeWidth={3} aria-hidden="true" />
+                {recien && Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i }} aria-hidden="true" />)}
+            </span>
+            <h2>{recien ? '¡Felicitaciones!' : 'Reporte enviado'}</h2>
+            <p>
+                {recien && <span>Reporte enviado</span>}
+                <span>{hora(dia.enviado_en)}</span>
+                {dia.tiempo?.segundos > 0 && <span data-tip="Tiempo del reporte">{plano(dia.tiempo.segundos, 'seg')}</span>}
+            </p>
+            <div className="rp-hecho__acc">
+                <Button icon={<Eye size={15} aria-hidden="true" />} onClick={onRevisar}>Revisar</Button>
+                {sig && onDia && (
+                    <Button variant="primary" icon={<ArrowRight size={15} aria-hidden="true" />} onClick={() => onDia(sig)}>
+                        {sig === dia.hoy ? 'Ir a hoy' : 'Día siguiente'}
+                    </Button>
+                )}
+            </div>
+        </section>
+    );
+}
+
 const irAPendientes = () => {
     const c = document.getElementById('rp-c-pen');
     c?.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'start' });
     c?.querySelector('input:placeholder-shown')?.focus({ preventScroll: true });
 };
 
-export default function Hoy({ dia, resueltas, editar, cargarResultado, corrigiendo, onCorregir, falta, onEnviar, mandando, ajeno, onVerEn }) {
+export default function Hoy({ dia, resueltas, editar, cargarResultado, corrigiendo, onCorregir, falta, onEnviar, mandando, ajeno, onVerEn, onDia }) {
     const pasado = dia.fecha !== dia.hoy;
     const enviado = !!dia.enviado_en;
     // El reloj corre en el reporte propio que todavía no se envió.
@@ -34,6 +68,8 @@ export default function Hoy({ dia, resueltas, editar, cargarResultado, corrigien
     const [paso, setPaso] = useState(0);
     const [atras, setAtras] = useState(false);
     const [iniciado, setIniciado] = useState(() => !!clave && !!leerTiempo(clave));
+    const [revisando, setRevisando] = useState(false);
+    const [recien, setRecien] = useState(false);
 
     if (dia.no_laborable) {
         return (
@@ -51,8 +87,12 @@ export default function Hoy({ dia, resueltas, editar, cargarResultado, corrigien
     const ir = (n) => { empezar(); setAtras(n < paso); setPaso(n); };
     const enviar = async () => {
         const ok = await onEnviar(tiempoParaEnviar(clave));
-        if (ok && clave) borrarTiempo(clave);
+        if (!ok) return;
+        if (clave) borrarTiempo(clave);
+        setRecien(true); setRevisando(false); setPaso(0);
     };
+
+    if (enviado && !ajeno && !revisando) return <Hecho dia={dia} recien={recien} onRevisar={() => setRevisando(true)} onDia={onDia} />;
 
     const p = dia.pendientes || {};
     const esCloser = !!dia.numeros?.closer;

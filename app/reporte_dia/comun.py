@@ -149,3 +149,23 @@ def parse_fecha(valor, user):
     if dia > hoy:
         return None, 'Ese día todavía no llegó.'
     return dia, None
+
+
+def a_discord(m, row, close):
+    """Manda el reporte a Discord y deja uno solo por día: si ya había salido, borra el anterior.
+    El ID del mensaje queda en `data.discord`."""
+    from sqlalchemy.orm.attributes import flag_modified
+    from app.services.discord_avisos import envio
+
+    anterior = ((close.data or {}).get('discord') or {}).get('id')
+    m.discord(row)
+    nuevo = envio.ultimo_id()
+    if not nuevo:
+        return
+    if anterior and anterior != nuevo:
+        envio.borrar_reporte(anterior)
+    d = datos(close)
+    d['discord'] = {'id': nuevo}
+    close.data = d
+    flag_modified(close, 'data')
+    db.session.commit()

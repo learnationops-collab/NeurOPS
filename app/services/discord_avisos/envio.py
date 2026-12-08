@@ -21,6 +21,7 @@ nunca frenan lo que dispara el aviso: los errores quedan en el log.
 """
 import json
 import os
+import re
 import threading
 from types import SimpleNamespace
 
@@ -150,11 +151,61 @@ def destino_reportes():
     return ('webhook', url) if url else None
 
 
+_MENCION = re.compile(r'<@!?(\d+)>')
+_ultimo = threading.local()
+
+
+def etiqueta(user, nombre=''):
+    """Cómo se nombra a la persona en el texto de su reporte: `<@id>` (la notifica) o, sin ID cargado, su nombre."""
+    did = getattr(user, 'discord_id', None) if user is not None else None
+    return f'<@{did}>' if did else (nombre or getattr(user, 'username', '') or '')
+
+
+def _con_menciones(kwargs):
+    """Deja pasar solo las menciones `<@id>` escritas en el texto (nunca @everyone ni roles)."""
+    en_json = kwargs.get('json') is not None
+    cuerpo = kwargs['json'] if en_json else json.loads((kwargs.get('data') or {}).get('payload_json') or 'null')
+    if not isinstance(cuerpo, dict):
+        return kwargs
+    ids = list(dict.fromkeys(_MENCION.findall(cuerpo.get('content') or '')))
+    cuerpo = {**cuerpo, 'allowed_mentions': {'parse': [], 'users': ids}}
+    return {**kwargs, 'json': cuerpo} if en_json else {**kwargs, 'data': {**kwargs['data'], 'payload_json': json.dumps(cuerpo)}}
+
+
+def ultimo_id():
+    """El ID del último reporte que este hilo publicó en Discord (None si no salió)."""
+    return getattr(_ultimo, 'id', None)
+
+
+def borrar_reporte(mensaje_id):
+    """Borra un reporte ya publicado: al volver a enviar, el nuevo lo reemplaza y el canal queda con uno solo."""
+    lugar = destino_reportes()
+    if not (lugar and mensaje_id):
+        return False
+    tipo, valor = lugar
+    try:
+        if tipo == 'bot':
+            r = requests.delete(f'{API}/channels/{valor}/messages/{mensaje_id}', timeout=10,
+                                headers={'Authorization': f"Bot {os.environ['DISCORD_BOT_TOKEN']}"})
+        else:
+            r = requests.delete(f"{valor.split('?')[0]}/messages/{mensaje_id}", timeout=10)
+        return r.status_code < 300
+    except Exception as e:  # noqa: BLE001  (Discord nunca frena el reporte)
+        current_app.logger.warning(f'[REPORTE] No se borró el reporte anterior de Discord: {e}')
+        return False
+
+
 def post_reporte(**kwargs):
     """`requests.post` al destino de los reportes (bot o webhook), con los mismos `data`/`json`/`files`.
-    El texto del reporte va también al chat de la Academia (ADR-W357); sin Discord, solo ahí (status_code 202)."""
+    El texto del reporte va también al chat de la Academia (ADR-W357); sin Discord, solo ahí (status_code 202).
+    Guarda el ID del mensaje (`ultimo_id`) para poder reemplazarlo si el reporte se vuelve a enviar."""
     from app.services.discord_avisos import academia as chat_academia
 
+    _ultimo.id = None
+    try:
+        kwargs = _con_menciones(kwargs)
+    except Exception as e:  # noqa: BLE001
+        current_app.logger.warning(f'[REPORTE] No se armaron las menciones: {e}')
     try:
         datos = kwargs.get('json') or json.loads((kwargs.get('data') or {}).get('payload_json') or '{}') or (kwargs.get('data') or {})
         chat_academia.publicar('reportes', {'content': datos.get('content') or '', 'embeds': datos.get('embeds') or []},
@@ -167,4 +218,10 @@ def post_reporte(**kwargs):
     tipo, valor = lugar
     url = f'{API}/channels/{valor}/messages' if tipo == 'bot' else valor
     headers = {'Authorization': f"Bot {os.environ['DISCORD_BOT_TOKEN']}"} if tipo == 'bot' else {}
-    return requests.post(url, headers=headers, **kwargs)
+    # Un webhook solo devuelve el mensaje (y su ID) con wait=true.
+    r = requests.post(url, headers=headers, params={'wait': 'true'} if tipo == 'webhook' else None, **kwargs)
+    try:
+        _ultimo.id = str(r.json().get('id') or '') or None if r.status_code < 300 else None
+    except Exception:  # noqa: BLE001  (sin ID no se puede reemplazar; el reporte ya salió)
+        _ultimo.id = None
+    return r

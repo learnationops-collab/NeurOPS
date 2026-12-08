@@ -1,665 +1,209 @@
 <!DOCTYPE html>
 <html lang="es">
+{# Tarjeta del reporte del día del closer para Discord (ADR-W433): compacta, misma lectura que la pantalla
+   (números → embudo → ventas y seguimientos → victoria y mañana). Sin emojis: el servidor no tiene esa fuente. #}
 
 <head>
     <meta charset="UTF-8">
     <style>
         :root {
-            --slate-950: #020617;
-            --slate-900: #0f172a;
-            --slate-850: #131c2e;
-            --slate-800: #1e293b;
-            --slate-700: #334155;
-            --slate-600: #475569;
-            --slate-500: #64748b;
-            --slate-400: #94a3b8;
-            --slate-300: #cbd5e1;
-            --slate-50: #f8fafc;
-
-            --emerald-600: #059669;
-            --emerald-500: #10b981;
-            --emerald-400: #34d399;
-
-            --amber-600: #d97706;
-            --amber-500: #f59e0b;
-            --amber-400: #fbbf24;
-
-            --blue-600: #2563eb;
-            --blue-500: #3b82f6;
-            --blue-400: #60a5fa;
-
-            --rose-600: #e11d48;
-            --rose-500: #f43f5e;
-            --rose-400: #fb7185;
-
-            --sky-600: #0284c7;
-            --sky-500: #0ea5e9;
-            --sky-400: #38bdf8;
-
-            --violet-500: #8b5cf6;
-            --gold-400: #fbbf24;
+            --bg: #05061a; --panel: #0f1226; --line: #232846; --text: #f4f5fb; --mute: #9aa0bd;
+            --d1: #8b7bff; --d2: #1e9fc9; --d3: #ee4f9f; --d4: #c0901a; --ok: #3ecf8e; --mal: #f87171; --warn: #f5b84a;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', 'Inter', system-ui, -apple-system, sans-serif; }
 
-        body {
-            background-color: var(--slate-950);
-            color: var(--slate-50);
-            padding: 36px;
-            width: 1200px;
-        }
+        body { background: var(--bg); color: var(--text); padding: 26px; width: 1100px; }
 
-        /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 24px;
-            border-bottom: 2px solid var(--slate-800);
-            padding-bottom: 18px;
-        }
+        .cab { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+        .cab h1 { font-size: 30px; font-weight: 800; letter-spacing: -.4px; }
+        .cab .que { font-size: 17px; font-weight: 600; color: var(--mute); }
+        .cab .tarde { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--warn);
+            border: 1px solid rgba(245, 184, 74, .45); border-radius: 99px; padding: 4px 12px; }
 
-        .header-left .logo-text {
-            font-size: 13px;
-            font-weight: 900;
-            color: var(--violet-500);
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
+        .fila { display: grid; gap: 10px; margin-bottom: 10px; }
+        .caja { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+        .lbl { font-size: 12.5px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .6px; }
+        .num { font-size: 34px; font-weight: 800; line-height: 1.1; margin-top: 4px; letter-spacing: -.5px; }
+        .sub { font-size: 13.5px; font-weight: 600; color: var(--mute); margin-top: 2px; }
 
-        .closer-name {
-            font-size: 42px;
-            font-weight: 900;
-            margin: 0;
-            background: linear-gradient(to right, #a78bfa, #c084fc);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        /* Números del día */
+        .kpis { grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr; }
+        .cash .num { font-size: 44px; }
+        .cash .lado { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+        .cash .lado .sub { margin: 0; white-space: nowrap; }
+        .cash .lbl { white-space: nowrap; }
+        .partes { display: flex; gap: 2px; height: 8px; margin-top: 10px; }
+        .partes i { display: block; height: 100%; border-radius: 4px; }
+        .ley { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 13px; font-weight: 600; color: var(--mute); }
+        .ley b { color: var(--text); font-weight: 700; }
+        .ley i { display: inline-block; width: 8px; height: 8px; border-radius: 3px; margin-right: 5px; }
 
-        .date-str {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--slate-400);
-        }
+        /* Embudo */
+        .emb { display: grid; grid-template-columns: repeat(7, 1fr); }
+        .emb > div { padding: 0 14px; border-left: 1px solid var(--line); }
+        .emb > div:first-child { padding-left: 0; border-left: 0; }
+        .emb .lbl { white-space: nowrap; }
+        .emb .num { font-size: 30px; }
+        .emb .cae .num { color: var(--mal); }
+        .emb .cero .num { color: var(--mute); }
+        .emb .gana .num { color: var(--ok); }
+        .pie { display: flex; gap: 18px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+            font-size: 13.5px; font-weight: 600; color: var(--mute); }
+        .pie b { color: var(--text); font-weight: 700; margin-left: 4px; }
 
-        /* Reporte mandado al día siguiente: de qué día es y cuándo se mandó, bajo la fecha */
-        .late-str {
-            margin-top: 6px;
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--gold-400);
-        }
+        /* Ventas y seguimientos */
+        .dos { grid-template-columns: 1fr 1fr; }
+        .lista { margin-top: 8px; display: grid; gap: 6px; }
+        .lista p { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 600; }
+        .lista p b { font-weight: 800; }
+        .lista p span { color: var(--mute); font-size: 13.5px; }
+        .lista p em { margin-left: auto; font-style: normal; font-weight: 800; color: var(--ok); }
+        .tres { display: flex; gap: 22px; margin-top: 6px; }
+        .tres div b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; }
+        .tres div span { font-size: 13px; font-weight: 600; color: var(--mute); }
+        .tres .sep { border-left: 1px solid var(--line); padding-left: 22px; }
 
-        /* Hero: cash collected del día, lo primero que quiere ver un director de ventas */
-        .hero {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: linear-gradient(120deg, rgba(16, 185, 129, 0.12), rgba(2, 6, 23, 0));
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 24px;
-            padding: 22px 28px;
-            margin-bottom: 20px;
-        }
-
-        .hero-label {
-            font-size: 11px;
-            font-weight: 900;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--emerald-400);
-            margin-bottom: 6px;
-        }
-
-        .hero-cash {
-            font-size: 56px;
-            font-weight: 900;
-            color: white;
-            line-height: 1;
-        }
-
-        .hero-sales {
-            text-align: right;
-        }
-
-        .hero-sales .n {
-            font-size: 40px;
-            font-weight: 900;
-            color: var(--gold-400);
-            line-height: 1;
-        }
-
-        .hero-sales .l {
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 4px;
-        }
-
-        /* KPI strip */
-        .kpi-strip {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .kpi-box {
-            background: rgba(30, 41, 59, 0.4);
-            border: 1px solid rgba(51, 65, 85, 0.4);
-            border-radius: 16px;
-            padding: 14px;
-            text-align: center;
-        }
-
-        .kpi-label {
-            font-size: 9.5px;
-            font-weight: 900;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 6px;
-        }
-
-        .kpi-value {
-            font-weight: 900;
-            font-size: 24px;
-            color: white;
-            line-height: 1;
-        }
-
-        .val-emerald { color: var(--emerald-400); }
-        .val-amber { color: var(--amber-400); }
-        .val-blue { color: var(--blue-400); }
-        .val-sky { color: var(--sky-400); }
-        .val-rose { color: var(--rose-400); }
-        .val-violet { color: #c084fc; }
-
-        /* Card layout */
-        .row-2col {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background-color: var(--slate-900);
-            border: 1px solid var(--slate-800);
-            border-radius: 20px;
-            padding: 20px;
-            border-top-style: solid;
-            border-top-width: 4px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card.agendas { border-top-color: var(--emerald-600); }
-        .card.conversions { border-top-color: #d946ef; }
-        .card.sales { border-top-color: var(--amber-600); margin-bottom: 20px; }
-        .card.mini-stats { border-top-color: var(--blue-600); margin-bottom: 20px; }
-        .card.reflection { border-top-color: var(--violet-500); }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 16px;
-            border-bottom: 1px solid rgba(30, 41, 59, 0.5);
-            padding-bottom: 12px;
-        }
-
-        .icon-box {
-            padding: 8px;
-            background: rgba(30, 41, 59, 0.5);
-            border-radius: 12px;
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 900;
-            color: white;
-            font-style: italic;
-            letter-spacing: -0.3px;
-        }
-
-        .agendas .card-title { color: var(--emerald-500); }
-        .conversions .card-title { color: #e879f9; }
-        .sales .card-title { color: var(--amber-500); }
-        .mini-stats .card-title { color: var(--blue-500); }
-        .reflection .card-title { color: #a78bfa; }
-
-        /* Metric grid dentro de cards */
-        .metrics-grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .metric-box {
-            background: rgba(30, 41, 59, 0.4);
-            border: 1px solid rgba(51, 65, 85, 0.4);
-            border-radius: 14px;
-            padding: 12px;
-            text-align: center;
-        }
-
-        .metric-label {
-            font-size: 9.5px;
-            font-weight: 900;
-            color: var(--slate-400);
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            margin-bottom: 6px;
-        }
-
-        .metric-value {
-            font-weight: 900;
-            font-size: 22px;
-            color: white;
-            line-height: 1;
-        }
-
-        /* Dual/Multi Entry Table */
-        .dual-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: rgba(30, 41, 59, 0.3);
-            border-radius: 14px;
-            overflow: hidden;
-            margin-top: 14px;
-        }
-
-        .dual-table th {
-            padding: 10px;
-            text-align: center;
-            font-size: 9.5px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-
-        .dual-table td {
-            padding: 10px;
-            text-align: center;
-            font-size: 15px;
-            font-weight: 700;
-            border-top: 1px solid rgba(51, 65, 85, 0.5);
-            color: white;
-        }
-
-        .dual-table td.col-label {
-            text-align: left;
-            font-size: 11.5px;
-            color: var(--slate-300);
-            font-weight: 800;
-        }
-
-        .col-1st { color: var(--emerald-400); background: rgba(16, 185, 129, 0.05); }
-        .col-2nd { color: var(--sky-400); background: rgba(56, 189, 248, 0.05); }
-
-        /* Mini stats de tres columnas (Seguimientos / Recuperaciones / Referidos) */
-        .mini-cols {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-        }
-
-        .mini-col {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .mini-col-title {
-            font-size: 10px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--slate-400);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .mini-col-stats {
-            display: flex;
-            gap: 10px;
-        }
-
-        .mini-stat {
-            flex: 1;
-            background: rgba(30, 41, 59, 0.4);
-            border-radius: 12px;
-            padding: 10px 6px;
-            text-align: center;
-        }
-
-        .mini-stat .v {
-            font-size: 18px;
-            font-weight: 900;
-            color: white;
-            line-height: 1.2;
-        }
-
-        .mini-stat .l {
-            font-size: 8.5px;
-            font-weight: 800;
-            color: var(--slate-500);
-            text-transform: uppercase;
-            margin-top: 4px;
-        }
-
-        /* Reflexión */
-        .reflection-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
-        .reflection-item {
-            background: rgba(30, 41, 59, 0.4);
-            border-left: 4px solid;
-            border-radius: 12px;
-            padding: 16px;
-        }
-
-        .reflection-item.victory { border-left-color: var(--emerald-500); }
-        .reflection-item.opportunity { border-left-color: var(--amber-500); }
-
-        .reflection-label {
-            font-size: 11px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .reflection-item.victory .reflection-label { color: var(--emerald-400); }
-        .reflection-item.opportunity .reflection-label { color: var(--amber-400); }
-
-        .reflection-text {
-            font-size: 15px;
-            color: var(--slate-50);
-            line-height: 1.5;
-            font-weight: 500;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 24px;
-            font-size: 11px;
-            font-weight: 800;
-            color: var(--slate-600);
-            text-transform: uppercase;
-            letter-spacing: 3px;
-        }
+        .txt { font-size: 16px; line-height: 1.45; font-weight: 500; margin-top: 6px; }
+        .vic .lbl { color: var(--ok); }
+        .man .lbl { color: var(--d1); }
+        .fila:last-child { margin-bottom: 0; }
     </style>
 </head>
 
 <body>
-    <div class="header">
-        <div class="header-left">
-            <div class="logo-text">NeurOPS Performance System</div>
-            <h1 class="closer-name">{{ closer_name }}</h1>
+    {% set t = agendas.totals %}
+    {% set fugas = t.canceled + t.rescheduled %}
+    <div class="cab">
+        <h1>{{ closer_name }}</h1>
+        <span class="que">Reporte del día · {{ report_day_label }}</span>
+        {% if late %}<span class="tarde">Enviado el {{ sent_date_str }}</span>{% endif %}
+    </div>
+
+    <div class="fila kpis">
+        <div class="caja cash">
+            <div class="lado">
+                <div class="lbl">Cash collected</div>
+                <div class="sub">{{ sales.totals.count }} {{ 'cobro' if sales.totals.count == 1 else 'cobros' }} · {{ sales.totals.in_call_count }} en llamada</div>
+            </div>
+            <div class="num">${{ sales.totals.cash }}</div>
+            {% if cash_parts %}
+            <div class="partes">{% for p in cash_parts %}<i style="flex: {{ p.pct }}; background: {{ p.color }};"></i>{% endfor %}</div>
+            <div class="ley">{% for p in cash_parts %}<span><i style="background: {{ p.color }};"></i>{{ p.label }} <b>${{ p.cash }}</b></span>{% endfor %}</div>
+            {% endif %}
         </div>
-        <div style="text-align: right;">
-            <div class="date-str">{{ date_str }}</div>
-            {% if late %}<div class="late-str">⏰ {{ late_label }}</div>{% endif %}
+        <div class="caja">
+            <div class="lbl">Show up</div>
+            <div class="num">{{ rates.show_rate }}%</div>
+            <div class="sub">{{ t.attended }} de {{ t.attended + t.no_show }}</div>
+        </div>
+        <div class="caja">
+            <div class="lbl">Close rate</div>
+            <div class="num">{{ rates.close_rate_operativo }}%</div>
+            <div class="sub">{{ rates.close_rate_promesa }}% con señas</div>
+        </div>
+        <div class="caja">
+            <div class="lbl">Oferta</div>
+            <div class="num">{{ rates.pitch_rate }}%</div>
+            <div class="sub">{{ general.offers_made }} de {{ t.attended }}</div>
+        </div>
+        <div class="caja">
+            <div class="lbl">Slots</div>
+            <div class="num">{{ general.slots }}</div>
+            <div class="sub">{{ general.slots_available_pct }}% libres</div>
         </div>
     </div>
 
-    <!-- HERO: lo primero que un director de ventas quiere ver -->
-    <div class="hero">
-        <div>
-            <div class="hero-label">💰 Cash Collected {% if late %}del {{ report_day_label }}{% else %}Hoy{% endif %}</div>
-            <div class="hero-cash">${{ sales.totals.cash }}</div>
-        </div>
-        <div class="hero-sales">
-            <div class="n">{{ sales.totals.count }}</div>
-            <div class="l">Ventas Cerradas</div>
-        </div>
-    </div>
-
-    <!-- KPI STRIP -->
-    <div class="kpi-strip">
-        <div class="kpi-box">
-            <div class="kpi-label">Agendas Trabajadas</div>
-            <div class="kpi-value val-emerald">{{ agendas.totals.scheduled }}</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">Show Rate</div>
-            <div class="kpi-value val-sky">{{ rates.show_rate }}%</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">Close Rate Operativo</div>
-            <div class="kpi-value val-amber">{{ rates.close_rate_operativo }}%</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">Confirmaciones</div>
-            <div class="kpi-value val-violet">{{ general.confirmations_done }}</div>
-        </div>
-        <div class="kpi-box">
-            <div class="kpi-label">Slots del Día</div>
-            <div class="kpi-value">{{ general.slots }} <span style="font-size: 13px; color: var(--slate-400);">({{ general.slots_available_pct }}% disp.)</span></div>
-        </div>
-    </div>
-
-    <!-- AGENDAS + CONVERSIONES (2 columnas) -->
-    <div class="row-2col">
-        <div class="card agendas">
-            <div class="card-header">
-                <div class="icon-box" style="color: var(--emerald-500)">📞</div>
-                <div class="card-title">EMBUDO DE AGENDAS</div>
-            </div>
-
-            <div class="metrics-grid-2">
-                <div class="metric-box">
-                    <div class="metric-label">Asistencias</div>
-                    <div class="metric-value val-sky">{{ agendas.totals.attended }}</div>
+    <div class="fila">
+        <div class="caja">
+            <div class="emb">
+                <div>
+                    <div class="lbl">Agendas</div>
+                    <div class="num">{{ t.scheduled }}</div>
+                    <div class="sub">1ª {{ agendas.first_call.scheduled }} · 2ª {{ agendas.second_call.scheduled }}</div>
                 </div>
-                <div class="metric-box">
-                    <div class="metric-label">No Show</div>
-                    <div class="metric-value val-rose">{{ agendas.totals.no_show }} <span style="font-size: 13px; color: var(--slate-400);">({{ rates.no_show_rate }}%)</span></div>
+                <div class="{{ 'cae' if fugas else 'cero' }}">
+                    <div class="lbl">Cancel./reprog.</div>
+                    <div class="num">{{ fugas }}</div>
+                    <div class="sub">{{ rates.canc_rep_rate }}%</div>
+                </div>
+                <div class="{{ 'cae' if t.no_show else 'cero' }}">
+                    <div class="lbl">No show</div>
+                    <div class="num">{{ t.no_show }}</div>
+                    <div class="sub">{{ rates.no_show_rate }}%</div>
+                </div>
+                <div>
+                    <div class="lbl">Presentes</div>
+                    <div class="num">{{ t.attended }}</div>
+                    <div class="sub">1ª {{ agendas.first_call.attended }} · 2ª {{ agendas.second_call.attended }}</div>
+                </div>
+                <div class="{{ '' if general.offers_made else 'cero' }}">
+                    <div class="lbl">Oferta</div>
+                    <div class="num">{{ general.offers_made }}</div>
+                    <div class="sub">{{ rates.pitch_rate }}%</div>
+                </div>
+                <div class="{{ 'gana' if funnel.sales else 'cero' }}">
+                    <div class="lbl">Ventas</div>
+                    <div class="num">{{ funnel.sales }}</div>
+                    <div class="sub">{{ rates.close_rate_operativo }}%</div>
+                </div>
+                <div class="{{ 'gana' if funnel.deposits else 'cero' }}">
+                    <div class="lbl">Señas</div>
+                    <div class="num">{{ funnel.deposits }}</div>
+                    <div class="sub">&nbsp;</div>
                 </div>
             </div>
-
-            <table class="dual-table">
-                <thead>
-                    <tr>
-                        <th style="text-align: left;">Métrica</th>
-                        <th class="col-1st">1ra</th>
-                        <th class="col-2nd">2da</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="col-label">Agendas</td>
-                        <td class="col-1st">{{ agendas.first_call.scheduled }}</td>
-                        <td class="col-2nd">{{ agendas.second_call.scheduled }}</td>
-                    </tr>
-                    <tr>
-                        <td class="col-label">Asistencias</td>
-                        <td class="col-1st">{{ agendas.first_call.attended }}</td>
-                        <td class="col-2nd">{{ agendas.second_call.attended }}</td>
-                    </tr>
-                    <tr>
-                        <td class="col-label">No Shows</td>
-                        <td class="col-1st">{{ agendas.first_call.no_show }}</td>
-                        <td class="col-2nd">{{ agendas.second_call.no_show }}</td>
-                    </tr>
-                    <tr>
-                        <td class="col-label">Reprog. / Canc.</td>
-                        <td class="col-1st">{{ agendas.first_call.rescheduled + agendas.first_call.canceled }}</td>
-                        <td class="col-2nd">{{ agendas.second_call.rescheduled + agendas.second_call.canceled }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card conversions">
-            <div class="card-header">
-                <div class="icon-box" style="color: #d946ef;">🎯</div>
-                <div class="card-title">LLAMADAS Y CONVERSIONES</div>
-            </div>
-
-            <div class="metrics-grid-2">
-                <div class="metric-box">
-                    <div class="metric-label">Presentaciones</div>
-                    <div class="metric-value" style="color: #e879f9;">{{ general.offers_made }}</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-label">Decisores</div>
-                    <div class="metric-value" style="color: #e879f9;">{{ general.decision_makers }}</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-label">Pitch Rate</div>
-                    <div class="metric-value" style="color: #e879f9;">{{ rates.pitch_rate }}%</div>
-                </div>
-                <div class="metric-box">
-                    <div class="metric-label">Reagendados</div>
-                    <div class="metric-value" style="color: #e879f9;">{{ general.rescheduled_calls }}</div>
-                </div>
-            </div>
-
-            <div class="metric-box" style="margin-top: 12px; background: rgba(139, 92, 246, 0.05); border-color: rgba(139, 92, 246, 0.3);">
-                <div class="metric-label">Close Rate Promesa (PIF + Split + Señas)</div>
-                <div class="metric-value" style="color: #a78bfa;">{{ rates.close_rate_promesa }}%</div>
+            <div class="pie">
+                <span>Confirmaciones<b>{{ general.confirmations_done }}</b></span>
+                <span>Decisores<b>{{ general.decision_makers }}</b></span>
+                <span>Reagendadas<b>{{ general.rescheduled_calls }}</b></span>
             </div>
         </div>
     </div>
 
-    <!-- VENTAS -->
-    <div class="card sales">
-        <div class="card-header">
-            <div class="icon-box" style="color: var(--amber-500)">💰</div>
-            <div class="card-title">VENTAS DEL DÍA</div>
-        </div>
-
-        <div class="metrics-grid-2">
-            <div class="metric-box" style="border-color: rgba(56, 189, 248, 0.3); background: rgba(56, 189, 248, 0.05);">
-                <div class="metric-label" style="color: var(--sky-400);">🎯 En Llamada</div>
-                <div class="metric-value val-sky">{{ sales.totals.in_call_count }}</div>
-                <div style="font-size: 13px; color: var(--emerald-400); font-weight: 700; margin-top: 4px;">${{ sales.totals.in_call_cash }}</div>
-            </div>
-            <div class="metric-box" style="border-color: rgba(148, 163, 184, 0.3); background: rgba(148, 163, 184, 0.05);">
-                <div class="metric-label" style="color: var(--slate-400);">📤 Fuera de Llamada</div>
-                <div class="metric-value" style="color: var(--slate-300);">{{ sales.totals.out_call_count }}</div>
-                <div style="font-size: 13px; color: var(--emerald-400); font-weight: 700; margin-top: 4px;">${{ sales.totals.out_call_cash }}</div>
-            </div>
-        </div>
-
+    {% set hay_rec = recoveries.contacted or recoveries.replied or recoveries.scheduled %}
+    {% set hay_ref = referrals.sourced or referrals.scheduled %}
+    <div class="fila {{ 'dos' if sales.totals.count > 0 else '' }}">
         {% if sales.totals.count > 0 %}
-        <table class="dual-table">
-            <thead>
-                <tr>
-                    <th style="text-align: left; color: var(--amber-500)">Tipo</th>
-                    <th>Total</th>
-                    <th>Cash Total</th>
-                    <th>En Llamada</th>
-                    <th>Cash Llamada</th>
-                </tr>
-            </thead>
-            <tbody>
+        <div class="caja">
+            <div class="lbl">Ventas</div>
+            <div class="lista">
                 {% for key in ['pif', 'split', 'deposit', 'installment', 'renewal', 'upsell'] %}
                 {% set s = sales[key] %}
                 {% if s.count > 0 or s.cash != '0' %}
-                <tr>
-                    <td class="col-label">{{ s.label }}</td>
-                    <td>{{ s.count }}</td>
-                    <td class="val-emerald">${{ s.cash }}</td>
-                    <td>{{ s.in_call_count }}</td>
-                    <td>${{ s.in_call_cash }}</td>
-                </tr>
+                <p><b>{{ s.count }}</b> {{ s.label }} <span>{{ s.in_call_count }} en llamada</span> <em>${{ s.cash }}</em></p>
                 {% endif %}
                 {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div style="text-align: center; padding: 20px; color: var(--slate-500); font-size: 13px; font-weight: 700; font-style: italic;">
-            Sin ventas registradas hoy.
+            </div>
         </div>
         {% endif %}
-    </div>
-
-    <!-- SEGUIMIENTOS / RECUPERACIONES / REFERIDOS (una sola franja compacta) -->
-    <div class="card mini-stats">
-        <div class="card-header">
-            <div class="icon-box" style="color: var(--blue-500)">🔄</div>
-            <div class="card-title">SEGUIMIENTOS, RECUPERACIONES Y REFERIDOS</div>
-        </div>
-
-        <div class="mini-cols">
-            <div class="mini-col">
-                <div class="mini-col-title">
-                    <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--blue-500);"></span>
-                    Seguimientos
-                </div>
-                <div class="mini-col-stats">
-                    <div class="mini-stat"><div class="v">{{ follow_up.total_sent }}</div><div class="l">Contactados</div></div>
-                    <div class="mini-stat"><div class="v" style="color:#38bdf8;">{{ follow_up.total_replied }}</div><div class="l">Respondidos</div></div>
-                    <div class="mini-stat"><div class="v" style="color:#10b981;">{{ follow_up.closed }}</div><div class="l">Cierres</div></div>
-                </div>
-            </div>
-            <div class="mini-col">
-                <div class="mini-col-title">
-                    <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--rose-500);"></span>
-                    Recuperaciones
-                </div>
-                <div class="mini-col-stats">
-                    <div class="mini-stat"><div class="v">{{ recoveries.contacted }}</div><div class="l">Contactados</div></div>
-                    <div class="mini-stat"><div class="v" style="color:#38bdf8;">{{ recoveries.replied }}</div><div class="l">Respondidos</div></div>
-                    <div class="mini-stat"><div class="v" style="color:#fbbf24;">{{ recoveries.scheduled }}</div><div class="l">Agendados</div></div>
-                </div>
-            </div>
-            <div class="mini-col">
-                <div class="mini-col-title">
-                    <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#10b981;"></span>
-                    Referidos
-                </div>
-                <div class="mini-col-stats">
-                    <div class="mini-stat"><div class="v" style="color:#10b981;">{{ referrals.sourced }}</div><div class="l">Pedidos</div></div>
-                    <div class="mini-stat"><div class="v" style="color:#fbbf24;">{{ referrals.scheduled }}</div><div class="l">Concretados</div></div>
-                </div>
+        <div class="caja">
+            <div class="lbl">Seguimientos{% if hay_rec %} · recuperaciones{% endif %}{% if hay_ref %} · referidos{% endif %}</div>
+            <div class="tres">
+                <div><b>{{ follow_up.total_sent }}</b><span>hechos</span></div>
+                <div><b>{{ follow_up.total_replied }}</b><span>respondieron</span></div>
+                <div><b>{{ follow_up.closed }}</b><span>cierres</span></div>
+                {% if hay_rec %}
+                <div class="sep"><b>{{ recoveries.contacted }}</b><span>recuperaciones</span></div>
+                <div><b>{{ recoveries.scheduled }}</b><span>reagendadas</span></div>
+                {% endif %}
+                {% if hay_ref %}
+                <div class="sep"><b>{{ referrals.sourced }}</b><span>referidos</span></div>
+                <div><b>{{ referrals.scheduled }}</b><span>concretados</span></div>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- REFLEXIÓN -->
-    <div class="card reflection">
-        <div class="card-header">
-            <div class="icon-box" style="color: #a78bfa">🧠</div>
-            <div class="card-title">REFLEXIÓN DEL DÍA</div>
+    <div class="fila dos">
+        <div class="caja vic">
+            <div class="lbl">Victoria</div>
+            <div class="txt">{{ reflections.victory }}</div>
         </div>
-        <div class="reflection-grid">
-            <div class="reflection-item victory">
-                <div class="reflection-label">🏆 Victoria del día</div>
-                <div class="reflection-text">{{ reflections.victory }}</div>
-            </div>
-            <div class="reflection-item opportunity">
-                <div class="reflection-label">🎯 Una cosa a mejorar</div>
-                <div class="reflection-text">{{ reflections.opportunity }}</div>
-            </div>
+        <div class="caja man">
+            <div class="lbl">Mañana</div>
+            <div class="txt">{{ reflections.opportunity }}</div>
         </div>
-    </div>
-
-    <div class="footer">
-        {% if late %}NEUROPS PERFORMANCE SYSTEM • REPORTE DEL {{ date_str }} • ENVIADO EL {{ sent_date_str }}{% else %}NEUROPS PERFORMANCE SYSTEM • REPORTE GENERADO EL {{ date_str }}{% endif %}
     </div>
 </body>
 

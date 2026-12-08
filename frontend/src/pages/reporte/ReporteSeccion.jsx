@@ -71,7 +71,7 @@ export default function ReporteSeccion({ userId, onDia, tabInicial = 'hoy', onVe
                         <div key={dia.fecha} className={clsx('rp-col', cargando && 'rp-cargando')}>
                             <Hoy dia={dia} resueltas={resueltas} editar={editar} cargarResultado={cargarResultado}
                                 corrigiendo={corrigiendo} onCorregir={setCorrigiendo}
-                                falta={falta} onEnviar={enviarReporte} mandando={mandando} ajeno={!!otro} onVerEn={otro ? undefined : onVerEn} />
+                                falta={falta} onEnviar={enviarReporte} mandando={mandando} ajeno={!!otro} onVerEn={otro ? undefined : onVerEn} onDia={irADia} />
                         </div>
                     )
                 )}

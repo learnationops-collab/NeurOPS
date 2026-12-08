@@ -250,9 +250,21 @@ def _prepare_report_data(report):
     slots_disponibles = max(0, slots_totales - total_scheduled)
     slots_available_pct = safe_percent(slots_disponibles, slots_totales)
 
+    # El cash partido como en la pantalla del reporte (ADR-W431): solo los grupos que tuvieron cobro.
+    GRUPOS = (('Nuevo', ('pif', 'split', 'deposit'), '#8b7bff'), ('Cuotas', ('installment',), '#1e9fc9'),
+              ('Upsell', ('upsell',), '#ee4f9f'), ('Renovación', ('renewal',), '#c0901a'))
+    cash_parts = []
+    for label, tipos, color in GRUPOS:
+        monto = sum(getattr(report, f'{t}_cash_collected') or 0.0 for t in tipos)
+        if monto > 0:
+            cash_parts.append({'label': label, 'cash': money(monto), 'color': color,
+                               'pct': max(4, round(monto / total_cash * 100)) if total_cash > 0 else 0})
+
     return {
         "closer_name": closer_name,
         "date_str": date_str,
+        "cash_parts": cash_parts,
+        "funnel": {"sales": sales_operativo, "deposits": report.deposit_count or 0},
         # Un reporte mandado al día siguiente (el de ayer) tiene que decir de qué día es y cuándo
         # se mandó: sin esto, en Discord se lee como el reporte de hoy.
         "late": envio['tarde'],
@@ -336,7 +348,7 @@ def _mensaje_discord(datos):
     """El texto que acompaña la imagen en Discord: una línea; el detalle ya está en la imagen.
     Un reporte mandado tarde lo dice con el día del envío (la fecha es la del día reportado)."""
     tarde = f" · enviado tarde, el {datos['sent_date_str']}" if datos['late'] else ""
-    return f"🎯 **Reporte de closer** · {datos['closer_name']} · {datos['date_str']}{tarde}"
+    return f"🎯 **Reporte del día** · {datos.get('closer_tag') or datos['closer_name']} · {datos['date_str']}{tarde}"
 
 
 def _trigger_closer_report_discord(report):
@@ -351,7 +363,9 @@ def _trigger_closer_report_discord(report):
         from app.services.discord_avisos.envio import post_reporte
 
         # Obtener los datos estructurados del reporte y generar la imagen única
+        from app.services.discord_avisos.envio import etiqueta
         img_data = _prepare_report_data(report)
+        img_data['closer_tag'] = etiqueta(report.closer, img_data['closer_name'])
         img_buffer = ImageService.generate_closer_report_card(img_data)
 
         # Payload para Discord
@@ -362,8 +376,7 @@ def _trigger_closer_report_discord(report):
             "embeds": [
                 {
                     "color": 9384170, # Violeta
-                    "image": {"url": "attachment://closer_report.png"},
-                    "footer": {"text": "NeurOPS Performance"}
+                    "image": {"url": "attachment://closer_report.png"}
                 }
             ]
         }

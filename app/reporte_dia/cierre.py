@@ -15,7 +15,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from app import db
 from app.models import DailyClose, User
-from app.reporte_dia.comun import ROLES, cierre_o_nuevo, datos, rol_de, ultimo_dia_cerrable
+from app.reporte_dia.comun import ROLES, a_discord, cierre_o_nuevo, datos, rol_de, ultimo_dia_cerrable
 from app.reporte_dia.dia import calcular, modulo
 from app.reporte_dia.estado import status_guardado
 
@@ -50,7 +50,7 @@ def cerrar_dia(user, dia, rol):
     if not (tocado or m.hubo_trabajo(calc['vals'], dia)):
         return False
     try:
-        m.discord(row)
+        a_discord(m, row, close)
     except Exception as e:
         logger.error(f"[reporte_cierre] Discord de {user.username} {dia}: {e}")
     return True

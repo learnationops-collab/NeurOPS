@@ -54,7 +54,8 @@ def _trigger_setter_report_webhook(stat):
         img_buffer = ImageService.generate_setter_report_card(img_data)
 
         # 3. Discord Metadata
-        content = f"🚀 **Reporte de setter** · {setter_name} · {stat.date.strftime('%d/%m/%Y')}"
+        from app.services.discord_avisos.envio import etiqueta
+        content = f"🚀 **Reporte del día** · {etiqueta(stat.setter, setter_name)} · {stat.date.strftime('%d/%m/%Y')}"
 
         json_payload = {
             "content": content,

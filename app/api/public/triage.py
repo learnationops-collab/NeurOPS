@@ -144,7 +144,10 @@ def _trigger_triage_report_webhook(report):
         img_buffer = ImageService.generate_triage_report_card(img_data)
         
         # Metadatos Discord
-        content = f"🎯 **Reporte de triage** · {report.triage_name} · {report.date.strftime('%d/%m/%Y')}"
+        from app.models import User
+        from app.services.discord_avisos.envio import etiqueta
+        persona = User.query.filter_by(username=report.triage_name).first()
+        content = f"🎯 **Reporte del día** · {etiqueta(persona, report.triage_name)} · {report.date.strftime('%d/%m/%Y')}"
         
         json_payload = {
             "content": content,
