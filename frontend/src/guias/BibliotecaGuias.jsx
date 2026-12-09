@@ -1,11 +1,24 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Pencil, Play } from 'lucide-react';
-import { Button, Chip, EmptyState, Modal, ModalHeader, Segmented } from '../components/standard';
+import { BookOpen, Link2, Pencil, Play } from 'lucide-react';
+import { Button, Chip, EmptyState, IconButton, Modal, ModalHeader, Segmented, toast } from '../components/standard';
 import { useGuias } from './GuiasContext';
 import { ROTULO_ROL } from './roles';
 import './guias.css';
 
 // La biblioteca de guías (Herramientas › Guías, en el lugar del Playbook). Quien edita ve todas, por rol.
+
+// El enlace abre Work en la pantalla del primer paso y arranca la guía (?guia=slug).
+export const enlaceGuia = (g) => {
+    const url = new URL(g.pasos?.find(p => p.ruta)?.ruta || window.location.pathname, window.location.origin);
+    url.searchParams.set('guia', g.slug);
+    return url.toString();
+};
+
+const copiarEnlace = (g) => {
+    navigator.clipboard.writeText(enlaceGuia(g))
+        .then(() => toast('Enlace copiado: al abrirlo arranca la guía', 'success'))
+        .catch(() => toast('No se pudo copiar el enlace', 'error'));
+};
 
 const minutos = (g) => Math.max(1, Math.round((g.pasos || []).reduce((n, p) => n + (p.voz || '').split(/\s+/).length, 0) / 150));
 
@@ -40,6 +53,7 @@ function TarjetaGuia({ g, reproducir }) {
             <div className="guia-card-acc">
                 <Button variant="primary" icon={<Play size={14} />} onClick={() => reproducir(g, desde)}>{desde ? 'Seguir' : 'Reproducir'}</Button>
                 <Button onClick={() => reproducir(g, desde, { auto: false })}>Leer</Button>
+                <IconButton icon={<Link2 size={15} />} label="Copiar enlace" onClick={() => copiarEnlace(g)} />
             </div>
         </article>
     );

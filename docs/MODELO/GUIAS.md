@@ -33,6 +33,7 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 - **Pendiente:** una guía de mis roles que no vi entera en su versión actual. Cambiar los pasos sube la versión y vuelve a ser nueva para todos. El número va en Herramientas › Guías, en el avatar y en el Portal.
 - **Quién edita:** dirección comercial, admin y operador. «Probar desde este paso» reproduce el borrador sin guardar progreso y al cerrar vuelve al editor.
 - **Roles:** una guía sin roles la ven todos.
+- **Enlace:** «Copiar enlace» en la tarjeta da `<ruta del primer paso>?guia=<slug>`. Al abrirlo (con sesión iniciada) arranca la guía y el parámetro se saca de la URL. Si la guía no es de tu rol, avisa y no arranca.
 
 ## Lo que falta
 

@@ -766,3 +766,6 @@
 
 ### 09/12/2026 · Segmento C directo a Andrés (configuración)
 - El grupo «Segmento C» de Agendas 2.0 pasa de Dari a Andrés: los C agendan la Sesión de Aceleración con él. Dari queda con los D; sus agendas C ya tomadas no se mueven.
+
+### 09/12/2026 · Guías por enlace
+- Cada guía tiene «Copiar enlace» en la biblioteca: el enlace abre Work en la pantalla del primer paso y arranca la guía (`?guia=slug`). Para mandarle a alguien su guía por chat o WhatsApp.

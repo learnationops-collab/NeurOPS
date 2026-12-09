@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { List, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
-import { IconButton, Button, subirACapa } from '../components/standard';
+import { IconButton, Button, subirACapa, toast } from '../components/standard';
 import { useGuias } from './GuiasContext';
 import useVoz, { palabrasDe } from './useVoz';
 import { buscarObjetivo, esperarObjetivo, ubicar } from './foco';
@@ -20,8 +20,27 @@ function rutaCoincide(ruta, location) {
     return [...url.searchParams].every(([k, v]) => actual.get(k) === v);
 }
 
+// Un enlace con ?guia=slug arranca esa guía apenas cargan las guías; el parámetro se saca de la URL.
+function useEnlaceGuia(guias, reproducir) {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const slug = new URLSearchParams(location.search).get('guia');
+    useEffect(() => {
+        if (!slug || !guias.length) return;
+        const params = new URLSearchParams(location.search);
+        params.delete('guia');
+        const q = params.toString();
+        navigate({ pathname: location.pathname, search: q ? `?${q}` : '' }, { replace: true });
+        const guia = guias.find(g => g.slug === slug);
+        if (guia) reproducir(guia, 0);
+        else toast('Esa guía no está disponible para tu rol', 'error');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [slug, guias]);
+}
+
 export default function ReproductorGuia() {
-    const { enCurso, detener, marcarVistos } = useGuias();
+    const { enCurso, detener, marcarVistos, guias, reproducir } = useGuias();
+    useEnlaceGuia(guias, reproducir);
     if (!enCurso || !(enCurso.guia?.pasos || []).length) return null;
     return <Reproductor key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} marcar={marcarVistos} />;
 }
