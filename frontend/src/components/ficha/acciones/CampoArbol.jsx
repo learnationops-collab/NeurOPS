@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarPlus, Check, MessageSquare, MessagesSquare, Minus, Plus, X } from 'lucide-react';
 import { Switch } from '../../standard';
 import { SelectorFecha, SelectorHora } from './piezas';
+import CampoMonto from './CampoMonto';
 import { fechaCorta } from '../arbolResultado.venta';
 import { moneda } from './planCuotas';
 
@@ -64,6 +65,7 @@ const Minimo = ({ largo, minimo }) => {
 
 export default function CampoArbol({
   campo, respuestas, onCambio, cuotas = [], autoFocus = false, onEnter = null, origen = null, pareja = null,
+  grande = false,
 }) {
   const valor = respuestas[campo.campo];
   const set = (v) => onCambio({ [campo.campo]: v });
@@ -340,7 +342,27 @@ export default function CampoArbol({
     );
   }
 
-  const tipoHtml = campo.tipo === 'monto' || campo.tipo === 'entero' ? 'number'
+  if (campo.tipo === 'monto') {
+    // Toda la plata del árbol entra por el mismo campo: «$», miles y USD (`CampoMonto`).
+    return (
+      <div className="ln-field-wrap">
+        <Rotulo id={idRotulo}>{campo.label}</Rotulo>
+        <CampoMonto
+          valor={valor ?? ''}
+          onCambio={set}
+          idRotulo={idRotulo}
+          grande={grande}
+          invalido={!!campo.invalido}
+          requerido={!!campo.requerido}
+          autoFocus={autoFocus}
+          onKeyDown={alEnter}
+        />
+        <Origen origen={origen} />
+      </div>
+    );
+  }
+
+  const tipoHtml = campo.tipo === 'entero' ? 'number'
     : campo.tipo === 'email' ? 'email'
       : campo.tipo === 'tel' ? 'tel' : 'text';
 
@@ -352,7 +374,6 @@ export default function CampoArbol({
         <input
           type={tipoHtml}
           inputMode={tipoHtml === 'number' ? 'decimal' : undefined}
-          step={campo.tipo === 'monto' ? '0.01' : undefined}
           min={campo.minimo ?? undefined}
           value={valor ?? ''}
           aria-labelledby={idRotulo}
@@ -362,7 +383,6 @@ export default function CampoArbol({
           onChange={(e) => set(campo.tipo === 'entero' && e.target.value !== ''
             ? Number(e.target.value) : e.target.value)}
         />
-        {campo.tipo === 'monto' && <span className="ln-unit">USD</span>}
       </span>
       <Origen origen={origen} />
     </div>

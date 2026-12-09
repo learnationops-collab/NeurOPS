@@ -400,9 +400,8 @@ export const PREGUNTAS = [
       && !!c.estadoVenta?.can_settle_balance_with_installment && saldoPrevio(c) > 0.009,
   },
   { // La plata en una pantalla: cuánto, cuánto hoy, por dónde y, si fue transferencia, a quién.
-    clave: 'venta_montos', hito: 'deuda', tipo: 'formulario',
+    clave: 'venta_montos', hito: 'deuda', tipo: 'formulario', vista: 'plata',
     enunciado: (r) => (esCompleto(r) ? '¿Cuánto cobraste y por dónde?' : '¿Cuánto vale y cuánto cobraste hoy?'),
-    ayuda: (r) => (esCompleto(r) ? null : 'El saldo se calcula solo.'),
     campos: (r, c) => [
       // Cuánto dura la renovación: la elige el closer (Santiago, 26/10/2026). Va a la suscripción.
       ...(r.tipo_pago_simple === 'Renovacion' ? [{
@@ -426,15 +425,14 @@ export const PREGUNTAS = [
         ? ['Con lo que ya pagó, la seña no deja saldo: elegí Completo o revisá el total'] : [])),
     cuando: esNueva,
   },
-  { // Solo si queda saldo: cuántas cuotas y cuándo, con el cronograma a la vista.
-    clave: 'venta_plan', hito: 'deuda', tipo: 'formulario',
+  { // Solo si queda saldo: cuántas cuotas y cuándo, de a una decisión por pantalla (`PasoPlan`).
+    clave: 'venta_plan', hito: 'deuda', tipo: 'formulario', vista: 'plan',
     enunciado: (r, c) => `Te deben ${moneda(saldoVenta(r, c))}. ¿Cómo lo paga?`,
-    ayuda: 'Si el mes no tiene ese día, se cobra el último. La última cuota se ajusta sola para que la suma cierre.',
     campos: camposDelPlan,
     cuando: armaPlan,
   },
   { // Momentum · sigue con plan y hoy no paga: el total y el plan del saldo (se arma con el reporte).
-    clave: 'momentum_plan', hito: 'deuda', tipo: 'formulario',
+    clave: 'momentum_plan', hito: 'deuda', tipo: 'formulario', vista: 'plan',
     enunciado: (r, c) => `Debe ${moneda(saldoVenta(r, c))}. ¿Cómo lo paga?`,
     ayuda: (r, c) => (pagadoAntes(c) > 0 ? `Ya pagó ${moneda(pagadoAntes(c))}: se descuenta del total.` : null),
     campos: (r) => [
@@ -459,7 +457,7 @@ export const PREGUNTAS = [
     cuando: esPago,
   },
   { // Pago · 2: cuánto y por dónde.
-    clave: 'pago_monto', hito: 'deuda', tipo: 'formulario', enunciado: '¿Cuánto pagó y por dónde?',
+    clave: 'pago_monto', hito: 'deuda', tipo: 'formulario', vista: 'plata', enunciado: '¿Cuánto pagó y por dónde?',
     campos: (r, c) => [
       { campo: 'monto', label: 'Monto', tipo: 'monto', requerido: true, minimo: 0.01, resumir: enPlata },
       ...camposDelMedio(r, c),

@@ -810,3 +810,8 @@
 
 ### 09/12/2026 · El mensaje del closer va en Notas de confirmación (ADR-W466)
 - Ficha › Confirmación: el mensaje que el closer deja al agendar la 2ª llamada sale como una nota del hilo «Notas de confirmación» (con su contador) y ya no como aviso azul aparte ni en «Notas para la llamada». Vale también para los mensajes ya guardados.
+
+### 09/12/2026 · Reporte de venta: precios y plan de cuotas más claros (ADR-W467)
+- Los montos de la ficha son un campo de plata: «$» adelante, miles al salir, se pisa tipeando ([CampoMonto.jsx](../../frontend/src/components/ficha/acciones/CampoMonto.jsx)). Lo usan el reporte de venta, el Plan de cuotas, Pagos y Total a pagar.
+- «¿Cuánto vale y cuánto cobraste hoy?»: los dos montos grandes, lado a lado, y una barra Hoy / Queda que se mueve mientras se tipea ([RepartoVenta.jsx](../../frontend/src/components/ficha/acciones/RepartoVenta.jsx)).
+- El plan de cuotas va en dos pantallas: primero cuántas cuotas (con el valor de cada una), después cuándo paga: «Mismo día cada mes» o «Personalizado», con el calendario de la app y el cronograma al lado ([PasoPlan.jsx](../../frontend/src/components/ficha/tabs/PasoPlan.jsx), [CronogramaCuotas.jsx](../../frontend/src/components/ficha/acciones/CronogramaCuotas.jsx)).

@@ -18,6 +18,7 @@
 import { useId, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import CronogramaCuotas from './CronogramaCuotas';
+import CampoMonto from './CampoMonto';
 import {
   CANTIDADES_SUGERIDAS, redimensionar, repartirParejo, sumarMeses, moneda, cuadre, cerrarConLaUltima,
 } from './planCuotas';
@@ -142,17 +143,7 @@ export default function PlanCuotasForm({ ficha, onGuardar, guardando, children }
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       <div className="ln-field-wrap" style={{ maxWidth: 280 }}>
         <Rotulo>Total del plan</Rotulo>
-        <span className="ln-field">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={total}
-            aria-label="Total del plan"
-            onChange={(e) => cambiarTotal(e.target.value)}
-          />
-          <span className="ln-unit">USD</span>
-        </span>
+        <CampoMonto valor={total} etiqueta="Total del plan" onCambio={cambiarTotal} />
         {/* No es el total del programa: es lo que queda por cobrar y se reparte en estas cuotas.
             El total del programa se edita en la tarjeta de Deuda, que es de donde sale esta
             deuda. */}

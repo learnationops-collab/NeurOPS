@@ -6,6 +6,7 @@ import { diaLegible } from '../piezas/fecha';
 import {
     FALTA_TRANSFERENCIA, PREGUNTA_TRANSFERENCIA, efectoDeTransferido, esTransferencia,
 } from '../transferencia';
+import CampoMonto from '../acciones/CampoMonto';
 import Desplegable from './Desplegable';
 
 /**
@@ -129,12 +130,8 @@ const CamposPago = ({
 
             <div className="fi-campo">
                 <label className="t-rotulo" htmlFor={`${ids}-monto`}>Monto</label>
-                <span className="ln-field" style={{ height: 44 }}>
-                    <input id={`${ids}-monto`} type="number" min="0.01" step="0.01" inputMode="decimal"
-                        value={monto} required disabled={disabled} placeholder="0"
-                        onChange={(e) => onCambiar({ monto: e.target.value })} />
-                    <span className="ln-unit">USD</span>
-                </span>
+                <CampoMonto id={`${ids}-monto`} valor={monto} requerido disabled={disabled}
+                    estilo={{ height: 44 }} onCambio={(v) => onCambiar({ monto: v })} />
             </div>
 
             <div className="fi-campo">

@@ -16,6 +16,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Check, Pencil, X } from 'lucide-react';
+import CampoMonto from './CampoMonto';
 import { moneda } from './planCuotas';
 
 const Rotulo = ({ children }) => (
@@ -158,22 +159,12 @@ export function CampoTotal({ cobro, puedeEditar, onGuardar }) {
       {editando ? (
         <motion.span {...animar}
           style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', marginTop: 'var(--space-2)' }}>
-          <span className="ln-field" style={{ maxWidth: 160 }}>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              autoFocus
-              value={valor}
-              aria-label="Total a pagar"
-              onChange={(e) => setValor(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') guardar();
-                if (e.key === 'Escape') setEditando(false);
-              }}
-            />
-            <span className="ln-unit">USD</span>
-          </span>
+          <CampoMonto valor={valor} etiqueta="Total a pagar" autoFocus estilo={{ maxWidth: 180 }}
+            onCambio={setValor}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') guardar();
+              if (e.key === 'Escape') setEditando(false);
+            }} />
           <button type="button" className="ibtn" disabled={guardando}
             aria-label="Guardar el total a pagar" onClick={guardar}>
             {guardando ? <span className="ln-spinner" /> : <Check />}

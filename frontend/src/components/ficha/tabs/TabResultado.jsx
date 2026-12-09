@@ -16,19 +16,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ComprobanteDeVenta from '../acciones/ComprobanteDeVenta';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
-  Check, CheckCircle2, XCircle, CalendarX, CalendarClock, PhoneForwarded, RotateCcw, AlertTriangle, ArrowLeft, X,
+  Check, CheckCircle2, XCircle, CalendarX, CalendarClock, PhoneForwarded, AlertTriangle, X,
   ArrowRight, History, DollarSign, Pencil, UserCheck, UserX, Eye, EyeOff, ThumbsUp, ThumbsDown,
 } from 'lucide-react';
 import { StepperFicha, TarjetaAccion } from '../acciones/piezas';
 import CampoArbol from '../acciones/CampoArbol';
-import CronogramaCuotas from '../acciones/CronogramaCuotas';
+import CronogramaVenta from '../acciones/CronogramaVenta';
+import RepartoVenta from '../acciones/RepartoVenta';
 import { moneda } from '../acciones/planCuotas';
 import GrabacionFathom from './GrabacionFathom';
 import PasarARecuperacion from './PasarARecuperacion';
 import PasoSeguimiento from './PasoSeguimiento';
 import PasoMotivo from './PasoMotivo';
+import PasoPlan from './PasoPlan';
+import { BotonesAtras, Pendientes } from './botonera';
 import TabConfirmacion from './TabConfirmacion';
 import ProcesoLlamada from '../proceso/ProcesoLlamada';
 import ConfirmarDatos, { confirmables } from './ConfirmarDatos';
@@ -41,7 +44,7 @@ import './resultado.css';
 import {
   estadoInicial, responder, actualizar, volverA, preguntaActual, faltantes,
   puedeAvanzar, completo, arrancado, hitos, resumen, esVenta, quedaDeuda, construirPayload,
-  progresoVenta, saldoVenta, armaPlan, cuotasPendientes, fechasCuotas, montosCuotas, esCompleto,
+  progresoVenta, saldoVenta, saldoPrevio, pagadoAntes, armaPlan, cuotasPendientes, esCompleto, esPago,
   ventaDirecta, anterior, elegida, fechaCorta, RAICES, OPCIONES_MOVIDA, revisionVenta, normalizar, PREGUNTAS, faltantesDe,
   faltaDelCampo,
 } from '../arbolResultado';
@@ -644,6 +647,13 @@ function Pregunta({
         onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
     );
   }
+  if (pregunta.vista === 'plan') {
+    return (
+      <PasoPlan pregunta={pregunta} respuestas={respuestas} contexto={contexto} pendientes={pendientes}
+        puede={puede} onCambiar={onCambiar} onContinuar={avanzar} onAnterior={onAnterior}
+        onReiniciar={onReiniciar} reducido={reducido} />
+    );
+  }
   // Lo que ya cuenta su propio campo (el mínimo de un texto, con su barrita) no se repite abajo.
   const enElCampo = new Set(pregunta.campos.filter((c) => c.minimoTexto)
     .map((c) => faltaDelCampo(c, respuestas)).filter(Boolean));
@@ -652,6 +662,10 @@ function Pregunta({
   const conPareja = pregunta.campos.some((c) => c.junto) || pregunta.columnas === 2;
   const interruptores = pregunta.campos.filter((c) => c.tipo === 'interruptor');
   const enTarjeta = corrigiendo ? [] : confirmables(pregunta, respuestas, precarga);
+  // La plata (ADR-W467): los montos grandes y lado a lado, y debajo de lo cobrado la barra del reparto.
+  const plata = pregunta.vista === 'plata';
+  const montos = pregunta.campos.filter((c) => c.tipo === 'monto').length;
+  const tramos = plata ? tramosDelReparto(respuestas, contexto) : null;
 
   return (
     <>
@@ -660,10 +674,10 @@ function Pregunta({
       {/* Con un campo `junto` (la hora dentro de su aviso) la grilla es de a dos: lo corto lado a
           lado y el párrafo a todo el ancho, debajo (`.fi-form-par`). */}
       <div
-        className={conPareja ? 'fi-form-par' : undefined}
+        className={plata ? `fi-form-plata${montos === 1 ? ' fi-form-plata--uno' : ''}` : conPareja ? 'fi-form-par' : undefined}
         style={{
           display: 'grid', gap: 'var(--space-4)', marginTop: 'var(--space-4)',
-          ...(conPareja ? {} : {
+          ...(conPareja || plata ? {} : {
             gridTemplateColumns: pregunta.campos.length > 3 ? 'repeat(auto-fit, minmax(240px, 1fr))' : '1fr',
           }),
         }}
@@ -705,8 +719,12 @@ function Pregunta({
               onEnter={TIPOS_DE_TEXTO.has(campo.tipo || 'texto') ? avanzar : null}
               origen={origenDe(campo, respuestas, precarga)}
               pareja={parejaDe(pregunta, campo)}
+              grande={plata}
             />
           );
+          if (tramos && campo.campo === 'monto') {
+            return [pieza, <RepartoVenta key="reparto" tramos={tramos} />];
+          }
           // El correo del acceso: con él se crea la suscripción, así que se ve distinto al resto.
           return campo.destacado ? (
             <div key={campo.campo} className="fi-acceso">
@@ -716,10 +734,6 @@ function Pregunta({
           ) : pieza;
         })}
       </div>
-
-      {pregunta.clave === 'venta_montos' && !esCompleto(respuestas) && (
-        <SaldoEnVivo saldo={saldoVenta(respuestas, contexto)} reducido={reducido} />
-      )}
 
       <Pendientes lista={pendientes.filter((f) => !enElCampo.has(f))} reducido={reducido} />
 
@@ -736,56 +750,6 @@ function Pregunta({
         </motion.button>
       </div>
     </>
-  );
-}
-
-// Lo que falta para seguir, en una línea: un punto que late y cada faltante como un chip que entra
-// solo (Mario, 23/10/2026: el bloque grande con título repetía lo que el campo ya decía).
-function Pendientes({ lista, reducido }) {
-  return (
-    <AnimatePresence initial={false}>
-      {lista.length > 0 && (
-        <motion.div
-          className="fi-faltan"
-          role="status"
-          initial={reducido ? false : { opacity: 0, y: -4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reducido ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: 0.18 }}
-        >
-          <i aria-hidden="true" />
-          <span>Falta</span>
-          {lista.map((f) => (
-            <motion.b key={f} layout={!reducido} initial={reducido ? false : { opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}>
-              {f.replace(/^(Completá|Elegí|Cargá)\s+/i, '')}
-            </motion.b>
-          ))}
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
-
-// A la izquierda de la botonera, como el «Anterior» del wizard de venta: el avance queda a la
-// derecha, donde el closer ya tiene la mano. «Empezar de nuevo» va al lado (Mario, 23/10/2026):
-// son las dos salidas hacia atrás y se leen juntas.
-function BotonesAtras({ onAnterior, onReiniciar, reducido, disabled = false }) {
-  if (!onAnterior && !onReiniciar) return null;
-  const tap = reducido || disabled ? undefined : { scale: 0.97 };
-  return (
-    <span className="fi-atras">
-      {onAnterior && (
-        <motion.button type="button" className="btn btn--linea" disabled={disabled} whileTap={tap} onClick={onAnterior}>
-          <ArrowLeft /> Anterior
-        </motion.button>
-      )}
-      {onReiniciar && (
-        <motion.button type="button" className="btn btn--linea" disabled={disabled} whileTap={tap} onClick={onReiniciar}>
-          <RotateCcw /> Empezar de nuevo
-        </motion.button>
-      )}
-    </span>
   );
 }
 
@@ -968,58 +932,24 @@ function cierreDelSeguimiento(r, contexto) {
 
 // --- piezas de la venta ---------------------------------------------------------------------
 
-// El saldo se recalcula mientras el closer tipea el precio y lo cobrado, como en el wizard.
-function SaldoEnVivo({ saldo, reducido }) {
-  return (
-    <div className="ln-panel ln-panel--sm" style={{ marginTop: 'var(--space-4)', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-      <small className="ln-t-eyebrow ln-muted">Saldo a financiar</small>
-      <motion.b
-        key={saldo}
-        className="ln-t-h3 ln-mono"
-        initial={reducido ? false : { opacity: 0.4, y: -3 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.14 }}
-        style={{ color: saldo > 0.009 ? 'var(--warning)' : 'var(--success)' }}
-      >
-        {saldo > 0.009 ? moneda(saldo) : 'Sin saldo'}
-      </motion.b>
-    </div>
-  );
-}
-
-// --- cronograma que se va a crear con la venta ---------------------------------------------
-
-function CronogramaVenta({ respuestas, contexto, onCambiar, soloLectura = false }) {
-  const saldo = saldoVenta(respuestas, contexto);
-  const montos = montosCuotas(respuestas, contexto);
-  const filas = fechasCuotas(respuestas).map((fecha, i) => ({ fecha, monto: montos[i] }));
-  const mensual = respuestas.installmentMode !== 'custom';
-
-  const escribir = (nuevas) => {
-    const cuotaMontos = {};
-    const cuotaFechas = {};
-    nuevas.forEach((f, i) => {
-      if (i < nuevas.length - 1) cuotaMontos[i + 1] = f.monto;
-      cuotaFechas[i + 1] = f.fecha;
-    });
-    // En el plan mensual las fechas salen del día de pago: guardarlas las congelaría aunque
-    // después se cambie el día.
-    onCambiar(mensual ? { cuotaMontos } : { cuotaMontos, cuotaFechas });
-  };
-
-  return (
-    <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-      <small className="ln-t-eyebrow ln-muted">Saldo a financiar · {moneda(saldo)}</small>
-      <CronogramaCuotas
-        total={saldo}
-        filas={filas}
-        soloLectura={soloLectura}
-        fechasFijas={mensual}
-        onCambiar={escribir}
-        onRepartir={() => onCambiar({ cuotaMontos: {} })}
-      />
-    </div>
-  );
+// Los tramos de la barra del reparto (`RepartoVenta`), o `null` si no hay nada que repartir: una
+// venta completa no deja saldo y un pago sin deuda cargada tampoco tiene contra qué compararse.
+function tramosDelReparto(r, c) {
+  const hoy = parseFloat(r.monto) || 0;
+  const queda = saldoVenta(r, c);
+  if (esPago(r)) {
+    if (saldoPrevio(c) <= 0.009) return null;
+    return [
+      { clave: 'hoy', label: 'Paga hoy', valor: Math.min(hoy, saldoPrevio(c)), tono: 'success', siempre: true },
+      { clave: 'queda', label: 'Le queda', valor: queda, tono: 'warning', siempre: true },
+    ];
+  }
+  if (esCompleto(r)) return null;
+  return [
+    { clave: 'antes', label: 'Ya pagó', valor: pagadoAntes(c), tono: 'info' },
+    { clave: 'hoy', label: 'Hoy', valor: hoy, tono: 'success', siempre: true },
+    { clave: 'queda', label: 'Queda', valor: queda, tono: 'warning', siempre: true },
+  ];
 }
 
 // --- pantalla de revisión -----------------------------------------------------------------
