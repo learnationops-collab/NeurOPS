@@ -89,7 +89,9 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     siempreNombres = true,
     // Chats suelto en la isla izquierda (Marketing, 09/12/2026): ahí la isla del centro se esconde para dejar el dock del
     // artifact, y con ella se iba Chats. Abre y cierra (el chat tapa el dock del artifact, así que no hay otra sección).
-    chatsEnIsla = false }) => {
+    chatsEnIsla = false,
+    // La sección de la app en la que se está (ADR-W461, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
+    area = null }) => {
     const auth = useAuth();
     const usuario = auth?.user;
     // Chats (ADR-W373): el chat del equipo es una sección más de todos los docks. Lo dibuja HostVentanas (no la pantalla),
@@ -265,7 +267,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     const herr = (
         <BotonHerramientas usuario={usuario} onEditar={todasLasSecciones.length > 1 && usuario ? () => nav.editar(true) : null}
             cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
-            principal grupos={agrupar([...(sinNuevo ? [reportar] : [nuevo]), ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta])} />
+            principal grupos={agrupar([...(sinNuevo ? [reportar] : [nuevo]), ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta], area)} />
     );
     const centro = (
         <nav className={clases.filter(Boolean).join(' ')} aria-label={ariaLabel}>

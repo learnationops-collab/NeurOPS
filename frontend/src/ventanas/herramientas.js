@@ -1,8 +1,10 @@
 // Las herramientas que se abren como ventana, por rol: el catálogo, como `config/staff_tools.php` de la
 // Academia y `DockTools` de Leadership. Cada una aparece en el menú de sesión (y se puede fijar en el dock)
 // y se abre encima de cualquier pantalla. Sumar una es agregar un item acá y su componente en ./herramientas/.
+// `seccion` (ADR-W461): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
+// lista pero el buscador la encuentra, y se abre igual encima de cualquier pantalla.
 import { lazy } from 'react';
-import { CalendarClock, Compass, Megaphone, MessageSquarePlus, Presentation, Search, Settings, Wallet } from 'lucide-react';
+import { CalendarClock, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
 
 export const HERRAMIENTAS = [
@@ -87,6 +89,39 @@ export const HERRAMIENTAS = [
         roles: null,
         ancho: 480,
         Componente: lazy(() => import('./herramientas/PedidoDevsVentana.jsx')),
+    },
+    // Marketing › Ajustes pasó a ser estas tres herramientas (ADR-W461): la sección se fue del dock.
+    {
+        key: 'meta-conexion',
+        label: 'Conexión con Meta',
+        hint: 'Si Meta está al día, actualizarlo y traer el gasto de días anteriores',
+        seccion: 'marketing',
+        Icono: Plug,
+        roles: ['admin', 'operator', 'director_marketing'],
+        ancho: 760,
+        alAbrir: { desde: null, hasta: null },
+        Componente: lazy(() => import('./herramientas/marketing/ConexionMetaVentana.jsx')),
+    },
+    {
+        key: 'etiquetar-anuncios',
+        label: 'Etiquetar anuncios',
+        hint: 'La palabra clave, el embudo y el programa de cada anuncio de Meta',
+        seccion: 'marketing',
+        Icono: Tags,
+        roles: ['admin', 'operator', 'director_marketing'],
+        ancho: 1180,
+        alAbrir: { desde: null, hasta: null, filtro: null },
+        Componente: lazy(() => import('./herramientas/marketing/EtiquetarVentana.jsx')),
+    },
+    {
+        key: 'utm',
+        label: 'Generar UTMs',
+        hint: 'El link con sus UTMs para un anuncio o una publicación',
+        seccion: 'marketing',
+        Icono: Link2,
+        roles: ['admin', 'operator', 'director_marketing'],
+        ancho: 900,
+        Componente: lazy(() => import('./herramientas/marketing/UtmVentana.jsx')),
     },
     // Configuración también es una ventana (ADR-W169), para todos los roles (`roles: null`), pero no va en el
     // menú de Herramientas: se abre desde el avatar y la tarjeta de sesión. `Acciones` va en su cabecera.

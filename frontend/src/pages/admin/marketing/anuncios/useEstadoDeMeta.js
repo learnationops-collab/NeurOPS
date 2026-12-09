@@ -22,7 +22,8 @@ const CADA_MIN = 5;
 
 const esVieja = (iso) => !iso || Date.now() - new Date(`${iso}Z`).getTime() > VIEJA_MIN * 60000;
 
-export const useEstadoDeMeta = ({ meta, onActualizado }) => {
+// `auto: false` (las ventanas de Herramientas, ADR-W461): solo el botón; las corridas solas son de la página.
+export const useEstadoDeMeta = ({ meta, onActualizado, auto = true }) => {
     const activo = !!meta?.conectado && !meta?.muestra;
     const [actualizando, setActualizando] = useState(false);
     const [fallo, setFallo] = useState(null);
@@ -58,21 +59,21 @@ export const useEstadoDeMeta = ({ meta, onActualizado }) => {
 
     const revisado = useRef(false);
     useEffect(() => {
-        if (!activo || revisado.current) return;
+        if (!auto || !activo || revisado.current) return;
         revisado.current = true;
         if (esVieja(meta?.ultima_sincronizacion)) actualizar({ silencioso: true });
-    }, [activo, meta?.ultima_sincronizacion, actualizar]);
+    }, [auto, activo, meta?.ultima_sincronizacion, actualizar]);
 
     // Mientras se mira la pantalla, el estado de las campañas se refresca solo.
     useEffect(() => {
-        if (!activo) return undefined;
+        if (!auto || !activo) return undefined;
         const id = setInterval(() => {
             if (document.visibilityState !== 'hidden') actualizar({ silencioso: true });
         }, CADA_MIN * 60000);
         return () => clearInterval(id);
-    }, [activo, actualizar]);
+    }, [auto, activo, actualizar]);
 
-    useVueltaDeMeta(() => actualizar({ forzar: true, silencioso: true }), { activo });
+    useVueltaDeMeta(() => actualizar({ forzar: true, silencioso: true }), { activo: auto && activo });
 
     return { activo, actualizar, actualizando, fallo };
 };

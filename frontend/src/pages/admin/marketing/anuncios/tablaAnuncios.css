@@ -104,3 +104,8 @@
   .dc-shell .mk-fila-hija{animation:none}
   .dc-shell .mk-arbol-abrir svg,.dc-shell .mk-tarjeta-chev{transition:none}
 }
+
+/* Un texto que abre una herramienta de Marketing (ADR-W461): «Etiquetarlos», el estado de Meta. */
+.dc-shell .mk-enlace{font:inherit;font-weight:800;color:var(--brand-secondary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dc-shell .mk-enlace--suave{font-weight:inherit;color:inherit;text-decoration-color:var(--border-subtle)}
+.dc-shell .mk-enlace:hover{text-decoration-color:currentColor}

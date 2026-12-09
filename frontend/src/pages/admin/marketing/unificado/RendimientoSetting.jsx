@@ -3,13 +3,14 @@ import { TarjetasFuente } from '../anuncios/FuentesResumen';
 import TablaAnuncios, { EsqueletoTablaAnuncios } from '../anuncios/TablaAnuncios';
 import { useAccionesDeClaves } from '../anuncios/useAccionesDeClaves';
 import { useRegistrosMarketing } from '../anuncios/useRegistrosMarketing';
+import { abrirConexionMeta } from '../../../../ventanas/herramientas/marketing/abrir';
 
 /**
  * Marketing › Setting › Rendimiento (ADR-W449, W455, W456): arriba las cifras de Setting del período y debajo la tabla de
  * Campañas, conjuntos y anuncios, con archivar y agrupar. Sus controles van al Filtro de la cabecera (`cabecera`). La
  * tabla por veredicto (W444) se quitó en W456.
  */
-const RendimientoSetting = ({ rango, tablero, estadoMeta, recargar, base, ir, cabecera }) => {
+const RendimientoSetting = ({ rango, tablero, estadoMeta, recargar, base, cabecera }) => {
     const { archivar, agrupar } = useAccionesDeClaves(tablero.setDatos, recargar);
     const registros = useRegistrosMarketing(rango.desde, rango.hasta, tablero.datos?.moneda, base);
     const t = tablero.datos;
@@ -20,7 +21,7 @@ const RendimientoSetting = ({ rango, tablero, estadoMeta, recargar, base, ir, ca
                     sinRepetidos onVer={(metrica, titulo) => registros.abrir('setting', metrica, titulo)} />
             )}
             {tablero.error && !t ? <ErrorDeCarga titulo={tablero.error} onReintentar={recargar} /> : !t ? <EsqueletoTablaAnuncios /> : (
-                <TablaAnuncios datos={t} onArchivar={archivar} onAgrupar={agrupar} estadoMeta={estadoMeta} irAMeta={() => ir('ajustes')}
+                <TablaAnuncios datos={t} onArchivar={archivar} onAgrupar={agrupar} estadoMeta={estadoMeta} irAMeta={() => abrirConexionMeta(rango)}
                     cabecera={cabecera}
                     onVerAgendas={(metrica, titulo) => registros.abrir('setting', metrica, titulo)}
                     onVerCobrado={(fuente, metrica, titulo) => registros.abrir(fuente, metrica, titulo)} />

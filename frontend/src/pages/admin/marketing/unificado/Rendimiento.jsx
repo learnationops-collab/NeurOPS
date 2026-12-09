@@ -1,6 +1,7 @@
 import OtrasVista from '../OtrasVista';
 import RendimientoWorkshop from '../anuncios/RendimientoWorkshop';
 import RendimientoSetting from './RendimientoSetting';
+import { abrirEtiquetar } from '../../../../ventanas/herramientas/marketing/abrir';
 
 /**
  * Marketing › un embudo › Rendimiento (ADR-W449, W454, W455): cuánto se gastó, cuánto volvió y qué rinde. Junta lo que
@@ -9,7 +10,7 @@ import RendimientoSetting from './RendimientoSetting';
  * sus cifras (`OtrasVista`).
  */
 const Rendimiento = (props) => {
-    const { fuente, rango, base, version, tablero, ir, recargar, segmento, segmentos } = props;
+    const { fuente, rango, base, version, tablero, recargar, segmento, segmentos } = props;
     const { datos } = tablero;
     if (fuente === 'setting') return <RendimientoSetting {...props} />;
     if (fuente === 'otras') {
@@ -19,7 +20,7 @@ const Rendimiento = (props) => {
         <RendimientoWorkshop desde={rango.desde} hasta={rango.hasta} moneda={datos?.moneda}
             embudos={datos ? datos.embudos || [] : (tablero.error ? [] : null)}
             fuente={datos?.fuentes?.fuentes?.find((f) => f.key === 'workshop') || null}
-            cuentas={datos?.meta?.cuentas || []} version={version} base={base} irAMeta={() => ir('ajustes')} />
+            cuentas={datos?.meta?.cuentas || []} version={version} base={base} irAMeta={() => abrirEtiquetar(rango)} />
     );
 };
 

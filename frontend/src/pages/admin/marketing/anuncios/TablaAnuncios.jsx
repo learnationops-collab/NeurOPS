@@ -32,6 +32,7 @@ import { useVerRegistros } from '../../../../components/standard';
 import { contenidoDeKpi } from './registrosDeKpi';
 import { EsqueletoKpis, EsqueletoPanelTabla } from '../esqueletos';
 import { claveDeAnuncio, formatear, ordenar, serieDe, textoMeta, totalesDe } from './metricas';
+import { abrirEtiquetar } from '../../../../ventanas/herramientas/marketing/abrir';
 
 /**
  * La tabla de anuncios de Marketing, al estilo del Administrador de anuncios de Meta: un árbol Campañas ›
@@ -189,7 +190,10 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
     // conectado: antes de conectarlo lo dirían todas las filas.
     const sub = (f, meta) => (f.clave === null ? 'Webhooks que llegaron sin palabra clave'
         : meta || (datos.meta?.conectado ? 'Sin anuncio en Meta (orgánico o sin asociar)' : null));
-    const filaDeAnuncio = { onEditar: setEditando, onArchivar, subtitulo: sub, piezas, moneda, refs: refs?.anuncio };
+    const periodo = { desde: datos.desde, hasta: datos.hasta };
+    // «Ver sus anuncios en Meta» (ADR-W461): Etiquetar anuncios, con solo los de esa palabra clave.
+    const filaDeAnuncio = { onEditar: setEditando, onArchivar, onVerEnMeta: (f) => abrirEtiquetar(periodo, `clave:${f.clave}`),
+        subtitulo: sub, piezas, moneda, refs: refs?.anuncio };
 
     const anchoTotal = ['sel', 'nombre', ...piezas.map((p) => p.key), 'acc'].reduce((s, k) => s + vista.ancho(k), 0);
     // El CSV: las palabras clave elegidas (o las que se ven) y, como alternativa, todas sin filtros.
@@ -253,7 +257,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                         {' '}Mirá cómo conectarlo para que se actualice solo cada día.
                     </p>
                     <button type="button" className="btn btn--linea btn--sm" onClick={irAMeta}
-                        title="Los pasos para conectar Meta, en la pestaña Meta Ads">
+                        title="Los pasos para conectar Meta">
                         Ver cómo conectar
                     </button>
                 </div>
@@ -407,7 +411,8 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                 {(datos.sin_atribuir?.gasto_meta > 0 || datos.sin_atribuir?.agendas > 0) && (
                     <p className="t-cap mut40 mk-pie">
                         {datos.sin_atribuir.gasto_meta > 0 && (
-                            <>Hay {formatear(datos.sin_atribuir.gasto_meta, 'money', moneda)} gastados en anuncios de Meta sin palabra clave (no suman en la tabla): asocialos en la pestaña Meta Ads. </>
+                            <>Hay {formatear(datos.sin_atribuir.gasto_meta, 'money', moneda)} gastados en anuncios de Meta sin palabra clave (no suman en la tabla).{' '}
+                                <button type="button" className="mk-enlace" onClick={() => abrirEtiquetar(periodo, 'sinClave')}>Etiquetarlos</button>{' '}</>
                         )}
                         {datos.sin_atribuir.agendas > 0 && (
                             <>{formatear(datos.sin_atribuir.agendas, 'num')} agendas del período no vienen de una conversación de ManyChat (talleres, VSL, links directos).</>

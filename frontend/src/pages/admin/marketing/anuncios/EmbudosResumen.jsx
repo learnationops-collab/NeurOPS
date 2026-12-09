@@ -70,7 +70,7 @@ const EmbudosResumen = ({ embudos, desde, hasta, moneda, cuentas, onElegir, irAM
                 <div className="panel-cab-der">
                     {porClave.sin?.gasto > 0 && (
                         <button type="button" className="btn btn--linea btn--sm" onClick={irAMeta}
-                            title="Elegir el embudo de los anuncios sin clasificar, en la pestaña Meta Ads">
+                            title="Elegir el embudo de los anuncios sin clasificar">
                             <Tags aria-hidden="true" />
                             Clasificar anuncios
                         </button>

@@ -778,3 +778,13 @@
   - **Mensajes:** día por día, los mensajes para pegar en el grupo (copiar, abrir el grupo, marcar enviado; editables y con estándar) y los pasos del broadcast que salen ese día, con el tope de hoy.
   - **Analizar:** costo por lead real (gasto ÷ grupo nuevo) contra el de Meta, costo por agenda y por venta, ROAS New Cash y total, y el embudo con los conteos del vivo.
 - El link `{grupo}` del broadcast es el grupo de antiguos cuando el taller lo tiene. Migración `e2c6a9f4b1d8`.
+
+### 09/12/2026 · Seguimientos: el botón «Sumarme» lleva al grupo del próximo taller (ADR-W461)
+- El link del botón apuntaba a institute.thelearnation.com, que da 403: ningún lead podía sumarse. Ahora `{workshop_link}` y `{workshop_fecha}` salen solos del próximo taller de Workshop (su grupo de WhatsApp y «sábado 12/12») ([cadencias.py](../../app/automatizaciones/cadencias.py), [workshop_agenda_service.py](../../app/services/workshop_agenda_service.py)).
+- A un lead sin nombre ya no le llega «, no estoy…»: el texto se acomoda cuando una variable queda vacía.
+- Ajustes del embudo explica que esas dos variables son automáticas.
+
+### 09/12/2026 · Herramientas por sección: Ajustes de Marketing pasa a Herramientas (ADR-W461)
+- Herramientas pone primero las herramientas de la sección en la que estás («De Marketing»); las de otras secciones se encuentran con el buscador, que dice de cuál son.
+- Marketing ya no tiene la sección Ajustes en el dock: ahora son tres herramientas en ventana, **Conexión con Meta**, **Etiquetar anuncios** y **Generar UTMs** ([marketing/](../../frontend/src/ventanas/herramientas/marketing/)).
+- Se abren también desde la tabla de Rendimiento: el estado de Meta abre Conexión, «Etiquetarlos» abre los anuncios con gasto y sin palabra clave, y el «⋯» de una palabra clave suma «Ver sus anuncios en Meta».

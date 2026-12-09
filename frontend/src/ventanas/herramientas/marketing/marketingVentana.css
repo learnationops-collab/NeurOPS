@@ -1,0 +1,4 @@
+/* Las herramientas de Marketing en ventana (ADR-W461): sin el aire de la página, que la ventana ya tiene. */
+.dc-shell.mk-ventana{min-height:0;padding:var(--s3, 12px);background:transparent}
+.dc-shell.mk-ventana .mk-vista{gap:var(--s3, 12px)}
+.dc-shell.mk-ventana .mkv-barra{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}

@@ -5,6 +5,7 @@ import { useRegistrosMarketing } from '../anuncios/useRegistrosMarketing';
 import ResumenTodos, { EsqueletoResumen } from '../todos/ResumenTodos';
 import MetricaPorMetrica from '../todos/MetricaPorMetrica';
 import { SETTING, WORKSHOP, gruposDe } from '../todos/comparacion';
+import { abrirEtiquetar } from '../../../../ventanas/herramientas/marketing/abrir';
 
 /**
  * Marketing › Resumen (ADR-W449, W454, W455): Setting contra Workshop (lo que era Todos › Resumen y Métrica por
@@ -35,7 +36,7 @@ const Resultados = ({ rango, base, tablero, recargar, ir }) => {
                 </section>
             )}
             <EmbudosResumen embudos={datos.embudos || []} desde={rango.desde} hasta={rango.hasta} moneda={datos.moneda}
-                onElegir={(key) => ir('rendimiento', key)} cuentas={datos.meta?.cuentas || []} irAMeta={() => ir('ajustes')} />
+                onElegir={(key) => ir('rendimiento', key)} cuentas={datos.meta?.cuentas || []} irAMeta={() => abrirEtiquetar(rango)} />
             {registros.panel}
         </div>
     );

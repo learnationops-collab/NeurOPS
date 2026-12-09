@@ -9,6 +9,9 @@ const CATALOGO = {
     nuevo: { grupo: 'Crear', desc: 'Una agenda, un pago, una venta o un pedido al equipo técnico.', color: 'rosa' },
     'reportar-bug': { grupo: 'Crear', desc: 'Algo que falló o que necesitás, al equipo técnico.', color: 'rosa' },
     'tool:pedido-devs': { grupo: 'Crear', desc: 'Un cambio, un error o una duda de la plataforma, al Inbox de los devs.', color: 'violeta' },
+    'tool:meta-conexion': { grupo: 'Esta pantalla', desc: 'Si Meta está al día, actualizarlo y traer días anteriores.', color: 'azul' },
+    'tool:etiquetar-anuncios': { grupo: 'Esta pantalla', desc: 'La palabra clave, el embudo y el programa de cada anuncio.', color: 'ambar' },
+    'tool:utm': { grupo: 'Esta pantalla', desc: 'El link con sus UTMs para un anuncio o una publicación.', color: 'verde' },
     'tool:broadcast-wa': { grupo: 'Crear', desc: 'Una plantilla de WhatsApp a una lista de números, con el historial de lo mandado.', color: 'verde' },
     'tool:buscar': { grupo: 'Buscar', desc: 'Cualquier lead y su ficha · Ctrl+K', color: 'rosa' },
     guias: { grupo: 'Asistente', desc: 'Cómo se usa cada pantalla, narrado sobre la pantalla real.', color: 'verde' },
@@ -44,8 +47,23 @@ export function conFicha(op) {
     return { ...base, ...op, desc: op.titulo || base.desc };
 }
 
-/** [{ titulo, opciones }] en el orden de GRUPOS, sin los vacíos. */
-export function agrupar(opciones) {
+// Las secciones que tienen herramientas propias (ADR-W461): `seccion` de herramientas.js → su nombre.
+export const AREAS = { marketing: 'Marketing' };
+
+/**
+ * [{ titulo, opciones, soloBuscando? }] en el orden de GRUPOS, sin los vacíos. `area`: la sección en la que se está.
+ * Las herramientas de esa sección van primero, en «De <sección>»; las de otras, al final y solo al buscar
+ * (`soloBuscando`), diciendo de qué sección son.
+ */
+export function agrupar(opciones, area = null) {
     const fichas = opciones.map(conFicha);
-    return GRUPOS.map(titulo => ({ titulo, opciones: fichas.filter(o => o.grupo === titulo) })).filter(g => g.opciones.length);
+    const comunes = fichas.filter(o => !o.seccion);
+    const propias = fichas.filter(o => o.seccion && o.seccion === area);
+    const ajenas = fichas.filter(o => o.seccion && o.seccion !== area)
+        .map(o => ({ ...o, desc: `De ${AREAS[o.seccion] || o.seccion} · ${o.desc}` }));
+    return [
+        { titulo: `De ${AREAS[area] || area}`, opciones: propias, propia: true },
+        ...GRUPOS.map(titulo => ({ titulo, opciones: comunes.filter(o => o.grupo === titulo) })),
+        { titulo: 'De otras secciones', opciones: ajenas, soloBuscando: true },
+    ].filter(g => g.opciones.length);
 }

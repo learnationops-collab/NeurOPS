@@ -12,6 +12,8 @@ export default function useOpcionesDeHerramientas() {
         label: h.label,
         titulo: h.hint,
         Icono: h.Icono,
-        onClick: () => abrirVentana(h.key),
+        seccion: h.seccion || null,
+        // Desde el menú abre limpia (sin el período ni el filtro de la última vez); ver `alAbrir`.
+        onClick: () => abrirVentana(h.key, h.alAbrir || {}),
     }));
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -11,7 +11,7 @@ import { useConfiguracion } from '../../../../sesion/ConfiguracionContext';
 import DockSecciones from '../../../comercial/components/DockSecciones';
 import MenuSesion from '../../../comercial/components/MenuSesion';
 import { Isotipo } from '../../../comercial/components/Shared';
-import UTMGenerator from '../../../../components/operations/UTMGenerator';
+import { AVISO_CAMBIO } from '../../../../ventanas/herramientas/marketing/abrir';
 import { mensajeDeError, pedirTablero } from '../anuncios/marketingApi';
 import { usePeriodoDeUrl } from '../anuncios/usePeriodoDeUrl';
 import { useBaseDeConteo } from '../anuncios/baseDeConteo';
@@ -24,22 +24,22 @@ import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
 import LearnationMarketing from './LearnationMarketing';
-import Ajustes from './Ajustes';
 import '../../../comercial/comercial.css';
 import '../../../../components/dashboard/pareja.css';
 import '../anuncios/anuncios.css';
 import '../todos/todos.css';
 import './unificado.css';
 
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Leads, lm: LearnationMarketing, ajustes: Ajustes };
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Leads, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
- * Otras), Learnation Marketing y Ajustes; dentro de un embudo se elige la vista (Rendimiento, Leads). Todo lo que
+ * Otras) y Learnation Marketing; dentro de un embudo se elige la vista (Rendimiento, Leads). Todo lo que
  * cambia lo que se ve va en un solo Filtro en la cabecera (ADR-W456): período, «Contar por», segmento y, en la tabla de
  * Setting, sus controles. Se conserva al cambiar. Cada vista recibe la fuente del
  * embudo por props y muestra los componentes de las pantallas de hoy sin su cabecera. Todo vive en la URL (`s`, `v`,
- * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario.
+ * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario. Lo que era Ajustes (Meta y UTMs) son herramientas
+ * de la sección (ADR-W461): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
  */
 const MarketingPage = () => {
     const reducir = useReducedMotion();
@@ -56,8 +56,13 @@ const MarketingPage = () => {
     const [version, setVersion] = useState(0);
     const [slot, setSlot] = useState(null);
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
+    // Lo cambiado en una herramienta de Marketing (una clave, un embudo, una sincronización) se ve acá.
+    useEffect(() => {
+        window.addEventListener(AVISO_CAMBIO, recargar);
+        return () => window.removeEventListener(AVISO_CAMBIO, recargar);
+    }, [recargar]);
 
-    // El tablero de anuncios lo comparten Resultados, Rendimiento y Ajustes: se pide una vez por período (y segmento).
+    // El tablero de anuncios lo comparten Resultados y Rendimiento: se pide una vez por período (y segmento).
     const segmentos = conSegmento ? segmentoDeUrl(params) : [];
     const segmento = segmentos.join(',');
     const { datos, error: fallo, cargando, setDatos } = useDatosCacheados(`mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
@@ -66,7 +71,7 @@ const MarketingPage = () => {
     const tablero = { datos, error: fallo ? mensajeDeError(fallo, 'No se pudo cargar Marketing.') : null, cargando, setDatos };
     const estadoMeta = useEstadoDeMeta({ meta: datos?.meta, onActualizado: recargar });
 
-    // `ir('rendimiento', 'setting')`: una vista de un embudo (sin embudo, el de ahora); `ir('ajustes')`: una sección.
+    // `ir('rendimiento', 'setting')`: una vista de un embudo (sin embudo, el de ahora); `ir('lm')`: una sección.
     const ir = (destino, embudo) => {
         const esVista = VISTAS.some((x) => x.value === destino);
         const s = esVista ? (embudo || seccion.id) : destino;
@@ -115,16 +120,8 @@ const MarketingPage = () => {
                 </div>
             </div>
 
-            {/* El generador es Tailwind y va FUERA del `.dc-shell` (su reset de botones le borraría los estilos). */}
-            {seccion.id === 'ajustes' && (
-                <div className="mk-wrap mk-wrap--legado mku-utm">
-                    <h2 className="t-h3">Generar UTMs</h2>
-                    <div className="mk-legado"><UTMGenerator /></div>
-                </div>
-            )}
-
             <div className="dc-shell dc-shell--embebido">
-                <DockSecciones secciones={SECCIONES} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Marketing"
+                <DockSecciones secciones={SECCIONES} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Marketing" area="marketing"
                     despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, 'Marketing')} grupos={grupos} />} />
             </div>
         </div>

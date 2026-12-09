@@ -138,7 +138,7 @@ const RendimientoWorkshop = ({ desde, hasta, moneda, embudos, fuente, cuentas, v
                     </div>
                     <div className="panel-cab-der">
                         <button type="button" className="btn btn--linea btn--sm" onClick={irAMeta}
-                            title="¿Falta un anuncio o sobra? Se cambia su embudo en la pestaña Meta Ads">
+                            title="¿Falta un anuncio o sobra? Se cambia su embudo">
                             <Tags aria-hidden="true" />
                             Corregir embudos
                         </button>

@@ -1,8 +1,9 @@
-import { CircleDot, LayoutDashboard, MessageCircle, Presentation, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { CircleDot, LayoutDashboard, MessageCircle, Presentation, Sparkles } from 'lucide-react';
 
 // Marketing unificado por embudo (ADR-W454, reemplaza el orden por trabajo de W449): el dock trae los embudos y,
 // dentro de cada uno, las vistas. `fuente`: la fuente que el embudo le pasa a las vistas de hoy; `vistas`: las que
-// tiene. Resultados es solo el Resumen: en un embudo, sus cifras van arriba de Rendimiento (ADR-W455).
+// tiene. Resultados es solo el Resumen: en un embudo, sus cifras van arriba de Rendimiento (ADR-W455). Ajustes se fue:
+// ahora son herramientas de la sección (ADR-W461); un link viejo a `s=ajustes` cae en el Resumen.
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
     { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
@@ -15,7 +16,6 @@ export const SECCIONES = [
     { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
-    { id: 'ajustes', label: 'Ajustes', Icono: SlidersHorizontal, pregunta: 'Meta y UTMs' },
 ];
 
 // Los links de antes (W449): `s` era la vista y `fuente` el embudo.

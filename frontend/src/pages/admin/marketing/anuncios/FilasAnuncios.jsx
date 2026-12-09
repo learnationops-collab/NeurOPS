@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Archive, ArchiveRestore, ChevronRight, FolderInput } from 'lucide-react';
+import { Archive, ArchiveRestore, ChevronRight, FolderInput, Tags } from 'lucide-react';
 import { Celda } from './CeldasTabla';
 import MenuFila from './MenuFila';
 import { textoMeta } from './metricas';
@@ -79,12 +79,13 @@ export const FilaGrupo = ({ nodo, prof, abierta, onAbrir, sel, onElegir, piezas,
  * Una palabra clave. En el árbol cuelga de su conjunto (`id`, `padre`, `prof`); sin agrupar (`plano`) dice
  * debajo su campaña y su conjunto. `enVarios`: en cuántos conjuntos aparece (sus cifras son las de toda ella).
  */
-export const FilaAnuncio = ({ f, id, padre = null, prof = 0, plano = false, enVarios = 0, elegida, onElegir, onEditar, onArchivar, subtitulo, piezas, moneda, refs }) => {
+export const FilaAnuncio = ({ f, id, padre = null, prof = 0, plano = false, enVarios = 0, elegida, onElegir, onEditar, onArchivar, onVerEnMeta = null, subtitulo, piezas, moneda, refs }) => {
     const sub = plano && f.campana
         ? `${f.campana} › ${f.conjunto ?? 'Sin conjunto'}`
         : [subtitulo(f, textoMeta(f.meta)), enVarios && `en ${enVarios} conjuntos`].filter(Boolean).join(' · ');
     const acciones = f.clave === null ? [] : [
         { key: 'mover', label: f.campana ? 'Cambiar campaña y conjunto' : 'Elegir campaña y conjunto', Icono: FolderInput, onElegir: () => onEditar(f) },
+        ...(onVerEnMeta && f.meta?.anuncios ? [{ key: 'meta', label: 'Ver sus anuncios en Meta', Icono: Tags, onElegir: () => onVerEnMeta(f) }] : []),
         f.archivado
             ? { key: 'archivar', label: 'Volver a mostrar', Icono: ArchiveRestore, onElegir: () => onArchivar(f, false) }
             : { key: 'archivar', label: 'Archivar: esconderla de la tabla', Icono: Archive, onElegir: () => onArchivar(f, true) },

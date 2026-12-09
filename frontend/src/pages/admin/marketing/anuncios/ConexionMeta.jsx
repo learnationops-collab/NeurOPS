@@ -85,7 +85,18 @@ const hace = (iso) => {
     return f.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
-const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta, version = 0, onCambio }) => {
+// Lo que se muestra (ADR-W461): 'estado' (conexión, actualizar y sincronizar), 'cobertura' (las cuatro cifras) y
+// 'tabla'. Las herramientas de Marketing usan una parte cada una; la pantalla vieja, todas.
+const PARTES = ['estado', 'cobertura', 'tabla'];
+
+/** `filtro`: null, 'sinClave' (los de Setting con gasto y sin palabra clave) o { clave } (los anuncios de esa palabra). */
+const filtrar = (anuncios, filtro) => {
+    if (filtro === 'sinClave') return anuncios.filter((a) => !a.clave && (!a.embudo || a.embudo === 'setting') && a.gasto > 0);
+    if (filtro?.clave) return anuncios.filter((a) => a.clave === filtro.clave);
+    return anuncios;
+};
+
+const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta, version = 0, onCambio, partes = PARTES, filtro = null }) => {
     const [dias, setDias] = useState(30);
     const [sincronizando, setSincronizando] = useState(false);
     const [guardando, setGuardando] = useState(null);
@@ -176,7 +187,7 @@ const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta,
         const todos = datos?.anuncios || [];
         const activos = todos.filter((a) => a.estado === 'ACTIVE');
         // Solo los de Setting (o sin clasificar): los de Workshop y Contratación no llevan palabra clave.
-        const sinClave = todos.filter((a) => !a.clave && (!a.embudo || a.embudo === 'setting') && a.gasto > 0);
+        const sinClave = filtrar(todos, 'sinClave');
         return {
             gasto: todos.reduce((s, a) => s + (a.gasto || 0), 0),
             anuncios: todos.length,
@@ -196,10 +207,13 @@ const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta,
     const actualizando = estadoMeta?.actualizando;
     const tono = datos.muestra ? 'info' : datos.conectado ? 'success' : 'warning';
 
+    const anuncios = filtrar(datos.anuncios, filtro);
+    const ver = (parte) => partes.includes(parte);
+
     return (
         <div className="vista mk-vista">
-            <section className="panel mk-conexion">
-                <div className="mk-conexion-fila">
+            {(ver('estado') || ver('cobertura')) && <section className="panel mk-conexion">
+                {ver('estado') && <div className="mk-conexion-fila">
                     <div className="mk-conexion-id">
                         <span className="chip" style={{ '--c': `var(--${tono})` }}>
                             {datos.conectado ? <CheckCircle2 aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}
@@ -239,13 +253,13 @@ const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta,
                             </button>
                         </span>
                     </div>
-                </div>
-                {!datos.conectado && (
+                </div>}
+                {ver('estado') && !datos.conectado && (
                     <ol className="mk-pasos t-cap mut">
                         {PASOS.map((p) => <li key={p}>{p}</li>)}
                     </ol>
                 )}
-                <div className="pareja mk-cobertura" style={{ '--min': '170px', '--g': 'var(--s3)' }}>
+                {ver('cobertura') && <div className="pareja mk-cobertura" style={{ '--min': '170px', '--g': 'var(--s3)' }}>
                     <div className="tarjeta">
                         <p className="t-eyebrow">{COBERTURA[0]}</p>
                         <p className="mk-cob-n num">{formatear(cobertura.gasto, 'money', moneda)}</p>
@@ -275,27 +289,27 @@ const ConexionMeta = ({ desde, hasta, filasTablero, moneda, cuentas, estadoMeta,
                         <p className="mk-cob-n num">{cobertura.organicas.length}</p>
                         <p className="t-cap mut40">palabras clave con leads, sin anuncio en Meta</p>
                     </div>
-                </div>
-            </section>
+                </div>}
+            </section>}
 
-            <section className="panel mk-panel-tabla">
+            {ver('tabla') && <section className="panel mk-panel-tabla">
                 <div className="panel-cab mk-tabla-barra">
                     <div className="mk-cab-txt">
                         <h2 className="t-h3">{TITULO_TABLA}</h2>
                     </div>
                 </div>
-                {!datos.anuncios.length ? (
+                {!anuncios.length ? (
                     <p className="t-cap mut mk-vacio">
-                        {datos.conectado
+                        {filtro ? 'Ningún anuncio con ese filtro en el período.' : datos.conectado
                             ? 'Ningún anuncio gastó en el período (o todavía no se sincronizó: tocá «Sincronizar»).'
                             : 'Cuando Meta Ads esté conectado, acá vas a ver cada campaña, conjunto y anuncio con su gasto.'}
                     </p>
                 ) : (
-                    <ArbolMeta anuncios={datos.anuncios} claves={datos.claves} leadsPorClave={leadsPorClave}
+                    <ArbolMeta anuncios={anuncios} claves={datos.claves} leadsPorClave={leadsPorClave}
                         cuentas={listaCuentas} moneda={moneda} guardando={guardando}
                         onElegirClave={elegirClave} onElegirEmbudo={elegirEmbudo} onElegirPrograma={elegirPrograma} />
                 )}
-            </section>
+            </section>}
         </div>
     );
 };
