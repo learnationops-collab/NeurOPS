@@ -165,14 +165,14 @@ No cuenta nada nuevo: reordena `anuncios_service.tablero` y `fuentes_service` (a
 
 En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formulario, closer) existen pero arrancan ocultas (`NUEVAS_V3`, vista de columnas v3), con la vista hecha «Calidad del lead».
 
-## Marketing unificado (ADR-W449, W451, W454)
+## Marketing unificado (ADR-W449, W451, W454, W455)
 
-`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent), ordenada por embudo (W454): el dock trae Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes, y dentro de un embudo un selector elige la vista (Resultados, Rendimiento, Leads; Otras no tiene Rendimiento). La cabecera es común: período y, en Resultados (salvo Workshop), segmento. Vive en la URL (`s` sección, `v` vista, `periodo`, `desde`, `hasta`, `segmento`; los links de antes, con `s` = vista y `fuente`, se traducen) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Es el área Marketing del Portal (admin, operador y dirección de marketing) y la entrada de la dirección de marketing (W453). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` (se llega por URL o desde el dock de admin) hasta que se apruebe cada sección. Orgánico, como embudo propio, queda por evaluar.
+`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent), ordenada por embudo (W454): el dock trae Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes, y dentro de un embudo un selector elige la vista: Rendimiento (con sus cifras arriba, lo que era Resultados, W455) o Leads. La cabecera es común: período y, en Resumen y Otras, segmento. Vive en la URL (`s` sección, `v` vista, `periodo`, `desde`, `hasta`, `segmento`; los links de antes, con `s` = vista y `fuente`, se traducen) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Es el área Marketing del Portal (admin, operador y dirección de marketing) y la entrada de la dirección de marketing (W453). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` (se llega por URL o desde el dock de admin) hasta que se apruebe cada sección. Orgánico, como embudo propio, queda por evaluar.
 
 - **Resumen:** Todos › Resumen, Métrica por métrica y el gasto por embudo (tocar Setting o Workshop abre su Rendimiento).
-- **Setting:** Resultados (sus tarjetas), Rendimiento (la tabla por palabra clave, abajo) y Leads (Entrantes).
-- **Workshop:** Resultados (sus tarjetas), Rendimiento (`RendimientoWorkshop`) y Leads (Todos › Segmentos).
-- **Otras:** Resultados (`OtrasVista`) y Leads (Todos › Segmentos).
+- **Setting:** Rendimiento (sus tarjetas y la tabla por palabra clave, abajo) y Leads (Entrantes).
+- **Workshop:** Rendimiento (`RendimientoWorkshop`, que ya traía sus tarjetas) y Leads (Todos › Segmentos).
+- **Otras:** Rendimiento (`OtrasVista`) y Leads (Todos › Segmentos).
 - **Learnation Marketing:** el acceso al sistema de Operaciones.
 - **Ajustes:** las referencias, la conexión con Meta y el generador de UTMs.
 

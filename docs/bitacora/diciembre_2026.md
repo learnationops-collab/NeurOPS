@@ -742,3 +742,6 @@
 
 ### 09/12/2026 · Marketing unificado por embudo (ADR-W454)
 - El dock de `/marketing` pasa a Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes; dentro de cada embudo, un selector Resultados / Rendimiento / Leads. La URL usa `s` y `v`; los links de antes se traducen.
+
+### 09/12/2026 · Marketing: Resultados dentro de Rendimiento (ADR-W455)
+- En Setting, Workshop y Otras quedan Rendimiento y Leads; las tarjetas de la fuente van arriba de Rendimiento. Resultados queda solo en el Resumen.

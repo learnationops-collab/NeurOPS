@@ -1,19 +1,19 @@
 import { CircleDot, LayoutDashboard, MessageCircle, Presentation, SlidersHorizontal, Sparkles } from 'lucide-react';
 
 // Marketing unificado por embudo (ADR-W454, reemplaza el orden por trabajo de W449): el dock trae los embudos y,
-// dentro de cada uno, las vistas (Resultados, Rendimiento, Leads). `fuente`: la fuente que el embudo le pasa a las
-// vistas de hoy; `vistas`: las que tiene (Otras no viene de anuncios: no tiene Rendimiento).
+// dentro de cada uno, las vistas. `fuente`: la fuente que el embudo le pasa a las vistas de hoy; `vistas`: las que
+// tiene. Resultados es solo el Resumen: en un embudo, sus cifras van arriba de Rendimiento (ADR-W455).
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
-    { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Qué rinde y qué cortar' },
+    { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
 ];
 
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
-    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['resultados', 'rendimiento', 'leads'] },
-    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['resultados', 'rendimiento', 'leads'] },
-    { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['resultados', 'leads'] },
+    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'leads'] },
+    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads'] },
+    { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
     { id: 'ajustes', label: 'Ajustes', Icono: SlidersHorizontal, pregunta: 'Referencias, Meta y UTMs' },
 ];

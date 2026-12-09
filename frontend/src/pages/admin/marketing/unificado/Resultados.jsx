@@ -1,19 +1,17 @@
 import { useMemo } from 'react';
 import { ErrorDeCarga } from '../esqueletos';
-import OtrasVista from '../OtrasVista';
 import EmbudosResumen from '../anuncios/EmbudosResumen';
-import { TarjetasFuente } from '../anuncios/FuentesResumen';
 import { useRegistrosMarketing } from '../anuncios/useRegistrosMarketing';
 import ResumenTodos, { EsqueletoResumen } from '../todos/ResumenTodos';
 import MetricaPorMetrica from '../todos/MetricaPorMetrica';
 import { SETTING, WORKSHOP, gruposDe } from '../todos/comparacion';
 
 /**
- * Marketing › Resultados (ADR-W449, W454): cuánto se gasta y cuánto vuelve. En Resumen, Setting contra Workshop
- * (lo que era Todos › Resumen y Métrica por métrica) y el gasto en Meta por embudo; en un embudo, sus cifras.
+ * Marketing › Resumen (ADR-W449, W454, W455): Setting contra Workshop (lo que era Todos › Resumen y Métrica por
+ * métrica) y el gasto en Meta por embudo. Las cifras de cada embudo están en su Rendimiento.
  * Todo sale del tablero de anuncios que pide la cabecera (`tablero`), acotado al segmento elegido.
  */
-const Resultados = ({ fuente, rango, base, tablero, recargar, segmento, segmentos, ir }) => {
+const Resultados = ({ rango, base, tablero, recargar, ir }) => {
     const { datos, error } = tablero;
     const registros = useRegistrosMarketing(rango.desde, rango.hasta, datos?.moneda, base);
     const fuentes = datos?.fuentes?.fuentes;
@@ -21,19 +19,7 @@ const Resultados = ({ fuente, rango, base, tablero, recargar, segmento, segmento
     const workshop = fuentes?.find((f) => f.key === WORKSHOP.key) || null;
     const grupos = useMemo(() => (setting && workshop ? gruposDe(setting, workshop, datos?.moneda) : null), [setting, workshop, datos?.moneda]);
 
-    if (fuente === 'otras') {
-        return <OtrasVista datos={datos} error={error} rango={rango} base={base} segmento={segmento} segmentos={segmentos} recargar={recargar} />;
-    }
     if (error && !datos) return <ErrorDeCarga titulo={error} onReintentar={recargar} />;
-    if (fuente === 'setting' || fuente === 'workshop') {
-        return (
-            <div className="vista mk-vista">
-                <TarjetasFuente fuente={fuente === 'setting' ? setting : workshop} moneda={datos?.moneda} sinRepetidos
-                    onVer={(metrica, titulo) => registros.abrir(fuente, metrica, titulo)} />
-                {registros.panel}
-            </div>
-        );
-    }
     if (!datos) return <EsqueletoResumen />;
     return (
         <div className="vista mk-vista">

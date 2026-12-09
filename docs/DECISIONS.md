@@ -3882,3 +3882,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el dock trae Resumen (Setting contra Workshop y el gasto por embudo), Setting, Workshop, Otras, Learnation Marketing y Ajustes. Dentro de un embudo, un selector elige Resultados, Rendimiento o Leads (Otras no tiene Rendimiento). La URL pasa a `s` (sección) y `v` (vista); los links de antes se traducen. Las vistas son los mismos componentes.
 - **Qué se pierde:** cambiar de embudo sin cambiar de vista (por ejemplo, de Rendimiento de Setting a Rendimiento de Workshop) ahora son dos clics: el embudo nuevo abre en Resultados. Leads con todas las fuentes juntas ya no está en el Resumen; sigue en Leads de Workshop u Otras (Segmentos muestra todas las fuentes).
 - **Consecuencias:** sin migración ni backend. Orgánico como embudo propio queda por evaluar.
+
+## ADR-W455 · Marketing unificado: Resultados de cada embudo entra en su Rendimiento
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Marketing (`pages/admin/marketing/unificado/`). Sigue a W454.
+- **Contexto:** dentro de Setting y Workshop, Resultados eran solo las tarjetas de la fuente; Santi pidió unirlo con Rendimiento.
+- **Decisión:** cada embudo tiene dos vistas, Rendimiento y Leads. Rendimiento de Setting muestra arriba sus tarjetas (gasto, entrantes, agendas, ventas, cash) y debajo la tabla por palabra clave; el de Workshop ya las traía; el de Otras es `OtrasVista`. Resultados queda solo como el Resumen. El segmento se elige en Resumen y en Otras; el selector de base, en Resumen y en Rendimiento de Setting y Otras.
+- **Qué se pierde:** las tarjetas de Setting ya no se parten por segmento (la tabla por palabra clave nunca lo hizo).
+- **Consecuencias:** sin backend. Los links con `v=resultados` de un embudo abren su Rendimiento.

@@ -49,7 +49,8 @@ const MarketingPage = () => {
     const { seccion, vista } = ubicacionDe(params);
     const fuente = seccion.fuente || 'todas';
     const filtros = Boolean(vista);
-    const conSegmento = vista === 'resultados' && fuente !== 'workshop';
+    // El segmento acota el tablero: en el Resumen y en Otras, donde todo sale de él.
+    const conSegmento = seccion.id === 'resumen' || seccion.id === 'otras';
     const { base, elegirBase } = useBaseDeConteo();
     const [version, setVersion] = useState(0);
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
@@ -67,7 +68,7 @@ const MarketingPage = () => {
     const ir = (destino, embudo) => {
         const esVista = VISTAS.some((x) => x.value === destino);
         const s = esVista ? (embudo || seccion.id) : destino;
-        cambiar({ s: s === 'resumen' ? null : s, v: esVista && destino !== 'resultados' ? destino : null, fuente: null });
+        cambiar({ s: s === 'resumen' ? null : s, v: esVista && destino !== 'rendimiento' ? destino : null, fuente: null });
         window.scrollTo({ top: 0, behavior: reducir ? 'auto' : 'smooth' });
     };
 
@@ -92,7 +93,7 @@ const MarketingPage = () => {
                                                 if (esFecha(desde) && esFecha(hasta)) cambiar({ periodo: 'personalizado', desde, hasta });
                                             }} />
                                     )} />
-                                {vista === 'resultados' && <SelectorBase base={base} onChange={elegirBase} />}
+                                {(vista === 'resultados' || (vista === 'rendimiento' && fuente !== 'workshop')) && <SelectorBase base={base} onChange={elegirBase} />}
                                 <IconButton label="Volver a cargar" onClick={recargar} disabled={cargando}
                                     icon={<RefreshCw className={cargando ? 'mk-gira' : ''} aria-hidden="true" />} />
                             </>
