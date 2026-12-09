@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Marketing unificado: una vista, 5 secciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
+    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --mag:#ff3d9a; --set:#38bdf8; --ws:#f0b440; --otr:#a78bfa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:20px 16px 120px; }
+  .wrap { max-width:1400px; margin:0 auto; display:grid; gap:16px; }
+  h1 { margin:0; font-size:26px; font-weight:800; } h2 { margin:0; font-size:16px; font-weight:800; }
+  .nota { font-size:13px; color:var(--mut); line-height:1.6; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
+  .nota b { color:var(--ink); } .nota ul { margin:6px 0 0; padding-left:18px; }
+  .nuevo { font:800 9.5px Inter; letter-spacing:.08em; color:var(--mag); border:1px solid var(--mag); border-radius:6px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
+  .viene { font-size:11px; color:var(--mut2); } .viene em { font-style:normal; color:var(--mut); }
+  .mut { color:var(--mut); } .num { font-variant-numeric:tabular-nums; } .s { font-size:12px; color:var(--mut); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:grid; gap:12px; }
+  .cab { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; } .sp { flex:1; }
+  .ctl { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); }
+  .seg { display:inline-flex; background:var(--in); border:1px solid var(--line); border-radius:10px; padding:2px; flex-wrap:wrap; }
+  .seg button { border:0; background:transparent; color:var(--mut); font:600 12px Inter; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .seg button.on { background:var(--card2); color:var(--ink); }
+  .seg button i { width:8px; height:8px; border-radius:50%; }
+  .btn { border:1px solid var(--line); background:var(--card2); color:var(--ink); font:700 12px Inter; padding:8px 12px; border-radius:10px; cursor:pointer; }
+  .btn.cta { background:var(--mag); border-color:var(--mag); color:#fff; }
+  .eyebrow { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
+  .tono-ok { color:var(--ok); } .tono-warn { color:var(--warn); } .tono-err { color:var(--err); } .tono-gris { color:var(--mut2); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; }
+  /* Cabecera común */
+  .tope { position:sticky; top:0; z-index:5; background:rgba(11,13,31,.92); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:18px; padding:14px 16px; display:grid; gap:10px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { border:1px solid var(--line); background:var(--in); color:var(--mut); border-radius:999px; padding:4px 10px; font:700 11.5px Inter; cursor:pointer; }
+  .chip.on { color:var(--ink); border-color:var(--mag); }
+  .frase { font-size:12.5px; color:var(--mut); } .frase b { color:var(--ink); }
+  /* KPIs */
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:grid; gap:4px; }
+  .kpi .v { font-size:24px; font-weight:800; }
+  .kpi .c { font-size:12.5px; color:var(--mut); } .kpi .c b { font-size:14px; }
+  .vs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:900px){ .vs{grid-template-columns:1fr;} }
+  /* Tablas */
+  .tw { overflow:auto; border:1px solid var(--line); border-radius:14px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.ancha { min-width:1250px; }
+  th { position:sticky; top:0; background:#12152b; text-align:right; font:700 10px Inter; letter-spacing:.06em; text-transform:uppercase; color:var(--mut2); padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th.izq, td.izq { text-align:left; } th.grupo { text-align:center; color:var(--mut); }
+  td { padding:9px 8px; border-bottom:1px solid #1f2342; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.fila { cursor:pointer; } tr.fila:hover td { background:#181c38; }
+  tr.total td { font-weight:800; background:#12152b; }
+  tr.grupo-f td { background:#141831; font-weight:700; color:var(--mut); }
+  td.sep, th.sep { border-left:1px solid var(--line); }
+  .kw b { font-size:13px; } .kw small { display:block; color:var(--mut2); font-size:11px; }
+  .pill { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 9px; font:700 11px Inter; }
+  .v-escalar { background:rgba(47,197,138,.15); color:var(--ok); } .v-mantener { background:rgba(91,155,255,.15); color:var(--info); }
+  .v-revisar { background:rgba(240,180,64,.15); color:var(--warn); } .v-cortar { background:rgba(255,107,107,.15); color:var(--err); }
+  .v-temprano { background:#22264a; color:var(--mut); }
+  .madura { font-size:10.5px; color:var(--mut2); display:block; }
+  .barrita { display:inline-flex; width:90px; height:8px; border-radius:99px; overflow:hidden; background:#22264a; vertical-align:middle; gap:1px; }
+  .barrita i { display:block; }
+  .tag { display:inline-flex; gap:5px; align-items:center; font-size:11.5px; color:var(--mut); }
+  .seg-l { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:7px; font:800 11px Inter; }
+  .sA { background:rgba(47,197,138,.18); color:var(--ok); } .sB { background:rgba(91,155,255,.18); color:var(--info); }
+  .sC { background:rgba(240,180,64,.18); color:var(--warn); } .sD { background:rgba(255,61,154,.18); color:var(--mag); } .s- { background:#22264a; color:var(--mut2); }
+  .dos { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; } @media (max-width:1100px){ .dos{grid-template-columns:1fr;} }
+  .lect { display:grid; gap:8px; font-size:13px; line-height:1.5; }
+  .lect div { background:var(--in); border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .lect b { display:block; margin-bottom:2px; }
+  .barras { display:flex; align-items:flex-end; gap:3px; height:120px; padding-top:8px; }
+  .barras div { flex:1; display:flex; flex-direction:column-reverse; gap:1px; }
+  .barras i { display:block; border-radius:3px 3px 0 0; }
+  .ajuste { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .ref-fila { display:grid; grid-template-columns:1fr auto; gap:8px 12px; align-items:center; background:var(--in); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .ref-fila .det { grid-column:1/-1; display:flex; gap:10px; align-items:center; font-size:12px; color:var(--mut); flex-wrap:wrap; }
+  .ref-fila input, .campo { width:100px; background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:6px 8px; font:600 13px Inter; }
+  .ref-fila input:disabled { opacity:.45; }
+  .vacio { text-align:center; padding:40px 16px; color:var(--mut); font-size:13.5px; }
+  .det-kw { display:none; } .det-kw.on { display:grid; }
+  .emb-f { display:grid; grid-template-columns:120px 1fr 60px 90px; gap:10px; align-items:center; font-size:12.5px; }
+  .emb-f .bar { height:14px; border-radius:6px; background:var(--set); display:block; }
+  .ley { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--mut); }
+  /* Dock */
+  .dock { position:fixed; left:50%; bottom:16px; translate:-50% 0; display:flex; gap:6px; padding:8px; border-radius:20px; background:rgba(18,21,43,.95); border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.5); z-index:10; }
+  .dock button { border:1px solid transparent; background:transparent; color:var(--mut); border-radius:14px; padding:10px 16px; font:700 12.5px Inter; cursor:pointer; display:grid; justify-items:center; gap:3px; min-width:96px; }
+  .dock button span { font-size:17px; line-height:1; }
+  .dock button.on { color:var(--ink); background:#2a1532; border-color:var(--mag); }
+  .lm { height:420px; border-radius:14px; background:linear-gradient(170deg,#04071C 0%,#0A0E3D 52%,#060A2A 100%); border:1px solid var(--line); display:grid; place-items:center; color:var(--mut); text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Marketing unificado: una vista, 5 secciones en el dock</h1>
+  <div class="nota"><b>La idea.</b> Hoy Marketing se ordena por fuente (Todos, Workshops, Setting, Otras): 18 pestañas y unas 40 vistas, con la misma pregunta repetida en cada fuente. Acá se ordena <b>por trabajo</b>, y la fuente pasa a ser un filtro de la cabecera.
+    <ul>
+      <li><b>Una cabecera para todo:</b> período, fuente y segmento. Se mantienen al cambiar de sección.</li>
+      <li><b>5 secciones:</b> Resultados, Rendimiento, Leads, Learnation Marketing y Ajustes. La operación del taller va aparte, en su propia sección (después).</li>
+      <li>Cada bloque dice de qué pantalla de hoy viene («Viene de»). Lo que no existe hoy lleva <span class="nuevo">NUEVO</span>. Los números son de ejemplo.</li>
+      <li>Probá cambiar la <b>fuente</b> en cada sección: Rendimiento con Setting es la tabla por keyword (mockup de ayer); con Workshop, los talleres.</li>
+    </ul></div>
+
+  <!-- Cabecera común -->
+  <div class="tope">
+    <div class="cab">
+      <div><span class="eyebrow">Marketing</span><h1 id="titulo">Resultados</h1></div>
+      <span class="sp"></span>
+      <span class="ctl">Período <span class="seg" id="per"><button>7 días</button><button>14 días</button><button class="on">Este mes</button><button>30 días</button><button>Personalizado</button></span></span>
+    </div>
+    <div class="cab">
+      <span class="ctl">Fuente <span class="seg" id="fuente">
+        <button data-f="todas" class="on">Todas</button><button data-f="setting"><i style="background:var(--set)"></i>Setting</button>
+        <button data-f="workshop"><i style="background:var(--ws)"></i>Workshop</button><button data-f="otras"><i style="background:var(--otr)"></i>Otras</button></span></span>
+      <span class="ctl">Segmento <span class="chips" id="segm"><span class="chip on" data-s="A">A</span><span class="chip on" data-s="B">B</span><span class="chip on" data-s="C">C</span><span class="chip on" data-s="D">D</span><span class="chip on" data-s="-">Sin</span></span></span>
+      <span class="sp"></span>
+      <span class="frase" id="frase"></span>
+    </div>
+  </div>
+
+  <div id="lienzo" style="display:grid;gap:16px"></div>
+</div>
+
+<nav class="dock" id="dock"></nav>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const plata = (n) => n == null ? '—' : 'US$ ' + Math.round(n).toLocaleString('es-AR');
+const pct = (n) => n == null ? '—' : Math.round(n) + ' %';
+const veces = (n) => n == null ? '—' : n.toFixed(1) + '×';
+const viene = (t) => `<span class="viene">Viene de <em>${t}</em></span>`;
+
+const SECCIONES = [
+  { k:'resultados', l:'Resultados', i:'◎', q:'Cuánto gastamos y cuánto vuelve' },
+  { k:'rendimiento', l:'Rendimiento', i:'▤', q:'Qué rinde y qué cortar' },
+  { k:'leads', l:'Leads', i:'☰', q:'Cuántos entraron y de qué calidad' },
+  { k:'lm', l:'Learnation Marketing', i:'✦', q:'Producir creativos' },
+  { k:'ajustes', l:'Ajustes', i:'⚙', q:'Meta, UTMs, referencias' },
+];
+let seccion = 'resultados', fuente = 'todas', juzgar = 'auto';
+
+// ---- Datos de ejemplo
+const KW = [
+  { k:'ROADMAP', c:'Residencia › Lead magnet', g:1840, e:212, q:96, d:{f:58,s:31,fo:12,cl:6}, a:31, ab:22, v:6, nc:13800, dias:64 },
+  { k:'ENARM', c:'Residencia › México', g:1320, e:168, q:61, d:{f:62,s:24,fo:11,cl:4}, a:19, ab:9, v:3, nc:6100, dias:41 },
+  { k:'PLAN', c:'Residencia › Lead magnet', g:960, e:141, q:72, d:{f:30,s:20,fo:8,cl:3}, a:21, ab:16, v:4, nc:9200, dias:38 },
+  { k:'MIR', c:'Residencia › España', g:780, e:66, q:18, d:{f:30,s:10,fo:6,cl:2}, a:6, ab:2, v:0, nc:0, dias:52 },
+  { k:'GUIA', c:'Estudio › Lead magnet', g:520, e:94, q:22, d:{f:41,s:22,fo:5,cl:1}, a:5, ab:4, v:1, nc:2300, dias:27 },
+  { k:'EXAMEN', c:'Residencia › Reel', g:410, e:57, q:31, d:{f:12,s:9,fo:3,cl:0}, a:8, ab:6, v:0, nc:0, dias:9 },
+  { k:'FOCO', c:'Estudio › Reel', g:150, e:12, q:5, d:{f:4,s:2,fo:0,cl:0}, a:1, ab:1, v:0, nc:0, dias:4 },
+];
+const TALLERES = [
+  { k:'Sáb 05/12', c:'Cómo estudiar para la residencia', g:1450, e:388, sh:141, a:24, ab:17, v:5, nc:11900, dias:4 },
+  { k:'Sáb 28/11', c:'El método de las 3 vueltas', g:1210, e:301, sh:97, a:17, ab:10, v:4, nc:8600, dias:11 },
+  { k:'Sáb 21/11', c:'Cómo estudiar para la residencia', g:990, e:276, sh:70, a:9, ab:4, v:1, nc:2100, dias:18 },
+];
+const suma = (l, ks) => l.reduce((t, r) => { ks.forEach((x) => t[x] = (t[x] || 0) + (r[x] || 0)); return t; }, {});
+const TOT = suma(KW, ['g','e','q','a','ab','v','nc']);
+const TOTW = suma(TALLERES, ['g','e','sh','a','ab','v','nc']);
+const OTRAS = { g:0, e:null, a:14, ab:9, v:5, nc:10400 };
+
+// ---- Referencias (Ajustes): promedio histórico o valor fijo, cifra por cifra
+const REF = {
+  ent:  { l:'Costo por entrante', hist:7.4, fijo:8, modo:'hist', costo:true },
+  cual: { l:'Costo por cualificado', hist:16.5, fijo:15, modo:'fijo', costo:true },
+  pcual:{ l:'% cualificado en la conversación', hist:44, fijo:40, modo:'hist', pct:true },
+  age:  { l:'Costo por agenda', hist:68, fijo:70, modo:'fijo', costo:true },
+  ab:   { l:'% de agendas A+B', hist:62, fijo:60, modo:'hist', pct:true },
+  cac:  { l:'CAC (costo por venta)', hist:420, fijo:450, modo:'fijo', costo:true },
+  roas: { l:'ROAS New Cash', hist:3.1, fijo:3, modo:'fijo', veces:true },
+};
+const MIN = { e:20, a:5, v:3, madurez:21 };
+const ref = (k) => REF[k][REF[k].modo];
+const desvio = (k, v) => v == null ? null : (REF[k].costo ? (ref(k) - v) / ref(k) : (v - ref(k)) / ref(k));
+const tono = (k, v, ok = true) => { if (!ok || v == null) return 'tono-gris'; const d = desvio(k, v); return d >= 0 ? 'tono-ok' : d >= -0.25 ? 'tono-warn' : 'tono-err'; };
+const met = (r) => ({ ent: r.e ? r.g / r.e : null, cual: r.q ? r.g / r.q : null, pcual: r.e && r.q != null ? r.q * 100 / r.e : null,
+  age: r.a ? r.g / r.a : null, ab: r.a ? r.ab * 100 / r.a : null, cac: r.v && r.g ? r.g / r.v : null, roas: r.g ? r.nc / r.g : null });
+
+function veredicto(r, sinCual) {
+  const m = met(r);
+  const okE = r.e >= MIN.e, okA = r.a >= MIN.a, okV = r.v >= MIN.v && r.dias >= MIN.madurez;
+  let etapa = juzgar;
+  if (etapa === 'auto') etapa = okV ? 'venta' : okA ? 'agenda' : (okE && !sinCual) ? 'cual' : null;
+  if (!etapa || (etapa === 'venta' && !okV) || (etapa === 'agenda' && !okA) || (etapa === 'cual' && (!okE || sinCual))) {
+    return { v:'temprano', t:'Pocos datos', e: r.dias < MIN.madurez ? `${r.dias} días: en maduración` : 'Falta volumen' };
+  }
+  const claves = { cual:['cual','pcual'], agenda:['age','ab'], venta:['cac','roas'] }[etapa];
+  const d = Math.min(...claves.map((k) => desvio(k, m[k]) ?? -1));
+  const e = `Juzgada por ${{ cual:'cualificado', agenda:'agenda', venta:'venta' }[etapa]}`;
+  return d >= 0.15 ? { v:'escalar', t:'Escalar', e } : d >= 0 ? { v:'mantener', t:'Mantener', e } : d >= -0.25 ? { v:'revisar', t:'Revisar', e } : { v:'cortar', t:'Cortar', e };
+}
+
+// ---- Resultados
+function kpi(l, n, costo, k, por, extra = '') {
+  return `<div class="kpi"><span class="eyebrow">${l}</span><span class="v num">${n ?? '—'}</span>
+    <span class="c">${costo === undefined ? extra : `<b class="num ${tono(k, costo)}">${plata(costo)}</b> ${por}${extra ? ' · ' + extra : ''}`}</span></div>`;
+}
+function cifrasDe(f) {
+  if (f === 'setting') { const m = met(TOT); return [kpi('Gasto', plata(TOT.g), undefined, null, null, 'Meta, embudo Setting'), kpi('Entrantes', TOT.e, m.ent, 'ent', 'c/u'),
+    kpi('Cualificados', TOT.q, m.cual, 'cual', 'c/u', pct(m.pcual)), kpi('Agendas', TOT.a, m.age, 'age', 'c/u', `${pct(m.ab)} A+B`), kpi('Ventas', TOT.v, m.cac, 'cac', 'CAC'),
+    kpi('New Cash', plata(TOT.nc), undefined, null, null, `<b class="${tono('roas', m.roas)}">${veces(m.roas)}</b> ROAS`)]; }
+  if (f === 'workshop') { const m = met(TOTW); return [kpi('Gasto', plata(TOTW.g), undefined, null, null, 'Meta, embudo Workshop'), kpi('Registrados', TOTW.e, m.ent, 'ent', 'c/u'),
+    kpi('Show up', TOTW.sh, undefined, null, null, `${pct(TOTW.sh * 100 / TOTW.e)} de los registrados`), kpi('Agendas', TOTW.a, m.age, 'age', 'c/u', `${pct(m.ab)} A+B`), kpi('Ventas', TOTW.v, m.cac, 'cac', 'CAC'),
+    kpi('New Cash', plata(TOTW.nc), undefined, null, null, `<b class="${tono('roas', m.roas)}">${veces(m.roas)}</b> ROAS`)]; }
+  if (f === 'otras') return [kpi('Agendas', OTRAS.a, undefined, null, null, `${pct(OTRAS.ab * 100 / OTRAS.a)} A+B · entrevistas, VSL, referidos`),
+    kpi('Ventas', OTRAS.v, undefined, null, null, 'Sin gasto: no hay costo'), kpi('New Cash', plata(OTRAS.nc), undefined, null, null, 'Sin anuncios')];
+  const g = TOT.g + TOTW.g, a = TOT.a + TOTW.a + OTRAS.a, v = TOT.v + TOTW.v + OTRAS.v, nc = TOT.nc + TOTW.nc + OTRAS.nc;
+  return [kpi('Gasto', plata(g), undefined, null, null, 'Setting + Workshop'), kpi('Agendas', a, g / a, 'age', 'c/u'), kpi('Ventas', v, g / v, 'cac', 'CAC'),
+    kpi('Close rate', pct(v * 100 / a), undefined, null, null, 'ventas ÷ agendas'), kpi('New Cash', plata(nc), undefined, null, null, `<b class="${tono('roas', nc / g)}">${veces(nc / g)}</b> ROAS`)];
+}
+function resultados() {
+  const comparar = fuente === 'todas' ? `
+    <div class="panel"><div class="cab"><h2>Setting contra Workshop</h2><span class="sp"></span>${viene('Todos › Resumen y Métrica por métrica')}</div>
+      <div class="tw"><table><thead><tr><th class="izq">Cifra</th><th style="color:var(--set)">Setting</th><th style="color:var(--ws)">Workshop</th><th class="izq">Gana</th></tr></thead><tbody>
+      ${[['Gasto', TOT.g, TOTW.g, plata, null], ['Agendas', TOT.a, TOTW.a, (x) => x, 'alto'], ['Costo por agenda', TOT.g / TOT.a, TOTW.g / TOTW.a, plata, 'bajo'],
+         ['% A+B de las agendas', TOT.ab * 100 / TOT.a, TOTW.ab * 100 / TOTW.a, pct, 'alto'], ['Ventas', TOT.v, TOTW.v, (x) => x, 'alto'], ['CAC', TOT.g / TOT.v, TOTW.g / TOTW.v, plata, 'bajo'],
+         ['ROAS New Cash', TOT.nc / TOT.g, TOTW.nc / TOTW.g, veces, 'alto']].map(([l, s, w, f, mejor]) => {
+          const gana = !mejor ? '' : (mejor === 'alto' ? s > w : s < w) ? '<span style="color:var(--set)">Setting</span>' : '<span style="color:var(--ws)">Workshop</span>';
+          return `<tr><td class="izq">${l}</td><td>${f(s)}</td><td>${f(w)}</td><td class="izq">${gana}</td></tr>`; }).join('')}
+      </tbody></table></div></div>` : '';
+  const dias = Array.from({ length: 24 }, (_, i) => [40 + Math.round(30 * Math.sin(i / 3) + 25), i % 7 === 4 ? 120 : 15 + (i % 5) * 6]);
+  return `<div class="kpis">${cifrasDe(fuente).join('')}</div>
+    <div class="s" style="margin-top:-6px">${viene('Todos › Dirección (cinco cifras) y los KPIs de Setting, Workshop › Resumen y Otras')}</div>
+    ${comparar}
+    ${fuente === 'otras' ? '' : `<div class="panel"><div class="cab"><h2>Gasto por día</h2><span class="ley"><span><i class="dot" style="background:var(--set)"></i>Setting</span><span><i class="dot" style="background:var(--ws)"></i>Workshop</span></span><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
+      <div class="barras">${dias.map(([s, w]) => `<div>${fuente !== 'workshop' ? `<i style="height:${s * 0.7}px;background:var(--set)"></i>` : ''}${fuente !== 'setting' ? `<i style="height:${w * 0.7}px;background:var(--ws)"></i>` : ''}</div>`).join('')}</div>
+      <span class="s">Los sábados sube Workshop: el gasto del taller se concentra en la semana del vivo.</span></div>`}`;
+}
+
+// ---- Rendimiento
+function barrita(d) {
+  const t = d.f + d.s + d.fo + d.cl || 1, p = [['f','var(--err)','flujo'],['s','#a78bfa','setter'],['fo','var(--warn)','formulario'],['cl','var(--info)','closer']];
+  return `<span class="barrita" title="${p.map(([k,,l]) => `${l}: ${d[k]}`).join(' · ')}">${p.map(([k, c]) => `<i style="width:${d[k]*100/t}%;background:${c}"></i>`).join('')}</span>`;
+}
+function barraRend(extraIzq) {
+  return `<div class="cab">${extraIzq}<span class="sp"></span>
+    <span class="ctl">Juzgar por <span class="seg" id="juz">${[['auto','Automático'],['cual','Cualificado'],['agenda','Agenda'],['venta','Venta']].map(([k, l]) => `<button data-j="${k}" class="${juzgar === k ? 'on' : ''}">${l}</button>`).join('')}</span></span>
+    <span class="ctl">Ventas de <span class="seg"><button class="on" title="Ventas de quienes entraron en el período, aunque compren después">Entraron en el período</button><button>Cobradas en el período</button></span></span></div>`;
+}
+function tablaSetting() {
+  const fila = (r, total) => {
+    const m = met(r), ve = total ? null : veredicto(r);
+    const okV = total || (r.v >= MIN.v && r.dias >= MIN.madurez), okA = total || r.a >= MIN.a, okE = total || r.e >= MIN.e;
+    return `<tr class="${total ? 'total' : 'fila'}" data-k="${r.k || ''}">
+      <td class="izq kw">${total ? 'Total Setting' : `<b>${r.k}</b><small>${r.c} · ${r.dias} días</small>`}</td><td>${plata(r.g)}</td>
+      <td class="sep">${r.e}</td><td class="${tono('ent', m.ent, okE)}">${plata(m.ent)}</td>
+      <td class="sep">${r.q}</td><td class="${tono('pcual', m.pcual, okE)}">${pct(m.pcual)}</td><td class="${tono('cual', m.cual, okE)}">${plata(m.cual)}</td><td>${total ? '' : barrita(r.d)}</td>
+      <td class="sep">${r.a}</td><td class="${tono('age', m.age, okA)}">${plata(m.age)}</td><td class="${tono('ab', m.ab, okA)}">${pct(m.ab)}</td>
+      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac, okV)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td>
+      <td class="${tono('roas', m.roas, okV)}">${veces(m.roas)}${!total && r.dias < MIN.madurez ? '<span class="madura">madurando</span>' : ''}</td>
+      <td class="sep izq">${ve ? `<span class="pill v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
+  };
+  return `<div class="panel">${barraRend(`<h2>Keywords del período</h2><span class="s">${KW.length} con gasto o entrantes</span>
+      <span class="ctl">Agrupar <span class="seg"><button class="on">Keyword</button><button title="El árbol de Meta: campaña › conjunto › anuncio">Campaña › conjunto</button><button>Anuncio</button></span></span>`)}
+    <div class="tw"><table class="ancha"><thead>
+      <tr><th class="izq"></th><th></th><th class="grupo sep" colspan="2">Entrantes</th><th class="grupo sep" colspan="4">Cualificados · calidad <span class="nuevo">NUEVO</span></th>
+        <th class="grupo sep" colspan="3">Agendas</th><th class="grupo sep" colspan="4">Ventas</th><th class="sep"></th></tr>
+      <tr><th class="izq">Keyword</th><th>Gasto</th><th class="sep">N</th><th>$ c/u</th><th class="sep">N</th><th>% cualif.</th><th>$ c/u</th><th>Quién descalifica</th>
+        <th class="sep">N</th><th>$ c/u</th><th>A+B</th><th class="sep">N</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto <span class="nuevo">NUEVO</span></th></tr>
+    </thead><tbody>${[...KW].sort((a, b) => b.g - a.g).map((r) => fila(r)).join('')}${fila(TOT, true)}</tbody></table></div>
+    <div class="cab"><div class="ley"><span><i class="dot" style="background:var(--ok)"></i>Mejor que la referencia</span><span><i class="dot" style="background:var(--warn)"></i>Hasta 25 % peor</span><span><i class="dot" style="background:var(--err)"></i>Más de 25 % peor</span><span><i class="dot" style="background:var(--mut2)"></i>Pocos datos o madurando</span><span>Clic en una fila: su detalle.</span></div>
+      <span class="sp"></span>${viene('Setting › Palabras clave, Meta Ads y Analizar (las referencias, en Ajustes)')}</div></div>
+    <div class="panel det-kw" id="det"></div>
+    <div class="dos"><div class="panel"><div class="cab"><h2>Las dos calidades de cada keyword <span class="nuevo">NUEVO</span></h2></div>
+      <span class="s">Cualificación en la conversación contra segmento de las agendas. El tamaño es el gasto; las líneas, la referencia.</span>
+      <svg id="cuad" viewBox="0 0 560 340" width="100%"></svg></div>
+      <div class="panel lect"><h2>Cómo se lee</h2>
+        <div><b class="tono-ok">Arriba a la derecha: escalar</b>Trae gente buena y pasa la conversación.</div>
+        <div><b class="tono-warn">Arriba a la izquierda: problema de conversación</b>Buen perfil que se pierde con el setter o el guion: va a Ventas › Analizar.</div>
+        <div><b class="tono-warn">Abajo a la derecha: problema de filtro</b>Pasa la conversación pero agenda con perfil C/D: revisar el flujo o el creativo.</div>
+        <div><b class="tono-err">Abajo a la izquierda: público equivocado</b>Cortar o cambiar el creativo.</div></div></div>`;
+}
+function tablaWorkshop() {
+  const fila = (r, total) => {
+    const m = met(r), ve = total ? null : veredicto(r, true);
+    return `<tr class="${total ? 'total' : ''}"><td class="izq kw">${total ? 'Total Workshop' : `<b>${r.k}</b><small>${r.c} · hace ${r.dias} días</small>`}</td><td>${plata(r.g)}</td>
+      <td class="sep">${r.e}</td><td class="${tono('ent', m.ent)}">${plata(m.ent)}</td><td class="sep">${r.sh}</td><td>${pct(r.sh * 100 / r.e)}</td>
+      <td class="sep">${r.a}</td><td class="${tono('age', m.age)}">${plata(m.age)}</td><td class="${tono('ab', m.ab)}">${pct(m.ab)}</td>
+      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac, total || r.dias >= MIN.madurez)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td>
+      <td class="${tono('roas', m.roas, total || r.dias >= MIN.madurez)}">${veces(m.roas)}${!total && r.dias < MIN.madurez ? '<span class="madura">madurando</span>' : ''}</td>
+      <td class="sep izq">${ve ? `<span class="pill v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
+  };
+  return `<div class="panel">${barraRend(`<h2>Talleres del período</h2><span class="ctl">Agrupar <span class="seg"><button class="on">Taller</button><button>Campaña › conjunto</button><button>Anuncio</button><button>Landing (UTM)</button></span></span>`)}
+    <div class="tw"><table class="ancha"><thead>
+      <tr><th class="izq"></th><th></th><th class="grupo sep" colspan="2">Registrados</th><th class="grupo sep" colspan="2">Show up</th><th class="grupo sep" colspan="3">Agendas</th><th class="grupo sep" colspan="4">Ventas</th><th class="sep"></th></tr>
+      <tr><th class="izq">Taller</th><th>Gasto</th><th class="sep">N</th><th>$ c/u</th><th class="sep">N</th><th>%</th><th class="sep">N</th><th>$ c/u</th><th>A+B</th><th class="sep">N</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto <span class="nuevo">NUEVO</span></th></tr>
+    </thead><tbody>${TALLERES.map((r) => fila(r)).join('')}${fila(TOTW, true)}</tbody></table></div>
+    <div class="cab"><span class="s">La misma tabla que Setting, con las etapas del taller. Agrupar por anuncio o landing reemplaza Anuncios de Meta y Tráfico de landings.</span><span class="sp"></span>
+      ${viene('Workshop › Analizar, Resumen, Anuncios de Meta y Tráfico de landings')}</div></div>
+    <div class="panel"><div class="cab"><h2>Qué mueve el resultado de un taller</h2><span class="sp"></span>${viene('Workshop › Correlaciones')}</div>
+      <span class="s">Show up contra cash, show up del taller contra el de las citas, show up contra close rate: como sección de Rendimiento, no como pestaña.</span></div>`;
+}
+function rendimiento() {
+  if (fuente === 'setting') return tablaSetting();
+  if (fuente === 'workshop') return tablaWorkshop();
+  if (fuente === 'otras') return `<div class="panel vacio">Otras no viene de anuncios: no tiene gasto que juzgar.<br>Sus agendas y su calidad están en <b>Leads</b>.</div>`;
+  const filaE = (l, c, r, extra) => { const m = met(r); const ve = veredicto({ ...r, dias:60 }, true);
+    return `<tr class="fila" data-f="${extra}"><td class="izq"><i class="dot" style="background:${c}"></i><b>${l}</b></td><td>${plata(r.g)}</td><td class="sep">${r.a}</td><td class="${tono('age', m.age)}">${plata(m.age)}</td><td class="${tono('ab', m.ab)}">${pct(m.ab)}</td>
+      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td><td class="${tono('roas', m.roas)}">${veces(m.roas)}</td><td class="sep izq"><span class="pill v-${ve.v}">${ve.t}</span></td></tr>`; };
+  return `<div class="panel"><div class="cab"><h2>Los dos embudos con gasto</h2><span class="sp"></span><span class="s">Elegí una fuente arriba (o clic en la fila) para ver keyword por keyword o taller por taller.</span></div>
+    <div class="tw"><table><thead><tr><th class="izq">Embudo</th><th>Gasto</th><th class="sep">Agendas</th><th>$ c/u</th><th>A+B</th><th class="sep">Ventas</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto</th></tr></thead>
+    <tbody>${filaE('Setting', 'var(--set)', TOT, 'setting')}${filaE('Workshop', 'var(--ws)', TOTW, 'workshop')}</tbody></table></div>
+    ${viene('Todos › Gasto en Meta (tarjetas por embudo)')}</div>`;
+}
+function detalle(k) {
+  const r = KW.find((x) => x.k === k); if (!r) return;
+  const m = met(r), ve = veredicto(r);
+  const pasos = [['Entrantes', r.e, m.ent], ['Cualificados', r.q, m.cual], ['Agendas', r.a, m.age], ['Agendas A+B', r.ab, r.ab ? r.g / r.ab : null], ['Ventas', r.v, m.cac]];
+  const dx = m.pcual >= ref('pcual') ? (m.ab >= ref('ab') ? 'Trae buen perfil y pasa la conversación.' : 'Pasa la conversación pero llega con perfil C/D: revisar las preguntas del flujo o el creativo.')
+    : (m.ab >= ref('ab') ? 'El perfil es bueno pero se pierde en la conversación: mirarlo en Ventas › Analizar con los setters.' : 'Trae al público equivocado: cortar o cambiar el creativo.');
+  $('#det').innerHTML = `<div class="cab"><div><span class="eyebrow">${r.c}</span><h2 style="font-size:20px">${r.k} <span class="pill v-${ve.v}">${ve.t}</span></h2></div><span class="sp"></span>
+    <button class="btn" onclick="ir('lm')">Ver el creativo en Learnation Marketing ↗</button><button class="btn" onclick="document.getElementById('det').classList.remove('on')">Cerrar</button></div>
+    <div class="dos"><div style="display:grid;gap:6px"><span class="eyebrow">Embudo y costo por paso</span>${pasos.map(([l, n, c]) =>
+      `<div class="emb-f"><span>${l}</span><span><span class="bar" style="width:${Math.max(2, n * 100 / r.e)}%"></span></span><b class="num">${n}</b><span class="num mut">${plata(c)}</span></div>`).join('')}
+      <span class="s">Cada número abre la lista de personas (en Leads, filtrada a esta keyword).</span></div>
+    <div class="lect"><div><b>Diagnóstico</b>${dx}</div><div><b>Quién descalificó</b>Flujo ${r.d.f} · setter ${r.d.s} · formulario ${r.d.fo} · closer ${r.d.cl}</div>
+      <div><b>Madurez</b>${r.dias} días desde su primer entrante. ${r.dias < MIN.madurez ? `Su ROAS cuenta desde el día ${MIN.madurez}.` : 'Ya se juzga por venta si tiene volumen.'}</div></div></div>`;
+  $('#det').classList.add('on');
+  $('#det').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function cuadrante() {
+  const W = 560, H = 340, P = 44, x = (v) => P + (v / 100) * (W - P - 16), y = (v) => H - P - (v / 100) * (H - P - 16);
+  let s = `<rect x="${P}" y="16" width="${W-P-16}" height="${H-P-16}" fill="#10132a" rx="10"/>
+    <line x1="${x(ref('pcual'))}" y1="16" x2="${x(ref('pcual'))}" y2="${H-P}" stroke="#3a4070" stroke-dasharray="4 4"/><line x1="${P}" y1="${y(ref('ab'))}" x2="${W-16}" y2="${y(ref('ab'))}" stroke="#3a4070" stroke-dasharray="4 4"/>
+    <text x="${W-24}" y="32" text-anchor="end" fill="#2fc58a" font-size="11" font-weight="700">Escalar</text><text x="${P+8}" y="32" fill="#f0b440" font-size="11" font-weight="700">Problema de conversación</text>
+    <text x="${W-24}" y="${H-P-8}" text-anchor="end" fill="#f0b440" font-size="11" font-weight="700">Problema de filtro</text><text x="${P+8}" y="${H-P-8}" fill="#ff6b6b" font-size="11" font-weight="700">Público equivocado</text>
+    <text x="${W/2}" y="${H-12}" text-anchor="middle" fill="#9aa0c3" font-size="11">% cualificado en la conversación →</text>
+    <text x="14" y="${H/2}" fill="#9aa0c3" font-size="11" transform="rotate(-90 14 ${H/2})" text-anchor="middle">% de agendas A+B →</text>`;
+  KW.forEach((r) => { const m = met(r), ve = veredicto(r), rad = 6 + Math.sqrt(r.g) / 3.2;
+    const col = { escalar:'#2fc58a', mantener:'#5b9bff', revisar:'#f0b440', cortar:'#ff6b6b', temprano:'#6d7299' }[ve.v];
+    s += `<g style="cursor:pointer" onclick="detalle('${r.k}')"><circle cx="${x(m.pcual)}" cy="${y(m.ab)}" r="${rad}" fill="${col}" fill-opacity=".28" stroke="${col}"/>
+      <text x="${x(m.pcual)}" y="${y(m.ab) - rad - 4}" text-anchor="middle" fill="#eef0ff" font-size="11" font-weight="700">${r.k}</text></g>`; });
+  $('#cuad').innerHTML = s;
+}
+
+// ---- Leads
+const PERSONAS = [
+  ['Lucía Fernández', 'setting', 'ROADMAP', 'A', 'Cualificada', 'Agendó · compró', 'Odontología'],
+  ['Martín Ríos', 'setting', 'ENARM', 'C', 'Descalificado por el flujo', 'No es médico', '—'],
+  ['Carla Gómez', 'workshop', 'Sáb 05/12', 'B', 'Asistió al vivo', 'Agendó', 'Medicina'],
+  ['Diego Paz', 'setting', 'PLAN', 'B', 'Cualificado', 'En conversación', '—'],
+  ['Ana Torres', 'otras', 'Referido', 'A', '—', 'Agendó · compró', 'Medicina'],
+  ['Pablo Núñez', 'setting', 'MIR', 'D', 'Descalificado por el setter', 'Sin presupuesto', '—'],
+  ['Sofía Medina', 'workshop', 'Sáb 28/11', 'A', 'Asistió al vivo', 'Agendó · compró', 'Medicina'],
+  ['Julián Castro', 'setting', 'ROADMAP', '-', 'Sin respuesta', 'Sin respuesta', '—'],
+];
+const COLOR = { setting:'var(--set)', workshop:'var(--ws)', otras:'var(--otr)' };
+let agruparLeads = 'ninguno';
+function leads() {
+  const lista = PERSONAS.filter((p) => fuente === 'todas' || p[1] === fuente);
+  const grupos = agruparLeads === 'ninguno' ? [[null, lista]] : Object.entries(lista.reduce((g, p) => { const k = agruparLeads === 'fuente' ? p[1] : agruparLeads === 'segmento' ? p[3] : p[2]; (g[k] = g[k] || []).push(p); return g; }, {}));
+  const mat = ['A','B','C','D'].map((s) => [s, ...['Medicina','Odontología','Psicología'].map((pr, i) => Math.max(0, Math.round((s === 'A' ? 22 : s === 'B' ? 18 : s === 'C' ? 11 : 6) * [1, .4, .25][i])))]);
+  return `<div class="kpis">${kpi('Entraron', fuente === 'otras' ? '—' : fuente === 'workshop' ? TOTW.e : fuente === 'setting' ? TOT.e : TOT.e + TOTW.e, undefined, null, null, 'personas únicas')}
+      ${kpi('Cualificados en la conversación', fuente === 'setting' || fuente === 'todas' ? TOT.q : '—', undefined, null, null, fuente === 'workshop' || fuente === 'otras' ? 'Solo Setting conversa antes de agendar' : pct(TOT.q * 100 / TOT.e))}
+      ${kpi('Agendaron', fuente === 'otras' ? OTRAS.a : fuente === 'workshop' ? TOTW.a : fuente === 'setting' ? TOT.a : TOT.a + TOTW.a + OTRAS.a, undefined, null, null, 'con segmento del formulario')}
+      ${kpi('% A+B de las agendas', pct(fuente === 'otras' ? OTRAS.ab * 100 / OTRAS.a : fuente === 'workshop' ? TOTW.ab * 100 / TOTW.a : TOT.ab * 100 / TOT.a), undefined, null, null, 'calidad del perfil')}</div>
+    <div class="panel"><div class="cab"><h2>Quiénes entraron</h2><span class="s">${lista.length} de ejemplo</span>
+      <span class="ctl">Agrupar <span class="seg" id="agL">${[['ninguno','Sin agrupar'],['fuente','Fuente'],['origen','Keyword o taller'],['segmento','Segmento']].map(([k, l]) => `<button data-a="${k}" class="${agruparLeads === k ? 'on' : ''}">${l}</button>`).join('')}</span></span>
+      <span class="sp"></span><button class="btn">Columnas</button><button class="btn">Filtro</button></div>
+      <div class="tw"><table><thead><tr><th class="izq">Persona</th><th class="izq">Fuente</th><th class="izq">Keyword o taller</th><th class="izq">Segmento</th><th class="izq">En la conversación <span class="nuevo">NUEVO</span></th><th class="izq">Dónde está</th><th class="izq">Programa</th></tr></thead><tbody>
+      ${grupos.map(([g, ps]) => (g ? `<tr class="grupo-f"><td class="izq" colspan="7">${g} · ${ps.length}</td></tr>` : '') + ps.map((p) => `<tr><td class="izq"><b>${p[0]}</b></td>
+        <td class="izq"><span class="tag"><i class="dot" style="background:${COLOR[p[1]]}"></i>${p[1][0].toUpperCase() + p[1].slice(1)}</span></td><td class="izq">${p[2]}</td>
+        <td class="izq"><span class="seg-l s${p[3]}">${p[3] === '-' ? '·' : p[3]}</span></td><td class="izq mut">${p[4]}</td><td class="izq">${p[5]}</td><td class="izq mut">${p[6]}</td></tr>`).join('')).join('')}
+      </tbody></table></div>
+      ${viene('Setting › Entrantes, Otras, Todos › Segmentos (la lista estándar con columnas, filtro y agrupar)')}</div>
+    <div class="dos"><div class="panel"><div class="cab"><h2>Segmento por programa</h2><span class="sp"></span>${viene('Todos › Segmentos y Programas y segmentos')}</div>
+      <div class="tw"><table><thead><tr><th class="izq">Segmento</th><th>Medicina</th><th>Odontología</th><th>Psicología</th></tr></thead><tbody>
+      ${mat.map(([s, ...n]) => `<tr><td class="izq"><span class="seg-l s${s}">${s}</span></td>${n.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <span class="s">Cada celda abre esas personas en la lista de arriba.</span></div>
+      <div class="panel"><div class="cab"><h2>Quién descalifica <span class="nuevo">NUEVO</span></h2></div>
+      ${[['El flujo (preguntas de apertura)', 237, 'var(--err)'], ['El setter, a mano', 118, '#a78bfa'], ['El formulario de agenda', 45, 'var(--warn)'], ['El closer en la llamada', 16, 'var(--info)']].map(([l, n, c]) =>
+        `<div class="emb-f" style="grid-template-columns:200px 1fr 50px"><span>${l}</span><span><span class="bar" style="width:${n * 100 / 237}%;background:${c}"></span></span><b class="num">${n}</b></div>`).join('')}
+      <span class="s">Solo Setting. Por keyword, en Rendimiento. Lo del setter se registra desde el 08/12/2026.</span></div></div>`;
+}
+
+// ---- Learnation Marketing y Ajustes
+const lm = () => `<div class="panel"><div class="cab"><h2>Learnation Marketing</h2><span class="sp"></span>${viene('Operaciones › Marketing (se muda acá)')}</div>
+  <div class="lm"><div><b style="font-size:16px;color:var(--ink)">El sistema de Mario, igual que hoy</b><br>Creativos, guiones, producción y publicación, a pantalla completa.<br><br>Desde una keyword de Rendimiento se abre su creativo acá.</div></div></div>`;
+function ajustes() {
+  return `<div class="ajuste">
+    <div class="panel"><div class="cab"><h2>Referencias de Marketing <span class="nuevo">NUEVO</span></h2></div>
+      <span class="s">Contra qué se colorea cada cifra y se calcula el veredicto. Las pone Mario y valen para todos. Promedio histórico = los últimos 90 días, sin el período que se mira.</span>
+      <div id="refs" style="display:grid;gap:8px">${Object.entries(REF).map(([k, r]) => { const f = (v) => r.pct ? v + ' %' : r.veces ? v + '×' : plata(v);
+        return `<div class="ref-fila"><b>${r.l}</b><span class="seg" data-r="${k}"><button data-m="hist" class="${r.modo === 'hist' ? 'on' : ''}">Promedio histórico</button><button data-m="fijo" class="${r.modo === 'fijo' ? 'on' : ''}">Valor fijo</button></span>
+          <div class="det">Histórico: <b class="num" style="color:var(--ink)">${f(r.hist)}</b><span class="sp"></span>Fijo: <input data-i="${k}" value="${r.fijo}" ${r.modo === 'fijo' ? '' : 'disabled'}> ${r.costo ? 'máximo' : 'mínimo'}</div></div>`; }).join('')}
+        <div class="ref-fila"><b>Datos suficientes y madurez</b><span></span><div class="det">Una etapa cuenta con al menos <input value="20" style="width:56px"> entrantes, <input value="5" style="width:56px"> agendas o <input value="3" style="width:56px"> ventas. El ROAS cuenta desde el día <input value="21" style="width:56px">.</div></div></div>
+      ${viene('Nuevo (ADR-W444)')}</div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="panel"><div class="cab"><h2>Conexión con Meta</h2><span class="pill v-escalar">Conectada</span><span class="sp"></span>${viene('Setting › Meta Ads')}</div>
+        <span class="s">2 cuentas publicitarias · última sincronización hoy 09:12 · gasto, mensajes y miniaturas.</span><div class="cab"><button class="btn">Sincronizar ahora</button><button class="btn">Traer días anteriores</button></div></div>
+      <div class="panel"><div class="cab"><h2>Generar UTMs</h2><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
+        <div class="cab"><input class="campo" style="width:220px" placeholder="URL de la landing"><input class="campo" placeholder="campaña"><input class="campo" placeholder="contenido"><button class="btn">Copiar link</button></div></div>
+      <div class="panel"><div class="cab"><h2>Keywords: campaña y archivo</h2><span class="sp"></span>${viene('Setting › Palabras clave (editar agrupación, archivar)')}</div>
+        <span class="s">Agrupar una keyword en otra campaña › conjunto, o archivarla para que no sume. Hoy se hace desde la fila de la tabla; acá queda la lista completa.</span></div>
+    </div></div>`;
+}
+
+// ---- Montaje
+function pintar() {
+  const s = SECCIONES.find((x) => x.k === seccion);
+  $('#titulo').textContent = s.l;
+  $('#dock').innerHTML = SECCIONES.map((x) => `<button class="${x.k === seccion ? 'on' : ''}" data-s="${x.k}"><span>${x.i}</span>${x.l}</button>`).join('');
+  const conFiltros = !['lm', 'ajustes'].includes(seccion);
+  document.querySelectorAll('.tope .cab')[1].style.display = conFiltros ? '' : 'none';
+  const fNom = { todas:'todas las fuentes', setting:'Setting', workshop:'Workshop', otras:'Otras' }[fuente];
+  $('#frase').innerHTML = `<b>${s.q}</b> · ${fNom}, este mes`;
+  $('#lienzo').innerHTML = { resultados, rendimiento, leads, lm, ajustes }[seccion]();
+  if (seccion === 'rendimiento' && fuente === 'setting') cuadrante();
+}
+window.ir = (k) => { seccion = k; pintar(); window.scrollTo({ top:0, behavior:'smooth' }); };
+window.detalle = detalle;
+$('#dock').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); });
+document.querySelectorAll('#per, #fuente').forEach((sg) => sg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  sg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  if (b.dataset.f) { fuente = b.dataset.f; pintar(); }
+}));
+$('#segm').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) c.classList.toggle('on'); });
+$('#lienzo').addEventListener('click', (e) => {
+  const j = e.target.closest('#juz button'); if (j) { juzgar = j.dataset.j; pintar(); return; }
+  const a = e.target.closest('#agL button'); if (a) { agruparLeads = a.dataset.a; pintar(); return; }
+  const r = e.target.closest('.seg[data-r] button'); if (r) { REF[r.parentElement.dataset.r].modo = r.dataset.m; pintar(); return; }
+  const tr = e.target.closest('tr.fila');
+  if (tr && tr.dataset.k) detalle(tr.dataset.k);
+  else if (tr && tr.dataset.f) { fuente = tr.dataset.f; document.querySelectorAll('#fuente button').forEach((x) => x.classList.toggle('on', x.dataset.f === fuente)); pintar(); }
+  const sg = e.target.closest('.seg:not([data-r]):not(#juz):not(#agL)'); const b = e.target.closest('button');
+  if (sg && b && !b.dataset.j) sg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+});
+$('#lienzo').addEventListener('input', (e) => { const k = e.target.dataset.i; if (k) REF[k].fijo = parseFloat(e.target.value) || 0; });
+pintar();
+</script>
+</body>
+</html>
