@@ -815,3 +815,6 @@
 - Los montos de la ficha son un campo de plata: «$» adelante, miles al salir, se pisa tipeando ([CampoMonto.jsx](../../frontend/src/components/ficha/acciones/CampoMonto.jsx)). Lo usan el reporte de venta, el Plan de cuotas, Pagos y Total a pagar.
 - «¿Cuánto vale y cuánto cobraste hoy?»: los dos montos grandes, lado a lado, y una barra Hoy / Queda que se mueve mientras se tipea ([RepartoVenta.jsx](../../frontend/src/components/ficha/acciones/RepartoVenta.jsx)).
 - El plan de cuotas va en dos pantallas: primero cuántas cuotas (con el valor de cada una), después cuándo paga: «Mismo día cada mes» o «Personalizado», con el calendario de la app y el cronograma al lado ([PasoPlan.jsx](../../frontend/src/components/ficha/tabs/PasoPlan.jsx), [CronogramaCuotas.jsx](../../frontend/src/components/ficha/acciones/CronogramaCuotas.jsx)).
+
+### 09/12/2026 · Dashboard: botón para tapar los datos (ADR-W468)
+- En la barra de Analizar (Dashboard, Comparativas, Variabilidad) hay un ojo que desenfoca todas las cifras para mostrar la pantalla sin mostrar los números; queda encendido y se recuerda por persona ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx), [taparDatos.js](../../frontend/src/pages/comercial/components/taparDatos.js)).

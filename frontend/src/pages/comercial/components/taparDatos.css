@@ -1,0 +1,10 @@
+/* «Tapar los datos» (ADR-W468). Sin transición a propósito: una cifra que llega con los datos
+   tapados no puede leerse ni un cuadro. */
+.dc-shell [data-tapado]{filter:blur(clamp(5px,.3em,10px));user-select:none;-webkit-user-select:none}
+/* El botón queda encendido mientras los datos están tapados: se ve que hay algo que destapar. */
+.dc-shell .ibtn.ibtn--tapar{touch-action:manipulation}
+.dc-shell .ibtn.ibtn--tapar[aria-pressed="true"]{color:var(--on-inverso,#050818);background:var(--text-on-surface);
+  border-color:transparent}
+.dc-shell .ibtn.ibtn--tapar svg{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+.dc-shell .ibtn.ibtn--tapar[aria-pressed="true"] svg{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.dc-shell .ibtn.ibtn--tapar svg{transition:none}}

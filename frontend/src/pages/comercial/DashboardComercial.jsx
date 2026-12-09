@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Inbox, Search, Target, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Eye, EyeOff, Inbox, Search, Target, Users, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -39,6 +39,7 @@ import FiltroAnalizar from './components/filtroAnalizar/FiltroAnalizar';
 import SeguimientosMotivos from './components/filtroAnalizar/SeguimientosMotivos';
 import useFiltroAnalizar from './components/filtroAnalizar/useFiltroAnalizar';
 import useEstadoGuardado from '../../hooks/useEstadoGuardado';
+import useTaparDatos from './components/taparDatos';
 import { leerCache } from '../../services/cacheDeVistas';
 import { corregirAgenda, eliminarAgenda as eliminarAgendaApi, getComparativas, getContexto, getResumen, getTabla, getVariabilidad, marcarAgendaDuplicada } from './comercialApi';
 import { getNoCerradas, sincronizarAcademia as sincronizarAcademiaApi } from './comercialApi';
@@ -397,6 +398,10 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
      */
     const compartir = !embebido && !espacio && !tablaFija && !!contexto?.puede_elegir_equipo && rol === 'closers' && !vistaTriage;
     const [filtroAgendas, guardarFiltroAgendas] = useEstadoGuardado('cm_filtro_agendas', { facetas: {}, modo: 'todas' });
+    // «Tapar los datos» (ADR-W468): se recuerda por persona, así una recarga a mitad de una reunión no los destapa.
+    const [privado, guardarPrivado] = useEstadoGuardado('cm_tapar_datos', { on: false });
+    const [vista, setVista] = useState(null);
+    useTaparDatos(vista, privado.on && seccion === 'analizar');
     const facetasCompartidas = filtroAgendas.facetas || {};
     const segCompartido = useMemo(() => (facetasCompartidas.segmento || [])
         .map(s => (s === 'Sin segmento' ? 'sin' : s)).filter(s => ['A', 'B', 'C', 'D', 'sin'].includes(s)),
@@ -894,6 +899,14 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                                 pie={compare === 'custom' ? camposDeLaComparacion : null}
                                 onChange={elegirComparacion} />
                         )}
+
+                        {seccion === 'analizar' && !sinPermiso && (
+                            <button type="button" className="ibtn ibtn--tapar" aria-pressed={privado.on}
+                                aria-label="Tapar los datos" title={privado.on ? 'Mostrar los datos' : 'Tapar los datos'}
+                                onClick={() => guardarPrivado({ on: !privado.on })}>
+                                {privado.on ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                            </button>
+                        )}
                     </div>
                 </div>
                 )}
@@ -915,7 +928,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                 && (seccion !== 'revisar' || segmentoDeUrl || paisDeUrl) && (
                     <BarraPais vista={paisDeLaVista({ seccion, tab, rol, tabla: tablaActual, triage: vistaTriage })} />
                 )}
-                <div className="vista">
+                <div className="vista" ref={setVista}>
                     {/* Sin las dos fechas no se pide nada: se piden acá, en vez de mostrar los
                         datos de otro rango bajo la etiqueta "Personalizado". */}
                     {esperaFechas && faltaPeriodo && (
