@@ -83,6 +83,8 @@ def aplicar_agenda(evento, data, tz_respaldo):
         evento.meet_url = limpiar_url(data.get('meet_url'), 'de Google Meet')
     if 'whatsapp_url' in data:
         evento.whatsapp_url = limpiar_url(data.get('whatsapp_url'), 'del grupo de WhatsApp')
+    if 'whatsapp_url_antiguos' in data:
+        evento.whatsapp_url_antiguos = limpiar_url(data.get('whatsapp_url_antiguos'), 'del grupo de antiguos')
 
 
 def programar_semanal(inicio_local, nombre_zona, semanas, meet_url, whatsapp_url):

@@ -19,6 +19,7 @@ from .daily_close import DailyClose
 from .triage_tracker import TriageTrackerReport
 from .workshop import WorkshopEvent, WorkshopGoals, WorkshopAction
 from .workshop_grupo import WorkshopGrupo
+from .workshop_mensaje import WorkshopMensajeGrupo
 from .workshop_lead import WorkshopLead
 from .landing_session import LandingSession
 from .alert import AlertRule, Alert  # Alertas se retiró el 10/10/2026; las tablas se conservan (ver alert.py)
@@ -69,7 +70,7 @@ __all__ = [
     'TeamMember', 'MonthlyPayroll', 'MonthlyPaymentMethodBalance', 'MonthlySaving',
     'ConciliacionCarga', 'ConciliacionMovimiento', 'ConciliacionRevision',
     'WorkshopEvent',
-    'WorkshopGoals', 'WorkshopAction', 'WorkshopGrupo',
+    'WorkshopGoals', 'WorkshopAction', 'WorkshopGrupo', 'WorkshopMensajeGrupo',
     'WorkshopLead', 'LandingSession',
     'AlertRule', 'Alert',
     'InstallmentPlan', 'Sale', 'SALE_KINDS', 'SALE_STATUSES',

@@ -130,7 +130,8 @@ def valores(evento):
         'hora': f'{inicio.strftime("%H:%M")} (hora de Argentina)' if inicio else '',
         'fecha': f'{DIAS[evento.date.weekday()]} {evento.date.strftime("%d/%m")}',
         'meet': getattr(evento, 'meet_url', None) or '',
-        'grupo': getattr(evento, 'whatsapp_url', None) or '',
+        # El broadcast va a leads de talleres anteriores: los lleva al grupo de antiguos si lo hay (ADR-W460).
+        'grupo': getattr(evento, 'whatsapp_url_antiguos', None) or getattr(evento, 'whatsapp_url', None) or '',
     }
 
 

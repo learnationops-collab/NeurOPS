@@ -770,3 +770,11 @@
 ### 09/12/2026 · Guías por enlace
 - Cada guía tiene «Copiar enlace» en la biblioteca: el enlace abre Work en la pantalla del primer paso y arranca la guía (`?guia=slug`). Para mandarle a alguien su guía por chat o WhatsApp.
 - Una guía se ve igual para cualquier rol: cualquiera puede abrir cualquier guía, y mientras corre se abren las pantallas de sus pasos aunque no sean de su rol.
+
+### 09/12/2026 · Workshop de Dari (ADR-W460)
+- Herramientas › **Workshop** (Dari, admin, operador y dirección de marketing), con cuatro pestañas ([workshopDari/](../../frontend/src/ventanas/herramientas/workshopDari/WorkshopVentana.jsx), [workshop_dari.py](../../app/api/workshop_dari.py)):
+  - **Taller:** fecha y hora (con la de cada país), Meet y los dos grupos de WhatsApp, nuevos y antiguos; adónde mandan hoy las landings (avisa si el taller no tiene grupo nuevo y siguen mandando al anterior) y las agendas en tiempo real. El taller de la semana siguiente se crea solo al abrirla.
+  - **En vivo:** en el grupo, show up, inicio y fin del pitch, cada uno con su hora; los leads de Meta llegan solos.
+  - **Mensajes:** día por día, los mensajes para pegar en el grupo (copiar, abrir el grupo, marcar enviado; editables y con estándar) y los pasos del broadcast que salen ese día, con el tope de hoy.
+  - **Analizar:** costo por lead real (gasto ÷ grupo nuevo) contra el de Meta, costo por agenda y por venta, ROAS New Cash y total, y el embudo con los conteos del vivo.
+- El link `{grupo}` del broadcast es el grupo de antiguos cuando el taller lo tiene. Migración `e2c6a9f4b1d8`.

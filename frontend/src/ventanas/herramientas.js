@@ -2,7 +2,7 @@
 // Academia y `DockTools` de Leadership. Cada una aparece en el menú de sesión (y se puede fijar en el dock)
 // y se abre encima de cualquier pantalla. Sumar una es agregar un item acá y su componente en ./herramientas/.
 import { lazy } from 'react';
-import { CalendarClock, Compass, Megaphone, MessageSquarePlus, Search, Settings, Wallet } from 'lucide-react';
+import { CalendarClock, Compass, Megaphone, MessageSquarePlus, Presentation, Search, Settings, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
 
 export const HERRAMIENTAS = [
@@ -54,6 +54,16 @@ export const HERRAMIENTAS = [
         roles: ['admin', 'operator', 'director_marketing', 'triage'],
         ancho: 1180,
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
+    },
+    // El espacio de Workshop de Dari (ADR-W460, Estrategia 07/12): el taller, el vivo, los mensajes del día y Analizar.
+    {
+        key: 'workshop',
+        label: 'Workshop',
+        hint: 'El taller de la semana: grupos, conteos del vivo, mensajes del día y cómo le fue',
+        Icono: Presentation,
+        roles: ['admin', 'operator', 'director_marketing', 'triage'],
+        ancho: 1240,
+        Componente: lazy(() => import('./herramientas/workshopDari/WorkshopVentana.jsx')),
     },
     // Leadership rápido: lo tuyo de Leadership sin salir de Work (app/api/leadership_rapido.py → /api/v1/rapido).
     // Lo abre el botón Leadership de la tarjeta de sesión; también se fija en el dock.

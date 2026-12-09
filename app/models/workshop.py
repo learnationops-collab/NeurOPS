@@ -94,6 +94,11 @@ class WorkshopEvent(db.Model):
     inicio_at = db.Column(db.DateTime, nullable=True)
     meet_url = db.Column(db.String(300), nullable=True)
     whatsapp_url = db.Column(db.String(300), nullable=True)
+    # Dos grupos por taller (ADR-W460): `whatsapp_url` es el de leads nuevos (solo entra quien viene de las landings,
+    # así miembros contra clics de Meta da el costo por lead real) y este, el de antiguos, al que lleva el broadcast.
+    whatsapp_url_antiguos = db.Column(db.String(300), nullable=True)
+    # Cuándo se anotó cada conteo del vivo ({'show_up': iso UTC, ...}; ADR-W460).
+    vivo_horas = db.Column(db.JSON, nullable=True)
 
     # 'frio' (anuncios a quien no sigue la cuenta) · 'caliente' (a quien ya la sigue); null = sin tipo
     # (los talleres anteriores al 17/11/2026). Los grupos por conjunto son `grupos` (`WorkshopGrupo`).
@@ -287,6 +292,8 @@ class WorkshopEvent(db.Model):
             "inicio_at": (self.inicio_at.isoformat() + 'Z') if self.inicio_at else None,
             "meet_url": self.meet_url,
             "whatsapp_url": self.whatsapp_url,
+            "whatsapp_url_antiguos": self.whatsapp_url_antiguos,
+            "vivo_horas": self.vivo_horas or {},
             "tipo": self.tipo,
             "grupos": len(self.grupos),
 
