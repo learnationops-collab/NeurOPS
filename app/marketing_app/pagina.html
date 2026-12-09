@@ -8417,6 +8417,25 @@ body.lado-open .head .pop{margin-left:auto}
 .aj-ed-tin{width:100%;min-width:0;background:none;border:none;outline:none;color:var(--fg);text-align:right;
   font-family:inherit;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 .aj-ed-tin::placeholder{color:var(--fg-3);font-weight:600}
+/* Pagos: la tarifa se abre en la misma tarjeta. */
+.pg-cfg-b{width:24px;height:24px;margin-left:4px;vertical-align:-6px;opacity:0;transition:opacity .16s ease,transform .3s var(--spring)}
+.pg-cfg-b svg{width:14px;height:14px}
+.pg-fila:hover .pg-cfg-b,.pg-cfg-b:focus-visible,.pg-cfg-b[aria-pressed="true"]{opacity:1}
+.pg-cfg-b:hover svg,.pg-cfg-b[aria-pressed="true"] svg{transform:rotate(60deg);transition:transform .4s var(--spring)}
+.pg-cfg-b[aria-pressed="true"]{color:var(--e)}
+.pg-cfg{grid-column:1/-1;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:12px;border-radius:12px;
+  background:var(--mat-sunken);border:1px solid var(--separator);animation:pgCfg .34s var(--spring) both}
+.pg-cfg-f{display:flex;flex-direction:column;gap:6px;cursor:text}
+.pg-cfg-f>span:first-child{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.pg-cfg-f>span:first-child svg{width:12px;height:12px}
+.pg-cfg-f .aj-ed-tar{width:120px;background:var(--mat-1)}
+.pg-cfg-tot{display:flex;flex-direction:column;justify-content:flex-end;height:38px;margin-left:6px}
+.pg-cfg-tot b{font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--e);line-height:1}
+.pg-cfg-tot small{font-size:11px;color:var(--fg-3)}
+.pg-it svg{width:11px;height:11px;margin-right:4px;flex-shrink:0}
+.pg-it.is-var{border-color:color-mix(in srgb,var(--e) 45%,var(--separator))}
+@keyframes pgCfg{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pg-cfg{animation:none}.pg-cfg-b svg{transition:none}}
 </style>
 
 <div class="shell" id="shell">
@@ -13148,7 +13167,7 @@ body.lado-open .head .pop{margin-left:auto}
           '<input id="ajRaiz" type="url" inputmode="url" spellcheck="false" autocomplete="off" value="' + esc(rz ? rz.u : '') +
           '" placeholder="Pegá el link de la carpeta (por ejemplo, Editados)"></label>' +
         '<p class="aj-nota aj-nota--raiz">Al cambiar el video de una versión, se renombra con su nombre para Meta y se guarda acá, en la carpeta de su campaña y su conjunto.</p>' +
-        (eds.length ? '<div class="aj-eds-h"><span class="sp"></span><span class="h-tar">Por edición</span><span class="h-sig">Sigla</span></div>' +
+        (eds.length ? '<div class="aj-eds-h"><span class="sp"></span><span class="h-tar">Por edición</span><span class="h-tar" title="Lo que se suma si el creativo tiene varios hooks o CTAs">+ Variantes</span><span class="h-sig">Sigla</span></div>' +
         '<div class="aj-eds">' + eds.map(function (n, i) {
         var suyos = S.creativos.filter(function (c) {
           return !c.borrado && String(c.editor || '').trim().toLowerCase() === n.toLowerCase();
@@ -13156,18 +13175,21 @@ body.lado-open .head .pop{margin-left:auto}
         var ver = null;
         suyos.some(function (c) { var v = versionesEd(c); if (v) ver = v; return !!v; });
         var sg = siglaEditor(n), dup = usos[sg] > 1;
-        var tf = tarifaDe(n);
+        var tf = tarifaDe(n), tx = extraDe(n);
         return '<div class="aj-ed" style="--d:' + (i * 50) + 'ms">' + avatarEd(n) +
           '<span class="aj-ed-n"><b>' + esc(n) + '</b>' +
             (ver ? '<code>' + esc(codTxt(ver.raiz.nombre)) + ' | ' + esc(sg) + '</code>'
               : '<small>' + suyos.length + (suyos.length === 1 ? ' creativo' : ' creativos') + '</small>') + '</span>' +
           '<label class="aj-ed-tar' + (tf ? '' : ' is-falta') + '"><i>$</i><input class="aj-ed-tin" data-tarifa="' + esc(n) + '" value="' + esc(montoTxt(tf)) +
             '" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="0" aria-label="Cuánto le pagás a ' + esc(n) + ' por edición"></label>' +
+          '<label class="aj-ed-tar' + (tx ? '' : ' is-falta') + '" title="Se suma si el creativo tiene varios hooks o CTAs"><i>+$</i><input class="aj-ed-tin" data-tarextra="' + esc(n) + '" value="' + esc(montoTxt(tx)) +
+            '" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="0" aria-label="Cuánto se suma a ' + esc(n) + ' si el creativo tiene varios hooks o CTAs"></label>' +
           '<input class="aj-ed-in' + (dup ? ' is-dup' : '') + '" data-sigla="' + esc(n) + '" value="' + esc(sg) +
             '" maxlength="4" spellcheck="false" autocomplete="off" placeholder="' + esc(siglaAuto(n)) + '"' +
             ' aria-label="Sigla de ' + esc(n) + '"' + (dup ? ' title="Otro editor tiene la misma sigla"' : '') + '></div>';
       }).join('') + '</div>' +
         '<p class="aj-nota">Con la tarifa, Dashboard → Editores te dice cuánto le debés a cada uno y cuánto al terminar lo que tiene. ' +
+        '+ Variantes se suma a la edición cuando el creativo tiene varios hooks o varias CTAs. ' +
         'Si un creativo tiene versiones de dos editores, el anuncio se llama RETENER | LU y RETENER | JO. ' +
         'Con ese nombre, Cargar links pone cada video en su versión.</p>'
         : '<p class="aj-nota">Todavía no hay editores: aparecen cuando le ponés editor a un creativo.</p>');
@@ -13259,13 +13281,15 @@ body.lado-open .head .pop{margin-left:auto}
         refrescar();
       };
     });
-    Array.prototype.forEach.call(cfgEl.querySelectorAll('[data-tarifa]'), function (el) {
+    Array.prototype.forEach.call(cfgEl.querySelectorAll('[data-tarifa],[data-tarextra]'), function (el) {
+      var esExtra = el.hasAttribute('data-tarextra');
       el.onclick = function (ev) { ev.stopPropagation(); };
       el.onkeydown = function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') el.blur(); };
       el.oninput = function () { el.value = el.value.replace(/[^\d.,]/g, '').slice(0, 9); };
       el.onchange = function () {
         if (!writable()) { toast('Esta vista no puede escribir.', 'warning'); return; }
-        guardarTarifa(el.getAttribute('data-tarifa'), el.value);
+        if (esExtra) guardarExtra(el.getAttribute('data-tarextra'), el.value);
+        else guardarTarifa(el.getAttribute('data-tarifa'), el.value);
         refrescar();
       };
     });
@@ -17261,6 +17285,29 @@ body.lado-open .head .pop{margin-left:auto}
     var v = tarifas()[String(n || '').trim().toLowerCase()];
     return typeof v === 'number' && isFinite(v) && v > 0 ? v : null;
   }
+  /* Lo que se suma cuando el creativo trae varios hooks o varias CTAs: no es
+     un anuncio entero, son varias versiones del mismo, y se cobra aparte. */
+  function tarifasExtra() { var t = nomDoc().tarifasExtra; return t && typeof t === 'object' ? t : {}; }
+  function extraDe(n) {
+    var v = tarifasExtra()[String(n || '').trim().toLowerCase()];
+    return typeof v === 'number' && isFinite(v) && v > 0 ? v : 0;
+  }
+  /* Se cuenta sobre todas las piezas, no sólo las de la app abierta: la
+     plata se debe igual. Varias CTAs en el mismo tramo son variantes; una CTA
+     por tramo es un solo anuncio con dos llamados. */
+  function conVariantes(c) {
+    if (!c) return false;
+    var hooks = 0, ctas = {}, multi = false;
+    (CRUDO.piezas || []).forEach(function (p) {
+      if (!p || p.borrado || p.creativoId !== c.id) return;
+      if (p.tipo === 'hook') hooks++;
+      else if (p.tipo === 'cta') { var t = p.tramo || 0; ctas[t] = (ctas[t] || 0) + 1; if (ctas[t] > 1) multi = true; }
+    });
+    return hooks > 1 || multi;
+  }
+  function precioEdicion(e, x) {
+    return e.tarifa == null ? 0 : e.tarifa + (e.extra && conVariantes(x.c) ? e.extra : 0);
+  }
   /* «12,5», «12.50» o «1.200»: el último separador es decimal sólo si le
      siguen una o dos cifras. */
   function parseMonto(s) {
@@ -17280,6 +17327,14 @@ body.lado-open .head .pop{margin-left:auto}
     for (var x in t) m[x] = t[x];
     if (v > 0) m[k] = v; else delete m[k];
     guardarNom({ tarifas: m });
+  }
+  function guardarExtra(n, txt) {
+    var k = String(n || '').trim().toLowerCase();
+    if (!k) return;
+    var v = parseMonto(txt), m = {}, t = tarifasExtra();
+    for (var x in t) m[x] = t[x];
+    if (v > 0) m[k] = v; else delete m[k];
+    guardarNom({ tarifasExtra: m });
   }
   function pagosEd() { var p = nomDoc().pagosEd; return Object.prototype.toString.call(p) === '[object Array]' ? p : []; }
   function fmtPlata(v) {
@@ -17315,7 +17370,7 @@ body.lado-open .head .pop{margin-left:auto}
       var k = String(nom || '').trim().toLowerCase();
       if (!k) return null;
       if (!por[k]) {
-        por[k] = { k: k, nombre: String(nom).trim(), tarifa: tarifaDe(nom), debe: [], curso: [], porMandar: [], nPagadas: 0, pagado: 0, nPagos: 0 };
+        por[k] = { k: k, nombre: String(nom).trim(), tarifa: tarifaDe(nom), extra: extraDe(nom), debe: [], curso: [], porMandar: [], nPagadas: 0, pagado: 0, nPagos: 0 };
         orden.push(por[k]);
       }
       return por[k];
@@ -17336,9 +17391,12 @@ body.lado-open .head .pop{margin-left:auto}
     orden.forEach(function (e) {
       var t = e.tarifa, nC = e.curso.length + e.porMandar.length;
       e.nCurso = nC;
-      e.mDebe = t != null ? t * e.debe.length : null;
-      e.mCurso = t != null ? t * nC : null;
-      e.mFin = t != null ? e.mDebe + e.mCurso : null;
+      var suma = function (l) {
+        return Math.round(l.reduce(function (s, x) { return s + precioEdicion(e, x); }, 0) * 100) / 100;
+      };
+      e.mDebe = t != null ? suma(e.debe) : null;
+      e.mCurso = t != null ? suma(e.curso) + suma(e.porMandar) : null;
+      e.mFin = t != null ? Math.round((e.mDebe + e.mCurso) * 100) / 100 : null;
       e.activo = e.debe.length + nC + e.nPagadas + e.nPagos > 0;
     });
     orden.sort(function (a, b) {
@@ -17351,7 +17409,7 @@ body.lado-open .head .pop{margin-left:auto}
     var e = byId(cuentasEditores().map(function (x) { x.id = x.k; return x; }), k);
     if (!e || !e.debe.length || e.tarifa == null) return;
     var pago = { id: idAzar(), k: e.k, nombre: e.nombre, t: new Date().toISOString(), monto: e.mDebe,
-      tarifa: e.tarifa, ids: e.debe.map(function (x) { return x.c.id; }) };
+      tarifa: e.tarifa, extra: e.extra, ids: e.debe.map(function (x) { return x.c.id; }) };
     guardarNom({ pagosEd: pagosEd().concat([pago]) });
     var v = apilarDeshacer(function () {
       guardarNom({ pagosEd: pagosEd().filter(function (p) { return p.id !== pago.id; }) });
@@ -17385,7 +17443,7 @@ body.lado-open .head .pop{margin-left:auto}
 
   /* --- Costo por resultado según quién editó ------------------------------ */
   var PG_RANGOS = [{ id: '7d', label: '7 días' }, { id: '30d', label: '30 días' }, { id: 'max', label: 'Máximo' }];
-  var PG = { rango: 'max' };
+  var PG = { rango: 'max', cfg: null };
   try { var pgPref = localStorage.getItem('lm-pg-rango'); if (byId(PG_RANGOS, pgPref)) PG.rango = pgPref; } catch (e) {}
   var PG_RES = { workshop: { uno: 'lead', varios: 'leads' }, setting: { uno: 'mensaje', varios: 'mensajes' } };
   function pgEsTab() { return dockActual().id === 'datos' && tabActual().id === 'd-ed'; }
@@ -17506,27 +17564,49 @@ body.lado-open .head .pop{margin-left:auto}
     return '<div class="pg-its">' + its.slice(0, max).map(function (o, i) {
       var c = o.x.c, tt = o.cls === ' is-curso' ? 'Editándose' : o.cls === ' is-mandar' ? 'Por mandar' : 'Entregada' +
         (o.x.t ? ' el ' + new Date(o.x.t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '');
-      return '<span class="pg-it' + o.cls + '" style="--d:' + (i * 30) + 'ms" title="' + esc(tt) + '">' + esc(c.nombre || 'Sin nombre') + '</span>';
+      var vr = e.extra && conVariantes(c);
+      if (vr) tt += ' · varios hooks o CTAs: ' + fmtPlata(e.tarifa + e.extra);
+      return '<span class="pg-it' + o.cls + (vr ? ' is-var' : '') + '" style="--d:' + (i * 30) + 'ms" title="' + esc(tt) + '">' +
+        (vr ? ico('layers') : '') + esc(c.nombre || 'Sin nombre') + '</span>';
     }).join('') + (mas > 0 ? '<span class="pg-it pg-it--mas">+' + mas + '</span>' : '') + '</div>';
   }
   function filaPago(e, i) {
     var col = colorEditor(e.nombre), sinT = e.tarifa == null, nD = e.debe.length, nC = e.nCurso;
     var tot = nD + nC, pD = tot ? Math.round(nD / tot * 100) : 0, pC = tot ? 100 - pD : 0;
     var accion = sinT
-      ? '<button type="button" class="pg-btn pg-btn--tar" data-pgtarifa="1">' + ico('plus') + 'Tarifa</button>'
+      ? '<button type="button" class="pg-btn pg-btn--tar" data-pgcfg="' + esc(e.k) + '">' + ico('plus') + 'Tarifa</button>'
       : nD
         ? '<button type="button" class="pg-btn pg-btn--pagar" data-pgpagar="' + esc(e.k) + '">' + ico('check') + 'Pagar ' + fmtPlata(e.mDebe) + '</button>'
         : '<span class="pg-btn pg-btn--ok">' + ico('check') + 'Al día</span>';
-    return '<div class="pg-fila" style="--e:' + col + ';--i:' + i + '">' +
-      '<span class="ed-quien">' + avatarEd(e.nombre) + '<span class="ed-nm"><b>' + esc(e.nombre) + '</b>' +
-        '<small>' + (sinT ? 'Sin tarifa' : fmtPlata(e.tarifa) + ' por edición') + '</small></span></span>' +
+    var abierta = PG.cfg === e.k;
+    return '<div class="pg-fila' + (abierta ? ' is-cfg' : '') + '" style="--e:' + col + ';--i:' + i + '">' +
+      '<span class="ed-quien">' + avatarEd(e.nombre) + '<span class="ed-nm"><b>' + esc(e.nombre) +
+        '<button type="button" class="iconbtn iconbtn--bare iconbtn--sm pg-cfg-b" data-pgcfg="' + esc(e.k) +
+          '" aria-pressed="' + abierta + '" title="Tarifa de ' + esc(e.nombre) + '" aria-label="Tarifa de ' + esc(e.nombre) + '">' + ico('engranaje') + '</button></b>' +
+        '<small>' + (sinT ? 'Sin tarifa' : fmtPlata(e.tarifa) + ' por edición' +
+          (e.extra ? ' · ' + fmtPlata(e.tarifa + e.extra) + ' con varios hooks o CTAs' : '')) + '</small></span></span>' +
       '<span class="pg-m"><small>Por pagar</small><b class="num">' + (sinT ? '—' : mxValor(e.mDebe, 'plata')) + '</b>' +
         '<em>' + nD + (nD === 1 ? ' edición' : ' ediciones') + '</em></span>' +
       '<span class="pg-m pg-m--fin"><small>Al terminar</small><b class="num">' + (sinT ? '—' : mxValor(e.mFin, 'plata')) + '</b>' +
         '<em>' + (nC ? '+' + nC + ' en curso' : 'Nada en curso') + '</em></span>' +
       accion +
       '<span class="pg-barra" aria-hidden="true"><i class="pg-b1" style="--w:' + pD + '%"></i><i class="pg-b2" style="--w:' + pC + '%"></i></span>' +
+      (abierta ? pgCfgHTML(e) : '') +
       pgItems(e) +
+    '</div>';
+  }
+  /* La tarifa de un editor, a mano y sin salir de Pagos: lo que cobra por
+     edición y lo que suma cuando el creativo trae varios hooks o CTAs. */
+  function pgCfgHTML(e) {
+    var t = e.tarifa, x = e.extra;
+    return '<div class="pg-cfg">' +
+      '<label class="pg-cfg-f"><span>Por edición</span><span class="aj-ed-tar' + (t ? '' : ' is-falta') + '"><i>$</i>' +
+        '<input class="aj-ed-tin" data-pgtin="' + esc(e.nombre) + '" value="' + esc(montoTxt(t)) +
+        '" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="0" aria-label="Cuánto le pagás a ' + esc(e.nombre) + ' por edición"></span></label>' +
+      '<label class="pg-cfg-f"><span>' + ico('layers') + 'Varios hooks o CTAs</span><span class="aj-ed-tar' + (x ? '' : ' is-falta') + '"><i>+$</i>' +
+        '<input class="aj-ed-tin" data-pgtex="' + esc(e.nombre) + '" value="' + esc(montoTxt(x)) +
+        '" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="0" aria-label="Cuánto se suma si el creativo tiene varios hooks o CTAs"></span></label>' +
+      '<span class="pg-cfg-tot">' + (t ? '<b class="num">' + fmtPlata(t + x) + '</b><small>con variantes</small>' : '') + '</span>' +
     '</div>';
   }
   function filaDemora(e, d, max, i, ahora) {
@@ -17605,6 +17685,41 @@ body.lado-open .head .pop{margin-left:auto}
     each('[data-pgtarifa]', function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); abrirAjustesEd(); };
     });
+    each('[data-pgcfg]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var k = b.getAttribute('data-pgcfg');
+        PG.cfg = PG.cfg === k ? null : k;
+        PG.foco = PG.cfg ? 'data-pgtin' : null;
+        render();
+      };
+    });
+    each('[data-pgtin],[data-pgtex]', function (el) {
+      var esExtra = el.hasAttribute('data-pgtex');
+      el.onclick = function (ev) { ev.stopPropagation(); };
+      el.onkeydown = function (ev) {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') el.blur();
+        if (ev.key === 'Escape') { PG.cfg = null; render(); }
+      };
+      el.oninput = function () { el.value = el.value.replace(/[^\d.,]/g, '').slice(0, 9); };
+      el.onchange = function () {
+        if (!writable()) { toast('Esta vista no puede escribir.', 'warning'); return; }
+        var n = el.getAttribute(esExtra ? 'data-pgtex' : 'data-pgtin');
+        if (esExtra) guardarExtra(n, el.value); else guardarTarifa(n, el.value);
+        /* Si pasaste al otro campo con Tab, sigue ahí después de redibujar. */
+        setTimeout(function () {
+          var a = document.activeElement;
+          PG.foco = a && a.hasAttribute && (a.hasAttribute('data-pgtin') ? 'data-pgtin' : a.hasAttribute('data-pgtex') ? 'data-pgtex' : null);
+          refrescar();
+        }, 0);
+      };
+    });
+    if (PG.cfg && PG.foco) {
+      var fc = document.querySelector('.pg-fila.is-cfg [' + PG.foco + ']');
+      PG.foco = null;
+      if (fc) { fc.focus({ preventScroll: true }); try { fc.setSelectionRange(fc.value.length, fc.value.length); } catch (e2) {} }
+    }
     each('[data-pgborrar]', function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); borrarPago(b.getAttribute('data-pgborrar')); };
     });
@@ -33956,6 +34071,7 @@ body.lado-open .head .pop{margin-left:auto}
   'use strict';
   var STAMP = '20261203160228', COLS = ['creativos', 'piezas', 'ads', 'criterios', 'historia'];
   if (!window.claude || !window.claude.use) return;
+  if (window.__LM_EN_WORK) return; /* en Work los datos ya están: esto es sólo para el artifact */
   var caja = null;
   function aviso(t, fin) {
     if (!caja) {

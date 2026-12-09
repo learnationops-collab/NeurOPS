@@ -694,3 +694,6 @@
 
 ### 08/12/2026 · Comparativas: mover columnas (ADR-W448)
 - Los encabezados se arrastran a la izquierda o la derecha para ordenar las columnas como cada uno quiera (también Alt + flechas). Queda guardado.
+
+### 09/12/2026 · Marketing: la página de Work queda igual al artifact
+- Pagos trae la tarifa de cada editor en la misma tarjeta, como en el artifact publicado.
