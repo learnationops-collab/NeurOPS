@@ -734,14 +734,17 @@
 
 ### 09/12/2026 · Marketing unificado en el Portal (ADR-W453)
 - La tarjeta Marketing del Portal y la entrada de la dirección de marketing abren `/marketing` en lugar de `/admin/workshops`.
+- El operador también tiene el área Marketing en el Portal (antes solo admin y dirección de marketing), y accede a Segmentos (`programas_segmentos`), que la vista usa en Leads y en el filtro de segmento.
+- El operador accede a Entrantes (`access_policy`: listado, log, corrección y calificación) y a `/api/public/ads`: Leads › Setting le daba «No se pudieron cargar los entrantes».
 
 ### 09/12/2026 · Configuración legible sin tema elegido
 - La ventana de Configuración toma el modo de la ventana flotante: en una cuenta sin tema elegido (Andrés) el texto salía oscuro sobre fondo oscuro y no se veían las secciones.
-- El operador también tiene el área Marketing en el Portal (antes solo admin y dirección de marketing), y accede a Segmentos (`programas_segmentos`), que la vista usa en Leads y en el filtro de segmento.
-- El operador accede a Entrantes (`access_policy`: listado, log, corrección y calificación) y a `/api/public/ads`: Leads › Setting le daba «No se pudieron cargar los entrantes».
 
 ### 09/12/2026 · Marketing unificado por embudo (ADR-W454)
 - El dock de `/marketing` pasa a Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes; dentro de cada embudo, un selector Resultados / Rendimiento / Leads. La URL usa `s` y `v`; los links de antes se traducen.
 
 ### 09/12/2026 · Marketing: Resultados dentro de Rendimiento (ADR-W455)
 - En Setting, Workshop y Otras quedan Rendimiento y Leads; las tarjetas de la fuente van arriba de Rendimiento. Resultados queda solo en el Resumen.
+
+### 09/12/2026 · El avatar son las iniciales (ADR-W453)
+- Se retiran los personajes del avatar: el dock, la tarjeta de sesión, Configuración y Simular muestran las iniciales de la cuenta. Sale el selector de personaje de Tu cuenta.

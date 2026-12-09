@@ -11,8 +11,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ExternalLink, Loader2, Search } from 'lucide-react';
 import api from '../../services/api';
-import Mascota from '../../components/mascota/Mascota';
-import { mascotaDe } from '../../components/mascota/mascotas';
+import AvatarIniciales from '../../sesion/AvatarIniciales';
 import ElegirRolAlSimular, { hayQueElegir } from '../../components/shared/ElegirRolAlSimular';
 import { rotuloDeRol } from '../../utils/cuentasVinculadas';
 import { simularA, simularEnPestanaNueva } from '../../utils/impersonation';
@@ -99,7 +98,7 @@ export default function SimularEnPortal() {
                     <li key={p.id} className="sp-persona" style={{ '--n': Math.min(i, 12) }}>
                         <button type="button" className="sp-entrar" disabled={!!entrando}
                             aria-label={`Simular a ${p.username}`} onClick={() => entrar(p)}>
-                            <span className="sp-avatar" aria-hidden="true"><Mascota personaje={mascotaDe(p, p.username)} size={44} /></span>
+                            <span className="sp-avatar" aria-hidden="true"><AvatarIniciales nombre={p.name || p.username} size={44} /></span>
                             <span className="sp-txt">
                                 <b>{p.username}</b>
                                 <small>{p.roles.map(rotuloDeRol).join(' · ')}</small>

@@ -4,16 +4,14 @@
 
 import { Bell, History, LifeBuoy, Moon, Sun } from 'lucide-react';
 import { Button, Segmented } from '../components/standard';
-import Mascota from '../components/mascota/Mascota';
-import { mascotaDe } from '../components/mascota/mascotas';
-import ElegirPersonaje from '../components/mascota/ElegirPersonaje';
+import AvatarIniciales from './AvatarIniciales';
 import { DatosCuenta } from '../pages/agendas_v2/secciones/conf/cuenta';
 import { TEMAS, useApariencia } from '../context/AparienciaContext';
 import { abrirAvisos, useAvisosSinLeer } from '../utils/avisosBus';
 import { abrirMisReportes, abrirReporteDeBug } from '../utils/bugReportBus';
 import { rotuloDeSesion } from './menuSesion';
 
-export const TabCuenta = ({ user }) => (user ? <><ElegirPersonaje /><DatosCuenta user={user} /></> : null);
+export const TabCuenta = ({ user }) => (user ? <DatosCuenta user={user} /> : null);
 
 const Pronto = ({ children }) => <p className="t-sm mut cu-pronto">{children}</p>;
 
@@ -57,14 +55,14 @@ const saludo = () => {
     return h < 6 ? 'Buenas noches' : h < 13 ? 'Buen día' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
 };
 
-/** La columna de la izquierda en Baldosas: tu personaje (abre Tu cuenta), tu nombre, tu rol y el modo. */
+/** La columna de la izquierda en Baldosas: tus iniciales (abre Tu cuenta), tu nombre, tu rol y el modo. */
 export function IdentidadConfiguracion({ user, onElegir }) {
     const { modo, setModo } = useApariencia();
     const nombre = user?.name || user?.username || '';
     return (
         <aside className="cu-yo">
-            <button type="button" className="cu-yo-foto" onClick={() => onElegir('datos')} aria-label="Tu cuenta: personaje y datos" title="Tu cuenta">
-                <Mascota personaje={mascotaDe(user, nombre)} size={64} />
+            <button type="button" className="cu-yo-foto" onClick={() => onElegir('datos')} aria-label="Tu cuenta" title="Tu cuenta">
+                <AvatarIniciales nombre={nombre} size={64} />
             </button>
             <p className="cu-yo-hola">{saludo()},</p>
             <h2 className="cu-yo-nombre">{nombre}</h2>

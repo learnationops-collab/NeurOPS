@@ -3889,3 +3889,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cada embudo tiene dos vistas, Rendimiento y Leads. Rendimiento de Setting muestra arriba sus tarjetas (gasto, entrantes, agendas, ventas, cash) y debajo la tabla por palabra clave; el de Workshop ya las traía; el de Otras es `OtrasVista`. Resultados queda solo como el Resumen. El segmento se elige en Resumen y en Otras; el selector de base, en Resumen y en Rendimiento de Setting y Otras.
 - **Qué se pierde:** las tarjetas de Setting ya no se parten por segmento (la tabla por palabra clave nunca lo hizo).
 - **Consecuencias:** sin backend. Los links con `v=resultados` de un embudo abren su Rendimiento.
+
+## ADR-W453 · El avatar de la cuenta son las iniciales: se retiran los personajes
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Sesión (`sesion/AvatarIniciales.jsx`, `MenuSesion`, `TarjetaSesion`, Configuración, Simular); igual en la Academia y Leadership.
+- **Contexto:** el avatar del dock era un personaje dibujado (page-mascot, pedido del 08/10/2026) que se elegía en Configuración › Tu cuenta. Con el Dock 2.0 (ADR-W452) la isla derecha queda solo para el avatar, y Mario pidió sacar los dibujos.
+- **Decisión:** el avatar son las iniciales (primera letra del nombre y del apellido, en mayúscula) en un círculo con el color de marca, en el dock, la tarjeta de sesión, la identidad de Configuración y la lista de Simular. Se borra el selector de personaje y las hojas de los personajes.
+- **Qué se pierde:** el personaje elegido y su animación al tocarlo. La columna `users.mascota` y `PUT /auth/me/mascota` quedan sin uso (no se borran: sin migración).
+- **Consecuencias:** sin migración. Leadership ya usaba foto o iniciales; solo se ajustaron sus iniciales a dos letras en mayúscula.

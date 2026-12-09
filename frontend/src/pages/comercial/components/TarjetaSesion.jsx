@@ -1,7 +1,6 @@
 import toast from 'react-hot-toast';
 import { Bell, Compass, LogOut, MessageCircle, Settings } from 'lucide-react';
-import Mascota from '../../../components/mascota/Mascota';
-import { mascotaDe } from '../../../components/mascota/mascotas';
+import AvatarIniciales from '../../../sesion/AvatarIniciales';
 import { rotuloDeSesion } from '../../../sesion/menuSesion';
 import { abrirVentana } from '../../../ventanas/ventanasStore';
 import { abrirChats, useSinLeerChat } from '../../../ventanas/chats/chats';
@@ -74,7 +73,7 @@ export const TarjetaFlotante = ({ avatar, usuario, herr, configuracion, avisos, 
             <div className="dock-lado-quien">
                 <button type="button" className="dock-sesion dock-sesion--grande" onClick={configuracion?.onClick}
                     aria-label="Configuración" title="Configuración">
-                    <Mascota personaje={mascotaDe(usuario, usuario?.name || '')} size={50} />
+                    <AvatarIniciales nombre={usuario?.name || usuario?.username} size={50} />
                 </button>
                 <NombreSesion usuario={usuario} />
             </div>
