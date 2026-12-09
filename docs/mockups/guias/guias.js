@@ -74,6 +74,7 @@
     $('#dockNav').setAttribute('data-g', 'dock-nav');
     pantalla.innerHTML = (ESCENAS[escena] || ESCENAS.llamadas)();
     $('#herr').hidden = escena !== 'herr' && escena !== 'herr-guias';
+    if (g && !$('#paso').hidden) $('#biblio').hidden = true;
   }
 
   // ---------- Progreso (en Work: por usuario, en la base) ----------
@@ -102,8 +103,10 @@
         <button class="bt" data-guia="${g.id}" data-leer="1">Leer</button></div></div>`;
     }).join('') || '<p style="color:var(--mut)">No hay guías para este rol.</p>';
   }
-  function abrirBiblio() { $('#herr').hidden = true; $('#biblio').hidden = false; biblioteca(); }
-  $('#btnHerr').onclick = () => { $('#herr').hidden = !$('#herr').hidden; };
+  // Una sola ventana a la vez: abrir Herramientas o la biblioteca cierra la guía que se está reproduciendo.
+  const enGuia = () => !$('#paso').hidden;
+  function abrirBiblio() { if (enGuia()) cerrar(); $('#herr').hidden = true; $('#biblio').hidden = false; biblioteca(); }
+  $('#btnHerr').onclick = () => { if (enGuia()) cerrar(); $('#biblio').hidden = true; $('#herr').hidden = !$('#herr').hidden; };
   $('#herrGuias').onclick = abrirBiblio;
   $('#abrirDirecto').onclick = (e) => { e.preventDefault(); abrirBiblio(); };
   $('#cerrarBiblio').onclick = () => { $('#biblio').hidden = true; };
@@ -136,6 +139,7 @@
   let g = null, i = 0, sonando = false, conVoz = true, vel = 0, timer = null, token = 0;
 
   function iniciar(guia, desde, auto) {
+    $('#biblio').hidden = true; $('#herr').hidden = true; // la guía arranca sin ventanas encima
     g = guia; i = Math.max(0, desde);
     if (g.rol !== rolActual) rolActual = g.rol;
     ['#velo', '#foco', '#paso'].forEach(s => { $(s).hidden = false; });
