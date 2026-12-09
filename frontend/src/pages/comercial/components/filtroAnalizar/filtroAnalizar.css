@@ -1,0 +1,8 @@
+/* El filtro de Analizar en la barra (ADR-W470). La píldora vive a la derecha: su panel cuelga de ese borde. */
+.dc-shell .config-envoltura--der{flex-wrap:nowrap}
+@media (min-width:901px){
+  .dc-shell .config-envoltura--der .config-panel{left:auto;right:0}
+}
+/* Las condiciones puestas, en una fila fina arriba del tablero: sin caja, no es un panel más. */
+.dc-shell .filtro-analizar--fino{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);min-width:0}
+.dc-shell .filtro-analizar--fino .barra-cuenta{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}

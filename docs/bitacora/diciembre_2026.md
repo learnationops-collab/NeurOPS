@@ -821,3 +821,8 @@
 
 ### 09/12/2026 · Comparativas: el pie suma y promedia lo que se ve (ADR-W469)
 - La fila «Equipo» suma el cash, las agendas y los cierres de las personas a la vista (incluido quien mira) y promedia el ticket y las tasas pesando por volumen; cada columna dice «total» o «promedio» ([TablaComparativa.jsx](../../frontend/src/pages/comercial/components/comparativas/TablaComparativa.jsx), [comercial_analitica.py](../../app/services/comercial_analitica.py)).
+
+### 09/12/2026 · Analizar: un filtro, «Mis datos / Todo el equipo» y la dirección con el tablero del closer (ADR-W470)
+- El closer que también dirige elige en su Dashboard entre sus datos, todo el equipo o un compañero ([comercial.py](../../app/api/comercial.py), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
+- Segmento y país pasan a la píldora «Filtros» de la barra, con el resto de las condiciones del Filtro completo ([PildoraFiltro.jsx](../../frontend/src/pages/comercial/components/filtroAnalizar/PildoraFiltro.jsx), [FiltroAnalizar.jsx](../../frontend/src/pages/comercial/components/filtroAnalizar/FiltroAnalizar.jsx)).
+- Analizar de la dirección usa el mismo tablero del closer; sale la pestaña «Programas y segmentos» (sigue en Marketing › Todos).

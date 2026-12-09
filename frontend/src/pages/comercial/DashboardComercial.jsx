@@ -21,7 +21,6 @@ import Comparativas from './components/Comparativas';
 import PildoraQuienEntra from './components/comparativas/PildoraQuienEntra';
 import { useRankingConfig } from './components/useRankingConfig';
 import Variabilidad from './components/Variabilidad';
-import ProgramasSegmentos from '../programas/ProgramasSegmentos';
 import Simulador from './components/simulador/Simulador';
 import Revisar, { TABLAS_POR_ROL, duplicadasDe } from './components/Revisar';
 import { AREA_CLOSING, puedeExportarRevisar } from './components/tablasDef';
@@ -36,6 +35,7 @@ import BarraSegmento, { PildoraSegmento, segmentoDeLaVista } from './components/
 import BarraPais, { PildoraPais, paisDeLaVista } from './components/BarraPais';
 import PanelPaises from './components/PanelPaises';
 import FiltroAnalizar from './components/filtroAnalizar/FiltroAnalizar';
+import PildoraFiltro from './components/filtroAnalizar/PildoraFiltro';
 import SeguimientosMotivos from './components/filtroAnalizar/SeguimientosMotivos';
 import useFiltroAnalizar from './components/filtroAnalizar/useFiltroAnalizar';
 import useEstadoGuardado from '../../hooks/useEstadoGuardado';
@@ -125,9 +125,8 @@ const SECCIONES = [
     // la de su rol.
     { id: 'analizar', label: 'Analizar', Icono: Search, tabs: [{ key: 'dashboard', label: 'Dashboard' },
         { key: 'comparativas', label: 'Comparativas', permiso: 'puede_comparar' },
-        { key: 'variabilidad', label: 'Variabilidad' },
-        // Por programa y CAC/ROAS por segmento (ADR-W177): solo la dirección, como en Marketing › Todos.
-        { key: 'programas', label: 'Programas y segmentos', permiso: 'puede_reportar' }] },
+        // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Todos.
+        { key: 'variabilidad', label: 'Variabilidad' }] },
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, tabs: [] },
     // Proyectar y Simulador son uno solo desde el 24/10/2026: se parte de la proyección y se le
     // mueven palancas. Un link viejo a `?s=proyectar` abre el Simulador (ver `SECCION_ALIAS`).
@@ -384,9 +383,12 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     // se ignora y se ve el equipo: acotar las agendas de setters por el id de un closer daba 0.
     // En Triage el selector son las personas de triage (`miembros_por_rol.triage`) y la elegida no se manda a los closers.
     const miembrosDelRol = contexto?.miembros_por_rol?.[vistaTriage ? 'triage' : rol] || contexto?.miembros || [];
-    const miembroElegido = contexto?.puede_elegir_equipo
+    // El closer que también dirige (ADR-W470): sin `m` se ve a sí mismo; con `m=all`, al equipo; con un id, a esa persona.
+    const verEquipo = !contexto?.puede_elegir_equipo && !!contexto?.puede_ver_equipo && !vistaTriage;
+    const miembroElegido = (contexto?.puede_elegir_equipo || verEquipo)
         && miembrosDelRol.some(m => String(m.id) === String(miembroPedido)) ? miembroPedido : null;
-    const miembroId = vistaTriage ? null : miembroElegido;
+    const equipoEntero = verEquipo && miembroPedido === 'all';
+    const miembroId = vistaTriage ? null : (equipoEntero ? 'all' : miembroElegido);
     // Quien opera los registros (admin y operador) pide las tablas para operarlas: en Ventas llegan
     // también las no completadas, con su estado y su agenda (10/10/2026, ver `getTabla`).
     const operar = !!contexto?.puede_operar;
@@ -396,7 +398,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
      * closers. Segmento y País son dos facetas más: de ahí salen el `segmento` y el `pais` que usan el resto de
      * las vistas (Segmentos, Por país, Ventas…), en vez de las barras y de `seg`/`pa` de la URL.
      */
-    const compartir = !embebido && !espacio && !tablaFija && !!contexto?.puede_elegir_equipo && rol === 'closers' && !vistaTriage;
+    // Desde ADR-W470 también en el espacio del closer: el filtro es uno solo, con segmento y país adentro.
+    const compartir = !espacio && !tablaFija && (embebido || !!contexto?.puede_elegir_equipo) && rol === 'closers' && !vistaTriage;
     const [filtroAgendas, guardarFiltroAgendas] = useEstadoGuardado('cm_filtro_agendas', { facetas: {}, modo: 'todas' });
     // «Tapar los datos» (ADR-W468): se recuerda por persona, así una recarga a mitad de una reunión no los destapa.
     const [privado, guardarPrivado] = useEstadoGuardado('cm_tapar_datos', { on: false });
@@ -428,8 +431,9 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     // facetas): se piden sin ellos, y el resumen va con los ids de lo que pasó el filtro (`useFiltroAnalizar`).
     const filtrosSinAmplias = useMemo(() => ({ ...filtros, segmento: null, pais: null }), [filtros]);
     const filtroAnalizar = useFiltroAnalizar({
-        activo: compartir && seccion === 'analizar' && tab === 'dashboard',
-        filtros, filtro: filtroAgendas, conPersona: !!miembroId,
+        activo: compartir && seccion === 'analizar',
+        // Un closer mirando lo suyo es «una persona»: sus agendas de triage también son suyas.
+        filtros, filtro: filtroAgendas, conPersona: equipoEntero ? false : (!!miembroId || !contexto?.puede_elegir_equipo),
     });
     const filtrosResumen = compartir ? filtrosSinAmplias : filtros;
     const idsResumen = compartir ? filtroAnalizar.ids : null;
@@ -719,7 +723,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     // La cartera no se acota al periodo (es un saldo a hoy, ver `ComercialService.clientes`), asi
     // que su linea de alcance no puede decir "este mes": diria algo que no es. Un rango elegido a
     // mano se dice con sus fechas: "personalizado" no dice de cuándo son las filas.
-    const alcance = [miembroNombre || (contexto.puede_elegir_equipo ? 'Todo el equipo' : contexto.yo.nombre),
+    const alcance = [miembroNombre || (contexto.puede_elegir_equipo || equipoEntero ? 'Todo el equipo' : contexto.yo.nombre),
         tablaActual === 'clientes'
             ? 'toda la cartera'
             : (rango ? textoRango(rango) : etiquetaPeriodo?.toLowerCase()),
@@ -800,8 +804,26 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     };
 
     // El período, el segmento y el país: en Revisar van arriba de la lista, junto a sus pestañas (ADR-W424).
+    // Quién se mira. La dirección elige entre el equipo y cada persona; el closer que también dirige, además,
+    // parte de «Mis datos» (ADR-W470). En Comparativas no va: ahí ya están todos.
+    const otros = miembrosDelRol.filter(m => !verEquipo || String(m.id) !== String(contexto?.yo?.id));
+    const valorPersona = equipoEntero ? 'all'
+        : miembroElegido && otros.some(m => String(m.id) === String(miembroElegido)) ? miembroElegido : (verEquipo ? 'yo' : 'all');
+    const pildoraPersona = (contexto?.puede_elegir_equipo || verEquipo) && (
+        <PillMenu icono={<Users size={14} />}
+            texto={valorPersona === 'yo' ? 'Mis datos' : valorPersona === 'all' ? 'Todo el equipo' : miembroNombre}
+            valor={valorPersona}
+            opciones={[...(verEquipo ? [{ key: 'yo', label: 'Mis datos' }] : []), { key: 'all', label: 'Todo el equipo' },
+                ...otros.map(m => ({ key: String(m.id), label: m.nombre }))]}
+            onChange={(k) => set({ m: k === 'yo' || (k === 'all' && !verEquipo) ? null : k })} />
+    );
     const pildorasAlcance = (
         <>
+            {/* En Mi cartera, quien mira al equipo desde su espacio tiene cómo volver a lo suyo. */}
+            {verEquipo && seccion === 'revisar' && miembroId && pildoraPersona}
+            {compartir && seccion === 'analizar' && !esperaFechas && (
+                <PildoraFiltro filas={filtroAnalizar.filas} filtro={filtroAgendas} onCambiar={guardarFiltroAgendas} />
+            )}
             {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
             {/* En Revisar el segmento y el país se eligen en «Filtros» (Mario, 08/12/2026): acá solo quedan si
                 vienen puestos de Analizar, para poder sacarlos. */}
@@ -873,14 +895,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             <PildoraQuienEntra filas={comparativas.filas} config={ajustesComparativas[0]}
                                 onCambiar={ajustesComparativas[1]} />
                         )}
-                        {contexto.puede_elegir_equipo && seccion === 'analizar' && !(tab === 'comparativas' && comparativas?.filas) && (
-                            <PillMenu icono={<Users size={14} />}
-                                texto={miembroNombre || 'Todo el equipo'}
-                                valor={miembroElegido || 'all'}
-                                opciones={[{ key: 'all', label: 'Todo el equipo' },
-                                    ...miembrosDelRol.map(m => ({ key: String(m.id), label: m.nombre }))]}
-                                onChange={(k) => set({ m: k === 'all' ? null : k })} />
-                        )}
+                        {seccion === 'analizar' && !(tab === 'comparativas' && (verEquipo || comparativas?.filas)) && pildoraPersona}
 
                         {/* Con "Personalizado" la píldora dice el rango, y su menú queda abierto
                             con las dos fechas debajo de los períodos. */}
@@ -946,8 +961,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {!esperaFechas && compartir && seccion === 'analizar' && tab === 'dashboard' && (
                         <FiltroAnalizar filas={filtroAnalizar.filas} filtradas={filtroAnalizar.filtradas}
                             listo={filtroAnalizar.listo} deTriage={filtroAnalizar.deTriage} filtro={filtroAgendas} onCambiar={guardarFiltroAgendas}
-                            datos={!esperaIds && resumen?.rol === rol ? resumen : null} irA={irADetalle} alcance={alcance}
-                            vsLabel={rangoVs ? textoRango(rangoVs) : contexto?.comparaciones?.find(c => c.key === compare)?.label} />
+                            irA={irADetalle} alcance={alcance} extras={!!contexto.puede_elegir_equipo} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && (
                         <Analizar datos={esperaIds ? null : resumen} rol={rol} irA={irADetalle}
@@ -958,8 +972,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             vsLabel={rangoVs ? textoRango(rangoVs) : contexto?.comparaciones?.find(c => c.key === compare)?.label} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && ['closers', 'setters'].includes(rol) && (() => {
-                        // En Mis datos del closer, Segmentos va simple y comparte la fila con Por país (ADR-W432).
-                        const deACuatro = embebido && rol === 'closers';
+                        // Segmentos va simple y comparte la fila con Por país (ADR-W432); desde ADR-W470 también en la dirección.
+                        const deACuatro = rol === 'closers';
                         const paneles = (
                             <>
                                 <SegmentosPanel filtros={filtrosPaneles} filtrado={!!idsResumen} rol={rol} elegidos={compartir ? segCompartido : elegidosSeg}
@@ -971,7 +985,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         return deACuatro ? <div className="tc">{paneles}</div> : paneles;
                     })()}
                     {/* Seguimientos y motivos van al final: son de consulta, no lo primero que se mira (Kerwin, 20/11/2026). */}
-                    {!esperaFechas && compartir && seccion === 'analizar' && tab === 'dashboard' && filtroAnalizar.listo && (
+                    {!esperaFechas && compartir && !embebido && seccion === 'analizar' && tab === 'dashboard' && filtroAnalizar.listo && (
                         <SeguimientosMotivos filtradas={filtroAnalizar.filtradas} irA={irADetalle} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'comparativas' && contexto.puede_comparar && (
@@ -983,10 +997,6 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'variabilidad' && (
                         <Variabilidad datos={variabilidad} rol={rol} irA={irADetalle}
                             fallo={fallas.variabilidad} onReintentar={cargarAnalizar} />
-                    )}
-                    {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'programas' && contexto.puede_reportar && (
-                        <ProgramasSegmentos periodo={filtros.period === 'custom'
-                            ? { period: 'custom', start_date: filtros.desde, end_date: filtros.hasta } : { period: filtros.period }} />
                     )}
                     {/* Cambiar de tabla o quitar el filtro a mano también lo saca de la URL: si
                         no, salir de Revisar y volver lo resucitaba, porque la URL es la que manda

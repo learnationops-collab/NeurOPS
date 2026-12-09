@@ -62,13 +62,29 @@ COMPARACIONES = [
 TABLAS = ('agendas', 'ventas', 'leads', 'generadas', 'clientes')
 
 
+def ve_al_equipo(usuario):
+    """Quien trabaja como closer y además tiene un rol que ya ve a todo el equipo (dirección u operación,
+    como Mario): desde su espacio de closer puede mirar al equipo o a otra persona (ADR-W470). No le da
+    nada que no vea cambiando de rol."""
+    return usuario.role == ROLE_CLOSER and any(r in ROLES_DIRECCION + (ROLE_OPERATOR,) for r in usuario.roles)
+
+
 def alcance_de(usuario, rol_pedido, miembro_pedido):
     """(rol, miembro_id, puede_elegir) según quién pregunta.
 
     Para un closer o un setter el alcance es él mismo y el rol es el suyo, pida lo que pida: es
     el único punto donde se decide, así que ninguna vista de abajo puede olvidarse de filtrar.
+    La excepción es el closer que también dirige (`ve_al_equipo`): sin pedir nada se ve a sí mismo,
+    y con `miembro_id=all` o el id de un compañero, al equipo o a esa persona.
     """
     if usuario.role in ROLES_COMO_CLOSER:
+        if miembro_pedido and ve_al_equipo(usuario):
+            if miembro_pedido == 'all':
+                return ROL_CLOSERS, None, False
+            try:
+                return ROL_CLOSERS, int(miembro_pedido), False
+            except (TypeError, ValueError):
+                pass
         return ROL_CLOSERS, usuario.id, False
     if usuario.role == ROLE_SETTER:
         return ROL_SETTERS, usuario.id, False
@@ -115,10 +131,13 @@ def contexto():
     """Todo lo que el header y los chips necesitan saber una sola vez: qué puede elegir esta
     persona, quiénes son sus compañeros y el vocabulario de estados con sus colores."""
     rol, miembro_id, puede_elegir = _alcance()
+    ve_equipo = not puede_elegir and ve_al_equipo(current_user)
     return jsonify({
         'rol': rol,
         'miembro_id': miembro_id,
         'puede_elegir_equipo': puede_elegir,
+        # El closer que también dirige: en su espacio elige entre sus datos, el equipo o una persona (ADR-W470).
+        'puede_ver_equipo': ve_equipo,
         'puede_reportar': current_user.role in ROLES_DIRECCION,
         'puede_operar': current_user.role in ROLES_QUE_OPERAN,
         'puede_comparar': _puede_comparar(),
@@ -126,7 +145,8 @@ def contexto():
         # endpoints (`finance_admin_required`), admin o dirección con el permiso «ver finanzas».
         'puede_ver_finanzas': puede_ver_finanzas(current_user),
         'yo': {'id': current_user.id, 'nombre': current_user.username, 'rol': current_user.role},
-        'miembros': ComercialService.con_yo(ComercialService.miembros(rol), rol, current_user) if puede_elegir else [],
+        'miembros': (ComercialService.con_yo(ComercialService.miembros(rol), rol, current_user)
+                     if puede_elegir or ve_equipo else []),
         # La lista del selector de persona depende del switch Closers / Setters, que se mueve sin
         # volver a pedir el contexto: por eso van las dos. Antes solo viajaba `miembros` (siempre
         # los closers, porque el contexto se pide sin `rol`) y con Setters el selector ofrecía
@@ -134,7 +154,9 @@ def contexto():
         # Quien mira, aunque sea admin u operador, se puede elegir a sí mismo si cierra o setea (ADR-W445).
         'miembros_por_rol': ({**{r: ComercialService.con_yo(ComercialService.miembros(r), r, current_user) for r in ROLES},
                               'triage': ComercialService.miembros_triage()}
-                             if puede_elegir else {}),
+                             if puede_elegir else
+                             {ROL_CLOSERS: ComercialService.con_yo(ComercialService.miembros(ROL_CLOSERS), ROL_CLOSERS, current_user)}
+                             if ve_equipo else {}),
         'periodos': PERIODOS,
         'comparaciones': COMPARACIONES,
         'estados': {'pre_call': PRE_CALL, 'post_call': POST_CALL},
