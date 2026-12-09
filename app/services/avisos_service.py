@@ -26,6 +26,8 @@ TIPOS = {
     'momentum_nueva': {'rotulo': 'Momentum nueva', 'canales': ['centro'], 'obligatorio': False},
     'agenda_desplazada': {'rotulo': 'Agenda C/D desplazada por un lead A o B', 'canales': ['centro'],
                           'obligatorio': True},
+    'agenda_superpuesta': {'rotulo': 'Una agenda movida en Google quedó encima de otra', 'canales': ['centro'],
+                           'obligatorio': True},
     'agenda_sin_evento': {'rotulo': 'Agenda sin evento de Google Calendar', 'canales': ['centro'],
                           'obligatorio': True},
     'google_desconectado': {'rotulo': 'Google Calendar desconectado', 'canales': ['centro'], 'obligatorio': True},

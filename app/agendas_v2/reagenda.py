@@ -78,7 +78,11 @@ def reagendar(previa, cliente, payload, closer, setter, setter_id, inicio, ignor
     """El lead reprogramó desde el link. Devuelve (agenda nueva, evento_a_borrar) o (None, None) si el
     horario ya no está libre."""
     anterior = previa.start_time
-    evento_viejo = (previa.closer_id, previa.google_event_id) if previa.google_event_id else None
+    from app.agendas_v2 import organizador
+
+    # Con la cuenta de quien tiene el evento: team@ si lo organiza (Momentum, llamadas de ADR-W450).
+    dueno_id, dueno_cal = organizador.dueno(previa)
+    evento_viejo = (dueno_id, previa.google_event_id, dueno_cal) if previa.google_event_id else None
     cuando = inicio.strftime('%d/%m/%Y %H:%M')
     nueva = _mover(
         previa, cliente, closer, setter.id if setter else setter_id, inicio, payload,
@@ -90,6 +94,42 @@ def reagendar(previa, cliente, payload, closer, setter, setter_id, inicio, ignor
         return None, None
     current_app.logger.info(f'[AGENDAS 2.0] Agenda #{previa.id} reagendada por el lead: #{nueva.id} ({anterior} -> {inicio})')
     return nueva, evento_viejo
+
+
+def _pisada(nueva):
+    """La otra agenda vigente del closer que se cruza con `nueva`, o None."""
+    from datetime import timedelta
+
+    from app.agendas_v2.servicio import _bloque_min
+    from app.models import Appointment
+
+    fin = nueva.start_time + timedelta(minutes=_bloque_min(nueva))
+    filas = Appointment.query.filter(
+        Appointment.closer_id == nueva.closer_id,
+        Appointment.id != nueva.id,
+        Appointment.start_time < fin,
+        Appointment.start_time >= nueva.start_time - timedelta(hours=4),
+        *operacion.filtro_vigente(),
+    ).all()
+    return next((a for a in filas if a.start_time + timedelta(minutes=_bloque_min(a)) > nueva.start_time), None)
+
+
+def _avisar_si_pisa(nueva, closer):
+    """Google deja arrastrar un evento encima de otro y el lead ya recibió la hora nueva: Work la sigue igual,
+    pero si quedó encima de otra agenda le avisa al closer y a los admins para que reagenden una (Marlon,
+    24/11/2026: movió una llamada encima de una Momentum y quedaron las dos a la misma hora)."""
+    otra = _pisada(nueva)
+    if not otra:
+        return
+    lead = (nueva.client.full_name if nueva.client else None) or 'un lead'
+    con = (otra.client.full_name if otra.client else None) or 'otro lead'
+    avisos_service.avisar(
+        'agenda_superpuesta', *avisos_service.destino(['admin'], [closer.id]), 'Dos agendas a la misma hora',
+        f'{closer.username} movió en Google la llamada de {lead} al {nueva.start_time.strftime("%d/%m/%Y %H:%M")} UTC, '
+        f'encima de la de {con} ({otra.start_time.strftime("%d/%m/%Y %H:%M")} UTC). Reagendá una de las dos.',
+        'appointment', nueva.id, person_uuid=nueva.person_uuid,
+    )
+    current_app.logger.warning(f'[AGENDAS 2.0] Agenda #{nueva.id} movida en Google encima de la #{otra.id}')
 
 
 def seguir_movida(previa, inicio):
@@ -117,6 +157,7 @@ def seguir_movida(previa, inicio):
         return None
     nueva.google_event_id, nueva.calendar_evento_id, nueva.calendar_id, nueva.calendar_vinculo = evento
     segmento_service.copiar(nueva, previa)
+    _avisar_si_pisa(nueva, closer)
     db.session.commit()
     current_app.logger.info(f'[AGENDAS 2.0] Agenda #{previa.id} movida en Google: #{nueva.id} ({anterior} -> {inicio})')
     return nueva

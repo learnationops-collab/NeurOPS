@@ -293,6 +293,9 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
             current_app.logger.warning(f'[AGENDAS 2.0] No se pudo borrar el evento viejo {evento_a_borrar}: {e}')
 
     payload = dict(appt.agenda_payload or {})
+    # El evento nuevo es de quien lo crea acá: no hereda el organizador del anterior (team@).
+    payload.pop('organizador', None)
+    payload.pop('meet_notas', None)
     lead = payload.get('lead') or {}
     closer = db.session.get(User, appt.closer_id)
     if closer and closer.tiene_rol('triage'):
@@ -300,11 +303,16 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
     fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
     titulo = f'{nombre_evento}: {lead.get("nombre") or "Lead"} y {closer.username if closer else "Learnation"}'
     email = _o_none(lead.get('email')) if invitar else None
+    from app.agendas_v2 import organizador
+
+    # Las de los closers de LLAMADAS_TEAM_EMAILS las organiza team@ e invita al closer (ADR-W450).
+    equipo = organizador.calendario_de_llamadas(closer) if organizador.organiza_llamadas(closer) else None
     try:
         # Una C/D queda «Disponible» en Google: un lead A/B puede tomar su horario (desplazar.py).
         evento_id, meet = GoogleService.crear_evento_con_meet(
-            appt.closer_id, appt.start_time, fin, titulo, _descripcion(payload), invitado_email=email,
-            disponible=desplazable(appt),
+            equipo[0] if equipo else appt.closer_id, appt.start_time, fin, titulo, _descripcion(payload),
+            invitado_email=email, disponible=desplazable(appt),
+            otros_invitados=[closer.email] if equipo else None, calendar_id=equipo[1] if equipo else None,
         )
     except Exception as e:  # noqa: BLE001  (Google puede fallar de mil formas; la agenda ya esta guardada)
         current_app.logger.error(f'[AGENDAS 2.0] Sin evento de Calendar para la agenda #{appt.id}: {e}')
@@ -320,6 +328,18 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
         db.session.commit()
         return False
     appt.google_event_id = evento_id
+    if equipo:
+        from app.services import meet_config
+
+        # Como la Momentum: sin vínculo (movidas la buscaría en el calendario del closer y la daría por
+        # borrada); mover o borrar el evento va con la cuenta de team@ (organizador.dueno).
+        appt.calendar_evento_id = appt.calendar_vinculo = None
+        appt.calendar_id = equipo[1]
+        appt.agenda_payload = {**payload, 'meet': meet,
+                               'organizador': {'cuenta': organizador.cuenta(), 'calendar_id': equipo[1]},
+                               'meet_notas': meet_config.activar_artefactos(meet)}
+        db.session.commit()
+        return True
     # El vínculo para seguirla en su Calendar (trazabilidad.py).
     appt.calendar_evento_id, appt.calendar_vinculo = evento_id, 'propio'
     appt.calendar_id = GoogleService._calendario(appt.closer_id)

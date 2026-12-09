@@ -540,6 +540,10 @@ def sigue_en_google(appt, franjas, ahora=None, leido_desde=None):
     tomar su horario (desplazar.py, que la saca de lo ocupado para ese lead)."""
     if desplazar.desplazable(appt):
         return True
+    # La organiza team@ (Momentum, llamadas de ADR-W450): el closer es invitado y no la mueve ni la borra, así que
+    # no figurar en su calendario (invitación sin aceptar, calendario sin conectar) no la libera.
+    if (appt.agenda_payload or {}).get('organizador'):
+        return True
     # Sin evento propio (una 2ª llamada, enganchada por email a un evento que puede figurar libre): bloquea (ADR-W405).
     if not appt.google_event_id:
         return True

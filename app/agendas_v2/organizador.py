@@ -85,3 +85,45 @@ def borrar_evento(appt, avisar=False):
 
     user_id, calendar_id = dueno(appt)
     return GoogleService.delete_event(user_id, appt.google_event_id, calendar_id, avisar=avisar)
+
+
+# --- Llamadas de venta que organiza team@ (ADR-W450) -------------------------------------------------------
+# Los closers de LLAMADAS_TEAM_EMAILS: su llamada se crea como una Momentum (team@ organiza e invita al closer y
+# al lead), así sale con grabación, transcripción y notas de Gemini aunque su cuenta sea un Gmail sin Meet pago.
+# Cada closer tiene su calendario dentro de team@ («Llamadas · nombre»), el que se comparte con los setters.
+
+def _emails_llamadas():
+    return {e.strip().lower() for e in os.environ.get('LLAMADAS_TEAM_EMAILS', '').split(',') if e.strip()}
+
+
+def organiza_llamadas(closer):
+    """¿Las llamadas de venta de `closer` (User) las organiza team@?"""
+    return bool(closer and closer.email and closer.email.strip().lower() in _emails_llamadas())
+
+
+def calendario_de_llamadas(closer):
+    """(user_id de team@, calendar_id) del calendario de llamadas de `closer` dentro de team@; lo crea la primera
+    vez. None si nadie tiene team@ conectado o Google falla: la llamada va al calendario del closer, como siempre."""
+    from app.models import Integration
+    from app.services.google_service import GoogleService
+
+    user_id = _titular()
+    if not user_id:
+        logger.warning(f'[LLAMADAS TEAM] Nadie tiene {cuenta()} conectado: la llamada va al calendario del closer')
+        return None
+    clave = f'llamadas_calendario_{closer.id}'
+    fila = Integration.query.filter_by(key=clave).first()
+    calendar_id = ((fila.payload_config or {}) if fila else {}).get('calendar_id')
+    if calendar_id:
+        return user_id, calendar_id
+    try:
+        calendar_id = GoogleService.crear_calendario(user_id, f'Llamadas · {closer.username}', closer.timezone or ZONA)
+    except Exception as e:  # noqa: BLE001
+        logger.error(f'[LLAMADAS TEAM] No se pudo crear el calendario de llamadas de #{closer.id}: {e}')
+        return None
+    if fila is None:
+        fila = Integration(key=clave, name=f'Calendario de llamadas de {closer.username} (team@)', payload_config={})
+        db.session.add(fila)
+    fila.payload_config = {'calendar_id': calendar_id, 'cuenta': cuenta()}
+    db.session.flush()
+    return user_id, calendar_id

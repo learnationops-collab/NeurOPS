@@ -48,7 +48,7 @@ def seguir(appt, dueno_anterior_id=None, ahora=None):
     if en_curso and not (dueno_anterior_id and dueno_anterior_id != appt.closer_id and _sin_terminar(appt, ahora)):
         return False
     try:
-        return _seguir(appt, dueno_anterior_id or appt.closer_id, en_curso=en_curso)
+        return _seguir(appt, dueno_anterior_id or appt.closer_id, en_curso=en_curso, anterior_id=dueno_anterior_id)
     except Exception as e:  # noqa: BLE001  (la agenda ya está guardada: Google no puede romper la respuesta)
         db.session.rollback()
         logger.error(f'[EVENTO] No se pudo poner al día el evento de la agenda #{appt.id}: {e}')
@@ -59,7 +59,29 @@ def _sin_terminar(appt, ahora):
     return appt.start_time + timedelta(minutes=int((appt.agenda_payload or {}).get('duracion_min') or 60)) > ahora
 
 
-def _seguir(appt, dueno_evento, en_curso=False):
+def _pasar_invitacion(appt, dueno_evento, calendario, anterior_id):
+    """La Momentum de team@ invita al closer: si cambió de manos, invita al nuevo y saca al anterior. Antes
+    seguía invitado el anterior y el nuevo no la veía en su calendario (Marlon, 24/11/2026: movió otra
+    llamada encima de una Momentum que no tenía). Sin avisos: el lead no recibe nada por un cambio interno."""
+    from app.models import User
+    from app.services.google_service import GoogleService
+
+    nuevo, viejo = db.session.get(User, appt.closer_id), db.session.get(User, anterior_id)
+    poner = ((nuevo.email if nuevo else '') or '').strip().lower()
+    sacar = ((viejo.email if viejo else '') or '').strip().lower()
+    try:
+        service = GoogleService.get_service(dueno_evento)
+        evt = service.events().get(calendarId=calendario, eventId=appt.google_event_id).execute()
+        invitados = [i for i in evt.get('attendees') or [] if (i.get('email') or '').lower() != sacar]
+        if poner and not any((i.get('email') or '').lower() == poner for i in invitados):
+            invitados.append({'email': poner})
+        service.events().patch(calendarId=calendario, eventId=appt.google_event_id,
+                               body={'attendees': invitados}, sendUpdates='none').execute()
+    except Exception as e:  # noqa: BLE001  (la agenda ya cambió de closer: Google no la frena)
+        logger.error(f'[EVENTO] Momentum #{appt.id}: no se pudo pasar la invitación al closer nuevo: {e}')
+
+
+def _seguir(appt, dueno_evento, en_curso=False, anterior_id=None):
     from app.agendas_v2 import operacion, organizador
     from app.agendas_v2.a_triage import _payload_con_lead
     from app.services import avisos_service
@@ -69,17 +91,20 @@ def _seguir(appt, dueno_evento, en_curso=False):
     # La Momentum que organiza team@ (organizador.py) se mueve con esa cuenta: el closer es invitado. No se
     # vincula (calendar_evento_id): movidas la buscaría en el calendario del closer y la daría por borrada.
     organizada = bool(payload.get('organizador'))
+    calendario = appt.calendar_id
     if organizada:
+        dueno_evento, calendario = organizador.dueno(appt)
+        if appt.google_event_id and anterior_id and anterior_id != appt.closer_id:
+            _pasar_invitacion(appt, dueno_evento, calendario, anterior_id)
         if en_curso:  # la organiza team@ e invita al closer: no hay evento propio que pasar
             return False
-        dueno_evento = organizador.dueno(appt)[0]
     if appt.google_event_id and (organizada or dueno_evento == appt.closer_id):
         fin = appt.start_time + timedelta(minutes=int(payload.get('duracion_min') or 60))
         try:
             # La agenda es vigente: su evento también, aunque Work lo hubiera borrado al marcarla «Cancelado»
             # (Manuel Sánchez, 04/12/2026: movido pero borrado, movidas.py la canceló de nuevo).
             GoogleService.mover_evento(dueno_evento, appt.google_event_id, appt.start_time, fin,
-                                       calendar_id=appt.calendar_id, revivir=True)
+                                       calendar_id=calendario, revivir=True)
             if not organizada:
                 appt.calendar_evento_id, appt.calendar_vinculo = appt.google_event_id, 'propio'
             _al_dia(appt)
@@ -89,7 +114,7 @@ def _seguir(appt, dueno_evento, en_curso=False):
             logger.warning(f'[EVENTO] No se pudo mover el evento de la agenda #{appt.id}: {e}')
     if appt.google_event_id:
         con_lead = bool((payload.get('lead') or {}).get('email')) and not en_curso
-        if not GoogleService.delete_event(dueno_evento, appt.google_event_id, appt.calendar_id, avisar=con_lead):
+        if not GoogleService.delete_event(dueno_evento, appt.google_event_id, calendario, avisar=con_lead):
             avisos_service.avisar(
                 'agenda_sin_evento', *avisos_service.destino(['admin'], [dueno_evento]),
                 'Evento viejo sin borrar en Google Calendar',

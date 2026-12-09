@@ -225,7 +225,12 @@ def pasar(appt, usuario, ahora=None, motivo=None, triage_id=None):
                          else 'Ninguna persona del triage tiene libre ese horario: reagendala primero o dejala con el closer.')
 
     anterior = appt.closer.username if appt.closer else 'sin asignar'
-    viejo = (appt.closer_id, appt.google_event_id, appt.calendar_id) if appt.google_event_id else None
+    from app.agendas_v2 import organizador
+
+    # Con la cuenta de quien tiene el evento: team@ si lo organiza (ADR-W450).
+    closer_anterior_id = appt.closer_id
+    dueno_id, dueno_cal = organizador.dueno(appt)
+    viejo = (dueno_id, appt.google_event_id, dueno_cal) if appt.google_event_id else None
     appt.closer_id = triage.id
     if futura:  # una que ya pasó deja su evento como está
         appt.google_event_id = None
@@ -253,7 +258,7 @@ def pasar(appt, usuario, ahora=None, motivo=None, triage_id=None):
                 'con_evento': False}
     if viejo:
         GoogleService.delete_event(*viejo)
-    servicio._google_cache.pop(viejo[0] if viejo else None, None)
+    servicio._google_cache.pop(closer_anterior_id, None)
     servicio._google_cache.pop(triage.id, None)
     con_evento = operacion.crear_evento(appt, appt.agenda_payload.get('evento_nombre') or 'Llamada')
     return {'id': appt.id, 'closer_id': triage.id, 'closer_name': triage.username, 'libre': libre,

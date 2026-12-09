@@ -714,3 +714,11 @@
 - El dock es el de Thalamus: cuatro secciones numeradas con el indicador que se desliza, y Ajustes como la tecla magenta de configuración. Tiene tema claro y oscuro, y la URL abre un lugar (`?s=rendimiento&f=setting&k=ROADMAP`).
 - Las dos calidades de cada keyword pasan de gráfico de burbujas a una matriz 2×2: cada cuadrante es un diagnóstico (escalar, problema de conversación, problema de filtro, público equivocado) con su acción, el gasto que concentra y sus keywords; las de pocos datos van aparte. Reemplaza también el panel «Cómo se lee».
 - Tampoco convenció la matriz: sale el panel aparte y las dos calidades quedan en la tabla, como una línea de diagnóstico debajo del veredicto de cada keyword (perfil y conversación bien, revisar el filtro, se pierde en la conversación, público equivocado).
+
+### 09/12/2026 · Thalamus: superposiciones de agendas
+- Una Momentum que organiza team@ y cambia de closer ahora invita al nuevo y saca al anterior, sin avisarle al lead. Antes seguía invitado el anterior y el nuevo no la veía en su calendario (Marlon, 24/11: movió otra llamada encima de una Momentum que no tenía) ([evento_sigue.py](../../app/agendas_v2/evento_sigue.py)).
+- Si un closer mueve una llamada en su Google encima de otra agenda suya, Work la sigue igual (el lead ya tiene la hora nueva) y le avisa a él y a los admins para que reagenden una: aviso nuevo «Dos agendas a la misma hora» ([reagenda.py](../../app/agendas_v2/reagenda.py)).
+
+### 09/12/2026 · Llamadas de venta organizadas por team@, para grabarlas (ADR-W450)
+- Los closers de `LLAMADAS_TEAM_EMAILS` tienen sus llamadas en un calendario de team@ propio («Llamadas · nombre»), que los invita a ellos y al lead, con grabación, transcripción y notas de Gemini. Arranca con Andrés, que entra con un Gmail ([operacion.py](../../app/agendas_v2/operacion.py), [organizador.py](../../app/agendas_v2/organizador.py)).
+- Reagendar o pasar al triage borra el evento viejo con la cuenta de quien lo tiene (team@ si lo organiza), y una llamada organizada por team@ bloquea siempre el horario del closer.
