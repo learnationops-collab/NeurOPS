@@ -188,8 +188,11 @@ const ariaLabel_ = (texto) => `Opciones de ${String(texto || '').toLowerCase()}`
  * Una opción con `quedaAbierto` no lo cierra: es la que necesita algo más que elegirse (las
  * fechas de "Personalizado"), y eso va en `pie`, debajo de las opciones. `rotulo` nombra el menú
  * cuando el texto de la píldora es un dato y no un nombre (un rango de fechas).
+ *
+ * `marcados` (una lista de keys) la vuelve de varias opciones: cada una se tilda y destilda y el menú queda abierto
+ * (las personas de Comparativas, ADR-W447). Sigue siendo el mismo desplegable.
  */
-export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, ancho, pie, rotulo, lado = 'der' }) => {
+export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, ancho, pie, rotulo, lado = 'der', marcados = null }) => {
     const [abierto, setAbierto] = useState(false);
     const ref = useRef(null);
     const menuRef = useRef(null);
@@ -222,14 +225,17 @@ export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, anc
                 <div ref={enPantalla} className={`menu${lado === 'izq' ? '' : ' menu--der'}${pie ? ' menu--pie' : ''}`} role="menu"
                     aria-label={ariaLabel_(rotulo || texto)}
                     style={ancho ? { minWidth: ancho } : undefined}>
-                    {opciones.map(o => (
-                        <button key={o.key} type="button" className="menu-item" role="menuitemradio"
-                            aria-checked={valor === o.key}
-                            onClick={() => { onChange(o.key); if (!o.quedaAbierto) setAbierto(false); }}>
-                            <span className="trunc">{o.label}</span>
-                            {valor === o.key && <Check size={13} style={{ marginLeft: 'auto' }} />}
-                        </button>
-                    ))}
+                    {opciones.map(o => {
+                        const on = marcados ? marcados.includes(o.key) : valor === o.key;
+                        return (
+                            <button key={o.key} type="button" className="menu-item" role={marcados ? 'menuitemcheckbox' : 'menuitemradio'}
+                                aria-checked={on}
+                                onClick={() => { onChange(o.key); if (!marcados && !o.quedaAbierto) setAbierto(false); }}>
+                                <span className="trunc">{o.label}</span>
+                                {on && <Check size={13} style={{ marginLeft: 'auto' }} />}
+                            </button>
+                        );
+                    })}
                     {pie && <div className="menu-pie">{pie}</div>}
                 </div>
             )}

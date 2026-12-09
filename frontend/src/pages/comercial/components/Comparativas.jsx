@@ -1,29 +1,25 @@
 import { useMemo, useState } from 'react';
 import { FalloCarga, fmt, Tip } from './Shared';
-import { Select, Skeleton, SkeletonPanel } from '../../../components/standard';
+import { Skeleton, SkeletonPanel } from '../../../components/standard';
 import { DESTINOS_SETTER } from './destinos';
 import FlujoEmbudo from './FlujoEmbudo';
 import { COLOR_CANAL, COLOR_FUENTE, etapasParaDibujar, puntaAPunta } from './embudoSetter';
-import { BarraRanking } from './PanelRanking';
-import { armarVista, metricaActual, ordenar, unirCierre } from './rankingConfig';
+import { acotarAncho, columnasVisibles, filtrarFilas, ordenar } from './rankingConfig';
 import { useCloseReal } from './useCloseReal';
 import { useRankingConfig } from './useRankingConfig';
-import ChipsMetricas from './comparativas/ChipsMetricas';
+import QueComparar from './comparativas/QueComparar';
 import TablaComparativa from './comparativas/TablaComparativa';
 import './comparativas/comparativas.css';
 
 /**
- * Analizar → Comparativas: UNA tabla (ADR-W446, pedido de Mario del 08/12/2026, que sacó el ranking de
- * barras). Arriba, un chip por métrica para elegir qué se compara; el ENCABEZADO de una columna ordena
- * por ella y la CELDA abre la lista de esa persona con esa métrica ("¿de qué filas está hecho?").
+ * Analizar → Comparativas: UNA tabla (ADR-W446) y, desde ADR-W447 (Mario, 08/12/2026), con menos piezas alrededor.
+ * «Qué comparar» abre todo el catálogo de métricas (las cuatro lecturas del close rate son columnas separadas y se
+ * pueden ver juntas) con una meta opcional por columna; quién entra se elige en la píldora de personas de arriba y
+ * el período en la del período. El orden es siempre de mayor a menor por la columna que se toca. Cada columna se
+ * achica o agranda desde el borde de su encabezado.
  *
- * La persona puede configurar el ranking (`PanelRanking`, guardado en su navegador): qué métricas
- * ve, el orden, un puntaje compuesto, metas por métrica y quién entra. Sin configuración guardada
- * se ve como siempre (`rankingConfig.js`).
- *
- * El marcado usa las clases de la referencia visual (`.rk-*`, `.mapa-*`, `.panel`, `.t-*`), no las
- * `.dc-*` de la primera versión: esas dejaron de existir cuando el CSS del tablero se rehízo
- * sobre la referencia.
+ * Lo que elige cada persona se guarda en su navegador (`useRankingConfig`, lo lleva `DashboardComercial` para que la
+ * píldora de personas y la tabla lean lo mismo; `ajustes`).
  */
 
 /** Avatar con las iniciales. Los setters van en el tono info para distinguirlos de un vistazo. */
@@ -99,14 +95,15 @@ const EmbudosSetters = ({ embudos, yo, rol, irAPersona }) => {
     );
 };
 
-const Comparativas = ({ datos: datosBase, filtros, irAPersona, fallo = false, onReintentar = null }) => {
-    const [metricaKey, setMetricaKey] = useState(null);
-    const [config, cambiarConfig, restablecer] = useRankingConfig(datosBase?.rol);
-    // El close rate real se pide recién cuando se mira (ver `useCloseReal`).
-    const { datos: conReales, cargando: cargandoReal, fallo: falloReal } = useCloseReal(datosBase, filtros, config);
-    // Las lecturas del close rate se ven como una sola métrica (ver `unirCierre`).
-    const datos = useMemo(() => (conReales ? unirCierre(conReales, config.cierre) : null), [conReales, config.cierre]);
-    const vista = useMemo(() => (datos ? armarVista(datos, config) : null), [datos, config]);
+const Comparativas = ({ datos: datosBase, filtros, irAPersona, fallo = false, onReintentar = null, ajustes = null }) => {
+    const propios = useRankingConfig(ajustes ? null : datosBase?.rol);
+    const [config, cambiarConfig, restablecer] = ajustes || propios;
+    const [orden, setOrden] = useState(null);
+    const catalogo = useMemo(() => datosBase?.metricas || [], [datosBase]);
+    const columnas = useMemo(() => columnasVisibles(catalogo, config), [catalogo, config]);
+    // El close rate real se pide recién cuando su columna está prendida (ver `useCloseReal`).
+    const pideReal = columnas.some(c => c.key === 'close_rate_real');
+    const { datos, cargando: cargandoReal, fallo: falloReal } = useCloseReal(datosBase, filtros, pideReal);
 
     if (!datos && fallo) return <FalloCarga texto="No se pudieron cargar las comparativas" onReintentar={onReintentar} />;
     if (!datos) {
@@ -117,56 +114,29 @@ const Comparativas = ({ datos: datosBase, filtros, irAPersona, fallo = false, on
         );
     }
 
-    const columnas = [...vista.metricas, ...vista.columnas_info];
-    const activa = metricaActual(columnas, metricaKey, config);
-    const filas = ordenar(vista.filas, activa.key, config.orden);
-    const cierre = datos.metricas.find(m => m.variantes) || null;
-    const cierreVisible = cierre && columnas.some(c => c.key === cierre.key);
-
-    // Cambiar la métrica inicial también cambia lo que se está viendo.
-    const cambiar = (siguiente) => {
-        if (siguiente.inicial !== config.inicial) setMetricaKey(null);
-        cambiarConfig(siguiente);
-    };
-    // Tocar la columna que ordena invierte el sentido; otra columna pasa a ordenar.
-    const ordenarPor = (key) => {
-        if (key === activa.key) cambiarConfig({ ...config, orden: config.orden === 'asc' ? 'desc' : 'asc' });
-        else setMetricaKey(key);
+    const activa = columnas.find(c => c.key === orden) || columnas[0];
+    const filas = ordenar(filtrarFilas(datos.filas, config), activa.key);
+    const cambiarAncho = (key, px) => {
+        const { [key]: _viejo, ...resto } = config.anchos;
+        cambiarConfig({ ...config, anchos: px === null ? resto : { ...resto, [key]: acotarAncho(px) } });
     };
 
     return (
         <section className="panel ctab-panel">
-            <div className="panel-cab ctab-cab">
-                <div className="fila" style={{ gap: 6, minWidth: 0 }}>
-                    <p className="t-eyebrow">Comparativas</p>
-                    <Tip titulo="Comparativas" texto={irAPersona
-                        ? 'Prendé lo que querés comparar. El encabezado ordena; la celda abre su lista.'
-                        : 'Prendé lo que querés comparar. El encabezado ordena.'} />
-                </div>
-                <BarraRanking datos={datos} config={config} onCambiar={cambiar} onRestablecer={restablecer}
-                    selector={cierreVisible ? (
-                        <span className="fila" style={{ gap: 6 }}>
-                            <span className="t-cap mut40">Close rate</span>
-                            <Select size="sm" label="Lectura del close rate" value={cierre.variante}
-                                options={cierre.variantes.map(v => ({ value: v.key, label: v.label }))}
-                                onChange={(v) => cambiar({ ...config, cierre: v })} />
-                        </span>
-                    ) : null} />
+            <div className="ctab-cab">
+                <QueComparar catalogo={catalogo} config={config} onCambiar={cambiarConfig} onRestablecer={restablecer} />
+                {pideReal && (cargandoReal || falloReal) && (
+                    <p className="t-cap mut ctab-aviso" role="status">
+                        {falloReal ? 'No se pudo calcular el close rate real.' : 'Calculando el close rate real…'}
+                    </p>
+                )}
             </div>
-
-            <ChipsMetricas todas={[...datos.metricas, ...(datos.columnas_info || [])]} ocultas={config.ocultas}
-                onCambiar={(ocultas) => cambiar({ ...config, ocultas })} />
-
-            {activa.variante === 'close_rate_real' && (cargandoReal || falloReal) && (
-                <p className="t-cap mut ctab-aviso">
-                    {falloReal ? 'No se pudo calcular el close rate real.' : 'Calculando el close rate real…'}
-                </p>
-            )}
             {filas.length === 0 ? (
-                <p className="t-cap mut ctab-aviso">Nadie entra con esta configuración. Probá con «Restablecer».</p>
+                <p className="t-cap mut ctab-aviso">Nadie entra. Elegí personas en la píldora de arriba.</p>
             ) : (
-                <TablaComparativa columnas={columnas} filas={filas} equipo={vista.equipo} rol={datos.rol} yo={datos.yo}
-                    orden={config.orden} activa={activa.key} metas={config.metas} onOrdenar={ordenarPor} irAPersona={irAPersona} />
+                <TablaComparativa columnas={columnas} filas={filas} equipo={datos.equipo} rol={datos.rol} yo={datos.yo}
+                    activa={activa.key} metas={config.metas} anchos={config.anchos} onOrdenar={setOrden}
+                    onAncho={cambiarAncho} irAPersona={irAPersona} />
             )}
             {datos.embudos && (
                 <EmbudosSetters embudos={datos.embudos} yo={datos.yo} rol={datos.rol} irAPersona={irAPersona} />

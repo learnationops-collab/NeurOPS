@@ -6,17 +6,17 @@ const KEY_REAL = 'close_rate_real';
 /**
  * El close rate real de cada closer, pedido aparte (rastrea cada cobro hasta su llamada y no se
  * paga en cada carga de Comparativas). Solo se pide cuando alguien lo mira: es la lectura del
- * close rate que eligió en el desplegable.
+ * columna «CR real» prendida (ADR-W447).
  *
  * Devuelve los `datos` con el valor ya pegado en cada fila y en el equipo, y si está cargando.
  * Cambiar el período (o la comparación) descarta lo cargado.
  */
-export const useCloseReal = (datos, filtros, config) => {
+export const useCloseReal = (datos, filtros, pedir) => {
     const [cargado, setCargado] = useState({ clave: null, reales: null });
     const [fallo, setFallo] = useState(false);
 
     const tiene = datos?.metricas?.some(m => m.key === KEY_REAL);
-    const activo = Boolean(tiene && config.cierre === KEY_REAL);
+    const activo = Boolean(tiene && pedir);
 
     // El período del que son los datos: si cambia, lo cargado ya no sirve.
     const clave = datos?.dates ? JSON.stringify(datos.dates) : null;

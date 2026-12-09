@@ -248,8 +248,9 @@ def comparativas():
     rol, miembro_id, _ = _alcance()
     start, end, prev_start, prev_end = _rangos()
     datos = analitica.comparativas(rol, start, end, prev_start, prev_end, yo=current_user)
-    # Quien mira está en su ranking aunque no cuente para el equipo (ADR-W445): se marca su fila.
-    if miembro_id is None and any(f['id'] == current_user.id for f in datos['filas']):
+    # Quien mira está en su ranking aunque no cuente para el equipo (ADR-W445): se marca su fila. En Comparativas la
+    # píldora de personas elige quién entra (ADR-W447), así que una persona elegida en otra pestaña no le roba el «vos».
+    if any(f['id'] == current_user.id for f in datos['filas']):
         miembro_id = current_user.id
     return jsonify({**datos, 'yo': miembro_id, 'dates': _fechas(start, end, prev_start, prev_end)}), 200
 

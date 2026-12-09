@@ -3,7 +3,7 @@ import { loadSession } from '../../../utils/sessionStore';
 import { CONFIG_BASE, normalizar } from './rankingConfig';
 
 /**
- * La configuración del ranking de una persona, guardada en su navegador (sin backend).
+ * Qué compara una persona en Comparativas (v2 desde ADR-W447: lo guardado en v1 se ignora), guardada en su navegador (sin backend).
  *
  * La clave lleva el usuario y el rol que se compara (closers / setters): cada uno tiene la suya, y
  * en una pestaña de simulación (sessionStorage) la clave es la de quien se simula. El storage puede
@@ -19,7 +19,7 @@ const usuarioActual = () => {
     }
 };
 
-const claveDe = (rol) => (rol ? `ln:ranking:v1:${usuarioActual()}:${rol}` : null);
+const claveDe = (rol) => (rol ? `ln:ranking:v2:${usuarioActual()}:${rol}` : null);
 
 const leer = (clave) => {
     if (!clave) return CONFIG_BASE;

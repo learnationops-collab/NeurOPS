@@ -18,6 +18,8 @@ import DockSecciones, { HUMO_DOCK } from './components/DockSecciones';
 import MenuSesion from './components/MenuSesion';
 import Analizar from './components/Analizar';
 import Comparativas from './components/Comparativas';
+import PildoraQuienEntra from './components/comparativas/PildoraQuienEntra';
+import { useRankingConfig } from './components/useRankingConfig';
 import Variabilidad from './components/Variabilidad';
 import ProgramasSegmentos from '../programas/ProgramasSegmentos';
 import Simulador from './components/simulador/Simulador';
@@ -261,6 +263,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     const [basisElegida, setBasisElegida] = useState({});
     const [resumen, setResumen] = useState(null);
     const [comparativas, setComparativas] = useState(null);
+    // Qué compara y quién entra en Comparativas: lo leen la tabla y la píldora de personas (ADR-W447).
+    const ajustesComparativas = useRankingConfig(comparativas?.rol);
     const [variabilidad, setVariabilidad] = useState(null);
     const [datosTabla, setDatosTabla] = useState(null);
     const [cargandoTabla, setCargandoTabla] = useState(false);
@@ -859,7 +863,12 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         persona abiertas no cambiarían nada de lo que se ve. */}
 
                     <div className="barra-der">
-                        {contexto.puede_elegir_equipo && seccion === 'analizar' && (
+                        {/* En Comparativas la misma píldora elige a varias: quién entra en la tabla (ADR-W447). */}
+                        {contexto.puede_elegir_equipo && seccion === 'analizar' && tab === 'comparativas' && comparativas?.filas && (
+                            <PildoraQuienEntra filas={comparativas.filas} config={ajustesComparativas[0]}
+                                onCambiar={ajustesComparativas[1]} />
+                        )}
+                        {contexto.puede_elegir_equipo && seccion === 'analizar' && !(tab === 'comparativas' && comparativas?.filas) && (
                             <PillMenu icono={<Users size={14} />}
                                 texto={miembroNombre || 'Todo el equipo'}
                                 valor={miembroElegido || 'all'}
@@ -956,7 +965,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                         // Un closer ve a sus compañeros pero no puede abrir sus listas (el backend
                         // lo acota a él): sin `irAPersona` las filas no son clickeables.
                         <Comparativas datos={comparativas} filtros={filtros} fallo={fallas.comparativas} onReintentar={cargarAnalizar}
-                            irAPersona={contexto.puede_elegir_equipo ? irAPersona : null} />
+                            irAPersona={contexto.puede_elegir_equipo ? irAPersona : null} ajustes={ajustesComparativas} />
                     )}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'variabilidad' && (
                         <Variabilidad datos={variabilidad} rol={rol} irA={irADetalle}

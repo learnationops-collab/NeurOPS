@@ -685,3 +685,9 @@
 - Chips arriba para elegir qué comparar (cash, show up, close rate, ticket, comisión, señas, agendas, pago completo, Residency).
 - Cada celda con su barra; mejor en verde y más baja en rojo. El encabezado ordena y vuelve a tocarse para invertir.
 - Revisión de cálculos: las filas suman la fila Equipo; se va el «por persona» que dividía mal.
+
+### 08/12/2026 · Comparativas: «Qué comparar» y menos piezas (ADR-W447)
+- Un solo botón «Qué comparar» con 21 métricas en tarjetas por sección (dinero, llamadas, conversión, close rate, mezcla), meta opcional y «Todas/Ninguna».
+- Los cuatro close rate son columnas propias: se pueden ver juntos. Salen el título, los chips, el desplegable del close rate, pesos, puntaje, mínimos y el sentido del orden (siempre de mayor a menor).
+- Quién entra se elige en la píldora de personas de arriba, que en Comparativas tilda a varias.
+- Encabezados cortos con su descripción en una tarjeta al pasar; columnas que se achican y agrandan desde el borde y quedan guardadas; filas que se deslizan al reordenar.

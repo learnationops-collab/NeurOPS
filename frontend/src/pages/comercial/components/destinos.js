@@ -359,6 +359,21 @@ export const DESTINOS_METRICA = {
         senas_conversion: { tabla: 'ventas', filtro: { tipo_pago: 'Depósitos' },
             de: 'Conversión de señas' },
         agendas: { tabla: 'agendas', filtro: {}, de: 'Agendas' },
+        // Las que sumó el catálogo de la tabla (ADR-W447).
+        revenue: DESTINOS_CLOSER.revenue,
+        cash_cuotas: { tabla: 'ventas', filtro: { tipo_pago: 'Cuotas' }, de: 'Cuotas cobradas' },
+        asistieron: { tabla: 'agendas', filtro: { asistio: 'Sí', llamada: DE_CLOSING }, de: 'Se presentaron', chip: 'todas_las' },
+        presentaciones: { tabla: 'agendas', filtro: { presento: 'Sí', llamada: DE_CLOSING }, de: 'Presentaciones', chip: 'todas_las' },
+        cierres_ventas: { tabla: 'agendas', filtro: { post_call: 'Venta', llamada: DE_CLOSING }, de: 'Cierres', chip: 'todas_las' },
+        senas_cierre: { tabla: 'agendas', filtro: { post_call: 'Seña', llamada: DE_CLOSING }, de: 'Señas', chip: 'todas_las' },
+        show_up_1: { tabla: 'agendas', filtro: { asistio: 'Sí', llamada: LLAMADA.primera }, de: 'Show up · 1ª llamada',
+            aviso: AVISO_TASA_NUMERADOR },
+        show_up_2: { tabla: 'agendas', filtro: { asistio: 'Sí', llamada: LLAMADA.segunda }, de: 'Show up · 2ª llamada',
+            aviso: AVISO_TASA_NUMERADOR },
+        presentacion_rate: { tabla: 'agendas', filtro: { presento: 'Sí', llamada: DE_CLOSING }, de: 'Tasa de presentación',
+            aviso: AVISO_TASA_NUMERADOR },
+        close_rate_senas: { tabla: 'agendas', filtro: { post_call: ['Venta', 'Seña'] }, de: 'Close rate con señas',
+            aviso: AVISO_TASA_NUMERADOR },
     },
     // Las métricas del reporte (entrantes, cualificación, apertura, agendas, conv. final,
     // bienvenidas) no abren nada: son lo que cada setter cargó. En el mapa, su celda rankea.
@@ -367,5 +382,6 @@ export const DESTINOS_METRICA = {
             aviso: AVISO_TASA_NUMERADOR },
         ventas_originadas: { tabla: 'generadas', filtro: { post_call: 'Venta' },
             de: 'Ventas originadas' },
+        generadas: { tabla: 'generadas', filtro: {}, de: 'Agendas generadas' },
     },
 };

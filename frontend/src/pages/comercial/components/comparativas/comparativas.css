@@ -1,72 +1,131 @@
-/* Comparativas: una sola tabla (ADR-W446). Chips para elegir qué comparar, cifra + barra por celda, la
-   columna que ordena resaltada. Tokens del tablero (comercial.css); encabezados como Learnation Marketing. */
-.dc-shell .ctab-cab{align-items:center;gap:var(--s3);flex-wrap:wrap}
+/* Comparativas: una sola tabla (ADR-W446, ADR-W447). «Qué comparar» abre el catálogo en tarjetas; la tabla tiene
+   columnas que se achican y agrandan desde el borde del encabezado y una tarjeta propia para la descripción
+   (no el title del navegador). Tokens del tablero (comercial.css). */
+.dc-shell .ctab-cab{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s3)}
 .dc-shell .ctab-aviso{margin:var(--s3) 0}
+.dc-shell .ctab-cab .ctab-aviso{margin:0}
 
-/* Qué comparar */
-.dc-shell .ctab-chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s3) 0 var(--s4)}
-.dc-shell .ctab-chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;
-  border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap;color:var(--text-muted);
-  background:rgba(255,255,255,.035);border:1px solid var(--border-subtle);
-  transition:background .2s,border-color .2s,color .2s,transform .15s;
-  animation:ctab-entra .4s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--i,0) * 30ms)}
-.dc-shell .ctab-chip:hover{color:var(--text-on-surface);border-color:var(--border-main)}
-.dc-shell .ctab-chip:active{transform:scale(.96)}
-.dc-shell .ctab-chip:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:2px}
-.dc-shell .ctab-chip--on{color:var(--text-on-surface);background:color-mix(in srgb,var(--brand-secondary) 15%,transparent);
-  border-color:color-mix(in srgb,var(--brand-secondary) 36%,transparent)}
-.dc-shell .ctab-chip__ico{width:18px;height:18px;border-radius:var(--radius-pill);display:grid;place-items:center;flex-shrink:0;
-  background:rgba(255,255,255,.06);transition:background .2s,transform .3s cubic-bezier(.32,.72,0,1)}
-.dc-shell .ctab-chip__ico svg{width:11px;height:11px}
-.dc-shell .ctab-chip--on .ctab-chip__ico{background:var(--brand-secondary);color:#fff;transform:scale(1.05)}
+/* ---------- Qué comparar: botón ---------- */
+.dc-shell .qc-boton__flecha{transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.dc-shell .qc-boton[aria-expanded="true"] .qc-boton__flecha{transform:rotate(180deg)}
+.dc-shell .qc-boton .cuenta-burbuja{animation:qc-pop .42s cubic-bezier(.34,1.56,.64,1)}
 
-/* La tabla */
+/* ---------- Qué comparar: panel ---------- */
+.dc-shell .config-panel.qc-panel{width:min(780px,calc(100vw - 32px));padding:0;overflow:hidden;display:flex;flex-direction:column;
+  transform-origin:top left;animation:qc-abre .42s cubic-bezier(.32,.72,0,1) both}
+.dc-shell .qc-cab{display:flex;align-items:center;gap:10px;padding:18px 20px 10px}
+.dc-shell .qc-cab .t-h3{font-size:16px}
+.dc-shell .qc-cuenta{font-size:12px;font-weight:700;color:var(--text-muted-40)}
+.dc-shell .qc-cuerpo{display:grid;gap:18px;padding:6px 20px 18px;overflow-y:auto;overscroll-behavior:contain;max-height:min(58vh,540px)}
+.dc-shell .qc-grupo__cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dc-shell .qc-todas{all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--brand-secondary);padding:2px 6px;border-radius:6px;transition:background .15s}
+.dc-shell .qc-todas:hover{background:color-mix(in srgb,var(--brand-secondary) 12%,transparent)}
+.dc-shell .qc-todas:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:1px}
+.dc-shell .qc-grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,214px),1fr));gap:6px}
+
+.dc-shell .qc-tarjeta{display:flex;align-items:center;min-width:0;border-radius:12px;border:1px solid var(--border-subtle);
+  background:rgba(255,255,255,.025);transition:background .22s,border-color .22s,transform .15s;
+  animation:qc-tarjeta .46s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(60ms + var(--i,0) * 16ms)}
+.dc-shell .qc-tarjeta:hover{border-color:var(--border-main);background:rgba(255,255,255,.045)}
+.dc-shell .qc-tarjeta:active{transform:scale(.985)}
+.dc-shell .qc-tarjeta--on{background:color-mix(in srgb,var(--brand-secondary) 11%,transparent);border-color:color-mix(in srgb,var(--brand-secondary) 36%,transparent)}
+.dc-shell .qc-tarjeta--on:hover{background:color-mix(in srgb,var(--brand-secondary) 15%,transparent)}
+.dc-shell .qc-alternar{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 10px;border-radius:11px}
+.dc-shell .qc-alternar:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px}
+.dc-shell .qc-ico{position:relative;width:24px;height:24px;flex-shrink:0;border-radius:8px;background:rgba(255,255,255,.06);color:var(--text-muted);
+  transition:background .25s,color .25s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.dc-shell .qc-ico svg{position:absolute;inset:0;margin:auto;width:13px;height:13px;transition:opacity .22s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.dc-shell .qc-ico__ok{opacity:0;transform:scale(.3) rotate(-30deg)}
+.dc-shell .qc-tarjeta--on .qc-ico{background:var(--brand-secondary);color:#fff;transform:scale(1.04)}
+.dc-shell .qc-tarjeta--on .qc-ico__m{opacity:0;transform:scale(.3) rotate(30deg)}
+.dc-shell .qc-tarjeta--on .qc-ico__ok{opacity:1;transform:none}
+.dc-shell .qc-nombre{font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+.dc-shell .qc-tarjeta--on .qc-nombre{color:var(--text-on-surface)}
+.dc-shell .qc-meta{flex-shrink:0;margin-right:7px;transform-origin:right center;animation:qc-meta .32s cubic-bezier(.32,.72,0,1) both}
+.dc-shell .qc-meta input{box-sizing:border-box;width:66px;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--border-main);
+  background:rgba(0,0,0,.22);color:var(--text-on-surface);font:inherit;font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;
+  -moz-appearance:textfield;transition:border-color .15s}
+.dc-shell .qc-meta input::-webkit-outer-spin-button,.dc-shell .qc-meta input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .qc-meta input::placeholder{color:var(--text-muted-40);font-weight:600}
+.dc-shell .qc-meta input:focus{outline:none;border-color:var(--brand-secondary)}
+.dc-shell .qc-meta input:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:1px}
+.dc-shell .qc-pie{display:flex;align-items:center;gap:var(--s3);padding:12px 20px;border-top:1px solid var(--border-subtle)}
+.dc-shell .qc-pista{flex:1;min-width:0;margin:0;font-size:12px;line-height:1.45;color:var(--text-muted);min-height:2.9em;display:flex;align-items:center;
+  animation:qc-pista .25s ease both}
+.dc-shell .qc-pista b{color:var(--text-on-surface);font-weight:700;margin-right:6px;white-space:nowrap}
+
+/* ---------- La tabla ---------- */
+.dc-shell .ctab-wrap{position:relative}
 .dc-shell .ctab-scroll{margin-top:0}
-.dc-shell .ctab{width:100%;min-width:calc(240px + var(--n) * 118px);border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.dc-shell .ctab{width:100%;min-width:calc(44px + var(--ctab-quien) + var(--ctab-metricas));table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .dc-shell .ctab th,.dc-shell .ctab td{padding:0;border-bottom:1px solid var(--border-subtle);vertical-align:middle}
-.dc-shell .ctab thead th{border-bottom-color:var(--border-main);text-align:right}
-.dc-shell .ctab thead th button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:52px;padding:10px 12px 10px 8px;
-  display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;text-align:right;
-  font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;line-height:1.35;color:rgba(255,255,255,.42);transition:color .16s}
-.dc-shell .ctab thead th button:hover{color:var(--text-muted)}
-.dc-shell .ctab thead th button:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px;border-radius:8px}
-.dc-shell .ctab-th-ico{width:13px;height:13px;flex-shrink:0;opacity:.7;margin-bottom:1px}
-.dc-shell .ctab-th-dir{width:13px;height:13px;flex-shrink:0;color:var(--brand-secondary);margin-bottom:1px}
+.dc-shell .ctab thead th{position:relative;border-bottom-color:var(--border-main);text-align:right}
+.dc-shell .ctab thead th button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:48px;padding:10px 14px 10px 8px;
+  display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap;
+  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);transition:color .16s}
+.dc-shell .ctab thead th button:hover{color:var(--text-on-surface)}
+.dc-shell .ctab thead th button:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-3px;border-radius:9px}
+.dc-shell .ctab-th-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .ctab-th-ico,.dc-shell .ctab-th-dir{width:12px;height:12px;flex-shrink:0}
+.dc-shell .ctab-th-ico{opacity:.7}
+.dc-shell .ctab-th-dir{color:var(--brand-secondary);animation:qc-pop .4s cubic-bezier(.34,1.56,.64,1)}
 .dc-shell .ctab thead th.ctab-on button{color:var(--text-on-surface)}
 .dc-shell .ctab thead th.ctab-on .ctab-th-ico{color:var(--brand-secondary);opacity:1}
-.dc-shell .ctab .ctab-on{background:color-mix(in srgb,var(--brand-secondary) 6%,transparent)}
+.dc-shell .ctab .ctab-on{background-color:color-mix(in srgb,var(--brand-secondary) 6%,transparent)}
+.dc-shell .ctab th,.dc-shell .ctab td{transition:background-color .35s ease}
 .dc-shell .ctab thead .ctab-on{border-radius:12px 12px 0 0}
 .dc-shell .ctab tfoot .ctab-on{border-radius:0 0 12px 12px}
 
+/* El borde que se arrastra */
+.dc-shell .ctab-via{position:absolute;top:8px;bottom:8px;right:-4px;width:9px;z-index:2;cursor:col-resize;display:flex;justify-content:center;touch-action:none}
+.dc-shell .ctab-via::after{content:"";width:2px;height:100%;border-radius:2px;background:var(--border-main);opacity:0;transform:scaleY(.5);
+  transition:opacity .18s,transform .25s cubic-bezier(.32,.72,0,1),background .18s}
+.dc-shell .ctab thead th:hover .ctab-via::after{opacity:.9;transform:none}
+.dc-shell .ctab-via:hover::after,.dc-shell .ctab-via--on::after,.dc-shell .ctab-via:focus-visible::after{opacity:1;transform:none;background:var(--brand-secondary)}
+.dc-shell .ctab-via:focus-visible{outline:none}
+.dc-shell .ctab thead th:last-child .ctab-via{right:0}
+body.ctab-ajustando,body.ctab-ajustando *{cursor:col-resize !important;user-select:none !important}
+
+/* La descripción del encabezado */
+.dc-shell .ctab-tip{position:absolute;z-index:6;box-sizing:border-box;padding:12px 14px;border-radius:14px;pointer-events:none;
+  background:var(--bg-flotante);border:1px solid var(--border-main);border-top-color:var(--sheen);box-shadow:var(--shadow-main);
+  animation:ctab-tip .24s cubic-bezier(.32,.72,0,1) both}
+.dc-shell .ctab-tip p{margin:0}
+.dc-shell .ctab-tip__t{font-size:13px;font-weight:800;color:var(--text-on-surface)}
+.dc-shell .ctab-tip__d{margin-top:4px !important;font-size:12px;line-height:1.45;color:var(--text-muted)}
+.dc-shell .ctab-tip__pie{margin-top:9px !important;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-secondary)}
+
 /* Puesto y persona */
-.dc-shell .ctab-pos{width:40px;text-align:center}
+.dc-shell .ctab-pos{text-align:center}
 .dc-shell .ctab-pos span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--radius-pill);font-size:11px;font-weight:900;
-  color:var(--text-muted);border:1px solid var(--border-main)}
+  color:var(--text-muted);border:1px solid var(--border-main);animation:qc-pop .45s cubic-bezier(.34,1.56,.64,1) backwards}
 .dc-shell .ctab-pos .ctab-1{background:var(--brand-secondary);border-color:var(--brand-secondary);color:#fff;
   box-shadow:0 4px 14px color-mix(in srgb,var(--brand-secondary) 40%,transparent)}
-.dc-shell .ctab th.ctab-quien{text-align:left;font-weight:600;min-width:190px}
-.dc-shell .ctab-quien__in{display:flex;align-items:center;gap:10px;min-height:62px;padding:0 12px 0 4px;min-width:0}
-.dc-shell .ctab-avatar{width:30px;height:30px;border-radius:10px;font-size:10.5px;flex-shrink:0}
+.dc-shell .ctab th.ctab-quien{text-align:left;font-weight:600}
+.dc-shell .ctab-quien__in{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 12px 0 4px;min-width:0}
+.dc-shell .ctab-avatar{width:28px;height:28px;border-radius:9px;font-size:10px;flex-shrink:0}
 .dc-shell .ctab-avatar--setter{background:var(--info-surface);border-color:var(--info-border);color:var(--info)}
 .dc-shell .ctab-avatar--fuera{border-style:dashed}
-.dc-shell .ctab-nombre{font-size:13.5px;font-weight:700;color:var(--text-on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:7px}
-.dc-shell .ctab-nombre em{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:var(--radius-pill);
+.dc-shell .ctab-nombre{display:flex;align-items:center;gap:7px;min-width:0}
+.dc-shell .ctab-nombre__txt{font-size:13px;font-weight:650;color:var(--text-on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .ctab-nombre em{flex-shrink:0;font-style:normal;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:var(--radius-pill);
   color:var(--brand-secondary);background:color-mix(in srgb,var(--brand-secondary) 14%,transparent)}
-.dc-shell .ctab tbody tr{animation:ctab-entra .45s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--i,0) * 45ms)}
+.dc-shell .ctab-nombre small{font-size:10.5px;font-weight:600;color:var(--text-muted-40);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .ctab tbody tr{animation:ctab-entra .5s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--i,0) * 50ms)}
 .dc-shell .ctab tbody tr:hover > *{background-color:rgba(255,255,255,.025)}
 .dc-shell .ctab tbody tr:hover > .ctab-on{background-color:color-mix(in srgb,var(--brand-secondary) 9%,transparent)}
 
 /* Celda: cifra arriba, barra contra la mejor de la columna abajo */
-.dc-shell .ctab-celda{all:unset;box-sizing:border-box;width:100%;min-height:62px;padding:10px 12px;display:grid;align-content:center;justify-items:end;gap:7px}
+.dc-shell .ctab-celda{all:unset;box-sizing:border-box;width:100%;min-height:60px;padding:10px 14px;display:grid;align-content:center;justify-items:end;gap:7px;overflow:hidden}
 .dc-shell button.ctab-celda{cursor:pointer}
 .dc-shell button.ctab-celda:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px;border-radius:8px}
-.dc-shell .ctab-cifra{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text-muted);transition:color .16s}
+.dc-shell .ctab-cifra{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text-muted);transition:color .2s}
 .dc-shell button.ctab-celda:hover .ctab-cifra{color:var(--brand-secondary)}
 .dc-shell .ctab-cifra .delta{font-size:10px}
 .dc-shell .ctab-nada{color:rgba(255,255,255,.22);font-weight:600}
-.dc-shell .ctab-barra{width:100%;max-width:120px;height:4px;border-radius:var(--radius-pill);background:rgba(255,255,255,.06);overflow:hidden;display:flex;justify-content:flex-end}
+.dc-shell .ctab-barra{width:100%;height:4px;border-radius:var(--radius-pill);background:rgba(255,255,255,.06);overflow:hidden;display:flex;justify-content:flex-end}
 .dc-shell .ctab-barra i{display:block;height:100%;border-radius:inherit;background:color-mix(in srgb,var(--text-muted) 55%,transparent);
-  transition:width .7s cubic-bezier(.32,.72,0,1)}
+  transition:width .8s cubic-bezier(.32,.72,0,1),background-color .3s}
 .dc-shell .ctab td.alta .ctab-cifra{color:var(--success)}
 .dc-shell .ctab td.baja .ctab-cifra{color:var(--error)}
 .dc-shell .ctab td.alta .ctab-barra i{background:var(--success)}
@@ -74,22 +133,43 @@
 .dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-cifra{color:var(--text-on-surface)}
 .dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-barra i{background:var(--brand-secondary)}
 
+/* Una columna recién prendida entra con un destello */
+.dc-shell .ctab .ctab-nueva{animation:ctab-col .6s cubic-bezier(.32,.72,0,1) backwards}
+
 /* Equipo */
 .dc-shell .ctab tfoot td,.dc-shell .ctab tfoot th{border-bottom:0;border-top:1px solid var(--border-main)}
 .dc-shell .ctab tfoot .ctab-cifra{color:var(--text-on-surface);font-weight:900}
-.dc-shell .ctab tfoot .ctab-celda small{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-top:-4px}
-.dc-shell .ctab tfoot .ctab-nombre{font-weight:900;cursor:help}
+.dc-shell .ctab tfoot .ctab-celda small{font-size:10px;font-weight:700;color:var(--text-muted-40);margin-top:-4px}
+.dc-shell .ctab-nombre--equipo .ctab-nombre__txt{font-weight:900}
 
-@keyframes ctab-entra{from{opacity:0;transform:translateY(6px)}}
+@keyframes ctab-entra{from{opacity:0;transform:translateY(8px)}}
+@keyframes ctab-col{from{opacity:0;transform:translateY(-6px);background-color:color-mix(in srgb,var(--brand-secondary) 18%,transparent)}}
+@keyframes ctab-tip{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes qc-abre{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+@keyframes qc-tarjeta{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes qc-meta{from{opacity:0;transform:scaleX(.4)}}
+@keyframes qc-pop{from{transform:scale(.5);opacity:.3}}
+@keyframes qc-pista{from{opacity:0;transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .ctab-chip,.dc-shell .ctab tbody tr{animation:none}
-  .dc-shell .ctab-barra i,.dc-shell .ctab-chip__ico{transition:none}
+  .dc-shell .ctab tbody tr,.dc-shell .ctab .ctab-nueva,.dc-shell .ctab-tip,.dc-shell .config-panel.qc-panel,.dc-shell .qc-tarjeta,
+  .dc-shell .qc-meta,.dc-shell .qc-pista,.dc-shell .ctab-pos span,.dc-shell .qc-boton .cuenta-burbuja,.dc-shell .ctab-th-dir{animation:none}
+  .dc-shell .ctab-barra i,.dc-shell .qc-ico,.dc-shell .qc-ico svg,.dc-shell .qc-boton__flecha{transition:none}
 }
-/* Teléfono: la persona queda fija a la izquierda mientras la tabla se desliza */
+/* Pantalla chica: el panel se despliega en su lugar; en el teléfono puesto y persona quedan fijos al deslizar */
+@media (max-width:900px){
+  .dc-shell .config-panel.qc-panel{width:auto}
+  .dc-shell .qc-cuerpo{max-height:none}
+}
 @media (max-width:760px){
-  .dc-shell .ctab{min-width:calc(200px + var(--n) * 108px)}
-  .dc-shell .ctab-pos{display:none}
-  .dc-shell .ctab .ctab-quien{position:sticky;left:0;z-index:1;background:var(--bg-flotante);min-width:150px}
-  .dc-shell .ctab-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--s4) * -1);margin-right:calc(var(--s4) * -1);padding:0 var(--s4)}
-  .dc-shell .ctab-chips::-webkit-scrollbar{display:none}
+  /* Puesto y persona más angostos y fijos: la persona sigue a la vista mientras las cifras se deslizan */
+  .dc-shell .ctab{min-width:calc(158px + var(--ctab-metricas))}
+  .dc-shell .ctab col.ctab-col-pos{width:34px !important}
+  .dc-shell .ctab col.ctab-col-quien{width:124px !important}
+  .dc-shell .ctab .ctab-pos,.dc-shell .ctab .ctab-quien{position:sticky;z-index:1;background:linear-gradient(var(--mat-1),var(--mat-1)),var(--bg-surface)}
+  .dc-shell .ctab .ctab-pos{left:0}
+  .dc-shell .ctab .ctab-quien{left:34px}
+  .dc-shell .ctab-avatar{display:none}
+  .dc-shell .ctab-nombre{flex-wrap:wrap;row-gap:2px}
+  .dc-shell .ctab .ctab-via{display:none}
+  .dc-shell .qc-grilla{grid-template-columns:1fr}
 }
