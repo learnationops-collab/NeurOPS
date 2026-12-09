@@ -788,3 +788,6 @@
 - Herramientas pone primero las herramientas de la sección en la que estás («De Marketing»); las de otras secciones se encuentran con el buscador, que dice de cuál son.
 - Marketing ya no tiene la sección Ajustes en el dock: ahora son tres herramientas en ventana, **Conexión con Meta**, **Etiquetar anuncios** y **Generar UTMs** ([marketing/](../../frontend/src/ventanas/herramientas/marketing/)).
 - Se abren también desde la tabla de Rendimiento: el estado de Meta abre Conexión, «Etiquetarlos» abre los anuncios con gasto y sin palabra clave, y el «⋯» de una palabra clave suma «Ver sus anuncios en Meta».
+
+### 09/12/2026 · Guía del chat para ventas (contenido)
+- Nueva guía «El chat del equipo, para ventas» (setter, closer, triage y dirección comercial): Chats en Work, Para vos, los canales de Ventas y qué avisos llegan a cada uno, etiquetar con intención, tareas y qué suena. El chat es un iframe de la Academia: los pasos resaltan el chat entero, no sus partes.
