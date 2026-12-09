@@ -86,7 +86,10 @@ const claseDeMarca = (m) => ['dock-marca', m.tipo && `dock-marca--${m.tipo}`, m.
 
 const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: elegirPropia, ariaLabel, antes = null, despues = null,
     // Desde el 07/12/2026 todos los docks muestran todos los nombres (Mario): solo el de la activa no se entendía.
-    siempreNombres = true }) => {
+    siempreNombres = true,
+    // Chats suelto en la isla izquierda (Marketing, 09/12/2026): ahí la isla del centro se esconde para dejar el dock del
+    // artifact, y con ella se iba Chats. Abre y cierra (el chat tapa el dock del artifact, así que no hay otra sección).
+    chatsEnIsla = false }) => {
     const auth = useAuth();
     const usuario = auth?.user;
     // Chats (ADR-W373): el chat del equipo es una sección más de todos los docks. Lo dibuja HostVentanas (no la pantalla),
@@ -323,7 +326,25 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             <DockTip />
             {angosto ? centro : (
                 <div className="dock-barra">
-                    <div className="dock-isla dock-isla--izq">{fijadas}</div>
+                    <div className="dock-isla dock-isla--izq">
+                        {fijadas}
+                        {chatsEnIsla && usuario && (
+                            <>
+                                <span className="dock-sep" />
+                                <button type="button" className="dock-item dock-chats-suelto"
+                                    aria-current={chats.abierto ? 'page' : undefined} aria-pressed={chats.abierto}
+                                    aria-label={['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
+                                    data-dock-tip={chats.abierto ? 'Volver a Marketing' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
+                                    onClick={() => (chats.abierto ? cerrarChats() : abrirChats())}>
+                                    <MessagesSquare size={20} />
+                                    <span className="dock-label">Chats</span>
+                                    {chats.sinLeer > 0 && (
+                                        <span className="dock-marca dock-marca--cuenta" aria-hidden="true">{chats.sinLeer > 99 ? '99+' : chats.sinLeer}</span>
+                                    )}
+                                </button>
+                            </>
+                        )}
+                    </div>
                     {centro}
                     <div className="dock-isla dock-isla--der">
                         {/* Simulando, el fantasma para volver va acá, al lado de Herramientas (ADR-W439). */}
