@@ -63,10 +63,9 @@ export default function BibliotecaGuias() {
     const { biblioteca, cerrarGuias, guias, edita, reproducir, abrirEditor } = useGuias();
     const [filtro, setFiltro] = useState('mias');
     const opciones = useMemo(() => {
-        if (!edita) return [];
         const roles = [...new Set(guias.flatMap(g => g.roles || []))];
         return [{ value: 'mias', label: 'Para vos' }, ...roles.map(r => ({ value: r, label: ROTULO_ROL[r] || r }))];
-    }, [edita, guias]);
+    }, [guias]);
     if (!biblioteca) return null;
     const visibles = guias.filter(g => (filtro === 'mias' ? g.mia : (g.roles || []).includes(filtro)));
     return (

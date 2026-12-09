@@ -43,7 +43,7 @@ function useEnlaceGuia(guias, reproducir) {
         }
         const guia = guias.find(g => g.slug === slug);
         if (guia) reproducir(guia, 0);
-        else toast('Esa guía no está disponible para tu rol', 'error');
+        else toast('Esa guía ya no existe', 'error');
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [slug, guias]);
 }

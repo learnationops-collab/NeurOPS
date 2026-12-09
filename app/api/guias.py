@@ -32,9 +32,9 @@ def _pendiente(guia, prog):
 @bp.get('/guias')
 @login_required
 def mis_guias():
-    """Las guías de mis roles (quien edita ve todas, con `mia` para saber cuáles cuentan como pendientes)."""
+    """Todas las guías activas, de cualquier rol; `mia` marca las de mis roles, que son las que cuentan como pendientes."""
     u, edita = current_user, _edita(current_user)
-    guias = [g for g in Guia.query.filter_by(activa=True).order_by(Guia.orden, Guia.id) if edita or _es_para(g, u)]
+    guias = Guia.query.filter_by(activa=True).order_by(Guia.orden, Guia.id).all()
     progresos = {p.guia_id: p for p in GuiaProgreso.query.filter_by(user_id=u.id)}
     salida = []
     for g in guias:

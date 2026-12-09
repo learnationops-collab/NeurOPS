@@ -769,3 +769,4 @@
 
 ### 09/12/2026 · Guías por enlace
 - Cada guía tiene «Copiar enlace» en la biblioteca: el enlace abre Work en la pantalla del primer paso y arranca la guía (`?guia=slug`). Para mandarle a alguien su guía por chat o WhatsApp.
+- Una guía se ve igual para cualquier rol: cualquiera puede abrir cualquier guía, y mientras corre se abren las pantallas de sus pasos aunque no sean de su rol.

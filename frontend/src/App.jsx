@@ -32,7 +32,7 @@ import PixelTracker from './components/common/PixelTracker';
 import BugReportWidget from './components/feedback/BugReportWidget';
 import CentroDeAvisos from './components/avisos/CentroDeAvisos';
 import HostVentanas from './ventanas/HostVentanas';
-import { GuiasProvider } from './guias/GuiasContext';
+import { GuiasProvider, useGuias } from './guias/GuiasContext';
 import ReproductorGuia from './guias/ReproductorGuia';
 import BibliotecaGuias from './guias/BibliotecaGuias';
 import EditorGuias from './guias/EditorGuias';
@@ -64,6 +64,8 @@ import './index.css';
 
 const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
   const { user, isAuthenticated, loading } = useAuth();
+  const { enCurso } = useGuias();
+  const { pathname } = useLocation();
 
   if (loading) return null; // O un spinner de carga
 
@@ -72,7 +74,10 @@ const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
   }
 
   // `permitir`: una puerta extra que no es un rol (Learnation Marketing, ADR-W280).
-  if (roles.length > 0 && !roles.includes(user.role) && !(permitir && permitir(user))) {
+  // Una guía se ve igual para cualquier rol (ADR-W459): mientras corre, abre las pantallas de sus pasos
+  // aunque no sean de tu rol. Los clics están tapados y los datos los sigue filtrando el servidor.
+  const pantallaDeGuia = (enCurso?.guia?.pasos || []).some((p) => p.ruta && p.ruta.split('?')[0] === pathname);
+  if (roles.length > 0 && !roles.includes(user.role) && !(permitir && permitir(user)) && !pantallaDeGuia) {
     // Redirigir a su dashboard correspondiente si intenta entrar a ruta ajena
     // (mapa único en utils/roleLanding.js, el mismo que usa el login).
     return <Navigate to={roleLandingPath(user.role)} />;

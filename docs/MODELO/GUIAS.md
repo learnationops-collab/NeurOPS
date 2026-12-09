@@ -32,8 +32,8 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 - **Una ventana a la vez:** el reproductor va en la capa superior del navegador y tapa los clics. Abrir la biblioteca, el editor o Herramientas (Ctrl+J) corta la guía; reproducir cierra la biblioteca y el editor.
 - **Pendiente:** una guía de mis roles que no vi entera en su versión actual. Cambiar los pasos sube la versión y vuelve a ser nueva para todos. El número va en Herramientas › Guías, en el avatar y en el Portal.
 - **Quién edita:** dirección comercial, admin y operador. «Probar desde este paso» reproduce el borrador sin guardar progreso y al cerrar vuelve al editor.
-- **Roles:** una guía sin roles la ven todos.
-- **Enlace:** «Copiar enlace» en la tarjeta da `<ruta del primer paso>?guia=<slug>`. Al abrirlo (con sesión iniciada) arranca la guía y el parámetro se saca de la URL. Si la guía no es de tu rol, avisa y no arranca.
+- **Roles:** los roles dicen para quién es (pendiente y filtro «Para vos»), no quién la puede ver: cualquiera abre cualquier guía. Mientras corre, las pantallas de sus pasos se abren aunque no sean de tu rol (los clics están tapados y el servidor sigue filtrando los datos). Una guía sin roles es de todos.
+- **Enlace:** «Copiar enlace» en la tarjeta da `<ruta del primer paso>?guia=<slug>`. Al abrirlo (con sesión iniciada) arranca la guía y el parámetro se saca de la URL. Sobrevive al login y a la redirección por rol (el slug se guarda al cargar la página).
 
 ## Lo que falta
 
