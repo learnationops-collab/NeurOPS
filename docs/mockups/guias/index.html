@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Guías narradas (reemplazan al Playbook)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guias.css">
+</head>
+<body>
+<p class="nota">
+  Mockup (ADR-W457, propuesta). Las guías reemplazan al Playbook: pasos escritos que se reproducen como un video,
+  con la voz del navegador y el botón real resaltado. Tocá <b>Guías</b> en Herramientas (abajo a la izquierda) o
+  <a href="#" id="abrirDirecto">abrí la biblioteca</a>. La voz usa el TTS de este navegador (mejor en Chrome).
+</p>
+
+<div class="win" id="win">
+  <!-- La pantalla de Work, simulada: cambia según el paso de la guía. -->
+  <div class="pantalla" id="pantalla"></div>
+
+  <!-- Dock 2.0: Herramientas a la izquierda, navegación al centro, avatar a la derecha. -->
+  <div class="dock">
+    <div class="isla">
+      <button class="dk" data-g="dock-herr" id="btnHerr" title="Herramientas · Ctrl+J">⌘</button>
+    </div>
+    <div class="isla centro" id="dockNav"></div>
+    <div class="isla"><span class="av" data-g="avatar">AA</span></div>
+  </div>
+
+  <!-- Herramientas: Guías ocupa el lugar del Playbook. -->
+  <div class="herr" id="herr" hidden>
+    <button data-g="herr-guias" id="herrGuias">📘 Guías <span class="cuenta" id="cuentaGuias"></span></button>
+    <button data-g="herr-avisos">🔔 Avisos</button>
+    <button data-g="herr-reportar">🐞 Reportar o pedir algo</button>
+    <button data-g="herr-pedidos">💬 Pedidos</button>
+    <button>👁 Simular</button>
+  </div>
+
+  <!-- La biblioteca de guías. -->
+  <div class="biblio" id="biblio" hidden>
+    <div class="biblio-cab">
+      <b>Guías</b>
+      <div class="seg" id="rolSeg"></div>
+      <span class="sp"></span>
+      <button class="x" id="cerrarBiblio">✕</button>
+    </div>
+    <div class="biblio-lista" id="biblioLista"></div>
+  </div>
+
+  <!-- El reproductor: foco sobre el elemento, tarjeta del paso y controles. -->
+  <div class="velo" id="velo" hidden></div>
+  <div class="foco" id="foco" hidden></div>
+  <div class="paso" id="paso" hidden>
+    <div class="paso-top">
+      <span class="guia-nom" id="guiaNom"></span>
+      <span class="sp"></span>
+      <span class="num" id="pasoNum"></span>
+      <button class="x" id="cerrarGuia" title="Salir (Esc)">✕</button>
+    </div>
+    <div class="seccion" id="pasoSeccion"></div>
+    <h3 id="pasoTitulo"></h3>
+    <p id="pasoVoz"></p>
+    <div class="barra"><i id="barra"></i></div>
+    <div class="ctrl">
+      <button id="atras" title="Paso anterior (←)">⏮</button>
+      <button id="play" class="play" title="Reproducir o pausar (espacio)">▶</button>
+      <button id="adelante" title="Paso siguiente (→)">⏭</button>
+      <span class="sp"></span>
+      <button id="vel" class="chip" title="Velocidad">1×</button>
+      <button id="mute" class="chip" title="Voz">🔊</button>
+      <button id="indice" class="chip" title="Pasos">☰</button>
+    </div>
+    <ol class="indice" id="listaPasos" hidden></ol>
+  </div>
+</div>
+
+<div class="decisiones">
+  <h2>Qué decide este mockup</h2>
+  <ul>
+    <li><b>Guías en vez de Playbook.</b> Mismo lugar (Herramientas), mismo número de pendientes. Los 10 videos de Loom se retiran.</li>
+    <li><b>Una guía es una lista de pasos</b>: sección, título, lo que dice la voz y el elemento de la pantalla que se resalta. Nada de video: si cambia una pantalla se edita un paso.</li>
+    <li><b>Se reproduce sobre la pantalla real</b>: el paso abre la sección que corresponde y resalta el botón de verdad (en el mockup, una pantalla simulada). Si el botón no está a la vista, el paso se muestra igual, centrado.</li>
+    <li><b>Voz del navegador</b> (sin costo, sin grabar). Se puede silenciar y leer como texto, cambiar la velocidad, saltar de paso o ir directo a una sección.</li>
+    <li><b>Por rol</b>: el closer ve las de closer; el setter, las de setter. Una guía nueva o cambiada cuenta como pendiente hasta que se ve entera.</li>
+    <li>El editor (para que admin o Elías ajusten sus guías) va en la implementación: un paso = sección, título, voz, pantalla y elemento.</li>
+  </ul>
+</div>
+
+<script src="guias-datos.js"></script>
+<script src="guias.js"></script>
+<script src="guias-setter.js"></script>
+</body>
+</html>
