@@ -35,7 +35,7 @@ import { claveDeAnuncio, formatear, ordenar, serieDe, textoMeta, totalesDe } fro
 
 /**
  * La tabla de anuncios de Marketing, al estilo del Administrador de anuncios de Meta: un árbol Campañas ›
- * Conjuntos › Anuncios que se abre en el lugar (ADR-W457, antes tres niveles que se filtraban en cascada), los
+ * Conjuntos › Anuncios que se abre en el lugar (ADR-W458, antes tres niveles que se filtraban en cascada), los
  * totales del período arriba (KPIs) y abajo (fila de resultados, y la de lo elegido), y el gráfico por día de lo
  * elegido (o de todo). Un anuncio es una palabra clave de ManyChat.
  *
@@ -127,7 +127,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
             && (!texto || [f.nombre, f.clave, f.campana, f.conjunto].some((x) => (x || '').toLowerCase().includes(texto))));
     }, [datos.filas, busqueda, verArchivados, soloConGasto, soloActivas]);
 
-    // Por campaña (ADR-W457): cada campaña se abre en sus conjuntos y cada conjunto en sus palabras clave, en el
+    // Por campaña (ADR-W458): cada campaña se abre en sus conjuntos y cada conjunto en sus palabras clave, en el
     // lugar. Buscando, se abren todas las ramas que quedan. Sin agrupar: las palabras clave sueltas.
     const enArbol = agrupar === 'campanas';
     const ordenadas = useMemo(() => ordenar(base, orden.clave, orden.dir), [base, orden]);

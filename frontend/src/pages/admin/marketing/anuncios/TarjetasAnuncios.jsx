@@ -19,7 +19,7 @@ import '../../../../components/listas/listas.css';
  * en verde o rojo contra el promedio de la tabla (`tonos.js`).
  *
  * Tocar la cabecera hace lo mismo que la fila: una palabra clave se elige para el gráfico y el CSV; una
- * campaña o un conjunto se abre en el lugar (`TarjetasArbol`, ADR-W457).
+ * campaña o un conjunto se abre en el lugar (`TarjetasArbol`, ADR-W458).
  */
 
 /** Lista o tarjetas: el mismo control de dos posiciones que Revisar. */
@@ -68,7 +68,7 @@ const Embudo = ({ fila, totales, colores }) => {
 export const columnasDeTarjeta = (piezas) => piezas.flatMap((p) => (p.tipo === 'col' ? [p.col] : p.cols)).filter((c) => !EN_EL_EMBUDO.has(c.key));
 
 /**
- * Una tarjeta. `abierta` (true/false) la vuelve rama del árbol (ADR-W457): la cabecera la abre y, abierta,
+ * Una tarjeta. `abierta` (true/false) la vuelve rama del árbol (ADR-W458): la cabecera la abre y, abierta,
  * ocupa todo el ancho con `children` adentro. `sel` y `onElegir` ponen el casillero para el gráfico.
  */
 export const Tarjeta = ({ f, cols, moneda, refs, totales, sub, accion, onTocar, elegida = false, abierta = null, sel = null, onElegir = null, children = null }) => (

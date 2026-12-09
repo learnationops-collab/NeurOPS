@@ -4,7 +4,7 @@ import { Celda } from './CeldasTabla';
 import MenuFila from './MenuFila';
 import { textoMeta } from './metricas';
 
-/** Las filas de la tabla de Rendimiento como árbol (ADR-W457): una campaña o un conjunto, que se abre en el
+/** Las filas de la tabla de Rendimiento como árbol (ADR-W458): una campaña o un conjunto, que se abre en el
  *  lugar; una palabra clave (un anuncio), con sus acciones en «⋯»; y el pie con lo elegido y el total. */
 
 export const ORIGEN = { meta: 'Meta', manual: 'a mano', anterior: 'carga vieja' };

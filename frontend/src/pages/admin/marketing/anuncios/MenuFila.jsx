@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { MoreHorizontal } from 'lucide-react';
 
 /**
- * El «⋯» de una fila de la tabla de Rendimiento (ADR-W457): sus acciones en un menú en vez de botones en la fila.
+ * El «⋯» de una fila de la tabla de Rendimiento (ADR-W458): sus acciones en un menú en vez de botones en la fila.
  * El menú va fijo en la ventana (dentro del `.dc-shell`) para que la caja de la tabla, que desplaza, no lo corte.
  * `acciones`: [{ key, label, Icono, onElegir }].
  */

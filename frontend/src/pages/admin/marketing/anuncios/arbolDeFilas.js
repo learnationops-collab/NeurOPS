@@ -1,7 +1,7 @@
 import { agruparFilas, claveDeAnuncio, claveDeCampana, claveDeConjunto, ordenar } from './metricas';
 
 /**
- * La tabla de Rendimiento como árbol (ADR-W457): campaña › conjunto › palabra clave, y cada rama se abre
+ * La tabla de Rendimiento como árbol (ADR-W458): campaña › conjunto › palabra clave, y cada rama se abre
  * en el lugar en vez de cambiar de nivel. Las cifras de campañas y conjuntos son las de `agruparFilas`
  * (con el gasto y lo atribuido repartidos por conjunto); las de cada palabra clave, las de toda ella.
  */

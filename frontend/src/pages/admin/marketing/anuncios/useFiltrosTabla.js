@@ -6,7 +6,7 @@ import { AGRUPAR } from './arbolDeFilas';
 /**
  * Los filtros de la tabla de Rendimiento, recordados por usuario (norma del 28/10/2026, `useEstadoGuardado`):
  * búsqueda, archivadas, «solo con gasto», «solo activas», orden, cómo se agrupa (en árbol por campaña o sin
- * agrupar, ADR-W457), las ramas abiertas y las palabras clave elegidas para el gráfico. Se guardan como
+ * agrupar, ADR-W458), las ramas abiertas y las palabras clave elegidas para el gráfico. Se guardan como
  * listas y se devuelven como `Set`; las elegidas que ya no existen en el período se descartan al
  * devolverlas, para que no filtren en silencio.
  */

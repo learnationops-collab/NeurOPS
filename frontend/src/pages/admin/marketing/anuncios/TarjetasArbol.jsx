@@ -4,7 +4,7 @@ import { valorDe } from './CeldasTabla';
 import { formatear } from './metricas';
 
 /**
- * Rendimiento en tarjetas, como árbol (ADR-W457): una tarjeta por campaña; abierta ocupa todo el ancho y
+ * Rendimiento en tarjetas, como árbol (ADR-W458): una tarjeta por campaña; abierta ocupa todo el ancho y
  * muestra sus conjuntos como tarjetas, y un conjunto abierto lista sus palabras clave en filas cortas.
  * El casillero de cada tarjeta elige para el gráfico todo lo de adentro.
  */
