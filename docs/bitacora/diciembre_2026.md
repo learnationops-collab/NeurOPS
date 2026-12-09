@@ -707,3 +707,4 @@
 
 ### 09/12/2026 · Chats: no pide iniciar sesión
 - Entrar a Chats desde Work ya no termina en el login de la Academia (el guardado de preferencias del chat cerraba la sesión; arreglado en la Academia). Si la sesión del chat vence, Work vuelve a entrar solo.
+- Con Chats abierto en Marketing, el dock de Marketing sigue a la vista abajo; tocarlo cierra el chat y vuelve a la página.

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { cerrarChats } from '../../../ventanas/chats/chats';
 import api from '../../../services/api';
 import './panelMarketing.css';
 
@@ -20,6 +21,12 @@ const useLugar = (marco) => {
     const [lugar, setLugar] = useState({ top: 0, left: 0, right: 0, bottom: 0 });
     useEffect(() => {
         const medir = () => {
+            // Lo que ocupa el dock del artifact desde abajo: Chats lo deja libre para que el dock de Marketing se siga viendo.
+            const propio = marco.current?.contentDocument?.querySelector('.dock')?.getBoundingClientRect();
+            if (propio?.height) {
+                const libre = `${Math.max(0, Math.round(window.innerHeight - propio.top + 12))}px`;
+                if (document.documentElement.style.getPropertyValue('--mk-libre') !== libre) document.documentElement.style.setProperty('--mk-libre', libre);
+            }
             const barra = document.querySelector(BARRA);
             if (barra) {
                 setLugar((l) => (l.top || l.left || l.right || l.bottom ? { top: 0, left: 0, right: 0, bottom: 0 } : l));
@@ -50,6 +57,7 @@ const useLugar = (marco) => {
             window.removeEventListener('resize', medir);
             clearInterval(t);
             document.querySelector(BARRA)?.style.removeProperty('--mk-dy');
+            document.documentElement.style.removeProperty('--mk-libre');
         };
     }, [marco]);
     return lugar;
@@ -72,6 +80,12 @@ export default function PanelMarketing() {
         window.addEventListener('message', oir);
         return () => window.removeEventListener('message', oir);
     }, []);
+    // Con Chats abierto, tocar el dock de Marketing (Producción, Publicación, Dashboard) lo cierra y vuelve a la página.
+    const alCargar = useCallback(() => {
+        const doc = marco.current?.contentDocument;
+        doc?.addEventListener('click', (e) => { if (e.target.closest?.('.dock')) cerrarChats(); }, true);
+    }, []);
+
     useEffect(() => {
         document.body.classList.toggle('mk-ventana', ventana);
         return () => document.body.classList.remove('mk-ventana');
@@ -90,7 +104,7 @@ export default function PanelMarketing() {
             {error && <p className="panel-marketing-error">{error}</p>}
             {!error && !html && <div className="panel-marketing-cargando" aria-label="Cargando" />}
             {html && (
-                <iframe ref={marco} title="Learnation Marketing" srcDoc={html}
+                <iframe ref={marco} title="Learnation Marketing" srcDoc={html} onLoad={alCargar}
                     allow="clipboard-read; clipboard-write; microphone; fullscreen" />
             )}
         </div>

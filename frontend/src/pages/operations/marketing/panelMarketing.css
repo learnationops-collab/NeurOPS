@@ -27,3 +27,8 @@ body.mk-ventana .operador-espacio--marketing .dock-lado *{pointer-events:none !i
 }
 @keyframes panelMarketingGiro{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.panel-marketing{transition:none}.panel-marketing-cargando{animation-duration:2s}}
+
+/* Chats abierto en Marketing: deja libre abajo lo que ocupa el dock del artifact (--mk-libre, lo mide PanelMarketing),
+   así el dock de Marketing se sigue viendo y se puede volver tocándolo. */
+body:has(.operador-espacio--marketing) .chats-panel{bottom:var(--mk-libre,120px);padding-bottom:12px}
+body:has(.operador-espacio--marketing) .chats-reentrar{bottom:22px}
