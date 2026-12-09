@@ -63,10 +63,8 @@ def _meta_ads():
     return meta_ads_service
 
 
-
 def _limites(desde, hasta):
     return datetime.combine(desde, time.min), datetime.combine(hasta, time.max)
-
 
 
 # --- El tablero --------------------------------------------------------------------------------
@@ -392,7 +390,8 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
     Workshop y Otras). La tabla de palabras clave cuenta siempre por fecha de alta: es la de los costos.
     `segmento` (A, B, C, D, sin; coma): las cifras de las fuentes (no la tabla de palabras clave ni el gasto) acotadas a esos
     segmentos, por fecha de alta (`segmentos_marketing_service.acotar_fuentes`).
-    `detalle`: cada fila suma `_leads` [(lead_id, persona)] y `_agendadas` [persona] (Dirección › Marketing, ADR-W372).
+    `detalle`: cada fila suma `_leads` [(lead_id, persona)], `_agendadas` [persona] (Dirección › Marketing, ADR-W372) y
+    `_agenda_ids` [id de FinancialAgenda] (Marketing › Rendimiento, ADR-W449).
     """
     desde_dt, hasta_dt = _limites(desde, hasta)
     clave_de_anuncio = _clave_de_cada_anuncio()
@@ -466,7 +465,8 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
             'gasto_por_grupo': reparto,
             'atribuido_por_grupo': movidas,
             'dias': {fecha: valores for fecha, valores in sorted(dias.items())},
-            **({'_leads': e['leads'] if e else [], '_agendadas': a['personas'] if a else []} if detalle else {}),
+            **({'_leads': e['leads'] if e else [], '_agendadas': a['personas'] if a else [],
+                '_agenda_ids': a['ids'] if a else []} if detalle else {}),
         }))
     filas.sort(key=lambda f: (f['clave'] is None, -f['entrantes'], -f['gasto'], f['nombre']))
 

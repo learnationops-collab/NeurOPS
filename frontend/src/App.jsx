@@ -49,7 +49,7 @@ import AdminSalesHubPage from './pages/admin/reports/AdminSalesHubPage';
 import AdminMarketingHubPage from './pages/admin/marketing/AdminMarketingHubPage';
 import TodosPage from './pages/admin/marketing/TodosPage';
 import OtrasPage from './pages/admin/marketing/OtrasPage';
-import MarketingNuevoPage from './pages/admin/marketing/nuevo/MarketingNuevoPage';
+import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
@@ -288,14 +288,13 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            {/* Marketing nuevo (ADR-W443): las mismas pantallas en 5 entradas; convive con las de arriba. */}
+            {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent).
+                Convive con las pantallas de arriba hasta que cada sección se apruebe; reemplaza a «Marketing (nuevo)» (W443). */}
             <Route
               path="/marketing"
               element={
                 <ProtectedRoute roles={['admin', 'operator', 'director_marketing']}>
-                  <MainLayout>
-                    <MarketingNuevoPage />
-                  </MainLayout>
+                  <MarketingPage />
                 </ProtectedRoute>
               }
             />

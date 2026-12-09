@@ -1,0 +1,71 @@
+/* Marketing unificado (ADR-W449): la cabecera común, Rendimiento con Setting y Ajustes. El resto es de las pantallas de hoy. */
+.mku{min-height:100vh}
+.mku .mk-wrap{padding-bottom:140px}
+.mku .mku-utm{padding-top:0;margin-top:-116px;padding-bottom:140px}
+.mku .mku-utm h2{margin:0 0 12px}
+.mku-pregunta{align-self:flex-end;padding-bottom:6px}
+.mku-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:4px 0 18px}
+.mku-filtros .sg-barra{margin:0}
+.mku-punto{display:inline-block;width:8px;height:8px;border-radius:50%}
+
+/* Controles de la sección */
+.dc-shell .mku-controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.dc-shell .mku-ctl{display:inline-flex;align-items:center;gap:10px}
+.dc-shell .mku-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:12px}
+.dc-shell .mku-cab h2{margin:0}
+
+/* La tabla de palabras clave */
+.dc-shell .mku-panel-tabla{display:grid;gap:12px}
+.dc-shell .mku-tabla{min-width:1500px}
+.dc-shell .mku-tabla .mku-grupos th{text-align:center;padding-bottom:2px;border-bottom:0;color:var(--text-muted)}
+.dc-shell .mku-tabla .mku-grupos th:not(:empty){box-shadow:inset 1px 0 0 var(--border-subtle)}
+.dc-shell .mku-tabla tr.mku-fila{cursor:pointer}
+.dc-shell .mku-tabla tr.mku-fila:focus-visible td{outline:2px solid var(--brand-secondary);outline-offset:-2px}
+.dc-shell .mku-kw{display:grid;gap:2px;white-space:normal}
+.dc-shell .mku-kw small{font-size:11px;color:var(--text-muted);font-weight:600}
+.dc-shell .mku-t-ok{color:var(--ui-success);font-weight:800}
+.dc-shell .mku-t-warn{color:var(--warning, #E0A21E);font-weight:800}
+.dc-shell .mku-t-err{color:var(--ui-danger);font-weight:800}
+.dc-shell .mku-t-gris{color:var(--text-muted)}
+.dc-shell .mku-madura{display:block;margin-top:3px;font-size:10.5px;font-weight:600;color:var(--text-muted);white-space:normal}
+.dc-shell .mku-veredicto{min-width:170px;white-space:normal!important}
+.dc-shell .mku-dx{display:flex;gap:6px;align-items:baseline;margin-top:4px;font-size:11px;font-weight:700;line-height:1.3;color:var(--text-on-surface)}
+.dc-shell .mku-dx::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;transform:translateY(-1px);background:var(--c)}
+.dc-shell .mku-dx--ok{--c:var(--ui-success)}
+.dc-shell .mku-dx--warn{--c:var(--warning, #E0A21E)}
+.dc-shell .mku-dx--err{--c:var(--ui-danger)}
+.dc-shell .mku-barrita{display:flex;width:84px;height:7px;border-radius:99px;overflow:hidden;gap:2px}
+.dc-shell .mku-barrita i{display:block;height:100%;border-radius:99px}
+.dc-shell .mku-leyenda{display:flex;flex-wrap:wrap;gap:8px 18px}
+.dc-shell .mku-leyenda span{display:inline-flex;align-items:center;gap:6px}
+.dc-shell .mku-leyenda i{width:8px;height:8px;border-radius:50%}
+
+/* El detalle de una palabra clave */
+.dc-shell .mku-det{display:grid;gap:18px}
+.dc-shell .mku-det-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.dc-shell .mku-det-cab .t-eyebrow{margin:0 0 6px}
+.dc-shell .mku-det-titulo{display:flex;align-items:center;gap:12px;margin:0}
+.dc-shell .mku-det-acciones{display:flex;align-items:center;gap:8px}
+.dc-shell .mku-det-cuerpo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.dc-shell .mku-det-cuerpo .t-cap{margin:0 0 8px}
+.dc-shell .mku-det-lectura{display:grid;gap:8px;align-content:start}
+.dc-shell .mku-det-lectura > div{padding:12px 14px;border-radius:16px;background:var(--bg-element);border:1px solid var(--border-subtle);font-size:13px;line-height:1.45}
+.dc-shell .mku-det-lectura b{display:block;margin-bottom:3px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+@media (max-width:900px){.dc-shell .mku-det-cuerpo{grid-template-columns:1fr}}
+
+/* Ajustes › Referencias */
+.dc-shell .mku-refs{display:grid;gap:10px}
+.dc-shell .mku-refs > p{margin:0 0 6px}
+.dc-shell .mku-ref{display:grid;grid-template-columns:minmax(200px,1fr) auto minmax(130px,auto) auto;align-items:center;gap:8px 16px;
+  padding:10px 14px;border-radius:16px;background:var(--bg-element);border:1px solid var(--border-subtle)}
+.dc-shell .mku-ref > b{font-size:13px;font-weight:800}
+.dc-shell .mku-ref-num{color:var(--text-on-surface)}
+.dc-shell .mku-ref-fijo{display:inline-flex;align-items:center;gap:8px}
+.dc-shell .mku-ref .ui-input{width:84px}
+.dc-shell .mku-ref--minimos{grid-template-columns:minmax(200px,auto) 1fr}
+.dc-shell .mku-ref-frase{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.dc-shell .mku-ref-frase > span{display:inline-flex;align-items:center;gap:6px}
+.dc-shell .mku-ref-frase .ui-input{width:64px}
+@media (max-width:900px){.dc-shell .mku-ref,.dc-shell .mku-ref--minimos{grid-template-columns:1fr}}
+
+.dc-shell .mku-lm{max-width:520px;display:grid;gap:10px;justify-items:start}

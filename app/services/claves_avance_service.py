@@ -82,6 +82,7 @@ def por_clave(filas):
     for f in filas:
         propios = f.pop('_leads', None) or []
         agendadas = f.pop('_agendadas', None) or []
+        f.pop('_agenda_ids', None)
         # Si agendó, está en Confirmación aunque la fase marcada haya quedado atrás (la regla de `fases`).
         agendo = set(agendadas)
         confirmo = indice.get('confirmacion', len(indice))

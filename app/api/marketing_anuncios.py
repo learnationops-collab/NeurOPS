@@ -13,8 +13,8 @@ from flask_login import current_user
 from app.decorators import _acceso_denegado, require_cron_secret
 from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import (
-    anuncios_service, fuentes_registros_service, meta_ads_service, meta_programas_service, segmentos_marketing_service,
-    workshop_meta_service,
+    anuncios_service, fuentes_registros_service, meta_ads_service, meta_programas_service, rendimiento_setting_service,
+    segmentos_marketing_service, workshop_meta_service,
 )
 from app.services.comercial_service import ComercialService
 
@@ -83,6 +83,27 @@ def _comparado(desde, hasta):
     if (rango[1] - rango[0]).days > PERIODO_MAXIMO:
         raise ValueError(f'El período no puede pasar de {PERIODO_MAXIMO} días.')
     return rango
+
+
+@bp.route('/rendimiento/setting', methods=['GET'])
+def rendimiento_setting():
+    """Marketing › Rendimiento con Setting (ADR-W444, W449): cada palabra clave del período con sus referencias."""
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(rendimiento_setting_service.vista(desde, hasta)), 200
+
+
+@bp.route('/referencias', methods=['GET', 'PUT'])
+def referencias():
+    """Marketing › Ajustes: contra qué se juzga cada cifra (valor fijo o promedio de 90 días) y los mínimos."""
+    if request.method == 'PUT':
+        try:
+            rendimiento_setting_service.guardar_referencias(request.get_json(silent=True) or {}, current_user.email)
+        except (TypeError, ValueError) as error:
+            return jsonify({'error': str(error)}), 400
+    return jsonify(rendimiento_setting_service.referencias()), 200
 
 
 @bp.route('/segmentos', methods=['GET'])

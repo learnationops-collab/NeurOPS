@@ -165,6 +165,20 @@ No cuenta nada nuevo: reordena `anuncios_service.tablero` y `fuentes_service` (a
 
 En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formulario, closer) existen pero arrancan ocultas (`NUEVAS_V3`, vista de columnas v3), con la vista hecha «Calidad del lead».
 
-## Marketing nuevo (ADR-W443)
+## Marketing unificado (ADR-W449, W451)
 
-`/marketing` ordena las pantallas de Marketing en 5 entradas (Resumen, Setting, Workshop, Leads, Learnation Marketing). El mapa lugar → pantalla y pestaña está en `pages/admin/marketing/nuevo/entradas.js`; la URL lleva `e`, `p` y `v` (entrada, pestaña, vista), más lo que lee la pantalla de destino (`tab` o `vista`) y el período compartido. Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras`.
+`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent) y una cabecera común: período, fuente (Todas, Setting, Workshop, Otras) y, en Resultados, segmento. Vive en la URL (`s`, `fuente`, `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` hasta que se apruebe cada sección.
+
+- **Resultados:** con todas las fuentes, Todos › Resumen, Métrica por métrica y el gasto por embudo; con una, sus tarjetas (Otras, `OtrasVista`).
+- **Rendimiento:** con Setting, la tabla por palabra clave (abajo); con Workshop, `RendimientoWorkshop`; con todas, el gasto por embudo.
+- **Leads:** con Setting, Entrantes; con las demás, Todos › Segmentos.
+- **Learnation Marketing:** el acceso al sistema de Operaciones.
+- **Ajustes:** las referencias, la conexión con Meta y el generador de UTMs.
+
+### Rendimiento con Setting (ADR-W444)
+
+`GET /api/marketing/anuncios/rendimiento/setting?desde&hasta` (`rendimiento_setting_service.vista`): una fila por palabra clave no archivada con gasto o entrantes, con lo que cuenta el tablero (`anuncios_service.tablero(detalle=True)`): gasto, entrantes, cualificados, descalificados por motivo, agendas; más **agendas A+B** (el segmento de cada agenda, `de_agendas_del_libro`), **ventas por cohorte** (las ventas nuevas, desde el inicio del período hasta hoy, de las personas que entraron por esa palabra en el período; un cobro sin `person_uuid` no se puede seguir) y **días** desde el primer rastro de la palabra (el anuncio creado o el primer gasto en Meta). También trae las ventas cobradas en el período, para el selector «Ventas de».
+
+La pantalla calcula costos, tonos, veredicto y diagnóstico (`unificado/juicio.js`): el veredicto usa la etapa más avanzada con datos suficientes (venta, agenda, cualificado) o la elegida, contra la referencia (escalar ≥ 15 % mejor, mantener, revisar hasta 25 % peor, cortar); el ROAS no juzga antes de los días de madurez. El diagnóstico cruza % cualificado y % A+B contra sus referencias.
+
+**Referencias** (`marketing_referencias`, `GET/PUT /api/marketing/anuncios/referencias`): por cifra (`ent`, `cual`, `pcual`, `age`, `ab`, `cac`, `roas`), `modo` `hist` o `fijo` y el valor fijo; además los mínimos (`min_e`, `min_a`, `min_v`) y `madurez`. Sin fila valen los de `POR_DEFECTO`. El promedio histórico es el total de las palabras clave en los 90 días anteriores al período (con ventas por cohorte); se recuerda una hora en el proceso.

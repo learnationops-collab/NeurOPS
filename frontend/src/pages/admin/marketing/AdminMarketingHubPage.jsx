@@ -18,7 +18,8 @@ import { SelectorBase, useBaseDeConteo } from './anuncios/baseDeConteo';
 import AvisoSinCampana from './anuncios/AvisoSinCampana';
 import { useEstadoDeMeta } from './anuncios/useEstadoDeMeta';
 import { PERIODOS, PERIODO_POR_DEFECTO, rangoDePeriodo } from './anuncios/metricas';
-import { agruparPalabraClave, archivarPalabraClave, mensajeDeError, pedirTablero } from './anuncios/marketingApi';
+import { mensajeDeError, pedirTablero } from './anuncios/marketingApi';
+import { useAccionesDeClaves } from './anuncios/useAccionesDeClaves';
 import { useDatosCacheados } from '../../../services/cacheDeVistas';
 import '../../comercial/comercial.css';
 import '../../../components/dashboard/pareja.css';
@@ -97,29 +98,7 @@ const AdminMarketingHubPage = () => {
     const estadoMeta = useEstadoDeMeta({ meta: datos?.meta, onActualizado: recargar });
     const cuentas = datos?.meta?.cuentas || [];
 
-    const archivar = async (fila, archivado) => {
-        try {
-            await archivarPalabraClave(fila.clave, archivado);
-            setDatos((d) => ({ ...d, filas: d.filas.map((f) => (f.clave === fila.clave ? { ...f, archivado } : f)) }));
-            toast.success(archivado ? `«${fila.nombre}» archivada: ya no suma en la tabla.` : `«${fila.nombre}» vuelve a la tabla.`);
-        } catch (e) {
-            toast.error(mensajeDeError(e, 'No se pudo archivar.'));
-        }
-    };
-
-    // Devuelve si se guardó (el editor se cierra solo entonces). Se recarga la tabla: cambian los grupos y,
-    // al volver a la automática, la campaña sale de Meta.
-    const agrupar = async (fila, campana, conjunto) => {
-        try {
-            const r = await agruparPalabraClave(fila.clave, campana, conjunto);
-            toast.success(r.campana ? `«${fila.nombre}» quedó en ${r.campana} › ${r.conjunto}.` : `«${fila.nombre}» vuelve a la campaña de Meta.`);
-            recargar();
-            return true;
-        } catch (e) {
-            toast.error(mensajeDeError(e, 'No se pudo guardar la campaña.'));
-            return false;
-        }
-    };
+    const { archivar, agrupar } = useAccionesDeClaves(setDatos, recargar);
 
     const opcionesPeriodo =PERIODOS.map((p) => ({ ...p }));
     const textoPeriodo = periodo === 'personalizado'

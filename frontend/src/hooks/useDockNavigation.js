@@ -85,8 +85,8 @@ const useDockNavigation = () => {
                 { id: 'agendas', icon: CalendarDays, label: 'Registro Agendas', path: '/ops/agendas' },
                 { id: 'ventas', icon: DollarSign, label: 'Registro Ventas', path: '/ops/ventas' },
                 { id: 'course-editor', icon: GraduationCap, label: 'Editor de Curso', path: '/ops/course-editor' },
-                // Marketing nuevo (ADR-W443), a prueba.
-                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing (nuevo)', path: '/marketing' }
+                // Marketing unificado (ADR-W449), a prueba.
+                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
             ];
         } else if (user?.role === 'director_comercial') {
             // Rol enfocado en ventas: closing (Closers) y setting (Setters), sin
@@ -104,8 +104,8 @@ const useDockNavigation = () => {
                 { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' },
                 { id: 'marketing', icon: Activity, label: 'Setting', path: '/admin/marketing' },
                 { id: 'otras', icon: MoreHorizontal, label: 'Otras', path: '/admin/otras' },
-                // Marketing nuevo (ADR-W443): las 5 entradas de la propuesta, a prueba junto a las de hoy.
-                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing (nuevo)', path: '/marketing' }
+                // Marketing unificado (ADR-W449): las 5 secciones, a prueba junto a las de hoy.
+                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
             ];
         } else if (user?.role === 'hiring' || user?.role === 'hiring_closers') {
             // Rol de una sola pantalla: el panel de contratación para el puesto

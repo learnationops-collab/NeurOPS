@@ -284,3 +284,17 @@ class MetaCampanaPrograma(db.Model):
     programa = db.Column(db.String(10), nullable=False)
     actualizado_por = db.Column(db.String(255), nullable=True)
     actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class MarketingReferencia(db.Model):
+    """Contra qué se juzga cada cifra de Marketing › Rendimiento (ADR-W444): las pone Mario y valen para todos.
+
+    `clave`: una cifra (`ent`, `cual`, `pcual`, `age`, `ab`, `cac`, `roas`) o un mínimo (`min_e`, `min_a`, `min_v`,
+    `madurez`). En una cifra, `modo` es 'hist' (el promedio de los 90 días anteriores) o 'fijo' (`valor`); en un mínimo,
+    `modo` va vacío y `valor` es el número. Sin fila vale lo de `rendimiento_setting_service.POR_DEFECTO`."""
+    __tablename__ = 'marketing_referencias'
+    clave = db.Column(db.String(20), primary_key=True)
+    modo = db.Column(db.String(10), nullable=True)
+    valor = db.Column(db.Float, nullable=True)
+    actualizado_por = db.Column(db.String(255), nullable=True)
+    actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
