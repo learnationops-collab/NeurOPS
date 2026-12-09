@@ -100,10 +100,18 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
         `yo`: quien mira. Si tiene el rol de la tabla y quedó afuera (excluido o admin, como Mario), se suma
         a SU ranking para compararse con el equipo (ADR-W445); los demás no lo ven y la fila «Equipo» no cambia."""
         filas = [m for m in ComercialService.miembros(rol) if ComercialService.comparable(m['nombre'])]
+        return ComercialService.con_yo(filas, rol, yo)
+
+    @staticmethod
+    def con_yo(filas, rol, yo):
+        """Suma a quien mira si tiene el rol de la lista y quedó afuera (admin, operador o excluido, como
+        Mario): se ve a sí mismo en el selector de persona y en su ranking (ADR-W445). Solo en SU respuesta."""
+        if rol not in (ROL_CLOSERS, ROL_SETTERS):
+            return filas
         role = 'closer' if rol == ROL_CLOSERS else 'setter'
-        if yo is not None and role in yo.roles and yo.is_active and all(m['id'] != yo.id for m in filas):
-            filas = sorted(filas + [{'id': yo.id, 'nombre': yo.username, 'rol': role}], key=lambda m: m['nombre'].lower())
-        return filas
+        if yo is None or role not in yo.roles or not yo.is_active or any(m['id'] == yo.id for m in filas):
+            return filas
+        return sorted(filas + [{'id': yo.id, 'nombre': yo.username, 'rol': role}], key=lambda m: m['nombre'].lower())
 
     @staticmethod
     def miembros_triage():

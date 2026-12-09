@@ -20,7 +20,7 @@ def _real_de(start, end, closer_id=None, closer_nombre=None):
     return reales['pct'], reales['cierres'], reales['base']
 
 
-def reales_por_closer(start, end, prev_start=None, prev_end=None):
+def reales_por_closer(start, end, prev_start=None, prev_end=None, yo=None):
     """`{filas: {id: {...}}, equipo: {...}}` con el valor, el cierre y su base, y el delta."""
     def armar(closer_id=None, closer_nombre=None):
         valor, cierres, base = _real_de(start, end, closer_id, closer_nombre)
@@ -33,6 +33,6 @@ def reales_por_closer(start, end, prev_start=None, prev_end=None):
         return salida
 
     return {
-        'filas': {m['id']: armar(m['id'], m['nombre']) for m in ComercialService.miembros(ROL_CLOSERS)},
+        'filas': {m['id']: armar(m['id'], m['nombre']) for m in ComercialService.con_yo(ComercialService.miembros(ROL_CLOSERS), ROL_CLOSERS, yo)},
         'equipo': armar(),
     }

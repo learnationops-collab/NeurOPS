@@ -126,12 +126,14 @@ def contexto():
         # endpoints (`finance_admin_required`), admin o dirección con el permiso «ver finanzas».
         'puede_ver_finanzas': puede_ver_finanzas(current_user),
         'yo': {'id': current_user.id, 'nombre': current_user.username, 'rol': current_user.role},
-        'miembros': ComercialService.miembros(rol) if puede_elegir else [],
+        'miembros': ComercialService.con_yo(ComercialService.miembros(rol), rol, current_user) if puede_elegir else [],
         # La lista del selector de persona depende del switch Closers / Setters, que se mueve sin
         # volver a pedir el contexto: por eso van las dos. Antes solo viajaba `miembros` (siempre
         # los closers, porque el contexto se pide sin `rol`) y con Setters el selector ofrecía
         # closers: elegir uno acotaba las agendas por un setter_id que no generó ninguna y daba 0.
-        'miembros_por_rol': ({**{r: ComercialService.miembros(r) for r in ROLES}, 'triage': ComercialService.miembros_triage()}
+        # Quien mira, aunque sea admin u operador, se puede elegir a sí mismo si cierra o setea (ADR-W445).
+        'miembros_por_rol': ({**{r: ComercialService.con_yo(ComercialService.miembros(r), r, current_user) for r in ROLES},
+                              'triage': ComercialService.miembros_triage()}
                              if puede_elegir else {}),
         'periodos': PERIODOS,
         'comparaciones': COMPARACIONES,

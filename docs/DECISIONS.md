@@ -3805,6 +3805,6 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 
 - **Fecha:** 08/12/2026 · **Subsistema:** Analizar › Comparativas (`ComercialService.miembros_comparativas`, `comercial_analitica.comparativas`, `api/comercial.py` `/comparativas`) · **Estado:** implementada
 - **Contexto:** Mario cierra con su cuenta (operador con rol closer y dirección) y no aparecía en el ranking: lo sacan la lista de excluidos de las Comparativas (Kerwin, 02/11/2026) y la regla de que admin u operador no se ve (`es_visible_a_direccion`). Quiere compararse con el equipo.
-- **Decisión:** si quien pide las Comparativas tiene el rol de la tabla (closer o setter) y quedó afuera, se suma una fila suya, en orden alfabético y marcada «· vos». Vale para cualquiera en esa situación, no solo Mario. Los demás no lo ven, la fila «Equipo» sigue sin los excluidos y «Quién entra» lo trae marcado.
+- **Decisión:** si quien pide las Comparativas o el selector de persona («Todo el equipo») tiene el rol de la tabla (closer o setter) y quedó afuera, se suma una fila suya, en orden alfabético y marcada «· vos». Vale para cualquiera en esa situación, no solo Mario. Los demás no lo ven, la fila «Equipo» sigue sin los excluidos y «Quién entra» lo trae marcado.
 - **Qué se pierde:** nada para el resto del equipo; su ranking no cambia.
 - **Consecuencias:** sin migración. Su fila se calcula igual que la de cualquiera (sus agendas y sus ventas por nombre).
