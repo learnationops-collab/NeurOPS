@@ -752,3 +752,9 @@
 ### 09/12/2026 · Marketing: un solo Filtro en la cabecera (ADR-W456)
 - La cabecera de `/marketing` queda con la vista, un Filtro como el de Inbox (período, contar por, segmento y, en Rendimiento de Setting, los controles de la tabla) y Recargar; Exportar y Pantalla completa como iconos.
 - Se quita la tabla por veredicto de Rendimiento de Setting y las referencias de Ajustes (el backend queda sin pantalla).
+
+### 09/12/2026 · Rendimiento: la tabla se despliega como un árbol (ADR-W458)
+- Tocar una campaña abre sus conjuntos y tocar un conjunto sus palabras clave, en la tabla y en las tarjetas; abrir o cerrar todo desde el encabezado.
+- El casillero de una campaña o conjunto elige sus palabras clave para el gráfico; el pie suma lo elegido arriba del total.
+- Mover de conjunto y Archivar van al menú «⋯» de cada fila; la tabla se maneja con el teclado.
+- En el Filtro, «Nivel» pasa a «Agrupar» (Por campaña o Sin agrupar).

@@ -5,7 +5,7 @@ import PanelExportar from '../../../comercial/components/PanelExportar';
 import { Alternar, Grupo, Opciones } from '../unificado/FiltroCabecera';
 import { Juntar, Orden, Vistas } from './PanelColumnas';
 import { GRUPOS } from './columnasTabla';
-import { NIVELES } from './metricas';
+import { AGRUPAR } from './arbolDeFilas';
 
 /**
  * Los controles de la tabla de anuncios en el Filtro de la cabecera de Marketing (ADR-W456): en vez de la fila de botones
@@ -13,16 +13,16 @@ import { NIVELES } from './metricas';
  * completa. `f`: los filtros de `useFiltrosTabla`; `vista`: la de `useVistaDeColumnas`.
  */
 export const seccionesTabla = ({ f, vista, modo, setModo, archivados }) => {
-    const nTabla = (f.nivel !== 'anuncios') + Boolean(f.busqueda.trim()) + f.soloConGasto + f.soloActivas + f.verArchivados + (modo !== 'lista');
+    const nTabla = (f.agrupar !== 'campanas') + Boolean(f.busqueda.trim()) + f.soloConGasto + f.soloActivas + f.verArchivados + (modo !== 'lista');
     const todosJuntos = vista.juntados.length === GRUPOS.length;
     return [
         {
             key: 'tabla', label: 'Tabla', n: nTabla,
-            eleg: [NIVELES.find((x) => x.key === f.nivel)?.label, f.soloConGasto && 'con gasto', f.soloActivas && 'activas'].filter(Boolean).join(' · '),
+            eleg: [AGRUPAR.find((x) => x.key === f.agrupar)?.label, f.soloConGasto && 'con gasto', f.soloActivas && 'activas'].filter(Boolean).join(' · '),
             contenido: (
                 <>
-                    <Grupo titulo="Nivel" ayuda="Como en Meta: elegir filas de un nivel acota el siguiente.">
-                        <Opciones valor={f.nivel} onElegir={f.setNivel} opciones={NIVELES.map((n) => ({ value: n.key, label: n.label }))} />
+                    <Grupo titulo="Agrupar" ayuda="Por campaña: cada campaña se abre en sus conjuntos y cada conjunto en sus palabras clave. Sin agrupar: todas las palabras clave juntas.">
+                        <Opciones valor={f.agrupar} onElegir={f.setAgrupar} opciones={AGRUPAR.map((n) => ({ value: n.key, label: n.label }))} />
                     </Grupo>
                     <Grupo titulo="Buscar">
                         <Input type="search" value={f.busqueda} placeholder="Palabra clave, campaña o conjunto"
@@ -69,7 +69,7 @@ export const seccionesTabla = ({ f, vista, modo, setModo, archivados }) => {
 
 /** Vuelve la tabla a lo de siempre (las columnas no: tienen su propio «por defecto»). */
 export const limpiarTabla = ({ f, setModo }) => {
-    f.setNivel('anuncios');
+    f.setAgrupar('campanas');
     f.setBusqueda('');
     f.setSoloConGasto(false);
     f.setSoloActivas(false);

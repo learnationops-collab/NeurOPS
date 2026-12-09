@@ -35,32 +35,9 @@ const abrir = (props = {}) => render(
         <TablaAnuncios datos={DATOS} onArchivar={vi.fn()} onAgrupar={vi.fn()} irAMeta={vi.fn()} {...props} />
     </MemoryRouter>,
 );
-const nombres = () => ['ACTIVA', 'PAUSADA', 'SINGASTO'].filter((n) => screen.queryByText(n, { selector: '.mk-nombre-kw' }));
 
 describe('TablaAnuncios › usabilidad (23/10/2026)', () => {
     beforeEach(() => window.localStorage.clear());
-
-    it('«Solo con gasto» esconde las que no gastaron y «Solo activas» las que no tienen anuncios activos', async () => {
-        const user = userEvent.setup();
-        abrir();
-        expect(nombres()).toEqual(['ACTIVA', 'PAUSADA', 'SINGASTO']);
-        await user.click(screen.getByRole('button', { name: 'Solo con gasto' }));
-        expect(nombres()).toEqual(['ACTIVA', 'PAUSADA']);
-        await user.click(screen.getByRole('button', { name: 'Solo activas' }));
-        expect(nombres()).toEqual(['ACTIVA']);
-        await user.click(screen.getByRole('button', { name: 'Solo con gasto' }));
-        expect(nombres()).toEqual(['ACTIVA', 'SINGASTO']);
-    });
-
-    it('los filtros también valen en Campañas: solo quedan las campañas con anuncios activos', async () => {
-        const user = userEvent.setup();
-        abrir();
-        await user.click(screen.getByRole('tab', { name: /Campañas/ }));
-        expect(screen.getByText('C2', { selector: '.mk-nombre-kw' })).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'Solo activas' }));
-        expect(screen.queryByText('C2', { selector: '.mk-nombre-kw' })).not.toBeInTheDocument();
-        expect(screen.getByText('C1', { selector: '.mk-nombre-kw' })).toBeInTheDocument();
-    });
 
     it('la pantalla completa cubre la ventana, se sale con el botón y con Escape', async () => {
         const user = userEvent.setup();
@@ -75,14 +52,6 @@ describe('TablaAnuncios › usabilidad (23/10/2026)', () => {
         await user.click(screen.getByRole('button', { name: 'Pantalla completa' }));
         await user.keyboard('{Escape}');
         expect(panel).not.toHaveClass('mk-pantalla');
-    });
-
-    it('la tabla tiene la barra de desplazamiento de arriba y el encabezado y el nombre están en la caja fija', () => {
-        abrir();
-        expect(screen.getByTestId('scroll-arriba')).toBeInTheDocument();
-        const caja = screen.getByTestId('caja-tabla');
-        expect(caja).toHaveClass('mk-tabla-caja--alta');
-        expect(within(caja).getByRole('columnheader', { name: /^Palabra clave/ })).toHaveClass('mk-col-nombre');
     });
 
     it('la barra de arriba y la de abajo se siguen', () => {

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Archive, CircleDollarSign, Eye, Link2, Power, Search } from 'lucide-react';
+import { Archive, ChevronsDownUp, ChevronsUpDown, CircleDollarSign, Eye, Link2, Power, Search } from 'lucide-react';
 import Cifra from '../../../comercial/components/Cifra';
 import { CifraConCuenta } from '../../../../components/standard';
 import { Segmented, Tip } from '../../../comercial/components/Shared';
@@ -12,7 +12,9 @@ import HerramientasTabla from './HerramientasTabla';
 import { HerramientasCabecera, limpiarTabla, seccionesTabla } from './BarraTabla';
 import FiltroCabecera from '../unificado/FiltroCabecera';
 import { Borde, Encabezado, Flecha } from './CeldasTabla';
-import { FilaAnuncio, FilaGrupo, PieDeResultados } from './FilasAnuncios';
+import { Casilla, FilaAnuncio, FilaGrupo, PieDeResultados } from './FilasAnuncios';
+import TarjetasArbol from './TarjetasArbol';
+import { AGRUPAR, aplanar, armarArbol, estadoDe, ramasDe } from './arbolDeFilas';
 import CajaDeTabla, { BotonPantallaCompleta } from './CajaDeTabla';
 import EstadoDeMeta from './EstadoDeMeta';
 import { usePantallaCompleta } from './usePantallaCompleta';
@@ -29,16 +31,13 @@ import { useModoVista } from '../../../../components/listas/useModoVista';
 import { useVerRegistros } from '../../../../components/standard';
 import { contenidoDeKpi } from './registrosDeKpi';
 import { EsqueletoKpis, EsqueletoPanelTabla } from '../esqueletos';
-import {
-    NIVELES, SIN_CAMPANA, agruparFilas, claveDeAnuncio, claveDeCampana, claveDeConjunto, formatear,
-    ordenar, serieDe, textoMeta, totalesDe,
-} from './metricas';
+import { claveDeAnuncio, formatear, ordenar, serieDe, textoMeta, totalesDe } from './metricas';
 
 /**
- * La tabla de anuncios de Marketing, al estilo del Administrador de anuncios de Meta: tres niveles
- * (Campañas › Conjuntos › Anuncios, 15/10/2026), los totales del período arriba (KPIs) y abajo (fila de
- * resultados), y el gráfico por día de lo elegido (o de todo). Elegir campañas filtra los conjuntos y los
- * anuncios; elegir conjuntos filtra los anuncios, como en Meta. Un anuncio es una palabra clave de ManyChat.
+ * La tabla de anuncios de Marketing, al estilo del Administrador de anuncios de Meta: un árbol Campañas ›
+ * Conjuntos › Anuncios que se abre en el lugar (ADR-W457, antes tres niveles que se filtraban en cascada), los
+ * totales del período arriba (KPIs) y abajo (fila de resultados, y la de lo elegido), y el gráfico por día de lo
+ * elegido (o de todo). Un anuncio es una palabra clave de ManyChat.
  *
  * Los números de cada palabra clave los arma el backend (`anuncios_service.tablero`), con su campaña y su
  * conjunto; acá se filtran, se agrupan (`agruparFilas`), se ordenan y se suman.
@@ -72,18 +71,12 @@ export const Kpi = ({ titulo, valor, sub, tip, i, onVer, cuenta = null, onCuenta
     );
 };
 
-const NOMBRE_DEL_NIVEL = { campanas: 'Campaña', conjuntos: 'Conjunto', anuncios: 'Palabra clave' };
-const UNIDAD = {
-    campanas: ['campaña', 'campañas', 'elegidas'], conjuntos: ['conjunto', 'conjuntos', 'elegidos'],
-    anuncios: ['palabra clave', 'palabras clave', 'elegidas'],
-};
-
-const vacio = () => ({ campanas: new Set(), conjuntos: new Set(), anuncios: new Set() });
+const NOMBRE = 'Palabra clave';
 
 const KPIS = ['Leads entrantes', 'Importe gastado', 'Agendas', 'Ventas'];
 const TITULO = 'Campañas, conjuntos y anuncios';
-const BAJADA = 'Cada palabra clave que llega de ManyChat es un anuncio. Elegí filas para filtrar el nivel siguiente y el gráfico.';
-const ALCANCE_INICIAL = `Todas las ${UNIDAD.anuncios[1]} de la tabla`;
+const BAJADA = 'Cada palabra clave que llega de ManyChat es un anuncio. Tocá una campaña para ver sus conjuntos, y un conjunto para ver sus palabras clave. El casillero elige para el gráfico.';
+const ALCANCE_INICIAL = 'Todas las palabras clave de la tabla';
 
 /** La tabla mientras no llegó el tablero: KPIs, los dos gráficos y la tabla con sus títulos reales. */
 export const EsqueletoTablaAnuncios = ({ bajoKpis = null }) => (
@@ -105,7 +98,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
     const filtros = useFiltrosTabla(datos.filas);
     const {
         busqueda, setBusqueda, verArchivados, setVerArchivados, soloConGasto, setSoloConGasto, soloActivas, setSoloActivas,
-        orden, setOrden, nivel, setNivel, elegidas, setElegidas,
+        orden, setOrden, agrupar, setAgrupar, abiertos, setAbiertos, elegidas, setElegidas,
     } = filtros;
     const pantalla = usePantallaCompleta();
     const enCabecera = Boolean(cabecera?.slot) && !pantalla.completa;
@@ -133,65 +126,50 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
             && (!soloActivas || f.meta?.activos > 0)
             && (!texto || [f.nombre, f.clave, f.campana, f.conjunto].some((x) => (x || '').toLowerCase().includes(texto))));
     }, [datos.filas, busqueda, verArchivados, soloConGasto, soloActivas]);
-    // En cascada, como en Meta: las campañas elegidas acotan los conjuntos, y estos los anuncios.
-    const deCampanas = useMemo(() => (elegidas.campanas.size
-        ? base.filter((f) => elegidas.campanas.has(claveDeCampana(f.campana))) : base), [base, elegidas.campanas]);
-    const deConjuntos = useMemo(() => (elegidas.conjuntos.size
-        ? deCampanas.filter((f) => elegidas.conjuntos.has(claveDeConjunto(f.campana, f.conjunto))) : deCampanas),
-    [deCampanas, elegidas.conjuntos]);
 
-    const idDe = (f) => (nivel === 'anuncios' ? claveDeAnuncio(f) : f.id);
-    const visibles = useMemo(() => {
-        let filas;
-        if (nivel === 'campanas') filas = agruparFilas(base, 'campanas');
-        else if (nivel === 'conjuntos') {
-            filas = agruparFilas(deCampanas, 'conjuntos');
-            if (elegidas.campanas.size) filas = filas.filter((g) => elegidas.campanas.has(claveDeCampana(g.campana)));
-        } else filas = deConjuntos;
-        return ordenar(filas, orden.clave, orden.dir);
-    }, [nivel, base, deCampanas, deConjuntos, elegidas.campanas, orden]);
+    // Por campaña (ADR-W457): cada campaña se abre en sus conjuntos y cada conjunto en sus palabras clave, en el
+    // lugar. Buscando, se abren todas las ramas que quedan. Sin agrupar: las palabras clave sueltas.
+    const enArbol = agrupar === 'campanas';
+    const ordenadas = useMemo(() => ordenar(base, orden.clave, orden.dir), [base, orden]);
+    const raices = useMemo(() => (enArbol ? armarArbol(base, orden) : []), [enArbol, base, orden]);
+    const buscando = Boolean(busqueda.trim());
+    const abierto = (n) => buscando || abiertos.has(n.id);
+    const filasArbol = enArbol ? aplanar(raices, abierto) : [];
+    const alternarRama = (id) => setAbiertos((prev) => {
+        const nuevo = new Set(prev);
+        if (nuevo.has(id)) nuevo.delete(id); else nuevo.add(id);
+        return nuevo;
+    });
+    const ramas = ramasDe(raices);
+    const todoAbierto = ramas.length > 0 && ramas.every((id) => abiertos.has(id));
+    const alternarTodo = () => setAbiertos(todoAbierto ? new Set() : new Set(ramas));
 
     // Dos filas con la misma clave no se repiten en pantalla (`clavesUnicas`).
-    const clavesDeFilas = useMemo(() => clavesUnicas(visibles, idDe), [visibles, nivel]); // eslint-disable-line react-hooks/exhaustive-deps
-    const delNivel = elegidas[nivel];
-    const elegidasVisibles = visibles.filter((f) => delNivel.has(idDe(f)));
-    const totales = useMemo(() => totalesDe(visibles), [visibles]);
-    // Cada fila se pinta contra el total de lo que se ve (`tonos.js`).
-    const refs = useMemo(() => (vista.colores ? referenciasDe(totales, visibles.length) : null),
-        [vista.colores, totales, visibles.length]);
-    // El gráfico: las palabras clave de lo elegido en este nivel o, sin elección, las de la tabla.
-    const paraElGrafico = useMemo(() => {
-        if (!delNivel.size) return nivel === 'campanas' ? base : nivel === 'conjuntos' ? deCampanas : deConjuntos;
-        if (nivel === 'campanas') return base.filter((f) => delNivel.has(claveDeCampana(f.campana)));
-        if (nivel === 'conjuntos') return deCampanas.filter((f) => delNivel.has(claveDeConjunto(f.campana, f.conjunto)));
-        return deConjuntos.filter((f) => delNivel.has(claveDeAnuncio(f)));
-    }, [nivel, delNivel, base, deCampanas, deConjuntos]);
-    const serie = useMemo(() => serieDe(paraElGrafico, datos.desde, datos.hasta), [paraElGrafico, datos.desde, datos.hasta]);
-    const [uno, varios, elegidasTxt] = UNIDAD[nivel];
-    const alcance = elegidasVisibles.length
-        ? (elegidasVisibles.length === 1 ? elegidasVisibles[0].nombre : `${elegidasVisibles.length} ${varios} ${elegidasTxt}`)
-        : ALCANCE_INICIAL;
-
-    const alternar = (fila) => setElegidas((prev) => {
-        const nuevo = new Set(prev[nivel]);
-        if (nuevo.has(idDe(fila))) nuevo.delete(idDe(fila));
-        else nuevo.add(idDe(fila));
-        return { ...prev, [nivel]: nuevo };
+    const clavesDeFilas = useMemo(() => clavesUnicas(ordenadas, claveDeAnuncio), [ordenadas]);
+    // Lo elegido son palabras clave: elegir una campaña o un conjunto elige las suyas.
+    const elegidasVisibles = useMemo(() => ordenadas.filter((f) => elegidas.has(claveDeAnuncio(f))), [ordenadas, elegidas]);
+    const elegir = (claves) => setElegidas((prev) => {
+        const todas = claves.every((k) => prev.has(k));
+        const nuevo = new Set(prev);
+        claves.forEach((k) => (todas ? nuevo.delete(k) : nuevo.add(k)));
+        return nuevo;
     });
-    const todasElegidas = visibles.length > 0 && elegidasVisibles.length === visibles.length;
-    const elegirTodas = () => setElegidas((prev) => ({
-        ...prev, [nivel]: todasElegidas ? new Set() : new Set(visibles.map(idDe)),
-    }));
-    // Tocar el nombre de una campaña o de un conjunto baja al nivel siguiente con solo ese elegido.
-    const abrir = (grupo) => {
-        if (nivel === 'campanas') {
-            setElegidas({ ...vacio(), campanas: new Set([grupo.id]) });
-            setNivel('conjuntos');
-        } else {
-            setElegidas((prev) => ({ ...prev, conjuntos: new Set([grupo.id]), anuncios: new Set() }));
-            setNivel('anuncios');
-        }
-    };
+    const todasLasClaves = ordenadas.map(claveDeAnuncio);
+    const selTodas = estadoDe(todasLasClaves, elegidas);
+    const totales = useMemo(() => totalesDe(base), [base]);
+    const totalesElegidas = useMemo(() => totalesDe(elegidasVisibles), [elegidasVisibles]);
+    // Cada fila se pinta contra el promedio de las de su nivel (`tonos.js`).
+    const refs = useMemo(() => (vista.colores ? {
+        campana: referenciasDe(totales, raices.length),
+        conjunto: referenciasDe(totales, raices.reduce((s, c) => s + c.hijos.length, 0)),
+        anuncio: referenciasDe(totales, base.length),
+    } : null), [vista.colores, totales, raices, base.length]);
+    // El gráfico: lo elegido o, sin elección, todo lo de la tabla.
+    const serie = useMemo(() => serieDe(elegidasVisibles.length ? elegidasVisibles : base, datos.desde, datos.hasta),
+        [elegidasVisibles, base, datos.desde, datos.hasta]);
+    const alcance = elegidasVisibles.length
+        ? (elegidasVisibles.length === 1 ? elegidasVisibles[0].nombre : `${elegidasVisibles.length} palabras clave elegidas`)
+        : ALCANCE_INICIAL;
 
     const guardarAgrupacion = async (campana, conjunto) => {
         setGuardando(true);
@@ -211,17 +189,17 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
     // conectado: antes de conectarlo lo dirían todas las filas.
     const sub = (f, meta) => (f.clave === null ? 'Webhooks que llegaron sin palabra clave'
         : meta || (datos.meta?.conectado ? 'Sin anuncio en Meta (orgánico o sin asociar)' : null));
+    const filaDeAnuncio = { onEditar: setEditando, onArchivar, subtitulo: sub, piezas, moneda, refs: refs?.anuncio };
 
     const anchoTotal = ['sel', 'nombre', ...piezas.map((p) => p.key), 'acc'].reduce((s, k) => s + vista.ancho(k), 0);
-    // El CSV: las filas elegidas (o las que se ven) y, como alternativa, todas las del nivel sin filtros.
-    const todasDelNivel = nivel === 'anuncios' ? datos.filas : agruparFilas(datos.filas, nivel);
+    // El CSV: las palabras clave elegidas (o las que se ven) y, como alternativa, todas sin filtros.
     const exportar = {
-        def: { cols: columnasDelCsv(nivel, NOMBRE_DEL_NIVEL[nivel]) },
-        tabla: `rendimiento_${nivel}`,
+        def: { cols: columnasDelCsv('anuncios', NOMBRE) },
+        tabla: 'rendimiento_anuncios',
         colsVistas: [{ key: 'nombre' }, { key: 'campana' }, { key: 'conjunto' },
             ...piezas.flatMap((p) => (p.tipo === 'col' ? [p.col] : p.cols))],
-        filasVista: elegidasVisibles.length ? elegidasVisibles : visibles,
-        filasTodas: ordenar(todasDelNivel, orden.clave, orden.dir),
+        filasVista: elegidasVisibles.length ? elegidasVisibles : ordenadas,
+        filasTodas: ordenar(datos.filas, orden.clave, orden.dir),
         fechas: { start: datos.desde, end: datos.hasta },
         rotulos: { vista: elegidasVisibles.length ? 'Las filas elegidas' : 'Lo que estás viendo', todas: 'Toda la tabla, sin filtros' },
     };
@@ -230,8 +208,8 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
     const enDinero = (v) => formatear(v, 'money', moneda);
     // El ojo de cada KPI abre las filas que lo suman: las mismas que ve la tabla, con su aporte.
     const ver = (kpi, titulo, valor) => () => registros.abrir({
-        titulo, subtitulo: `${valor} en el período · una fila por ${NOMBRE_DEL_NIVEL[nivel].toLowerCase()}`,
-        contenido: contenidoDeKpi({ kpi, filas: visibles, idDe, nivel: NOMBRE_DEL_NIVEL[nivel], moneda }),
+        titulo, subtitulo: `${valor} en el período · una fila por palabra clave`,
+        contenido: contenidoDeKpi({ kpi, filas: ordenadas, idDe: claveDeAnuncio, nivel: NOMBRE, moneda }),
     });
     const kpis = [
         { titulo: KPIS[0], valor: formatear(totales.entrantes, 'num'), onVer: ver('entrantes', KPIS[0], formatear(totales.entrantes, 'num')),
@@ -306,8 +284,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                         </>, cabecera.slot)}
                     {/* Todos los filtros en una sola línea (Kerwin, 17/10/2026: «se ve todo desordenado»). */}
                     {!enCabecera && <div className="mk-filtros">
-                        <Segmented chico ariaLabel="Nivel de la tabla" valor={nivel} onChange={setNivel}
-                            opciones={NIVELES.map((n) => ({ ...n, cuenta: elegidas[n.key].size || null }))} />
+                        <Segmented chico ariaLabel="Agrupar la tabla" valor={agrupar} onChange={setAgrupar} opciones={AGRUPAR} />
                         <label className="busca busca--sm mk-busca">
                             <Search aria-hidden="true" />
                             <input type="search" placeholder="Buscar" value={busqueda}
@@ -341,21 +318,21 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                 </div>
 
                 {modo === 'tarjetas' ? (
-                    visibles.length ? (
-                        <TarjetasAnuncios filas={visibles} piezas={piezas} moneda={moneda} idDe={idDe} elegidas={delNivel}
-                            refs={refs} totales={totales} nivel={nivel}
-                            onTocar={nivel === 'anuncios' ? alternar : abrir}
-                            subtitulo={(f) => (nivel === 'anuncios'
-                                ? (f.campana ? `${f.campana} › ${f.conjunto ?? 'Sin conjunto'}` : sub(f, textoMeta(f.meta)))
-                                : nivel === 'conjuntos' ? (f.campana ?? SIN_CAMPANA) : `${f.conjuntos} conjuntos · ${f.palabras} palabras clave`)} />
+                    !base.length ? (
+                        <p className="t-cap mk-vacio">Nada coincide con la búsqueda o con los filtros.</p>
+                    ) : enArbol ? (
+                        <TarjetasArbol raices={raices} abierto={abierto} onAbrir={alternarRama} elegidas={elegidas} onElegir={elegir}
+                            piezas={piezas} moneda={moneda} refs={refs} totales={totales} />
                     ) : (
-                        <p className="t-cap mk-vacio">Nada coincide con la búsqueda o con lo elegido.</p>
+                        <TarjetasAnuncios filas={ordenadas} piezas={piezas} moneda={moneda} idDe={claveDeAnuncio} elegidas={elegidas}
+                            refs={refs?.anuncio} totales={totales} onTocar={(f) => elegir([claveDeAnuncio(f)])}
+                            subtitulo={(f) => (f.campana ? `${f.campana} › ${f.conjunto ?? 'Sin conjunto'}` : sub(f, textoMeta(f.meta)))} />
                     )
                 ) : (
                 <CajaDeTabla completa={pantalla.completa}>
                     {/* Anchos fijos (`table-layout: fixed`): los que se eligen arrastrando el borde de cada
                         encabezado, o los de siempre. */}
-                    <table className="mk-tabla mk-tabla--anchos" style={{ width: anchoTotal }}>
+                    <table className="mk-tabla mk-tabla--anchos" style={{ width: anchoTotal }} role={enArbol ? 'treegrid' : undefined}>
                         <colgroup>
                             {['sel', 'nombre', ...piezas.map((p) => p.key), 'acc'].map((k) => (
                                 <col key={k} style={{ width: vista.ancho(k) }} />
@@ -364,14 +341,22 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                         <thead>
                             <tr>
                                 <th className="mk-col-sel" scope="col">
-                                    <input type="checkbox" checked={todasElegidas} onChange={elegirTodas}
-                                        aria-label="Elegir todas las filas para el gráfico" />
+                                    <Casilla estado={selTodas} onCambiar={() => elegir(todasLasClaves)} label="Elegir todas las filas para el gráfico" />
                                 </th>
                                 <th className="mk-col-nombre" scope="col" aria-sort={ariaOrden('nombre')}>
-                                    <button type="button" className="mk-cab" onClick={() => ordenarPor('nombre')}>
-                                        {NOMBRE_DEL_NIVEL[nivel]} <Flecha orden={orden} clave="nombre" />
-                                    </button>
-                                    <Borde id="nombre" etiqueta={NOMBRE_DEL_NIVEL[nivel]} vista={vista} />
+                                    <span className="mk-cab-arbol">
+                                        {enArbol && (
+                                            <button type="button" className="mk-arbol-abrir" onClick={alternarTodo}
+                                                aria-label={todoAbierto ? 'Cerrar todas las campañas' : 'Abrir todas las campañas y conjuntos'}
+                                                title={todoAbierto ? 'Cerrar todo' : 'Abrir todo'}>
+                                                {todoAbierto ? <ChevronsDownUp size={14} aria-hidden="true" /> : <ChevronsUpDown size={14} aria-hidden="true" />}
+                                            </button>
+                                        )}
+                                        <button type="button" className="mk-cab" onClick={() => ordenarPor('nombre')}>
+                                            {enArbol ? 'Nombre' : NOMBRE} <Flecha orden={orden} clave="nombre" />
+                                        </button>
+                                    </span>
+                                    <Borde id="nombre" etiqueta="Nombre" vista={vista} />
                                 </th>
                                 {piezas.map((p) => (
                                     <Encabezado key={p.key} pieza={p} orden={orden} ordenarPor={ordenarPor}
@@ -381,16 +366,19 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                             </tr>
                         </thead>
                         <tbody>
-                            {nivel !== 'anuncios' && visibles.map((g) => (
-                                <FilaGrupo key={g.id} g={g} nivel={nivel} elegida={delNivel.has(g.id)} onAlternar={alternar}
-                                    onAbrir={abrir} piezas={piezas} moneda={moneda} refs={refs} />
+                            {enArbol && filasArbol.map(({ nodo, prof }) => (nodo.tipo === 'anuncio' ? (
+                                <FilaAnuncio key={nodo.id} id={nodo.id} padre={nodo.padre} prof={prof} f={nodo.fila} enVarios={nodo.enVarios}
+                                    elegida={elegidas.has(nodo.clave)} onElegir={() => elegir([nodo.clave])} {...filaDeAnuncio} />
+                            ) : (
+                                <FilaGrupo key={nodo.id} nodo={nodo} prof={prof} abierta={abierto(nodo)} onAbrir={() => alternarRama(nodo.id)}
+                                    sel={estadoDe(nodo.claves, elegidas)} onElegir={() => elegir(nodo.claves)}
+                                    piezas={piezas} moneda={moneda} refs={refs?.[nodo.tipo]} />
+                            )))}
+                            {!enArbol && ordenadas.map((f, i) => (
+                                <FilaAnuncio key={clavesDeFilas[i]} id={clavesDeFilas[i]} plano f={f}
+                                    elegida={elegidas.has(claveDeAnuncio(f))} onElegir={() => elegir([claveDeAnuncio(f)])} {...filaDeAnuncio} />
                             ))}
-                            {nivel === 'anuncios' && visibles.map((f, i) => (
-                                <FilaAnuncio key={clavesDeFilas[i]} f={f} elegida={delNivel.has(claveDeAnuncio(f))}
-                                    onAlternar={alternar} onEditar={setEditando} onArchivar={onArchivar} subtitulo={sub}
-                                    piezas={piezas} moneda={moneda} refs={refs} />
-                            ))}
-                            {!visibles.length && (
+                            {!base.length && (
                                 <tr>
                                     <td colSpan={piezas.length + 3} className="mk-vacio">
                                         {datos.filas.length
@@ -400,15 +388,16 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                                 </tr>
                             )}
                         </tbody>
-                        {visibles.length > 0 && (
-                            <PieDeResultados cantidad={visibles.length} unidad={visibles.length === 1 ? uno : varios}
-                                totales={totales} piezas={piezas} moneda={moneda} />
+                        {base.length > 0 && (
+                            <PieDeResultados cantidad={base.length} unidad={base.length === 1 ? 'palabra clave' : 'palabras clave'}
+                                totales={totales} piezas={piezas} moneda={moneda}
+                                elegidas={elegidasVisibles.length ? { cantidad: elegidasVisibles.length, totales: totalesElegidas } : null} />
                         )}
                     </table>
                 </CajaDeTabla>
                 )}
 
-                {nivel !== 'anuncios' && datos.filas.some((f) => f.atribuido_por_grupo?.length) && (
+                {enArbol && datos.filas.some((f) => f.atribuido_por_grupo?.length) && (
                     <p className="t-cap mut40 mk-pie">
                         Una palabra clave que corre en varios conjuntos: sus leads, agendas y ventas van al conjunto del anuncio del que vino el DM.
                         Los que no traen anuncio (comentarios, orgánico) quedan en el conjunto principal de la palabra clave.

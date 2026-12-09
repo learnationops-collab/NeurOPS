@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { List, LayoutGrid } from 'lucide-react';
+import { ChevronRight, List, LayoutGrid } from 'lucide-react';
 import { clavesUnicas } from './clavesUnicas';
 import { Chip } from '../../../../components/standard';
 import { formatear } from './metricas';
 import { tonoDeValor, valorDe } from './CeldasTabla';
 import { embudoDe } from './tonos';
+import { Casilla } from './FilasAnuncios';
 import '../../../../components/listas/listas.css';
 
 /**
@@ -17,8 +18,8 @@ import '../../../../components/listas/listas.css';
  * debajo el resto de las métricas elegidas para la tabla. Con «Colores», cada conversión y cada métrica
  * en verde o rojo contra el promedio de la tabla (`tonos.js`).
  *
- * Tocar la cabecera hace lo mismo que la fila: en Anuncios la elige para el gráfico y el CSV; en
- * Campañas y Conjuntos baja al nivel siguiente.
+ * Tocar la cabecera hace lo mismo que la fila: una palabra clave se elige para el gráfico y el CSV; una
+ * campaña o un conjunto se abre en el lugar (`TarjetasArbol`, ADR-W457).
  */
 
 /** Lista o tarjetas: el mismo control de dos posiciones que Revisar. */
@@ -63,48 +64,64 @@ const Embudo = ({ fila, totales, colores }) => {
     );
 };
 
-const TarjetasAnuncios = ({ filas, piezas, moneda, idDe, elegidas, onTocar, subtitulo, refs, totales, nivel }) => {
-    const cols = piezas.flatMap((p) => (p.tipo === 'col' ? [p.col] : p.cols)).filter((c) => !EN_EL_EMBUDO.has(c.key));
+/** Las métricas de la tabla que van debajo del embudo (las del embudo no se repiten). */
+export const columnasDeTarjeta = (piezas) => piezas.flatMap((p) => (p.tipo === 'col' ? [p.col] : p.cols)).filter((c) => !EN_EL_EMBUDO.has(c.key));
+
+/**
+ * Una tarjeta. `abierta` (true/false) la vuelve rama del árbol (ADR-W457): la cabecera la abre y, abierta,
+ * ocupa todo el ancho con `children` adentro. `sel` y `onElegir` ponen el casillero para el gráfico.
+ */
+export const Tarjeta = ({ f, cols, moneda, refs, totales, sub, accion, onTocar, elegida = false, abierta = null, sel = null, onElegir = null, children = null }) => (
+    <article className={`mk-tarjeta${elegida ? ' is-on' : ''}${f.archivado ? ' is-archivada' : ''}${abierta ? ' is-abierta' : ''}`}>
+        <div className="mk-tarjeta-tope">
+            {onElegir && <Casilla estado={sel} onCambiar={onElegir} label={`Elegir ${f.nombre} para el gráfico`} />}
+            <button type="button" className="mk-tarjeta-cab" onClick={onTocar}
+                aria-expanded={abierta ?? undefined} aria-pressed={abierta === null ? elegida : undefined}
+                aria-label={`${f.nombre}: ${accion}`} title={accion}>
+                {abierta !== null && <ChevronRight className={`mk-tarjeta-chev${abierta ? ' is-abierta' : ''}`} size={16} aria-hidden="true" />}
+                <span className="mk-tarjeta-nom">
+                    <b>{f.nombre}</b>
+                    {sub && <span className="t-cap mut40">{sub}</span>}
+                </span>
+                <span className="mk-tarjeta-chips">
+                    {elegida && <Chip color="var(--brand-secondary)">Elegida</Chip>}
+                    {f.archivado && <Chip color="var(--idle)">Archivada</Chip>}
+                </span>
+            </button>
+        </div>
+        <div className="mk-tarjeta-cuerpo">
+            <Embudo fila={f} totales={totales} colores={!!refs} />
+            {cols.length > 0 && (
+                <dl className="mk-tarjeta-datos">
+                    {cols.map((c) => {
+                        const { className, title } = tonoDeValor(f, c.key, refs, moneda);
+                        return (
+                            <div key={c.key} title={title}>
+                                <dt>{c.label}</dt>
+                                <dd className={className}>
+                                    {valorDe(f, c, moneda)}
+                                    {c.pct && f[c.pct] != null && <small>{formatear(f[c.pct], 'pct')}</small>}
+                                </dd>
+                            </div>
+                        );
+                    })}
+                </dl>
+            )}
+        </div>
+        {children}
+    </article>
+);
+
+/** Las palabras clave sueltas (sin agrupar): tocar una la elige para el gráfico. */
+const TarjetasAnuncios = ({ filas, piezas, moneda, idDe, elegidas, onTocar, subtitulo, refs, totales }) => {
+    const cols = columnasDeTarjeta(piezas);
     const claves = useMemo(() => clavesUnicas(filas, idDe), [filas, idDe]);
-    const accion = nivel === 'anuncios' ?'Elegir para el gráfico' : nivel === 'campanas' ? 'Ver sus conjuntos' : 'Ver sus palabras clave';
     return (
         <div className="tarjetas mk-tarjetas">
-            {filas.map((f, i) => {
-                const elegida = elegidas.has(idDe(f));
-                return (
-                    <article key={claves[i]}className={`mk-tarjeta${elegida ? ' is-on' : ''}${f.archivado ? ' is-archivada' : ''}`}>
-                        <button type="button" className="mk-tarjeta-cab" onClick={() => onTocar(f)}
-                            aria-pressed={nivel === 'anuncios' ? elegida : undefined}
-                            aria-label={`${f.nombre}: ${accion}`} title={accion}>
-                            <span className="mk-tarjeta-nom">
-                                <b>{f.nombre}</b>
-                                {subtitulo(f) && <span className="t-cap mut40">{subtitulo(f)}</span>}
-                            </span>
-                            <span className="mk-tarjeta-chips">
-                                {elegida && <Chip color="var(--brand-secondary)">Elegida</Chip>}
-                                {f.archivado && <Chip color="var(--idle)">Archivada</Chip>}
-                            </span>
-                        </button>
-                        <Embudo fila={f} totales={totales} colores={!!refs} />
-                        {cols.length > 0 && (
-                            <dl className="mk-tarjeta-datos">
-                                {cols.map((c) => {
-                                    const { className, title } = tonoDeValor(f, c.key, refs, moneda);
-                                    return (
-                                        <div key={c.key} title={title}>
-                                            <dt>{c.label}</dt>
-                                            <dd className={className}>
-                                                {valorDe(f, c, moneda)}
-                                                {c.pct && f[c.pct] != null && <small>{formatear(f[c.pct], 'pct')}</small>}
-                                            </dd>
-                                        </div>
-                                    );
-                                })}
-                            </dl>
-                        )}
-                    </article>
-                );
-            })}
+            {filas.map((f, i) => (
+                <Tarjeta key={claves[i]} f={f} cols={cols} moneda={moneda} refs={refs} totales={totales} sub={subtitulo(f)}
+                    accion="Elegir para el gráfico" elegida={elegidas.has(idDe(f))} onTocar={() => onTocar(f)} />
+            ))}
         </div>
     );
 };

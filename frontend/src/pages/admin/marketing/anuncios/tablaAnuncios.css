@@ -54,3 +54,53 @@
 .dc-shell .mk-orden-asa{flex-shrink:0;margin-left:6px;color:var(--text-muted-40);cursor:grab}
 .dc-shell .mk-orden-grupo{margin-left:auto;padding-left:var(--s2);font-size:10px;color:var(--text-muted-40);white-space:nowrap}
 .dc-shell .mk-menu-juntar--fila{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;font-size:12.5px}
+
+/* --- La tabla como árbol (ADR-W457): cada campaña se abre en sus conjuntos y cada conjunto en sus palabras clave --- */
+.dc-shell .mk-cab-arbol{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.dc-shell .mk-nombre-arbol{padding-left:calc(var(--prof, 0) * 20px)}
+.dc-shell .mk-fila-arbol{cursor:pointer}
+.dc-shell .mk-fila-arbol:focus-visible{outline:none}
+.dc-shell .mk-fila-arbol:focus-visible td{background:var(--mk-fondo-hover)}
+.dc-shell .mk-fila-arbol:focus-visible td.mk-col-sel{box-shadow:inset 3px 0 0 var(--brand-secondary)}
+.dc-shell .mk-fila-arbol--campana .mk-nombre-kw{font-weight:900}
+.dc-shell .mk-fila-arbol--conjunto .mk-nombre-kw{font-weight:800}
+.dc-shell .mk-tabla-caja .mk-fila-hija.mk-fila-arbol--anuncio .mk-nombre-kw{font-size:13px;font-weight:600}
+.dc-shell .mk-tabla tbody tr.mk-fila-arbol--campana td{border-top:1px solid var(--border-main)}
+.dc-shell .mk-tabla tbody tr.mk-fila-arbol--campana:first-child td{border-top:0}
+.dc-shell .mk-arbol-abrir svg,.dc-shell .mk-tarjeta-chev{transition:transform .2s var(--spring)}
+.dc-shell .mk-arbol-abrir.is-abierta svg,.dc-shell .mk-tarjeta-chev.is-abierta{transform:rotate(90deg)}
+.dc-shell .mk-fila-hija{animation:mk-rama-entra .2s var(--spring) both}
+@keyframes mk-rama-entra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* El «⋯» aparece al pasar por la fila (siempre en pantallas táctiles). */
+.dc-shell .mk-mas{opacity:0;transition:opacity .15s ease}
+.dc-shell tr:hover .mk-mas,.dc-shell tr:focus-within .mk-mas,.dc-shell .mk-mas[aria-expanded="true"]{opacity:1}
+@media (hover:none){ .dc-shell .mk-mas{opacity:1} }
+.dc-shell .menu.mk-menu-fila{position:fixed;z-index:200;min-width:240px}
+.dc-shell .mk-menu-fila .menu-item{align-items:center}
+/* El pie: lo elegido, fijo justo arriba del total. */
+.dc-shell .mk-tabla .mk-total td{height:43px}
+.dc-shell .mk-tabla-caja--alta .mk-tabla tfoot .mk-total--elegidas td{bottom:43px}
+.dc-shell .mk-total--elegidas .mk-total-rot,.dc-shell .mk-total--elegidas .mk-valor{color:var(--brand-secondary)}
+
+/* Tarjetas: la abierta ocupa todo el ancho, con sus conjuntos o sus palabras clave adentro. */
+.dc-shell .mk-tarjeta-tope{display:flex;align-items:flex-start;gap:var(--s2);min-width:0}
+.dc-shell .mk-tarjeta-tope > input{margin-top:3px;width:16px;height:16px;accent-color:var(--brand-secondary);flex-shrink:0;cursor:pointer}
+.dc-shell .mk-tarjeta-cuerpo{display:grid;gap:var(--s3);min-width:0}
+.dc-shell .mk-tarjeta.is-abierta{grid-column:1/-1;border-color:var(--border-control)}
+.dc-shell .mk-tarjeta.is-abierta:hover{transform:none}
+.dc-shell .mk-tarjeta.is-abierta > .mk-tarjeta-cuerpo{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+.dc-shell .mk-tarjetas-hijas{padding:var(--s3);border-radius:var(--radius-main);background:var(--mat-1);border:1px solid var(--border-subtle)}
+.dc-shell .mk-tarjeta-palabras{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.dc-shell .mk-tarjeta-palabras th{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted-40);
+  text-align:left;padding:6px 8px;border-bottom:1px solid var(--border-subtle)}
+.dc-shell .mk-tarjeta-palabras th:first-child{width:32px}
+.dc-shell .mk-tarjeta-palabras td{padding:7px 8px;border-bottom:1px solid var(--border-subtle);cursor:pointer}
+.dc-shell .mk-tarjeta-palabras tr:last-child td{border-bottom:0}
+.dc-shell .mk-tarjeta-palabras tbody tr:hover td{background:var(--mat-1)}
+.dc-shell .mk-tarjeta-palabras tr.is-on td{background:color-mix(in srgb,var(--brand-secondary) 9%,transparent)}
+.dc-shell .mk-tarjeta-palabras .mk-num{text-align:right}
+.dc-shell .mk-tarjeta-palabras input{accent-color:var(--brand-secondary);cursor:pointer}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .mk-fila-hija{animation:none}
+  .dc-shell .mk-arbol-abrir svg,.dc-shell .mk-tarjeta-chev{transition:none}
+}
