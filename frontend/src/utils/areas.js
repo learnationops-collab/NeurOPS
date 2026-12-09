@@ -34,7 +34,8 @@ const AREAS_POR_ROL = {
     closer: ['cierres'],
     setter: ['setting', 'agendamiento', 'inbox'],
     triage: ['triage', 'inbox'],
-    operator: ['operaciones', 'inbox'],
+    // Marketing (ADR-W453): el operador ve Marketing unificado en el Portal.
+    operator: ['operaciones', 'inbox', 'marketing'],
     director_marketing: ['marketing'],
     hiring: ['talent'],
 };
