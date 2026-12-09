@@ -9,8 +9,8 @@ import MetricaPorMetrica from '../todos/MetricaPorMetrica';
 import { SETTING, WORKSHOP, gruposDe } from '../todos/comparacion';
 
 /**
- * Marketing › Resultados (ADR-W449): cuánto se gasta y cuánto vuelve. Con todas las fuentes, Setting contra Workshop
- * (lo que era Todos › Resumen y Métrica por métrica) y el gasto en Meta por embudo; con una fuente, sus cifras.
+ * Marketing › Resultados (ADR-W449, W454): cuánto se gasta y cuánto vuelve. En Resumen, Setting contra Workshop
+ * (lo que era Todos › Resumen y Métrica por métrica) y el gasto en Meta por embudo; en un embudo, sus cifras.
  * Todo sale del tablero de anuncios que pide la cabecera (`tablero`), acotado al segmento elegido.
  */
 const Resultados = ({ fuente, rango, base, tablero, recargar, segmento, segmentos, ir }) => {

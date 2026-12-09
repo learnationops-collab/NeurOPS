@@ -3875,3 +3875,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el área Marketing del Portal (admin y dirección de marketing) abre `/marketing`, y la dirección de marketing entra ahí al iniciar sesión. Las pantallas de hoy no se tocan.
 - **Qué se pierde:** desde el Portal ya no se cae en Workshop; las pantallas viejas quedan por URL o por el dock de admin, porque `/marketing` tiene su propio dock sin ellas.
 - **Consecuencias:** sin migración. Las rutas viejas siguen hasta aprobar cada sección (W451).
+
+## ADR-W454 · Marketing unificado por embudo: Setting, Workshop y Otras con sus vistas adentro
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Marketing (`pages/admin/marketing/unificado/`). Reemplaza el orden por trabajo de W449/W451.
+- **Contexto:** la vista unificada tenía las secciones por trabajo (Resultados, Rendimiento, Leads) y el embudo como selector «Fuente» arriba. Santi pidió ordenarla por embudo: Resultados, Rendimiento y Leads de Setting dentro de Setting, lo mismo para Workshop, y evaluar más adelante Orgánico.
+- **Decisión:** el dock trae Resumen (Setting contra Workshop y el gasto por embudo), Setting, Workshop, Otras, Learnation Marketing y Ajustes. Dentro de un embudo, un selector elige Resultados, Rendimiento o Leads (Otras no tiene Rendimiento). La URL pasa a `s` (sección) y `v` (vista); los links de antes se traducen. Las vistas son los mismos componentes.
+- **Qué se pierde:** cambiar de embudo sin cambiar de vista (por ejemplo, de Rendimiento de Setting a Rendimiento de Workshop) ahora son dos clics: el embudo nuevo abre en Resultados. Leads con todas las fuentes juntas ya no está en el Resumen; sigue en Leads de Workshop u Otras (Segmentos muestra todas las fuentes).
+- **Consecuencias:** sin migración ni backend. Orgánico como embudo propio queda por evaluar.
