@@ -181,3 +181,23 @@ td.sep,th.sep{border-left:1px solid var(--subtle)}
 @media (max-width:760px){.dock-label{display:none}.dock-item{padding:0 16px}.dock-num{left:16px}}
 td.veredicto{white-space:normal;min-width:130px}
 :root[data-theme="light"] .tw,:root[data-theme="light"] .lect > div,:root[data-theme="light"] .ref-fila{background:var(--element)}
+/* Las dos calidades: matriz 2×2 con los diagnósticos, en vez del gráfico de burbujas */
+.cq{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px}
+.cq-eje-x,.cq-eje-y{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cq-eje-x{padding:0 4px 2px} .cq-eje-y{align-self:center;padding-right:4px}
+.cq-eje-x small,.cq-eje-y small{display:block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted40)}
+.cq-celda{display:grid;gap:10px;align-content:start;padding:16px 18px;border-radius:24px;min-height:170px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,transparent),color-mix(in srgb,var(--c) 4%,transparent) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.cq-cab{display:flex;align-items:baseline;gap:10px} .cq-cab > b{font-size:16px;font-weight:900;letter-spacing:-.01em;color:var(--c)}
+.cq-gasto{font-size:15px;font-weight:900;text-align:right} .cq-gasto small{display:block;font-size:10.5px;font-weight:600;color:var(--muted40)}
+.cq-acc{font-size:12.5px;font-weight:600;color:var(--muted)}
+.cq-kws{display:grid;gap:6px}
+.cq-kw{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;text-align:left;
+  background:var(--hundido);border:1px solid var(--subtle);transition:border-color .18s,transform .18s var(--spring)}
+.cq-kw:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);transform:translateX(2px)}
+.cq-kw b{font-size:13px;font-weight:900} .cq-n{font-size:11.5px;font-weight:600;color:var(--muted40)} .cq-g{font-size:12.5px;font-weight:800}
+.cq-vacia{font-size:12px;font-weight:600;color:var(--muted40);padding:6px 2px}
+.cq-pocos{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px}
+.cq-pocos .chip{cursor:pointer;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:700}
+@media (max-width:900px){.cq{grid-template-columns:1fr}.cq > span:empty{display:none}}
+:root[data-theme="light"] .cq-kw{background:var(--element)}

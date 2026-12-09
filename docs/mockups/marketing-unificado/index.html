@@ -183,14 +183,7 @@ function tablaSetting() {
     <div class="panel-cab"><div class="ley"><span><i class="dot" style="background:var(--success)"></i>Mejor que la referencia</span><span><i class="dot" style="background:var(--warning)"></i>Hasta 25 % peor</span><span><i class="dot" style="background:var(--error)"></i>Más de 25 % peor</span><span><i class="dot" style="background:var(--idle)"></i>Pocos datos o madurando</span><span>Clic en una fila: su detalle.</span></div>
       <span class="sp"></span>${viene('Setting › Palabras clave, Meta Ads y Analizar (las referencias, en Ajustes)')}</div></div>
     <div class="panel det-kw" id="det"></div>
-    <div class="dos"><div class="panel"><div class="panel-cab"><h2 class="t-h3">Las dos calidades de cada keyword <span class="nuevo">NUEVO</span></h2></div>
-      <span class="s">Cualificación en la conversación contra segmento de las agendas. El tamaño es el gasto; las líneas, la referencia.</span>
-      <svg id="cuad" viewBox="0 0 560 340" width="100%"></svg></div>
-      <div class="panel lect"><h2 class="t-h3">Cómo se lee</h2>
-        <div><b class="tono-ok">Arriba a la derecha: escalar</b>Trae gente buena y pasa la conversación.</div>
-        <div><b class="tono-warn">Arriba a la izquierda: problema de conversación</b>Buen perfil que se pierde con el setter o el guion: va a Ventas › Analizar.</div>
-        <div><b class="tono-warn">Abajo a la derecha: problema de filtro</b>Pasa la conversación pero agenda con perfil C/D: revisar el flujo o el creativo.</div>
-        <div><b class="tono-err">Abajo a la izquierda: público equivocado</b>Cortar o cambiar el creativo.</div></div></div>`;
+    <div class="panel" id="cuad"></div>`;
 }
 function tablaWorkshop() {
   const fila = (r, total) => {
@@ -242,19 +235,34 @@ function detalle(k) {
   $('#det').scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 window.cerrarDet = () => { $('#det').classList.remove('on'); document.querySelectorAll('tr.fila.sel').forEach((f) => f.classList.remove('sel')); };
+// Las dos calidades: cada keyword cae en uno de 4 diagnósticos según sus dos % contra la referencia.
+const ZONAS = [
+  { k:'conv', t:'Problema de conversación', a:'Buen perfil que se pierde con el setter o el guion. Mirarlo en Ventas › Analizar.', c:'--warning', ab:true, cu:false },
+  { k:'esc', t:'Escalar', a:'Trae gente buena y pasa la conversación. Subir presupuesto.', c:'--success', ab:true, cu:true },
+  { k:'pub', t:'Público equivocado', a:'No pasa la conversación ni trae buen perfil. Cortar o cambiar el creativo.', c:'--error', ab:false, cu:false },
+  { k:'fil', t:'Problema de filtro', a:'Pasa la conversación pero agenda C/D. Revisar las preguntas del flujo o el creativo.', c:'--warning', ab:false, cu:true },
+];
 function cuadrante() {
-  const W = 560, H = 340, P = 44, x = (v) => P + 20 + (Math.min(v, 100) / 100) * (W - P - 56), y = (v) => H - P - 20 - (Math.min(v, 100) / 100) * (H - P - 56);
-  let s = `<rect class="cq-fondo" x="${P}" y="16" width="${W-P-16}" height="${H-P-16}" rx="18"/>
-    <line class="cq-linea" x1="${x(ref('pcual'))}" y1="16" x2="${x(ref('pcual'))}" y2="${H-P}"/><line class="cq-linea" x1="${P}" y1="${y(ref('ab'))}" x2="${W-16}" y2="${y(ref('ab'))}"/>
-    <text class="cq-zona" x="${W-28}" y="36" text-anchor="end" style="fill:var(--success)">ESCALAR</text><text class="cq-zona" x="${P+12}" y="36" style="fill:var(--warning)">PROBLEMA DE CONVERSACIÓN</text>
-    <text class="cq-zona" x="${W-28}" y="${H-P-12}" text-anchor="end" style="fill:var(--warning)">PROBLEMA DE FILTRO</text><text class="cq-zona" x="${P+12}" y="${H-P-12}" style="fill:var(--error)">PÚBLICO EQUIVOCADO</text>
-    <text class="cq-eje" x="${W/2}" y="${H-12}" text-anchor="middle">% cualificado en la conversación →</text>
-    <text class="cq-eje" x="14" y="${H/2}" transform="rotate(-90 14 ${H/2})" text-anchor="middle">% de agendas A+B →</text>`;
-  KW.forEach((r) => { const m = met(r), ve = veredicto(r), rad = 6 + Math.sqrt(r.g) / 3.2;
-    const col = { escalar:'--success', mantener:'--info', revisar:'--warning', cortar:'--error', temprano:'--idle' }[ve.v];
-    s += `<g style="cursor:pointer" onclick="detalle('${r.k}')"><circle cx="${x(m.pcual)}" cy="${y(m.ab)}" r="${rad}" style="fill:var(${col});fill-opacity:.24;stroke:var(${col});stroke-width:1.5"/>
-      ${rad > 14 ? `<text class="cq-nom" x="${x(m.pcual)}" y="${y(m.ab) + rad + 14}" text-anchor="middle">${r.k}</text>` : `<text class="cq-nom" x="${x(m.pcual) + rad + 5}" y="${y(m.ab) + 4}">${r.k}</text>`}</g>`; });
-  $('#cuad').innerHTML = s;
+  const conDatos = KW.filter((r) => r.e >= MIN.e && r.a >= MIN.a), pocos = KW.filter((r) => !conDatos.includes(r));
+  const gTot = conDatos.reduce((t, r) => t + r.g, 0);
+  const kwChip = (r) => { const m = met(r);
+    return `<button class="cq-kw" onclick="detalle('${r.k}')"><b>${r.k}</b>
+      <span class="cq-n"><span class="${tono('pcual', m.pcual)}">${pct(m.pcual)}</span> cualif. · <span class="${tono('ab', m.ab)}">${pct(m.ab)}</span> A+B</span>
+      <span class="cq-g num">${plata(r.g)}</span></button>`; };
+  const celda = (z) => { const ks = conDatos.filter((r) => { const m = met(r); return (m.ab >= ref('ab')) === z.ab && (m.pcual >= ref('pcual')) === z.cu; }).sort((a, b) => b.g - a.g);
+    const g = ks.reduce((t, r) => t + r.g, 0);
+    return `<div class="cq-celda" style="--c:var(${z.c})"><div class="cq-cab"><b>${z.t}</b><span class="sp"></span>
+        <span class="cq-gasto num">${plata(g)}<small>${pct(gTot ? g * 100 / gTot : 0)} del gasto</small></span></div>
+      <span class="cq-acc">${z.a}</span>
+      <div class="cq-kws">${ks.length ? ks.map(kwChip).join('') : '<span class="cq-vacia">Ninguna keyword</span>'}</div></div>`; };
+  $('#cuad').innerHTML = `<div class="panel-cab"><h2 class="t-h3">Las dos calidades de cada keyword <span class="chip nuevo">Nuevo</span></h2><span class="sp"></span>
+      <span class="s">Referencias: ${pct(ref('pcual'))} cualificado · ${pct(ref('ab'))} A+B (en Ajustes)</span></div>
+    <div class="cq">
+      <span></span><span class="cq-eje-x">Se pierde en la conversación <small>menos de ${pct(ref('pcual'))} cualificado</small></span><span class="cq-eje-x">Pasa la conversación <small>${pct(ref('pcual'))} o más</small></span>
+      <span class="cq-eje-y">Perfil bueno <small>${pct(ref('ab'))} o más A+B</small></span>${celda(ZONAS[0])}${celda(ZONAS[1])}
+      <span class="cq-eje-y">Perfil flojo <small>menos de ${pct(ref('ab'))} A+B</small></span>${celda(ZONAS[2])}${celda(ZONAS[3])}
+    </div>
+    ${pocos.length ? `<div class="cq-pocos"><span class="t-rotulo">Todavía sin datos suficientes</span>${pocos.map((r) => `<button class="chip v-temprano" onclick="detalle('${r.k}')">${r.k} · ${r.e} entrantes · ${r.a} agendas</button>`).join('')}</div>` : ''}`;
 }
 
 // ---- Leads

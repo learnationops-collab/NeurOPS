@@ -712,3 +712,4 @@
 ### 09/12/2026 · Mockup Marketing unificado con el estilo de Thalamus e Inbox (ADR-W449)
 - El mockup ([docs/mockups/marketing-unificado](../mockups/marketing-unificado/index.html)) pasa al lenguaje de las secciones nuevas: Montserrat, cabecera de cristal con humo, seg en píldora, chips de color para fuente, segmento y veredicto, KPIs con humo y tablas sobre fondo hundido como la bandeja de Inbox.
 - El dock es el de Thalamus: cuatro secciones numeradas con el indicador que se desliza, y Ajustes como la tecla magenta de configuración. Tiene tema claro y oscuro, y la URL abre un lugar (`?s=rendimiento&f=setting&k=ROADMAP`).
+- Las dos calidades de cada keyword pasan de gráfico de burbujas a una matriz 2×2: cada cuadrante es un diagnóstico (escalar, problema de conversación, problema de filtro, público equivocado) con su acción, el gasto que concentra y sus keywords; las de pocos datos van aparte. Reemplaza también el panel «Cómo se lee».
