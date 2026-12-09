@@ -11,7 +11,9 @@ import { dataThemeDe, useApariencia } from '../context/AparienciaContext';
 const temaApp = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 
 function temaDeLaHoja(nodo) {
-    const hoja = nodo?.closest('.bg-surface');
+    // La ventana flotante (.vt, ADR-W169) pinta su propio fondo y texto: sin mirarla, una cuenta sin tema
+    // elegido tomaba el modo claro de la página y el texto salía oscuro sobre la ventana navy (Andrés, 09/12/2026).
+    const hoja = nodo?.closest('.vt, .bg-surface');
     const rgb = hoja && getComputedStyle(hoja).color.match(/\d+(\.\d+)?/g);
     if (!rgb || rgb.length < 3) return temaApp();
     const [r, g, b] = rgb.map(Number);

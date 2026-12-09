@@ -734,3 +734,6 @@
 
 ### 09/12/2026 · Marketing unificado en el Portal (ADR-W453)
 - La tarjeta Marketing del Portal y la entrada de la dirección de marketing abren `/marketing` en lugar de `/admin/workshops`.
+
+### 09/12/2026 · Configuración legible sin tema elegido
+- La ventana de Configuración toma el modo de la ventana flotante: en una cuenta sin tema elegido (Andrés) el texto salía oscuro sobre fondo oscuro y no se veían las secciones.
