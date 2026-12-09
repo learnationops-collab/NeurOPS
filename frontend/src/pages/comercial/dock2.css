@@ -153,8 +153,5 @@ html.dock-lateral.dock-lateral--abierta #root{padding-left:280px}
 .dc-shell .dock-tip--abajo{animation-name:dcTipIn}
 @media (prefers-reduced-motion:reduce){.dc-shell .dock-tip{animation:none}}
 
-/* Chats suelto en la isla izquierda (Marketing): el mismo botón de la navegación, con su fondo cuando está abierto
-   (en la isla no está el indicador que se desliza). */
-.dc-shell .dock-chats-suelto{transition:color .22s ease,background-color .22s ease,transform .26s var(--spring)}
-.dc-shell .dock-chats-suelto[aria-current="page"]{background:var(--mat-3);box-shadow:inset 0 1px 0 var(--sheen),0 2px 12px rgba(0,0,0,.28)}
-.dc-shell .dock-chats-suelto:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px}
+/* Chats suelto en la isla izquierda (Marketing): un ícono más, como las fijadas; con fondo mientras está abierto. */
+.dc-shell .dock-chats-suelto[aria-pressed="true"]{background:var(--mat-3);color:var(--text-on-surface)}

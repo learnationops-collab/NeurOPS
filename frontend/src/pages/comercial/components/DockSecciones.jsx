@@ -329,20 +329,16 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                     <div className="dock-isla dock-isla--izq">
                         {fijadas}
                         {chatsEnIsla && usuario && (
-                            <>
-                                <span className="dock-sep" />
-                                <button type="button" className="dock-item dock-chats-suelto"
-                                    aria-current={chats.abierto ? 'page' : undefined} aria-pressed={chats.abierto}
-                                    aria-label={['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
-                                    data-dock-tip={chats.abierto ? 'Volver a Marketing' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
-                                    onClick={() => (chats.abierto ? cerrarChats() : abrirChats())}>
-                                    <MessagesSquare size={20} />
-                                    <span className="dock-label">Chats</span>
-                                    {chats.sinLeer > 0 && (
-                                        <span className="dock-marca dock-marca--cuenta" aria-hidden="true">{chats.sinLeer > 99 ? '99+' : chats.sinLeer}</span>
-                                    )}
-                                </button>
-                            </>
+                            <button type="button" className="dock-fijada dock-chats-suelto"
+                                aria-pressed={chats.abierto}
+                                aria-label={['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
+                                data-dock-tip={chats.abierto ? 'Volver a Marketing' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
+                                onClick={() => (chats.abierto ? cerrarChats() : abrirChats())}>
+                                <MessagesSquare size={20} />
+                                {chats.sinLeer > 0 && (
+                                    <span className="dock-sesion-aviso" aria-hidden="true">{chats.sinLeer > 99 ? '99+' : chats.sinLeer}</span>
+                                )}
+                            </button>
                         )}
                     </div>
                     {centro}

@@ -703,3 +703,4 @@
 
 ### 09/12/2026 · Marketing: Chats en el dock
 - En Marketing, Chats aparece en la isla izquierda del dock (ícono, nombre y no leídos, como en Closers). Tocarlo abre el chat del equipo; tocarlo de nuevo vuelve a Marketing.
+- Chats en Marketing pasa a ser un ícono como los demás de la isla (sin nombre ni separador), con los no leídos en la insignia.
