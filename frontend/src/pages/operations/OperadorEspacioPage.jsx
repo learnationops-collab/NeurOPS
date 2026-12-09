@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ClipboardCheck, Database, LifeBuoy, Megaphone, Mic, Plug, Table2, Users } from 'lucide-react';
+import { ClipboardCheck, Database, LifeBuoy, Megaphone, Mic, Table2, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useGuias } from '../../guias/GuiasContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../../sesion/simulacion';
+import { abrirVentana } from '../../ventanas/ventanasStore';
 import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
 import { Isotipo, Segmented } from '../comercial/components/Shared';
@@ -15,7 +16,6 @@ import SeccionTecnica, { ETIQUETAS_TECNICAS } from './settings/SeccionTecnica';
 import DashboardComercial from '../comercial/DashboardComercial';
 import PanelesConservados from '../../components/ui/PanelesConservados';
 import FormsManagementPage from '../shared/FormsManagementPage';
-import PanelIntegraciones from './PanelIntegraciones';
 import PanelReuniones from './reuniones/PanelReuniones';
 import PanelMarketing from './marketing/PanelMarketing';
 
@@ -53,8 +53,7 @@ const SECCIONES = [
     // Los formularios de cualificación y la fusión de clientes (10/10/2026): eran del panel de
     // «Administración», que se retiró. El triage sigue con su propia pantalla (/triage/formularios).
     { id: 'formularios', label: 'Formularios', Icono: ClipboardCheck },
-    // Las cuentas externas de Work (las notas de Meet, 05/11/2026).
-    { id: 'integraciones', label: 'Integraciones', Icono: Plug },
+    // Integraciones (las cuentas externas de Work: las notas de Meet) es una herramienta de Operaciones desde ADR-W463.
     // Las notas de Meet sin agenda: reuniones grupales y sesiones con alumnos (ADR-W196).
     { id: 'reuniones', label: 'Reuniones', Icono: Mic },
 ];
@@ -96,6 +95,15 @@ const OperadorEspacioPage = () => {
         siguiente.set('t', tablaVieja);
         setParams(siguiente, { replace: true });
     }, [tablaVieja, params, setParams]);
+
+    // El link viejo a la sección Integraciones abre su herramienta (ADR-W463).
+    useEffect(() => {
+        if (params.get('step') !== 'integraciones') return;
+        abrirVentana('integraciones');
+        const siguiente = new URLSearchParams(params);
+        siguiente.delete('step');
+        setParams(siguiente, { replace: true });
+    }, [params, setParams]);
 
     const secciones = seccionesDe(user);
     const seccionActual = secciones.find(s => s.id === (tablaVieja ? 'registros' : params.get('step'))) || secciones[0];
@@ -169,7 +177,6 @@ const OperadorEspacioPage = () => {
                         // Formularios está diseñado sobre fondo oscuro (venía del hub de admin, que lo
                         // aportaba): necesita su propia superficie.
                         formularios: () => <div className="operador-oscuro"><FormsManagementPage /></div>,
-                        integraciones: () => <PanelIntegraciones />,
                         reuniones: () => <PanelReuniones />,
                     }} />
                 {/* El mismo Revisar de la dirección, con su período y sus tablas; trae su propia isla `.dc-shell`. */}
@@ -178,7 +185,7 @@ const OperadorEspacioPage = () => {
                 {user?.marketing_app && <MarketingConservado visible={seccion === 'marketing'} />}
 
                 <div className="dc-shell dc-shell--embebido">
-                    <DockSecciones secciones={secciones} activa={seccion} chatsEnIsla={seccion === 'marketing'}
+                    <DockSecciones secciones={secciones} activa={seccion} chatsEnIsla={seccion === 'marketing'} area="operaciones"
                         onElegir={(id) => { if (id !== seccion) irA(id); }}
                         ariaLabel="Secciones del espacio del operador"
                         despues={(

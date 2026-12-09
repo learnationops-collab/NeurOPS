@@ -137,7 +137,7 @@ export default function BotonHerramientas({ usuario, grupos = [], onEditar = nul
     // El buscador filtra por nombre y por la línea de para qué sirve, sin importar tildes ni mayúsculas.
     const plano = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const q = plano(filtro.trim());
-    // Las herramientas de otras secciones (`soloBuscando`, ADR-W461) solo aparecen al buscar.
+    // Las herramientas de otras secciones (`soloBuscando`, ADR-W462) solo aparecen al buscar.
     const conAlgo = grupos
         .filter((g) => q || !g.soloBuscando)
         .map((g) => ({ ...g, opciones: q ? g.opciones.filter((op) => plano(`${op.label} ${op.desc ?? op.titulo ?? ''}`).includes(q)) : g.opciones }))

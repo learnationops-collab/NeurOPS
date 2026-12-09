@@ -85,7 +85,7 @@ const hace = (iso) => {
     return f.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
-// Lo que se muestra (ADR-W461): 'estado' (conexión, actualizar y sincronizar), 'cobertura' (las cuatro cifras) y
+// Lo que se muestra (ADR-W462): 'estado' (conexión, actualizar y sincronizar), 'cobertura' (las cuatro cifras) y
 // 'tabla'. Las herramientas de Marketing usan una parte cada una; la pantalla vieja, todas.
 const PARTES = ['estado', 'cobertura', 'tabla'];
 

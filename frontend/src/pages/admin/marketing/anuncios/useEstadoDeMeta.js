@@ -22,7 +22,7 @@ const CADA_MIN = 5;
 
 const esVieja = (iso) => !iso || Date.now() - new Date(`${iso}Z`).getTime() > VIEJA_MIN * 60000;
 
-// `auto: false` (las ventanas de Herramientas, ADR-W461): solo el botón; las corridas solas son de la página.
+// `auto: false` (las ventanas de Herramientas, ADR-W462): solo el botón; las corridas solas son de la página.
 export const useEstadoDeMeta = ({ meta, onActualizado, auto = true }) => {
     const activo = !!meta?.conectado && !meta?.muestra;
     const [actualizando, setActualizando] = useState(false);

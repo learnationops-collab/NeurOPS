@@ -38,7 +38,7 @@
   .dc-shell .herr-cerrar{margin-left:auto}
   .dc-shell .herr-pie small{display:none}
 }
-/* «De <sección>» (ADR-W461): las herramientas de la sección en la que se está, primero, a todo el ancho y marcadas. */
+/* «De <sección>» (ADR-W462): las herramientas de la sección en la que se está, primero, a todo el ancho y marcadas. */
 .dc-shell .herr-grupo--propia{column-span:all;margin-bottom:14px;padding:4px 6px 8px;border-radius:18px;
   border:1px solid var(--brand-secondary-border);background:var(--brand-secondary-surface)}
 .dc-shell .herr-grupo--propia .menu-grupo{color:var(--brand-secondary)}

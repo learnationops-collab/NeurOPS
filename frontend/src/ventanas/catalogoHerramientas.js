@@ -12,6 +12,7 @@ const CATALOGO = {
     'tool:meta-conexion': { grupo: 'Esta pantalla', desc: 'Si Meta está al día, actualizarlo y traer días anteriores.', color: 'azul' },
     'tool:etiquetar-anuncios': { grupo: 'Esta pantalla', desc: 'La palabra clave, el embudo y el programa de cada anuncio.', color: 'ambar' },
     'tool:utm': { grupo: 'Esta pantalla', desc: 'El link con sus UTMs para un anuncio o una publicación.', color: 'verde' },
+    'tool:integraciones': { grupo: 'Esta pantalla', desc: 'Los Drives de las notas de Meet y sus categorías.', color: 'azul' },
     'tool:broadcast-wa': { grupo: 'Crear', desc: 'Una plantilla de WhatsApp a una lista de números, con el historial de lo mandado.', color: 'verde' },
     'tool:buscar': { grupo: 'Buscar', desc: 'Cualquier lead y su ficha · Ctrl+K', color: 'rosa' },
     guias: { grupo: 'Asistente', desc: 'Cómo se usa cada pantalla, narrado sobre la pantalla real.', color: 'verde' },
@@ -47,8 +48,8 @@ export function conFicha(op) {
     return { ...base, ...op, desc: op.titulo || base.desc };
 }
 
-// Las secciones que tienen herramientas propias (ADR-W461): `seccion` de herramientas.js → su nombre.
-export const AREAS = { marketing: 'Marketing' };
+// Las secciones que tienen herramientas propias (ADR-W462): `seccion` de herramientas.js → su nombre.
+export const AREAS = { marketing: 'Marketing', operaciones: 'Operaciones' };
 
 /**
  * [{ titulo, opciones, soloBuscando? }] en el orden de GRUPOS, sin los vacíos. `area`: la sección en la que se está.

@@ -1,4 +1,4 @@
-// Integraciones del espacio de Operaciones: las conexiones de Work con cuentas externas que no son de
+// Herramientas › Integraciones (ADR-W463; antes una sección de Operaciones): las conexiones de Work con cuentas externas que no son de
 // una persona (hoy, los Drives de donde salen las notas de Meet, y las categorías de esas notas). Usa las tarjetas de la Configuración
 // (agendas_v2/secciones/conf), que viven bajo `.thalamus`.
 

@@ -1,4 +1,4 @@
-// Abrir las herramientas de Marketing (ADR-W461) con el período de la pantalla y, en Etiquetar, un filtro:
+// Abrir las herramientas de Marketing (ADR-W462) con el período de la pantalla y, en Etiquetar, un filtro:
 // null, 'sinClave' o 'clave:<palabra>'. Siempre se pasan todos los datos: la ventana ya abierta los cambia.
 import { abrirVentana } from '../../ventanasStore';
 

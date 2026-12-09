@@ -3,7 +3,7 @@ import { CircleDot, LayoutDashboard, MessageCircle, Presentation, Sparkles } fro
 // Marketing unificado por embudo (ADR-W454, reemplaza el orden por trabajo de W449): el dock trae los embudos y,
 // dentro de cada uno, las vistas. `fuente`: la fuente que el embudo le pasa a las vistas de hoy; `vistas`: las que
 // tiene. Resultados es solo el Resumen: en un embudo, sus cifras van arriba de Rendimiento (ADR-W455). Ajustes se fue:
-// ahora son herramientas de la sección (ADR-W461); un link viejo a `s=ajustes` cae en el Resumen.
+// ahora son herramientas de la sección (ADR-W462); un link viejo a `s=ajustes` cae en el Resumen.
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
     { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },

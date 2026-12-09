@@ -1,7 +1,7 @@
 // Las herramientas que se abren como ventana, por rol: el catálogo, como `config/staff_tools.php` de la
 // Academia y `DockTools` de Leadership. Cada una aparece en el menú de sesión (y se puede fijar en el dock)
 // y se abre encima de cualquier pantalla. Sumar una es agregar un item acá y su componente en ./herramientas/.
-// `seccion` (ADR-W461): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
+// `seccion` (ADR-W462): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
 // lista pero el buscador la encuentra, y se abre igual encima de cualquier pantalla.
 import { lazy } from 'react';
 import { CalendarClock, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
@@ -90,7 +90,7 @@ export const HERRAMIENTAS = [
         ancho: 480,
         Componente: lazy(() => import('./herramientas/PedidoDevsVentana.jsx')),
     },
-    // Marketing › Ajustes pasó a ser estas tres herramientas (ADR-W461): la sección se fue del dock.
+    // Marketing › Ajustes pasó a ser estas tres herramientas (ADR-W462): la sección se fue del dock.
     {
         key: 'meta-conexion',
         label: 'Conexión con Meta',
@@ -122,6 +122,17 @@ export const HERRAMIENTAS = [
         roles: ['admin', 'operator', 'director_marketing'],
         ancho: 900,
         Componente: lazy(() => import('./herramientas/marketing/UtmVentana.jsx')),
+    },
+    // Operaciones › Integraciones también pasó a ser una herramienta de su sección (ADR-W463).
+    {
+        key: 'integraciones',
+        label: 'Integraciones',
+        hint: 'Los Drives de donde salen las notas de Meet y sus categorías',
+        seccion: 'operaciones',
+        Icono: Plug,
+        roles: ['operator', 'admin'],
+        ancho: 880,
+        Componente: lazy(() => import('../pages/operations/PanelIntegraciones.jsx')),
     },
     // Configuración también es una ventana (ADR-W169), para todos los roles (`roles: null`), pero no va en el
     // menú de Herramientas: se abre desde el avatar y la tarjeta de sesión. `Acciones` va en su cabecera.

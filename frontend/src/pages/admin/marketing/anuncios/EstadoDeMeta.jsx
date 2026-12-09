@@ -35,7 +35,7 @@ const EstadoDeMeta = ({ meta, estadoMeta }) => {
     return (
         <span className={`mk-estado-meta t-cap${estadoMeta.fallo ? ' mk-estado-meta--falla' : ' mut40'}`} role="status"
             title={estadoMeta.fallo || 'Qué campañas están activas o pausadas, traído de Meta. Se refresca solo cada pocos minutos.'}>
-            {/* El texto abre Herramientas › Conexión con Meta (ADR-W461): ahí se sincronizan los días anteriores. */}
+            {/* El texto abre Herramientas › Conexión con Meta (ADR-W462): ahí se sincronizan los días anteriores. */}
             <button type="button" className="mk-enlace mk-enlace--suave trunc" onClick={() => abrirConexionMeta()} title="Abrir Conexión con Meta">{texto}</button>
             <button type="button" className="ibtn ibtn--sm" disabled={estadoMeta.actualizando}
                 title="Traer ahora el estado de las campañas desde Meta" aria-label="Actualizar el estado desde Meta"

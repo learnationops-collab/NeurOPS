@@ -7,7 +7,7 @@ import '../../../pages/admin/marketing/anuncios/anuncios.css';
 import './marketingVentana.css';
 
 /**
- * Lo común a las herramientas de Marketing en ventana (ADR-W461): el `.dc-shell` donde viven los estilos de
+ * Lo común a las herramientas de Marketing en ventana (ADR-W462): el `.dc-shell` donde viven los estilos de
  * Marketing, el período (el de la pantalla que la abrió o, desde Herramientas, este mes) y el tablero de ese
  * período, que da los leads de cada palabra clave, la moneda y las cuentas de Meta.
  */

@@ -191,7 +191,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
     const sub = (f, meta) => (f.clave === null ? 'Webhooks que llegaron sin palabra clave'
         : meta || (datos.meta?.conectado ? 'Sin anuncio en Meta (orgánico o sin asociar)' : null));
     const periodo = { desde: datos.desde, hasta: datos.hasta };
-    // «Ver sus anuncios en Meta» (ADR-W461): Etiquetar anuncios, con solo los de esa palabra clave.
+    // «Ver sus anuncios en Meta» (ADR-W462): Etiquetar anuncios, con solo los de esa palabra clave.
     const filaDeAnuncio = { onEditar: setEditando, onArchivar, onVerEnMeta: (f) => abrirEtiquetar(periodo, `clave:${f.clave}`),
         subtitulo: sub, piezas, moneda, refs: refs?.anuncio };
 

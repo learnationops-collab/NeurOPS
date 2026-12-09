@@ -4,7 +4,7 @@ import { useEstadoDeMeta } from '../../../pages/admin/marketing/anuncios/useEsta
 import CajaMarketing, { periodoDe, useTableroDe } from './CajaMarketing';
 import { avisarCambio } from './abrir';
 
-/** Herramientas › Conexión con Meta (ADR-W461, antes Marketing › Ajustes): si está al día, actualizar y traer días. */
+/** Herramientas › Conexión con Meta (ADR-W462, antes Marketing › Ajustes): si está al día, actualizar y traer días. */
 export default function ConexionMetaVentana({ item }) {
     const [version, setVersion] = useState(0);
     const periodo = periodoDe(item);

@@ -5,7 +5,7 @@ import CajaMarketing, { periodoDe, textoPeriodo, useTableroDe } from './CajaMark
 import { avisarCambio } from './abrir';
 
 /**
- * Herramientas › Etiquetar anuncios (ADR-W461, antes Marketing › Ajustes): la palabra clave, el embudo y el programa de
+ * Herramientas › Etiquetar anuncios (ADR-W462, antes Marketing › Ajustes): la palabra clave, el embudo y el programa de
  * cada anuncio de Meta, con la cobertura arriba. `item.filtro`: 'sinClave' o 'clave:<palabra>' (desde el aviso de
  * Rendimiento o el «⋯» de una palabra clave).
  */

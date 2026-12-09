@@ -3939,9 +3939,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** la medición por UTM de quién tocó «Sumarme» (el link es el grupo, no una landing) y poder fijar a mano otra fecha o link con esos dos nombres.
 - **Consecuencias:** sin migración. Cambiar el grupo o la fecha del taller en Workshop cambia los próximos seguimientos sin tocar el embudo.
 
-## ADR-W461 · Herramientas por sección: Ajustes de Marketing pasa a ser tres herramientas
+## ADR-W462 · Herramientas por sección: Ajustes de Marketing pasa a ser tres herramientas
 - **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Herramientas (`ventanas/herramientas.js`, `catalogoHerramientas.js`, `BotonHerramientas.jsx`, `DockSecciones.jsx`) y Marketing (`ventanas/herramientas/marketing/`, `unificado/`).
 - **Contexto:** Herramientas mostraba lo mismo en todas las pantallas, y lo que solo sirve en una sección terminaba siendo una sección del dock (Marketing › Ajustes: la conexión con Meta, el etiquetado de anuncios y el generador de UTMs) o un botón suelto. Santi aprobó el mockup `docs/mockups/herramientas-por-seccion/`.
 - **Decisión:** una herramienta puede ser de una sección (`seccion` en herramientas.js). El dock le dice a Herramientas en qué sección se está (`area`): las de esa sección van primero, en «De <sección>», a todo el ancho; las de otras no se listan pero el buscador las encuentra y dice de qué sección son. Se abren en cualquier pantalla y, fijadas, quedan en todas. Ajustes sale del dock de Marketing y pasa a ser Conexión con Meta, Etiquetar anuncios y Generar UTMs (admin, operador y dirección de marketing), que también se abren desde donde hacen falta (el estado de Meta, el gasto sin palabra clave, el «⋯» de una palabra clave).
 - **Qué se pierde:** la sección Ajustes y su link (`s=ajustes` cae en el Resumen); ver la conexión y la tabla de anuncios en la misma pantalla (ahora son dos ventanas). Las ventanas abiertas desde Herramientas usan este mes, no el período de la pantalla.
 - **Consecuencias:** sin migración. La pantalla vieja (`/admin/marketing`, pestaña Meta Ads) sigue igual. Para sumar herramientas de otra sección: `seccion` en la herramienta, su nombre en `AREAS` y `area` en el `DockSecciones` de esa pantalla.
+
+## ADR-W463 · Operaciones › Integraciones pasa a ser una herramienta (sigue ADR-W462)
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Herramientas y Operaciones (`ventanas/herramientas.js`, `pages/operations/OperadorEspacioPage.jsx`, `PanelIntegraciones.jsx`).
+- **Contexto:** con ADR-W462 una herramienta puede ser de una sección. Se revisaron los candidatos: los Ajustes de un embudo del Inbox editan el embudo que está abierto en el editor (es una acción sobre lo que se mira, no una herramienta), y el Broadcast del taller y Workshop los usa Dari desde su espacio de triage, donde no está la sección Workshop: atarlos a Workshop los escondería de su lista. Integraciones de Operaciones (los Drives de las notas de Meet y sus categorías) sí es un ajuste que se toca de vez en cuando.
+- **Decisión:** Integraciones sale del dock de Operaciones y es una herramienta de Operaciones (operador y admin): primero en Herramientas › «De Operaciones», en otras secciones por el buscador. El link viejo (`?step=integraciones`) abre la herramienta.
+- **Qué se pierde:** la sección Integraciones del dock.
+- **Consecuencias:** sin migración. Los Ajustes de embudos y los broadcasts del taller quedan donde estaban.

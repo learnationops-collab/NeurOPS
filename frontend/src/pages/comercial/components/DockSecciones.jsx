@@ -90,7 +90,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // Chats suelto en la isla izquierda (Marketing, 09/12/2026): ahí la isla del centro se esconde para dejar el dock del
     // artifact, y con ella se iba Chats. Abre y cierra (el chat tapa el dock del artifact, así que no hay otra sección).
     chatsEnIsla = false,
-    // La sección de la app en la que se está (ADR-W461, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
+    // La sección de la app en la que se está (ADR-W462, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
     area = null }) => {
     const auth = useAuth();
     const usuario = auth?.user;

@@ -39,7 +39,7 @@ const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Lea
  * Setting, sus controles. Se conserva al cambiar. Cada vista recibe la fuente del
  * embudo por props y muestra los componentes de las pantallas de hoy sin su cabecera. Todo vive en la URL (`s`, `v`,
  * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario. Lo que era Ajustes (Meta y UTMs) son herramientas
- * de la sección (ADR-W461): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
+ * de la sección (ADR-W462): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
  */
 const MarketingPage = () => {
     const reducir = useReducedMotion();

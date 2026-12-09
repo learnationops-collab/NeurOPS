@@ -784,10 +784,14 @@
 - A un lead sin nombre ya no le llega «, no estoy…»: el texto se acomoda cuando una variable queda vacía.
 - Ajustes del embudo explica que esas dos variables son automáticas.
 
-### 09/12/2026 · Herramientas por sección: Ajustes de Marketing pasa a Herramientas (ADR-W461)
+### 09/12/2026 · Herramientas por sección: Ajustes de Marketing pasa a Herramientas (ADR-W462)
 - Herramientas pone primero las herramientas de la sección en la que estás («De Marketing»); las de otras secciones se encuentran con el buscador, que dice de cuál son.
 - Marketing ya no tiene la sección Ajustes en el dock: ahora son tres herramientas en ventana, **Conexión con Meta**, **Etiquetar anuncios** y **Generar UTMs** ([marketing/](../../frontend/src/ventanas/herramientas/marketing/)).
 - Se abren también desde la tabla de Rendimiento: el estado de Meta abre Conexión, «Etiquetarlos» abre los anuncios con gasto y sin palabra clave, y el «⋯» de una palabra clave suma «Ver sus anuncios en Meta».
 
 ### 09/12/2026 · Guía del chat para ventas (contenido)
 - Nueva guía «El chat del equipo, para ventas» (setter, closer, triage y dirección comercial): Chats en Work, Para vos, los canales de Ventas y qué avisos llegan a cada uno, etiquetar con intención, tareas y qué suena. El chat es un iframe de la Academia: los pasos resaltan el chat entero, no sus partes.
+
+### 09/12/2026 · Operaciones › Integraciones pasa a Herramientas (ADR-W463)
+- Integraciones (los Drives de las notas de Meet y sus categorías) ya no es una sección del dock de Operaciones: está en Herramientas › «De Operaciones». El link viejo la abre.
+- La herramienta por sección de Marketing quedó como ADR-W462 (la W461 la tomó otro cambio el mismo día).
