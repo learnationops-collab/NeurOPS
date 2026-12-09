@@ -48,6 +48,8 @@ DELTAS_POR_CANAL = {'entrantes': 'pct', 'cualificacion': 'pts', 'apertura': 'pts
 
 # Las métricas rankeables, en el orden en que las muestra el selector del ranking. `suma`
 # distingue las que se totalizan para el equipo (cash, ventas) de las tasas, que no se suman.
+# `sobre`: el campo de la fila que es el denominador de una tasa; con él la tabla promedia a las
+# personas que se ven pesando a cada una por su volumen (ADR-W469).
 METRICAS = {
     # Mario, 08/12/2026 (ADR-W447): la comparativa es UNA tabla y cada quien elige qué columnas ver, así que
     # el catálogo creció. `grupo` arma las secciones del panel «Qué comparar», `corto` es el encabezado de la
@@ -59,7 +61,7 @@ METRICAS = {
          'desc': 'Todo lo cobrado en el período, neto de la comisión de la pasarela: ventas nuevas, cuotas y señas.'},
         {'key': 'revenue', 'label': 'Revenue', 'corto': 'Revenue', 'formato': 'money', 'suma': True, 'grupo': 'Dinero',
          'desc': 'El precio acordado de las ventas cerradas en el período, cobrado o no.'},
-        {'key': 'ticket', 'label': 'Ticket promedio', 'corto': 'Ticket', 'formato': 'money', 'suma': False,
+        {'key': 'ticket', 'sobre': 'ticket_n', 'label': 'Ticket promedio', 'corto': 'Ticket', 'formato': 'money', 'suma': False,
          'grupo': 'Dinero', 'base': True,
          'desc': 'Lo cobrado en las ventas nuevas (pago completo y split pay) dividido por '
                  'cuántas fueron. Las cuotas y las señas no entran.'},
@@ -78,24 +80,24 @@ METRICAS = {
          'desc': 'Personas de sus llamadas que compraron con pago completo o split pay.'},
         {'key': 'senas_cierre', 'label': 'Señas', 'corto': 'Señas', 'formato': 'num', 'suma': True,
          'grupo': 'Llamadas', 'desc': 'Personas de sus llamadas que dejaron una seña.'},
-        {'key': 'show_up', 'label': 'Show up', 'corto': 'Show up', 'formato': 'pct', 'suma': False,
+        {'key': 'show_up', 'sobre': 'base_llamadas', 'label': 'Show up', 'corto': 'Show up', 'formato': 'pct', 'suma': False,
          'grupo': 'Conversión', 'base': True, 'desc': 'De las llamadas con resultado, cuántas asistieron. 1ª y 2ª juntas.'},
-        {'key': 'show_up_1', 'label': 'Show up · 1ª llamada', 'corto': 'Show 1ª', 'formato': 'pct', 'suma': False,
+        {'key': 'show_up_1', 'sobre': 'base_1', 'label': 'Show up · 1ª llamada', 'corto': 'Show 1ª', 'formato': 'pct', 'suma': False,
          'grupo': 'Conversión', 'desc': 'Show up solo de las primeras llamadas.'},
-        {'key': 'show_up_2', 'label': 'Show up · 2ª llamada', 'corto': 'Show 2ª', 'formato': 'pct', 'suma': False,
+        {'key': 'show_up_2', 'sobre': 'base_2', 'label': 'Show up · 2ª llamada', 'corto': 'Show 2ª', 'formato': 'pct', 'suma': False,
          'grupo': 'Conversión', 'desc': 'Show up solo de las segundas llamadas.'},
-        {'key': 'presentacion_rate', 'label': 'Tasa de presentación', 'corto': 'Presentación', 'formato': 'pct',
+        {'key': 'presentacion_rate', 'sobre': 'asistieron', 'label': 'Tasa de presentación', 'corto': 'Presentación', 'formato': 'pct',
          'suma': False, 'grupo': 'Conversión', 'desc': 'De los que asistieron, a cuántos les presentó la oferta.'},
-        {'key': 'senas_conversion', 'label': 'Conversión de señas', 'corto': 'Señas → venta', 'formato': 'pct',
+        {'key': 'senas_conversion', 'sobre': 'senas_total', 'label': 'Conversión de señas', 'corto': 'Señas → venta', 'formato': 'pct',
          'suma': False, 'grupo': 'Conversión', 'desc': 'De las señas del período, cuántas terminaron en una venta.'},
         # La clave `close_rate` sigue siendo la de siempre —por llamada—: la usan las listas de destino.
-        {'key': 'close_rate', 'label': 'Close rate · por llamada', 'corto': 'CR llamada', 'formato': 'pct',
+        {'key': 'close_rate', 'sobre': 'asistieron', 'label': 'Close rate · por llamada', 'corto': 'CR llamada', 'formato': 'pct',
          'suma': False, 'grupo': 'Close rate', 'base': True,
          'desc': 'De los que asistieron, cuántos compraron con pago completo o split pay. Las señas no cuentan.'},
-        {'key': 'close_presentacion', 'label': 'Close rate · por presentación', 'corto': 'CR present.',
+        {'key': 'close_presentacion', 'sobre': 'presentaciones', 'label': 'Close rate · por presentación', 'corto': 'CR present.',
          'formato': 'pct', 'suma': False, 'grupo': 'Close rate',
          'desc': 'De las llamadas donde se presentó la oferta, cuántas terminaron en venta.'},
-        {'key': 'close_rate_senas', 'label': 'Close rate · con señas', 'corto': 'CR con señas', 'formato': 'pct',
+        {'key': 'close_rate_senas', 'sobre': 'asistieron', 'label': 'Close rate · con señas', 'corto': 'CR con señas', 'formato': 'pct',
          'suma': False, 'grupo': 'Close rate', 'desc': 'Por llamada, pero contando también las señas como cierre.'},
         # `diferida`: rastrea cada cobro hasta su llamada, así que no viaja con el resto. Se pide
         # aparte cuando alguien la prende (ver `reales_por_closer`).
@@ -103,9 +105,9 @@ METRICAS = {
          'suma': False, 'grupo': 'Close rate', 'diferida': True,
          'desc': 'Cierres por cobro del período, vengan de la llamada que vengan, sobre los que '
                  'asistieron más las llamadas de meses anteriores.'},
-        {'key': 'completo_pct', 'label': 'Pago completo', 'corto': 'Pago compl.', 'formato': 'pct', 'suma': False,
+        {'key': 'completo_pct', 'sobre': 'ventas', 'label': 'Pago completo', 'corto': 'Pago compl.', 'formato': 'pct', 'suma': False,
          'grupo': 'Mezcla de ventas', 'desc': 'Qué parte de sus ventas se cobró en un solo pago.'},
-        {'key': 'residency_pct', 'label': 'Residency', 'corto': 'Residency', 'formato': 'pct', 'suma': False,
+        {'key': 'residency_pct', 'sobre': 'ventas', 'label': 'Residency', 'corto': 'Residency', 'formato': 'pct', 'suma': False,
          'grupo': 'Mezcla de ventas',
          'desc': 'Qué parte de sus ventas fue Residency Roadmap, el programa de mayor ticket.'},
     ],
@@ -115,19 +117,19 @@ METRICAS = {
     ROL_SETTERS: [
         {'key': 'entrantes', 'label': 'Entrantes', 'grupo': 'Conversación', 'base': True, 'formato': 'num', 'suma': True,
          'desc': 'Mensajes nuevos que reportó en el período.'},
-        {'key': 'cualificacion', 'label': 'Cualificación', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
+        {'key': 'cualificacion', 'sobre': 'entrantes', 'label': 'Cualificación', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
          'desc': 'Cualificados sobre entrantes, del reporte.'},
-        {'key': 'apertura', 'label': 'Apertura', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
+        {'key': 'apertura', 'sobre': 'entrantes', 'label': 'Apertura', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
          'desc': 'Aperturas sobre entrantes, del reporte.'},
-        {'key': 'respuesta_aperturas', 'label': 'Respuesta a aperturas', 'corto': 'Resp. aperturas', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
+        {'key': 'respuesta_aperturas', 'sobre': 'ap_con_respuesta', 'label': 'Respuesta a aperturas', 'corto': 'Resp. aperturas', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
          'desc': 'De las aperturas que hizo, cuántas le respondieron, del reporte.'},
         {'key': 'agendas', 'label': 'Agendas', 'formato': 'num', 'suma': True, 'grupo': 'Agendas', 'base': True,
          'desc': 'Agendas que reportó en el período.'},
-        {'key': 'conversion', 'label': 'Conversión final', 'corto': 'Conv. final', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
+        {'key': 'conversion', 'sobre': 'entrantes', 'label': 'Conversión final', 'corto': 'Conv. final', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
          'desc': 'Agendas sobre entrantes, los dos del reporte.'},
-        {'key': 'bienvenidas_respuesta', 'label': 'Bienvenidas respondidas', 'corto': 'Bienvenidas', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
+        {'key': 'bienvenidas_respuesta', 'sobre': 'bienvenidas_hechas', 'label': 'Bienvenidas respondidas', 'corto': 'Bienvenidas', 'grupo': 'Conversación', 'base': True, 'formato': 'pct', 'suma': False,
          'desc': 'Bienvenidas respondidas sobre las hechas.'},
-        {'key': 'show_up', 'label': 'Show up', 'formato': 'pct', 'suma': False, 'grupo': 'Agendas', 'base': True,
+        {'key': 'show_up', 'sobre': 'base_show_up', 'label': 'Show up', 'formato': 'pct', 'suma': False, 'grupo': 'Agendas', 'base': True,
          'desc': 'De sus agendas generadas con resultado, cuántas asistieron.'},
         {'key': 'ventas_originadas', 'label': 'Ventas originadas', 'corto': 'Ventas', 'grupo': 'Agendas', 'base': True, 'formato': 'num', 'suma': True,
          'desc': 'Ventas salidas de las agendas que generó.'},
@@ -572,6 +574,7 @@ def bloque_closers(start, end, closer_id=None, closer_nombre=None, con_reales=Tr
         # Personas distintas con una venta nueva: el denominador del CAC (`marketing_formulas`).
         'clientes_nuevos': len({f['cliente'] for f in ventas if f['es_venta']}),
         'ticket': tot_v['ticket'],
+        'ticket_n': tot_v['ticket_n'],
         'ticket_neto': tot_v['ticket_neto'],
         'comision': round(tot_v['cash_neto'] * CLOSER_RATE, 2),
         'cash_por_dia': dias,
@@ -1012,7 +1015,9 @@ def _fila_comparativa(rol, bloque):
                     'bienvenidas_respuesta',
                     'show_up', 'ventas_originadas', 'generadas', 'realizadas')},
                 'bienvenidas_hechas': bloque['bienvenidas']['hechas'],
-                'bienvenidas_respondidas': bloque['bienvenidas']['respondidas']}
+                'bienvenidas_respondidas': bloque['bienvenidas']['respondidas'],
+                # Los denominadores de sus tasas: el peso de cada persona en el promedio del pie (`sobre`).
+                'ap_con_respuesta': bloque.get('ap_con_respuesta'), 'base_show_up': bloque.get('base_show_up')}
     senas = bloque['senas']
     completo = next((p for p in bloque['payment_types'] if p['key'] == 'completo'), None)
     residency = next((p for p in bloque['programas'] if p['programa'] == 'Residency Roadmap'), None)
@@ -1033,6 +1038,9 @@ def _fila_comparativa(rol, bloque):
         'cash_cuotas': cuotas['cash'] if cuotas else 0.0,
         'show_up_1': bloque['show_up_1'], 'show_up_2': bloque['show_up_2'],
         'presentacion_rate': bloque['presentacion_rate'],
+        # Los denominadores de sus tasas: el peso de cada persona en el promedio del pie (`sobre`, ADR-W469).
+        'ticket_n': bloque.get('ticket_n'), 'base_llamadas': bloque.get('base_llamadas'),
+        'base_1': bloque.get('base_1'), 'base_2': bloque.get('base_2'), 'senas_total': senas['total'],
     }
 
 
@@ -1081,9 +1089,8 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
         # `fuera`: quien mira y no suma a la fila Equipo (ADR-W445); la tabla lo marca.
         filas.append({'id': m['id'], 'nombre': m['nombre'], 'fuera': bool(m.get('fuera')), **datos, 'deltas': deltas})
 
-    # La fila "Equipo" NO es la suma de las filas de arriba: las tasas se recalculan sobre el
-    # total del equipo. Promediar los porcentajes de gente con volúmenes muy distintos da un
-    # número que no le corresponde a nadie.
+    # El bloque del equipo entero. La tabla ya no lo muestra en su pie (ADR-W469: el pie suma y promedia
+    # las filas que se ven); lo siguen usando los embudos de los setters y el close rate real.
     bloque_equipo = bloque(start, end, **kwargs(None), **({} if de_setters else {'sin_excluidos': True}))
     equipo = _fila_comparativa(rol, bloque_equipo)
 

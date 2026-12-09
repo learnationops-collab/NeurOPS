@@ -818,3 +818,6 @@
 
 ### 09/12/2026 · Dashboard: botón para tapar los datos (ADR-W468)
 - En la barra de Analizar (Dashboard, Comparativas, Variabilidad) hay un ojo que desenfoca todas las cifras para mostrar la pantalla sin mostrar los números; queda encendido y se recuerda por persona ([DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx), [taparDatos.js](../../frontend/src/pages/comercial/components/taparDatos.js)).
+
+### 09/12/2026 · Comparativas: el pie suma y promedia lo que se ve (ADR-W469)
+- La fila «Equipo» suma el cash, las agendas y los cierres de las personas a la vista (incluido quien mira) y promedia el ticket y las tasas pesando por volumen; cada columna dice «total» o «promedio» ([TablaComparativa.jsx](../../frontend/src/pages/comercial/components/comparativas/TablaComparativa.jsx), [comercial_analitica.py](../../app/services/comercial_analitica.py)).

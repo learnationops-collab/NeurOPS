@@ -331,12 +331,15 @@ class ComercialVentasMixin:
         # cuotas viejas cobradas mostraba un ticket de $1.200. Los pagos del mismo cliente en el
         # mismo mes cuentan como una sola venta, con su primera cuota si llega antes del mes
         # (`ticket_service`).
+        ticket = ticket_de([pago_de_fila(f) for f in filas])
         return {
             'filas': len(filas),
             'ventas': len(ventas),
             'cash': round(cash, 2),
             'cash_neto': round(sum(f['monto_neto'] for f in filas), 2),
-            'ticket': ticket_de([pago_de_fila(f) for f in filas])[2],
+            'ticket': ticket[2],
+            # Cuántas ventas promedia el ticket: el peso de cada persona en el promedio del equipo (ADR-W469).
+            'ticket_n': ticket[1],
             # El mismo ticket con los montos netos de la comisión de la pasarela (04/11/2026: se ven los dos).
             'ticket_neto': ticket_y_cuotas([pago_de_fila(f, neto=True) for f in filas], monto_de=cash_neto)[0][2],
         }

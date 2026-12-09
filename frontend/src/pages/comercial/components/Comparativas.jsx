@@ -134,7 +134,7 @@ const Comparativas = ({ datos: datosBase, filtros, irAPersona, fallo = false, on
             {filas.length === 0 ? (
                 <p className="t-cap mut ctab-aviso">Nadie entra. Elegí personas en la píldora de arriba.</p>
             ) : (
-                <TablaComparativa columnas={columnas} filas={filas} equipo={datos.equipo} rol={datos.rol} yo={datos.yo}
+                <TablaComparativa columnas={columnas} filas={filas} rol={datos.rol} yo={datos.yo}
                     activa={activa.key} metas={config.metas} anchos={config.anchos} onOrdenar={setOrden}
                     onAncho={cambiarAncho} irAPersona={irAPersona}
                     onReordenar={(metricas) => {

@@ -48,7 +48,7 @@ function useDeslizar(ids) {
     return (id) => (el) => { if (el) nodos.current.set(id, el); else nodos.current.delete(id); };
 }
 
-export default function TablaComparativa({ columnas, filas, equipo, rol, yo, activa, metas, anchos, onOrdenar, onAncho, onReordenar, irAPersona }) {
+export default function TablaComparativa({ columnas, filas, rol, yo, activa, metas, anchos, onOrdenar, onAncho, onReordenar, irAPersona }) {
     const montado = useMontado();
     const envoltura = useRef(null);
     const espera = useRef(null);
@@ -99,7 +99,24 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
         '--ctab-quien': `${anchoDe(KEY_QUIEN, ANCHO_QUIEN)}px`,
         '--ctab-metricas': `${columnas.reduce((a, c) => a + anchoDe(c.key, ANCHO_METRICA), 0)}px`,
     };
-    const sinEquipo = filas.filter(f => f.fuera).map(f => f.nombre);
+    // El pie resume LO QUE SE VE (Mario, 09/12/2026, ADR-W469): lo que se suma, sumado; las tasas y el ticket,
+    // promediados pesando a cada persona por su volumen (`sobre`: el denominador de la tasa). Sin ese
+    // dato, el promedio simple de quienes tienen valor.
+    const pie = useMemo(() => {
+        const salida = {};
+        columnas.forEach(c => {
+            const con = filas.filter(f => hay(f[c.key]));
+            const suma = con.reduce((a, f) => a + f[c.key], 0);
+            if (!con.length) salida[c.key] = null;
+            else if (c.suma) salida[c.key] = suma;
+            else {
+                const pesos = con.map(f => (c.sobre ? Number(f[c.sobre]) || 0 : 0));
+                const peso = pesos.reduce((a, b) => a + b, 0);
+                salida[c.key] = peso > 0 ? con.reduce((a, f, i) => a + f[c.key] * pesos[i], 0) / peso : suma / con.length;
+            }
+        });
+        return salida;
+    }, [columnas, filas]);
     const entra = (key) => `${nuevas.includes(key) ? ' ctab-nueva' : ''}${mover.clase(key)}`;
 
     return (
@@ -190,7 +207,6 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
                                 <div className="ctab-quien__in">
                                     <span className="ctab-nombre ctab-nombre--equipo">
                                         <span className="ctab-nombre__txt">Equipo</span>
-                                        {sinEquipo.length > 0 && <small>sin {sinEquipo.map(n => n.split(' ')[0]).join(', ')}</small>}
                                     </span>
                                 </div>
                             </th>
@@ -198,8 +214,8 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
                             {columnas.map(c => (
                                 <td key={c.key} className={`${c.key === activa ? 'ctab-on' : ''}${entra(c.key)}`}>
                                     <span className="ctab-celda">
-                                        <span className="ctab-cifra">{hay(equipo[c.key]) ? fmt.porFormato(equipo[c.key], c.formato) : '—'}</span>
-                                        {c.suma && <small>total</small>}
+                                        <span className="ctab-cifra">{hay(pie[c.key]) ? fmt.porFormato(pie[c.key], c.formato) : '—'}</span>
+                                        {hay(pie[c.key]) && <small>{c.suma ? 'total' : 'promedio'}</small>}
                                     </span>
                                 </td>
                             ))}

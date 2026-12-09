@@ -197,6 +197,7 @@ def despues_de(generadas):
         'no_show_pct': tot['no_show_pct'],
         'asistieron': tot['asistieron'],
         'show_up': tot['show_up'],
+        'base_show_up': tot['base_show_up'],
         'ventas_originadas': tot['ventas'],
         'cierre': tot['close_rate'],
         'senas': tot['senas'],
