@@ -738,3 +738,4 @@
 ### 09/12/2026 · Configuración legible sin tema elegido
 - La ventana de Configuración toma el modo de la ventana flotante: en una cuenta sin tema elegido (Andrés) el texto salía oscuro sobre fondo oscuro y no se veían las secciones.
 - El operador también tiene el área Marketing en el Portal (antes solo admin y dirección de marketing), y accede a Segmentos (`programas_segmentos`), que la vista usa en Leads y en el filtro de segmento.
+- El operador accede a Entrantes (`access_policy`: listado, log, corrección y calificación) y a `/api/public/ads`: Leads › Setting le daba «No se pudieron cargar los entrantes».

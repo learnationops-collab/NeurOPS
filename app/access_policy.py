@@ -61,16 +61,17 @@ POLITICA = {
     ('GET', '/api/conversational/stats/conversational'): _p(COMERCIAL, MARKETING, SETTER),
 
     # --- Entrantes: monitor de leads entrantes, correccion a mano y calificacion (marketing) -----------
+    # Operador: Marketing unificado en el Portal (ADR-W453).
     # Eran /api/manychat-webhook/* hasta el 26/10/2026.
-    ('PUT', '/api/marketing/entrantes/respuesta/<int:answer_id>'): _p(COMERCIAL, MARKETING, SETTER),
-    ('GET', '/api/marketing/entrantes/log'): _p(COMERCIAL, MARKETING, SETTER),
-    ('GET', '/api/marketing/entrantes'): _p(COMERCIAL, MARKETING, SETTER),
-    ('PUT', '/api/marketing/entrantes/lead/<int:lead_id>/calificacion'): _p(COMERCIAL, MARKETING),
+    ('PUT', '/api/marketing/entrantes/respuesta/<int:answer_id>'): _p(COMERCIAL, MARKETING, SETTER, OPERATOR),
+    ('GET', '/api/marketing/entrantes/log'): _p(COMERCIAL, MARKETING, SETTER, OPERATOR),
+    ('GET', '/api/marketing/entrantes'): _p(COMERCIAL, MARKETING, SETTER, OPERATOR),
+    ('PUT', '/api/marketing/entrantes/lead/<int:lead_id>/calificacion'): _p(COMERCIAL, MARKETING, OPERATOR),
 
     # --- Marketing: la lista de anuncios y la atribucion manual de la bandeja «Sin anuncio» -------------
     # La configuracion vieja (alta y borrado de campanas, conjuntos y anuncios, gasto por periodo y el
     # tablero por anuncio de manychat-webhook) se borro el 15/10/2026: la reemplazo /api/marketing/anuncios.
-    ('GET', '/api/public/ads'): _p(MARKETING, CLOSER, SETTER),
+    ('GET', '/api/public/ads'): _p(MARKETING, CLOSER, SETTER, OPERATOR),
     ('POST', '/api/public/marketing/manual-attribution'): _p(CLOSER, SETTER),
     ('POST', '/api/public/marketing/manual-attribution-agenda'): _p(CLOSER, SETTER),
     ('GET', '/api/public/marketing/unattributed-leads'): _p(CLOSER, SETTER),
