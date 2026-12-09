@@ -15,14 +15,15 @@ function Variables({ filas, onCambiar }) {
             <h3>Variables de los seguimientos</h3>
             {filas.map(([k, v], i) => (
                 <div key={i} className="em-aj-var">
-                    <Input value={k} onChange={(e) => set(filas.map((f, j) => (j === i ? [e.target.value, f[1]] : f)))} placeholder="workshop_fecha" aria-label="Nombre de la variable" />
-                    <Input value={v} onChange={(e) => set(filas.map((f, j) => (j === i ? [f[0], e.target.value] : f)))} placeholder="jueves 27/11, 20:00" aria-label="Valor" />
+                    <Input value={k} onChange={(e) => set(filas.map((f, j) => (j === i ? [e.target.value, f[1]] : f)))} placeholder="nombre_variable" aria-label="Nombre de la variable" />
+                    <Input value={v} onChange={(e) => set(filas.map((f, j) => (j === i ? [f[0], e.target.value] : f)))} placeholder="Valor" aria-label="Valor" />
                     <IconButton size="xs" label="Quitar la variable" icon={<Trash2 size={13} />} onClick={() => set(filas.filter((_, j) => j !== i))} />
                 </div>
             ))}
             <LinkButton onClick={() => set([...filas, ['', '']])}>Agregar variable</LinkButton>
-            <p className="t-cap mut">En el texto o el link de un seguimiento automático, <b>{'{workshop_link}'}</b> se reemplaza por su valor.
-                Cambiar la fecha o el link del próximo workshop es cambiarlo acá, sin tocar los mensajes.</p>
+            <p className="t-cap mut">En el texto o el link de un seguimiento automático, <b>{'{variable}'}</b> se reemplaza por su valor.
+                <b>{'{workshop_fecha}'}</b> y <b>{'{workshop_link}'}</b> salen solas del próximo taller de Workshop › Próximos talleres
+                (su fecha y su grupo de WhatsApp): lo que se cargue acá con esos nombres no se usa mientras haya un taller por delante.</p>
         </div>
     );
 }

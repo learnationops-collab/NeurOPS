@@ -171,6 +171,27 @@ def proximos_publicos(ahora=None, utm=None):
     return salida
 
 
+DIAS = ('lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo')
+
+
+def variables_del_proximo(ahora=None):
+    """{workshop_fecha: 'sábado 12/12', workshop_link: grupo de WhatsApp} del próximo taller que no empezó.
+
+    Lo usan los seguimientos automáticos del Inbox: cambian solos al pasar el taller. Sin taller por delante, {}.
+    """
+    ahora = ahora or datetime.utcnow()
+    for fila in proximos_publicos(ahora):
+        inicio = datetime.fromisoformat(fila['inicio'][:-1])
+        if inicio <= ahora:
+            continue
+        dia = dia_local(inicio, zona(None))
+        salida = {'workshop_fecha': f'{DIAS[dia.weekday()]} {dia.day:02d}/{dia.month:02d}'}
+        if fila.get('whatsapp'):
+            salida['workshop_link'] = fila['whatsapp']
+        return salida
+    return {}
+
+
 def dia_local(inicio_utc, tz):
     """El día del taller en la zona de quien lo carga (es la `date` del WorkshopEvent)."""
     return pytz.UTC.localize(inicio_utc).astimezone(tz).date()

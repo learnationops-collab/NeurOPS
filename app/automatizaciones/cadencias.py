@@ -40,8 +40,11 @@ def clave(embudo, fase, paso):
 
 
 def variables_de(contacto, embudo):
+    """Las del embudo, pisadas por las del próximo taller (fecha y grupo salen solos de Próximos talleres)."""
+    from app.services.workshop_agenda_service import variables_del_proximo
     nombre = (contacto.nombre or '').strip().split(' ')[0]
-    return {**(embudo.variables or {}), 'nombre': nombre, 'usuario': contacto.username or ''}
+    return {**(embudo.variables or {}), **variables_del_proximo(),
+            'nombre': nombre, 'usuario': contacto.username or ''}
 
 
 def completar(texto, variables):
@@ -49,9 +52,16 @@ def completar(texto, variables):
     return _VARIABLE.sub(lambda m: str(variables.get(m.group(1), '') or ''), texto or '').strip()
 
 
+def prolijo(texto):
+    """Lo que deja una variable vacía: «, no estoy…» → «No estoy…», «Hola !» → «Hola!»."""
+    texto = re.sub(r'[ \t]+([,;:.!?])', r'\1', texto)
+    texto = re.sub(r'^[\s,;:.]+', '', texto)
+    return texto[:1].upper() + texto[1:]
+
+
 def cuerpo(paso, variables):
     """El mensaje para la API de Instagram, o ValueError con el motivo."""
-    texto = completar(paso.get('x'), variables)
+    texto = prolijo(completar(paso.get('x'), variables))
     if not texto:
         raise ValueError('El texto quedó vacío')
     if not paso.get('boton'):
