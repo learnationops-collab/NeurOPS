@@ -697,3 +697,6 @@
 
 ### 09/12/2026 · Marketing: la página de Work queda igual al artifact
 - Pagos trae la tarifa de cada editor en la misma tarjeta, como en el artifact publicado.
+
+### 09/12/2026 · Marketing: sin «No se pudo traer lo de Work» dentro de Work
+- El bloque que trae los datos de Work al artifact también corría en la copia de Work, pedía `work_datos.json` y recibía HTML. Ahora el puente marca `window.__LM_EN_WORK` y ese bloque se salta en Work ([puente.js](../../app/marketing_app/puente.js), [pagina.html](../../app/marketing_app/pagina.html)). Publicado también en el artifact.
