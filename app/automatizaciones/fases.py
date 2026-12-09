@@ -121,10 +121,12 @@ def efectiva(contacto, avance):
 
 
 def canal(contacto, asignado):
-    """El marcado o, sin marcar: entró por una campaña → Anuncios; si no, Inbound."""
+    """El marcado o, sin marcar: entró por una campaña paga → Anuncios; si no (también una historia, campaña
+    orgánica: ADR-W464), Inbound."""
     if contacto.canal in CANALES:
         return contacto.canal
-    return 'anuncios' if (asignado or {}).get('campana') else 'inbound'
+    asignado = asignado or {}
+    return 'anuncios' if asignado.get('campana') and not asignado.get('organica') else 'inbound'
 
 
 def mover(contacto, fase, usuario_id, desde=None):

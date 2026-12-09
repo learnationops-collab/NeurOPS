@@ -798,3 +798,8 @@
 
 ### 09/12/2026 · «Sumarme» vuelve a la landing (ADR-W462)
 - El botón de los seguimientos lleva a `institute.thelearnation.com/clase-hero/` con UTM (antes, la portada de institute, que da 403). La landing manda al grupo del taller. El grupo queda como `{workshop_grupo}`; la fecha sigue saliendo sola.
+
+### 09/12/2026 · Cualificación de Setting: Marketing y el reporte del setter cuadran (ADR-W464)
+- Las historias con palabra clave (campañas orgánicas del Inbox, p. ej. «Historia GANAS») ya no cuentan como leads de Setting en Marketing ni en Entrantes, y en el reporte del setter van a Inbound, no a Anuncios. El 08/12 habían sumado 76 entrantes sin gasto y bajado la cualificación al 29%.
+- Lo que el setter marca «No lead» en el Inbox descalifica en Marketing (motivo «setter»).
+- El día de las entradas de Setting es el de Argentina, como el reporte del setter (antes, UTC).

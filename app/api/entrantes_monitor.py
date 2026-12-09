@@ -72,7 +72,7 @@ def get_entrantes():
     from collections import Counter
     from datetime import date, datetime, time, timedelta
     from app.models import ConversationalMessage, LeadAnswer, Conversation, MetaAnuncio
-    from app.services import anuncios_service as servicio, calificacion_service
+    from app.services import anuncios_service as servicio, calificacion_service, entradas_setting_service
 
     def dia(valor, defecto):
         try:
@@ -83,9 +83,12 @@ def get_entrantes():
     hasta = dia(request.args.get('hasta'), date.today())
     desde = dia(request.args.get('desde'), hasta - timedelta(days=29))
     desde_dt, hasta_dt = datetime.combine(desde, time.min), datetime.combine(hasta, time.max)
+    # El día es el de Argentina y lo orgánico (historias) no es Setting (ADR-W464).
+    desde_utc, hasta_utc = entradas_setting_service.limites_utc(desde, hasta)
+    de_historias = entradas_setting_service.organicas(desde_utc, hasta_utc)
 
     consulta = db.session.query(LeadAnswer.conversation_id).filter(
-        LeadAnswer.created_at >= desde_dt, LeadAnswer.created_at <= hasta_dt)
+        LeadAnswer.created_at >= desde_utc, LeadAnswer.created_at <= hasta_utc)
     condicion = condicion_leads_visibles(current_user)
     if condicion is not None:
         consulta = consulta.join(Conversation, Conversation.id == LeadAnswer.conversation_id).filter(condicion)
@@ -128,6 +131,8 @@ def get_entrantes():
         lead = leads.get(grupo['leads'][0])
         if not lead or not historia:
             continue
+        if not entradas.get(lead.id) and any((lid, h[0]) in de_historias for lid in grupo['leads'] for h in historia):
+            continue  # solo llegó por una historia: no es un lead de Setting
         tope = max((descalificados[lid] for lid in grupo['leads'] if lid in descalificados), default=None)
         clave = next((h[1] for h in historia if h[1]), None)
         ultima = calificacion_service.ultima_calificacion(h[2] for h in historia)

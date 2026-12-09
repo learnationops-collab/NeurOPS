@@ -52,6 +52,7 @@ from app.services.anuncios_claves_service import (  # noqa: F401
     CLAVES_QUE_NO_SON, LARGO_MAXIMO, TANDA, _clave_de_cada_anuncio, _en_tandas, _interacciones, _por_persona,
     _respondio, _vigente, anuncio_de_clave, anuncio_de_keyword, claves_conocidas, es_keyword_valida,
 )
+from app.services.entradas_setting_service import entradas_del_periodo  # noqa: F401  (ADR-W464)
 from app.services.anuncios_agrupacion_service import (  # noqa: F401
     SIN_CONJUNTO, _agrupacion, _anuncios_de, _como_se_escribe, _conjuntos, _grupos_de_meta,
     _opciones_de_agrupacion, agrupar, archivar,
@@ -69,34 +70,6 @@ def _limites(desde, hasta):
 
 # --- El tablero --------------------------------------------------------------------------------
 
-def entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
-    """Cada persona que entró por una palabra clave en el período, una vez por palabra clave:
-    `{'lead_id', 'clave', 'cuando', 'calificacion' ('true' | 'false' | None), 'respondio'}`.
-
-    Es lo que cuenta `_entrantes` y lo que lista «Leads» al abrir la cifra (`fuentes_registros_service`):
-    las dos salen de acá, así que la lista suma la cifra."""
-    lead_ids = {lid for (lid,) in db.session.query(LeadAnswer.conversation_id).filter(
-        LeadAnswer.created_at >= desde_dt, LeadAnswer.created_at <= hasta_dt).distinct()}
-    cortes, manuales = calificacion_service.descalificados_con_motivo(), calificacion_service.a_mano()
-    for persona, grupo in _por_persona(lead_ids, clave_de_anuncio).items():
-        filas = grupo['filas']
-        corte = max((cortes[lid] for lid in grupo['leads'] if lid in cortes), default=None)
-        tope, manual = (corte[0] if corte else None), any(lid in manuales for lid in grupo['leads'])
-        primera, calificacion, respondio = {}, {}, set()
-        for creada, clave, valor, contesto in filas:
-            primera.setdefault(clave, creada)
-            if valor in ('true', 'false'):
-                calificacion[clave] = valor
-            if contesto:
-                respondio.add(clave)
-        for clave, cuando in primera.items():
-            if not (desde_dt <= cuando <= hasta_dt):
-                continue
-            final = calificacion_service.efectiva(calificacion.get(clave), cuando, tope)
-            yield {'lead_id': grupo['leads'][0], 'persona': persona, 'clave': clave, 'cuando': cuando, 'respondio': clave in respondio,
-                   'calificacion': final, 'motivo': calificacion_service.motivo(final, cuando, corte, manual)}
-
-
 def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     """{clave: {'entrantes', 'calificados', 'descalificados', 'en_conversacion',
     'dias': {fecha: [entrantes, calificados, descalificados, en conversación]},
@@ -109,7 +82,7 @@ def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     for e in entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
         fila = por_clave[e['clave']]
         fila['leads'].append((e['lead_id'], e['persona']))  # para el avance y los países (ADR-W372)
-        dia = fila['dias'][e['cuando'].date().isoformat()]
+        dia = fila['dias'][e['dia'].isoformat()]
         propia = fila['por_grupo'][atribucion[(e['persona'], e['clave'])]] if (e['persona'], e['clave']) in atribucion else Counter()
         fila['entrantes'] += 1
         propia['entrantes'] += 1

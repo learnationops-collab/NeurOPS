@@ -100,10 +100,31 @@ def por_formulario():
 MOTIVOS = ('apertura', 'setter', 'formulario', 'closer')
 
 
+def por_inbox():
+    """{lead_id: instante hasta el que vale} de las conversaciones que el setter tiene marcadas «No lead» en el Inbox.
+
+    Es el mismo «no lead» que cuenta su reporte diario (`reporte_inbox`): sin esto Marketing las daba por calificadas o
+    pendientes (Mario, 09/12/2026: no lead es descalificado). Vale hasta la última vez que se lo marcó."""
+    from app.automatizaciones.modelos import IgContacto, IgFase
+    from app.automatizaciones.registro import PREFIJO
+    from app.models import Conversation
+
+    marcas = dict(db.session.query(IgContacto.igsid, func.max(IgFase.en))
+                  .join(IgFase, IgFase.contacto_id == IgContacto.id)
+                  .filter(IgContacto.fase == 'nolead', IgFase.fase == 'nolead')
+                  .group_by(IgContacto.igsid).all())
+    if not marcas:
+        return {}
+    externos = {f'{PREFIJO}{igsid}': en for igsid, en in marcas.items()}
+    return {cid: externos[ext] for cid, ext in db.session.query(Conversation.id, Conversation.external_id)
+            .filter(Conversation.external_id.in_(list(externos)))}
+
+
 def descalificados_con_motivo():
-    """{lead_id: (instante hasta el que vale, 'closer' | 'formulario')}: el corte más tardío y quién lo hizo."""
+    """{lead_id: (instante hasta el que vale, 'closer' | 'formulario' | 'setter')}: el corte más tardío y quién lo hizo.
+    'setter' es la marca «No lead» del Inbox (`por_inbox`)."""
     resultado = {}
-    for motivo, fuente in (('closer', por_closer), ('formulario', por_formulario)):
+    for motivo, fuente in (('closer', por_closer), ('formulario', por_formulario), ('setter', por_inbox)):
         for lead_id, tope in fuente().items():
             if lead_id not in resultado or tope > resultado[lead_id][0]:
                 resultado[lead_id] = (tope, motivo)
@@ -122,13 +143,14 @@ def a_mano():
         LeadAnswer.calificada_a_mano.is_(True), LeadAnswer.qualification == 'false').distinct()}
 
 
-def motivo(final, entro, corte=None, manual=False):
+def motivo(final, entro, corte=None, manual=False, base=None):
     """Quién dejó descalificada una entrada: el corte del closer o del formulario si la alcanza, si no el setter (a mano)
-    o la apertura del flujo. None si no quedó descalificada. Antes del 08/12/2026 lo manual no se marcaba: cuenta como apertura."""
+    o la apertura del flujo. None si no quedó descalificada. Antes del 08/12/2026 lo manual no se marcaba: cuenta como apertura.
+    `base`: lo que dijo el flujo. Si ya la había descalificado, el «No lead» del Inbox no se la lleva: fue la apertura."""
     if final != 'false':
         return None
     if corte and entro is not None and entro <= corte[0]:
-        return corte[1]
+        return 'apertura' if corte[1] == 'setter' and base == 'false' else corte[1]
     return 'setter' if manual else 'apertura'
 
 

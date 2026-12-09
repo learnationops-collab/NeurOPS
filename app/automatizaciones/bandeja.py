@@ -42,25 +42,29 @@ def ultimas_ejecuciones(contacto_ids):
 
 
 def asignaciones(contacto_ids):
-    """{contacto_id: {id, username, campana}}: el setter de su último recorrido que tenga uno (el que
-    le tocó por el reparto de la campaña, `reparto.py`) y esa campaña. Sin setter, no aparece."""
+    """{contacto_id: {id, username, campana, organica}}: el setter de su último recorrido que tenga uno (el que
+    le tocó por el reparto de la campaña, `reparto.py`) y esa campaña (`organica`: de tipo orgánico, ADR-W464).
+    Sin setter, no aparece."""
     if not contacto_ids:
         return {}
     ultima = (db.session.query(db.func.max(AutEjecucion.id))
               .filter(AutEjecucion.contacto_id.in_(contacto_ids), AutEjecucion.setter_id.isnot(None))
               .group_by(AutEjecucion.contacto_id))
-    filas = (db.session.query(AutEjecucion.contacto_id, User.id, User.username, AutCampana.nombre, AutEjecucion.iniciada_en)
+    filas = (db.session.query(AutEjecucion.contacto_id, User.id, User.username, AutCampana.nombre, AutCampana.tipo,
+                              AutEjecucion.iniciada_en)
              .join(User, User.id == AutEjecucion.setter_id)
              .outerjoin(AutCampana, AutCampana.id == AutEjecucion.campana_id)
              .filter(AutEjecucion.id.in_(ultima)).all())
-    salida = {cid: {'id': uid, 'username': nombre, 'campana': campana, '_en': en} for cid, uid, nombre, campana, en in filas}
+    salida = {cid: {'id': uid, 'username': nombre, 'campana': campana, 'organica': tipo == 'organico', '_en': en}
+              for cid, uid, nombre, campana, tipo, en in filas}
     # Asignada a mano: manda, salvo que después haya entrado por una campaña que la repartió de nuevo.
     manuales = (db.session.query(IgContacto.id, User.id, User.username, IgContacto.asignado_en)
                 .join(User, User.id == IgContacto.setter_id).filter(IgContacto.id.in_(contacto_ids)).all())
     for cid, uid, nombre, en in manuales:
         previa = salida.get(cid)
         if previa is None or not previa['_en'] or (en and en >= previa['_en']):
-            salida[cid] = {'id': uid, 'username': nombre, 'campana': (previa or {}).get('campana'), '_en': en, 'a_mano': True}
+            salida[cid] = {'id': uid, 'username': nombre, 'campana': (previa or {}).get('campana'),
+                           'organica': (previa or {}).get('organica', False), '_en': en, 'a_mano': True}
     for a in salida.values():
         a.pop('_en', None)
     return salida
