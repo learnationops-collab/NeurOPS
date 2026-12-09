@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneCall, PhoneMissed, PhoneOutgoing } from 'lucide-react';
-import { Aviso, StepperFicha, TarjetaAccion, useMovimiento } from '../piezas';
+import { StepperFicha, TarjetaAccion, useMovimiento } from '../piezas';
 import SubReprogramar from './confirmacion/SubReprogramar';
 import SubCancelo from './confirmacion/SubCancelo';
 import SubNoShow from './confirmacion/SubNoShow';
@@ -19,7 +19,8 @@ import './confirmacion/confirmacion.css';
  *
  * Es el reemplazo del paso `modalStep === 'confirm'` del mazo del closer: la etapa en un
  * stepper vertical a la izquierda y, a la derecha, los dos hilos del equipo (ADR-W346):
- * «Notas de confirmación» y «Notas para la llamada», con «@» para avisar. Absorbe la vieja
+ * «Notas de confirmación» y «Notas para la llamada», con «@» para avisar. El mensaje que el closer
+ * deja al agendar la 2ª llamada llega como una nota del primero (ADR-W466). Absorbe la vieja
  * pestaña Comunicación; sin nada que confirmar (`estado.confirmable` en false) quedan solo
  * los hilos y la pestaña se llama «Notas».
  *
@@ -151,11 +152,6 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     return (
         <motion.div key="menu" className="cf-tab" {...mov.subvista}>
             <HiloPedidos pedidos={pedidos.pedidos} onResponder={pedidos.responder} />
-
-            {/* ADR-W339: lo que pidió el closer al agendar la 2ª llamada. */}
-            {conf.mensaje && (
-                <Aviso tono="info" titulo={`Mensaje de ${conf.mensaje.de}`}>{conf.mensaje.texto}</Aviso>
-            )}
 
             {/* ADR-W346: sin el aviso «Lead 100% confirmado» (el stepper ya lo dice). La etapa de arriba
                 abajo a la izquierda y los dos hilos a la derecha. */}

@@ -7,8 +7,10 @@
 - `hora_del_lead`: la misma hora en la zona del lead, para no agendarla a una hora rara para él.
 - «Avisar en Discord» (`reagenda.sin_discord` cuando se apaga): sale como «2ª llamada agendada».
 - El mensaje para quien confirma (Dari): queda en `agenda_payload['mensaje_confirmacion']` de la agenda de
-  la 2ª llamada, con quién lo dejó, y se ve en su tarjeta de Confirmar y en la pestaña Confirmación.
+  la 2ª llamada, con quién lo dejó, y se ve en su tarjeta de Confirmar y, como una nota más, en el hilo
+  «Notas de confirmación» de la ficha (ADR-W466).
 """
+import re
 from datetime import datetime, timezone
 
 from sqlalchemy.orm.attributes import flag_modified
@@ -17,6 +19,8 @@ from app import db
 
 CLAVE = 'mensaje_confirmacion'
 MAXIMO = 1000
+# Así queda en el log (la bitácora necesita el contexto); el hilo lo muestra sin el encabezado.
+_ENCABEZADO = re.compile(r'^Mensaje para confirmación \(de .*?\): ')
 
 
 def horario(appt, inicio):
@@ -94,7 +98,18 @@ def guardar_mensaje(appt, usuario, texto):
                     'en': datetime.now(timezone.utc).isoformat(timespec='seconds')}
     appt.agenda_payload = datos
     flag_modified(appt, 'agenda_payload')
-    lead_log_service.nota(f'Mensaje para confirmación (de {usuario.username}): {texto}', usuario, appt=appt)
+    lead_log_service.nota(f'Mensaje para confirmación (de {usuario.username}): {texto}', usuario, appt=appt,
+                          payload={'tema': 'confirmacion'})
+
+
+def es_mensaje(descripcion):
+    """La nota del log es un mensaje para quien confirma (las de antes de ADR-W466 no llevan tema)."""
+    return bool(_ENCABEZADO.match(descripcion or ''))
+
+
+def sin_encabezado(descripcion):
+    """El texto del mensaje tal como se escribió: en el hilo el autor ya está al lado."""
+    return _ENCABEZADO.sub('', descripcion or '', count=1)
 
 
 def mensaje_de(appt):

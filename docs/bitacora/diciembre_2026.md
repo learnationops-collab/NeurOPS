@@ -807,3 +807,6 @@
 ### 09/12/2026 · El reporte del setter cuenta los cualificados como Marketing (ADR-W465)
 - Cualificado, en el reporte del setter, es ahora lo que el flujo calificó (y no bajaron después el closer, el formulario o el «No lead»), igual que en Marketing. Antes era cualquiera que respondiera. Lo que todavía no tiene calificación figura como «Sin calificar» en el dashboard de setters.
 - Se recalcularon los reportes del 01 al 08/12, con las correcciones a mano de cada setter. Discord no se reenvía.
+
+### 09/12/2026 · El mensaje del closer va en Notas de confirmación (ADR-W466)
+- Ficha › Confirmación: el mensaje que el closer deja al agendar la 2ª llamada sale como una nota del hilo «Notas de confirmación» (con su contador) y ya no como aviso azul aparte ni en «Notas para la llamada». Vale también para los mensajes ya guardados.

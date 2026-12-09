@@ -249,12 +249,13 @@ def notas(client, appt):
     `tema` dice en cuál de los dos hilos de la pestaña Confirmación va (ADR-W346); `tipo` y `agenda_id` dejan
     que el frontend saque del hilo la nota de la llamada de esta agenda, que se muestra fija arriba."""
     from app.services import avisos_service, lead_log_service
+    from app.services.segunda_llamada_opciones import sin_encabezado
 
     entradas = lead_log_service.notas_de(client.person_uuid if client else getattr(appt, 'person_uuid', None))
     notificados = avisos_service.destinatarios_de_log([e.id for e in entradas])
     salida = [{'id': f'log-{e.id}', 'autor': e.user.username if e.user else 'Sistema',
                'rol': e.user.role if e.user else 'system', 'fecha': _iso(e.created_at),
-               'texto': e.description, 'notificados': notificados.get(e.id, []),
+               'texto': sin_encabezado(e.description), 'notificados': notificados.get(e.id, []),
                'tema': lead_log_service.tema_de(e), 'tipo': e.action_type,
                'agenda_id': e.origen_id if e.origen == 'appointment' else None} for e in entradas]
     return sorted(salida + _citas_del_inbox(client), key=lambda n: n['fecha'] or '')

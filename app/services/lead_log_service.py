@@ -104,9 +104,14 @@ def agregar_a_nota_llamada(appt, texto, usuario=None):
 
 
 def tema_de(entrada):
-    """El hilo de una nota: el que se eligió al escribirla o, si no tiene, 'llamada'."""
+    """El hilo de una nota: el que se eligió al escribirla o, si no tiene, 'llamada'. El mensaje que el closer
+    deja para quien confirma va siempre a 'confirmacion' (ADR-W466), también los guardados sin tema."""
+    from app.services import segunda_llamada_opciones
+
     tema = (entrada.payload or {}).get('tema') if isinstance(entrada.payload, dict) else None
-    return tema if tema in TEMAS_NOTA else 'llamada'
+    if tema in TEMAS_NOTA:
+        return tema
+    return 'confirmacion' if segunda_llamada_opciones.es_mensaje(entrada.description) else 'llamada'
 
 
 def notas_de(person_uuid):
