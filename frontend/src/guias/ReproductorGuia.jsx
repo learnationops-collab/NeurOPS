@@ -20,17 +20,27 @@ function rutaCoincide(ruta, location) {
     return [...url.searchParams].every(([k, v]) => actual.get(k) === v);
 }
 
-// Un enlace con ?guia=slug arranca esa guía apenas cargan las guías; el parámetro se saca de la URL.
+// Un enlace con ?guia=slug arranca esa guía apenas cargan las guías. El slug se guarda al cargar la página
+// (antes de que el login o la redirección por rol saquen el parámetro) y se saca de la URL.
+const CLAVE_ENLACE = 'guia_enlace';
+const slugInicial = new URLSearchParams(window.location.search).get('guia');
+if (slugInicial) sessionStorage.setItem(CLAVE_ENLACE, slugInicial);
+
 function useEnlaceGuia(guias, reproducir) {
     const location = useLocation();
     const navigate = useNavigate();
-    const slug = new URLSearchParams(location.search).get('guia');
+    const enUrl = new URLSearchParams(location.search).get('guia');
+    if (enUrl) sessionStorage.setItem(CLAVE_ENLACE, enUrl);
+    const slug = enUrl || sessionStorage.getItem(CLAVE_ENLACE);
     useEffect(() => {
         if (!slug || !guias.length) return;
-        const params = new URLSearchParams(location.search);
-        params.delete('guia');
-        const q = params.toString();
-        navigate({ pathname: location.pathname, search: q ? `?${q}` : '' }, { replace: true });
+        sessionStorage.removeItem(CLAVE_ENLACE);
+        if (enUrl) {
+            const params = new URLSearchParams(location.search);
+            params.delete('guia');
+            const q = params.toString();
+            navigate({ pathname: location.pathname, search: q ? `?${q}` : '' }, { replace: true });
+        }
         const guia = guias.find(g => g.slug === slug);
         if (guia) reproducir(guia, 0);
         else toast('Esa guía no está disponible para tu rol', 'error');
