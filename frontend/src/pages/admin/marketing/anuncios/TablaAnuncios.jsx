@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Archive, CircleDollarSign, Eye, Link2, Power, Search } from 'lucide-react';
 import Cifra from '../../../comercial/components/Cifra';
@@ -8,6 +9,8 @@ import SerieDiaria from './SerieDiaria';
 import EditorAgrupacion from './EditorAgrupacion';
 import CobradoDelPeriodo from './CobradoDelPeriodo';
 import HerramientasTabla from './HerramientasTabla';
+import { HerramientasCabecera, limpiarTabla, seccionesTabla } from './BarraTabla';
+import FiltroCabecera from '../unificado/FiltroCabecera';
 import { Borde, Encabezado, Flecha } from './CeldasTabla';
 import { FilaAnuncio, FilaGrupo, PieDeResultados } from './FilasAnuncios';
 import CajaDeTabla, { BotonPantallaCompleta } from './CajaDeTabla';
@@ -94,14 +97,18 @@ export const EsqueletoTablaAnuncios = ({ bajoKpis = null }) => (
 
 // `bajoKpis`: lo que va entre los KPIs y el resto (el gasto por embudo, en «Todo»).
 // `agendasDeFuente`: con «Contar por: fecha de reunión» la tarjeta Agendas es la de Setting en esa base (la de Closing).
-const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = null, bajoKpis = null, agendasDeFuente = null, onVerAgendas = null, onVerCobrado = null }) => {
+// `cabecera` ({ slot, secciones, texto, onLimpiar }, Marketing unificado, ADR-W456): los controles van al Filtro de la
+// cabecera de la página (el nodo `slot`) en vez de la fila del panel; a pantalla completa vuelven a la fila.
+const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = null, bajoKpis = null, agendasDeFuente = null, onVerAgendas = null, onVerCobrado = null, cabecera = null }) => {
     // Los filtros se recuerdan por usuario (`useFiltrosTabla`, norma del 28/10/2026). «Solo con gasto» y «solo
     // activas» (Kerwin, 23/10/2026): lo que no gastó y lo que no está activo en Meta estorban al mirar costos.
+    const filtros = useFiltrosTabla(datos.filas);
     const {
         busqueda, setBusqueda, verArchivados, setVerArchivados, soloConGasto, setSoloConGasto, soloActivas, setSoloActivas,
         orden, setOrden, nivel, setNivel, elegidas, setElegidas,
-    } = useFiltrosTabla(datos.filas);
+    } = filtros;
     const pantalla = usePantallaCompleta();
+    const enCabecera = Boolean(cabecera?.slot) && !pantalla.completa;
     const [editando, setEditando] = useState(null);
     const [guardando, setGuardando] = useState(false);
     const moneda = datos.moneda;
@@ -290,8 +297,15 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                         </div>
                         <EstadoDeMeta meta={datos.meta} estadoMeta={estadoMeta} />
                     </div>
+                    {enCabecera && createPortal(
+                        <>
+                            <FiltroCabecera texto={cabecera.texto}
+                                secciones={[...cabecera.secciones, ...seccionesTabla({ f: filtros, vista, modo, setModo, archivados })]}
+                                onLimpiar={() => { cabecera.onLimpiar(); limpiarTabla({ f: filtros, setModo }); }} />
+                            <HerramientasCabecera exportar={exportar} pantalla={pantalla} />
+                        </>, cabecera.slot)}
                     {/* Todos los filtros en una sola línea (Kerwin, 17/10/2026: «se ve todo desordenado»). */}
-                    <div className="mk-filtros">
+                    {!enCabecera && <div className="mk-filtros">
                         <Segmented chico ariaLabel="Nivel de la tabla" valor={nivel} onChange={setNivel}
                             opciones={NIVELES.map((n) => ({ ...n, cuenta: elegidas[n.key].size || null }))} />
                         <label className="busca busca--sm mk-busca">
@@ -322,7 +336,7 @@ const TablaAnuncios = ({ datos, onArchivar, onAgrupar, irAMeta, estadoMeta = nul
                         <span className="mk-filtros-hueco" />
                         <SelectorModo modo={modo} setModo={setModo} />
                         <HerramientasTabla vista={vista} exportar={exportar} pantalla={pantalla} />
-                    </div>
+                    </div>}
                     {refs && <LeyendaTonos />}
                 </div>
 

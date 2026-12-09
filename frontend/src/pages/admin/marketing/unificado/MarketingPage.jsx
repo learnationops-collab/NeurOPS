@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { CalendarDays, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { IconButton, PageHeader, Segmented, Tooltip } from '../../../../components/standard';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
@@ -10,15 +10,15 @@ import { armarMenuSesion, rotuloDeSesion } from '../../../../sesion/menuSesion';
 import { useConfiguracion } from '../../../../sesion/ConfiguracionContext';
 import DockSecciones from '../../../comercial/components/DockSecciones';
 import MenuSesion from '../../../comercial/components/MenuSesion';
-import { Isotipo, PillMenu } from '../../../comercial/components/Shared';
-import RangoFechas, { esFecha, textoRango } from '../../../comercial/components/RangoFechas';
+import { Isotipo } from '../../../comercial/components/Shared';
 import UTMGenerator from '../../../../components/operations/UTMGenerator';
-import { PERIODOS } from '../anuncios/metricas';
 import { mensajeDeError, pedirTablero } from '../anuncios/marketingApi';
 import { usePeriodoDeUrl } from '../anuncios/usePeriodoDeUrl';
-import { SelectorBase, useBaseDeConteo } from '../anuncios/baseDeConteo';
+import { useBaseDeConteo } from '../anuncios/baseDeConteo';
 import { useEstadoDeMeta } from '../anuncios/useEstadoDeMeta';
-import FiltroSegmentoMarketing, { segmentoDeUrl } from '../todos/FiltroSegmentoMarketing';
+import { segmentoDeUrl } from '../todos/FiltroSegmentoMarketing';
+import FiltroCabecera from './FiltroCabecera';
+import { limpiarPagina, seccionesPagina } from './seccionesPagina';
 import { SECCIONES, VISTAS, ubicacionDe, vistaDe } from './secciones';
 import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
@@ -35,8 +35,9 @@ const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Lea
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
- * Otras), Learnation Marketing y Ajustes; dentro de un embudo se elige la vista (Resultados, Rendimiento, Leads). La
- * cabecera es común (período y, en Resultados, segmento) y se conserva al cambiar. Cada vista recibe la fuente del
+ * Otras), Learnation Marketing y Ajustes; dentro de un embudo se elige la vista (Rendimiento, Leads). Todo lo que
+ * cambia lo que se ve va en un solo Filtro en la cabecera (ADR-W456): período, «Contar por», segmento y, en la tabla de
+ * Setting, sus controles. Se conserva al cambiar. Cada vista recibe la fuente del
  * embudo por props y muestra los componentes de las pantallas de hoy sin su cabecera. Todo vive en la URL (`s`, `v`,
  * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario.
  */
@@ -53,6 +54,7 @@ const MarketingPage = () => {
     const conSegmento = seccion.id === 'resumen' || seccion.id === 'otras';
     const { base, elegirBase } = useBaseDeConteo();
     const [version, setVersion] = useState(0);
+    const [slot, setSlot] = useState(null);
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
 
     // El tablero de anuncios lo comparten Resultados, Rendimiento y Ajustes: se pide una vez por período (y segmento).
@@ -72,6 +74,13 @@ const MarketingPage = () => {
         window.scrollTo({ top: 0, behavior: reducir ? 'auto' : 'smooth' });
     };
 
+    // El Filtro de la cabecera (ADR-W456): período, «Contar por» y segmento, según la vista.
+    const conBase = vista === 'resultados' || (vista === 'rendimiento' && fuente !== 'workshop');
+    const secciones = seccionesPagina({ periodo, rango, textoPeriodo, elegir, cambiar, base, elegirBase, conBase, conSegmento, params });
+    const limpiar = () => limpiarPagina({ cambiar, conBase });
+    const tablaPropia = seccion.id === 'setting' && vista === 'rendimiento' && Boolean(datos);
+    const cabecera = tablaPropia && slot ? { slot, secciones, texto: textoPeriodo, onLimpiar: limpiar } : null;
+
     const grupos = armarMenuSesion({ user, navigate, logout, configuracion: { onClick: () => abrirConfiguracion() } });
     const Contenido = CONTENIDO[vista || seccion.id];
 
@@ -84,36 +93,24 @@ const MarketingPage = () => {
                         badges={<span className="t-cap mut mku-pregunta">{seccion.pregunta || vistaDe(vista)?.pregunta}</span>}
                         actions={filtros && (
                             <>
-                                <PillMenu icono={<CalendarDays />} texto={textoPeriodo} rotulo="Período"
-                                    detalle={periodo === 'personalizado' ? null : textoRango(rango)}
-                                    opciones={PERIODOS} valor={periodo} ancho={230} onChange={elegir}
-                                    pie={periodo === 'personalizado' && (
-                                        <RangoFechas desde={rango.desde} hasta={rango.hasta} rotulo="Período"
-                                            onCambiar={({ desde, hasta }) => {
-                                                if (esFecha(desde) && esFecha(hasta)) cambiar({ periodo: 'personalizado', desde, hasta });
-                                            }} />
-                                    )} />
-                                {(vista === 'resultados' || (vista === 'rendimiento' && fuente !== 'workshop')) && <SelectorBase base={base} onChange={elegirBase} />}
+                                {seccion.vistas.length > 1 && (
+                                    <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
+                                        options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
+                                )}
+                                {/* La tabla de Setting pone acá su Filtro (con estas secciones y las suyas) y sus herramientas. */}
+                                {tablaPropia ? <span className="mku-slot" ref={setSlot} /> : (
+                                    <FiltroCabecera secciones={secciones} texto={textoPeriodo} onLimpiar={limpiar} />
+                                )}
                                 <IconButton label="Volver a cargar" onClick={recargar} disabled={cargando}
                                     icon={<RefreshCw className={cargando ? 'mk-gira' : ''} aria-hidden="true" />} />
                             </>
                         )} />
 
-                    {filtros && (seccion.vistas.length > 1 || conSegmento) && (
-                        <div className="mku-filtros">
-                            {seccion.vistas.length > 1 && (
-                                <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
-                                    options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
-                            )}
-                            {conSegmento && <FiltroSegmentoMarketing params={params} cambiar={cambiar} />}
-                        </div>
-                    )}
-
                     <motion.div key={`${seccion.id}|${vista}`} className={cargando && datos ? 'mk-recargando' : undefined} aria-busy={cargando}
                         initial={reducir ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.28, ease: [0.22, 0.7, 0.2, 1] }}>
                         <Contenido fuente={fuente} rango={rango} base={base} version={version} recargar={recargar} tablero={tablero}
-                            estadoMeta={estadoMeta} segmento={segmento} segmentos={segmentos} params={params} cambiar={cambiar} ir={ir} />
+                            estadoMeta={estadoMeta} segmento={segmento} segmentos={segmentos} params={params} cambiar={cambiar} ir={ir} cabecera={cabecera} />
                     </motion.div>
                 </div>
             </div>

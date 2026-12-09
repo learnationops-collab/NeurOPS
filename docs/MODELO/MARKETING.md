@@ -165,18 +165,20 @@ No cuenta nada nuevo: reordena `anuncios_service.tablero` y `fuentes_service` (a
 
 En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formulario, closer) existen pero arrancan ocultas (`NUEVAS_V3`, vista de columnas v3), con la vista hecha «Calidad del lead».
 
-## Marketing unificado (ADR-W449, W451, W454, W455)
+## Marketing unificado (ADR-W449, W451, W454, W455, W456)
 
-`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent), ordenada por embudo (W454): el dock trae Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes, y dentro de un embudo un selector elige la vista: Rendimiento (con sus cifras arriba, lo que era Resultados, W455) o Leads. La cabecera es común: período y, en Resumen y Otras, segmento. Vive en la URL (`s` sección, `v` vista, `periodo`, `desde`, `hasta`, `segmento`; los links de antes, con `s` = vista y `fuente`, se traducen) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Es el área Marketing del Portal (admin, operador y dirección de marketing) y la entrada de la dirección de marketing (W453). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` (se llega por URL o desde el dock de admin) hasta que se apruebe cada sección. Orgánico, como embudo propio, queda por evaluar.
+`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent), ordenada por embudo (W454): el dock trae Resumen, Setting, Workshop, Otras, Learnation Marketing y Ajustes, y dentro de un embudo un selector elige la vista: Rendimiento (con sus cifras arriba, lo que era Resultados, W455) o Leads. La cabecera es común: a la derecha del título, el selector de vista, un solo **Filtro** (como el de la bandeja de Inbox: secciones a la izquierda, la abierta a la derecha) con Período, «Contar por» y, en Resumen y Otras, Segmento, y Recargar (W456). En Rendimiento de Setting la tabla le suma al Filtro sus secciones (Tabla: nivel, búsqueda, solo con gasto, solo activas, archivadas, tabla o tarjetas; Columnas: vistas, orden, juntar, colores) y pone Exportar y Pantalla completa en la cabecera (`TablaAnuncios` con `cabecera`, `anuncios/BarraTabla.jsx`); a pantalla completa vuelve su fila de botones. Vive en la URL (`s` sección, `v` vista, `periodo`, `desde`, `hasta`, `segmento`; los links de antes, con `s` = vista y `fuente`, se traducen) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Es el área Marketing del Portal (admin, operador y dirección de marketing) y la entrada de la dirección de marketing (W453). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` (se llega por URL o desde el dock de admin) hasta que se apruebe cada sección. Orgánico, como embudo propio, queda por evaluar.
 
 - **Resumen:** Todos › Resumen, Métrica por métrica y el gasto por embudo (tocar Setting o Workshop abre su Rendimiento).
-- **Setting:** Rendimiento (sus tarjetas y la tabla por palabra clave, abajo) y Leads (Entrantes).
+- **Setting:** Rendimiento (sus tarjetas y la tabla de Campañas, conjuntos y anuncios, con archivar y agrupar) y Leads (Entrantes).
 - **Workshop:** Rendimiento (`RendimientoWorkshop`, que ya traía sus tarjetas) y Leads (Todos › Segmentos).
 - **Otras:** Rendimiento (`OtrasVista`) y Leads (Todos › Segmentos).
 - **Learnation Marketing:** el acceso al sistema de Operaciones.
-- **Ajustes:** las referencias, la conexión con Meta y el generador de UTMs.
+- **Ajustes:** la conexión con Meta y el generador de UTMs.
 
-### Rendimiento con Setting (ADR-W444)
+### Rendimiento con Setting por veredicto (ADR-W444; sin pantalla desde W456)
+
+La pantalla ya no lo usa (W456 quitó la tabla por veredicto y las referencias de Ajustes); el backend y la tabla `marketing_referencias` siguen, por si vuelve.
 
 `GET /api/marketing/anuncios/rendimiento/setting?desde&hasta` (`rendimiento_setting_service.vista`): una fila por palabra clave no archivada con gasto o entrantes, con lo que cuenta el tablero (`anuncios_service.tablero(detalle=True)`): gasto, entrantes, cualificados, descalificados por motivo, agendas; más **agendas A+B** (el segmento de cada agenda, `de_agendas_del_libro`), **ventas por cohorte** (las ventas nuevas, desde el inicio del período hasta hoy, de las personas que entraron por esa palabra en el período; un cobro sin `person_uuid` no se puede seguir) y **días** desde el primer rastro de la palabra (el anuncio creado o el primer gasto en Meta). También trae las ventas cobradas en el período, para el selector «Ventas de».
 

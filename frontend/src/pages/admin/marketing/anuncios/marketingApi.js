@@ -63,13 +63,3 @@ export const pedirRegistros = (fuente, metrica, desde, hasta, { base, origen, ..
 /** El programa de una campaña de Meta (AL, RR, SI, «general» o null = sin etiquetar), para CAC y ROAS por programa. */
 export const asignarProgramaDeCampana = (campanaId, programa) =>
     api.put(`/marketing/anuncios/meta/campana/${campanaId}/programa`, { programa }).then(cambia);
-
-/** Marketing › Rendimiento con Setting (ADR-W444, W449): cada palabra clave del período con las referencias de Ajustes. */
-export const pedirRendimientoSetting = (desde, hasta, config = {}) =>
-    api.get('/marketing/anuncios/rendimiento/setting', { params: { desde, hasta }, ...config }).then((r) => r.data);
-
-/** Las referencias de Marketing: `{ cifras: {clave: {modo, fijo, hist}}, minimos, historia }`. */
-export const pedirReferencias = (config = {}) => api.get('/marketing/anuncios/referencias', config).then((r) => r.data);
-
-/** `cuerpo`: `{ cifras: {clave: {modo, fijo}}, minimos: {clave: valor} }`. Devuelve las referencias guardadas. */
-export const guardarReferencias = (cuerpo) => api.put('/marketing/anuncios/referencias', cuerpo, { timeout: 115000 }).then(cambia);

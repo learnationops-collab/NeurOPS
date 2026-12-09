@@ -12,7 +12,7 @@ import { GRUPOS, PRESETS } from './columnasTabla';
 
 const grupoDe = Object.fromEntries(GRUPOS.flatMap((g) => g.cols.map((k) => [k, g.label])));
 
-const Vistas = ({ vista }) => {
+export const Vistas = ({ vista }) => {
     const [nombre, setNombre] = useState('');
     const guardar = (e) => {
         e.preventDefault();
@@ -47,7 +47,7 @@ const Vistas = ({ vista }) => {
     );
 };
 
-const Orden = ({ vista }) => {
+export const Orden = ({ vista }) => {
     const [arrastrando, setArrastrando] = useState(null);
     const ocultas = new Set(vista.ocultas);
     const ultima = vista.columnas.length - 1;
@@ -85,7 +85,7 @@ const Orden = ({ vista }) => {
     );
 };
 
-const Juntar = ({ vista }) => (
+export const Juntar = ({ vista }) => (
     <section className="mk-menu-grupo" aria-label="Juntar columnas">
         <div className="mk-menu-grupo-cab"><small>Juntar en una sola columna</small></div>
         {GRUPOS.map((g) => (

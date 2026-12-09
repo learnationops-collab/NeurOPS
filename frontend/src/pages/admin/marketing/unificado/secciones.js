@@ -15,7 +15,7 @@ export const SECCIONES = [
     { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
-    { id: 'ajustes', label: 'Ajustes', Icono: SlidersHorizontal, pregunta: 'Referencias, Meta y UTMs' },
+    { id: 'ajustes', label: 'Ajustes', Icono: SlidersHorizontal, pregunta: 'Meta y UTMs' },
 ];
 
 // Los links de antes (W449): `s` era la vista y `fuente` el embudo.

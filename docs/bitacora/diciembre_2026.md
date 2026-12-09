@@ -748,3 +748,7 @@
 
 ### 09/12/2026 · El avatar son las iniciales (ADR-W453)
 - Se retiran los personajes del avatar: el dock, la tarjeta de sesión, Configuración y Simular muestran las iniciales de la cuenta. Sale el selector de personaje de Tu cuenta.
+
+### 09/12/2026 · Marketing: un solo Filtro en la cabecera (ADR-W456)
+- La cabecera de `/marketing` queda con la vista, un Filtro como el de Inbox (período, contar por, segmento y, en Rendimiento de Setting, los controles de la tabla) y Recargar; Exportar y Pantalla completa como iconos.
+- Se quita la tabla por veredicto de Rendimiento de Setting y las referencias de Ajustes (el backend queda sin pantalla).
