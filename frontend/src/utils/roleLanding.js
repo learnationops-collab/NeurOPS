@@ -19,7 +19,8 @@ export const ROLE_LANDING_PATHS = {
     // dock. Esto también decide dónde cae una simulación desde Equipo: aterrizar en la pantalla
     // vieja hacía parecer que el dashboard nuevo no se había desplegado.
     director_comercial: '/admin/comercial',
-    director_marketing: '/admin/workshops',
+    // Marketing unificado (ADR-W453): el área Marketing del Portal entra ahí.
+    director_marketing: '/marketing',
     hiring: '/admin/hiring',
     // Talent solo con la búsqueda de Closer (ADR-W193).
     hiring_closers: '/admin/hiring',

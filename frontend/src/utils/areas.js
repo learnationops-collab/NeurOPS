@@ -21,7 +21,7 @@ export const AREAS = {
     setting: { id: 'setting', label: 'Setting', ruta: '/setter/deck?step=agendas', Icono: MessageCircle },
     triage: { id: 'triage', label: 'Triage', ruta: '/triage/deck', Icono: Filter },
     operaciones: { id: 'operaciones', label: 'Operaciones', ruta: '/ops/dashboard', Icono: Wrench },
-    marketing: { id: 'marketing', label: 'Marketing', ruta: '/admin/workshops', Icono: Megaphone },
+    marketing: { id: 'marketing', label: 'Marketing', ruta: '/marketing', Icono: Megaphone },
     talent: { id: 'talent', label: 'Talent', ruta: '/admin/hiring', Icono: UserPlus },
     finanzas: { id: 'finanzas', label: 'Finances', ruta: '/finanzas', Icono: Wallet },
     cortex: { id: 'cortex', label: 'Cortex', ruta: '/cortex', Icono: Brain },

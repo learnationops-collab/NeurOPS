@@ -167,7 +167,7 @@ En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formular
 
 ## Marketing unificado (ADR-W449, W451)
 
-`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent) y una cabecera común: período, fuente (Todas, Setting, Workshop, Otras) y, en Resultados, segmento. Vive en la URL (`s`, `fuente`, `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` hasta que se apruebe cada sección.
+`/marketing` es una sola vista con su propio dock (sin MainLayout, como Talent) y una cabecera común: período, fuente (Todas, Setting, Workshop, Otras) y, en Resultados, segmento. Vive en la URL (`s`, `fuente`, `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario (`mk_unificado_url`). Código: `pages/admin/marketing/unificado/`. Reemplazó a «Marketing (nuevo)» (W443). Es el área Marketing del Portal y la entrada de la dirección de marketing (W453). Convive con `/admin/todos`, `/admin/workshops`, `/admin/marketing` y `/admin/otras` (se llega por URL o desde el dock de admin) hasta que se apruebe cada sección.
 
 - **Resultados:** con todas las fuentes, Todos › Resumen, Métrica por métrica y el gasto por embudo; con una, sus tarjetas (Otras, `OtrasVista`).
 - **Rendimiento:** con Setting, la tabla por palabra clave (abajo); con Workshop, `RendimientoWorkshop`; con todas, el gasto por embudo.

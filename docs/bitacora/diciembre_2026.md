@@ -728,3 +728,6 @@
 - Rendimiento con Setting: tabla por palabra clave con costo por paso, % cualificado, quién descalifica, % A+B, ventas por cohorte o cobradas, veredicto (juzgar automático o por etapa) y diagnóstico; el detalle se abre al tocar la fila. «Todas las columnas» es la tabla de Palabras clave de antes.
 - Ajustes: referencias de Rendimiento (promedio de 90 días o valor fijo, mínimos y madurez) en la tabla nueva `marketing_referencias`, la conexión con Meta y el generador de UTMs.
 - Otras se separa en `OtrasVista` y archivar/agrupar palabras clave en `useAccionesDeClaves`, para usarlos en la vista nueva.
+
+### 09/12/2026 · Marketing unificado en el Portal (ADR-W453)
+- La tarjeta Marketing del Portal y la entrada de la dirección de marketing abren `/marketing` en lugar de `/admin/workshops`.
