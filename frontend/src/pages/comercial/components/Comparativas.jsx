@@ -136,7 +136,12 @@ const Comparativas = ({ datos: datosBase, filtros, irAPersona, fallo = false, on
             ) : (
                 <TablaComparativa columnas={columnas} filas={filas} equipo={datos.equipo} rol={datos.rol} yo={datos.yo}
                     activa={activa.key} metas={config.metas} anchos={config.anchos} onOrdenar={setOrden}
-                    onAncho={cambiarAncho} irAPersona={irAPersona} />
+                    onAncho={cambiarAncho} irAPersona={irAPersona}
+                    onReordenar={(metricas) => {
+                        // Mover columnas no cambia por cuál se ordena.
+                        if (!orden) setOrden(activa.key);
+                        cambiarConfig({ ...config, metricas });
+                    }} />
             )}
             {datos.embudos && (
                 <EmbudosSetters embudos={datos.embudos} yo={datos.yo} rol={datos.rol} irAPersona={irAPersona} />

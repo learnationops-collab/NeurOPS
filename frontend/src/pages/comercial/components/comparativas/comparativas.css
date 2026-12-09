@@ -133,6 +133,19 @@ body.ctab-ajustando,body.ctab-ajustando *{cursor:col-resize !important;user-sele
 .dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-cifra{color:var(--text-on-surface)}
 .dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-barra i{background:var(--brand-secondary)}
 
+/* Mover columnas (ADR-W448): el asa aparece al pasar, la que se arrastra se apaga y una línea marca dónde cae */
+.dc-shell .ctab thead th button[draggable="true"]{cursor:grab}
+.dc-shell .ctab thead th button[draggable="true"]:active{cursor:grabbing}
+.dc-shell .ctab thead th button{position:relative}
+.dc-shell .ctab-th-asa{position:absolute;left:4px;top:50%;margin-top:-6px;width:12px;height:12px;opacity:0;transform:translateX(-4px);
+  transition:opacity .18s,transform .25s cubic-bezier(.32,.72,0,1)}
+.dc-shell .ctab thead th:hover .ctab-th-asa,.dc-shell .ctab thead th button:focus-visible .ctab-th-asa{opacity:.55;transform:none}
+.dc-shell .ctab .ctab-arrastrada{opacity:.35}
+.dc-shell .ctab th.ctab-cae-izq,.dc-shell .ctab td.ctab-cae-izq{box-shadow:inset 3px 0 0 var(--brand-secondary)}
+.dc-shell .ctab th.ctab-cae-der,.dc-shell .ctab td.ctab-cae-der{box-shadow:inset -3px 0 0 var(--brand-secondary)}
+.dc-shell .ctab .ctab-movida{animation:ctab-movida .7s cubic-bezier(.32,.72,0,1)}
+@keyframes ctab-movida{from{background-color:color-mix(in srgb,var(--brand-secondary) 22%,transparent);transform:scale(.97)}}
+
 /* Una columna recién prendida entra con un destello */
 .dc-shell .ctab .ctab-nueva{animation:ctab-col .6s cubic-bezier(.32,.72,0,1) backwards}
 
@@ -151,7 +164,7 @@ body.ctab-ajustando,body.ctab-ajustando *{cursor:col-resize !important;user-sele
 @keyframes qc-pop{from{transform:scale(.5);opacity:.3}}
 @keyframes qc-pista{from{opacity:0;transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .ctab tbody tr,.dc-shell .ctab .ctab-nueva,.dc-shell .ctab-tip,.dc-shell .config-panel.qc-panel,.dc-shell .qc-tarjeta,
+  .dc-shell .ctab tbody tr,.dc-shell .ctab .ctab-nueva,.dc-shell .ctab .ctab-movida,.dc-shell .ctab-tip,.dc-shell .config-panel.qc-panel,.dc-shell .qc-tarjeta,
   .dc-shell .qc-meta,.dc-shell .qc-pista,.dc-shell .ctab-pos span,.dc-shell .qc-boton .cuenta-burbuja,.dc-shell .ctab-th-dir{animation:none}
   .dc-shell .ctab-barra i,.dc-shell .qc-ico,.dc-shell .qc-ico svg,.dc-shell .qc-boton__flecha{transition:none}
 }

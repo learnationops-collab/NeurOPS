@@ -3,12 +3,13 @@
 // columna (verde la mejor, rojo la más baja, o contra la meta si tiene). El encabezado ordena y muestra su
 // descripción en una tarjeta; su borde derecho se arrastra para achicar o agrandar la columna. La celda abre la lista.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownWideNarrow } from 'lucide-react';
+import { ArrowDownWideNarrow, GripVertical } from 'lucide-react';
 import { Delta, fmt, useMontado } from '../Shared';
 import { DESTINOS_METRICA } from '../destinos';
 import { cumpleMeta } from '../rankingConfig';
 import { ICONO_METRICA } from './iconos';
 import Via from './Via';
+import { useMoverColumnas } from './useMoverColumnas';
 
 const hay = (v) => v !== null && v !== undefined && !Number.isNaN(v);
 const ANCHO_QUIEN = 210;
@@ -47,7 +48,7 @@ function useDeslizar(ids) {
     return (id) => (el) => { if (el) nodos.current.set(id, el); else nodos.current.delete(id); };
 }
 
-export default function TablaComparativa({ columnas, filas, equipo, rol, yo, activa, metas, anchos, onOrdenar, onAncho, irAPersona }) {
+export default function TablaComparativa({ columnas, filas, equipo, rol, yo, activa, metas, anchos, onOrdenar, onAncho, onReordenar, irAPersona }) {
     const montado = useMontado();
     const envoltura = useRef(null);
     const espera = useRef(null);
@@ -59,6 +60,7 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
     const [cols, setCols] = useState({ actuales: keys, nuevas: [] });
     if (cols.actuales.join() !== keys.join()) setCols({ actuales: keys, nuevas: keys.filter(k => !cols.actuales.includes(k)) });
     const { nuevas } = cols;
+    const mover = useMoverColumnas(keys, onReordenar);
     useEffect(() => () => clearTimeout(espera.current), []);
 
     const extremos = useMemo(() => {
@@ -98,7 +100,7 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
         '--ctab-metricas': `${columnas.reduce((a, c) => a + anchoDe(c.key, ANCHO_METRICA), 0)}px`,
     };
     const sinEquipo = filas.filter(f => f.fuera).map(f => f.nombre);
-    const entra = (key) => (nuevas.includes(key) ? ' ctab-nueva' : '');
+    const entra = (key) => `${nuevas.includes(key) ? ' ctab-nueva' : ''}${mover.clase(key)}`;
 
     return (
         <div className="ctab-wrap" ref={envoltura}>
@@ -124,11 +126,14 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
                                 const Icono = ICONO_METRICA[c.key];
                                 return (
                                     <th key={c.key} scope="col" className={`${on ? 'ctab-on' : ''}${entra(c.key)}`}
-                                        aria-sort={on ? 'descending' : 'none'}
-                                        onMouseEnter={(e) => mostrarTip(c, e.currentTarget)} onMouseLeave={ocultarTip}>
-                                        <button type="button" onClick={() => onOrdenar(c.key)} aria-label={`Ordenar por ${c.label}`}
+                                        aria-sort={on ? 'descending' : 'none'} {...mover.destino(c.key)}
+                                        onMouseEnter={(e) => { if (!mover.arrastrando) mostrarTip(c, e.currentTarget); }} onMouseLeave={ocultarTip}>
+                                        <button type="button" onClick={() => onOrdenar(c.key)}
+                                            aria-label={`Ordenar por ${c.label}. Alt y flechas para moverla`}
                                             aria-describedby={tip?.c.key === c.key ? 'ctab-tip' : undefined}
+                                            {...mover.asa(c.key)} onDragStartCapture={ocultarTip}
                                             onFocus={(e) => mostrarTip(c, e.currentTarget.parentElement, true)} onBlur={ocultarTip}>
+                                            <GripVertical className="ctab-th-asa" aria-hidden="true" />
                                             {Icono && <Icono className="ctab-th-ico" aria-hidden="true" />}
                                             <span className="ctab-th-txt">{c.corto || c.label}</span>
                                             {on && <ArrowDownWideNarrow className="ctab-th-dir" aria-hidden="true" />}
@@ -207,7 +212,7 @@ export default function TablaComparativa({ columnas, filas, equipo, rol, yo, act
                     <p className="ctab-tip__t">{tip.c.label}</p>
                     {tip.c.desc && <p className="ctab-tip__d">{tip.c.desc}</p>}
                     <p className="ctab-tip__pie">
-                        {tip.c.key === activa ? 'Ordena · mayor a menor' : 'Tocá para ordenar'}
+                        {tip.c.key === activa ? 'Ordena · mayor a menor' : 'Tocá para ordenar'} · arrastrá para mover
                         {hay(metas[tip.c.key]) && <> · meta {fmt.porFormato(metas[tip.c.key], tip.c.formato)}</>}
                     </p>
                 </div>

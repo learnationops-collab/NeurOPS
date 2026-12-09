@@ -691,3 +691,6 @@
 - Los cuatro close rate son columnas propias: se pueden ver juntos. Salen el título, los chips, el desplegable del close rate, pesos, puntaje, mínimos y el sentido del orden (siempre de mayor a menor).
 - Quién entra se elige en la píldora de personas de arriba, que en Comparativas tilda a varias.
 - Encabezados cortos con su descripción en una tarjeta al pasar; columnas que se achican y agrandan desde el borde y quedan guardadas; filas que se deslizan al reordenar.
+
+### 08/12/2026 · Comparativas: mover columnas (ADR-W448)
+- Los encabezados se arrastran a la izquierda o la derecha para ordenar las columnas como cada uno quiera (también Alt + flechas). Queda guardado.

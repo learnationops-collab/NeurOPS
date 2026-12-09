@@ -11,7 +11,7 @@
  */
 
 export const CONFIG_BASE = {
-    metricas: null, // keys prendidas, en cualquier orden; null = las `base` del catálogo
+    metricas: null, // keys prendidas, en el orden de las columnas; null = las `base` del catálogo
     metas: {},      // key -> meta a alcanzar
     excluidos: [],  // ids de personas fuera de la tabla
     anchos: {},     // key de columna -> ancho en px
@@ -55,11 +55,22 @@ export const hayCambios = (c) => c.metricas !== null || Object.keys(c.metas).len
 /** Las keys prendidas: las elegidas o, sin elegir, las `base` del catálogo. */
 export const keysPrendidas = (catalogo, config) => config.metricas ?? catalogo.filter(m => m.base).map(m => m.key);
 
-/** Las columnas de la tabla, en el orden del catálogo. Siempre queda al menos una. */
+/** Las columnas de la tabla, en el orden en que las dejó quien mira (arrastrando encabezados, ADR-W448); sin elegir
+ *  nada, en el del catálogo. Siempre queda al menos una. */
 export const columnasVisibles = (catalogo, config) => {
-    const keys = keysPrendidas(catalogo, config);
-    const salida = catalogo.filter(m => keys.includes(m.key));
+    const porKey = new Map(catalogo.map(m => [m.key, m]));
+    const salida = keysPrendidas(catalogo, config).map(k => porKey.get(k)).filter(Boolean);
     return salida.length ? salida : catalogo.slice(0, 1);
+};
+
+/** Las keys con `key` movida al lado (`izq`/`der`) de `destino`. */
+export const moverKey = (keys, key, destino, lado) => {
+    if (key === destino) return keys;
+    const sin = keys.filter(k => k !== key);
+    const i = sin.indexOf(destino);
+    if (i < 0) return keys;
+    sin.splice(lado === 'izq' ? i : i + 1, 0, key);
+    return sin;
 };
 
 /** El catálogo partido en sus secciones (`grupo`), en el orden en que llegan. */

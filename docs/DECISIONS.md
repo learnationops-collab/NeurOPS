@@ -3830,3 +3830,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El «vos» de la tabla es siempre quien mira, aunque haya una persona elegida en otra pestaña.
 - **Qué se pierde:** el puntaje compuesto con pesos y los mínimos para entrar; ordenar de menor a mayor; las configuraciones guardadas en v1.
 - **Consecuencias:** `PanelRanking.jsx`, `ChipsMetricas.jsx` y `rankingConfig.css` se borran; `Comparativas.test.jsx` sigue escrito para el ranking viejo.
+
+## ADR-W448 · Comparativas: mover columnas arrastrando el encabezado
+
+- **Fecha:** 08/12/2026
+- **Estado:** aceptada (pedido de Mario sobre ADR-W447)
+- **Contexto:** con 21 métricas para elegir, el orden del catálogo no siempre es el que cada uno quiere leer.
+- **Decisión:** el encabezado de cada columna se arrastra a la izquierda o a la derecha de otro (un asa aparece al pasar, una línea marca dónde cae y la columna movida destella al llegar); con el teclado, Alt + flecha. El orden se guarda en la misma lista de métricas prendidas (`metricas`), así que una métrica que se prende entra al final. Mover no cambia por cuál columna se ordena.
+- **Qué se pierde:** nada; sin mover nada sigue el orden del catálogo.
+- **Consecuencias:** en el teléfono el arrastre nativo no anda; el orden se arma desde la compu y se ve igual en el teléfono.
