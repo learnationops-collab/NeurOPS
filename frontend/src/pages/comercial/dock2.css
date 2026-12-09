@@ -1,5 +1,5 @@
 /* Dock 2.0 (components/DockSecciones.jsx), como el de Leadership y la Academia: en una pantalla ancha,
-   tres islas sueltas. Izquierda, lo fijado; centro, la navegación; derecha, Herramientas y la sesión. */
+   tres islas sueltas. Izquierda, Herramientas y lo fijado; centro, la navegación; derecha, solo el avatar (ADR-W452). */
 .dc-shell .dock-barra{position:fixed;left:0;right:0;bottom:calc(var(--s6) + env(safe-area-inset-bottom,0px));z-index:60;
   display:grid;grid-template-columns:1fr minmax(0,max-content) 1fr;align-items:center;gap:var(--s4);
   padding:0 var(--s6);pointer-events:none}
@@ -13,6 +13,7 @@
 .dc-shell .dock-isla--izq{justify-self:start;grid-column:1}
 .dc-shell .dock-isla--izq:empty{visibility:hidden;pointer-events:none}
 .dc-shell .dock-isla--der{justify-self:end;grid-column:3}
+.dc-shell .dock-isla--der:empty{visibility:hidden;pointer-events:none}
 
 /* Editar la navegación (DockEdicion.jsx). */
 .dc-shell .dock--editando{outline:2px dashed var(--brand-secondary);outline-offset:3px}

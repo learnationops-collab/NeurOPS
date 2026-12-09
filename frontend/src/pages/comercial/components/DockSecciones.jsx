@@ -55,14 +55,14 @@ const HUMO_DOCK = ['var(--brand-secondary)', 'var(--brand-primary)',
  * cuando no entran, el dock se aprieta (`dock--apretado`: menos aire y letra un punto más chica) y,
  * si ni así entra, scrollea de costado como en el teléfono.
  *
- * Tres zonas (19/10/2026): a la izquierda las acciones fijadas (`DockFijadas`), en el medio la
- * navegación y a la derecha la sesión. Las fijadas salen del `MenuSesion` que va en `despues`: se las
+ * Tres zonas (19/10/2026): a la izquierda las acciones fijadas (`DockFijadas`, desde el 09/12/2026 después
+ * de Herramientas), en el medio la navegación y a la derecha la sesión. Las fijadas salen del `MenuSesion` que va en `despues`: se las
  * pasa por `DockContexto` con `publicar`, y el dock las guarda solo si cambiaron (se compara una firma,
  * no la lista, que es nueva en cada render). Tocar una corre la acción más reciente de esa opción.
  *
  * Dock 2.0 (17/11/2026, como el de Leadership y la Academia): en una pantalla ancha son tres islas
- * sueltas. Izquierda, lo fijado; centro, la navegación; derecha, «Herramientas» (`BotonHerramientas`)
- * y la sesión. La navegación se edita (ordenar, ocultar, renombrar: `ventanas/navegacionDock.js`), y
+ * sueltas. Desde el 09/12/2026 (ADR-W452): izquierda, las herramientas («Herramientas», `BotonHerramientas`,
+ * y lo fijado); centro, la navegación; derecha, solo el avatar. La navegación se edita (ordenar, ocultar, renombrar: `ventanas/navegacionDock.js`), y
  * una sección oculta se abre desde Herramientas o fijada a la izquierda. En un teléfono vuelve a ser
  * una sola barra.
  */
@@ -259,7 +259,8 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
         compacto && claseSinLugar, desborda && 'dock--desborda', nav.editando && 'dock--editando', 'caja'];
     // Plegada, la barra lateral muestra hasta 3 fijadas; el resto, en Herramientas.
     const plegada = lateral && !modo.desplegada;
-    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones} onElegir={correr} sep={angosto && !lateral ? 'despues' : null}
+    // Dock 2.0 (09/12/2026, igual en la Academia y Leadership): Herramientas abre la izquierda y lo fijado va después.
+    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones} onElegir={correr} sep={lateral ? null : 'antes'}
         tope={plegada ? 3 : null} onMas={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />;
     const herr = (
         <BotonHerramientas usuario={usuario} onEditar={todasLasSecciones.length > 1 && usuario ? () => nav.editar(true) : null}
@@ -269,7 +270,14 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     const centro = (
         <nav className={clases.filter(Boolean).join(' ')} aria-label={ariaLabel}>
             <Humo colores={HUMO_DOCK} />
-            {angosto && fijadas}
+            {angosto && (
+                <>
+                    <BotonSimulando usuario={usuario} />
+                    {herr}
+                    {fijadas}
+                    <span className="dock-sep" />
+                </>
+            )}
             {antes}
             {antes && <span className="dock-sep" />}
             <div className="dock-nav" ref={navRef}>
@@ -302,8 +310,6 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             {angosto && (
                 <div className="dock-despues">
                     <span className="dock-sep" />
-                    <BotonSimulando usuario={usuario} />
-                    {herr}
                     {despues}
                 </div>
             )}
@@ -327,6 +333,9 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             {angosto ? centro : (
                 <div className="dock-barra">
                     <div className="dock-isla dock-isla--izq">
+                        {/* Simulando, el fantasma para volver, va al lado de Herramientas (ADR-W439). */}
+                        <BotonSimulando usuario={usuario} />
+                        {herr}
                         {fijadas}
                         {chatsEnIsla && usuario && (
                             <button type="button" className="dock-fijada dock-chats-suelto"
@@ -343,10 +352,6 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                     </div>
                     {centro}
                     <div className="dock-isla dock-isla--der">
-                        {/* Simulando, el fantasma para volver va acá, al lado de Herramientas (ADR-W439). */}
-                        <BotonSimulando usuario={usuario} />
-                        {herr}
-                        {despues && <span className="dock-sep" />}
                         {despues && (
                             // Al pasar el mouse por el avatar, la misma tarjeta que la barra lateral. Su Herramientas
                             // abre el menú de la isla (el de la tarjeta se escondería al irse el mouse).

@@ -729,5 +729,8 @@
 - Ajustes: referencias de Rendimiento (promedio de 90 días o valor fijo, mínimos y madurez) en la tabla nueva `marketing_referencias`, la conexión con Meta y el generador de UTMs.
 - Otras se separa en `OtrasVista` y archivar/agrupar palabras clave en `useAccionesDeClaves`, para usarlos en la vista nueva.
 
+### 09/12/2026 · Dock 2.0: Herramientas a la izquierda (ADR-W452)
+- La isla izquierda del dock abre con Herramientas (y Simulando al lado), seguida de lo fijado; la derecha queda solo para el avatar. En el teléfono, el mismo orden en la barra única. Igual en la Academia y Leadership.
+
 ### 09/12/2026 · Marketing unificado en el Portal (ADR-W453)
 - La tarjeta Marketing del Portal y la entrada de la dirección de marketing abren `/marketing` en lugar de `/admin/workshops`.

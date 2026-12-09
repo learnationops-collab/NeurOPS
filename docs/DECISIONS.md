@@ -3862,6 +3862,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** Setting › Analizar (embudo desde los mensajes de Meta y demora a la agenda) no entra en la vista nueva; sigue en `/admin/marketing` mientras conviven. La agrupación por anuncio y por landing de Workshop queda como estaba en su Rendimiento. Las ventas por cohorte no siguen un cobro sin persona.
 - **Consecuencias:** migración `b7e3d9a1c5f2` (tabla `marketing_referencias`). Las pantallas viejas siguen hasta aprobar cada sección; después, sus rutas redirigen a la sección equivalente. El área Marketing del Portal sigue abriendo `/admin/workshops` hasta entonces.
 
+## ADR-W452 · Dock 2.0: Herramientas a la izquierda, el avatar solo a la derecha
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Dock (`DockSecciones.jsx`, `dock2.css`); el mismo cambio en la Academia y Leadership.
+- **Contexto:** en el Dock 2.0 la isla derecha juntaba «Herramientas» y el avatar, y la izquierda solo lo fijado (vacía si no había nada). Mario pidió que cada isla tenga un solo papel, igual en las tres apps.
+- **Decisión:** izquierda, las herramientas: «Herramientas» primero (con el fantasma de Simulando al lado, ADR-W439) y después lo fijado; centro, la navegación; derecha, solo el avatar. En el teléfono, la barra única sigue el mismo orden: herramientas y fijadas al principio, el avatar pegado al final. La barra lateral no cambia: ahí no hay izquierda y derecha.
+- **Qué se pierde:** quien buscaba Herramientas al lado de su avatar la encuentra en la otra punta (el atajo Ctrl+J sigue igual).
+- **Consecuencias:** sin migración. La isla izquierda ya no queda vacía; la derecha se esconde si la pantalla no tiene sesión.
+
 ## ADR-W453 · Marketing unificado es el área Marketing del Portal
 - **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Portal (`utils/areas.js`, `utils/roleLanding.js`); Marketing.
 - **Contexto:** con W451 la vista unificada quedó en `/marketing`, pero la tarjeta Marketing del Portal y la entrada de la dirección de marketing seguían abriendo `/admin/workshops`. Mario pidió que sea una sección del Portal.
