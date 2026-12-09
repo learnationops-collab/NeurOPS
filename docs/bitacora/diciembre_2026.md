@@ -679,3 +679,9 @@
 ### 08/12/2026 · Comparativas: quien mira se ve en su ranking (ADR-W445)
 - Quien cierra pero no cuenta para el equipo (como Mario) ahora aparece en su propio ranking, marcado «· vos». Los demás no lo ven y la fila «Equipo» no cambia.
 - También aparece en el selector de persona («Todo el equipo»), solo para él.
+
+### 08/12/2026 · Comparativas: una sola tabla (ADR-W446)
+- Sale el ranking de barras: queda una tabla con todas las personas y la fila Equipo.
+- Chips arriba para elegir qué comparar (cash, show up, close rate, ticket, comisión, señas, agendas, pago completo, Residency).
+- Cada celda con su barra; mejor en verde y más baja en rojo. El encabezado ordena y vuelve a tocarse para invertir.
+- Revisión de cálculos: las filas suman la fila Equipo; se va el «por persona» que dividía mal.

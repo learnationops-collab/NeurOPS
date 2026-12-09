@@ -1641,91 +1641,10 @@
   color:var(--text-muted-40);font-variant-numeric:tabular-nums}
 
 /* ============================================================
-   16 · RANKING Y MAPA DEL EQUIPO
+   16 · COMPARATIVAS (la tabla vive en components/comparativas/comparativas.css, ADR-W446)
    ============================================================ */
-.dc-shell .rk{display:grid;gap:2px}
-.dc-shell .rk-fila{display:grid;align-items:center;gap:var(--s3);width:100%;text-align:left;
-  grid-template-columns:22px minmax(0,150px) minmax(0,1fr) 110px;
-  padding:9px 10px;border-radius:14px;transition:background-color .16s ease}
-.dc-shell .rk-fila:hover{background:var(--mat-1)}
-.dc-shell .rk-pos{width:22px;height:22px;border-radius:var(--radius-pill);
-  display:inline-flex;align-items:center;justify-content:center;
-  font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;
-  border:1px solid var(--border-main);color:var(--text-muted)}
-.dc-shell .rk-fila:first-child .rk-pos{background:var(--brand-secondary);border-color:var(--brand-secondary);
-  color:var(--on-brand)}
-.dc-shell .rk-quien{display:flex;align-items:center;gap:10px;min-width:0}
-.dc-shell .rk-riel{position:relative;height:10px;border-radius:var(--radius-pill);
-  background:var(--hueco);min-width:0}
-.dc-shell .rk-riel > i{display:block;height:100%;border-radius:var(--radius-pill);width:0;
-  transition:width .9s var(--crecer)}
-.dc-shell .rk-prom{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;
-  background:var(--text-on-surface);opacity:.75;left:0;
-  transition:left .9s var(--crecer)}
-.dc-shell .rk-val{display:grid;grid-template-rows:auto auto;gap:5px;justify-items:end;align-content:center}
-.dc-shell .rk-cifra{font-size:16px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.dc-shell .rk-delta{display:flex;justify-content:flex-end;min-height:22px}
-@media (max-width:660px){
-  .dc-shell .rk-fila{grid-template-columns:22px minmax(0,1fr) auto;row-gap:8px}
-  .dc-shell .rk-riel{grid-column:1 / -1}
-}
-/* Mapa del equipo: una matriz sobria — encabezados de rotulo, numeros
-   tabulares alineados a la derecha y la columna de nombres siempre fija. */
 .dc-shell .mapa{margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--border-subtle)}
 .dc-shell .mapa-scroll{overflow-x:auto;margin:0 calc(var(--s4) * -1);padding:0 var(--s4)}
-/* El ancho minimo crece con la cantidad de columnas: asi los encabezados
-   de dos lineas nunca se pisan y, si no entran, la tabla scrollea. */
-.dc-shell .mapa-grid{min-width:max(760px,calc(170px + var(--n) * 78px));display:grid}
-.dc-shell .mapa-fila{display:grid;align-items:center;
-  grid-template-columns:minmax(164px,1.3fr) repeat(var(--n),minmax(0,1fr));
-  border-bottom:1px solid var(--border-subtle)}
-.dc-shell .mapa-fila:last-child{border-bottom:0}
-.dc-shell .mapa-fila:not(.mapa-cab):not(.mapa-equipo):hover .mapa-celda{color:var(--text-on-surface)}
-.dc-shell .mapa-cab{border-bottom:1px solid var(--border-main)}
-.dc-shell .mapa-cab > *{min-height:46px;display:flex;align-items:flex-end;justify-content:flex-end;
-  padding:0 10px 9px;text-align:right;white-space:normal;
-  font-size:9.5px;font-weight:900;line-height:1.25;letter-spacing:.05em;text-transform:uppercase;
-  color:var(--text-muted-40);transition:color .16s ease}
-.dc-shell .mapa-cab button{font-family:inherit;font-size:9.5px;font-weight:900;letter-spacing:.07em;
-  text-transform:uppercase;color:var(--text-muted-40);cursor:pointer}
-/* Una palabra más larga que su columna («CUALIFICACIÓN» en un teléfono) se parte —con guion si el
-   navegador sabe español— en vez de montarse sobre la de al lado (10/10/2026). `anywhere` y no
-   `break-word`: el texto es un ítem flex alineado a la derecha y solo `anywhere` le baja el ancho
-   mínimo; con `break-word` se salía hacia la izquierda, encima del encabezado vecino. */
-.dc-shell .mapa-cab > *{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere;min-width:0}
-/* En el teléfono la tabla scrollea igual: columnas de 120 px y ningún rótulo partido al medio. */
-@media (max-width:760px){.dc-shell .mapa-grid{min-width:calc(170px + var(--n) * 120px)}}
-.dc-shell .mapa-cab button:hover{color:var(--text-muted)}
-.dc-shell .mapa-cab .activa{color:var(--text-on-surface)}
-.dc-shell .mapa-celda{height:40px;display:flex;align-items:center;justify-content:flex-end;gap:6px;
-  padding:0 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;
-  color:var(--text-muted);transition:color .16s ease}
-.dc-shell button.mapa-celda{cursor:pointer}
-.dc-shell button.mapa-celda:hover{color:var(--brand-secondary)}
-.dc-shell .mapa-celda.alta{color:var(--success)}
-.dc-shell .mapa-celda.baja{color:var(--error)}
-.dc-shell .mapa-celda.alta,
-.dc-shell .mapa-celda.baja{font-weight:900}
-.dc-shell .mapa-celda::before{content:"";width:4px;height:4px;border-radius:50%;background:transparent;flex-shrink:0;order:-1}
-.dc-shell .mapa-celda.alta::before{background:var(--success)}
-.dc-shell .mapa-celda.baja::before{background:var(--error)}
-.dc-shell .mapa-celda.marcada,
-.dc-shell .mapa-cab .marcada{
-  background:color-mix(in srgb,var(--text-on-surface) 5%,transparent)}
-.dc-shell .mapa-fila:first-child .marcada{border-radius:8px 8px 0 0}
-.dc-shell .mapa-fila:last-child .marcada{border-radius:0 0 8px 8px}
-.dc-shell .mapa-celda.info{cursor:help}
-.dc-shell .mapa-equipo{border-top:1px solid var(--border-main);border-bottom:0}
-.dc-shell .mapa-equipo .mapa-celda{color:var(--text-on-surface);font-weight:900}
-.dc-shell .mapa-quien{display:flex;align-items:center;gap:9px;min-width:0;padding:0 12px 0 4px;
-  justify-content:flex-start !important}
-/* La columna de nombres solo se congela —con su fondo opaco— cuando la
-   tabla no entra y hay scroll horizontal de verdad. */
-@media (max-width:900px){
-  .dc-shell .mapa-quien{position:sticky;left:0;z-index:1;background:var(--bg-flotante);padding-left:10px;
-    box-shadow:1px 0 0 var(--border-subtle),10px 0 14px -10px rgba(0,0,0,.5)}
-}
-.dc-shell .mapa-quien .celda{font-size:13px;font-weight:600}
 .dc-shell .mapa-leyenda{display:flex;align-items:center;gap:var(--s3);margin-top:0}
 .dc-shell .mapa-leyenda span{display:inline-flex;align-items:center;gap:6px;
   font-size:11px;font-weight:600;color:var(--text-muted-40)}

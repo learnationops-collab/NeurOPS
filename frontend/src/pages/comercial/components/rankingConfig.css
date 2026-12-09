@@ -49,4 +49,3 @@
 }
 
 /* La meta en la barra del ranking: una marca en la posición de la meta, distinta de la del promedio. */
-.dc-shell .rk-prom.rk-meta{background:var(--brand-secondary);opacity:1}

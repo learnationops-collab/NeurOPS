@@ -111,7 +111,7 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
         role = 'closer' if rol == ROL_CLOSERS else 'setter'
         if yo is None or role not in yo.roles or not yo.is_active or any(m['id'] == yo.id for m in filas):
             return filas
-        return sorted(filas + [{'id': yo.id, 'nombre': yo.username, 'rol': role}], key=lambda m: m['nombre'].lower())
+        return sorted(filas + [{'id': yo.id, 'nombre': yo.username, 'rol': role, 'fuera': True}], key=lambda m: m['nombre'].lower())
 
     @staticmethod
     def miembros_triage():

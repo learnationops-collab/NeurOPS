@@ -1057,7 +1057,8 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
                 d = delta(datos.get(metrica['key']), anterior.get(metrica['key']), modo)
                 if d:
                     deltas[metrica['key']] = d
-        filas.append({'id': m['id'], 'nombre': m['nombre'], **datos, 'deltas': deltas})
+        # `fuera`: quien mira y no suma a la fila Equipo (ADR-W445); la tabla lo marca.
+        filas.append({'id': m['id'], 'nombre': m['nombre'], 'fuera': bool(m.get('fuera')), **datos, 'deltas': deltas})
 
     # La fila "Equipo" NO es la suma de las filas de arriba: las tasas se recalculan sobre el
     # total del equipo. Promediar los porcentajes de gente con volúmenes muy distintos da un

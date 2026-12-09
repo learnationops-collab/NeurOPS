@@ -169,7 +169,13 @@ export const puntajes = (filas, metricas, config, rol) => {
  * puntaje del equipo es el promedio de las filas que entran.
  */
 export const armarVista = (datos, config) => {
-    const metricas = metricasVisibles(datos.metricas, config);
+    // Las columnas informativas (pago completo, Residency) también se prenden y apagan (ADR-W446): si
+    // queda alguna de ellas, las métricas pueden quedar todas apagadas.
+    const columnasInfo = (datos.columnas_info || []).filter(c => !config.ocultas.includes(c.key));
+    const quedan = datos.metricas.filter(m => !config.ocultas.includes(m.key));
+    const metricas = columnasInfo.length && !quedan.length
+        ? (config.compuesto ? [METRICA_PUNTAJE] : [])
+        : metricasVisibles(datos.metricas, config);
     let filas = filtrarFilas(datos.filas, config);
     let equipo = datos.equipo;
     if (config.compuesto) {
@@ -181,7 +187,7 @@ export const armarVista = (datos, config) => {
             [KEY_PUNTAJE]: validos.length ? Math.round(validos.reduce((a, b) => a + b, 0) / validos.length * 10) / 10 : null,
         };
     }
-    return { ...datos, metricas, filas, equipo };
+    return { ...datos, metricas, columnas_info: columnasInfo, filas, equipo };
 };
 
 /** La métrica que se mira: la elegida en la sesión, si no la inicial de la configuración, si no la primera. */

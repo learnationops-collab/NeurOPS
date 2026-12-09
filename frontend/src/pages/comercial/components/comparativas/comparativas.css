@@ -1,0 +1,95 @@
+/* Comparativas: una sola tabla (ADR-W446). Chips para elegir qué comparar, cifra + barra por celda, la
+   columna que ordena resaltada. Tokens del tablero (comercial.css); encabezados como Learnation Marketing. */
+.dc-shell .ctab-cab{align-items:center;gap:var(--s3);flex-wrap:wrap}
+.dc-shell .ctab-aviso{margin:var(--s3) 0}
+
+/* Qué comparar */
+.dc-shell .ctab-chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s3) 0 var(--s4)}
+.dc-shell .ctab-chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;
+  border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap;color:var(--text-muted);
+  background:rgba(255,255,255,.035);border:1px solid var(--border-subtle);
+  transition:background .2s,border-color .2s,color .2s,transform .15s;
+  animation:ctab-entra .4s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.dc-shell .ctab-chip:hover{color:var(--text-on-surface);border-color:var(--border-main)}
+.dc-shell .ctab-chip:active{transform:scale(.96)}
+.dc-shell .ctab-chip:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:2px}
+.dc-shell .ctab-chip--on{color:var(--text-on-surface);background:color-mix(in srgb,var(--brand-secondary) 15%,transparent);
+  border-color:color-mix(in srgb,var(--brand-secondary) 36%,transparent)}
+.dc-shell .ctab-chip__ico{width:18px;height:18px;border-radius:var(--radius-pill);display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.06);transition:background .2s,transform .3s cubic-bezier(.32,.72,0,1)}
+.dc-shell .ctab-chip__ico svg{width:11px;height:11px}
+.dc-shell .ctab-chip--on .ctab-chip__ico{background:var(--brand-secondary);color:#fff;transform:scale(1.05)}
+
+/* La tabla */
+.dc-shell .ctab-scroll{margin-top:0}
+.dc-shell .ctab{width:100%;min-width:calc(240px + var(--n) * 118px);border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.dc-shell .ctab th,.dc-shell .ctab td{padding:0;border-bottom:1px solid var(--border-subtle);vertical-align:middle}
+.dc-shell .ctab thead th{border-bottom-color:var(--border-main);text-align:right}
+.dc-shell .ctab thead th button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:52px;padding:10px 12px 10px 8px;
+  display:flex;align-items:flex-end;justify-content:flex-end;gap:6px;text-align:right;
+  font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;line-height:1.35;color:rgba(255,255,255,.42);transition:color .16s}
+.dc-shell .ctab thead th button:hover{color:var(--text-muted)}
+.dc-shell .ctab thead th button:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px;border-radius:8px}
+.dc-shell .ctab-th-ico{width:13px;height:13px;flex-shrink:0;opacity:.7;margin-bottom:1px}
+.dc-shell .ctab-th-dir{width:13px;height:13px;flex-shrink:0;color:var(--brand-secondary);margin-bottom:1px}
+.dc-shell .ctab thead th.ctab-on button{color:var(--text-on-surface)}
+.dc-shell .ctab thead th.ctab-on .ctab-th-ico{color:var(--brand-secondary);opacity:1}
+.dc-shell .ctab .ctab-on{background:color-mix(in srgb,var(--brand-secondary) 6%,transparent)}
+.dc-shell .ctab thead .ctab-on{border-radius:12px 12px 0 0}
+.dc-shell .ctab tfoot .ctab-on{border-radius:0 0 12px 12px}
+
+/* Puesto y persona */
+.dc-shell .ctab-pos{width:40px;text-align:center}
+.dc-shell .ctab-pos span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--radius-pill);font-size:11px;font-weight:900;
+  color:var(--text-muted);border:1px solid var(--border-main)}
+.dc-shell .ctab-pos .ctab-1{background:var(--brand-secondary);border-color:var(--brand-secondary);color:#fff;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--brand-secondary) 40%,transparent)}
+.dc-shell .ctab th.ctab-quien{text-align:left;font-weight:600;min-width:190px}
+.dc-shell .ctab-quien__in{display:flex;align-items:center;gap:10px;min-height:62px;padding:0 12px 0 4px;min-width:0}
+.dc-shell .ctab-avatar{width:30px;height:30px;border-radius:10px;font-size:10.5px;flex-shrink:0}
+.dc-shell .ctab-avatar--setter{background:var(--info-surface);border-color:var(--info-border);color:var(--info)}
+.dc-shell .ctab-avatar--fuera{border-style:dashed}
+.dc-shell .ctab-nombre{font-size:13.5px;font-weight:700;color:var(--text-on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:7px}
+.dc-shell .ctab-nombre em{font-style:normal;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:var(--radius-pill);
+  color:var(--brand-secondary);background:color-mix(in srgb,var(--brand-secondary) 14%,transparent)}
+.dc-shell .ctab tbody tr{animation:ctab-entra .45s cubic-bezier(.32,.72,0,1) backwards;animation-delay:calc(var(--i,0) * 45ms)}
+.dc-shell .ctab tbody tr:hover > *{background-color:rgba(255,255,255,.025)}
+.dc-shell .ctab tbody tr:hover > .ctab-on{background-color:color-mix(in srgb,var(--brand-secondary) 9%,transparent)}
+
+/* Celda: cifra arriba, barra contra la mejor de la columna abajo */
+.dc-shell .ctab-celda{all:unset;box-sizing:border-box;width:100%;min-height:62px;padding:10px 12px;display:grid;align-content:center;justify-items:end;gap:7px}
+.dc-shell button.ctab-celda{cursor:pointer}
+.dc-shell button.ctab-celda:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:-2px;border-radius:8px}
+.dc-shell .ctab-cifra{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--text-muted);transition:color .16s}
+.dc-shell button.ctab-celda:hover .ctab-cifra{color:var(--brand-secondary)}
+.dc-shell .ctab-cifra .delta{font-size:10px}
+.dc-shell .ctab-nada{color:rgba(255,255,255,.22);font-weight:600}
+.dc-shell .ctab-barra{width:100%;max-width:120px;height:4px;border-radius:var(--radius-pill);background:rgba(255,255,255,.06);overflow:hidden;display:flex;justify-content:flex-end}
+.dc-shell .ctab-barra i{display:block;height:100%;border-radius:inherit;background:color-mix(in srgb,var(--text-muted) 55%,transparent);
+  transition:width .7s cubic-bezier(.32,.72,0,1)}
+.dc-shell .ctab td.alta .ctab-cifra{color:var(--success)}
+.dc-shell .ctab td.baja .ctab-cifra{color:var(--error)}
+.dc-shell .ctab td.alta .ctab-barra i{background:var(--success)}
+.dc-shell .ctab td.baja .ctab-barra i{background:var(--error)}
+.dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-cifra{color:var(--text-on-surface)}
+.dc-shell .ctab td.ctab-on:not(.alta):not(.baja) .ctab-barra i{background:var(--brand-secondary)}
+
+/* Equipo */
+.dc-shell .ctab tfoot td,.dc-shell .ctab tfoot th{border-bottom:0;border-top:1px solid var(--border-main)}
+.dc-shell .ctab tfoot .ctab-cifra{color:var(--text-on-surface);font-weight:900}
+.dc-shell .ctab tfoot .ctab-celda small{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-top:-4px}
+.dc-shell .ctab tfoot .ctab-nombre{font-weight:900;cursor:help}
+
+@keyframes ctab-entra{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .ctab-chip,.dc-shell .ctab tbody tr{animation:none}
+  .dc-shell .ctab-barra i,.dc-shell .ctab-chip__ico{transition:none}
+}
+/* Teléfono: la persona queda fija a la izquierda mientras la tabla se desliza */
+@media (max-width:760px){
+  .dc-shell .ctab{min-width:calc(200px + var(--n) * 108px)}
+  .dc-shell .ctab-pos{display:none}
+  .dc-shell .ctab .ctab-quien{position:sticky;left:0;z-index:1;background:var(--bg-flotante);min-width:150px}
+  .dc-shell .ctab-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--s4) * -1);margin-right:calc(var(--s4) * -1);padding:0 var(--s4)}
+  .dc-shell .ctab-chips::-webkit-scrollbar{display:none}
+}
