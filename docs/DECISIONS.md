@@ -3952,3 +3952,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Integraciones sale del dock de Operaciones y es una herramienta de Operaciones (operador y admin): primero en Herramientas › «De Operaciones», en otras secciones por el buscador. El link viejo (`?step=integraciones`) abre la herramienta.
 - **Qué se pierde:** la sección Integraciones del dock.
 - **Consecuencias:** sin migración. Los Ajustes de embudos y los broadcasts del taller quedan donde estaban.
+
+## ADR-W462 · Seguimientos: el botón «Sumarme» vuelve a la landing (corrige ADR-W461)
+- **Fecha:** 09/12/2026 · **Estado:** implementada · **Subsistema:** Inbox › seguimientos automáticos (`cadencias.py`, `workshop_agenda_service.variables_del_proximo`).
+- **Contexto:** ADR-W461 mandó el botón directo al grupo de WhatsApp. El problema no era la landing sino el link: apuntaba a la portada de institute (403) y no a una página de clase. Santi prefiere que pase por una landing que funcione.
+- **Decisión:** `{workshop_link}` vuelve a ser el link del embudo, ahora `institute.thelearnation.com/clase-hero/` con las mismas UTM (la landing más visitada de la semana; lee el grupo del taller de Work). El grupo del próximo taller queda disponible como `{workshop_grupo}`; `{workshop_fecha}` sigue saliendo sola.
+- **Qué se pierde:** si la landing se cae, el botón vuelve a no abrir: no hay chequeo automático del link.
+- **Consecuencias:** sin migración. Las UTM vuelven a medir quién tocó «Sumarme».

@@ -795,3 +795,6 @@
 ### 09/12/2026 · Operaciones › Integraciones pasa a Herramientas (ADR-W463)
 - Integraciones (los Drives de las notas de Meet y sus categorías) ya no es una sección del dock de Operaciones: está en Herramientas › «De Operaciones». El link viejo la abre.
 - La herramienta por sección de Marketing quedó como ADR-W462 (la W461 la tomó otro cambio el mismo día).
+
+### 09/12/2026 · «Sumarme» vuelve a la landing (ADR-W462)
+- El botón de los seguimientos lleva a `institute.thelearnation.com/clase-hero/` con UTM (antes, la portada de institute, que da 403). La landing manda al grupo del taller. El grupo queda como `{workshop_grupo}`; la fecha sigue saliendo sola.

@@ -22,8 +22,8 @@ function Variables({ filas, onCambiar }) {
             ))}
             <LinkButton onClick={() => set([...filas, ['', '']])}>Agregar variable</LinkButton>
             <p className="t-cap mut">En el texto o el link de un seguimiento automático, <b>{'{variable}'}</b> se reemplaza por su valor.
-                <b>{'{workshop_fecha}'}</b> y <b>{'{workshop_link}'}</b> salen solas del próximo taller de Workshop › Próximos talleres
-                (su fecha y su grupo de WhatsApp): lo que se cargue acá con esos nombres no se usa mientras haya un taller por delante.</p>
+                <b>{'{workshop_fecha}'}</b> y <b>{'{workshop_grupo}'}</b> salen solas del próximo taller de Workshop
+                (su fecha y su grupo de WhatsApp). <b>{'{workshop_link}'}</b> es la landing que se carga acá: probala antes de guardarla.</p>
         </div>
     );
 }

@@ -41,6 +41,7 @@ def clave(embudo, fase, paso):
 
 def variables_de(contacto, embudo):
     """Las del embudo, pisadas por las del próximo taller (fecha y grupo salen solos de Próximos talleres)."""
+    # workshop_link queda del embudo: la landing con UTM, que ya manda al grupo del taller.
     from app.services.workshop_agenda_service import variables_del_proximo
     nombre = (contacto.nombre or '').strip().split(' ')[0]
     return {**(embudo.variables or {}), **variables_del_proximo(),

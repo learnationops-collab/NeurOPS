@@ -175,9 +175,10 @@ DIAS = ('lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'doming
 
 
 def variables_del_proximo(ahora=None):
-    """{workshop_fecha: 'sábado 12/12', workshop_link: grupo de WhatsApp} del próximo taller que no empezó.
+    """{workshop_fecha: 'sábado 12/12', workshop_grupo: grupo de WhatsApp} del próximo taller que no empezó.
 
     Lo usan los seguimientos automáticos del Inbox: cambian solos al pasar el taller. Sin taller por delante, {}.
+    `workshop_link` (la landing con UTM) sigue siendo del embudo: la landing ya lleva al grupo del taller.
     """
     ahora = ahora or datetime.utcnow()
     for fila in proximos_publicos(ahora):
@@ -187,7 +188,7 @@ def variables_del_proximo(ahora=None):
         dia = dia_local(inicio, zona(None))
         salida = {'workshop_fecha': f'{DIAS[dia.weekday()]} {dia.day:02d}/{dia.month:02d}'}
         if fila.get('whatsapp'):
-            salida['workshop_link'] = fila['whatsapp']
+            salida['workshop_grupo'] = fila['whatsapp']
         return salida
     return {}
 
