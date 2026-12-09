@@ -89,3 +89,35 @@ def entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
 def limites_utc(desde, hasta):
     """[inicio, fin] en UTC naive de los días `desde`..`hasta` de Argentina (para quien filtra `LeadAnswer` directo)."""
     return a_utc(datetime.combine(desde, datetime.min.time())), a_utc(datetime.combine(hasta, datetime.max.time()))
+
+
+def calificacion_de_contactos(igsids):
+    """{igsid: 'true' | 'false' | None}: la calificación de Marketing de cada contacto del Inbox, la de su última palabra
+    clave, con la misma regla que `entradas_del_periodo` (el flujo, y después el closer, el formulario o el «No lead»).
+
+    La usa el reporte del setter para contar sus cualificados igual que Marketing (ADR-W465)."""
+    from app.automatizaciones.registro import PREFIJO
+
+    externos = {f'{PREFIJO}{i}': i for i in igsids}
+    conversacion = {}
+    for tanda in _en_tandas(externos):
+        conversacion.update({cid: externos[ext] for cid, ext in db.session.query(Conversation.id, Conversation.external_id)
+                             .filter(Conversation.external_id.in_(tanda))})
+    salida = dict.fromkeys(igsids)
+    if not conversacion:
+        return salida
+    from app.services.anuncios_claves_service import _clave_de_cada_anuncio
+    cortes = calificacion_service.descalificados_con_motivo()
+    for grupo in _por_persona(set(conversacion), _clave_de_cada_anuncio()).values():
+        filas = grupo['filas']
+        if not filas:
+            continue
+        clave = filas[-1][1]
+        entro = next(creada for creada, c, _, _ in filas if c == clave)
+        valor = calificacion_service.ultima_calificacion(v for _, c, v, _ in filas if c == clave)
+        corte = max((cortes[lid] for lid in grupo['leads'] if lid in cortes), default=None)
+        final = calificacion_service.efectiva(valor, entro, corte[0] if corte else None)
+        for lid in grupo['leads']:
+            if lid in conversacion:
+                salida[conversacion[lid]] = final
+    return salida

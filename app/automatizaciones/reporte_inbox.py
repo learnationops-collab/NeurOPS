@@ -12,9 +12,11 @@ otra persona del equipo desde el Inbox, no.
 Cómo se cuenta cada número (por canal, `fases.canal`):
 
 - Nuevos mensajes: conversaciones cuyo primer mensaje del lead cayó ese día.
-- No leads / In-abribles: de esas, las marcadas en esa fase, o las que el bot dio por no calificadas.
-- Entrantes cualificados: de esas, las que contestaron algo (al bot o al equipo) y no son in-abribles.
-  Como en el formulario, incluyen a los no leads; las que no contestaron son lo que sobra.
+- In-abribles: de esas, las marcadas en esa fase.
+- Cualificados y no leads: con la regla de Marketing (ADR-W465, `entradas_setting_service.calificacion_de_contactos`):
+  el flujo las calificó o descalificó, y después el closer, el formulario o el «No lead» del Inbox pueden bajarlas.
+  «Entrantes cualificados» (`leads`) son las que tienen calificación, sí o no; como en el formulario, incluyen a los
+  no leads. Lo que sobra («no contestaron») son las que todavía no tienen calificación.
 - Embudo (dolor, oferta, link): conversaciones que llegaron ese día por primera vez a esa etapa
   (`ig_fases`, lo que marca el setter o «Adelantar»). Una etapa agregada a Conversión (ADR-W307) es una
   columna más, con su id (`fases.columnas_reporte`).
@@ -46,8 +48,9 @@ from zoneinfo import ZoneInfo
 
 from app import db
 from app.automatizaciones import bandeja, fases, seguimientos_hechos
-from app.automatizaciones.modelos import AutEjecucion, IgContacto, IgFase, IgMensaje
+from app.automatizaciones.modelos import IgContacto, IgFase, IgMensaje
 from app.whatsapp.cliente import es_whatsapp
+from app.services import entradas_setting_service
 
 SEGUIMIENTO_H = seguimientos_hechos.SEGUIMIENTO_H
 # Sin definición acordada: las aperturas en dolor.
@@ -133,8 +136,9 @@ def contar(setter_id, fecha, tz):
     cambios = defaultdict(list)
     for f in IgFase.query.filter(IgFase.contacto_id.in_(ids)).order_by(IgFase.en):
         cambios[f.contacto_id].append((f.en, f.fase))
-    no_califica = {c for (c,) in db.session.query(AutEjecucion.contacto_id)
-                   .filter(AutEjecucion.contacto_id.in_(ids), AutEjecucion.califica.is_(False))}
+    # Cualificado o no, con la regla de Marketing (ADR-W465): los que entraron hoy.
+    de_hoy = [cid for cid in ids if any(lead and ini <= en < fin for en, lead in mensajes.get(cid, []))]
+    calificacion = entradas_setting_service.calificacion_de_contactos({contactos[c].igsid for c in de_hoy})
 
     for cid, canal in suyas.items():
         c = salida.get(canal)
@@ -159,10 +163,10 @@ def contar(setter_id, fecha, tz):
             if fase == 'inabrible':
                 c['inabribles'] += 1
                 detalle[f'{canal}.inabribles'].append(quien(primero_lead))
-            elif primera_salida and any(lead and en > primera_salida for en, lead in msgs):
+            elif calificacion.get(ct.igsid) in ('true', 'false'):
                 c['leads'] += 1
                 detalle[f'{canal}.leads'].append(quien(primero_lead))
-                if fase == 'nolead' or cid in no_califica:
+                if calificacion[ct.igsid] == 'false':
                     c['no_lead'] += 1
                     detalle[f'{canal}.no_lead'].append(quien(primero_lead))
             detalle[f'{canal}.entrantes'].append(quien(primero_lead))

@@ -52,7 +52,7 @@ const PanelCualificacion = ({ r }) => (
             <Gruesa i={0} label="Cualificados" cuenta={fmt.num(r.cualificados)}
                 help="Leads cualificados que cargó el setter; antes del 15/10, entrantes sin no leads ni in-abribles."
                 pct={fmt.pct(r.cualificacion)} tone="success" w={r.cualificacion} />
-            <Gruesa i={1} label="Sin respuesta" cuenta={fmt.num(r.no_contestaron)}
+            <Gruesa i={1} label="Sin calificar" cuenta={fmt.num(r.no_contestaron)}
                 help="Entrantes que no son leads cualificados, no leads ni in-abribles; desde el 15/10."
                 pct={fmt.pct(r.no_contestaron_pct)} tone="idle" w={r.no_contestaron_pct} />
             <Gruesa i={2} label="No leads" cuenta={fmt.num(r.no_lead)}
@@ -278,7 +278,7 @@ const Canal = ({ clave, d, activo }) => (
         ]} />
         <div className="datos">
             {clave !== 'sin_canal' && (
-                <DatoCanal nombre="Sin respuesta" valor={fmt.num(d.no_contestaron)}
+                <DatoCanal nombre="Sin calificar" valor={fmt.num(d.no_contestaron)}
                     ayuda="Entrantes que no son leads cualificados, ni no leads, ni in-abribles." />
             )}
             <DatoCanal nombre="No leads" valor={fmt.num(d.no_lead)} ayuda="Entrantes marcados como no lead." />

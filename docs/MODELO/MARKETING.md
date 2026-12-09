@@ -4,7 +4,7 @@ Cómo se cuenta hoy cada cifra de Marketing (Setting, Workshop, Todos) y cómo s
 
 ## Lead, gasto y venta: una sola definición (ADR-W037)
 
-**Entrada de Setting (ADR-W464, `entradas_setting_service.py`):** el día es el de Argentina (como el reporte del setter), no UTC; las entradas que abre una campaña orgánica del Inbox (historias) no cuentan como Setting ni salen en Entrantes, y en el reporte del setter esas conversaciones van a Inbound; la marca «No lead» del Inbox descalifica. Así el % de cualificación de Marketing y el del reporte del setter salen de la misma base.
+**Entrada de Setting (ADR-W464, `entradas_setting_service.py`):** el día es el de Argentina (como el reporte del setter), no UTC; las entradas que abre una campaña orgánica del Inbox (historias) no cuentan como Setting ni salen en Entrantes, y en el reporte del setter esas conversaciones van a Inbound; la marca «No lead» del Inbox descalifica. Así el % de cualificación de Marketing y el del reporte del setter salen de la misma base. Desde ADR-W465 el reporte del setter también toma de acá la calificación de cada conversación (`calificacion_de_contactos`): cualificado es lo mismo en los dos.
 
 Las cuentas viven en `app/services/marketing_formulas.py` (`FORMULAS`); `anuncios_service.metricas`, `fuentes_service.metricas_de_fuente` y la pantalla (`anuncios/formulas.js`, que lee `tablero.formulas`) usan la misma. Cada pestaña dice con un ícono (`MarcaDeBase`) qué cuenta:
 

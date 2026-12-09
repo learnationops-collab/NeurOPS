@@ -803,3 +803,7 @@
 - Las historias con palabra clave (campañas orgánicas del Inbox, p. ej. «Historia GANAS») ya no cuentan como leads de Setting en Marketing ni en Entrantes, y en el reporte del setter van a Inbound, no a Anuncios. El 08/12 habían sumado 76 entrantes sin gasto y bajado la cualificación al 29%.
 - Lo que el setter marca «No lead» en el Inbox descalifica en Marketing (motivo «setter»).
 - El día de las entradas de Setting es el de Argentina, como el reporte del setter (antes, UTC).
+
+### 09/12/2026 · El reporte del setter cuenta los cualificados como Marketing (ADR-W465)
+- Cualificado, en el reporte del setter, es ahora lo que el flujo calificó (y no bajaron después el closer, el formulario o el «No lead»), igual que en Marketing. Antes era cualquiera que respondiera. Lo que todavía no tiene calificación figura como «Sin calificar» en el dashboard de setters.
+- Se recalcularon los reportes del 01 al 08/12, con las correcciones a mano de cada setter. Discord no se reenvía.
