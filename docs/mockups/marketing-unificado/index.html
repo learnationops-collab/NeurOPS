@@ -4,137 +4,59 @@
 <meta charset="utf-8">
 <title>Mockup · Marketing unificado: una vista, 5 secciones</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root { --bg:#0b0d1f; --card:#151830; --card2:#1b1f3b; --line:#2a2f52; --in:#10132a; --ink:#eef0ff; --mut:#9aa0c3; --mut2:#6d7299;
-    --ok:#2fc58a; --info:#5b9bff; --warn:#f0b440; --err:#ff6b6b; --mag:#ff3d9a; --set:#38bdf8; --ws:#f0b440; --otr:#a78bfa; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:20px 16px 120px; }
-  .wrap { max-width:1400px; margin:0 auto; display:grid; gap:16px; }
-  h1 { margin:0; font-size:26px; font-weight:800; } h2 { margin:0; font-size:16px; font-weight:800; }
-  .nota { font-size:13px; color:var(--mut); line-height:1.6; background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:12px 16px; }
-  .nota b { color:var(--ink); } .nota ul { margin:6px 0 0; padding-left:18px; }
-  .nuevo { font:800 9.5px Inter; letter-spacing:.08em; color:var(--mag); border:1px solid var(--mag); border-radius:6px; padding:1px 5px; margin-left:6px; vertical-align:2px; }
-  .viene { font-size:11px; color:var(--mut2); } .viene em { font-style:normal; color:var(--mut); }
-  .mut { color:var(--mut); } .num { font-variant-numeric:tabular-nums; } .s { font-size:12px; color:var(--mut); }
-  .panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:grid; gap:12px; }
-  .cab { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; } .sp { flex:1; }
-  .ctl { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mut); }
-  .seg { display:inline-flex; background:var(--in); border:1px solid var(--line); border-radius:10px; padding:2px; flex-wrap:wrap; }
-  .seg button { border:0; background:transparent; color:var(--mut); font:600 12px Inter; padding:6px 10px; border-radius:8px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
-  .seg button.on { background:var(--card2); color:var(--ink); }
-  .seg button i { width:8px; height:8px; border-radius:50%; }
-  .btn { border:1px solid var(--line); background:var(--card2); color:var(--ink); font:700 12px Inter; padding:8px 12px; border-radius:10px; cursor:pointer; }
-  .btn.cta { background:var(--mag); border-color:var(--mag); color:#fff; }
-  .eyebrow { font:700 10.5px Inter; letter-spacing:.09em; text-transform:uppercase; color:var(--mut2); }
-  .tono-ok { color:var(--ok); } .tono-warn { color:var(--warn); } .tono-err { color:var(--err); } .tono-gris { color:var(--mut2); }
-  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; vertical-align:1px; }
-  /* Cabecera común */
-  .tope { position:sticky; top:0; z-index:5; background:rgba(11,13,31,.92); backdrop-filter:blur(8px); border:1px solid var(--line); border-radius:18px; padding:14px 16px; display:grid; gap:10px; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; }
-  .chip { border:1px solid var(--line); background:var(--in); color:var(--mut); border-radius:999px; padding:4px 10px; font:700 11.5px Inter; cursor:pointer; }
-  .chip.on { color:var(--ink); border-color:var(--mag); }
-  .frase { font-size:12.5px; color:var(--mut); } .frase b { color:var(--ink); }
-  /* KPIs */
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-  .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:grid; gap:4px; }
-  .kpi .v { font-size:24px; font-weight:800; }
-  .kpi .c { font-size:12.5px; color:var(--mut); } .kpi .c b { font-size:14px; }
-  .vs { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:900px){ .vs{grid-template-columns:1fr;} }
-  /* Tablas */
-  .tw { overflow:auto; border:1px solid var(--line); border-radius:14px; }
-  table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  table.ancha { min-width:1250px; }
-  th { position:sticky; top:0; background:#12152b; text-align:right; font:700 10px Inter; letter-spacing:.06em; text-transform:uppercase; color:var(--mut2); padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
-  th.izq, td.izq { text-align:left; } th.grupo { text-align:center; color:var(--mut); }
-  td { padding:9px 8px; border-bottom:1px solid #1f2342; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  tr.fila { cursor:pointer; } tr.fila:hover td { background:#181c38; }
-  tr.total td { font-weight:800; background:#12152b; }
-  tr.grupo-f td { background:#141831; font-weight:700; color:var(--mut); }
-  td.sep, th.sep { border-left:1px solid var(--line); }
-  .kw b { font-size:13px; } .kw small { display:block; color:var(--mut2); font-size:11px; }
-  .pill { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 9px; font:700 11px Inter; }
-  .v-escalar { background:rgba(47,197,138,.15); color:var(--ok); } .v-mantener { background:rgba(91,155,255,.15); color:var(--info); }
-  .v-revisar { background:rgba(240,180,64,.15); color:var(--warn); } .v-cortar { background:rgba(255,107,107,.15); color:var(--err); }
-  .v-temprano { background:#22264a; color:var(--mut); }
-  .madura { font-size:10.5px; color:var(--mut2); display:block; }
-  .barrita { display:inline-flex; width:90px; height:8px; border-radius:99px; overflow:hidden; background:#22264a; vertical-align:middle; gap:1px; }
-  .barrita i { display:block; }
-  .tag { display:inline-flex; gap:5px; align-items:center; font-size:11.5px; color:var(--mut); }
-  .seg-l { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:7px; font:800 11px Inter; }
-  .sA { background:rgba(47,197,138,.18); color:var(--ok); } .sB { background:rgba(91,155,255,.18); color:var(--info); }
-  .sC { background:rgba(240,180,64,.18); color:var(--warn); } .sD { background:rgba(255,61,154,.18); color:var(--mag); } .s- { background:#22264a; color:var(--mut2); }
-  .dos { display:grid; grid-template-columns:1.2fr 1fr; gap:16px; } @media (max-width:1100px){ .dos{grid-template-columns:1fr;} }
-  .lect { display:grid; gap:8px; font-size:13px; line-height:1.5; }
-  .lect div { background:var(--in); border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .lect b { display:block; margin-bottom:2px; }
-  .barras { display:flex; align-items:flex-end; gap:3px; height:120px; padding-top:8px; }
-  .barras div { flex:1; display:flex; flex-direction:column-reverse; gap:1px; }
-  .barras i { display:block; border-radius:3px 3px 0 0; }
-  .ajuste { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
-  .ref-fila { display:grid; grid-template-columns:1fr auto; gap:8px 12px; align-items:center; background:var(--in); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
-  .ref-fila .det { grid-column:1/-1; display:flex; gap:10px; align-items:center; font-size:12px; color:var(--mut); flex-wrap:wrap; }
-  .ref-fila input, .campo { width:100px; background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:6px 8px; font:600 13px Inter; }
-  .ref-fila input:disabled { opacity:.45; }
-  .vacio { text-align:center; padding:40px 16px; color:var(--mut); font-size:13.5px; }
-  .det-kw { display:none; } .det-kw.on { display:grid; }
-  .emb-f { display:grid; grid-template-columns:120px 1fr 60px 90px; gap:10px; align-items:center; font-size:12.5px; }
-  .emb-f .bar { height:14px; border-radius:6px; background:var(--set); display:block; }
-  .ley { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--mut); }
-  /* Dock */
-  .dock { position:fixed; left:50%; bottom:16px; translate:-50% 0; display:flex; gap:6px; padding:8px; border-radius:20px; background:rgba(18,21,43,.95); border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.5); z-index:10; }
-  .dock button { border:1px solid transparent; background:transparent; color:var(--mut); border-radius:14px; padding:10px 16px; font:700 12.5px Inter; cursor:pointer; display:grid; justify-items:center; gap:3px; min-width:96px; }
-  .dock button span { font-size:17px; line-height:1; }
-  .dock button.on { color:var(--ink); background:#2a1532; border-color:var(--mag); }
-  .lm { height:420px; border-radius:14px; background:linear-gradient(170deg,#04071C 0%,#0A0E3D 52%,#060A2A 100%); border:1px solid var(--line); display:grid; place-items:center; color:var(--mut); text-align:center; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <div class="wrap">
-  <h1>Marketing unificado: una vista, 5 secciones en el dock</h1>
-  <div class="nota"><b>La idea.</b> Hoy Marketing se ordena por fuente (Todos, Workshops, Setting, Otras): 18 pestañas y unas 40 vistas, con la misma pregunta repetida en cada fuente. Acá se ordena <b>por trabajo</b>, y la fuente pasa a ser un filtro de la cabecera.
+  <details class="nota"><summary>Marketing unificado: una vista, 5 secciones en el dock (cómo leer este mockup)</summary>
+    Hoy Marketing se ordena por fuente (Todos, Workshops, Setting, Otras): 18 pestañas y unas 40 vistas, con la misma pregunta repetida en cada fuente. Acá se ordena <b>por trabajo</b>, y la fuente pasa a ser un filtro de la cabecera.
     <ul>
       <li><b>Una cabecera para todo:</b> período, fuente y segmento. Se mantienen al cambiar de sección.</li>
-      <li><b>5 secciones:</b> Resultados, Rendimiento, Leads, Learnation Marketing y Ajustes. La operación del taller va aparte, en su propia sección (después).</li>
-      <li>Cada bloque dice de qué pantalla de hoy viene («Viene de»). Lo que no existe hoy lleva <span class="nuevo">NUEVO</span>. Los números son de ejemplo.</li>
-      <li>Probá cambiar la <b>fuente</b> en cada sección: Rendimiento con Setting es la tabla por keyword (mockup de ayer); con Workshop, los talleres.</li>
-    </ul></div>
+      <li><b>5 secciones en el dock:</b> Resultados, Rendimiento, Leads y Learnation Marketing, numeradas; Ajustes es la tecla magenta, como la configuración de Thalamus. La operación del taller va aparte (después).</li>
+      <li>Cada bloque dice de qué pantalla de hoy viene. Lo que no existe hoy lleva <span class="chip nuevo">Nuevo</span>. Los números son de ejemplo. Arriba a la derecha, claro u oscuro.</li>
+    </ul></details>
 
-  <!-- Cabecera común -->
-  <div class="tope">
-    <div class="cab">
-      <div><span class="eyebrow">Marketing</span><h1 id="titulo">Resultados</h1></div>
+  <header class="tope caja"><div class="humo"><i></i><i></i><i></i></div>
+    <div class="tope-fila">
+      <div class="tope-id"><span class="icono-m"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+        <div><p class="t-eyebrow" style="margin:0 0 6px">Marketing</p><h1 class="t-h1" id="titulo">Resultados</h1></div></div>
       <span class="sp"></span>
-      <span class="ctl">Período <span class="seg" id="per"><button>7 días</button><button>14 días</button><button class="on">Este mes</button><button>30 días</button><button>Personalizado</button></span></span>
+      <span class="seg" id="per"><button>7 días</button><button>14 días</button><button class="on">Este mes</button><button>30 días</button><button>Personalizado</button></span>
+      <button class="ibtn" id="tema" title="Claro u oscuro"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
-    <div class="cab">
-      <span class="ctl">Fuente <span class="seg" id="fuente">
-        <button data-f="todas" class="on">Todas</button><button data-f="setting"><i style="background:var(--set)"></i>Setting</button>
-        <button data-f="workshop"><i style="background:var(--ws)"></i>Workshop</button><button data-f="otras"><i style="background:var(--otr)"></i>Otras</button></span></span>
-      <span class="ctl">Segmento <span class="chips" id="segm"><span class="chip on" data-s="A">A</span><span class="chip on" data-s="B">B</span><span class="chip on" data-s="C">C</span><span class="chip on" data-s="D">D</span><span class="chip on" data-s="-">Sin</span></span></span>
+    <div class="tope-fila tope-filtros" id="filtros">
+      <span class="seg" id="fuente">
+        <button data-f="todas" class="on">Todas</button><button data-f="setting"><i style="--c:var(--set)"></i>Setting</button>
+        <button data-f="workshop"><i style="--c:var(--ws)"></i>Workshop</button><button data-f="otras"><i style="--c:var(--otr)"></i>Otras</button></span>
+      <span class="ctl"><span class="t-rotulo">Segmento</span><span class="chips" id="segm"><button class="chip chip--btn on sA" data-s="A">A</button><button class="chip chip--btn on sB" data-s="B">B</button><button class="chip chip--btn on sC" data-s="C">C</button><button class="chip chip--btn on sD" data-s="D">D</button><button class="chip chip--btn on s-" data-s="-">Sin</button></span></span>
       <span class="sp"></span>
       <span class="frase" id="frase"></span>
     </div>
-  </div>
+  </header>
 
-  <div id="lienzo" style="display:grid;gap:16px"></div>
+  <main id="lienzo"></main>
 </div>
 
-<nav class="dock" id="dock"></nav>
+<nav class="dock" aria-label="Secciones de Marketing">
+  <div class="dock-barra caja"><div class="humo"><i></i><i></i><i></i></div><div class="dock-nav" id="dock"><span class="dock-ind" id="ind"></span></div></div>
+  <button class="dock-conf" data-s="ajustes" id="conf" title="Ajustes"><svg class="i" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
+</nav>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const plata = (n) => n == null ? '—' : 'US$ ' + Math.round(n).toLocaleString('es-AR');
 const pct = (n) => n == null ? '—' : Math.round(n) + ' %';
 const veces = (n) => n == null ? '—' : n.toFixed(1) + '×';
-const viene = (t) => `<span class="viene">Viene de <em>${t}</em></span>`;
+const ico = (d) => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const viene = (t) => `<span class="viene">${ico('<path d="M7 17 17 7"/><path d="M7 7h10v10"/>')}Viene de <em>${t}</em></span>`;
 
 const SECCIONES = [
-  { k:'resultados', l:'Resultados', i:'◎', q:'Cuánto gastamos y cuánto vuelve' },
-  { k:'rendimiento', l:'Rendimiento', i:'▤', q:'Qué rinde y qué cortar' },
-  { k:'leads', l:'Leads', i:'☰', q:'Cuántos entraron y de qué calidad' },
-  { k:'lm', l:'Learnation Marketing', i:'✦', q:'Producir creativos' },
-  { k:'ajustes', l:'Ajustes', i:'⚙', q:'Meta, UTMs, referencias' },
+  { k:'resultados', l:'Resultados', i:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>', q:'Cuánto gastamos y cuánto vuelve' },
+  { k:'rendimiento', l:'Rendimiento', i:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>', q:'Qué rinde y qué cortar' },
+  { k:'leads', l:'Leads', i:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', q:'Cuántos entraron y de qué calidad' },
+  { k:'lm', l:'Learnation Marketing', i:'<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>', q:'Producir creativos' },
+  { k:'ajustes', l:'Ajustes', i:'', q:'Meta, UTMs, referencias' },
 ];
 let seccion = 'resultados', fuente = 'todas', juzgar = 'auto';
 
@@ -145,7 +67,7 @@ const KW = [
   { k:'PLAN', c:'Residencia › Lead magnet', g:960, e:141, q:72, d:{f:30,s:20,fo:8,cl:3}, a:21, ab:16, v:4, nc:9200, dias:38 },
   { k:'MIR', c:'Residencia › España', g:780, e:66, q:18, d:{f:30,s:10,fo:6,cl:2}, a:6, ab:2, v:0, nc:0, dias:52 },
   { k:'GUIA', c:'Estudio › Lead magnet', g:520, e:94, q:22, d:{f:41,s:22,fo:5,cl:1}, a:5, ab:4, v:1, nc:2300, dias:27 },
-  { k:'EXAMEN', c:'Residencia › Reel', g:410, e:57, q:31, d:{f:12,s:9,fo:3,cl:0}, a:8, ab:6, v:0, nc:0, dias:9 },
+  { k:'EXAMEN', c:'Residencia › Reel', g:410, e:57, q:36, d:{f:12,s:9,fo:3,cl:0}, a:8, ab:6, v:0, nc:0, dias:9 },
   { k:'FOCO', c:'Estudio › Reel', g:150, e:12, q:5, d:{f:4,s:2,fo:0,cl:0}, a:1, ab:1, v:0, nc:0, dias:4 },
 ];
 const TALLERES = [
@@ -190,9 +112,10 @@ function veredicto(r, sinCual) {
 }
 
 // ---- Resultados
+const humoDe = () => ({ setting:'--h1:var(--set);--h2:var(--primary);--h3:var(--set)', workshop:'--h1:var(--ws);--h2:var(--brand);--h3:var(--ws)', otras:'--h1:var(--otr);--h2:var(--primary);--h3:var(--otr)' })[fuente] || '';
 function kpi(l, n, costo, k, por, extra = '') {
-  return `<div class="kpi"><span class="eyebrow">${l}</span><span class="v num">${n ?? '—'}</span>
-    <span class="c">${costo === undefined ? extra : `<b class="num ${tono(k, costo)}">${plata(costo)}</b> ${por}${extra ? ' · ' + extra : ''}`}</span></div>`;
+  return `<div class="kpi"><div class="humo"><i></i><i></i><i></i></div><span class="t-rotulo">${l}</span><span class="kpi-n">${n ?? '—'}</span>
+    <span class="kpi-c">${costo === undefined ? extra : `<b class="num ${tono(k, costo)}">${plata(costo)}</b> ${por}${extra ? ' · ' + extra : ''}`}</span></div>`;
 }
 function cifrasDe(f) {
   if (f === 'setting') { const m = met(TOT); return [kpi('Gasto', plata(TOT.g), undefined, null, null, 'Meta, embudo Setting'), kpi('Entrantes', TOT.e, m.ent, 'ent', 'c/u'),
@@ -209,7 +132,7 @@ function cifrasDe(f) {
 }
 function resultados() {
   const comparar = fuente === 'todas' ? `
-    <div class="panel"><div class="cab"><h2>Setting contra Workshop</h2><span class="sp"></span>${viene('Todos › Resumen y Métrica por métrica')}</div>
+    <div class="panel"><div class="panel-cab"><h2 class="t-h3">Setting contra Workshop</h2><span class="sp"></span>${viene('Todos › Resumen y Métrica por métrica')}</div>
       <div class="tw"><table><thead><tr><th class="izq">Cifra</th><th style="color:var(--set)">Setting</th><th style="color:var(--ws)">Workshop</th><th class="izq">Gana</th></tr></thead><tbody>
       ${[['Gasto', TOT.g, TOTW.g, plata, null], ['Agendas', TOT.a, TOTW.a, (x) => x, 'alto'], ['Costo por agenda', TOT.g / TOT.a, TOTW.g / TOTW.a, plata, 'bajo'],
          ['% A+B de las agendas', TOT.ab * 100 / TOT.a, TOTW.ab * 100 / TOTW.a, pct, 'alto'], ['Ventas', TOT.v, TOTW.v, (x) => x, 'alto'], ['CAC', TOT.g / TOT.v, TOTW.g / TOTW.v, plata, 'bajo'],
@@ -218,21 +141,21 @@ function resultados() {
           return `<tr><td class="izq">${l}</td><td>${f(s)}</td><td>${f(w)}</td><td class="izq">${gana}</td></tr>`; }).join('')}
       </tbody></table></div></div>` : '';
   const dias = Array.from({ length: 24 }, (_, i) => [40 + Math.round(30 * Math.sin(i / 3) + 25), i % 7 === 4 ? 120 : 15 + (i % 5) * 6]);
-  return `<div class="kpis">${cifrasDe(fuente).join('')}</div>
+  return `<div class="kpis" style="${humoDe()}">${cifrasDe(fuente).join('')}</div>
     <div class="s" style="margin-top:-6px">${viene('Todos › Dirección (cinco cifras) y los KPIs de Setting, Workshop › Resumen y Otras')}</div>
     ${comparar}
-    ${fuente === 'otras' ? '' : `<div class="panel"><div class="cab"><h2>Gasto por día</h2><span class="ley"><span><i class="dot" style="background:var(--set)"></i>Setting</span><span><i class="dot" style="background:var(--ws)"></i>Workshop</span></span><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
+    ${fuente === 'otras' ? '' : `<div class="panel"><div class="panel-cab"><h2 class="t-h3">Gasto por día</h2><span class="ley"><span><i class="dot" style="background:var(--set)"></i>Setting</span><span><i class="dot" style="background:var(--ws)"></i>Workshop</span></span><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
       <div class="barras">${dias.map(([s, w]) => `<div>${fuente !== 'workshop' ? `<i style="height:${s * 0.7}px;background:var(--set)"></i>` : ''}${fuente !== 'setting' ? `<i style="height:${w * 0.7}px;background:var(--ws)"></i>` : ''}</div>`).join('')}</div>
       <span class="s">Los sábados sube Workshop: el gasto del taller se concentra en la semana del vivo.</span></div>`}`;
 }
 
 // ---- Rendimiento
 function barrita(d) {
-  const t = d.f + d.s + d.fo + d.cl || 1, p = [['f','var(--err)','flujo'],['s','#a78bfa','setter'],['fo','var(--warn)','formulario'],['cl','var(--info)','closer']];
+  const t = d.f + d.s + d.fo + d.cl || 1, p = [['f','var(--error)','flujo'],['s','var(--otr)','setter'],['fo','var(--warning)','formulario'],['cl','var(--info)','closer']];
   return `<span class="barrita" title="${p.map(([k,,l]) => `${l}: ${d[k]}`).join(' · ')}">${p.map(([k, c]) => `<i style="width:${d[k]*100/t}%;background:${c}"></i>`).join('')}</span>`;
 }
 function barraRend(extraIzq) {
-  return `<div class="cab">${extraIzq}<span class="sp"></span>
+  return `<div class="panel-cab">${extraIzq}<span class="sp"></span>
     <span class="ctl">Juzgar por <span class="seg" id="juz">${[['auto','Automático'],['cual','Cualificado'],['agenda','Agenda'],['venta','Venta']].map(([k, l]) => `<button data-j="${k}" class="${juzgar === k ? 'on' : ''}">${l}</button>`).join('')}</span></span>
     <span class="ctl">Ventas de <span class="seg"><button class="on" title="Ventas de quienes entraron en el período, aunque compren después">Entraron en el período</button><button>Cobradas en el período</button></span></span></div>`;
 }
@@ -247,9 +170,9 @@ function tablaSetting() {
       <td class="sep">${r.a}</td><td class="${tono('age', m.age, okA)}">${plata(m.age)}</td><td class="${tono('ab', m.ab, okA)}">${pct(m.ab)}</td>
       <td class="sep">${r.v}</td><td class="${tono('cac', m.cac, okV)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td>
       <td class="${tono('roas', m.roas, okV)}">${veces(m.roas)}${!total && r.dias < MIN.madurez ? '<span class="madura">madurando</span>' : ''}</td>
-      <td class="sep izq">${ve ? `<span class="pill v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
+      <td class="sep izq veredicto">${ve ? `<span class="chip v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
   };
-  return `<div class="panel">${barraRend(`<h2>Keywords del período</h2><span class="s">${KW.length} con gasto o entrantes</span>
+  return `<div class="panel">${barraRend(`<h2 class="t-h3">Keywords del período</h2><span class="s">${KW.length} con gasto o entrantes</span>
       <span class="ctl">Agrupar <span class="seg"><button class="on">Keyword</button><button title="El árbol de Meta: campaña › conjunto › anuncio">Campaña › conjunto</button><button>Anuncio</button></span></span>`)}
     <div class="tw"><table class="ancha"><thead>
       <tr><th class="izq"></th><th></th><th class="grupo sep" colspan="2">Entrantes</th><th class="grupo sep" colspan="4">Cualificados · calidad <span class="nuevo">NUEVO</span></th>
@@ -257,13 +180,13 @@ function tablaSetting() {
       <tr><th class="izq">Keyword</th><th>Gasto</th><th class="sep">N</th><th>$ c/u</th><th class="sep">N</th><th>% cualif.</th><th>$ c/u</th><th>Quién descalifica</th>
         <th class="sep">N</th><th>$ c/u</th><th>A+B</th><th class="sep">N</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto <span class="nuevo">NUEVO</span></th></tr>
     </thead><tbody>${[...KW].sort((a, b) => b.g - a.g).map((r) => fila(r)).join('')}${fila(TOT, true)}</tbody></table></div>
-    <div class="cab"><div class="ley"><span><i class="dot" style="background:var(--ok)"></i>Mejor que la referencia</span><span><i class="dot" style="background:var(--warn)"></i>Hasta 25 % peor</span><span><i class="dot" style="background:var(--err)"></i>Más de 25 % peor</span><span><i class="dot" style="background:var(--mut2)"></i>Pocos datos o madurando</span><span>Clic en una fila: su detalle.</span></div>
+    <div class="panel-cab"><div class="ley"><span><i class="dot" style="background:var(--success)"></i>Mejor que la referencia</span><span><i class="dot" style="background:var(--warning)"></i>Hasta 25 % peor</span><span><i class="dot" style="background:var(--error)"></i>Más de 25 % peor</span><span><i class="dot" style="background:var(--idle)"></i>Pocos datos o madurando</span><span>Clic en una fila: su detalle.</span></div>
       <span class="sp"></span>${viene('Setting › Palabras clave, Meta Ads y Analizar (las referencias, en Ajustes)')}</div></div>
     <div class="panel det-kw" id="det"></div>
-    <div class="dos"><div class="panel"><div class="cab"><h2>Las dos calidades de cada keyword <span class="nuevo">NUEVO</span></h2></div>
+    <div class="dos"><div class="panel"><div class="panel-cab"><h2 class="t-h3">Las dos calidades de cada keyword <span class="nuevo">NUEVO</span></h2></div>
       <span class="s">Cualificación en la conversación contra segmento de las agendas. El tamaño es el gasto; las líneas, la referencia.</span>
       <svg id="cuad" viewBox="0 0 560 340" width="100%"></svg></div>
-      <div class="panel lect"><h2>Cómo se lee</h2>
+      <div class="panel lect"><h2 class="t-h3">Cómo se lee</h2>
         <div><b class="tono-ok">Arriba a la derecha: escalar</b>Trae gente buena y pasa la conversación.</div>
         <div><b class="tono-warn">Arriba a la izquierda: problema de conversación</b>Buen perfil que se pierde con el setter o el guion: va a Ventas › Analizar.</div>
         <div><b class="tono-warn">Abajo a la derecha: problema de filtro</b>Pasa la conversación pero agenda con perfil C/D: revisar el flujo o el creativo.</div>
@@ -277,16 +200,16 @@ function tablaWorkshop() {
       <td class="sep">${r.a}</td><td class="${tono('age', m.age)}">${plata(m.age)}</td><td class="${tono('ab', m.ab)}">${pct(m.ab)}</td>
       <td class="sep">${r.v}</td><td class="${tono('cac', m.cac, total || r.dias >= MIN.madurez)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td>
       <td class="${tono('roas', m.roas, total || r.dias >= MIN.madurez)}">${veces(m.roas)}${!total && r.dias < MIN.madurez ? '<span class="madura">madurando</span>' : ''}</td>
-      <td class="sep izq">${ve ? `<span class="pill v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
+      <td class="sep izq veredicto">${ve ? `<span class="chip v-${ve.v}">${ve.t}</span><span class="madura">${ve.e}</span>` : ''}</td></tr>`;
   };
-  return `<div class="panel">${barraRend(`<h2>Talleres del período</h2><span class="ctl">Agrupar <span class="seg"><button class="on">Taller</button><button>Campaña › conjunto</button><button>Anuncio</button><button>Landing (UTM)</button></span></span>`)}
+  return `<div class="panel">${barraRend(`<h2 class="t-h3">Talleres del período</h2><span class="ctl">Agrupar <span class="seg"><button class="on">Taller</button><button>Campaña › conjunto</button><button>Anuncio</button><button>Landing (UTM)</button></span></span>`)}
     <div class="tw"><table class="ancha"><thead>
       <tr><th class="izq"></th><th></th><th class="grupo sep" colspan="2">Registrados</th><th class="grupo sep" colspan="2">Show up</th><th class="grupo sep" colspan="3">Agendas</th><th class="grupo sep" colspan="4">Ventas</th><th class="sep"></th></tr>
       <tr><th class="izq">Taller</th><th>Gasto</th><th class="sep">N</th><th>$ c/u</th><th class="sep">N</th><th>%</th><th class="sep">N</th><th>$ c/u</th><th>A+B</th><th class="sep">N</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto <span class="nuevo">NUEVO</span></th></tr>
     </thead><tbody>${TALLERES.map((r) => fila(r)).join('')}${fila(TOTW, true)}</tbody></table></div>
-    <div class="cab"><span class="s">La misma tabla que Setting, con las etapas del taller. Agrupar por anuncio o landing reemplaza Anuncios de Meta y Tráfico de landings.</span><span class="sp"></span>
+    <div class="panel-cab"><span class="s">La misma tabla que Setting, con las etapas del taller. Agrupar por anuncio o landing reemplaza Anuncios de Meta y Tráfico de landings.</span><span class="sp"></span>
       ${viene('Workshop › Analizar, Resumen, Anuncios de Meta y Tráfico de landings')}</div></div>
-    <div class="panel"><div class="cab"><h2>Qué mueve el resultado de un taller</h2><span class="sp"></span>${viene('Workshop › Correlaciones')}</div>
+    <div class="panel"><div class="panel-cab"><h2 class="t-h3">Qué mueve el resultado de un taller</h2><span class="sp"></span>${viene('Workshop › Correlaciones')}</div>
       <span class="s">Show up contra cash, show up del taller contra el de las citas, show up contra close rate: como sección de Rendimiento, no como pestaña.</span></div>`;
 }
 function rendimiento() {
@@ -295,8 +218,8 @@ function rendimiento() {
   if (fuente === 'otras') return `<div class="panel vacio">Otras no viene de anuncios: no tiene gasto que juzgar.<br>Sus agendas y su calidad están en <b>Leads</b>.</div>`;
   const filaE = (l, c, r, extra) => { const m = met(r); const ve = veredicto({ ...r, dias:60 }, true);
     return `<tr class="fila" data-f="${extra}"><td class="izq"><i class="dot" style="background:${c}"></i><b>${l}</b></td><td>${plata(r.g)}</td><td class="sep">${r.a}</td><td class="${tono('age', m.age)}">${plata(m.age)}</td><td class="${tono('ab', m.ab)}">${pct(m.ab)}</td>
-      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td><td class="${tono('roas', m.roas)}">${veces(m.roas)}</td><td class="sep izq"><span class="pill v-${ve.v}">${ve.t}</span></td></tr>`; };
-  return `<div class="panel"><div class="cab"><h2>Los dos embudos con gasto</h2><span class="sp"></span><span class="s">Elegí una fuente arriba (o clic en la fila) para ver keyword por keyword o taller por taller.</span></div>
+      <td class="sep">${r.v}</td><td class="${tono('cac', m.cac)}">${plata(m.cac)}</td><td>${plata(r.nc)}</td><td class="${tono('roas', m.roas)}">${veces(m.roas)}</td><td class="sep izq"><span class="chip v-${ve.v}">${ve.t}</span></td></tr>`; };
+  return `<div class="panel"><div class="panel-cab"><h2 class="t-h3">Los dos embudos con gasto</h2><span class="sp"></span><span class="s">Elegí una fuente arriba (o clic en la fila) para ver keyword por keyword o taller por taller.</span></div>
     <div class="tw"><table><thead><tr><th class="izq">Embudo</th><th>Gasto</th><th class="sep">Agendas</th><th>$ c/u</th><th>A+B</th><th class="sep">Ventas</th><th>CAC</th><th>New Cash</th><th>ROAS</th><th class="sep izq">Veredicto</th></tr></thead>
     <tbody>${filaE('Setting', 'var(--set)', TOT, 'setting')}${filaE('Workshop', 'var(--ws)', TOTW, 'workshop')}</tbody></table></div>
     ${viene('Todos › Gasto en Meta (tarjetas por embudo)')}</div>`;
@@ -307,28 +230,30 @@ function detalle(k) {
   const pasos = [['Entrantes', r.e, m.ent], ['Cualificados', r.q, m.cual], ['Agendas', r.a, m.age], ['Agendas A+B', r.ab, r.ab ? r.g / r.ab : null], ['Ventas', r.v, m.cac]];
   const dx = m.pcual >= ref('pcual') ? (m.ab >= ref('ab') ? 'Trae buen perfil y pasa la conversación.' : 'Pasa la conversación pero llega con perfil C/D: revisar las preguntas del flujo o el creativo.')
     : (m.ab >= ref('ab') ? 'El perfil es bueno pero se pierde en la conversación: mirarlo en Ventas › Analizar con los setters.' : 'Trae al público equivocado: cortar o cambiar el creativo.');
-  $('#det').innerHTML = `<div class="cab"><div><span class="eyebrow">${r.c}</span><h2 style="font-size:20px">${r.k} <span class="pill v-${ve.v}">${ve.t}</span></h2></div><span class="sp"></span>
-    <button class="btn" onclick="ir('lm')">Ver el creativo en Learnation Marketing ↗</button><button class="btn" onclick="document.getElementById('det').classList.remove('on')">Cerrar</button></div>
-    <div class="dos"><div style="display:grid;gap:6px"><span class="eyebrow">Embudo y costo por paso</span>${pasos.map(([l, n, c]) =>
-      `<div class="emb-f"><span>${l}</span><span><span class="bar" style="width:${Math.max(2, n * 100 / r.e)}%"></span></span><b class="num">${n}</b><span class="num mut">${plata(c)}</span></div>`).join('')}
+  $('#det').innerHTML = `<div class="panel-cab"><div><span class="t-eyebrow">${r.c}</span><h2 class="t-h1" style="font-size:30px;display:flex;align-items:center;gap:12px">${r.k} <span class="chip v-${ve.v}">${ve.t}</span></h2></div><span class="sp"></span>
+    <button class="btn btn--cta" onclick="ir('lm')">Ver el creativo</button><button class="ibtn" title="Cerrar" onclick="cerrarDet()">${ico('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</button></div>
+    <div class="dos"><div style="display:grid;gap:6px"><span class="t-rotulo">Embudo y costo por paso</span>${pasos.map(([l, n, c]) =>
+      `<div class="emb-f"><span>${l}</span><span class="pista"><span class="bar" style="width:${Math.max(2, n * 100 / r.e)}%"></span></span><b class="num">${n}</b><span class="num mut">${plata(c)}</span></div>`).join('')}
       <span class="s">Cada número abre la lista de personas (en Leads, filtrada a esta keyword).</span></div>
     <div class="lect"><div><b>Diagnóstico</b>${dx}</div><div><b>Quién descalificó</b>Flujo ${r.d.f} · setter ${r.d.s} · formulario ${r.d.fo} · closer ${r.d.cl}</div>
       <div><b>Madurez</b>${r.dias} días desde su primer entrante. ${r.dias < MIN.madurez ? `Su ROAS cuenta desde el día ${MIN.madurez}.` : 'Ya se juzga por venta si tiene volumen.'}</div></div></div>`;
   $('#det').classList.add('on');
+  document.querySelectorAll('tr.fila').forEach((f) => f.classList.toggle('sel', f.dataset.k === k));
   $('#det').scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
+window.cerrarDet = () => { $('#det').classList.remove('on'); document.querySelectorAll('tr.fila.sel').forEach((f) => f.classList.remove('sel')); };
 function cuadrante() {
-  const W = 560, H = 340, P = 44, x = (v) => P + (v / 100) * (W - P - 16), y = (v) => H - P - (v / 100) * (H - P - 16);
-  let s = `<rect x="${P}" y="16" width="${W-P-16}" height="${H-P-16}" fill="#10132a" rx="10"/>
-    <line x1="${x(ref('pcual'))}" y1="16" x2="${x(ref('pcual'))}" y2="${H-P}" stroke="#3a4070" stroke-dasharray="4 4"/><line x1="${P}" y1="${y(ref('ab'))}" x2="${W-16}" y2="${y(ref('ab'))}" stroke="#3a4070" stroke-dasharray="4 4"/>
-    <text x="${W-24}" y="32" text-anchor="end" fill="#2fc58a" font-size="11" font-weight="700">Escalar</text><text x="${P+8}" y="32" fill="#f0b440" font-size="11" font-weight="700">Problema de conversación</text>
-    <text x="${W-24}" y="${H-P-8}" text-anchor="end" fill="#f0b440" font-size="11" font-weight="700">Problema de filtro</text><text x="${P+8}" y="${H-P-8}" fill="#ff6b6b" font-size="11" font-weight="700">Público equivocado</text>
-    <text x="${W/2}" y="${H-12}" text-anchor="middle" fill="#9aa0c3" font-size="11">% cualificado en la conversación →</text>
-    <text x="14" y="${H/2}" fill="#9aa0c3" font-size="11" transform="rotate(-90 14 ${H/2})" text-anchor="middle">% de agendas A+B →</text>`;
+  const W = 560, H = 340, P = 44, x = (v) => P + 20 + (Math.min(v, 100) / 100) * (W - P - 56), y = (v) => H - P - 20 - (Math.min(v, 100) / 100) * (H - P - 56);
+  let s = `<rect class="cq-fondo" x="${P}" y="16" width="${W-P-16}" height="${H-P-16}" rx="18"/>
+    <line class="cq-linea" x1="${x(ref('pcual'))}" y1="16" x2="${x(ref('pcual'))}" y2="${H-P}"/><line class="cq-linea" x1="${P}" y1="${y(ref('ab'))}" x2="${W-16}" y2="${y(ref('ab'))}"/>
+    <text class="cq-zona" x="${W-28}" y="36" text-anchor="end" style="fill:var(--success)">ESCALAR</text><text class="cq-zona" x="${P+12}" y="36" style="fill:var(--warning)">PROBLEMA DE CONVERSACIÓN</text>
+    <text class="cq-zona" x="${W-28}" y="${H-P-12}" text-anchor="end" style="fill:var(--warning)">PROBLEMA DE FILTRO</text><text class="cq-zona" x="${P+12}" y="${H-P-12}" style="fill:var(--error)">PÚBLICO EQUIVOCADO</text>
+    <text class="cq-eje" x="${W/2}" y="${H-12}" text-anchor="middle">% cualificado en la conversación →</text>
+    <text class="cq-eje" x="14" y="${H/2}" transform="rotate(-90 14 ${H/2})" text-anchor="middle">% de agendas A+B →</text>`;
   KW.forEach((r) => { const m = met(r), ve = veredicto(r), rad = 6 + Math.sqrt(r.g) / 3.2;
-    const col = { escalar:'#2fc58a', mantener:'#5b9bff', revisar:'#f0b440', cortar:'#ff6b6b', temprano:'#6d7299' }[ve.v];
-    s += `<g style="cursor:pointer" onclick="detalle('${r.k}')"><circle cx="${x(m.pcual)}" cy="${y(m.ab)}" r="${rad}" fill="${col}" fill-opacity=".28" stroke="${col}"/>
-      <text x="${x(m.pcual)}" y="${y(m.ab) - rad - 4}" text-anchor="middle" fill="#eef0ff" font-size="11" font-weight="700">${r.k}</text></g>`; });
+    const col = { escalar:'--success', mantener:'--info', revisar:'--warning', cortar:'--error', temprano:'--idle' }[ve.v];
+    s += `<g style="cursor:pointer" onclick="detalle('${r.k}')"><circle cx="${x(m.pcual)}" cy="${y(m.ab)}" r="${rad}" style="fill:var(${col});fill-opacity:.24;stroke:var(${col});stroke-width:1.5"/>
+      ${rad > 14 ? `<text class="cq-nom" x="${x(m.pcual)}" y="${y(m.ab) + rad + 14}" text-anchor="middle">${r.k}</text>` : `<text class="cq-nom" x="${x(m.pcual) + rad + 5}" y="${y(m.ab) + 4}">${r.k}</text>`}</g>`; });
   $('#cuad').innerHTML = s;
 }
 
@@ -349,11 +274,11 @@ function leads() {
   const lista = PERSONAS.filter((p) => fuente === 'todas' || p[1] === fuente);
   const grupos = agruparLeads === 'ninguno' ? [[null, lista]] : Object.entries(lista.reduce((g, p) => { const k = agruparLeads === 'fuente' ? p[1] : agruparLeads === 'segmento' ? p[3] : p[2]; (g[k] = g[k] || []).push(p); return g; }, {}));
   const mat = ['A','B','C','D'].map((s) => [s, ...['Medicina','Odontología','Psicología'].map((pr, i) => Math.max(0, Math.round((s === 'A' ? 22 : s === 'B' ? 18 : s === 'C' ? 11 : 6) * [1, .4, .25][i])))]);
-  return `<div class="kpis">${kpi('Entraron', fuente === 'otras' ? '—' : fuente === 'workshop' ? TOTW.e : fuente === 'setting' ? TOT.e : TOT.e + TOTW.e, undefined, null, null, 'personas únicas')}
+  return `<div class="kpis" style="${humoDe()}">${kpi('Entraron', fuente === 'otras' ? '—' : fuente === 'workshop' ? TOTW.e : fuente === 'setting' ? TOT.e : TOT.e + TOTW.e, undefined, null, null, 'personas únicas')}
       ${kpi('Cualificados en la conversación', fuente === 'setting' || fuente === 'todas' ? TOT.q : '—', undefined, null, null, fuente === 'workshop' || fuente === 'otras' ? 'Solo Setting conversa antes de agendar' : pct(TOT.q * 100 / TOT.e))}
       ${kpi('Agendaron', fuente === 'otras' ? OTRAS.a : fuente === 'workshop' ? TOTW.a : fuente === 'setting' ? TOT.a : TOT.a + TOTW.a + OTRAS.a, undefined, null, null, 'con segmento del formulario')}
       ${kpi('% A+B de las agendas', pct(fuente === 'otras' ? OTRAS.ab * 100 / OTRAS.a : fuente === 'workshop' ? TOTW.ab * 100 / TOTW.a : TOT.ab * 100 / TOT.a), undefined, null, null, 'calidad del perfil')}</div>
-    <div class="panel"><div class="cab"><h2>Quiénes entraron</h2><span class="s">${lista.length} de ejemplo</span>
+    <div class="panel"><div class="panel-cab"><h2 class="t-h3">Quiénes entraron</h2><span class="s">${lista.length} de ejemplo</span>
       <span class="ctl">Agrupar <span class="seg" id="agL">${[['ninguno','Sin agrupar'],['fuente','Fuente'],['origen','Keyword o taller'],['segmento','Segmento']].map(([k, l]) => `<button data-a="${k}" class="${agruparLeads === k ? 'on' : ''}">${l}</button>`).join('')}</span></span>
       <span class="sp"></span><button class="btn">Columnas</button><button class="btn">Filtro</button></div>
       <div class="tw"><table><thead><tr><th class="izq">Persona</th><th class="izq">Fuente</th><th class="izq">Keyword o taller</th><th class="izq">Segmento</th><th class="izq">En la conversación <span class="nuevo">NUEVO</span></th><th class="izq">Dónde está</th><th class="izq">Programa</th></tr></thead><tbody>
@@ -362,34 +287,34 @@ function leads() {
         <td class="izq"><span class="seg-l s${p[3]}">${p[3] === '-' ? '·' : p[3]}</span></td><td class="izq mut">${p[4]}</td><td class="izq">${p[5]}</td><td class="izq mut">${p[6]}</td></tr>`).join('')).join('')}
       </tbody></table></div>
       ${viene('Setting › Entrantes, Otras, Todos › Segmentos (la lista estándar con columnas, filtro y agrupar)')}</div>
-    <div class="dos"><div class="panel"><div class="cab"><h2>Segmento por programa</h2><span class="sp"></span>${viene('Todos › Segmentos y Programas y segmentos')}</div>
+    <div class="dos"><div class="panel"><div class="panel-cab"><h2 class="t-h3">Segmento por programa</h2><span class="sp"></span>${viene('Todos › Segmentos y Programas y segmentos')}</div>
       <div class="tw"><table><thead><tr><th class="izq">Segmento</th><th>Medicina</th><th>Odontología</th><th>Psicología</th></tr></thead><tbody>
       ${mat.map(([s, ...n]) => `<tr><td class="izq"><span class="seg-l s${s}">${s}</span></td>${n.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <span class="s">Cada celda abre esas personas en la lista de arriba.</span></div>
-      <div class="panel"><div class="cab"><h2>Quién descalifica <span class="nuevo">NUEVO</span></h2></div>
-      ${[['El flujo (preguntas de apertura)', 237, 'var(--err)'], ['El setter, a mano', 118, '#a78bfa'], ['El formulario de agenda', 45, 'var(--warn)'], ['El closer en la llamada', 16, 'var(--info)']].map(([l, n, c]) =>
-        `<div class="emb-f" style="grid-template-columns:200px 1fr 50px"><span>${l}</span><span><span class="bar" style="width:${n * 100 / 237}%;background:${c}"></span></span><b class="num">${n}</b></div>`).join('')}
+      <div class="panel"><div class="panel-cab"><h2 class="t-h3">Quién descalifica <span class="nuevo">NUEVO</span></h2></div>
+      ${[['El flujo (preguntas de apertura)', 237, 'var(--error)'], ['El setter, a mano', 118, 'var(--otr)'], ['El formulario de agenda', 45, 'var(--warning)'], ['El closer en la llamada', 16, 'var(--info)']].map(([l, n, c]) =>
+        `<div class="emb-f" style="grid-template-columns:200px 1fr 50px"><span>${l}</span><span class="pista"><span class="bar" style="width:${n * 100 / 237}%;background:${c}"></span></span><b class="num">${n}</b></div>`).join('')}
       <span class="s">Solo Setting. Por keyword, en Rendimiento. Lo del setter se registra desde el 08/12/2026.</span></div></div>`;
 }
 
 // ---- Learnation Marketing y Ajustes
-const lm = () => `<div class="panel"><div class="cab"><h2>Learnation Marketing</h2><span class="sp"></span>${viene('Operaciones › Marketing (se muda acá)')}</div>
-  <div class="lm"><div><b style="font-size:16px;color:var(--ink)">El sistema de Mario, igual que hoy</b><br>Creativos, guiones, producción y publicación, a pantalla completa.<br><br>Desde una keyword de Rendimiento se abre su creativo acá.</div></div></div>`;
+const lm = () => `<div class="panel"><div class="panel-cab"><h2 class="t-h3">Learnation Marketing</h2><span class="sp"></span>${viene('Operaciones › Marketing (se muda acá)')}</div>
+  <div class="lm"><div><b>El sistema de Mario, igual que hoy</b><br>Creativos, guiones, producción y publicación, a pantalla completa.<br><br>Desde una keyword de Rendimiento se abre su creativo acá.</div></div></div>`;
 function ajustes() {
   return `<div class="ajuste">
-    <div class="panel"><div class="cab"><h2>Referencias de Marketing <span class="nuevo">NUEVO</span></h2></div>
+    <div class="panel"><div class="panel-cab"><h2 class="t-h3">Referencias de Marketing <span class="nuevo">NUEVO</span></h2></div>
       <span class="s">Contra qué se colorea cada cifra y se calcula el veredicto. Las pone Mario y valen para todos. Promedio histórico = los últimos 90 días, sin el período que se mira.</span>
       <div id="refs" style="display:grid;gap:8px">${Object.entries(REF).map(([k, r]) => { const f = (v) => r.pct ? v + ' %' : r.veces ? v + '×' : plata(v);
         return `<div class="ref-fila"><b>${r.l}</b><span class="seg" data-r="${k}"><button data-m="hist" class="${r.modo === 'hist' ? 'on' : ''}">Promedio histórico</button><button data-m="fijo" class="${r.modo === 'fijo' ? 'on' : ''}">Valor fijo</button></span>
-          <div class="det">Histórico: <b class="num" style="color:var(--ink)">${f(r.hist)}</b><span class="sp"></span>Fijo: <input data-i="${k}" value="${r.fijo}" ${r.modo === 'fijo' ? '' : 'disabled'}> ${r.costo ? 'máximo' : 'mínimo'}</div></div>`; }).join('')}
+          <div class="det">Histórico: <b class="num" style="color:var(--text)">${f(r.hist)}</b><span class="sp"></span>Fijo: <input data-i="${k}" value="${r.fijo}" ${r.modo === 'fijo' ? '' : 'disabled'}> ${r.costo ? 'máximo' : 'mínimo'}</div></div>`; }).join('')}
         <div class="ref-fila"><b>Datos suficientes y madurez</b><span></span><div class="det">Una etapa cuenta con al menos <input value="20" style="width:56px"> entrantes, <input value="5" style="width:56px"> agendas o <input value="3" style="width:56px"> ventas. El ROAS cuenta desde el día <input value="21" style="width:56px">.</div></div></div>
       ${viene('Nuevo (ADR-W444)')}</div>
     <div style="display:grid;gap:12px;align-content:start">
-      <div class="panel"><div class="cab"><h2>Conexión con Meta</h2><span class="pill v-escalar">Conectada</span><span class="sp"></span>${viene('Setting › Meta Ads')}</div>
-        <span class="s">2 cuentas publicitarias · última sincronización hoy 09:12 · gasto, mensajes y miniaturas.</span><div class="cab"><button class="btn">Sincronizar ahora</button><button class="btn">Traer días anteriores</button></div></div>
-      <div class="panel"><div class="cab"><h2>Generar UTMs</h2><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
-        <div class="cab"><input class="campo" style="width:220px" placeholder="URL de la landing"><input class="campo" placeholder="campaña"><input class="campo" placeholder="contenido"><button class="btn">Copiar link</button></div></div>
-      <div class="panel"><div class="cab"><h2>Keywords: campaña y archivo</h2><span class="sp"></span>${viene('Setting › Palabras clave (editar agrupación, archivar)')}</div>
+      <div class="panel"><div class="panel-cab"><h2 class="t-h3">Conexión con Meta</h2><span class="chip v-escalar">Conectada</span><span class="sp"></span>${viene('Setting › Meta Ads')}</div>
+        <span class="s">2 cuentas publicitarias · última sincronización hoy 09:12 · gasto, mensajes y miniaturas.</span><div class="panel-cab"><button class="btn">Sincronizar ahora</button><button class="btn">Traer días anteriores</button></div></div>
+      <div class="panel"><div class="panel-cab"><h2 class="t-h3">Generar UTMs</h2><span class="sp"></span>${viene('Todos › Gasto en Meta')}</div>
+        <div class="panel-cab"><input class="campo" style="width:220px" placeholder="URL de la landing"><input class="campo" placeholder="campaña"><input class="campo" placeholder="contenido"><button class="btn">Copiar link</button></div></div>
+      <div class="panel"><div class="panel-cab"><h2 class="t-h3">Keywords: campaña y archivo</h2><span class="sp"></span>${viene('Setting › Palabras clave (editar agrupación, archivar)')}</div>
         <span class="s">Agrupar una keyword en otra campaña › conjunto, o archivarla para que no sume. Hoy se hace desde la fila de la tabla; acá queda la lista completa.</span></div>
     </div></div>`;
 }
@@ -398,14 +323,28 @@ function ajustes() {
 function pintar() {
   const s = SECCIONES.find((x) => x.k === seccion);
   $('#titulo').textContent = s.l;
-  $('#dock').innerHTML = SECCIONES.map((x) => `<button class="${x.k === seccion ? 'on' : ''}" data-s="${x.k}"><span>${x.i}</span>${x.l}</button>`).join('');
+  document.querySelectorAll('[data-s]').forEach((b) => b.toggleAttribute('aria-current', false));
+  document.querySelectorAll(`.dock [data-s="${seccion}"]`).forEach((b) => b.setAttribute('aria-current', 'page'));
+  moverIndicador();
   const conFiltros = !['lm', 'ajustes'].includes(seccion);
-  document.querySelectorAll('.tope .cab')[1].style.display = conFiltros ? '' : 'none';
+  $('#filtros').style.display = conFiltros ? '' : 'none';
+  $('#per').style.display = conFiltros ? '' : 'none';
+  $('#lienzo').style.animation = 'none'; void $('#lienzo').offsetWidth; $('#lienzo').style.animation = '';
   const fNom = { todas:'todas las fuentes', setting:'Setting', workshop:'Workshop', otras:'Otras' }[fuente];
   $('#frase').innerHTML = `<b>${s.q}</b> · ${fNom}, este mes`;
   $('#lienzo').innerHTML = { resultados, rendimiento, leads, lm, ajustes }[seccion]();
   if (seccion === 'rendimiento' && fuente === 'setting') cuadrante();
 }
+$('#dock').insertAdjacentHTML('beforeend', SECCIONES.filter((x) => x.k !== 'ajustes').map((x, n) =>
+  `<button class="dock-item" data-s="${x.k}"><span class="dock-num">0${n + 1}</span>${ico(x.i)}<span class="dock-label">${x.l}</span></button>`).join(''));
+function moverIndicador() {
+  const b = $(`#dock [data-s="${seccion}"]`), ind = $('#ind');
+  ind.style.opacity = b ? 1 : 0;
+  if (b) { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; }
+}
+window.addEventListener('resize', moverIndicador);
+$('#conf').addEventListener('click', () => ir('ajustes'));
+$('#tema').addEventListener('click', () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light'; });
 window.ir = (k) => { seccion = k; pintar(); window.scrollTo({ top:0, behavior:'smooth' }); };
 window.detalle = detalle;
 $('#dock').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); });
@@ -426,7 +365,16 @@ $('#lienzo').addEventListener('click', (e) => {
   if (sg && b && !b.dataset.j) sg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
 });
 $('#lienzo').addEventListener('input', (e) => { const k = e.target.dataset.i; if (k) REF[k].fijo = parseFloat(e.target.value) || 0; });
+// La URL puede abrir un lugar: ?s=rendimiento&f=setting&k=ROADMAP
+const U = new URLSearchParams(location.search);
+if (U.get('s')) seccion = U.get('s');
+if (U.get('f')) { fuente = U.get('f'); document.querySelectorAll('#fuente button').forEach((x) => x.classList.toggle('on', x.dataset.f === fuente)); }
+if (U.get('t')) document.documentElement.dataset.theme = U.get('t');
 pintar();
+if (U.get('k')) { detalle(U.get('k')); setTimeout(() => window.scrollTo(0, 0), 0); }
+// La primera vez el indicador se pone en su lugar sin deslizarse.
+$('#ind').style.transition = 'none';
+document.fonts?.ready.then(() => { moverIndicador(); requestAnimationFrame(() => requestAnimationFrame(() => { $('#ind').style.transition = ''; })); });
 </script>
 </body>
 </html>
