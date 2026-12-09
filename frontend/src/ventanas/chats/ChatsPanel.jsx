@@ -41,13 +41,31 @@ function useEntrada(montado, canal) {
             .catch((e) => setEntrada({ url: null, error: e.response?.data?.error || 'El chat de la Academia no responde.' }));
     }, [canal]);
     useEffect(() => { if (montado) pedir(); }, [montado, pedir]);
-    const reintentar = () => { setEntrada({ url: null, error: null }); pedir(); };
+    const reintentar = useCallback(() => { setEntrada({ url: null, error: null }); pedir(); }, [pedir]);
     return { ...entrada, pedir: reintentar };
+}
+
+// Si la sesión del chat vence o se cierra, el login de la Academia lo avisa (`chat-entrada-vencida`) y se entra de nuevo
+// solo, con otra URL firmada: nadie tiene que iniciar sesión adentro del chat (09/12/2026). Una vez cada 30 s como mucho,
+// para no quedar en un bucle si la entrada no alcanza.
+function useReentrarSolo(reentrar) {
+    const ultima = useRef(0);
+    useEffect(() => {
+        const recibir = (e) => {
+            if (e.origin !== ACADEMIA || e.data?.tipo !== 'chat-entrada-vencida') return;
+            if (Date.now() - ultima.current < 30000) return;
+            ultima.current = Date.now();
+            reentrar();
+        };
+        window.addEventListener('message', recibir);
+        return () => window.removeEventListener('message', recibir);
+    }, [reentrar]);
 }
 
 export default function ChatsPanel() {
     const { abierto, montado, canal } = useChats();
     const { url, error, pedir } = useEntrada(montado, canal);
+    useReentrarSolo(pedir);
     const marco = useRef(null);
     useTareaDesdeElChat(marco);
     // Navegar a otra pantalla (no una sección del mismo dock, que cierra DockSecciones) también la cierra.
