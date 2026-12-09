@@ -32,9 +32,10 @@ import PixelTracker from './components/common/PixelTracker';
 import BugReportWidget from './components/feedback/BugReportWidget';
 import CentroDeAvisos from './components/avisos/CentroDeAvisos';
 import HostVentanas from './ventanas/HostVentanas';
-import { PlaybookProvider } from './contexts/PlaybookContext';
-import PlaybookOverlay from './components/playbook/PlaybookOverlay';
-import PlaybookNotification from './components/playbook/PlaybookNotification';
+import { GuiasProvider } from './guias/GuiasContext';
+import ReproductorGuia from './guias/ReproductorGuia';
+import BibliotecaGuias from './guias/BibliotecaGuias';
+import EditorGuias from './guias/EditorGuias';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/public/TermsOfServicePage';
 import AgendasV2Routes from './pages/agendas_v2/AgendasV2Routes';
@@ -80,7 +81,7 @@ const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
   return children;
 };
 
-// Páginas que ve un lead o cualquiera sin cuenta: ni el widget de bugs ni los avisos del Playbook,
+// Páginas que ve un lead o cualquiera sin cuenta: ni el widget de bugs ni las Guías,
 // aunque quien las abra tenga la sesión del equipo iniciada.
 const RUTAS_PUBLICAS = ['/agendas-v2/agenda', '/book/', '/politica-de-privacidad', '/privacy-policy', '/eliminacion-de-datos', '/terminos-de-servicio', '/terms-of-service'];
 const esRutaPublica = (pathname) => RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(r.endsWith('/') ? r : r + '/'));
@@ -95,7 +96,7 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <AparienciaProvider>
-        <PlaybookProvider>
+        <GuiasProvider>
         <Router>
         <ConfiguracionProvider>
         <PortalProvider>
@@ -106,8 +107,9 @@ function App() {
             <BugReportWidget />
             <HostVentanas />
             <CentroDeAvisos />
-            <PlaybookOverlay />
-            <PlaybookNotification />
+            <BibliotecaGuias />
+            <EditorGuias />
+            <ReproductorGuia />
           </SoloInterno>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -115,7 +117,7 @@ function App() {
             {/* El Portal (10/10/2026) es una pantalla encima de lo que se ve, no una ruta
                 (sesion/PortalContext.jsx): /portal, /inicio y /vistas quedan por los links guardados. */}
             <Route path="/portal" element={<ProtectedRoute><PortalRuta /></ProtectedRoute>} />
-            {/* Cortex (10/10/2026): el área de todos, con Learnito y el Playbook. */}
+            {/* Cortex (10/10/2026): el área de todos, con Learnito y las Guías. */}
             <Route path="/cortex" element={<ProtectedRoute><CortexPage /></ProtectedRoute>} />
             <Route path="/inicio" element={<Navigate to="/portal?elegir=1" replace />} />
             <Route path="/vistas" element={<Navigate to="/portal?elegir=1" replace />} />
@@ -328,14 +330,8 @@ function App() {
                 operador; el servidor lo vuelve a exigir, además de la clave BACKUP_SECRET_KEY que escribe la
                 persona en la pantalla). La restauración desde la web se retiró el 26/10/2026 (pg_restore a mano). */}
             <Route path="/admin/backup" element={<Navigate to="/ops/dashboard?step=datos&tab=respaldo" replace />} />
-            <Route
-              path="/ops/course-editor"
-              element={
-                <ProtectedRoute roles={['operator', 'admin']}>
-                  <OpsRuta paso="curso" />
-                </ProtectedRoute>
-              }
-            />
+            {/* El editor de curso del Playbook se fue con las Guías (ADR-W459): se editan desde Herramientas › Guías. */}
+            <Route path="/ops/course-editor" element={<Navigate to="/ops/dashboard" replace />} />
             {/* Postulaciones (la búsqueda de Closer de ventas) es desde el 10/10/2026 la sección
                 Closers de Learnation Talent: se retiró la vista «Administración». Los links viejos
                 llevan ahí. */}
@@ -469,7 +465,7 @@ function App() {
         </PortalProvider>
         </ConfiguracionProvider>
         </Router>
-        </PlaybookProvider>
+        </GuiasProvider>
         </AparienciaProvider>
       </AuthProvider>
     </ThemeProvider>

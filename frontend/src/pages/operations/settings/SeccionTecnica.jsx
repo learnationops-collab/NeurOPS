@@ -6,7 +6,6 @@ import BitacoraPanel from '../../../components/operations/BitacoraPanel';
 import LeadsAuditTogglePanel from '../../../components/operations/LeadsAuditTogglePanel';
 import ReportBacklogTogglePanel from '../../../components/operations/ReportBacklogTogglePanel';
 import BugReportsPanel from '../../../components/operations/BugReportsPanel';
-import PlaybookAdminPanel from '../../../components/operations/PlaybookAdminPanel';
 import BackupPage from '../../admin/backup/BackupPage';
 import VentasParaRevisar from './VentasParaRevisar';
 
@@ -21,7 +20,6 @@ export const ETIQUETAS_TECNICAS = {
     leads_audit: 'Auditoría de Leads',
     report_backlog: 'Bloqueo del Reporte',
     bug_reports: 'Reportes de Bugs',
-    playbook: 'Playbook',
     bitacora: 'Bitácora de Cambios',
     database: 'Base de Datos',
     operations: 'Operaciones Críticas',
@@ -40,7 +38,6 @@ const SeccionTecnica = ({ id, embebido = false }) => {
         case 'leads_audit': return <LeadsAuditTogglePanel />;
         case 'report_backlog': return <ReportBacklogTogglePanel />;
         case 'bug_reports': return <BugReportsPanel />;
-        case 'playbook': return <PlaybookAdminPanel />;
         case 'bitacora': return <BitacoraPanel />;
         case 'database': return <DatabasePage />;
         // Antes también estaba como «Zona de peligro» (la misma pantalla dos veces) y había una pestaña

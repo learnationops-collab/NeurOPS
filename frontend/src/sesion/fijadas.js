@@ -75,5 +75,5 @@ export const _olvidarFijadas = () => cache.clear();
 
 // Lo que tiene pendientes (`cuenta` > 0) se resalta en el dock si la persona lo fijó. Ya no se fija solo ni
 // bloquea el pin (ADR-W376, deja sin efecto la fijación forzada de ADR-W242/W256): en el dock va solo lo elegido.
-export const CON_PENDIENTES = new Set(['inbox', 'avisos', 'conflictos', 'mis-reportes', 'playbook']);
+export const CON_PENDIENTES = new Set(['inbox', 'avisos', 'conflictos', 'mis-reportes', 'guias']);
 export const tienePendientes = (op) => !!op && (CON_PENDIENTES.has(op.id) || !!op.conPendientes) && Number(op.cuenta) > 0;

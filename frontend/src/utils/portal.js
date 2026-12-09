@@ -188,10 +188,10 @@ export function entrarPorTarjeta(user, tarjeta, navegar) {
 
 /**
  * «Portal» para el menú de sesión: está siempre (ahí están Cortex y Simular) y abre el Portal encima de la
- * pantalla. `pendientes`: los videos pendientes del Playbook, que vive en Cortex, con la cuenta en la opción.
+ * pantalla. `pendientes`: las guías nuevas (también en Cortex), con la cuenta en la opción.
  */
 export const opcionPortal = (user, pendientes = 0) => (user ? [{
     id: 'portal', label: 'Portal', Icono: LayoutGrid, onClick: () => abrirPortal(),
     cuenta: pendientes > 0 ? pendientes : null,
-    titulo: pendientes > 0 ? `${pendientes} ${pendientes === 1 ? 'video pendiente' : 'videos pendientes'} del Playbook, en Cortex` : null,
+    titulo: pendientes > 0 ? `${pendientes} ${pendientes === 1 ? 'guía nueva' : 'guías nuevas'}, en Cortex` : null,
 }] : []);

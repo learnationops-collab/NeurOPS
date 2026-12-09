@@ -3,8 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 1, username: 'ana', role: 'closer' } }) }));
-const playbook = vi.hoisted(() => ({ openPlaybook: vi.fn(), pendingCount: 2 }));
-vi.mock('../../contexts/PlaybookContext', () => ({ usePlaybook: () => playbook }));
+const playbook = vi.hoisted(() => ({ abrirGuias: vi.fn(), pendingCount: 2 }));
+vi.mock('../../guias/GuiasContext', () => ({ useGuias: () => playbook }));
 
 import CortexPage from './CortexPage';
 
@@ -17,7 +17,7 @@ describe('Cortex', () => {
         const pb = screen.getByRole('button', { name: /Formación/ });
         expect(pb.textContent).toContain('2 videos pendientes');
         fireEvent.click(pb);
-        expect(playbook.openPlaybook).toHaveBeenCalledWith('pending');
+        expect(playbook.abrirGuias).toHaveBeenCalledWith('pending');
         expect(screen.getByRole('button', { name: /Learnito/ }).disabled).toBe(true);
     });
 });

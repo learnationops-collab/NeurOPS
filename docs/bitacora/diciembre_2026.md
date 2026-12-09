@@ -758,3 +758,11 @@
 - El casillero de una campaña o conjunto elige sus palabras clave para el gráfico; el pie suma lo elegido arriba del total.
 - Mover de conjunto y Archivar van al menú «⋯» de cada fila; la tabla se maneja con el teclado.
 - En el Filtro, «Nivel» pasa a «Agrupar» (Por campaña o Sin agrupar).
+
+### 09/12/2026 · Guías narradas en lugar del Playbook (ADR-W459)
+- Herramientas › Guías reemplaza al Playbook: cada guía se reproduce sobre la pantalla real, resalta el botón de cada paso y la voz del navegador lo lee; se pausa, se cambia la velocidad, se lee sin voz o se salta a una sección.
+- Primeras guías: «Tu espacio de closer en Work» (Andrés) y «Seguimientos: usarlos y ajustarlos» (setters).
+- La dirección comercial, admin y operador las editan desde la biblioteca. Se van el editor de curso, la pestaña Soporte › Playbook y «Guardar como skill».
+
+### 09/12/2026 · Segmento C directo a Andrés (configuración)
+- El grupo «Segmento C» de Agendas 2.0 pasa de Dari a Andrés: los C agendan la Sesión de Aceleración con él. Dari queda con los D; sus agendas C ya tomadas no se mueven.

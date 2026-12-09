@@ -48,7 +48,7 @@ const PASOS = [
         mock: { Icono: Pin, filas: [{ n: 'Inbox', sub: 'Conversaciones que esperan', tag: '3', tono: 'var(--nv-mag)' },
             { n: 'Abandonos', sub: 'Por contactar', tag: '2', tono: '#f5b94a' }] },
         titulo: 'Lo pendiente se fija solo',
-        texto: 'Inbox, Compartidos, Abandonos, Avisos o Playbook con algo pendiente aparecen acá, primero y con su número, hasta que lo resolvés.',
+        texto: 'Inbox, Compartidos, Abandonos, Avisos o Guías con algo pendiente aparecen acá, primero y con su número, hasta que lo resolvés.',
     },
     {
         id: 'herramientas', target: boton(/^Herramientas/),

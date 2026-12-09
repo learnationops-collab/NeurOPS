@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePlaybook } from '../../contexts/PlaybookContext';
+import { useGuias } from '../../guias/GuiasContext';
 import useDockNavigation from '../../hooks/useDockNavigation';
 import DockSecciones from '../../pages/comercial/components/DockSecciones';
 import MenuSesion from '../../pages/comercial/components/MenuSesion';
@@ -16,7 +16,7 @@ import '../../pages/comercial/comercial.css';
  */
 const DockMainLayout = () => {
     const { user, logout } = useAuth();
-    const { pendingCount, openPlaybook } = usePlaybook();
+    const { pendingCount, abrirGuias } = useGuias();
     const { pages, activePageIndex, onPageChange } = useDockNavigation();
     const navigate = useNavigate();
     const { abrir: abrirConfiguracion } = useConfiguracion();
@@ -25,7 +25,7 @@ const DockMainLayout = () => {
     const grupos = armarMenuSesion({
         user, navigate, logout,
         configuracion: { onClick: () => abrirConfiguracion() },
-        playbook: { onClick: () => openPlaybook('pending'), pendientes: pendingCount },
+        guias: { onClick: abrirGuias, pendientes: pendingCount },
     });
 
     return (
@@ -39,7 +39,7 @@ const DockMainLayout = () => {
                     <MenuSesion
                         nombre={user?.name || user?.username || ''}
                         rol={rotuloDeSesion(user)}
-                        aviso={pendingCount > 0 ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'video pendiente' : 'videos pendientes'} del Playbook` } : null}
+                        aviso={pendingCount > 0 ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` } : null}
                         grupos={grupos}
                     />
                 )}

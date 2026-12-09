@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Loader2, RotateCcw, Video, Play, ExternalLink, GraduationCap, Maximize2, Minimize2, X } from 'lucide-react';
+import { Send, Loader2, RotateCcw, Video, Play, ExternalLink, Maximize2, Minimize2, X } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import LoomModal, { getLoomEmbedUrl } from '../shared/LoomModal';
-import SaveAsSkillModal from './SaveAsSkillModal';
 
-const MANAGER_ROLES = ['admin', 'operator'];
 
 // Hilo de mensajes de un reporte de bug — usado tanto por el panel del operador
 // (BugReportsPanel) como por "Mis reportes" del usuario (BugReportHistory). Antes había
@@ -15,11 +13,10 @@ const MANAGER_ROLES = ['admin', 'operator'];
 // contestar; ahora es una conversación real vía GET/POST /bug-reports/<id>/messages.
 //
 // Cualquiera de los dos lados puede adjuntar un Loom a un mensaje (ej. el operador
-// reenviando la grabación de cómo resolvió algo) — y un manager puede "guardarlo como
-// skill" para que quede disponible en el Playbook, no solo perdido en este chat.
+// reenviando la grabación de cómo resolvió algo). «Guardar como skill» (al Playbook) se fue con las
+// Guías (ADR-W459).
 const BugReportThread = ({ reportId, onReportUpdate }) => {
     const { user } = useAuth();
-    const isManager = MANAGER_ROLES.includes(user?.role);
     const [report, setReport] = useState(null);
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -29,7 +26,6 @@ const BugReportThread = ({ reportId, onReportUpdate }) => {
     const [showLoomField, setShowLoomField] = useState(false);
     const [loomInput, setLoomInput] = useState('');
     const [viewingLoom, setViewingLoom] = useState(null);
-    const [savingSkillFor, setSavingSkillFor] = useState(null);
     const [expanded, setExpanded] = useState(false);
     const listRef = useRef(null);
 
@@ -155,16 +151,6 @@ const BugReportThread = ({ reportId, onReportUpdate }) => {
                                         >
                                             <ExternalLink size={11} /> Abrir en pestaña nueva
                                         </a>
-                                        {isManager && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setSavingSkillFor(m)}
-                                                className="flex items-center gap-1 ml-auto text-[10px] font-bold text-emerald-400 hover:text-emerald-300"
-                                                title="Dejar este video como skill en el Playbook"
-                                            >
-                                                <GraduationCap size={11} /> Guardar como skill
-                                            </button>
-                                        )}
                                     </div>
                                 </div>
                             )}
@@ -270,14 +256,6 @@ const BugReportThread = ({ reportId, onReportUpdate }) => {
             )}
 
             {viewingLoom && <LoomModal url={viewingLoom} onClose={() => setViewingLoom(null)} />}
-            {savingSkillFor && (
-                <SaveAsSkillModal
-                    loomLink={savingSkillFor.loom_link}
-                    defaultTitle={report?.problem || report?.description || ''}
-                    defaultRoles={report?.user_role ? [report.user_role] : []}
-                    onClose={() => setSavingSkillFor(null)}
-                />
-            )}
         </>
     );
 };

@@ -1,0 +1,73 @@
+import { useMemo, useState } from 'react';
+import { BookOpen, Pencil, Play } from 'lucide-react';
+import { Button, Chip, EmptyState, Modal, ModalHeader, Segmented } from '../components/standard';
+import { useGuias } from './GuiasContext';
+import { ROTULO_ROL } from './roles';
+import './guias.css';
+
+// La biblioteca de guías (Herramientas › Guías, en el lugar del Playbook). Quien edita ve todas, por rol.
+
+const minutos = (g) => Math.max(1, Math.round((g.pasos || []).reduce((n, p) => n + (p.voz || '').split(/\s+/).length, 0) / 150));
+
+function Estado({ g }) {
+    const total = (g.pasos || []).length;
+    if (!g.pendiente) return <Chip color="var(--ln-success, #1f9d6b)" subtle>Vista</Chip>;
+    if (g.vistos > 0) return <Chip color="var(--ln-warning, #c98a14)" subtle>Vas por el paso {Math.min(g.vistos + 1, total)}</Chip>;
+    return <Chip color="var(--ln-brand, #c0398f)" subtle>Nueva</Chip>;
+}
+
+function TarjetaGuia({ g, reproducir }) {
+    const secciones = [...new Set((g.pasos || []).map(p => p.sec).filter(Boolean))];
+    const desde = g.pendiente && g.vistos > 0 && g.vistos < g.pasos.length ? g.vistos : 0;
+    return (
+        <article className="guia-card">
+            <div className="guia-card-ic" aria-hidden="true">{g.icono || '📘'}</div>
+            <div className="guia-card-cuerpo">
+                <h3>{g.titulo}</h3>
+                {g.descripcion && <p>{g.descripcion}</p>}
+                <div className="guia-card-meta">
+                    <Estado g={g} />
+                    <span>{g.pasos.length} pasos · {minutos(g)} min</span>
+                </div>
+                {secciones.length > 1 && (
+                    <div className="guia-card-secs">
+                        {secciones.map(s => (
+                            <button key={s} type="button" onClick={() => reproducir(g, g.pasos.findIndex(p => p.sec === s))}>{s}</button>
+                        ))}
+                    </div>
+                )}
+            </div>
+            <div className="guia-card-acc">
+                <Button variant="primary" icon={<Play size={14} />} onClick={() => reproducir(g, desde)}>{desde ? 'Seguir' : 'Reproducir'}</Button>
+                <Button onClick={() => reproducir(g, desde, { auto: false })}>Leer</Button>
+            </div>
+        </article>
+    );
+}
+
+export default function BibliotecaGuias() {
+    const { biblioteca, cerrarGuias, guias, edita, reproducir, abrirEditor } = useGuias();
+    const [filtro, setFiltro] = useState('mias');
+    const opciones = useMemo(() => {
+        if (!edita) return [];
+        const roles = [...new Set(guias.flatMap(g => g.roles || []))];
+        return [{ value: 'mias', label: 'Para vos' }, ...roles.map(r => ({ value: r, label: ROTULO_ROL[r] || r }))];
+    }, [edita, guias]);
+    if (!biblioteca) return null;
+    const visibles = guias.filter(g => (filtro === 'mias' ? g.mia : (g.roles || []).includes(filtro)));
+    return (
+        <Modal onClose={cerrarGuias} className="guias-modal" labelledBy="guias-titulo">
+            <ModalHeader titleId="guias-titulo" icon={<BookOpen size={20} />} title="Guías"
+                subtitle="Se reproducen sobre tu pantalla, con voz. Pausá, saltá de paso o leelas sin sonido."
+                onClose={cerrarGuias}
+                actions={edita ? <Button icon={<Pencil size={14} />} onClick={abrirEditor}>Editar guías</Button> : null}>
+                {opciones.length > 1 && <Segmented size="sm" value={filtro} options={opciones} onChange={setFiltro} />}
+            </ModalHeader>
+            <div className="guias-lista">
+                {visibles.length
+                    ? visibles.map(g => <TarjetaGuia key={g.id} g={g} reproducir={reproducir} />)
+                    : <EmptyState icon={<BookOpen size={22} />} title="Todavía no hay guías para vos">Cuando haya una nueva, te aparece acá con su número en Herramientas.</EmptyState>}
+            </div>
+        </Modal>
+    );
+}

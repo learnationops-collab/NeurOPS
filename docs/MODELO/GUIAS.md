@@ -1,0 +1,41 @@
+# Guías narradas
+
+> Modelo vigente. Reemplazan al Playbook (ADR-W457 propuesta, ADR-W459 implementada).
+
+## Qué es
+
+Una guía es una lista de pasos que se reproduce **encima de la pantalla real**: cada paso lleva a su pantalla, resalta un botón y la voz del navegador (`speechSynthesis`) lee el texto. Se puede pausar, cambiar la velocidad (1×, 1,25×, 1,5×, 0,85×), silenciar (avanza al ritmo de lectura), saltar de paso o ir a una sección. Nadie graba nada: si cambia una pantalla se edita el paso.
+
+## Piezas
+
+| Pieza | Archivo |
+|---|---|
+| Tablas `guias` y `guias_progreso` | `app/models/guia.py` · migración `c3a9e5f1d7b2` |
+| API | `app/api/guias.py`: `GET /api/guias` (las de mis roles; quien edita, todas con `mia`), `POST /api/guias/<id>/progreso` (`vistos`, solo sube), `GET /api/guias/todas`, `POST /api/guias`, `PUT /api/guias/<id>` |
+| Estado (biblioteca, editor, guía en curso, pendientes) | `frontend/src/guias/GuiasContext.jsx` (`useGuias`) |
+| Biblioteca | `BibliotecaGuias.jsx` (Herramientas › Guías y Cortex) |
+| Reproductor | `ReproductorGuia.jsx` + `foco.js` (buscar el elemento y ubicar la tarjeta) + `useVoz.js` |
+| Editor | `EditorGuias.jsx` + `EditorPaso.jsx` |
+
+## Un paso
+
+`{ sec, titulo, voz, ruta, abrir, objetivo }`
+
+- **sec**: agrupa pasos; la biblioteca ofrece ir directo a cada sección.
+- **voz**: lo que se lee. Una o dos oraciones dichas en voz alta, sin símbolos («control P», no «Ctrl+P»).
+- **ruta** (opcional): adónde ir. Si la query trae parámetros, solo se navega cuando no coinciden.
+- **abrir** (opcional): si el objetivo no aparece, se toca este elemento (una sección del dock) y se vuelve a buscar.
+- **objetivo**: qué resaltar. Primero `[data-guia="…"]`; después el texto exacto que se ve, el `aria-label`, el `title` o el `data-tip`; después lo que empieza con ese texto. Gana el más chico que se ve. Sin objetivo o sin encontrarlo (espera hasta 2 s), la tarjeta va centrada.
+
+## Reglas
+
+- **Una ventana a la vez:** el reproductor va en la capa superior del navegador y tapa los clics. Abrir la biblioteca, el editor o Herramientas (Ctrl+J) corta la guía; reproducir cierra la biblioteca y el editor.
+- **Pendiente:** una guía de mis roles que no vi entera en su versión actual. Cambiar los pasos sube la versión y vuelve a ser nueva para todos. El número va en Herramientas › Guías, en el avatar y en el Portal.
+- **Quién edita:** dirección comercial, admin y operador. «Probar desde este paso» reproduce el borrador sin guardar progreso y al cerrar vuelve al editor.
+- **Roles:** una guía sin roles la ven todos.
+
+## Lo que falta
+
+- La guía no abre fichas ni ventanas: los pasos de la ficha se ven centrados si no está abierta.
+- Un TTS en la nube (voz igual para todos) entra sin cambiar las guías: solo cambia `useVoz`.
+- Las tablas `playbook_*` y `/api/playbook` siguen sin pantalla; se pueden borrar.

@@ -5,7 +5,7 @@ import { BarChart3, BookOpen, CalendarClock, CalendarDays, CheckCircle2, Clipboa
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
-import { usePlaybook } from '../../contexts/PlaybookContext';
+import { useGuias } from '../../guias/GuiasContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../../sesion/simulacion';
@@ -108,7 +108,7 @@ const SetterEspacioPage = () => {
     const { user, logout } = useAuth();
     const apariencia = useApariencia();
     const { abrir: abrirConfiguracion } = useConfiguracion();
-    const { pendingCount, openPlaybook } = usePlaybook();
+    const { pendingCount, abrirGuias } = useGuias();
     const [params, setParams] = useSearchParams();
     const reducir = useReducedMotion();
     // La marca de «Reporte» en el dock: ✓ con hoy completo, ámbar si hoy o ayer quedan incompletos.
@@ -197,7 +197,7 @@ const SetterEspacioPage = () => {
                 panel: { titulo: 'Mis links de agendamiento', vacio: 'Todavía no hay funnels de setting publicados.', cargar: cargarMisLinks } },
         ],
         configuracion: { onClick: () => abrirConfiguracion() },
-        playbook: { onClick: () => openPlaybook('pending'), pendientes: pendingCount },
+        guias: { onClick: abrirGuias, pendientes: pendingCount },
     });
 
     return (
@@ -282,7 +282,7 @@ const SetterEspacioPage = () => {
                             <MenuSesion nombre={nombre}
                                 rol={rotuloDeSesion(user)}
                                 aviso={pendingCount > 0
-                                    ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'video pendiente' : 'videos pendientes'} del Playbook` }
+                                    ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` }
                                     : null}
                                 grupos={gruposDeSesion} />
                         )} />

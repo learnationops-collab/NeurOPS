@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ClipboardCheck, Database, GraduationCap, LifeBuoy, Megaphone, Mic, Plug, Table2, Users } from 'lucide-react';
+import { ClipboardCheck, Database, LifeBuoy, Megaphone, Mic, Plug, Table2, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePlaybook } from '../../contexts/PlaybookContext';
+import { useGuias } from '../../guias/GuiasContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../../sesion/simulacion';
@@ -15,7 +15,6 @@ import SeccionTecnica, { ETIQUETAS_TECNICAS } from './settings/SeccionTecnica';
 import DashboardComercial from '../comercial/DashboardComercial';
 import PanelesConservados from '../../components/ui/PanelesConservados';
 import FormsManagementPage from '../shared/FormsManagementPage';
-import CourseEditorPage from './course-editor/CourseEditorPage';
 import PanelIntegraciones from './PanelIntegraciones';
 import PanelReuniones from './reuniones/PanelReuniones';
 import PanelMarketing from './marketing/PanelMarketing';
@@ -26,12 +25,12 @@ import PanelMarketing from './marketing/PanelMarketing';
  * Antes eran cuatro páginas con el dock global de la app y, en la principal, un menú vertical de doce
  * botones más otro de filtro por rol dentro de Gestión de Equipo. Ahora es como el espacio del
  * setter, el mazo del closer y el dashboard comercial: las secciones van en el dock
- * (`DockSecciones`), cada una con sus pestañas arriba, y la sesión (Playbook, cambiar de rol,
+ * (`DockSecciones`), cada una con sus pestañas arriba, y la sesión (cambiar de rol,
  * volver de una simulación, cerrar sesión) en el avatar del final (`MenuSesion`).
  *
  * La sección y su pestaña viven en la query string (`step` y `tab`): `/ops/dashboard` sigue siendo
  * la ruta de aterrizaje del rol, y las rutas viejas (`/ops/agendas`, `/ops/ventas`,
- * `/ops/course-editor`) redirigen acá (ver `OpsRuta`).
+ * `/ops/course-editor`, que ahora va al inicio) redirigen acá (ver `OpsRuta`).
  *
  * Va SIN `MainLayout`, como el mazo del closer y el del setter: el dock de la app le quedaría encima
  * del propio. El contenido NO va dentro de un `.dc-shell` (su reset de botones borraría los estilos
@@ -44,7 +43,7 @@ const pestanasTecnicas = (ids) => ids.map(key => ({ key, label: ETIQUETAS_TECNIC
 const SECCIONES = [
     { id: 'equipo', label: 'Equipo', Icono: Users },
     { id: 'soporte', label: 'Soporte', Icono: LifeBuoy,
-        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases', 'leads_audit', 'report_backlog', 'playbook', 'bitacora']) },
+        tabs: pestanasTecnicas(['bug_reports', 'closer_aliases', 'leads_audit', 'report_backlog', 'bitacora']) },
     { id: 'datos', label: 'Datos', Icono: Database,
         tabs: pestanasTecnicas(['database', 'operations', 'ventas_revisar', 'respaldo']) },
     // Las agendas, las ventas y los clientes, en el Revisar de la dirección (10/10/2026): antes eran
@@ -54,7 +53,6 @@ const SECCIONES = [
     // Los formularios de cualificación y la fusión de clientes (10/10/2026): eran del panel de
     // «Administración», que se retiró. El triage sigue con su propia pantalla (/triage/formularios).
     { id: 'formularios', label: 'Formularios', Icono: ClipboardCheck },
-    { id: 'curso', label: 'Curso', Icono: GraduationCap },
     // Las cuentas externas de Work (las notas de Meet, 05/11/2026).
     { id: 'integraciones', label: 'Integraciones', Icono: Plug },
     // Las notas de Meet sin agenda: reuniones grupales y sesiones con alumnos (ADR-W196).
@@ -85,7 +83,7 @@ const MarketingConservado = ({ visible }) => {
 const OperadorEspacioPage = () => {
     const { user, logout } = useAuth();
     const { abrir: abrirConfiguracion } = useConfiguracion();
-    const { pendingCount, openPlaybook } = usePlaybook();
+    const { pendingCount, abrirGuias } = useGuias();
     const [params, setParams] = useSearchParams();
 
     // `/ops/agendas`, `/ops/ventas` y los `?step=agendas|ventas` guardados llevan a Registros, con la
@@ -136,7 +134,7 @@ const OperadorEspacioPage = () => {
         user, logout, navigate: (ruta) => window.location.assign(ruta),
         acciones: [],
         configuracion: { onClick: () => abrirConfiguracion() },
-        playbook: { onClick: () => openPlaybook('pending'), pendientes: pendingCount },
+        guias: { onClick: abrirGuias, pendientes: pendingCount },
     });
 
     return (
@@ -171,7 +169,6 @@ const OperadorEspacioPage = () => {
                         // Formularios está diseñado sobre fondo oscuro (venía del hub de admin, que lo
                         // aportaba): necesita su propia superficie.
                         formularios: () => <div className="operador-oscuro"><FormsManagementPage /></div>,
-                        curso: () => <CourseEditorPage />,
                         integraciones: () => <PanelIntegraciones />,
                         reuniones: () => <PanelReuniones />,
                     }} />
@@ -188,7 +185,7 @@ const OperadorEspacioPage = () => {
                             <MenuSesion nombre={nombre}
                                 rol={rotuloDeSesion(user)}
                                 aviso={pendingCount > 0
-                                    ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'video pendiente' : 'videos pendientes'} del Playbook` }
+                                    ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` }
                                     : null}
                                 grupos={gruposDeSesion} />
                         )} />

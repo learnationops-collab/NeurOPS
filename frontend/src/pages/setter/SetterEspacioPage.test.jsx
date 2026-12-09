@@ -19,14 +19,14 @@ import api from '../../services/api';
  * fijó el espacio (`tablaFija`) y qué filtro le llegó por la URL.
  */
 
-const sesion = vi.hoisted(() => ({ user: null, reportesHoy: 0, pendientes: 0, openPlaybook: null, pendientesAgendas: 0,
+const sesion = vi.hoisted(() => ({ user: null, reportesHoy: 0, pendientes: 0, abrirGuias: null, pendientesAgendas: 0,
     mesesAgendas: undefined }));
 
 vi.mock('../../contexts/AuthContext', () => ({
     useAuth: () => ({ user: sesion.user, logout: vi.fn() }),
 }));
-vi.mock('../../contexts/PlaybookContext', () => ({
-    usePlaybook: () => ({ pendingCount: sesion.pendientes, openPlaybook: sesion.openPlaybook }),
+vi.mock('../../guias/GuiasContext', () => ({
+    useGuias: () => ({ pendingCount: sesion.pendientes, abrirGuias: sesion.abrirGuias }),
 }));
 vi.mock('../../services/api', () => ({
     default: { get: vi.fn(() => Promise.resolve({ data: { total: sesion.reportesHoy } })) },
@@ -106,7 +106,7 @@ describe('SetterEspacioPage · un solo dock', () => {
         sesion.pendientesAgendas = 0;
         sesion.mesesAgendas = undefined;
         sesion.pendientes = 0;
-        sesion.openPlaybook = vi.fn();
+        sesion.abrirGuias = vi.fn();
         // jsdom no implementa el scroll; cambiar de sección vuelve arriba de la página.
         vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     });
@@ -328,7 +328,7 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
         sesion.pendientesAgendas = 0;
         sesion.mesesAgendas = undefined;
         sesion.pendientes = 3;
-        sesion.openPlaybook = vi.fn();
+        sesion.abrirGuias = vi.fn();
         vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
         api.get.mockImplementation(() => Promise.resolve({ data: { total: sesion.reportesHoy } }));
     });
@@ -342,14 +342,14 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
 
         const header = document.querySelector('header.tope');
         expect(header.querySelectorAll('button')).toHaveLength(0);
-        const avatar = screen.getByRole('button', { name: 'Tu sesión: Ana Setter, 3 videos pendientes del Playbook' });
+        const avatar = screen.getByRole('button', { name: 'Tu sesión: Ana Setter, 3 guías nuevas' });
         expect(dock().contains(avatar)).toBe(true);
         expect(avatar.querySelector('.dock-sesion-aviso')).toHaveTextContent('3');
 
-        await abrirSesion('Tu sesión: Ana Setter, 3 videos pendientes del Playbook');
+        await abrirSesion('Tu sesión: Ana Setter, 3 guías nuevas');
         expect(screen.getByText('Setter')).toBeInTheDocument();
         expect(screen.getAllByRole('menuitem').map(i => i.getAttribute('aria-label') || i.textContent))
-            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal, 3 videos pendientes del Playbook, en Cortex', 'Pedidos',
+            .toEqual(['Mis links de agendamiento', 'Configuración', 'Portal, 3 guías nuevas, en Cortex', 'Pedidos',
                 'Reportar o pedir algo', 'Cerrar sesión']);
     });
 
@@ -402,7 +402,7 @@ describe('SetterEspacioPage · la sesión en el dock', () => {
                     : { total: 0 },
         }));
         await montar('/setter/deck?step=agendas');
-        await abrirSesion('Tu sesión: Ana Setter, 3 videos pendientes del Playbook');
+        await abrirSesion('Tu sesión: Ana Setter, 3 guías nuevas');
 
         await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: 'Mis links de agendamiento' })); });
 

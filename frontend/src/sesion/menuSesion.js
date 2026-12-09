@@ -33,15 +33,15 @@ export const rotuloDeSesion = (user, rotulo = null) =>
  * - acciones: las de trabajo de esta pantalla (opcional).
  * - configuracion: { onClick, avisos? } — "Configuración" está siempre; `avisos` (textos) le pone
  *   un "!" con el detalle (p. ej. "Google Calendar sin conectar").
- * - playbook: { pendientes } (opcional): los videos pendientes, con la cuenta en «Portal» (el Playbook
- *   está en Cortex).
+ * - guias: { pendientes } (opcional): las guías pendientes, con la cuenta en «Portal» (las Guías
+ *   están en Herramientas).
  * - ir: opciones de navegación propias, después de «Portal» (p. ej. «Volver a Operaciones»).
  * - iconoLearnito: el ícono de Learnito (en /finanzas, el isotipo animado; en el resto, la chispa).
  */
 // `navigate` ya no hace falta (el Portal se abre encima, sin navegar): las pantallas lo pueden seguir pasando.
 export function armarMenuSesion({
     user, logout,
-    acciones = [], configuracion, playbook = null, ir = [], iconoLearnito = Sparkles,
+    acciones = [], configuracion, guias = null, ir = [], iconoLearnito = Sparkles,
 }) {
     const avisos = configuracion?.avisos?.filter(Boolean) || [];
     // Learnito, el copiloto: en todas las pantallas de quien lo puede usar, al final de las acciones.
@@ -54,7 +54,7 @@ export function armarMenuSesion({
         [
             { id: 'configuracion', label: 'Configuración', Icono: Settings, onClick: configuracion?.onClick,
                 cuenta: avisos.length ? '!' : null, titulo: avisos.length ? avisos.join(' · ') : null },
-            ...opcionPortal(user, playbook?.pendientes || 0),
+            ...opcionPortal(user, guias?.pendientes || 0),
             ...ir,
         ],
         [

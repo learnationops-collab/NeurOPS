@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { RUTA_FINANZAS, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
-import { usePlaybook } from '../../contexts/PlaybookContext';
+import { useGuias } from '../../guias/GuiasContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import './comercial.css';
@@ -201,7 +201,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     const [params, setParams] = useSearchParams();
     const [contexto, setContexto] = useState(null);
     const { user, logout } = useAuth();
-    const { pendingCount, openPlaybook } = usePlaybook();
+    const { pendingCount, abrirGuias } = useGuias();
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const navigate = useNavigate();
 
@@ -780,7 +780,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
         acciones: accionesFinanzas,
         iconoLearnito: enFinanzas ? LearnitoIsotipo : undefined,
         configuracion: { onClick: () => abrirConfiguracion() },
-        playbook: { onClick: () => openPlaybook('pending'), pendientes: pendingCount },
+        guias: { onClick: abrirGuias, pendientes: pendingCount },
     });
     // En /finanzas el menú dice Finances, como la tarjeta con la que se entra ahí.
     const rotuloDeRol = rotuloDeSesion(user, delEspacio ? TITULO_FINANZAS : null);

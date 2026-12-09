@@ -15,8 +15,8 @@ const sesion = vi.hoisted(() => ({ user: null }));
 vi.mock('../../contexts/AuthContext', () => ({
     useAuth: () => ({ user: sesion.user, logout: vi.fn() }),
 }));
-vi.mock('../../contexts/PlaybookContext', () => ({
-    usePlaybook: () => ({ pendingCount: 0, openPlaybook: vi.fn() }),
+vi.mock('../../guias/GuiasContext', () => ({
+    useGuias: () => ({ pendingCount: 0, abrirGuias: vi.fn() }),
 }));
 vi.mock('../../utils/impersonation', () => ({ revertImpersonation: vi.fn() }));
 vi.mock('../../components/MainLayout', () => ({ default: ({ children }) => <div data-testid="main-layout">{children}</div> }));

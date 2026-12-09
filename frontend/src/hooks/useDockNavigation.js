@@ -19,8 +19,7 @@ import {
     Layers,
     MoreHorizontal,
     DollarSign,
-    UserCheck,
-    GraduationCap
+    UserCheck
 } from 'lucide-react';
 
 /**
@@ -84,7 +83,6 @@ const useDockNavigation = () => {
                 { id: 'settings', icon: Settings, label: 'Control Técnico', path: '/ops/dashboard' },
                 { id: 'agendas', icon: CalendarDays, label: 'Registro Agendas', path: '/ops/agendas' },
                 { id: 'ventas', icon: DollarSign, label: 'Registro Ventas', path: '/ops/ventas' },
-                { id: 'course-editor', icon: GraduationCap, label: 'Editor de Curso', path: '/ops/course-editor' },
                 // Marketing unificado (ADR-W449), a prueba.
                 { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
             ];

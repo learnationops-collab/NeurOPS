@@ -100,8 +100,8 @@ vi.mock('../../components/ficha/FichaLeadModal', () => ({
 vi.mock('../../contexts/AuthContext', () => ({
     useAuth: () => ({ user: { id: 7, name: 'Ana Setter', role: 'setter', is_impersonating: false }, logout: vi.fn() }),
 }));
-vi.mock('../../contexts/PlaybookContext', () => ({
-    usePlaybook: () => ({ pendingCount: 0, openPlaybook: vi.fn() }),
+vi.mock('../../guias/GuiasContext', () => ({
+    useGuias: () => ({ pendingCount: 0, abrirGuias: vi.fn() }),
 }));
 vi.mock('../../services/api', () => ({
     default: { get: vi.fn(() => Promise.resolve({ data: { total: 0 } })) },

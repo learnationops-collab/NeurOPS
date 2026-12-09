@@ -18,7 +18,7 @@ import api from '../../services/api';
 import { isMomentum } from '../../utils/momentum';
 import { guardarCache, leerCache } from '../../services/cacheDeVistas';
 import { useAuth } from '../../contexts/AuthContext';
-import { usePlaybook } from '../../contexts/PlaybookContext';
+import { useGuias } from '../../guias/GuiasContext';
 import TriageFollowUpModal from '../triage/components/TriageFollowUpModal';
 import { abrirSimulacion } from '../../sesion/simulacion';
 import CloserLeadsAudit from './audit/CloserLeadsAudit';
@@ -142,7 +142,7 @@ const formatIdcardDate = (iso) => {
 
 const CloserWorkflowPage = () => {
     const { user, logout } = useAuth();
-    const { pendingCount, openPlaybook } = usePlaybook();
+    const { pendingCount, abrirGuias } = useGuias();
     const [searchParams, setSearchParams] = useSearchParams();
     // El triage trabaja en esta misma vista con sus agendas: confirma, reporta (con su propio
     // resultado en la ficha) y sigue. No cierra el día, no tiene cartera ni comisión: en su lugar,
@@ -1611,7 +1611,7 @@ const CloserWorkflowPage = () => {
                 : []),
         ],
         configuracion: { onClick: () => abrirConfiguracion(), avisos: faltaConfigurar },
-        playbook: { onClick: () => openPlaybook('pending'), pendientes: pendingCount },
+        guias: { onClick: abrirGuias, pendientes: pendingCount },
     });
     // La página scrollea dentro de su propio contenedor, no en la ventana: al cambiar de sección se
     // vuelve arriba ahí, para no caer en la mitad de la otra.
@@ -1655,7 +1655,7 @@ const CloserWorkflowPage = () => {
 
             {/* Header del Espacio de Trabajo Premium v6. Solo la marca y el buscador (pedido del
                 30/09/2026): crear una agenda o un referido, "Quiero procrastinar" y la sesión
-                viven al final del dock, en `MenuSesion`; el Playbook y Learnito, en Cortex (el Portal). */}
+                viven al final del dock, en `MenuSesion`; las Guías, en Herramientas; Learnito, en Cortex (el Portal). */}
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
                 <div className={`topin topin--buscador${conBarra ? ' topin--barra' : ''}`}>
                     <div className="brand-v6">
@@ -2197,7 +2197,7 @@ const CloserWorkflowPage = () => {
                     despues={(
                         <MenuSesion nombre={nombreDeSesion} rol={rotuloDeSesion(user)}
                             aviso={pendingCount > 0
-                                ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'video pendiente' : 'videos pendientes'} del Playbook` }
+                                ? { texto: pendingCount, titulo: `${pendingCount} ${pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` }
                                 : null}
                             grupos={gruposDeSesion} />
                     )} />

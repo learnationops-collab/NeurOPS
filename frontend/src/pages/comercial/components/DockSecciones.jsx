@@ -18,7 +18,7 @@ import { hidratarDock } from '../../../sesion/dockServidor';
 import { BookOpen, Bug, Eye, Banknote, MessagesSquare, Plus, Receipt, Wrench } from 'lucide-react';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
-import { usePlaybook } from '../../../contexts/PlaybookContext';
+import { useGuias } from '../../../guias/GuiasContext';
 import { abrirSimulacion, puedeSimular } from '../../../sesion/simulacion';
 import { abrirLearnito, puedeUsarLearnito } from '../../../sesion/learnito';
 import { abrirReporteDeBug } from '../../../utils/bugReportBus';
@@ -168,13 +168,13 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     const deCuenta = acciones.filter(o => o.seccion === 'cuenta');
     const deAccion = acciones.filter(o => o.seccion !== 'cuenta' && !o.nuevo);
     const sinLeer = deCuenta.reduce((n, o) => n + (Number(o.cuenta) || 0), 0);
-    // Las que están en todas las pantallas: el Playbook (con lo pendiente) y Simular, que antes había que
-    // buscar dentro del Portal.
-    const playbook = usePlaybook();
+    // Las que están en todas las pantallas: las Guías (con las pendientes, ADR-W459) y Simular, que antes había
+    // que buscar dentro del Portal.
+    const guias = useGuias();
     const globales = [
-        { id: 'playbook', label: 'Playbook', Icono: BookOpen, onClick: () => playbook.openPlaybook('pending'),
-            cuenta: playbook.pendingCount > 0 ? playbook.pendingCount : null,
-            titulo: playbook.pendingCount > 0 ? `${playbook.pendingCount} ${playbook.pendingCount === 1 ? 'video pendiente' : 'videos pendientes'}` : null },
+        { id: 'guias', label: 'Guías', Icono: BookOpen, onClick: guias.abrirGuias,
+            cuenta: guias.pendingCount > 0 ? guias.pendingCount : null,
+            titulo: guias.pendingCount > 0 ? `${guias.pendingCount} ${guias.pendingCount === 1 ? 'guía nueva' : 'guías nuevas'}` : null },
         ...(puedeSimular(usuario) ? [{ id: 'simular', label: 'Simular a alguien', Icono: Eye, onClick: abrirSimulacion }] : []),
     ];
     const opciones = [...(sinNuevo ? [] : [nuevo]), ...acciones, reportar, ...herramientas, ...globales, ...ocultas];
