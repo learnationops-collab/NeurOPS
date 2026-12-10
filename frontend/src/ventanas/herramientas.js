@@ -144,6 +144,8 @@ export const HERRAMIENTAS = [
         roles: null,
         enMenu: false,
         ancho: 1240,
+        // Grande y al frente (ADR-W488): vidrio, casi toda la pantalla y lo de atrás desenfocado.
+        modal: true,
         Acciones: AccionesConfiguracion,
         Componente: lazy(() => import('../sesion/ConfiguracionVentana.jsx')),
     },

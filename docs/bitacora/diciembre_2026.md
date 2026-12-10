@@ -893,3 +893,5 @@
 
 ### 10/12/2026 · Los setters, para @Setter en el chat (ADR-W485)
 - Work le pasa a la Academia los correos de los setters activos ([academy_chat.py](../../app/api/external/academy_chat.py)): el chat suma @Setter, encuestas y links clicables (Academia ADR-312).
+- 10/12 · Dock: Chats pasa a ser un ícono al lado del avatar en todas las pantallas; la tarjeta del avatar se cierra al tocar; Configuración se abre grande, de vidrio y con el fondo desenfocado (ADR-W488).
+

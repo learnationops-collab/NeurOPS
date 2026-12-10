@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Bell, Compass, LogOut, MessageCircle, Settings } from 'lucide-react';
 import AvatarIniciales from '../../../sesion/AvatarIniciales';
@@ -65,8 +66,17 @@ export const FilaSesion = ({ usuario, herr, configuracion, salir }) => (
  * MenuSesion de la pantalla: sigue abriendo Configuración. El personaje grande de la tarjeta es solo
  * dibujo y también abre Configuración (no se monta otro MenuSesion: publicaría dos veces).
  */
-export const TarjetaFlotante = ({ avatar, usuario, herr, configuracion, avisos, salir, volver }) => (
-    <div className="dock-av-hover">
+export const TarjetaFlotante = ({ avatar, usuario, herr, configuracion, avisos, salir, volver }) => {
+    // Al tocar algo (el avatar abre Configuración en grande) la tarjeta se va enseguida y no vuelve hasta que el mouse
+    // sale y entra de nuevo (ADR-W488): antes quedaba abierta por el foco, encima de lo que se acababa de abrir.
+    const [oculta, setOculta] = useState(false);
+    const tocar = (e) => {
+        if (!e.target.closest('button, a')) return;
+        setOculta(true);
+        requestAnimationFrame(() => document.activeElement?.blur?.());
+    };
+    return (
+    <div className={`dock-av-hover${oculta ? ' dock-av-hover--oculta' : ''}`} onClickCapture={tocar} onMouseLeave={() => setOculta(false)}>
         {avatar}
         <section className="dock-lado-tarjeta dock-tarjeta-flot" aria-label="Tu sesión">
             <BotonNotificaciones avisos={avisos} />
@@ -85,4 +95,5 @@ export const TarjetaFlotante = ({ avatar, usuario, herr, configuracion, avisos, 
             )}
         </section>
     </div>
-);
+    );
+};

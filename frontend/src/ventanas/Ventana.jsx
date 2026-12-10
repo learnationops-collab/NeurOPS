@@ -41,11 +41,13 @@ export default function Ventana({ item, h, children }) {
     const inicio = useRef(null);
     const minimizada = item.estado === 'minimizada';
     const completa = Boolean(h.completa);
+    // `modal` (ADR-W488, Configuración): centrada y grande, de vidrio, con un velo desenfocado detrás; no se arrastra.
+    const modal = Boolean(h.modal) && !movil;
     const max = completa || ((item.max || movil) && !arrastre);
     const pos = arrastre || item.pos || posInicial(h);
 
     const empezar = (e) => {
-        if (movil || completa || e.button > 0 || e.target.closest('button')) return;
+        if (movil || completa || modal || e.button > 0 || e.target.closest('button')) return;
         e.preventDefault();
         const desde = item.max ? { x: e.clientX - ancho(h) / 2, y: ARRIBA } : pos;
         inicio.current = { px: e.clientX, py: e.clientY, ...desde };
@@ -76,10 +78,13 @@ export default function Ventana({ item, h, children }) {
         }
     };
 
-    const clases = ['vt', max && 'vt--max', movil && 'vt--hoja', completa && 'vt--completa', arrastre && 'vt--arrastre'].filter(Boolean).join(' ');
-    const estilo = max ? { zIndex: 1000 + item.z } : { zIndex: 1000 + item.z, left: pos.x, top: pos.y, width: ancho(h) };
+    const clases = ['vt', modal && 'vt--modal', !modal && max && 'vt--max', movil && 'vt--hoja', completa && 'vt--completa', arrastre && 'vt--arrastre'].filter(Boolean).join(' ');
+    const estilo = max || modal ? { zIndex: 1000 + item.z } : { zIndex: 1000 + item.z, left: pos.x, top: pos.y, width: ancho(h) };
     return createPortal(
         <>
+            {modal && !minimizada && (
+                <div className="vt-velo" style={{ zIndex: 999 + item.z }} aria-hidden="true" onClick={() => minimizarVentana(item.key)} />
+            )}
             {guia && (
                 <div className={`vt-guia vt-guia--${guia}`} aria-hidden="true">
                     {guia === 'max' ? 'Soltá para pantalla completa' : 'Soltá para minimizar al dock'}
@@ -87,13 +92,13 @@ export default function Ventana({ item, h, children }) {
             )}
             <section className={clases} style={estilo} hidden={minimizada} role="dialog" aria-label={h.label}
                 onPointerDown={() => enfocarVentana(item.key)} onKeyDown={teclas}>
-                <header className="vt-cab" onPointerDown={empezar} onDoubleClick={() => !movil && !completa && maximizarVentana(item.key, !item.max)}>
+                <header className="vt-cab" onPointerDown={empezar} onDoubleClick={() => !movil && !completa && !modal && maximizarVentana(item.key, !item.max)}>
                     <h.Icono size={16} aria-hidden="true" />
                     <b className="vt-titulo">{h.label}</b>
                     {h.Acciones && <span className="vt-acciones"><h.Acciones onCerrar={() => minimizarVentana(item.key)} /></span>}
                     <span className="vt-controles">
                         <IconButton size="sm" label="Minimizar al dock" icon={<Minus size={15} />} onClick={() => minimizarVentana(item.key)} />
-                        {!movil && !completa && (
+                        {!movil && !completa && !modal && (
                             <IconButton size="sm" label={item.max ? 'Restaurar' : 'Pantalla completa'}
                                 icon={item.max ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                                 onClick={() => maximizarVentana(item.key, !item.max)} />

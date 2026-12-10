@@ -87,20 +87,25 @@ const claseDeMarca = (m) => ['dock-marca', m.tipo && `dock-marca--${m.tipo}`, m.
 const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: elegirPropia, ariaLabel, antes = null, despues = null,
     // Desde el 07/12/2026 todos los docks muestran todos los nombres (Mario): solo el de la activa no se entendía.
     siempreNombres = true,
-    // Chats suelto en la isla izquierda (Marketing, 09/12/2026): ahí la isla del centro se esconde para dejar el dock del
-    // artifact, y con ella se iba Chats. Abre y cierra (el chat tapa el dock del artifact, así que no hay otra sección).
+    // Ya no hace nada (ADR-W488): Chats va en la isla de la derecha en todas las pantallas, también en Marketing.
+    // eslint-disable-next-line no-unused-vars
     chatsEnIsla = false,
     // La sección de la app en la que se está (ADR-W462, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
     area = null }) => {
     const auth = useAuth();
     const usuario = auth?.user;
-    // Chats (ADR-W373): el chat del equipo es una sección más de todos los docks. Lo dibuja HostVentanas (no la pantalla),
-    // así que elegirla lo abre encima y elegir otra lo cierra.
+    // Chats (ADR-W373, ADR-W488): lo dibuja HostVentanas (no la pantalla), así que abrirlo lo pone encima y elegir otra
+    // sección lo cierra. En el dock de abajo es un ícono al lado del avatar (isla de la derecha, Mario 10/12/2026);
+    // en la barra lateral y en un teléfono sigue siendo una sección más.
     const chats = useChats();
-    const todasLasSecciones = useMemo(() => (usuario ? [...propias, { id: 'chats', label: 'Chats', Icono: MessagesSquare,
+    const angosto = useAngosto();
+    const modo = useModoDock();
+    const lateral = modo.lateral && !angosto;
+    const chatsAparte = Boolean(usuario) && !lateral && !angosto;
+    const todasLasSecciones = useMemo(() => (usuario && !chatsAparte ? [...propias, { id: 'chats', label: 'Chats', Icono: MessagesSquare,
         marcas: chats.sinLeer > 0 ? [{ tipo: 'cuenta', texto: chats.sinLeer > 99 ? '99+' : String(chats.sinLeer),
-            titulo: `${chats.sinLeer} sin leer` }] : [] }] : propias), [propias, usuario, chats.sinLeer]);
-    const activa = chats.abierto ? 'chats' : activaPropia;
+            titulo: `${chats.sinLeer} sin leer` }] : [] }] : propias), [propias, usuario, chats.sinLeer, chatsAparte]);
+    const activa = chats.abierto && !chatsAparte ? 'chats' : activaPropia;
     const onElegir = useCallback((id) => {
         if (id === 'chats') { abrirChats(); return; }
         cerrarChats();
@@ -110,9 +115,6 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     useEffect(() => { hidratarDock(usuario); }, [usuario]);
     const nav = useNavegacionDock(usuario, ariaLabel, todasLasSecciones);
     const secciones = nav.visibles;
-    const angosto = useAngosto();
-    const modo = useModoDock();
-    const lateral = modo.lateral && !angosto;
     const herramientas = useOpcionesDeHerramientas();
     // El indicador se mide del DOM porque su ancho es el del botón activo, y eso depende del texto
     // de cada sección y de si el label está visible (bajo 1120px se esconde el de los inactivos).
@@ -351,11 +353,15 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                         <BotonSimulando usuario={usuario} />
                         {herr}
                         {fijadas}
-                        {chatsEnIsla && usuario && (
+                    </div>
+                    {centro}
+                    <div className="dock-isla dock-isla--der">
+                        {/* Chats, un ícono al lado del avatar (ADR-W488): abre y cierra el chat del equipo. */}
+                        {chatsAparte && (
                             <button type="button" className="dock-fijada dock-chats-suelto"
                                 aria-pressed={chats.abierto}
                                 aria-label={['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
-                                data-dock-tip={chats.abierto ? 'Volver a Marketing' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
+                                data-dock-tip={chats.abierto ? 'Cerrar Chats' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
                                 onClick={() => (chats.abierto ? cerrarChats() : abrirChats())}>
                                 <MessagesSquare size={20} />
                                 {chats.sinLeer > 0 && (
@@ -363,9 +369,6 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                                 )}
                             </button>
                         )}
-                    </div>
-                    {centro}
-                    <div className="dock-isla dock-isla--der">
                         {despues && (
                             // Al pasar el mouse por el avatar, la misma tarjeta que la barra lateral. Su Herramientas
                             // abre el menú de la isla (el de la tarjeta se escondería al irse el mouse).

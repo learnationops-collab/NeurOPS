@@ -156,3 +156,5 @@ html.dock-lateral.dock-lateral--abierta #root{padding-left:280px}
 
 /* Chats suelto en la isla izquierda (Marketing): un ícono más, como las fijadas; con fondo mientras está abierto. */
 .dc-shell .dock-chats-suelto[aria-pressed="true"]{background:var(--mat-3);color:var(--text-on-surface)}
+/* La tarjeta se va al tocar algo de ella o el avatar (ADR-W488) y no vuelve hasta que el mouse sale. */
+.dc-shell .dock-av-hover--oculta .dock-tarjeta-flot{opacity:0 !important;visibility:hidden !important;transition:none !important}

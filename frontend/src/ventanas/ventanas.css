@@ -48,3 +48,24 @@
 .bl-item:disabled{opacity:.5;cursor:default}
 .bl-item b{font-size:13.5px;font-weight:700}
 .bl-item small{font-size:11.5px;color:var(--ln-text-muted,rgba(255,255,255,.6))}
+/* Ventana `modal` (ADR-W488, Configuración): casi toda la pantalla, de vidrio (translúcida, con desenfoque y un filo de
+   luz arriba, como los materiales de Apple) y, detrás, un velo que desenfoca lo que estaba abierto. Tocar el velo la
+   minimiza, como Escape. Sin transparencias (preferencia del sistema), opaca. */
+.vt-velo{position:fixed;inset:0;background:rgba(4,6,22,.38);-webkit-backdrop-filter:blur(10px) saturate(120%);backdrop-filter:blur(10px) saturate(120%);
+  animation:vt-velo-entra .22s ease-out backwards}
+.vt.vt--modal{left:0;right:0;margin-inline:auto;top:40px;bottom:112px;width:min(1400px,calc(100vw - 64px));max-height:none;border-radius:24px;
+  background:color-mix(in srgb,var(--ln-popover-bg,#0B1030) 64%,transparent);
+  -webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.03),0 40px 100px -24px rgba(0,0,0,.65);
+  animation:vt-modal-entra .32s cubic-bezier(.22,1,.36,1) backwards}
+.vt--modal .vt-cab{cursor:default;padding:12px 12px 12px 20px;border-bottom-color:rgba(255,255,255,.08)}
+.vt--modal .vt-cuerpo{padding:20px 24px}
+:root:not(.dark) .vt.vt--modal,html[data-theme="light"] .vt.vt--modal{border-color:rgba(15,23,42,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 40px 100px -24px rgba(15,23,42,.35)}
+@keyframes vt-velo-entra{from{opacity:0}}
+@keyframes vt-modal-entra{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.vt-velo,.vt.vt--modal{animation:none}}
+@media (prefers-reduced-transparency:reduce){
+  .vt-velo{background:rgba(4,6,22,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .vt.vt--modal{background:var(--ln-popover-bg,#0B1030);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
