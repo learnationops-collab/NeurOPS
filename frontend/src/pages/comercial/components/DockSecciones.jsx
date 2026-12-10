@@ -15,7 +15,8 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, LayoutGrid, Plus, Receipt } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, LayoutGrid, PanelBottomClose, PanelBottomOpen, Plus, Receipt } from 'lucide-react';
+import { fijarDockOculto, useDockOculto } from '../../../ventanas/dockOculto';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
 import { IsoAgora, IsoToolbox } from '../../../components/logos/LogosSistemas';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
@@ -333,6 +334,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             )}
         </nav>
     );
+    const oculto = useDockOculto();
     const sesion = { configuracion, avisos: acciones.find(o => o.id === 'avisos'),
         salir: acciones.find(o => o.id === 'salir'), volver: acciones.find(o => o.id === 'volver') };
     if (lateral) {
@@ -348,8 +350,10 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     return (
         <DockContexto.Provider value={contexto}>
             <DockTip />
-            {angosto ? centro : (
-                <div className="dock-barra">
+            {angosto ? centro : (<>
+                {/* El velo: lo que scrollea se desvanece antes de llegar al dock y no se asoma entre las islas (ADR-W507). */}
+                {!oculto && <span className="dock-velo" aria-hidden="true" />}
+                <div className={`dock-barra${oculto ? ' dock-barra--oculta' : ''}`}>
                     <div className="dock-isla dock-isla--izq">
                         {/* Simulando, el fantasma para volver, va al lado de Herramientas (ADR-W439). */}
                         <BotonSimulando usuario={usuario} />
@@ -378,9 +382,18 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                                 herr={<BotonFila Icono={IsoToolbox} label="Toolbox · Ctrl+J" cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
                                     onClick={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />} />
                         )}
+                        <button type="button" className="dock-fijada dock-ocultar" aria-label="Ocultar el dock" data-dock-tip="Ocultar el dock"
+                            onClick={() => fijarDockOculto(true)}>
+                            <PanelBottomClose size={20} aria-hidden="true" />
+                        </button>
                     </div>
                 </div>
-            )}
+                {oculto && (
+                    <button type="button" className="dock-mostrar" aria-label="Mostrar el dock" title="Mostrar el dock" onClick={() => fijarDockOculto(false)}>
+                        <PanelBottomOpen size={19} aria-hidden="true" />
+                    </button>
+                )}
+            </>)}
         </DockContexto.Provider>
     );
 };

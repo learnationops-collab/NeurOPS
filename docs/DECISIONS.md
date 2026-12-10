@@ -4269,3 +4269,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - `BotonHerramientas` usa por defecto el isotipo y el rótulo «Toolbox»: el botón del dock (24 px, quieto), la cabecera de la ventana (34 px, se abre 180 ms después que la ventana) y la fila de la tarjeta de sesión. Las listas fijadas siguen con su ícono.
   - Los textos que mandaban a «Herramientas ›» (Guías, Conexión con Meta, Etiquetar anuncios, Editar navegación, el tour de Triage) dicen «Toolbox ›».
 - **Qué se pierde:** la llave de lucide en el dock. Los nombres internos (`BotonHerramientas`, `abrir-herramientas`) no cambian. El formulario de hiring sigue preguntando por «Herramientas» (son las que maneja el candidato, no el panel).
+## ADR-W507 · Setting › Dashboard: tiles con aura, Cash collected con ROAS y ROI, y el dock que se esconde
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada
+- **Contexto:** Mario quería el sistema de humo («aura») en esta pantalla, menos tiles y más claros, el ROAS, el cash collected, el ROI y el ticket promedio, que el contenido no se asome por debajo del dock y un botón para esconderlo.
+- **Decisión:**
+  - Tres tiles en lugar de cuatro. **Conversaciones**: en Work, cualificados (número y %), sin flujo y el % de los setters, con dos sellos (Work y setters). **Costo por cualificado**: por agenda y por venta. **Cash collected**, más ancho: ROAS (cash ÷ gasto), ROI y ticket promedio (cash ÷ ventas).
+  - ROI = (cash × (1 − comisiones) − gasto) ÷ gasto. Las comisiones de Setting son 10% closing y 8% setting (`commission_service.CLOSER_RATE` y `SETTER_RATE`, que ahora manda `/setting/analizar`). Workshop, cuando tenga su ROI, descuenta solo closing.
+  - El aura va en los tres tiles con los colores de sus datos, calibrada como la tarjeta de foco del sistema (manchas del 46%, blur 46 px, 12/15/17/19 s, opacidad .55 × .5). Va también en los temas que apagan el humo; quieta con movimiento reducido; `multiply` en el tema claro.
+  - Dock (en todas las pantallas con dock): un velo detrás de las islas desvanece lo que scrollea antes de llegar al dock. Un botón a la derecha lo esconde; queda un botón chico abajo a la derecha para traerlo. Se recuerda en el navegador (`ventanas/dockOculto.js`).
+- **Qué se pierde:** el tile de % cualificados y el de costo por venta por separado; el gasto y el costo por entrante como fichas (el gasto sigue en el sello y en el cuadre). El aura ya no respeta el «sin humo» del tema en estos tiles.
+- **Consecuencias:** las tasas de comisión quedan en un solo lugar del backend; si cambian, el ROI cambia solo.

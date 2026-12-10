@@ -1,73 +1,81 @@
 import { useState } from 'react';
-import { CalendarCheck, Coins, MessageCircle, TrendingUp, UserCheck, Users, XCircle } from 'lucide-react';
+import { CalendarCheck, MessageCircle, PiggyBank, Rocket, ShoppingBag, Ticket, UserCheck, Users, XCircle } from 'lucide-react';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Tile, v } from '../../../comercial/components/PiezasAnalizar';
 import {
-    REGLA, SELLO, dia, div, metaDeClave, num, pct, pct1, peor, sinPalabra, usd, validado, veredicto, veredictoDeClave,
+    REGLA, SELLO, colorRoas, dia, div, metaDeClave, num, pct, pct1, peor, roas, sinPalabra, usd, validado, veces, veredicto, veredictoDeClave,
 } from './cuentas';
 
 /** El sello de una comparación: abre su cuadre. */
-export const Sello = ({ v: ver, onClick, titulo }) => (
+export const Sello = ({ v: ver, onClick, titulo, que }) => (
     <button type="button" className={`sa-sello sa-${ver}`} onClick={onClick} title={titulo}>
-        {SELLO[ver][0]} {SELLO[ver][1]}
+        {SELLO[ver][0]} {SELLO[ver][1]}{que && <small className="sa-sello-que"> · {que}</small>}
     </button>
 );
 
-/** Los cuatro tiles (ADR-W486): conversaciones, % cualificados, costo por cualificado y por venta, cada uno con su sello. */
+/**
+ * Los tiles de Setting (ADR-W486, W507), con el aura de color de sus datos: Conversaciones (con los cualificados adentro), Costos
+ * (por cualificado, agenda y venta) y Cash collected, más ancho, con ROAS, ROI (descontadas las comisiones de closing y setting)
+ * y ticket promedio. Cada sello abre su cuadre.
+ */
 export const Tiles = ({ d, ver, cuadre }) => {
     const { meta, work, setting: s, setters } = d;
     const pctMk = div(s.cualificados, s.entrantes);
     const pctSt = div(setters.cualificados, setters.entrantes);
+    const com = d.comisiones || { closer: 0.1, setter: 0.08 };
+    const tasaCom = com.closer + com.setter;
+    const roasX = roas(s.new_cash, s.gasto);
+    const roi = s.gasto ? (s.new_cash * (1 - tasaCom) - s.gasto) / s.gasto : null;
+    const pctCom = Math.round(tasaCom * 100);
     return (
-        <div className="tc-kpis">
+        <div className="tc-kpis sa-tiles">
             <Tile label="Conversaciones" valor={num(meta.conversaciones)} color={v('brand-secondary')}
-                help="Las que cuenta Meta (una persona que escribe después de 7 días sin escribir). El sello compara con las que llegaron a Work, con la misma regla."
-                humo={[v('brand-secondary'), v('info'), v('brand-primary'), v('brand-navy')]}
+                help="Las que cuenta Meta (una persona que escribe después de 7 días sin escribir), y cuántas de las que entraron por palabra clave quedaron cualificadas. Los sellos comparan con Work y con el reporte de los setters."
+                humo={[v('brand-secondary'), v('success'), v('info'), v('brand-primary')]}
                 ver={() => ver('conversaciones', { titulo: 'Conversaciones nuevas en Work' })}
                 sub={<>
-                    <Sello v={veredicto(work.conversaciones, meta.conversaciones)} onClick={() => cuadre('conversaciones')}
-                        titulo={`Work: ${num(work.conversaciones)}`} />
-                    <Fichas items={[
+                    <span className="sa-sellos">
+                        <Sello v={veredicto(work.conversaciones, meta.conversaciones)} onClick={() => cuadre('conversaciones')}
+                            titulo={`Work: ${num(work.conversaciones)}`} que="Work" />
+                        <Sello v={veredicto(pctSt, pctMk)} onClick={() => cuadre('cualificacion')} titulo={`Setters: ${pct1(setters.cualificados, setters.entrantes)}`} que="setters" />
+                    </span>
+                    <Fichas cols={2} items={[
                         { clave: 'work', Icono: MessageCircle, rot: 'En Work', valor: num(work.conversaciones), color: v('success'),
                             pct: pct(work.conversaciones, meta.conversaciones), onClick: () => cuadre('conversaciones') },
+                        { clave: 'cualif', Icono: UserCheck, rot: 'Cualificados', valor: `${num(s.cualificados)} · ${pct1(s.cualificados, s.entrantes)}`,
+                            pct: pctMk && pctMk * 100, color: v('success'), onClick: () => ver('cualificados', { titulo: 'Cualificados' }) },
                         { clave: 'sinflujo', Icono: XCircle, rot: 'Sin flujo', valor: num(work.sin_flujo), color: v('warning'),
                             pct: pct(work.sin_flujo, work.conversaciones),
                             onClick: () => ver('conversaciones', { valor: 'sin_flujo', titulo: 'Escribieron y no entraron a un flujo' }) },
-                    ]} />
-                </>} />
-            <Tile label="Cualificados" valor={pct1(s.cualificados, s.entrantes)} color={v('success')}
-                help="Sobre los entrantes por palabra clave de anuncio. El sello compara con el reporte de los setters (canal anuncios)."
-                humo={[v('success'), v('info'), v('brand-primary'), v('success')]}
-                ver={() => ver('cualificados', { titulo: 'Cualificados' })}
-                sub={<>
-                    <Sello v={veredicto(pctSt, pctMk)} onClick={() => cuadre('cualificacion')} titulo={`Setters: ${pct1(setters.cualificados, setters.entrantes)}`} />
-                    <Fichas items={[
-                        { clave: 'personas', Icono: UserCheck, rot: 'Personas', valor: num(s.cualificados), pct: pctMk && pctMk * 100,
-                            color: v('success'), onClick: () => ver('cualificados', { titulo: 'Cualificados' }) },
                         { clave: 'setters', Icono: Users, rot: 'Setters', valor: pct1(setters.cualificados, setters.entrantes),
                             pct: pctSt && pctSt * 100, color: v('info'), onClick: () => cuadre('cualificacion') },
                     ]} />
                 </>} />
-            <Tile label="Costo por cualificado" valor={usd(div(s.gasto, s.cualificados))} color={v('brand-primary')}
-                help="Gasto de los anuncios de Setting que Work reparte por palabra clave, dividido los cualificados. El sello compara ese gasto con el de Meta."
-                humo={[v('brand-primary'), v('brand-secondary'), v('info'), v('brand-navy')]}
+            <Tile label="Costo por cualificado" valor={usd(div(s.gasto, s.cualificados))} color={v('info')}
+                help="El gasto de los anuncios de Setting que Work reparte por palabra clave, dividido los cualificados, las agendas y las ventas. El sello compara ese gasto con el de Meta."
+                humo={[v('info'), v('warning'), v('brand-secondary'), v('brand-primary')]}
                 ver={() => ver('gasto', { titulo: 'Gasto por anuncio' })}
                 sub={<>
-                    <Sello v={veredicto(s.gasto, meta.gasto)} onClick={() => cuadre('gasto')} titulo={`Meta: ${usd(meta.gasto)}`} />
-                    <Fichas items={[
-                        { clave: 'gasto', Icono: Coins, rot: 'Gasto', valor: usd(s.gasto), color: v('brand-secondary'), onClick: () => cuadre('gasto') },
-                        { clave: 'entrante', Icono: MessageCircle, rot: 'Por entrante', valor: usd(div(s.gasto, s.entrantes)), color: v('info') },
+                    <Sello v={veredicto(s.gasto, meta.gasto)} onClick={() => cuadre('gasto')} titulo={`Gasto ${usd(s.gasto)} · Meta ${usd(meta.gasto)}`} />
+                    <Fichas cols={2} items={[
+                        { clave: 'agenda', Icono: CalendarCheck, rot: 'Por agenda', valor: usd(div(s.gasto, s.agendas)), color: v('brand-secondary'),
+                            onClick: () => ver('agendas', { titulo: 'Agendas' }) },
+                        { clave: 'venta', Icono: ShoppingBag, rot: 'Por venta', valor: usd(div(s.gasto, s.ventas)), color: v('warning'),
+                            onClick: () => ver('ventas', { titulo: 'Ventas' }) },
                     ]} />
                 </>} />
-            <Tile label="Costo por venta" valor={usd(div(s.gasto, s.ventas))} color={v('warning')}
-                help="Gasto dividido las ventas de personas que entraron por Setting en el período."
-                humo={[v('warning'), v('brand-secondary'), v('success'), v('brand-navy')]}
-                ver={() => ver('ventas', { titulo: 'Ventas' })}
-                sub={<Fichas items={[
-                    { clave: 'agendas', Icono: CalendarCheck, rot: 'Agendas', valor: `${s.agendas} · ${usd(div(s.gasto, s.agendas))}`,
-                        pct: pct(s.agendas, s.cualificados), color: v('info'), onClick: () => ver('agendas', { titulo: 'Agendas' }) },
-                    { clave: 'cash', Icono: TrendingUp, rot: 'New cash', valor: usd(s.new_cash), color: v('success'),
-                        onClick: () => ver('new_cash', { titulo: 'New cash' }) },
+            <Tile label="Cash collected" valor={usd(s.new_cash)} color={v('success')}
+                help={`Lo cobrado de las ventas nuevas de Setting en el período, neto de la pasarela. ROAS: cash ÷ gasto en anuncios. ROI: lo que queda después de las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y del gasto, sobre el gasto. Ticket promedio: cash ÷ ventas.`}
+                humo={[v('success'), v('brand-secondary'), v('warning'), v('info')]}
+                ver={() => ver('new_cash', { titulo: 'New cash' })}
+                sub={<Fichas cols={3} items={[
+                    { clave: 'roas', Icono: Rocket, rot: 'ROAS', valor: veces(roasX), color: colorRoas(roasX),
+                        titulo: `${usd(s.new_cash)} de cash sobre ${usd(s.gasto)} de gasto` },
+                    { clave: 'roi', Icono: PiggyBank, rot: `ROI · sin ${pctCom}% comis.`, valor: roi == null ? '—' : `${roi > 0 ? '+' : ''}${Math.round(roi * 100)}%`,
+                        color: roi == null ? v('text-muted') : roi >= 1 ? v('success') : roi >= 0 ? v('warning') : v('error'),
+                        titulo: `${usd(s.new_cash * (1 - tasaCom))} después de comisiones, menos ${usd(s.gasto)} de gasto` },
+                    { clave: 'ticket', Icono: Ticket, rot: `Ticket · ${s.ventas} ventas`, valor: usd(div(s.new_cash, s.ventas)), color: v('brand-secondary'),
+                        onClick: () => ver('ventas', { titulo: 'Ventas' }) },
                 ]} />} />
         </div>
     );

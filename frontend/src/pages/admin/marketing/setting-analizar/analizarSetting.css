@@ -207,6 +207,26 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .ui-ibtn.sa-selcol-btn { position: relative; }
 .dc-shell .ui-ibtn.sa-selcol-btn--on, .dc-shell .ui-ibtn.sa-selcol-btn[aria-expanded='true'] { color: var(--brand-secondary); border-color: var(--brand-secondary-border); }
 
+/* Los tiles de Setting (ADR-W507): Conversaciones, Costos y un Cash collected más ancho. */
+.dc-shell .sa-tiles { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+@media (max-width: 1100px) {
+    .dc-shell .sa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dc-shell .sa-tiles > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) { .dc-shell .sa-tiles { grid-template-columns: minmax(0, 1fr); } .dc-shell .sa-tiles > :last-child { grid-column: auto; } }
+.dc-shell .sa-sellos { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .sa-sello-que { font-size: inherit; font-weight: 600; opacity: .75; }
+/* El aura (el humo del sistema, calibrado como la tarjeta de foco): va siempre, también en los temas sin humo; el color es el de
+   los datos de cada tile. Quieta con movimiento reducido (comercial.css). */
+.dc-shell .sa-tiles > .kpi > .humo { opacity: .55; }
+.dc-shell .sa-tiles > .kpi > .humo i { width: 46%; filter: blur(46px); opacity: .5; mix-blend-mode: var(--humo-blend, screen); }
+.dc-shell .sa-tiles > .kpi > .humo i:nth-child(1) { animation-duration: 12s; }
+.dc-shell .sa-tiles > .kpi > .humo i:nth-child(2) { animation-duration: 15s; }
+.dc-shell .sa-tiles > .kpi > .humo i:nth-child(3) { animation-duration: 17s; }
+.dc-shell .sa-tiles > .kpi > .humo i:nth-child(4) { animation-duration: 19s; }
+[data-tema-modo="claro"] .dc-shell .sa-tiles > .kpi > .humo { opacity: .3; }
+[data-tema-modo="claro"] .dc-shell .sa-tiles > .kpi > .humo i { mix-blend-mode: multiply; }
+
 /* Elegir columnas */
 .dc-shell .sa-selcol { position: relative; }
 .dc-shell .sa-selcol-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 2px; width: 248px; padding: 8px;

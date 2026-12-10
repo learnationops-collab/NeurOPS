@@ -18,6 +18,7 @@ from app import db
 from app.models import MetaAnuncio, MetaGastoDiario
 from app.models.marketing import clave_de_reporte
 from app.models.report import SetterDailyStats
+from app.services.commission_service import CLOSER_RATE, SETTER_RATE
 from app.services import anuncios_service, conteo_agendas_service, paises_lectura, segmentos_marketing_service
 from app.services import setting_analizar_conversaciones as conv
 from app.services.segmentos_lectura import ETIQUETAS as ETIQUETAS_SEGMENTO
@@ -296,6 +297,8 @@ def vista(desde, hasta):
 
     return {
         'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'moneda': tablero['moneda'],
+        # Lo que se paga de comisión sobre el cash de Setting (ADR-W507): 10% closing y 8% setting, para el ROI.
+        'comisiones': {'closer': CLOSER_RATE, 'setter': SETTER_RATE},
         'meta': {k: v for k, v in meta.items() if k != 'claves'},
         'work': {**{k: v for k, v in work.items() if k not in ('por_dia', 'por_clave')},
                  'sin_flujo_rotulos': conv.SIN_FLUJO},

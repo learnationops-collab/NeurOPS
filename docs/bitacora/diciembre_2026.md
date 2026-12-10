@@ -975,3 +975,6 @@
 ### 10/12/2026 · Herramientas ahora es Toolbox, con su logo (ADR-W506)
 - El botón del dock, la tarjeta de sesión y la ventana muestran la caja magenta del kit de logos; al abrir la ventana, la tapa sube y salen tres herramientas.
 - Los textos que decían «Herramientas › …» (Guías, Conexión con Meta, Etiquetar anuncios, Editar navegación, el tour de Triage) dicen «Toolbox › …».
+### 10/12/2026 · Setting › Dashboard con aura, ROAS, ROI y ticket; dock que se esconde (ADR-W507)
+- Tres tiles con aura de color: Conversaciones (con cualificados y setters adentro), Costo por cualificado (por agenda y por venta) y Cash collected, más ancho, con ROAS, ROI (descontando 10% closing y 8% setting) y ticket promedio.
+- El dock tiene un botón a la derecha para esconderlo y otro abajo a la derecha para traerlo; lo que scrollea se desvanece antes de llegar al dock.
