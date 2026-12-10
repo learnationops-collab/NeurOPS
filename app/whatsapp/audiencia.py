@@ -8,6 +8,8 @@
 """
 import unicodedata
 
+from sqlalchemy import String, cast
+
 from app import db
 from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.models.tag import TARGET_IG_CONTACT, Tag
@@ -89,6 +91,16 @@ def no_cerraron(taller_ids, tz='America/Argentina/Buenos_Aires'):
 
 def de_etiqueta(nombre):
     return [{'telefono': telefono_de(c.igsid), 'nombre': c.nombre} for c in miembros(nombre)]
+
+
+def etiquetas_de_audiencia(limite=300):
+    """[{nombre, n}] de las etiquetas que tienen contactos de WhatsApp, la más usada primero: para elegir de cuáles
+    sumar (ADR-W475). La de las bajas no entra: a esos no se les manda."""
+    filas = (db.session.query(Tag.name, db.func.count(Tag.id))
+             .join(IgContacto, cast(IgContacto.id, String) == Tag.target_id)
+             .filter(Tag.target_type == TARGET_IG_CONTACT, IgContacto.igsid.like(f'{PREFIJO}%'), Tag.name != ETIQUETA_BAJA)
+             .group_by(Tag.name).order_by(db.func.count(Tag.id).desc(), Tag.name).limit(limite).all())
+    return [{'nombre': nombre, 'n': n} for nombre, n in filas]
 
 
 def miembros(etiqueta):

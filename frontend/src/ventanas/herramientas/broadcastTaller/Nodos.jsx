@@ -12,7 +12,7 @@ export const ESTADOS = {
     borrador: { label: 'Desactivado', color: 'var(--ln-text-faint, #8a8ea0)' },
     programado: { label: 'Programado', color: 'var(--ln-info, #3b7dd8)' },
     lanzado: { label: 'Salió', color: 'var(--ln-success, #1f9d6b)' },
-    vencido: { label: 'Venció sin salir', color: 'var(--ln-error, #c8433a)' },
+    vencido: { label: 'Venció sin salir', color: 'var(--ln-danger, #c8433a)' },
 };
 const A_QUIEN = { todos: 'A todos', no_respondieron: 'Los que no respondieron', tocaron: 'Tocaron', etiqueta: 'Con la etiqueta' };
 

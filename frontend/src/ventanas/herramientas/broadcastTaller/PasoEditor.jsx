@@ -1,8 +1,12 @@
 // Un paso del flujo: cuándo sale, qué plantilla, qué va en cada variable, a quién y a quién no. Lo que pasa al tocar
 // cada botón son nodos propios del lienzo (ADR-W262): acá solo se listan para abrirlos y va la opción única.
-import { Plus, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { CopyPlus, LayoutTemplate, Plus, Replace, Trash2, X } from 'lucide-react';
 import { Button, IconButton, Input, LinkButton, Segmented, Select, Stepper, Switch, TextArea } from '../../../components/standard';
+import { Vista } from '../broadcastWa/Mandar';
 import { partesDe } from '../broadcastWa/useBroadcast';
+import ElegirPlantilla from './ElegirPlantilla';
 import { OpcionUnica } from '../broadcastWa/Respuestas';
 import { A_QUIEN, VARIABLES, fuenteDe, variablesDe } from './useBroadcastTaller';
 
@@ -68,6 +72,40 @@ function Variables({ paso, plantilla, cambiar }) {
                     </div>
                 );
             })}
+        </div>
+    );
+}
+
+/**
+ * La plantilla del paso (ADR-W475): cómo le llega y, al lado, «Cambiar» (elegir otra, filtradas por etiqueta) o
+ * «Nueva» (una nueva a partir de esta, que va a Meta). Sin plantilla, un solo botón grande para elegirla.
+ * La hoja se dibuja sobre todo el asistente (`.bta-app`), no dentro del panel.
+ */
+function PlantillaDelPaso({ paso, plantilla, wa, onUsar }) {
+    const [hoja, setHoja] = useState(null);   // null | 'lista' | 'nueva'
+    const raiz = typeof document !== 'undefined' ? document.querySelector('.bta-app') : null;
+    return (
+        <div className="bt-campo">
+            <span>Plantilla</span>
+            {paso.plantilla ? (
+                <div className="bta-pl-paso">
+                    {plantilla ? <Vista plantilla={plantilla} /> : <small className="bt-s">«{paso.plantilla}» ya no está aprobada en Meta: elegí otra.</small>}
+                    <div className="bt-fila">
+                        <b className="bta-pl-nombre" title={paso.plantilla}>{paso.plantilla}</b>
+                        <Button icon={<Replace />} onClick={() => setHoja('lista')}>Cambiar</Button>
+                        <IconButton size="sm" icon={<CopyPlus />} label="Nueva a partir de esta" data-tip="Nueva a partir de esta|Va a revisión de Meta"
+                            onClick={() => setHoja('nueva')} />
+                    </div>
+                </div>
+            ) : (
+                <button type="button" className="bta-pl-elegir" onClick={() => setHoja('lista')}>
+                    <LayoutTemplate aria-hidden="true" /> Elegir la plantilla
+                </button>
+            )}
+            {hoja && raiz && createPortal(
+                <ElegirPlantilla wa={wa} actual={paso.plantilla} inicio={hoja} onCerrar={() => setHoja(null)}
+                    onUsar={(p) => { onUsar(p); setHoja(null); }} />, raiz,
+            )}
         </div>
     );
 }
@@ -160,16 +198,11 @@ export default function PasoEditor({ paso, plantillas, botonesDelFlujo, wa, conf
             </div>
             {paso.tipo === 'mensaje' ? <MensajeComun paso={paso} cambiar={cambiar} /> : (
                 <>
-                    <div className="bt-campo">
-                        <span>Plantilla aprobada</span>
-                        <Select size="sm" label="Plantilla" value={paso.plantilla || ''}
-                            options={[{ value: '', label: 'Elegí una plantilla…' }, ...plantillas.map((p) => ({ value: p.name, label: p.name }))]}
-                            onChange={(v) => {
-                                const p = plantillas.find((x) => x.name === v);
-                                // {{1}} arranca en el nombre (lo que muestra el editor), así se guarda aunque no se toque.
-                                cambiar({ plantilla: v, idioma: p?.language || 'es', parametros: variablesDe(partesDe(p).cuerpo) ? ['nombre'] : [] });
-                            }} />
-                    </div>
+                    <PlantillaDelPaso paso={paso} plantilla={plantilla} wa={wa}
+                        onUsar={(p) => {
+                            // {{1}} arranca en el nombre (lo que muestra el editor), así se guarda aunque no se toque.
+                            cambiar({ plantilla: p.name, idioma: p.language || 'es', parametros: variablesDe(partesDe(p).cuerpo) ? ['nombre'] : [] });
+                        }} />
                     {plantilla && <Variables paso={paso} plantilla={plantilla} cambiar={cambiar} />}
                 </>
             )}

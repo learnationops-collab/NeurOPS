@@ -5,16 +5,17 @@
   · PUT    /plantillas/<nombre>/respuestas/<boton>  → {texto, botones: [{titulo, va_a} | {titulo, url}], asignar_a,
                                                       etiqueta, demora_segundos}; todo vacío borra la regla.
   · PUT    /plantillas/<nombre>/config              → {opcion_unica, texto_repetida} (ADR-W260).
+  · PUT    /plantillas/<nombre>/etiquetas           → {etiquetas: [texto]}: para qué es esa plantilla (ADR-W475).
 """
 from flask import jsonify, request
-from flask_login import login_required
+from flask_login import current_user, login_required
 
 from app import db
 from app.automatizaciones import reparto
 from app.automatizaciones.transporte import ErrorDeEnvio
 from app.decorators import admin_required, broadcast_taller_required
 from app.models.whatsapp import WaPlantillaConfig, WaRespuestaBoton
-from app.whatsapp import respuestas
+from app.whatsapp import etiquetas_plantillas, respuestas
 from app.whatsapp.api import bp
 from app.whatsapp.cliente import ClienteWhatsapp
 
@@ -46,8 +47,21 @@ def borrar_plantilla(nombre):
         return jsonify({'message': str(error)}), 400
     WaRespuestaBoton.query.filter_by(plantilla=nombre).delete()
     WaPlantillaConfig.query.filter_by(plantilla=nombre).delete()
+    etiquetas_plantillas.borrar(nombre)
     db.session.commit()
     return '', 204
+
+
+@bp.route('/plantillas/<nombre>/etiquetas', methods=['PUT'])
+@login_required
+@broadcast_taller_required
+def guardar_etiquetas(nombre):
+    try:
+        guardadas = etiquetas_plantillas.guardar(nombre, (request.get_json(silent=True) or {}).get('etiquetas'), current_user.id)
+    except ValueError as error:
+        db.session.rollback()
+        return jsonify({'message': str(error)}), 400
+    return jsonify({'plantilla': nombre, 'etiquetas': guardadas})
 
 
 @bp.route('/plantillas/<nombre>/respuestas', methods=['GET'])

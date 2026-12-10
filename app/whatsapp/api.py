@@ -7,7 +7,7 @@
   · GET  /envios                    → el historial: cada envío (lote) con su conteo, y el tope de hoy.
   · GET  /envios/<lote>             → los números de ese envío.
   · POST /envios/<lote>/frenar      → saca lo que todavía no salió.
-  · GET  /plantillas                → las de la cuenta, con su estado de aprobación.
+  · GET  /plantillas                → las de la cuenta, con su estado de aprobación, y sus etiquetas (ADR-W475).
   · POST /plantillas                → {nombre, texto, categoria?: MARKETING|UTILITY, idioma?, ejemplo_nombre?,
                                        botones?: [texto]} (respuesta rápida)
 """
@@ -22,7 +22,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.automatizaciones.transporte import ErrorDeEnvio
 from app.decorators import admin_required, broadcast_taller_required
-from app.whatsapp import envios, historial
+from app.whatsapp import envios, etiquetas_plantillas, historial
 from app.whatsapp.cliente import ClienteWhatsapp
 
 bp = Blueprint('whatsapp', __name__)
@@ -126,9 +126,12 @@ def frenar(lote):
 @broadcast_taller_required
 def plantillas():
     try:
-        return jsonify({'plantillas': ClienteWhatsapp().plantillas()})
+        todas = ClienteWhatsapp().plantillas()
     except ErrorDeEnvio as error:
         return jsonify({'message': str(error)}), 502
+    # Para qué es cada una (ADR-W475): {plantilla: [etiquetas]} y las etiquetas que ya existen.
+    etiquetas, catalogo = etiquetas_plantillas.de([p.get('name') for p in todas])
+    return jsonify({'plantillas': todas, 'etiquetas': etiquetas, 'catalogo_etiquetas': catalogo})
 
 
 BOTONES_MAX, LARGO_BOTON = 10, 25

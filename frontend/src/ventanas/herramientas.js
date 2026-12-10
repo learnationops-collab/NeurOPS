@@ -55,6 +55,7 @@ export const HERRAMIENTAS = [
         Icono: Megaphone,
         roles: ['admin', 'operator', 'director_marketing', 'triage', 'workshop'],
         ancho: 1180,
+        completa: true,   // asistente paso a paso a toda la pantalla, dock incluido (ADR-W475)
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
     },
     // El espacio de Workshop de Dari (ADR-W460, Estrategia 07/12): el taller, el vivo, los mensajes del día y Analizar.

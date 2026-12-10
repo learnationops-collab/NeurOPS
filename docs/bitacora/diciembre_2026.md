@@ -841,3 +841,12 @@
 - La hora por país es un riel de husos con banderas ([HorasPorPais.jsx](../../frontend/src/pages/admin/workshop/nuevo/HorasPorPais.jsx)).
 - Modales de Planificar con el pie siempre a la vista; «Editar workshop» y «Programar talleres» más anchos ([ModalPlan.jsx](../../frontend/src/pages/admin/workshop/planificar/ModalPlan.jsx), [planificar.css](../../frontend/src/pages/admin/workshop/planificar/planificar.css)).
 - Acciones de cada taller como botones de ícono ([WorkshopProximosView.jsx](../../frontend/src/pages/admin/workshop/components/WorkshopProximosView.jsx)).
+
+### 09/12/2026 · Broadcast del taller paso a paso (ADR-W475)
+- La herramienta es un asistente a pantalla completa: nombre de la audiencia, a quién sumar, a quién dejar afuera y el flujo ([Asistente.jsx](../../frontend/src/ventanas/herramientas/broadcastTaller/Asistente.jsx), [Ventana.jsx](../../frontend/src/ventanas/Ventana.jsx)).
+- «Agendaron y no cerraron» y «Otras etiquetas» con desplegable de varias ([PasoSumar.jsx](../../frontend/src/ventanas/herramientas/broadcastTaller/PasoSumar.jsx), [Controls.jsx](../../frontend/src/components/standard/Controls.jsx), [api_taller.py](../../app/whatsapp/api_taller.py), [audiencia.py](../../app/whatsapp/audiencia.py)).
+- Plantillas con etiquetas (Workshop sale sola) y hoja para cambiar o crear la del paso ([ElegirPlantilla.jsx](../../frontend/src/ventanas/herramientas/broadcastTaller/ElegirPlantilla.jsx), [etiquetas_plantillas.py](../../app/whatsapp/etiquetas_plantillas.py)).
+- Salen las pestañas Plantillas e Historial.
+
+### 09/12/2026 · Landings: «no hay entrenamientos» con un taller programado (institute-site)
+- Si una consulta a la API fallaba, `crear-evento` y las landings de clase volvían al CSV viejo y mostraban el vacío. Ahora reintentan, conservan el último taller válido y guardan la última respuesta; el CSV de respaldo suma los talleres de diciembre (institute-site e4bf346, subido por FTP).

@@ -4,7 +4,9 @@
   · GET  /talleres/lista                → los de las últimas 8 semanas y los próximos, para elegir (ADR-W369).
   · GET  /talleres/<id>                 → el plan (lo crea con la copia del estándar), su audiencia y sus pasos.
   · PUT  /talleres/<id>                 → {descartes?, etiqueta?, pasos?}: cambia lo que todavía no salió.
-  · POST /talleres/<id>/audiencia       → {csv} | {no_cerraron: [taller ids]} | {etiqueta}: suma a la audiencia.
+  · GET  /talleres/etiquetas            → [{nombre, n}]: las etiquetas con contactos de WhatsApp, para sumar de ellas.
+  · POST /talleres/<id>/audiencia       → {csv} | {no_cerraron: [taller ids]} | {etiquetas: [nombres]} | {etiqueta}:
+                                          suma a la audiencia (varios talleres o varias etiquetas de una, ADR-W475).
   · POST /talleres/<id>/programar       → los borradores pasan a programado; los manda el reloj del motor.
   · POST /talleres/<id>/pausar          → los programados vuelven a borrador (desactivar todo).
   · POST /talleres/<id>/pasos/<p>/estado → {activo}: activa o desactiva un paso solo (ADR-W270).
@@ -63,6 +65,13 @@ def lista_talleres():
                                  for e in eventos]})
 
 
+@bp.route('/talleres/etiquetas', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def etiquetas_para_sumar():
+    return jsonify({'etiquetas': audiencia.etiquetas_de_audiencia()})
+
+
 @bp.route('/talleres/<int:evento_id>', methods=['GET'])
 @login_required
 @broadcast_taller_required
@@ -103,8 +112,11 @@ def sumar_audiencia(evento_id):
             filas = audiencia.no_cerraron([int(i) for i in datos['no_cerraron']][:60])
         except (TypeError, ValueError):
             return jsonify({'message': 'Talleres inválidos'}), 400
-    elif datos.get('etiqueta'):
-        filas = audiencia.de_etiqueta(str(datos['etiqueta']).strip())
+    elif isinstance(datos.get('etiquetas'), list) or datos.get('etiqueta'):
+        nombres = datos['etiquetas'] if isinstance(datos.get('etiquetas'), list) else [datos['etiqueta']]
+        nombres = list(dict.fromkeys(str(n).strip() for n in nombres if str(n).strip()))[:40]
+        # El mismo número en dos etiquetas llega dos veces: `sumar` lo cuenta como repetido y lo carga una vez.
+        filas = [f for n in nombres for f in audiencia.de_etiqueta(n)]
     else:
         filas = _filas(datos)
     if not filas:

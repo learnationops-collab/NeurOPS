@@ -35,6 +35,9 @@ const mensaje = (e, fallback) => e?.response?.data?.message || fallback;
 
 export function useBroadcast() {
     const [todas, setTodas] = useState(null);
+    // Para qué es cada plantilla (ADR-W475): {plantilla: [etiquetas]} y las etiquetas que ya existen.
+    const [etiquetas, setEtiquetas] = useState({});
+    const [catalogo, setCatalogo] = useState([]);
     const [historial, setHistorial] = useState(null);
     const [error, setError] = useState(null);
 
@@ -43,7 +46,7 @@ export function useBroadcast() {
         .catch((e) => setError(mensaje(e, 'No se pudo cargar el historial'))), []);
 
     const pedirPlantillas = useCallback(() => api.get('/whatsapp/plantillas')
-        .then((r) => setTodas(r.data.plantillas || []))
+        .then((r) => { setTodas(r.data.plantillas || []); setEtiquetas(r.data.etiquetas || {}); setCatalogo(r.data.catalogo_etiquetas || []); })
         .catch((e) => { setTodas((t) => t || []); setError(mensaje(e, 'No se pudieron traer las plantillas de Meta')); }), []);
 
     useEffect(() => {
@@ -67,6 +70,12 @@ export function useBroadcast() {
 
     const crearPlantilla = (datos) => api.post('/whatsapp/plantillas', datos).then((r) => { pedirPlantillas(); return r.data; });
     const borrarPlantilla = (nombre) => api.delete(`/whatsapp/plantillas/${encodeURIComponent(nombre)}`).then(() => pedirPlantillas());
+    const etiquetar = (nombre, lista) => api.put(`/whatsapp/plantillas/${encodeURIComponent(nombre)}/etiquetas`, { etiquetas: lista })
+        .then((r) => {
+            setEtiquetas((x) => ({ ...x, [nombre]: r.data.etiquetas }));
+            setCatalogo((c) => [...new Set([...c, ...r.data.etiquetas])]);
+            return r.data.etiquetas;
+        });
     const respuestas = (nombre) => api.get(`/whatsapp/plantillas/${encodeURIComponent(nombre)}/respuestas`).then((r) => r.data);
     const guardarConfig = (nombre, datos) => api.put(`/whatsapp/plantillas/${encodeURIComponent(nombre)}/config`, datos).then((r) => r.data);
     const guardarRespuesta = (nombre, boton, datos) => api
@@ -74,6 +83,6 @@ export function useBroadcast() {
 
     return {
         plantillas, todas, historial, error, mandando, revisar, enviar, frenar, numeros, recargar: pedirHistorial, mensaje,
-        recargarPlantillas: pedirPlantillas, crearPlantilla, borrarPlantilla, respuestas, guardarRespuesta, guardarConfig,
+        etiquetas, catalogo, etiquetar, recargarPlantillas: pedirPlantillas, crearPlantilla, borrarPlantilla, respuestas, guardarRespuesta, guardarConfig,
     };
 }

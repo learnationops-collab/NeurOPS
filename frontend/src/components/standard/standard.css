@@ -205,6 +205,12 @@
 .ui-select__option.ui-select__option[aria-selected="true"]{color:var(--ui-text);font-weight:800}
 .ui-select__option.ui-select__option[aria-selected="true"] > svg{opacity:1;color:var(--ui-brand)}
 .ui-select__option.ui-select__option--empty{color:var(--ui-faint)}
+/* Varias a la vez (`multiple`): la tilde es una casilla que se llena, y el botón cuenta las demás. */
+.ui-select__mas{flex:none;padding:1px 7px;border-radius:99px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ui-brand);background:var(--ui-brand-soft)}
+.ui-select__meta{flex:none;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ui-faint)}
+.ui-select__pop--multi .ui-select__option.ui-select__option > svg:last-child{opacity:1;width:18px;height:18px;padding:2px;border-radius:6px;color:transparent;
+  box-shadow:inset 0 0 0 1.5px var(--ui-border-strong);transition:background-color .14s,box-shadow .14s,color .14s}
+.ui-select__pop--multi .ui-select__option.ui-select__option[aria-selected="true"] > svg:last-child{color:#fff;background:var(--ui-brand);box-shadow:none}
 @keyframes ui-pop-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
 /* --- Switch ------------------------------------------------------------------------------------ */

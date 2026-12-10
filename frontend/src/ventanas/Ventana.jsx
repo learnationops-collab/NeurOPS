@@ -2,7 +2,9 @@
 // cabecera; soltada a menos de SNAP px del borde de arriba pasa a pantalla completa y del de abajo se
 // minimiza al dock (con una guía mientras se arrastra). Doble clic en la cabecera maximiza; arrastrar una
 // maximizada la restaura. Escape la minimiza. En un teléfono es una hoja de abajo, sin arrastre.
-// No tapa la pantalla: se sigue trabajando debajo (no es un modal).
+// No tapa la pantalla: se sigue trabajando debajo (no es un modal). Una herramienta `completa` (ADR-W475, el
+// broadcast del taller) es la excepción: ocupa toda la pantalla, también el dock, y no se arrastra ni se achica;
+// se sale minimizando o cerrando.
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -38,11 +40,12 @@ export default function Ventana({ item, h, children }) {
     const [guia, setGuia] = useState(null);           // 'max' | 'min' | null
     const inicio = useRef(null);
     const minimizada = item.estado === 'minimizada';
-    const max = (item.max || movil) && !arrastre;
+    const completa = Boolean(h.completa);
+    const max = completa || ((item.max || movil) && !arrastre);
     const pos = arrastre || item.pos || posInicial(h);
 
     const empezar = (e) => {
-        if (movil || e.button > 0 || e.target.closest('button')) return;
+        if (movil || completa || e.button > 0 || e.target.closest('button')) return;
         e.preventDefault();
         const desde = item.max ? { x: e.clientX - ancho(h) / 2, y: ARRIBA } : pos;
         inicio.current = { px: e.clientX, py: e.clientY, ...desde };
@@ -73,7 +76,7 @@ export default function Ventana({ item, h, children }) {
         }
     };
 
-    const clases = ['vt', max && 'vt--max', movil && 'vt--hoja', arrastre && 'vt--arrastre'].filter(Boolean).join(' ');
+    const clases = ['vt', max && 'vt--max', movil && 'vt--hoja', completa && 'vt--completa', arrastre && 'vt--arrastre'].filter(Boolean).join(' ');
     const estilo = max ? { zIndex: 1000 + item.z } : { zIndex: 1000 + item.z, left: pos.x, top: pos.y, width: ancho(h) };
     return createPortal(
         <>
@@ -84,13 +87,13 @@ export default function Ventana({ item, h, children }) {
             )}
             <section className={clases} style={estilo} hidden={minimizada} role="dialog" aria-label={h.label}
                 onPointerDown={() => enfocarVentana(item.key)} onKeyDown={teclas}>
-                <header className="vt-cab" onPointerDown={empezar} onDoubleClick={() => !movil && maximizarVentana(item.key, !item.max)}>
+                <header className="vt-cab" onPointerDown={empezar} onDoubleClick={() => !movil && !completa && maximizarVentana(item.key, !item.max)}>
                     <h.Icono size={16} aria-hidden="true" />
                     <b className="vt-titulo">{h.label}</b>
                     {h.Acciones && <span className="vt-acciones"><h.Acciones onCerrar={() => minimizarVentana(item.key)} /></span>}
                     <span className="vt-controles">
                         <IconButton size="sm" label="Minimizar al dock" icon={<Minus size={15} />} onClick={() => minimizarVentana(item.key)} />
-                        {!movil && (
+                        {!movil && !completa && (
                             <IconButton size="sm" label={item.max ? 'Restaurar' : 'Pantalla completa'}
                                 icon={item.max ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                                 onClick={() => maximizarVentana(item.key, !item.max)} />

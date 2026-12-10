@@ -2,8 +2,8 @@
 // sus botones crece hacia la derecha) y a la derecha el panel del nodo tocado. Los pasos se editan en borrador y
 // «Programar» los deja en manos del reloj del motor; las respuestas a los botones se guardan solas en la plantilla.
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Pause, Plus, Save, Star } from 'lucide-react';
-import { Button, EmptyState, toast } from '../../../components/standard';
+import { CalendarClock, Info, Pause, Plus, Save, Star } from 'lucide-react';
+import { Button, EmptyState, IconButton, toast } from '../../../components/standard';
 import { partesDe } from '../broadcastWa/useBroadcast';
 import Lienzo from './Lienzo';
 import PanelNodo from './PanelNodo';
@@ -74,10 +74,14 @@ export default function Flujo({ datos, wa }) {
     return (
         <div className="bt-col">
             <div className="bt-fila bt-barra-flujo">
-                <span className="bt-s">Las horas se cuentan desde el inicio del taller. Arrastrá el lienzo para moverte; tocá un nodo para editarlo.</span>
+                <h2 className="bta-titulo bta-titulo--chico">
+                    Revisemos el flujo{' '}
+                    <Info className="bta-info" role="img" tabIndex={0} aria-label="Cómo se usa" data-tip="Cómo se usa|Las horas se cuentan desde el inicio del taller. Arrastrá el lienzo para moverte y tocá un mensaje para editarlo." />
+                </h2>
                 <span className="bt-fila">
-                    <Button icon={<Star />} disabled={ocupado || !pasos.length}
-                        onClick={() => correr(datos.estandar, (r) => `Cada taller nuevo arranca con estos ${r.pasos} pasos`)}>Guardar como estándar</Button>
+                    <IconButton icon={<Star />} label="Guardar como estándar" disabled={ocupado || !pasos.length}
+                        data-tip="Guardar como estándar|Cada taller nuevo arranca con estos mensajes"
+                        onClick={() => correr(datos.estandar, (r) => `Cada taller nuevo arranca con estos ${r.pasos} pasos`)} />
                     {sucio && <Button icon={<Save />} disabled={ocupado} onClick={() => correr(null, () => 'Flujo guardado')}>Guardar</Button>}
                     {programados > 0 && (
                         <Button variant="danger" icon={<Pause />} disabled={ocupado}

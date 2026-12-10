@@ -39,20 +39,33 @@ export function Segmented({ value, options, onChange, size = 'md', orientation =
 }
 
 /**
- * Desplegable propio. options: [{ value, label, icon?, iconColor? }]; value '' = opción vacía.
+ * Desplegable propio. options: [{ value, label, icon?, iconColor?, meta? }]; value '' = opción vacía.
  * Teclado: flechas, Home/End, Enter/Espacio, Escape y escribir para saltar. Los atributos extra van
  * al botón; si lleva data-nav, también las opciones (para que sigan activas en solo lectura).
+ * `multiple`: `value` es una lista y cada opción se tilda o destilda sin cerrar la lista (se cierra con Escape o
+ * tocando afuera); el botón muestra la elegida, «la primera +N» o `placeholder` si no hay ninguna.
  */
-export function Select({ value, options, onChange, size = 'md', label, id, style, disabled, className, ...rest }) {
+export function Select({ value, options, onChange, size = 'md', label, id, style, disabled, className, multiple = false, placeholder = 'Elegí…', ...rest }) {
     const [abierto, setAbierto] = useState(false);
     const [act, setAct] = useState(0);
     const btn = useRef(null), pop = useRef(null), buscar = useRef({ s: '', t: null });
-    const idx = Math.max(0, options.findIndex(o => o.value === value));
-    const sel = options[idx];
+    const elegidas = multiple ? (Array.isArray(value) ? value : []) : null;
+    const marcada = (o) => (multiple ? elegidas.includes(o.value) : o.value === value);
+    const idx = Math.max(0, options.findIndex(marcada));
+    const varias = multiple ? options.filter(marcada) : null;
+    const sel = multiple ? (varias[0] || null) : options[idx];
     const nav = rest['data-nav'];
 
     const cerrar = useCallback((foco) => { setAbierto(false); if (foco && btn.current) btn.current.focus(); }, []);
-    const elegir = (i) => { cerrar(true); const o = options[i]; if (o && o.value !== value) onChange(o.value); };
+    const elegir = (i) => {
+        const o = options[i];
+        if (multiple) {
+            if (o) onChange(elegidas.includes(o.value) ? elegidas.filter(v => v !== o.value) : [...elegidas, o.value]);
+            return;
+        }
+        cerrar(true);
+        if (o && o.value !== value) onChange(o.value);
+    };
 
     // La lista va en la capa superior (capa.js): encima de todo, también dentro de un Modal.
     useLayoutEffect(() => {
@@ -101,17 +114,22 @@ export function Select({ value, options, onChange, size = 'md', label, id, style
                 aria-haspopup="listbox" aria-expanded={abierto} aria-label={label} disabled={disabled} {...rest}
                 onClick={() => { if (abierto) cerrar(false); else { setAct(idx); setAbierto(true); } }} onKeyDown={tecla}>
                 {sel && sel.icon && <span className="ui-select__icon" style={{ color: sel.iconColor || 'var(--ui-brand)' }}>{sel.icon}</span>}
-                <span className={clsx('ui-select__value', sel && !sel.value && 'ui-select__value--empty')}>{sel ? sel.label : ''}</span>
+                <span className={clsx('ui-select__value', (multiple ? !sel : sel && !sel.value) && 'ui-select__value--empty')}>
+                    {multiple ? (sel ? sel.label : placeholder) : sel ? sel.label : ''}
+                </span>
+                {multiple && varias.length > 1 && <span className="ui-select__mas">+{varias.length - 1}</span>}
                 <Svg d={CHEVRON} s={14} />
             </button>
             {abierto && (
-                <div ref={pop} className="ui-select__pop" role="listbox" aria-label={label} style={{ top: -9999, left: -9999 }}>
+                <div ref={pop} className={clsx('ui-select__pop', multiple && 'ui-select__pop--multi')} role="listbox" aria-label={label}
+                    aria-multiselectable={multiple || undefined} style={{ top: -9999, left: -9999 }}>
                     {options.map((o, i) => (
-                        <button key={o.value + '|' + i} type="button" role="option" aria-selected={i === idx} tabIndex={-1} data-nav={nav}
+                        <button key={o.value + '|' + i} type="button" role="option" aria-selected={multiple ? marcada(o) : i === idx} tabIndex={-1} data-nav={nav}
                             className={clsx('ui-select__option', !o.value && 'ui-select__option--empty', i === act && 'is-active')}
                             onMouseDown={e => e.preventDefault()} onClick={() => elegir(i)} onMouseEnter={() => setAct(i)}>
                             {o.icon && <span className="ui-select__icon" style={{ color: o.iconColor || 'var(--ui-faint)' }}>{o.icon}</span>}
                             <span className="ui-select__label">{o.label}</span>
+                            {o.meta != null && <span className="ui-select__meta">{o.meta}</span>}
                             <Svg d={CHECK} s={15} />
                         </button>
                     ))}

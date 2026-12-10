@@ -1,5 +1,6 @@
 // Una plantilla nueva para Meta: nombre, categoría, texto ({{1}} = primer nombre) y botones de respuesta rápida.
 // Va a revisión; cuando la aprueban aparece en «Mandar». Con `base` (Duplicar) arranca con ese texto.
+// `onCreada(nombre)`: quien la abrió hace algo con la nueva (el broadcast del taller la etiqueta, ADR-W475).
 import { useState } from 'react';
 import { Plus, Send, X } from 'lucide-react';
 import { Button, FieldError, IconButton, Input, LinkButton, Segmented, TextArea, toast } from '../../../components/standard';
@@ -10,7 +11,7 @@ const LARGO_BOTON = 25;
 const MAX_BOTONES = 10;
 const NOMBRE = /^[a-z0-9_]+$/;
 
-export default function PlantillaNueva({ base, datos, onLista }) {
+export default function PlantillaNueva({ base, datos, onLista, onCreada }) {
     const inicial = base ? partesDe(base) : { cuerpo: '', botones: [] };
     const [nombre, setNombre] = useState(base ? `${base.name}_2` : '');
     const [categoria, setCategoria] = useState(base?.category === 'UTILITY' ? 'UTILITY' : 'MARKETING');
@@ -27,8 +28,8 @@ export default function PlantillaNueva({ base, datos, onLista }) {
         setMandando(true);
         try {
             await datos.crearPlantilla({ nombre, categoria, texto, botones: botones.map((b) => b.trim()) });
-            toast(`${nombre} fue a revisión de Meta`);
-            onLista();
+            if (onCreada) onCreada(nombre);
+            else { toast(`${nombre} fue a revisión de Meta`); onLista(); }
         } catch (e) {
             toast(datos.mensaje(e, 'Meta no la aceptó'), 'error');
         } finally {
