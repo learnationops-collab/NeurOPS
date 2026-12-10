@@ -19,6 +19,7 @@ import './nuevo.css';
  * Marketing › Workshop › New Workshop (ADR-W471): crear el próximo taller (día, hora, Meet y grupo) viendo la hora
  * que la landing le va a mostrar a cada país, y debajo los que ya están programados. Es lo que leen crear-evento y
  * las landings de clase (`/api/public/workshops/proximos`). Antes solo estaba en Workshops › Planificar.
+ * También es una pestaña de la herramienta Workshop (ADR-W472), que es por donde entra triage (Dari).
  */
 
 /** El formulario y, al lado, la hora de cada país mientras se carga. Se reinicia con la sugerencia siguiente. */
@@ -86,11 +87,12 @@ const NuevoTaller = ({ sugerencia, eventos, onCreado }) => {
     );
 };
 
-const NuevoWorkshop = ({ version = 0 }) => {
+// `onCambio`: quien la aloja (la ventana de Workshop) vuelve a pedir lo suyo cuando acá cambia un taller.
+const NuevoWorkshop = ({ version = 0, onCambio }) => {
     const [propia, setPropia] = useState(0);
     const [editando, setEditando] = useState(null);
     const [borrando, setBorrando] = useState(null);
-    const recargar = () => setPropia((n) => n + 1);
+    const recargar = () => { setPropia((n) => n + 1); onCambio?.(); };
     // La misma clave que usa Workshops (`useDatosWorkshop`): lo que ya se pidió allá se ve acá al instante.
     const { datos: eventos, error } = useDatosCacheados('ws:events',
         (signal) => api.get('workshop/events', { signal }).then((r) => r.data),

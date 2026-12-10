@@ -3,7 +3,8 @@ from flask_login import current_user
 from app.api.errores import error_interno
 from app import db
 from app.models import WorkshopEvent, WorkshopGoals, WorkshopAction
-from app.decorators import workshop_required
+from app.decorators import broadcast_taller_required, workshop_required
+from app.models.user import ROLE_TRIAGE
 from app.services import (
     leadership_rituales_service, workshop_agenda_estados_service, workshop_agenda_service,
     workshop_grabaciones_service, workshop_meta_service,
@@ -66,8 +67,22 @@ def _completar_base_del_ticket(events):
             logger.exception('No se pudo completar el ticket promedio del workshop del %s', ev.date)
 
 
+# «New Workshop» (ADR-W472) también lo usa triage (Dari), que programa el taller pero no carga sus cifras:
+# de lo que manda solo pasan el día, la hora y los links, y solo borra un taller que todavía no empezó.
+CAMPOS_DE_AGENDA = ('date', 'inicio_at', 'zona', 'meet_url', 'whatsapp_url', 'whatsapp_url_antiguos')
+
+
+def _solo_programa():
+    return current_user.role == ROLE_TRIAGE
+
+
+def _datos_del_pedido():
+    data = request.get_json() or {}
+    return {k: data[k] for k in CAMPOS_DE_AGENDA if k in data} if _solo_programa() else data
+
+
 @bp.route('/events', methods=['GET'])
-@workshop_required
+@broadcast_taller_required
 def get_workshop_events():
     events = WorkshopEvent.query.order_by(WorkshopEvent.date.desc()).all()
     _completar_base_del_ticket(events)
@@ -139,9 +154,9 @@ def _con_replay_local(data, event):
 
 
 @bp.route('/events', methods=['POST'])
-@workshop_required
+@broadcast_taller_required
 def create_workshop_event():
-    data = request.get_json() or {}
+    data = _datos_del_pedido()
     date_str = data.get('date')
     tz_carga = workshop_agenda_service.zona(data.get('zona'), _tz_usuario().zone)
 
@@ -214,7 +229,7 @@ def create_workshop_event():
         return error_interno(e, 'Error al guardar en base de datos')
 
 @bp.route('/events/programar', methods=['POST'])
-@workshop_required
+@broadcast_taller_required
 def programar_workshop_events():
     """Crea de una vez los talleres de las próximas semanas, con su hora y sus links.
 
@@ -251,10 +266,10 @@ def programar_workshop_events():
 
 
 @bp.route('/events/<int:event_id>', methods=['PUT'])
-@workshop_required
+@broadcast_taller_required
 def update_workshop_event(event_id):
     event = WorkshopEvent.query.get_or_404(event_id)
-    data = request.get_json() or {}
+    data = _datos_del_pedido()
     antes = (event.date, event.inicio_at, event.meet_url, event.whatsapp_url)
 
     if 'name' in data:
@@ -350,9 +365,12 @@ def update_workshop_event(event_id):
         return error_interno(e, 'Error al actualizar la base de datos')
 
 @bp.route('/events/<int:event_id>', methods=['DELETE'])
-@workshop_required
+@broadcast_taller_required
 def delete_workshop_event(event_id):
     event = WorkshopEvent.query.get_or_404(event_id)
+    empezo = event.inicio_at <= datetime.utcnow() if event.inicio_at else event.date <= datetime.utcnow().date()
+    if _solo_programa() and empezo:
+        return jsonify({"error": "Ese taller ya empezó: solo se puede borrar desde Marketing"}), 403
     try:
         # Sus acciones quedan sin taller (no se pierden): SQLite no aplica el ON DELETE SET NULL.
         WorkshopAction.query.filter_by(event_id=event.id).update({'event_id': None})

@@ -66,3 +66,6 @@
 .wd-editar{display:grid;gap:8px;padding:12px;border:1px solid var(--ln-border-subtle);border-radius:12px;background:var(--ln-inset-bg)}
 .wd-editar .ui-input[type=time]{width:110px}
 .wd-titulo{flex:1;min-width:180px}
+
+/* New Workshop (ADR-W472): la vista de Marketing adentro de la ventana. */
+.dc-shell.wd-nuevo{min-width:0;background:transparent}

@@ -1,6 +1,7 @@
 // El espacio de Workshop de Dari (ADR-W460, Estrategia del 07/12/2026): Taller (fecha, hora, Meet, los dos grupos,
 // las landings y las agendas en tiempo real), En vivo (los conteos que solo se ven en la clase), Mensajes (el
 // calendario del grupo y el broadcast) y Analizar (costo por lead real, por agenda, por venta y ROAS).
+// New Workshop (ADR-W472) es la vista de Marketing › Workshop: crear y programar los talleres que leen las landings.
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Chip, EmptyState, IconButton, Segmented, Select } from '../../../components/standard';
@@ -8,6 +9,9 @@ import PestanaTaller from './PestanaTaller';
 import PestanaVivo from './PestanaVivo';
 import PestanaMensajes from './PestanaMensajes';
 import PestanaAnalizar from './PestanaAnalizar';
+import NuevoWorkshop from '../../../pages/admin/workshop/nuevo/NuevoWorkshop';
+import '../../../pages/comercial/comercial.css';
+import '../../../pages/admin/marketing/anuncios/anuncios.css';
 import { diaCorto, fechaLarga, horaEn, useWorkshopDari, ZONA_TALLER } from './useWorkshopDari';
 import './workshopDari.css';
 
@@ -16,6 +20,7 @@ const PESTANAS = [
     { value: 'vivo', label: 'En vivo' },
     { value: 'mensajes', label: 'Mensajes' },
     { value: 'analizar', label: 'Analizar' },
+    { value: 'nuevo', label: 'New Workshop' },
 ];
 
 function faltan(fecha) {
@@ -53,6 +58,8 @@ export default function WorkshopVentana() {
             {pestana === 'vivo' && <PestanaVivo key={t.id} estado={estado} />}
             {pestana === 'mensajes' && <PestanaMensajes key={t.id} taller={t} />}
             {pestana === 'analizar' && <PestanaAnalizar talleres={datos.talleres} actual={t} />}
+            {/* Sus estilos son los del dashboard: va en su `.dc-shell`. */}
+            {pestana === 'nuevo' && <div className="dc-shell dc-shell--embebido wd-nuevo"><NuevoWorkshop onCambio={estado.recargar} /></div>}
         </div>
     );
 }

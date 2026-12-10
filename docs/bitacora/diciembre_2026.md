@@ -829,3 +829,7 @@
 
 ### 09/12/2026 · Marketing › Workshop: vista «New Workshop» (ADR-W471)
 - Workshop suma la vista «New Workshop»: crear el taller (día, hora, Meet y grupo) viendo la hora de cada país, y debajo los próximos talleres con editar, eliminar, Programar semanas, Broadcast y Grupos ([NuevoWorkshop.jsx](../../frontend/src/pages/admin/workshop/nuevo/NuevoWorkshop.jsx), [secciones.js](../../frontend/src/pages/admin/marketing/unificado/secciones.js), [MarketingPage.jsx](../../frontend/src/pages/admin/marketing/unificado/MarketingPage.jsx)).
+
+### 09/12/2026 · «New Workshop» para triage (Dari) en la herramienta Workshop (ADR-W472)
+- La herramienta Workshop suma la pestaña «New Workshop» ([WorkshopVentana.jsx](../../frontend/src/ventanas/herramientas/workshopDari/WorkshopVentana.jsx)).
+- Triage puede crear, programar, editar (día, hora y links) y borrar talleres que no empezaron ([workshop.py](../../app/api/workshop.py), [workshop_grupos.py](../../app/api/workshop_grupos.py)).
