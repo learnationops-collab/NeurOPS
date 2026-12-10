@@ -96,6 +96,15 @@ def grabacion(texto):
     return m.group(1) if m else None
 
 
+_ENLACE_TRANSCRIPCION = re.compile(r'\[(?:Transcripción|Transcript)\]\((https://docs\.google\.com/[^)\s]+)\)')
+
+
+def enlace_transcripcion(texto):
+    """El link a la transcripción en Drive que trae la cabecera de las notas («Registros de la reunión»)."""
+    m = _ENLACE_TRANSCRIPCION.search(texto or '')
+    return m.group(1) if m else None
+
+
 def serie(asunto, kind):
     """La reunión recurrente a la que pertenece la nota, para categorizar todas juntas: el `kind` («Scale
     Session») o, si no hay, el asunto sin emojis ni signos sueltos («Educational Team»)."""

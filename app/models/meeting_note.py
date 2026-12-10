@@ -50,6 +50,12 @@ class MeetingNote(ConPersona, db.Model):
     def doc_url(self):
         return f'https://docs.google.com/document/d/{self.drive_file_id}/edit'
 
+    @property
+    def transcript_url(self):
+        from app.services.notas_meet.parseo import enlace_transcripcion
+
+        return enlace_transcripcion(self.content)
+
     def to_dict(self, con_contenido=False):
         datos = {
             'id': self.id,
@@ -64,6 +70,7 @@ class MeetingNote(ConPersona, db.Model):
             'recording_url': self.recording_url,
             'doc_url': self.doc_url,
             'has_transcript': bool(self.transcript),
+            'transcript_url': self.transcript_url,
             'summary': self.summary,
             'calendar_event_id': self.calendar_event_id,
             'appointment_id': self.appointment_id,

@@ -3,7 +3,7 @@
 // de la agenda o del lead por su email. Pide sus datos aparte de la ficha (`GET /ficha/notas-meet`).
 
 import { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, RefreshCw, Video } from 'lucide-react';
+import { ExternalLink, FileText, RefreshCw, Video } from 'lucide-react';
 import { Chip, EmptyState, IconButton } from '../../standard';
 import { Hueso } from '../../huesos/Huesos';
 import { Aviso, SeccionColapsable, instanteLegible } from '../piezas';
@@ -18,6 +18,7 @@ const Nota = ({ n, abierta }) => (
             <div className="fi-meet-links">
                 <a href={n.doc_url} target="_blank" rel="noreferrer"><ExternalLink size={14} aria-hidden="true" /> Abrir notas</a>
                 {n.recording_url && <a href={n.recording_url} target="_blank" rel="noreferrer"><Video size={14} aria-hidden="true" /> Grabación</a>}
+                {n.transcript_url && <a href={n.transcript_url} target="_blank" rel="noreferrer"><FileText size={14} aria-hidden="true" /> Transcripción en Drive</a>}
                 {n.kind && <Chip subtle>{n.title}</Chip>}
             </div>
             {n.summary && <p className="t-sm fi-meet-resumen">{n.summary}</p>}
