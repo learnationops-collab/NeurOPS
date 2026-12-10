@@ -879,3 +879,6 @@
 
 ### 10/12/2026 · Cobra Marlon; Andrés cobra lo suyo (ADR-W482)
 - La deuda en cuotas, también la que era de Jean Carlo, pasa a Marlon: dashboard, cola de cobro y closer de los deudores en la Academia. Andrés cobra la de sus agendas ([cobrador.py](../../app/services/cobrador.py), [closer_dashboard_service.py](../../app/services/closer_dashboard_service.py), [closer_followup_service.py](../../app/services/closer_followup_service.py), [academy_payment_status.py](../../app/services/academy_payment_status.py)).
+
+### 10/12/2026 · Bajas de Facundo y Jean Carlo como closers (datos)
+- En producción, Facundo y Jean Carlo quedan desactivados en Work. Sus alumnos activos de la Academia pasan a Marlon «por ahora» (6 de Facundo y 61 de Jean Carlo), con el aviso de baja apuntado solo a él: el reparto automático los habría mandado a Andrés, el único con rol closer que seguía activo, o a Jean Carlo.
