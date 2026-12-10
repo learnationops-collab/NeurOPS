@@ -61,7 +61,6 @@ const MarketingPage = () => {
     const conSegmento = seccion.id === 'resumen' || seccion.id === 'otras';
     const { base, elegirBase } = useBaseDeConteo();
     const [version, setVersion] = useState(0);
-    const [slot, setSlot] = useState(null);
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
     // Lo cambiado en una herramienta de Marketing (una clave, un embudo, una sincronización) se ve acá.
     useEffect(() => {
@@ -88,11 +87,10 @@ const MarketingPage = () => {
     };
 
     // El Filtro de la cabecera (ADR-W456): período, «Contar por» y segmento, según la vista.
-    const conBase = vista === 'resultados' || (vista === 'rendimiento' && fuente !== 'workshop');
+    // Setting › Dashboard no usa «Contar por» (sus cifras son las de Analizar, ADR-W499).
+    const conBase = vista === 'resultados' || (vista === 'rendimiento' && fuente === 'otras');
     const secciones = seccionesPagina({ periodo, rango, textoPeriodo, elegir, cambiar, base, elegirBase, conBase, conSegmento, params });
     const limpiar = () => limpiarPagina({ cambiar, conBase });
-    const tablaPropia = seccion.id === 'setting' && vista === 'rendimiento' && Boolean(datos);
-    const cabecera = tablaPropia && slot ? { slot, secciones, texto: textoPeriodo, onLimpiar: limpiar } : null;
 
     const grupos = armarMenuSesion({ user, navigate, logout, configuracion: { onClick: () => abrirConfiguracion() } });
     const Contenido = CONTENIDO[vista || seccion.id];
@@ -110,9 +108,8 @@ const MarketingPage = () => {
                                     <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
                                         options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
                                 )}
-                                {/* La tabla de Setting pone acá su Filtro (con estas secciones y las suyas) y sus herramientas.
-                                    New Workshop no mira un período: va sin Filtro. */}
-                                {vista === 'nuevo' ? null : tablaPropia ? <span className="mku-slot" ref={setSlot} /> : (
+                                {/* New Workshop no mira un período: va sin Filtro. */}
+                                {vista === 'nuevo' ? null : (
                                     <FiltroCabecera secciones={secciones} texto={textoPeriodo} onLimpiar={limpiar} />
                                 )}
                                 <IconButton label="Volver a cargar" onClick={recargar} disabled={cargando}
@@ -124,7 +121,7 @@ const MarketingPage = () => {
                         initial={reducir ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.28, ease: [0.22, 0.7, 0.2, 1] }}>
                         <Contenido fuente={fuente} rango={rango} base={base} version={version} recargar={recargar} tablero={tablero}
-                            estadoMeta={estadoMeta} segmento={segmento} segmentos={segmentos} params={params} cambiar={cambiar} ir={ir} cabecera={cabecera} />
+                            estadoMeta={estadoMeta} segmento={segmento} segmentos={segmentos} params={params} cambiar={cambiar} ir={ir} />
                     </motion.div>
                 </div>
             </div>

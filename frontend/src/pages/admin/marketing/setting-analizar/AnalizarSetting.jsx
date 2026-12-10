@@ -105,7 +105,7 @@ const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla' }) => {
     }
 
     return (
-        <div className={`${parte === 'tabla' ? 'vista ' : ''}sa${cargando ? ' mk-recargando' : ''}`}>
+        <div className={`vista sa${cargando ? ' mk-recargando' : ''}`}>
             <div className="tc">
                 {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} /> : (
                     <>

@@ -4200,3 +4200,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Período: «Últimos N días» con cualquier N (1 a 365; `ultimos_N` en la URL), atajos 3 · 7 · 14 · 30 · 90, contador y las fechas elegidas arriba.
 - **Qué se pierde:** la vista Analizar con todo junto; los paneles de verificación ahora están en Dashboard.
 - **Consecuencias:** Dashboard de Setting pide también `/setting/analizar` (caché compartida con Analysis). El funnel depende de que el nombre de la campaña diga «Lead Magnet» o «Direct Sale».
+
+## ADR-W499 · Setting › Dashboard: solo lo que era Analizar
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (corrige ADR-W498)
+- **Contexto:** W498 sumó los paneles de Analizar al Dashboard de Setting, pero dejó lo de antes: las tarjetas (Leads, Gasto, Agendas, Ventas, Show up, New cash, Cash total, ROAS) y la tabla de Campañas, conjuntos y anuncios. Mario no las quiere.
+- **Decisión:** Setting › Dashboard muestra solo los paneles que eran de Analizar. Sin «Contar por» en su Filtro (esas cifras no lo usan). Workshop, Otras y el Resumen no cambian.
+- **Qué se pierde:** en Setting, la tabla de campañas con archivar y agrupar, y las tarjetas de cash y ROAS por fuente. El ROAS y el cash por palabra siguen en Analysis; el reparto por campaña y conjunto, en la ficha de cada palabra.
+- **Consecuencias:** Setting ya no tiene la tabla donde se archivaban o agrupaban palabras: si hace falta, se vuelve a poner en otro lado.

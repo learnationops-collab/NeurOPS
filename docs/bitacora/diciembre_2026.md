@@ -942,3 +942,6 @@
 - «Otras, sin gasto» se abre y muestra cada palabra con sus ventas, agendas y cash.
 - Columnas: se arrastran en vivo, se ocultan con el botón de columnas, la Palabra queda fija y se achica; letra más grande e íconos.
 - Filtro de período: últimos 3, 7, 14, 30 o 90 días, o cualquier número con el contador.
+
+### 10/12/2026 · Setting › Dashboard sin lo de antes (ADR-W499)
+- Se fueron las tarjetas viejas (Show up, New cash, Cash total, ROAS…) y la tabla de Campañas, conjuntos y anuncios. Queda solo lo que era Analizar.
