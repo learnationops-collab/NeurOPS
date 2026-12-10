@@ -65,7 +65,7 @@ describe('El Portal', () => {
         abrir();
         expect(screen.getByText('¿A dónde vamos?')).toBeTruthy();
         // Sin «Administrador» (10/10/2026): lo suyo que ningún otro rol ofrece va con Operador.
-        expect(tarjetas()).toEqual(['Operaciones', 'Marketing', 'Talent', 'Ventas', 'Agendamiento', 'Inbox', 'Finances', 'Cortex', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Operaciones', 'Marketing', 'Talent', 'Ventas', 'Thalamus', 'Inbox', 'Finances', 'Cortex', 'Leadership', 'Simular a alguien']);
         const sobre = screen.getAllByRole('button').filter((b) => b.className.includes('el-tarjeta'))
             .map((b) => b.querySelector('small').textContent);
         expect(sobre).toEqual(['Operador', 'Operador', 'Operador', 'Dirección comercial', 'Dirección comercial', 'Dirección comercial', 'Dirección comercial', 'Para todos', 'Otra app', 'Equipo']);
@@ -118,7 +118,7 @@ describe('El Portal', () => {
         abrir();
         fireEvent.click(screen.getByRole('button', { name: /Simular a alguien/ }));
         fireEvent.keyDown(window, { key: 'Escape' });
-        expect(tarjetas()).toEqual(['Ventas', 'Agendamiento', 'Inbox', 'Cortex', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Ventas', 'Thalamus', 'Inbox', 'Cortex', 'Leadership', 'Simular a alguien']);
         fireEvent.keyDown(window, { key: 'Escape' });
         expect(portalAbierto()).toBeNull();
     });
@@ -128,7 +128,7 @@ describe('El Portal', () => {
         const { unmount } = montar();
         abrir();
         fireEvent.click(screen.getByRole('checkbox'));
-        fireEvent.click(screen.getByRole('button', { name: /Agendamiento/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Thalamus/ }));
         expect(localStorage.getItem('portal_por_defecto_v2_7')).toBe('director_comercial:agendamiento');
         unmount();
 

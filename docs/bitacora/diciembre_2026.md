@@ -945,3 +945,5 @@
 
 ### 10/12/2026 · Setting › Dashboard sin lo de antes (ADR-W499)
 - Se fueron las tarjetas viejas (Show up, New cash, Cash total, ROAS…) y la tabla de Campañas, conjuntos y anuncios. Queda solo lo que era Analizar.
+### 10/12/2026 · Ágora y Thalamus con sus isotipos (ADR-W500)
+- El chat del equipo pasa a llamarse Ágora: el ícono al lado del avatar es su isotipo. En el Portal, «Agendamiento» pasa a ser Thalamus, con su logo.

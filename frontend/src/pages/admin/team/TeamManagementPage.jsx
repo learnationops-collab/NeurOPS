@@ -23,7 +23,7 @@ import { roleLandingPath } from '../../../utils/roleLanding';
 export const ROLES = [
     { id: 'admin', label: 'Administrador', plural: 'Admins', desc: 'Acceso total, finanzas opcional' },
     { id: 'operator', label: 'Operador', plural: 'Operadores', desc: 'Configuración técnica y datos' },
-    { id: 'director_comercial', label: 'Dirección comercial', plural: 'Dirección comercial', desc: 'Dashboard comercial y Agendamiento' },
+    { id: 'director_comercial', label: 'Dirección comercial', plural: 'Dirección comercial', desc: 'Dashboard comercial y Thalamus' },
     { id: 'director_marketing', label: 'Dirección de marketing', plural: 'Marketing', desc: 'Workshops y campañas' },
     { id: 'closer', label: 'Closer', plural: 'Closers', desc: 'Mazo de llamadas y cartera' },
     { id: 'setter', label: 'Setter', plural: 'Setters', desc: 'Calificación de leads' },

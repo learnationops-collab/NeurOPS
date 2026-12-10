@@ -64,9 +64,9 @@ function Dock() {
     });
     return (
         <div className="dc-shell dc-shell--embebido">
-            <DockSecciones secciones={secciones} activa={seccion} ariaLabel="Secciones de Agendamiento"
+            <DockSecciones secciones={secciones} activa={seccion} ariaLabel="Secciones de Thalamus"
                 onElegir={irA}
-                despues={<MenuSesion nombre={user?.username || ''} rol={rotuloDeSesion(user, `${rotuloDeRol(user?.role)} · Agendamiento`)} grupos={grupos} />} />
+                despues={<MenuSesion nombre={user?.username || ''} rol={rotuloDeSesion(user, `${rotuloDeRol(user?.role)} · Thalamus`)} grupos={grupos} />} />
         </div>
     );
 }

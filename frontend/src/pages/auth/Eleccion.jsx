@@ -104,7 +104,8 @@ function Tarjeta({ o, i, eligiendo, marcada }) {
         <button type="button" className={'el-tarjeta' + (pronto ? ' el-tarjeta--pronto' : '')}
             style={{ '--acento': pronto ? '#8e9bd8' : o.acento || ACENTOS[i % ACENTOS.length], '--n': i }}
             disabled={pronto || !!eligiendo} onClick={() => o.onElegir(o)}>
-            <span className="el-ico">{o.Icono && <o.Icono size={20} />}</span>
+            {/* Un sistema con isotipo propio (Thalamus) va con su logo entero en lugar del cuadrado de color. */}
+            <span className={'el-ico' + (o.logo ? ' el-ico--logo' : '')}>{o.Icono && <o.Icono size={o.logo ? 52 : 20} />}</span>
             <span className={'el-num' + (defecto ? ' el-num--defecto' : '')}>
                 {pronto ? 'Pronto' : defecto ? 'Por defecto' : i < 9 ? String(i + 1).padStart(2, '0') : ''}
             </span>

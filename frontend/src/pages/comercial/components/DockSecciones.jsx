@@ -15,8 +15,9 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, LayoutGrid, MessagesSquare, Plus, Receipt, Wrench } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, LayoutGrid, Plus, Receipt, Wrench } from 'lucide-react';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
+import { IsoAgora } from '../../../components/logos/LogosSistemas';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
 import { useGuias } from '../../../guias/GuiasContext';
 import { abrirSimulacion, puedeSimular } from '../../../sesion/simulacion';
@@ -102,7 +103,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     const modo = useModoDock();
     const lateral = modo.lateral && !angosto;
     const chatsAparte = Boolean(usuario) && !lateral && !angosto;
-    const todasLasSecciones = useMemo(() => (usuario && !chatsAparte ? [...propias, { id: 'chats', label: 'Chats', Icono: MessagesSquare,
+    const todasLasSecciones = useMemo(() => (usuario && !chatsAparte ? [...propias, { id: 'chats', label: 'Ágora', Icono: IsoAgora,
         marcas: chats.sinLeer > 0 ? [{ tipo: 'cuenta', texto: chats.sinLeer > 99 ? '99+' : String(chats.sinLeer),
             titulo: `${chats.sinLeer} sin leer` }] : [] }] : propias), [propias, usuario, chats.sinLeer, chatsAparte]);
     const activa = chats.abierto && !chatsAparte ? 'chats' : activaPropia;
@@ -357,14 +358,14 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                     </div>
                     {centro}
                     <div className="dock-isla dock-isla--der">
-                        {/* Chats, un ícono al lado del avatar (ADR-W488): abre y cierra el chat del equipo. */}
+                        {/* Ágora (el chat del equipo, antes «Chats»), su isotipo al lado del avatar (ADR-W488, W499): abre y cierra el chat del equipo. */}
                         {chatsAparte && (
                             <button type="button" className="dock-fijada dock-chats-suelto"
                                 aria-pressed={chats.abierto}
-                                aria-label={['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
-                                data-dock-tip={chats.abierto ? 'Cerrar Chats' : ['Chats', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
+                                aria-label={['Ágora', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join(', ')}
+                                data-dock-tip={chats.abierto ? 'Cerrar Ágora' : ['Ágora', chats.sinLeer > 0 && `${chats.sinLeer} sin leer`].filter(Boolean).join('|')}
                                 onClick={() => (chats.abierto ? cerrarChats() : abrirChats())}>
-                                <MessagesSquare size={20} />
+                                <IsoAgora size={26} titulo="" aria-hidden="true" />
                                 {chats.sinLeer > 0 && (
                                     <span className="dock-sesion-aviso" aria-hidden="true">{chats.sinLeer > 99 ? '99+' : chats.sinLeer}</span>
                                 )}

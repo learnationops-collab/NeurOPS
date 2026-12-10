@@ -18,6 +18,7 @@ export const CORTEX = AREAS.cortex;
 
 const tarjeta = (rol, area, cuenta = null) => ({
     clave: `${cuenta ? `cuenta-${cuenta}` : rol}:${area.id}`, titulo: area.label, Icono: area.Icono, rol, ruta: area.ruta,
+    ...(area.logo ? { logo: true } : {}),
     ...(cuenta ? { cuenta } : {}),
 });
 // Un rol sin áreas conocidas entra a su pantalla de siempre.

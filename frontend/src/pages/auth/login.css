@@ -211,6 +211,8 @@
     background: linear-gradient(145deg, color-mix(in srgb, var(--acento) 82%, white 18%), var(--acento));
     box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 8px 18px -8px color-mix(in srgb, var(--acento) 75%, transparent); }
 .el-tarjeta--pronto .el-ico { background: #272b5a; box-shadow: none; }
+.el-ico--logo { background: none; box-shadow: 0 8px 18px -8px rgba(255, 63, 164, .7); }
+.el-ico--logo svg { width: 100%; height: 100%; display: block; }
 .el-num { position: absolute; top: clamp(14px, 1.4vw, 18px); right: clamp(14px, 1.4vw, 18px); font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
 .el-txt { display: grid; gap: 3px; }
 .el-txt small { font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }

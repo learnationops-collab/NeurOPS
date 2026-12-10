@@ -41,7 +41,7 @@ describe('roles y áreas en el Portal', () => {
         const mario = { id: 3, role: 'operator', roles: ['operator', 'director_comercial', 'closer'], can_view_finance: true };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
             ['Operador', ['Operaciones']],
-            ['Dirección comercial', ['Ventas', 'Agendamiento', 'Inbox', 'Finances']],
+            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
             ['Closer', ['Cierres']],
         ]);
         expect(tarjetasDelPortal(mario).find((t) => t.titulo === 'Finances')).toMatchObject({ clave: 'director_comercial:finanzas', rol: 'director_comercial', ruta: '/finanzas' });
@@ -53,7 +53,7 @@ describe('roles y áreas en el Portal', () => {
         const kerwin = { id: 4, role: 'operator', roles: ['operator', 'admin', 'director_comercial', 'director_marketing'], can_view_finance: true };
         expect(gruposDelPortal(kerwin).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
             ['Operador', ['Operaciones', 'Talent']],
-            ['Dirección comercial', ['Ventas', 'Agendamiento', 'Inbox', 'Finances']],
+            ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
             ['Dirección de marketing', ['Marketing']],
         ]);
         // Talent entra con el rol admin: es el que la abre en esa cuenta.
@@ -62,13 +62,13 @@ describe('roles y áreas en el Portal', () => {
         // Con hiring, Talent ya está en su grupo y Operador no la repite.
         const mario = { id: 3, role: 'operator', roles: ['operator', 'admin', 'hiring'] };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Ventas', 'Agendamiento', 'Inbox', 'Marketing']],
+            ['Operador', ['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing']],
             ['Hiring', ['Talent']],
         ]);
 
         // Una cuenta que solo es admin sigue viendo su grupo, que arranca en Operaciones.
         expect(gruposDelPortal({ id: 5, role: 'admin', roles: ['admin'] })[0].tarjetas.map((t) => t.titulo))
-            .toEqual(['Operaciones', 'Ventas', 'Agendamiento', 'Inbox', 'Marketing', 'Talent']);
+            .toEqual(['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing', 'Talent']);
     });
 
     it('simulando, el Portal muestra solo el rol simulado, y no cuenta para entrar', () => {
@@ -96,7 +96,7 @@ describe('a dónde entra', () => {
     it('a la pantalla de su rol; con un área por defecto del mismo rol, directo ahí', () => {
         expect(destinoDeEntrada(dir)).toBe('/admin/comercial');
         fijarTarjetaPorDefecto(dir, 'director_comercial:agendamiento');
-        expect(tarjetaPorDefecto(dir).titulo).toBe('Agendamiento');
+        expect(tarjetaPorDefecto(dir).titulo).toBe('Thalamus');
         expect(destinoDeEntrada(dir)).toBe('/agendas-v2');
         fijarTarjetaPorDefecto(dir, null);
         expect(destinoDeEntrada(dir)).toBe('/admin/comercial');

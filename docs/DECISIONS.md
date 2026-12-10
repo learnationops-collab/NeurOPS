@@ -4208,3 +4208,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Setting › Dashboard muestra solo los paneles que eran de Analizar. Sin «Contar por» en su Filtro (esas cifras no lo usan). Workshop, Otras y el Resumen no cambian.
 - **Qué se pierde:** en Setting, la tabla de campañas con archivar y agrupar, y las tarjetas de cash y ROAS por fuente. El ROAS y el cash por palabra siguen en Analysis; el reparto por campaña y conjunto, en la ficha de cada palabra.
 - **Consecuencias:** Setting ya no tiene la tabla donde se archivaban o agrupaban palabras: si hace falta, se vuelve a poner en otro lado.
+## ADR-W500 · Ágora y Thalamus con sus isotipos
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** dock (`DockSecciones`), Portal (`utils/areas.js`, `Eleccion.jsx`), `components/logos/LogosSistemas.jsx`. Pedido de Mario, con el kit «Thalamus y Ágora».
+- **Decisión:** el chat del equipo se llama **Ágora** y el ícono al lado del avatar es su isotipo (la burbuja con el pórtico, versión de ≤32 px); en la barra lateral y en el teléfono, la sección también se llama Ágora. El área «Agendamiento» se llama **Thalamus** en el Portal (la tarjeta va con el isotipo entero en lugar del cuadrado de color), en el rol de la sesión dentro de Thalamus y en la descripción de Dirección comercial. Los isotipos van quietos (navegación) y reciben `size` como un ícono de lucide.
+- **Qué se pierde:** nada. Las rutas y los ids (`agendamiento`, `chats`) no cambian.

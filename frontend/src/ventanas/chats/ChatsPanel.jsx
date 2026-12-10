@@ -100,7 +100,7 @@ export default function ChatsPanel() {
 
     if (!montado) return null;
     return (
-        <section className={`chats-panel${abierto ? '' : ' chats-panel--oculto'}`} aria-label="Chats" aria-hidden={!abierto}
+        <section className={`chats-panel${abierto ? '' : ' chats-panel--oculto'}`} aria-label="Ágora" aria-hidden={!abierto}
             style={teclado ? { top: teclado.top, height: teclado.height, bottom: 'auto' } : undefined}>
             {error ? (
                 <EmptyState icon={<MessagesSquare size={28} />} title="No se pudo abrir el chat"
