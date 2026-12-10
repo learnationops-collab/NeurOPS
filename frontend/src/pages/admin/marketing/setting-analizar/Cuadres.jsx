@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { CalendarCheck, MessageCircle, TrendingUp, UserCheck } from 'lucide-react';
 import { Button } from '../../../../components/standard';
-import { Fichas } from '../../../comercial/components/MiniGraficos';
-import { v } from '../../../comercial/components/PiezasAnalizar';
 import { mensajeDeError, sincronizarMeta } from '../anuncios/marketingApi';
+import EnMeta from './EnMeta';
 import { Barras } from './PanelesLectura';
-import { SELLO, campanasDe, dia, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredicto, veredictoDeClave } from './cuentas';
+import { SELLO, dia, div, metaDeClave, num, pct1, sinDms, sinPalabra, usd, validado, veredicto, veredictoDeClave } from './cuentas';
 
 /**
  * Lo que abre un sello o un renglón de «¿Coincide con Meta?» (ADR-W486): los dos lados de la comparación, renglón por
@@ -151,7 +149,7 @@ const Claves = ({ d, ver, clave }) => {
                             const dc = cm != null && cw != null ? cw - cm : null;
                             return (
                                 <tr key={c.clave}>
-                                    <td><b>{c.nombre}</b>{campanasDe(d, c.clave).map((n) => <small key={n} className="sa-camp">{n}</small>)}</td><td>{num(metaDeClave(c))}</td>
+                                    <td><span className="sa-kw-celda sa-kw-celda--sola"><b>{c.nombre}</b><EnMeta c={c} /></span></td><td>{num(metaDeClave(c))}</td>
                                     <td><Boton onClick={() => ver('conversaciones', { clave: c.clave, valor: 'anuncio', titulo: `Escribieron ${c.nombre}` })}>{num(c.conversaciones)}</Boton></td>
                                     <td>{dif > 0 ? `+${dif}` : dif < 0 ? `−${-dif}` : '0'}</td><td><Sellito v={x} /></td>
                                     <td>{usd(cm)}</td>
@@ -242,63 +240,6 @@ export const CUADRES = {
     claves: ['¿Coincide con Meta?', 'Por palabra clave', Claves],
     dias: ['¿Coincide con Meta?', 'Día por día', Dias],
     faltante: ['Dato que falta', 'Meta sin dato', Faltante],
-};
-
-/** El copy con lo que dice a quién le habla, marcado. */
-const MARCAR = /(médic[oa]s?|doctor[ae]?s?|residentes?|examen de residencia|USMLE|Step 1|Step 2|estudiantes?)/gi;
-const Copy = ({ texto }) => (
-    <p>{texto.split(MARCAR).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</p>
-);
-
-export const Ficha = ({ d, clave, ver, cuadre }) => {
-    const c = d.claves.find((x) => x.clave === clave);
-    if (!c) return null;
-    const x = veredictoDeClave(c);
-    const abrir = (que, rot) => () => ver(que, { clave, titulo: `${rot} · ${c.nombre}` });
-    return (
-        <>
-            {c.copy ? (
-                <div className="sa-copy">
-                    <span className="tc-rot">El copy · {c.copy.anuncio} · lo marcado es a quién le habla</span>
-                    <Copy texto={c.copy.texto} />
-                </div>
-            ) : <p className="t-cap tc-mut">Meta no trae el texto de estos anuncios.</p>}
-            <Fichas className="mg-tira--panel" items={[
-                { clave: 'e', Icono: MessageCircle, rot: 'Entrantes', valor: num(c.entrantes), color: v('info'), onClick: abrir('entrantes', 'Entrantes') },
-                { clave: 'c', Icono: UserCheck, rot: 'Cualificados', valor: `${pct(c.cualificados, c.entrantes) ?? '—'}% · ${usd(div(c.gasto, c.cualificados))}`,
-                    pct: pct(c.cualificados, c.entrantes), color: v('success'), onClick: abrir('cualificados', 'Cualificados') },
-                { clave: 'a', Icono: CalendarCheck, rot: 'Agendas', valor: c.agendas ? `${c.agendas} · ${usd(div(c.gasto, c.agendas))}` : '0',
-                    pct: pct(c.agendas, c.cualificados), color: v('info'), onClick: abrir('agendas', 'Agendas') },
-                { clave: 'v', Icono: TrendingUp, rot: 'Ventas', valor: c.ventas ? `${c.ventas} · ${usd(div(c.gasto, c.ventas))}` : '0',
-                    color: v('brand-secondary'), onClick: abrir('ventas', 'Ventas') },
-            ]} />
-            <div className="sa-dos">
-                <div>
-                    <span className="tc-rot">Por qué no califican</span>
-                    {c.respuestas.length ? <Barras items={c.respuestas.map(([k, n]) => [k, n])} total={c.descalificados}
-                        onAbrir={(k) => ver('respuesta', { clave, valor: k, titulo: `Respondieron «${k}» · ${c.nombre}` })} />
-                        : <p className="t-cap tc-mut">Sin descalificados.</p>}
-                </div>
-                <div>
-                    <span className="tc-rot">De dónde son sus agendas</span>
-                    {c.paises.length ? <Barras items={c.paises.map(([p, n]) => [(d.paises.find((x) => x.key === p) || {}).label || p, n, 'var(--info)'])} total={c.agendas}
-                        onAbrir={(label) => {
-                            const p = d.paises.find((x) => x.label === label);
-                            ver('pais', { clave, valor: p?.key || label, titulo: `Agendas de ${label} · ${c.nombre}` });
-                        }} />
-                        : <p className="t-cap tc-mut">Sin agendas.</p>}
-                </div>
-            </div>
-            <div className="sa-vf">
-                <button type="button" className={`sa-vf-fila sa-${x}`} onClick={() => cuadre(`clave:${clave}`)}>
-                    <i>{SELLO[x][0]}</i>
-                    <span className="sa-vf-que"><b>Conversaciones contra Meta</b>
-                        <small>Meta {num(metaDeClave(c))} resultados · Work {num(c.conversaciones)} escribieron {c.nombre}</small></span>
-                    <span className="sa-vf-par">{SELLO[x][1]}</span>
-                </button>
-            </div>
-        </>
-    );
 };
 
 export { Claves };

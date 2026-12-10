@@ -2,11 +2,9 @@ import { useState } from 'react';
 import { Hand, Zap } from 'lucide-react';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
-import { dia, num, pct } from './cuentas';
+import { BANDERA, dia, num, pct } from './cuentas';
 
 const COLOR_RESPUESTA = { Estudiante: 'var(--brand-secondary)', 'Médico graduado': 'var(--info)', 'Otra carrera': 'var(--warning)' };
-const BANDERA = { AR: '🇦🇷', BO: '🇧🇴', CL: '🇨🇱', CO: '🇨🇴', CR: '🇨🇷', EC: '🇪🇨', ES: '🇪🇸', GT: '🇬🇹', HN: '🇭🇳', MX: '🇲🇽', PA: '🇵🇦',
-    PE: '🇵🇪', PY: '🇵🇾', DO: '🇩🇴', SV: '🇸🇻', US: '🇺🇸', UY: '🇺🇾', VE: '🇻🇪', NI: '🇳🇮', CU: '🇨🇺' };
 const COLOR_SEGMENTO = { A: 'var(--success)', B: 'var(--info)', C: 'var(--warning)', D: 'var(--error)', sin: 'var(--text-muted)' };
 
 /** Barras con rótulo, número y %: cada una abre su lista. `items`: [[rótulo, n, color?]]. */

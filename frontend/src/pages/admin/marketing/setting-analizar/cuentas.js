@@ -41,10 +41,37 @@ export const sinPalabra = (d) => d.meta.campanas.filter((c) => !c.clave);
 /** Las campañas que gastan con una palabra y casi no traen DMs (landings): suben el costo de esa palabra. */
 export const sinDms = (d) => d.meta.campanas.filter((c) => c.clave && c.gasto >= 5 && c.mensajes <= c.gasto / 15);
 
-/** Las campañas donde corre una palabra clave, de la que más gasta a la que menos. */
-export const campanasDe = (d, clave) => d.meta.campanas.filter((c) => c.clave === clave).sort((a, b) => b.gasto - a.gasto)
-    .map((c) => c.campana).filter((x, i, a) => a.indexOf(x) === i);
 /** Una palabra clave coincide con Meta si las conversaciones que escribieron la palabra se parecen a los resultados que Meta
  *  le da a sus anuncios (clic + vista): lo que define el costo por resultado. */
 export const metaDeClave = (c) => c.meta_mensajes;
 export const veredictoDeClave = (c) => (metaDeClave(c) ? veredicto(c.conversaciones, metaDeClave(c), 2) : 'gris');
+
+/** ROAS: el cash de las ventas nuevas sobre el gasto. Verde desde 3x, amarillo desde 1x (recupera lo gastado), rojo abajo. */
+export const roas = (cash, gasto) => div(cash || 0, gasto);
+export const veces = (x) => (x == null ? '—' : `${x.toFixed(1)}x`);
+export const colorRoas = (x) => (x == null ? 'var(--text-muted)' : x >= 3 ? 'var(--success)' : x >= 1 ? 'var(--warning)' : 'var(--error)');
+
+/** Banderas por código de país (el de `paises_lectura`). */
+export const BANDERA = { AR: '🇦🇷', BO: '🇧🇴', CL: '🇨🇱', CO: '🇨🇴', CR: '🇨🇷', EC: '🇪🇨', ES: '🇪🇸', GT: '🇬🇹', HN: '🇭🇳', MX: '🇲🇽', PA: '🇵🇦',
+    PE: '🇵🇪', PY: '🇵🇾', DO: '🇩🇴', SV: '🇸🇻', US: '🇺🇸', UY: '🇺🇾', VE: '🇻🇪', NI: '🇳🇮', CU: '🇨🇺', PR: '🇵🇷', BR: '🇧🇷' };
+
+/** Lo que corre de una palabra en Meta: campañas, conjuntos y anuncios activos (de `anuncios_meta`). */
+export const enMeta = (c) => {
+    const lista = c.anuncios_meta || [];
+    const activos = lista.filter((a) => a.activo);
+    const unicos = (xs) => [...new Set(xs)];
+    return {
+        campanas: unicos(activos.map((a) => a.campana)),
+        conjuntos: unicos(activos.map((a) => `${a.campana}␟${a.conjunto}`)).map((x) => x.split('␟')[1]),
+        activos: activos.length,
+        anuncios: c.anuncios || lista.length,
+    };
+};
+
+/** El texto de un anuncio sin la copia repetida que a veces trae Meta (cuerpo + variantes iguales). */
+export const sinRepetir = (texto) => {
+    const lineas = (texto || '').trim().split('\n').map((l) => l.trimEnd());
+    const m = Math.floor(lineas.length / 2);
+    const a = lineas.slice(0, m).join('\n').trim();
+    return m && a === lineas.slice(lineas.length - m).join('\n').trim() ? a : lineas.join('\n');
+};

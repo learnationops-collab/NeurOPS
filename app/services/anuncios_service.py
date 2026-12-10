@@ -228,7 +228,7 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     claves = claves_de_cobros(cobros, clave_de_anuncio, cliente_de)
     atribucion = atribucion or {}
     por_clave = defaultdict(lambda: {'ventas': 0, 'cobrado': 0.0, 'new_cash': 0.0, 'personas': set(),
-                                     'por_grupo': defaultdict(Counter)})
+                                     'por_grupo': defaultdict(Counter), 'cobros_venta': []})
     personas_por_grupo = defaultdict(set)
     sin_atribuir, sin_clave = 0, []
     for cobro in cobros:
@@ -243,6 +243,7 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
         if es_venta:
             por_clave[clave]['ventas'] += 1
             por_clave[clave]['new_cash'] += neto
+            por_clave[clave]['cobros_venta'].append((cobro.id, round(neto, 2)))
             por_clave[clave]['personas'].add(cliente_de.get(cobro.id) or f'cobro-{cobro.id}')
         grupo = atribucion.get((cobro.person_uuid, clave))
         if grupo:
@@ -364,7 +365,8 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
     `segmento` (A, B, C, D, sin; coma): las cifras de las fuentes (no la tabla de palabras clave ni el gasto) acotadas a esos
     segmentos, por fecha de alta (`segmentos_marketing_service.acotar_fuentes`).
     `detalle`: cada fila suma `_leads` [(lead_id, persona)], `_agendadas` [persona] (Dirección › Marketing, ADR-W372) y
-    `_agenda_ids` [id de FinancialAgenda] (Marketing › Rendimiento, ADR-W449).
+    `_agenda_ids` [id de FinancialAgenda] (Marketing › Rendimiento, ADR-W449) y `_ventas` [(id del cobro, neto)] (los países de
+    las ventas en Setting › Analizar).
     """
     desde_dt, hasta_dt = _limites(desde, hasta)
     clave_de_anuncio = _clave_de_cada_anuncio()
@@ -439,7 +441,7 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
             'atribuido_por_grupo': movidas,
             'dias': {fecha: valores for fecha, valores in sorted(dias.items())},
             **({'_leads': e['leads'] if e else [], '_agendadas': a['personas'] if a else [],
-                '_agenda_ids': a['ids'] if a else []} if detalle else {}),
+                '_agenda_ids': a['ids'] if a else [], '_ventas': v['cobros_venta'] if v else []} if detalle else {}),
         }))
     filas.sort(key=lambda f: (f['clave'] is None, -f['entrantes'], -f['gasto'], f['nombre']))
 

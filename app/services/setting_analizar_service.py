@@ -99,6 +99,47 @@ def _paises(ids):
     return pais, sorted(Counter(pais.values()).items(), key=lambda kv: -kv[1])
 
 
+_DEL_GRUPO = ('campana', 'conjunto', 'gasto_por_grupo', 'atribuido_por_grupo', 'entrantes', 'calificados', 'descalificados',
+              'en_conversacion', 'agendas', 'ventas', 'clientes_nuevos', 'cobrado', 'new_cash', 'mensajes')
+
+
+def _anuncios_meta(desde, hasta):
+    """{clave: [anuncio de Meta de Setting con su campaña, conjunto, estado, gasto y resultados del período]}, de los que
+    están activos o gastaron; primero los activos y, entre ellos, los que más gastaron."""
+    del_periodo = {k: (g, m) for k, g, m in db.session.query(
+        MetaGastoDiario.meta_ad_id, db.func.sum(MetaGastoDiario.gasto), db.func.sum(MetaGastoDiario.mensajes))
+        .filter(MetaGastoDiario.fecha >= desde, MetaGastoDiario.fecha <= hasta).group_by(MetaGastoDiario.meta_ad_id)}
+    salida = defaultdict(list)
+    for a in MetaAnuncio.query.filter(MetaAnuncio.embudo == 'setting', MetaAnuncio.clave.isnot(None)):
+        gasto, resultados = del_periodo.get(a.meta_ad_id, (0, 0))
+        if a.estado != 'ACTIVE' and not gasto:
+            continue
+        salida[clave_de_reporte(a.clave)].append({
+            'nombre': a.nombre, 'campana': a.campana or 'Sin campaña', 'conjunto': a.conjunto or 'Sin conjunto',
+            'activo': a.estado == 'ACTIVE', 'estado': a.estado, 'gasto': _r(gasto), 'resultados': int(resultados or 0)})
+    for lista in salida.values():
+        lista.sort(key=lambda x: (not x['activo'], -x['gasto']))
+    return salida
+
+
+def _paises_de_ventas(ids):
+    """{id del cobro: país} de las ventas de Setting (el de su persona, su cliente o el teléfono del cobro)."""
+    from app.models import FinancialSale
+    if not ids:
+        return {}
+    return paises_lectura.de_cobros(FinancialSale.query.filter(FinancialSale.id.in_(set(ids))).all())
+
+
+def _ventas_por_pais(ventas, pais_de):
+    """[[país, ventas, new cash]] de una palabra, de la que más cobró a la que menos."""
+    t = defaultdict(lambda: [0, 0.0])
+    for i, neto in ventas:
+        x = t[pais_de.get(i, paises_lectura.SIN)]
+        x[0] += 1
+        x[1] += neto
+    return sorted(([p, n, _r(c)] for p, (n, c) in t.items()), key=lambda x: (-x[2], -x[1]))
+
+
 def _estado_de_agendas(desde, hasta, ids):
     por_id = {str(p['agenda_id']): p for p in conteo_agendas_service.personas(desde, hasta, 'alta')}
     salida = {}
@@ -162,6 +203,8 @@ def vista(desde, hasta):
     todas_agendas = [i for f in tablero['filas'] if f['clave'] for i in f.get('_agenda_ids') or []]
     pais_de, _ = _paises(todas_agendas)
     estado_de = _estado_de_agendas(desde, hasta, todas_agendas)
+    anuncios_meta = _anuncios_meta(desde, hasta)
+    pais_de_venta = _paises_de_ventas([i for f in tablero['filas'] if f['clave'] for i, _neto in f.get('_ventas') or []])
 
     claves, otras = [], Counter()
     for f in tablero['filas']:
@@ -181,6 +224,11 @@ def vista(desde, hasta):
                 'agendas': f['agendas'], 'ventas': f['ventas'], 'new_cash': _r(f['new_cash']), 'gasto': _r(f['gasto']),
                 'respuestas': resp_por_clave[f['clave']].most_common(),
                 'paises': Counter(pais_de.get(i, paises_lectura.SIN) for i in f.get('_agenda_ids') or []).most_common(),
+                'paises_ventas': _ventas_por_pais(f.get('_ventas') or [], pais_de_venta),
+                'cobrado': _r(f.get('cobrado')), 'clientes_nuevos': f.get('clientes_nuevos', 0),
+                # Lo que necesita la pantalla para repartir la palabra por campaña y conjunto (`agruparFilas`).
+                'grupo': {k: f.get(k) for k in _DEL_GRUPO},
+                'anuncios_meta': anuncios_meta.get(f['clave'], []),
                 'copy': copys.get(f['clave'])}
         if f['gasto']:
             claves.append(fila)
@@ -221,4 +269,5 @@ def vista(desde, hasta):
                            'presentes': c['presente'], 'no_show': c['no_show'], 'canceladas': c['cancelada']}
                           for p, c in paises.items()), key=lambda x: -x['agendas']),
         'segmentos': _segmentos(hasta),
+        'nombres_pais': {p: paises_lectura.ETIQUETAS.get(p, p) for c in claves for p, *_ in c['paises'] + c['paises_ventas']},
     }

@@ -9,8 +9,9 @@ import { ErrorDeCarga } from '../esqueletos';
 import { Embudo, Tiles, Verificacion } from './PanelesArriba';
 import TablaClaves from './TablaClaves';
 import { Paises, PorQue, Segmentos } from './PanelesLectura';
-import { CUADRES, Claves, Ficha } from './Cuadres';
-import { metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
+import { CUADRES, Claves } from './Cuadres';
+import { Ficha } from './FichaClave';
+import { enMeta, metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
 import '../../../comercial/components/tableroCloser.css';
 import './analizarSetting.css';
 
@@ -29,6 +30,12 @@ const Ventana = ({ rotulo, titulo, cifra, onCerrar, children }) => {
         </div>,
         document.body,
     );
+};
+
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const rotuloDeFicha = (c) => {
+    const m = enMeta(c);
+    return m.activos ? `${plural(m.campanas.length, 'campaña', 'campañas')} · ${plural(m.conjuntos.length, 'conjunto', 'conjuntos')} · ${m.activos} de ${m.anuncios} anuncios activos` : 'Pausada';
 };
 
 const Esqueleto = () => (
@@ -69,7 +76,7 @@ const AnalizarSetting = ({ rango, version, recargar }) => {
     if (abierto?.tipo === 'ficha') {
         const c = d.claves.find((x) => x.clave === abierto.id);
         ventana = c && (
-            <Ventana rotulo={c.activos ? `${c.activos} de ${c.anuncios} anuncios activos` : 'Pausada'} titulo={c.nombre} onCerrar={() => setAbierto(null)}>
+            <Ventana rotulo={rotuloDeFicha(c)} titulo={c.nombre} onCerrar={() => setAbierto(null)}>
                 <Ficha d={d} clave={abierto.id} ver={ver} cuadre={cuadre} />
             </Ventana>
         );

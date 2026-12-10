@@ -1,0 +1,96 @@
+import { colorRoas, div, metaDeClave, num, pct, pct1, roas, usd, validado, veces, veredictoDeClave } from './cuentas';
+
+/** Una cifra que abre su lista. */
+export const Cel = ({ n, children, onClick }) => (n ? <button type="button" className="sa-cel" onClick={onClick}>{children}</button> : <span className="tc-mut">0</span>);
+export const Marca = ({ v, titulo }) => <span className={`sa-dif sa-${v}`} title={titulo}>!</span>;
+const Roas = ({ x }) => <span className="sa-roas" style={{ '--c': colorRoas(x) }}>{veces(x)}</span>;
+
+const porc = (c, ver) => {
+    const p = pct(c.cualificados, c.entrantes);
+    if (p == null) return '—';
+    const color = p >= 40 ? 'var(--success)' : p >= 30 ? 'var(--info)' : 'var(--error)';
+    return (
+        <span className="sa-pista-pct">
+            <span className="sa-pista" style={{ '--c': color }}><i style={{ width: `${p}%` }} /></span>
+            <Cel n onClick={() => ver('cualificados', { clave: c.clave, titulo: `Cualificados · ${c.nombre}` })}>{p}%</Cel>
+        </span>
+    );
+};
+
+/**
+ * Las columnas de Palabras clave: rótulo, ancho por defecto y qué muestra cada tipo de fila (una palabra, «Otras, sin
+ * gasto», «Sin palabra clave» y el total). `h`: { ver, cuadre, abrir, landings }.
+ */
+export const COLUMNAS = [
+    {
+        key: 'meta', rot: 'Meta', ancho: 92, ayuda: 'Resultados de Meta (clic + vista). «!»: no coincide con los que escribieron la palabra.',
+        fila: (c, { cuadre }) => {
+            const n = metaDeClave(c);
+            if (!n) return '—';
+            const vv = veredictoDeClave(c);
+            return <><Cel n={n} onClick={() => cuadre(`clave:${c.clave}`)}>{num(n)}</Cel>
+                {!validado(vv) && <Marca v={vv} titulo={`Work: ${num(c.conversaciones)} escribieron ${c.nombre}`} />}</>;
+        },
+        sin: (s) => num(s.mensajes), total: (t) => num(t.meta_mensajes),
+    },
+    {
+        key: 'entrantes', rot: 'Entrantes', ancho: 92,
+        fila: (c, { abrir }) => <Cel n={c.entrantes} onClick={abrir('entrantes', c, 'Entrantes')}>{num(c.entrantes)}</Cel>,
+        otras: (o) => num(o.entrantes), sin: () => 0, total: (t) => num(t.entrantes),
+    },
+    {
+        key: 'costo_lead', rot: '$ / lead', ancho: 84, ayuda: 'Gasto ÷ entrantes.',
+        fila: (c) => usd(div(c.gasto, c.entrantes)), total: (t) => usd(div(t.gasto, t.entrantes)),
+    },
+    {
+        key: 'cualificados', rot: 'Cualificados', ancho: 104,
+        fila: (c, { abrir }) => <Cel n={c.cualificados} onClick={abrir('cualificados', c, 'Cualificados')}>{num(c.cualificados)}</Cel>,
+        otras: (o) => num(o.cualificados), sin: () => 0, total: (t) => num(t.cualificados),
+    },
+    {
+        key: 'pct', rot: '% cualif.', ancho: 136,
+        fila: (c, { ver }) => porc(c, ver), otras: (o) => pct1(o.cualificados, o.entrantes), total: (t) => pct1(t.cualificados, t.entrantes),
+    },
+    {
+        key: 'costo_cualif', rot: '$ / cualif.', ancho: 92, ayuda: 'Gasto ÷ cualificados.',
+        fila: (c) => usd(div(c.gasto, c.cualificados)), total: (t) => usd(div(t.gasto, t.cualificados)),
+    },
+    {
+        key: 'agendas', rot: 'Agendas', ancho: 84,
+        fila: (c, { abrir }) => <Cel n={c.agendas} onClick={abrir('agendas', c, 'Agendas')}>{c.agendas}</Cel>,
+        otras: (o) => o.agendas, sin: () => 0, total: (t) => t.agendas,
+    },
+    {
+        key: 'costo_agenda', rot: '$ / agenda', ancho: 96,
+        fila: (c) => usd(div(c.gasto, c.agendas)), total: (t) => usd(div(t.gasto, t.agendas)),
+    },
+    {
+        key: 'ventas', rot: 'Ventas', ancho: 76,
+        fila: (c, { abrir }) => <Cel n={c.ventas} onClick={abrir('ventas', c, 'Ventas')}>{c.ventas}</Cel>,
+        otras: (o) => o.ventas, sin: () => 0, total: (t) => t.ventas,
+    },
+    {
+        key: 'costo_venta', rot: '$ / venta', ancho: 92,
+        fila: (c) => usd(div(c.gasto, c.ventas)), total: (t) => usd(div(t.gasto, t.ventas)),
+    },
+    {
+        key: 'cash', rot: 'Cash collected', ancho: 120, ayuda: 'Lo cobrado de las ventas nuevas del período, neto de comisiones.',
+        fila: (c, { abrir }) => (c.new_cash ? <Cel n onClick={abrir('ventas', c, 'Ventas')}>{usd(c.new_cash)}</Cel> : '—'),
+        otras: (o) => (o.new_cash ? usd(o.new_cash) : '—'), total: (t) => usd(t.new_cash),
+    },
+    {
+        key: 'roas', rot: 'ROAS', ancho: 76, ayuda: 'Cash collected ÷ gasto. Verde desde 3x; amarillo desde 1x (recupera lo gastado).',
+        fila: (c) => (c.gasto ? <Roas x={roas(c.new_cash, c.gasto)} /> : '—'), total: (t) => <Roas x={roas(t.new_cash, t.gasto)} />,
+    },
+    {
+        key: 'gasto', rot: 'Gasto', ancho: 92,
+        fila: (c, { ver, cuadre, landings }) => <>
+            <Cel n={c.gasto} onClick={() => (landings.has(c.clave) ? cuadre('gasto') : ver('gasto', { clave: c.clave, titulo: `Gasto · ${c.nombre}` }))}>
+                {usd(c.gasto)}
+            </Cel>
+            {landings.has(c.clave) && <Marca v="rev" titulo="Incluye campañas que no traen DMs (landings)" />}
+        </>,
+        sin: (s, { cuadre }) => <><Cel n onClick={() => cuadre('gasto')}>{usd(s.gasto)}</Cel><Marca v="mal" titulo="Meta gastó y Work no lo reparte" /></>,
+        total: (t) => usd(t.gasto),
+    },
+];

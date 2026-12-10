@@ -914,3 +914,9 @@
 
 ### 10/12/2026 · El chat suena con la pantalla abierta (ADR-W491)
 - Work toca un tono corto cuando llega al chat algo que le suena a la persona (`suena` de la bandeja de la Academia, ADR-325), con las reglas de Qué suena; ahí mismo se silencia. Además, en la Academia: «@Nombre» escrito a mano etiqueta y deja el Pedido.
+### 10/12/2026 · Palabras clave con $ / lead, cash collected, ROAS y países (ADR-W492)
+- Columnas nuevas: $ / lead, Cash collected y ROAS. Las columnas se mueven y se achican; el botón de la flecha circular vuelve al original.
+- La flecha de cada palabra abre de qué países vienen sus agendas y sus ventas (con el cash).
+- Debajo del nombre: campañas, conjuntos y anuncios activos con íconos; el detalle al pasar el mouse.
+- «Activas» ya no muestra palabras pausadas (BOTELLA aparecía por tener más de 10 entrantes). La pestaña dice «Todas».
+- La ficha se parte en Info (copy sin repetir y armado en Meta) y Rendimiento (cifras por campaña y conjunto).
