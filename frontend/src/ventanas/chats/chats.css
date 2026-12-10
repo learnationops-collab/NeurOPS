@@ -2,7 +2,9 @@
    (--oculto) para no recargar el chat. Con la barra lateral (html.dock-lateral) deja su ancho a la izquierda.
    Tapa toda la ventana (ADR-W377): el fondo cubre la pantalla de abajo y el chat va en su marco, arriba del dock. */
 .chats-panel{position:fixed;z-index:55;inset:0;padding:12px 12px calc(var(--s6, 24px) + 84px + env(safe-area-inset-bottom,0px));
-  background:var(--bg-app, #070a1f);display:flex;align-items:center;justify-content:center}
+  background:var(--ln-page-bg, #070a1f);display:flex;align-items:center;justify-content:center}
+/* El fondo es el del tema (claro u oscuro, y el chat lo sigue: ADR-W495). Sin tema elegido, oscuro como el chat: antes
+   tomaba --bg-app, que en los estilos viejos es celeste claro, y el chat oscuro quedaba en un marco blanco. */
 .chats-panel--oculto{display:none}
 html.dock-lateral .chats-panel{padding-left:112px;padding-bottom:12px}
 html.dock-lateral.dock-lateral--abierta .chats-panel{padding-left:292px}

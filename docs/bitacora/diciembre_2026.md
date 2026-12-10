@@ -927,3 +927,6 @@
 ### 10/12/2026 · Work se instala en el teléfono (ADR-W493)
 - Manifiesto e íconos de app: Work se instala y abre a pantalla completa, con la «L» rosa.
 - Link para el equipo: `/instalar` ([InstalarPage.jsx](../../frontend/src/pages/instalar/InstalarPage.jsx)), con el botón Instalar en Android, los pasos de Safari en iPhone y el link para copiar desde la PC.
+
+### 10/12/2026 · El chat dentro de Work se ve como Work (ADR-W495)
+- El chat de la Academia toma el tema y el modo de Work (claro u oscuro); el fondo del panel sigue al tema y, sin tema, queda oscuro como el chat (antes, un chat oscuro en un marco celeste claro).

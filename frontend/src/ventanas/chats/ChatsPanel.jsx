@@ -34,6 +34,25 @@ function useTareaDesdeElChat(marco) {
     }, [marco]);
 }
 
+// El chat se ve como Work (ADR-W495, Academia ADR-329): Work le dice su modo (claro u oscuro) y su tema cuando el chat
+// avisa que está listo (`chat-listo`) y cada vez que cambian en <html>. Antes el chat iba siempre oscuro, aunque Work
+// estuviera claro (la queja de Elias, 10/12).
+function useTemaAlChat(marco) {
+    useEffect(() => {
+        const html = document.documentElement;
+        const mandar = () => marco.current?.contentWindow?.postMessage(
+            { tipo: 'tema', tema: html.dataset.tema || null, modo: html.dataset.temaModo || null }, ACADEMIA);
+        const listo = (e) => { if (e.origin === ACADEMIA && e.data?.tipo === 'chat-listo') mandar(); };
+        const observador = new MutationObserver(mandar);
+        observador.observe(html, { attributes: true, attributeFilter: ['data-tema', 'data-tema-modo'] });
+        window.addEventListener('message', listo);
+        return () => {
+            observador.disconnect();
+            window.removeEventListener('message', listo);
+        };
+    }, [marco]);
+}
+
 function useEntrada(montado, canal) {
     const [entrada, setEntrada] = useState({ url: null, error: null });
     const pedir = useCallback(() => {
@@ -70,6 +89,7 @@ export default function ChatsPanel() {
     const teclado = useTecladoMovil(abierto);
     const marco = useRef(null);
     useTareaDesdeElChat(marco);
+    useTemaAlChat(marco);
     // Navegar a otra pantalla (no una sección del mismo dock, que cierra DockSecciones) también la cierra.
     const { pathname } = useLocation();
     const ruta = useRef(pathname);
