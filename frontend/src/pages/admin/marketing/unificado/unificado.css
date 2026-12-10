@@ -1,6 +1,8 @@
 /* Marketing unificado (ADR-W449, W456): la cabecera común y su Filtro. El resto es de las pantallas de hoy. */
 .mku{min-height:100vh}
 .mku .mk-wrap{padding-bottom:140px}
+/* Analysis y Change: a todo el ancho (la tabla de palabras y las series necesitan el lugar). */
+.mku--ancha > .mk-shell{max-width:none}
 .mku-pregunta{align-self:flex-end;padding-bottom:6px}
 
 /* El Filtro de la cabecera (ADR-W456), como el de la bandeja de Inbox: secciones a la izquierda, la abierta a la derecha. */

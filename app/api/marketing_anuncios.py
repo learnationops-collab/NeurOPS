@@ -114,6 +114,17 @@ def setting_analizar_lista():
     return jsonify(datos), 200
 
 
+@bp.route('/setting/cambio', methods=['GET'])
+def setting_cambio():
+    """Marketing › Setting › Change (ADR-W502): cada cifra de Setting por día, con el formato de la Variabilidad comercial."""
+    from app.services import setting_cambio_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_cambio_service.series(desde, hasta)), 200
+
+
 @bp.route('/setting/analizar/audiencia', methods=['GET'])
 def setting_analizar_audiencia():
     """Setting › Analizar › Público de Meta (ADR-W494): gasto y resultados por `?corte=edad|pais`, pedidos a Meta en el momento."""

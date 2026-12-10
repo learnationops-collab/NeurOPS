@@ -1,6 +1,6 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronRight, GripVertical, RotateCcw } from 'lucide-react';
-import { Panel, PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
+import { PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
 import { COLUMNAS } from './columnasClaves';
 import { sinDms, sinPalabra } from './cuentas';
 import EnMeta, { FunnelDe } from './EnMeta';
@@ -12,6 +12,26 @@ const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_
 const POR_KEY = Object.fromEntries(COLUMNAS.map((c) => [c.key, c]));
 const PALABRA = { key: 'palabra', ancho: 280, min: 150, fija: true };
 const OTRAS = '__otras';
+// Lo que ocupa el dock abajo (su alto, su margen y un aire): la tabla termina antes y scrollea adentro (Mario, 10/12/2026).
+const RESERVA_DOCK = 124;
+const ALTO_MIN = 360;
+
+/** El alto que le queda a la tabla desde donde empieza hasta arriba del dock; se recalcula al cambiar la ventana. */
+const useAltoLibre = () => {
+    const ref = useRef(null);
+    const [alto, setAlto] = useState(null);
+    useLayoutEffect(() => {
+        const medir = () => {
+            if (!ref.current) return;
+            const arriba = ref.current.getBoundingClientRect().top;
+            setAlto(Math.max(ALTO_MIN, Math.round(window.innerHeight - Math.max(arriba, 0) - RESERVA_DOCK)));
+        };
+        medir();
+        window.addEventListener('resize', medir);
+        return () => window.removeEventListener('resize', medir);
+    }, []);
+    return [ref, alto];
+};
 
 /** La flecha que abre o cierra lo de abajo de una fila. */
 const Flecha = ({ abierta, onClick, que }) => (
@@ -30,6 +50,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const [todas, setTodas] = useState(false);
     const [abiertas, setAbiertas] = useState(() => new Set());
     const [corrida, setCorrida] = useState(false);
+    const [cajaRef, alto] = useAltoLibre();
     const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS]);
     const landings = new Set(sinDms(d).map((c) => c.clave));
     const filas = d.claves.filter((c) => todas || c.activos > 0);
@@ -48,7 +69,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const filasOtras = d.otras.filas || [];
 
     return (
-        <Panel id="p-claves" cab={
+        <section className="sa-claves" id="p-claves">
             <PanelCab titulo="Palabras clave" ayuda="La flecha abre de qué países vienen las agendas y las ventas; el nombre, la ficha. Arrastrá un encabezado para moverlo y su borde para achicarlo.">
                 <div className="sa-cab-der">
                     {col.cambiado && (
@@ -61,8 +82,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                         ops={[['activas', 'Activas'], ['todas', 'Todas']]} />
                 </div>
             </PanelCab>
-        }>
-            <div className={`sa-tw sa-tw--cols${col.arrastrada ? ' sa-tw--moviendo' : ''}${corrida ? ' sa-tw--corrida' : ''}`}
+            <div ref={cajaRef} style={alto ? { maxHeight: alto } : undefined} className={`sa-tw sa-tw--cols${col.arrastrada ? ' sa-tw--moviendo' : ''}${corrida ? ' sa-tw--corrida' : ''}`}
                 onScroll={(e) => { const x = e.currentTarget.scrollLeft > 0; if (x !== corrida) setCorrida(x); }}>
                 <table style={{ width: anchoTotal }}>
                     <colgroup>
@@ -142,7 +162,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                     </tbody>
                 </table>
             </div>
-        </Panel>
+        </section>
     );
 };
 

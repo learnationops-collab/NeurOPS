@@ -140,5 +140,6 @@ export const useColumnas = (llave, columnas) => {
         onDoubleClick: () => setAnchos((a) => { const { [key]: _, ...resto } = a; return resto; }),
     });
 
-    return { visibles, ocultas, ancho, cambiado, arrastrada, restablecer, alternarOculta, mostrarTodas, propsCabecera, propsBorde };
+    return { orden, fijarOrden: setOrden, moverA, visibles, ocultas, ancho, cambiado, arrastrada, restablecer, alternarOculta, mostrarTodas,
+        propsCabecera, propsBorde };
 };

@@ -4220,3 +4220,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el funnel es de la palabra (`_funnels`): sale de sus anuncios de Setting en campañas que dicen «Lead Magnet» o «Direct Sales» en el nombre, aunque estén pausados. Si tiene activos en una de esas, valen esos; si no, el de su anuncio más nuevo. La variante es la última parte corta del nombre («GRAL» → Gral, «US»). El chip va al lado del nombre («Lead magnet · Gral»); al pasar el mouse dice de qué campaña sale. Sin ninguna: «Sin funnel».
 - **Qué se pierde:** una palabra que pase de un funnel a otro muestra el de sus activos; si no tiene activos con funnel en el nombre, el del anuncio más nuevo, que puede ser viejo.
 - **Consecuencias:** las campañas mezcladas (WINNERS) heredan el funnel de la palabra. Depende de que la sincronización haya guardado algún anuncio de la palabra en una campaña con funnel en el nombre.
+
+## ADR-W502 · Setting › Change: la variabilidad de Marketing, y Analysis a todo el ancho
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada
+- **Contexto:** Mario quiere ver cómo se mueven día a día las cifras de Setting (entrantes, cualificados, agendas, ventas…) con el sistema de Variabilidad de Dirección comercial (barras, curva, mapa; comparar, picos y caídas, tendencia), con promedios y siguiendo el Filtro. En Analysis, la tabla pasaba por debajo del dock, el recuadro le quitaba ancho y el selector de columnas no permitía ordenar.
+- **Decisión:**
+  - Nueva vista **Change** en Setting (Dashboard · Analysis · Change · Leads). `setting_cambio_service.series` devuelve el formato de `comercial_variabilidad` y la pantalla reusa `Variabilidad`: gasto, resultados de Meta, entrantes, cualificados, % cualificación, $/lead, $/cualificado, agendas, $/agenda, ventas, cash collected y ROAS (unidad nueva `x`). Cada una con sub-series Todas · Lead magnet · Direct sale (funnel de la palabra, ADR-W501), período anterior y semana anterior, y la capa «Personas» rotulada **Palabras** (las 6 que más trajeron + Otras). Arriba, el total del período; en las tasas, el promedio diario.
+  - Analysis sin recuadro y sin el tope de 1440 px; la tabla mide lo que queda hasta arriba del dock y scrollea adentro, con el encabezado fijo.
+  - El selector de columnas ordena: cada columna se arrastra por su agarre (o flechas arriba y abajo).
+- **Qué se pierde:** las cifras de Change cuentan como la tabla de palabras (agendas por fecha de alta, ventas por día del cobro): no siguen «Contar por». Pedir Change corre el tablero tres veces (período, anterior y semana anterior).
+- **Consecuencias:** el piso de la banda normal del ROAS es 0.5x. Una palabra sin funnel en ninguna campaña solo suma en «Todas».

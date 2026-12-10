@@ -10,6 +10,8 @@ export const VISTAS = [
     { value: 'rendimiento', label: 'Dashboard', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
     // Solo en Setting (ADR-W486, W498): la tabla de palabras clave; lo demás que era de Analizar vive en Dashboard.
     { value: 'analizar', label: 'Analysis', pregunta: 'Qué palabra rinde y cuál cortar' },
+    // Solo en Setting (ADR-W502): cómo se movió cada cifra día por día, con el sistema de Variabilidad de Dirección comercial.
+    { value: 'cambio', label: 'Change', pregunta: 'Cómo se movió cada cifra, día por día' },
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
     // Solo en Workshop (ADR-W471): no mira un período, programa los talleres que leen las landings.
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },
@@ -17,7 +19,7 @@ export const VISTAS = [
 
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
-    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'leads'] },
+    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'cambio', 'leads'] },
     { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },

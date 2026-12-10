@@ -24,6 +24,7 @@ import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
 import AnalizarSetting from '../setting-analizar/AnalizarSetting';
+import CambioSetting from '../setting-cambio/CambioSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import '../../../comercial/comercial.css';
@@ -32,7 +33,9 @@ import '../anuncios/anuncios.css';
 import '../todos/todos.css';
 import './unificado.css';
 
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
+// Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
+const ANCHAS = new Set(['analizar', 'cambio']);
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -96,7 +99,7 @@ const MarketingPage = () => {
     const Contenido = CONTENIDO[vista || seccion.id];
 
     return (
-        <div className="mk-espacio mku">
+        <div className={`mk-espacio mku${ANCHAS.has(vista) ? ' mku--ancha' : ''}`}>
             <Tooltip />
             <div className="dc-shell dc-shell--embebido mk-shell">
                 <div className="mk-wrap">

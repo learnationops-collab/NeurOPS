@@ -76,7 +76,7 @@ const nombreDe = (clave, datos) => {
     return 'Período comparado';
 };
 
-const BarraCapas = ({ capas, alternar, poner, datos, listo }) => {
+const BarraCapas = ({ capas, alternar, poner, datos, listo, rotuloPersonas }) => {
     const hay = listo ? datos.referencias || {} : {};
     const opciones = REFERENCIAS.filter(r => hay[r.key])
         .map(r => ({ key: r.key, label: nombreDe(r.key, datos) }));
@@ -87,7 +87,7 @@ const BarraCapas = ({ capas, alternar, poner, datos, listo }) => {
                 {CAPAS.map(c => (
                     <button key={c.key} type="button" className="tab tab--sm" title={c.tip}
                         aria-pressed={!!capas[c.key]} onClick={() => alternar(c.key)}>
-                        {c.label}
+                        {c.key === 'personas' && rotuloPersonas ? rotuloPersonas : c.label}
                     </button>
                 ))}
             </div>
@@ -99,7 +99,8 @@ const BarraCapas = ({ capas, alternar, poner, datos, listo }) => {
     );
 };
 
-const Variabilidad = ({ datos, rol, irA, fallo = false, onReintentar = null }) => {
+// `rotuloPersonas`: cómo se llama la capa de quién explica cada día donde no son personas (en Marketing › Change, «Palabras»).
+const Variabilidad = ({ datos, rol, irA, fallo = false, onReintentar = null, rotuloPersonas = null }) => {
     const [vista, setVista] = useState('barras');
     const { capas, alternar, poner } = useCapas();
     // Las personas quitadas valen para todos los paneles: quien se saca de uno se saca de todos.
@@ -132,7 +133,7 @@ const Variabilidad = ({ datos, rol, irA, fallo = false, onReintentar = null }) =
                 <span className="t-rotulo">Vista</span>
                 <Segmented chico opciones={VISTAS} valor={vista} onChange={setVista}
                     ariaLabel="Tipo de vista" />
-                <BarraCapas capas={capas} alternar={alternar} poner={poner} datos={datos} listo={listo} />
+                <BarraCapas capas={capas} alternar={alternar} poner={poner} datos={datos} listo={listo} rotuloPersonas={rotuloPersonas} />
                 {listo && (
                     <span className="t-cap mut40" style={{ marginLeft: 'auto' }}>
                         {fmt.fechaLarga(dias[0])} al {fmt.fechaLarga(dias[dias.length - 1])}

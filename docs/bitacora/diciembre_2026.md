@@ -950,3 +950,8 @@
 
 ### 10/12/2026 · El funnel de cada palabra, con Gral o US (ADR-W501)
 - CEREBRO salía sin funnel porque hoy corre solo en WINNERS. Ahora el funnel se toma de las campañas con funnel en el nombre donde corrió la palabra (aunque estén pausadas) y va al lado del nombre: «Lead magnet · Gral», «Lead magnet · US», «Direct sale».
+
+### 10/12/2026 · Setting › Change y Analysis a todo el ancho (ADR-W502)
+- Nueva vista Change: cada cifra de Setting día por día (gasto, resultados de Meta, entrantes, cualificados, % cualificación, costos, agendas, ventas, cash y ROAS) en barras, curva o mapa, con comparar, picos y caídas, tendencia y palabras. Se abre por funnel y sigue al Filtro.
+- Analysis: la tabla sin recuadro, a todo el ancho, termina antes del dock y scrollea adentro con el encabezado fijo.
+- El botón de columnas también las ordena: se arrastran por el agarre.

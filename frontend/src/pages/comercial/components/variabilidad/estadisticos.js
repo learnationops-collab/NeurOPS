@@ -43,7 +43,8 @@ export function banda(vals, pasados, { tipo, unidad }) {
     const activos = vals.slice(0, pasados).filter(v => v > 0);
     const media = promedio(activos);
     const desvio = Math.sqrt(promedio(activos.map(v => (v - media) ** 2)));
-    const piso = tipo === 'tasa' ? 5 : unidad === '' ? 1 : 0;
+    // El ROAS (unidad 'x', Marketing › Change) se mueve de a décimas: su piso es media x, no 5 puntos.
+    const piso = unidad === 'x' ? 0.5 : tipo === 'tasa' ? 5 : unidad === '' ? 1 : 0;
     const ancho = Math.max(K_BANDA * desvio, piso);
     return {
         n: activos.length,
