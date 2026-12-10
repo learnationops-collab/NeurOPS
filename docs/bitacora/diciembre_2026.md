@@ -853,3 +853,6 @@
 
 ### 09/12/2026 · Dari: rol Workshop en vez de Dirección de marketing (datos)
 - En producción, la cuenta de Dari González cambia el rol adicional `director_marketing` por `workshop` (ADR-W473): en Marketing ve solo Workshop › New Workshop. Sus otros roles (triage, fulfillment, hiring_closers) quedan igual.
+
+### 10/12/2026 · El acceso a la Academia con «4 meses» ya no se rechaza al registrar la venta
+- Si el closer elegía acceso hasta dentro de 4 meses de calendario (p. ej. 09/12 → 09/04, 121 días), Work lo rechazaba porque el tope era 120 días: la venta se guardaba sin acceso y había que darlo a mano. Pasó con una venta del 09/12. Ahora el tope es el mayor entre 120 días y 4 meses de calendario.

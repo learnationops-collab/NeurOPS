@@ -203,7 +203,8 @@ def venta_que_extiende(client, slug, hasta):
         return venta
     reciente = actual is not None and not actual.is_deposit and actual.sale is not None \
         and (hoy - actual.sale.sold_at.date()).days <= DEMORA_DIAS
-    if reciente and hasta <= hoy + timedelta(days=DURACION_DIAS):
+    # El formulario del closer ofrece «4 meses» de calendario (121-123 días): no se rechaza por esa diferencia.
+    if reciente and hasta <= max(hoy + timedelta(days=DURACION_DIAS), _add_months(hoy, 4)):
         return None
     raise ValueError('Sin una venta nueva no se alarga el acceso. Para darle días sin pago, usá una '
                      'prórroga (seña o cortesía, con motivo).')
