@@ -319,6 +319,17 @@ def mi_foto():
     return jsonify({'foto': servicio.foto_de(current_user)}), 200
 
 
+@bp.route('/auth/fotos', methods=['GET'])
+@login_required
+def fotos_de_cuentas():
+    """Las fotos de esas cuentas para los avatares (ADR-W477): ?ids=1,2,3 → {fotos: {id: data URL}}. Solo las que
+    tienen; el resto sigue con sus iniciales."""
+    from app.agendas_v2 import servicio
+    ids = [int(x) for x in (request.args.get('ids') or '').split(',') if x.strip().isdigit()][:300]
+    usuarios = User.query.filter(User.id.in_(ids)).all() if ids else []
+    return jsonify({'fotos': {str(k): v for k, v in servicio.fotos_de(usuarios).items()}}), 200
+
+
 @bp.route('/auth/me/eventos', methods=['GET'])
 @login_required
 def mis_eventos():

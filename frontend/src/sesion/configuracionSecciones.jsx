@@ -62,7 +62,7 @@ export function IdentidadConfiguracion({ user, onElegir }) {
     return (
         <aside className="cu-yo">
             <button type="button" className="cu-yo-foto" onClick={() => onElegir('datos')} aria-label="Tu cuenta" title="Tu cuenta">
-                <AvatarIniciales nombre={nombre} size={64} />
+                <AvatarIniciales nombre={nombre} userId={user?.id} size={64} />
             </button>
             <p className="cu-yo-hola">{saludo()},</p>
             <h2 className="cu-yo-nombre">{nombre}</h2>

@@ -859,3 +859,7 @@
 
 ### 10/12/2026 · Dari da accesos a la Academia desde la ficha (ADR-W476)
 - Triage ve Fulfillment y puede corregir el mail, dar prórroga y reenviar la suscripción a la Academia; quitar el acceso sigue siendo de quien cobra ([ficha_lead_service.py](../../app/services/ficha_lead_service.py), [escritura.py](../../app/api/ficha/escritura.py), [AccesoAcademia.jsx](../../frontend/src/components/ficha/tabs/AccesoAcademia.jsx)).
+
+### 10/12/2026 · Portal al lado de Herramientas y fotos en los avatares (ADR-W477)
+- El Portal vuelve: botón fijo al lado de Herramientas en todos los docks. Herramientas vuelve a mostrar Portal, Cerrar sesión, avisos y reportes (se escondían hasta buscar desde W462) ([catalogoHerramientas.js](../../frontend/src/ventanas/catalogoHerramientas.js), [DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
+- El avatar (dock, tarjeta de sesión, Configuración, Simular) muestra la foto que cada uno cargó; sin foto, las iniciales ([AvatarIniciales.jsx](../../frontend/src/sesion/AvatarIniciales.jsx), [fotos.js](../../frontend/src/sesion/fotos.js), `GET /auth/fotos`).

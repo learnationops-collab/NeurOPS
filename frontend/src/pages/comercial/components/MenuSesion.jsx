@@ -40,7 +40,7 @@ const MenuSesion = ({ nombre, rol, grupos }) => {
     return (
         <button type="button" className="dock-sesion" aria-label={etiqueta} title={etiqueta}
             onClick={() => configuracion?.onClick?.()}>
-            <AvatarIniciales nombre={usuario?.name || nombre} size={40} />
+            <AvatarIniciales nombre={usuario?.name || nombre} userId={usuario?.id} size={40} />
             {falta && <span className="dock-sesion-aviso" aria-hidden="true">{falta}</span>}
         </button>
     );

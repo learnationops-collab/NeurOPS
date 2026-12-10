@@ -3,6 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import api from '../../../../services/api';
+import { useAuth } from '../../../../contexts/AuthContext';
+import { ponerFoto } from '../../../../sesion/fotos';
 import { Icono } from '../../ui/base';
 import { Button, FieldError, IconButton } from '../../../../components/standard';
 
@@ -28,6 +30,7 @@ export function achicarFoto(file) {
 }
 
 export default function FotoCuenta({ nombre }) {
+    const { user } = useAuth();
     const [foto, setFoto] = useState(null); // null: cargando
     const [ocupado, setOcupado] = useState(false);
     const [error, setError] = useState(null);
@@ -36,7 +39,7 @@ export default function FotoCuenta({ nombre }) {
 
     const guardar = async (valor) => {
         setOcupado(true); setError(null);
-        try { const r = await api.put('/auth/me/foto', { foto: valor }); setFoto(r.data?.foto || ''); }
+        try { const r = await api.put('/auth/me/foto', { foto: valor }); setFoto(r.data?.foto || ''); ponerFoto(user?.id, r.data?.foto || ''); }
         catch (e) { setError(e?.response?.data?.message || 'No se pudo guardar la foto.'); }
         finally { setOcupado(false); }
     };

@@ -73,7 +73,7 @@ export const TarjetaFlotante = ({ avatar, usuario, herr, configuracion, avisos, 
             <div className="dock-lado-quien">
                 <button type="button" className="dock-sesion dock-sesion--grande" onClick={configuracion?.onClick}
                     aria-label="Configuración" title="Configuración">
-                    <AvatarIniciales nombre={usuario?.name || usuario?.username} size={50} />
+                    <AvatarIniciales nombre={usuario?.name || usuario?.username} userId={usuario?.id} size={50} />
                 </button>
                 <NombreSesion usuario={usuario} />
             </div>

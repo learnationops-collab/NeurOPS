@@ -15,7 +15,7 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, MessagesSquare, Plus, Receipt, Wrench } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, LayoutGrid, MessagesSquare, Plus, Receipt, Wrench } from 'lucide-react';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
 import { useGuias } from '../../../guias/GuiasContext';
@@ -262,12 +262,24 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // Plegada, la barra lateral muestra hasta 3 fijadas; el resto, en Herramientas.
     const plegada = lateral && !modo.desplegada;
     // Dock 2.0 (09/12/2026, igual en la Academia y Leadership): Herramientas abre la izquierda y lo fijado va después.
-    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones} onElegir={correr} sep={lateral ? null : 'antes'}
+    // El Portal (las áreas: Marketing, Ventas, Cortex…) va siempre al lado de Herramientas (ADR-W477): no se fija, ya está.
+    const portal = acciones.find(o => o.id === 'portal') || null;
+    const fijadas = <DockFijadas usuario={fijables.usuario || usuario} opciones={opciones.filter(o => o.id !== 'portal')} onElegir={correr} sep={lateral ? null : 'antes'}
         tope={plegada ? 3 : null} onMas={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />;
     const herr = (
-        <BotonHerramientas usuario={usuario} onEditar={todasLasSecciones.length > 1 && usuario ? () => nav.editar(true) : null}
-            cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
-            principal grupos={agrupar([...(sinNuevo ? [reportar] : [nuevo]), ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta], area)} />
+        <>
+            <BotonHerramientas usuario={usuario} onEditar={todasLasSecciones.length > 1 && usuario ? () => nav.editar(true) : null}
+                cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
+                principal grupos={agrupar([...(sinNuevo ? [reportar] : [nuevo]), ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta], area)} />
+            {portal && (
+                <button type="button" className="dock-fijada dock-portal" onClick={() => correr('portal')}
+                    aria-label={portal.titulo ? `Portal, ${portal.titulo}` : 'Portal'}
+                    data-dock-tip="Portal|Tus áreas: Marketing, Ventas, Cortex y más">
+                    <LayoutGrid size={19} aria-hidden="true" />
+                    {portal.cuenta != null && <span className="dock-sesion-aviso" aria-hidden="true">{portal.cuenta}</span>}
+                </button>
+            )}
+        </>
     );
     const centro = (
         <nav className={clases.filter(Boolean).join(' ')} aria-label={ariaLabel}>

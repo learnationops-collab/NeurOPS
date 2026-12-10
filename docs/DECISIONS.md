@@ -4050,3 +4050,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** permiso nuevo `academia` (dirección, closer y triage). Lo usan la lectura de Fulfillment, que la pestaña se vea, corregir el mail, la prórroga y reenviar la suscripción a la Academia. Quitar el acceso sigue en `cobrar`.
 - **Qué se pierde:** cualquier usuario de triage, no solo Dari, puede dar prórrogas y ve las ventas del alumno en Fulfillment (la gestión de cada venta sigue en `puede_gestionar`). Un alumno sin venta registrada sigue necesitando al closer: el acceso sale de la venta (ADR del 22/10), y triage no registra ventas.
 - **Consecuencias:** sin migración. Se borró el test que listaba los permisos de la ficha de solo lectura y la fila de `/academia/mail` del contrato de roles.
+
+## ADR-W477 · El avatar vuelve a mostrar la foto y el Portal va siempre al lado de Herramientas
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** Sesión (`sesion/AvatarIniciales.jsx`, `sesion/fotos.js`, `GET /auth/fotos`), dock (`DockSecciones`, `catalogoHerramientas.agrupar`, `sesion/fijadas.js`). Ajusta W453 y W462.
+- **Contexto:** simulando a Dari en Marketing (rol Workshop), Mario no encontraba el Portal en el dock ni en Herramientas, y los avatares mostraban iniciales aunque cada uno cargó su foto. Causa del Portal: las opciones de la cuenta llevan `seccion: 'cuenta'` y, desde W462, `agrupar` tomaba cualquier `seccion` como «de otra sección» y las escondía hasta buscar (también Cerrar sesión, avisos y reportes, en todas las cuentas).
+- **Decisión:** `agrupar` solo trata como sección las de `AREAS`. El Portal es un botón fijo al lado de Herramientas en todos los docks (no se fija ni se desfija). El avatar muestra la foto de la cuenta (la de Team/Agendamiento, o la de otra cuenta de la misma persona) y, sin foto, las iniciales; las fotos se piden en tanda a `GET /auth/fotos?ids=`.
+- **Qué se pierde:** nada; quien tenía el Portal fijado lo ve una sola vez, al lado de Herramientas.
+- **Consecuencias:** sin migración.

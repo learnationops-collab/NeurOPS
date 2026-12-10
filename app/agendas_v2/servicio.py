@@ -217,6 +217,32 @@ def foto_de(user):
     return (p or {}).get('foto') or perfil_de(user.id).get('foto') or ''
 
 
+def fotos_de(usuarios):
+    """{id: foto} de varias cuentas, para los avatares (ADR-W477): la de su persona de Team o la de su perfil, y si
+    no tiene, la de otra cuenta de la misma persona (`persona_id`: Dari en Workshop usa la de su cuenta de triage)."""
+    from app.models import User
+
+    if not usuarios:
+        return {}
+    personas = colecciones()['personas']
+    por_email = {(p.get('email') or '').strip().lower(): p.get('foto') for p in personas if p.get('email') and p.get('foto')}
+    grupos = {u.persona_id for u in usuarios if u.persona_id}
+    hermanas = User.query.filter(User.persona_id.in_(grupos)).all() if grupos else []
+    todas = {u.id: u for u in [*usuarios, *hermanas]}
+    perfiles = {f.user_id: normal_perfil(f.datos).get('foto') for f in SchedPerfil.query.filter(SchedPerfil.user_id.in_(list(todas))).all()}
+    propia = {i: por_email.get((u.email or '').strip().lower()) or perfiles.get(i) or '' for i, u in todas.items()}
+    de_persona = {}
+    for i, u in todas.items():
+        if u.persona_id and propia[i] and u.persona_id not in de_persona:
+            de_persona[u.persona_id] = propia[i]
+    salida = {}
+    for u in usuarios:
+        f = propia.get(u.id) or (de_persona.get(u.persona_id) if u.persona_id else '')
+        if f:
+            salida[u.id] = f
+    return salida
+
+
 def guardar_foto(user, foto):
     """Guarda la foto (data URL JPG/PNG/WEBP chica, o '' para sacarla) en su persona de Team y en su perfil."""
     f = foto_ok(foto) if foto else ''

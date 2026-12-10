@@ -6,8 +6,8 @@ import { avisarCambio, registrarParte } from './dockServidor';
 
 const clave = (userId) => `dock-fijadas:${userId}`;
 
-// Lo que no se fija: salir de la sesión y volver a la propia.
-const NO_FIJABLES = new Set(['salir', 'volver']);
+// Lo que no se fija: salir de la sesión, volver a la propia y el Portal, que ya va siempre al lado de Herramientas (ADR-W477).
+const NO_FIJABLES = new Set(['salir', 'volver', 'portal']);
 // Una que abre una lista (`panel`: Nuevo, Mis links) también: fijada, abre su lista desde el dock.
 export const esFijable = (op) => !!op && !NO_FIJABLES.has(op.id) && (!!op.panel || typeof op.onClick === 'function');
 

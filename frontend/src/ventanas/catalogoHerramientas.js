@@ -58,9 +58,12 @@ export const AREAS = { marketing: 'Marketing', operaciones: 'Operaciones' };
  */
 export function agrupar(opciones, area = null) {
     const fichas = opciones.map(conFicha);
-    const comunes = fichas.filter(o => !o.seccion);
-    const propias = fichas.filter(o => o.seccion && o.seccion === area);
-    const ajenas = fichas.filter(o => o.seccion && o.seccion !== area)
+    // Solo una sección de AREAS es «de otra sección»: el `seccion` que pone MenuSesion ('cuenta', 'acciones') no lo es,
+    // y sin esto Portal, Cerrar sesión y los avisos quedaban escondidos hasta buscar (ADR-W477).
+    const areaDe = (o) => (AREAS[o.seccion] ? o.seccion : null);
+    const comunes = fichas.filter(o => !areaDe(o));
+    const propias = fichas.filter(o => areaDe(o) && areaDe(o) === area);
+    const ajenas = fichas.filter(o => areaDe(o) && areaDe(o) !== area)
         .map(o => ({ ...o, desc: `De ${AREAS[o.seccion] || o.seccion} · ${o.desc}` }));
     return [
         { titulo: `De ${AREAS[area] || area}`, opciones: propias, propia: true },
