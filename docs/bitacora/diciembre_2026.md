@@ -850,3 +850,6 @@
 
 ### 09/12/2026 · Landings: «no hay entrenamientos» con un taller programado (institute-site)
 - Si una consulta a la API fallaba, `crear-evento` y las landings de clase volvían al CSV viejo y mostraban el vacío. Ahora reintentan, conservan el último taller válido y guardan la última respuesta; el CSV de respaldo suma los talleres de diciembre (institute-site e4bf346, subido por FTP).
+
+### 09/12/2026 · Dari: rol Workshop en vez de Dirección de marketing (datos)
+- En producción, la cuenta de Dari González cambia el rol adicional `director_marketing` por `workshop` (ADR-W473): en Marketing ve solo Workshop › New Workshop. Sus otros roles (triage, fulfillment, hiring_closers) quedan igual.
