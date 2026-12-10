@@ -5,9 +5,11 @@
 import { useEffect } from 'react';
 import api from '../../services/api';
 import { publicarSinLeer } from './chats';
+import { sonarSiHayNuevo } from './sonidoChat';
 
 const CONECTADO_MS = 60000;
 const BANDEJA_MS = 30000;
+const BANDEJA_VISIBLE_MS = 15000; // a la vista, más seguido: el tono no llega tarde
 const SILENCIOSO = { skipBugReport: true };
 
 const totalDe = (data) => data.senal ?? ((data.canales || []).reduce((s, c) => s + (c.sin_leer || 0), 0)
@@ -16,13 +18,16 @@ const totalDe = (data) => data.senal ?? ((data.canales || []).reduce((s, c) => s
 export default function usePresencia(user) {
     useEffect(() => {
         if (!user) return undefined;
-        const bandeja = () => api.get('/chat/bandeja', SILENCIOSO).then(({ data }) => publicarSinLeer(totalDe(data))).catch(() => {});
+        const bandeja = () => api.get('/chat/bandeja', SILENCIOSO).then(({ data }) => { publicarSinLeer(totalDe(data)); sonarSiHayNuevo(data.suena); }).catch(() => {});
         const marcar = () => { if (!document.hidden) api.get('/chat/conectados', SILENCIOSO).catch(() => {}); };
         const alVolver = () => { if (!document.hidden) { marcar(); bandeja(); } };
         marcar();
         bandeja();
         const idConectado = setInterval(marcar, CONECTADO_MS);
-        const idBandeja = setInterval(bandeja, BANDEJA_MS);
+        let ultima = 0;
+        const idBandeja = setInterval(() => {
+            if (!document.hidden || Date.now() - ultima >= BANDEJA_MS - 1000) { ultima = Date.now(); bandeja(); }
+        }, BANDEJA_VISIBLE_MS);
         document.addEventListener('visibilitychange', alVolver);
         return () => {
             clearInterval(idConectado);

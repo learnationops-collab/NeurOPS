@@ -4136,3 +4136,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** Rendimiento tarda unos 0,2 s más por período (con caché de 5 minutos). Con un segmento elegido no hay señal: los conteos ya no son los de Meta.
 - **Consecuencias:** sin migración. Lo validado y lo robusto no se marcan, para no llenar la tabla de sellos. Si la verificación falla, la pantalla sigue sin la señal (queda en el log). Últimos 30 días: mensajes entrantes a revisar (2.765 contra 3.105) y la mayoría de las palabras grandes no coinciden; el gasto por palabra es robusto en todas.
 
+
+## ADR-W490 · Dock del teléfono: solo íconos y las secciones de todos los días
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** dock (`DockSecciones` `dock--iconos` y `soloPc`, `comercial.css`) y espacio del setter (`SetterEspacioPage`). Mockup: `docs/mockups/setter-telefono/`. Pedido de Mario.
+- **Contexto:** en un teléfono el dock del setter llevaba ocho secciones con su nombre (desde el 07/12 todos los docks muestran todos los nombres): entraban dos y media y el resto, Chats incluido, se alcanzaba deslizando de costado sin señal de que seguía.
+- **Decisión:** bajo 640 px el dock muestra solo íconos (sin nombre ni número; la cuenta va como globo en la esquina), en todos los espacios. Una sección con `soloPc` no va en el dock del teléfono, salvo si está abierta. En el setter son Embudos, Dashboard, Revisar y Compartidos: en el teléfono quedan Mis agendas, Conversaciones, Reporte y Chats.
+- **Qué se pierde:** en el teléfono el nombre de cada sección se deduce del ícono, y las secciones `soloPc` solo se abren desde un link.
+- **Consecuencias:** solo frontend. La pantalla ancha no cambia. Otro espacio que quiera sacar secciones del teléfono marca las suyas con `soloPc`.
+
+## ADR-W491 · El chat suena con la pantalla abierta
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** chats (`ventanas/chats/usePresencia.js`, `sonidoChat.js`). Pedido de Paula en Ventas («me podés poner sonidos en los mensajes de aquí») y de Mario («y la forma también de que se silencien»). Del lado de la Academia, su ADR-325.
+- **Contexto:** dentro de Work el chat es la Academia embebida; los avisos del dispositivo (push) no se pueden activar desde ahí, así que en Work no sonaba nada.
+- **Decisión:** la bandeja que Work pide cada 30 s (cada 15 s con la pestaña a la vista) trae `suena`, el último mensaje que le suena a la persona según «Qué suena» de la Academia. Si sube, Work toca un tono corto. Silenciar: en Qué suena (la campana del chat), «Sonido con la pantalla abierta», o canal por canal.
+- **Qué se pierde:** el tono llega con hasta 15 s de demora y no suena hasta el primer toque en la página (regla del navegador).
+- **Consecuencias:** solo frontend en Work; el backend pasa la bandeja tal cual. El chat embebido no suena por su cuenta: suena Work.

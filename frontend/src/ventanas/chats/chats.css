@@ -13,8 +13,12 @@ html.dock-lateral .chats-reentrar{bottom:22px}
   color:var(--text-muted);background:var(--bg-surface);border:1px solid var(--border-subtle, rgba(255,255,255,.08));opacity:.55;cursor:pointer}
 .chats-reentrar:hover{opacity:1;color:var(--text-main)}
 .chats-panel .ui-panel{width:min(720px,90%)}
+/* Teléfono: el dock es una sola barra de 72px a 24px del borde; el chat termina 8px arriba (antes el dock le tapaba
+   la caja de escribir). «Volver a entrar» no va: caía sobre el botón de enviar, y la entrada vencida ya se renueva sola. */
 @media (max-width:640px){
-  .chats-panel{padding:0 0 calc(72px + env(safe-area-inset-bottom,0px))}
+  .chats-panel{padding:env(safe-area-inset-top,0px) 0 calc(var(--s6, 24px) + 80px + env(safe-area-inset-bottom,0px))}
   .chats-marco{border-radius:0;border:0;box-shadow:none}
-  .chats-reentrar{right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px) + 10px)}
+  .chats-reentrar{display:none}
+  html.chats-teclado .chats-panel{padding:0}
+  html.chats-teclado .dock{display:none}
 }

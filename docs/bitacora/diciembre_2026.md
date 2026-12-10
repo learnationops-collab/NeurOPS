@@ -907,3 +907,10 @@
 - La verificación por palabra (Analizar, Rendimiento, Learnito) usa los mismos resultados en vez de solo los clics ([verificacion_meta.py](../../app/services/verificacion_meta.py), `cuentas.js`).
 - Cada palabra muestra en qué campaña corre, en la tabla de Palabras clave y en el cuadre.
 - «Por qué no califican»: las barras se llevan el ancho del panel (no se cortan los nombres ni el % se mete en «Quién descalificó»), que queda en una columna angosta al lado. La columna del % de las barras se ensancha en todos los tableros.
+
+### 10/12/2026 · Chats y el dock en el teléfono (ADR-W490)
+- Chats en el teléfono: el chat termina arriba del dock (antes el dock le tapaba la caja de escribir); con el teclado abierto ocupa lo visible y el dock se esconde ([useTecladoMovil.js](../../frontend/src/ventanas/chats/useTecladoMovil.js)); sin «Volver a entrar», que caía sobre el botón de enviar.
+- El dock del teléfono lleva solo íconos, en todos los espacios. El del setter deja en la PC Embudos, Dashboard, Revisar y Compartidos: en el teléfono quedan Mis agendas, Conversaciones, Reporte y Chats (ADR-W490, mockup en `docs/mockups/setter-telefono/`).
+
+### 10/12/2026 · El chat suena con la pantalla abierta (ADR-W491)
+- Work toca un tono corto cuando llega al chat algo que le suena a la persona (`suena` de la bandeja de la Academia, ADR-325), con las reglas de Qué suena; ahí mismo se silencia. Además, en la Academia: «@Nombre» escrito a mano etiqueta y deja el Pedido.

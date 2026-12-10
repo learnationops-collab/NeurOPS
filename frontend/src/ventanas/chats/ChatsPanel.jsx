@@ -8,6 +8,7 @@ import api from '../../services/api';
 import { Button, EmptyState, SkeletonPanel } from '../../components/standard';
 import { abrirVentana } from '../ventanasStore';
 import { cerrarChats, useChats } from './chats';
+import useTecladoMovil from './useTecladoMovil';
 import './chats.css';
 
 const ACADEMIA = 'https://academy.thelearnation.com';
@@ -66,6 +67,7 @@ export default function ChatsPanel() {
     const { abierto, montado, canal } = useChats();
     const { url, error, pedir } = useEntrada(montado, canal);
     useReentrarSolo(pedir);
+    const teclado = useTecladoMovil(abierto);
     const marco = useRef(null);
     useTareaDesdeElChat(marco);
     // Navegar a otra pantalla (no una sección del mismo dock, que cierra DockSecciones) también la cierra.
@@ -78,7 +80,8 @@ export default function ChatsPanel() {
 
     if (!montado) return null;
     return (
-        <section className={`chats-panel${abierto ? '' : ' chats-panel--oculto'}`} aria-label="Chats" aria-hidden={!abierto}>
+        <section className={`chats-panel${abierto ? '' : ' chats-panel--oculto'}`} aria-label="Chats" aria-hidden={!abierto}
+            style={teclado ? { top: teclado.top, height: teclado.height, bottom: 'auto' } : undefined}>
             {error ? (
                 <EmptyState icon={<MessagesSquare size={28} />} title="No se pudo abrir el chat"
                     action={<Button icon={<RotateCw size={14} />} onClick={pedir}>Volver a entrar</Button>}>

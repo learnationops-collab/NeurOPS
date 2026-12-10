@@ -66,7 +66,8 @@ const InboxEmbebido = lazy(() => import('../inbox/InboxEmbebido'));
 /**
  * Las secciones del dock, en orden: el número de cada una (01, 02...) es el que muestra el
  * encabezado. `sub` es la frase apagada que sigue al saludo ("Hola, Elias. Así cerraste el día."):
- * dice para qué está la sección, y a ancho de teléfono se esconde.
+ * dice para qué está la sección, y a ancho de teléfono se esconde. `soloPc` (ADR-W490): no va en el dock del
+ * teléfono, que lleva solo lo de todos los días (Mis agendas, Conversaciones, Reporte y Chats).
  */
 const SECCIONES = [
     // La primera es el aterrizaje del rol y adonde cae una sección que no existe.
@@ -74,18 +75,18 @@ const SECCIONES = [
     // Las conversaciones de Instagram, sin salir a /inbox (Social Selling, 17/11/2026: un solo lugar de trabajo).
     { id: 'conversaciones', label: 'Conversaciones', Icono: MessagesSquare, sub: 'Los que te escribieron, por espera.' },
     // Lo que se manda en cada etapa del setting, editable (ADR-W197).
-    { id: 'guia', label: 'Embudos', Icono: BookOpen, sub: 'Lo que se manda en cada fase y sus seguimientos.' },
+    { id: 'guia', label: 'Embudos', Icono: BookOpen, soloPc: true, sub: 'Lo que se manda en cada fase y sus seguimientos.' },
     // El reporte único (pages/reporte/): trae sus propias pestañas Hoy / Historial.
     { id: 'reporte', label: 'Reporte', Icono: ClipboardList, sub: 'Así cerraste el día.' },
     // El Analizar del dashboard comercial, el mismo tablero de setters que ve la dirección, con sus
     // pestañas Dashboard · Comparativas · Variabilidad (las dibuja el dashboard, no el encabezado).
-    { id: 'datos', label: 'Dashboard', Icono: BarChart3, sub: 'Así vienen tus números.' },
+    { id: 'datos', label: 'Dashboard', Icono: BarChart3, soloPc: true, sub: 'Así vienen tus números.' },
     // Una pestaña por tabla, y la tabla la elige la pestaña (`tablaFija`): su Ventas no es una de las
     // tablas de setters de la dirección, así que la `t` de la URL sola no la podía abrir.
-    { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, sub: 'Tus agendas, tus ventas y tus leads.',
+    { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, soloPc: true, sub: 'Tus agendas, tus ventas y tus leads.',
         tabs: REVISAR_DEL_SETTER.map(({ key, label }) => ({ key, label })) },
     // Los leads en los que alguien lo nombró con «@» en el chat (ADR-W047): contesta sin tocar la agenda.
-    { id: 'compartidos', label: 'Compartidos', Icono: Share2, sub: 'Leads donde te nombraron.' },
+    { id: 'compartidos', label: 'Compartidos', Icono: Share2, soloPc: true, sub: 'Leads donde te nombraron.' },
 ];
 
 /** "01", "02"...: el número de la sección en el dock, como lo escribe el encabezado. */

@@ -9,6 +9,7 @@
 |---|---|
 | La entrada (`GET /api/chat/entrada?canal=`): pide a la Academia una URL firmada de 60 s y un solo uso; simulando no | `app/api/chat.py` → `LearnationService.chat('entrada')` → Academia `POST /api/v1/chat/entrada` |
 | La sección: el chat de la Academia (`/chat/embed`) entre el borde y el dock; se monta la primera vez y queda montada | `frontend/src/ventanas/chats/ChatsPanel.jsx` (en `HostVentanas`), `chats.css` |
+| En el teléfono: termina arriba del dock; con el teclado abierto ocupa lo visible y el dock se esconde | `ventanas/chats/useTecladoMovil.js` (visualViewport, clase `chats-teclado` en `html`), `chats.css` |
 | Abierta, canal y lo no leído | `ventanas/chats/chats.js` (`abrirChats`, `cerrarChats`, `useChats`, `useSinLeerChat`) |
 | Chats en el dock de todos los espacios | `pages/comercial/components/DockSecciones.jsx` la suma sola, con su número; elegirla abre el panel, elegir otra lo cierra |
 | Conectado en Work y el número | `ventanas/chats/usePresencia.js` (una vez por minuto: `conectados` y `bandeja`, cuyo `senal` es el número) |

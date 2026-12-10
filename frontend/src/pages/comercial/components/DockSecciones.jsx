@@ -114,7 +114,8 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // El dock guardado en la cuenta pisa al del navegador (ADR-W164).
     useEffect(() => { hidratarDock(usuario); }, [usuario]);
     const nav = useNavegacionDock(usuario, ariaLabel, todasLasSecciones);
-    const secciones = nav.visibles;
+    // En el teléfono (ADR-W490): sin las secciones `soloPc` (se manejan desde la PC; la abierta queda) y solo íconos.
+    const secciones = angosto ? nav.visibles.filter(s => !s.soloPc || s.id === activa) : nav.visibles;
     const herramientas = useOpcionesDeHerramientas();
     // El indicador se mide del DOM porque su ancho es el del botón activo, y eso depende del texto
     // de cada sección y de si el label está visible (bajo 1120px se esconde el de los inactivos).
@@ -259,7 +260,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // Con seis cosas o más en el dock (el mazo del closer, o la dirección con su switch y su sesión)
     // el aire de las cuatro secciones del dashboard no entra en una laptop: `dock--denso` las junta.
     const cosas = secciones.length + (antes ? 1 : 0) + (despues ? 1 : 0);
-    const clases = ['dock', !angosto && 'dock--centro', cosas >= 6 && 'dock--denso', siempreNombres && 'dock--nombres',
+    const clases = ['dock', !angosto && 'dock--centro', cosas >= 6 && 'dock--denso', siempreNombres && !angosto && 'dock--nombres', angosto && 'dock--iconos',
         compacto && claseSinLugar, desborda && 'dock--desborda', nav.editando && 'dock--editando', 'caja'];
     // Plegada, la barra lateral muestra hasta 3 fijadas; el resto, en Herramientas.
     const plegada = lateral && !modo.desplegada;

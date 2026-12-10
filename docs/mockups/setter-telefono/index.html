@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espacio del setter en teléfono</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+<style>
+body{margin:0;background:#1b1e2e;font-family:Montserrat,Arial,sans-serif;color:#fff;padding:32px 24px}
+h1{margin:0 0 4px;font-size:28px} .sub{margin:0 0 28px;color:rgba(255,255,255,.6);font-size:14px}
+.fila{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.tel{margin:0;width:390px} figcaption{font-weight:800;margin-bottom:10px}
+.marco{border-radius:44px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.5);outline:8px solid #000}
+.nota{font-size:13px;line-height:1.5;color:rgba(255,255,255,.75);margin:18px 4px 0}
+button{cursor:pointer}
+.av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:12px;font-weight:800}
+.card{border-radius:24px;background:rgba(6,9,36,.72);border:1px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.22);padding:16px;display:flex;flex-direction:column;gap:16px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:0;border-radius:14px;background:#FF3FA4;color:#020617;font:800 14px Montserrat,sans-serif}
+.di{position:relative;flex-shrink:0;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;border-radius:17px;color:rgba(255,255,255,.6);font-size:15px;font-weight:600;white-space:nowrap;background:none;border:0;font-family:inherit}
+.dl{margin-top:9px}
+.dn{position:absolute;top:9px;left:20px;font-size:9px;font-weight:900;letter-spacing:.18em}
+.inp{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);font-size:15px}
+.k{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.lbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.55)}
+.meta span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6)}
+.msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px}
+.txt{margin:2px 0 0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.85)}
+.vid{border-radius:28px;background:rgba(6,9,36,.62);border:1px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.22)}
+.who small{font-weight:600;color:rgba(255,255,255,.45);margin-left:6px}
+.who{font-size:13px;font-weight:800}
+</style></head><body>
+<h1>Espacio del setter en un teléfono</h1><p class="sub">390 × 844 · /setter/deck · nombres y números de ejemplo</p>
+<div class="fila"><figure class="tel"><figcaption>Mis agendas · arriba</figcaption><div class="marco"><div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#020617 0%,#0A0E3D 50%,#05082D 100%)">
+<div aria-hidden="true" style="position:absolute;left:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:#1323C6;filter:blur(90px);opacity:.35"></div>
+<div aria-hidden="true" style="position:absolute;left:150px;top:420px;width:240px;height:240px;border-radius:50%;background:#FF3FA4;filter:blur(90px);opacity:.22"></div>
+
+<div style="position:relative;padding:24px 16px 0;display:flex;flex-direction:column;gap:16px">
+<header style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+<span style="padding:6px 9px;border-radius:9px;font-size:11px;font-weight:900;letter-spacing:.16em;color:#020617;background:#FF3FA4">01</span>
+<h1 style="margin:0;flex:1;font-size:22px;font-weight:900;letter-spacing:-.025em;line-height:1.1">Hola, Mario.</h1>
+<div style="display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3)">
+<button aria-label="Mis links de agendamiento" style="display:grid;place-items:center;width:38px;height:30px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.7)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8"/></svg></button>
+<button aria-label="Turnos" style="display:grid;place-items:center;width:38px;height:30px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.7)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button>
+</div>
+</header>
+
+<section class="vid" aria-label="Tu avance" style="padding:16px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<span class="k">Te quedan</span>
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+<b style="font-size:38px;font-weight:900;letter-spacing:-.035em;line-height:1;color:#FF3FA4">7</b>
+<span style="font-size:14px;font-weight:600;color:rgba(255,255,255,.6)">sin palabra clave en diciembre</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="flex:1;height:10px;border-radius:999px;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.06);overflow:hidden"><i style="display:block;width:77%;height:100%;border-radius:999px;background:linear-gradient(90deg,#1323C6,#FF3FA4)"></i></div>
+<span style="font-size:13px;font-weight:700;color:rgba(255,255,255,.6);white-space:nowrap"><b style="color:#fff">23</b> de 30 del mes</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="k">Hoy</span><span style="display:flex;align-items:baseline;gap:6px;font-size:24px;font-weight:900;color:#2FBF8F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="align-self:center"><path d="M5 12l5 5L20 7"/></svg>3<small style="font-size:12px;font-weight:700;color:rgba(255,255,255,.6)">asignadas</small></span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="k">Racha</span><span style="display:flex;align-items:baseline;gap:6px;font-size:24px;font-weight:900;color:#D9A441"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="align-self:center"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 3"/></svg>4<small style="font-size:12px;font-weight:700;color:rgba(255,255,255,.6)">días</small></span></div>
+</div>
+</section>
+
+<nav aria-label="Meses" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:20px;font-weight:900;letter-spacing:-.02em">Diciembre <span style="color:#FF3FA4">· 8</span></h2>
+<div style="width:100%;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)">
+<button style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:999px;background:#FF3FA4;color:#020617;font:700 13px Montserrat,sans-serif">Dic <b>8</b></button>
+<button style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.6);font:700 13px Montserrat,sans-serif">Nov <b>2</b></button>
+<button style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.6);font:700 13px Montserrat,sans-serif">Oct <span style="color:#2FBF8F">✓</span></button>
+<button style="display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:999px;background:none;color:rgba(255,255,255,.6);font:700 13px Montserrat,sans-serif">Sep <span style="color:#2FBF8F">✓</span></button>
+</div>
+</nav>
+
+<div role="tablist" aria-label="Tus agendas" style="display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)">
+<button role="tab" aria-selected="true" style="flex:1;height:40px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;font:800 14px Montserrat,sans-serif">Pendientes <b style="color:#FF3FA4">· 8</b></button>
+<button role="tab" aria-selected="false" style="flex:1;height:40px;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.6);font:700 14px Montserrat,sans-serif">Completadas · 23</button>
+</div>
+
+<div style="display:flex;gap:6px">
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid #FF3FA4;background:rgba(255,63,164,.16);color:#fff;font:700 12.5px Montserrat,sans-serif">Todo <b>8</b></button>
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:rgba(255,255,255,.7);font:700 12.5px Montserrat,sans-serif">Agendas <b>7</b></button>
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:rgba(255,255,255,.7);font:700 12.5px Montserrat,sans-serif">Ventas <b>1</b></button>
+</div>
+
+<div class="vid" style="height:120px;border-radius:24px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgba(111,123,255,.2);color:#6F7BFF;font-weight:900;font-size:14px">LG</span>
+<div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:16px">Lucía Gómez</b><span style="font-size:12.5px;color:rgba(255,255,255,.6)">Hoy · 22:00 · Andi</span></div>
+</div>
+</div>
+
+<nav aria-label="Secciones del espacio del setter" style="position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:24px;display:flex;align-items:center;gap:4px;padding:7px;border-radius:24px;background:rgba(2,6,23,.92);border:1px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(0,0,0,.5)"><button aria-label="Mis agendas" aria-current="page" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:rgba(255,255,255,.12);color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button><button aria-label="Conversaciones" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button aria-label="Reporte" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg></button><button aria-label="Chats" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg><span style="position:absolute;top:6px;right:8px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#FF3FA4;color:#020617;font-size:9.5px;font-weight:900">3</span></button><span style="width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 4px"></span><button aria-label="Tu sesión" style="display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:17px;background:none"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1323C6;color:#fff;font:800 13px Montserrat,sans-serif">M</span></button></nav>
+</div>
+</div><p class="nota">En el teléfono el dock lleva solo íconos y cuatro secciones: Mis agendas, Conversaciones, Reporte y Chats. Embudos, Dashboard, Revisar y Compartidos quedan para la PC.</p></figure><figure class="tel"><figcaption>Mis agendas · una agenda</figcaption><div class="marco"><div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#020617 0%,#0A0E3D 50%,#05082D 100%)">
+<div aria-hidden="true" style="position:absolute;left:170px;top:120px;width:240px;height:240px;border-radius:50%;background:#FF3FA4;filter:blur(90px);opacity:.2"></div>
+
+<div style="position:relative;padding:20px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:6px">
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid #FF3FA4;background:rgba(255,63,164,.16);color:#fff;font:700 12.5px Montserrat,sans-serif">Todo <b>8</b></button>
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:rgba(255,255,255,.7);font:700 12.5px Montserrat,sans-serif">Agendas <b>7</b></button>
+<button style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:none;color:rgba(255,255,255,.7);font:700 12.5px Montserrat,sans-serif">Ventas <b>1</b></button>
+</div>
+
+<article class="card" aria-label="Agenda de Lucía Gómez">
+<div style="display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;row-gap:8px">
+<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgba(111,123,255,.2);color:#6F7BFF;font-weight:900;font-size:14px">LG</span>
+<div style="display:flex;flex-direction:column;gap:5px">
+<h3 style="margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em">Lucía Gómez</h3>
+<div class="meta"><span>Hoy · 22:00</span><span>Andi</span><span>Instagram</span></div>
+</div>
+<span style="grid-column:2;justify-self:start;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#6F7BFF;background:rgba(111,123,255,.14);border:1px solid rgba(111,123,255,.35)">Agendada</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700"><span class="lbl">Instagram</span><a href="#" style="color:#FF3FA4;text-decoration:none">@lucia.gomez.md</a></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label class="lbl" for="kw1">Palabra clave · sugerida por la agenda</label>
+<div class="inp"><span style="padding:3px 9px;border-radius:8px;background:rgba(255,63,164,.18);color:#FF3FA4;font-size:13px;font-weight:800">MIR</span><span id="kw1" style="color:rgba(255,255,255,.75);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Reel · Cómo estudiar el MIR</span></div>
+<button class="cta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Asignar</button>
+</div>
+</article>
+
+<article class="card" aria-label="Agenda de Tomás Ruiz">
+<div style="display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;row-gap:8px">
+<span style="display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:rgba(47,191,143,.18);color:#2FBF8F;font-weight:900;font-size:14px">TR</span>
+<div style="display:flex;flex-direction:column;gap:5px">
+<h3 style="margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em">Tomás Ruiz</h3>
+<div class="meta"><span>Mañana · 10:30</span><span>Dari</span><span>WhatsApp</span></div>
+</div>
+<span style="grid-column:2;justify-self:start;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;color:#D9A441;background:rgba(217,164,65,.14);border:1px solid rgba(217,164,65,.35)">Lead perdido</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label class="lbl" for="ig2">Instagram</label>
+<div class="inp"><span style="color:rgba(255,255,255,.4)">@</span><span id="ig2" style="color:rgba(255,255,255,.4);font-size:14px">usuario de Instagram</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label class="lbl" for="kw2">Palabra clave del anuncio</label>
+<div class="inp"><span id="kw2" style="color:rgba(255,255,255,.4);font-size:14px">Buscar anuncio o palabra…</span></div>
+<button class="cta" disabled style="opacity:.4">Asignar</button>
+</div>
+</article>
+</div>
+
+<nav aria-label="Secciones del espacio del setter" style="position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:24px;display:flex;align-items:center;gap:4px;padding:7px;border-radius:24px;background:rgba(2,6,23,.92);border:1px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(0,0,0,.5)"><button aria-label="Mis agendas" aria-current="page" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:rgba(255,255,255,.12);color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button><button aria-label="Conversaciones" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button aria-label="Reporte" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg></button><button aria-label="Chats" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg><span style="position:absolute;top:6px;right:8px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#FF3FA4;color:#020617;font-size:9.5px;font-weight:900">3</span></button><span style="width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 4px"></span><button aria-label="Tu sesión" style="display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:17px;background:none"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1323C6;color:#fff;font:800 13px Montserrat,sans-serif">M</span></button></nav>
+</div>
+</div><p class="nota">Bajo 600 px la tarjeta va en una columna; bajo 440 px Asignar ocupa todo el ancho. La ayuda de teclas se esconde.</p></figure><figure class="tel"><figcaption>Chats abierto</figcaption><div class="marco"><div style="width:390px;height:844px;position:relative;overflow:hidden;font-family:Montserrat,'Helvetica Neue',Arial,sans-serif;color:#fff;background:#070a1f">
+
+<section aria-label="Chat del equipo" style="position:absolute;left:0;right:0;top:0;bottom:104px;display:flex;flex-direction:column;background:#0b1030">
+<header style="display:flex;align-items:center;gap:10px;height:56px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.08)">
+<button aria-label="Volver a los canales" style="display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:rgba(255,255,255,.7)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div style="display:flex;flex-direction:column"><b style="font-size:15px"># Agendas de venta</b><span style="font-size:11.5px;color:rgba(255,255,255,.5)">Ventas · 9 personas</span></div>
+</header>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:16px">
+<div class="msg"><span class="av" style="background:rgba(111,123,255,.25);color:#6F7BFF">A</span><div><div class="who">Andi<small>21:40</small></div><p class="txt">Lucía Gómez confirmó para hoy a las 22. ¿Quién la agendó?</p></div></div>
+<div class="msg"><span class="av" style="background:#1323C6">M</span><div><div class="who">Mario<small>21:42</small></div><p class="txt">Yo, entró por el reel del MIR. Ya le puse la palabra clave.</p></div></div>
+<div class="msg"><span class="av" style="background:rgba(47,191,143,.22);color:#2FBF8F">D</span><div><div class="who">Dari<small>21:43</small></div><p class="txt">Genial, la tomo después de la de las 21.</p></div></div>
+</div>
+<div style="padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.08)">
+<div style="display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 14px;border-radius:22px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15)">
+<label for="redactar" style="flex:1;font-size:15px;color:rgba(255,255,255,.45)">Escribí un mensaje…</label>
+<input id="redactar" type="text" aria-label="Mensaje" style="position:absolute;opacity:0;width:1px;height:1px">
+<button aria-label="Enviar" style="display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#FF3FA4;color:#020617"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+</div>
+</section>
+
+<nav aria-label="Secciones del espacio del setter" style="position:absolute;left:0;right:0;margin-inline:auto;width:max-content;bottom:24px;display:flex;align-items:center;gap:4px;padding:7px;border-radius:24px;background:rgba(2,6,23,.92);border:1px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.22);box-shadow:0 20px 40px rgba(0,0,0,.5)"><button aria-label="Mis agendas" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></button><button aria-label="Conversaciones" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button aria-label="Reporte" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:none;color:rgba(255,255,255,.55)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h4"/></svg></button><button aria-label="Chats" aria-current="page" style="position:relative;display:grid;place-items:center;width:58px;height:56px;border:0;border-radius:17px;background:rgba(255,255,255,.12);color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></button><span style="width:1px;height:28px;background:rgba(255,255,255,.15);margin:0 4px"></span><button aria-label="Tu sesión" style="display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:17px;background:none"><span style="display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1323C6;color:#fff;font:800 13px Montserrat,sans-serif">M</span></button></nav>
+</div>
+</div><p class="nota">Chats queda a la vista, con su número de sin leer. El chat termina 8 px arriba del dock y con el teclado abierto el dock se esconde.</p></figure></div>
+</body></html>
