@@ -978,3 +978,6 @@
 ### 10/12/2026 · Setting › Dashboard con aura, ROAS, ROI y ticket; dock que se esconde (ADR-W507)
 - Tres tiles con aura de color: Conversaciones (con cualificados y setters adentro), Costo por cualificado (por agenda y por venta) y Cash collected, más ancho, con ROAS, ROI (descontando 10% closing y 8% setting) y ticket promedio.
 - El dock tiene un botón a la derecha para esconderlo y otro abajo a la derecha para traerlo; lo que scrollea se desvanece antes de llegar al dock.
+
+### 10/12/2026 · Tiles de Setting más limpios (ADR-W508)
+- Conversaciones: cualificados y % cualificados. Costo por cualificado: por agenda y por venta. Cash collected: ROAS, ROI (en veces) y Ticket. Una fila cada uno y sin «Validado».

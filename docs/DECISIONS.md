@@ -4280,3 +4280,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Dock (en todas las pantallas con dock): un velo detrás de las islas desvanece lo que scrollea antes de llegar al dock. Un botón a la derecha lo esconde; queda un botón chico abajo a la derecha para traerlo. Se recuerda en el navegador (`ventanas/dockOculto.js`).
 - **Qué se pierde:** el tile de % cualificados y el de costo por venta por separado; el gasto y el costo por entrante como fichas (el gasto sigue en el sello y en el cuadre). El aura ya no respeta el «sin humo» del tema en estos tiles.
 - **Consecuencias:** las tasas de comisión quedan en un solo lugar del backend; si cambian, el ROI cambia solo.
+
+## ADR-W508 · Setting › Dashboard: una fila por tile, sin sellos y ROI en veces
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (corrige ADR-W507)
+- **Contexto:** a Mario los tiles de W507 le quedaron cargados: En Work y Sin flujo no le sirven, los sellos «Validado» se ven feos y las fichas ocupaban dos filas.
+- **Decisión:** Conversaciones lleva solo Cualificados y % cualificados; Costo por cualificado, por agenda y por venta; Cash collected, ROAS, ROI y Ticket. Una fila de fichas por tile y sin sellos. El ROI va en veces como el ROAS (1.9x: lo que queda después de comisiones y gasto, sobre el gasto) y los rótulos van cortos («ROI», «Ticket»); el detalle, al pasar el mouse.
+- **Qué se pierde:** En Work, Sin flujo y el % de los setters en el tile (el de setters queda al pasar el mouse por % cualificados; la comparación entera, en «¿Coincide con Meta?»).
