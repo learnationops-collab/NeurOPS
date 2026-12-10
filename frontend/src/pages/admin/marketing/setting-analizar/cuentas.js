@@ -41,7 +41,10 @@ export const sinPalabra = (d) => d.meta.campanas.filter((c) => !c.clave);
 /** Las campañas que gastan con una palabra y casi no traen DMs (landings): suben el costo de esa palabra. */
 export const sinDms = (d) => d.meta.campanas.filter((c) => c.clave && c.gasto >= 5 && c.mensajes <= c.gasto / 15);
 
-/** Una palabra clave coincide con Meta si las conversaciones que escribieron la palabra se parecen a las que Meta cuenta
- *  por clic (o, sin el reparto, al total de Meta). */
-export const metaDeClave = (c) => (c.meta_clic != null ? c.meta_clic : c.meta_mensajes);
+/** Las campañas donde corre una palabra clave, de la que más gasta a la que menos. */
+export const campanasDe = (d, clave) => d.meta.campanas.filter((c) => c.clave === clave).sort((a, b) => b.gasto - a.gasto)
+    .map((c) => c.campana).filter((x, i, a) => a.indexOf(x) === i);
+/** Una palabra clave coincide con Meta si las conversaciones que escribieron la palabra se parecen a los resultados que Meta
+ *  le da a sus anuncios (clic + vista): lo que define el costo por resultado. */
+export const metaDeClave = (c) => c.meta_mensajes;
 export const veredictoDeClave = (c) => (metaDeClave(c) ? veredicto(c.conversaciones, metaDeClave(c), 2) : 'gris');

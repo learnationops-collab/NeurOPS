@@ -5,7 +5,7 @@ import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { v } from '../../../comercial/components/PiezasAnalizar';
 import { mensajeDeError, sincronizarMeta } from '../anuncios/marketingApi';
 import { Barras } from './PanelesLectura';
-import { SELLO, dia, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredicto, veredictoDeClave } from './cuentas';
+import { SELLO, campanasDe, dia, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredicto, veredictoDeClave } from './cuentas';
 
 /**
  * Lo que abre un sello o un renglón de «¿Coincide con Meta?» (ADR-W486): los dos lados de la comparación, renglón por
@@ -136,28 +136,26 @@ const Cualificacion = ({ d, ver }) => {
 
 const Claves = ({ d, ver, clave }) => {
     const filas = d.claves.filter((c) => (clave ? c.clave === clave : metaDeClave(c)));
-    const conReparto = d.meta.clic != null;
     return (
         <>
-            <Receta fuentes={['Meta Ads · por clic y por vista', 'Work · flujos por palabra']}>
-                Meta reparte por el anuncio que la persona tocó o vio. Work, por la palabra que escribió. Se compara lo que Meta cuenta
-                {conReparto ? ' por clic' : ''} con las conversaciones nuevas que escribieron esa palabra.
-            </Receta>
             <div className="sa-tw">
                 <table>
-                    <thead><tr><th>Palabra</th><th>Meta · clic</th><th>Meta · vista</th><th>Meta · total</th><th>Work · escribieron</th><th>Diferencia</th><th /><th style={{ textAlign: 'left' }}>Por qué</th></tr></thead>
+                    <thead><tr><th>Palabra</th><th>Meta · resultados</th><th>Work · escribieron</th><th>Diferencia</th><th />
+                        <th>Meta · costo por resultado</th><th>Work · costo por resultado</th></tr></thead>
                     <tbody>
                         {filas.map((c) => {
                             const x = veredictoDeClave(c);
-                            const dif = metaDeClave(c) - c.conversaciones;
+                            const dif = c.conversaciones - metaDeClave(c);
+                            const cm = div(c.meta_gasto, metaDeClave(c));
+                            const cw = div(c.gasto, c.conversaciones);
+                            const dc = cm != null && cw != null ? cw - cm : null;
                             return (
                                 <tr key={c.clave}>
-                                    <td><b>{c.nombre}</b></td><td>{num(c.meta_clic)}</td><td>{num(c.meta_vista)}</td><td>{num(c.meta_mensajes)}</td>
+                                    <td><b>{c.nombre}</b>{campanasDe(d, c.clave).map((n) => <small key={n} className="sa-camp">{n}</small>)}</td><td>{num(metaDeClave(c))}</td>
                                     <td><Boton onClick={() => ver('conversaciones', { clave: c.clave, valor: 'anuncio', titulo: `Escribieron ${c.nombre}` })}>{num(c.conversaciones)}</Boton></td>
-                                    <td>{dif > 0 ? `−${dif}` : `+${-dif}`}</td><td><Sellito v={x} /></td>
-                                    <td className="sa-porque">{x === 'robusto' ? 'Igual a Meta.' : x === 'ok' ? 'Validado: menos de 5% de diferencia.' : !c.conversaciones ? `Nadie escribió ${c.nombre}: revisar que el anuncio pida esa palabra.`
-                                        : dif > 0 ? `${dif} tocaron el anuncio y escribieron otra cosa: el botón de ManyChat, una foto u otro texto.`
-                                            : `${-dif} escribieron ${c.nombre} sin que Meta se lo atribuya al anuncio (lo vieron antes, o desde una historia).`}</td>
+                                    <td>{dif > 0 ? `+${dif}` : dif < 0 ? `−${-dif}` : '0'}</td><td><Sellito v={x} /></td>
+                                    <td>{usd(cm)}</td>
+                                    <td>{usd(cw)}{dc != null && Math.abs(dc) >= 0.005 && <small className="sa-dc">{dc > 0 ? '+' : '−'}{usd(Math.abs(dc))}</small>}</td>
                                 </tr>
                             );
                         })}
@@ -295,7 +293,7 @@ export const Ficha = ({ d, clave, ver, cuadre }) => {
                 <button type="button" className={`sa-vf-fila sa-${x}`} onClick={() => cuadre(`clave:${clave}`)}>
                     <i>{SELLO[x][0]}</i>
                     <span className="sa-vf-que"><b>Conversaciones contra Meta</b>
-                        <small>Meta {num(metaDeClave(c))}{c.meta_clic != null ? ' por clic' : ''} · Work {num(c.conversaciones)} escribieron {c.nombre}</small></span>
+                        <small>Meta {num(metaDeClave(c))} resultados · Work {num(c.conversaciones)} escribieron {c.nombre}</small></span>
                     <span className="sa-vf-par">{SELLO[x][1]}</span>
                 </button>
             </div>

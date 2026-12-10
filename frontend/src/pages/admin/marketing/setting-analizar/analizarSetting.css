@@ -37,6 +37,9 @@
 .dc-shell .sa-tw tr.sa-pausa td { opacity: .6; }
 .dc-shell .sa-tw tr.sa-suma td { font-weight: 800; border-top: 2px solid var(--border-main); }
 .dc-shell .sa-tw td.sa-porque { text-align: left; white-space: normal; min-width: 240px; color: var(--text-muted); }
+.dc-shell .sa-tw .sa-camp { display: block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 11px; font-weight: 500; color: var(--brand-secondary); }
+.dc-shell .sa-tw .sa-dc { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); }
 .dc-shell .sa-cel { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted
     color-mix(in srgb, var(--text-on-surface) 35%, transparent); text-underline-offset: 3px; }
 .dc-shell .sa-cel:hover { color: var(--brand-secondary); }

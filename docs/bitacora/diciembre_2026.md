@@ -901,3 +901,8 @@
 ### 10/12/2026 · Las cifras de Marketing avisan cuando no cuadran con Meta (ADR-W487, W489)
 - Setting › Analizar verifica en cuatro niveles: robusto (igual a Meta), validado (menos de 5%), revisar (hasta 15%) y no coincide; «Mensajes entrantes» encabeza «¿Coincide con Meta?» y el gasto por palabra se compara con el de Meta.
 - La misma regla pasa al backend ([verificacion_meta.py](../../app/services/verificacion_meta.py)): Rendimiento marca cada palabra que no cuadra («Revisar con Meta», «No coincide con Meta»), Dirección › Marketing también, y Learnito lo dice al lado de la cifra y al cierre de la respuesta.
+
+### 10/12/2026 · Palabras clave: resultados de Meta contra Work, costo por resultado y campaña
+- «¿Coincide con Meta? › Por palabra clave» compara los resultados de Meta (clic + vista) con los que escribieron la palabra en Work, y muestra el costo por resultado de cada lado con su diferencia. Sin párrafo ni columna «Por qué».
+- La verificación por palabra (Analizar, Rendimiento, Learnito) usa los mismos resultados en vez de solo los clics ([verificacion_meta.py](../../app/services/verificacion_meta.py), `cuentas.js`).
+- Cada palabra muestra en qué campaña corre, en la tabla de Palabras clave y en el cuadre.

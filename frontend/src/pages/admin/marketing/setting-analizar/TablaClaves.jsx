@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Panel, PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
-import { div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredictoDeClave } from './cuentas';
+import { campanasDe, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredictoDeClave } from './cuentas';
 
 const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_mensajes'];
 
@@ -13,6 +13,9 @@ const Marca = ({ v, titulo }) => <span className={`sa-dif sa-${v}`} title={titul
  * su lista; el nombre, la ficha con el copy. «!» marca lo que no coincide con Meta. Las palabras sin gasto van juntas en
  * «Otras» y los anuncios sin palabra clave en su propia fila: suman a Meta y no a Work.
  */
+const Campanas = ({ lista }) => (lista.length
+    ? <small className="sa-camp" title={lista.join('\n')}>{lista[0]}{lista.length > 1 ? ` +${lista.length - 1}` : ''}</small> : null);
+
 const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const [todas, setTodas] = useState(false);
     const landings = new Set(sinDms(d).map((c) => c.clave));
@@ -43,7 +46,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const abrir = (que, c, rot) => () => ver(que, { clave: c.clave, titulo: `${rot} · ${c.nombre}` });
     return (
         <Panel id="p-claves" cab={
-            <PanelCab titulo="Palabras clave" ayuda="Cada cifra abre su lista; el nombre abre la ficha con el copy. «!» marca lo que no coincide con Meta. Meta: por clic cuando Meta lo reparte; si no, el total.">
+            <PanelCab titulo="Palabras clave" ayuda="Cada cifra abre su lista; el nombre abre la ficha con el copy. «!» marca lo que no coincide con Meta. Meta: sus resultados (clic + vista).">
                 <Tabs valor={todas ? 'todas' : 'activas'} onChange={(x) => setTodas(x === 'todas')} aria="Qué palabras"
                     ops={[['activas', 'Activas'], ['todas', 'Todas, también pausadas']]} />
             </PanelCab>
@@ -60,6 +63,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                                 <td>
                                     <button type="button" className="sa-kw" onClick={() => ficha(c.clave)}>
                                         <b>{c.nombre}</b><small>{c.activos ? `${c.activos} de ${c.anuncios} activos` : 'Pausada'}</small>
+                                        <Campanas lista={campanasDe(d, c.clave)} />
                                     </button>
                                 </td>
                                 <td>{metaPor(c)}</td>

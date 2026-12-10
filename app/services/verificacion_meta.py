@@ -5,7 +5,7 @@ revisar; más, no coincide; sin uno de los lados, sin dato. La pantalla de Anali
 regla: si cambia acá, cambia allá.
 
 Cada palabra clave de Setting se verifica en dos cosas:
-  · mensajes: las conversaciones que escribieron la palabra contra las que Meta cuenta por clic (sin ese reparto, todas);
+  · mensajes: las conversaciones que escribieron la palabra contra los resultados de Meta (clic + vista);
   · gasto: el que Work reparte a la palabra contra el de Meta.
 De esas dos sale su veredicto (el peor). Una palabra que no queda validada tiene costos y tasas que no se leen como
 ciertos: Rendimiento la marca y Learnito lo dice al lado del número.
@@ -58,7 +58,7 @@ def _calcular(desde, hasta, gasto_work):
     for clave, m in meta['claves'].items():
         if not (m.get('gasto') or m.get('mensajes')):
             continue
-        meta_mensajes = m.get('clic') if meta['clic'] is not None else m.get('mensajes')
+        meta_mensajes = m.get('mensajes')
         mensajes = _comparacion(work['por_clave'].get(clave, 0), meta_mensajes, MARGEN)
         gasto = _comparacion(gasto_work.get(clave), m.get('gasto'))
         claves[clave] = {'mensajes': mensajes, 'gasto': gasto, 'veredicto': peor([mensajes['veredicto'], gasto['veredicto']])}
