@@ -876,3 +876,6 @@
 
 ### 10/12/2026 · Cuotas de dos alumnas asignadas al cobrador (datos)
 - Cinco pagos de cuotas que no tenían cobrador asignado pasan al cobrador de entonces; la venta conserva su closer. Los dos del 05/12 quedan a confirmar con Marlon.
+
+### 10/12/2026 · Cobra Marlon; Andrés cobra lo suyo (ADR-W482)
+- La deuda en cuotas, también la que era de Jean Carlo, pasa a Marlon: dashboard, cola de cobro y closer de los deudores en la Academia. Andrés cobra la de sus agendas ([cobrador.py](../../app/services/cobrador.py), [closer_dashboard_service.py](../../app/services/closer_dashboard_service.py), [closer_followup_service.py](../../app/services/closer_followup_service.py), [academy_payment_status.py](../../app/services/academy_payment_status.py)).

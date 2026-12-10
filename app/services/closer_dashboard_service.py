@@ -136,7 +136,7 @@ class CloserDashboardService:
         from app.services import deuda_service
         from app.services.baja_service import ids_de_baja
         from app.services.closer_followup_service import PROGRAM_CODE_NAMES
-        from app.services.cobrador import cobrador
+        from app.services.cobrador import cobrador, ids_que_cobran_lo_suyo
 
         hoy = date.today()
         empty = {'total': 0.0, 'vencido': 0.0, 'por_vencer': 0.0, 'sin_plan': 0.0,
@@ -201,12 +201,15 @@ class CloserDashboardService:
         rows, totals = [], dict(empty)
         # Con cobrador (`cobrador.py`), la deuda en cuotas es suya y de nadie más. La seña no: es una venta que el
         # closer todavía tiene que cerrar, y la ve quien la tomó (o, si no se sabe, el dueño de la agenda) (ADR-W435).
-        quien_cobra = cobrador()
+        # Los de `COBRAN_LO_SUYO` (Andrés) cobran lo de sus agendas.
+        quien_cobra, propios = cobrador(), ids_que_cobran_lo_suyo()
         for client_id, deuda in deuda_por_cliente.items():
             if client_id in solo_sena:
                 dueño_de_la_deuda = vendedor.get(client_id) or dueño.get(client_id)
+            elif quien_cobra and dueño.get(client_id) not in propios:
+                dueño_de_la_deuda = quien_cobra.id
             else:
-                dueño_de_la_deuda = quien_cobra.id if quien_cobra else dueño.get(client_id)
+                dueño_de_la_deuda = dueño.get(client_id)
             if closer_id and dueño_de_la_deuda != closer_id:
                 continue
             # El Filtro completo de Analizar: solo las deudas de los leads filtrados (ADR-W190).

@@ -5,7 +5,7 @@ from app import db
 from app.models import Appointment, FinancialSale, User
 from app.services import baja_service, deuda_service
 from app.services.lead_cobro_service import resolver_etapa
-from app.services.cobrador import cobrador
+from app.services.cobrador import cobrador, ids_que_cobran_lo_suyo
 from sqlalchemy import or_, and_, func
 
 logger = logging.getLogger(__name__)
@@ -269,11 +269,17 @@ class CloserFollowUpService:
             # closer activo — reportado por Jean Carlo como "veo seguimientos de leads que le
             # pertenecen a otros closers".
             propias = Appointment.closer_id == closer_id
-            # Los cobros (`cerrada`) los hace el cobrador (`cobrador.py`): los de todos, y nadie más.
-            quien_cobra = cobrador()
-            if quien_cobra:
+            # Los cobros (`cerrada`) los hace el cobrador (`cobrador.py`): los de todos, salvo los de las agendas de
+            # quienes cobran lo suyo (Andrés), que son solo de ellos.
+            quien_cobra, cobran_lo_suyo = cobrador(), ids_que_cobran_lo_suyo()
+            if quien_cobra and closer_id not in cobran_lo_suyo:
                 es_cobro = func.coalesce(Appointment.seguimiento_tipo, '') == 'cerrada'
-                propias = or_(propias, es_cobro) if quien_cobra.id == closer_id else and_(propias, ~es_cobro)
+                if quien_cobra.id == closer_id:
+                    cobros = and_(es_cobro, or_(Appointment.closer_id.is_(None),
+                                                ~Appointment.closer_id.in_(cobran_lo_suyo))) if cobran_lo_suyo else es_cobro
+                    propias = or_(propias, cobros)
+                else:
+                    propias = and_(propias, ~es_cobro)
             q = q.filter(propias)
         return q
 
@@ -754,9 +760,9 @@ class CloserFollowUpService:
 
         if not closer_id:
             return []
-        # Con cobrador (`cobrador.py`), toda la cola es suya.
-        quien_cobra = cobrador()
-        if quien_cobra and quien_cobra.id != closer_id:
+        # Con cobrador (`cobrador.py`), la cola es suya, salvo lo de las agendas de quienes cobran lo suyo (Andrés).
+        quien_cobra, propios = cobrador(), ids_que_cobran_lo_suyo()
+        if quien_cobra and quien_cobra.id != closer_id and closer_id not in propios:
             return []
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
@@ -779,6 +785,11 @@ class CloserFollowUpService:
             if not appt:
                 continue
             if not quien_cobra and appt.closer_id != closer_id and appt.closer_id not in inactive_closer_ids:
+                continue
+            # Con cobrador: lo de las agendas de quien cobra lo suyo es solo de él; lo demás, del cobrador.
+            if quien_cobra and closer_id in propios and appt.closer_id != closer_id:
+                continue
+            if quien_cobra and closer_id not in propios and appt.closer_id in propios:
                 continue
             items.append(CloserFollowUpService._build_cartera_item(cid, client, appt, sales_by_client, lote=lote))
 

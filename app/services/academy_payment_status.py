@@ -139,7 +139,7 @@ def estado(client, hoy=None):
     from app.services import baja_service
     from app.services.academy_access_service import AcademyAccessService
     from app.services.closer_followup_service import CloserFollowUpService
-    from app.services.cobrador import cobrador
+    from app.services.cobrador import cobra_lo_suyo, cobrador
     from app.services.sheets_service import SheetsService
 
     hoy = hoy or date.today()
@@ -163,6 +163,7 @@ def estado(client, hoy=None):
     tipo = _tipo(tipos)
     baja = baja_service.descriptor(client)
     saldo = round(float(CloserFollowUpService._client_debt(client.id)), 2)
+    closer = AcademyAccessService.closer_de(client)
 
     return {
         'work_client_id': client.id,
@@ -173,8 +174,9 @@ def estado(client, hoy=None):
         'estado': regla_estado(baja, len(vencidas), proxima.fecha_vencimiento if proxima else None, tipo, hoy,
                                saldo),
         # A quién le toca cobrar: el cobrador (`cobrador.py`) o, sin él, el closer del que depende.
-        'closer_email': (quien_cobra.email.strip().lower() if (quien_cobra := cobrador()) and quien_cobra.email
-                         else AcademyAccessService.closer_de(client)),
+        'closer_email': (quien_cobra.email.strip().lower()
+                         if (quien_cobra := cobrador()) and quien_cobra.email and not cobra_lo_suyo(closer)
+                         else closer),
         'cuotas': {
             'total': len(cuotas),
             'pagadas': len(cuotas) - len(pendientes),

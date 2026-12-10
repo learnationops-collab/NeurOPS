@@ -4078,3 +4078,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cada setter tiene su link `/free?s=<su código>` (el mismo código de sus links de agenda) en «Links» y en el menú rayo. La Academia lo pasa como `?o=free-<código>`; Work separa el origen (`free`) del setter: la Fuente sigue siendo «Diagnóstico /free» y la agenda lleva `setter_id`. Un código que no es de un setter activo se ignora. En la guía de Conversión se publicó la versión 3 sin los pasos automáticos `ws` en ninguna etapa; la invitación la manda el setter cuando le toca.
 - **Qué se pierde:** en «Fuente» no se ve el setter (está en su columna). Los /free que se pasaron antes del 10/12 quedan sin setter. Sin la invitación automática, el lead que no recibe seguimiento del setter no se entera de la clase.
 - **Consecuencias:** sin migración. Cambio en la Academia (`resources/views/public/free.blade.php`). El link de agenda de la guía sigue siendo el primero de la lista; /free va último.
+
+## ADR-W482 · Cobra Marlon, salvo Andrés, que cobra lo de sus agendas
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** Cobranza (`cobrador.py`; reemplaza al cobrador único de ADR-W435).
+- **Contexto:** toda la deuda en cuotas la cobraba Jean Carlo, que se fue el 05/12. Su usuario seguía activo, así que la cola de cobro y los avisos de Deudores le seguían llegando, y desde el 05/12 nadie registró una cuota.
+- **Decisión:** el cobrador pasa a ser Marlon, que se quedó con todo, incluida la deuda de Jean Carlo. Los closers de `COBRAN_LO_SUYO` (Andrés) cobran la deuda de sus agendas: la ven en su dashboard y en su cola de cobro, y la Academia los tiene como closer de esos deudores. El resto de los closers no cobra.
+- **Qué se pierde:** un closer nuevo que deba cobrar lo suyo hay que sumarlo a mano a `COBRAN_LO_SUYO`.
+- **Consecuencias:** sin migración. Las señas siguen con quien vendió (ADR-W435).
