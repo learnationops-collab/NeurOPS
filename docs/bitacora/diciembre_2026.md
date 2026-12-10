@@ -886,3 +886,7 @@
 ### 10/12/2026 · Ventas sale de Discord y el chat avisa en el título de la pestaña (ADR-W484)
 - Lo de #sales, #new-call, #wins y #reportes desde el 04/12 pasó al chat (120 mensajes); la categoría de Discord quedó como «📦 ARCHIVO · VENTAS», de solo lectura. Work tiene `DISCORD_APAGADO=1` y el webhook de agendas tampoco publica en Discord ([booking_avisos.py](../../app/services/booking_avisos.py)).
 - El título de la pestaña muestra «(N)» con lo no leído del chat y del Inbox, también con Work en segundo plano ([tituloPestana.js](../../frontend/src/utils/tituloPestana.js), [usePresencia.js](../../frontend/src/ventanas/chats/usePresencia.js)).
+
+### 10/12/2026 · Marketing › Setting › Analizar: cada cifra contra Meta y los setters (ADR-W485, W486)
+- Vista nueva «Analizar» en Setting con el diseño del tablero de Closing: tiles con sello (coincide, revisar, no coincide), embudo, «¿Coincide con Meta?», palabras clave con % y costo por cualificado, agenda y venta, por qué no califican, por país y segmentos. Cada cifra abre su lista; cada sello, el cuadre renglón por renglón ([setting_analizar_service.py](../../app/services/setting_analizar_service.py), [setting-analizar/](../../frontend/src/pages/admin/marketing/setting-analizar/)).
+- La sincronización de Meta guarda las conversaciones por clic y por vista (migración `a7c3e9d2f1b4`); el total no cambia. Hay que volver a sincronizar un período para tener ese reparto ([meta_ads_service.py](../../app/services/meta_ads_service.py)).
