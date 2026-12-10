@@ -4170,7 +4170,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Consecuencias:** solo frontend. En iPhone la app instalada no comparte la sesión con Safari: hay que iniciar sesión una vez adentro.
 
 ## ADR-W495 · El chat dentro de Work se ve como Work
-- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** chats (`ChatsPanel` `useTemaAlChat`, `chats.css`). Queja de Elias en Ventas («mi vista se ve así, horrible»): el chat de la Academia iba siempre oscuro y el panel tomaba `--bg-app`, que en los estilos viejos es celeste claro: un chat oscuro en un marco blanco. Academia: ADR-329.
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** chats (`ChatsPanel` `useTemaAlChat`, `chats.css`). Queja de Elias en Ventas («mi vista se ve así, horrible»): el chat de la Academia iba siempre oscuro y el panel tomaba `--bg-app`, que en los estilos viejos es celeste claro: un chat oscuro en un marco blanco. Academia: ADR-330.
 - **Decisión:** Work le manda al chat su tema y su modo (`data-tema`, `data-tema-modo`) cuando el chat avisa que está listo y cada vez que cambian; el chat los aplica sin guardarlos. El fondo del panel es el del tema (`--ln-page-bg`); sin tema elegido, oscuro como el chat.
 - **Qué se pierde:** dentro de Work, el modo elegido en la Academia no cuenta para el chat.
 - **Consecuencias:** solo frontend.

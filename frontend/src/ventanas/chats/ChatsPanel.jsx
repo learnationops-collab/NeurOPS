@@ -34,7 +34,7 @@ function useTareaDesdeElChat(marco) {
     }, [marco]);
 }
 
-// El chat se ve como Work (ADR-W495, Academia ADR-329): Work le dice su modo (claro u oscuro) y su tema cuando el chat
+// El chat se ve como Work (ADR-W495, Academia ADR-330): Work le dice su modo (claro u oscuro) y su tema cuando el chat
 // avisa que está listo (`chat-listo`) y cada vez que cambian en <html>. Antes el chat iba siempre oscuro, aunque Work
 // estuviera claro (la queja de Elias, 10/12).
 function useTemaAlChat(marco) {
