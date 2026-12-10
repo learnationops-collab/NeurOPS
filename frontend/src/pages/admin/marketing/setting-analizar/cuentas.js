@@ -8,7 +8,7 @@ export const pedirLista = (desde, hasta, { que, clave, valor }, config = {}) =>
     api.get('/marketing/anuncios/setting/analizar/lista', { params: { desde, hasta, que, clave, valor }, ...config })
         .then((r) => r.data);
 
-/** Público de Meta (ADR-W493): gasto y resultados por `corte` ('edad' | 'pais'), pedidos a Meta al abrir. */
+/** Público de Meta (ADR-W494): gasto y resultados por `corte` ('edad' | 'pais'), pedidos a Meta al abrir. */
 export const pedirAudiencia = (desde, hasta, corte, config = {}) =>
     api.get('/marketing/anuncios/setting/analizar/audiencia', { params: { desde, hasta, corte }, ...config }).then((r) => r.data);
 

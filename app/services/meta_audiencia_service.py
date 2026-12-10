@@ -1,4 +1,4 @@
-"""El gasto y los resultados de Meta por edad y por país, de los anuncios de Setting (ADR-W493).
+"""El gasto y los resultados de Meta por edad y por país, de los anuncios de Setting (ADR-W494).
 
 Meta solo da el desglose al pedirlo (`breakdowns`): no se guarda, se pide al abrir el panel y queda en memoria media hora.
 Mismo criterio que el gasto y los mensajes de las palabras clave (`meta_mensajes_service`): solo anuncios del embudo Setting

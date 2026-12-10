@@ -22,7 +22,7 @@ const Lectura = ({ filas, total }) => {
 };
 
 /**
- * Público de Meta (ADR-W493): gasto, resultados y costo por resultado de los anuncios de Setting por edad o por país, como
+ * Público de Meta (ADR-W494): gasto, resultados y costo por resultado de los anuncios de Setting por edad o por país, como
  * los cuenta Meta. Por país suma las agendas del período (el país del WhatsApp, el mismo de «Por país») y su costo.
  */
 const AudienciaMeta = ({ d, rango }) => {

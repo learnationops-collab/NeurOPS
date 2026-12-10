@@ -921,7 +921,7 @@
 - «Activas» ya no muestra palabras pausadas (BOTELLA aparecía por tener más de 10 entrantes). La pestaña dice «Todas».
 - La ficha se parte en Info (copy sin repetir y armado en Meta) y Rendimiento (cifras por campaña y conjunto).
 
-### 10/12/2026 · Público de Meta por edad y país en Analizar (ADR-W493)
+### 10/12/2026 · Público de Meta por edad y país en Analizar (ADR-W494)
 - Setting › Analizar suma «Público de Meta»: gasto, resultados y $ / resultado por edad o por país, de todas las palabras o de las cuatro con más gasto. Por país, además, agendas y $ / agenda. Del 02 al 08/12: de 25 a 34 años, $0,92 por resultado, y de 35 a 44, $1,81; Perú $0,76, México $0,81 y Estados Unidos $2,28.
 
 ### 10/12/2026 · Work se instala en el teléfono (ADR-W493)

@@ -116,7 +116,7 @@ def setting_analizar_lista():
 
 @bp.route('/setting/analizar/audiencia', methods=['GET'])
 def setting_analizar_audiencia():
-    """Setting › Analizar › Público de Meta (ADR-W493): gasto y resultados por `?corte=edad|pais`, pedidos a Meta en el momento."""
+    """Setting › Analizar › Público de Meta (ADR-W494): gasto y resultados por `?corte=edad|pais`, pedidos a Meta en el momento."""
     from app.services import meta_audiencia_service
     try:
         desde, hasta = _periodo()
