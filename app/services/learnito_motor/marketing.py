@@ -13,6 +13,7 @@ import re
 import time
 from datetime import date, timedelta
 
+from app.services import verificacion_meta as vm
 from app.services.copiloto_herramientas import HerramientaError
 from app.services.learnito_motor import parametros as p
 from app.services.learnito_motor.metricas import _contiene, _fmt, _periodo
@@ -103,7 +104,7 @@ def _palabras(datos, t):
                     f"Entrantes {f['entrantes']} · calificados {_pct(f.get('pct_calificados'))} · agendas {f['agendas']}",
                     f"Ventas {f['ventas']} · New Cash {_fmt(f.get('new_cash'), 'plata')} · cobrado {_fmt(f.get('cobrado'), 'plata')}",
                     f"Gasto {_fmt(f.get('gasto'), 'plata')} · CPL {_plata(f.get('cpl'))} · costo por agenda "
-                    f"{_plata(f.get('costo_agenda'))} · ROAS {_x(f.get('roas'))}"]
+                    f"{_plata(f.get('costo_agenda'))} · ROAS {_x(f.get('roas'))}", *_verificada(f)]
     clave, etiqueta = 'entrantes', 'entrantes'
     for palabra, k, nombre_orden in ORDENES:
         if palabra in t:
@@ -115,12 +116,33 @@ def _palabras(datos, t):
     lineas = [f"Palabras clave por {etiqueta}" + (' (de menor a mayor)' if al_reves else '')]
     for i, f in enumerate(filas[:8], 1):
         lineas.append(f"{i}. {f['nombre']}: {f['entrantes']} entrantes, {f['agendas']} agendas, {f['ventas']} ventas, "
-                      f"gasto {_fmt(f.get('gasto'), 'plata')}, CPL {_plata(f.get('cpl'))}, ROAS {_x(f.get('roas'))}")
+                      f"gasto {_fmt(f.get('gasto'), 'plata')}, CPL {_plata(f.get('cpl'))}, ROAS {_x(f.get('roas'))}"
+                      + _marca(f))
     return lineas
 
 
-def marketing(user, t, original):
+def _marca(f):
+    """« (no coincide con Meta)» al lado de una palabra cuyas cifras no quedaron validadas (ADR-W489)."""
+    v = (f.get('verificacion') or {}).get('veredicto')
+    return f' ({vm.ROTULO[v].lower()} con Meta)' if v and not vm.validado(v) else ''
+
+
+def _verificada(f):
+    v = f.get('verificacion')
+    if not v:
+        return []
+    m = v['mensajes']
+    linea = f"Contra Meta: {vm.ROTULO[v['veredicto']].lower()} (conversaciones Work {m['work']}, Meta {m['meta']})"
+    return [linea + ('' if vm.validado(v['veredicto']) else '. Su CPL y sus tasas se leen con cuidado.')]
+
+
+def _tablero(desde, hasta, segmento):
     from app.services import anuncios_service
+    datos = anuncios_service.tablero(desde, hasta, None, segmento)
+    return datos if segmento else vm.anotar(datos, desde, hasta)
+
+
+def marketing(user, t, original):
     if user.role not in ROLES_MARKETING:
         raise HerramientaError('Los números de Marketing los ven admin y la dirección de marketing.')
     desde, hasta, etiqueta = _rango(t, '30d')
@@ -128,10 +150,14 @@ def marketing(user, t, original):
         raise HerramientaError('El período no puede pasar de 400 días.')
     m = re.search(r'\bsegmentos? ([abcd](?:\s*(?:,|y)\s*[abcd])*)\b', t)
     segmento = ','.join(re.findall(r'[abcd]', m.group(1))).upper() if m else None
-    datos = _guardado(('mk', desde, hasta, segmento), lambda: anuncios_service.tablero(desde, hasta, None, segmento))
+    datos = _guardado(('mk', desde, hasta, segmento), lambda: _tablero(desde, hasta, segmento))
     cab = f"Marketing · {etiqueta}" + (f" · segmento {segmento}" if segmento else '')
     if re.search(r'palabras? clave|keyword', t):
-        return '\n'.join([f'{cab}', *_palabras(datos, t), 'Lo mismo que la tabla de Marketing › Palabras clave.'])
+        lineas = _palabras(datos, t)
+        # Una sola palabra ya dice lo suyo contra Meta; la lista lleva el aviso del período.
+        aviso = None if any(x.startswith('Contra Meta') for x in lineas) else vm.aviso(datos.get('verificacion'))
+        return '\n'.join([f'{cab}', *lineas, *([aviso] if aviso else []),
+                          'Lo mismo que la tabla de Marketing › Palabras clave.'])
     fuentes = datos['fuentes']['fuentes']
     una = [f for f in fuentes if _contiene(t, f['key'])]
     lineas = [cab]
@@ -144,6 +170,9 @@ def marketing(user, t, original):
         lineas.append(f"Cobrado en el período (neto): {_fmt(datos.get('cobrado_periodo'), 'plata')}")
     if segmento:
         lineas.append('Con un segmento elegido, el gasto de Meta no se parte por segmento: no hay costos ni ROAS.')
+    aviso = vm.aviso(datos.get('verificacion'))
+    if aviso:
+        lineas.append(aviso)
     lineas.append('Los mismos números que Marketing.')
     return '\n'.join(lineas)
 

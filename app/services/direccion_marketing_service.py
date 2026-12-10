@@ -8,7 +8,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 
 from app.models.workshop import WorkshopEvent
-from app.services import anuncios_service, claves_avance_service, fuentes_registros_service
+from app.services import anuncios_service, claves_avance_service, fuentes_registros_service, verificacion_meta
 from app.services.marketing_formulas import dividir
 
 # Lo que la pantalla lee de cada fuente (el resto del tablero no viaja).
@@ -79,7 +79,9 @@ def resumen(desde: date, hasta: date):
     fuentes = {f['key']: {k: f.get(k) for k in _CIFRAS_FUENTE} for f in tablero['fuentes']['fuentes']}
     # Calificados de Setting: los de las palabras clave que cuentan como leads (sin las archivadas), como los leads de la fuente.
     fuentes['setting']['calificados'] = sum(f['calificados'] for f in filas)
-    claves = [{k: f.get(k) for k in _CIFRAS_CLAVE} for f in filas if f['clave'] is not None]
+    # Cada palabra con su verificación contra Meta (ADR-W489): si no cuadra, sus costos no se leen como ciertos.
+    verificacion_meta.anotar(tablero, desde, hasta)
+    claves = [{k: f.get(k) for k in _CIFRAS_CLAVE + ('verificacion',)} for f in filas if f['clave'] is not None]
     return {
         'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'moneda': tablero['moneda'],
         'base': tablero['fuentes']['base'],
@@ -87,6 +89,7 @@ def resumen(desde: date, hasta: date):
         'claves': claves,
         'talleres': _talleres(desde, hasta),
         'serie': _serie(tablero['filas'], tablero['embudos'], desde, hasta),
+        'verificacion': tablero.get('verificacion'),
     }
 
 

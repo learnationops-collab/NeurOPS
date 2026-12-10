@@ -63,8 +63,13 @@ def tablero():
         desde, hasta = _periodo()
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
-    return jsonify({**anuncios_service.tablero(desde, hasta, request.args.get('base'), request.args.get('segmento')),
-                    'meta': _estado_de_meta()}), 200
+    from app.services import verificacion_meta
+    segmento = request.args.get('segmento')
+    datos = anuncios_service.tablero(desde, hasta, request.args.get('base'), segmento)
+    # Cada palabra con su verificación contra Meta (ADR-W489); con un segmento elegido los conteos ya no son los de Meta.
+    if not segmento:
+        verificacion_meta.anotar(datos, desde, hasta)
+    return jsonify({**datos, 'meta': _estado_de_meta()}), 200
 
 
 def _comparado(desde, hasta):

@@ -15,14 +15,15 @@ export const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 export const pct1 = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : '—');
 export const div = (a, b) => (b ? a / b : null);
 
-// La señal de verificación contra Meta (o los setters): igual (0% de diferencia) es robusto; menos de 5% de
-// diferencia, validado; hasta 15%, a revisar; más, no coincide. Sin uno de los lados: gris.
-export const veredicto = (a, b) => {
+// La señal de verificación contra Meta (o los setters), la misma de `app/services/verificacion_meta.py` (ADR-W489): igual (0% de
+// diferencia) es robusto; menos de 5% de diferencia, validado; hasta 15%, a revisar; más, no coincide. Sin uno de los lados: gris.
+// `margen`: en conteos chicos, hasta cuántas unidades de diferencia valen como validado (igual que `verificacion_meta.py`).
+export const veredicto = (a, b, margen = 0) => {
     if (a == null || b == null) return 'gris';
     const r = (x) => Math.round(x * 1e4) / 1e4; // cuatro decimales: centavos en montos y 0,01% en proporciones
     if (r(a) === r(b)) return 'robusto';
     const d = Math.abs(a - b) / (Math.abs(b) || 1);
-    return d < 0.05 ? 'ok' : d <= 0.15 ? 'rev' : 'mal';
+    return d < 0.05 || Math.abs(a - b) <= margen ? 'ok' : d <= 0.15 ? 'rev' : 'mal';
 };
 export const SELLO = { robusto: ['✓✓', 'Robusto'], ok: ['✓', 'Validado'], rev: ['!', 'Revisar'], mal: ['!', 'No coincide'], gris: ['–', 'Sin dato'] };
 export const REGLA = 'Robusto: igual a Meta. Validado: menos de 5% de diferencia. Revisar: hasta 15%. No coincide: más de 15%.';
@@ -43,4 +44,4 @@ export const sinDms = (d) => d.meta.campanas.filter((c) => c.clave && c.gasto >=
 /** Una palabra clave coincide con Meta si las conversaciones que escribieron la palabra se parecen a las que Meta cuenta
  *  por clic (o, sin el reparto, al total de Meta). */
 export const metaDeClave = (c) => (c.meta_clic != null ? c.meta_clic : c.meta_mensajes);
-export const veredictoDeClave = (c) => (metaDeClave(c) ? veredicto(c.conversaciones, metaDeClave(c)) : 'gris');
+export const veredictoDeClave = (c) => (metaDeClave(c) ? veredicto(c.conversaciones, metaDeClave(c), 2) : 'gris');

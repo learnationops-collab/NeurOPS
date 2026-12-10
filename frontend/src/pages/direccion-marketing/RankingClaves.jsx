@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpDown } from 'lucide-react';
 import { Button, CifraConCuenta, Panel, Select } from '../../components/standard';
 import { formatear, ordenar } from '../admin/marketing/anuncios/metricas';
+import { SelloMeta } from '../admin/marketing/anuncios/FilasAnuncios';
 import useFlip from './useFlip';
 
 const ORDENES = [
@@ -77,7 +78,7 @@ const RankingClaves = ({ claves, moneda, ver }) => {
                 {visibles.map((f, i) => (
                     <div key={f.clave} data-flip={f.clave} role="row" className={`dm-fila dm-entra${f.roas_new_cash != null && f.roas_new_cash < 1 ? ' dm-fila--pierde' : ''}`}
                         style={{ '--dm-j': Math.min(i, 12) }} data-orden={orden}>
-                        <b role="cell">{f.nombre}</b>
+                        <b role="cell">{f.nombre} <SelloMeta v={f.verificacion} /></b>
                         <span role="cell">{cifra(f, 'leads', n(f.entrantes), 'Leads')}</span>
                         <span role="cell" className="dm-calif">
                             <i style={{ '--dm-w': `${Math.min(100, f.pct_calificados || 0)}%` }} aria-hidden="true" />

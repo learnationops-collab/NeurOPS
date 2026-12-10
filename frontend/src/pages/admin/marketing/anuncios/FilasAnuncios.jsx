@@ -15,6 +15,18 @@ const Punto = ({ meta }) => {
     return <i className={`mk-punto mk-punto--${estado}`} title={titulo} aria-label={titulo} role="img" />;
 };
 
+// La verificación contra Meta de la palabra (ADR-W489): solo se marca lo que no quedó validado, para que sus costos
+// y tasas no se lean como ciertos.
+const SELLO_META = { rev: ['Revisar con Meta', 'var(--warning)'], mal: ['No coincide con Meta', 'var(--error)'] };
+export const SelloMeta = ({ v }) => {
+    const sello = v && SELLO_META[v.veredicto];
+    if (!sello) return null;
+    const m = v.mensajes;
+    const titulo = `Conversaciones: Work ${m.work}, Meta ${m.meta ?? 'sin dato'}. Gasto: Work ${v.gasto.work ?? '—'}, Meta ${v.gasto.meta ?? '—'}. `
+        + 'Sus costos y tasas se leen con cuidado.';
+    return <span className="chip mk-chip" style={{ '--c': sello[1] }} title={titulo}>{sello[0]}</span>;
+};
+
 const contar = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const palabras = (n) => contar(n, 'palabra clave', 'palabras clave');
 
@@ -105,6 +117,7 @@ export const FilaAnuncio = ({ f, id, padre = null, prof = 0, plano = false, enVa
                         <span className="mk-nombre-kw trunc" title={f.nombre}>{f.nombre}</span>
                         {sub && <span className="mk-nombre-sub trunc" title={(f.meta?.nombres || []).join(' · ')}>{sub}</span>}
                     </div>
+                    <SelloMeta v={f.verificacion} />
                     {f.archivado && <span className="chip mk-chip" style={{ '--c': 'var(--idle)' }}>Archivada</span>}
                 </div>
             </td>

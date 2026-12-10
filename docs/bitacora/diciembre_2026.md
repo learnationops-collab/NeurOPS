@@ -897,3 +897,7 @@
 ### 10/12/2026 · Chats al lado del avatar y Configuración de vidrio (ADR-W488)
 - Dock: Chats pasa a ser un ícono al lado del avatar en todas las pantallas; la tarjeta del avatar se cierra al tocar; Configuración se abre grande, de vidrio y con el fondo desenfocado (ADR-W488).
 
+
+### 10/12/2026 · Las cifras de Marketing avisan cuando no cuadran con Meta (ADR-W487, W489)
+- Setting › Analizar verifica en cuatro niveles: robusto (igual a Meta), validado (menos de 5%), revisar (hasta 15%) y no coincide; «Mensajes entrantes» encabeza «¿Coincide con Meta?» y el gasto por palabra se compara con el de Meta.
+- La misma regla pasa al backend ([verificacion_meta.py](../../app/services/verificacion_meta.py)): Rendimiento marca cada palabra que no cuadra («Revisar con Meta», «No coincide con Meta»), Dirección › Marketing también, y Learnito lo dice al lado de la cifra y al cierre de la respuesta.
