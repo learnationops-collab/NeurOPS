@@ -152,7 +152,9 @@ def _sincronizar_cuenta(email, completa):
         for archivo in _listar(drive, desde):
             leidas += 1
             previa = MeetingNote.query.filter_by(drive_file_id=archivo['id']).first()
-            if previa and previa.drive_modified_at and previa.drive_modified_at >= _fecha_drive(archivo['modifiedTime']):
+            # Una leída mientras Gemini la escribía quedó vacía y Drive no siempre cambia la fecha: se vuelve a bajar.
+            if (previa and previa.content and previa.drive_modified_at
+                    and previa.drive_modified_at >= _fecha_drive(archivo['modifiedTime'])):
                 continue
             try:
                 _guardar(archivo, _exportar(drive, archivo['id']), equipo, reglas, email)
