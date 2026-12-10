@@ -4244,3 +4244,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El agarre es una pastilla arriba del ícono que aparece al pasar el mouse y se pinta de rosa mientras se arrastra. El nombre de la palabra no se corta: el funnel baja a otra línea si no entra.
 - **Qué se pierde:** el nombre de cada columna a la vista; hay que pasar el mouse o tocarla. La pregunta de cada vista.
 - **Consecuencias:** los anchos por defecto de las columnas bajaron (los guardados de cada quien siguen).
+
+## ADR-W504 · El anuncio de Ágora, también para adquisición
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (sigue a ADR-W500; Academia ADR-335)
+- **Contexto:** el anuncio «El chat ahora se llama Ágora» salía en Work recién al abrir el chat (dentro del embed). Ventas, setters y triage tenían que verlo igual, y entender por qué el nombre.
+- **Decisión:**
+  - `AvisoAgora` (en `HostVentanas`, a todo el equipo interno) pregunta al entrar `GET /api/chat/anuncio` y, si falta, muestra el anuncio animado: el isotipo entra y late, el nombre entra letra por letra y una línea explica el nombre (el ágora era la plaza de la ciudad griega donde se conversaba, se decidía y se hacía negocios).
+  - El visto vive en la Academia (`POST /api/v1/chat/anuncio`, el mismo `dock_prefs.seen.agora` de su `AgoraIntro`): sale una sola vez entre Work, el chat adentro de Work y la Academia. Simulando, nunca.

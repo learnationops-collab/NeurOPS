@@ -961,3 +961,8 @@
 - Columnas, Activas y Todas pasaron a la cabecera, al lado de Dashboard · Analysis · Change · Leads.
 - Los encabezados son íconos de color (bandeja, persona con corona, calendario, bolsa, billetera, cohete…); los costos, en ámbar con un $. Al pasar o tocar, dicen su nombre.
 - El agarre para mover columnas es una pastilla nueva arriba del ícono.
+
+### 10/12/2026 · El anuncio de Ágora, para todo el equipo (ADR-W504)
+- Al entrar a Work, cada persona (ventas, setters, triage) ve una vez «El chat ahora se llama Ágora», con el logo animado.
+- Explica el nombre: en la antigua Grecia, el ágora era la plaza donde la ciudad se juntaba a conversar, decidir y hacer negocios.
+- «Abrir Ágora» lo abre; quien ya lo vio en la Academia no lo ve de nuevo.

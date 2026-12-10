@@ -77,6 +77,18 @@ def entrada():
     return jsonify(datos), estado
 
 
+@bp.route('/anuncio', methods=['GET', 'POST'])
+@login_required
+def anuncio():
+    """«El chat ahora se llama Ágora» (ADR-W504, Academia ADR-335): GET dice si a quien entra le falta verlo; POST lo deja
+    visto. El visto vive en la Academia, así sale una sola vez entre las dos. Simulando, nunca."""
+    from app.models import get_impersonation_state
+    if get_impersonation_state()[0] or not current_user.email:
+        return jsonify({'mostrar': False})
+    datos, estado = _a_la_academia('anuncio', {'visto': True} if request.method == 'POST' else {})
+    return jsonify({'mostrar': bool(estado == 200 and datos.get('mostrar'))})
+
+
 @bp.route('/bandeja', methods=['GET'])
 @login_required
 def bandeja():

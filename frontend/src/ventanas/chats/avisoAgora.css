@@ -1,0 +1,40 @@
+/* AvisoAgora (ADR-W504): el mismo anuncio que la Academia (.agora-intro, su ADR-333), con sus valores. */
+.aviso-agora { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 1.25rem; font-family: Montserrat, ui-sans-serif, system-ui, sans-serif; }
+.aviso-agora__velo { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 42%, rgba(255,63,164,.22), transparent 70%), rgba(2,6,23,.78);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: aviso-agora-velo .5s ease-out both; }
+.aviso-agora__card { position: relative; width: min(100%, 30rem); max-height: calc(100dvh - 2.5rem); overflow-y: auto; padding: 2.5rem 2rem 2rem; border-radius: 2rem;
+    text-align: center; color: #fff; background: linear-gradient(160deg, #0A0E3D 0%, #020617 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 40px 120px -30px rgba(255,63,164,.45); animation: aviso-agora-card .7s cubic-bezier(.2,.9,.25,1) both; }
+.aviso-agora__escena { position: relative; display: grid; place-items: center; width: 11rem; height: 11rem; margin: -.5rem auto .75rem; }
+.aviso-agora__logo { position: relative; filter: drop-shadow(0 18px 40px rgba(255,63,164,.5)); animation: aviso-agora-logo .9s cubic-bezier(.2,1.2,.3,1) .2s both, aviso-agora-habla 1.4s ease-in-out 1.6s 2; }
+.aviso-agora__aro { position: absolute; inset: 1.75rem; border-radius: 2.75rem; border: 1.5px solid rgba(255,106,213,.55);
+    animation: aviso-agora-aro 2.7s cubic-bezier(.2,.8,.3,1) calc(1.2s + var(--d, 0s)) infinite both; }
+.aviso-agora__antes { margin: 0; font-size: .95rem; font-weight: 600; color: rgba(255,255,255,.62); animation: aviso-agora-sube .6s cubic-bezier(.2,.9,.25,1) .9s both; }
+.aviso-agora__nombre { margin: .15rem 0 0; font-size: clamp(3rem, 12vw, 4.25rem); font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+.aviso-agora__nombre span { display: inline-block; background: linear-gradient(135deg, #FF3FA4, #FF6AD5); -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: aviso-agora-letra .7s cubic-bezier(.2,.9,.25,1) calc(1.05s + var(--i) * 70ms) both; }
+.aviso-agora__porque { margin: .9rem auto 0; max-width: 36ch; font-size: .95rem; line-height: 1.55; color: rgba(255,255,255,.82); animation: aviso-agora-sube .6s cubic-bezier(.2,.9,.25,1) 1.5s both; }
+.aviso-agora__texto { margin: .6rem auto 0; max-width: 34ch; font-size: .82rem; line-height: 1.5; color: rgba(255,255,255,.55); animation: aviso-agora-sube .6s cubic-bezier(.2,.9,.25,1) 1.65s both; }
+.aviso-agora__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .625rem; margin-top: 1.75rem; animation: aviso-agora-sube .6s cubic-bezier(.2,.9,.25,1) 1.8s both; }
+.aviso-agora__btn { height: 2.875rem; padding: 0 1.375rem; border-radius: 9999px; font: 700 .9rem Montserrat, ui-sans-serif, sans-serif; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.3); transition: background .2s, transform .15s; }
+.aviso-agora__btn:hover { background: rgba(255,255,255,.14); }
+.aviso-agora__btn:active { transform: scale(.97); }
+.aviso-agora__btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(91,124,255,.85); }
+.aviso-agora__btn--main { background: #fff; color: #020617; border-color: #fff; }
+.aviso-agora__btn--main:hover { background: #ffe3f3; }
+.aviso-agora.is-out .aviso-agora__card { animation: aviso-agora-sale .28s ease-in both; }
+.aviso-agora.is-out .aviso-agora__velo { animation: aviso-agora-velo .28s ease-in reverse both; }
+@keyframes aviso-agora-velo { from { opacity: 0; } }
+@keyframes aviso-agora-card { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+@keyframes aviso-agora-sale { to { opacity: 0; transform: translateY(12px) scale(.97); } }
+@keyframes aviso-agora-logo { from { opacity: 0; transform: scale(.4) rotate(-12deg); } }
+@keyframes aviso-agora-habla { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.06) rotate(-2deg); } 60% { transform: scale(.98) rotate(1deg); } }
+@keyframes aviso-agora-aro { 0% { opacity: 0; transform: scale(.9); } 15% { opacity: 1; } 100% { opacity: 0; transform: scale(1.45); } }
+@keyframes aviso-agora-sube { from { opacity: 0; transform: translateY(10px); } }
+@keyframes aviso-agora-letra { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(8px); } }
+@media (prefers-reduced-motion: reduce) {
+    .aviso-agora__velo, .aviso-agora__card, .aviso-agora__logo, .aviso-agora__antes, .aviso-agora__nombre span, .aviso-agora__porque,
+    .aviso-agora__texto, .aviso-agora__acciones { animation: none; }
+    .aviso-agora__aro { display: none; }
+}
