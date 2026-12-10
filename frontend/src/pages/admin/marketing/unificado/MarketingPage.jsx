@@ -24,13 +24,14 @@ import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
 import LearnationMarketing from './LearnationMarketing';
+import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import '../../../comercial/comercial.css';
 import '../../../../components/dashboard/pareja.css';
 import '../anuncios/anuncios.css';
 import '../todos/todos.css';
 import './unificado.css';
 
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Leads, lm: LearnationMarketing };
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -40,6 +41,7 @@ const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Lea
  * embudo por props y muestra los componentes de las pantallas de hoy sin su cabecera. Todo vive en la URL (`s`, `v`,
  * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario. Lo que era Ajustes (Meta y UTMs) son herramientas
  * de la sección (ADR-W462): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
+ * Workshop suma la vista «New Workshop» (ADR-W471): programar los talleres que leen las landings.
  */
 const MarketingPage = () => {
     const reducir = useReducedMotion();
@@ -102,8 +104,9 @@ const MarketingPage = () => {
                                     <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
                                         options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
                                 )}
-                                {/* La tabla de Setting pone acá su Filtro (con estas secciones y las suyas) y sus herramientas. */}
-                                {tablaPropia ? <span className="mku-slot" ref={setSlot} /> : (
+                                {/* La tabla de Setting pone acá su Filtro (con estas secciones y las suyas) y sus herramientas.
+                                    New Workshop no mira un período: va sin Filtro. */}
+                                {vista === 'nuevo' ? null : tablaPropia ? <span className="mku-slot" ref={setSlot} /> : (
                                     <FiltroCabecera secciones={secciones} texto={textoPeriodo} onLimpiar={limpiar} />
                                 )}
                                 <IconButton label="Volver a cargar" onClick={recargar} disabled={cargando}

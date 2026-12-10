@@ -826,3 +826,6 @@
 - El closer que también dirige elige en su Dashboard entre sus datos, todo el equipo o un compañero ([comercial.py](../../app/api/comercial.py), [DashboardComercial.jsx](../../frontend/src/pages/comercial/DashboardComercial.jsx)).
 - Segmento y país pasan a la píldora «Filtros» de la barra, con el resto de las condiciones del Filtro completo ([PildoraFiltro.jsx](../../frontend/src/pages/comercial/components/filtroAnalizar/PildoraFiltro.jsx), [FiltroAnalizar.jsx](../../frontend/src/pages/comercial/components/filtroAnalizar/FiltroAnalizar.jsx)).
 - Analizar de la dirección usa el mismo tablero del closer; sale la pestaña «Programas y segmentos» (sigue en Marketing › Todos).
+
+### 09/12/2026 · Marketing › Workshop: vista «New Workshop» (ADR-W471)
+- Workshop suma la vista «New Workshop»: crear el taller (día, hora, Meet y grupo) viendo la hora de cada país, y debajo los próximos talleres con editar, eliminar, Programar semanas, Broadcast y Grupos ([NuevoWorkshop.jsx](../../frontend/src/pages/admin/workshop/nuevo/NuevoWorkshop.jsx), [secciones.js](../../frontend/src/pages/admin/marketing/unificado/secciones.js), [MarketingPage.jsx](../../frontend/src/pages/admin/marketing/unificado/MarketingPage.jsx)).

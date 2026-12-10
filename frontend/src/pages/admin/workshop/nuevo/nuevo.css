@@ -1,0 +1,30 @@
+/* Marketing › Workshop › New Workshop (ADR-W471). Los campos y la lista de próximos son los de Planificar (`wp-…`). */
+.dc-shell .nw { display: grid; gap: var(--s4); }
+.dc-shell .nw-arriba { display: grid; gap: var(--s4); align-items: stretch; }
+@media (min-width: 1100px) {
+    .dc-shell .nw-arriba { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+.dc-shell .nw-form { display: grid; gap: var(--s3); align-content: start; }
+.dc-shell .nw-form .panel-cab { margin-bottom: var(--s1); }
+.dc-shell .nw-pie { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s2); }
+
+.dc-shell .nw-cuando { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; margin: 0 0 var(--s4); font-size: 13px; font-weight: 600; }
+.dc-shell .nw-cuando b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; text-transform: capitalize; }
+
+.dc-shell .nw-paises { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.dc-shell .nw-pais {
+    display: grid; gap: 6px; min-width: 0; padding: 12px;
+    border-radius: var(--radius-control); background: var(--mat-0); border: 1px solid var(--border-subtle);
+}
+.dc-shell .nw-pais-cab { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dc-shell .nw-pais .rp-bandera { display: inline-flex; flex: none; width: 20px; height: 14px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.dc-shell .nw-pais .rp-bandera svg { display: block; width: 100%; height: 100%; }
+.dc-shell .nw-pais-n { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .nw-pais-h { display: inline-flex; align-items: baseline; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+@keyframes nw-hora { from { opacity: 0; transform: translateY(5px); } }
+.dc-shell .nw-pais-h { animation: nw-hora .22s ease backwards; }
+@media (prefers-reduced-motion: reduce) { .dc-shell .nw-pais-h { animation: none; } }
+.dc-shell .nw-pais-h small { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--warning); }
+.dc-shell .nw-pais[data-vacio] .nw-pais-h { color: var(--text-muted-40); }
+/* En el modal de editar, la tira va debajo de los campos. */
+.dc-shell .wp-modal .nw-paises { padding-top: var(--s2); }
