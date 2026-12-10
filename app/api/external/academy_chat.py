@@ -75,3 +75,12 @@ def chat_avisos():
         logger.error(f'chat avisos: {e}')
         return jsonify({'error': 'No se pudieron guardar los avisos'}), 500
     return jsonify({'creados': creados})
+
+
+@bp.route('/chat/setters', methods=['GET'])
+@require_academy_token
+def chat_setters():
+    """Los correos de los setters activos, para @Setters en el chat de la Academia (ADR-W485, Academia ADR-312): allá todos
+    entran como cuenta solo chat y no saben quién es setter."""
+    activos = User.query.filter(User.is_active.is_(True)).all()
+    return jsonify({'correos': sorted({u.email.strip().lower() for u in activos if u.email and u.tiene_rol('setter')})})

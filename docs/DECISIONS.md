@@ -4107,3 +4107,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** el reparto por clic y vista solo existe en los días sincronizados desde el 10/12; antes, la vista lo marca «Sin dato» y ofrece volver a pedírselo a Meta. La clasificación de respuestas es por palabras: una respuesta ambigua cae en «Otra cosa». Edad y país de a quién le entregó Meta el anuncio queda para después.
 - **Consecuencias:** migración `a7c3e9d2f1b4`. Hay que volver a sincronizar Meta del período que se quiera comparar (Herramientas › Conexión con Meta, o el botón del cuadre).
 
+
+## ADR-W485 · Work le pasa a la Academia quiénes son setters, para @Setter en el chat
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** API externa de la Academia (`app/api/external/academy_chat.py`, `GET /api/external/academy/chat/setters`) · Pedido de Santi. Academia ADR-312.
+- **Contexto:** el chat suma la etiqueta @Setter. En la Academia los setters entran con una cuenta solo chat, igual que triage y marketing, así que allá no se sabe quién es setter.
+- **Decisión:** Work responde los correos de los usuarios activos con el rol `setter` (principal o adicional), con el token de la Academia. La Academia guarda la lista 10 minutos.
+- **Qué se pierde:** un setter nuevo o dado de baja tarda hasta 10 minutos en entrar o salir de @Setter.
+- **Consecuencias:** sin migración. Si Work no responde, @Setter no alcanza a nadie hasta el próximo intento (la Academia no guarda el error).
