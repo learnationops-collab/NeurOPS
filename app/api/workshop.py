@@ -4,7 +4,7 @@ from app.api.errores import error_interno
 from app import db
 from app.models import WorkshopEvent, WorkshopGoals, WorkshopAction
 from app.decorators import broadcast_taller_required, workshop_required
-from app.models.user import ROLE_TRIAGE
+from app.models.user import ROLE_TRIAGE, ROLE_WORKSHOP
 from app.services import (
     leadership_rituales_service, workshop_agenda_estados_service, workshop_agenda_service,
     workshop_grabaciones_service, workshop_meta_service,
@@ -67,13 +67,13 @@ def _completar_base_del_ticket(events):
             logger.exception('No se pudo completar el ticket promedio del workshop del %s', ev.date)
 
 
-# «New Workshop» (ADR-W472) también lo usa triage (Dari), que programa el taller pero no carga sus cifras:
-# de lo que manda solo pasan el día, la hora y los links, y solo borra un taller que todavía no empezó.
+# «New Workshop» (ADR-W472) también lo usan triage y el rol `workshop` (ADR-W473), que programan el taller pero no
+# cargan sus cifras: de lo que mandan solo pasan el día, la hora y los links, y solo borran uno que todavía no empezó.
 CAMPOS_DE_AGENDA = ('date', 'inicio_at', 'zona', 'meet_url', 'whatsapp_url', 'whatsapp_url_antiguos')
 
 
 def _solo_programa():
-    return current_user.role == ROLE_TRIAGE
+    return current_user.role in (ROLE_TRIAGE, ROLE_WORKSHOP)
 
 
 def _datos_del_pedido():

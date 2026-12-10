@@ -27,6 +27,9 @@ ROLE_HIRING = 'hiring'
 # Asistentes, Forms ni los ajustes de Talent. Se le suma como rol adicional a quien revisa closers
 # sin tener que ver a las candidatas a Asistente (Marlon, dirección comercial).
 ROLE_HIRING_CLOSERS = 'hiring_closers'
+# Solo Marketing › Workshop › New Workshop (ADR-W473): programa los talleres que leen las landings (día, hora, Meet
+# y grupo) y abre su broadcast y sus grupos. No ve el resto de Marketing ni carga las cifras del taller.
+ROLE_WORKSHOP = 'workshop'
 # Equipo de fulfillment de la Academia: la Academia crea estas cuentas por API para usar Thalamus como
 # servicio de agenda (app/api/external/agenda.py). No tienen pantallas en NeurOPS: lo configuran todo
 # desde la Academia.

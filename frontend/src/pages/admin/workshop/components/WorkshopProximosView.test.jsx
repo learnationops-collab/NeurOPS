@@ -72,9 +72,10 @@ describe('Workshop › Próximos', () => {
 
         await userEvent.click(screen.getByRole('button', { name: /Programar semanas/ }));
         const dialogo = screen.getByRole('dialog', { name: 'Programar talleres' });
-        const semanas = within(dialogo).getByRole('spinbutton');
-        await userEvent.clear(semanas);
-        await userEvent.type(semanas, '2');
+        // Las semanas son un contador (arranca en 4): dos toques en «Menos» lo dejan en 2.
+        const menos = within(dialogo).getByRole('button', { name: 'Menos' });
+        await userEvent.click(menos);
+        await userEvent.click(menos);
         expect(within(dialogo).getAllByRole('listitem')).toHaveLength(2);
 
         await userEvent.click(within(dialogo).getByRole('button', { name: /^Programar$/ }));

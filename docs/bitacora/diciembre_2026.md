@@ -833,3 +833,11 @@
 ### 09/12/2026 · «New Workshop» para triage (Dari) en la herramienta Workshop (ADR-W472)
 - La herramienta Workshop suma la pestaña «New Workshop» ([WorkshopVentana.jsx](../../frontend/src/ventanas/herramientas/workshopDari/WorkshopVentana.jsx)).
 - Triage puede crear, programar, editar (día, hora y links) y borrar talleres que no empezaron ([workshop.py](../../app/api/workshop.py), [workshop_grupos.py](../../app/api/workshop_grupos.py)).
+
+### 09/12/2026 · Rol «Workshop» (solo New Workshop) y rediseño de New Workshop (ADR-W473, ADR-W474)
+- Rol nuevo `workshop`: entra a `/marketing` y ve solo Workshop › New Workshop; en el servidor, talleres, grupos y broadcast del taller con los límites de triage ([user.py](../../app/models/user.py), [decorators.py](../../app/decorators.py), [workshop.py](../../app/api/workshop.py), [secciones.js](../../frontend/src/pages/admin/marketing/unificado/secciones.js), [MarketingPage.jsx](../../frontend/src/pages/admin/marketing/unificado/MarketingPage.jsx)).
+- New Workshop en dos columnas (formulario + próximos), para que el dock no tape la lista ([NuevoWorkshop.jsx](../../frontend/src/pages/admin/workshop/nuevo/NuevoWorkshop.jsx), [nuevo.css](../../frontend/src/pages/admin/workshop/nuevo/nuevo.css)).
+- Día y hora con el calendario y el reloj propios, y links con botón «Pegar» ([CamposTaller.jsx](../../frontend/src/pages/admin/workshop/nuevo/CamposTaller.jsx), [CampoLink.jsx](../../frontend/src/pages/admin/workshop/nuevo/CampoLink.jsx)).
+- La hora por país es un riel de husos con banderas ([HorasPorPais.jsx](../../frontend/src/pages/admin/workshop/nuevo/HorasPorPais.jsx)).
+- Modales de Planificar con el pie siempre a la vista; «Editar workshop» y «Programar talleres» más anchos ([ModalPlan.jsx](../../frontend/src/pages/admin/workshop/planificar/ModalPlan.jsx), [planificar.css](../../frontend/src/pages/admin/workshop/planificar/planificar.css)).
+- Acciones de cada taller como botones de ícono ([WorkshopProximosView.jsx](../../frontend/src/pages/admin/workshop/components/WorkshopProximosView.jsx)).

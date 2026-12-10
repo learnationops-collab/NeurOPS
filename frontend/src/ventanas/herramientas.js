@@ -53,7 +53,7 @@ export const HERRAMIENTAS = [
         label: 'Broadcast del taller',
         hint: 'Mandar a la audiencia de un taller y programar sus recordatorios',
         Icono: Megaphone,
-        roles: ['admin', 'operator', 'director_marketing', 'triage'],
+        roles: ['admin', 'operator', 'director_marketing', 'triage', 'workshop'],
         ancho: 1180,
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
     },

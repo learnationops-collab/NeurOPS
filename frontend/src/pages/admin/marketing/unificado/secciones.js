@@ -20,11 +20,17 @@ export const SECCIONES = [
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
 ];
 
+// El rol `workshop` (ADR-W473) solo tiene Workshop › New Workshop: una sección con una vista, sin tablero ni Filtro.
+const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo'] }];
+export const esSoloWorkshop = (user) => user?.role === 'workshop';
+export const seccionesDe = (user) => (esSoloWorkshop(user) ? SOLO_NEW_WORKSHOP : SECCIONES);
+
 // Los links de antes (W449): `s` era la vista y `fuente` el embudo.
 const VIEJAS = ['resultados', 'rendimiento', 'leads'];
 
-/** La sección y la vista de la URL: `s` (sección) y `v` (vista), con los links de antes traducidos. */
-export const ubicacionDe = (params) => {
+/** La sección y la vista de la URL: `s` (sección) y `v` (vista), con los links de antes traducidos. `secciones`: las
+ *  que ve ese rol; lo que la URL pida fuera de ellas cae en la primera. */
+export const ubicacionDe = (params, secciones = SECCIONES) => {
     let s = params.get('s');
     let v = params.get('v');
     if (VIEJAS.includes(s)) {
@@ -32,7 +38,7 @@ export const ubicacionDe = (params) => {
         const f = params.get('fuente');
         s = f && f !== 'todas' ? f : 'resumen';
     }
-    const seccion = SECCIONES.find((x) => x.id === s) || SECCIONES[0];
+    const seccion = secciones.find((x) => x.id === s) || secciones[0];
     const vista = seccion.vistas ? (seccion.vistas.includes(v) ? v : seccion.vistas[0]) : null;
     return { seccion, vista };
 };

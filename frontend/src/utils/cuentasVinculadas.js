@@ -1,5 +1,5 @@
 import {
-    BarChart3, Briefcase, Filter, Megaphone, MessageCircle, PhoneCall, Settings2, UserPlus, Wallet,
+    BarChart3, Briefcase, Filter, Megaphone, MessageCircle, PhoneCall, Presentation, Settings2, UserPlus, Wallet,
 } from 'lucide-react';
 
 // Una persona con varios roles tiene una cuenta por rol, enlazadas en el backend (`persona_id`).
@@ -17,6 +17,7 @@ const ROTULO_DE_ROL = {
     director_marketing: 'Dirección de marketing',
     hiring: 'Hiring',
     hiring_closers: 'Hiring · Closers',
+    workshop: 'Workshop',
 };
 
 export const rotuloDeRol = (rol) => ROTULO_DE_ROL[rol] || rol;
@@ -25,6 +26,7 @@ export const rotuloDeRol = (rol) => ROTULO_DE_ROL[rol] || rol;
 export const ICONO_DE_ROL = {
     admin: Settings2, director_comercial: BarChart3, director_marketing: Megaphone, closer: PhoneCall,
     setter: MessageCircle, operator: Briefcase, triage: Filter, hiring: UserPlus, hiring_closers: UserPlus,
+    workshop: Presentation,
 };
 
 /**

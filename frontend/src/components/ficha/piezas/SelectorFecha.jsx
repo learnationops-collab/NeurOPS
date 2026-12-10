@@ -75,6 +75,7 @@ const SelectorFecha = ({
     rotulo = null,
     etiqueta = 'Fecha',
     deshabilitado = false,
+    nota = 'Se guarda al tocar el día',   // '' donde elegir el día no guarda (un formulario con su botón)
 }) => {
     const { abierto, alternar, cerrar, caja, pop } = usePopover();
     const atajos = presets?.length ? presets : PRESETS;
@@ -177,7 +178,7 @@ const SelectorFecha = ({
                         </div>
                     </div>
                     <div className="fi-fe-pie">
-                        <span>Se guarda al tocar el día</span>
+                        <span>{nota}</span>
                         <button type="button" className="fi-fe-ok" onClick={cerrar}>
                             <Check size={14} aria-hidden="true" /> Listo
                         </button>

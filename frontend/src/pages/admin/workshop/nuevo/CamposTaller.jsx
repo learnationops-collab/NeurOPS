@@ -1,31 +1,38 @@
+import { MessageCircle, Video } from 'lucide-react';
+import SelectorFecha from '../../../../components/ficha/piezas/SelectorFecha';
+import SelectorHora from '../../../../components/ficha/piezas/SelectorHora';
 import { aCamposLocales, aInicioUtc, nombreZona, zonaNavegador } from '../agendaTaller';
+import CampoLink from './CampoLink';
+import '../../../../components/ficha/ficha.css';
 
-/** Lo que leen las landings de un taller: día, hora (en la zona de quien lo carga), Meet y grupo. */
-const CamposTaller = ({ form, onCambio }) => {
-    const campo = (clave) => ({ value: form[clave], onChange: (e) => onCambio(clave, e.target.value) });
-    return (
-        <>
-            <div className="wp-campos-2">
-                <label className="wp-campo">
-                    <span className="t-rotulo">Fecha</span>
-                    <input type="date" required {...campo('fecha')} />
-                </label>
-                <label className="wp-campo">
-                    <span className="t-rotulo">Hora · {nombreZona()}</span>
-                    <input type="time" required {...campo('hora')} />
-                </label>
+/**
+ * Lo que leen las landings de un taller: día, hora (en la zona de quien lo carga), Meet y grupo. El día y la hora
+ * usan los selectores de la ficha (calendario con atajos y reloj de 24 h), no los del navegador.
+ * `rotuloFecha`: «Primer taller» al programar varias semanas. `pasado`: deja elegir un día que ya pasó (al editar).
+ * `children`: un campo más en la fila del día y la hora (las semanas).
+ */
+const CamposTaller = ({ form, onCambio, rotuloFecha = 'Fecha', pasado = false, children }) => (
+    <div className="nw-campos">
+        <div className="nw-campos-fila" data-con-mas={children ? '1' : undefined}>
+            <div className="nw-campo">
+                <span className="t-rotulo">{rotuloFecha}</span>
+                <SelectorFecha etiqueta={rotuloFecha} valor={form.fecha} minimo={pasado ? null : undefined} nota=""
+                    onChange={(iso) => onCambio('fecha', iso)} />
             </div>
-            <label className="wp-campo">
-                <span className="t-rotulo">Google Meet</span>
-                <input type="url" placeholder="https://meet.google.com/..." {...campo('meet_url')} />
-            </label>
-            <label className="wp-campo">
-                <span className="t-rotulo">Grupo de WhatsApp</span>
-                <input type="url" placeholder="https://chat.whatsapp.com/..." {...campo('whatsapp_url')} />
-            </label>
-        </>
-    );
-};
+            <div className="nw-campo">
+                <span className="t-rotulo nw-rotulo-doble">Hora <span className="mut40">{nombreZona()}</span></span>
+                <SelectorHora etiqueta={`Hora, en ${nombreZona()}`} valor={form.hora} onChange={(hora) => onCambio('hora', hora)} />
+            </div>
+            {children}
+        </div>
+        <div className="nw-campos-fila">
+            <CampoLink rotulo="Google Meet" nombre="meet_url" icono={<Video aria-hidden="true" />} placeholder="https://meet.google.com/…"
+                valor={form.meet_url} onChange={(v) => onCambio('meet_url', v)} />
+            <CampoLink rotulo="Grupo de WhatsApp" nombre="whatsapp_url" icono={<MessageCircle aria-hidden="true" />} placeholder="https://chat.whatsapp.com/…"
+                valor={form.whatsapp_url} onChange={(v) => onCambio('whatsapp_url', v)} />
+        </div>
+    </div>
+);
 
 /** Los campos de un taller ya guardado, en la hora del navegador. */
 export const formDe = (taller) => {

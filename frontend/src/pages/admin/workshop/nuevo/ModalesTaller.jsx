@@ -12,9 +12,10 @@ import HorasPorPais from './HorasPorPais';
 export const ModalEditarTaller = ({ taller, onCerrar, onGuardado }) => {
     const [form, setForm] = useState(() => formDe(taller));
     const [enviando, setEnviando] = useState(false);
+    const inicio = aInicioUtc(form.fecha, form.hora);
 
     const guardar = async () => {
-        if (enviando) return;
+        if (enviando || !inicio) return;
         setEnviando(true);
         try {
             await api.put(`workshop/events/${taller.id}`, cuerpoDe(form));
@@ -29,18 +30,18 @@ export const ModalEditarTaller = ({ taller, onCerrar, onGuardado }) => {
     };
 
     return (
-        <ModalPlan titulo="Editar workshop" eyebrow={taller.name} onCerrar={onCerrar} onSubmit={guardar} cerrable={!enviando}
+        <ModalPlan titulo="Editar workshop" bajada={taller.name} className="wp-modal--ancho" onCerrar={onCerrar} onSubmit={guardar} cerrable={!enviando}
             pie={(
                 <>
                     <Button onClick={onCerrar} disabled={enviando}>Cancelar</Button>
-                    <Button type="submit" variant="primary" disabled={enviando}
+                    <Button type="submit" variant="primary" disabled={enviando || !inicio}
                         icon={enviando ? <Loader2 className="mk-gira" aria-hidden="true" /> : <Check aria-hidden="true" />}>
                         Guardar
                     </Button>
                 </>
             )}>
-            <CamposTaller form={form} onCambio={(clave, valor) => setForm((f) => ({ ...f, [clave]: valor }))} />
-            <HorasPorPais inicio={aInicioUtc(form.fecha, form.hora)} />
+            <CamposTaller form={form} pasado onCambio={(clave, valor) => setForm((f) => ({ ...f, [clave]: valor }))} />
+            <HorasPorPais inicio={inicio} />
         </ModalPlan>
     );
 };
@@ -63,14 +64,14 @@ export const ModalBorrarTaller = ({ taller, onCerrar, onBorrado }) => {
     };
 
     return (
-        <ModalPlan titulo="¿Eliminar este workshop?" eyebrow={taller.name} onCerrar={onCerrar} onSubmit={borrar} cerrable={!enviando}
+        <ModalPlan titulo="¿Eliminar este workshop?" bajada={taller.name} onCerrar={onCerrar} onSubmit={borrar} cerrable={!enviando}
             pie={(
                 <>
                     <Button onClick={onCerrar} disabled={enviando}>Cancelar</Button>
                     <Button type="submit" variant="dangerSolid" disabled={enviando} icon={<Trash2 aria-hidden="true" />}>Eliminar</Button>
                 </>
             )}>
-            <p className="t-sm mut">Sale de las landings y de Workshop. No se puede deshacer.</p>
+            <p className="t-sm mut">Sale de las landings y de la lista. No se puede deshacer.</p>
         </ModalPlan>
     );
 };

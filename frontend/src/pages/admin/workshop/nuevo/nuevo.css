@@ -1,30 +1,91 @@
-/* Marketing › Workshop › New Workshop (ADR-W471). Los campos y la lista de próximos son los de Planificar (`wp-…`). */
+/* Marketing › Workshop › New Workshop (ADR-W471, rediseño ADR-W473). La lista de próximos es la de Planificar (`wp-…`). */
 .dc-shell .nw { display: grid; gap: var(--s4); }
 .dc-shell .nw-arriba { display: grid; gap: var(--s4); align-items: stretch; }
 @media (min-width: 1100px) {
-    .dc-shell .nw-arriba { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+    .dc-shell .nw-arriba { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+    /* «Próximos talleres» va al lado, a la altura del formulario: entra en la primera pantalla y el dock no lo tapa.
+       Toma el alto del formulario (no lo estira) y, si hay muchos talleres, su lista scrollea adentro. */
+    .dc-shell .nw-arriba > #wp-proximos { display: flex; flex-direction: column; height: 0; min-height: 100%; }
+    .dc-shell .nw-arriba > #wp-proximos .wp-talleres { flex: 1 1 0; min-height: 0; max-height: none; align-content: start; }
 }
-.dc-shell .nw-form { display: grid; gap: var(--s3); align-content: start; }
-.dc-shell .nw-form .panel-cab { margin-bottom: var(--s1); }
-.dc-shell .nw-pie { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s2); }
+.dc-shell .nw-form { display: grid; gap: var(--s4); align-content: start; }
+.dc-shell .nw-form .panel-cab { margin-bottom: 0; }
+.dc-shell .nw-pie { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); flex-wrap: wrap; }
 
-.dc-shell .nw-cuando { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; margin: 0 0 var(--s4); font-size: 13px; font-weight: 600; }
-.dc-shell .nw-cuando b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; text-transform: capitalize; }
-
-.dc-shell .nw-paises { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); margin: 0; padding: 0; list-style: none; }
-.dc-shell .nw-pais {
-    display: grid; gap: 6px; min-width: 0; padding: 12px;
-    border-radius: var(--radius-control); background: var(--mat-0); border: 1px solid var(--border-subtle);
+/* --- Campos: día, hora y links (también en «Editar workshop» y «Programar talleres») ----------------------- */
+.dc-shell .nw-campos { display: grid; gap: var(--s3); container-type: inline-size; }
+.dc-shell .nw-campos-fila { display: grid; gap: var(--s3); align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dc-shell .nw-campos-fila[data-con-mas] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; }
+@container (max-width: 460px) {
+    .dc-shell .nw-campos-fila,
+    .dc-shell .nw-campos-fila[data-con-mas] { grid-template-columns: minmax(0, 1fr); }
 }
-.dc-shell .nw-pais-cab { display: flex; align-items: center; gap: 7px; min-width: 0; }
-.dc-shell .nw-pais .rp-bandera { display: inline-flex; flex: none; width: 20px; height: 14px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
-.dc-shell .nw-pais .rp-bandera svg { display: block; width: 100%; height: 100%; }
-.dc-shell .nw-pais-n { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-.dc-shell .nw-pais-h { display: inline-flex; align-items: baseline; gap: 6px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
-@keyframes nw-hora { from { opacity: 0; transform: translateY(5px); } }
-.dc-shell .nw-pais-h { animation: nw-hora .22s ease backwards; }
-@media (prefers-reduced-motion: reduce) { .dc-shell .nw-pais-h { animation: none; } }
-.dc-shell .nw-pais-h small { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--warning); }
-.dc-shell .nw-pais[data-vacio] .nw-pais-h { color: var(--text-muted-40); }
-/* En el modal de editar, la tira va debajo de los campos. */
-.dc-shell .wp-modal .nw-paises { padding-top: var(--s2); }
+.dc-shell .nw-campo { display: grid; gap: 6px; min-width: 0; }
+.dc-shell .nw-campo > .t-rotulo { cursor: default; }
+.dc-shell .nw-campo > label.t-rotulo { cursor: pointer; }
+.dc-shell .nw-rotulo-doble { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); }
+.dc-shell .nw-rotulo-doble .mut40 { font-weight: 700; letter-spacing: .02em; text-transform: none; }
+/* La hora llena su columna (en la ficha va angosta). */
+.dc-shell .nw-campo .fi-hora { max-width: none; }
+/* El link mide lo que el disparador del día y de la hora de al lado. */
+.dc-shell .nw-campo .ui-entry.ui-entry { height: 48px; padding: 0 7px 0 var(--s4); border-radius: var(--radius-control); }
+.dc-shell .nw-campo .ui-entry__prefix svg { width: 16px; height: 16px; }
+.dc-shell .nw-campo .ui-entry input { text-overflow: ellipsis; }
+.dc-shell .nw-campo .ui-stepper.ui-stepper { height: 48px; padding: 0 6px; }
+.dc-shell .nw-campo .ui-stepper__btn.ui-stepper__btn { width: 34px; height: 34px; }
+.dc-shell .nw-campo .ui-stepper__value { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Pegar y copiar: al funcionar, el ícono pasa a tilde verde. */
+.dc-shell .nw-pegar[data-pegado],
+.dc-shell .nw-copiar[data-hecho] { color: var(--success); border-color: var(--success-border); }
+.dc-shell .nw-pegar[data-pegado] svg,
+.dc-shell .nw-copiar[data-hecho] svg { animation: nw-pop .32s var(--spring) backwards; }
+@keyframes nw-pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } }
+
+/* --- La hora en cada país: el día y la hora de quien carga, y el riel de husos ----------------------------- */
+.dc-shell .nw-horas { display: grid; gap: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--border-subtle);
+    container-type: inline-size; }
+.dc-shell .nw-cuando { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; margin: 0; font-size: 13px; font-weight: 600; }
+.dc-shell .nw-cuando b { font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.015em; text-transform: capitalize;
+    animation: nw-sube .26s var(--spring) backwards; }
+
+.dc-shell .nw-riel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.dc-shell .nw-huso { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--s2); min-width: 0; }
+/* El riel: cada huso dibuja su tramo, a la altura del punto, uno detrás del otro. */
+.dc-shell .nw-huso::before { content: ''; position: absolute; left: 0; right: 0; top: 38px; height: 1px; background: var(--border-main);
+    transform-origin: left center; animation: nw-tramo .42s var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
+.dc-shell .nw-huso:first-child::before { left: 50%; }
+.dc-shell .nw-huso:last-child::before { right: 50%; }
+.dc-shell .nw-huso-h { position: relative; font-size: 20px; line-height: 26px; font-weight: 800; letter-spacing: -.01em;
+    animation: nw-sube .26s var(--spring) backwards; animation-delay: calc(var(--i) * 35ms); }
+.dc-shell .nw-huso-h small { position: absolute; left: 100%; top: -3px; margin-left: 3px; font-size: 9px; line-height: 1.2; font-weight: 800;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--warning); white-space: nowrap; }
+.dc-shell .nw-huso-p { position: relative; z-index: 1; width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted);
+    animation: nw-punto .3s var(--spring) backwards; animation-delay: calc(var(--i) * 70ms + 120ms); }
+.dc-shell .nw-huso[data-tuya] .nw-huso-p { background: var(--brand-secondary); box-shadow: 0 0 0 4px var(--brand-secondary-surface); }
+.dc-shell .nw-huso-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; padding-inline: 2px; }
+.dc-shell .nw-bandera { display: inline-flex; cursor: default; transition: transform .18s var(--spring); }
+.dc-shell .nw-bandera:hover { transform: translateY(-2px) scale(1.12); }
+.dc-shell .nw-bandera .rp-bandera { display: inline-flex; flex: none; width: 22px; height: 15px; border-radius: 3px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.dc-shell .nw-bandera .rp-bandera svg { display: block; width: 100%; height: 100%; }
+.dc-shell .nw-horas[data-vacio] .nw-huso-h { color: var(--text-muted-40); }
+/* Angosto (teléfono): los husos van en tres columnas y el riel deja de dibujarse. */
+@container (max-width: 400px) {
+    .dc-shell .nw-riel { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s4); }
+    .dc-shell .nw-huso::before { display: none; }
+}
+
+@keyframes nw-sube { from { opacity: 0; transform: translateY(6px); } }
+@keyframes nw-tramo { from { transform: scaleX(0); } }
+@keyframes nw-punto { from { opacity: 0; transform: scale(0); } }
+
+/* --- Próximos talleres: el que está en la landing late --------------------------------------------------- */
+.dc-shell .wp-vivo svg { animation: nw-late 1.8s ease-in-out infinite; }
+@keyframes nw-late { 50% { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .nw-cuando b, .dc-shell .nw-huso::before, .dc-shell .nw-huso-h, .dc-shell .nw-huso-p,
+    .dc-shell .nw-pegar svg, .dc-shell .nw-copiar svg, .dc-shell .wp-vivo svg { animation: none; }
+    .dc-shell .nw-bandera { transition: none; }
+}

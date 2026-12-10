@@ -22,6 +22,7 @@ from app.models.user import (
     ROLE_OPERATOR,
     ROLE_SETTER,
     ROLE_TRIAGE,
+    ROLE_WORKSHOP,
 )
 
 ROLE_ADMIN = 'admin'
@@ -69,8 +70,9 @@ workshop_required = _requiere_roles(
     (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING), "Workshop access required")
 
 # El broadcast de los talleres y sus plantillas (ADR-W369): los de Workshop y triage (Dari manda el del lunes).
+# Desde ADR-W473, también el rol `workshop`, que solo tiene «New Workshop».
 broadcast_taller_required = _requiere_roles(
-    (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING, ROLE_TRIAGE), "Broadcast access required")
+    (ROLE_ADMIN, ROLE_OPERATOR, ROLE_DIRECTOR_MARKETING, ROLE_TRIAGE, ROLE_WORKSHOP), "Broadcast access required")
 
 # Acceso al panel de contratacion (`/admin/hiring` y su API): admin y el rol hiring (revisa las
 # postulaciones a Asistente Administrativa y Personal, pero no debe heredar el resto de

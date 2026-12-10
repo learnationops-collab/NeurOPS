@@ -19,7 +19,7 @@ import { useEstadoDeMeta } from '../anuncios/useEstadoDeMeta';
 import { segmentoDeUrl } from '../todos/FiltroSegmentoMarketing';
 import FiltroCabecera from './FiltroCabecera';
 import { limpiarPagina, seccionesPagina } from './seccionesPagina';
-import { SECCIONES, VISTAS, ubicacionDe, vistaDe } from './secciones';
+import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe, vistaDe } from './secciones';
 import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
@@ -41,7 +41,8 @@ const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Lea
  * embudo por props y muestra los componentes de las pantallas de hoy sin su cabecera. Todo vive en la URL (`s`, `v`,
  * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario. Lo que era Ajustes (Meta y UTMs) son herramientas
  * de la sección (ADR-W462): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
- * Workshop suma la vista «New Workshop» (ADR-W471): programar los talleres que leen las landings.
+ * Workshop suma la vista «New Workshop» (ADR-W471): programar los talleres que leen las landings. El rol `workshop`
+ * (ADR-W473) entra solo a esa vista.
  */
 const MarketingPage = () => {
     const reducir = useReducedMotion();
@@ -49,7 +50,10 @@ const MarketingPage = () => {
     const { user, logout } = useAuth();
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const { periodo, rango, cambiar, elegir, textoPeriodo, params } = usePeriodoDeUrl('mk_unificado_url', ['s', 'v', 'fuente', 'segmento']);
-    const { seccion, vista } = ubicacionDe(params);
+    // El rol `workshop` (ADR-W473) ve una sola sección con una sola vista y no pide el tablero de anuncios.
+    const acotado = esSoloWorkshop(user);
+    const propias = seccionesDe(user);
+    const { seccion, vista } = ubicacionDe(params, propias);
     const fuente = seccion.fuente || 'todas';
     const filtros = Boolean(vista);
     // El segmento acota el tablero: en el Resumen y en Otras, donde todo sale de él.
@@ -67,7 +71,7 @@ const MarketingPage = () => {
     // El tablero de anuncios lo comparten Resultados y Rendimiento: se pide una vez por período (y segmento).
     const segmentos = conSegmento ? segmentoDeUrl(params) : [];
     const segmento = segmentos.join(',');
-    const { datos, error: fallo, cargando, setDatos } = useDatosCacheados(`mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
+    const { datos, error: fallo, cargando, setDatos } = useDatosCacheados(acotado ? null : `mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
         (signal) => pedirTablero(rango.desde, rango.hasta, { signal, base, segmento }),
         { version, onError: (e) => toast.error(mensajeDeError(e, 'No se pudo cargar Marketing.')) });
     const tablero = { datos, error: fallo ? mensajeDeError(fallo, 'No se pudo cargar Marketing.') : null, cargando, setDatos };
@@ -77,6 +81,7 @@ const MarketingPage = () => {
     const ir = (destino, embudo) => {
         const esVista = VISTAS.some((x) => x.value === destino);
         const s = esVista ? (embudo || seccion.id) : destino;
+        if (acotado) return;
         cambiar({ s: s === 'resumen' ? null : s, v: esVista && destino !== 'rendimiento' ? destino : null, fuente: null });
         window.scrollTo({ top: 0, behavior: reducir ? 'auto' : 'smooth' });
     };
@@ -124,7 +129,7 @@ const MarketingPage = () => {
             </div>
 
             <div className="dc-shell dc-shell--embebido">
-                <DockSecciones secciones={SECCIONES} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Marketing" area="marketing"
+                <DockSecciones secciones={propias} activa={seccion.id} onElegir={(id) => ir(id)} ariaLabel="Secciones de Marketing" area="marketing"
                     despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, 'Marketing')} grupos={grupos} />} />
             </div>
         </div>

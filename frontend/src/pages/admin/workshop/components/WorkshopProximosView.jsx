@@ -3,7 +3,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, CalendarPlus, Check, Edit2, Loader2, Megaphone, MessageCircle, Radio, Trash2, Users, Video } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../../../services/api';
-import { Button, Chip } from '../../../../components/standard';
+import { Button, Chip, IconButton, Stepper } from '../../../../components/standard';
+import CamposTaller from '../nuevo/CamposTaller';
+import '../nuevo/nuevo.css';
 import { PanelCab } from '../../../comercial/components/Shared';
 import ChipTipo from '../planificar/ChipTipo';
 import ChipBroadcast, { useResumenBroadcast } from '../planificar/ChipBroadcast';
@@ -62,11 +64,6 @@ const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
     const fechas = fechasProgramadas(form.fecha, form.hora, form.semanas);
     const ocupadas = new Set(eventos.map((e) => e.date));
 
-    const campo = (clave) => ({
-        value: form[clave],
-        onChange: (e) => setForm((prev) => ({ ...prev, [clave]: e.target.value })),
-    });
-
     const programar = async () => {
         if (!fechas.length || enviando) return;
         setEnviando(true);
@@ -74,9 +71,9 @@ const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
             const res = await api.post('workshop/events/programar', {
                 inicio_local: `${form.fecha}T${form.hora}`,
                 zona: zonaNavegador(),
-                semanas: parseInt(form.semanas, 10),
-                meet_url: form.meet_url || null,
-                whatsapp_url: form.whatsapp_url || null,
+                semanas: form.semanas,
+                meet_url: form.meet_url.trim() || null,
+                whatsapp_url: form.whatsapp_url.trim() || null,
             });
             const { creados = [], existentes = [] } = res.data || {};
             toast.success(creados.length === 1 ? 'Se programó 1 taller' : `Se programaron ${creados.length} talleres`);
@@ -93,38 +90,24 @@ const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
     };
 
     return (
-        <ModalPlan titulo="Programar talleres" eyebrow="Un taller por semana" onCerrar={onClose} onSubmit={programar}
-            cerrable={!enviando}
+        <ModalPlan titulo="Programar talleres" bajada="Uno por semana, el mismo día y a la misma hora" className="wp-modal--ancho"
+            onCerrar={onClose} onSubmit={programar} cerrable={!enviando}
             pie={(
                 <>
-                    <button type="button" className="btn btn--linea btn--sm" onClick={onClose} disabled={enviando}>Cancelar</button>
-                    <button type="submit" className="btn btn--cta btn--sm" disabled={!fechas.length || enviando}>
-                        {enviando ? <Loader2 className="ws-gira" aria-hidden="true" /> : <Check aria-hidden="true" />} Programar
-                    </button>
+                    <Button onClick={onClose} disabled={enviando}>Cancelar</Button>
+                    <Button type="submit" variant="primary" disabled={!fechas.length || enviando}
+                        icon={enviando ? <Loader2 className="ws-gira" aria-hidden="true" /> : <Check aria-hidden="true" />}>
+                        Programar
+                    </Button>
                 </>
             )}>
-            <div className="wp-campos-3">
-                <label className="wp-campo">
-                    <span className="t-rotulo">Primer taller</span>
-                    <input type="date" required {...campo('fecha')} />
-                </label>
-                <label className="wp-campo">
-                    <span className="t-rotulo">Hora · {nombreZona()}</span>
-                    <input type="time" required {...campo('hora')} />
-                </label>
-                <label className="wp-campo">
+            <CamposTaller form={form} rotuloFecha="Primer taller" onCambio={(clave, valor) => setForm((prev) => ({ ...prev, [clave]: valor }))}>
+                <div className="nw-campo">
                     <span className="t-rotulo">Semanas</span>
-                    <input type="number" min="1" max={MAX_SEMANAS} required {...campo('semanas')} />
-                </label>
-            </div>
-            <label className="wp-campo">
-                <span className="t-rotulo">Google Meet</span>
-                <input type="url" placeholder="https://meet.google.com/..." {...campo('meet_url')} />
-            </label>
-            <label className="wp-campo">
-                <span className="t-rotulo">Grupo de WhatsApp</span>
-                <input type="url" placeholder="https://chat.whatsapp.com/..." {...campo('whatsapp_url')} />
-            </label>
+                    <Stepper label="Semanas" value={form.semanas} min={1} max={MAX_SEMANAS}
+                        onChange={(semanas) => setForm((prev) => ({ ...prev, semanas }))} />
+                </div>
+            </CamposTaller>
 
             {fechas.length > 0 && (
                 <ul className="wp-vista-previa" aria-label="Talleres que se van a crear">
@@ -171,9 +154,8 @@ const WorkshopProximosView = ({ events, onEdit, onDelete, onProgramado }) => {
         <section className="panel wp-panel" id="wp-proximos" aria-label="Próximos talleres">
             <PanelCab titulo="Próximos talleres"
                 tip={`Horas en tu zona (${nombreZona()}). Lo que cambies se ve en las landings de institute en un minuto; quien entre desde otro país lo ve en su hora. Un taller sin link usa el del anterior.`}>
-                <button type="button" className="btn btn--linea btn--sm" onClick={() => setProgramando(true)}>
-                    <CalendarPlus aria-hidden="true" /> Programar semanas
-                </button>
+                <IconButton size="sm" icon={<CalendarPlus aria-hidden="true" />} label="Programar semanas" data-tip="Programar varias semanas"
+                    onClick={() => setProgramando(true)} />
             </PanelCab>
 
             {!hayProximoConHora && (
@@ -198,7 +180,7 @@ const WorkshopProximosView = ({ events, onEdit, onDelete, onProgramado }) => {
                                     <div className="wp-cuando">
                                         <Cuando taller={e} />
                                         {enLanding && (
-                                            <span className="chip" style={{ '--c': 'var(--brand-secondary)' }}>
+                                            <span className="chip wp-vivo" style={{ '--c': 'var(--brand-secondary)' }} data-tip="Es el que muestran las landings ahora">
                                                 <Radio aria-hidden="true" /> En la landing ahora
                                             </span>
                                         )}
@@ -219,20 +201,14 @@ const WorkshopProximosView = ({ events, onEdit, onDelete, onProgramado }) => {
                                 </div>
 
                                 <div className="wp-taller-btns">
-                                    <Button icon={<Megaphone aria-hidden="true" />} onClick={() => abrirVentana('broadcast-taller', { tallerId: e.id })}
-                                        aria-label={`Broadcast de ${e.name}`}>
-                                        Broadcast
-                                    </Button>
-                                    <Button icon={<Users aria-hidden="true" />} onClick={() => setConGrupos(e)}
-                                        aria-label={`Grupos de ${e.name}`}>
-                                        Grupos
-                                    </Button>
-                                    <button type="button" className="ibtn ibtn--sm" onClick={() => onEdit(e)} title="Editar taller" aria-label={`Editar ${e.name}`}>
-                                        <Edit2 aria-hidden="true" />
-                                    </button>
-                                    <button type="button" className="ibtn ibtn--sm" onClick={() => onDelete(e.id)} title="Eliminar taller" aria-label={`Eliminar ${e.name}`}>
-                                        <Trash2 aria-hidden="true" />
-                                    </button>
+                                    <IconButton size="sm" icon={<Megaphone aria-hidden="true" />} label={`Broadcast de ${e.name}`} data-tip="Broadcast"
+                                        onClick={() => abrirVentana('broadcast-taller', { tallerId: e.id })} />
+                                    <IconButton size="sm" icon={<Users aria-hidden="true" />} label={`Grupos de ${e.name}`} data-tip="Grupos de WhatsApp"
+                                        onClick={() => setConGrupos(e)} />
+                                    <IconButton size="sm" icon={<Edit2 aria-hidden="true" />} label={`Editar ${e.name}`} data-tip="Editar"
+                                        onClick={() => onEdit(e)} />
+                                    <IconButton size="sm" danger icon={<Trash2 aria-hidden="true" />} label={`Eliminar ${e.name}`} data-tip="Eliminar"
+                                        onClick={() => onDelete(e.id)} />
                                 </div>
                             </motion.li>
                         );
