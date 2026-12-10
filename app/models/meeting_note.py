@@ -27,6 +27,8 @@ class MeetingNote(ConPersona, db.Model):
     recording_url = db.Column(db.String(500), nullable=True)
     summary = db.Column(db.Text, nullable=True)
     content = db.Column(db.Text, nullable=True)  # el Doc entero en markdown
+    # La transcripción literal (la pestaña del Doc), si la reunión salió con transcripción (ADR-W478).
+    transcript = db.Column(db.Text, nullable=True)
     appointment_id = db.Column(db.Integer, db.ForeignKey('appointments.id', ondelete='SET NULL'),
                                nullable=True, index=True)
     # Cómo se vinculó la agenda: 'evento' o 'invitado'.
@@ -61,6 +63,7 @@ class MeetingNote(ConPersona, db.Model):
             'guests': self.guests or [],
             'recording_url': self.recording_url,
             'doc_url': self.doc_url,
+            'has_transcript': bool(self.transcript),
             'summary': self.summary,
             'calendar_event_id': self.calendar_event_id,
             'appointment_id': self.appointment_id,
@@ -68,4 +71,5 @@ class MeetingNote(ConPersona, db.Model):
         }
         if con_contenido:
             datos['content'] = self.content
+            datos['transcript'] = self.transcript
         return datos

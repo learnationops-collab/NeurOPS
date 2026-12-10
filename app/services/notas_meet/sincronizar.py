@@ -116,6 +116,7 @@ def _guardar(archivo, texto, equipo, reglas, email):
     nota.recording_url = parseo.grabacion(texto)
     nota.summary = parseo.resumen(texto)
     nota.content = parseo.contenido(texto)
+    nota.transcript = parseo.transcripcion(texto)
     nota.drive_modified_at = _fecha_drive(archivo['modifiedTime'])
     _completar(nota, archivo['name'], texto, equipo, reglas)
     return nota

@@ -25,6 +25,12 @@ const Nota = ({ n, abierta }) => (
                 <summary className="t-sm">Nota completa</summary>
                 <NotaMarkdown texto={n.content} />
             </details>
+            {n.transcript && (
+                <details className="fi-meet-todo">
+                    <summary className="t-sm">Transcripción</summary>
+                    <NotaMarkdown texto={n.transcript} />
+                </details>
+            )}
         </div>
     </SeccionColapsable>
 );

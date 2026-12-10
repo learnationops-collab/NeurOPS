@@ -118,6 +118,23 @@ def resumen(texto):
     return re.sub(r'\n\s*\n+', '\n\n', cuerpo) or None
 
 
+# La pestaña de la transcripción literal, al final del Doc cuando la reunión salió con transcripción (ADR-W478).
+_TRANSCRIPCION = re.compile(r'^#{1,6}\s*\**[^\n]*?\\?-\s*(?:Transcripción|Transcript)\**\s*$', re.M)
+_FIN_TRANSCRIPCION = re.compile(r'\n\s*#{1,6}\s*\**(?:La transcripción finalizó|Transcription ended)', re.I)
+_ANCLA = re.compile(r'\s*\{#[\d:]+\}')
+
+
+def transcripcion(texto):
+    """La transcripción literal del Doc (marcas de tiempo y quién habla), sin el aviso de Google, o None."""
+    m = _TRANSCRIPCION.search(texto or '')
+    if not m:
+        return None
+    cuerpo = texto[m.end():]
+    fin = _FIN_TRANSCRIPCION.search(cuerpo)
+    cuerpo = _ANCLA.sub('', cuerpo[:fin.start()] if fin else cuerpo).strip()
+    return re.sub(r'\n\s*\n+', '\n\n', cuerpo) or None
+
+
 def contenido(texto):
     """Las notas del Doc sin el pie de Google (la encuesta y el aviso de revisar las notas) ni la transcripción.
     Si arranca con «Notas rápidas», las completas: la pestaña siguiente."""

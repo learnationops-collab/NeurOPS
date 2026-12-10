@@ -863,3 +863,7 @@
 ### 10/12/2026 · Portal al lado de Herramientas y fotos en los avatares (ADR-W477)
 - El Portal vuelve: botón fijo al lado de Herramientas en todos los docks. Herramientas vuelve a mostrar Portal, Cerrar sesión, avisos y reportes (se escondían hasta buscar desde W462) ([catalogoHerramientas.js](../../frontend/src/ventanas/catalogoHerramientas.js), [DockSecciones.jsx](../../frontend/src/pages/comercial/components/DockSecciones.jsx)).
 - El avatar (dock, tarjeta de sesión, Configuración, Simular) muestra la foto que cada uno cargó; sin foto, las iniciales ([AvatarIniciales.jsx](../../frontend/src/sesion/AvatarIniciales.jsx), [fotos.js](../../frontend/src/sesion/fotos.js), `GET /auth/fotos`).
+
+### 10/12/2026 · Closing y triage graban por team@, y la transcripción literal llega a la ficha (ADR-W478)
+- Las llamadas nuevas de cualquier closer o triage las organiza team@: salen con grabación, transcripción y notas de Gemini en el Drive que Work lee ([organizador.py](../../app/agendas_v2/organizador.py)).
+- La nota de Meet guarda la transcripción literal y la ficha la muestra en Reuniones › Transcripción ([parseo.py](../../app/services/notas_meet/parseo.py), [TabReuniones.jsx](../../frontend/src/components/ficha/tabs/TabReuniones.jsx); migración `f4b8d2a6c1e3`).

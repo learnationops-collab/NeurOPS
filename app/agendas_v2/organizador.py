@@ -87,18 +87,16 @@ def borrar_evento(appt, avisar=False):
     return GoogleService.delete_event(user_id, appt.google_event_id, calendar_id, avisar=avisar)
 
 
-# --- Llamadas de venta que organiza team@ (ADR-W450) -------------------------------------------------------
-# Los closers de LLAMADAS_TEAM_EMAILS: su llamada se crea como una Momentum (team@ organiza e invita al closer y
-# al lead), así sale con grabación, transcripción y notas de Gemini aunque su cuenta sea un Gmail sin Meet pago.
+# --- Llamadas de venta que organiza team@ (ADR-W450, ADR-W478) ---------------------------------------------
+# Las de todo closer y triage: su llamada se crea como una Momentum (team@ organiza e invita al closer y al lead),
+# así sale con grabación, transcripción y notas de Gemini en el Drive de team@, aunque su cuenta sea un Gmail.
 # Cada closer tiene su calendario dentro de team@ («Llamadas · nombre»), el que se comparte con los setters.
-
-def _emails_llamadas():
-    return {e.strip().lower() for e in os.environ.get('LLAMADAS_TEAM_EMAILS', '').split(',') if e.strip()}
+ROLES_LLAMADAS = ('closer', 'triage')
 
 
 def organiza_llamadas(closer):
     """¿Las llamadas de venta de `closer` (User) las organiza team@?"""
-    return bool(closer and closer.email and closer.email.strip().lower() in _emails_llamadas())
+    return bool(closer and closer.email and any(closer.tiene_rol(r) for r in ROLES_LLAMADAS))
 
 
 def calendario_de_llamadas(closer):

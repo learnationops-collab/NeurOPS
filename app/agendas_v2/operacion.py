@@ -305,7 +305,7 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
     email = _o_none(lead.get('email')) if invitar else None
     from app.agendas_v2 import organizador
 
-    # Las de los closers de LLAMADAS_TEAM_EMAILS las organiza team@ e invita al closer (ADR-W450).
+    # Las de closers y triage las organiza team@ e invita al closer (ADR-W450, ADR-W478).
     equipo = organizador.calendario_de_llamadas(closer) if organizador.organiza_llamadas(closer) else None
     try:
         # Una C/D queda «Disponible» en Google: un lead A/B puede tomar su horario (desplazar.py).
