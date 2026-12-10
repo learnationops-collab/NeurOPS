@@ -134,12 +134,12 @@
    todo el ancho (Mario, 10/12/2026); el alto lo pone `useAltoLibre` para que la tabla termine antes del dock y scrollee adentro. */
 .dc-shell .sa-claves { display: grid; gap: 12px; }
 .dc-shell .sa-claves > .panel-cab { margin: 0; padding: 0 2px; }
-.dc-shell .sa-tw--cols { --sa-fondo: var(--bg-flotante); overscroll-behavior: contain; border-top: 1px solid var(--border-subtle); }
-.dc-shell .sa-tw--cols thead th { position: sticky; top: 0; z-index: 3; background: var(--sa-fondo); padding-top: 10px;
+.dc-shell .sa-tw--cols { --sa-fondo: var(--bg-flotante); overscroll-behavior: contain; }
+.dc-shell .sa-tw--cols thead th { position: sticky; top: 0; z-index: 3; background: var(--sa-fondo); padding-top: 16px;
     box-shadow: inset 0 -1px 0 var(--border-main); }
 .dc-shell .sa-tw--cols thead th.sa-fija { z-index: 4; }
 .dc-shell .sa-tw--cols table { table-layout: fixed; min-width: 100%; font-size: 14.5px; }
-.dc-shell .sa-tw--cols th { font-size: 12.5px; padding: 0 12px 10px; cursor: grab; user-select: none; touch-action: none;
+.dc-shell .sa-tw--cols th { font-size: 12.5px; padding: 16px 12px 10px; cursor: grab; user-select: none; touch-action: none;
     transition: color .15s ease, background .15s ease; }
 .dc-shell .sa-tw--cols th:hover { color: var(--text-on-surface); }
 .dc-shell .sa-tw--cols td { padding: 11px 12px; overflow: hidden; text-overflow: ellipsis; }
@@ -147,16 +147,8 @@
 .dc-shell .sa-tw--cols .sa-fija { position: sticky; left: 0; z-index: 2; cursor: default; transition: box-shadow .2s ease; }
 /* Corrida a la derecha: la palabra se pinta y hace sombra sobre lo que pasa por debajo. */
 .dc-shell .sa-tw--corrida .sa-fija { background: var(--sa-fondo); box-shadow: 1px 0 0 var(--border-main), 8px 0 16px -8px rgba(0, 0, 0, .55); }
-.dc-shell .sa-th { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; max-width: 100%; overflow: hidden;
-    text-overflow: ellipsis; vertical-align: middle; }
-.dc-shell .sa-fija .sa-th { justify-content: flex-start; }
-.dc-shell .sa-th svg { flex: none; opacity: .75; }
-/* Agarrar y mover: el ícono de agarre aparece al pasar el mouse; la columna agarrada se pinta entera mientras se desliza. */
-.dc-shell .sa-grip { position: absolute; left: 2px; top: 1px; opacity: 0; color: var(--text-muted); transition: opacity .15s ease, transform .15s ease; }
-.dc-shell .sa-tw--cols th:hover .sa-grip { opacity: .8; }
 .dc-shell .sa-tw--cols th[data-arrastrando] { cursor: grabbing; color: var(--brand-secondary);
     background: color-mix(in srgb, var(--brand-secondary) 14%, transparent); border-radius: 10px 10px 0 0; }
-.dc-shell .sa-tw--cols th[data-arrastrando] .sa-grip { opacity: 1; color: var(--brand-secondary); transform: scale(1.15); }
 .dc-shell .sa-tw--cols td.sa-col-mov { background: color-mix(in srgb, var(--brand-secondary) 9%, transparent); }
 .dc-shell .sa-tw--cols tr:last-child td.sa-col-mov { border-radius: 0 0 10px 10px; }
 .dc-shell .sa-tw--moviendo th:not([data-arrastrando]), .dc-shell .sa-tw--moviendo td:not(.sa-col-mov):not(.sa-fija) { opacity: .7; transition: opacity .15s ease; }
@@ -177,6 +169,44 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-icono-n { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
     font-size: 10px; font-weight: 800; color: var(--on-brand); background: var(--brand-secondary); }
 
+/* Encabezados de ícono (Mario, 10/12/2026): la ficha en el color de la cifra, con su insignia; el nombre, al pasar o tocar. */
+.dc-shell .sa-hd { position: relative; display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
+.dc-shell .sa-hd--palabra > span:last-child { font-size: 12.5px; font-weight: 700; letter-spacing: .02em; color: var(--text-muted); }
+.dc-shell .sa-ic { position: relative; display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; color: var(--t);
+    background: color-mix(in srgb, var(--t) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 32%, transparent);
+    transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .2s ease, background .2s ease;
+    animation: sa-ic-in .5s cubic-bezier(.34, 1.56, .64, 1) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+.dc-shell .sa-ic--chico { width: 24px; height: 24px; border-radius: 8px; animation: none; }
+.dc-shell .sa-ic-ins { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--t); color: var(--bg-flotante); box-shadow: 0 0 0 2px var(--sa-fondo, var(--bg-flotante)); }
+.dc-shell .sa-ic--chico .sa-ic-ins { right: -3px; bottom: -3px; width: 11px; height: 11px; }
+@keyframes sa-ic-in { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
+@keyframes sa-ic-hop { 35% { transform: translateY(-2px) rotate(-10deg); } 70% { transform: rotate(5deg); } }
+.dc-shell .sa-tw--cols th:hover .sa-ic, .dc-shell .sa-tw--cols th:focus-visible .sa-ic, .dc-shell .sa-tw--cols th[data-nombre] .sa-ic {
+    transform: translateY(-2px) scale(1.06); background: color-mix(in srgb, var(--t) 24%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t) 60%, transparent), 0 8px 20px -8px var(--t); }
+.dc-shell .sa-tw--cols th:hover .sa-ic > svg { animation: sa-ic-hop .55s cubic-bezier(.34, 1.56, .64, 1); }
+/* El agarre: una pastilla arriba de la ficha que aparece al pasar el mouse y se pinta mientras se arrastra. */
+.dc-shell .sa-grip { position: absolute; left: 50%; top: -12px; display: grid; place-items: center; width: 24px; height: 11px; border-radius: 999px;
+    color: var(--text-on-surface); background: color-mix(in srgb, var(--text-on-surface) 16%, var(--bg-flotante)); opacity: 0; pointer-events: none;
+    transform: translate(-50%, 4px); transition: opacity .15s ease, transform .2s cubic-bezier(.16, 1, .3, 1), background .15s ease; }
+.dc-shell .sa-tw--cols th:hover .sa-grip { opacity: .85; transform: translate(-50%, 0); }
+.dc-shell .sa-tw--cols th[data-arrastrando] .sa-grip { opacity: 1; transform: translate(-50%, 0) scale(1.1); background: var(--brand-secondary); color: var(--on-brand); }
+/* El nombre: una burbuja bajo la ficha, alineada a la derecha (a la izquierda en la primera columna, que tiene la palabra al lado). */
+.dc-shell .sa-hd-nombre { position: absolute; right: 6px; top: calc(100% - 2px); z-index: 5; display: grid; gap: 3px; width: max-content; max-width: 230px;
+    padding: 9px 12px; border-radius: 12px; text-align: left; white-space: normal; cursor: default; pointer-events: none;
+    background: var(--bg-flotante); border: 1px solid var(--border-main); box-shadow: 0 16px 36px rgba(0, 0, 0, .5); color: var(--text-on-surface);
+    opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top right; transition: opacity .15s ease, transform .2s cubic-bezier(.16, 1, .3, 1); }
+.dc-shell .sa-tw--cols th.sa-fija + th .sa-hd-nombre { right: auto; left: 6px; transform-origin: top left; }
+.dc-shell .sa-hd-nombre b { font-size: 13px; font-weight: 700; }
+.dc-shell .sa-hd-nombre small { font-size: 11.5px; font-weight: 500; line-height: 1.4; color: var(--text-muted); }
+.dc-shell .sa-tw--cols th:hover > .sa-hd-nombre, .dc-shell .sa-tw--cols th:focus-visible > .sa-hd-nombre,
+.dc-shell .sa-tw--cols th[data-nombre] > .sa-hd-nombre { opacity: 1; transform: none; }
+.dc-shell .sa-tw--moviendo .sa-hd-nombre { display: none; }
+/* Los controles de la tabla en la cabecera de la página. */
+.dc-shell .ui-ibtn.sa-selcol-btn { position: relative; }
+.dc-shell .ui-ibtn.sa-selcol-btn--on, .dc-shell .ui-ibtn.sa-selcol-btn[aria-expanded='true'] { color: var(--brand-secondary); border-color: var(--brand-secondary-border); }
+
 /* Elegir columnas */
 .dc-shell .sa-selcol { position: relative; }
 .dc-shell .sa-selcol-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; gap: 2px; width: 248px; padding: 8px;
@@ -188,7 +218,7 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-selcol-op { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; border-radius: 10px;
     background: var(--bg-flotante); }
 .dc-shell .sa-selcol-op:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, var(--bg-flotante)); }
-.dc-shell .sa-selcol-lab { display: grid; grid-template-columns: 18px 18px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px 8px 2px;
+.dc-shell .sa-selcol-lab { display: grid; grid-template-columns: 18px 24px minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px 8px 2px;
     font-size: 13.5px; font-weight: 600; cursor: pointer; animation: sa-entra .25s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 14ms); }
 .dc-shell .sa-selcol-grip { display: grid; place-items: center; width: 24px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--text-muted);
     opacity: .55; cursor: grab; touch-action: none; transition: opacity .15s ease, color .15s ease; }
@@ -211,7 +241,7 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-kw-celda--sola { grid-template-columns: minmax(0, 1fr); }
 .dc-shell .sa-kw-celda--sola > .sa-kw-meta, .dc-shell .sa-kw-celda--sola > .sa-kw-pausa { grid-column: 1; }
 .dc-shell .sa-kw-celda .sa-kw { min-width: 0; }
-.dc-shell .sa-kw-linea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dc-shell .sa-kw-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .dc-shell .sa-kw-linea .sa-kw { flex: 0 1 auto; }
 .dc-shell .sa-kw-linea .sa-funnel { flex: none; }
 .dc-shell .sa-funnel--sin { color: var(--text-muted); }
@@ -299,6 +329,8 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 
 @media (prefers-reduced-motion: reduce) {
     .dc-shell .sa-pc-pista i, .dc-shell .sa-pestana, .dc-shell .sa-roas, .dc-shell .sa-tw--cols tr.sa-fila, .dc-shell .sa-tw--cols tr.sa-sub,
-    .dc-shell .sa-tw--cols .sa-pista > i, .dc-shell .sa-selcol-pop, .dc-shell .sa-selcol-op, .dc-shell tr:hover .sa-funnel svg { animation: none; }
+    .dc-shell .sa-tw--cols .sa-pista > i, .dc-shell .sa-selcol-pop, .dc-shell .sa-selcol-lab, .dc-shell tr:hover .sa-funnel svg, .dc-shell .sa-ic,
+    .dc-shell .sa-tw--cols th:hover .sa-ic > svg { animation: none; }
+    .dc-shell .sa-ic, .dc-shell .sa-hd-nombre { transition: none; }
     .dc-shell .sa-flecha, .dc-shell .sa-grip { transition: none; }
 }

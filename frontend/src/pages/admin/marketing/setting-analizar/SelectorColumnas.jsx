@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { Check, Columns, GripVertical } from 'lucide-react';
+import IconoColumna from './IconoColumna';
 
 /** Una columna de la lista: el agarre la mueve (mouse o flechas), el resto la prende y la apaga. */
 const Opcion = ({ x, col, i, total }) => {
     const controles = useDragControls();
     const on = !col.ocultas.includes(x.key);
-    const Icono = x.Icono;
     const mover = (paso) => {
         const vecina = col.orden[i + paso];
         if (vecina) col.moverA(x.key, vecina);
@@ -14,7 +14,7 @@ const Opcion = ({ x, col, i, total }) => {
     return (
         <Reorder.Item value={x.key} dragListener={false} dragControls={controles} className="sa-selcol-op" style={{ '--i': i }}
             whileDrag={{ scale: 1.03, boxShadow: '0 12px 28px rgba(0,0,0,.45)', zIndex: 2 }}>
-            <button type="button" className="sa-selcol-grip" aria-label={`Mover ${x.rot} (flechas arriba y abajo)`} title="Arrastrá para ordenar"
+            <button type="button" className="sa-selcol-grip" aria-label={`Mover ${x.nombre || x.rot} (flechas arriba y abajo)`} title="Arrastrá para ordenar"
                 onPointerDown={(e) => { e.preventDefault(); controles.start(e); }}
                 onKeyDown={(e) => {
                     if (e.key === 'ArrowUp' && i > 0) { e.preventDefault(); mover(-1); }
@@ -25,8 +25,8 @@ const Opcion = ({ x, col, i, total }) => {
             <label className="sa-selcol-lab">
                 <input type="checkbox" checked={on} onChange={() => col.alternarOculta(x.key)} disabled={on && col.visibles.length === 1} />
                 <span className="sa-selcol-check" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
-                <span className="sa-selcol-ico" aria-hidden="true">{Icono ? <Icono size={14} /> : <b>$</b>}</span>
-                {x.rot}
+                <IconoColumna x={x} chico />
+                {x.nombre || x.rot}
             </label>
         </Reorder.Item>
     );
@@ -51,9 +51,9 @@ const SelectorColumnas = ({ columnas, col }) => {
 
     return (
         <div className="sa-selcol" ref={caja}>
-            <button type="button" className={`sa-icono${ocultas ? ' sa-icono--on' : ''}`} aria-expanded={abierto} aria-controls={id}
-                onClick={() => setAbierto((a) => !a)} title="Columnas: cuáles y en qué orden" aria-label="Elegir y ordenar columnas">
-                <Columns size={15} aria-hidden="true" />
+            <button type="button" className={`ui-ibtn sa-selcol-btn${ocultas ? ' sa-selcol-btn--on' : ''}`} aria-expanded={abierto} aria-controls={id}
+                onClick={() => setAbierto((a) => !a)} data-tip="Columnas|Cuáles se ven y en qué orden" aria-label="Elegir y ordenar columnas">
+                <Columns aria-hidden="true" />
                 {ocultas > 0 && <span className="sa-icono-n">{ocultas}</span>}
             </button>
             {abierto && (

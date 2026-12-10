@@ -955,3 +955,9 @@
 - Nueva vista Change: cada cifra de Setting día por día (gasto, resultados de Meta, entrantes, cualificados, % cualificación, costos, agendas, ventas, cash y ROAS) en barras, curva o mapa, con comparar, picos y caídas, tendencia y palabras. Se abre por funnel y sigue al Filtro.
 - Analysis: la tabla sin recuadro, a todo el ancho, termina antes del dock y scrollea adentro con el encabezado fijo.
 - El botón de columnas también las ordena: se arrastran por el agarre.
+
+### 10/12/2026 · Analysis de borde a borde, con íconos (ADR-W503)
+- La tabla de palabras ocupa todo el ancho; sin el título ni la pregunta de la vista.
+- Columnas, Activas y Todas pasaron a la cabecera, al lado de Dashboard · Analysis · Change · Leads.
+- Los encabezados son íconos de color (bandeja, persona con corona, calendario, bolsa, billetera, cohete…); los costos, en ámbar con un $. Al pasar o tocar, dicen su nombre.
+- El agarre para mover columnas es una pastilla nueva arriba del ícono.

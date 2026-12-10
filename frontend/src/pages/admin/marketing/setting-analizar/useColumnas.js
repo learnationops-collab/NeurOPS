@@ -26,6 +26,7 @@ export const useColumnas = (llave, columnas) => {
     const [ocultas, setOcultas] = useState(() => (guardado.ocultas || []).filter((k) => porDefecto.includes(k)));
     const [arrastrada, setArrastrada] = useState(null);
     const achicando = useRef(false);
+    const ultimoArrastre = useRef(0);
 
     useEffect(() => {
         try { localStorage.setItem(llave, JSON.stringify({ orden, anchos, ocultas })); } catch { /* sin almacenamiento: queda por esta visita */ }
@@ -86,6 +87,7 @@ export const useColumnas = (llave, columnas) => {
                 else if (c && ev.clientX < c.left + 48) caja.scrollLeft -= 16;
             };
             const fin = () => {
+                if (activo) ultimoArrastre.current = Date.now();
                 window.removeEventListener('pointermove', mov);
                 window.removeEventListener('pointerup', fin);
                 window.removeEventListener('pointercancel', fin);
@@ -140,6 +142,9 @@ export const useColumnas = (llave, columnas) => {
         onDoubleClick: () => setAnchos((a) => { const { [key]: _, ...resto } = a; return resto; }),
     });
 
-    return { orden, fijarOrden: setOrden, moverA, visibles, ocultas, ancho, cambiado, arrastrada, restablecer, alternarOculta, mostrarTodas,
+    /** Si el clic que llega es el final de un arrastre (y no un toque para ver el nombre). */
+    const acabaDeArrastrar = () => Date.now() - ultimoArrastre.current < 250;
+
+    return { orden, fijarOrden: setOrden, moverA, acabaDeArrastrar, visibles, ocultas, ancho, cambiado, arrastrada, restablecer, alternarOculta, mostrarTodas,
         propsCabecera, propsBorde };
 };

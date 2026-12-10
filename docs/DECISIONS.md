@@ -4231,3 +4231,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El selector de columnas ordena: cada columna se arrastra por su agarre (o flechas arriba y abajo).
 - **Qué se pierde:** las cifras de Change cuentan como la tabla de palabras (agendas por fecha de alta, ventas por día del cobro): no siguen «Contar por». Pedir Change corre el tablero tres veces (período, anterior y semana anterior).
 - **Consecuencias:** el piso de la banda normal del ROAS es 0.5x. Una palabra sin funnel en ninguna campaña solo suma en «Todas».
+
+## ADR-W503 · Analysis: tabla de borde a borde, controles en la cabecera y encabezados de ícono
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (sigue a ADR-W502)
+- **Contexto:** Mario veía aire a los costados de la tabla, el título «Palabras clave» y el subtítulo de la vista de más, los controles de la tabla en una fila propia, los encabezados en texto «feos» y el agarre de mover columnas de poca calidad.
+- **Decisión:**
+  - La tabla va de borde a borde de la ventana; el margen de la página queda como aire de la primera y la última celda.
+  - Sin la fila de título: los controles (volver a las columnas de siempre, columnas y Activas · Todas) van en la cabecera de la página, al lado de Dashboard · Analysis · Change · Leads, por un `slot` que la página le pasa a la vista. Los controles son los estándar (`IconButton`, `Segmented`).
+  - Marketing deja de mostrar la pregunta de cada vista al lado del título.
+  - Cada encabezado es un ícono en el color de su cifra: bandeja (entrantes), persona con corona (cualificados), corona con % (% de cualificados), calendario (agendas), bolsa (ventas), billetera (cash), cohete (ROAS), monedas (gasto), megáfono (Meta). Los costos llevan el ícono de su cifra en ámbar con una insignia de $. Entran en cascada y se mueven al pasar el mouse; al pasar o tocar, una burbuja dice el nombre y qué es.
+  - El agarre es una pastilla arriba del ícono que aparece al pasar el mouse y se pinta de rosa mientras se arrastra. El nombre de la palabra no se corta: el funnel baja a otra línea si no entra.
+- **Qué se pierde:** el nombre de cada columna a la vista; hay que pasar el mouse o tocarla. La pregunta de cada vista.
+- **Consecuencias:** los anchos por defecto de las columnas bajaron (los guardados de cada quien siguen).

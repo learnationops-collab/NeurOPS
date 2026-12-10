@@ -1,4 +1,4 @@
-import { Banknote, CalendarCheck, MessageCircle, ShoppingBag, TrendingUp, UserCheck, Users, Wallet } from 'lucide-react';
+import { CalendarCheck, Coins, Crown, DollarSign, Inbox, Megaphone, Percent, Rocket, ShoppingBag, User, Wallet } from 'lucide-react';
 import { colorRoas, div, metaDeClave, num, pct, pct1, roas, usd, validado, veces, veredictoDeClave } from './cuentas';
 
 /** Una cifra que abre su lista. */
@@ -23,12 +23,13 @@ const porc = (c, ver) => {
 
 /**
  * Las columnas de Palabras clave: rótulo, ancho por defecto y qué muestra cada tipo de fila (una palabra, «Otras, sin
- * gasto» (y cada palabra suya, abierta), «Sin palabra clave» y el total). `Icono`: el del encabezado.
+ * gasto» (y cada palabra suya, abierta), «Sin palabra clave» y el total). El encabezado es un ícono (Mario, 10/12/2026): `Icono` en
+ * su color (`tono`), con una `Insignia` chica ($ en los costos, que van en ámbar); el `nombre` aparece al pasar el mouse o al tocarlo.
  * `h`: { ver, cuadre, abrir, landings }.
  */
 export const COLUMNAS = [
     {
-        key: 'meta', rot: 'Meta', Icono: MessageCircle, ancho: 104, ayuda: 'Resultados de Meta (clic + vista). «!»: no coincide con los que escribieron la palabra.',
+        key: 'meta', rot: 'Meta', nombre: 'Resultados de Meta', Icono: Megaphone, tono: 'cat-5', ancho: 92, ayuda: 'Clic + vista. «!»: no coincide con los que escribieron la palabra.',
         fila: (c, { cuadre }) => {
             const n = metaDeClave(c);
             if (!n) return '—';
@@ -39,56 +40,56 @@ export const COLUMNAS = [
         sin: (s) => num(s.mensajes), total: (t) => num(t.meta_mensajes),
     },
     {
-        key: 'entrantes', rot: 'Entrantes', Icono: Users, ancho: 104,
+        key: 'entrantes', rot: 'Entrantes', nombre: 'Entrantes', Icono: Inbox, tono: 'info', ancho: 92, ayuda: 'Los que escribieron la palabra.',
         fila: (c, { abrir }) => <Cel n={c.entrantes} onClick={abrir('entrantes', c, 'Entrantes')}>{num(c.entrantes)}</Cel>,
         otras: deOtra('entrantes', 'entrantes', 'Entrantes'), sin: () => 0, total: (t) => num(t.entrantes),
     },
     {
-        key: 'costo_lead', rot: '$ / lead', ancho: 92, ayuda: 'Gasto ÷ entrantes.',
+        key: 'costo_lead', rot: '$ / lead', nombre: 'Costo por lead', Icono: Inbox, Insignia: DollarSign, tono: 'warning', ancho: 88, ayuda: 'Gasto ÷ entrantes.',
         fila: (c) => usd(div(c.gasto, c.entrantes)), total: (t) => usd(div(t.gasto, t.entrantes)),
     },
     {
-        key: 'cualificados', rot: 'Cualificados', Icono: UserCheck, ancho: 124,
+        key: 'cualificados', rot: 'Cualificados', nombre: 'Cualificados', Icono: User, Insignia: Crown, tono: 'cat-6', ancho: 100, ayuda: 'Entrantes que calificaron.',
         fila: (c, { abrir }) => <Cel n={c.cualificados} onClick={abrir('cualificados', c, 'Cualificados')}>{num(c.cualificados)}</Cel>,
         otras: deOtra('cualificados', 'cualificados', 'Cualificados'), sin: () => 0, total: (t) => num(t.cualificados),
     },
     {
-        key: 'pct', rot: '% cualif.', ancho: 140,
+        key: 'pct', rot: '% cualif.', nombre: '% de cualificados', Icono: Crown, Insignia: Percent, tono: 'cat-6', ancho: 132, ayuda: 'Cualificados ÷ entrantes.',
         fila: (c, { ver }) => porc(c, ver), otras: (o) => pct1(o.cualificados, o.entrantes), total: (t) => pct1(t.cualificados, t.entrantes),
     },
     {
-        key: 'costo_cualif', rot: '$ / cualif.', ancho: 104, ayuda: 'Gasto ÷ cualificados.',
+        key: 'costo_cualif', rot: '$ / cualif.', nombre: 'Costo por cualificado', Icono: Crown, Insignia: DollarSign, tono: 'warning', ancho: 96, ayuda: 'Gasto ÷ cualificados.',
         fila: (c) => usd(div(c.gasto, c.cualificados)), total: (t) => usd(div(t.gasto, t.cualificados)),
     },
     {
-        key: 'agendas', rot: 'Agendas', Icono: CalendarCheck, ancho: 100,
+        key: 'agendas', rot: 'Agendas', nombre: 'Agendas', Icono: CalendarCheck, tono: 'brand-secondary', ancho: 84,
         fila: (c, { abrir }) => <Cel n={c.agendas} onClick={abrir('agendas', c, 'Agendas')}>{c.agendas}</Cel>,
         otras: deOtra('agendas', 'agendas', 'Agendas'), sin: () => 0, total: (t) => t.agendas,
     },
     {
-        key: 'costo_agenda', rot: '$ / agenda', ancho: 108,
+        key: 'costo_agenda', rot: '$ / agenda', nombre: 'Costo por agenda', Icono: CalendarCheck, Insignia: DollarSign, tono: 'warning', ancho: 100, ayuda: 'Gasto ÷ agendas.',
         fila: (c) => usd(div(c.gasto, c.agendas)), total: (t) => usd(div(t.gasto, t.agendas)),
     },
     {
-        key: 'ventas', rot: 'Ventas', Icono: ShoppingBag, ancho: 92,
+        key: 'ventas', rot: 'Ventas', nombre: 'Ventas', Icono: ShoppingBag, tono: 'success', ancho: 80,
         fila: (c, { abrir }) => <Cel n={c.ventas} onClick={abrir('ventas', c, 'Ventas')}>{c.ventas}</Cel>,
         otras: deOtra('ventas', 'ventas', 'Ventas'), sin: () => 0, total: (t) => t.ventas,
     },
     {
-        key: 'costo_venta', rot: '$ / venta', ancho: 100,
+        key: 'costo_venta', rot: '$ / venta', nombre: 'Costo por venta', Icono: ShoppingBag, Insignia: DollarSign, tono: 'warning', ancho: 96, ayuda: 'Gasto ÷ ventas.',
         fila: (c) => usd(div(c.gasto, c.ventas)), total: (t) => usd(div(t.gasto, t.ventas)),
     },
     {
-        key: 'cash', rot: 'Cash collected', Icono: Wallet, ancho: 150, ayuda: 'Lo cobrado de las ventas nuevas del período, neto de comisiones.',
+        key: 'cash', rot: 'Cash collected', nombre: 'Cash collected', Icono: Wallet, tono: 'success', ancho: 116, ayuda: 'Lo cobrado de las ventas nuevas del período, neto de comisiones.',
         fila: (c, { abrir }) => (c.new_cash ? <Cel n onClick={abrir('ventas', c, 'Ventas')}>{usd(c.new_cash)}</Cel> : '—'),
         otras: (o, h) => (o.new_cash ? deOtra('new_cash', 'ventas', 'Ventas', usd)(o, h) : '—'), total: (t) => usd(t.new_cash),
     },
     {
-        key: 'roas', rot: 'ROAS', Icono: TrendingUp, ancho: 92, ayuda: 'Cash collected ÷ gasto. Verde desde 3x; amarillo desde 1x (recupera lo gastado).',
+        key: 'roas', rot: 'ROAS', nombre: 'ROAS', Icono: Rocket, tono: 'brand-secondary', ancho: 84, ayuda: 'Cash collected ÷ gasto. Verde desde 3x; amarillo desde 1x (recupera lo gastado).',
         fila: (c) => (c.gasto ? <Roas x={roas(c.new_cash, c.gasto)} /> : '—'), total: (t) => <Roas x={roas(t.new_cash, t.gasto)} />,
     },
     {
-        key: 'gasto', rot: 'Gasto', Icono: Banknote, ancho: 104,
+        key: 'gasto', rot: 'Gasto', nombre: 'Gasto', Icono: Coins, tono: 'warning', ancho: 100, ayuda: 'Lo que gastó Meta en sus anuncios.',
         fila: (c, { ver, cuadre, landings }) => <>
             <Cel n={c.gasto} onClick={() => (landings.has(c.clave) ? cuadre('gasto') : ver('gasto', { clave: c.clave, titulo: `Gasto · ${c.nombre}` }))}>
                 {usd(c.gasto)}

@@ -62,7 +62,7 @@ const Esqueleto = ({ parte }) => (parte === 'tabla' ? (
  * «¿Coincide con Meta?», por qué no califican, países, público y segmentos. Toda cifra abre su lista (`ver`); todo sello
  * o renglón de verificación, su cuadre (`cuadre`); el nombre de una palabra, su ficha.
  */
-const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla' }) => {
+const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla', slot = null }) => {
     const { datos: d, error, cargando } = useDatosCacheados(`mk:analizar-setting:${rango.desde}:${rango.hasta}`,
         (signal) => pedirAnalizar(rango.desde, rango.hasta, { signal }), { version });
     const { abrir: abrirRegistros, panel: panelRegistros } = useVerRegistros();
@@ -107,7 +107,7 @@ const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla' }) => {
     return (
         <div className={`vista sa${cargando ? ' mk-recargando' : ''}`}>
             <div className="tc">
-                {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} /> : (
+                {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} slot={slot} /> : (
                     <>
                         <Tiles d={d} ver={ver} cuadre={cuadre} />
                         <Embudo d={d} ver={ver} />

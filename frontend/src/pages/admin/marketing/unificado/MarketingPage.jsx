@@ -19,7 +19,7 @@ import { useEstadoDeMeta } from '../anuncios/useEstadoDeMeta';
 import { segmentoDeUrl } from '../todos/FiltroSegmentoMarketing';
 import FiltroCabecera from './FiltroCabecera';
 import { limpiarPagina, seccionesPagina } from './seccionesPagina';
-import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe, vistaDe } from './secciones';
+import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe } from './secciones';
 import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
@@ -64,6 +64,7 @@ const MarketingPage = () => {
     const conSegmento = seccion.id === 'resumen' || seccion.id === 'otras';
     const { base, elegirBase } = useBaseDeConteo();
     const [version, setVersion] = useState(0);
+    const [slot, setSlot] = useState(null);
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
     // Lo cambiado en una herramienta de Marketing (una clave, un embudo, una sincronización) se ve acá.
     useEffect(() => {
@@ -104,9 +105,10 @@ const MarketingPage = () => {
             <div className="dc-shell dc-shell--embebido mk-shell">
                 <div className="mk-wrap">
                     <PageHeader title={seccion.label} logo={<Isotipo idGrad="lnGradMarketingUnificado" />}
-                        badges={<span className="t-cap mut mku-pregunta">{seccion.pregunta || vistaDe(vista)?.pregunta}</span>}
                         actions={filtros && (
                             <>
+                                {/* Lo de la vista que se elige en la cabecera (en Analysis: columnas y Activas · Todas), al lado de las pestañas. */}
+                                <span ref={setSlot} className="mku-slot" />
                                 {seccion.vistas.length > 1 && (
                                     <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
                                         options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
@@ -123,7 +125,7 @@ const MarketingPage = () => {
                     <motion.div key={`${seccion.id}|${vista}`} className={cargando && datos ? 'mk-recargando' : undefined} aria-busy={cargando}
                         initial={reducir ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.28, ease: [0.22, 0.7, 0.2, 1] }}>
-                        <Contenido fuente={fuente} rango={rango} base={base} version={version} recargar={recargar} tablero={tablero}
+                        <Contenido slot={slot} fuente={fuente} rango={rango} base={base} version={version} recargar={recargar} tablero={tablero}
                             estadoMeta={estadoMeta} segmento={segmento} segmentos={segmentos} params={params} cambiar={cambiar} ir={ir} />
                     </motion.div>
                 </div>

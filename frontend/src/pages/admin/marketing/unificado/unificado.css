@@ -3,7 +3,11 @@
 .mku .mk-wrap{padding-bottom:140px}
 /* Analysis y Change: a todo el ancho (la tabla de palabras y las series necesitan el lugar). */
 .mku--ancha > .mk-shell{max-width:none}
-.mku-pregunta{align-self:flex-end;padding-bottom:6px}
+/* La tabla de palabras va de borde a borde de la ventana (Mario, 10/12/2026): el margen vuelve como aire de la primera y la última celda. */
+.mku--ancha{--mku-borde:clamp(16px,3vw,24px)}
+.mku--ancha .sa-claves{margin-inline:calc(var(--mku-borde) * -1)}
+.mku--ancha .sa-tw--cols th:first-child,.mku--ancha .sa-tw--cols td:first-child{padding-left:var(--mku-borde)}
+.mku--ancha .sa-tw--cols th:last-child,.mku--ancha .sa-tw--cols td:last-child{padding-right:var(--mku-borde)}
 
 /* El Filtro de la cabecera (ADR-W456), como el de la bandeja de Inbox: secciones a la izquierda, la abierta a la derecha. */
 .dc-shell .mku-slot{display:contents}

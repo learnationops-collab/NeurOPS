@@ -1,9 +1,11 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronRight, GripVertical, RotateCcw } from 'lucide-react';
-import { PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronRight, GripHorizontal, KeyRound, RotateCcw } from 'lucide-react';
+import { IconButton, Segmented } from '../../../../components/standard';
 import { COLUMNAS } from './columnasClaves';
 import { sinDms, sinPalabra } from './cuentas';
 import EnMeta, { FunnelDe } from './EnMeta';
+import IconoColumna from './IconoColumna';
 import PaisesDeClave from './PaisesDeClave';
 import SelectorColumnas from './SelectorColumnas';
 import { useColumnas } from './useColumnas';
@@ -11,6 +13,7 @@ import { useColumnas } from './useColumnas';
 const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_mensajes', 'new_cash'];
 const POR_KEY = Object.fromEntries(COLUMNAS.map((c) => [c.key, c]));
 const PALABRA = { key: 'palabra', ancho: 280, min: 150, fija: true };
+const ICONO_PALABRA = { Icono: KeyRound, tono: 'brand-secondary' };
 const OTRAS = '__otras';
 // Lo que ocupa el dock abajo (su alto, su margen y un aire): la tabla termina antes y scrollea adentro (Mario, 10/12/2026).
 const RESERVA_DOCK = 124;
@@ -40,17 +43,49 @@ const Flecha = ({ abierta, onClick, que }) => (
     </button>
 );
 
+/** El encabezado de una columna: su ícono; el nombre aparece al pasar el mouse o al tocarlo (queda hasta tocar afuera). */
+const Cabecera = ({ x, i, col, abierto, onTocar }) => {
+    const cab = col.propsCabecera(x.key);
+    return (
+        <th {...cab} aria-label={x.nombre} data-nombre={abierto || undefined} style={{ '--i': i }}
+            onClick={() => { if (!col.acabaDeArrastrar()) onTocar(x.key); }}
+            onKeyDown={(e) => {
+                cab.onKeyDown(e);
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTocar(x.key); }
+            }}>
+            <span className="sa-hd">
+                <span className="sa-grip" aria-hidden="true"><GripHorizontal size={11} strokeWidth={2.6} /></span>
+                <IconoColumna x={x} />
+            </span>
+            <span className="sa-hd-nombre" role="tooltip">
+                <b>{x.nombre}</b>
+                {x.ayuda && <small>{x.ayuda}</small>}
+            </span>
+            <span className="sa-borde" {...col.propsBorde(x.key, x.nombre)} onClick={(e) => e.stopPropagation()} />
+        </th>
+    );
+};
+
 /**
  * Palabras clave (ADR-W486, W492, W498): cada fila con su funnel, su costo por lead, por cualificado, por agenda y por
  * venta, el cash collected y el ROAS. La flecha abre de qué países vienen sus agendas y ventas; el nombre, la ficha.
  * «Otras, sin gasto» se abre en sus palabras. Las columnas se mueven, se achican y se eligen (`useColumnas`); la palabra
- * queda fija a la izquierda. «Activas»: palabras con algún anuncio activo en Meta.
+ * queda fija a la izquierda. «Activas»: palabras con algún anuncio activo en Meta. Sin recuadro ni título (Mario, 10/12/2026):
+ * los controles (columnas, Activas · Todas) van en la cabecera de la página, en `slot`; los encabezados son íconos.
  */
-const TablaClaves = ({ d, ver, cuadre, ficha }) => {
+const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
     const [todas, setTodas] = useState(false);
     const [abiertas, setAbiertas] = useState(() => new Set());
     const [corrida, setCorrida] = useState(false);
     const [cajaRef, alto] = useAltoLibre();
+    const [nombre, setNombre] = useState(null);
+    const tocar = (k) => setNombre((n) => (n === k ? null : k));
+    useEffect(() => {
+        if (!nombre) return undefined;
+        const fuera = (e) => { if (!e.target.closest?.(`th[data-col="${nombre}"]`)) setNombre(null); };
+        document.addEventListener('pointerdown', fuera);
+        return () => document.removeEventListener('pointerdown', fuera);
+    }, [nombre]);
     const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS]);
     const landings = new Set(sinDms(d).map((c) => c.clave));
     const filas = d.claves.filter((c) => todas || c.activos > 0);
@@ -68,20 +103,21 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const otrasAbierta = abiertas.has(OTRAS);
     const filasOtras = d.otras.filas || [];
 
+    const controles = (
+        <>
+            {col.cambiado && (
+                <IconButton label="Volver a las columnas de siempre" data-tip="Columnas de siempre" onClick={col.restablecer}
+                    icon={<RotateCcw aria-hidden="true" />} />
+            )}
+            <SelectorColumnas columnas={COLUMNAS} col={col} />
+            <Segmented value={todas ? 'todas' : 'activas'} label="Qué palabras" onChange={(v) => setTodas(v === 'todas')}
+                options={[{ value: 'activas', label: 'Activas' }, { value: 'todas', label: 'Todas' }]} />
+        </>
+    );
+
     return (
-        <section className="sa-claves" id="p-claves">
-            <PanelCab titulo="Palabras clave" ayuda="La flecha abre de qué países vienen las agendas y las ventas; el nombre, la ficha. Arrastrá un encabezado para moverlo y su borde para achicarlo.">
-                <div className="sa-cab-der">
-                    {col.cambiado && (
-                        <button type="button" className="sa-icono" onClick={col.restablecer} title="Volver a las columnas de siempre" aria-label="Volver a las columnas de siempre">
-                            <RotateCcw size={15} aria-hidden="true" />
-                        </button>
-                    )}
-                    <SelectorColumnas columnas={COLUMNAS} col={col} />
-                    <Tabs valor={todas ? 'todas' : 'activas'} onChange={(x) => setTodas(x === 'todas')} aria="Qué palabras"
-                        ops={[['activas', 'Activas'], ['todas', 'Todas']]} />
-                </div>
-            </PanelCab>
+        <section className="sa-claves" id="p-claves" aria-label="Palabras clave">
+            {slot ? createPortal(controles, slot) : <div className="sa-cab-der">{controles}</div>}
             <div ref={cajaRef} style={alto ? { maxHeight: alto } : undefined} className={`sa-tw sa-tw--cols${col.arrastrada ? ' sa-tw--moviendo' : ''}${corrida ? ' sa-tw--corrida' : ''}`}
                 onScroll={(e) => { const x = e.currentTarget.scrollLeft > 0; if (x !== corrida) setCorrida(x); }}>
                 <table style={{ width: anchoTotal }}>
@@ -90,20 +126,11 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                         {cols.map((x) => <col key={x.key} style={{ width: col.ancho(x.key) }} />)}
                     </colgroup>
                     <thead><tr>
-                        <th className="sa-fija">
-                            <span className="sa-th">Palabra</span>
+                        <th className="sa-fija" aria-label="Palabra">
+                            <span className="sa-hd sa-hd--palabra"><IconoColumna x={ICONO_PALABRA} /><span>Palabra</span></span>
                             <span className="sa-borde" {...col.propsBorde('palabra', 'Palabra')} />
                         </th>
-                        {cols.map((x) => {
-                            const Icono = x.Icono;
-                            return (
-                                <th key={x.key} {...col.propsCabecera(x.key)} title={x.ayuda ? `${x.ayuda}\nArrastrá para mover.` : 'Arrastrá para mover.'}>
-                                    <GripVertical size={13} className="sa-grip" aria-hidden="true" />
-                                    <span className="sa-th">{Icono && <Icono size={13} aria-hidden="true" />}{x.rot}</span>
-                                    <span className="sa-borde" {...col.propsBorde(x.key, x.rot)} />
-                                </th>
-                            );
-                        })}
+                        {cols.map((x, i) => <Cabecera key={x.key} x={x} i={i + 1} col={col} abierto={nombre === x.key} onTocar={tocar} />)}
                     </tr></thead>
                     <tbody>
                         {filas.map((c, i) => {
