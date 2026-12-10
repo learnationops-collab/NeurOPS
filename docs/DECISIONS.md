@@ -4188,3 +4188,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `_mandar` le pasa a `envio` el aviso ya armado para la Academia (`para_academia`): tipo, evento, lead, horario del lead y del closer, horario de antes, closer, origen y funnel, segmento (letra, puntos, anillo), presupuesto y examen en el pase, motivo, todas las respuestas (las clave primero, con su ícono y si descalifican, la respuesta entera hasta 600 caracteres), las marcas y las notas partidas en líneas (encabezado, «clave: valor» o texto, sin el número de cita pegado). La Academia lo dibuja con `x-chat.agenda-card`. El pase sigue sin las respuestas del formulario (decisión del 07/12).
 - **Qué se pierde:** nada; si falla `para_academia`, el chat recibe la tarjeta de antes.
 - **Consecuencias:** la imagen de Discord no cambia (`_tiles` sigue con 7 fichas).
+## ADR-W498 · Setting en Dashboard · Analysis · Leads; palabras con funnel; período de N días
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada
+- **Contexto:** Mario quiere que Analizar sea solo el análisis de las palabras clave y que todo lo demás quede en el tablero. En la tabla no veía de qué funnel era cada palabra; «Otras, sin gasto» no se podía abrir; la columna Palabra no se achicaba; mover columnas costaba (arrastre nativo con imagen fantasma); no se podían ocultar columnas. El Filtro solo ofrecía 7 o 30 días.
+- **Decisión:**
+  - Las vistas pasan a llamarse **Dashboard · Analysis · Leads** (en todas las secciones; los `value` de la URL no cambian). En Setting, Analysis es solo la tabla de palabras clave; los paneles que eran de Analizar (tiles verificados, embudo, ¿Coincide con Meta?, por qué no califican, países, público, segmentos) van a Dashboard, entre las cifras de Setting y la tabla de campañas (`AnalizarSetting parte='paneles'`).
+  - Cada palabra muestra su funnel (Lead magnet / Direct sale), sacado del nombre de la campaña con la regla del Inbox (`funnel_de_campana`, ADR-W287); las campañas sin funnel en el nombre van como megáfono y cantidad.
+  - «Otras, sin gasto» se abre en sus palabras (`otras.filas`), con entrantes, cualificados, agendas, ventas y cash que abren su lista.
+  - Columnas: arrastre propio con puntero (la columna se pinta y se desliza en vivo al pasar la mitad de la vecina, con scroll en los bordes), un selector para ocultarlas, la Palabra fija a la izquierda y achicable; letra más grande, íconos en los encabezados y entrada en cascada.
+  - Período: «Últimos N días» con cualquier N (1 a 365; `ultimos_N` en la URL), atajos 3 · 7 · 14 · 30 · 90, contador y las fechas elegidas arriba.
+- **Qué se pierde:** la vista Analizar con todo junto; los paneles de verificación ahora están en Dashboard.
+- **Consecuencias:** Dashboard de Setting pide también `/setting/analizar` (caché compartida con Analysis). El funnel depende de que el nombre de la campaña diga «Lead Magnet» o «Direct Sale».

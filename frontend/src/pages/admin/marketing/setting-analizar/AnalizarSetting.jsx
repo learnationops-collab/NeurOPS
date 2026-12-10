@@ -12,7 +12,7 @@ import { Paises, PorQue, Segmentos } from './PanelesLectura';
 import AudienciaMeta from './AudienciaMeta';
 import { CUADRES, Claves } from './Cuadres';
 import { Ficha } from './FichaClave';
-import { enMeta, metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
+import { enMeta, FUNNEL, metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
 import '../../../comercial/components/tableroCloser.css';
 import './analizarSetting.css';
 
@@ -36,11 +36,17 @@ const Ventana = ({ rotulo, titulo, cifra, onCerrar, children }) => {
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const rotuloDeFicha = (c) => {
     const m = enMeta(c);
-    return m.activos ? `${plural(m.campanas.length, 'campaña', 'campañas')} · ${plural(m.conjuntos.length, 'conjunto', 'conjuntos')} · ${m.activos} de ${m.anuncios} anuncios activos` : 'Pausada';
+    const funnel = m.funnels.map((f) => FUNNEL[f.funnel]?.rot).filter(Boolean).join(' + ');
+    const pre = funnel ? `${funnel} · ` : '';
+    return m.activos ? `${pre}${plural(m.campanas.length, 'campaña', 'campañas')} · ${plural(m.conjuntos.length, 'conjunto', 'conjuntos')} · ${m.activos} de ${m.anuncios} anuncios activos` : `${pre}Pausada`;
 };
 
-const Esqueleto = () => (
-    <Skeleton label="Cargando Setting › Analizar…">
+const Esqueleto = ({ parte }) => (parte === 'tabla' ? (
+    <Skeleton label="Cargando las palabras clave…">
+        <div className="tc"><SkeletonPanel className="panel" rows={7} rowHeight={52} step={0} /></div>
+    </Skeleton>
+) : (
+    <Skeleton label="Cargando Setting…">
         <div className="tc">
             <div className="tc-kpis">{[0, 1, 2, 3].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>
             <SkeletonPanel className="panel tc-c7" rows={5} rowHeight={44} step={1} />
@@ -48,15 +54,15 @@ const Esqueleto = () => (
             <SkeletonPanel className="panel" rows={6} rowHeight={40} step={3} />
         </div>
     </Skeleton>
-);
+));
 
 /**
- * Marketing › Setting › Analizar (ADR-W486), con el diseño del tablero de Closing: arriba los tiles con su sello contra
- * Meta o los setters, el embudo y «¿Coincide con Meta?»; abajo las palabras clave, por qué no califican, países y
- * segmentos. Toda cifra abre su lista (`ver`); todo sello o renglón de verificación, su cuadre (`cuadre`); el nombre
- * de una palabra, su ficha con el copy.
+ * Marketing › Setting (ADR-W486, W498), con el diseño del tablero de Closing. `parte`: 'tabla' es la vista Analysis, solo
+ * las palabras clave; 'paneles' va dentro de Dashboard: los tiles con su sello contra Meta o los setters, el embudo,
+ * «¿Coincide con Meta?», por qué no califican, países, público y segmentos. Toda cifra abre su lista (`ver`); todo sello
+ * o renglón de verificación, su cuadre (`cuadre`); el nombre de una palabra, su ficha.
  */
-const AnalizarSetting = ({ rango, version, recargar }) => {
+const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla' }) => {
     const { datos: d, error, cargando } = useDatosCacheados(`mk:analizar-setting:${rango.desde}:${rango.hasta}`,
         (signal) => pedirAnalizar(rango.desde, rango.hasta, { signal }), { version });
     const { abrir: abrirRegistros, panel: panelRegistros } = useVerRegistros();
@@ -70,8 +76,8 @@ const AnalizarSetting = ({ rango, version, recargar }) => {
     const cuadre = useCallback((id) => setAbierto({ tipo: 'cuadre', id }), []);
     const ficha = useCallback((clave) => setAbierto({ tipo: 'ficha', id: clave }), []);
 
-    if (error && !d) return <ErrorDeCarga titulo={mensajeDeError(error, 'No se pudo cargar Analizar.')} onReintentar={recargar} />;
-    if (!d) return <Esqueleto />;
+    if (error && !d) return <ErrorDeCarga titulo={mensajeDeError(error, parte === 'tabla' ? 'No se pudieron cargar las palabras clave.' : 'No se pudo cargar Setting.')} onReintentar={recargar} />;
+    if (!d) return <Esqueleto parte={parte} />;
 
     let ventana = null;
     if (abierto?.tipo === 'ficha') {
@@ -99,16 +105,19 @@ const AnalizarSetting = ({ rango, version, recargar }) => {
     }
 
     return (
-        <div className={`vista sa${cargando ? ' mk-recargando' : ''}`}>
+        <div className={`${parte === 'tabla' ? 'vista ' : ''}sa${cargando ? ' mk-recargando' : ''}`}>
             <div className="tc">
-                <Tiles d={d} ver={ver} cuadre={cuadre} />
-                <Embudo d={d} ver={ver} />
-                <Verificacion d={d} ver={ver} cuadre={cuadre} />
-                <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} />
-                <PorQue d={d} ver={ver} />
-                <Paises d={d} ver={ver} />
-                <AudienciaMeta d={d} rango={rango} />
-                <Segmentos d={d} ver={ver} />
+                {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} /> : (
+                    <>
+                        <Tiles d={d} ver={ver} cuadre={cuadre} />
+                        <Embudo d={d} ver={ver} />
+                        <Verificacion d={d} ver={ver} cuadre={cuadre} />
+                        <PorQue d={d} ver={ver} />
+                        <Paises d={d} ver={ver} />
+                        <AudienciaMeta d={d} rango={rango} />
+                        <Segmentos d={d} ver={ver} />
+                    </>
+                )}
             </div>
             {ventana}
             {panelRegistros}

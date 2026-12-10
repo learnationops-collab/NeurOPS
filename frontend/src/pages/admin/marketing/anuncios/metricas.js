@@ -24,6 +24,24 @@ export const PERIODOS = [
 ];
 export const PERIODO_POR_DEFECTO = 'ultimos_30';
 
+// «Últimos N días» con cualquier N (Mario, 10/12/2026, ADR-W498): `ultimos_3`, `ultimos_14`, `ultimos_90`… hasta un año.
+const N_DIAS = /^ultimos_(\d{1,3})$/;
+export const MAX_DIAS = 365;
+/** Los días de un período «Últimos N días», o `null` si es otro. */
+export const diasDePeriodo = (key) => {
+    const n = Number(N_DIAS.exec(key || '')?.[1]);
+    return n >= 1 && n <= MAX_DIAS ? n : null;
+};
+/** Un período que se puede elegir: uno de la lista o «Últimos N días». */
+export const esPeriodo = (key) => PERIODOS.some((p) => p.key === key) || diasDePeriodo(key) != null;
+/** Cómo se lee un período en el botón del Filtro. */
+export const etiquetaDePeriodo = (key) => {
+    const fijo = PERIODOS.find((p) => p.key === key);
+    if (fijo) return fijo.label;
+    const n = diasDePeriodo(key);
+    return n === 1 ? 'Hoy' : n ? `Últimos ${n} días` : null;
+};
+
 /** Los embudos de los anuncios de Meta (`MetaAnuncio.embudo`): adónde lleva cada anuncio. Setting es
  *  al DM (ManyChat), Workshop a la clase en vivo. Ver `meta_ads_service.detectar_embudo`. */
 export const EMBUDOS = [
@@ -46,7 +64,10 @@ export const rangoDePeriodo = (key, hoy = new Date()) => {
             desde: diaLocal(new Date(h.getFullYear(), h.getMonth() - 1, 1)),
             hasta: diaLocal(new Date(h.getFullYear(), h.getMonth(), 0)),
         };
-        default: return null;
+        default: {
+            const n = diasDePeriodo(key);
+            return n ? { desde: diaLocal(masDias(h, -(n - 1))), hasta: diaLocal(h) } : null;
+        }
     }
 };
 

@@ -105,7 +105,9 @@ _DEL_GRUPO = ('campana', 'conjunto', 'gasto_por_grupo', 'atribuido_por_grupo', '
 
 def _anuncios_meta(desde, hasta):
     """{clave: [anuncio de Meta de Setting con su campaña, conjunto, estado, gasto y resultados del período]}, de los que
-    están activos o gastaron; primero los activos y, entre ellos, los que más gastaron."""
+    están activos o gastaron; primero los activos y, entre ellos, los que más gastaron. `funnel`: 'direct' | 'lead_magnet' | None,
+    por el nombre de la campaña (la regla del Inbox, ADR-W287)."""
+    from app.automatizaciones.bandeja import funnel_de_campana
     del_periodo = {k: (g, m) for k, g, m in db.session.query(
         MetaGastoDiario.meta_ad_id, db.func.sum(MetaGastoDiario.gasto), db.func.sum(MetaGastoDiario.mensajes))
         .filter(MetaGastoDiario.fecha >= desde, MetaGastoDiario.fecha <= hasta).group_by(MetaGastoDiario.meta_ad_id)}
@@ -116,6 +118,7 @@ def _anuncios_meta(desde, hasta):
             continue
         salida[clave_de_reporte(a.clave)].append({
             'nombre': a.nombre, 'campana': a.campana or 'Sin campaña', 'conjunto': a.conjunto or 'Sin conjunto',
+            'funnel': funnel_de_campana(a.campana),
             'activo': a.estado == 'ACTIVE', 'estado': a.estado, 'gasto': _r(gasto), 'resultados': int(resultados or 0)})
     for lista in salida.values():
         lista.sort(key=lambda x: (not x['activo'], -x['gasto']))
@@ -189,6 +192,10 @@ def respuestas_del_periodo(entradas):
     return conv.respuestas(entradas, externos)
 
 
+# Lo que se ve de cada palabra de «Otras, sin gasto» al abrirla.
+_DE_OTRAS = ('clave', 'nombre', 'entrantes', 'cualificados', 'agendas', 'ventas', 'new_cash')
+
+
 def vista(desde, hasta):
     tablero, entradas = datos_del_periodo(desde, hasta)
     meta = _meta(desde, hasta)
@@ -206,7 +213,7 @@ def vista(desde, hasta):
     anuncios_meta = _anuncios_meta(desde, hasta)
     pais_de_venta = _paises_de_ventas([i for f in tablero['filas'] if f['clave'] for i, _neto in f.get('_ventas') or []])
 
-    claves, otras = [], Counter()
+    claves, otras, filas_otras = [], Counter(), []
     for f in tablero['filas']:
         if not f['clave']:
             continue
@@ -238,7 +245,9 @@ def vista(desde, hasta):
                       'desc_apertura', 'desc_setter', 'agendas', 'ventas'):
                 otras[k] += fila[k]
             otras['new_cash'] += fila['new_cash']
+            filas_otras.append({k: fila[k] for k in _DE_OTRAS})
     claves.sort(key=lambda c: -c['gasto'])
+    filas_otras.sort(key=lambda c: (-c['ventas'], -c['new_cash'], -c['agendas'], -c['entrantes']))
     nombres_otras = [f['nombre'] for f in tablero['filas'] if f['clave'] and not f['gasto']]
 
     s = Counter()
@@ -263,7 +272,7 @@ def vista(desde, hasta):
                   'work': work['por_dia'].get(d, 0)}
                  for d in ((desde + timedelta(days=i)).isoformat() for i in range((hasta - desde).days + 1))],
         'claves': claves,
-        'otras': {**otras, 'new_cash': _r(otras['new_cash']), 'nombres': nombres_otras[:12]},
+        'otras': {**otras, 'new_cash': _r(otras['new_cash']), 'nombres': nombres_otras[:12], 'filas': filas_otras},
         'respuestas': [[k, n] for k, n in Counter(c for c, _t in resp.values()).most_common()],
         'paises': sorted(({'key': p, 'label': paises_lectura.ETIQUETAS.get(p, p), 'agendas': c['agendas'],
                            'presentes': c['presente'], 'no_show': c['no_show'], 'canceladas': c['cancelada']}

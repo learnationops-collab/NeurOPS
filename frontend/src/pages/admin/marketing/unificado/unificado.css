@@ -45,3 +45,42 @@
 }
 
 .dc-shell .mku-lm{max-width:520px;display:grid;gap:10px;justify-items:start}
+
+/* El período del Filtro (ADR-W498): las fechas elegidas arriba; «Últimos N días» con atajos y contador; atajos de calendario. */
+.dc-shell .mku-per{display:grid;gap:14px;min-width:0}
+.dc-shell .mku-per-rango{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;color:var(--brand-secondary);
+  background:color-mix(in srgb,var(--brand-secondary) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand-secondary) 24%,transparent)}
+.dc-shell .mku-per-rango b{font-size:17px;font-weight:800;color:var(--text-on-surface);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.dc-shell .mku-per-rango small{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--text-muted)}
+.dc-shell .mku-per-fila{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:6px 12px}
+.dc-shell .mku-per-rot{font-size:12px;font-weight:700;color:var(--text-muted)}
+.dc-shell .mku-per-pills{display:flex;flex-wrap:wrap;gap:6px}
+.dc-shell .mku-per-pill{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--border-main);
+  background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--text-on-surface);cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:border-color .15s,background .15s,transform .12s}
+.dc-shell .mku-per-pill:hover{background:color-mix(in srgb,var(--text-on-surface) 6%,transparent)}
+.dc-shell .mku-per-pill:active{transform:scale(.96)}
+.dc-shell .mku-per-pill:focus-visible,.dc-shell .mku-per-paso:focus-visible,.dc-shell .mku-per-cont input:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.dc-shell .mku-per-pill--on{border-color:transparent;color:var(--on-brand)}
+.dc-shell .mku-per-marca{position:absolute;inset:-1px;border-radius:inherit;background:var(--brand-secondary)}
+.dc-shell .mku-per-pill-t{position:relative;display:inline-flex;align-items:center;gap:6px}
+.dc-shell .mku-per-linea{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.dc-shell .mku-per-cont{display:inline-flex;align-items:center;gap:6px;padding-left:14px;border-left:1px solid var(--border-subtle)}
+.dc-shell .mku-per-paso{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--border-main);background:none;
+  color:var(--text-on-surface);cursor:pointer;transition:background .15s,transform .12s}
+.dc-shell .mku-per-paso:hover:not(:disabled){background:color-mix(in srgb,var(--text-on-surface) 6%,transparent)}
+.dc-shell .mku-per-paso:active:not(:disabled){transform:scale(.92)}
+.dc-shell .mku-per-paso:disabled{opacity:.35;cursor:default}
+.dc-shell .mku-per-cont input{width:64px;height:34px;border-radius:10px;border:1px solid var(--border-main);background:var(--bg-input);color:var(--text-on-surface);
+  font:inherit;font-size:15px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.dc-shell .mku-per-cont input::-webkit-outer-spin-button,.dc-shell .mku-per-cont input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .mku-per-cont input.mku-per-input--on{border-color:var(--brand-secondary);color:var(--brand-secondary)}
+.dc-shell .mku-per-dias{font-size:13px;font-weight:600;color:var(--text-muted)}
+.dc-shell .mku-per-cal{padding-top:4px}
+@media (max-width:640px){
+  .dc-shell .mku-per-fila{grid-template-columns:1fr}
+  .dc-shell .mku-per-cont{padding-left:0;border-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .mku-per-pill,.dc-shell .mku-per-paso{transition:none}
+}

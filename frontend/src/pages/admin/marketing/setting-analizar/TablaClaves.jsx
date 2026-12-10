@@ -1,25 +1,36 @@
 import { Fragment, useState } from 'react';
-import { ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronRight, GripVertical, RotateCcw } from 'lucide-react';
 import { Panel, PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
 import { COLUMNAS } from './columnasClaves';
 import { sinDms, sinPalabra } from './cuentas';
 import EnMeta from './EnMeta';
 import PaisesDeClave from './PaisesDeClave';
+import SelectorColumnas from './SelectorColumnas';
 import { useColumnas } from './useColumnas';
 
 const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_mensajes', 'new_cash'];
 const POR_KEY = Object.fromEntries(COLUMNAS.map((c) => [c.key, c]));
-const ANCHO_PALABRA = 236;
+const PALABRA = { key: 'palabra', ancho: 280, min: 150, fija: true };
+const OTRAS = '__otras';
+
+/** La flecha que abre o cierra lo de abajo de una fila. */
+const Flecha = ({ abierta, onClick, que }) => (
+    <button type="button" className="sa-flecha" aria-expanded={abierta} onClick={onClick} aria-label={`${abierta ? 'Cerrar' : 'Ver'} ${que}`}>
+        <ChevronRight size={15} aria-hidden="true" />
+    </button>
+);
 
 /**
- * Palabras clave (ADR-W486): cada fila con su costo por lead, por cualificado, por agenda y por venta, el cash collected y
- * el ROAS. La flecha abre de qué países vienen sus agendas y ventas; el nombre, la ficha. Las columnas se mueven y se
- * achican (`useColumnas`). «Activas»: palabras con algún anuncio activo en Meta.
+ * Palabras clave (ADR-W486, W492, W498): cada fila con su funnel, su costo por lead, por cualificado, por agenda y por
+ * venta, el cash collected y el ROAS. La flecha abre de qué países vienen sus agendas y ventas; el nombre, la ficha.
+ * «Otras, sin gasto» se abre en sus palabras. Las columnas se mueven, se achican y se eligen (`useColumnas`); la palabra
+ * queda fija a la izquierda. «Activas»: palabras con algún anuncio activo en Meta.
  */
 const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const [todas, setTodas] = useState(false);
     const [abiertas, setAbiertas] = useState(() => new Set());
-    const col = useColumnas('sa-claves-columnas', COLUMNAS);
+    const [corrida, setCorrida] = useState(false);
+    const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS]);
     const landings = new Set(sinDms(d).map((c) => c.clave));
     const filas = d.claves.filter((c) => todas || c.activos > 0);
     const sinPal = sinPalabra(d);
@@ -27,55 +38,63 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
     const t = Object.fromEntries(SUMAS.map((k) => [k, filas.reduce((a, c) => a + (c[k] || 0), 0) + (d.otras[k] || 0)]));
     const abrir = (que, c, rot) => () => ver(que, { clave: c.clave, titulo: `${rot} · ${c.nombre}` });
     const h = { ver, cuadre, abrir, landings };
-    const cols = col.orden.map((k) => POR_KEY[k]);
-    const anchoTotal = ANCHO_PALABRA + cols.reduce((a, x) => a + col.ancho(x.key), 0);
+    const cols = col.visibles.map((k) => POR_KEY[k]);
+    const anchoTotal = col.ancho('palabra') + cols.reduce((a, x) => a + col.ancho(x.key), 0);
     const alternar = (k) => setAbiertas((a) => { const n = new Set(a); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-    const celdas = (fn) => cols.map((x) => <td key={x.key}>{fn(x) ?? '—'}</td>);
+    const celdas = (fn) => cols.map((x) => (
+        <td key={x.key} className={col.arrastrada === x.key ? 'sa-col-mov' : undefined}>{fn(x) ?? '—'}</td>
+    ));
+    const otrasAbierta = abiertas.has(OTRAS);
+    const filasOtras = d.otras.filas || [];
 
     return (
         <Panel id="p-claves" cab={
             <PanelCab titulo="Palabras clave" ayuda="La flecha abre de qué países vienen las agendas y las ventas; el nombre, la ficha. Arrastrá un encabezado para moverlo y su borde para achicarlo.">
                 <div className="sa-cab-der">
                     {col.cambiado && (
-                        <button type="button" className="sa-icono" onClick={col.restablecer} title="Volver al orden y ancho original" aria-label="Volver al orden y ancho original">
-                            <RotateCcw size={14} aria-hidden="true" />
+                        <button type="button" className="sa-icono" onClick={col.restablecer} title="Volver a las columnas de siempre" aria-label="Volver a las columnas de siempre">
+                            <RotateCcw size={15} aria-hidden="true" />
                         </button>
                     )}
+                    <SelectorColumnas columnas={COLUMNAS} col={col} />
                     <Tabs valor={todas ? 'todas' : 'activas'} onChange={(x) => setTodas(x === 'todas')} aria="Qué palabras"
                         ops={[['activas', 'Activas'], ['todas', 'Todas']]} />
                 </div>
             </PanelCab>
         }>
-            <div className="sa-tw sa-tw--cols">
+            <div className={`sa-tw sa-tw--cols${col.arrastrada ? ' sa-tw--moviendo' : ''}${corrida ? ' sa-tw--corrida' : ''}`}
+                onScroll={(e) => { const x = e.currentTarget.scrollLeft > 0; if (x !== corrida) setCorrida(x); }}>
                 <table style={{ width: anchoTotal }}>
                     <colgroup>
-                        <col style={{ width: ANCHO_PALABRA }} />
+                        <col style={{ width: col.ancho('palabra') }} />
                         {cols.map((x) => <col key={x.key} style={{ width: col.ancho(x.key) }} />)}
                     </colgroup>
                     <thead><tr>
-                        <th>Palabra</th>
-                        {cols.map((x) => (
-                            <th key={x.key} {...col.propsCabecera(x.key)} title={x.ayuda ? `${x.ayuda}\nArrastrá para mover.` : 'Arrastrá para mover.'}>
-                                <span className="sa-th">{x.rot}</span>
-                                <span className="sa-borde" {...col.propsBorde(x.key, x.rot)} />
-                            </th>
-                        ))}
+                        <th className="sa-fija">
+                            <span className="sa-th">Palabra</span>
+                            <span className="sa-borde" {...col.propsBorde('palabra', 'Palabra')} />
+                        </th>
+                        {cols.map((x) => {
+                            const Icono = x.Icono;
+                            return (
+                                <th key={x.key} {...col.propsCabecera(x.key)} title={x.ayuda ? `${x.ayuda}\nArrastrá para mover.` : 'Arrastrá para mover.'}>
+                                    <GripVertical size={13} className="sa-grip" aria-hidden="true" />
+                                    <span className="sa-th">{Icono && <Icono size={13} aria-hidden="true" />}{x.rot}</span>
+                                    <span className="sa-borde" {...col.propsBorde(x.key, x.rot)} />
+                                </th>
+                            );
+                        })}
                     </tr></thead>
                     <tbody>
-                        {filas.map((c) => {
+                        {filas.map((c, i) => {
                             const abierta = abiertas.has(c.clave);
                             return (
                                 <Fragment key={c.clave}>
-                                    <tr className={`${c.activos ? '' : 'sa-pausa'}${abierta ? ' sa-abierta' : ''}`}>
-                                        <td>
+                                    <tr className={`sa-fila${c.activos ? '' : ' sa-pausa'}${abierta ? ' sa-abierta' : ''}`} style={{ '--i': i }}>
+                                        <td className="sa-fija">
                                             <span className="sa-kw-celda">
-                                                <button type="button" className="sa-flecha" aria-expanded={abierta} onClick={() => alternar(c.clave)}
-                                                    aria-label={`${abierta ? 'Cerrar' : 'Ver'} países de ${c.nombre}`}>
-                                                    <ChevronRight size={14} aria-hidden="true" />
-                                                </button>
-                                                <button type="button" className="sa-kw" onClick={() => ficha(c.clave)}>
-                                                    <b>{c.nombre}</b>
-                                                </button>
+                                                <Flecha abierta={abierta} onClick={() => alternar(c.clave)} que={`países de ${c.nombre}`} />
+                                                <button type="button" className="sa-kw" onClick={() => ficha(c.clave)}><b>{c.nombre}</b></button>
                                                 <EnMeta c={c} />
                                             </span>
                                         </td>
@@ -90,19 +109,31 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                             );
                         })}
                         {d.otras.claves > 0 && (
-                            <tr>
-                                <td><span className="sa-kw sa-kw--fija" title={d.otras.nombres.join(', ')}><b>Otras, sin gasto</b><small>{d.otras.claves} palabras</small></span></td>
+                            <tr className={`sa-fila${otrasAbierta ? ' sa-abierta' : ''}`} style={{ '--i': filas.length }}>
+                                <td className="sa-fija">
+                                    <span className="sa-kw-celda">
+                                        <Flecha abierta={otrasAbierta} onClick={() => alternar(OTRAS)} que="las palabras sin gasto" />
+                                        <button type="button" className="sa-kw" onClick={() => alternar(OTRAS)}><b>Otras, sin gasto</b></button>
+                                        <small className="sa-kw-pausa">{d.otras.claves} palabras</small>
+                                    </span>
+                                </td>
                                 {celdas((x) => x.otras?.(d.otras, h))}
                             </tr>
                         )}
+                        {otrasAbierta && filasOtras.map((o, i) => (
+                            <tr key={o.clave} className="sa-sub" style={{ '--i': i }}>
+                                <td className="sa-fija"><span className="sa-sub-nom" title={o.nombre}>{o.nombre}</span></td>
+                                {celdas((x) => x.otras?.(o, h))}
+                            </tr>
+                        ))}
                         {sinPal.length > 0 && (
                             <tr>
-                                <td><span className="sa-kw sa-kw--fija" title={sinPal.map((c) => c.anuncio).join(', ')}><b>Sin palabra clave</b><small>{sinPal.length} anuncios</small></span></td>
+                                <td className="sa-fija"><span className="sa-kw sa-kw--fija" title={sinPal.map((c) => c.anuncio).join(', ')}><b>Sin palabra clave</b><small>{sinPal.length} anuncios</small></span></td>
                                 {celdas((x) => x.sin?.(s, h))}
                             </tr>
                         )}
                         <tr className="sa-suma">
-                            <td>Total</td>
+                            <td className="sa-fija">Total</td>
                             {celdas((x) => x.total(t, h))}
                         </tr>
                     </tbody>

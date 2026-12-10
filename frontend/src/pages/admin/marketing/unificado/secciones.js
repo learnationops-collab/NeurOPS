@@ -6,9 +6,10 @@ import { CircleDot, LayoutDashboard, MessageCircle, Presentation, Sparkles } fro
 // ahora son herramientas de la sección (ADR-W462); un link viejo a `s=ajustes` cae en el Resumen.
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
-    { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
-    // Solo en Setting (ADR-W486): las cifras verificadas contra Meta y los setters, y por qué califican o no.
-    { value: 'analizar', label: 'Analizar', pregunta: '¿Coincide con Meta? ¿Por qué califican o no?' },
+    // Los rótulos en inglés (Mario, 10/12/2026, ADR-W498): Dashboard · Analysis · Leads. Los `value` siguen (los links viejos andan).
+    { value: 'rendimiento', label: 'Dashboard', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
+    // Solo en Setting (ADR-W486, W498): la tabla de palabras clave; lo demás que era de Analizar vive en Dashboard.
+    { value: 'analizar', label: 'Analysis', pregunta: 'Qué palabra rinde y cuál cortar' },
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
     // Solo en Workshop (ADR-W471): no mira un período, programa los talleres que leen las landings.
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },

@@ -936,3 +936,9 @@
 
 ### 10/12/2026 · La agenda en el chat se ve como la tarjeta de Discord (ADR-W497)
 - Cada aviso de agenda (nueva, reagendada, 2ª llamada, de Triage a Closing, no calificó, no terminó) manda al chat de la Academia todos sus datos ordenados (`avisos_discord.para_academia`): el tipo arriba, el lead, día y hora con su país, closer y origen, el segmento con su color y su anillo, todas las respuestas del formulario y las notas enteras, partidas en líneas. Antes el chat armaba la tarjeta desde el embed de texto y la recortaba.
+### 10/12/2026 · Setting: Dashboard · Analysis · Leads, funnel por palabra y período de N días (ADR-W498)
+- Las vistas se llaman Dashboard, Analysis y Leads. En Setting, Analysis es solo la tabla de palabras clave; lo demás de Analizar pasó a Dashboard.
+- Cada palabra muestra si es Lead magnet o Direct sale (del nombre de la campaña).
+- «Otras, sin gasto» se abre y muestra cada palabra con sus ventas, agendas y cash.
+- Columnas: se arrastran en vivo, se ocultan con el botón de columnas, la Palabra queda fija y se achica; letra más grande e íconos.
+- Filtro de período: últimos 3, 7, 14, 30 o 90 días, o cualquier número con el contador.
