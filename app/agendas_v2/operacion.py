@@ -141,6 +141,9 @@ def _fuente(payload, setter):
     - otro: el origen del link (?o=) o el funnel."""
     from app.services.fuente_service import FUENTE_SETTING, FUENTE_VSL, FUENTE_WORKSHOP_LANDING,         FUENTE_WORKSHOP_VIVO, es_workshop_landing
 
+    # Un recurso con nombre (/free) que pasó un setter sigue siendo esa fuente; el setter va en setter_id.
+    if payload.get('origen') in NOMBRE_DE_ORIGEN:
+        return NOMBRE_DE_ORIGEN[payload['origen']]
     if setter:
         return setter.username
     tipo = payload.get('funnel_tipo')

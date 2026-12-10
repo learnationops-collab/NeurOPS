@@ -10,6 +10,8 @@ export const copiar = async (url) => {
 
 // Nombre de un link en la bandeja de entrada (menú del rayito).
 export const rotuloDeLink = (l) => `${l.setter || l.funnel} · ${l.evento}`;
+// El de /free es de la Academia y viene con su url completa; los de agenda, con la ruta de este sitio.
+export const urlDeLink = (l) => l.url || window.location.origin + l.ruta;
 
 /**
  * Los links de agendamiento del setter (Agendas 2.0, uno por evento de cada funnel de setting) en el encabezado de
@@ -46,7 +48,7 @@ const MisLinks = ({ children }) => {
         return () => document.removeEventListener('mousedown', fuera);
     }, [abierto]);
     if (!links.length && !children) return null;
-    const tocar = () => (links.length === 1 ? copiar(window.location.origin + links[0].ruta) : setAbierto((a) => !a));
+    const tocar = () => (links.length === 1 ? copiar(urlDeLink(links[0])) : setAbierto((a) => !a));
     return (
         <div className="setter-links" role="group" aria-label="Agendamiento">
             {links.length > 0 && (
@@ -57,7 +59,7 @@ const MisLinks = ({ children }) => {
                         <div className="setter-links-pop" role="menu">
                             {links.map((l) => (
                                 <button key={l.ruta} type="button" role="menuitem" className="setter-links-op"
-                                    onClick={() => { setAbierto(false); copiar(window.location.origin + l.ruta); }}>
+                                    onClick={() => { setAbierto(false); copiar(urlDeLink(l)); }}>
                                     <Link2 size={13} aria-hidden="true" />{l.funnel} · {l.evento}<Copy size={12} aria-hidden="true" />
                                 </button>
                             ))}

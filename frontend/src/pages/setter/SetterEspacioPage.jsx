@@ -17,7 +17,7 @@ import { REVISAR_DEL_SETTER } from '../comercial/components/tablasSetter';
 import '../comercial/comercial.css';
 import './setterEspacio.css';
 import MisAgendas from './agendas/MisAgendas';
-import MisLinks, { BotonIcono, copiar } from './MisLinks';
+import MisLinks, { BotonIcono, copiar, urlDeLink } from './MisLinks';
 import { abrirVentana } from '../../ventanas/ventanasStore';
 import { marcaDelDock } from './agendas/meses';
 import ReporteSeccion from '../reporte/ReporteSeccion';
@@ -308,7 +308,7 @@ const cargarMisLinks = async () => {
         ...deAgendas.map((l) => ({
             id: l.ruta,
             label: `${l.funnel} · ${l.evento}`,
-            onClick: () => copiar(window.location.origin + l.ruta),
+            onClick: () => copiar(urlDeLink(l)),
         })),
         ...deEventos.flatMap(g => (g.links || []).map((l) => ({
             id: `evento-${l.id}`,

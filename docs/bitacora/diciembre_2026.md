@@ -867,3 +867,12 @@
 ### 10/12/2026 · Closing y triage graban por team@, y la transcripción literal llega a la ficha (ADR-W478)
 - Las llamadas nuevas de cualquier closer o triage las organiza team@: salen con grabación, transcripción y notas de Gemini en el Drive que Work lee ([organizador.py](../../app/agendas_v2/organizador.py)).
 - La nota de Meet guarda la transcripción literal y la ficha la muestra en Reuniones › Transcripción ([parseo.py](../../app/services/notas_meet/parseo.py), [TabReuniones.jsx](../../frontend/src/components/ficha/tabs/TabReuniones.jsx); migración `f4b8d2a6c1e3`).
+
+### 10/12/2026 · El /free que pasa un setter queda a su nombre (ADR-W481)
+- Cada setter tiene su link del diagnóstico `/free?s=<código>` en Links y en el menú rayo; lo que se agenda desde ahí sigue como «Diagnóstico /free» y queda con su setter ([servicio.py](../../app/agendas_v2/servicio.py), [operacion.py](../../app/agendas_v2/operacion.py), [MisLinks.jsx](../../frontend/src/pages/setter/MisLinks.jsx), [MenuRayo.jsx](../../frontend/src/pages/inbox/conversaciones/MenuRayo.jsx), [SetterEspacioPage.jsx](../../frontend/src/pages/setter/SetterEspacioPage.jsx)). La Academia pasa el código a la agenda (`free.blade.php`).
+
+### 10/12/2026 · Sin seguimiento automático que invita al workshop (datos, ADR-W481)
+- Guía de Conversión versión 3: salen los pasos automáticos de invitación a la clase en todas las etapas. Cortaban la conversación del setter.
+
+### 10/12/2026 · Cuotas de dos alumnas asignadas al cobrador (datos)
+- Cinco pagos de cuotas que no tenían cobrador asignado pasan al cobrador de entonces; la venta conserva su closer. Los dos del 05/12 quedan a confirmar con Marlon.

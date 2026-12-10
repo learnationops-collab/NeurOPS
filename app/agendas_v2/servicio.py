@@ -1174,6 +1174,18 @@ def _setter_de(d, funnel, origen):
     return None
 
 
+def origen_y_setter(d, funnel, cuerpo):
+    """(origen, setter) de una reserva o un avance. ?o=<origen>-<código de setter> es un recurso (p. ej. /free)
+    que pasó un setter: el origen queda como el del recurso y la agenda es de ese setter (Elías, 09/12/2026)."""
+    origen = slugify(str(cuerpo.get('origen') or ''))[:60]
+    base, _, codigo = origen.rpartition('-')
+    if base in operacion.NOMBRE_DE_ORIGEN and codigo:
+        setter = next((u for u in setters_activos() if codigo_setter(u.id) == codigo), None)
+        if setter:
+            return base, setter
+    return origen, _setter_de(d, funnel, origen)
+
+
 def links_de_setter(user):
     """Los links de agendamiento de un setter: uno por evento publicado y activo de cada funnel de
     setting activo en el que trabaja. [{funnel, evento, ruta}] con la ruta relativa al sitio."""
@@ -1187,6 +1199,10 @@ def links_de_setter(user):
             if e.get('funnel') == f['id'] and e.get('activo') is not False and version_publicada(e):
                 links.append({'funnel': f['nombre'], 'evento': e['nombre'],
                               'ruta': f'/agendas-v2/agenda/{f["slug"]}/{e["slug"]}?o={codigo}'})
+    # El diagnóstico /free de la Academia con su código: lo que se agenda desde ahí queda a su nombre (origen_y_setter).
+    # Va al final: el primero es el link de agenda que usa la guía.
+    links.append({'funnel': 'Diagnóstico', 'evento': '/free', 'ruta': f'/free?s={codigo}',
+                  'url': f'https://academy.thelearnation.com/free?s={codigo}'})
     return links
 
 
@@ -1382,8 +1398,7 @@ def registrar_avance(d, evento, form, funnel, cuerpo):
     paso = _paso_de(form, resp, cuerpo.get('en_calendario') is True)
     intento = _intento_de(evento['id'], email)
     if not intento:
-        origen = slugify(str(cuerpo.get('origen') or ''))[:60]
-        setter = _setter_de(d, funnel, origen)
+        origen, setter = origen_y_setter(d, funnel, cuerpo)
         intento = SchedIntento(
             evento_id=evento['id'], funnel_id=funnel['id'] if funnel else None, email=email, estado='incompleta',
             paso=paso, resp=resp, origen=origen or None, setter_user_id=setter.id if setter else None,
@@ -1503,9 +1518,8 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
     limpias, errores, descalifica = _limpiar_respuestas(preguntas, resp)
     pais = cuerpo.get('pais') if any(p['c'] == cuerpo.get('pais') for p in [*PAISES, PAIS_OTRO]) else 'BO'
     tz = cuerpo.get('tz') if zona_valida(cuerpo.get('tz')) else (evento['zona']['tz'] or TZ_DEF)
-    origen = slugify(str(cuerpo.get('origen') or ''))[:60]
+    origen, setter = origen_y_setter(d, funnel, cuerpo)
     lead = {'preguntas': preguntas, 'resp': limpias, 'pais': pais, 'tz': tz}
-    setter = _setter_de(d, funnel, origen)
     base = {'lead': lead, 'evento': evento, 'funnel': funnel, 'form': form, 'origen': origen, 'setter': None}
 
     if descalifica:

@@ -8,7 +8,7 @@ import { Bot, Braces, Compass, Link2, Mic, Plus, Trash2, Zap } from 'lucide-reac
 import useEnPantalla from '../../../components/ui/useEnPantalla';
 import { Button, Input, Modal, ModalHeader, TextArea, toast } from '../../../components/standard';
 import api from '../../../services/api';
-import { rotuloDeLink } from '../../setter/MisLinks';
+import { rotuloDeLink, urlDeLink } from '../../setter/MisLinks';
 import { inboxApi } from '../api';
 import { LETRAS, completarGuia, siguienteId, useGuia, useLinkAgenda, visibles } from '../guia/useGuia';
 import { faseDe } from './fasesSetting';
@@ -114,7 +114,7 @@ export default function MenuRayo({ contacto, fase, filtro, onTexto, onGuia, onPa
                 ))}
                 {okL.length > 0 && <Seccion icono={Link2} color="var(--success)" titulo="Links de agenda" nota="closing o triage según el formulario" />}
                 {okL.map((l) => {
-                    const url = window.location.origin + l.ruta;
+                    const url = urlDeLink(l);
                     return <Op key={l.ruta} icono={Link2} color="var(--success)" titulo={rotuloDeLink(l)} texto={url} onClick={() => onTexto(url)}
                         {...ver(rotuloDeLink(l), url, 'Pega tu link de agendamiento')} />;
                 })}
