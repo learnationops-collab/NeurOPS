@@ -882,3 +882,7 @@
 
 ### 10/12/2026 · Bajas de Facundo y Jean Carlo como closers (datos)
 - En producción, Facundo y Jean Carlo quedan desactivados en Work. Sus alumnos activos de la Academia pasan a Marlon «por ahora» (6 de Facundo y 61 de Jean Carlo), con el aviso de baja apuntado solo a él: el reparto automático los habría mandado a Andrés, el único con rol closer que seguía activo, o a Jean Carlo.
+
+### 10/12/2026 · Ventas sale de Discord y el chat avisa en el título de la pestaña (ADR-W484)
+- Lo de #sales, #new-call, #wins y #reportes desde el 04/12 pasó al chat (120 mensajes); la categoría de Discord quedó como «📦 ARCHIVO · VENTAS», de solo lectura. Work tiene `DISCORD_APAGADO=1` y el webhook de agendas tampoco publica en Discord ([booking_avisos.py](../../app/services/booking_avisos.py)).
+- El título de la pestaña muestra «(N)» con lo no leído del chat y del Inbox, también con Work en segundo plano ([tituloPestana.js](../../frontend/src/utils/tituloPestana.js), [usePresencia.js](../../frontend/src/ventanas/chats/usePresencia.js)).

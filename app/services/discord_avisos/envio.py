@@ -14,7 +14,7 @@ Canales (variables de entorno):
 
 DISCORD_APAGADO=1 corta Discord entero (ADR-W367): ningún canal tiene destino y todo sale solo al chat de la
 Academia (academia.py). Con una lista (DISCORD_APAGADO=onboarding,resultados) se cortan solo esos canales: así se
-cortó Fulfillment el 05/12/2026.
+cortó Fulfillment el 05/12/2026. Desde el 10/12/2026, con Ventas cortado, producción tiene `1` (ADR-W484).
 
 El mensaje va con la imagen adjunta; si la imagen no se pudo armar, con el embed de texto. Discord o Chromium
 nunca frenan lo que dispara el aviso: los errores quedan en el log.

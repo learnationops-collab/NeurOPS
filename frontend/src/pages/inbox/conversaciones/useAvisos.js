@@ -3,6 +3,7 @@
 // (o de cualquiera, para quien no es setter). Tocar el aviso abre esa conversación.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { quien } from './colas';
+import { fijarCuentaPestana } from '../../../utils/tituloPestana';
 
 const soportado = () => typeof window !== 'undefined' && 'Notification' in window;
 
@@ -13,9 +14,8 @@ export default function useAvisos(lista, { yo, soloMias, elegida, onAbrir }) {
     const sinLeer = mias.filter((c) => c.sin_leer > 0).length;
 
     useEffect(() => {
-        const base = document.title.replace(/^\(\d+\)\s*/, '');
-        document.title = sinLeer ? `(${sinLeer}) ${base}` : base;
-        return () => { document.title = document.title.replace(/^\(\d+\)\s*/, ''); };
+        fijarCuentaPestana('inbox', sinLeer);
+        return () => fijarCuentaPestana('inbox', 0);
     }, [sinLeer]);
 
     useEffect(() => {

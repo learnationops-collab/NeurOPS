@@ -23,6 +23,10 @@ class BookingAvisosMixin:
             
             url = webhook.url_prod if webhook.active_env == 'prod' else webhook.url_dev
             if not url: return
+            # Con Discord apagado (ADR-W367) el webhook de Discord no sale; el aviso de la agenda ya va al chat.
+            from app.services.discord_avisos.envio import apagado
+            if 'discord.com/api/webhooks' in url and apagado('agendas'):
+                return
 
             import requests
             
