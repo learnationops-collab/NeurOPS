@@ -64,6 +64,17 @@ TIPOS_DE_LEAD = ('lead', 'offsite_conversion.fb_pixel_lead')
 TIPOS_DE_MENSAJE = ('onsite_conversion.messaging_conversation_started_7d',)
 
 
+VENTANAS_DE_ATRIBUCION = ('7d_click', '1d_view')
+
+
+def mensajes_por_ventana(fila):
+    """(por clic, por vista) de las conversaciones por mensaje de una fila de insights."""
+    accion = next((a for a in (fila.get('actions') or []) if a.get('action_type') in TIPOS_DE_MENSAJE), None)
+    if not accion:
+        return 0, 0
+    return _entero(accion.get('7d_click')) or 0, _entero(accion.get('1d_view')) or 0
+
+
 def mensajes_de(fila):
     """Las conversaciones por mensaje de una fila de insights (0 si no tuvo)."""
     acciones = {a.get('action_type'): a.get('value') for a in (fila.get('actions') or [])}
@@ -304,6 +315,8 @@ def _insights(base, cuenta, desde, hasta, token):
         'time_increment': 1,
         'time_range': json.dumps({'since': desde.isoformat(), 'until': hasta.isoformat()}),
         'fields': CAMPOS_DE_INSIGHTS,
+        # Además del total, por clic (7 días) y por vista (1 día): Setting › Analizar compara cada lado (ADR-W486).
+        'action_attribution_windows': json.dumps(VENTANAS_DE_ATRIBUCION),
         'limit': 500,
         'access_token': token,
     }))
@@ -367,6 +380,7 @@ def _guardar_gastos(cuenta, insights, desde, hasta):
         registro.clics_enlace = _entero(fila.get('inline_link_clicks'))
         registro.leads = leads_de(fila)
         registro.mensajes = mensajes_de(fila)
+        registro.mensajes_clic, registro.mensajes_vista = mensajes_por_ventana(fila)
         registro.actualizado_at = datetime.utcnow()
         filas += 1
         total += gasto

@@ -7,6 +7,8 @@ import { CircleDot, LayoutDashboard, MessageCircle, Presentation, Sparkles } fro
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
     { value: 'rendimiento', label: 'Rendimiento', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
+    // Solo en Setting (ADR-W486): las cifras verificadas contra Meta y los setters, y por qué califican o no.
+    { value: 'analizar', label: 'Analizar', pregunta: '¿Coincide con Meta? ¿Por qué califican o no?' },
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
     // Solo en Workshop (ADR-W471): no mira un período, programa los talleres que leen las landings.
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },
@@ -14,7 +16,7 @@ export const VISTAS = [
 
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
-    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'leads'] },
+    { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'leads'] },
     { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },

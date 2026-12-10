@@ -23,6 +23,7 @@ import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe, vistaDe } from './sec
 import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
+import AnalizarSetting from '../setting-analizar/AnalizarSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import '../../../comercial/comercial.css';
@@ -31,7 +32,7 @@ import '../anuncios/anuncios.css';
 import '../todos/todos.css';
 import './unificado.css';
 
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,

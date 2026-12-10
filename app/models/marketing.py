@@ -179,6 +179,9 @@ class MetaGastoDiario(db.Model):
     leads = db.Column(db.Integer, nullable=True)
     # Conversaciones por mensaje que cuenta Meta (`messaging_conversation_started_7d`). Null en los días sincronizados antes.
     mensajes = db.Column(db.Integer, nullable=True)
+    # Las mismas, repartidas por cómo las atribuye Meta: tocó el anuncio (7 días) o lo vio ese día (ADR-W486). Null antes del 10/12/2026.
+    mensajes_clic = db.Column(db.Integer, nullable=True)
+    mensajes_vista = db.Column(db.Integer, nullable=True)
     actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 

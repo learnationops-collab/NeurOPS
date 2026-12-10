@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Marketing › Setting › Analizar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../marketing-unificado/estilo.css">
+<link rel="stylesheet" href="tablero.css">
+</head>
+<body>
+<div class="wrap">
+  <details class="nota"><summary>Cómo leer este mockup · lo de la reunión del 09/12</summary>
+    El tablero de Setting con el diseño del de Closing (tiles con franja, embudo en bandas, paneles de a dos). Los números son <b>reales del 02 al 08/12</b>; los nombres de las listas son de ejemplo.
+    <ul>
+      <li><b>Verificación:</b> cada tile dice si coincide con Meta o con el reporte de los setters. El ícono ✓ o ! abre la descomposición: de dónde sale la diferencia, renglón por renglón.</li>
+      <li><b>Cada número abre su lista</b> en un modal, con la suma al pie. Si la suma no da la cifra, se ve.</li>
+      <li><b>Palabras clave:</b> % cualificados, costo por cualificado, agendas y costo por venta, incluidas las pausadas. El nombre abre la ficha con el copy del anuncio.</li>
+      <li><b>Por qué no califican, Por país y Segmentos:</b> los otros pedidos de la reunión.</li>
+    </ul>
+  </details>
+
+  <header class="barra">
+    <div><div class="t-eyebrow">Marketing › Setting</div><h1 class="t-h1">Analizar</h1></div>
+    <span class="sp"></span>
+    <span class="seg seg--sm"><button>Ayer</button><button>7 días</button><button class="on">02/12 – 08/12</button><button>Este mes</button></span>
+    <button class="pildora"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filtros</button>
+    <button class="ibtn" id="tema" title="Claro u oscuro"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+  </header>
+
+  <div class="tc">
+    <div class="tc-kpis" id="kpis"></div>
+
+    <section class="panel tc-c7" id="p-embudo"></section>
+    <section class="panel tc-c5" id="p-verif"></section>
+
+    <section class="panel" id="p-claves"></section>
+
+    <section class="panel tc-c7" id="p-porque"></section>
+    <section class="panel tc-c5" id="p-paises"></section>
+
+    <section class="panel" id="p-segs"></section>
+  </div>
+</div>
+
+<div class="modal-velo" id="velo"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<script src="datos.js"></script>
+<script src="tablero.js"></script>
+<script src="modales.js"></script>
+</body>
+</html>

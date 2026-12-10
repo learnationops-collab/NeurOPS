@@ -85,6 +85,30 @@ def _comparado(desde, hasta):
     return rango
 
 
+@bp.route('/setting/analizar', methods=['GET'])
+def setting_analizar():
+    """Marketing › Setting › Analizar (ADR-W486): las cifras de Setting verificadas contra Meta y los setters."""
+    from app.services import setting_analizar_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_analizar_service.vista(desde, hasta)), 200
+
+
+@bp.route('/setting/analizar/lista', methods=['GET'])
+def setting_analizar_lista():
+    """La lista de una cifra de Setting › Analizar: `?que=…&clave=…&valor=…` (ver `setting_analizar_listas`)."""
+    from app.services import setting_analizar_listas
+    try:
+        desde, hasta = _periodo()
+        datos = setting_analizar_listas.lista(request.args.get('que', ''), desde, hasta, request.args.get('clave'),
+                                              request.args.get('valor'))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(datos), 200
+
+
 @bp.route('/rendimiento/setting', methods=['GET'])
 def rendimiento_setting():
     """Marketing › Rendimiento con Setting (ADR-W444, W449): cada palabra clave del período con sus referencias."""

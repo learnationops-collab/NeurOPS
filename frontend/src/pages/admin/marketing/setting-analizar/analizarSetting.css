@@ -1,0 +1,117 @@
+/* Marketing › Setting › Analizar (ADR-W486). La grilla, los tiles, el embudo, las fichas y las barras son los del tablero
+   de Closing (`tableroCloser.css`); acá solo lo propio de verificar: sellos, renglones de verificación, la tabla de
+   palabras, los cuadres, países y segmentos. Colores del tema (`--success`, `--warning`, `--error`, `--text-*`). */
+.dc-shell .sa-ok { --c: var(--success); }
+.dc-shell .sa-rev { --c: var(--warning); }
+.dc-shell .sa-mal { --c: var(--error); }
+.dc-shell .sa-gris { --c: var(--text-muted); }
+.dc-shell .sa-hundido, .dc-shell .sa-receta, .dc-shell .sa-cq, .dc-shell .sa-copy { background: color-mix(in srgb, var(--text-on-surface) 5%, transparent); }
+
+/* El sello de un tile y de un cuadre */
+.dc-shell .sa-sello { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; margin: 0 0 8px; border: 0; border-radius: 999px;
+    font: inherit; font-size: 11px; font-weight: 800; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; }
+.dc-shell button.sa-sello { cursor: pointer; }
+.dc-shell button.sa-sello:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+.dc-shell .sa .kpi-sub { display: grid; justify-items: start; }
+
+/* ¿Coincide con Meta? */
+.dc-shell .sa-vf { display: grid; gap: 2px; }
+.dc-shell .sa-vf-fila { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 9px 8px;
+    border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dc-shell .sa-vf-fila:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-vf-fila > i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px;
+    font-weight: 900; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); }
+.dc-shell .sa-vf-que { display: grid; gap: 1px; min-width: 0; }
+.dc-shell .sa-vf-que b { font-size: 13px; font-weight: 700; }
+.dc-shell .sa-vf-que small { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-shell .sa-vf-par { font-size: 12.5px; font-weight: 800; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-vf-par b { color: var(--text-on-surface); }
+
+/* Tablas */
+.dc-shell .sa-tw { overflow: auto; }
+.dc-shell .sa-tw table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-tw th { text-align: right; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 0 10px 8px;
+    white-space: nowrap; }
+.dc-shell .sa-tw th:first-child, .dc-shell .sa-tw td:first-child { text-align: left; }
+.dc-shell .sa-tw td { padding: 8px 10px; border-top: 1px solid var(--border-subtle); text-align: right; white-space: nowrap; }
+.dc-shell .sa-tw tr.sa-pausa td { opacity: .6; }
+.dc-shell .sa-tw tr.sa-suma td { font-weight: 800; border-top: 2px solid var(--border-main); }
+.dc-shell .sa-tw td.sa-porque { text-align: left; white-space: normal; min-width: 240px; color: var(--text-muted); }
+.dc-shell .sa-cel { border: 0; padding: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted
+    color-mix(in srgb, var(--text-on-surface) 35%, transparent); text-underline-offset: 3px; }
+.dc-shell .sa-cel:hover { color: var(--brand-secondary); }
+.dc-shell .sa-dif { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; font-size: 10px; font-weight: 900;
+    color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); cursor: help; }
+.dc-shell .sa-kw { display: grid; gap: 1px; border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
+.dc-shell button.sa-kw { cursor: pointer; }
+.dc-shell button.sa-kw:hover b { color: var(--brand-secondary); }
+.dc-shell .sa-kw small { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-pista-pct { display: inline-grid; grid-template-columns: 44px auto; align-items: center; gap: 8px; }
+.dc-shell .sa-pista { display: block; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text-on-surface) 8%, transparent); }
+.dc-shell .sa-pista > i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--brand-secondary)); }
+.dc-shell .sa-barra { border-radius: 10px; color: inherit; font: inherit; }
+.dc-shell button.sa-barra { cursor: pointer; }
+.dc-shell button.sa-barra:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+
+/* Lectura: la conclusión del panel en una línea */
+.dc-shell .sa-lectura { margin-top: 14px; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5;
+    background: color-mix(in srgb, var(--brand-secondary) 9%, transparent); border: 1px solid color-mix(in srgb, var(--brand-secondary) 25%, transparent); }
+.dc-shell .sa-lectura b { font-weight: 900; }
+
+/* Por país */
+.dc-shell .sa-ppx { display: grid; grid-template-columns: minmax(96px, 1.1fr) minmax(80px, 1.6fr) 52px 64px; align-items: center; gap: 12px; width: 100%;
+    padding: 7px 8px; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; }
+.dc-shell button.sa-ppx { cursor: pointer; }
+.dc-shell button.sa-ppx:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-ppx-cab { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-ppx-cab > span:nth-child(n+3) { text-align: right; }
+.dc-shell .sa-ppx-pais { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.dc-shell .sa-ppx-pais em { font-style: normal; font-size: 15px; }
+.dc-shell .sa-ppx-barra { display: flex; align-items: center; gap: 8px; }
+.dc-shell .sa-ppx-barra > span { display: block; height: 10px; min-width: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--info) 28%, transparent); }
+.dc-shell .sa-ppx-barra > span > i { display: block; height: 100%; background: var(--success); }
+.dc-shell .sa-ppx-barra small { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .sa-ppx-n { font-size: 13px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Segmentos */
+.dc-shell .sa-sgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.dc-shell .sa-sgs-item { display: grid; gap: 8px; padding: 14px; border: 0; border-radius: 16px; font: inherit; color: inherit; text-align: left; cursor: pointer;
+    background: color-mix(in srgb, var(--c) 10%, transparent); }
+.dc-shell .sa-sgs-item:hover { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.dc-shell .sa-sgs-cab { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .sa-sgs-letra { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 900; color: #0b0f1e; background: var(--c); }
+.dc-shell .sa-sgs-item > b { font-size: 26px; font-weight: 900; letter-spacing: -.02em; color: var(--c); font-variant-numeric: tabular-nums; }
+.dc-shell .sa-med { display: grid; grid-template-columns: 58px minmax(0, 1fr) 36px; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-med .sa-pista { height: 4px; --c: var(--c); }
+.dc-shell .sa-med b { color: var(--text-on-surface); text-align: right; font-weight: 800; }
+
+/* La ventana de un cuadre o de una ficha */
+.dc-shell.scrim.sa-velo { z-index: 170; }
+.dc-shell .modal.sa-modal { width: min(900px, 100%); padding: var(--s5); display: grid; gap: var(--s4); align-content: start; }
+.dc-shell .sa-modal-n { display: grid; place-items: center; min-width: 48px; height: 48px; padding: 0 10px; border-radius: 14px; font-size: 15px; font-weight: 900;
+    color: var(--brand-secondary); background: color-mix(in srgb, var(--brand-secondary) 12%, transparent); font-variant-numeric: tabular-nums; }
+.dc-shell .sa-modal-cuerpo { display: grid; gap: 14px; min-width: 0; }
+.dc-shell .sa-receta { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; font-size: 13px; line-height: 1.55; }
+.dc-shell .sa-fuentes { display: flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .sa-fuentes span { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--text-muted);
+    background: color-mix(in srgb, var(--text-on-surface) 7%, transparent); }
+.dc-shell .sa-cuadre { display: grid; gap: 6px; }
+.dc-shell .sa-cq { display: grid; grid-template-columns: minmax(0, 1fr) 90px 28px 90px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px;
+    border-radius: 14px; font-size: 13px; }
+.dc-shell .sa-cq > span { font-weight: 700; }
+.dc-shell .sa-cq > span small { display: block; font-weight: 500; font-size: 11.5px; color: var(--text-muted); }
+.dc-shell .sa-cq > b { font-size: 17px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-cq > i { font-style: normal; text-align: center; font-weight: 900; color: var(--c, var(--text-muted)); }
+.dc-shell .sa-cq.sa-cq--cab { background: none; padding: 0 12px; font-size: 11px; color: var(--text-muted); }
+.dc-shell .sa-cq.sa-cq--tot { background: none; border-top: 2px solid var(--border-main); border-radius: 0; }
+.dc-shell .sa-cq .sa-sello { margin: 0; }
+.dc-shell .sa-copy { display: grid; gap: 6px; padding: 14px; border-radius: 18px; }
+.dc-shell .sa-copy p { margin: 0; white-space: pre-line; font-size: 13px; line-height: 1.55; max-height: 220px; overflow: auto; }
+.dc-shell .sa-copy mark { color: inherit; border-radius: 4px; padding: 0 2px; background: color-mix(in srgb, var(--brand-secondary) 16%, transparent);
+    box-shadow: inset 0 -2px 0 var(--brand-secondary); }
+.dc-shell .sa-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) {
+    .dc-shell .sa-dos { grid-template-columns: 1fr; }
+    .dc-shell .sa-cq { grid-template-columns: 1fr 64px 64px; }
+    .dc-shell .sa-cq > i, .dc-shell .sa-cq > span:last-child { display: none; }
+}
