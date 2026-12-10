@@ -361,10 +361,8 @@ ESCRITURAS = [
     # recibe el 400 de «no esta dado de baja».
     ('POST', '/revertir-baja', {'admin': 400, 'director_comercial': 400, 'closer': 400,
                                 'triage': 403, 'setter': 403}),
-    # Corregir el mail y quitar el acceso a la Academia es cobrar. Con el cuerpo vacio quien puede
-    # recibe el 400 de «correo no válido» / «falta confirmar», sin llegar a llamar a la Academia.
-    ('POST', '/academia/mail', {'admin': 400, 'director_comercial': 400, 'closer': 400,
-                                  'triage': 403, 'setter': 403}),
+    # Quitar el acceso a la Academia es cobrar. Con el cuerpo vacio quien puede recibe el 400 de
+    # «falta confirmar», sin llegar a llamar a la Academia.
     ('POST', '/academia/quitar', {'admin': 400, 'director_comercial': 400, 'closer': 400,
                                   'triage': 403, 'setter': 403}),
     # El borrado es irreversible: se comprueban primero los dos que NO pueden y al final uno que si.

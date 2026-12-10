@@ -43,7 +43,8 @@ def _solo_roles_con_acceso():
 
 # Los permisos cuyo nombre no se lee como un verbo en la frase del 403.
 _EN_PALABRAS = {'editar_datos': 'corregir los datos del cliente',
-               'eliminar_lead_con_plata': 'eliminar un lead que tiene pagos o ventas'}
+               'eliminar_lead_con_plata': 'eliminar un lead que tiene pagos o ventas',
+               'academia': 'gestionar el acceso a la Academia'}
 
 
 def sin_permiso(accion):

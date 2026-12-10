@@ -463,14 +463,14 @@ def revertir_baja(appt_id):
 def mail_academia(appt_id):
     """Corrige el correo con que entra a la Academia (`email`). El acceso sale de su venta, no de acá."""
     from app.services import ficha_academia
-    return _ejecutar(appt_id, 'cobrar', ficha_academia.corregir_mail)
+    return _ejecutar(appt_id, 'academia', ficha_academia.corregir_mail)
 
 
 @bp.route('/<int:appt_id>/academia/prorroga', methods=['POST'])
 def prorroga_academia(appt_id):
     """Una prórroga sin pago: `dias` libres o un `tipo` recomendado, y `motivo`. La fecha la calcula Work."""
     from app.services import ficha_academia
-    return _ejecutar(appt_id, 'cobrar', ficha_academia.prorrogar)
+    return _ejecutar(appt_id, 'academia', ficha_academia.prorrogar)
 
 
 @bp.route('/<int:appt_id>/academia/quitar', methods=['POST'])
@@ -484,7 +484,7 @@ def quitar_acceso_academia(appt_id):
 def reenviar_academia(appt_id):
     """Le asigna en la Academia el producto con la fecha de la suscripción de Work, cuando allá no la tiene igual."""
     from app.services import ficha_academia
-    return _ejecutar(appt_id, 'cobrar', ficha_academia.reenviar)
+    return _ejecutar(appt_id, 'academia', ficha_academia.reenviar)
 
 
 @bp.route('/<int:appt_id>/nota', methods=['POST'])

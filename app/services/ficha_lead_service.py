@@ -464,6 +464,9 @@ def permisos_de(usuario, appt=None):
         'confirmar': direccion or rol in ('closer', 'triage') or setter_dueno,
         'reportar': direccion or rol in ('closer', 'triage'),
         'cobrar': direccion or rol == 'closer',
+        # El acceso a la Academia sin cobrar (Fulfillment: corregir el mail, prórroga, reenviar): también triage, para
+        # que Dari destrabe a un alumno nuevo sin esperar (Mario, 09/12/2026). Quitar el acceso sigue en `cobrar`.
+        'academia': direccion or rol in ('closer', 'triage'),
         'eliminar': direccion or rol == 'closer',
         # El lead entero con todas sus agendas (los de prueba): la dirección, el director de marketing, los closers y
         # triage (03/11/2026). Con plata (pagos, cuotas, ventas) solo la dirección y el de marketing; una suscripción

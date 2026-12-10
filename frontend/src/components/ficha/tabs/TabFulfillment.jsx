@@ -102,7 +102,7 @@ const ACCION_AVISO = {
 function AvisoProducto({ aviso, ficha, irA }) {
   // Quien puede cobrar tiene «Dar acceso» en esta misma tarjeta: mandarlo a Resultado a registrar
   // un pago para eso era el rodeo que el botón vino a sacar.
-  const aca = aviso.codigo === 'sin_producto' && ficha?.permisos?.cobrar;
+  const aca = aviso.codigo === 'sin_producto' && ficha?.permisos?.academia;
   const accion = aca ? null : ACCION_AVISO[aviso.codigo];
   // Solo se ofrece ir a una pestaña que este rol y este lead tienen: el cascarón caería a la
   // primera visible y el botón parecería no hacer nada.
@@ -412,7 +412,7 @@ export default function TabFulfillment({ ficha, onConsultar, onAccion, irA }) {
               ? `No hay ninguna cuenta con ${probados.length === 1 ? 'su correo' : 'ninguno de sus correos'}: ${probados.join(', ')}.`
               : 'No tenemos ningún correo real suyo, y el cruce con la Academia es por correo.'}
             {programa?.nombre ? ` Pagó ${programa.nombre}: ese es el acceso que le corresponde.` : ''}
-            {ficha?.permisos?.cobrar
+            {ficha?.permisos?.academia
               ? ' Se lo podés dar acá mismo.'
               : ' El acceso se da al registrar un pago en Resultado, respondiendo «Sí» a «¿Le das acceso a la Academia?».'}
           </p>

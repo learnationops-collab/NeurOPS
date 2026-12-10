@@ -25,7 +25,7 @@ export const PESTANAS = [
     { id: 'acciones', label: 'Acciones', permiso: 'cobrar' },
     // Fulfillment mira lo mismo que Acciones desde el otro lado: una cobra, la otra entrega. El
     // permiso es el de cobro porque la audiencia es la misma (dirección y closer).
-    { id: 'ful', label: 'Fulfillment', permiso: 'cobrar' },
+    { id: 'ful', label: 'Fulfillment', permiso: 'academia' },
     { id: 'hist', label: 'Historial', permiso: null },
     // Todo lo del lead por tramos, de la primera palabra clave a sus meses en la Academia (23/10/2026).
     { id: 'bita', label: 'Bitácora', permiso: null },
@@ -74,7 +74,7 @@ export const pestanaPorDefecto = (ficha) => {
     return visibles.some(p => p.id === pedida) ? pedida : visibles[0].id;
 };
 
-const PERMISOS = ['confirmar', 'reportar', 'cobrar', 'reasignar', 'comentar', 'eliminar', 'eliminar_lead', 'editar_datos', 'triar', 'pasar_triage'];
+const PERMISOS = ['confirmar', 'reportar', 'cobrar', 'reasignar', 'comentar', 'eliminar', 'eliminar_lead', 'editar_datos', 'triar', 'pasar_triage', 'academia'];
 
 /** Si el rol no puede tocar nada, el panel se muestra en solo lectura. */
 // Eliminar el lead no edita la ficha: quien solo puede eso (el director de marketing) la ve en solo lectura.

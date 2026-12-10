@@ -132,17 +132,15 @@ def fulfillment(appt_id):
     timeout y su limite de peticiones por minuto: si viajara en la lectura de la ficha, abrir
     cualquier lead —incluso uno que nunca compro— dependeria de que la Academia este arriba.
 
-    El permiso es `cobrar` y no uno propio: la audiencia es exactamente la misma (la direccion y
-    el closer), y un permiso nuevo sin una politica distinta detras es una clave mas que mantener
-    en los cuatro lugares donde se comprueba.
+    El permiso es `academia` (la direccion, el closer y triage): Dari da accesos sin cobrar (ADR-W466).
     """
     from app.services import ficha_fulfillment_service
 
     appt, client = ficha_lead_service.resolver_lead(appointment_id=appt_id)
     if not appt:
         return jsonify({'message': 'Lead no encontrado'}), 404
-    if not ficha_lead_service.permisos_de(current_user, appt)['cobrar']:
-        return sin_permiso('cobrar')
+    if not ficha_lead_service.permisos_de(current_user, appt)['academia']:
+        return sin_permiso('academia')
 
     ventas = ficha_lead_service._ventas_del_cliente(client)
     datos = ficha_fulfillment_service.fulfillment(client, ventas)

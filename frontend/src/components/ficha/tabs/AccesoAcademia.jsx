@@ -5,7 +5,7 @@
 // el alumno entra con otro correo se corrige el mail (el acceso de su venta pasa a esa cuenta).
 // Quitar lleva el `InlineConfirm` de la casa: el pedido se manda recién cuando se agota la ventana.
 //
-// Solo lo ve quien puede cobrar (`permisos.cobrar`).
+// Lo ve quien gestiona el acceso (`permisos.academia`, también triage); quitarlo, solo quien cobra.
 
 import { useState } from 'react';
 import { AtSign, CalendarClock } from 'lucide-react';
@@ -24,7 +24,7 @@ export default function AccesoAcademia({ datos, ficha, onAccion, onHecho }) {
   const [errorQuitar, setErrorQuitar] = useState(null);
 
   // Con la Academia caída no se ofrece nada: no se sabe qué tiene, y el pedido fallaría igual.
-  if (!ficha?.permisos?.cobrar || !onAccion || !datos || datos.error) return null;
+  if (!ficha?.permisos?.academia || !onAccion || !datos || datos.error) return null;
   if (!datos.programa?.product_slug) return null;
 
   const pagado = datos.producto_pagado;
@@ -61,7 +61,7 @@ export default function AccesoAcademia({ datos, ficha, onAccion, onHecho }) {
           <Button icon={<CalendarClock />} onClick={() => setAbierto('prorroga')}>Prórroga</Button>
         )}
         <Button icon={<AtSign />} onClick={() => setAbierto('mail')}>Corregir mail</Button>
-        {conAcceso && (
+        {conAcceso && ficha.permisos.cobrar && (
           // `alto` 34: el mismo que el botón de al lado.
           <InlineConfirm tema="oscuro" compacto={false} alto={34} tamIcono={13}
             label="Quitar acceso" question="¿Le quitás el acceso?" confirmLabel="Sí, quitar"

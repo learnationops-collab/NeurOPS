@@ -856,3 +856,6 @@
 
 ### 10/12/2026 · El acceso a la Academia con «4 meses» ya no se rechaza al registrar la venta
 - Si el closer elegía acceso hasta dentro de 4 meses de calendario (p. ej. 09/12 → 09/04, 121 días), Work lo rechazaba porque el tope era 120 días: la venta se guardaba sin acceso y había que darlo a mano. Pasó con una venta del 09/12. Ahora el tope es el mayor entre 120 días y 4 meses de calendario.
+
+### 10/12/2026 · Dari da accesos a la Academia desde la ficha (ADR-W476)
+- Triage ve Fulfillment y puede corregir el mail, dar prórroga y reenviar la suscripción a la Academia; quitar el acceso sigue siendo de quien cobra ([ficha_lead_service.py](../../app/services/ficha_lead_service.py), [escritura.py](../../app/api/ficha/escritura.py), [AccesoAcademia.jsx](../../frontend/src/components/ficha/tabs/AccesoAcademia.jsx)).

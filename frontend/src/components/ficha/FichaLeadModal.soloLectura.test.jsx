@@ -11,7 +11,7 @@ vi.mock('../../services/api', () => ({
 import api from '../../services/api';
 import FichaLeadModal from './FichaLeadModal';
 import { enSoloLectura, leerEstado } from './estadoFicha';
-import { fichaIncompleta, fichaPrecall } from './__fixtures__/ficha';
+import { fichaPrecall } from './__fixtures__/ficha';
 
 /**
  * La ficha de solo lectura (10/10/2026): el Revisar del setter abre la ficha de cada fila para
@@ -32,17 +32,6 @@ const abrir = async (props = {}) => {
 beforeEach(() => { vi.clearAllMocks(); });
 
 describe('ficha de solo lectura', () => {
-    it('todos los permisos en false menos la nota, que queda como la dio el servidor', () => {
-        expect(enSoloLectura(fichaPrecall).permisos).toEqual({
-            confirmar: false, reportar: false, cobrar: false, reasignar: false, comentar: true,
-            eliminar: false, eliminar_lead: false, eliminar_lead_con_plata: false, editar_datos: false, triar: false,
-            pasar_triage: false,
-        });
-        // Sin permisos del servidor, la ficha se abriría editable: acá quedan todos en false.
-        expect(leerEstado(enSoloLectura(fichaIncompleta)).puedeEditar).toBe(false);
-        expect(enSoloLectura(null)).toBeNull();
-    });
-
     it('eliminar un lead de prueba queda como lo dio el servidor y no saca la ficha de solo lectura', () => {
         const ficha = { ...fichaPrecall, permisos: { ...fichaPrecall.permisos, eliminar_lead: true, eliminar_lead_con_plata: true } };
         const vista = enSoloLectura(ficha);

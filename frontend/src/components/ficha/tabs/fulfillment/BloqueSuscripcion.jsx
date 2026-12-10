@@ -83,7 +83,7 @@ export default function BloqueSuscripcion({ s, datos, ficha, programas, onAccion
             </p>
           )}
         </div>
-        {sync.reenviar && ficha?.permisos?.cobrar && onAccion && datos?.vinculado && (
+        {sync.reenviar && ficha?.permisos?.academia && onAccion && datos?.vinculado && (
           <div className="ful-susc-cta"><Reenviar onAccion={onAccion} onHecho={onHecho} /></div>
         )}
       </div>
