@@ -920,3 +920,10 @@
 - Debajo del nombre: campañas, conjuntos y anuncios activos con íconos; el detalle al pasar el mouse.
 - «Activas» ya no muestra palabras pausadas (BOTELLA aparecía por tener más de 10 entrantes). La pestaña dice «Todas».
 - La ficha se parte en Info (copy sin repetir y armado en Meta) y Rendimiento (cifras por campaña y conjunto).
+
+### 10/12/2026 · Público de Meta por edad y país en Analizar (ADR-W493)
+- Setting › Analizar suma «Público de Meta»: gasto, resultados y $ / resultado por edad o por país, de todas las palabras o de las cuatro con más gasto. Por país, además, agendas y $ / agenda. Del 02 al 08/12: de 25 a 34 años, $0,92 por resultado, y de 35 a 44, $1,81; Perú $0,76, México $0,81 y Estados Unidos $2,28.
+
+### 10/12/2026 · Work se instala en el teléfono (ADR-W493)
+- Manifiesto e íconos de app: Work se instala y abre a pantalla completa, con la «L» rosa.
+- Link para el equipo: `/instalar` ([InstalarPage.jsx](../../frontend/src/pages/instalar/InstalarPage.jsx)), con el botón Instalar en Android, los pasos de Safari en iPhone y el link para copiar desde la PC.

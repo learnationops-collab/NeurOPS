@@ -9,6 +9,7 @@ import { roleLandingPath } from './utils/roleLanding';
 import MainLayout from './components/MainLayout';
 import AdminDashboard from './pages/admin/dashboard/AdminDashboard';
 import LoginPage from './pages/auth/LoginPage';
+import InstalarPage from './pages/instalar/InstalarPage';
 import CortexPage from './pages/auth/CortexPage';
 import SessionEntry from './pages/auth/SessionEntry';
 import AnalysisPage from './pages/admin/reports/AnalysisPage';
@@ -88,7 +89,7 @@ const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
 
 // Páginas que ve un lead o cualquiera sin cuenta: ni el widget de bugs ni las Guías,
 // aunque quien las abra tenga la sesión del equipo iniciada.
-const RUTAS_PUBLICAS = ['/agendas-v2/agenda', '/book/', '/politica-de-privacidad', '/privacy-policy', '/eliminacion-de-datos', '/terminos-de-servicio', '/terms-of-service'];
+const RUTAS_PUBLICAS = ['/instalar', '/agendas-v2/agenda', '/book/', '/politica-de-privacidad', '/privacy-policy', '/eliminacion-de-datos', '/terminos-de-servicio', '/terms-of-service'];
 const esRutaPublica = (pathname) => RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(r.endsWith('/') ? r : r + '/'));
 
 function SoloInterno({ children }) {
@@ -118,6 +119,8 @@ function App() {
           </SoloInterno>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            {/* Instalar Work en el teléfono (ADR-W493): pública, para mandarla por WhatsApp. */}
+            <Route path="/instalar" element={<InstalarPage />} />
             <Route path="/session-entry" element={<SessionEntry />} />
             {/* El Portal (10/10/2026) es una pantalla encima de lo que se ve, no una ruta
                 (sesion/PortalContext.jsx): /portal, /inicio y /vistas quedan por los links guardados. */}
