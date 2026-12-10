@@ -4174,3 +4174,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Work le manda al chat su tema y su modo (`data-tema`, `data-tema-modo`) cuando el chat avisa que está listo y cada vez que cambian; el chat los aplica sin guardarlos. El fondo del panel es el del tema (`--ln-page-bg`); sin tema elegido, oscuro como el chat.
 - **Qué se pierde:** dentro de Work, el modo elegido en la Academia no cuenta para el chat.
 - **Consecuencias:** solo frontend.
+
+## ADR-W496 · Qué cifra manda cuando Work y Meta no coinciden
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** Marketing (`verificacion_meta`, Learnito, Rendimiento).
+- **Contexto:** con la verificación contra Meta (ADR-W487, W489), algunas palabras quedan en «No coincide» (MEMORY y GUARDIA, del 02 al 08/12). La causa principal: solo unas 124 de 1.089 conversaciones traen el anuncio de origen (la etiqueta de Instagram), así que Work cuenta por la palabra escrita y Meta por anuncio, y lo cruzado no se puede emparejar. Hacía falta decir en qué cifra confiar, no solo marcar la duda.
+- **Decisión:** el gasto lo dice Meta. Las conversaciones las cuenta Work (los resultados de Meta suman a quien tocó el botón sin escribir). Las decisiones por palabra se toman con lo que pasa después del mensaje: agendas, ventas, cash y ROAS, que siguen a la persona y no dependen del anuncio. Si una palabra no cuadra, su costo por conversación es solo una pista: se compara sumando las palabras de la misma campaña o por sus agendas y ventas. Edad y país (ADR-W494) son de Meta y sirven para comparar públicos entre sí, no como cifras exactas. Learnito, el sello de Rendimiento y el aviso de los reportes lo dicen con el mismo texto (`verificacion_meta.CRITERIO`).
+- **Qué se pierde:** el costo por conversación de una palabra que no cuadra deja de ser una cifra para decidir.
+- **Consecuencias:** sin cambios de cálculo; cambia el texto que acompaña a lo que no cuadra.

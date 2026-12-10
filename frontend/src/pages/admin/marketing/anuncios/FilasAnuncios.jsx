@@ -23,7 +23,7 @@ export const SelloMeta = ({ v }) => {
     if (!sello) return null;
     const m = v.mensajes;
     const titulo = `Conversaciones: Work ${m.work}, Meta ${m.meta ?? 'sin dato'}. Gasto: Work ${v.gasto.work ?? '—'}, Meta ${v.gasto.meta ?? '—'}. `
-        + 'Sus costos y tasas se leen con cuidado.';
+        + 'Su costo por conversación es solo una pista: decidí con sus agendas, ventas y ROAS (ADR-W496).';
     return <span className="chip mk-chip" style={{ '--c': sello[1] }} title={titulo}>{sello[0]}</span>;
 };
 

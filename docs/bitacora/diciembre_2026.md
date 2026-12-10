@@ -930,3 +930,6 @@
 
 ### 10/12/2026 · El chat dentro de Work se ve como Work (ADR-W495)
 - El chat de la Academia toma el tema y el modo de Work (claro u oscuro); el fondo del panel sigue al tema y, sin tema, queda oscuro como el chat (antes, un chat oscuro en un marco celeste claro).
+
+### 10/12/2026 · Qué cifra manda cuando no cuadra con Meta (ADR-W496)
+- El gasto lo dice Meta, las conversaciones las cuenta Work y las palabras se deciden por agendas, ventas y ROAS. Learnito, el sello de Rendimiento y los reportes ahora dicen eso en vez de «se lee con cuidado».

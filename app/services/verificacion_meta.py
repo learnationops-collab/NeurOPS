@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 NIVELES = ('robusto', 'ok', 'rev', 'mal', 'gris')
 ROTULO = {'robusto': 'Robusto', 'ok': 'Validado', 'rev': 'Revisar', 'mal': 'No coincide', 'gris': 'Sin dato'}
+# Qué cifra manda (ADR-W496): el gasto, Meta; las conversaciones, Work; una palabra que no cuadra se decide por lo de después.
+CRITERIO = 'Su costo por conversación es solo una pista: decidí con sus agendas, ventas y ROAS.'
 REGLA = 'Robusto: igual a Meta. Validado: menos de 5% de diferencia. Revisar: hasta 15%. No coincide: más de 15%.'
 MARGEN = 2
 VIGENCIA = 300
@@ -115,4 +117,4 @@ def aviso(v):
     if not partes:
         return f"Verificado con Meta: {ROTULO[v['veredicto']].lower()}{faltan}."
     extra = f'; y {len(partes) - 5} más' if len(partes) > 5 else ''
-    return f'No cuadra con Meta{faltan}: ' + '; '.join(partes[:5]) + extra + '. Sus costos y tasas se leen con cuidado.'
+    return f'No cuadra con Meta{faltan}: ' + '; '.join(partes[:5]) + extra + '. ' + CRITERIO

@@ -133,7 +133,7 @@ def _verificada(f):
         return []
     m = v['mensajes']
     linea = f"Contra Meta: {vm.ROTULO[v['veredicto']].lower()} (conversaciones Work {m['work']}, Meta {m['meta']})"
-    return [linea + ('' if vm.validado(v['veredicto']) else '. Su CPL y sus tasas se leen con cuidado.')]
+    return [linea + ('' if vm.validado(v['veredicto']) else '. ' + vm.CRITERIO)]
 
 
 def _tablero(desde, hasta, segmento):
