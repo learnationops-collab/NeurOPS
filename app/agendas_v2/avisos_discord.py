@@ -65,6 +65,7 @@ def _filas(payload):
             'pregunta': r.get('pregunta_corta') or _corto(r.get('pregunta'), 60),
             'respuesta': r.get('respuesta_corta') or _corto(r.get('respuesta'), 140),
             'detalle': _corto(r.get('respuesta'), 140) if r.get('respuesta_corta') else '',
+            'completa': _corto(r.get('respuesta'), 600),
             'puntos': r.get('puntos'),
             'descalifica': bool(r.get('descalifica')),
             'estado': _estado(r),
@@ -169,13 +170,19 @@ def _plano(texto):
     return ''.join(c for c in unicodedata.normalize('NFD', str(texto or '').lower()) if not unicodedata.combining(c))
 
 
+def _orden_clave(f):
+    pregunta = _plano(f['pregunta'])
+    return next((i for i, (clave, _) in enumerate(_CLAVES) if clave in pregunta), len(_CLAVES))
+
+
 def _tiles(payload):
     """Las respuestas del formulario como fichas (ícono, la respuesta corta y su detalle), las clave primero:
     examen, inversión, etapa, trabaja y decide. Las demás, si caben."""
-    def orden(f):
-        pregunta = _plano(f['pregunta'])
-        return next((i for i, (clave, _) in enumerate(_CLAVES) if clave in pregunta), len(_CLAVES))
+    return _tiles_de(_filas(payload), MAX_TILES)
 
+
+def _tiles_de(filas, tope):
+    """Las fichas de `filas` en el orden de las clave; `tope` None: todas (el chat de la Academia)."""
     def icono(f):
         pregunta = _plano(f['pregunta'])
         return next((icono for clave, icono in _CLAVES if clave in pregunta), 'check')
@@ -188,8 +195,8 @@ def _tiles(payload):
             return f['pregunta'], f['respuesta']
         return f['respuesta'], f['pregunta']
 
-    filas = sorted(_filas(payload), key=orden)[:MAX_TILES]
-    return [{'icono': icono(f), 'titulo': ficha(f)[0], 'sub': ficha(f)[1]} for f in filas]
+    filas = sorted(filas, key=_orden_clave)[:tope]
+    return [{'icono': icono(f), 'titulo': ficha(f)[0], 'sub': ficha(f)[1], 'mal': f['descalifica']} for f in filas]
 
 
 def _id_discord(usuario):
@@ -413,12 +420,81 @@ def embed_de_texto(d):
             'footer': {'text': d['pie']}}
 
 
+_CITA = re.compile(r'(?<=[\w)]\.)\d$')
+
+
+def _lineas_para_chat(texto):
+    """Las líneas de una nota para el chat: los encabezados sueltos aparte ({'h'}), «Clave: valor» partido ({'k', 'v'})
+    y el resto como texto ({'v'}). Sin el número de cita que deja pegado el resumen de Gemini («titularse.1»)."""
+    lineas = []
+    for l in _lineas_de_nota(texto):
+        l = _CITA.sub('', l)
+        # «Contexto del estudio» solo también es un encabezado: corto, sin puntuación ni dos puntos.
+        suelto = len(l) <= 40 and len(l.split()) <= 4 and not re.search(r'[.:;!?,\d]', l)
+        if _es_titulo(l) or suelto:
+            lineas.append({'h': l.rstrip(':').strip()})
+            continue
+        clave, dos, valor = l.partition(':')
+        if dos and valor.strip() and 2 <= len(clave) <= 40 and not valor.startswith('//'):
+            lineas.append({'k': clave.strip(), 'v': valor.strip()})
+        else:
+            lineas.append({'v': l})
+    return lineas[:60]
+
+
+def para_academia(d):
+    """La tarjeta de la agenda para el chat de la Academia (`x-chat.agenda-card`, Academia ADR-332): lo mismo que la
+    imagen de Discord, sin recortar. Todas las respuestas del formulario (las clave primero, con su ícono), las
+    notas enteras partidas en líneas, el segmento con su color y el horario del lead y del closer."""
+    h = d.get('horario') or None
+    antes = d.get('antes_det') or ({'dia': d['antes'], 'hora': ''} if d.get('antes') else None)
+    llamada = d.get('llamada') or {}
+    # El pase no lleva las respuestas (Mario, 07/12/2026): las ve el triage; al closer le pasa la nota.
+    enteras = [{**f, **({'detalle': f['completa']} if f['detalle'] else {'respuesta': f['completa']})}
+               for f in d['filas'] if f.get('completa')]
+    respuestas = [] if d['tipo'] == 'pase' else _tiles_de(enteras, None)
+    examen = next((t['titulo'] for t in d.get('tiles') or [] if t['icono'] == 'meta'), None)
+    agenda = {
+        'tipo': d['tipo'],
+        'rotulo': d['titulo'],
+        'evento': d.get('evento') or '',
+        'lead': {k: v for k, v in d['lead'].items() if v},
+        'segmento': d.get('segmento'),
+        'cuando': {k: h.get(k) for k in ('dia', 'hora', 'pais', 'bandera', 'equipo')} if h else None,
+        'antes': antes,
+        'closer': d.get('closer') if d.get('closer') not in (None, '-') else None,
+        'origen': d.get('setter') if d.get('setter') not in (None, '-') else None,
+        'funnel': d.get('funnel') or None,
+        'fuente': d.get('fuente') if d['tipo'] == 'pase' else None,
+        'presupuesto': d.get('presupuesto'),
+        'examen': examen if d['tipo'] == 'pase' else None,
+        'motivo': d.get('motivo'),
+        'respuestas': respuestas,
+        'marcas': llamada.get('marcas') or [],
+        'notas': [{'titulo': f['titulo'], 'icono': f.get('icono') or 'nota', 'tono': f.get('tono') or 'rosa',
+                   'lineas': _lineas_para_chat(f.get('texto'))} for f in llamada.get('filas') or []],
+        'meet': d.get('meet') or None,
+        'pie': d.get('pie') or '',
+    }
+    return {
+        'titulo': d['titulo'],
+        'nombre': d['lead']['nombre'],
+        'telefono': d['lead']['telefono'],
+        'pie': d.get('pie') or 'Agendas 2.0',
+        'agenda': {k: v for k, v in agenda.items() if v not in (None, '', [], {})},
+    }
+
+
 def _mandar(canal, d, en_hilo=True):
     """Por el envío único (app/services/discord_avisos/envio.py), con la tarjeta de agenda o, si falla, el embed."""
     from app.services.discord_avisos import envio
     from app.services.report_image_service import ReportImageService
 
     kw = {'embed': embed_de_texto(d), 'color': d['color'], 'archivo': 'agenda.png', 'etiqueta': 'AGENDAS 2.0'}
+    try:
+        kw['academia'] = para_academia(d)
+    except Exception as e:  # noqa: BLE001  (sin la tarjeta propia, el chat arma la del embed)
+        current_app.logger.error(f'[AGENDAS 2.0] Sin tarjeta para el chat de la Academia: {e}')
     armar = lambda: ReportImageService.generate_agenda_v2_card(d)  # noqa: E731
     if en_hilo:
         return envio.despachar(canal, mensaje(d), armar, **kw)

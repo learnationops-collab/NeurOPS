@@ -933,3 +933,6 @@
 
 ### 10/12/2026 · Qué cifra manda cuando no cuadra con Meta (ADR-W496)
 - El gasto lo dice Meta, las conversaciones las cuenta Work y las palabras se deciden por agendas, ventas y ROAS. Learnito, el sello de Rendimiento y los reportes ahora dicen eso en vez de «se lee con cuidado».
+
+### 10/12/2026 · La agenda en el chat se ve como la tarjeta de Discord (ADR-W497)
+- Cada aviso de agenda (nueva, reagendada, 2ª llamada, de Triage a Closing, no calificó, no terminó) manda al chat de la Academia todos sus datos ordenados (`avisos_discord.para_academia`): el tipo arriba, el lead, día y hora con su país, closer y origen, el segmento con su color y su anillo, todas las respuestas del formulario y las notas enteras, partidas en líneas. Antes el chat armaba la tarjeta desde el embed de texto y la recortaba.
