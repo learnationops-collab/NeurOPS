@@ -947,3 +947,6 @@
 - Se fueron las tarjetas viejas (Show up, New cash, Cash total, ROAS…) y la tabla de Campañas, conjuntos y anuncios. Queda solo lo que era Analizar.
 ### 10/12/2026 · Ágora y Thalamus con sus isotipos (ADR-W500)
 - El chat del equipo pasa a llamarse Ágora: el ícono al lado del avatar es su isotipo. En el Portal, «Agendamiento» pasa a ser Thalamus, con su logo.
+
+### 10/12/2026 · El funnel de cada palabra, con Gral o US (ADR-W501)
+- CEREBRO salía sin funnel porque hoy corre solo en WINNERS. Ahora el funnel se toma de las campañas con funnel en el nombre donde corrió la palabra (aunque estén pausadas) y va al lado del nombre: «Lead magnet · Gral», «Lead magnet · US», «Direct sale».

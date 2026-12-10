@@ -12,7 +12,7 @@ qué no coincide; cada cifra tiene su lista (`setting_analizar_listas`).
   · setters: el canal anuncios del reporte de los setters (cualificados = leads − no leads).
 """
 from collections import Counter, defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app import db
 from app.models import MetaAnuncio, MetaGastoDiario
@@ -125,6 +125,37 @@ def _anuncios_meta(desde, hasta):
     return salida
 
 
+def _variante(campana):
+    """La última parte del nombre de la campaña, si es corta: «… | VTAS | GRAL» → «Gral», «… | US» → «US»."""
+    partes = [x.strip() for x in (campana or '').split('|') if x.strip()]
+    ultima = partes[-1] if len(partes) > 1 else ''
+    if not ultima or len(ultima) > 8 or 'lead' in ultima.lower() or 'direct' in ultima.lower():
+        return None
+    return 'Gral' if ultima.upper() == 'GRAL' else ultima.upper()
+
+
+def _funnels():
+    """{clave: [{funnel, variante, campana}]}: el funnel de cada palabra (ADR-W501), de las campañas de Setting que lo
+    dicen en el nombre («Lead Magnet» / «Direct Sales», ADR-W287). Una palabra corre a veces en campañas que no lo dicen
+    (SETTING | ROAS MAX 2 | WINNERS): hereda el de sus anuncios en las que sí, aunque estén pausados. Si tiene activos en
+    una campaña con funnel, valen esos; si no, el de su anuncio más nuevo."""
+    from app.automatizaciones.bandeja import funnel_de_campana
+    por = defaultdict(list)
+    for a in MetaAnuncio.query.filter(MetaAnuncio.embudo == 'setting', MetaAnuncio.clave.isnot(None)):
+        f = funnel_de_campana(a.campana)
+        if f:
+            por[clave_de_reporte(a.clave)].append((a.estado == 'ACTIVE', a.creado_at, f, _variante(a.campana), a.campana))
+    salida = {}
+    for clave, lista in por.items():
+        activos = [x for x in lista if x[0]]
+        elegidos = activos or [max(lista, key=lambda x: x[1] or datetime.min)]
+        vistos = {}
+        for _act, _cre, f, v, campana in elegidos:
+            vistos.setdefault((f, v), campana)
+        salida[clave] = [{'funnel': f, 'variante': v, 'campana': c} for (f, v), c in vistos.items()]
+    return salida
+
+
 def _paises_de_ventas(ids):
     """{id del cobro: país} de las ventas de Setting (el de su persona, su cliente o el teléfono del cobro)."""
     from app.models import FinancialSale
@@ -211,6 +242,7 @@ def vista(desde, hasta):
     pais_de, _ = _paises(todas_agendas)
     estado_de = _estado_de_agendas(desde, hasta, todas_agendas)
     anuncios_meta = _anuncios_meta(desde, hasta)
+    funnels = _funnels()
     pais_de_venta = _paises_de_ventas([i for f in tablero['filas'] if f['clave'] for i, _neto in f.get('_ventas') or []])
 
     claves, otras, filas_otras = [], Counter(), []
@@ -236,6 +268,7 @@ def vista(desde, hasta):
                 # Lo que necesita la pantalla para repartir la palabra por campaña y conjunto (`agruparFilas`).
                 'grupo': {k: f.get(k) for k in _DEL_GRUPO},
                 'anuncios_meta': anuncios_meta.get(f['clave'], []),
+                'funnels': funnels.get(f['clave'], []),
                 'copy': copys.get(f['clave'])}
         if f['gasto']:
             claves.append(fila)

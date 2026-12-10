@@ -4212,3 +4212,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** dock (`DockSecciones`), Portal (`utils/areas.js`, `Eleccion.jsx`), `components/logos/LogosSistemas.jsx`. Pedido de Mario, con el kit «Thalamus y Ágora».
 - **Decisión:** el chat del equipo se llama **Ágora** y el ícono al lado del avatar es su isotipo (la burbuja con el pórtico, versión de ≤32 px); en la barra lateral y en el teléfono, la sección también se llama Ágora. El área «Agendamiento» se llama **Thalamus** en el Portal (la tarjeta va con el isotipo entero en lugar del cuadrado de color), en el rol de la sesión dentro de Thalamus y en la descripción de Dirección comercial. Los isotipos van quietos (navegación) y reciben `size` como un ícono de lucide.
 - **Qué se pierde:** nada. Las rutas y los ids (`agendamiento`, `chats`) no cambian.
+
+## ADR-W501 · El funnel es de la palabra, con su variante (Gral / US)
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (corrige ADR-W498)
+- **Contexto:** W498 leía el funnel del nombre de cada campaña activa. CEREBRO hoy corre solo en «SETTING | ROAS MAX 2 | WINNERS», que no dice el funnel, y salía sin él aunque es Lead magnet (sus anuncios anteriores, pausados, están en «SETTING | LEAD MAGNET | VTAS | GRAL»). Mario además quiere ver si es Lead magnet Gral o US.
+- **Decisión:** el funnel es de la palabra (`_funnels`): sale de sus anuncios de Setting en campañas que dicen «Lead Magnet» o «Direct Sales» en el nombre, aunque estén pausados. Si tiene activos en una de esas, valen esos; si no, el de su anuncio más nuevo. La variante es la última parte corta del nombre («GRAL» → Gral, «US»). El chip va al lado del nombre («Lead magnet · Gral»); al pasar el mouse dice de qué campaña sale. Sin ninguna: «Sin funnel».
+- **Qué se pierde:** una palabra que pase de un funnel a otro muestra el de sus activos; si no tiene activos con funnel en el nombre, el del anuncio más nuevo, que puede ser viejo.
+- **Consecuencias:** las campañas mezcladas (WINNERS) heredan el funnel de la palabra. Depende de que la sincronización haya guardado algún anuncio de la palabra en una campaña con funnel en el nombre.

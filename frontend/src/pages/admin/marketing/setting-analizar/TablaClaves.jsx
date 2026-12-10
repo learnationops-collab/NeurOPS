@@ -3,7 +3,7 @@ import { ChevronRight, GripVertical, RotateCcw } from 'lucide-react';
 import { Panel, PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
 import { COLUMNAS } from './columnasClaves';
 import { sinDms, sinPalabra } from './cuentas';
-import EnMeta from './EnMeta';
+import EnMeta, { FunnelDe } from './EnMeta';
 import PaisesDeClave from './PaisesDeClave';
 import SelectorColumnas from './SelectorColumnas';
 import { useColumnas } from './useColumnas';
@@ -94,7 +94,10 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
                                         <td className="sa-fija">
                                             <span className="sa-kw-celda">
                                                 <Flecha abierta={abierta} onClick={() => alternar(c.clave)} que={`países de ${c.nombre}`} />
-                                                <button type="button" className="sa-kw" onClick={() => ficha(c.clave)}><b>{c.nombre}</b></button>
+                                                <span className="sa-kw-linea">
+                                                    <button type="button" className="sa-kw" onClick={() => ficha(c.clave)}><b>{c.nombre}</b></button>
+                                                    <FunnelDe c={c} />
+                                                </span>
                                                 <EnMeta c={c} />
                                             </span>
                                         </td>

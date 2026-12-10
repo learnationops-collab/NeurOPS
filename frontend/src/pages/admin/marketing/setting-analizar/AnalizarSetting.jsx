@@ -12,7 +12,7 @@ import { Paises, PorQue, Segmentos } from './PanelesLectura';
 import AudienciaMeta from './AudienciaMeta';
 import { CUADRES, Claves } from './Cuadres';
 import { Ficha } from './FichaClave';
-import { enMeta, FUNNEL, metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
+import { enMeta, metaDeClave, rotuloFunnel, num, pedirAnalizar, pedirLista } from './cuentas';
 import '../../../comercial/components/tableroCloser.css';
 import './analizarSetting.css';
 
@@ -36,7 +36,7 @@ const Ventana = ({ rotulo, titulo, cifra, onCerrar, children }) => {
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const rotuloDeFicha = (c) => {
     const m = enMeta(c);
-    const funnel = m.funnels.map((f) => FUNNEL[f.funnel]?.rot).filter(Boolean).join(' + ');
+    const funnel = (c.funnels || []).map(rotuloFunnel).join(' + ');
     const pre = funnel ? `${funnel} · ` : '';
     return m.activos ? `${pre}${plural(m.campanas.length, 'campaña', 'campañas')} · ${plural(m.conjuntos.length, 'conjunto', 'conjuntos')} · ${m.activos} de ${m.anuncios} anuncios activos` : `${pre}Pausada`;
 };

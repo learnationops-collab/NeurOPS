@@ -149,7 +149,7 @@ const Claves = ({ d, ver, clave }) => {
                             const dc = cm != null && cw != null ? cw - cm : null;
                             return (
                                 <tr key={c.clave}>
-                                    <td><span className="sa-kw-celda sa-kw-celda--sola"><b>{c.nombre}</b><EnMeta c={c} /></span></td><td>{num(metaDeClave(c))}</td>
+                                    <td><span className="sa-kw-celda sa-kw-celda--sola"><b>{c.nombre}</b><EnMeta c={c} conFunnel /></span></td><td>{num(metaDeClave(c))}</td>
                                     <td><Boton onClick={() => ver('conversaciones', { clave: c.clave, valor: 'anuncio', titulo: `Escribieron ${c.nombre}` })}>{num(c.conversaciones)}</Boton></td>
                                     <td>{dif > 0 ? `+${dif}` : dif < 0 ? `−${-dif}` : '0'}</td><td><Sellito v={x} /></td>
                                     <td>{usd(cm)}</td>

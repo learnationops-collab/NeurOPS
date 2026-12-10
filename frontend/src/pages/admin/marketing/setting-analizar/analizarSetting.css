@@ -198,6 +198,10 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-kw-celda--sola { grid-template-columns: minmax(0, 1fr); }
 .dc-shell .sa-kw-celda--sola > .sa-kw-meta, .dc-shell .sa-kw-celda--sola > .sa-kw-pausa { grid-column: 1; }
 .dc-shell .sa-kw-celda .sa-kw { min-width: 0; }
+.dc-shell .sa-kw-linea { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dc-shell .sa-kw-linea .sa-kw { flex: 0 1 auto; }
+.dc-shell .sa-kw-linea .sa-funnel { flex: none; }
+.dc-shell .sa-funnel--sin { color: var(--text-muted); }
 .dc-shell .sa-kw-celda .sa-kw b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dc-shell .sa-tw--cols .sa-kw b { font-size: 15.5px; letter-spacing: .01em; }
 .dc-shell .sa-flecha:focus-visible, .dc-shell .sa-icono:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
@@ -209,7 +213,6 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-kw-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--text-muted);
     font-variant-numeric: tabular-nums; cursor: help; }
 .dc-shell .sa-kw-chip:hover { color: var(--text-on-surface); }
-.dc-shell .sa-kw-otra { display: contents; }
 .dc-shell .sa-kw-pausa { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
 .dc-shell .sa-kw--fija { padding-left: 32px; }
 .dc-shell .sa-funnel { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 22px; padding: 0 9px 0 7px; border-radius: 999px;

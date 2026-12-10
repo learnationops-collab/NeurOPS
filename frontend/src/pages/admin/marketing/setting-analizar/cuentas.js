@@ -59,23 +59,20 @@ export const colorRoas = (x) => (x == null ? 'var(--text-muted)' : x >= 3 ? 'var
 export const BANDERA = { AR: '🇦🇷', BO: '🇧🇴', CL: '🇨🇱', CO: '🇨🇴', CR: '🇨🇷', EC: '🇪🇨', ES: '🇪🇸', GT: '🇬🇹', HN: '🇭🇳', MX: '🇲🇽', PA: '🇵🇦',
     PE: '🇵🇪', PY: '🇵🇾', DO: '🇩🇴', SV: '🇸🇻', US: '🇺🇸', UY: '🇺🇾', VE: '🇻🇪', NI: '🇳🇮', CU: '🇨🇺', PR: '🇵🇷', BR: '🇧🇷' };
 
-/** El funnel de la campaña (por su nombre, ADR-W287): rótulo corto y color. `null`: una campaña sin funnel en el nombre. */
+/** El funnel de una palabra (ADR-W501, del nombre de sus campañas): rótulo y color. */
 export const FUNNEL = {
     lead_magnet: { rot: 'Lead magnet', color: 'var(--info)' },
     direct: { rot: 'Direct sale', color: 'var(--brand-secondary)' },
 };
+/** «Lead magnet · Gral», «Direct sale», … */
+export const rotuloFunnel = (f) => [FUNNEL[f.funnel]?.rot, f.variante].filter(Boolean).join(' · ');
 
-/** Lo que corre de una palabra en Meta: funnels, campañas, conjuntos y anuncios activos (de `anuncios_meta`).
- *  `funnels`: [{ funnel, campanas }] de los anuncios activos (de todos, si la palabra está pausada). */
+/** Lo que corre de una palabra en Meta: campañas, conjuntos y anuncios activos (de `anuncios_meta`). */
 export const enMeta = (c) => {
     const lista = c.anuncios_meta || [];
     const activos = lista.filter((a) => a.activo);
     const unicos = (xs) => [...new Set(xs)];
-    const base = activos.length ? activos : lista;
-    const funnels = unicos(base.map((a) => a.funnel ?? null))
-        .map((f) => ({ funnel: f, campanas: unicos(base.filter((a) => (a.funnel ?? null) === f).map((a) => a.campana)) }));
     return {
-        funnels,
         campanas: unicos(activos.map((a) => a.campana)),
         conjuntos: unicos(activos.map((a) => `${a.campana}␟${a.conjunto}`)).map((x) => x.split('␟')[1]),
         activos: activos.length,
