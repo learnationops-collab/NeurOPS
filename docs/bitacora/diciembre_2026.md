@@ -906,3 +906,4 @@
 - «¿Coincide con Meta? › Por palabra clave» compara los resultados de Meta (clic + vista) con los que escribieron la palabra en Work, y muestra el costo por resultado de cada lado con su diferencia. Sin párrafo ni columna «Por qué».
 - La verificación por palabra (Analizar, Rendimiento, Learnito) usa los mismos resultados en vez de solo los clics ([verificacion_meta.py](../../app/services/verificacion_meta.py), `cuentas.js`).
 - Cada palabra muestra en qué campaña corre, en la tabla de Palabras clave y en el cuadre.
+- «Por qué no califican»: las barras se llevan el ancho del panel (no se cortan los nombres ni el % se mete en «Quién descalificó»), que queda en una columna angosta al lado. La columna del % de las barras se ensancha en todos los tableros.

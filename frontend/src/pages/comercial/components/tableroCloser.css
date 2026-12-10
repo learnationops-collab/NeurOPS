@@ -168,7 +168,7 @@
 .dc-shell .tc-pq-obj { display: grid; gap: 2px; min-width: 0; }
 .dc-shell .tc-pq-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 4px; }
 .dc-shell .tc-pq-cab + .tc-barra ~ .tc-pq-cab { margin-top: 10px; }
-.dc-shell .tc-barra { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(40px, 1.2fr) 48px 24px; align-items: center; gap: 10px;
+.dc-shell .tc-barra { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(40px, 1.2fr) 48px 36px; align-items: center; gap: 10px;
     width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; }
 .dc-shell .tc-barra-nom { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-shell .tc-barra b { font-size: 13px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }

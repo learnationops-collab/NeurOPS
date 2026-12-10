@@ -54,6 +54,11 @@
 .dc-shell .sa-pista > i { display: block; height: 100%; border-radius: 999px; background: var(--c, var(--brand-secondary)); }
 .dc-shell .sa-barra { border-radius: 10px; color: inherit; font: inherit; }
 .dc-shell button.sa-barra { cursor: pointer; }
+/* Por qué no califican: las barras se llevan el ancho; «Quién descalificó», una columna angosta al lado. */
+.dc-shell #p-porque .tc-pq { grid-template-columns: minmax(0, 1.7fr) minmax(200px, 1fr); gap: 32px; }
+.dc-shell #p-porque .tc-pq > div:first-child { display: grid; gap: 4px; }
+.dc-shell #p-porque .tc-barra { grid-template-columns: minmax(110px, 150px) minmax(60px, 1fr) 40px 36px; padding: 8px; }
+.dc-shell #p-porque .tc-pq-cab { padding: 0 0 8px; }
 .dc-shell button.sa-barra:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
 
 /* Lectura: la conclusión del panel en una línea */
