@@ -1,0 +1,8 @@
+/* Público de Meta (ADR-W493): las columnas de «Por país» (.sa-ppx-*) con gasto, resultados, costo y, por país, agendas. */
+.dc-shell .sa-aud { display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(120px, 2fr) 84px 96px; align-items: center; gap: 12px;
+    padding: 6px 8px; border-radius: 10px; }
+.dc-shell .sa-aud--pais { grid-template-columns: minmax(130px, 1.2fr) minmax(120px, 2fr) 84px 96px 70px 90px; }
+.dc-shell .sa-aud-cab { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-aud-cab > span:nth-child(n+3) { text-align: right; }
+.dc-shell .sa-aud .sa-ppx-barra > span { background: var(--info); }
+.dc-shell #p-audiencia .panel-cab-der { display: flex; flex-wrap: wrap; gap: 8px; }

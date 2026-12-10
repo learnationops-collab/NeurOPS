@@ -114,6 +114,20 @@ def setting_analizar_lista():
     return jsonify(datos), 200
 
 
+@bp.route('/setting/analizar/audiencia', methods=['GET'])
+def setting_analizar_audiencia():
+    """Setting › Analizar › Público de Meta (ADR-W493): gasto y resultados por `?corte=edad|pais`, pedidos a Meta en el momento."""
+    from app.services import meta_audiencia_service
+    try:
+        desde, hasta = _periodo()
+        datos = meta_audiencia_service.del_periodo(desde, hasta, request.args.get('corte', 'edad'))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    except meta_ads_service.ErrorDeMeta as error:
+        return jsonify({'error': str(error)}), 502
+    return jsonify(datos), 200
+
+
 @bp.route('/rendimiento/setting', methods=['GET'])
 def rendimiento_setting():
     """Marketing › Rendimiento con Setting (ADR-W444, W449): cada palabra clave del período con sus referencias."""

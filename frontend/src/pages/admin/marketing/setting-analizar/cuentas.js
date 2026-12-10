@@ -8,6 +8,10 @@ export const pedirLista = (desde, hasta, { que, clave, valor }, config = {}) =>
     api.get('/marketing/anuncios/setting/analizar/lista', { params: { desde, hasta, que, clave, valor }, ...config })
         .then((r) => r.data);
 
+/** Público de Meta (ADR-W493): gasto y resultados por `corte` ('edad' | 'pais'), pedidos a Meta al abrir. */
+export const pedirAudiencia = (desde, hasta, corte, config = {}) =>
+    api.get('/marketing/anuncios/setting/analizar/audiencia', { params: { desde, hasta, corte }, ...config }).then((r) => r.data);
+
 export const num = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US'));
 export const usd = (n) => (n == null || !Number.isFinite(n) ? '—'
     : `$${n.toLocaleString('en-US', { minimumFractionDigits: n < 100 ? 2 : 0, maximumFractionDigits: n < 100 ? 2 : 0 })}`);

@@ -9,6 +9,7 @@ import { ErrorDeCarga } from '../esqueletos';
 import { Embudo, Tiles, Verificacion } from './PanelesArriba';
 import TablaClaves from './TablaClaves';
 import { Paises, PorQue, Segmentos } from './PanelesLectura';
+import AudienciaMeta from './AudienciaMeta';
 import { CUADRES, Claves } from './Cuadres';
 import { Ficha } from './FichaClave';
 import { enMeta, metaDeClave, num, pedirAnalizar, pedirLista } from './cuentas';
@@ -106,6 +107,7 @@ const AnalizarSetting = ({ rango, version, recargar }) => {
                 <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} />
                 <PorQue d={d} ver={ver} />
                 <Paises d={d} ver={ver} />
+                <AudienciaMeta d={d} rango={rango} />
                 <Segmentos d={d} ver={ver} />
             </div>
             {ventana}
