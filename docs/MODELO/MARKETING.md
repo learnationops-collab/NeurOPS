@@ -187,7 +187,7 @@ En Palabras clave, las columnas Mensajes y Descartó (apertura, setter, formular
 - **Meta:** de `meta_gastos_diarios`: conversaciones de todas las cuentas, las de Setting por clic (7d_click) y por vista (1d_view) (`mensajes_clic`, `mensajes_vista`, desde el 10/12/2026), gasto del embudo Setting y su explicación por campaña (anuncios sin palabra clave; campañas con palabra que casi no traen DMs, las landings).
 - **Work:** conversaciones nuevas con la regla de Meta (7 días sin escribir) sobre `ig_mensajes`, cada una con flujo de anuncio, de historia (campaña orgánica) o sin flujo (botón de ManyChat, foto, otro texto) (`setting_analizar_conversaciones.nuevas`). Se compara clic con «no vinieron de una historia» y vista con «palabra de historia».
 - **Setting:** el tablero por palabra clave (las sin gasto van juntas en «Otras»); por qué no califican sale de lo primero que escribió cada descalificado dentro de los 2 días (`clase_de_respuesta`). Setters: canal anuncios de `setter_daily_stats` (cualificados = leads − no leads).
-- **Veredicto:** coincide hasta 5% de diferencia, revisar hasta 15%, no coincide más. Cada sello abre su cuadre; cada cifra, su lista.
+- **Veredicto (ADR-W487):** robusto si es igual (cuatro decimales), validado con menos de 5% de diferencia, revisar hasta 15%, no coincide más. Cada sello abre su cuadre; cada cifra, su lista.
 
 ### Rendimiento con Setting por veredicto (ADR-W444; sin pantalla desde W456)
 

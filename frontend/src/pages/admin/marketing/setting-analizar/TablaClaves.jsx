@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Panel, PanelCab, Tabs } from '../../../comercial/components/PiezasAnalizar';
-import { div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, veredictoDeClave } from './cuentas';
+import { div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredictoDeClave } from './cuentas';
 
 const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_mensajes'];
 
@@ -26,7 +26,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha }) => {
         const vv = veredictoDeClave(c);
         return <>
             <Cel n={n} onClick={() => cuadre(`clave:${c.clave}`)}>{num(n)}</Cel>
-            {vv !== 'ok' && <Marca v={vv} titulo={`Work: ${num(c.conversaciones)} escribieron ${c.nombre}`} />}
+            {!validado(vv) && <Marca v={vv} titulo={`Work: ${num(c.conversaciones)} escribieron ${c.nombre}`} />}
         </>;
     };
     const porc = (c) => {

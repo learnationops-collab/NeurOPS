@@ -5,7 +5,7 @@ import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { v } from '../../../comercial/components/PiezasAnalizar';
 import { mensajeDeError, sincronizarMeta } from '../anuncios/marketingApi';
 import { Barras } from './PanelesLectura';
-import { SELLO, dia, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, veredicto, veredictoDeClave } from './cuentas';
+import { SELLO, dia, div, metaDeClave, num, pct, pct1, sinDms, sinPalabra, usd, validado, veredicto, veredictoDeClave } from './cuentas';
 
 /**
  * Lo que abre un sello o un renglón de «¿Coincide con Meta?» (ADR-W486): los dos lados de la comparación, renglón por
@@ -74,7 +74,7 @@ const Gasto = ({ d, ver }) => {
     const { meta, setting: s } = d;
     const landings = sinDms(d);
     const sinPal = sinPalabra(d);
-    const porClave = d.claves.filter((c) => c.gasto);
+    const porClave = d.claves.filter((c) => c.gasto || c.meta_gasto);
     return (
         <>
             <Receta fuentes={['Meta Ads · por anuncio', 'Work · meta_gastos_diarios']}>
@@ -85,10 +85,10 @@ const Gasto = ({ d, ver }) => {
                 {porClave.map((c) => {
                     const suyas = landings.filter((l) => l.clave === c.clave);
                     return (
-                        <Fila key={c.clave} izq={c.nombre} a={usd(c.gasto)} signo={suyas.length ? '≠' : '='}
+                        <Fila key={c.clave} izq={c.nombre} a={usd(c.meta_gasto)} signo={validado(veredicto(c.gasto, c.meta_gasto)) ? '=' : '≠'}
                             b={<Boton onClick={() => ver('gasto', { clave: c.clave, titulo: `Gasto · ${c.nombre}` })}>{usd(c.gasto)}</Boton>}
                             der={suyas.length ? <>{c.nombre}<small>suma {usd(suyas.reduce((a, l) => a + l.gasto, 0))} de {suyas.map((l) => l.campana).join(', ')}, que casi no traen DMs</small></> : c.nombre}
-                            v={suyas.length ? 'rev' : 'ok'} />
+                            v={veredicto(c.gasto, c.meta_gasto)} />
                     );
                 })}
                 {sinPal.map((c) => (
@@ -155,7 +155,7 @@ const Claves = ({ d, ver, clave }) => {
                                     <td><b>{c.nombre}</b></td><td>{num(c.meta_clic)}</td><td>{num(c.meta_vista)}</td><td>{num(c.meta_mensajes)}</td>
                                     <td><Boton onClick={() => ver('conversaciones', { clave: c.clave, valor: 'anuncio', titulo: `Escribieron ${c.nombre}` })}>{num(c.conversaciones)}</Boton></td>
                                     <td>{dif > 0 ? `−${dif}` : `+${-dif}`}</td><td><Sellito v={x} /></td>
-                                    <td className="sa-porque">{x === 'ok' ? 'Coincide.' : !c.conversaciones ? `Nadie escribió ${c.nombre}: revisar que el anuncio pida esa palabra.`
+                                    <td className="sa-porque">{x === 'robusto' ? 'Igual a Meta.' : x === 'ok' ? 'Validado: menos de 5% de diferencia.' : !c.conversaciones ? `Nadie escribió ${c.nombre}: revisar que el anuncio pida esa palabra.`
                                         : dif > 0 ? `${dif} tocaron el anuncio y escribieron otra cosa: el botón de ManyChat, una foto u otro texto.`
                                             : `${-dif} escribieron ${c.nombre} sin que Meta se lo atribuya al anuncio (lo vieron antes, o desde una historia).`}</td>
                                 </tr>

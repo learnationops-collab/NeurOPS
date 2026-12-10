@@ -115,3 +115,11 @@
     .dc-shell .sa-cq { grid-template-columns: 1fr 64px 64px; }
     .dc-shell .sa-cq > i, .dc-shell .sa-cq > span:last-child { display: none; }
 }
+
+/* Robusto (0% de diferencia): el sello lleno, para que se distinga de validado (menos de 5%). */
+.dc-shell .sa-robusto { --c: var(--success); }
+.dc-shell .sa-sello.sa-robusto { color: #fff; background: var(--success); }
+.dc-shell button.sa-sello.sa-robusto:hover { background: color-mix(in srgb, var(--success) 85%, #000); }
+.dc-shell .sa-vf-fila.sa-robusto > i { color: #fff; background: var(--success); }
+.dc-shell .sa-conteo { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.dc-shell .sa-conteo .sa-sello { margin: 0; }

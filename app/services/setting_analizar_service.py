@@ -171,6 +171,7 @@ def vista(desde, hasta):
         sin_respuesta = f['entrantes'] - f['calificados'] - f['descalificados'] - f['en_conversacion']
         fila = {'clave': f['clave'], 'nombre': f['nombre'], 'archivada': f['archivado'],
                 'activos': f['meta']['activos'], 'anuncios': f['meta']['anuncios'],
+                'meta_gasto': _r(m.get('gasto', 0)),
                 'meta_clic': m.get('clic', 0) if meta['clic'] is not None else None,
                 'meta_vista': m.get('vista', 0) if meta['clic'] is not None else None, 'meta_mensajes': m.get('mensajes', 0),
                 'conversaciones': work['por_clave'].get(f['clave'], 0),

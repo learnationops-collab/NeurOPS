@@ -15,13 +15,22 @@ export const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 export const pct1 = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : '—');
 export const div = (a, b) => (b ? a / b : null);
 
-// Coincide hasta 5% de diferencia; hasta 15% hay que revisarla; más, no coincide. Sin uno de los lados: gris.
+// La señal de verificación contra Meta (o los setters): igual (0% de diferencia) es robusto; menos de 5% de
+// diferencia, validado; hasta 15%, a revisar; más, no coincide. Sin uno de los lados: gris.
 export const veredicto = (a, b) => {
     if (a == null || b == null) return 'gris';
-    const d = Math.abs(a - b) / (b || 1);
-    return d <= 0.05 ? 'ok' : d <= 0.15 ? 'rev' : 'mal';
+    const r = (x) => Math.round(x * 1e4) / 1e4; // cuatro decimales: centavos en montos y 0,01% en proporciones
+    if (r(a) === r(b)) return 'robusto';
+    const d = Math.abs(a - b) / (Math.abs(b) || 1);
+    return d < 0.05 ? 'ok' : d <= 0.15 ? 'rev' : 'mal';
 };
-export const SELLO = { ok: ['✓', 'Coincide'], rev: ['!', 'Revisar'], mal: ['!', 'No coincide'], gris: ['–', 'Sin dato'] };
+export const SELLO = { robusto: ['✓✓', 'Robusto'], ok: ['✓', 'Validado'], rev: ['!', 'Revisar'], mal: ['!', 'No coincide'], gris: ['–', 'Sin dato'] };
+export const REGLA = 'Robusto: igual a Meta. Validado: menos de 5% de diferencia. Revisar: hasta 15%. No coincide: más de 15%.';
+/** Robusto o validado: la cifra se puede usar sin revisarla. */
+export const validado = (x) => x === 'robusto' || x === 'ok';
+/** El peor veredicto de varios (para un renglón que resume muchos). */
+const ORDEN = ['mal', 'rev', 'ok', 'robusto'];
+export const peor = (lista) => ORDEN.find((x) => lista.includes(x)) || 'gris';
 
 export const dia = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '—');
 

@@ -3,7 +3,7 @@ import { CalendarCheck, Coins, MessageCircle, TrendingUp, UserCheck, Users, XCir
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Tile, v } from '../../../comercial/components/PiezasAnalizar';
 import {
-    SELLO, dia, div, metaDeClave, num, pct, pct1, sinPalabra, usd, veredicto, veredictoDeClave,
+    REGLA, SELLO, dia, div, metaDeClave, num, pct, pct1, peor, sinPalabra, usd, validado, veredicto, veredictoDeClave,
 } from './cuentas';
 
 /** El sello de una comparación: abre su cuadre. */
@@ -139,25 +139,33 @@ export const Embudo = ({ d, ver }) => {
 /** Cada renglón compara dos fuentes; tocarlo abre de dónde sale la diferencia. */
 export const filasDeVerificacion = (d) => {
     const { meta, work, setting: s, setters } = d;
-    const malas = d.claves.filter((c) => !['ok', 'gris'].includes(veredictoDeClave(c)));
+    const conMeta = d.claves.filter((c) => metaDeClave(c));
+    const deClaves = conMeta.map(veredictoDeClave);
+    const malas = conMeta.filter((c) => !validado(veredictoDeClave(c)));
+    const gastoClaves = d.claves.filter((c) => c.gasto || c.meta_gasto).map((c) => veredicto(c.gasto, c.meta_gasto));
     const sinPal = sinPalabra(d);
-    const difDias = d.dias.filter((x) => x.meta != null && veredicto(x.work, x.meta) === 'mal').length;
+    const conDato = d.dias.filter((x) => x.meta != null);
+    const difDias = conDato.filter((x) => veredicto(x.work, x.meta) === 'mal').length;
+    const sm = conDato.reduce((a, x) => a + x.meta, 0);
+    const sw = conDato.reduce((a, x) => a + x.work, 0);
     return [
-        { v: veredicto(work.conversaciones, meta.conversaciones), que: 'Conversaciones', sub: 'Meta contra lo que llegó a Work',
+        { v: veredicto(work.conversaciones, meta.conversaciones), que: 'Mensajes entrantes', sub: 'Conversaciones nuevas de Meta contra las que llegaron a Work',
             par: <><b>{num(meta.conversaciones)}</b> · {num(work.conversaciones)}</>, abre: 'conversaciones' },
         { v: veredicto(s.gasto, meta.gasto), que: 'Gasto',
             sub: sinPal.length ? `${sinPal.length} anuncios de Setting sin palabra clave` : 'Meta contra el que reparte Work por palabra',
             par: <><b>{usd(meta.gasto)}</b> · {usd(s.gasto)}</>, abre: 'gasto' },
+        { v: peor(gastoClaves), que: 'Gasto por palabra clave', sub: 'El de Meta de cada palabra contra el que reparte Work',
+            par: <><b>{gastoClaves.filter(validado).length}</b> de {gastoClaves.length}</>, abre: 'gasto' },
         { v: veredicto(div(setters.cualificados, setters.entrantes), div(s.cualificados, s.entrantes)), que: '% cualificados',
             sub: 'Marketing contra el reporte de los setters', par: <><b>{pct1(s.cualificados, s.entrantes)}</b> · {pct1(setters.cualificados, setters.entrantes)}</>,
             abre: 'cualificacion' },
-        { v: malas.length ? (malas.some((c) => veredictoDeClave(c) === 'mal') ? 'mal' : 'rev') : 'ok', que: 'Por palabra clave',
-            sub: malas.length ? `${malas.map((c) => c.nombre).join(', ')} no coinciden con Meta` : 'Todas coinciden con Meta',
-            par: <><b>{malas.length}</b> de {d.claves.filter((c) => metaDeClave(c)).length}</>, abre: 'claves' },
-        { v: work.sin_flujo ? 'rev' : 'ok', que: 'Escribieron y no entraron',
+        { v: peor(deClaves), que: 'Mensajes por palabra clave',
+            sub: malas.length ? `${malas.map((c) => c.nombre).join(', ')} sin validar` : 'Todas validadas contra Meta',
+            par: <><b>{conMeta.length - malas.length}</b> de {conMeta.length} validadas</>, abre: 'claves' },
+        { v: work.sin_flujo ? 'rev' : 'robusto', que: 'Escribieron y no entraron',
             sub: `${num(work.sin_flujo_por_motivo.manychat)} tocaron un botón de ManyChat`, par: <b>{num(work.sin_flujo)}</b>, lista: 'sin_flujo' },
-        { v: difDias ? 'rev' : 'ok', que: 'Día por día', sub: 'Meta anota el día del anuncio; Work, el del mensaje',
-            par: <><b>{difDias}</b> de {d.dias.length} días</>, abre: 'dias' },
+        { v: veredicto(sw, sm), que: 'Día por día', sub: difDias ? `${difDias} días no coinciden: Meta anota el día del anuncio; Work, el del mensaje` : 'El período coincide día por día',
+            par: <><b>{num(sm)}</b> · {num(sw)}</>, abre: 'dias' },
         ...(meta.dias_sin_dato.length ? [{ v: 'gris', que: `Meta sin dato ${meta.dias_sin_dato.length > 1 ? `${meta.dias_sin_dato.length} días` : `el ${dia(meta.dias_sin_dato[0])}`}`,
             sub: 'Se puede volver a pedir', par: <b>{meta.dias_sin_dato.length}</b>, abre: 'faltante' }] : []),
         ...(meta.clic == null ? [{ v: 'gris', que: 'Meta sin reparto por clic y vista', sub: 'Volver a sincronizar el período', par: '—', abre: 'faltante' }] : []),
@@ -172,13 +180,27 @@ export const FilaVerif = ({ f, onClick }) => (
     </button>
 );
 
-export const Verificacion = ({ d, ver, cuadre }) => (
-    <Panel id="p-verif" className="tc-c5" cab={<PanelCab titulo="¿Coincide con Meta?" ayuda="Cada renglón compara dos fuentes. Tocá uno para ver de dónde sale la diferencia." />}>
-        <div className="sa-vf">
-            {filasDeVerificacion(d).map((f) => (
-                <FilaVerif key={f.que} f={f} onClick={() => (f.lista
-                    ? ver('conversaciones', { valor: f.lista, titulo: 'Escribieron y no entraron a un flujo' }) : cuadre(f.abre))} />
-            ))}
-        </div>
-    </Panel>
-);
+const CONTEO = [['robusto', 'robustos'], ['ok', 'validados'], ['rev', 'a revisar'], ['mal', 'no coinciden']];
+
+export const Verificacion = ({ d, ver, cuadre }) => {
+    const filas = filasDeVerificacion(d);
+    const cuenta = (x) => filas.filter((f) => !f.lista && f.v === x).length;
+    return (
+        <Panel id="p-verif" className="tc-c5" cab={
+            <PanelCab titulo="¿Coincide con Meta?" ayuda={`Cada renglón compara dos fuentes. Tocá uno para ver de dónde sale la diferencia. ${REGLA}`}>
+                <span className="sa-conteo">
+                    {CONTEO.filter(([x]) => cuenta(x)).map(([x, rot]) => (
+                        <span key={x} className={`sa-sello sa-${x}`} title={REGLA}>{SELLO[x][0]} {cuenta(x)} {rot}</span>
+                    ))}
+                </span>
+            </PanelCab>
+        }>
+            <div className="sa-vf">
+                {filas.map((f) => (
+                    <FilaVerif key={f.que} f={f} onClick={() => (f.lista
+                        ? ver('conversaciones', { valor: f.lista, titulo: 'Escribieron y no entraron a un flujo' }) : cuadre(f.abre))} />
+                ))}
+            </div>
+        </Panel>
+    );
+};

@@ -4114,3 +4114,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Work responde los correos de los usuarios activos con el rol `setter` (principal o adicional), con el token de la Academia. La Academia guarda la lista 10 minutos.
 - **Qué se pierde:** un setter nuevo o dado de baja tarda hasta 10 minutos en entrar o salir de @Setter.
 - **Consecuencias:** sin migración. Si Work no responde, @Setter no alcanza a nadie hasta el próximo intento (la Academia no guarda el error).
+
+## ADR-W487 · Señal de verificación contra Meta: robusto, validado, revisar, no coincide
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** Marketing › Setting › Analizar (`setting-analizar/cuentas.js` `veredicto`, `PanelesArriba`, `Cuadres`, `TablaClaves`; `setting_analizar_service` suma `meta_gasto` por palabra). Ajusta ADR-W486.
+- **Contexto:** Santiago (10/12): que los datos estén chequeados con una señal clara contra Meta, por ejemplo con los mensajes entrantes: menos de 5% de diferencia es validado y 0% es robusto. Hasta ahora había un solo verde («Coincide», hasta 5%), y el gasto por palabra mostraba el mismo número de los dos lados.
+- **Decisión:** cuatro niveles. **Robusto**: igual (hasta el cuarto decimal: centavos en montos, 0,01% en proporciones). **Validado**: menos de 5%. **Revisar**: hasta 15%. **No coincide**: más. «¿Coincide con Meta?» arranca con «Mensajes entrantes» (conversaciones nuevas de Meta contra las de Work), suma «Gasto por palabra clave» (el gasto de Meta de cada palabra contra el que reparte Work) y cuenta arriba cuántos renglones quedan en cada nivel. Un renglón que resume varios toma el peor.
+- **Qué se pierde:** nada.
+- **Consecuencias:** sin migración. Con 02–08/12: mensajes entrantes validado (1.096 contra 1.089), clic contra «sin historia» validado (960 contra 971), gasto validado (falta COMPETENCIA, sin palabra), gasto por palabra robusto en las cinco, mensajes por palabra: APROBADO robusto, BOTELLA validado, CEREBRO a revisar, GUARDIA y MEMORY no coinciden (tocaron el anuncio y escribieron otra cosa).
