@@ -966,3 +966,8 @@
 - Al entrar a Work, cada persona (ventas, setters, triage) ve una vez «El chat ahora se llama Ágora», con el logo animado.
 - Explica el nombre: en la antigua Grecia, el ágora era la plaza donde la ciudad se juntaba a conversar, decidir y hacer negocios.
 - «Abrir Ágora» lo abre; quien ya lo vio en la Academia no lo ve de nuevo.
+
+### 10/12/2026 · Las ventas llegan a Ágora en festejo (ADR-W505)
+- Cada venta o cobro llega a Ágora con su color y forma según el tipo: pago completo, primer pago, seña o cuota.
+- Se ven el monto (que cuenta), cuánto lleva pagado del total, las cuotas que vienen y closer, setter, triage y fuente.
+- La que acaba de entrar tira papelitos.

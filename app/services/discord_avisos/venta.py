@@ -87,11 +87,16 @@ def armar(pago, convirtio_sena=False):
     total, pagado = c['total'], c['pagado']
     pct = min(100, round(100 * pagado / total)) if total and pagado is not None else None
     extra = {
+        # El tipo canónico, para que el chat de la Academia elija color, forma y festejo (x-chat.venta-card, ADR-W505).
+        'tipo': tipo or '',
         'sello': {'icono': icono, 'texto': sello},
         'programa': programa_nombre,
         'convirtio': convirtio_sena,
-        'ingreso': {'rotulo': dice, 'monto': plata(pago.monto), 'metodo': pago.metodo_pago or ''},
-        'avance': {'total': plata(total), 'pct': pct, 'pagado': plata(pagado), 'falta': plata(saldo or 0)} if pct is not None else None,
+        'ingreso': {'rotulo': dice, 'monto': plata(pago.monto), 'metodo': pago.metodo_pago or '',
+                    'n': round(float(pago.monto or 0))},
+        # pct_hoy: cuánto del total es este pago (lo demás pagado ya estaba), para partir la barra en el chat.
+        'avance': {'total': plata(total), 'pct': pct, 'pagado': plata(pagado), 'falta': plata(saldo or 0),
+                   'pct_hoy': min(pct, round(100 * float(pago.monto or 0) / total))} if pct is not None else None,
         'plan': {'titulo': titulo_del_plan(cuotas, ZONA_EQUIPO), 'nodos': linea_de_pagos(pago, tipo, cuotas, ZONA_EQUIPO)} if cuotas else None,
         'nota': nota,
         'examen': corto(pago.examen, 90) if pago.examen else '',

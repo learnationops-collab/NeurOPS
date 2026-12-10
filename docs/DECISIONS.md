@@ -4252,3 +4252,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:**
   - `AvisoAgora` (en `HostVentanas`, a todo el equipo interno) pregunta al entrar `GET /api/chat/anuncio` y, si falta, muestra el anuncio animado: el isotipo entra y late, el nombre entra letra por letra y una línea explica el nombre (el ágora era la plaza de la ciudad griega donde se conversaba, se decidía y se hacía negocios).
   - El visto vive en la Academia (`POST /api/v1/chat/anuncio`, el mismo `dock_prefs.seen.agora` de su `AgoraIntro`): sale una sola vez entre Work, el chat adentro de Work y la Academia. Simulando, nunca.
+
+## ADR-W505 · La venta llega a Ágora con todos sus datos
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (Academia ADR-336)
+- **Contexto:** con Discord apagado (ADR-W484) las ventas solo se ven en Ágora, y `Aviso.para_academia` mandaba la versión genérica (chips, cajas, fichas): sin closer, sin plan de cuotas y una seña igual a un pago completo. Mario: «no aparece el nombre del closer, no aparece motion graphic».
+- **Decisión:** `Aviso.para_academia` manda también `venta` (el mismo `extra` que dibuja `venta.html`) cuando la plantilla es la de venta. `venta.armar` le suma `tipo` (el canónico de `parse_tipo_pago`), `ingreso.n` (el monto en número, para que cuente) y `avance.pct_hoy` (cuánto del total es este pago, para partir la barra). La Academia lo dibuja con `x-chat.venta-card`.
+- **Qué se pierde:** nada. Los demás avisos no cambian; las ventas ya avisadas siguen con la tarjeta de antes.

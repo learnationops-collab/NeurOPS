@@ -68,6 +68,9 @@ class Aviso:
             'cajas': [{'titulo': c.get('titulo', ''), 'valor': str(c.get('valor', '')), 'sub': c.get('sub', '')} for c in self.cajas],
             'tiles': [{'titulo': t.get('titulo', ''), 'sub': t.get('sub', '')} for t in self.tiles],
             'texto': self.texto_extra, 'pie': self.pie or 'Work',
+            # La venta entera (sello, avance, plan de cuotas, closer, setter, fuente, segmento): la dibuja
+            # x-chat.venta-card en la Academia (ADR-W505). Sin ella, el chat cae en la tarjeta genérica.
+            **({'venta': self.extra} if self.plantilla == 'venta' and self.extra else {}),
         }
 
     def embed(self):
