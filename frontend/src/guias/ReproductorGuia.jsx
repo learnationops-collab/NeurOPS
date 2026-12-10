@@ -200,7 +200,7 @@ function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
                     <IconButton icon={conVoz ? <Volume2 size={15} /> : <VolumeX size={15} />} label={conVoz ? 'Sin voz' : 'Con voz'} pressed={!conVoz} onClick={cambiarVoz} />
                     <IconButton icon={<List size={15} />} label="Pasos" pressed={indice} onClick={() => setIndice(v => !v)} />
                 </div>
-                {terminada && <p className="guia-fin">Terminaste la guía. La podés volver a ver desde Herramientas › Guías.</p>}
+                {terminada && <p className="guia-fin">Terminaste la guía. La podés volver a ver desde Toolbox › Guías.</p>}
                 {indice && (
                     <ol className="guia-indice">
                         {pasos.map((p, k) => (

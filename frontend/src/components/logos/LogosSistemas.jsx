@@ -67,3 +67,47 @@ export function IsoThalamus({ size = 20, className = '', titulo = 'Thalamus', ..
         </svg>
     );
 }
+
+/**
+ * Toolbox, «la caja que se abre» (kit de logos, sección 11): caja de herramientas maciza con el cierre calado.
+ * Quieta en navegación (≤32 px va la versión chica). Con `abierta` (true o false) es la animada de la ventana
+ * Toolbox: la tapa sube y salen tres herramientas, círculo → cuadrado → triángulo (herramientasModal.css, .tb-tile).
+ */
+export function IsoToolbox({ size: pedido = 20, className = '', titulo = 'Toolbox', abierta, ...resto }) {
+    const size = Math.max(pedido, 20); // la familia no baja de 20 px
+    const id = useGradienteId();
+    const g = `url(#${id})`;
+    const animada = abierta !== undefined;
+    const chico = size <= 32 && !animada;
+    return (
+        <svg width={size} height={size} viewBox="0 0 100 100" className={`${animada ? 'tb-tile ' : ''}${className}`.trim()}
+            data-estado={animada ? (abierta ? 'abierta' : 'cerrada') : undefined} role="img" aria-label={titulo} {...resto}>
+            <Gradiente id={id} espacio />
+            <rect width="100" height="100" rx="26" fill={g} />
+            {chico ? (
+                <>
+                    <path d="M38 28 V23 Q38 18 43 18 H57 Q62 18 62 23 V28" fill="none" stroke="#FFF" strokeWidth="8" strokeLinecap="round" />
+                    <rect x="16" y="28" width="68" height="16" rx="5" fill="#FFF" />
+                    <rect x="16" y="48" width="68" height="36" rx="6" fill="#FFF" />
+                    <rect x="43" y="53" width="14" height="9" rx="2" fill={g} />
+                </>
+            ) : (
+                <>
+                    {animada && (
+                        <g fill="#FFF">
+                            <circle className="tb-h h1" cx="32" cy="39" r="4.5" />
+                            <rect className="tb-h h2" x="45.5" y="34.5" width="9" height="9" rx="1.5" />
+                            <path className="tb-h h3" d="M63 44 L73 44 L68 35 Z" stroke="#FFF" strokeWidth="1.5" strokeLinejoin="round" />
+                        </g>
+                    )}
+                    <g className="tb-tapa">
+                        <path d="M40 30 V25 Q40 21 44 21 H56 Q60 21 60 25 V30" fill="none" stroke="#FFF" strokeWidth="6" strokeLinecap="round" />
+                        <rect x="20" y="30" width="60" height="14" rx="4" fill="#FFF" />
+                    </g>
+                    <rect x="20" y="47" width="60" height="33" rx="5" fill="#FFF" />
+                    <rect x="45" y="51" width="10" height="7" rx="1.5" fill={g} />
+                </>
+            )}
+        </svg>
+    );
+}

@@ -48,7 +48,7 @@ const Conversaciones = ({ d, ver }) => {
                 <Total a={num(meta.conversaciones)} b={num(work.conversaciones)} v={veredicto(work.conversaciones, meta.conversaciones)} />
             </div>
             {sinReparto
-                ? <Lectura><b>Falta el reparto por clic y por vista de este período.</b> Volvé a sincronizar Meta (Herramientas › Conexión con Meta) para comparar cada lado.</Lectura>
+                ? <Lectura><b>Falta el reparto por clic y por vista de este período.</b> Volvé a sincronizar Meta (Toolbox › Conexión con Meta) para comparar cada lado.</Lectura>
                 : <Lectura><b>El total se compara con el total.</b> Meta le da al anuncio a quien lo vio y después escribió desde una historia; Work se la da a la historia. Por eso se comparan clic con «no vinieron de una historia» y vista con «palabra de historia».</Lectura>}
             <div className="sa-dos">
                 <div>
@@ -96,7 +96,7 @@ const Gasto = ({ d, ver }) => {
             </div>
             {(sinPal.length > 0 || landings.length > 0) && (
                 <Lectura>
-                    {sinPal.length > 0 && <><b>Cargarle la palabra clave a {sinPal.map((c) => c.anuncio.split('|')[0].trim()).filter((x, i, a) => a.indexOf(x) === i).join(', ')}</b> (Herramientas › Etiquetar anuncios). </>}
+                    {sinPal.length > 0 && <><b>Cargarle la palabra clave a {sinPal.map((c) => c.anuncio.split('|')[0].trim()).filter((x, i, a) => a.indexOf(x) === i).join(', ')}</b> (Toolbox › Etiquetar anuncios). </>}
                     {landings.map((l) => {
                         const c = d.claves.find((x) => x.clave === l.clave);
                         return c && <span key={l.campana}><b>{l.campana}</b> le sube a {c.nombre} el costo por cualificado de {usd(div(c.gasto - l.gasto, c.cualificados))} a {usd(div(c.gasto, c.cualificados))}. </span>;

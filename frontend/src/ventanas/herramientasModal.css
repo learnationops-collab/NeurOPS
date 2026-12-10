@@ -43,3 +43,16 @@
   border:1px solid var(--brand-secondary-border);background:var(--brand-secondary-surface)}
 .dc-shell .herr-grupo--propia .menu-grupo{color:var(--brand-secondary)}
 .dc-shell .herr-grupo--propia .menu-herr-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+
+/* Toolbox (kit de logos, sección 11): la caja de la cabecera se abre con la ventana. La tapa sube (520 ms) y salen las
+   herramientas en orden círculo → cuadrado → triángulo. Nunca se abre sola en la navegación. */
+.tb-tile .tb-tapa{transform-box:view-box;transition:transform 520ms cubic-bezier(.3,.8,.2,1) 160ms}
+.tb-tile .tb-h{transform-box:fill-box;transform-origin:center;transform:translateY(14px) scale(.6);opacity:0;
+  transition:transform 520ms cubic-bezier(.3,1.5,.5,1),opacity 260ms ease-out}
+.tb-tile[data-estado="abierta"] .tb-tapa{transform:translateY(-12px);transition-delay:0ms}
+.tb-tile[data-estado="abierta"] .tb-h{transform:none;opacity:1}
+.tb-tile[data-estado="abierta"] .h1{transition-delay:120ms}
+.tb-tile[data-estado="abierta"] .h2{transition-delay:200ms}
+.tb-tile[data-estado="abierta"] .h3{transition-delay:280ms}
+.dc-shell .herr-tit .tb-tile{flex:none;border-radius:10px}
+@media (prefers-reduced-motion:reduce){.tb-tile,.tb-tile *{transition:none!important}}

@@ -51,17 +51,17 @@ const PASOS = [
         texto: 'Inbox, Compartidos, Abandonos, Avisos o Guías con algo pendiente aparecen acá, primero y con su número, hasta que lo resolvés.',
     },
     {
-        id: 'herramientas', target: boton(/^Herramientas/),
+        id: 'herramientas', target: boton(/^Toolbox/),
         mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Dashboard', 'Mi cartera'],
-            nota: 'Salieron del dock: ahora están en Herramientas.' },
+            nota: 'Salieron del dock: ahora están en Toolbox.' },
         titulo: 'Un dock más corto',
-        texto: 'En el dock quedan Confirmar, Reportar, Seguir y Reporte. Lo demás está en Herramientas, y solo con lo que es tuyo.',
+        texto: 'En el dock quedan Confirmar, Reportar, Seguir y Reporte. Lo demás está en Toolbox, y solo con lo que es tuyo.',
     },
     {
         id: 'inbox',
         mock: { Icono: Inbox, filas: [{ n: 'Referido de Marlon', sub: 'WhatsApp · Estrategia Marlon', tag: 'Te escribió', tono: 'var(--nv-verde)' }] },
         titulo: 'Los referidos te escriben a vos',
-        texto: 'Las respuestas de los referidos llegan a tu Inbox. Lo abrís desde la isla de fijadas o desde Herramientas › Inbox.',
+        texto: 'Las respuestas de los referidos llegan a tu Inbox. Lo abrís desde la isla de fijadas o desde Toolbox › Inbox.',
     },
 ];
 
@@ -73,7 +73,7 @@ const TANDA = {
     etiqueta: 'Novedades del triage', Escena: EscenaGenerica, pasos: PASOS,
     portada: [
         { id: 'seguir', label: 'Seguir' }, { id: 'fila', label: 'Un toque' }, { id: 'deshacer', label: 'Deshacer' },
-        { id: 'sinfecha', label: 'Sin fecha' }, { id: 'fijadas', label: 'Fijadas' }, { id: 'herramientas', label: 'Herramientas' },
+        { id: 'sinfecha', label: 'Sin fecha' }, { id: 'fijadas', label: 'Fijadas' }, { id: 'herramientas', label: 'Toolbox' },
     ],
     iconos: { seguir: MessageCircle, fila: ListChecks, deshacer: RotateCcw, sinfecha: CircleSlash, fijadas: Pin, herramientas: Wrench, repetir: Repeat },
 };

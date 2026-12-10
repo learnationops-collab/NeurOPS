@@ -37,7 +37,7 @@ const DockFijadas = ({ usuario, opciones, onElegir, sep = 'despues', tope = null
                 )))}
                 {resto > 0 && (
                     <button type="button" className="dock-fijada dock-mas" onClick={onMas}
-                        aria-label={`${resto} ${resto === 1 ? 'acceso fijado más' : 'accesos fijados más'}, en Herramientas`} data-dock-tip={`+${resto}|Más accesos fijados, en Herramientas`}>
+                        aria-label={`${resto} ${resto === 1 ? 'acceso fijado más' : 'accesos fijados más'}, en Toolbox`} data-dock-tip={`+${resto}|Más accesos fijados, en Toolbox`}>
                         +{resto}
                     </button>
                 )}

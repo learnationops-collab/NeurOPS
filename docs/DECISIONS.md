@@ -4259,3 +4259,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** con Discord apagado (ADR-W484) las ventas solo se ven en Ágora, y `Aviso.para_academia` mandaba la versión genérica (chips, cajas, fichas): sin closer, sin plan de cuotas y una seña igual a un pago completo. Mario: «no aparece el nombre del closer, no aparece motion graphic».
 - **Decisión:** `Aviso.para_academia` manda también `venta` (el mismo `extra` que dibuja `venta.html`) cuando la plantilla es la de venta. `venta.armar` le suma `tipo` (el canónico de `parse_tipo_pago`), `ingreso.n` (el monto en número, para que cuente) y `avance.pct_hoy` (cuánto del total es este pago, para partir la barra). La Academia lo dibuja con `x-chat.venta-card`.
 - **Qué se pierde:** nada. Los demás avisos no cambian; las ventas ya avisadas siguen con la tarjeta de antes.
+
+## ADR-W506 · Herramientas pasa a llamarse Toolbox, con su isotipo
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (igual en la Academia)
+- **Contexto:** el kit de logos sumó Toolbox («la caja que se abre», sección 11) para el panel de herramientas. Mario: «todas las herramientas las tenés que poner como toolbox con el logo este», en Work, la Academia y todos lados.
+- **Decisión:**
+  - `IsoToolbox` en `components/logos/LogosSistemas.jsx`, copiado del kit: versión chica hasta 32 px (quieta), nunca menos de 20 px, y una animada con `abierta` (la tapa sube y salen círculo, cuadrado y triángulo; CSS `.tb-tile` en `herramientasModal.css`).
+  - `BotonHerramientas` usa por defecto el isotipo y el rótulo «Toolbox»: el botón del dock (24 px, quieto), la cabecera de la ventana (34 px, se abre 180 ms después que la ventana) y la fila de la tarjeta de sesión. Las listas fijadas siguen con su ícono.
+  - Los textos que mandaban a «Herramientas ›» (Guías, Conexión con Meta, Etiquetar anuncios, Editar navegación, el tour de Triage) dicen «Toolbox ›».
+- **Qué se pierde:** la llave de lucide en el dock. Los nombres internos (`BotonHerramientas`, `abrir-herramientas`) no cambian. El formulario de hiring sigue preguntando por «Herramientas» (son las que maneja el candidato, no el panel).

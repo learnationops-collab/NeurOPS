@@ -1,4 +1,4 @@
-// «Herramientas» en la isla derecha del dock (Dock 2.0, como el de Leadership y la llave de la Academia):
+// «Toolbox» (antes Herramientas, con el isotipo del kit de logos) en la isla derecha del dock (Dock 2.0, como el de Leadership y la llave de la Academia):
 // TODO lo que no es una sección. Las herramientas en ventana del rol y «Nuevo», las acciones de la
 // pantalla, lo de tu cuenta (Portal, avisos, reportes, cerrar sesión) y las secciones ocultas, cada una
 // con su 📌 para fijarla a la izquierda. Al pie, «Editar navegación». El avatar solo abre Configuración.
@@ -12,8 +12,9 @@
 // directo esa lista (`panelInicial`).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Pencil, Pin, PinOff, Search, Wrench, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, Pencil, Pin, PinOff, Search, X } from 'lucide-react';
 import { subirACapa } from '../components/standard/capa';
+import { IsoToolbox } from '../components/logos/LogosSistemas';
 import { esFijable, useFijadas } from '../sesion/fijadas';
 import { conFicha } from './catalogoHerramientas';
 import './herramientasModal.css';
@@ -45,13 +46,16 @@ const Fila = ({ op, fijada, onAbrir, onFijar }) => {
  * `grupos`: [{ titulo, opciones }]. Los vacíos no se ven. `cuenta`: el globito del botón (lo sin leer).
  * Con `panelInicial` es el botón de una lista fijada: abre directo esa lista, sin volver al menú.
  */
-export default function BotonHerramientas({ usuario, grupos = [], onEditar = null, Icono = Wrench, rotulo = 'Herramientas',
+export default function BotonHerramientas({ usuario, grupos = [], onEditar = null, Icono = IsoToolbox, rotulo = 'Toolbox',
     pista = 'Fijá lo que más usás: va a la izquierda del dock', clase = '', cuenta = null, panelInicial = null, principal = false }) {
     const [abierto, setAbierto] = useState(false);
     const [pos, setPos] = useState(null);
     const [panel, setPanel] = useState(null);
     const [lista, setLista] = useState(null);
     const [filtro, setFiltro] = useState('');
+    // La caja del logo se abre un instante después que la ventana, así se ve subir la tapa.
+    const [tapa, setTapa] = useState(false);
+    const esToolbox = Icono === IsoToolbox;
     const pedido = useRef(0);
     const velo = useRef(null);
     const buscador = useRef(null);
@@ -83,6 +87,12 @@ export default function BotonHerramientas({ usuario, grupos = [], onEditar = nul
         window.addEventListener('abrir-herramientas', alPedir);
         return () => window.removeEventListener('abrir-herramientas', alPedir);
     }, [principal]);
+
+    useEffect(() => {
+        if (!abierto || !esToolbox) { setTapa(false); return undefined; }
+        const t = setTimeout(() => setTapa(true), 180);
+        return () => clearTimeout(t);
+    }, [abierto, esToolbox]);
 
     useLayoutEffect(() => {
         if (!abierto) return undefined;
@@ -189,7 +199,7 @@ export default function BotonHerramientas({ usuario, grupos = [], onEditar = nul
             <div className="herr-fondo" aria-hidden="true" />
             <div ref={menu} className="herr-modal" role="dialog" aria-modal="true" aria-label={rotulo}>
                 <header className="herr-cab">
-                    <span className="herr-tit"><Icono size={18} aria-hidden="true" /><b>{panel ? panel.panel.titulo : rotulo}</b></span>
+                    <span className="herr-tit">{esToolbox ? <IsoToolbox size={34} abierta={tapa} titulo="" aria-hidden="true" /> : <Icono size={18} aria-hidden="true" />}<b>{panel ? panel.panel.titulo : rotulo}</b></span>
                     {!panel && (
                         <label className="herr-buscar">
                             <Search size={15} aria-hidden="true" />
@@ -222,7 +232,7 @@ export default function BotonHerramientas({ usuario, grupos = [], onEditar = nul
             <button ref={boton} type="button" className={`dock-fijada ${clase}`.trim()} aria-label={rotulo}
                 data-dock-tip={principal ? `${rotulo}|Todo lo que no es una sección: buscar, crear, agendas, avisos · Ctrl+J` : `${rotulo}|${panelInicial ? conFicha(panelInicial).desc : ''}`}
                 aria-haspopup={enVentana ? "dialog" : "menu"} aria-expanded={abierto} onClick={() => (abierto ? cerrar() : abrir())}>
-                <Icono size={19} aria-hidden="true" />
+                {esToolbox ? <IsoToolbox size={24} titulo="" aria-hidden="true" /> : <Icono size={19} aria-hidden="true" />}
                 <span className="dock-fijada-nombre">{rotulo}</span>
                 {cuenta != null && <span className="dock-sesion-aviso" aria-hidden="true">{cuenta}</span>}
             </button>

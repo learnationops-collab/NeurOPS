@@ -51,7 +51,7 @@ const DockEdicion = ({ nav }) => {
                 const s = porId.get(id);
                 if (!s) return null;
                 if (!s.oculta) n += 1;
-                const rotuloOjo = s.oculta ? `Mostrar ${s.label} en el dock` : `Ocultar ${s.label} (queda en Herramientas)`;
+                const rotuloOjo = s.oculta ? `Mostrar ${s.label} en el dock` : `Ocultar ${s.label} (queda en Toolbox)`;
                 return (
                     <div key={id} className={`dock-item dock-item--edit${s.oculta ? ' dock-item--oculta' : ''}`}
                         draggable={renombrando !== id} onDragStart={() => { llevado.current = id; }}

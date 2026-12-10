@@ -15,9 +15,9 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, LayoutGrid, Plus, Receipt, Wrench } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, LayoutGrid, Plus, Receipt } from 'lucide-react';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
-import { IsoAgora } from '../../../components/logos/LogosSistemas';
+import { IsoAgora, IsoToolbox } from '../../../components/logos/LogosSistemas';
 import { abrirBuscarLead } from '../../../ventanas/buscarLead';
 import { useGuias } from '../../../guias/GuiasContext';
 import { abrirSimulacion, puedeSimular } from '../../../sesion/simulacion';
@@ -375,7 +375,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                             // Al pasar el mouse por el avatar, la misma tarjeta que la barra lateral. Su Herramientas
                             // abre el menú de la isla (el de la tarjeta se escondería al irse el mouse).
                             <TarjetaFlotante avatar={despues} usuario={usuario} {...sesion}
-                                herr={<BotonFila Icono={Wrench} label="Herramientas · Ctrl+J" cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
+                                herr={<BotonFila Icono={IsoToolbox} label="Toolbox · Ctrl+J" cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
                                     onClick={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />} />
                         )}
                     </div>

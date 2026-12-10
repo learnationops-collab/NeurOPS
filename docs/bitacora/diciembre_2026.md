@@ -971,3 +971,7 @@
 - Cada venta o cobro llega a Ágora con su color y forma según el tipo: pago completo, primer pago, seña o cuota.
 - Se ven el monto (que cuenta), cuánto lleva pagado del total, las cuotas que vienen y closer, setter, triage y fuente.
 - La que acaba de entrar tira papelitos.
+
+### 10/12/2026 · Herramientas ahora es Toolbox, con su logo (ADR-W506)
+- El botón del dock, la tarjeta de sesión y la ventana muestran la caja magenta del kit de logos; al abrir la ventana, la tapa sube y salen tres herramientas.
+- Los textos que decían «Herramientas › …» (Guías, Conexión con Meta, Etiquetar anuncios, Editar navegación, el tour de Triage) dicen «Toolbox › …».

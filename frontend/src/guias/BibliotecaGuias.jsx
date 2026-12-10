@@ -79,7 +79,7 @@ export default function BibliotecaGuias() {
             <div className="guias-lista">
                 {visibles.length
                     ? visibles.map(g => <TarjetaGuia key={g.id} g={g} reproducir={reproducir} />)
-                    : <EmptyState icon={<BookOpen size={22} />} title="Todavía no hay guías para vos">Cuando haya una nueva, te aparece acá con su número en Herramientas.</EmptyState>}
+                    : <EmptyState icon={<BookOpen size={22} />} title="Todavía no hay guías para vos">Cuando haya una nueva, te aparece acá con su número en Toolbox.</EmptyState>}
             </div>
         </Modal>
     );

@@ -23,7 +23,7 @@ export default function TabDock() {
                 </div>
             )}
             <p className="t-sm mut">
-                En el celular siempre va abajo. Para ordenar, ocultar o renombrar las secciones: Herramientas › Editar navegación.
+                En el celular siempre va abajo. Para ordenar, ocultar o renombrar las secciones: Toolbox › Editar navegación.
             </p>
         </section>
     );
