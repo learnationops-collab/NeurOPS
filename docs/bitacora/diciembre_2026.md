@@ -1005,3 +1005,6 @@
 
 ### 10/12/2026 · Los reportes de llamada etiquetan sólo a quien reporta (ADR-W514)
 - Ni el closer, ni el setter, ni la dirección: le llega sólo a quien lo hizo.
+### 10/12/2026 · Las reuniones de Leadership ocupan la agenda de todos (ADR-W511; Leadership ADR-051)
+- A Dari se le agendaban diagnósticas encima de las reuniones (Contactos, 10/12 17:30): sus rituals de Leadership no contaban porque no tenía cargado su horario allá.
+- Ahora cuentan siempre, para las diagnósticas y para las sesiones de la Academia. Leadership reenvía la disponibilidad cada noche cuando cambian las fechas o se suma una reunión.
