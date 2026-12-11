@@ -10,7 +10,7 @@ from app.services.notas_meet import categorias, conexion, sincronizar
 def listar():
     """[{serie, notas, ultima, categorias: {cat: n}, regla}], la que tiene más notas primero."""
     filas = (db.session.query(MeetingNote.series, MeetingNote.category, func.count(), func.max(MeetingNote.meeting_at))
-             .group_by(MeetingNote.series, MeetingNote.category).all())
+             .filter(MeetingNote.de_drive()).group_by(MeetingNote.series, MeetingNote.category).all())
     reglas = conexion.reglas()
     por = {}
     for serie, categoria, n, ultima in filas:

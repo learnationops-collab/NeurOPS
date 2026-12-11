@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-modo="oscuro" data-efectos="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · la tarjeta de Learnito</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../chat-cruzado/temas.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="card.css">
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script src="card.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body x-data="tarjeta()">
+<!--
+  Mockup v2 (11/12/2026): la tarjeta de sistema que Learnito deja en el chat del equipo (Academia, x-chat.learnito-card)
+  cuando entra la nota de una reunión grupal o alguien pega un Loom. Pedido de Santi: va al centro, no como un mensaje,
+  y agrupa por persona (tareas, preguntas y avisos de cada uno en su bloque): lo tuyo abierto, lo de los demás en una
+  línea. Es viva: el estado de cada tarea se lee de Leadership y se achica a una línea cuando todo está cerrado.
+-->
+<div class="mk-barra">
+  <button type="button" :aria-pressed="(variante === 1).toString()" @click="variante = 1; desplegadas = {}">Reunión</button>
+  <button type="button" :aria-pressed="(variante === 2).toString()" @click="variante = 2; desplegadas = {}">Loom</button>
+  <span>Ver como</span>
+  <select x-model="yo" @change="desplegadas = {}"><template x-for="(v, k) in equipo"><option :value="k" x-text="v.n" :selected="k === yo"></option></template></select>
+  <button type="button" @click="cerrarTodo()">Cerrar todo</button>
+  <button type="button" @click="reiniciar()">Reiniciar</button>
+  <select @change="document.documentElement.dataset.modo = $event.target.value"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select>
+</div>
+
+<main class="lc-feed">
+  <div class="lc-msj" x-show="variante === 1">
+    <span class="av" :style="`background:${color('belu')}`">B</span>
+    <div><div class="msj-n">Belu <span class="faint">10:58</span></div><div class="lc-txt">Buenísima la reunión, ya arranco con los inactivos 💪</div></div>
+  </div>
+  <div class="lc-msj" x-show="variante === 2">
+    <span class="av" :style="`background:${color('mario')}`">M</span>
+    <div><div class="msj-n">Mario <span class="faint">19:24</span></div><div class="lc-txt">Santi, te dejo esto de la ficha<div class="loomcard"><span x-html="icono('loom')" style="color:#7c78ff"></span><a>loom.com/share/3f9c1d2e…</a></div></div></div>
+  </div>
+
+  <!-- TARJETA DE SISTEMA: al centro, sin avatar -->
+  <section class="lc-sys">
+    <div class="lc-sello"><span x-html="icono('chispa')"></span>Learnito <span x-text="variante === 1 ? '· 11:02' : '· 19:26 · respuesta al Loom de Mario'"></span></div>
+
+    <div class="lc cerrada" :class="r.origen === 'loom' && 'loom'" x-show="cerrada && !abiertaPor">
+      <div class="lc-cerr">
+        <span class="lc-ico"><span x-html="icono('check')"></span></span>
+        <span><b x-text="r.origen === 'loom' ? r.titulo : r.serie"></b> <span class="muted" x-text="'· ' + total + ' tareas hechas' + ((r.preguntas || []).length ? ' · ' + r.preguntas.length + ' preguntas cerradas' : '')"></span></span>
+        <button class="lb" @click="abiertaPor = true">Ver</button>
+      </div>
+    </div>
+
+    <div class="lc" :class="r.origen === 'loom' && 'loom'" x-show="!cerrada || abiertaPor">
+      <div class="lc-head">
+        <span class="lc-ico"><span x-html="icono(r.origen === 'loom' ? 'loom' : 'meet')"></span></span>
+        <div style="min-width:0;flex:1">
+          <div class="lc-tit" x-text="r.origen === 'loom' ? r.titulo : r.serie"></div>
+          <div class="lc-meta">
+            <span x-text="(r.origen === 'loom' ? 'Loom de ' + nombre(r.autor) + ' · ' : '') + r.fecha + ' · ' + r.dur"></span>
+            <span class="mini-avs" x-show="r.gente"><template x-for="g in r.gente || []"><span class="av" :style="`background:${color(g)}`" x-text="nombre(g)[0]"></span></template></span>
+          </div>
+        </div>
+        <div class="lc-prog" :title="hechas + ' de ' + total + ' hechas'">
+          <div class="lc-barra"><i class="h" :style="`width:${100 * hechas / total}%`"></i><i class="a" :style="`width:${100 * enCurso / total}%`"></i></div>
+          <span x-text="hechas + '/' + total"></span>
+        </div>
+        <div class="lc-links">
+          <a :title="r.origen === 'loom' ? 'Ver en Loom' : 'Grabación'"><span x-html="icono('play')"></span></a>
+          <a title="Notas" x-show="r.origen === 'meet'"><span x-html="icono('doc')"></span></a>
+        </div>
+      </div>
+
+      <p class="lc-res" :class="!largo && 'corto'" @click="largo = !largo" :title="largo ? '' : 'Ver todo'" x-text="r.resumen"></p>
+
+      <div class="lc-gente">
+        <template x-for="p in personas" :key="p.k">
+          <div class="lc-p" :class="[p.k === yo && 'yo', abierto(p) && 'on']">
+            <button class="lc-p-h" @click="alternar(p)">
+              <span class="av" :style="`background:${color(p.k)}`" x-text="nombre(p.k)[0]"></span>
+              <span class="nm" x-text="p.k === yo ? 'Vos' : nombre(p.k)"></span>
+              <span class="rs" x-show="!abierto(p)" x-text="resumenDe(p)"></span>
+              <span class="dots" x-show="!abierto(p)"><template x-for="t in p.tareas"><i :class="t.estado"></i></template></span>
+              <span class="pend" x-show="p.pendiente" x-text="p.pendiente"></span>
+              <span class="chev" :class="abierto(p) && 'up'">›</span>
+            </button>
+
+            <div class="lc-p-c" x-show="abierto(p)">
+              <template x-for="t in p.tareas" :key="t.t">
+                <div class="lc-t" :class="t.estado">
+                  <span class="st" :class="t.estado"><span x-show="t.estado === 'hecha'" x-html="icono('check')"></span></span>
+                  <span class="tt"><span x-text="t.t"></span>
+                    <small><span :class="t.estado === 'vencida' && 'v'" x-text="t.cuando ? (t.estado === 'vencida' ? 'Venció ' : 'Para el ') + t.cuando : 'Sin fecha'"></span><span class="mn" title="Escuchar ese momento" x-text="t.m"></span></small>
+                  </span>
+                  <span class="lc-acc">
+                    <template x-if="p.k === yo && t.estado === 'pedido'"><span class="lc-acc"><button class="lb" @click="noEsMia(t)">No es mía</button><button class="lb p" @click="aceptar(t)">Aceptar</button></span></template>
+                    <template x-if="p.k === yo && t.estado === 'abierta'"><button class="lb" @click="hecha(t)">Hecha</button></template>
+                    <span class="est" x-show="p.k !== yo && t.estado === 'pedido'">Sin aceptar</span>
+                    <span class="est mal" x-show="t.estado === 'rechazada'">No es mía</span>
+                  </span>
+                </div>
+              </template>
+
+              <template x-for="q in p.preguntas" :key="q.id">
+                <div class="lc-t q" :class="q.estado !== 'abierta' && 'cerrada'">
+                  <span class="st q">?</span>
+                  <div class="tt">
+                    <span class="qk" x-text="{ dueno: 'Sin dueño', extra: 'Para aclarar', colgado: 'Quedó colgado' }[q.tipo]"></span>
+                    <span x-text="q.t"></span> <span class="mn" x-text="q.m"></span>
+                    <template x-if="q.estado === 'abierta' && p.k === yo && q.opciones">
+                      <div class="lc-q-r"><template x-for="o in q.opciones"><button class="lb" @click="elegir(q, o)" x-text="equipo[o] ? nombre(o) : o"></button></template></div>
+                    </template>
+                    <template x-if="q.estado === 'abierta' && p.k === yo && !q.opciones">
+                      <div>
+                        <div class="lc-q-r" x-show="!q.escribiendo"><button class="lb p" @click="q.escribiendo = true">Responder</button><button class="lb" @click="llevar(q)">A la próxima reunión</button></div>
+                        <form class="lc-q-f" x-show="q.escribiendo" @submit.prevent="enviar(q)"><input x-model="q.borrador" placeholder="Tu respuesta…"><button class="lb p">Enviar</button></form>
+                      </div>
+                    </template>
+                    <span class="ok" x-show="q.estado === 'respondida'"><span x-html="icono('check')"></span><span x-text="q.resp?.texto"></span></span>
+                    <span class="px" x-show="q.estado === 'proxima'"><span x-html="icono('repite')"></span><span x-text="q.resp?.donde"></span></span>
+                  </div>
+                </div>
+              </template>
+
+              <template x-for="a in p.avisos">
+                <div class="lc-t aviso"><span class="st a" x-html="icono('repite')"></span><span class="tt" x-text="a.t"></span></div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="lc-pie">
+        <span class="vivo">Al día con Leadership</span>
+        <span x-show="r.decisiones.length" x-text="'· ' + r.decisiones.length + ' decisiones'"></span>
+        <button x-show="cerrada" @click="abiertaPor = false">Achicar</button>
+        <button x-show="!cerrada">Ver en Reuniones →</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="lc-msj" x-show="variante === 1">
+    <span class="av" :style="`background:${color('andi')}`">A</span>
+    <div><div class="msj-n">Andi <span class="faint">11:15</span></div><div class="lc-txt">Lo aviso esta semana, mejor.</div></div>
+  </div>
+</main>
+
+<div class="toast" x-show="msg" x-cloak x-text="msg"></div>
+</body>
+</html>

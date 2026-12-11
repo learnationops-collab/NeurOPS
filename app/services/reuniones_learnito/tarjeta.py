@@ -1,0 +1,139 @@
+"""Lo que ve una persona de una reunión: la tarjeta del chat (contrato con la Academia) y la herramienta Reuniones.
+
+El estado de cada tarea se pide a Leadership (`seguimiento?capturas=`) a nombre de quien mira y se guarda en
+`ultimo` de la tarea; si Leadership no responde, se usa ese último estado visto.
+"""
+import logging
+import os
+from datetime import date
+
+from app.services.reuniones_learnito import equipo, leadership
+from app.services.reuniones_learnito.procesar import guardar
+
+logger = logging.getLogger(__name__)
+
+WORK_URL = os.environ.get('WORK_PUBLIC_URL', 'https://work.thelearnation.com').rstrip('/')
+ABIERTAS = ('sin_aceptar', 'por_definir', 'abierta', 'vencida')
+
+
+def refrescar(nota, email):
+    """Trae de Leadership el estado de las tareas creadas y lo deja en `ultimo`. Devuelve {k: elemento}."""
+    a = nota.analysis or {}
+    tareas = [t for t in a.get('tareas', []) if t.get('captura')]
+    if not tareas:
+        return {}
+    candidatos = [email, *a.get('presentes', []), *[t.get('hace') for t in tareas]]
+    for quien in dict.fromkeys(filter(None, candidatos)):
+        try:
+            seg = leadership.seguimiento(quien, [t['captura'] for t in tareas])
+        except leadership.LeadershipError as e:
+            logger.warning(f'[REUNIONES] seguimiento de la nota {nota.id} como {quien}: {e}')
+            continue
+        cambio = False
+        for t in tareas:
+            el = seg.get(int(t['captura']))
+            if el:
+                ultimo = {k: el.get(k) for k in ('estado', 'fecha', 'tipo', 'id', 'abrir')}
+                cambio = cambio or ultimo != t.get('ultimo')
+                t['ultimo'] = ultimo
+        if cambio:
+            guardar(nota, a)
+        return {t['k']: seg.get(int(t['captura'])) for t in tareas if seg.get(int(t['captura']))}
+    return {}
+
+
+def estado(t):
+    """sin_aceptar | por_definir | abierta | hecha | vencida | no_es_mia | descartada | propuesta | sin_crear."""
+    if t.get('local') in ('no_es_mia', 'descartada', 'propuesta'):
+        return t['local']
+    if not t.get('captura'):
+        return 'sin_crear'
+    e = (t.get('ultimo') or {}).get('estado')
+    if e == 'descartada':
+        return 'descartada'
+    if e == 'hecha':
+        return 'hecha'
+    base = {'sin_abrir': 'sin_aceptar', 'por_definir': 'por_definir'}.get(e, 'abierta')
+    fecha = (t.get('ultimo') or {}).get('fecha') or t.get('fecha')
+    return 'vencida' if fecha and fecha < date.today().isoformat() else base
+
+
+def _resumen(tareas, preguntas, avisos):
+    def n(x, uno, varios):
+        return f"{x} {uno if x == 1 else varios}" if x else None
+    return ' · '.join(filter(None, [n(len(tareas), 'tarea', 'tareas'), n(len(preguntas), 'pregunta', 'preguntas'),
+                                     n(len(avisos), 'aviso', 'avisos')]))
+
+
+def _pregunta(q, gente, yo):
+    if q['tipo'] == 'dueno':
+        opciones = [{'valor': e, 'texto': equipo.nombre(e, gente)} for e in q.get('opciones') or []]
+    else:
+        opciones = [{'valor': o, 'texto': o} for o in q.get('opciones') or []] or None
+    r = q.get('respuesta') or {}
+    return {
+        'id': q['id'], 'tipo': {'aclarar': 'aclarar'}.get(q['tipo'], q['tipo']), 'texto': q['texto'], 'minuto': q.get('minuto'),
+        'estado': q.get('estado', 'abierta'), 'opciones': opciones if yo else None,
+        'libre': yo and not opciones,
+        'respuesta': {'texto': r.get('texto'), 'quien': equipo.nombre(r['quien'], gente) if r.get('quien') else None} if r else None,
+        'donde': r.get('donde'),
+    }
+
+
+def de(nota, email, con_estado=True):
+    """La tarjeta para `email` (contrato con la Academia, docs/MODELO/REUNIONES.md §4)."""
+    email = (email or '').strip().lower()
+    a = nota.analysis or {}
+    elementos = refrescar(nota, email) if con_estado else {}
+    gente = equipo.gente(semillas=[email, *a.get('presentes', [])])
+    visibles = [t for t in a.get('tareas', []) if t.get('hace') and estado(t) not in ('descartada', 'propuesta')]
+    personas = {}
+
+    def persona(e):
+        return personas.setdefault(e, {'email': e, 'nombre': equipo.nombre(e, gente), 'yo': e == email,
+                                       'tareas': [], 'preguntas': [], 'avisos': []})
+
+    for t in visibles:
+        st, el = estado(t), elementos.get(t['k']) or {}
+        mia = t['hace'] == email
+        acciones = []
+        if mia and st in ABIERTAS:
+            if 'completar' in (el.get('puede') or []) or (not el and st != 'sin_aceptar'):
+                acciones.append('hecha')
+            if st == 'sin_aceptar' and (not el or 'aceptar' in (el.get('puede') or [])):
+                acciones.append('aceptar')
+            if st in ('sin_aceptar', 'por_definir'):
+                acciones.append('no_es_mia')
+        persona(t['hace'])['tareas'].append({
+            'k': t['k'], 'titulo': t['titulo'], 'estado': st, 'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
+            'minuto': t.get('minuto'), 'acciones': acciones, 'abrir': (t.get('ultimo') or {}).get('abrir'),
+        })
+    for q in a.get('preguntas', []):
+        persona(q['a'])['preguntas'].append(_pregunta(q, gente, q['a'] == email))
+    for v in a.get('avisos', []):
+        if v.get('tipo', 'inmediato') == 'inmediato':
+            persona(v['a'])['avisos'].append({'texto': v['texto']})
+
+    lista = list(personas.values())
+    for p in lista:
+        p['pendiente'] = (sum(t['estado'] != 'hecha' for t in p['tareas'])
+                          + sum(q['estado'] == 'abierta' for q in p['preguntas']))
+        p['resumen'] = _resumen(p['tareas'], p['preguntas'], p['avisos'])
+    lista.sort(key=lambda p: (not p['yo'], -p['pendiente'], p['nombre']))
+
+    estados = [estado(t) for t in visibles]
+    abiertas_q = sum(q.get('estado') == 'abierta' for q in a.get('preguntas', []))
+    loom = a.get('loom') or {}
+    return {
+        'nota': nota.id, 'origen': 'loom' if nota.loom_id else 'meet', 'titulo': a.get('titulo') or nota.title,
+        'fecha': nota.meeting_at.isoformat() + 'Z' if nota.meeting_at else None, 'duracion_min': a.get('duracion_min'),
+        'autor': {'email': loom['autor'], 'nombre': equipo.nombre(loom['autor'], gente)} if loom.get('autor') else None,
+        'gente': [{'email': e, 'nombre': equipo.nombre(e, gente)} for e in a.get('presentes', [])],
+        'links': {'grabacion': nota.doc_url if nota.loom_id else nota.recording_url,
+                  'notas': None if nota.loom_id else nota.doc_url, 'work': f'{WORK_URL}/?reuniones={nota.id}'},
+        'resumen': a.get('resumen') or '', 'decisiones': len(a.get('decisiones', [])),
+        'avance': {'hechas': estados.count('hecha'), 'en_curso': sum(e in ('abierta', 'vencida') for e in estados),
+                   'total': len(estados)},
+        'cerrada': all(e == 'hecha' for e in estados) and not abiertas_q,
+        'personas': lista,
+    }

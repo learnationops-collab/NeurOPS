@@ -23,7 +23,7 @@ def _del_grupo(consulta, grupo):
 
 
 def _base():
-    return MeetingNote.query.filter(MeetingNote.appointment_id.is_(None))
+    return MeetingNote.query.filter(MeetingNote.appointment_id.is_(None), MeetingNote.de_drive())
 
 
 def cuentas():
@@ -32,7 +32,7 @@ def cuentas():
 
 def series_del_grupo(grupo):
     filas = (_del_grupo(db.session.query(MeetingNote.series, func.count()), grupo)
-             .filter(MeetingNote.appointment_id.is_(None), MeetingNote.series.isnot(None))
+             .filter(MeetingNote.appointment_id.is_(None), MeetingNote.series.isnot(None), MeetingNote.de_drive())
              .group_by(MeetingNote.series).order_by(func.count().desc(), MeetingNote.series).all())
     return [{'serie': s, 'notas': n} for s, n in filas]
 

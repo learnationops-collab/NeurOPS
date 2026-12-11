@@ -175,7 +175,7 @@ def _sincronizar_cuenta(email, completa):
 def reclasificar(serie=None):
     """Vuelve a categorizar (todas o las de una serie) después de cambiar una regla. Devuelve cuántas cambiaron."""
     reglas = conexion.reglas()
-    consulta = MeetingNote.query.filter_by(category_manual=False)
+    consulta = MeetingNote.query.filter(MeetingNote.de_drive()).filter_by(category_manual=False)
     if serie:
         consulta = consulta.filter_by(series=serie)
     n = sum(categorias.clasificar(nota, reglas) for nota in consulta.all())
@@ -188,7 +188,7 @@ def reprocesar():
     Para cuando cambia el parseo. El título original solo se tiene si no se había entendido (quedó entero)."""
     equipo, reglas = _emails_del_equipo(), conexion.reglas()
     n = 0
-    for nota in MeetingNote.query.all():
+    for nota in MeetingNote.query.filter(MeetingNote.de_drive()).all():
         entero = not nota.meeting_at or parseo.titulo(nota.title)['meeting_at']
         nombre = nota.title if entero else f"{nota.title}: {nota.meeting_at:%Y/%m/%d %H:%M} GMT+00:00 - Notas de Gemini"
         _completar(nota, nombre, nota.content or '', equipo, reglas)
@@ -204,7 +204,7 @@ def revincular(dias=REVINCULAR_DIAS):
     cargó después de la reunión). Las internas quedan sueltas siempre: por eso solo las de `dias`."""
     n = 0
     desde = datetime.utcnow() - timedelta(days=dias)
-    for nota in MeetingNote.query.filter(MeetingNote.meeting_at >= desde,
+    for nota in MeetingNote.query.filter(MeetingNote.de_drive(), MeetingNote.meeting_at >= desde,
                                          or_(MeetingNote.appointment_id.is_(None),
                                              MeetingNote.person_uuid.is_(None))).all():
         antes = (nota.appointment_id, nota.person_uuid)

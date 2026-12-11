@@ -4359,3 +4359,24 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** tarjeta **Academy** («Otra app») en el Portal, para todos y también simulando. `GET /api/academy/entrar` le pide a la Academia (`POST /puente/entrada`, con ACADEMY_API_TOKEN) una URL firmada de un solo uso con el correo real y, simulando, el del simulado (`como`): allá entra con la cuenta real y simula a esa persona si puede (el equipo solo lo simula un admin). La vuelta: la tarjeta **Work** del Portal de Academy pide `POST /api/external/academy/puente` (ACADEMY_INBOUND_API_TOKEN) y recibe `/login?pase=…`, un token `purpose: puente` de 60 s que `POST /api/auth/puente` canjea una sola vez (el jti queda en `intentos_limitados`); con `como`, la sesión queda simulando con las reglas de `/auth/impersonate`. Si no se puede simular, entra con la cuenta propia.
 - **Portal simulando:** el saludo chico arriba y el nombre completo grande, y una píldora «Simulando» con la máscara abajo a la izquierda (en vez del texto).
 - **Qué se pierde:** nada. Sin secretos nuevos: usa los dos tokens que Work y Academy ya tienen.
+
+## ADR-W518 · Reuniones con Learnito: lo que sale de cada reunión, a Leadership y al chat
+
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** Reuniones con Learnito (`app/services/reuniones_learnito/`, herramienta `ventanas/herramientas/reuniones/`, modelo en `docs/MODELO/REUNIONES.md`). Pedido de Santi. En par con Academia ADR-366 (tarjeta de Learnito en el chat, detección de Looms) y Leadership ADR-053 (origen de reunión, descartar del Inbox). Mockups: `docs/mockups/analisis-reuniones/`.
+- **Contexto:** la Academia analiza las conversaciones de sus sesiones grupales; en Work las notas de Gemini de las reuniones del equipo ya llegaban a `meeting_notes`, pero lo que se decidía se perdía: tareas sin dueño, preguntas que quedaban colgadas, lo mismo repetido reunión tras reunión. Los Looms del chat tampoco se convertían en nada.
+- **Decisión:**
+  - Learnito lee cada reunión del equipo (y cada Loom público con transcripción que se pega en el chat) y guarda lo que salió en `meeting_notes.analysis`, sin tabla nueva. El Loom es una fila más (`drive_file_id 'loom:<id>'`), afuera de todo lo de Drive.
+  - Las tareas se crean en Leadership (pedido si las pide otro), con la reunión de origen y la cita. Work no gestiona tareas.
+  - Si es grupal (o un Loom), una tarjeta de sistema va al chat: centrada, un bloque por persona (lo tuyo abierto, lo de otros en una línea), etiquetando a cada uno; tareas, preguntas (de quién es, qué se quiso decir, qué quedó colgado) y avisos, con estado abierta/respondida/a la próxima. Las 1:1 quedan como propuestas para revisar.
+  - La herramienta Reuniones audita: lo que salió, pendientes por persona y el canal de cada serie. Filtros que se aplican al momento.
+  - Solo se leen las reuniones desde la primera vuelta (`desde`): las ~810 notas viejas no.
+- **Qué se pierde:** nada; los Looms privados o sin transcripción quedan afuera (Learnito lo dice en el chat).
+- **Consecuencias:** migración `b5d1e7a3c9f2` (dos columnas). Costo de IA por reunión (feature `reuniones_learnito`). Sin «Aceptar» en la tarjeta: Leadership no lo expone.
+
+## ADR-W519 · Aceptar desde la tarjeta de Learnito
+
+- **Fecha:** 11/12/2026 · **Estado:** implementada (sigue a ADR-W518; Leadership ADR-054) · **Subsistema:** Reuniones con Learnito (`reuniones_learnito/acciones.py`, `tarjeta.py`, `leadership.py`; herramienta `Detalle.jsx`).
+- **Contexto:** con ADR-W518 la tarjeta mostraba «Sin aceptar» en los pedidos, pero no había cómo aceptarlos sin abrir Leadership: Leadership no lo exponía.
+- **Decisión:** Leadership suma `POST /rapido/inbox/{id}/aceptar` y `aceptar` en el `puede` del seguimiento. Work ofrece `aceptar` en las tareas `sin_aceptar` de quien mira (en el chat y en la herramienta); al aceptarla pasa a por definir o, si su borrador estaba completo, a definida. Quien la pidió recibe el aviso en Leadership.
+- **Qué se pierde:** nada. Lo que le falte al borrador se sigue definiendo en Leadership.
+- **Consecuencias:** sin migraciones. Hay que subir Leadership antes que Work o el botón da error.

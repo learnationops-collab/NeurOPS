@@ -31,6 +31,7 @@ const CATALOGO = {
     'sec:metricas': { grupo: 'Secciones ocultas', desc: 'El embudo de tus llamadas de triage.', color: 'violeta', va: true },
     'sec:dashboard': { grupo: 'Secciones ocultas', desc: 'Tus números de las agendas que llevaste.', color: 'violeta', va: true },
     'sec:cartera': { grupo: 'Secciones ocultas', desc: 'Tus leads y clientes, en una tabla.', color: 'violeta', va: true },
+    'tool:reuniones': { grupo: 'Pendientes', desc: 'Lo que salió de cada reunión y cada Loom: tareas, preguntas y cómo van.', color: 'violeta' },
     'tool:mi-sueldo': { grupo: 'Mi cuenta', desc: 'Tu sueldo del mes: base, comisiones, bonos y los pagos que las suman.', color: 'verde' },
     procrastinar: { grupo: 'Esta pantalla', desc: 'Un seguimiento al azar para arrancar.', color: 'ambar' },
     portal: { grupo: 'Ir a', desc: 'Otra área o rol, Cortex (Guías) y Simular.', color: 'azul' },

@@ -9,6 +9,7 @@ def health_check():
 # Import sub-routes
 from app.api import auth, admin, leadership, leadership_rapido, puente_academia  # noqa: F401
 from app.api import auth_google_movil  # noqa: F401  (rutas sobre el mismo blueprint)
+from app.api import reuniones_learnito  # noqa: F401  (herramienta Reuniones, ADR-W518)
 
 @bp.after_request
 def add_header(response):

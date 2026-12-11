@@ -4,7 +4,7 @@
 // `seccion` (ADR-W462): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
 // lista pero el buscador la encuentra, y se abre igual encima de cualquier pantalla.
 import { lazy } from 'react';
-import { CalendarClock, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
+import { CalendarCheck, CalendarClock, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
 
 export const HERRAMIENTAS = [
@@ -78,6 +78,18 @@ export const HERRAMIENTAS = [
         roles: null,
         ancho: 520,
         Componente: lazy(() => import('./herramientas/leadership/LeadershipVentana.jsx')),
+    },
+    // Reuniones (ADR-W518): lo que salió de cada reunión del equipo y de cada Loom que leyó Learnito, para auditarlo.
+    // Learnito ya mandó las tareas de las grupales al chat; el link «Ver en Work» de la tarjeta abre esta con `{ nota }`.
+    {
+        key: 'reuniones',
+        label: 'Reuniones',
+        hint: 'Lo que salió de cada reunión y cada Loom: tareas, preguntas y cómo van',
+        Icono: CalendarCheck,
+        roles: null,
+        ancho: 1180,
+        alAbrir: { nota: null },
+        Componente: lazy(() => import('./herramientas/reuniones/ReunionesVentana.jsx')),
     },
     // Pedido a los devs (ADR-W181): un cambio, un error o una duda de la plataforma, al Inbox de Leadership de un dev.
     {

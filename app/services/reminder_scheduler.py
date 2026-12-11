@@ -152,6 +152,24 @@ def start_scheduler(app):
                     logger.info(f"[ReminderScheduler] Notas de Meet traídas de los Drives conectados: {r}")
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error trayendo las notas de Meet: {e}")
+            # Learnito lee las notas nuevas del equipo, crea sus tareas y avisa en el chat (ADR-W518).
+            from app.services.reuniones_learnito.procesar import vuelta
+            try:
+                if soy_lider(CLAVE_DEL_SCHEDULER):
+                    n = vuelta()
+                    if n:
+                        logger.info(f"[ReminderScheduler] Reuniones leídas por Learnito: {n}")
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error en Reuniones con Learnito: {e}")
+
+    def _recordatorios_reuniones():
+        with app.app_context():
+            from app.services.reuniones_learnito.recordatorios import vuelta
+            try:
+                if soy_lider(CLAVE_DEL_SCHEDULER):
+                    vuelta()
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error en los recordatorios de reuniones: {e}")
 
     def _grabar_llamadas():
         with app.app_context():
@@ -276,6 +294,9 @@ def start_scheduler(app):
                        id='llamadas_del_dia', misfire_grace_time=1800)
     _scheduler.add_job(_reportes_faltantes, 'cron', hour=REPORTES_HORA_UTC, minute=0, timezone='UTC',
                        id='reportes_faltantes', misfire_grace_time=1800)
+    # 9:00 de Argentina: lo vencido y lo sin responder de las reuniones (ADR-W518).
+    _scheduler.add_job(_recordatorios_reuniones, 'cron', hour=12, minute=0, timezone='UTC',
+                       id='recordatorios_reuniones', misfire_grace_time=1800)
     if con_avisos:
         # next_run_time=ahora: corre una vez apenas arranca el proceso (inofensivo —
         # send_due_reminders solo manda lo que ya llegó a su hora y no repite en el día) para no

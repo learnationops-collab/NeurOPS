@@ -22,3 +22,4 @@ La diferencia entre las dos del pasado: la bitácora dice **qué se subió**; `D
 - **[LEARNATION_MARKETING.md](LEARNATION_MARKETING.md)**: el artifact Learnation Marketing dentro de Work (/ops/dashboard › Marketing): el puente de `window.claude`, la base, Learnito y los conectores Meta, Drive y Work.
 - **[GUIAS.md](GUIAS.md)**: las Guías narradas (reemplazan al Playbook): pasos que se reproducen sobre la pantalla real con la voz del navegador, cómo se encuentra el botón de cada paso, progreso por versión y el editor.
 - **[PROCESO_LLAMADA.md](PROCESO_LLAMADA.md)**: Resultado › Proceso, el guion de discovery dentro de la ficha: piezas, estado guardado en la agenda, contexto de Work, lector por palabras clave y Learnito.
+- **[REUNIONES.md](REUNIONES.md)**: Reuniones con Learnito: lee las reuniones del equipo y los Looms del chat, crea las tareas en Leadership, manda la tarjeta al chat y la herramienta Reuniones para auditarlo.

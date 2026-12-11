@@ -1023,3 +1023,10 @@
 - Tarjeta Academy en el Portal: entra a Academy con la misma persona; simulando a alguien, entra simulándolo allá también.
 - Desde el Portal de Academy, la tarjeta Work vuelve a Work (simulando, también).
 - Portal simulando: «Buenos días» chico y el nombre completo grande; la máscara de simulación abajo a la izquierda.
+
+### 11/12/2026 · Reuniones con Learnito (ADR-W518, ADR-W519; Academia ADR-366; Leadership ADR-053 y ADR-054)
+- Learnito lee cada reunión del equipo (notas de Gemini) y cada Loom que se pega en el chat; crea las tareas en Leadership con la reunión de origen y la cita.
+- Si es grupal, manda al chat una tarjeta de sistema con un bloque por persona: tareas, preguntas (de quién es, qué se quiso decir, qué quedó colgado) y avisos. Desde ahí se acepta, se da por hecha, se dice «No es mía» o se responde.
+- Nueva herramienta «Reuniones» para auditar lo que salió de cada una, los pendientes por persona y el canal de cada serie. Las 1:1 quedan como propuestas para revisar ahí.
+- Recordatorios diarios de tareas vencidas y preguntas abiertas. Solo se leen las reuniones desde el deploy (las viejas no).
+- Migración `b5d1e7a3c9f2` (dos columnas en `meeting_notes`).

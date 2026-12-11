@@ -83,7 +83,7 @@ def notas_listar():
     except ValueError:
         return jsonify({'error': 'desde/hasta son fechas ISO; limite/offset, números'}), 400
 
-    consulta = MeetingNote.query
+    consulta = MeetingNote.query.filter(MeetingNote.de_drive())
     if a.get('event_id'):
         consulta = consulta.filter(MeetingNote.calendar_event_id == a['event_id'].strip())
     if a.get('email'):

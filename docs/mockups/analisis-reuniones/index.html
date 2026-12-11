@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-modo="oscuro" data-efectos="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reuniones del equipo · auditoría y chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../chat-cruzado/temas.css">
+<link rel="stylesheet" href="estilo.css">
+<script src="datos.js"></script>
+<script src="app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</head>
+<body x-data="analisis()">
+<!--
+  Mockup v2 (11/12/2026). Pedido de Santi: la herramienta es para auditar lo que salió de cada reunión; las tareas
+  de una reunión grupal las manda Learnito al chat etiquetando a cada uno (son pedidos en Leadership), y un Loom
+  pegado en el chat lo convierte en tareas ahí mismo. Las 1:1 no van al chat: sus propuestas se revisan acá.
+  Todo sale de meeting_notes (el Loom es una fila más); las tareas viven en Leadership.
+-->
+<div class="mk-barra">
+  <button type="button" :aria-pressed="(pantalla === 'chat').toString()" @click="pantalla = 'chat'">Chat</button>
+  <button type="button" :aria-pressed="(pantalla === 'herramienta').toString()" @click="pantalla = 'herramienta'">Herramienta</button>
+  <span>Ver como</span>
+  <select x-model="yo"><template x-for="(v, k) in equipo"><option :value="k" x-text="v.n" :selected="k === yo"></option></template></select>
+  <select @change="document.documentElement.dataset.modo = $event.target.value"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select>
+</div>
+
+<div class="capa">
+  <!-- CHAT DEL EQUIPO -->
+  <section class="win" x-show="pantalla === 'chat'" style="grid-template-rows:auto 1fr" x-cloak>
+    <header class="win-head"><span x-html="icono('canal')"></span><h1 x-text="canal"></h1><span class="muted" style="font-size:12px">Chat del equipo</span></header>
+    <div class="chat">
+      <nav class="canales">
+        <template x-for="c in Object.keys(chat)"><button class="can" :class="canal === c && 'on'" @click="canal = c"><span x-html="icono('canal')"></span><span x-text="c"></span></button></template>
+      </nav>
+      <div class="feed">
+        <template x-for="(m, i) in chat[canal]" :key="canal + i">
+          <div class="msj" :class="m.respuesta && 'resp'">
+            <span class="av" :style="`background:${color(m.de)}`" x-text="nombre(m.de)[0]"></span>
+            <div style="min-width:0;flex:1">
+              <div class="msj-n"><span x-text="nombre(m.de)"></span><span class="faint" x-text="m.hora"></span></div>
+
+              <div class="burbuja" x-show="m.texto">
+                <span x-text="m.texto"></span>
+                <template x-if="m.loom"><div class="loomcard"><span x-html="icono('loom')" style="color:#7c78ff"></span><a x-text="m.loom"></a></div></template>
+              </div>
+
+              <div class="burbuja l" x-show="m.error" x-text="m.error"></div>
+
+              <template x-if="m.recordatorio">
+                <div class="burbuja l" x-data="{ r: reuniones.find((x) => x.id === m.recordatorio) }">
+                  <template x-for="a in r.avisos.filter((a) => a.luego)">
+                    <div>
+                      <span class="mencion" :class="a.a === yo && 'yo'" x-text="'@' + nombre(a.a)"></span> <span x-text="a.t"></span>
+                      <div class="faint" style="font-size:11px;margin-top:4px" x-text="'Salió de ' + r.serie + ' · ' + r.fecha"></div>
+                      <template x-for="t in r.tareas.filter((t) => t.de === a.a && t.estado === 'vencida')">
+                        <div class="preg-r" x-show="a.a === yo" style="margin-top:8px">
+                          <button class="chip" @click="nuevaFecha(t, 'Lun 14/12')">Lunes 14/12</button>
+                          <button class="chip" @click="nuevaFecha(t, 'Vie 18/12')">Viernes 18/12</button>
+                          <button class="chip" @click="t.estado = 'hecha'; toast('Marcada como hecha')">Ya está hecha</button>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <template x-if="m.reunion">
+                <div class="burbuja l" x-data="{ r: reuniones.find((x) => x.id === m.reunion) }">
+                  <div x-show="r.origen === 'meet'">De <b x-text="r.serie"></b> de hoy salieron <b x-text="r.tareas.length"></b> tareas:</div>
+                  <div x-show="r.origen === 'loom'">Vi el Loom <b x-text="'«' + r.titulo + '»'"></b> (<span x-text="r.dur"></span>). Salen <b x-text="r.tareas.length"></b> tareas:</div>
+                  <div class="tl">
+                    <template x-for="t in r.tareas">
+                      <div class="tli">
+                        <span class="mencion" :class="t.de === yo && 'yo'" x-text="t.de ? '@' + nombre(t.de) : '¿Quién?'"></span>
+                        <span><span x-text="t.t"></span><small x-text="(t.cuando ? 'Para el ' + t.cuando : 'Sin fecha') + ' · minuto ' + t.m"></small></span>
+                        <span class="acc">
+                          <template x-if="t.de === yo && t.estado === 'pedido'"><span class="acc"><button class="btn ghost" @click="noEsMia(t)">No es mía</button><button class="btn prim" @click="aceptar(t)">Aceptar</button></span></template>
+                          <span class="badge" :class="estado(t).c" x-show="!(t.de === yo && t.estado === 'pedido')" x-text="estado(t).t"></span>
+                        </span>
+                      </div>
+                    </template>
+                  </div>
+                  <template x-if="r.preguntas.length">
+                    <div class="bloque-l">
+                      <div class="lbl" x-show="r.preguntas.some((q) => q.tipo !== 'colgado')">Para completar las tareas</div>
+                      <template x-for="q in r.preguntas.filter((q) => q.tipo !== 'colgado')" :key="'c' + q.id">
+                        <div class="preg" :class="q.estado">
+                          <div><span class="mencion" :class="q.a === yo && 'yo'" x-text="'@' + nombre(q.a)"></span> <span x-text="q.t"></span> <span class="marca" x-text="q.m"></span></div>
+                          <div class="preg-r" x-show="q.estado === 'abierta' && q.a === yo">
+                            <template x-for="o in q.opciones"><button class="chip" @click="responder(r, q, o)" x-text="equipo[o] ? equipo[o].n : o"></button></template>
+                          </div>
+                          <div class="faint" style="font-size:11px" x-show="q.estado === 'abierta' && q.a !== yo" x-text="'Esperando a ' + nombre(q.a)"></div>
+                          <div class="ok-r" x-show="q.estado === 'respondida'"><span x-html="icono('check')"></span><span x-text="nombre(q.resp?.de) + ': ' + q.resp?.texto"></span></div>
+                        </div>
+                      </template>
+                      <div class="lbl" x-show="r.preguntas.some((q) => q.tipo === 'colgado')" style="margin-top:4px">Quedó colgado</div>
+                      <template x-for="q in r.preguntas.filter((q) => q.tipo === 'colgado')" :key="'g' + q.id">
+                        <div class="preg" :class="q.estado">
+                          <div><span class="mencion" :class="q.a === yo && 'yo'" x-text="'@' + nombre(q.a)"></span> <span x-text="q.t"></span> <span class="marca" x-text="q.m"></span></div>
+                          <template x-if="q.estado === 'abierta'">
+                            <div class="preg-r">
+                              <template x-if="!q.abierto"><span class="preg-r"><button class="chip" @click="q.abierto = true">Responder</button><button class="chip" @click="llevar(q)">A la próxima reunión</button></span></template>
+                              <template x-if="q.abierto"><form class="resp-f" @submit.prevent="enviar(q)"><input class="inp" x-model="q.borrador" placeholder="Tu respuesta…" x-init="$el.focus()"><button class="btn prim">Enviar</button></form></template>
+                            </div>
+                          </template>
+                          <div class="ok-r" x-show="q.estado === 'respondida'"><span x-html="icono('check')"></span><span><span x-text="q.resp?.de ? nombre(q.resp.de) + ': ' : ''"></span><span x-text="q.resp?.texto"></span></span></div>
+                          <div class="prox-r" x-show="q.estado === 'proxima'"><span x-html="icono('repite')"></span><span x-text="q.resp?.donde"></span></div>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+                  <template x-if="r.avisos.filter((a) => !a.luego).length">
+                    <div class="bloque-l"><div class="lbl">Avisos</div>
+                      <template x-for="a in r.avisos.filter((a) => !a.luego)">
+                        <div class="aviso-l"><span x-html="icono('repite')"></span><span><span class="mencion" :class="a.a === yo && 'yo'" x-text="'@' + nombre(a.a)"></span> <span x-text="a.t"></span></span></div>
+                      </template>
+                    </div>
+                  </template>
+                  <div class="pie-l">
+                    <span x-show="r.decisiones.length" x-text="r.decisiones.length + (r.decisiones.length === 1 ? ' decisión' : ' decisiones')"></span>
+                    <span x-show="r.arrastra.length" x-text="'· ' + r.arrastra.length + ' que vuelve de antes'"></span>
+                    <button @click="irA(r.id)">Ver todo en Reuniones →</button>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- HERRAMIENTA: AUDITAR -->
+  <section class="win" x-show="pantalla === 'herramienta'">
+    <header class="win-head">
+      <h1>Reuniones</h1>
+      <nav class="tabs">
+        <button class="tab" :class="vista === 'reuniones' && 'on'" @click="vista = 'reuniones'">Lo que salió</button>
+        <button class="tab" :class="vista === 'pendientes' && 'on'" @click="vista = 'pendientes'">Pendientes <span class="n" x-text="totalPendientes"></span></button>
+      </nav>
+      <button class="x" aria-label="Cerrar"><span x-html="icono('x')"></span></button>
+    </header>
+
+    <div class="barra-f">
+      <label class="buscar"><span x-html="icono('buscar')"></span><input x-model="f.q" placeholder="Buscar en reuniones y tareas"></label>
+      <select class="fsel" :class="f.serie && 'on'" x-model="f.serie">
+        <option value="">Todas las reuniones</option>
+        <template x-for="s in series"><option :value="s" x-text="s"></option></template>
+        <option value="looms">Looms</option>
+      </select>
+      <select class="fsel" :class="f.persona && 'on'" x-model="f.persona">
+        <option value="">Todo el equipo</option>
+        <template x-for="(v, k) in equipo"><option :value="k" x-text="v.n"></option></template>
+      </select>
+      <select class="fsel" :class="f.estado && 'on'" x-model="f.estado">
+        <option value="">Cualquier estado</option>
+        <option value="revisar">Por revisar</option>
+        <option value="abiertas">Con tareas abiertas</option>
+        <option value="trabadas">Vencidas, sin dueño o «No es mía»</option>
+        <option value="preguntas">Con preguntas sin responder</option>
+        <option value="hecho">Todo hecho</option>
+      </select>
+      <button class="btn ghost" x-show="hayFiltro" @click="limpiar()">Limpiar</button>
+    </div>
+
+    <!-- LO QUE SALIÓ -->
+    <div class="cuerpo" x-show="vista === 'reuniones'">
+      <aside class="lista">
+        <template x-for="x in visibles" :key="x.id">
+          <button class="item" :class="r?.id === x.id && 'on'" @click="sel = x.id">
+            <span class="item-t"><span x-html="icono(x.origen)" class="muted"></span><span x-text="nombreDe(x)"></span></span>
+            <span class="item-s">
+              <span x-text="x.fecha"></span>
+              <span class="badge" x-show="!x.grupal">1:1</span>
+              <span class="badge prop" x-show="porRevisar(x).length" x-text="porRevisar(x).length + ' por revisar'"></span>
+              <span class="badge mal" x-show="sinResponder(x).length" x-text="sinResponder(x).length + ' preguntas'"></span>
+              <span class="badge abierta" x-show="abiertas(x)" x-text="abiertas(x) + ' abiertas'"></span>
+              <span class="badge ok" x-show="x.tareas.length && !abiertas(x)">Todo hecho</span>
+            </span>
+          </button>
+        </template>
+        <p class="vacio" style="padding:10px" x-show="!visibles.length">Ninguna reunión con esos filtros.</p>
+      </aside>
+
+      <article class="detalle">
+        <template x-if="r">
+          <div style="display:contents">
+            <div class="det-head">
+              <div>
+                <p class="muted" style="margin:0 0 2px">
+                  <span x-show="r.origen === 'loom'" class="badge loom"><span x-html="icono('loom')"></span>Loom de <span x-text="nombre(r.autor)"></span></span>
+                  <span x-show="r.origen === 'meet'" x-text="r.grupal ? 'Reunión del equipo' : 'Reunión 1:1'"></span>
+                </p>
+                <h2 x-text="nombreDe(r) + ' · ' + r.fecha"></h2>
+                <p class="muted" x-text="r.hora + ' · ' + r.dur"></p>
+                <div class="avs" x-show="r.gente"><template x-for="g in r.gente || []"><span class="av" :style="`background:${color(g)}`" :title="nombre(g)" x-text="nombre(g)[0]"></span></template></div>
+              </div>
+              <div class="enlaces">
+                <a class="btn sec" x-show="r.origen === 'meet'"><span x-html="icono('doc')"></span>Notas</a>
+                <a class="btn sec"><span x-html="icono('play')"></span><span x-text="r.origen === 'loom' ? 'Ver en Loom' : 'Grabación'"></span></a>
+                <a class="btn sec"><span x-html="icono('texto')"></span>Transcripción</a>
+              </div>
+            </div>
+
+            <div class="aviso-chat" x-show="r.canal">
+              <span x-html="icono('chispa')" style="color:#5b7cff"></span>
+              <span x-show="r.origen === 'meet'">Learnito mandó las tareas a <b x-text="'#' + r.canal"></b> el <span x-text="r.aviso"></span>, etiquetando a cada uno.</span>
+              <span x-show="r.origen === 'loom'"><span x-text="nombre(r.autor)"></span> lo pegó en <b x-text="'#' + r.canal"></b>; Learnito respondió con las tareas el <span x-text="r.aviso"></span>.</span>
+              <button class="btn ghost" style="margin-left:auto" @click="canal = r.canal; pantalla = 'chat'">Ver mensaje</button>
+            </div>
+            <div class="aviso-chat" x-show="!r.grupal"><span>Es una 1:1: no va al chat. Lo que propone Learnito se revisa acá.</span></div>
+
+            <div class="resumen" x-text="r.resumen"></div>
+
+            <template x-for="a in r.arrastra">
+              <div class="arrastra">
+                <span x-html="icono('repite')"></span>
+                <span><b x-text="a.t"></b> volvió a salir: es la <b x-text="a.veces + '.ª'"></b> reunión que se habla, desde el <span x-text="a.desde"></span>, y sigue abierta.</span>
+                <span class="quien" style="margin-left:auto"><span class="av chico" :style="`background:${color(a.de)}`" x-text="nombre(a.de)[0]"></span><span x-text="nombre(a.de)"></span></span>
+              </div>
+            </template>
+
+            <div class="tres" x-show="r.decisiones.length || r.trabas.length">
+              <div class="caja">
+                <div class="lbl">Decisiones</div>
+                <template x-for="d in r.decisiones"><div class="linea"><span class="marca" x-text="d.m"></span><span x-text="d.t"></span></div></template>
+                <span class="vacio" x-show="!r.decisiones.length">No se tomó ninguna.</span>
+              </div>
+              <div class="caja">
+                <div class="lbl">Trabas</div>
+                <template x-for="b in r.trabas"><div class="linea"><span class="marca" x-text="b.m"></span><span x-text="b.t"></span></div></template>
+                <span class="vacio" x-show="!r.trabas.length">Nadie mencionó trabas.</span>
+              </div>
+            </div>
+
+            <section class="sec" x-show="r.preguntas.length || r.avisos.length">
+              <h3><span x-html="icono('chispa')"></span>Preguntas y avisos de Learnito</h3>
+              <div class="tabla">
+                <template x-for="q in r.preguntas" :key="q.id">
+                  <div class="fila">
+                    <span><span class="badge" style="margin-right:6px" x-text="q.tipo === 'colgado' ? 'Colgado' : 'Para la tarea'"></span><span x-text="q.t"></span></span>
+                    <span class="quien"><span class="av chico" :style="`background:${color(q.a)}`" x-text="nombre(q.a)[0]"></span><span x-text="nombre(q.a)"></span></span>
+                    <span><span class="badge" :class="{ respondida: 'ok', abierta: 'abierta', proxima: 'prop' }[q.estado]" x-text="{ respondida: 'Respondida', abierta: 'Sin responder', proxima: 'A la próxima' }[q.estado]"></span></span>
+                    <span class="cita2" x-show="q.resp"><span x-text="(q.resp?.texto ? '«' + q.resp.texto + '» · ' : '') + q.resp?.donde"></span></span>
+                  </div>
+                </template>
+                <template x-for="a in r.avisos">
+                  <div class="fila">
+                    <span x-text="a.t"></span>
+                    <span class="quien"><span class="av chico" :style="`background:${color(a.a)}`" x-text="nombre(a.a)[0]"></span><span x-text="nombre(a.a)"></span></span>
+                    <span><span class="badge" x-text="a.luego ? 'Recordatorio' : 'Aviso'"></span></span>
+                  </div>
+                </template>
+              </div>
+            </section>
+
+            <section class="sec" x-show="porRevisar(r).length">
+              <h3><span x-html="icono('chispa')"></span>Lo que propone Learnito</h3>
+              <div class="props">
+                <template x-for="p in porRevisar(r)" :key="p.k">
+                  <div class="prop">
+                    <input class="inp tit" x-model="p.titulo">
+                    <div><div class="lbl">Lista cuando</div><textarea class="inp" rows="2" x-model="p.listo"></textarea></div>
+                    <div class="cita"><span class="marca" x-text="p.m" style="margin-right:6px"></span><span x-text="p.cita"></span></div>
+                    <div class="prop-pie">
+                      <label class="sel"><select x-model="p.hace"><template x-for="(v, k) in equipo"><option :value="k" x-text="v.n" :selected="k === p.hace"></option></template></select></label>
+                      <span class="sel" x-text="p.cuando || 'Sin fecha'"></span>
+                      <span class="der"><button class="btn ghost" @click="p.descartada = true">Descartar</button><button class="btn prim" @click="crear(p)">Crear en Leadership</button></span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </section>
+
+            <section class="sec">
+              <h3>Tareas que salieron</h3>
+              <div class="tabla">
+                <template x-for="t in r.tareas">
+                  <div class="fila">
+                    <span style="font-weight:700" x-text="t.t"></span>
+                    <span class="quien"><span class="av chico" :style="`background:${color(t.de)}`" x-text="nombre(t.de)[0]"></span><span x-text="nombre(t.de)"></span></span>
+                    <span><span class="badge" :class="estado(t).c" x-text="estado(t).t + (t.cuando && t.estado !== 'hecha' ? ' · ' + t.cuando : '')"></span></span>
+                    <span class="cita2"><span class="marca" x-text="t.m"></span><span x-text="t.cita"></span></span>
+                    <span class="mot" x-show="t.estado === 'rechazada'">
+                      <span x-text="t.motivo"></span>
+                      <select class="mini" @change="reasignar(t, $event.target.value)"><option value="">Reasignar a…</option><template x-for="(v, k) in equipo"><option :value="k" x-text="v.n"></option></template></select>
+                    </span>
+                  </div>
+                </template>
+                <div class="fila" x-show="!r.tareas.length"><span class="vacio">Todavía no salió ninguna tarea de esta reunión.</span></div>
+              </div>
+            </section>
+          </div>
+        </template>
+        <p class="vacio" x-show="!r">Elegí otra combinación de filtros.</p>
+      </article>
+    </div>
+
+    <!-- PENDIENTES POR PERSONA -->
+    <div class="pend" x-show="vista === 'pendientes'" x-cloak>
+      <div class="persona" style="grid-column:1 / -1" x-show="preguntasAbiertas().length">
+        <div class="persona-h"><span x-html="icono('chispa')" style="color:#5b7cff"></span>Preguntas que siguen abiertas<span class="badge abierta" style="margin-left:auto" x-text="preguntasAbiertas().length"></span></div>
+        <template x-for="q in preguntasAbiertas()" :key="q.id">
+          <button class="pi" style="border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" @click="sel = q.rid; vista = 'reuniones'">
+            <b x-text="q.t"></b>
+            <span class="item-s"><span x-text="q.origen"></span><span class="quien"><span class="av chico" :style="`background:${color(q.a)}`" x-text="nombre(q.a)[0]"></span><span x-text="nombre(q.a)"></span></span>
+              <span class="badge" :class="q.estado === 'proxima' ? 'prop' : 'abierta'" x-text="q.estado === 'proxima' ? 'A la próxima reunión' : 'Sin responder'"></span></span>
+          </button>
+        </template>
+      </div>
+      <template x-for="p in pendientes">
+        <div class="persona">
+          <div class="persona-h"><span class="av" :style="`background:${color(p.de)};margin:0`" x-text="nombre(p.de)[0]"></span><span x-text="nombre(p.de)"></span><span class="badge abierta" style="margin-left:auto" x-text="p.items.length + ' abiertas'"></span></div>
+          <template x-for="i in p.items">
+            <button class="pi" style="border:0;text-align:left;font:inherit;color:inherit;cursor:pointer" @click="sel = i.rid; vista = 'reuniones'">
+              <b x-text="i.t"></b>
+              <span class="item-s"><span x-text="i.origen"></span>
+                <span class="badge" :class="estados[i.estado].c" x-text="estados[i.estado].t + (i.cuando ? ' · ' + i.cuando : '')"></span>
+                <span class="badge abierta" x-show="i.veces > 1"><span x-html="icono('repite')"></span><span x-text="'Salió en ' + i.veces + ' reuniones'"></span></span>
+              </span>
+            </button>
+          </template>
+        </div>
+      </template>
+      <p class="vacio" x-show="!pendientes.length">Nada abierto con esos filtros.</p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" x-show="msg" x-cloak x-text="msg"></div>
+</body>
+</html>

@@ -41,13 +41,24 @@ class MeetingNote(ConPersona, db.Model):
     # sales | student | team | interview | other (categorias.CATEGORIAS).
     category = db.Column(db.String(20), nullable=True, index=True)
     category_manual = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    # Lo que leyó Learnito (app/services/reuniones_learnito/, ADR-W518): resumen, decisiones, trabas, tareas (con su
+    # captura de Leadership), preguntas con su estado, avisos y dónde se avisó en el chat. Un Loom es una fila más
+    # (`drive_file_id = loom:<id>`, `kind = 'Loom'`).
+    analysis = db.Column(db.JSON, nullable=True)
+    analyzed_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     appointment = db.relationship('Appointment', foreign_keys=[appointment_id])
 
     @property
+    def loom_id(self):
+        return self.drive_file_id[5:] if (self.drive_file_id or '').startswith('loom:') else None
+
+    @property
     def doc_url(self):
+        if self.loom_id:
+            return f'https://www.loom.com/share/{self.loom_id}'
         return f'https://docs.google.com/document/d/{self.drive_file_id}/edit'
 
     @property
@@ -55,6 +66,11 @@ class MeetingNote(ConPersona, db.Model):
         from app.services.notas_meet.parseo import enlace_transcripcion
 
         return enlace_transcripcion(self.content)
+
+    @classmethod
+    def de_drive(cls):
+        """Filtro de las notas que vienen del Drive (no los Looms que se analizaron desde el chat)."""
+        return ~cls.drive_file_id.like('loom:%')
 
     def to_dict(self, con_contenido=False):
         datos = {
