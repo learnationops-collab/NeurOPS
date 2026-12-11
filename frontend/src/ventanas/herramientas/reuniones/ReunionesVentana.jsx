@@ -8,7 +8,6 @@ import useReuniones from './useReuniones';
 import { ESTADOS_FILTRO, fechaCorta, pasa } from './filtros';
 import Detalle from './Detalle';
 import Pendientes from './Pendientes';
-import Canales from './Canales';
 import './reuniones.css';
 
 const VACIO = { q: '', serie: '', persona: '', estado: '' };
@@ -54,22 +53,19 @@ export default function ReunionesVentana({ item }) {
     const vistas = [
         { value: 'salio', label: 'Lo que salió' },
         { value: 'pendientes', label: 'Pendientes', count: pendientes || undefined },
-        ...(r.lista?.admin ? [{ value: 'canales', label: 'Canales' }] : []),
     ];
 
     return (
         <div className="rl">
             <div className="rl-barra">
                 <Segmented size="sm" value={vista} options={vistas} onChange={setVista} label="Vista" />
-                {vista !== 'canales' && <>
-                    <Input value={f.q} onChange={cambiar('q')} placeholder="Buscar en reuniones" aria-label="Buscar" className="rl-buscar" />
-                    <Select size="sm" value={f.serie} onChange={cambiar('serie')} label="Reunión"
-                        options={[{ value: '', label: 'Todas las reuniones' }, ...series.map(s => ({ value: s, label: s })), { value: 'looms', label: 'Looms' }]} />
-                    <Select size="sm" value={f.persona} onChange={cambiar('persona')} label="Persona"
-                        options={[{ value: '', label: 'Todo el equipo' }, ...equipo.map(p => ({ value: p.email, label: p.nombre }))]} />
-                    {vista === 'salio' && <Select size="sm" value={f.estado} onChange={cambiar('estado')} label="Estado" options={ESTADOS_FILTRO} />}
-                    {(f.q || f.serie || f.persona || f.estado) && <button type="button" className="rl-limpiar" onClick={() => setF(VACIO)}>Limpiar</button>}
-                </>}
+                <Input value={f.q} onChange={cambiar('q')} placeholder="Buscar en reuniones" aria-label="Buscar" className="rl-buscar" />
+                <Select size="sm" value={f.serie} onChange={cambiar('serie')} label="Reunión"
+                    options={[{ value: '', label: 'Todas las reuniones' }, ...series.map(s => ({ value: s, label: s })), { value: 'looms', label: 'Looms' }]} />
+                <Select size="sm" value={f.persona} onChange={cambiar('persona')} label="Persona"
+                    options={[{ value: '', label: 'Todo el equipo' }, ...equipo.map(p => ({ value: p.email, label: p.nombre }))]} />
+                {vista === 'salio' && <Select size="sm" value={f.estado} onChange={cambiar('estado')} label="Estado" options={ESTADOS_FILTRO} />}
+                {(f.q || f.serie || f.persona || f.estado) && <button type="button" className="rl-limpiar" onClick={() => setF(VACIO)}>Limpiar</button>}
             </div>
 
             {r.error && <EmptyState title="No se pudieron cargar las reuniones">{r.error}</EmptyState>}
@@ -93,7 +89,6 @@ export default function ReunionesVentana({ item }) {
                     cargando={reuniones == null} abrir={(id) => { setF(VACIO); r.setSel(id); setVista('salio'); }} />
             )}
 
-            {vista === 'canales' && <Canales />}
             <Toaster />
             <Tooltip />
         </div>

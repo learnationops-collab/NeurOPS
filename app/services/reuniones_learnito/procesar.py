@@ -160,7 +160,9 @@ def avisar(nota, responde_a=None):
     a = nota.analysis or {}
     if not a.get('grupal') or (a.get('aviso') or {}).get('mensaje'):
         return None
-    mensaje = chat.publicar_tarjeta(nota, a.get('canal'), mencionados(a), responde_a=responde_a)
+    # Una reunión de Meet la ven solo quienes estuvieron; un Loom, todo el canal donde se pegó.
+    audiencia = None if nota.loom_id else a.get('presentes')
+    mensaje = chat.publicar_tarjeta(nota, a.get('canal'), mencionados(a), responde_a=responde_a, audiencia=audiencia)
     if mensaje:
         a['aviso'] = {'mensaje': mensaje, 'at': datetime.utcnow().isoformat()}
         guardar(nota, a)
@@ -175,7 +177,7 @@ def analizar(nota, texto=None, presentes=None, extra=None):
     tareas_ant, preguntas_ant = _anteriores(nota)
     grupal = es_grupal(nota, presentes)
     base = {'v': 1, 'at': datetime.utcnow().isoformat(), 'titulo': nota.title, 'grupal': grupal, 'presentes': presentes,
-            'canal': (extra or {}).get('canal') or config.canal_de(nota.series), 'aviso': None, **(extra or {})}
+            'canal': (extra or {}).get('canal') or config.CANAL_REUNIONES, 'aviso': None, **(extra or {})}
     try:
         crudo = lectura.leer(texto if texto is not None else nota.content, nota.title, nota.meeting_at, gente, presentes,
                              {'tareas': tareas_ant, 'preguntas': preguntas_ant} if tareas_ant or preguntas_ant else None,

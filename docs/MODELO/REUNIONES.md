@@ -1,7 +1,7 @@
 # Reuniones con Learnito
 
-> Learnito lee cada reunión del equipo (las notas de Gemini en Drive) y cada Loom que alguien pega en el chat, saca las tareas, preguntas y avisos, crea las tareas en Leadership y, si es grupal, lo manda al chat del equipo en una tarjeta, etiquetando a cada uno. La herramienta **Reuniones** de Work sirve para auditar lo que salió de cada una.
-> *Estado:* desde el 11/12/2026 (ADR-W518; Academia ADR-366; Leadership ADR-053). Mockup: `docs/mockups/analisis-reuniones/` (herramienta y chat) y `card.html` (tarjeta).
+> Learnito lee cada reunión del equipo (las notas de Gemini en Drive) y cada Loom que alguien pega en el chat, saca las tareas, preguntas y avisos, crea las tareas en Leadership y, si es grupal, lo manda al canal **Reuniones** del chat en una tarjeta que ven solo quienes estuvieron, etiquetando a cada uno. La herramienta **Reuniones** de Work sirve para auditar lo que salió de cada una.
+> *Estado:* desde el 11/12/2026 (ADR-W518; Academia ADR-366; Leadership ADR-053). Canal Reuniones: ADR-W531 (Academia ADR-376). Mockup: `docs/mockups/analisis-reuniones/` (herramienta y chat) y `card.html` (tarjeta).
 
 ## 1. Piezas
 
@@ -9,7 +9,7 @@
 |---|---|
 | Lo que salió de cada reunión: `analysis` (JSON) y `analyzed_at` en `meeting_notes`, sin tabla nueva | `app/models/meeting_note.py`, migración `b5d1e7a3c9f2` |
 | Un Loom es una fila de `meeting_notes` con `drive_file_id = 'loom:<id>'`, `category = 'loom'`. `MeetingNote.de_drive()` lo deja afuera de todo lo de Drive (reclasificar, series, sin agenda, API de notas para la Academia) | `meeting_note.py` (`loom_id`, `doc_url`, `de_drive`) |
-| Config (Integration `reuniones_learnito`): desde cuándo se lee (`desde`, se fija la primera vuelta: las notas viejas nunca se leen) y el canal de cada serie | `app/services/reuniones_learnito/config.py` |
+| Config (Integration `reuniones_learnito`): desde cuándo se lee (`desde`, se fija la primera vuelta: las notas viejas nunca se leen) y los canales (`CANAL_REUNIONES`) | `app/services/reuniones_learnito/config.py` |
 | La lectura con IA (Sonnet, salida forzada `lo_que_salio`) | `reuniones_learnito/lectura.py` |
 | Orquestación: qué notas, normalizar, cerrar lo resuelto, crear tareas, avisar | `reuniones_learnito/procesar.py` |
 | Leadership rápido con un pase por persona: `crear`, `seguimiento`, `completar`, `inbox/{id}/aceptar`, `inbox/{id}/descartar` | `reuniones_learnito/leadership.py` |
@@ -19,7 +19,7 @@
 | Loom: id, oEmbed (solo públicos), transcripción por GraphQL | `reuniones_learnito/loom.py` |
 | Recordatorios diarios (12:00 UTC) | `reuniones_learnito/recordatorios.py`, `reminder_scheduler.py` (`recordatorios_reuniones`) |
 | Publicar en el chat (Academia `POST /api/v1/chat/aviso`) | `reuniones_learnito/chat.py` |
-| API de Work (sesión): lista, detalle, acción, reintentar, canales | `app/api/reuniones_learnito.py` (`/api/reuniones-learnito…`) |
+| API de Work (sesión): lista, detalle, acción, reintentar | `app/api/reuniones_learnito.py` (`/api/reuniones-learnito…`) |
 | API para la Academia (`ACADEMY_INBOUND_API_TOKEN`) | `app/api/external/reuniones_chat.py` |
 | La herramienta | `frontend/src/ventanas/herramientas/reuniones/` (key `reuniones`); `/?reuniones=<id>` la abre en esa reunión (`useAbrirDesdeLink`) |
 
@@ -42,13 +42,13 @@
 5. **Aceptar** (ADR-W519): quien recibió el pedido y todavía no lo tomó lo acepta desde la tarjeta o la herramienta. En Leadership sale definido si el borrador está completo; si no, queda por definir en su Inbox. Quien lo pidió recibe el aviso en Leadership.
 6. **No es mía:** descarta la captura en Leadership y abre una pregunta `dueno` para quien la pidió (o para otro presente).
 7. **Recordatorios:** una vez por día, una sola respuesta por tarjeta: tareas vencidas (una vez por fecha), preguntas abiertas a los 3 días; a los 7 pasan solas a «a la próxima».
-8. **Canal:** cada serie elige el suyo una vez (Reuniones › Canales, admin); sin elegir, Equipo. El Loom se responde en el canal donde se pegó.
+8. **Canal** (ADR-W531): toda reunión de Meet va al canal **Reuniones** con `audiencia` = los presentes, y en la Academia solo ellos la ven; los recordatorios responden a la tarjeta y heredan lo mismo. El Loom se responde en el canal donde se pegó y lo ve todo ese canal. Antes cada serie elegía su canal (Reuniones › Canales); eso se quitó.
 9. **Identidad:** entre los tres sistemas, el correo; la Academia manda también los alias de la persona. `@thelearnation.com` y `@neurocogniciones.com` con la misma parte local son la misma persona. Un invitado que es usuario activo de Work y no está en Leadership se consulta a su nombre y Leadership le abre la cuenta (Leadership ADR-055); a los de afuera nunca.
 10. **Modelo:** Sonnet 5.5 no acepta forzar la herramienta: va `tool_choice: auto` y el prompt la pide. Tope de salida 16000 (el thinking gasta del mismo). Cuesta de 0,03 a 0,09 USD por reunión.
 
 ## 5. Contrato con la Academia
 
-- `POST {academia}/api/v1/chat/aviso` con `{canal, titulo, pie: 'Learnito', menciones (≤10), learnito: {nota, origen, titulo}, responde_a}` → la Academia guarda un mensaje de sistema y dibuja `LearnitoCard`.
+- `POST {academia}/api/v1/chat/aviso` con `{canal, titulo, pie: 'Learnito', menciones (≤10), learnito: {nota, origen, titulo}, responde_a, audiencia (correos, ≤40)}` → la Academia guarda un mensaje de sistema y dibuja `LearnitoCard`.
 - `GET /api/external/academy/reuniones/<id>/tarjeta?email=&alias=` → `{nota, origen, titulo, fecha, duracion_min, autor, gente, links {grabacion, notas, work}, resumen, decisiones, avance, cerrada, personas: [{email, nombre, yo, tareas, preguntas, avisos}]}`. Las `acciones` de cada tarea (`aceptar`, `hecha`, `no_es_mia`) vienen solo para quien mira.
 - `POST /api/external/academy/reuniones/<id>/accion` con `{email, alias, accion, tarea | pregunta, valor | texto}` → la tarjeta nueva.
 - `POST /api/external/academy/chat/loom` con `{url, autor, canal, mensaje}` → 202.

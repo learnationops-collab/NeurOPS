@@ -2,7 +2,8 @@
 
 `POST /api/v1/chat/aviso` de la Academia con `learnito` = {nota, origen, titulo} (ADR de la Academia, par del
 ADR-W518): la Academia guarda solo eso y pide el estado a Work cada vez que la dibuja (tarjeta.py). `menciones`
-avisa a cada etiquetado; `responde_a` la deja como respuesta al mensaje del Loom.
+avisa a cada etiquetado; `responde_a` la deja como respuesta al mensaje del Loom. `audiencia` (correos, ADR-W531): en
+el canal Reuniones la tarjeta la ven solo ellos, y las respuestas (los recordatorios) heredan lo mismo.
 """
 import logging
 import os
@@ -32,7 +33,7 @@ def _destino(canal, responde_a):
     return config.CANAL_POR_DEFECTO, None
 
 
-def publicar_tarjeta(nota, canal, menciones, responde_a=None):
+def publicar_tarjeta(nota, canal, menciones, responde_a=None, audiencia=None):
     """El id del mensaje de la tarjeta, o None si no se pudo (queda en el log)."""
     if not disponible():
         return None
@@ -48,6 +49,8 @@ def publicar_tarjeta(nota, canal, menciones, responde_a=None):
     }
     if responde_a:
         cuerpo['responde_a'] = int(responde_a)
+    if audiencia:
+        cuerpo['audiencia'] = list(dict.fromkeys(audiencia))[:40]
     try:
         return _post(cuerpo)
     except Exception as e:  # noqa: BLE001  (el análisis queda; la tarjeta se reintenta en la próxima vuelta)

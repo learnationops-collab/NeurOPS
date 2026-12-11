@@ -80,12 +80,6 @@
 .rl-pi:focus-visible{outline:2px solid var(--ln-brand);outline-offset:-2px}
 .rl-pi b{font-size:12.5px;font-weight:600;line-height:1.4;color:var(--ln-text-in)}
 
-/* Canales: en qué canal del chat avisa cada serie */
-.rl-canales{flex:1;min-height:0;overflow:auto}
-.rl-fila--canal{grid-template-columns:minmax(0,1fr) 220px}
-.rl-fila--canal .rl-cita{grid-column:1;grid-row:2;font-style:normal}
-.rl-fila--canal > :last-child{grid-column:2;grid-row:1/3}
-
 @media (max-width:900px){
   .rl-cuerpo{grid-template-columns:1fr}
   .rl-lista{max-height:220px;border-right:0;border-bottom:1px solid var(--ln-border-subtle)}

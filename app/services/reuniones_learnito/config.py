@@ -1,9 +1,9 @@
 """La configuración de Reuniones con Learnito, en la integración `reuniones_learnito` (sin tabla propia).
 
-payload_config = {desde: ISO, canales: {serie: canal}}
+payload_config = {desde: ISO}
 - `desde`: solo se analizan las notas de reuniones desde esa fecha. Se fija sola la primera vez que corre, así
   las cientos de notas viejas no llegan de golpe al chat.
-- `canales`: a qué canal del chat va el aviso de cada serie; sin elegir, a Equipo.
+Las reuniones de Meet van al canal Reuniones, donde cada uno ve solo las suyas (ADR-W531); el Loom, donde se pegó.
 Interruptor: REUNIONES_LEARNITO_APAGADO=1 deja de analizar y de avisar.
 """
 import os
@@ -13,8 +13,7 @@ from app import db
 from app.models import Integration
 
 CLAVE = 'reuniones_learnito'
-# Los canales del equipo de la Academia a los que puede ir el aviso (ChatNoticeApiController::CHANNELS).
-CANALES = {'equipo': 'Equipo', 'fulfillment': 'Fulfillment', 'desarrollo': 'Desarrollo', 'ventas': 'Ventas'}
+CANAL_REUNIONES = 'reuniones'
 CANAL_POR_DEFECTO = 'equipo'
 
 
@@ -50,18 +49,3 @@ def desde():
     _guardar({'desde': ahora.isoformat()})
     return ahora
 
-
-def canales():
-    return dict(datos().get('canales') or {})
-
-
-def canal_de(serie):
-    return canales().get(serie or '') or CANAL_POR_DEFECTO
-
-
-def elegir_canal(serie, canal):
-    if canal not in CANALES:
-        raise ValueError('Ese canal no existe.')
-    actuales = canales()
-    actuales[serie] = canal
-    _guardar({'canales': actuales})

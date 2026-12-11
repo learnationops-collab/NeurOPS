@@ -1095,3 +1095,7 @@
 
 ### 11/12/2026 · WhatsApp: no insistir a quien Meta no le entrega (ADR-W530)
 - Broadcasts y talleres dejan afuera, siempre, los números que Meta rechazó por no recibir (para siempre), por exceso de marketing o por estar en un experimento (30 días). Aparecen como «WhatsApp no les entrega» en ¿A quién dejamos afuera?
+
+### 11/12/2026 · Canal Reuniones en el chat (ADR-W531)
+- Las tarjetas de Learnito de cada reunión de Meet van al canal nuevo **Reuniones** (Academia ADR-376) y cada uno ve solo las reuniones donde estuvo; los recordatorios responden a la tarjeta y los ven los mismos. Los Looms siguen respondiendo donde se pegaron.
+- Se quitó la vista Canales de la herramienta Reuniones (ya no hay canal por serie). Arregla el build de main, que había quedado importando `Canales.jsx` borrado.

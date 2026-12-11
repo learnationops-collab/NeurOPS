@@ -5,20 +5,18 @@ de cada Loom (ADR-W518). Cada uno ve las reuniones donde estuvo o tiene algo; ad
 - GET  /api/reuniones-learnito/<id>            detalle con el estado de Leadership
 - POST /api/reuniones-learnito/<id>/accion     lo de la tarjeta + crear/descartar propuesta
 - POST /api/reuniones-learnito/<id>/reintentar si Learnito no pudo leerla (admin)
-- GET/PUT /api/reuniones-learnito/canales      a qué canal avisa cada serie (PUT: admin)
 """
 import logging
 from datetime import datetime, timedelta
 
 from flask import jsonify, request
 from flask_login import current_user, login_required
-from sqlalchemy import func
 
 from app import db
 from app.api import bp
 from app.models import MeetingNote
 from app.models.user import ROLE_ADMIN, ROLE_OPERATOR
-from app.services.reuniones_learnito import acciones, config, equipo, tarjeta
+from app.services.reuniones_learnito import acciones, equipo, tarjeta
 
 logger = logging.getLogger(__name__)
 
@@ -140,30 +138,3 @@ def reuniones_reintentar(nota_id):
     db.session.commit()
     return jsonify({'ok': True, 'mensaje': 'Learnito la vuelve a leer en la próxima vuelta (15 min).'}), 200
 
-
-@bp.route('/reuniones-learnito/canales', methods=['GET'])
-@login_required
-def reuniones_canales():
-    filas = (db.session.query(MeetingNote.series, func.count(), func.max(MeetingNote.meeting_at))
-             .filter(MeetingNote.de_drive(), MeetingNote.category == 'team', MeetingNote.series.isnot(None),
-                     MeetingNote.meeting_at >= datetime.utcnow() - timedelta(days=DIAS))
-             .group_by(MeetingNote.series).order_by(func.count().desc()).all())
-    elegidos = config.canales()
-    return jsonify({
-        'opciones': [{'valor': k, 'texto': v} for k, v in config.CANALES.items()], 'por_defecto': config.CANAL_POR_DEFECTO,
-        'series': [{'serie': s, 'notas': n, 'ultima': u.isoformat() + 'Z' if u else None,
-                    'canal': elegidos.get(s) or config.CANAL_POR_DEFECTO} for s, n, u in filas],
-    }), 200
-
-
-@bp.route('/reuniones-learnito/canales', methods=['PUT'])
-@login_required
-def reuniones_canal_elegir():
-    if not _admin():
-        return jsonify({'error': 'permiso', 'mensaje': 'Solo admin u operador.'}), 403
-    datos = request.get_json(silent=True) or {}
-    try:
-        config.elegir_canal((datos.get('serie') or '').strip(), datos.get('canal'))
-    except ValueError as e:
-        return jsonify({'error': 'canal', 'mensaje': str(e)}), 422
-    return jsonify({'ok': True}), 200
