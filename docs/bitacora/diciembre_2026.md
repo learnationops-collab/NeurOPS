@@ -1043,3 +1043,7 @@
 - Las reuniones de a dos del equipo también mandan sus tareas a Leadership y al chat.
 - Mario cuenta como presente con cualquiera de sus dos correos.
 - Quien está en Work y todavía no entró a Leadership recibe su cuenta cuando Learnito le asigna algo (Leadership ADR-055).
+
+### 11/12/2026 · Por qué no califican: MEMORY y todas las palabras
+- La pestaña de Estados Unidos (MEMORY, campaña «… | US») aparece siempre, con bandera.
+- Desplegable «Otra palabra» con todas las palabras que tuvieron descalificados, y su cantidad al lado.

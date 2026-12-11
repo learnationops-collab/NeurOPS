@@ -354,3 +354,7 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
     .dc-shell .sa-ic, .dc-shell .sa-hd-nombre { transition: none; }
     .dc-shell .sa-flecha, .dc-shell .sa-grip { transition: none; }
 }
+
+/* Por qué no califican: pestañas + el desplegable con todas las palabras (11/12/2026). */
+.dc-shell #p-porque .sa-pq-cortes { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.dc-shell #p-porque .sa-pq-sel-activo { border-color: var(--brand-secondary); background: color-mix(in srgb, var(--brand-secondary) 14%, transparent); }

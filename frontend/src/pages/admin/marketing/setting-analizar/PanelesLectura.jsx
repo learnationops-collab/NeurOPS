@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Hand, Zap } from 'lucide-react';
+import { Select } from '../../../../components/standard';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
 import { BANDERA, dia, num, pct } from './cuentas';
@@ -33,12 +34,25 @@ export const PorQue = ({ d, ver }) => {
     const setter = c ? c.desc_setter : d.setting.desc_setter;
     const clave = c?.clave;
     const top = resp[0];
+    // Las pestañas: las de más descalificados y, siempre, la de Estados Unidos (campañas «… | US», como MEMORY).
+    const esUS = (x) => x.clave === 'MEMORY' || (x.funnels || []).some((f) => f.variante === 'US');
+    const conDesc = d.claves.filter((x) => x.descalificados > 0).sort((a, b) => b.descalificados - a.descalificados);
     const principales = d.claves.filter((x) => x.descalificados >= 20).slice(0, 4);
+    const pestanas = [...principales, ...conDesc.filter((x) => esUS(x) && !principales.includes(x)).slice(0, 1)];
+    const rotulo = (x) => (esUS(x) ? `${BANDERA.US} ${x.nombre}` : x.nombre);
+    const enPestana = corte === 'todas' || pestanas.some((x) => x.clave === corte);
     return (
         <Panel id="p-porque" className="tc-c7" cab={
             <PanelCab titulo="Por qué no califican" ayuda="Lo primero que respondieron después de la palabra los descalificados del período. Tocá una barra para ver esas personas y lo que escribieron.">
-                <Tabs valor={corte} onChange={setCorte} aria="Palabra clave"
-                    ops={[['todas', <>Todas<span className="tc-cuenta">{d.setting.descalificados}</span></>], ...principales.map((x) => [x.clave, x.nombre])]} />
+                <span className="sa-pq-cortes">
+                    <Tabs valor={corte} onChange={setCorte} aria="Palabra clave"
+                        ops={[['todas', <>Todas<span className="tc-cuenta">{d.setting.descalificados}</span></>], ...pestanas.map((x) => [x.clave, rotulo(x)])]} />
+                    <Select size="sm" label="Todas las palabras clave" placeholder="Otra palabra"
+                        className={enPestana ? undefined : 'sa-pq-sel-activo'}
+                        value={enPestana ? '' : corte}
+                        options={[{ value: '', label: 'Otra palabra' }, ...conDesc.map((x) => ({ value: x.clave, label: rotulo(x), meta: num(x.descalificados) }))]}
+                        onChange={(k) => setCorte(k || 'todas')} />
+                </span>
             </PanelCab>
         }>
             {!total ? <Vacio texto="Sin descalificados en el período." /> : (
