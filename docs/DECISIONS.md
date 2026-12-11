@@ -4434,3 +4434,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** `app/api/puente_academia.py` › `mandar_foto`; `PUT /api/auth/me/foto`, `GET /api/chat/entrada`, `GET /api/academy/entrar`. En la Academia, su ADR-370 (`POST /api/v1/puente/foto`).
 - **Contexto:** Mario aparecía en la lista de conectados del Ágora con otra foto: el chat es de la Academia y usa la foto de allá, no la de su cuenta de Work.
 - **Decisión:** la foto de la cuenta (`servicio.foto_de`) se manda a la Academia al cambiarla, al abrir el Ágora y al entrar a Academy por el puente, en segundo plano (si falla, no frena nada). Sin foto en Work no se manda.
+
+## ADR-W525 · Setting › Change: comparar varios uno debajo del otro y leer cada día con el mouse
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** Marketing › Setting › Change (`setting-cambio/Comparar.jsx`, `Lupa.jsx`, `CambioSetting.jsx`, `cambio.css`). Sigue a ADR-W520.
+- **Contexto:** Mario quería comparar varias palabras, campañas o creativos a la vez, uno debajo del otro, y al pasar el mouse ver qué día sube, qué día baja y la tendencia.
+- **Decisión:**
+  - **Lupa** en el gráfico grande (Barras y Curva): una línea guía en el día bajo el mouse y su detalle: la cifra, la cuenta del día en las tasas (cualificados / entrantes), contra el día anterior, contra la referencia del mismo día, mejor o peor día del período y la tendencia (pendiente de los últimos cinco días: más de 4% por día, o de 1 punto en un %, es subiendo o bajando).
+  - **Comparar**, entre el gráfico y el aporte: por funnel, campaña, conjunto, creativo o palabra (las cuatro de más volumen al entrar, hasta ocho), cada uno con su curva y su referencia punteada, en la misma escala o en la propia. El mouse mueve el mismo día en todas y cada una dice su cifra de ese día y si venía subiendo o bajando. Respeta los filtros de arriba. Se recuerdan la dimensión y la escala.

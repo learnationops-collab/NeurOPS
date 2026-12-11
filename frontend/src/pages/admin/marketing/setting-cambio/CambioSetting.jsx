@@ -11,6 +11,8 @@ import {
 } from '../../../comercial/components/variabilidad/estadisticos';
 import '../../../comercial/components/variabilidad/variabilidad.css';
 import { DIM, DIMS, aportes, cambio, pasa, reparto, serieDe, sumar, totalDe } from './cuentas';
+import Lupa, { DetalleDia } from './Lupa';
+import Comparar from './Comparar';
 import './cambio.css';
 
 const pedirCambio = (desde, hasta, config = {}) =>
@@ -48,7 +50,7 @@ const NOMBRE_SUMA = {
 };
 const GLIFO = { pico: '▲', caida: '▼', cero: '○' };
 const CLAVE = 'neurops.mk-cambio';
-const INICIAL = { cifra: 'pct_cualif', vista: 'barras', capas: ['comparar'], referencia: 'previo', abrir: 'campana', orden: 'aporte' };
+const INICIAL = { cifra: 'pct_cualif', vista: 'barras', capas: ['comparar'], referencia: 'previo', abrir: 'campana', orden: 'aporte', comparar: 'palabra', escala: 'misma' };
 const MAX_FILAS = 8;
 
 const leer = () => {
@@ -97,6 +99,19 @@ const ChipCambio = ({ c }) => {
     return (
         <span className="delta delta--g" style={{ '--c': `var(--${c.bueno ? 'success' : 'error'})` }}>
             {c.sube ? '▲' : '▼'} {Math.abs(c.valor)}{c.modo === 'pts' ? ' pts' : '%'}
+        </span>
+    );
+};
+
+/** «▲ 5.2 pts vs el día anterior», en verde si mejoró. */
+const deltaDia = (m, v, otro, contra) => {
+    const c = cambio(m, v, otro);
+    if (!c) return <span className="mkc-globo-linea mut40">vs {contra}</span>;
+    if (c.valor === 0) return <span className="mkc-globo-linea mut40">= igual que {contra}</span>;
+    return (
+        <span className="mkc-globo-linea">
+            <b style={{ color: `var(--${c.bueno ? 'success' : 'error'})` }}>{c.sube ? '▲' : '▼'} {Math.abs(c.valor)}{c.modo === 'pts' ? ' pts' : '%'}</b>
+            <span className="mut40"> vs {contra}</span>
         </span>
     );
 };
@@ -237,7 +252,7 @@ const CambioSetting = ({ rango, version, recargar }) => {
         const antes = antesS ? totalDe(m, antesS, idx, pasados) : null;
         const cuenta = m.de ? [ahoraS[idx[m.de[0]]], ahoraS[idx[m.de[1]]]]
             .map(s => s.slice(0, pasados).reduce((a, b) => a + b, 0)) : null;
-        return { pasados, serie, vals, refVals, ahora, antes, cuenta, c: cambio(m, ahora, antes) };
+        return { pasados, serie, vals, refVals, ahora, antes, cuenta, ahoraS, c: cambio(m, ahora, antes) };
     }, [listo, m, datos, filtradas, refKey, n, cuantas, idx]);
 
     // Las opciones de cada filtro: lo que dejan los OTROS filtros, de más a menos volumen, con su cifra al lado.
@@ -289,8 +304,16 @@ const CambioSetting = ({ rango, version, recargar }) => {
         const unico = vals.filter(v => v === max).length === 1;
         grafico = (
             <>
-                <Lienzo key={`${m.key}-${el.vista}`} Vista={Vista} serie={serie} activa={activa} dias={datos.dias}
-                    max={max} tope={tope || max} unico={unico} ex={ex} />
+                <Lupa n={n} modo={el.vista} render={(i) => (
+                    <DetalleDia i={i} m={m} dias={datos.dias} vals={vals} refVals={ref} refNombre={refNombre} pasados={pasados}
+                        valor={valor} delta={deltaDia} cuenta={m.de ? m.de.slice(0, 2).map((k) => {
+                            const x = calc.ahoraS[idx[k]][i];
+                            return `${k === 'gasto' || k === 'cash' ? fmt.money(x) : fmt.num(Math.round(x))} ${NOMBRE_SUMA[k]}`;
+                        }).join(' / ') : null} />
+                )}>
+                    <Lienzo key={`${m.key}-${el.vista}`} Vista={Vista} serie={serie} activa={activa} dias={datos.dias}
+                        max={max} tope={tope || max} unico={unico} ex={ex} />
+                </Lupa>
                 <div className="serie-ley t-cap mut40">
                     {ref && el.vista !== 'mapa' && <span><i className="ley-ref" />{refNombre}</span>}
                     {ex.banda && el.vista !== 'mapa' && <span><i className="ley-banda" />Banda normal</span>}
@@ -378,6 +401,10 @@ const CambioSetting = ({ rango, version, recargar }) => {
                         </PanelCab>
                         {grafico}
                     </section>
+
+                    <Comparar m={m} unidades={filtradas} idx={idx} n={n} cuantas={cuantas} pasados={calc.pasados} dias={datos.dias}
+                        refKey={refKey} refNombre={refNombre} conRef={capas.has('comparar')} dim={el.comparar} escala={el.escala}
+                        poner={poner} valor={valor} ChipCambio={ChipCambio} NOMBRE_SUMA={NOMBRE_SUMA} />
 
                     <section className="panel caja mkc-movio">
                         <PanelCab titulo={`Aporte al cambio de ${m.label.toLowerCase()}`}

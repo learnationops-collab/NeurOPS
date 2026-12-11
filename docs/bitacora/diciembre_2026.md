@@ -1063,3 +1063,7 @@
 
 ### 11/12/2026 · Tu foto de Work, también en el Ágora (ADR-W524)
 - La foto de tu cuenta pasa sola a la Academia: al cambiarla, al abrir el Ágora y al entrar a Academy. El chat y la lista de conectados muestran la misma.
+
+### 11/12/2026 · Setting › Change: comparar varios y el detalle de cada día (ADR-W525)
+- «Comparar»: varias palabras, campañas, conjuntos, creativos o funnels, uno debajo del otro, con el mismo día bajo el mouse en todos.
+- Al pasar el mouse por el gráfico grande: la cifra del día, contra el día anterior y la referencia, mejor o peor día, y si viene subiendo o bajando.

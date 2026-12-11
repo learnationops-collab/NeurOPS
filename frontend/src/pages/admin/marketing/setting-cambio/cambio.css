@@ -68,3 +68,61 @@
   .dc-shell .mkc-fila{animation:none}
   .dc-shell .mkc-tramo{transition:none}
 }
+
+/* --- La lupa del gráfico grande (Mario, 11/12/2026): el día bajo el mouse, su detalle y su tendencia --- */
+.dc-shell .mkc-lupa{position:relative}
+.dc-shell .mkc-guia{position:absolute;width:1px;margin-left:-.5px;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--text-on-surface) 55%,transparent) 12%,color-mix(in srgb,var(--text-on-surface) 55%,transparent) 88%,transparent)}
+.dc-shell .mkc-globo{position:absolute;z-index:30;display:grid;gap:4px;min-width:190px;max-width:260px;padding:10px 12px;margin-left:14px;
+  border-radius:12px;pointer-events:none;background:var(--bg-flotante);color:var(--text-on-surface);
+  border:1px solid var(--border-main);border-top-color:var(--sheen);box-shadow:var(--shadow-main),0 0 0 1px rgba(0,0,0,.2);
+  animation:mkcGlobo .14s ease-out}
+.dc-shell .mkc-globo--izq{margin-left:0;transform:translateX(calc(-100% - 14px))}
+.dc-shell .mkc-globo-dia{font-size:11px;font-weight:600;color:var(--text-muted)}
+.dc-shell .mkc-globo-v{display:flex;align-items:baseline;gap:8px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dc-shell .mkc-globo-tag{font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;letter-spacing:0}
+.dc-shell .mkc-globo-tag--bien{color:var(--success);background:color-mix(in srgb,var(--success) 14%,transparent)}
+.dc-shell .mkc-globo-tag--mal{color:var(--error);background:color-mix(in srgb,var(--error) 14%,transparent)}
+.dc-shell .mkc-globo-linea{font-size:12px}
+.dc-shell .mkc-globo-linea b{font-weight:700}
+.dc-shell .mkc-tend{font-size:12px;font-weight:700;color:var(--text-muted)}
+.dc-shell .mkc-tend[data-bueno="true"]{color:var(--success)}
+.dc-shell .mkc-tend[data-bueno="false"]{color:var(--error)}
+@keyframes mkcGlobo{from{opacity:0}to{opacity:1}}
+
+/* --- Comparar: uno debajo del otro, con el mismo día bajo el mouse en todos --- */
+.dc-shell .mkc-cmp{display:grid;gap:4px;margin-top:var(--s3)}
+.dc-shell .mkc-cmp-fila{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);align-items:center;gap:var(--s4);
+  animation:mkcFila .45s var(--crecer) backwards;animation-delay:calc(var(--i) * 50ms)}
+.dc-shell .mkc-cmp-lado{display:grid;gap:2px;min-width:0}
+.dc-shell .mkc-cmp-nom{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .mkc-cmp-nom i{flex:none;width:8px;height:8px;border-radius:3px}
+.dc-shell .mkc-cmp-cifra{display:flex;align-items:center;gap:8px;min-height:28px}
+.dc-shell .mkc-cmp-cifra b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--c)}
+.dc-shell .mkc-cmp-cifra .delta{font-size:11px}
+.dc-shell .mkc-cmp-lado small{font-size:11px;text-transform:none}
+.dc-shell .mkc-cmp-lienzo{position:relative;height:84px;cursor:crosshair;border-radius:10px;
+  background:color-mix(in srgb,var(--text-on-surface) 2.5%,transparent)}
+.dc-shell .mkc-cmp-lienzo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dc-shell .mkc-cmp-linea{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.dc-shell .mkc-cmp-ref{fill:none;stroke:var(--text-muted);stroke-width:1.2;stroke-dasharray:4 4;opacity:.7;vector-effect:non-scaling-stroke}
+.dc-shell .mkc-cmp-area{animation:mkcAparece .6s ease-out}
+.dc-shell .mkc-cmp-guia{position:absolute;top:-2px;bottom:-2px;width:1px;margin-left:-.5px;pointer-events:none;
+  background:color-mix(in srgb,var(--text-on-surface) 45%,transparent)}
+.dc-shell .mkc-cmp-punto{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 3px var(--bg-flotante)}
+.dc-shell .mkc-cmp-eje{animation:none}
+.dc-shell .mkc-cmp-dias{position:relative;height:16px}
+.dc-shell .mkc-cmp-dias span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--text-muted-40)}
+.dc-shell .mkc-cmp-dias .mkc-cmp-hoy{color:var(--text-on-surface);font-weight:700;background:var(--bg-flotante);padding:0 4px;border-radius:4px;z-index:1}
+.dc-shell .mkc-cmp-ley{display:inline-flex;align-items:center;gap:6px;margin-top:4px}
+.dc-shell .mkc-cmp-ley i{width:16px;border-top:1.5px dashed var(--text-muted)}
+.dc-shell .mkc-cmp-sel{max-width:260px}
+@keyframes mkcAparece{from{opacity:0}to{opacity:1}}
+@media (max-width:760px){
+  .dc-shell .mkc-cmp-fila{grid-template-columns:minmax(0,1fr);gap:6px}
+  .dc-shell .mkc-cmp-eje>span:first-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .mkc-cmp-fila,.dc-shell .mkc-cmp-area,.dc-shell .mkc-globo{animation:none}
+}
