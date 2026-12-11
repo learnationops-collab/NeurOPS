@@ -981,3 +981,7 @@
 
 ### 10/12/2026 · Tiles de Setting más limpios (ADR-W508)
 - Conversaciones: cualificados y % cualificados. Costo por cualificado: por agenda y por venta. Cash collected: ROAS, ROI (en veces) y Ticket. Una fila cada uno y sin «Validado».
+
+### 10/12/2026 · Las ventas etiquetan a quien la hizo y a la dirección comercial (ADR-W509)
+- Cada venta en Ágora le llega como notificación al closer, al setter y al triage, tengan o no Discord.
+- También a la dirección comercial (Mario, Marlon, Santiago y Kerwin).

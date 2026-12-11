@@ -107,11 +107,15 @@ def armar(pago, convirtio_sena=False):
         'segmento': segmento(ap),
     }
     menciones = [u.discord_id for u in (closer, setter, triage) if u and u.discord_id]
+    # En Ágora se etiqueta por cuenta (llegue o no por Discord): closer, setter, triage y la dirección comercial,
+    # que sigue todas las ventas (Mario, 10/12/2026, ADR-W509).
+    direccion = User.query.filter(User.role == 'director_comercial', User.is_active.is_(True)).all()
+    correos = [u.email for u in (closer, setter, triage, *direccion) if u is not None and u.email]
     return Aviso(emoji=emoji, titulo=titulo, nombre=contacto.get('nombre_cliente') or 'Cliente',
                  evento=f"{titulo} · {plata(pago.monto)}" + (f" por {pago.metodo_pago}" if pago.metodo_pago else ''),
                  # «Completada» parecía «pago completo»: el estado solo va si es otro (Pendiente, Cancelada).
                  estado=pago.estado if pago.estado in ESTADOS else '', tono=tono, chips=chips, cajas=cajas, tiles=tiles,
-                 pie=f'Venta · pago #{pago.id}', menciones=menciones, plantilla='venta', extra=extra)
+                 pie=f'Venta · pago #{pago.id}', menciones=menciones, correos=correos, plantilla='venta', extra=extra)
 
 
 def canales(pago):

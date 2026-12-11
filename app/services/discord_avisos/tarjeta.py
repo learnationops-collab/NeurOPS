@@ -36,6 +36,7 @@ class Aviso:
     tiles: list = field(default_factory=list)   # [{'icono', 'titulo', 'sub'}]
     pie: str = ''
     menciones: list = field(default_factory=list)  # IDs de Discord
+    correos: list = field(default_factory=list)  # a quién etiqueta en Ágora (sus cuentas), tenga o no Discord (ADR-W509)
     texto_extra: str = ''  # va debajo, en el texto (una nota larga que no entra en la imagen)
     encabezado: str = ''  # si está, es todo el texto con las etiquetas detrás (la venta en #📋-reportes)
     plantilla: str = 'aviso'  # 'venta' dibuja templates/reports/venta.html con `extra`
@@ -71,6 +72,7 @@ class Aviso:
             # La venta entera (sello, avance, plan de cuotas, closer, setter, fuente, segmento): la dibuja
             # x-chat.venta-card en la Academia (ADR-W505). Sin ella, el chat cae en la tarjeta genérica.
             **({'venta': self.extra} if self.plantilla == 'venta' and self.extra else {}),
+            **({'menciones': list(dict.fromkeys(c for c in self.correos if c))} if self.correos else {}),
         }
 
     def embed(self):

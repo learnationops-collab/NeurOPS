@@ -4287,3 +4287,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** a Mario los tiles de W507 le quedaron cargados: En Work y Sin flujo no le sirven, los sellos «Validado» se ven feos y las fichas ocupaban dos filas.
 - **Decisión:** Conversaciones lleva solo Cualificados y % cualificados; Costo por cualificado, por agenda y por venta; Cash collected, ROAS, ROI y Ticket. Una fila de fichas por tile y sin sellos. El ROI va en veces como el ROAS (1.9x: lo que queda después de comisiones y gasto, sobre el gasto) y los rótulos van cortos («ROI», «Ticket»); el detalle, al pasar el mouse.
 - **Qué se pierde:** En Work, Sin flujo y el % de los setters en el tile (el de setters queda al pasar el mouse por % cualificados; la comparación entera, en «¿Coincide con Meta?»).
+
+## ADR-W509 · La venta etiqueta en Ágora al closer, al setter, al triage y a la dirección comercial
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (Academia ADR-337)
+- **Contexto:** la venta solo etiquetaba en Ágora a quien tenía Discord cargado: las menciones salían de los `<@id>` del texto. Andrés Aguilar (closer) y Kerwin (dirección comercial) no tienen Discord, así que no les llegaba. Mario pidió que llegue a closer, setter y a la dirección comercial.
+- **Decisión:** `Aviso` lleva `correos` (las cuentas a etiquetar) y `para_academia` los manda como `menciones`; `academia.armar` los junta con los del texto, sin repetir y hasta 10. La venta etiqueta a closer, setter, triage y a todos los usuarios activos con rol `director_comercial`.
+- **Qué se pierde:** nada. Discord sigue igual.

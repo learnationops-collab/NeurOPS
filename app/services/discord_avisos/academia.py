@@ -95,7 +95,9 @@ def armar(canal, cuerpo, embed=None, academia=None):
     if datos is None:
         return None
     datos = {k: v for k, v in datos.items() if v not in (None, '', [])}
-    return {'canal': canal, 'icono': ICONOS[canal], **datos, 'menciones': correos, 'todos': todos}
+    # Las del aviso (por cuenta, ADR-W509) y las del texto (por Discord), sin repetir; la Academia toma hasta 10.
+    menciones = list(dict.fromkeys(c.strip().lower() for c in [*(datos.pop('menciones', None) or []), *correos] if c))[:10]
+    return {'canal': canal, 'icono': ICONOS[canal], **datos, 'menciones': menciones, 'todos': todos}
 
 
 def publicar(canal, cuerpo, embed=None, academia=None, etiqueta='ACADEMIA'):
