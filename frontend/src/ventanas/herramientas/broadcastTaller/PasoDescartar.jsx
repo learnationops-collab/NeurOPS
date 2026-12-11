@@ -31,6 +31,7 @@ function Embudo({ plan }) {
     const restas = [
         ...DESCARTES.filter((d) => a.descartados[d.key]).map((d) => [d.label, a.descartados[d.key]]),
         ...(a.descartados.bajas ? [['Se dieron de baja', a.descartados.bajas]] : []),
+        ...(a.descartados.no_entrega ? [['WhatsApp no les entrega', a.descartados.no_entrega]] : []),
     ];
     return (
         <div className="bta-embudo">

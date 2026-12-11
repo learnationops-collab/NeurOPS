@@ -4,9 +4,11 @@
     `wa:<número>` si no existía, sin setter (el setter se asigna cuando responde, como siempre) y le pone la
     etiqueta. Un contacto sin mensajes no aparece en el Inbox.
   · Al mandar se descartan, si el plan lo pide, los que ya agendaron, los clientes y los alumnos vigentes; las
-    bajas (respondieron «baja») siempre. El teléfono se reconoce por sus últimos 8 dígitos, como `PersonIdentity`.
+    bajas (respondieron «baja») siempre, y también aquellos a los que Meta no les entrega (ADR-W530). El teléfono
+    se reconoce por sus últimos 8 dígitos, como `PersonIdentity`.
 """
 import unicodedata
+from datetime import datetime, timedelta
 
 from sqlalchemy import String, cast
 
@@ -20,6 +22,10 @@ from app.whatsapp.cliente import PREFIJO, igsid_wa, normalizar, telefono_de, var
 ETIQUETA_BAJA = 'Baja WhatsApp'
 DESCARTES = ('agendados', 'clientes', 'alumnos')
 POR_DEFECTO = {'agendados': True, 'clientes': True, 'alumnos': True}
+# Lo que Meta contesta cuando no entrega (ADR-W530) → cuántos días no se le vuelve a mandar (None: nunca más).
+# 131026: el número no recibe (no tiene WhatsApp o nos bloqueó). 131049: Meta lo frena por recibir demasiado
+# marketing. 130472: el número está en un experimento de Meta sin marketing. Si después algo le llega, vuelve.
+NO_ENTREGA = {'131026': None, '131049': 30, '130472': 30}
 BAJAS = {'baja', 'stop', 'darme de baja', 'dar de baja', 'no me escriban mas', 'no quiero recibir mas mensajes',
          'no quiero recibir mas', 'eliminame', 'borrame'}
 
@@ -141,16 +147,43 @@ def grupos_descartables():
             'alumnos': alumnos_activos()}
 
 
+def no_entrega(ahora=None):
+    """Los últimos 8 dígitos de los teléfonos a los que Meta no les entrega (NO_ENTREGA): su último fallo con uno de
+    esos códigos es posterior a lo último que les llegó y sigue dentro de su plazo."""
+    ahora = ahora or datetime.utcnow()
+    cuando = db.func.coalesce(WaEnvio.actualizado_en, WaEnvio.enviado_en, WaEnvio.creado_en)
+    llego = {}
+    for tel, en in (db.session.query(WaEnvio.telefono, db.func.max(cuando))
+                    .filter(WaEnvio.estado.in_((WaEnvio.ENTREGADO, WaEnvio.LEIDO, WaEnvio.RESPONDIO)))
+                    .group_by(WaEnvio.telefono)):
+        ocho = (tel or '')[-8:]
+        llego[ocho] = max(filter(None, [llego.get(ocho), en]), default=None)
+    salida = set()
+    fallos = (db.session.query(WaEnvio.telefono, WaEnvio.error, cuando)
+              .filter(WaEnvio.estado == WaEnvio.FALLO, db.or_(*[WaEnvio.error.like(f'{c}:%') for c in NO_ENTREGA])))
+    for tel, error, en in fallos:
+        ocho, dias = (tel or '')[-8:], NO_ENTREGA.get((error or '').split(':')[0])
+        if not ocho or not en or (dias is not None and en < ahora - timedelta(days=dias)):
+            continue
+        if llego.get(ocho) is None or llego[ocho] < en:
+            salida.add(ocho)
+    return salida
+
+
 def filtrar(contactos, descartes, grupos=None):
     """(los que quedan, {motivo: cuántos}). Cada descartado cuenta en el primer motivo que le toca."""
     descartes = {**POR_DEFECTO, **(descartes or {})}
     grupos = grupos if grupos is not None else grupos_descartables()
     bajas = con_etiqueta([c.id for c in contactos], [ETIQUETA_BAJA])
-    quedan, cuenta = [], {'bajas': 0, **{k: 0 for k in DESCARTES}}
+    sin_entrega = no_entrega()
+    quedan, cuenta = [], {'bajas': 0, 'no_entrega': 0, **{k: 0 for k in DESCARTES}}
     for contacto in contactos:
         ocho = (telefono_de(contacto.igsid) or '')[-8:]
         if contacto.id in bajas:
             cuenta['bajas'] += 1
+            continue
+        if ocho in sin_entrega:
+            cuenta['no_entrega'] += 1
             continue
         motivo = next((k for k in DESCARTES if descartes.get(k) and ocho in grupos[k]), None)
         if motivo:

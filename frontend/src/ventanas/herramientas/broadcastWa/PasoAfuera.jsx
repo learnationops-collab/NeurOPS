@@ -25,6 +25,7 @@ export default function PasoAfuera({ b, abierto }) {
     const restas = [
         ...DESCARTES.filter((d) => b.descartes[d.key] && a.descartados[d.key]).map((d) => [d.key, d.t, a.descartados[d.key]]),
         ...(a.descartados.bajas ? [['bajas', 'Pidieron la baja', a.descartados.bajas]] : []),
+        ...(a.descartados.no_entrega ? [['no_entrega', 'WhatsApp no les entrega', a.descartados.no_entrega]] : []),
         ...(a.descartados.equipo ? [['equipo', 'Son del equipo', a.descartados.equipo]] : []),
     ];
     const items = [
@@ -35,7 +36,7 @@ export default function PasoAfuera({ b, abierto }) {
     return (
         <div className="bwz-col">
             <h2 className="bwz-q">¿A quién dejamos afuera?</h2>
-            <p className="bwz-hint">A esta gente no le llega nada de este broadcast. Los que pidieron la baja y los números del equipo quedan afuera siempre.</p>
+            <p className="bwz-hint">A esta gente no le llega nada de este broadcast. Los que pidieron la baja, los números del equipo y aquellos a los que WhatsApp no les entrega quedan afuera siempre.</p>
             <div className="bwz-split">
                 <div className="bwz-col">
                     <div className="bwz-opts">

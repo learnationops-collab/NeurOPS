@@ -161,12 +161,15 @@ def recientes(ahora, lote=None):
 def _filtrar(contactos, descartes, grupos, cerca, equipo):
     """(los que quedan, {motivo: cuántos}). Cada descartado cuenta en el primer motivo que le toca."""
     bajas = audiencia.con_etiqueta([c.id for c in contactos], [audiencia.ETIQUETA_BAJA])
-    quedan, cuenta = [], {'bajas': 0, 'equipo': 0, **{k: 0 for k in DESCARTES}}
+    sin_entrega = audiencia.no_entrega()
+    quedan, cuenta = [], {'bajas': 0, 'no_entrega': 0, 'equipo': 0, **{k: 0 for k in DESCARTES}}
     for c in contactos:
         telefono = telefono_de(c.igsid) or ''
         ocho = telefono[-8:]
         if c.id in bajas:
             cuenta['bajas'] += 1
+        elif ocho in sin_entrega:
+            cuenta['no_entrega'] += 1
         elif ocho in equipo:
             cuenta['equipo'] += 1
         else:

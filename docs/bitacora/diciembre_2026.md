@@ -1092,3 +1092,6 @@
 ### 11/12/2026 · Bugs reportados: duplicados del reporte del día y filtros del inbox
 - Reporte del día: editar la «traba de la plataforma» actualiza el bug abierto de ese día en vez de crear uno nuevo (#45–#51 eran siete copias). Se cerraron #45–#50 en producción; queda #51.
 - Inbox: el filtro puesto se guarda por pestaña; con varias pestañas abiertas, la recarga ya no le pone a una el filtro de otra (#52).
+
+### 11/12/2026 · WhatsApp: no insistir a quien Meta no le entrega (ADR-W530)
+- Broadcasts y talleres dejan afuera, siempre, los números que Meta rechazó por no recibir (para siempre), por exceso de marketing o por estar en un experimento (30 días). Aparecen como «WhatsApp no les entrega» en ¿A quién dejamos afuera?
