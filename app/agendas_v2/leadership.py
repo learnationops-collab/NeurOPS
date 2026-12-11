@@ -10,7 +10,8 @@ Qué hace la foto, solo si la persona cargó su horario en Leadership (`definida
   · Closer (tiene persona de Team): su horario y su zona pasan a su persona, que es lo que usa todo el
     agendamiento. Desde ahí, el horario se edita en Leadership (Configuración lo muestra de solo lectura).
   · Staff de la Academia: /agenda/horarios usa este horario en vez del que manda la Academia.
-  · Sus bloqueos y rituals cuentan como ocupado al ofrecer horarios (`franjas`), y se escriben en su
+  · Sus bloqueos y rituals cuentan como ocupado al ofrecer horarios (`franjas`; esto, aunque no esté
+    definida, ADR-W511), y se escriben en su
     Google Calendar (el calendario elegido) con la marca `leadership` en extendedProperties: así también
     los ve el chequeo de Google antes de reservar, su agenda de la Academia y su propio calendario.
     LEADERSHIP_GOOGLE_SYNC=0 apaga la escritura en Google.
@@ -46,16 +47,22 @@ BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
 # --- Lectura ------------------------------------------------------------------------------------
 
 
-def foto(user_id):
-    """La foto de Leadership de ese usuario si cargó su horario allá; si no, None."""
+def _foto_guardada(user_id):
     fila = db.session.get(SchedPerfil, user_id)
     f = (fila.datos or {}).get(CLAVE) if fila and isinstance(fila.datos, dict) else None
-    return f if isinstance(f, dict) and f.get('definida') else None
+    return f if isinstance(f, dict) else None
+
+
+def foto(user_id):
+    """La foto de Leadership de ese usuario si cargó su horario allá; si no, None."""
+    f = _foto_guardada(user_id)
+    return f if f and f.get('definida') else None
 
 
 def franjas(user_id, desde, hasta):
-    """[(inicio, fin)] (ms) de lo que le ocupan sus bloqueos y rituals de Leadership entre desde y hasta."""
-    f = foto(user_id)
+    """[(inicio, fin)] (ms) de lo que le ocupan sus bloqueos y rituals de Leadership entre desde y hasta.
+    Cuentan aunque no haya cargado su horario allá: una reunión ocupa igual (ADR-W511)."""
+    f = _foto_guardada(user_id)
     if not f:
         return []
     out = []

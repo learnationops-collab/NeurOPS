@@ -4303,3 +4303,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - `Tile` (todas las pantallas que lo usan) lleva el ojo en la cabecera, a la derecha, junto al delta si hay. Tenue en reposo; al pasar por la tarjeta se enciende y la pupila mira; al pasar por él parpadea, se pinta de marca y suelta un anillo. El mismo estilo va en el ojo de los tiles de Marketing (`.mk-kpi-ver`). `kpiOjo.css`.
   - Setting › Cash collected suma **Inversión** (el gasto de Setting; abre el gasto por anuncio) antes de ROAS, ROI y Ticket.
 - **Qué se pierde:** la fila de abajo del tile solo queda para «Profundizar» y «antes», donde los hay.
+
+## ADR-W511 · Los rituals y bloqueos de Leadership ocupan aunque la persona no haya cargado su horario allá
+- **Fecha:** 10/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`agendas_v2/leadership.py`). Pedido de Mario («a Dari se le siguen agendando las sesiones sobre los meetings»). Del lado de Leadership, su ADR-051. Sigue a ADR-W133.
+- **Contexto:** `leadership.franjas` devolvía vacío si la persona no tenía `definida` la foto (su horario semanal cargado en Leadership). Solo 1 de 8 lo tiene, así que las reuniones del equipo no ocupaban a casi nadie. Dari tiene sus reuniones (Contactos, Resultados, Edu) como rituals, pero su Google es el de team@ y «🎥 Team Meetings» no está en sus calendarios de conflicto: el 10/12 a las 17:30 se le agendó una diagnóstica encima de «Contactos».
+- **Decisión:** los bloqueos y los rituals de la foto cuentan como ocupado siempre, para las diagnósticas de Thalamus y para las sesiones de la Academia. `definida` sigue decidiendo solo si el horario de Leadership reemplaza al de Thalamus o al que manda la Academia.
+- **Qué se pierde:** nada: lo que ahora ocupa son reuniones a las que la persona está invitada.
+- **Consecuencias:** sin migraciones. A quien tenga rituals en Leadership se le dejan de ofrecer esos horarios.
