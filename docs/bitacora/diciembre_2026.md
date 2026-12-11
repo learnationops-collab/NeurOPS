@@ -1077,5 +1077,5 @@
 - «Números» muestra a cada persona con lo que pasó y su respuesta, y se baja en CSV.
 - También en la herramienta Workshop (pestaña Broadcasts) y para el rol `workshop`.
 
-### 11/12/2026 · Ágora sin marco (ADR-W525)
+### 11/12/2026 · Ágora sin marco (ADR-W527)
 - Los tres paneles del Ágora (canales, conversación y Conectados) van sueltos sobre el fondo, con el tono oscuro que tenía el marco.

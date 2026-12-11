@@ -9,7 +9,7 @@
 html.dock-lateral .chats-panel{padding-left:112px;padding-bottom:12px}
 html.dock-lateral.dock-lateral--abierta .chats-panel{padding-left:292px}
 html.dock-lateral .chats-reentrar{bottom:22px}
-/* Sin marco (ADR-W525, Academy ADR-371): los tres paneles del chat van sueltos sobre el fondo, sin un recuadro alrededor.
+/* Sin marco (ADR-W527, Academy ADR-371): los tres paneles del chat van sueltos sobre el fondo, sin un recuadro alrededor.
    El chat no pinta su fondo; color-scheme normal, como el del chat, para que el navegador no le ponga uno opaco. */
 .chats-marco{width:100%;height:100%;display:block;border:0;background:transparent;color-scheme:normal}
 .chats-reentrar{position:absolute;right:22px;bottom:calc(var(--s6, 24px) + 84px + env(safe-area-inset-bottom,0px) + 10px);width:26px;height:26px;border-radius:999px;display:grid;place-items:center;
