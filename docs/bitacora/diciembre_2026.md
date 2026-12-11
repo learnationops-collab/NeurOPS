@@ -1101,3 +1101,7 @@
 - Se quitó la vista Canales de la herramienta Reuniones (ya no hay canal por serie). Arregla el build de main, que había quedado importando `Canales.jsx` borrado.
 ### 11/12/2026 · El número del Ágora, más rápido (ADR-W532)
 - El número del Ágora en el dock se pone al día cada 5 segundos. Adentro, la campana muestra qué es cada cosa sin leer.
+
+### 11/12/2026 · Reuniones: tareas asignadas solas, Delegar y Eliminar, lo tuyo en la tarjeta (ADR-W533)
+- Lo que sale de una reunión entra solo al Leadership de quien lo hace (ya no hay que aceptarlo). Desde la tarjeta o la herramienta: Hecha, Delegar a alguien de la reunión o Eliminar.
+- La tarjeta del chat muestra solo lo tuyo; «Lo de los demás» abre una ventana (Academia ADR-378). Las tarjetas de reuniones anteriores se mudaron al canal Reuniones, solo para quienes estuvieron.

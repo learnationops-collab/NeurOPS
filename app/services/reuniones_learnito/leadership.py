@@ -4,7 +4,8 @@ Cada llamada va con un pase firmado a nombre de quien hace la acción (el mismo 
 - crear: a nombre de quien la pidió en la reunión (`pide`) y `para` quien la hace, que la recibe como pedido; si
   no se sabe quién la pidió o es la misma persona, a nombre de quien la hace (le queda por definir en su Inbox).
 - seguir y opciones: a nombre de alguien del equipo (lo ven todos, como el chat).
-- completar, aceptar y descartar: a nombre de quien toca el botón.
+- aceptar: apenas se crea, a nombre de quien la hace (ADR-W533: la tarea queda asignada sola).
+- completar, descartar y ajustar (delegar una tarea ya definida): a nombre de quien toca el botón.
 Errores: LeadershipError con el mensaje de Leadership.
 """
 import logging
@@ -66,7 +67,10 @@ def crear(tarea, reunion):
         'reunion': {k: v for k, v in reunion.items() if v},
     }
     if a_otro:
-        cuerpo.update(para=hace, listo=(tarea.get('listo') or tarea['titulo'])[:1000],
+        listo = tarea.get('listo') or tarea['titulo']
+        if len(listo.strip()) < 10:  # Leadership pide al menos 10 letras en «Lista cuando»
+            listo = f'Cuando quede hecho: {listo}'
+        cuerpo.update(para=hace, listo=listo[:1000],
                       importancia=tarea.get('importancia') or 'suma')
     elif tarea.get('listo'):
         cuerpo['listo'] = tarea['listo'][:1000]
@@ -92,6 +96,11 @@ def completar(email, elemento):
 
 def descartar(email, captura, motivo=None):
     return _pedir(email, 'POST', f'/inbox/{captura}/descartar', json={'motivo': motivo} if motivo else {})
+
+
+def ajustar_tarea(email, tarea_id, cambios):
+    """Una tarea ya definida de quien manda (`para` la pasa a otro)."""
+    return _pedir(email, 'PATCH', f'/task/{tarea_id}', json=cambios)
 
 
 def aceptar(email, captura):

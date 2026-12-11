@@ -39,8 +39,8 @@
 2. **Tareas en Leadership, no en Work:** si quien la pide es otro, va como pedido (`para`, con `listo` e `importancia`); si no, como tarea propia por definir. Cada una lleva la reunión de origen (doc, título, fecha, link) y «Se dijo en el minuto X: …».
 3. **Contexto de antes:** Learnito ve lo abierto de las últimas 3 reuniones de la serie, para no repetir tareas (lo repetido va a avisos) y para cerrar preguntas que se respondieron.
 4. **Preguntas:** de quién es (`dueno`, con opciones de personas), qué se quiso decir (`aclarar`) y lo que quedó colgado (`colgado`). Se responden en la tarjeta o en la herramienta; «A la próxima reunión» la deja para la siguiente.
-5. **Aceptar** (ADR-W519): quien recibió el pedido y todavía no lo tomó lo acepta desde la tarjeta o la herramienta. En Leadership sale definido si el borrador está completo; si no, queda por definir en su Inbox. Quien lo pidió recibe el aviso en Leadership.
-6. **No es mía:** descarta la captura en Leadership y abre una pregunta `dueno` para quien la pidió (o para otro presente).
+5. **Asignada sola** (ADR-W533, antes Aceptar de ADR-W519): apenas se crea el pedido en Leadership, Learnito lo acepta a nombre de quien la hace (`procesar.asignar`): sale definido si el borrador está completo; si no, queda por definir en su Inbox, y quien lo pidió recibe el aviso. Si Leadership falla en ese paso, la tarjeta ofrece Aceptar.
+6. **Delegar y Eliminar** (ADR-W533): quien tiene la tarea la pasa a otro de la reunión (`tarjeta.delegables`: presentes y quienes tienen tareas) o la elimina. Delegar sin definir descarta su captura y crea el pedido para el otro, asignado solo; ya definida como tarea, Leadership la reasigna (`PATCH /task/{id}` con `para`); un project se delega desde Leadership. Eliminar descarta la captura (`local: eliminada`, deja de verse); ya definida, se elimina desde Leadership. «No es mía» queda solo en la API (la tarjeta ya no lo ofrece). La tarjeta muestra solo lo tuyo; «Lo de los demás» abre una ventana con el resto (Academia ADR-378).
 7. **Recordatorios:** una vez por día, una sola respuesta por tarjeta: tareas vencidas (una vez por fecha), preguntas abiertas a los 3 días; a los 7 pasan solas a «a la próxima».
 8. **Canal** (ADR-W531): toda reunión de Meet va al canal **Reuniones** con `audiencia` = los presentes, y en la Academia solo ellos la ven; los recordatorios responden a la tarjeta y heredan lo mismo. El Loom se responde en el canal donde se pegó y lo ve todo ese canal. Antes cada serie elegía su canal (Reuniones › Canales); eso se quitó.
 9. **Identidad:** entre los tres sistemas, el correo; la Academia manda también los alias de la persona. `@thelearnation.com` y `@neurocogniciones.com` con la misma parte local son la misma persona. Un invitado que es usuario activo de Work y no está en Leadership se consulta a su nombre y Leadership le abre la cuenta (Leadership ADR-055); a los de afuera nunca.
@@ -49,8 +49,8 @@
 ## 5. Contrato con la Academia
 
 - `POST {academia}/api/v1/chat/aviso` con `{canal, titulo, pie: 'Learnito', menciones (≤10), learnito: {nota, origen, titulo}, responde_a, audiencia (correos, ≤40)}` → la Academia guarda un mensaje de sistema y dibuja `LearnitoCard`.
-- `GET /api/external/academy/reuniones/<id>/tarjeta?email=&alias=` → `{nota, origen, titulo, fecha, duracion_min, autor, gente, links {grabacion, notas, work}, resumen, decisiones, avance, cerrada, personas: [{email, nombre, yo, tareas, preguntas, avisos}]}`. Las `acciones` de cada tarea (`aceptar`, `hecha`, `no_es_mia`) vienen solo para quien mira.
-- `POST /api/external/academy/reuniones/<id>/accion` con `{email, alias, accion, tarea | pregunta, valor | texto}` → la tarjeta nueva.
+- `GET /api/external/academy/reuniones/<id>/tarjeta?email=&alias=` → `{nota, origen, titulo, fecha, duracion_min, autor, gente, delegables, links {grabacion, notas, work}, resumen, decisiones, avance, cerrada, personas: [{email, nombre, yo, tareas, preguntas, avisos}]}`. Las `acciones` de cada tarea (`hecha`, `aceptar`, `delegar`, `eliminar`) vienen solo para quien mira.
+- `POST /api/external/academy/reuniones/<id>/accion` con `{email, alias, accion, tarea | pregunta, valor | texto}` (`delegar` lleva en `valor` el correo de a quién) → la tarjeta nueva.
 - `POST /api/external/academy/chat/loom` con `{url, autor, canal, mensaje}` → 202.
 
 ## 6. Variables

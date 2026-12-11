@@ -1,12 +1,13 @@
 // El detalle de una reunión en la herramienta Reuniones: dónde avisó Learnito, resumen, decisiones y trabas, avisos,
 // preguntas, propuestas (1:1) y las tareas con su estado en Leadership.
+import { useState } from 'react';
 import { FileText, MessageSquare, Play, Repeat } from 'lucide-react';
-import { Avatar, Button, Chip, EmptyState, Skeleton, SkeletonPanel } from '../../../components/standard';
+import { Avatar, Button, Chip, ConfirmDelete, EmptyState, Select, Skeleton, SkeletonPanel } from '../../../components/standard';
 import { ESTADO_TAREA, diaCorto, fechaCorta } from './filtros';
 import Preguntas from './Preguntas';
 import Propuestas from './Propuestas';
 
-const CANAL = { equipo: 'Equipo', fulfillment: 'Fulfillment', desarrollo: 'Desarrollo', ventas: 'Ventas' };
+const CANAL = { reuniones: 'Reuniones', equipo: 'Equipo', fulfillment: 'Fulfillment', desarrollo: 'Desarrollo', ventas: 'Ventas' };
 
 function Lineas({ titulo, items, vacio }) {
     return (
@@ -22,7 +23,9 @@ function Lineas({ titulo, items, vacio }) {
 function Tareas({ d, accion, haciendo }) {
     const citas = Object.fromEntries((d.analisis?.tareas || []).map(t => [t.k, t]));
     const filas = (d.tarjeta?.personas || []).flatMap(p => p.tareas.map(t => ({ ...t, quien: p })));
-    const sinDueno = (d.analisis?.tareas || []).filter(t => !t.hace && t.local !== 'descartada' && t.local !== 'propuesta');
+    const sinDueno = (d.analisis?.tareas || []).filter(t => !t.hace && !['descartada', 'eliminada', 'propuesta'].includes(t.local));
+    const delegables = (d.tarjeta?.delegables || []).map(p => ({ value: p.email, label: p.nombre }));
+    const [borrando, setBorrando] = useState(null);
     if (!filas.length && !sinDueno.length) return <p className="rl-vacio">Todavía no salió ninguna tarea de esta reunión.</p>;
     return (
         <div className="rl-tabla">
@@ -35,9 +38,14 @@ function Tareas({ d, accion, haciendo }) {
                         <span className="rl-quien"><Avatar name={t.quien.nombre} size="xs" />{t.quien.yo ? 'Vos' : t.quien.nombre}</span>
                         <Chip subtle color={e.c}>{e.t}{t.fecha && t.estado !== 'hecha' ? ` · ${diaCorto(t.fecha)}` : ''}</Chip>
                         {(c.cita || t.minuto) && <span className="rl-cita">{t.minuto && <span className="rl-marca">{t.minuto}</span>}{c.cita}</span>}
-                        {t.acciones?.length > 0 && (
+                        {borrando === t.k && <ConfirmDelete name={t.titulo} detail="Se descarta en Leadership."
+                            onCancel={() => setBorrando(null)} onConfirm={() => { setBorrando(null); accion({ accion: 'eliminar', tarea: t.k }, 'Eliminada'); }} />}
+                        {borrando !== t.k && t.acciones?.length > 0 && (
                             <span className="rl-acc">
-                                {t.acciones.includes('no_es_mia') && <Button variant="ghost" disabled={haciendo} onClick={() => accion({ accion: 'no_es_mia', tarea: t.k }, 'Learnito pregunta de quién es')}>No es mía</Button>}
+                                {t.acciones.includes('eliminar') && <Button variant="ghost" disabled={haciendo} onClick={() => setBorrando(t.k)}>Eliminar</Button>}
+                                {t.acciones.includes('delegar') && <Select size="sm" value="" label="Delegar" disabled={haciendo}
+                                    options={[{ value: '', label: 'Delegar a…' }, ...delegables]}
+                                    onChange={(v) => { const e = v?.target ? v.target.value : v; if (e) accion({ accion: 'delegar', tarea: t.k, valor: e }, 'Delegada'); }} />}
                                 {t.acciones.includes('aceptar') && <Button variant="primary" disabled={haciendo} onClick={() => accion({ accion: 'aceptar', tarea: t.k }, 'Aceptada: ya está en tu Leadership')}>Aceptar</Button>}
                                 {t.acciones.includes('hecha') && <Button disabled={haciendo} onClick={() => accion({ accion: 'hecha', tarea: t.k }, 'Hecha en Leadership')}>Hecha</Button>}
                             </span>

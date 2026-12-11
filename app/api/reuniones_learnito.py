@@ -16,7 +16,7 @@ from app import db
 from app.api import bp
 from app.models import MeetingNote
 from app.models.user import ROLE_ADMIN, ROLE_OPERATOR
-from app.services.reuniones_learnito import acciones, equipo, tarjeta
+from app.services.reuniones_learnito import acciones, equipo, procesar, tarjeta
 
 logger = logging.getLogger(__name__)
 
@@ -53,10 +53,10 @@ def _fila(nota):
         'id': nota.id, 'origen': 'loom' if nota.loom_id else 'meet', 'titulo': a.get('titulo') or nota.title,
         'serie': nota.series, 'fecha': nota.meeting_at.isoformat() + 'Z' if nota.meeting_at else None,
         'grupal': bool(a.get('grupal')), 'estado': a.get('estado'), 'error': a.get('error'),
-        'canal': a.get('canal'), 'avisada': bool((a.get('aviso') or {}).get('mensaje')),
+        'canal': procesar.canal_de(nota), 'avisada': bool((a.get('aviso') or {}).get('mensaje')),
         'resumen': a.get('resumen'), 'gente': gente,
         'cuentas': {
-            'tareas': sum(e not in ('descartada', 'propuesta') for e in estados),
+            'tareas': sum(e not in ('descartada', 'eliminada', 'propuesta') for e in estados),
             'abiertas': sum(e in tarjeta.ABIERTAS for e in estados),
             'hechas': estados.count('hecha'), 'vencidas': estados.count('vencida'),
             'propuestas': estados.count('propuesta'),

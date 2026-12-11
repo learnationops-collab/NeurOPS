@@ -1,12 +1,13 @@
-"""Los clics en la tarjeta del chat y en la herramienta: hecha, aceptar, no es mía, responder, a la próxima reunión,
-crear o descartar una propuesta. Cada uno valida quién lo hace y devuelve el análisis actualizado.
+"""Los clics en la tarjeta del chat y en la herramienta: hecha, aceptar, delegar, eliminar, no es mía, responder, a la
+próxima reunión, crear o descartar una propuesta. Las tareas se asignan solas (ADR-W533): quien la tiene la delega o
+la elimina. Cada uno valida quién lo hace y devuelve el análisis actualizado.
 Errores: AccionError(mensaje, status).
 """
 import logging
 from datetime import datetime
 
 from app.services.reuniones_learnito import equipo, leadership, tarjeta
-from app.services.reuniones_learnito.procesar import crear_tareas, guardar
+from app.services.reuniones_learnito.procesar import asignar, crear_tareas, guardar, reunion_de
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +65,67 @@ def aceptar(nota, email, k):
     el = r.get('elemento') or {}
     t['ultimo'] = {**(t.get('ultimo') or {}), 'estado': el.get('estado') or 'por_definir',
                    **{c: el[c] for c in ('fecha', 'tipo', 'id', 'abrir') if el.get(c)}}
+    guardar(nota, a)
+
+
+def _definida(t):
+    """Ya salió del Inbox de Leadership (es tarea o project): se maneja desde Leadership."""
+    return (t.get('ultimo') or {}).get('tipo') in ('task', 'project')
+
+
+def delegar(nota, email, k, a_quien):
+    """Quien la tiene se la pasa a otro de la reunión. Sin definir: se descarta la suya y se crea el pedido para el
+    otro, que queda asignado solo. Ya definida como tarea: Leadership la reasigna."""
+    a = nota.analysis or {}
+    t = _tarea(a, k)
+    if t.get('hace') != email:
+        raise AccionError('Solo la puede delegar quien la tiene.', 403)
+    a_quien = (a_quien or '').strip().lower()
+    if a_quien not in tarjeta.delegables(a, email):
+        raise AccionError('Elegí a alguien de la reunión.')
+    ultimo = t.get('ultimo') or {}
+    delegada = {'por': email, 'a': a_quien, 'at': datetime.utcnow().isoformat()}
+    if _definida(t):
+        if ultimo.get('tipo') != 'task' or not ultimo.get('id'):
+            raise AccionError('Un project se delega desde Leadership.')
+        try:
+            leadership.ajustar_tarea(email, ultimo['id'], {'para': a_quien})
+        except leadership.LeadershipError as e:
+            raise AccionError(str(e)) from e
+        t.update(hace=a_quien, delegada=delegada)
+        guardar(nota, a)
+        return
+    if t.get('captura'):
+        try:
+            leadership.descartar(email, t['captura'], f'Delegada a {equipo.nombre(a_quien)} desde la reunión')
+        except leadership.LeadershipError as e:
+            raise AccionError(str(e)) from e
+    t.update(hace=a_quien, pide=email, captura=None, ultimo=None, local=None, delegada=delegada)
+    try:
+        t['captura'] = leadership.crear(t, reunion_de(nota))
+        t.pop('error', None)
+    except leadership.LeadershipError as e:
+        t['error'] = str(e)[:300]
+        guardar(nota, a)
+        raise AccionError(f'Se quitó de tu Leadership pero no se pudo crear para {equipo.nombre(a_quien)}: {e}') from e
+    asignar(t)
+    guardar(nota, a)
+
+
+def eliminar(nota, email, k):
+    """Quien la tiene la saca: se descarta en Leadership y deja de verse en la reunión."""
+    a = nota.analysis or {}
+    t = _tarea(a, k)
+    if t.get('hace') != email:
+        raise AccionError('Solo la puede eliminar quien la tiene.', 403)
+    if _definida(t):
+        raise AccionError('Ya la definiste en Leadership: eliminala desde ahí.')
+    if t.get('captura'):
+        try:
+            leadership.descartar(email, t['captura'], 'Eliminada desde la reunión')
+        except leadership.LeadershipError as e:
+            raise AccionError(str(e)) from e
+    t.update(local='eliminada', eliminada={'por': email, 'at': datetime.utcnow().isoformat()})
     guardar(nota, a)
 
 
@@ -149,11 +211,11 @@ def crear_propuesta(nota, email, k, cambios):
         raise AccionError('Falta el título o quién la hace.')
     t['pide'] = email
     try:
-        from app.services.reuniones_learnito.procesar import reunion_de
         t['captura'] = leadership.crear(t, reunion_de(nota))
     except leadership.LeadershipError as e:
         raise AccionError(str(e)) from e
     t['local'] = None
+    asignar(t)
     guardar(nota, a)
 
 
@@ -175,6 +237,10 @@ def ejecutar(nota, email, datos):
         hecha(nota, email, datos.get('tarea'))
     elif accion == 'aceptar':
         aceptar(nota, email, datos.get('tarea'))
+    elif accion == 'delegar':
+        delegar(nota, email, datos.get('tarea'), datos.get('valor'))
+    elif accion == 'eliminar':
+        eliminar(nota, email, datos.get('tarea'))
     elif accion == 'no_es_mia':
         no_es_mia(nota, email, datos.get('tarea'))
     elif accion == 'responder':

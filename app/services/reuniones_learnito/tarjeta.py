@@ -42,9 +42,15 @@ def refrescar(nota, email):
     return {}
 
 
+def delegables(a, email):
+    """A quién se le puede pasar una tarea de esta reunión: los que estuvieron y los que tienen tareas, menos quien mira."""
+    gente = [*a.get('presentes', []), *[t.get('hace') for t in a.get('tareas', [])]]
+    return [e for e in dict.fromkeys(filter(None, gente)) if e != email]
+
+
 def estado(t):
-    """sin_aceptar | por_definir | abierta | hecha | vencida | no_es_mia | descartada | propuesta | sin_crear."""
-    if t.get('local') in ('no_es_mia', 'descartada', 'propuesta'):
+    """sin_aceptar | por_definir | abierta | hecha | vencida | no_es_mia | descartada | eliminada | propuesta | sin_crear."""
+    if t.get('local') in ('no_es_mia', 'descartada', 'eliminada', 'propuesta'):
         return t['local']
     if not t.get('captura'):
         return 'sin_crear'
@@ -86,7 +92,8 @@ def de(nota, email, con_estado=True):
     a = nota.analysis or {}
     elementos = refrescar(nota, email) if con_estado else {}
     gente = equipo.gente(semillas=[email, *a.get('presentes', [])])
-    visibles = [t for t in a.get('tareas', []) if t.get('hace') and estado(t) not in ('descartada', 'propuesta')]
+    visibles = [t for t in a.get('tareas', []) if t.get('hace') and estado(t) not in ('descartada', 'eliminada', 'propuesta')]
+    otros = delegables(a, email)
     personas = {}
 
     def persona(e):
@@ -98,12 +105,16 @@ def de(nota, email, con_estado=True):
         mia = t['hace'] == email
         acciones = []
         if mia and st in ABIERTAS:
+            # Se asignan solas (ADR-W533): Aceptar queda solo si Leadership falló al crearla; la tiene, la delega o la elimina.
             if 'completar' in (el.get('puede') or []) or (not el and st != 'sin_aceptar'):
                 acciones.append('hecha')
             if st == 'sin_aceptar' and (not el or 'aceptar' in (el.get('puede') or [])):
                 acciones.append('aceptar')
-            if st in ('sin_aceptar', 'por_definir'):
-                acciones.append('no_es_mia')
+            definida = (t.get('ultimo') or {}).get('tipo')
+            if otros and definida in (None, 'inbox', 'task'):
+                acciones.append('delegar')
+            if definida not in ('task', 'project'):
+                acciones.append('eliminar')
         persona(t['hace'])['tareas'].append({
             'k': t['k'], 'titulo': t['titulo'], 'estado': st, 'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
             'minuto': t.get('minuto'), 'acciones': acciones, 'abrir': (t.get('ultimo') or {}).get('abrir'),
@@ -129,6 +140,7 @@ def de(nota, email, con_estado=True):
         'fecha': nota.meeting_at.isoformat() + 'Z' if nota.meeting_at else None, 'duracion_min': a.get('duracion_min'),
         'autor': {'email': loom['autor'], 'nombre': equipo.nombre(loom['autor'], gente)} if loom.get('autor') else None,
         'gente': [{'email': e, 'nombre': equipo.nombre(e, gente)} for e in a.get('presentes', [])],
+        'delegables': [{'email': e, 'nombre': equipo.nombre(e, gente)} for e in otros],
         'links': {'grabacion': nota.doc_url if nota.loom_id else nota.recording_url,
                   'notas': None if nota.loom_id else nota.doc_url, 'work': f'{WORK_URL}/?reuniones={nota.id}'},
         'resumen': a.get('resumen') or '', 'decisiones': len(a.get('decisiones', [])),

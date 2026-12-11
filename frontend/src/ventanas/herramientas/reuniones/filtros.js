@@ -20,6 +20,7 @@ export const ESTADO_TAREA = {
     sin_crear: { t: 'Sin dueño', c: 'var(--ln-danger)' },
     propuesta: { t: 'Propuesta', c: 'var(--ln-info)' },
     descartada: { t: 'Descartada', c: 'var(--ln-text-faint)' },
+    eliminada: { t: 'Eliminada', c: 'var(--ln-text-faint)' },
 };
 
 export const ESTADO_PREGUNTA = {

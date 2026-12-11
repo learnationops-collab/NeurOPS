@@ -142,12 +142,54 @@ def crear_tareas(nota):
         try:
             t['captura'] = leadership.crear(t, reunion_de(nota))
             t.pop('error', None)
+            asignar(t)
             n += 1
         except leadership.LeadershipError as e:
             t['error'] = str(e)[:300]
             logger.error(f"[REUNIONES] No se creó «{t['titulo']}» de la nota {nota.id}: {e}")
     guardar(nota, a)
     return n
+
+
+def asignar(t):
+    """La tarea queda de quien la hace sin que la acepte (ADR-W533): un pedido de otro se acepta a su nombre. Si
+    Leadership falla, queda sin aceptar y la tarjeta ofrece Aceptar."""
+    if not t.get('captura') or not t.get('pide') or t.get('pide') == t.get('hace'):
+        return
+    try:
+        r = leadership.aceptar(t['hace'], t['captura'])
+    except leadership.LeadershipError as e:
+        logger.warning(f"[REUNIONES] No se aceptó sola «{t['titulo']}»: {e}")
+        return
+    el = r.get('elemento') or {}
+    t['ultimo'] = {**(t.get('ultimo') or {}), 'estado': el.get('estado') or 'por_definir',
+                   **{c: el[c] for c in ('fecha', 'tipo', 'id', 'abrir') if el.get(c)}}
+
+
+def asignar_pendientes():
+    """Una vez, al pasar a la asignación sola (ADR-W533): los pedidos de antes que siguen sin aceptar quedan aceptados.
+    Devuelve cuántas reuniones cambiaron. Lo ya aceptado o definido, Leadership lo deja igual."""
+    n = 0
+    for nota in MeetingNote.query.filter(MeetingNote.analysis.isnot(None)).all():
+        a = nota.analysis or {}
+        if a.get('estado') != 'ok':
+            continue
+        cambio = False
+        for t in a.get('tareas', []):
+            if t.get('captura') and not t.get('local') and (t.get('ultimo') or {}).get('estado') in (None, 'sin_abrir'):
+                antes = t.get('ultimo')
+                asignar(t)
+                cambio = cambio or t.get('ultimo') != antes
+        if cambio:
+            guardar(nota, a)
+            n += 1
+    return n
+
+
+def canal_de(nota):
+    """Una reunión de Meet va a Reuniones (ADR-W531, también las de antes); un Loom, donde se pegó."""
+    a = nota.analysis or {}
+    return a.get('canal') if nota.loom_id else config.CANAL_REUNIONES
 
 
 def mencionados(a):
@@ -162,7 +204,7 @@ def avisar(nota, responde_a=None):
         return None
     # Una reunión de Meet la ven solo quienes estuvieron; un Loom, todo el canal donde se pegó.
     audiencia = None if nota.loom_id else a.get('presentes')
-    mensaje = chat.publicar_tarjeta(nota, a.get('canal'), mencionados(a), responde_a=responde_a, audiencia=audiencia)
+    mensaje = chat.publicar_tarjeta(nota, canal_de(nota), mencionados(a), responde_a=responde_a, audiencia=audiencia)
     if mensaje:
         a['aviso'] = {'mensaje': mensaje, 'at': datetime.utcnow().isoformat()}
         guardar(nota, a)

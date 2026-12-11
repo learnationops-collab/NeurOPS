@@ -7,7 +7,7 @@ import logging
 from datetime import date, datetime, timedelta
 
 from app.models import MeetingNote
-from app.services.reuniones_learnito import chat, config, equipo, tarjeta
+from app.services.reuniones_learnito import chat, config, equipo, procesar, tarjeta
 from app.services.reuniones_learnito.procesar import guardar
 
 logger = logging.getLogger(__name__)
@@ -47,7 +47,7 @@ def _de_una(nota, hoy):
     guardar(nota, a)
     if lineas:
         titulo = a.get('titulo') or nota.title
-        chat.publicar_texto(a.get('canal') or config.CANAL_POR_DEFECTO,
+        chat.publicar_texto(procesar.canal_de(nota),
                             f'Lo que sigue trabado de «{titulo}»:\n' + '\n'.join(lineas),
                             responde_a=(a.get('aviso') or {}).get('mensaje'), menciones=menciones)
     return len(lineas)
