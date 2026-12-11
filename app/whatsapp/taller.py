@@ -12,7 +12,7 @@
 import logging
 import re
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app import db
@@ -480,6 +480,18 @@ def a_json(plan, evento):
                    'inicio_at': _iso(evento.inicio_at), 'variables': valores(evento)},
         'audiencia': audiencia.resumen(plan, grupos), 'pasos': pasos,
     }
+
+
+def historial(semanas=26, limite=40):
+    """Marketing › Workshop › Broadcasts (ADR-W526): los talleres que tienen broadcast, el más nuevo primero, con sus
+    pasos tal como salieron (texto, a quién, cuándo y cómo les fue). Solo lee: no crea planes ni calcula audiencias."""
+    filas = (db.session.query(WaPlanTaller, WorkshopEvent).join(WorkshopEvent, WorkshopEvent.id == WaPlanTaller.event_id)
+             .filter(WorkshopEvent.date >= date.today() - timedelta(weeks=semanas))
+             .order_by(WorkshopEvent.date.desc()).limit(limite).all())
+    conteos = _conteos([p.lote for plan, _ in filas for p in plan.pasos if p.lote])
+    return [{'id': e.id, 'nombre': e.name, 'fecha': e.date.isoformat(), 'inicio_at': _iso(e.inicio_at),
+             'etiqueta': plan.etiqueta, 'variables': valores(e), 'pasos': [paso_json(p, e, conteos) for p in plan.pasos]}
+            for plan, e in filas if plan.pasos]
 
 
 def resumenes(evento_ids):

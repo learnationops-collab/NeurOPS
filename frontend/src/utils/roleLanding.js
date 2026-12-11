@@ -24,7 +24,7 @@ export const ROLE_LANDING_PATHS = {
     hiring: '/admin/hiring',
     // Talent solo con la búsqueda de Closer (ADR-W193).
     hiring_closers: '/admin/hiring',
-    // Solo Marketing › Workshop › New Workshop (ADR-W473): la página le muestra esa vista y nada más.
+    // Solo Marketing › Workshop › New Workshop (ADR-W473) y Broadcasts (ADR-W526): la página le muestra esas vistas y nada más.
     workshop: '/marketing',
 };
 

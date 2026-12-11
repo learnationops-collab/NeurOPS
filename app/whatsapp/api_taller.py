@@ -2,6 +2,7 @@
 
   · GET  /talleres?ids=1,2              → {talleres: {id: {contactos, pasos, programados, lanzados}}, estandar}
   · GET  /talleres/lista                → los de las últimas 8 semanas y los próximos, para elegir (ADR-W369).
+  · GET  /talleres/historial            → los que tienen broadcast (últimos 6 meses), con sus pasos y cómo les fue (ADR-W526).
   · GET  /talleres/<id>                 → el plan (lo crea con la copia del estándar), su audiencia y sus pasos.
   · PUT  /talleres/<id>                 → {descartes?, etiqueta?, pasos?}: cambia lo que todavía no salió.
   · GET  /talleres/etiquetas            → [{nombre, n}]: las etiquetas con contactos de WhatsApp, para sumar de ellas.
@@ -63,6 +64,14 @@ def lista_talleres():
     return jsonify({'talleres': [{'id': e.id, 'nombre': e.name, 'fecha': e.date.isoformat(),
                                   'inicio_at': taller._iso(e.inicio_at), **resumen.get(e.id, {})}
                                  for e in eventos]})
+
+
+@bp.route('/talleres/historial', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def historial_talleres():
+    """Marketing › Workshop › Broadcasts (ADR-W526): para leer lo que se mandó, sin abrir el asistente."""
+    return jsonify({'talleres': taller.historial()})
 
 
 @bp.route('/talleres/etiquetas', methods=['GET'])

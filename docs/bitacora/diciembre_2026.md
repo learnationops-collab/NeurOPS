@@ -1071,3 +1071,8 @@
 ### 11/12/2026 · Agendas de team@ que se cancelaban solas
 - Las llamadas que organiza team@ (ADR-W450/W478) ya no se vinculan al Google del closer: el seguimiento de cada 15 min no las encontraba ahí y las cancelaba como «borradas», y el closer veía «Canceladas en tu Google Calendar» sin haber tocado nada (Dari: Alison, Ernesto, Maxino).
 - Reparado en producción: 4 agendas vuelven a Pendiente con su evento de team@ (seguía en pie) y 10 futuras dejan de estar vinculadas al calendario del closer.
+
+### 11/12/2026 · Marketing › Workshop › Broadcasts (ADR-W526)
+- Vista nueva para leer los broadcasts de cada taller sin pasar por el asistente: los talleres de los últimos 6 meses a la izquierda y sus mensajes a la derecha, con el texto como llegó, cuándo salió, a quién y cómo le fue.
+- «Números» muestra a cada persona con lo que pasó y su respuesta, y se baja en CSV.
+- También en la herramienta Workshop (pestaña Broadcasts) y para el rol `workshop`.

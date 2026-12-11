@@ -27,6 +27,7 @@ import AnalizarSetting from '../setting-analizar/AnalizarSetting';
 import CambioSetting from '../setting-cambio/CambioSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
+import BroadcastsWorkshop from '../../workshop/broadcasts/BroadcastsWorkshop';
 import '../../../comercial/comercial.css';
 import '../../../../components/dashboard/pareja.css';
 import '../anuncios/anuncios.css';
@@ -35,7 +36,8 @@ import './unificado.css';
 
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, lm: LearnationMarketing };
+const SIN_FILTRO = new Set(['nuevo', 'broadcasts']);
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, broadcasts: BroadcastsWorkshop, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -85,7 +87,8 @@ const MarketingPage = () => {
     const ir = (destino, embudo) => {
         const esVista = VISTAS.some((x) => x.value === destino);
         const s = esVista ? (embudo || seccion.id) : destino;
-        if (acotado) return;
+        // El rol `workshop` solo cambia de vista dentro de Workshop (New Workshop · Broadcasts).
+        if (acotado && !esVista) return;
         cambiar({ s: s === 'resumen' ? null : s, v: esVista && destino !== 'rendimiento' ? destino : null, fuente: null });
         window.scrollTo({ top: 0, behavior: reducir ? 'auto' : 'smooth' });
     };
@@ -113,8 +116,8 @@ const MarketingPage = () => {
                                     <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
                                         options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
                                 )}
-                                {/* New Workshop no mira un período: va sin Filtro. */}
-                                {vista === 'nuevo' ? null : (
+                                {/* New Workshop y Broadcasts no miran un período: van sin Filtro. */}
+                                {SIN_FILTRO.has(vista) ? null : (
                                     <FiltroCabecera secciones={secciones} texto={textoPeriodo} onLimpiar={limpiar} />
                                 )}
                                 <IconButton label="Volver a cargar" onClick={recargar} disabled={cargando}

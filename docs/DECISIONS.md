@@ -4441,3 +4441,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:**
   - **Lupa** en el gráfico grande (Barras y Curva): una línea guía en el día bajo el mouse y su detalle: la cifra, la cuenta del día en las tasas (cualificados / entrantes), contra el día anterior, contra la referencia del mismo día, mejor o peor día del período y la tendencia (pendiente de los últimos cinco días: más de 4% por día, o de 1 punto en un %, es subiendo o bajando).
   - **Comparar**, entre el gráfico y el aporte: por funnel, campaña, conjunto, creativo o palabra (las cuatro de más volumen al entrar, hasta ocho), cada uno con su curva y su referencia punteada, en la misma escala o en la propia. El mouse mueve el mismo día en todas y cada una dice su cifra de ese día y si venía subiendo o bajando. Respeta los filtros de arriba. Se recuerdan la dimensión y la escala.
+
+## ADR-W526 · Marketing › Workshop › Broadcasts: leer lo que se mandó a cada taller
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** Marketing › Workshop (`taller.historial`, `GET /api/whatsapp/talleres/historial`; `workshop/broadcasts/BroadcastsWorkshop.jsx`, `broadcasts.css`) y la herramienta Workshop (pestaña Broadcasts).
+- **Contexto:** desde el asistente paso a paso (ADR-W475), el broadcast de un taller ya no tiene historial: para leer lo que se mandó había que entrar al flujo de cada taller. Mario pidió un lugar donde ver los broadcasts para leerlos.
+- **Decisión:**
+  - Vista nueva «Broadcasts» en Marketing › Workshop, al lado de New Workshop, sin Filtro de período. También la ve el rol `workshop` y está como pestaña en la herramienta Workshop.
+  - A la izquierda, los talleres con broadcast de los últimos 6 meses (hasta 40), con un punto por mensaje del color de su estado y los envíos. De entrada se elige el último que ya mandó algo.
+  - A la derecha, los mensajes del taller en orden sobre una línea de tiempo: cuándo salió (o sale), el texto como llegó (plantilla con sus variables puestas, el nombre marcado), botones, a quién, envíos y las barras Leyó y Contestó. «Números» abre la tabla de cada persona (la del historial de «Broadcast de WhatsApp», con su CSV).
+  - Solo lee: el endpoint no crea planes ni calcula audiencias. Editar sigue en «Abrir el broadcast».

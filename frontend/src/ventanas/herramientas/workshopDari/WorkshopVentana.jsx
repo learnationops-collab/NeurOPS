@@ -2,6 +2,7 @@
 // las landings y las agendas en tiempo real), En vivo (los conteos que solo se ven en la clase), Mensajes (el
 // calendario del grupo y el broadcast) y Analizar (costo por lead real, por agenda, por venta y ROAS).
 // New Workshop (ADR-W472) es la vista de Marketing › Workshop: crear y programar los talleres que leen las landings.
+// Broadcasts (ADR-W526), también de Marketing › Workshop: leer lo que se mandó a cada taller.
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Chip, EmptyState, IconButton, Segmented, Select } from '../../../components/standard';
@@ -10,6 +11,7 @@ import PestanaVivo from './PestanaVivo';
 import PestanaMensajes from './PestanaMensajes';
 import PestanaAnalizar from './PestanaAnalizar';
 import NuevoWorkshop from '../../../pages/admin/workshop/nuevo/NuevoWorkshop';
+import BroadcastsWorkshop from '../../../pages/admin/workshop/broadcasts/BroadcastsWorkshop';
 import '../../../pages/comercial/comercial.css';
 import '../../../pages/admin/marketing/anuncios/anuncios.css';
 import { diaCorto, fechaLarga, horaEn, useWorkshopDari, ZONA_TALLER } from './useWorkshopDari';
@@ -21,6 +23,7 @@ const PESTANAS = [
     { value: 'mensajes', label: 'Mensajes' },
     { value: 'analizar', label: 'Analizar' },
     { value: 'nuevo', label: 'New Workshop' },
+    { value: 'broadcasts', label: 'Broadcasts' },
 ];
 
 function faltan(fecha) {
@@ -60,6 +63,7 @@ export default function WorkshopVentana() {
             {pestana === 'analizar' && <PestanaAnalizar talleres={datos.talleres} actual={t} />}
             {/* Sus estilos son los del dashboard: va en su `.dc-shell`. */}
             {pestana === 'nuevo' && <div className="dc-shell dc-shell--embebido wd-nuevo"><NuevoWorkshop onCambio={estado.recargar} /></div>}
+            {pestana === 'broadcasts' && <div className="dc-shell dc-shell--embebido wd-nuevo"><BroadcastsWorkshop /></div>}
         </div>
     );
 }

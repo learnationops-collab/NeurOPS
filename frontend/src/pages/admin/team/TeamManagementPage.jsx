@@ -30,7 +30,7 @@ export const ROLES = [
     { id: 'triage', label: 'Triage', plural: 'Triage', desc: 'Confirma y cualifica las llamadas' },
     { id: 'hiring', label: 'Hiring', plural: 'Hiring', desc: 'Asistente de contratación' },
     { id: 'hiring_closers', label: 'Hiring · Closers', plural: 'Hiring · Closers', desc: 'Revisa y decide en Inbox, Analyze, Winners y Stats, sin Forms ni ajustes' },
-    { id: 'workshop', label: 'Workshop', plural: 'Workshop', desc: 'Solo New Workshop: programa los talleres de las landings' },
+    { id: 'workshop', label: 'Workshop', plural: 'Workshop', desc: 'Solo New Workshop y Broadcasts: programa los talleres de las landings y lee sus broadcasts' },
 ];
 const rotulo = (id) => ROLES.find(r => r.id === id)?.label || id;
 const rolesDe = (u) => (u.roles && u.roles.length ? u.roles : [u.role]);

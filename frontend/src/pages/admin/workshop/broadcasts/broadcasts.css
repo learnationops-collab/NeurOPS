@@ -1,0 +1,97 @@
+/* Marketing › Workshop › Broadcasts (ADR-W526): los talleres a la izquierda, los mensajes del elegido a la derecha. */
+.dc-shell .wbc { display: grid; gap: var(--s4); align-items: start; }
+@media (min-width: 1100px) {
+    .dc-shell .wbc { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); }
+    /* La lista acompaña al scroll: queda a la vista mientras se leen los mensajes. */
+    .dc-shell .wbc-lista { position: sticky; top: 16px; }
+}
+
+/* --- La lista de talleres ------------------------------------------------------------------- */
+.dc-shell .wbc-lista ol { display: grid; gap: 6px; margin: 0; padding: 0 var(--s1) 0 0; list-style: none;
+    max-height: min(620px, calc(100vh - 260px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.dc-shell .wbc-lista li { animation: wbc-entra .3s var(--spring, cubic-bezier(.22, 1, .36, 1)) backwards; animation-delay: calc(var(--i) * 30ms); }
+.dc-shell .wbc-fila { display: grid; gap: 8px; width: 100%; padding: 10px var(--s3); border-radius: var(--radius-control);
+    border: 1px solid var(--border-subtle); background: var(--mat-0); color: inherit; text-align: left; cursor: pointer;
+    transition: border-color .18s, background .18s, transform .18s var(--spring, ease); }
+.dc-shell .wbc-fila:hover { border-color: var(--border-main); }
+.dc-shell .wbc-fila:active { transform: scale(.985); }
+.dc-shell .wbc-fila[aria-pressed='true'] { border-color: var(--brand-secondary-border); background: var(--brand-secondary-surface); }
+.dc-shell .wbc-fila-cab { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
+.dc-shell .wbc-fila-cab b { font-size: 14px; font-weight: 800; text-transform: capitalize; letter-spacing: -.01em; }
+.dc-shell .wbc-fila-hora { font-size: 13px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .wbc-fila-cifra { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* Un punto por mensaje, con el color de su estado. */
+.dc-shell .wbc-puntos { display: flex; gap: 4px; flex-wrap: wrap; }
+.dc-shell .wbc-puntos i { width: 14px; height: 4px; border-radius: 99px; background: var(--ln-text-faint, #8a8ea0); opacity: .45; }
+.dc-shell .wbc-puntos i[data-estado='lanzado'] { background: var(--ln-success, #1f9d6b); opacity: 1; }
+.dc-shell .wbc-puntos i[data-estado='programado'] { background: var(--ln-info, #3b7dd8); opacity: 1; }
+.dc-shell .wbc-puntos i[data-estado='vencido'] { background: var(--ln-danger, #c8433a); opacity: 1; }
+
+/* --- El taller elegido -------------------------------------------------------------------- */
+.dc-shell .wbc-detalle { display: grid; gap: var(--s4); container-type: inline-size; }
+.dc-shell .wbc-detalle .panel-cab { margin-bottom: 0; }
+.dc-shell .wbc-detalle .panel-cab .t-h3 { text-transform: capitalize; }
+.dc-shell .wbc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.dc-shell .wbc-kpis > span { display: grid; gap: 2px; padding: var(--s3); border-radius: var(--radius-control); background: var(--mat-0);
+    border: 1px solid var(--border-subtle); }
+.dc-shell .wbc-kpis b { font-size: 24px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dc-shell .wbc-kpis b small { font-size: 14px; font-weight: 700; color: var(--text-muted-40); }
+.dc-shell .wbc-kpis > span > small { font-size: 12px; color: var(--text-muted); }
+
+/* La línea de tiempo: un punto por mensaje sobre un riel. */
+.dc-shell .wbc-msjs { position: relative; display: grid; gap: var(--s4); margin: 0; padding: 0 0 0 22px; list-style: none; }
+.dc-shell .wbc-msjs::before { content: ''; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: var(--border-main); }
+.dc-shell .wbc-msj { position: relative; display: grid; gap: var(--s2); min-width: 0; }
+.dc-shell .wbc-msj-punto { position: absolute; left: -22px; top: 5px; width: 11px; height: 11px; border-radius: 50%; background: var(--c);
+    box-shadow: 0 0 0 4px var(--bg-surface, #0b1020); }
+.dc-shell .wbc-msj[data-estado='programado'] .wbc-msj-punto { animation: wbc-late 1.8s ease-in-out infinite; }
+.dc-shell .wbc-msj-cab { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.dc-shell .wbc-msj-cuando { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.dc-shell .wbc-msj-cuando b { font-size: 14px; font-weight: 700; text-transform: capitalize; }
+.dc-shell .wbc-msj-cuando small { font-size: 12px; color: var(--text-muted-40); }
+.dc-shell .wbc-msj[data-estado='borrador'] .wbc-burbuja { opacity: .6; }
+
+.dc-shell .wbc-msj-cuerpo { display: grid; gap: var(--s3); align-items: start; }
+@container (min-width: 640px) { .dc-shell .wbc-msj-cuerpo { grid-template-columns: minmax(0, 600px) minmax(180px, 240px); gap: var(--s5); justify-content: start; } }
+
+/* El mensaje como llegó: burbuja de WhatsApp, con las variables de cada persona marcadas. */
+.dc-shell .wbc-burbuja { display: grid; gap: 8px; padding: 10px 14px 12px; border-radius: 4px 16px 16px 16px;
+    background: color-mix(in srgb, #25d366 9%, var(--mat-0)); border: 1px solid color-mix(in srgb, #25d366 18%, var(--border-subtle)); }
+.dc-shell .wbc-burbuja-nom { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--text-muted-40); }
+.dc-shell .wbc-burbuja p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-on-surface); }
+.dc-shell .wbc-burbuja-falta { color: var(--text-muted) !important; font-style: italic; }
+.dc-shell .wbc-var { padding: 0 5px; border-radius: 5px; background: color-mix(in srgb, var(--brand-secondary) 16%, transparent);
+    color: var(--brand-secondary); font-weight: 600; }
+.dc-shell .wbc-botones { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
+.dc-shell .wbc-botones span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    color: var(--ln-info, #3b7dd8); background: color-mix(in srgb, var(--ln-info, #3b7dd8) 10%, transparent); }
+.dc-shell .wbc-botones svg { width: 12px; height: 12px; }
+
+/* Al lado: a quién y cómo le fue. */
+.dc-shell .wbc-msj-lado { display: grid; gap: 10px; align-content: start; padding-top: 6px; }
+.dc-shell .wbc-aquien { font-size: 12px; color: var(--text-muted); }
+.dc-shell .wbc-enviados { display: flex; align-items: baseline; gap: 6px; }
+.dc-shell .wbc-enviados b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.dc-shell .wbc-enviados small, .dc-shell .wbc-nota { font-size: 12px; color: var(--text-muted); }
+.dc-shell .wbc-barra { display: grid; gap: 4px; }
+.dc-shell .wbc-barra-t { display: flex; justify-content: space-between; font-size: 12px; }
+.dc-shell .wbc-barra-t small { color: var(--text-muted); }
+.dc-shell .wbc-barra-t b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dc-shell .wbc-barra-riel { height: 5px; border-radius: 99px; background: var(--border-subtle); overflow: hidden; }
+.dc-shell .wbc-barra-riel i { display: block; height: 100%; border-radius: inherit; background: var(--c); transform-origin: left;
+    animation: wbc-crece .6s var(--spring, cubic-bezier(.22, 1, .36, 1)) backwards .15s; }
+.dc-shell .wbc-msj-lado .ui-btn { justify-self: start; }
+.dc-shell .wbc-gira { transition: transform .2s; }
+.dc-shell .wbc-gira[data-abierto] { transform: rotate(180deg); }
+.dc-shell .wbc-numeros { display: grid; gap: var(--s2); animation: wbc-entra .26s var(--spring, ease) backwards; }
+
+@media (max-width: 640px) { .dc-shell .wbc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@keyframes wbc-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes wbc-crece { from { transform: scaleX(0); } }
+@keyframes wbc-late { 50% { box-shadow: 0 0 0 4px var(--bg-surface, #0b1020), 0 0 0 8px color-mix(in srgb, var(--c) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .wbc-lista li, .dc-shell .wbc-barra-riel i, .dc-shell .wbc-numeros { animation: none; }
+    .dc-shell .wbc-msj-punto { animation: none !important; }
+}

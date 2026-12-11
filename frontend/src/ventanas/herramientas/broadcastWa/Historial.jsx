@@ -55,7 +55,7 @@ function descargar(lote, filas) {
     URL.revokeObjectURL(url);
 }
 
-function Numeros({ lote, datos }) {
+export function Numeros({ lote, datos }) {
     const [filas, setFilas] = useState(null);
     const [filtro, setFiltro] = useState('todos');
     const total = lote.total;

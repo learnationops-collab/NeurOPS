@@ -15,18 +15,20 @@ export const VISTAS = [
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
     // Solo en Workshop (ADR-W471): no mira un período, programa los talleres que leen las landings.
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },
+    // Solo en Workshop (ADR-W526): leer lo que se mandó a cada taller, sin el asistente paso a paso.
+    { value: 'broadcasts', label: 'Broadcasts', pregunta: 'Qué se mandó a cada taller y cómo le fue' },
 ];
 
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
     { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'cambio', 'leads'] },
-    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo'] },
+    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo', 'broadcasts'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
 ];
 
-// El rol `workshop` (ADR-W473) solo tiene Workshop › New Workshop: una sección con una vista, sin tablero ni Filtro.
-const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo'] }];
+// El rol `workshop` (ADR-W473) solo tiene Workshop › New Workshop y Broadcasts (ADR-W526): sin tablero ni Filtro.
+const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo', 'broadcasts'] }];
 export const esSoloWorkshop = (user) => user?.role === 'workshop';
 export const seccionesDe = (user) => (esSoloWorkshop(user) ? SOLO_NEW_WORKSHOP : SECCIONES);
 
