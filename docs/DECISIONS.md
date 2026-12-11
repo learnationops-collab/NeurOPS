@@ -4354,7 +4354,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 
 ## ADR-W517 · Puente con Academy: de Work a Academy y de vuelta, con la misma persona
 
-- **Fecha:** 11/12/2026 · Pedido de Mario · Academia ADR-354.
+- **Fecha:** 11/12/2026 · Pedido de Mario · Academia ADR-355.
 - **Contexto:** las cuentas de Work y de Academy son la misma persona por el correo, pero no había cómo pasar de una a otra sin volver a entrar. Simulando a un closer en Work, Mario quería ver su vista de Academy. Y el Portal simulando solo decía «Estás simulando a X.», chico.
 - **Decisión:** tarjeta **Academy** («Otra app») en el Portal, para todos y también simulando. `GET /api/academy/entrar` le pide a la Academia (`POST /puente/entrada`, con ACADEMY_API_TOKEN) una URL firmada de un solo uso con el correo real y, simulando, el del simulado (`como`): allá entra con la cuenta real y simula a esa persona si puede (el equipo solo lo simula un admin). La vuelta: la tarjeta **Work** del Portal de Academy pide `POST /api/external/academy/puente` (ACADEMY_INBOUND_API_TOKEN) y recibe `/login?pase=…`, un token `purpose: puente` de 60 s que `POST /api/auth/puente` canjea una sola vez (el jti queda en `intentos_limitados`); con `como`, la sesión queda simulando con las reglas de `/auth/impersonate`. Si no se puede simular, entra con la cuenta propia.
 - **Portal simulando:** el saludo chico arriba y el nombre completo grande, y una píldora «Simulando» con la máscara abajo a la izquierda (en vez del texto).
