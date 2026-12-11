@@ -192,7 +192,8 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
         'segmento': segmento,
         'fuente': _fuente(appt.agenda_payload or {}, setter),
         'setter_discord': _id_discord(setter),
-        'menciones': [i for i in (d.get('closer_discord'), _id_discord(setter)) if i],
+        # Sólo se etiqueta a quien reporta (Mario, 10/12/2026): ni closer ni setter ni dirección (ADR-W514).
+        'menciones': [i for i in (_id_discord(usuario),) if i],
         'tipo': 'reporte',
         'titulo': TITULOS.get(aviso.estado, aviso.estado),
         'emoji': '📋',
@@ -203,8 +204,8 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
         'reporto': usuario.username if usuario and closer and usuario.id != closer.id else None,
         'llamada': {'marcas': _marcas(appt), 'filas': _filas(datos, aviso.estado, bool(prox and prox['rotulo'] == 'Seguimiento'))},
         'pie': f'Reporte · agenda #{appt.id}',
-        # En Ágora se etiqueta por cuenta, tenga o no Discord (ADR-W513).
-        'correos': [u.email for u in (closer, setter) if u is not None and u.email],
+        # En Ágora se etiqueta por cuenta, tenga o no Discord (ADR-W513); sólo a quien reporta (ADR-W514).
+        'correos': [usuario.email] if usuario is not None and getattr(usuario, 'email', None) else [],
         'tono': aviso.tono,
     }
     if contacto:
@@ -214,7 +215,7 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
 
 
 def encabezado(ids, d=None):
-    """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @closer @setter» (o «🔁 Seguimiento hecho»);
+    """El texto del mensaje (Mario, 07/12/2026): «📋 Reporte de llamada · @quien reporta» (o «🔁 Seguimiento hecho»);
     todo lo demás va en la tarjeta."""
     titulo = '🔁 Seguimiento hecho' if d and d.get('es_seguimiento') else '📋 Reporte de llamada'
     return titulo + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')

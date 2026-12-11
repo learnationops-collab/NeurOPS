@@ -4328,3 +4328,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** el reporte de llamada (y el seguimiento hecho) mandaba a Ágora solo el embed de texto, y la Academia lo dibujaba con la tarjeta genérica. Etiquetaba solo a quien tenía Discord.
 - **Decisión:** `reporte_llamada.para_academia(d)` arma `reporte` con lo de la imagen (resultado, tono, puntualidad, segmento, lo que sigue, 1ª/2ª llamada, fuente, closer, examen, inversión, marcas y filas) y lo manda como `academia`; etiqueta por cuenta al closer y al setter. La Academia lo dibuja con `x-chat.reporte-card`.
 - **Qué se pierde:** nada. Discord sigue igual.
+
+## ADR-W514 · El reporte de llamada etiqueta sólo a quien lo hizo
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (reemplaza las menciones de ADR-W513)
+- **Contexto:** con ADR-W513 cada reporte etiquetaba al closer y al setter. Mario pidió que llegue sólo a quien reporta, sin sumar a la dirección comercial.
+- **Decisión:** `datos_del_reporte` toma la mención (Discord) y el correo (Ágora) del usuario que reportó, y nadie más. Las ventas siguen etiquetando a closer, setter, triage y dirección (ADR-W509).
+- **Qué se pierde:** el setter ya no recibe aviso de cada reporte de sus agendas.

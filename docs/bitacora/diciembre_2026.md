@@ -1002,3 +1002,6 @@
 ### 10/12/2026 · Los reportes de llamada, en Ágora como las ventas (ADR-W513)
 - Cada reporte llega con el color de su resultado, la puntualidad, el próximo seguimiento y los datos del lead.
 - Etiqueta al closer y al setter, tengan o no Discord.
+
+### 10/12/2026 · Los reportes de llamada etiquetan sólo a quien reporta (ADR-W514)
+- Ni el closer, ni el setter, ni la dirección: le llega sólo a quien lo hizo.
