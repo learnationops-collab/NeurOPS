@@ -175,7 +175,7 @@ const Aportes = ({ m, filas, orden, dim, filtrados, onElegir, hayRef, refNombre 
                                 {hayRef && (
                                     <>
                                         <i className="mkc-eje" />
-                                        <i className="mkc-barra" style={{
+                                        <i className="mkc-tramo" style={{
                                             width: montado ? `${ancho}%` : 0,
                                             [f.aporte >= 0 ? 'left' : 'right']: '50%',
                                             background: `var(--${bueno ? 'success' : 'error'})`,

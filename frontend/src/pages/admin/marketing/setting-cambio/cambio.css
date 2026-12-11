@@ -47,7 +47,7 @@
 .dc-shell .mkc-vol{font-size:12px;white-space:nowrap}
 .dc-shell .mkc-regla{position:relative;height:14px}
 .dc-shell .mkc-eje{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--border-main)}
-.dc-shell .mkc-barra{position:absolute;top:2px;bottom:2px;border-radius:3px;
+.dc-shell .mkc-tramo{position:absolute;top:2px;bottom:2px;border-radius:3px;
   transition:width .7s var(--crecer)}
 .dc-shell .mkc-aporte{font-size:13px;font-weight:800;text-align:right;white-space:nowrap}
 .dc-shell .mkc-pie{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s3)}
@@ -66,5 +66,5 @@
 @keyframes mkcFila{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   .dc-shell .mkc-fila{animation:none}
-  .dc-shell .mkc-barra{transition:none}
+  .dc-shell .mkc-tramo{transition:none}
 }

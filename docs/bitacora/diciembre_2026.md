@@ -1035,3 +1035,4 @@
 - Se elige la cifra en un desplegable y se ve en grande; Vista y Capas también pasan a desplegables.
 - Filtros por funnel, campaña, conjunto, creativo y palabra clave, con la cifra de cada opción al lado.
 - Nueva tarjeta «Aporte al cambio»: qué grupo subió o bajó la cifra contra el período anterior; tocarlo lo filtra.
+- Arreglo: la barra de Cifra, Vista y Capas quedaba flotando encima de los filtros y no dejaba tocarlos (compartía clase con las barritas del aporte).
