@@ -15,7 +15,7 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
-import { BookOpen, Bug, Eye, Banknote, LayoutGrid, PanelBottomClose, PanelBottomOpen, Plus, Receipt } from 'lucide-react';
+import { BookOpen, Bug, Eye, Banknote, LayoutGrid, ChevronsDown, ChevronUp, Plus, Receipt } from 'lucide-react';
 import { fijarDockOculto, useDockOculto } from '../../../ventanas/dockOculto';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
 import { IsoAgora, IsoToolbox } from '../../../components/logos/LogosSistemas';
@@ -382,15 +382,21 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                                 herr={<BotonFila Icono={IsoToolbox} label="Toolbox · Ctrl+J" cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
                                     onClick={() => window.dispatchEvent(new CustomEvent('abrir-herramientas'))} />} />
                         )}
-                        <button type="button" className="dock-fijada dock-ocultar" aria-label="Ocultar el dock" data-dock-tip="Ocultar el dock"
+                        {/* Ocultar (ADR-W512): flechas que bajan al pasar el mouse; la pantalla gana la franja del dock. */}
+                        <button type="button" className="dock-ocultar" aria-label="Ocultar el dock" data-dock-tip="Ocultar el dock · pantalla completa"
                             onClick={() => fijarDockOculto(true)}>
-                            <PanelBottomClose size={20} aria-hidden="true" />
+                            <ChevronsDown size={18} strokeWidth={2.4} aria-hidden="true" />
                         </button>
                     </div>
                 </div>
                 {oculto && (
-                    <button type="button" className="dock-mostrar" aria-label="Mostrar el dock" title="Mostrar el dock" onClick={() => fijarDockOculto(false)}>
-                        <PanelBottomOpen size={19} aria-hidden="true" />
+                    // El asa (ADR-W512): una rayita de marca centrada abajo, como la de un teléfono; al acercarse se abre
+                    // en una pastilla con la flecha y «Dock».
+                    <button type="button" className="dock-mostrar" aria-label="Mostrar el dock" onClick={() => fijarDockOculto(false)}>
+                        <span className="dock-mostrar-pill">
+                            <ChevronUp size={15} strokeWidth={2.6} aria-hidden="true" />
+                            <span className="dock-mostrar-txt">Dock</span>
+                        </span>
                     </button>
                 )}
             </>)}

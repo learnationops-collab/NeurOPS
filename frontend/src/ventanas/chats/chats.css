@@ -17,6 +17,12 @@ html.dock-lateral .chats-reentrar{bottom:22px}
 .chats-panel .ui-panel{width:min(720px,90%)}
 /* Teléfono: el dock es una sola barra de 72px a 24px del borde; el chat termina 8px arriba (antes el dock le tapaba
    la caja de escribir). «Volver a entrar» no va: caía sobre el botón de enviar, y la entrada vencida ya se renueva sola. */
+/* Con el dock oculto, Ágora ocupa la pantalla entera: solo queda el aire del asa (ADR-W512). */
+.chats-panel{transition:padding .38s cubic-bezier(.32,.72,0,1)}
+@media (min-width:641px){
+  html.dock-oculto:not(.dock-lateral) .chats-panel{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  html.dock-oculto:not(.dock-lateral) .chats-reentrar{bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+}
 @media (max-width:640px){
   .chats-panel{padding:env(safe-area-inset-top,0px) 0 calc(var(--s6, 24px) + 80px + env(safe-area-inset-bottom,0px))}
   .chats-marco{border-radius:0;border:0;box-shadow:none}

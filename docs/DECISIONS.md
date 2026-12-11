@@ -4310,3 +4310,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** los bloqueos y los rituals de la foto cuentan como ocupado siempre, para las diagnósticas de Thalamus y para las sesiones de la Academia. `definida` sigue decidiendo solo si el horario de Leadership reemplaza al de Thalamus o al que manda la Academia.
 - **Qué se pierde:** nada: lo que ahora ocupa son reuniones a las que la persona está invitada.
 - **Consecuencias:** sin migraciones. A quien tenga rituals en Leadership se le dejan de ofrecer esos horarios.
+
+## ADR-W512 · Dock oculto a pantalla completa, asa para traerlo y avatar en cuadrado redondeado
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (sigue a ADR-W507)
+- **Contexto:** con el dock oculto, Ágora y las pantallas seguían dejando libre la franja de abajo (≈110 px vacíos). El botón para traerlo era un cuadrado suelto en la esquina, el de ocultarlo un ícono de panel poco claro, y la foto del avatar salía cuadrada al lado del isotipo de Ágora. Mario: «cuando oculto el dock, que la pantalla se vea al completo».
+- **Decisión:**
+  - `dockOculto.js` marca `html.dock-oculto`. En escritorio, Ágora (`.chats-panel`) baja hasta 30 px del borde y las pantallas `.ws-pagina` reducen `--ws-dock` a 8 px, con transición.
+  - Ocultar: flechas dobles al final de la isla derecha, con una rayita que las separa; al pasar el mouse bajan y laten. Tip: «Ocultar el dock · pantalla completa».
+  - Traerlo: un asa centrada en el borde de abajo (rayita de 64 px con el degradado de marca que corre); al acercarse se abre en una pastilla con la flecha y «Dock».
+  - La foto del avatar en el dock va en cuadrado redondeado (12 px), como el isotipo de Ágora.
+- **Qué se pierde:** el botón de la esquina.

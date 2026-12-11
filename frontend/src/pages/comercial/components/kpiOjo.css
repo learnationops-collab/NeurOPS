@@ -1,4 +1,4 @@
-/* El ojo de los tiles (ADR-W510): arriba a la derecha, abre los registros de la cifra. Quieto se ve tenue; al pasar por la
+/* El ojo de los tiles (ADR-W512): arriba a la derecha, abre los registros de la cifra. Quieto se ve tenue; al pasar por la
    tarjeta se enciende y mira; al pasar por él parpadea, se pinta de marca y suelta un anillo. También el de Marketing (.mk-kpi-ver). */
 .dc-shell .kpi-cab-der{margin-left:auto;display:inline-flex;align-items:center;gap:var(--s2);flex:none}
 .dc-shell .kpi-ojo,.dc-shell .mk-kpi-ver{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;

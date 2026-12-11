@@ -144,7 +144,7 @@ export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, c
         <div className="kpi-cab">
             <p className="t-eyebrow">{label}</p>
             <Tip texto={help} titulo={label} />
-            {/* El delta y, arriba a la derecha, el ojo que abre los registros (Mario, 10/12/2026, ADR-W510). */}
+            {/* El delta y, arriba a la derecha, el ojo que abre los registros (Mario, 10/12/2026, ADR-W512). */}
             {(antes?.previo != null || delta || ver) && (
                 <span className="kpi-cab-der">
                     {antes?.previo != null ? <DeltaRel actual={antes.actual} previo={antes.previo} mejorBaja={antes.mejorBaja} />

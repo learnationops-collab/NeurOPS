@@ -993,3 +993,8 @@
 ### 10/12/2026 · El ojo arriba a la derecha y la inversión en Cash collected (ADR-W510)
 - En todos los tiles, el ojo que abre los registros pasó arriba a la derecha: parpadea y se pinta al pasar el mouse.
 - Setting › Cash collected muestra también la inversión, al lado de ROAS, ROI y Ticket.
+
+### 10/12/2026 · Dock oculto a pantalla completa (ADR-W512)
+- Al ocultar el dock, Ágora y las pantallas usan todo el alto.
+- Para traerlo, un asa de colores centrada abajo que se abre en «Dock» al acercarse.
+- El botón de ocultar son dos flechas que bajan; la foto del avatar va en cuadrado redondeado.

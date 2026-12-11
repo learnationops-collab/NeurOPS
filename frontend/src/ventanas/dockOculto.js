@@ -6,9 +6,15 @@ const CLAVE = 'dock-oculto';
 const oyentes = new Set();
 let actual = null;
 
+// html.dock-oculto: las pantallas ganan la franja del dock (Ágora, las de .ws-pagina; dock2.css, chats.css, ADR-W512).
+const marcar = () => {
+    if (typeof document !== 'undefined') document.documentElement.classList.toggle('dock-oculto', !!actual);
+};
+
 const leer = () => {
     if (actual === null) {
         try { actual = window.localStorage.getItem(CLAVE) === '1'; } catch { actual = false; }
+        marcar();
     }
     return actual;
 };
@@ -16,6 +22,7 @@ const leer = () => {
 export const fijarDockOculto = (valor) => {
     actual = !!valor;
     try { window.localStorage.setItem(CLAVE, actual ? '1' : '0'); } catch { /* queda en memoria */ }
+    marcar();
     oyentes.forEach((fn) => fn());
 };
 
