@@ -30,6 +30,16 @@ def por_persona():
     """{(persona, clave): (campaña, conjunto)}. `persona` es el `person_uuid` o, sin persona, `conversacion:<id>`
     (la misma clave con la que `anuncios_claves_service._por_persona` junta a quien tiene dos conversaciones).
     Gana la entrada más reciente de esa persona y palabra clave."""
+    return {k: (a.campana or None, a.conjunto or None) for k, a in _anuncio_de_cada_persona().items()}
+
+
+def anuncios_por_persona():
+    """{(persona, clave): meta_ad_id}: el anuncio de Meta del que vino cada persona (Setting › Change, ADR-W520)."""
+    return {k: a.meta_ad_id for k, a in _anuncio_de_cada_persona().items()}
+
+
+def _anuncio_de_cada_persona():
+    """{(persona, clave): MetaAnuncio}, con las reglas de `por_persona`."""
     ejecuciones = db.session.query(AutEjecucion.clave, AutEjecucion.meta_ad_id, IgContacto.igsid) \
         .join(IgContacto, IgContacto.id == AutEjecucion.contacto_id) \
         .filter(AutEjecucion.meta_ad_id.isnot(None), AutEjecucion.clave.isnot(None)) \
@@ -52,5 +62,5 @@ def por_persona():
         clave = clave_de(e.clave)
         if anuncio is None or persona is None or not clave or anuncio.clave != clave:
             continue
-        salida[(persona, clave)] = (anuncio.campana or None, anuncio.conjunto or None)
+        salida[(persona, clave)] = anuncio
     return salida

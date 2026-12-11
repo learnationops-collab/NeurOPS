@@ -1,0 +1,70 @@
+/* Marketing › Setting › Change (ADR-W520): una cifra por vez, grande, y el aporte de cada grupo al cambio. */
+
+.dc-shell .mkc{display:grid;gap:var(--s4)}
+.dc-shell .mkc-barra,.dc-shell .mkc-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:0}
+.dc-shell .mkc-sep{margin-left:var(--s3)}
+.dc-shell .mkc-fechas{margin-left:auto}
+.dc-shell .mkc-sel-cifra{min-width:190px}
+.dc-shell .mkc-filtros .ui-select{max-width:230px}
+/* Un filtro puesto se ve puesto: borde y fondo del color de marca. */
+.dc-shell .mkc-filtros .mkc-sel-activo{border-color:var(--brand-secondary);
+  background:color-mix(in srgb,var(--brand-secondary) 14%,transparent)}
+.dc-shell .mkc-punto{display:inline-block;width:9px;height:9px;border-radius:3px}
+
+/* --- La cifra grande --- */
+.dc-shell .mkc-grande{padding-bottom:var(--s4)}
+.dc-shell .mkc-total{display:grid;gap:4px;text-align:right}
+.dc-shell .mkc-total-fila{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s3)}
+.dc-shell .mkc-cifra{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.dc-shell .mkc-lienzo{margin-top:var(--s3)}
+.dc-shell .mkc .serie,.dc-shell .mkc .serie-capas{height:300px}
+.dc-shell .mkc .serie{gap:6px}
+.dc-shell .mkc .serie-eje{gap:6px;margin-top:8px;font-size:11px}
+.dc-shell .mkc .curva{--h:300px}
+.dc-shell .mkc .mapa-dias{grid-template-columns:repeat(auto-fit,minmax(min(100%,64px),1fr));gap:8px}
+.dc-shell .mkc .mapa-dia{min-height:64px;font-size:14px}
+.dc-shell .mkc-quieto{cursor:default}
+
+/* --- Aporte al cambio --- */
+.dc-shell .mkc-controles{display:inline-flex;align-items:center;gap:var(--s2)}
+.dc-shell .mkc-filas{display:grid;gap:2px;margin-top:var(--s2)}
+.dc-shell .mkc-fila{display:grid;align-items:center;gap:var(--s3);width:100%;text-align:left;
+  grid-template-columns:minmax(140px,1.6fr) minmax(120px,auto) minmax(90px,auto) minmax(160px,2fr) 84px;
+  padding:9px var(--s3);border-radius:var(--radius-control);border:1px solid transparent;
+  background:transparent;color:var(--text-on-surface);cursor:pointer;
+  animation:mkcFila .45s var(--crecer) backwards;animation-delay:calc(var(--i) * 35ms);
+  transition:background-color .16s ease,border-color .16s ease}
+.dc-shell .mkc-fila:hover{background:color-mix(in srgb,var(--text-on-surface) 5%,transparent)}
+.dc-shell .mkc-fila:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:1px}
+.dc-shell .mkc-fila[aria-pressed="true"]{border-color:var(--brand-secondary);
+  background:color-mix(in srgb,var(--brand-secondary) 10%,transparent)}
+.dc-shell .mkc-nom{display:grid;min-width:0}
+.dc-shell .mkc-nom b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .mkc-nom small{font-size:11px;color:var(--text-muted-40);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .mkc-valores{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;white-space:nowrap}
+.dc-shell .mkc-valores b{font-weight:800}
+.dc-shell .mkc-flecha{font-size:11px}
+.dc-shell .mkc-vol{font-size:12px;white-space:nowrap}
+.dc-shell .mkc-regla{position:relative;height:14px}
+.dc-shell .mkc-eje{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--border-main)}
+.dc-shell .mkc-barra{position:absolute;top:2px;bottom:2px;border-radius:3px;
+  transition:width .7s var(--crecer)}
+.dc-shell .mkc-aporte{font-size:13px;font-weight:800;text-align:right;white-space:nowrap}
+.dc-shell .mkc-pie{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s3)}
+.dc-shell .mkc-vacio{margin:var(--s3) 0 0}
+
+@media (max-width:760px){
+  .dc-shell .mkc-fechas{margin-left:0;width:100%}
+  .dc-shell .mkc-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  .dc-shell .mkc-vol{display:none}
+  .dc-shell .mkc-regla{grid-column:1 / -1}
+  .dc-shell .mkc-cifra{font-size:26px}
+  .dc-shell .mkc .serie,.dc-shell .mkc .serie-capas{height:220px}
+  .dc-shell .mkc .curva{--h:220px}
+}
+
+@keyframes mkcFila{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .mkc-fila{animation:none}
+  .dc-shell .mkc-barra{transition:none}
+}

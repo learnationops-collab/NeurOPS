@@ -116,13 +116,13 @@ def setting_analizar_lista():
 
 @bp.route('/setting/cambio', methods=['GET'])
 def setting_cambio():
-    """Marketing › Setting › Change (ADR-W502): cada cifra de Setting por día, con el formato de la Variabilidad comercial."""
+    """Marketing › Setting › Change (ADR-W502, ADR-W520): las sumas por día de cada palabra y anuncio, para filtrar y abrir."""
     from app.services import setting_cambio_service
     try:
         desde, hasta = _periodo()
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
-    return jsonify(setting_cambio_service.series(desde, hasta)), 200
+    return jsonify(setting_cambio_service.vista(desde, hasta)), 200
 
 
 @bp.route('/setting/analizar/audiencia', methods=['GET'])

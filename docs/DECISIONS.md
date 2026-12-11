@@ -4380,3 +4380,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Leadership suma `POST /rapido/inbox/{id}/aceptar` y `aceptar` en el `puede` del seguimiento. Work ofrece `aceptar` en las tareas `sin_aceptar` de quien mira (en el chat y en la herramienta); al aceptarla pasa a por definir o, si su borrador estaba completo, a definida. Quien la pidió recibe el aviso en Leadership.
 - **Qué se pierde:** nada. Lo que le falte al borrador se sigue definiendo en Leadership.
 - **Consecuencias:** sin migraciones. Hay que subir Leadership antes que Work o el botón da error.
+
+## ADR-W520 · Setting › Change: una cifra por vez, con filtros y el aporte de cada grupo
+
+- **Fecha:** 11/12/2026 · **Estado:** implementada (sigue a ADR-W502) · **Subsistema:** Marketing › Setting › Change (`setting_cambio_service.vista`, `setting-cambio/CambioSetting.jsx`, `cuentas.js`).
+- **Contexto:** Mario veía seis tarjetas chicas a la vez, con Vista y Capas en pestañas, y solo podía cortar por Lead magnet / Direct sale. El % de cualificación venía cayendo y no tenía cómo saber por qué: quería ver una cifra en grande y filtrarla por campaña, conjunto, creativo y palabra clave.
+- **Decisión:**
+  - Una cifra por vez, en grande (300 px). Arriba, desplegables: **Cifra**, **Vista** (barras, curva, mapa) y **Capas** (comparar, picos y caídas, tendencia, reparto; varias a la vez), y «Contra» cuando hay período y semana anterior.
+  - Fila **Filtrar**: funnel, campaña, conjunto, creativo y palabra clave, desplegables de varias opciones. Cada uno muestra lo que dejan los otros filtros, de más a menos volumen, con la cifra de cada opción al lado.
+  - Tarjeta **Aporte al cambio**: abre la cifra por la dimensión elegida y dice cuánto sumó o restó cada grupo contra la referencia (los mismos días), con una barra que sale del centro. En una tasa el aporte es su numerador sobre el denominador del total, así cuenta nivel y peso y los aportes suman el cambio exacto. Tocar un grupo lo filtra. Ordena por aporte, valor o volumen.
+  - La cifra de arriba de una tasa es la del período (cualificados / entrantes), no el promedio de las tasas diarias; abajo dice la cuenta («304 cualificados / 854 entrantes»). Los costos bajan cuando mejoran: su chip se pinta al revés.
+  - El backend manda **unidades** (palabra × anuncio de Meta) con siete sumas por día en el período, el anterior y la semana anterior; la pantalla filtra y calcula. Gasto y resultados de Meta son del anuncio exacto. Entrantes, cualificados, agendas y ventas van al anuncio del que vino el DM (`anuncios_atribucion_service.anuncios_por_persona`, nuevo) y, si no se sabe, al anuncio principal de su palabra (el que más gastó), como el conjunto en la tabla de palabras.
+- **Qué se pierde:** el detalle de un día al tocar su chip de pico o caída y la capa «Palabras» (la reemplaza «Reparto», que sigue al «Por» de abajo). El corte por campaña, conjunto o creativo de los leads sin anuncio guardado es el de su anuncio principal, no el real.

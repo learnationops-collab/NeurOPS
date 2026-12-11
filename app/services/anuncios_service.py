@@ -137,7 +137,8 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
 
     atribucion = atribucion or {}
     # `ids`: las agendas de cada palabra (las abre la lista por palabra clave de `fuentes_registros_service`).
-    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter), 'ids': [], 'personas': []})
+    por_clave = defaultdict(lambda: {'agendas': 0, 'dias': Counter(), 'por_grupo': defaultdict(Counter), 'ids': [], 'personas': [],
+                                     'altas': []})
     sin_atribuir = 0
     for p in personas:
         # La cita más reciente que diga una palabra clave (la que eligió el setter, si la hay).
@@ -150,6 +151,7 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
         por_clave[clave]['dias'][p['alta']] += 1
         por_clave[clave]['ids'].append(p['agenda_id'])
         por_clave[clave]['personas'].append(p['person_uuid'])
+        por_clave[clave]['altas'].append(p['alta'])  # el día de cada persona (Setting › Change, ADR-W520)
         grupo = atribucion.get((p['person_uuid'], clave))
         if grupo:
             por_clave[clave]['por_grupo'][grupo]['agendas'] += 1

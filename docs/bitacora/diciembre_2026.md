@@ -1030,3 +1030,8 @@
 - Nueva herramienta «Reuniones» para auditar lo que salió de cada una, los pendientes por persona y el canal de cada serie. Las 1:1 quedan como propuestas para revisar ahí.
 - Recordatorios diarios de tareas vencidas y preguntas abiertas. Solo se leen las reuniones desde el deploy (las viejas no).
 - Migración `b5d1e7a3c9f2` (dos columnas en `meeting_notes`).
+
+### 11/12/2026 · Setting › Change: una cifra por vez, con filtros (ADR-W520)
+- Se elige la cifra en un desplegable y se ve en grande; Vista y Capas también pasan a desplegables.
+- Filtros por funnel, campaña, conjunto, creativo y palabra clave, con la cifra de cada opción al lado.
+- Nueva tarjeta «Aporte al cambio»: qué grupo subió o bajó la cifra contra el período anterior; tocarlo lo filtra.
