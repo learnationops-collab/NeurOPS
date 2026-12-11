@@ -10,6 +10,7 @@ import { Embudo, Tiles, Verificacion } from './PanelesArriba';
 import TablaClaves from './TablaClaves';
 import { Paises, PorQue, Segmentos } from './PanelesLectura';
 import AudienciaMeta from './AudienciaMeta';
+import Cierre from './Cierre';
 import { CUADRES, Claves } from './Cuadres';
 import { Ficha } from './FichaClave';
 import { enMeta, metaDeClave, rotuloFunnel, num, pedirAnalizar, pedirLista } from './cuentas';
@@ -110,8 +111,10 @@ const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla', slot = nul
                 {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} slot={slot} /> : (
                     <>
                         <Tiles d={d} ver={ver} cuadre={cuadre} />
+                        <Cierre rango={rango} version={version} ver={ver} parte="tiles" />
                         <Embudo d={d} ver={ver} />
                         <Verificacion d={d} ver={ver} cuadre={cuadre} />
+                        <Cierre rango={rango} version={version} ver={ver} parte="claves" />
                         <PorQue d={d} ver={ver} />
                         <Paises d={d} ver={ver} />
                         <AudienciaMeta d={d} rango={rango} />

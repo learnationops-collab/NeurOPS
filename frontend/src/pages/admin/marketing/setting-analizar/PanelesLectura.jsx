@@ -3,7 +3,7 @@ import { Hand, Zap } from 'lucide-react';
 import { Select } from '../../../../components/standard';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Vacio, v } from '../../../comercial/components/PiezasAnalizar';
-import { BANDERA, dia, num, pct } from './cuentas';
+import { BANDERA, dia, num, pct, usd } from './cuentas';
 
 const COLOR_RESPUESTA = { Estudiante: 'var(--brand-secondary)', 'Médico graduado': 'var(--info)', 'Otra carrera': 'var(--warning)' };
 const COLOR_SEGMENTO = { A: 'var(--success)', B: 'var(--info)', C: 'var(--warning)', D: 'var(--error)', sin: 'var(--text-muted)' };
@@ -80,11 +80,59 @@ export const PorQue = ({ d, ver }) => {
 };
 
 /** Las agendas de Setting por el prefijo del WhatsApp; la barra verde, las que se presentaron. */
-export const Paises = ({ d, ver }) => {
-    const max = Math.max(...d.paises.map((p) => p.agendas), 1);
+/** El cash de Setting por país (Mario, 11/12/2026): cuánto del cash cobrado deja cada país, de todas o de una palabra. */
+const CashPais = ({ d, ver, clave }) => {
+    const nombre = (k) => d.nombres_pais?.[k] || k;
+    const claves = clave === 'todas' ? d.claves : d.claves.filter((x) => x.clave === clave);
+    const t = {};
+    claves.forEach((c) => (c.paises_ventas || []).forEach(([k, n, cash]) => {
+        t[k] = t[k] || { key: k, ventas: 0, cash: 0 };
+        t[k].ventas += n;
+        t[k].cash += cash;
+    }));
+    const filas = Object.values(t).sort((a, b) => b.cash - a.cash);
+    const total = filas.reduce((a, f) => a + f.cash, 0);
+    const max = Math.max(...filas.map((f) => f.cash), 1);
+    if (!filas.length) return <Vacio texto="Sin ventas en el período." />;
     return (
-        <Panel id="p-paises" className="tc-c5" cab={<PanelCab titulo="Por país" ayuda="Agendas de Setting por el código del WhatsApp. La barra verde, las que se presentaron. Cayeron: no show y canceladas." />}>
-            {!d.paises.length ? <Vacio texto="Sin agendas en el período." /> : (
+        <>
+            <div className="sa-ppx sa-ppx-cab sa-ppx-cash"><span>País</span><span>Cash</span><span>%</span><span>Ventas</span><span>Ticket</span></div>
+            {filas.map((f, i) => (
+                <button key={f.key} type="button" className="sa-ppx sa-ppx-cash" style={{ '--i': i }}
+                    title={`${nombre(f.key)}: ${usd(f.cash)} de ${usd(total)} (${pct(f.cash, total) ?? '—'}%) · ${f.ventas} ventas`}
+                    onClick={() => ver('ventas', { clave: clave === 'todas' ? undefined : clave, titulo: `Ventas${clave === 'todas' ? '' : ` · ${claves[0]?.nombre}`}` })}>
+                    <span className="sa-ppx-pais"><em>{BANDERA[f.key] || '🏳️'}</em>{nombre(f.key)}</span>
+                    <span className="sa-ppx-barra sa-ppx-barra-cash">
+                        <span style={{ width: `${(100 * f.cash) / max}%` }} />
+                        <small>{usd(f.cash)}</small>
+                    </span>
+                    <span className="sa-ppx-n sa-ppx-pct">{pct(f.cash, total) ?? '—'}%</span>
+                    <span className="sa-ppx-n">{f.ventas}</span>
+                    <span className="sa-ppx-n">{usd(f.ventas ? f.cash / f.ventas : null)}</span>
+                </button>
+            ))}
+        </>
+    );
+};
+
+export const Paises = ({ d, ver }) => {
+    const [vista, setVista] = useState('agendas');
+    const [clave, setClave] = useState('todas');
+    const max = Math.max(...d.paises.map((p) => p.agendas), 1);
+    const conVentas = d.claves.filter((x) => (x.paises_ventas || []).length);
+    return (
+        <Panel id="p-paises" className="tc-c5" cab={(
+            <PanelCab titulo="Por país" ayuda="País por el código del WhatsApp. Agendas: la barra verde, las que se presentaron; cayeron, no show y canceladas. Cash: cuánto del cash de Setting dejó cada país, de todas las palabras o de una.">
+                <span className="sa-ck-ctrl">
+                    {vista === 'cash' && conVentas.length > 0 && (
+                        <Select size="sm" label="Palabra clave" value={clave} onChange={(k) => setClave(k || 'todas')}
+                            options={[{ value: 'todas', label: 'Todas' }, ...conVentas.map((x) => ({ value: x.clave, label: x.nombre, meta: usd(x.new_cash) }))]} />
+                    )}
+                    <Tabs valor={vista} onChange={setVista} aria="Qué mirar por país" ops={[['agendas', 'Agendas'], ['cash', 'Cash']]} />
+                </span>
+            </PanelCab>
+        )}>
+            {vista === 'cash' ? <CashPais d={d} ver={ver} clave={clave} /> : !d.paises.length ? <Vacio texto="Sin agendas en el período." /> : (
                 <>
                     <div className="sa-ppx sa-ppx-cab"><span>País</span><span>Agendas · presentes</span><span>Show up</span><span>Cayeron</span></div>
                     {d.paises.map((p) => (

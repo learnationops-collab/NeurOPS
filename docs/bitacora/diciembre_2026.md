@@ -1055,3 +1055,8 @@
 - Sale de 9 a 21 h con el tope del número; lo que no entra hoy sale los días siguientes. Se puede programar y frenar.
 - Quién contesta: setting o triage. Con flujo asociado, la primera respuesta lo arranca (desde el botón tocado si coincide).
 - Migración `c3e5a7b9d1f4` (tabla `wa_broadcasts`).
+
+### 11/12/2026 · Setting › Dashboard: show up, close rate y ticket por palabra clave (ADR-W523)
+- Tiles nuevos con el diseño de Closing: Show up, Presentación (decisores y cierre por presentación) y Close rate (ticket y con señas).
+- «Desde la agenda, por palabra clave»: ranking de una cifra por vez contra Setting entero, o tabla con todas.
+- «Por país» › Cash: qué parte del cash deja cada país, de todas o de una palabra.

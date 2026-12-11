@@ -114,6 +114,17 @@ def setting_analizar_lista():
     return jsonify(datos), 200
 
 
+@bp.route('/setting/cierre', methods=['GET'])
+def setting_cierre():
+    """Setting › Dashboard › Desde la agenda (ADR-W523): show up, presentación, decisores, close rate y ticket por palabra."""
+    from app.services import setting_cierre_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_cierre_service.vista(desde, hasta)), 200
+
+
 @bp.route('/setting/cambio', methods=['GET'])
 def setting_cambio():
     """Marketing › Setting › Change (ADR-W502, ADR-W520): las sumas por día de cada palabra y anuncio, para filtrar y abrir."""

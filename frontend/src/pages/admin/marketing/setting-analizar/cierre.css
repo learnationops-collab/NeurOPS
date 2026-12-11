@@ -1,0 +1,56 @@
+/* Setting › Dashboard › Desde la agenda (ADR-W523). */
+.dc-shell .sa-tiles.sa-tiles-cierre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .dc-shell .sa-tiles.sa-tiles-cierre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .dc-shell .sa-tiles.sa-tiles-cierre { grid-template-columns: minmax(0, 1fr); } }
+
+.dc-shell .sa-ck-ctrl { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Ranking: una palabra por fila, la barra hasta su cifra y la marca blanca de Setting entero. */
+.dc-shell .sa-ck { display: grid; gap: 2px; }
+.dc-shell .sa-ck-fila { display: grid; grid-template-columns: minmax(110px, 180px) minmax(120px, 1fr) 72px minmax(150px, 230px); align-items: center; gap: 14px;
+    width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+    animation: saCkEntra .36s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i, 0) * 28ms); }
+.dc-shell .sa-ck-fila:hover, .dc-shell .sa-ck-fila:focus-visible { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-ck-fila:hover .sa-ck-pista i { filter: brightness(1.15); }
+.dc-shell .sa-ck-nom { font-size: 13px; font-weight: 600; }
+.dc-shell .sa-ck-pista { position: relative; height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--text-on-surface) 7%, transparent); }
+.dc-shell .sa-ck-pista i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: var(--c);
+    transform: scaleX(var(--w, 0)); transform-origin: left; animation: saCkCrece .7s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(80ms + var(--i, 0) * 28ms);
+    transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.dc-shell .sa-ck-pista em { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--text-on-surface); opacity: .8; }
+.dc-shell .sa-ck-fila > b { font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; color: var(--c); }
+.dc-shell .sa-ck-fila > small { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dc-shell .sa-ck-poca .sa-ck-nom { color: var(--text-muted); }
+@keyframes saCkEntra { from { opacity: 0; transform: translateY(4px); } }
+@keyframes saCkCrece { from { transform: scaleX(0); } }
+
+/* Tabla: todas las tasas de cada palabra, en verde o rojo contra las de Setting. */
+.dc-shell .sa-ck-tabla { display: grid; gap: 2px; overflow-x: auto; }
+.dc-shell .sa-ck-tr { display: grid; grid-template-columns: minmax(120px, 1.4fr) repeat(10, minmax(64px, 1fr)); align-items: center; gap: 10px; min-width: 860px;
+    padding: 8px 10px; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; }
+.dc-shell button.sa-ck-tr { cursor: pointer; animation: saCkEntra .32s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i, 0) * 22ms); }
+.dc-shell button.sa-ck-tr:hover, .dc-shell button.sa-ck-tr:focus-visible { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-ck-cab { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .sa-ck-cab > span:nth-child(n+2) { text-align: right; }
+.dc-shell .sa-ck-n { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-ck-bien { color: var(--success); }
+.dc-shell .sa-ck-mal { color: var(--error); }
+.dc-shell .sa-ck-sh { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.dc-shell .sa-ck-sh i { width: 28px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--success) 20%, transparent);
+    box-shadow: inset calc(28px * var(--w, 0)) 0 0 var(--success); }
+.dc-shell .sa-ck-total { margin-top: 4px; border-top: 1px solid color-mix(in srgb, var(--text-on-surface) 10%, transparent); border-radius: 0; }
+.dc-shell .sa-ck-total .sa-ck-nom, .dc-shell .sa-ck-total .sa-ck-n { font-weight: 800; }
+
+/* Por país › Cash */
+.dc-shell .sa-ppx.sa-ppx-cash { grid-template-columns: minmax(92px, 1fr) minmax(90px, 1.5fr) 40px 44px 60px; }
+.dc-shell .sa-ppx-barra-cash > span { background: var(--success); }
+.dc-shell .sa-ppx-cash .sa-ppx-pct { color: var(--success); }
+.dc-shell button.sa-ppx-cash { animation: saCkEntra .32s both cubic-bezier(.2, .8, .2, 1); animation-delay: calc(var(--i, 0) * 28ms); }
+
+@media (max-width: 760px) {
+    .dc-shell .sa-ck-fila { grid-template-columns: minmax(90px, 1fr) minmax(80px, 1.3fr) 60px; }
+    .dc-shell .sa-ck-fila > small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dc-shell .sa-ck-fila, .dc-shell .sa-ck-pista i, .dc-shell button.sa-ck-tr, .dc-shell button.sa-ppx-cash { animation: none; }
+}
