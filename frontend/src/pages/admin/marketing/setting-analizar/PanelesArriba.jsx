@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, Percent, PiggyBank, Rocket, ShoppingBag, Ticket, UserCheck } from 'lucide-react';
+import { CalendarCheck, Coins, Percent, PiggyBank, Rocket, ShoppingBag, Ticket, UserCheck } from 'lucide-react';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Tile, v } from '../../../comercial/components/PiezasAnalizar';
 import {
@@ -49,10 +49,12 @@ export const Tiles = ({ d, ver, cuadre }) => {
                             onClick: () => ver('ventas', { titulo: 'Ventas' }) },
                     ]} />} />
             <Tile label="Cash collected" valor={usd(s.new_cash)} color={v('success')}
-                help={`Lo cobrado de las ventas nuevas de Setting en el período, neto de la pasarela. ROAS: cash ÷ gasto en anuncios. ROI: lo que queda después de las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y del gasto, sobre el gasto (1.9x: ganaste 1.9 veces lo invertido). Ticket promedio: cash ÷ ventas.`}
+                help={`Lo cobrado de las ventas nuevas de Setting en el período, neto de la pasarela. Inversión: el gasto en los anuncios de Setting. ROAS: cash ÷ gasto en anuncios. ROI: lo que queda después de las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y del gasto, sobre el gasto (1.9x: ganaste 1.9 veces lo invertido). Ticket promedio: cash ÷ ventas.`}
                 humo={[v('success'), v('brand-secondary'), v('warning'), v('info')]}
                 ver={() => ver('new_cash', { titulo: 'New cash' })}
-                sub={<Fichas cols={3} items={[
+                sub={<Fichas cols={4} items={[
+                    { clave: 'inversion', Icono: Coins, rot: 'Inversión', valor: usd(s.gasto), color: v('warning'),
+                        titulo: `Meta: ${usd(meta.gasto)}`, onClick: () => ver('gasto', { titulo: 'Gasto por anuncio' }) },
                     { clave: 'roas', Icono: Rocket, rot: 'ROAS', valor: veces(roasX), color: colorRoas(roasX),
                         titulo: `${usd(s.new_cash)} de cash sobre ${usd(s.gasto)} de gasto` },
                     { clave: 'roi', Icono: PiggyBank, rot: 'ROI', valor: veces(roi), color: roi == null ? v('text-muted') : roi >= 1 ? v('success') : roi >= 0 ? v('warning') : v('error'),

@@ -1,4 +1,5 @@
 import React from 'react';
+import './kpiOjo.css';
 import { ArrowRight, ChevronsDown, Eye } from 'lucide-react';
 import { Humo, Tip, useMontado } from './Shared';
 import Cifra from './Cifra';
@@ -143,11 +144,18 @@ export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, c
         <div className="kpi-cab">
             <p className="t-eyebrow">{label}</p>
             <Tip texto={help} titulo={label} />
-            {antes?.previo != null ? (
-                <span style={{ marginLeft: 'auto' }}>
-                    <DeltaRel actual={antes.actual} previo={antes.previo} mejorBaja={antes.mejorBaja} />
+            {/* El delta y, arriba a la derecha, el ojo que abre los registros (Mario, 10/12/2026, ADR-W510). */}
+            {(antes?.previo != null || delta || ver) && (
+                <span className="kpi-cab-der">
+                    {antes?.previo != null ? <DeltaRel actual={antes.actual} previo={antes.previo} mejorBaja={antes.mejorBaja} />
+                        : delta && <Delta delta={delta} actual={valor} />}
+                    {ver && (
+                        <button type="button" className="kpi-ojo" onClick={ver} title="Ver los registros" aria-label={`Ver los registros de ${label}`}>
+                            <Eye size={16} strokeWidth={2.1} aria-hidden="true" />
+                        </button>
+                    )}
                 </span>
-            ) : delta && <span style={{ marginLeft: 'auto' }}><Delta delta={delta} actual={valor} /></span>}
+            )}
         </div>
         <div className="kpi-cifra">
             {cuenta ? (
@@ -168,14 +176,8 @@ export const Tile = ({ label, help, valor, color, sub, delta, humo, ver, baja, c
             )}
             {sub && <p className="kpi-sub num">{sub}</p>}
         </div>
-        {(ver || baja || antes?.previo != null) && (
+        {(baja || antes?.previo != null) && (
             <div className="kpi-acciones">
-                {ver && (
-                    <button type="button" className="kpi-acc kpi-acc--solo" onClick={ver}
-                        title="Ver los registros" aria-label="Ver los registros">
-                        <Eye size={14} />
-                    </button>
-                )}
                 {baja && (
                     <button type="button" className="kpi-acc kpi-acc--solo" onClick={() => bajarA(baja)}
                         title="Profundizar: bajar al desglose" aria-label="Profundizar: bajar al desglose">

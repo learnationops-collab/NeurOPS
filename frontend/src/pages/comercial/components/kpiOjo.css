@@ -1,0 +1,30 @@
+/* El ojo de los tiles (ADR-W510): arriba a la derecha, abre los registros de la cifra. Quieto se ve tenue; al pasar por la
+   tarjeta se enciende y mira; al pasar por él parpadea, se pinta de marca y suelta un anillo. También el de Marketing (.mk-kpi-ver). */
+.dc-shell .kpi-cab-der{margin-left:auto;display:inline-flex;align-items:center;gap:var(--s2);flex:none}
+.dc-shell .kpi-ojo,.dc-shell .mk-kpi-ver{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;
+  border-radius:50%;cursor:pointer;color:var(--text-muted);
+  background:color-mix(in srgb,var(--text-on-surface) 5%,transparent);border:1px solid var(--border-subtle);
+  backdrop-filter:blur(8px);transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease}
+.dc-shell .kpi-ojo svg,.dc-shell .mk-kpi-ver svg{width:16px;height:16px;transform-origin:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.dc-shell .kpi-ojo svg circle,.dc-shell .mk-kpi-ver svg circle{transform-box:fill-box;transform-origin:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+/* La tarjeta en foco: el ojo se enciende y la pupila mira hacia la cifra. */
+.dc-shell .kpi:hover .kpi-ojo,.dc-shell .kpi:hover .mk-kpi-ver{color:var(--text-on-surface);border-color:var(--border-main)}
+.dc-shell .kpi:hover .kpi-ojo svg circle,.dc-shell .kpi:hover .mk-kpi-ver svg circle{transform:translate(-1.5px,.5px) scale(.9)}
+/* Sobre el ojo: parpadea, la pupila vuelve al centro y crece, y un anillo de marca se expande. */
+.dc-shell .kpi-ojo:hover,.dc-shell .kpi-ojo:focus-visible,.dc-shell .mk-kpi-ver:hover,.dc-shell .mk-kpi-ver:focus-visible{outline:none;
+  color:var(--brand-secondary);border-color:color-mix(in srgb,var(--brand-secondary) 70%,transparent);
+  background:color-mix(in srgb,var(--brand-secondary) 16%,transparent);transform:translateY(-1px) scale(1.06);
+  box-shadow:0 6px 18px -6px color-mix(in srgb,var(--brand-secondary) 70%,transparent)}
+.dc-shell .kpi-ojo:hover svg,.dc-shell .mk-kpi-ver:hover svg{animation:kpiParpadeo .5s ease .05s}
+.dc-shell .kpi-ojo:hover svg circle,.dc-shell .mk-kpi-ver:hover svg circle{transform:scale(1.25)}
+.dc-shell .kpi-ojo::before,.dc-shell .mk-kpi-ver::before{content:'';position:absolute;inset:-1px;border-radius:50%;pointer-events:none;
+  border:1.5px solid var(--brand-secondary);opacity:0}
+.dc-shell .kpi-ojo:hover::before,.dc-shell .mk-kpi-ver:hover::before{animation:kpiAnillo .7s cubic-bezier(.16,1,.3,1)}
+.dc-shell .kpi-ojo:active,.dc-shell .mk-kpi-ver:active{transform:scale(.92)}
+.dc-shell .kpi-ojo:focus-visible,.dc-shell .mk-kpi-ver:focus-visible{box-shadow:0 0 0 2px var(--info)}
+@keyframes kpiParpadeo{0%,100%{transform:scaleY(1)}40%,55%{transform:scaleY(.08)}}
+@keyframes kpiAnillo{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .kpi-ojo,.dc-shell .mk-kpi-ver,.dc-shell .kpi-ojo svg,.dc-shell .mk-kpi-ver svg,.dc-shell .kpi-ojo svg circle,.dc-shell .mk-kpi-ver svg circle{transition:none}
+  .dc-shell .kpi-ojo:hover svg,.dc-shell .mk-kpi-ver:hover svg,.dc-shell .kpi-ojo:hover::before,.dc-shell .mk-kpi-ver:hover::before{animation:none}
+}

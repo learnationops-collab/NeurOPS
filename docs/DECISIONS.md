@@ -4295,3 +4295,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** la venta solo etiquetaba en Ágora a quien tenía Discord cargado: las menciones salían de los `<@id>` del texto. Andrés Aguilar (closer) y Kerwin (dirección comercial) no tienen Discord, así que no les llegaba. Mario pidió que llegue a closer, setter y a la dirección comercial.
 - **Decisión:** `Aviso` lleva `correos` (las cuentas a etiquetar) y `para_academia` los manda como `menciones`; `academia.armar` los junta con los del texto, sin repetir y hasta 10. La venta etiqueta a closer, setter, triage y a todos los usuarios activos con rol `director_comercial`.
 - **Qué se pierde:** nada. Discord sigue igual.
+## ADR-W510 · El ojo de los tiles, arriba a la derecha y con movimiento; Inversión en Cash collected
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada
+- **Contexto:** el botón para ver los registros de cada tile quedaba abajo a la izquierda, solo, y ocupaba una fila. Mario lo quiere arriba a la derecha y mejor diseñado, en todos los tiles. En Cash collected sobraba lugar para la inversión.
+- **Decisión:**
+  - `Tile` (todas las pantallas que lo usan) lleva el ojo en la cabecera, a la derecha, junto al delta si hay. Tenue en reposo; al pasar por la tarjeta se enciende y la pupila mira; al pasar por él parpadea, se pinta de marca y suelta un anillo. El mismo estilo va en el ojo de los tiles de Marketing (`.mk-kpi-ver`). `kpiOjo.css`.
+  - Setting › Cash collected suma **Inversión** (el gasto de Setting; abre el gasto por anuncio) antes de ROAS, ROI y Ticket.
+- **Qué se pierde:** la fila de abajo del tile solo queda para «Profundizar» y «antes», donde los hay.

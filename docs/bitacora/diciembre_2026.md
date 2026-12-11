@@ -990,3 +990,6 @@
 - «Ágora» en Montserrat Black y rosa sólido; antes salía en Inter fina porque el estilo general de Work la pisaba.
 - Una sola línea de porqué: «Por la plaza griega donde todos se juntaban a conversar.»
 - El humo de marca adentro de la tarjeta, sin anillo azul al abrir. Lo ven todos una vez más.
+### 10/12/2026 · El ojo arriba a la derecha y la inversión en Cash collected (ADR-W510)
+- En todos los tiles, el ojo que abre los registros pasó arriba a la derecha: parpadea y se pinta al pasar el mouse.
+- Setting › Cash collected muestra también la inversión, al lado de ROAS, ROI y Ticket.
