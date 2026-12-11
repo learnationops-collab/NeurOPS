@@ -1,7 +1,7 @@
 # Reuniones con Learnito
 
 > Learnito lee cada reunión del equipo (las notas de Gemini en Drive) y cada Loom que alguien pega en el chat, saca las tareas, preguntas y avisos, crea las tareas en Leadership y, si es grupal, lo manda al canal **Reuniones** del chat en una tarjeta que ven solo quienes estuvieron, etiquetando a cada uno. La herramienta **Reuniones** de Work sirve para auditar lo que salió de cada una.
-> *Estado:* desde el 11/12/2026 (ADR-W518; Academia ADR-366; Leadership ADR-053). Canal Reuniones: ADR-W531 (Academia ADR-376). Mockup: `docs/mockups/analisis-reuniones/` (herramienta y chat) y `card.html` (tarjeta).
+> *Estado:* desde el 11/12/2026 (ADR-W518; Academia ADR-366; Leadership ADR-053). Canal Reuniones: ADR-W531 (Academia ADR-377). Mockup: `docs/mockups/analisis-reuniones/` (herramienta y chat) y `card.html` (tarjeta).
 
 ## 1. Piezas
 
