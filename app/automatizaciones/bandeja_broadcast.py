@@ -1,4 +1,4 @@
-"""Los del broadcast de un taller en el Inbox (ADR-W369): desde que sale, la plantilla está en el chat de cada uno.
+"""Los del broadcast de un taller (ADR-W369) o de la herramienta (ADR-W522) en el Inbox: desde que sale, la plantilla está en el chat de cada uno.
 
   · La bandeja de siempre no muestra a los que nunca escribieron y solo recibieron un broadcast de taller: serían
     cientos de filas por taller. Aparecen al elegir ese broadcast (`?broadcast=<etiqueta>`).
@@ -12,6 +12,7 @@ from app import db
 from app.automatizaciones.modelos import IgContacto
 from app.models.tag import TARGET_IG_CONTACT, Tag
 from app.models.whatsapp import WaEnvio
+from app.models.whatsapp_broadcast import WaBroadcast
 from app.models.whatsapp_taller import WaPasoTaller, WaPlanTaller
 
 DIAS_RECIENTES = 30
@@ -24,8 +25,10 @@ def de_la_etiqueta(consulta, etiqueta):
 
 
 def sin_los_mudos(consulta):
-    """Sin los que nunca escribieron y solo recibieron un broadcast de taller."""
-    de_taller = db.session.query(WaEnvio.contacto_id).filter(WaEnvio.paso_id.isnot(None), WaEnvio.contacto_id.isnot(None))
+    """Sin los que nunca escribieron y solo recibieron un broadcast de taller o de la herramienta (ADR-W522)."""
+    de_taller = db.session.query(WaEnvio.contacto_id).filter(
+        db.or_(WaEnvio.paso_id.isnot(None), WaEnvio.lote.in_(db.session.query(WaBroadcast.lote))),
+        WaEnvio.contacto_id.isnot(None))
     return consulta.filter(db.or_(IgContacto.ultimo_entrante_en.isnot(None), ~IgContacto.id.in_(de_taller)))
 
 
@@ -62,4 +65,8 @@ def recientes(ahora=None):
              .join(WaPasoTaller, WaPasoTaller.plan_id == WaPlanTaller.id)
              .filter(WaPasoTaller.lanzado_en >= desde, WaPlanTaller.etiqueta.isnot(None))
              .group_by(WaPlanTaller.etiqueta).order_by(db.func.min(WaPasoTaller.lanzado_en).desc()).all())
+    # Los de la herramienta (ADR-W522): desde que se mandaron, aunque todavía estén saliendo.
+    filas += (db.session.query(WaBroadcast.nombre, WaBroadcast.mandado_en)
+              .filter(WaBroadcast.mandado_en >= desde).all())
+    filas.sort(key=lambda f: f[1] or datetime.min, reverse=True)
     return [{'nombre': nombre, 'enviado_en': en.isoformat() + 'Z' if en else None} for nombre, en in filas]

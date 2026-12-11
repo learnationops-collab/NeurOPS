@@ -1,6 +1,7 @@
 """El mensaje del broadcast en el chat: la plantilla que recibió el lead queda como mensaje saliente (con su nombre
-y los botones al pie), para que el setter vea a qué está respondiendo. La de un taller entra al salir (ADR-W369):
-así el Inbox muestra también a los que no contestaron; la de un broadcast a mano, cuando el lead responde.
+y los botones al pie), para que el setter vea a qué está respondiendo. La de un taller o de un broadcast de la herramienta
+entra al salir (ADR-W369, ADR-W522): así el Inbox muestra también a los que no contestaron; la de un broadcast a mano
+de antes, cuando el lead responde.
 
 El texto de la plantilla sale de Meta (una vez por proceso; una plantilla nueva fuerza otra lectura). Su `mid`
 es el `wamid` del envío: se agrega una sola vez.
@@ -67,7 +68,12 @@ def marcar(contacto, envio):
         return
     from app.models.whatsapp_taller import WaPasoTaller
     paso = db.session.get(WaPasoTaller, envio.paso_id) if envio.paso_id else None
-    nombre = (paso.plan.etiqueta if paso else None) or 'Broadcast'
+    if paso:
+        nombre = paso.plan.etiqueta or 'Broadcast'
+    else:
+        from app.whatsapp.broadcasts import de_lote
+        broadcast = de_lote(envio.lote)  # uno de la herramienta (ADR-W522): su nombre es su etiqueta
+        nombre = broadcast.nombre if broadcast else 'Broadcast'
     desde = variables.get('broadcast_en') if variables.get('broadcast_nombre') == nombre else None
     variables.update(origen='broadcast', broadcast=envio.lote, plantilla=envio.plantilla, broadcast_nombre=nombre,
                      broadcast_en=desde or (envio.enviado_en.isoformat() if envio.enviado_en else None))
@@ -75,8 +81,9 @@ def marcar(contacto, envio):
 
 
 def al_salir(envio):
-    """Una plantilla de un taller recién mandada: al chat de su contacto y el contacto, a ese broadcast."""
-    contacto = db.session.get(IgContacto, envio.contacto_id) if envio.contacto_id and envio.paso_id else None
+    """Una plantilla recién mandada a un contacto que ya existe (la de un taller o la de un broadcast de la
+    herramienta, ADR-W522): al chat de su contacto y el contacto, a ese broadcast."""
+    contacto = db.session.get(IgContacto, envio.contacto_id) if envio.contacto_id else None
     if contacto is None:
         return
     registrar(contacto, envio)

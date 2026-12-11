@@ -47,10 +47,13 @@ def personas_24h(ahora):
 
 
 def usados_hoy(ahora):
-    """Lo que ocupa el tope: las personas de las últimas 24 h más las pendientes nuevas (sin vencer)."""
+    """Lo que ocupa el tope: las personas de las últimas 24 h más las pendientes nuevas (sin vencer). La cola de un
+    broadcast (ADR-W522) no reserva lugar: sale con lo que quede libre, después de los recordatorios de un taller."""
+    from app.whatsapp.broadcasts import lotes_de_broadcasts
     ya = personas_24h(ahora)
     pendientes = (db.session.query(WaEnvio.telefono).filter(
-        WaEnvio.estado == WaEnvio.PENDIENTE, db.or_(WaEnvio.vence_en.is_(None), WaEnvio.vence_en >= ahora)).distinct())
+        WaEnvio.estado == WaEnvio.PENDIENTE, db.or_(WaEnvio.vence_en.is_(None), WaEnvio.vence_en >= ahora),
+        ~WaEnvio.lote.in_(lotes_de_broadcasts())).distinct())
     return len(ya | {t for (t,) in pendientes})
 
 
@@ -201,7 +204,11 @@ def enviar_tanda(ahora=None, cliente=None):
     vencidos = WaEnvio.query.filter(WaEnvio.estado == WaEnvio.PENDIENTE, WaEnvio.vence_en < ahora).all()
     for e in vencidos:
         e.estado, e.error, e.actualizado_en = WaEnvio.FALLO, 'No salió a tiempo (tope del día o reloj parado)', ahora
-    pendientes = (WaEnvio.query.filter_by(estado=WaEnvio.PENDIENTE)
+    # Un broadcast (ADR-W522) sale de 9 a 21 h de Argentina y no antes de su hora programada.
+    from app.whatsapp.broadcasts import lotes_que_esperan
+    esperan = lotes_que_esperan(ahora)
+    pendientes = (WaEnvio.query.filter(WaEnvio.estado == WaEnvio.PENDIENTE,
+                                       *([~WaEnvio.lote.in_(esperan)] if esperan else []))
                   .order_by(WaEnvio.vence_en.is_(None), WaEnvio.vence_en, WaEnvio.id).limit(POR_VUELTA * 10).all())
     if not pendientes:
         db.session.commit()

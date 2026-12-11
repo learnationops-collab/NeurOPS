@@ -36,14 +36,16 @@ export const HERRAMIENTAS = [
         ancho: 1040,
         Componente: lazy(() => import('./herramientas/miSueldo/MiSueldoVentana.jsx')),
     },
-    // Broadcast de WhatsApp (ADR-W229): una plantilla aprobada a los próximos N de un CSV, a mano, con historial.
+    // Broadcast de WhatsApp (ADR-W522, antes ADR-W229): sobre cualquier cosa, paso a paso con el patrón de Estudiar:
+    // a quién (CSV, lista vieja, Academia), a quién no, el mensaje, quién contesta (setting o triage) y el flujo.
     {
         key: 'broadcast-wa',
         label: 'Broadcast de WhatsApp',
-        hint: 'Mandar una plantilla aprobada a una lista de números y ver qué pasó con cada uno',
+        hint: 'Mandar un mensaje a una lista, elegir quién contesta y qué flujo arranca',
         Icono: Megaphone,
-        roles: ['admin', 'operator'],
-        ancho: 620,
+        roles: ['admin', 'operator', 'director_marketing', 'triage', 'workshop'],   // Dari lo usa (mismo permiso que el del taller)
+        ancho: 1180,
+        completa: true,   // asistente paso a paso a toda la pantalla, dock incluido
         Componente: lazy(() => import('./herramientas/broadcastWa/BroadcastVentana.jsx')),
     },
     // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. Desde Planificar › Próximos

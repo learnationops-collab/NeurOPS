@@ -1,41 +1,71 @@
-// La herramienta «Broadcast de WhatsApp» (ADR-W229): mandar una plantilla aprobada a los próximos N de un CSV,
-// a mano y con el tope del día a la vista. Lo ya mandado se ve con «Historial»; las plantillas de Meta, su estado
-// y qué pasa al tocar cada botón, con «Plantillas». Los que responden entran al Inbox.
+// La herramienta «Broadcast de WhatsApp» (ADR-W522, antes ADR-W229): a pantalla completa, con el patrón de Estudiar.
+// Arranca en tus broadcasts (Hub); «Broadcast nuevo» y cada uno abren el asistente de seis pasos. Las plantillas (con
+// qué contesta cada botón) y los envíos a mano de antes quedan en sus vistas, con «Tus broadcasts» para volver.
 import { useState } from 'react';
-import { ChevronLeft, FileText, History, Plus } from 'lucide-react';
-import { Button } from '../../../components/standard';
-import { useBroadcast } from './useBroadcast';
-import Mandar from './Mandar';
+import { ChevronLeft, Plus } from 'lucide-react';
+import { Button, Toaster, Tooltip } from '../../../components/standard';
+import Asistente from './Asistente';
 import Historial from './Historial';
-import Plantillas from './Plantillas';
+import Hub from './Hub';
 import PlantillaNueva from './PlantillaNueva';
+import Plantillas from './Plantillas';
+import { useBroadcast } from './useBroadcast';
+import { useListaBroadcasts } from './useBroadcasts';
 import './broadcast.css';
+import '../broadcastTaller/asistente.css';
+import './broadcasts.css';
 
-const ROTULOS = { mandar: 'Mandar', historial: 'Historial', plantillas: 'Plantillas', nueva: 'Nueva plantilla' };
+function Vieja({ titulo, accion, onVolver, children }) {
+    return (
+        <div className="bwz-vieja">
+            <div className="bw-barra">
+                <Button variant="ghost" icon={<ChevronLeft />} onClick={onVolver}>Tus broadcasts</Button>
+                <span className="bw-rotulo">{titulo}</span>
+                {accion || <span />}
+            </div>
+            <div className="bw">{children}</div>
+        </div>
+    );
+}
+
+function Plantillas2({ onVolver }) {
+    const datos = useBroadcast();
+    const [base, setBase] = useState(undefined);
+    if (base !== undefined) {
+        return (
+            <Vieja titulo="Nueva plantilla" onVolver={() => setBase(undefined)}>
+                <PlantillaNueva key={base?.name || 'nueva'} base={base} datos={datos} onLista={() => setBase(undefined)} />
+            </Vieja>
+        );
+    }
+    return (
+        <Vieja titulo="Plantillas" onVolver={onVolver} accion={<Button variant="primary" icon={<Plus />} onClick={() => setBase(null)}>Nueva plantilla</Button>}>
+            <Plantillas datos={datos} onDuplicar={(p) => setBase(p)} />
+        </Vieja>
+    );
+}
+
+function Historial2({ onVolver }) {
+    const datos = useBroadcast();
+    return <Vieja titulo="Envíos a mano de antes" onVolver={onVolver}><Historial datos={datos} /></Vieja>;
+}
 
 export default function BroadcastVentana() {
-    const datos = useBroadcast();
-    const [vista, setVista] = useState('mandar');
-    const [base, setBase] = useState(null);
-    const nueva = (p = null) => { setBase(p); setVista('nueva'); };
-    const volver = vista === 'nueva' ? 'plantillas' : 'mandar';
+    const lista = useListaBroadcasts();
+    // vista: 'hub' · 'plantillas' · 'historial' · { id } (un broadcast; id null = uno nuevo)
+    const [vista, setVista] = useState('hub');
+    const alHub = () => { lista.recargar(); setVista('hub'); };
+    const crear = (nombre) => lista.crear(nombre).then((b) => setVista({ id: b.id }));
     return (
-        <div className="bw">
-            <div className="bw-barra">
-                {vista === 'mandar'
-                    ? <span className="bw-rotulo">Mandar</span>
-                    : <Button variant="ghost" icon={<ChevronLeft />} onClick={() => setVista(volver)}>{ROTULOS[volver]}</Button>}
-                <span className="bw-fila">
-                    {vista === 'mandar' && <Button icon={<FileText />} onClick={() => setVista('plantillas')}>Plantillas</Button>}
-                    {vista === 'mandar' && <Button icon={<History />} onClick={() => setVista('historial')}>Historial</Button>}
-                    {vista === 'plantillas' && <Button variant="primary" icon={<Plus />} onClick={() => nueva()}>Nueva plantilla</Button>}
-                    {vista === 'nueva' && <span className="bw-rotulo">Nueva plantilla</span>}
-                </span>
-            </div>
-            {vista === 'historial' && <Historial datos={datos} />}
-            {vista === 'plantillas' && <Plantillas datos={datos} onDuplicar={nueva} />}
-            {vista === 'nueva' && <PlantillaNueva key={base?.name || 'nueva'} base={base} datos={datos} onLista={() => setVista('plantillas')} />}
-            {vista === 'mandar' && <Mandar datos={datos} />}
+        <div className="bwz">
+            {vista === 'hub' && <Hub lista={lista} onNuevo={() => setVista({ id: null })} onAbrir={(id) => setVista({ id })}
+                onPlantillas={() => setVista('plantillas')} onHistorial={() => setVista('historial')} />}
+            {vista === 'plantillas' && <Plantillas2 onVolver={alHub} />}
+            {vista === 'historial' && <Historial2 onVolver={alHub} />}
+            {typeof vista === 'object' && <Asistente key={vista.id ?? 'nuevo'} id={vista.id} onCreado={crear} onSalir={alHub} />}
+            {/* La ventana tapa toda la pantalla: los avisos y las ayudas van adentro. */}
+            <Toaster />
+            <Tooltip />
         </div>
     );
 }

@@ -4,7 +4,8 @@
     conversación y el reparto igual que uno de Instagram). Abre la ventana de 24 h y queda como `IgMensaje`
     del lead. Si respondió a un broadcast, su `WaEnvio` pasa a «respondió» (con lo que escribió) y el contacto
     se marca con `variables.origen = 'broadcast'` y la plantilla (para medir de dónde vienen los leads).
-  · Si el contacto no tiene setter, se le asigna al setter activo con menos WhatsApp nuevos en 24 h.
+  · Si el contacto no tiene setter, se le asigna al setter activo con menos WhatsApp nuevos en 24 h (o a triage, si
+    viene de un broadcast que contesta triage, ADR-W522).
   · Estado de un mensaje enviado (sent/delivered/read/failed): actualiza su `WaEnvio`.
   · Con el motor (`motor`, lo pasa el reloj en modo real), el mensaje sigue por `flujos.py`. Sin motor solo se guarda.
   · Si llegó a otro número (`WaLinea`, p. ej. el +55 de Dari), la conversación es la de esa línea
@@ -17,6 +18,7 @@ from app import db
 from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.automatizaciones.reparto import setters_activos
 from app.models.tag import TARGET_IG_CONTACT
+from app.models.user import ROLE_TRIAGE, User
 from app.models.whatsapp import WaEnvio, WaLinea, WhatsappWebhookEvento
 from app.services import tags_service
 from app.whatsapp import academia, audiencia, plantilla_en_chat
@@ -49,8 +51,8 @@ def texto_de(mensaje):
     return f'{base}: {leyenda}' if leyenda else base
 
 
-def _setter_con_menos_carga(ahora):
-    candidatos = setters_activos()
+def _setter_con_menos_carga(ahora, candidatos=None):
+    candidatos = setters_activos() if candidatos is None else candidatos
     if not candidatos:
         return None
     filas = (db.session.query(IgContacto.setter_id, db.func.count(IgContacto.id))
@@ -60,6 +62,18 @@ def _setter_con_menos_carga(ahora):
              .group_by(IgContacto.setter_id).all())
     carga = dict(filas)
     return min(candidatos, key=lambda u: (carga.get(u.id, 0), u.id))
+
+
+def _quien_contesta(contacto, ahora):
+    """A quién va: si el contacto viene de un broadcast que contesta triage (ADR-W522), a la persona de triage con
+    menos WhatsApp nuevos en 24 h (o al setter, si no hay triage activo); si no, al setter con menos."""
+    from app.whatsapp.broadcasts import de_lote
+    broadcast = de_lote((contacto.variables or {}).get('broadcast'))
+    if broadcast and broadcast.contesta == broadcast.TRIAGE:
+        triage = User.query.filter(User.role == ROLE_TRIAGE, User.is_active.is_(True)).order_by(User.id).all()
+        if triage:
+            return _setter_con_menos_carga(ahora, triage)
+    return _setter_con_menos_carga(ahora)
 
 
 def _linea(valor):
@@ -79,7 +93,7 @@ def _contacto(telefono, nombre, ahora, linea=None):
         if linea.usuario_id:
             contacto.setter_id, contacto.asignado_en = linea.usuario_id, ahora
     elif contacto.setter_id is None:
-        setter = _setter_con_menos_carga(ahora)
+        setter = _quien_contesta(contacto, ahora)
         if setter:
             contacto.setter_id, contacto.asignado_en = setter.id, ahora
     return contacto

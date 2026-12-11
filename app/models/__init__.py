@@ -46,6 +46,7 @@ from .guia import Guia, GuiaProgreso
 from .instagram import InstagramWebhookEvento
 from .whatsapp import WhatsappWebhookEvento, WaEnvio, WaLinea, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente
 from .whatsapp_taller import WaPlanTaller, WaPasoTaller
+from .whatsapp_broadcast import WaBroadcast
 from .ai_usage import AiUsage
 from .intento_limitado import IntentoLimitado
 from .tag import Tag, TagGroup, TARGET_IG_CONTACT

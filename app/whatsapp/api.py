@@ -102,14 +102,14 @@ def enviar():
 
 @bp.route('/envios', methods=['GET'])
 @login_required
-@admin_required
+@broadcast_taller_required
 def listar():
     return jsonify({'lotes': historial.lotes(), 'hoy': _hoy()})
 
 
 @bp.route('/envios/<lote>', methods=['GET'])
 @login_required
-@admin_required
+@broadcast_taller_required
 def numeros(lote):
     return jsonify({'numeros': historial.numeros(lote)})
 
@@ -193,3 +193,4 @@ def crear_plantilla():
 from app.whatsapp import api_plantillas  # noqa: E402,F401  (registra sus rutas en este blueprint)
 from app.whatsapp import api_taller  # noqa: E402,F401
 from app.whatsapp import api_linea  # noqa: E402,F401  (escribir desde el número propio, ADR-W333)
+from app.whatsapp import api_broadcasts  # noqa: E402,F401  (el broadcast sobre cualquier cosa, ADR-W522)

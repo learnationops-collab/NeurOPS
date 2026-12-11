@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Broadcast del taller con el patrón de Estudiar (Ruta)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Mockup: el asistente de «Broadcast del taller» (ADR-W475) con el lenguaje del Estudiar nuevo de la Academia
+   (resources/css/estudiar.css, V1 · Ruta): escenario 1440×800 escalado, humo, vidrio, acento magenta,
+   ruta de pasos a la izquierda y una pregunta grande por pantalla. Datos de ejemplo. */
+html,body{margin:0;height:100%;background:#050a2e;overflow:hidden}
+body{font-family:'Montserrat','Helvetica Neue',Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}button{font-family:inherit;color:inherit;margin:0}h1,h2,h3,p{margin:0}
+:root{--mg:#ff3fa4;--mgl:#ff6ad5;--ac:#ff3fa4;--acl:#ff6ad5;--blue:#5b7cff;--ok:#2fbf8f;--okl:#5fe0b4;--warn:#d9a441;--warnl:#f0c56a;--err:#e85c4a;--errl:#ff8a7a;--ink:#020617;--t2:rgba(255,255,255,.68);--t3:rgba(255,255,255,.5);--r:16px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+#stage{position:absolute;left:0;top:0;width:1440px;height:800px;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse at 30% 0%,#141a6b 0%,#0a0e3d 45%,#050a2e 100%)}
+.humo{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 100%);opacity:.32}
+.humo i{position:absolute;width:520px;aspect-ratio:1;border-radius:50%;filter:blur(110px);mix-blend-mode:screen}
+.humo i:nth-child(1){background:#ff3fa4;left:-80px;top:-120px;animation:a1 23s ease-in-out infinite}
+.humo i:nth-child(2){background:#5b7cff;right:-60px;top:80px;animation:a2 29s ease-in-out infinite}
+.humo i:nth-child(3){background:#2fbf8f;left:40%;bottom:-260px;animation:a3 31s ease-in-out infinite}
+.humo i:nth-child(4){background:#1323c6;left:20%;top:30%;animation:a2 37s ease-in-out infinite reverse}
+@keyframes a1{50%{transform:translate(260px,140px) scale(1.25)}}@keyframes a2{50%{transform:translate(-220px,90px) scale(.85)}}@keyframes a3{50%{transform:translate(-180px,-120px) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* piezas del patrón (mismos nombres que estudiar.css) */
+.glass{border-radius:var(--r);border:1px solid rgba(255,255,255,.13);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.lbl{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.btn{white-space:nowrap;height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:transparent;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.btn:hover{background:rgba(255,255,255,.08)}.btn.sm{height:34px;padding:0 12px;font-size:11px}
+.cta{white-space:nowrap;height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--mg);color:var(--ink);font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;cursor:pointer;animation:ctaG 4s ease-in-out infinite;transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}.cta:disabled{opacity:.38;cursor:not-allowed;animation:none}
+.cta.big{height:60px;padding:0 30px;font-size:14px;border-radius:14px}
+@keyframes ctaG{0%,100%{box-shadow:0 12px 30px -10px rgba(255,63,164,.7)}50%{box-shadow:0 14px 36px -8px rgba(255,63,164,.85),0 0 22px 2px rgba(255,106,213,.35)}}
+.fade{animation:fd .45s cubic-bezier(.2,.9,.3,1) backwards}@keyframes fd{from{opacity:0;transform:translateY(12px);filter:blur(3px)}}
+.pop{animation:pv .5s cubic-bezier(.3,1.6,.5,1)}@keyframes pv{0%{transform:scale(.85);opacity:.2}}
+.badge{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.b-ok{background:rgba(47,191,143,.18);color:var(--okl)}.b-mg{background:rgba(255,63,164,.18);color:var(--mgl)}.b-gr{background:rgba(255,255,255,.08);color:var(--t2)}.b-warn{background:rgba(217,164,65,.18);color:var(--warnl)}
+.pbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.pbar span{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c,var(--ac)),var(--cl,var(--acl)))}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* barra de arriba */
+.top{position:absolute;left:40px;right:40px;top:18px;height:44px;display:flex;align-items:center;gap:14px;z-index:5}
+.top .t{display:flex;flex-direction:column;gap:3px}.top .t b{font-size:15px;font-weight:900}
+.top .sp{flex:1}
+.xb{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+.xb:hover{background:rgba(255,255,255,.08);color:#fff}
+.demotag{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--warnl);border:1px dashed rgba(240,197,106,.5);border-radius:8px;padding:6px 10px}
+#view{position:absolute;left:0;right:0;top:76px;bottom:20px}
+
+/* hub: elegir el taller */
+.hub{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:0 60px 40px}
+.hub h1{font-size:44px;font-weight:900;letter-spacing:-.03em;text-align:center}
+.hub .sub{font-size:15px;font-weight:600;color:var(--t2);margin-top:-12px;text-align:center}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:1160px}
+.slot{min-height:250px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:left;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s}
+.slot:hover{transform:translateY(-4px);border-color:var(--c,var(--ac));box-shadow:0 0 34px -12px var(--c,var(--ac))}
+.slot.now{border-color:color-mix(in srgb,var(--ac) 70%,transparent);background:linear-gradient(160deg,rgba(255,63,164,.16),rgba(255,255,255,.02));box-shadow:0 0 40px -14px var(--ac),inset 0 1px 0 rgba(255,255,255,.2)}
+.slot.empty{border-style:dashed}
+.slot .date{display:flex;align-items:baseline;gap:10px}.slot .date b{font-size:34px;font-weight:900;letter-spacing:-.03em}.slot .date span{font-size:13px;font-weight:800;color:var(--t2)}
+.slot .stat{display:flex;gap:18px}.slot .stat div b{display:block;font-size:20px;font-weight:900}.slot .stat div small{font-size:11px;font-weight:700;color:var(--t2)}
+.slot .act{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.more{font-size:12px;font-weight:800;color:var(--t2);background:none;border:0;cursor:pointer;letter-spacing:.06em;text-transform:uppercase}
+.more:hover{color:#fff}
+
+/* asistente: ruta a la izquierda, paso a la derecha */
+.wz2{position:absolute;inset:0;padding:0 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;min-height:0}
+.lcol{display:flex;flex-direction:column;gap:14px;min-height:0}
+.vroad{padding:18px;display:flex;flex-direction:column;gap:4px}
+.vs{position:relative;display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;border:1px solid transparent;background:none;text-align:left;cursor:pointer;width:100%}
+.vs:hover{background:rgba(255,255,255,.04)}
+.vs.cur{background:color-mix(in srgb,var(--ac) 14%,transparent);border-color:color-mix(in srgb,var(--ac) 55%,transparent)}
+.vs .d{width:30px;height:30px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid rgba(255,255,255,.22);color:var(--t2);background:#0b1038;position:relative;z-index:1}
+.vs.ok .d{border-color:var(--ok);background:rgba(47,191,143,.22);color:#fff}
+.vs.cur .d{border-color:var(--ac);background:var(--ac);color:#020617;box-shadow:0 0 16px var(--ac)}
+.vs:not(:last-child):after{content:"";position:absolute;left:24px;top:42px;height:20px;width:2px;background:rgba(255,255,255,.14)}
+.vs.ok:not(:last-child):after{background:var(--ok)}
+.vs b{display:block;font-size:13px;font-weight:800}.vs small{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.vs.ok small{color:var(--okl)}
+.mini{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.mini .n{display:flex;align-items:baseline;gap:8px}.mini .n b{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1}.mini .n span{font-size:13px;font-weight:800;color:var(--t2)}
+.mini small{font-size:11px;font-weight:700;color:var(--t2)}.mini small b{color:#fff}
+.tope{height:8px;border-radius:4px;background:rgba(255,255,255,.1);display:flex;overflow:hidden}.tope i{height:8px}.tope i:nth-child(1){background:rgba(255,255,255,.35)}.tope i:nth-child(2){background:linear-gradient(90deg,var(--ac),var(--acl))}
+.panel{display:flex;flex-direction:column;min-height:0}
+#step{flex:1;min-height:0;overflow:auto;padding:26px 30px;display:flex;flex-direction:column;gap:16px}
+.kick{display:flex;align-items:center;gap:10px}
+.q{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.hint{font-size:14px;font-weight:600;color:var(--t2);margin-top:-8px;max-width:760px;line-height:1.45}
+#foot{display:flex;align-items:center;gap:12px;padding:14px 30px 18px;border-top:1px solid rgba(255,255,255,.07)}
+#foot .sp{flex:1}#foot .why{font-size:12px;font-weight:700;color:var(--t2)}
+
+/* paso 1 */
+.field{width:100%;height:64px;padding:0 20px 0 54px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(2,6,23,.5);font-size:22px;font-weight:800;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.field:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 20%,transparent)}
+.fwrap{position:relative;max-width:620px}.fwrap svg{position:absolute;left:20px;top:22px;color:var(--acl)}
+.chip{height:38px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;cursor:pointer;transition:all .2s}
+.chip:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.3)}
+.chip.on{border-color:var(--c,var(--ac));background:color-mix(in srgb,var(--c,var(--ac)) 20%,transparent);box-shadow:0 0 18px -6px var(--c,var(--ac))}
+.chip small{font-weight:700;color:var(--t2)}
+.inbox{margin-top:6px;max-width:620px;padding:16px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);display:flex;flex-direction:column;gap:10px}
+.inbox .row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--t2)}
+.inbox .row .crumb{color:#fff}
+.tabs3{display:flex;gap:6px}.tabs3 span{height:28px;padding:0 10px;border-radius:8px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);color:var(--t2)}.tabs3 span.on{background:rgba(255,63,164,.2);color:#fff}
+
+/* paso 2 y 3 */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;min-height:0}
+.opts{display:grid;gap:12px}
+.opt{position:relative;padding:16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.1);display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;transition:transform .2s,border-color .25s,box-shadow .25s,background .25s;width:100%}
+.opt:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.28)}
+.opt.on{border-color:var(--c,var(--ac));background:linear-gradient(160deg,color-mix(in srgb,var(--c,var(--ac)) 20%,transparent),rgba(255,255,255,.02));box-shadow:0 0 30px -10px var(--c,var(--ac)),inset 0 1px 0 rgba(255,255,255,.22)}
+.opt .ic{width:44px;height:44px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c,var(--ac)) 18%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--ac)) 55%,transparent);color:var(--cl,var(--acl))}
+.opt .ic svg{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.opt:hover .ic svg,.opt.on .ic svg{transform:scale(1.15) rotate(-8deg)}
+.opt .tx{flex:1;min-width:0}.opt b{display:block;font-size:15px;font-weight:900}.opt small{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-top:3px;line-height:1.4}
+.opt .n{font-size:22px;font-weight:900}
+.opt .tog{width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.14);position:relative;flex-shrink:0;transition:background .25s}
+.opt .tog:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.opt.on .tog{background:var(--c,var(--ac))}.opt.on .tog:after{transform:translateX(18px)}
+.src{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r);border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.src .hd{display:flex;align-items:center;gap:12px}.src .hd b{font-size:15px;font-weight:900}.src .hd small{display:block;font-size:12px;font-weight:600;color:var(--t2);margin-top:2px}
+.src .hd .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--c)}
+.drop{height:74px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:800;color:var(--t2);cursor:pointer;transition:all .2s}
+.drop:hover{border-color:var(--blue);color:#fff;background:rgba(91,124,255,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aside{padding:20px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.big{font-size:64px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.cargas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cargas li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:700;animation:fd .4s ease backwards}
+.cargas li b{color:var(--okl);font-size:14px;font-weight:900;min-width:44px}.cargas li span{flex:1;color:var(--t2)}.cargas li small{color:var(--t3);font-weight:700}
+.eb{display:grid;grid-template-columns:120px 1fr 44px;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--t2)}
+.eb i{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;display:block}.eb i em{display:block;height:8px;border-radius:4px;transform-origin:left;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.eb b{text-align:right;font-size:12px;font-weight:900;color:#fff}
+.eb.total em{background:rgba(255,255,255,.4)}.eb.resta em{background:var(--err)}.eb.resta b{color:var(--errl)}.eb.fin em{background:linear-gradient(90deg,var(--ok),var(--okl))}.eb.fin b{color:var(--okl)}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(217,164,65,.12);border:1px solid rgba(217,164,65,.35);font-size:12px;font-weight:700;color:var(--warnl);line-height:1.4}
+
+/* paso 4: la ruta de la semana */
+.road{position:relative;height:232px;border-radius:14px;background:rgba(2,6,23,.32);border:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.road svg.path{position:absolute;inset:0;width:100%;height:100%}
+.rday{position:absolute;bottom:10px;transform:translateX(-50%);font-size:10px;font-weight:800;color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+.rnode{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;z-index:2;animation:rpop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes rpop{from{opacity:0;transform:translate(-50%,-50%) scale(0)}}
+.rnode .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#020617;box-shadow:0 0 0 4px #0a0e3d,0 0 16px -2px var(--pc);background:var(--pc);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.rnode.draft .dot{background:#0b1038;border:2px dashed rgba(255,255,255,.45);color:var(--t2);box-shadow:0 0 0 4px #0a0e3d}
+.rnode:hover .dot{transform:scale(1.15)}
+.rnode.sel .dot{box-shadow:0 0 0 4px #0a0e3d,0 0 0 6px #fff,0 0 24px var(--pc)}
+.rnode .dl{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:11px;font-weight:800;color:var(--t2);line-height:1.3}
+.rnode .dl b{display:block;color:#fff;font-size:11px}
+.rnode.sel .dl{color:#fff}
+.now{position:absolute;top:14px;bottom:30px;width:2px;background:linear-gradient(180deg,var(--mgl),transparent);z-index:1}
+.now span{position:absolute;top:-2px;left:8px;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--mgl);white-space:nowrap}
+.now:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--mg);box-shadow:0 0 12px var(--mg);animation:live 1.4s ease-in-out infinite}
+@keyframes live{50%{opacity:.35}}
+.taller{position:absolute;top:14px;bottom:30px;width:0;border-left:2px dashed rgba(91,124,255,.6);z-index:1}
+.taller span{position:absolute;top:-2px;left:8px;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.14em;color:#a9b9ff;white-space:nowrap}
+.legend{display:flex;gap:16px;font-size:11px;font-weight:700;color:var(--t2)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);gap:16px;min-height:0}
+.card{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px;font-weight:700}
+.kv>span{font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--t3)}
+.kv .v{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.link{background:none;border:0;color:var(--mgl);font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:0}
+.wa{border-radius:14px;background:#0b141a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff10'/%3E%3C/svg%3E");padding:14px;display:flex;flex-direction:column;gap:6px}
+.bub{background:#202c33;border-radius:2px 10px 10px 10px;padding:9px 11px 6px;font-size:13px;font-weight:500;line-height:1.4;color:#e9edef;max-width:250px}
+.bub small{display:block;text-align:right;font-size:10px;color:#8696a0;margin-top:2px}
+.bub-b{background:#202c33;border-radius:8px;height:34px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:#53bdeb;max-width:250px}
+.ans{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);font-size:12px;font-weight:700}
+.ans .q2{color:#53bdeb;white-space:nowrap}.ans .arr{color:var(--t3)}.ans .r{color:var(--t2);flex:1}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.res div{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.res b{display:block;font-size:20px;font-weight:900}.res span{font-size:10px;font-weight:700;color:var(--t2)}
+
+/* listo */
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-bottom:40px;text-align:center}
+.okc{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#5fe0b4,#2fbf8f 60%,#157a5a);display:flex;align-items:center;justify-content:center;color:#020617;box-shadow:0 0 0 12px rgba(47,191,143,.14),0 0 60px rgba(47,191,143,.6);animation:okp .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes okp{from{transform:scale(0) rotate(-40deg)}}
+.done h1{font-size:42px;font-weight:900;letter-spacing:-.03em}.done p{font-size:15px;font-weight:600;color:var(--t2);max-width:640px;line-height:1.5}
+.tl{display:flex;gap:10px}.tl div{width:150px;padding:12px;border-radius:12px;text-align:left}.tl b{display:block;font-size:13px;font-weight:900;margin-top:4px}.tl small{font-size:11px;font-weight:700;color:var(--t2)}
+
+/* navegación del mockup (afuera del diseño) */
+#mk{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:100;display:flex;gap:4px;padding:5px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:system-ui,sans-serif}
+#mk button{border:0;background:transparent;color:#222;font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;cursor:pointer}
+#mk button.on{background:#ff3fa4;color:#fff}
+#mk em{font-style:normal;font-size:11px;color:#777;padding:7px 8px 7px 6px;align-self:center}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="humo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <header class="top" id="top"></header>
+  <div id="view"></div>
+</div>
+<nav id="mk" aria-label="Pantallas del mockup"></nav>
+
+<script>
+const ICONS = {
+  check:'<path d="M20 6 9 17l-5-5"/>', arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', back:'<path d="m15 18-6-6 6-6"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+  calx:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m14 14-4 4M10 14l4 4"/>',
+  calc:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  ucheck:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  grad:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  video:'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>', reply:'<path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+};
+const ic = (k, s = 18) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${ICONS[k]}</svg>`;
+const $ = (s) => document.querySelector(s);
+
+// Datos de ejemplo: hoy es viernes 11/12 a las 15:00 (Argentina); el taller, el sábado 12/12 a las 11:00.
+const S = {
+  screen: 'hub', nombre: 'WS 12/12', sel: 2,
+  cargas: [{ n: 318, o: 'CSV · grupo antiguos', no: 9 }, { n: 52, o: 'No cerraron · 05/12 y 28/11', no: 4 }, { n: 42, o: 'Etiqueta · WS 28/11', no: 17 }],
+  talleres: { '05/12': true, '28/11': true, '21/11': false, '14/11': false },
+  descartes: { agendados: true, clientes: true, alumnos: true },
+};
+const POSIBLES = { agendados: 41, clientes: 12, alumnos: 7 }, BAJAS = 3, TOPE = 250, USADOS = 70;
+const cargados = () => S.cargas.reduce((a, c) => a + c.n, 0);
+const lesLlega = () => cargados() - BAJAS - Object.keys(POSIBLES).reduce((a, k) => a + (S.descartes[k] ? POSIBLES[k] : 0), 0);
+const libres = () => TOPE - USADOS;
+
+// t = horas desde el miércoles 09/12 00:00
+const PASOS = [
+  { t: 42, tit: 'Bienvenida', cuando: 'Al programar · mié 09/12 18:00', est: 'ok', plantilla: 'ws_bienvenida_v2', quien: 'Todos', txt: 'Hola {nombre} 👋 este sábado 12/12 a las 11:00 hacemos el taller en vivo, te guardé el lugar', bot: ['Sí, voy', 'No puedo'], res: [352, '61%', '18%'] },
+  { t: 67, tit: 'Faltan 2 días', cuando: '2 días antes · jue 10/12 19:00', est: 'ok', plantilla: 'ws_recordatorio_2d', quien: 'No respondieron', txt: '{nombre} pasado mañana es el taller, a las 11:00 de Argentina. Te dejo el grupo por si no entraste', bot: ['Entrar al grupo'], res: [288, '54%', '9%'] },
+  { t: 91, tit: 'Mañana es el taller', cuando: '16 h antes · vie 11/12 19:00', est: 'prog', plantilla: 'ws_recordatorio_1d', quien: 'Todos', txt: 'Mañana a las 11:00 arrancamos {nombre}. Lleva 1 hora y media, conectate desde la compu si podés', bot: ['Sí, voy', 'Recordame 1 h antes'] },
+  { t: 106, tit: 'Arrancamos en 1 h', cuando: '1 h antes · sáb 12/12 10:00', est: 'prog', plantilla: 'ws_recordatorio_1h', quien: 'Todos', txt: 'En 1 hora arrancamos. Este es el link: {meet}', bot: ['Entrar'] },
+  { t: 107, tit: 'Estamos en vivo', cuando: 'Al inicio · sáb 12/12 11:00', est: 'draft', plantilla: 'ws_en_vivo', quien: 'Tocaron «Sí, voy»', txt: 'Ya estamos en vivo {nombre}, entrá acá: {meet}', bot: ['Entrar ahora'] },
+  { t: 132, tit: 'El replay', cuando: '1 día después · dom 13/12 12:00', est: 'draft', plantilla: 'ws_replay', quien: 'No respondieron', txt: 'Si no llegaste ayer, te dejo la grabación por 48 h', bot: ['Ver el replay'] },
+];
+const HOY_T = 63 + 24; // viernes 15:00
+const TALLER_T = 107;
+const COLOR = { ok: '#2fbf8f', prog: '#ff3fa4', draft: '#8a90b8' };
+const RUTA = [
+  ['nombre', 'Nombre', () => S.nombre || 'Sin nombre'],
+  ['sumar', 'A quién sumar', () => `${cargados()} personas · 3 fuentes`],
+  ['afuera', 'A quién no', () => `${lesLlega()} les llega`],
+  ['flujo', 'Los mensajes', () => `${PASOS.length} mensajes · 2 enviados`],
+];
+
+function drawTop() {
+  const enHub = S.screen === 'hub';
+  $('#top').innerHTML = `
+    ${enHub ? '' : `<button class="xb" title="Elegir otro taller" onclick="go('hub')">${ic('back')}</button>`}
+    <div class="t"><span class="lbl">Broadcast del taller</span><b>${enHub ? 'Elegí el taller' : 'Workshop · sábado 12/12 · 11:00 ARG'}</b></div>
+    <span class="sp"></span>
+    <span class="demotag">Ejemplo: nada se guarda</span>
+    <button class="xb" title="Cerrar">${ic('x')}</button>`;
+}
+
+function hub() {
+  return `<div class="hub">
+    <h1 class="fade">¿De qué taller es el broadcast?</h1>
+    <p class="sub fade" style="animation-delay:.05s">El de esta semana está marcado. Los anteriores quedan para ver cómo les fue.</p>
+    <div class="slots">
+      <button class="slot glass fade" style="--c:var(--ok);animation-delay:.1s" onclick="go('flujo')">
+        <span class="badge b-ok">${ic('check', 12)} Terminado</span>
+        <div class="date"><b>05/12</b><span>sábado pasado</span></div>
+        <div class="stat"><div><b>341</b><small>les llegó</small></div><div><b>58%</b><small>leyeron</small></div><div><b>12%</b><small>contestaron</small></div></div>
+        <div class="pbar" style="--c:var(--ok);--cl:var(--okl)"><span style="width:100%"></span></div>
+        <div class="act"><small style="font-size:12px;font-weight:700;color:var(--t2)">6 de 6 mensajes enviados</small><span class="btn sm">Ver</span></div>
+      </button>
+      <button class="slot glass now fade" style="animation-delay:.16s" onclick="go('flujo')">
+        <span class="badge b-mg"><span style="width:6px;height:6px;border-radius:50%;background:var(--mg);animation:live 1.4s infinite"></span> Esta semana · mañana</span>
+        <div class="date"><b>12/12</b><span>sábado · 11:00 ARG</span></div>
+        <div class="stat"><div><b>${lesLlega()}</b><small>les llega</small></div><div><b>2</b><small>enviados</small></div><div><b>hoy 19:00</b><small>el próximo</small></div></div>
+        <div class="pbar"><span style="width:33%"></span></div>
+        <div class="act"><small style="font-size:12px;font-weight:700;color:var(--t2)">2 enviados · 2 programados · 2 sin programar</small><span class="cta" style="height:38px;padding:0 16px">Seguir ${ic('arrow', 16)}</span></div>
+      </button>
+      <button class="slot glass empty fade" style="--c:var(--blue);animation-delay:.22s" onclick="go('nombre')">
+        <span class="badge b-gr">Próximo</span>
+        <div class="date"><b>19/12</b><span>sábado · 11:00 ARG</span></div>
+        <p style="font-size:13px;font-weight:600;color:var(--t2);line-height:1.45">Todavía sin broadcast. Arranca con los 6 mensajes del estándar.</p>
+        <div class="act"><span></span><span class="btn sm">${ic('plus', 14)} Armar</span></div>
+      </button>
+    </div>
+    <button class="more fade" style="animation-delay:.3s">Ver 6 talleres anteriores</button>
+  </div>`;
+}
+
+function road(cur) {
+  const i = RUTA.findIndex((r) => r[0] === cur);
+  return `<nav class="vroad glass" aria-label="Pasos">
+    <span class="lbl" style="padding:0 10px 8px">El broadcast en 4 pasos</span>
+    ${RUTA.map(([k, t, s], j) => `
+      <button class="vs ${j === i ? 'cur' : j < i || cur === 'flujo' ? 'ok' : ''}" onclick="go('${k}')" ${j === i ? 'aria-current="step"' : ''}>
+        <span class="d">${j < i || (cur === 'flujo' && j < 3) ? ic('check', 14) : j + 1}</span>
+        <span><b>${t}</b><small>${s()}</small></span>
+      </button>`).join('')}
+  </nav>`;
+}
+
+function mini() {
+  const l = libres(), n = lesLlega(), entran = Math.min(n, l);
+  const pct = (x) => `${(x / TOPE) * 100}%`;
+  return `<div class="mini glass">
+    <span class="lbl">A cuántos les llega</span>
+    <div class="n"><b>${n}</b><span>personas</span></div>
+    <div class="tope" title="Tope del número en 24 h"><i style="width:${pct(USADOS)}"></i><i style="width:${pct(entran)}"></i></div>
+    <small>Hoy entran <b>${entran}</b> · el número ya mandó ${USADOS} de ${TOPE}</small>
+    ${n > l ? `<small style="color:var(--warnl)">Los otros ${n - l} salen mañana, cuando se libere el tope</small>` : ''}
+  </div>`;
+}
+
+function wizard(cur, body, foot) {
+  const i = RUTA.findIndex((r) => r[0] === cur);
+  return `<div class="wz2">
+    <div class="lcol fade">${road(cur)}${mini()}</div>
+    <section class="panel glass fade" style="animation-delay:.06s">
+      <div id="step">${body}</div>
+      <footer id="foot">
+        ${i > 0 ? `<button class="btn" onclick="go('${RUTA[i - 1][0]}')">${ic('back', 16)} Volver</button>` : ''}
+        <span class="sp"></span>${foot}
+      </footer>
+    </section>
+  </div>`;
+}
+
+const kick = (n, t) => `<div class="kick"><span class="lbl">Paso ${n} de 4</span><span class="lbl" style="color:var(--mgl)">${t}</span></div>`;
+
+function pNombre() {
+  const ok = Boolean(S.nombre.trim());
+  return wizard('nombre', `
+    ${kick(1, 'Nombre')}
+    <h2 class="q">¿Cómo se llama esta audiencia?</h2>
+    <p class="hint">Es la etiqueta que lleva cada número que sumes. Con ella encontrás a esta gente en el Inbox y la podés sumar a otro broadcast.</p>
+    <div class="fwrap">${ic('tag', 22)}<input class="field" value="${S.nombre}" maxlength="60" aria-label="Nombre de la audiencia" placeholder="WS 12/12" oninput="S.nombre=this.value;refreshNombre()"></div>
+    <div class="chips"><span class="lbl" style="margin-right:4px">Sugeridos</span>
+      ${['WS 12/12', 'WS 12/12 · antiguos', 'Reactivación diciembre'].map((s) => `<button class="chip ${S.nombre === s ? 'on' : ''}" onclick="S.nombre='${s}';render()">${s}</button>`).join('')}
+    </div>
+    <div class="inbox">
+      <span class="lbl">Así lo vas a ver en el Inbox</span>
+      <div class="row">${ic('inbox', 16)} WhatsApp › Broadcast › <span class="crumb" id="crumb">${S.nombre || '…'}</span></div>
+      <div class="tabs3"><span class="on">Todos 352</span><span>Contestaron 41</span><span>Sin contestar 311</span></div>
+    </div>`,
+    `<button class="cta" ${ok ? '' : 'disabled'} onclick="go('sumar')">Siguiente ${ic('arrow', 16)}</button>`);
+}
+function refreshNombre() { const c = $('#crumb'); if (c) c.textContent = S.nombre || '…'; }
+
+function pSumar() {
+  const tall = Object.entries(S.talleres).map(([d, on]) => `<button class="chip ${on ? 'on' : ''}" style="--c:var(--blue)" onclick="S.talleres['${d}']=!S.talleres['${d}'];render()">sáb ${d} <small>${{ '05/12': 38, '28/11': 41, '21/11': 33, '14/11': 29 }[d]}</small></button>`).join('');
+  return wizard('sumar', `
+    ${kick(2, 'A quién sumar')}
+    <h2 class="q">¿A quién le querés mandar?</h2>
+    <p class="hint">Sumá de una o de varias fuentes. Si un número ya estaba, no se suma dos veces.</p>
+    <div class="split">
+      <div class="opts" style="align-content:start">
+        <div class="src" style="--c:var(--mgl)">
+          <div class="hd"><span class="ic">${ic('file', 20)}</span><span><b>Un CSV del grupo de WhatsApp</b><small>El export del grupo: teléfono y nombre</small></span></div>
+          <div class="drop">${ic('file', 18)} Soltá el CSV acá o tocá para elegirlo</div>
+        </div>
+        <div class="src" style="--c:#a9b9ff">
+          <div class="hd"><span class="ic">${ic('calx', 20)}</span><span><b>Agendaron y no cerraron</b><small>De los talleres que elijas</small></span></div>
+          <div class="chips">${tall}<span class="sp" style="flex:1"></span><button class="btn sm">${ic('plus', 14)} Sumar</button></div>
+        </div>
+        <div class="src" style="--c:var(--okl)">
+          <div class="hd"><span class="ic">${ic('tag', 20)}</span><span><b>Otra etiqueta</b><small>Gente que ya etiquetaste en otro broadcast</small></span></div>
+          <div class="chips"><button class="chip on" style="--c:var(--ok)">WS 28/11 <small>284</small></button><button class="chip" style="--c:var(--ok)">Reactivación nov <small>1.204</small></button><button class="chip" style="--c:var(--ok)">Estrategia Mario <small>96</small></button><span style="flex:1"></span><button class="btn sm">${ic('plus', 14)} Sumar</button></div>
+        </div>
+      </div>
+      <aside class="aside glass">
+        <span class="lbl">En «${S.nombre}»</span>
+        <b class="big">${cargados()}</b>
+        <span style="font-size:13px;font-weight:700;color:var(--t2);margin-top:-6px">personas cargadas</span>
+        <ul class="cargas">${S.cargas.map((c, j) => `<li style="animation-delay:${0.1 + j * 0.08}s"><b>+${c.n}</b><span>${c.o}</span><small title="Ya estaban, repetidos o inválidos">${c.no} no</small></li>`).join('')}</ul>
+      </aside>
+    </div>`,
+    `<span class="why">Lo que no se sumó: ya estaba, repetido o sin WhatsApp</span><button class="cta" onclick="go('afuera')">Siguiente ${ic('arrow', 16)}</button>`);
+}
+
+function pAfuera() {
+  const D = [['agendados', 'Ya agendaron llamada', 'Tienen una agenda, abierta o pasada', 'calc'], ['clientes', 'Ya son clientes', 'Compraron alguna vez', 'ucheck'], ['alumnos', 'Alumnos activos', 'Con suscripción vigente', 'grad']];
+  const c = cargados();
+  const eb = (r, n, tipo) => `<div class="eb ${tipo}"><span>${r}</span><i><em style="width:${Math.max(Math.abs(n) / c * 100, n ? 1.2 : 0)}%"></em></i><b>${tipo === 'resta' ? '−' : ''}${Math.abs(n)}</b></div>`;
+  return wizard('afuera', `
+    ${kick(3, 'A quién no')}
+    <h2 class="q">¿A quién dejamos afuera?</h2>
+    <p class="hint">A esta gente no le llega nada de este broadcast. Los que pidieron la baja quedan afuera siempre.</p>
+    <div class="split">
+      <div class="opts" style="align-content:start">
+        ${D.map(([k, t, s, i]) => `<button class="opt ${S.descartes[k] ? 'on' : ''}" style="--c:var(--err);--cl:var(--errl)" onclick="S.descartes.${k}=!S.descartes.${k};render()" aria-pressed="${S.descartes[k]}">
+          <span class="ic">${ic(i, 20)}</span><span class="tx"><b>${t}</b><small>${s}</small></span><span class="n">${POSIBLES[k]}</span><span class="tog"></span></button>`).join('')}
+      </div>
+      <aside class="aside glass">
+        <span class="lbl">Les llega</span>
+        <b class="big" style="color:var(--okl)">${lesLlega()}</b>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          ${eb('Cargados', c, 'total')}
+          ${D.filter(([k]) => S.descartes[k]).map(([k, t]) => eb(t, POSIBLES[k], 'resta')).join('')}
+          ${eb('Pidieron la baja', BAJAS, 'resta')}
+          ${eb('Les llega', lesLlega(), 'fin')}
+        </div>
+      </aside>
+    </div>
+    ${lesLlega() > libres() ? `<div class="note">${ic('clock', 18)}<span>Hoy entran ${libres()} (el número ya mandó ${USADOS} de ${TOPE} en 24 h). Los otros ${lesLlega() - libres()} salen mañana, siempre que el mensaje no haya vencido.</span></div>` : ''}`,
+    `<button class="cta" onclick="go('flujo')">Ver los mensajes ${ic('arrow', 16)}</button>`);
+}
+
+function pFlujo() {
+  const W = 1030, H = 232, t0 = 0, t1 = 144;
+  const x = (t) => 40 + ((t - t0) / (t1 - t0)) * (W - 80);
+  const y = (t) => 104 + Math.sin(t / 15) * 34;
+  let d = ''; for (let t = t0; t <= t1; t += 1) d += `${t ? 'L' : 'M'}${x(t).toFixed(1)},${y(t).toFixed(1)}`;
+  let dDone = ''; for (let t = t0; t <= HOY_T; t += 1) dDone += `${t ? 'L' : 'M'}${x(t).toFixed(1)},${y(t).toFixed(1)}`;
+  const dias = ['mié 09', 'jue 10', 'vie 11', 'sáb 12', 'dom 13', 'lun 14'];
+  const p = PASOS[S.sel];
+  const badge = { ok: `<span class="badge b-ok">${ic('check', 12)} Enviado</span>`, prog: `<span class="badge b-mg">${ic('clock', 12)} Programado</span>`, draft: `<span class="badge b-gr">Sin programar</span>` }[p.est];
+  const borr = PASOS.filter((q) => q.est === 'draft').length;
+  const nodes = PASOS.map((q, j) => {
+    const off = j === 4 ? 26 : 0; // el «en vivo» se corre para no pisar al de 1 h antes
+    const nx = x(q.t) + off, ny = y(q.t), below = j % 2 === 0;
+    return `<button class="rnode ${q.est === 'draft' ? 'draft' : ''} ${S.sel === j ? 'sel' : ''}" style="left:${nx}px;top:${ny}px;--pc:${COLOR[q.est]};animation-delay:${0.15 + j * 0.07}s" onclick="S.sel=${j};render()" aria-label="${q.tit}">
+      <span class="dot">${q.est === 'ok' ? ic('check', 16) : q.est === 'prog' ? ic('send', 15) : ic('msg', 15)}</span>
+      <span class="dl" style="${below ? 'top:30px' : 'bottom:30px'}"><b>${q.tit}</b>${q.cuando.split(' · ')[1]}</span>
+    </button>`;
+  }).join('');
+  const resultado = p.res ? `<div class="res"><div><b>${p.res[0]}</b><span>les llegó</span></div><div><b>${p.res[1]}</b><span>leyeron</span></div><div><b>${p.res[2]}</b><span>contestaron</span></div></div>` : '';
+  return wizard('flujo', `
+    <div class="kick"><span class="lbl">Paso 4 de 4</span><span class="lbl" style="color:var(--mgl)">Los mensajes</span><span style="flex:1"></span>
+      <div class="legend"><span><i style="background:${COLOR.ok}"></i>Enviado</span><span><i style="background:${COLOR.prog}"></i>Programado</span><span><i style="border:1.5px dashed #aaa"></i>Sin programar</span></div></div>
+    <h2 class="q" style="font-size:26px">La semana del taller, mensaje por mensaje</h2>
+    <div class="road">
+      <svg class="path" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <path d="${d}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+        <path d="${dDone}" fill="none" stroke="url(#gd)" stroke-width="4" stroke-linecap="round"/>
+        <defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#2fbf8f"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient></defs>
+      </svg>
+      ${dias.map((dd, j) => `<span class="rday" style="left:${x(j * 24 + 12)}px">${dd}</span>`).join('')}
+      <span class="now" style="left:${x(HOY_T)}px"><span>AHORA · VIE 15:00</span></span>
+      <span class="taller" style="left:${x(TALLER_T)}px"><span>${ic('video', 13)} TALLER · SÁB 11:00</span></span>
+      ${nodes}
+    </div>
+    <div class="detail">
+      <div class="card">
+        <h3>${p.tit} <span style="flex:1"></span>${badge}</h3>
+        <div class="kv"><span>Cuándo</span><div class="v">${p.cuando.replace(' · ', ' · <b>') + '</b>'}${p.est === 'ok' ? '' : '<button class="link">Cambiar</button>'}</div></div>
+        <div class="kv"><span>A quién</span><div class="v">${p.quien}${p.est === 'ok' ? '' : '<button class="link">Cambiar</button>'}</div></div>
+        <div class="kv"><span>Plantilla</span><div class="v"><span class="mono" style="font-size:12px">${p.plantilla}</span>${p.est === 'ok' ? '' : '<button class="link">Cambiar</button>'}</div></div>
+        ${resultado || (p.est === 'prog' ? `<div class="note" style="background:rgba(255,63,164,.1);border-color:rgba(255,63,164,.35);color:var(--mgl)">${ic('clock', 16)}<span>${S.sel === 2 ? 'Sale hoy en 4 h a 180 personas; el resto, mañana a la mañana.' : 'Sale sola a su hora. Podés desactivarlo hasta ese momento.'}</span></div>` : `<div class="note" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);color:var(--t2)">${ic('msg', 16)}<span>No sale hasta que toques «Programar».</span></div>`)}
+      </div>
+      <div class="wa">
+        <span class="lbl" style="color:#8696a0">Lo que ve el lead</span>
+        <div class="bub">${p.txt.replace(/\{(\w+)\}/g, (_, v) => `<b style="color:#53bdeb">{${v}}</b>`)}<small>${p.cuando.split(' ').slice(-1)[0]}</small></div>
+        ${p.bot.map((b) => `<div class="bub-b">${ic('reply', 14)} ${b}</div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>${ic('reply', 16)} Si tocan un botón</h3>
+        ${p.bot.map((b, j) => `<div class="ans"><span class="q2">${b}</span><span class="arr">→</span><span class="r">${j === 0 ? (b.includes('grupo') || b.includes('Entrar') || b.includes('replay') ? 'Se le manda el link' : 'Queda etiquetado «Va» y le llegan los recordatorios') : 'Pasa al setter con menos chats'}</span></div>`).join('')}
+        <div class="ans" style="opacity:.7"><span class="q2" style="color:var(--t2)">Escribe otra cosa</span><span class="arr">→</span><span class="r">Pasa al setter con menos chats</span></div>
+      </div>
+    </div>`,
+    `<button class="btn" title="Cada taller nuevo arranca con estos mensajes">${ic('star', 16)} Guardar como estándar</button>
+     <button class="cta" onclick="go('listo')">${ic('send', 16)} Programar ${borr} que faltan</button>`);
+}
+
+function listo() {
+  return `<div class="done">
+    <div class="okc">${ic('check', 44)}</div>
+    <h1 class="fade">Listo: los 6 mensajes están en marcha</h1>
+    <p class="fade" style="animation-delay:.06s">El próximo sale <b style="color:#fff">hoy a las 19:00</b> a 180 personas; los otros 172, mañana a la mañana. Las respuestas caen en el Inbox, en WhatsApp › Broadcast › <b style="color:#fff">${S.nombre}</b>.</p>
+    <div class="tl fade" style="animation-delay:.12s">
+      ${PASOS.map((q) => `<div class="glass" style="border-color:${q.est === 'ok' ? 'rgba(47,191,143,.5)' : 'rgba(255,63,164,.45)'}"><span class="badge ${q.est === 'ok' ? 'b-ok' : 'b-mg'}">${q.est === 'ok' ? 'Enviado' : 'Programado'}</span><b>${q.tit}</b><small>${q.cuando.split(' · ')[1]}</small></div>`).join('')}
+    </div>
+    <div style="display:flex;gap:12px" class="fade">
+      <button class="btn" onclick="go('hub')">Volver a los talleres</button>
+      <button class="cta big">${ic('inbox', 18)} Ver en el Inbox</button>
+    </div>
+  </div>`;
+}
+
+const SCREENS = { hub: ['Talleres', hub], nombre: ['1 · Nombre', pNombre], sumar: ['2 · Sumar', pSumar], afuera: ['3 · Afuera', pAfuera], flujo: ['4 · Mensajes', pFlujo], listo: ['Programado', listo] };
+function go(k) { S.screen = k; render(); }
+function render() {
+  drawTop();
+  $('#view').innerHTML = SCREENS[S.screen][1]();
+  $('#mk').innerHTML = '<em>Mockup</em>' + Object.entries(SCREENS).map(([k, [t]]) => `<button class="${S.screen === k ? 'on' : ''}" onclick="go('${k}')">${t}</button>`).join('');
+}
+function fit() {
+  const s = Math.min(innerWidth / 1440, innerHeight / 800);
+  const st = $('#stage');
+  st.style.transform = `scale(${s})`;
+  st.style.left = `${(innerWidth - 1440 * s) / 2}px`; st.style.top = `${(innerHeight - 800 * s) / 2}px`;
+}
+addEventListener('resize', fit); fit(); render();
+</script>
+</body>
+</html>
