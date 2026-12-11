@@ -71,6 +71,12 @@ const cuentaDelDock = (hechas, total, nadaPendiente, que) => ({
     tipo: 'cuenta', texto: `${hechas}/${total}`, titulo: `${hechas} de ${total} ${que}`, apagada: nadaPendiente,
 });
 
+// Llamadas (pedido en la capacitación de Andy, 10/12): cuántas faltan reportar, no cuántas de cuántas van.
+const faltanDelDock = (faltan, hechas) => ({
+    tipo: 'cuenta', texto: String(faltan), apagada: faltan === 0,
+    titulo: faltan === 0 ? `Nada por reportar (${hechas} reportadas)` : `${faltan} por reportar (${hechas} reportadas)`,
+});
+
 
 
 
@@ -1566,7 +1572,7 @@ const CloserWorkflowPage = () => {
         ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
             marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') }] : []),
         { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
-            marca: cuentaDelDock(llamadasHechas, llamadasHechas + counts.calls, counts.calls === 0, 'reportadas') },
+            marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
             marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y

@@ -275,7 +275,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
         <>
             <BotonHerramientas usuario={usuario} onEditar={todasLasSecciones.length > 1 && usuario ? () => nav.editar(true) : null}
                 cuenta={sinLeer > 0 ? (sinLeer > 99 ? '99+' : sinLeer) : null}
-                principal grupos={agrupar([...(sinNuevo ? [reportar] : [nuevo]), ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta], area)} />
+                principal grupos={agrupar([...(sinNuevo ? [] : [nuevo]), reportar, ...herramientas, ...globales, ...deAccion, ...ocultas, ...deCuenta], area)} />
             {portal && (
                 <button type="button" className="dock-fijada dock-portal" onClick={() => correr('portal')}
                     aria-label={portal.titulo ? `Portal, ${portal.titulo}` : 'Portal'}
