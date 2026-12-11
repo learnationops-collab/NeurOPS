@@ -198,10 +198,13 @@ def borrar_reporte(mensaje_id):
 def post_reporte(**kwargs):
     """`requests.post` al destino de los reportes (bot o webhook), con los mismos `data`/`json`/`files`.
     El texto del reporte va también al chat de la Academia (ADR-W357); sin Discord, solo ahí (status_code 202).
+    `academia`: la tarjeta ya armada para Ágora (`reporte_diario.para_academia`); sin ella, la del texto.
     Guarda el ID del mensaje (`ultimo_id`) para poder reemplazarlo si el reporte se vuelve a enviar."""
     from app.services.discord_avisos import academia as chat_academia
 
     _ultimo.id = None
+    # La tarjeta propia de Ágora (el reporte del día, ADR-W515): solo para la Academia, no va a Discord.
+    academia = kwargs.pop('academia', None)
     try:
         kwargs = _con_menciones(kwargs)
     except Exception as e:  # noqa: BLE001
@@ -209,7 +212,7 @@ def post_reporte(**kwargs):
     try:
         datos = kwargs.get('json') or json.loads((kwargs.get('data') or {}).get('payload_json') or '{}') or (kwargs.get('data') or {})
         chat_academia.publicar('reportes', {'content': datos.get('content') or '', 'embeds': datos.get('embeds') or []},
-                               etiqueta='REPORTE')
+                               academia=academia, etiqueta='REPORTE')
     except Exception as e:  # noqa: BLE001  (el chat nunca frena el reporte)
         current_app.logger.warning(f'[REPORTE] No se armó el aviso para la Academia: {e}')
     lugar = destino_reportes()

@@ -73,7 +73,9 @@ def _trigger_setter_report_webhook(stat):
         }
 
         # 4. Send
-        res = post_reporte(files=files, data={"payload_json": json.dumps(json_payload)}, timeout=20)
+        from app.services.discord_avisos.reporte_diario import setter_para_academia
+        res = post_reporte(files=files, data={"payload_json": json.dumps(json_payload)}, timeout=20,
+                           academia=setter_para_academia(stat))
         print(f"[Discord Setter] Status: {res.status_code}")
         
     except Exception as e:
@@ -100,18 +102,23 @@ def _enviar_reporte_v2(stat):
         print(f"[Discord Setter] Sin tarjeta, sale solo el texto: {e}")
         tarjeta = None
 
+    from app.services.discord_avisos.reporte_diario import setter_para_academia
+
     if tarjeta is None:
         payload = {"content": setter_reporte_discord.texto_de_discord(stat, nombre)}
-        res = post_reporte(json=payload, timeout=20)
+        res = post_reporte(json=payload, timeout=20, academia=setter_para_academia(stat))
     else:
         payload = {"content": setter_reporte_discord.texto_corto(stat, nombre)}
+        # La segunda línea del texto es la de sus agendas: va también en la tarjeta de Ágora.
+        linea = payload["content"].split("\n", 1)[1] if "\n" in payload["content"] else None
         payload["embeds"] = [{
             "color": 0xFF3FA4,
             "image": {"url": "attachment://setter_report.png"},
             "footer": {"text": "NeurOPS Stats"},
         }]
         res = post_reporte(files={'file1': ('setter_report.png', tarjeta, 'image/png')},
-                            data={"payload_json": json.dumps(payload)}, timeout=20)
+                            data={"payload_json": json.dumps(payload)}, timeout=20,
+                            academia=setter_para_academia(stat, linea))
     print(f"[Discord Setter v2] Status: {res.status_code}")
 
 

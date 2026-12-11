@@ -4335,3 +4335,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** con ADR-W513 cada reporte etiquetaba al closer y al setter. Mario pidió que llegue sólo a quien reporta, sin sumar a la dirección comercial.
 - **Decisión:** `datos_del_reporte` toma la mención (Discord) y el correo (Ágora) del usuario que reportó, y nadie más. Las ventas siguen etiquetando a closer, setter, triage y dirección (ADR-W509).
 - **Qué se pierde:** el setter ya no recibe aviso de cada reporte de sus agendas.
+
+## ADR-W515 · El reporte del día llega a Ágora con sus números
+
+- **Fecha:** 10/12/2026 · Academia ADR-343.
+- **Contexto:** en Ágora el reporte del día de closer y de setter era sólo el texto de Discord (nombre y fecha); los números quedaban en la imagen.
+- **Decisión:** `post_reporte` acepta `academia` (la tarjeta ya armada, no va a Discord). `discord_avisos/reporte_diario.py` la arma: `closer(_prepare_report_data)` y `setter(stat)` (v1 y v2, vía `setter_reporte_v2.leer`), con los textos ya escritos. Lo llaman `_trigger_closer_report_discord`, `_trigger_setter_report_webhook` y `_enviar_reporte_v2`.
+- **Nunca frena el reporte:** si no se arma, Ágora usa la tarjeta del texto.
+

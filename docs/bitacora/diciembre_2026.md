@@ -1008,3 +1008,8 @@
 ### 10/12/2026 · Las reuniones de Leadership ocupan la agenda de todos (ADR-W511; Leadership ADR-051)
 - A Dari se le agendaban diagnósticas encima de las reuniones (Contactos, 10/12 17:30): sus rituals de Leadership no contaban porque no tenía cargado su horario allá.
 - Ahora cuentan siempre, para las diagnósticas y para las sesiones de la Academia. Leadership reenvía la disponibilidad cada noche cuando cambian las fechas o se suma una reunión.
+
+### 10/12/2026 · El reporte del día, en Ágora con sus números (ADR-W515)
+- Closer: cash, anillos de show up, oferta y close rate, embudo del día con lo que se cayó, slots y seguimientos.
+- Setter: números del día, un embudo por canal, el de los dos canales y los follow-ups.
+

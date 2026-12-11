@@ -398,7 +398,9 @@ def _trigger_closer_report_discord(report):
             'file1': ('closer_report.png', img_buffer, 'image/png'),
         }
 
-        res = post_reporte(files=files, data={"payload_json": json.dumps(json_payload)}, timeout=25)
+        from app.services.discord_avisos.reporte_diario import closer_para_academia
+        res = post_reporte(files=files, data={"payload_json": json.dumps(json_payload)}, timeout=25,
+                           academia=closer_para_academia(img_data))
         print(f"[Discord Closer] Status: {res.status_code}")
 
     except Exception as e:
