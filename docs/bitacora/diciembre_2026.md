@@ -1084,3 +1084,7 @@
 - En Qué suena (la campana del Ágora) se elige un sonido para cuando te etiquetan (@tu nombre, @todos, @Área) y otro para lo demás: Clásico, Escalera, Gota, Suave, Marimba, Campana o Sin sonido. Al tocarlo suena de prueba.
 - Vale para Work y la Academia (ADR-372 de allá). Por defecto, Escalera para etiquetas y el de siempre para lo demás.
 - Detrás, el aura del dock (rosa y azul, en movimiento) a toda la pantalla; los paneles son de vidrio. Ya no se ve el rectángulo gris detrás de las esquinas.
+
+### 11/12/2026 · Broadcast: estudiantes por actividad y programa (ADR-W529)
+- En la fuente «De la Academia» del broadcast, además de activos/inactivos, se filtra por actividad en la plataforma (Activo, Se enfría, Rescate, Perdido, Sin actividad) y por programa (vigente o que tuvo), con la cuenta de cada combinación.
+- Los datos salen de la Academia en el momento (su ADR-373, `GET /api/v1/whatsapp/audiencia`).

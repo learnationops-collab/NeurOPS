@@ -4,8 +4,12 @@
     antes), con todos, solo los que contestaron o los que no. Una lista es la gente a la que le salió algo, no la
     que estaba cargada: el que se descartó no cuenta.
   · La Academia: estudiantes activos (suscripción vigente) e inactivos (tuvieron y venció), por las suscripciones
-    de Work, que es la fuente de verdad. Se reconocen por el teléfono de la persona.
+    de Work, que es la fuente de verdad. Se reconocen por el teléfono de la persona. Se filtran además por la franja
+    del Pulso y el programa, que da la Academia en el momento (ADR-W529).
 """
+import logging
+import re
+import time
 from datetime import date, datetime, timedelta
 
 from app import db
@@ -21,6 +25,12 @@ ACADEMIA = {
                   'filtros': {'todos': 'Todos', 'm3': 'Venció hace menos de 3 meses', 'm12': 'Venció hace 3 a 12 meses',
                               'mas': 'Venció hace más de un año'}},
 }
+
+
+CACHE_ACADEMIA = 300  # segundos
+
+logger = logging.getLogger(__name__)
+_cache = {'en': 0, 'datos': None}
 
 
 class FuenteInvalida(ValueError):
@@ -133,28 +143,79 @@ def _con_telefono(uuids):
     from app.models.person import Person
     if not uuids:
         return []
-    return (db.session.query(Person.uuid, Person.phone, Person.full_name)
+    return (db.session.query(Person.uuid, Person.phone, Person.full_name, Person.email)
             .filter(Person.uuid.in_(uuids), Person.phone.isnot(None), Person.phone != '').all())
 
 
-def academia(grupo, filtro='todos', hoy=None):
-    """[{telefono, nombre}] de los estudiantes de ese grupo y filtro que tienen teléfono."""
+def _ultimos8(telefono):
+    digitos = re.sub(r'\D', '', telefono or '')
+    return digitos[-8:] if len(digitos) >= 8 else None
+
+
+def _de_la_academia():
+    """({email: fila}, {últimos 8 dígitos: fila}) de la Academia, con su franja y sus programas; None si no responde."""
+    if _cache['datos'] is not None and time.time() - _cache['en'] < CACHE_ACADEMIA:
+        return _cache['datos']
+    from app.services.learnation_service import LearnationService
+    try:
+        filas = LearnationService._request('GET', '/whatsapp/audiencia', timeout=30).get('estudiantes') or []
+    except Exception as e:
+        logger.error(f'audiencia de la Academia: {e}')
+        return None
+    por_email = {f['email']: f for f in filas if f.get('email')}
+    por_tel = {k: f for f in filas if (k := _ultimos8(f.get('telefono')))}
+    _cache.update(en=time.time(), datos=(por_email, por_tel))
+    return _cache['datos']
+
+
+def _datos_academia(academia, email, telefono, grupo):
+    """(franja, [programas]) de la persona en la Academia: los vigentes si es activa, todos los que tuvo si no."""
+    por_email, por_tel = academia
+    fila = por_email.get((email or '').strip().lower()) or por_tel.get(_ultimos8(telefono))
+    if not fila:
+        return None, []
+    return fila.get('franja'), fila.get('programas' if grupo == 'activos' else 'tuvo') or []
+
+
+def academia(grupo, filtro='todos', franjas=None, programas=None, hoy=None):
+    """[{telefono, nombre}] de los estudiantes de ese grupo y filtro que tienen teléfono; con franjas o programas,
+    solo los que están en alguna de esas franjas y tienen alguno de esos programas."""
     if grupo not in ACADEMIA or filtro not in ACADEMIA[grupo]['filtros']:
         raise FuenteInvalida('Elegí un grupo de la Academia')
     hoy = hoy or date.today()
     uuids = [u for u, (vig, fecha) in _estudiantes(hoy).items() if _filtro(grupo, filtro, vig, fecha, hoy)]
-    return [{'telefono': tel, 'nombre': nombre} for _, tel, nombre in _con_telefono(uuids)]
+    filas = _con_telefono(uuids)
+    if franjas or programas:
+        acad = _de_la_academia()
+        if acad is None:
+            raise FuenteInvalida('La Academia no respondió: probá de nuevo o sumá sin filtrar por actividad ni programa')
+        quedan = []
+        for fila in filas:
+            franja, progs = _datos_academia(acad, fila[3], fila[1], grupo)
+            if (not franjas or franja in franjas) and (not programas or set(progs) & set(programas)):
+                quedan.append(fila)
+        filas = quedan
+    return [{'telefono': f[1], 'nombre': f[2]} for f in filas]
 
 
 def conteos_academia(hoy=None):
-    """{grupo: {titulo, filtros: [{clave, titulo, n}]}}: cuántos hay en cada filtro (con teléfono)."""
+    """{grupos: {grupo: {titulo, filtros: [{clave, titulo, n}], personas: [{f, franja, programas}]}}, academia_ok}:
+    cuántos hay en cada filtro (con teléfono) y, sin datos personales, cada persona con los filtros que cumple, su
+    franja y sus programas, para que la pantalla cuente cualquier combinación."""
     hoy = hoy or date.today()
     estudiantes = _estudiantes(hoy)
-    con_tel = {u for u, _, _ in _con_telefono(list(estudiantes))}
-    salida = {}
+    filas = _con_telefono(list(estudiantes))
+    acad = _de_la_academia()
+    grupos = {}
     for grupo, datos in ACADEMIA.items():
-        salida[grupo] = {'titulo': datos['titulo'], 'filtros': [
-            {'clave': f, 'titulo': t, 'n': sum(1 for u, (vig, fecha) in estudiantes.items()
-                                                if u in con_tel and _filtro(grupo, f, vig, fecha, hoy))}
-            for f, t in datos['filtros'].items()]}
-    return salida
+        personas = []
+        for uuid, telefono, _, email in filas:
+            vig, fecha = estudiantes[uuid]
+            cumple = [f for f in datos['filtros'] if _filtro(grupo, f, vig, fecha, hoy)]
+            if not cumple:
+                continue
+            franja, progs = _datos_academia(acad, email, telefono, grupo) if acad else (None, [])
+            personas.append({'f': cumple, 'franja': franja, 'programas': progs})
+        grupos[grupo] = {'titulo': datos['titulo'], 'personas': personas, 'filtros': [
+            {'clave': f, 'titulo': t, 'n': sum(1 for p in personas if f in p['f'])} for f, t in datos['filtros'].items()]}
+    return {'grupos': grupos, 'academia_ok': acad is not None}

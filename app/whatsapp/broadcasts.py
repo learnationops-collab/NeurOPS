@@ -133,7 +133,10 @@ def filas_de(fuente):
         grupo, filtro = fuente['academia'], fuente.get('filtro') or 'todos'
         datos = fuentes.ACADEMIA.get(grupo) or {}
         detalle = '' if filtro == 'todos' else f" · {datos.get('filtros', {}).get(filtro, filtro).lower()}"
-        return fuentes.academia(grupo, filtro), f"Academia · {datos.get('titulo', grupo)}{detalle}"
+        franjas, programas = fuente.get('franjas') or [], fuente.get('programas') or []
+        detalle += ''.join(f" · {', '.join(x)}" for x in (franjas, programas) if x)
+        return (fuentes.academia(grupo, filtro, franjas, programas),
+                f"Academia · {datos.get('titulo', grupo)}{detalle}")
     return fuente.get('filas') or [], 'CSV'
 
 

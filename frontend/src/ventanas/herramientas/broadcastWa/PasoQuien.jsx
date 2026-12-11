@@ -46,7 +46,7 @@ export default function PasoQuien({ b, abierto }) {
                     <div className="bwz-opts bwz-opts--3">
                         {FUENTES.map((f) => <Opcion key={f.key} on={fuente === f.key} Icono={f.Icono} t={f.t} s={f.s} onClick={() => setFuente(f.key)} />)}
                     </div>
-                    {fuente === 'academia' && <FuenteAcademia grupos={fuentes.academia} ocupado={ocupado} onSumar={sumar} />}
+                    {fuente === 'academia' && <FuenteAcademia grupos={fuentes.academia?.grupos} academiaOk={fuentes.academia?.ok} ocupado={ocupado} onSumar={sumar} />}
                     {fuente === 'listas' && <FuenteListas listas={fuentes.listas} ocupado={ocupado} onSumar={sumar} />}
                     {fuente === 'csv' && <FuenteCsv ocupado={ocupado} onSumar={sumar} />}
                 </div>

@@ -56,7 +56,7 @@ export function useFuentes(...que) {
     const clave = que.join(',');
     useEffect(() => {
         if (clave.includes('listas')) api.get('/whatsapp/broadcasts/listas').then((r) => setListas(r.data.listas || [])).catch(() => setListas([]));
-        if (clave.includes('academia')) api.get('/whatsapp/broadcasts/academia').then((r) => setAcademia(r.data.grupos || {})).catch(() => setAcademia({}));
+        if (clave.includes('academia')) api.get('/whatsapp/broadcasts/academia').then((r) => setAcademia({ grupos: r.data.grupos || {}, ok: !!r.data.academia_ok })).catch(() => setAcademia({ grupos: {}, ok: false }));
         if (clave.includes('flujos')) api.get('/whatsapp/broadcasts/flujos').then((r) => setFlujos(r.data.flujos || [])).catch(() => setFlujos([]));
     }, [clave]);
     return { listas, academia, flujos };

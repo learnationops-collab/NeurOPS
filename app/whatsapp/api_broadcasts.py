@@ -91,7 +91,8 @@ def broadcast_borrar(broadcast_id):
 def broadcast_sumar(broadcast_id):
     b = WaBroadcast.query.get_or_404(broadcast_id)
     datos = request.get_json(silent=True) or {}
-    fuente = {k: datos[k] for k in ('lista', 'modo', 'academia', 'filtro') if datos.get(k)}
+    fuente = {k: datos[k] for k in ('lista', 'modo', 'academia', 'filtro', 'franjas', 'programas')
+              if datos.get(k)}
     if not fuente:
         fuente = {'filas': _filas(datos)}
     try:
@@ -134,7 +135,7 @@ def broadcast_listas():
 @login_required
 @broadcast_taller_required
 def broadcast_academia():
-    return jsonify({'grupos': fuentes.conteos_academia()})
+    return jsonify(fuentes.conteos_academia())
 
 
 @bp.route('/broadcasts/flujos', methods=['GET'])
