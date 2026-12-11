@@ -67,14 +67,22 @@ def _es_traba_real(texto):
 
 
 def _bug_de_plataforma(autor, user, dia, texto):
-    """La traba de la plataforma entra como reporte de bug, igual que desde el BugReportWidget."""
+    """La traba de la plataforma entra como reporte de bug, igual que desde el BugReportWidget.
+    Un solo bug por día y persona: editar la traba actualiza el abierto (antes, #45–#51)."""
     from app.models import BugReport
+    contexto = json.dumps({'origen': 'reporte_dia', 'fecha': dia.isoformat(), 'usuario': user.id})
     try:
-        db.session.add(BugReport(
-            user_id=autor.id, user_role=autor.role, report_type='bug', problem=texto,
-            description=texto, route='/reporte',
-            technical_context=json.dumps({'origen': 'reporte_dia', 'fecha': dia.isoformat(), 'usuario': user.id}),
-        ))
+        abierto = BugReport.query.filter(
+            BugReport.route == '/reporte', BugReport.technical_context == contexto,
+            BugReport.status != 'resolved',
+        ).order_by(BugReport.created_at.desc()).first()
+        if abierto:
+            abierto.problem = abierto.description = texto
+        else:
+            db.session.add(BugReport(
+                user_id=autor.id, user_role=autor.role, report_type='bug', problem=texto,
+                description=texto, route='/reporte', technical_context=contexto,
+            ))
         db.session.commit()
     except Exception as e:
         db.session.rollback()

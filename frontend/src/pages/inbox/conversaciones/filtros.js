@@ -68,11 +68,14 @@ export function guardarPropios(lista) {
 }
 
 // El filtro y la vista puestos, por usuario: sobreviven a la recarga por versión nueva y al cambio de sección.
+// Cada pestaña guarda el suyo (sessionStorage): con varias abiertas, la recarga no le pone a una el filtro de
+// otra (bug #52). El de localStorage es solo el punto de partida de una pestaña nueva.
 const claveActivo = (yo) => `inbox-filtro-activo:${yo ?? 'anon'}`;
 
 export function activoGuardado(yo) {
     try {
-        const v = JSON.parse(window.localStorage.getItem(claveActivo(yo)));
+        const k = claveActivo(yo);
+        const v = JSON.parse(window.sessionStorage.getItem(k) || window.localStorage.getItem(k));
         return v && v.filtro ? { filtro: { ...VACIO, ...v.filtro }, vista: v.vista === 'embudo' ? 'embudo' : 'chats' } : null;
     } catch {
         return null;
@@ -81,7 +84,9 @@ export function activoGuardado(yo) {
 
 export function guardarActivo(yo, filtro, vista) {
     try {
-        window.localStorage.setItem(claveActivo(yo), JSON.stringify({ filtro, vista }));
+        const v = JSON.stringify({ filtro, vista });
+        window.sessionStorage.setItem(claveActivo(yo), v);
+        window.localStorage.setItem(claveActivo(yo), v);
     } catch { /* sin almacenamiento: dura lo que la pestaña */ }
 }
 

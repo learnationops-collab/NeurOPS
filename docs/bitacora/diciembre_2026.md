@@ -1088,3 +1088,7 @@
 ### 11/12/2026 · Broadcast: estudiantes por actividad y programa (ADR-W529)
 - En la fuente «De la Academia» del broadcast, además de activos/inactivos, se filtra por actividad en la plataforma (Activo, Se enfría, Rescate, Perdido, Sin actividad) y por programa (vigente o que tuvo), con la cuenta de cada combinación.
 - Los datos salen de la Academia en el momento (su ADR-373, `GET /api/v1/whatsapp/audiencia`).
+
+### 11/12/2026 · Bugs reportados: duplicados del reporte del día y filtros del inbox
+- Reporte del día: editar la «traba de la plataforma» actualiza el bug abierto de ese día en vez de crear uno nuevo (#45–#51 eran siete copias). Se cerraron #45–#50 en producción; queda #51.
+- Inbox: el filtro puesto se guarda por pestaña; con varias pestañas abiertas, la recarga ya no le pone a una el filtro de otra (#52).
