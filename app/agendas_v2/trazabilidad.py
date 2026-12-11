@@ -75,6 +75,10 @@ def vincular(citas, eventos, calendario_destino):
     for a in citas:
         if a.calendar_evento_id:
             continue
+        # La organiza team@ (ADR-W450/W478): el evento no está en el calendario del closer. Vincularla ahí hacía
+        # que movidas no la encontrara y la cancelara como borrada (Dari, 11/12/2026: Alison, Ernesto, Maxino).
+        if (a.agenda_payload or {}).get('organizador'):
+            continue
         if a.google_event_id:
             e = por_id.get(a.google_event_id)
             a.calendar_evento_id, a.calendar_vinculo = a.google_event_id, 'propio'
