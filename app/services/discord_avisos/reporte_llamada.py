@@ -203,6 +203,9 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
         'reporto': usuario.username if usuario and closer and usuario.id != closer.id else None,
         'llamada': {'marcas': _marcas(appt), 'filas': _filas(datos, aviso.estado, bool(prox and prox['rotulo'] == 'Seguimiento'))},
         'pie': f'Reporte · agenda #{appt.id}',
+        # En Ágora se etiqueta por cuenta, tenga o no Discord (ADR-W513).
+        'correos': [u.email for u in (closer, setter) if u is not None and u.email],
+        'tono': aviso.tono,
     }
     if contacto:
         datos_tarjeta.update(reporte_seguimiento.datos(appt, datos, contacto, d, closer, _zona(closer),
@@ -217,6 +220,42 @@ def encabezado(ids, d=None):
     return titulo + (' · ' + ' '.join(f'<@{i}>' for i in ids) if ids else '')
 
 
+def _examen_e_inversion(d):
+    tiles = d.get('tiles') or []
+    de = lambda icono: next((t.get('titulo') for t in tiles if t.get('icono') == icono and t.get('titulo')), None)  # noqa: E731
+    return de('meta'), de('billetera')
+
+
+def para_academia(d):
+    """La tarjeta del reporte para Ágora (Academia `x-chat.reporte-card`, ADR-W513): lo mismo que la imagen de Discord,
+    con el resultado, la puntualidad, lo que sigue, los datos del lead y lo que escribió el closer."""
+    examen, inversion = _examen_e_inversion(d)
+    seg = d.get('segmento')
+    llamada = d.get('llamada') or {}
+    reporte = {
+        'tipo': 'seguimiento' if d.get('es_seguimiento') else 'llamada',
+        'evento': d.get('evento') or 'Reporte de llamada',
+        'titulo': d.get('titulo') or '',
+        'tono': d.get('tono') or 'gris',
+        'lead': (d.get('lead') or {}).get('nombre') or '',
+        'telefono': (d.get('lead') or {}).get('telefono') or '',
+        'puntual': d.get('puntual'),
+        'segmento': {k: seg.get(k) for k in ('letra', 'rgb', 'puntos', 'anillo')} if seg else None,
+        'prox': d.get('prox'),
+        'numero': d.get('numero') or '',
+        'cuando': d.get('cuando') or '',
+        'fuente': d.get('fuente') or '',
+        'closer': d.get('closer') if d.get('closer') not in (None, '-') else '',
+        'examen': examen or '',
+        'inversion': inversion or '',
+        'marcas': llamada.get('marcas') or [],
+        'filas': llamada.get('filas') or [],
+        'reporto': d.get('reporto') or '',
+    }
+    return {'titulo': reporte['evento'], 'nombre': reporte['lead'], 'estado': reporte['titulo'],
+            'pie': d.get('pie') or 'Work', 'reporte': reporte, 'menciones': d.get('correos') or []}
+
+
 def avisar(appt, datos, usuario, reportado_en=None):
     """Manda el reporte a #📋-reportes. Nunca lanza."""
     try:
@@ -228,8 +267,14 @@ def avisar(appt, datos, usuario, reportado_en=None):
         ids = list(dict.fromkeys(d['menciones']))
         texto = encabezado(ids, d)
         cuerpo = {'content': texto, 'allowed_mentions': {'users': ids}}
+        try:
+            academia = para_academia(d)
+        except Exception as e:  # noqa: BLE001  (sin la tarjeta propia, Ágora arma la del embed)
+            current_app.logger.error(f'[REPORTE] Sin tarjeta para Ágora: {e}')
+            academia = None
         return envio.despachar('reportes', cuerpo, lambda: ReportImageService.generate_agenda_v2_card(d),
-                               embed=embed_de_texto(d), color=d['color'], archivo='reporte.png', etiqueta='REPORTE')
+                               embed=embed_de_texto(d), color=d['color'], archivo='reporte.png', etiqueta='REPORTE',
+                               academia=academia)
     except Exception as e:  # noqa: BLE001
         current_app.logger.error(f'[REPORTE] No se pudo avisar el reporte de la agenda #{getattr(appt, "id", None)}: {e}')
         return False

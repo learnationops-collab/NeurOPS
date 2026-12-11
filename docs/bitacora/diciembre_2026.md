@@ -998,3 +998,7 @@
 - Al ocultar el dock, Ágora y las pantallas usan todo el alto.
 - Para traerlo, un asa de colores centrada abajo que se abre en «Dock» al acercarse.
 - El botón de ocultar son dos flechas que bajan; la foto del avatar va en cuadrado redondeado.
+
+### 10/12/2026 · Los reportes de llamada, en Ágora como las ventas (ADR-W513)
+- Cada reporte llega con el color de su resultado, la puntualidad, el próximo seguimiento y los datos del lead.
+- Etiqueta al closer y al setter, tengan o no Discord.

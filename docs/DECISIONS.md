@@ -4321,3 +4321,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Traerlo: un asa centrada en el borde de abajo (rayita de 64 px con el degradado de marca que corre); al acercarse se abre en una pastilla con la flecha y «Dock».
   - La foto del avatar en el dock va en cuadrado redondeado (12 px), como el isotipo de Ágora.
 - **Qué se pierde:** el botón de la esquina.
+
+## ADR-W513 · El reporte de llamada llega a Ágora con todos sus datos
+
+- **Fecha:** 10/12/2026 · **Estado:** aceptada (Academia ADR-338)
+- **Contexto:** el reporte de llamada (y el seguimiento hecho) mandaba a Ágora solo el embed de texto, y la Academia lo dibujaba con la tarjeta genérica. Etiquetaba solo a quien tenía Discord.
+- **Decisión:** `reporte_llamada.para_academia(d)` arma `reporte` con lo de la imagen (resultado, tono, puntualidad, segmento, lo que sigue, 1ª/2ª llamada, fuente, closer, examen, inversión, marcas y filas) y lo manda como `academia`; etiqueta por cuenta al closer y al setter. La Academia lo dibuja con `x-chat.reporte-card`.
+- **Qué se pierde:** nada. Discord sigue igual.
