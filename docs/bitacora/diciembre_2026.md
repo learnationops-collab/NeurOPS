@@ -1036,3 +1036,10 @@
 - Filtros por funnel, campaña, conjunto, creativo y palabra clave, con la cifra de cada opción al lado.
 - Nueva tarjeta «Aporte al cambio»: qué grupo subió o bajó la cifra contra el período anterior; tocarlo lo filtra.
 - Arreglo: la barra de Cifra, Vista y Capas quedaba flotando encima de los filtros y no dejaba tocarlos (compartía clase con las barritas del aporte).
+
+### 11/12/2026 · Learnito lee las reuniones (ADR-W521)
+- Arreglo: Learnito no leía ninguna reunión y el lector de comprobantes no leía ninguno: Sonnet 5.5 no acepta forzar la herramienta.
+- Arreglo: las reuniones largas se cortaban y salían sin tareas (tope de salida 6000 → 16000).
+- Las reuniones de a dos del equipo también mandan sus tareas a Leadership y al chat.
+- Mario cuenta como presente con cualquiera de sus dos correos.
+- Quien está en Work y todavía no entró a Leadership recibe su cuenta cuando Learnito le asigna algo (Leadership ADR-055).

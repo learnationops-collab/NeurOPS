@@ -52,7 +52,8 @@ SISTEMA = (
     'respaldar un pago que declararon. Extraés los datos tal como figuran, sin corregirlos ni '
     'completarlos, y marcás en observaciones cualquier señal de que el comprobante está editado, '
     'incompleto o es de otro pago. El pago declarado se te da solo para ubicar el movimiento correcto '
-    'en un extracto: no copies sus datos si el archivo no los muestra.'
+    'en un extracto: no copies sus datos si el archivo no los muestra. '
+    'Respondé siempre llamando a la herramienta de lectura, una sola vez, sin texto aparte.'
 )
 
 
@@ -74,7 +75,7 @@ def leer(datos, tipo, declarado, user_id):
               f"{declarado.get('fecha')}, por {declarado.get('medio')}. Leé el comprobante adjunto.")
     respuesta = ClaudeService.create_message(
         FEATURE, user_id, model=MODELO, max_tokens=2000, system=SISTEMA,
-        tools=[HERRAMIENTA], tool_choice={'type': 'tool', 'name': HERRAMIENTA['name']},
+        tools=[HERRAMIENTA], tool_choice={'type': 'auto'},  # Sonnet 5.5 no acepta forzar la herramienta
         messages=[{'role': 'user', 'content': [_bloque_del_archivo(datos, tipo), {'type': 'text', 'text': pedido}]}])
     for bloque in respuesta.content:
         if getattr(bloque, 'type', None) == 'tool_use':

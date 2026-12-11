@@ -32,7 +32,8 @@ Reglas:
 - Avisos: algo que se arrastra (volvió a salir y sigue abierto), una traba sin ninguna tarea que la resuelva, una fecha que se dijo y ya pasó. Cada uno a una persona.
 - «resueltas»: de las preguntas abiertas de antes que te paso, las que esta reunión respondió, con la respuesta.
 - Resumen: 2 o 3 oraciones, lo importante. Decisiones y trabas, cortas, con su minuto.
-Escribí en español rioplatense, claro y sin relleno."""
+Escribí en español rioplatense, claro y sin relleno.
+Respondé siempre llamando a la herramienta `lo_que_salio`, una sola vez, sin texto aparte."""
 
 _TEXTO_MIN = {'type': 'string'}
 _MINUTO = {'type': 'string', 'description': 'mm:ss o h:mm:ss; vacío si no hay'}
@@ -83,8 +84,8 @@ def leer(texto, titulo, fecha, equipo, presentes, anteriores, origen='meet'):
     if not (texto or '').strip():
         raise ValueError('La reunión no tiene texto para leer.')
     respuesta = ClaudeService.create_message(
-        FEATURE, None, model=MODELO, max_tokens=6000, system=SISTEMA,
-        tools=[HERRAMIENTA], tool_choice={'type': 'tool', 'name': HERRAMIENTA['name']},
+        FEATURE, None, model=MODELO, max_tokens=16000, system=SISTEMA,  # el thinking también gasta de acá
+        tools=[HERRAMIENTA], tool_choice={'type': 'auto'},  # Sonnet 5.5 no acepta forzar la herramienta
         messages=[{'role': 'user', 'content': [
             {'type': 'text', 'text': _contexto(titulo, fecha, equipo, presentes, anteriores, origen)},
             {'type': 'text', 'text': ('Transcripción del video:\n' if origen == 'loom' else 'Notas de la reunión:\n') + texto[:CONTENIDO_MAX]},

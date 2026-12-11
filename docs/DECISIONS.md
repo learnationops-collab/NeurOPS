@@ -4392,3 +4392,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La cifra de arriba de una tasa es la del período (cualificados / entrantes), no el promedio de las tasas diarias; abajo dice la cuenta («304 cualificados / 854 entrantes»). Los costos bajan cuando mejoran: su chip se pinta al revés.
   - El backend manda **unidades** (palabra × anuncio de Meta) con siete sumas por día en el período, el anterior y la semana anterior; la pantalla filtra y calcula. Gasto y resultados de Meta son del anuncio exacto. Entrantes, cualificados, agendas y ventas van al anuncio del que vino el DM (`anuncios_atribucion_service.anuncios_por_persona`, nuevo) y, si no se sabe, al anuncio principal de su palabra (el que más gastó), como el conjunto en la tabla de palabras.
 - **Qué se pierde:** el detalle de un día al tocar su chip de pico o caída y la capa «Palabras» (la reemplaza «Reparto», que sigue al «Por» de abajo). El corte por campaña, conjunto o creativo de los leads sin anuncio guardado es el de su anuncio principal, no el real.
+
+## ADR-W521 · Learnito: reuniones de a dos, alias de dominio, cuentas en Leadership y Sonnet 5.5
+
+- **Fecha:** 11/12/2026 · **Estado:** implementada (sigue a ADR-W518; Leadership ADR-055) · **Subsistema:** Reuniones con Learnito (`procesar.es_grupal`, `equipo.py`, `lectura.py`) y comprobantes (`comprobantes/lector.py`).
+- **Contexto:** al pasar las reuniones de la semana por Learnito, ninguna se leyó: Sonnet 5.5 responde 400 a `tool_choice` forzado (al lector de comprobantes le pasaba lo mismo). Arreglado eso, Ventas se cortó en 6000 tokens de salida (el thinking adaptativo gasta del mismo tope) y salió sin tareas. Contactos, Ventas y Marketing salieron como 1:1: Mario figura como `@neurocogniciones.com` en el calendario y como `@thelearnation.com` en Leadership, y Ventas y Marketing son de a dos. Andrés Aguilar está en Work pero no en Leadership.
+- **Decisión:**
+  - `tool_choice: auto` y el prompt pide llamar a la herramienta (lectura de reuniones y de comprobantes). Tope de salida de la lectura: 16000.
+  - Grupal desde **dos** del equipo: las tareas de una reunión de a dos también van a Leadership y al chat. Las 1:1 con alguien de afuera siguen como propuestas.
+  - `@thelearnation.com` y `@neurocogniciones.com` con la misma parte local son la misma persona.
+  - Un invitado que es usuario activo de Work y no está en Leadership se consulta a su nombre: Leadership le abre la cuenta (ADR-055). Los invitados de afuera nunca se consultan.
+- **Qué se pierde:** las sesiones 1 a 1 del equipo (Sesión con Belu) también publican su tarjeta.
+- **Consecuencias:** costo medido: 0,03 a 0,09 USD por reunión. Hay que subir Leadership antes que Work o la cuenta nueva da 404 (la tarea queda sin dueño, no se rompe nada).

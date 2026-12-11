@@ -41,7 +41,7 @@ def guardar(nota, analisis):
 
 
 def es_grupal(nota, presentes):
-    return bool(nota.loom_id) or len(presentes) >= 3
+    return bool(nota.loom_id) or len(presentes) >= 2  # de a dos también va al chat (las tareas se reportan)
 
 
 def _anteriores(nota):

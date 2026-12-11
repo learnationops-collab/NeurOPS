@@ -35,7 +35,7 @@
 
 ## 4. Reglas
 
-1. **Solo del equipo:** notas `team` y Looms. Las 1:1 (menos de 3 del equipo presentes) no van al chat: sus tareas quedan como **propuestas** para revisar en la herramienta.
+1. **Solo del equipo:** notas `team` y Looms. Con dos o más del equipo presentes es grupal (ADR-W521): tareas a Leadership y tarjeta al chat. Con uno solo (una reunión con alguien de afuera) no va al chat: sus tareas quedan como **propuestas** para revisar en la herramienta.
 2. **Tareas en Leadership, no en Work:** si quien la pide es otro, va como pedido (`para`, con `listo` e `importancia`); si no, como tarea propia por definir. Cada una lleva la reunión de origen (doc, título, fecha, link) y «Se dijo en el minuto X: …».
 3. **Contexto de antes:** Learnito ve lo abierto de las últimas 3 reuniones de la serie, para no repetir tareas (lo repetido va a avisos) y para cerrar preguntas que se respondieron.
 4. **Preguntas:** de quién es (`dueno`, con opciones de personas), qué se quiso decir (`aclarar`) y lo que quedó colgado (`colgado`). Se responden en la tarjeta o en la herramienta; «A la próxima reunión» la deja para la siguiente.
@@ -43,7 +43,8 @@
 6. **No es mía:** descarta la captura en Leadership y abre una pregunta `dueno` para quien la pidió (o para otro presente).
 7. **Recordatorios:** una vez por día, una sola respuesta por tarjeta: tareas vencidas (una vez por fecha), preguntas abiertas a los 3 días; a los 7 pasan solas a «a la próxima».
 8. **Canal:** cada serie elige el suyo una vez (Reuniones › Canales, admin); sin elegir, Equipo. El Loom se responde en el canal donde se pegó.
-9. **Identidad:** entre los tres sistemas, el correo; la Academia manda también los alias de la persona.
+9. **Identidad:** entre los tres sistemas, el correo; la Academia manda también los alias de la persona. `@thelearnation.com` y `@neurocogniciones.com` con la misma parte local son la misma persona. Un invitado que es usuario activo de Work y no está en Leadership se consulta a su nombre y Leadership le abre la cuenta (Leadership ADR-055); a los de afuera nunca.
+10. **Modelo:** Sonnet 5.5 no acepta forzar la herramienta: va `tool_choice: auto` y el prompt la pide. Tope de salida 16000 (el thinking gasta del mismo). Cuesta de 0,03 a 0,09 USD por reunión.
 
 ## 5. Contrato con la Academia
 
