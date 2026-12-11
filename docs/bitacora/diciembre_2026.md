@@ -1067,3 +1067,7 @@
 ### 11/12/2026 · Setting › Change: comparar varios y el detalle de cada día (ADR-W525)
 - «Comparar»: varias palabras, campañas, conjuntos, creativos o funnels, uno debajo del otro, con el mismo día bajo el mouse en todos.
 - Al pasar el mouse por el gráfico grande: la cifra del día, contra el día anterior y la referencia, mejor o peor día, y si viene subiendo o bajando.
+
+### 11/12/2026 · Agendas de team@ que se cancelaban solas
+- Las llamadas que organiza team@ (ADR-W450/W478) ya no se vinculan al Google del closer: el seguimiento de cada 15 min no las encontraba ahí y las cancelaba como «borradas», y el closer veía «Canceladas en tu Google Calendar» sin haber tocado nada (Dari: Alison, Ernesto, Maxino).
+- Reparado en producción: 4 agendas vuelven a Pendiente con su evento de team@ (seguía en pie) y 10 futuras dejan de estar vinculadas al calendario del closer.
