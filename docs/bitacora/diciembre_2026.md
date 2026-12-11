@@ -985,3 +985,8 @@
 ### 10/12/2026 · Las ventas etiquetan a quien la hizo y a la dirección comercial (ADR-W509)
 - Cada venta en Ágora le llega como notificación al closer, al setter y al triage, tengan o no Discord.
 - También a la dirección comercial (Mario, Marlon, Santiago y Kerwin).
+
+### 10/12/2026 · El anuncio de Ágora, rediseñado (ADR-W504)
+- «Ágora» en Montserrat Black y rosa sólido; antes salía en Inter fina porque el estilo general de Work la pisaba.
+- Una sola línea de porqué: «Por la plaza griega donde todos se juntaban a conversar.»
+- El humo de marca adentro de la tarjeta, sin anillo azul al abrir. Lo ven todos una vez más.

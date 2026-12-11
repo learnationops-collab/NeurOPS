@@ -4252,6 +4252,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:**
   - `AvisoAgora` (en `HostVentanas`, a todo el equipo interno) pregunta al entrar `GET /api/chat/anuncio` y, si falta, muestra el anuncio animado: el isotipo entra y late, el nombre entra letra por letra y una línea explica el nombre (el ágora era la plaza de la ciudad griega donde se conversaba, se decidía y se hacía negocios).
   - El visto vive en la Academia (`POST /api/v1/chat/anuncio`, el mismo `dock_prefs.seen.agora` de su `AgoraIntro`): sale una sola vez entre Work, el chat adentro de Work y la Academia. Simulando, nunca.
+  - Rediseño del mismo día: Work pisaba la tipografía con su reset global (Inter 400 con `!important`), así que la raíz lleva `ce-shell` (la clase que ese reset excluye, sin estilos propios). El nombre va en Montserrat 900 sólido, una línea de porqué, el humo de marca y el foco en la tarjeta (sin anillo al abrir con el mouse).
 
 ## ADR-W505 · La venta llega a Ágora con todos sus datos
 
