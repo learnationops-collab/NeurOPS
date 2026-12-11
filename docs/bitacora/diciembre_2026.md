@@ -1049,7 +1049,7 @@
 - Desplegable «Otra palabra» con todas las palabras que tuvieron descalificados, y su cantidad al lado.
 
 ### 11/12/2026 · Broadcast de WhatsApp sobre cualquier cosa, para Dari (ADR-W522)
-- «Broadcast de WhatsApp» pasa a pantalla completa con un asistente de seis pasos, y lo pueden usar los mismos que el del taller (Dari incluida).
+- «Broadcast de WhatsApp» pasa a pantalla completa con un asistente de seis pasos, y lo pueden usar los mismos que el del taller (entre ellos Dari, de triage).
 - A quién: un CSV, una lista vieja (broadcasts, talleres y envíos a mano del último año) o los estudiantes de la Academia (activos o inactivos, por las suscripciones de Work).
 - A quién no: agendados, clientes, alumnos activos y quien recibió algo en los últimos 7 días; bajas y equipo, siempre.
 - Sale de 9 a 21 h con el tope del número; lo que no entra hoy sale los días siguientes. Se puede programar y frenar.
