@@ -1079,3 +1079,7 @@
 
 ### 11/12/2026 · Ágora sin marco (ADR-W527)
 - Los tres paneles del Ágora (canales, conversación y Conectados) van sueltos sobre el fondo, con el tono oscuro que tenía el marco.
+
+### 11/12/2026 · Elegir el sonido del Ágora (ADR-W528)
+- En Qué suena (la campana del Ágora) se elige un sonido para cuando te etiquetan (@tu nombre, @todos, @Área) y otro para lo demás: Clásico, Escalera, Gota, Suave, Marimba, Campana o Sin sonido. Al tocarlo suena de prueba.
+- Vale para Work y la Academia (ADR-372 de allá). Por defecto, Escalera para etiquetas y el de siempre para lo demás.
