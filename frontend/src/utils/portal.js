@@ -1,4 +1,4 @@
-import { Clapperboard, Compass, LayoutGrid, User, Users } from 'lucide-react';
+import { Clapperboard, Compass, GraduationCap, LayoutGrid, User, Users } from 'lucide-react';
 import api from '../services/api';
 import { saveSession, isIsolatedTab } from './sessionStore';
 import { AREAS, areasDe } from './areas';
@@ -143,6 +143,18 @@ export const entrarALeadership = async () => {
 };
 
 /**
+ * Academy en el Portal (ADR-W517): la misma persona por el correo. Work le pide a la Academia una entrada de un solo
+ * uso (api/puente_academia.py) y va ahí. Simulando, entra a Academy simulando a esa misma persona (la vista del closer,
+ * por ejemplo), si allá también se puede.
+ */
+export const TARJETA_ACADEMY = { clave: 'academy', titulo: 'Academy', Icono: GraduationCap, comun: true, externa: true };
+
+export const entrarAAcademy = async () => {
+    const res = await api.get('/academy/entrar');
+    window.location.href = res.data.url;
+};
+
+/**
  * Leadership en otra pestaña, sin dejar Work (Leadership rápido): `abrir` = task:ID | project:ID | habit:ID |
  * mapa:ID, lo que Leadership abre al llegar. La pestaña se abre antes de pedir el pase (si no, el navegador la
  * bloquea por no venir del clic); sin pestaña, entra en esta.
@@ -180,6 +192,7 @@ export const cambiarDeRolEnLaCuenta = async (rol, destino = null) => {
 
 /** Entra por una tarjeta: con el rol que ya tiene solo navega; si no, cambia de rol o de cuenta. */
 export function entrarPorTarjeta(user, tarjeta, navegar) {
+    if (tarjeta.clave === TARJETA_ACADEMY.clave) return entrarAAcademy();
     if (tarjeta.externa) return entrarALeadership();
     if (tarjeta.comun) return navegar(tarjeta.ruta);
     if (tarjeta.cuenta) return cambiarDeCuenta(tarjeta.cuenta, tarjeta.ruta);

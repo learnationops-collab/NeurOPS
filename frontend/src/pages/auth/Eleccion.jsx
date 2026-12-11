@@ -97,6 +97,17 @@ function Saludo({ nombre }) {
     );
 }
 
+// Simulando (Mario, 11/12/2026): el saludo arriba, chico, y el nombre completo de la persona grande debajo, para que
+// no quede duda de con qué cuenta se entra. Entra entero (no letra por letra): `both` lo deja visible aunque no haya animación.
+function SaludoSimulando({ nombre }) {
+    return (
+        <h1 className="el-hola el-hola--sim" aria-label={`${saludo()}, ${nombre}`}>
+            <span className="el-hola-saludo" aria-hidden="true">{saludo()}</span>
+            <span className="el-hola-nombre" aria-hidden="true">{nombre}</span>
+        </h1>
+    );
+}
+
 function Tarjeta({ o, i, eligiendo, marcada }) {
     const pronto = o.pronto || !o.onElegir;
     const defecto = !pronto && marcada === o.clave;
@@ -130,11 +141,11 @@ function Tarjeta({ o, i, eligiendo, marcada }) {
  * título; sin él, «Learnation». Sin onElegir (o con pronto) queda deshabilitada con «Pronto».
  * eligiendo: la clave que está cargando. marcada: la clave de la tarjeta por defecto (lleva «Por
  * defecto» en vez del número). contenido: algo propio en lugar de las tarjetas (Simular, en el Portal).
- * pie: lo que va debajo (el toggle, «Volver»).
+ * pie: lo que va debajo (el toggle, «Volver»). simulando: el saludo con el nombre completo, grande (Portal).
  */
 export default function Eleccion({
     nombre, titulo = null, pregunta, opciones = null, grupos = null, eligiendo = null, error = null, pie = null,
-    marcada = null, contenido = null,
+    marcada = null, contenido = null, simulando = false,
 }) {
     const n = primerNombre(nombre);
     const secciones = grupos || (opciones ? [{ clave: 'opciones', opciones }] : []);
@@ -159,7 +170,8 @@ export default function Eleccion({
         <MarcoEntrada>
             <main className="el-centro">
                 <LogoEntrada idGrad="lnGradEleccion" />
-                {titulo ? <h1 className="el-hola">{titulo}</h1> : <Saludo nombre={n} />}
+                {titulo ? <h1 className="el-hola">{titulo}</h1>
+                    : simulando && nombre ? <SaludoSimulando nombre={String(nombre).trim()} /> : <Saludo nombre={n} />}
                 {pregunta && <p className="el-pregunta">{pregunta}</p>}
                 {contenido || secciones.map((g) => {
                     const cols = columnas(g.opciones.length);

@@ -76,6 +76,15 @@ export const AuthProvider = ({ children }) => {
         return guardar(response.data);
     };
 
+    // Llegar desde Academy (ADR-W517): el pase de un solo uso de /login?pase=… se canjea por la sesión (simulando, si
+    // venía simulando). Va a la pestaña normal: una aislada de antes no se toca.
+    const canjearPase = async (pase) => {
+        const response = await api.post('/auth/puente', { pase });
+        sessionStorage.removeItem('auth_token');
+        sessionStorage.removeItem('user');
+        return guardar(response.data);
+    };
+
     // El usuario sin email lo carga al entrar, para poder entrar con Google la próxima vez.
     const cargarEmail = async (email) => {
         const response = await api.put('/auth/me/email', { email });
@@ -104,6 +113,7 @@ export const AuthProvider = ({ children }) => {
         login,
         entrarConGoogle,
         completarLoginGoogle,
+        canjearPase,
         cargarEmail,
         logout,
         setUser

@@ -310,3 +310,24 @@
 .pt :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-header) !important; font-weight: var(--weight-semibold) !important; }
 .pt :is(p, span, div, button, input, label) { font-weight: var(--weight-regular) !important; }
 .pt :is(b, strong) { font-weight: var(--weight-medium) !important; }
+
+/* Simulando (Mario, 11/12/2026): el saludo chico arriba y el nombre completo grande, y el ícono de la simulación abajo a la
+   izquierda (la hora y la marca quedan arriba). Lo de Inter de arriba pone los span en regular: el nombre va con su peso. */
+.el-hola--sim { display: grid; justify-items: center; gap: 6px; margin-top: 8px; }
+.el-hola-saludo { font-size: clamp(15px, 1.5vw, 19px); letter-spacing: 0.01em; color: rgba(255, 255, 255, .62); animation: fe-entra .8s .3s var(--fe-ease) both; }
+.el-hola-nombre { max-width: min(92vw, 900px); font-size: clamp(38px, 5.4vw, 66px); line-height: 1.04; letter-spacing: -0.04em; overflow-wrap: anywhere;
+    background: linear-gradient(100deg, #fff 0%, #ffc2e4 38%, #ff7bc6 70%, #b58cff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: fe-entra 1s .42s var(--fe-ease) both; }
+.pt .el-hola-nombre { font-weight: var(--weight-semibold, 600) !important; }
+.el-hola--sim + .el-tarjetas, .el-hola--sim ~ .el-grupo { margin-top: 10px; }
+
+.pt-sim { position: fixed; z-index: 310; left: clamp(16px, 3vw, 44px); bottom: clamp(14px, 2.6vh, 28px); display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 16px 6px 6px; border-radius: 999px; background: rgba(18, 20, 50, .72); border: 1px solid #3a2f6e; backdrop-filter: blur(10px);
+    font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, .72); cursor: default;
+    animation: fe-entra .8s .8s var(--fe-ease) both; }
+.pt-sim-ico { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #b58cff, #7a4dff); box-shadow: 0 6px 18px rgba(122, 77, 255, .45); }
+.pt-sim-ico::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid rgba(181, 140, 255, .55); animation: pt-sim-late 2.4s ease-out infinite; }
+@keyframes pt-sim-late { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pt-sim-ico::after { animation: none; } }
+@media (max-width: 560px) { .pt:has(.pt-sim) .el-centro { padding-bottom: 96px; } }

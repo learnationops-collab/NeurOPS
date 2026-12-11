@@ -160,10 +160,12 @@ function PedirEmail({ user, onListo }) {
 
 export default function LoginPage() {
     const navigate = useNavigate();
-    const { completarLoginGoogle, user: sesion } = useAuth();
+    const { completarLoginGoogle, canjearPase, user: sesion } = useAuth();
     const [params, setParams] = useSearchParams();
     const [google] = useState(() => params.get('google'));
-    const [entrandoGoogle, setEntrandoGoogle] = useState(google === 'ok');
+    // Desde Academy (ADR-W517): un pase de un solo uso.
+    const [pase] = useState(() => params.get('pase'));
+    const [entrandoGoogle, setEntrandoGoogle] = useState(google === 'ok' || !!pase);
     const [paso, setPaso] = useState('entrar');
     const [user, setUser] = useState(null);
     const [errorGoogle, setErrorGoogle] = useState(google && google !== 'ok' ? MENSAJE_GOOGLE[google] || MENSAJE_GOOGLE.error : null);
@@ -175,9 +177,19 @@ export default function LoginPage() {
 
     // Ya hay sesión (otra pestaña de Work, o work.thelearnation.com que cae acá): entra directo, sin pedir la clave.
     // Se mira solo al abrir: la sesión que deja el login de acá no debe tapar el paso del email.
-    const [yaAdentro] = useState(() => !!sesion && !google);
+    const [yaAdentro] = useState(() => !!sesion && !google && !pase);
     useEffect(() => {
         if (yaAdentro) seguir(sesion);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Desde Academy: el pase se canjea una vez; si venció o ya se usó, queda el login con el aviso.
+    useEffect(() => {
+        if (!pase) return;
+        setParams({}, { replace: true });
+        canjearPase(pase)
+            .then((data) => seguir(data))
+            .catch((e) => { setErrorGoogle(e?.response?.data?.message || 'No se pudo entrar desde Academy.'); setEntrandoGoogle(false); });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -196,7 +208,7 @@ export default function LoginPage() {
         yaAdentro ? null : <MarcoEntrada clase="lg--login" marca={null}>
             <main className="lg-centro">
                     {paso === 'entrar' && (entrandoGoogle
-                        ? <div className="lg-panel"><LogoEntrada idGrad="lnGradLogin" /><p className="lg-texto"><Loader2 size={16} className="lg-gira" /> Entrando con Google…</p></div>
+                        ? <div className="lg-panel"><LogoEntrada idGrad="lnGradLogin" /><p className="lg-texto"><Loader2 size={16} className="lg-gira" /> {pase ? 'Entrando desde Academy…' : 'Entrando con Google…'}</p></div>
                         : <Entrar onEntrar={alEntrar} errorInicial={errorGoogle} />)}
                     {paso === 'email' && user && <PedirEmail user={user} onListo={seguir} />}
             </main>

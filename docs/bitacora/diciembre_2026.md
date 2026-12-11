@@ -1018,3 +1018,8 @@
 - Sin la segunda fila (guardados, «54 de 54 agendas», «Ver en Revisar»). Copiar motivos para IA queda en el pie.
 - En celular la ventana ya no se desborda ni se encima.
 
+
+### 11/12/2026 · Puente con Academy (ADR-W517)
+- Tarjeta Academy en el Portal: entra a Academy con la misma persona; simulando a alguien, entra simulándolo allá también.
+- Desde el Portal de Academy, la tarjeta Work vuelve a Work (simulando, también).
+- Portal simulando: «Buenos días» chico y el nombre completo grande; la máscara de simulación abajo a la izquierda.

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, VenetianMask, X } from 'lucide-react';
-import { TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_LEARNATION_MARKETING, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
+import { TARJETA_ACADEMY, TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_LEARNATION_MARKETING, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
 import { puedeSimular } from '../../sesion/simulacion';
 import Eleccion from './Eleccion';
 import SimularEnPortal from './SimularEnPortal';
@@ -70,8 +70,8 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
                 </button>
             )} />
     ) : (
-        <Eleccion nombre={user.username}
-            pregunta={user.is_impersonating ? `Estás simulando a ${user.username}.` : '¿A dónde vamos?'}
+        <Eleccion nombre={user.username} simulando={!!user.is_impersonating}
+            pregunta={user.is_impersonating ? null : '¿A dónde vamos?'}
             eligiendo={eligiendo} error={error} marcada={porDefecto?.clave}
             opciones={[
                 ...areasDelPortal(user).map((t) => ({ ...t, onElegir: () => entrar(t) })),
@@ -79,6 +79,7 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
                     ...TARJETA_LEARNATION_MARKETING, sobre: 'Creativos y anuncios', onElegir: () => entrar(TARJETA_LEARNATION_MARKETING),
                 }] : []),
                 { ...TARJETA_CORTEX, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CORTEX) },
+                { ...TARJETA_ACADEMY, sobre: 'Otra app', onElegir: () => entrar(TARJETA_ACADEMY) },
                 ...(!user.is_impersonating ? [{
                     ...TARJETA_LEADERSHIP, sobre: 'Otra app', onElegir: () => entrar(TARJETA_LEADERSHIP),
                 }] : []),
@@ -103,6 +104,12 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
                 <X size={18} aria-hidden="true" />
             </button>
             {contenido}
+            {user.is_impersonating && (
+                <span className="pt-sim" role="status" title={`Estás simulando a ${user.username}: lo que hagas queda hecho en su cuenta`}>
+                    <span className="pt-sim-ico" aria-hidden="true"><VenetianMask size={15} /></span>
+                    Simulando
+                </span>
+            )}
         </div>,
         document.body,
     );
