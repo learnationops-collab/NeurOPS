@@ -16,28 +16,32 @@ if (typeof document !== 'undefined') {
     ['pointerdown', 'keydown'].forEach((e) => document.addEventListener(e, despertar, { capture: true }));
 }
 
-const tono = () => {
-    if (!audio || audio.state !== 'running') return;
+// Las notas las elige cada persona en Qué suena del Ágora (ADR-W528, ADR-372 de la Academia): una para cuando la
+// etiquetan y otra para lo demás. Cada nota: [Hz, arranque s, duración s, onda].
+const CLASICO = [[880, 0, 0.22, 'sine'], [1318.5, 0.11, 0.22, 'sine']]; // si la Academia no manda `tono`
+
+const tono = (notas = CLASICO) => {
+    if (!audio || audio.state !== 'running' || !Array.isArray(notas)) return;
     const t = audio.currentTime;
-    [[880, 0], [1318.5, 0.11]].forEach(([f, d]) => {
+    notas.forEach(([f, d, dur, onda]) => {
         const o = audio.createOscillator();
         const g = audio.createGain();
-        o.type = 'sine';
+        o.type = onda || 'sine';
         o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t + d);
         g.gain.exponentialRampToValueAtTime(0.18, t + d + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + dur);
         o.connect(g).connect(audio.destination);
         o.start(t + d);
-        o.stop(t + d + 0.25);
+        o.stop(t + d + dur + 0.03);
     });
 };
 
-export function sonarSiHayNuevo(suena) {
+export function sonarSiHayNuevo(suena, notas) {
     const id = Number(suena) || 0;
     const oido = Number(localStorage.getItem('chat-suena') || 0);
     if (id > oido) {
         localStorage.setItem('chat-suena', String(id));
-        if (oido) tono();
+        if (oido) tono(notas);
     }
 }

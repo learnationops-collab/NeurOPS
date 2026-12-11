@@ -4455,3 +4455,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** `frontend/src/ventanas/chats/chats.css` (`.chats-marco`). En la Academia, su ADR-371.
 - **Contexto:** Mario: en el Ágora se veía un recuadro (el marco del chat) con los tres paneles adentro, «un recuadro dentro de otro recuadro».
 - **Decisión:** el marco no lleva borde, esquinas, sombra ni fondo; el chat tampoco pinta el suyo y sus tres paneles toman el tono oscuro del marco. `color-scheme: normal` en el marco, igual que el chat, para que el navegador no le ponga un fondo opaco.
+## ADR-W528 · El sonido del Ágora se elige, y es distinto si te etiquetan
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** Chat (`ventanas/chats/sonidoChat.js`, `usePresencia.js`). En la Academia, su ADR-372.
+- **Contexto:** Mario quería elegir entre varios sonidos y distinguir cuando lo etiquetan de cuando no.
+- **Decisión:** la elección vive en Qué suena del Ágora (Academia, también dentro de Work). La bandeja trae `tono`, las notas del sonido elegido para el mensaje que suena, y Work las toca. Si la Academia no manda `tono`, suena el de antes.

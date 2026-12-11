@@ -18,7 +18,7 @@ const totalDe = (data) => data.senal ?? ((data.canales || []).reduce((s, c) => s
 export default function usePresencia(user) {
     useEffect(() => {
         if (!user) return undefined;
-        const bandeja = () => api.get('/chat/bandeja', SILENCIOSO).then(({ data }) => { publicarSinLeer(totalDe(data)); sonarSiHayNuevo(data.suena); }).catch(() => {});
+        const bandeja = () => api.get('/chat/bandeja', SILENCIOSO).then(({ data }) => { publicarSinLeer(totalDe(data)); sonarSiHayNuevo(data.suena, data.tono); }).catch(() => {});
         const marcar = () => { if (!document.hidden) api.get('/chat/conectados', SILENCIOSO).catch(() => {}); };
         const alVolver = () => { if (!document.hidden) { marcar(); bandeja(); } };
         marcar();
