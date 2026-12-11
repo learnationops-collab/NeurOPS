@@ -4450,3 +4450,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - A la izquierda, los talleres con broadcast de los últimos 6 meses (hasta 40), con un punto por mensaje del color de su estado y los envíos. De entrada se elige el último que ya mandó algo.
   - A la derecha, los mensajes del taller en orden sobre una línea de tiempo: cuándo salió (o sale), el texto como llegó (plantilla con sus variables puestas, el nombre marcado), botones, a quién, envíos y las barras Leyó y Contestó. «Números» abre la tabla de cada persona (la del historial de «Broadcast de WhatsApp», con su CSV).
   - Solo lee: el endpoint no crea planes ni calcula audiencias. Editar sigue en «Abrir el broadcast».
+
+## ADR-W525 · Ágora sin marco
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** `frontend/src/ventanas/chats/chats.css` (`.chats-marco`). En la Academia, su ADR-371.
+- **Contexto:** Mario: en el Ágora se veía un recuadro (el marco del chat) con los tres paneles adentro, «un recuadro dentro de otro recuadro».
+- **Decisión:** el marco no lleva borde, esquinas, sombra ni fondo; el chat tampoco pinta el suyo y sus tres paneles toman el tono oscuro del marco. `color-scheme: normal` en el marco, igual que el chat, para que el navegador no le ponga un fondo opaco.

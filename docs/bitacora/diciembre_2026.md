@@ -1076,3 +1076,6 @@
 - Vista nueva para leer los broadcasts de cada taller sin pasar por el asistente: los talleres de los últimos 6 meses a la izquierda y sus mensajes a la derecha, con el texto como llegó, cuándo salió, a quién y cómo le fue.
 - «Números» muestra a cada persona con lo que pasó y su respuesta, y se baja en CSV.
 - También en la herramienta Workshop (pestaña Broadcasts) y para el rol `workshop`.
+
+### 11/12/2026 · Ágora sin marco (ADR-W525)
+- Los tres paneles del Ágora (canales, conversación y Conectados) van sueltos sobre el fondo, con el tono oscuro que tenía el marco.
