@@ -9,7 +9,7 @@ import { sonarSiHayNuevo } from './sonidoChat';
 
 const CONECTADO_MS = 60000;
 const BANDEJA_MS = 30000;
-const BANDEJA_VISIBLE_MS = 15000; // a la vista, más seguido: el tono no llega tarde
+const BANDEJA_VISIBLE_MS = 5000; // a la vista, cada 5 s (ADR-W532, Mario: «más rápido»): el número y el tono no llegan tarde
 const SILENCIOSO = { skipBugReport: true };
 
 const totalDe = (data) => data.senal ?? ((data.canales || []).reduce((s, c) => s + (c.sin_leer || 0), 0)

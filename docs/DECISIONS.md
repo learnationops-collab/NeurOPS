@@ -4478,3 +4478,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** la tarjeta de cada reunión iba al canal elegido para su serie (por defecto Equipo) y la veía todo ese canal, aunque la reunión fuera de dos o tres personas.
 - **Decisión:** las reuniones de Meet van todas a un canal nuevo del chat, **Reuniones**, con `audiencia` = los presentes del equipo; la Academia muestra cada tarjeta solo a ellos, y los recordatorios de Learnito (respuestas a la tarjeta) heredan lo mismo. En el canal se escribe solo respondiendo a una reunión. El Loom no cambia: se responde donde se pegó y lo ve ese canal. Como ya no hay canal por serie, se quitó la vista Canales de la herramienta.
 - **Qué se pierde:** elegir otro canal para una serie (por ejemplo, Desarrollo para la de devs). Admin y operador no ven en el chat las reuniones donde no estuvieron; las siguen viendo todas en la herramienta Reuniones. Las tarjetas que ya salieron a Equipo quedan ahí.
+## ADR-W532 · El número del Ágora, cada 5 segundos
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** `frontend/src/ventanas/chats/usePresencia.js` (`BANDEJA_VISIBLE_MS`). En la Academia, su ADR-376 (Notificaciones en el Ágora).
+- **Contexto:** Mario: el Ágora del dock decía 2 y adentro no aparecía nada; «que aparezca más rápido».
+- **Decisión:** con la pantalla a la vista, la bandeja se pide cada 5 s (antes 15). El número cuenta lo mismo que la campana nueva del Ágora (sin Archivo).
