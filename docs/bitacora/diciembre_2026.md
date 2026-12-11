@@ -1060,3 +1060,6 @@
 - Tiles nuevos con el diseño de Closing: Show up, Presentación (decisores y cierre por presentación) y Close rate (ticket y con señas).
 - «Desde la agenda, por palabra clave»: ranking de una cifra por vez contra Setting entero, o tabla con todas.
 - «Por país» › Cash: qué parte del cash deja cada país, de todas o de una palabra.
+
+### 11/12/2026 · Tu foto de Work, también en el Ágora (ADR-W524)
+- La foto de tu cuenta pasa sola a la Academia: al cambiarla, al abrir el Ágora y al entrar a Academy. El chat y la lista de conectados muestran la misma.

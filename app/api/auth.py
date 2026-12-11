@@ -313,7 +313,11 @@ def mi_foto():
     if request.method == 'PUT':
         datos = request.get_json(silent=True) or {}
         try:
-            return jsonify({'foto': servicio.guardar_foto(current_user, datos.get('foto') or '')}), 200
+            foto = servicio.guardar_foto(current_user, datos.get('foto') or '')
+            # La misma foto en la Academia (ADR-W524): el chat del equipo la muestra.
+            from app.api.puente_academia import mandar_foto
+            mandar_foto(current_user)
+            return jsonify({'foto': foto}), 200
         except ValueError as e:
             return jsonify({"message": str(e)}), 400
     return jsonify({'foto': servicio.foto_de(current_user)}), 200

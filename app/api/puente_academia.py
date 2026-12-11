@@ -61,6 +61,32 @@ def url_de_pase(real, persona=None):
     return f"{base}/login?pase={real.get_auth_token(expires_in=PASE_S, **claims)}"
 
 
+def mandar_foto(user):
+    """La foto de Work pasa a ser la de la Academia (ADR-W524, Academy ADR-370): así el chat y la lista de conectados
+    muestran la misma. Se manda al cambiarla y al entrar por el puente; en segundo plano, y si falla no frena nada. Sin
+    foto en Work no se manda (la de la Academia queda)."""
+    import threading
+    from app.agendas_v2 import servicio
+
+    if not user or not user.email:
+        return
+    try:
+        foto = servicio.foto_de(user)
+    except Exception:
+        return
+    if not foto:
+        return
+    cuerpo = {'email': user.email, 'foto': foto}
+
+    def correr():
+        try:
+            LearnationService._request('POST', '/puente/foto', json=cuerpo, timeout=10)
+        except Exception:
+            pass
+
+    threading.Thread(target=correr, daemon=True, name='foto-a-academy').start()
+
+
 @bp.route('/academy/entrar', methods=['GET'])
 @login_required
 def entrar_a_academy():
@@ -71,6 +97,7 @@ def entrar_a_academy():
     real = _quien_simula()
     if real is None or not real.email:
         return jsonify({"message": "Tu cuenta no tiene correo"}), 400
+    mandar_foto(real)
     cuerpo = {'quien': {'email': real.email, 'nombre': real.username or real.email}}
     if simulando:
         if not current_user.email:

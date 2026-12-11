@@ -4429,3 +4429,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Pantalla: una fila de tiles con el diseño de Closing (Show up, Presentación, Close rate, con sus fichas) y el panel «Desde la agenda, por palabra clave»: Ranking (una cifra por vez, la marca de Setting entero, verde arriba y rojo abajo, las de poca base al final y en gris) o Tabla (todas las tasas coloreadas contra Setting, ventas, cash y % del cash).
   - «Por país» suma la vista Cash: cash, % del total, ventas y ticket por país, de todas las palabras o de una.
   - Se pide aparte para no demorar los paneles de arriba.
+
+## ADR-W524 · La foto de la cuenta de Work pasa a la Academia
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** `app/api/puente_academia.py` › `mandar_foto`; `PUT /api/auth/me/foto`, `GET /api/chat/entrada`, `GET /api/academy/entrar`. En la Academia, su ADR-370 (`POST /api/v1/puente/foto`).
+- **Contexto:** Mario aparecía en la lista de conectados del Ágora con otra foto: el chat es de la Academia y usa la foto de allá, no la de su cuenta de Work.
+- **Decisión:** la foto de la cuenta (`servicio.foto_de`) se manda a la Academia al cambiarla, al abrir el Ágora y al entrar a Academy por el puente, en segundo plano (si falla, no frena nada). Sin foto en Work no se manda.

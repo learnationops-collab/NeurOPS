@@ -72,6 +72,9 @@ def entrada():
         return jsonify({'error': 'Simulando no se abre el chat: sería con la cuenta de la otra persona.'}), 403
     if not current_user.email:
         return jsonify({'error': 'Tu cuenta no tiene correo.'}), 400
+    # La foto de Work también en el chat de la Academia (ADR-W524).
+    from app.api.puente_academia import mandar_foto
+    mandar_foto(current_user)
     canal = request.args.get('canal', type=int)
     datos, estado = _a_la_academia('entrada', {'canal_id': canal} if canal else {})
     return jsonify(datos), estado
