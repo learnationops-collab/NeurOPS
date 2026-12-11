@@ -4343,3 +4343,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `post_reporte` acepta `academia` (la tarjeta ya armada, no va a Discord). `discord_avisos/reporte_diario.py` la arma: `closer(_prepare_report_data)` y `setter(stat)` (v1 y v2, vía `setter_reporte_v2.leer`), con los textos ya escritos. Lo llaman `_trigger_closer_report_discord`, `_trigger_setter_report_webhook` y `_enviar_reporte_v2`.
 - **Nunca frena el reporte:** si no se arma, Ágora usa la tarjeta del texto.
 
+## ADR-W516 · Analizar usa la ventana «Filtros» de Mi cartera
+
+- **Fecha:** 11/12/2026 · Pedido de Mario (dirección comercial y closers).
+- **Contexto:** Analizar tenía dos sistemas: la píldora «Filtros» con un panel en columnas y una segunda fila con los filtros guardados, la copia de motivos, «54 de 54 agendas · Revisar suma N de triage» y «Ver en Revisar». Mi cartera ya tenía una ventana mejor (ADR-W424).
+- **Decisión:** la píldora «Filtros» de Analizar abre `FiltroCompleto`, la misma ventana: lo puesto con su X, cumple / no cumple, las facetas agrupadas (la llamada, el lead, el equipo) y los guardados al costado. En Analizar no lleva «Qué mostrar» ni buscador (`chips` y `setQuery` opcionales). Se borra `FiltroAnalizar` y con él la segunda fila; la copia de motivos para IA pasa al pie de la ventana, como acción terciaria (`accionesPie`). Vale para la dirección y para el closer (los guardados ahora también los tiene el closer).
+- **También:** en celular la ventana se desbordaba y «Guardados» se encimaba con las condiciones (también en Mi cartera): columna `minmax(0,1fr)` y filas a su contenido.
+- **Qué se pierde:** la cuenta «N de M agendas» y el salto «Ver en Revisar» desde Analizar; el pie de la ventana dice «Ver N agendas».
+

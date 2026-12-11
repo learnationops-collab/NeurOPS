@@ -12,6 +12,7 @@ import './filtroCompleto.css';
  * facetas agrupadas por de qué hablan, y al costado los filtros guardados.
  *
  * Va en un portal con `.dc-shell` (tokens y estilos): Revisar vive también dentro del mazo del closer.
+ * Analizar usa la misma ventana (ADR-W516), sin «Qué mostrar» ni buscador: `chips` y `setQuery` son opcionales.
  * `PanelConfigurar` queda para el calendario de Thalamus.
  */
 const GRUPOS = [
@@ -24,7 +25,8 @@ const GRUPOS = [
 const RESTO = { key: 'resto', titulo: 'Más condiciones', texto: 'Lo propio de esta tabla.' };
 
 const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos, tabla, basis, setBasis,
-    chips, chipActivo, setChip, cuentaDe, query, setQuery, resultado, unidad, onLimpiar, onCerrar, onAplicarGuardado }) => {
+    chips = null, chipActivo, setChip, cuentaDe, query = '', setQuery = null, resultado, unidad, onLimpiar, onCerrar, onAplicarGuardado,
+    accionesPie = null }) => {
     const caja = useRef(null);
     useEffect(() => { caja.current?.focus(); }, []);
 
@@ -56,7 +58,8 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
         { ...RESTO, lista: visibles.filter(fa => !ubicadas.has(fa.key)) },
     ].filter(s => s.lista.length);
     const condiciones = def.facetas.reduce((a, fa) => a + (facetas[fa.key]?.length || 0), 0);
-    const hayAlgo = condiciones > 0 || chipActivo !== chips[0].key || query.trim() !== '';
+    // Analizar no tiene «Qué mostrar» ni buscador (ADR-W516): sólo las condiciones.
+    const hayAlgo = condiciones > 0 || (chips?.length > 0 && chipActivo !== chips[0].key) || (query || '').trim() !== '';
     // Lo puesto, arriba y cada cosa con su X (ADR-W440): antes era una fila suelta sobre la tabla.
     const puestas = def.facetas.flatMap(fa => (facetas[fa.key] || []).map(valor => ({ faceta: fa, valor })));
 
@@ -91,16 +94,16 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
                                 </div>
                             </section>
                         )}
-                        <section className="fc-sec">
+                        {setQuery && (<section className="fc-sec">
                             <label className="busca fc-busca">
                                 <Search size={15} aria-hidden="true" />
                                 <input type="search" name="buscar-en-lista" autoComplete="off" value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="Buscar por nombre, @ig, email…" aria-label="Buscar en la lista" />
                             </label>
-                        </section>
+                        </section>)}
 
-                        <section className="fc-sec">
+                        {chips?.length > 0 && (<section className="fc-sec">
                             <h3 className="fc-rotulo">Qué mostrar</h3>
                             <div className="fc-ops" role="radiogroup" aria-label="Qué mostrar">
                                 {chips.map(c => (
@@ -111,7 +114,7 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
                                     </button>
                                 ))}
                             </div>
-                        </section>
+                        </section>)}
 
                         <section className="fc-sec fc-sec--fila">
                             {esTablaDeAgendas(tabla) && setBasis && (
@@ -170,10 +173,13 @@ const FiltroCompleto = ({ def, filas, facetas, setFacetas, modo, setModo, modos,
                 </div>
 
                 <footer className="fc-pie">
-                    <span className="fc-nota" aria-live="polite">
-                        {hayAlgo ? `${condiciones} ${condiciones === 1 ? 'condición puesta' : 'condiciones puestas'}`
-                            : 'Sin filtros: se ve todo el período.'}
-                    </span>
+                    <div className="fc-pie-izq">
+                        <span className="fc-nota" aria-live="polite">
+                            {hayAlgo ? `${condiciones} ${condiciones === 1 ? 'condición puesta' : 'condiciones puestas'}`
+                                : 'Sin filtros: se ve todo el período.'}
+                        </span>
+                        {accionesPie}
+                    </div>
                     <button type="button" className="btn btn--linea btn--sm" disabled={!hayAlgo} onClick={onLimpiar}>
                         <RotateCcw size={13} aria-hidden="true" />
                         Limpiar

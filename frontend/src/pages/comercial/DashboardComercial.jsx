@@ -34,7 +34,6 @@ import TriageDireccion from './components/TriageDireccion';
 import BarraSegmento, { PildoraSegmento, segmentoDeLaVista } from './components/BarraSegmento';
 import BarraPais, { PildoraPais, paisDeLaVista } from './components/BarraPais';
 import PanelPaises from './components/PanelPaises';
-import FiltroAnalizar from './components/filtroAnalizar/FiltroAnalizar';
 import PildoraFiltro from './components/filtroAnalizar/PildoraFiltro';
 import SeguimientosMotivos from './components/filtroAnalizar/SeguimientosMotivos';
 import useFiltroAnalizar from './components/filtroAnalizar/useFiltroAnalizar';
@@ -822,7 +821,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
             {/* En Mi cartera, quien mira al equipo desde su espacio tiene cómo volver a lo suyo. */}
             {verEquipo && seccion === 'revisar' && miembroId && pildoraPersona}
             {compartir && seccion === 'analizar' && !esperaFechas && (
-                <PildoraFiltro filas={filtroAnalizar.filas} filtro={filtroAgendas} onCambiar={guardarFiltroAgendas} />
+                <PildoraFiltro filas={filtroAnalizar.filas} filtradas={filtroAnalizar.filtradas} listo={filtroAnalizar.listo}
+                    alcance={alcance} filtro={filtroAgendas} onCambiar={guardarFiltroAgendas} />
             )}
             {/* El país va con el período y la comparación (Mario, 07/12/2026). */}
             {/* En Revisar el segmento y el país se eligen en «Filtros» (Mario, 08/12/2026): acá solo quedan si
@@ -958,11 +958,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             onElegirPersona={contexto.puede_elegir_equipo ? (id) => set({ m: id }) : null}
                             onVerCobros={irADetalle ? () => irADetalle('ventas', { area: 'Triage' }) : null} />
                     )}
-                    {!esperaFechas && compartir && seccion === 'analizar' && tab === 'dashboard' && (
-                        <FiltroAnalizar filas={filtroAnalizar.filas} filtradas={filtroAnalizar.filtradas}
-                            listo={filtroAnalizar.listo} deTriage={filtroAnalizar.deTriage} filtro={filtroAgendas} onCambiar={guardarFiltroAgendas}
-                            irA={irADetalle} alcance={alcance} extras={!!contexto.puede_elegir_equipo} />
-                    )}
+                    {/* Ya no hay segunda fila con guardados, cuenta y «Ver en Revisar»: todo está en «Filtros» (ADR-W516). */}
                     {!esperaFechas && !vistaTriage && seccion === 'analizar' && tab === 'dashboard' && (
                         <Analizar datos={esperaIds ? null : resumen} rol={rol} irA={irADetalle}
                             fallo={fallas.resumen} onReintentar={cargarAnalizar}

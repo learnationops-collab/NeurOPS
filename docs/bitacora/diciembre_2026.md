@@ -1013,3 +1013,8 @@
 - Closer: cash, anillos de show up, oferta y close rate, embudo del día con lo que se cayó, slots y seguimientos.
 - Setter: números del día, un embudo por canal, el de los dos canales y los follow-ups.
 
+### 11/12/2026 · Analizar con la ventana de Filtros de Mi cartera (ADR-W516)
+- Un solo botón «Filtros» con todo adentro: condiciones agrupadas, cumple / no cumple y los guardados.
+- Sin la segunda fila (guardados, «54 de 54 agendas», «Ver en Revisar»). Copiar motivos para IA queda en el pie.
+- En celular la ventana ya no se desborda ni se encima.
+
