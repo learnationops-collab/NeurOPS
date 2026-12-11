@@ -9,9 +9,28 @@
 html.dock-lateral .chats-panel{padding-left:112px;padding-bottom:12px}
 html.dock-lateral.dock-lateral--abierta .chats-panel{padding-left:292px}
 html.dock-lateral .chats-reentrar{bottom:22px}
-/* Sin marco (ADR-W527, Academy ADR-371): los tres paneles del chat van sueltos sobre el fondo, sin un recuadro alrededor.
-   El chat no pinta su fondo; color-scheme normal, como el del chat, para que el navegador no le ponga uno opaco. */
-.chats-marco{width:100%;height:100%;display:block;border:0;background:transparent;color-scheme:normal}
+/* Sin marco (ADR-W527, Academy ADR-371): los tres paneles del chat van sueltos, de vidrio, sobre el aura del dock que llena
+   la pantalla (Mario: «el azul del dock, tipo aura, tipo glass, a toda la pantalla»). El chat no pinta su fondo. El marco
+   declara el mismo modo de color que el chat (oscuro u claro, como Work): si no coinciden, el navegador le pone un fondo
+   opaco gris (#121212) y se ve un rectángulo detrás de las esquinas redondas. */
+.chats-marco{width:100%;height:100%;display:block;border:0;background:transparent;color-scheme:dark}
+:root:not(.dark) .chats-marco{color-scheme:light}
+.chats-humo{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.55}
+.chats-humo i{position:absolute;width:58vmax;aspect-ratio:1;border-radius:50%;will-change:transform;
+  background:radial-gradient(closest-side,var(--c),transparent)}
+.chats-humo i:nth-child(1){--c:var(--brand-secondary,#FF3FA4);left:-18vmax;top:-22vmax;opacity:.7;animation:chatsAura1 26s ease-in-out infinite}
+.chats-humo i:nth-child(2){--c:var(--brand-primary,#1323C6);right:-16vmax;bottom:-24vmax;animation:chatsAura2 31s ease-in-out infinite}
+.chats-humo i:nth-child(3){--c:var(--brand-secondary-light,#FF6AD5);left:34%;top:-30vmax;opacity:.4;animation:chatsAura3 35s ease-in-out infinite}
+.chats-humo i:nth-child(4){--c:#2F49E6;left:-10vmax;bottom:-30vmax;opacity:.75;animation:chatsAura2 39s ease-in-out infinite reverse}
+:root:not(.dark) .chats-humo{opacity:.25}
+@keyframes chatsAura1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.12)}}
+@keyframes chatsAura2{0%,100%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-7vmax,-5vmax) scale(.92)}}
+@keyframes chatsAura3{0%,100%{transform:translate(0,0) scale(.95)}50%{transform:translate(-6vmax,7vmax) scale(1.1)}}
+html[data-efectos="bajo"] .chats-humo i{animation:none}
+/* Todo lo demás, arriba del aura (el aura es la única pieza con posición antes en el orden). */
+.chats-panel > :not(.chats-humo):not(.chats-reentrar){position:relative;z-index:1}
+.chats-panel > .chats-reentrar{z-index:2}
+@media (prefers-reduced-motion:reduce){.chats-humo i{animation:none}}
 .chats-reentrar{position:absolute;right:22px;bottom:calc(var(--s6, 24px) + 84px + env(safe-area-inset-bottom,0px) + 10px);width:26px;height:26px;border-radius:999px;display:grid;place-items:center;
   color:var(--text-muted);background:var(--bg-surface);border:1px solid var(--border-subtle, rgba(255,255,255,.08));opacity:.55;cursor:pointer}
 .chats-reentrar:hover{opacity:1;color:var(--text-main)}

@@ -102,6 +102,8 @@ export default function ChatsPanel() {
     return (
         <section className={`chats-panel${abierto ? '' : ' chats-panel--oculto'}`} aria-label="Ágora" aria-hidden={!abierto}
             style={teclado ? { top: teclado.top, height: teclado.height, bottom: 'auto' } : undefined}>
+            {/* El aura del dock a toda la pantalla (ADR-W527): se ve a través de los paneles de vidrio del chat */}
+            <span className="chats-humo" aria-hidden="true"><i /><i /><i /><i /></span>
             {error ? (
                 <EmptyState icon={<MessagesSquare size={28} />} title="No se pudo abrir el chat"
                     action={<Button icon={<RotateCw size={14} />} onClick={pedir}>Volver a entrar</Button>}>

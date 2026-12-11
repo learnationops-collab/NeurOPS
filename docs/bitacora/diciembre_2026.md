@@ -1083,3 +1083,4 @@
 ### 11/12/2026 · Elegir el sonido del Ágora (ADR-W528)
 - En Qué suena (la campana del Ágora) se elige un sonido para cuando te etiquetan (@tu nombre, @todos, @Área) y otro para lo demás: Clásico, Escalera, Gota, Suave, Marimba, Campana o Sin sonido. Al tocarlo suena de prueba.
 - Vale para Work y la Academia (ADR-372 de allá). Por defecto, Escalera para etiquetas y el de siempre para lo demás.
+- Detrás, el aura del dock (rosa y azul, en movimiento) a toda la pantalla; los paneles son de vidrio. Ya no se ve el rectángulo gris detrás de las esquinas.
