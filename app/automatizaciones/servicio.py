@@ -24,7 +24,7 @@ from datetime import timedelta
 from sqlalchemy import text
 
 from app import db
-from app.automatizaciones import cortadas, recuperacion
+from app.automatizaciones import cortadas, recuperacion, visto
 from app.automatizaciones.modelos import AutFlujo, AutFlujoVersion, ahora
 from app.automatizaciones.motor import Motor
 from app.automatizaciones.nucleo import eventos as ev
@@ -87,7 +87,10 @@ def procesar_pendientes(momento=None, transporte=None, limite=LOTE, turno=nullco
 def _procesar_fila(motor, fila):
     evento_id = fila.id
     try:
-        resultados = [motor.procesar(e) for e in ev.leer(fila.payload)] or ['sin_eventos']
+        resultados = [motor.procesar(e) for e in ev.leer(fila.payload)]
+        if visto.de_instagram(fila.payload):
+            resultados.append('visto')
+        resultados = resultados or ['sin_eventos']
         fila.resultado = ','.join(resultados)[:200]
     except Exception as error:  # un evento roto no puede trabar a los que vienen detrás
         db.session.rollback()

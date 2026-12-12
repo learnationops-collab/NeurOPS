@@ -1,13 +1,14 @@
 """Lo que el setter trabaja sobre una conversación, como en Kommo (27/10/2026): leerla, reasignarla,
 moverla de sub-etapa, corregir sus variables, notas internas y tareas. Cada cambio deja un evento en el
 historial del chat. Colgado del blueprint del Inbox; el setter llega por `ACCIONES_DEL_SETTER`."""
+import logging
 from datetime import datetime, timezone
 
 from flask import jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.automatizaciones import progreso, reparto, servicio
+from app.automatizaciones import aviso_nota, progreso, reparto, servicio
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import IgContacto
 from app.automatizaciones.registro import PREFIJO
@@ -15,6 +16,7 @@ from app.models import Conversation, User
 from app.models.inbox_work import CITA, EVENT, NOTE, InboxRead, Note, Task
 from app.models.tag import TARGET_IG_CONTACT
 
+logger = logging.getLogger(__name__)
 LARGO_NOTA = 2000
 LARGO_VARIABLE = 200
 # En las variables del contacto: quién corrigió cada una a mano ({campo: username}).
@@ -199,6 +201,11 @@ def crear_nota(contacto_id):
     nota = Note(target_type=TARGET_IG_CONTACT, target_id=str(contacto.id), kind=NOTE, body=texto[:LARGO_NOTA],
                 created_by=current_user.id)
     db.session.add(nota)
+    db.session.flush()
+    try:
+        aviso_nota.avisar(contacto, nota, current_user)
+    except Exception as e:  # la nota se guarda igual; el aviso es un extra
+        logger.error(f'[inbox] aviso de la nota de {contacto.id}: {e}')
     db.session.commit()
     return jsonify(nota_json(nota)), 201
 

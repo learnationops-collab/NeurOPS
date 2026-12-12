@@ -1108,3 +1108,11 @@
 
 ### 11/12/2026 · Reuniones: la tarea se gestiona desde la tarjeta (ADR-W534)
 - Desde la tarjeta del chat y la herramienta Reuniones: Hecha, Reabrir, cambiar la fecha, Delegar y Eliminar, aunque la tarea ya esté definida en Leadership (Leadership ADR-056 suma eliminar por la API; Academia ADR-379).
+
+### 11/12/2026 · Inbox: mejoras de Elías (ADR-W535, ADR-W536)
+- Enviado / visto: ✓ gris si salió, ✓✓ celeste si el lead lo vio, en el chat (el texto en el último) y en la lista. Sale de las lecturas de Instagram y del «read» de WhatsApp (#28).
+- La lista muestra la hora: «14:32», «Ayer 20:30», «25/11 20:30»; la fecha completa al pasar el mouse (#29).
+- La vista previa dice quién escribió último: «Vos:», «Bot:» o el nombre del compañero. El mensaje se ve siempre (~30 caracteres): si los íconos no entran, bajan a otra línea (#32).
+- Configuración › Inbox: letra de la lista Normal/Grande y qué se ve en cada conversación de la columna izquierda; se guarda en la cuenta.
+- Nota interna: avisa en la campanita a quien tiene la conversación, a los @nombrados y a quien escribió la nota anterior; el aviso abre la conversación (#36).
+- Respuestas rápidas: los íconos del menú «/» recuperan su color (una regla vieja los apagaba; #34).

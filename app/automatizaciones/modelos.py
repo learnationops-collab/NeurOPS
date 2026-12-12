@@ -84,6 +84,9 @@ class IgContacto(db.Model):
     embudo_id = db.Column(db.Integer, db.ForeignKey('aut_embudos.id', ondelete='SET NULL'), nullable=True, index=True)
     # «No requiere respuesta» (ADR-W235): sale de «Esperan respuesta» hasta que el lead vuelva a escribir.
     resuelta_en = db.Column(db.DateTime, nullable=True)
+    # Hasta cuándo el lead vio lo que le mandamos (lectura de Instagram, «read» de WhatsApp): un saliente anterior
+    # a esto se muestra «Visto» (bug #28, `visto.py`).
+    lead_vio_en = db.Column(db.DateTime, nullable=True)
 
 
 class IgFase(db.Model):

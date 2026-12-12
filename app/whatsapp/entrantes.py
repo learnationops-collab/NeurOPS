@@ -150,6 +150,11 @@ def _estado(estado, ahora):
         mensaje = IgMensaje.query.filter_by(mid=estado.get('id')).first() if estado.get('id') else None
         error = (estado.get('errors') or [{}])[0] if nuevo == WaEnvio.FALLO else {}
         texto_error = f"{error.get('code')}: {error.get('title') or error.get('message')}"[:300] if error else None
+        # Un mensaje del Inbox que el lead leyó: «Visto» (bug #28, ADR-W535).
+        if mensaje is not None and nuevo == WaEnvio.LEIDO:
+            from app.automatizaciones import visto
+            from app.automatizaciones.nucleo.eventos import _momento
+            visto.marcar(db.session.get(IgContacto, mensaje.contacto_id), _momento(estado.get('timestamp')) if estado.get('timestamp') else ahora)
         if mensaje is not None and nuevo and academia.marcar_estado(mensaje, nuevo, texto_error):
             return f"estado_academia_{estado.get('status')}"
         return 'estado_ajeno'

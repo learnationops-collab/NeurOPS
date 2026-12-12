@@ -267,7 +267,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                 <div className="cv-comp-fila">
                     <TextArea value={texto} onChange={(e) => { setTexto(e.target.value); if (!e.target.value) setDeGuia(null); }} aria-label={modo === 'nota' ? 'Nota interna' : 'Mensaje'}
                         onKeyDown={alTeclear}
-                        placeholder={modo === 'nota' ? 'Nota para el equipo…' : 'Escribir…  / para atajos'} />
+                        placeholder={modo === 'nota' ? 'Nota para el equipo… @Nombre le avisa' : 'Escribir…  / para atajos'} />
                 </div>
             )}
             {modo === 'chat' && ventana.aviso && (

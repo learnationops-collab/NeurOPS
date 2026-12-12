@@ -13,7 +13,11 @@ let timer = null;
 let origen = null; // el `dock_prefs` con que se hidrató: si llega otro (el de /auth/me, más nuevo), se vuelve a hidratar
 
 /** Cada almacén se anota con cómo leer y escribir su parte en el navegador. */
-export function registrarParte(nombre, parte) { partes.set(nombre, parte); }
+export function registrarParte(nombre, parte) {
+    partes.set(nombre, parte);
+    // Una parte que se carga después de entrar (la de una pantalla con su propio módulo) toma lo de la cuenta igual.
+    if (usuario && prefs && prefs[nombre] !== undefined) parte.escribir(usuario.id, prefs[nombre]);
+}
 
 function guardarPronto() {
     clearTimeout(timer);

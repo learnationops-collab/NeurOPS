@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Bell, Kanban, Keyboard, ListChecks, MessageSquare, Search } from 'lucide-react';
 import { EmptyState, HeaderActions, InputGroup, Panel, Segmented } from '../../components/standard';
 import { useAuth } from '../../contexts/AuthContext';
+import { useAjustesInbox } from './ajustesInbox';
 import { inboxApi } from './api';
 import useAltoLibre from './conversaciones/useAltoLibre';
 import { REFRESCO, filtrar, ordenDe } from './conversaciones/colas';
@@ -35,6 +36,7 @@ import './conversaciones/tarjeta.css';
 import './conversaciones/barra.css';
 import './conversaciones/composer.css';
 import './conversaciones/sidebar.css';
+import './conversaciones/lista.css';
 import Tirador, { anchosGuardados } from './conversaciones/Tirador';
 import TourSeguimientos from './tour/TourSeguimientos';
 import TourFiltros from './tour/TourFiltros';
@@ -107,6 +109,7 @@ function useTeclado(visibles, elegida, setElegida) {
 export default function Conversaciones() {
     const { user } = useAuth() || {};
     const yo = user?.id ?? null;
+    const ajustes = useAjustesInbox(yo);
     const [buscar, setBuscar] = useState('');
     // La bandeja termina arriba del dock, nunca debajo (`useAltoLibre`).
     const [bandeja, alto] = useAltoLibre();
@@ -193,7 +196,7 @@ export default function Conversaciones() {
                     ? <p className="t-cap mut40 cv-buscando">{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}, sin los filtros de la bandeja{buscar.trim().startsWith('#') ? ' · en lo que le escribió el equipo' : ''}</p>
                     : <ListaCab visibles={visibles} orden={orden} ahora={ahora} />}
                 <ul>{visibles.map((c) => <Fila key={c.id} c={c} ahora={ahora} yo={yo} conAsignado={conAsignado} elegida={elegida === c.id} borrador={borradores[c.id]} onElegir={setElegida}
-                    eligiendo={eligiendo} marcada={marcadas.includes(c.id)} onMarcar={marcar} fases={filtro.fases} />)}</ul>
+                    eligiendo={eligiendo} marcada={marcadas.includes(c.id)} onMarcar={marcar} fases={filtro.fases} ver={ajustes.ver} />)}</ul>
                 {!delBroadcast && lista.length >= limite && (
                     <button type="button" className="cv-mas" data-tip="Cargar más|Los filtros miran solo las conversaciones cargadas"
                         onClick={() => setLimite((n) => n + LIMITE)}>Cargar {LIMITE} más</button>
@@ -248,7 +251,7 @@ export default function Conversaciones() {
             </HeaderActions>
             {vista === 'embudo' ? <Embudo lista={enEmbudo} ahora={ahora} onAbrir={abrir} onMovida={recargar} /> : (
                 <div className={`cv${elegida ? ' cv--abierta' : ''}`} ref={bandeja} style={{ ...anchos, ...(alto ? { height: alto, minHeight: 0 } : null) }}>
-                    <Panel as="section" size="sm" className="cv-lista" aria-label="Conversaciones">
+                    <Panel as="section" size="sm" className={`cv-lista${ajustes.letra === 'grande' ? ' cv-lista--grande' : ''}`} aria-label="Conversaciones">
                         <Tirador lado="izq" />
                         <div className="cv-lista-buscar">{buscador}</div>
                         <Canales lista={lista} filtro={filtro} onCambiar={setFiltro} recientes={recientes} delBroadcast={delBroadcast} />

@@ -9,6 +9,7 @@ import { rotuloPaso } from '../estadoFlujo';
 import { ADJUNTOS } from './colas';
 import { Cita, Medio } from './Whatsapp';
 import { MarcaEnMensaje } from './MarcaSeguimiento';
+import { Tildes, vistoDe } from './Fila';
 
 const ABIERTA = ['en_curso', 'esperando_respuesta', 'esperando_tiempo'];
 
@@ -85,7 +86,8 @@ function Copiar({ texto }) {
     return <button type="button" className="cv-copiar" onClick={copiar}><Copy size={11} aria-hidden="true" />Copiar</button>;
 }
 
-function Burbuja({ m, onCambio, resaltado }) {
+// `leadVio`: hasta cuándo el lead vio lo nuestro; `ultimo`: el último saliente, el único con «Enviado» o «Visto» escrito (ADR-W535).
+function Burbuja({ m, onCambio, resaltado, leadVio, ultimo }) {
     return (
         <li className={`cv-burbuja cv-burbuja--${m.direccion} cv-burbuja--${m.origen}${m.medio?.tipo === 'sticker' ? ' cv-burbuja--sticker' : ''}${resaltado ? ' cv-burbuja--resaltada' : ''}`}
             data-mensaje={m.id} data-direccion={m.direccion}>
@@ -111,6 +113,7 @@ function Burbuja({ m, onCambio, resaltado }) {
                     : m.origen === 'motor' && <><Bot size={12} aria-hidden="true" />Automático · </>}
                 {m.origen === 'otro' && (m.autor ? `${m.autor} · ` : 'Equipo · ')}
                 {momento(m.en)}
+                {m.direccion === 'saliente' && <Tildes visto={vistoDe(m.en, leadVio)} conTexto={ultimo} />}
                 <MarcaEnMensaje m={m} onCambio={onCambio} />
                 {resaltado && m.texto && <Copiar texto={m.texto} />}
             </span>
@@ -118,12 +121,12 @@ function Burbuja({ m, onCambio, resaltado }) {
     );
 }
 
-function Item({ x, onCambio, resaltar }) {
+function Item({ x, onCambio, resaltar, leadVio, ultimoSaliente }) {
     if (x.tipo === 'mensaje') {
         const efecto = x.m.efecto && textoEfecto(x.m.efecto);
         return (
             <>
-                <Burbuja m={x.m} onCambio={onCambio} resaltado={x.m.id === resaltar} />
+                <Burbuja m={x.m} onCambio={onCambio} resaltado={x.m.id === resaltar} leadVio={leadVio} ultimo={x.m.id === ultimoSaliente} />
                 {efecto && <li className="cv-efecto"><Zap size={11} aria-hidden="true" /><span>{efecto}</span></li>}
             </>
         );
@@ -166,8 +169,9 @@ function Pendiente({ p, onReintentar, onDescartar }) {
 
 // `onSeleccion`: al soltar el mouse con texto seleccionado (Anotar resaltando, `Cita.jsx`).
 // `resaltar`: el mensaje que encontró «#texto» (ADR-W294): el chat abre ahí en lugar de en lo último.
-export default function Feed({ mensajes, notas, tareas, pendientes = [], onReintentar, onDescartar, onSeleccion, onCambio, resaltar }) {
+export default function Feed({ mensajes, notas, tareas, pendientes = [], onReintentar, onDescartar, onSeleccion, onCambio, resaltar, leadVio }) {
     const lista = useRef(null);
+    const ultimoSaliente = mensajes.reduce((u, m) => (m.direccion === 'saliente' ? m.id : u), null);
     const items = [
         ...mensajes.map((m) => ({ tipo: 'mensaje', en: m.en, key: `m${m.id}`, m })),
         ...notas.map((n) => ({ tipo: n.tipo, en: n.en, key: `n${n.id}`, n })),
@@ -193,7 +197,7 @@ export default function Feed({ mensajes, notas, tareas, pendientes = [], onReint
                 return (
                     <Fragment key={x.key}>
                         {nuevo && <li className="cv-dia" aria-label={rotuloDia(x.en)}><span>{rotuloDia(x.en)}</span></li>}
-                        <Item x={x} onCambio={onCambio} resaltar={resaltar} />
+                        <Item x={x} onCambio={onCambio} resaltar={resaltar} leadVio={leadVio} ultimoSaliente={ultimoSaliente} />
                     </Fragment>
                 );
             })}

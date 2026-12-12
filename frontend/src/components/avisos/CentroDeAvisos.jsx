@@ -94,6 +94,12 @@ const CentroDeAvisos = () => {
             abrirChats(aviso.payload?.canal);
             return;
         }
+        // Una nota interna del Inbox (bug #36): abre esa conversación.
+        if (aviso.origen === 'inbox' && aviso.origen_id) {
+            setAbierto(false);
+            window.location.assign(`/inbox?c=${aviso.origen_id}`);
+            return;
+        }
         if (aviso.person_uuid || (PEDIDOS.includes(aviso.tipo) && aviso.origen_id)) {
             setAbierto(false);
             setFicha({

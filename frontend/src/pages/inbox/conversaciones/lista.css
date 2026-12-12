@@ -1,0 +1,22 @@
+/* La fila de la lista (ADR-W535, mockup docs/mockups/inbox-lista-elias): enviado/visto, quién escribió último,
+   un mínimo de lectura del mensaje y la letra grande de Configuración › Inbox. */
+
+/* Mínimo de lectura: el mensaje muestra siempre ~30 caracteres; si los íconos no entran, bajan a otra línea. */
+.thalamus.inbox .cv-item-texto{flex-wrap:wrap;row-gap:4px}
+.thalamus.inbox .cv-item-texto > span:not(.cv-item-der){flex:1 1 30ch;min-width:min(30ch,100%);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.thalamus.inbox .cv-item-texto > .cv-item-der{flex-wrap:wrap;justify-content:flex-end}
+
+.thalamus.inbox .cv-item-quien{font-weight:700;color:var(--text-main);opacity:.85;margin-right:4px}
+.thalamus.inbox .cv-tilde{display:inline-flex;align-items:center;gap:3px;margin-right:4px;vertical-align:-2px;color:var(--text-muted)}
+.thalamus.inbox .cv-tilde--visto{color:var(--info)}
+/* En la burbuja: al lado de la hora, con el texto solo en el último. */
+.thalamus.inbox .cv-burbuja .cv-tilde{margin:0 0 0 4px;font-size:10.5px;font-weight:800;vertical-align:-2px}
+
+/* Letra grande: más aire y dos líneas del último mensaje. */
+.thalamus.inbox .cv-lista--grande .cv-item{padding:12px 12px;align-items:flex-start}
+.thalamus.inbox .cv-lista--grande .cv-item-cab strong{font-size:15px}
+.thalamus.inbox .cv-lista--grande .cv-item-hora{font-size:12px}
+.thalamus.inbox .cv-lista--grande .cv-item-texto{align-items:flex-start}
+.thalamus.inbox .cv-lista--grande .cv-item-texto > span:not(.cv-item-der){font-size:13.5px;line-height:1.35;white-space:normal;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.thalamus.inbox .cv-lista--grande .cv-item-avatar--red .cv-canal{width:38px;height:38px}

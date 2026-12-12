@@ -73,14 +73,10 @@
 .thalamus.inbox .cv-porig--compacto{margin-left:auto}
 .thalamus.inbox .cv-rayo{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;max-height:360px;overflow:auto;padding:6px;display:grid;gap:2px;
   border-radius:14px;background:var(--bg-flotante);border:1px solid var(--border-main);box-shadow:var(--shadow-main)}
-.thalamus.inbox .cv-rayo .t-rotulo{padding:6px 10px 2px}
-.thalamus.inbox .cv-rayo .ui-link{justify-self:start;margin:2px 10px 4px}
 .thalamus.inbox .cv-rayo-fila{display:flex;align-items:center;gap:4px}
-.thalamus.inbox .cv-rayo-op{flex:1;min-width:0;display:grid;gap:1px;padding:7px 10px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.thalamus.inbox .cv-rayo-op:hover{background:var(--bg-element)}
-.thalamus.inbox .cv-rayo-op b{display:flex;align-items:center;gap:6px;font-size:12.5px}
-.thalamus.inbox .cv-rayo-op b svg{color:var(--info)}
-.thalamus.inbox .cv-rayo-op span{font-size:11.5px;color:var(--text-muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* El resto del menú «/» está en composer.css (ADR-W249). Las reglas viejas de .cv-rayo-op ganaban por especificidad
+   y apagaban el color de los íconos (bug #34). */
+.thalamus.inbox .cv-rayo-op{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .thalamus.inbox .cv-rayo-x{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer}
 .thalamus.inbox .cv-rayo-x:hover{color:var(--error)}
 .thalamus.inbox .cv-rapida-modal{width:min(460px,100%)}

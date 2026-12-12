@@ -15,7 +15,7 @@ from app.automatizaciones.nucleo import grafo as g
 from app.models.instagram import InstagramWebhookEvento
 from app.models.tag import TARGET_IG_CONTACT
 from app.services import tags_service
-from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR, ROLE_SETTER, ROLE_TRIAGE
+from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR, ROLE_SETTER, ROLE_TRIAGE, User
 
 bp = Blueprint('inbox', __name__)
 
@@ -310,6 +310,9 @@ def listar_conversaciones():
     de_funnel = bandeja.funnels(ids)
     coinciden = busqueda.coincidencias(ids, patron)
     entregas = bandeja_broadcast.estados([c for c, _, _, _ in filas])
+    # Quién del equipo mandó el último (la fila dice «Vos:» o su nombre, bug #32), en una sola consulta.
+    id_autores = {m.autor_id for m in ultimos.values() if m.autor_id}
+    autores = {u.id: u.username for u in User.query.filter(User.id.in_(id_autores))} if id_autores else {}
     salida = []
     for contacto, momento, cantidad, _ in filas:
         variables = contacto.variables or {}
@@ -330,6 +333,9 @@ def listar_conversaciones():
             'ultimo_adjunto': next((a.get('type') for a in (mensaje.contenido or {}).get('adjuntos') or [] if isinstance(a, dict)),
                                    None) if mensaje and not mensaje.texto and isinstance(mensaje.contenido, dict) else None,
             'ultimo_de': mensaje.origen if mensaje else None,
+            'ultimo_autor': {'id': mensaje.autor_id, 'username': autores.get(mensaje.autor_id)} if mensaje and mensaje.autor_id else None,
+            # Hasta cuándo el lead vio lo nuestro: un saliente anterior es «Visto» (bug #28, ADR-W535).
+            'lead_vio_en': _iso(contacto.lead_vio_en),
             # Para la ventana de Instagram (24 h / 7 días) y el próximo seguimiento, a la vista en la fila.
             'ultimo_entrante_en': _iso(contacto.ultimo_entrante_en),
             'resuelta_en': _iso(contacto.resuelta_en),
@@ -402,6 +408,7 @@ def ver_conversacion(contacto_id):
             'id': contacto.id, 'igsid': contacto.igsid, 'username': contacto.username, 'nombre': contacto.nombre,
             'variables': contacto.variables or {}, 'ultimo_entrante_en': _iso(contacto.ultimo_entrante_en),
             'bot_pausado_hasta': _iso(contacto.bot_pausado_hasta), 'resuelta_en': _iso(contacto.resuelta_en),
+            'lead_vio_en': _iso(contacto.lead_vio_en),
         },
         'asignado': asignado,
         # Con qué palabra clave entró (y de qué campaña), para mostrarla arriba de la tarjeta (ADR-W246).
