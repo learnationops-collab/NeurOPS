@@ -1218,3 +1218,6 @@
 - Quien contesta escribiendo y en 3 h nadie le respondió recibe una vez el link para agendar la clase; su setter recibe un aviso que abre la conversación.
 - «Darme de baja» en una plantilla sin regla ahora contesta con la confirmación de baja.
 - Instagram: revisados los seguimientos y variables del taller; ya salen solas del próximo taller.
+
+### 12/12/2026 · Broadcast desde una tabla de la Academia (bug 90 de Dari)
+- El CSV de una tabla de la Academia (Opciones › Tabla › Descargar CSV) se sube tal cual como audiencia del broadcast: toma Teléfono y, como nombre, la columna Nombre, Alumno o Estudiante.

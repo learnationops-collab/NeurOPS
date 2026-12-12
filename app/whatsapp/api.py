@@ -29,7 +29,8 @@ bp = Blueprint('whatsapp', __name__)
 
 
 def _filas(datos):
-    """Los números del pedido: lista [{telefono, nombre}] o un CSV con columnas telefono/nombre (o sin encabezado)."""
+    """Los números del pedido: lista [{telefono, nombre}] o un CSV con columnas telefono/nombre (o sin encabezado).
+    Sirve el CSV de una tabla de la Academia (Opciones › Tabla › Descargar CSV) con sus columnas Nombre y Teléfono."""
     if isinstance(datos.get('numeros'), list):
         return datos['numeros']
     texto = (datos.get('csv') or '').strip()
@@ -39,7 +40,8 @@ def _filas(datos):
     encabezado = [c.strip().lower() for c in filas[0]] if filas else []
     if any('tel' in c or 'phone' in c or 'whats' in c or 'numero' in c for c in encabezado):
         i_tel = next(i for i, c in enumerate(encabezado) if 'tel' in c or 'phone' in c or 'whats' in c or 'numero' in c)
-        i_nom = next((i for i, c in enumerate(encabezado) if 'nombre' in c or 'name' in c), None)
+        # «Alumno» y «Estudiante»: así se llama la columna del nombre en algunas tablas de la Academia (bug 90).
+        i_nom = next((i for i, c in enumerate(encabezado) if any(p in c for p in ('nombre', 'name', 'alumno', 'estudiante'))), None)
         filas = filas[1:]
     else:
         i_tel, i_nom = 0, 1
