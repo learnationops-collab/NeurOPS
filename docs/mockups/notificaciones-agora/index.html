@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ágora · notificaciones</title>
+<meta name="claude:search" content="Mockup interactivo de las notificaciones del chat del equipo: una campana con el número de lo sin leer, igual al del dock, que al tocarla muestra las conversaciones y canales con algo nuevo, y la ventana de qué suena en el dispositivo con los sonidos reales. Se puede simular que llegan mensajes y verlo en escritorio o en el teléfono.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<!--
+  v2 (12/12): «Qué suena» simplificado: interruptores, sonidos en desplegables, canales de a muchos.
+  Mockup (12/12/2026), hecho después del código: Notificaciones del Ágora (Academia ADR-376) está en producción desde el
+  11/12, hecho con capturas de Mario y sin mockup. Reproduce lo que hay hoy para revisarlo y decidir qué se cambia.
+  Reglas de hoy: el número de la campana = directas sin leer + menciones en los canales (sin Archivo), el mismo del dock
+  de Work. Un canal con mensajes nuevos sin mención aparece en la lista pero no suma. La lista se pone al día cada 5 s.
+-->
+<style>
+  :root { --ln-font: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; --pink: #FF3FA4; }
+  [data-modo="oscuro"] { --bg: linear-gradient(135deg,#020617 0%,#0A0E3D 50%,#05082D 100%); --tx: #fff; --mu: rgba(255,255,255,.62); --fa: rgba(255,255,255,.42);
+    --c2: rgba(255,255,255,.06); --c3: rgba(255,255,255,.08); --c3h: rgba(255,255,255,.13); --b1: rgba(255,255,255,.07); --b2: rgba(255,255,255,.15); --pop: #10164a; --dock: rgba(19,35,198,.35); }
+  [data-modo="claro"] { --bg: linear-gradient(135deg,#F6F7FC 0%,#EAEEFA 50%,#F5F0F8 100%); --tx: #080C30; --mu: rgba(8,12,48,.64); --fa: rgba(8,12,48,.46);
+    --c2: rgba(255,255,255,.75); --c3: rgba(10,14,61,.05); --c3h: rgba(10,14,61,.09); --b1: rgba(10,14,61,.07); --b2: rgba(10,14,61,.14); --pop: #fff; --dock: rgba(255,255,255,.88); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--ln-font); background: var(--bg); color: var(--tx); min-height: 100vh; }
+  svg { display: block; }
+  button { font: inherit; color: inherit; }
+  .barra { position: fixed; left: 12px; bottom: 12px; z-index: 999; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 24px); padding: 8px 10px; border-radius: 14px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; backdrop-filter: blur(8px); }
+  .barra button { border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; padding: 4px 8px; cursor: pointer; }
+  .barra button[aria-pressed="true"] { background: #fff; color: #000; }
+
+  .lienzo { display: flex; gap: 24px; justify-content: center; align-items: flex-start; padding: 20px 16px 120px; flex-wrap: wrap; }
+  /* La pantalla de Work con el Ágora abierto */
+  .work { position: relative; width: 1000px; max-width: 100%; height: 640px; border-radius: 22px; border: 1px solid var(--b1); overflow: hidden; background: var(--bg); display: flex; gap: 10px; padding: 12px 12px 96px; }
+  .tel .work { width: 360px; height: 720px; border-radius: 40px; border: 9px solid #0b0b0f; padding: 34px 0 88px; }
+  .panel { border-radius: 20px; background: var(--c2); border: 1px solid var(--b1); display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .lista { width: 330px; flex: none; }
+  .det { flex: 1; min-width: 0; }
+  .tel .panel { border-radius: 0; border: 0; background: none; }
+  .tel .lista { width: 100%; }
+  .tel .det { display: none; }
+  .tel.abierto .lista { display: none; }
+  .tel.abierto .det { display: flex; }
+  .cab { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--b1); }
+  .cab h2 { margin: 0; font-size: 17px; font-weight: 900; }
+  .tab { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; padding: 3px 8px; border-radius: 999px; background: var(--c3); font-size: 11px; font-weight: 800; }
+  .ib { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--c3); border: 0; cursor: pointer; color: var(--tx); position: relative; flex: none; }
+  .ib:active { transform: scale(.95); }
+  .ib.on { box-shadow: 0 0 0 2px var(--pink); }
+  .num { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--pink); color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0,0,0,.3); }
+  .mece { transform-origin: 50% 10%; animation: mece 1.1s cubic-bezier(.36,.07,.19,.97) 1; }
+  @keyframes mece { 0%,100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } }
+  .salta { animation: salta .42s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes salta { from { transform: scale(.4); opacity: 0; } }
+  /* El desplegable «Sin leer» (theme-popover, w-72) */
+  .pop { position: absolute; right: 0; top: 42px; z-index: 50; width: 288px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; border-radius: 18px; padding: 6px; background: var(--pop); border: 1px solid var(--b2); box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); }
+  .tel .pop { right: -4px; width: 300px; }
+  .sec { padding: 8px 10px 4px; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--fa); }
+  .fila { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; border: 0; background: none; cursor: pointer; text-align: left; }
+  .fila:hover { background: var(--c3); }
+  .fila b { display: block; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila small { display: block; font-size: 11px; color: var(--mu); }
+  .tile { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; font-size: 11px; font-weight: 900; background: var(--c3); }
+  .t-sky { background: rgba(14,165,233,.15); color: #7dd3fc; } .t-emerald { background: rgba(16,185,129,.15); color: #6ee7b7; } .t-amber { background: rgba(245,158,11,.15); color: #fcd34d; } .t-fuchsia { background: rgba(217,70,239,.15); color: #f0abfc; }
+  .pill { flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 900; display: grid; place-items: center; }
+  .pill.r { background: var(--pink); color: #fff; } .pill.g { background: var(--c3); color: var(--mu); }
+  .pie { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--b1); }
+  .pie .fila { color: var(--mu); font-size: 13px; font-weight: 800; }
+  .vacio { padding: 12px 10px; font-size: 12px; color: var(--mu); }
+  /* Lista de canales (resumida) */
+  .canales { flex: 1; overflow-y: auto; padding: 6px 8px; }
+  .row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 14px; border: 0; background: none; cursor: pointer; text-align: left; }
+  .row:hover, .row.sel { background: var(--c3); }
+  .row b { flex: 1; font-size: 13px; font-weight: 800; }
+  .row .tile { width: 30px; height: 30px; border-radius: 10px; }
+  /* Conversación */
+  .msjs { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px; justify-content: flex-end; overflow: hidden; }
+  .m { display: flex; gap: 8px; } .m .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; flex: none; }
+  .m .b { padding: 8px 12px; border-radius: 4px 14px 14px 14px; background: var(--c3); font-size: 13px; line-height: 1.4; max-width: 80%; }
+  .m.nuevo .b { box-shadow: 0 0 0 2px var(--pink); }
+  .campo { margin: 0 12px 12px; padding: 10px 14px; border-radius: 16px; background: var(--c3); color: var(--fa); font-size: 13px; }
+  .dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 62px; padding: 0 12px; border-radius: 22px; background: var(--dock); backdrop-filter: blur(14px); border: 1px solid var(--b1); display: flex; gap: 6px; align-items: center; }
+  .tel .dock { left: 10px; right: 10px; transform: none; justify-content: space-around; }
+  .dock > span { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; color: var(--mu); position: relative; }
+  .dock > span.on { background: rgba(255,63,164,.18); color: var(--pink); }
+  .dock .num { top: -4px; right: -4px; }
+  /* Qué suena */
+  .scrim { position: fixed; inset: 0; z-index: 960; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .hoja { width: 100%; max-width: 640px; max-height: 86vh; overflow-y: auto; border-radius: 26px; background: var(--pop); border: 1px solid var(--b2); padding: 14px; display: grid; gap: 12px; }
+  .hoja h3 { margin: 0; font-size: 16px; font-weight: 900; flex: 1; }
+  .caja { border-radius: 20px; background: var(--c2); border: 1px solid var(--b1); padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .caja p { margin: 0; } .caja .t { font-size: 13px; font-weight: 900; } .caja .s { font-size: 12px; color: var(--mu); }
+  .chip { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .c1 { border: 0; border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer; background: var(--pink); color: #fff; }
+  .c3 { border: 1px solid var(--b2); border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 13px; cursor: pointer; background: var(--c3); }
+  .seg { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 12px; background: var(--c3); }
+  .seg button { border: 0; background: none; padding: 5px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; color: var(--mu); cursor: pointer; }
+  .seg button.on { background: var(--pink); color: #fff; }
+  .lin { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 4px; border-top: 1px solid var(--b1); width: 100%; }
+  .lin:first-child { border-top: 0; }
+  .lin .n { flex: 1; min-width: 9rem; font-size: 13px; font-weight: 800; }
+  .lin .n small { display: block; font-weight: 500; font-size: 11px; color: var(--mu); }
+
+  .lado { width: 100%; max-width: 340px; display: grid; gap: 12px; align-content: start; }
+  .nota { border-radius: 18px; background: var(--c2); border: 1px solid var(--b1); padding: 14px; font-size: 12px; line-height: 1.55; color: var(--mu); }
+  .nota h3 { margin: 0 0 8px; font-size: 13px; font-weight: 900; color: var(--tx); }
+  .lb { border: 1px solid var(--b2); background: var(--c3); color: var(--tx); border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .lb[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); }
+  .bts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preg { border-left: 3px solid #D9A441; padding-left: 10px; margin-top: 10px; }
+  .preg b { color: var(--tx); }
+  .op { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+
+  .grupo { border-radius: 20px; background: var(--c2); border: 1px solid var(--b1); padding: 4px 6px; }
+  .lin2 { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-top: 1px solid var(--b1); cursor: pointer; }
+  .grupo > .lin2:first-child, .area:first-child > .cab2 { border-top: 0; }
+  .n2 { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; }
+  .n2 small { display: block; font-size: 11px; font-weight: 500; color: var(--mu); }
+  .sub2 { padding-left: 56px; cursor: default; }
+  .hijo { padding-left: 62px; cursor: default; }
+  .cab2 .tile { width: 28px; height: 28px; }
+  .flecha2 { color: var(--mu); transition: transform .2s; } .flecha2.gira { transform: rotate(90deg); }
+  .cuenta { font-size: 11px; font-weight: 800; color: var(--mu); }
+  .t .cuenta { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--c3); }
+  .sel { appearance: none; -webkit-appearance: none; font: inherit; font-size: 12px; font-weight: 800; color: var(--tx); background: var(--c3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid var(--b2); border-radius: 10px; padding: 7px 30px 7px 12px; cursor: pointer; }
+  .sel option { background: var(--pop); color: var(--tx); }
+  .sw { position: relative; width: 40px; height: 24px; border-radius: 999px; border: 0; background: var(--c3h); cursor: pointer; flex: none; transition: background .2s; }
+  .sw i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .sw.on { background: var(--pink); } .sw.on i { transform: translateX(16px); }
+  .sw.medio { background: color-mix(in srgb, var(--pink) 45%, var(--c3h)); } .sw.medio i { transform: translateX(8px); }
+  .sw.chico { width: 34px; height: 20px; } .sw.chico i { width: 14px; height: 14px; } .sw.chico.on i { transform: translateX(14px); }
+</style>
+</head>
+<body x-data="notifs()">
+<div class="lienzo">
+  <div :class="[tel && 'tel', tel && abierto && 'abierto']">
+    <div class="work">
+      <!-- Lista (x-ui.board list): título, Equipo, lupa y la campana de Notificaciones -->
+      <section class="panel lista">
+        <div class="cab">
+          <h2>Ágora</h2><span class="tab">Equipo <i x-html="ic('chevron-down', 12)"></i></span><span style="flex:1"></span>
+          <button class="ib" type="button" aria-label="Buscar" x-html="ic('magnifying-glass', 16)"></button>
+          <div style="position:relative" @click.outside="pop = false">
+            <!-- .chat-notif: bell-alert y se mece una vez si hay algo; el número entra con un salto -->
+            <button class="ib" :class="pop && 'on'" type="button" @click="pop = !pop" :aria-label="total ? 'Notificaciones: ' + total + ' sin leer' : 'Notificaciones'">
+              <i :class="meceAhora && 'mece'" :key="'b' + golpe" x-html="ic(total ? 'bell-alert' : 'bell', 16)"></i>
+              <template x-if="total"><span class="num salta" :key="'n' + total" x-text="total > 99 ? '99+' : total"></span></template>
+            </button>
+            <div class="pop" x-show="pop" x-cloak x-transition.origin.top.right.duration.150ms>
+              <p class="sec">Sin leer</p>
+              <template x-for="n in sinLeer" :key="n.id">
+                <button class="fila" type="button" @click="abrir(n.id)">
+                  <span class="tile" :class="n.dm ? '' : 't-' + n.tono" x-html="n.dm ? n.nombre[0] : ic(n.icono, 14)"></span>
+                  <span style="flex:1;min-width:0"><b x-text="n.nombre"></b><small x-text="n.dm ? 'Te escribió' : (n.men ? (n.men === 1 ? 'Te mencionaron' : 'Te mencionaron ' + n.men + ' veces') : 'Mensajes nuevos')"></small></span>
+                  <span class="pill" :class="n.dm || n.men ? 'r' : 'g'" x-text="n.nuevos"></span>
+                </button>
+              </template>
+              <template x-if="!sinLeer.length"><p class="vacio">Estás al día.</p></template>
+              <template x-if="d2 === 'si' && sinLeer.length"><button class="fila" type="button" style="color:var(--mu);font-size:12px;font-weight:800" @click="todoLeido()"><i x-html="ic('check', 14)"></i>Marcar todo como leído</button></template>
+              <div class="pie"><button class="fila" type="button" @click="pop = false; suena = true"><i x-html="ic('speaker-wave', 15)"></i>Qué suena en este dispositivo</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="canales">
+          <template x-for="c in canales" :key="c.id">
+            <button class="row" :class="actual === c.id && 'sel'" type="button" @click="abrir(c.id)">
+              <span class="tile" :class="c.dm ? '' : 't-' + c.tono" x-html="c.dm ? c.nombre[0] : ic(c.icono, 15)"></span><b x-text="c.nombre"></b>
+              <template x-if="c.men"><span class="pill r" x-text="'@ ' + c.men"></span></template>
+              <template x-if="c.nuevos - c.men > 0 && !c.dm"><span class="pill g" x-text="c.nuevos - c.men"></span></template>
+              <template x-if="c.dm && c.nuevos"><span class="pill r" x-text="c.nuevos"></span></template>
+            </button>
+          </template>
+        </div>
+      </section>
+      <!-- Detalle: la conversación abierta -->
+      <section class="panel det">
+        <div class="cab"><template x-if="tel"><button class="ib" type="button" @click="abierto = false" x-html="ic('arrow-left', 16)"></button></template><h2 style="font-size:15px" x-text="canal(actual).nombre"></h2></div>
+        <div class="msjs">
+          <div class="m"><span class="av" style="background:#334155">·</span><span class="b" style="opacity:.6">(lo de antes en la conversación)</span></div>
+          <div class="m nuevo"><span class="av" style="background:#1323C6" x-text="canal(actual).ultimo[0][0]"></span><span class="b" x-text="canal(actual).ultimo[1]"></span></div>
+        </div>
+        <div class="campo">Escribí un mensaje</div>
+      </section>
+      <!-- El dock de Work: Ágora lleva el mismo número que la campana -->
+      <div class="dock">
+        <span x-html="ic('home', 18)"></span><span x-html="ic('calendar-days', 18)"></span><span x-html="ic('chart-bar', 18)"></span>
+        <span class="on"><i x-html="ic('chat-bubble-left-right', 18)"></i><template x-if="total"><span class="num salta" :key="'d' + total" x-text="total"></span></template></span>
+        <span x-html="ic('megaphone', 18)"></span><span x-html="ic('user-group', 18)"></span>
+      </div>
+    </div>
+  </div>
+
+  <aside class="lado">
+    <div class="nota">
+      <h3>Probar: llega…</h3>
+      <div class="bts">
+        <button class="lb" @click="llega('dm-mario', false)">Mario te escribe (directa)</button>
+        <button class="lb" @click="llega('marketing', true)">Una mención en Marketing</button>
+        <button class="lb" @click="llega('ventas', false)">Mensaje en Ventas, sin mención</button>
+        <button class="lb" @click="reiniciar()">Reiniciar</button>
+      </div>
+      <p style="margin:8px 0 0">El mensaje de Ventas aparece en «Sin leer» pero no suma en la campana ni en el dock: así es hoy.</p>
+    </div>
+    <div class="nota">
+      <h3>Para decidir con Mario</h3>
+      <div class="preg"><b>1. Qué cuenta el número.</b> Hoy: directas y menciones. ¿O también los mensajes nuevos de los canales?
+        <div class="op"><button class="lb" :aria-pressed="d1 === 'men'" @click="d1 = 'men'">Directas y menciones</button><button class="lb" :aria-pressed="d1 === 'todo'" @click="d1 = 'todo'">Todo lo nuevo</button></div></div>
+      <div class="preg"><b>2. «Marcar todo como leído»</b> al pie de «Sin leer». Hoy no existe: se limpia abriendo cada uno.
+        <div class="op"><button class="lb" :aria-pressed="d2 === 'no'" @click="d2 = 'no'">Como está</button><button class="lb" :aria-pressed="d2 === 'si'" @click="d2 = 'si'">Agregarlo</button></div></div>
+      <div class="preg"><b>4. «Silencio» y «Solo menciones» se juntan</b> en «no suena» (las menciones con tu nombre suenan siempre). Cambia solo que @todos y @Área sí suenan en un canal apagado.
+        <div class="op"><button class="lb" :aria-pressed="d4 !== 'no'" @click="d4 = 'si'">Juntarlos</button><button class="lb" :aria-pressed="d4 === 'no'" @click="d4 = 'no'">Mantener los tres</button></div></div>
+      <div class="preg"><b>3. «Qué suena»</b> se abre desde la campana. ¿Queda ahí o pasa a Configuración?
+        <div class="op"><button class="lb" :aria-pressed="d3 === 'campana'" @click="d3 = 'campana'">En la campana</button><button class="lb" :aria-pressed="d3 === 'config'" @click="d3 = 'config'">En Configuración</button></div></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Qué suena, simplificado (v2, pedido de Santi 12/12): interruptores en vez de botones, sonidos en desplegables,
+     y los canales con un interruptor cada uno, por área y todos de una vez. «Silencio» y «Solo menciones» se juntan:
+     las menciones con tu nombre y las directas suenan siempre. -->
+<div class="scrim" x-show="suena" x-cloak x-transition.opacity @click.self="suena = false">
+  <div class="hoja">
+    <div style="display:flex;align-items:center;gap:8px"><h3>Qué suena</h3><button class="ib" type="button" @click="suena = false" x-html="ic('x-mark', 16)"></button></div>
+
+    <section class="grupo">
+      <label class="lin2"><span class="chip t-sky" x-html="ic('device-phone-mobile', 16)"></span><span class="n2">Avisos en este dispositivo<small>Aunque tengas la plataforma cerrada</small></span>
+        <button type="button" class="sw" :class="push && 'on'" role="switch" :aria-checked="push" @click="push = !push"><i></i></button></label>
+      <label class="lin2"><span class="chip t-amber" x-html="ic('speaker-wave', 16)"></span><span class="n2">Sonido con la pantalla abierta<small>Un tono corto en Work y en la Academia</small></span>
+        <button type="button" class="sw" :class="ring && 'on'" role="switch" :aria-checked="ring" @click="ring = !ring"><i></i></button></label>
+      <template x-for="k in [['mencion', 'Cuando te mencionan'], ['resto', 'Lo demás']]">
+        <div class="lin2 sub2" x-show="ring" x-transition.opacity><span class="n2" x-text="k[1]"></span>
+          <select class="sel" x-model="tono[k[0]]" @change="tocar(TONOS[tono[k[0]]].n)"><template x-for="(t, id) in TONOS"><option :value="id" x-text="t.l" :selected="tono[k[0]] === id"></option></template></select>
+          <button type="button" class="ib" style="width:32px;height:32px" :aria-label="'Escuchar ' + k[1]" @click="tocar(TONOS[tono[k[0]]].n)" x-html="ic('speaker-wave', 14)"></button></div>
+      </template>
+    </section>
+
+    <section>
+      <div style="display:flex;align-items:center;gap:8px;padding:0 4px 8px;flex-wrap:wrap">
+        <p class="t" style="margin:0;flex:1;font-size:14px;font-weight:900">Canales que suenan <span class="cuenta" x-text="sonando + ' de ' + todos.length"></span></p>
+        <button class="lb" @click="marcar(true)">Todos</button><button class="lb" @click="marcar(false)">Ninguno</button><button class="lb" @click="sugerido()">Lo recomendado</button>
+      </div>
+      <div class="grupo" style="padding:4px">
+        <template x-for="a in AREAS" :key="a.n">
+          <div class="area">
+            <div class="lin2 cab2" @click="a.abierta = !a.abierta">
+              <i class="flecha2" :class="a.abierta && 'gira'" x-html="ic('chevron-right', 14)"></i>
+              <span class="tile" :class="'t-' + a.tono" x-html="ic(a.i, 14)"></span>
+              <span class="n2" x-text="a.n"></span>
+              <small class="cuenta" x-text="a.c.filter(c => on[c]).length + '/' + a.c.length"></small>
+              <button type="button" class="sw" :class="[a.c.every(c => on[c]) && 'on', a.c.some(c => on[c]) && !a.c.every(c => on[c]) && 'medio']" role="switch" :aria-checked="a.c.every(c => on[c])" @click.stop="area(a)"><i></i></button>
+            </div>
+            <div x-show="a.abierta" x-transition.opacity>
+              <template x-for="c in a.c" :key="c"><label class="lin2 hijo"><span class="n2" x-text="c.split(' · ').pop()"></span>
+                <button type="button" class="sw chico" :class="on[c] && 'on'" role="switch" :aria-checked="!!on[c]" @click="on[c] = !on[c]"><i></i></button></label></template>
+            </div>
+          </div>
+        </template>
+      </div>
+      <p class="s" style="margin:8px 4px 0;font-size:11.5px;color:var(--mu)">Los que no suenan igual te avisan si te mencionan o te escriben directo.</p>
+    </section>
+  </div>
+</div>
+
+<div class="barra">
+  <button :aria-pressed="!tel" @click="tel = false">Escritorio</button>
+  <button :aria-pressed="tel" @click="tel = true; abierto = false">Celular</button>
+  <button :aria-pressed="modo === 'oscuro'" @click="modo = 'oscuro'">Oscuro</button>
+  <button :aria-pressed="modo === 'claro'" @click="modo = 'claro'">Claro</button>
+</div>
+
+<script>
+const IC = {"user-group": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z\"/>", "video-camera": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z\"/>", "banknotes": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z\"/>", "home": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25\"/>", "megaphone": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46\"/>", "cpu-chip": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z\"/>", "bug-ant": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 12.75c1.148 0 2.278.08 3.383.237 1.037.146 1.866.966 1.866 2.013 0 3.728-2.35 6.75-5.25 6.75S6.75 18.728 6.75 15c0-1.046.83-1.867 1.866-2.013A24.204 24.204 0 0 1 12 12.75Zm0 0c2.883 0 5.647.508 8.207 1.44a23.91 23.91 0 0 1-1.152 6.06M12 12.75c-2.883 0-5.647.508-8.208 1.44.125 2.104.52 4.136 1.153 6.06M12 12.75a2.25 2.25 0 0 0 2.248-2.354M12 12.75a2.25 2.25 0 0 1-2.248-2.354M12 8.25c.995 0 1.971-.08 2.922-.236.403-.066.74-.358.795-.762a3.778 3.778 0 0 0-.399-2.25M12 8.25c-.995 0-1.97-.08-2.922-.236-.402-.066-.74-.358-.795-.762a3.734 3.734 0 0 1 .4-2.253M12 8.25a2.25 2.25 0 0 0-2.248 2.146M12 8.25a2.25 2.25 0 0 1 2.248 2.146M8.683 5a6.032 6.032 0 0 1-1.155-1.002c.07-.63.27-1.222.574-1.747m.581 2.749A3.75 3.75 0 0 1 15.318 5m0 0c.427-.283.815-.62 1.155-.999a4.471 4.471 0 0 0-.575-1.752M4.921 6a24.048 24.048 0 0 0-.392 3.314c1.668.546 3.416.914 5.223 1.082M19.08 6c.205 1.08.337 2.187.392 3.314a23.882 23.882 0 0 1-5.223 1.082\"/>", "inbox": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z\"/>", "sparkles": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z\"/>", "chevron-right": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m8.25 4.5 7.5 7.5-7.5 7.5\"/>", "chevron-down": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m19.5 8.25-7.5 7.5-7.5-7.5\"/>", "magnifying-glass": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z\"/>", "bell": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0\"/>", "bell-alert": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0M3.124 7.5A8.969 8.969 0 0 1 5.292 3m13.416 0a8.969 8.969 0 0 1 2.168 4.5\"/>", "arrow-left": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18\"/>", "chat-bubble-left-right": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155\"/>", "calendar-days": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z\"/>", "trophy": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M16.5 18.75h-9m9 0a3 3 0 0 1 3 3h-15a3 3 0 0 1 3-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 0 1-.982-3.172M9.497 14.25a7.454 7.454 0 0 0 .981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 0 0 7.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 0 0 2.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 0 1 2.916.52 6.003 6.003 0 0 1-5.395 4.972m0 0a6.726 6.726 0 0 1-2.749 1.35m0 0a6.772 6.772 0 0 1-3.044 0\"/>", "document-chart-bar": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25M9 16.5v.75m3-3v3M15 12v5.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z\"/>", "user-plus": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z\"/>", "speaker-wave": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z\"/>", "at-symbol": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 1 0-2.636 6.364M16.5 12V8.25\"/>", "device-phone-mobile": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3\"/>", "x-mark": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 18 18 6M6 6l12 12\"/>", "check": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m4.5 12.75 6 6 9-13.5\"/>", "squares-2x2": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z\"/>", "chart-bar": "<path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z\"/>"};
+const icon = (n, z) => '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' + (IC[n] || '') + '</svg>';
+// ChannelAlerts::TONES (frecuencia, inicio, duración, onda)
+const TONOS = {
+  clasico: { l: 'Clásico', n: [[880, 0, .22, 'sine'], [1318.5, .11, .22, 'sine']] },
+  escalera: { l: 'Escalera', n: [[784, 0, .16, 'sine'], [988, .1, .16, 'sine'], [1318.5, .2, .3, 'sine']] },
+  gota: { l: 'Gota', n: [[1760, 0, .1, 'sine'], [1174.7, .07, .18, 'sine']] },
+  suave: { l: 'Suave', n: [[523.3, 0, .35, 'triangle'], [659.3, .14, .4, 'triangle']] },
+  marimba: { l: 'Marimba', n: [[1046.5, 0, .14, 'triangle'], [784, .12, .14, 'triangle'], [1046.5, .24, .25, 'triangle']] },
+  campana: { l: 'Campana', n: [[1318.5, 0, .7, 'sine'], [1975.5, 0, .5, 'sine'], [2637, 0, .3, 'sine']] },
+  sin: { l: 'Sin sonido', n: [] },
+};
+let ctx;
+function tocar(notas) {
+  if (!notas.length) return;
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  const t0 = ctx.currentTime + .02;
+  notas.forEach(([f, s, d, w]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = w; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t0 + s); g.gain.linearRampToValueAtTime(.18, t0 + s + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + s + d);
+    o.connect(g).connect(ctx.destination); o.start(t0 + s); o.stop(t0 + s + d + .05); });
+}
+
+const AREAS_BASE = () => [
+  { n: 'General', i: 'user-group', tono: 'sky', abierta: true, c: ['General · Equipo', 'General · Reuniones'] },
+  { n: 'Ventas', i: 'banknotes', tono: 'emerald', abierta: true, c: ['Ventas · General', 'Ventas · Agendas', 'Ventas · Wins', 'Ventas · Reportes'] },
+  { n: 'Fulfillment', i: 'home', tono: 'amber', abierta: false, c: ['Fulfillment · General', 'Fulfillment · Onboarding', 'Fulfillment · Reportes de hoy', 'Fulfillment · Casos de éxito'] },
+  { n: 'Marketing', i: 'megaphone', tono: 'fuchsia', abierta: false, c: ['Marketing · Marketing'] },
+  { n: 'Desarrollo', i: 'cpu-chip', tono: 'violet', abierta: false, c: ['Desarrollo · Desarrollo'] },
+];
+// Lo recomendado = ChatChannel::DEFAULT_SOUND con «todo» encendido
+const RECOMENDADO = ['General · Equipo', 'General · Reuniones', 'Ventas · General', 'Fulfillment · General', 'Marketing · Marketing', 'Desarrollo · Desarrollo'];
+const BASE = () => [
+  { id: 'equipo', nombre: 'Equipo', icono: 'user-group', tono: 'sky', nuevos: 0, men: 0, ultimo: ['Mario', 'Buen día, equipo'] },
+  { id: 'ventas', nombre: 'Ventas · General', icono: 'banknotes', tono: 'emerald', nuevos: 3, men: 0, ultimo: ['Elias', 'Cerramos 2 ventas en la mañana'] },
+  { id: 'fulfillment', nombre: 'Fulfillment · General', icono: 'home', tono: 'amber', nuevos: 2, men: 1, ultimo: ['Belu', '@Santi ¿subiste la grabación?'] },
+  { id: 'marketing', nombre: 'Marketing', icono: 'megaphone', tono: 'fuchsia', nuevos: 0, men: 0, ultimo: ['Mario', '@Santi mirá el anuncio de BICICLETA'] },
+  { id: 'dm-dari', nombre: 'Dari González', dm: true, nuevos: 1, men: 0, ultimo: ['Dari', '¿Me pasás la lista para el broadcast?'] },
+  { id: 'dm-mario', nombre: 'Mario Bühler', dm: true, nuevos: 0, men: 0, ultimo: ['Mario', '¿Lo vemos a las 15?'] },
+];
+function notifs() {
+  return {
+    modo: 'oscuro', tel: false, abierto: false, pop: false, suena: false, push: true, ring: true,
+    tono: { mencion: 'escalera', resto: 'clasico' }, TONOS, AREAS: AREAS_BASE(), on: Object.fromEntries(RECOMENDADO.map(c => [c, true])),
+    canales: BASE(), actual: 'equipo', golpe: 0, meceAhora: true, d1: 'men', d2: 'no', d3: 'campana', d4: 'si',
+    ic: icon,
+    init() { this.$watch('modo', v => document.documentElement.dataset.modo = v); if (location.hash === '#suena') this.suena = true; },
+    get todos() { return this.AREAS.flatMap(a => a.c); },
+    get sonando() { return this.todos.filter(c => this.on[c]).length; },
+    marcar(v) { this.todos.forEach(c => this.on[c] = v); },
+    sugerido() { this.on = Object.fromEntries(RECOMENDADO.map(c => [c, true])); },
+    area(a) { const v = !a.c.every(c => this.on[c]); a.c.forEach(c => this.on[c] = v); },
+    canal(id) { return this.canales.find(c => c.id === id); },
+    get sinLeer() { const d = this.canales.filter(c => c.dm && c.nuevos), ch = this.canales.filter(c => !c.dm && c.nuevos).sort((a, b) => b.men - a.men); return [...d, ...ch]; },
+    get total() { return this.canales.reduce((s, c) => s + (c.dm ? c.nuevos : (this.d1 === 'todo' ? c.nuevos : c.men)), 0); },
+    abrir(id) { const c = this.canal(id); c.nuevos = 0; c.men = 0; this.actual = id; this.pop = false; this.abierto = true; },
+    llega(id, mencion) {
+      const c = this.canal(id); const antes = this.total;
+      c.nuevos++; if (mencion) c.men++;
+      c.ultimo = id === 'dm-mario' ? ['Mario', '¿Tenés un minuto?'] : id === 'marketing' ? ['Mario', '@Santi mirá el anuncio de BICICLETA'] : ['Elias', 'Otra venta: Laura, cuota completa'];
+      if (this.total > antes) { this.meceAhora = false; this.golpe++; this.$nextTick(() => this.meceAhora = true); tocar(TONOS[this.tono[mencion ? 'mencion' : 'resto']].n); }
+    },
+    todoLeido() { this.canales.forEach(c => { c.nuevos = 0; c.men = 0; }); this.pop = false; },
+    reiniciar() { this.canales = BASE(); this.actual = 'equipo'; this.abierto = false; },
+  };
+}
+</script>
+</body>
+</html>
