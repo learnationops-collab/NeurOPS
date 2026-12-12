@@ -50,6 +50,7 @@
 
 - `POST {academia}/api/v1/chat/aviso` con `{canal, titulo, pie: 'Learnito', menciones (≤10), learnito: {nota, origen, titulo}, responde_a, audiencia (correos, ≤40)}` → la Academia guarda un mensaje de sistema y dibuja `LearnitoCard`.
 - `GET /api/external/academy/reuniones/<id>/tarjeta?email=&alias=` → `{nota, origen, titulo, fecha, duracion_min, autor, gente, delegables, links {grabacion, notas, work}, resumen, decisiones, avance, cerrada, personas: [{email, nombre, yo, tareas, preguntas, avisos}]}`. Las `acciones` de cada tarea (`hecha`, `reabrir`, `aceptar`, `fecha`, `delegar`, `eliminar`) vienen solo para quien mira.
+- `GET /api/external/academy/reuniones/mias?email=&alias=` → `{tareas: [{nota, reunion, k, titulo, estado, fecha}]}`: lo abierto que hace esa persona en las reuniones de 45 días, con el último estado guardado (ADR-W538). Lo usa «Me piden» de la Academia.
 - `POST /api/external/academy/reuniones/<id>/accion` con `{email, alias, accion, tarea | pregunta, valor | texto}` (`delegar` lleva en `valor` el correo de a quién; `fecha`, `YYYY-MM-DD` o vacío) → la tarjeta nueva.
 - `POST /api/external/academy/chat/loom` con `{url, autor, canal, mensaje}` → 202.
 

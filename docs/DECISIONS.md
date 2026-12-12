@@ -4513,3 +4513,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** el Ágora no tenía stickers.
 - **Decisión:** se hacen en la Academia, que es donde vive el chat: set fijo de Learnation más los que sube el equipo (tabla `chat_stickers` allá), solo para el equipo, en sus canales y directas. Work no cambia código: la sección Chats muestra el chat de la Academia y los stickers aparecen solos, también para las cuentas solo chat (setters).
 - **Qué se pierde:** nada en Work. Los estudiantes no tienen stickers.
+
+## ADR-W538: Las tareas de reunión de cada uno, para «Me piden» de la Academia
+
+- **Fecha:** 2026-12-11 · **Subsistema:** Reuniones con Learnito (`tarjeta.mias`, `GET /api/external/academy/reuniones/mias`). Par de Academia ADR-381.
+- **Contexto:** las tareas de reunión se asignan solas (ADR-W533), pero la lista de pendientes del chat («Me piden») solo veía tareas enganchadas a un mensaje; las de reunión no aparecían.
+- **Decisión:** endpoint nuevo `GET /reuniones/mias?email=&alias=` → `{tareas: [{nota, reunion, k, titulo, estado, fecha}]}`: las abiertas (sin aceptar, por definir, abierta, vencida) que hace esa persona en las reuniones de los últimos 45 días, con el último estado guardado. La Academia las muestra con la reunión como quien pide.
+- **Qué se pierde (nombrado):** no consulta Leadership (sería una llamada por reunión en cada vuelta de la lista): lo cerrado en Leadership sin pasar por la tarjeta tarda en salir hasta que la tarjeta se abre.
+- **Consecuencias:** sin migración. Contrato en `docs/MODELO/REUNIONES.md` §5.

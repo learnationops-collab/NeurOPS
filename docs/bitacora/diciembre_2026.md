@@ -1121,3 +1121,8 @@
 - Carita al lado del clip: stickers de Learnation y los del equipo, con buscador y Recientes. Un toque y sale; «Mandar el mismo» desde el chat.
 - Cualquiera del equipo sube los suyos (PNG, WebP o GIF hasta 1 MB); los saca quien lo subió o un admin, y los mensajes viejos los siguen mostrando.
 - Solo el equipo (canales y directas). Todo en la Academia; Work lo muestra sin cambios.
+
+### 11/12/2026 · Las tareas de reunión aparecen en «Me piden» (ADR-W538, Academia ADR-381)
+- Work: `GET /api/external/academy/reuniones/mias` devuelve las tareas de reunión abiertas de una persona (45 días).
+- Academia: «Para vos › Me piden» las muestra como «Tarea de reunión», con la reunión como quien la pide; tocarla abre su tarjeta.
+- Academia: arreglo de `@js()` dentro de componentes `<x-…>` en 11 pantallas (no se compilaba y los botones no hacían nada).

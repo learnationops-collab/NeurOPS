@@ -5,8 +5,9 @@ El estado de cada tarea se pide a Leadership (`seguimiento?capturas=`) a nombre 
 """
 import logging
 import os
-from datetime import date
+from datetime import date, datetime, timedelta
 
+from app.models import MeetingNote
 from app.services.reuniones_learnito import equipo, leadership
 from app.services.reuniones_learnito.procesar import guardar
 
@@ -149,3 +150,24 @@ def de(nota, email, con_estado=True):
         'cerrada': all(e == 'hecha' for e in estados) and not abiertas_q,
         'personas': lista,
     }
+
+
+def mias(emails, dias=45):
+    """Las tareas abiertas que hace alguno de `emails` en las reuniones de estos días, para «Me piden» de la Academia
+    (ADR-W538). Con el último estado visto, sin pedirle a Leadership: la tarjeta lo trae al día cuando se abre."""
+    emails = {e for e in emails if e}
+    desde = datetime.utcnow() - timedelta(days=dias)
+    out = []
+    for nota in MeetingNote.query.filter(MeetingNote.analysis.isnot(None), MeetingNote.meeting_at >= desde).all():
+        a = nota.analysis or {}
+        if a.get('estado') != 'ok':
+            continue
+        for t in a.get('tareas', []):
+            st = estado(t)
+            if t.get('hace') not in emails or st not in ABIERTAS:
+                continue
+            out.append({
+                'nota': nota.id, 'reunion': a.get('titulo') or nota.title, 'k': t['k'], 'titulo': t['titulo'], 'estado': st,
+                'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
+            })
+    return out
