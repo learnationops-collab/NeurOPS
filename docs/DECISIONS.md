@@ -4567,3 +4567,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** tres plantillas nuevas, `opening_taller_kiandra`, `opening_taller_ariel` y `opening_taller_angela`, con el caso de cada una (los textos de Mario del 12/12), nombre, fecha, hora y grupo como variables y los botones «Darme acceso» y «Darme de baja», con las mismas respuestas que `whorkshop_1d`. La campaña guarda `variantes` y cada taller usa una, rotando por semana (`campana.plantilla_de`). Elegir una plantilla a mano deja de rotar. El saludo pasa a «te anotaste a una de nuestras clases», que vale para toda la lista.
 - **Qué se pierde:** nada; `invitacion_clase_antiguos` sigue aprobada.
 - **Consecuencias:** cuando Meta las apruebe, la campaña pasa a usarlas con los parámetros nombre, fecha, hora y grupo.
+
+## ADR-W544 · El día antes del taller, `whorkshop_1d` a quien tocó «Darme acceso» en la semana
+
+- **Estado:** implementada. Completa ADR-W543.
+- **Contexto:** los recordatorios de Mario son mensajes comunes: solo llegan a quien tocó un botón en las últimas 24 h. Con el Opening repartido de lunes a sábado, quien toca «Darme acceso» el lunes ya tiene la ventana cerrada cuando sale el primero (la noche anterior al taller).
+- **Decisión:** el plan estándar (y el del 19/12) suma un paso con `whorkshop_1d` el día antes a las 19:00, solo a quien tocó «Darme acceso» para este taller. Al volver a tocar, se reabre la ventana y le llegan los mensajes de Mario. «Para este taller» cuenta desde la primera tanda de la campaña o el primer paso que salió, lo que haya sido antes (`taller._desde`); antes contaba solo desde los pasos y, con la campaña, tomaba cualquier toque viejo.
+- **Qué se pierde:** nada.
+- **Consecuencias:** son pocos por taller: no pesa en el tope del día. `taller.py` pasaba las 500 líneas: el historial y el resumen van a `taller_lectura.py`.

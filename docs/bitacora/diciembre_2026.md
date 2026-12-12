@@ -1150,3 +1150,7 @@
 ### 11/12/2026 · Opening de la campaña con «Darme acceso» y tres variantes (ADR-W543)
 - Plantillas nuevas en revisión de Meta: Kiandra, Ariel y Ángela, con «Darme acceso» (entra a los recordatorios) y «Darme de baja».
 - La campaña rota entre ellas: una por taller, así quien sigue en la lista no recibe el mismo caso dos semanas seguidas.
+
+### 11/12/2026 · Recordatorio del día antes a quien se anotó (ADR-W544)
+- El día antes del taller a las 19:00 sale `whorkshop_1d` solo a quien tocó «Darme acceso» en la semana; al tocar de nuevo, le llegan los mensajes de Mario.
+- Los toques cuentan desde que arrancó la campaña de ese taller, no los de talleres anteriores.

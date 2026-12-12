@@ -12,7 +12,7 @@
 import logging
 import re
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app import db
@@ -163,10 +163,22 @@ def destinatarios(plan, paso, grupos=None):
         ya = audiencia.respondieron([p.lote for p in plan.pasos if p.lote])
         contactos = [c for c in contactos if telefono_de(c.igsid) not in ya]
     elif paso.a_quien == 'tocaron':
-        desde = min((p.lanzado_en for p in plan.pasos if p.lanzado_en), default=None)
+        desde = _desde(plan)
         dentro = audiencia.tocaron([c.id for c in contactos], paso.valor, desde)
         contactos = [c for c in contactos if c.id in dentro]
     return contactos
+
+
+def _desde(plan):
+    """Desde cuándo cuenta un toque para este taller: el primer paso que salió o la primera tanda de la campaña
+    (ADR-W544), lo que haya sido antes. Sin nada salido, None (cualquier toque)."""
+    from app.models.whatsapp_campana import WaCampanaTanda
+    momentos = [p.lanzado_en for p in plan.pasos if p.lanzado_en]
+    if plan.event_id:
+        primera = (db.session.query(db.func.min(WaCampanaTanda.creado_en))
+                   .filter(WaCampanaTanda.event_id == plan.event_id).scalar())
+        momentos += [primera] if primera else []
+    return min(momentos, default=None)
 
 
 def en_ventana(contactos, ahora):
@@ -482,27 +494,4 @@ def a_json(plan, evento):
     }
 
 
-def historial(semanas=26, limite=40):
-    """Marketing › Workshop › Broadcasts (ADR-W526): los talleres que tienen broadcast, el más nuevo primero, con sus
-    pasos tal como salieron (texto, a quién, cuándo y cómo les fue). Solo lee: no crea planes ni calcula audiencias."""
-    filas = (db.session.query(WaPlanTaller, WorkshopEvent).join(WorkshopEvent, WorkshopEvent.id == WaPlanTaller.event_id)
-             .filter(WorkshopEvent.date >= date.today() - timedelta(weeks=semanas))
-             .order_by(WorkshopEvent.date.desc()).limit(limite).all())
-    conteos = _conteos([p.lote for plan, _ in filas for p in plan.pasos if p.lote])
-    return [{'id': e.id, 'nombre': e.name, 'fecha': e.date.isoformat(), 'inicio_at': _iso(e.inicio_at),
-             'etiqueta': plan.etiqueta, 'variables': valores(e), 'pasos': [paso_json(p, e, conteos) for p in plan.pasos]}
-            for plan, e in filas if plan.pasos]
-
-
-def resumenes(evento_ids):
-    """Para la fila de cada taller en Próximos: {id: {contactos, pasos, programados, lanzados}}."""
-    planes = WaPlanTaller.query.filter(WaPlanTaller.event_id.in_(evento_ids)).all() if evento_ids else []
-    salida = {}
-    for plan in planes:
-        estados = [p.estado for p in plan.pasos]
-        salida[plan.event_id] = {
-            'contactos': len(audiencia.miembros(plan.etiqueta)), 'pasos': len(estados),
-            'programados': estados.count(WaPasoTaller.PROGRAMADO), 'lanzados': estados.count(WaPasoTaller.LANZADO),
-        }
-    hay_estandar = bool(estandar() and estandar().pasos)
-    return {'talleres': salida, 'estandar': hay_estandar}
+from app.whatsapp.taller_lectura import historial, resumenes  # noqa: E402,F401  (lo que solo lee, aparte)
