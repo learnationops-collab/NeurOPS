@@ -129,6 +129,18 @@ def start_scheduler(app):
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error avisando leads que no terminaron de agendar: {e}")
 
+    def _avisos_del_taller():
+        with app.app_context():
+            from app.services.workshop_avisos_service import vuelta
+            try:
+                if not soy_lider(CLAVE_DEL_SCHEDULER):
+                    return
+                n = vuelta()
+                if n:
+                    logger.info(f"[ReminderScheduler] Avisos del taller: {n}")
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error con los avisos del taller: {e}")
+
     def _origenes():
         with app.app_context():
             from app.services import origen_service
@@ -284,6 +296,8 @@ def start_scheduler(app):
                        id='origenes', next_run_time=datetime.now() + timedelta(minutes=6))
     _scheduler.add_job(_movidas, 'interval', minutes=MOVIDAS_MINUTOS,
                        id='agendas_movidas_en_google', next_run_time=datetime.now() + timedelta(minutes=4))
+    _scheduler.add_job(_avisos_del_taller, 'interval', minutes=5,
+                       id='avisos_del_taller', next_run_time=datetime.now() + timedelta(minutes=3))
     _scheduler.add_job(_abandonos, 'interval', minutes=1,
                        id='agendas_abandonos', next_run_time=datetime.now() + timedelta(minutes=2))
     _scheduler.add_job(_notas_meet, 'interval', minutes=NOTAS_MEET_MINUTOS,

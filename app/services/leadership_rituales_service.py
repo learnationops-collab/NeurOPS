@@ -3,10 +3,10 @@
 Cada vez que se crea, mueve o borra un `WorkshopEvent` (Workshops › Próximos) las tareas de ese
 taller en Leadership se ajustan solas (ADR-W022):
 
-  · 2 días antes:  mensaje al grupo de WhatsApp
-  · 1 día antes:   otro mensaje al grupo y el broadcast
-  · el mismo día:  recordatorio al grupo 5 h, 2 h y 30 min antes de empezar
-  · al terminar:   registrar en Work los datos del taller
+  · 3 días antes:  crear los grupos del taller y pegarlos en Workshop de la semana
+  · al terminar:   anotar el pitch en Workshop de la semana
+
+Los mensajes al grupo los avisa la campanita a su hora y el broadcast sale solo (ADR-W558): ya no son tareas.
 
 Las tareas viven en un solo proyecto («Workshops · rituales»). Cada una lleva en la primera línea
 de su descripción una marca `[work-ws:<id del taller>:<clave>]`: así se reconocen sin guardar nada
@@ -30,11 +30,10 @@ from app.services.leadership_client import LeadershipClient, LeadershipError, co
 logger = logging.getLogger(__name__)
 
 PROYECTO = 'Workshops · rituales'
-PROYECTO_DESCRIPCION = ('Mensajes, broadcast y recordatorios de cada workshop. Las crea y las mueve '
+PROYECTO_DESCRIPCION = ('Grupos y pitch de cada workshop. Las crea y las mueve '
                         'Work solo cuando cambia la fecha u hora del taller; no las edites a mano.')
 ZONA_POR_DEFECTO = 'America/Caracas'
-HORA_DE_LOS_MENSAJES = (10, 0)   # 2 y 1 día antes: hora fija del día
-HORA_DEL_BROADCAST = (10, 30)
+HORA_DE_LOS_MENSAJES = (10, 0)   # los grupos, 3 días antes: hora fija del día
 REGISTRO_DESPUES = timedelta(hours=2)
 DURACION_MIN = 15
 # Un taller que empezó hace más que esto ya no se toca (sus tareas quedan como historial).
@@ -66,17 +65,12 @@ def _plan(evento, tz):
     dia = ini.replace(hour=0, minute=0)
     def a(d, hm):
         return d.replace(hour=hm[0], minute=hm[1])
-    grupo = 'Abrí el grupo de WhatsApp del taller y mandá el mensaje.'
     return {
-        'msg_2d': (a(dia - timedelta(days=2), HORA_DE_LOS_MENSAJES), 'Mensaje al grupo (2 días antes)', grupo),
-        'msg_1d': (a(dia - timedelta(days=1), HORA_DE_LOS_MENSAJES), 'Mensaje al grupo (1 día antes)', grupo),
-        'bc_1d': (a(dia - timedelta(days=1), HORA_DEL_BROADCAST), 'Broadcast (1 día antes)',
-                  'Mandá el broadcast del taller a la lista.'),
-        'rec_5h': (ini - timedelta(hours=5), 'Recordatorio al grupo (5 h antes)', grupo),
-        'rec_2h': (ini - timedelta(hours=2), 'Recordatorio al grupo (2 h antes)', grupo),
-        'rec_30m': (ini - timedelta(minutes=30), 'Recordatorio al grupo (30 min antes)', grupo),
-        'registro': (ini + REGISTRO_DESPUES, 'Registrar los datos del workshop en Work',
-                     'Cargá en Work (Workshops › Talleres) show up, pitch y grupo de WhatsApp de este taller.'),
+        'grupos': (a(dia - timedelta(days=3), HORA_DE_LOS_MENSAJES), 'Crear los grupos del taller',
+                   'Creá el grupo nuevo, el de antiguos y los de cada conjunto de anuncios, y pegalos en Work '
+                   '(Workshop de la semana).'),
+        'registro': (ini + REGISTRO_DESPUES, 'Anotar el pitch del workshop en Work',
+                     'En Workshop de la semana: cuántos estaban al pitch y al final, y cuántos hay en el grupo.'),
     }
 
 

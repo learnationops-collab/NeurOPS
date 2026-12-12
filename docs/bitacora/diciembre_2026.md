@@ -1221,3 +1221,8 @@
 
 ### 12/12/2026 · Broadcast desde una tabla de la Academia (bug 90 de Dari)
 - El CSV de una tabla de la Academia (Opciones › Tabla › Descargar CSV) se sube tal cual como audiencia del broadcast: toma Teléfono y, como nombre, la columna Nombre, Alumno o Estudiante.
+
+### 12/12/2026 · Avisos del taller en la campanita (ADR-W558)
+- Dari recibe un aviso a la hora de cada mensaje del grupo; el aviso abre Workshop de la semana.
+- Desde 3 días antes, un aviso por día con lo que falta (grupos, landing con grupo viejo, campaña frenada); a los admin, los anuncios nuevos sin embudo.
+- Leadership queda con «crear los grupos» y «anotar el pitch» por taller.

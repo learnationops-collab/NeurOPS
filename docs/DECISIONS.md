@@ -4725,3 +4725,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Un «Darme de baja» de una plantilla sin regla contesta con la última baja configurada (y pone sus etiquetas).
 - **Qué se pierde:** a quien escribió una pregunta le llega primero el link y después la respuesta del setter. El texto del mensaje vive en el código (`TEXTO`), no en la pestaña Plantillas.
 - **Consecuencias:** el setter tiene 3 h para contestar antes que el automático. Las plantillas de antiguos sin «Darme acceso» (`invitacion_clase_antiguos`, grupos viejos) no entran.
+
+## ADR-W558: los avisos del taller pasan a la campanita y Leadership queda con lo humano
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 4), `app/services/workshop_avisos_service.py`, `leadership_rituales_service.py`, `CentroDeAvisos.jsx` · **Estado:** implementado.
+- **Contexto:** Leadership creaba siete tareas por taller (mensajes 2 y 1 día antes, broadcast, recordatorios 5 h, 2 h y 30 min, registro). El broadcast y los recordatorios ya salen solos (ADR-W539 a W544), y las horas de los mensajes del grupo no eran las del calendario del grupo que usa Dari. Los grupos que faltan, una landing con el grupo viejo o la campaña frenada solo se veían abriendo la herramienta.
+- **Decisión:**
+  - A Dari (rol `workshop`), a la hora de cada mensaje del calendario del grupo que no tildó (hasta 1 h después), un aviso en la campanita que abre «Workshop de la semana».
+  - A Dari, una vez por día desde 3 días antes del taller y entre las 9 y las 21 de Argentina, un aviso con lo que falta: grupo nuevo, de antiguos, los de conjuntos de anuncios activos, landings que mandan al grupo de un taller anterior y la campaña frenada por falta de grupo u hora.
+  - A los admin, una vez por anuncio, un anuncio activo creado en la última semana sin embudo.
+  - Leadership queda con dos tareas por taller: crear los grupos (3 días antes, 10:00) y anotar el pitch (2 h después de empezar). Las tareas abiertas de mensajes, broadcast y recordatorios se quitan solas en la próxima sincronización.
+  - Los avisos no se repiten: cada uno lleva su clave en el payload.
+- **Qué se pierde:** los avisos de 30 y 5 minutos de la PC de Kerwin (`scripts/avisos_leadership.ps1`) dejan de tener tareas de mensajes que leer. Un aviso de mensaje no sale si el reloj estuvo caído más de 1 h.
+- **Consecuencias:** cada uno elige en sus preferencias si recibe estos dos tipos de aviso (no son obligatorios).

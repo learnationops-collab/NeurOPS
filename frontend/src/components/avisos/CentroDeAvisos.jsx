@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { AVISOS_EVENT, publicarSinLeer } from '../../utils/avisosBus';
 import api from '../../services/api';
 import { abrirChats } from '../../ventanas/chats/chats';
+import { abrirVentana } from '../../ventanas/ventanasStore';
 import './avisos.css';
 
 // La ficha se baja recién al tocar un aviso: App la monta en todas las pantallas.
@@ -92,6 +93,12 @@ const CentroDeAvisos = () => {
         if (aviso.origen === 'chat') {
             setAbierto(false);
             abrirChats(aviso.payload?.canal);
+            return;
+        }
+        // Un aviso del taller (ADR-W558): abre Workshop de la semana.
+        if (aviso.origen === 'workshop') {
+            setAbierto(false);
+            abrirVentana('workshop');
             return;
         }
         // Una nota interna del Inbox (bug #36): abre esa conversación.
