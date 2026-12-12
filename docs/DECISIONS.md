@@ -4648,3 +4648,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La meta de cash pasa a Objetivos (sale del panel de resultado de la Simulación). «Ajustar a la meta» pone redondos (medio por día, entero por semana) las agendas de cada setter y de Workshop para llegar con las mismas tasas.
 - **Qué se pierde:** la lista «para llegar» del panel de resultado. En la Simulación, fijar agendas no cambia los mensajes ni la inversión (sale una conversión más alta).
 - **Consecuencias:** sin migración. Un setter que no sacó agendas en la ventana arranca en 0.
+
+## ADR-W552 · Objetivos del Planificador en tarjetas: Adquisición y Cierre, sin meta
+
+- **Fecha:** 2026-12-12 · **Estado:** implementada · **Subsistema:** Planificador. `frontend/src/pages/comercial/components/planificador/`: `Objetivos.jsx`, `objetivosModelo.js`, `planificadorObjetivos.css`, `Proyeccion.jsx`, `Simulacion.jsx`. Sigue a ADR-W551.
+- **Contexto:** Mario vio la tabla de objetivos fea: sin íconos ni motion, números de distintos tamaños, todo con cara de editable. En Workshop sólo importan agendas por semana y leads por día. El cash sale de los demás datos: no hace falta una meta.
+- **Decisión:**
+  - Dos bloques: Adquisición (Setting y Workshop) y Cierre (Closing y Cobranza), en tarjetas con ícono, del mismo tamaño y con el número del mismo tamaño en todas. Entran en cascada y la tarjeta escrita toma el color del equipo.
+  - Setting: una tarjeta por setter (agendas por día) con el total en el título del equipo, más mensajes e inversión. Workshop: agendas por semana, leads por día e inversión. Closing: llamadas, se presentan, ventas, ticket y new cash. Cobranza: cuotas y señas.
+  - Se escriben sólo: agendas de cada setter, agendas de Workshop, leads de Workshop por día (en la Proyección; se guarda como `leads_ws` por semana), ventas por semana, ticket y cuotas por semana. El resto se lee.
+  - Sin foco el número se lee con separador de miles; con foco se escribe crudo. En el celular no hay −/+: se escribe con el teclado numérico.
+  - Se saca la meta de cash y «Ajustar a la meta» (`ajusteAMeta`).
+- **Qué se pierde:** calcular lo que hace falta para una meta de cash. El estado `meta` del hook queda sin uso, para no tocar los escenarios guardados.
+- **Consecuencias:** sin migración.
+

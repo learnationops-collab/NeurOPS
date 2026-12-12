@@ -39,50 +39,61 @@
 .dc-shell .pl-mezcla .pl-leyenda{flex-wrap:nowrap}
 .dc-shell .pl-mezcla .pl-leyenda b{margin:0 4px}
 
-/* ── Objetivos por equipo ── */
+/* ── Objetivos: dos bloques (Adquisición, Cierre), equipos y tarjetas del mismo tamaño ── */
 .dc-shell .pl-obj{display:grid;gap:var(--s5);scroll-margin-top:var(--s6)}
 .dc-shell .pl-obj-cab{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
 .dc-shell .pl-obj-cab .t-h3{margin:0}
 .dc-shell .pl-obj-sub{font-size:13px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-obj-meta{display:flex;align-items:center;gap:var(--s2) var(--s4);flex-wrap:wrap;
-  padding:var(--s3) var(--s4);border-radius:var(--radius-control);background:var(--bg-element);border:1px solid var(--border-subtle)}
-.dc-shell .pl-obj-meta .pl-campo-l{margin:0}
-.dc-shell .pl-obj-meta b{font-weight:800;color:var(--text-on-surface)}
-.dc-shell .pl-obj-soltar{margin-left:auto}
-.dc-shell .pl-obj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:var(--s3)}
-.dc-shell .pl-obj-eq{display:grid;align-content:start;gap:var(--s2);min-width:0;padding:var(--s3) var(--s4) var(--s4);
+.dc-shell .pl-obj-bloques{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);align-items:start}
+.dc-shell .pl-obj-bloque{display:grid;gap:var(--s3);min-width:0}
+.dc-shell .pl-obj-bloque-t{display:flex;align-items:center;gap:var(--s3);margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.dc-shell .pl-obj-eq{display:grid;gap:var(--s3);min-width:0;padding:var(--s3) var(--s3) var(--s3);
   border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);
   background:color-mix(in srgb,var(--c) 6%,transparent)}
-.dc-shell .pl-obj-eq .pl-carril-t{margin:0;padding:2px 0}
-.dc-shell .pl-obj-tabla{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.dc-shell .pl-obj-tabla th,.dc-shell .pl-obj-tabla td{padding:7px 0;text-align:right;white-space:nowrap}
-.dc-shell .pl-obj-tabla thead th{padding-top:0;font-size:11px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-obj-tabla tbody th{text-align:left;font-size:12px;font-weight:500;color:var(--text-muted);white-space:normal;padding-right:var(--s2)}
-.dc-shell .pl-obj-tabla td{padding-left:var(--s3);font-size:14px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-obj-tabla tbody tr + tr > *{border-top:1px solid var(--border-subtle)}
-.dc-shell .pl-obj-tabla td.pl-obj-fuerte{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text-on-surface)}
-.dc-shell .pl-obj-tabla td.pl-obj-fijo{color:var(--text-on-surface);text-align:center}
+.dc-shell .pl-obj-eq .pl-carril-t{margin:0;padding:2px 4px}
+.dc-shell .pl-ob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.dc-shell .pl-obj-eq-x{margin-left:auto;font-size:12px;font-weight:600;color:var(--text-muted)}
 
-/* Un objetivo que se escribe: el número con su línea punteada; escrito, con el color del equipo. */
-.dc-shell .pl-obj-campo{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:2px;cursor:text;
-  border-bottom:1px dashed var(--border-control);transition:border-color .15s,color .15s}
-.dc-shell .pl-obj-campo:hover{border-bottom-color:var(--text-muted)}
-.dc-shell .pl-obj-campo:focus-within{border-bottom:1px solid var(--focus-blue)}
-.dc-shell .pl-obj-campo > span{font-size:12px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-obj-campo input{width:5.2ch;padding:0;border:0;outline:0;background:none;text-align:right;
-  font:inherit;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text-on-surface);
+.dc-shell .pl-ob{display:grid;gap:6px;min-width:0;padding:12px 14px;border-radius:var(--radius-control);
+  background:var(--bg-element);border:1px solid var(--border-subtle);
+  transition:border-color .2s,background .2s,transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s;
+  animation:plSube .55s cubic-bezier(.16,1,.3,1) both}
+.dc-shell .pl-ob:nth-child(2){animation-delay:50ms}.dc-shell .pl-ob:nth-child(3){animation-delay:100ms}
+.dc-shell .pl-ob:nth-child(4){animation-delay:150ms}.dc-shell .pl-ob:nth-child(n+5){animation-delay:200ms}
+.dc-shell .pl-ob:hover{background:var(--bg-element-hover);transform:translateY(-2px)}
+.dc-shell .pl-ob[data-movida="1"]{border-color:color-mix(in srgb,var(--c) 70%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent);animation:plSube .55s cubic-bezier(.16,1,.3,1) both,plMarca .5s ease-out}
+@keyframes plMarca{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}to{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}}
+.dc-shell .pl-ob-cab{display:flex;align-items:center;gap:8px;min-height:26px;min-width:0}
+.dc-shell .pl-ob-ico{display:grid;place-items:center;flex-shrink:0;width:26px;height:26px;border-radius:50%;
+  font-size:12px;font-weight:800;color:color-mix(in srgb,var(--c) 55%,#fff);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.dc-shell .pl-ob-l{min-width:0;font-size:12px;font-weight:600;color:var(--text-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .pl-ob-cab .pl-pal-x{margin-left:auto}
+.dc-shell .pl-ob-n{display:flex;align-items:baseline;gap:5px;min-width:0;min-height:34px}
+.dc-shell .pl-ob-n b,.dc-shell .pl-ob-campo input{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;
+  color:var(--text-on-surface);font-variant-numeric:tabular-nums}
+.dc-shell .pl-ob-u{font-size:12px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.dc-shell .pl-ob-sec{margin:0;font-size:11px;font-weight:600;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .pl-ob-n .pl-pasos{margin-left:auto;align-self:center}
+.dc-shell .pl-ob-campo{display:inline-flex;align-items:baseline;gap:2px;min-width:0;cursor:text;
+  border-bottom:1px dashed var(--border-control);transition:border-color .15s}
+.dc-shell .pl-ob-campo:hover{border-bottom-color:var(--text-muted)}
+.dc-shell .pl-ob-campo:focus-within{border-bottom:1px solid var(--focus-blue)}
+.dc-shell .pl-ob-campo > span{font-size:13px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-ob-medida{display:inline-grid}
+.dc-shell .pl-ob-medida::after{content:attr(data-v);grid-area:1/1;visibility:hidden;white-space:pre;
+  font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.dc-shell .pl-ob-campo input{grid-area:1/1;width:100%;min-width:1ch;padding:0;font-family:inherit;border:0;outline:0;background:none;
   appearance:textfield;-moz-appearance:textfield}
-.dc-shell .pl-obj-campo--ancho input,.dc-shell .pl-obj-fijo .pl-obj-campo input{width:7ch}
-.dc-shell .pl-obj-campo input:focus-visible{box-shadow:none}
-.dc-shell .pl-obj-campo input::-webkit-outer-spin-button,
-.dc-shell .pl-obj-campo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.dc-shell .pl-obj-campo[data-movida="1"]{border-bottom:2px solid var(--c)}
-.dc-shell .pl-obj-campo[data-movida="1"] input{color:var(--c)}
-.dc-shell .pl-obj-tabla tr.pl-obj-total > *{color:var(--text-on-surface);font-weight:700}
-.dc-shell .pl-obj-tabla tr.pl-obj-total td:nth-child(2){font-size:18px;font-weight:800}
+.dc-shell .pl-ob-campo input:focus-visible{box-shadow:none}
+.dc-shell .pl-ob-campo input::-webkit-outer-spin-button,
+.dc-shell .pl-ob-campo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .pl-ob[data-movida="1"] .pl-ob-campo input{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.dc-shell .pl-ob[data-movida="1"] .pl-ob-campo{border-bottom:2px solid color-mix(in srgb,var(--c) 70%,#fff)}
 
 @media (max-width:1180px){
-  .dc-shell .pl-obj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-shell .pl-obj-bloques{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:860px){
   .dc-shell .pl-mezcla{grid-template-columns:minmax(0,1fr)}
@@ -90,16 +101,22 @@
   .dc-shell .pl-ysi .pl-celdas--4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  .dc-shell .pl-obj-grid{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-ob-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-shell .pl-ob-n b,.dc-shell .pl-ob-campo input,.dc-shell .pl-ob-medida::after{font-size:18px}
+  /* En el celular se escribe con el teclado numérico: sin −/+ las tarjetas quedan todas iguales. */
+  .dc-shell .pl-ob .pl-pasos{display:none}
+  .dc-shell .pl-ob{padding:10px 12px}
+  .dc-shell .pl-ob-ico{width:22px;height:22px;font-size:11px}
+  .dc-shell .pl-ob-cab{gap:6px}
   /* Con −/+ y el promedio, una celda necesita el ancho entero del celular. */
   .dc-shell .pl-carril-par,.dc-shell .pl-celdas--4,.dc-shell .pl-celdas--3,
   .dc-shell .pl-ysi .pl-celdas--4{grid-template-columns:minmax(0,1fr)}
-  .dc-shell .pl-obj-meta{margin-left:0}
   .dc-shell .pl-ysi-cierre{margin-left:0;width:100%}
 }
 @media (pointer:coarse){
   .dc-shell .pl-pasos button{width:36px;height:36px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla,.dc-shell .pl-flujo svg{animation:none}
+  .dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla,.dc-shell .pl-flujo svg,.dc-shell .pl-ob{animation:none}
+  .dc-shell .pl-ob:hover{transform:none}
 }

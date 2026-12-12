@@ -1191,3 +1191,9 @@
 - Setting va por setter, según cuántas agendas sacó cada uno; Workshop por semana.
 - Se escriben objetivos redondos (agendas de cada setter, de Workshop, ventas por semana, ticket, cuotas por semana) y mueven todo hasta el cash final.
 - La meta de cash vive en Objetivos, con «Ajustar a la meta».
+
+### 12/12/2026 · Objetivos en tarjetas: Adquisición y Cierre (ADR-W552)
+- Objetivos se parte en Adquisición (Setting y Workshop) y Cierre (Closing y Cobranza), en tarjetas con ícono, todas del mismo tamaño y con motion.
+- Se escriben sólo las agendas de cada setter, las de Workshop por semana, los leads de Workshop por día, las ventas por semana, el ticket y las cuotas por semana.
+- Ya no hay meta de cash: el cash sale de los objetivos.
+

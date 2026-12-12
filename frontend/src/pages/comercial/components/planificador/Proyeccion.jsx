@@ -142,11 +142,10 @@ const Proyeccion = ({ p }) => {
                 <Senas proy={p.proy} datos={p.datos} dias={p.dias} />
             </div>
             <UltimaSemana datos={p.datos} />
-            <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes, p.metaProy)} meta={p.metaProy} setMeta={p.setMetaProy}
-                valores={p.ajustes} onCambiar={p.ajustar}
+            <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes)} valores={p.ajustes} onCambiar={p.ajustar} leadsEditables
                 cab={{ label: `Cierre de ${p.dias.etiqueta}`, valor: p.proy.esc.cash, base: p.proy.base.cash }}
                 sub={`${p.dias.habRestantes} días hábiles que quedan`}
-                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Escribí objetivos redondos en los campos (agendas de cada setter, de Workshop, ventas, ticket, cuotas): mueven el cierre. Las agendas de cada setter salen de cuántas sacó en la ventana elegida." />
+                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Los que tienen −/+ se escriben (agendas de cada setter, agendas y leads de Workshop, ventas, ticket, cuotas) y mueven el cierre. Las agendas de cada setter salen de cuántas sacó en la ventana elegida." />
         </div>
     );
 };
