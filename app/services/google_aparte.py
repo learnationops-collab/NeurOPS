@@ -1,5 +1,6 @@
 """Una autorización de Google aparte, para un solo permiso (ADR-W123, ADR-W128): el correo (`gmail.send`) y la
-configuración de las reuniones de Meet (`meetings.space.settings`), las dos de team@.
+configuración de las reuniones de Meet (`meetings.space.settings`), las dos de team@, y la asistencia a las
+reuniones del taller (`meetings.space.readonly`, ADR-W556), de Mario.
 
 Sin `include_granted_scopes`: no suma ni toca las autorizaciones de Calendar o del Drive de las notas. El token
 vive en `integrations` (payload_config: {email, token_json, conectada_en, conectada_ts, vencida_en?,
@@ -141,4 +142,9 @@ MEET = Autorizacion('meet', 'Reuniones de Meet (notas automáticas)', 'https://w
 DRIVE_MARKETING = Autorizacion('drive_marketing', 'Drive de Learnation Marketing', 'https://www.googleapis.com/auth/drive',
                                'Learnation Marketing usa el Drive de',
                                'Hasta que se vuelva a conectar, Learnation Marketing no lee ni ordena los videos de Drive.')
-POR_CLAVE = {a.clave: a for a in (CORREO, MEET, DRIVE_MARKETING)}
+# El show up de los talleres (ADR-W556): la asistencia de la reunión fija del taller, que es de Mario.
+ASISTENCIA = Autorizacion('meet_asistencia', 'Asistencia de Meet (talleres)',
+                          'https://www.googleapis.com/auth/meetings.space.readonly',
+                          'el show up de los talleres sale de las reuniones de',
+                          'Hasta que se vuelva a conectar, el show up de los talleres no se carga solo.')
+POR_CLAVE = {a.clave: a for a in (CORREO, MEET, DRIVE_MARKETING, ASISTENCIA)}

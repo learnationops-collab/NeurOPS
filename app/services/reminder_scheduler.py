@@ -152,6 +152,15 @@ def start_scheduler(app):
                     logger.info(f"[ReminderScheduler] Notas de Meet traídas de los Drives conectados: {r}")
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error trayendo las notas de Meet: {e}")
+            # La grabación y el show up de los talleres que terminaron (ADR-W556).
+            from app.services import workshop_meet_service
+            try:
+                if soy_lider(CLAVE_DEL_SCHEDULER):
+                    r = workshop_meet_service.completar()
+                    if any(r.values()):
+                        logger.info(f"[ReminderScheduler] Talleres completados desde el Meet: {r}")
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error completando los talleres desde el Meet: {e}")
             # Learnito lee las notas nuevas del equipo, crea sus tareas y avisa en el chat (ADR-W518).
             from app.services.reuniones_learnito.procesar import vuelta
             try:

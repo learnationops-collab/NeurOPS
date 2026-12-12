@@ -1208,3 +1208,8 @@
 - «Broadcast del taller» ya no está en el menú: se abre desde Broadcast de WhatsApp › «Recordatorios de un taller».
 - Broadcast de WhatsApp sin la tarjeta de próximos talleres; Planificar sin «Próximos talleres» (queda el plan y el simulador).
 - La insignia «sin taller» de Marketing › Workshop abre Workshop de la semana. New Workshop queda para talleres fuera de lo común.
+
+### 12/12/2026 · Grabación y show up de los talleres desde el Meet (ADR-W556)
+- El taller sigue en la reunión fija de Mario; no se crea un Meet por taller.
+- La grabación de cada taller se toma sola de la nota «Clase» de Gemini (se completaron los talleres desde el 22/10).
+- El show up sale de la asistencia del Meet cuando Mario conecte la autorización «Asistencia de Meet (talleres)».

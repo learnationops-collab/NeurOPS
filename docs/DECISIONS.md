@@ -4702,3 +4702,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Marketing › Workshop › New Workshop se queda: es el lugar para un taller fuera de lo común (uno extra o en otro horario). Nadie tiene hoy el rol `workshop`.
 - **Qué se pierde:** desde Planificar ya no se crea, edita ni borra un próximo taller; desde Broadcast ya no se pega el grupo ni se cambia la fecha. Todo eso está en «Workshop de la semana» (y lo excepcional, en New Workshop). Dos tests de Planificar que miraban la sección borrada se borraron.
 - **Consecuencias:** cada cosa del taller de la semana tiene un solo lugar a mano.
+
+## ADR-W556: el taller sigue en el Meet de Mario; la grabación y el show up se cargan solos
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 2), `app/services/workshop_meet_service.py`, `google_aparte.ASISTENCIA`, scheduler de notas de Meet · **Estado:** implementado. Cambia la decisión del plan de un Meet nuevo por taller desde team@.
+- **Contexto:** el plan decía crear un Meet por taller desde team@ para tener grabación y notas. Al revisarlo, los talleres ya se dan en una reunión fija de Mario (`fne-suag-bbr`, desde agosto) y Gemini ya deja la nota «Clase» con la grabación en su Drive, que `notas_meet` trae. Con un Meet de team@, Mario pasaba a ser invitado y la grabación dependía de que entrara alguien del Workspace.
+- **Decisión:**
+  - El taller sigue en la reunión de Mario. No se crean reuniones ni se tocan los 15 recordatorios con el link fijo.
+  - La grabación: después de cada vuelta de notas, a los talleres de los últimos 25 días que terminaron y no tienen `grabacion_url` se les pone la de la nota «Clase» que empieza más cerca de `inicio_at` (entre 1 h antes y 3 h después).
+  - El show up: de la asistencia que guarda Meet (`conferenceRecords` y `participants`, API de Meet v2) con la autorización aparte `meet_asistencia` (`meetings.space.readonly`), que conecta la cuenta dueña de la reunión. Cuenta personas distintas menos el anfitrión, y solo si el taller no tiene show up cargado.
+- **Qué se pierde:** el show up cuenta a todos los que entraron, aunque haya sido un minuto, y al equipo que no es el anfitrión (Work no conoce los nombres del equipo en Meet). Meet borra la asistencia a los 30 días: lo anterior no se recupera. Un taller dado en otra reunión (el 26/11) queda sin grabación automática.
+- **Consecuencias:** hasta que Mario abra el link de `meet_asistencia`, el show up sigue a mano. La publicación del replay sigue con Loom: la landing solo reproduce Loom. Pasar a los que no agendaron a «Lista antiguos» espera a la extensión (ADR-W553): sin ella no hay teléfonos de los miembros del grupo.
