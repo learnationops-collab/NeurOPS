@@ -2,8 +2,9 @@ import { ArrowDown, BadgeCheck, Coins, Megaphone, PhoneCall, Wallet } from 'luci
 import { useMontado } from '../Shared';
 import Tip from '../Tip';
 import { HAB_MES } from './modelo';
-import { PALANCAS } from './palancas';
-import { Celda, FUENTES, Tend, cambio, decimal, dinero, entero } from './piezas';
+import { PALANCAS, REFE } from './palancas';
+import Cifra from '../Cifra';
+import { Celda, FUENTES, Tend, cambio, decimal, dinero, entero, veces } from './piezas';
 
 /**
  * La cadena de la Simulación (pedido de Mario, 11/12/2026): de arriba abajo, cada paso con lo que se
@@ -29,17 +30,19 @@ const Paso = ({ Icono, titulo, tip, sale, children }) => (
 /** Lo que sale de un paso: el número, su unidad y el cambio contra la base. */
 const Sale = ({ valor, unidad, base, esc, mejor = true }) => (
     <span className="pl-sale num">
-        <b>{valor}</b><span>{unidad}</span>
+        <Cifra tag="b" valor={valor} desdeAnterior /><span>{unidad}</span>
         <Tend pct={cambio(esc, base)} mejor={mejor} />
     </span>
 );
 
 /** Una celda de la cadena, con su base y lo que fluye desde el escenario. */
-const usarCelda = (p) => (clave, color) => {
+const usarCelda = (p, mes) => (clave, color) => {
     const def = PALANCAS[clave];
+    // La base y lo que fluye, con los días hábiles del mes que se mira.
+    const sim = { ...p.sim, dia: { base: mes.base.dia, esc: mes.esc.dia } };
     return (
-        <Celda key={clave} id={clave} def={def} color={color} base={def.base(p.sim.perfil, p.sim)} valor={p.palancas[clave]}
-            fluye={def.fluye ? def.fluye(p.sim.dia.esc) ?? undefined : undefined} onCambiar={(v) => p.mover(clave, v)} />
+        <Celda key={clave} id={clave} def={def} color={color} refe={REFE[p.linea]} base={def.base(p.sim.perfil, sim)} valor={p.palancas[clave]}
+            fluye={def.fluye ? def.fluye(mes.esc.dia) ?? undefined : undefined} onCambiar={(v) => p.mover(clave, v)} />
     );
 };
 
@@ -70,15 +73,15 @@ const Reparto = ({ p }) => {
 };
 
 /** Una fuente: sus celdas y, entre medio, los leads que salen de la inversión. */
-const Fuente = ({ p, clave, titulo, claves, leads, leadsBase, unidadLeads }) => {
-    const celda = usarCelda(p);
+const Fuente = ({ p, mes, clave, titulo, claves, leads, leadsBase, unidadLeads }) => {
+    const celda = usarCelda(p, mes);
     const { color } = FUENTES[clave];
     return (
         <div className="pl-carril" style={{ '--c': color }}>
             <p className="pl-carril-t"><i aria-hidden="true" />{titulo}</p>
             {celda(claves[0], color)}
             <p className="pl-flujo num" title="Sale de la inversión ÷ el costo por lead">
-                <ArrowDown size={13} aria-hidden="true" /><b>{entero(leads)}</b>{unidadLeads}<Tend pct={cambio(leads, leadsBase)} />
+                <ArrowDown size={13} aria-hidden="true" /><Cifra tag="b" valor={entero(leads)} desdeAnterior />{unidadLeads}<Tend pct={cambio(leads, leadsBase)} />
             </p>
             <div className="pl-carril-par">
                 {celda(claves[1], color)}
@@ -106,14 +109,17 @@ const Llamadas = ({ d }) => {
 };
 
 const SimulacionCadena = ({ p, mes }) => {
-    const { esc: d, base: db } = p.sim.dia;
-    const celda = usarCelda(p);
+    // El día hábil del mes que se mira: la inversión del mes se reparte entre sus días hábiles.
     const e = mes.esc;
     const b = mes.base;
+    const d = e.dia;
+    const db = b.dia;
+    const celda = usarCelda(p, mes);
     return (
         <div className="panel pl-cadena">
             <Paso Icono={Wallet} titulo="Inversión"
-                tip="Lo que se invierte en anuncios por mes y cómo se reparte entre Setting y Workshop.">
+                tip="Lo que se invierte en anuncios por mes y cómo se reparte entre Setting y Workshop. ROAS: new cash del mes por cada dólar invertido."
+                sale={e.roas !== null && <Sale valor={veces(e.roas)} unidad="ROAS" base={b.roas} esc={e.roas} />}>
                 <div className="pl-inversion">
                     {celda('inversion')}
                     <Reparto p={p} />
@@ -122,9 +128,9 @@ const SimulacionCadena = ({ p, mes }) => {
             <Paso Icono={Megaphone} titulo="Fuentes"
                 tip="Con el costo por lead, la inversión da los leads; con el % que agenda, las agendas. También podés escribir las agendas directo.">
                 <div className="pl-carriles">
-                    <Fuente p={p} clave="setting" titulo="Setting" claves={['cpl_set', 'conv_set', 'ag_set']}
+                    <Fuente p={p} mes={mes} clave="setting" titulo="Setting" claves={['cpl_set', 'conv_set', 'ag_set']}
                         leads={d.leadsSet} leadsBase={db.leadsSet} unidadLeads="mensajes por día" />
-                    <Fuente p={p} clave="workshop" titulo="Workshop" claves={['cpl_ws', 'conv_ws', 'ag_ws']}
+                    <Fuente p={p} mes={mes} clave="workshop" titulo="Workshop" claves={['cpl_ws', 'conv_ws', 'ag_ws']}
                         leads={d.leadsWs * 5} leadsBase={db.leadsWs * 5} unidadLeads="leads por semana" />
                 </div>
             </Paso>

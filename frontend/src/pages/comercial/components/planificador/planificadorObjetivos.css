@@ -1,0 +1,87 @@
+/* Planificador (ADR-W550): «¿Y si…?» por fuente, Objetivos por equipo, guardar y el pie de cada celda. */
+
+/* ── Celda: −/+ y el promedio de partida ── */
+.dc-shell .pl-pasos{display:inline-flex;gap:4px;flex-shrink:0}
+.dc-shell .pl-pasos button{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid var(--border-subtle);background:transparent;color:var(--text-muted);
+  transition:background .15s,color .15s,border-color .15s,transform .12s}
+.dc-shell .pl-pasos button:hover{background:var(--bg-element-hover);color:var(--text-on-surface);border-color:var(--border-control)}
+.dc-shell .pl-pasos button:active{transform:scale(.9)}
+.dc-shell .pl-pasos button:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.dc-shell .pl-celda-pie{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;
+  font-size:11px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-celda-pie > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Entrada con motion: las celdas, los carriles y los equipos aparecen en cascada ── */
+@keyframes plSube{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla{animation:plSube .5s cubic-bezier(.16,1,.3,1) both}
+.dc-shell .pl-carril:nth-child(2),.dc-shell .pl-celdas > :nth-child(2),.dc-shell .pl-obj-eq:nth-child(2){animation-delay:60ms}
+.dc-shell .pl-celdas > :nth-child(3),.dc-shell .pl-obj-eq:nth-child(3){animation-delay:120ms}
+.dc-shell .pl-celdas > :nth-child(4),.dc-shell .pl-obj-eq:nth-child(4){animation-delay:180ms}
+.dc-shell .pl-flujo svg{animation:plBaja 1.2s cubic-bezier(.16,1,.3,1) .3s 2 both}
+@keyframes plBaja{0%{transform:translateY(-3px);opacity:.4}60%{transform:translateY(2px);opacity:1}100%{transform:none}}
+
+/* ── Guardar ── */
+.dc-shell .pl-guardar{display:inline-flex;align-items:center;gap:var(--s3);flex-wrap:wrap;justify-content:flex-end}
+.dc-shell .pl-guardar .btn{gap:6px}
+
+/* ── «¿Y si…?» de la Proyección ── */
+.dc-shell .pl-ysi{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);min-width:0}
+.dc-shell .pl-ysi-cab{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
+.dc-shell .pl-ysi-cierre{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;font-weight:600}
+.dc-shell .pl-ysi-cierre b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dc-shell .pl-ysi-sub{margin-top:var(--s2)}
+.dc-shell .pl-ysi .pl-carril-t i{background:var(--c,var(--brand-primary))}
+
+.dc-shell .pl-mezcla{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s4);
+  padding:var(--s3) var(--s4);border-radius:var(--radius-control);background:var(--bg-element);border:1px solid var(--border-subtle)}
+.dc-shell .pl-mezcla-t{margin:0;white-space:nowrap}
+.dc-shell .pl-mezcla .pl-leyenda{flex-wrap:nowrap}
+.dc-shell .pl-mezcla .pl-leyenda b{margin:0 4px}
+
+/* ── Objetivos por equipo ── */
+.dc-shell .pl-obj{display:grid;gap:var(--s5);scroll-margin-top:var(--s6)}
+.dc-shell .pl-obj-cab{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
+.dc-shell .pl-obj-cab .t-h3{margin:0}
+.dc-shell .pl-obj-sub{font-size:13px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-obj-meta{display:inline-flex;align-items:center;gap:var(--s2);margin-left:auto}
+.dc-shell .pl-obj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:var(--s3)}
+.dc-shell .pl-obj-eq{display:grid;align-content:start;gap:var(--s2);min-width:0;padding:var(--s3) var(--s4) var(--s4);
+  border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);
+  background:color-mix(in srgb,var(--c) 6%,transparent)}
+.dc-shell .pl-obj-eq .pl-carril-t{margin:0;padding:2px 0}
+.dc-shell .pl-obj-tabla{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dc-shell .pl-obj-tabla th,.dc-shell .pl-obj-tabla td{padding:7px 0;text-align:right;white-space:nowrap}
+.dc-shell .pl-obj-tabla thead th{padding-top:0;font-size:11px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-obj-tabla tbody th{text-align:left;font-size:12px;font-weight:500;color:var(--text-muted);white-space:normal;padding-right:var(--s2)}
+.dc-shell .pl-obj-tabla td{padding-left:var(--s3);font-size:14px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-obj-tabla tbody tr + tr > *{border-top:1px solid var(--border-subtle)}
+.dc-shell .pl-obj-tabla td.pl-obj-fuerte{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text-on-surface)}
+.dc-shell .pl-obj-tabla td.pl-obj-fijo{color:var(--text-on-surface);text-align:center}
+
+/* ── La meta de la Simulación lleva a los objetivos ── */
+.dc-shell .pl-meta-l{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin:0}
+.dc-shell .pl-meta-l a{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-weight:600;color:var(--text-on-surface)}
+
+@media (max-width:1180px){
+  .dc-shell .pl-obj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  .dc-shell .pl-mezcla{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-mezcla .pl-leyenda{flex-wrap:wrap}
+  .dc-shell .pl-ysi .pl-celdas--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .dc-shell .pl-obj-grid{grid-template-columns:minmax(0,1fr)}
+  /* Con −/+ y el promedio, una celda necesita el ancho entero del celular. */
+  .dc-shell .pl-carril-par,.dc-shell .pl-celdas--4,.dc-shell .pl-celdas--3,
+  .dc-shell .pl-ysi .pl-celdas--4{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-obj-meta{margin-left:0}
+  .dc-shell .pl-ysi-cierre{margin-left:0;width:100%}
+}
+@media (pointer:coarse){
+  .dc-shell .pl-pasos button{width:36px;height:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla,.dc-shell .pl-flujo svg{animation:none}
+}

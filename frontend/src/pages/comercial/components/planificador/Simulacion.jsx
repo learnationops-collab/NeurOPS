@@ -5,6 +5,9 @@ import { cuantasTocadas } from './palancas';
 import { PARTES, Tend, cambio, corto, dinero } from './piezas';
 import SimulacionCadena from './SimulacionCadena';
 import Resultado from './SimulacionResultado';
+import Guardar from './Guardar';
+import Objetivos from './Objetivos';
+import { objetivosSim } from './objetivosModelo';
 
 const BASES = [{ key: 'mes', label: 'Este mes' }, { key: '30', label: '30 días' }, { key: '90', label: '90 días' }];
 
@@ -46,6 +49,7 @@ const Simulacion = ({ p }) => {
                 <button type="button" className="btn btn--linea btn--sm pl-sim-reset" onClick={p.restablecer} disabled={!tocadas}>
                     <RotateCcw size={13} aria-hidden="true" />Volver a la base{tocadas > 0 && <span className="cuenta num">{tocadas}</span>}
                 </button>
+                <Guardar p={p} clave="simulacion" />
             </div>
             {sim.respaldo && <p className="t-cap mut">El mes recién empieza: la base usa los últimos 14 días.</p>}
             <Meses sim={sim} foco={foco} onFoco={p.setFoco} />
@@ -56,6 +60,8 @@ const Simulacion = ({ p }) => {
                 <SimulacionCadena p={p} mes={mes} />
                 <Resultado mes={mes} meta={p.meta} setMeta={p.setMeta} />
             </div>
+            <Objetivos o={objetivosSim(mes, p.meta)} sub={`${mes.etiqueta} · ${dinero(Number(p.meta) || mes.esc.cash)}`}
+                tip={`Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) para que ${mes.etiqueta} cierre como este escenario.${mes.actual ? ' En el mes en curso, en lo que queda.' : ''} Con una meta de cash, para llegar a esa meta con las mismas tasas.`} />
         </div>
     );
 };

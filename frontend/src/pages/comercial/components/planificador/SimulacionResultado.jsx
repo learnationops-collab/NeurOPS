@@ -1,10 +1,10 @@
-import { Flag } from 'lucide-react';
+import { ArrowDown, Flag } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import Cifra from '../Cifra';
 import { Humo, useMontado } from '../Shared';
 import Tip from '../Tip';
 import { paraLlegar } from './modelo';
-import { Dato, PARTES, Tend, cambio, dinero, dinero2, entero, porc, veces } from './piezas';
+import { PARTES, Tend, cambio, dinero, dinero2, entero, porc, veces } from './piezas';
 
 const igual = (a, b) => Math.abs((a || 0) - (b || 0)) < 1e-6 * Math.max(1, Math.abs(a || 0));
 
@@ -44,23 +44,21 @@ const Meta = ({ mes, meta, setMeta }) => {
         <div className="pl-meta">
             <label className="pl-campo">
                 <span className="pl-campo-l"><Flag size={13} aria-hidden="true" />Meta de cash para {mes.etiqueta}
-                    <Tip titulo="Meta" texto="Escribí un cash y te dice cuánto de cada paso hace falta para llegar, con las tasas y los costos del escenario. Las cuotas y los otros cobros se dan por fijos." /></span>
+                    <Tip titulo="Meta" texto="Escribí un cash y los objetivos de cada equipo pasan a ser los que hacen falta para llegar, con las tasas y los costos del escenario. Las cuotas y los otros cobros se dan por fijos." /></span>
                 <span className="pl-pal-campo pl-pal-campo--ancho">
                     <span aria-hidden="true">$</span>
                     <input type="number" inputMode="decimal" autoComplete="off" name="meta-cash" min={0} step={1000} value={meta}
                         placeholder={String(Math.round(mes.esc.cash / 1000) * 1000)} onChange={(e) => setMeta(e.target.value)} />
                 </span>
             </label>
-            {r && (r.falta <= 0
-                ? <p className="t-sm" aria-live="polite">Con este escenario ya llegás: sobran <b className="num">{dinero(-r.falta)}</b>.</p>
-                : (
-                    <div className="pl-datos" aria-live="polite">
-                        <Dato label="Inversión" valor={dinero(r.gasto)} />
-                        <Dato label="Llamadas" valor={entero(Math.ceil(r.agendas))} />
-                        <Dato label="Se presentan" valor={entero(Math.ceil(r.asist))} />
-                        <Dato label="Ventas" valor={entero(Math.ceil(r.ventas))} />
-                    </div>
-                ))}
+            {r && (
+                <p className="t-sm pl-meta-l" aria-live="polite">
+                    {r.falta <= 0
+                        ? <>Con este escenario ya llegás: sobran <b className="num">{dinero(-r.falta)}</b>.</>
+                        : <>Faltan <b className="num">{dinero(r.falta)}</b>.</>}
+                    <a href="#pl-objetivos">Ver objetivos<ArrowDown size={13} aria-hidden="true" /></a>
+                </p>
+            )}
         </div>
     );
 };

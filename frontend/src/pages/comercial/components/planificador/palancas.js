@@ -13,17 +13,17 @@ export const PALANCAS = {
     split_set: { label: 'Reparto', unidad: 'pct', base: (P, sim) => sim.dia.base.split * 100 },
     cpl_set: { label: 'Costo por lead', unidad: 'money', dec: 2, mejor: false, tip: 'Inversión de Setting ÷ mensajes entrantes.',
         base: (P) => P.cplSet },
-    conv_set: { label: 'Agendan', unidad: 'pct', tip: 'De los mensajes entrantes, cuántos agendan una llamada.',
+    conv_set: { label: 'Conversión a agenda', unidad: 'pct', tip: 'De los mensajes entrantes, qué % agenda una llamada.',
         base: (P) => P.convSet * 100, fluye: (d) => (d.leadsSet > 0 ? (d.agSet / d.leadsSet) * 100 : null) },
-    ag_set: { label: 'Agendas', unidad: 'vol', sufijo: '/día', tip: 'Llamadas que agenda Setting por día hábil. Escribilas directo o dejá que salgan de la inversión.',
+    ag_set: { label: 'Agendas por día', unidad: 'vol', tip: 'Llamadas que agenda Setting por día hábil: mensajes × conversión. También podés escribirlas directo.',
         base: (P, sim) => sim.dia.base.agSet, fluye: (d) => d.agSet },
     cpl_ws: { label: 'Costo por lead', unidad: 'money', dec: 2, mejor: false, tip: 'Inversión de Workshop ÷ personas que entran al grupo del taller.',
         base: (P) => P.cplWs },
-    conv_ws: { label: 'Agendan', unidad: 'pct', tip: 'De los leads del taller, cuántos agendan una llamada.',
+    conv_ws: { label: 'Conversión a agenda', unidad: 'pct', tip: 'De los leads del taller, qué % agenda una llamada.',
         base: (P) => P.convWs * 100, fluye: (d) => (d.leadsWs > 0 ? (d.agWs / d.leadsWs) * 100 : null) },
-    ag_ws: { label: 'Agendas', unidad: 'vol', sufijo: '/sem', tip: 'Llamadas que agenda Workshop por semana. Escribilas directo o dejá que salgan de la inversión.',
+    ag_ws: { label: 'Agendas por semana', unidad: 'vol', tip: 'Llamadas que agenda Workshop por semana: leads × conversión. También podés escribirlas directo.',
         base: (P, sim) => sim.dia.base.agWs * 5, fluye: (d) => d.agWs * 5 },
-    ag_otras: { label: 'Otras fuentes', unidad: 'vol', sufijo: '/día', tip: 'Agendas que no son de Setting ni de Workshop: VSL, referidos, orgánico.',
+    ag_otras: { label: 'Otras fuentes por día', unidad: 'vol', tip: 'Agendas que no son de Setting ni de Workshop: VSL, referidos, orgánico.',
         base: (P, sim) => sim.dia.base.agOtras },
     show_up: { label: 'Show up', unidad: 'pct', tip: 'Se presentaron, sobre las llamadas que ya pasaron.',
         base: (P) => P.showUp * 100 },
@@ -37,8 +37,35 @@ export const PALANCAS = {
         base: (P) => P.senaRate * 100 },
     conv_senas: { label: 'Señas convertidas', unidad: 'pct', tip: 'De las señas ya resueltas, cuántas terminan en venta.',
         base: (P) => P.convSenas * 100 },
-    cuotas: { label: 'Cuotas cobradas', unidad: 'money', sufijo: '/mes', mes: true, tip: 'Lo que se cobra de cuotas en un mes. La base es el promedio de los últimos tres.',
+    cuotas: { label: 'Cuotas cobradas', unidad: 'money', sufijo: '/mes', mes: true, refe: 'Prom. 3 meses', tip: 'Lo que se cobra de cuotas en un mes. La base es el promedio de los últimos tres.',
         base: (P, sim) => sim.cuotas.total },
+};
+
+/**
+ * Los «¿Y si…?» de la Proyección (ADR-W550), sobre lo que falta del mes. `base(proy)` es el número de
+ * hoy (de la ventana elegida). `fuente`: solo con agendas por fuente; `sinFuente`: solo sin ellas.
+ */
+export const AJUSTES = {
+    mensajes_set: { label: 'Mensajes por día', unidad: 'vol', fuente: true,
+        tip: 'Mensajes que entran a Setting por día hábil.', base: (proy) => proy.perfil.ritmo.leads_set },
+    conv_set: { label: 'Conversión a agenda', unidad: 'pct', fuente: true,
+        tip: 'De los mensajes entrantes, qué % agenda una llamada.', base: (proy) => proy.perfil.convSet * 100 },
+    leads_ws: { label: 'Leads por semana', unidad: 'vol', fuente: true,
+        tip: 'Personas que entran a los grupos del taller por semana.', base: (proy) => proy.perfil.ritmo.leads_ws * 5 },
+    conv_ws: { label: 'Conversión a agenda', unidad: 'pct', fuente: true,
+        tip: 'De los leads del taller, qué % agenda una llamada.', base: (proy) => proy.perfil.convWs * 100 },
+    agendas: { label: 'Agendas que faltan', unidad: 'vol', sinFuente: true,
+        tip: 'Llamadas de Closing de hoy a fin de mes. La base ya cuenta las que están en el calendario.',
+        base: (proy) => proy.resto.agendas },
+    show_up: { label: 'Show up', unidad: 'pct', tip: 'Se presentaron, sobre las llamadas que ya pasaron.',
+        base: (proy) => proy.perfil.showUp * 100 },
+    close_rate: { label: 'Close rate', unidad: 'pct', tip: 'Ventas sobre las personas que se presentaron.',
+        base: (proy) => proy.perfil.closeRate * 100 },
+    ticket: { label: 'Ticket promedio', unidad: 'money', tip: 'Lo cobrado por cada venta nueva, sin señas.',
+        base: (proy) => proy.perfil.ticket },
+    cuotas: { label: 'Cuotas por cobrar', unidad: 'money', refe: 'Prom. 3 meses',
+        tip: 'Cuotas que faltan cobrar este mes. La base es el promedio de los últimos tres meses en estos mismos días.',
+        base: (proy) => proy.resto.cuotas },
 };
 
 /** Fijar las agendas de una fuente reemplaza su % que agenda, y al revés. */
@@ -68,5 +95,8 @@ export const rangoDe = (def, base) => {
     if (def.unidad === 'pct') return [0, Math.max(100, Math.ceil(base))];
     return [0, Math.max(base * 2, def.unidad === 'num' ? 4 : 1)];
 };
+
+/** Cómo se llama el valor de partida de cada base: el promedio de qué período. */
+export const REFE = { mes: 'Este mes', 30: 'Prom. 30 días', 90: 'Prom. 90 días', tendencia: 'Prom. 30 días' };
 
 export const cuantasTocadas = (palancas, claves) => (claves || Object.keys(palancas)).filter(k => tocada(palancas[k])).length;

@@ -11,7 +11,8 @@
  * Lo que ya pasó hasta ayer es real. Lo que falta sale de un PERFIL (el ritmo por día hábil y las tasas
  * de una ventana: el mes, 30 o 90 días) o, en «Tendencia», del pronóstico entrenado del backend. Las
  * cuotas que faltan son el promedio de lo que se cobró en el resto del mes en los últimos tres meses.
- * Los ajustes («¿Y si…?») multiplican lo que falta: más agendas, mejor show up, close rate o ticket.
+ * Los ajustes («¿Y si…?») multiplican lo que falta: más mensajes o leads, mejor % que agenda en cada
+ * fuente, show up, close rate o ticket (ADR-W550).
  *
  * ## Simulación (los meses que vienen)
  *
@@ -141,15 +142,40 @@ const restoBase = (datos, modo, perfil, dias, cuotas) => {
     };
 };
 
-/** Los ajustes de «¿Y si…?» sobre lo que falta: cada uno multiplica desde su paso hacia abajo. */
+/**
+ * Las agendas por día hábil de cada fuente con los «¿Y si…?» de la Proyección: Setting = mensajes ×
+ * % que agenda; Workshop = leads × % que agenda (los leads se marcan por semana). Sin tocar nada dan
+ * las de la base. `hay`: la ventana tiene agendas por fuente (Marketing cargado).
+ */
+export const fuentesProy = (perfil, ajustes = {}) => {
+    const rt = perfil.ritmo;
+    const mensajesSet = ap(ajustes.mensajes_set, rt.leads_set);
+    const convSet = tasa(ajustes.conv_set, perfil.convSet || 0);
+    const leadsWs = tocada(ajustes.leads_ws) ? Math.max(0, Number(ajustes.leads_ws)) / 5 : rt.leads_ws;
+    const convWs = tasa(ajustes.conv_ws, perfil.convWs || 0);
+    const agSet = rt.leads_set > 0 ? mensajesSet * convSet : rt.ag_set;
+    const agWs = rt.leads_ws > 0 ? leadsWs * convWs : rt.ag_ws;
+    const altaBase = rt.ag_set + rt.ag_ws + rt.ag_otras;
+    return {
+        mensajesSet, convSet, agSet, leadsWs, convWs, agWs, agOtras: rt.ag_otras,
+        alta: agSet + agWs + rt.ag_otras, altaBase, hay: altaBase > 0,
+    };
+};
+
+/**
+ * Los ajustes de «¿Y si…?» sobre lo que falta: cada uno multiplica desde su paso hacia abajo. Las
+ * agendas cambian en la misma proporción que las agendas por fuente (mensajes y % que agenda); sin
+ * Marketing, con la palanca de agendas que faltan.
+ */
 const conAjustes = (resto, perfil, ajustes) => {
-    const ra = razon(ap(ajustes.agendas, resto.agendas), resto.agendas);
+    const fuentes = fuentesProy(perfil, ajustes);
+    const ra = fuentes.hay ? razon(fuentes.alta, fuentes.altaBase) : razon(ap(ajustes.agendas, resto.agendas), resto.agendas);
     const rs = razon(tasa(ajustes.show_up, perfil.showUp), perfil.showUp);
     const rc = razon(tasa(ajustes.close_rate, perfil.closeRate), perfil.closeRate);
     const rt = razon(ap(ajustes.ticket, perfil.ticket), perfil.ticket);
     const asist = resto.asist * ra * rs;
     return {
-        ...resto, agendas: resto.agendas * ra, asist, pres: resto.pres * ra * rs,
+        ...resto, fuentes, agendas: resto.agendas * ra, asist, pres: resto.pres * ra * rs,
         ventas: resto.ventas * ra * rs * rc, senasN: resto.senasN * ra * rs,
         nuevas: resto.nuevas * ra * rs * rc * rt, senas: resto.senas * ra * rs,
         cuotas: ap(ajustes.cuotas, resto.cuotas),
@@ -283,7 +309,9 @@ export const simular = (datos, P, meses, palancas) => {
         const cuotaBase = m.actual ? cuotas.resto : cuotas.total;
         // La palanca de cuotas es el monto de un mes entero: al mes en curso le toca su parte.
         const cuota = tocada(pal.cuotas) ? Number(pal.cuotas) * razon(cuotaBase, cuotas.total) : cuotaBase;
-        return cerrarMes({ ...suma, cuotas: (ya.cuotas || 0) + cuota }, P);
+        // `dia`, `diasSim` y `cuotaSim`: la parte simulada del mes, para los objetivos por día y semana.
+        return { ...cerrarMes({ ...suma, cuotas: (ya.cuotas || 0) + cuota }, P),
+            dia, diasSim: m.actual ? m.restantes : m.habiles, cuotaSim: cuota };
     };
     return { meses: meses.map(m => ({ ...m, base: mes(m, {}), esc: mes(m, palancas) })),
         dia: { base: dBase, esc: dEsc }, cuotas };

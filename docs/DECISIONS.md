@@ -4623,3 +4623,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Se sacan la capacidad de los closers, su aviso y las palancas de calificados.
 - **Qué se pierde:** el tope por closers. Sin datos de Marketing la inversión no mueve las agendas (no hay costo por lead de base); se marcan directo.
 - **Consecuencias:** sin migración; solo frontend.
+
+## ADR-W550 · Planificador: objetivos por equipo, «¿Y si…?» por fuente y escenario guardado
+
+- **Fecha:** 2026-12-11 · **Estado:** implementada · **Subsistema:** Planificador (`frontend/src/pages/comercial/components/planificador/`: `objetivosModelo.js`, `Objetivos.jsx`, `ProyeccionAjustes.jsx`, `Guardar.jsx`, `planificadorObjetivos.css` nuevos; `modelo.js` `fuentesProy`/`conAjustes`); tabla `planificador_guardado` (`app/models/planificador.py`, migración `a7c9e1b3d5f8`) y `GET/PUT /comercial/planificador/guardado`. Sigue a ADR-W547 y ADR-W549.
+- **Contexto:** Mario pidió bajar la Proyección y la Simulación a tierra: cuántos mensajes, agendas (Setting por día, Workshop por semana), llamadas, ventas por día y por semana y qué ticket hacen falta; un «¿Y si…?» que arranque por la mezcla de agendas por fuente y la conversión de mensajes y leads; que cada número muestre su promedio y de qué período; y que lo marcado quede guardado.
+- **Decisión:**
+  - **Objetivos** en las dos pestañas: Setting, Workshop, Closing y Cobranza, por día hábil y por semana (5 días hábiles). En la Proyección, para lo que queda del mes; en la Simulación, para el mes que se mira. Con una meta de cash, los volúmenes se escalan para llegar con las mismas tasas y costos (cuotas, otros cobros y lo ya cobrado quedan fijos).
+  - **«¿Y si…?» de la Proyección** por fuente: mensajes por día y conversión a agenda (Setting), leads por semana y conversión (Workshop), con la mezcla de agendas por fuente de la ventana; después show up, close rate, ticket y cuotas. Las agendas que faltan cambian en la misma proporción que las agendas por fuente. Sin Marketing queda la palanca de agendas que faltan.
+  - Cada celda dice su promedio y el período («Prom. 30 días», «Prom. 3 meses» en cuotas) y tiene −/+ para moverla un paso. «Conversión a agenda» y «Agendas por día/semana» se llaman distinto. ROAS en la Inversión de la Simulación y en el cierre de la Proyección.
+  - En la Simulación, la cadena muestra el día hábil del mes que se mira (la inversión del mes se reparte entre sus días hábiles), igual que los objetivos.
+  - **Guardar:** uno por pestaña, compartido por la dirección. Guarda la base, las palancas y la meta; al entrar se abre lo último guardado y dice quién y cuándo. Lo último pisa lo anterior.
+- **Qué se pierde:** el guardado no tiene historial. Lo guardado en la Proyección se reaplica en meses siguientes tal cual (las cuotas por cobrar incluidas).
+- **Consecuencias:** migración nueva (`planificador_guardado`), corre en el pre-deploy.

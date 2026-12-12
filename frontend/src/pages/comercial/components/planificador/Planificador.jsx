@@ -6,6 +6,7 @@ import usePlanificador from './usePlanificador';
 import '../tableroCloser.css';
 import './planificador.css';
 import './planificadorSim.css';
+import './planificadorObjetivos.css';
 
 const Vacio = ({ titulo, texto }) => (
     <section className="panel">

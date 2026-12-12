@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, Plus, X } from 'lucide-react';
 import { fmt, useMontado } from '../Shared';
 import Tip from '../Tip';
 import { tocada } from './modelo';
@@ -123,7 +123,7 @@ const usePalanca = ({ def, base, valor, fluye, onCambiar }) => {
     const redondo = (v) => Number((Math.round(v / paso) * paso).toFixed(2));
     const enRiel = Math.max(min, Math.min(max, actual));
     return {
-        movida, paso, min, max, enRiel, quieta,
+        movida, paso, min, max, enRiel, quieta, actual, redondo,
         texto: movida ? valor : (Number.isFinite(quieta) ? redondo(quieta) : ''),
         cambio: base > 0 && Math.abs(actual - base) > paso / 2 ? ((actual - base) / base) * 100 : null,
         riel: { '--p': (enRiel - min) / (max - min || 1), '--l': Math.max(0, Math.min(1, (base - min) / (max - min || 1))) },
@@ -159,35 +159,26 @@ const Soltar = ({ def, onCambiar }) => (
     </button>
 );
 
-/**
- * Una palanca en fila (los «¿Y si…?» de la Proyección): rótulo, valor y, abajo, el deslizador con la
- * marca de la base. Sin valor está mantenida en la base.
- */
-export const Palanca = (props) => {
-    const { id, def, base, onCambiar } = props;
-    const k = usePalanca(props);
-    return (
-        <div className="pl-pal" data-movida={k.movida ? '1' : '0'}>
-            <div className="pl-pal-cab">
-                <span className="pl-pal-l">{def.label}</span>
-                <Tip texto={def.tip} titulo={def.label} />
-                {k.cambio !== null && <Tend pct={k.cambio} mejor={k.mejor} titulo={`Base: ${textoDe(def, base)}`} />}
-                <span className="pl-pal-caja">
-                    {k.movida && <Soltar def={def} onCambiar={onCambiar} />}
-                    <Campo k={k} def={def} id={id} />
-                </span>
-            </div>
-            <Riel k={k} def={def} id={id} />
-        </div>
-    );
-};
+/** Subir o bajar un paso: para probar «un poquito más, un poquito menos» sin arrastrar. */
+const Pasos = ({ k, def }) => (
+    <span className="pl-pasos">
+        <button type="button" onClick={() => k.poner(String(Math.max(k.min, k.redondo(k.actual - k.paso))))} aria-label={`Bajar ${def.label}`}>
+            <Minus size={13} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => k.poner(String(k.redondo(k.actual + k.paso)))} aria-label={`Subir ${def.label}`}>
+            <Plus size={13} aria-hidden="true" />
+        </button>
+    </span>
+);
 
 /**
- * Una palanca en celda (la Simulación): rótulo arriba, el número grande y editable, el cambio contra
- * la base al lado y el deslizador abajo. `color`: el de su fuente.
+ * Una palanca en celda: rótulo arriba, el número grande y editable con −/+, el cambio contra la base y
+ * el deslizador abajo. `ref`: cómo se llama la base («hoy» en la Proyección, «base» en la Simulación),
+ * que queda escrita siempre. `color`: el de su fuente.
  */
 export const Celda = (props) => {
     const { id, def, base, onCambiar, color } = props;
+    const refe = def.refe || props.refe;
     const k = usePalanca(props);
     return (
         <div className="pl-celda" data-movida={k.movida ? '1' : '0'} style={color ? { '--c': color } : undefined}>
@@ -198,9 +189,13 @@ export const Celda = (props) => {
             </div>
             <div className="pl-celda-fila">
                 <Campo k={k} def={def} id={id} clase="pl-celda-campo" />
-                {k.cambio !== null && <Tend pct={k.cambio} mejor={k.mejor} titulo={`Base: ${textoDe(def, base)}`} />}
+                <Pasos k={k} def={def} />
             </div>
             <Riel k={k} def={def} id={id} />
+            <div className="pl-celda-pie num">
+                {refe && <span>{refe} {textoDe(def, base)}</span>}
+                {k.cambio !== null && <Tend pct={k.cambio} mejor={k.mejor} titulo={`${refe || 'Base'}: ${textoDe(def, base)}`} />}
+            </div>
         </div>
     );
 };

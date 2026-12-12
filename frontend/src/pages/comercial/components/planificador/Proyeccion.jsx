@@ -1,28 +1,17 @@
-import { BadgeCheck, Banknote, Hourglass, Repeat, RotateCcw } from 'lucide-react';
+import { BadgeCheck, Banknote, Hourglass, Repeat } from 'lucide-react';
 import Cifra from '../Cifra';
 import { Humo, Segmented, useMontado } from '../Shared';
 import Tip from '../Tip';
-import { Dato, PARTES, Palanca, Tend, Tramo, cambio, dinero, entero } from './piezas';
+import Objetivos from './Objetivos';
+import { objetivosProy } from './objetivosModelo';
+import { Dato, PARTES, Tend, Tramo, cambio, dinero, entero, veces } from './piezas';
+import ProyeccionAjustes from './ProyeccionAjustes';
 import { Cuotas, EmbudoMes, Senas, UltimaSemana } from './ProyeccionPaneles';
 import { MESES } from './series';
 
 const MODOS = [
     { key: 'mes', label: 'Este mes' }, { key: '30', label: '30 días' },
     { key: '90', label: '90 días' }, { key: 'tendencia', label: 'Tendencia' },
-];
-
-/** Los cinco «¿Y si…?»: lo único que se puede mover sobre lo que falta del mes. */
-const AJUSTES = [
-    { clave: 'agendas', label: 'Agendas que faltan', unidad: 'vol', base: (p) => p.resto.agendas,
-        tip: 'Llamadas de Closing de hoy a fin de mes. La base ya cuenta las que están en el calendario.' },
-    { clave: 'show_up', label: 'Show up', unidad: 'pct', base: (p) => p.perfil.showUp * 100,
-        tip: 'Se presentaron, sobre las llamadas que ya pasaron.' },
-    { clave: 'close_rate', label: 'Close rate', unidad: 'pct', base: (p) => p.perfil.closeRate * 100,
-        tip: 'Ventas sobre las personas que se presentaron.' },
-    { clave: 'ticket', label: 'Ticket promedio', unidad: 'money', base: (p) => p.perfil.ticket,
-        tip: 'Lo cobrado por cada venta nueva, sin señas.' },
-    { clave: 'cuotas', label: 'Cuotas por cobrar', unidad: 'money', base: (p) => p.resto.cuotas,
-        tip: 'Cuotas que faltan cobrar este mes. La base es el promedio de los últimos tres meses en estos mismos días.' },
 ];
 
 /**
@@ -92,36 +81,10 @@ const Cierre = ({ p }) => {
                 <Dato label="Días hábiles que faltan" valor={`${dias.habRestantes} de ${dias.habTotal}`} tip="Días de lunes a viernes que quedan del mes, con hoy." />
                 {datos.en_calendario && <Dato label="Llamadas en calendario" valor={entero(datos.en_calendario.agendas)} tip="Llamadas de Closing ya agendadas de hoy a fin de mes." />}
                 <Dato label="Ventas" valor={entero(proy.esc.ventas)} />
+                {proy.esc.gasto > 0 && <Dato label="ROAS" valor={veces(proy.esc.nuevas / proy.esc.gasto)} tip="New cash del mes por cada dólar invertido en anuncios." />}
             </div>
             {proy.respaldo && <p className="t-cap mut">El mes recién empieza: se usa el ritmo de los últimos 14 días.</p>}
         </div>
-    );
-};
-
-const Ajustes = ({ p }) => {
-    const { proy } = p;
-    const suma = proy.esc.cash - proy.base.cash;
-    return (
-        <aside className="pl-ysi" aria-label="¿Y si…?">
-            <div className="pl-ysi-cab">
-                <h3 className="t-h3">¿Y si…?</h3>
-                <Tip titulo="¿Y si…?" texto="Mové una cifra y mirá cómo cambia el cierre. Solo toca lo que falta del mes: lo ya cobrado no cambia." />
-                <button type="button" className="btn btn--linea btn--sm pl-ysi-limpiar" onClick={p.limpiarAjustes} disabled={!proy.movido}>
-                    <RotateCcw size={13} aria-hidden="true" />Limpiar
-                </button>
-            </div>
-            <div className="pl-ysi-lista">
-                {AJUSTES.map(a => (
-                    <Palanca key={a.clave} id={`ysi-${a.clave}`} def={a} base={a.base(proy)} valor={p.ajustes[a.clave]}
-                        onCambiar={(v) => p.ajustar(a.clave, v)} />
-                ))}
-            </div>
-            <p className="pl-ysi-pie t-sm" aria-live="polite">
-                {proy.movido
-                    ? <><span className="mut">Con estos cambios</span><b className="num" style={{ color: `var(--${suma >= 0 ? 'success' : 'error'})` }}>{suma >= 0 ? '+' : '-'}{dinero(Math.abs(suma))}</b></>
-                    : <span className="mut">Todo igual que hasta ahora.</span>}
-            </p>
-        </aside>
     );
 };
 
@@ -170,8 +133,12 @@ const Proyeccion = ({ p }) => {
             <section className="panel caja pl-hero">
                 <Humo colores={['var(--brand-secondary)', 'var(--brand-primary)', 'var(--cat-6)']} tarjeta />
                 <Cierre p={p} />
-                <Ajustes p={p} />
             </section>
+            <ProyeccionAjustes p={p} />
+            <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes, p.metaProy)} meta={p.metaProy} setMeta={p.setMetaProy}
+                placeholder={String(Math.round(p.proy.esc.cash / 1000) * 1000)}
+                sub={`${p.dias.habRestantes} días hábiles para ${dinero(Number(p.metaProy) || p.proy.esc.cash)}`}
+                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes para cerrar como la proyección, con los «¿Y si…?» puestos. Con una meta, para llegar a esa meta con las mismas tasas." />
             <Tiles proy={p.proy} mesPasado={mesPasado} />
             <EmbudoMes proy={p.proy} datos={p.datos} dias={p.dias} modo={p.modo} mesPasado={mesPasado} />
             <div className="grid-2">

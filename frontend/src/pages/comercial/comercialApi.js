@@ -60,6 +60,13 @@ export const getVariabilidad = (filtros) =>
 export const getPlanificador = () =>
     api.get('/comercial/planificador').then(r => r.data);
 
+/** El escenario guardado de cada pestaña del Planificador, compartido por la dirección (ADR-W550). */
+export const getPlanificadorGuardado = () =>
+    api.get('/comercial/planificador/guardado').then(r => r.data);
+
+export const guardarPlanificador = (clave, valor) =>
+    api.put(`/comercial/planificador/guardado/${clave}`, valor).then(r => r.data);
+
 /**
  * Las filas de una tabla de Revisar. `operar` (10/10/2026) la pide para operar los registros: en
  * Ventas, el backend suma las no completadas, el estado y la agenda de cada venta. Solo le hace caso

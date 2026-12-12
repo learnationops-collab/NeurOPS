@@ -1179,3 +1179,9 @@
 - Se marca la inversión del mes y el reparto entre Setting y Workshop; de ahí el costo por lead de cada uno y las agendas (por día en Setting, por semana en Workshop) o su %.
 - Las llamadas por día salen de sumar las fuentes; después show up, presentación, cierre, ticket, señas y cuotas.
 - Ya no hay capacidad de closers. Diseño nuevo, en pasos.
+
+### 11/12/2026 · Planificador: objetivos por equipo y escenario guardado (ADR-W550)
+- Objetivos por día y por semana para Setting, Workshop, Closing y Cobranza en Proyección y Simulación; con una meta de cash, lo que hace falta para llegar.
+- El «¿Y si…?» de Proyección arranca por las fuentes: de dónde vienen las agendas, mensajes y leads con su conversión a agenda; después show up, close rate, ticket y cuotas.
+- Cada número muestra su promedio y de qué período, con −/+ para probar un poco más o un poco menos. ROAS a la vista.
+- Botón Guardar en cada pestaña: lo marcado queda para toda la dirección.
