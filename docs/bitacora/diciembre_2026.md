@@ -1140,3 +1140,6 @@
 - Reportes pendientes: de qué día, cuánto de cada cosa y una fila por persona con lo suyo en color; la tuya marcada con «Ponerme al día». Etiqueta por correo, también a quien no tiene Discord.
 - Cancelada en Google Calendar: tarjeta propia con el lead, la hora tachada, closer y setter, y «Escribir el motivo» al mazo (antes el texto se cortaba y se perdía el link). Etiqueta al closer en Ágora.
 - El resumen de la semana de Learnito se lee por secciones; cualquier otro aviso usa el mismo marco que la venta y la agenda.
+
+### 11/12/2026 · La invitación de la campaña es el Opening (ADR-W541)
+- Se sacó el Opening del viernes del plan estándar y del 19/12: con la lista entera pasaba el tope de 250. El Opening es la invitación de lunes a jueves, una por persona.

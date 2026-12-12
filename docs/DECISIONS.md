@@ -4543,3 +4543,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cada uno manda también sus datos (`para_academia`): `llamadas` (una fila por llamada con la hora en UTC, tipo, lead, Instagram, closer, setter y su correo, Meet; etiqueta a los setters por correo), `pendientes` (el día, cada persona con su correo y lo que debe en claves `reporte`, `llamada`, `seguimiento`, `cancelada`, la dirección en copia y el link a Work; etiqueta a todos por correo) y `cancelada` (lead, Instagram, tipo, hora, closer, setter y el link al mazo; etiqueta al closer). Las llamadas van a Ágora una sola vez aunque a Discord salgan partidas (`envio.enviar(al_chat=False)` en las siguientes). Si el armado falla, Ágora recibe el texto de antes.
 - **Qué se pierde:** nada en Discord; el texto sigue igual.
 - **Consecuencias:** sin migración.
+
+## ADR-W541 · La invitación de la campaña es el Opening: no hay otro envío el viernes
+
+- **Estado:** implementada. Corrige ADR-W539.
+- **Contexto:** ADR-W539 dejó en el plan estándar un Opening (`whorkshop_1d`) el viernes a las 19:00 a todos los del taller. Con la lista entera (unos 770 por taller) eso pasa el tope de 250 por día: la mayoría no lo recibe. El Opening se manda a lo largo de la semana justamente para cuidar los envíos diarios.
+- **Decisión:** la invitación que sale de lunes a jueves es el Opening. Cada persona recibe uno solo por semana. Se sacó el paso del viernes del estándar y del plan del 19/12; quedan los 13 mensajes de Mario a quien toca «Darme acceso».
+- **Qué se pierde:** el segundo toque del viernes a quien no abrió la invitación.
+- **Consecuencias:** los recordatorios esperan el toque de «Darme acceso». La plantilla de la campaña tiene que traer ese botón; `invitacion_clase_antiguos` hoy solo tiene «Darme de baja» (ver la revisión de plantillas).
