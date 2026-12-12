@@ -4559,3 +4559,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** los días de campaña son de lunes a sábado de la semana del taller. El día del taller cuenta si la hora de la campaña (9:00) es antes del inicio, y esas filas vencen al empezar el taller. Todo lo de la semana es para el mismo taller.
 - **Qué se pierde:** nada.
 - **Consecuencias:** para el 19/12, unos 772 en 6 días: alrededor de 129 por día en vez de 193.
+
+## ADR-W543 · El Opening de la campaña: plantilla con «Darme acceso» y tres variantes que rotan
+
+- **Estado:** implementada (las plantillas, en revisión de Meta). Completa ADR-W541.
+- **Contexto:** la invitación de la campaña (`invitacion_clase_antiguos`) solo tenía «Darme de baja», y los recordatorios de Mario salen a quien toca «Darme acceso». Además era siempre el mismo texto: con la lista girando cada semana, la misma persona recibía la misma historia varias veces, y eso suma frenos de Meta por exceso de marketing.
+- **Decisión:** tres plantillas nuevas, `opening_taller_kiandra`, `opening_taller_ariel` y `opening_taller_angela`, con el caso de cada una (los textos de Mario del 12/12), nombre, fecha, hora y grupo como variables y los botones «Darme acceso» y «Darme de baja», con las mismas respuestas que `whorkshop_1d`. La campaña guarda `variantes` y cada taller usa una, rotando por semana (`campana.plantilla_de`). Elegir una plantilla a mano deja de rotar. El saludo pasa a «te anotaste a una de nuestras clases», que vale para toda la lista.
+- **Qué se pierde:** nada; `invitacion_clase_antiguos` sigue aprobada.
+- **Consecuencias:** cuando Meta las apruebe, la campaña pasa a usarlas con los parámetros nombre, fecha, hora y grupo.

@@ -58,15 +58,18 @@ function Lista({ campana, onClose }) {
 }
 
 function Telefono({ c, t, plantillas, onPlantilla }) {
-    const p = (plantillas || []).find((x) => x.name === c.plantilla);
+    const nombre = t?.plantilla || c.plantilla;
+    const p = (plantillas || []).find((x) => x.name === nombre);
     const valores = c.parametros.map((k) => (k === 'nombre' ? 'Laura' : t?.variables?.[k] || `{${k}}`));
     const { cuerpo, botones } = p ? partesDe(p) : { cuerpo: '', botones: [] };
     const partes = cuerpo.split(/(\{\{\d+\}\})/);
     return (
         <aside className="bwc-tel" aria-label="Lo que ve la persona">
             <span className="bwz-lbl">Lo que ve la persona</span>
-            <Select size="sm" label="Plantilla" value={c.plantilla} onChange={onPlantilla}
-                options={(plantillas || []).map((x) => ({ value: x.name, label: x.name }))} />
+            {c.variantes.length > 1
+                ? <small className="bwc-tenue">Esta semana: <b>{nombre}</b> · rota entre {c.variantes.length} variantes, una por taller</small>
+                : <Select size="sm" label="Plantilla" value={c.plantilla} onChange={onPlantilla}
+                    options={(plantillas || []).map((x) => ({ value: x.name, label: x.name }))} />}
             <div className="bwc-pant">
                 {p ? <div className="bwc-burb">{partes.map((x, i) => {
                     const m = x.match(/^\{\{(\d+)\}\}$/);

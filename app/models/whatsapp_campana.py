@@ -18,6 +18,8 @@ class WaCampana(db.Model):
     talleres_auto = db.Column(db.Boolean, nullable=False, default=True, server_default=db.true())
     etiqueta = db.Column(db.String(60), nullable=False, default='Lista antiguos')  # la lista que se recorre
     plantilla = db.Column(db.String(120), nullable=False, default='invitacion_clase_antiguos')
+    # Con variantes (ADR-W543), cada taller usa una, rotando por semana; `plantilla` queda para cuando no hay.
+    variantes = db.Column(db.JSON, nullable=True)
     idioma = db.Column(db.String(10), nullable=False, default='es')
     parametros = db.Column(db.JSON, nullable=True)  # qué va en {{1}}, {{2}}…: claves de `taller.VARIABLES`
     por_dia = db.Column(db.Integer, nullable=False, default=215)

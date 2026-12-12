@@ -68,6 +68,9 @@ def guardar(c, datos):
         c.por_dia = por_dia
     if (datos.get('plantilla') or '').strip():
         c.plantilla, c.idioma = datos['plantilla'].strip()[:120], (datos.get('idioma') or 'es').strip()
+        c.variantes = None  # elegir una a mano deja de rotar
+    if isinstance(datos.get('variantes'), list):
+        c.variantes = [str(v).strip()[:120] for v in datos['variantes'] if str(v).strip()] or None
     if isinstance(datos.get('parametros'), list):
         if any(p not in taller.VARIABLES for p in datos['parametros']):
             raise CampanaInvalida('Cada variable va con nombre, fecha, hora, meet o grupo')
@@ -186,6 +189,12 @@ def candidatos(c, evento, ahora):
 
 # --- La tanda del día -------------------------------------------------------------------------------
 
+def plantilla_de(c, evento):
+    """La plantilla de ese taller: con variantes, una por semana, rotando (ADR-W543)."""
+    variantes = c.variantes or []
+    return variantes[(evento.date.toordinal() // 7) % len(variantes)] if variantes else c.plantilla
+
+
 def _parametros(c, evento):
     v = taller.valores(evento)
     return ['{nombre}' if p == 'nombre' else (v.get(p) or '-') for p in (c.parametros or [])]
@@ -237,7 +246,7 @@ def lanzar(c, evento, ahora, hoy):
     cierre = min(cierre, evento.inicio_at)  # el día del taller, hasta que empieza
     etiqueta = taller.plan_de(evento).etiqueta
     for x in elegidos:
-        db.session.add(WaEnvio(lote=tanda.lote, plantilla=c.plantilla, idioma=c.idioma or 'es',
+        db.session.add(WaEnvio(lote=tanda.lote, plantilla=plantilla_de(c, evento), idioma=c.idioma or 'es',
                                con_nombre='{nombre}' in parametros, telefono=telefono_de(x.igsid),
                                nombre=audiencia.nombre_de(x), contacto_id=x.id, creado_en=ahora,
                                parametros=parametros, vence_en=cierre))
@@ -259,7 +268,7 @@ def sumar_a_la_lista(c, filas, usuario_id, ahora):
 
 def config_json(c):
     return {'activa': c.activa, 'talleres_auto': c.talleres_auto, 'etiqueta': c.etiqueta, 'plantilla': c.plantilla,
-            'idioma': c.idioma, 'parametros': c.parametros or [], 'por_dia': c.por_dia, 'hora': c.hora,
+            'idioma': c.idioma, 'variantes': c.variantes or [], 'parametros': c.parametros or [], 'por_dia': c.por_dia, 'hora': c.hora,
             'dias': c.dias or DIAS}
 
 
@@ -313,6 +322,7 @@ def resumen(ahora=None):
     salida['taller'] = {
         'id': evento.id, 'nombre': evento.name, 'fecha': evento.date.isoformat(),
         'inicio_at': taller._iso(evento.inicio_at), 'etiqueta': plan.etiqueta, 'variables': taller.valores(evento),
+        'plantilla': plantilla_de(c, evento),
         'falta': falta_para_salir(c, evento),
         'en_lista': len(audiencia.miembros(c.etiqueta)), 'faltan': len(quedan),
         'invitados': sum(n for e, n in conteo.items() if e != WaEnvio.FALLO), 'conteo': conteo,

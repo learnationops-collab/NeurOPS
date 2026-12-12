@@ -1146,3 +1146,7 @@
 
 ### 11/12/2026 · La campaña del taller sale de lunes a sábado (ADR-W542)
 - La invitación (el Opening) se reparte de lunes a sábado; el sábado sale a las 9:00 si el taller es después.
+
+### 11/12/2026 · Opening de la campaña con «Darme acceso» y tres variantes (ADR-W543)
+- Plantillas nuevas en revisión de Meta: Kiandra, Ariel y Ángela, con «Darme acceso» (entra a los recordatorios) y «Darme de baja».
+- La campaña rota entre ellas: una por taller, así quien sigue en la lista no recibe el mismo caso dos semanas seguidas.
