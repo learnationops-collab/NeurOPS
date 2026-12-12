@@ -159,6 +159,10 @@ def _whatsapp(momento, turno=nullcontext):
             broadcast = envios.enviar_tanda(momento)
         with turno('wa_respuestas'):
             respondidas = respuestas.mandar_pendientes(momento)
+        with turno('wa_seguimiento_taller'):  # quien contestó la invitación sin pedir acceso (ADR-W557)
+            from app.services.workshop_agenda_service import variables_del_proximo
+            from app.whatsapp import seguimiento_campana
+            respondidas += seguimiento_campana.mandar(momento, variables_del_proximo(momento).get('workshop_fecha'))
         with turno('wa_lineas'):  # los leads con agenda de triage pasan a triage (ADR-W334, ADR-W402)
             from app.whatsapp import linea_asignar
             pasadas = linea_asignar.asignar(momento)

@@ -4713,3 +4713,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El show up: de la asistencia que guarda Meet (`conferenceRecords` y `participants`, API de Meet v2) con la autorización aparte `meet_asistencia` (`meetings.space.readonly`), que conecta la cuenta dueña de la reunión. Cuenta personas distintas menos el anfitrión, y solo si el taller no tiene show up cargado.
 - **Qué se pierde:** el show up cuenta a todos los que entraron, aunque haya sido un minuto, y al equipo que no es el anfitrión (Work no conoce los nombres del equipo en Meet). Meet borra la asistencia a los 30 días: lo anterior no se recupera. Un taller dado en otra reunión (el 26/11) queda sin grabación automática.
 - **Consecuencias:** hasta que Mario abra el link de `meet_asistencia`, el show up sigue a mano. La publicación del replay sigue con Loom: la landing solo reproduce Loom. Pasar a los que no agendaron a «Lista antiguos» espera a la extensión (ADR-W553): sin ella no hay teléfonos de los miembros del grupo.
+
+## ADR-W557: seguimiento automático a quien contesta la invitación al taller sin pedir acceso
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 3), `app/whatsapp/seguimiento_campana.py`, `respuestas.py`, avisos · **Estado:** implementado.
+- **Contexto:** en Instagram no había nada que corregir: los seguimientos de Conversión son del setter, `{workshop_fecha}` y `{workshop_grupo}` salen del próximo taller y `{workshop_link}` es la landing, que ya manda al grupo de la semana. En WhatsApp, quien contesta la invitación escribiendo (en 14 días, 24 personas que no tocaron «Darme acceso») depende de que un setter lo vea, y a varios se les contestó a las 13 a 23 h o nunca. Además, 14 personas tocaron «Darme de baja» en `invitacion_clase_grupos_viejos` (y `_b`), que no tienen regla: quedaron dadas de baja por el texto, pero sin la confirmación.
+- **Decisión:**
+  - Si alguien recibió una plantilla con regla para «Darme acceso» en la última semana, después escribió algo que no es un botón, una baja ni la respuesta automática de un WhatsApp Business, y en 3 h nadie le contestó, le sale una vez por taller un mensaje común con el link para agendar la clase (el mismo botón de «Darme acceso»). Dentro de la ventana de 24 h, sin plantilla.
+  - Al mismo tiempo, su setter (o los setters, si no tiene) recibe un aviso en la campanita, «X contestó la invitación al taller», que abre la conversación.
+  - No sale si un setter ya le escribió, si tocó «Darme acceso» (etiqueta `confirmado`), si está en un flujo abierto o si es de otra línea.
+  - Un «Darme de baja» de una plantilla sin regla contesta con la última baja configurada (y pone sus etiquetas).
+- **Qué se pierde:** a quien escribió una pregunta le llega primero el link y después la respuesta del setter. El texto del mensaje vive en el código (`TEXTO`), no en la pestaña Plantillas.
+- **Consecuencias:** el setter tiene 3 h para contestar antes que el automático. Las plantillas de antiguos sin «Darme acceso» (`invitacion_clase_antiguos`, grupos viejos) no entran.

@@ -36,6 +36,8 @@ TIPOS = {
     'chat_mencion': {'rotulo': 'Te etiquetaron en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
     'chat_directa': {'rotulo': 'Te escribieron directo en el chat del equipo', 'canales': ['centro'], 'obligatorio': False},
     'pedido_actualizacion': {'rotulo': 'Te piden una actualización', 'canales': ['centro'], 'obligatorio': True},
+    'taller_respuesta': {'rotulo': 'Un lead contestó la invitación al taller sin pedir acceso',
+                         'canales': ['centro'], 'obligatorio': False},
     'respuesta_actualizacion': {'rotulo': 'Respondieron tu pedido de actualización', 'canales': ['centro'],
                                 'obligatorio': True},
 }

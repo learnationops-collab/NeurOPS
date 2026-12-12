@@ -272,6 +272,8 @@ def responder(contacto, mensaje, ahora):
         return _contestar_repetida(contacto, repetida, ahora)
     regla = (WaRespuestaBoton.query.filter_by(plantilla=tocado['plantilla'], boton=tocado['sigue']).first()
              if tocado['sigue'] else None)
+    if regla is None and tocado['sigue'] and tocado['origen'] == '':
+        regla = _baja_de_otra(tocado['sigue'])
     if regla is None:
         return None
     if regla.asignar_a:
@@ -292,6 +294,15 @@ def responder(contacto, mensaje, ahora):
             _a_su_hora(regla.demora_segundos)
         return 'boton_plantilla_en_espera'
     return _mandar(contacto, regla, ahora)
+
+
+def _baja_de_otra(boton):
+    """La baja de una plantilla sin regla propia contesta como la última baja configurada (ADR-W557)."""
+    from app.whatsapp.audiencia import es_baja
+    if not es_baja(boton):
+        return None
+    return (WaRespuestaBoton.query.filter_by(boton=boton).filter(WaRespuestaBoton.texto.isnot(None))
+            .order_by(WaRespuestaBoton.actualizado_en.desc()).first())
 
 
 def _a_su_hora(segundos):

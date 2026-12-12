@@ -1213,3 +1213,8 @@
 - El taller sigue en la reunión fija de Mario; no se crea un Meet por taller.
 - La grabación de cada taller se toma sola de la nota «Clase» de Gemini (se completaron los talleres desde el 22/10).
 - El show up sale de la asistencia del Meet cuando Mario conecte la autorización «Asistencia de Meet (talleres)».
+
+### 12/12/2026 · Seguimiento de WhatsApp a quien contesta la invitación al taller (ADR-W557)
+- Quien contesta escribiendo y en 3 h nadie le respondió recibe una vez el link para agendar la clase; su setter recibe un aviso que abre la conversación.
+- «Darme de baja» en una plantilla sin regla ahora contesta con la confirmación de baja.
+- Instagram: revisados los seguimientos y variables del taller; ya salen solas del próximo taller.
