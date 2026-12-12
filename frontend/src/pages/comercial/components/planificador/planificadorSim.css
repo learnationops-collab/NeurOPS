@@ -1,79 +1,150 @@
-/* Planificador › Simulación (ADR-W547). Las piezas comunes están en planificador.css. */
+/* Planificador › Simulación (ADR-W547, rehecha el 11/12/2026 a pedido de Mario). Una cadena de arriba
+   abajo (inversión → fuentes → llamadas → closing → señas y cuotas) con el resultado al costado.
+   Las piezas comunes (deslizador, leyenda, cambio en %) están en planificador.css. */
 
 .dc-shell .pl-sim-barra{display:flex;align-items:flex-end;gap:var(--s5);flex-wrap:wrap}
 .dc-shell .pl-campo{display:grid;gap:6px;min-width:0}
 .dc-shell .pl-campo-l{display:inline-flex;align-items:center;gap:6px;min-height:20px;font-size:11px;font-weight:600;color:var(--text-muted)}
 .dc-shell .pl-campo .pl-pal-campo{justify-self:start}
-.dc-shell .pl-sim-barra .pl-pal-campo{height:42px;border-radius:var(--radius-control)}
-.dc-shell .pl-sim-reset{margin-left:auto;height:42px}
+.dc-shell .pl-sim-reset{margin-left:auto}
 .dc-shell .pl .cuenta{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:var(--radius-pill);
   font-size:11px;font-weight:700;letter-spacing:0;background:var(--bg-element-hover);color:var(--text-on-surface)}
 
-/* ── Los meses del escenario ── */
-.dc-shell .pl-meses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3)}
-.dc-shell .pl-mes{display:grid;gap:10px;align-content:start;min-width:0;padding:var(--s4) var(--s5);text-align:left;
-  border-radius:24px;background:var(--bg-element);border:1px solid var(--border-subtle);
-  touch-action:manipulation;transition:background .2s,border-color .2s,transform .2s var(--spring)}
-.dc-shell .pl-mes:hover{background:var(--bg-element-hover)}
-.dc-shell .pl-mes:active{transform:scale(.985)}
-.dc-shell .pl-mes[aria-pressed="true"]{border-color:var(--brand-secondary);
-  background:color-mix(in srgb,var(--brand-secondary) 13%,var(--bg-element))}
-.dc-shell .pl-mes-l{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13px;font-weight:700;text-transform:capitalize}
-.dc-shell .pl-mes-l em{font-style:normal;white-space:nowrap;text-transform:none;font-size:10px;font-weight:600;color:var(--text-muted);
-  padding:1px 8px;border-radius:var(--radius-pill);border:1px solid var(--border-main)}
-.dc-shell .pl-mes-n{font-size:clamp(20px,2.3vw,30px);font-weight:900;letter-spacing:-.03em;line-height:1}
-.dc-shell .pl-mes-barra{position:relative;display:flex;gap:2px;height:8px}
-.dc-shell .pl-mes-barra i{display:block;flex:none;height:100%;min-width:0;border-radius:3px;transition:width .45s var(--crecer)}
-.dc-shell .pl-mes-barra b{position:absolute;top:-4px;bottom:-4px;width:0;margin-left:-1px;
-  border-left:2px dashed var(--text-on-surface);transition:left .45s var(--crecer)}
-.dc-shell .pl-mes-pie{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:20px;font-size:11px;font-weight:600}
+/* ── Los meses, como pestañas ── */
+.dc-shell .pl-meses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);padding:6px;
+  border-radius:24px;background:var(--hundido);border:1px solid var(--border-subtle)}
+.dc-shell .pl-mes{display:grid;gap:6px;min-width:0;padding:10px 14px 12px;text-align:left;border-radius:18px;
+  touch-action:manipulation;transition:background .2s,box-shadow .2s}
+.dc-shell .pl-mes:hover{background:var(--bg-element)}
+.dc-shell .pl-mes[aria-selected="true"]{background:var(--bg-element-hover);box-shadow:inset 0 0 0 1px var(--border-main)}
+.dc-shell .pl-mes-l{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--text-muted);text-transform:capitalize}
+.dc-shell .pl-mes[aria-selected="true"] .pl-mes-l{color:var(--text-on-surface)}
+.dc-shell .pl-mes-l em{font-style:normal;text-transform:none;font-size:10px;font-weight:600;white-space:nowrap;
+  padding:0 7px;border-radius:var(--radius-pill);border:1px solid var(--border-main)}
+.dc-shell .pl-mes-n{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.dc-shell .pl-mes-barra{display:flex;gap:2px;height:4px;opacity:.8}
+.dc-shell .pl-mes-barra i{display:block;flex:none;height:100%;border-radius:2px;transition:width .45s var(--crecer)}
 
-/* ── Palancas a la izquierda, resultado a la derecha ── */
-.dc-shell .pl-sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.82fr);gap:var(--s4);align-items:start}
-.dc-shell .pl-grupos{columns:2;column-gap:var(--s4);min-width:0}
-.dc-shell .pl-grupo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);break-inside:avoid;margin-bottom:var(--s4);padding:var(--s5);
-  border-radius:var(--radius-main);background:var(--mat-1);border:1px solid var(--border-subtle)}
-.dc-shell .pl-grupo-t{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
-.dc-shell .pl-grupo-t i{width:10px;height:10px;border-radius:3px;background:var(--c)}
-.dc-shell .pl-grupo-t .cuenta{margin-left:auto}
+/* ── Cadena a la izquierda, resultado a la derecha ── */
+.dc-shell .pl-sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:var(--s4);align-items:start}
+.dc-shell .pl-cadena{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:var(--s6) var(--s6) var(--s4)}
 
+/* Un paso: ícono en el riel, que una línea une con el siguiente. */
+.dc-shell .pl-paso-sim{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:var(--s4);padding-bottom:var(--s6)}
+.dc-shell .pl-paso-sim:not(:last-child)::before{content:"";position:absolute;left:17px;top:40px;bottom:4px;width:2px;
+  border-radius:1px;background:linear-gradient(var(--border-main),transparent)}
+.dc-shell .pl-paso-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;
+  background:var(--bg-element-hover);color:var(--text-on-surface)}
+.dc-shell .pl-paso-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);min-width:0}
+.dc-shell .pl-paso-cab{display:flex;align-items:center;gap:var(--s2);min-height:36px;flex-wrap:wrap}
+.dc-shell .pl-paso-t{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.dc-shell .pl-paso-sale{margin-left:auto}
+.dc-shell .pl-sale{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.dc-shell .pl-sale b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.dc-shell .pl-sale > span:not(.delta){font-size:12px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-sale .pl-tend{align-self:center}
+
+/* ── Celda: una palanca de la cadena ── */
+.dc-shell .pl-celda{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;padding:12px 14px 10px;
+  border-radius:var(--radius-control);background:var(--bg-element);border:1px solid var(--border-subtle);
+  transition:border-color .2s,background .2s}
+.dc-shell .pl-celda:hover{background:var(--bg-element-hover)}
+.dc-shell .pl-celda[data-movida="1"]{border-color:color-mix(in srgb,var(--c,var(--brand-secondary)) 60%,transparent)}
+.dc-shell .pl-celda-cab{display:flex;align-items:center;gap:6px;min-height:28px}
+.dc-shell .pl-celda-l{font-size:12px;font-weight:600;color:var(--text-muted);min-width:0}
+.dc-shell .pl-celda-cab .pl-pal-x{margin-left:auto}
+.dc-shell .pl-celda-fila{display:flex;align-items:center;gap:8px;min-width:0}
+.dc-shell .pl-celda-campo{display:inline-flex;align-items:baseline;gap:2px;min-width:0;flex:1 1 auto;cursor:text;
+  font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  border-bottom:1px dashed var(--border-main);transition:border-color .15s}
+.dc-shell .pl-celda-campo:hover{border-bottom-color:var(--border-control)}
+.dc-shell .pl-celda-campo:focus-within{border-bottom:1px solid var(--focus-blue)}
+.dc-shell .pl-celda-campo > span{font-size:13px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-celda-campo input{width:100%;min-width:3ch;padding:0;border:0;outline:0;background:none;font:inherit;
+  letter-spacing:inherit;appearance:textfield;-moz-appearance:textfield}
+.dc-shell .pl-celda-campo input:focus-visible{box-shadow:none}
+.dc-shell .pl-celda-campo input::-webkit-outer-spin-button,
+.dc-shell .pl-celda-campo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .pl-celda .pl-pal-riel{--lleno:color-mix(in srgb,var(--text-on-surface) 30%,transparent)}
+.dc-shell .pl-celda[data-movida="1"] .pl-pal-riel{--lleno:var(--c,var(--brand-secondary))}
+
+.dc-shell .pl-celdas{display:grid;gap:var(--s3)}
+.dc-shell .pl-celdas--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dc-shell .pl-celdas--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ── Inversión y reparto ── */
+.dc-shell .pl-inversion{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.6fr);gap:var(--s3);align-items:stretch}
+.dc-shell .pl-reparto{display:grid;align-content:space-between;gap:var(--s3);padding:12px 14px;border-radius:var(--radius-control);
+  background:var(--bg-element);border:1px solid var(--border-subtle)}
+.dc-shell .pl-reparto-cab{display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;font-size:13px;font-weight:600}
+.dc-shell .pl-reparto-lado{display:inline-flex;align-items:baseline;gap:6px}
+.dc-shell .pl-reparto-lado i{align-self:center;width:10px;height:10px;border-radius:3px;background:var(--c)}
+.dc-shell .pl-reparto-lado b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.dc-shell .pl-reparto-lado .mut{font-size:12px}
+.dc-shell .pl-reparto-riel{position:relative;display:block;height:24px}
+.dc-shell .pl-reparto-riel input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;
+  background:none;cursor:ew-resize;touch-action:pan-y}
+.dc-shell .pl-reparto-riel input:focus-visible{box-shadow:none}
+.dc-shell .pl-reparto-riel input::-webkit-slider-runnable-track{height:10px;border-radius:var(--radius-pill);
+  background:linear-gradient(to right,var(--brand-secondary) calc(11px + (100% - 22px) * var(--p)),var(--cat-2) 0)}
+.dc-shell .pl-reparto-riel input::-moz-range-track{height:10px;border-radius:var(--radius-pill);background:var(--cat-2)}
+.dc-shell .pl-reparto-riel input::-moz-range-progress{height:10px;border-radius:var(--radius-pill);background:var(--brand-secondary)}
+.dc-shell .pl-reparto-riel input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-6px;
+  border-radius:50%;background:var(--text-on-surface);border:3px solid var(--bg-flotante);transition:transform .15s var(--spring)}
+.dc-shell .pl-reparto-riel input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--text-on-surface);border:3px solid var(--bg-flotante)}
+.dc-shell .pl-reparto-riel input:hover::-webkit-slider-thumb{transform:scale(1.1)}
+.dc-shell .pl-reparto-riel input:focus-visible::-webkit-slider-thumb{box-shadow:var(--focus-ring)}
+.dc-shell .pl-reparto-riel .pl-pal-base{left:calc(11px + (100% - 22px) * var(--l));top:0;bottom:0}
+
+/* ── Fuentes: un carril por fuente ── */
+.dc-shell .pl-carriles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.dc-shell .pl-carril{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2);align-content:start;min-width:0;
+  padding:var(--s3);border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);
+  background:color-mix(in srgb,var(--c) 6%,transparent)}
+.dc-shell .pl-carril-t{display:flex;align-items:center;gap:8px;padding:2px 4px;font-size:14px;font-weight:700}
+.dc-shell .pl-carril-t i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.dc-shell .pl-carril-par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.dc-shell .pl-flujo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 6px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-flujo svg{color:var(--c)}
+.dc-shell .pl-flujo b{font-size:15px;font-weight:800;color:var(--text-on-surface)}
+
+/* ── Llamadas ── */
+.dc-shell .pl-llamadas{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(180px,.8fr);gap:var(--s3);align-items:center}
+.dc-shell .pl-llamadas-total{display:grid;gap:var(--s2);min-width:0}
+.dc-shell .pl-llamadas-barra{display:flex;gap:2px;height:14px;min-width:0}
+.dc-shell .pl-llamadas-barra i{display:block;flex:1 1 0;min-width:0;border-radius:4px;transition:flex-grow .45s var(--crecer)}
+.dc-shell .pl-llamadas-total b{color:var(--text-on-surface);font-weight:700}
+
+/* ── Lo que da el closing en el mes ── */
+.dc-shell .pl-cuenta{display:flex;flex-wrap:wrap;gap:4px var(--s5);font-size:12px;font-weight:500;color:var(--text-muted)}
+.dc-shell .pl-cuenta b{font-size:14px;font-weight:700;color:var(--text-on-surface);margin-right:3px}
+
+/* ── Resultado ── */
 /* Acompaña al scroll. Más alto que la ventana, sube hasta mostrar su final por encima del dock
    (`--alto` lo mide SimulacionResultado.jsx); sin esa medida se queda arriba. */
 .dc-shell .pl-resultado{position:sticky;top:min(var(--s4),calc(100dvh - var(--alto,0px) - 132px));
-  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);align-content:start;overflow:hidden}
-.dc-shell .pl-resultado-t{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap;text-transform:capitalize}
-.dc-shell .pl-resultado-t .t-cap{text-transform:none;font-weight:500;letter-spacing:0}
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-content:start;overflow:hidden}
+.dc-shell .pl-resultado-cab{display:flex;align-items:center;gap:var(--s2)}
+.dc-shell .pl-resultado-t{text-transform:none}
+.dc-shell .pl-resultado-n{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;
+  font-size:clamp(38px,3.6vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.dc-shell .pl-resultado-n + .t-cap{margin-top:-8px}
+.dc-shell .pl-partes{display:grid;gap:var(--s3)}
+.dc-shell .pl-partes-barra{display:flex;gap:2px;height:10px}
+.dc-shell .pl-partes-barra i{display:block;flex:1 1 0;min-width:0;border-radius:4px;transition:flex-grow .45s var(--crecer)}
 .dc-shell .pl-res{display:grid;gap:2px;min-width:0;align-content:start}
-.dc-shell .pl-res-v{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.dc-shell .pl-res-v{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:16px}
 .dc-shell .pl-res-v b{font-weight:700;letter-spacing:-.01em}
-.dc-shell .pl-res-b{font-size:11px;font-weight:500}
-.dc-shell .pl-res--g .pl-res-v{font-size:clamp(38px,4.2vw,56px);font-weight:900;letter-spacing:-.04em;line-height:1;margin-top:2px}
-.dc-shell .pl-res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);
+.dc-shell .pl-res-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4) var(--s3);
   padding-top:var(--s4);border-top:1px solid var(--border-subtle)}
-
-.dc-shell .pl-pasos{display:grid;gap:10px;padding-top:var(--s4);border-top:1px solid var(--border-subtle)}
-.dc-shell .pl-paso{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:var(--s3)}
-.dc-shell .pl-paso-l{font-size:12px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-paso-barras{display:grid;gap:2px}
-.dc-shell .pl-paso-barras i{display:block;height:6px;border-radius:3px;transition:width .45s var(--crecer)}
-.dc-shell .pl-paso-base{background:var(--idle)}
-.dc-shell .pl-paso-esc{background:var(--brand-secondary)}
-.dc-shell .pl-paso-n{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-width:58px;font-size:14px}
-.dc-shell .pl-paso-n b{font-weight:700}
-.dc-shell .pl-pasos .pl-leyenda{margin-top:2px}
-
 .dc-shell .pl-meta{display:grid;gap:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border-subtle)}
-.dc-shell .pl-meta .pl-datos{padding-top:0;border-top:0}
+.dc-shell .pl-meta .pl-datos{padding-top:0;border-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 
-/* El resumen que acompaña mientras se mueven palancas, cuando el resultado queda abajo. */
+/* El resumen que acompaña mientras se mueve la cadena, cuando el resultado queda abajo. */
 .dc-shell .pl-flota{display:none}
 
-@media (max-width:1280px){
-  .dc-shell .pl-grupos{columns:1}
-}
-@media (max-width:1100px){
+@media (max-width:1180px){
   .dc-shell .pl-sim{grid-template-columns:minmax(0,1fr)}
-  .dc-shell .pl-grupos{columns:2}
   .dc-shell .pl-resultado{position:relative;top:auto}
   .dc-shell .pl-flota{display:flex;align-items:center;gap:10px;position:sticky;top:8px;z-index:2;
     padding:10px var(--s4);border-radius:var(--radius-pill);font-size:13px;font-weight:600;
@@ -81,9 +152,20 @@
   .dc-shell .pl-flota > span:first-child{text-transform:capitalize;color:var(--text-muted)}
   .dc-shell .pl-flota b{font-size:16px;font-weight:800;margin-right:auto}
 }
-@media (max-width:760px){
+@media (max-width:860px){
+  .dc-shell .pl-inversion,.dc-shell .pl-carriles,.dc-shell .pl-llamadas{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-celdas--4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
   .dc-shell .pl-meses{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dc-shell .pl-grupos{columns:1}
-  .dc-shell .pl-sim-reset{margin-left:0}
+  .dc-shell .pl-cadena{padding:var(--s4)}
+  .dc-shell .pl-paso-sim{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-paso-sim::before,.dc-shell .pl-paso-ico{display:none}
+  .dc-shell .pl-paso-sale{margin-left:0;width:100%}
+  .dc-shell .pl-celdas--3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dc-shell .pl-res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-shell .pl-sim-reset{margin-left:0}
+}
+@media (pointer:coarse){
+  .dc-shell .pl-reparto-riel,.dc-shell .pl-reparto-riel input{height:32px}
 }

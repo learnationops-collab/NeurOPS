@@ -4611,3 +4611,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** al declarar una cuota, si es el primer pago después de una seña del mismo programa a menos de un mes (`es_primera_cuota`), se guarda como «Completo» si seña + cuota llegan al precio (el declarado, el de su venta o el de lista) y si no como «Parcial». Así viaja también a Google Sheets y al aviso. El monto de esa cuota no se toma como precio total de la venta.
 - **Qué se pierde:** el tipo que eligió el closer no queda guardado. La carga a mano desde la ficha no cambia: ahí se corrige historial y el tipo se elige a propósito.
 - **Consecuencias:** sin migración. Las 4 cuotas de este tipo cargadas desde agosto siguen como estaban.
+
+## ADR-W549 · La Simulación del Planificador se arma desde la inversión y las llamadas
+
+- **Fecha:** 2026-12-11 · **Estado:** implementada · **Subsistema:** Planificador, pestaña Simulación (`frontend/src/pages/comercial/components/planificador/`: `modelo.js` `diaSim`, `palancas.js`, `SimulacionCadena.jsx` nuevo, `Simulacion.jsx`, `SimulacionResultado.jsx`). Corrige la parte de Simulación de ADR-W547.
+- **Contexto:** Mario pidió que la Simulación siga el orden en que se decide el mes: cuánto se invierte, cómo se reparte entre Setting y Workshop, el costo por lead de cada uno, cuántas agendas salen (por día en Setting, por semana en Workshop), y después show up, presentación, cierre, ticket, señas y cuotas. La capacidad de los closers no va: lo que importa es cuántas llamadas hay.
+- **Decisión:**
+  - Una cadena de cinco pasos: Inversión (total por mes y reparto Setting/Workshop en una sola barra), Fuentes (costo por lead → leads → % que agenda o agendas directas), Llamadas por día (Setting + Workshop + otras fuentes), Closing y Señas y cuotas. El resultado del mes elegido queda al costado.
+  - La inversión es del mes entero y se reparte entre los días hábiles de ese mes, así la inversión del resultado coincide con la marcada.
+  - Marcar las agendas de una fuente pisa su % de agenda y al revés (se usa el último que se tocó).
+  - Se sacan la capacidad de los closers, su aviso y las palancas de calificados.
+- **Qué se pierde:** el tope por closers. Sin datos de Marketing la inversión no mueve las agendas (no hay costo por lead de base); se marcan directo.
+- **Consecuencias:** sin migración; solo frontend.

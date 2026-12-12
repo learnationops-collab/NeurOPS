@@ -15,16 +15,18 @@
  *
  * ## Simulación (los meses que vienen)
  *
- * Un día hábil del escenario, de las palancas al resultado:
+ * Un día hábil del escenario, de las palancas al resultado (pedido de Mario, 11/12/2026):
  *
- *   Setting:  inversión ÷ costo por lead → leads → calificados → agendas
- *   Workshop: inversión ÷ costo por lead → leads → agendas
- *   Otras:    agendas
- *        ↓ las agendas de Closing siguen a la suma de las tres (tope: lo que atienden los closers)
+ *   Inversión del mes, repartida entre Setting y Workshop
+ *   Setting:  inversión ÷ costo por lead → leads → % que agenda → agendas por día
+ *   Workshop: inversión ÷ costo por lead → leads → % que agenda → agendas por semana
+ *   Otras fuentes: agendas por día
+ *        ↓ la suma son las llamadas del día (sin tope por closers: las que haya se atienden)
  *   show up → presentación → cierre → ventas (+ señas que se convierten) → ticket → new cash
  *   + señas + cuotas del mes + el resto → cash → comisiones y lo que queda
  *
- * Una palanca sin valor está mantenida en la base; con valor, lo reemplaza.
+ * Las agendas de una fuente se pueden fijar directo: entonces el % que agenda pasa a ser el que da.
+  * Una palanca sin valor está mantenida en la base; con valor, lo reemplaza.
  */
 import { div, historiaDe, promedioDe, ventanaDe } from './series';
 
@@ -48,6 +50,7 @@ export const perfilDe = (v, datos) => {
     const otros = Math.max(0, s.cash - s.cash_nuevas - s.cash_cuotas - s.cash_senas);
     const closers = v.closers || datos.closers || 0;
     const usaCalif = s.calificados > 0;
+    const altaS = s.ag_set + s.ag_ws + s.ag_otras;
     return {
         clave: v.clave, habiles: v.habiles, ritmo: { ...ritmo, otros: otros / v.habiles }, s, p,
         showUp: div(s.asistieron, s.base),
@@ -67,12 +70,15 @@ export const perfilDe = (v, datos) => {
         califRate: div(s.calificados, s.leads_set),
         cplCalif: div(s.gasto_set, s.calificados),
         usaCalif,
-        convSet: div(s.ag_set, usaCalif ? s.calificados : s.leads_set),
+        convSet: div(s.ag_set, s.leads_set),
         cplWs: div(s.gasto_ws, s.leads_ws),
         convWs: div(s.ag_ws, s.leads_ws),
         costoAgenda: div(s.gasto_set + s.gasto_ws, s.ag_set + s.ag_ws),
         closers,
-        agendasPorCloser: div(ritmo.agendas, closers),
+        // Las llamadas de la Simulación son la suma de las agendas por fuente (fecha de alta). Se
+        // presentan por cada una tantas personas como en la ventana; sin Marketing, por agenda de Closing.
+        sinFuentes: altaS === 0,
+        asistPorAlta: altaS > 0 ? div(p.asistieron, altaS) : div(p.asistieron, s.agendas),
         comisiones: datos.comisiones,
     };
 };
@@ -183,56 +189,56 @@ export const proyectarMes = (datos, dias, modo, ajustes = {}) => {
     };
 };
 
-/** Un día hábil del escenario. `holgura`: capacidad libre de los closers (0.2 = un 20% más). */
-export const diaSim = (P, pal = {}, holgura = 0.2) => {
+/** Días hábiles de un mes promedio: la inversión se marca por mes y el modelo anda por día hábil. */
+export const HAB_MES = 21.75;
+
+/** Un día hábil del escenario. Ver el docstring del módulo. */
+export const diaSim = (P, pal = {}, hab = HAB_MES) => {
     const r = P.ritmo;
-    const gastoSet = ap(pal.gasto_set, r.gasto_set);
+    const gastoBase = r.gasto_set + r.gasto_ws;
+    const inversion = ap(pal.inversion, gastoBase * HAB_MES);
+    const split = tocada(pal.split_set) ? Math.min(1, Math.max(0, Number(pal.split_set) / 100))
+        : (gastoBase > 0 ? r.gasto_set / gastoBase : 1);
+    // La inversión es del mes entero: se reparte entre los días hábiles de ese mes.
+    const gastoSet = (inversion / hab) * split;
+    const gastoWs = (inversion / hab) * (1 - split);
+
     const cplSet = ap(pal.cpl_set, P.cplSet);
-    const leadsFluyen = cplSet > 0 ? gastoSet / cplSet : r.leads_set * razon(gastoSet, r.gasto_set);
-    const leadsSet = ap(pal.leads_set, leadsFluyen);
-    const califRate = tasa(pal.calif, P.califRate);
-    const calificados = leadsSet * califRate;
-    const convSet = ap(tocada(pal.conv_set) ? Number(pal.conv_set) / 100 : null, P.convSet);
-    const agSet = r.leads_set > 0 ? (P.usaCalif ? calificados : leadsSet) * convSet : r.ag_set;
+    const leadsSet = cplSet > 0 ? gastoSet / cplSet : r.leads_set * razon(gastoSet, r.gasto_set);
+    const agSetFlujo = r.leads_set > 0 ? leadsSet * tasa(pal.conv_set, P.convSet) : r.ag_set * razon(gastoSet, r.gasto_set);
+    const agSet = tocada(pal.ag_set) ? Math.max(0, Number(pal.ag_set)) : agSetFlujo;
 
-    const gastoWs = ap(pal.gasto_ws, r.gasto_ws);
     const cplWs = ap(pal.cpl_ws, P.cplWs);
-    const leadsWs = ap(pal.leads_ws, cplWs > 0 ? gastoWs / cplWs : r.leads_ws * razon(gastoWs, r.gasto_ws));
-    const convWs = ap(tocada(pal.conv_ws) ? Number(pal.conv_ws) / 100 : null, P.convWs);
-    const agWs = r.leads_ws > 0 ? leadsWs * convWs : r.ag_ws;
-    const agOtras = ap(pal.ag_otras, r.ag_otras);
-
-    const altaBase = r.ag_set + r.ag_ws + r.ag_otras;
-    const alta = agSet + agWs + agOtras;
-    const pedidas = ap(pal.agendas, r.agendas * razon(alta, altaBase));
-    const closers = ap(pal.closers, P.closers);
-    const tope = P.closers > 0 ? closers * ap(pal.prod_closers, P.agendasPorCloser) * (1 + holgura) : Infinity;
-    const agendas = Math.min(pedidas, tope);
+    const leadsWs = cplWs > 0 ? gastoWs / cplWs : r.leads_ws * razon(gastoWs, r.gasto_ws);
+    const agWsFlujo = r.leads_ws > 0 ? leadsWs * tasa(pal.conv_ws, P.convWs) : r.ag_ws * razon(gastoWs, r.gasto_ws);
+    // Las de Workshop se marcan por semana (el taller es semanal).
+    const agWs = tocada(pal.ag_ws) ? Math.max(0, Number(pal.ag_ws)) / 5 : agWsFlujo;
+    const agOtras = ap(pal.ag_otras, P.sinFuentes ? r.agendas : r.ag_otras);
+    const llamadas = agSet + agWs + agOtras;
 
     const showUp = tasa(pal.show_up, P.showUp);
-    const asist = agendas * P.asistPorAgenda * razon(showUp, P.showUp);
-    const presRate = tasa(pal.presentacion, P.presRate);
-    const pres = asist * presRate;
+    const asist = llamadas * P.asistPorAlta * razon(showUp, P.showUp);
+    const pres = asist * tasa(pal.presentacion, P.presRate);
     const cierre = tasa(pal.cierre, P.cierre);
     const senaRate = tasa(pal.senas, P.senaRate);
     const senasN = asist * senaRate;
     const convSenas = tasa(pal.conv_senas, P.convSenas);
     // Las señas que se convierten de más (o de menos) que lo habitual para esa asistencia suman ventas.
-    const senasBase = r.agendas * P.asistPorAgenda * P.senaRate;
     const ventas = Math.max(0, pres * cierre + senasN * convSenas - asist * P.senaRate * P.convSenas);
     const ticket = ap(pal.ticket, P.ticket);
     const nuevas = ventas * P.cashPorVenta * razon(ticket, P.ticket);
-    const senas = senasBase > 0 ? r.cash_senas * (senasN / senasBase) : senasN * P.montoSena;
+    // El cash de señas sigue a cuántas señas se dejan, contra las de la base (personas por día hábil).
+    const senasNBase = (P.p.asistieron / P.habiles) * P.senaRate;
+    const senas = senasNBase > 0 && r.cash_senas > 0 ? r.cash_senas * (senasN / senasNBase) : senasN * P.montoSena;
     return {
-        gastoSet, gastoWs, gasto: gastoSet + gastoWs, leadsSet, calificados, leadsWs, leads: leadsSet + leadsWs,
-        agSet, agWs, agOtras, alta, agendas, asist, pres, ventas, senasN, nuevas, senas, otros: r.otros,
-        sinAtender: Math.max(0, pedidas - agendas),
-        tasas: { showUp, presRate, cierre, senaRate, convSenas, califRate, ticket, cplSet, cplWs },
+        inversion, split, gastoSet, gastoWs, gasto: gastoSet + gastoWs, leadsSet, leadsWs, leads: leadsSet + leadsWs,
+        agSet, agWs, agOtras, alta: llamadas, agendas: llamadas, llamadas, asist, pres, ventas, senasN, nuevas, senas,
+        otros: r.otros, tasas: { showUp, cierre, senaRate, convSenas, ticket, cplSet, cplWs },
     };
 };
 
-const SUMABLES = ['gastoSet', 'gastoWs', 'gasto', 'leadsSet', 'calificados', 'leadsWs', 'leads', 'agSet', 'agWs',
-    'agOtras', 'alta', 'agendas', 'asist', 'pres', 'ventas', 'senasN', 'nuevas', 'senas', 'otros', 'sinAtender'];
+const SUMABLES = ['gastoSet', 'gastoWs', 'gasto', 'leadsSet', 'leadsWs', 'leads', 'agSet', 'agWs',
+    'agOtras', 'alta', 'agendas', 'asist', 'pres', 'ventas', 'senasN', 'nuevas', 'senas', 'otros'];
 
 const cerrarMes = (m, P) => {
     const cash = m.nuevas + m.senas + m.otros + m.cuotas;
@@ -244,7 +250,6 @@ const cerrarMes = (m, P) => {
         closeRate: div(m.ventas, m.asist), closeSenas: div(m.ventas + m.senasN, m.asist),
         ticket: div(m.nuevas, m.ventas), roas: m.gasto > 0 ? m.nuevas / m.gasto : null,
         cac: m.ventas > 0 && m.gasto > 0 ? m.gasto / m.ventas : null,
-        cplCalif: m.calificados > 0 && m.gastoSet > 0 ? m.gastoSet / m.calificados : null,
         costoAgenda: m.agSet + m.agWs > 0 && m.gasto > 0 ? m.gasto / (m.agSet + m.agWs) : null,
     };
 };
@@ -254,22 +259,25 @@ const cerrarMes = (m, P) => {
  * que falta; los siguientes, el mes entero. Las cuotas de cada mes son el promedio de los últimos
  * tres (o el valor de su palanca).
  */
-export const simular = (datos, P, meses, palancas, holgura) => {
-    const dBase = diaSim(P, {}, holgura);
-    const dEsc = diaSim(P, palancas, holgura);
+export const simular = (datos, P, meses, palancas) => {
+    const dBase = diaSim(P, {});
+    const dEsc = diaSim(P, palancas);
     const hecho = ventanaDe(datos, 'mes');
     const cuotas = promedioDe(historiaDe(datos, 'cash_cuotas'));
     const yaMes = hecho ? {
         gastoSet: hecho.s.gasto_set, gastoWs: hecho.s.gasto_ws, gasto: hecho.s.gasto_set + hecho.s.gasto_ws,
-        leadsSet: hecho.s.leads_set, calificados: hecho.s.calificados, leadsWs: hecho.s.leads_ws,
+        leadsSet: hecho.s.leads_set, leadsWs: hecho.s.leads_ws,
         leads: hecho.s.leads_set + hecho.s.leads_ws, agSet: hecho.s.ag_set, agWs: hecho.s.ag_ws,
-        agOtras: hecho.s.ag_otras, alta: hecho.s.ag_set + hecho.s.ag_ws + hecho.s.ag_otras,
-        agendas: hecho.s.agendas, asist: hecho.p.asistieron, pres: hecho.p.presentaciones, ventas: hecho.p.ventas,
+        agOtras: P.sinFuentes ? hecho.s.agendas : hecho.s.ag_otras,
+        alta: P.sinFuentes ? hecho.s.agendas : hecho.s.ag_set + hecho.s.ag_ws + hecho.s.ag_otras,
+        agendas: P.sinFuentes ? hecho.s.agendas : hecho.s.ag_set + hecho.s.ag_ws + hecho.s.ag_otras,
+        asist: hecho.p.asistieron, pres: hecho.p.presentaciones, ventas: hecho.p.ventas,
         senasN: hecho.p.senas, nuevas: hecho.s.cash_nuevas, senas: hecho.s.cash_senas,
         otros: Math.max(0, hecho.s.cash - hecho.s.cash_nuevas - hecho.s.cash_cuotas - hecho.s.cash_senas),
         cuotas: hecho.s.cash_cuotas,
     } : null;
-    const mes = (m, dia, pal) => {
+    const mes = (m, pal) => {
+        const dia = diaSim(P, pal, m.habiles || HAB_MES);
         const ya = m.actual && yaMes ? yaMes : {};
         const suma = Object.fromEntries(SUMABLES.map(k => [k, (ya[k] || 0) + dia[k] * (m.actual ? m.restantes : m.habiles)]));
         const cuotaBase = m.actual ? cuotas.resto : cuotas.total;
@@ -277,7 +285,7 @@ export const simular = (datos, P, meses, palancas, holgura) => {
         const cuota = tocada(pal.cuotas) ? Number(pal.cuotas) * razon(cuotaBase, cuotas.total) : cuotaBase;
         return cerrarMes({ ...suma, cuotas: (ya.cuotas || 0) + cuota }, P);
     };
-    return { meses: meses.map(m => ({ ...m, base: mes(m, dBase, {}), esc: mes(m, dEsc, palancas) })),
+    return { meses: meses.map(m => ({ ...m, base: mes(m, {}), esc: mes(m, palancas) })),
         dia: { base: dBase, esc: dEsc }, cuotas };
 };
 

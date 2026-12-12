@@ -1174,3 +1174,8 @@
 
 ### 11/12/2026 · La cuota que completa una seña entra como pago completo (ADR-W548)
 - Si el closer carga como «Cuota» el primer pago después de una seña (a menos de un mes), se guarda como «Completo» cuando entre los dos llegan al precio, y como «Parcial» si no. La tarjeta de Wins y el tracker lo muestran así; ya no hay que corregirlo a mano.
+
+### 11/12/2026 · La Simulación arranca por la inversión (ADR-W549)
+- Se marca la inversión del mes y el reparto entre Setting y Workshop; de ahí el costo por lead de cada uno y las agendas (por día en Setting, por semana en Workshop) o su %.
+- Las llamadas por día salen de sumar las fuentes; después show up, presentación, cierre, ticket, señas y cuotas.
+- Ya no hay capacidad de closers. Diseño nuevo, en pasos.

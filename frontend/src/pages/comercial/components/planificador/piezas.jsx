@@ -112,51 +112,95 @@ export const Dato = ({ label, valor, tend, tip }) => (
     </span>
 );
 
-/**
- * Una palanca: su valor (se escribe o se desliza), la marca de la base y cuánto cambió. Sin valor
- * está mantenida en la base. La usan «¿Y si…?» de la Proyección y los grupos de la Simulación.
- */
-export const Palanca = ({ id, def, base, valor, fluye, onCambiar }) => {
+/** Lo que comparten las dos formas de una palanca: valor, paso, topes y qué hacer al cambiarla. */
+const usePalanca = ({ def, base, valor, fluye, onCambiar }) => {
     const movida = tocada(valor);
     const paso = pasoDe(def, base);
     const [min, max] = rangoDe(def, base);
-    // `fluye`: lo que vale sin tocarla cuando sigue a otra palanca (los leads a la inversión).
+    // `fluye`: lo que vale sin tocarla cuando sigue a otra palanca (las agendas a la inversión).
     const quieta = fluye ?? base;
     const actual = movida ? Number(valor) : quieta;
-    const lugar = Math.max(0, Math.min(100, ((base - min) / (max - min || 1)) * 100));
-    const cambio = base > 0 && Math.abs(actual - base) > paso / 2 ? ((actual - base) / base) * 100 : null;
     const redondo = (v) => Number((Math.round(v / paso) * paso).toFixed(2));
-    // Volver al valor de la base es soltar la palanca.
-    const poner = (v) => onCambiar(v === '' || Math.abs(Number(v) - redondo(quieta)) < paso / 2 ? null : Number(v));
-    const prefijo = def.unidad === 'money' ? '$' : '';
-    const sufijo = def.unidad === 'pct' ? '%' : (def.sufijo || '');
+    const enRiel = Math.max(min, Math.min(max, actual));
+    return {
+        movida, paso, min, max, enRiel, quieta,
+        texto: movida ? valor : (Number.isFinite(quieta) ? redondo(quieta) : ''),
+        cambio: base > 0 && Math.abs(actual - base) > paso / 2 ? ((actual - base) / base) * 100 : null,
+        riel: { '--p': (enRiel - min) / (max - min || 1), '--l': Math.max(0, Math.min(1, (base - min) / (max - min || 1))) },
+        // Volver al valor de la base (o al que fluye) es soltar la palanca.
+        poner: (v) => onCambiar(v === '' || Math.abs(Number(v) - redondo(quieta)) < paso / 2 ? null : Number(v)),
+        deslizar: (v) => onCambiar(Math.abs(redondo(v) - redondo(quieta)) < paso / 2 ? null : redondo(v)),
+        prefijo: def.unidad === 'money' ? '$' : '',
+        sufijo: def.unidad === 'pct' ? '%' : (def.sufijo || ''),
+        mejor: def.mejor === undefined ? true : def.mejor,
+    };
+};
+
+const Riel = ({ k, def, id }) => (
+    <span className="pl-pal-riel" style={k.riel}>
+        <input type="range" min={k.min} max={k.max} step={k.paso} aria-label={`${def.label}: deslizar`} name={`pl-${id}-riel`}
+            value={k.enRiel} onChange={(e) => k.deslizar(Number(e.target.value))} />
+        <i className="pl-pal-base" aria-hidden="true" />
+    </span>
+);
+
+const Campo = ({ k, def, id, clase = 'pl-pal-campo' }) => (
+    <label className={clase}>
+        {k.prefijo && <span aria-hidden="true">{k.prefijo}</span>}
+        <input type="number" inputMode="decimal" autoComplete="off" step={k.paso} min={0} name={`pl-${id}`}
+            aria-label={def.label} value={k.texto} onChange={(e) => k.poner(e.target.value)} />
+        {k.sufijo && <span aria-hidden="true">{k.sufijo}</span>}
+    </label>
+);
+
+const Soltar = ({ def, onCambiar }) => (
+    <button type="button" className="pl-pal-x" onClick={() => onCambiar(null)} aria-label={`Volver ${def.label} a la base`} title="Volver a la base">
+        <X size={13} aria-hidden="true" />
+    </button>
+);
+
+/**
+ * Una palanca en fila (los «¿Y si…?» de la Proyección): rótulo, valor y, abajo, el deslizador con la
+ * marca de la base. Sin valor está mantenida en la base.
+ */
+export const Palanca = (props) => {
+    const { id, def, base, onCambiar } = props;
+    const k = usePalanca(props);
     return (
-        <div className="pl-pal" data-movida={movida ? '1' : '0'} style={def.color ? { '--c': def.color } : undefined}>
+        <div className="pl-pal" data-movida={k.movida ? '1' : '0'}>
             <div className="pl-pal-cab">
                 <span className="pl-pal-l">{def.label}</span>
                 <Tip texto={def.tip} titulo={def.label} />
-                {cambio !== null && <Tend pct={cambio} mejor={def.mejor === undefined ? true : def.mejor} titulo={`Base: ${textoDe(def, base)}`} />}
+                {k.cambio !== null && <Tend pct={k.cambio} mejor={k.mejor} titulo={`Base: ${textoDe(def, base)}`} />}
                 <span className="pl-pal-caja">
-                    {movida && (
-                        <button type="button" className="pl-pal-x" onClick={() => onCambiar(null)}
-                            aria-label={`Volver ${def.label} a la base`} title="Volver a la base">
-                            <X size={13} aria-hidden="true" />
-                        </button>
-                    )}
-                    <label className="pl-pal-campo">
-                        {prefijo && <span aria-hidden="true">{prefijo}</span>}
-                        <input type="number" inputMode="decimal" autoComplete="off" step={paso} min={0} name={`pl-${id}`}
-                            aria-label={def.label} value={movida ? valor : redondo(quieta)}
-                            onChange={(e) => poner(e.target.value)} />
-                        {sufijo && <span aria-hidden="true">{sufijo}</span>}
-                    </label>
+                    {k.movida && <Soltar def={def} onCambiar={onCambiar} />}
+                    <Campo k={k} def={def} id={id} />
                 </span>
             </div>
-            <span className="pl-pal-riel" style={{ '--p': (Math.max(min, Math.min(max, actual)) - min) / (max - min || 1), '--l': lugar / 100 }}>
-                <input type="range" min={min} max={max} step={paso} aria-label={`${def.label}: deslizar`}
-                    value={Math.max(min, Math.min(max, actual))} onChange={(e) => poner(redondo(Number(e.target.value)))} />
-                <i className="pl-pal-base" aria-hidden="true" />
-            </span>
+            <Riel k={k} def={def} id={id} />
+        </div>
+    );
+};
+
+/**
+ * Una palanca en celda (la Simulación): rótulo arriba, el número grande y editable, el cambio contra
+ * la base al lado y el deslizador abajo. `color`: el de su fuente.
+ */
+export const Celda = (props) => {
+    const { id, def, base, onCambiar, color } = props;
+    const k = usePalanca(props);
+    return (
+        <div className="pl-celda" data-movida={k.movida ? '1' : '0'} style={color ? { '--c': color } : undefined}>
+            <div className="pl-celda-cab">
+                <span className="pl-celda-l">{def.label}</span>
+                {def.tip && <Tip texto={def.tip} titulo={def.label} />}
+                {k.movida && <Soltar def={def} onCambiar={onCambiar} />}
+            </div>
+            <div className="pl-celda-fila">
+                <Campo k={k} def={def} id={id} clase="pl-celda-campo" />
+                {k.cambio !== null && <Tend pct={k.cambio} mejor={k.mejor} titulo={`Base: ${textoDe(def, base)}`} />}
+            </div>
+            <Riel k={k} def={def} id={id} />
         </div>
     );
 };

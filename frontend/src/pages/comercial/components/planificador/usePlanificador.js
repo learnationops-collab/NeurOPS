@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPlanificador } from '../../comercialApi';
 import { perfilDeBase, proyectarMes, simular } from './modelo';
+import { EXCLUYE } from './palancas';
 import { diasDelMes, mesesAdelante } from './series';
 
 export const MESES_SIM = 4;
-// Capacidad libre de los closers hoy, de arranque. Es un supuesto y se cambia en pantalla.
-export const HOLGURA_INICIAL = 20;
 
-const poner = (set) => (clave, valor) => set(p => {
-    const siguiente = { ...p };
-    if (valor === null || valor === undefined || valor === '') delete siguiente[clave];
-    else siguiente[clave] = valor;
-    return siguiente;
+/** Pone o saca un valor. `excluye`: la palanca que se suelta al tocar otra (agendas ↔ % que agenda). */
+const poner = (set, excluye = {}) => (clave, valor) => set(p => {
+    const vacio = valor === null || valor === undefined || valor === '';
+    const siguiente = Object.fromEntries(Object.entries(p).filter(([k]) => k !== clave && k !== excluye[clave]));
+    return vacio ? siguiente : { ...siguiente, [clave]: valor };
 });
 
 /**
@@ -24,10 +23,9 @@ export default function usePlanificador(permitido) {
     // Proyección: con qué se proyecta lo que falta del mes, y los ajustes de «¿Y si…?».
     const [modo, setModo] = useState('30');
     const [ajustes, setAjustes] = useState({});
-    // Simulación: la base, las palancas, la capacidad libre y el mes que se mira.
+    // Simulación: la base, las palancas y el mes que se mira.
     const [linea, setLinea] = useState('30');
     const [palancas, setPalancas] = useState({});
-    const [holgura, setHolgura] = useState(HOLGURA_INICIAL);
     const [foco, setFoco] = useState(1);
     const [meta, setMeta] = useState('');
 
@@ -41,13 +39,13 @@ export default function usePlanificador(permitido) {
     const sim = useMemo(() => {
         if (!datos) return null;
         const { perfil, respaldo } = perfilDeBase(datos, linea);
-        return perfil ? { perfil, respaldo, ...simular(datos, perfil, meses, palancas, holgura / 100) } : null;
-    }, [datos, linea, meses, palancas, holgura]);
+        return perfil ? { perfil, respaldo, ...simular(datos, perfil, meses, palancas) } : null;
+    }, [datos, linea, meses, palancas]);
 
     return {
         datos, falla, cargar, dias, proy, modo, setModo, ajustes,
         ajustar: useMemo(() => poner(setAjustes), []), limpiarAjustes: useCallback(() => setAjustes({}), []),
-        sim, meses, linea, setLinea, palancas, mover: useMemo(() => poner(setPalancas), []),
-        restablecer: useCallback(() => setPalancas({}), []), holgura, setHolgura, foco, setFoco, meta, setMeta,
+        sim, meses, linea, setLinea, palancas, mover: useMemo(() => poner(setPalancas, EXCLUYE), []),
+        restablecer: useCallback(() => setPalancas({}), []), foco, setFoco, meta, setMeta,
     };
 }
