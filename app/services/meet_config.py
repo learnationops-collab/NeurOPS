@@ -31,7 +31,10 @@ def codigo_de(meet_link):
 def activar_artefactos(meet_link, credenciales=None):
     """True si la reunión quedó con notas, transcripción y grabación automáticas. Nunca lanza: la reunión ya
     está creada y sirve igual sin esto. `credenciales`: las de quien organiza, si no es team@ (las reuniones
-    del equipo de la Academia, GoogleService.credenciales_meet); por defecto, las de team@."""
+    del equipo de la Academia, GoogleService.credenciales_meet); por defecto, las de team@.
+
+    Con team@ además queda abierta (ADR-W565): quien tiene el link entra sin pedir permiso. El closer es
+    invitado con su cuenta personal y Meet no le muestra las solicitudes de entrada; solo team@ podía admitir."""
     codigo = codigo_de(meet_link)
     if not codigo:
         return False
@@ -40,6 +43,9 @@ def activar_artefactos(meet_link, credenciales=None):
         espacio = meet.spaces().get(name=f'spaces/{codigo}').execute()
         cuerpo = {'config': {'artifactConfig': {grupo: {campo: 'ON'} for grupo, campo in ARTEFACTOS.items()}}}
         mascara = ','.join(f'config.artifactConfig.{grupo}.{campo}' for grupo, campo in ARTEFACTOS.items())
+        if credenciales is None:
+            cuerpo['config']['accessType'] = 'OPEN'
+            mascara += ',config.accessType'
         meet.spaces().patch(name=espacio['name'], updateMask=mascara, body=cuerpo).execute()
         return True
     except SinConexion as e:

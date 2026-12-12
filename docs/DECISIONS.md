@@ -4815,3 +4815,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El grupo de antiguos no entra: esa gente ya está en la lista.
 - **Qué se pierde:** quien entró al grupo después de la última vez que Dari lo abrió con la extensión no entra. El que agenda después de las 24 h queda en la lista, pero la campaña ya saltea a los que agendaron en los últimos 30 días, así que no lo invita.
 - **Consecuencias:** sin la extensión en uso, la lista sigue igual que antes. La campaña filtra como siempre las bajas, el equipo, los alumnos y los clientes.
+
+## ADR-W565: las reuniones que organiza team@ quedan abiertas: el lead entra sin pedir permiso
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Agendas 2.0 y Momentum (`app/services/meet_config.py`) · **Estado:** implementado.
+- **Contexto:** las llamadas de los closers y de triage y las Momentum las organiza team@ (ADR-W127, W450, W478) e invitan al closer con el correo de Work, que en varios casos es un Gmail personal. Meet le pide permiso al lead que entra con otra cuenta, y solo el anfitrión o alguien de la organización puede admitirlo: Andrés no veía las solicitudes y Dari tenía que admitir desde team@ (Ágora, 12/12, llamada de Andrea Siavichay).
+- **Decisión:** en el mismo `spaces.patch` que ya prende las notas (ADR-W128), las reuniones de team@ quedan con `config.accessType = OPEN`: quien tiene el link entra directo. No pide permisos nuevos: `meetings.space.settings` ya estaba. Las que se configuran con la cuenta del closer (`grabar_llamadas`) no cambian: ahí el closer es el anfitrión. Las reuniones de team@ ya agendadas se abrieron una vez por script.
+- **Qué se pierde:** el control de entrada: cualquiera con el link entra sin que nadie lo admita.
+- **Consecuencias:** sin migración. El link solo le llega al lead y al closer, así que el riesgo es bajo. Si el patch falla, la reunión queda como antes (con permiso) y el error va al log.
