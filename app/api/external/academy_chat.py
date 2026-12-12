@@ -89,7 +89,7 @@ def chat_setters():
 @bp.route('/chat/resumen-dia', methods=['GET'])
 @require_academy_token
 def chat_resumen_dia():
-    """El resumen del día arriba de Wins y de Agendas en el chat de la Academia (ADR-W569, Academia ADR-397)."""
+    """El resumen del día arriba de Wins y de Agendas en el chat de la Academia (ADR-W570, Academia ADR-397)."""
     from app.services.resumen_dia_chat import resumen
     try:
         return jsonify(resumen())

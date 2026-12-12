@@ -1290,3 +1290,7 @@
 - Cada guía pendiente se puede ver durante 3 días desde que rige su versión, o desde que la persona entró al equipo si llegó después. En ese plazo, un aviso al entrar dice cuánto falta, y la biblioteca también.
 - Vencido el plazo, la guía se abre sola al entrar y no se cierra hasta el último paso: sin cruz ni Esc, y sin poder saltarse lo que no se vio. Simulando no se obliga.
 - Las guías que ya existían cuentan los 3 días desde el deploy (migración f4a2c8e6b0d1).
+
+### 12/12/2026 · Resumen del día de Wins y Agendas para el chat (ADR-W570)
+- `GET /api/external/chat/resumen-dia`: el cash de hoy con ventas y señas, el ranking de closers por cash y las llamadas de venta que faltan; las agendas nuevas de hoy, el ranking de quién las trajo (setter o funnel) y cuántas había ayer a esta hora.
+- La Academia lo muestra fijo arriba de Wins y de Agendas (Academia ADR-397). Mockup aprobado en `docs/mockups/reporte-diario-agora/` (con clientes y leads ficticios).

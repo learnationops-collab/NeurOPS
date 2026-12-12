@@ -4866,7 +4866,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** a la persona con una guía vencida, la guía le tapa la pantalla hasta terminarla, aunque tenga una llamada encima. Las guías que ya estaban cuentan desde el deploy.
 - **Consecuencias:** migración `f4a2c8e6b0d1`. Editar los pasos de una guía la vuelve a hacer obligatoria para todos en 3 días: un retoque menor conviene hacerlo sin cambiar los pasos.
 
-## ADR-W569: El resumen del día de Wins y Agendas, en vivo para el chat de la Academia
+## ADR-W570: El resumen del día de Wins y Agendas, en vivo para el chat de la Academia
 
 - **Fecha:** 12/12/2026 · **Estado:** implementada · Pedido de Santi · Academia ADR-397. Mockup aprobado: `docs/mockups/reporte-diario-agora/` (canales Wins y Agendas; los clientes y leads del mockup son ficticios).
 - **Contexto:** arriba de los canales Wins y Agendas del chat va un resumen del día que se mueve durante el día. Los reportes del día llegan a la noche y no sirven para eso.

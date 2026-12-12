@@ -1,4 +1,4 @@
-"""El resumen del día arriba de los canales Wins y Agendas del chat de la Academia (ADR-W569, Academia ADR-397).
+"""El resumen del día arriba de los canales Wins y Agendas del chat de la Academia (ADR-W570, Academia ADR-397).
 
 - Ventas (Wins): el cash collected de hoy (FinancialSale del día, mismo criterio que el reporte del closer), cuántas ventas
   y señas, el ranking de closers por cash y las llamadas de venta que faltan hoy, con la próxima.
