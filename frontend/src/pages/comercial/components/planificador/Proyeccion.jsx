@@ -54,26 +54,26 @@ const Pista = ({ proy, mesPasado }) => {
 };
 
 /**
- * Los días hábiles que faltan, con −/+ para sacar los que no se trabaja (fiestas, ADR-W560). Menos días,
+ * Los días de trabajo que faltan (lunes a sábado), con −/+ para sacar las fiestas (ADR-W560). Menos días,
  * menos agendas, ventas y cash por delante; las cuotas siguen su promedio.
  */
 const DiasHabiles = ({ dias, onCambiar }) => (
     <span className="pl-dato">
-        <span className="pl-dato-l">Días hábiles que faltan
-            <Tip titulo="Días hábiles que faltan" texto="De lunes a viernes, con hoy, sin los días que no se trabaja. Diciembre arranca con 5 menos por las fiestas: con −/+ lo cambiás y se guarda con Guardar." />
+        <span className="pl-dato-l">Días de trabajo que faltan
+            <Tip titulo="Días de trabajo que faltan" texto="De lunes a sábado, con hoy, sin las fiestas. Diciembre arranca con 5 de fiesta: con −/+ lo cambiás y se guarda con Guardar." />
         </span>
         <span className="pl-dato-v num">
-            <Cifra tag="span" valor={`${dias.habRestantes} de ${dias.habTotal}`} desdeAnterior />
+            <Cifra tag="span" valor={`${dias.quedan} de ${dias.labTotal}`} desdeAnterior />
             <span className="pl-pasos pl-pasos--chico">
-                <button type="button" onClick={() => onCambiar(dias.menos + 1)} disabled={dias.habRestantes < 1} aria-label="Sacar un día hábil">
+                <button type="button" onClick={() => onCambiar(dias.menos + 1)} disabled={dias.quedan < 1} aria-label="Sumar un día de fiesta">
                     <Minus size={12} aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => onCambiar(Math.max(0, dias.menos - 1))} disabled={dias.menos < 1} aria-label="Devolver un día hábil">
+                <button type="button" onClick={() => onCambiar(Math.max(0, dias.menos - 1))} disabled={dias.menos < 1} aria-label="Quitar un día de fiesta">
                     <Plus size={12} aria-hidden="true" />
                 </button>
             </span>
         </span>
-        {dias.menos > 0 && <span className="pl-dato-menos num">{dias.menos} sin trabajar</span>}
+        {dias.menos > 0 && <span className="pl-dato-menos num">{dias.menos} de fiesta</span>}
     </span>
 );
 
@@ -102,7 +102,7 @@ const Cierre = ({ p }) => {
             <Pista proy={proy} mesPasado={mesPasado} />
             <div className="pl-datos">
                 <Dato label="Falta entrar" valor={dinero(proy.esc.cash - proy.hecho.cash)} />
-                <DiasHabiles dias={dias} onCambiar={p.setDiasMenos} />
+                <DiasHabiles dias={dias} onCambiar={p.setFiestas} />
                 {datos.en_calendario && <Dato label="Llamadas en calendario" valor={entero(datos.en_calendario.agendas)} tip="Llamadas de Closing ya agendadas de hoy a fin de mes." />}
                 <Dato label="Ventas" valor={entero(proy.esc.ventas)} />
                 {proy.esc.gasto > 0 && <Dato label="ROAS" valor={veces(proy.esc.nuevas / proy.esc.gasto)} tip="New cash del mes por cada dólar invertido en anuncios." />}
@@ -168,7 +168,7 @@ const Proyeccion = ({ p }) => {
             <UltimaSemana datos={p.datos} />
             <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes)} valores={p.ajustes} onCambiar={p.ajustar} leadsEditables
                 cab={{ label: `Cierre de ${p.dias.etiqueta}`, valor: p.proy.esc.cash, base: p.proy.base.cash }}
-                sub={`${p.dias.habRestantes} días hábiles que quedan`}
+                sub={`${p.dias.quedan} días de trabajo que quedan`}
                 tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Los que tienen −/+ se escriben (agendas de cada setter, agendas y leads de Workshop, ventas, ticket, cuotas) y mueven el cierre. Las agendas de cada setter salen de cuántas sacó en la ventana elegida." />
         </div>
     );

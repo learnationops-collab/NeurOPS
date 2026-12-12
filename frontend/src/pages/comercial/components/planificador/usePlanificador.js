@@ -45,7 +45,7 @@ const soltarProy = (clave, claves) => {
  * Estado y cuentas del Planificador. Los ajustes y las palancas viven SOLO acá, en memoria: no se
  * guardan ni viajan al servidor, así que recargar la página los deshace.
  */
-/** Lo guardado de los días que no se trabaja: vacío es «los del mes». */
+/** Lo guardado de las fiestas: vacío es «las del mes». */
 const tocadoDias = (v) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
 
 export default function usePlanificador(permitido) {
@@ -54,8 +54,8 @@ export default function usePlanificador(permitido) {
     // Proyección: con qué se proyecta lo que falta del mes, y los ajustes de «¿Y si…?».
     const [modo, setModo] = useState('30');
     const [ajustes, setAjustes] = useState({});
-    // Días hábiles que no se trabaja este mes (ADR-W560); null = los del mes (diciembre, 5).
-    const [diasMenos, setDiasMenos] = useState(null);
+    // Días de fiesta de este mes (ADR-W560); null = los del mes (diciembre, 5).
+    const [fiestas, setFiestas] = useState(null);
     // Simulación: la base, las palancas y el mes que se mira.
     const [linea, setLinea] = useState('30');
     const [palancas, setPalancas] = useState({});
@@ -73,16 +73,16 @@ export default function usePlanificador(permitido) {
         getPlanificadorGuardado().then((g) => {
             const pr = g?.proyeccion?.valor;
             const si = g?.simulacion?.valor;
-            if (pr) { setModo(pr.modo || '30'); setAjustes(pr.ajustes || {}); setMetaProy(pr.meta || ''); setDiasMenos(tocadoDias(pr.dias_menos)); }
+            if (pr) { setModo(pr.modo || '30'); setAjustes(pr.ajustes || {}); setMetaProy(pr.meta || ''); setFiestas(tocadoDias(pr.fiestas)); }
             if (si) { setLinea(si.linea || '30'); setPalancas(si.palancas || {}); setMeta(si.meta || ''); }
             setGuardado(g || {});
         }).catch(() => setGuardado({}));
     }, [permitido]);
 
     const actual = useMemo(() => ({
-        proyeccion: { modo, ajustes, meta: metaProy, dias_menos: diasMenos ?? '' },
+        proyeccion: { modo, ajustes, meta: metaProy, fiestas: fiestas ?? '' },
         simulacion: { linea, palancas, meta },
-    }), [modo, ajustes, metaProy, diasMenos, linea, palancas, meta]);
+    }), [modo, ajustes, metaProy, fiestas, linea, palancas, meta]);
     const guardar = useCallback((clave) => {
         setGuardando(clave);
         guardarPlanificador(clave, actual[clave])
@@ -100,8 +100,8 @@ export default function usePlanificador(permitido) {
     const dias = useMemo(() => {
         if (!datos) return null;
         const d = diasDelMes(datos.hoy);
-        return conDiasMenos(d, diasMenos ?? MENOS_POR_MES[d.mes] ?? 0);
-    }, [datos, diasMenos]);
+        return conDiasMenos(d, fiestas ?? MENOS_POR_MES[d.mes] ?? 0);
+    }, [datos, fiestas]);
     const proy = useMemo(() => (datos ? proyectarMes(datos, dias, modo, ajustes) : null), [datos, dias, modo, ajustes]);
     const meses = useMemo(() => (datos ? mesesAdelante(datos.hoy, MESES_SIM) : []), [datos]);
     const sim = useMemo(() => {
@@ -111,7 +111,7 @@ export default function usePlanificador(permitido) {
     }, [datos, linea, meses, palancas]);
 
     return {
-        datos, falla, cargar, dias, proy, modo, setModo, ajustes, setDiasMenos,
+        datos, falla, cargar, dias, proy, modo, setModo, ajustes, setFiestas,
         ajustar: useMemo(() => poner(setAjustes, soltarProy), []), limpiarAjustes: useCallback(() => setAjustes({}), []),
         sim, meses, linea, setLinea, palancas, mover: useMemo(() => poner(setPalancas, soltarSim), []),
         restablecer: useCallback(() => setPalancas({}), []), foco, setFoco, meta, setMeta, metaProy, setMetaProy,

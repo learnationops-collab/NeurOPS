@@ -1234,4 +1234,5 @@
 ### 12/12/2026 · Diciembre se proyecta con 5 días menos (ADR-W560)
 - La Proyección resta los días que no se trabaja: diciembre arranca con 5 menos por las fiestas.
 - Con −/+ en «Días hábiles que faltan» se cambia y se guarda con Guardar. Menos días, menos agendas, ventas y cash por delante.
+- Corrección: los días de trabajo se cuentan de lunes a sábado (hoy quedan 17; con 5 de fiesta, 12). El dato pasa a llamarse «Días de trabajo que faltan».
 

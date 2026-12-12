@@ -4756,9 +4756,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Fecha:** 2026-12-12 · **Estado:** implementada · **Subsistema:** Planificador. `frontend/src/pages/comercial/components/planificador/`: `series.js` (`MENOS_POR_MES`, `conDiasMenos`), `usePlanificador.js`, `modelo.js` (`restoBase`), `Proyeccion.jsx` (`DiasHabiles`). Sigue a ADR-W552.
 - **Contexto:** Mario pidió que la Proyección de diciembre cuente con unos 5 días menos de trabajo por las fiestas, para ver el cierre con menos tiempo.
 - **Decisión:**
-  - Los días hábiles que faltan restan los que no se trabaja. Diciembre arranca con 5 (`MENOS_POR_MES`); el resto de los meses, con 0.
-  - En el dato «Días hábiles que faltan» hay −/+ para sacar o devolver días; se guarda con Guardar de la Proyección (`dias_menos`), aparte de los «¿Y si…?» (Volver al promedio no lo toca).
-  - Lo que sale del ritmo por día (agendas, ventas, new cash, señas, leads, inversión) se multiplica por los días que se trabaja. Con Tendencia, el pronóstico del servidor se achica en la misma proporción. Las cuotas siguen su promedio histórico y las llamadas ya agendadas siguen siendo el piso.
+  - Los días de trabajo se cuentan de lunes a sábado, como los cuenta el equipo (el 12/12 quedan 17). Se restan las fiestas: diciembre arranca con 5 (`MENOS_POR_MES`), así quedan 12; el resto de los meses, con 0.
+  - En el dato «Días de trabajo que faltan» hay −/+ para las fiestas; se guarda con Guardar de la Proyección (`fiestas`), aparte de los «¿Y si…?» (Volver al promedio no lo toca). Un primer `dias_menos` contaba de lunes a viernes y se ignora.
+  - El ritmo es por día de lunes a viernes (lo del sábado ya está adentro), así que los días hábiles que faltan se achican en la misma proporción que los de trabajo: 14 × 12/17 ≈ 9.9. Eso multiplica agendas, ventas, new cash, señas, leads e inversión. Con Tendencia, el pronóstico del servidor se achica igual. Las cuotas siguen su promedio histórico y las llamadas ya agendadas siguen siendo el piso.
   - Los objetivos por día y por semana usan los días que quedan.
 - **Qué se pierde:** nada; la Simulación sigue contando todos los días hábiles.
 - **Consecuencias:** sin migración.

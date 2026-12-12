@@ -70,19 +70,34 @@ export const diasDelMes = (hoyIso) => {
         mes: hoy.getMonth(), etiqueta: MESES[hoy.getMonth()],
         total: ultimo.getDate(), pasados: hoy.getDate() - 1, restantes: ultimo.getDate() - hoy.getDate() + 1,
         habTotal, habPasados, habRestantes: habTotal - habPasados,
+        // Lunes a sábado, como cuenta el equipo los días de trabajo (ADR-W560).
+        labTotal: deTrabajo(primero, ultimo), labRestantes: deTrabajo(hoy, ultimo),
     };
 };
 
 /**
- * Días hábiles del mes que no se trabaja por fiestas (ADR-W560): diciembre arranca con 5 menos. Se
- * restan de los que faltan; la Proyección se puede mover con −/+ y se guarda con el escenario.
+ * Días de fiesta del mes que no se trabaja (ADR-W560): diciembre arranca con 5. Se restan de los días
+ * de trabajo que faltan (lunes a sábado); la Proyección los mueve con −/+ y se guardan con el escenario.
  */
 export const MENOS_POR_MES = { 11: 5 };
 
-/** `dias` sin los días que no se trabaja (nunca menos de 0 de los que faltan). */
+/**
+ * `dias` sin las fiestas. `quedan`: días de trabajo que faltan (lunes a sábado). El ritmo es por día de
+ * lunes a viernes (lo del sábado ya está adentro), así que `habRestantes` se achica en la misma
+ * proporción: 14 de lunes a viernes × 12 de 17 días de trabajo ≈ 9.9.
+ */
 export const conDiasMenos = (dias, pedidos) => {
-    const menos = Math.max(0, Math.min(Math.round(Number(pedidos) || 0), dias.habRestantes));
-    return { ...dias, menos, habSinMenos: dias.habRestantes, habRestantes: dias.habRestantes - menos, habTotal: dias.habTotal - menos };
+    const menos = Math.max(0, Math.min(Math.round(Number(pedidos) || 0), dias.labRestantes));
+    const quedan = dias.labRestantes - menos;
+    const k = dias.labRestantes > 0 ? quedan / dias.labRestantes : 0;
+    return { ...dias, menos, quedan, labTotal: dias.labTotal - menos, habSinMenos: dias.habRestantes, habRestantes: dias.habRestantes * k };
+};
+
+/** Días de trabajo (lunes a sábado) entre dos fechas, con las dos (ADR-W560). */
+const deTrabajo = (desde, hasta) => {
+    let n = 0;
+    for (let t = desde.getTime(); t <= hasta.getTime(); t += DIA_MS) if (new Date(t).getDay() !== 0) n += 1;
+    return n;
 };
 
 /** Los meses que se simulan, empezando por el actual, con sus días hábiles. */
