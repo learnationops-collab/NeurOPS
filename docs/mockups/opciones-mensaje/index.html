@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es" class="dark" data-theme-style="modern">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opciones del mensaje y visor de imágenes · mockup</title>
+<!-- Revisión de ADR-348 y ADR-349 (Academia), que se hicieron sin mockup. Los tres puntos, la barra, la fila de emojis,
+     las reacciones y el visor son el HTML real de producción (x-chat.message-actions, x-chat.reactions, x-chat.lightbox),
+     con el CSS de la Academia de hoy (academia.css). Los mensajes y las imágenes son de ejemplo. -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="academia.css">
+<script>
+  window.Livewire = { dispatch() {} };
+  document.addEventListener('alpine:init', () => { Alpine.magic('wire', () => new Proxy({}, { get: () => () => {} })); });
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  [x-cloak] { display: none !important; }
+  body { font-family: Montserrat, sans-serif; margin: 0; padding-bottom: 80px; }
+  .wrap { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 24px; max-width: 1180px; margin: 0 auto; padding: 24px; }
+  .canal { border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: rgba(255,255,255,.02); margin: 0 auto; width: 100%; transition: max-width .3s; }
+  .canal.tel { max-width: 390px; }
+  .canal header { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; }
+  .preg { position: sticky; top: 24px; align-self: start; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; background: rgba(255,255,255,.03); font-size: 13px; line-height: 1.5; }
+  .preg h2 { margin: 0 0 4px; font-size: 15px; } .preg > p { margin: 0 0 12px; opacity: .7; font-size: 12px; }
+  .preg ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 12px; } .preg li b { display: block; } .preg li span { opacity: .75; }
+  .mk { position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; gap: 8px; align-items: center; padding: 10px 16px; background: rgba(10,10,30,.92); border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #ccc; }
+  .mk b { color: #fff; } .mk button { border: 1px solid rgba(255,255,255,.15); background: transparent; color: #ddd; border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; }
+  .mk button.on { background: #8b7bff; border-color: #8b7bff; color: #fff; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .preg { position: static; } }
+</style>
+</head>
+<script>function mkRoot() { return { tel: location.hash.includes('tel'),
+    recientes: [], quick: ["🔥", "❤️", "🥷", "🧙‍♂️", "🧑‍🔬", "🧑‍🎨", "👍", "✅", "🙌", "😂"], emojiNames: {"🔥": "Fuego", "❤️": "Me encanta", "🥷": "Ninja", "🧙‍♂️": "Mago", "🧑‍🔬": "Científico", "🧑‍🎨": "Pintor", "👍": "De acuerdo", "✅": "Listo", "🙌": "Bien ahí", "😂": "Me hace reír"},
+    rapidos() { return [...new Set([...this.recientes, ...this.quick])].slice(0, window.innerWidth < 640 ? 5 : 6); },
+    recordar(e) { this.recientes = [e, ...this.recientes.filter(x => x !== e)].slice(0, 18); },
+    quickReact(t, e) { this.recordar(e); this.$dispatch('chat-reacted', { t, e }); },
+    openPicker() { alert('Acá se abre el selector grande de emojis (no está en el mockup).'); } }; }</script>
+<body class="bg-theme-bg text-theme-text" x-data="mkRoot()">
+<div class="wrap">
+  <div class="canal" :class="tel && 'tel'">
+    <header># Marketing <small style="opacity:.6;font-weight:500">aprobado: la fila de emojis ya abierta (ADR-398)</small></header>
+    <div class="px-4 py-4"><div class="group relative -mx-2 px-2 py-1.5 rounded-xl hover:bg-theme-element/40 focus-within:bg-theme-element/40 outline-none flex items-start gap-3 " tabindex="-1" x-data="{ editing: false, draft: '', kinds: {} }">
+  <div class="shrink-0 mt-[18px]"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ct-3">M</span></div>
+  <div class="max-w-[min(85%,calc(100%-5rem))] sm:max-w-[75%] flex flex-col items-start">
+    <span class="flex items-center gap-1.5 text-[10px] font-bold mb-1 ml-1 text-theme-muted">Mario</span>    <div class="relative max-w-full">
+      <div x-data="{ open: false, menu: false, up: false, emo: false, below: false, puse: [],
+        // La caja que corta lo que se sale (la lista con scroll), achicada a la pantalla.
+        box() {
+            let b = this.$root.parentElement;
+            while (b && ! /(auto|scroll|hidden)/.test(getComputedStyle(b).overflowY)) b = b.parentElement;
+            const r = (b || document.documentElement).getBoundingClientRect();
+            return { t: Math.max(r.top, 0), b: Math.min(r.bottom, innerHeight), l: Math.max(r.left, 0) + 6, r: Math.min(r.right, innerWidth) - 6 };
+        },
+        // Corre de costado lo que se sale de la lista (la barra o el menú).
+        shift(el) {
+            if (! el) return;
+            el.style.transform = '';
+            const k = this.box(), r = el.getBoundingClientRect();
+            const dx = r.left < k.l ? k.l - r.left : (r.right > k.r ? k.r - r.right : 0);
+            if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+        },
+        // Arriba de los tres puntos; si arriba no entra (el primer mensaje), abajo. Después, adentro de la lista.
+        fit() {
+            this.below = false;
+            this.$nextTick(() => {
+                const p = this.$refs.pos; if (! p) return;
+                if (p.getBoundingClientRect().top < this.box().t + 4) this.below = true;
+                this.$nextTick(() => this.shift(p));
+            });
+        },
+        show(e) {
+            this.open = ! this.open; this.menu = false; this.emo = false;
+            if (! this.open) return;
+            this.emo = true; try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (err) { this.puse = [] }
+            this.fit();
+            // Con el teclado, el foco entra a la barra
+            if (e && e.detail === 0) this.$nextTick(() => this.$refs.bar?.querySelector('button')?.focus());
+        },
+        close(back) {
+            const was = this.open; this.open = false; this.menu = false; this.emo = false;
+            if (back && was) this.$refs.dots?.focus();
+        },
+        // Al abrir la fila, las que ya puse según el servidor; después, cada toque (aquí o en el selector grande) la da vuelta.
+        emoji() {
+            this.emo = ! this.emo; this.menu = false;
+            if (this.emo) try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (e) { this.puse = [] }
+            this.fit();
+        },
+        flip(em) { this.puse = this.puse.includes(em) ? this.puse.filter(x => x !== em) : [...this.puse, em]; },
+        toggle() {
+            this.menu = ! this.menu;
+            if (! this.menu) return;
+            this.up = false;
+            this.$nextTick(() => {
+                const m = this.$refs.menu; if (! m) return;
+                const k = this.box(), r = this.$refs.bar.getBoundingClientRect();
+                const below = k.b - r.bottom, above = r.top - k.t;
+                this.up = below < m.offsetHeight + 12 && above > below;
+                this.$nextTick(() => { this.shift(m); m.scrollIntoView({ block: 'nearest' }); });
+            });
+        } }" data-mine="[&quot;🔥&quot;]"
+    @chat-reacted.window="$event.detail.t === 'm:1' && flip($event.detail.e)"
+    @click.outside="close()" @keydown.escape="if (open || menu) { $event.stopPropagation(); close(true) }"
+    x-bind:class="(open || menu || picker.target === 'm:1') && '!z-30'"
+    class="z-10 absolute top-[7px] left-full ml-1">
+    
+    <button type="button" x-ref="dots" aria-label="Opciones del mensaje" aria-haspopup="true" x-bind:aria-expanded="open"
+        x-on:click="show($event)"
+        x-bind:class="(open || picker.target === 'm:1') && '!opacity-100 bg-theme-element !text-theme-main'"
+        class="chat-dots size-7 touch-manipulation inline-flex items-center justify-center rounded-full text-theme-muted hover:text-theme-main hover:bg-theme-element/70
+            opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100
+            transition-[opacity,color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+        <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px]" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM8.5 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM15.5 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
+</svg>
+
+            </button>
+
+    <div x-ref="pos" x-bind:class="below ? 'top-full mt-1' : 'bottom-full mb-1'" class="absolute right-0">
+    <div x-ref="bar" x-show="open || picker.target === 'm:1'" x-cloak
+        x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-1" x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        
+        x-on:click="const b = $event.target.closest('button'); if (b && ! b.hasAttribute('data-keep') && ! b.closest('[role=menu]')) open = false"
+        class="chat-tools relative flex items-center gap-0.5 p-1 rounded-2xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-nowrap origin-bottom-right">
+            <button type="button" aria-label="Reaccionar" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-yellow-500 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 hover:bg-yellow-500/15" data-keep="data-keep" x-on:click="emoji()" x-bind:aria-expanded="emo" x-bind:class="emo && '!bg-yellow-500/15'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.536-4.464a.75.75 0 1 0-1.061-1.061 3.5 3.5 0 0 1-4.95 0 .75.75 0 0 0-1.06 1.06 5 5 0 0 0 7.07 0ZM9 8.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S7.448 7 8 7s1 .672 1 1.5Zm3 1.5c.552 0 1-.672 1-1.5S12.552 7 12 7s-1 .672-1 1.5.448 1.5 1 1.5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Reaccionar</span>
+</button>
+        
+        <template x-if="emo">
+            <div class="flex items-center gap-0.5">
+                <template x-for="(em, i) in rapidos()" :key="em">
+                    <button type="button" data-keep x-on:click="quickReact('m:1', em)" x-bind:aria-label="emojiNames[em] || em"
+                        x-bind:aria-pressed="puse.includes(em)" x-bind:style="`--i: ${i}`"
+                        x-bind:class="puse.includes(em) && 'is-on bg-brand/15 ring-2 ring-inset ring-brand/60'"
+                        class="chat-emo group/tool relative size-9 shrink-0 touch-manipulation inline-flex items-center justify-center rounded-lg hover:bg-theme-element transition-[background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+                        <span class="text-[18px] leading-none transition-transform duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:scale-125 motion-safe:group-hover/tool:-translate-y-0.5" x-text="em"></span>
+                        <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+                            bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+                            opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100" x-text="emojiNames[em] || ''"></span>
+                    </button>
+                </template>
+                <button type="button" aria-label="Todos los emojis" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click.stop="openPicker('m:1', $event)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Todos los emojis</span>
+</button>
+            </div>
+        </template>
+            <div x-show="! emo" class="flex items-center gap-0.5">
+            <span class="w-px h-5 mx-0.5 bg-theme-element"></span>            <button type="button" aria-label="Responder" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-teal-500 dark:text-teal-400 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-teal-500/15" wire:click="replyToMessage(1, &#039;&#039;)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Responder</span>
+</button>
+                            <button type="button" aria-label="Seguimiento" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/15" x-on:click="Livewire.dispatch('open-chat-follow-up', { mensaje: 1 })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Seguimiento</span>
+</button>
+                                        <button type="button" aria-label="Preguntarle a Learnito" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-500/15" x-on:click="Livewire.dispatch('open-learnito', { q: 'Sobre el mensaje: ' })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Preguntarle a Learnito</span>
+</button>
+                                        <button type="button" aria-label="Más" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click="toggle()" x-bind:aria-expanded="menu" x-bind:class="menu && 'bg-theme-element !text-theme-main'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM10 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM11.5 15.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Más</span>
+</button>
+                    </div>
+
+            <div x-ref="menu" x-show="menu" x-cloak x-transition.opacity.duration.120ms role="menu" x-bind:class="up ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
+            class="absolute w-52 p-1 rounded-xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-normal right-0">
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" x-data="{ done: false }"
+                    x-on:click="navigator.clipboard.writeText('Chicos, miren c\u00f3mo qued\u00f3 la landing nueva del workshop \ud83d\udc47'); done = true; setTimeout(() => { done = false; close() }, 700)">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-violet-500" x-show="! done" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z"/>
+  <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z"/>
+</svg>
+
+                            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-live" x-show="done" x-cloak="x-cloak" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span x-text="done ? 'Copiado' : 'Copiar'">Copiar</span>
+                </button>
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" title="Para vos o para alguien, en Leadership"
+                    x-on:click="close(); Livewire.dispatch('open-message-task', { mensaje: 1, texto: 'Chicos, miren c\u00f3mo qued\u00f3 la landing nueva del workshop \ud83d\udc47', canal: 'Marketing' })">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-emerald-500" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M18 5.25a2.25 2.25 0 0 0-2.012-2.238A2.25 2.25 0 0 0 13.75 1h-1.5a2.25 2.25 0 0 0-2.238 2.012c-.875.092-1.6.686-1.884 1.488H11A2.5 2.5 0 0 1 13.5 7v7h2.25A2.25 2.25 0 0 0 18 11.75v-6.5ZM12.25 2.5a.75.75 0 0 0-.75.75v.25h3v-.25a.75.75 0 0 0-.75-.75h-1.5Z" clip-rule="evenodd"/>
+  <path fill-rule="evenodd" d="M3 6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H3Zm6.874 4.166a.75.75 0 1 0-1.248-.832l-2.493 3.739-.853-.853a.75.75 0 0 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.154-.114l3-4.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Pasar a tarea
+                </button>
+                                            </div>
+        </div>
+    </div>
+</div>
+      <div class="relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed shadow-sm bg-theme-item text-theme-main border border-white/5 rounded-2xl rounded-tl-sm">
+                  <a href="img1.svg" target="_blank" class="block my-1 w-fit cursor-zoom-in" data-chat-img="demo" data-name="captura-1.png"
+             x-on:click="if ($event.metaKey || $event.ctrlKey || $event.shiftKey || $event.altKey) return; $event.preventDefault(); $dispatch('chat-lightbox', { owner: 'demo', src: $el.href })">
+            <img src="img1.svg" alt="captura" class="max-h-64 rounded-xl object-contain transition-[filter] duration-150 hover:brightness-110">
+          </a>
+                <p>Chicos, miren cómo quedó la landing nueva del workshop 👇</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-1 mt-1">
+                    <span class="chat-reac-wrap relative inline-flex">
+        <button type="button" wire:click="react('m:1', 'fire')"
+            aria-label="Fuego, 3: Vos, Andi, Belu"
+            aria-pressed="true"
+            class="chat-reac group/reac inline-flex items-center gap-1.5 h-7 pl-1.5 pr-2 rounded-full text-xs font-bold tabular-nums transition-[background-color,box-shadow,scale] duration-150 active:scale-90 chat-reac--mia">
+            <span class="text-[15px] leading-none transition-transform duration-200 ease-out motion-safe:group-hover/reac:scale-125">🔥</span>3
+        </button>
+        
+        <span role="tooltip" class="chat-reac-tip pointer-events-none absolute bottom-full mb-1.5 z-40 w-max max-w-56 rounded-xl px-2.5 py-2 text-left shadow-xl left-0">
+            <span class="flex items-center gap-1.5 text-[11px] font-black"><span class="text-base leading-none">🔥</span>Fuego · 3</span>
+            <span class="mt-1 block text-[11px] font-medium leading-snug opacity-85">Vos, Andi, Belu</span>        </span>
+        </span>
+                    <span class="chat-reac-wrap relative inline-flex">
+        <button type="button" wire:click="react('m:1', '👏')"
+            aria-label="Aplausos, 2: Andi, Dari"
+            aria-pressed="false"
+            class="chat-reac group/reac inline-flex items-center gap-1.5 h-7 pl-1.5 pr-2 rounded-full text-xs font-bold tabular-nums transition-[background-color,box-shadow,scale] duration-150 active:scale-90 ct-3 text-theme-muted hover:text-theme-main">
+            <span class="text-[15px] leading-none transition-transform duration-200 ease-out motion-safe:group-hover/reac:scale-125">👏</span>2
+        </button>
+        
+        <span role="tooltip" class="chat-reac-tip pointer-events-none absolute bottom-full mb-1.5 z-40 w-max max-w-56 rounded-xl px-2.5 py-2 text-left shadow-xl left-0">
+            <span class="flex items-center gap-1.5 text-[11px] font-black"><span class="text-base leading-none">👏</span>Aplausos · 2</span>
+            <span class="mt-1 block text-[11px] font-medium leading-snug opacity-85">Andi, Dari</span>        </span>
+        </span>
+        <button type="button" aria-label="Agregar una reacción" title="Agregar una reacción"
+        x-on:click.stop="openPicker('m:1', $event)"
+        class="inline-flex items-center justify-center h-7 w-8 rounded-full text-theme-muted hover:text-yellow-400 hover:bg-yellow-400/12 ring-1 ring-dashed ring-theme-border transition">
+        <svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM6 8c.552 0 1-.672 1-1.5S6.552 5 6 5s-1 .672-1 1.5S5.448 8 6 8Zm5-1.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S9.448 5 10 5s1 .672 1 1.5Zm.005 4.245a.75.75 0 0 0-1.06 0 2.75 2.75 0 0 1-3.89 0 .75.75 0 0 0-1.06 1.06 4.25 4.25 0 0 0 6.01 0 .75.75 0 0 0 0-1.06Z" clip-rule="evenodd"/>
+</svg>
+
+            </button>
+</div>
+  </div>
+</div>
+<div class="group relative -mx-2 px-2 py-1.5 rounded-xl hover:bg-theme-element/40 focus-within:bg-theme-element/40 outline-none flex items-start gap-3 flex-row-reverse" tabindex="-1" x-data="{ editing: false, draft: '', kinds: {} }">
+  <div class="shrink-0"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ct-3">S</span></div>
+  <div class="max-w-[min(85%,calc(100%-5rem))] sm:max-w-[75%] flex flex-col items-end">
+        <div class="relative max-w-full">
+      <div x-data="{ open: false, menu: false, up: false, emo: false, below: false, puse: [],
+        // La caja que corta lo que se sale (la lista con scroll), achicada a la pantalla.
+        box() {
+            let b = this.$root.parentElement;
+            while (b && ! /(auto|scroll|hidden)/.test(getComputedStyle(b).overflowY)) b = b.parentElement;
+            const r = (b || document.documentElement).getBoundingClientRect();
+            return { t: Math.max(r.top, 0), b: Math.min(r.bottom, innerHeight), l: Math.max(r.left, 0) + 6, r: Math.min(r.right, innerWidth) - 6 };
+        },
+        // Corre de costado lo que se sale de la lista (la barra o el menú).
+        shift(el) {
+            if (! el) return;
+            el.style.transform = '';
+            const k = this.box(), r = el.getBoundingClientRect();
+            const dx = r.left < k.l ? k.l - r.left : (r.right > k.r ? k.r - r.right : 0);
+            if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+        },
+        // Arriba de los tres puntos; si arriba no entra (el primer mensaje), abajo. Después, adentro de la lista.
+        fit() {
+            this.below = false;
+            this.$nextTick(() => {
+                const p = this.$refs.pos; if (! p) return;
+                if (p.getBoundingClientRect().top < this.box().t + 4) this.below = true;
+                this.$nextTick(() => this.shift(p));
+            });
+        },
+        show(e) {
+            this.open = ! this.open; this.menu = false; this.emo = false;
+            if (! this.open) return;
+            this.emo = true; try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (err) { this.puse = [] }
+            this.fit();
+            // Con el teclado, el foco entra a la barra
+            if (e && e.detail === 0) this.$nextTick(() => this.$refs.bar?.querySelector('button')?.focus());
+        },
+        close(back) {
+            const was = this.open; this.open = false; this.menu = false; this.emo = false;
+            if (back && was) this.$refs.dots?.focus();
+        },
+        // Al abrir la fila, las que ya puse según el servidor; después, cada toque (aquí o en el selector grande) la da vuelta.
+        emoji() {
+            this.emo = ! this.emo; this.menu = false;
+            if (this.emo) try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (e) { this.puse = [] }
+            this.fit();
+        },
+        flip(em) { this.puse = this.puse.includes(em) ? this.puse.filter(x => x !== em) : [...this.puse, em]; },
+        toggle() {
+            this.menu = ! this.menu;
+            if (! this.menu) return;
+            this.up = false;
+            this.$nextTick(() => {
+                const m = this.$refs.menu; if (! m) return;
+                const k = this.box(), r = this.$refs.bar.getBoundingClientRect();
+                const below = k.b - r.bottom, above = r.top - k.t;
+                this.up = below < m.offsetHeight + 12 && above > below;
+                this.$nextTick(() => { this.shift(m); m.scrollIntoView({ block: 'nearest' }); });
+            });
+        } }" data-mine="[]"
+    @chat-reacted.window="$event.detail.t === 'm:2' && flip($event.detail.e)"
+    @click.outside="close()" @keydown.escape="if (open || menu) { $event.stopPropagation(); close(true) }"
+    x-bind:class="(open || menu || picker.target === 'm:2') && '!z-30'"
+    class="z-10 absolute top-[7px] right-full mr-1">
+    
+    <button type="button" x-ref="dots" aria-label="Opciones del mensaje" aria-haspopup="true" x-bind:aria-expanded="open"
+        x-on:click="show($event)"
+        x-bind:class="(open || picker.target === 'm:2') && '!opacity-100 bg-theme-element !text-theme-main'"
+        class="chat-dots size-7 touch-manipulation inline-flex items-center justify-center rounded-full text-theme-muted hover:text-theme-main hover:bg-theme-element/70
+            opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100
+            transition-[opacity,color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+        <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px]" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM8.5 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM15.5 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
+</svg>
+
+            </button>
+
+    <div x-ref="pos" x-bind:class="below ? 'top-full mt-1' : 'bottom-full mb-1'" class="absolute left-0">
+    <div x-ref="bar" x-show="open || picker.target === 'm:2'" x-cloak
+        x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-1" x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        
+        x-on:click="const b = $event.target.closest('button'); if (b && ! b.hasAttribute('data-keep') && ! b.closest('[role=menu]')) open = false"
+        class="chat-tools relative flex items-center gap-0.5 p-1 rounded-2xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-nowrap origin-bottom-left">
+            <button type="button" aria-label="Reaccionar" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-yellow-500 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 hover:bg-yellow-500/15" data-keep="data-keep" x-on:click="emoji()" x-bind:aria-expanded="emo" x-bind:class="emo && '!bg-yellow-500/15'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.536-4.464a.75.75 0 1 0-1.061-1.061 3.5 3.5 0 0 1-4.95 0 .75.75 0 0 0-1.06 1.06 5 5 0 0 0 7.07 0ZM9 8.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S7.448 7 8 7s1 .672 1 1.5Zm3 1.5c.552 0 1-.672 1-1.5S12.552 7 12 7s-1 .672-1 1.5.448 1.5 1 1.5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Reaccionar</span>
+</button>
+        
+        <template x-if="emo">
+            <div class="flex items-center gap-0.5">
+                <template x-for="(em, i) in rapidos()" :key="em">
+                    <button type="button" data-keep x-on:click="quickReact('m:2', em)" x-bind:aria-label="emojiNames[em] || em"
+                        x-bind:aria-pressed="puse.includes(em)" x-bind:style="`--i: ${i}`"
+                        x-bind:class="puse.includes(em) && 'is-on bg-brand/15 ring-2 ring-inset ring-brand/60'"
+                        class="chat-emo group/tool relative size-9 shrink-0 touch-manipulation inline-flex items-center justify-center rounded-lg hover:bg-theme-element transition-[background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+                        <span class="text-[18px] leading-none transition-transform duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:scale-125 motion-safe:group-hover/tool:-translate-y-0.5" x-text="em"></span>
+                        <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+                            bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+                            opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100" x-text="emojiNames[em] || ''"></span>
+                    </button>
+                </template>
+                <button type="button" aria-label="Todos los emojis" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click.stop="openPicker('m:2', $event)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Todos los emojis</span>
+</button>
+            </div>
+        </template>
+            <div x-show="! emo" class="flex items-center gap-0.5">
+            <span class="w-px h-5 mx-0.5 bg-theme-element"></span>            <button type="button" aria-label="Responder" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-teal-500 dark:text-teal-400 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-teal-500/15" wire:click="replyToMessage(2, &#039;&#039;)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Responder</span>
+</button>
+                            <button type="button" aria-label="Seguimiento" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/15" x-on:click="Livewire.dispatch('open-chat-follow-up', { mensaje: 2 })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Seguimiento</span>
+</button>
+                                        <button type="button" aria-label="Preguntarle a Learnito" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-500/15" x-on:click="Livewire.dispatch('open-learnito', { q: 'Sobre el mensaje: ' })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Preguntarle a Learnito</span>
+</button>
+                                        <button type="button" aria-label="Más" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click="toggle()" x-bind:aria-expanded="menu" x-bind:class="menu && 'bg-theme-element !text-theme-main'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM10 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM11.5 15.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Más</span>
+</button>
+                    </div>
+
+            <div x-ref="menu" x-show="menu" x-cloak x-transition.opacity.duration.120ms role="menu" x-bind:class="up ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
+            class="absolute w-52 p-1 rounded-xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-normal left-0">
+                            <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" x-on:click="close(); editing = true; $nextTick(() => $refs.edit?.focus())">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-amber-500" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z"/>
+  <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z"/>
+</svg>
+
+        Editar
+                </button>
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" x-data="{ done: false }"
+                    x-on:click="navigator.clipboard.writeText('Qued\u00f3 buen\u00edsima. Le paso el link a Paula para los DMs.'); done = true; setTimeout(() => { done = false; close() }, 700)">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-violet-500" x-show="! done" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z"/>
+  <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z"/>
+</svg>
+
+                            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-live" x-show="done" x-cloak="x-cloak" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span x-text="done ? 'Copiado' : 'Copiar'">Copiar</span>
+                </button>
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" title="Para vos o para alguien, en Leadership"
+                    x-on:click="close(); Livewire.dispatch('open-message-task', { mensaje: 2, texto: 'Qued\u00f3 buen\u00edsima. Le paso el link a Paula para los DMs.', canal: 'Marketing' })">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-emerald-500" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M18 5.25a2.25 2.25 0 0 0-2.012-2.238A2.25 2.25 0 0 0 13.75 1h-1.5a2.25 2.25 0 0 0-2.238 2.012c-.875.092-1.6.686-1.884 1.488H11A2.5 2.5 0 0 1 13.5 7v7h2.25A2.25 2.25 0 0 0 18 11.75v-6.5ZM12.25 2.5a.75.75 0 0 0-.75.75v.25h3v-.25a.75.75 0 0 0-.75-.75h-1.5Z" clip-rule="evenodd"/>
+  <path fill-rule="evenodd" d="M3 6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H3Zm6.874 4.166a.75.75 0 1 0-1.248-.832l-2.493 3.739-.853-.853a.75.75 0 0 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.154-.114l3-4.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Pasar a tarea
+                </button>
+                                                                        <div class="h-px my-1 mx-2 bg-theme-element"></div>
+                                <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition !text-rose-600 dark:!text-rose-400" x-on:click="close()"
+                    wire:click="deleteMessage(2)" wire:confirm="¿Eliminar este mensaje?">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-rose-500" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Eliminar
+                </button>
+                    </div>
+        </div>
+    </div>
+</div>
+      <div class="relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed shadow-sm bg-gradient-to-tr from-fuchsia-600 to-violet-600 text-white rounded-2xl rounded-tr-sm">
+                <p>Quedó buenísima. Le paso el link a Paula para los DMs.</p>
+      </div>
+    </div>
+      </div>
+</div>
+<div class="group relative -mx-2 px-2 py-1.5 rounded-xl hover:bg-theme-element/40 focus-within:bg-theme-element/40 outline-none flex items-start gap-3 " tabindex="-1" x-data="{ editing: false, draft: '', kinds: {} }">
+  <div class="shrink-0 mt-[18px]"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ct-3">A</span></div>
+  <div class="max-w-[min(85%,calc(100%-5rem))] sm:max-w-[75%] flex flex-col items-start">
+    <span class="flex items-center gap-1.5 text-[10px] font-bold mb-1 ml-1 text-theme-muted">Andi</span>    <div class="relative max-w-full">
+      <div x-data="{ open: false, menu: false, up: false, emo: false, below: false, puse: [],
+        // La caja que corta lo que se sale (la lista con scroll), achicada a la pantalla.
+        box() {
+            let b = this.$root.parentElement;
+            while (b && ! /(auto|scroll|hidden)/.test(getComputedStyle(b).overflowY)) b = b.parentElement;
+            const r = (b || document.documentElement).getBoundingClientRect();
+            return { t: Math.max(r.top, 0), b: Math.min(r.bottom, innerHeight), l: Math.max(r.left, 0) + 6, r: Math.min(r.right, innerWidth) - 6 };
+        },
+        // Corre de costado lo que se sale de la lista (la barra o el menú).
+        shift(el) {
+            if (! el) return;
+            el.style.transform = '';
+            const k = this.box(), r = el.getBoundingClientRect();
+            const dx = r.left < k.l ? k.l - r.left : (r.right > k.r ? k.r - r.right : 0);
+            if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+        },
+        // Arriba de los tres puntos; si arriba no entra (el primer mensaje), abajo. Después, adentro de la lista.
+        fit() {
+            this.below = false;
+            this.$nextTick(() => {
+                const p = this.$refs.pos; if (! p) return;
+                if (p.getBoundingClientRect().top < this.box().t + 4) this.below = true;
+                this.$nextTick(() => this.shift(p));
+            });
+        },
+        show(e) {
+            this.open = ! this.open; this.menu = false; this.emo = false;
+            if (! this.open) return;
+            this.emo = true; try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (err) { this.puse = [] }
+            this.fit();
+            // Con el teclado, el foco entra a la barra
+            if (e && e.detail === 0) this.$nextTick(() => this.$refs.bar?.querySelector('button')?.focus());
+        },
+        close(back) {
+            const was = this.open; this.open = false; this.menu = false; this.emo = false;
+            if (back && was) this.$refs.dots?.focus();
+        },
+        // Al abrir la fila, las que ya puse según el servidor; después, cada toque (aquí o en el selector grande) la da vuelta.
+        emoji() {
+            this.emo = ! this.emo; this.menu = false;
+            if (this.emo) try { this.puse = JSON.parse(this.$root.dataset.mine || '[]') } catch (e) { this.puse = [] }
+            this.fit();
+        },
+        flip(em) { this.puse = this.puse.includes(em) ? this.puse.filter(x => x !== em) : [...this.puse, em]; },
+        toggle() {
+            this.menu = ! this.menu;
+            if (! this.menu) return;
+            this.up = false;
+            this.$nextTick(() => {
+                const m = this.$refs.menu; if (! m) return;
+                const k = this.box(), r = this.$refs.bar.getBoundingClientRect();
+                const below = k.b - r.bottom, above = r.top - k.t;
+                this.up = below < m.offsetHeight + 12 && above > below;
+                this.$nextTick(() => { this.shift(m); m.scrollIntoView({ block: 'nearest' }); });
+            });
+        } }" data-mine="[]"
+    @chat-reacted.window="$event.detail.t === 'm:3' && flip($event.detail.e)"
+    @click.outside="close()" @keydown.escape="if (open || menu) { $event.stopPropagation(); close(true) }"
+    x-bind:class="(open || menu || picker.target === 'm:3') && '!z-30'"
+    class="z-10 absolute top-[7px] left-full ml-1">
+    
+    <button type="button" x-ref="dots" aria-label="Opciones del mensaje" aria-haspopup="true" x-bind:aria-expanded="open"
+        x-on:click="show($event)"
+        x-bind:class="(open || picker.target === 'm:3') && '!opacity-100 bg-theme-element !text-theme-main'"
+        class="chat-dots size-7 touch-manipulation inline-flex items-center justify-center rounded-full text-theme-muted hover:text-theme-main hover:bg-theme-element/70
+            opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100
+            transition-[opacity,color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+        <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px]" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM8.5 10a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM15.5 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
+</svg>
+
+            </button>
+
+    <div x-ref="pos" x-bind:class="below ? 'top-full mt-1' : 'bottom-full mb-1'" class="absolute right-0">
+    <div x-ref="bar" x-show="open || picker.target === 'm:3'" x-cloak
+        x-transition:enter="transition ease-[cubic-bezier(.16,1,.3,1)] duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-1" x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        
+        x-on:click="const b = $event.target.closest('button'); if (b && ! b.hasAttribute('data-keep') && ! b.closest('[role=menu]')) open = false"
+        class="chat-tools relative flex items-center gap-0.5 p-1 rounded-2xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-nowrap origin-bottom-right">
+            <button type="button" aria-label="Reaccionar" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-yellow-500 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 hover:bg-yellow-500/15" data-keep="data-keep" x-on:click="emoji()" x-bind:aria-expanded="emo" x-bind:class="emo && '!bg-yellow-500/15'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.536-4.464a.75.75 0 1 0-1.061-1.061 3.5 3.5 0 0 1-4.95 0 .75.75 0 0 0-1.06 1.06 5 5 0 0 0 7.07 0ZM9 8.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S7.448 7 8 7s1 .672 1 1.5Zm3 1.5c.552 0 1-.672 1-1.5S12.552 7 12 7s-1 .672-1 1.5.448 1.5 1 1.5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Reaccionar</span>
+</button>
+        
+        <template x-if="emo">
+            <div class="flex items-center gap-0.5">
+                <template x-for="(em, i) in rapidos()" :key="em">
+                    <button type="button" data-keep x-on:click="quickReact('m:3', em)" x-bind:aria-label="emojiNames[em] || em"
+                        x-bind:aria-pressed="puse.includes(em)" x-bind:style="`--i: ${i}`"
+                        x-bind:class="puse.includes(em) && 'is-on bg-brand/15 ring-2 ring-inset ring-brand/60'"
+                        class="chat-emo group/tool relative size-9 shrink-0 touch-manipulation inline-flex items-center justify-center rounded-lg hover:bg-theme-element transition-[background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">
+                        <span class="text-[18px] leading-none transition-transform duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:scale-125 motion-safe:group-hover/tool:-translate-y-0.5" x-text="em"></span>
+                        <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+                            bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+                            opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100" x-text="emojiNames[em] || ''"></span>
+                    </button>
+                </template>
+                <button type="button" aria-label="Todos los emojis" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click.stop="openPicker('m:3', $event)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Todos los emojis</span>
+</button>
+            </div>
+        </template>
+            <div x-show="! emo" class="flex items-center gap-0.5">
+            <span class="w-px h-5 mx-0.5 bg-theme-element"></span>            <button type="button" aria-label="Responder" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-teal-500 dark:text-teal-400 hover:text-teal-600 dark:hover:text-teal-300 hover:bg-teal-500/15" wire:click="replyToMessage(3, &#039;&#039;)">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M7.793 2.232a.75.75 0 0 1-.025 1.06L3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10.75a.75.75 0 0 1 0-1.5h2.875a3.875 3.875 0 0 0 0-7.75H3.622l4.146 3.957a.75.75 0 0 1-1.036 1.085l-5.5-5.25a.75.75 0 0 1 0-1.085l5.5-5.25a.75.75 0 0 1 1.06.025Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Responder</span>
+</button>
+                            <button type="button" aria-label="Seguimiento" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-amber-500 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/15" x-on:click="Livewire.dispatch('open-chat-follow-up', { mensaje: 3 })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-13a.75.75 0 0 0-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 0 0 0-1.5h-3.25V5Z" clip-rule="evenodd"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Seguimiento</span>
+</button>
+                                        <button type="button" aria-label="Preguntarle a Learnito" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-500/15" x-on:click="Livewire.dispatch('open-learnito', { q: 'Sobre el mensaje: ' })">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Preguntarle a Learnito</span>
+</button>
+                                        <button type="button" aria-label="Más" class="group/tool relative size-9 shrink-0 inline-flex items-center justify-center rounded-lg transition-[color,background-color,scale] duration-150 ease-out active:scale-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand text-theme-muted hover:text-theme-main hover:bg-theme-element chat-end" data-keep="data-keep" x-on:click="toggle()" x-bind:aria-expanded="menu" x-bind:class="menu && 'bg-theme-element !text-theme-main'">
+            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] transition-[scale,translate,filter] group-hover/tool:drop-shadow-[0_0_6px_currentColor] duration-200 ease-[cubic-bezier(.22,1,.36,1)] motion-safe:group-hover/tool:-translate-y-px motion-safe:group-hover/tool:scale-115" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M10 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM10 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM11.5 15.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/>
+</svg>
+
+                <span role="tooltip" class="chat-tip pointer-events-none absolute top-full mt-2 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-semibold leading-none
+        bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-lg
+        opacity-0 translate-y-0.5 transition-[opacity,translate] duration-150 group-hover/tool:opacity-100 group-hover/tool:translate-y-0 group-hover/tool:delay-150 group-focus-visible/tool:opacity-100">Más</span>
+</button>
+                    </div>
+
+            <div x-ref="menu" x-show="menu" x-cloak x-transition.opacity.duration.120ms role="menu" x-bind:class="up ? 'bottom-full mb-1.5' : 'top-full mt-1.5'"
+            class="absolute w-52 p-1 rounded-xl theme-popover shadow-xl shadow-black/30 ring-1 ring-white/5 whitespace-normal right-0">
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" x-data="{ done: false }"
+                    x-on:click="navigator.clipboard.writeText('Y esta es la del formulario, \u00bfla dejamos as\u00ed?'); done = true; setTimeout(() => { done = false; close() }, 700)">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-violet-500" x-show="! done" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z"/>
+  <path d="M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.439A1.5 1.5 0 0 0 8.378 6H4.5Z"/>
+</svg>
+
+                            <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-live" x-show="done" x-cloak="x-cloak" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span x-text="done ? 'Copiado' : 'Copiar'">Copiar</span>
+                </button>
+                                        <button type="button" role="menuitem" class="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-theme-main hover:bg-theme-element transition" title="Para vos o para alguien, en Leadership"
+                    x-on:click="close(); Livewire.dispatch('open-message-task', { mensaje: 3, texto: 'Y esta es la del formulario, \u00bfla dejamos as\u00ed?', canal: 'Marketing' })">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-[18px] shrink-0 text-emerald-500" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M18 5.25a2.25 2.25 0 0 0-2.012-2.238A2.25 2.25 0 0 0 13.75 1h-1.5a2.25 2.25 0 0 0-2.238 2.012c-.875.092-1.6.686-1.884 1.488H11A2.5 2.5 0 0 1 13.5 7v7h2.25A2.25 2.25 0 0 0 18 11.75v-6.5ZM12.25 2.5a.75.75 0 0 0-.75.75v.25h3v-.25a.75.75 0 0 0-.75-.75h-1.5Z" clip-rule="evenodd"/>
+  <path fill-rule="evenodd" d="M3 6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H3Zm6.874 4.166a.75.75 0 1 0-1.248-.832l-2.493 3.739-.853-.853a.75.75 0 0 0-1.06 1.06l1.5 1.5a.75.75 0 0 0 1.154-.114l3-4.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Pasar a tarea
+                </button>
+                                            </div>
+        </div>
+    </div>
+</div>
+      <div class="relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed shadow-sm bg-theme-item text-theme-main border border-white/5 rounded-2xl rounded-tl-sm">
+                  <a href="img3.svg" target="_blank" class="block my-1 w-fit cursor-zoom-in" data-chat-img="demo" data-name="captura-3.png"
+             x-on:click="if ($event.metaKey || $event.ctrlKey || $event.shiftKey || $event.altKey) return; $event.preventDefault(); $dispatch('chat-lightbox', { owner: 'demo', src: $el.href })">
+            <img src="img3.svg" alt="captura" class="max-h-64 rounded-xl object-contain transition-[filter] duration-150 hover:brightness-110">
+          </a>
+                <p>Y esta es la del formulario, ¿la dejamos así?</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-1 mt-1">
+                    <span class="chat-reac-wrap relative inline-flex">
+        <button type="button" wire:click="react('m:3', '👀')"
+            aria-label="Lo estoy viendo, 1: Mario"
+            aria-pressed="false"
+            class="chat-reac group/reac inline-flex items-center gap-1.5 h-7 pl-1.5 pr-2 rounded-full text-xs font-bold tabular-nums transition-[background-color,box-shadow,scale] duration-150 active:scale-90 ct-3 text-theme-muted hover:text-theme-main">
+            <span class="text-[15px] leading-none transition-transform duration-200 ease-out motion-safe:group-hover/reac:scale-125">👀</span>1
+        </button>
+        
+        <span role="tooltip" class="chat-reac-tip pointer-events-none absolute bottom-full mb-1.5 z-40 w-max max-w-56 rounded-xl px-2.5 py-2 text-left shadow-xl left-0">
+            <span class="flex items-center gap-1.5 text-[11px] font-black"><span class="text-base leading-none">👀</span>Lo estoy viendo · 1</span>
+            <span class="mt-1 block text-[11px] font-medium leading-snug opacity-85">Mario</span>        </span>
+        </span>
+        <button type="button" aria-label="Agregar una reacción" title="Agregar una reacción"
+        x-on:click.stop="openPicker('m:3', $event)"
+        class="inline-flex items-center justify-center h-7 w-8 rounded-full text-theme-muted hover:text-yellow-400 hover:bg-yellow-400/12 ring-1 ring-dashed ring-theme-border transition">
+        <svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM6 8c.552 0 1-.672 1-1.5S6.552 5 6 5s-1 .672-1 1.5S5.448 8 6 8Zm5-1.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S9.448 5 10 5s1 .672 1 1.5Zm.005 4.245a.75.75 0 0 0-1.06 0 2.75 2.75 0 0 1-3.89 0 .75.75 0 0 0-1.06 1.06 4.25 4.25 0 0 0 6.01 0 .75.75 0 0 0 0-1.06Z" clip-rule="evenodd"/>
+</svg>
+
+            </button>
+</div>
+  </div>
+</div>
+<div x-data="{
+        open: false, list: [], i: 0, s: 1, x: 0, y: 0, drag: null, moved: false, loaded: false,
+        get src() { return this.list[this.i]?.src || '' },
+        get name() { return this.list[this.i]?.name || '' },
+        show(d) {
+            if (d.owner !== 'demo') return;
+            this.list = [...document.querySelectorAll('[data-chat-img=\'' + d.owner + '\']')].map((a) => ({ src: a.href, name: a.dataset.name || '' }));
+            this.i = Math.max(0, this.list.findIndex((f) => f.src === d.src));
+            if (! this.list.length) this.list = [{ src: d.src, name: d.name || '' }];
+            this.reset(); this.open = true;
+            document.documentElement.style.overflow = 'hidden';
+            this.$nextTick(() => this.$refs.box?.focus({ preventScroll: true }));
+        },
+        close() { this.open = false; document.documentElement.style.overflow = ''; },
+        // La imagen se muestra cuando cargó. Si es la misma que la vez anterior (o ya estaba en caché) el navegador no
+        // vuelve a avisar «load»: se mira si ya está completa (Mario, 11/12: «la cierro, la quiero volver a abrir y no anda»).
+        reset() {
+            this.s = 1; this.x = 0; this.y = 0; this.loaded = false;
+            this.$nextTick(() => { const im = this.$refs.img; if (im && im.complete && im.naturalWidth && im.getAttribute('src') === this.src) this.loaded = true; });
+        },
+        go(step) { if (this.list.length < 2) return; this.i = (this.i + step + this.list.length) % this.list.length; this.reset(); },
+        // Ampliar hacia un punto de la pantalla (el mouse o el centro): ese punto queda quieto bajo el cursor.
+        zoom(to, px = innerWidth / 2, py = innerHeight / 2) {
+            const s = Math.min(6, Math.max(1, to));
+            if (s === 1) { this.s = 1; this.x = 0; this.y = 0; return; }
+            const k = s / this.s, rx = px - innerWidth / 2, ry = py - innerHeight / 2;
+            this.x = rx - (rx - this.x) * k; this.y = ry - (ry - this.y) * k; this.s = s;
+        },
+        wheel(e) { this.zoom(this.s * Math.exp(-e.deltaY * 0.0018), e.clientX, e.clientY); },
+        down(e) { if (this.s === 1 || e.button !== 0) return; this.drag = { px: e.clientX, py: e.clientY, x: this.x, y: this.y }; this.moved = false; e.currentTarget.setPointerCapture(e.pointerId); },
+        move(e) { if (! this.drag) return; this.x = this.drag.x + e.clientX - this.drag.px; this.y = this.drag.y + e.clientY - this.drag.py; this.moved = true; },
+        up() { this.drag = null; },
+        key(e) {
+            if (! this.open) return;
+            if (e.key === 'Escape') this.close();
+            else if (e.key === 'ArrowRight') this.go(1);
+            else if (e.key === 'ArrowLeft') this.go(-1);
+            else if (e.key === '+' || e.key === '=') this.zoom(this.s * 1.4);
+            else if (e.key === '-') this.zoom(this.s / 1.4);
+            else if (e.key === '0') this.zoom(1);
+            else return;
+            e.preventDefault();
+        },
+    }" x-on:chat-lightbox.window="show($event.detail)" x-on:keydown.window="key($event)">
+    <template x-teleport="body">
+        <div x-show="open" x-cloak role="dialog" aria-modal="true" aria-label="Imagen" x-ref="box" tabindex="-1"
+            class="chat-lb fixed inset-0 z-[200] select-none outline-none"
+            x-transition:enter="transition-opacity duration-200 ease-out" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity duration-150 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+            <div class="absolute inset-0 bg-zinc-950/70 backdrop-blur-xl" aria-hidden="true"></div>
+
+            
+            <div class="absolute inset-0 flex items-center justify-center overflow-hidden px-4 pt-16 pb-24 sm:px-20"
+                x-on:click.self="! moved && close()" x-on:wheel.prevent="wheel($event)">
+                <img x-ref="img" x-bind:src="src" x-bind:alt="name" draggable="false" x-on:load="loaded = true" x-on:error="loaded = true"
+                    x-on:dblclick="s > 1 ? zoom(1) : zoom(2.5, $event.clientX, $event.clientY)"
+                    x-on:pointerdown="down($event)" x-on:pointermove="move($event)" x-on:pointerup="up()" x-on:pointercancel="up()"
+                    x-on:click="moved = false"
+                    x-bind:style="`transform: translate(${x}px, ${y}px) scale(${s})`"
+                    x-bind:class="[drag ? '' : 'chat-lb__img--anim', s > 1 ? (drag ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in', loaded ? 'opacity-100' : 'opacity-0']"
+                    class="chat-lb__img max-w-full max-h-full object-contain rounded-xl shadow-2xl shadow-black/60 will-change-transform touch-none">
+            </div>
+
+            
+            <div class="absolute inset-x-0 top-0 flex items-center gap-2 p-3 sm:p-4 pointer-events-none">
+                <p class="min-w-0 flex-1 truncate text-sm font-semibold text-white/85">
+                    <span x-text="name"></span>
+                    <span x-show="list.length > 1" class="ml-2 font-medium text-white/50 tabular-nums" x-text="(i + 1) + ' de ' + list.length"></span>
+                </p>
+                <a x-bind:href="src" target="_blank" rel="noopener" class="chat-lb__btn pointer-events-auto" aria-label="Abrir el original" title="Abrir el original">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Z" clip-rule="evenodd"/>
+  <path fill-rule="evenodd" d="M6.194 12.753a.75.75 0 0 0 1.06.053L16.5 4.44v2.81a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.553l-9.056 8.194a.75.75 0 0 0-.053 1.06Z" clip-rule="evenodd"/>
+</svg>
+
+                        </a>
+                <button type="button" x-on:click="close()" class="chat-lb__btn pointer-events-auto" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">
+                    <svg class="shrink-0 [:where(&amp;)]:size-5 size-5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
+</svg>
+
+                        </button>
+            </div>
+
+            
+            <template x-if="list.length > 1">
+                <div>
+                    <button type="button" x-on:click="go(-1)" class="chat-lb__btn chat-lb__nav left-3 sm:left-5" aria-label="Imagen anterior"><svg class="shrink-0 [:where(&amp;)]:size-5 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
+</svg>
+
+        </button>
+                    <button type="button" x-on:click="go(1)" class="chat-lb__btn chat-lb__nav right-3 sm:right-5" aria-label="Imagen siguiente"><svg class="shrink-0 [:where(&amp;)]:size-5 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+</svg>
+
+        </button>
+                </div>
+            </template>
+
+            
+            <div class="absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-6 pointer-events-none">
+                <div class="pointer-events-auto flex items-center gap-1 rounded-full bg-zinc-900/80 p-1 ring-1 ring-white/10 shadow-xl shadow-black/40 backdrop-blur-md">
+                    <button type="button" x-on:click="zoom(s / 1.4)" x-bind:disabled="s <= 1" class="chat-lb__btn chat-lb__btn--flat" aria-label="Alejar (−)" title="Alejar (−)">
+                        <svg class="shrink-0 [:where(&amp;)]:size-5 size-5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M6.75 8.25a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5Z"/>
+  <path fill-rule="evenodd" d="M9 2a7 7 0 1 0 4.391 12.452l3.329 3.328a.75.75 0 1 0 1.06-1.06l-3.328-3.329A7 7 0 0 0 9 2ZM3.5 9a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z" clip-rule="evenodd"/>
+</svg>
+
+                            </button>
+                    <button type="button" x-on:click="zoom(1)" class="h-9 min-w-16 rounded-full px-2 text-[13px] font-semibold tabular-nums text-white/85 hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-brand"
+                        aria-label="Volver al tamaño de pantalla (0)" title="Volver al tamaño de pantalla (0)" x-text="Math.round(s * 100) + ' %'">100 %</button>
+                    <button type="button" x-on:click="zoom(s * 1.4)" x-bind:disabled="s >= 6" class="chat-lb__btn chat-lb__btn--flat" aria-label="Acercar (+)" title="Acercar (+)">
+                        <svg class="shrink-0 [:where(&amp;)]:size-5 size-5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M9 6a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0v-1.5h-1.5a.75.75 0 0 1 0-1.5h1.5v-1.5A.75.75 0 0 1 9 6Z"/>
+  <path fill-rule="evenodd" d="M2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Zm7-5.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" clip-rule="evenodd"/>
+</svg>
+
+                            </button>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+</div>
+  </div>
+  <aside class="preg">
+    <h2>Para decidir</h2>
+    <p>Las opciones del mensaje (ADR-348/349) y el visor de imágenes, tal como están hoy. Pasá el mouse por un mensaje, tocá los tres puntos, la carita y «Más». Tocá una imagen para abrir el visor.</p>
+    <ol>
+      <li><b>Reaccionar: la fila ya abierta (aprobado)</b><span>Tres puntos → emoji. La carita la sigue cerrando y abriendo.</span></li>
+      <li><b>¿Los tres puntos en el lugar correcto?</b><span>Al costado de la burbuja, del lado contrario a la cara. En el teléfono aparecen al tocar la fila.</span></li>
+      <li><b>¿El visor de imágenes cumple?</b><span>Fondo borroso, zoom con botones, rueda, doble clic o + y −; flechas para pasar entre las imágenes de la conversación; abrir el original; Esc para cerrar.</span></li>
+      <li><b>¿Algo que sobre o falte en la barra?</b><span>Carita, Responder, Seguimiento, Learnito y «Más» (copiar, editar, pasar a tarea, eliminar).</span></li>
+    </ol>
+  </aside>
+</div>
+<div class="mk"><b>Mockup</b><span style="margin-left:10px;opacity:.7">Pantalla</span>
+  <button :class="! tel && 'on'" @click="tel = false">Escritorio</button><button :class="tel && 'on'" @click="tel = true">Teléfono</button></div>
+</body></html>
