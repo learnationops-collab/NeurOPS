@@ -21,7 +21,7 @@
 ## Reglas
 
 1. **Quién lo usa:** todos los roles, desde cualquier dock. Quien no tenía cuenta en la Academia (setters, triage, marketing) recibe allá una solo para el chat (Academia ADR-224); con ella ve **Equipo**, el general de **Fulfillment** y el área **Ventas**. Quien tiene rol en la Academia ve lo de su rol.
-2. **Es el mismo chat:** áreas y canales, directas, Para vos, menciones con intención, adjuntos, audios, tarjetas de avisos, búsqueda, @Learnito. Lo que cambie allá se ve acá sin tocar Work.
+2. **Es el mismo chat:** áreas y canales, directas, Para vos, menciones con intención, adjuntos, audios, stickers (Academia ADR-380), tarjetas de avisos, búsqueda, @Learnito. Lo que cambie allá se ve acá sin tocar Work.
 3. **Sesión:** la entrada abre la sesión de la Academia de esa persona en ese navegador, marcada solo para el chat (fuera del chat se cierra). Si el chat pide iniciar sesión, el botón de la esquina («Volver a entrar») pide otra entrada.
 4. **Conectado** = usó Work, la Academia o Leadership en los últimos 5 minutos (la letra en la foto dice dónde).
 

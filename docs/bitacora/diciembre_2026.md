@@ -1116,3 +1116,8 @@
 - Configuración › Inbox: letra de la lista Normal/Grande y qué se ve en cada conversación de la columna izquierda; se guarda en la cuenta.
 - Nota interna: avisa en la campanita a quien tiene la conversación, a los @nombrados y a quien escribió la nota anterior; el aviso abre la conversación (#36).
 - Respuestas rápidas: los íconos del menú «/» recuperan su color (una regla vieja los apagaba; #34).
+
+### 11/12/2026 · Stickers en el Ágora (ADR-W537, Academia ADR-380)
+- Carita al lado del clip: stickers de Learnation y los del equipo, con buscador y Recientes. Un toque y sale; «Mandar el mismo» desde el chat.
+- Cualquiera del equipo sube los suyos (PNG, WebP o GIF hasta 1 MB); los saca quien lo subió o un admin, y los mensajes viejos los siguen mostrando.
+- Solo el equipo (canales y directas). Todo en la Academia; Work lo muestra sin cambios.

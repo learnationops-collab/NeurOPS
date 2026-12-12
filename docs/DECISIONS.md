@@ -4507,3 +4507,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** la «Nota interna» ya dejaba hablar del lead sin que lo vea, pero nadie se enteraba: Elías le escribía a Paula por otro lado.
 - **Decisión:** al guardar una nota, aviso tipo `nota` (el de «Notas sobre tus leads», se puede apagar) a quien tiene asignada la conversación, a cada `@usuario` nombrado (sin importar tildes ni mayúsculas) y a quien escribió la nota anterior, para que la respuesta le llegue a quien preguntó. Nunca a quien la escribe. Tocar el aviso abre esa conversación (`/inbox?c=`). La caja dice «@Nombre le avisa».
 - **Qué se pierde:** no hay autocompletado de nombres al escribir «@»; se escribe el usuario de Work. Si el aviso falla, la nota se guarda igual (queda en el log).
+
+## ADR-W537 · Stickers en el Ágora
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** chat del equipo (en la Academia, ADR-380). Pedido de Santi; mockup aprobado en la Academia (`.mockups/agora-stickers/`).
+- **Contexto:** el Ágora no tenía stickers.
+- **Decisión:** se hacen en la Academia, que es donde vive el chat: set fijo de Learnation más los que sube el equipo (tabla `chat_stickers` allá), solo para el equipo, en sus canales y directas. Work no cambia código: la sección Chats muestra el chat de la Academia y los stickers aparecen solos, también para las cuentas solo chat (setters).
+- **Qué se pierde:** nada en Work. Los estudiantes no tienen stickers.
