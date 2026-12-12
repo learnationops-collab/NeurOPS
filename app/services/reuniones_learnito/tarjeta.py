@@ -104,17 +104,17 @@ def de(nota, email, con_estado=True):
         st, el = estado(t), elementos.get(t['k']) or {}
         mia = t['hace'] == email
         acciones = []
+        tipo = (t.get('ultimo') or {}).get('tipo')
         if mia and st in ABIERTAS:
-            # Se asignan solas (ADR-W533): Aceptar queda solo si Leadership falló al crearla; la tiene, la delega o la elimina.
+            # Se asignan solas (ADR-W533); quien la tiene la gestiona como en Leadership (ADR-W534). Aceptar queda solo si
+            # Leadership falló al asignarla.
             if 'completar' in (el.get('puede') or []) or (not el and st != 'sin_aceptar'):
                 acciones.append('hecha')
             if st == 'sin_aceptar' and (not el or 'aceptar' in (el.get('puede') or [])):
                 acciones.append('aceptar')
-            definida = (t.get('ultimo') or {}).get('tipo')
-            if otros and definida in (None, 'inbox', 'task'):
-                acciones.append('delegar')
-            if definida not in ('task', 'project'):
-                acciones.append('eliminar')
+            acciones += ['fecha', *(['delegar'] if otros else []), 'eliminar']
+        elif mia and st == 'hecha':
+            acciones += [*(['reabrir'] if tipo == 'task' else []), 'eliminar']
         persona(t['hace'])['tareas'].append({
             'k': t['k'], 'titulo': t['titulo'], 'estado': st, 'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
             'minuto': t.get('minuto'), 'acciones': acciones, 'abrir': (t.get('ultimo') or {}).get('abrir'),

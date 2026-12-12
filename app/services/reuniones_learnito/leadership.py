@@ -5,7 +5,8 @@ Cada llamada va con un pase firmado a nombre de quien hace la acción (el mismo 
   no se sabe quién la pidió o es la misma persona, a nombre de quien la hace (le queda por definir en su Inbox).
 - seguir y opciones: a nombre de alguien del equipo (lo ven todos, como el chat).
 - aceptar: apenas se crea, a nombre de quien la hace (ADR-W533: la tarea queda asignada sola).
-- completar, descartar y ajustar (delegar una tarea ya definida): a nombre de quien toca el botón.
+- completar, reabrir, descartar, ajustar (fecha, `para`) y eliminar: a nombre de quien toca el botón (ADR-W534: la tarea
+  se gestiona desde la tarjeta como en Leadership).
 Errores: LeadershipError con el mensaje de Leadership.
 """
 import logging
@@ -98,9 +99,18 @@ def descartar(email, captura, motivo=None):
     return _pedir(email, 'POST', f'/inbox/{captura}/descartar', json={'motivo': motivo} if motivo else {})
 
 
-def ajustar_tarea(email, tarea_id, cambios):
-    """Una tarea ya definida de quien manda (`para` la pasa a otro)."""
-    return _pedir(email, 'PATCH', f'/task/{tarea_id}', json=cambios)
+def ajustar(email, tipo, id_, cambios):
+    """Una captura (inbox), tarea o project de quien manda: `fecha`, `titulo`, `para` (pasarla a otro)."""
+    return _pedir(email, 'PATCH', f'/{tipo}/{id_}', json=cambios)
+
+
+def reabrir(email, tarea_id):
+    return _pedir(email, 'POST', f'/task/{tarea_id}/reabrir', json={})
+
+
+def eliminar(email, tipo, id_):
+    """Una tarea o un project ya definido (Leadership ADR-056); se borra como en la web."""
+    return _pedir(email, 'POST', f'/{tipo}/{id_}/eliminar', json={})
 
 
 def aceptar(email, captura):

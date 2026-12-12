@@ -2,7 +2,7 @@
 // preguntas, propuestas (1:1) y las tareas con su estado en Leadership.
 import { useState } from 'react';
 import { FileText, MessageSquare, Play, Repeat } from 'lucide-react';
-import { Avatar, Button, Chip, ConfirmDelete, EmptyState, Select, Skeleton, SkeletonPanel } from '../../../components/standard';
+import { Avatar, Button, Chip, ConfirmDelete, EmptyState, Input, Select, Skeleton, SkeletonPanel } from '../../../components/standard';
 import { ESTADO_TAREA, diaCorto, fechaCorta } from './filtros';
 import Preguntas from './Preguntas';
 import Propuestas from './Propuestas';
@@ -38,15 +38,18 @@ function Tareas({ d, accion, haciendo }) {
                         <span className="rl-quien"><Avatar name={t.quien.nombre} size="xs" />{t.quien.yo ? 'Vos' : t.quien.nombre}</span>
                         <Chip subtle color={e.c}>{e.t}{t.fecha && t.estado !== 'hecha' ? ` · ${diaCorto(t.fecha)}` : ''}</Chip>
                         {(c.cita || t.minuto) && <span className="rl-cita">{t.minuto && <span className="rl-marca">{t.minuto}</span>}{c.cita}</span>}
-                        {borrando === t.k && <ConfirmDelete name={t.titulo} detail="Se descarta en Leadership."
+                        {borrando === t.k && <ConfirmDelete name={t.titulo} detail="También se elimina en Leadership."
                             onCancel={() => setBorrando(null)} onConfirm={() => { setBorrando(null); accion({ accion: 'eliminar', tarea: t.k }, 'Eliminada'); }} />}
                         {borrando !== t.k && t.acciones?.length > 0 && (
                             <span className="rl-acc">
                                 {t.acciones.includes('eliminar') && <Button variant="ghost" disabled={haciendo} onClick={() => setBorrando(t.k)}>Eliminar</Button>}
+                                {t.acciones.includes('fecha') && <Input type="date" aria-label="Para cuándo" defaultValue={t.fecha || ''} disabled={haciendo}
+                                    onChange={(ev) => accion({ accion: 'fecha', tarea: t.k, valor: ev.target.value }, ev.target.value ? 'Fecha cambiada en Leadership' : 'Quedó sin fecha')} />}
                                 {t.acciones.includes('delegar') && <Select size="sm" value="" label="Delegar" disabled={haciendo}
                                     options={[{ value: '', label: 'Delegar a…' }, ...delegables]}
                                     onChange={(v) => { const e = v?.target ? v.target.value : v; if (e) accion({ accion: 'delegar', tarea: t.k, valor: e }, 'Delegada'); }} />}
                                 {t.acciones.includes('aceptar') && <Button variant="primary" disabled={haciendo} onClick={() => accion({ accion: 'aceptar', tarea: t.k }, 'Aceptada: ya está en tu Leadership')}>Aceptar</Button>}
+                                {t.acciones.includes('reabrir') && <Button disabled={haciendo} onClick={() => accion({ accion: 'reabrir', tarea: t.k }, 'Reabierta en Leadership')}>Reabrir</Button>}
                                 {t.acciones.includes('hecha') && <Button disabled={haciendo} onClick={() => accion({ accion: 'hecha', tarea: t.k }, 'Hecha en Leadership')}>Hecha</Button>}
                             </span>
                         )}

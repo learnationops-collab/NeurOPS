@@ -1105,3 +1105,6 @@
 ### 11/12/2026 · Reuniones: tareas asignadas solas, Delegar y Eliminar, lo tuyo en la tarjeta (ADR-W533)
 - Lo que sale de una reunión entra solo al Leadership de quien lo hace (ya no hay que aceptarlo). Desde la tarjeta o la herramienta: Hecha, Delegar a alguien de la reunión o Eliminar.
 - La tarjeta del chat muestra solo lo tuyo; «Lo de los demás» abre una ventana (Academia ADR-378). Las tarjetas de reuniones anteriores se mudaron al canal Reuniones, solo para quienes estuvieron.
+
+### 11/12/2026 · Reuniones: la tarea se gestiona desde la tarjeta (ADR-W534)
+- Desde la tarjeta del chat y la herramienta Reuniones: Hecha, Reabrir, cambiar la fecha, Delegar y Eliminar, aunque la tarea ya esté definida en Leadership (Leadership ADR-056 suma eliminar por la API; Academia ADR-379).
