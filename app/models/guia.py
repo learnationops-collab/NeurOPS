@@ -17,6 +17,8 @@ class Guia(db.Model):
     pasos = db.Column(db.JSON, nullable=False, default=list)
     # Sube con cada cambio de pasos: una guía cambiada vuelve a quedar pendiente para quien ya la vio.
     version = db.Column(db.Integer, nullable=False, default=1)
+    # Desde cuándo rige esa versión: corre el plazo de 3 días para verla (ADR-W569).
+    version_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     activa = db.Column(db.Boolean, nullable=False, default=True)
     orden = db.Column(db.Integer, nullable=False, default=0)
     actualizado_por = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)

@@ -55,11 +55,13 @@ export default function ReproductorGuia() {
     return <Reproductor key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} marcar={marcarVistos} />;
 }
 
-function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
+function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar }) {
     const navigate = useNavigate();
     const location = useLocation();
     const pasos = guia.pasos;
     const [i, setI] = useState(Math.min(Math.max(0, desde || 0), pasos.length - 1));
+    // Obligatoria (ADR-W569): no se cierra hasta el final ni se salta adelante de lo que ya se vio.
+    const [alcanzado, setAlcanzado] = useState(Math.min(Math.max(0, desde || 0), pasos.length - 1));
     const [sonando, setSonando] = useState(auto);
     const [terminada, setTerminada] = useState(false);
     const [conVoz, setConVoz] = useState(() => localStorage.getItem('guias_voz') !== '0');
@@ -75,6 +77,9 @@ function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
     const { hablar, callar } = useVoz();
     const paso = pasos[i];
     const ultimo = i === pasos.length - 1;
+    const atado = obligatoria && !terminada;
+
+    if (i > alcanzado) setAlcanzado(i);
 
     useLayoutEffect(() => { subirACapa(raiz.current); }, []);
 
@@ -140,8 +145,13 @@ function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [i, sonando, listo, conVoz, vel]);
 
-    const cerrar = useCallback(() => { callar(); onCerrar(); }, [callar, onCerrar]);
-    const ir = useCallback((k) => { setTerminada(false); setI(Math.min(Math.max(0, k), pasos.length - 1)); }, [pasos.length]);
+    const cerrar = useCallback(() => { if (atado) return; callar(); onCerrar(); }, [atado, callar, onCerrar]);
+    const tope = obligatoria ? alcanzado : pasos.length - 1;
+    const ir = useCallback((k) => {
+        const destino = Math.min(Math.max(0, k), tope);
+        if (destino !== i) setTerminada(false);
+        setI(destino);
+    }, [tope, i]);
     const alternar = useCallback(() => {
         if (terminada) { setTerminada(false); setI(0); setSonando(true); return; }
         setSonando(s => !s);
@@ -180,8 +190,9 @@ function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
                 <div className="guia-top">
                     <span className="guia-nombre">{guia.titulo}</span>
                     <span className="guia-num">{i + 1} de {pasos.length}</span>
-                    <IconButton icon={<X size={14} />} label="Salir de la guía (Esc)" size="xs" onClick={cerrar} />
+                    {!atado && <IconButton icon={<X size={14} />} label="Salir de la guía (Esc)" size="xs" onClick={cerrar} />}
                 </div>
+                {atado && <div className="guia-sec">Guía obligatoria: se cierra al terminarla</div>}
                 {paso.sec && <div className="guia-sec">{paso.sec}</div>}
                 <h3 className="guia-titulo">{paso.titulo}</h3>
                 <p className={`guia-voz${sonando ? ' guia-voz--hablando' : ''}`} aria-live="polite">
@@ -194,19 +205,20 @@ function Reproductor({ guia, desde, auto, prueba, onCerrar, marcar }) {
                     <IconButton icon={<SkipBack size={15} />} label="Paso anterior (←)" onClick={() => ir(i - 1)} disabled={i === 0} />
                     <IconButton className="guia-play" icon={terminada ? <RotateCcw size={17} /> : sonando ? <Pause size={17} /> : <Play size={17} />}
                         label={terminada ? 'Ver de nuevo' : sonando ? 'Pausar (espacio)' : 'Reproducir (espacio)'} onClick={alternar} />
-                    <IconButton icon={<SkipForward size={15} />} label="Paso siguiente (→)" onClick={() => ir(i + 1)} disabled={ultimo} />
+                    <IconButton icon={<SkipForward size={15} />} label="Paso siguiente (→)" onClick={() => ir(i + 1)} disabled={ultimo || i >= tope} />
                     <span className="guia-sp" />
                     <Button size="sm" variant="ghost" onClick={cambiarVel} title="Velocidad">{vel}×</Button>
                     <IconButton icon={conVoz ? <Volume2 size={15} /> : <VolumeX size={15} />} label={conVoz ? 'Sin voz' : 'Con voz'} pressed={!conVoz} onClick={cambiarVoz} />
                     <IconButton icon={<List size={15} />} label="Pasos" pressed={indice} onClick={() => setIndice(v => !v)} />
                 </div>
                 {terminada && <p className="guia-fin">Terminaste la guía. La podés volver a ver desde Toolbox › Guías.</p>}
+                {terminada && obligatoria && <Button variant="primary" onClick={cerrar}>Listo</Button>}
                 {indice && (
                     <ol className="guia-indice">
                         {pasos.map((p, k) => (
                             <li key={k}>
                                 {(k === 0 || pasos[k - 1].sec !== p.sec) && p.sec && <span className="guia-indice-sec">{p.sec}</span>}
-                                <button type="button" className={k === i ? 'on' : k < i ? 'hecho' : undefined} onClick={() => ir(k)}>
+                                <button type="button" className={k === i ? 'on' : k < i ? 'hecho' : undefined} onClick={() => ir(k)} disabled={k > tope}>
                                     <span>{k + 1}</span>{p.titulo}
                                 </button>
                             </li>

@@ -22,6 +22,13 @@ const copiarEnlace = (g) => {
 
 const minutos = (g) => Math.max(1, Math.round((g.pasos || []).reduce((n, p) => n + (p.voz || '').split(/\s+/).length, 0) / 150));
 
+// Plazo de 3 días para verla (ADR-W569).
+function vencimiento(g) {
+    const dias = Math.ceil((new Date(g.vence) - Date.now()) / 86400000);
+    if (dias <= 0) return 'Obligatoria';
+    return dias === 1 ? 'Vence mañana' : `Vence en ${dias} días`;
+}
+
 function Estado({ g }) {
     const total = (g.pasos || []).length;
     if (!g.pendiente) return <Chip color="var(--ln-success, #1f9d6b)" subtle>Vista</Chip>;
@@ -41,6 +48,7 @@ function TarjetaGuia({ g, reproducir }) {
                 <div className="guia-card-meta">
                     <Estado g={g} />
                     <span>{g.pasos.length} pasos · {minutos(g)} min</span>
+                    {g.mia && g.pendiente && g.vence && <span>{vencimiento(g)}</span>}
                 </div>
                 {secciones.length > 1 && (
                     <div className="guia-card-secs">

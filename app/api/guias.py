@@ -2,7 +2,7 @@
 operador)."""
 import logging
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
@@ -15,6 +15,7 @@ bp = Blueprint('guias', __name__)
 
 EDITORES = ('admin', 'operator', 'director_comercial')
 CAMPOS_PASO = ('sec', 'titulo', 'voz', 'ruta', 'abrir', 'objetivo')
+PLAZO_DIAS = 3
 
 
 def _edita(u):
@@ -29,6 +30,12 @@ def _pendiente(guia, prog):
     return not prog or prog.version != guia.version or prog.pasos_vistos < len(guia.pasos or [])
 
 
+def _vence(guia, u):
+    """3 días desde que rige la versión, o desde que la persona entró al equipo si llegó después (ADR-W569)."""
+    desde = max(guia.version_at or guia.created_at or datetime.utcnow(), u.created_at or datetime.min)
+    return desde + timedelta(days=PLAZO_DIAS)
+
+
 @bp.get('/guias')
 @login_required
 def mis_guias():
@@ -36,11 +43,13 @@ def mis_guias():
     u, edita = current_user, _edita(current_user)
     guias = Guia.query.filter_by(activa=True).order_by(Guia.orden, Guia.id).all()
     progresos = {p.guia_id: p for p in GuiaProgreso.query.filter_by(user_id=u.id)}
-    salida = []
+    salida, ahora = [], datetime.utcnow()
     for g in guias:
         p = progresos.get(g.id)
         vistos = p.pasos_vistos if p and p.version == g.version else 0
-        salida.append({**g.a_dict(), 'mia': _es_para(g, u), 'vistos': vistos, 'pendiente': _pendiente(g, p)})
+        mia, pendiente, vence = _es_para(g, u), _pendiente(g, p), _vence(g, u)
+        salida.append({**g.a_dict(), 'mia': mia, 'vistos': vistos, 'pendiente': pendiente,
+                       'vence': vence.isoformat() + 'Z', 'obligatoria': mia and pendiente and vence <= ahora})
     pendientes = sum(1 for g in salida if g['mia'] and g['pendiente'])
     return jsonify({'guias': salida, 'pendientes': pendientes, 'edita': edita})
 
@@ -109,6 +118,7 @@ def _aplicar(g, datos):
         if pasos != (g.pasos or []):
             g.pasos = pasos
             g.version = (g.version or 0) + 1
+            g.version_at = datetime.utcnow()
     if not g.titulo:
         raise ValueError('La guía necesita un título')
     g.actualizado_por = current_user.id
