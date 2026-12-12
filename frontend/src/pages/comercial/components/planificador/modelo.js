@@ -140,11 +140,13 @@ export const hechoDelMes = (datos) => {
 /** Lo que falta del mes sin ajustes, con su error por parte (para el rango). */
 const restoBase = (datos, modo, perfil, dias, cuotas) => {
     const hr = dias.habRestantes;
+    // El pronóstico del servidor cuenta todos los días hábiles que faltan: se achica a los que se trabaja.
+    const k = dias.habSinMenos > 0 ? hr / dias.habSinMenos : 1;
     const f = datos.pronostico || {};
     const conTendencia = modo === 'tendencia';
     const de = (clave, ritmo) => {
         const pr = f[clave];
-        if (conTendencia && pr) return [pr.resto, pr.error / 100];
+        if (conTendencia && pr) return [pr.resto * k, pr.error / 100];
         return [ritmo, pr?.ritmo ? pr.ritmo.error / 100 : 0.3];
     };
     const [agRitmo, eAg] = de('agendas', perfil.ritmo.agendas * hr);
@@ -152,7 +154,7 @@ const restoBase = (datos, modo, perfil, dias, cuotas) => {
     const agendas = Math.max(agRitmo, datos.en_calendario?.agendas || 0);
     const factorPersona = div(perfil.p.asistieron, perfil.s.asistieron) || 1;
     const asistRitmo = agendas * perfil.asistPorAgenda;
-    const asist = conTendencia && f.asistieron ? f.asistieron.resto * factorPersona : asistRitmo;
+    const asist = conTendencia && f.asistieron ? f.asistieron.resto * k * factorPersona : asistRitmo;
     const [ventas, eVentas] = de('ventas', asist * perfil.closeRate);
     const [senasN] = de('senas', asist * perfil.senaRate);
     const [nuevas, eNuevas] = de('cash_nuevas', asist * perfil.closeRate * perfil.cashPorVenta);

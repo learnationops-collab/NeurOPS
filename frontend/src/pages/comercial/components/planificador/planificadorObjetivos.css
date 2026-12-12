@@ -8,6 +8,9 @@
 .dc-shell .pl-pasos button:hover{background:var(--bg-element-hover);color:var(--text-on-surface);border-color:var(--border-control)}
 .dc-shell .pl-pasos button:active{transform:scale(.9)}
 .dc-shell .pl-pasos button:focus-visible{outline:0;box-shadow:var(--focus-ring)}
+.dc-shell .pl-pasos button:disabled{opacity:.35;cursor:default;transform:none}
+.dc-shell .pl-pasos--chico button{width:22px;height:22px}
+.dc-shell .pl-dato-menos{font-size:11px;font-weight:600;color:var(--cat-5)}
 .dc-shell .pl-celda-pie{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;
   font-size:11px;font-weight:600;color:var(--text-muted)}
 .dc-shell .pl-celda-pie > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

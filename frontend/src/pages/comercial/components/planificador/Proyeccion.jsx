@@ -1,4 +1,4 @@
-import { BadgeCheck, Banknote, Hourglass, Repeat } from 'lucide-react';
+import { BadgeCheck, Banknote, Hourglass, Minus, Plus, Repeat } from 'lucide-react';
 import Cifra from '../Cifra';
 import { Humo, Segmented, useMontado } from '../Shared';
 import Tip from '../Tip';
@@ -53,6 +53,30 @@ const Pista = ({ proy, mesPasado }) => {
     );
 };
 
+/**
+ * Los días hábiles que faltan, con −/+ para sacar los que no se trabaja (fiestas, ADR-W560). Menos días,
+ * menos agendas, ventas y cash por delante; las cuotas siguen su promedio.
+ */
+const DiasHabiles = ({ dias, onCambiar }) => (
+    <span className="pl-dato">
+        <span className="pl-dato-l">Días hábiles que faltan
+            <Tip titulo="Días hábiles que faltan" texto="De lunes a viernes, con hoy, sin los días que no se trabaja. Diciembre arranca con 5 menos por las fiestas: con −/+ lo cambiás y se guarda con Guardar." />
+        </span>
+        <span className="pl-dato-v num">
+            <Cifra tag="span" valor={`${dias.habRestantes} de ${dias.habTotal}`} desdeAnterior />
+            <span className="pl-pasos pl-pasos--chico">
+                <button type="button" onClick={() => onCambiar(dias.menos + 1)} disabled={dias.habRestantes < 1} aria-label="Sacar un día hábil">
+                    <Minus size={12} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => onCambiar(Math.max(0, dias.menos - 1))} disabled={dias.menos < 1} aria-label="Devolver un día hábil">
+                    <Plus size={12} aria-hidden="true" />
+                </button>
+            </span>
+        </span>
+        {dias.menos > 0 && <span className="pl-dato-menos num">{dias.menos} sin trabajar</span>}
+    </span>
+);
+
 const Cierre = ({ p }) => {
     const { proy, dias, datos } = p;
     const mesPasado = MESES[(dias.mes + 11) % 12];
@@ -78,7 +102,7 @@ const Cierre = ({ p }) => {
             <Pista proy={proy} mesPasado={mesPasado} />
             <div className="pl-datos">
                 <Dato label="Falta entrar" valor={dinero(proy.esc.cash - proy.hecho.cash)} />
-                <Dato label="Días hábiles que faltan" valor={`${dias.habRestantes} de ${dias.habTotal}`} tip="Días de lunes a viernes que quedan del mes, con hoy." />
+                <DiasHabiles dias={dias} onCambiar={p.setDiasMenos} />
                 {datos.en_calendario && <Dato label="Llamadas en calendario" valor={entero(datos.en_calendario.agendas)} tip="Llamadas de Closing ya agendadas de hoy a fin de mes." />}
                 <Dato label="Ventas" valor={entero(proy.esc.ventas)} />
                 {proy.esc.gasto > 0 && <Dato label="ROAS" valor={veces(proy.esc.nuevas / proy.esc.gasto)} tip="New cash del mes por cada dólar invertido en anuncios." />}

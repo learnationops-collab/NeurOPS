@@ -1230,3 +1230,8 @@
 ### 12/12/2026 · Zona horaria en Configuración (ADR-W559)
 - Configuración › Zona horaria muestra la hora y la zona en la que ves todo, y deja cambiarla.
 - La elegida se guarda también en la Academia y queda fija: el navegador ya no la cambia (era lo que le pasaba a Eli en el Ágora).
+
+### 12/12/2026 · Diciembre se proyecta con 5 días menos (ADR-W560)
+- La Proyección resta los días que no se trabaja: diciembre arranca con 5 menos por las fiestas.
+- Con −/+ en «Días hábiles que faltan» se cambia y se guarda con Guardar. Menos días, menos agendas, ventas y cash por delante.
+

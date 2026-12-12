@@ -73,6 +73,18 @@ export const diasDelMes = (hoyIso) => {
     };
 };
 
+/**
+ * Días hábiles del mes que no se trabaja por fiestas (ADR-W560): diciembre arranca con 5 menos. Se
+ * restan de los que faltan; la Proyección se puede mover con −/+ y se guarda con el escenario.
+ */
+export const MENOS_POR_MES = { 11: 5 };
+
+/** `dias` sin los días que no se trabaja (nunca menos de 0 de los que faltan). */
+export const conDiasMenos = (dias, pedidos) => {
+    const menos = Math.max(0, Math.min(Math.round(Number(pedidos) || 0), dias.habRestantes));
+    return { ...dias, menos, habSinMenos: dias.habRestantes, habRestantes: dias.habRestantes - menos, habTotal: dias.habTotal - menos };
+};
+
 /** Los meses que se simulan, empezando por el actual, con sus días hábiles. */
 export const mesesAdelante = (hoyIso, cuantos) => {
     const hoy = deIso(hoyIso);
