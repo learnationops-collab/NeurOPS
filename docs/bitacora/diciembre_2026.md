@@ -1270,3 +1270,6 @@
 - Con «Este mes», la tabla de Agendas muestra el mes entero: las ya reservadas de acá a fin de mes, de todos los closers y del triage, entran como pendientes. Antes cortaba en hoy.
 - La píldora del período dice los días que se ven en la tabla (01–31).
 - Analizar no cambia: sigue contando hasta hoy.
+### 12/12/2026 · La tarjeta de agenda del chat dice la fuente aunque no haya setter
+- Una agenda de Workshop (o VSL, o /free) por el link directo llegaba al chat sin «de dónde viene»: el bloque solo salía con setter u origen en el link.
+- Ahora, sin setter, la tarjeta muestra «Fuente» con la misma etiqueta de la ficha (Workshop, Workshop · grabación, Diagnóstico /free, VSL) y el ?o= si suma algo («Workshop · instagram»). Con setter queda igual.

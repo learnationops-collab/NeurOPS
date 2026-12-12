@@ -18,6 +18,7 @@ from flask import current_app
 
 from app import db
 from app.models import User
+from app.agendas_v2.nucleo.util import slugify
 from app.agendas_v2.operacion import BANDERAS, DIAS, ZONA_EQUIPO, zona_del_lead
 
 TIPOS = {
@@ -34,7 +35,7 @@ TIPOS = {
 ETIQUETA = {'nueva': ('closer', 'setter', 'triage'), 'reprogramada': ('closer', 'triage'), 'segunda': ('closer', 'triage'),
             'pase': ('closer', 'triage'),
             'no_califica': ('setter',), 'abandono': ('triage',)}
-FUNNELS = {'setting': 'Setting', 'workshop': 'Workshop', 'otro': '', 'manual': ''}
+FUNNELS = {'setting': 'Setting', 'workshop': 'Workshop', 'vsl': 'VSL', 'otro': '', 'manual': ''}
 MOTIVOS = {
     'respuesta': 'Eligió una respuesta que descalifica',
     'segmentacion': 'La segmentación lo manda a «No califica»',
@@ -123,6 +124,24 @@ def _fuente(payload, setter):
     if funnel and quien:
         return f'{funnel} · {quien}'
     return funnel or quien or payload.get('origen') or payload.get('evento_nombre') or 'Agenda'
+
+
+def _origen_para_chat(appt, payload, setter):
+    """De dónde viene la agenda, para el chat de la Academia. Con setter, su nombre (la tarjeta pone el funnel
+    arriba). Sin setter, «Fuente · <la Fuente de la ficha>» (Appointment.origin: «Workshop», «Workshop ·
+    grabación», «Diagnóstico /free»), y el ?o= si dice algo más («Fuente · Workshop · instagram»): una agenda de
+    Workshop por el link directo no traía ni setter ni origen y la tarjeta quedaba sin fuente (Mario, 12/12/2026)."""
+    from app.services.ficha_vocabulario import etiqueta_de_fuente
+
+    if setter:
+        return setter.username
+    tipo = payload.get('funnel_tipo')
+    fuente = etiqueta_de_fuente(appt.origin) or FUNNELS.get(tipo) or ''
+    origen = str(payload.get('origen') or '').strip()
+    # Sin repetir lo que la Fuente ya dice (la grabación y el replay ya son «Workshop · grabación»).
+    if origen and tipo != 'setting' and appt.origin != 'workshop_landing' and slugify(origen) not in slugify(fuente):
+        fuente = f'{fuente} · {origen}' if fuente else origen
+    return f'Fuente · {fuente}' if fuente else None
 
 
 def _antes_det(iso, lead):
@@ -323,6 +342,7 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         'antes': _antes(desde, lead),
         'antes_det': _antes_det(desde, lead),
         'fuente': _fuente(payload, setter),
+        'origen_chat': _origen_para_chat(appt, payload, setter),
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',
@@ -463,7 +483,8 @@ def para_academia(d):
         'cuando': {k: h.get(k) for k in ('dia', 'hora', 'pais', 'bandera', 'equipo')} if h else None,
         'antes': antes,
         'closer': d.get('closer') if d.get('closer') not in (None, '-') else None,
-        'origen': d.get('setter') if d.get('setter') not in (None, '-') else None,
+        # «Fuente · Workshop» sin setter (_origen_para_chat); el pase y los avisos sin agenda, como antes.
+        'origen': d.get('origen_chat') or (d.get('setter') if d.get('setter') not in (None, '-') else None),
         'funnel': d.get('funnel') or None,
         'fuente': d.get('fuente') if d['tipo'] == 'pase' else None,
         'presupuesto': d.get('presupuesto'),
