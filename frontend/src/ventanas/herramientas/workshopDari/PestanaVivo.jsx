@@ -1,4 +1,4 @@
-// En vivo: los conteos que solo se ven durante la clase. Cada uno se guarda con la hora en que se anotó; los leads de
+// El vivo (va en «Hoy te toca» el día del taller): los conteos que solo se ven durante la clase. Cada uno se guarda con la hora en que se anotó; los leads de
 // Meta llegan solos. Más adelante, una extensión del navegador los lee del Meet y del grupo (Estrategia 07/12).
 import { useEffect, useRef, useState } from 'react';
 import { Input, Stepper, toast } from '../../../components/standard';
@@ -65,7 +65,6 @@ export default function PestanaVivo({ estado }) {
                     <small className="wd-s">{t.leads_de_meta ? 'Automático · clics en «unirme»' : 'Meta todavía no los trajo'}</small>
                 </div>
             </div>
-            <p className="wd-nota">Mientras el vivo corre, el taller de la semana siguiente ya está creado: cargale sus grupos en la pestaña Taller (elegilo arriba).</p>
         </div>
     );
 }

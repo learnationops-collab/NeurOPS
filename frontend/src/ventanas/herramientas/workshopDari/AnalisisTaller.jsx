@@ -1,9 +1,7 @@
-// Analizar: cómo le fue a un taller. Costo por lead real (gasto ÷ miembros del grupo nuevo) contra el que dice Meta
+// El análisis de un taller (se abre desde el Historial): cómo le fue. Costo por lead real (gasto ÷ miembros del grupo nuevo) contra el que dice Meta
 // (gasto ÷ clics en «unirme»), costo por agenda y por venta, y ROAS de New Cash y total (con señas y cuotas). Abajo,
 // el embudo del taller con los conteos del vivo en magenta.
-import { useState } from 'react';
-import { Bars, Grid, Kpi, Select } from '../../../components/standard';
-import { diaCorto } from './useWorkshopDari';
+import { Bars, Grid, Kpi } from '../../../components/standard';
 
 const MAGENTA = 'var(--brand-secondary, #FF3FA4)';
 const AZUL = 'var(--ln-info, #3b7dd8)';
@@ -15,16 +13,7 @@ const div = (a, b) => (b > 0 && a != null ? a / b : null);
 const pct = (a, b) => (b > 0 ? `${Math.round((a / b) * 100)}%` : '—');
 const veces = (n) => (n == null ? '—' : `${n.toLocaleString('es', { maximumFractionDigits: 1 })}×`);
 
-function elegirPorDefecto(talleres, actual) {
-    const hoy = new Date().toISOString().slice(0, 10);
-    // El de ahora si ya pasó; si no, el último que ya se dio.
-    if (actual.date < hoy) return actual.id;
-    return (talleres.find((t) => t.date < hoy) || actual).id;
-}
-
-export default function PestanaAnalizar({ talleres, actual }) {
-    const [id, setId] = useState(() => elegirPorDefecto(talleres, actual));
-    const t = talleres.find((x) => x.id === id) || actual;
+export default function AnalisisTaller({ taller: t }) {
     const gasto = t.inversion || 0;
     const grupo = t.whatsapp_leads || 0;
     const roasNuevo = div(t.cash_ventas, gasto);
@@ -41,11 +30,7 @@ export default function PestanaAnalizar({ talleres, actual }) {
     ];
     return (
         <div className="wd-col">
-            <div className="wd-fila wd-fila--entre">
-                <span className="wd-rotulo">Taller del {diaCorto(t.date)} · gasto {usd(gasto)}{t.inversion_de_meta ? ' (de Meta)' : ''}</span>
-                <Select size="sm" label="Taller" value={t.id} onChange={(v) => setId(Number(v))}
-                    options={talleres.map((x) => ({ value: x.id, label: diaCorto(x.date) }))} />
-            </div>
+            <span className="wd-rotulo">Gasto {usd(gasto)}{t.inversion_de_meta ? ' (de Meta)' : ''}</span>
             <Grid variant="kpis" className="wd-kpis">
                 <Kpi label="Costo por lead real" value={usd(div(gasto, grupo))}><small>gasto ÷ {grupo} en el grupo nuevo</small></Kpi>
                 <Kpi label="Según Meta" value={usd(div(gasto, t.leads))}><small>gasto ÷ {t.leads || 0} clics · entra el {pct(grupo, t.leads)}</small></Kpi>
@@ -58,7 +43,7 @@ export default function PestanaAnalizar({ talleres, actual }) {
                     <small>{usd(t.cash_collected)} con señas y cuotas</small>
                 </Kpi>
             </Grid>
-            <div className="wd-caja">
+            <div className="ws-caja">
                 <span className="wd-rotulo">Embudo del taller · <span style={{ color: MAGENTA }}>■</span> anotado en vivo</span>
                 <Bars variant="rows" scale="sqrt" items={embudo} label="Embudo del taller" />
             </div>

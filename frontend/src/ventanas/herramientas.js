@@ -60,11 +60,12 @@ export const HERRAMIENTAS = [
         completa: true,   // asistente paso a paso a toda la pantalla, dock incluido (ADR-W475)
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
     },
-    // El espacio de Workshop de Dari (ADR-W460, Estrategia 07/12): el taller, el vivo, los mensajes del día y Analizar.
+    // «Workshop de la semana» (súper plan de workshops, Fase 1): una sola pantalla con lo de hoy, cómo viene el taller y
+    // la semana; Siguiente e Historial en modales.
     {
         key: 'workshop',
-        label: 'Workshop',
-        hint: 'El taller de la semana: grupos, conteos del vivo, mensajes del día y cómo le fue',
+        label: 'Workshop de la semana',
+        hint: 'Lo que te toca hoy, cómo viene el taller y la semana',
         Icono: Presentation,
         roles: ['admin', 'operator', 'director_marketing', 'triage'],
         ancho: 1240,

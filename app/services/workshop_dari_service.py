@@ -3,7 +3,7 @@
 Mario: «lo que se pueda cargar solo, que se cargue solo; lo que se cargue a mano, a mano». Acá se arma lo que ve
 Dari de un taller:
 
-  · El taller de la semana siguiente se crea solo (misma hora de Argentina, mismo Meet) apenas se mira el actual.
+  · Los talleres por delante los crea `talleres_auto` (ADR-W539); acá solo se llama al mirar el actual.
   · Dos grupos de WhatsApp: el de leads nuevos (`whatsapp_url`, el que reciben las landings) y el de antiguos
     (`whatsapp_url_antiguos`, al que lleva el broadcast). Meta cuenta clics en «unirme», no quién entra: si al grupo
     nuevo solo llega gente de Meta, miembros contra clics da el costo por lead real.
@@ -13,12 +13,8 @@ Dari de un taller:
 from datetime import datetime, timedelta
 
 import pytz
-from sqlalchemy.exc import IntegrityError
-
-from app import db
 from app.models import WorkshopEvent
-from app.services import workshop_meta_service
-from app.services.workshop_agenda_service import DatoInvalido, nombre_por_defecto
+from app.services.workshop_agenda_service import DatoInvalido
 
 TZ = pytz.timezone('America/Argentina/Buenos_Aires')
 # Hasta cuándo un taller sigue siendo «el de ahora» después de empezar (el vivo dura unas 2 h).
@@ -27,7 +23,6 @@ DURACION = timedelta(hours=3)
 CAMBIO_LANDING = timedelta(minutes=30)
 CONTEOS_VIVO = ('whatsapp_leads', 'show_up', 'pitch_leads', 'pitch_final_leads')
 MAX_CONTEO = 100000
-TALLERES_LISTA = 8
 
 
 def _iso(momento):
@@ -42,30 +37,11 @@ def actual(ahora=None):
     return evento or WorkshopEvent.query.order_by(WorkshopEvent.date.desc()).first()
 
 
-def asegurar_siguiente(evento):
-    """Crea el taller de la semana siguiente si no hay ninguno después de `evento`: misma hora de reloj en Argentina,
-    mismo Meet y mismo tipo; los grupos no (cada taller tiene los suyos). Commitea; None si no hizo falta."""
-    if not evento or not evento.inicio_at:
-        return None
-    if WorkshopEvent.query.filter(WorkshopEvent.date > evento.date).first():
-        return None
-    local = pytz.UTC.localize(evento.inicio_at).astimezone(TZ).replace(tzinfo=None) + timedelta(days=7)
-    nuevo = WorkshopEvent(
-        date=local.date(), name=nombre_por_defecto(local.date()),
-        inicio_at=TZ.localize(local).astimezone(pytz.UTC).replace(tzinfo=None),
-        meet_url=evento.meet_url, tipo=evento.tipo,
-    )
-    try:
-        db.session.add(nuevo)
-        db.session.flush()
-        # Su inversión de Meta y la del actual, cuya ventana ahora termina en este.
-        workshop_meta_service.recalcular()
-        db.session.commit()
-    except IntegrityError:
-        # Otro pedido lo creó en el mismo momento.
-        db.session.rollback()
-        return None
-    return nuevo
+def asegurar_siguiente():
+    """Los talleres por delante los crea `talleres_auto` (una sola fuente, súper plan Fase 1): misma hora de Argentina,
+    mismo Meet, plan estándar y mensajes del grupo. Devuelve los creados."""
+    from app.whatsapp import talleres_auto
+    return talleres_auto.asegurar()
 
 
 def _destino_de_landings(ahora):
@@ -109,31 +85,6 @@ def landings(ahora=None):
         'heredado_de': de.date.isoformat() if de and de.id != destino.id else None,
         'mismo_link': bool(destino.whatsapp_url and destino.whatsapp_url == destino.whatsapp_url_antiguos),
         'conjuntos': conjuntos,
-    }
-
-
-def _vecinos(evento):
-    """Los talleres para elegir: los últimos `TALLERES_LISTA` hasta el siguiente al de ahora, el más nuevo primero."""
-    filas = (WorkshopEvent.query.filter(WorkshopEvent.date <= evento.date + timedelta(days=7))
-             .order_by(WorkshopEvent.date.desc()).limit(TALLERES_LISTA).all())
-    return [e.to_dict() for e in filas]
-
-
-def estado(evento, ahora=None):
-    """Todo lo que ve Dari del taller `evento`."""
-    ahora = ahora or datetime.utcnow()
-    siguiente = (WorkshopEvent.query.filter(WorkshopEvent.date > evento.date)
-                 .order_by(WorkshopEvent.date).first())
-    aplicaron = evento.aplicaciones_form or 0
-    agendaron = evento.agendas_exitosas or 0
-    return {
-        'taller': evento.to_dict(),
-        'siguiente': {'id': siguiente.id, 'fecha': siguiente.date.isoformat()} if siguiente else None,
-        'talleres': _vecinos(evento),
-        'landings': landings(ahora),
-        'agendas': {'aplicaron': aplicaron, 'agendaron': agendaron, 'camino': max(aplicaron - agendaron, 0),
-                    'actualizado': _iso(evento.synced_at)},
-        'ahora': _iso(ahora),
     }
 
 

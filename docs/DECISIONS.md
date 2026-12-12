@@ -4676,3 +4676,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La primera publicación pide de entrada los permisos de WhatsApp Web, Meet y Work, para que la revisión más lenta cubra todo.
 - **Qué se pierde:** la de zip no se actualiza sola: cuando cambia la cáscara hay que bajarla de nuevo. La de la tienda espera la revisión de Google (de horas a 3 días; la primera, más). Si WhatsApp cambia su página, la lectura falla hasta que se actualizan las reglas en Work.
 - **Consecuencias:** la cifra «en el grupo», el show up y los números del pitch dejan de tipearse. Hace falta una cuenta de desarrollador de Chrome Web Store (US$ 5) y las credenciales de su API como secretos de GitHub.
+
+## ADR-W554: «Workshop de la semana», la herramienta de Dari en una sola pantalla
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 1), `ventanas/herramientas/workshopDari/`, `app/services/workshop_semana_service.py`, `/api/workshop/dari` · **Estado:** implementado (mockup `docs/mockups/workshop-semana/`).
+- **Contexto:** la herramienta de Dari tenía seis pestañas (Taller, En vivo, Mensajes, Analizar, New Workshop y Broadcasts) y el taller siguiente se creaba en dos lugares (`workshop_dari_service.asegurar_siguiente` al abrir y `talleres_auto` en el reloj). Con la campaña y los recordatorios saliendo solos (ADR-W539 a W544), a Dari le queda poco a mano y no se veía qué.
+- **Decisión:**
+  - Una sola pantalla, sin pestañas, al estilo de «Estudiar» de la Academia. Título y botones en una fila: Siguiente (con un punto amarillo si le falta el grupo), Historial, editar este taller y la ayuda.
+  - «Hoy te toca»: pegar los grupos que faltan (nuevos, antiguos y los de conjuntos de anuncios activos sin grupo), los mensajes del grupo de hoy con «Copiar y abrir» y su tilde, la tanda de la campaña y, el día del taller, los conteos del vivo.
+  - «Cómo viene el taller»: un estado por fila (falta, en curso, listo, después) con una frase: landing, anuncios de Meta, invitaciones a antiguos con barra de progreso, mensajes del grupo, grupos, Meet, recordatorios y el vivo. Abajo, en el grupo, pidieron acceso, agendaron y gasto.
+  - «La semana»: de lunes al taller, la campaña, los mensajes del grupo y los recordatorios privados de cada día; «Editar mensajes» abre el calendario del grupo.
+  - Siguiente: si le falta el grupo pide fecha, hora y grupo; si está, muestra qué tiene, con Editar y «No hay taller esa semana». Historial: los talleres anteriores; uno abre su análisis (embudo, costos y ROAS) en el mismo modal.
+  - Los talleres por delante los crea solo `talleres_auto`: `asegurar_siguiente` lo llama a él. `POST /dari/<id>/grupos` suma el grupo de un conjunto sin tocar los demás.
+- **Qué se pierde:** elegir cualquier taller desde un desplegable (ahora es el de la semana, el siguiente o el historial). New Workshop y Broadcasts salen de la herramienta: siguen en Marketing › Workshop. Las agendas en tiempo real por etapa (aplicaron, agendaron, quedaron en el camino) quedan en el número «Agendaron» y en el análisis.
+- **Consecuencias:** si la campaña tiene apagado `talleres_auto`, abrir la herramienta ya no crea el taller siguiente. Quedan para después: sacar la herramienta «Broadcast del taller» (el estándar de recordatorios pasa a Broadcast de WhatsApp), la tarjeta de próximos talleres del Broadcast y «Próximos talleres» de Planificar.

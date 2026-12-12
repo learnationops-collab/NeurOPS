@@ -2,6 +2,7 @@
 // copia y pega, y los pasos del broadcast. Cada acción devuelve la lista entera.
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
+import { toast } from '../../../components/standard';
 import { ZONA_TALLER, mensajeDe } from './useWorkshopDari';
 
 export const GRUPOS = [
@@ -26,6 +27,16 @@ export const hoyArg = () => new Date().toLocaleDateString('en-CA', { timeZone: Z
 export function textoFinal(m, variables) {
     const grupo = m.grupo === 'antiguos' ? variables.antiguos : variables.nuevos;
     return (m.texto || '').replace(/\{(fecha|hora|meet|grupo)\}/g, (_, k) => (k === 'grupo' ? grupo : variables[k]) || '');
+}
+
+/** Copia el texto listo y abre el grupo del mensaje en otra pestaña. */
+export function copiarYAbrir(m, variables) {
+    const texto = textoFinal(m, variables);
+    const link = m.grupo === 'antiguos' ? variables.antiguos : variables.nuevos;
+    navigator.clipboard?.writeText(texto)
+        .then(() => toast(link ? 'Copiado: pegalo en el grupo' : 'Copiado (el taller no tiene el link del grupo)', 'success'))
+        .catch(() => toast('No se pudo copiar', 'error'));
+    if (link) window.open(link, '_blank', 'noopener');
 }
 
 export function useMensajes(tallerId) {

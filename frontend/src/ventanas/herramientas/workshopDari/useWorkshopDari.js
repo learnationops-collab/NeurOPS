@@ -1,5 +1,5 @@
-// Los datos del espacio de Workshop de Dari (ADR-W460, /api/workshop/dari). Sin taller elegido, el de ahora; el
-// servidor crea el de la semana siguiente si falta. Se vuelve a pedir cada minuto: las agendas llegan solas.
+// Los datos de «Workshop de la semana» (/api/workshop/dari): el taller de ahora, cómo viene, la campaña, los grupos que
+// faltan y el siguiente. El servidor crea los talleres por delante (`talleres_auto`). Se vuelve a pedir cada minuto.
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
 
@@ -38,13 +38,12 @@ export function inicioLocal(iso) {
 }
 
 export function useWorkshopDari() {
-    const [tallerId, setTallerId] = useState(null);
     const [datos, setDatos] = useState(null);
     const [error, setError] = useState(null);
 
-    const pedir = useCallback(() => api.get('/workshop/dari', { params: tallerId ? { taller: tallerId } : {} })
+    const pedir = useCallback(() => api.get('/workshop/dari')
         .then((r) => { setDatos(r.data); setError(null); })
-        .catch((e) => setError(mensajeDe(e, 'No se pudo cargar el taller'))), [tallerId]);
+        .catch((e) => setError(mensajeDe(e, 'No se pudo cargar el taller'))), []);
 
     useEffect(() => { pedir(); }, [pedir]);
     useEffect(() => {
@@ -55,9 +54,12 @@ export function useWorkshopDari() {
     const id = datos?.taller?.id;
     return {
         datos, error, recargar: pedir,
-        elegir: (otro) => { setDatos(null); setTallerId(otro); },
-        guardar: (cambios) => api.put(`/workshop/dari/${id}`, { ...cambios, zona: ZONA_TALLER })
-            .then((r) => { setDatos(r.data); return r.data; }),
+        // Fecha, hora, Meet o grupos de este taller o del siguiente.
+        guardarTaller: (tallerId, cambios) => api.put(`/workshop/dari/${tallerId}`, { ...cambios, zona: ZONA_TALLER }).then(pedir),
+        sumarGrupo: (conjuntoId, url) => api.post(`/workshop/dari/${id}/grupos`, { conjunto_id: conjuntoId, whatsapp_url: url })
+            .then((r) => setDatos(r.data)),
+        saltear: (tallerId) => api.post(`/whatsapp/campana/talleres/${tallerId}/saltear`).then(pedir),
+        historial: () => api.get(`/workshop/dari/${id}/historial`).then((r) => r.data.talleres),
         // El conteo se ve al instante; si el servidor lo rechaza, se vuelve a pedir el taller.
         anotar: (campo, valor) => {
             setDatos((d) => d && { ...d, taller: { ...d.taller, [campo]: valor } });

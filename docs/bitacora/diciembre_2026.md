@@ -1197,3 +1197,9 @@
 - Se escriben sólo las agendas de cada setter, las de Workshop por semana, los leads de Workshop por día, las ventas por semana, el ticket y las cuotas por semana.
 - Ya no hay meta de cash: el cash sale de los objetivos.
 
+
+### 12/12/2026 · Workshop de la semana: la herramienta de Dari en una pantalla (ADR-W554)
+- Sin pestañas: «Hoy te toca» (grupos que faltan, mensajes del grupo con copiar y abrir, la tanda de la campaña y el vivo el día del taller), «Cómo viene el taller» (un estado por fila) y la semana de lunes al taller.
+- Siguiente, Historial (con el análisis de cada taller) y editar este taller son botones que abren modales.
+- Los talleres por delante los crea solo `talleres_auto`; se suma el grupo de un conjunto de anuncios sin tocar los demás.
+- Mockups de la pantalla y de la extensión «Work» para el navegador (ADR-W553, propuesta).

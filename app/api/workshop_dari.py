@@ -1,8 +1,10 @@
 """/api/workshop/dari: el espacio de Workshop de Dari (ADR-W460). Workshop y triage, como el broadcast del taller.
 
-  · GET  /dari?taller=<id>                 → el taller (sin id, el de ahora; crea el de la semana siguiente si falta),
-                                             sus vecinos, el control de las landings y las agendas en tiempo real.
+  · GET  /dari?taller=<id>                 → la semana del taller (sin id, el de ahora; `talleres_auto` crea los que
+                                             falten): cómo viene, la campaña, los grupos que faltan y el siguiente.
+  · GET  /dari/<id>/historial              → los talleres anteriores con sus números.
   · PUT  /dari/<id>                        → {inicio_at?, zona?, meet_url?, whatsapp_url?, whatsapp_url_antiguos?}
+  · POST /dari/<id>/grupos                 → {conjunto_id, whatsapp_url}: el grupo de un conjunto de anuncios.
   · PUT  /dari/<id>/vivo                   → {campo, valor}: un conteo del vivo, con su hora.
   · GET  /dari/<id>/mensajes               → los mensajes al grupo (copia del estándar la primera vez) y el broadcast.
   · PUT  /dari/<id>/mensajes               → {mensajes: [...]}: la lista entera.
@@ -20,6 +22,7 @@ from app.api.workshop import bp
 from app.decorators import broadcast_taller_required
 from app.models import WorkshopEvent, WorkshopMensajeGrupo
 from app.services import leadership_rituales_service, workshop_dari_service as servicio, workshop_meta_service
+from app.services import workshop_semana_service as semana
 from app.services import workshop_mensajes_service as mensajes
 from app.services.workshop_agenda_service import DatoInvalido
 
@@ -39,14 +42,37 @@ def dari_estado():
     if evento is None:
         return jsonify({'taller': None}), 200
     try:
-        nuevo = servicio.asegurar_siguiente(evento)
-        if nuevo:
-            leadership_rituales_service.sincronizar_en_segundo_plano(current_app._get_current_object(), [nuevo.id])
+        servicio.asegurar_siguiente()
     except Exception as e:
         # Sin el siguiente igual se muestra el de ahora.
         db.session.rollback()
-        logger.error(f'No se pudo crear el taller siguiente al {evento.date}: {e}')
-    return jsonify(servicio.estado(evento)), 200
+        logger.error(f'No se pudieron crear los talleres siguientes al {evento.date}: {e}')
+    return jsonify(semana.estado(evento)), 200
+
+
+@bp.route('/dari/<int:evento_id>/historial', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def dari_historial(evento_id):
+    return jsonify({'talleres': semana.historial(_evento(evento_id))}), 200
+
+
+@bp.route('/dari/<int:evento_id>/grupos', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_sumar_grupo(evento_id):
+    evento = _evento(evento_id)
+    datos = request.get_json(silent=True) or {}
+    try:
+        semana.sumar_grupo(evento, str(datos.get('conjunto_id') or ''), datos.get('whatsapp_url'), current_user)
+        db.session.commit()
+    except DatoInvalido as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
+    except Exception as e:
+        db.session.rollback()
+        return error_interno(e, 'No se pudo guardar el grupo')
+    return jsonify(semana.estado(evento)), 200
 
 
 @bp.route('/dari/<int:evento_id>', methods=['PUT'])
@@ -69,7 +95,7 @@ def dari_guardar(evento_id):
         return error_interno(e, 'No se pudo guardar el taller')
     if antes != (evento.date, evento.inicio_at, evento.meet_url, evento.whatsapp_url):
         leadership_rituales_service.sincronizar_en_segundo_plano(current_app._get_current_object(), [evento.id])
-    return jsonify(servicio.estado(evento)), 200
+    return jsonify({'taller': evento.to_dict()}), 200
 
 
 @bp.route('/dari/<int:evento_id>/vivo', methods=['PUT'])
