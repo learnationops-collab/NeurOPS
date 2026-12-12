@@ -1,0 +1,70 @@
+/* Calendario de agendas de Revisar (CalendarioAgendas.jsx). */
+.dc-shell .cal{display:flex;flex-direction:column;gap:var(--s3)}
+.dc-shell .cal-barra{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.dc-shell .cal-nav{display:flex;align-items:center;gap:var(--s1)}
+.dc-shell .cal-flecha,.dc-shell .cal-hoy{height:32px;min-width:32px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--radius-pill);border:1px solid var(--border-control);background:var(--mat-1);color:var(--text-muted);
+  font-size:12.5px;font-weight:700;transition:background-color .15s ease,color .15s ease}
+.dc-shell .cal-hoy{padding:0 12px;margin-left:var(--s1)}
+.dc-shell .cal-flecha:hover,.dc-shell .cal-hoy:hover{background:var(--bg-element);color:var(--text-on-surface)}
+.dc-shell .cal-titulo{margin-left:var(--s2);font-size:15px;font-weight:800;color:var(--text-on-surface);font-variant-numeric:tabular-nums}
+.dc-shell .cal-closers{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin-left:auto;min-width:0}
+.dc-shell .cal-closers .cal-closer{font-size:12px}
+.dc-shell .cal-punto{width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.dc-shell .cal-closer{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-muted);min-width:0}
+
+/* Semana: siete columnas, una tarjeta por llamada. */
+.dc-shell .cal-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s2)}
+.dc-shell .cal-col{display:flex;flex-direction:column;gap:var(--s2);min-width:0;padding:var(--s2);border-radius:16px;
+  background:var(--mat-1);border:1px solid var(--border-subtle);min-height:240px}
+.dc-shell .cal-col.is-hoy{border-color:var(--brand-secondary-border);background:var(--brand-secondary-surface)}
+.dc-shell .cal-col-cab{display:flex;align-items:baseline;gap:6px;padding:2px 4px 6px}
+.dc-shell .cal-dia{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted-40)}
+.dc-shell .cal-num{font-size:16px;font-weight:800;color:var(--text-on-surface)}
+.dc-shell .cal-col.is-hoy .cal-num{color:var(--brand-secondary)}
+.dc-shell .cal-cuenta{margin-left:auto;font-size:11px;font-weight:700;color:var(--text-muted-40)}
+.dc-shell .cal-col-cuerpo{display:flex;flex-direction:column;gap:6px}
+.dc-shell .cal-llamada{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;text-align:left;
+  padding:8px 10px 9px;border-radius:12px;border:1px solid var(--border-subtle);border-left:3px solid var(--c);
+  background:var(--bg-element);transition:transform .15s ease,background-color .15s ease}
+.dc-shell .cal-llamada:hover{transform:translateY(-1px);background:var(--mat-3)}
+.dc-shell .cal-llamada:focus-visible,.dc-shell .cal-mini:focus-visible{outline:2px solid var(--focus-blue);outline-offset:1px}
+.dc-shell .cal-fila1{display:flex;align-items:center;gap:6px}
+.dc-shell .cal-hora{font-size:12px;font-weight:800;color:var(--text-on-surface)}
+.dc-shell .cal-cliente{font-size:12.5px;font-weight:600;color:var(--text-on-surface)}
+.dc-shell .cal-estado{display:flex;min-width:0}
+.dc-shell .cal-estado .chip{height:20px;padding:0 7px;font-size:10.5px;max-width:100%}
+
+/* Segmento A/B/C/D: letra en un cuadrito, del mejor al peor. */
+.dc-shell .cal-seg{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:6px;font-size:10.5px;font-weight:900;color:var(--s-c);background:color-mix(in srgb,var(--s-c) 16%,transparent)}
+.dc-shell .cal-seg--a{--s-c:var(--success)}
+.dc-shell .cal-seg--b{--s-c:var(--info)}
+.dc-shell .cal-seg--c{--s-c:var(--warning)}
+.dc-shell .cal-seg--d{--s-c:var(--idle)}
+
+/* Mes: grilla de días, hasta tres llamadas por celda. */
+.dc-shell .cal-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dc-shell .cal-mes-dia{padding:0 6px 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted-40)}
+.dc-shell .cal-celda{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:96px;padding:6px;border-radius:12px;
+  background:var(--mat-1);border:1px solid var(--border-subtle)}
+.dc-shell .cal-celda .cal-num{font-size:12.5px;padding:0 2px 2px}
+.dc-shell .cal-celda.is-fuera{opacity:.45}
+.dc-shell .cal-celda.is-hoy{border-color:var(--brand-secondary-border);background:var(--brand-secondary-surface)}
+.dc-shell .cal-celda.is-hoy .cal-num{color:var(--brand-secondary)}
+.dc-shell .cal-mini{display:flex;align-items:center;gap:5px;width:100%;min-width:0;padding:3px 5px;border-radius:7px;
+  font-size:11px;font-weight:600;color:var(--text-muted);text-align:left;transition:background-color .15s ease}
+.dc-shell .cal-mini:hover{background:var(--bg-element);color:var(--text-on-surface)}
+.dc-shell .cal-mini .cal-punto{width:6px;height:6px}
+.dc-shell .cal-mini .cal-seg{width:15px;height:15px;font-size:9.5px;border-radius:4px}
+.dc-shell .cal-mas{align-self:flex-start;padding:1px 6px;border-radius:7px;font-size:11px;font-weight:700;color:var(--brand-secondary)}
+.dc-shell .cal-mas:hover{background:var(--bg-element)}
+
+/* Celular: la semana pasa a una columna por día, uno debajo del otro. */
+@media (max-width:900px){
+  .dc-shell .cal-semana{grid-template-columns:1fr}
+  .dc-shell .cal-col{min-height:0}
+  .dc-shell .cal-closers{margin-left:0;width:100%}
+  .dc-shell .cal-mes{gap:2px}
+  .dc-shell .cal-mini > .trunc,.dc-shell .cal-mini .cal-seg{display:none}
+}

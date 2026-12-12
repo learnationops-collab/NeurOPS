@@ -1,0 +1,30 @@
+/* Piezas de la barra de Revisar: buscador como ícono y menú «Ordenar». */
+/* Buscador como ícono (BuscarPastilla.jsx). */
+.dc-shell .pastilla--ico{width:38px;padding:0;justify-content:center;position:relative}
+.dc-shell .busca-punto{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--brand-secondary);
+  box-shadow:0 0 0 2px var(--bg-flotante)}
+.dc-shell .menu--buscar{min-width:300px;padding:var(--s2)}
+.dc-shell .menu--buscar .busca{height:40px}
+.dc-shell .busca-borrar{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  color:var(--text-muted-40)}
+.dc-shell .busca-borrar:hover{background:var(--bg-element);color:var(--text-on-surface)}
+
+/* Menú «Ordenar»: grupos, y cada columna con sus dos direcciones dichas con palabras. */
+.dc-shell .menu--orden{min-width:340px;max-width:min(380px,calc(100vw - 32px))}
+.dc-shell .orden-grupo{margin:var(--s2) 14px 2px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-muted-40)}
+.dc-shell .orden-fila{display:flex;align-items:center;gap:var(--s2);padding:2px 4px 2px 0;border-radius:12px}
+.dc-shell .orden-fila.is-on{background:var(--bg-element)}
+.dc-shell .orden-nombre{flex:1;min-width:0;display:flex;padding:8px 10px 8px 14px;border-radius:12px;text-align:left;
+  font-size:13px;font-weight:600;color:var(--text-muted);transition:color .15s ease}
+.dc-shell .orden-nombre:hover,.dc-shell .orden-fila.is-on .orden-nombre{color:var(--text-on-surface)}
+.dc-shell .orden-dirs{display:flex;gap:2px;flex-shrink:0}
+.dc-shell .orden-dir{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 8px;border-radius:var(--radius-pill);
+  font-size:11px;font-weight:700;color:var(--text-muted-40);white-space:nowrap;transition:background-color .15s ease,color .15s ease}
+.dc-shell .orden-dir:hover{background:var(--mat-3);color:var(--text-on-surface)}
+.dc-shell .orden-dir[aria-pressed="true"]{background:var(--brand-secondary-surface);color:var(--brand-secondary);
+  box-shadow:inset 0 0 0 1px var(--brand-secondary-border)}
+.dc-shell .orden-dir svg{width:11px;height:11px}
+.dc-shell .orden-pista{font-size:11.5px;font-weight:700;color:var(--brand-secondary);white-space:nowrap}
+/* La X propia reemplaza a la del navegador: con las dos se veían dos cruces. */
+.dc-shell .menu--buscar input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}

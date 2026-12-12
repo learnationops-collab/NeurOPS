@@ -38,8 +38,14 @@ export const leadsDe = (todas, mostradas) => {
 
 const FUERA = new Set(['triage', 'pre_call', 'closing']);
 const RECORRIDO = { key: 'recorrido', header: 'Recorrido', width: '2fr', min: 170, orden: (f) => f._llamadas.length,
-    ordenLabel: 'Cantidad de llamadas', ayuda: 'Cada llamada del lead en el período, en orden, con su resultado.' };
-const ESTADO_FINAL = { key: 'estado_final', header: 'Estado final', width: '1.1fr', orden: (f) => f.estado_final?.label,
+    ordenLabel: 'Cantidad de llamadas', ordenTipo: 'numero',
+    ordenTextos: { desc: 'Más llamadas primero', asc: 'Menos llamadas primero', corto: { desc: 'Más', asc: 'Menos' } }, ayuda: 'Cada llamada del lead en el período, en orden, con su resultado.' };
+// Ventas, después señas y después el resultado de la última llamada (por nombre).
+const RANGO_FINAL = { venta: '0', sena: '1' };
+const ESTADO_FINAL = { key: 'estado_final', header: 'Estado final', width: '1.1fr',
+    orden: (f) => (f.estado_final ? `${RANGO_FINAL[f.estado_final.key] || '2'} ${f.estado_final.label}` : null),
+    ordenTipo: 'texto', ordenGrupo: 'Estado',
+    ordenTextos: { asc: 'Ventas y señas primero', desc: 'Ventas y señas al final', corto: { asc: 'Ventas primero', desc: 'Ventas al final' } },
     ayuda: 'En qué terminó el lead: venta, seña o el resultado de su última llamada.' };
 
 /** ¿La tabla se puede leer por lead? Solo Agendas con resultado por llamada (no las del setter). */
@@ -50,7 +56,7 @@ export const admiteLeads = (tabla, def) => tabla === 'agendas' && !def.pistaDelT
 export const defDeLeads = (def) => ({
     ...def,
     cols: def.cols.filter(c => !FUERA.has(c.key)).flatMap(c => {
-        if (c.key === 'fecha') return [{ ...c, header: 'Última llamada' }];
+        if (c.key === 'fecha') return [{ ...c, header: 'Última llamada', ordenLabel: 'Última llamada' }];
         if (c.key === 'cliente') return [{ ...c, header: 'Lead' }];
         if (c.key === 'post_call') return [RECORRIDO, ESTADO_FINAL];
         return [c];

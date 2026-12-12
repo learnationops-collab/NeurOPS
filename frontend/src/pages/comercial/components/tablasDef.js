@@ -285,7 +285,9 @@ export const ventaEntraPorDefecto = (fila, facetas) => ventaSuma(fila)
 
 // Columnas que están en los dos juegos de columnas de su tabla: el de siempre y el de la Academia.
 const COL_FECHA_VENTA = { key: 'fecha', header: 'Venta', width: '0.8fr', orden: (f) => f.fecha,
-    ordenLabel: 'Fecha de la venta' };
+    ordenLabel: 'Fecha de la venta', ordenTipo: 'pasado' };
+// «Sin nombre», «Sin closer», «Sin fuente»: el valor que pone el backend cuando falta no se ordena con la S.
+const textoDe = (k, vacio) => (f) => (f[k] && f[k] !== vacio ? f[k] : null);
 // `min`: el botón de la flecha mide 30px y no se puede cortar.
 const COL_VER = { key: 'ver', header: '', width: '0.4fr', min: 32 };
 
@@ -310,30 +312,34 @@ export const TABLAS = {
         // `<button>`) y desde acá se corrigen los estados mal cargados.
         ayuda: 'Las llamadas agendadas del período. Tocá una fila para abrir el lead.',
         cols: [
-            { key: 'fecha', header: 'Reunión', width: '0.9fr' },
-            { key: 'cliente', header: 'Cliente', width: '1.7fr' },
-            { key: 'fuente', header: 'Fuente', width: '1fr' },
-            { key: 'triage', header: 'Triage', width: '0.8fr', orden: triageDe },
-            { key: 'closer', header: 'Closer', width: '1fr' },
-            { key: 'pre_call', header: 'Pre call', width: '1fr' },
-            { key: 'post_call', header: 'Post call', width: '1.3fr' },
+            // `ordenTipo` y `ordenGrupo`: cómo se dice cada dirección y en qué grupo del menú «Ordenar» va (ordenFilas.js).
+            { key: 'fecha', header: 'Reunión', width: '0.9fr', orden: (f) => f.fecha, ordenTipo: 'agenda', ordenLabel: 'Horario de la reunión' },
+            { key: 'cliente', header: 'Cliente', width: '1.7fr', orden: textoDe('cliente', 'Sin nombre'), ordenTipo: 'texto', ordenLabel: 'Nombre' },
+            { key: 'fuente', header: 'Fuente', width: '1fr', orden: textoDe('fuente', 'Sin fuente'), ordenTipo: 'texto' },
+            { key: 'triage', header: 'Triage', width: '0.8fr', orden: triageDe, ordenTipo: 'texto', ordenGrupo: 'Estado' },
+            { key: 'closer', header: 'Closer', width: '1fr', orden: textoDe('closer', 'Sin closer'), ordenTipo: 'texto', ordenGrupo: 'Personas' },
+            { key: 'pre_call', header: 'Pre call', width: '1fr', orden: (f) => f.pre_call?.label, ordenTipo: 'texto', ordenGrupo: 'Estado' },
+            { key: 'post_call', header: 'Post call', width: '1.3fr', orden: (f) => f.post_call?.label, ordenTipo: 'texto', ordenGrupo: 'Estado' },
             // Solo en las llamadas de triage: si pasó a closing y qué pasó ahí (09/11/2026).
-            { key: 'closing', header: 'Closing', width: '1.4fr', orden: closingDe,
+            { key: 'closing', header: 'Closing', width: '1.4fr', orden: closingDe, ordenTipo: 'texto', ordenGrupo: 'Estado',
                 ayuda: 'En una llamada de triage: si el lead pasó a closing y, si pasó, el resultado de esa llamada, con quién y si se le presentó la oferta.' },
             { key: 'motivo', header: 'Motivo', width: '1.3fr' },
             { key: 'ver', header: '', width: '0.4fr' },
         ],
         // Las que se suman desde «Columnas» (ADR-W440): ocultas hasta que alguien las pide.
         colsExtra: [
-            { key: 'setter', header: 'Setter', width: '1fr', orden: (f) => f.setter || '' },
+            { key: 'setter', header: 'Setter', width: '1fr', orden: (f) => f.setter || '', ordenTipo: 'texto', ordenGrupo: 'Personas' },
             { key: 'presento', header: 'Se presentó', width: '0.8fr', orden: (f) => ((f._llamadas || [f]).some(l => l.asistio) ? 1 : 0),
-                ordenLabel: 'Se presentó' },
+                ordenLabel: 'Se presentó', ordenTipo: 'sino',
+                ordenTextos: { desc: 'Primero los que se presentaron', asc: 'Primero los que no', corto: { desc: 'Vinieron primero', asc: 'Faltaron primero' } } },
             { key: 'seguimiento', header: 'Seguimiento', width: '0.9fr', orden: (f) => (f.en_seguimiento ? f.seguimiento_fecha || '' : null),
+                ordenLabel: 'Próximo seguimiento', ordenTipo: 'agenda',
                 ayuda: 'El próximo contacto que tiene programado y para cuándo.' },
-            { key: 'creada', header: 'Agendada', width: '0.9fr', orden: (f) => f.creada, ordenLabel: 'Fecha en que se agendó' },
-            { key: 'segmento', header: 'Segmento', width: '0.7fr', orden: segmentoDe },
-            { key: 'pais_nombre', header: 'País', width: '0.9fr', orden: (f) => f.pais_nombre || '' },
-            { key: 'canal', header: 'Origen', width: '0.8fr', orden: canalDe },
+            { key: 'creada', header: 'Agendada', width: '0.9fr', orden: (f) => f.creada, ordenLabel: 'Cuándo se agendó', ordenTipo: 'pasado' },
+            { key: 'segmento', header: 'Segmento', width: '0.7fr', orden: segmentoDe, ordenTipo: 'texto', ordenGrupo: 'Estado',
+                ordenTextos: { asc: 'De A a D', desc: 'De D a A', corto: { asc: 'A → D', desc: 'D → A' } } },
+            { key: 'pais_nombre', header: 'País', width: '0.9fr', orden: (f) => f.pais_nombre || '', ordenTipo: 'texto' },
+            { key: 'canal', header: 'Origen', width: '0.8fr', orden: canalDe, ordenTipo: 'texto' },
         ],
         facetas: [
             { key: 'estado', label: 'Estado', de: estadoDeAgenda, ayuda: ayudaDelEstado },
@@ -397,7 +403,7 @@ export const TABLAS = {
             { key: 'cliente', header: 'Cliente', width: '1.9fr' },
             { key: 'programa', header: 'Programa', width: '1.3fr' },
             { key: 'tipo_pago', header: 'Pago', width: '1.1fr' },
-            { key: 'monto', header: 'Monto neto', width: '1fr', orden: (f) => f.monto_neto ?? f.monto, ordenLabel: 'Monto neto' },
+            { key: 'monto', header: 'Monto neto', width: '1fr', orden: (f) => f.monto_neto ?? f.monto, ordenLabel: 'Monto neto', ordenTipo: 'numero' },
             { key: 'closer', header: 'Closer', width: '0.9fr' },
             COL_VER,
         ],
@@ -506,10 +512,10 @@ export const TABLAS = {
             { key: 'cliente', header: 'Cliente', width: '1.7fr' },
             { key: 'programa', header: 'Programa', width: '1.2fr' },
             { key: 'closer', header: 'Closer', width: '1fr' },
-            { key: 'pagado', header: 'Pagado', width: '0.8fr', orden: (f) => f.pagado, ordenLabel: 'Pagado' },
-            { key: 'deuda', header: 'Debe', width: '0.8fr', orden: (f) => f.deuda, ordenLabel: 'Deuda' },
+            { key: 'pagado', header: 'Pagado', width: '0.8fr', orden: (f) => f.pagado, ordenLabel: 'Pagado', ordenTipo: 'numero' },
+            { key: 'deuda', header: 'Debe', width: '0.8fr', orden: (f) => f.deuda, ordenLabel: 'Deuda', ordenTipo: 'numero' },
             { key: 'cuota', header: 'Próxima cuota', width: '1.3fr', orden: (f) => f.cuota_fecha,
-                ordenLabel: 'Fecha de la próxima cuota' },
+                ordenLabel: 'Fecha de la próxima cuota', ordenTipo: 'agenda' },
             COL_VER,
         ],
         // Pedido del 30/09/2026: encontrar a los alumnos que están cumpliendo con sus actividades
@@ -619,7 +625,7 @@ const VENTAS_PARA_OPERAR = {
         { key: 'cliente', header: 'Cliente', width: '1.7fr' },
         { key: 'programa', header: 'Programa', width: '1.2fr' },
         { key: 'tipo_pago', header: 'Pago', width: '1fr' },
-        { key: 'monto', header: 'Monto neto', width: '0.9fr', orden: (f) => f.monto_neto ?? f.monto, ordenLabel: 'Monto neto' },
+        { key: 'monto', header: 'Monto neto', width: '0.9fr', orden: (f) => f.monto_neto ?? f.monto, ordenLabel: 'Monto neto', ordenTipo: 'numero' },
         { key: 'closer', header: 'Closer', width: '0.9fr' },
         { key: 'estado_venta', header: 'Estado', width: '1fr' },
         COL_VER,

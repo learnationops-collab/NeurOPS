@@ -105,7 +105,7 @@ export const AYUDA_ACADEMIA = {
 export const COLS_ACADEMIA = [
     { key: 'academia', header: 'Academia', width: '1.2fr', min: 112, academia: true,
         ayuda: `${AYUDA_ACADEMIA.actividad} Debajo del estado va de cuándo es el dato: ${AYUDA_ACADEMIA.frescura}`,
-        orden: (f) => marca(f.academia?.ultima_actividad), ordenLabel: 'Última actividad en la Academia' },
+        orden: (f) => marca(f.academia?.ultima_actividad), ordenLabel: 'Última actividad en la Academia', ordenTipo: 'pasado' },
     { key: 'ac_horas', header: 'Horas', width: '0.65fr', min: 68, academia: true, ayuda: AYUDA_ACADEMIA.horas,
         orden: (f) => f.academia?.horas, ordenLabel: 'Horas de estudio' },
     { key: 'ac_progreso', header: 'Progreso', width: '0.85fr', min: 94, academia: true,

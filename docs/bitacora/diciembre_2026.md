@@ -1254,7 +1254,7 @@
 ### 12/12/2026 · Los del grupo que no agendaron, a «Lista antiguos» (ADR-W564)
 - Un día después de cada taller, los que entraron a los grupos de leads y no agendaron pasan solos a la lista de la campaña a antiguos. Los teléfonos salen de la extensión «Work».
 
-### 12/12/2026 · Stats por días, por funnel y en vivo (ADR-W566)
+### 12/12/2026 · Stats por días, por funnel y en vivo (ADR-W567)
 - Período: Hoy, 7, 30, 90 días y un calendario para elegir un día o un rango. Un día se ve por hora.
 - Filtro por funnel: un tipo (Workshop, Setting…) o un funnel puntual.
 - «Por closer» se divide en Setting y Triage.
@@ -1273,3 +1273,10 @@
 ### 12/12/2026 · La tarjeta de agenda del chat dice la fuente aunque no haya setter
 - Una agenda de Workshop (o VSL, o /free) por el link directo llegaba al chat sin «de dónde viene»: el bloque solo salía con setter u origen en el link.
 - Ahora, sin setter, la tarjeta muestra «Fuente» con la misma etiqueta de la ficha (Workshop, Workshop · grabación, Diagnóstico /free, VSL) y el ?o= si suma algo («Workshop · instagram»). Con setter queda igual.
+
+### 12/12/2026 · Revisar › Agendas: calendario, Ordenar con palabras y buscador en un ícono (ADR-W568)
+- Botón «Calendario»: las llamadas del período por semana o por mes, con closer (color), estado y segmento. Tocar una abre el lead.
+- «Ordenar» por grupos y con la dirección dicha según la columna: «Más próxima / Más lejana» para la reunión, «Más reciente / Más antigua», «Mayor / Menor», «A → Z». Más columnas ordenables (closer, setter, estados, segmento, país…).
+- El buscador pasa a un ícono con su caja flotante: la barra entra en una línea.
+- ADR de Stats renumerado a W567 (chocaba con el W566 de team@).
+

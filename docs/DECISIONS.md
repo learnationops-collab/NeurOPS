@@ -4824,7 +4824,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** el control de entrada: cualquiera con el link entra sin que nadie lo admita.
 - **Consecuencias:** sin migración. El link solo le llega al lead y al closer, así que el riesgo es bajo. Si el patch falla, la reunión queda como antes (con permiso) y el error va al log.
 
-## ADR-W566: Stats de Agendamiento por días, por funnel, Setting aparte de Triage y en vivo con aviso
+## ADR-W567: Stats de Agendamiento por días, por funnel, Setting aparte de Triage y en vivo con aviso
 
 - **Fecha:** 2026-12-12 · **Subsistema:** Agendas 2.0 › Stats (`frontend/src/pages/agendas_v2/secciones/stats/`), `ui/avisoAgendas.js`, `data/adaptadorApi.js` · **Estado:** implementado.
 - **Contexto:** Mario pidió ver Stats por días y filtrar por funnel (Workshop, Setting…), separar Setting de Triage en «Por closer», que «Por procedencia» diga de qué funnel y link viene cada agenda (salían códigos como «7w2z09») y verlo en tiempo real, con aviso cuando alguien agenda. Además el gráfico de agendas por día se veía roto: un recuadro oscuro enorme.
@@ -4846,3 +4846,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `organizador.invitado(user)` invita al calendario de destino que eligió en Work, si no es el principal y la cuenta conectada es la suya (su correo está entre sus calendarios de conflicto). Google acepta un calendario como invitado y el evento aparece en él. Si no, sigue siendo su correo. Al pasar una agenda a otro closer se saca al anterior por su correo o por su calendario. Las 5 llamadas próximas de Marlon se pasaron una vez por script, sin avisos.
 - **Qué se pierde:** el closer con calendario propio ya no figura como persona invitada: no recibe el mail de invitación de Google ni la ve en su calendario principal.
 - **Consecuencias:** sin migración. Lo ocupado se sigue leyendo bien, porque ese calendario ya está entre sus calendarios de conflicto. Con team@ conectada como su cuenta (sesiones de la Academia), no cambia nada.
+
+## ADR-W568: Revisar › Agendas con calendario, Ordenar dicho con palabras y el buscador como ícono
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Comercial › Revisar (`frontend/src/pages/comercial/components/`: `CalendarioAgendas.jsx`, `MenuOrdenar.jsx`, `BuscarPastilla.jsx`, `ordenFilas.js`, `tablasDef.js`) · **Estado:** implementado.
+- **Contexto:** Mario pidió tres cosas en Revisar: ver las llamadas como calendario con closer, estado y segmento; que «Ordenar» diga la dirección según lo que se ordena («de la más próxima a la más alejada o lo opuesto» para el horario, «de mayor a menor» para cantidades) en vez de un «mayor a menor» igual para todo; y que el buscador sea un ícono con su caja flotante, así la barra entra en una línea.
+- **Decisión:**
+  - **Calendario:** botón «Calendario» en Agendas y Generadas (se recuerda en el navegador, `revisar.calendario`). Muestra las mismas llamadas que la lista: el período, los filtros y la búsqueda de la barra. Semana: siete columnas, cada llamada con su hora, cliente, closer (con su color), estado del post call (chip con el tono del backend) y segmento A/B/C/D. Mes: hasta tres por día con hora, nombre, color del closer y segmento; «+N» abre esa semana. Tocar una llamada abre el lead. Hoy queda marcado. Con el calendario se esconden Agrupar, Ordenar y Columnas, que no le aplican. En el celular la semana pasa a un día debajo del otro.
+  - **Ordenar:** cada columna dice su `ordenTipo`: `agenda` (por cercanía a hoy: primero las que vienen, de la más próxima a la más lejana, después las que pasaron), `pasado` (más reciente o más antigua), `numero` (mayor o menor), `texto` (A → Z) o `sino`. El menú va por grupos (Fechas, Cantidades, Estado, Personas, Lead) y cada columna muestra sus dos direcciones con palabras; tocar el nombre elige la de siempre. La píldora dice qué ordena y cómo («Reunión · Más próxima»), y el encabezado de la tabla arranca por esa misma dirección. Se suman como ordenables cliente, fuente, triage, closer, pre call, post call, closing, setter, país, origen y segmento. La hora de una agenda se lee en UTC (como `cuandoDe`).
+  - **Buscador:** un ícono que abre una caja flotante (`useEnPantalla`, fondo opaco) con el foco puesto y una X para borrar; Enter o Escape la cierran. Con algo escrito el ícono queda encendido con un punto.
+- **Qué se pierde:** el buscador ya no se ve escrito sin abrirlo (queda el punto y el tooltip). Los tests de Revisar que escribían directo en el buscador tienen que abrirlo antes.
+- **Consecuencias:** sin migración ni cambios en el backend. El calendario solo ve el período que trae Revisar: para otra semana fuera de él hay que cambiar el período.
+

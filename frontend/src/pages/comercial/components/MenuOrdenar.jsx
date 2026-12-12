@@ -1,42 +1,72 @@
 import React from 'react';
-import { ArrowDownUp, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowDownUp, ArrowUp, ChevronDown } from 'lucide-react';
 import { useEnPantalla } from '../../../components/ui/useEnPantalla';
+import { GRUPOS_ORDEN, grupoDe, sentidoDe } from './ordenFilas';
+import './barraRevisar.css';
 
 /**
  * "Ordenar" de la barra de Revisar: el mismo orden que los encabezados de la tabla, pero también
  * para las tarjetas y para el celular, donde el encabezado no se ve.
  *
- * Elegir la columna que ya ordena invierte la dirección; "Orden de la tabla" vuelve al del backend.
- * El estado del orden y del menú abierto viven en `Revisar` (un solo menú abierto por vez, que se
- * cierra al clickear afuera de la barra): acá solo se dibuja y se avisa qué se eligió.
+ * Las columnas van agrupadas (Fechas, Cantidades, Estado, Personas, Lead) y cada una ofrece sus dos
+ * direcciones dichas con palabras según lo que ordena (Mario, 12/12/2026): «Más próxima» y «Más lejana»
+ * para la reunión, «Más reciente» y «Más antigua» para cuándo se agendó, «Mayor» y «Menor», «A → Z».
+ * Tocar el nombre elige la dirección de siempre (`sentidoDe(col).inicial`); tocar una dirección, esa.
+ * "Orden de la tabla" vuelve al del backend. El estado del orden y del menú abierto viven en `Revisar`.
  */
 const MenuOrdenar = ({ ordenables, orden, abierto, onAlternar, onElegir }) => {
     const enPantalla = useEnPantalla();
     if (!ordenables.length) return null;
     const activa = ordenables.find(c => c.key === orden?.key) || null;
+    const sentidoActivo = activa ? sentidoDe(activa) : null;
+    const grupos = GRUPOS_ORDEN.map(g => [g, ordenables.filter(c => grupoDe(c) === g)]).filter(([, cs]) => cs.length);
 
     return (
         <div style={{ position: 'relative' }}>
             <button type="button" className={`pastilla${activa ? ' pastilla--on' : ''}`}
-                aria-expanded={abierto} aria-haspopup="menu" onClick={onAlternar}>
+                aria-expanded={abierto} aria-haspopup="menu" onClick={onAlternar}
+                title={activa ? `${activa.ordenLabel || activa.header}: ${sentidoActivo[orden.dir]}` : undefined}>
                 <ArrowDownUp size={15} />
-                {activa ? `${activa.ordenLabel || activa.header} ${orden.dir === 'desc' ? '↓' : '↑'}` : 'Ordenar'}
+                {activa ? (
+                    <>
+                        <span className="trunc">{activa.header || activa.ordenLabel}</span>
+                        <span className="orden-pista">{sentidoActivo.corto[orden.dir]}</span>
+                    </>
+                ) : 'Ordenar'}
                 <ChevronDown size={14} />
             </button>
             {abierto && (
-                <div ref={enPantalla} className="menu" role="menu" aria-label="Ordenar por">
+                <div ref={enPantalla} className="menu menu--orden" role="menu" aria-label="Ordenar por">
                     <button type="button" className="menu-item" role="menuitemradio" aria-checked={!activa}
                         onClick={() => onElegir(null)}>
                         <span className="trunc">Orden de la tabla</span>
                     </button>
-                    {ordenables.map(c => (
-                        <button key={c.key} type="button" className="menu-item" role="menuitemradio"
-                            aria-checked={activa?.key === c.key} onClick={() => onElegir(c)}>
-                            <span className="trunc">{c.ordenLabel || c.header}</span>
-                            {activa?.key === c.key && (
-                                <span className="cuenta">{orden.dir === 'desc' ? 'mayor a menor' : 'menor a mayor'}</span>
-                            )}
-                        </button>
+                    {grupos.map(([g, cs]) => (
+                        <div key={g} role="group" aria-label={g}>
+                            <p className="orden-grupo">{g}</p>
+                            {cs.map(c => {
+                                const s = sentidoDe(c), on = activa?.key === c.key, nombre = c.ordenLabel || c.header;
+                                const otra = s.inicial === 'desc' ? 'asc' : 'desc';
+                                return (
+                                    <div key={c.key} className={`orden-fila${on ? ' is-on' : ''}`}>
+                                        <button type="button" className="orden-nombre" role="menuitemradio" aria-checked={on}
+                                            onClick={() => onElegir(c, s.inicial)} title={`${nombre}: ${s[s.inicial]}`}>
+                                            <span className="trunc">{nombre}</span>
+                                        </button>
+                                        <span className="orden-dirs">
+                                            {[s.inicial, otra].map(dir => (
+                                                <button key={dir} type="button" className="orden-dir"
+                                                    aria-pressed={on && orden.dir === dir} title={s[dir]}
+                                                    aria-label={`${nombre}: ${s[dir]}`} onClick={() => onElegir(c, dir)}>
+                                                    {dir === 'asc' ? <ArrowUp size={11} aria-hidden="true" /> : <ArrowDown size={11} aria-hidden="true" />}
+                                                    {s.corto[dir]}
+                                                </button>
+                                            ))}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </div>
                     ))}
                 </div>
             )}

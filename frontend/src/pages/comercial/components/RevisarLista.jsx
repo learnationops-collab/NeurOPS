@@ -13,6 +13,7 @@ import { CeldaMotivo, ConMotivo, llevaMotivo } from './MotivoDeEstado';
 import EtiquetaDescartado from '../../../components/shared/EtiquetaDescartado';
 import { CELDAS_EXTRA, CeldaRecorrido } from './CeldasLead';
 import Tirador from './TiradorColumna';
+import { sentidoDe } from './ordenFilas';
 
 // 2ª de presentación o de seguimiento (ADR-W420).
 const SEGUNDA_DE = { presentacion: '2ª de presentación', seguimiento: '2ª de seguimiento' };
@@ -409,15 +410,13 @@ const CasillaTodas = ({ estado, onAlternar }) => (
    posición del scroll en cada tecla del buscador. */
 
 /**
- * El encabezado. Una columna con `orden` es un botón que la ordena (de mayor a menor, de menor a
- * mayor, y de vuelta al orden de la tabla); el orden vive en `Revisar`, junto al filtro, y acá solo
+ * El encabezado. Una columna con `orden` es un botón que la ordena (primero en la dirección de su tipo, ver
+ * `sentidoDe`, después la otra, y de vuelta al orden de la tabla); el orden vive en `Revisar`, junto al filtro, y acá solo
  * se muestra y se pide. Una columna con `ayuda` lleva su "i" al lado del rótulo, afuera del botón:
  * un elemento que se enfoca adentro de otro no se puede alcanzar bien con el teclado.
  *
  * Debajo de 900px el encabezado no se ve (la tabla se apila): ahí se ordena con "Ordenar".
  */
-const RotuloOrden = { desc: 'de mayor a menor', asc: 'de menor a mayor' };
-
 const Encabezado = ({ def, plantilla, orden, onOrdenar, operar = null, onAncho = null }) => (
     <div className="tabla-cab" style={{ '--cols': plantilla }}>
         {operar?.seleccionable && <CasillaTodas estado={operar.estadoTodas} onAlternar={operar.onAlternarTodas} />}
@@ -430,9 +429,9 @@ const Encabezado = ({ def, plantilla, orden, onOrdenar, operar = null, onAncho =
                 <span key={c.key} className="cab-celda">
                     {ordenable ? (
                         <button type="button" className={`cab-orden${dir ? ' cab-orden--on' : ''}`}
-                            onClick={() => onOrdenar(c.key)}
+                            onClick={() => onOrdenar(c.key)} title={dir ? sentidoDe(c)[dir] : sentidoDe(c)[sentidoDe(c).inicial]}
                             aria-label={`Ordenar por ${c.ordenLabel || c.header}${dir
-                                ? `, ahora ${RotuloOrden[dir]}` : ''}`}>
+                                ? `, ahora ${sentidoDe(c)[dir].toLowerCase()}` : ''}`}>
                             {/* En su span: si la columna se angosta se corta el rótulo, no el
                                 ícono de ayuda de al lado. */}
                             <span className="trunc">{c.header}</span>

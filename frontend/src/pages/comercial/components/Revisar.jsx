@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Columns, Download, Inbox, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarDays, Columns, Download, Inbox, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 // El ícono "i" es el `Tip` compartido: la burbuja va en un portal porque acá cae al final de la
 // barra, pegada al borde derecho, y antes se cortaba (ver `Tip.jsx`).
 import { FalloCarga, Tip, fmt } from './Shared';
-import { DIMENSION_PROPIA, TABLAS_POR_ROL, defDe, valoresVigentes } from './tablasDef';
+import { DIMENSION_PROPIA, TABLAS_POR_ROL, defDe, esTablaDeAgendas, valoresVigentes } from './tablasDef';
 import { defDeTabla } from './tablasSetter';
 import FiltroCompleto from './FiltroCompleto';
 import TotalesTira from './TotalesTira';
@@ -13,8 +13,10 @@ import { admiteLeads, defDeLeads, leadsDe, quienEs } from './leadsDeAgendas';
 import PanelExportar from './PanelExportar';
 import { useEnPantalla } from '../../../components/ui/useEnPantalla';
 import RevisarLista, { EsqueletoRevisar, claveDe } from './RevisarLista';
-import { columnasOrdenables, ordenarFilas, siguienteOrden } from './ordenFilas';
+import { columnasOrdenables, ordenarFilas, sentidoDe, siguienteOrden } from './ordenFilas';
 import MenuOrdenar from './MenuOrdenar';
+import BuscarPastilla from './BuscarPastilla';
+import CalendarioAgendas from './CalendarioAgendas';
 import AcademiaBarra, { SelectorColumnas } from './AcademiaBarra';
 import { useGruposElegidos } from '../../../components/listas/useGruposElegidos';
 import { MODOS_CUMPLE, aplicarFiltros, hayCondiciones, modoCumple } from './filtroFacetas';
@@ -89,6 +91,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const [columnas, setColumnas] = useState('base');
     // Agendas se lee por lead (ADR-W424); quien llega desde un número la ve por llamada, que es lo que ese número contó.
     const [unidad, setUnidad] = useState('leads');
+    // Las agendas también como calendario (Mario, 12/12/2026), recordado en el navegador.
+    const [enCalendario, setEnCalendario] = useState(() => localStorage.getItem('revisar.calendario') === '1');
     // Operar (10/10/2026): las filas tildadas, por su clave, y la acción abierta con su panel.
     const [seleccion, setSeleccion] = useState(() => new Set());
     const [abierta, setAbierta] = useState(null);
@@ -267,7 +271,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const ordenables = useMemo(() => columnasOrdenables({ ...defLista, cols: [...defLista.cols, ...(defLista.colsExtra || [])] }), [defLista]);
     const colOrden = ordenables.find(c => c.key === orden?.key) || null;
     const visibles = useMemo(
-        () => ordenarFilas(leads || mostradas, colOrden?.orden, orden?.dir),
+        () => ordenarFilas(leads || mostradas, colOrden, orden?.dir),
         [leads, mostradas, colOrden, orden]);
     // Cuántas filas deja cada opción de «Qué mostrar»: leads o llamadas, según cómo se mira.
     const cuentaDe = (c) => {
@@ -277,7 +281,7 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     // El período entero para Exportar, con el mismo orden de columna que la lista. Solo se ordena
     // con el panel abierto: el resto del tiempo nadie lo lee.
     const todasOrdenadas = useMemo(
-        () => (menu === 'exportar' ? ordenarFilas(filas, colOrden?.orden, orden?.dir) : filas),
+        () => (menu === 'exportar' ? ordenarFilas(filas, colOrden, orden?.dir) : filas),
         [menu, filas, colOrden, orden]);
     // Lo tildado que la lista sigue mostrando: si un filtro saca una fila tildada, la acción de lote
     // no la toca (se opera sobre lo que se ve, nunca sobre algo escondido).
@@ -302,13 +306,12 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
         seleccionable, seleccion, onAlternar: alternar, estadoTodas, onAlternarTodas: alternarTodas,
         deFila: operacion.fila, onAccion: (accion, fila) => abrirAccion(accion, [fila], fila),
     } : null;
-    const ordenar = (key) => setOrden(o => siguienteOrden(o, key));
-    // Desde el menú: elegir la columna que ya ordena invierte la dirección; null vuelve al orden
-    // de la tabla.
-    const elegirOrden = (col) => {
+    // El encabezado arranca por la dirección que se busca casi siempre (la reunión más próxima, el que más debe).
+    const ordenar = (key) => setOrden(o => siguienteOrden(o, key, sentidoDe(ordenables.find(c => c.key === key)).inicial));
+    // Desde el menú se elige la columna y su dirección; null vuelve al orden de la tabla.
+    const elegirOrden = (col, dir) => {
         setMenu(null);
-        setOrden(o => (col ? { key: col.key, dir: o?.key === col.key && o.dir === 'desc' ? 'asc' : 'desc' }
-            : null));
+        setOrden(col ? { key: col.key, dir: dir || sentidoDe(col).inicial } : null);
         // Ordenar por horas de estudio sin ver las horas no se puede comprobar: se muestran sus
         // columnas.
         if (col?.academia) setColumnas('academia');
@@ -412,6 +415,11 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const unidadTexto = porLeads ? (visibles.length === 1 ? 'lead' : 'leads')
         : (visibles.length === 1 ? 'registro' : 'registros');
     const alternarMenu = (k) => () => setMenu(m => (m === k ? null : k));
+    const calendario = enCalendario && esTablaDeAgendas(tabla);
+    const alternarCalendario = () => {
+        setMenu(null);
+        setEnCalendario(v => { localStorage.setItem('revisar.calendario', v ? '0' : '1'); return !v; });
+    };
     const conUnidad = !operacion && admiteLeads(tabla, def);
     const porLlamada = conUnidad && unidad === 'llamadas';
     const enBarra = (nodo) => (arriba
@@ -442,24 +450,32 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                 </button>
 
                 {/* Agrupar por: la dimensión sale de `agrupables`, así que cada tabla ofrece las suyas. */}
-                <MenuAgrupar agrupables={agrupables} agrupacion={agrupacion} dimension={dimension} conUnidad={conUnidad}
+                {!calendario && <MenuAgrupar agrupables={agrupables} agrupacion={agrupacion} dimension={dimension} conUnidad={conUnidad}
                     unidad={unidad} porLlamada={porLlamada} visibles={visibles} abierto={menu === 'agrupar'}
                     refMenu={agruparEnPantalla} onAlternar={alternarMenu('agrupar')}
                     onUnidad={(k) => { setUnidad(k); setAgrupacion(null); setOrden(null); setMenu(null); }}
-                    onAgrupar={(k) => { setAgrupacion(k); setMenu(null); }} />
+                    onAgrupar={(k) => { setAgrupacion(k); setMenu(null); }} />}
 
-                <MenuOrdenar ordenables={ordenables} orden={orden} abierto={menu === 'ordenar'}
-                    onAlternar={alternarMenu('ordenar')} onElegir={elegirOrden} />
+                {!calendario && <MenuOrdenar ordenables={ordenables} orden={orden} abierto={menu === 'ordenar'}
+                    onAlternar={alternarMenu('ordenar')} onElegir={elegirOrden} />}
 
                 {/* Qué columnas se ven, en qué orden y con qué ancho (ADR-W440): lo de cada uno, guardado en su navegador. */}
-                <div style={{ position: 'relative' }}>
+                {!calendario && <div style={{ position: 'relative' }}>
                     <button type="button" className={`pastilla${vista.personalizada ? ' pastilla--on' : ''}`}
                         aria-expanded={menu === 'columnas'} aria-haspopup="dialog" onClick={alternarMenu('columnas')}>
                         <Columns size={15} aria-hidden="true" />
                         Columnas
                     </button>
                     {menu === 'columnas' && <PanelColumnas vista={vista} onCerrar={() => setMenu(null)} />}
-                </div>
+                </div>}
+
+                {esTablaDeAgendas(tabla) && (
+                    <button type="button" className={`pastilla${calendario ? ' pastilla--on' : ''}`} aria-pressed={calendario}
+                        title="Ver como calendario" onClick={alternarCalendario}>
+                        <CalendarDays size={15} aria-hidden="true" />
+                        Calendario
+                    </button>
+                )}
 
                 {def.colsAcademia && (
                     <SelectorColumnas base={def.vistaBase} academia={conAcademia} onCambiar={setColumnas} />
@@ -492,12 +508,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                     )}
                     {/* Donde la página ya tiene un buscador (el espacio del closer), este no se repite: se busca desde «Filtros». */}
                     {!sinBusqueda && (
-                        <label className="busca busca--sm">
-                            <Search size={14} aria-hidden="true" />
-                            <input type="search" name="buscar" autoComplete="off" value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Buscar…" aria-label="Buscar" />
-                        </label>
+                        <BuscarPastilla query={query} setQuery={setQuery} abierto={menu === 'buscar'}
+                            onAlternar={alternarMenu('buscar')} onCerrar={() => setMenu(null)} />
                     )}
                     <Tip titulo="Qué estás mirando" texto={porLeads
                         ? 'Los leads con llamadas en el período, cada uno con su recorrido y en qué terminó. Tocá una fila para abrir el lead.'
@@ -568,6 +580,8 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
                                 </button>
                             </div>
                         </div>
+                    ) : calendario ? (
+                        <CalendarioAgendas filas={mostradas} onAbrirFila={onAbrirFila} />
                     ) : (
                         <RevisarLista def={defDibujo} visibles={visibles} plantilla={plantilla} onAncho={vista.ancho}
                             onAbrirFila={onAbrirFila} dimension={dimension} modo={modoVista}
