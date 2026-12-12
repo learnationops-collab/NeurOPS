@@ -15,7 +15,7 @@ scheduler (`reminder_scheduler`, en el proceso líder).
 """
 import logging
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from app import db
 from app.models import User
@@ -85,8 +85,21 @@ def _ayer_incompleto(u):
     return bool(tocado or m.hubo_trabajo(calc['vals'], ayer))
 
 
+# Lo que se debe: clave de Ágora (x-chat.pendientes-card) → el texto de Discord, en singular y plural.
+DEUDAS = {
+    'reporte': ('el reporte de ayer quedó incompleto', 'el reporte de ayer quedó incompleto'),
+    'llamada': ('llamada sin resultado', 'llamadas sin resultado'),
+    'seguimiento': ('seguimiento atrasado', 'seguimientos atrasados'),
+    'cancelada': ('cancelada en Google sin motivo', 'canceladas en Google sin motivo'),
+}
+
+
+def _texto(k, n):
+    return DEUDAS[k][0] if k == 'reporte' else _plural(n, *DEUDAS[k])
+
+
 def pendientes():
-    """[(usuario, [qué debe])]: solo quien debe algo, por nombre."""
+    """[(usuario, [(clave, cuántas)])]: solo quien debe algo, por nombre."""
     salida = []
     for u in User.query.filter(User.is_active.is_(True)).order_by(User.username).all():
         rol = u._role
@@ -98,22 +111,42 @@ def pendientes():
             logger.error(f"[REPORTES FALTANTES] reporte de ayer de {u.username}: {e}")
             incompleto = False
         if incompleto:
-            debe.append('el reporte de ayer quedó incompleto')
+            debe.append(('reporte', 1))
         if rol in ROLES_LLAMADAS:
             sin_resultado = _llamadas_sin_resultado(u)
             if sin_resultado:
-                debe.append(_plural(sin_resultado, 'llamada sin resultado', 'llamadas sin resultado'))
+                debe.append(('llamada', sin_resultado))
             atrasados = _seguimientos_atrasados(u)
             if atrasados:
-                debe.append(_plural(atrasados, 'seguimiento atrasado', 'seguimientos atrasados'))
+                debe.append(('seguimiento', atrasados))
             # Las que canceló en su Google Calendar sin decir por qué (ADR-W191).
             from app.services.cancelaciones_google import pendientes as sin_motivo
             canceladas = len(sin_motivo(u.id))
             if canceladas:
-                debe.append(_plural(canceladas, 'cancelada en Google sin motivo', 'canceladas en Google sin motivo'))
+                debe.append(('cancelada', canceladas))
         if debe:
             salida.append((u, debe))
     return salida
+
+
+def _direccion():
+    return User.query.filter(User.is_active.is_(True), User._role == ROLE_DIRECTOR_COMERCIAL).all()
+
+
+def para_academia(lista):
+    """El aviso para Ágora (x-chat.pendientes-card, Academia ADR-382): una fila por persona con lo que debe en claves, y
+    todos etiquetados por correo (también quien no tiene Discord)."""
+    from app.services.user_time_service import hoy_del_usuario
+
+    direccion = _direccion()
+    ayer = (hoy_del_usuario(direccion[0]) if direccion else datetime.utcnow().date()) - timedelta(days=1)
+    personas = [{'nombre': u.username, 'correo': (u.email or '').lower(),
+                 'debe': [{'k': k, 'n': n} for k, n in debe]} for u, debe in lista]
+    correos = [p['correo'] for p in personas] + [(u.email or '').lower() for u in direccion]
+    return {'titulo': 'Reportes pendientes', 'pie': 'Work',
+            'pendientes': {'dia': ayer.isoformat(), 'personas': personas, 'cc': [u.username for u in direccion],
+                           'link': (os.environ.get('FRONTEND_URL') or 'https://work.thelearnation.com').rstrip('/')},
+            'menciones': list(dict.fromkeys(c for c in correos if c))}
 
 
 def armar(lista):
@@ -121,8 +154,8 @@ def armar(lista):
     if not lista:
         return None
     lineas = ['⏰ **Reportes pendientes**']
-    lineas += [f"• {_mencion(u)}: {' · '.join(debe)}" for u, debe in lista]
-    direccion = User.query.filter(User.is_active.is_(True), User._role == ROLE_DIRECTOR_COMERCIAL).all()
+    lineas += [f"• {_mencion(u)}: {' · '.join(_texto(k, n) for k, n in debe)}" for u, debe in lista]
+    direccion = _direccion()
     if direccion:
         lineas.append('cc ' + ' '.join(_mencion(u) for u in direccion))
     return '\n'.join(lineas)[:1990]
@@ -133,6 +166,12 @@ def publicar():
     lista = pendientes()
     texto = armar(lista)
     if texto:
-        envio.enviar(CANAL, {'content': texto, 'allowed_mentions': {'parse': ['users']}}, etiqueta='REPORTES FALTANTES')
+        try:
+            academia = para_academia(lista)
+        except Exception as e:  # noqa: BLE001  (sin la tarjeta, Ágora recibe el texto)
+            logger.error(f'[REPORTES FALTANTES] Sin tarjeta para Ágora: {e}')
+            academia = None
+        envio.enviar(CANAL, {'content': texto, 'allowed_mentions': {'parse': ['users']}}, etiqueta='REPORTES FALTANTES',
+                     academia=academia)
     db.session.rollback()  # solo lectura: no deja la sesión abierta
     return len(lista)

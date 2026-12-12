@@ -1134,3 +1134,9 @@
 - Plan estándar nuevo: Opening el viernes 19:00 y los 13 mensajes de Mario a quien toca «Darme acceso».
 - «Agendaron» descarta solo a quien agendó en los últimos 30 días (o tiene la cita por delante).
 - «Cómo va» de un broadcast: los grupos de cada botón y «Mandarles algo» dentro de las 24 h.
+
+### 11/12/2026 · Los avisos automáticos de Ágora, con un solo diseño (ADR-W540, Academia ADR-382)
+- Llamadas de hoy: tarjeta con cuántas de cada tipo, una fila por llamada agrupada por setter (hora en tu zona, Meet a un toque), las que pasaron apagadas, la próxima marcada, «Las tuyas» y Sin setter en ámbar. Siempre un solo mensaje.
+- Reportes pendientes: de qué día, cuánto de cada cosa y una fila por persona con lo suyo en color; la tuya marcada con «Ponerme al día». Etiqueta por correo, también a quien no tiene Discord.
+- Cancelada en Google Calendar: tarjeta propia con el lead, la hora tachada, closer y setter, y «Escribir el motivo» al mazo (antes el texto se cortaba y se perdía el link). Etiqueta al closer en Ágora.
+- El resumen de la semana de Learnito se lee por secciones; cualquier otro aviso usa el mismo marco que la venta y la agenda.

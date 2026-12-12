@@ -11,6 +11,8 @@ import calendar
 import os
 from datetime import datetime, timedelta
 
+from flask import current_app
+
 from app import db
 from app.models import Appointment, User
 from app.services.discord_avisos import envio
@@ -77,11 +79,43 @@ def armar(agendas):
     return mensajes + ([actual] if actual else [])
 
 
+def para_academia(agendas):
+    """El aviso entero para Ágora (x-chat.llamadas-card, Academia ADR-382): una fila por llamada, con la hora en UTC
+    para que cada uno la vea en su zona, y los setters etiquetados por correo. Siempre un solo mensaje."""
+    from app.services.triage_service import es_de_triage
+
+    setters = {u.id: u for u in User.query.filter(User.id.in_({a.setter_id for a in agendas if a.setter_id})).all()}
+    filas = []
+    for a in agendas:
+        lead = (a.agenda_payload or {}).get('lead') or {}
+        cliente = a.client
+        setter = setters.get(a.setter_id)
+        filas.append({
+            'inicio': a.start_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'tipo': 'Triage' if es_de_triage(a) else 'Aceleración',
+            'lead': lead.get('nombre') or (cliente.full_name if cliente else '') or 'Lead',
+            'ig': (lead.get('instagram') or (cliente.instagram if cliente else '') or '').lstrip('@'),
+            'closer': a.closer.username if a.closer else '',
+            'setter': setter.username if setter else '',
+            'setter_correo': (setter.email or '').lower() if setter else '',
+            'meet': ((a.agenda_payload or {}).get('meet') or '').strip(),
+        })
+    return {'titulo': 'Llamadas de hoy', 'pie': 'Work', 'llamadas': {'filas': filas},
+            'menciones': list(dict.fromkeys(f['setter_correo'] for f in filas if f['setter_correo']))}
+
+
 def publicar(ahora=None):
     """Publica el resumen. Devuelve cuántas llamadas listó."""
     ahora = ahora or datetime.utcnow()
     agendas = de_hoy(ahora)
-    for texto in armar(agendas):
-        envio.enviar(CANAL, {'content': texto, 'allowed_mentions': {'parse': ['users']}}, etiqueta='LLAMADAS DEL DIA')
+    try:
+        academia = para_academia(agendas)
+    except Exception as e:  # noqa: BLE001  (sin la tarjeta, Ágora recibe el texto)
+        current_app.logger.error(f'[LLAMADAS DEL DIA] Sin tarjeta para Ágora: {e}')
+        academia = None
+    for i, texto in enumerate(armar(agendas)):
+        # A Ágora va entero una sola vez; a Discord, partido en mensajes de menos de 2000 caracteres.
+        envio.enviar(CANAL, {'content': texto, 'allowed_mentions': {'parse': ['users']}}, etiqueta='LLAMADAS DEL DIA',
+                     academia=academia, al_chat=i == 0 or academia is None)
     db.session.rollback()  # solo lectura: no deja la sesión abierta
     return len(agendas)

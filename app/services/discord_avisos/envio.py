@@ -84,13 +84,16 @@ def _post(lugar, cuerpo, imagen, archivo):
                          files={'files[0]': (archivo, imagen, 'image/png')})
 
 
-def enviar(canal, cuerpo, armar_imagen=None, embed=None, color=None, archivo='aviso.png', etiqueta='DISCORD', academia=None):
+def enviar(canal, cuerpo, armar_imagen=None, embed=None, color=None, archivo='aviso.png', etiqueta='DISCORD', academia=None,
+           al_chat=True):
     """Manda `cuerpo` ({content, allowed_mentions}) al canal con la imagen de `armar_imagen()` o, si falla,
     con el `embed` de texto. True si Discord lo aceptó. Nunca lanza.
-    También lo manda al chat de la Academia (academia.py, ADR-W357), haya Discord o no."""
+    También lo manda al chat de la Academia (academia.py, ADR-W357), haya Discord o no; `al_chat=False` cuando el
+    aviso ya salió entero al chat y Discord lo recibe partido (las llamadas del día)."""
     from app.services.discord_avisos import academia as chat_academia
 
-    chat_academia.publicar(canal, cuerpo, embed, academia, etiqueta)
+    if al_chat:
+        chat_academia.publicar(canal, cuerpo, embed, academia, etiqueta)
     lugar = destino(canal)
     if not lugar:
         current_app.logger.warning(f'[{etiqueta}] Canal «{canal}» sin configurar: no se avisa a Discord.')

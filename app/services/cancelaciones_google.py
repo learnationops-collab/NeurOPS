@@ -128,6 +128,29 @@ def registrar(appt, usuario, opcion, detalle=''):
     return {'reabierta': False, 'texto': texto}
 
 
+def para_academia(appt, nombre, link):
+    """El aviso para Ágora (x-chat.cancelada-card, Academia ADR-382): el lead, la hora que era (UTC: cada uno la ve en su
+    zona), closer y setter, el link al mazo y el closer etiquetado por correo."""
+    from app.services.triage_service import es_de_triage
+
+    lead = (appt.agenda_payload or {}).get('lead') or {}
+    cliente = appt.client
+    closer = appt.closer
+    return {
+        'titulo': 'Cancelada en Google Calendar', 'nombre': nombre, 'pie': 'Work',
+        'cancelada': {
+            'lead': nombre,
+            'ig': (lead.get('instagram') or (cliente.instagram if cliente else '') or '').lstrip('@'),
+            'tipo': 'Triage' if es_de_triage(appt) else 'Aceleración',
+            'inicio': appt.start_time.strftime('%Y-%m-%dT%H:%M:%SZ') if appt.start_time else '',
+            'closer': closer.username if closer else '',
+            'setter': appt.setter.username if appt.setter else '',
+            'link': link,
+        },
+        'menciones': [closer.email.lower()] if closer and closer.email else [],
+    }
+
+
 def avisar(appt):
     """Discord: le pide el motivo al closer en #📋-reportes, etiquetado, con el link a su mazo. Nunca lanza."""
     try:
@@ -149,7 +172,7 @@ def avisar(appt):
         texto = (f'🗓️ {_mencion(closer)} cancelaste en tu Google Calendar la agenda de **{nombre}** ({cuando}). '
                  f'¿Por qué se canceló? Escribilo en tu mazo: {base}/closer/deck?step=calls')
         return envio.despachar(CANAL, {'content': texto[:1990], 'allowed_mentions': {'parse': ['users']}},
-                               etiqueta='CANCELADA EN GOOGLE')
+                               etiqueta='CANCELADA EN GOOGLE', academia=para_academia(appt, nombre, f'{base}/closer/deck?step=calls'))
     except Exception as e:  # noqa: BLE001  (el aviso nunca frena la cancelación)
         logger.error(f'[CANCELADA EN GOOGLE] No se pudo avisar la agenda #{appt.id}: {e}')
         return False
