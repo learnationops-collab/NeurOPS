@@ -4838,3 +4838,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El gráfico usaba la clase `lg`, la misma que la pantalla del login (`login.css`, sin prefijo, `min-height:100dvh` y fondo propio): pasa a `linea-g`. La grilla llega al múltiplo de su paso que cubre el máximo (el pico ya no queda por encima de la última línea).
 - **Qué se pierde:** la ventana móvil de 24 h por día (ahora son días de calendario). Las notificaciones del navegador no llegan con Work cerrado (no hay service worker ni push).
 - **Consecuencias:** sin migración ni cambios en el backend. Una consulta liviana más cada 5 s por pestaña abierta en Stats.
+
+## ADR-W566: team@ invita el calendario de llamadas del closer, no su correo
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Agendas 2.0 (`app/agendas_v2/organizador.py`, `operacion.py`, `evento_sigue.py`, `app/api/external/agenda.py`) · **Estado:** implementado.
+- **Contexto:** desde ADR-W450, team@ crea las llamadas e invita al closer por su correo, así que Google las pone en su calendario principal. Marlon había elegido en Work su calendario de llamadas («Sales Calls Invest») y desde el 10/12 sus agendas ya no caían ahí (Ágora, 12/12).
+- **Decisión:** `organizador.invitado(user)` invita al calendario de destino que eligió en Work, si no es el principal y la cuenta conectada es la suya (su correo está entre sus calendarios de conflicto). Google acepta un calendario como invitado y el evento aparece en él. Si no, sigue siendo su correo. Al pasar una agenda a otro closer se saca al anterior por su correo o por su calendario. Las 5 llamadas próximas de Marlon se pasaron una vez por script, sin avisos.
+- **Qué se pierde:** el closer con calendario propio ya no figura como persona invitada: no recibe el mail de invitación de Google ni la ve en su calendario principal.
+- **Consecuencias:** sin migración. Lo ocupado se sigue leyendo bien, porque ese calendario ya está entre sus calendarios de conflicto. Con team@ conectada como su cuenta (sesiones de la Academia), no cambia nada.

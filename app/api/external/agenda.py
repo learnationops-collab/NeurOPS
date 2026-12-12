@@ -666,7 +666,7 @@ def _reservar_momentum(u, datos, inicio, inicio_dt, dur):
         event_id, meet = GoogleService.crear_evento_con_meet(
             equipo[0] if equipo else u.id, inicio_dt, inicio_dt + timedelta(minutes=dur), titulo,
             str(datos.get('descripcion') or '')[:4000], invitado_email=email,
-            otros_invitados=[u.email] if equipo and u.email else None, calendar_id=equipo[1] if equipo else None)
+            otros_invitados=[organizador.invitado(u)] if equipo and u.email else None, calendar_id=equipo[1] if equipo else None)
     except Exception as e:  # noqa: BLE001
         db.session.rollback()
         current_app.logger.warning(f'[AGENDA ACADEMIA] No se pudo crear la Momentum de #{u.id}: {e}')

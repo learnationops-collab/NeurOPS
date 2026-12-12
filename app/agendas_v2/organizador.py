@@ -94,6 +94,28 @@ def borrar_evento(appt, avisar=False):
 ROLES_LLAMADAS = ('closer', 'triage')
 
 
+def invitado(user):
+    """A quién invita team@ por `user` (closer o staff): su calendario de destino si eligió uno que no es el
+    principal (Google lo deja como invitado y el evento cae ahí), si no su correo (ADR-W566). Con el correo,
+    la invitación iba a su calendario principal (Marlon, 12/12/2026)."""
+    from app.models import GoogleCalendarToken
+
+    if not user:
+        return None
+    t = GoogleCalendarToken.query.filter_by(user_id=user.id).first()
+    cal = ((t.google_calendar_id if t else '') or '').strip().lower()
+    email = (user.email or '').strip().lower()
+    # Solo si conectó su propia cuenta (su correo está entre sus calendarios de conflicto): con team@
+    # conectada, su calendario de destino es de team@ y la persona quedaría sin invitar.
+    propia = t and email in {str(c).strip().lower() for c in (t.calendarios_conflicto or [])}
+    return cal if propia and cal != 'primary' and '@' in cal and cal != email else (email or None)
+
+
+def invitaciones_de(user):
+    """Todas las formas en que `user` puede estar invitado: su correo y su calendario de destino."""
+    return {x for x in ((user.email or '').strip().lower() if user else '', invitado(user) or '') if x}
+
+
 def organiza_llamadas(closer):
     """¿Las llamadas de venta de `closer` (User) las organiza team@?"""
     return bool(closer and closer.email and any(closer.tiene_rol(r) for r in ROLES_LLAMADAS))
