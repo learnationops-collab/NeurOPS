@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · tarjeta de pedido hecho</title>
+<meta name="claude:search" content="Mockup interactivo de un canal de chat de equipo donde un pedido se marca como hecho y aparece una tarjeta verde de confirmación como respuesta. Se puede cambiar entre pedido y tarea, ver como quien pidió o quien lo hizo, y agradecer con un toque. Estilo oscuro con acentos verdes, parecido a Slack o Discord.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<!--
+  Mockup v2 (11/12/2026), pedido de Santi: más simple, sin Leadership. Cuando alguien toca «Hecho» en un pedido o
+  «Completar» en una tarea que salió de un mensaje, la ventana de ADR-374 sigue igual (texto sugerido y editable),
+  pero lo que sale en el canal ya no es un mensaje de texto: es una tarjeta de «hecho» que responde al pedido.
+  Quien pidió la ve destacada y puede agradecer con un toque.
+-->
+<style>
+  :root { --ln-font: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; --ok: #2FBF8F; --men: #7c93ff; }
+  [data-modo="oscuro"] { --bg: linear-gradient(135deg,#020617 0%,#0A0E3D 50%,#05082D 100%); --tx: #fff; --mu: rgba(255,255,255,.64); --fa: rgba(255,255,255,.44);
+    --c2: rgba(255,255,255,.06); --c3: rgba(255,255,255,.08); --c3h: rgba(255,255,255,.14); --in: rgba(0,0,0,.30); --b1: rgba(255,255,255,.06); --b2: rgba(255,255,255,.15); --win: #0A0E33; --scrim: rgba(2,6,23,.7); }
+  [data-modo="claro"] { --bg: linear-gradient(135deg,#F6F7FC 0%,#EAEEFA 50%,#F5F0F8 100%); --tx: #080C30; --mu: rgba(8,12,48,.66); --fa: rgba(8,12,48,.5);
+    --c2: rgba(255,255,255,.72); --c3: rgba(10,14,61,.05); --c3h: rgba(10,14,61,.09); --in: rgba(10,14,61,.04); --b1: rgba(10,14,61,.07); --b2: rgba(10,14,61,.14); --win: #fff; --scrim: rgba(8,12,48,.3); --ok: #1F8A66; --men: #4057c9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--ln-font); background: var(--bg); color: var(--tx); min-height: 100vh; }
+  svg { display: block; }
+  .barra { position: fixed; left: 12px; bottom: 12px; z-index: 99; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: 14px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; backdrop-filter: blur(8px); }
+  .barra button, .barra select { font: inherit; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; padding: 4px 8px; cursor: pointer; }
+  .barra button[aria-pressed="true"] { background: #fff; color: #000; }
+
+  .canal { max-width: 720px; margin: 0 auto; padding: 24px 16px 120px; display: flex; flex-direction: column; gap: 18px; }
+  .cab { font-size: 13px; font-weight: 900; color: var(--mu); padding-bottom: 10px; border-bottom: 1px solid var(--b1); }
+  .msj { display: flex; gap: 10px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff; flex: none; }
+  .av.ch { width: 18px; height: 18px; font-size: 9px; }
+  .n { font-size: 12px; font-weight: 800; }
+  .n span { color: var(--fa); font-weight: 600; margin-left: 6px; font-size: 10px; }
+  .bur { margin-top: 4px; padding: 9px 14px; border-radius: 4px 16px 16px 16px; background: var(--c3); border: 1px solid var(--b1); font-size: 14px; line-height: 1.45; display: inline-block; max-width: 520px; }
+  .men { color: var(--men); font-weight: 700; }
+  .pedido { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 11px; color: var(--mu); }
+  .chip { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, #D9A441 18%, transparent); color: #D9A441; }
+  .chip.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+  .chip.task { background: color-mix(in srgb, var(--men) 18%, transparent); color: var(--men); }
+  .lb { border: 1px solid var(--b2); background: var(--c3); color: var(--tx); border-radius: 9px; padding: 4px 10px; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; }
+  .lb:hover { border-color: var(--ok); }
+  .lb.p { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .lb svg { width: 13px; height: 13px; }
+
+  /* LA TARJETA: es el mensaje de quien lo hizo, pero con forma de «hecho» */
+  .hecho { position: relative; margin-top: 4px; width: 100%; max-width: 460px; border-radius: 4px 18px 18px 18px; background: var(--c2); border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent); overflow: hidden; box-shadow: 0 10px 28px -18px var(--ok); }
+  .hecho::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 90px; background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ok) 22%, transparent), transparent 70%); pointer-events: none; }
+  .hecho > * { position: relative; }
+  .h-top { display: flex; gap: 10px; align-items: center; padding: 12px 14px 8px; }
+  .h-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--ok); color: #fff; flex: none; }
+  .h-ico svg { width: 18px; height: 18px; stroke-width: 3; }
+  .nueva .h-ico { animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+  .h-kick { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--ok); }
+  .h-tit { font-size: 15px; font-weight: 900; line-height: 1.25; }
+  .h-cita { margin: 0 14px; padding: 6px 10px; border-left: 3px solid var(--b2); border-radius: 0 8px 8px 0; background: var(--in); font-size: 12px; color: var(--mu); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .h-cita b { color: var(--tx); font-weight: 800; }
+  .h-nota { margin: 10px 14px 0; font-size: 14px; line-height: 1.5; }
+  .h-pie { display: flex; gap: 8px; align-items: center; padding: 10px 14px 12px; margin-top: 10px; border-top: 1px solid var(--b1); font-size: 11px; color: var(--mu); }
+  .h-pie .lb { margin-left: auto; }
+  .h-gracias { display: inline-flex; gap: 6px; align-items: center; color: var(--ok); font-weight: 800; }
+  .h-gracias svg { width: 14px; height: 14px; }
+  .yo-pedi .hecho { border-color: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent), 0 10px 28px -18px var(--ok); }
+
+  /* La ventana de ADR-374, igual que hoy */
+  .scrim { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .ven { width: 100%; max-width: 420px; border-radius: 20px; background: var(--win); border: 1px solid var(--b2); padding: 16px; display: grid; gap: 12px; }
+  .ven h3 { margin: 0; font-size: 15px; font-weight: 900; }
+  .ven p { margin: 0; font-size: 12px; color: var(--mu); }
+  .ven textarea { width: 100%; min-height: 80px; resize: vertical; border-radius: 12px; border: 1px solid var(--b2); background: var(--in); color: var(--tx); padding: 10px 12px; font: inherit; font-size: 14px; outline: none; }
+  .ven textarea:focus { border-color: var(--ok); }
+  .ven .acc { display: flex; justify-content: flex-end; gap: 8px; }
+  .ven .lb { font-size: 12px; padding: 7px 12px; }
+  .vacio { font-size: 12px; color: var(--fa); text-align: center; padding: 10px; border: 1px dashed var(--b2); border-radius: 12px; }
+  @media (max-width: 480px) { .canal { padding: 16px 10px 140px; } }
+</style>
+</head>
+<body x-data="mock()">
+<div class="barra">
+  <button :aria-pressed="(caso === 'pedido').toString()" @click="ir('pedido')">Pedido</button>
+  <button :aria-pressed="(caso === 'tarea').toString()" @click="ir('tarea')">Tarea del chat</button>
+  <span>Ver como</span>
+  <select x-model="como"><option value="hizo">Santi (lo hizo)</option><option value="pidio">Belu (lo pidió)</option><option value="otro">Otro del canal</option></select>
+  <button @click="ir(caso)">Reiniciar</button>
+  <select @change="document.documentElement.dataset.modo = $event.target.value"><option value="oscuro">Oscuro</option><option value="claro">Claro</option></select>
+</div>
+
+<main class="canal" :class="como === 'pidio' && 'yo-pedi'">
+  <div class="cab"># Fulfillment</div>
+
+  <div class="msj">
+    <span class="av" style="background:#5b7cff">A</span>
+    <div><div class="n">Andrés<span>mar 09/12 · 15:02</span></div><div class="bur">Hoy cerré el día con 4 victorias, mañana sigo con los inactivos</div></div>
+  </div>
+
+  <!-- El pedido original -->
+  <div class="msj" id="pedido">
+    <span class="av" style="background:#d9468f">B</span>
+    <div>
+      <div class="n">Belu<span>mar 09/12 · 16:20</span></div>
+      <div class="bur"><span class="men">@Santi</span> ¿se puede subir más de una captura en Registrar victoria? Hoy tengo que registrarla dos veces</div>
+      <div class="pedido">
+        <template x-if="caso === 'pedido'"><span class="chip" :class="enviada && 'ok'" x-text="enviada ? 'Pedido R2 · hecho' : (como === 'hizo' ? 'Pedido R2 para vos' : 'Pedido R2 para Santi')"></span></template>
+        <template x-if="caso === 'tarea'"><span class="chip task" :class="enviada && 'ok'" x-text="enviada ? 'Tarea hecha: Varias capturas en la victoria' : 'Tarea creada: Varias capturas en la victoria'"></span></template>
+        <button class="lb" x-show="!enviada && como === 'hizo'" @click="abrir()"><span x-html="ico.check"></span><span x-text="caso === 'pedido' ? 'Hecho' : 'Completar'"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="vacio" x-show="!enviada" x-text="como === 'hizo' ? 'Tocá «' + (caso === 'pedido' ? 'Hecho' : 'Completar') + '» en el pedido de Belu' : 'Cambiá a «Santi (lo hizo)» para cerrarlo'"></div>
+
+  <!-- LA TARJETA: respuesta de Santi al pedido -->
+  <div class="msj" x-show="enviada" x-transition.opacity.duration.300ms>
+    <span class="av" style="background:#5b7cff">S</span>
+    <div style="flex:1;min-width:0">
+      <div class="n">Santi<span>hoy · 11:38</span></div>
+      <div class="hecho" :class="nueva && 'nueva'">
+        <div class="h-top">
+          <span class="h-ico" x-html="ico.check"></span>
+          <div>
+            <div class="h-kick" x-text="caso === 'pedido' ? 'Pedido hecho' : 'Tarea completada'"></div>
+            <div class="h-tit" x-text="caso === 'pedido' ? 'Varias capturas en Registrar victoria' : 'Varias capturas en la victoria'"></div>
+          </div>
+        </div>
+        <div class="h-cita" title="Ir al pedido" @click="document.getElementById('pedido').scrollIntoView({behavior:'smooth'})"><b>Belu:</b> ¿se puede subir más de una captura en Registrar victoria? Hoy tengo que registrarla dos veces</div>
+        <div class="h-nota" x-show="nota.trim()" x-html="notaHtml"></div>
+        <div class="h-pie">
+          <span x-text="'Pedido el 09/12 · hecho en 2 días'"></span>
+          <template x-if="!gracias && como === 'pidio'"><button class="lb p" @click="gracias = true"><span x-html="ico.corazon"></span>Gracias</button></template>
+          <template x-if="!gracias && como !== 'pidio'"><span style="margin-left:auto">Esperando a Belu</span></template>
+          <template x-if="gracias"><span class="h-gracias" style="margin-left:auto"><span x-html="ico.corazon"></span><span x-text="como === 'pidio' ? 'Le agradeciste' : 'Belu agradeció'"></span></span></template>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Ventana de cierre (ADR-374), sin cambios -->
+<div class="scrim" x-show="ventana" x-transition.opacity @click.self="ventana = false" style="display:none">
+  <div class="ven">
+    <h3 x-text="caso === 'pedido' ? 'Marcar el pedido como hecho' : 'Completar la tarea'"></h3>
+    <p>Le avisamos a Belu con una tarjeta en el canal, como respuesta a su pedido. Si lo dejás vacío, sale sin nota.</p>
+    <textarea x-model="nota" maxlength="500"></textarea>
+    <div class="acc"><button class="lb" @click="ventana = false">Cancelar</button><button class="lb p" @click="mandar()"><span x-html="ico.check"></span>Hecho y avisar</button></div>
+  </div>
+</div>
+
+<script>
+function mock() {
+  return {
+    caso: 'pedido', como: 'hizo', ventana: false, enviada: false, nueva: false, gracias: false,
+    nota: '',
+    ico: {
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+      corazon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z"/></svg>',
+    },
+    get notaHtml() { return this.nota.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/@Belu/g, '<span class="men">@Belu</span>'); },
+    ir(c) { this.caso = c; this.ventana = false; this.enviada = false; this.gracias = false; this.nueva = false; },
+    abrir() { this.nota = '@Belu Listo: ya podés subir hasta 6 capturas en la misma victoria, y en la Síntesis se ven todas juntas.'; this.ventana = true; },
+    mandar() { this.ventana = false; this.enviada = true; this.nueva = true; setTimeout(() => this.nueva = false, 700); },
+  };
+}
+</script>
+</body>
+</html>
