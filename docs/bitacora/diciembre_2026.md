@@ -1280,3 +1280,7 @@
 - El buscador pasa a un ícono con su caja flotante: la barra entra en una línea.
 - ADR de Stats renumerado a W567 (chocaba con el W566 de team@).
 
+
+### 12/12/2026 · Revisar › Recorrido: 1ª call y 2ª call
+- Cada llamada de closing dice «1ª call» o «2ª call»; la de triage, «Triage · 1ª call», y el closing que sigue arranca su propia cuenta.
+- Las llamadas de seguimiento (2ª de seguimiento) y las Momentum no aparecen ni cuentan para ordenar por cantidad de llamadas.

@@ -17,8 +17,14 @@ export const estadoFinalDe = (llamadas) => {
     return llamadas[llamadas.length - 1].post_call || null;
 };
 
-/** «1ª», «2ª» o «Triage»: qué llamada es dentro del recorrido. */
-export const rotuloLlamada = (f) => (f.es_triage ? 'Triage' : (f.tipo_llamada === 'segunda' ? '2ª' : '1ª'));
+/**
+ * Qué llamada es dentro del recorrido (Mario, 12/12/2026): en closing, «1ª call» o «2ª call»; la de triage es su
+ * «1ª call», aparte, y el closing que sigue arranca su propia cuenta.
+ */
+export const rotuloLlamada = (f) => (f.es_triage ? 'Triage · 1ª call' : (f.tipo_llamada === 'segunda' ? '2ª call' : '1ª call'));
+
+/** Las llamadas que cuentan en el recorrido: las de seguimiento (2ª de seguimiento, ADR-W420) y las Momentum, no. */
+export const cuentaEnRecorrido = (f) => f.es_triage || (f.tipo_llamada !== 'momentum' && f.segunda_de !== 'seguimiento');
 
 export const leadsDe = (todas, mostradas) => {
     const entran = new Set(mostradas.map(quienEs));
@@ -37,9 +43,9 @@ export const leadsDe = (todas, mostradas) => {
 };
 
 const FUERA = new Set(['triage', 'pre_call', 'closing']);
-const RECORRIDO = { key: 'recorrido', header: 'Recorrido', width: '2fr', min: 170, orden: (f) => f._llamadas.length,
+const RECORRIDO = { key: 'recorrido', header: 'Recorrido', width: '2fr', min: 170, orden: (f) => f._llamadas.filter(cuentaEnRecorrido).length,
     ordenLabel: 'Cantidad de llamadas', ordenTipo: 'numero',
-    ordenTextos: { desc: 'Más llamadas primero', asc: 'Menos llamadas primero', corto: { desc: 'Más', asc: 'Menos' } }, ayuda: 'Cada llamada del lead en el período, en orden, con su resultado.' };
+    ordenTextos: { desc: 'Más llamadas primero', asc: 'Menos llamadas primero', corto: { desc: 'Más', asc: 'Menos' } }, ayuda: 'Las llamadas del lead en el período, en orden: 1ª o 2ª call de closing y la de triage, con su resultado. Los seguimientos no cuentan.' };
 // Ventas, después señas y después el resultado de la última llamada (por nombre).
 const RANGO_FINAL = { venta: '0', sena: '1' };
 const ESTADO_FINAL = { key: 'estado_final', header: 'Estado final', width: '1.1fr',
