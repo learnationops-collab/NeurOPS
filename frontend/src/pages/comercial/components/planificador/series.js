@@ -72,25 +72,44 @@ export const diasDelMes = (hoyIso) => {
         habTotal, habPasados, habRestantes: habTotal - habPasados,
         // Lunes a sábado, como cuenta el equipo los días de trabajo (ADR-W560).
         labTotal: deTrabajo(primero, ultimo), labRestantes: deTrabajo(hoy, ultimo),
+        // Para dibujar el calendario (ADR-W562).
+        anio: hoy.getFullYear(), primerDia: primero.getDay(), hoyDia: hoy.getDate(),
     };
 };
 
 /**
- * Días de fiesta del mes que no se trabaja (ADR-W560): diciembre arranca con 5. Se restan de los días
- * de trabajo que faltan (lunes a sábado); la Proyección los mueve con −/+ y se guardan con el escenario.
+ * Las fiestas que vienen marcadas por mes (ADR-W560, ADR-W562): en diciembre, 24, 25, 26, 30 y 31. En el
+ * calendario de la Proyección se tocan los días para marcarlos o desmarcarlos y se guardan con el escenario.
  */
-export const MENOS_POR_MES = { 11: 5 };
+export const FIESTAS_POR_MES = { 11: [24, 25, 26, 30, 31] };
+
+/** El día `d` del mes es de trabajo (lunes a sábado). */
+export const esDeTrabajo = (dias, d) => new Date(dias.anio, dias.mes, d, 12).getDay() !== 0;
 
 /**
- * `dias` sin las fiestas. `quedan`: días de trabajo que faltan (lunes a sábado). El ritmo es por día de
- * lunes a viernes (lo del sábado ya está adentro), así que `habRestantes` se achica en la misma
- * proporción: 14 de lunes a viernes × 12 de 17 días de trabajo ≈ 9.9.
+ * Los días de fiesta que cuentan: sólo los de trabajo de hoy en adelante. `pedido`: la lista guardada,
+ * un número (de antes de ADR-W562: los marcados del mes primero, después desde el final) o nada (los del mes).
  */
-export const conDiasMenos = (dias, pedidos) => {
-    const menos = Math.max(0, Math.min(Math.round(Number(pedidos) || 0), dias.labRestantes));
-    const quedan = dias.labRestantes - menos;
+export const fiestasDe = (dias, pedido) => {
+    const libres = [];
+    for (let d = dias.hoyDia; d <= dias.total; d += 1) if (esDeTrabajo(dias, d)) libres.push(d);
+    const orden = (xs) => [...new Set(xs)].sort((x, y) => x - y);
+    if (Array.isArray(pedido)) return orden(pedido.map(Number).filter(d => libres.includes(d)));
+    const base = (FIESTAS_POR_MES[dias.mes] || []).filter(d => libres.includes(d));
+    const n = pedido === null || pedido === undefined ? base.length : Math.max(0, Math.round(Number(pedido) || 0));
+    return orden([...base, ...libres.filter(d => !base.includes(d)).reverse()].slice(0, n));
+};
+
+/**
+ * `dias` sin las fiestas (una lista de días). `quedan`: días de trabajo que faltan (lunes a sábado). El
+ * ritmo es por día de lunes a viernes (lo del sábado ya está adentro), así que `habRestantes` se achica
+ * en la misma proporción: 14 de lunes a viernes × 12 de 17 días de trabajo ≈ 9.9.
+ */
+export const conDiasMenos = (dias, fiestas) => {
+    const menos = fiestas.length;
+    const quedan = Math.max(0, dias.labRestantes - menos);
     const k = dias.labRestantes > 0 ? quedan / dias.labRestantes : 0;
-    return { ...dias, menos, quedan, labTotal: dias.labTotal - menos, habSinMenos: dias.habRestantes, habRestantes: dias.habRestantes * k };
+    return { ...dias, fiestas, menos, quedan, labTotal: dias.labTotal - menos, habSinMenos: dias.habRestantes, habRestantes: dias.habRestantes * k };
 };
 
 /** Días de trabajo (lunes a sábado) entre dos fechas, con las dos (ADR-W560). */

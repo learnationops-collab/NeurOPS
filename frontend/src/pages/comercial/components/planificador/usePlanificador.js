@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPlanificador, getPlanificadorGuardado, guardarPlanificador } from '../../comercialApi';
 import { perfilDeBase, proyectarMes, simular } from './modelo';
 import { EXCLUYE } from './palancas';
-import { MENOS_POR_MES, conDiasMenos, diasDelMes, mesesAdelante } from './series';
+import { conDiasMenos, diasDelMes, fiestasDe, mesesAdelante } from './series';
 
 export const MESES_SIM = 4;
 
@@ -45,8 +45,11 @@ const soltarProy = (clave, claves) => {
  * Estado y cuentas del Planificador. Los ajustes y las palancas viven SOLO acá, en memoria: no se
  * guardan ni viajan al servidor, así que recargar la página los deshace.
  */
-/** Lo guardado de las fiestas: vacío es «las del mes». */
-const tocadoDias = (v) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
+/** Lo guardado de las fiestas: una lista de días, un número (de antes) o vacío («las del mes»). */
+const tocadoDias = (v) => {
+    if (Array.isArray(v)) return v;
+    return v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v);
+};
 
 export default function usePlanificador(permitido) {
     const [datos, setDatos] = useState(null);
@@ -54,7 +57,7 @@ export default function usePlanificador(permitido) {
     // Proyección: con qué se proyecta lo que falta del mes, y los ajustes de «¿Y si…?».
     const [modo, setModo] = useState('30');
     const [ajustes, setAjustes] = useState({});
-    // Días de fiesta de este mes (ADR-W560); null = los del mes (diciembre, 5).
+    // Días de fiesta de este mes (ADR-W560, ADR-W562): lista de días; null = los marcados del mes.
     const [fiestas, setFiestas] = useState(null);
     // Simulación: la base, las palancas y el mes que se mira.
     const [linea, setLinea] = useState('30');
@@ -100,7 +103,7 @@ export default function usePlanificador(permitido) {
     const dias = useMemo(() => {
         if (!datos) return null;
         const d = diasDelMes(datos.hoy);
-        return conDiasMenos(d, fiestas ?? MENOS_POR_MES[d.mes] ?? 0);
+        return conDiasMenos(d, fiestasDe(d, fiestas));
     }, [datos, fiestas]);
     const proy = useMemo(() => (datos ? proyectarMes(datos, dias, modo, ajustes) : null), [datos, dias, modo, ajustes]);
     const meses = useMemo(() => (datos ? mesesAdelante(datos.hoy, MESES_SIM) : []), [datos]);

@@ -7,7 +7,8 @@ import { objetivosProy } from './objetivosModelo';
 import { Dato, PARTES, Tend, Tramo, cambio, dinero, entero, veces } from './piezas';
 import ProyeccionAjustes from './ProyeccionAjustes';
 import { Cuotas, EmbudoMes, Senas, UltimaSemana } from './ProyeccionPaneles';
-import { MESES } from './series';
+import CalendarioMes from './CalendarioMes';
+import { MESES, esDeTrabajo } from './series';
 
 const MODOS = [
     { key: 'mes', label: 'Este mes' }, { key: '30', label: '30 días' },
@@ -54,28 +55,32 @@ const Pista = ({ proy, mesPasado }) => {
 };
 
 /**
- * Los días de trabajo que faltan (lunes a sábado), con −/+ para sacar las fiestas (ADR-W560). Menos días,
- * menos agendas, ventas y cash por delante; las cuotas siguen su promedio.
+ * Los días de trabajo que faltan (lunes a sábado), con −/+ para las fiestas (ADR-W560): − marca de fiesta
+ * el último día de trabajo libre del mes, + devuelve la última fiesta. El calendario muestra cuáles.
  */
-const DiasHabiles = ({ dias, onCambiar }) => (
-    <span className="pl-dato">
-        <span className="pl-dato-l">Días de trabajo que faltan
-            <Tip titulo="Días de trabajo que faltan" texto="De lunes a sábado, con hoy, sin las fiestas. Diciembre arranca con 5 de fiesta: con −/+ lo cambiás y se guarda con Guardar." />
-        </span>
-        <span className="pl-dato-v num">
-            <Cifra tag="span" valor={`${dias.quedan} de ${dias.labTotal}`} desdeAnterior />
-            <span className="pl-pasos pl-pasos--chico">
-                <button type="button" onClick={() => onCambiar(dias.menos + 1)} disabled={dias.quedan < 1} aria-label="Sumar un día de fiesta">
-                    <Minus size={12} aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => onCambiar(Math.max(0, dias.menos - 1))} disabled={dias.menos < 1} aria-label="Quitar un día de fiesta">
-                    <Plus size={12} aria-hidden="true" />
-                </button>
+const DiasHabiles = ({ dias, onCambiar }) => {
+    const libres = [];
+    for (let d = dias.total; d >= dias.hoyDia; d -= 1) if (esDeTrabajo(dias, d) && !dias.fiestas.includes(d)) libres.push(d);
+    return (
+        <span className="pl-dato">
+            <span className="pl-dato-l">Días de trabajo que faltan
+                <Tip titulo="Días de trabajo que faltan" texto="De lunes a sábado, con hoy, sin las fiestas. En el calendario de abajo tocás un día para marcarlo de fiesta; se guarda con Guardar." />
             </span>
+            <span className="pl-dato-v num">
+                <Cifra tag="span" valor={`${dias.quedan} de ${dias.labTotal}`} desdeAnterior />
+                <span className="pl-pasos pl-pasos--chico">
+                    <button type="button" onClick={() => onCambiar([...dias.fiestas, libres[0]])} disabled={!libres.length} aria-label="Sumar un día de fiesta">
+                        <Minus size={12} aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => onCambiar(dias.fiestas.slice(0, -1))} disabled={dias.menos < 1} aria-label="Quitar un día de fiesta">
+                        <Plus size={12} aria-hidden="true" />
+                    </button>
+                </span>
+            </span>
+            {dias.menos > 0 && <span className="pl-dato-menos num">{dias.menos} de fiesta</span>}
         </span>
-        {dias.menos > 0 && <span className="pl-dato-menos num">{dias.menos} de fiesta</span>}
-    </span>
-);
+    );
+};
 
 const Cierre = ({ p }) => {
     const { proy, dias, datos } = p;
@@ -107,6 +112,7 @@ const Cierre = ({ p }) => {
                 <Dato label="Ventas" valor={entero(proy.esc.ventas)} />
                 {proy.esc.gasto > 0 && <Dato label="ROAS" valor={veces(proy.esc.nuevas / proy.esc.gasto)} tip="New cash del mes por cada dólar invertido en anuncios." />}
             </div>
+            <CalendarioMes dias={dias} onCambiar={p.setFiestas} />
             {proy.respaldo && <p className="t-cap mut">El mes recién empieza: se usa el ritmo de los últimos 14 días.</p>}
         </div>
     );

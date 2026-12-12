@@ -1240,3 +1240,8 @@
 - En WhatsApp Web reconoce los grupos del taller, cuenta sus miembros (la cifra «en el grupo» ya no se tipea), vincula un grupo nuevo sacando su link y deja el mensaje del grupo escrito en la caja; al enviarlo queda marcado en Work.
 - En el Meet del taller, un contador flotante: el pico es el show up y Dari marca cuándo empieza y termina el pitch.
 - Se baja desde la ayuda de Workshop de la semana (zip) y se conecta sola al abrir Work. La subida a Chrome Web Store queda lista para cuando estén la cuenta y los secretos.
+
+### 12/12/2026 · Calendario de los días que cuentan (ADR-W562)
+- Debajo del cierre de la Proyección, el mes en un calendario: en verde los días que entran, rayados los de fiesta, apagados los que ya pasaron y los domingos.
+- Se toca un día para marcarlo de fiesta. Diciembre arranca con 24, 25, 26, 30 y 31.
+

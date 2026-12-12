@@ -4778,3 +4778,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - `?ventana=<clave>` en la URL de Work abre esa herramienta (el botón del popup abre Workshop de la semana).
 - **Qué se pierde:** el panel de la extensión lo dibuja la extensión con datos de Work, en vez de ser una página de Work en un iframe como decía ADR-W553: el iframe dependía de que Chrome mande la cookie de Work dentro de la extensión. Un cambio de pantalla del panel pide versión nueva; un cambio de selectores, no. Los selectores no se probaron contra WhatsApp Web ni el Meet de verdad: la primera vez que Dari la use puede hacer falta ajustarlos. El show up del Meet (pico simultáneo) es otra cifra que la de la asistencia de Meet (ADR-W556, personas distintas): manda la de la extensión, y la de Meet completa solo si quedó en 0.
 - **Consecuencias:** la tienda sigue pendiente de la cuenta de desarrollador (US$ 5) y de los cuatro secretos de GitHub; hasta entonces se instala con el zip. Con los teléfonos de los grupos queda posible pasar a «Lista antiguos» a los que no agendaron.
+
+## ADR-W562 · Planificador: calendario del mes con los días que cuentan
+
+- **Fecha:** 2026-12-12 · **Estado:** implementada · **Subsistema:** Planificador. `frontend/src/pages/comercial/components/planificador/`: `CalendarioMes.jsx` (nuevo), `series.js` (`FIESTAS_POR_MES`, `fiestasDe`, `esDeTrabajo`), `usePlanificador.js`, `Proyeccion.jsx`. Sigue a ADR-W560.
+- **Contexto:** Mario pidió ver en un calendario, con motion, qué días tiene en cuenta la Proyección y cuáles no.
+- **Decisión:**
+  - Debajo del cierre, el mes en un calendario: en verde los días de trabajo que entran, rayados los de fiesta, apagados los que ya pasaron (ahí cuenta lo cobrado) y los domingos. Hoy con borde. Los días entran en cascada.
+  - Las fiestas pasan a ser días, no una cantidad: se toca un día que falta para marcarlo o desmarcarlo. Diciembre arranca con 24, 25, 26, 30 y 31. Se guardan con Guardar (`fiestas`, lista de días); un número guardado antes se lee como «los del mes primero».
+  - El −/+ del dato sigue: − marca de fiesta el último día libre del mes, + devuelve la última fiesta.
+- **Qué se pierde:** nada.
+- **Consecuencias:** sin migración.
+

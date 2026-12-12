@@ -10,7 +10,40 @@
 .dc-shell .pl-pasos button:focus-visible{outline:0;box-shadow:var(--focus-ring)}
 .dc-shell .pl-pasos button:disabled{opacity:.35;cursor:default;transform:none}
 .dc-shell .pl-pasos--chico button{width:22px;height:22px}
-.dc-shell .pl-dato-menos{font-size:11px;font-weight:600;color:var(--cat-5)}
+.dc-shell .pl-dato-menos{font-size:11px;font-weight:600;color:var(--warning)}
+
+/* ── Calendario del mes (ADR-W562): qué días entran en la proyección ── */
+.dc-shell .pl-cal{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:var(--s5);align-items:center;
+  padding-top:var(--s4);border-top:1px solid var(--border-subtle)}
+.dc-shell .pl-cal-t{margin:0 0 var(--s3);font-size:14px;font-weight:700}
+.dc-shell .pl-cal-ley{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin:0;padding:0;list-style:none}
+.dc-shell .pl-cal-ley li{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-cal-ley b{font-size:16px;font-weight:800;color:var(--text-on-surface)}
+.dc-shell .pl-cal-ley i{width:12px;height:12px;border-radius:4px}
+.dc-shell .pl-cal-nota{margin:var(--s3) 0 0;font-size:12px;color:var(--text-muted)}
+.dc-shell .pl-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dc-shell .pl-cal-sem{text-align:center;font-size:10px;font-weight:700;color:var(--text-muted);padding-bottom:2px}
+.dc-shell .pl-cal-d{display:grid;place-items:center;aspect-ratio:1;min-height:30px;max-height:44px;padding:0;border-radius:9px;
+  font:inherit;font-size:12px;font-weight:700;border:1px solid transparent;color:var(--text-muted);
+  transition:background .25s,border-color .25s,color .25s,transform .18s cubic-bezier(.16,1,.3,1);
+  animation:plCal .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 16ms)}
+@keyframes plCal{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* Verde: entra en la proyección. Rayado: fiesta. Apagado: ya pasó o domingo. */
+.dc-shell .pl-cal-d[data-tipo="cuenta"],.dc-shell .pl-cal-ley [data-tipo="cuenta"] i{
+  background:color-mix(in srgb,var(--success) 60%,#05251a);border-color:var(--success)}
+.dc-shell .pl-cal-d[data-tipo="cuenta"]{color:var(--text-on-surface)}
+.dc-shell .pl-cal-d[data-tipo="fiesta"],.dc-shell .pl-cal-ley [data-tipo="fiesta"] i{
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--warning) 30%,transparent) 0 4px,transparent 4px 8px);
+  border-color:color-mix(in srgb,var(--warning) 60%,transparent)}
+.dc-shell .pl-cal-d[data-tipo="fiesta"]{color:var(--warning);text-decoration:line-through}
+.dc-shell .pl-cal-d[data-tipo="paso"],.dc-shell .pl-cal-ley [data-tipo="paso"] i{background:var(--bg-element);border-color:var(--border-subtle)}
+.dc-shell .pl-cal-d[data-tipo="paso"]{opacity:.55}
+.dc-shell .pl-cal-d[data-tipo="domingo"]{opacity:.35}
+.dc-shell .pl-cal-d[data-hoy="1"]{box-shadow:0 0 0 2px var(--text-on-surface)}
+.dc-shell button.pl-cal-d{cursor:pointer}
+.dc-shell button.pl-cal-d:hover{transform:translateY(-2px)}
+.dc-shell button.pl-cal-d:active{transform:scale(.9)}
+.dc-shell button.pl-cal-d:focus-visible{outline:0;box-shadow:var(--focus-ring)}
 .dc-shell .pl-celda-pie{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:20px;
   font-size:11px;font-weight:600;color:var(--text-muted)}
 .dc-shell .pl-celda-pie > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -99,6 +132,7 @@
   .dc-shell .pl-obj-bloques{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:860px){
+  .dc-shell .pl-cal{grid-template-columns:minmax(0,1fr)}
   .dc-shell .pl-mezcla{grid-template-columns:minmax(0,1fr)}
   .dc-shell .pl-mezcla .pl-leyenda{flex-wrap:wrap}
   .dc-shell .pl-ysi .pl-celdas--4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -120,6 +154,7 @@
   .dc-shell .pl-pasos button{width:36px;height:36px}
 }
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla,.dc-shell .pl-flujo svg,.dc-shell .pl-ob{animation:none}
+  .dc-shell .pl-celda,.dc-shell .pl-carril,.dc-shell .pl-obj-eq,.dc-shell .pl-mezcla,.dc-shell .pl-flujo svg,.dc-shell .pl-ob,.dc-shell .pl-cal-d{animation:none}
+  .dc-shell button.pl-cal-d:hover{transform:none}
   .dc-shell .pl-ob:hover{transform:none}
 }
