@@ -190,6 +190,16 @@ class SheetsService:
                 # la venta nueva. `inconsistency_warning` viaja en la respuesta para que el
                 # frontend lo muestre y el closer sepa que hay algo que revisar.
                 program_code, tipo_simple = SheetsService.parse_tipo_pago(payload.get('tipo_pago'))
+                # La cuota que convierte una seña se guarda como completo o parcial (`senas_conversion`).
+                convierte_sena = None
+                if tipo_simple == 'cuota' and person is not None:
+                    from app.services.senas_conversion import tipo_de_cuota_nueva
+                    convierte_sena = tipo_de_cuota_nueva(
+                        person.uuid, client.id if client else None, program_code, SheetsService._parse_float(payload.get('monto')),
+                        sale_date.date(), SheetsService._parse_float(payload.get('precio_total')))
+                    if convierte_sena:
+                        payload['tipo_pago'] = f"{program_code} - {'Completo' if convierte_sena == 'completo' else 'Parcial'}"
+                        tipo_simple = convierte_sena
                 inconsistency_warning = None
                 if program_code and client:
                     from app.services.sales_consistency_service import SalesConsistencyService
@@ -209,7 +219,7 @@ class SheetsService:
                 if client and program_code:
                     precio_total_raw = payload.get('precio_total')
                     if precio_total_raw in (None, ''):
-                        precio_total_raw = payload.get('monto') if tipo_simple == 'completo' else None
+                        precio_total_raw = payload.get('monto') if tipo_simple == 'completo' and not convierte_sena else None
                     precio_total_val = SheetsService._parse_float(precio_total_raw)
                     if precio_total_val and precio_total_val > 0:
                         total_declarado = precio_total_val

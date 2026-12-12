@@ -4602,3 +4602,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El id de la sección sigue siendo `simulador` (links guardados); `?s=planificador` también abre.
 - **Qué se pierde:** el gráfico mensual del Simulador viejo y sus endpoints (`/comercial/simulador/base` y `/tendencia`). Los ajustes y las palancas viven en memoria: recargar los deshace. Las ventanas cierran ayer, así que «este mes» puede diferir de Analizar por lo de hoy. La base del mes en curso de la Simulación no usa el piso del calendario ni la tendencia, y puede diferir un poco de la Proyección.
 - **Consecuencias:** sin migración. La primera carga del día lee seis meses del tablero de Marketing; después responde de la caché.
+
+
+## ADR-W548 · La cuota que convierte una seña se guarda como completo o parcial
+
+- **Fecha:** 2026-12-11 · **Estado:** implementada · **Subsistema:** alta de la venta declarada (`SheetsService.post_to_sheets`), `senas_conversion.tipo_de_cuota_nueva`. Pedido de Marlon en Wins (Fernanda Carmona).
+- **Contexto:** los closers cargan el resto de una seña como «Cuota». Las analíticas ya la leían como conversión (`conversion_de`), pero el pago quedaba guardado como cuota: la tarjeta de Wins decía «Cobro de cuota» y el tracker lo contaba así, y Marlon lo corregía a mano.
+- **Decisión:** al declarar una cuota, si es el primer pago después de una seña del mismo programa a menos de un mes (`es_primera_cuota`), se guarda como «Completo» si seña + cuota llegan al precio (el declarado, el de su venta o el de lista) y si no como «Parcial». Así viaja también a Google Sheets y al aviso. El monto de esa cuota no se toma como precio total de la venta.
+- **Qué se pierde:** el tipo que eligió el closer no queda guardado. La carga a mano desde la ficha no cambia: ahí se corrige historial y el tipo se elige a propósito.
+- **Consecuencias:** sin migración. Las 4 cuotas de este tipo cargadas desde agosto siguen como estaban.

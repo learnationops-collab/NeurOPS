@@ -1170,3 +1170,7 @@
 - New cash, cuotas, señas y ventas con lo que va y lo que falta; embudo del mes con sus tasas y el paso que más cayó; cuotas y señas mes a mes; por cobrar y vencido.
 - Última semana de Setting, Workshop y Closing contra los últimos 30 días: agendas, mensajes entrantes, costo por lead y por calificado, costo por agenda, show up, cierre y ticket.
 - Simulación: el mes en curso y los tres siguientes, con palancas de Setting, Workshop, Closing, Cobranza y Equipo, aviso si los closers no dan abasto, lo que queda después de anuncios y comisiones, y la meta al revés.
+
+
+### 11/12/2026 · La cuota que completa una seña entra como pago completo (ADR-W548)
+- Si el closer carga como «Cuota» el primer pago después de una seña (a menos de un mes), se guarda como «Completo» cuando entre los dos llegan al precio, y como «Parcial» si no. La tarjeta de Wins y el tracker lo muestran así; ya no hay que corregirlo a mano.

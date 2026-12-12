@@ -107,3 +107,26 @@ def conversion_de(fila, pagos):
         precio = _precio(fila, venta)
         tipo = COMPLETO if precio and pagado >= precio - 0.01 else PARCIAL
     return venta, tipo
+
+
+def tipo_de_cuota_nueva(person_uuid, client_id, codigo, monto, dia, total_declarado=None):
+    """COMPLETO o PARCIAL si la cuota que se está cargando es el primer pago después de una seña
+    del mismo programa a menos de un mes (la convierte); None si es una cuota de verdad.
+
+    Se guarda ya con ese tipo: como cuota el tracker la contaba como cobro de cuota y Marlon la
+    corregía a mano (Fernanda Carmona, 11/12/2026)."""
+    if not person_uuid or not codigo:
+        return None
+    pagos = FinancialSale.query.filter(FinancialSale.person_uuid == person_uuid, FinancialSale.date.isnot(None)) \
+        .order_by(FinancialSale.date, FinancialSale.id).all()
+    pagos = [(p, SheetsService.parse_tipo_pago(p.tipo_pago)) for p in pagos
+             if (p.estado or '').strip().lower() in ('', 'completada', 'confirmada')]
+    senas = [p for p, (cod, tipo) in pagos if tipo == 'seña' and cod in (codigo, None)]
+    if not senas or not es_primera_cuota(senas[-1].date.date(), dia):
+        return None
+    sena = senas[-1]
+    if any(p.date >= sena.date and p.id != sena.id and tipo in (COMPLETO, PARCIAL, 'cuota') for p, (_, tipo) in pagos):
+        return None  # la seña ya se había convertido: esta es una cuota más
+    precio = total_declarado or _precio({'tipo_pago_raw': sena.tipo_pago, 'client_id': client_id}, sena)
+    pagado = float(sena.monto or 0.0) + float(monto or 0.0)
+    return COMPLETO if precio and pagado >= precio - 0.01 else PARCIAL
