@@ -46,8 +46,9 @@ const Mezcla = ({ f, ventana }) => {
 };
 
 /**
- * Los «¿Y si…?» de la Proyección (pedido de Mario, 11/12/2026, ADR-W550): por fuente (mensajes o leads
- * y su % que agenda), después Closing y cuotas. Cada celda deja escrito el número de hoy.
+ * Los «¿Y si…?» de la Proyección (pedido de Mario, 11/12/2026, ADR-W550, ADR-W563): el embudo por paso.
+ * Marketing (mensajes y % que califica), Setting (% de calificados que agenda), Workshop (leads y su %),
+ * después Closing y cuotas. Cada celda deja escrito el número de hoy.
  */
 const ProyeccionAjustes = ({ p }) => {
     const { proy } = p;
@@ -61,11 +62,12 @@ const ProyeccionAjustes = ({ p }) => {
                 valor={p.ajustes[clave]} fluye={FLUYE[clave]?.(f, proy.restoEsc, p.ajustes)} onCambiar={(v) => p.ajustar(clave, v)} />
         );
     };
-    const carril = (clave, claves, ag, agBase, unidad) => (
-        <div className="pl-carril" style={{ '--c': FUENTES[clave].color }}>
+    // Un paso del embudo: sus números y lo que da (agendas, o calificados en Marketing).
+    const carril = (clave, claves, ag, agBase, que) => (
+        <div className="pl-carril" style={{ '--c': FUENTES[clave].color }} data-n={claves.length}>
             <p className="pl-carril-t"><i aria-hidden="true" />{FUENTES[clave].label}</p>
             <div className="pl-carril-par">{claves.map(k => celda(k, FUENTES[clave].color))}</div>
-            <p className="pl-flujo num"><span className="mut">=</span><Cifra tag="b" valor={decimal(ag)} desdeAnterior />agendas {unidad}<Tend pct={cambio(ag, agBase)} /></p>
+            <p className="pl-flujo num"><span className="mut">=</span><Cifra tag="b" valor={decimal(ag)} desdeAnterior />{que}<Tend pct={cambio(ag, agBase)} /></p>
         </div>
     );
     return (
@@ -85,9 +87,13 @@ const ProyeccionAjustes = ({ p }) => {
             {f.hay ? (
                 <>
                     <Mezcla f={f0} ventana={VENTANA[p.modo]} />
-                    <div className="pl-carriles">
-                        {carril('setting', ['mensajes_set', 'conv_set'], f.agSet, f0.agSet, 'por día')}
-                        {carril('workshop', ['leads_ws', 'conv_ws'], f.agWs * 5, f0.agWs * 5, 'por semana')}
+                    {/* Con calificados (ADR-W563): Marketing (mensajes, % que califica) → Setting (% de calificados que agenda). */}
+                    <div className={`pl-carriles${f.usaCalif ? ' pl-carriles--3' : ''}`}>
+                        {f.usaCalif && carril('marketing', ['mensajes_set', 'calif_set'], f.calificados, f0.calificados, 'calificados por día')}
+                        {f.usaCalif
+                            ? carril('setting', ['conv_calif'], f.agSet, f0.agSet, 'agendas por día')
+                            : carril('setting', ['mensajes_set', 'conv_set'], f.agSet, f0.agSet, 'agendas por día')}
+                        {carril('workshop', ['leads_ws', 'conv_ws'], f.agWs * 5, f0.agWs * 5, 'agendas por semana')}
                     </div>
                 </>
             ) : <div className="pl-celdas pl-celdas--4">{celda('agendas')}</div>}

@@ -11,7 +11,7 @@ cierre del mes y simula los meses que vienen en el navegador; acá se entrega, d
   · `senas`: en qué terminaron las señas de esos meses (`senas_de`) y cuánto hay en espera;
   · `por_cobrar`: la deuda a hoy (`por_cobrar_de`); `en_calendario`: las llamadas ya agendadas del mes;
   · `setters`: cuántas agendas sacó cada setter en cada ventana (ADR-W551), para partir los objetivos de
-    Setting por persona.
+    Setting por persona; `closers_reparto`: cuántas llamadas tuvo cada closer (ADR-W563), para los de Closing.
 
 Todo el dinero va en neto. Es el alcance de equipo que ve la dirección en Analizar.
 """
@@ -96,6 +96,22 @@ def _setters(agendas, ventanas):
     return res
 
 
+def _closers(agendas, ventanas):
+    """Por closer, las llamadas que tuvo (fecha de la llamada) en cada ventana, para repartir los objetivos
+    de Closing en porcentajes (ADR-W563). Entran los closers del selector con alguna llamada en 90 días."""
+    from app.services.comercial_vocabulario import ROL_CLOSERS
+
+    filas = [f for f in agendas if f.get('closer_id') and f.get('fecha')]
+    res = []
+    for m in ComercialService.miembros(ROL_CLOSERS):
+        suyas = [f['fecha'][:10] for f in filas if f['closer_id'] == m['id']]
+        cuenta = {clave: sum(1 for d in suyas if v['desde'] <= d <= v['hasta'])
+                  for clave, v in ventanas.items() if v}
+        if cuenta.get('90'):
+            res.append({'id': m['id'], 'nombre': m['nombre'], 'llamadas': cuenta})
+    return res
+
+
 def _opcional(nombre, leer):
     """Un bloque que puede faltar sin tirar la pantalla: None si falla."""
     try:
@@ -139,6 +155,7 @@ def base(hoy=None):
         'por_cobrar': _opcional('por_cobrar', por_cobrar_de),
         'en_calendario': _opcional('en_calendario', lambda: _en_calendario(hoy, ultimo)),
         'setters': _opcional('setters', lambda: _setters(agendas, ventanas)),
+        'closers_reparto': _opcional('closers_reparto', lambda: _closers(agendas, ventanas)),
         'comisiones': {'closers': CLOSER_RATE, 'setters': SETTER_RATE},
         'closers': len(ComercialService.miembros('closers')),
     }

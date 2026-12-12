@@ -1245,3 +1245,8 @@
 - Debajo del cierre de la Proyección, el mes en un calendario: en verde los días que entran, rayados los de fiesta, apagados los que ya pasaron y los domingos.
 - Se toca un día para marcarlo de fiesta. Diciembre arranca con 24, 25, 26, 30 y 31.
 
+### 12/12/2026 · «¿Y si…?» por paso y objetivos repartidos por persona (ADR-W563)
+- El «¿Y si…?» va por paso: Marketing (mensajes y % de calificación), Setting (% de calificados que agenda), Workshop, Closing.
+- Se sacan de la Proyección el embudo del mes, cuotas y señas, y la última semana.
+- En Objetivos, las agendas de Setting se reparten en % entre setters y las llamadas de Closing en % entre closers, con lo que le toca a cada uno por día y por semana.
+

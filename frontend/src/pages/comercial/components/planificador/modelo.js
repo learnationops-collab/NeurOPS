@@ -44,26 +44,33 @@ export const conversionDeSenas = (senas) => {
 };
 
 /**
- * Los setters con su parte de las agendas de Setting en la ventana (ADR-W551). Los que no sacaron
- * ninguna quedan con parte 0: se les puede poner un objetivo igual. Vacío si no hay datos por setter.
+ * Las personas de un equipo con su parte en la ventana: los setters por agendas sacadas (ADR-W551), los
+ * closers por llamadas tenidas (ADR-W563). Vacío si no hay datos por persona.
  */
-const settersDe = (v, datos) => {
-    const lista = (datos.setters || []).map(x => ({ id: x.id, nombre: x.nombre, n: x.agendas?.[v.clave] || 0 }));
-    const total = lista.reduce((a, x) => a + x.n, 0);
-    return total > 0 ? lista.map(x => ({ ...x, parte: x.n / total })) : [];
+const partesDe = (lista, campo, v) => {
+    const xs = (lista || []).map(x => ({ id: x.id, nombre: x.nombre, n: x[campo]?.[v.clave] || 0 }));
+    const total = xs.reduce((a, x) => a + x.n, 0);
+    return total > 0 ? xs.map(x => ({ ...x, parte: x.n / total })) : [];
 };
 
 /**
- * Las agendas de Setting partidas por setter: sin objetivo, cada uno su parte de `total`; con objetivo
- * (`set_<id>` en las palancas o los ajustes), ese número. Si alguno tiene objetivo, Setting es la suma.
+ * Un total partido en porcentajes entre las personas (ADR-W563). Sin tocar, cada uno su parte de la
+ * ventana. El % escrito de alguien (`<prefijo><id>`) queda fijo y los demás se reparten lo que sobra en
+ * la proporción de siempre; si lo escrito pasa de 100, se escala. Siempre suma el total: el reparto no
+ * cambia cuántas agendas o llamadas hay, sólo de quién son.
  */
-export const repartoSetters = (setters, total, pal) => {
-    const lista = setters.map(x => {
-        const clave = `set_${x.id}`;
-        const tocado = tocada(pal[clave]);
-        return { ...x, clave, tocado, base: x.parte * total, valor: tocado ? Math.max(0, Number(pal[clave])) : x.parte * total };
+export const repartoPct = (personas, total, pal, prefijo) => {
+    const xs = personas.map(x => ({ ...x, clave: `${prefijo}${x.id}`, tocado: tocada(pal[`${prefijo}${x.id}`]) }));
+    const fijo = xs.filter(x => x.tocado).reduce((a, x) => a + Math.max(0, Number(pal[x.clave])) / 100, 0);
+    const libres = xs.filter(x => !x.tocado);
+    const parteLibre = libres.reduce((a, x) => a + x.parte, 0);
+    const sobra = Math.max(0, 1 - fijo);
+    const lista = xs.map(x => {
+        const pct = x.tocado ? Math.max(0, Number(pal[x.clave])) / 100 / Math.max(1, fijo)
+            : sobra * (parteLibre > 0 ? x.parte / parteLibre : 1 / libres.length);
+        return { ...x, pct, base: x.parte * total, valor: pct * total };
     });
-    return { lista, alguno: lista.some(x => x.tocado), total: lista.reduce((a, x) => a + x.valor, 0) };
+    return { lista, alguno: xs.some(x => x.tocado) };
 };
 
 /** El perfil de una ventana: ritmo por día hábil y tasas. null si no tiene días hábiles. */
@@ -104,7 +111,10 @@ export const perfilDe = (v, datos) => {
         sinFuentes: altaS === 0,
         asistPorAlta: altaS > 0 ? div(p.asistieron, altaS) : div(p.asistieron, s.agendas),
         comisiones: datos.comisiones,
-        setters: settersDe(v, datos),
+        setters: partesDe(datos.setters, 'agendas', v),
+        closersRep: partesDe(datos.closers_reparto, 'llamadas', v),
+        // Setting por lead calificado (ADR-W563): mensajes × % que califica × % de calificados que agenda.
+        convCalif: div(s.ag_set, s.calificados),
     };
 };
 
@@ -176,19 +186,24 @@ const restoBase = (datos, modo, perfil, dias, cuotas) => {
  */
 export const fuentesProy = (perfil, ajustes = {}) => {
     const rt = perfil.ritmo;
-    const convSet = tasa(ajustes.conv_set, perfil.convSet || 0);
+    // Con calificados (ADR-W563), la conversión de Setting es % que califica × % de calificados que agenda.
+    const usaCalif = perfil.usaCalif && perfil.califRate > 0;
+    const califR = usaCalif ? tasa(ajustes.calif_set, perfil.califRate) : 1;
+    const convCalif = usaCalif ? (tocada(ajustes.conv_calif) ? Math.max(0, Number(ajustes.conv_calif)) / 100 : perfil.convCalif) : 0;
+    const convSet = usaCalif ? califR * convCalif : tasa(ajustes.conv_set, perfil.convSet || 0);
     const convWs = tasa(ajustes.conv_ws, perfil.convWs || 0);
     const mensajes = ap(ajustes.mensajes_set, rt.leads_set);
     const leads = tocada(ajustes.leads_ws) ? Math.max(0, Number(ajustes.leads_ws)) / 5 : rt.leads_ws;
     const flujoSet = rt.leads_set > 0 ? mensajes * convSet : rt.ag_set;
-    const setters = repartoSetters(perfil.setters || [], ap(ajustes.ag_set, flujoSet), ajustes);
-    const objSet = setters.alguno || tocada(ajustes.ag_set);
-    const agSet = setters.alguno ? setters.total : ap(ajustes.ag_set, flujoSet);
+    const objSet = tocada(ajustes.ag_set);
+    const agSet = ap(ajustes.ag_set, flujoSet);
+    const setters = repartoPct(perfil.setters || [], agSet, ajustes, 'rep_set_');
     const objWs = tocada(ajustes.ag_ws);
     const agWs = objWs ? Math.max(0, Number(ajustes.ag_ws)) / 5 : (rt.leads_ws > 0 ? leads * convWs : rt.ag_ws);
     const altaBase = rt.ag_set + rt.ag_ws + rt.ag_otras;
+    const mensajesSet = objSet && convSet > 0 ? agSet / convSet : mensajes;
     return {
-        mensajesSet: objSet && convSet > 0 ? agSet / convSet : mensajes, convSet, agSet, setters,
+        mensajesSet, convSet, agSet, setters, usaCalif, califR, convCalif, calificados: usaCalif ? mensajesSet * califR : 0,
         leadsWs: objWs && convWs > 0 ? agWs / convWs : leads, convWs, agWs, agOtras: rt.ag_otras,
         alta: agSet + agWs + rt.ag_otras, altaBase, hay: altaBase > 0,
     };
@@ -268,9 +283,9 @@ export const diaSim = (P, pal = {}, hab = HAB_MES) => {
     const cplSet = ap(pal.cpl_set, P.cplSet);
     const leadsSet = cplSet > 0 ? gastoSet / cplSet : r.leads_set * razon(gastoSet, r.gasto_set);
     const agSetFlujo = r.leads_set > 0 ? leadsSet * tasa(pal.conv_set, P.convSet) : r.ag_set * razon(gastoSet, r.gasto_set);
-    // Con objetivos por setter (ADR-W551), Setting es la suma de los setters.
-    const setters = repartoSetters(P.setters || [], ap(pal.ag_set, agSetFlujo), pal);
-    const agSet = setters.alguno ? setters.total : ap(pal.ag_set, agSetFlujo);
+    // Las agendas de Setting se parten en % entre los setters (ADR-W563): no cambian el total.
+    const agSet = ap(pal.ag_set, agSetFlujo);
+    const setters = repartoPct(P.setters || [], agSet, pal, 'rep_set_');
 
     const cplWs = ap(pal.cpl_ws, P.cplWs);
     const leadsWs = cplWs > 0 ? gastoWs / cplWs : r.leads_ws * razon(gastoWs, r.gasto_ws);

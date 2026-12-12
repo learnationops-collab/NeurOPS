@@ -22,22 +22,14 @@ const poner = (set, soltar = () => []) => (clave, valor) => set(p => {
     return vacio ? siguiente : { ...siguiente, [clave]: valor };
 });
 
-const deSetters = (claves) => claves.filter(k => k.startsWith('set_'));
 const PARES = { ventas_sem: 'cierre', cierre: 'ventas_sem', cuotas_sem: 'cuotas', cuotas: 'cuotas_sem' };
 
-/** Simulación: los objetivos por setter reemplazan a las agendas de Setting y su %, y al revés. */
-const soltarSim = (clave, claves) => {
-    if (clave.startsWith('set_')) return ['ag_set', 'conv_set'];
-    if (clave === 'ag_set' || clave === 'conv_set') return [EXCLUYE[clave], ...deSetters(claves)];
-    return [EXCLUYE[clave], PARES[clave]].filter(Boolean);
-};
+/** Simulación: las agendas de una fuente reemplazan a su %, y al revés. */
+const soltarSim = (clave) => [EXCLUYE[clave], PARES[clave]].filter(Boolean);
 
 /** Proyección: el objetivo de agendas reemplaza a los mensajes (o leads) que entran, y al revés. */
-const soltarProy = (clave, claves) => {
-    if (clave.startsWith('set_')) return ['ag_set', 'mensajes_set'];
-    if (clave === 'ag_set') return ['mensajes_set', ...deSetters(claves)];
-    if (clave === 'mensajes_set') return ['ag_set', ...deSetters(claves)];
-    const par = { ag_ws: 'leads_ws', leads_ws: 'ag_ws', ventas_sem: 'close_rate', close_rate: 'ventas_sem' }[clave];
+const soltarProy = (clave) => {
+    const par = { ag_set: 'mensajes_set', mensajes_set: 'ag_set', ag_ws: 'leads_ws', leads_ws: 'ag_ws', ventas_sem: 'close_rate', close_rate: 'ventas_sem' }[clave];
     return [par, PARES[clave]].filter(Boolean);
 };
 

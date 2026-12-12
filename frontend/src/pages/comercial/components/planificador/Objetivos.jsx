@@ -1,6 +1,6 @@
 import {
-    BadgeCheck, Banknote, CalendarCheck, Hourglass, Megaphone, MessageCircle, Minus, PhoneCall, Plus, Repeat,
-    RotateCcw, Target, Ticket, UserCheck, Users, Wallet, X,
+    BadgeCheck, Banknote, CalendarCheck, Filter, Hourglass, Megaphone, MessageCircle, Minus, Percent, PhoneCall, Plus,
+    Repeat, RotateCcw, Target, Ticket, UserCheck, Users, Wallet, X,
 } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import Cifra from '../Cifra';
@@ -74,20 +74,29 @@ const Tarjeta = ({ Icono, inicial, label, valor, unidad, sec, campo, paso = 1, p
                     </span>
                 )}
             </div>
-            <p className="pl-ob-sec num">{sec || ' '}</p>
+            {(Array.isArray(sec) ? sec : [sec]).map((x, i) => <p key={i} className="pl-ob-sec num">{x || ' '}</p>)}
         </div>
     );
 };
 
-/** Un equipo: su título con el color (y a la derecha su total, si tiene) y sus tarjetas. */
-const Equipo = ({ label, color, extra, children }) => (
+/**
+ * Un equipo: su título con el color (y a la derecha su total, si tiene) y sus tarjetas. `reparto`: las
+ * tarjetas de cada persona con su %, debajo de una línea (ADR-W563).
+ */
+const Equipo = ({ label, color, extra, reparto, children }) => (
     <article className="pl-obj-eq" style={{ '--c': color }}>
         <h4 className="pl-carril-t"><i aria-hidden="true" />{label}{extra && <span className="pl-obj-eq-x num">{extra}</span>}</h4>
         <div className="pl-ob-grid">{children}</div>
+        {reparto?.length > 0 && (
+            <>
+                <p className="pl-ob-rep"><Percent size={12} aria-hidden="true" />Reparto</p>
+                <div className="pl-ob-grid">{reparto}</div>
+            </>
+        )}
     </article>
 );
 
-/** Un bloque de dos equipos: Adquisición o Cierre. */
+/** Un bloque de equipos: Adquisición o Cierre. */
 const Bloque = ({ Icono, titulo, children }) => (
     <div className="pl-obj-bloque">
         <h3 className="pl-obj-bloque-t"><span className="pl-paso-ico" aria-hidden="true"><Icono size={15} strokeWidth={2.1} /></span>{titulo}</h3>
@@ -95,15 +104,23 @@ const Bloque = ({ Icono, titulo, children }) => (
     </div>
 );
 
+/** «2.4 agendas», «1 agenda». */
+const nDe = (v, uno, varios) => `${cuenta(v)} ${cuenta(v) === '1' ? uno : varios}`;
 const porSemana = (v, f = cuenta) => (v > 0 ? `${f(v * SEMANA)} por semana` : '');
 const porDia = (v, f = cuenta) => (v > 0 ? `${f(v)} por día` : '');
 
+/** La tarjeta de una persona: su % (se escribe; los demás se reparten lo que sobra) y lo que le toca. */
+const Persona = ({ x, sec, ctx }) => (
+    <Tarjeta inicial={nombreDe(x.nombre).slice(0, 1)} label={nombreDe(x.nombre)} valor={Math.round(x.pct * 100)}
+        unidad="%" sec={sec} campo={x.clave} paso={5} ctx={ctx} />
+);
+
 /**
- * Objetivos por equipo (ADR-W550, ADR-W551, ADR-W552), el último paso. Adquisición (Setting por setter y
- * Workshop) y Cierre (Closing y Cobranza), en tarjetas del mismo tamaño. Se escriben las agendas de cada
- * setter por día, las de Workshop por semana, los leads de Workshop por día (si `leadsEditables`), las
- * ventas por semana, el ticket y las cuotas por semana: mueven el escenario y el cash de `cab`.
- * `valores`: lo escrito; `onCambiar(campo, v)`.
+ * Objetivos por equipo (ADR-W550 a ADR-W552, ADR-W563), el último paso. Adquisición (Marketing, Setting,
+ * Workshop) y Cierre (Closing, Cobranza), en tarjetas del mismo tamaño. Se escriben las agendas de Setting
+ * por día, las de Workshop por semana, los leads de Workshop por día (si `leadsEditables`), las ventas por
+ * semana, el ticket y las cuotas por semana: mueven el escenario y el cash de `cab`. Las agendas de Setting
+ * y las llamadas de Closing se reparten en % por persona. `valores`: lo escrito; `onCambiar(campo, v)`.
  */
 const Objetivos = ({ o, sub, tip, cab, valores, onCambiar, leadsEditables }) => {
     // Los leads de Workshop se escriben por día pero la palanca es por semana (`leads_ws`).
@@ -113,6 +130,7 @@ const Objetivos = ({ o, sub, tip, cab, valores, onCambiar, leadsEditables }) => 
         onCambiar: (campo, v) => (campo === 'leads_dia' ? onCambiar('leads_ws', v === null ? null : v * SEMANA) : onCambiar(campo, v)),
     };
     const puestos = Object.keys(valores).filter(k => (esObjetivo(k) || (leadsEditables && k === 'leads_ws')) && tocada(valores[k]));
+    const convCalif = o.calificados > 0 ? (o.agSet / o.calificados) * 100 : 0;
     return (
         <section id="pl-objetivos" className="panel caja pl-obj" aria-label="Objetivos por equipo">
             <div className="pl-obj-cab">
@@ -133,27 +151,35 @@ const Objetivos = ({ o, sub, tip, cab, valores, onCambiar, leadsEditables }) => 
             <div className="pl-obj-bloques">
                 {o.fuentes && (
                     <Bloque Icono={Megaphone} titulo="Adquisición">
-                        <Equipo {...FUENTES.setting} extra={o.setters.length > 0 && o.agSet > 0 ? `${cuenta(o.agSet)} agendas por día` : null}>
-                            {o.setters.length
-                                ? o.setters.map(x => (
-                                    <Tarjeta key={x.clave} inicial={nombreDe(x.nombre).slice(0, 1)} label={nombreDe(x.nombre)} valor={x.valor}
-                                        unidad="/día" sec={porSemana(x.valor)} campo={x.clave} paso={0.5} ctx={ctx} />
-                                ))
-                                : <Tarjeta Icono={CalendarCheck} label="Agendas" valor={o.agSet} unidad="/día" sec={porSemana(o.agSet)}
-                                    campo="ag_set" paso={0.5} ctx={ctx} />}
+                        <Equipo {...FUENTES.marketing}>
                             <Tarjeta Icono={MessageCircle} label="Mensajes" valor={o.mensajesSet} unidad="/día" sec={porSemana(o.mensajesSet)} ctx={ctx} />
-                            <Tarjeta Icono={Wallet} label="Inversión" valor={o.gastoSet * SEMANA} unidad="/sem" f={dinero} sec={porDia(o.gastoSet, dinero)} ctx={ctx} />
+                            {o.calificados > 0 && (
+                                <Tarjeta Icono={Filter} label="Calificados" valor={o.calificados} unidad="/día" sec={porSemana(o.calificados)} ctx={ctx} />
+                            )}
+                            <Tarjeta Icono={Wallet} label="Inversión" valor={(o.gastoSet + o.gastoWs) * SEMANA} unidad="/sem" f={dinero}
+                                sec={porDia(o.gastoSet + o.gastoWs, dinero)} ctx={ctx} />
+                        </Equipo>
+                        <Equipo {...FUENTES.setting} reparto={o.setters.map(x => (
+                            <Persona key={x.clave} x={x} ctx={ctx} sec={[`${nDe(x.valor, 'agenda', 'agendas')}/día`, `${cuenta(x.valor * SEMANA)}/sem`]} />
+                        ))}>
+                            <Tarjeta Icono={CalendarCheck} label="Agendas" valor={o.agSet} unidad="/día" sec={porSemana(o.agSet)}
+                                campo="ag_set" paso={0.5} ctx={ctx} />
+                            {convCalif > 0 && (
+                                <Tarjeta Icono={Percent} label="Agendan" valor={convCalif} unidad="%" f={decimal} sec="de los calificados" ctx={ctx} />
+                            )}
                         </Equipo>
                         <Equipo {...FUENTES.workshop}>
                             <Tarjeta Icono={CalendarCheck} label="Agendas" valor={o.agWs * SEMANA} unidad="/sem" campo="ag_ws" ctx={ctx} />
                             <Tarjeta Icono={Users} label="Leads" valor={o.leadsWs} unidad="/día" sec={porSemana(o.leadsWs)}
                                 campo={leadsEditables ? 'leads_dia' : undefined} ctx={ctx} />
-                            <Tarjeta Icono={Wallet} label="Inversión" valor={o.gastoWs * SEMANA} unidad="/sem" f={dinero} sec={porDia(o.gastoWs, dinero)} ctx={ctx} />
                         </Equipo>
                     </Bloque>
                 )}
                 <Bloque Icono={BadgeCheck} titulo="Cierre">
-                    <Equipo label="Closing" color="var(--brand-primary)">
+                    <Equipo label="Closing" color="var(--brand-primary)" reparto={o.closers.map(x => (
+                        <Persona key={x.clave} x={x} ctx={ctx}
+                            sec={[`${nDe(o.llamadas * x.pct, 'llamada', 'llamadas')}/día`, `${nDe(o.ventas * SEMANA * x.pct, 'venta', 'ventas')}/sem`]} />
+                    ))}>
                         <Tarjeta Icono={PhoneCall} label="Llamadas" valor={o.llamadas} unidad="/día" sec={porSemana(o.llamadas)} ctx={ctx} />
                         <Tarjeta Icono={UserCheck} label="Se presentan" valor={o.asist} unidad="/día" sec={porSemana(o.asist)} ctx={ctx} />
                         <Tarjeta Icono={BadgeCheck} label="Ventas" valor={o.ventas * SEMANA} unidad="/sem" sec={porDia(o.ventas)} campo="ventas_sem" ctx={ctx} />

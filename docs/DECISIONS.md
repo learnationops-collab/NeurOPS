@@ -4790,3 +4790,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** nada.
 - **Consecuencias:** sin migración.
 
+## ADR-W563 · Planificador: «¿Y si…?» por paso del embudo y objetivos repartidos en % por persona
+
+- **Fecha:** 2026-12-12 · **Estado:** implementada · **Subsistema:** Planificador. `app/services/planificador.py` (`closers_reparto`: llamadas por closer y ventana); `frontend/src/pages/comercial/components/planificador/`: `modelo.js` (`partesDe`, `repartoPct`, `fuentesProy` con calificados), `palancas.js` (`calif_set`, `conv_calif`), `ProyeccionAjustes.jsx`, `Proyeccion.jsx`, `Objetivos.jsx`, `objetivosModelo.js`, `usePlanificador.js`. Se borra `ProyeccionPaneles.jsx`. Sigue a ADR-W552.
+- **Contexto:** Mario vio el «¿Y si…?» desordenado. Quiere marcarlo por paso: Marketing (mensajes y % que califica), Setting (% de calificados que agenda), Workshop, Closing. Sobran el embudo del mes, cuotas y señas y la última semana. En Objetivos quiere repartir las agendas entre setters y las llamadas entre closers en porcentajes, para asignar responsabilidades.
+- **Decisión:**
+  - «¿Y si…?»: Marketing (mensajes por día y % de calificación → calificados por día), Setting (conversión a agenda sobre calificados → agendas por día), Workshop (leads y su %), después Closing y cuotas. Sin calificados en la ventana, Setting vuelve a mensajes y % que agenda.
+  - Fuera de la Proyección: el embudo del mes, Cuotas y Señas, y la Última semana.
+  - Objetivos: Adquisición en Marketing (mensajes, calificados, inversión), Setting (agendas por día, % de calificados que agendan y el reparto) y Workshop (agendas por semana, leads por día); Cierre en Closing (llamadas, se presentan, ventas, ticket, new cash y el reparto) y Cobranza.
+  - El reparto es en %: arranca en la parte de cada uno en la ventana (agendas sacadas por setter, llamadas tenidas por closer). El % que se escribe queda fijo y los demás se reparten lo que sobra; siempre suma el total. No cambia cuántas agendas o llamadas hay, sólo de quién son. Se guarda con el escenario (`rep_set_<id>`, `rep_clo_<id>`), en las dos pestañas.
+  - Entran los closers del selector con alguna llamada en los últimos 90 días.
+  - Los objetivos absolutos por setter (`set_<id>`, ADR-W551) dejan de usarse: las agendas de Setting se escriben en total y se reparten.
+- **Qué se pierde:** el embudo del mes, el detalle de cuotas y señas y la última semana en la Proyección; el número de agendas por setter escrito a mano (ahora es un %).
+- **Consecuencias:** sin migración. Un escenario guardado con `set_<id>` ignora esos valores.
+

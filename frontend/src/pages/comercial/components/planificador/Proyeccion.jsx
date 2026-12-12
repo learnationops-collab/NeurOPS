@@ -6,7 +6,6 @@ import Objetivos from './Objetivos';
 import { objetivosProy } from './objetivosModelo';
 import { Dato, PARTES, Tend, Tramo, cambio, dinero, entero, veces } from './piezas';
 import ProyeccionAjustes from './ProyeccionAjustes';
-import { Cuotas, EmbudoMes, Senas, UltimaSemana } from './ProyeccionPaneles';
 import CalendarioMes from './CalendarioMes';
 import { MESES, esDeTrabajo } from './series';
 
@@ -166,16 +165,10 @@ const Proyeccion = ({ p }) => {
             </section>
             <ProyeccionAjustes p={p} />
             <Tiles proy={p.proy} mesPasado={mesPasado} />
-            <EmbudoMes proy={p.proy} datos={p.datos} dias={p.dias} modo={p.modo} mesPasado={mesPasado} />
-            <div className="grid-2">
-                <Cuotas proy={p.proy} datos={p.datos} dias={p.dias} />
-                <Senas proy={p.proy} datos={p.datos} dias={p.dias} />
-            </div>
-            <UltimaSemana datos={p.datos} />
             <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes)} valores={p.ajustes} onCambiar={p.ajustar} leadsEditables
                 cab={{ label: `Cierre de ${p.dias.etiqueta}`, valor: p.proy.esc.cash, base: p.proy.base.cash }}
                 sub={`${p.dias.quedan} días de trabajo que quedan`}
-                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Los que tienen −/+ se escriben (agendas de cada setter, agendas y leads de Workshop, ventas, ticket, cuotas) y mueven el cierre. Las agendas de cada setter salen de cuántas sacó en la ventana elegida." />
+                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Los que tienen −/+ se escriben (agendas de Setting, agendas y leads de Workshop, ventas, ticket, cuotas) y mueven el cierre. Las agendas de Setting y las llamadas de Closing se reparten en % por persona: arrancan en la parte de cada uno en la ventana elegida." />
         </div>
     );
 };

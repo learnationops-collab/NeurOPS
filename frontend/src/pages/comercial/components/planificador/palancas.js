@@ -52,6 +52,11 @@ export const AJUSTES = {
         tip: 'Mensajes que entran a Setting por día hábil.', base: (proy) => proy.perfil.ritmo.leads_set },
     conv_set: { label: 'Conversión a agenda', unidad: 'pct', fuente: true,
         tip: 'De los mensajes entrantes, qué % agenda una llamada.', base: (proy) => proy.perfil.convSet * 100 },
+    // Con calificados (ADR-W563): Marketing trae mensajes y su % que califica; Setting agenda calificados.
+    calif_set: { label: 'Calificación', unidad: 'pct', fuente: true,
+        tip: 'De los mensajes que entran, qué % es un lead calificado.', base: (proy) => proy.perfil.califRate * 100 },
+    conv_calif: { label: 'Conversión a agenda', unidad: 'pct', fuente: true,
+        tip: 'De los leads calificados, qué % agenda una llamada.', base: (proy) => proy.perfil.convCalif * 100 },
     leads_ws: { label: 'Leads por semana', unidad: 'vol', fuente: true,
         tip: 'Personas que entran a los grupos del taller por semana.', base: (proy) => proy.perfil.ritmo.leads_ws * 5 },
     conv_ws: { label: 'Conversión a agenda', unidad: 'pct', fuente: true,

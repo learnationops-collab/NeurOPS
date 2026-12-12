@@ -24,6 +24,7 @@ export const PARTES = [
 
 /** Las fuentes de agendas: Setting rosa y Workshop azul, como en Marketing. */
 export const FUENTES = {
+    marketing: { label: 'Marketing', color: 'var(--cat-5)' },
     setting: { label: 'Setting', color: 'var(--brand-secondary)' },
     workshop: { label: 'Workshop', color: 'var(--cat-2)' },
     otras: { label: 'Otras', color: 'var(--idle)' },
