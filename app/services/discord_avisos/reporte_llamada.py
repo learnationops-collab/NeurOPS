@@ -118,11 +118,14 @@ def _setter_de(appt):
     return db.session.get(User, setter_id) if setter_id else None
 
 
-def _numero(appt):
-    """«1ª llamada» o «2ª llamada»: la 2ª lleva la marca en la agenda, o hubo una anterior que terminó en «2da call»."""
+def _numero(appt, estado=None):
+    """«1ª llamada» o «2ª llamada»: la 2ª lleva la marca en la agenda, o hubo una anterior que terminó en «2da call».
+    Si este reporte es el que agenda la 2ª (`estado` «2da call»), la llamada reportada es la de antes: la marca y el
+    resultado los acaba de poner él (ADR-W546)."""
     from app.models import Appointment
 
-    if (appt.agenda_payload or {}).get('llamada') == 'segunda' or (appt.result or '').strip().lower() in SEGUNDAS:
+    recien = (estado or '').strip().lower() in SEGUNDAS
+    if not recien and ((appt.agenda_payload or {}).get('llamada') == 'segunda' or (appt.result or '').strip().lower() in SEGUNDAS):
         return '2ª llamada'
     if appt.client_id and Appointment.query.filter(Appointment.client_id == appt.client_id, Appointment.id != appt.id,
                                                    Appointment.start_time < appt.start_time,
@@ -186,7 +189,7 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
     datos_tarjeta = {
         **d,
         # Más datos (Mario, 07/12/2026): qué llamada fue y cuándo, el tipo de lead, y se etiqueta al closer y al setter.
-        'numero': _numero(appt),
+        'numero': _numero(appt, aviso.estado),
         'puntual': _puntualidad(appt, closer, reportado_en),
         'cuando': f"{horario.get('dia', '')} {horario.get('hora', '')}".strip(),
         'segmento': segmento,

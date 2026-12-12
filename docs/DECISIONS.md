@@ -4581,3 +4581,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Contexto:** lo que alguien prometía en el chat («mañana te confirmo según el show up») y los pedidos, preguntas y tareas del chat quedaban abiertos días sin que nadie volviera a preguntar.
 - **Decisión:** se hace en la Academia, donde vive el chat. Sobre un mensaje, «Seguimiento» programa que Learnito le pregunte a alguien a una hora; el canal ve que hay un recordatorio. Lo abierto del chat recibe un recordatorio de Learnito a los 3 días y otro a los 7, de 9 a 20. Work no cambia código: la sección Chats muestra el chat de la Academia.
 - **Qué se pierde:** los plazos son fijos. Las tareas de reunión siguen con sus recordatorios de Work (`reuniones_learnito/recordatorios.py`) y no se duplican.
+
+## ADR-W546 · El reporte de llamada que agenda la 2ª dice «1ª llamada»
+
+- **Fecha:** 2026-12-11 · **Subsistema:** avisos al Ágora (`discord_avisos/reporte_llamada._numero`). Par de Academia ADR-385 (la bitácora y los reportes de Fulfillment con la familia de los avisos).
+- **Contexto:** cuando el closer reportaba una llamada con resultado «2da call», la tarjeta decía «2ª llamada» y mostraba la 2ª ya agendada como si fuera la misma: la llamada reportada se leía como la segunda.
+- **Decisión:** si el estado del reporte es de los que agendan la segunda, el número sale de las agendas anteriores del lead y no de la marca que el closer acaba de poner: es la 1ª, salvo que una anterior ya haya terminado en «2da call».
+- **Qué se pierde:** nada; los reportes ya mandados no cambian.
+- **Consecuencias:** sin migración.
+
