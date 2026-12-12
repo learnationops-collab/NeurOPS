@@ -1,6 +1,6 @@
 """users.timezone_fija: la zona elegida a mano en Configuración; el login ya no la pisa (ADR-W559)
 
-Revision ID: c4e6a8b0d2f1
+Revision ID: e8f1a3c5d7b9
 Revises: a7c9e1b3d5f8
 Create Date: 2026-12-12
 """
@@ -8,7 +8,7 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision = 'c4e6a8b0d2f1'
+revision = 'e8f1a3c5d7b9'
 down_revision = 'a7c9e1b3d5f8'
 branch_labels = None
 depends_on = None

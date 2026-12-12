@@ -4749,4 +4749,4 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Elegirla la guarda en Work y en la Academia (`POST /api/v1/puente/zona`) y la deja **fija** (`users.timezone_fija` acá, `timezone_fixed` allá): ni el login ni el chat la vuelven a cambiar por el navegador.
   - Si el equipo marca otra zona, se dice cuál y «Usar esta» la elige (se compara por ciudad: America/Buenos_Aires y America/Argentina/Buenos_Aires son la misma).
 - **Qué se pierde:** con la zona fija, quien viaja tiene que cambiarla a mano. Las pantallas propias de Work (agendas, contadores) siguen poniendo las horas con el reloj del equipo, no con esta zona.
-- **Consecuencias:** migración `c4e6a8b0d2f1` (`users.timezone_fija`, por defecto falso: nadie queda fijo hasta que elija).
+- **Consecuencias:** migración `e8f1a3c5d7b9` (`users.timezone_fija`, por defecto falso: nadie queda fijo hasta que elija).
