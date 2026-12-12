@@ -10,11 +10,13 @@ import { MODO_LOCAL } from '../../data/modo';
 import { useDatos } from '../../data/hooks';
 import { buscar, nombreOrigen } from '../../core/datos';
 import { slugify } from '../../core/util';
+import { tipoFunnel } from '../../core/normalizar';
 import { datosEjemplo } from './datosEjemplo';
 
 const DIA = 86400000;
-// Lo traído se reusa un rato (cambiar de sección no vuelve a pedir); una agenda nueva lo renueva.
-const VIGENCIA = 60000;
+// Lo traído se reusa un rato (cambiar de sección no vuelve a pedir); una agenda nueva lo renueva al
+// momento y, con la pestaña a la vista, se vuelve a pedir cada 30 s (los que se caen no avisan).
+const VIGENCIA = 30000;
 
 let cache = null; // {t, clave, crudos}
 let enCurso = null;
@@ -31,19 +33,25 @@ function traer(clave) {
     return p;
 }
 
-// El nombre del link por el que entró (?o=): el de su procedencia en el funnel, o el slug tal cual.
-function nombreDeOrigen(d, ev, origen) {
-    if (!origen) return 'Directo';
-    const e = buscar(d, 'eventos', ev), f = e && buscar(d, 'funnels', e.funnel);
-    const o = f ? (f.origenes || []).find(x => (slugify(nombreOrigen(d, x)) || x.id) === origen) : null;
-    return o ? nombreOrigen(d, o) : origen;
+// El nombre del link por el que entró (?o=). En un funnel de setting el código es el del setter
+// (codigo_setter): se muestra su nombre. Si no, el de la procedencia del funnel (por su nombre en slug o
+// por su id) y, si no aparece, el slug tal cual.
+function nombreDeOrigen(d, l) {
+    if (!l.origen) return 'Directo';
+    const e = buscar(d, 'eventos', l.ev), f = e && buscar(d, 'funnels', e.funnel);
+    if (f && tipoFunnel(f) === 'setting' && l.setter) return l.setter;
+    const o = f ? (f.origenes || []).find(x => slugify(nombreOrigen(d, x)) === l.origen || x.id === l.origen) : null;
+    if (o) return nombreOrigen(d, o);
+    if (l.setter) return l.setter;
+    // Un código de setter que ya no se reconoce (el setter dejó el funnel o la cuenta).
+    return f && tipoFunnel(f) === 'setting' && /^[0-9a-z]{6}$/.test(l.origen) && /\d/.test(l.origen) ? 'Setter (' + l.origen + ')' : l.origen;
 }
 
 export function normalizarLeads(d, crudos) {
     return crudos.map(l => {
         const h = l.inicio != null ? new Date(l.inicio) : null;
         return {
-            ...l, origen: nombreDeOrigen(d, l.ev, l.origen),
+            ...l, origen: nombreDeOrigen(d, l),
             // El horario de la agenda en la zona de quien mira.
             hora: h ? h.getHours() : null, dow: h ? h.getDay() : null,
         };
@@ -55,6 +63,13 @@ export function useLeads() {
     const { d, reservas } = useDatos();
     const clave = MODO_LOCAL ? '' : String(reservas.length) + '/' + (reservas.length ? reservas[reservas.length - 1].id : '');
     const [est, setEst] = useState({ clave: null, crudos: null, error: false });
+    const [vuelta, setVuelta] = useState(0);
+
+    useEffect(() => {
+        if (MODO_LOCAL) return undefined;
+        const t = setInterval(() => { if (document.visibilityState !== 'hidden') setVuelta(v => v + 1); }, VIGENCIA);
+        return () => clearInterval(t);
+    }, []);
 
     useEffect(() => {
         if (MODO_LOCAL) return undefined;
@@ -64,7 +79,7 @@ export function useLeads() {
             () => { if (vivo) setEst(x => ({ ...x, clave, error: true })); },
         );
         return () => { vivo = false; };
-    }, [clave]);
+    }, [clave, vuelta]);
 
     const leads = useMemo(() => {
         if (MODO_LOCAL) { const x = datosEjemplo(d); return x ? x.leads : null; }

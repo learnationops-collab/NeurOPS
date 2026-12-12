@@ -6,8 +6,6 @@ import { DIAS } from '../../core/catalogos';
 import { fmt, mayus, pad } from '../../core/util';
 import { LinkButton } from '../../../../components/standard';
 
-const DIA = 86400000;
-
 // Tarjeta de un gráfico: título, bajada y algo extra a la derecha (leyenda, escala).
 export function Grafico({ t, sub, extra, ancho, aura = HUMO_MARCA, children }) {
     return (
@@ -120,27 +118,38 @@ function suave(ps) {
     }
     return d;
 }
-function diaMes(ts) { const f = new Date(ts); return f.getDate() + '/' + (f.getMonth() + 1); }
-
-// Agendas por día: área con degradé, línea que se dibuja al entrar y guía al pasar el mouse.
-export function Linea({ s, s2, ahora }) {
-    const W = 760, H = 200, P = 30, max = Math.max(4, ...s, ...s2), n = s.length;
-    const x = (i) => P + (W - P - 8) * (n > 1 ? i / (n - 1) : 0);
-    const y = (v) => 10 + (H - 34) * (1 - v / max);
-    const paso = Math.ceil(max / 4), grilla = [];
+// Agendas por día (o por hora, si es un solo día): área con degradé, línea que se dibuja al entrar y
+// guía al pasar el mouse. La grilla llega al múltiplo de su paso que cubre el máximo: el pico no se
+// sale. La clase es `linea-g` (no `lg`: login.css tiene un `.lg` global de pantalla completa).
+// s, s2: serie y la de antes · etiquetas: una por casillero · ultimo: rótulo del último punto («hoy»).
+// barras: columnas en vez de curva (por hora, con pocas agendas, la curva inventa picos).
+export function Linea({ s, s2, etiquetas, ultimo, unidad = 'agendas', antes = 'antes', barras = false }) {
+    const W = 760, H = 200, P = 30, n = s.length;
+    const maxDato = Math.max(...s, ...s2, 0), paso = Math.max(1, Math.ceil(Math.max(4, maxDato) / 4)), max = paso * Math.max(1, Math.ceil(maxDato / paso));
+    const col = (W - P - 8) / Math.max(1, n);
+    const x = barras ? (i) => P + col * (i + 0.5) : (i) => P + (W - P - 8) * (n > 1 ? i / (n - 1) : 0.5);
+    const y = (v) => 14 + (H - 38) * (1 - v / max);
+    const grilla = [];
     for (let v = 0; v <= max; v += paso) grilla.push(v);
     const pts = s.map((v, i) => [x(i), y(v)]);
     const d1 = suave(pts);
     const area = d1 + 'L' + x(n - 1).toFixed(1) + ' ' + y(0) + 'L' + x(0).toFixed(1) + ' ' + y(0) + 'Z';
     const d2 = suave(s2.map((v, i) => [x(i), y(v)]));
-    const ancho = (W - P) / n, ul = pts[n - 1];
-    const fecha = (i) => ahora - (n - 1 - i) * DIA;
+    const ancho = (W - P) / Math.max(1, n), ul = pts[n - 1];
+    // Rótulos del eje: unos 6 repartidos, siempre el primero y el último.
+    const cada = Math.max(1, Math.ceil(n / 6)), ejes = [];
+    for (let i = 0; i < n; i += cada) ejes.push(i);
+    if (ejes[ejes.length - 1] !== n - 1) { if (n - 1 - ejes[ejes.length - 1] < cada / 2) ejes.pop(); ejes.push(n - 1); }
     return (
-        <svg className="svg-g lg" viewBox={'0 0 ' + W + ' ' + H} role="img" aria-label="Agendas por día">
+        <svg className="svg-g linea-g" viewBox={'0 0 ' + W + ' ' + H} role="img" aria-label={'Agendas por ' + (etiquetas[0] && etiquetas[0].includes(':') ? 'hora' : 'día')}>
             <defs>
                 <linearGradient id="lgArea" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="var(--brand-secondary)" stopOpacity=".34" />
                     <stop offset="1" stopColor="var(--brand-secondary)" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="lgBarra" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="var(--brand-secondary)" />
+                    <stop offset="1" stopColor="var(--brand-secondary)" stopOpacity=".35" />
                 </linearGradient>
             </defs>
             {grilla.map(v => (
@@ -149,19 +158,23 @@ export function Linea({ s, s2, ahora }) {
                     <text x={P - 8} y={y(v) + 3} textAnchor="end">{v}</text>
                 </g>
             ))}
-            <path className="lg-area" d={area} fill="url(#lgArea)" />
-            <path d={d2} fill="none" stroke="var(--idle)" strokeWidth="1.5" strokeDasharray="4 5" opacity=".8" />
-            <path className="lg-linea" d={d1} fill="none" stroke="var(--brand-secondary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" pathLength="1" />
-            <circle className="lg-ult" cx={ul[0]} cy={ul[1]} r="5" />
-            <text className="lg-ult-t" x={ul[0] - 10} y={ul[1] - 10} textAnchor="end">{s[n - 1]} hoy</text>
-            {[...new Set([0, Math.floor((n - 1) / 2), n - 1])].map(i => (
-                <text key={'e' + i} x={x(i)} y={H - 4} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}>{diaMes(fecha(i))}</text>
+            {barras && s.map((v, i) => v > 0 && (
+                <rect key={'b' + i} className="lg-barra" x={x(i) - col * 0.3} y={y(v)} width={col * 0.6} height={y(0) - y(v)} rx={Math.min(5, col * 0.2)}
+                    fill="url(#lgBarra)" style={{ '--d': (i * 18) + 'ms' }} />
+            ))}
+            {!barras && n > 1 && <path className="lg-area" d={area} fill="url(#lgArea)" />}
+            {n > 1 && <path d={d2} fill="none" stroke="var(--idle)" strokeWidth="1.5" strokeDasharray="4 5" opacity=".8" />}
+            {!barras && n > 1 && <path className="lg-linea" d={d1} fill="none" stroke="var(--brand-secondary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" pathLength="1" />}
+            {!barras && <circle className="lg-ult" cx={ul[0]} cy={ul[1]} r="5" />}
+            {!barras && <text className="lg-ult-t" x={ul[0] - 10} y={ul[1] - 10} textAnchor="end">{s[n - 1]}{ultimo ? ' ' + ultimo : ''}</text>}
+            {ejes.map(i => (
+                <text key={'e' + i} x={x(i)} y={H - 4} textAnchor={!barras && n > 1 && i === 0 ? 'start' : !barras && n > 1 && i === n - 1 ? 'end' : 'middle'}>{etiquetas[i]}</text>
             ))}
             {s.map((v, i) => (
-                <g key={'h' + i} className="lg-hit" data-tip={diaMes(fecha(i)) + '|' + v + ' agendas · antes ' + s2[i]}>
+                <g key={'h' + i} className="lg-hit" data-tip={etiquetas[i] + '|' + v + ' ' + unidad + ' · ' + antes + ' ' + s2[i]}>
                     <rect x={x(i) - ancho / 2} y="0" width={ancho} height={H} fill="transparent" />
                     <line className="lg-cruz" x1={x(i)} x2={x(i)} y1="8" y2={y(0)} />
-                    <circle className="lg-pt" cx={x(i)} cy={y(v)} r="5" />
+                    {!barras && <circle className="lg-pt" cx={x(i)} cy={y(v)} r="5" />}
                 </g>
             ))}
         </svg>

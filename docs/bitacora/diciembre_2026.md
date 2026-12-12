@@ -1253,3 +1253,11 @@
 
 ### 12/12/2026 · Los del grupo que no agendaron, a «Lista antiguos» (ADR-W564)
 - Un día después de cada taller, los que entraron a los grupos de leads y no agendaron pasan solos a la lista de la campaña a antiguos. Los teléfonos salen de la extensión «Work».
+
+### 12/12/2026 · Stats por días, por funnel y en vivo (ADR-W566)
+- Período: Hoy, 7, 30, 90 días y un calendario para elegir un día o un rango. Un día se ve por hora.
+- Filtro por funnel: un tipo (Workshop, Setting…) o un funnel puntual.
+- «Por closer» se divide en Setting y Triage.
+- «Por procedencia» dice funnel y link («Setting · Ana», «Workshop · free») en vez de códigos.
+- En vivo: se actualiza sola cada 5 s; aviso en pantalla cuando alguien agenda y, con la campana, notificación del navegador.
+- Arreglo: el gráfico de agendas por día ya no sale como un recuadro oscuro gigante (chocaba con un estilo del login).

@@ -4,7 +4,8 @@
 // Detalles propios de la API:
 //   - guardar() manda PATCH con los campos que cambiaron si el documento ya existe en el servidor;
 //     si no (o si el servidor no lo encuentra), PUT con el documento entero.
-//   - alCambiar() consulta /version cada 15 s con la pestaña visible (y al volver a ella). Las versiones
+//   - alCambiar() consulta /version cada 15 s con la pestaña visible (5 s con Stats a la vista, y cada 30 s
+//     escondida si los avisos del navegador están prendidos: ritmo()) y al volver a ella. Las versiones
 //     que devuelven nuestras propias escrituras cuentan como conocidas: guardar no provoca una recarga.
 //   - Las reservas las crea solo la página pública (/api/agendas-v2/publico/reservas), que las escribe
 //     en la operación (Appointment + FinancialAgenda). Thalamus solo las lee; no las cancela.
@@ -13,7 +14,10 @@
 import api from '../../../services/api';
 import { COLECCIONES } from '../core/normalizar';
 
-const CADA = 15000;
+const CADA = 15000, RAPIDO = 5000, OCULTO = 30000;
+// El ritmo es uno por pestaña (lo fija Stats y los avisos): lo comparten todos los almacenes.
+const ritmo = { rapido: false, oculto: false };
+let despertar = null;
 
 // Error de axios → error con el código que entiende msgError() del almacén.
 export function errorDeApi(e) {
@@ -189,12 +193,16 @@ export function crearAdaptadorApi() {
             throw e;
         },
 
+        // Qué tan seguido se pregunta: `rapido` (Stats a la vista, 5 s) y `oculto` (avisos del navegador
+        // prendidos: sigue preguntando con la pestaña escondida, cada 30 s).
+        ritmo(r) { Object.assign(ritmo, r); if (despertar) despertar(); },
+
         alCambiar(cb) {
-            let vivo = true, pidiendo = false;
+            let vivo = true, pidiendo = false, t = null;
             const visible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden';
             async function consultar() {
                 // Con una escritura nuestra en vuelo, la versión nueva todavía no es "conocida": se espera a la próxima.
-                if (!vivo || pidiendo || !visible() || enVuelo > 0) return;
+                if (!vivo || pidiendo || (!visible() && !ritmo.oculto) || enVuelo > 0) return;
                 pidiendo = true;
                 try {
                     const { data } = await api.get('/agendas-v2/version', { skipBugReport: true });
@@ -209,12 +217,16 @@ export function crearAdaptadorApi() {
                     pidiendo = false;
                 }
             }
-            const t = setInterval(consultar, CADA);
-            const alVolver = () => { if (visible()) consultar(); };
+            const espera = () => (!visible() ? OCULTO : ritmo.rapido ? RAPIDO : CADA);
+            const programar = () => { clearTimeout(t); t = setTimeout(async () => { await consultar(); if (vivo) programar(); }, espera()); };
+            despertar = programar;
+            programar();
+            const alVolver = () => { if (visible()) consultar(); programar(); };
             document.addEventListener('visibilitychange', alVolver);
             return () => {
                 vivo = false;
-                clearInterval(t);
+                clearTimeout(t);
+                if (despertar === programar) despertar = null;
                 document.removeEventListener('visibilitychange', alVolver);
             };
         },

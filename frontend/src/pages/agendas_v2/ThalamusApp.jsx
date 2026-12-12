@@ -20,6 +20,7 @@ import { ui } from './ui/estadoUi';
 import { toast } from './ui/toast';
 import { irA } from './ui/navegacion';
 import { useSoloLectura } from './ui/soloLectura';
+import { useAvisoDeAgendas } from './ui/avisoAgendas';
 import Forms from './secciones/forms/Forms';
 import Team from './secciones/team/Team';
 import Horas from './secciones/team/Horas';
@@ -211,6 +212,7 @@ export default function ThalamusApp() {
     useVistaDeLaUrl();
     usePerfilDeLaSesion();
     useAtajos();
+    useAvisoDeAgendas();
     const estado = useUi();
     const { lectura } = useDatos();
     const apariencia = useApariencia();

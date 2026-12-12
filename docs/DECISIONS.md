@@ -4823,3 +4823,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** en el mismo `spaces.patch` que ya prende las notas (ADR-W128), las reuniones de team@ quedan con `config.accessType = OPEN`: quien tiene el link entra directo. No pide permisos nuevos: `meetings.space.settings` ya estaba. Las que se configuran con la cuenta del closer (`grabar_llamadas`) no cambian: ahí el closer es el anfitrión. Las reuniones de team@ ya agendadas se abrieron una vez por script.
 - **Qué se pierde:** el control de entrada: cualquiera con el link entra sin que nadie lo admita.
 - **Consecuencias:** sin migración. El link solo le llega al lead y al closer, así que el riesgo es bajo. Si el patch falla, la reunión queda como antes (con permiso) y el error va al log.
+
+## ADR-W566: Stats de Agendamiento por días, por funnel, Setting aparte de Triage y en vivo con aviso
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Agendas 2.0 › Stats (`frontend/src/pages/agendas_v2/secciones/stats/`), `ui/avisoAgendas.js`, `data/adaptadorApi.js` · **Estado:** implementado.
+- **Contexto:** Mario pidió ver Stats por días y filtrar por funnel (Workshop, Setting…), separar Setting de Triage en «Por closer», que «Por procedencia» diga de qué funnel y link viene cada agenda (salían códigos como «7w2z09») y verlo en tiempo real, con aviso cuando alguien agenda. Además el gráfico de agendas por día se veía roto: un recuadro oscuro enorme.
+- **Decisión:**
+  - Período: Hoy · 7 · 30 · 90 días y un calendario para elegir un día o un rango (hasta 180 días atrás, lo que trae `/estadisticas`), con atajos (ayer, esta semana, semana pasada, este mes, mes pasado). Los días son de calendario en la zona de quien mira: «7 días» es hoy y los seis anteriores desde las 00:00, no las últimas 168 horas. Un solo día se mira por hora, en columnas, contra el día anterior. Lo de antes es siempre el mismo largo justo antes.
+  - Filtro de funnel (desplegable): un tipo (Workshop, Setting, VSL, Otro) o un funnel en particular. El de evento muestra solo los eventos del funnel elegido. El closer no lo ve: ya mira solo lo suyo.
+  - «Por closer» pasa a dos tarjetas: Setting (los closers) y Triage (las personas con rol de triage, `esTriage`), lado a lado.
+  - Procedencia: «tipo del funnel · link» con el color del funnel («Setting · Ana Torres», «Workshop · free», «Workshop» directo). En un funnel de setting el `?o=` es el código del setter (`codigo_setter`) y se muestra su nombre.
+  - En vivo: con Stats a la vista el almacén pregunta `/version` cada 5 s (antes 15) y los leads se vuelven a pedir cada 30 s. Cada agenda sube la versión (`reservar`), así que entra sola.
+  - Aviso: una reserva nueva (creada hace menos de 30 min) muestra un aviso abajo en todo Agendamiento, con «Ver». La campana de Stats prende la notificación del navegador: preferencia de cada navegador (`thalamus-avisos`), para todo el equipo; con ella prendida se sigue preguntando cada 30 s con la pestaña escondida. El closer solo se entera de las suyas.
+  - El gráfico usaba la clase `lg`, la misma que la pantalla del login (`login.css`, sin prefijo, `min-height:100dvh` y fondo propio): pasa a `linea-g`. La grilla llega al múltiplo de su paso que cubre el máximo (el pico ya no queda por encima de la última línea).
+- **Qué se pierde:** la ventana móvil de 24 h por día (ahora son días de calendario). Las notificaciones del navegador no llegan con Work cerrado (no hay service worker ni push).
+- **Consecuencias:** sin migración ni cambios en el backend. Una consulta liviana más cada 5 s por pestaña abierta en Stats.
