@@ -43,6 +43,29 @@ export const conversionDeSenas = (senas) => {
     return resueltas > 0 ? (senas.completo + senas.parcial) / resueltas : null;
 };
 
+/**
+ * Los setters con su parte de las agendas de Setting en la ventana (ADR-W551). Los que no sacaron
+ * ninguna quedan con parte 0: se les puede poner un objetivo igual. Vacío si no hay datos por setter.
+ */
+const settersDe = (v, datos) => {
+    const lista = (datos.setters || []).map(x => ({ id: x.id, nombre: x.nombre, n: x.agendas?.[v.clave] || 0 }));
+    const total = lista.reduce((a, x) => a + x.n, 0);
+    return total > 0 ? lista.map(x => ({ ...x, parte: x.n / total })) : [];
+};
+
+/**
+ * Las agendas de Setting partidas por setter: sin objetivo, cada uno su parte de `total`; con objetivo
+ * (`set_<id>` en las palancas o los ajustes), ese número. Si alguno tiene objetivo, Setting es la suma.
+ */
+export const repartoSetters = (setters, total, pal) => {
+    const lista = setters.map(x => {
+        const clave = `set_${x.id}`;
+        const tocado = tocada(pal[clave]);
+        return { ...x, clave, tocado, base: x.parte * total, valor: tocado ? Math.max(0, Number(pal[clave])) : x.parte * total };
+    });
+    return { lista, alguno: lista.some(x => x.tocado), total: lista.reduce((a, x) => a + x.valor, 0) };
+};
+
 /** El perfil de una ventana: ritmo por día hábil y tasas. null si no tiene días hábiles. */
 export const perfilDe = (v, datos) => {
     if (!v || v.habiles < 1) return null;
@@ -81,6 +104,7 @@ export const perfilDe = (v, datos) => {
         sinFuentes: altaS === 0,
         asistPorAlta: altaS > 0 ? div(p.asistieron, altaS) : div(p.asistieron, s.agendas),
         comisiones: datos.comisiones,
+        setters: settersDe(v, datos),
     };
 };
 
@@ -137,27 +161,33 @@ const restoBase = (datos, modo, perfil, dias, cuotas) => {
         agendas, asist, pres: Math.max(ventas, asist * perfil.presRate), ventas, senasN,
         leads: (perfil.ritmo.leads_set + perfil.ritmo.leads_ws) * hr,
         gasto: (perfil.ritmo.gasto_set + perfil.ritmo.gasto_ws) * hr,
-        nuevas, senas, cuotas: cuotas.resto, otros: perfil.ritmo.otros * hr,
+        nuevas, senas, cuotas: cuotas.resto, otros: perfil.ritmo.otros * hr, hr,
         error: { agendas: eAg, ventas: eVentas, nuevas: eNuevas, senas: eSenas, cuotas: cuotas.error, otros: 0.4 },
     };
 };
 
 /**
  * Las agendas por día hábil de cada fuente con los «¿Y si…?» de la Proyección: Setting = mensajes ×
- * % que agenda; Workshop = leads × % que agenda (los leads se marcan por semana). Sin tocar nada dan
- * las de la base. `hay`: la ventana tiene agendas por fuente (Marketing cargado).
+ * % que agenda; Workshop = leads × % que agenda (los leads se marcan por semana). Con un objetivo de
+ * agendas (por setter, de Setting por día o de Workshop por semana, ADR-W551) las agendas son esas y
+ * los mensajes o leads, los que hacen falta con esa conversión. `hay`: hay agendas por fuente.
  */
 export const fuentesProy = (perfil, ajustes = {}) => {
     const rt = perfil.ritmo;
-    const mensajesSet = ap(ajustes.mensajes_set, rt.leads_set);
     const convSet = tasa(ajustes.conv_set, perfil.convSet || 0);
-    const leadsWs = tocada(ajustes.leads_ws) ? Math.max(0, Number(ajustes.leads_ws)) / 5 : rt.leads_ws;
     const convWs = tasa(ajustes.conv_ws, perfil.convWs || 0);
-    const agSet = rt.leads_set > 0 ? mensajesSet * convSet : rt.ag_set;
-    const agWs = rt.leads_ws > 0 ? leadsWs * convWs : rt.ag_ws;
+    const mensajes = ap(ajustes.mensajes_set, rt.leads_set);
+    const leads = tocada(ajustes.leads_ws) ? Math.max(0, Number(ajustes.leads_ws)) / 5 : rt.leads_ws;
+    const flujoSet = rt.leads_set > 0 ? mensajes * convSet : rt.ag_set;
+    const setters = repartoSetters(perfil.setters || [], ap(ajustes.ag_set, flujoSet), ajustes);
+    const objSet = setters.alguno || tocada(ajustes.ag_set);
+    const agSet = setters.alguno ? setters.total : ap(ajustes.ag_set, flujoSet);
+    const objWs = tocada(ajustes.ag_ws);
+    const agWs = objWs ? Math.max(0, Number(ajustes.ag_ws)) / 5 : (rt.leads_ws > 0 ? leads * convWs : rt.ag_ws);
     const altaBase = rt.ag_set + rt.ag_ws + rt.ag_otras;
     return {
-        mensajesSet, convSet, agSet, leadsWs, convWs, agWs, agOtras: rt.ag_otras,
+        mensajesSet: objSet && convSet > 0 ? agSet / convSet : mensajes, convSet, agSet, setters,
+        leadsWs: objWs && convWs > 0 ? agWs / convWs : leads, convWs, agWs, agOtras: rt.ag_otras,
         alta: agSet + agWs + rt.ag_otras, altaBase, hay: altaBase > 0,
     };
 };
@@ -174,11 +204,15 @@ const conAjustes = (resto, perfil, ajustes) => {
     const rc = razon(tasa(ajustes.close_rate, perfil.closeRate), perfil.closeRate);
     const rt = razon(ap(ajustes.ticket, perfil.ticket), perfil.ticket);
     const asist = resto.asist * ra * rs;
+    // Con un objetivo de ventas por semana (ADR-W551) las ventas son esas; el close rate pasa a ser el que da.
+    const ventas = tocada(ajustes.ventas_sem) ? (Math.max(0, Number(ajustes.ventas_sem)) / 5) * resto.hr : resto.ventas * ra * rs * rc;
+    const porVenta = resto.ventas > 0 ? resto.nuevas / resto.ventas : perfil.cashPorVenta;
     return {
-        ...resto, fuentes, agendas: resto.agendas * ra, asist, pres: resto.pres * ra * rs,
-        ventas: resto.ventas * ra * rs * rc, senasN: resto.senasN * ra * rs,
-        nuevas: resto.nuevas * ra * rs * rc * rt, senas: resto.senas * ra * rs,
-        cuotas: ap(ajustes.cuotas, resto.cuotas),
+        ...resto, fuentes, agendas: resto.agendas * ra, asist, pres: Math.max(ventas, resto.pres * ra * rs),
+        ventas, senasN: resto.senasN * ra * rs,
+        nuevas: ventas * porVenta * rt, senas: resto.senas * ra * rs,
+        // Objetivo de cuotas por semana (ADR-W551): lo que falta del mes a ese ritmo.
+        cuotas: tocada(ajustes.cuotas_sem) ? (Math.max(0, Number(ajustes.cuotas_sem)) / 5) * resto.hr : ap(ajustes.cuotas, resto.cuotas),
     };
 };
 
@@ -232,7 +266,9 @@ export const diaSim = (P, pal = {}, hab = HAB_MES) => {
     const cplSet = ap(pal.cpl_set, P.cplSet);
     const leadsSet = cplSet > 0 ? gastoSet / cplSet : r.leads_set * razon(gastoSet, r.gasto_set);
     const agSetFlujo = r.leads_set > 0 ? leadsSet * tasa(pal.conv_set, P.convSet) : r.ag_set * razon(gastoSet, r.gasto_set);
-    const agSet = tocada(pal.ag_set) ? Math.max(0, Number(pal.ag_set)) : agSetFlujo;
+    // Con objetivos por setter (ADR-W551), Setting es la suma de los setters.
+    const setters = repartoSetters(P.setters || [], ap(pal.ag_set, agSetFlujo), pal);
+    const agSet = setters.alguno ? setters.total : ap(pal.ag_set, agSetFlujo);
 
     const cplWs = ap(pal.cpl_ws, P.cplWs);
     const leadsWs = cplWs > 0 ? gastoWs / cplWs : r.leads_ws * razon(gastoWs, r.gasto_ws);
@@ -250,7 +286,8 @@ export const diaSim = (P, pal = {}, hab = HAB_MES) => {
     const senasN = asist * senaRate;
     const convSenas = tasa(pal.conv_senas, P.convSenas);
     // Las señas que se convierten de más (o de menos) que lo habitual para esa asistencia suman ventas.
-    const ventas = Math.max(0, pres * cierre + senasN * convSenas - asist * P.senaRate * P.convSenas);
+    const ventas = tocada(pal.ventas_sem) ? Math.max(0, Number(pal.ventas_sem)) / 5
+        : Math.max(0, pres * cierre + senasN * convSenas - asist * P.senaRate * P.convSenas);
     const ticket = ap(pal.ticket, P.ticket);
     const nuevas = ventas * P.cashPorVenta * razon(ticket, P.ticket);
     // El cash de señas sigue a cuántas señas se dejan, contra las de la base (personas por día hábil).
@@ -258,7 +295,7 @@ export const diaSim = (P, pal = {}, hab = HAB_MES) => {
     const senas = senasNBase > 0 && r.cash_senas > 0 ? r.cash_senas * (senasN / senasNBase) : senasN * P.montoSena;
     return {
         inversion, split, gastoSet, gastoWs, gasto: gastoSet + gastoWs, leadsSet, leadsWs, leads: leadsSet + leadsWs,
-        agSet, agWs, agOtras, alta: llamadas, agendas: llamadas, llamadas, asist, pres, ventas, senasN, nuevas, senas,
+        agSet, setters, agWs, agOtras, alta: llamadas, agendas: llamadas, llamadas, asist, pres, ventas, senasN, nuevas, senas,
         otros: r.otros, tasas: { showUp, cierre, senaRate, convSenas, ticket, cplSet, cplWs },
     };
 };
@@ -308,22 +345,14 @@ export const simular = (datos, P, meses, palancas) => {
         const suma = Object.fromEntries(SUMABLES.map(k => [k, (ya[k] || 0) + dia[k] * (m.actual ? m.restantes : m.habiles)]));
         const cuotaBase = m.actual ? cuotas.resto : cuotas.total;
         // La palanca de cuotas es el monto de un mes entero: al mes en curso le toca su parte.
-        const cuota = tocada(pal.cuotas) ? Number(pal.cuotas) * razon(cuotaBase, cuotas.total) : cuotaBase;
+        const cuota = tocada(pal.cuotas_sem) ? (Math.max(0, Number(pal.cuotas_sem)) / 5) * (m.actual ? m.restantes : m.habiles)
+            : tocada(pal.cuotas) ? Number(pal.cuotas) * razon(cuotaBase, cuotas.total) : cuotaBase;
         // `dia`, `diasSim` y `cuotaSim`: la parte simulada del mes, para los objetivos por día y semana.
         return { ...cerrarMes({ ...suma, cuotas: (ya.cuotas || 0) + cuota }, P),
             dia, diasSim: m.actual ? m.restantes : m.habiles, cuotaSim: cuota };
     };
     return { meses: meses.map(m => ({ ...m, base: mes(m, {}), esc: mes(m, palancas) })),
         dia: { base: dBase, esc: dEsc }, cuotas };
-};
-
-/** Qué hace falta para llegar a `meta` de cash en un mes del escenario, con sus tasas. */
-export const paraLlegar = (m, meta) => {
-    if (!tocada(meta) || !(m.nuevas > 0)) return null;
-    const fijo = m.cuotas + m.otros;
-    const k = Math.max(0, (Number(meta) - fijo) / (m.nuevas + m.senas));
-    return { k, ventas: m.ventas * k, asist: m.asist * k, agendas: m.agendas * k, leads: m.leads * k,
-        gasto: m.gasto * k, falta: Number(meta) - m.cash };
 };
 
 export const variacion = (base, esc) => ({

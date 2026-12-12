@@ -58,10 +58,12 @@ const Simulacion = ({ p }) => {
                     <span>{mes.etiqueta}</span><b>{dinero(mes.esc.cash)}</b><Tend pct={cambio(mes.esc.cash, mes.base.cash)} />
                 </p>
                 <SimulacionCadena p={p} mes={mes} />
-                <Resultado mes={mes} meta={p.meta} setMeta={p.setMeta} />
+                <Resultado mes={mes} />
             </div>
-            <Objetivos o={objetivosSim(mes, p.meta)} sub={`${mes.etiqueta} · ${dinero(Number(p.meta) || mes.esc.cash)}`}
-                tip={`Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) para que ${mes.etiqueta} cierre como este escenario.${mes.actual ? ' En el mes en curso, en lo que queda.' : ''} Con una meta de cash, para llegar a esa meta con las mismas tasas.`} />
+            <Objetivos o={objetivosSim(mes, p.meta)} meta={p.meta} setMeta={p.setMeta} valores={p.palancas} onCambiar={p.mover}
+                cab={{ label: `Cash de ${mes.etiqueta}`, valor: mes.esc.cash, base: mes.base.cash }}
+                sub={mes.actual ? `${mes.etiqueta} · lo que queda` : mes.etiqueta}
+                tip={`Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) para que ${mes.etiqueta} cierre así. Escribí objetivos redondos en los campos (agendas de cada setter, de Workshop, ventas, ticket, cuotas): mueven todo el escenario y el cash. Las agendas de cada setter salen de cuántas sacó en la base elegida.`} />
         </div>
     );
 };

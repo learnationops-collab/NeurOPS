@@ -44,7 +44,11 @@
 .dc-shell .pl-obj-cab{display:flex;align-items:center;gap:var(--s2) var(--s3);flex-wrap:wrap}
 .dc-shell .pl-obj-cab .t-h3{margin:0}
 .dc-shell .pl-obj-sub{font-size:13px;font-weight:600;color:var(--text-muted)}
-.dc-shell .pl-obj-meta{display:inline-flex;align-items:center;gap:var(--s2);margin-left:auto}
+.dc-shell .pl-obj-meta{display:flex;align-items:center;gap:var(--s2) var(--s4);flex-wrap:wrap;
+  padding:var(--s3) var(--s4);border-radius:var(--radius-control);background:var(--bg-element);border:1px solid var(--border-subtle)}
+.dc-shell .pl-obj-meta .pl-campo-l{margin:0}
+.dc-shell .pl-obj-meta b{font-weight:800;color:var(--text-on-surface)}
+.dc-shell .pl-obj-soltar{margin-left:auto}
 .dc-shell .pl-obj-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:var(--s3)}
 .dc-shell .pl-obj-eq{display:grid;align-content:start;gap:var(--s2);min-width:0;padding:var(--s3) var(--s4) var(--s4);
   border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);
@@ -59,9 +63,23 @@
 .dc-shell .pl-obj-tabla td.pl-obj-fuerte{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text-on-surface)}
 .dc-shell .pl-obj-tabla td.pl-obj-fijo{color:var(--text-on-surface);text-align:center}
 
-/* ── La meta de la Simulación lleva a los objetivos ── */
-.dc-shell .pl-meta-l{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin:0}
-.dc-shell .pl-meta-l a{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-weight:600;color:var(--text-on-surface)}
+/* Un objetivo que se escribe: el número con su línea punteada; escrito, con el color del equipo. */
+.dc-shell .pl-obj-campo{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:2px;cursor:text;
+  border-bottom:1px dashed var(--border-control);transition:border-color .15s,color .15s}
+.dc-shell .pl-obj-campo:hover{border-bottom-color:var(--text-muted)}
+.dc-shell .pl-obj-campo:focus-within{border-bottom:1px solid var(--focus-blue)}
+.dc-shell .pl-obj-campo > span{font-size:12px;font-weight:600;color:var(--text-muted)}
+.dc-shell .pl-obj-campo input{width:5.2ch;padding:0;border:0;outline:0;background:none;text-align:right;
+  font:inherit;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text-on-surface);
+  appearance:textfield;-moz-appearance:textfield}
+.dc-shell .pl-obj-campo--ancho input,.dc-shell .pl-obj-fijo .pl-obj-campo input{width:7ch}
+.dc-shell .pl-obj-campo input:focus-visible{box-shadow:none}
+.dc-shell .pl-obj-campo input::-webkit-outer-spin-button,
+.dc-shell .pl-obj-campo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .pl-obj-campo[data-movida="1"]{border-bottom:2px solid var(--c)}
+.dc-shell .pl-obj-campo[data-movida="1"] input{color:var(--c)}
+.dc-shell .pl-obj-tabla tr.pl-obj-total > *{color:var(--text-on-surface);font-weight:700}
+.dc-shell .pl-obj-tabla tr.pl-obj-total td:nth-child(2){font-size:18px;font-weight:800}
 
 @media (max-width:1180px){
   .dc-shell .pl-obj-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

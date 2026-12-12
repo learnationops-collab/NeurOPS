@@ -9,7 +9,9 @@ cierre del mes y simula los meses que vienen en el navegador; acá se entrega, d
     se presentaron, a cuántas se les presentó la oferta, ventas y señas; más el ticket del tablero;
   · `pronostico`: el resto del mes de cada cifra con el modelo que menos se equivocó (`proyeccion_tendencia`);
   · `senas`: en qué terminaron las señas de esos meses (`senas_de`) y cuánto hay en espera;
-  · `por_cobrar`: la deuda a hoy (`por_cobrar_de`); `en_calendario`: las llamadas ya agendadas del mes.
+  · `por_cobrar`: la deuda a hoy (`por_cobrar_de`); `en_calendario`: las llamadas ya agendadas del mes;
+  · `setters`: cuántas agendas sacó cada setter en cada ventana (ADR-W551), para partir los objetivos de
+    Setting por persona.
 
 Todo el dinero va en neto. Es el alcance de equipo que ve la dirección en Analizar.
 """
@@ -79,6 +81,21 @@ def _en_calendario(hoy, ultimo):
     return {'agendas': len(filas), 'personas': len({personas_closing.clave_de(f) for f in filas})}
 
 
+def _setters(agendas, ventanas):
+    """Por setter del equipo, las agendas que sacó (fecha de alta) en cada ventana. Solo la proporción entre
+    ellos se usa: una agenda sacada hace poco para después de ayer no está en las filas, igual para todos."""
+    from app.services.comercial_vocabulario import ROL_SETTERS
+
+    filas = [f for f in agendas if f.get('setter_id') and f.get('creada')]
+    res = []
+    for m in ComercialService.miembros_comparativas(ROL_SETTERS):
+        suyas = [f['creada'][:10] for f in filas if f['setter_id'] == m['id']]
+        cuenta = {clave: sum(1 for d in suyas if v['desde'] <= d <= v['hasta'])
+                  for clave, v in ventanas.items() if v}
+        res.append({'id': m['id'], 'nombre': m['nombre'], 'agendas': cuenta})
+    return res
+
+
 def _opcional(nombre, leer):
     """Un bloque que puede faltar sin tirar la pantalla: None si falla."""
     try:
@@ -121,6 +138,7 @@ def base(hoy=None):
         'senas': _opcional('senas', lambda: _senas(ventas)),
         'por_cobrar': _opcional('por_cobrar', por_cobrar_de),
         'en_calendario': _opcional('en_calendario', lambda: _en_calendario(hoy, ultimo)),
+        'setters': _opcional('setters', lambda: _setters(agendas, ventanas)),
         'comisiones': {'closers': CLOSER_RATE, 'setters': SETTER_RATE},
         'closers': len(ComercialService.miembros('closers')),
     }

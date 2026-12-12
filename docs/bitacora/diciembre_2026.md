@@ -1185,3 +1185,9 @@
 - El «¿Y si…?» de Proyección arranca por las fuentes: de dónde vienen las agendas, mensajes y leads con su conversión a agenda; después show up, close rate, ticket y cuotas.
 - Cada número muestra su promedio y de qué período, con −/+ para probar un poco más o un poco menos. ROAS a la vista.
 - Botón Guardar en cada pestaña: lo marcado queda para toda la dirección.
+
+### 11/12/2026 · Objetivos por setter que se escriben (ADR-W551)
+- Objetivos pasa al final de Proyección y Simulación, con el cash que dan arriba.
+- Setting va por setter, según cuántas agendas sacó cada uno; Workshop por semana.
+- Se escriben objetivos redondos (agendas de cada setter, de Workshop, ventas por semana, ticket, cuotas por semana) y mueven todo hasta el cash final.
+- La meta de cash vive en Objetivos, con «Ajustar a la meta».

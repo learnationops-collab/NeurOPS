@@ -11,12 +11,35 @@ const texto = (v) => (v && typeof v === 'object'
     ? JSON.stringify(Object.keys(v).sort().map(k => [k, String(v[k])]))
     : String(v ?? ''));
 
-/** Pone o saca un valor. `excluye`: la palanca que se suelta al tocar otra (agendas ↔ % que agenda). */
-const poner = (set, excluye = {}) => (clave, valor) => set(p => {
+/**
+ * Pone o saca un valor. `soltar(clave, claves)`: las que se sueltan al poner esa, porque dicen lo mismo
+ * de otra forma (agendas ↔ % que agenda, objetivo de ventas ↔ cierre). Sacar un valor no suelta nada.
+ */
+const poner = (set, soltar = () => []) => (clave, valor) => set(p => {
     const vacio = valor === null || valor === undefined || valor === '';
-    const siguiente = Object.fromEntries(Object.entries(p).filter(([k]) => k !== clave && k !== excluye[clave]));
+    const fuera = new Set([clave, ...(vacio ? [] : soltar(clave, Object.keys(p)))]);
+    const siguiente = Object.fromEntries(Object.entries(p).filter(([k]) => !fuera.has(k)));
     return vacio ? siguiente : { ...siguiente, [clave]: valor };
 });
+
+const deSetters = (claves) => claves.filter(k => k.startsWith('set_'));
+const PARES = { ventas_sem: 'cierre', cierre: 'ventas_sem', cuotas_sem: 'cuotas', cuotas: 'cuotas_sem' };
+
+/** Simulación: los objetivos por setter reemplazan a las agendas de Setting y su %, y al revés. */
+const soltarSim = (clave, claves) => {
+    if (clave.startsWith('set_')) return ['ag_set', 'conv_set'];
+    if (clave === 'ag_set' || clave === 'conv_set') return [EXCLUYE[clave], ...deSetters(claves)];
+    return [EXCLUYE[clave], PARES[clave]].filter(Boolean);
+};
+
+/** Proyección: el objetivo de agendas reemplaza a los mensajes (o leads) que entran, y al revés. */
+const soltarProy = (clave, claves) => {
+    if (clave.startsWith('set_')) return ['ag_set', 'mensajes_set'];
+    if (clave === 'ag_set') return ['mensajes_set', ...deSetters(claves)];
+    if (clave === 'mensajes_set') return ['ag_set', ...deSetters(claves)];
+    const par = { ag_ws: 'leads_ws', leads_ws: 'ag_ws', ventas_sem: 'close_rate', close_rate: 'ventas_sem' }[clave];
+    return [par, PARES[clave]].filter(Boolean);
+};
 
 /**
  * Estado y cuentas del Planificador. Los ajustes y las palancas viven SOLO acá, en memoria: no se
@@ -80,8 +103,8 @@ export default function usePlanificador(permitido) {
 
     return {
         datos, falla, cargar, dias, proy, modo, setModo, ajustes,
-        ajustar: useMemo(() => poner(setAjustes), []), limpiarAjustes: useCallback(() => setAjustes({}), []),
-        sim, meses, linea, setLinea, palancas, mover: useMemo(() => poner(setPalancas, EXCLUYE), []),
+        ajustar: useMemo(() => poner(setAjustes, soltarProy), []), limpiarAjustes: useCallback(() => setAjustes({}), []),
+        sim, meses, linea, setLinea, palancas, mover: useMemo(() => poner(setPalancas, soltarSim), []),
         restablecer: useCallback(() => setPalancas({}), []), foco, setFoco, meta, setMeta, metaProy, setMetaProy,
         guardado, guardar, guardando, sinGuardar,
     };

@@ -1,89 +1,132 @@
-import { Target } from 'lucide-react';
+import { Crosshair, RotateCcw, Target } from 'lucide-react';
+import Cifra from '../Cifra';
 import Tip from '../Tip';
-import { SEMANA } from './objetivosModelo';
-import { FUENTES, decimal, dinero, entero } from './piezas';
+import { tocada } from './modelo';
+import { SEMANA, ajusteAMeta, esObjetivo } from './objetivosModelo';
+import { FUENTES, Tend, cambio, decimal, dinero, entero } from './piezas';
 
 /** Una cantidad de objetivo: entera desde 10, con un decimal por debajo (2.4 ventas por día). */
 const cuenta = (v) => (v >= 10 ? entero(v) : decimal(v));
+/** El número que muestra un campo sin tocar: redondeado para leerlo, no para guardarlo. */
+const mostrar = (v, plata) => (!(v > 0) ? 0 : plata || v >= 100 ? Math.round(v) : Math.round(v * 10) / 10);
 
-/**
- * Los equipos y sus filas. `foco`: la columna que manda para ese número (Setting se mide por día,
- * Workshop por semana). `fijo`: un valor que no se suma por semana (el ticket).
- */
-const EQUIPOS = [
-    { clave: 'setting', ...FUENTES.setting, fuente: true, filas: [
-        { clave: 'mensajesSet', label: 'Mensajes entrantes', f: cuenta },
-        { clave: 'agSet', label: 'Agendas', f: cuenta, foco: 'dia' },
-        { clave: 'gastoSet', label: 'Inversión', f: dinero },
-    ] },
-    { clave: 'workshop', ...FUENTES.workshop, fuente: true, filas: [
-        { clave: 'leadsWs', label: 'Leads', f: cuenta },
-        { clave: 'agWs', label: 'Agendas', f: cuenta, foco: 'semana' },
-        { clave: 'gastoWs', label: 'Inversión', f: dinero },
-    ] },
-    { clave: 'closing', label: 'Closing', color: 'var(--brand-primary)', filas: [
-        { clave: 'llamadas', label: 'Llamadas', f: cuenta },
-        { clave: 'asist', label: 'Se presentan', f: cuenta },
-        { clave: 'ventas', label: 'Ventas', f: cuenta, foco: 'ambos' },
-        { clave: 'ticket', label: 'Ticket promedio', f: dinero, fijo: true },
-        { clave: 'nuevas', label: 'New cash', f: dinero },
-    ] },
-    { clave: 'cobranza', label: 'Cobranza', color: 'var(--cat-6)', filas: [
-        { clave: 'cuotas', label: 'Cuotas cobradas', f: dinero, foco: 'semana' },
-        { clave: 'senasN', label: 'Señas', f: cuenta },
-    ] },
-];
+/** Un objetivo que se escribe: muestra el del escenario y, al escribir, lo fija. Vacío vuelve a soltarlo. */
+const Campo = ({ campo, base, valores, onCambiar, label, plata }) => {
+    const puesto = tocada(valores[campo]);
+    return (
+        <label className="pl-obj-campo" data-movida={puesto ? '1' : '0'}>
+            {plata && <span aria-hidden="true">$</span>}
+            <input type="number" inputMode="decimal" autoComplete="off" min={0} step="any" name={`obj-${campo}`}
+                aria-label={label} value={puesto ? valores[campo] : mostrar(base, plata)}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => onCambiar(campo, e.target.value === '' ? null : Number(e.target.value))} />
+        </label>
+    );
+};
 
-const Celda = ({ v, f, fuerte }) => (
-    <td className={fuerte ? 'pl-obj-fuerte' : undefined}>{v > 0 ? f(v) : '—'}</td>
+/** Una fila: rótulo, día y semana. `escribe`: qué columna se escribe ('dia', 'semana' o 'una' para el ticket). */
+const Fila = ({ label, v, f = cuenta, escribe, campo, ctx, total, plata }) => {
+    const campoDe = (base) => <Campo campo={campo} base={base} label={`${label}, objetivo`} plata={plata} {...ctx} />;
+    if (escribe === 'una') {
+        return <tr><th scope="row">{label}</th><td colSpan={2} className="pl-obj-fijo">{campoDe(v)}</td></tr>;
+    }
+    return (
+        <tr className={total ? 'pl-obj-total' : undefined}>
+            <th scope="row">{label}</th>
+            <td>{escribe === 'dia' ? campoDe(v) : (v > 0 ? f(v) : '—')}</td>
+            <td>{escribe === 'semana' ? campoDe(v * SEMANA) : (v > 0 ? f(v * SEMANA) : '—')}</td>
+        </tr>
+    );
+};
+
+const Equipo = ({ clave, label, color, children }) => (
+    <article className="pl-obj-eq" style={{ '--c': color }} data-equipo={clave}>
+        <h3 className="pl-carril-t"><i aria-hidden="true" />{label}</h3>
+        <table className="pl-obj-tabla num">
+            <thead><tr><th scope="col"><span className="sr-solo">Qué</span></th><th scope="col">Día</th><th scope="col">Semana</th></tr></thead>
+            <tbody>{children}</tbody>
+        </table>
+    </article>
 );
 
 /**
- * Objetivos por día hábil y por semana de cada equipo. `o`: de `objetivosSim` u `objetivosProy`.
- * `sub`: para qué son (el mes y el cash). Con `setMeta` muestra su propio campo de meta.
+ * Objetivos por equipo (ADR-W550, ADR-W551), el último paso: por día hábil y por semana. Los campos
+ * que se escriben (agendas de cada setter por día, Workshop por semana, ventas por semana, ticket y
+ * cuotas por semana) mueven el escenario y el cash de arriba. `valores`: lo escrito; `onCambiar(campo, v)`.
+ * `cab`: el cash que dan ({ label, valor, base }). Con meta, «Ajustar a la meta» los pone redondos.
  */
-const Objetivos = ({ o, sub, tip, meta, setMeta, placeholder }) => (
-    <section id="pl-objetivos" className="panel caja pl-obj" aria-label="Objetivos por equipo">
-        <div className="pl-obj-cab">
-            <span className="pl-paso-ico" aria-hidden="true"><Target size={16} strokeWidth={2.1} /></span>
-            <h2 className="t-h3">Objetivos</h2>
-            <Tip titulo="Objetivos" texto={tip} />
-            <span className="pl-obj-sub num">{sub}</span>
-            {setMeta && (
-                <label className="pl-obj-meta">
-                    <span className="pl-campo-l">Meta</span>
-                    <span className="pl-pal-campo pl-pal-campo--ancho">
-                        <span aria-hidden="true">$</span>
-                        <input type="number" inputMode="decimal" autoComplete="off" name="meta-objetivos" min={0} step={1000}
-                            value={meta} placeholder={placeholder} aria-label="Meta de cash del mes" onChange={(e) => setMeta(e.target.value)} />
+const Objetivos = ({ o, sub, tip, cab, meta, setMeta, valores, onCambiar }) => {
+    const ctx = { valores, onCambiar };
+    const puestos = Object.keys(valores).filter(k => esObjetivo(k) && tocada(valores[k]));
+    const falta = tocada(meta) ? Number(meta) - o.cash : null;
+    const ajustar = () => Object.entries(ajusteAMeta(o)).forEach(([k, v]) => onCambiar(k, v));
+    return (
+        <section id="pl-objetivos" className="panel caja pl-obj" aria-label="Objetivos por equipo">
+            <div className="pl-obj-cab">
+                <span className="pl-paso-ico" aria-hidden="true"><Target size={16} strokeWidth={2.1} /></span>
+                <h2 className="t-h3">Objetivos</h2>
+                <Tip titulo="Objetivos" texto={tip} />
+                <span className="pl-obj-sub num">{sub}</span>
+                <span className="pl-ysi-cierre num">
+                    <span className="mut">{cab.label}</span><Cifra tag="b" valor={dinero(cab.valor)} desdeAnterior />
+                    <Tend pct={cambio(cab.valor, cab.base)} titulo={`Sin cambios: ${dinero(cab.base)}`} />
+                </span>
+            </div>
+            <div className="pl-obj-meta">
+                <label className="pl-campo-l" htmlFor="pl-obj-meta-in">Meta de cash</label>
+                <span className="pl-pal-campo pl-pal-campo--ancho">
+                    <span aria-hidden="true">$</span>
+                    <input id="pl-obj-meta-in" type="number" inputMode="decimal" autoComplete="off" name="meta-objetivos" min={0} step={1000}
+                        value={meta} placeholder={String(Math.round(o.cash / 1000) * 1000)} onChange={(e) => setMeta(e.target.value)} />
+                </span>
+                {falta !== null && (
+                    <span className="t-sm num" aria-live="polite">
+                        {Math.abs(falta) < 1 ? 'Llegás justo' : falta > 0 ? <>Faltan <b>{dinero(falta)}</b></> : <>Sobran <b>{dinero(-falta)}</b></>}
                     </span>
-                </label>
-            )}
-        </div>
-        <div className="pl-obj-grid">
-            {EQUIPOS.filter(eq => !eq.fuente || o.fuentes).map(eq => (
-                <article key={eq.clave} className="pl-obj-eq" style={{ '--c': eq.color }}>
-                    <h3 className="pl-carril-t"><i aria-hidden="true" />{eq.label}</h3>
-                    <table className="pl-obj-tabla num">
-                        <thead><tr><th scope="col"><span className="sr-solo">Qué</span></th><th scope="col">Día</th><th scope="col">Semana</th></tr></thead>
-                        <tbody>
-                            {eq.filas.map(x => (
-                                <tr key={x.clave}>
-                                    <th scope="row">{x.label}</th>
-                                    {x.fijo
-                                        ? <td colSpan={2} className="pl-obj-fijo">{o[x.clave] > 0 ? x.f(o[x.clave]) : '—'}</td>
-                                        : <>
-                                            <Celda v={o[x.clave]} f={x.f} fuerte={x.foco === 'dia' || x.foco === 'ambos'} />
-                                            <Celda v={o[x.clave] * SEMANA} f={x.f} fuerte={x.foco === 'semana' || x.foco === 'ambos'} />
-                                        </>}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </article>
-            ))}
-        </div>
-    </section>
-);
+                )}
+                {falta !== null && Math.abs(falta) >= 1 && o.k !== null && (
+                    <button type="button" className="btn btn--cta btn--sm" onClick={ajustar}>
+                        <Crosshair size={13} aria-hidden="true" />Ajustar a la meta
+                    </button>
+                )}
+                {puestos.length > 0 && (
+                    <button type="button" className="btn btn--linea btn--sm pl-obj-soltar" onClick={() => puestos.forEach(k => onCambiar(k, null))}>
+                        <RotateCcw size={13} aria-hidden="true" />Soltar objetivos<span className="cuenta num">{puestos.length}</span>
+                    </button>
+                )}
+            </div>
+            <div className="pl-obj-grid">
+                {o.fuentes && (
+                    <Equipo clave="setting" {...FUENTES.setting}>
+                        {o.setters.length
+                            ? o.setters.map(x => <Fila key={x.clave} label={x.nombre} v={x.valor} escribe="dia" campo={x.clave} ctx={ctx} />)
+                            : <Fila label="Agendas" v={o.agSet} escribe="dia" campo="ag_set" ctx={ctx} />}
+                        {o.setters.length > 0 && <Fila label="Total agendas" v={o.agSet} total />}
+                        <Fila label="Mensajes entrantes" v={o.mensajesSet} />
+                        <Fila label="Inversión" v={o.gastoSet} f={dinero} />
+                    </Equipo>
+                )}
+                {o.fuentes && (
+                    <Equipo clave="workshop" {...FUENTES.workshop}>
+                        <Fila label="Agendas" v={o.agWs} escribe="semana" campo="ag_ws" ctx={ctx} />
+                        <Fila label="Leads" v={o.leadsWs} />
+                        <Fila label="Inversión" v={o.gastoWs} f={dinero} />
+                    </Equipo>
+                )}
+                <Equipo clave="closing" label="Closing" color="var(--brand-primary)">
+                    <Fila label="Llamadas" v={o.llamadas} />
+                    <Fila label="Se presentan" v={o.asist} />
+                    <Fila label="Ventas" v={o.ventas} escribe="semana" campo="ventas_sem" ctx={ctx} />
+                    <Fila label="Ticket promedio" v={o.ticket} escribe="una" campo="ticket" ctx={ctx} plata />
+                    <Fila label="New cash" v={o.nuevas} f={dinero} />
+                </Equipo>
+                <Equipo clave="cobranza" label="Cobranza" color="var(--cat-6)">
+                    <Fila label="Cuotas cobradas" v={o.cuotas} f={dinero} escribe="semana" campo="cuotas_sem" ctx={ctx} plata />
+                    <Fila label="Señas" v={o.senasN} />
+                </Equipo>
+            </div>
+        </section>
+    );
+};
 
 export default Objetivos;

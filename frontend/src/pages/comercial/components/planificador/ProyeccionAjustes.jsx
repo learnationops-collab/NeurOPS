@@ -2,10 +2,18 @@ import { RotateCcw } from 'lucide-react';
 import { useMontado } from '../Shared';
 import Tip from '../Tip';
 import Guardar from './Guardar';
-import { fuentesProy } from './modelo';
+import { fuentesProy, tocada } from './modelo';
 import Cifra from '../Cifra';
 import { AJUSTES, REFE, cuantasTocadas } from './palancas';
 import { Celda, FUENTES, Tend, cambio, decimal, dinero } from './piezas';
+
+/** Lo que valen sin tocarlas cuando un objetivo de agendas las fija: los mensajes o leads que hacen falta. */
+const FLUYE = {
+    mensajes_set: (f) => f.mensajesSet,
+    leads_ws: (f) => f.leadsWs * 5,
+    // Con un objetivo de ventas por semana, el close rate es el que da.
+    close_rate: (f, r, aj) => (tocada(aj.ventas_sem) && r.asist > 0 ? (r.ventas / r.asist) * 100 : undefined),
+};
 
 const VENTANA = { mes: 'este mes', 30: 'los últimos 30 días', 90: 'los últimos 90 días', tendencia: 'los últimos 30 días' };
 
@@ -50,7 +58,7 @@ const ProyeccionAjustes = ({ p }) => {
         const def = AJUSTES[clave];
         return (
             <Celda key={clave} id={`ysi-${clave}`} def={def} color={color} refe={REFE[p.modo]} base={def.base(proy)}
-                valor={p.ajustes[clave]} onCambiar={(v) => p.ajustar(clave, v)} />
+                valor={p.ajustes[clave]} fluye={FLUYE[clave]?.(f, proy.restoEsc, p.ajustes)} onCambiar={(v) => p.ajustar(clave, v)} />
         );
     };
     const carril = (clave, claves, ag, agBase, unidad) => (

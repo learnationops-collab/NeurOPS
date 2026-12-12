@@ -42,7 +42,7 @@ const usarCelda = (p, mes) => (clave, color) => {
     const sim = { ...p.sim, dia: { base: mes.base.dia, esc: mes.esc.dia } };
     return (
         <Celda key={clave} id={clave} def={def} color={color} refe={REFE[p.linea]} base={def.base(p.sim.perfil, sim)} valor={p.palancas[clave]}
-            fluye={def.fluye ? def.fluye(mes.esc.dia) ?? undefined : undefined} onCambiar={(v) => p.mover(clave, v)} />
+            fluye={def.fluye ? def.fluye(mes.esc.dia, p.palancas) ?? undefined : undefined} onCambiar={(v) => p.mover(clave, v)} />
     );
 };
 

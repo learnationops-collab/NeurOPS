@@ -1,9 +1,7 @@
-import { ArrowDown, Flag } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import Cifra from '../Cifra';
 import { Humo, useMontado } from '../Shared';
 import Tip from '../Tip';
-import { paraLlegar } from './modelo';
 import { PARTES, Tend, cambio, dinero, dinero2, entero, porc, veces } from './piezas';
 
 const igual = (a, b) => Math.abs((a || 0) - (b || 0)) < 1e-6 * Math.max(1, Math.abs(a || 0));
@@ -37,34 +35,8 @@ const Partes = ({ m }) => {
     );
 };
 
-/** La meta al revés: cuánto de cada paso hace falta para llegar a un cash, con las tasas del escenario. */
-const Meta = ({ mes, meta, setMeta }) => {
-    const r = paraLlegar(mes.esc, meta);
-    return (
-        <div className="pl-meta">
-            <label className="pl-campo">
-                <span className="pl-campo-l"><Flag size={13} aria-hidden="true" />Meta de cash para {mes.etiqueta}
-                    <Tip titulo="Meta" texto="Escribí un cash y los objetivos de cada equipo pasan a ser los que hacen falta para llegar, con las tasas y los costos del escenario. Las cuotas y los otros cobros se dan por fijos." /></span>
-                <span className="pl-pal-campo pl-pal-campo--ancho">
-                    <span aria-hidden="true">$</span>
-                    <input type="number" inputMode="decimal" autoComplete="off" name="meta-cash" min={0} step={1000} value={meta}
-                        placeholder={String(Math.round(mes.esc.cash / 1000) * 1000)} onChange={(e) => setMeta(e.target.value)} />
-                </span>
-            </label>
-            {r && (
-                <p className="t-sm pl-meta-l" aria-live="polite">
-                    {r.falta <= 0
-                        ? <>Con este escenario ya llegás: sobran <b className="num">{dinero(-r.falta)}</b>.</>
-                        : <>Faltan <b className="num">{dinero(r.falta)}</b>.</>}
-                    <a href="#pl-objetivos">Ver objetivos<ArrowDown size={13} aria-hidden="true" /></a>
-                </p>
-            )}
-        </div>
-    );
-};
-
 /** El mes elegido con el escenario puesto: el cash, de qué está hecho, lo que cuesta y lo que queda. */
-const Resultado = ({ mes, meta, setMeta }) => {
+const Resultado = ({ mes }) => {
     const { base: b, esc: e } = mes;
     const par = (clave) => ({ base: b[clave], esc: e[clave] });
     // El panel acompaña al scroll. Si es más alto que la ventana, CSS necesita su alto para dejarlo
@@ -101,7 +73,6 @@ const Resultado = ({ mes, meta, setMeta }) => {
                 <Res label="Con señas" f={porc} {...par('closeSenas')} />
                 <Res label="Comisiones" f={dinero} {...par('comisiones')} mejor={null} />
             </div>
-            <Meta mes={mes} meta={meta} setMeta={setMeta} />
         </section>
     );
 };

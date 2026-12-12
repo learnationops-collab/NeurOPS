@@ -135,10 +135,6 @@ const Proyeccion = ({ p }) => {
                 <Cierre p={p} />
             </section>
             <ProyeccionAjustes p={p} />
-            <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes, p.metaProy)} meta={p.metaProy} setMeta={p.setMetaProy}
-                placeholder={String(Math.round(p.proy.esc.cash / 1000) * 1000)}
-                sub={`${p.dias.habRestantes} días hábiles para ${dinero(Number(p.metaProy) || p.proy.esc.cash)}`}
-                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes para cerrar como la proyección, con los «¿Y si…?» puestos. Con una meta, para llegar a esa meta con las mismas tasas." />
             <Tiles proy={p.proy} mesPasado={mesPasado} />
             <EmbudoMes proy={p.proy} datos={p.datos} dias={p.dias} modo={p.modo} mesPasado={mesPasado} />
             <div className="grid-2">
@@ -146,6 +142,11 @@ const Proyeccion = ({ p }) => {
                 <Senas proy={p.proy} datos={p.datos} dias={p.dias} />
             </div>
             <UltimaSemana datos={p.datos} />
+            <Objetivos o={objetivosProy(p.proy, p.dias, p.ajustes, p.metaProy)} meta={p.metaProy} setMeta={p.setMetaProy}
+                valores={p.ajustes} onCambiar={p.ajustar}
+                cab={{ label: `Cierre de ${p.dias.etiqueta}`, valor: p.proy.esc.cash, base: p.proy.base.cash }}
+                sub={`${p.dias.habRestantes} días hábiles que quedan`}
+                tip="Lo que tiene que lograr cada equipo por día hábil y por semana (5 días hábiles) en lo que queda del mes. Escribí objetivos redondos en los campos (agendas de cada setter, de Workshop, ventas, ticket, cuotas): mueven el cierre. Las agendas de cada setter salen de cuántas sacó en la ventana elegida." />
         </div>
     );
 };

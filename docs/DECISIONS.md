@@ -4636,3 +4636,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Guardar:** uno por pestaña, compartido por la dirección. Guarda la base, las palancas y la meta; al entrar se abre lo último guardado y dice quién y cuándo. Lo último pisa lo anterior.
 - **Qué se pierde:** el guardado no tiene historial. Lo guardado en la Proyección se reaplica en meses siguientes tal cual (las cuotas por cobrar incluidas).
 - **Consecuencias:** migración nueva (`planificador_guardado`), corre en el pre-deploy.
+
+## ADR-W551 · Objetivos del Planificador: al final, por setter y escribibles
+
+- **Fecha:** 2026-12-11 · **Estado:** implementada · **Subsistema:** Planificador. `app/services/planificador.py` (`setters`: agendas por setter y ventana); `frontend/src/pages/comercial/components/planificador/`: `Objetivos.jsx`, `objetivosModelo.js`, `modelo.js` (`repartoSetters`, `fuentesProy`, `diaSim`, `conAjustes`), `usePlanificador.js`. Sigue a ADR-W550.
+- **Contexto:** Mario pidió que los objetivos sean el último paso, que Setting vaya por setter y que se puedan escribir números redondos que muevan el resto hasta el resultado final.
+- **Decisión:**
+  - Objetivos va al final de las dos pestañas, con el cash que da arriba.
+  - Setting se parte por setter (los de las Comparativas) según cuántas agendas sacó cada uno en la ventana elegida (fecha de alta). Con un objetivo en algún setter, Setting es la suma.
+  - Se escriben: agendas de cada setter por día, de Workshop por semana, ventas por semana, ticket y cuotas por semana. Son las mismas palancas que la cadena (`set_<id>`, `ag_set`, `ag_ws`, `ventas_sem`, `ticket`, `cuotas_sem`) y se guardan con el escenario. Lo que dice lo mismo de otra forma se suelta: en la Simulación, agendas ↔ % que agenda; en la Proyección, agendas ↔ mensajes o leads (los que hacen falta pasan a salir de la conversión); ventas ↔ cierre o close rate (pasa a mostrarse el que da); cuotas por semana ↔ por mes.
+  - La meta de cash pasa a Objetivos (sale del panel de resultado de la Simulación). «Ajustar a la meta» pone redondos (medio por día, entero por semana) las agendas de cada setter y de Workshop para llegar con las mismas tasas.
+- **Qué se pierde:** la lista «para llegar» del panel de resultado. En la Simulación, fijar agendas no cambia los mensajes ni la inversión (sale una conversión más alta).
+- **Consecuencias:** sin migración. Un setter que no sacó agendas en la ventana arranca en 0.

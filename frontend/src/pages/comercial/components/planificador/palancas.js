@@ -30,7 +30,9 @@ export const PALANCAS = {
     presentacion: { label: 'Presentación', unidad: 'pct', tip: 'De los que se presentaron, a cuántos se les presentó la oferta.',
         base: (P) => P.presRate * 100 },
     cierre: { label: 'Cierre', unidad: 'pct', tip: 'Ventas (pago completo o split) sobre las presentaciones.',
-        base: (P) => P.cierre * 100 },
+        base: (P) => P.cierre * 100,
+        // Con un objetivo de ventas por semana, el cierre es el que da.
+        fluye: (d, pal) => (tocada(pal.ventas_sem) && d.pres > 0 ? (d.ventas / d.pres) * 100 : null) },
     ticket: { label: 'Ticket promedio', unidad: 'money', tip: 'Lo cobrado por cada venta nueva, sin señas.',
         base: (P) => P.ticket },
     senas: { label: 'Dejan seña', unidad: 'pct', tip: 'De los que se presentaron, cuántos dejan una seña sin comprar todavía.',
