@@ -1236,3 +1236,7 @@
 - Con −/+ en «Días hábiles que faltan» se cambia y se guarda con Guardar. Menos días, menos agendas, ventas y cash por delante.
 - Corrección: los días de trabajo se cuentan de lunes a sábado (hoy quedan 17; con 5 de fiesta, 12). El dato pasa a llamarse «Días de trabajo que faltan».
 
+### 12/12/2026 · Extensión «Work» para el navegador (ADR-W561)
+- En WhatsApp Web reconoce los grupos del taller, cuenta sus miembros (la cifra «en el grupo» ya no se tipea), vincula un grupo nuevo sacando su link y deja el mensaje del grupo escrito en la caja; al enviarlo queda marcado en Work.
+- En el Meet del taller, un contador flotante: el pico es el show up y Dari marca cuándo empieza y termina el pitch.
+- Se baja desde la ayuda de Workshop de la semana (zip) y se conecta sola al abrir Work. La subida a Chrome Web Store queda lista para cuando estén la cuenta y los secretos.

@@ -169,6 +169,11 @@ def create_app(config_class=Config):
     app.register_blueprint(external_dev_platform_api_bp, url_prefix='/api/external/dev-platform')
     csrf.exempt(external_dev_platform_api_bp) # Exento - consumido con token Bearer propio, no sesión
 
+    # La extensión «Work» del navegador (ADR-W561): solo acepta su token propio (claim `ext`), no la cookie.
+    from app.api.extension import bp as extension_api_bp
+    app.register_blueprint(extension_api_bp, url_prefix='/api/ext')
+    csrf.exempt(extension_api_bp)
+
     from app.api.setter import bp as setter_api_bp
     from app.api import setter_agendas  # noqa: F401  (cuelga rutas del mismo blueprint)
     from app.api import setter_mazo     # noqa: F401  (idem)

@@ -99,6 +99,11 @@ class WorkshopEvent(db.Model):
     whatsapp_url_antiguos = db.Column(db.String(300), nullable=True)
     # Cuándo se anotó cada conteo del vivo ({'show_up': iso UTC, ...}; ADR-W460).
     vivo_horas = db.Column(db.JSON, nullable=True)
+    # Lo que lee la extensión «Work» del navegador (ADR-W561). `wa_grupos`: {nombre del grupo en WhatsApp: {rol,
+    # conjunto_id, miembros, telefonos, enviados, visto_at}}. `vivo_curva`: {muestras: [[iso, n]], pico, pitch_inicio,
+    # pitch_fin} del contador del Meet.
+    wa_grupos = db.Column(db.JSON, nullable=True)
+    vivo_curva = db.Column(db.JSON, nullable=True)
 
     # 'frio' (anuncios a quien no sigue la cuenta) · 'caliente' (a quien ya la sigue); null = sin tipo
     # (los talleres anteriores al 17/11/2026). Los grupos por conjunto son `grupos` (`WorkshopGrupo`).
@@ -294,6 +299,7 @@ class WorkshopEvent(db.Model):
             "whatsapp_url": self.whatsapp_url,
             "whatsapp_url_antiguos": self.whatsapp_url_antiguos,
             "vivo_horas": self.vivo_horas or {},
+            "vivo_curva": self.vivo_curva or {},
             "tipo": self.tipo,
             "grupos": len(self.grupos),
 

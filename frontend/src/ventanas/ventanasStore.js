@@ -18,6 +18,20 @@ const leer = () => {
 let items = leer();          // [{key, estado: 'abierta' | 'minimizada', max, pos: {x, y} | null, z}]
 let arriba = items.reduce((m, x) => Math.max(m, x.z || 0), 0);
 
+// `?ventana=<clave>` abre esa herramienta al cargar (la extensión «Work» abre así «Workshop de la semana», ADR-W561).
+try {
+    const url = new URL(window.location.href);
+    const pedida = url.searchParams.get('ventana');
+    if (pedida && /^[a-z0-9_-]{1,40}$/i.test(pedida)) {
+        url.searchParams.delete('ventana');
+        window.history.replaceState(window.history.state, '', url);
+        if (!items.some(x => x.key === pedida)) {
+            arriba += 1;
+            items = [...items, { key: pedida, estado: 'abierta', max: false, pos: null, z: arriba }];
+        }
+    }
+} catch { /* URL rara: se ignora */ }
+
 const emitir = (nuevos) => {
     items = nuevos;
     try { sessionStorage.setItem(CLAVE, JSON.stringify(items)); } catch { /* sin storage, solo en memoria */ }

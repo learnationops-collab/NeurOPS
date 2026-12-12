@@ -1,0 +1,34 @@
+# Sube la extensión «Work» a Chrome Web Store cuando cambia `extension/` en main (ADR-W553, ADR-W561).
+# Necesita los secretos CWS_EXTENSION_ID, CWS_CLIENT_ID, CWS_CLIENT_SECRET y CWS_REFRESH_TOKEN (cuenta de desarrollador
+# de Chrome Web Store). Sin ellos, no hace nada. Google la revisa antes de publicarla (de horas a 3 días).
+name: Extensión a Chrome Web Store
+
+on:
+  push:
+    branches: [main]
+    paths: ['extension/**']
+  workflow_dispatch:
+
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    env:
+      CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+      CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sin secretos no se sube
+        id: hay
+        run: |
+          if [ -n "$CWS_EXTENSION_ID" ] && [ -n "$CWS_REFRESH_TOKEN" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Faltan los secretos de Chrome Web Store"; fi
+      - name: Armar el zip
+        if: steps.hay.outputs.si == '1'
+        run: cd extension && zip -r ../work-extension.zip .
+      - name: Subir y mandar a revisión
+        if: steps.hay.outputs.si == '1'
+        run: >
+          npx --yes chrome-webstore-upload-cli@3 upload --source work-extension.zip --auto-publish
+          --extension-id "$CWS_EXTENSION_ID" --client-id "$CWS_CLIENT_ID"
+          --client-secret "$CWS_CLIENT_SECRET" --refresh-token "$CWS_REFRESH_TOKEN"

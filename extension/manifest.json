@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Work · Learnation",
+  "version": "1.0.0",
+  "description": "Lee los grupos del taller en WhatsApp Web y cuenta el vivo del Meet, y lo guarda en Work.",
+  "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
+  "action": { "default_popup": "popup.html", "default_icon": "icon.png", "default_title": "Work" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://work.thelearnation.com/*",
+    "https://web.whatsapp.com/*",
+    "https://meet.google.com/*"
+  ],
+  "content_scripts": [
+    { "matches": ["https://work.thelearnation.com/*"], "js": ["conectar.js"], "run_at": "document_idle" },
+    { "matches": ["https://web.whatsapp.com/*"], "js": ["comun.js", "whatsapp.js"], "run_at": "document_idle" },
+    { "matches": ["https://meet.google.com/*"], "js": ["comun.js", "meet.js"], "run_at": "document_idle" }
+  ]
+}

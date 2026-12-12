@@ -4763,3 +4763,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** nada; la Simulación sigue contando todos los días hábiles.
 - **Consecuencias:** sin migración.
 
+## ADR-W561: la extensión «Work» para el navegador, implementada (Workshop)
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 5), `extension/`, `app/api/extension.py`, `app/services/extension_service.py`, `app/services/extension_reglas.py` · **Estado:** implementado. Implementa ADR-W553.
+- **Contexto:** lo que la API no da (miembros de los grupos de WhatsApp, link de un grupo nuevo, el vivo del Meet y el pitch) lo seguía tipeando Dari.
+- **Decisión:**
+  - La extensión (Manifest V3) tiene el popup y dos scripts: WhatsApp Web y el Meet. Las reglas para leer las dos páginas (selectores, patrones, cuántos descontar) vienen de Work en `GET /api/ext/config`; un cambio de WhatsApp o del Meet se arregla en `extension_reglas.py` y sale con el despliegue.
+  - Se conecta sola: al abrir Work con la sesión, `conectar.js` pide `GET /api/ext/token` (encabezado `X-Work-Ext`) y guarda un token de 180 días con el claim `ext`. El blueprint `/api/ext` solo acepta ese token y por eso está exento de CSRF.
+  - WhatsApp Web: un grupo es del taller si ya está vinculado o si su nombre lleva la fecha («19/12»). El panel sugiere de qué es por el nombre (antiguos, nuevos o el código de un conjunto) y, al vincularlo, abre «Invitar con enlace», toma el link y lo guarda donde lo leen las landings. Los miembros salen del subtítulo del grupo; «en el grupo» (`whatsapp_leads`) es la suma de los grupos de leads (nuevo y de conjuntos) hasta que termina el taller. Con los teléfonos se cuenta cuántos agendaron.
+  - El mensaje del grupo queda escrito en la caja; cuando sale, se marca enviado en Work y en ese grupo (`wa_grupos[nombre].enviados`).
+  - El Meet: solo en el código del taller y desde 30 min antes hasta 4 h después. Cuenta cada 15 s (descuenta a Mario y a Dari), manda la curva cada minuto. El pico es el show up; «Empieza el pitch» y «Termina» dejan `pitch_leads` y `pitch_final_leads`.
+  - Nuevas columnas en `workshop_events`: `wa_grupos` y `vivo_curva` (JSON).
+  - Distribución: el zip se baja de `/api/ext/descargar` (link en la ayuda de Workshop de la semana); el popup avisa si hay una versión más nueva o si la instalada quedó por debajo de `VERSION_MINIMA`. La GitHub Action `extension-tienda.yml` la sube a Chrome Web Store cuando cambia `extension/`, si están los secretos.
+  - `?ventana=<clave>` en la URL de Work abre esa herramienta (el botón del popup abre Workshop de la semana).
+- **Qué se pierde:** el panel de la extensión lo dibuja la extensión con datos de Work, en vez de ser una página de Work en un iframe como decía ADR-W553: el iframe dependía de que Chrome mande la cookie de Work dentro de la extensión. Un cambio de pantalla del panel pide versión nueva; un cambio de selectores, no. Los selectores no se probaron contra WhatsApp Web ni el Meet de verdad: la primera vez que Dari la use puede hacer falta ajustarlos. El show up del Meet (pico simultáneo) es otra cifra que la de la asistencia de Meet (ADR-W556, personas distintas): manda la de la extensión, y la de Meet completa solo si quedó en 0.
+- **Consecuencias:** la tienda sigue pendiente de la cuenta de desarrollador (US$ 5) y de los cuatro secretos de GitHub; hasta entonces se instala con el zip. Con los teléfonos de los grupos queda posible pasar a «Lista antiguos» a los que no agendaron.
