@@ -38,13 +38,22 @@ def _siguiente_dia(ultimo, sin_taller):
 
 
 def _crear(base, dia):
-    from app.services import workshop_agenda_service, workshop_mensajes_service
+    from app.services import workshop_agenda_service
     hora = taller._local(base.inicio_at)
     inicio = datetime(dia.year, dia.month, dia.day, hora.hour, hora.minute, tzinfo=taller.ZONA)
     evento = WorkshopEvent(date=dia, name=workshop_agenda_service.nombre_por_defecto(dia), inicio_at=taller._a_utc(inicio),
                            meet_url=base.meet_url, tipo=base.tipo)
     db.session.add(evento)
     db.session.commit()
+    preparar(evento)
+    return evento
+
+
+def preparar(evento):
+    """Un taller sin plan arranca con la copia del estándar, programado si se puede, y los mensajes del grupo."""
+    from app.services import workshop_mensajes_service
+    if taller.plan_de(evento, crear=False) is not None:
+        return
     plan = taller.plan_de(evento)
     try:
         taller.programar(plan, evento)
@@ -52,7 +61,6 @@ def _crear(base, dia):
         db.session.rollback()
         logger.warning(f'[TALLERES] {evento.name}: el plan quedó en borrador ({e})')
     workshop_mensajes_service.mensajes_de(evento)
-    return evento
 
 
 def asegurar(ahora=None):
@@ -62,6 +70,8 @@ def asegurar(ahora=None):
     if c is None or not c.talleres_auto:
         return []
     futuros = _futuros(ahora)
+    for e in futuros[:PROXIMOS]:  # los que ya estaban cargados (a mano o de antes) también se preparan
+        preparar(e)
     if len(futuros) >= PROXIMOS:
         return []
     base = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at.isnot(None))

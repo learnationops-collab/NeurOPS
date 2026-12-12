@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from app import db
-from app.automatizaciones.modelos import IgContacto
+from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.models import WorkshopEvent
 from app.models.tag import TARGET_IG_CONTACT
 from app.models.whatsapp import WaEnvio
@@ -120,9 +120,18 @@ def _ochos(contactos):
 
 def charlando(ahora):
     """Últimos 8 dígitos de los que escribieron por WhatsApp en los últimos DIAS_CHARLA días."""
-    filas = db.session.query(IgContacto.igsid).filter(IgContacto.igsid.like(f'{PREFIJO}%'),
-                                                      IgContacto.ultimo_entrante_en >= ahora - timedelta(days=DIAS_CHARLA))
+    filas = (db.session.query(IgContacto.igsid).join(IgMensaje, IgMensaje.contacto_id == IgContacto.id)
+             .filter(IgContacto.igsid.like(f'{PREFIJO}%'), IgMensaje.direccion == IgMensaje.ENTRANTE,
+                     IgMensaje.enviado_en >= ahora - timedelta(days=DIAS_CHARLA)).distinct())
     return {(telefono_de(i) or '')[-8:] for (i,) in filas}
+
+
+def contestaron(ochos):
+    """Los contactos (de {id: últimos 8}) que alguna vez escribieron o contestaron un envío."""
+    escribieron = {c for (c,) in db.session.query(IgMensaje.contacto_id).filter(
+        IgMensaje.contacto_id.in_(list(ochos)), IgMensaje.direccion == IgMensaje.ENTRANTE).distinct()} if ochos else set()
+    respondio = {(t or '')[-8:] for (t,) in db.session.query(WaEnvio.telefono).filter(WaEnvio.estado == WaEnvio.RESPONDIO).distinct()}
+    return {cid for cid, ocho in ochos.items() if cid in escribieron or (ocho and ocho in respondio)}
 
 
 def descansan(ahora):
@@ -168,7 +177,8 @@ def candidatos(c, evento, ahora):
             cuenta[motivo] += 1
         else:
             quedan.append(x)
-    quedan.sort(key=lambda x: (x.ultimo_entrante_en is None, -x.id))
+    hablaron = contestaron({x.id: ochos[x.id] for x in quedan})
+    quedan.sort(key=lambda x: (x.id not in hablaron, -x.id))
     return quedan, cuenta
 
 
