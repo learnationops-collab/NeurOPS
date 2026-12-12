@@ -1261,3 +1261,7 @@
 - «Por procedencia» dice funnel y link («Setting · Ana», «Workshop · free») en vez de códigos.
 - En vivo: se actualiza sola cada 5 s; aviso en pantalla cuando alguien agenda y, con la campana, notificación del navegador.
 - Arreglo: el gráfico de agendas por día ya no sale como un recuadro oscuro gigante (chocaba con un estilo del login).
+
+### 12/12/2026 · Guía «Workshop de la semana y la extensión»
+- Guía narrada para el rol workshop (Herramientas › Guías): la pantalla del taller, lo que sale solo, los avisos y la extensión en WhatsApp Web y el Meet.
+- `?ventana=<clave>` abre la herramienta también al navegar dentro de Work: así un paso de una guía puede abrir Workshop de la semana.

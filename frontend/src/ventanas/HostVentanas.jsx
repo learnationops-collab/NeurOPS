@@ -11,6 +11,7 @@ import ChatsPanel from './chats/ChatsPanel';
 import AvisoAgora from './chats/AvisoAgora';
 import Ventana from './Ventana';
 import useAbrirDesdeLink from './herramientas/reuniones/useAbrirDesdeLink';
+import useVentanaDeLaUrl from './useVentanaDeLaUrl';
 import { useVentanas } from './ventanasStore';
 import './ventanas.css';
 
@@ -20,6 +21,7 @@ export default function HostVentanas() {
     // Conectado en Work, para el chat del equipo (ADR-W171): el host se monta una vez por sesión.
     usePresencia(user);
     useAbrirDesdeLink(user);
+    useVentanaDeLaUrl(user);
     if (!user) return null;
     return [<ChatsPanel key="chats" />, <AvisoAgora key="aviso-agora" />, ...items.map(item => {
         const h = herramienta(item.key);
