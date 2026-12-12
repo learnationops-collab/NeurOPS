@@ -98,6 +98,7 @@ def invitado(user):
     """A quién invita team@ por `user` (closer o staff): su calendario de destino si eligió uno que no es el
     principal (Google lo deja como invitado y el evento cae ahí), si no su correo (ADR-W566). Con el correo,
     la invitación iba a su calendario principal (Marlon, 12/12/2026)."""
+    from app.agendas_v2.modelos import SchedPerfil
     from app.models import GoogleCalendarToken
 
     if not user:
@@ -105,10 +106,12 @@ def invitado(user):
     t = GoogleCalendarToken.query.filter_by(user_id=user.id).first()
     cal = ((t.google_calendar_id if t else '') or '').strip().lower()
     email = (user.email or '').strip().lower()
-    # Solo si conectó su propia cuenta (su correo está entre sus calendarios de conflicto): con team@
-    # conectada, su calendario de destino es de team@ y la persona quedaría sin invitar.
-    propia = t and email in {str(c).strip().lower() for c in (t.calendarios_conflicto or [])}
-    return cal if propia and cal != 'primary' and '@' in cal and cal != email else (email or None)
+    # Con team@ conectada como su cuenta (sesiones de la Academia), su calendario de destino es de team@ y la
+    # persona quedaría sin invitar: ahí va su correo. La cuenta conectada puede no ser la de Work (Mario).
+    perfil = SchedPerfil.query.filter_by(user_id=user.id).first()
+    datos = perfil.datos if perfil and isinstance(perfil.datos, dict) else {}
+    con_equipo = ((datos.get('academia') or {}).get('cuenta') or '').lower() == cuenta()
+    return cal if not con_equipo and cal != 'primary' and '@' in cal and cal != email else (email or None)
 
 
 def invitaciones_de(user):
