@@ -12,6 +12,8 @@ El frontend esconde controles, pero eso no protege nada: acá se ignora cualquie
 que pida `miembro_id` de otro closer recibe sus propios datos, no un 403 — pedir una vista que
 no le corresponde no es un error del usuario, es un parámetro que no se le respeta.
 """
+import calendar
+
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
@@ -316,6 +318,15 @@ def cierres_no_cerradas():
                     'dates': _fechas(start, end, None, None)}), 200
 
 
+def _hasta_fin_de_mes(basis):
+    """Revisar › Agendas con «Este mes»: el mes entero, no hasta hoy (12/12/2026, Mario: «no aparecen
+    todas las agendas siguientes, de todos los closers y triage»). Las ya reservadas para lo que queda del
+    mes son de este mes y entran como pendientes. Solo por la fecha de la llamada (una agenda no se crea en
+    el futuro) y no para el Filtro completo de Analizar (`previo`), que cuenta con el mismo rango que su tablero."""
+    return (request.args.get('period', 'mes') == 'mes' and basis == 'meet'
+            and request.args.get('previo') not in ('1', 'true'))
+
+
 @bp.route('/tabla', methods=['GET'])
 def tabla():
     """Revisar: las filas de una tabla y los totales de lo filtrado.
@@ -383,6 +394,8 @@ def tabla():
     else:
         closer_id = miembro_id if rol == ROL_CLOSERS else None
         setter_id = miembro_id if rol == ROL_SETTERS else None
+        if _hasta_fin_de_mes(basis):
+            end = end.replace(day=calendar.monthrange(end.year, end.month)[1])
         filas = ComercialService.agendas(start, end, closer_id=closer_id, setter_id=setter_id, basis=basis)
         totales = ComercialService.totales_agendas(filas)
         if rol == ROL_CLOSERS:

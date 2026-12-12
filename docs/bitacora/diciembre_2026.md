@@ -1265,3 +1265,8 @@
 ### 12/12/2026 · Guía «Workshop de la semana y la extensión»
 - Guía narrada para el rol workshop (Herramientas › Guías): la pantalla del taller, lo que sale solo, los avisos y la extensión en WhatsApp Web y el Meet.
 - `?ventana=<clave>` abre la herramienta también al navegar dentro de Work: así un paso de una guía puede abrir Workshop de la semana.
+
+### 12/12/2026 · Revisar › Agendas: «Este mes» trae las que vienen
+- Con «Este mes», la tabla de Agendas muestra el mes entero: las ya reservadas de acá a fin de mes, de todos los closers y del triage, entran como pendientes. Antes cortaba en hoy.
+- La píldora del período dice los días que se ven en la tabla (01–31).
+- Analizar no cambia: sigue contando hasta hoy.

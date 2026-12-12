@@ -221,6 +221,23 @@ def test_el_resumen_y_la_tabla_dan_el_mismo_show_up(client, db, equipo, auth_hea
     assert resumen['actual']['show_up'] == tabla['totales']['show_up'] == 50.0
 
 
+@freeze_time(HOY)
+def test_revisar_agendas_este_mes_trae_las_que_vienen_en_el_mes(client, db, equipo, auth_headers):
+    """«Este mes» en Revisar › Agendas es el mes entero: las ya reservadas de acá a fin de mes, de todos los
+    closers, aparecen (12/12/2026). Las del mes que viene y el Filtro completo de Analizar no cambian."""
+    agenda(db, equipo['closer_a'], cliente(db, 'Pasada'))
+    agenda(db, equipo['closer_b'], cliente(db, 'Que viene'), cuando=datetime(2026, 9, 28, 15, 0))
+    agenda(db, equipo['closer_a'], cliente(db, 'Octubre'), cuando=datetime(2026, 10, 2, 15, 0))
+    headers = auth_headers(equipo['director'])
+
+    datos = client.get(TABLA, headers=headers, query_string={'period': 'mes'}).get_json()
+    assert {f['cliente'] for f in datos['filas']} == {'Pasada', 'Que viene'}
+    assert datos['dates']['end'] == '2026-09-30'
+
+    analizar = client.get(TABLA, headers=headers, query_string={'period': 'mes', 'previo': 1}).get_json()
+    assert {f['cliente'] for f in analizar['filas']} == {'Pasada'}
+
+
 # --- Rango personalizado ----------------------------------------------------------------------
 # "Personalizado" mostraba el mes en curso: el frontend no mandaba fechas y el backend cae al mes
 # cuando faltan. Ahora las manda; esto fija lo que el backend hace con ellas.

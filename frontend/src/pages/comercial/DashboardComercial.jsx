@@ -841,8 +841,8 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
             {seccion !== 'reportar' && !CON_PERIODO_PROPIO.includes(seccion) && (
                 <PillMenu icono={<Calendar size={14} />} rotulo="período"
                     texto={rango ? textoRango(rango) : etiquetaPeriodo}
-                    detalle={period !== 'custom' && !vistaTriage && resumen?.dates
-                        ? `${resumen.dates.start.slice(8)}–${resumen.dates.end.slice(8)}` : null}
+                    detalle={period !== 'custom' && !vistaTriage && fechasEnPantalla
+                        ? `${fechasEnPantalla.start.slice(8)}–${fechasEnPantalla.end.slice(8)}` : null}
                     valor={period}
                     opciones={contexto.periodos.map(p => (p.key === 'custom' ? { ...p, quedaAbierto: true } : p))}
                     ancho={period === 'custom' ? 324 : undefined}
