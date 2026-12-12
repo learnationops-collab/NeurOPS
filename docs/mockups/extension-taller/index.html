@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extensión del taller · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Mockup (súper plan de workshops, Fase 5): la extensión de navegador de Dari. Es una cáscara: el panel es una página
+   de Work y las reglas para leer WhatsApp Web y el Meet llegan de Work como datos, así que casi nunca se reinstala.
+   Tres escenas: el botón de la extensión, el panel en WhatsApp Web y el contador en el Meet.
+   Datos de ejemplo: sábado 19/12. WhatsApp y Meet están dibujados en gris, solo como fondo. */
+:root{--mg:#FF3FA4;--mgl:#ff6ad5;--az:#5b7cff;--ok:#2fbf8f;--warn:#d9a441;--err:#e85c4a;--t1:#fff;--t2:rgba(255,255,255,.72);--t3:rgba(255,255,255,.5);--bd:rgba(255,255,255,.13);--bd2:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:#0b0d14;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+@keyframes live{50%{opacity:.35}}
+@keyframes ctaG{0%,100%{box-shadow:0 8px 24px -10px rgba(255,63,164,.7)}50%{box-shadow:0 10px 30px -8px rgba(255,63,164,.95)}}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(255,63,164,.55)}100%{box-shadow:0 0 0 14px rgba(255,63,164,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.mk{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:#12153a;border-bottom:1px solid var(--bd)}
+.mk b{margin-right:6px}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+.mk span{color:var(--t3);margin-left:auto}
+
+/* piezas de Learnation (la extensión) */
+.ln{background:radial-gradient(ellipse at 20% 0%,#1a2080,#0a0e3d 55%,#060a2e);border:1px solid rgba(255,255,255,.16);color:var(--t1)}
+.lbl{font-size:9.5px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.btn{white-space:nowrap;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.cta{white-space:nowrap;height:38px;padding:0 15px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;animation:ctaG 4s ease-in-out infinite}
+.badge{height:20px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:900;letter-spacing:.04em;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex-shrink:0}
+.dot.vivo{animation:live 1.4s ease-in-out infinite}
+.fila{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+.logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--mg),#7b3bff);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.ico{width:16px;height:16px}
+.box{padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--bd2)}
+.box b{font-size:13px;font-weight:800}.box small{display:block;font-size:11.5px;color:var(--t2);margin-top:2px;line-height:1.4}
+
+.escena{max-width:1280px;margin:0 auto;padding:22px}
+.escena[hidden]{display:none}
+.nota{max-width:1280px;margin:0 auto 6px;padding:0 22px;font-size:12.5px;color:var(--t3)}
+
+/* ===== Escena 1: la barra del navegador y el popup ===== */
+.nav{border-radius:14px;overflow:hidden;border:1px solid #2a2d3a;background:#1d1f27}
+.nav-barra{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#24262f}
+.url{flex:1;height:30px;border-radius:15px;background:#15171e;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#9aa0b4}
+.ext{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.ext.on{background:#33364a}
+.ext .num-av{position:absolute;right:-3px;top:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--mg);font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.nav-cuerpo{position:relative;height:560px;background:repeating-linear-gradient(135deg,#1b1d25 0 22px,#1d1f28 22px 44px)}
+.popup{position:absolute;right:14px;top:8px;width:360px;border-radius:14px;padding:16px;display:grid;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);animation:fd .3s}
+.est{display:grid;gap:6px}
+.es{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.es small{color:var(--t3);margin-left:auto;font-size:11px}
+
+/* ===== Escena 2: WhatsApp Web con el panel ===== */
+.wa{display:grid;grid-template-columns:280px 1fr 340px;height:640px;border-radius:14px;overflow:hidden;border:1px solid #2a2d3a}
+.wa-lista{background:#15181c;border-right:1px solid #262a30;display:flex;flex-direction:column}
+.wa-cab{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#1d2126;color:#d8dbe0;font-size:13px;font-weight:700}
+.av{width:36px;height:36px;border-radius:50%;background:#3a3f47;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#c8ccd2}
+.chat{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1f2328;color:#c9cdd3;font-size:12.5px;cursor:pointer;position:relative}
+.chat.sel{background:#262b31}
+.chat small{display:block;color:#7f868f;font-size:11.5px;margin-top:2px}
+.chat .marca{position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--mg),#7b3bff);font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;color:#fff}
+.wa-chat{display:flex;flex-direction:column;background:#0f1215}
+.wa-msgs{flex:1;padding:18px 40px;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:repeating-linear-gradient(45deg,#0f1215 0 18px,#101317 18px 36px)}
+.burb{max-width:70%;padding:8px 11px;border-radius:9px;background:#1f2a2e;color:#d5d9de;font-size:12.5px;line-height:1.4}
+.burb.yo{align-self:flex-end;background:#1d3b33}
+.burb small{display:block;font-size:10px;color:#7f8a90;margin-top:3px;text-align:right}
+.wa-escribir{display:flex;align-items:flex-end;gap:10px;padding:10px 14px;background:#1d2126;position:relative}
+.wa-caja{flex:1;min-height:42px;padding:10px 12px;border-radius:9px;background:#2a2f36;color:#e1e4e8;font-size:12.5px;line-height:1.45;white-space:pre-wrap}
+.wa-caja.lista{outline:2px solid var(--mg);box-shadow:0 0 0 5px rgba(255,63,164,.18)}
+.wa-env{width:42px;height:42px;border-radius:50%;background:#2e7d5b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wa-env.pulsa{animation:pulso 1.4s ease-out infinite}
+.aviso-caja{position:absolute;left:14px;right:70px;top:-44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;background:#12153a;border:1px solid var(--mg)}
+.panel{display:flex;flex-direction:column;gap:12px;padding:14px;overflow:auto;border-left:1px solid rgba(255,255,255,.12)}
+.panel h3{font-size:15px;font-weight:900}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nums div{padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--bd2)}
+.nums small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.nums b{font-size:20px;font-weight:900}
+.nums em{font-style:normal;font-size:11px;color:var(--ok);font-weight:800;margin-left:4px}
+.selec{width:100%;height:34px;border-radius:9px;border:1px solid var(--bd);background:rgba(2,6,23,.5);padding:0 10px;font-size:12px;font-weight:700}
+.msg-sig{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--mg) 60%,transparent);background:color-mix(in srgb,var(--mg) 8%,transparent)}
+.msg-sig p{font-size:12px;color:var(--t2);line-height:1.4}
+.cola{display:grid;gap:4px}
+.cola div{display:flex;gap:10px;font-size:12px;color:var(--t2);padding:4px 2px}
+.cola b{color:var(--t1);width:42px}
+
+/* ===== Escena 3: el Meet con el contador ===== */
+.meet{position:relative;height:620px;border-radius:14px;overflow:hidden;border:1px solid #2a2d3a;background:#202124;display:grid;grid-template-rows:1fr 64px}
+.meet-grilla{display:grid;grid-template-columns:2fr 1fr;gap:10px;padding:14px}
+.cam{border-radius:12px;background:#3c4043;display:flex;align-items:flex-end;padding:10px;font-size:12px;color:#e8eaed;position:relative}
+.cam.grande{grid-row:span 3;background:linear-gradient(160deg,#3c4043,#2b2e31)}
+.cam.grande:after{content:"Pantalla compartida · Mario";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa0a6;font-size:13px;font-weight:600}
+.meet-barra{display:flex;align-items:center;justify-content:center;gap:12px;background:#202124;color:#e8eaed;font-size:12px}
+.meet-barra span{width:40px;height:40px;border-radius:50%;background:#3c4043}
+.meet-barra .col{width:56px;border-radius:20px;background:#ea4335}
+.meet-barra .gente{margin-left:auto;margin-right:16px;width:auto;height:auto;background:none;font-weight:700}
+.contador{position:absolute;right:16px;top:16px;width:300px;border-radius:16px;padding:14px;display:grid;gap:12px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);cursor:grab}
+.grande-num{display:flex;align-items:baseline;gap:8px}
+.grande-num b{font-size:44px;font-weight:900;line-height:1}
+.grande-num small{font-size:12px;color:var(--t2)}
+.spark{height:44px}
+.pitch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.marcas{display:grid;gap:5px}
+.marcas div{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
+.marcas b{color:var(--t1)}
+.marcas .vacio{color:var(--t3)}
+.min{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t3)}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup · Extensión del taller</b>
+  <button data-e="popup" class="on">1 · Botón</button><button data-e="wa">2 · WhatsApp Web</button><button data-e="meet">3 · Meet</button>
+  <span>Lo de Learnation es la extensión; WhatsApp y Meet están en gris, de fondo</span>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
+</svg>
+
+<!-- ESCENA 1 · el botón de la extensión -->
+<p class="nota" data-nota="popup">El botón de la extensión, en la barra del navegador. El número rosa es lo que falta hoy. Al tocarlo se abre esto.</p>
+<section class="escena" data-escena="popup">
+  <div class="nav">
+    <div class="nav-barra"><span class="url">mail.google.com</span><span class="ext on"><span class="logo">L</span><span class="num-av">2</span></span></div>
+    <div class="nav-cuerpo">
+      <div class="popup ln">
+        <div class="fila"><span class="logo">L</span><div><b style="font-size:14px">Workshop</b><p class="lbl" style="margin-top:2px">Conectada como Dari</p></div><span class="sp"></span><span class="dot" style="--c:var(--ok)"></span></div>
+        <div class="box"><p class="lbl">Taller de la semana</p><b>Sábado 19/12 · 17:00</b><small>212 en el grupo nuevo · 7 pidieron acceso</small></div>
+        <div class="est">
+          <div class="es"><span class="dot" style="--c:var(--ok)"></span>WhatsApp Web abierto<small>lee 4 grupos del taller</small></div>
+          <div class="es"><span class="dot" style="--c:var(--t3)"></span>Meet<small>se activa el sábado 16:50</small></div>
+        </div>
+        <div class="msg-sig">
+          <div class="fila"><span class="lbl" style="color:var(--mgl)">Próximo mensaje · 20:30</span><span class="sp"></span><span class="badge">en 12 min</span></div>
+          <b style="font-size:13px">Dolor 1 · grupo Ambos</b>
+          <button class="cta" data-ir="wa"><svg class="ico"><use href="#i-open"/></svg>Dejarlo listo en WhatsApp</button>
+        </div>
+        <div class="box" style="border-color:color-mix(in srgb,var(--warn) 50%,transparent)"><b>Faltan 2 grupos de anuncios</b><small>Crealos en WhatsApp: la extensión los reconoce y guarda el link sola.</small></div>
+        <button class="btn">Abrir Workshop de la semana</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESCENA 2 · WhatsApp Web -->
+<p class="nota" data-nota="wa" hidden>El panel se abre al costado de WhatsApp Web. Los grupos del taller llevan la marca L en la lista. Tocá «Grupo nuevo» o «Dejar listo» para ver cada caso.</p>
+<section class="escena" data-escena="wa" hidden>
+  <div class="wa">
+    <div class="wa-lista">
+      <div class="wa-cab"><span class="av">D</span>Chats</div>
+      <div class="chat sel" data-chat="nuevos"><span class="av">WS</span><span>WS 19/12 · Nuevos<small>Ana: ¿a qué hora es en México?</small></span><span class="marca">L</span></div>
+      <div class="chat" data-chat="cg2"><span class="av">CG</span><span>CG2 19/12<small>Creaste el grupo</small></span></div>
+      <div class="chat"><span class="av">WS</span><span>WS 19/12 · Antiguos<small>Mario: ¡Los espero el sábado!</small></span><span class="marca">L</span></div>
+      <div class="chat"><span class="av">CF</span><span>CF1 19/12<small>Lucía se unió</small></span><span class="marca">L</span></div>
+      <div class="chat"><span class="av">M</span><span>Mamá<small>Foto</small></span></div>
+      <div class="chat"><span class="av">K</span><span>Kerwin<small>Dale, lo vemos el lunes</small></span></div>
+    </div>
+    <div class="wa-chat">
+      <div class="wa-cab"><span class="av">WS</span><span id="wa-titulo">WS 19/12 · Nuevos<small style="display:block;font-size:11px;color:#7f868f;font-weight:500">212 participantes</small></span></div>
+      <div class="wa-msgs">
+        <div class="burb">Hola! Me sumé desde el anuncio 🙌<small>19:41</small></div>
+        <div class="burb">¿A qué hora es en México?<small>19:52</small></div>
+        <div class="burb yo">El sábado a las 14:00 de CDMX 🙂<small>19:55</small></div>
+      </div>
+      <div class="wa-escribir">
+        <div class="aviso-caja" id="aviso" hidden><span class="dot" style="--c:var(--mg)"></span>Mensaje de las 20:30 listo. Revisalo y apretá Enviar.</div>
+        <div class="wa-caja" id="caja">Escribí un mensaje</div>
+        <span class="wa-env" id="env"><svg class="ico" style="color:#fff"><use href="#i-send"/></svg></span>
+      </div>
+    </div>
+
+    <aside class="panel ln" id="panel">
+      <div class="fila"><span class="logo">L</span><b style="font-size:13px">Workshop · 19/12</b><span class="sp"></span><span class="badge" style="--c:var(--ok)">Conectada</span></div>
+
+      <!-- caso: grupo ya vinculado -->
+      <div id="p-vinculado" style="display:grid;gap:12px">
+        <div><p class="lbl">Este grupo</p><h3>Grupo nuevo del taller</h3><p style="font-size:12px;color:var(--t2);margin-top:3px">Recibe las visitas de las landings sin conjunto propio.</p></div>
+        <div class="nums">
+          <div><small>Miembros</small><b class="num">212</b><em>+14 hoy</em></div>
+          <div><small>Agendaron</small><b class="num">3</b></div>
+        </div>
+        <div class="box"><div class="fila"><svg class="ico" style="color:var(--ok)"><use href="#i-check"/></svg><b>Link guardado en Work</b></div><small>chat.whatsapp.com/Hk2…  ·  lo usan las landings</small></div>
+        <div class="msg-sig">
+          <div class="fila"><span class="lbl" style="color:var(--mgl)">20:30 · Dolor 1</span><span class="sp"></span><span class="badge">en 12 min</span></div>
+          <p>«Hola a todos 👋 el sábado arrancamos con algo que nos pasa a todos los que preparamos un examen…»</p>
+          <button class="cta" id="dejar"><svg class="ico"><use href="#i-send"/></svg>Dejar listo en el chat</button>
+        </div>
+        <div><p class="lbl" style="margin-bottom:6px">Después, en este grupo</p>
+          <div class="cola"><div><b>Mar</b>20:30 · Caso Kiandra</div><div><b>Mié</b>20:30 · Dolor 2</div><div><b>Jue</b>20:30 · Caso Ariel</div></div></div>
+      </div>
+
+      <!-- caso: grupo nuevo, sin vincular -->
+      <div id="p-nuevo" hidden style="display:grid;gap:12px">
+        <div><p class="lbl">Grupo nuevo</p><h3>CG2 19/12</h3><p style="font-size:12px;color:var(--t2);margin-top:3px">Lo creaste hace 2 minutos. Por el nombre parece del conjunto «Caliente · seguidores».</p></div>
+        <label style="display:grid;gap:5px"><span class="lbl">Es el grupo de</span>
+          <select class="selec"><option>Caliente · seguidores (conjunto de anuncios)</option><option>Frío · residentes MX (conjunto de anuncios)</option><option>Grupo nuevo del taller</option><option>Grupo de antiguos</option><option>No es del taller</option></select></label>
+        <div class="box"><div class="fila"><svg class="ico" style="color:var(--az)"><use href="#i-link"/></svg><b>El link lo saco yo</b></div><small>Al vincularlo, la extensión abre «Invitar con enlace», copia el link y lo guarda en Work. Las landings de ese conjunto empiezan a mandar acá.</small></div>
+        <button class="cta" id="vincular"><svg class="ico"><use href="#i-link"/></svg>Vincular al taller</button>
+      </div>
+    </aside>
+  </div>
+  <div class="fila" style="margin-top:12px;gap:8px"><button class="btn" data-caso="vinculado">Grupo vinculado</button><button class="btn" data-caso="nuevo">Grupo nuevo</button></div>
+</section>
+
+<!-- ESCENA 3 · Meet -->
+<p class="nota" data-nota="meet" hidden>El contador flota sobre el Meet de Dari (se puede mover). Cuenta solo; Dari marca cuándo empieza y termina el pitch.</p>
+<section class="escena" data-escena="meet" hidden>
+  <div class="meet">
+    <div class="meet-grilla">
+      <div class="cam grande"></div>
+      <div class="cam">Mario</div><div class="cam">Dari</div><div class="cam">+59</div>
+    </div>
+    <div class="meet-barra"><span></span><span></span><span></span><span class="col"></span><span class="gente">👥 61</span></div>
+
+    <div class="contador ln">
+      <div class="fila"><svg class="ico" style="color:var(--t3)"><use href="#i-grip"/></svg><span class="dot vivo" style="--c:var(--err)"></span><span class="lbl" style="color:var(--t1)">En vivo · 17:34</span><span class="sp"></span><span class="badge" style="--c:var(--ok)">Guardando</span></div>
+      <div class="grande-num"><b class="num" id="n-vivo">61</b><small>personas ahora<br>sin contar a Mario ni a Dari</small></div>
+      <svg class="spark" viewBox="0 0 270 44" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF3FA4" stop-opacity=".45"/><stop offset="1" stop-color="#FF3FA4" stop-opacity="0"/></linearGradient></defs><path d="M0 40 L20 34 L40 26 L60 18 L80 12 L100 9 L120 7 L140 6 L160 7 L180 8 L200 9 L220 9 L240 10 L270 10 L270 44 L0 44Z" fill="url(#g)"/><path d="M0 40 L20 34 L40 26 L60 18 L80 12 L100 9 L120 7 L140 6 L160 7 L180 8 L200 9 L220 9 L240 10 L270 10" fill="none" stroke="#FF3FA4" stroke-width="2"/></svg>
+      <div class="marcas">
+        <div><span>Pico</span><b class="num">64 · 17:22</b></div>
+        <div><span>Empezó el pitch</span><b class="num" id="m-ini"><span class="vacio">—</span></b></div>
+        <div><span>Terminó el pitch</span><b class="num" id="m-fin"><span class="vacio">—</span></b></div>
+      </div>
+      <div class="pitch"><button class="cta" id="b-ini">Empieza el pitch</button><button class="btn" id="b-fin" disabled style="opacity:.4">Termina</button></div>
+      <p class="min">Al cerrar el Meet, los números van solos a Work.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function escena(n) {
+  $$('[data-escena]').forEach(x => x.hidden = x.dataset.escena !== n);
+  $$('[data-nota]').forEach(x => x.hidden = x.dataset.nota !== n);
+  $$('.mk [data-e]').forEach(b => b.classList.toggle('on', b.dataset.e === n));
+}
+function caso(c) {
+  $('#p-vinculado').hidden = c !== 'vinculado'; $('#p-nuevo').hidden = c !== 'nuevo';
+  $$('[data-chat]').forEach(x => x.classList.toggle('sel', x.dataset.chat === (c === 'nuevo' ? 'cg2' : 'nuevos')));
+  $('#wa-titulo').innerHTML = c === 'nuevo' ? 'CG2 19/12<small style="display:block;font-size:11px;color:#7f868f;font-weight:500">1 participante</small>' : 'WS 19/12 · Nuevos<small style="display:block;font-size:11px;color:#7f868f;font-weight:500">212 participantes</small>';
+}
+const hora = () => new Date().toTimeString().slice(0, 5);
+document.addEventListener('click', e => {
+  const t = e.target;
+  const b = t.closest('.mk [data-e]'); if (b) return escena(b.dataset.e);
+  const ir = t.closest('[data-ir]'); if (ir) { escena(ir.dataset.ir); caso('vinculado'); return; }
+  const c = t.closest('[data-caso]'); if (c) return caso(c.dataset.caso);
+  const ch = t.closest('[data-chat]'); if (ch) return caso(ch.dataset.chat === 'cg2' ? 'nuevo' : 'vinculado');
+  if (t.closest('#dejar')) {
+    $('#caja').textContent = 'Hola a todos 👋 el sábado arrancamos con algo que nos pasa a todos los que preparamos un examen: leemos, subrayamos y a la semana no queda nada.\n\nEl sábado te muestro por qué pasa y qué hacer en su lugar.';
+    $('#caja').classList.add('lista'); $('#env').classList.add('pulsa'); $('#aviso').hidden = false; return;
+  }
+  if (t.closest('#env') && $('#caja').classList.contains('lista')) {
+    $('#caja').textContent = 'Escribí un mensaje'; $('#caja').classList.remove('lista'); $('#env').classList.remove('pulsa');
+    $('#aviso').innerHTML = '<span class="dot" style="--c:var(--ok)"></span>Enviado. Lo marqué como mandado en Work.';
+    const d = document.createElement('div'); d.className = 'burb yo'; d.innerHTML = 'Hola a todos 👋 el sábado arrancamos con algo que nos pasa a todos…<small>20:30</small>'; $('.wa-msgs').appendChild(d);
+    setTimeout(() => $('#aviso').hidden = true, 2500); return;
+  }
+  if (t.closest('#vincular')) {
+    $('#vincular').innerHTML = '<svg class="ico"><use href="#i-check"/></svg>Vinculado · link guardado'; $('#vincular').style.background = 'var(--ok)';
+    const m = document.createElement('span'); m.className = 'marca'; m.textContent = 'L'; $('[data-chat="cg2"]').appendChild(m); return;
+  }
+  if (t.closest('#b-ini')) { $('#m-ini').textContent = `${$('#n-vivo').textContent} · 17:48`; $('#b-ini').disabled = true; $('#b-ini').style.opacity = .4; $('#b-fin').disabled = false; $('#b-fin').style.opacity = 1; return; }
+  if (t.closest('#b-fin') && !$('#b-fin').disabled) { $('#m-fin').textContent = '47 · 18:12'; $('#b-fin').disabled = true; $('#b-fin').style.opacity = .4; }
+});
+</script>
+</body>
+</html>

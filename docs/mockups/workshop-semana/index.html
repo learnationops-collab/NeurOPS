@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop de la semana · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup (súper plan de workshops, Fase 1): la herramienta Workshop de Dari pasa a ser una sola pantalla, la semana
+   del taller, al estilo de «Estudiar» de la Academia. Siguiente, Historial y Ayuda son botones que abren modales.
+   Datos de ejemplo: hoy es el lunes 14/12, taller el sábado 19/12 a las 17:00. */
+:root{--mg:var(--ln-brand,#FF3FA4);--mgl:#ff6ad5;--az:#5b7cff;--ok:#2fbf8f;--okl:#5fe0b4;--wa:#25D366;--warn:#d9a441;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.08));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.92));--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.mk{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin-right:6px}.mk span{margin-left:10px;color:var(--t3)}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+@keyframes fd{from{opacity:0;transform:translateY(10px);filter:blur(3px)}}
+@keyframes pv{from{opacity:0;transform:scale(.96) translateY(10px)}}
+@keyframes ctaG{0%,100%{box-shadow:0 8px 26px -10px rgba(255,63,164,.7)}50%{box-shadow:0 10px 34px -8px rgba(255,63,164,.95)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+main{max-width:1320px;margin:0 auto;padding:26px 28px 60px;display:grid;gap:18px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:fd .4s ease backwards}
+[data-tema-modo="claro"] .glass{background:var(--ln-window-bg,#fff)}
+.lbl{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.btn{white-space:nowrap;height:40px;padding:0 15px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.sm{height:32px;padding:0 11px;font-size:10.5px}
+.btn svg,.cta svg,.xb svg{width:16px;height:16px}
+.cta{white-space:nowrap;height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;cursor:pointer;animation:ctaG 4s ease-in-out infinite;transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+.badge{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.xb{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--t3);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.xb:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.xb:disabled{opacity:.3;cursor:default}
+.tic{width:40px;height:40px;flex-shrink:0;border-radius:11px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 12%,transparent) 70%);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:#fff}
+.tic.sm{width:30px;height:30px;border-radius:9px}
+.tic svg{width:18px;height:18px}.tic.sm svg{width:14px;height:14px}
+
+/* cabecera: título y botones en la misma fila */
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;animation:fd .35s ease backwards}
+.cab h1{font-size:30px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.cab .sub{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sp{flex:1}
+
+/* cuerpo */
+.g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{padding:22px;display:grid;gap:14px}
+.card-cab{display:flex;align-items:center;gap:12px}
+.card-cab h2{font-size:18px;font-weight:900}
+.ring{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:conic-gradient(var(--mg) calc(var(--p)*1%),rgba(255,255,255,.1) 0);transition:background .6s}
+.ring b{width:46px;height:46px;border-radius:50%;background:#0a0e3d;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+[data-tema-modo="claro"] .ring b{background:var(--ln-window-bg,#fff);box-shadow:none}
+
+/* tareas de hoy */
+.hi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);transition:border-color .3s,background .3s,opacity .3s;animation:fd .35s ease backwards}
+.hi .hora{width:52px;flex-shrink:0;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+.hi .hora small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.hi .tx{flex:1;min-width:0}
+.hi .tx b{font-size:14px;font-weight:800}
+.hi .tx p{font-size:12.5px;color:var(--t2);margin-top:2px;line-height:1.4}
+.hi.ya{border-color:color-mix(in srgb,var(--mg) 65%,transparent);background:color-mix(in srgb,var(--mg) 8%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 12%,transparent)}
+.hi.hecha{opacity:.5}.hi.hecha .tx b{text-decoration:line-through}
+.hi.solo{border-style:dashed;background:transparent}
+.chk{width:30px;height:30px;flex-shrink:0;border-radius:50%;border:2px solid var(--bd);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:transparent;transition:all .2s}
+.chk svg{width:15px;height:15px}
+.chk:hover{border-color:var(--ok);color:var(--ok)}
+.hecha .chk{background:var(--ok);border-color:var(--ok);color:#04140d}
+.pegar{display:flex;gap:8px;margin-top:8px}
+.field{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:rgba(2,6,23,.45);font-size:13px;font-weight:600;outline:none}
+[data-tema-modo="claro"] .field{background:var(--ln-input-bg,#f4f5fb)}
+.field:focus{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 20%,transparent)}
+
+/* checklist del taller */
+.it{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:10px}
+.it .tx{flex:1;min-width:0}
+.it b{font-size:13.5px;font-weight:800}.it small{display:block;font-size:12px;color:var(--t3);margin-top:1px}
+.pbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:2px 6px 4px 48px}
+.pbar span{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--mg),var(--mgl))}
+.st2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st2 div{padding:10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--bd2)}
+.st2 small{display:block;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.st2 b{font-size:21px;font-weight:900}
+
+/* la semana */
+.sem{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.wk{display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--bd2);min-width:0;min-height:190px}
+.wk.hoy{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 12%,transparent)}
+.wk.taller{border-color:var(--az)}
+.wk>span{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--t2)}
+.ev{display:grid;gap:1px;padding:6px 8px;border-radius:8px;font-size:11.5px;line-height:1.3;background:color-mix(in srgb,var(--c) 13%,transparent);border-left:3px solid var(--c)}
+.ev b{font-size:11.5px}.ev span{color:var(--t2)}
+.ley{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--t2)}
+.ley i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
+
+/* modales */
+.ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,6,23,.62);backdrop-filter:blur(6px);animation:fd .25s}
+.ov[hidden],[hidden]{display:none!important}
+.modal{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 40%,rgba(10,14,48,.6)),rgba(10,14,48,.9);backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 50px 120px -30px rgba(0,0,0,.95);animation:pv .35s cubic-bezier(.2,.9,.3,1.2);display:flex;flex-direction:column;gap:16px}
+.modal.ancho{width:min(860px,100%)}
+[data-tema-modo="claro"] .modal{background:var(--ln-popover-bg,#fff);border-color:var(--bd)}
+.mcab{display:flex;align-items:center;gap:12px}
+.mcab h2{font-size:20px;font-weight:900}
+.mcab .sub{font-size:12.5px;color:var(--t2);margin-top:2px}
+.campo{display:grid;gap:6px}
+.dos{display:grid;grid-template-columns:1fr 140px;gap:10px}
+.pie{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* historial */
+.trw{width:100%;display:grid;grid-template-columns:1.5fr repeat(5,1fr) 70px;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:0;background:transparent;text-align:left;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums;transition:background .2s}
+.trw:hover{background:rgba(255,255,255,.06)}
+.trw.h{cursor:default;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.trw.h:hover{background:none}
+.trw b{font-weight:800}
+/* embudo */
+.eb{display:grid;grid-template-columns:170px 1fr 48px;gap:12px;align-items:center;font-size:12.5px}
+.eb>span{color:var(--t2)}
+.tbar{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.tbar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c)}
+.eb b{text-align:right;font-variant-numeric:tabular-nums}
+.ptab{display:flex;gap:4px;padding:3px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);width:max-content}
+.ptab button{height:30px;padding:0 12px;border:0;border-radius:8px;background:transparent;font-size:12px;font-weight:800;color:var(--t2);cursor:pointer}
+.ptab button.on{background:rgba(255,255,255,.1);color:var(--t1)}
+@media(max-width:1000px){.g{grid-template-columns:1fr}.sem{grid-template-columns:repeat(3,1fr)}}
+.est{display:grid;gap:4px}
+.es{display:flex;align-items:flex-start;gap:12px;padding:9px 6px;border-radius:10px}
+.es .tx{flex:1;min-width:0}
+.es b{font-size:13.5px;font-weight:800}.es small{display:block;font-size:12px;color:var(--t2);margin-top:2px;line-height:1.4}
+.es .ic{width:24px;height:24px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;margin-top:1px}
+.es .ic svg{width:13px;height:13px}
+.es.ok .ic{background:var(--ok);color:#04140d}
+.es.ok b{color:var(--t2)}
+.es.falta{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.es.falta .ic{background:var(--warn);color:#1a1204}
+.es.curso .ic{background:conic-gradient(var(--mg) calc(var(--p)*1%),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}
+.es.luego .ic{border:2px dashed var(--bd)}
+.es.luego b{color:var(--t2)}
+.pbar2{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 4px}
+.pbar2 i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--mg),var(--mgl))}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup · Workshop de la semana</b>
+  <span>Tema</span><button data-tema="learnation" class="on">Learnation</button><button data-tema="solido">Sólido</button><button data-tema="relampago">Relámpago</button><button data-tema="puro">Puro</button>
+  <button data-modo="oscuro" class="on">Oscuro</button><button data-modo="claro">Claro</button>
+  <span>Siguiente</span><button data-sig="falta" class="on">Falta</button><button data-sig="listo">Listo</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<main>
+  <!-- Cabecera: título y botones en una fila. Siguiente lleva un punto: amarillo si falta configurarlo, verde si está. -->
+  <header class="cab">
+    <div>
+      <p class="lbl">Workshop de la semana</p>
+      <h1>Sábado 19/12 · 17:00</h1>
+      <div class="sub"><span class="badge" style="--c:var(--mg)">Faltan 5 días</span><span class="badge" style="--c:var(--ok)">Campaña activa</span><span class="badge" style="--c:var(--az)">Meet propio</span></div>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" data-abrir="siguiente"><svg><use href="#i-cal"/></svg>Siguiente <span class="dot" id="dot-sig" style="--c:var(--warn)"></span></button>
+    <button class="btn" data-abrir="historial"><svg><use href="#i-hist"/></svg>Historial</button>
+    <button class="xb" data-abrir="ayuda" aria-label="Ayuda"><svg><use href="#i-help"/></svg></button>
+  </header>
+
+  <div class="g">
+    <!-- HOY -->
+    <section class="glass card" style="animation-delay:.05s">
+      <div class="card-cab">
+        <div class="ring" id="ring" style="--p:50"><b id="ring-n">2/4</b></div>
+        <div><p class="lbl">Lunes 14/12</p><h2>Hoy te toca</h2></div>
+      </div>
+      <div class="hi hecha" style="animation-delay:.1s">
+        <button class="chk" aria-label="Hecha"><svg><use href="#i-check"/></svg></button>
+        <span class="hora">8:40<small>hecha</small></span>
+        <span class="tx"><b>Pegar el link del grupo de antiguos</b><p>Lo usa la invitación de la campaña.</p></span>
+      </div>
+      <div class="hi" style="animation-delay:.14s">
+        <button class="chk" aria-label="Hecha"><svg><use href="#i-check"/></svg></button>
+        <span class="hora">—<small>hoy</small></span>
+        <span class="tx"><b>Crear 2 grupos de anuncios nuevos</b><p>«Frío · residentes MX» y «Caliente · seguidores» arrancaron el viernes y sus landings mandan al grupo general.</p>
+          <span class="pegar"><input class="field" placeholder="Frío · residentes MX · chat.whatsapp.com/…"><button class="btn sm">Guardar</button></span>
+          <span class="pegar"><input class="field" placeholder="Caliente · seguidores · chat.whatsapp.com/…"><button class="btn sm">Guardar</button></span></span>
+      </div>
+      <div class="hi ya" style="animation-delay:.18s">
+        <button class="chk" aria-label="Hecha"><svg><use href="#i-check"/></svg></button>
+        <span class="hora">20:30<small>grupo</small></span>
+        <span class="tx"><b>Mensaje al grupo · Dolor 1</b><p>«Hola a todos 👋 el sábado arrancamos con…» · grupo Ambos</p></span>
+        <button class="cta"><svg><use href="#i-copy"/></svg>Copiar y abrir</button>
+      </div>
+      <div class="hi hecha" style="animation-delay:.22s">
+        <button class="chk" aria-label="Hecha"><svg><use href="#i-check"/></svg></button>
+        <span class="hora">9:00<small>solo</small></span>
+        <span class="tx"><b>Campaña · 129 invitaciones</b><p>101 entregadas · 7 tocaron «Darme acceso» · 2 bajas</p></span>
+      </div>
+      <div class="hi solo" style="animation-delay:.26s">
+        <span class="tic sm" style="--c:var(--az)"><svg><use href="#i-bell"/></svg></span>
+        <span class="tx"><p>También salen solos <b>3 recordatorios privados</b> y la tanda de mañana a las 9:00. A la hora de cada mensaje del grupo te llega un aviso.</p></span>
+      </div>
+    </section>
+
+    <!-- EL TALLER: un estado por fila (listo, en curso, falta, después) y una frase que dice qué pasa -->
+    <section class="glass card" style="animation-delay:.1s">
+      <div class="card-cab"><div><p class="lbl">Sábado 19/12</p><h2>Cómo viene el taller</h2></div></div>
+      <div class="est">
+        <div class="es falta"><span class="ic">!</span><span class="tx"><b>Faltan 2 grupos de anuncios</b><small>Las landings de esos anuncios mandan al grupo general. Está en «Hoy te toca».</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>Invitaciones a antiguos · funcionando</b><small>Hoy salieron 129 a las 9:00 · 7 pidieron acceso. Siguen solas cada mañana hasta el sábado.</small><span class="pbar2"><i style="width:17%"></i></span><small class="num">129 de 772</small></span></div>
+        <div class="es curso"><span class="ic" style="--p:17"></span><span class="tx"><b>Mensajes al grupo · 3 de 18</b><small>Los mandás vos; te avisamos a la hora de cada uno.</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>Grupos de WhatsApp pegados</b><small>El de nuevos (landings) y el de antiguos (invitación).</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>Landing al día</b><small>Muestra el sábado 19/12 en la hora de cada país y manda a cada visita al grupo de su conjunto de anuncios.</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>Anuncios de Meta · 4 conjuntos activos</b><small>Work los reconoce como de workshop porque llevan a la landing de la clase. US$ 84 gastados esta semana.</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>Meet creado</b><small>meet.google.com/abc-defg-hij · graba y transcribe solo</small></span></div>
+        <div class="es ok"><span class="ic"><svg><use href="#i-check"/></svg></span><span class="tx"><b>14 recordatorios programados</b><small>Mensajes privados a cada anotado. Salen solos.</small></span></div>
+        <div class="es luego"><span class="ic"></span><span class="tx"><b>El sábado, durante el vivo</b><small>Cargás cuántos había en el grupo y en el pitch. La grabación se sube sola.</small></span></div>
+      </div>
+      <div class="st2">
+        <div><small>En el grupo</small><b class="num">212</b></div>
+        <div><small>Pidieron acceso</small><b class="num">7</b></div>
+        <div><small>Agendaron</small><b class="num">0</b></div>
+        <div><small>Gasto Meta</small><b class="num">US$ 84</b></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LA SEMANA -->
+  <section class="glass card" style="animation-delay:.15s">
+    <div class="card-cab"><div><p class="lbl">Lunes a sábado</p><h2>La semana</h2></div><span class="sp"></span>
+      <span class="ley"><span><i style="--c:var(--mg)"></i>Campaña</span><span><i style="--c:var(--wa)"></i>Grupo</span><span><i style="--c:var(--az)"></i>Privados</span><span><i style="--c:var(--warn)"></i>Te toca</span></span></div>
+    <div class="sem">
+      <div class="wk hoy"><span>Lun 14 · hoy</span>
+        <div class="ev" style="--c:var(--warn)"><b>Grupos por conjunto</b><span>2 faltan</span></div>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 129</b><span>Opening Ariel</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>20:30</b><span>Dolor 1</span></div></div>
+      <div class="wk"><span>Mar 15</span>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 129</b><span>Opening</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>20:30</b><span>Caso Kiandra</span></div></div>
+      <div class="wk"><span>Mié 16</span>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 129</b><span>Opening</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>20:30</b><span>Dolor 2</span></div></div>
+      <div class="wk"><span>Jue 17</span>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 129</b><span>Opening</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>20:30</b><span>Caso Ariel</span></div></div>
+      <div class="wk"><span>Vie 18</span>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 128</b><span>Opening</span></div>
+        <div class="ev" style="--c:var(--az)"><b>19:00</b><span>Aviso del día antes</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>20:30 → 23:30</b><span>4 al grupo</span></div></div>
+      <div class="wk taller"><span>Sáb 19 · taller</span>
+        <div class="ev" style="--c:var(--mg)"><b>9:00 · 128</b><span>Últimos</span></div>
+        <div class="ev" style="--c:var(--wa)"><b>10:00 → 16:55</b><span>11 al grupo</span></div>
+        <div class="ev" style="--c:var(--warn)"><b>17:00</b><span>Taller · conteos del vivo</span></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL · SIGUIENTE -->
+<div class="ov" data-modal="siguiente" hidden>
+  <div class="modal" role="dialog" aria-label="Siguiente taller">
+    <div class="mcab"><span class="tic" style="--c:var(--mg)"><svg><use href="#i-cal"/></svg></span>
+      <div><h2>Siguiente taller</h2><p class="sub" id="sig-sub">Falta configurarlo. Con la fecha y el grupo alcanza.</p></div><span class="sp"></span>
+      <button class="xb" data-cerrar aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+    <div id="sig-falta" style="display:grid;gap:14px">
+      <div class="dos">
+        <label class="campo"><span class="lbl">Fecha</span><input class="field" value="Sábado 26/12/2026"></label>
+        <label class="campo"><span class="lbl">Hora (ARG)</span><input class="field" value="17:00"></label>
+      </div>
+      <label class="campo"><span class="lbl">Grupo de WhatsApp</span><input class="field" placeholder="https://chat.whatsapp.com/…"></label>
+      <div class="pie"><button class="btn" data-cerrar>Después</button><button class="cta">Guardar</button></div>
+    </div>
+    <div id="sig-listo" hidden style="display:grid;gap:6px">
+      <div class="it"><span class="tic sm" style="--c:var(--ok)"><svg><use href="#i-users"/></svg></span><span class="tx"><b>Grupo de WhatsApp</b><small>chat.whatsapp.com/K4…</small></span><span class="badge" style="--c:var(--ok)">Listo</span></div>
+      <div class="it"><span class="tic sm" style="--c:var(--az)"><svg><use href="#i-video"/></svg></span><span class="tx"><b>Meet, mensajes y recordatorios</b><small>se arman solos</small></span><span class="badge" style="--c:var(--az)">Solo</span></div>
+      <div class="it"><span class="tic sm" style="--c:var(--mg)"><svg><use href="#i-send"/></svg></span><span class="tx"><b>Campaña a antiguos</b><small>arranca el lunes 21 · Opening Ángela</small></span><span class="badge" style="--c:var(--mg)">Solo</span></div>
+      <div class="pie"><button class="btn">Saltear este sábado</button><button class="btn">Editar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL · HISTORIAL (la lista y, al tocar uno, su análisis en el mismo modal) -->
+<div class="ov" data-modal="historial" hidden>
+  <div class="modal ancho" role="dialog" aria-label="Historial">
+    <div id="h-lista" style="display:grid;gap:14px">
+      <div class="mcab"><span class="tic" style="--c:var(--az)"><svg><use href="#i-hist"/></svg></span>
+        <div><h2>Historial</h2><p class="sub">Tocá un taller para ver su análisis.</p></div><span class="sp"></span>
+        <button class="xb" data-cerrar aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+      <div>
+        <div class="trw h"><span>Taller</span><span>Grupo</span><span>Show up</span><span>Agendas</span><span>Ventas</span><span>Gasto</span><span>ROAS</span></div>
+        <button class="trw" data-t="12/12|Opening Ariel|412|388|238|61|44|31|14|9|2|3,4×|ok"><b>Sáb 12/12</b><span>238</span><span>61</span><span>9</span><span>2</span><span>US$ 412</span><span class="badge" style="--c:var(--ok)">3,4×</span></button>
+        <button class="trw" data-t="05/12|Opening Kiandra|380|350|201|54|40|27|11|7|1|1,9×|warn"><b>Sáb 05/12</b><span>201</span><span>54</span><span>7</span><span>1</span><span>US$ 380</span><span class="badge" style="--c:var(--warn)">1,9×</span></button>
+        <button class="trw" data-t="28/11|Opening Ángela|355|330|187|49|35|25|10|6|2|4,1×|ok"><b>Sáb 28/11</b><span>187</span><span>49</span><span>6</span><span>2</span><span>US$ 355</span><span class="badge" style="--c:var(--ok)">4,1×</span></button>
+        <button class="trw" data-t="21/11|Opening Ariel|340|305|176|40|28|19|6|4|0|—|err"><b>Sáb 21/11</b><span>176</span><span>40</span><span>4</span><span>0</span><span>US$ 340</span><span class="badge" style="--c:var(--err)">—</span></button>
+      </div>
+    </div>
+    <div id="h-detalle" hidden style="display:grid;gap:16px">
+      <div class="mcab">
+        <button class="xb" data-volver aria-label="Volver al historial"><svg><use href="#i-back"/></svg></button>
+        <div><p class="lbl" id="h-fecha"></p><h2 id="h-nom"></h2></div><span class="sp"></span>
+        <span class="badge" id="h-roas"></span>
+        <button class="xb" data-mover="-1" aria-label="Taller más nuevo"><svg><use href="#i-back"/></svg></button>
+        <button class="xb" data-mover="1" aria-label="Taller anterior"><svg><use href="#i-next"/></svg></button>
+        <button class="xb" data-cerrar aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+      <div class="ptab"><button class="on" data-h="embudo">Embudo</button><button data-h="anuncios">Anuncios</button><button data-h="grabacion">Grabación</button></div>
+      <div data-hv="embudo" style="display:grid;gap:16px"><div id="h-emb" style="display:grid;gap:9px"></div>
+        <div class="st2"><div><small>Gasto</small><b class="num" id="h-gasto"></b></div><div><small>Por lead</small><b class="num" id="h-cpl"></b></div><div><small>Por agenda</small><b class="num" id="h-cpa"></b></div><div><small>Ventas</small><b class="num" id="h-v"></b></div></div></div>
+      <p data-hv="anuncios" hidden style="font-size:13px;color:var(--t2)">La tabla de anuncios de Meta del taller contra los tres anteriores, la misma de Marketing › Workshops.</p>
+      <p data-hv="grabacion" hidden style="font-size:13px;color:var(--t2)">El link de la grabación y la config del replay. Con el Meet propio se cargan solos el domingo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL · AYUDA -->
+<div class="ov" data-modal="ayuda" hidden>
+  <div class="modal" role="dialog" aria-label="Ayuda">
+    <div class="mcab"><span class="tic" style="--c:var(--az)"><svg><use href="#i-help"/></svg></span><div><h2>Cómo funciona</h2></div><span class="sp"></span>
+      <button class="xb" data-cerrar aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+    <div style="display:grid;gap:10px;font-size:13.5px;line-height:1.5;color:var(--t2)">
+      <p>Siempre hay dos talleres por delante. Cada uno se arma solo con su Meet, sus recordatorios, la campaña a antiguos de lunes a sábado y los mensajes del grupo.</p>
+      <p>Lo que WhatsApp no deja hacer por API queda para vos: crear los grupos, pegar sus links y mandar los mensajes del grupo a su hora. Eso aparece en «Hoy te toca».</p>
+      <p>En «Siguiente» configurás el taller de la semana que viene; con la fecha y el grupo alcanza. En «Historial» ves cómo le fue a cada taller.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const volver = () => { $('#h-lista').hidden = false; $('#h-detalle').hidden = true; };
+const abrirModal = n => { $(`[data-modal="${n}"]`).hidden = false; if (n === 'historial') volver(); };
+const cerrarModal = () => $$('.ov').forEach(o => o.hidden = true);
+const filas = $$('.trw[data-t]'); let actual = 0;
+const usd = n => 'US$ ' + Math.round(n).toLocaleString('es');
+function detalle(i) {
+  actual = i; const [fecha, nom, gasto, clics, grupo, show, pitch, fin, apl, ag, ven, roas, tono] = filas[i].dataset.t.split('|'); const n = Number;
+  $('#h-fecha').textContent = 'Sábado ' + fecha; $('#h-nom').textContent = 'Workshop · ' + nom;
+  const r = $('#h-roas'); r.textContent = 'ROAS ' + roas; r.style.setProperty('--c', `var(--${tono})`);
+  const pasos = [['Clics «unirme» (Meta)', clics, 'var(--az)'], ['Entraron al grupo', grupo, 'var(--az)'], ['Show up', show, 'var(--mg)'], ['Al empezar el pitch', pitch, 'var(--mg)'], ['Al terminar el pitch', fin, 'var(--mg)'], ['Aplicaron', apl, 'var(--az)'], ['Agendaron', ag, 'var(--az)'], ['Compraron', ven, 'var(--ok)']];
+  $('#h-emb').innerHTML = pasos.map(([l, v, c]) => `<div class="eb"><span>${l}</span><span class="tbar"><i style="width:${Math.max(2, n(v) / n(clics) * 100)}%;--c:${c}"></i></span><b>${v}</b></div>`).join('');
+  $('#h-gasto').textContent = usd(n(gasto)); $('#h-cpl').textContent = usd(n(gasto) / n(grupo));
+  $('#h-cpa').textContent = n(ag) ? usd(n(gasto) / n(ag)) : '—'; $('#h-v').textContent = ven;
+  $('[data-mover="-1"]').disabled = i === 0; $('[data-mover="1"]').disabled = i === filas.length - 1;
+  $('#h-lista').hidden = true; $('#h-detalle').hidden = false;
+}
+function contar() {
+  const t = $$('.hi:not(.solo)'), h = t.filter(x => x.classList.contains('hecha')).length;
+  $('#ring-n').textContent = `${h}/${t.length}`; $('#ring').style.setProperty('--p', h / t.length * 100);
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const b = t.closest('.mk button');
+  if (b) {
+    if (b.dataset.tema) document.documentElement.dataset.tema = b.dataset.tema;
+    if (b.dataset.modo) document.documentElement.dataset.temaModo = b.dataset.modo;
+    if (b.dataset.sig) { const listo = b.dataset.sig === 'listo'; $('#sig-falta').hidden = listo; $('#sig-listo').hidden = !listo;
+      $('#sig-sub').textContent = listo ? 'Sábado 26/12 · 17:00 · listo' : 'Falta configurarlo. Con la fecha y el grupo alcanza.';
+      $('#dot-sig').style.setProperty('--c', listo ? 'var(--ok)' : 'var(--warn)'); }
+    const grupo = b.dataset.tema ? '[data-tema]' : b.dataset.modo ? '[data-modo]' : '[data-sig]';
+    $$('.mk ' + grupo).forEach(x => x.classList.toggle('on', x === b)); return;
+  }
+  const a = t.closest('[data-abrir]'); if (a) return abrirModal(a.dataset.abrir);
+  if (t.closest('[data-cerrar]') || t.classList.contains('ov')) return cerrarModal();
+  if (t.closest('[data-volver]')) return volver();
+  const f = t.closest('.trw[data-t]'); if (f) return detalle(filas.indexOf(f));
+  const m = t.closest('[data-mover]'); if (m) return detalle(actual + Number(m.dataset.mover));
+  const h = t.closest('[data-h]'); if (h) { $$('[data-h]').forEach(x => x.classList.toggle('on', x === h)); $$('[data-hv]').forEach(x => x.hidden = x.dataset.hv !== h.dataset.h); return; }
+  const c = t.closest('.chk'); if (c) { const hi = c.closest('.hi'); hi.classList.toggle('hecha'); hi.classList.remove('ya'); contar(); return; }
+  const cta = t.closest('.hi .cta'); if (cta) { const hi = cta.closest('.hi'); hi.classList.add('hecha'); hi.classList.remove('ya'); cta.remove(); contar(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
+</script>
+</body>
+</html>

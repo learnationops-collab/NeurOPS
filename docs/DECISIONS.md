@@ -4662,3 +4662,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** calcular lo que hace falta para una meta de cash. El estado `meta` del hook queda sin uso, para no tocar los escenarios guardados.
 - **Consecuencias:** sin migración.
 
+
+## ADR-W553: extensión «Work» para el navegador, en dos versiones (tienda y zip)
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 5) · **Estado:** propuesta (mockup `docs/mockups/extension-taller/`).
+- **Contexto:** lo que la API no da (crear grupos de WhatsApp, contar sus miembros, contar el vivo del Meet y marcar el pitch) hoy lo tipea Dari. Se evaluó un .exe (Electron o Tauri): Google bloquea el inicio de sesión dentro de esas apps y WhatsApp Web hay que disfrazarlo de Chrome, así que se descartó. La extensión trabaja donde ya están las sesiones.
+- **Decisión:**
+  - Una extensión «Work» que es solo una cáscara: el panel es una página de Work y las reglas para leer WhatsApp Web y el Meet llegan de Work como datos. Casi todos los cambios salen con el despliegue de Work, sin versión nueva.
+  - Módulos por rol. El primero es Workshop, solo para Dari. Después pueden venir Llamadas (closers en el Meet) y Setting (WhatsApp Web).
+  - Workshop en WhatsApp Web: reconoce los grupos del taller, cuenta miembros, vincula un grupo nuevo a su conjunto de anuncios sacando el link solo, y deja escrito el mensaje del grupo en la caja: Dari aprieta Enviar y queda marcado en Work.
+  - Workshop en el Meet: contador flotante en el navegador de Dari (participante), con la curva, el pico y los botones «Empieza el pitch» y «Termina»; al cerrar, los números van a Work.
+  - Dos versiones: la de Chrome Web Store no listada (Chrome la actualiza solo; una GitHub Action la sube a revisión cuando cambia `extension/`) y la de zip para cargar descomprimida, que al abrir le pregunta a Work si su versión sigue sirviendo y, si no, manda a la descarga de la nueva.
+  - La primera publicación pide de entrada los permisos de WhatsApp Web, Meet y Work, para que la revisión más lenta cubra todo.
+- **Qué se pierde:** la de zip no se actualiza sola: cuando cambia la cáscara hay que bajarla de nuevo. La de la tienda espera la revisión de Google (de horas a 3 días; la primera, más). Si WhatsApp cambia su página, la lectura falla hasta que se actualizan las reglas en Work.
+- **Consecuencias:** la cifra «en el grupo», el show up y los números del pitch dejan de tipearse. Hace falta una cuenta de desarrollador de Chrome Web Store (US$ 5) y las credenciales de su API como secretos de GitHub.
