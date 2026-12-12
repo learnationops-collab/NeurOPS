@@ -12,7 +12,7 @@
 // Integraciones y la tarjeta de Calendar muestra el resultado.
 
 import { useState } from 'react';
-import { Bell, CalendarCheck, CalendarDays, ChevronLeft, Clock, Inbox, KeyRound, LifeBuoy, MessageCircle, Palette, PanelBottom, Timer, User, Users } from 'lucide-react';
+import { Bell, CalendarCheck, CalendarDays, ChevronLeft, Clock, Globe, Inbox, KeyRound, LifeBuoy, MessageCircle, Palette, PanelBottom, Timer, User, Users } from 'lucide-react';
 import { TarjetaCalendar, TarjetaWhatsapp } from '../pages/agendas_v2/secciones/conf/cuenta';
 import { TarjetaDisponibilidad, TarjetaSesiones } from '../pages/agendas_v2/secciones/conf/disponibilidad';
 import MisEventos from '../pages/agendas_v2/secciones/conf/MisEventos';
@@ -21,6 +21,7 @@ import TabApariencia from '../temas/TabApariencia';
 import { puedeElegirTema, useApariencia } from '../context/AparienciaContext';
 import { useTemaDeHoja } from './temaDeHoja';
 import TabDock from './TabDock';
+import TarjetaZona from './TarjetaZona';
 import TabInbox, { ROLES_INBOX } from '../pages/inbox/TabInbox';
 import { Tooltip } from '../components/standard';
 import { TabAyuda, TabCuenta, TabNotificaciones, TabSeguridad, IdentidadConfiguracion, resumenDe } from './configuracionSecciones';
@@ -32,6 +33,7 @@ const SECCIONES = [
     { id: 'datos', nombre: 'Tu cuenta', desc: 'Tu personaje, tu email y tus roles', Icono: User, grupo: 'Vos', para: () => true },
     { id: 'apariencia', nombre: 'Apariencia', desc: 'Tema, modo, efectos y letra', Icono: Palette, grupo: 'Vos', para: (rol) => puedeElegirTema(rol) },
     { id: 'dock', nombre: 'Dock', desc: 'Abajo o barra lateral', Icono: PanelBottom, grupo: 'Vos', para: () => true },
+    { id: 'zona', nombre: 'Zona horaria', desc: 'En qué hora ves todo', Icono: Globe, grupo: 'Vos', para: () => true },
     { id: 'notificaciones', nombre: 'Notificaciones', desc: 'Qué te avisa y por dónde', Icono: Bell, grupo: 'Vos', para: () => true },
     { id: 'inbox', nombre: 'Inbox', desc: 'Letra de la lista y qué se ve en cada conversación', Icono: Inbox, grupo: 'Trabajo', para: (rol) => ROLES_INBOX.includes(rol) },
     { id: 'disponibilidad', nombre: 'Disponibilidad', desc: 'Cuándo te ofrecemos a los leads', Icono: Clock, grupo: 'Trabajo', para: (rol) => RECIBEN_AGENDAS.includes(rol) },
@@ -59,6 +61,7 @@ function Cuerpo({ id, user }) {
     if (id === 'apariencia') return <TabApariencia />;
     if (id === 'dock') return <TabDock />;
     if (id === 'inbox') return <TabInbox user={user} />;
+    if (id === 'zona') return <TarjetaZona />;
     if (id === 'notificaciones') return <TabNotificaciones />;
     if (id === 'seguridad') return <TabSeguridad user={user} />;
     if (id === 'ayuda') return <TabAyuda />;

@@ -4738,3 +4738,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los avisos no se repiten: cada uno lleva su clave en el payload.
 - **Qué se pierde:** los avisos de 30 y 5 minutos de la PC de Kerwin (`scripts/avisos_leadership.ps1`) dejan de tener tareas de mensajes que leer. Un aviso de mensaje no sale si el reloj estuvo caído más de 1 h.
 - **Consecuencias:** cada uno elige en sus preferencias si recibe estos dos tipos de aviso (no son obligatorios).
+
+## ADR-W559: la zona horaria se ve y se elige en Configuración
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Configuración (`sesion/TarjetaZona.jsx`, `sesion/Configuracion.jsx`), `/auth/me/zona` (`app/api/puente_academia.py`), login (`app/api/auth.py`), `users.timezone_fija` · **Estado:** implementado. Del lado de la Academia, su ADR-392.
+- **Contexto:** a Eli el Ágora le mostraba las horas en una zona rara. Desde el 11/12 el chat toma sola la zona del navegador (Academy, `ChatEmbed::syncTimezone`) y el login de Work también, así que un equipo con otra zona cambiaba las horas sin que nadie lo viera ni lo pudiera corregir. Mario: «que en Configuración le aparezca la zona horaria en la que se está mostrando y que se pueda modificar».
+- **Decisión:**
+  - Configuración tiene la sección **Zona horaria** (grupo Vos, para todos los roles): la hora de ahora grande, la zona con su bandera y su GMT, y un desplegable con las zonas de la lista (las de los países de Agendamiento, más la actual si no está).
+  - La zona que se muestra es la de la Academia (con ella el Ágora pone las horas); si la Academia no responde, la de Work.
+  - Elegirla la guarda en Work y en la Academia (`POST /api/v1/puente/zona`) y la deja **fija** (`users.timezone_fija` acá, `timezone_fixed` allá): ni el login ni el chat la vuelven a cambiar por el navegador.
+  - Si el equipo marca otra zona, se dice cuál y «Usar esta» la elige (se compara por ciudad: America/Buenos_Aires y America/Argentina/Buenos_Aires son la misma).
+- **Qué se pierde:** con la zona fija, quien viaja tiene que cambiarla a mano. Las pantallas propias de Work (agendas, contadores) siguen poniendo las horas con el reloj del equipo, no con esta zona.
+- **Consecuencias:** migración `c4e6a8b0d2f1` (`users.timezone_fija`, por defecto falso: nadie queda fijo hasta que elija).

@@ -1226,3 +1226,7 @@
 - Dari recibe un aviso a la hora de cada mensaje del grupo; el aviso abre Workshop de la semana.
 - Desde 3 días antes, un aviso por día con lo que falta (grupos, landing con grupo viejo, campaña frenada); a los admin, los anuncios nuevos sin embudo.
 - Leadership queda con «crear los grupos» y «anotar el pitch» por taller.
+
+### 12/12/2026 · Zona horaria en Configuración (ADR-W559)
+- Configuración › Zona horaria muestra la hora y la zona en la que ves todo, y deja cambiarla.
+- La elegida se guarda también en la Academia y queda fija: el navegador ya no la cambia (era lo que le pasaba a Eli en el Ágora).

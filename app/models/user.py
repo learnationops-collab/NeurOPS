@@ -155,6 +155,8 @@ class User(UserMixin, db.Model):
     _role = db.Column('role', db.String(20), default=ROLE_CLOSER)
     roles_extra = db.Column(db.String(120), nullable=True)
     timezone = db.Column(db.String(50), default='America/La_Paz')
+    # La eligió a mano en Configuración (ADR-W559): el navegador del login ya no la cambia.
+    timezone_fija = db.Column(db.Boolean, default=False, server_default=sa.false(), nullable=False)
     is_active = db.Column(db.Boolean, default=True)
     two_chat_number = db.Column(db.String(20), nullable=True)
     # Cuándo el closer confirmó que le llega el WhatsApp de prueba a `two_chat_number` (Configuración).

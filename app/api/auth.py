@@ -87,7 +87,8 @@ def login():
     # para que los cálculos de "día calendario" en el backend (dashboard, mazo del closer, etc.)
     # siempre reflejen su zona horaria real en vez de un valor manual desactualizado.
     tz_from_browser = data.get('timezone')
-    if tz_from_browser and tz_from_browser != user.timezone:
+    # Si la eligió a mano en Configuración (timezone_fija, ADR-W559), queda la suya.
+    if tz_from_browser and not user.timezone_fija and tz_from_browser != user.timezone:
         import pytz
         try:
             pytz.timezone(tz_from_browser)

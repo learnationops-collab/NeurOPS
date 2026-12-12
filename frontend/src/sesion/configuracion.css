@@ -76,3 +76,12 @@
   color:var(--brand-secondary,#EC4899)}
 .av-iniciales.av-foto{overflow:hidden;padding:0}
 .av-iniciales.av-foto img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+
+/* Zona horaria (ADR-W559): la hora de ahora grande y la zona al lado */
+.thalamus .cu-zona{display:flex;align-items:center;gap:14px}
+.thalamus .cu-zona-hora{font-size:34px;font-weight:900;line-height:1;letter-spacing:-.02em;color:var(--text-on-surface);font-variant-numeric:tabular-nums;animation:cuZona .5s cubic-bezier(.16,1,.3,1)}
+.thalamus .cu-zona-txt{display:grid;gap:2px;min-width:0}
+.thalamus .cu-zona-txt b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--text-on-surface)}
+.thalamus .cu-zona-txt small{font-size:12px}
+@keyframes cuZona{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.thalamus .cu-zona-hora{animation:none}}

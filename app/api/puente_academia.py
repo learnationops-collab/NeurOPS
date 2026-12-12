@@ -87,6 +87,54 @@ def mandar_foto(user):
     threading.Thread(target=correr, daemon=True, name='foto-a-academy').start()
 
 
+def _zonas_json(actual):
+    """Las zonas de la lista (país y nombre) y, si la de la cuenta no está, también esa (con su ciudad)."""
+    from app.agendas_v2.nucleo.catalogos import ZONAS
+
+    zonas = [{'tz': z['tz'], 'c': z['c'], 'n': z['n']} for z in ZONAS]
+    if actual and not any(z['tz'] == actual for z in zonas):
+        zonas.append({'tz': actual, 'c': None, 'n': actual.split('/')[-1].replace('_', ' ')})
+    return zonas
+
+
+@bp.route('/auth/me/zona', methods=['GET', 'PUT'])
+@login_required
+def mi_zona():
+    """La zona horaria de la cuenta (ADR-W559, Academy ADR-392): la que se muestra en Configuración y se puede cambiar.
+    La que manda es la de la Academia (con ella el Ágora pone las horas); sin respuesta de allá, la de Work. Elegirla la
+    guarda en los dos lados y la deja fija: el navegador del login (acá) y el del chat (allá) ya no la pisan."""
+    import pytz
+
+    if request.method == 'PUT':
+        from app.models import get_impersonation_state
+        if get_impersonation_state()[0]:
+            return jsonify({'message': 'No se puede cambiar la zona mientras simulás a otro usuario'}), 403
+        tz = str((request.get_json(silent=True) or {}).get('zona') or '')
+        if tz not in pytz.all_timezones_set:
+            return jsonify({'message': 'Elegí una zona de la lista.'}), 400
+        current_user.timezone = tz
+        current_user.timezone_fija = True
+        db.session.commit()
+        academia = False
+        if current_user.email:
+            try:
+                LearnationService._request('POST', '/puente/zona', json={'email': current_user.email, 'zona': tz}, timeout=8)
+                academia = True
+            except Exception:
+                academia = False
+        return jsonify({'zona': tz, 'fija': True, 'academia': academia, 'zonas': _zonas_json(tz)}), 200
+
+    zona, fija = current_user.timezone, bool(current_user.timezone_fija)
+    if current_user.email:
+        try:
+            datos = LearnationService._request('GET', '/puente/zona', params={'email': current_user.email}, timeout=5) or {}
+            if datos.get('zona') in pytz.all_timezones_set:
+                zona, fija = datos['zona'], bool(datos.get('fija')) or fija
+        except Exception:
+            pass
+    return jsonify({'zona': zona, 'fija': fija, 'zonas': _zonas_json(zona)}), 200
+
+
 @bp.route('/academy/entrar', methods=['GET'])
 @login_required
 def entrar_a_academy():
