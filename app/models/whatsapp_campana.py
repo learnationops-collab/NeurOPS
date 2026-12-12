@@ -22,7 +22,7 @@ class WaCampana(db.Model):
     parametros = db.Column(db.JSON, nullable=True)  # qué va en {{1}}, {{2}}…: claves de `taller.VARIABLES`
     por_dia = db.Column(db.Integer, nullable=False, default=215)
     hora = db.Column(db.String(5), nullable=False, default='09:00')  # de Argentina
-    dias = db.Column(db.JSON, nullable=True)  # días de la semana en que sale (0 = lunes); por defecto lunes a jueves
+    dias = db.Column(db.JSON, nullable=True)  # días de la semana en que sale (0 = lunes); por defecto lunes a sábado
     sin_taller = db.Column(db.JSON, nullable=True)  # ['YYYY-MM-DD'] que no se vuelven a crear
     actualizado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 

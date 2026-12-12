@@ -1,4 +1,4 @@
-// La campaña del taller (ADR-W539): se arma una vez y sale sola de lunes a jueves a las 9:00 hasta cubrir la lista.
+// La campaña del taller (ADR-W539): se arma una vez y sale sola de lunes a sábado a las 9:00 hasta cubrir la lista.
 // A la izquierda cómo va y cómo se reparte hasta el taller; a la derecha lo que ve la persona.
 import { useState } from 'react';
 import { ChevronLeft, ListPlus } from 'lucide-react';

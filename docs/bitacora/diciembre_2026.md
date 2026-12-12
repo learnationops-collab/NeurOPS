@@ -1143,3 +1143,6 @@
 
 ### 11/12/2026 · La invitación de la campaña es el Opening (ADR-W541)
 - Se sacó el Opening del viernes del plan estándar y del 19/12: con la lista entera pasaba el tope de 250. El Opening es la invitación de lunes a jueves, una por persona.
+
+### 11/12/2026 · La campaña del taller sale de lunes a sábado (ADR-W542)
+- La invitación (el Opening) se reparte de lunes a sábado; el sábado sale a las 9:00 si el taller es después.

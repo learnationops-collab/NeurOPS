@@ -9,7 +9,7 @@ const TEMAS = [
         <p>La fecha y la hora se cambian desde la tarjeta. Si una semana no hay taller, «No hay taller esa semana» lo saca y no se vuelve a crear. Lo único que se carga a mano es el <b>link del grupo</b>: sin él la invitación no sale.</p>
     </>],
     ['campana', 'La campaña del taller', <>
-        <p>Se arma una vez. En la semana del taller, de lunes a jueves a las 9:00, sale la invitación a los que siguen en la lista, repartidos para cubrirla antes del jueves: es el Opening, uno por persona y por semana, así nunca se pasa el tope del día. Con el taller siguiente la lista arranca de nuevo: el que no contestó se vuelve a invitar.</p>
+        <p>Se arma una vez. En la semana del taller, de lunes a sábado a las 9:00 (el sábado, si el taller es más tarde), sale la invitación a los que siguen en la lista, repartidos para cubrirla antes del taller: es el Opening, uno por persona y por semana, así nunca se pasa el tope del día. Con el taller siguiente la lista arranca de nuevo: el que no contestó se vuelve a invitar.</p>
         <p><b>Se suma</b> (toca «Darme acceso»): le llegan los recordatorios. <b>Pide la baja</b>: sale para siempre. <b>WhatsApp no le entrega</b>: 30 días, o para siempre si no tiene WhatsApp. <b>3 invitaciones sin leer</b>: descansa un mes, así Meta no frena el número.</p>
         <p><b>Orden:</b> primero los que alguna vez contestaron, después los más nuevos.</p>
     </>],

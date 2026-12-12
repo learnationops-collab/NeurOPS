@@ -4551,3 +4551,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la invitación que sale de lunes a jueves es el Opening. Cada persona recibe uno solo por semana. Se sacó el paso del viernes del estándar y del plan del 19/12; quedan los 13 mensajes de Mario a quien toca «Darme acceso».
 - **Qué se pierde:** el segundo toque del viernes a quien no abrió la invitación.
 - **Consecuencias:** los recordatorios esperan el toque de «Darme acceso». La plantilla de la campaña tiene que traer ese botón; `invitacion_clase_antiguos` hoy solo tiene «Darme de baja» (ver la revisión de plantillas).
+
+## ADR-W542 · La campaña del taller sale de lunes a sábado
+
+- **Estado:** implementada. Ajusta ADR-W539 y ADR-W541.
+- **Contexto:** la campaña salía de lunes a jueves. Como la invitación es el Opening (uno por persona y por taller), no hace falta guardar el viernes ni el sábado: repartir en más días baja el pico diario.
+- **Decisión:** los días de campaña son de lunes a sábado de la semana del taller. El día del taller cuenta si la hora de la campaña (9:00) es antes del inicio, y esas filas vencen al empezar el taller. Todo lo de la semana es para el mismo taller.
+- **Qué se pierde:** nada.
+- **Consecuencias:** para el 19/12, unos 772 en 6 días: alrededor de 129 por día en vez de 193.

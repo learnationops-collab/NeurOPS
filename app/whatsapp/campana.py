@@ -1,7 +1,7 @@
 """La campaña del taller (ADR-W539): la invitación a la lista sale sola, un poco cada día, hasta cubrirla antes del taller.
 
-  · Los días de campaña son los de `WaCampana.dias` (lunes a jueves) de la semana previa al taller, después del taller
-    anterior. A la hora de la campaña (9:00 de Argentina) sale una tanda: lo que falta repartido en los días que
+  · Los días de campaña son los de `WaCampana.dias` (lunes a sábado) de la semana del taller, después del taller
+    anterior; el día del taller cuenta si la hora de la campaña es antes del inicio. A la hora de la campaña (9:00 de Argentina) sale una tanda: lo que falta repartido en los días que
     quedan, hasta `por_dia`. Esa invitación es el Opening: cada persona recibe una sola por semana (ADR-W541).
   · Cada invitado recibe la etiqueta del plan del taller («WS 19/12»): así le llegan, si toca «Darme
     acceso», los recordatorios. Con el taller siguiente la lista arranca de nuevo: el que no contestó se vuelve a invitar.
@@ -27,7 +27,7 @@ from app.whatsapp import audiencia, taller
 from app.whatsapp.cliente import PREFIJO, normalizar, telefono_de
 
 ZONA, UTC = taller.ZONA, taller.UTC
-DIAS = [0, 1, 2, 3]  # lunes a jueves
+DIAS = [0, 1, 2, 3, 4, 5]  # lunes a sábado (ADR-W542)
 PARAMETROS = ['fecha', 'hora', 'grupo']
 DIAS_CHARLA = 7  # quien escribió hace menos que esto está hablando con un setter
 SIN_LEER, DESCANSO = 3, 30  # tantas invitaciones seguidas sin leer → tantos días sin recibir
@@ -92,8 +92,10 @@ def anterior(evento):
 def dias_de(c, evento):
     """Los días de campaña de ese taller: los de `c.dias` de la semana previa, después del taller anterior."""
     previo = anterior(evento)
-    dias = [evento.date - timedelta(days=k) for k in range(6, 0, -1)]
-    return [d for d in dias if d.weekday() in (c.dias or DIAS) and (previo is None or d > previo.date)]
+    hora = _local(evento.inicio_at).strftime('%H:%M') if evento.inicio_at else None
+    dias = [evento.date - timedelta(days=k) for k in range(6, -1, -1)]
+    return [d for d in dias if d.weekday() in (c.dias or DIAS) and (previo is None or d > previo.date)
+            and (d < evento.date or (hora and c.hora < hora))]
 
 
 def proximo(ahora):
@@ -232,6 +234,7 @@ def lanzar(c, evento, ahora, hoy):
     db.session.add(tanda)
     parametros = _parametros(c, evento)
     cierre = datetime(hoy.year, hoy.month, hoy.day, CIERRE, 0, tzinfo=ZONA).astimezone(UTC).replace(tzinfo=None)
+    cierre = min(cierre, evento.inicio_at)  # el día del taller, hasta que empieza
     etiqueta = taller.plan_de(evento).etiqueta
     for x in elegidos:
         db.session.add(WaEnvio(lote=tanda.lote, plantilla=c.plantilla, idioma=c.idioma or 'es',
