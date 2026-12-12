@@ -2,20 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import api from '../../../../services/api';
-import WorkshopProximosView from '../components/WorkshopProximosView';
 import WorkshopSimuladorView from '../components/WorkshopSimuladorView';
 import WorkshopAccionesView from '../components/WorkshopAccionesView';
 import ModalAccion from '../planificar/ModalAccion';
 import { agruparAcciones, cuerpoAccion, siguienteTaller, talleresPorDelante } from '../planificar/plan';
-import { EsqueletoAcciones, EsqueletoProximos, EsqueletoSimulador } from '../planificar/EsqueletosPlan';
+import { EsqueletoAcciones, EsqueletoSimulador } from '../planificar/EsqueletosPlan';
 import '../planificar/planificar.css';
 
 /**
- * Planificar: configurar los próximos talleres, simular qué cambiar y convertirlo en acciones que
- * hay que cumplir en un taller concreto. Antes eran tres pestañas sueltas (Próximos, Simulador,
- * Acciones); desde el 16/10/2026 es una sola vista:
+ * Planificar: simular qué cambiar y convertirlo en acciones que hay que cumplir en un taller
+ * concreto. Los próximos talleres se crean solos y se ven en «Workshop de la semana» (ADR-W555):
  *
- *  - Próximos talleres: fecha, hora y links de cada uno.
  *  - Plan de acciones: los números del plan y las acciones sin un próximo taller.
  *  - Simulador: cada palanca subida se vuelve una acción («Acción»), que va al siguiente taller.
  *
@@ -23,11 +20,10 @@ import '../planificar/planificar.css';
  * regresiva de la cabecera): `{ vista, etapa }`. Lleva a esa sección y resalta la etapa.
  */
 
-const SECCION = { proximos: 'wp-proximos', simulador: 'wp-simulador', acciones: 'wp-acciones' };
+const SECCION = { simulador: 'wp-simulador', acciones: 'wp-acciones' };
 
 const PlanificarTab = ({
-    events, realizados, goals, onGoalsUpdated, actions, onActionsChanged, enfoque,
-    onEdit, onDelete, onProgramado, formatCurrency,
+    events, realizados, goals, onGoalsUpdated, actions, onActionsChanged, enfoque, formatCurrency,
 }) => {
     const reducir = useReducedMotion();
     // El estado tildado se ve al instante; vuelve a mandar la lista apenas llega del backend.
@@ -107,11 +103,6 @@ const PlanificarTab = ({
     return (
         <div className="dc-shell dc-shell--embebido wp-plan">
             <div className="wp-arriba">
-                {events && actions ? (
-                    <WorkshopProximosView
-                        events={events} onEdit={onEdit} onDelete={onDelete} onProgramado={onProgramado}
-                    />
-                ) : <EsqueletoProximos />}
                 {events && goals && actions ? (
                     <WorkshopAccionesView
                         events={realizados} goals={goals} actions={lista}

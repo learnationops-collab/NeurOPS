@@ -1,11 +1,9 @@
 // La entrada de «Broadcast de WhatsApp» (ADR-W539): dos caminos (la campaña del taller, que sale sola, y un mensaje a
-// estudiantes), los próximos talleres con lo que les falta y los últimos envíos. Lo que explica va en la ayuda.
+// estudiantes) y los últimos envíos. Los próximos talleres viven en «Workshop de la semana». Lo que explica va en la ayuda.
 import { CalendarDays, FileText, GraduationCap, History, Megaphone, Plus, RefreshCw } from 'lucide-react';
 import { Button, Chip, EmptyState } from '../../../components/standard';
 import { abrirVentana } from '../../ventanasStore';
-import { BotonAyuda } from './Ayuda';
 import { ESTADO, QUIEN } from './Hub';
-import Talleres from './Talleres';
 import { embudo } from './useBroadcast';
 import { diaCorto, diaLargo } from './useCampana';
 
@@ -65,7 +63,7 @@ function Envio({ b, onAbrir }) {
     );
 }
 
-export default function Inicio({ lista, campana, onCampana, onNuevo, onAbrir, onPlantillas, onHistorial, onAyuda }) {
+export default function Inicio({ lista, campana, onCampana, onNuevo, onAbrir, onPlantillas, onHistorial }) {
     const todos = lista.datos?.broadcasts || [];
     const ultimo = todos.find((b) => b.contesta === 'triage' && b.mandado_en);
     return (
@@ -74,8 +72,6 @@ export default function Inicio({ lista, campana, onCampana, onNuevo, onAbrir, on
                 <CardCampana campana={campana} onAbrir={onCampana} />
                 <CardEstudiantes ultimo={ultimo} onNuevo={() => onNuevo('estudiantes')} />
             </div>
-            <div className="bwc-sec"><h3>Próximos talleres</h3><BotonAyuda tema="talleres" onAyuda={onAyuda} /></div>
-            <Talleres campana={campana} />
             <div className="bwc-sec"><h3>Últimos envíos</h3></div>
             {lista.error && <EmptyState icon={<Megaphone />} title={lista.error} />}
             <div className="bwc-envios">

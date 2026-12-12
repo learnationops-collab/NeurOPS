@@ -7,9 +7,6 @@
 
 .dc-shell.wp-plan { display: grid; gap: var(--s4); }
 .dc-shell .wp-arriba { display: grid; gap: var(--s4); align-items: start; }
-@media (min-width: 1200px) {
-    .dc-shell .wp-arriba { grid-template-columns: minmax(0, 1.75fr) minmax(360px, 1fr); }
-}
 .dc-shell .wp-panel { container-type: inline-size; padding: var(--s5); scroll-margin-top: 16px; }
 .dc-shell .wp-panel .panel-cab { margin-bottom: var(--s4); align-items: center; }
 

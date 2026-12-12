@@ -20,7 +20,7 @@ const TallerEnVivo = ({ eventos, onIrAProximos }) => {
     if (!estado) {
         return (
             <button type="button" className="live-badge live-badge--sin" onClick={onIrAProximos}
-                title="Programá el próximo taller en «Próximos» para ver la cuenta regresiva.">
+                title="Los próximos talleres se ven en «Workshop de la semana».">
                 <CalendarClock size={12} aria-hidden="true" /> Sin taller programado
             </button>
         );

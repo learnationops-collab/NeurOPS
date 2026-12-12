@@ -49,7 +49,7 @@ function filas(datos, mensajes) {
 
     const r = datos.recordatorios;
     const listos = r.programados + r.salieron;
-    if (r.total && listos < r.total) sumar('falta', `${r.total - listos} recordatorios sin programar`, 'Se revisan en Broadcast del taller.');
+    if (r.total && listos < r.total) sumar('falta', `${r.total - listos} recordatorios sin programar`, 'Se revisan en Broadcast de WhatsApp › Recordatorios de un taller.');
     else if (r.total) sumar('ok', `${r.total} recordatorios programados`, r.salieron ? `Mensajes privados a cada anotado. Ya salieron ${r.salieron}.` : 'Mensajes privados a cada anotado. Salen solos.');
 
     const vivo = t.vivo_horas || {};

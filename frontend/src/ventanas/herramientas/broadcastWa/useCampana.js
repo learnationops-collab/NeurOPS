@@ -26,12 +26,6 @@ export function useCampana() {
     return {
         datos, error, recargar: pedir,
         guardar: (cambios) => con(api.put('/whatsapp/campana', cambios)),
-        pegarGrupo: (id, url) => con(api.post(`/whatsapp/campana/talleres/${id}/grupo`, { url })),
-        saltear: (id) => con(api.post(`/whatsapp/campana/talleres/${id}/saltear`)),
-        // Como en Marketing › Workshop: la hora se carga en la de Argentina.
-        cambiarFecha: (id, fecha, hora) => api.put(`/workshop/events/${id}`, { date: fecha, inicio_at: `${fecha}T${hora}`, zona: ZONA })
-            .catch((e) => { throw new Error(e?.response?.data?.error || 'No se pudo cambiar la fecha'); })
-            .then(pedir),
         sumarLista: (csv) => api.post('/whatsapp/campana/lista', { csv }).then((r) => { pedir(); return r.data.carga; }),
     };
 }

@@ -25,6 +25,7 @@ import Legado from './tabs/Legado';
 import CorrelacionesTab from './correlaciones/CorrelacionesTab';
 import { aCamposLocales, aInicioUtc, esProximo, zonaNavegador } from './agendaTaller';
 import { alcanceDeWorkshop } from './alcanceWorkshop';
+import { abrirVentana } from '../../../ventanas/ventanasStore';
 
 /**
  * Workshop: cuatro pestañas desde el 16/10/2026 (antes nueve sueltas), más Rendimiento (24/10/2026).
@@ -347,7 +348,7 @@ const WorkshopDashboardPage = () => {
             {/* Tráfico tiene su propio recargar junto al período: el de acá recarga talleres, metas y
                 acciones sin vaciar la pantalla (lo que se ve queda hasta que llega lo nuevo). */}
             <CabeceraWorkshop pestanas={PESTANAS} activa={activeTab} onPestana={(key) => irA(key)}
-                eventos={events} onIrAProximos={() => irA('planificar', { vista: 'proximos' })}
+                eventos={events} onIrAProximos={() => abrirVentana('workshop')}
                 recargando={recargando} onRecargar={activeTab === 'trafico' || activeTab === 'rendimiento' ? null : recargar}
                 onRegistrar={handleOpenCreateModal} alcance={frase}>
 
@@ -380,9 +381,6 @@ const WorkshopDashboardPage = () => {
                                 actions={actions}
                                 onActionsChanged={fetchActions}
                                 enfoque={enfoquePlan}
-                                onEdit={handleOpenEditModal}
-                                onDelete={handleDeleteEvent}
-                                onProgramado={() => fetchEvents(true)}
                                 formatCurrency={formatCurrency}
                             />
                         ) : activeTab === 'agendas' ? (

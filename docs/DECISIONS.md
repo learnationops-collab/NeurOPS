@@ -4690,3 +4690,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los talleres por delante los crea solo `talleres_auto`: `asegurar_siguiente` lo llama a él. `POST /dari/<id>/grupos` suma el grupo de un conjunto sin tocar los demás.
 - **Qué se pierde:** elegir cualquier taller desde un desplegable (ahora es el de la semana, el siguiente o el historial). New Workshop y Broadcasts salen de la herramienta: siguen en Marketing › Workshop. Las agendas en tiempo real por etapa (aplicaron, agendaron, quedaron en el camino) quedan en el número «Agendaron» y en el análisis.
 - **Consecuencias:** si la campaña tiene apagado `talleres_auto`, abrir la herramienta ya no crea el taller siguiente. Quedan para después: sacar la herramienta «Broadcast del taller» (el estándar de recordatorios pasa a Broadcast de WhatsApp), la tarjeta de próximos talleres del Broadcast y «Próximos talleres» de Planificar.
+
+## ADR-W555: lo que absorbe «Workshop de la semana» sale de las otras pantallas
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 1), `ventanas/herramientas.js`, Broadcast de WhatsApp (`broadcastWa/Inicio.jsx`), Marketing › Workshop › Planificar · **Estado:** implementado. Sigue a ADR-W554.
+- **Contexto:** con la pantalla de Dari (ADR-W554) los próximos talleres, sus grupos y sus recordatorios se veían en tres lugares más.
+- **Decisión:**
+  - «Broadcast del taller» sale del menú de herramientas (`enMenu: false`): los recordatorios salen solos del estándar. Se sigue abriendo desde Broadcast de WhatsApp («Recordatorios de un taller») y desde los links de cada taller, para editar el estándar o el plan de uno.
+  - Broadcast de WhatsApp pierde la tarjeta «Próximos talleres» (`Talleres.jsx`): queda la campaña, estudiantes y los envíos.
+  - Planificar pierde «Próximos talleres»: queda el plan de acciones y el simulador. La insignia «sin taller» de la cabecera de Marketing › Workshop abre «Workshop de la semana».
+  - Marketing › Workshop › New Workshop se queda: es el lugar para un taller fuera de lo común (uno extra o en otro horario). Nadie tiene hoy el rol `workshop`.
+- **Qué se pierde:** desde Planificar ya no se crea, edita ni borra un próximo taller; desde Broadcast ya no se pega el grupo ni se cambia la fecha. Todo eso está en «Workshop de la semana» (y lo excepcional, en New Workshop). Dos tests de Planificar que miraban la sección borrada se borraron.
+- **Consecuencias:** cada cosa del taller de la semana tiene un solo lugar a mano.

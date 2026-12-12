@@ -1203,3 +1203,8 @@
 - Siguiente, Historial (con el análisis de cada taller) y editar este taller son botones que abren modales.
 - Los talleres por delante los crea solo `talleres_auto`; se suma el grupo de un conjunto de anuncios sin tocar los demás.
 - Mockups de la pantalla y de la extensión «Work» para el navegador (ADR-W553, propuesta).
+
+### 12/12/2026 · Lo que absorbe Workshop de la semana sale del resto (ADR-W555)
+- «Broadcast del taller» ya no está en el menú: se abre desde Broadcast de WhatsApp › «Recordatorios de un taller».
+- Broadcast de WhatsApp sin la tarjeta de próximos talleres; Planificar sin «Próximos talleres» (queda el plan y el simulador).
+- La insignia «sin taller» de Marketing › Workshop abre Workshop de la semana. New Workshop queda para talleres fuera de lo común.

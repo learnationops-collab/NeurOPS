@@ -88,7 +88,7 @@ export default function BroadcastVentana() {
             {conCabecera && <Cabecera hoy={campana.datos?.hoy || lista.datos?.hoy} onAyuda={setAyuda} />}
             {vista === 'inicio' && <Inicio lista={lista} campana={campana} onCampana={() => setVista('campana')}
                 onNuevo={(cat) => setVista({ id: null, categoria: cat })} onAbrir={(id) => setVista({ id })}
-                onPlantillas={() => setVista('plantillas')} onHistorial={() => setVista('historial')} onAyuda={setAyuda} />}
+                onPlantillas={() => setVista('plantillas')} onHistorial={() => setVista('historial')} />}
             {vista === 'campana' && <Campana campana={campana} onVolver={alInicio} onAyuda={setAyuda} />}
             {vista === 'plantillas' && <Plantillas2 onVolver={alInicio} />}
             {vista === 'historial' && <Historial2 onVolver={alInicio} />}

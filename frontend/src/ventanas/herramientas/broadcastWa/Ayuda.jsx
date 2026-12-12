@@ -6,7 +6,7 @@ import { Modal, ModalHeader } from '../../../components/standard';
 const TEMAS = [
     ['talleres', 'Próximos talleres', <>
         <p>Siempre hay dos cargados. Cuando empieza uno se crea el siguiente, una semana después, a la misma hora y con el mismo Meet. Nace con los <b>recordatorios</b> del estándar y con los <b>mensajes del grupo</b> estándar.</p>
-        <p>La fecha y la hora se cambian desde la tarjeta. Si una semana no hay taller, «No hay taller esa semana» lo saca y no se vuelve a crear. Lo único que se carga a mano es el <b>link del grupo</b>: sin él la invitación no sale.</p>
+        <p>Se ven y se arreglan en <b>Workshop de la semana</b>: la fecha y la hora, el <b>link del grupo</b> (sin él la invitación no sale) y «No hay taller esa semana», que lo saca y no lo vuelve a crear.</p>
     </>],
     ['campana', 'La campaña del taller', <>
         <p>Se arma una vez. En la semana del taller, de lunes a sábado a las 9:00 (el sábado, si el taller es más tarde), sale la invitación a los que siguen en la lista, repartidos para cubrirla antes del taller: es el Opening, uno por persona y por semana, así nunca se pasa el tope del día. Con el taller siguiente la lista arranca de nuevo: el que no contestó se vuelve a invitar.</p>

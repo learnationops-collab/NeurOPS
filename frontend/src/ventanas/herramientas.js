@@ -48,10 +48,12 @@ export const HERRAMIENTAS = [
         completa: true,   // asistente paso a paso a toda la pantalla, dock incluido
         Componente: lazy(() => import('./herramientas/broadcastWa/BroadcastVentana.jsx')),
     },
-    // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. Desde Planificar › Próximos
-    // talleres se abre con `{ tallerId }`; desde el menú, eligiendo el taller (ADR-W369: Dari manda el del lunes).
+    // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. Fuera del menú desde
+    // ADR-W555 (los recordatorios salen solos del estándar): se abre desde Broadcast de WhatsApp («Recordatorios de un
+    // taller») y desde los links de cada taller con `{ tallerId }`.
     {
         key: 'broadcast-taller',
+        enMenu: false,
         label: 'Broadcast del taller',
         hint: 'Mandar a la audiencia de un taller y programar sus recordatorios',
         Icono: Megaphone,
