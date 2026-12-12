@@ -1284,3 +1284,9 @@
 ### 12/12/2026 · Revisar › Recorrido: 1ª call y 2ª call
 - Cada llamada de closing dice «1ª call» o «2ª call»; la de triage, «Triage · 1ª call», y el closing que sigue arranca su propia cuenta.
 - Las llamadas de seguimiento (2ª de seguimiento) y las Momentum no aparecen ni cuentan para ordenar por cantidad de llamadas.
+
+
+### 12/12/2026 · Guías obligatorias a los 3 días (ADR-W569)
+- Cada guía pendiente se puede ver durante 3 días desde que rige su versión, o desde que la persona entró al equipo si llegó después. En ese plazo, un aviso al entrar dice cuánto falta, y la biblioteca también.
+- Vencido el plazo, la guía se abre sola al entrar y no se cierra hasta el último paso: sin cruz ni Esc, y sin poder saltarse lo que no se vio. Simulando no se obliga.
+- Las guías que ya existían cuentan los 3 días desde el deploy (migración f4a2c8e6b0d1).
