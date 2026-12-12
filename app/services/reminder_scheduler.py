@@ -135,11 +135,21 @@ def start_scheduler(app):
             try:
                 if not soy_lider(CLAVE_DEL_SCHEDULER):
                     return
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error con los avisos del taller: {e}")
+                return
+            try:
                 n = vuelta()
                 if n:
                     logger.info(f"[ReminderScheduler] Avisos del taller: {n}")
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error con los avisos del taller: {e}")
+            try:
+                # Los del grupo que no agendaron, a la lista de la campaña (ADR-W564).
+                from app.services import workshop_antiguos_service
+                workshop_antiguos_service.vuelta()
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error pasando el grupo del taller a la lista: {e}")
 
     def _origenes():
         with app.app_context():

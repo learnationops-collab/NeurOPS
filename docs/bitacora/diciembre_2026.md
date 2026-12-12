@@ -1250,3 +1250,6 @@
 - Se sacan de la Proyección el embudo del mes, cuotas y señas, y la última semana.
 - En Objetivos, las agendas de Setting se reparten en % entre setters y las llamadas de Closing en % entre closers, con lo que le toca a cada uno por día y por semana.
 
+
+### 12/12/2026 · Los del grupo que no agendaron, a «Lista antiguos» (ADR-W564)
+- Un día después de cada taller, los que entraron a los grupos de leads y no agendaron pasan solos a la lista de la campaña a antiguos. Los teléfonos salen de la extensión «Work».

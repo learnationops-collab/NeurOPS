@@ -4804,3 +4804,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** el embudo del mes, el detalle de cuotas y señas y la última semana en la Proyección; el número de agendas por setter escrito a mano (ahora es un %).
 - **Consecuencias:** sin migración. Un escenario guardado con `set_<id>` ignora esos valores.
 
+
+## ADR-W564: los del grupo del taller que no agendaron pasan solos a «Lista antiguos»
+
+- **Fecha:** 2026-12-12 · **Subsistema:** Workshop (súper plan, Fase 2, último paso), `app/services/workshop_antiguos_service.py`, reloj de `avisos_del_taller` · **Estado:** implementado.
+- **Contexto:** el que entró al grupo del taller y no agendó es el público de la campaña a antiguos, pero la lista se cargaba a mano. Faltaban sus teléfonos, que ahora lee la extensión (ADR-W561).
+- **Decisión:**
+  - 24 h después del inicio de cada taller, los teléfonos de los grupos de leads (el nuevo y los de cada conjunto) que no están entre las agendas del taller reciben la etiqueta de la campaña (`WaCampana.etiqueta`, «Lista antiguos»), con `audiencia.sumar`, igual que una carga de CSV.
+  - Una vez por taller: la marca queda en `vivo_horas['lista_antiguos']`. Sin teléfonos leídos no hace nada y lo vuelve a mirar hasta 7 días después del taller.
+  - El grupo de antiguos no entra: esa gente ya está en la lista.
+- **Qué se pierde:** quien entró al grupo después de la última vez que Dari lo abrió con la extensión no entra. El que agenda después de las 24 h queda en la lista, pero la campaña ya saltea a los que agendaron en los últimos 30 días, así que no lo invita.
+- **Consecuencias:** sin la extensión en uso, la lista sigue igual que antes. La campaña filtra como siempre las bajas, el equipo, los alumnos y los clientes.
