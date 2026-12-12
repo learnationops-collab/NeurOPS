@@ -4858,3 +4858,19 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** el buscador ya no se ve escrito sin abrirlo (queda el punto y el tooltip). Los tests de Revisar que escribían directo en el buscador tienen que abrirlo antes.
 - **Consecuencias:** sin migración ni cambios en el backend. El calendario solo ve el período que trae Revisar: para otra semana fuera de él hay que cambiar el período.
 
+
+## ADR-W569 · Las guías son obligatorias a los 3 días
+- **Fecha:** 12/12/2026 · **Estado:** implementada · **Subsistema:** Guías (`app/api/guias.py`, `app/models/guia.py`, `frontend/src/guias/`). Sigue a ADR-W459.
+- **Contexto:** en la reunión «Resultados» del 11/12, Mario pidió que cada función nueva tenga un aviso obligatorio: que aparezca al entrar, con 3 días de plazo, y que pasado ese plazo no se pueda hacer nada sin verlo («si no, no nos vamos a enterar»). Las guías mostraban un número en Herramientas, pero nadie estaba obligado a verlas.
+- **Decisión:** `guias.version_at` guarda desde cuándo rige cada versión y cambia junto con los pasos. Cada persona tiene 3 días para verla, contados desde `version_at` o desde que entró al equipo si llegó después. Durante el plazo, al entrar a Work sale un aviso con «Verla» (una vez por carga) y la biblioteca dice cuánto falta. Vencido el plazo, la guía se abre sola al entrar y sigue desde el paso donde quedó. No se cierra hasta el final: sin cruz ni Esc, Herramientas y la biblioteca no la cortan, y no se salta adelante de lo ya visto. Simulando no se obliga.
+- **Qué se pierde:** a la persona con una guía vencida, la guía le tapa la pantalla hasta terminarla, aunque tenga una llamada encima. Las guías que ya estaban cuentan desde el deploy.
+- **Consecuencias:** migración `f4a2c8e6b0d1`. Editar los pasos de una guía la vuelve a hacer obligatoria para todos en 3 días: un retoque menor conviene hacerlo sin cambiar los pasos.
+
+## ADR-W569: El resumen del día de Wins y Agendas, en vivo para el chat de la Academia
+
+- **Fecha:** 12/12/2026 · **Estado:** implementada · Pedido de Santi · Academia ADR-397. Mockup aprobado: `docs/mockups/reporte-diario-agora/` (canales Wins y Agendas; los clientes y leads del mockup son ficticios).
+- **Contexto:** arriba de los canales Wins y Agendas del chat va un resumen del día que se mueve durante el día. Los reportes del día llegan a la noche y no sirven para eso.
+- **Decisión:** `GET /api/external/chat/resumen-dia` (ACADEMY_INBOUND, `services/resumen_dia_chat.py`). «Hoy» es el día del equipo (`ZONA_EQUIPO`).
+  - Ventas: el cash de `FinancialSale` del día, con el mismo criterio que el reporte del closer; las ventas y señas por `parse_tipo_pago`; el ranking de closers por cash (los del equipo aunque vayan en cero; Mario o Santiago solo si vendieron); las llamadas de venta que faltan hoy y la próxima.
+  - Agendas: las agendas nuevas creadas hoy en Agendas 2.0 (sin reagendas, 2ª llamadas, sesiones adicionales ni pases de triage), el ranking por quién la trajo (el setter, o el funnel si no hay setter: Workshop, VSL), los setters del equipo aunque vayan en cero, y cuántas había ayer a esta hora.
+- **Qué se pierde:** nada. El reparto anuncios / inbound de las agendas del mockup no está: la agenda no lo guarda. En su lugar va «de setters / de funnels».

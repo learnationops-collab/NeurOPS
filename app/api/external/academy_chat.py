@@ -84,3 +84,15 @@ def chat_setters():
     entran como cuenta solo chat y no saben quién es setter."""
     activos = User.query.filter(User.is_active.is_(True)).all()
     return jsonify({'correos': sorted({u.email.strip().lower() for u in activos if u.email and u.tiene_rol('setter')})})
+
+
+@bp.route('/chat/resumen-dia', methods=['GET'])
+@require_academy_token
+def chat_resumen_dia():
+    """El resumen del día arriba de Wins y de Agendas en el chat de la Academia (ADR-W569, Academia ADR-397)."""
+    from app.services.resumen_dia_chat import resumen
+    try:
+        return jsonify(resumen())
+    except Exception as e:
+        logger.error(f'chat resumen del día: {e}')
+        return jsonify({'error': 'No se pudo armar el resumen'}), 500

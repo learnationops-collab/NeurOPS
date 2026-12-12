@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es" class="dark" data-theme-style="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporte del día en el Ágora · mockup</title>
+<!-- Mockup de revisión de ADR-343 (Academia) / ADR-W515 (Work), que se hizo sin mockup.
+     Las tarjetas son el HTML real de producción (x-chat.diario-card y x-chat.aviso-card, reportes del 08/12 y 11/12),
+     dibujadas con el CSS de la Academia de ese día (academia.css). -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="academia.css">
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  [x-cloak] { display: none !important; }
+  body { font-family: Montserrat, sans-serif; margin: 0; padding-bottom: 96px; }
+  .mk { position: fixed; inset: auto 0 0 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        padding: 10px 16px; background: rgba(10,10,30,.92); border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #ccc; }
+  .mk b { color: #fff; margin-right: 6px; }
+  .mk span { margin-left: 10px; opacity: .7; }
+  .mk button { border: 1px solid rgba(255,255,255,.15); background: transparent; color: #ddd; border-radius: 999px; padding: 4px 12px; font: inherit; cursor: pointer; }
+  .mk button.on { background: #8b7bff; border-color: #8b7bff; color: #fff; }
+  .wrap { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 24px; }
+  .canal { border: 1px solid rgba(255,255,255,.08); border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.02); margin: 0 auto; width: 100%; transition: max-width .3s; }
+  .canal.tel { max-width: 390px; }
+  .canal header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; }
+  .canal header small { font-weight: 500; opacity: .6; }
+  .lista { padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .bot { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #f59e0b; color: #111; font-weight: 800; font-size: 13px; }
+  .cuerpo { flex: 1; min-width: 0; }
+  .quien { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
+  .quien span { font-size: 10px; font-weight: 600; opacity: .6; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+  .aviso { border-left: 2px solid rgba(245,158,11,.7); padding-left: 10px; }
+  .preg { position: sticky; top: 24px; align-self: start; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; background: rgba(255,255,255,.03); font-size: 13px; line-height: 1.5; }
+  .preg h2 { margin: 0 0 4px; font-size: 15px; }
+  .preg > p { margin: 0 0 12px; opacity: .7; font-size: 12px; }
+  .preg ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .preg li b { display: block; }
+  .preg li span { opacity: .75; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .preg { position: static; } }
+  .sys { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 640px; width: 100%; margin: 0 auto; }
+  .sys__sello { margin: 0; font-size: 11px; font-weight: 800; color: #a5b4fc; }
+  .sys__sello span { font-weight: 600; color: var(--color-theme-muted); }
+  .cmp { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; cursor: pointer; text-align: left; font: inherit; color: inherit;
+         border: 1px solid rgba(var(--vc), .35); background: linear-gradient(110deg, rgba(var(--vc), .16), rgba(var(--vc), .04)); transition: background .2s; }
+  .cmp:hover { background: linear-gradient(110deg, rgba(var(--vc), .26), rgba(var(--vc), .08)); }
+  .cmp__ico { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgb(var(--vc)); color: #fff; }
+  .cmp__quien { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .cmp__quien b { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp__quien span { font-size: 11px; color: var(--color-theme-muted); white-space: nowrap; }
+  .cmp__stats { margin-left: auto; display: flex; gap: 14px; }
+  .cmp__st { display: flex; flex-direction: column; align-items: flex-end; font-size: 10px; color: var(--color-theme-muted); line-height: 1.1; }
+  .cmp__st b { font-size: 15px; font-weight: 800; color: var(--color-theme-main); font-variant-numeric: tabular-nums; }
+  .cmp__abrir { flex: none; color: rgb(var(--vc)); }
+  .canal.tel .cmp { flex-wrap: wrap; }
+  .canal.tel .cmp__stats { order: 5; width: 100%; margin: 4px 0 0 40px; justify-content: flex-start; gap: 18px; }
+  .canal.tel .cmp__st { align-items: flex-start; }
+  .canal.tel .cmp__abrir { margin-left: auto; }
+  .dia { position: sticky; top: 0; z-index: 5; margin: -12px -14px 4px; padding: 10px 16px;
+         background: color-mix(in srgb, var(--color-theme-bg, #0b0b24) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .dia__lbl { display: block; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-theme-muted); }
+  .dia__cash b, .dia__llam b { display: block; font-size: 22px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .dia__cash b { background: linear-gradient(90deg, #8b7bff, #ff3fa4); -webkit-background-clip: text; color: transparent; }
+  .dia__sub { display: block; font-size: 10px; color: var(--color-theme-muted); }
+  .dia__llam { text-align: right; }
+  .dia__rank ol { list-style: none; margin: 4px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+  .dia__rank li { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; background: rgba(255,255,255,.05); font-size: 12px; }
+  .dia__rank li i { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-style: normal; font-size: 9px; font-weight: 800; background: rgba(255,255,255,.12); }
+  .dia__rank li b { font-variant-numeric: tabular-nums; }
+  .dia__rank li span { font-weight: 600; }
+  .dia__rank li.is-1 { background: rgba(245,190,40,.14); box-shadow: inset 0 0 0 1px rgba(245,190,40,.45); }
+  .dia__rank li.is-1 i { background: #f5be28; color: #1a1300; }
+  .corona { position: absolute; left: 7px; top: -9px; width: 14px; height: 14px; color: #f5be28; filter: drop-shadow(0 0 4px rgba(245,190,40,.7)); transform: rotate(-14deg); }
+  .dia { display: flex; flex-direction: column; gap: 8px; }
+  .dia__fila { display: grid; grid-template-columns: 9.5rem minmax(0,1fr) auto; gap: 18px; align-items: center; }
+  .dia__fila + .dia__fila { padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.08); }
+  .dia__cash.is-set b { background: linear-gradient(90deg, #ff3fa4, #ff8ac8); -webkit-background-clip: text; color: transparent; }
+  .dia__llam b.is-chico { font-size: 17px; color: var(--color-theme-muted); }
+  .canal.tel .dia__fila { grid-template-columns: 1fr auto; gap: 8px 14px; }
+  .canal.tel .dia__rank { grid-column: 1 / -1; grid-row: 2; }
+  .propuesta .diario-card__nota.truncate { white-space: normal; line-height: 1.2; }
+  .cmp__seg { flex: none; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: rgb(var(--sc));
+              background: conic-gradient(rgb(var(--sc)) calc(var(--an) * 1%), rgba(var(--sc), .18) 0); }
+  .cmp__seg b { display: grid !important; width: 18px; height: 18px; border-radius: 999px; place-items: center; background: #17173a; font-size: 10px; line-height: 1; color: rgb(var(--sc)); }
+  .cmp__ruta { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--color-theme-muted); white-space: nowrap; }
+  .cmp__ruta i { font-style: normal; opacity: .6; }
+  .cmp__barra { width: 56px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; display: block; margin-top: 3px; }
+  .cmp__barra i { display: block; height: 100%; background: rgb(var(--vc)); border-radius: inherit; }
+  /* Propuesta: en una tarjeta angosta (teléfono) el embudo pasa a filas, así no se cortan los rótulos */
+  @container (max-width: 30rem) {
+    .propuesta .diario-card__etapas { grid-template-columns: minmax(0, 1fr); gap: .3125rem; }
+    .propuesta .diario-card__etapa { flex-direction: row; flex-wrap: wrap; gap: 0 .5rem; text-align: left; }
+    .propuesta .diario-card__rotulo { order: 0; flex: none; width: 5.25rem; font-size: .6875rem; }
+    .propuesta .diario-card__barra { order: 1; flex: 1; height: 1.125rem; margin: 0; }
+    .propuesta .diario-card__barra > i { width: calc(var(--h) * 100%); height: 100%; animation: venta-crece .6s cubic-bezier(.22, 1, .36, 1) calc(.45s + var(--i) * .1s) both; transform-origin: left; }
+    .propuesta .diario-card__valor { order: 2; min-width: 1.5rem; font-size: .9375rem; text-align: right; }
+    .propuesta .diario-card__puente { order: 3; position: static; transform: none; min-width: 2.5rem; text-align: center; }
+    .propuesta .diario-card__etapa:first-child::after { content: ""; order: 3; width: 2.5rem; }
+    .propuesta .diario-card__nota { order: 4; flex-basis: 100%; padding-left: 5.75rem; }
+  }
+</style>
+</head>
+<body class="bg-theme-bg text-theme-text" x-data="{ v: location.hash.includes('antes') ? 'antes' : (location.hash.includes('prop') ? 'prop' : 'ahora'), tel: location.hash.includes('tel'), c: location.hash.includes('wins') ? 'wins' : (location.hash.includes('agendas') ? 'agendas' : 'reportes') }">
+
+<div class="wrap">
+  <div class="canal" :class="tel && 'tel'">
+    <header><span x-text="'# ' + ({ reportes: 'Reportes', wins: 'Wins', agendas: 'Agendas' })[c]"></span> <small x-text="c !== 'reportes' ? 'propuesta: resumen del día arriba' : ({ ahora: 'cómo se ve hoy', antes: 'cómo llegaba antes del 10/12', prop: 'propuesta' })[v]"></small></header>
+    <div x-show="c === 'wins'" x-cloak class="lista propuesta"><section class="dia"><div class="dia__fila" style="--fc: 139,123,255">
+        <div class="dia__cash"><span class="dia__lbl">Cash collected · hoy</span><b>$1.570</b><span class="dia__sub">1 venta · 1 seña</span></div>
+        <div class="dia__rank"><ol>
+          <li class="is-1"><svg viewBox="0 0 24 24" fill="currentColor" class="corona"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/></svg><i>MB</i><span>Mario</span><b>$1.500</b></li>
+          <li><i>MG</i><span>Marlon</span><b>$70</b></li>
+          <li><i>AA</i><span>Andrés</span><b>$0</b></li>
+        </ol></div>
+        <div class="dia__llam"><span class="dia__lbl">Llamadas que faltan</span><b>5</b><span class="dia__sub">la próxima 16:30 · Marlon</span></div>
+      </div></section><div class="sys"><p class="sys__sello">Venta <span>· 11/12 01:27 · pago #57807</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 245,176,65"><span class="cmp__ico"><svg class="size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/>
+</svg></span><span class="cmp__quien"><b>Lucía Ramos</b><span>Seña · Residency Roadmap</span></span><span class="cmp__stats" style="align-items:center;gap:14px"><span class="cmp__st"><b>$100</b>Stripe</span><span class="cmp__st"><b style="font-size:12px">$100 <span style="font-weight:600;color:var(--color-theme-muted)">de $750</span></b><span class="cmp__barra"><i style="width:13%"></i></span></span><span class="cmp__ruta">Marlon</span><span class="cmp__seg" style="--sc: 47,191,143; --an: 89" title="Segmento A"><b>A</b></span></span><span class="cmp__abrir"><svg class="size-3.5" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold hover:underline" style="color: rgb(245,176,65)">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card @container max-w-3xl venta-card--rombo" style="--vc: 245,176,65"
+    x-data="ventaCard({ monto: 100, fiesta: 0, id: 0 })">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <span class="venta-card__fiesta" x-ref="fiesta" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Seña">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 1 0-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 0 1 3.15 0v1.5m-3.15 0 .075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 0 1 3.15 0V15M6.9 7.575a1.575 1.575 0 1 0-3.15 0v8.175a6.75 6.75 0 0 0 6.75 6.75h2.018a5.25 5.25 0 0 0 3.712-1.538l1.732-1.732a5.25 5.25 0 0 0 1.538-3.712l.003-2.024a.668.668 0 0 1 .198-.471 1.575 1.575 0 1 0-2.228-2.228 3.818 3.818 0 0 0-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0 1 16.35 15m.002 0h-.002"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Seña<span> · Residency Roadmap</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Lucía Ramos</h3>
+        </div>
+                            <span class="venta-card__seg" style="--sg: 47,191,143" title="Segmento A · 5 puntos">
+                <span class="venta-card__anillo" style="--lleno: 89%"><b>5</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento A</span>
+            </span>
+            </header>
+
+    
+    
+    <section class="venta-card__panel venta-card__hero ct-3 @md:grid-cols-[auto_1fr]">
+        <div class="min-w-0">
+            <p class="text-xs font-medium text-theme-muted">Dejó de seña</p>
+            <p class="venta-card__monto"  x-text="plata(shown)" >$100</p>
+                            <span class="venta-card__metodo">
+                    <span style="background: #635bff"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.5 3A1.5 1.5 0 0 0 1 4.5V5h14v-.5A1.5 1.5 0 0 0 13.5 3h-11Z"/>
+  <path fill-rule="evenodd" d="M15 7H1v4.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V7ZM3 10.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1-.75-.75Zm3.75-.75a.75.75 0 0 0 0 1.5h2.5a.75.75 0 0 0 0-1.5h-2.5Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>Stripe
+                </span>
+                    </div>
+                    <div class="min-w-0">
+                <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-xs font-medium text-theme-muted">Total acordado</span>
+                    <span class="text-base font-bold">$750</span>
+                </div>
+                <div class="venta-card__barra" title="$100 de $750">
+                                        <i class="venta-card__barra-hoy" style="left: 0%; width: 13%" title="Hoy: $100"></i>
+                </div>
+                <div class="flex items-center justify-between gap-3 text-[13px]">
+                    <span class="font-semibold">$100 <span class="font-medium text-theme-muted">pagado · 13%</span></span>
+                                            <span class="font-semibold text-rose-500 dark:text-rose-400 whitespace-nowrap">Faltan $650</span>
+                                    </div>
+            </div>
+            </section>
+
+    
+            <section class="venta-card__panel ct-3 px-3.5 py-3">
+            <p class="flex items-center gap-2 text-[13px] font-semibold"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4 venta-card__acento" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        Resto en 2 cuotas · la primera 14/12, en 4 días</p>
+            <ol class="venta-card__linea" style="--n: 3">
+                                    <li class="venta-card__nodo is-hecho"
+                        style="--i: 0">
+                        <span class="venta-card__punto">
+                            <svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M12.416 3.376a.75.75 0 0 1 .208 1.04l-5 7.5a.75.75 0 0 1-1.154.114l-3-3a.75.75 0 0 1 1.06-1.06l2.353 2.353 4.493-6.74a.75.75 0 0 1 1.04-.207Z" clip-rule="evenodd"/>
+</svg>
+
+                                </span>
+                        <span class="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-muted">Hoy</span>
+                        <span class="text-sm @md:text-base font-bold leading-tight">$100</span>
+                        <span class="venta-card__nodo-sub text-[11px]">Seña</span>
+                    </li>
+                                    <li class="venta-card__nodo is-proxima"
+                        style="--i: 1">
+                        <span class="venta-card__punto">
+                            2                        </span>
+                        <span class="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-muted">Lun 14/12</span>
+                        <span class="text-sm @md:text-base font-bold leading-tight">$200</span>
+                        <span class="venta-card__nodo-sub text-[11px]">en 4 días</span>
+                    </li>
+                                    <li class="venta-card__nodo"
+                        style="--i: 2">
+                        <span class="venta-card__punto">
+                            3                        </span>
+                        <span class="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-muted">Mié 10/02</span>
+                        <span class="text-sm @md:text-base font-bold leading-tight">$450</span>
+                        <span class="venta-card__nodo-sub text-[11px]">en 62 días</span>
+                    </li>
+                            </ol>
+        </section>
+    
+    
+            
+        <div class="venta-card__gente" style="--cols: 3; --cols-ancho: 3">
+                            <div class="venta-card__quien ct-3" style="--pc: #ff3fa4; --i: 0">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Marlon Garcia">Marlon Garcia</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3" style="--pc: #4e8bd8; --i: 1">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Setter</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Paula">Paula</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3" style="--pc: #d9a441; --i: 2">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Setting · Paula">Setting · Paula</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">ayer 01:27 · Venta · pago #57807</p>
+            </div>
+</article>
+</div></div></div></div><div class="sys"><p class="sys__sello">Venta <span>· 11/12 13:34 · pago #57808</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 47,191,143"><span class="cmp__ico"><svg class="size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/>
+</svg></span><span class="cmp__quien"><b>Ana Torres</b><span>Pago completo · Residency Roadmap</span></span><span class="cmp__stats" style="align-items:center;gap:14px"><span class="cmp__st"><b>$1.500</b>PayPal</span><span class="cmp__st"><b style="font-size:12px">$1.500 <span style="font-weight:600;color:var(--color-theme-muted)">de $1.500</span></b><span class="cmp__barra"><i style="width:100%"></i></span></span><span class="cmp__ruta">Mario</span><span class="cmp__seg" style="--sc: 47,191,143; --an: 99" title="Segmento A"><b>A</b></span></span><span class="cmp__abrir"><svg class="size-3.5" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold hover:underline" style="color: rgb(47,191,143)">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card @container max-w-3xl venta-card--circulo" style="--vc: 47,191,143"
+    x-data="ventaCard({ monto: 1500, fiesta: 0, id: 0 })">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <span class="venta-card__fiesta" x-ref="fiesta" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Pago completo">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Pago completo<span> · Residency Roadmap</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Ana Torres</h3>
+        </div>
+                            <span class="venta-card__seg" style="--sg: 47,191,143" title="Segmento A · 7 puntos">
+                <span class="venta-card__anillo" style="--lleno: 99%"><b>7</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento A</span>
+            </span>
+            </header>
+
+    
+    
+    <section class="venta-card__panel venta-card__hero ct-3 @md:grid-cols-[auto_1fr]">
+        <div class="min-w-0">
+            <p class="text-xs font-medium text-theme-muted">Pagó todo</p>
+            <p class="venta-card__monto"  x-text="plata(shown)" >$1.500</p>
+                            <span class="venta-card__metodo">
+                    <span style="background: #0070e0"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.5 3A1.5 1.5 0 0 0 1 4.5V5h14v-.5A1.5 1.5 0 0 0 13.5 3h-11Z"/>
+  <path fill-rule="evenodd" d="M15 7H1v4.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V7ZM3 10.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1-.75-.75Zm3.75-.75a.75.75 0 0 0 0 1.5h2.5a.75.75 0 0 0 0-1.5h-2.5Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>PayPal
+                </span>
+                    </div>
+                    <div class="min-w-0">
+                <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-xs font-medium text-theme-muted">Total acordado</span>
+                    <span class="text-base font-bold">$1.500</span>
+                </div>
+                <div class="venta-card__barra" title="$1.500 de $1.500">
+                                        <i class="venta-card__barra-hoy" style="left: 0%; width: 100%" title="Hoy: $1.500"></i>
+                </div>
+                <div class="flex items-center justify-between gap-3 text-[13px]">
+                    <span class="font-semibold">$1.500 <span class="font-medium text-theme-muted">pagado · 100%</span></span>
+                                            <span class="inline-flex items-center gap-1 font-semibold venta-card__acento whitespace-nowrap"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Pagado completo</span>
+                                    </div>
+            </div>
+            </section>
+
+    
+    
+    
+            
+        <div class="venta-card__gente" style="--cols: 3; --cols-ancho: 3">
+                            <div class="venta-card__quien ct-3" style="--pc: #ff3fa4; --i: 0">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Mario Bühler">Mario Bühler</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3" style="--pc: #4e8bd8; --i: 1">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Setter</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Paula">Paula</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3" style="--pc: #d9a441; --i: 2">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Setting · Paula">Setting · Paula</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">ayer 13:34 · Venta · pago #57808</p>
+            </div>
+</article>
+</div></div></div></div><div class="sys"><p class="sys__sello">Venta <span>· 12/12 00:24 · pago #57809</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 139,92,246"><span class="cmp__ico"><svg class="size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"/>
+</svg></span><span class="cmp__quien"><b>Carla Méndez</b><span>Cuota · Residency Roadmap</span></span><span class="cmp__stats" style="align-items:center;gap:14px"><span class="cmp__st"><b>$1.450</b>Stripe</span><span class="cmp__st"><b style="font-size:12px">$1.500 <span style="font-weight:600;color:var(--color-theme-muted)">de $1.500</span></b><span class="cmp__barra"><i style="width:100%"></i></span></span><span class="cmp__ruta">Marlon</span><span class="cmp__seg" style="--sc: 78,139,216; --an: 60" title="Segmento B"><b>B</b></span></span><span class="cmp__abrir"><svg class="size-3.5" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold hover:underline" style="color: rgb(139,92,246)">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card @container max-w-3xl venta-card--cuadrado" style="--vc: 139,92,246"
+    x-data="ventaCard({ monto: 1450, fiesta: 0, id: 0 })">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <span class="venta-card__fiesta" x-ref="fiesta" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Cuota">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Cuota<span> · Residency Roadmap</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Carla Méndez</h3>
+        </div>
+                            <span class="venta-card__seg" style="--sg: 78,139,216" title="Segmento B · 2 puntos">
+                <span class="venta-card__anillo" style="--lleno: 60%"><b>2</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento B</span>
+            </span>
+            </header>
+
+            <p class="venta-card__convirtio"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M5 4a.75.75 0 0 1 .738.616l.252 1.388A1.25 1.25 0 0 0 6.996 7.01l1.388.252a.75.75 0 0 1 0 1.476l-1.388.252A1.25 1.25 0 0 0 5.99 9.996l-.252 1.388a.75.75 0 0 1-1.476 0L4.01 9.996A1.25 1.25 0 0 0 3.004 8.99l-1.388-.252a.75.75 0 0 1 0-1.476l1.388-.252A1.25 1.25 0 0 0 4.01 6.004l.252-1.388A.75.75 0 0 1 5 4ZM12 1a.75.75 0 0 1 .721.544l.195.682c.118.415.443.74.858.858l.682.195a.75.75 0 0 1 0 1.442l-.682.195a1.25 1.25 0 0 0-.858.858l-.195.682a.75.75 0 0 1-1.442 0l-.195-.682a1.25 1.25 0 0 0-.858-.858l-.682-.195a.75.75 0 0 1 0-1.442l.682-.195a1.25 1.25 0 0 0 .858-.858l.195-.682A.75.75 0 0 1 12 1ZM10 11a.75.75 0 0 1 .728.568.968.968 0 0 0 .704.704.75.75 0 0 1 0 1.456.968.968 0 0 0-.704.704.75.75 0 0 1-1.456 0 .968.968 0 0 0-.704-.704.75.75 0 0 1 0-1.456.968.968 0 0 0 .704-.704A.75.75 0 0 1 10 11Z" clip-rule="evenodd"/>
+</svg>
+
+        Convirtió su seña</p>
+    
+    
+    <section class="venta-card__panel venta-card__hero ct-3 @md:grid-cols-[auto_1fr]">
+        <div class="min-w-0">
+            <p class="text-xs font-medium text-theme-muted">Pagó la cuota</p>
+            <p class="venta-card__monto"  x-text="plata(shown)" >$1.450</p>
+                            <span class="venta-card__metodo">
+                    <span style="background: #635bff"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.5 3A1.5 1.5 0 0 0 1 4.5V5h14v-.5A1.5 1.5 0 0 0 13.5 3h-11Z"/>
+  <path fill-rule="evenodd" d="M15 7H1v4.5A1.5 1.5 0 0 0 2.5 13h11a1.5 1.5 0 0 0 1.5-1.5V7ZM3 10.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1-.75-.75Zm3.75-.75a.75.75 0 0 0 0 1.5h2.5a.75.75 0 0 0 0-1.5h-2.5Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>Stripe
+                </span>
+                    </div>
+                    <div class="min-w-0">
+                <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-xs font-medium text-theme-muted">Total acordado</span>
+                    <span class="text-base font-bold">$1.500</span>
+                </div>
+                <div class="venta-card__barra" title="$1.500 de $1.500">
+                    <i class="venta-card__barra-antes" style="width: 3%" title="Ya pagado antes"></i>                    <i class="venta-card__barra-hoy" style="left: 3%; width: 97%" title="Hoy: $1.450"></i>
+                </div>
+                <div class="flex items-center justify-between gap-3 text-[13px]">
+                    <span class="font-semibold">$1.500 <span class="font-medium text-theme-muted">pagado · 100%</span></span>
+                                            <span class="inline-flex items-center gap-1 font-semibold venta-card__acento whitespace-nowrap"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+        Pagado completo</span>
+                                    </div>
+            </div>
+            </section>
+
+    
+    
+    
+            
+        <div class="venta-card__gente" style="--cols: 3; --cols-ancho: 3">
+                            <div class="venta-card__quien ct-3" style="--pc: #ff3fa4; --i: 0">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Marlon Garcia">Marlon Garcia</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3 is-vacio" style="--pc: #4e8bd8; --i: 1">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Setter</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Sin setter">Sin setter</span>
+                    </span>
+                </div>
+                            <div class="venta-card__quien ct-3" style="--pc: #d9a441; --i: 2">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M14 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2.172a2 2 0 0 0 .586 1.414l2.828 2.828A2 2 0 0 1 6 9.828v4.363a.5.5 0 0 0 .724.447l2.17-1.085A2 2 0 0 0 10 11.763V9.829a2 2 0 0 1 .586-1.414l2.828-2.828A2 2 0 0 0 14 4.172V2Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate" title="Workshop">Workshop</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 00:24 · Venta · pago #57809</p>
+            </div>
+</article>
+</div></div></div></div></div>
+    <div x-show="c === 'agendas'" x-cloak class="lista propuesta"><section class="dia"><div class="dia__fila" style="--fc: 255,63,164">
+        <div class="dia__cash is-set"><span class="dia__lbl">Agendas · hoy</span><b>7</b><span class="dia__sub">4 anuncios · 3 inbound</span></div>
+        <div class="dia__rank"><ol>
+          <li class="is-1"><svg viewBox="0 0 24 24" fill="currentColor" class="corona"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7z"/></svg><i>E</i><span>Elias</span><b>4</b></li>
+          <li><i><svg viewBox="0 0 16 16" fill="currentColor" style="width:12px;height:12px"><path d="M3 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-.38l2.7 1.62A.85.85 0 0 0 15 10.5v-5a.85.85 0 0 0-1.3-.73L11 6.38V6a2 2 0 0 0-2-2H3Z"/></svg></i><span>Workshop</span><b>2</b></li>
+          <li><i>P</i><span>Paula</span><b>1</b></li>
+        </ol></div>
+        <div class="dia__llam"><span class="dia__lbl">Ayer a esta hora</span><b class="is-chico">5</b><span class="dia__sub">+2 hoy</span></div>
+      </div></section><div class="sys"><p class="sys__sello">Nueva agenda <span>· hoy 19:10 · Agendas 2.0 · agenda #7457</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 47,191,143"><span class="cmp__ico"><svg class="size-4" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/></svg></span><span class="cmp__quien"><b>Valeria Soto</b><span>Sesión diagnóstica</span></span><span class="cmp__stats" style="align-items:center;gap:12px"><span class="cmp__st"><b>10:30</b>🇵🇪 Jue 17/12</span><span class="cmp__ruta">Workshop <i>→</i> Dari</span><span class="cmp__seg" style="--sc: 232,92,74; --an: 77" title="Segmento D"><b>D</b></span></span><span class="cmp__abrir"><svg class="size-3.5 transition-transform" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold text-emerald-400 hover:underline">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card agenda-card2 @container max-w-3xl venta-card--circulo" style="--vc: 47,191,143">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Nueva agenda">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Nueva agenda</p>
+            <h3 class="text-lg @lg:text-xl font-extrabold leading-tight tracking-tight truncate">Valeria Soto</h3>
+        </div>
+                    <span class="venta-card__seg" style="--sg: 232,92,74" title="Segmento D · -3 puntos">
+                <span class="venta-card__anillo" style="--lleno: 77%"><b>D</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento D</span>
+            </span>
+            </header>
+
+    
+            <section class="reporte-card__prox agenda-card2__cuando">
+            <span class="reporte-card__prox-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+            <div class="min-w-0 flex-1">
+                <p class="text-[10px] font-extrabold uppercase tracking-[.12em] venta-card__acento leading-tight">Sesión diagnóstica</p>                                                    <p class="flex flex-wrap items-baseline gap-x-2 leading-none mt-1">
+                        <span class="text-sm font-bold">Jue 17/12</span>
+                        <span class="text-xl font-extrabold tracking-tight tabular-nums">10:30</span>
+                        <span class="text-xs font-semibold text-theme-muted whitespace-nowrap">🇵🇪 Perú</span>
+                    </p>
+                                            <p class="mt-0.5 text-[11px] font-medium text-theme-muted truncate"><svg class="shrink-0 [:where(&amp;)]:size-4 inline size-3 -mt-0.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/>
+</svg>
+
+         11:30 Dari González</p>
+                                                </div>
+            <div class="flex flex-col @md:flex-row items-stretch gap-1.5 shrink-0">
+                                    <a href="https://wa.me/51900000002" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 37,211,102" title="Escribirle por WhatsApp · +51900000002">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8c0-3.43 3.262-6 7-6s7 2.57 7 6-3.262 6-7 6c-.423 0-.838-.032-1.241-.094-.9.574-1.941.948-3.06 1.06a.75.75 0 0 1-.713-1.14c.232-.378.395-.804.469-1.26C1.979 11.486 1 9.86 1 8Z" clip-rule="evenodd"/>
+</svg>
+
+        <span class="hidden @lg:inline tabular-nums">+51900000002</span><span class="@lg:hidden">WhatsApp</span>
+                    </a>
+                                                    <a href="https://meet.google.com/abc-defg-hij" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 47,191,143" title="Abrir el Meet">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H3ZM15 4.75a.75.75 0 0 0-1.28-.53l-2 2a.75.75 0 0 0-.22.53v2.5c0 .199.079.39.22.53l2 2a.75.75 0 0 0 1.28-.53v-6.5Z"/>
+</svg>
+
+        Meet
+                    </a>
+                            </div>
+        </section>
+
+    
+            <div class="agenda-card2__flujo">
+                            <div class="agenda-card2__quien ct-3" style="--pc: #2fbf8f" title="Fuente · Workshop">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.75 2.75a.75.75 0 0 0-1.5 0v3.69l-.72-.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l2-2a.75.75 0 1 0-1.06-1.06l-.72.72V2.75Z"/>
+  <path d="M4.784 4.5a.75.75 0 0 0-.701.483L2.553 9h2.412a1 1 0 0 1 .832.445l.406.61a1 1 0 0 0 .832.445h1.93a1 1 0 0 0 .832-.445l.406-.61A1 1 0 0 1 11.035 9h2.412l-1.53-4.017a.75.75 0 0 0-.7-.483h-.467a.75.75 0 0 1 0-1.5h.466c.934 0 1.77.577 2.103 1.449l1.534 4.026c.097.256.147.527.147.801v1.474A2.25 2.25 0 0 1 12.75 13h-9.5A2.25 2.25 0 0 1 1 10.75V9.276c0-.274.05-.545.147-.801l1.534-4.026A2.25 2.25 0 0 1 4.784 3h.466a.75.75 0 0 1 0 1.5h-.466Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight truncate">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Workshop</span>
+                    </span>
+                </div>
+                                        <span class="agenda-card2__pase" aria-hidden="true"><i></i><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                                        <div class="agenda-card2__quien ct-3" style="--pc: #ff3fa4" title="Closer: Dari González">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Dari González</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    
+    
+    
+            <div class="agenda-card2__resp">
+                                            <span class="agenda-card2__chip" style="--rc: #ec4899; --i: 0"
+                    title="Examen de residencias | Perú · Residencia Perú">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.75 2a.75.75 0 0 0-.75.75v10.5a.75.75 0 0 0 1.5 0v-2.624l.33-.083A6.044 6.044 0 0 1 8 11c1.29.645 2.77.807 4.17.457l1.48-.37a.462.462 0 0 0 .35-.448V3.56a.438.438 0 0 0-.544-.425l-1.287.322C10.77 3.808 9.291 3.646 8 3a6.045 6.045 0 0 0-4.17-.457l-.34.085A.75.75 0 0 0 2.75 2Z"/>
+</svg>
+
+                            <span class="truncate">Residencia Perú</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f5b041; --i: 1"
+                    title="No estoy en posicion de invertir, pero podria conseguir ayuda economica si me hace sentido el plan. · Inversión">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v.401a2.986 2.986 0 0 0-1.5-.401h-9c-.546 0-1.059.146-1.5.401V3.5ZM3.5 5A1.5 1.5 0 0 0 2 6.5v.401A2.986 2.986 0 0 1 3.5 6.5h9c.546 0 1.059.146 1.5.401V6.5A1.5 1.5 0 0 0 12.5 5h-9ZM8 10a2 2 0 0 0 1.938-1.505c.068-.268.286-.495.562-.495h2A1.5 1.5 0 0 1 14 9.5v3a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-3A1.5 1.5 0 0 1 3.5 8h2c.276 0 .494.227.562.495A2 2 0 0 0 8 10Z"/>
+</svg>
+
+                            <span class="truncate">Invierte con ayuda</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #38bdf8; --i: 2"
+                    title="Soy estudiante · Estudiante">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="m7.539 14.841.003.003.002.002a.755.755 0 0 0 .912 0l.002-.002.003-.003.012-.009a5.57 5.57 0 0 0 .19-.153 15.588 15.588 0 0 0 2.046-2.082c1.101-1.362 2.291-3.342 2.291-5.597A5 5 0 0 0 3 7c0 2.255 1.19 4.235 2.292 5.597a15.591 15.591 0 0 0 2.046 2.082 8.916 8.916 0 0 0 .189.153l.012.01ZM8 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Estudiante</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #8b5cf6; --i: 3"
+                    title="Recientemente dejé de trabajar · Dejó hace poco">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M11 4V3a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1ZM9 2.5H7a.5.5 0 0 0-.5.5v1h3V3a.5.5 0 0 0-.5-.5ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" clip-rule="evenodd"/>
+  <path d="M3 11.83V12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-.17c-.313.11-.65.17-1 .17H4c-.35 0-.687-.06-1-.17Z"/>
+</svg>
+
+                            <span class="truncate">Dejó hace poco</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #2fbf8f; --i: 4"
+                    title="No, depende 100% de mi · Solo/a">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10.9 12.006c.11.542-.348.994-.9.994H2c-.553 0-1.01-.452-.902-.994a5.002 5.002 0 0 1 9.803 0ZM14.002 12h-1.59a2.556 2.556 0 0 0-.04-.29 6.476 6.476 0 0 0-1.167-2.603 3.002 3.002 0 0 1 3.633 1.911c.18.522-.283.982-.836.982ZM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+</svg>
+
+                            <span class="truncate">Solo/a</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 5"
+                    title="Mejorar mi situación económica · 1 – 10%">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">1 – 10%</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 6"
+                    title="Mejorar mi rendimiento, avanzar de forma medible y llegar al examen con más seguridad para obtener el puntaje que necesito. · Rendimiento">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Rendimiento</span>
+                </span>
+                    </div>
+    
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 19:10 · Agendas 2.0 · agenda #7457</p>
+            </div>
+</article>
+</div></div></div></div><div class="sys"><p class="sys__sello">Nueva agenda <span>· hoy 19:13 · Agendas 2.0 · agenda #7458</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 47,191,143"><span class="cmp__ico"><svg class="size-4" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/></svg></span><span class="cmp__quien"><b>Diego Ruiz</b><span>Sesión de Aceleración</span></span><span class="cmp__stats" style="align-items:center;gap:12px"><span class="cmp__st"><b>11:00</b>🇺🇸 Lun 14/12</span><span class="cmp__ruta">Workshop <i>→</i> Andrés</span><span class="cmp__seg" style="--sc: 47,191,143; --an: 89" title="Segmento A"><b>A</b></span></span><span class="cmp__abrir"><svg class="size-3.5 transition-transform" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold text-emerald-400 hover:underline">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card agenda-card2 @container max-w-3xl venta-card--circulo" style="--vc: 47,191,143">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Nueva agenda">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Nueva agenda</p>
+            <h3 class="text-lg @lg:text-xl font-extrabold leading-tight tracking-tight truncate">Diego Ruiz</h3>
+        </div>
+                    <span class="venta-card__seg" style="--sg: 47,191,143" title="Segmento A · 5 puntos">
+                <span class="venta-card__anillo" style="--lleno: 89%"><b>5</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento A</span>
+            </span>
+            </header>
+
+    
+            <section class="reporte-card__prox agenda-card2__cuando">
+            <span class="reporte-card__prox-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+            <div class="min-w-0 flex-1">
+                <p class="text-[10px] font-extrabold uppercase tracking-[.12em] venta-card__acento leading-tight">Sesión de Aceleración</p>                                                    <p class="flex flex-wrap items-baseline gap-x-2 leading-none mt-1">
+                        <span class="text-sm font-bold">Lun 14/12</span>
+                        <span class="text-xl font-extrabold tracking-tight tabular-nums">11:00</span>
+                        <span class="text-xs font-semibold text-theme-muted whitespace-nowrap">🇺🇸 Estados Unidos</span>
+                    </p>
+                                                </div>
+            <div class="flex flex-col @md:flex-row items-stretch gap-1.5 shrink-0">
+                                    <a href="https://wa.me/51900000001" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 37,211,102" title="Escribirle por WhatsApp · +51900000001">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8c0-3.43 3.262-6 7-6s7 2.57 7 6-3.262 6-7 6c-.423 0-.838-.032-1.241-.094-.9.574-1.941.948-3.06 1.06a.75.75 0 0 1-.713-1.14c.232-.378.395-.804.469-1.26C1.979 11.486 1 9.86 1 8Z" clip-rule="evenodd"/>
+</svg>
+
+        <span class="hidden @lg:inline tabular-nums">+51900000001</span><span class="@lg:hidden">WhatsApp</span>
+                    </a>
+                                                    <a href="https://meet.google.com/abc-defg-hij" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 47,191,143" title="Abrir el Meet">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H3ZM15 4.75a.75.75 0 0 0-1.28-.53l-2 2a.75.75 0 0 0-.22.53v2.5c0 .199.079.39.22.53l2 2a.75.75 0 0 0 1.28-.53v-6.5Z"/>
+</svg>
+
+        Meet
+                    </a>
+                            </div>
+        </section>
+
+    
+            <div class="agenda-card2__flujo">
+                            <div class="agenda-card2__quien ct-3" style="--pc: #2fbf8f" title="Fuente · Workshop">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.75 2.75a.75.75 0 0 0-1.5 0v3.69l-.72-.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l2-2a.75.75 0 1 0-1.06-1.06l-.72.72V2.75Z"/>
+  <path d="M4.784 4.5a.75.75 0 0 0-.701.483L2.553 9h2.412a1 1 0 0 1 .832.445l.406.61a1 1 0 0 0 .832.445h1.93a1 1 0 0 0 .832-.445l.406-.61A1 1 0 0 1 11.035 9h2.412l-1.53-4.017a.75.75 0 0 0-.7-.483h-.467a.75.75 0 0 1 0-1.5h.466c.934 0 1.77.577 2.103 1.449l1.534 4.026c.097.256.147.527.147.801v1.474A2.25 2.25 0 0 1 12.75 13h-9.5A2.25 2.25 0 0 1 1 10.75V9.276c0-.274.05-.545.147-.801l1.534-4.026A2.25 2.25 0 0 1 4.784 3h.466a.75.75 0 0 1 0 1.5h-.466Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight truncate">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Workshop</span>
+                    </span>
+                </div>
+                                        <span class="agenda-card2__pase" aria-hidden="true"><i></i><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                                        <div class="agenda-card2__quien ct-3" style="--pc: #ff3fa4" title="Closer: Andrés Aguilar">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Andrés Aguilar</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    
+    
+    
+            <div class="agenda-card2__resp">
+                                            <span class="agenda-card2__chip" style="--rc: #ec4899; --i: 0"
+                    title="USMLE | Estados Unidos · USMLE">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.75 2a.75.75 0 0 0-.75.75v10.5a.75.75 0 0 0 1.5 0v-2.624l.33-.083A6.044 6.044 0 0 1 8 11c1.29.645 2.77.807 4.17.457l1.48-.37a.462.462 0 0 0 .35-.448V3.56a.438.438 0 0 0-.544-.425l-1.287.322C10.77 3.808 9.291 3.646 8 3a6.045 6.045 0 0 0-4.17-.457l-.34.085A.75.75 0 0 0 2.75 2Z"/>
+</svg>
+
+                            <span class="truncate">USMLE</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f5b041; --i: 1"
+                    title="Entre $200 y $500 USD. · $200 – 500">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v.401a2.986 2.986 0 0 0-1.5-.401h-9c-.546 0-1.059.146-1.5.401V3.5ZM3.5 5A1.5 1.5 0 0 0 2 6.5v.401A2.986 2.986 0 0 1 3.5 6.5h9c.546 0 1.059.146 1.5.401V6.5A1.5 1.5 0 0 0 12.5 5h-9ZM8 10a2 2 0 0 0 1.938-1.505c.068-.268.286-.495.562-.495h2A1.5 1.5 0 0 1 14 9.5v3a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-3A1.5 1.5 0 0 1 3.5 8h2c.276 0 .494.227.562.495A2 2 0 0 0 8 10Z"/>
+</svg>
+
+                            <span class="truncate">$200 – 500</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #38bdf8; --i: 2"
+                    title="Soy médico general · Médico general">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="m7.539 14.841.003.003.002.002a.755.755 0 0 0 .912 0l.002-.002.003-.003.012-.009a5.57 5.57 0 0 0 .19-.153 15.588 15.588 0 0 0 2.046-2.082c1.101-1.362 2.291-3.342 2.291-5.597A5 5 0 0 0 3 7c0 2.255 1.19 4.235 2.292 5.597a15.591 15.591 0 0 0 2.046 2.082 8.916 8.916 0 0 0 .189.153l.012.01ZM8 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Médico general</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #8b5cf6; --i: 3"
+                    title="No inicié mi vida laboral o se pausó hace más de 6 meses · No">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M11 4V3a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1ZM9 2.5H7a.5.5 0 0 0-.5.5v1h3V3a.5.5 0 0 0-.5-.5ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" clip-rule="evenodd"/>
+  <path d="M3 11.83V12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-.17c-.313.11-.65.17-1 .17H4c-.35 0-.687-.06-1-.17Z"/>
+</svg>
+
+                            <span class="truncate">No</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #2fbf8f; --i: 4"
+                    title="No, depende 100% de mi · Solo/a">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10.9 12.006c.11.542-.348.994-.9.994H2c-.553 0-1.01-.452-.902-.994a5.002 5.002 0 0 1 9.803 0ZM14.002 12h-1.59a2.556 2.556 0 0 0-.04-.29 6.476 6.476 0 0 0-1.167-2.603 3.002 3.002 0 0 1 3.633 1.911c.18.522-.283.982-.836.982ZM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+</svg>
+
+                            <span class="truncate">Solo/a</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 5"
+                    title="Lograr más reconocimiento y estatus · +41%">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">+41%</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 6"
+                    title="Estudiar con métodos más efectivos para comprender, recordar a largo plazo y usar la información tanto en el examen como en mi práctica médica. · Método de estudio">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Método de estudio</span>
+                </span>
+                    </div>
+    
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 19:13 · Agendas 2.0 · agenda #7458</p>
+            </div>
+</article>
+</div></div></div></div><div class="sys"><p class="sys__sello">Nueva agenda <span>· hoy 19:17 · Agendas 2.0 · agenda #7459</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 47,191,143"><span class="cmp__ico"><svg class="size-4" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/></svg></span><span class="cmp__quien"><b>Camila Rojas</b><span>Sesión diagnóstica</span></span><span class="cmp__stats" style="align-items:center;gap:12px"><span class="cmp__st"><b>10:00</b>🇵🇪 Mié 16/12</span><span class="cmp__ruta">Workshop <i>→</i> Dari</span><span class="cmp__seg" style="--sc: 232,92,74; --an: 99" title="Segmento D"><b>D</b></span></span><span class="cmp__abrir"><svg class="size-3.5 transition-transform" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity class="flex flex-col items-end"><button type="button" @click="open = false" class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold text-emerald-400 hover:underline">Ver menos<svg class="size-3.5 rotate-180" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button><div class="w-full"><article class="venta-card agenda-card2 @container max-w-3xl venta-card--circulo" style="--vc: 47,191,143">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello" title="Nueva agenda">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Nueva agenda</p>
+            <h3 class="text-lg @lg:text-xl font-extrabold leading-tight tracking-tight truncate">Camila Rojas</h3>
+        </div>
+                    <span class="venta-card__seg" style="--sg: 232,92,74" title="Segmento D · -6 puntos">
+                <span class="venta-card__anillo" style="--lleno: 99%"><b>D</b></span>
+                <span class="hidden @md:inline text-sm font-bold whitespace-nowrap">Segmento D</span>
+            </span>
+            </header>
+
+    
+            <section class="reporte-card__prox agenda-card2__cuando">
+            <span class="reporte-card__prox-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+            <div class="min-w-0 flex-1">
+                <p class="text-[10px] font-extrabold uppercase tracking-[.12em] venta-card__acento leading-tight">Sesión diagnóstica</p>                                                    <p class="flex flex-wrap items-baseline gap-x-2 leading-none mt-1">
+                        <span class="text-sm font-bold">Mié 16/12</span>
+                        <span class="text-xl font-extrabold tracking-tight tabular-nums">10:00</span>
+                        <span class="text-xs font-semibold text-theme-muted whitespace-nowrap">🇵🇪 Perú</span>
+                    </p>
+                                            <p class="mt-0.5 text-[11px] font-medium text-theme-muted truncate"><svg class="shrink-0 [:where(&amp;)]:size-4 inline size-3 -mt-0.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/>
+</svg>
+
+         11:00 Dari González</p>
+                                                </div>
+            <div class="flex flex-col @md:flex-row items-stretch gap-1.5 shrink-0">
+                                    <a href="https://wa.me/51900000003" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 37,211,102" title="Escribirle por WhatsApp · +51900000003">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8c0-3.43 3.262-6 7-6s7 2.57 7 6-3.262 6-7 6c-.423 0-.838-.032-1.241-.094-.9.574-1.941.948-3.06 1.06a.75.75 0 0 1-.713-1.14c.232-.378.395-.804.469-1.26C1.979 11.486 1 9.86 1 8Z" clip-rule="evenodd"/>
+</svg>
+
+        <span class="hidden @lg:inline tabular-nums">+51900000003</span><span class="@lg:hidden">WhatsApp</span>
+                    </a>
+                                                    <a href="https://meet.google.com/abc-defg-hij" target="_blank" rel="noopener" class="agenda-card2__btn" style="--bc: 47,191,143" title="Abrir el Meet">
+                        <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M3 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H3ZM15 4.75a.75.75 0 0 0-1.28-.53l-2 2a.75.75 0 0 0-.22.53v2.5c0 .199.079.39.22.53l2 2a.75.75 0 0 0 1.28-.53v-6.5Z"/>
+</svg>
+
+        Meet
+                    </a>
+                            </div>
+        </section>
+
+    
+            <div class="agenda-card2__flujo">
+                            <div class="agenda-card2__quien ct-3" style="--pc: #2fbf8f" title="Fuente · Workshop">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.75 2.75a.75.75 0 0 0-1.5 0v3.69l-.72-.72a.75.75 0 0 0-1.06 1.06l2 2a.75.75 0 0 0 1.06 0l2-2a.75.75 0 1 0-1.06-1.06l-.72.72V2.75Z"/>
+  <path d="M4.784 4.5a.75.75 0 0 0-.701.483L2.553 9h2.412a1 1 0 0 1 .832.445l.406.61a1 1 0 0 0 .832.445h1.93a1 1 0 0 0 .832-.445l.406-.61A1 1 0 0 1 11.035 9h2.412l-1.53-4.017a.75.75 0 0 0-.7-.483h-.467a.75.75 0 0 1 0-1.5h.466c.934 0 1.77.577 2.103 1.449l1.534 4.026c.097.256.147.527.147.801v1.474A2.25 2.25 0 0 1 12.75 13h-9.5A2.25 2.25 0 0 1 1 10.75V9.276c0-.274.05-.545.147-.801l1.534-4.026A2.25 2.25 0 0 1 4.784 3h.466a.75.75 0 0 1 0 1.5h-.466Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight truncate">Fuente</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Workshop</span>
+                    </span>
+                </div>
+                                        <span class="agenda-card2__pase" aria-hidden="true"><i></i><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                                        <div class="agenda-card2__quien ct-3" style="--pc: #ff3fa4" title="Closer: Dari González">
+                    <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12.735 14c.618 0 1.093-.561.872-1.139a6.002 6.002 0 0 0-11.215 0c-.22.578.254 1.139.872 1.139h9.47Z"/>
+</svg>
+
+        </span>
+                    <span class="min-w-0">
+                        <span class="block text-[10px] font-medium text-theme-muted leading-tight">Closer</span>
+                        <span class="block text-[13px] font-semibold leading-snug truncate">Dari González</span>
+                    </span>
+                </div>
+                    </div>
+    
+    
+    
+    
+    
+            <div class="agenda-card2__resp">
+                                            <span class="agenda-card2__chip" style="--rc: #ec4899; --i: 0"
+                    title="USMLE | Estados Unidos · USMLE">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2.75 2a.75.75 0 0 0-.75.75v10.5a.75.75 0 0 0 1.5 0v-2.624l.33-.083A6.044 6.044 0 0 1 8 11c1.29.645 2.77.807 4.17.457l1.48-.37a.462.462 0 0 0 .35-.448V3.56a.438.438 0 0 0-.544-.425l-1.287.322C10.77 3.808 9.291 3.646 8 3a6.045 6.045 0 0 0-4.17-.457l-.34.085A.75.75 0 0 0 2.75 2Z"/>
+</svg>
+
+                            <span class="truncate">USMLE</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f5b041; --i: 1"
+                    title="No estoy en posicion de invertir, pero podria conseguir ayuda economica si me hace sentido el plan. · Inversión">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v.401a2.986 2.986 0 0 0-1.5-.401h-9c-.546 0-1.059.146-1.5.401V3.5ZM3.5 5A1.5 1.5 0 0 0 2 6.5v.401A2.986 2.986 0 0 1 3.5 6.5h9c.546 0 1.059.146 1.5.401V6.5A1.5 1.5 0 0 0 12.5 5h-9ZM8 10a2 2 0 0 0 1.938-1.505c.068-.268.286-.495.562-.495h2A1.5 1.5 0 0 1 14 9.5v3a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12.5v-3A1.5 1.5 0 0 1 3.5 8h2c.276 0 .494.227.562.495A2 2 0 0 0 8 10Z"/>
+</svg>
+
+                            <span class="truncate">Invierte con ayuda</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #38bdf8; --i: 2"
+                    title="Soy estudiante · Estudiante">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="m7.539 14.841.003.003.002.002a.755.755 0 0 0 .912 0l.002-.002.003-.003.012-.009a5.57 5.57 0 0 0 .19-.153 15.588 15.588 0 0 0 2.046-2.082c1.101-1.362 2.291-3.342 2.291-5.597A5 5 0 0 0 3 7c0 2.255 1.19 4.235 2.292 5.597a15.591 15.591 0 0 0 2.046 2.082 8.916 8.916 0 0 0 .189.153l.012.01ZM8 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Estudiante</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #8b5cf6; --i: 3"
+                    title="No inicié mi vida laboral o se pausó hace más de 6 meses · No">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M11 4V3a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1ZM9 2.5H7a.5.5 0 0 0-.5.5v1h3V3a.5.5 0 0 0-.5-.5ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" clip-rule="evenodd"/>
+  <path d="M3 11.83V12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-.17c-.313.11-.65.17-1 .17H4c-.35 0-.687-.06-1-.17Z"/>
+</svg>
+
+                            <span class="truncate">No</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #2fbf8f; --i: 4"
+                    title="Si, necesito el apoyo de mis padres/pareja · Con padres / pareja">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M8.5 4.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM10.9 12.006c.11.542-.348.994-.9.994H2c-.553 0-1.01-.452-.902-.994a5.002 5.002 0 0 1 9.803 0ZM14.002 12h-1.59a2.556 2.556 0 0 0-.04-.29 6.476 6.476 0 0 0-1.167-2.603 3.002 3.002 0 0 1 3.633 1.911c.18.522-.283.982-.836.982ZM12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+</svg>
+
+                            <span class="truncate">Con padres / pareja</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 5"
+                    title="Mejorar mi situación económica · 1 – 10%">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">1 – 10%</span>
+                </span>
+                                            <span class="agenda-card2__chip" style="--rc: #f472b6; --i: 6"
+                    title="Dejar de postergar, ordenar mi rutina y construir una disciplina que pueda sostener incluso con cansancio, trabajo o poca motivación. · Disciplina">
+                    <svg class="shrink-0 [:where(&amp;)]:size-4 size-3 shrink-0" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14Zm3.844-8.791a.75.75 0 0 0-1.188-.918l-3.7 4.79-1.649-1.833a.75.75 0 1 0-1.114 1.004l2.25 2.5a.75.75 0 0 0 1.15-.043l4.25-5.5Z" clip-rule="evenodd"/>
+</svg>
+
+                            <span class="truncate">Disciplina</span>
+                </span>
+                    </div>
+    
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 19:17 · Agendas 2.0 · agenda #7459</p>
+            </div>
+</article>
+</div></div></div></div></div>
+    <div class="lista" x-show="c === 'reportes' && v === 'antes'" x-cloak><div class="msg"><div class="bot">W</div><div class="cuerpo"><p class="quien">Work <span>bot</span></p><div class="aviso"><article class="venta-card reporte-card @container max-w-3xl venta-card--cuadrado" style="--vc: 148,163,184">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello"><svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+</svg>
+
+        </span>
+        <div class="min-w-0 flex-1">
+                            <h3 class="font-extrabold leading-tight tracking-tight text-base">Reporte del día · @Mario Bühler · 08/12/2026 · enviado tarde, el 09/12</h3>
+                                                </div>
+    </header>
+
+    
+    
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <p class="text-[11px] text-theme-muted">9 de diciembre, 21:12 · Work</p>
+    
+    </div>
+</article>
+</div></div></div><div class="msg"><div class="bot">W</div><div class="cuerpo"><p class="quien">Work <span>bot</span></p><div class="aviso"><article class="venta-card reporte-card @container max-w-3xl venta-card--cuadrado" style="--vc: 148,163,184">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello"><svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+</svg>
+
+        </span>
+        <div class="min-w-0 flex-1">
+                            <p class="venta-card__tipo truncate">Reporte del día<span> · setter</span></p>
+                <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Paula</h3>
+                                </div>
+    </header>
+
+    
+    
+    
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+    <p class="text-[11px] text-theme-muted">hoy 13:05 · Work</p>
+    
+    </div>
+</article>
+</div></div></div></div>
+    <div class="lista" x-show="c === 'reportes' && v === 'ahora'"><div class="msg"><div class="bot">W</div><div class="cuerpo"><p class="quien">Work <span>bot</span></p><div class="aviso"><article class="venta-card reporte-card diario-card @container max-w-3xl venta-card--circulo" style="--vc: 139,123,255">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello diario-card__sello" title="Reporte del día">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Reporte del día<span> · closer</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Mario Bühler</h3>
+            <p class="text-[13px] font-medium text-theme-muted truncate">Martes 08/12</p>
+        </div>
+                    <span class="reporte-card__puntual is-tarde" style="--pt: 245,158,11" title="Enviado tarde, el 09/12">
+                <span class="reporte-card__reloj"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                <span class="min-w-0">
+                    <span class="block text-[12px] font-bold leading-tight whitespace-nowrap">Tarde</span>
+                    <span class="hidden @md:block text-[10px] font-medium opacity-75 leading-tight whitespace-nowrap">el 09/12</span>
+                </span>
+            </span>
+            </header>
+
+            
+                    <section class="venta-card__panel venta-card__hero diario-card__hero">
+                                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[.12em] venta-card__acento">Cash collected</p>
+                        <p class="venta-card__monto">$750</p>
+                        <p class="mt-1 text-[12px] font-semibold text-theme-muted">1 venta · 0 señas</p>
+                                                    <div class="diario-card__partes" aria-hidden="true">
+                                                                    <i style="--pc: #8b7bff; flex-grow: 100; --i: 0"></i>
+                                                            </div>
+                            <p class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-semibold">
+                                                                    <span class="inline-flex items-center gap-1"><i class="size-2 rounded-full" style="background: #8b7bff"></i>Nuevo <b class="tabular-nums">$750</b></span>
+                                                            </p>
+                                            </div>
+                                                    <div class="diario-card__anillos">
+                                                    <div class="diario-card__anillo-box" style="--rc: #2fbf8f; --i: 0">
+                                <span class="diario-card__anillo" style="--lleno: 100%"><b>100%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Show up</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">2 de 2</span>
+                            </div>
+                                                    <div class="diario-card__anillo-box" style="--rc: #8b7bff; --i: 1">
+                                <span class="diario-card__anillo" style="--lleno: 100%"><b>100%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Oferta</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">2 de 2</span>
+                            </div>
+                                                    <div class="diario-card__anillo-box" style="--rc: #ff3fa4; --i: 2">
+                                <span class="diario-card__anillo" style="--lleno: 50%"><b>50%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Close rate</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">50% con señas</span>
+                            </div>
+                                            </div>
+                            </section>
+        
+        
+        
+        
+        
+        
+                    <section class="diario-card__embudo" style="--ec: #8b7bff; --n: 4">
+    <div class="flex items-baseline justify-between gap-2 min-w-0">
+        <p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Embudo del día</p>
+            </div>
+    <div class="diario-card__etapas">
+                                <div class="diario-card__etapa" style="--h: 1; --i: 0">
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Agendas">Agendas</span>
+                                    <span class="diario-card__nota truncate" title="1ª 2 · 2ª 0">
+                        1ª 2 · 2ª 0                    </span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 1; --i: 1">
+                                    <span class="diario-card__puente">
+                        100%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Presentes">Presentes</span>
+                                    <span class="diario-card__nota truncate" title="1ª 2 · 2ª 0">
+                        1ª 2 · 2ª 0                    </span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 1; --i: 2">
+                                    <span class="diario-card__puente">
+                        100%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Oferta">Oferta</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.5; --i: 3">
+                                    <span class="diario-card__puente">
+                        50%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">1</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Cierres">Cierres</span>
+                                    <span class="diario-card__nota truncate" title="1 venta · 0 señas 1 sin cierre">
+                        <span class="text-rose-400 font-semibold">1 sin cierre</span>                    </span>
+                            </div>
+            </div>
+</section>
+        
+        
+                    <div class="diario-card__datos">
+                                    <div class="venta-card__quien ct-3" style="--pc: #1e9fc9; --i: 0">
+                        <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[10px] font-medium text-theme-muted leading-tight">Slots</span>
+                            <span class="block text-[13px] font-semibold leading-snug"><b class="text-base font-extrabold tabular-nums">6</b> <span class="text-theme-muted font-medium">67% libres</span></span>
+                        </span>
+                    </div>
+                                    <div class="venta-card__quien ct-3" style="--pc: #f5b041; --i: 1">
+                        <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M13.836 2.477a.75.75 0 0 1 .75.75v3.182a.75.75 0 0 1-.75.75h-3.182a.75.75 0 0 1 0-1.5h1.37l-.84-.841a4.5 4.5 0 0 0-7.08.932.75.75 0 0 1-1.3-.75 6 6 0 0 1 9.44-1.242l.842.84V3.227a.75.75 0 0 1 .75-.75Zm-.911 7.5A.75.75 0 0 1 13.199 11a6 6 0 0 1-9.44 1.241l-.84-.84v1.371a.75.75 0 0 1-1.5 0V9.591a.75.75 0 0 1 .75-.75H5.35a.75.75 0 0 1 0 1.5H3.98l.841.841a4.5 4.5 0 0 0 7.08-.932.75.75 0 0 1 1.025-.273Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[10px] font-medium text-theme-muted leading-tight">Seguimientos</span>
+                            <span class="block text-[13px] font-semibold leading-snug"><b class="text-base font-extrabold tabular-nums">0</b> <span class="text-theme-muted font-medium">ninguno hoy</span></span>
+                        </span>
+                    </div>
+                            </div>
+        
+        
+        
+        
+        
+                                <div class="reporte-card__fila ct-3" style="--fc: 47,191,143" x-data="{ open: false, long: false }"
+                x-init="$nextTick(() => long = $refs.t.scrollHeight > $refs.t.clientHeight + 4)">
+                <span class="reporte-card__fila-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M12 1.69a.494.494 0 0 0-.438-.494 32.352 32.352 0 0 0-7.124 0A.494.494 0 0 0 4 1.689v.567c-.811.104-1.612.24-2.403.406a.75.75 0 0 0-.595.714 4.5 4.5 0 0 0 4.35 4.622A3.99 3.99 0 0 0 7 8.874V10H6a1 1 0 0 0-1 1v2h-.667C3.597 13 3 13.597 3 14.333c0 .368.298.667.667.667h8.666a.667.667 0 0 0 .667-.667c0-.736-.597-1.333-1.333-1.333H11v-2a1 1 0 0 0-1-1H9V8.874a3.99 3.99 0 0 0 1.649-.876 4.5 4.5 0 0 0 4.35-4.622.75.75 0 0 0-.596-.714A30.897 30.897 0 0 0 12 2.256v-.567ZM4 3.768c-.49.066-.976.145-1.458.235a3.004 3.004 0 0 0 1.64 2.192A3.999 3.999 0 0 1 4 5V3.769Zm8 0c.49.066.976.145 1.458.235a3.004 3.004 0 0 1-1.64 2.192C11.936 5.818 12 5.416 12 5V3.769Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold text-theme-muted">Victoria</p>
+                    <p x-ref="t" class="text-[13px] leading-relaxed whitespace-pre-line line-clamp-3" x-bind:class="{ 'line-clamp-3': ! open }">Un cierre SPLIT bien realizado</p>
+                    <button type="button" x-show="long" x-cloak x-on:click="open = ! open" class="mt-1 text-[11px] font-bold venta-card__acento hover:underline"
+                        x-text="open ? 'Ver menos' : 'Ver todo'"></button>
+                </div>
+            </div>
+                                <div class="reporte-card__fila ct-3" style="--fc: 78,139,216" x-data="{ open: false, long: false }"
+                x-init="$nextTick(() => long = $refs.t.scrollHeight > $refs.t.clientHeight + 4)">
+                <span class="reporte-card__fila-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M9.808 4.057a.75.75 0 0 1 .92-.527l3.116.849a.75.75 0 0 1 .528.915l-.823 3.121a.75.75 0 0 1-1.45-.382l.337-1.281a23.484 23.484 0 0 0-3.609 3.056.75.75 0 0 1-1.07.01L6 8.06l-3.72 3.72a.75.75 0 1 1-1.06-1.061l4.25-4.25a.75.75 0 0 1 1.06 0l1.756 1.755a25.015 25.015 0 0 1 3.508-2.85l-1.46-.398a.75.75 0 0 1-.526-.92Z" clip-rule="evenodd"/>
+</svg>
+
+        </span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-semibold text-theme-muted">Mañana</p>
+                    <p x-ref="t" class="text-[13px] leading-relaxed whitespace-pre-line line-clamp-3" x-bind:class="{ 'line-clamp-3': ! open }">Seguimientos a los no cerrados.</p>
+                    <button type="button" x-show="long" x-cloak x-on:click="open = ! open" class="mt-1 text-[11px] font-bold venta-card__acento hover:underline"
+                        x-text="open ? 'Ver menos' : 'Ver todo'"></button>
+                </div>
+            </div>
+            
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">9 de diciembre, 21:12 · Work</p>
+            </div>
+</article>
+</div></div></div><div class="msg"><div class="bot">W</div><div class="cuerpo"><p class="quien">Work <span>bot</span></p><div class="aviso"><article class="venta-card reporte-card diario-card @container max-w-3xl venta-card--circulo" style="--vc: 255,63,164">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello diario-card__sello" title="Reporte del día">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Reporte del día<span> · setter</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Paula</h3>
+            <p class="text-[13px] font-medium text-theme-muted truncate">11/12/2026</p>
+        </div>
+            </header>
+
+            
+        
+        
+        
+                    <div class="diario-card__kpis" style="--n: 4">
+                                    <div class="diario-card__kpi" style="--i: 0">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Entrantes</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">64</span>
+                                                    <span class="diario-card__reparto" title="95% anuncios · 5% inbound"><i style="width: 95%"></i></span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 66,4</span>                    </div>
+                                    <div class="diario-card__kpi" style="--i: 1">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Cualificación</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">31,2%</span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 32,3%</span>                    </div>
+                                    <div class="diario-card__kpi" style="--i: 2">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Apertura</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">81,2%</span>
+                                                                    </div>
+                                    <div class="diario-card__kpi" style="--i: 3">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Agendas</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">0</span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 1,1</span>                    </div>
+                            </div>
+        
+        
+                    <div class="diario-card__minis" style="--n: 2">
+                                    <section class="diario-card__embudo is-mini" style="--ec: #FF3FA4; --n: 3">
+    <div class="flex items-baseline justify-between gap-2 min-w-0">
+        <p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Anuncios</p>
+        <p class="text-[10px] font-semibold text-theme-muted truncate">85,2% apertura</p>    </div>
+    <div class="diario-card__etapas">
+                                <div class="diario-card__etapa" style="--h: 1; --i: 0">
+                                <span class="diario-card__valor tabular-nums">61</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Entrantes">Entrantes</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.32786885245902; --i: 1">
+                                    <span class="diario-card__puente">
+                        33%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">20</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Cualificados">Cualificados</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 2">
+                                    <span class="diario-card__puente is-cero">
+                        0%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">0</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Agendas">Agendas</span>
+                            </div>
+            </div>
+</section>
+                                    <section class="diario-card__embudo is-mini" style="--ec: #6F7BFF; --n: 3">
+    <div class="flex items-baseline justify-between gap-2 min-w-0">
+        <p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Inbound</p>
+        <p class="text-[10px] font-semibold text-theme-muted truncate">0% apertura</p>    </div>
+    <div class="diario-card__etapas">
+                                <div class="diario-card__etapa" style="--h: 1; --i: 0">
+                                <span class="diario-card__valor tabular-nums">3</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Entrantes">Entrantes</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 1">
+                                    <span class="diario-card__puente is-cero">
+                        0%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">0</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Cualificados">Cualificados</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 2">
+                                    <span class="diario-card__puente">
+                        —
+                    </span>
+                                <span class="diario-card__valor tabular-nums">0</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Agendas">Agendas</span>
+                            </div>
+            </div>
+</section>
+                            </div>
+        
+                    <section class="diario-card__embudo" style="--ec: #8b7bff; --n: 5">
+    <div class="flex items-baseline justify-between gap-2 min-w-0">
+        <p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Embudo · ambos canales</p>
+        <p class="text-[10px] font-semibold text-theme-muted truncate">0% de cualificados a agenda</p>    </div>
+    <div class="diario-card__etapas">
+                                <div class="diario-card__etapa" style="--h: 1; --i: 0">
+                                <span class="diario-card__valor tabular-nums">20</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Cualificados">Cualificados</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 1">
+                                    <span class="diario-card__puente">
+                        10%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Dolor">Dolor</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 2">
+                                    <span class="diario-card__puente">
+                        100%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Oferta">Oferta</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 3">
+                                    <span class="diario-card__puente is-cero">
+                        0%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">0</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Link">Link</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.12; --i: 4">
+                                    <span class="diario-card__puente">
+                        —
+                    </span>
+                                <span class="diario-card__valor tabular-nums">0</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Agendas">Agendas</span>
+                                    <span class="diario-card__nota truncate" title="0 anuncios · 0 inbound">
+                        0 anuncios · 0 inbound                    </span>
+                            </div>
+            </div>
+</section>
+        
+        
+        
+        
+                    <section class="diario-card__fu ct-3">
+                <div class="flex items-baseline justify-between gap-2">
+                    <p class="text-[11px] font-bold">Follow-ups <b class="text-base font-extrabold tabular-nums ml-1">32</b></p>
+                    <p class="text-[11px] font-semibold text-theme-muted">10 respondieron · 31,2%</p>
+                </div>
+                <div class="diario-card__fu-filas">
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Entrantes</span>
+                        <span class="diario-card__fu-barra" style="--i: 0">
+                            <i class="is-env" style="width: 100%"></i>
+                            <i class="is-resp" style="width: 25%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">4<span class="text-theme-muted font-medium">/16</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Dolor</span>
+                        <span class="diario-card__fu-barra" style="--i: 1">
+                            <i class="is-env" style="width: 81.25%"></i>
+                            <i class="is-resp" style="width: 37.5%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">6<span class="text-theme-muted font-medium">/13</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Oferta</span>
+                        <span class="diario-card__fu-barra" style="--i: 2">
+                            <i class="is-env" style="width: 6.25%"></i>
+                            <i class="is-resp" style="width: 0%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">0<span class="text-theme-muted font-medium">/1</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Link</span>
+                        <span class="diario-card__fu-barra" style="--i: 3">
+                            <i class="is-env" style="width: 12.5%"></i>
+                            <i class="is-resp" style="width: 0%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">0<span class="text-theme-muted font-medium">/2</span></span>
+                                    </div>
+            </section>
+        
+                    <p class="flex items-start gap-1.5 text-[12px] font-medium text-theme-muted">
+                <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5 mt-0.5 shrink-0 venta-card__acento" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+
+        Sus agendas (7 días, 9 ya ocurrieron): asistieron 6 (66,7%) · cancelaron 0 · reprogramaron 0 · no show 1 · a closing 0/2 (0%)
+            </p>
+        
+        
+            
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 13:05 · Work</p>
+            </div>
+</article>
+</div></div></div><div class="msg"><div class="bot">W</div><div class="cuerpo"><p class="quien">Work <span>bot</span></p><div class="aviso"><article class="venta-card reporte-card diario-card @container max-w-3xl venta-card--circulo" style="--vc: 255,63,164">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello diario-card__sello" title="Reporte del día">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>
+</svg>
+
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Reporte del día<span> · setter</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Elias</h3>
+            <p class="text-[13px] font-medium text-theme-muted truncate">25/10/2026</p>
+        </div>
+            </header>
+
+            <section class="reporte-card__prox">
+            <span class="reporte-card__prox-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M14.438 10.148c.19-.425-.321-.787-.748-.601A5.5 5.5 0 0 1 6.453 2.31c.186-.427-.176-.938-.6-.748a6.501 6.501 0 1 0 8.585 8.586Z"/>
+</svg>
+
+        </span>
+            <div class="min-w-0">
+                <p class="text-sm font-bold">Día no laborable</p>
+                <p class="text-[12px] text-theme-muted">No suma en sus promedios ni en sus totales.</p>
+            </div>
+        </section>
+    
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">26 de octubre, 14:06 · Sales Report · Discord</p>
+            </div>
+</article>
+</div></div></div></div>
+<div class="lista propuesta" x-show="c === 'reportes' && v === 'prop'" x-cloak>
+      <div class="sys"><p class="sys__sello">Reporte del día <span>· 9 de diciembre, 21:12 · Work</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 139,123,255"><span class="cmp__ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605"/>
+</svg></span><span class="cmp__quien"><b>Mario Bühler</b><span>Closer · mar 08/12</span></span><span class="reporte-card__marca shrink-0" style="--mc: 245,158,11"><svg class="size-3" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/></svg>Tarde</span><span class="cmp__stats"><span class="cmp__st"><b>$750</b>cash</span><span class="cmp__st"><b>100%</b>show up</span><span class="cmp__st"><b>50%</b>close</span></span><span class="cmp__abrir"><svg class="size-3.5 transition-transform" :class="open && 'rotate-180'" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity><article class="venta-card reporte-card diario-card @container max-w-3xl venta-card--circulo" style="--vc: 139,123,255">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello diario-card__sello" title="Reporte del día">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605"/>
+</svg>
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Reporte del día<span> · closer</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Mario Bühler</h3>
+            <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-theme-muted min-w-0"><span>Martes 08/12</span><span class="reporte-card__marca shrink-0" style="--mc: 245,158,11"><svg class="size-3" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1 8a7 7 0 1 1 14 0A7 7 0 0 1 1 8Zm7.75-4.25a.75.75 0 0 0-1.5 0V8c0 .414.336.75.75.75h3.25a.75.75 0 0 0 0-1.5h-2.5v-3.5Z" clip-rule="evenodd"/></svg>Tarde · el 09/12</span></p>
+        </div>
+            <button type="button" @click="open = false" class="shrink-0 self-start inline-flex items-center gap-1 text-[12px] font-bold venta-card__acento hover:underline">Ver menos<svg class="size-3.5 transition-transform" :class="open && 'rotate-180'" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button></header>
+                    <section class="venta-card__panel venta-card__hero diario-card__hero">
+                                    <div class="min-w-0">
+                        <p class="text-[10px] font-extrabold uppercase tracking-[.12em] venta-card__acento">Cash collected</p>
+                        <p class="venta-card__monto">$750</p>
+                        <p class="mt-1 text-[12px] font-semibold text-theme-muted">1 venta · 0 señas</p>
+                                                    <div class="diario-card__partes" aria-hidden="true">
+                                                                    <i style="--pc: #8b7bff; flex-grow: 100; --i: 0"></i>
+                                                            </div>
+                            <p class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-semibold">
+                                                                    <span class="inline-flex items-center gap-1"><i class="size-2 rounded-full" style="background: #8b7bff"></i>Nuevo <b class="tabular-nums">$750</b></span>
+                                                            </p>
+                                            </div>
+                                                    <div class="diario-card__anillos">
+                                                    <div class="diario-card__anillo-box" style="--rc: #2fbf8f; --i: 0">
+                                <span class="diario-card__anillo" style="--lleno: 100%"><b>100%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Show up</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">2 de 2</span>
+                            </div>
+                                                    <div class="diario-card__anillo-box" style="--rc: #8b7bff; --i: 1">
+                                <span class="diario-card__anillo" style="--lleno: 100%"><b>100%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Oferta</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">2 de 2</span>
+                            </div>
+                                                    <div class="diario-card__anillo-box" style="--rc: #ff3fa4; --i: 2">
+                                <span class="diario-card__anillo" style="--lleno: 50%"><b>50%</b></span>
+                                <span class="block text-[11px] font-bold leading-tight mt-1">Close rate</span>
+                                <span class="block text-[10px] text-theme-muted leading-tight whitespace-nowrap">50% con señas</span>
+                            </div>
+                                            </div>
+                            </section>
+                    <section class="diario-card__embudo" style="--ec: #8b7bff; --n: 4">
+    <div class="flex items-baseline justify-between gap-2 min-w-0">
+        <p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Embudo del día</p>
+            </div>
+    <div class="diario-card__etapas">
+                                <div class="diario-card__etapa" style="--h: 1; --i: 0">
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Agendas">Agendas</span>
+                                    <span class="diario-card__nota truncate" title="1ª 2 · 2ª 0">
+                        1ª 2 · 2ª 0                    </span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 1; --i: 1">
+                                    <span class="diario-card__puente">
+                        100%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Presentes">Presentes</span>
+                                    <span class="diario-card__nota truncate" title="1ª 2 · 2ª 0">
+                        1ª 2 · 2ª 0                    </span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 1; --i: 2">
+                                    <span class="diario-card__puente">
+                        100%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">2</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Oferta">Oferta</span>
+                            </div>
+                                <div class="diario-card__etapa" style="--h: 0.5; --i: 3">
+                                    <span class="diario-card__puente">
+                        50%
+                    </span>
+                                <span class="diario-card__valor tabular-nums">1</span>
+                <span class="diario-card__barra"><i></i></span>
+                <span class="diario-card__rotulo truncate" title="Cierres">Cierres</span>
+                                    <span class="diario-card__nota truncate" title="1 venta · 0 señas 1 sin cierre">
+                        <span class="text-rose-400 font-semibold">1 sin cierre</span>                    </span>
+                            </div>
+            </div>
+</section>
+                    <div class="diario-card__datos">
+                                    <div class="venta-card__quien ct-3" style="--pc: #1e9fc9; --i: 0">
+                        <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[10px] font-medium text-theme-muted leading-tight">Slots</span>
+                            <span class="block text-[13px] font-semibold leading-snug"><b class="text-base font-extrabold tabular-nums">6</b> <span class="text-theme-muted font-medium">67% libres</span></span>
+                        </span>
+                    </div>
+                                    <div class="venta-card__quien ct-3" style="--pc: #f5b041; --i: 1">
+                        <span class="venta-card__quien-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M13.836 2.477a.75.75 0 0 1 .75.75v3.182a.75.75 0 0 1-.75.75h-3.182a.75.75 0 0 1 0-1.5h1.37l-.84-.841a4.5 4.5 0 0 0-7.08.932.75.75 0 0 1-1.3-.75 6 6 0 0 1 9.44-1.242l.842.84V3.227a.75.75 0 0 1 .75-.75Zm-.911 7.5A.75.75 0 0 1 13.199 11a6 6 0 0 1-9.44 1.241l-.84-.84v1.371a.75.75 0 0 1-1.5 0V9.591a.75.75 0 0 1 .75-.75H5.35a.75.75 0 0 1 0 1.5H3.98l.841.841a4.5 4.5 0 0 0 7.08-.932.75.75 0 0 1 1.025-.273Z" clip-rule="evenodd"/>
+</svg>
+        </span>
+                        <span class="min-w-0">
+                            <span class="block text-[10px] font-medium text-theme-muted leading-tight">Seguimientos</span>
+                            <span class="block text-[13px] font-semibold leading-snug"><b class="text-base font-extrabold tabular-nums">0</b> <span class="text-theme-muted font-medium">ninguno hoy</span></span>
+                        </span>
+                    </div>
+                            </div>
+                                <div class="reporte-card__fila ct-3" style="--fc: 47,191,143"><span class="reporte-card__fila-ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path fill-rule="evenodd" d="M12 1.69a.494.494 0 0 0-.438-.494 32.352 32.352 0 0 0-7.124 0A.494.494 0 0 0 4 1.689v.567c-.811.104-1.612.24-2.403.406a.75.75 0 0 0-.595.714 4.5 4.5 0 0 0 4.35 4.622A3.99 3.99 0 0 0 7 8.874V10H6a1 1 0 0 0-1 1v2h-.667C3.597 13 3 13.597 3 14.333c0 .368.298.667.667.667h8.666a.667.667 0 0 0 .667-.667c0-.736-.597-1.333-1.333-1.333H11v-2a1 1 0 0 0-1-1H9V8.874a3.99 3.99 0 0 0 1.649-.876 4.5 4.5 0 0 0 4.35-4.622.75.75 0 0 0-.596-.714A30.897 30.897 0 0 0 12 2.256v-.567ZM4 3.768c-.49.066-.976.145-1.458.235a3.004 3.004 0 0 0 1.64 2.192A3.999 3.999 0 0 1 4 5V3.769Zm8 0c.49.066.976.145 1.458.235a3.004 3.004 0 0 1-1.64 2.192C11.936 5.818 12 5.416 12 5V3.769Z" clip-rule="evenodd"/>
+</svg>
+        </span><div class="min-w-0 flex-1 space-y-0.5"><p class="text-[13px] leading-relaxed"><span class="text-[11px] font-semibold text-theme-muted mr-1.5">Victoria</span>Un cierre SPLIT bien realizado</p><p class="text-[13px] leading-relaxed"><span class="text-[11px] font-semibold text-theme-muted mr-1.5">Mañana</span>Seguimientos a los no cerrados.</p></div></div>
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">9 de diciembre, 21:12 · Work</p>
+            </div>
+</article>
+</div></div></div>
+      <div class="sys"><p class="sys__sello">Reporte del día <span>· hoy 13:05 · Work</span></p><div x-data="{ open: location.hash.includes('abierto') }" class="w-full"><div x-show="! open"><button type="button" @click="open = true" class="cmp" style="--vc: 255,63,164"><span class="cmp__ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>
+</svg></span><span class="cmp__quien"><b>Paula</b><span>Setter · vie 11/12</span></span><span class="cmp__stats"><span class="cmp__st"><b>64</b>entrantes</span><span class="cmp__st"><b>31%</b>cualif.</span><span class="cmp__st"><b>0</b>agendas</span></span><span class="cmp__abrir"><svg class="size-3.5 transition-transform" :class="open && 'rotate-180'" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></span></button></div><div x-show="open" x-cloak x-transition.opacity><article class="venta-card reporte-card diario-card @container max-w-3xl venta-card--circulo" style="--vc: 255,63,164">
+    <span class="venta-card__aura" aria-hidden="true"></span>
+    <header class="relative flex items-center gap-3.5">
+        <span class="venta-card__sello diario-card__sello" title="Reporte del día">
+            <svg class="shrink-0 [:where(&amp;)]:size-6 size-6" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>
+</svg>
+                </span>
+        <div class="min-w-0 flex-1">
+            <p class="venta-card__tipo truncate">Reporte del día<span> · setter</span></p>
+            <h3 class="text-xl @lg:text-[1.375rem] font-extrabold leading-tight tracking-tight truncate">Paula</h3>
+            <p class="text-[13px] font-medium text-theme-muted truncate">11/12/2026</p>
+        </div>
+            <button type="button" @click="open = false" class="shrink-0 self-start inline-flex items-center gap-1 text-[12px] font-bold venta-card__acento hover:underline">Ver menos<svg class="size-3.5 transition-transform" :class="open && 'rotate-180'" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg></button></header>
+                    <div class="diario-card__kpis" style="--n: 4">
+                                    <div class="diario-card__kpi" style="--i: 0">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Entrantes</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">64</span>
+                                                    <span class="diario-card__reparto" title="95% anuncios · 5% inbound"><i style="width: 95%"></i></span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 66,4</span>                    </div>
+                                    <div class="diario-card__kpi" style="--i: 1">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Cualificación</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">31,2%</span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 32,3%</span>                    </div>
+                                    <div class="diario-card__kpi" style="--i: 2">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Apertura</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">81,2%</span><span class="block text-[10px] text-theme-muted mt-1 leading-tight">anuncios 85% · inbound 0%</span>
+                                                                    </div>
+                                    <div class="diario-card__kpi" style="--i: 3">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-theme-muted truncate">Agendas</span>
+                        <span class="block text-2xl font-extrabold tracking-tight tabular-nums leading-none mt-1">0</span>
+                                                <span class="block text-[10px] text-theme-muted truncate mt-1">prom. 1,1</span>                    </div>
+                            </div>
+                    <section class="diario-card__embudo" style="--ec: #8b7bff; --n: 6"><div class="flex flex-wrap items-baseline justify-between gap-x-2 min-w-0"><p class="text-[11px] font-bold truncate"><i class="diario-card__punto"></i>Embudo del día</p><p class="text-[10px] font-semibold text-theme-muted truncate">0% de cualificados a agenda</p></div><div class="diario-card__etapas"><div class="diario-card__etapa" style="--h: 1; --i: 0"><span class="diario-card__valor tabular-nums">64</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Entrantes">Entrantes</span><span class="diario-card__nota truncate">61 anuncios · 3 inbound</span></div><div class="diario-card__etapa" style="--h: 0.31; --i: 1"><span class="diario-card__puente">31%</span><span class="diario-card__valor tabular-nums">20</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Cualificados">Cualificados</span><span class="diario-card__nota truncate">20 anuncios · 0 inbound</span></div><div class="diario-card__etapa" style="--h: 0.12; --i: 2"><span class="diario-card__puente">10%</span><span class="diario-card__valor tabular-nums">2</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Dolor">Dolor</span></div><div class="diario-card__etapa" style="--h: 0.12; --i: 3"><span class="diario-card__puente">100%</span><span class="diario-card__valor tabular-nums">2</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Oferta">Oferta</span></div><div class="diario-card__etapa" style="--h: 0.12; --i: 4"><span class="diario-card__puente is-cero">0%</span><span class="diario-card__valor tabular-nums">0</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Link">Link</span></div><div class="diario-card__etapa" style="--h: 0.12; --i: 5"><span class="diario-card__puente">—</span><span class="diario-card__valor tabular-nums">0</span><span class="diario-card__barra"><i></i></span><span class="diario-card__rotulo truncate" title="Agendas">Agendas</span></div></div></section>
+                    <section class="diario-card__fu ct-3">
+                <div class="flex items-baseline justify-between gap-2">
+                    <p class="text-[11px] font-bold">Follow-ups <b class="text-base font-extrabold tabular-nums ml-1">32</b></p>
+                    <p class="text-[11px] font-semibold text-theme-muted">10 respondieron · 31,2%</p>
+                </div>
+                <div class="diario-card__fu-filas">
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Entrantes</span>
+                        <span class="diario-card__fu-barra" style="--i: 0">
+                            <i class="is-env" style="width: 100%"></i>
+                            <i class="is-resp" style="width: 25%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">4<span class="text-theme-muted font-medium">/16</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Dolor</span>
+                        <span class="diario-card__fu-barra" style="--i: 1">
+                            <i class="is-env" style="width: 81.25%"></i>
+                            <i class="is-resp" style="width: 37.5%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">6<span class="text-theme-muted font-medium">/13</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Oferta</span>
+                        <span class="diario-card__fu-barra" style="--i: 2">
+                            <i class="is-env" style="width: 6.25%"></i>
+                            <i class="is-resp" style="width: 0%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">0<span class="text-theme-muted font-medium">/1</span></span>
+                                                                    <span class="text-[11px] font-semibold text-theme-muted">Link</span>
+                        <span class="diario-card__fu-barra" style="--i: 3">
+                            <i class="is-env" style="width: 12.5%"></i>
+                            <i class="is-resp" style="width: 0%"></i>
+                        </span>
+                        <span class="text-[11px] font-bold tabular-nums text-right">0<span class="text-theme-muted font-medium">/2</span></span>
+                                    </div>
+            </section>
+                    <p class="flex items-start gap-1.5 text-[12px] font-medium text-theme-muted">
+                <svg class="shrink-0 [:where(&amp;)]:size-4 size-3.5 mt-0.5 shrink-0 venta-card__acento" data-flux-icon xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-slot="icon">
+  <path d="M5.75 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM5 10.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM10.25 7.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM7.25 8.25a.75.75 0 1 1 1.5 0 .75.75 0 0 1-1.5 0ZM8 9.5A.75.75 0 1 0 8 11a.75.75 0 0 0 0-1.5Z"/>
+  <path fill-rule="evenodd" d="M4.75 1a.75.75 0 0 0-.75.75V3a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2V1.75a.75.75 0 0 0-1.5 0V3h-5V1.75A.75.75 0 0 0 4.75 1ZM3.5 7a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V7Z" clip-rule="evenodd"/>
+</svg>
+        Sus agendas (7 días, 9 ya ocurrieron): asistieron 6 (66,7%) · cancelaron 0 · reprogramaron 0 · no show 1 · a closing 0/2 (0%)
+            </p>
+    <div class="relative flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p class="text-[11px] text-theme-muted">hoy 13:05 · Work</p>
+            </div>
+</article>
+</div></div></div>
+      <div class="sys"><p class="sys__sello">Reporte del día <span>· 26 de octubre, 14:06</span></p><div class="cmp" style="--vc: 255,63,164; cursor: default"><span class="cmp__ico"><svg class="shrink-0 [:where(&amp;)]:size-4 size-4" data-flux-icon xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>
+</svg></span><span class="cmp__quien"><b>Elias</b><span>Setter · dom 25/10</span></span><span class="cmp__stats" style="align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--color-theme-muted)"><svg class="size-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M14.438 10.148c.19-.425-.321-.787-.748-.601A5.5 5.5 0 0 1 6.453 2.31c.186-.427-.176-.938-.6-.748a6.501 6.501 0 1 0 8.585 8.586Z"/></svg>Día no laborable</span></div></div>
+    </div>
+  </div>
+
+  <aside class="preg">
+    <h2>Qué cambia</h2>
+    <p>Reporte del día (ADR-343): «Ahora» es como se ve hoy, con reportes reales; «Propuesta», con los cambios que aprobaste. Probá «Ver reporte» y el modo «Teléfono».</p>
+    <ol>
+      <li><b>Resumen del día arriba de Wins y de Agendas</b><span>Fijo al hacer scroll. En Wins: el cash collected de hoy, el ranking de closers por cash (corona al primero) y las llamadas de venta que faltan, con la próxima. En Agendas: las agendas de hoy, el ranking de Elias, Paula y Workshop y cuántas había ayer a esta hora. Sale de Work en vivo. Cash y ranking de closers son del 11/12; llamadas y agendas, de ejemplo. Elegí el canal abajo.</span></li>
+      <li><b>Al centro, como aviso del sistema</b><span>Sin la «W» del bot ni la raya de un lado: arriba «Reporte del día · hora» y la tarjeta en el medio.</span></li>
+      <li><b>Compacta por defecto</b><span>Una línea: persona, rol, día, «Tarde» y tres números. Un toque la abre con el diseño completo; «Ver menos» la cierra. Lo mismo para «Nueva agenda» en Agendas: lead, tipo de sesión, día y hora con la bandera, fuente → closer y el segmento; abierta, la tarjeta de siempre. Y para las ventas de Wins: cliente, tipo de pago y programa, el monto con el medio, lo pagado del total, el closer y el segmento.</span></li>
+      <li><b>Lo de antes</b><span>Un solo embudo del setter con anuncios / inbound, Victoria y Mañana juntas, «Tarde» al lado del día y el embudo en filas en el teléfono.</span></li>
+    </ol>
+  </aside>
+</div>
+
+<div class="mk">
+  <b>Mockup</b>
+  <span>Canal</span>
+  <button :class="c === 'reportes' && 'on'" @click="c = 'reportes'">Reportes</button>
+  <button :class="c === 'wins' && 'on'" @click="c = 'wins'">Wins</button>
+  <button :class="c === 'agendas' && 'on'" @click="c = 'agendas'">Agendas</button>
+  <span x-show="c === 'reportes'">Versión</span>
+  <button x-show="c === 'reportes'" :class="v === 'antes' && 'on'" @click="v = 'antes'">Antes</button>
+  <button x-show="c === 'reportes'" :class="v === 'ahora' && 'on'" @click="v = 'ahora'">Ahora</button>
+  <button x-show="c === 'reportes'" :class="v === 'prop' && 'on'" @click="v = 'prop'">Propuesta</button>
+  <span>Pantalla</span>
+  <button :class="! tel && 'on'" @click="tel = false">Escritorio</button>
+  <button :class="tel && 'on'" @click="tel = true">Teléfono</button>
+</div>
+</body>
+</html>
