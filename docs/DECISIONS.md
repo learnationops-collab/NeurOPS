@@ -4575,3 +4575,9 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el plan estándar (y el del 19/12) suma un paso con `whorkshop_1d` el día antes a las 19:00, solo a quien tocó «Darme acceso» para este taller. Al volver a tocar, se reabre la ventana y le llegan los mensajes de Mario. «Para este taller» cuenta desde la primera tanda de la campaña o el primer paso que salió, lo que haya sido antes (`taller._desde`); antes contaba solo desde los pasos y, con la campaña, tomaba cualquier toque viejo.
 - **Qué se pierde:** nada.
 - **Consecuencias:** son pocos por taller: no pesa en el tope del día. `taller.py` pasaba las 500 líneas: el historial y el resumen van a `taller_lectura.py`.
+
+## ADR-W545 · Seguimientos en el Ágora
+- **Fecha:** 11/12/2026 · **Estado:** implementada · **Subsistema:** chat del equipo (en la Academia, ADR-384). Pedido de Santi; mockup aprobado en la Academia (`.mockups/agora-seguimientos/`).
+- **Contexto:** lo que alguien prometía en el chat («mañana te confirmo según el show up») y los pedidos, preguntas y tareas del chat quedaban abiertos días sin que nadie volviera a preguntar.
+- **Decisión:** se hace en la Academia, donde vive el chat. Sobre un mensaje, «Seguimiento» programa que Learnito le pregunte a alguien a una hora; el canal ve que hay un recordatorio. Lo abierto del chat recibe un recordatorio de Learnito a los 3 días y otro a los 7, de 9 a 20. Work no cambia código: la sección Chats muestra el chat de la Academia.
+- **Qué se pierde:** los plazos son fijos. Las tareas de reunión siguen con sus recordatorios de Work (`reuniones_learnito/recordatorios.py`) y no se duplican.

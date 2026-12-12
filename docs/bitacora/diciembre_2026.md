@@ -1154,3 +1154,7 @@
 ### 11/12/2026 · Recordatorio del día antes a quien se anotó (ADR-W544)
 - El día antes del taller a las 19:00 sale `whorkshop_1d` solo a quien tocó «Darme acceso» en la semana; al tocar de nuevo, le llegan los mensajes de Mario.
 - Los toques cuentan desde que arrancó la campaña de ese taller, no los de talleres anteriores.
+
+### 11/12/2026 · Seguimientos en el Ágora (ADR-W545, Academia ADR-384)
+- «Seguimiento» en un mensaje: Learnito le pregunta a la persona a la hora elegida (1 h, 3 h, mañana 9:00, 3 días o una fecha) y todo el canal ve el recordatorio; quien lo programó lo cambia o cancela desde el mensaje o «Pedí».
+- Pedidos, preguntas y tareas del chat abiertas reciben un recordatorio de Learnito a los 3 y a los 7 días (de 9 a 20), con Hecho, Responder o «En 2 días».
