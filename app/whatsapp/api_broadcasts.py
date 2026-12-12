@@ -1,7 +1,7 @@
 """/api/whatsapp/broadcasts: el broadcast sobre cualquier cosa (ADR-W522). Con el permiso del broadcast del taller: Dari (triage) lo usa.
 
   · GET    /broadcasts                  → {broadcasts: [...], hoy}: los últimos, con su conteo y estado.
-  · POST   /broadcasts                  → {nombre}: uno nuevo, en borrador.
+  · POST   /broadcasts                  → {nombre, categoria?}: uno nuevo, en borrador («estudiantes»: contesta triage).
   · GET    /broadcasts/<id>             → el broadcast con su audiencia (cargados, descartados, a cuántos les llega).
   · PUT    /broadcasts/<id>             → {nombre?, contesta?, flujo_id?, plantillas?, descartes?, programado_para?}
   · DELETE /broadcasts/<id>             → solo un borrador.
@@ -11,6 +11,8 @@
   · GET    /broadcasts/listas           → las listas viejas: [{clave, nombre, tipo, fecha, n, contestaron}].
   · GET    /broadcasts/academia         → los grupos de la Academia con cuántos hay en cada filtro.
   · GET    /broadcasts/flujos           → los flujos publicados que se pueden asociar.
+  · GET    /broadcasts/<id>/grupos      → los que tocaron cada botón, los que no tocaron nada y a los que no les llegó.
+  · POST   /broadcasts/<id>/grupos/mandar → {boton, texto, titulo?, url?}: mensaje común a los de ese botón (ADR-W539).
 """
 from datetime import datetime
 
@@ -20,7 +22,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.decorators import broadcast_taller_required
 from app.models.whatsapp_broadcast import WaBroadcast
-from app.whatsapp import broadcasts, envios, fuentes
+from app.whatsapp import broadcast_grupos, broadcasts, envios, fuentes
 from app.whatsapp.api import _filas, _plantillas, bp
 
 
@@ -49,7 +51,8 @@ def broadcasts_lista():
 @broadcast_taller_required
 def broadcast_crear():
     try:
-        b = broadcasts.crear((request.get_json(silent=True) or {}).get('nombre'), current_user.id, datetime.utcnow())
+        datos = request.get_json(silent=True) or {}
+        b = broadcasts.crear(datos.get('nombre'), current_user.id, datetime.utcnow(), datos.get('categoria'))
     except broadcasts.BroadcastInvalido as e:
         return _error(e)
     return _detalle(b), 201
@@ -143,3 +146,24 @@ def broadcast_academia():
 @broadcast_taller_required
 def broadcast_flujos():
     return jsonify({'flujos': broadcasts.flujos_publicados()})
+
+
+@bp.route('/broadcasts/<int:broadcast_id>/grupos', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def broadcast_grupos_ver(broadcast_id):
+    b = WaBroadcast.query.get_or_404(broadcast_id)
+    return jsonify({'grupos': broadcast_grupos.grupos(b, datetime.utcnow())})
+
+
+@bp.route('/broadcasts/<int:broadcast_id>/grupos/mandar', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def broadcast_grupos_mandar(broadcast_id):
+    b = WaBroadcast.query.get_or_404(broadcast_id)
+    datos = request.get_json(silent=True) or {}
+    try:
+        n = broadcast_grupos.mandar(b, datos.get('boton'), datos, current_user.id, datetime.utcnow())
+    except (broadcast_grupos.GrupoInvalido, ValueError) as e:
+        return _error(e)
+    return jsonify({'en_cola': n, 'grupos': broadcast_grupos.grupos(b, datetime.utcnow())})

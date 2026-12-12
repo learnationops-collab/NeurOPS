@@ -19,7 +19,7 @@ export function useListaBroadcasts() {
         const cada = setInterval(pedir, REFRESCO);
         return () => clearInterval(cada);
     }, [saliendo, pedir]);
-    const crear = (nombre) => api.post('/whatsapp/broadcasts', { nombre }).then((r) => { pedir(); return r.data; });
+    const crear = (nombre, categoria) => api.post('/whatsapp/broadcasts', { nombre, categoria }).then((r) => { pedir(); return r.data; });
     return { datos, error, recargar: pedir, crear };
 }
 

@@ -7,7 +7,7 @@ import { Opcion } from './PasoQuien';
 import { mensajeDe } from './useBroadcasts';
 
 const DESCARTES = [
-    { key: 'agendados', Icono: CalendarCheck2, t: 'Ya agendaron llamada', s: 'Tienen una agenda, abierta o pasada' },
+    { key: 'agendados', Icono: CalendarCheck2, t: 'Agendaron llamada', s: 'En los últimos 30 días o con la cita por delante' },
     { key: 'clientes', Icono: UserCheck, t: 'Ya compraron alguna vez', s: 'Incluye a los ex alumnos' },
     { key: 'alumnos', Icono: GraduationCap, t: 'Estudiantes activos', s: 'Con suscripción vigente' },
     { key: 'recientes', Icono: Repeat, t: 'Recibieron otro mensaje hace poco', s: 'Un broadcast o un recordatorio en los últimos 7 días' },

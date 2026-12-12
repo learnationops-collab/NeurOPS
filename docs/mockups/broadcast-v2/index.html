@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast de WhatsApp v2 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup: la herramienta de broadcast rehecha para Dari. Dos caminos (estudiantes o captación) que deciden solos
+   el número, las plantillas, los flujos, quién contesta y a quién se deja afuera; «Repetir» recicla uno que ya
+   funcionó; los botones se configuran tocándolos en la vista previa. Datos de ejemplo. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#e0a63a;--err:#e8624f;
+  --t1:var(--ln-text-in,#eef0ff);--t2:var(--ln-text-muted,#a9afd6);--t3:var(--ln-text-faint,#7d83ad);
+  --bd:var(--ln-border-main,rgba(255,255,255,.12));--bd2:var(--ln-border-subtle,rgba(255,255,255,.07));
+  --win:var(--ln-window-bg,rgba(255,255,255,.05));--ins:var(--ln-inset-bg,rgba(0,0,0,.22));--pop:var(--ln-popover-bg,#12153a);
+  --r:var(--ln-radius,18px);--rc:var(--ln-radius-control,11px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.humo{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;opacity:var(--ln-humo-op,1)}
+.humo i{position:absolute;border-radius:50%;filter:blur(90px)}
+.humo i:nth-child(1){width:620px;height:620px;left:-180px;top:-240px;background:radial-gradient(#1323C6,transparent 68%);opacity:.6;animation:h1 24s ease-in-out infinite}
+.humo i:nth-child(2){width:520px;height:520px;right:-160px;top:40vh;background:radial-gradient(#FF3FA4,transparent 68%);opacity:.22;animation:h2 20s ease-in-out infinite}
+@keyframes h1{50%{transform:translate(140px,90px)}}@keyframes h2{50%{transform:translate(-160px,-100px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* barra del mockup */
+.mk{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin-right:6px}.mk span{margin-left:10px;color:var(--t3)}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+main{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:20px 20px 60px}
+/* piezas comunes */
+.panel{background:var(--win);border:1px solid var(--bd);border-radius:var(--r);backdrop-filter:blur(var(--ln-blur,14px))}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--rc);border:1px solid var(--bd);background:transparent;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--ins)}
+.btn.p{background:var(--mg);border-color:var(--mg);color:#fff}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.gh{border-color:transparent}
+.btn svg,.ic svg{width:17px;height:17px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--bd);background:transparent;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--t2)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);border-color:color-mix(in srgb,var(--c,var(--mg)) 60%,transparent);color:var(--t1)}
+.chip .n{font-variant-numeric:tabular-nums;color:var(--t3)}
+.chip.lock{cursor:default;opacity:.85}
+.lbl{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.hint{font-size:13px;line-height:1.5;color:var(--t2)}
+.ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+.num{font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--ok));flex:none}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--c,var(--mg)) 16%,transparent);color:var(--c,var(--mg))}
+/* cabecera */
+.cab{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.cab h1{font-size:26px;font-weight:900;flex:1}
+.cupo{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--win)}
+.cupo small{display:block;font-size:11px;color:var(--t3);font-weight:700}
+.cupo b{font-size:15px}
+.barra{width:140px;height:8px;border-radius:9px;background:var(--ins);overflow:hidden;display:flex}
+.barra i{display:block;height:100%}
+/* inicio */
+.cats{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:22px}
+.cat{position:relative;text-align:left;padding:22px;display:grid;gap:14px;cursor:pointer;overflow:hidden;transition:transform .25s,border-color .25s}
+.cat:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.cat::before{content:"";position:absolute;right:-90px;top:-110px;width:300px;height:300px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--c) 35%,transparent),transparent 65%);pointer-events:none}
+.cat h2{font-size:21px;font-weight:900}
+.cat ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13px;color:var(--t2)}
+.cat li{display:flex;gap:8px;align-items:center}
+.cat li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c)}
+.cat .pie{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sec{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.sec h3{font-size:15px;font-weight:800}
+.sec .hint{margin-left:auto}
+.recetas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.rec{padding:16px;display:grid;gap:10px}
+.rec .t{display:flex;gap:8px;align-items:center}
+.rec .t b{font-size:15px;flex:1}
+.rec .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rec .kp span{padding:8px;border-radius:10px;background:var(--ins);font-size:11px;color:var(--t3);font-weight:700}
+.rec .kp b{display:block;font-size:17px;color:var(--t1)}
+.rec .incl{font-size:12px;color:var(--t2);line-height:1.5}
+.curso{display:grid;gap:8px}
+.fila{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:14px;align-items:center;padding:12px 16px;cursor:pointer}
+.fila b{font-size:14px}.fila small{display:block;font-size:12px;color:var(--t3)}
+.prog{width:180px}
+/* asistente */
+.wz{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;gap:14px;align-items:start}
+.ruta{padding:14px;display:grid;gap:6px;position:sticky;top:64px}
+.ruta .cami{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:6px}
+.ruta .cami b{font-size:13px}.ruta .cami small{display:block;font-size:11.5px;color:var(--t2)}
+.paso{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid transparent;background:transparent;text-align:left;cursor:pointer}
+.paso[aria-current=step]{background:var(--ins);border-color:var(--bd)}
+.paso .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;border:2px solid var(--bd);flex:none}
+.paso[data-hecho] .d{background:var(--ok);border-color:var(--ok);color:#04140d}
+.paso[aria-current=step] .d{border-color:var(--mg);color:var(--mg)}
+.paso b{display:block;font-size:13.5px}.paso small{display:block;font-size:12px;color:var(--t3);margin-top:2px;line-height:1.35}
+.ruta .auto{margin-top:8px;padding:10px;border-radius:12px;border:1px dashed var(--bd);font-size:12px;color:var(--t2);line-height:1.5}
+.ruta .auto b{color:var(--t1)}
+.zona{padding:22px;display:grid;gap:18px}
+.zona h2{font-size:22px;font-weight:900}
+.bloque{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opc{display:flex;gap:12px;align-items:center;padding:13px;border-radius:14px;border:1px solid var(--bd);background:transparent;text-align:left;cursor:pointer}
+.opc[aria-pressed=true]{border-color:color-mix(in srgb,var(--c,var(--mg)) 65%,transparent);background:color-mix(in srgb,var(--c,var(--mg)) 10%,transparent)}
+.opc b{display:block;font-size:14px}.opc small{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.opc .n{margin-left:auto;font-size:18px;font-weight:900}
+.total{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;background:var(--ins)}
+.total .grande{font-size:34px;font-weight:900;line-height:1}
+.total .grande small{display:block;font-size:11.5px;font-weight:700;color:var(--t3);margin-top:4px}
+.resta{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.resta .chip{height:26px;font-size:12px}
+.nota{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c,var(--az)) 40%,transparent);background:color-mix(in srgb,var(--c,var(--az)) 9%,transparent);font-size:13px;line-height:1.5;color:var(--t2)}
+.nota b{color:var(--t1)}
+.lista{display:grid;gap:6px;max-height:260px;overflow:auto}
+.pl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid var(--bd2);background:transparent;text-align:left;cursor:pointer}
+.pl[aria-pressed=true]{border-color:color-mix(in srgb,var(--mg) 60%,transparent);background:color-mix(in srgb,var(--mg) 8%,transparent)}
+.pl b{font-size:13.5px}.pl small{display:block;font-size:12px;color:var(--t3)}
+.pl .res{font-size:12px;color:var(--t2);text-align:right}
+.reglas{display:grid;gap:8px}
+.regla{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--bd);cursor:pointer;background:transparent;text-align:left}
+.regla[aria-pressed=true]{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 18%,transparent)}
+.regla .bt{padding:5px 10px;border-radius:8px;background:var(--ins);font-size:12.5px;font-weight:800;color:#7FD8FF}
+.regla .que{font-size:12.5px;color:var(--t2);line-height:1.45}
+.regla .que b{color:var(--t1)}
+.edit{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--ins);border:1px solid var(--bd)}
+.edit textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--ln-input-bg,rgba(0,0,0,.25));resize:vertical;font-size:13.5px;line-height:1.45}
+.edit .fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.edit input,.edit select{height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--bd);background:var(--ln-input-bg,rgba(0,0,0,.25));font-size:13px}
+.cuando{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dias{display:grid;gap:8px}
+.dia{display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;font-size:13px}
+.dia .b{height:12px;border-radius:9px;background:var(--ins);overflow:hidden;display:flex}
+.dia .b i{display:block;height:100%}
+.frase{padding:16px;border-radius:14px;background:color-mix(in srgb,var(--mg) 9%,transparent);border:1px solid color-mix(in srgb,var(--mg) 35%,transparent);font-size:15px;line-height:1.65}
+.frase b{font-weight:800}
+.pie-z{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--bd2)}
+.pie-z .hint{margin-right:auto}
+/* teléfono */
+.tel{position:sticky;top:64px;padding:14px;display:grid;gap:10px}
+.tel .lin{display:flex;align-items:center;gap:10px}
+.tel .lin b{font-size:13px}.tel .lin small{display:block;font-size:11.5px;color:var(--t3)}
+.pant{border-radius:16px;padding:14px 12px;min-height:420px;background:#0b141a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23ffffff10'/%3E%3C/svg%3E");display:flex;flex-direction:column;gap:6px}
+html[data-tema-modo=claro] .pant{background-color:#efeae2}
+.burb{max-width:92%;padding:9px 11px 6px;border-radius:4px 12px 12px 12px;background:#202c33;color:#e9edef;font-size:13px;line-height:1.45;white-space:pre-wrap}
+html[data-tema-modo=claro] .burb{background:#fff;color:#111b21}
+.burb .var{padding:0 4px;border-radius:4px;background:rgba(83,189,235,.25);color:#53bdeb;font-weight:700}
+.burb small{display:block;text-align:right;font-size:10.5px;opacity:.55;margin-top:3px}
+.wab{max-width:92%;display:grid;gap:4px}
+.wab button{height:36px;border-radius:9px;border:0;background:#202c33;color:#53bdeb;font-size:13px;font-weight:700;cursor:pointer}
+html[data-tema-modo=claro] .wab button{background:#fff;color:#027eb5}
+.wab button[aria-pressed=true]{outline:2px solid var(--mg)}
+.yo{align-self:flex-end;background:#005c4b;border-radius:12px 4px 12px 12px}
+html[data-tema-modo=claro] .yo{background:#d9fdd3}
+.tel .hint{font-size:12px;text-align:center}
+/* cómo va */
+.va{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi{padding:14px;border-radius:14px;background:var(--ins)}
+.kpi small{display:block;font-size:11.5px;font-weight:700;color:var(--t3)}
+.kpi b{display:block;font-size:26px;font-weight:900;margin-top:4px}
+.kpi span{font-size:11.5px;color:var(--t2)}
+.grupos{display:grid;gap:8px}
+.grupo{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--bd)}
+.grupo b{font-size:14px}.grupo small{display:block;font-size:12px;color:var(--t3)}
+.grupo .n{font-size:22px;font-weight:900}
+.vent{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:6px}
+.hoja{position:fixed;inset:0;z-index:40;background:var(--ln-scrim,rgba(2,6,23,.6));display:none;align-items:flex-end;justify-content:center}
+.hoja.on{display:flex}
+.hoja .c{width:min(640px,100%);margin:0 0 24px;padding:20px;display:grid;gap:14px;background:var(--pop);border:1px solid var(--bd);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.hoja h3{font-size:18px;font-weight:900}
+.cprog{display:grid;gap:6px}
+.ccab{display:flex;gap:16px;align-items:flex-start}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer}
+.sw input{display:none}.sw span{width:44px;height:26px;border-radius:99px;background:var(--ins);border:1px solid var(--bd);position:relative}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--t3);transition:.2s}
+.sw input:checked+span{background:var(--ok);border-color:var(--ok)}.sw input:checked+span::after{left:21px;background:#fff}
+.cal{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.cdia{display:grid;justify-items:center;gap:5px;padding:10px 4px;border-radius:12px;background:var(--ins);font-size:12px}
+.cdia small{font-weight:800;color:var(--t2)}
+.cdia .col{width:26px;height:90px;border-radius:8px;background:color-mix(in srgb,var(--t3) 14%,transparent);display:flex;align-items:flex-end;overflow:hidden}
+.cdia .col i{display:block;width:100%;background:linear-gradient(var(--mg),color-mix(in srgb,var(--mg) 55%,transparent));border-radius:8px}
+.cdia .col i.t{background:var(--az)}
+.cdia.hecho .col i{background:var(--ok)}
+.cdia b{font-size:14px}.cdia em{font-style:normal;font-size:11px;color:var(--t3);text-align:center}
+.cdia.taller{outline:2px solid var(--az)}
+.cdia.libre{opacity:.75}
+.fl2{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.step button{width:34px;height:32px;border:0;background:transparent;cursor:pointer;font-weight:900}
+.step b{min-width:48px;text-align:center}
+.reglas2{display:grid;gap:6px}
+.reglas2>div{display:grid;grid-template-columns:auto 170px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--bd2);font-size:13px}
+.reglas2 span:last-child{color:var(--t2)}
+.talleres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.tal{padding:16px;display:grid;gap:8px;cursor:pointer}
+.tal b{font-size:17px}
+.ayuda{width:24px;height:24px;border-radius:50%;border:1px solid var(--bd);background:transparent;color:var(--t2);font-size:12px;font-weight:900;cursor:pointer;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.ayuda:hover{color:var(--t1);border-color:var(--t2)}
+.ayuda.grande{width:30px;height:30px;font-size:14px;margin-right:auto}
+.cab h1{flex:none}
+.hoja.centro{align-items:center}
+.hoja.centro .c{margin:0;max-height:80vh;overflow:auto}
+.ay{display:grid;gap:14px}
+.ay section{padding:12px 14px;border-radius:12px;background:var(--ins);border:1px solid transparent}
+.ay section.foco{border-color:var(--mg)}
+.ay h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.ay p{margin:0 0 6px;font-size:13.5px;line-height:1.55;color:var(--t2)}
+.ay b{color:var(--t1)}
+[hidden]{display:none!important}
+@media(max-width:1100px){.wz{grid-template-columns:1fr}.ruta,.tel{position:static}.recetas{grid-template-columns:1fr}.cats{grid-template-columns:1fr}.va{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="humo" aria-hidden="true"><i></i><i></i></div>
+<div class="mk">
+  <b>Mockup · Broadcast v2</b>
+  <button data-v="inicio" class="on">1 · Inicio</button><button data-v="wz-est">2 · A estudiantes</button><button data-v="camp">3 · Campaña del taller</button><button data-v="va">4 · Cómo va</button>
+  <span>Tema</span><button data-tema="learnation" class="on">Learnation</button><button data-tema="solido">Sólido</button><button data-tema="relampago">Relámpago</button><button data-tema="puro">Puro</button>
+  <button data-modo="oscuro" class="on">Oscuro</button><button data-modo="claro">Claro</button>
+</div>
+<main>
+
+<header class="cab">
+  <span class="ic" style="--c:var(--wa)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg></span>
+  <h1>Broadcast de WhatsApp</h1><button class="ayuda grande" data-ayuda="todo" aria-label="Ayuda">?</button>
+  <div class="cupo" data-tip="El tope es de la cuenta: 250 personas distintas en 24 h, sumando todo lo que sale.">
+    <div><small>Cupo de las próximas 24 h</small><b class="num">33 libres</b> <small style="display:inline">de 250</small></div>
+    <div class="barra"><i style="width:39%;background:var(--ok)"></i><i style="width:48%;background:var(--az)"></i></div>
+  </div>
+</header>
+
+<!-- ============ 1 · INICIO ============ -->
+<section id="v-inicio">
+  <div class="cats">
+    <button class="panel cat" style="--c:var(--mg)" data-ir="camp">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>
+      <h2>Campaña del taller</h2>
+      <div class="cprog"><span class="barra" style="width:100%;height:10px"><i style="width:0%;background:var(--ok)"></i><i style="width:0%;background:var(--mg)"></i></span>
+        <span class="hint"><b>Sáb 19/12</b> · desde el lunes 14 · <b class="num">844</b> por invitar</span></div>
+      <span class="pie"><span class="tag" style="--c:var(--ok)">● Activa · lunes 9:00 salen 211</span><span class="btn sm">Ver la campaña</span></span>
+    </button>
+    <button class="panel cat" style="--c:var(--ok)" data-ir="wz-est">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span>
+      <h2>Mensaje a estudiantes</h2>
+      <span class="pie"><span class="hint">Último: <b>Estreno plataforma 12/12</b> · 75 les llegó · 6 tocaron</span><span class="btn p sm">Nuevo mensaje</span></span>
+    </button>
+  </div>
+  <div class="sec"><h3>Próximos talleres</h3><button class="ayuda" data-ayuda="talleres" aria-label="Ayuda">?</button></div>
+  <div class="talleres">
+    <div class="panel tal" data-ir="camp"><span class="tag" style="--c:var(--ok)">● Campaña activa</span><b>Sábado 19/12 · 13:30 AR</b>
+      <span class="chips"><span class="tag" style="--c:var(--ok)">✓ Meet</span><span class="tag" style="--c:var(--ok)">✓ Recordatorios</span><span class="tag" style="--c:var(--ok)">✓ Mensajes del grupo</span><span class="tag" style="--c:var(--warn)">Falta el grupo</span></span>
+      <span class="chips"><span class="btn sm">Pegar link del grupo</span><span class="btn sm gh">Cambiar fecha</span></span></div>
+    <div class="panel tal"><span class="tag" style="--c:var(--t3)">Tentativo</span><b>Sábado 26/12 · 13:30 AR</b>
+      <span class="chips"><span class="tag" style="--c:var(--t3)">Campaña desde el lunes 21</span></span>
+      <span class="chips"><span class="btn sm gh">Cambiar fecha</span><span class="btn sm gh">No hay taller esa semana</span></span></div>
+  </div>
+  <div class="sec"><h3>Últimos envíos</h3></div>
+  <div class="curso">
+    <div class="panel fila" data-ir="camp">
+      <span class="dot" style="--c:var(--mg)"></span>
+      <span><b>Invitación antiguos · WS 12/12</b><small>Captación · hoy 20:31 · por Santi</small></span>
+      <span class="prog"><span class="barra" style="width:100%"><i style="width:95%;background:var(--ok)"></i><i style="width:5%;background:var(--err)"></i></span></span>
+      <span class="num">114 / 120</span><span class="btn sm gh">Ver</span>
+    </div>
+    <div class="panel fila" data-ir="va">
+      <span class="dot" style="--c:var(--ok)"></span>
+      <span><b>Estreno plataforma 12/12</b><small>Estudiantes · hoy 20:23 · por Santi</small></span>
+      <span class="prog"><span class="barra" style="width:100%"><i style="width:77%;background:var(--ok)"></i><i style="width:23%;background:var(--err)"></i></span></span>
+      <span class="num">75 / 97</span><span class="btn sm gh">Ver</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 · CAMPAÑA DEL TALLER ============ -->
+<section id="v-camp" hidden>
+  <div class="va">
+    <div class="panel zona">
+      <div class="ccab">
+        <div class="bloque" style="flex:1"><span class="lbl">Campaña del taller <button class="ayuda" data-ayuda="campana" aria-label="Ayuda">?</button></span><h2>Sábado 19/12 · 13:30 AR</h2></div>
+        <label class="sw"><input type="checkbox" checked><span></span><b>Activa</b></label>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><small>En la lista</small><b class="num">869</b><span>los que ya nos conocen</span></div>
+        <div class="kpi"><small>Ya invitados</small><b class="num" style="color:var(--ok)">0</b><span>para este taller</span></div>
+        <div class="kpi"><small>Faltan</small><b class="num">844</b><span>salen hasta el jueves</span></div>
+        <div class="kpi"><small>Se sumaron</small><b class="num" style="color:var(--mg)">—</b><span>tocan o entran al grupo</span></div>
+        <div class="kpi"><small>Salieron</small><b class="num" style="color:var(--err)">25</b><span>16 bajas · 9 no reciben</span></div>
+      </div>
+      <div class="bloque">
+        <span class="lbl">Cómo se reparte hasta el taller</span>
+        <div class="cal">
+          <div class="cdia libre"><small>Sáb 12</small><span class="col"></span><b class="num">—</b><em>taller anterior</em></div>
+          <div class="cdia libre"><small>Dom 13</small><span class="col"></span><b class="num">—</b><em>margen</em></div>
+          <div class="cdia"><small>Lun 14</small><span class="col"><i style="height:84%"></i></span><b class="num">211</b><em>9:00</em></div>
+          <div class="cdia"><small>Mar 15</small><span class="col"><i style="height:84%"></i></span><b class="num">211</b><em>9:00</em></div>
+          <div class="cdia"><small>Mié 16</small><span class="col"><i style="height:84%"></i></span><b class="num">211</b><em>9:00</em></div>
+          <div class="cdia"><small>Jue 17</small><span class="col"><i style="height:84%"></i></span><b class="num">211</b><em>completa</em></div>
+          <div class="cdia libre"><small>Vie 18</small><span class="col"></span><b class="num">—</b><em>Opening</em></div>
+          <div class="cdia taller"><small>Sáb 19</small><span class="col"><i class="t" style="height:100%"></i></span><b>Taller</b><em>13:30</em></div>
+        </div>
+        <div class="fl2"><span class="lbl">Por día, hasta</span><span class="step"><button>−</button><b class="num">215</b><button>+</button></span><button class="ayuda" data-ayuda="cupo" aria-label="Ayuda">?</button></div>
+      </div>
+      <div class="bloque">
+        <span class="lbl">Afuera de la campaña <button class="ayuda" data-ayuda="afuera" aria-label="Ayuda">?</button></span>
+        <div class="chips">
+          <span class="chip lock" style="--c:var(--err)" aria-pressed="true">Alumnos <span class="n">−78</span></span>
+          <span class="chip lock" style="--c:var(--err)" aria-pressed="true">Clientes <span class="n">−177</span></span>
+          <span class="chip lock" style="--c:var(--mg)" aria-pressed="true">Agendaron · 30 días <span class="n">−34</span></span>
+          <span class="chip lock" style="--c:var(--az)" aria-pressed="true">Hablando con un setter <span class="n">−12</span></span>
+          <span class="chip lock" style="--c:var(--warn)" aria-pressed="true">Bajas <span class="n">−16</span></span>
+          <span class="chip lock" style="--c:var(--warn)" aria-pressed="true">Sin WhatsApp <span class="n">−9</span></span>
+        </div>
+      </div>
+      <div class="frase"><b>Lunes 14 · 9:00</b> salen <b>211</b> · lista completa el <b>jueves 17</b></div>
+      <div class="pie-z"><span style="margin-right:auto"></span><button class="btn">Agregar a la lista</button><button class="btn p">Guardar</button></div>
+    </div>
+    <aside class="panel tel" aria-label="Vista previa">
+      <span class="lin"><span class="ic" style="--c:var(--wa);width:32px;height:32px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg></span><span><b>Learnation · +54 9 11…</b><small>invitacion_clase_antiguos · <a href="#" style="color:var(--mg)">cambiar</a></small></span></span>
+      <div class="pant">
+        <div class="burb">Hola, soy Mario. ¿Me recordás? Hace un tiempo estuviste en una de nuestras clases.
+
+Kiandra rindió dos veces el examen de residencia y no pasó…
+
+El <span class="var">sábado 19/12</span> damos la próxima clase en vivo, gratis.
+
+Horario: <span class="var">13:30 (hora de Argentina)</span>
+
+Sumate al grupo:
+<span class="var">chat.whatsapp.com/…</span><small>9:00</small></div>
+        <div class="wab"><button>Darme de baja</button></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 2/3 · ASISTENTE ============ -->
+<section id="v-wz" hidden>
+  <div class="wz">
+    <nav class="panel ruta" aria-label="Pasos">
+      <span class="cami" id="cami"></span>
+      <button class="paso" data-p="1" aria-current="step"><span class="d">1</span><span><b>A quién</b><small id="r1"></small></span></button>
+      <button class="paso" data-p="2"><span class="d">2</span><span><b>Qué le decimos y qué pasa</b><small id="r2"></small></span></button>
+      <button class="paso" data-p="3"><span class="d">3</span><span><b>Cuándo</b><small id="r3"></small></span></button>
+      <div class="auto" id="auto" hidden></div>
+    </nav>
+
+    <div class="panel zona">
+      <!-- paso 1 -->
+      <div data-paso="1">
+        <div class="bloque">
+          <h2 id="q1"></h2>
+          <p class="hint" id="h1" hidden></p>
+        </div>
+        <div class="bloque" id="fuente-est">
+          <span class="lbl">Quiénes</span>
+          <div class="split">
+            <button class="opc" style="--c:var(--ok)" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Activos</b><small>Con el programa vigente</small></span><span class="n num">100</span></button>
+            <button class="opc" style="--c:var(--warn)" aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Inactivos</b><small>Tuvieron y se les venció</small></span><span class="n num">178</span></button>
+          </div>
+          <span class="lbl">Actividad en la plataforma</span>
+          <div class="chips">
+            <button class="chip" style="--c:var(--ok)" aria-pressed="false">Activo <span class="n">28</span></button>
+            <button class="chip" style="--c:var(--warn)" aria-pressed="true">Se enfría <span class="n">7</span></button>
+            <button class="chip" style="--c:var(--err)" aria-pressed="true">Rescate <span class="n">20</span></button>
+            <button class="chip" aria-pressed="false">Perdido <span class="n">42</span></button>
+            <button class="chip" aria-pressed="false">Sin actividad <span class="n">3</span></button>
+          </div>
+          <span class="lbl">Programa</span>
+          <div class="chips">
+            <button class="chip" aria-pressed="false">Residency Roadmap <span class="n">14</span></button>
+            <button class="chip" aria-pressed="false">Elite Learners <span class="n">12</span></button>
+            <button class="chip" aria-pressed="false">Specialist Iniciative <span class="n">1</span></button>
+            <button class="chip" aria-pressed="false">Learnation Essentials <span class="n">0</span></button>
+          </div>
+          <span class="lbl">Vencimiento</span>
+          <div class="chips"><button class="chip" aria-pressed="true">Cualquiera</button><button class="chip" aria-pressed="false">Les vence en 30 días <span class="n">9</span></button></div>
+        </div>
+        <div class="bloque" id="fuente-cap" hidden>
+          <span class="lbl">De dónde</span>
+          <div class="split">
+            <button class="opc" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><span><b>Lista antiguos</b><small>Todo el que recibió algo, sin alumnos ni clientes</small></span><span class="n num">869</span></button>
+            <button class="opc" aria-pressed="false"><span class="ic" style="--c:var(--az)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h10"/></svg></span><span><b>Un envío anterior</b><small>Un taller o broadcast: todos, contestaron o no</small></span><span class="n" style="font-size:13px">elegir</span></button>
+            <button class="opc" aria-pressed="false"><span class="ic" style="--c:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span><b>Miembros de un grupo</b><small>Pegás la lista que exporta WhatsApp</small></span><span class="n" style="font-size:13px">pegar</span></button>
+            <button class="opc" aria-pressed="false"><span class="ic" style="--c:var(--t3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span><span><b>Un CSV</b><small>Teléfono y nombre</small></span><span class="n" style="font-size:13px">subir</span></button>
+          </div>
+          <span class="lbl">Orden y cuántos</span>
+          <div class="chips"><button class="chip" aria-pressed="true">Primero los que alguna vez contestaron</button><button class="chip" aria-pressed="true">Después los más recientes</button><button class="chip" aria-pressed="false">Al azar</button></div>
+          <div class="chips"><span class="tag" style="--c:var(--ok)">Hoy 120</span><span class="tag" style="--c:var(--t3)">629 al próximo taller</span></div>
+        </div>
+        <div class="total">
+          <span class="grande num" id="tot">27<small>les llega</small></span>
+          <span class="resta" id="resta"></span>
+        </div>
+        <div class="pie-z"><span style="margin-right:auto"><button class="ayuda" data-ayuda="afuera" aria-label="Ayuda">?</button></span><button class="btn p" data-sig="2">Siguiente</button></div>
+      </div>
+
+      <!-- paso 2 -->
+      <div data-paso="2" hidden>
+        <div class="bloque"><h2>¿Qué le decimos y qué pasa cuando toca un botón?</h2>
+          <p class="hint" id="h2" hidden></p></div>
+        <div class="bloque">
+          <span class="lbl" id="l-pl"></span>
+          <div class="lista" id="plantillas"></div>
+          <span class="btn sm gh" style="justify-self:start">+ Plantilla nueva (va a revisión de Meta, suele tardar minutos)</span>
+        </div>
+        <div class="bloque">
+          <span class="lbl">Cuando toca un botón · tocá uno en la vista previa</span>
+          <div class="reglas" id="reglas"></div>
+          <div class="edit" id="edit"></div>
+        </div>
+        <div class="bloque">
+          <span class="lbl">Y después</span>
+          <div class="split" id="flujos"></div>
+        </div>
+        <div class="pie-z"><span class="hint" id="contesta"></span><button class="btn" data-sig="1">Atrás</button><button class="btn p" data-sig="3">Siguiente</button></div>
+      </div>
+
+      <!-- paso 3 -->
+      <div data-paso="3" hidden>
+        <div class="bloque"><h2>¿Cuándo sale? <button class="ayuda" data-ayuda="cupo" aria-label="Ayuda">?</button></h2></div>
+        <div class="cuando">
+          <button class="opc" aria-pressed="true"><span><b>Ahora</b><small>Arranca en 1 minuto</small></span></button>
+          <button class="opc" aria-pressed="false"><span><b>Mañana 9:00</b><small>Apenas abre el horario</small></span></button>
+          <button class="opc" aria-pressed="false"><span><b>Elegir día y hora</b><small>Fecha y hora de Argentina</small></span></button>
+        </div>
+        <div class="bloque">
+          <span class="lbl">Cómo se reparte con el cupo</span>
+          <div class="dias" id="dias"></div>
+        </div>
+        <div class="frase" id="frase"></div>
+        <div class="pie-z"><span class="hint"><b id="nombre"></b> <a href="#" style="color:var(--mg)">cambiar</a></span><button class="btn" data-sig="2">Atrás</button><button class="btn p" data-ir="va">Mandar</button></div>
+      </div>
+    </div>
+
+    <aside class="panel tel" aria-label="Vista previa">
+      <span class="lin"><span class="ic" style="--c:var(--wa);width:32px;height:32px"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg></span><span><b id="linea"></b><small id="linea2"></small></span></span>
+      <div class="pant" id="pant"></div>
+      
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 4 · CÓMO VA ============ -->
+<section id="v-va" hidden>
+  <div class="va">
+    <div class="panel zona">
+      <div class="bloque"><span class="tag" style="--c:var(--ok);justify-self:start">Estudiantes · terminado</span><h2>Estreno plataforma 12/12</h2><p class="hint">Salió hoy 20:23 por el número de fulfillment · contesta Dari</p></div>
+      <div class="kpis">
+        <div class="kpi"><small>Cargados</small><b class="num">97</b><span>activos</span></div>
+        <div class="kpi"><small>Les llegó</small><b class="num">75</b><span>77%</span></div>
+        <div class="kpi"><small>Leyeron</small><b class="num">41</b><span>55% de los que les llegó</span></div>
+        <div class="kpi"><small>Tocaron un botón</small><b class="num">6</b><span>8%</span></div>
+        <div class="kpi" style="--c:var(--err)"><small>No les llegó</small><b class="num" style="color:var(--err)">22</b><span>quedan afuera del próximo</span></div>
+      </div>
+      <div class="bloque">
+        <span class="lbl">Grupos que dejó · a cada uno le podés mandar algo</span>
+        <div class="grupos">
+          <div class="grupo"><span class="ic" style="--c:var(--ok)">✓</span><span><b>Tocaron «Quiero asistir»</b><small>Ya recibieron el link de la sesión · etiqueta Estreno 12/12 · asiste</small></span><span class="n num">4</span><button class="btn sm" data-hoja>Mandarles algo</button></div>
+          <div class="grupo"><span class="ic" style="--c:var(--az)">▶</span><span><b>Tocaron «Veré la grabación»</b><small>Esperan el link de la grabación · <span class="vent" style="background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)">ventana abierta hasta mañana 20:40</span></small></span><span class="n num">2</span><button class="btn sm p" data-hoja>Mandar la grabación</button></div>
+          <div class="grupo"><span class="ic" style="--c:var(--t3)">…</span><span><b>Les llegó y no tocaron nada</b><small>Para escribirles hace falta una plantilla</small></span><span class="n num">69</span><button class="btn sm" data-hoja>Recordatorio</button></div>
+          <div class="grupo"><span class="ic" style="--c:var(--err)">!</span><span><b>WhatsApp no les entrega</b><small>15 por exceso de marketing (vuelven en 30 días) · 5 sin WhatsApp · 2 experimento de Meta</small></span><span class="n num">22</span><button class="btn sm gh">Ver números</button></div>
+        </div>
+      </div>
+    </div>
+    <aside class="panel zona">
+      <span class="lbl">Respuestas</span>
+      
+      <div class="pant" style="min-height:0">
+        <div class="burb yo">Quiero asistir<small>20:41</small></div>
+        <div class="burb">¡Genial Laura! Acá tenés tu link para entrar a la clase de mañana 👇<small>20:41</small></div>
+        <div class="wab"><button>ENTRAR A LA CLASE ↗</button></div>
+        <div class="burb yo">Veré la grabación<small>20:52</small></div>
+        <div class="burb">Dale Pedro, apenas subamos la grabación después de la clase te paso el link por acá 🙌<small>20:52</small></div>
+      </div>
+      <button class="btn" data-ir="inicio">Volver</button>
+    </aside>
+  </div>
+</section>
+
+<div class="hoja centro" id="ayuda"><div class="c">
+  <span class="ccab"><h3 style="flex:1">Cómo funciona</h3><button class="btn sm gh" data-cerrar>Cerrar</button></span>
+  <div class="ay">
+    <section id="ay-talleres"><h4>Próximos talleres</h4><p>Siempre hay dos cargados. Al terminar un taller se crea el siguiente, con el Meet, los recordatorios y los mensajes del grupo copiados del estándar. La fecha y la hora se pueden cambiar; si una semana no hay taller, «No hay taller esa semana». Lo único que se carga a mano es el link del grupo.</p></section>
+    <section id="ay-campana"><h4>La campaña del taller</h4><p>Se arma una vez. Desde el lunes de la semana del taller, todos los días a las 9:00 sale la invitación a los que siguen en la lista, hasta cubrirla antes del jueves. El viernes queda para el Opening. Después del taller, la lista arranca de nuevo con el próximo: los que no contestaron se vuelven a invitar.</p>
+      <p><b>Se suma</b> (toca el botón o entra al grupo): sale de la campaña y le llegan los recordatorios. <b>Pide la baja</b>: sale para siempre. <b>WhatsApp no le entrega</b>: 30 días, o para siempre si no tiene WhatsApp. <b>3 talleres sin leer</b>: descansa un mes, así Meta no lo frena.</p>
+      <p><b>Orden:</b> primero los que alguna vez contestaron, después los más recientes, después el resto.</p></section>
+    <section id="ay-afuera"><h4>Quiénes quedan afuera</h4><p>Alumnos y clientes (les escribe fulfillment). Los que agendaron en los últimos 30 días, porque los sigue su setter o closer; los que agendaron antes y no compraron vuelven a la lista. Los que escribieron en los últimos 7 días, para no cruzarse con una charla. Las bajas, los números del equipo y a los que WhatsApp no les entrega quedan afuera de todo envío.</p></section>
+    <section id="ay-cupo"><h4>El cupo</h4><p>La cuenta puede escribirle a 250 personas distintas en 24 h, sumando todo. La campaña usa hasta lo que diga «Por día» y deja el resto para estudiantes y recordatorios. Sale de 9 a 21 h de Argentina; lo que no entra sigue al día siguiente, en el mismo orden.</p></section>
+    <section id="ay-todo"><h4>Mensajes a estudiantes</h4><p>Salen por el número de fulfillment, el que los alumnos tienen agendado, y las respuestas le llegan a Dari. Solo se ven plantillas y flujos de estudiantes. Tocando un botón en la vista previa se elige qué responde, qué link manda y qué etiqueta pone; queda guardado con la plantilla. A quien tocó un botón en las últimas 24 h se le puede mandar un mensaje común, sin plantilla.</p></section>
+  </div>
+</div></div>
+<div class="hoja" id="hoja"><div class="c">
+  <h3>Mandar la grabación a los 2 que la eligieron</h3><span class="tag" style="--c:var(--ok);justify-self:start">Dentro de las 24 h · sin plantilla</span>
+  <div class="edit"><textarea>{nombre}, acá está la grabación del estreno de la plataforma 👇 Cualquier duda me escribís por acá</textarea>
+    <div class="fl"><input value="VER LA GRABACIÓN" style="width:170px"><input placeholder="https://… link de la grabación" style="flex:1"></div></div>
+  <div class="pie-z"><span style="margin-right:auto"></span><button class="btn" data-cerrar>Cancelar</button><button class="btn p" data-cerrar>Mandar a 2</button></div>
+</div></div>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ESC = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const C = {
+  est: {
+    cami: ['var(--ok)', 'A estudiantes', 'Fulfillment +55 · contesta Dari'],
+    q1: '¿A qué estudiantes?', h1: 'Los datos de suscripción salen de Work; la actividad y el programa, de la Academia en el momento.',
+    tot: 27, resta: [['Pidieron la baja', 0], ['WhatsApp no les entrega', 3]],
+    r1: 'Activos · Se enfría o Rescate · 27', auto: '<b>Ya decidido por ser a estudiantes:</b> sale por el número de fulfillment, contesta Dari y no se descartan alumnos.',
+    h2: 'Solo plantillas de estudiantes. A quien te escribió en las últimas 24 h le podés mandar un mensaje común.',
+    lpl: 'Plantillas de estudiantes · ordenadas por cómo les fue',
+    pl: [['estreno_plataforma_1212', 'Estreno en vivo con formulario de horarios', '77% llegó · 8% tocó', true], ['paso_rescate_1', 'Rescate: ¿qué te frenó esta semana?', 'Nueva', false], ['renovacion_30d', 'Te vence en 30 días', '81% llegó · 12% tocó', false]],
+    msg: 'Hola <span class="var">Laura</span>! Rearmamos la plataforma de punta a punta, y mañana sábado 12/12 la estrenamos en vivo.\n\nYo mismo voy a enseñar cómo cubrir todo el temario a tiempo…\n\nPD: si todavía no completaste el formulario de horarios…',
+    bots: [
+      ['Quiero asistir', 'Responde con <b>el link de la sesión</b> (Estreno de la plataforma, sáb 16:00) · etiqueta <b>asiste</b>', '¡Genial {nombre}! Acá tenés tu link para entrar a la clase 👇\n\nSe habilita 30 minutos antes de empezar', 'ENTRAR A LA CLASE', 'Sesión de la Academia: Estreno de la plataforma · sáb 12/12 16:00'],
+      ['Veré la grabación', 'Responde que se la pasamos · etiqueta <b>grabación</b> · te avisa para mandarla cuando esté', 'Dale {nombre}, apenas subamos la grabación después de la clase te paso el link por acá 🙌', '', 'Sin link · queda esperando la grabación'],
+    ],
+    flujos: [['Sin flujo', 'Las respuestas libres le llegan a Dari', true], ['Seguimiento de estudiante', 'Flujo de estudiantes · si no entra a la sesión, le pregunta qué pasó', false]],
+    contesta: 'Contesta Dari, en WhatsApp › Fulfillment', linea: ['Fulfillment · +55 11 9…', 'El número que los alumnos tienen agendado'],
+    dias: [['Hoy', 27, 27]], nombre: 'Estreno plataforma · 12/12',
+    frase: 'Sale <b>ahora</b> a <b>27 estudiantes activos</b> que están en Se enfría o Rescate, por el número de fulfillment. Quien toca <b>Quiero asistir</b> recibe el link de la sesión; quien toca <b>Veré la grabación</b> queda anotado para mandársela. Las respuestas le llegan a <b>Dari</b>.',
+  },
+  cap: {
+    cami: ['var(--mg)', 'Captación', 'Número de Learnation · setting o triage'],
+    q1: '¿A quién invitamos?', h1: 'Gente que ya nos conoce y no es alumna ni clienta. Nadie recibe dos invitaciones en la misma semana.',
+    tot: 120, resta: [['Alumnos', 78], ['Clientes', 177], ['Pidieron la baja', 16], ['WhatsApp no les entrega', 9], ['Ya recibieron esta semana', 120]],
+    r1: 'Lista antiguos · primero los que contestaron · 120', auto: '<b>Ya decidido por ser captación:</b> sale por el número de Learnation y se descartan alumnos, clientes y los que agendaron.',
+    h2: 'Solo plantillas de captación. Las del taller ponen solas la fecha, la hora y el grupo del próximo taller.',
+    lpl: 'Plantillas de captación · ordenadas por cómo les fue',
+    pl: [['invitacion_clase_antiguos', 'Invitación con fecha, hora y grupo del taller', '95% llegó · 1% contestó', true], ['whorkshop_1d', 'Opening: Darme acceso / Darme de baja', '92% llegó · 15% tocó', false], ['invitacion_clase_grupos_viejos', 'Vieja: fecha fija', 'No sirve: fecha 05/12', false]],
+    msg: 'Hola, soy Mario. ¿Me recordás? Hace un tiempo estuviste en una de nuestras clases.\n\nKiandra rindió dos veces el examen de residencia y no pasó…\n\nEl <span class="var">sábado 19/12</span> damos la próxima clase en vivo, gratis.\n\nHorario: <span class="var">13:30 (hora de Argentina)</span>\n\nSumate al grupo:\n<span class="var">chat.whatsapp.com/…</span>',
+    bots: [['Darme de baja', 'Responde que no le escribimos más · etiqueta <b>Baja WhatsApp</b> (queda afuera de todo)', 'Listo, no te preocupes {nombre}, que no te voy a enviar más recursos gratuitos ni recordatorios. Ya lo dejé anotado en el sistema', '', 'Sin link']],
+    flujos: [['Recordatorios del taller', 'Flujo de broadcast · los 13 mensajes de Mario a quien toque «Darme acceso»', true], ['Sin flujo', 'Las respuestas libres van a setting', false]],
+    contesta: 'Contesta setting, en WhatsApp › Broadcast', linea: ['Learnation · +54 9 11…', 'El número de captación'],
+    dias: [['Hoy', 120, 120]], nombre: 'Invitación antiguos · WS 19/12',
+    frase: 'Sale <b>ahora</b> a <b>120 de la Lista antiguos</b> (los 61 que alguna vez contestaron y los 59 más recientes) con la invitación al taller del <b>sábado 19/12</b>. Los manda al grupo del taller. Quien pide la baja no recibe nada más. Las respuestas van a <b>setting</b>.',
+  },
+};
+let cat = 'est', boton = 0;
+const pinta = () => {
+  const d = C[cat];
+  $('#cami').style.setProperty('--c', d.cami[0]);
+  $('#cami').innerHTML = `<span class="ic" style="--c:${d.cami[0]};width:30px;height:30px">${cat === 'est' ? '🎓' : '📣'}</span><span><b>${d.cami[1]}</b><small>${d.cami[2]}</small></span>`;
+  $('#q1').textContent = d.q1; $('#h1').textContent = d.h1; $('#h2').textContent = d.h2; $('#l-pl').textContent = d.lpl;
+  $('#fuente-est').hidden = cat !== 'est'; $('#fuente-cap').hidden = cat !== 'cap';
+  $('#tot').innerHTML = `${d.tot}<small>les llega</small>`;
+  $('#resta').innerHTML = d.resta.map(([t, n], i) => `<span class="chip lock" style="--c:var(--err)" aria-pressed="${n > 0}">${i < 2 && cat === 'cap' ? '✓ ' : ''}${t} <span class="n">−${n}</span></span>`).join('');
+  $('#r1').textContent = d.r1; $('#r2').textContent = d.pl.find(p => p[3])[0]; $('#r3').textContent = 'Ahora · ' + d.tot;
+  $('#auto').innerHTML = d.auto;
+  $('#plantillas').innerHTML = d.pl.map(([n, s, r, on]) => `<button class="pl" aria-pressed="${on}"><span class="dot" style="--c:${on ? 'var(--mg)' : 'var(--bd)'}"></span><span><b>${n}</b><small>${s}</small></span><span class="res">${r}</span></button>`).join('');
+  $('#reglas').innerHTML = d.bots.map(([b, q], i) => `<button class="regla" data-b="${i}" aria-pressed="${i === boton}"><span class="bt">${b}</span><span class="que">${q}</span><span class="hint">editar</span></button>`).join('');
+  const r = d.bots[boton] || d.bots[0];
+  $('#edit').innerHTML = `<span class="lbl">Cuando toca «${r[0]}», le responde</span><textarea>${ESC(r[2])}</textarea><div class="fl">${r[3] ? `<input value="${r[3]}" style="width:170px">` : ''}<span class="tag" style="--c:var(--az)">${r[4]}</span></div>`;
+  $('#flujos').innerHTML = d.flujos.map(([t, s, on]) => `<button class="opc" aria-pressed="${on}"><span><b>${t}</b><small>${s}</small></span></button>`).join('');
+  $('#contesta').textContent = d.contesta;
+  $('#linea').textContent = d.linea[0]; $('#linea2').textContent = d.linea[1];
+  $('#pant').innerHTML = `<div class="burb">${d.msg}<small>20:23</small></div><div class="wab">${d.bots.map(([b], i) => `<button data-b="${i}" aria-pressed="${i === boton}">${b}</button>`).join('')}</div>`;
+  const libre = 33;
+  $('#dias').innerHTML = (cat === 'est' ? [['Hoy', 27, libre]] : [['Hoy', 33, libre], ['Mañana 9:00', 87, 250]]).map(([t, n, cap]) => `<div class="dia"><span>${t}</span><span class="b"><i style="width:${Math.min(100, n / 250 * 100)}%;background:var(--mg)"></i><i style="width:${Math.max(0, (cap - n) / 250 * 100)}%;background:color-mix(in srgb,var(--ok) 35%,transparent)"></i></span><span class="num">${n} salen</span></div>`).join('');
+  $('#frase').innerHTML = cat === 'est' ? d.frase : d.frase.replace('Sale <b>ahora</b> a <b>120', 'Salen <b>33 ahora y 87 mañana a las 9:00</b>: <b>120');
+  $('#nombre').textContent = d.nombre;
+};
+const paso = n => { $$('[data-paso]').forEach(p => p.hidden = p.dataset.paso !== String(n)); $$('.paso').forEach(p => { const k = +p.dataset.p; p.toggleAttribute('data-hecho', k < n); p.setAttribute('aria-current', k === n ? 'step' : 'false'); }); };
+const ver = v => {
+  $('#v-inicio').hidden = v !== 'inicio'; $('#v-camp').hidden = v !== 'camp'; $('#v-wz').hidden = !v.startsWith('wz'); $('#v-va').hidden = v !== 'va';
+  if (v.startsWith('wz')) { cat = v === 'wz-est' ? 'est' : 'cap'; boton = 0; pinta(); paso(1); }
+  $$('.mk [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); scrollTo(0, 0);
+};
+document.addEventListener('click', e => {
+  const ay = e.target.closest('[data-ayuda]');
+  if (ay) { $('#ayuda').classList.add('on'); $$('.ay section').forEach(x => x.classList.toggle('foco', x.id === 'ay-' + ay.dataset.ayuda)); $('#ay-' + ay.dataset.ayuda)?.scrollIntoView({ block: 'nearest' }); return; }
+  const t = e.target.closest('[data-v],[data-ir],[data-sig],.paso,[data-b],.chip:not(.lock),.opc,.pl,[data-tema],[data-modo],[data-hoja],[data-cerrar]');
+  if (!t) return;
+  if (t.dataset.v) return ver(t.dataset.v);
+  if (t.dataset.ir) return ver(t.dataset.ir);
+  if (t.dataset.sig) return paso(+t.dataset.sig);
+  if (t.classList.contains('paso')) return paso(+t.dataset.p);
+  if (t.dataset.b !== undefined) { boton = +t.dataset.b; return pinta(); }
+  if (t.dataset.tema) { document.documentElement.dataset.tema = t.dataset.tema; $$('.mk [data-tema]').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (t.dataset.modo) { document.documentElement.dataset.temaModo = t.dataset.modo; $$('.mk [data-modo]').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (t.hasAttribute('data-hoja')) return $('#hoja').classList.add('on');
+  if (t.hasAttribute('data-cerrar')) { $$('.hoja').forEach(h => h.classList.remove('on')); return; }
+  if (t.classList.contains('opc') || t.classList.contains('pl')) { $$(t.classList.contains('pl') ? '.pl' : '.opc', t.parentElement).forEach(o => o.setAttribute('aria-pressed', o === t)); return; }
+  if (t.classList.contains('chip')) t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true');
+});
+$$('.hoja').forEach(h => h.addEventListener('click', e => { if (e.target === h) h.classList.remove('on'); }));
+</script>
+</body>
+</html>

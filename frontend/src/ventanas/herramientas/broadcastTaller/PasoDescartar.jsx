@@ -7,7 +7,7 @@ import { CuentaAnimada } from './PasoSumar';
 import { mensajeDe } from './useBroadcastTaller';
 
 const DESCARTES = [
-    { key: 'agendados', label: 'Ya agendaron llamada', tip: 'Tienen una agenda o una cita, abierta o pasada', Icono: CalendarCheck2 },
+    { key: 'agendados', label: 'Agendaron llamada', tip: 'En los últimos 30 días o con la cita por delante', Icono: CalendarCheck2 },
     { key: 'clientes', label: 'Ya son clientes', tip: 'Compraron alguna vez', Icono: UserCheck },
     { key: 'alumnos', label: 'Alumnos activos', tip: 'Con una suscripción vigente', Icono: GraduationCap },
 ];

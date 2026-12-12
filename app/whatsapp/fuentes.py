@@ -42,13 +42,19 @@ class FuenteInvalida(ValueError):
 def _grupos(desde):
     """{clave: (nombre, tipo)} y {lote: clave} de lo enviado desde `desde`."""
     broadcasts = {b.lote: b for b in WaBroadcast.query.filter(WaBroadcast.mandado_en.isnot(None))}
+    from app.models import WorkshopEvent
+    from app.models.whatsapp_campana import WaCampanaTanda
+    campanas = {lote: (ev, dia) for lote, ev, dia in db.session.query(WaCampanaTanda.lote, WaCampanaTanda.event_id, WorkshopEvent.date)
+                .join(WorkshopEvent, WorkshopEvent.id == WaCampanaTanda.event_id)}
     planes = dict(db.session.query(WaPasoTaller.id, WaPasoTaller.plan_id))
     etiquetas = dict(db.session.query(WaPlanTaller.id, WaPlanTaller.etiqueta))
     filas = (db.session.query(WaEnvio.lote, db.func.min(WaEnvio.paso_id), db.func.min(WaEnvio.plantilla))
              .filter(WaEnvio.enviado_en >= desde).group_by(WaEnvio.lote).all())
     nombres, de_lote = {}, {}
     for lote, paso_id, plantilla in filas:
-        if lote in broadcasts:
+        if lote in campanas:  # la campaña del taller (ADR-W539): una lista por taller
+            clave, nombre, tipo = f'c:{campanas[lote][0]}', f"Campaña · WS {campanas[lote][1].strftime('%d/%m')}", 'Campaña'
+        elif lote in broadcasts:
             clave, nombre, tipo = f'b:{broadcasts[lote].id}', broadcasts[lote].nombre, 'Broadcast'
         elif paso_id and planes.get(paso_id):
             plan_id = planes[paso_id]
@@ -88,6 +94,9 @@ def _lotes_de(clave):
     if tipo == 't' and valor.isdigit():
         pasos = db.session.query(WaPasoTaller.id).filter(WaPasoTaller.plan_id == int(valor))
         return [l for (l,) in db.session.query(WaEnvio.lote).filter(WaEnvio.paso_id.in_(pasos)).distinct()]
+    if tipo == 'c' and valor.isdigit():
+        from app.models.whatsapp_campana import WaCampanaTanda
+        return [l for (l,) in db.session.query(WaCampanaTanda.lote).filter(WaCampanaTanda.event_id == int(valor))]
     if tipo == 'l' and valor:
         return [valor]
     raise FuenteInvalida('Esa lista no existe')

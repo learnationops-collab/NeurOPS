@@ -9,6 +9,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { VACIO, guardarActivo } from '../../../pages/inbox/conversaciones/filtros';
 import { cerrarVentana } from '../../ventanasStore';
 import { QUIEN } from './Hub';
+import Grupos from './Grupos';
 import { Vista } from './Mandar';
 import { embudo, useBroadcast } from './useBroadcast';
 import { mensajeDe, plan } from './useBroadcasts';
@@ -88,6 +89,7 @@ export default function PasoMandar({ b, abierto, ir, onSalir }) {
         <div className="bwz-col">
             <h2 className="bwz-q">{b.mandado_en ? `Así va «${b.nombre}»` : 'Revisá antes de mandar'}</h2>
             {b.mandado_en ? <Avance b={b} /> : <Resumen b={b} ir={ir} />}
+            {b.mandado_en && <Grupos b={b} />}
             <div className="bwz-split bwz-split--msg">
                 <div className="bwz-col">
                     {n > 0 && (
@@ -109,7 +111,7 @@ export default function PasoMandar({ b, abierto, ir, onSalir }) {
                 </aside>
             </div>
             <footer className="bwz-pie bwz-pie--fin">
-                <Button variant="ghost" onClick={onSalir}>Tus broadcasts</Button>
+                <Button variant="ghost" onClick={onSalir}>Volver</Button>
                 {!b.mandado_en && <Button variant="danger" icon={<Trash2 />} onClick={() => setBorrando(true)}>Borrar</Button>}
                 <span className="bwz-pie-sp" />
                 {b.mandado_en && <Button icon={<Inbox />} onClick={verInbox}>Ver en el Inbox</Button>}

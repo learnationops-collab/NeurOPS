@@ -145,6 +145,14 @@ def _whatsapp(momento, turno=nullcontext):
         motor = _motor(None, momento) if modo() == REAL else None
         with turno('wa_taller'):
             lanzados = taller.lanzar_vencidos(momento)
+        try:  # la campaña del taller (ADR-W539): dos talleres por delante y la tanda del día
+            from app.whatsapp import campana, talleres_auto
+            with turno('wa_campana'):
+                talleres_auto.asegurar(momento)
+                lanzados += campana.lanzar_si_toca(momento)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta de la campaña del taller')
         with turno('wa_eventos'):
             eventos = entrantes.procesar_pendientes(motor)
         with turno('wa_broadcast'):

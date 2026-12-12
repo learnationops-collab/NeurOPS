@@ -1126,3 +1126,11 @@
 - Work: `GET /api/external/academy/reuniones/mias` devuelve las tareas de reunión abiertas de una persona (45 días).
 - Academia: «Para vos › Me piden» las muestra como «Tarea de reunión», con la reunión como quien la pide; tocarla abre su tarjeta.
 - Academia: arreglo de `@js()` dentro de componentes `<x-…>` en 11 pantallas (no se compilaba y los botones no hacían nada).
+
+### 11/12/2026 · Broadcast de WhatsApp v2: campaña del taller automática y talleres que se cargan solos (ADR-W539)
+- Inicio nuevo: Campaña del taller y Mensaje a estudiantes, los dos próximos talleres (Meet, recordatorios, mensajes del grupo, link del grupo) y los últimos envíos. La explicación pasa a un modal de ayuda («?»).
+- Campaña del taller: de lunes a jueves a las 9:00 sale sola la invitación a la Lista antiguos, repartida hasta el taller (hasta 215 por día). Deja afuera a alumnos, clientes, agendados de los últimos 30 días, a quien escribió en la última semana y a quien no leyó 3 invitaciones seguidas. Sin link del grupo no sale. Arranca apagada.
+- Siempre hay dos talleres por delante: el siguiente se crea solo, con el plan y los mensajes del grupo estándar. Desde la tarjeta: pegar el link del grupo, cambiar la fecha o «No hay taller esa semana».
+- Plan estándar nuevo: Opening el viernes 19:00 y los 13 mensajes de Mario a quien toca «Darme acceso».
+- «Agendaron» descarta solo a quien agendó en los últimos 30 días (o tiene la cita por delante).
+- «Cómo va» de un broadcast: los grupos de cada botón y «Mandarles algo» dentro de las 24 h.

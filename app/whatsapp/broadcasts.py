@@ -59,9 +59,13 @@ def _nombre_valido(nombre, propio=None):
     return nombre
 
 
-def crear(nombre, usuario_id, ahora):
-    b = WaBroadcast(nombre=_nombre_valido(nombre), lote=str(uuid.uuid4()), contesta=WaBroadcast.SETTING,
-                    descartes=dict(POR_DEFECTO), cargas=[], creado_por_id=usuario_id, creado_en=ahora)
+def crear(nombre, usuario_id, ahora, categoria=None):
+    """«estudiantes» (ADR-W539): contesta triage (Dari) y no descarta alumnos, clientes ni agendados."""
+    estudiantes = categoria == 'estudiantes'
+    descartes = {**POR_DEFECTO, 'agendados': False, 'clientes': False, 'alumnos': False} if estudiantes else dict(POR_DEFECTO)
+    b = WaBroadcast(nombre=_nombre_valido(nombre), lote=str(uuid.uuid4()),
+                    contesta=WaBroadcast.TRIAGE if estudiantes else WaBroadcast.SETTING,
+                    descartes=descartes, cargas=[], creado_por_id=usuario_id, creado_en=ahora)
     db.session.add(b)
     db.session.commit()
     return b

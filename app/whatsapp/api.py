@@ -194,3 +194,4 @@ from app.whatsapp import api_plantillas  # noqa: E402,F401  (registra sus rutas 
 from app.whatsapp import api_taller  # noqa: E402,F401
 from app.whatsapp import api_linea  # noqa: E402,F401  (escribir desde el número propio, ADR-W333)
 from app.whatsapp import api_broadcasts  # noqa: E402,F401  (el broadcast sobre cualquier cosa, ADR-W522)
+from app.whatsapp import api_campana  # noqa: E402,F401  (la campaña del taller, ADR-W539)

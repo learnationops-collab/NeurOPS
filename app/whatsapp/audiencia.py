@@ -26,6 +26,7 @@ POR_DEFECTO = {'agendados': True, 'clientes': True, 'alumnos': True}
 # 131026: el número no recibe (no tiene WhatsApp o nos bloqueó). 131049: Meta lo frena por recibir demasiado
 # marketing. 130472: el número está en un experimento de Meta sin marketing. Si después algo le llega, vuelve.
 NO_ENTREGA = {'131026': None, '131049': 30, '130472': 30}
+DIAS_AGENDA = 30  # quien agendó hace menos que esto no recibe broadcasts (ADR-W539)
 BAJAS = {'baja', 'stop', 'darme de baja', 'dar de baja', 'no me escriban mas', 'no quiero recibir mas mensajes',
          'no quiero recibir mas', 'eliminame', 'borrame'}
 
@@ -136,12 +137,18 @@ def _telefonos_de(uuids):
     return {d[-8:] for d in digitos if d and len(d) >= 8}
 
 
-def grupos_descartables():
-    """{agendados, clientes, alumnos}: conjuntos de últimos 8 dígitos."""
+def grupos_descartables(ahora=None):
+    """{agendados, clientes, alumnos}: conjuntos de últimos 8 dígitos. `agendados` son los que agendaron en los últimos
+    DIAS_AGENDA días o tienen la cita por delante (ADR-W539): a esos los sigue su setter o closer; los que agendaron
+    antes y no compraron vuelven a recibir (los que compraron caen en `clientes`)."""
     from app.models import Appointment, Client, FinancialAgenda
     from app.whatsapp.envios import alumnos_activos
-    agendaron = db.session.query(FinancialAgenda.person_uuid).filter(FinancialAgenda.person_uuid.isnot(None))
-    citas = db.session.query(Appointment.person_uuid).filter(Appointment.person_uuid.isnot(None))
+    desde = (ahora or datetime.utcnow()) - timedelta(days=DIAS_AGENDA)
+    agendaron = db.session.query(FinancialAgenda.person_uuid).filter(
+        FinancialAgenda.person_uuid.isnot(None),
+        db.or_(FinancialAgenda.created_at >= desde, FinancialAgenda.date >= desde))
+    citas = db.session.query(Appointment.person_uuid).filter(
+        Appointment.person_uuid.isnot(None), db.or_(Appointment.created_at >= desde, Appointment.start_time >= desde))
     clientes = db.session.query(Client.person_uuid).filter(Client.person_uuid.isnot(None))
     return {'agendados': _telefonos_de(agendaron) | _telefonos_de(citas), 'clientes': _telefonos_de(clientes),
             'alumnos': alumnos_activos()}

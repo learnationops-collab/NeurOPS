@@ -139,7 +139,7 @@ export default function Asistente({ id, onCreado, onSalir }) {
                 {actual !== 'mandar' && (
                     <footer className="bwz-pie">
                         <Button variant="ghost" icon={<ChevronLeft />} onClick={() => (i > 0 ? ir(PASOS[i - 1].key) : onSalir())}>
-                            {i > 0 ? 'Volver' : 'Tus broadcasts'}
+                            {i > 0 ? 'Volver' : 'Inicio'}
                         </Button>
                         <span className="bwz-pie-sp" />
                         {actual === 'quien' && !listo && <span className="bwz-pie-ayuda">Sumá al menos una fuente</span>}
