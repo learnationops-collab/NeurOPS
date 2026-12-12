@@ -3,7 +3,7 @@
   · Los días de campaña son los de `WaCampana.dias` (lunes a jueves) de la semana previa al taller, después del taller
     anterior. A la hora de la campaña (9:00 de Argentina) sale una tanda: lo que falta repartido en los días que
     quedan, hasta `por_dia`. Esa invitación es el Opening: cada persona recibe una sola por semana (ADR-W541).
-  · Cada invitado recibe la etiqueta del plan del taller («WS 19/12»): así, si toca «Darme
+  · Cada invitado recibe la etiqueta del plan del taller («WS 19/12»): así le llegan, si toca «Darme
     acceso», los recordatorios. Con el taller siguiente la lista arranca de nuevo: el que no contestó se vuelve a invitar.
   · Afuera: los que ya están en el taller (invitados o cargados del grupo), las bajas, a los que WhatsApp no les
     entrega, el equipo, alumnos, clientes, los que agendaron en los últimos 30 días, los que escribieron en los últimos
