@@ -1,0 +1,215 @@
+/* Planificador (ADR-W547): piezas comunes y la Proyección. La Simulación va en planificadorSim.css.
+   Todo cuelga de `.pl`, dentro de `.dc-shell`, y usa sus tokens. Idioma visual de la pantalla:
+   lleno = ya pasó; rayado = falta entrar; punteado = la referencia (el mes pasado, la base). */
+
+.dc-shell .pl{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.dc-shell .pl .t-h3{text-wrap:balance}
+.dc-shell .sr-solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* El rayado de «falta entrar». Va en cada pieza y no en una variable de `.pl`: ahí `--c` todavía no existe. */
+.dc-shell .pl-muestra--falta,
+.dc-shell .pl-tramo-falta,
+.dc-shell .pl-seg--falta,
+.dc-shell .pl-col--actual .pl-col-b{background:repeating-linear-gradient(135deg,
+  color-mix(in srgb,var(--c) 88%,transparent) 0 4px,color-mix(in srgb,var(--c) 34%,transparent) 4px 8px)}
+.dc-shell .pl > *{min-width:0;animation:plEntra .5s var(--spring) both}
+.dc-shell .pl > :nth-child(2){animation-delay:60ms}
+.dc-shell .pl > :nth-child(3){animation-delay:120ms}
+.dc-shell .pl > :nth-child(n+4){animation-delay:180ms}
+@keyframes plEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── Cambio en % ── */
+.dc-shell .pl-tend{gap:1px;height:20px;padding:0 7px 0 4px;font-size:11px;flex-shrink:0}
+
+/* ── Datos chicos: rótulo arriba, valor abajo ── */
+.dc-shell .pl-datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:var(--s3) var(--s4);
+  padding-top:var(--s4);border-top:1px solid var(--border-subtle)}
+.dc-shell .pl-datos--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dc-shell .pl-dato{display:grid;gap:3px;min-width:0;align-content:start}
+.dc-shell .pl-dato-l{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;line-height:1.3;color:var(--text-muted)}
+.dc-shell .pl-dato-v{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:700;letter-spacing:-.01em}
+
+/* ── Leyenda ── */
+.dc-shell .pl-leyenda{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px var(--s4);
+  font-size:12px;font-weight:500;color:var(--text-muted)}
+.dc-shell .pl-leyenda li{display:inline-flex;align-items:center;gap:7px}
+.dc-shell .pl-leyenda b{font-weight:700;color:var(--text-on-surface)}
+.dc-shell .pl-muestra{width:12px;height:12px;border-radius:3px;background:var(--c);flex-shrink:0}
+.dc-shell .pl-muestra--hecho{background:var(--text-on-surface)}
+.dc-shell .pl-muestra--suave{background:color-mix(in srgb,var(--c) 42%,transparent)}
+.dc-shell .pl-muestra--ref{width:0;height:14px;border-radius:0;background:none;border-left:2px dashed var(--text-on-surface)}
+
+/* ── Barra en dos tramos: lo hecho y lo que falta ── */
+.dc-shell .pl-tramo{position:relative;display:flex;gap:2px;width:100%;height:8px;min-width:0;--c:var(--text-on-surface)}
+.dc-shell .pl-tramo b{position:absolute;top:-4px;bottom:-4px;width:0;margin-left:-1px;border-left:2px dashed var(--text-on-surface)}
+.dc-shell .pl-tramo i{display:block;height:100%;min-width:0;border-radius:4px;transition:width .45s var(--crecer)}
+.dc-shell .pl-tramo-hecho{background:var(--c)}
+
+/* ── Columnas de las últimas semanas ── */
+.dc-shell .pl-semanas{display:inline-flex;align-items:flex-end;gap:2px;height:34px;flex-shrink:0}
+.dc-shell .pl-semanas i{display:block;width:7px;border-radius:3px 3px 1px 1px;opacity:.45;
+  transition:height .6s var(--crecer) calc(var(--i) * 30ms),opacity .15s}
+.dc-shell .pl-semanas i:last-child,
+.dc-shell .pl-semanas i:hover{opacity:1}
+
+/* ── Aviso (estado: ícono + texto, nunca solo color) ── */
+.dc-shell .pl-aviso{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--radius-control);
+  background:var(--warning-surface);border:1px solid var(--warning-border);line-height:1.45}
+.dc-shell .pl-aviso svg{color:var(--warning);margin-top:2px}
+.dc-shell .pl-aviso b{font-weight:700}
+
+/* ── Palanca: valor, deslizador y la marca de la base ── */
+.dc-shell .pl-pal{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.dc-shell .pl-pal-cab{display:flex;align-items:center;gap:8px;min-width:0}
+.dc-shell .pl-pal-l{font-size:13px;font-weight:600;line-height:1.25;min-width:0}
+.dc-shell .pl-pal-caja{margin-left:auto;display:inline-flex;align-items:center;gap:2px;flex-shrink:0}
+.dc-shell .pl-pal-campo{display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 10px;flex-shrink:0;
+  border-radius:12px;background:var(--bg-input);border:1px solid var(--border-main);cursor:text;
+  font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
+.dc-shell .pl-pal-campo > span{color:var(--text-muted);font-weight:600}
+.dc-shell .pl-pal-campo:hover{border-color:var(--border-control)}
+.dc-shell .pl-pal-campo:focus-within{border-color:var(--focus-blue);box-shadow:var(--focus-ring)}
+.dc-shell .pl-pal-campo input{width:6.4ch;padding:0;border:0;outline:0;background:none;text-align:right;font-weight:700;
+  appearance:textfield;-moz-appearance:textfield}
+.dc-shell .pl-pal-campo input:focus-visible{box-shadow:none}
+.dc-shell .pl-pal-campo input::-webkit-outer-spin-button,
+.dc-shell .pl-pal-campo input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dc-shell .pl-pal-campo input::placeholder{color:var(--text-muted-40)}
+.dc-shell .pl-pal-campo--ancho input{width:11ch}
+.dc-shell .pl-pal[data-movida="1"] .pl-pal-campo{border-color:color-mix(in srgb,var(--c,var(--brand-secondary)) 75%,transparent)}
+.dc-shell .pl-pal-x{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  color:var(--text-muted);transition:background .15s,color .15s;animation:plAparece .2s ease-out both}
+.dc-shell .pl-pal-x:hover{background:var(--bg-element-hover);color:var(--text-on-surface)}
+@keyframes plAparece{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+.dc-shell .pl-pal-riel{position:relative;display:block;height:20px;
+  --lleno:color-mix(in srgb,var(--text-on-surface) 38%,transparent)}
+.dc-shell .pl-pal[data-movida="1"] .pl-pal-riel{--lleno:var(--c,var(--brand-secondary))}
+.dc-shell .pl-pal-riel input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:20px;margin:0;
+  background:none;cursor:pointer;touch-action:pan-y}
+.dc-shell .pl-pal-riel input:focus-visible{box-shadow:none}
+.dc-shell .pl-pal-riel input::-webkit-slider-runnable-track{height:6px;border-radius:var(--radius-pill);
+  background:linear-gradient(to right,var(--lleno) calc(9px + (100% - 18px) * var(--p)),var(--hueco) 0)}
+.dc-shell .pl-pal-riel input::-moz-range-track{height:6px;border-radius:var(--radius-pill);background:var(--hueco)}
+.dc-shell .pl-pal-riel input::-moz-range-progress{height:6px;border-radius:var(--radius-pill);background:var(--lleno)}
+.dc-shell .pl-pal-riel input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border:0;
+  border-radius:50%;background:var(--text-on-surface);box-shadow:0 2px 8px var(--hundido);transition:transform .15s var(--spring)}
+.dc-shell .pl-pal-riel input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;
+  background:var(--text-on-surface);box-shadow:0 2px 8px var(--hundido)}
+.dc-shell .pl-pal-riel input:hover::-webkit-slider-thumb{transform:scale(1.12)}
+.dc-shell .pl-pal-riel input:active::-webkit-slider-thumb{transform:scale(1.22)}
+.dc-shell .pl-pal-riel input:focus-visible::-webkit-slider-thumb{box-shadow:var(--focus-ring)}
+.dc-shell .pl-pal-riel input:focus-visible::-moz-range-thumb{box-shadow:var(--focus-ring)}
+.dc-shell .pl-pal-base{position:absolute;top:2px;bottom:2px;left:calc(9px + (100% - 18px) * var(--l));width:2px;margin-left:-1px;
+  border-radius:1px;background:var(--text-muted);pointer-events:none}
+
+/* ── Proyección: el cierre del mes y «¿Y si…?» ── */
+.dc-shell .pl-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:var(--s8);overflow:hidden}
+.dc-shell .pl-cierre{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);align-content:space-between;min-width:0}
+.dc-shell .pl-cierre .panel-cab{margin-bottom:0;align-items:center}
+.dc-shell .pl-cierre-n{font-size:clamp(44px,6.4vw,80px);font-weight:900;letter-spacing:-.045em;line-height:1}
+.dc-shell .pl-cierre-sub{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s3)}
+.dc-shell .pl-sin{padding:2px 10px;border-radius:var(--radius-pill);border:1px dashed var(--border-control)}
+
+.dc-shell .pl-pista{display:grid;gap:var(--s3)}
+.dc-shell .pl-pista-caja{position:relative;padding-top:12px}
+.dc-shell .pl-pista-barra{display:flex;gap:2px;height:28px}
+.dc-shell .pl-seg{display:block;flex:none;height:100%;min-width:0;border-radius:4px;transition:width .45s var(--crecer)}
+.dc-shell .pl-seg:first-child{border-radius:8px 4px 4px 8px}
+.dc-shell .pl-seg:last-child{border-radius:4px 8px 8px 4px}
+.dc-shell .pl-seg--hecho{background:var(--text-on-surface)}
+.dc-shell .pl-seg:hover{filter:brightness(1.15)}
+.dc-shell .pl-pista-rango{position:absolute;top:0;height:8px;border:2px solid var(--text-muted);border-bottom:0;
+  border-radius:4px 4px 0 0;transition:left .45s var(--crecer),width .45s var(--crecer)}
+.dc-shell .pl-pista-ref{position:absolute;top:6px;bottom:-6px;width:0;margin-left:-1px;
+  border-left:2px dashed var(--text-on-surface);transition:left .45s var(--crecer)}
+.dc-shell .pl-pista-ref::after{content:"";position:absolute;inset:0 -10px}
+
+.dc-shell .pl-ysi{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-content:start;min-width:0;
+  padding-left:var(--s8);border-left:1px solid var(--border-main)}
+.dc-shell .pl-ysi-cab{display:flex;align-items:center;gap:var(--s2)}
+.dc-shell .pl-ysi-limpiar{margin-left:auto}
+.dc-shell .pl-ysi-lista{display:grid;gap:var(--s4)}
+.dc-shell .pl-ysi-pie{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding-top:var(--s4);border-top:1px solid var(--border-subtle);min-height:44px}
+.dc-shell .pl-ysi-pie b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+
+/* ── Las cuatro cifras del mes ── */
+.dc-shell .pl-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.dc-shell .pl-tile{gap:var(--s3)}
+.dc-shell .pl-tile .kpi-cab-der{margin-left:auto}
+.dc-shell .pl-tile-ico{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+/* ── Embudo del mes ── */
+.dc-shell .pl-embudo{display:grid;gap:var(--s3)}
+.dc-shell .pl-etapa{display:grid;grid-template-columns:164px minmax(0,1fr) 148px 62px;align-items:center;gap:var(--s4)}
+.dc-shell .pl-etapa-l{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-width:0}
+.dc-shell .pl-etapa-l svg{color:var(--text-muted)}
+.dc-shell .pl-etapa-n{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:8px;white-space:nowrap}
+.dc-shell .pl-etapa-n b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.dc-shell .pl-etapa-n span{font-size:11px;font-weight:600}
+.dc-shell .pl-etapa-t{display:flex;justify-content:flex-end}
+.dc-shell .pl-tasas{margin-top:var(--s5)}
+.dc-shell .pl-tasas + .pl-aviso{margin-top:var(--s4)}
+
+/* ── Cuotas mes a mes ── */
+.dc-shell .pl-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s3);height:196px;margin-bottom:var(--s4)}
+.dc-shell .pl-col{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;justify-items:center;min-width:0}
+.dc-shell .pl-col-barra{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;
+  width:100%;height:100%;min-height:0}
+.dc-shell .pl-col-n{font-size:11px;font-weight:700;line-height:18px;color:var(--text-muted);margin-bottom:2px}
+.dc-shell .pl-col--actual .pl-col-n{color:var(--text-on-surface)}
+.dc-shell .pl-col-barra i{display:block;flex:none;width:min(24px,100%);height:calc((100% - 26px) * var(--h));border-radius:2px;
+  transition:height .7s var(--crecer) calc(var(--i) * 40ms)}
+.dc-shell .pl-col-b{border-radius:4px 4px 2px 2px!important;background:color-mix(in srgb,var(--c) 42%,transparent)}
+.dc-shell .pl-col-a{background:var(--c)}
+.dc-shell .pl-col-l{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:capitalize}
+.dc-shell .pl-col--actual .pl-col-l{color:var(--text-on-surface)}
+.dc-shell .pl-cols + .pl-leyenda{margin-bottom:var(--s4)}
+.dc-shell .pl .mg-tira + .pl-datos{margin-top:var(--s5)}
+.dc-shell .pl-cols + .mg-tira{margin-top:var(--s2)}
+
+/* ── Última semana por fuente ── */
+.dc-shell .pl-fuentes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s6)}
+.dc-shell .pl-fuente{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);align-content:start;min-width:0}
+.dc-shell .pl-fuente + .pl-fuente{padding-left:var(--s6);border-left:1px solid var(--border-main)}
+.dc-shell .pl-fuente-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3)}
+.dc-shell .pl-fuente-t{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.dc-shell .pl-fuente-t i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.dc-shell .pl-fuente-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dc-shell .pl-fuente-n b{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.dc-shell .pl-fuente-n .mut{font-size:12px;font-weight:600}
+.dc-shell .pl-fuente-n .pl-tend{align-self:center}
+
+@media (max-width:1100px){
+  .dc-shell .pl-hero{grid-template-columns:minmax(0,1fr);gap:var(--s6)}
+  .dc-shell .pl-ysi{padding-left:0;border-left:0;padding-top:var(--s6);border-top:1px solid var(--border-main)}
+  .dc-shell .pl-ysi-lista{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s4) var(--s6)}
+  .dc-shell .pl-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-shell .pl-fuentes{grid-template-columns:minmax(0,1fr)}
+  .dc-shell .pl-fuente + .pl-fuente{padding-left:0;border-left:0;padding-top:var(--s6);border-top:1px solid var(--border-main)}
+}
+@media (max-width:640px){
+  .dc-shell .pl-etapa{grid-template-columns:minmax(0,1fr) auto auto;gap:6px var(--s3)}
+  .dc-shell .pl-etapa .pl-tramo{grid-column:1 / -1;grid-row:2}
+  .dc-shell .pl-tiles{gap:var(--s3)}
+  .dc-shell .pl-tile .t-eyebrow{letter-spacing:.14em}
+  .dc-shell .pl-tile-ico{display:none}
+  .dc-shell .pl-cierre .tabs{width:100%}
+  .dc-shell .pl-cierre .tab--sm{flex:1 1 auto;padding:0 8px}
+  .dc-shell .pl-cierre .panel-cab-der{margin-left:0;width:100%}
+  .dc-shell .pl-cols{gap:6px}
+}
+@media (pointer:coarse){
+  .dc-shell .pl-pal-campo{height:40px}
+  .dc-shell .pl-pal-x{width:36px;height:36px}
+  .dc-shell .pl-pal-riel,.dc-shell .pl-pal-riel input{height:28px}
+  .dc-shell .pl-pal-riel input::-webkit-slider-thumb{width:24px;height:24px;margin-top:-9px}
+  .dc-shell .pl-pal-riel input::-webkit-slider-runnable-track{
+    background:linear-gradient(to right,var(--lleno) calc(12px + (100% - 24px) * var(--p)),var(--hueco) 0)}
+  .dc-shell .pl-pal-base{left:calc(12px + (100% - 24px) * var(--l));top:5px;bottom:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .pl > *,.dc-shell .pl-pal-x{animation:none}
+  .dc-shell .pl *{transition-duration:.01ms!important;transition-delay:0s!important}
+}

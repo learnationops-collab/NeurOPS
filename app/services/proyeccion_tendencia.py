@@ -1,11 +1,10 @@
-"""Proyección con tendencia del Simulador (06/11/2026, ADR-W111).
+"""Pronóstico con tendencia del Planificador (06/11/2026, ADR-W111; 11/12/2026, ADR-W547).
 
-La Proyección del Simulador (`modelo.js`) multiplica el ritmo por día hábil de una ventana por los
-días que faltan: no ve si una cifra viene subiendo o bajando ni que los días de la semana rinden
-distinto. Acá se proyecta el resto del mes con modelos ENTRENADOS sobre los datos diarios y se elige,
-cifra por cifra, el que menos se equivocó en una prueba hacia atrás:
+Multiplicar el ritmo por día hábil de una ventana por los días que faltan no ve si una cifra viene
+subiendo o bajando ni que los días de la semana rinden distinto. Acá se proyecta el resto del mes de una
+serie diaria con modelos ENTRENADOS y se elige el que menos se equivocó en una prueba hacia atrás:
 
-  · «Ritmo 30 días» y «Ritmo 60 días»: el cálculo de siempre (lo que hoy hace el Simulador);
+  · «Ritmo 30 días» y «Ritmo 60 días»: el ritmo por día hábil de esa ventana;
   · «Día de la semana»: regresión de Poisson con el día de la semana (últimos 90 días);
   · «Tendencia + día»: la misma con una tendencia, amortiguada para no estirar una recta un mes;
   · «Combinado»: el promedio de «Ritmo 30 días» y «Tendencia + día».
@@ -16,70 +15,17 @@ más (prueba del 06/11/2026).
 
 La prueba hacia atrás: desde cada lunes con al menos 60 días de historia, cada modelo proyecta los
 28 días siguientes con lo anterior y se compara con lo que pasó (error = suma de |proyectado − real|
-sobre la suma de lo real). Ese error es también el rango que se muestra. Las cifras salen de las
-mismas fuentes que la línea base (`comercial_simulador`): agendas, ventas y generadas de
-`ComercialService`, entrantes y agendas de anuncios del tablero de Marketing.
+sobre la suma de lo real). Ese error es también el rango que se muestra. Las series las arma
+`planificador_series`.
 """
-import calendar
-import logging
-from datetime import date, timedelta
+from datetime import timedelta
 
 import numpy as np
 
-from app.services import anuncios_service
-from app.services.area_venta import de_closing
-from app.services.comercial_service import ComercialService
-from app.services.comercial_simulador import _dia
-
-logger = logging.getLogger(__name__)
-
-DIAS_HISTORIA = 200
 H_PRUEBA = 28
 MINIMO_HISTORIA = 60
 VENTANA_GLM = 90
-
-CIFRAS = (
-    ('generadas', 'Agendas generadas', False),
-    ('asistieron', 'Asistieron', False),
-    ('agendas_ads', 'Agendas de anuncios', False),
-    ('entrantes_ads', 'Entrantes de anuncios', False),
-    ('ventas', 'Ventas', False),
-    ('cash_nuevas', 'Cash de ventas nuevas', True),
-)
-
-_cache = {}
-
-
-def _series(desde, hasta):
-    """{cifra: np.array diaria} de `desde` a `hasta`, ambos incluidos. Sin el triage (ADR-W188)."""
-    from app.services.comercial_analitica import _sin_triage
-    n = (hasta - desde).days + 1
-    iso = [(desde + timedelta(i)).isoformat() for i in range(n)]
-    pos = {f: i for i, f in enumerate(iso)}
-    s = {c: np.zeros(n) for c, _, _ in CIFRAS}
-
-    def por_dia(filas, campo):
-        grupos = {}
-        for f in filas:
-            d = _dia(f.get(campo))
-            if d in pos:
-                grupos.setdefault(d, []).append(f)
-        return grupos
-
-    for d, fs in por_dia(_sin_triage(ComercialService.agendas(desde, hasta)), 'fecha').items():
-        t = ComercialService.totales_agendas(fs)
-        s['asistieron'][pos[d]] = t['asistieron']
-        s['ventas'][pos[d]] = t['ventas']
-    for d, fs in por_dia(ComercialService.generadas(desde, hasta), 'creada').items():
-        s['generadas'][pos[d]] = len(fs)
-    for d, fs in por_dia(de_closing(ComercialService.ventas(desde, hasta)), 'fecha').items():
-        s['cash_nuevas'][pos[d]] = sum(f['monto'] for f in fs if f['es_venta'])
-    for fila in anuncios_service.tablero(desde, hasta)['filas']:
-        for f, v in fila['dias'].items():
-            if f in pos:
-                s['entrantes_ads'][pos[f]] += v[0]
-                s['agendas_ads'][pos[f]] += v[3]
-    return s
+RITMO = 'Ritmo 30 días'
 
 
 # --- Modelos ------------------------------------------------------------------------------------
@@ -156,60 +102,30 @@ def _prueba(y, dow, hab, inicio, fin):
     return {k: round(v / real_tot * 100, 1) for k, v in err.items()}
 
 
-# --- Proyección del mes -------------------------------------------------------------------------
+# --- Pronóstico de una serie ---------------------------------------------------------------------
 
-def proyeccion(hoy=None, clave_cache=None):
-    """El resto del mes de cada cifra: lo que ya pasó, lo proyectado con el mejor modelo, su rango
-    (± el error de la prueba), el mes anterior y el cálculo de siempre (ritmo de 30 días)."""
-    hoy = hoy or date.today()
-    clave = (hoy.isoformat(), clave_cache)
-    if clave in _cache:
-        return _cache[clave]
-    ayer = hoy - timedelta(days=1)
-    desde = hoy - timedelta(days=DIAS_HISTORIA)
-    primero = hoy.replace(day=1)
-    ultimo = hoy.replace(day=calendar.monthrange(hoy.year, hoy.month)[1])
-    series = _series(desde, ayer)
-    n_hist = (ayer - desde).days + 1
-    n = n_hist + (ultimo - ayer).days
-    dow = np.array([(desde + timedelta(i)).weekday() for i in range(n)])
+def pronostico(valores, desde, h):
+    """El resto (`h` días) de una serie diaria que empieza en `desde` y termina ayer:
+    `{resto, error, modelo, ritmo: {resto, error}, errores}` con el modelo que menos se equivocó; `ritmo` es
+    el cálculo simple, para comparar. None si la serie no tiene historia suficiente."""
+    n_hist = len(valores)
+    if h < 1 or n_hist < MINIMO_HISTORIA:
+        return None
+    y = np.r_[np.asarray(valores, dtype=float), np.zeros(h)]
+    dow = np.array([(desde + timedelta(days=i)).weekday() for i in range(n_hist + h)])
     hab = (dow < 5).astype(float)
-    o, h = n_hist, (ultimo - ayer).days
-    i_mes = (primero - desde).days
-    ant_fin = primero - timedelta(days=1)
-    i_ant = (ant_fin.replace(day=1) - desde).days
-    cifras = []
-    for clave_c, titulo, es_dinero in CIFRAS:
-        y = np.r_[series[clave_c], np.zeros(h)]
-        nz = np.flatnonzero(y[:n_hist])
-        inicio = int(nz[0]) if len(nz) else n_hist
-        hecho = float(y[i_mes:o].sum())
-        anterior = float(y[i_ant:i_mes].sum()) if i_ant >= inicio else None
-        errores = _prueba(y, dow, hab, inicio, n_hist)
-        modelos = _modelos(y, dow, hab, o, h, inicio) if o - inicio >= MINIMO_HISTORIA else {}
-        candidatos = [m for m in errores if modelos.get(m) is not None]
-        if not candidatos:
-            cifras.append({'clave': clave_c, 'titulo': titulo, 'dinero': es_dinero, 'hecho': hecho,
-                           'total': None, 'anterior': anterior})
-            continue
-        mejor = min(candidatos, key=lambda m: errores[m])
-        e = errores[mejor] / 100
-        resto, actual = modelos[mejor], modelos['Ritmo 30 días']
-        cifras.append({
-            'clave': clave_c, 'titulo': titulo, 'dinero': es_dinero,
-            'hecho': round(hecho, 2),
-            'total': round(hecho + resto, 2),
-            'bajo': round(hecho + resto * (1 - e), 2),
-            'alto': round(hecho + resto * (1 + e), 2),
-            'modelo': mejor, 'error': errores[mejor],
-            'actual': {'total': round(hecho + actual, 2), 'bajo': round(hecho + actual * (1 - errores['Ritmo 30 días'] / 100), 2),
-                       'alto': round(hecho + actual * (1 + errores['Ritmo 30 días'] / 100), 2),
-                       'error': errores['Ritmo 30 días']},
-            'anterior': anterior,
-            'errores': errores,
-        })
-    res = {'hoy': hoy.isoformat(), 'mes': primero.isoformat()[:7], 'hasta': ayer.isoformat(),
-           'dias_restantes': h, 'cifras': cifras}
-    _cache.clear()
-    _cache[clave] = res
-    return res
+    nz = np.flatnonzero(y[:n_hist])
+    inicio = int(nz[0]) if len(nz) else n_hist
+    if n_hist - inicio < MINIMO_HISTORIA:
+        return None
+    errores = _prueba(y, dow, hab, inicio, n_hist)
+    modelos = _modelos(y, dow, hab, n_hist, h, inicio)
+    candidatos = [m for m in errores if modelos.get(m) is not None]
+    if not candidatos:
+        return None
+    mejor = min(candidatos, key=lambda m: errores[m])
+    ritmo = None
+    if modelos.get(RITMO) is not None and RITMO in errores:
+        ritmo = {'resto': round(float(modelos[RITMO]), 2), 'error': errores[RITMO]}
+    return {'resto': round(float(modelos[mejor]), 2), 'error': errores[mejor], 'modelo': mejor,
+            'ritmo': ritmo, 'errores': errores}

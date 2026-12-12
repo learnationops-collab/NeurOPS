@@ -1164,3 +1164,9 @@
 - El anillo del segmento muestra la letra en vez de puntos negativos; Fuente y Origen con mayúscula; el diario de un setter sin movimiento queda en una línea.
 - El reporte de llamada que agenda la 2ª dice «1ª llamada».
 
+### 11/12/2026 · El Planificador reemplaza al Simulador (ADR-W547)
+- La sección se llama Planificador y tiene dos pestañas: Proyección y Simulación. Solo dirección.
+- Proyección: cierre del mes con su rango, contra el mes pasado, según el ritmo de este mes, 30 días, 90 días o la tendencia. «¿Y si…?» mueve agendas, show up, close rate, ticket y cuotas y el cierre cambia al instante.
+- New cash, cuotas, señas y ventas con lo que va y lo que falta; embudo del mes con sus tasas y el paso que más cayó; cuotas y señas mes a mes; por cobrar y vencido.
+- Última semana de Setting, Workshop y Closing contra los últimos 30 días: agendas, mensajes entrantes, costo por lead y por calificado, costo por agenda, show up, cierre y ticket.
+- Simulación: el mes en curso y los tres siguientes, con palancas de Setting, Workshop, Closing, Cobranza y Equipo, aviso si los closers no dan abasto, lo que queda después de anuncios y comisiones, y la meta al revés.

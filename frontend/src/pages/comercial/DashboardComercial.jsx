@@ -21,7 +21,7 @@ import Comparativas from './components/Comparativas';
 import PildoraQuienEntra from './components/comparativas/PildoraQuienEntra';
 import { useRankingConfig } from './components/useRankingConfig';
 import Variabilidad from './components/Variabilidad';
-import Simulador from './components/simulador/Simulador';
+import Planificador from './components/planificador/Planificador';
 import Revisar, { TABLAS_POR_ROL, duplicadasDe } from './components/Revisar';
 import { AREA_CLOSING, puedeExportarRevisar } from './components/tablasDef';
 import { operacionDe } from './components/operar/operacion';
@@ -127,9 +127,9 @@ const SECCIONES = [
         // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Todos.
         { key: 'variabilidad', label: 'Variabilidad' }] },
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, tabs: [] },
-    // Proyectar y Simulador son uno solo desde el 24/10/2026: se parte de la proyección y se le
-    // mueven palancas. Un link viejo a `?s=proyectar` abre el Simulador (ver `SECCION_ALIAS`).
-    { id: 'simulador', label: 'Simulador', Icono: Target, soloDireccion: true,
+    // El Planificador (11/12/2026, ADR-W547) reemplaza al Simulador: Proyección (cómo cierra el mes) y
+    // Simulación (los meses que vienen). El id sigue siendo `simulador` para no romper links guardados.
+    { id: 'simulador', label: 'Planificador', Icono: Target, soloDireccion: true,
         tabs: [{ key: 'proyeccion', label: 'Proyección' }, { key: 'simulacion', label: 'Simulación' }] },
     { id: 'reportar', label: 'Reportar', Icono: Inbox, tabs: [{ key: 'reporte', label: 'Reporte del día' }, { key: 'historial', label: 'Historial' }], soloDireccion: true },
     // Las de plata son de /finanzas, no del dock de Comercial (ver `ESPACIOS`). `permiso` en una
@@ -143,7 +143,7 @@ const SECCIONES = [
 ];
 
 // Las secciones con su propio período: la píldora del tablero (Hoy, 7 días, Este mes…) no aplica.
-// El Simulador tiene su horizonte y su línea base.
+// El Planificador tiene su horizonte y su base.
 const CON_PERIODO_PROPIO = [...IDS_FINANZAS, 'registros', 'simulador'];
 
 /**
@@ -169,7 +169,7 @@ const BASIS_INICIAL = { generadas: 'creacion' };
 
 // `?s=triage` (el link de cuando era una sección) abre Analizar con el interruptor en Triage (ver `rolPedido`).
 // Comisiones es una pestaña de Payroll desde el 04/12/2026: un link viejo a ella abre Payroll.
-const SECCION_ALIAS = { proyectar: 'simulador', triage: 'analizar', finanzas: 'registros', comisiones: 'payroll' };
+const SECCION_ALIAS = { proyectar: 'simulador', planificador: 'simulador', triage: 'analizar', finanzas: 'registros', comisiones: 'payroll' };
 
 /** En lugar de los datos, mientras a un rango personalizado le falta una fecha: con los campos
  *  ahí mismo, para no tener que ir a buscarlos a la píldora. */
@@ -1033,7 +1033,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                             onIr={(s) => set({ s })} menuPeriodo={menuPeriodo} />
                     )}
                     {seccion === 'simulador' && (
-                        <Simulador permitido={!!contexto.puede_reportar} tab={tab} onTab={setTab} />
+                        <Planificador permitido={!!contexto.puede_reportar} tab={tab} />
                     )}
                     {seccion === 'reportar' && contexto.puede_reportar && (
                         <Reportar tab={tab} setTab={setTab} miembros={contexto.miembros}

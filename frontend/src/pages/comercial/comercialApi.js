@@ -56,13 +56,9 @@ export const getComparativasReales = (filtros) =>
 export const getVariabilidad = (filtros) =>
     api.get('/comercial/variabilidad', { params: filtrosQuery(filtros) }).then(r => r.data);
 
-/** Simulador: las sumas de las ventanas de la línea base (solo la dirección). Ver `comercial_simulador.py`. */
-export const getSimuladorBase = () =>
-    api.get('/comercial/simulador/base').then(r => r.data);
-
-/** Proyección del resto del mes con el modelo que menos se equivocó en la prueba hacia atrás. */
-export const getSimuladorTendencia = () =>
-    api.get('/comercial/simulador/tendencia').then(r => r.data);
+/** Planificador: series diarias, ventanas, pronóstico, señas y deuda (solo la dirección). Ver `planificador.py`. */
+export const getPlanificador = () =>
+    api.get('/comercial/planificador').then(r => r.data);
 
 /**
  * Las filas de una tabla de Revisar. `operar` (10/10/2026) la pide para operar los registros: en
