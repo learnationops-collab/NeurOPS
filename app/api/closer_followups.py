@@ -63,14 +63,20 @@ def get_cartera():
 @bp.route('/followups/cuotas', methods=['GET'])
 @login_required
 def get_followups_cuotas():
-    """Cuotas por cobrar: vencidas, de hoy y de los próximos días (`dias`, 7 por defecto)."""
+    """Cuotas por cobrar: vencidas, de hoy y de los próximos días (`dias`, 7 por defecto), y los cobros
+    agendados. `alcance`: `mias` (por defecto) o `todas` (solo admin)."""
     if current_user.role not in ['closer', 'triage', 'admin']:
         return jsonify({"message": "Forbidden"}), 403
     try:
         dias = min(31, max(0, int(request.args.get('dias', 7))))
     except (TypeError, ValueError):
         dias = 7
-    return jsonify({"items": CloserFollowUpService.cuotas_por_cobrar(_resolve_closer_id(), dias=dias)}), 200
+    # «Mías» por defecto, también para un admin en el mazo; «todas» solo con el rol admin.
+    alcance = 'todas' if request.args.get('alcance') == 'todas' else 'mias'
+    return jsonify({
+        "items": CloserFollowUpService.cuotas_por_cobrar(current_user, alcance=alcance, dias=dias),
+        "puede_ver_todas": current_user.tiene_rol('admin'),
+    }), 200
 
 
 @bp.route('/followups/pool-counts', methods=['GET'])

@@ -1,15 +1,17 @@
 // Cuotas por cobrar, arriba de todo en Seguir (Mario, 12/12/2026: «lo primero que me debería aparecer es
 // las cuotas que tengo pendientes de cobrar… esta persona hizo una seña, le toca pagar hoy»). Vencidas, de
 // hoy y de los próximos 7 días, una tarjeta por cliente. Tocarla abre el cobro de ese cliente (el mismo modal
-// de «Cobros»), donde se marca pagada o se reagenda.
+// de «Cobros»), donde se marca pagada o se reagenda. «Mías» por defecto; un admin puede ver «Todas».
 import { useEffect, useRef, useState } from 'react';
-import { CalendarCheck, CircleDollarSign, Wallet } from 'lucide-react';
+import { CalendarCheck, CircleDollarSign, PhoneCall, Wallet } from 'lucide-react';
+import { Segmented } from '../../../components/standard';
 import { Hueso, Renglon, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import { money } from './seguimientosPiezas';
 
 const CLAVE = 'closer:cuotas-por-cobrar';
+const ALCANCES = [{ value: 'mias', label: 'Mías' }, { value: 'todas', label: 'Todas' }];
 
 const GRUPOS = [
     { clave: 'vencidas', label: 'vencidas', cls: 'rose', es: (d) => d < 0 },
@@ -49,7 +51,9 @@ const useCuenta = (valor, ms = 700) => {
 const CuotaCard = ({ item, cls, orden, escalonar, onClick }) => {
     const c = item.cuota;
     const mas = item.cuotas.length - 1;
-    const tipo = item.tras_sena
+    const tipo = c.agendado
+        ? { icon: <PhoneCall size={15} />, txt: 'Agendado', tip: 'Cobro agendado para esta fecha' }
+        : item.tras_sena
         ? { icon: <CircleDollarSign size={15} />, txt: 'Saldo seña', tip: 'Dejó una seña: le toca pagar el resto' }
         : { icon: <CalendarCheck size={15} />, txt: item.cuotas_plan ? `Cuota ${c.numero_cuota} de ${item.cuotas_plan}` : `Cuota ${c.numero_cuota}`, tip: 'Cuota del plan' };
     return (
@@ -73,23 +77,39 @@ const CuotaCard = ({ item, cls, orden, escalonar, onClick }) => {
 };
 
 const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
-    const [items, setItems] = useState(() => leerCache(CLAVE)?.datos || null);
+    const [alcance, setAlcance] = useState(() => localStorage.getItem('seguir:cuotas-alcance') || 'mias');
+    const elegirAlcance = (v) => { setAlcance(v); localStorage.setItem('seguir:cuotas-alcance', v); };
+    const clave = `${CLAVE}:${alcance}`;
+    const [datos, setDatos] = useState(() => leerCache(clave)?.datos || null);
+    const items = datos?.items ?? null;
+    const puedeTodas = !!datos?.puede_ver_todas;
     const [entrando, abrirEntrada] = useVentanaDeEntrada();
     const sinCache = useRef(items === null);
+    const [cargando, setCargando] = useState(false);
 
     useEffect(() => {
         let vivo = true;
-        api.get('/closer/followups/cuotas')
+        api.get(`/closer/followups/cuotas?alcance=${alcance}`)
             .then(res => {
                 if (!vivo) return;
-                const lista = res.data.items || [];
-                setItems(lista);
+                const nuevos = { items: res.data.items || [], puede_ver_todas: !!res.data.puede_ver_todas };
+                setDatos(nuevos);
                 if (sinCache.current) { sinCache.current = false; abrirEntrada(); }
-                guardarCache(CLAVE, lista);
+                guardarCache(`${CLAVE}:${alcance}`, nuevos);
             })
-            .catch(err => { console.error('Error cargando las cuotas por cobrar', err); if (vivo) setItems(prev => prev || []); });
+            .catch(err => { console.error('Error cargando las cuotas por cobrar', err); if (vivo) setDatos(prev => prev || { items: [] }); })
+            .finally(() => { if (vivo) setCargando(false); });
         return () => { vivo = false; };
-    }, [refreshKey, abrirEntrada]);
+    }, [refreshKey, alcance, abrirEntrada]);
+
+    // Cambiar Mías / Todas: lo recordado de ese alcance al instante, o la lista actual atenuada hasta que llega.
+    const cambiarAlcance = (v) => {
+        if (v === alcance) return;
+        const guardado = leerCache(`${CLAVE}:${v}`)?.datos;
+        if (guardado) setDatos(guardado); else setCargando(true);
+        abrirEntrada();
+        elegirAlcance(v);
+    };
 
     const lista = items || [];
     const total = lista.reduce((s, i) => s + (i.por_cobrar || 0), 0);
@@ -115,7 +135,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
             </section>
         );
     }
-    if (lista.length === 0) return null;
+    if (lista.length === 0 && !puedeTodas) return null;
 
     const grupoDe = (dias) => GRUPOS.find(g => g.es(dias));
     return (
@@ -123,6 +143,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
             <div className="sg-sec__cab">
                 <span className="sg-sec__ico" aria-hidden="true"><Wallet size={18} /></span>
                 <h3 className="min-w-0">Cuotas por cobrar</h3>
+                {puedeTodas && <Segmented size="sm" value={alcance} options={ALCANCES} onChange={cambiarAlcance} label="De quién" />}
                 <span className="sg-cuotas__grupos">
                     {GRUPOS.map(g => {
                         const n = lista.filter(i => g.es(i.cuota.dias)).length;
@@ -131,10 +152,11 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
                 </span>
                 <span className="sg-cuotas__total" title={vencido > 0 ? `${money(vencido)} ya vencido` : undefined}>
                     {vencido > 0 && <span className="sg-cuotas__barra" aria-hidden="true"><i style={{ width: `${Math.round((vencido / total) * 100)}%` }} /></span>}
-                    <b>{money(cuenta)}</b>
+                    {lista.length > 0 && <b>{money(cuenta)}</b>}
                 </span>
             </div>
-            <div className="sg-grid sg-grid--llena">
+            {lista.length === 0 && <div className="sg-vacio" style={{ color: '#34d399' }}>✓ Nada por cobrar esta semana.</div>}
+            <div className="sg-grid sg-grid--llena" style={{ opacity: cargando ? 0.45 : 1, transition: 'opacity .2s' }}>
                 {lista.map((item, i) => (
                     <CuotaCard key={item.client_id} item={item} cls={grupoDe(item.cuota.dias).cls} orden={i} escalonar={entrando}
                         onClick={() => onOpen(item)} />

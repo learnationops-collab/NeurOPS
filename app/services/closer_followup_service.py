@@ -804,38 +804,51 @@ class CloserFollowUpService:
         return lambda appt: appt.closer_id == closer_id or appt.closer_id in inactivos
 
     @staticmethod
-    def cuotas_por_cobrar(closer_id, dias=7, hoy=None):
-        """Las cuotas que hay que cobrar ya: las vencidas, las de hoy y las de los próximos `dias`,
-        una tarjeta por cliente (Mario, 12/12/2026: «lo primero que me debería aparecer es las cuotas
-        que tengo pendientes de cobrar… esta persona hizo una seña, le toca pagar hoy»).
+    def cuotas_por_cobrar(user, alcance='mias', dias=7, hoy=None):
+        """Lo que hay que cobrar ya, una tarjeta por cliente (Mario, 12/12/2026: «lo primero que me
+        debería aparecer es las cuotas que tengo pendientes de cobrar… esta persona hizo una seña, le
+        toca pagar hoy»): las cuotas del plan (`InstallmentPlan`) vencidas, de hoy y de los próximos
+        `dias`, y los cobros agendados (seguimiento de cobro con fecha de hoy o anterior).
 
-        Sale del plan de cuotas (`InstallmentPlan`), no de la cola de cobro entera: son pocas filas y
-        no hace falta armar la cartera de todos los clientes. Quién la ve: el mismo criterio de la cola
-        de cobro (`_cobros_de`); admin ve todas. Un cliente dado de baja no aparece."""
+        `alcance='mias'` (Mario, 12/12: «me tiene que aparecer las mías; yo podría seleccionar todas»):
+        lo que le toca cobrar por la regla del cobrador (`_cobros_de`) MÁS los clientes de sus agendas
+        y de sus ventas: la última cita del cliente, la cita de la que salió el plan o el seguimiento, o
+        un pago que lo tiene de vendedor. `alcance='todas'`: todo, solo para quien tiene el rol admin.
+        Un cliente dado de baja no aparece."""
         from app.models import InstallmentPlan
 
-        le_toca = CloserFollowUpService._cobros_de(closer_id)
-        if le_toca is None:
-            return []
         hoy = hoy or date.today()
         tope = hoy + timedelta(days=max(0, int(dias)))
+        todas = alcance == 'todas' and user.tiene_rol('admin')
+        yo, mi_email = user.id, (user.email or '').strip().lower()
+        por_regla = (lambda appt: True) if todas else CloserFollowUpService._cobros_de(yo)
 
-        pendientes = (InstallmentPlan.query
+        cuotas_de, origen_de = {}, {}
+        for cuota in (InstallmentPlan.query
                       .filter(InstallmentPlan.estado == 'pendiente',
                               InstallmentPlan.client_id.isnot(None),
                               InstallmentPlan.fecha_vencimiento <= tope)
-                      .order_by(InstallmentPlan.fecha_vencimiento.asc(), InstallmentPlan.id.asc())
-                      .all())
-        por_cliente = {}
-        for cuota in pendientes:
-            por_cliente.setdefault(cuota.client_id, []).append(cuota)
-        if not por_cliente:
+                      .order_by(InstallmentPlan.fecha_vencimiento.asc(), InstallmentPlan.id.asc())):
+            cuotas_de.setdefault(cuota.client_id, []).append(cuota)
+            origen_de.setdefault(cuota.client_id, set()).add(cuota.appointment_id)
+        # Cobros agendados: el seguimiento de cobro pendiente más viejo de cada cliente.
+        agendado_de = {}
+        for cita in (Appointment.query
+                     .filter(Appointment.seguimiento_tipo == 'cerrada',
+                             or_(Appointment.seguimiento_realizado == False, Appointment.seguimiento_realizado.is_(None)),
+                             Appointment.client_id.isnot(None),
+                             Appointment.fecha_seguimiento.isnot(None), Appointment.fecha_seguimiento != '',
+                             Appointment.fecha_seguimiento <= hoy.isoformat(),
+                             baja_service.seguimiento_en_pie())
+                     .order_by(Appointment.fecha_seguimiento.asc(), Appointment.id.asc())):
+            agendado_de.setdefault(cita.client_id, cita)
+
+        ids = list(dict.fromkeys(list(cuotas_de) + list(agendado_de)))
+        if not ids:
             return []
 
-        # Tamaño de cada plan y cuántas cuotas lleva pagas, por cliente y programa: «Cuota 2 de 3» y
-        # saber si lo único que pagó fue la seña.
         planes = {}
-        for tanda in _en_tandas(list(por_cliente)):
+        for tanda in _en_tandas(ids):
             filas = (db.session.query(InstallmentPlan.client_id, InstallmentPlan.programa_code,
                                       InstallmentPlan.estado, func.count(InstallmentPlan.id))
                      .filter(InstallmentPlan.client_id.in_(tanda))
@@ -846,20 +859,38 @@ class CloserFollowUpService:
                 if estado == 'pagado':
                     plan['pagadas'] += n
 
+        citas_origen = set()
+        if not todas:
+            pedidas = {aid for aids in origen_de.values() for aid in aids if aid}
+            for tanda in _en_tandas(list(pedidas)):
+                citas_origen |= {aid for (aid,) in db.session.query(Appointment.id)
+                                 .filter(Appointment.id.in_(tanda), Appointment.closer_id == yo)}
+
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
-        lote = CarteraEnLote(list(por_cliente))
+        lote = CarteraEnLote(ids)
+
+        def es_mio(cid, appt, agendado):
+            if todas or (por_regla and por_regla(appt)):
+                return True
+            if appt.closer_id == yo or (agendado is not None and agendado.closer_id == yo):
+                return True
+            if origen_de.get(cid, set()) & citas_origen:
+                return True
+            return bool(mi_email) and any((v.email_vendedor or '').strip().lower() == mi_email
+                                          for v in sales_by_client.get(cid, ()))
+
         items = []
-        for cid, cuotas in por_cliente.items():
+        for cid in ids:
             client = lote.clientes.get(cid)
             if not client or baja_service.esta_de_baja(client):
                 continue
-            appt = lote.ultima_cita.get(cid)
-            if not appt or not le_toca(appt):
+            agendado = agendado_de.get(cid)
+            appt = lote.ultima_cita.get(cid) or agendado
+            if not appt or not es_mio(cid, appt, agendado):
                 continue
-            item = CloserFollowUpService._build_cartera_item(cid, client, appt, sales_by_client, lote=lote)
-            primera = cuotas[0]
-            plan = planes.get((cid, primera.programa_code), {'total': 0, 'pagadas': 0})
-            desglose = item.get('desglose_pagos') or {}
+            # Con un cobro agendado, la tarjeta abre ESE seguimiento: resolverlo lo saca de la lista.
+            item = CloserFollowUpService._build_cartera_item(cid, client, agendado or appt, sales_by_client, lote=lote)
+            cuotas = cuotas_de.get(cid, [])
             item['cuotas'] = [{
                 'id': c.id,
                 'numero_cuota': c.numero_cuota,
@@ -867,14 +898,32 @@ class CloserFollowUpService:
                 'fecha_vencimiento': c.fecha_vencimiento.isoformat(),
                 'dias': (c.fecha_vencimiento - hoy).days,
                 'programa_code': c.programa_code,
+                'agendado': False,
             } for c in cuotas]
+            if agendado is not None:
+                fecha = date.fromisoformat(str(agendado.fecha_seguimiento)[:10])
+                if not cuotas or fecha < cuotas[0].fecha_vencimiento:
+                    pc = item.get('proxima_cuota') or {}
+                    item['cuotas'].insert(0, {
+                        'id': pc.get('id'), 'numero_cuota': pc.get('numero_cuota'),
+                        'monto': pc.get('monto') or item.get('deuda') or 0,
+                        'fecha_vencimiento': fecha.isoformat(), 'dias': (fecha - hoy).days,
+                        'programa_code': item.get('programa_code'), 'agendado': True,
+                    })
+            primera = cuotas[0] if cuotas else None
+            plan = planes.get((cid, primera.programa_code), {'total': 0, 'pagadas': 0}) if primera else {'total': 0, 'pagadas': 0}
+            desglose = item.get('desglose_pagos') or {}
             item['cuota'] = item['cuotas'][0]
             item['cuotas_plan'] = plan['total']
             # Dejó una seña y todavía no pagó ninguna cuota: lo que vence es el saldo de la seña.
-            item['tras_sena'] = (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
+            item['tras_sena'] = bool(primera) and (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
                 and not (desglose.get('cuota') or desglose.get('completo'))
-            item['vencido'] = round(sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy), 2)
-            item['por_cobrar'] = round(sum(c.monto for c in cuotas), 2)
+            # Un cobro agendado repite el monto de la próxima cuota: suma solo si no hay cuotas del plan.
+            vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy)
+            if not vencido and item['cuota']['agendado'] and item['cuota']['dias'] < 0:
+                vencido = item['cuota']['monto'] or 0
+            item['vencido'] = round(vencido, 2)
+            item['por_cobrar'] = round(sum(c.monto for c in cuotas) or item['cuota']['monto'] or 0, 2)
             items.append(item)
 
         items.sort(key=lambda i: (i['cuota']['fecha_vencimiento'], -i['por_cobrar']))
