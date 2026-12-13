@@ -1332,3 +1332,8 @@
 ### 13/12/2026 · Ficha del estudiante · Fulfillment y Adquisición
 - Fulfillment abre con última actividad, individuales, grupales, módulos, ejecuciones y tiempo de Pomodoro. El expediente de Academia aporta el detalle. Se pliegan el recorrido completo y la administración de acceso.
 - Adquisición conserva la clave hist y reúne llamadas, pagos, cuotas con días de atraso, ventas y registros de cobranza. Para clasificar notas antiguas se usan el ámbito, protocolo y texto.
+
+### 13/12/2026 · Closer · Seguimientos y filtros personales
+- La búsqueda superior filtra por cliente. Cada tabla abre sus reglas desde un botón y admite grupos con Y/O, duplicación y guardado por usuario en el navegador.
+- Cobros muestra setter, closer, fuente y última actividad en columnas. Se conservan las acciones de cobranza y el orden de cada filtro guardado.
+- El panel lateral incorpora indicadores de contacto y barras de deuda por fuente. En escritorio se puede ajustar el ancho con el borde o las flechas y recuperar el inicial con doble clic.
