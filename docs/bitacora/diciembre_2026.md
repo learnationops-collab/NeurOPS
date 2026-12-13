@@ -1337,3 +1337,8 @@
 - La búsqueda superior filtra por cliente. Cada tabla abre sus reglas desde un botón y admite grupos con Y/O, duplicación y guardado por usuario en el navegador.
 - Cobros muestra setter, closer, fuente y última actividad en columnas. Se conservan las acciones de cobranza y el orden de cada filtro guardado.
 - El panel lateral incorpora indicadores de contacto y barras de deuda por fuente. En escritorio se puede ajustar el ancho con el borde o las flechas y recuperar el inicial con doble clic.
+
+### 13/12/2026 · Closer · Actividad del estudiante en Cobros
+- Cobros consulta por lote el mismo Pulso que Fulfillment. Se usa el día registrado por la Academia sin desplazar la fecha por el huso horario. Se distingue una cuenta sin actividad de una consulta sin datos.
+- Tipo, Actividad y Pagos son reglas independientes. Las selecciones combinadas anteriores se abren como grupos. Para Pagos cuentan las cuotas pagadas y los abonos posteriores al ingreso.
+- Al consultar la ficha se actualiza la fila abierta. También se puede actualizar la tabla desde la barra de Cobros.
