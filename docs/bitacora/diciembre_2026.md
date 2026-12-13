@@ -1323,3 +1323,8 @@
 ### 13/12/2026 · Closer · Seguimientos
 - Cobros, Tomadas y Sin tomar comparten navegación con indicador de selección y contadores.
 - Cuotas permite ver el total, las vencidas, las de hoy o las próximas dentro del período elegido. Se puede buscar por cliente, ordenar por vencimiento, monto, cliente o actividad y agregar filtros por propiedad.
+
+### 13/12/2026 · Closer · Filtros compuestos de cobros
+- Mías y Todas pasan a la barra principal. Se retiran las pestañas por vencimiento y el marco de Cuotas.
+- Grupos alternativos con reglas simultáneas, plazos relativos o fechas fijas, señas por actividad, closer y fuente. Los filtros con nombre y su orden se guardan en el navegador.
+- El panel muestra contactos según el último resultado registrado en las agendas del día y los importes de la selección por tipo y fuente.
