@@ -82,7 +82,7 @@ export default function CamposRegla({ props, r, modificar, extra }) {
     const def = props.find(p => p.clave === r.prop) || props[0];
     const opcionesProp = props.map(p => ({ value: p.clave, label: p.label, icon: p.icon, iconColor: p.color }));
     return (
-        <div className="rg" style={{ '--c': def.color || '#8B5CF6' }}>
+        <div className={def.tipo === 'lista' && def.valor ? 'rg rg-lista' : 'rg'} style={{ '--c': def.color || '#8B5CF6' }}>
             <Select size="sm" className="rg-prop" value={def.clave} options={opcionesProp} label="Campo de la regla"
                 onChange={(v) => modificar({ prop: v, vals: [], n: '', op: 'mas', unidad: props.find(p => p.clave === v)?.unidad || 'meses' })} />
             {def.tipo === 'lista' ? <>

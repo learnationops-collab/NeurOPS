@@ -852,13 +852,16 @@ class CloserFollowUpService:
             return []
 
         planes = {}
+        ventas_plan = set()
         for tanda in _en_tandas(ids):
-            filas = (db.session.query(InstallmentPlan.client_id, InstallmentPlan.programa_code,
+            filas = (db.session.query(InstallmentPlan.client_id, InstallmentPlan.programa_code, InstallmentPlan.sale_id,
                                       InstallmentPlan.estado, func.count(InstallmentPlan.id))
                      .filter(InstallmentPlan.client_id.in_(tanda))
-                     .group_by(InstallmentPlan.client_id, InstallmentPlan.programa_code, InstallmentPlan.estado))
-            for cid, prog, estado, n in filas:
-                plan = planes.setdefault((cid, prog), {'total': 0, 'pagadas': 0})
+                     .group_by(InstallmentPlan.client_id, InstallmentPlan.programa_code, InstallmentPlan.sale_id, InstallmentPlan.estado))
+            for cid, prog, venta, estado, n in filas:
+                if venta:
+                    ventas_plan.add(venta)
+                plan = planes.setdefault((cid, prog, venta), {'total': 0, 'pagadas': 0})
                 plan['total'] += n
                 if estado == 'pagado':
                     plan['pagadas'] += n
@@ -881,9 +884,12 @@ class CloserFollowUpService:
             for cita, nombre in filas:
                 if cita.closer_id == yo:
                     citas_origen.add(cita.id)
-                datos_origen[cita.id] = {'fuente': fuente(cita), 'closer': nombre, 'setter': setters.get(cita.setter_id)}
+                datos_origen[cita.id] = {'fuente': fuente(cita), 'closer': nombre, 'closer_id': cita.closer_id,
+                                         'setter': setters.get(cita.setter_id)}
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
+        from app.services.plan_cobro import PlanCobro
+        clasificar = PlanCobro(ventas_plan, planes, sales_by_client)
         lote = CarteraEnLote(ids)
         responsable = CloserFollowUpService._responsable_de_cobro()
         pedidos = CloserFollowUpService._ultimo_pedido_por_cliente(ids)
@@ -913,11 +919,12 @@ class CloserFollowUpService:
             # (Mario, 12/12/2026: «si tienen deuda de 0, desaparecen»).
             if (item.get('deuda') or 0) <= UMBRAL_DEUDA:
                 continue
-            cuotas = cuotas_de.get(cid, [])
+            cuotas = [c for c in cuotas_de.get(cid, []) if c.sale_id not in clasificar.saldadas]
             item['fuente'] = fuente(agendado or appt)
             item['setter_name'] = setters.get((agendado or appt).setter_id)
             item['cuotas'] = [{
                 **datos_origen.get(c.appointment_id, {}),
+                **clasificar.etapa(cid, c, c.programa_code),
                 'id': c.id,
                 'numero_cuota': c.numero_cuota,
                 'monto': c.monto,
@@ -928,29 +935,23 @@ class CloserFollowUpService:
             } for c in cuotas]
             if agendado is not None:
                 fecha = date.fromisoformat(str(agendado.fecha_seguimiento)[:10])
-                if not cuotas or fecha < cuotas[0].fecha_vencimiento:
+                proxima = lote.cuota_pendiente.get(cid)
+                if (not cuotas or fecha < cuotas[0].fecha_vencimiento) and (
+                        not proxima or proxima.sale_id not in clasificar.saldadas):
                     pc = item.get('proxima_cuota') or {}
                     item['cuotas'].insert(0, {
+                        **clasificar.etapa(cid, proxima, item.get('programa_code')),
+                        **(datos_origen.get(proxima.appointment_id, {}) if proxima else {}),
                         'id': pc.get('id'), 'numero_cuota': pc.get('numero_cuota'),
                         'monto': pc.get('monto') or item.get('deuda') or 0,
                         'fecha_vencimiento': fecha.isoformat(), 'dias': (fecha - hoy).days,
                         'programa_code': item.get('programa_code'), 'agendado': True,
                     })
-            primera = cuotas[0] if cuotas else None
-            plan = planes.get((cid, primera.programa_code), {'total': 0, 'pagadas': 0}) if primera else {'total': 0, 'pagadas': 0}
-            desglose = item.get('desglose_pagos') or {}
+            if not item['cuotas']:
+                continue
             item['cuota'] = item['cuotas'][0]
-            item['cuotas_plan'] = plan['total']
-            # Dejó una seña y todavía no pagó ninguna cuota: lo que vence es el saldo de la seña.
-            # Vale también para un cobro agendado sin plan: lo que define la seña son sus pagos.
-            item['tras_sena'] = (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
-                and not (desglose.get('cuota') or desglose.get('completo'))
-            # Ya pagó alguna cuota (o el programa completo): «cuotas de quienes ya vienen pagando» en el filtro.
-            item['ya_pago'] = plan['pagadas'] > 0 or bool(desglose.get('cuota') or desglose.get('completo'))
-            # La seña o el primer abono de ingreso por sí solos no son un pago posterior.
-            item['pagos_anteriores'] = item['ya_pago'] or sum(
-                1 for p in item['pagos'] if p['monto'] > 0 and p['tipo'] in ('seña', 'parcial')
-            ) > 1
+            for campo in ('cuotas_plan', 'tras_sena', 'ya_pago', 'pagos_anteriores'):
+                item[campo] = item['cuota'][campo]
             # Un cobro agendado repite el monto de la próxima cuota: suma solo si no hay cuotas del plan.
             vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy)
             if not vencido and item['cuota']['agendado'] and item['cuota']['dias'] < 0:

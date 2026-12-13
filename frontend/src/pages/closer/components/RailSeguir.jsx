@@ -25,8 +25,8 @@ export const useCuenta = (valor, ms = 700) => {
 /** Las tres clases de cobro, con su color (validado para daltonismo sobre fondo oscuro) y en orden fijo. */
 export const CLASES_COBRO = [
     { clave: 'sena', label: 'Señas', color: '#FF3FA4' },
-    { clave: 'nuevas', label: 'Cuotas sin pagos', color: '#C4912A' },
-    { clave: 'pagando', label: 'Cuotas con pagos', color: '#3B82F6' },
+    { clave: 'nuevas', label: 'Split sin pagos previos', color: '#C4912A' },
+    { clave: 'pagando', label: 'Split con pagos previos', color: '#3B82F6' },
 ];
 
 const R = 30, C = 2 * Math.PI * R;

@@ -28,7 +28,7 @@ function Acciones({ hijo, quitar, duplicar, agrupar }) {
     </div>;
 }
 
-function useCerrar(ancla, abierto, abrir) {
+export function useCerrar(ancla, abierto, abrir) {
     useEffect(() => {
         if (!abierto) return;
         const fuera = e => { if (!ancla.current?.contains(e.target)) abrir(false); };
@@ -42,29 +42,47 @@ function useCerrar(ancla, abierto, abrir) {
     }, [ancla, abierto, abrir]);
 }
 
-function Grupo({ nodo, cambiar, propiedades, extra }) {
+function Grupo({ nodo, cambiar, propiedades, extra, cabecera }) {
+    const [plegado, plegar] = useState(false);
     const { hijos, op } = nodo;
     const actualizar = lista => cambiar({ ...nodo, hijos: lista });
     const nueva = () => {
         const def = propiedades.find(p => !hijos.some(h => h.prop === p.clave)) || propiedades[0];
         return nuevaRegla(def.clave, { unidad: def.unidad || 'meses' });
     };
-    return <div className="rf-grupo">
-        {hijos.map((h, i) => {
+    const sumar = <div className="rf-sumar">
+        <button type="button" onClick={() => { plegar(false); actualizar([...hijos, nueva()]); }}>
+            <Plus size={15} />{cabecera ? 'Regla' : 'Agregar regla'}
+        </button>
+        <button type="button" onClick={() => { plegar(false); actualizar([...hijos, grupo([nueva()])]); }}>
+            <Layers size={14} />Grupo
+        </button>
+    </div>;
+    return <div className={cabecera ? 'rf-grupo rf-subgrupo' : 'rf-grupo'}>
+        {cabecera && <div className="rf-cab">
+            {cabecera.union}
+            <button type="button" className="rf-plegar" aria-expanded={!plegado} onClick={() => plegar(!plegado)}>
+                <ChevronDown size={14} />Grupo {cabecera.indice}
+            </button>
+            {sumar}
+            {cabecera.acciones}
+        </div>}
+        {!plegado && hijos.map((h, i) => {
             const reemplazar = (...otros) => actualizar([...hijos.slice(0, i), ...otros, ...hijos.slice(i + 1)]);
+            const union = !i ? <span className="rf-donde">Donde</span> :
+                <Select className="rf-union" size="sm" label="Cómo combinar el grupo" value={op}
+                    options={conectores} onChange={valor => cambiar({ ...nodo, op: valor })} />;
+            const acciones = <Acciones hijo={h} quitar={() => reemplazar()} duplicar={() => reemplazar(h, copiar(h))}
+                agrupar={() => reemplazar(grupo([h]))} />;
+            if (h.hijos) return <Grupo key={h.id} nodo={h} cambiar={reemplazar} propiedades={propiedades} extra={extra}
+                cabecera={{ union, acciones, indice: hijos.slice(0, i + 1).filter(x => x.hijos).length }} />;
             return <div key={h.id} className="rf-fila">
-                {!i ? <span>Donde</span> : <Select size="sm" label="Cómo combinar el grupo" value={op}
-                    options={conectores} onChange={valor => cambiar({ ...nodo, op: valor })} />}
-                {h.hijos ? <Grupo nodo={h} cambiar={reemplazar} propiedades={propiedades} extra={extra} />
-                    : <CamposRegla props={propiedades} r={h} modificar={parche => reemplazar({ ...h, ...parche })} extra={extra} />}
-                <Acciones hijo={h} quitar={() => reemplazar()} duplicar={() => reemplazar(h, copiar(h))}
-                    agrupar={() => reemplazar(grupo([h]))} />
+                {union}
+                <CamposRegla props={propiedades} r={h} modificar={parche => reemplazar({ ...h, ...parche })} extra={extra} />
+                {acciones}
             </div>;
         })}
-        <div className="rf-sumar">
-            <button type="button" onClick={() => actualizar([...hijos, nueva()])}><Plus size={15} />Agregar regla</button>
-            <button type="button" onClick={() => actualizar([...hijos, grupo([nueva()])])}><Layers size={14} />Grupo</button>
-        </div>
+        {!cabecera && sumar}
     </div>;
 }
 
@@ -114,7 +132,7 @@ export default function GruposCobro({ clave, arbol, cambiar, propiedades, orden,
             {pendiente && <i title="Cambios sin guardar" />}
         </button>
         {abierto && <div ref={ref} className="rf-panel" role="dialog" aria-label="Filtros">
-            <Grupo nodo={arbol} cambiar={cambiar} propiedades={propiedades} extra={extra} />
+            <div className="rf-contenido"><Grupo nodo={arbol} cambiar={cambiar} propiedades={propiedades} extra={extra} /></div>
             <div className="cz-guardar">
                 {vistas.length > 0 && <Select size="sm" label="Filtros guardados" value={actual?.nombre || ''}
                     options={[{ value: '', label: 'Guardados' }, ...vistas.map(v => ({ value: v.nombre, label: v.nombre }))]}
