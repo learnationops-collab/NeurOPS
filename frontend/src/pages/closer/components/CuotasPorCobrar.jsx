@@ -4,8 +4,8 @@
 // Filtros (ADR-W572): cuándo vence (o venció), señas por convertir o cuotas de quienes ya pagan, y si es
 // cobrable. Cada tarjeta se marca cobrable o no, y «Pedir update» le pregunta a quien le cobra qué pasó.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, HelpCircle, Reply, PhoneCall, Repeat, Send, ThumbsDown, ThumbsUp, Wallet } from 'lucide-react';
-import { Aura, Input, Segmented, Select } from '../../../components/standard';
+import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, DollarSign, GraduationCap, HelpCircle, Hourglass, MessageSquare, Reply, PhoneCall, Repeat, Send, Tag, ThumbsDown, ThumbsUp, UserCheck, Wallet } from 'lucide-react';
+import { Aura, Input, Segmented } from '../../../components/standard';
 import toast from 'react-hot-toast';
 import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
@@ -13,6 +13,7 @@ import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import { money } from './seguimientosPiezas';
 import { CLASES_COBRO, useCuenta } from './RailSeguir';
 import PedirUpdateCobro from './PedirUpdateCobro';
+import Reglas, { nuevaRegla, pasaReglas, useReglas } from './Reglas';
 
 const CLAVE = 'closer:cuotas-por-cobrar';
 const ALCANCES = [{ value: 'mias', label: 'Mías' }, { value: 'todas', label: 'Todas' }];
@@ -53,7 +54,18 @@ const COBRABLE = [
     { value: 'no', label: 'No cobrables', icon: <ThumbsDown size={14} />, iconColor: '#F5A99C' },
 ];
 const marcaDe = (c) => (c === true ? 'si' : c === false ? 'no' : 'sin');
-const pasaCobrable = (c, filtro) => (filtro.length ? filtro.includes(marcaDe(c)) : c !== false);
+const UPDATES = [
+    { value: 'sin', label: 'Sin pedir', icon: <MessageSquare size={14} /> },
+    { value: 'espera', label: 'Esperando', icon: <Clock size={14} />, iconColor: '#F3D08A' },
+    { value: 'ok', label: 'Respondido', icon: <Reply size={14} />, iconColor: '#7DEAC0' },
+];
+// Las reglas de la primera vez: «Vence» sola (vencidas y próximos 7 días). Lo que se había elegido con los
+// desplegables de antes (ADR-W573) pasa a ser sus reglas.
+const viejo = (k) => { try { const x = JSON.parse(localStorage.getItem(`seguir:cuotas-${k}`) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
+const reglasPorDefecto = () => [nuevaRegla('vence')];
+const reglasIniciales = () => [nuevaRegla('vence', { vals: viejo('cuandos') }),
+    ...[['tipo', 'clases'], ['cobrable', 'marcas']].flatMap(([prop, k]) => (viejo(k).length ? [nuevaRegla(prop, { vals: viejo(k) })] : []))];
+const opcionesDe = (items, de) => [...new Set(items.map(de).filter(Boolean))].sort().map(v => ({ value: v, label: v }));
 // Lo que suma un cliente dentro de un rango de días: sus cuotas del plan que caen ahí o, sin plan, el cobro agendado.
 const montoEn = (item, a, b) => {
     const en = item.cuotas.filter(c => c.dias >= a && c.dias <= b);
@@ -72,10 +84,6 @@ const cuando = (dias, fecha) => {
 };
 
 const recordar = (k, def) => localStorage.getItem(`seguir:cuotas-${k}`) ?? def;
-const useRecordadoLista = (k) => {
-    const [v, setV] = useState(() => { try { const x = JSON.parse(recordar(k, '[]')); return Array.isArray(x) ? x : []; } catch { return []; } });
-    return [v, (nuevo) => { setV(nuevo); localStorage.setItem(`seguir:cuotas-${k}`, JSON.stringify(nuevo)); }];
-};
 const useRecordado = (k, def) => {
     const [v, setV] = useState(() => recordar(k, def));
     return [v, (nuevo) => { setV(nuevo); localStorage.setItem(`seguir:cuotas-${k}`, nuevo); }];
@@ -155,10 +163,9 @@ const COLUMNAS = [
 
 const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen }) => {
     const [alcance, elegirAlcance] = useRecordado('alcance', 'mias');
-    const [cuandoF, setCuando] = useRecordadoLista('cuandos');
+    const [reglas, setReglas] = useReglas('seguir:cuotas-reglas', reglasIniciales);
+    const cuandoF = [...new Set(reglas.filter(r => r.prop === 'vence').flatMap(r => r.vals))];
     const conRango = cuandoF.includes('rango');
-    const [tipoF, setTipo] = useRecordadoLista('clases');
-    const [cobrableF, setCobrable] = useRecordadoLista('marcas');
     const [desde, setDesde] = useRecordado('desde', isoHoy());
     const [hasta, setHasta] = useRecordado('hasta', isoHoy());
     const [datos, setDatos] = useState(() => leerCache(`${CLAVE}:${alcance}`)?.datos || null);
@@ -207,15 +214,29 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen }) => {
         : CUANDO.find(o => o.value === v)?.rango)).filter(Boolean);
     const claveRangos = JSON.stringify(rangos);
 
-    const claveTipos = tipoF.join(), claveMarcas = cobrableF.join();
+    // Qué se puede mirar en una regla. «Vence» elige además cuál de las cuotas del cliente se muestra, y sin una
+    // regla de «Cobrable» las no cobrables quedan afuera: por eso esas dos se resuelven acá y no en `pasaReglas`.
+    const propiedades = useMemo(() => [
+        { clave: 'vence', label: 'Vence', icon: <CalendarClock size={14} />, color: '#d9a441', tipo: 'lista', opciones: CUANDO, placeholder: 'Vencidas y próximos 7 días' },
+        { clave: 'tipo', label: 'Tipo', icon: <Tag size={14} />, color: '#FF3FA4', tipo: 'lista', opciones: TIPOS, placeholder: 'Señas y cuotas', valor: claseDe },
+        { clave: 'antiguedad', label: 'Ingresó', icon: <Hourglass size={14} />, color: '#8B5CF6', tipo: 'tiempo', unidad: 'meses',
+            valor: (i) => (i.enrollment_date ? -diasDesdeHoy(String(i.enrollment_date).slice(0, 10)) : null) },
+        { clave: 'cobrable', label: 'Cobrable', icon: <ThumbsUp size={14} />, color: '#2fbf8f', tipo: 'lista', opciones: COBRABLE, placeholder: 'Cobrables y sin marcar', valor: (i) => marcaDe(i.cobrable) },
+        { clave: 'monto', label: 'Monto', icon: <DollarSign size={14} />, color: '#2fbf8f', tipo: 'numero', prefijo: '$', valor: (i) => i.cuota?.monto ?? 0 },
+        { clave: 'programa', label: 'Programa', icon: <GraduationCap size={14} />, color: '#3B82F6', tipo: 'lista', opciones: opcionesDe(items || [], i => i.programa_nombre), valor: (i) => i.programa_nombre },
+        { clave: 'update', label: 'Update', icon: <MessageSquare size={14} />, color: '#3B82F6', tipo: 'lista', opciones: UPDATES,
+            valor: (i) => (!i.pedido ? 'sin' : i.pedido.respondido ? 'ok' : 'espera') },
+        { clave: 'cobra', label: 'Cobra', icon: <UserCheck size={14} />, color: '#8B5CF6', tipo: 'lista', opciones: opcionesDe(items || [], i => i.cobra?.nombre), valor: (i) => i.cobra?.nombre },
+    ], [items]);
+    const claveReglas = JSON.stringify(reglas);
     // Un cliente entra si alguna de sus cuotas cae en el rango; la tarjeta muestra la primera que cae.
     const lista = useMemo(() => (items || []).flatMap(item => {
         const c = item.cuotas.find(x => rangos.some(([a, b]) => x.dias >= a && x.dias <= b));
         if (!c) return [];
-        if (tipoF.length && !tipoF.includes(claseDe(item))) return [];
-        if (!pasaCobrable(item.cobrable, cobrableF)) return [];
-        return [{ ...item, cuota: c }];
-    }), [items, claveRangos, claveTipos, claveMarcas]); // eslint-disable-line react-hooks/exhaustive-deps
+        if (item.cobrable === false && !reglas.some(r => r.prop === 'cobrable' && r.vals.length)) return [];
+        const fila = { ...item, cuota: c };
+        return pasaReglas(fila, reglas.filter(r => r.prop !== 'vence'), propiedades) ? [fila] : [];
+    }), [items, claveRangos, claveReglas, propiedades]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const ordenada = useMemo(() => {
         const col = COLUMNAS.find(c => c.clave === orden.col);
@@ -305,17 +326,14 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen }) => {
             </div>
 
             <div className="sg-cuotas__filtros">
-                <Select size="sm" multiple value={cuandoF} options={CUANDO} onChange={setCuando} label="Cuándo vence"
-                    placeholder="Vencidas y próximos 7 días" />
-                {conRango && (
-                    <span className="sg-cuotas__fechas">
-                        <Input variant="date" type="date" value={desde} max={hasta} onChange={(e) => e.target.value && setDesde(e.target.value)} aria-label="Desde" />
-                        <span aria-hidden="true">→</span>
-                        <Input variant="date" type="date" value={hasta} min={desde} onChange={(e) => e.target.value && setHasta(e.target.value)} aria-label="Hasta" />
-                    </span>
-                )}
-                <Select size="sm" multiple value={tipoF} options={TIPOS} onChange={setTipo} label="Señas o cuotas" placeholder="Señas y cuotas" />
-                <Select size="sm" multiple value={cobrableF} options={COBRABLE} onChange={setCobrable} label="Cobrable" placeholder="Cobrables y sin marcar" />
+                <Reglas props={propiedades} reglas={reglas} onChange={setReglas} porDefecto={reglasPorDefecto} etiqueta="Filtros de cuotas"
+                    extra={(r) => r.prop === 'vence' && r.vals.includes('rango') && (
+                        <span className="sg-cuotas__fechas">
+                            <Input variant="date" type="date" value={desde} max={hasta} onChange={(e) => e.target.value && setDesde(e.target.value)} aria-label="Desde" />
+                            <span aria-hidden="true">→</span>
+                            <Input variant="date" type="date" value={hasta} min={desde} onChange={(e) => e.target.value && setHasta(e.target.value)} aria-label="Hasta" />
+                        </span>
+                    )} />
                 {lista.length > 0 && (
                     <span className="sg-cuotas__tanda">
                         <span className={`cz-tanda__txt${visiblesElegidos.length ? ' is-elegidas' : ''}`}>

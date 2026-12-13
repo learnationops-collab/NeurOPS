@@ -93,8 +93,8 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     const [loading, setLoading] = useState(!recuerdo);
     const [tab, setTab] = useState(() => { const t = localStorage.getItem('seguir:pestana'); return PESTANAS.includes(t) ? t : 'cerrada'; });
     const elegirTab = useCallback((t) => { setTab(t); localStorage.setItem('seguir:pestana', t); }, []);
-    // Lo tildado en «Cuándo» de cada pestaña (atrasados, para hoy, sin fecha): vive acá porque el riel también abre el pool.
-    const [cuando, setCuando] = useState({ cerrada: [], tomada: [], no_tomada: [] });
+    // El riel pide ver el pool sin fecha de una pestaña: sube su contador y la tabla suma «Sin fecha» a su regla «Cuándo».
+    const [verPoolDe, setVerPoolDe] = useState({ cerrada: 0, tomada: 0, no_tomada: 0 });
     const [cash, setCash] = useState(null);
     // La barra de arriba del espacio del closer (`#ws-barra`): ahí van las pestañas; sin ella, sobre la tabla.
     const [arriba, setArriba] = useState(null);
@@ -178,7 +178,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     // Desde el riel: ir a la pestaña con su pool sin fecha a la vista.
     const verPool = (t) => {
         elegirTab(t);
-        setCuando(prev => (prev[t].includes('pool') ? prev : { ...prev, [t]: [...prev[t], 'pool'] }));
+        setVerPoolDe(prev => ({ ...prev, [t]: prev[t] + 1 }));
     };
 
     // Lo pendiente de cada pestaña, atrasado y de hoy; y lo que puede dejar todo lo asignado.
@@ -214,7 +214,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
                     </Esqueleto>
                 ) : (
                     <SeguirTabla tipo={tab} items={grouped[tab] || []} poolCount={poolCounts[tab] || 0}
-                        cuando={cuando[tab]} onCuando={(v) => setCuando(prev => ({ ...prev, [tab]: v }))}
+                        verPool={verPoolDe[tab]}
                         earnings={earnings} onOpen={openLead} refreshKey={refreshKey} escalonar={hoyEntrando}
                         excluir={tab === 'cerrada' ? cash?.ids || null : null} titulo={tab === 'cerrada' ? 'Otros cobros' : null} />
                 )}

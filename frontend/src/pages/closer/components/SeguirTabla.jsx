@@ -2,24 +2,17 @@
 // los seguimientos de un tipo, atrasados y de hoy, y los del pool sin fecha si se tildan en «Cuándo».
 // Los filtros son desplegables con tildes; sin nada tildado, atrasados y de hoy. Tocar una fila abre el seguimiento.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, Inbox, PhoneCall, GraduationCap } from 'lucide-react';
-import { Select } from '../../../components/standard';
+import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, DollarSign, Hash, Hourglass, Inbox, Megaphone, PhoneCall, GraduationCap } from 'lucide-react';
+import Reglas, { nuevaRegla, pasaReglas, useReglas } from './Reglas';
 import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
-import { TIPOS, enMes, estadoDe, estimateEarning, money, resultChip, retrasoWhen } from './seguimientosPiezas';
+import { TIPOS, estadoDe, estimateEarning, money, resultChip, retrasoWhen } from './seguimientosPiezas';
 
-const MESES = [
-    { value: 'este', label: 'Este mes', icon: <CalendarDays size={14} /> },
-    { value: 'pasado', label: 'Mes pasado', icon: <CalendarDays size={14} /> },
-    { value: 'antes', label: 'Más viejas', icon: <CalendarDays size={14} /> },
-];
 const PROGRAMAS = { AL: 'Ace Learners', RR: 'Residency Roadmap', SI: 'Specialist Initiative' };
 const TONO = { 'late-v6': 'rose', 'now-v6': 'amber', 'soon-v6': 'azul' };
 
-const useLista = (clave) => {
-    const [v, setV] = useState(() => { try { const x = JSON.parse(localStorage.getItem(clave) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } });
-    return [v, (n) => { setV(n); localStorage.setItem(clave, JSON.stringify(n)); }];
-};
+const reglasPorDefecto = () => [nuevaRegla('cuando')];
+const opcionesDe = (filas, de) => [...new Set(filas.map(f => de(f.item)).filter(Boolean))].sort().map(v => ({ value: v, label: String(v) }));
 
 const COLUMNAS = (cobro) => [
     { clave: 'lead', label: cobro ? 'Cliente' : 'Lead', ordena: (a, b) => a.item.lead_name.localeCompare(b.item.lead_name, 'es') },
@@ -32,13 +25,24 @@ const COLUMNAS = (cobro) => [
 
 /**
  * tipo: 'cerrada' | 'tomada' | 'no_tomada'. items: los asignados hasta hoy. poolCount: cuántos hay sin fecha.
- * cuando / onCuando: lo tildado en «Cuándo» (lo guarda el panel: el riel también abre el pool).
+ * verPool: sube cada vez que el riel pide ver el pool sin fecha de esta pestaña.
  * excluir: clientes que ya están en otra tabla (las cuotas, en Cobros).
  */
-export default function SeguirTabla({ tipo, items, poolCount = 0, cuando, onCuando, earnings, onOpen, refreshKey = 0, excluir = null, titulo = null, escalonar = false }) {
+export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, earnings, onOpen, refreshKey = 0, excluir = null, titulo = null, escalonar = false }) {
     const cobro = tipo === 'cerrada';
-    const [meses, setMeses] = useLista(`seguir:meses-${tipo}`);
-    const [extras, setExtras] = useLista(`seguir:extra-${tipo}`);
+    const [reglas, setReglas] = useReglas(`seguir:reglas-${tipo}`, reglasPorDefecto);
+    // «Cuándo» decide además si se pide el pool: se resuelve acá y no en `pasaReglas`.
+    const cuando = useMemo(() => [...new Set(reglas.filter(r => r.prop === 'cuando').flatMap(r => r.vals))], [reglas]);
+    const sumarPool = () => {
+        const r = reglas.find(x => x.prop === 'cuando');
+        setReglas(r ? reglas.map(x => (x === r ? { ...x, vals: [...new Set([...x.vals, 'pool'])] } : x)) : [nuevaRegla('cuando', { vals: ['pool'] }), ...reglas]);
+    };
+    const pedidoDelRiel = useRef(verPool);
+    useEffect(() => {
+        if (verPool === pedidoDelRiel.current) return;
+        pedidoDelRiel.current = verPool;
+        sumarPool();
+    }, [verPool]); // eslint-disable-line react-hooks/exhaustive-deps
     const [orden, setOrden] = useState({ col: 'cuando', dir: 1 });
     const [pool, setPool] = useState(null);
     const [entrando, abrirEntrada] = useVentanaDeEntrada();
@@ -67,23 +71,28 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, cuando, onCuan
         return [...de(items, false), ...(conPool ? de(pool, true) : [])];
     }, [items, pool, conPool, cuando, excluir, tipo, earnings]);
 
-    // Las opciones del tercer filtro salen de lo que hay: resultados de la llamada, o programas en Cobros.
-    const opcionesExtra = useMemo(() => {
-        const mapa = new Map();
-        filas.forEach(({ item }) => {
-            if (cobro) { if (item.programa_code) mapa.set(item.programa_code, PROGRAMAS[item.programa_code] || item.programa_nombre || item.programa_code); }
-            else { const r = resultChip(item.closer_result); if (r) mapa.set(r.label, r.label); }
-        });
-        return [...mapa].map(([value, label]) => ({ value, label, icon: cobro ? <GraduationCap size={14} /> : <PhoneCall size={14} /> }));
-    }, [filas, cobro]);
+    // Las opciones de las reglas salen de lo que hay en la tabla.
+    const propiedades = useMemo(() => [
+        { clave: 'cuando', label: 'Cuándo', icon: <CalendarClock size={14} />, color: '#d9a441', tipo: 'lista', placeholder: 'Atrasados y para hoy', opciones: [] },
+        { clave: 'llamada', label: 'Llamada', icon: <Hourglass size={14} />, color: '#8B5CF6', tipo: 'tiempo', unidad: 'semanas', valor: (i) => i.days_since_call ?? null },
+        ...(cobro
+            ? [{ clave: 'programa', label: 'Programa', icon: <GraduationCap size={14} />, color: '#3B82F6', tipo: 'lista',
+                opciones: opcionesDe(filas, i => i.programa_nombre || PROGRAMAS[i.programa_code]), valor: (i) => i.programa_nombre || PROGRAMAS[i.programa_code] }]
+            : [{ clave: 'resultado', label: 'Resultado', icon: <PhoneCall size={14} />, color: '#3B82F6', tipo: 'lista',
+                opciones: opcionesDe(filas, i => resultChip(i.closer_result)?.label), valor: (i) => resultChip(i.closer_result)?.label },
+            { clave: 'intento', label: 'Intento', icon: <Hash size={14} />, color: '#FF3FA4', tipo: 'lista',
+                opciones: [1, 2, 3].map(n => ({ value: n, label: `Seguimiento ${n}` })), valor: (i) => i.seguimiento_intento }]),
+        { clave: 'origen', label: 'Origen', icon: <Megaphone size={14} />, color: '#8B5CF6', tipo: 'lista', opciones: opcionesDe(filas, i => i.origin), valor: (i) => i.origin },
+        { clave: 'gana', label: cobro ? 'Comisión' : 'Podrías ganar', icon: <DollarSign size={14} />, color: '#2fbf8f', tipo: 'numero', prefijo: '$',
+            valor: (i) => estimateEarning(i, tipo, earnings) },
+    ], [filas, cobro, tipo, earnings]);
 
     const visibles = useMemo(() => {
         const col = COLUMNAS(cobro).find(c => c.clave === orden.col);
-        const pasa = ({ item }) => (meses.length === 0 || meses.some(m => enMes(item.call_date, m)))
-            && (extras.length === 0 || extras.includes(cobro ? item.programa_code : resultChip(item.closer_result)?.label));
-        const lista = filas.filter(pasa);
+        const otras = reglas.filter(r => r.prop !== 'cuando');
+        const lista = filas.filter(f => pasaReglas(f.item, otras, propiedades));
         return col?.ordena ? lista.sort((a, b) => col.ordena(a, b) * orden.dir) : lista;
-    }, [filas, meses, extras, orden, cobro]);
+    }, [filas, reglas, propiedades, orden, cobro]);
 
     const nAtrasados = (items || []).filter(i => (i.dias_retraso || 0) > 0 && !(excluir && excluir.has(i.client_id))).length;
     const nHoy = (items || []).filter(i => (i.dias_retraso || 0) <= 0 && !(excluir && excluir.has(i.client_id))).length;
@@ -105,12 +114,7 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, cuando, onCuan
         <section className={`sg-sec st st--${T.cls}`}>
             <div className="st-filtros">
                 {titulo && <h3 className="st-titulo"><T.Icono size={16} aria-hidden="true" />{titulo}</h3>}
-                <Select size="sm" multiple value={cuando} options={CUANDO} onChange={onCuando} label="Cuándo" placeholder="Atrasados y para hoy" />
-                <Select size="sm" multiple value={meses} options={MESES} onChange={setMeses} label="Mes de la llamada" placeholder="Llamadas de cualquier mes" />
-                {opcionesExtra.length > 1 && (
-                    <Select size="sm" multiple value={extras.filter(v => opcionesExtra.some(o => o.value === v))} options={opcionesExtra} onChange={setExtras}
-                        label={cobro ? 'Programa' : 'Resultado'} placeholder={cobro ? 'Todos los programas' : 'Cualquier resultado'} />
-                )}
+                <Reglas props={[{ ...propiedades[0], opciones: CUANDO }, ...propiedades.slice(1)]} reglas={reglas} onChange={setReglas} porDefecto={reglasPorDefecto} etiqueta={`Filtros de ${T.pestana}`} />
                 <span className="st-cuenta">
                     <b key={visibles.length}>{visibles.length}</b>
                     {earnings && total > 0 && <em title={cobro ? 'Tu comisión sobre lo que deben' : 'Tu comisión estimada si cierran'}>{money(total)}</em>}
@@ -129,7 +133,7 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, cuando, onCuan
             ) : visibles.length === 0 ? (
                 <div className="sg-vacio st-vacio">
                     {filas.length ? 'Ninguno con estos filtros.' : poolCount && !conPool
-                        ? <>Al día. <button type="button" onClick={() => onCuando([...cuando, 'pool'])}>Ver los {poolCount} sin fecha</button></>
+                        ? <>Al día. <button type="button" onClick={sumarPool}>Ver los {poolCount} sin fecha</button></>
                         : 'Al día.'}
                 </div>
             ) : (

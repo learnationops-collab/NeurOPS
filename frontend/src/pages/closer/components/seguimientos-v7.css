@@ -276,3 +276,40 @@
   .sg-tab svg,.rs-fila:hover .rs-ico,.rs-pool__b:hover:not(:disabled){transform:none}
 }
 @media (max-width:760px){.st-tabla .estado-v6{white-space:nowrap}.st-tabla .estado-v6 > span{overflow-wrap:normal}}
+
+/* ---------- Filtro por reglas (Reglas.jsx, ADR-W574) ---------- */
+.rg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.rg-regla{--c:#8B5CF6;position:relative;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  transition:border-color .25s,background .25s,box-shadow .3s;animation:rg-entra .38s cubic-bezier(.34,1.4,.64,1) backwards}
+.rg-regla.is-activa{border-color:color-mix(in srgb,var(--c) 45%,transparent);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 13%,transparent),rgba(255,255,255,.02) 70%);
+  box-shadow:0 6px 20px -12px var(--c)}
+@keyframes rg-entra{from{opacity:0;transform:scale(.9) translateY(4px)}}
+.rg-y{position:absolute;left:-9px;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:#64748b;pointer-events:none}
+.rg-regla + .rg-regla{margin-left:10px}
+.rg .ui-select.ui-select--sm{height:28px;border-radius:10px;border-color:transparent;background:none;padding:0 6px 0 8px;gap:6px;box-shadow:none}
+.rg .ui-select.ui-select--sm:hover{background:rgba(255,255,255,.06)}
+.rg .rg-prop.ui-select{font-weight:700;color:#fff}
+.rg .rg-prop .ui-select__icon,.rg .rg-prop svg:first-child{color:var(--c)}
+.rg .rg-valor.ui-select{background:rgba(0,0,0,.22)}
+.rg .rg-op.ui-select{color:#94a3b8}
+.rg-num{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 8px;border-radius:10px;background:rgba(0,0,0,.22);font-size:12.5px;font-weight:700;color:#94a3b8}
+.rg-num input{all:unset;width:44px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.rg-num input::-webkit-outer-spin-button,.rg-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rg-num:focus-within{box-shadow:0 0 0 2px #3B82F6}
+.rg .sg-cuotas__fechas .ui-input{height:28px;border-radius:10px}
+.rg-quitar,.rg-reset{all:unset;box-sizing:border-box;cursor:pointer;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;color:#64748b;transition:color .15s,background .15s,transform .2s}
+.rg-quitar:hover{color:#F5A99C;background:color-mix(in srgb,#e85c4a 16%,transparent);transform:rotate(90deg)}
+.rg-reset:hover{color:#fff;background:rgba(255,255,255,.08);transform:rotate(-90deg)}
+.rg-quitar:focus-visible,.rg-reset:focus-visible,.rg-mas:focus-visible{outline:2px solid #3B82F6;outline-offset:1px}
+.rg-mas{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px 0 10px;border-radius:14px;
+  font-size:12.5px;font-weight:700;color:#FFB3DA;border:1px dashed color-mix(in srgb,#FF3FA4 45%,transparent);transition:background .2s,color .2s,border-color .2s,transform .15s}
+.rg-mas svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.rg-mas:hover{color:#fff;border-style:solid;border-color:#FF3FA4;background:color-mix(in srgb,#FF3FA4 16%,transparent)}
+.rg-mas:hover svg{transform:rotate(90deg)}
+.rg-mas:active{transform:scale(.96)}
+.sg-cuotas__filtros .rg,.st-filtros .rg{flex:1 1 auto}
+@media (max-width:760px){.rg-regla{flex-wrap:wrap}.rg-regla + .rg-regla{margin-left:0}.rg-y{display:none}}
+@media (prefers-reduced-motion:reduce){.rg-regla{animation:none}.rg-quitar:hover,.rg-reset:hover,.rg-mas:hover svg{transform:none}}
+.sg-cuotas__filtros .rg{flex:1 1 100%}

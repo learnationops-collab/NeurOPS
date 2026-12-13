@@ -1312,3 +1312,6 @@
 - Cuotas: se filtra por señas, cuotas sin pagos y cuotas con pagos (varias a la vez), y por cobrables / sin marcar / no cobrables.
 - Riel: objetivo del día, pendientes por pestaña, cash posible por clase y el pool sin fecha.
 - Barra de arriba: más baja, con lupa en vez de buscador; el Reporte lleva ahí su título, fecha, semana, Hoy / Historial y «Hoy no trabajé».
+
+### 13/12/2026 · Filtro por reglas en Seguir (ADR-W574)
+- Cuotas, Tomadas y Sin tomar se filtran con reglas que se agregan en la misma fila: por ejemplo Tipo: Señas y Ingresó hace más de 2 meses.
