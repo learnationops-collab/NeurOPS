@@ -4,7 +4,7 @@
 // Filtros (ADR-W572): cuándo vence (o venció), señas por convertir o cuotas de quienes ya pagan, y si es
 // cobrable. Cada tarjeta se marca cobrable o no, y «Pedir update» le pregunta a quien le cobra qué pasó.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, Activity, DollarSign, FileCheck, GraduationCap, HelpCircle, Hourglass, MessageSquare, Reply, PhoneCall, Repeat, Send, Tag, ThumbsDown, ThumbsUp, UserCheck, Wallet } from 'lucide-react';
+import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, Activity, DollarSign, FileCheck, GraduationCap, HelpCircle, Hourglass, MessageSquare, Reply, RefreshCw, PhoneCall, Repeat, Send, Tag, ThumbsDown, ThumbsUp, UserCheck, Wallet } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { IconButton, Segmented, Select } from '../../../components/standard';
 import toast from 'react-hot-toast';
@@ -17,7 +17,7 @@ import PedirUpdateCobro from './PedirUpdateCobro';
 import GruposCobro from './GruposCobro';
 import { nuevaRegla, pasaReglas, activa, compilar, grupo, hojas, usePersonal } from './Reglas';
 
-const CLAVE = 'closer:cuotas-por-cobrar-v2';
+const CLAVE = 'closer:cuotas-por-cobrar-v3';
 const ALCANCES = [{ value: 'mias', label: 'Mías' }, { value: 'todas', label: 'Todas' }];
 
 const GRUPOS = [
@@ -45,18 +45,19 @@ const CUANDO = [
     { value: 'vencidas', label: 'Todas las vencidas', rango: [-INF, -1], icon: vencida, iconColor: '#F5A99C' },
     { value: 'rango', label: 'Elegir fechas…', rango: null, icon: <CalendarDays size={14} /> },
 ];
-// Qué es lo que se cobra (Mario, 13/12/2026): una seña por convertir, la cuota de alguien que todavía no pagó
-// ninguna, o la de alguien que ya viene pagando. Se tildan varias; sin ninguna, todas.
 const ICONO_CLASE = { sena: CircleDollarSign, nuevas: CircleDashed, pagando: Repeat };
-const TIPOS = CLASES_COBRO.map(c => { const I = ICONO_CLASE[c.clave]; return { value: c.clave, label: c.label, icon: <I size={14} />, iconColor: c.color }; });
-export const claseDe = (item) => (item.tras_sena ? 'sena'
-    : (item.ya_pago ?? (item.cuotas || []).some(c => !c.agendado && c.numero_cuota > 1)) ? 'pagando' : 'nuevas');
-TIPOS.splice(1, 0,
-    { value: 'sena_activa', label: 'Señas con actividad' },
-    { value: 'sena_inactiva', label: 'Señas sin actividad registrada' });
-const tiposDe = item => claseDe(item) === 'sena'
-    ? ['sena', item.academia?.ultima_actividad ? 'sena_activa' : 'sena_inactiva']
-    : [claseDe(item)];
+const TIPOS = [
+    { value: 'sena', label: 'Señas', icon: <CircleDollarSign size={14} />, iconColor: '#FF3FA4' },
+    { value: 'cuota', label: 'Cuotas', icon: <Repeat size={14} />, iconColor: '#76A9FF' },
+];
+const PAGOS = [
+    { value: 'con', label: 'Con pagos anteriores' },
+    { value: 'sin', label: 'Sin pagos anteriores' },
+];
+const tipoCobro = item => item.tras_sena ? 'sena' : 'cuota';
+const pagosDe = item => item.pagos_anteriores ? 'con' : 'sin';
+// El resumen de caja conserva sus tres segmentos. Los filtros se evalúan por separado.
+export const claseDe = item => item.tras_sena ? 'sena' : item.pagos_anteriores ? 'pagando' : 'nuevas';
 const fuenteDe = i => i.cuota.fuente || i.fuente || 'Sin atribuir';
 const setterDe = i => i.cuota.setter || (i.cuota.fuente ? null : i.setter_name) || 'Sin asignar';
 const closerDe = i => i.cuota.closer || (i.cuota.fuente ? null : i.closer_name) || 'Sin asignar';
@@ -72,26 +73,26 @@ const UPDATES = [
     { value: 'espera', label: 'Esperando', icon: <Clock size={14} />, iconColor: '#F3D08A' },
     { value: 'ok', label: 'Respondido', icon: <Reply size={14} />, iconColor: '#7DEAC0' },
 ];
-// Actividad en la Academia (ADR-W575): hace cuánto se lo vio estudiar, según la foto que guarda Work.
+// El Pulso mide días de calendario, igual que el expediente de Fulfillment.
 const ACTIVIDAD = [
-    { value: 'd1', label: 'Últimas 24 horas', dias: 1 },
-    { value: 'd7', label: 'Últimos 7 días', dias: 7 },
-    { value: 'd14', label: 'Últimos 14 días', dias: 14 },
-    { value: 'd30', label: 'Últimos 30 días', dias: 30 },
+    { value: 'con', label: 'Con actividad' },
+    { value: 'sin', label: 'Sin actividad' },
+    { value: 'd1', label: 'Hoy' },
+    { value: 'ayer', label: 'Ayer' },
+    ...[7, 14, 30].map(dias => ({ value: 'd' + dias, label: 'Últimos ' + dias + ' días', dias })),
     { value: 'mas30', label: 'Hace más de 30 días' },
-    { value: 'sin', label: 'Sin actividad vista' },
     { value: 'sin_acceso', label: 'Sin acceso a la Academia' },
-].map(o => ({ ...o, icon: <Activity size={14} />, iconColor: o.dias ? '#7DEAC0' : o.value === 'mas30' ? '#F3D08A' : '#F5A99C' }));
-const diasSinActividad = (item) => {
-    const u = item.academia?.ultima_actividad;
-    return u ? Math.max(0, (Date.now() - new Date(/Z|[+-]\d\d:?\d\d$/.test(u) ? u : `${u}Z`).getTime()) / 864e5) : null;
-};
-const actividadDe = (item) => {
-    if (item.academia?.estado === 'sin_acceso') return ['sin_acceso'];
+    { value: 'sin_datos', label: 'Sin datos' },
+];
+const diasSinActividad = item => item.academia?.dias_sin_actividad ?? null;
+const actividadDe = item => {
     const d = diasSinActividad(item);
-    if (d == null) return ['sin'];
-    const en = ACTIVIDAD.filter(o => o.dias && d <= o.dias).map(o => o.value);
-    return en.length ? en : ['mas30'];
+    if (d == null) return [item.academia?.estado || 'sin_datos'];
+    const valores = ['con', ...ACTIVIDAD.filter(o => o.dias && d <= o.dias).map(o => o.value)];
+    if (d === 0) valores.push('d1');
+    if (d === 1) valores.push('ayer');
+    if (d > 30) valores.push('mas30');
+    return valores;
 };
 const inicial = () => grupo([nuevaRegla('vence')]);
 const opcionesDe = (items, de) => [...new Set(items.map(de).filter(Boolean))].sort().map(v => ({ value: v, label: v }));
@@ -170,11 +171,11 @@ const Academia = ({ item }) => {
     const a = item.academia || {};
     if (a.estado === 'sin_acceso') return <span className="cz-act cz-act--mal" title="No tiene cuenta en la Academia"><i aria-hidden="true" />Sin acceso</span>;
     const d = diasSinActividad(item);
-    if (d == null) return <span className="cz-nada" title="Sin actividad vista en la Academia">—</span>;
+    if (d == null) return <span className="cz-act">{a.estado === 'sin' ? 'Sin actividad' : 'Sin datos'}</span>;
     const tono = d <= 7 ? 'ok' : d <= 30 ? 'medio' : 'mal';
-    const txt = d < 1 ? 'hoy' : d < 2 ? 'ayer' : `hace ${Math.round(d)} d`;
+    const txt = d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : `Hace ${d} d`;
     return (
-        <span className={`cz-act cz-act--${tono}`} title={`Última actividad vista ${txt} · ${a.ultima_actividad.slice(0, 10)}${a.racha ? ` · racha de ${a.racha} días` : ''}`}>
+        <span className={`cz-act cz-act--${tono}`} title={`Última actividad · ${a.ultima_actividad} · ${a.ejecuciones} ejecuciones`}>
             <i aria-hidden="true" />{txt}
         </span>
     );
@@ -272,7 +273,26 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
     const diasAdelante = Math.min(365, Math.max(14, ...reglas.filter(r => r.prop === 'vence').flatMap(rangosDe).map(r => r[1])));
 
     useEffect(() => {
+        const actualizar = ({ detail: { clientId, uso } }) => {
+            setDatos(prev => {
+                if (!prev?.items.some(i => i.client_id === clientId)) return prev;
+                const items = prev.items.map(i => i.client_id !== clientId ? i : {
+                    ...i, academia: {
+                        ...i.academia, estado: uso.ultima_actividad ? 'con' : 'sin', no_disponible: false,
+                        ultima_actividad: uso.ultima_actividad?.slice(0, 10) ?? null,
+                        dias_sin_actividad: uso.dias_sin_actividad, ejecuciones: uso.entregas ?? i.academia?.ejecuciones,
+                    },
+                });
+                return { ...prev, items };
+            });
+        };
+        window.addEventListener('academia:pulso', actualizar);
+        return () => window.removeEventListener('academia:pulso', actualizar);
+    }, []);
+
+    useEffect(() => {
         let vivo = true;
+        setCargando(true);
         api.get(`/closer/followups/cuotas?alcance=${alcance}&dias=${diasAdelante}`)
             .then(res => {
                 if (!vivo) return;
@@ -281,7 +301,10 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
                 if (sinCache.current) { sinCache.current = false; abrirEntrada(); }
                 guardarCache(`${CLAVE}:${alcance}`, nuevos);
             })
-            .catch(err => { console.error('Error cargando las cuotas por cobrar', err); if (vivo) setDatos(prev => prev || { items: [] }); })
+            .catch(err => {
+                console.error('Error cargando las cuotas por cobrar', err);
+                if (vivo) setDatos(prev => ({ ...prev, items: prev?.items || [], error: true }));
+            })
             .finally(() => { if (vivo) setCargando(false); });
         return () => { vivo = false; };
     }, [refreshKey, recarga, alcance, diasAdelante, abrirEntrada]);
@@ -300,7 +323,11 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
         { clave: 'vence', label: 'Vence', icon: <CalendarClock size={14} />, color: '#d9a441', tipo: 'lista', opciones: CUANDO,
             placeholder: 'Vencidas y próximos 7 días',
             seleccionar: seleccionarFechas },
-        { clave: 'tipo', label: 'Tipo', icon: <Tag size={14} />, color: '#FF3FA4', tipo: 'lista', opciones: TIPOS, placeholder: 'Señas y cuotas', valor: tiposDe },
+        { clave: 'tipo', label: 'Tipo', icon: <Tag size={14} />, color: '#FF3FA4', tipo: 'lista', opciones: TIPOS, placeholder: 'Señas y cuotas', valor: tipoCobro },
+        { clave: 'actividad', label: 'Actividad', icon: <Activity size={14} />, color: '#2fbf8f', tipo: 'lista',
+            opciones: ACTIVIDAD, valor: actividadDe },
+        { clave: 'pagos', label: 'Pagos', icon: <Wallet size={14} />, color: '#76A9FF', tipo: 'lista',
+            opciones: PAGOS, valor: pagosDe, ayuda: 'Cuenta cuotas pagadas y abonos posteriores al ingreso. La seña o el primer abono por sí solos no cuentan.' },
         { clave: 'fuente', label: 'Fuente', tipo: 'lista', opciones: ['Workshop', 'Setting', 'Sin atribuir'].map(value => ({ value, label: value })), valor: fuenteDe },
         { clave: 'setter', label: 'Setter', tipo: 'lista', opciones: opcionesDe((items || []).flatMap(i =>
             i.cuotas.map(cuota => setterDe({ ...i, cuota }))), nombre => nombre), valor: setterDe },
@@ -308,8 +335,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
             i.cuotas.map(cuota => closerDe({ ...i, cuota }))), nombre => nombre), valor: closerDe },
         { clave: 'antiguedad', label: 'Ingresó', icon: <Hourglass size={14} />, color: '#8B5CF6', tipo: 'tiempo', unidad: 'meses',
             valor: (i) => (i.enrollment_date ? -diasDesdeHoy(String(i.enrollment_date).slice(0, 10)) : null) },
-        { clave: 'actividad', label: 'Actividad', icon: <Activity size={14} />, color: '#2fbf8f', tipo: 'lista', opciones: ACTIVIDAD, placeholder: 'Cualquiera', valor: actividadDe },
-        { clave: 'ejecuciones', label: 'Ejecuciones', icon: <FileCheck size={14} />, color: '#3B82F6', tipo: 'numero', valor: (i) => i.academia?.ejecuciones ?? 0 },
+        { clave: 'ejecuciones', label: 'Ejecuciones', icon: <FileCheck size={14} />, color: '#3B82F6', tipo: 'numero', valor: (i) => i.academia?.ejecuciones },
         { clave: 'cobrable', label: 'Cobrable', icon: <ThumbsUp size={14} />, color: '#2fbf8f', tipo: 'lista', opciones: COBRABLE, placeholder: 'Cobrables y sin marcar', valor: (i) => marcaDe(i.cobrable) },
         { clave: 'monto', label: 'Monto', icon: <DollarSign size={14} />, color: '#2fbf8f', tipo: 'numero', prefijo: '$', valor: (i) => i.cuota?.monto ?? 0 },
         { clave: 'programa', label: 'Programa', icon: <GraduationCap size={14} />, color: '#3B82F6', tipo: 'lista', opciones: opcionesDe(items || [], i => i.programa_nombre), valor: (i) => i.programa_nombre },
@@ -429,6 +455,9 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
                         title={DIRECCIONES[orden.col][orden.dir === 1 ? 0 : 1] + ' · Invertir orden'}
                         icon={orden.dir === 1 ? <ArrowUp size={15} /> : <ArrowDown size={15} />} onClick={() => ordenar(orden.col)} />
                 </div>
+                <IconButton size="sm" label="Actualizar cobros y actividad" title="Actualizar cobros y actividad"
+                    disabled={cargando} icon={<RefreshCw size={14} className={cargando ? 'animate-spin' : ''} />}
+                    onClick={() => setRecarga(n => n + 1)} />
                 <span className="sg-cuotas__total">{lista.length} {lista.length === 1 ? 'cliente' : 'clientes'} · <b>{money(cuenta)}</b></span>
                 {lista.length > 0 && (
                     <span className="sg-cuotas__tanda">
@@ -446,7 +475,11 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
                 )}
             </div>
 
-            {lista.length === 0 && <div className="sg-vacio st-vacio">
+            {(datos.error || items.some(i => i.academia?.no_disponible)) && <div role="status" className="sg-vacio st-vacio">
+                {datos.error ? 'No se pudieron actualizar los cobros.' : 'La Academia no respondió. Falta confirmar la actividad.'}
+                <button type="button" disabled={cargando} onClick={() => setRecarga(n => n + 1)}>Reintentar</button>
+            </div>}
+            {!datos.error && lista.length === 0 && <div className="sg-vacio st-vacio">
                 {items.length ? 'No hay cuotas para esta selección.' : 'Nada por cobrar.'}
                 {(consulta || activos > 0) && <button type="button" onClick={limpiar}>Limpiar filtros</button>}
             </div>}

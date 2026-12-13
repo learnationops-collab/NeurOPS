@@ -17,7 +17,13 @@ export default function useSeguimientoAcademia(ficha) {
         const ctrl = new AbortController();
         setError(null);
         obtenerSeguimientoAcademia({ appointmentId, clientId, signal: ctrl.signal })
-            .then(setDatos)
+            .then(datos => {
+                if (ctrl.signal.aborted) return;
+                setDatos(datos);
+                if (clientId && datos?.uso) {
+                    window.dispatchEvent(new CustomEvent('academia:pulso', { detail: { clientId, uso: datos.uso } }));
+                }
+            })
             .catch((err) => { if (!ctrl.signal.aborted) setError(mensajeDeError(err)); });
         return () => ctrl.abort();
     }, [appointmentId, clientId, vuelta]);

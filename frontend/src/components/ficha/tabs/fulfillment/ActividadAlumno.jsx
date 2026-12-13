@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Kpi } from '../../../standard';
-import { diaLegible, instanteLegible } from '../../piezas';
+import { diaLegible } from '../../piezas';
 import { horas } from '../../fulfillment';
 import { ultimaVez } from './lectura';
 
@@ -29,7 +29,7 @@ export default function ActividadAlumno({ datos, desempeno }) {
     <section className="ful-actividad" aria-label="Actividad del estudiante">
       <div className="ful-ultima">
         <span className="ln-t-caption ln-muted">Última actividad</span>
-        <strong>{uso?.ultima_actividad ? instanteLegible(uso.ultima_actividad) : uso ? ultimaVez(uso) : 'Sin datos'}</strong>
+        <strong>{uso?.ultima_actividad ? diaLegible(uso.ultima_actividad) : uso ? ultimaVez(uso) : 'Sin datos'}</strong>
         {uso?.dias_sin_actividad != null && <span className="t-sm mut">
           {uso.dias_sin_actividad === 0 ? 'Hoy' : uso.dias_sin_actividad === 1 ? 'Ayer' : `Hace ${uso.dias_sin_actividad} días`}
         </span>}

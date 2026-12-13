@@ -91,6 +91,10 @@ class LearnationService:
         return LearnationService._request('GET', f'/users/{learnation_user_id}/summary')
 
     @staticmethod
+    def get_students_activity(students):
+        return LearnationService._request('POST', '/students/activity', timeout=4, json={'students': students})
+
+    @staticmethod
     def get_students_progress(page=1, limit=500):
         """El avance de todos los alumnos en proceso, paginado (ver academy_snapshot_service.
         sincronizar_avance): una o dos peticiones en vez de una por alumno."""

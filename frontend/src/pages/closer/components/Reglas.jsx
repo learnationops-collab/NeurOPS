@@ -41,12 +41,33 @@ export function compilar(nodo, evaluar, combinar) {
     return nodo.op === 'o' ? item => pruebas.some(p => p(item)) : item => pruebas.every(p => p(item));
 }
 
+// Las vistas guardadas combinaban tipo, pagos y actividad en el mismo campo.
+// Al negar (A y B) se necesita (no A o no B), también dentro de grupos.
+function separarTipo(nodo) {
+    if (nodo.hijos) return { ...nodo, hijos: nodo.hijos.map(separarTipo) };
+    const combinadas = {
+        sena_activa: ['sena', 'actividad', 'con'], sena_inactiva: ['sena', 'actividad', 'sin'],
+        nuevas: ['cuota', 'pagos', 'sin'], pagando: ['cuota', 'pagos', 'con'],
+    };
+    if (nodo.prop !== 'tipo' || !nodo.vals.some(v => combinadas[v])) return nodo;
+    const negada = nodo.op === 'no';
+    const regla = (prop, v) => nuevaRegla(prop, { vals: [v], op: nodo.op });
+    const opciones = nodo.vals.map(v => {
+        if (!combinadas[v]) return regla('tipo', v);
+        const [tipo, campo, valor] = combinadas[v];
+        return grupo([regla('tipo', tipo), regla(campo, valor)], negada ? 'o' : 'y');
+    });
+    return opciones.length === 1 ? opciones[0] : grupo(opciones, negada ? 'y' : 'o');
+}
+
 export function usePersonal(clave, inicial) {
     const { user } = useAuth();
     const key = 'seguir:' + user?.id + ':' + clave;
     const [valor, setValor] = useState(() => {
         try {
             const dato = JSON.parse(localStorage.getItem(key));
+            if (dato && clave === 'cuotas') return separarTipo(dato);
+            if (dato && clave === 'cuotas-vistas') return dato.map(v => ({ ...v, arbol: separarTipo(v.arbol) }));
             if (dato) return dato;
         } catch { /* sin recuerdo */ }
         return inicial();
@@ -85,6 +106,7 @@ export default function CamposRegla({ props, r, modificar, extra }) {
                     )}
                 </>
             )}
+            {def.ayuda && <small className="rf-ayuda">{def.ayuda}</small>}
             {extra?.(r, modificar)}
         </div>
     );

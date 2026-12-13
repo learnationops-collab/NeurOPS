@@ -324,6 +324,7 @@
 .rf-fila > span:first-child{line-height:34px;text-align:center;color:#c9d6ee}
 .rf-fila > .rf-grupo{padding:9px;background:#ffffff05;border-radius:12px;border:1px solid #ffffff1c}
 .rf-panel .rg{gap:6px;flex-wrap:wrap}
+.rf-ayuda{flex-basis:100%;font-size:11px;font-weight:500;line-height:1.45;color:#b6c4dd}
 .rf-panel .ui-select.ui-select--sm{border-radius:9px;background:#080e20;border:1px solid #303b54;max-width:100%;font-size:12px;padding:0 9px}
 .rf-panel .rg-prop.ui-select{font-weight:700}
 .rf-panel .rg-prop svg:first-child{color:var(--c)}

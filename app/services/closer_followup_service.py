@@ -887,10 +887,6 @@ class CloserFollowUpService:
         lote = CarteraEnLote(ids)
         responsable = CloserFollowUpService._responsable_de_cobro()
         pedidos = CloserFollowUpService._ultimo_pedido_por_cliente(ids)
-        # Lo que se sabe de cada uno en la Academia (la foto que ya guarda Work, sin pedirle nada ahora):
-        # si tiene acceso, cuándo se le vio actividad y cuántas ejecuciones subió (ADR-W575).
-        from app.services import academy_snapshot_service
-        academia = academy_snapshot_service.bloques_por_cliente(ids)
 
         def es_mio(cid, appt, agendado):
             if todas or (por_regla and por_regla(appt)):
@@ -951,6 +947,10 @@ class CloserFollowUpService:
                 and not (desglose.get('cuota') or desglose.get('completo'))
             # Ya pagó alguna cuota (o el programa completo): «cuotas de quienes ya vienen pagando» en el filtro.
             item['ya_pago'] = plan['pagadas'] > 0 or bool(desglose.get('cuota') or desglose.get('completo'))
+            # La seña o el primer abono de ingreso por sí solos no son un pago posterior.
+            item['pagos_anteriores'] = item['ya_pago'] or sum(
+                1 for p in item['pagos'] if p['monto'] > 0 and p['tipo'] in ('seña', 'parcial')
+            ) > 1
             # Un cobro agendado repite el monto de la próxima cuota: suma solo si no hay cuotas del plan.
             vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy)
             if not vencido and item['cuota']['agendado'] and item['cuota']['dias'] < 0:
@@ -961,16 +961,10 @@ class CloserFollowUpService:
             quien = responsable(appt)
             item['cobra'] = {'id': quien.id, 'nombre': quien.username} if quien else None
             item['pedido'] = pedidos.get(cid)
-            foto = academia.get(cid) or {}
-            item['academia'] = {
-                'estado': (foto.get('estado') or {}).get('key'),
-                'ultima_actividad': foto.get('ultima_actividad'),
-                'ejecuciones': foto.get('ejecuciones'),
-                'racha': foto.get('racha'),
-                'horas': foto.get('horas'),
-            }
             items.append(item)
 
+        from app.services.actividad_cobros import completar_actividad
+        completar_actividad(items, lote.clientes)
         items.sort(key=lambda i: (i['cuota']['fecha_vencimiento'], -i['por_cobrar']))
         return items
 
