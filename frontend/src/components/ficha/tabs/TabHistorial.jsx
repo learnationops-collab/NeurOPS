@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Button } from '../../standard';
 import { fechaLegible as fecha, SeccionColapsable } from '../piezas';
 import PlanCuotasForm from '../acciones/PlanCuotasForm';
 import { CampoPrograma, CampoTotal } from '../acciones/CamposCobro';
@@ -6,6 +7,9 @@ import BorrarConConfirmacion from '../historial/BorrarConConfirmacion';
 import Recorrido from '../historial/Recorrido';
 import FilaPago from '../historial/FilaPago';
 import AgregarPago from '../historial/AgregarPago';
+import useSeguimientoAcademia from '../useSeguimientoAcademia';
+import BloqueSeguimiento from './fulfillment/BloqueSeguimiento';
+import VentasWork from './VentasWork';
 
 const plata = (n) => `$${Math.round(Number(n) || 0).toLocaleString('es-AR')}`;
 
@@ -20,7 +24,12 @@ const CUOTA = {
     vencido: { label: 'Vencida', tone: 'error' },
 };
 
-const chipDeCuota = (estado) => CUOTA[String(estado || '').toLowerCase()] || CUOTA.pendiente;
+const chipDeCuota = (cuota) => {
+    if (cuota.dias_atraso > 0) {
+        return { ...CUOTA.vencido, label: `${cuota.dias_atraso} ${cuota.dias_atraso === 1 ? 'día' : 'días'} de atraso` };
+    }
+    return CUOTA[String(cuota.estado || '').toLowerCase()] || CUOTA.pendiente;
+};
 
 // `ayuda` es el tooltip del estado, que el backend manda en los que hay que explicar («Lead
 // perdido», «Archivada sin reporte»).
@@ -184,8 +193,8 @@ const PlanDeCuotas = ({ ficha, cuotas, onAccion, puedeEditar }) => {
             {cuotas.length
                 ? cuotas.map((c, i) => (
                     <Fila key={c.id ?? i} a={fecha(c.fecha_vencimiento || c.fecha)}
-                        b={`Cuota ${c.numero_cuota ?? c.numero ?? i + 1}`}
-                        c={plata(c.monto)} chip={chipDeCuota(c.estado)} />
+                        b={`Cuota ${c.numero_cuota ?? c.numero ?? i + 1}${c.fecha_pago ? ' · Pagada el ' + fecha(c.fecha_pago) : ''}`}
+                        c={plata(c.monto)} chip={chipDeCuota(c)} />
                 ))
                 : <Vacio texto="Sin plan de cuotas armado." />}
             {puedeEditar && (
@@ -217,7 +226,15 @@ const PlanDeCuotas = ({ ficha, cuotas, onAccion, puedeEditar }) => {
  * `seccionAbierta` (09/10/2026): la sección que arranca abierta y a la vista. Finanzas › Diferencias
  * abre la ficha en «Pagos» para registrar un cobro que entró por la pasarela y nadie reportó.
  */
-const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = null }) => {
+function Cobranza({ ficha }) {
+    const { datos, error, recargar } = useSeguimientoAcademia(ficha);
+    const cobranza = datos?.cobranza;
+    if (error) return <Button onClick={recargar}>Reintentar consulta de cobranza</Button>;
+    if (!cobranza) return null;
+    return <BloqueSeguimiento cobranza seguimiento={cobranza} registros={cobranza.registros} />;
+}
+
+const TabHistorial = ({ ficha, onAccion, onConsultar, puedeEditar = true, seccionAbierta = null }) => {
     const pagosRef = useRef(null);
     useEffect(() => {
         if (seccionAbierta === 'pagos') pagosRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
@@ -250,12 +267,14 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
         claveComoViene && claveComoViene !== 'pendiente' ? comoViene?.label : null].filter(Boolean).join(', ');
 
     const cuenta = (estado) => cuotas.filter(c => (c.estado || '').toLowerCase() === estado).length;
+    const atraso = Math.max(0, ...cuotas.map(c => c.dias_atraso || 0));
     const resumenCuotas = !cuotas.length
         ? 'Sin plan'
         : [
-            `${cuotas.length} ${cuotas.length === 1 ? 'cuota' : 'cuotas'} de ${plata(cuotas[0].monto)}`,
+            `${cuotas.length} ${cuotas.length === 1 ? 'cuota' : 'cuotas'} · ${plata(cuotas.reduce((s, c) => s + Number(c.monto || 0), 0))}`,
             `${cuenta('pagado')} pagada${cuenta('pagado') === 1 ? '' : 's'}`,
             cuenta('vencido') ? `${cuenta('vencido')} vencida${cuenta('vencido') === 1 ? '' : 's'}` : null,
+            atraso ? `Hasta ${atraso} ${atraso === 1 ? 'día' : 'días'} de atraso` : null,
         ].filter(Boolean).join(' · ');
 
     const totalPagado = pagos.reduce((x, p) => x + (Number(p.monto) || 0), 0);
@@ -281,14 +300,14 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
             {/* El historial solo muestra lo que pasó (Mario, 08/12/2026): sin plan, sin pagos y sin
                 cobro no hay sección; a un cliente se le ve aunque esté vacía, para cargarle el plan. */}
             {(cuotas.length > 0 || esCliente) && (
-                <SeccionColapsable titulo="Plan de cuotas" resumen={resumenCuotas}>
+                <SeccionColapsable titulo="Plan de cuotas" resumen={resumenCuotas} abiertaPorDefecto={atraso > 0 && seccionAbierta !== 'pagos'}>
                     <PlanDeCuotas ficha={ficha} cuotas={cuotas} onAccion={onAccion}
                         puedeEditar={puedeCobrar} />
                 </SeccionColapsable>
             )}
 
             {(esCliente || seccionAbierta === 'pagos') && <div ref={pagosRef}>
-                <SeccionColapsable titulo="Pagos" abiertaPorDefecto={seccionAbierta === 'pagos'}
+                <SeccionColapsable titulo="Pagos" abiertaPorDefecto={seccionAbierta === 'pagos' || pagos.length > 0}
                     resumen={pagos.length
                         ? `${pagos.length} ${pagos.length === 1 ? 'pago' : 'pagos'} · ${plata(totalPagado)} en total`
                         : 'Sin pagos'}>
@@ -299,6 +318,10 @@ const TabHistorial = ({ ficha, onAccion, puedeEditar = true, seccionAbierta = nu
                 </SeccionColapsable>
             </div>}
 
+            {ficha?.permisos?.cobrar && onConsultar && (
+                <VentasWork onConsultar={onConsultar} onAccion={onAccion} programas={ficha?.vocabulario?.programas} />
+            )}
+            {ficha?.permisos?.academia && <Cobranza ficha={ficha} />}
         </div>
     );
 };

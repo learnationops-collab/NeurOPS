@@ -26,7 +26,7 @@ export const PESTANAS = [
     // Fulfillment mira lo mismo que Acciones desde el otro lado: una cobra, la otra entrega. El
     // permiso es el de cobro porque la audiencia es la misma (dirección y closer).
     { id: 'ful', label: 'Fulfillment', permiso: 'academia' },
-    { id: 'hist', label: 'Historial', permiso: null },
+    { id: 'hist', label: 'Adquisición', permiso: null },
     // Todo lo del lead por tramos, de la primera palabra clave a sus meses en la Academia (23/10/2026).
     { id: 'bita', label: 'Bitácora', permiso: null },
     // Las notas de Gemini de las sesiones de Meet con el lead (04/11/2026).

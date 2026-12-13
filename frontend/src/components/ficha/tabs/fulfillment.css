@@ -154,3 +154,51 @@
 .dc-shell .ful-feed li[data-grupo="Ingresos"] .ful-feed-fila>i{background:var(--idle)}
 .dc-shell .ful-feed li[data-grupo="Entregas"] .ful-feed-fila>i{background:var(--warning)}
 .dc-shell .ful-feed li[data-grupo="Sesiones y clases"] .ful-feed-fila>i{background:var(--success)}
+
+/* Ficha del closer. Una sola banda de actividad con detalle compartido. */
+.dc-shell .ful-principal,.dc-shell .ful-actividad{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;
+}
+.dc-shell .ful-actividad{container-type:inline-size}
+.dc-shell .ful-ultima{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+.dc-shell .ful-ultima strong{font-size:18px;font-weight:750;letter-spacing:-.025em}
+.dc-shell .ful-indicadores{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;
+  padding:6px;border-radius:22px;border:1px solid #ffffff17;
+  background:linear-gradient(110deg,#142343,#0d1428 60%);
+}
+.dc-shell .ful-indicadores .ui-kpi{
+  padding:13px 12px;gap:8px;border:1px solid transparent;border-radius:16px;
+  background:transparent;box-shadow:none;align-content:start;
+}
+.dc-shell .ful-indicadores .ui-kpi--select:hover{background:#ffffff0a}
+.dc-shell .ful-indicadores .ful-elegido{background:#283966;border-color:#5b7cff}
+.dc-shell .ful-indicadores .ui-kpi:focus-visible{outline:2px solid #5b7cff}
+.dc-shell .ful-indicadores .ui-kpi__label{color:#c3cfe6;text-transform:none;font-size:12px;font-weight:600;letter-spacing:0}
+.dc-shell .ful-indicadores .ui-kpi__value{font-size:clamp(17px,2.5cqw,25px);color:white;font-weight:800}
+.dc-shell .ful-indicadores .ui-kpi__ver{justify-self:start;color:#adc4ff;opacity:1;letter-spacing:0;font-weight:600}
+.dc-shell .ful-listado{padding-inline:12px;font-size:13px}
+.dc-shell .ful-listado ul{list-style:none;padding:0;margin:8px 0 0;max-height:248px;overflow:auto}
+.dc-shell .ful-listado li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff14}
+.dc-shell .ful-listado time,.dc-shell .ful-listado small{color:var(--text-muted);font-size:12px;flex:none}
+.dc-shell .ful-reg,.dc-shell .ful-listado li,.dc-shell .ful-obj{overflow-wrap:anywhere;min-width:0}
+.dc-shell .ful-reg{grid-template-columns:88px 10px minmax(0,1fr)}
+.dc-shell .ful-reg>span>*{min-width:0;max-width:100%;white-space:normal;height:auto}
+.dc-shell .ful-reg>span>span{line-height:1.5}
+.dc-shell .ful-reg>span>span:last-child{flex-wrap:wrap}
+.dc-shell .ful-reg>span>span span{white-space:normal}
+.dc-shell .ful-nota{font-size:13px;line-height:1.5}
+.dc-shell .ful-nota summary{cursor:pointer;color:#b6ccff}
+.dc-shell .ful-nota p{white-space:pre-line;margin-top:8px}
+.dc-shell .ful-nota summary:focus-visible{outline:2px solid #5b7cff}
+@container (max-width:720px){
+  .dc-shell .ful-indicadores{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:460px){
+  .dc-shell .ful-indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dc-shell .ful-indicadores .ui-kpi:last-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .dc-shell .ful-reg{grid-template-columns:8px minmax(0,1fr)}
+  .dc-shell .ful-reg-fecha{grid-column:1/-1}
+}

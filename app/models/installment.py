@@ -46,5 +46,6 @@ class InstallmentPlan(ConPersona, db.Model):
             'monto': self.monto,
             'fecha_vencimiento': self.fecha_vencimiento.isoformat() if self.fecha_vencimiento else None,
             'estado': 'vencido' if is_vencida else self.estado,
+            'dias_atraso': (date.today() - self.fecha_vencimiento).days if is_vencida else 0,
             'fecha_pago': self.fecha_pago.isoformat() if self.fecha_pago else None
         }

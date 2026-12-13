@@ -4,6 +4,7 @@ Sale del expediente de la Academia (`agent/ask` con `expediente`, sin IA), que d
 trae `recorrido` (las sesiones), `seguimiento` (objetivos abiertos con su próximo paso y protocolo, y las últimas
 acciones con su respuesta) y `uso` (Pulso y días activos). Acá solo se elige y se ordena: las cuentas son de allá.
 """
+import re
 from datetime import datetime
 
 from app.services import bitacora_lead_service as bitacora
@@ -38,7 +39,15 @@ def _registros(exp):
              for o in exp.get('observaciones') or [] if o.get('tipo') not in ('esperando_respuesta', 'sin_respuesta', 'devolucion')]
     regs = [r for r in regs if r['fecha']]
     regs.sort(key=lambda r: bitacora._utc(r['fecha']) or datetime.min, reverse=True)
-    return regs[:REGISTROS]
+    return regs
+
+
+def _es_cobranza(registro):
+    # Las observaciones importadas de la planilla de cobros solo traen texto libre.
+    campos = ('ambito', 'tipo', 'protocolo', 'para_que', 'texto')
+    texto = ' '.join(str(registro.get(k) or '') for k in campos)
+    return bool(re.search(r'\b(cobranzas?|cobros?|cuotas?|deuda|saldo pendiente|pago pendiente|plan de pagos)\b',
+                          texto, re.IGNORECASE))
 
 
 def seguimiento(client, quien=None):
@@ -48,11 +57,16 @@ def seguimiento(client, quien=None):
         return {'recorrido': None, 'seguimiento': None, 'uso': None, 'registros': [], 'victorias': [], 'bitacora': [], 'aviso': aviso}
     uso = [b for b in exp.get('bitacora') or [] if b.get('grupo') in GRUPOS_USO and b.get('fecha')]
     uso.sort(key=lambda b: bitacora._utc(b['fecha']) or datetime.min, reverse=True)
+    registros = _registros(exp)
+    objetivos = (exp.get('seguimiento') or {}).get('objetivos') or []
     return {
+        **{k: exp.get(k) for k in ('individuales', 'grupales', 'modulos', 'entregas_recientes', 'pomodoro')},
         'recorrido': exp.get('recorrido'),
-        'seguimiento': {'objetivos': (exp.get('seguimiento') or {}).get('objetivos') or []},
+        'seguimiento': {'objetivos': [o for o in objetivos if not _es_cobranza(o)]},
+        'cobranza': {'objetivos': [o for o in objetivos if _es_cobranza(o)],
+                     'registros': [r for r in registros if _es_cobranza(r)]},
         'uso': exp.get('uso'),
-        'registros': _registros(exp),
+        'registros': [r for r in registros if not _es_cobranza(r)][:REGISTROS],
         'victorias': _victorias(exp),
         'bitacora': uso[:BITACORA_USO],
         'aviso': None,

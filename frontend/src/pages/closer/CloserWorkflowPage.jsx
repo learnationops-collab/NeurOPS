@@ -1053,7 +1053,7 @@ const CloserWorkflowPage = () => {
             setModalFlowLabel('Seguimiento');
         } else if (lead.fase === 'hist') {
             setModalStep('hist');
-            setModalFlowLabel('Historial');
+            setModalFlowLabel('Adquisición');
         } else if (lead.fase === 'venta') {
             setModalStep('venta');
             setModalFlowLabel('Venta');

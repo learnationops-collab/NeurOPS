@@ -9,20 +9,7 @@
 // tumbar el modal. Por eso esta pestaña tiene carga y error propios en vez de apoyarse en los
 // del cascarón.
 //
-// El protagonista es el producto que PAGÓ (el Programa de Acciones, resuelto en el backend: ver
-// `resolver_producto` en `ficha_fulfillment_service.py`). Todo lo demás que tenga en la Academia
-// —el curso de bienvenida que regala a todo alumno nuevo, accesos dados a mano— va a una sección
-// aparte y cerrada: antes salía mezclado y se leía como lo comprado.
-//
-// Desde el ADR-W016 se lee en cuatro bloques: 1. la suscripción (la entidad de Work que da el acceso, con su venta,
-// su historial y si la Academia la tiene igual); 2. el avance en el recorrido de sesiones; 3. el seguimiento del
-// equipo (objetivos, protocolos, acciones con respuesta); 4. el uso (Pulso, días activos y bitácora). 2 a 4 salen
-// del expediente de la Academia en un pedido aparte (`useSeguimientoAcademia`).
-//
-// Cada número lleva su «i» con qué mide, en qué unidad y quién lo calcula (`fulfillment.js`).
-// Se reusa el `Tip` del tablero comercial: la ficha ya vive dentro de `.dc-shell`, que es donde
-// ese tooltip tiene sus estilos, y ya resuelve portal, bordes de la ventana, teclado y toque.
-
+// La actividad y el seguimiento se leen primero. La gestión del acceso se abre a pedido.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, ArrowRight, GraduationCap, RefreshCw } from 'lucide-react';
@@ -35,7 +22,7 @@ import {
   AYUDA_ACCESO, SECCIONES, diasRestantes, estadoAcceso, nombreProducto,
 } from '../fulfillment';
 import AccesoAcademia from './AccesoAcademia';
-import VentasWork from './VentasWork';
+import ActividadAlumno from './fulfillment/ActividadAlumno';
 import BloqueSuscripcion from './fulfillment/BloqueSuscripcion';
 import BloqueAvance from './fulfillment/BloqueAvance';
 import BloqueSeguimiento from './fulfillment/BloqueSeguimiento';
@@ -258,23 +245,25 @@ function BloquesAcademia({ ficha, desempeno, vuelta }) {
   }
   if (error || datos?.aviso) {
     return (
-      <div className="ln-alert ln-alert--warning" role="status">
-        <span className="ln-alert-ico"><AlertTriangle /></span>
-        <span className="ln-alert-body">
-          <span className="ln-alert-title">{error || datos.aviso}</span>
-          <span className="ln-alert-desc">Avance, seguimiento del equipo y uso salen del expediente de la Academia.</span>
-        </span>
-        <button type="button" className="btn btn--linea btn--sm" onClick={recargar}><RefreshCw />Reintentar</button>
-      </div>
+      <>
+        <div className="ln-alert ln-alert--warning" role="status">
+          <span className="ln-alert-ico"><AlertTriangle /></span>
+          <span className="ln-alert-body">{error || datos.aviso}</span>
+          <button type="button" className="btn btn--linea btn--sm" onClick={recargar}><RefreshCw />Reintentar</button>
+        </div>
+        {desempeno && <ActividadAlumno datos={{}} desempeno={desempeno} />}
+      </>
     );
   }
   return (
     <>
-      <div className="ful-dos">
+      <ActividadAlumno datos={datos} desempeno={desempeno} />
+      <BloqueSeguimiento seguimiento={datos.seguimiento} registros={datos.registros || []} victorias={datos.victorias || []} />
+      <SeccionColapsable titulo="Recorrido y actividad detallada" resumen={datos.recorrido?.programa}>
         <BloqueAvance recorrido={datos.recorrido} />
-        <BloqueSeguimiento seguimiento={datos.seguimiento} registros={datos.registros || []} victorias={datos.victorias || []} />
-      </div>
-      <BloqueUso uso={datos.uso} bitacora={datos.bitacora || []} desempeno={desempeno} />
+        <BloqueUso uso={datos.uso} bitacora={datos.bitacora || []} desempeno={desempeno} />
+        <Metricas desempeno={desempeno} />
+      </SeccionColapsable>
     </>
   );
 }
@@ -380,27 +369,39 @@ export default function TabFulfillment({ ficha, onConsultar, onAccion, irA }) {
         </div>
       )}
 
-      {/* 1. La suscripción es de Work: se ve aunque la Academia no conteste o todavía no tenga cuenta. */}
-      {sub && (
-        <motion.div {...entrar()} style={{ display: 'grid', gap: 'var(--space-3)' }}>
-          <BloqueSuscripcion s={sub} datos={datos} ficha={ficha} programas={programas}
-            onAccion={onAccion} onHecho={pedir} />
-          {datos?.aviso_producto && datos.aviso_producto.codigo !== 'sin_producto' && (
-            <AvisoProducto aviso={datos.aviso_producto} ficha={ficha} irA={irA} />
-          )}
-          {vinculado && alumno.producto_activo?.slug && datos.producto_pagado
-            && alumno.producto_activo.slug !== datos.producto_pagado.product_slug && (
-            <small className="ln-t-caption" style={{ color: 'var(--warning)' }}>
-              {`En la Academia entra a «${alumno.producto_activo.name || alumno.producto_activo.slug}» como producto activo, no al que pagó.`}
-            </small>
-          )}
+      {vinculado && (
+        <motion.div {...entrar()} className="ful-principal">
+          <BloquesAcademia ficha={ficha} desempeno={desempeno} vuelta={vuelta} />
         </motion.div>
       )}
 
-      {!sub && vinculado && (
-        <motion.div {...entrar()}>
-          <AccesoPagado datos={datos} ficha={ficha} irA={irA} onAccion={onAccion} onHecho={pedir} />
-        </motion.div>
+      {(sub || vinculado) && (
+        <SeccionColapsable titulo="Acceso y suscripción" abiertaPorDefecto={!vinculado}
+          resumen={sub?.expires_at ? `${sub.vigente ? 'Vence' : 'Venció'} el ${diaLegible(sub.expires_at)}` : programa?.nombre}>
+          {sub && (
+            <motion.div {...entrar()} style={{ display: 'grid', gap: 'var(--space-3)' }}>
+              <BloqueSuscripcion s={sub} datos={datos} ficha={ficha} programas={programas}
+                onAccion={onAccion} onHecho={pedir} />
+              {datos?.aviso_producto && datos.aviso_producto.codigo !== 'sin_producto' && (
+                <AvisoProducto aviso={datos.aviso_producto} ficha={ficha} irA={irA} />
+              )}
+              {vinculado && alumno.producto_activo?.slug && datos.producto_pagado
+                && alumno.producto_activo.slug !== datos.producto_pagado.product_slug && (
+                <small className="ln-t-caption" style={{ color: 'var(--warning)' }}>
+                  {`En la Academia entra a «${alumno.producto_activo.name || alumno.producto_activo.slug}» como producto activo, no al que pagó.`}
+                </small>
+              )}
+            </motion.div>
+          )}
+
+          {!sub && vinculado && (
+            <motion.div {...entrar()}>
+              <AccesoPagado datos={datos} ficha={ficha} irA={irA} onAccion={onAccion} onHecho={pedir} />
+            </motion.div>
+          )}
+          {vinculado && <Cuenta datos={datos} ficha={ficha} />}
+          {vinculado && <OtrosAccesos datos={datos} />}
+        </SeccionColapsable>
       )}
 
       {!sub && !error && !datos?.vinculado && (
@@ -420,21 +421,6 @@ export default function TabFulfillment({ ficha, onConsultar, onAccion, irA }) {
         </div>
       )}
 
-      {/* 2, 3 y 4: solo con cuenta en la Academia. */}
-      {vinculado && <motion.div {...entrar()}><BloquesAcademia ficha={ficha} desempeno={desempeno} vuelta={vuelta} /></motion.div>}
-
-      {/* La venta, al costado de la suscripción: qué pagó y qué debe. Pide lo suyo aparte. */}
-      <motion.div {...entrar()}>
-        <VentasWork onConsultar={onConsultar} onAccion={onAccion} programas={programas} />
-      </motion.div>
-
-      {vinculado && (
-        <>
-          <motion.div {...entrar()}><Metricas desempeno={desempeno} /></motion.div>
-          <motion.div {...entrar()}><Cuenta datos={datos} ficha={ficha} /></motion.div>
-          <motion.div {...entrar()}><OtrosAccesos datos={datos} /></motion.div>
-        </>
-      )}
     </div>
   );
 }

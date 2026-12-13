@@ -4,7 +4,7 @@
 // Las victorias van primero y aparte (ADR-W180): todas, con por qué cuentan, quién y la prueba, para usarlas al cobrar.
 
 import { Chip } from '../../../standard';
-import { diaLegible } from '../../piezas';
+import { diaLegible, SeccionColapsable } from '../../piezas';
 import { PASO, RESPUESTA } from './lectura';
 
 function Objetivo({ o }) {
@@ -50,10 +50,15 @@ function Registro({ r }) {
         <small className="mut">
           {[r.protocolo ? `${CLASE[r.clase]} · ${r.protocolo}` : CLASE[r.clase], r.por].filter(Boolean).join(' · ')}
         </small>
-        <span className="ln-t-body-sm" style={{ display: 'block', whiteSpace: 'pre-line' }}>
-          {r.texto}
-          {r.detalle ? ` — ${r.detalle}` : ''}
-        </span>
+        {r.texto?.length > 260 ? (
+          <details className="ful-nota">
+            <summary>{r.texto.slice(0, 110)}…</summary>
+            <p>{r.texto}</p>
+          </details>
+        ) : (
+          <span className="ln-t-body-sm" style={{ display: 'block', whiteSpace: 'pre-line' }}>{r.texto}</span>
+        )}
+        {r.detalle && <small>{r.detalle}</small>}
         {resp && (
           <Chip color={`var(--${resp.tono})`} subtle>
             {[resp.etiqueta, r.tipo_respuesta, r.dijo && `«${r.dijo}»`].filter(Boolean).join(' · ')}
@@ -87,29 +92,32 @@ function Victoria({ v }) {
   );
 }
 
-export default function BloqueSeguimiento({ seguimiento, registros, victorias = [] }) {
+export default function BloqueSeguimiento({ seguimiento, registros, victorias = [], cobranza = false }) {
   const objetivos = seguimiento?.objetivos || [];
+  if (!objetivos.length && !registros.length && !victorias.length) return null;
   return (
     <section className="ln-panel ln-panel--sm ful-seccion" aria-labelledby="ful-seguimiento">
-      <small id="ful-seguimiento" className="ln-t-eyebrow ln-muted">Seguimiento del equipo</small>
+      <small id="ful-seguimiento" className="ln-t-eyebrow ln-muted">{cobranza ? 'Gestiones de cobranza' : 'Seguimiento de Fulfillment'}</small>
       {victorias.length > 0 && (
-        <>
-          <small className="ful-sub">{`Victorias · ${victorias.length}`}</small>
+        <SeccionColapsable titulo="Victorias" resumen={String(victorias.length)}>
           <ul className="ful-regs">{victorias.map((v, i) => <Victoria key={`${v.fecha}-${i}`} v={v} />)}</ul>
-        </>
+        </SeccionColapsable>
       )}
-      {objetivos.length ? (
+      {objetivos.length > 0 && (
         <>
           <small className="ful-sub">{`Objetivos abiertos · ${objetivos.length}`}</small>
           {objetivos.map((o) => <Objetivo key={o.id} o={o} />)}
         </>
-      ) : (
-        <p className="t-sm mut" style={{ margin: 0 }}>El equipo no tiene objetivos abiertos con este alumno.</p>
       )}
       {registros.length > 0 && (
         <>
           <small className="ful-sub">Últimos registros</small>
-          <ul className="ful-regs">{registros.map((r, i) => <Registro key={`${r.fecha}-${i}`} r={r} />)}</ul>
+          <ul className="ful-regs">{registros.slice(0, 2).map((r, i) => <Registro key={`${r.fecha}-${i}`} r={r} />)}</ul>
+          {registros.length > 2 && (
+            <SeccionColapsable titulo="Registros anteriores" resumen={String(registros.length - 2)}>
+              <ul className="ful-regs">{registros.slice(2).map((r, i) => <Registro key={i} r={r} />)}</ul>
+            </SeccionColapsable>
+          )}
         </>
       )}
     </section>

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { BookOpen, ClipboardCheck, FileText, History, MessagesSquare, PhoneCall, Video, Wallet } from 'lucide-react';
+import { BookOpen, ClipboardCheck, FileText, GraduationCap, History, MessagesSquare, PhoneCall, Video, Wallet } from 'lucide-react';
 import useMovimiento from './piezas/useMovimiento';
 
 /**
@@ -21,6 +21,7 @@ const ICONOS = {
     conf: ClipboardCheck,
     resultado: PhoneCall,
     acciones: Wallet,
+    ful: GraduationCap,
     hist: History,
     bita: BookOpen,
     meet: Video,
