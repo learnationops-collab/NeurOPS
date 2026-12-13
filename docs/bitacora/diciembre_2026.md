@@ -1342,3 +1342,9 @@
 - Cobros consulta por lote el mismo Pulso que Fulfillment. Se usa el día registrado por la Academia sin desplazar la fecha por el huso horario. Se distingue una cuenta sin actividad de una consulta sin datos.
 - Tipo, Actividad y Pagos son reglas independientes. Las selecciones combinadas anteriores se abren como grupos. Para Pagos cuentan las cuotas pagadas y los abonos posteriores al ingreso.
 - Al consultar la ficha se actualiza la fila abierta. También se puede actualizar la tabla desde la barra de Cobros.
+
+### 13/12/2026 · Closer · Organización y gestión de Cobros
+- Las reglas se distribuyen en horizontal y cada grupo tiene cabecera plegable. Los menús de grupo y de regla ocupan filas distintas.
+- Se ordena desde cada encabezado. Columnas recuerda la selección personal. La fuente de Setting incluye el setter cuando está identificado.
+- Una acción por fila o por selección permite marcar la cobrabilidad, pedir feedback al closer o hacer ambas cosas. El pedido conserva los avisos y la publicación en Ágora.
+- El primer parcial convierte una seña a Split. La tabla cuenta el abono inicial al mostrar la cuota pendiente y excluye los planes de ventas saldadas, sin modificar los registros de pagos.
