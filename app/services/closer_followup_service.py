@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 from app import db
 from app.models import Appointment, FinancialSale, User
 from app.services import baja_service, deuda_service
-from app.services.lead_cobro_service import resolver_etapa
+from app.services.lead_cobro_service import UMBRAL_DEUDA, resolver_etapa
 from app.services.cobrador import cobrador, ids_que_cobran_lo_suyo
 from sqlalchemy import or_, and_, func
 
@@ -890,6 +890,10 @@ class CloserFollowUpService:
                 continue
             # Con un cobro agendado, la tarjeta abre ESE seguimiento: resolverlo lo saca de la lista.
             item = CloserFollowUpService._build_cartera_item(cid, client, agendado or appt, sales_by_client, lote=lote)
+            # Sin deuda no hay nada que cobrar, aunque quede una cuota sin marcar o un cobro agendado
+            # (Mario, 12/12/2026: «si tienen deuda de 0, desaparecen»).
+            if (item.get('deuda') or 0) <= UMBRAL_DEUDA:
+                continue
             cuotas = cuotas_de.get(cid, [])
             item['cuotas'] = [{
                 'id': c.id,

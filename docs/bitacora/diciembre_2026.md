@@ -1299,3 +1299,4 @@
 - En Seguir, lo primero son las cuotas por cobrar: vencidas, de hoy y de los próximos 7 días, una tarjeta por cliente con el monto, cuántos días lleva atrasada o cuándo vence, y si es el saldo de una seña o la cuota N de M.
 - Tocar la tarjeta abre el cobro del cliente para marcarla pagada o reagendarla. La ve quien cobra (el cobrador, o quien cobra lo suyo); admin ve todas.
 - Ajuste: «Mías» por defecto (lo que te toca cobrar más los clientes de tus agendas y tus ventas) y «Todas» para admin. También aparecen los cobros agendados para hoy o antes, aunque no sean una cuota del plan.
+- Ajuste: un cliente sin deuda ya no aparece en Cuotas por cobrar, aunque tenga una cuota sin marcar o un cobro agendado.
