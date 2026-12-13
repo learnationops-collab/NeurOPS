@@ -1348,3 +1348,4 @@
 - Se ordena desde cada encabezado. Columnas recuerda la selección personal. La fuente de Setting incluye el setter cuando está identificado.
 - Una acción por fila o por selección permite marcar la cobrabilidad, pedir feedback al closer o hacer ambas cosas. El pedido conserva los avisos y la publicación en Ágora.
 - El primer parcial convierte una seña a Split. La tabla cuenta el abono inicial al mostrar la cuota pendiente y excluye los planes de ventas saldadas, sin modificar los registros de pagos.
+- Si falta la fuente y hay setter se muestra Setting. Si falta el nombre en la agenda se usa el de los pagos de esa venta cuando coinciden en un único setter del catálogo.
