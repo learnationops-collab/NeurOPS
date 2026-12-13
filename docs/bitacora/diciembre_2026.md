@@ -1328,3 +1328,7 @@
 - Mías y Todas pasan a la barra principal. Se retiran las pestañas por vencimiento y el marco de Cuotas.
 - Grupos alternativos con reglas simultáneas, plazos relativos o fechas fijas, señas por actividad, closer y fuente. Los filtros con nombre y su orden se guardan en el navegador.
 - El panel muestra contactos según el último resultado registrado en las agendas del día y los importes de la selección por tipo y fuente.
+
+### 13/12/2026 · Ficha del estudiante · Fulfillment y Adquisición
+- Fulfillment abre con última actividad, individuales, grupales, módulos, ejecuciones y tiempo de Pomodoro. El expediente de Academia aporta el detalle. Se pliegan el recorrido completo y la administración de acceso.
+- Adquisición conserva la clave hist y reúne llamadas, pagos, cuotas con días de atraso, ventas y registros de cobranza. Para clasificar notas antiguas se usan el ámbito, protocolo y texto.
