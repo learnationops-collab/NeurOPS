@@ -58,7 +58,7 @@ export default function PedirUpdateCobro({ items, onMarcar, onCerrar, onEnviado 
     ];
     const destino = i => {
         if (para === 'cobra') return i.cobra;
-        const id = para === 'closer' ? (i.cuota.fuente ? i.cuota.closer_id : i.closer_id) : Number(para);
+        const id = para === 'closer' ? ('closer_id' in i.cuota ? i.cuota.closer_id : i.closer_id) : Number(para);
         return closers?.find(c => c.id === id);
     };
     const reparto = new Map();

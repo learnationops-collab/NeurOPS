@@ -949,6 +949,13 @@ class CloserFollowUpService:
                     })
             if not item['cuotas']:
                 continue
+            for fila in item['cuotas']:
+                # La agenda de origen manda. Solo completar un nombre de venta inequívoco.
+                setter_venta = fila.pop('setter_venta', None)
+                setter = fila.get('setter', item['setter_name']) or setter_venta
+                fila['setter'] = setter
+                if setter and fila.get('fuente', item['fuente']) == 'Sin atribuir':
+                    fila['fuente'] = 'Setting'
             item['cuota'] = item['cuotas'][0]
             for campo in ('cuotas_plan', 'tras_sena', 'ya_pago', 'pagos_anteriores'):
                 item[campo] = item['cuota'][campo]

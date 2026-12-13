@@ -62,7 +62,7 @@ export const claseDe = item => tipoCobro(item) === 'sena' ? 'sena' : pagosDe(ite
 const fuenteDe = i => i.cuota.fuente || i.fuente || 'Sin atribuir';
 const setterDe = i => i.cuota.setter || (i.cuota.fuente ? null : i.setter_name) || 'Sin asignar';
 const origenDe = i => fuenteDe(i) === 'Setting' && setterDe(i) !== 'Sin asignar' ? 'S: ' + setterDe(i) : fuenteDe(i);
-const closerDe = i => i.cuota.closer || (i.cuota.fuente ? null : i.closer_name) || 'Sin asignar';
+const closerDe = i => i.cuota.closer || ('closer_id' in i.cuota ? null : i.closer_name) || 'Sin asignar';
 // Sin nada tildado, cobrables y sin marcar: las no cobrables se ven solo si se piden.
 const COBRABLE = [
     { value: 'si', label: 'Cobrables', icon: <ThumbsUp size={14} />, iconColor: '#7DEAC0' },

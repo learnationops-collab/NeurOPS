@@ -4,8 +4,11 @@ from collections import defaultdict
 from app.models import FinancialSale, Sale
 from app.services import deuda_service
 from app.services.comercial_vocabulario import venta_completada
+from app.services.fuente_service import SETTERS, normalizar
 from app.services.lead_cobro_service import UMBRAL_DEUDA
 from app.services.sheets_service import SheetsService
+
+NOMBRES = {normalizar(s): s for s in SETTERS}
 
 
 class PlanCobro:
@@ -30,11 +33,14 @@ class PlanCobro:
         programa = cuota.programa_code if cuota else programa
         plan = self.planes.get((cid, programa, venta), {})
         pagos = self.por_venta[venta] if venta else self.por_cliente.get(cid, ())
-        tipos = []
+        tipos, setters = [], set()
         for p in pagos:
             codigo, tipo = SheetsService.parse_tipo_pago(p.tipo_pago)
             if (p.monto or 0) > 0 and (venta or not programa or not codigo or codigo == programa):
                 tipos.append(tipo)
+                nombre = NOMBRES.get(normalizar(p.setter))
+                if nombre:
+                    setters.add(nombre)
 
         pagadas = plan.get('pagadas', 0)
         parciales = tipos.count('parcial')
@@ -45,6 +51,7 @@ class PlanCobro:
         inicio = max(int(parciales > 0), abonadas - pagadas)
         numero = cuota.numero_cuota if cuota else 1
         return {
+            'setter_venta': next(iter(setters)) if len(setters) == 1 else None,
             'tras_sena': sena,
             'ya_pago': bool(pagadas or 'cuota' in tipos),
             'pagos_anteriores': bool(pagadas or 'cuota' in tipos or abonadas + tipos.count('seña') > 1),
