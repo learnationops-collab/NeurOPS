@@ -4,10 +4,10 @@
 // Filtros (ADR-W572): cuándo vence (o venció), señas por convertir o cuotas de quienes ya pagan, y si es
 // cobrable. Cada tarjeta se marca cobrable o no, y «Pedir update» le pregunta a quien le cobra qué pasó.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarCheck, CircleDollarSign, Clock, Reply, PhoneCall, Send, ThumbsDown, ThumbsUp, Wallet } from 'lucide-react';
-import { Button, IconButton, Input, Segmented, Select } from '../../../components/standard';
+import { ArrowDown, ArrowUp, CalendarCheck, CircleDollarSign, Clock, Reply, PhoneCall, Send, ThumbsDown, ThumbsUp, Wallet } from 'lucide-react';
+import { Aura, Input, Segmented, Select } from '../../../components/standard';
 import toast from 'react-hot-toast';
-import { Hueso, Renglon, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
+import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import { money } from './seguimientosPiezas';
@@ -25,8 +25,10 @@ const grupoDe = (dias) => GRUPOS.find(g => g.es(dias));
 
 // Rango de días respecto de hoy (negativo = vencida hace N días).
 const INF = 100000;
+// Desplegable con tildes (Mario: «permíteme seleccionar más de uno»): sin nada tildado, vencidas y próximos 7 días.
+const CUANDO_DEFECTO = [-INF, 7];
 const CUANDO = [
-    { value: '', label: 'Vencidas y próximos 7 días', rango: [-INF, 7] },
+    { value: 'hoy', label: 'Vencen hoy', rango: [0, 0] },
     { value: 'prox7', label: 'Por vencer · 7 días', rango: [0, 7] },
     { value: 'prox14', label: 'Por vencer · 14 días', rango: [0, 14] },
     { value: 'venc7', label: 'Vencidas · últimos 7 días', rango: [-7, -1] },
@@ -63,6 +65,10 @@ const cuando = (dias, fecha) => {
 };
 
 const recordar = (k, def) => localStorage.getItem(`seguir:cuotas-${k}`) ?? def;
+const useRecordadoLista = (k) => {
+    const [v, setV] = useState(() => { try { const x = JSON.parse(recordar(k, '[]')); return Array.isArray(x) ? x : []; } catch { return []; } });
+    return [v, (nuevo) => { setV(nuevo); localStorage.setItem(`seguir:cuotas-${k}`, JSON.stringify(nuevo)); }];
+};
 const useRecordado = (k, def) => {
     const [v, setV] = useState(() => recordar(k, def));
     return [v, (nuevo) => { setV(nuevo); localStorage.setItem(`seguir:cuotas-${k}`, nuevo); }];
@@ -98,53 +104,72 @@ const tipoDe = (item) => {
 };
 
 const Pedido = ({ pedido }) => {
-    if (!pedido) return null;
+    if (!pedido) return <span className="cz-nada" aria-label="Sin update">—</span>;
     if (pedido.respondido) {
-        return <small className="meta-v6 ok sg-cuota__pedido" title={pedido.respuesta || ''}><Reply size={12} aria-hidden="true" />{pedido.para || 'Respondió'} respondió</small>;
+        return <span className="cz-pedido cz-pedido--ok" title={pedido.respuesta || ''}><Reply size={12} aria-hidden="true" />{pedido.para || 'Respondió'}</span>;
     }
-    return <small className="meta-v6 w sg-cuota__pedido" title="Update pedido, sin respuesta todavía"><Clock size={12} aria-hidden="true" />Update a {pedido.para || 'triage'}</small>;
+    return <span className="cz-pedido cz-pedido--espera" title="Update pedido, sin respuesta todavía"><Clock size={12} aria-hidden="true" />{pedido.para || 'Triage'}</span>;
 };
 
-const CuotaCard = ({ item, cls, orden, escalonar, onOpen, onMarcar, onPedir }) => {
+// 👍 / 👎 en una sola píldora: marcan cobrable o no; tocar la marcada la quita.
+export const Voto = ({ valor, onVotar, etiqueta = '' }) => (
+    <span className="cz-voto" role="group" aria-label="¿Cobrable?">
+        <button type="button" className="cz-voto__si" aria-pressed={valor === true} title={valor === true ? 'Cobrable · tocá para quitar' : `Marcar ${etiqueta}cobrable`}
+            onClick={(e) => { e.stopPropagation(); onVotar(valor === true ? null : true); }}><ThumbsUp size={14} aria-hidden="true" /></button>
+        <button type="button" className="cz-voto__no" aria-pressed={valor === false} title={valor === false ? 'No cobrable · tocá para quitar' : `Marcar ${etiqueta}no cobrable`}
+            onClick={(e) => { e.stopPropagation(); onVotar(valor === false ? null : false); }}><ThumbsDown size={14} aria-hidden="true" /></button>
+    </span>
+);
+
+// La barrita de urgencia: más atrasada, más alta su intensidad (0 a 1, tope a los 60 días).
+const urgencia = (dias) => (dias >= 0 ? 0.25 : Math.min(1, 0.4 + (-dias / 60) * 0.6));
+
+const CuotaFila = ({ item, orden, escalonar, elegido, onElegir, onOpen, onMarcar, onPedir }) => {
     const c = item.cuota;
     const mas = item.cuotas.length - 1;
     const tipo = tipoDe(item);
-    const abrir = () => onOpen(item);
-    const parar = (fn) => (e) => { e.stopPropagation(); fn(); };
+    const g = grupoDe(c.dias);
     return (
-        <div role="button" tabIndex={0} className={`sg-card sg-card--${cls} sg-cuota${item.cobrable === false ? ' sg-cuota--no' : ''}`}
-            onClick={abrir} onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(); } }}
-            title={item.programa_nombre || undefined} style={{ animationDelay: `${escalonar ? escalonDe(orden) : 0}ms` }}>
-            <span className="sg-card__top">
-                <span className="sg-card__tipo" title={tipo.tip} aria-hidden="true">{tipo.icon}</span>
-                <span className="sg-card__tipo-txt">{tipo.txt}</span>
-                <span className="sg-card__cuando sg-cuota__cuando">{cuando(c.dias, c.fecha_vencimiento)}</span>
-            </span>
-            <b className="sg-card__nombre">{item.lead_name}</b>
-            {item.pedido && <span className="chips-v6"><Pedido pedido={item.pedido} /></span>}
-            <span className="sg-card__pie">
-                <span className="sg-cuota__acciones">
-                    <IconButton size="sm" icon={<ThumbsUp size={14} />} label={item.cobrable === true ? 'Cobrable (quitar la marca)' : 'Marcar cobrable'}
-                        pressed={item.cobrable === true} className={item.cobrable === true ? 'sg-cuota__si' : ''}
-                        onClick={parar(() => onMarcar([item], item.cobrable === true ? null : true))} />
-                    <IconButton size="sm" icon={<ThumbsDown size={14} />} label={item.cobrable === false ? 'No cobrable (quitar la marca)' : 'Marcar no cobrable'}
-                        pressed={item.cobrable === false} className={item.cobrable === false ? 'sg-cuota__nope' : ''}
-                        onClick={parar(() => onMarcar([item], item.cobrable === false ? null : false))} />
-                    <IconButton size="sm" icon={<Send size={14} />} label={`Pedir update${item.cobra ? ` a ${item.cobra.nombre}` : ''}`}
-                        onClick={parar(() => onPedir([item]))} />
-                </span>
-                <span className="sg-cuota__monto">
-                    {mas > 0 && <small title={`${mas} cuota${mas === 1 ? '' : 's'} más · ${money(item.por_cobrar)} en total`}>+{mas}</small>}
-                    <b>{money(c.monto)}</b>
-                </span>
-            </span>
-        </div>
+        <tr className={`cz-fila cz-fila--${g.cls}${item.cobrable === false ? ' cz-fila--no' : ''}${elegido ? ' is-elegida' : ''}`} onClick={() => onOpen(item)}
+            style={{ '--u': urgencia(c.dias), animationDelay: `${escalonar ? escalonDe(orden) : 0}ms` }}>
+            <td className="cz-check" onClick={(e) => e.stopPropagation()}>
+                <input type="checkbox" checked={elegido} onChange={onElegir} aria-label={`Elegir a ${item.lead_name}`} />
+            </td>
+            <td className="cz-cliente">
+                <button type="button" className="cz-nombre" onClick={(e) => { e.stopPropagation(); onOpen(item); }}>{item.lead_name}</button>
+                {item.programa_nombre && <small>{item.programa_nombre}</small>}
+            </td>
+            <td className="cz-tipo"><span title={tipo.tip}>{tipo.icon}{tipo.txt}</span></td>
+            <td className="cz-vence"><span>{cuando(c.dias, c.fecha_vencimiento)}</span></td>
+            <td className="cz-monto">
+                {mas > 0 && <small title={`${mas} cuota${mas === 1 ? '' : 's'} más · ${money(item.por_cobrar)} en total`}>+{mas}</small>}
+                <b>{money(c.monto)}</b>
+            </td>
+            <td className="cz-update"><Pedido pedido={item.pedido} /></td>
+            <td className="cz-acciones">
+                <Voto valor={item.cobrable} onVotar={(v) => onMarcar([item], v)} />
+                <button type="button" className="cz-pedir" title={`Pedir update${item.cobra ? ` a ${item.cobra.nombre}` : ''}`}
+                    aria-label={`Pedir update de ${item.lead_name}`} onClick={(e) => { e.stopPropagation(); onPedir([item]); }}>
+                    <Send size={14} aria-hidden="true" />
+                </button>
+            </td>
+        </tr>
     );
 };
 
+const COLUMNAS = [
+    { clave: 'cliente', label: 'Cliente', ordena: (a, b) => a.lead_name.localeCompare(b.lead_name, 'es') },
+    { clave: 'tipo', label: 'Tipo' },
+    { clave: 'vence', label: 'Vence', ordena: (a, b) => a.cuota.dias - b.cuota.dias },
+    { clave: 'monto', label: 'Monto', ordena: (a, b) => a.cuota.monto - b.cuota.monto, cls: 'cz-th--der' },
+    { clave: 'update', label: 'Update' },
+    { clave: 'acciones', label: '', cls: 'cz-th--der' },
+];
+
 const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
     const [alcance, elegirAlcance] = useRecordado('alcance', 'mias');
-    const [cuandoF, setCuando] = useRecordado('cuando', '');
+    const [cuandoF, setCuando] = useRecordadoLista('cuandos');
+    const conRango = cuandoF.includes('rango');
     const [tipoF, setTipo] = useRecordado('tipo', '');
     const [cobrableF, setCobrable] = useRecordado('cobrable', '');
     const [desde, setDesde] = useRecordado('desde', isoHoy());
@@ -157,9 +182,14 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
     const [cargando, setCargando] = useState(false);
     const [recarga, setRecarga] = useState(0);
     const [pidiendo, setPidiendo] = useState(null);
+    const [orden, setOrden] = useState({ col: 'vence', dir: 1 });
+    // Las filas tildadas: «Pedir update» es para esas (Mario: «es de los específicos, no de todos»).
+    const [elegidos, setElegidos] = useState(() => new Set());
+    const alternar = (id) => setElegidos(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+    const ordenar = (col) => setOrden(o => (o.col === col ? { col, dir: -o.dir } : { col, dir: col === 'monto' ? -1 : 1 }));
 
     // Cuántos días hacia adelante hacen falta: 14 para los filtros fijos, hasta la fecha elegida con «Elegir fechas».
-    const diasAdelante = cuandoF === 'rango' ? Math.min(365, Math.max(14, diasDesdeHoy(hasta))) : 14;
+    const diasAdelante = conRango ? Math.min(365, Math.max(14, diasDesdeHoy(hasta))) : 14;
 
     useEffect(() => {
         let vivo = true;
@@ -185,19 +215,30 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
         elegirAlcance(v);
     };
 
-    const rango = cuandoF === 'rango'
+    const rangos = cuandoF.length === 0 ? [CUANDO_DEFECTO] : cuandoF.map(v => (v === 'rango'
         ? [diasDesdeHoy(desde <= hasta ? desde : hasta), diasDesdeHoy(desde <= hasta ? hasta : desde)]
-        : (CUANDO.find(o => o.value === cuandoF) || CUANDO[0]).rango;
+        : CUANDO.find(o => o.value === v)?.rango)).filter(Boolean);
+    const claveRangos = JSON.stringify(rangos);
 
     // Un cliente entra si alguna de sus cuotas cae en el rango; la tarjeta muestra la primera que cae.
     const lista = useMemo(() => (items || []).flatMap(item => {
-        const c = item.cuotas.find(x => x.dias >= rango[0] && x.dias <= rango[1]);
+        const c = item.cuotas.find(x => rangos.some(([a, b]) => x.dias >= a && x.dias <= b));
         if (!c) return [];
         if (tipoF === 'sena' && !item.tras_sena) return [];
         if (tipoF === 'cuota' && item.tras_sena) return [];
         if (!pasaCobrable(item.cobrable, cobrableF)) return [];
         return [{ ...item, cuota: c }];
-    }), [items, rango[0], rango[1], tipoF, cobrableF]); // eslint-disable-line react-hooks/exhaustive-deps
+    }), [items, claveRangos, tipoF, cobrableF]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const ordenada = useMemo(() => {
+        const col = COLUMNAS.find(c => c.clave === orden.col);
+        return col?.ordena ? [...lista].sort((a, b) => col.ordena(a, b) * orden.dir) : lista;
+    }, [lista, orden]);
+
+    const visiblesElegidos = lista.filter(i => elegidos.has(i.client_id));
+    const todosElegidos = lista.length > 0 && visiblesElegidos.length === lista.length;
+    const elegirTodos = () => setElegidos(todosElegidos ? new Set() : new Set(lista.map(i => i.client_id)));
+    const objetivo = visiblesElegidos.length ? visiblesElegidos : lista;
 
     const total = lista.reduce((s, i) => s + (i.por_cobrar || 0), 0);
     const vencido = lista.reduce((s, i) => s + (i.vencido || 0), 0);
@@ -225,12 +266,14 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
                     <span className="sg-sec__ico" aria-hidden="true"><Wallet size={18} /></span>
                     <h3 className="flex-1">Cuotas por cobrar</h3>
                 </div>
-                <div className="sg-grid" aria-hidden="true">
-                    {[0, 1, 2].map(i => (
-                        <div key={i} className="sg-card sg-card--hueso">
-                            <span className="sg-card__top"><Hueso alto={28} ancho={28} radio={9} paso={i} /><Hueso alto={22} ancho={80} radio={8} paso={i} style={{ marginLeft: 'auto' }} /></span>
-                            <Renglon alto={26}><Hueso alto={17} ancho="60%" paso={i} /></Renglon>
-                            <span className="sg-card__pie"><Hueso alto={12} ancho="40%" paso={i} /><Hueso alto={26} ancho={70} paso={i} /></span>
+                <div className="cz-tabla-caja" aria-hidden="true">
+                    {[0, 1, 2, 3].map(i => (
+                        <div key={i} className="cz-hueso">
+                            <Hueso alto={16} ancho={16} radio={5} paso={i} />
+                            <Hueso alto={14} ancho="28%" paso={i} />
+                            <Hueso alto={22} ancho={90} radio={999} paso={i} style={{ marginLeft: 'auto' }} />
+                            <Hueso alto={16} ancho={60} paso={i} />
+                            <Hueso alto={30} ancho={110} radio={999} paso={i} />
                         </div>
                     ))}
                 </div>
@@ -241,6 +284,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
 
     return (
         <section className="sg-sec sg-sec--cuotas">
+            <Aura colors={['#FF3FA4', '#8B5CF6', '#3B82F6']} soft className="cz-aura" />
             <div className="sg-sec__cab">
                 <span className="sg-sec__ico" aria-hidden="true"><Wallet size={18} /></span>
                 <h3 className="min-w-0">Cuotas por cobrar</h3>
@@ -258,8 +302,9 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
             </div>
 
             <div className="sg-cuotas__filtros">
-                <Select size="sm" value={cuandoF} options={CUANDO} onChange={setCuando} label="Cuándo vence" />
-                {cuandoF === 'rango' && (
+                <Select size="sm" multiple value={cuandoF} options={CUANDO} onChange={setCuando} label="Cuándo vence"
+                    placeholder="Vencidas y próximos 7 días" />
+                {conRango && (
                     <span className="sg-cuotas__fechas">
                         <Input variant="date" type="date" value={desde} max={hasta} onChange={(e) => e.target.value && setDesde(e.target.value)} aria-label="Desde" />
                         <span aria-hidden="true">→</span>
@@ -270,24 +315,57 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
                 <Select size="sm" value={cobrableF} options={COBRABLE} onChange={setCobrable} label="Cobrable" />
                 {lista.length > 0 && (
                     <span className="sg-cuotas__tanda">
-                        <IconButton size="sm" icon={<ThumbsUp size={14} />} label={`Marcar las ${lista.length} como cobrables`} onClick={() => marcar(lista, true)} />
-                        <IconButton size="sm" icon={<ThumbsDown size={14} />} label={`Marcar las ${lista.length} como no cobrables`} onClick={() => marcar(lista, false)} />
-                        <Button size="sm" icon={<Send size={14} />} onClick={() => setPidiendo(lista)}>Pedir update · {lista.length}</Button>
+                        <span className={`cz-tanda__txt${visiblesElegidos.length ? ' is-elegidas' : ''}`}>
+                            {visiblesElegidos.length ? `${visiblesElegidos.length} elegida${visiblesElegidos.length === 1 ? '' : 's'}` : `Las ${lista.length}`}
+                        </span>
+                        <Voto valor={undefined} etiqueta={`${visiblesElegidos.length ? 'las elegidas' : `las ${lista.length}`} como `}
+                            onVotar={(v) => v !== null && marcar(objetivo, v)} />
+                        <button type="button" className="cz-pedir cz-pedir--ancho" disabled={!visiblesElegidos.length}
+                            title={visiblesElegidos.length ? 'Preguntar en Ágora qué pasó con las elegidas' : 'Tildá las filas a las que querés pedir update'}
+                            onClick={() => setPidiendo(visiblesElegidos)}>
+                            <Send size={14} aria-hidden="true" />Pedir update{visiblesElegidos.length ? ` · ${visiblesElegidos.length}` : ''}
+                        </button>
                     </span>
                 )}
             </div>
 
             {lista.length === 0 && <div className="sg-vacio" style={{ color: '#34d399' }}>✓ Nada por cobrar con estos filtros.</div>}
-            <div className="sg-grid sg-grid--llena" style={{ opacity: cargando ? 0.45 : 1, transition: 'opacity .2s' }}>
-                {lista.map((item, i) => (
-                    <CuotaCard key={item.client_id} item={item} cls={grupoDe(item.cuota.dias).cls} orden={i} escalonar={entrando}
-                        onOpen={onOpen} onMarcar={marcar} onPedir={setPidiendo} />
-                ))}
-            </div>
+            {lista.length > 0 && (
+                <div className="cz-tabla-caja" style={{ opacity: cargando ? 0.45 : 1 }}>
+                    <table className="cz-tabla">
+                        <thead>
+                            <tr>
+                                <th className="cz-check" scope="col">
+                                    <input type="checkbox" checked={todosElegidos} aria-label="Elegir todas"
+                                        ref={(el) => { if (el) el.indeterminate = visiblesElegidos.length > 0 && !todosElegidos; }}
+                                        onChange={elegirTodos} />
+                                </th>
+                                {COLUMNAS.map(col => (
+                                    <th key={col.clave} className={col.cls} scope="col"
+                                        aria-sort={orden.col === col.clave ? (orden.dir > 0 ? 'ascending' : 'descending') : undefined}>
+                                        {col.ordena ? (
+                                            <button type="button" onClick={() => ordenar(col.clave)} className={orden.col === col.clave ? 'is-activo' : ''}>
+                                                {col.label}
+                                                {orden.col === col.clave && (orden.dir > 0 ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />)}
+                                            </button>
+                                        ) : col.label}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {ordenada.map((item, i) => (
+                                <CuotaFila key={item.client_id} item={item} orden={i} escalonar={entrando} elegido={elegidos.has(item.client_id)}
+                                    onElegir={() => alternar(item.client_id)} onOpen={onOpen} onMarcar={marcar} onPedir={setPidiendo} />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
 
             {pidiendo && (
                 <PedirUpdateCobro items={pidiendo} onCerrar={() => setPidiendo(null)}
-                    onEnviado={() => { setPidiendo(null); setRecarga(n => n + 1); }} />
+                    onEnviado={() => { setPidiendo(null); setElegidos(new Set()); setRecarga(n => n + 1); }} />
             )}
         </section>
     );

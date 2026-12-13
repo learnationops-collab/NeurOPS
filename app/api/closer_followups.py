@@ -101,8 +101,10 @@ def marcar_cobrable():
 def pedir_update_de_cobros():
     """«Pedir update» de uno o varios cobros (ADR-W572): un pedido de actualización por cliente, a quien le
     cobra (o a quien se elija), con aviso en su campanita. Responde en la ficha, como cualquier pedido.
-    Cuerpo: `{items: [{appointment_id, para_id, mensaje}]}`."""
+    También va a Ágora, al canal Ventas · General, etiquetando a esa persona (`cobros_agora`).
+    Cuerpo: `{items: [{appointment_id, para_id, mensaje, lead, texto, detalle}]}`."""
     from app.models import User
+    from app.services import cobros_agora
     from app.services import pedido_actualizacion_service as pedidos
 
     if current_user.role not in ['closer', 'triage', 'admin']:
@@ -124,6 +126,8 @@ def pedir_update_de_cobros():
             db.session.rollback()
             errores += 1
             continue
+        cobros_agora.publicar(it.get('lead') or '', para, current_user, it.get('texto') or mensaje,
+                              it.get('detalle') if isinstance(it.get('detalle'), dict) else None)
         creados.append({'appointment_id': appt.id, 'client_id': appt.client_id, 'pedido_id': p.id, 'para': para.username})
     return jsonify({"creados": creados, "errores": errores}), 201 if creados else 400
 

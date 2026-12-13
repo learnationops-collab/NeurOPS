@@ -1,6 +1,7 @@
 // «Pedir update» de uno o varios cobros (ADR-W572): a quien le cobra a cada cliente le llega un pedido de
 // actualización en la campanita («¿qué pasó con esta persona?») y responde desde la ficha, como cualquier
-// pedido (ADR-W275). Con varios, cada uno va a su responsable; se puede mandar todo a otra persona.
+// pedido (ADR-W275). Además sale en Ágora, en Ventas · General, etiquetando a esa persona. Con varios, cada uno va a
+// su responsable; se puede mandar todo a otra persona.
 import { useEffect, useMemo, useState } from 'react';
 import { Send } from 'lucide-react';
 import { Button, Modal, ModalHeader, Select, TextArea } from '../../../components/standard';
@@ -13,6 +14,16 @@ const detalle = (item) => {
     const que = item.tras_sena ? 'Saldo de la seña' : c.numero_cuota ? `Cuota ${c.numero_cuota}` : 'Cobro';
     const cuando = c.dias < 0 ? `vencida hace ${-c.dias} día${c.dias === -1 ? '' : 's'}` : c.dias === 0 ? 'vence hoy' : `vence en ${c.dias} días`;
     return `${item.lead_name}: ${que} de ${money(c.monto)}, ${cuando}.`;
+};
+
+const cajas = (item) => {
+    const c = item.cuota;
+    return {
+        tipo: item.tras_sena ? 'Saldo de la seña' : c.agendado ? 'Cobro agendado' : c.numero_cuota ? `Cuota ${c.numero_cuota}${item.cuotas_plan ? ` de ${item.cuotas_plan}` : ''}` : 'Cobro',
+        monto: money(c.monto),
+        vence: c.dias < 0 ? `Hace ${-c.dias} días` : c.dias === 0 ? 'Hoy' : `En ${c.dias} días`,
+        atrasada: c.dias < 0,
+    };
 };
 
 const PedirUpdateCobro = ({ items, onCerrar, onEnviado }) => {
@@ -52,6 +63,8 @@ const PedirUpdateCobro = ({ items, onCerrar, onEnviado }) => {
         try {
             const envio = items.filter(destinoDe).map(i => ({
                 appointment_id: i.id, para_id: destinoDe(i), mensaje: `${texto}\n${detalle(i)}`,
+                // Para la tarjeta de Ágora (Ventas · General): el lead, el texto y el cobro en cajas.
+                lead: i.lead_name, texto, detalle: cajas(i),
             }));
             const { data } = await api.post('/closer/followups/cuotas/pedir-update', { items: envio });
             const n = data.creados?.length || 0;
@@ -81,7 +94,7 @@ const PedirUpdateCobro = ({ items, onCerrar, onEnviado }) => {
                     </div>
                 )}
                 <TextArea value={mensaje} onChange={(e) => setMensaje(e.target.value)} aria-label="Mensaje" />
-                <p className="pu-cobro__detalle">{uno ? detalle(items[0]) : 'Se suma el detalle de cada cobro.'}</p>
+                <p className="pu-cobro__detalle">{uno ? detalle(items[0]) : 'Se suma el detalle de cada cobro.'} Sale en Ágora · Ventas General.</p>
                 <div className="pu-cobro__pie">
                     {sinDestino > 0 && <small>{sinDestino} sin responsable: elegí a quién mandarlos.</small>}
                     <Button variant="primary" icon={<Send size={14} />} disabled={enviando || !mensaje.trim() || sinDestino === items.length}

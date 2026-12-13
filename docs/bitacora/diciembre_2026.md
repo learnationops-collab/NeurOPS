@@ -1305,3 +1305,4 @@
 - Filtros: cuándo vence (por vencer en 7 o 14 días, vencidas en los últimos 7 días, el último mes, hasta 45 días, más de 30, todas, o un rango de fechas), señas por convertir o cuotas de quienes ya pagan, y cobrables / sin marcar / no cobrables.
 - Cada tarjeta se marca cobrable o no cobrable; también todas las filtradas de una vez. Las no cobrables no se ven por defecto.
 - «Pedir update» le pregunta a quien le cobra al cliente qué pasó, de a uno o a todas las filtradas (cada una a su responsable). La tarjeta muestra si el update está esperando o ya respondieron.
+- Ajuste: Cuotas por cobrar en tabla ordenable; «Cuándo vence» admite varias opciones a la vez; las filas se tildan y «Pedir update» va solo a las tildadas, también como tarjeta en Ágora (Ventas · General) etiquetando a quien cobra.
