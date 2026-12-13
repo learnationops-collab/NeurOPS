@@ -42,6 +42,10 @@ class Client(ConPersona, ConSegmento, db.Model):
     baja_at = db.Column(db.DateTime, nullable=True, index=True)
     baja_motivo = db.Column(db.String(255), nullable=True)
     baja_por_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    # Cobrable o no, marcado a mano en Seguir › Cuotas por cobrar (ADR-W572). NULL = sin marcar.
+    cobrable = db.Column(db.Boolean, nullable=True)
+    cobrable_por_id = db.Column(db.Integer, nullable=True)
+    cobrable_at = db.Column(db.DateTime, nullable=True)
     # El anuncio por el que llegó este cliente, elegido a mano por el setter para sus VENTAS
     # (18/10/2026): manda sobre lo que diga ManyChat para todos sus pagos, así una palabra clave
     # equivocada se puede cambiar (`ventas_palabra_clave_service`, `anuncios_service.claves_de_cobros`).

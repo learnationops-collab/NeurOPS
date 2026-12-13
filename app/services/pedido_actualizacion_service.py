@@ -61,10 +61,12 @@ def puede_responder(pedido, usuario):
             and (usuario.id == pedido.recipient_id or usuario.tiene_rol(ROL_CONFIRMA) or usuario.tiene_rol('admin')))
 
 
-def crear(appt, usuario, mensaje, archivo):
+def crear(appt, usuario, mensaje, archivo, para=None):
+    """`para`: a quién va el pedido. Sin él, a quien confirma (Dari). Cuotas por cobrar lo manda a quien
+    cobra a ese cliente (ADR-W572)."""
     mensaje = (mensaje or '').strip()
     audio, tipo = _audio(archivo)
-    para = quien_confirma()
+    para = para or quien_confirma()
     pedido = UpdateRequest(appointment_id=appt.id, person_uuid=appt.person_uuid, requested_by=usuario.id,
                            recipient_id=para.id if para else None, message=mensaje or None,
                            audio=audio, audio_mime=tipo)

@@ -113,3 +113,30 @@
 .sg-cuotas__grupo b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;
   background:color-mix(in srgb,var(--c) 55%,transparent)}
 .sg-cuota{min-height:0}
+
+/* Cuotas por cobrar: filtros, marcas y Pedir update (ADR-W572). */
+.sg-cuotas__filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px}
+.sg-cuotas__fechas{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:12px}
+.sg-cuotas__fechas .ui-input{height:32px;font-size:12px;padding:0 8px}
+.sg-cuotas__tanda{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.sg-cuota{outline:none}
+.sg-cuota:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sg-cuota__acciones{display:inline-flex;gap:4px}
+.sg-cuota__acciones .ui-ibtn{opacity:.55;transition:opacity .15s}
+.sg-cuota:hover .sg-cuota__acciones .ui-ibtn,.sg-cuota__acciones .ui-ibtn:focus-visible,.sg-cuota__acciones .ui-ibtn[aria-pressed="true"]{opacity:1}
+@media (hover:none){.sg-cuota__acciones .ui-ibtn{opacity:1}}
+.sg-cuota__acciones .ui-ibtn.ui-ibtn.sg-cuota__si[aria-pressed="true"]{color:#7DEAC0;border-color:color-mix(in srgb,#2fbf8f 45%,transparent);background:color-mix(in srgb,#2fbf8f 20%,transparent)}
+.sg-cuota__acciones .ui-ibtn.ui-ibtn.sg-cuota__nope[aria-pressed="true"]{color:#F5A99C;border-color:color-mix(in srgb,#e85c4a 45%,transparent);background:color-mix(in srgb,#e85c4a 20%,transparent)}
+.sg-cuota--no{opacity:.55}
+.sg-cuota--no .sg-card__nombre{text-decoration:line-through;text-decoration-color:rgba(245,169,156,.6)}
+.sg-cuota__pedido{display:inline-flex;align-items:center;gap:5px}
+.pu-cobro__cuerpo{display:flex;flex-direction:column;gap:14px;padding:4px 2px 2px}
+.pu-cobro__fila{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:#94a3b8}
+.pu-cobro__reparto{display:flex;flex-wrap:wrap;gap:6px}
+.pu-cobro__reparto span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:12px;font-weight:700;
+  color:#BFD3FF;background:color-mix(in srgb,#4e8bd8 14%,transparent)}
+.pu-cobro__reparto b{min-width:22px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;background:color-mix(in srgb,#4e8bd8 55%,transparent)}
+.pu-cobro__reparto .pu-cobro__sin{color:#F3D08A;background:color-mix(in srgb,#d9a441 14%,transparent)}
+.pu-cobro__detalle{margin:0;font-size:12px;font-weight:600;color:#64748b}
+.pu-cobro__pie{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.pu-cobro__pie small{margin-right:auto;font-size:12px;font-weight:700;color:#F3D08A}

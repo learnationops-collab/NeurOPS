@@ -68,15 +68,75 @@ def get_followups_cuotas():
     if current_user.role not in ['closer', 'triage', 'admin']:
         return jsonify({"message": "Forbidden"}), 403
     try:
-        dias = min(31, max(0, int(request.args.get('dias', 7))))
+        dias = min(365, max(0, int(request.args.get('dias', 14))))
     except (TypeError, ValueError):
-        dias = 7
+        dias = 14
     # «Mías» por defecto, también para un admin en el mazo; «todas» solo con el rol admin.
     alcance = 'todas' if request.args.get('alcance') == 'todas' else 'mias'
     return jsonify({
         "items": CloserFollowUpService.cuotas_por_cobrar(current_user, alcance=alcance, dias=dias),
         "puede_ver_todas": current_user.tiene_rol('admin'),
     }), 200
+
+
+@bp.route('/followups/cuotas/cobrable', methods=['POST'])
+@login_required
+def marcar_cobrable():
+    """Cobrable (true), no cobrable (false) o sin marcar (null) para uno o varios clientes, desde Cuotas por
+    cobrar (ADR-W572). Cuerpo: `{client_ids: [...], cobrable}`."""
+    if current_user.role not in ['closer', 'triage', 'admin']:
+        return jsonify({"message": "Forbidden"}), 403
+    datos = request.get_json(silent=True) or {}
+    valor, ids = datos.get('cobrable'), datos.get('client_ids')
+    if valor not in (True, False, None):
+        return jsonify({"message": "cobrable tiene que ser true, false o null"}), 400
+    if not isinstance(ids, list) or not ids or len(ids) > 500 or not all(isinstance(i, int) for i in ids):
+        return jsonify({"message": "Mandá entre 1 y 500 clientes"}), 400
+    marcados = CloserFollowUpService.marcar_cobrable(ids, valor, current_user)
+    return jsonify({"marcados": marcados, "cobrable": valor}), 200
+
+
+@bp.route('/followups/cuotas/pedir-update', methods=['POST'])
+@login_required
+def pedir_update_de_cobros():
+    """«Pedir update» de uno o varios cobros (ADR-W572): un pedido de actualización por cliente, a quien le
+    cobra (o a quien se elija), con aviso en su campanita. Responde en la ficha, como cualquier pedido.
+    Cuerpo: `{items: [{appointment_id, para_id, mensaje}]}`."""
+    from app.models import User
+    from app.services import pedido_actualizacion_service as pedidos
+
+    if current_user.role not in ['closer', 'triage', 'admin']:
+        return jsonify({"message": "Forbidden"}), 403
+    items = (request.get_json(silent=True) or {}).get('items') or []
+    if not isinstance(items, list) or not items or len(items) > 300:
+        return jsonify({"message": "Mandá entre 1 y 300 cobros"}), 400
+    creados, errores = [], 0
+    for it in items:
+        appt = db.session.get(Appointment, it.get('appointment_id')) if isinstance(it, dict) else None
+        para = db.session.get(User, it.get('para_id')) if isinstance(it, dict) and it.get('para_id') else None
+        mensaje = (it.get('mensaje') or '').strip() if isinstance(it, dict) else ''
+        if not appt or not para or not para.is_active or not mensaje:
+            errores += 1
+            continue
+        try:
+            p = pedidos.crear(appt, current_user, mensaje, None, para=para)
+        except pedidos.PedidoError:
+            db.session.rollback()
+            errores += 1
+            continue
+        creados.append({'appointment_id': appt.id, 'client_id': appt.client_id, 'pedido_id': p.id, 'para': para.username})
+    return jsonify({"creados": creados, "errores": errores}), 201 if creados else 400
+
+
+@bp.route('/followups/cuotas/closers', methods=['GET'])
+@login_required
+def closers_para_cobros():
+    """A quién se le puede pedir un update de cobro: los closers activos."""
+    from app.models import User
+    if current_user.role not in ['closer', 'triage', 'admin']:
+        return jsonify({"message": "Forbidden"}), 403
+    closers = User.query.filter(User.role == 'closer', User.is_active.is_(True)).order_by(User.username).all()
+    return jsonify({"closers": [{"id": u.id, "nombre": u.username} for u in closers]}), 200
 
 
 @bp.route('/followups/pool-counts', methods=['GET'])

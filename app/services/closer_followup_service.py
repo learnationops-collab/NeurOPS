@@ -868,6 +868,8 @@ class CloserFollowUpService:
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
         lote = CarteraEnLote(ids)
+        responsable = CloserFollowUpService._responsable_de_cobro()
+        pedidos = CloserFollowUpService._ultimo_pedido_por_cliente(ids)
 
         def es_mio(cid, appt, agendado):
             if todas or (por_regla and por_regla(appt)):
@@ -920,7 +922,8 @@ class CloserFollowUpService:
             item['cuota'] = item['cuotas'][0]
             item['cuotas_plan'] = plan['total']
             # Dejó una seña y todavía no pagó ninguna cuota: lo que vence es el saldo de la seña.
-            item['tras_sena'] = bool(primera) and (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
+            # Vale también para un cobro agendado sin plan: lo que define la seña son sus pagos.
+            item['tras_sena'] = (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
                 and not (desglose.get('cuota') or desglose.get('completo'))
             # Un cobro agendado repite el monto de la próxima cuota: suma solo si no hay cuotas del plan.
             vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy)
@@ -928,10 +931,77 @@ class CloserFollowUpService:
                 vencido = item['cuota']['monto'] or 0
             item['vencido'] = round(vencido, 2)
             item['por_cobrar'] = round(sum(c.monto for c in cuotas) or item['cuota']['monto'] or 0, 2)
+            item['cobrable'] = client.cobrable
+            quien = responsable(appt)
+            item['cobra'] = {'id': quien.id, 'nombre': quien.username} if quien else None
+            item['pedido'] = pedidos.get(cid)
             items.append(item)
 
         items.sort(key=lambda i: (i['cuota']['fecha_vencimiento'], -i['por_cobrar']))
         return items
+
+    @staticmethod
+    def _responsable_de_cobro():
+        """Función `appt -> User` con quien le cobra a un cliente, según su última cita: el closer de esa
+        agenda si cobra lo suyo (Andrés); si no, el cobrador (Marlon). Sin cobrador, el closer de la agenda
+        si sigue activo. A esa persona va «Pedir update» de Cuotas por cobrar (ADR-W572)."""
+        quien_cobra, propios = cobrador(), ids_que_cobran_lo_suyo()
+        cache = {}
+
+        def usuario(uid):
+            if uid not in cache:
+                cache[uid] = db.session.get(User, uid) if uid else None
+            return cache[uid]
+
+        def responsable(appt):
+            if quien_cobra and appt.closer_id not in propios:
+                return quien_cobra
+            u = usuario(appt.closer_id)
+            return u if u and u.is_active else quien_cobra
+        return responsable
+
+    @staticmethod
+    def _ultimo_pedido_por_cliente(client_ids):
+        """El último «Pedir update» de cada cliente (sobre cualquiera de sus agendas): para quién fue, si
+        ya respondió y qué dijo."""
+        from sqlalchemy.orm import defer
+        from app.models import UpdateRequest
+
+        salida = {}
+        for tanda in _en_tandas(list(client_ids)):
+            filas = (db.session.query(UpdateRequest, Appointment.client_id)
+                     .join(Appointment, Appointment.id == UpdateRequest.appointment_id)
+                     .filter(Appointment.client_id.in_(tanda))
+                     .options(defer(UpdateRequest.audio), defer(UpdateRequest.reply_audio))
+                     .order_by(UpdateRequest.created_at.desc()))
+            for pedido, cid in filas:
+                if cid in salida:
+                    continue
+                salida[cid] = {
+                    'id': pedido.id,
+                    'para': pedido.recipient.username if pedido.recipient else None,
+                    'creado': pedido.created_at.isoformat() + 'Z' if pedido.created_at else None,
+                    'respondido': pedido.replied_at.isoformat() + 'Z' if pedido.replied_at else None,
+                    'respuesta': pedido.reply or ('Respondió con un audio.' if pedido.reply_audio_mime else None),
+                }
+        return salida
+
+    @staticmethod
+    def marcar_cobrable(client_ids, valor, usuario):
+        """Marca a mano si a estos clientes se les puede cobrar (True), no (False) o los deja sin marcar
+        (None). Devuelve cuántos marcó."""
+        from app.models import Client
+
+        ahora = datetime.utcnow()
+        n = 0
+        for tanda in _en_tandas(list(dict.fromkeys(client_ids))):
+            for cliente in Client.query.filter(Client.id.in_(tanda)):
+                cliente.cobrable = valor
+                cliente.cobrable_por_id = usuario.id if valor is not None else None
+                cliente.cobrable_at = ahora if valor is not None else None
+                n += 1
+        db.session.commit()
+        return n
 
     @staticmethod
     def _cartera_items(closer_id):

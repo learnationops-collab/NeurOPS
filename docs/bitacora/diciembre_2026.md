@@ -1300,3 +1300,8 @@
 - Tocar la tarjeta abre el cobro del cliente para marcarla pagada o reagendarla. La ve quien cobra (el cobrador, o quien cobra lo suyo); admin ve todas.
 - Ajuste: «Mías» por defecto (lo que te toca cobrar más los clientes de tus agendas y tus ventas) y «Todas» para admin. También aparecen los cobros agendados para hoy o antes, aunque no sean una cuota del plan.
 - Ajuste: un cliente sin deuda ya no aparece en Cuotas por cobrar, aunque tenga una cuota sin marcar o un cobro agendado.
+
+### 13/12/2026 · Cuotas por cobrar: filtros, cobrable y Pedir update (ADR-W572)
+- Filtros: cuándo vence (por vencer en 7 o 14 días, vencidas en los últimos 7 días, el último mes, hasta 45 días, más de 30, todas, o un rango de fechas), señas por convertir o cuotas de quienes ya pagan, y cobrables / sin marcar / no cobrables.
+- Cada tarjeta se marca cobrable o no cobrable; también todas las filtradas de una vez. Las no cobrables no se ven por defecto.
+- «Pedir update» le pregunta a quien le cobra al cliente qué pasó, de a uno o a todas las filtradas (cada una a su responsable). La tarjeta muestra si el update está esperando o ya respondieron.

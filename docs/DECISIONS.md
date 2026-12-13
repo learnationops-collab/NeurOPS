@@ -4883,3 +4883,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** nada. El pool «Cobros» sigue igual.
 - **Ajuste (12/12/2026, Mario: «como admin me tienen que aparecer las mías; yo podría seleccionar todas»):** en el mazo un admin entra con el rol closer y la regla del cobrador le dejaba la lista vacía. Ahora `alcance=mias` (por defecto) es lo que le toca por la regla del cobrador más los clientes de sus agendas y sus ventas (última cita, cita de la que salió el plan o el seguimiento, o un pago con él de vendedor); `alcance=todas`, solo con el rol admin (`Segmented` «Mías / Todas»). También entran los cobros agendados (seguimiento de cobro pendiente con fecha de hoy o anterior), que no son cuotas del plan: la tarjeta dice «Agendado» y abre ese seguimiento.
 - **Ajuste 2 (12/12/2026):** un cliente con deuda 0 no aparece, aunque le quede una cuota sin marcar o un cobro agendado (`UMBRAL_DEUDA`).
+
+## ADR-W572: Cuotas por cobrar: filtros, cobrable o no y «Pedir update» a quien cobra
+
+- **Fecha:** 13/12/2026 · **Estado:** implementada · Pedido de Mario: filtrar por vencimiento (por vencer 7/14 días, vencidas en los últimos 7 días, el último mes, más de 30, o un rango de fechas), separar señas por convertir de cuotas de quienes ya pagan, marcar a mano qué es cobrable y pedirle a quien corresponde «¿qué pasó con esta persona?».
+- **Decisión:**
+  - Filtros en la pantalla (`CuotasPorCobrar.jsx`), sobre lo que trae `GET /closer/followups/cuotas` (ahora con `dias` hasta 365; 14 por defecto). Un cliente entra si alguna de sus cuotas cae en el rango y la tarjeta muestra esa. «Señas por convertir» = `tras_sena` (dejó seña y no pagó ninguna cuota), también para cobros agendados sin plan.
+  - `clients.cobrable` (true / false / NULL, con quién y cuándo; migración e2d4f6a8c0b3). `POST /closer/followups/cuotas/cobrable {client_ids, cobrable}` marca una tarjeta o todas las filtradas (p. ej. señas de más de 30 días → no cobrables). Por defecto se ven las cobrables y las sin marcar.
+  - «Pedir update» reusa los pedidos de actualización (ADR-W275) con destinatario: `pedido_actualizacion_service.crear(..., para=)`. Va a quien le cobra al cliente (`_responsable_de_cobro`: el cobrador, o el closer que cobra lo suyo) o a quien se elija; con varios, uno por cliente, con el detalle de cada cobro. La respuesta llega por la campanita y la tarjeta muestra si hay un update esperando o respondido.
+- **Qué se pierde:** nada.
