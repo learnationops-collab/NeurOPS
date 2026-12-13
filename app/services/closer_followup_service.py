@@ -925,6 +925,8 @@ class CloserFollowUpService:
             # Vale también para un cobro agendado sin plan: lo que define la seña son sus pagos.
             item['tras_sena'] = (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
                 and not (desglose.get('cuota') or desglose.get('completo'))
+            # Ya pagó alguna cuota (o el programa completo): «cuotas de quienes ya vienen pagando» en el filtro.
+            item['ya_pago'] = plan['pagadas'] > 0 or bool(desglose.get('cuota') or desglose.get('completo'))
             # Un cobro agendado repite el monto de la próxima cuota: suma solo si no hay cuotas del plan.
             vencido = sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy)
             if not vencido and item['cuota']['agendado'] and item['cuota']['dias'] < 0:

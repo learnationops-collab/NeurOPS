@@ -1306,3 +1306,9 @@
 - Cada tarjeta se marca cobrable o no cobrable; también todas las filtradas de una vez. Las no cobrables no se ven por defecto.
 - «Pedir update» le pregunta a quien le cobra al cliente qué pasó, de a uno o a todas las filtradas (cada una a su responsable). La tarjeta muestra si el update está esperando o ya respondieron.
 - Ajuste: Cuotas por cobrar en tabla ordenable; «Cuándo vence» admite varias opciones a la vez; las filas se tildan y «Pedir update» va solo a las tildadas, también como tarjeta en Ágora (Ventas · General) etiquetando a quien cobra.
+
+### 13/12/2026 · Seguir en pestañas y tablas, riel con estadísticas y barra compacta (ADR-W573)
+- Seguir: pestañas Cobros / Tomadas / Sin tomar en la barra de arriba; todo en tabla ordenable, con filtros de tildes e íconos. El pool sin fecha es la opción «Sin fecha» de «Cuándo».
+- Cuotas: se filtra por señas, cuotas sin pagos y cuotas con pagos (varias a la vez), y por cobrables / sin marcar / no cobrables.
+- Riel: objetivo del día, pendientes por pestaña, cash posible por clase y el pool sin fecha.
+- Barra de arriba: más baja, con lupa en vez de buscador; el Reporte lleva ahí su título, fecha, semana, Hoy / Historial y «Hoy no trabajé».

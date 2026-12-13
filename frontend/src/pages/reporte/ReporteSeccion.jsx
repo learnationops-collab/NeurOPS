@@ -1,7 +1,8 @@
 // Sección «Reporte» (cierre del día) de closer, setter y triage: Hoy (paso a paso, ADR-W431) + Historial. Todo se guarda al escribir;
 // «Enviar reporte» lo manda ya (ADR-W423) y, si no, el día se cierra solo a las 10:00 del día siguiente.
 // Plan y contrato: docs/plan_reporte_unico.md. Mockup: docs/mockups/cierre-del-dia/seccion.html.
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { useAuth } from '../../contexts/AuthContext';
 import { Skeleton, SkeletonPanel } from '../../components/standard';
@@ -61,11 +62,17 @@ export default function ReporteSeccion({ userId, onDia, tabInicial = 'hoy', onVe
         raiz.current?.scrollIntoView({ block: 'start' });
     }, [verDia]);
 
+    // El espacio del closer ofrece su barra de arriba (`#ws-barra`): ahí va la cabecera, más chica (ADR-W573).
+    const [arriba, setArriba] = useState(null);
+    useEffect(() => { setArriba(document.getElementById('ws-barra')); }, []);
+    const cabecera = (
+        <Cabecera dia={diaCab} estado={estado} tab={tab} onTab={setTab} onDia={irADia}
+            onNoLaborable={() => editar({ no_laborable: true }, true)} />
+    );
     return (
         <DetalleCtx.Provider value={setDetalle}>
             <div ref={raiz} className="dc-shell dc-shell--embebido rp">
-                <Cabecera dia={diaCab} estado={estado} tab={tab} onTab={setTab} onDia={irADia}
-                    onNoLaborable={() => editar({ no_laborable: true }, true)} />
+                {arriba ? createPortal(<div className="dc-shell dc-shell--embebido rp rp-arriba">{cabecera}</div>, arriba) : cabecera}
                 {tab === 'hoy' && (
                     !dia ? (error ? <p className="rp-sub">{error}</p> : <Esqueleto />) : (
                         <div key={dia.fecha} className={clsx('rp-col', cargando && 'rp-cargando')}>

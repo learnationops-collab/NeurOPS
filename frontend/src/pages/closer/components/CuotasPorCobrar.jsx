@@ -4,13 +4,14 @@
 // Filtros (ADR-W572): cuándo vence (o venció), señas por convertir o cuotas de quienes ya pagan, y si es
 // cobrable. Cada tarjeta se marca cobrable o no, y «Pedir update» le pregunta a quien le cobra qué pasó.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, CalendarCheck, CircleDollarSign, Clock, Reply, PhoneCall, Send, ThumbsDown, ThumbsUp, Wallet } from 'lucide-react';
+import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, HelpCircle, Reply, PhoneCall, Repeat, Send, ThumbsDown, ThumbsUp, Wallet } from 'lucide-react';
 import { Aura, Input, Segmented, Select } from '../../../components/standard';
 import toast from 'react-hot-toast';
 import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import { money } from './seguimientosPiezas';
+import { CLASES_COBRO, useCuenta } from './RailSeguir';
 import PedirUpdateCobro from './PedirUpdateCobro';
 
 const CLAVE = 'closer:cuotas-por-cobrar';
@@ -27,32 +28,38 @@ const grupoDe = (dias) => GRUPOS.find(g => g.es(dias));
 const INF = 100000;
 // Desplegable con tildes (Mario: «permíteme seleccionar más de uno»): sin nada tildado, vencidas y próximos 7 días.
 const CUANDO_DEFECTO = [-INF, 7];
+const porVencer = <CalendarClock size={14} />, vencida = <AlarmClock size={14} />;
 const CUANDO = [
-    { value: 'hoy', label: 'Vencen hoy', rango: [0, 0] },
-    { value: 'prox7', label: 'Por vencer · 7 días', rango: [0, 7] },
-    { value: 'prox14', label: 'Por vencer · 14 días', rango: [0, 14] },
-    { value: 'venc7', label: 'Vencidas · últimos 7 días', rango: [-7, -1] },
-    { value: 'venc30', label: 'Vencidas · último mes', rango: [-30, -1] },
-    { value: 'venc45', label: 'Vencidas · hasta 45 días', rango: [-45, -1] },
-    { value: 'venc30mas', label: 'Vencidas · más de 30 días', rango: [-INF, -31] },
-    { value: 'vencidas', label: 'Todas las vencidas', rango: [-INF, -1] },
-    { value: 'rango', label: 'Elegir fechas…', rango: null },
+    { value: 'hoy', label: 'Vencen hoy', rango: [0, 0], icon: porVencer, iconColor: '#F3D08A' },
+    { value: 'prox7', label: 'Por vencer · 7 días', rango: [0, 7], icon: porVencer, iconColor: '#7DEAC0' },
+    { value: 'prox14', label: 'Por vencer · 14 días', rango: [0, 14], icon: porVencer, iconColor: '#7DEAC0' },
+    { value: 'venc7', label: 'Vencidas · últimos 7 días', rango: [-7, -1], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'venc30', label: 'Vencidas · último mes', rango: [-30, -1], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'venc45', label: 'Vencidas · hasta 45 días', rango: [-45, -1], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'venc30mas', label: 'Vencidas · más de 30 días', rango: [-INF, -31], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'vencidas', label: 'Todas las vencidas', rango: [-INF, -1], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'rango', label: 'Elegir fechas…', rango: null, icon: <CalendarDays size={14} /> },
 ];
-const TIPOS = [
-    { value: '', label: 'Señas y cuotas' },
-    { value: 'sena', label: 'Señas por convertir' },
-    { value: 'cuota', label: 'Cuotas de quienes ya pagan' },
-];
+// Qué es lo que se cobra (Mario, 13/12/2026): una seña por convertir, la cuota de alguien que todavía no pagó
+// ninguna, o la de alguien que ya viene pagando. Se tildan varias; sin ninguna, todas.
+const ICONO_CLASE = { sena: CircleDollarSign, nuevas: CircleDashed, pagando: Repeat };
+const TIPOS = CLASES_COBRO.map(c => { const I = ICONO_CLASE[c.clave]; return { value: c.clave, label: c.label, icon: <I size={14} />, iconColor: c.color }; });
+export const claseDe = (item) => (item.tras_sena ? 'sena'
+    : (item.ya_pago ?? (item.cuotas || []).some(c => !c.agendado && c.numero_cuota > 1)) ? 'pagando' : 'nuevas');
+// Sin nada tildado, cobrables y sin marcar: las no cobrables se ven solo si se piden.
 const COBRABLE = [
-    { value: '', label: 'Cobrables y sin marcar' },
-    { value: 'si', label: 'Cobrables' },
-    { value: 'sin', label: 'Sin marcar' },
-    { value: 'no', label: 'No cobrables' },
-    { value: 'todas', label: 'Todas' },
+    { value: 'si', label: 'Cobrables', icon: <ThumbsUp size={14} />, iconColor: '#7DEAC0' },
+    { value: 'sin', label: 'Sin marcar', icon: <HelpCircle size={14} /> },
+    { value: 'no', label: 'No cobrables', icon: <ThumbsDown size={14} />, iconColor: '#F5A99C' },
 ];
-const pasaCobrable = (c, filtro) => ({
-    '': c !== false, si: c === true, sin: c == null, no: c === false, todas: true,
-}[filtro]);
+const marcaDe = (c) => (c === true ? 'si' : c === false ? 'no' : 'sin');
+const pasaCobrable = (c, filtro) => (filtro.length ? filtro.includes(marcaDe(c)) : c !== false);
+// Lo que suma un cliente dentro de un rango de días: sus cuotas del plan que caen ahí o, sin plan, el cobro agendado.
+const montoEn = (item, a, b) => {
+    const en = item.cuotas.filter(c => c.dias >= a && c.dias <= b);
+    const plan = en.filter(c => !c.agendado);
+    return (plan.length ? plan : en.slice(0, 1)).reduce((s, c) => s + (c.monto || 0), 0);
+};
 
 const isoHoy = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const diasDesdeHoy = (iso) => Math.round((new Date(`${iso}T00:00:00`) - new Date(`${isoHoy()}T00:00:00`)) / 864e5);
@@ -74,33 +81,13 @@ const useRecordado = (k, def) => {
     return [v, (nuevo) => { setV(nuevo); localStorage.setItem(`seguir:cuotas-${k}`, nuevo); }];
 };
 
-// El total cuenta hasta su valor al entrar y cada vez que cambia.
-const quieto = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const useCuenta = (valor, ms = 700) => {
-    const [v, setV] = useState(quieto ? valor : 0);
-    const desde = useRef(0);
-    useEffect(() => {
-        if (quieto) return undefined;
-        const ini = desde.current;
-        const t0 = performance.now();
-        let id;
-        const paso = (t) => {
-            const p = Math.min(1, (t - t0) / ms);
-            setV(ini + (valor - ini) * (1 - (1 - p) ** 3));
-            if (p < 1) id = requestAnimationFrame(paso);
-            else desde.current = valor;
-        };
-        id = requestAnimationFrame(paso);
-        return () => cancelAnimationFrame(id);
-    }, [valor, ms]);
-    return quieto ? valor : v;
-};
-
 const tipoDe = (item) => {
-    const c = item.cuota;
-    if (c.agendado) return { icon: <PhoneCall size={15} />, txt: item.tras_sena ? 'Seña · agendado' : 'Agendado', tip: 'Cobro agendado para esta fecha' };
-    if (item.tras_sena) return { icon: <CircleDollarSign size={15} />, txt: 'Saldo seña', tip: 'Dejó una seña: le toca pagar el resto' };
-    return { icon: <CalendarCheck size={15} />, txt: item.cuotas_plan ? `Cuota ${c.numero_cuota} de ${item.cuotas_plan}` : `Cuota ${c.numero_cuota || ''}`, tip: 'Cuota del plan' };
+    const c = item.cuota, clave = claseDe(item), I = ICONO_CLASE[clave];
+    const color = CLASES_COBRO.find(x => x.clave === clave).color;
+    const cuota = item.cuotas_plan ? `Cuota ${c.numero_cuota} de ${item.cuotas_plan}` : c.numero_cuota ? `Cuota ${c.numero_cuota}` : 'Cuota';
+    if (c.agendado) return { color, icon: <PhoneCall size={15} />, txt: clave === 'sena' ? 'Seña · agendado' : 'Agendado', tip: 'Cobro agendado para esta fecha' };
+    if (clave === 'sena') return { color, icon: <I size={15} />, txt: 'Seña', tip: 'Dejó una seña: le toca pagar el resto' };
+    return { color, icon: <I size={15} />, txt: cuota, tip: clave === 'pagando' ? 'Ya viene pagando sus cuotas' : 'Todavía no pagó ninguna cuota' };
 };
 
 const Pedido = ({ pedido }) => {
@@ -139,7 +126,7 @@ const CuotaFila = ({ item, orden, escalonar, elegido, onElegir, onOpen, onMarcar
                 <button type="button" className="cz-nombre" onClick={(e) => { e.stopPropagation(); onOpen(item); }}>{item.lead_name}</button>
                 {item.programa_nombre && <small>{item.programa_nombre}</small>}
             </td>
-            <td className="cz-tipo"><span title={tipo.tip}>{tipo.icon}{tipo.txt}</span></td>
+            <td className="cz-tipo"><span title={tipo.tip} style={{ '--ct': tipo.color }}>{tipo.icon}{tipo.txt}</span></td>
             <td className="cz-vence"><span>{cuando(c.dias, c.fecha_vencimiento)}</span></td>
             <td className="cz-monto">
                 {mas > 0 && <small title={`${mas} cuota${mas === 1 ? '' : 's'} más · ${money(item.por_cobrar)} en total`}>+{mas}</small>}
@@ -166,12 +153,12 @@ const COLUMNAS = [
     { clave: 'acciones', label: '', cls: 'cz-th--der' },
 ];
 
-const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
+const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen }) => {
     const [alcance, elegirAlcance] = useRecordado('alcance', 'mias');
     const [cuandoF, setCuando] = useRecordadoLista('cuandos');
     const conRango = cuandoF.includes('rango');
-    const [tipoF, setTipo] = useRecordado('tipo', '');
-    const [cobrableF, setCobrable] = useRecordado('cobrable', '');
+    const [tipoF, setTipo] = useRecordadoLista('clases');
+    const [cobrableF, setCobrable] = useRecordadoLista('marcas');
     const [desde, setDesde] = useRecordado('desde', isoHoy());
     const [hasta, setHasta] = useRecordado('hasta', isoHoy());
     const [datos, setDatos] = useState(() => leerCache(`${CLAVE}:${alcance}`)?.datos || null);
@@ -220,15 +207,15 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
         : CUANDO.find(o => o.value === v)?.rango)).filter(Boolean);
     const claveRangos = JSON.stringify(rangos);
 
+    const claveTipos = tipoF.join(), claveMarcas = cobrableF.join();
     // Un cliente entra si alguna de sus cuotas cae en el rango; la tarjeta muestra la primera que cae.
     const lista = useMemo(() => (items || []).flatMap(item => {
         const c = item.cuotas.find(x => rangos.some(([a, b]) => x.dias >= a && x.dias <= b));
         if (!c) return [];
-        if (tipoF === 'sena' && !item.tras_sena) return [];
-        if (tipoF === 'cuota' && item.tras_sena) return [];
+        if (tipoF.length && !tipoF.includes(claseDe(item))) return [];
         if (!pasaCobrable(item.cobrable, cobrableF)) return [];
         return [{ ...item, cuota: c }];
-    }), [items, claveRangos, tipoF, cobrableF]); // eslint-disable-line react-hooks/exhaustive-deps
+    }), [items, claveRangos, claveTipos, claveMarcas]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const ordenada = useMemo(() => {
         const col = COLUMNAS.find(c => c.clave === orden.col);
@@ -243,6 +230,22 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
     const total = lista.reduce((s, i) => s + (i.por_cobrar || 0), 0);
     const vencido = lista.reduce((s, i) => s + (i.vencido || 0), 0);
     const cuenta = useCuenta(total);
+
+    // Para el riel y las pestañas: lo cobrable vencido y de los próximos 7 días, por clase; y quiénes están acá.
+    useEffect(() => {
+        if (!onResumen || items === null) return;
+        const porClase = Object.fromEntries(CLASES_COBRO.map(c => [c.clave, { monto: 0, n: 0 }]));
+        let suma = 0, venc = 0, n = 0, nVencidos = 0;
+        items.forEach(item => {
+            if (item.cobrable === false) return;
+            const m = montoEn(item, ...CUANDO_DEFECTO);
+            if (!m) return;
+            const k = porClase[claseDe(item)];
+            const v = montoEn(item, -INF, -1);
+            k.monto += m; k.n += 1; suma += m; n += 1; venc += v; if (v) nVencidos += 1;
+        });
+        onResumen({ total: suma, vencido: venc, n, nVencidos, porClase, ids: new Set(items.map(i => i.client_id)) });
+    }, [items, onResumen]);
 
     // Marcar cobrable / no cobrable / sin marcar, una tarjeta o todas las filtradas. Se ve al instante y se
     // deshace si el servidor no la guarda.
@@ -264,7 +267,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
             <section className="sg-sec sg-sec--cuotas" aria-busy="true">
                 <div className="sg-sec__cab">
                     <span className="sg-sec__ico" aria-hidden="true"><Wallet size={18} /></span>
-                    <h3 className="flex-1">Cuotas por cobrar</h3>
+                    <h3 className="flex-1">Cuotas</h3>
                 </div>
                 <div className="cz-tabla-caja" aria-hidden="true">
                     {[0, 1, 2, 3].map(i => (
@@ -287,7 +290,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
             <Aura colors={['#FF3FA4', '#8B5CF6', '#3B82F6']} soft className="cz-aura" />
             <div className="sg-sec__cab">
                 <span className="sg-sec__ico" aria-hidden="true"><Wallet size={18} /></span>
-                <h3 className="min-w-0">Cuotas por cobrar</h3>
+                <h3 className="min-w-0">Cuotas</h3>
                 {puedeTodas && <Segmented size="sm" value={alcance} options={ALCANCES} onChange={cambiarAlcance} label="De quién" />}
                 <span className="sg-cuotas__grupos">
                     {GRUPOS.map(g => {
@@ -311,8 +314,8 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
                         <Input variant="date" type="date" value={hasta} min={desde} onChange={(e) => e.target.value && setHasta(e.target.value)} aria-label="Hasta" />
                     </span>
                 )}
-                <Select size="sm" value={tipoF} options={TIPOS} onChange={setTipo} label="Señas o cuotas" />
-                <Select size="sm" value={cobrableF} options={COBRABLE} onChange={setCobrable} label="Cobrable" />
+                <Select size="sm" multiple value={tipoF} options={TIPOS} onChange={setTipo} label="Señas o cuotas" placeholder="Señas y cuotas" />
+                <Select size="sm" multiple value={cobrableF} options={COBRABLE} onChange={setCobrable} label="Cobrable" placeholder="Cobrables y sin marcar" />
                 {lista.length > 0 && (
                     <span className="sg-cuotas__tanda">
                         <span className={`cz-tanda__txt${visiblesElegidos.length ? ' is-elegidas' : ''}`}>
@@ -329,7 +332,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen }) => {
                 )}
             </div>
 
-            {lista.length === 0 && <div className="sg-vacio" style={{ color: '#34d399' }}>✓ Nada por cobrar con estos filtros.</div>}
+            {lista.length === 0 && <div className="sg-vacio st-vacio">{items.length ? 'Nada por cobrar con estos filtros.' : 'Nada por cobrar.'}</div>}
             {lista.length > 0 && (
                 <div className="cz-tabla-caja" style={{ opacity: cargando ? 0.45 : 1 }}>
                     <table className="cz-tabla">

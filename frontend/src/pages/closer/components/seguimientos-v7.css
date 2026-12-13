@@ -1,37 +1,7 @@
-/* Seguir en tarjetas (Mario, 07/12/2026): atrasados y para hoy en grilla, y el pool sin fecha en el riel.
+/* Seguir (Mario, 07/12 y 13/12/2026): pestañas, tablas y el riel con las estadísticas.
    El color de cada tipo (--c) es el de siempre: cobros verde, tomadas ámbar, no tomadas rojo. */
 
-.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-
-.sg-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;
-  min-height:164px;padding:16px 16px 14px;border-radius:18px;border:1px solid var(--v6-bd,rgba(255,255,255,.09));
-  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 9%,transparent),rgba(255,255,255,.02) 55%);
-  transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s,background .2s,box-shadow .25s;
-  animation:sg-entra .45s cubic-bezier(.16,1,.3,1) backwards}
-.sg-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--c);opacity:.85}
-.sg-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 45%,transparent);
-  box-shadow:0 10px 28px -14px color-mix(in srgb,var(--c) 60%,transparent)}
-.sg-card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.sg-card--emerald{--c:#2fbf8f}
-.sg-card--amber{--c:#d9a441}
-.sg-card--rose{--c:#e85c4a}
-.sg-card--hueso{--c:rgba(255,255,255,.12);cursor:default;pointer-events:none}
-
-.sg-card__top{display:flex;align-items:center;gap:8px}
-.sg-card__tipo{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;line-height:1;
-  background:color-mix(in srgb,var(--c) 16%,transparent)}
-.sg-card__tipo-txt{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
-.sg-card__cuando{margin-left:auto;padding:3px 9px;border-radius:8px;border:1px solid;font-size:11px;font-weight:800;white-space:nowrap}
-.sg-card__nombre{font-size:17px;font-weight:800;line-height:1.2;color:#fff;letter-spacing:-.01em;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sg-card .chips-v6{margin-top:0}
-.sg-card__pie{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.sg-card__fuente{min-width:0;font-size:11.5px;font-weight:600;color:var(--v6-tx3,rgba(255,255,255,.4));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sg-card__gana{display:flex;flex-direction:column;align-items:flex-end;flex:none;line-height:1.1}
-.sg-card__gana small{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--v6-tx3,rgba(255,255,255,.4))}
-.sg-card__gana b{font-size:17px;font-weight:900;color:var(--ln-success-text,#7DEAC0);font-variant-numeric:tabular-nums}
-
-/* Secciones: atrasados, para hoy y el pool abierto. */
+/* Secciones */
 .sg-sec{padding:22px 24px 24px;border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95);scroll-margin-top:calc(var(--ws-top,64px) + 12px)}
 .sg-sec__cab{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .sg-sec__cab h3{margin:0;font-size:16px;font-weight:900;color:#fff;letter-spacing:-.01em}
@@ -48,35 +18,9 @@
 .sg-vacio{padding:28px 12px;text-align:center;font-size:12px;font-weight:700;color:#64748b}
 .sg-vacio--ok{border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95);color:#34d399}
 
-/* Los botones del pool: tres en fila arriba (riel cerrado) o apilados en el riel. */
-.sg-pool{padding:18px 20px 20px;border-radius:2rem;border:1px solid #0f172a;background:rgba(17,18,25,.95)}
-.sg-pool__cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
-.sg-pool__cab b{font-size:14px;font-weight:800;color:#fff}
-.sg-pool__cab span{font-size:12px;font-weight:600;color:var(--cv-muted,rgba(255,255,255,.62))}
-.sg-pool__botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.sg-pool__btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;
-  border:1px solid var(--v6-bd,rgba(255,255,255,.09));background:rgba(255,255,255,.03);transition:background .2s,border-color .2s,transform .2s}
-.sg-pool__btn:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}
-.sg-pool__btn:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.sg-pool__btn[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:var(--c)}
-.sg-pool__btn--emerald{--c:#2fbf8f}
-.sg-pool__btn--amber{--c:#d9a441}
-.sg-pool__btn--rose{--c:#e85c4a}
-.sg-pool__ico{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--c) 16%,transparent)}
-.sg-pool__txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sg-pool__txt b{font-size:13px;font-weight:700;color:#fff;line-height:1.2}
-.sg-pool__txt small{font-size:11px;line-height:1.3;color:var(--cv-faint,rgba(255,255,255,.42))}
-.sg-pool__n{flex:none;min-width:26px;height:24px;padding:0 8px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;
-  color:#fff;background:color-mix(in srgb,var(--c) 30%,transparent);font-variant-numeric:tabular-nums}
-
-/* En el riel: sin caja, apilados, con el lenguaje de las secciones del riel. */
-.sg-pool--riel{padding:4px 4px 14px;border:0;border-radius:0;background:none}
-.sg-pool--riel .sg-pool__botones{grid-template-columns:1fr;gap:8px}
-.sg-pool--riel .sg-pool__cab b{font-size:13px;color:var(--cv-muted,rgba(255,255,255,.62))}
-
 @keyframes sg-entra{from{opacity:0;transform:translateY(8px)}}
 @keyframes sg-late{50%{box-shadow:0 0 0 6px color-mix(in srgb,#e85c4a 12%,transparent)}}
-@media (prefers-reduced-motion:reduce){.sg-card,.sg-sec--atrasados .sg-sec__ico{animation:none}.sg-card:hover,.sg-pool__btn:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.sg-sec--atrasados .sg-sec__ico{animation:none}}
 
 /* Mario, 08/12/2026: las tarjetas van agrupadas por tipo (no tomadas, tomadas, cobros) y se filtran por mes de la llamada. */
 .sg-tipo + .sg-tipo{margin-top:18px}
@@ -213,3 +157,122 @@
 .pu-cobro__detalle{margin:0;font-size:12px;font-weight:600;color:#64748b}
 .pu-cobro__pie{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .pu-cobro__pie small{margin-right:auto;font-size:12px;font-weight:700;color:#F3D08A}
+
+/* ---------- Seguir en pestañas y tablas (ADR-W573) ---------- */
+/* Pestañas: en la barra de arriba. La marca se desliza hasta la elegida y toma el color del tipo. */
+.sg-tabs{--c:#2fbf8f;position:relative;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.sg-tabs--amber{--c:#d9a441}.sg-tabs--rose{--c:#e85c4a}
+.sg-tabs__marca{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;pointer-events:none;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 12%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 6px 18px -8px var(--c);
+  transition:transform .42s cubic-bezier(.16,1,.3,1),width .42s cubic-bezier(.16,1,.3,1),background .3s,box-shadow .3s}
+.sg-tab{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 11px;border-radius:999px;
+  font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);white-space:nowrap;transition:color .2s}
+.sg-tab--emerald{--c:#2fbf8f;--ct:#7DEAC0}.sg-tab--amber{--c:#d9a441;--ct:#F3D08A}.sg-tab--rose{--c:#e85c4a;--ct:#F5A99C}
+.sg-tab svg{color:var(--ct);opacity:.75;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.sg-tab:hover{color:#fff}
+.sg-tab[aria-selected="true"]{color:#fff}
+.sg-tab[aria-selected="true"] svg{opacity:1;transform:scale(1.12)}
+.sg-tab b{min-width:20px;height:18px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  color:var(--ct);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.sg-tab:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}
+.sg-seguir > .sg-tabs{margin-top:16px}
+.sg-panel{animation:sg-panel .34s cubic-bezier(.16,1,.3,1) both}
+@keyframes sg-panel{from{opacity:0;transform:translateY(8px)}}
+
+/* La tabla de seguimientos (SeguirTabla): mismos renglones que las cuotas, con el color del «cuándo». */
+.st{--c:#2fbf8f;padding:16px 18px 18px}
+.st--amber{--c:#d9a441}.st--rose{--c:#e85c4a}
+.st-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.st-filtros > *{animation:cz-entra .4s cubic-bezier(.16,1,.3,1) backwards}
+.st-filtros > :nth-child(2){animation-delay:50ms}.st-filtros > :nth-child(3){animation-delay:100ms}.st-filtros > :nth-child(4){animation-delay:150ms}
+.sg-cuotas__filtros > *{animation:cz-entra .4s cubic-bezier(.16,1,.3,1) backwards}
+.sg-cuotas__filtros > :nth-child(2){animation-delay:50ms}.sg-cuotas__filtros > :nth-child(3){animation-delay:100ms}.sg-cuotas__filtros > :nth-child(4){animation-delay:150ms}
+.st-titulo{margin:0 6px 0 0;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#fff}
+.st-titulo svg{color:var(--c)}
+.st-cuenta{margin-left:auto;display:inline-flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
+.st-cuenta b{font-size:20px;font-weight:800;color:#fff;animation:st-pop .35s cubic-bezier(.34,1.56,.64,1)}
+.st-cuenta em{font-style:normal;font-size:13px;font-weight:700;color:var(--ln-success-text,#7DEAC0)}
+@keyframes st-pop{from{transform:scale(.7);opacity:0}}
+.st-fila{--c:#4e8bd8;--ct:#BFD3FF}
+.st-fila--rose{--c:#e85c4a;--ct:#F5A99C}
+.st-fila--amber{--c:#d9a441;--ct:#F3D08A}
+.st-fila td.st-lead{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--c) calc(var(--u) * 100%),transparent);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) calc(var(--u) * 14%),transparent),transparent 70%)}
+.st-tabla .estado-v6{margin:0}
+.st-extra{font-size:12.5px;font-weight:600;color:#94a3b8}
+.st-extra small + small{margin-left:6px}
+.st-llamada{font-size:12.5px;font-weight:600;color:#94a3b8;white-space:nowrap}
+.st-tabla .cz-monto b{font-size:14.5px;font-weight:800;color:var(--ln-success-text,#7DEAC0)}
+.st-vacio{color:#7DEAC0}
+.st-vacio button{all:unset;cursor:pointer;margin-left:6px;color:#BFD3FF;text-decoration:underline;text-underline-offset:3px}
+.st-vacio button:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}
+.sg-sec--cuotas{padding:16px 18px 18px}
+.sg-sec--cuotas .sg-sec__cab{margin-bottom:12px}
+
+/* El riel de Seguir (RailSeguir) */
+.rs-obj{display:flex;align-items:center;gap:14px;border-top:0}
+.rs-anillo{flex:none;width:72px;height:72px}
+.rs-anillo circle{fill:none;stroke-width:7}
+.rs-anillo__riel{stroke:rgba(255,255,255,.07)}
+.rs-anillo__arco{stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1);animation:rs-arco 1.1s cubic-bezier(.16,1,.3,1) both}
+@keyframes rs-arco{from{stroke-dashoffset:188.5}}
+.rs-obj .rail-h{margin-bottom:4px}
+.rs-obj .rail-cifra{margin:0}
+.rs-nota{margin:4px 0 0;font-size:12px;color:var(--cv-faint)}
+.rs-filas{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rs-fila{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;
+  transition:background .2s;animation:cz-entra .45s cubic-bezier(.16,1,.3,1) backwards}
+.rs-fila--emerald{--c:#2fbf8f;--ct:#7DEAC0}.rs-fila--amber{--c:#d9a441;--ct:#F3D08A}.rs-fila--rose{--c:#e85c4a;--ct:#F5A99C}
+.rs-fila:hover{background:rgba(255,255,255,.05)}
+.rs-fila[aria-current]{background:color-mix(in srgb,var(--c) 11%,transparent)}
+.rs-fila:focus-visible,.rs-pool__b:focus-visible{outline:2px solid #3B82F6;outline-offset:-2px}
+.rs-ico{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--ct);background:color-mix(in srgb,var(--c) 16%,transparent);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.rs-fila:hover .rs-ico{transform:scale(1.08) rotate(-4deg)}
+.rs-fila__cuerpo{flex:1;min-width:0;display:grid;gap:5px}
+.rs-fila__t{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.82)}
+.rs-fila__t b{font-size:13.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.rs-mini{display:flex;gap:2px;height:5px;min-width:8px;transform-origin:left;animation:rs-crece .8s cubic-bezier(.16,1,.3,1) both}
+.rs-mini i{display:block;border-radius:99px;min-width:4px}
+.rs-mini__late{background:#e85c4a}.rs-mini__hoy{background:#8a94a8}
+@keyframes rs-crece{from{transform:scaleX(0)}}
+.rs-leyenda{margin:8px 0 0;padding:0 8px;display:flex;gap:14px;font-size:11.5px;color:var(--cv-faint)}
+.rs-leyenda span{display:inline-flex;align-items:center;gap:6px}
+.rs-leyenda i{width:8px;height:5px;border-radius:99px}
+.rs-cash__total{margin:0 0 10px;font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.rs-apilada{display:flex;gap:2px;height:8px}
+.rs-apilada i{display:block;min-width:5px;border-radius:4px;background:var(--c);transform-origin:left;animation:rs-crece .8s cubic-bezier(.16,1,.3,1) both;transition:opacity .2s}
+.rs-partes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}
+.rs-partes li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cv-muted);cursor:default}
+.rs-partes li i{width:8px;height:8px;border-radius:3px;background:var(--c)}
+.rs-partes li small{font-size:11px;color:var(--cv-faint);font-variant-numeric:tabular-nums}
+.rs-partes li b{margin-left:auto;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.rs-extra{margin:12px 0 0;padding-top:10px;border-top:1px dashed rgba(255,255,255,.08);display:grid;gap:5px}
+.rs-extra:empty{display:none}
+.rs-extra div{display:flex;justify-content:space-between;font-size:12.5px;color:var(--cv-muted)}
+.rs-extra dt,.rs-extra dd{margin:0}
+.rs-extra dd{font-weight:700;color:var(--ln-success-text,#7DEAC0);font-variant-numeric:tabular-nums}
+.rs-extra--mal dd{color:#F5A99C}
+.rs-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rs-pool__b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:12px;
+  color:var(--ct);background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);
+  transition:background .2s,transform .2s,border-color .2s}
+.rs-pool__b b{font-size:13px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.rs-pool__b:hover:not(:disabled){background:color-mix(in srgb,var(--c) 20%,transparent);border-color:color-mix(in srgb,var(--c) 50%,transparent);transform:translateY(-1px)}
+.rs-pool__b:active:not(:disabled){transform:scale(.96)}
+.rs-pool__b:disabled{cursor:default;opacity:.4}
+.rs-pool__ir{width:0;opacity:0;transition:width .2s,opacity .2s}
+.rs-pool__b:hover:not(:disabled) .rs-pool__ir{width:13px;opacity:.7}
+@media (max-width:760px){
+  .st{padding:14px 10px}
+  .st-tabla th:nth-child(3),.st-tabla td:nth-child(3),.st-tabla th:nth-child(5),.st-tabla td.st-llamada,.st-lead small{display:none}
+  .sg-tab span{display:none}
+  .sg-tab[aria-selected="true"] span{display:inline}
+}
+@media (prefers-reduced-motion:reduce){
+  .sg-tabs__marca,.rs-anillo__arco{transition:none}
+  .sg-panel,.st-filtros > *,.sg-cuotas__filtros > *,.st-cuenta b,.rs-anillo__arco,.rs-fila,.rs-mini,.rs-apilada i{animation:none}
+  .sg-tab svg,.rs-fila:hover .rs-ico,.rs-pool__b:hover:not(:disabled){transform:none}
+}
+@media (max-width:760px){.st-tabla .estado-v6{white-space:nowrap}.st-tabla .estado-v6 > span{overflow-wrap:normal}}

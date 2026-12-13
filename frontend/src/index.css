@@ -2579,3 +2579,12 @@ header.top-v6:has(.search-v6--pop) { z-index: 1200; backdrop-filter: none; }
 .search-v6.search-v6--pop .sresults-v6 { position: static; width: auto; margin-top: 10px; max-height: 60vh; overflow-y: auto; }
 @keyframes buscarPopIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .buscar-pop-velo, .search-v6.search-v6--pop { animation: none; } }
+
+/* La barra de arriba, más baja y callada (Mario, 13/12/2026, ADR-W573): logo chico, lupa y «+»; lo demás lo pone cada vista. */
+.topin.topin--buscador.topin--barra { padding-top: 6px; padding-bottom: 6px; min-height: 46px; align-items: center; }
+.topin--barra .logo-v6 { width: 28px; height: 28px; }
+.topin--barra .mas-v6 { width: 28px; height: 28px; }
+.topin--barra .search-v6--icono .sinner-v6 { width: 30px; height: 30px; }
+.topin--barra .search-v6--icono .sinner-v6 > svg { margin-left: 7px; }
+/* En Llamadas y Seguir el contenido va de borde a borde: la barra, igual. */
+.ws-pagina header.top-v6 .topin.topin--barra.topin--plena { max-width: none; padding-left: var(--ws-pad, 26px); padding-right: var(--ws-pad, 26px); }

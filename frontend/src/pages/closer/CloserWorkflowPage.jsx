@@ -1627,7 +1627,10 @@ const CloserWorkflowPage = () => {
     const anchoCompleto = activeView !== 'report';
     const conRiel = activeView === 'inbox';
     // Mi cartera y Mis datos (y las métricas de triage) suben su barra al header: una sola línea (ADR-W426, ADR-W430).
-    const conBarra = !['inbox', 'report', 'abandonos', 'auditoria'].includes(activeView);
+    // Desde el 13/12/2026 (Mario, ADR-W573) el header es esa barra en todas las vistas: Seguir sube sus pestañas, el
+    // Reporte su título, su semana y sus acciones, y el buscador queda siempre en la lupa (se abre con Ctrl+P).
+    const conBarra = true;
+    const barraPlena = activeView === 'inbox';
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
@@ -1663,7 +1666,7 @@ const CloserWorkflowPage = () => {
                 30/09/2026): crear una agenda o un referido, "Quiero procrastinar" y la sesión
                 viven al final del dock, en `MenuSesion`; las Guías, en Herramientas; Learnito, en Cortex (el Portal). */}
             <header className="top-v6 border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-                <div className={`topin topin--buscador${conBarra ? ' topin--barra' : ''}`}>
+                <div className={`topin topin--buscador${conBarra ? ' topin--barra' : ''}${barraPlena ? ' topin--plena' : ''}`}>
                     <div className="brand-v6">
                         {/* Solo el isotipo (Mario, 08/12/2026): el aprobado de la biblioteca de logos, sin aura por el tamaño. */}
                         <svg className="logo-v6" viewBox="0 0 100 100" role="img" aria-label="Learnation">

@@ -260,3 +260,21 @@
 .rp .rp-rv__i{flex-wrap:wrap}
 .rp .rp-rv__motivo{flex-basis:100%;display:flex;gap:8px;align-items:center}
 .rp .rp-rv__motivo .ui-input{flex:1}
+
+/* La cabecera dentro de la barra de arriba del espacio del closer (ADR-W573): todo en una línea, chico y callado. */
+.dc-shell.rp.rp-arriba{max-width:none;margin:0;display:block;min-width:0;font-size:12px}
+.rp.rp-arriba .rp-cab{gap:8px 14px;flex-wrap:nowrap}
+.rp.rp-arriba .rp-cab__t{display:flex;align-items:baseline;gap:10px;flex:0 1 auto}
+.rp.rp-arriba .rp-cab h1{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.rp.rp-arriba .rp-cab p{margin:0;font-size:11.5px;gap:6px;flex-wrap:nowrap;white-space:nowrap;min-width:0;overflow:hidden}
+.rp.rp-arriba .rp-semana{gap:3px;flex-wrap:nowrap;margin-left:auto}
+.rp.rp-arriba .rp-sd{grid-auto-flow:column;align-items:center;gap:4px;width:auto;height:26px;padding:0 8px;border-radius:999px;font-size:10px;background:none;border-color:transparent}
+.rp.rp-arriba .rp-sd:hover{border-color:var(--ln-border-subtle)}
+.rp.rp-arriba .rp-sd b{font-size:11.5px}
+.rp.rp-arriba .rp-sd i{width:5px;height:5px}
+.rp.rp-arriba .rp-sd.sel{transform:none;background:var(--ln-inset-bg)}
+.rp.rp-arriba .rp-cab__acc{margin-left:0;gap:6px;flex-wrap:nowrap}
+.rp.rp-arriba .rp-cab__acc .ui-btn{height:28px;padding:0 11px;font-size:11.5px;background:none;white-space:nowrap}
+@media (max-width:1100px){.rp.rp-arriba .rp-cab{flex-wrap:wrap}.rp.rp-arriba .rp-semana{margin-left:0}}
+@media (max-width:1280px){.rp.rp-arriba .rp-cab p > span:not(.ui-chip){display:none}}
+.rp.rp-arriba .rp-cab__acc .ui-btn{text-transform:none;letter-spacing:0;font-weight:600}
