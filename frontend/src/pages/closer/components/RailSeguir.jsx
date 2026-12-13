@@ -1,6 +1,3 @@
-// El riel de Seguir (Mario, 13/12/2026: «el objetivo lo puedes poner en el sidebar… estadísticas de seguimiento,
-// hechos, pendientes, posibles cobros, cash collected posible por señas, por cuotas»). Cuatro bloques: el objetivo
-// del día, lo pendiente por pestaña, la plata que se puede cobrar y el pool sin fecha. Todo lleva a su pestaña.
 import { useEffect, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { TIPOS, money } from './seguimientosPiezas';
@@ -49,7 +46,7 @@ function Objetivo({ goal }) {
                     strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 36 36)" />
             </svg>
             <div className="rs-obj__txt">
-                <h3 className="rail-h">Objetivo de hoy</h3>
+                <h3 className="rail-h">Objetivo del día</h3>
                 <p className="rail-cifra"><b>{Math.round(hechos)}</b><span>de {goal.meta}</span></p>
                 <p className="rs-nota">{goal.faltan > 0 ? `Faltan ${goal.faltan}` : 'Cumplido'}</p>
             </div>
@@ -57,32 +54,16 @@ function Objetivo({ goal }) {
     );
 }
 
-function Pendientes({ pendientes, tab, onTab }) {
-    const max = Math.max(1, ...Object.values(pendientes).map(p => p.atrasados + p.hoy));
+function Contactos({ goal }) {
+    if (goal.contactados == null) return null;
     return (
-        <section className="rail-sec">
-            <h3 className="rail-h">Pendientes</h3>
-            <ul className="rs-filas">
-                {Object.keys(TIPOS).map((t, i) => {
-                    const T = TIPOS[t], p = pendientes[t], n = p.atrasados + p.hoy;
-                    return (
-                        <li key={t}>
-                            <button type="button" className={`rs-fila rs-fila--${T.cls}`} aria-current={tab === t || undefined} onClick={() => onTab(t)}
-                                title={`${p.atrasados} atrasados · ${p.hoy} al día`} style={{ animationDelay: `${i * 70}ms` }}>
-                                <span className="rs-ico"><T.Icono size={15} aria-hidden="true" /></span>
-                                <span className="rs-fila__cuerpo">
-                                    <span className="rs-fila__t">{T.pestana}<b>{n}</b></span>
-                                    <span className="rs-mini" aria-hidden="true" style={{ width: `${Math.max(8, (n / max) * 100)}%` }}>
-                                        {p.atrasados > 0 && <i className="rs-mini__late" style={{ flexGrow: p.atrasados }} />}
-                                        {p.hoy > 0 && <i className="rs-mini__hoy" style={{ flexGrow: p.hoy }} />}
-                                    </span>
-                                </span>
-                            </button>
-                        </li>
-                    );
-                })}
-            </ul>
-            <p className="rs-leyenda"><span><i className="rs-mini__late" />Atrasados</span><span><i className="rs-mini__hoy" />Al día</span></p>
+        <section className="rail-sec rs-contactos">
+            <h3 className="rail-h">Seguimiento del día</h3>
+            <dl className="rs-extra">
+                <div><dt>Personas contactadas</dt><dd>{goal.contactados}</dd></div>
+                <div><dt>Respondieron</dt><dd>{goal.respondieron}</dd></div>
+                <div><dt>Sin respuesta</dt><dd>{goal.contactados - goal.respondieron}</dd></div>
+            </dl>
         </section>
     );
 }
@@ -94,7 +75,7 @@ function Cash({ cash, comision }) {
     const partes = CLASES_COBRO.map(c => ({ ...c, ...(cash.porClase[c.clave] || { monto: 0, n: 0 }) }));
     return (
         <section className="rail-sec rs-cash">
-            <h3 className="rail-h" title="Lo vencido y lo que vence en 7 días, sin lo marcado como no cobrable">Cash posible</h3>
+            <h3 className="rail-h" title="Cuotas que coinciden con los filtros de cobros">Cash posible · selección</h3>
             <p className="rs-cash__total">{money(total)}</p>
             {cash.total > 0 && (
                 <div className="rs-apilada" role="img" aria-label={partes.map(p => `${p.label} ${money(p.monto)}`).join(', ')}>
@@ -111,6 +92,12 @@ function Cash({ cash, comision }) {
                     </li>
                 ))}
             </ul>
+            <h3 className="rail-h rs-fuente">Deuda por fuente</h3>
+            <dl className="rs-extra">
+                {Object.entries(cash.porFuente).map(([fuente, monto]) => (
+                    <div key={fuente}><dt>{fuente}</dt><dd>{money(monto)}</dd></div>
+                ))}
+            </dl>
             <dl className="rs-extra">
                 {cash.vencido > 0 && <div className="rs-extra--mal"><dt>Ya vencido</dt><dd>{money(cash.vencido)}</dd></div>}
                 {comision > 0 && <div title="Tu comisión estimada sobre todo lo pendiente de hoy"><dt>Tu ganancia potencial</dt><dd>{money(comision)}</dd></div>}
@@ -140,11 +127,11 @@ function SinFecha({ counts, onPool }) {
     );
 }
 
-export default function RailSeguir({ goal, pendientes, cash, comision, poolCounts, tab, onTab, onPool }) {
+export default function RailSeguir({ goal, cash, comision, poolCounts, onPool }) {
     return (
         <>
             <Objetivo goal={goal} />
-            <Pendientes pendientes={pendientes} tab={tab} onTab={onTab} />
+            <Contactos goal={goal} />
             <Cash cash={cash} comision={comision} />
             <SinFecha counts={poolCounts} onPool={onPool} />
         </>

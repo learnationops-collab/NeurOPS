@@ -192,9 +192,15 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     const comision = useMemo(() => PESTANAS.reduce((s, t) => s + (grouped[t] || []).reduce((x, i) => x + estimateEarning(i, t, earnings), 0), 0), [grouped, earnings]);
     const cuentas = Object.fromEntries(PESTANAS.map(t => [t, pendientes[t].atrasados + pendientes[t].hoy]));
 
-    const pestanas = <Pestanas tab={tab} onTab={elegirTab} cuentas={cuentas} />;
+    const [barraAlcance, setBarraAlcance] = useState(null);
+    const pestanas = (
+        <div className="sg-barra">
+            <Pestanas tab={tab} onTab={elegirTab} cuentas={cuentas} />
+            {tab === 'cerrada' && <div ref={setBarraAlcance} />}
+        </div>
+    );
     const riel = rielPool && createPortal(
-        <RailSeguir goal={goal} pendientes={pendientes} cash={cash} comision={comision} poolCounts={poolCounts} tab={tab} onTab={elegirTab} onPool={verPool} />, rielPool);
+        <RailSeguir goal={goal} cash={cash} comision={comision} poolCounts={poolCounts} onPool={verPool} />, rielPool);
 
     return (
         <div className="space-y-5 sg-seguir">
@@ -202,7 +208,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
             {riel}
             <div id="sg-panel" role="tabpanel" aria-labelledby={`sg-tab-${tab}`} key={tab} className="sg-panel space-y-5">
                 {/* Cobros: primero las cuotas (vencidas, de hoy y de la semana); después, los cobros que no tienen cuota a la vista. */}
-                {tab === 'cerrada' && <CuotasPorCobrar refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />}
+                {tab === 'cerrada' && <CuotasPorCobrar barraAlcance={barraAlcance} refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />}
                 {loading ? (
                     <Esqueleto rotulo="Cargando seguimientos…" className="cz-tabla-caja">
                         {[0, 1, 2, 3].map(i => (

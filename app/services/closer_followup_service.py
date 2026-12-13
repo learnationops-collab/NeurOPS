@@ -863,12 +863,24 @@ class CloserFollowUpService:
                 if estado == 'pagado':
                     plan['pagadas'] += n
 
+        from app.services.origen_service import es_de_workshop
+
+        def fuente(cita):
+            if cita.atribucion == 'workshop' or (cita.atribucion in (None, '', 'ninguna') and es_de_workshop(cita)):
+                return 'Workshop'
+            return 'Setting' if cita.atribucion and cita.atribucion != 'ninguna' else 'Sin atribuir'
+
         citas_origen = set()
-        if not todas:
-            pedidas = {aid for aids in origen_de.values() for aid in aids if aid}
-            for tanda in _en_tandas(list(pedidas)):
-                citas_origen |= {aid for (aid,) in db.session.query(Appointment.id)
-                                 .filter(Appointment.id.in_(tanda), Appointment.closer_id == yo)}
+        datos_origen = {}
+        pedidas = {aid for aids in origen_de.values() for aid in aids if aid}
+        for tanda in _en_tandas(list(pedidas)):
+            filas = (db.session.query(Appointment, User.username)
+                     .outerjoin(User, User.id == Appointment.closer_id)
+                     .filter(Appointment.id.in_(tanda)))
+            for cita, nombre in filas:
+                if cita.closer_id == yo:
+                    citas_origen.add(cita.id)
+                datos_origen[cita.id] = {'fuente': fuente(cita), 'closer': nombre}
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
         lote = CarteraEnLote(ids)
@@ -905,7 +917,9 @@ class CloserFollowUpService:
             if (item.get('deuda') or 0) <= UMBRAL_DEUDA:
                 continue
             cuotas = cuotas_de.get(cid, [])
+            item['fuente'] = fuente(agendado or appt)
             item['cuotas'] = [{
+                **datos_origen.get(c.appointment_id, {}),
                 'id': c.id,
                 'numero_cuota': c.numero_cuota,
                 'monto': c.monto,
@@ -1366,16 +1380,26 @@ class CloserFollowUpService:
         end_utc = tz.localize(datetime.combine(selected_date, time.max)).astimezone(pytz.UTC).replace(tzinfo=None)
 
         q = Appointment.query.filter(
-            Appointment.seguimiento_realizado == True,
             Appointment.last_contact_at >= start_utc,
             Appointment.last_contact_at <= end_utc
         )
         if closer_id:
             q = q.filter(Appointment.closer_id == closer_id)
-        hechos = q.count()
+        hechos = q.filter(Appointment.seguimiento_realizado == True).count()
+        # Una persona puede tener varias agendas. Tomamos el resultado más reciente del día.
+        contactos = {}
+        filas = q.with_entities(Appointment.person_uuid, Appointment.client_id, Appointment.id,
+                                Appointment.last_contact_outcome).order_by(Appointment.last_contact_at.desc(),
+                                                                           Appointment.id.desc())
+        for persona, cliente, agenda, resultado in filas:
+            if resultado in ('no_resp', 'contesto', 'agendo', 'cerro', 'pago', 'no_paga'):
+                clave = persona or (('cliente', cliente) if cliente else ('agenda', agenda))
+                contactos.setdefault(clave, resultado)
 
         return {
             'hechos': hechos,
+            'contactados': len(contactos),
+            'respondieron': sum(r != 'no_resp' for r in contactos.values()),
             'meta': META_DIARIA,
             'faltan': max(0, META_DIARIA - hechos),
             'pct': min(100, round(hechos / META_DIARIA * 100, 1)) if META_DIARIA else 0

@@ -1940,9 +1940,9 @@ const CloserWorkflowPage = () => {
                     // de ningún dato (pedido del usuario, feedback en video del 27/ago/2026).
                     const streakDays = dailyActivity?.streak_days ?? 0;
                     return (
-                        <aside className="tsprow-v6 ws-side" aria-label="Tu día">
+                        <aside className={`tsprow-v6 ws-side${activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage ? ' ws-side--seguir' : ''}`} aria-label="Tu día">
                             <div className="ws-side-cab">
-                                <IconButton icon={<PanelRightClose size={16} />} label="Cerrar el panel" data-tip="Cerrar el panel" size="sm"
+                                <IconButton icon={<PanelRightClose size={16} />} label="Cerrar el panel" title="Cerrar el panel" size="sm"
                                     onClick={() => cambiarRiel(true)} />
                             </div>
                             {/* En Seguir, el pool sin fecha en lugar del resumen del día (Mario, 07/12/2026). */}

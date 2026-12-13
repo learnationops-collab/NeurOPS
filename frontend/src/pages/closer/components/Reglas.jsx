@@ -60,7 +60,8 @@ export default function Reglas({ props, reglas, onChange, extra, porDefecto, eti
                             onChange={(v) => cambiar(r.id, { prop: v, vals: [], n: '', op: 'mas', unidad: props.find(p => p.clave === v)?.unidad || 'meses' })} />
                         {def.tipo === 'lista' ? (
                             <Select size="sm" multiple className="rg-valor" value={r.vals.filter(v => def.opciones.some(o => o.value === v))} options={def.opciones}
-                                onChange={(vals) => cambiar(r.id, { vals })} label={def.label} placeholder={def.placeholder || 'Cualquiera'} />
+                                onChange={vals => cambiar(r.id, def.seleccionar?.(r, vals) || { vals })}
+                                label={def.label} placeholder={def.placeholder || 'Cualquiera'} />
                         ) : (
                             <>
                                 <Select size="sm" className="rg-op" value={r.op} options={def.tipo === 'tiempo' ? OPS_TIEMPO : OPS_NUMERO}
@@ -75,7 +76,7 @@ export default function Reglas({ props, reglas, onChange, extra, porDefecto, eti
                                 )}
                             </>
                         )}
-                        {extra?.(r)}
+                        {extra?.(r, cambio => cambiar(r.id, cambio))}
                         <button type="button" className="rg-quitar" onClick={() => onChange(reglas.filter(x => x.id !== r.id))}
                             aria-label={`Quitar la regla ${def.label}`} title="Quitar"><X size={13} aria-hidden="true" /></button>
                     </span>
