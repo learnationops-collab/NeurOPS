@@ -40,7 +40,7 @@ export const useReglas = (clave, inicial) => {
  * props: [{ clave, label, icon, tipo: 'lista' | 'numero' | 'tiempo', opciones?, placeholder?, prefijo? }].
  * extra(regla): algo más al lado de su valor (las fechas de «Elegir fechas…»). porDefecto(): a qué vuelve «Restablecer».
  */
-export default function Reglas({ props, reglas, onChange, extra, porDefecto, etiqueta = 'Filtros' }) {
+export default function Reglas({ props, reglas, onChange, extra, porDefecto, etiqueta = 'Filtros', elegirPropiedad = false }) {
     const cambiar = (id, cambio) => onChange(reglas.map(r => (r.id === id ? { ...r, ...cambio } : r)));
     const agregar = () => {
         const libre = props.find(p => !reglas.some(r => r.prop === p.clave)) || props[0];
@@ -81,7 +81,16 @@ export default function Reglas({ props, reglas, onChange, extra, porDefecto, eti
                     </span>
                 );
             })}
-            <button type="button" className="rg-mas" onClick={agregar}><Plus size={14} aria-hidden="true" />Regla</button>
+            {elegirPropiedad ? (
+                <Select size="sm" className="rg-agregar" value="" label="Agregar filtro"
+                    options={[{ value: '', label: 'Agregar filtro', icon: <Plus size={14} /> }, ...opcionesProp]}
+                    onChange={clave => {
+                        const def = props.find(p => p.clave === clave);
+                        if (def) onChange([...reglas, nuevaRegla(clave, { unidad: def.unidad || 'meses' })]);
+                    }} />
+            ) : (
+                <button type="button" className="rg-mas" onClick={agregar}><Plus size={14} aria-hidden="true" />Regla</button>
+            )}
             {distinto && (
                 <button type="button" className="rg-reset" onClick={() => onChange(porDefecto())} title="Restablecer" aria-label="Restablecer los filtros">
                     <RotateCcw size={13} aria-hidden="true" />

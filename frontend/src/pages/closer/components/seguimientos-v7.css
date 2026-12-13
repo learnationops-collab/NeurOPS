@@ -34,21 +34,58 @@
 .sg-filtro{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sg-filtro > span{font-size:12px;font-weight:700;color:#94a3b8}
 
-/* Cuotas por cobrar (CuotasPorCobrar.jsx, ADR-W571/W572): tabla con aura de marca, barrita de urgencia por fila,
-   voto cobrable/no en una píldora y «Pedir update» con borde degradé magenta → violeta → azul. */
-.sg-sec--cuotas{position:relative;isolation:isolate;overflow:hidden;border-color:color-mix(in srgb,#FF3FA4 22%,transparent)}
-.cz-aura.ui-aura{inset:0 0 auto 0;height:300px;opacity:.5;border-radius:0;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
-.sg-sec--cuotas .sg-sec__ico{color:#FFB3DA;background:color-mix(in srgb,#FF3FA4 16%,transparent)}
+/* Cobros */
+.sg-sec--cuotas{
+  container-type:inline-size;
+  background:linear-gradient(145deg,#131c34,#0c1121 340px);
+  border-color:rgba(163,185,248,.16);
+}
+.sg-sec--cuotas .sg-sec__cab{flex-wrap:wrap}
+.sg-cuotas__total{margin-left:auto;color:#b5c1da;font-size:12px;font-weight:600}
 .sg-cuotas__total{display:flex;align-items:center;gap:12px}
 .sg-cuotas__total b{font-size:26px;font-weight:900;color:var(--ln-success-text,#7DEAC0);font-variant-numeric:tabular-nums}
 .sg-cuotas__barra{width:72px;height:6px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,#2fbf8f 22%,transparent)}
 .sg-cuotas__barra i{display:block;height:100%;border-radius:inherit;background:#e85c4a;animation:sg-crece .9s cubic-bezier(.2,.8,.2,1) both}
-.sg-cuotas__grupos{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-.sg-cuotas__grupo{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:11.5px;font-weight:700;
-  color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
-.sg-cuotas__grupo b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;
-  background:color-mix(in srgb,var(--c) 55%,transparent)}
-.sg-cuotas__filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 14px}
+.cz-navegacion,.cz-herramientas,.sg-cuotas__filtros{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px;
+}
+.cz-navegacion{justify-content:space-between;border-bottom:1px solid #ffffff17}
+.cz-periodo{font-size:11.5px;font-weight:600;color:#abb9d4;max-width:100%;padding:6px 0}
+.cz-estados.ui-seg{
+  display:flex;flex-wrap:wrap;background:none;border:none;border-radius:0;padding:0;gap:16px;
+}
+.cz-estados.ui-seg .ui-seg__item{
+  height:42px;padding:0 3px;border-radius:0;color:#aebad1;
+  font-weight:600;font-size:13px;border-bottom:2px solid transparent;
+}
+.cz-estados.ui-seg .ui-seg__item[aria-pressed="true"]{
+  background:none;color:#fff;border-color:#ff3fa4;
+}
+.cz-estados.ui-seg .ui-seg__item:hover{color:white}
+.cz-estados i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cz-estados .ui-seg__count{font-variant-numeric:tabular-nums;background:#ffffff10;padding:2px 6px;border-radius:99px}
+.cz-herramientas{margin:14px 0 10px}
+.cz-herramientas .ui-entry{flex:1 1 200px;min-width:0;height:38px}
+.cz-herramientas .ui-entry input{font-size:13px}
+.cz-herramientas .ui-select.ui-select--sm{height:38px;max-width:100%;border-radius:14px}
+.cz-herramientas button[aria-expanded="true"]{background:#24345e;color:white}
+.sg-cuotas__filtros{margin-bottom:12px}
+.sg-cuotas__filtros .rg{padding:12px;border-radius:16px;background:#060b1980;border:1px solid #ffffff12}
+.sg-cuotas__filtros .rg-regla{max-width:100%;flex-wrap:wrap}
+.sg-cuotas__filtros .rg-regla.is-activa{box-shadow:none;background:#19243c;border-color:#405172}
+.sg-cuotas__filtros .rg .ui-select{max-width:100%}
+.sg-cuotas__filtros .rg-quitar,.sg-cuotas__filtros .rg-reset{color:#b7c5df}
+.sg-cuotas__filtros .rg .rg-agregar.ui-select{height:32px;color:#c3d3ff;border:1px dashed #596b94}
+.sg-cuotas__filtros .rg-agregar .ui-select__value{color:inherit}
+@container (max-width:650px){
+  .cz-estados.ui-seg{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .cz-estados.ui-seg .ui-seg__item{justify-content:center;font-size:12px}
+  .cz-herramientas .ui-entry{flex-basis:100%}
+  .cz-herramientas .ui-select.ui-select--sm{flex:1;min-width:0}
+  .sg-cuotas__fechas,.sg-cuotas__tanda{flex-wrap:wrap}
+  .sg-cuotas__total{margin-left:0}
+  .sg-cuotas__barra{display:none}
+}
 .sg-cuotas__fechas{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:12px}
 .sg-cuotas__fechas .ui-input{height:32px;font-size:12px;padding:0 8px}
 .sg-cuotas__tanda{margin-left:auto;display:inline-flex;align-items:center;gap:10px}
@@ -58,13 +95,13 @@
 /* La tabla */
 .cz-tabla-caja{border-radius:18px;border:1px solid rgba(255,255,255,.07);background:rgba(6,8,20,.55);overflow-x:auto;transition:opacity .2s}
 .cz-tabla{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-.cz-tabla th{padding:11px 14px;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b;
+.cz-tabla th{padding:11px 14px;text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9baac5;
   border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
 .cz-tabla th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-radius:6px}
 .cz-tabla th button:hover{color:#cbd5e1}
 .cz-tabla th button.is-activo{color:#fff}
 .cz-tabla th button.is-activo svg{color:#FF3FA4}
-.cz-tabla th button:focus-visible{outline:2px solid #FF3FA4;outline-offset:3px}
+.cz-tabla th button:focus-visible{outline:2px solid #5B7CFF;outline-offset:3px}
 .cz-tabla .cz-th--der{text-align:right}
 .cz-tabla td{padding:11px 14px;border-top:1px solid rgba(255,255,255,.045);vertical-align:middle}
 .cz-tabla tbody tr:first-child td{border-top:0}
@@ -81,7 +118,7 @@
 .cz-cliente{min-width:180px}
 .cz-nombre{all:unset;cursor:pointer;display:block;font-size:14px;font-weight:700;color:#fff;line-height:1.25;border-radius:4px}
 .cz-nombre:hover{color:#FFB3DA}
-.cz-nombre:focus-visible{outline:2px solid #FF3FA4;outline-offset:2px}
+.cz-nombre:focus-visible{outline:2px solid #5B7CFF;outline-offset:2px}
 .cz-cliente small{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#64748b}
 .cz-tipo span{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ct);white-space:nowrap}
 .cz-tipo svg{width:14px;height:14px;flex:none}
@@ -106,7 +143,7 @@
   transition:background .18s,color .18s,box-shadow .25s,transform .15s}
 .cz-voto button:hover{color:#fff;background:rgba(255,255,255,.07)}
 .cz-voto button:active{transform:scale(.92)}
-.cz-voto button:focus-visible{outline:2px solid #FF3FA4;outline-offset:1px}
+.cz-voto button:focus-visible{outline:2px solid #5B7CFF;outline-offset:1px}
 .cz-voto .cz-voto__si[aria-pressed="true"]{color:#04130d;background:linear-gradient(135deg,#7DEAC0,#2fbf8f);
   box-shadow:0 0 0 1px rgba(125,234,192,.45),0 6px 18px -6px rgba(47,191,143,.8)}
 .cz-voto .cz-voto__no[aria-pressed="true"]{color:#fff;background:linear-gradient(135deg,#F5866F,#e85c4a);
@@ -120,7 +157,7 @@
 .cz-pedir:hover:not(:disabled){color:#fff;background:linear-gradient(135deg,#FF3FA4,#8B5CF6 55%,#3B82F6) padding-box,linear-gradient(135deg,#FF3FA4,#8B5CF6 55%,#3B82F6) border-box;
   box-shadow:0 8px 22px -8px rgba(255,63,164,.75)}
 .cz-pedir:active:not(:disabled){transform:scale(.95)}
-.cz-pedir:focus-visible{outline:2px solid #FF3FA4;outline-offset:2px}
+.cz-pedir:focus-visible{outline:2px solid #5B7CFF;outline-offset:2px}
 .cz-pedir:disabled{cursor:not-allowed;opacity:.38;filter:saturate(.4)}
 .cz-pedir--ancho{padding:0 15px;font-size:12.5px;font-weight:700;letter-spacing:.01em}
 
@@ -133,9 +170,8 @@
   .sg-sec--cuotas{padding:18px 14px}
   .sg-sec--cuotas .sg-sec__cab{flex-wrap:wrap;row-gap:10px}
   .sg-sec--cuotas .sg-sec__cab h3{flex:1}
-  .sg-cuotas__grupos{order:3;flex-basis:100%}
   .sg-cuotas__total b{font-size:22px}
-  .cz-tabla .cz-tipo,.cz-tabla .cz-update,.cz-tabla th:nth-child(3),.cz-tabla th:nth-child(6),.cz-cliente small,.cz-monto small{display:none}
+  .cz-tabla .cz-tipo,.cz-tabla .cz-update,.cz-tabla .cz-acad,.sg-sec--cuotas .cz-tabla th:nth-child(7),.cz-tabla th:nth-child(3),.cz-tabla th:nth-child(6),.cz-cliente small,.cz-monto small{display:none}
   .cz-tabla td,.cz-tabla th{padding:10px 6px}
   .cz-cliente{min-width:0}
   .cz-nombre{font-size:13px}
@@ -160,21 +196,22 @@
 
 /* ---------- Seguir en pestañas y tablas (ADR-W573) ---------- */
 /* Pestañas: en la barra de arriba. La marca se desliza hasta la elegida y toma el color del tipo. */
-.sg-tabs{--c:#2fbf8f;position:relative;display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
-.sg-tabs--amber{--c:#d9a441}.sg-tabs--rose{--c:#e85c4a}
-.sg-tabs__marca{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;pointer-events:none;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 12%,transparent));
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 6px 18px -8px var(--c);
-  transition:transform .42s cubic-bezier(.16,1,.3,1),width .42s cubic-bezier(.16,1,.3,1),background .3s,box-shadow .3s}
-.sg-tab{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 11px;border-radius:999px;
-  font-size:12.5px;font-weight:600;color:rgba(255,255,255,.6);white-space:nowrap;transition:color .2s}
-.sg-tab--emerald{--c:#2fbf8f;--ct:#7DEAC0}.sg-tab--amber{--c:#d9a441;--ct:#F3D08A}.sg-tab--rose{--c:#e85c4a;--ct:#F5A99C}
-.sg-tab svg{color:var(--ct);opacity:.75;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
-.sg-tab:hover{color:#fff}
-.sg-tab[aria-selected="true"]{color:#fff}
-.sg-tab[aria-selected="true"] svg{opacity:1;transform:scale(1.12)}
-.sg-tab b{min-width:20px;height:18px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;
-  color:var(--ct);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.sg-tabs{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.sg-tabs__marca{
+  position:absolute;bottom:0;left:0;height:2px;border-radius:2px;background:#ff3fa4;
+  transition:transform .24s ease,width .24s ease;pointer-events:none;
+}
+.sg-tab{
+  all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;
+  height:44px;gap:8px;padding:0 14px;color:#acb8d0;font-size:13px;font-weight:600;white-space:nowrap;
+}
+.sg-tab:hover,.sg-tab[aria-selected="true"]{color:white}
+.sg-tab[aria-selected="true"] svg{color:#ffa2d3}
+.sg-tab b{
+  min-width:23px;padding:3px 7px;text-align:center;border-radius:99px;
+  font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:#ffffff0f;
+}
+.sg-tab[aria-selected="true"] b{background:#ff3fa423;color:#ffb9df}
 .sg-tab:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}
 .sg-seguir > .sg-tabs{margin-top:16px}
 .sg-panel{animation:sg-panel .34s cubic-bezier(.16,1,.3,1) both}
@@ -267,6 +304,7 @@
 @media (max-width:760px){
   .st{padding:14px 10px}
   .st-tabla th:nth-child(3),.st-tabla td:nth-child(3),.st-tabla th:nth-child(5),.st-tabla td.st-llamada,.st-lead small{display:none}
+  .sg-tab{padding:0 5px;gap:4px;font-size:12px}
   .sg-tab span{display:none}
   .sg-tab[aria-selected="true"] span{display:inline}
 }

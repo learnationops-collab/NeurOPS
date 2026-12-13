@@ -67,7 +67,7 @@ function Pestanas({ tab, onTab, cuentas }) {
                 const T = TIPOS[t];
                 return (
                     <button key={t} type="button" role="tab" id={`sg-tab-${t}`} aria-selected={tab === t} aria-controls="sg-panel" tabIndex={tab === t ? 0 : -1}
-                        className={`sg-tab sg-tab--${T.cls}`} onClick={() => onTab(t)}>
+                        aria-label={`${T.pestana} · ${cuentas[t]}`} className="sg-tab" onClick={() => onTab(t)}>
                         <T.Icono size={15} aria-hidden="true" /><span>{T.pestana}</span><b>{cuentas[t]}</b>
                     </button>
                 );
