@@ -1319,3 +1319,7 @@
 ### 13/12/2026 · Cuotas con actividad de la Academia (ADR-W575)
 - Reglas nuevas «Actividad» y «Ejecuciones» y columna «Academia» en Cuotas, con la foto de la Academia que ya guarda Work.
 - Las cuotas de planes viejos sin cliente propio ahora aparecen (toman el cliente de su cita).
+
+### 13/12/2026 · Closer · Seguimientos
+- Cobros, Tomadas y Sin tomar comparten navegación con indicador de selección y contadores.
+- Cuotas permite ver el total, las vencidas, las de hoy o las próximas dentro del período elegido. Se puede buscar por cliente, ordenar por vencimiento, monto, cliente o actividad y agregar filtros por propiedad.
