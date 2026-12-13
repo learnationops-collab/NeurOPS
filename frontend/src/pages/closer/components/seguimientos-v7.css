@@ -89,3 +89,27 @@
 .sg-tipo__cab--emerald{--c:#2fbf8f}
 .sg-filtro{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .sg-filtro > span{font-size:12px;font-weight:700;color:#94a3b8}
+
+/* Cuotas por cobrar (CuotasPorCobrar.jsx): arriba de todo, en verde de plata. */
+.sg-sec--cuotas{border-color:color-mix(in srgb,#2fbf8f 30%,transparent);
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,#2fbf8f 9%,transparent),transparent 55%),rgba(17,18,25,.95)}
+.sg-sec--cuotas .sg-sec__ico{color:#7DEAC0;background:color-mix(in srgb,#2fbf8f 18%,transparent)}
+.sg-cuotas__total{display:flex;align-items:center;gap:12px}
+.sg-cuotas__total b{font-size:26px;font-weight:900;color:var(--ln-success-text,#7DEAC0);font-variant-numeric:tabular-nums}
+.sg-cuotas__barra{width:72px;height:6px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,#2fbf8f 22%,transparent)}
+.sg-cuotas__barra i{display:block;height:100%;border-radius:inherit;background:#e85c4a;animation:sg-crece .9s cubic-bezier(.2,.8,.2,1) both}
+.sg-cuota__cuando{color:var(--c);border-color:color-mix(in srgb,var(--c) 36%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sg-cuota .sg-card__tipo{color:var(--c)}
+.sg-cuota__monto{display:flex;align-items:baseline;gap:6px;flex:none}
+.sg-cuota__monto b{font-size:20px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.sg-cuota__monto small{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 16%,transparent)}
+@keyframes sg-crece{from{width:0}}
+@media (prefers-reduced-motion:reduce){.sg-cuotas__barra i{animation:none}}
+.sg-grid--llena{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.sg-cuotas__grupos{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+.sg-cuotas__grupo{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:999px;font-size:11.5px;font-weight:700;
+  color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.sg-cuotas__grupo b{min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;
+  background:color-mix(in srgb,var(--c) 55%,transparent)}
+.sg-cuota{min-height:0}

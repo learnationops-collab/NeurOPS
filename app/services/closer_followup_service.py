@@ -756,20 +756,13 @@ class CloserFollowUpService:
         consultas por cliente comprado. Con `cita_exacta` (el valor por defecto) porque acá la
         cita decide el dueño: si la última cita de un cliente empata en hora con otra, se le
         pregunta a la base lo mismo que antes."""
-        from app.models import User
-
         if not closer_id:
             return []
-        # Con cobrador (`cobrador.py`), la cola es suya, salvo lo de las agendas de quienes cobran lo suyo (Andrés).
-        quien_cobra, propios = cobrador(), ids_que_cobran_lo_suyo()
-        if quien_cobra and quien_cobra.id != closer_id and closer_id not in propios:
+        le_toca = CloserFollowUpService._cobros_de(closer_id)
+        if le_toca is None:
             return []
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
-
-        inactive_closer_ids = {
-            row[0] for row in db.session.query(User.id).filter(User.role == 'closer', User.is_active == False)
-        }
 
         lote = CarteraEnLote(list(sales_by_client))
         items = []
@@ -782,18 +775,110 @@ class CloserFollowUpService:
             if baja_service.esta_de_baja(client):
                 continue
             appt = lote.ultima_cita.get(cid)
-            if not appt:
-                continue
-            if not quien_cobra and appt.closer_id != closer_id and appt.closer_id not in inactive_closer_ids:
-                continue
-            # Con cobrador: lo de las agendas de quien cobra lo suyo es solo de él; lo demás, del cobrador.
-            if quien_cobra and closer_id in propios and appt.closer_id != closer_id:
-                continue
-            if quien_cobra and closer_id not in propios and appt.closer_id in propios:
+            if not appt or not le_toca(appt):
                 continue
             items.append(CloserFollowUpService._build_cartera_item(cid, client, appt, sales_by_client, lote=lote))
 
         return CloserFollowUpService._sort_by_urgency(items)
+
+    @staticmethod
+    def _cobros_de(closer_id):
+        """A quién le toca cobrarle a cada cliente, según la última cita del cliente: devuelve una
+        función `le_toca(appt)` para este closer, o None si no cobra nada. Sin closer (admin), todo.
+
+        Con cobrador (`cobrador.py`), la cola es suya, salvo lo de las agendas de quienes cobran lo
+        suyo (Andrés). Sin cobrador, cada closer cobra lo de sus agendas y lo de closers dados de baja.
+        Compartido por la cola de cobro (`_cerrada_pool_items`) y las cuotas por cobrar."""
+        if not closer_id:
+            return lambda appt: True
+        quien_cobra, propios = cobrador(), ids_que_cobran_lo_suyo()
+        if quien_cobra and quien_cobra.id != closer_id and closer_id not in propios:
+            return None
+        if quien_cobra:
+            if closer_id in propios:
+                return lambda appt: appt.closer_id == closer_id
+            return lambda appt: appt.closer_id not in propios
+        inactivos = {
+            row[0] for row in db.session.query(User.id).filter(User.role == 'closer', User.is_active == False)
+        }
+        return lambda appt: appt.closer_id == closer_id or appt.closer_id in inactivos
+
+    @staticmethod
+    def cuotas_por_cobrar(closer_id, dias=7, hoy=None):
+        """Las cuotas que hay que cobrar ya: las vencidas, las de hoy y las de los próximos `dias`,
+        una tarjeta por cliente (Mario, 12/12/2026: «lo primero que me debería aparecer es las cuotas
+        que tengo pendientes de cobrar… esta persona hizo una seña, le toca pagar hoy»).
+
+        Sale del plan de cuotas (`InstallmentPlan`), no de la cola de cobro entera: son pocas filas y
+        no hace falta armar la cartera de todos los clientes. Quién la ve: el mismo criterio de la cola
+        de cobro (`_cobros_de`); admin ve todas. Un cliente dado de baja no aparece."""
+        from app.models import InstallmentPlan
+
+        le_toca = CloserFollowUpService._cobros_de(closer_id)
+        if le_toca is None:
+            return []
+        hoy = hoy or date.today()
+        tope = hoy + timedelta(days=max(0, int(dias)))
+
+        pendientes = (InstallmentPlan.query
+                      .filter(InstallmentPlan.estado == 'pendiente',
+                              InstallmentPlan.client_id.isnot(None),
+                              InstallmentPlan.fecha_vencimiento <= tope)
+                      .order_by(InstallmentPlan.fecha_vencimiento.asc(), InstallmentPlan.id.asc())
+                      .all())
+        por_cliente = {}
+        for cuota in pendientes:
+            por_cliente.setdefault(cuota.client_id, []).append(cuota)
+        if not por_cliente:
+            return []
+
+        # Tamaño de cada plan y cuántas cuotas lleva pagas, por cliente y programa: «Cuota 2 de 3» y
+        # saber si lo único que pagó fue la seña.
+        planes = {}
+        for tanda in _en_tandas(list(por_cliente)):
+            filas = (db.session.query(InstallmentPlan.client_id, InstallmentPlan.programa_code,
+                                      InstallmentPlan.estado, func.count(InstallmentPlan.id))
+                     .filter(InstallmentPlan.client_id.in_(tanda))
+                     .group_by(InstallmentPlan.client_id, InstallmentPlan.programa_code, InstallmentPlan.estado))
+            for cid, prog, estado, n in filas:
+                plan = planes.setdefault((cid, prog), {'total': 0, 'pagadas': 0})
+                plan['total'] += n
+                if estado == 'pagado':
+                    plan['pagadas'] += n
+
+        sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
+        lote = CarteraEnLote(list(por_cliente))
+        items = []
+        for cid, cuotas in por_cliente.items():
+            client = lote.clientes.get(cid)
+            if not client or baja_service.esta_de_baja(client):
+                continue
+            appt = lote.ultima_cita.get(cid)
+            if not appt or not le_toca(appt):
+                continue
+            item = CloserFollowUpService._build_cartera_item(cid, client, appt, sales_by_client, lote=lote)
+            primera = cuotas[0]
+            plan = planes.get((cid, primera.programa_code), {'total': 0, 'pagadas': 0})
+            desglose = item.get('desglose_pagos') or {}
+            item['cuotas'] = [{
+                'id': c.id,
+                'numero_cuota': c.numero_cuota,
+                'monto': c.monto,
+                'fecha_vencimiento': c.fecha_vencimiento.isoformat(),
+                'dias': (c.fecha_vencimiento - hoy).days,
+                'programa_code': c.programa_code,
+            } for c in cuotas]
+            item['cuota'] = item['cuotas'][0]
+            item['cuotas_plan'] = plan['total']
+            # Dejó una seña y todavía no pagó ninguna cuota: lo que vence es el saldo de la seña.
+            item['tras_sena'] = (desglose.get('seña') or 0) > 0 and plan['pagadas'] == 0 \
+                and not (desglose.get('cuota') or desglose.get('completo'))
+            item['vencido'] = round(sum(c.monto for c in cuotas if c.fecha_vencimiento < hoy), 2)
+            item['por_cobrar'] = round(sum(c.monto for c in cuotas), 2)
+            items.append(item)
+
+        items.sort(key=lambda i: (i['cuota']['fecha_vencimiento'], -i['por_cobrar']))
+        return items
 
     @staticmethod
     def _cartera_items(closer_id):

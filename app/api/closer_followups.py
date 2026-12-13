@@ -60,6 +60,19 @@ def get_cartera():
     }), 200
 
 
+@bp.route('/followups/cuotas', methods=['GET'])
+@login_required
+def get_followups_cuotas():
+    """Cuotas por cobrar: vencidas, de hoy y de los próximos días (`dias`, 7 por defecto)."""
+    if current_user.role not in ['closer', 'triage', 'admin']:
+        return jsonify({"message": "Forbidden"}), 403
+    try:
+        dias = min(31, max(0, int(request.args.get('dias', 7))))
+    except (TypeError, ValueError):
+        dias = 7
+    return jsonify({"items": CloserFollowUpService.cuotas_por_cobrar(_resolve_closer_id(), dias=dias)}), 200
+
+
 @bp.route('/followups/pool-counts', methods=['GET'])
 @login_required
 def get_followups_pool_counts():

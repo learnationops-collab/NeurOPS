@@ -4,6 +4,7 @@ import { AlarmClock, CalendarClock, X } from 'lucide-react';
 import { IconButton, Select } from '../../../components/standard';
 import { Esqueleto, Hueso, Renglon, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import { TIPOS, ORDEN_TIPOS, MESES_LLAMADA, enMes, textoDeItem, estimateEarning, money, SeguimientoCard, HuesoCard, PoolBotones } from './seguimientosPiezas';
+import CuotasPorCobrar from './CuotasPorCobrar';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import './seguimientos-v7.css';
@@ -196,12 +197,14 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     // Los botones del pool: en el riel si está abierto (`rielPool` es su lugar), si no arriba de todo.
     const pool = <PoolBotones counts={poolCounts} abierto={openPool} onToggle={togglePool} enRiel={!!rielPool} />;
     const poolEnSuLugar = rielPool ? createPortal(pool, rielPool) : pool;
+    const cuotas = <CuotasPorCobrar refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} />;
 
     // Mientras carga, la forma de lo que viene: la meta y una grilla de tarjetas en hueso (ver `Huesos.jsx`).
     if (loading) {
         return (
             <div className="space-y-6">
                 {poolEnSuLugar}
+                {cuotas}
                 <Esqueleto rotulo="Cargando seguimientos…" className="space-y-6">
                     <div className="bg-[#111219]/95 border border-slate-900 rounded-[2rem] p-6 flex items-center gap-6 flex-wrap" aria-hidden="true">
                         <Hueso alto={32} ancho={84} style={{ margin: '4px 0' }} />
@@ -252,6 +255,9 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
     return (
         <div className="space-y-6">
             {poolEnSuLugar}
+
+            {/* Lo primero: las cuotas que hay que cobrar (vencidas, de hoy y de la semana). */}
+            {cuotas}
 
             {/* Lo que se abrió del pool, arriba de todo: se eligió desde el riel y tiene que verse. */}
             {openPool && (

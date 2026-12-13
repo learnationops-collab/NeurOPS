@@ -4874,3 +4874,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Ventas: el cash de `FinancialSale` del día, con el mismo criterio que el reporte del closer; las ventas y señas por `parse_tipo_pago`; el ranking de closers por cash (los del equipo aunque vayan en cero; Mario o Santiago solo si vendieron); las llamadas de venta que faltan hoy y la próxima.
   - Agendas: las agendas nuevas creadas hoy en Agendas 2.0 (sin reagendas, 2ª llamadas, sesiones adicionales ni pases de triage), el ranking por quién la trajo (el setter, o el funnel si no hay setter: Workshop, VSL), los setters del equipo aunque vayan en cero, y cuántas había ayer a esta hora.
 - **Qué se pierde:** nada. El reparto anuncios / inbound de las agendas del mockup no está: la agenda no lo guarda. En su lugar va «de setters / de funnels».
+
+## ADR-W571: Cuotas por cobrar, lo primero en Seguir
+
+- **Fecha:** 12/12/2026 · **Estado:** implementada · Pedido de Mario: «lo primero que me debería aparecer es las cuotas que tengo pendientes de cobrar… esta persona hizo una seña, le toca pagar hoy».
+- **Contexto:** las cuotas vencidas o de hoy solo se veían abriendo el pool «Cobros» del riel, mezcladas con todos los clientes (también los al día). Para admin ese pool sale vacío.
+- **Decisión:** `GET /closer/followups/cuotas` (`CloserFollowUpService.cuotas_por_cobrar`) lee el plan de cuotas: las pendientes vencidas, de hoy y de los próximos 7 días, una tarjeta por cliente. Quién ve cada una sigue el criterio de la cola de cobro, ahora en `_cobros_de` (el cobrador, y quien cobra lo suyo); admin ve todas. Los dados de baja no aparecen. «Saldo seña» cuando dejó seña y no pagó ninguna cuota; si no, «Cuota N de M». En Seguir va arriba de todo (`CuotasPorCobrar.jsx`), en una grilla con el color de su urgencia y el total por cobrar; la tarjeta abre el mismo modal de cobro.
+- **Qué se pierde:** nada. El pool «Cobros» sigue igual.

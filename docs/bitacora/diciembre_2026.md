@@ -1294,3 +1294,7 @@
 ### 12/12/2026 · Resumen del día de Wins y Agendas para el chat (ADR-W570)
 - `GET /api/external/chat/resumen-dia`: el cash de hoy con ventas y señas, el ranking de closers por cash y las llamadas de venta que faltan; las agendas nuevas de hoy, el ranking de quién las trajo (setter o funnel) y cuántas había ayer a esta hora.
 - La Academia lo muestra fijo arriba de Wins y de Agendas (Academia ADR-397). Mockup aprobado en `docs/mockups/reporte-diario-agora/` (con clientes y leads ficticios).
+
+### 12/12/2026 · Cuotas por cobrar arriba de todo en Seguir (ADR-W571)
+- En Seguir, lo primero son las cuotas por cobrar: vencidas, de hoy y de los próximos 7 días, una tarjeta por cliente con el monto, cuántos días lleva atrasada o cuándo vence, y si es el saldo de una seña o la cuota N de M.
+- Tocar la tarjeta abre el cobro del cliente para marcarla pagada o reagendarla. La ve quien cobra (el cobrador, o quien cobra lo suyo); admin ve todas.
