@@ -82,7 +82,7 @@ function Pestanas({ tab, onTab, cuentas }) {
 // `onTopPending` (opcional): a quién seguir primero, con la misma prioridad que ya usa esta
 // pestaña (cobros -> hot -> fríos) — lo consume "Tu siguiente paso" en CloserWorkflowPage.
 // `rielPool`: el nodo del riel derecho donde van las estadísticas (null con el riel cerrado).
-const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPending, rielPool = null }) => {
+const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead, refreshKey = 0, onTopPending, rielPool = null }) => {
     // Lo último que se vio de este día (cacheDeVistas): al volver a la pestaña se ve al instante, sin
     // esqueleto, y se actualiza en silencio por detrás.
     const recuerdo = leerCache(`closer:seguimientos:${selectedDate}`)?.datos;
@@ -208,7 +208,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
             {riel}
             <div id="sg-panel" role="tabpanel" aria-labelledby={`sg-tab-${tab}`} key={tab} className="sg-panel space-y-5">
                 {/* Cobros: primero las cuotas (vencidas, de hoy y de la semana); después, los cobros que no tienen cuota a la vista. */}
-                {tab === 'cerrada' && <CuotasPorCobrar barraAlcance={barraAlcance} refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />}
+                {tab === 'cerrada' && <CuotasPorCobrar busqueda={busqueda} limpiarBusqueda={limpiarBusqueda} barraAlcance={barraAlcance} refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />}
                 {loading ? (
                     <Esqueleto rotulo="Cargando seguimientos…" className="cz-tabla-caja">
                         {[0, 1, 2, 3].map(i => (
@@ -219,7 +219,7 @@ const SeguimientosPane = ({ selectedDate, onOpenLead, refreshKey = 0, onTopPendi
                         ))}
                     </Esqueleto>
                 ) : (
-                    <SeguirTabla tipo={tab} items={grouped[tab] || []} poolCount={poolCounts[tab] || 0}
+                    <SeguirTabla key={tab} busqueda={busqueda} tipo={tab} items={grouped[tab] || []} poolCount={poolCounts[tab] || 0}
                         verPool={verPoolDe[tab]}
                         earnings={earnings} onOpen={openLead} refreshKey={refreshKey} escalonar={hoyEntrando}
                         excluir={tab === 'cerrada' ? cash?.ids || null : null} titulo={tab === 'cerrada' ? 'Otros cobros' : null} />

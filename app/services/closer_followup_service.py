@@ -872,6 +872,7 @@ class CloserFollowUpService:
 
         citas_origen = set()
         datos_origen = {}
+        setters = dict(db.session.query(User.id, User.username).all())
         pedidas = {aid for aids in origen_de.values() for aid in aids if aid}
         for tanda in _en_tandas(list(pedidas)):
             filas = (db.session.query(Appointment, User.username)
@@ -880,7 +881,7 @@ class CloserFollowUpService:
             for cita, nombre in filas:
                 if cita.closer_id == yo:
                     citas_origen.add(cita.id)
-                datos_origen[cita.id] = {'fuente': fuente(cita), 'closer': nombre}
+                datos_origen[cita.id] = {'fuente': fuente(cita), 'closer': nombre, 'setter': setters.get(cita.setter_id)}
 
         sales_by_client = CloserFollowUpService._resolve_sales_and_clients()
         lote = CarteraEnLote(ids)
@@ -918,6 +919,7 @@ class CloserFollowUpService:
                 continue
             cuotas = cuotas_de.get(cid, [])
             item['fuente'] = fuente(agendado or appt)
+            item['setter_name'] = setters.get((agendado or appt).setter_id)
             item['cuotas'] = [{
                 **datos_origen.get(c.appointment_id, {}),
                 'id': c.id,

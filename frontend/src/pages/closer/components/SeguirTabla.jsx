@@ -3,7 +3,8 @@
 // Los filtros son desplegables con tildes; sin nada tildado, atrasados y de hoy. Tocar una fila abre el seguimiento.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, DollarSign, Hash, Hourglass, Inbox, Megaphone, PhoneCall, GraduationCap } from 'lucide-react';
-import Reglas, { nuevaRegla, pasaReglas, useReglas } from './Reglas';
+import GruposCobro from './GruposCobro';
+import { nuevaRegla, pasaReglas, grupo, hojas, compilar, usePersonal } from './Reglas';
 import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import api from '../../../services/api';
 import { TIPOS, estadoDe, estimateEarning, money, resultChip, retrasoWhen } from './seguimientosPiezas';
@@ -11,7 +12,7 @@ import { TIPOS, estadoDe, estimateEarning, money, resultChip, retrasoWhen } from
 const PROGRAMAS = { AL: 'Ace Learners', RR: 'Residency Roadmap', SI: 'Specialist Initiative' };
 const TONO = { 'late-v6': 'rose', 'now-v6': 'amber', 'soon-v6': 'azul' };
 
-const reglasPorDefecto = () => [nuevaRegla('cuando')];
+const reglasPorDefecto = () => grupo([nuevaRegla('cuando')]);
 const opcionesDe = (filas, de) => [...new Set(filas.map(f => de(f.item)).filter(Boolean))].sort().map(v => ({ value: v, label: String(v) }));
 
 const COLUMNAS = (cobro) => [
@@ -28,14 +29,12 @@ const COLUMNAS = (cobro) => [
  * verPool: sube cada vez que el riel pide ver el pool sin fecha de esta pestaña.
  * excluir: clientes que ya están en otra tabla (las cuotas, en Cobros).
  */
-export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, earnings, onOpen, refreshKey = 0, excluir = null, titulo = null, escalonar = false }) {
+export default function SeguirTabla({ busqueda = '', tipo, items, poolCount = 0, verPool = 0, earnings, onOpen, refreshKey = 0, excluir = null, titulo = null, escalonar = false }) {
     const cobro = tipo === 'cerrada';
-    const [reglas, setReglas] = useReglas(`seguir:reglas-${tipo}`, reglasPorDefecto);
-    // «Cuándo» decide además si se pide el pool: se resuelve acá y no en `pasaReglas`.
-    const cuando = useMemo(() => [...new Set(reglas.filter(r => r.prop === 'cuando').flatMap(r => r.vals))], [reglas]);
+    const [arbol, cambiar] = usePersonal('tabla-' + tipo, reglasPorDefecto);
+    const conPool = hojas(arbol).some(r => r.prop === 'cuando' && r.vals.includes('pool'));
     const sumarPool = () => {
-        const r = reglas.find(x => x.prop === 'cuando');
-        setReglas(r ? reglas.map(x => (x === r ? { ...x, vals: [...new Set([...x.vals, 'pool'])] } : x)) : [nuevaRegla('cuando', { vals: ['pool'] }), ...reglas]);
+        if (!conPool) cambiar(grupo([arbol, nuevaRegla('cuando', { vals: ['pool'] })], 'o'));
     };
     const pedidoDelRiel = useRef(verPool);
     useEffect(() => {
@@ -46,7 +45,6 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, e
     const [orden, setOrden] = useState({ col: 'cuando', dir: 1 });
     const [pool, setPool] = useState(null);
     const [entrando, abrirEntrada] = useVentanaDeEntrada();
-    const conPool = cuando.includes('pool');
     const pedido = useRef(false);
 
     useEffect(() => {
@@ -59,17 +57,15 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, e
     }, [conPool, tipo, refreshKey, abrirEntrada]);
 
     const filas = useMemo(() => {
-        const ver = cuando.length ? cuando : ['atrasados', 'hoy'];
         const vistos = new Set();
         const de = (lista, sinFecha) => (lista || []).flatMap(item => {
             if (vistos.has(item.id) || (excluir && excluir.has(item.client_id))) return [];
             vistos.add(item.id);
             const dias = item.dias_retraso || 0;
-            if (!sinFecha && !ver.includes(dias > 0 ? 'atrasados' : 'hoy')) return [];
             return [{ item, sinFecha, peso: sinFecha ? 1e6 : -dias, gana: estimateEarning(item, tipo, earnings) }];
         });
         return [...de(items, false), ...(conPool ? de(pool, true) : [])];
-    }, [items, pool, conPool, cuando, excluir, tipo, earnings]);
+    }, [items, pool, conPool, excluir, tipo, earnings]);
 
     // Las opciones de las reglas salen de lo que hay en la tabla.
     const propiedades = useMemo(() => [
@@ -89,10 +85,14 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, e
 
     const visibles = useMemo(() => {
         const col = COLUMNAS(cobro).find(c => c.clave === orden.col);
-        const otras = reglas.filter(r => r.prop !== 'cuando');
-        const lista = filas.filter(f => pasaReglas(f.item, otras, propiedades));
+        const prueba = compilar(arbol, r => r.prop === 'cuando'
+            ? f => r.vals.includes(f.sinFecha ? 'pool' : f.peso < 0 ? 'atrasados' : 'hoy')
+            : f => pasaReglas(f.item, [r], propiedades));
+        const normalizar = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const consulta = normalizar(busqueda.trim());
+        const lista = filas.filter(f => (!consulta || normalizar(f.item.lead_name).includes(consulta)) && (!prueba || prueba(f)));
         return col?.ordena ? lista.sort((a, b) => col.ordena(a, b) * orden.dir) : lista;
-    }, [filas, reglas, propiedades, orden, cobro]);
+    }, [filas, arbol, propiedades, orden, cobro, busqueda]);
 
     const nAtrasados = (items || []).filter(i => (i.dias_retraso || 0) > 0 && !(excluir && excluir.has(i.client_id))).length;
     const nHoy = (items || []).filter(i => (i.dias_retraso || 0) <= 0 && !(excluir && excluir.has(i.client_id))).length;
@@ -114,7 +114,9 @@ export default function SeguirTabla({ tipo, items, poolCount = 0, verPool = 0, e
         <section className={`sg-sec st st--${T.cls}`}>
             <div className="st-filtros">
                 {titulo && <h3 className="st-titulo"><T.Icono size={16} aria-hidden="true" />{titulo}</h3>}
-                <Reglas props={[{ ...propiedades[0], opciones: CUANDO }, ...propiedades.slice(1)]} reglas={reglas} onChange={setReglas} porDefecto={reglasPorDefecto} etiqueta={`Filtros de ${T.pestana}`} />
+                <GruposCobro clave={'tabla-' + tipo} arbol={arbol} cambiar={cambiar} orden={orden} setOrden={setOrden}
+                    propiedades={[{ ...propiedades[0], opciones: CUANDO }, ...propiedades.slice(1)]}
+                    limpiar={() => { cambiar(reglasPorDefecto()); setOrden({ col: 'cuando', dir: 1 }); }} />
                 <span className="st-cuenta">
                     <b key={visibles.length}>{visibles.length}</b>
                     {earnings && total > 0 && <em title={cobro ? 'Tu comisión sobre lo que deben' : 'Tu comisión estimada si cierran'}>{money(total)}</em>}

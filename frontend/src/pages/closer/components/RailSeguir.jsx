@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, MessageCircle, Send, Clock } from 'lucide-react';
 import { TIPOS, money } from './seguimientosPiezas';
 
 const quieto = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -58,12 +58,13 @@ function Contactos({ goal }) {
     if (goal.contactados == null) return null;
     return (
         <section className="rail-sec rs-contactos">
-            <h3 className="rail-h">Seguimiento del día</h3>
-            <dl className="rs-extra">
-                <div><dt>Personas contactadas</dt><dd>{goal.contactados}</dd></div>
-                <div><dt>Respondieron</dt><dd>{goal.respondieron}</dd></div>
-                <div><dt>Sin respuesta</dt><dd>{goal.contactados - goal.respondieron}</dd></div>
-            </dl>
+            <div className="rs-hoy" role="group" aria-label="Seguimiento del día">
+                {[[Send, 'Contactos', goal.contactados, '#94baff'],
+                    [MessageCircle, 'Respuestas', goal.respondieron, '#7deac0'],
+                    [Clock, 'Sin respuesta', goal.contactados - goal.respondieron, '#f3c371']].map(([Icono, texto, n, color]) =>
+                    <div key={texto} style={{ '--c': color }}><Icono size={15} aria-hidden="true" /><b>{n}</b><span>{texto}</span></div>)}
+            </div>
+            <div className="rs-linea" aria-hidden="true"><i style={{ width: (goal.contactados ? 100 * goal.respondieron / goal.contactados : 0) + '%' }} /></div>
         </section>
     );
 }
@@ -75,7 +76,7 @@ function Cash({ cash, comision }) {
     const partes = CLASES_COBRO.map(c => ({ ...c, ...(cash.porClase[c.clave] || { monto: 0, n: 0 }) }));
     return (
         <section className="rail-sec rs-cash">
-            <h3 className="rail-h" title="Cuotas que coinciden con los filtros de cobros">Cash posible · selección</h3>
+            <h3 className="rail-h" title="Cuotas que coinciden con los filtros de cobros">Cash posible</h3>
             <p className="rs-cash__total">{money(total)}</p>
             {cash.total > 0 && (
                 <div className="rs-apilada" role="img" aria-label={partes.map(p => `${p.label} ${money(p.monto)}`).join(', ')}>
@@ -94,13 +95,15 @@ function Cash({ cash, comision }) {
             </ul>
             <h3 className="rail-h rs-fuente">Deuda por fuente</h3>
             <dl className="rs-extra">
-                {Object.entries(cash.porFuente).map(([fuente, monto]) => (
-                    <div key={fuente}><dt>{fuente}</dt><dd>{money(monto)}</dd></div>
+                {Object.entries(cash.porFuente).map(([fuente, monto], i) => (
+                    <div key={fuente} className="rs-deuda"><dt>{fuente}</dt>
+                        <span aria-hidden="true" className="rs-linea"><i style={{ background: ['#ff68b9', '#729cff', '#a3afc4'][i], width: (cash.total ? 100 * monto / cash.total : 0) + '%' }} /></span>
+                        <dd>{money(monto)}</dd></div>
                 ))}
             </dl>
             <dl className="rs-extra">
                 {cash.vencido > 0 && <div className="rs-extra--mal"><dt>Ya vencido</dt><dd>{money(cash.vencido)}</dd></div>}
-                {comision > 0 && <div title="Tu comisión estimada sobre todo lo pendiente de hoy"><dt>Tu ganancia potencial</dt><dd>{money(comision)}</dd></div>}
+                {comision > 0 && <div title="Tu comisión estimada sobre todo lo pendiente de hoy"><dt>Comisión estimada</dt><dd>{money(comision)}</dd></div>}
             </dl>
         </section>
     );

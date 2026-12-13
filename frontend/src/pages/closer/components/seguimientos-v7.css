@@ -40,17 +40,13 @@
 .sg-sec.sg-sec--cuotas{container-type:inline-size;padding:0;border:0;border-radius:0;background:none}
 .sg-cuotas__total{display:flex;align-items:center;gap:8px;color:#b5c1da;font-size:12px;font-weight:600}
 .sg-cuotas__total b{color:#7deac0;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
-.cz-herramientas,.sg-cuotas__filtros,.cz-guardar,.cz-guardar form,.cz-orden{
+.sg-cuotas__filtros,.cz-guardar,.cz-guardar form,.cz-orden{
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;
 }
 .cz-orden{gap:3px}
-.cz-grupos{width:100%;display:grid;gap:10px;padding:4px 0 12px;border-bottom:1px solid #ffffff16}
-.cz-grupo{display:flex;align-items:center;gap:8px;min-width:0}
-.cz-grupo strong{flex:none;width:18px;font-size:12px;color:#ffaad6}
 .cz-guardar form{flex-basis:100%}
 .cz-guardar .ui-input{height:36px;width:min(230px,100%)}
 .cz-guardar .ui-select{max-width:min(100%,240px)}
-.cz-origen{display:block;font-size:11.5px;color:#b6c5e6;margin-top:3px}
 .sg-sec--cuotas .cz-tabla td,.sg-sec--cuotas .cz-tabla th{padding:9px 10px}
 .sg-sec--cuotas .cz-cliente small{color:#93a4c3}
 .sg-sec--cuotas .cz-tipo span{letter-spacing:.02em;text-transform:none;font-size:12px}
@@ -58,22 +54,8 @@
   .sg-tab[aria-selected="true"] svg{animation:sg-icono .36s ease-out}
   @keyframes sg-icono{from{transform:translateY(2px) rotate(-12deg)}60%{transform:translateY(-2px)}}
 }
-.cz-herramientas{margin:0 0 12px}
-.cz-herramientas .ui-entry{flex:1 1 200px;min-width:0;height:38px}
-.cz-herramientas .ui-entry input{font-size:13px}
-.cz-herramientas .ui-select.ui-select--sm{height:38px;max-width:100%;border-radius:14px}
-.cz-herramientas button[aria-expanded="true"]{background:#24345e;color:white}
 .sg-cuotas__filtros{margin-bottom:12px}
-.sg-cuotas__filtros .rg{padding:0}
-.sg-cuotas__filtros .rg-regla{max-width:100%;flex-wrap:wrap}
-.sg-cuotas__filtros .rg-regla.is-activa{box-shadow:none;background:#19243c;border-color:#405172}
-.sg-cuotas__filtros .rg .ui-select{max-width:100%}
-.sg-cuotas__filtros .rg-quitar,.sg-cuotas__filtros .rg-reset{color:#b7c5df}
-.sg-cuotas__filtros .rg .rg-agregar.ui-select{height:32px;color:#c3d3ff;border:1px dashed #596b94}
-.sg-cuotas__filtros .rg-agregar .ui-select__value{color:inherit}
 @container (max-width:650px){
-  .cz-herramientas .ui-entry{flex-basis:100%}
-  .cz-herramientas .ui-select.ui-select--sm{flex:1;min-width:0}
   .sg-cuotas__fechas,.sg-cuotas__tanda{flex-wrap:wrap}
   .sg-cuotas__total{margin-left:0}
 }
@@ -118,9 +100,6 @@
 .cz-monto{text-align:right;white-space:nowrap}
 .cz-monto b{font-size:16px;font-weight:900;color:#fff}
 .cz-monto small{margin-right:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:var(--ct);background:color-mix(in srgb,var(--c) 16%,transparent)}
-.cz-pedido{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
-.cz-pedido--espera{color:#F3D08A;background:color-mix(in srgb,#d9a441 13%,transparent)}
-.cz-pedido--ok{color:#7DEAC0;background:color-mix(in srgb,#2fbf8f 13%,transparent)}
 .cz-nada{color:#334155;font-weight:700}
 .cz-acciones{text-align:right;white-space:nowrap}
 .cz-acciones>*{vertical-align:middle}
@@ -162,7 +141,6 @@
   .sg-sec--cuotas .sg-sec__cab{flex-wrap:wrap;row-gap:10px}
   .sg-sec--cuotas .sg-sec__cab h3{flex:1}
   .sg-barra .ui-seg--sm .ui-seg__item{padding-inline:6px}
-  .cz-tabla .cz-tipo,.cz-tabla .cz-update,.cz-tabla .cz-acad,.sg-sec--cuotas .cz-tabla th:nth-child(7),.cz-tabla th:nth-child(3),.cz-tabla th:nth-child(6),.cz-cliente small,.cz-monto small{display:none}
   .cz-tabla td,.cz-tabla th{padding:10px 6px}
   .cz-cliente{min-width:0}
   .cz-nombre{font-size:13px}
@@ -307,42 +285,11 @@
 
 /* ---------- Filtro por reglas (Reglas.jsx, ADR-W574) ---------- */
 .rg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.rg-regla{--c:#8B5CF6;position:relative;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:14px;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
-  transition:border-color .25s,background .25s,box-shadow .3s;animation:rg-entra .38s cubic-bezier(.34,1.4,.64,1) backwards}
-.rg-regla.is-activa{border-color:color-mix(in srgb,var(--c) 45%,transparent);
-  background:linear-gradient(120deg,color-mix(in srgb,var(--c) 13%,transparent),rgba(255,255,255,.02) 70%);
-  box-shadow:0 6px 20px -12px var(--c)}
-@keyframes rg-entra{from{opacity:0;transform:scale(.9) translateY(4px)}}
-.rg-y{position:absolute;left:-9px;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:700;color:#64748b;pointer-events:none}
-.rg-regla + .rg-regla{margin-left:10px}
-.rg .ui-select.ui-select--sm{height:28px;border-radius:10px;border-color:transparent;background:none;padding:0 6px 0 8px;gap:6px;box-shadow:none}
-.rg .ui-select.ui-select--sm:hover{background:rgba(255,255,255,.06)}
-.rg .rg-prop.ui-select{font-weight:700;color:#fff}
-.rg .rg-prop .ui-select__icon,.rg .rg-prop svg:first-child{color:var(--c)}
-.rg .rg-valor.ui-select{background:rgba(0,0,0,.22)}
-.rg .rg-op.ui-select{color:#94a3b8}
 .rg-num{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 8px;border-radius:10px;background:rgba(0,0,0,.22);font-size:12.5px;font-weight:700;color:#94a3b8}
 .rg-num input{all:unset;width:44px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .rg-num input::-webkit-outer-spin-button,.rg-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .rg-num:focus-within{box-shadow:0 0 0 2px #3B82F6}
 .rg .sg-cuotas__fechas .ui-input{height:28px;border-radius:10px}
-.rg-quitar,.rg-reset{all:unset;box-sizing:border-box;cursor:pointer;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;color:#64748b;transition:color .15s,background .15s,transform .2s}
-.rg-quitar:hover{color:#F5A99C;background:color-mix(in srgb,#e85c4a 16%,transparent);transform:rotate(90deg)}
-.rg-reset:hover{color:#fff;background:rgba(255,255,255,.08);transform:rotate(-90deg)}
-.rg-quitar:focus-visible,.rg-reset:focus-visible,.rg-mas:focus-visible{outline:2px solid #3B82F6;outline-offset:1px}
-.rg-mas{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px 0 10px;border-radius:14px;
-  font-size:12.5px;font-weight:700;color:#FFB3DA;border:1px dashed color-mix(in srgb,#FF3FA4 45%,transparent);transition:background .2s,color .2s,border-color .2s,transform .15s}
-.rg-mas svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-.rg-mas:hover{color:#fff;border-style:solid;border-color:#FF3FA4;background:color-mix(in srgb,#FF3FA4 16%,transparent)}
-.rg-mas:hover svg{transform:rotate(90deg)}
-.rg-mas:active{transform:scale(.96)}
-.sg-cuotas__filtros .rg,.st-filtros .rg{flex:1 1 auto}
-@media (max-width:760px){.rg-regla{flex-wrap:wrap}.rg-regla + .rg-regla{margin-left:0}.rg-y{display:none}}
-@media (prefers-reduced-motion:reduce){.rg-regla{animation:none}.rg-quitar:hover,.rg-reset:hover,.rg-mas:hover svg{transform:none}}
-.sg-cuotas__filtros .rg{flex:1 1 0}
-.cz-grupo .rg-regla + .rg-regla{max-width:calc(100% - 10px)}
-
 /* Actividad en la Academia, en la tabla de cuotas (ADR-W575) */
 .cz-act{--c:#2fbf8f;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#cbd5e1;white-space:nowrap}
 .cz-act--medio{--c:#d9a441}.cz-act--mal{--c:#e85c4a}
@@ -350,5 +297,84 @@
 .cz-act--ok > i{animation:cz-late 2.4s ease-in-out infinite}
 @keyframes cz-late{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 8%,transparent)}}
 .cz-act small{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:700;color:#BFD3FF;background:color-mix(in srgb,#3B82F6 16%,transparent)}
-@media (max-width:760px){.cz-tabla .cz-acad,.cz-tabla th:nth-child(6){display:none}.cz-tabla th:nth-child(7){display:none}}
 @media (prefers-reduced-motion:reduce){.cz-act--ok > i{animation:none}}
+
+/* Filtro de Seguir. El menú y los selectores se abren en la capa superior. */
+.rf-ancla{position:relative;flex:none}
+.rf-boton,.rf-sumar button,.rf-menu button,.rf-reset{
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;padding:7px 9px;
+  border-radius:9px;font:600 12px Montserrat,sans-serif;color:#b8c4df;white-space:nowrap
+}
+.rf-ancla .rf-boton{color:#a7caff;background:#172c52;border:1px solid #38588e;padding:7px 12px;border-radius:99px}
+.rf-boton:hover,.rf-boton[aria-expanded=true]{background:#254785;color:white}
+.rf-boton[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.rf-boton i{position:absolute;right:2px;top:0;width:7px;height:7px;background:#ff65b7;border-radius:50%}
+.rf-panel,.rf-menu{
+  position:absolute;top:calc(100% + 7px);left:0;z-index:50;box-sizing:border-box;overflow:auto;
+  background:#10172b;border:1px solid #33405b;border-radius:17px;padding:13px;
+  box-shadow:0 18px 54px #0009;color:#e6edff;font:600 12px Montserrat,sans-serif;
+  width:min(580px,calc(100vw - 34px));max-height:580px
+}
+.rf-menu{left:auto;right:0;padding:5px;width:max-content;border-radius:12px}
+.rf-menu button{display:flex;width:100%;padding:10px}
+.rf-sumar button:hover,.rf-menu button:hover,.rf-reset:hover{background:#ffffff10;color:white}
+.rf-panel button:focus-visible,.rf-menu button:focus-visible,.rf-boton:focus-visible{outline:2px solid #729cff}
+.rf-grupo{display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.rf-fila{display:grid;grid-template-columns:56px minmax(170px,1fr) 32px;gap:8px;align-items:start}
+.rf-fila > span:first-child{line-height:34px;text-align:center;color:#c9d6ee}
+.rf-fila > .rf-grupo{padding:9px;background:#ffffff05;border-radius:12px;border:1px solid #ffffff1c}
+.rf-panel .rg{gap:6px;flex-wrap:wrap}
+.rf-panel .ui-select.ui-select--sm{border-radius:9px;background:#080e20;border:1px solid #303b54;max-width:100%;font-size:12px;padding:0 9px}
+.rf-panel .rg-prop.ui-select{font-weight:700}
+.rf-panel .rg-prop svg:first-child{color:var(--c)}
+.rf-panel .rg-num{height:34px;background:#080e20;border:1px solid #303b54}
+.rf-sumar{display:flex;gap:3px;flex-wrap:wrap}
+.rf-sumar svg{color:#91b8ff}
+.rf-panel .cz-guardar{margin-top:10px;padding-top:12px;border-top:1px solid #ffffff18;gap:6px}
+.rf-reset{margin-left:auto}
+@media(max-width:620px){
+  .rf-panel{padding:10px}
+  .rf-fila{grid-template-columns:minmax(155px,1fr) 32px;gap:5px}
+  .rf-fila > :first-child{justify-self:start}
+  .rf-fila > .rf-ancla{grid-area:1/2}
+  .rf-fila > .rg,.rf-fila > .rf-grupo{grid-area:2/1/3/3}
+}
+
+.sg-barra .ui-seg__item.ui-seg__item[aria-pressed=true]{background:#2b3879;color:#f4f6ff;box-shadow:inset 0 0 0 1px #7389ff80}
+.sg-sec--cuotas .cz-tabla td,.sg-sec--cuotas .cz-tabla th{padding:8px 6px}
+.sg-sec--cuotas .cz-tabla th{font-size:9.5px;letter-spacing:.07em}
+.sg-sec--cuotas .cz-cliente{min-width:116px;max-width:205px}
+.sg-sec--cuotas .cz-nombre{font-size:12px}
+.sg-sec--cuotas .cz-cliente small,.sg-sec--cuotas .cz-tipo span{font-size:10.5px}
+.sg-sec--cuotas .cz-tipo span{gap:4px}
+.sg-sec--cuotas .cz-vence span{font-size:10px;padding:3px 6px}
+.sg-sec--cuotas .cz-monto b{font-size:13px}
+.sg-sec--cuotas .cz-monto small{padding:1px 4px;margin-right:4px}
+.cz-dato span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:clamp(70px,9cqw,145px);font-size:11px;font-weight:600;color:#c9d3e7}
+.sg-sec--cuotas .cz-act{font-size:11px}
+.sg-sec--cuotas .cz-voto{padding:2px}
+.sg-sec--cuotas .cz-voto button{width:26px;height:25px}
+.sg-sec--cuotas .cz-acciones>*+*{margin-left:4px}
+.sg-sec--cuotas .cz-acciones .cz-pedir{min-width:29px;height:29px}
+@container (max-width:840px){
+  .sg-sec--cuotas .cz-tabla td,.sg-sec--cuotas .cz-tabla th{padding-inline:4px}
+  .sg-cuotas__tanda{gap:5px}
+  .cz-tanda__txt:not(.is-elegidas){display:none}
+}
+.rs-hoy{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;text-align:center;margin-bottom:10px}
+.rs-hoy div{color:var(--c);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+.rs-hoy b{font-size:16px}
+.rs-hoy span{width:100%;font-size:10px;line-height:1.25;color:#bac6df}
+.rs-deuda{align-items:center;gap:10px}
+.rs-linea{display:block;height:5px;border-radius:8px;background:#ffffff12;flex:1;overflow:hidden}
+.rs-linea i{display:block;height:100%;border-radius:inherit;background:#54d4a9}
+.rs-ancho{position:absolute;left:0;top:0;bottom:0;z-index:3;width:11px;cursor:ew-resize;touch-action:none}
+.rs-ancho:after{content:'';position:absolute;left:2px;top:40%;height:44px;width:4px;border-radius:8px;background:#435078}
+.rs-ancho:hover:after,.rs-ancho:focus-visible:after,.rs-ancho:active:after{background:#ff65b7}
+@media(max-width:1100px){.rs-ancho{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .rf-boton svg,.rs-linea i{transition:transform .2s,width .4s}
+  .rs-linea i{transform-origin:left;animation:rs-llenar .48s ease-out}
+  @keyframes rs-llenar{from{transform:scaleX(0)}}
+  .cz-fila:hover .cz-tipo svg,.sg-barra .ui-seg__item[aria-pressed=true],.rf-boton[aria-expanded=true] svg:first-child{animation:sg-icono .36s ease-out}
+}

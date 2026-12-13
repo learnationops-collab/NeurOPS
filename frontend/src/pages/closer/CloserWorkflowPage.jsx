@@ -235,6 +235,16 @@ const CloserWorkflowPage = () => {
     const cambiarRiel = (cerrado) => { setRielCerrado(cerrado); localStorage.setItem('closer:riel-cerrado', cerrado ? '1' : '0'); };
     // En Seguir, el riel lleva los botones del pool sin fecha (SeguimientosPane los dibuja acá).
     const [rielPool, setRielPool] = useState(null);
+    const enSeguir = activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage;
+    const buscarEnLista = enSeguir && !buscadorPop && !paraVender;
+    const [textoSeguir, setTextoSeguir] = useState('');
+    const claveAncho = `seguir:riel:${user?.id}`;
+    const [anchoRiel, setAnchoRiel] = useState(() => Number(localStorage.getItem(claveAncho)) || 288);
+    const ajustarRiel = ancho => {
+        const valor = Math.min(448, Math.max(224, Math.round(ancho)));
+        setAnchoRiel(valor);
+        localStorage.setItem(claveAncho, String(valor));
+    };
     const abandonosPorContactar = useAbandonosPorContactar(esTriage, activeView);
     // Configuración es la de todos (sesion/ConfiguracionContext.jsx): una hoja encima del mazo. Al
     // cerrarla se vuelve a mirar si faltan Calendar o WhatsApp.
@@ -1692,7 +1702,7 @@ const CloserWorkflowPage = () => {
                             onClick={() => { setBuscadorPop(false); setShowSearchResults(false); }} />
                     )}
                     <div className={`search-v6${buscadorPop ? ' search-v6--pop'
-                        : conBarra && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}
+                        : conBarra && !buscarEnLista && !searchQuery && !paraVender ? ' search-v6--icono' : ''}`}
                         role={buscadorPop ? 'dialog' : undefined} aria-label={buscadorPop ? 'Buscar un lead' : undefined}>
                         <div className="buscar-fila-v6">
                         <div className="sinner-v6">
@@ -1704,14 +1714,16 @@ const CloserWorkflowPage = () => {
                             <input
                                 id="q"
                                 ref={buscadorRef}
-                                placeholder={paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
+                                type={buscarEnLista ? 'search' : 'text'}
+                                placeholder={buscarEnLista ? 'Buscar en seguimientos' : paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
                                 autoComplete="off"
-                                aria-label="Buscar un lead"
+                                aria-label={buscarEnLista ? 'Buscar en seguimientos' : 'Buscar un lead'}
                                 aria-busy={resolviendoLead}
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
+                                value={buscarEnLista ? textoSeguir : searchQuery}
+                                onChange={(e) => buscarEnLista ? setTextoSeguir(e.target.value) : setSearchQuery(e.target.value)}
                                 title="Buscar un lead (Ctrl+P)"
                                 onFocus={() => {
+                                    if (buscarEnLista) return;
                                     // Con la barra arriba (Mi cartera, Mis datos) la lupa abre el buscador en ventana.
                                     if (conBarra && !paraVender) setBuscadorPop(true);
                                     if (searchResults.length > 0) setShowSearchResults(true);
@@ -1729,7 +1741,7 @@ const CloserWorkflowPage = () => {
                         {/* Siempre presente y con el texto cambiando: un lector de pantalla sólo
                             anuncia los cambios de una región que ya estaba en la página. */}
                         <span className="sr-only" role="status">{resolviendoLead ? 'Abriendo el lead…' : ''}</span>
-                        {showSearchResults && (
+                        {showSearchResults && !buscarEnLista && (
                             <div id="qres" className="sresults-v6" onClickCapture={() => setBuscadorPop(false)}>
                                 {searching ? (
                                     <div className="p-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
@@ -1872,7 +1884,8 @@ const CloserWorkflowPage = () => {
                 <IconButton className="ws-riel-abrir" icon={<PanelRightOpen size={16} />} label="Abrir el panel" data-tip="Abrir el panel"
                     onClick={() => cambiarRiel(false)} />
             )}
-            <div className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${anchoCompleto ? ` ws-area${rielVisible ? '' : ' ws-area--sin-riel'}` : ''}`}>
+            <div style={enSeguir ? { '--ws-rail': `${anchoRiel}px` } : undefined}
+                className={`flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6${anchoCompleto ? ` ws-area${rielVisible ? '' : ' ws-area--sin-riel'}` : ''}`}>
                 
                 {/* SIGUIENTE · CONFIRMACIÓN (o TU DÍA) · COMISIÓN: desde el 25/11/2026 un sidebar chico a la
                     derecha, pegado al scrollear, con menos texto y más movimiento (pedido de Mario). Antes,
@@ -1940,7 +1953,22 @@ const CloserWorkflowPage = () => {
                     // de ningún dato (pedido del usuario, feedback en video del 27/ago/2026).
                     const streakDays = dailyActivity?.streak_days ?? 0;
                     return (
-                        <aside className={`tsprow-v6 ws-side${activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage ? ' ws-side--seguir' : ''}`} aria-label="Tu día">
+                        <aside className={`tsprow-v6 ws-side${enSeguir ? ' ws-side--seguir' : ''}`} aria-label="Tu día">
+                            {enSeguir && <div className="rs-ancho" role="separator" aria-label="Ancho del panel" tabIndex={0}
+                                aria-orientation="vertical" aria-valuemin={224} aria-valuemax={448} aria-valuenow={anchoRiel}
+                                title="Arrastrá para ajustar · Doble clic para restablecer"
+                                onDoubleClick={() => ajustarRiel(288)}
+                                onPointerDown={e => e.currentTarget.setPointerCapture(e.pointerId)}
+                                onPointerMove={e => {
+                                    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                                        ajustarRiel(e.currentTarget.parentElement.getBoundingClientRect().right - e.clientX);
+                                    }
+                                }}
+                                onKeyDown={e => {
+                                    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+                                    e.preventDefault();
+                                    ajustarRiel(anchoRiel + (e.key === 'ArrowLeft' ? 16 : -16));
+                                }} />}
                             <div className="ws-side-cab">
                                 <IconButton icon={<PanelRightClose size={16} />} label="Cerrar el panel" title="Cerrar el panel" size="sm"
                                     onClick={() => cambiarRiel(true)} />
@@ -2040,7 +2068,7 @@ const CloserWorkflowPage = () => {
                         esTriage
                             ? <SeguirTriage onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} />
                             : <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
-                                rielPool={rielVisible ? rielPool : null} />
+                                busqueda={textoSeguir} limpiarBusqueda={() => setTextoSeguir('')} rielPool={rielVisible ? rielPool : null} />
                     ) : (
                         /* Renderizado Kanban para Llamadas (v7): mismo lenguaje visual que
                            Confirmaciones (3 columnas, kcard-v6), agrupado por urgencia en vez de por
