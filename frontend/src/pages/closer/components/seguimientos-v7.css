@@ -313,3 +313,13 @@
 @media (max-width:760px){.rg-regla{flex-wrap:wrap}.rg-regla + .rg-regla{margin-left:0}.rg-y{display:none}}
 @media (prefers-reduced-motion:reduce){.rg-regla{animation:none}.rg-quitar:hover,.rg-reset:hover,.rg-mas:hover svg{transform:none}}
 .sg-cuotas__filtros .rg{flex:1 1 100%}
+
+/* Actividad en la Academia, en la tabla de cuotas (ADR-W575) */
+.cz-act{--c:#2fbf8f;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#cbd5e1;white-space:nowrap}
+.cz-act--medio{--c:#d9a441}.cz-act--mal{--c:#e85c4a}
+.cz-act > i{width:7px;height:7px;border-radius:99px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.cz-act--ok > i{animation:cz-late 2.4s ease-in-out infinite}
+@keyframes cz-late{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 8%,transparent)}}
+.cz-act small{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:700;color:#BFD3FF;background:color-mix(in srgb,#3B82F6 16%,transparent)}
+@media (max-width:760px){.cz-tabla .cz-acad,.cz-tabla th:nth-child(6){display:none}.cz-tabla th:nth-child(7){display:none}}
+@media (prefers-reduced-motion:reduce){.cz-act--ok > i{animation:none}}

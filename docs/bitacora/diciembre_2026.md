@@ -1315,3 +1315,7 @@
 
 ### 13/12/2026 · Filtro por reglas en Seguir (ADR-W574)
 - Cuotas, Tomadas y Sin tomar se filtran con reglas que se agregan en la misma fila: por ejemplo Tipo: Señas y Ingresó hace más de 2 meses.
+
+### 13/12/2026 · Cuotas con actividad de la Academia (ADR-W575)
+- Reglas nuevas «Actividad» y «Ejecuciones» y columna «Academia» en Cuotas, con la foto de la Academia que ya guarda Work.
+- Las cuotas de planes viejos sin cliente propio ahora aparecen (toman el cliente de su cita).

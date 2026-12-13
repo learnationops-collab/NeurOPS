@@ -4,7 +4,7 @@
 // Filtros (ADR-W572): cuándo vence (o venció), señas por convertir o cuotas de quienes ya pagan, y si es
 // cobrable. Cada tarjeta se marca cobrable o no, y «Pedir update» le pregunta a quien le cobra qué pasó.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, DollarSign, GraduationCap, HelpCircle, Hourglass, MessageSquare, Reply, PhoneCall, Repeat, Send, Tag, ThumbsDown, ThumbsUp, UserCheck, Wallet } from 'lucide-react';
+import { AlarmClock, ArrowDown, ArrowUp, CalendarClock, CalendarDays, CircleDashed, CircleDollarSign, Clock, Activity, DollarSign, FileCheck, GraduationCap, HelpCircle, Hourglass, MessageSquare, Reply, PhoneCall, Repeat, Send, Tag, ThumbsDown, ThumbsUp, UserCheck, Wallet } from 'lucide-react';
 import { Aura, Input, Segmented } from '../../../components/standard';
 import toast from 'react-hot-toast';
 import { Hueso, escalonDe, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
@@ -61,6 +61,27 @@ const UPDATES = [
 ];
 // Las reglas de la primera vez: «Vence» sola (vencidas y próximos 7 días). Lo que se había elegido con los
 // desplegables de antes (ADR-W573) pasa a ser sus reglas.
+// Actividad en la Academia (ADR-W575): hace cuánto se lo vio estudiar, según la foto que guarda Work.
+const ACTIVIDAD = [
+    { value: 'd1', label: 'Últimas 24 horas', dias: 1 },
+    { value: 'd7', label: 'Últimos 7 días', dias: 7 },
+    { value: 'd14', label: 'Últimos 14 días', dias: 14 },
+    { value: 'd30', label: 'Últimos 30 días', dias: 30 },
+    { value: 'mas30', label: 'Hace más de 30 días' },
+    { value: 'sin', label: 'Sin actividad vista' },
+    { value: 'sin_acceso', label: 'Sin acceso a la Academia' },
+].map(o => ({ ...o, icon: <Activity size={14} />, iconColor: o.dias ? '#7DEAC0' : o.value === 'mas30' ? '#F3D08A' : '#F5A99C' }));
+const diasSinActividad = (item) => {
+    const u = item.academia?.ultima_actividad;
+    return u ? Math.max(0, (Date.now() - new Date(/Z|[+-]\d\d:?\d\d$/.test(u) ? u : `${u}Z`).getTime()) / 864e5) : null;
+};
+const actividadDe = (item) => {
+    if (item.academia?.estado === 'sin_acceso') return ['sin_acceso'];
+    const d = diasSinActividad(item);
+    if (d == null) return ['sin'];
+    const en = ACTIVIDAD.filter(o => o.dias && d <= o.dias).map(o => o.value);
+    return en.length ? en : ['mas30'];
+};
 const viejo = (k) => { try { const x = JSON.parse(localStorage.getItem(`seguir:cuotas-${k}`) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
 const reglasPorDefecto = () => [nuevaRegla('vence')];
 const reglasIniciales = () => [nuevaRegla('vence', { vals: viejo('cuandos') }),
@@ -106,6 +127,22 @@ const Pedido = ({ pedido }) => {
     return <span className="cz-pedido cz-pedido--espera" title="Update pedido, sin respuesta todavía"><Clock size={12} aria-hidden="true" />{pedido.para || 'Triage'}</span>;
 };
 
+// Actividad en la Academia: un punto (verde hasta 7 días, ámbar hasta 30, rojo después) y hace cuánto; al lado, las ejecuciones.
+const Academia = ({ item }) => {
+    const a = item.academia || {};
+    if (a.estado === 'sin_acceso') return <span className="cz-act cz-act--mal" title="No tiene cuenta en la Academia"><i aria-hidden="true" />Sin acceso</span>;
+    const d = diasSinActividad(item);
+    if (d == null) return <span className="cz-nada" title="Sin actividad vista en la Academia">—</span>;
+    const tono = d <= 7 ? 'ok' : d <= 30 ? 'medio' : 'mal';
+    const txt = d < 1 ? 'hoy' : d < 2 ? 'ayer' : `hace ${Math.round(d)} d`;
+    return (
+        <span className={`cz-act cz-act--${tono}`} title={`Última actividad vista ${txt}${a.racha ? ` · racha de ${a.racha} días` : ''}`}>
+            <i aria-hidden="true" />{txt}
+            {a.ejecuciones > 0 && <small title={`${a.ejecuciones} ejecuciones subidas`}><FileCheck size={11} aria-hidden="true" />{a.ejecuciones}</small>}
+        </span>
+    );
+};
+
 // 👍 / 👎 en una sola píldora: marcan cobrable o no; tocar la marcada la quita.
 export const Voto = ({ valor, onVotar, etiqueta = '' }) => (
     <span className="cz-voto" role="group" aria-label="¿Cobrable?">
@@ -140,6 +177,7 @@ const CuotaFila = ({ item, orden, escalonar, elegido, onElegir, onOpen, onMarcar
                 {mas > 0 && <small title={`${mas} cuota${mas === 1 ? '' : 's'} más · ${money(item.por_cobrar)} en total`}>+{mas}</small>}
                 <b>{money(c.monto)}</b>
             </td>
+            <td className="cz-acad"><Academia item={item} /></td>
             <td className="cz-update"><Pedido pedido={item.pedido} /></td>
             <td className="cz-acciones">
                 <Voto valor={item.cobrable} onVotar={(v) => onMarcar([item], v)} />
@@ -157,6 +195,7 @@ const COLUMNAS = [
     { clave: 'tipo', label: 'Tipo' },
     { clave: 'vence', label: 'Vence', ordena: (a, b) => a.cuota.dias - b.cuota.dias },
     { clave: 'monto', label: 'Monto', ordena: (a, b) => a.cuota.monto - b.cuota.monto, cls: 'cz-th--der' },
+    { clave: 'academia', label: 'Academia', ordena: (a, b) => (diasSinActividad(a) ?? 1e6) - (diasSinActividad(b) ?? 1e6) },
     { clave: 'update', label: 'Update' },
     { clave: 'acciones', label: '', cls: 'cz-th--der' },
 ];
@@ -221,6 +260,8 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen }) => {
         { clave: 'tipo', label: 'Tipo', icon: <Tag size={14} />, color: '#FF3FA4', tipo: 'lista', opciones: TIPOS, placeholder: 'Señas y cuotas', valor: claseDe },
         { clave: 'antiguedad', label: 'Ingresó', icon: <Hourglass size={14} />, color: '#8B5CF6', tipo: 'tiempo', unidad: 'meses',
             valor: (i) => (i.enrollment_date ? -diasDesdeHoy(String(i.enrollment_date).slice(0, 10)) : null) },
+        { clave: 'actividad', label: 'Actividad', icon: <Activity size={14} />, color: '#2fbf8f', tipo: 'lista', opciones: ACTIVIDAD, placeholder: 'Cualquiera', valor: actividadDe },
+        { clave: 'ejecuciones', label: 'Ejecuciones', icon: <FileCheck size={14} />, color: '#3B82F6', tipo: 'numero', valor: (i) => i.academia?.ejecuciones ?? 0 },
         { clave: 'cobrable', label: 'Cobrable', icon: <ThumbsUp size={14} />, color: '#2fbf8f', tipo: 'lista', opciones: COBRABLE, placeholder: 'Cobrables y sin marcar', valor: (i) => marcaDe(i.cobrable) },
         { clave: 'monto', label: 'Monto', icon: <DollarSign size={14} />, color: '#2fbf8f', tipo: 'numero', prefijo: '$', valor: (i) => i.cuota?.monto ?? 0 },
         { clave: 'programa', label: 'Programa', icon: <GraduationCap size={14} />, color: '#3B82F6', tipo: 'lista', opciones: opcionesDe(items || [], i => i.programa_nombre), valor: (i) => i.programa_nombre },

@@ -824,13 +824,17 @@ class CloserFollowUpService:
         por_regla = (lambda appt: True) if todas else CloserFollowUpService._cobros_de(yo)
 
         cuotas_de, origen_de = {}, {}
-        for cuota in (InstallmentPlan.query
-                      .filter(InstallmentPlan.estado == 'pendiente',
-                              InstallmentPlan.client_id.isnot(None),
-                              InstallmentPlan.fecha_vencimiento <= tope)
-                      .order_by(InstallmentPlan.fecha_vencimiento.asc(), InstallmentPlan.id.asc())):
-            cuotas_de.setdefault(cuota.client_id, []).append(cuota)
-            origen_de.setdefault(cuota.client_id, set()).add(cuota.appointment_id)
+        # Un plan viejo puede no tener cliente propio: vale el de la cita que lo originó.
+        for cuota, cid_cita in (db.session.query(InstallmentPlan, Appointment.client_id)
+                                .outerjoin(Appointment, Appointment.id == InstallmentPlan.appointment_id)
+                                .filter(InstallmentPlan.estado == 'pendiente',
+                                        InstallmentPlan.fecha_vencimiento <= tope)
+                                .order_by(InstallmentPlan.fecha_vencimiento.asc(), InstallmentPlan.id.asc())):
+            cid = cuota.client_id or cid_cita
+            if not cid:
+                continue
+            cuotas_de.setdefault(cid, []).append(cuota)
+            origen_de.setdefault(cid, set()).add(cuota.appointment_id)
         # Cobros agendados: el seguimiento de cobro pendiente más viejo de cada cliente.
         agendado_de = {}
         for cita in (Appointment.query
@@ -870,6 +874,10 @@ class CloserFollowUpService:
         lote = CarteraEnLote(ids)
         responsable = CloserFollowUpService._responsable_de_cobro()
         pedidos = CloserFollowUpService._ultimo_pedido_por_cliente(ids)
+        # Lo que se sabe de cada uno en la Academia (la foto que ya guarda Work, sin pedirle nada ahora):
+        # si tiene acceso, cuándo se le vio actividad y cuántas ejecuciones subió (ADR-W575).
+        from app.services import academy_snapshot_service
+        academia = academy_snapshot_service.bloques_por_cliente(ids)
 
         def es_mio(cid, appt, agendado):
             if todas or (por_regla and por_regla(appt)):
@@ -937,6 +945,14 @@ class CloserFollowUpService:
             quien = responsable(appt)
             item['cobra'] = {'id': quien.id, 'nombre': quien.username} if quien else None
             item['pedido'] = pedidos.get(cid)
+            foto = academia.get(cid) or {}
+            item['academia'] = {
+                'estado': (foto.get('estado') or {}).get('key'),
+                'ultima_actividad': foto.get('ultima_actividad'),
+                'ejecuciones': foto.get('ejecuciones'),
+                'racha': foto.get('racha'),
+                'horas': foto.get('horas'),
+            }
             items.append(item)
 
         items.sort(key=lambda i: (i['cuota']['fecha_vencimiento'], -i['por_cobrar']))
