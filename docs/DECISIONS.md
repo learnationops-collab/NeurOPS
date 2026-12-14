@@ -4936,3 +4936,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cuenta como seguimiento automático el mensaje del motor que sale del nodo «seguimiento» o de cualquier nodo al que un flujo publicado llega por la salida «sin respuesta». Sale de los flujos (se relee cada 5 minutos), así un recordatorio nuevo cuenta solo. «olvido» (el primer mensaje del flujo de la historia) no es seguimiento.
 - **Qué se pierde:** nada; las estadísticas del setter siguen sin contar lo automático.
 - **Consecuencias:** en la última semana, las conversaciones con algún seguimiento pasan de 731 a 1.136. La numeración de seguimientos del chat también los cuenta.
+
+## ADR-W579 · Nadie toma el horario de otra agenda
+- **Fecha:** 14/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`agendas_v2/desplazar.py`, `operacion.crear_evento`). Pedido R1 de Mario en el Ágora (Equipo, mensaje 24938): el 12/12 Zaichi (A, workshop) tomó el horario de Joseph Whyte (C), no había triage libre y Joseph quedó con Andrés para reagendar. «Que no pase eso: si ya tiene un horario, que siga guardado y que escoja otro el nuevo lead… mejor que no choquen, sino podemos perder leads».
+- **Contexto:** desde ADR-W082 un lead A/B, y desde la Momentum también una sesión de la Academia, podía tomar el horario de una C/D; la C/D pasaba al triage o, sin triage libre, quedaba para reagendar.
+- **Decisión:** `desplazar.TOMA_HORARIOS = False`. `desplaza()` y `libres()` ya no liberan nada: un horario ocupado está ocupado para todos, también para la Momentum, y el lead nuevo elige otro. Los eventos nuevos de una C/D nacen ocupados en Google. Las C/D de antes siguen «Disponible» en Google y siguen bloqueando en Work (`sigue_en_google` con `desplazable`). El código queda: se vuelve a prender con la constante.
+- **Qué se pierde:** un A/B ya no consigue el horario de una C/D; si no hay otro, ve menos horarios.
+- **Consecuencias:** no hay más agendas desplazadas ni avisos «Agenda para reagendar» por esto. Las que ya estaban desplazadas siguen su curso.

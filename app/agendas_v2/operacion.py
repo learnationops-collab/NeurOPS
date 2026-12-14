@@ -27,7 +27,7 @@ from app import db
 from app.models import Appointment, Client, User
 from app.services import avisos_service
 from app.models.financial import FinancialAgenda
-from app.agendas_v2.desplazar import desplazable
+from app.agendas_v2.desplazar import TOMA_HORARIOS, desplazable
 from app.agendas_v2.nucleo.catalogos import pais_de, pais_por_telefono, zona_valida
 
 # Resultados de una Appointment que ya no ocupan el horario del closer. Incluye las dos grafias que
@@ -311,10 +311,10 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
     # Las de closers y triage las organiza team@ e invita al closer (ADR-W450, ADR-W478).
     equipo = organizador.calendario_de_llamadas(closer) if organizador.organiza_llamadas(closer) else None
     try:
-        # Una C/D queda «Disponible» en Google: un lead A/B puede tomar su horario (desplazar.py).
+        # Con la toma de horarios prendida, una C/D queda «Disponible» en Google (desplazar.py; apagada, ADR-W579).
         evento_id, meet = GoogleService.crear_evento_con_meet(
             equipo[0] if equipo else appt.closer_id, appt.start_time, fin, titulo, _descripcion(payload),
-            invitado_email=email, disponible=desplazable(appt),
+            invitado_email=email, disponible=TOMA_HORARIOS and desplazable(appt),
             otros_invitados=[organizador.invitado(closer)] if equipo else None, calendar_id=equipo[1] if equipo else None,
         )
     except Exception as e:  # noqa: BLE001  (Google puede fallar de mil formas; la agenda ya esta guardada)

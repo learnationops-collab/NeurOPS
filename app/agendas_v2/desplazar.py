@@ -7,6 +7,11 @@ que empieza dentro de más de ANTELACION cuenta como libre, y si su evento no es
 Calendly) se descuenta solo si es lo único que ocupa ese rato (un evento propio del closer la sigue
 bloqueando). Una Momentum de la Academia también va por encima de las C/D (api/external/agenda.py). Si el lead la toma, la C/D sigue en pie marcada `desplazada_por_id` y se le avisa al closer
 para que la reagende. Un C o D no desplaza a nadie, y una agenda sin segmento no se desplaza.
+
+Apagado desde el 14/12/2026 (ADR-W579, Mario: «si ya tiene un horario que siga guardado y que escoja otro el
+nuevo lead»): con TOMA_HORARIOS en False nadie toma el horario de otro (ni un A/B ni una Momentum) y los
+eventos nuevos nacen ocupados. Las C/D de antes siguen «Disponible» en Google y bloquean igual en Work
+(desplazable, servicio.sigue_en_google).
 """
 
 import logging
@@ -18,6 +23,7 @@ from app import db
 logger = logging.getLogger(__name__)
 
 
+TOMA_HORARIOS = False  # ADR-W579
 QUE_DESPLAZAN = ('A', 'B')
 DESPLAZABLES = ('C', 'D')
 MOMENTUM = 'Momentum'  # origen de la Momentum (api/external/agenda.ORIGEN_MOMENTUM)
@@ -38,7 +44,7 @@ def _dt(ms):
 
 def desplaza(seg):
     """¿Ese lead (el segmento de nucleo/segmento.py, o None) puede tomar el horario de un C/D?"""
-    return bool(seg) and seg.get('segmento') in QUE_DESPLAZAN
+    return TOMA_HORARIOS and bool(seg) and seg.get('segmento') in QUE_DESPLAZAN
 
 
 def desplazable(appt):
@@ -91,7 +97,7 @@ def libres(elegibles, ahora):
     from app.models import Appointment
 
     usuarios = set((elegibles or {}).values())
-    if not usuarios:
+    if not TOMA_HORARIOS or not usuarios:
         return {}
     filas = Appointment.query.filter(
         Appointment.closer_id.in_(list(usuarios)),

@@ -1360,3 +1360,6 @@
 
 ### 14/12/2026 · Los recordatorios de los flujos cuentan como seguimiento (ADR-W578)
 - Los mensajes automáticos que salen cuando el lead no contesta («por si se te pasó responderme», «¿estás por ahí?») cuentan como seguimiento hecho en el Inbox y en su filtro, igual que los de la cadencia.
+
+### 14/12/2026 · Nadie toma el horario de otra agenda (ADR-W579)
+- Un lead A/B (o una Momentum) ya no toma el horario de una agenda C/D: si el horario está ocupado, el lead nuevo elige otro. Las agendas nuevas nacen ocupadas en Google.
