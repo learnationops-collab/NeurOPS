@@ -4929,3 +4929,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** con etapas elegidas en el filtro, la pantalla pide aparte `?fases=…` y el servidor devuelve todas las conversaciones en esas etapas, sin tope y solo esas. Para no calcular la etapa de las 6.600, primero acota a las marcadas en esas etapas (Link también por el link enviado); Apertura, Conexión y Confirmación salen de lo que pasó y no se acotan. La lista general y sus contadores siguen igual. «Cargar más» aparece también cuando el filtro no muestra ninguna.
 - **Qué se pierde:** con Confirmación (o Apertura, Conexión) elegida, el pedido tarda unos 2,5 s porque mira todas.
 - **Consecuencias:** el filtro por etapa sirve para tener a toda la gente de esa etapa, no solo la reciente.
+
+## ADR-W578 · Los recordatorios de los flujos cuentan como seguimiento
+- **Fecha:** 14/12/2026 · **Estado:** implementada · **Subsistema:** Inbox, seguimientos hechos (`automatizaciones/seguimientos_hechos.py`). Pedido de Paula en Ops y Ventas del 14/12: «que todos los seguimientos automáticos cuenten como seguimiento, así los puedo filtrar».
+- **Contexto:** solo contaba el nodo «seguimiento» de la cadencia (ADR-W343). Los recordatorios de los flujos que salen cuando el lead no contesta (perfil_recordatorio, examen_recordatorio, sintoma_recordatorio, seguimiento_doc: unos 1.350 mensajes en 14 días) no sumaban, y el filtro por seguimientos hechos los dejaba afuera.
+- **Decisión:** cuenta como seguimiento automático el mensaje del motor que sale del nodo «seguimiento» o de cualquier nodo al que un flujo publicado llega por la salida «sin respuesta». Sale de los flujos (se relee cada 5 minutos), así un recordatorio nuevo cuenta solo. «olvido» (el primer mensaje del flujo de la historia) no es seguimiento.
+- **Qué se pierde:** nada; las estadísticas del setter siguen sin contar lo automático.
+- **Consecuencias:** en la última semana, las conversaciones con algún seguimiento pasan de 731 a 1.136. La numeración de seguimientos del chat también los cuenta.

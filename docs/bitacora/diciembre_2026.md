@@ -1357,3 +1357,6 @@
 ### 14/12/2026 · Inbox: una etapa elegida trae todas las de esa etapa (ADR-W577)
 - Al filtrar por una etapa del embudo (propuesta, link, compromiso…), el Inbox trae todas las conversaciones de esa etapa, no solo las 500 más recientes.
 - «Cargar 500 más» aparece también cuando el filtro no muestra ninguna conversación.
+
+### 14/12/2026 · Los recordatorios de los flujos cuentan como seguimiento (ADR-W578)
+- Los mensajes automáticos que salen cuando el lead no contesta («por si se te pasó responderme», «¿estás por ahí?») cuentan como seguimiento hecho en el Inbox y en su filtro, igual que los de la cadencia.

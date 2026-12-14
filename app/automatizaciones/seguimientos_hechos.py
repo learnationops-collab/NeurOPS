@@ -6,8 +6,11 @@ desmarcó, no cuenta aunque haya pasado ese tiempo. Cuenta en la fase del settin
 momento (`ig_fases`, sin las salidas No lead e In-abrible; sin ninguna marca, Conexión: ya le había escrito el
 equipo). Es la misma regla del reporte del setter (`reporte_inbox`), así el filtro y el reporte dan lo mismo.
 Los de la cadencia automática (`cadencias.py`, nodo «seguimiento») cuentan solos en la conversación, pero no en las
-estadísticas del setter (`del_setter`): no los escribió él (Paula, 02/12/2026, ADR-W343).
+estadísticas del setter (`del_setter`): no los escribió él (Paula, 02/12/2026, ADR-W343). También los recordatorios de
+los flujos: el nodo al que un flujo publicado llega por «sin respuesta» (perfil_recordatorio, seguimiento_doc…; Paula,
+Ops y Ventas 14/12/2026: «que todos los seguimientos automáticos cuenten»).
 """
+import time
 from collections import defaultdict
 from datetime import timedelta
 
@@ -19,9 +22,29 @@ SIN_MARCA = 'conexion'
 NODO_AUTO = 'seguimiento'
 
 
+_NODOS = {'en': 0.0, 'ids': frozenset()}
+_NODOS_VIDA_S = 300
+
+
+def nodos_de_seguimiento():
+    """Los ids de nodo a los que algún flujo publicado llega por la salida «sin respuesta»: sus mensajes son
+    recordatorios automáticos. Se guardan 5 minutos."""
+    if time.monotonic() - _NODOS['en'] < _NODOS_VIDA_S:
+        return _NODOS['ids']
+    from app.automatizaciones.modelos import AutFlujo, AutFlujoVersion
+    ids = set()
+    for (grafo,) in (AutFlujoVersion.query.join(AutFlujo, AutFlujo.version_publicada_id == AutFlujoVersion.id)
+                     .with_entities(AutFlujoVersion.grafo)):
+        for c in (grafo or {}).get('conexiones') or []:
+            if c.get('salida') == 'sin_respuesta' and c.get('hacia'):
+                ids.add(c['hacia'])
+    _NODOS.update(en=time.monotonic(), ids=frozenset(ids))
+    return _NODOS['ids']
+
+
 def es_auto(origen, nodo_id):
-    """Un seguimiento que mandó la cadencia automática."""
-    return origen == IgMensaje.MOTOR and nodo_id == NODO_AUTO
+    """Un seguimiento automático: el de la cadencia o el recordatorio de un flujo cuando el lead no contestó."""
+    return origen == IgMensaje.MOTOR and (nodo_id == NODO_AUTO or nodo_id in nodos_de_seguimiento())
 
 
 def fase_en(cambios, momento):
