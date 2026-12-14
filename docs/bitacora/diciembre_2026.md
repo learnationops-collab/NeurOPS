@@ -1363,3 +1363,7 @@
 
 ### 14/12/2026 · Nadie toma el horario de otra agenda (ADR-W579)
 - Un lead A/B (o una Momentum) ya no toma el horario de una agenda C/D: si el horario está ocupado, el lead nuevo elige otro. Las agendas nuevas nacen ocupadas en Google.
+
+### 14/12/2026 · Palabras clave propias para los lead magnet nuevos (pedido de Mario, Loom 14/12)
+- «Lead Magnet | US» suma MI BICICLETA, GUARDARLO, MEMORIA y MEMORIZAR; «Lead Magnet | Gral» suma MI CEREBRO y LA GUARDIA. Las palabras viejas siguen (quien las escriba entra igual). Cambio de datos en producción con `campanas.guardar`, queda en el log de cambios de cada campaña.
+- En Meta, el anuncio BICICLETA (SETTING | LEAD MAGNET | EMIGRAR) pide escribir MEMORY: esos leads se cuentan como MEMORY.
