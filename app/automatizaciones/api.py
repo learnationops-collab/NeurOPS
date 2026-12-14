@@ -286,7 +286,13 @@ def listar_conversaciones():
         from app.whatsapp.academia import FUERA_DEL_INBOX
         de_academia = IgContacto.variables['academia'].as_string()
         consulta = consulta.filter(db.or_(de_academia.is_(None), de_academia.notin_(FUERA_DEL_INBOX)))
-    filas =consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
+    # Con etapas elegidas, todas las de esas etapas y solo esas, sin el tope (Ops y Ventas, 14/12/2026).
+    # También las fases de otros embudos (ADR-W204): van como parámetro de la consulta, no hace falta validarlas.
+    pedidas = [f.strip()[:60] for f in (request.args.get('fases') or '').split(',') if f.strip()][:20]
+    if pedidas:
+        filas = fases.candidatas(consulta, pedidas).order_by(ultimo.c.ultimo.desc()).all()
+    else:
+        filas = consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
     ahora = servicio.ahora()
     ids = [c.id for c, _, _, _ in filas]
     ejecuciones = bandeja.ultimas_ejecuciones(ids)
@@ -300,6 +306,9 @@ def listar_conversaciones():
     hechos, rachas = seguimientos_hechos.resumen(ids, current_user.id if getattr(current_user, 'role', None) == 'setter' else None)
     avance = progreso.de_contactos([c for c, _, _, _ in filas], ejecuciones, ahora, current_user.id,
                                    {c.id: primero for c, _, _, primero in filas})
+    if pedidas:
+        filas = [f for f in filas if (avance.get(f[0].id) or {}).get('fase') in pedidas]
+        ids = [c.id for c, _, _, _ in filas]
     # El último mensaje de cada una, en una sola consulta (antes, una por conversación). En empate, el de id mayor.
     ultimos = {m.contacto_id: m for m in IgMensaje.query.join(ultimo, db.and_(
         ultimo.c.contacto_id == IgMensaje.contacto_id, ultimo.c.ultimo == IgMensaje.enviado_en))

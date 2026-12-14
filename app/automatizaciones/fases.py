@@ -15,7 +15,7 @@ sigue llenando a partir de la fase, para lo que todavía la lee.
 import time
 
 from app import db
-from app.automatizaciones.modelos import IgFase
+from app.automatizaciones.modelos import IgContacto, IgFase
 
 EMBUDO = ('apertura', 'conexion', 'dolor', 'consecuencia', 'compromiso', 'propuesta', 'link', 'confirmacion')
 SALIDAS = ('nolead', 'inabrible')
@@ -118,6 +118,23 @@ def efectiva(contacto, avance):
     if contacto.fase not in embudo:
         return sugerida
     return max(contacto.fase, sugerida, key=embudo.index)
+
+
+# Las fases que salen solas de lo que pasó (`derivada`): para ellas no alcanza con la marcada.
+_DERIVADAS = ('apertura', 'conexion', 'confirmacion')
+
+
+def candidatas(consulta, pedidas):
+    """Acota la consulta de la bandeja a las que pueden estar en esas fases (Ops y Ventas, 14/12/2026: «si se elige una
+    etapa, que traiga a todos los de esa etapa»). La fase efectiva se calcula después; esto solo evita calcularla para
+    todos. Una marcada en la fase cuenta; Link también por la sub-etapa vieja (el link enviado). Apertura, Conexión y
+    Confirmación salen de lo que pasó: con alguna de ellas no se acota."""
+    if set(pedidas) & set(_DERIVADAS):
+        return consulta
+    condicion = IgContacto.fase.in_(list(pedidas))
+    if 'link' in pedidas:
+        condicion = db.or_(condicion, IgContacto.etapa == 'link')
+    return consulta.filter(condicion)
 
 
 def canal(contacto, asignado):

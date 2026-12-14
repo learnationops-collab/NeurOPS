@@ -1353,3 +1353,7 @@
 ### 14/12/2026 · Pendientes de calificar en Setting › Analizar (ADR-W576)
 - En la tabla de palabras clave, la columna «Pendientes»: los entrantes que todavía no se calificaron (no respondieron o siguen conversando), con su % y la lista al tocarla.
 - Una columna nueva aparece en su lugar aunque tengas guardado tu propio orden de columnas.
+
+### 14/12/2026 · Inbox: una etapa elegida trae todas las de esa etapa (ADR-W577)
+- Al filtrar por una etapa del embudo (propuesta, link, compromiso…), el Inbox trae todas las conversaciones de esa etapa, no solo las 500 más recientes.
+- «Cargar 500 más» aparece también cuando el filtro no muestra ninguna conversación.

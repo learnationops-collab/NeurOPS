@@ -4922,3 +4922,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** columna «Pendientes» (sin respuesta + conversando) después de «% cualif.», con su % sobre entrantes y la lista de esas personas al tocarla (`que=pendientes`). Suma en «Otras, sin gasto» y en el total. Una columna nueva entra después de la que la precede por defecto, también en el orden que cada uno guardó (antes iba al final).
 - **Qué se pierde:** nada; es una columna más, se puede ocultar.
 - **Consecuencias:** Mario ve qué parte de cada palabra falta calificar antes de decidir si la apaga.
+
+## ADR-W577 · Inbox: una etapa elegida trae todas las de esa etapa
+- **Fecha:** 14/12/2026 · **Estado:** implementada · **Subsistema:** Inbox (`automatizaciones/api.py` `listar_conversaciones`, `fases.candidatas`, `Conversaciones.jsx`). Acordado en Ops y Ventas del 14/12 (Paula no veía sus conversaciones en propuesta, link y compromiso).
+- **Contexto:** la bandeja trae las 500 conversaciones más recientes («Cargar 500 más» hasta 2000) y los filtros miran solo esas. De las 25 de Paula en propuesta, link y compromiso, en las primeras 500 había 6; el resto estaba entre la 600 y la 1450.
+- **Decisión:** con etapas elegidas en el filtro, la pantalla pide aparte `?fases=…` y el servidor devuelve todas las conversaciones en esas etapas, sin tope y solo esas. Para no calcular la etapa de las 6.600, primero acota a las marcadas en esas etapas (Link también por el link enviado); Apertura, Conexión y Confirmación salen de lo que pasó y no se acotan. La lista general y sus contadores siguen igual. «Cargar más» aparece también cuando el filtro no muestra ninguna.
+- **Qué se pierde:** con Confirmación (o Apertura, Conexión) elegida, el pedido tarda unos 2,5 s porque mira todas.
+- **Consecuencias:** el filtro por etapa sirve para tener a toda la gente de esa etapa, no solo la reciente.
