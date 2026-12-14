@@ -20,7 +20,14 @@ export const useColumnas = (llave, columnas) => {
     const [guardado] = useState(() => leer(llave));
     const [orden, setOrden] = useState(() => {
         const previo = (guardado.orden || []).filter((k) => porDefecto.includes(k));
-        return [...previo, ...porDefecto.filter((k) => !previo.includes(k))];
+        // Una columna nueva entra después de la que la precede por defecto, no al final del orden guardado.
+        const orden = [...previo];
+        porDefecto.forEach((k, i) => {
+            if (orden.includes(k)) return;
+            const antes = porDefecto.slice(0, i).reverse().find((x) => orden.includes(x));
+            orden.splice(antes ? orden.indexOf(antes) + 1 : 0, 0, k);
+        });
+        return orden;
     });
     const [anchos, setAnchos] = useState(() => guardado.anchos || {});
     const [ocultas, setOcultas] = useState(() => (guardado.ocultas || []).filter((k) => porDefecto.includes(k)));

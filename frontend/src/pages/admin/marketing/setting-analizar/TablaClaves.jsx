@@ -10,7 +10,7 @@ import PaisesDeClave from './PaisesDeClave';
 import SelectorColumnas from './SelectorColumnas';
 import { useColumnas } from './useColumnas';
 
-const SUMAS = ['entrantes', 'cualificados', 'agendas', 'ventas', 'gasto', 'meta_mensajes', 'new_cash'];
+const SUMAS = ['entrantes', 'cualificados', 'pendientes', 'agendas', 'ventas', 'gasto', 'meta_mensajes', 'new_cash'];
 const POR_KEY = Object.fromEntries(COLUMNAS.map((c) => [c.key, c]));
 const PALABRA = { key: 'palabra', ancho: 280, min: 150, fija: true };
 const ICONO_PALABRA = { Icono: KeyRound, tono: 'brand-secondary' };

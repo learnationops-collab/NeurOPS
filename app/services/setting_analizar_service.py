@@ -225,7 +225,7 @@ def respuestas_del_periodo(entradas):
 
 
 # Lo que se ve de cada palabra de «Otras, sin gasto» al abrirla.
-_DE_OTRAS = ('clave', 'nombre', 'entrantes', 'cualificados', 'agendas', 'ventas', 'new_cash')
+_DE_OTRAS = ('clave', 'nombre', 'entrantes', 'cualificados', 'pendientes', 'agendas', 'ventas', 'new_cash')
 
 
 def vista(desde, hasta):
@@ -259,6 +259,8 @@ def vista(desde, hasta):
                 'meta_vista': m.get('vista', 0) if meta['clic'] is not None else None, 'meta_mensajes': m.get('mensajes', 0),
                 'conversaciones': work['por_clave'].get(f['clave'], 0),
                 'entrantes': f['entrantes'], 'sin_respuesta': max(sin_respuesta, 0), 'conversando': f['en_conversacion'],
+                # Pendientes de calificar (Mario, 14/12/2026): no contestaron o siguen conversando.
+                'pendientes': max(sin_respuesta, 0) + f['en_conversacion'],
                 'cualificados': f['calificados'], 'descalificados': f['descalificados'],
                 'desc_apertura': f.get('desc_apertura', 0), 'desc_setter': f.get('desc_setter', 0),
                 'agendas': f['agendas'], 'ventas': f['ventas'], 'new_cash': _r(f['new_cash']), 'gasto': _r(f['gasto']),
@@ -275,7 +277,7 @@ def vista(desde, hasta):
             claves.append(fila)
         else:
             otras['claves'] += 1
-            for k in ('conversaciones', 'entrantes', 'sin_respuesta', 'conversando', 'cualificados', 'descalificados',
+            for k in ('conversaciones', 'entrantes', 'sin_respuesta', 'conversando', 'pendientes', 'cualificados', 'descalificados',
                       'desc_apertura', 'desc_setter', 'agendas', 'ventas'):
                 otras[k] += fila[k]
             otras['new_cash'] += fila['new_cash']
@@ -286,7 +288,7 @@ def vista(desde, hasta):
 
     s = Counter()
     for c in claves + [otras]:
-        for k in ('entrantes', 'sin_respuesta', 'conversando', 'cualificados', 'descalificados', 'desc_apertura',
+        for k in ('entrantes', 'sin_respuesta', 'conversando', 'pendientes', 'cualificados', 'descalificados', 'desc_apertura',
                   'desc_setter', 'agendas', 'ventas'):
             s[k] += c.get(k, 0)
     paises = defaultdict(Counter)

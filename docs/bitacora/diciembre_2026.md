@@ -1349,3 +1349,7 @@
 - Una acción por fila o por selección permite marcar la cobrabilidad, pedir feedback al closer o hacer ambas cosas. El pedido conserva los avisos y la publicación en Ágora.
 - El primer parcial convierte una seña a Split. La tabla cuenta el abono inicial al mostrar la cuota pendiente y excluye los planes de ventas saldadas, sin modificar los registros de pagos.
 - Si falta la fuente y hay setter se muestra Setting. Si falta el nombre en la agenda se usa el de los pagos de esa venta cuando coinciden en un único setter del catálogo.
+
+### 14/12/2026 · Pendientes de calificar en Setting › Analizar (ADR-W576)
+- En la tabla de palabras clave, la columna «Pendientes»: los entrantes que todavía no se calificaron (no respondieron o siguen conversando), con su % y la lista al tocarla.
+- Una columna nueva aparece en su lugar aunque tengas guardado tu propio orden de columnas.

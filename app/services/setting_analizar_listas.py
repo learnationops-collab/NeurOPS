@@ -2,7 +2,7 @@
 `fuentes_registros_service`, del que reusa las de leads, agendas, cobros y gasto. Suma las que son propias de esta vista:
 las conversaciones nuevas (con o sin flujo), qué respondieron los descalificados, las agendas por país y por segmento.
 
-`que`: entrantes | respondieron | sin_respuesta | conversando | cualificados | descalificados | desc_apertura | desc_setter |
+`que`: entrantes | respondieron | sin_respuesta | conversando | pendientes | cualificados | descalificados | desc_apertura | desc_setter |
 agendas | ventas | gasto | respuesta (valor = la clase) | conversaciones (valor = tipo, motivo o día) | pais (valor = código) |
 segmento (valor = A…D, sin). `clave`: solo los de esa palabra clave.
 """
@@ -15,6 +15,7 @@ from app.services import setting_analizar_service as servicio
 
 ESTADOS = {'cualificados': ('Calificado',), 'descalificados': ('Descalificado',), 'conversando': ('En conversación',),
            'sin_respuesta': ('Sin respuesta',), 'respondieron': ('Calificado', 'Descalificado', 'En conversación'),
+           'pendientes': ('En conversación', 'Sin respuesta'),
            'entrantes': None}
 DE_REGISTROS = {'agendas': 'agendas_alta', 'ventas': 'ventas', 'new_cash': 'new_cash', 'gasto': 'gasto',
                 'desc_apertura': 'desc_apertura', 'desc_setter': 'desc_setter'}

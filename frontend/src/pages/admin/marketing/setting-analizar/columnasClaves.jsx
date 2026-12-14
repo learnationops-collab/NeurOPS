@@ -1,4 +1,4 @@
-import { CalendarCheck, Coins, Crown, DollarSign, Inbox, Megaphone, Percent, Rocket, ShoppingBag, User, Wallet } from 'lucide-react';
+import { CalendarCheck, Coins, Crown, DollarSign, Hourglass, Inbox, Megaphone, Percent, Rocket, ShoppingBag, User, Wallet } from 'lucide-react';
 import { colorRoas, div, metaDeClave, num, pct, pct1, roas, usd, validado, veces, veredictoDeClave } from './cuentas';
 
 /** Una cifra que abre su lista. */
@@ -56,6 +56,15 @@ export const COLUMNAS = [
     {
         key: 'pct', rot: '% cualif.', nombre: '% de cualificados', Icono: Crown, Insignia: Percent, tono: 'cat-6', ancho: 132, ayuda: 'Cualificados ÷ entrantes.',
         fila: (c, { ver }) => porc(c, ver), otras: (o) => pct1(o.cualificados, o.entrantes), total: (t) => pct1(t.cualificados, t.entrantes),
+    },
+    {
+        // Mario, 14/12/2026: los que todavía no se marcaron (sin responder o conversando), para leer bien el % cualificados.
+        key: 'pendientes', rot: 'Pendientes', nombre: 'Pendientes de calificar', Icono: Hourglass, tono: 'info', ancho: 112,
+        ayuda: 'Entrantes sin calificar todavía: no respondieron o siguen conversando.',
+        fila: (c, { abrir }) => (c.pendientes
+            ? <Cel n onClick={abrir('pendientes', c, 'Pendientes')}>{num(c.pendientes)} <span className="tc-mut">· {pct(c.pendientes, c.entrantes)}%</span></Cel>
+            : <span className="tc-mut">0</span>),
+        otras: deOtra('pendientes', 'pendientes', 'Pendientes'), sin: () => 0, total: (t) => num(t.pendientes),
     },
     {
         key: 'costo_cualif', rot: '$ / cualif.', nombre: 'Costo por cualificado', Icono: Crown, Insignia: DollarSign, tono: 'warning', ancho: 96, ayuda: 'Gasto ÷ cualificados.',
