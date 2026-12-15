@@ -49,6 +49,8 @@ function Tareas({ d, accion, haciendo }) {
                                     options={[{ value: '', label: 'Delegar a…' }, ...delegables]}
                                     onChange={(v) => { const e = v?.target ? v.target.value : v; if (e) accion({ accion: 'delegar', tarea: t.k, valor: e }, 'Delegada'); }} />}
                                 {t.acciones.includes('aceptar') && <Button variant="primary" disabled={haciendo} onClick={() => accion({ accion: 'aceptar', tarea: t.k }, 'Aceptada: ya está en tu Leadership')}>Aceptar</Button>}
+                                {t.acciones.includes('espera') && <Button variant="ghost" disabled={haciendo} onClick={() => accion({ accion: 'espera', tarea: t.k }, 'En espera: sale de lo que te piden hasta que la retomes')}>En espera</Button>}
+                                {t.acciones.includes('reanudar') && <Button disabled={haciendo} onClick={() => accion({ accion: 'reanudar', tarea: t.k }, 'Retomada')}>Retomar</Button>}
                                 {t.acciones.includes('reabrir') && <Button disabled={haciendo} onClick={() => accion({ accion: 'reabrir', tarea: t.k }, 'Reabierta en Leadership')}>Reabrir</Button>}
                                 {t.acciones.includes('hecha') && <Button disabled={haciendo} onClick={() => accion({ accion: 'hecha', tarea: t.k }, 'Hecha en Leadership')}>Hecha</Button>}
                             </span>

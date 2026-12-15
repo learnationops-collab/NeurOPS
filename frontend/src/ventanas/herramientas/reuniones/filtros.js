@@ -16,6 +16,7 @@ export const ESTADO_TAREA = {
     abierta: { t: 'Abierta', c: 'var(--ln-warning)' },
     hecha: { t: 'Hecha', c: 'var(--ln-success)' },
     vencida: { t: 'Vencida', c: 'var(--ln-danger)' },
+    en_espera: { t: 'En espera', c: 'var(--ln-text-faint)' },
     no_es_mia: { t: 'No es mía', c: 'var(--ln-danger)' },
     sin_crear: { t: 'Sin dueño', c: 'var(--ln-danger)' },
     propuesta: { t: 'Propuesta', c: 'var(--ln-info)' },

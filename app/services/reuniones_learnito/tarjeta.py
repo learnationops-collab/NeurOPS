@@ -50,7 +50,7 @@ def delegables(a, email):
 
 
 def estado(t):
-    """sin_aceptar | por_definir | abierta | hecha | vencida | no_es_mia | descartada | eliminada | propuesta | sin_crear."""
+    """sin_aceptar | por_definir | abierta | hecha | vencida | en_espera | no_es_mia | descartada | eliminada | propuesta | sin_crear."""
     if t.get('local') in ('no_es_mia', 'descartada', 'eliminada', 'propuesta'):
         return t['local']
     if not t.get('captura'):
@@ -60,6 +60,10 @@ def estado(t):
         return 'descartada'
     if e == 'hecha':
         return 'hecha'
+    # En espera (ADR-W582): la tarea o el project, como diga Leadership; una captura sin definir, la marca de acá.
+    tipo = (t.get('ultimo') or {}).get('tipo')
+    if e == 'en_espera' or (t.get('espera') and tipo not in ('task', 'project')):
+        return 'en_espera'
     base = {'sin_abrir': 'sin_aceptar', 'por_definir': 'por_definir'}.get(e, 'abierta')
     fecha = (t.get('ultimo') or {}).get('fecha') or t.get('fecha')
     return 'vencida' if fecha and fecha < date.today().isoformat() else base
@@ -113,7 +117,9 @@ def de(nota, email, con_estado=True):
                 acciones.append('hecha')
             if st == 'sin_aceptar' and (not el or 'aceptar' in (el.get('puede') or [])):
                 acciones.append('aceptar')
-            acciones += ['fecha', *(['delegar'] if otros else []), 'eliminar']
+            acciones += ['fecha', 'espera', *(['delegar'] if otros else []), 'eliminar']
+        elif mia and st == 'en_espera':
+            acciones += ['reanudar', 'eliminar']
         elif mia and st == 'hecha':
             acciones += [*(['reabrir'] if tipo == 'task' else []), 'eliminar']
         persona(t['hace'])['tareas'].append({
@@ -128,7 +134,7 @@ def de(nota, email, con_estado=True):
 
     lista = list(personas.values())
     for p in lista:
-        p['pendiente'] = (sum(t['estado'] != 'hecha' for t in p['tareas'])
+        p['pendiente'] = (sum(t['estado'] not in ('hecha', 'en_espera') for t in p['tareas'])
                           + sum(q['estado'] == 'abierta' for q in p['preguntas']))
         p['resumen'] = _resumen(p['tareas'], p['preguntas'], p['avisos'])
     lista.sort(key=lambda p: (not p['yo'], -p['pendiente'], p['nombre']))

@@ -154,6 +154,23 @@ def fecha(nota, email, k, valor):
     guardar(nota, a)
 
 
+def espera(nota, email, k, on=True):
+    """En espera (ADR-W582): sale de «Me piden» sin darse por hecha. En Leadership la tarea o el project queda en espera;
+    una captura sin definir no tiene ese estado allá, así que se guarda solo acá."""
+    a = nota.analysis or {}
+    t = _mia(nota, a, email, k, 'poner en espera' if on else 'retomar')
+    tipo, id_ = _elemento(t)
+    if tipo in ('task', 'project'):
+        _leadership(leadership.ajustar, email, tipo, id_, {'espera': bool(on)})
+        if t.get('ultimo'):
+            t['ultimo']['estado'] = 'en_espera' if on else 'abierta'
+    if on:
+        t['espera'] = True
+    else:
+        t.pop('espera', None)
+    guardar(nota, a)
+
+
 def reabrir(nota, email, k):
     """Una tarea hecha vuelve a estar abierta (en Leadership solo se reabren tareas)."""
     a = nota.analysis or {}
@@ -280,6 +297,10 @@ def ejecutar(nota, email, datos):
         eliminar(nota, email, datos.get('tarea'))
     elif accion == 'fecha':
         fecha(nota, email, datos.get('tarea'), datos.get('valor'))
+    elif accion == 'espera':
+        espera(nota, email, datos.get('tarea'), True)
+    elif accion == 'reanudar':
+        espera(nota, email, datos.get('tarea'), False)
     elif accion == 'reabrir':
         reabrir(nota, email, datos.get('tarea'))
     elif accion == 'no_es_mia':

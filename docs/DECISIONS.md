@@ -4957,3 +4957,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cada mensaje trae `auto` (`seguimientos_hechos.es_auto`, la misma regla del servidor) y `esAuto` lo usa; sin el campo, vale la regla de antes.
 - **Qué se pierde:** nada.
 - **Consecuencias:** sin migración. El chat, el filtro y el reporte dicen lo mismo sobre qué es seguimiento.
+
+## ADR-W582 · Las tareas de reuniones pueden quedar en espera
+- **Fecha:** 15/12/2026 · **Estado:** implementada · **Subsistema:** tareas de reuniones (`reuniones_learnito.acciones.espera`, `tarjeta.estado`, `tarjeta.mias`; herramienta Reuniones). Academia ADR-406, Leadership ADR-057.
+- **Contexto:** Santi tenía en «Para vos» tareas de la reunión «Edu: Estrategia» del 14/12 (t5 y t7) que dependen de que Mario defina el Quick Start nuevo. Solo se podían dar por hechas, cambiar de fecha, delegar o eliminar: ninguna dice «esto espera a otro».
+- **Decisión:** acción **En espera** y su vuelta, **Retomar**. Una tarea en espera tiene estado `en_espera`: no entra en `mias` («Me piden» de la Academia) ni en lo pendiente de la tarjeta. Si en Leadership ya es tarea o project, se pone en espera allá (`PATCH` con `espera`) y lo que diga Leadership manda; una captura sin definir no tiene ese estado allá, así que queda marcada solo en Work (`espera` en la tarea).
+- **Qué se pierde:** una captura en espera sigue viéndose en el Inbox de Leadership como cualquier otra.
+- **Consecuencias:** sin migración. Modelo vivo: `docs/MODELO/REUNIONES.md` §6.
