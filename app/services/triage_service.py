@@ -348,8 +348,11 @@ def bloque(appt):
             'closing': closing and {'id': closing.id, 'fecha': _iso(closing.start_time),
                                     'closer': closing.closer.username if closing.closer else None},
         }
-    if appt.agenda_triage_id:
-        origen = db.session.get(Appointment, appt.agenda_triage_id)
+    # Una reagenda no lleva el enlace: se sigue la cadena hasta el pase (si no, el closer pierde la nota).
+    from app.services import triage_pases
+    origen_id = appt.agenda_triage_id or triage_pases._pase_de([appt]).get(appt.id)
+    if origen_id:
+        origen = db.session.get(Appointment, origen_id)
         if origen:
             return {
                 'es_triage': False,

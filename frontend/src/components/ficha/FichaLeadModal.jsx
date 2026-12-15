@@ -450,7 +450,13 @@ const FichaLeadModal = ({
                                 <Aviso tono="info" titulo={[
                                     `Viene de triage · aprobado por ${ficha.triage.viene_de_triage.por || 'el triage'}`,
                                     ficha.triage.viene_de_triage.segmento && `segmento ${ficha.triage.viene_de_triage.segmento}`,
-                                ].filter(Boolean).join(' · ')} />
+                                ].filter(Boolean).join(' · ')}>
+                                    {ficha.triage.viene_de_triage.nota && (
+                                        <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                            {ficha.triage.viene_de_triage.nota.split('\n').find((l) => l.trim())} · pasá el mouse para leer la nota completa
+                                        </span>
+                                    )}
+                                </Aviso>
                             </NotaEnTooltip>
                         )}
                         {error && !ficha && (

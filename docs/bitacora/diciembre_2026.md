@@ -1374,3 +1374,7 @@
 
 ### 15/12/2026 · El chat rotula como seguimiento los recordatorios de los flujos (ADR-W581)
 - El recordatorio que manda un flujo cuando el lead no contesta se ve en el chat como «Seguimiento N · auto», como los de la cadencia, y suma en la racha de la tarjeta. Pedido de Paula en el Ágora.
+
+### 15/12/2026 · La nota del triage sigue a las reagendas
+- Al reagendar una llamada que pasó el triage, la agenda nueva perdía el aviso «Viene de triage» y la nota de Dari: la ficha ahora sigue la cadena de reagendas hasta el pase. Caso: Emilia Aguilar y Froilán Carabeo, de Marlon.
+- El aviso muestra el comienzo de la nota; la completa se lee pasando el mouse, sin abrir la guía.
