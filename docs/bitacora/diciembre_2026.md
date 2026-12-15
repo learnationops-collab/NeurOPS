@@ -1367,3 +1367,7 @@
 ### 14/12/2026 · Palabras clave propias para los lead magnet nuevos (pedido de Mario, Loom 14/12)
 - «Lead Magnet | US» suma MI BICICLETA, GUARDARLO, MEMORIA y MEMORIZAR; «Lead Magnet | Gral» suma MI CEREBRO y LA GUARDIA. Las palabras viejas siguen (quien las escriba entra igual). Cambio de datos en producción con `campanas.guardar`, queda en el log de cambios de cada campaña.
 - En Meta, el anuncio BICICLETA (SETTING | LEAD MAGNET | EMIGRAR) pide escribir MEMORY: esos leads se cuentan como MEMORY.
+
+### 15/12/2026 · «Ya pasaron» en Confirmar del triage y movidas de las agendas de team@ (ADR-W580)
+- En Confirmar, el triage tiene «Por confirmar» · «Ya pasaron»: las llamadas de los closers que pasaron sin reporte (últimos 14 días) dejan el tablero y van ahí. Se abren en Confirmación para marcar Canceló, No show o Reprogramar con el motivo, aunque estuvieran confirmadas. Llamadas del triage sigue con las suyas; el closer sigue reportando y ve el motivo en la ficha. Pedido de Dari (por Marlon) en el Ágora.
+- Las agendas que organiza team@ se siguen cuando se mueven en Google (se leen con la cuenta de team@; no se cancelan por ahí). Caso: Ernesto, que Dari pasó al miércoles en el calendario y Work mostraba atrasado.

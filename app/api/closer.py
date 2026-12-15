@@ -1507,8 +1507,12 @@ def get_closer_deck():
         # Cada cuenta confirma solo sus agendas: el triage ya no confirma las A y B de closing (27/10/2026).
         # El triage ve en Confirmaciones todas las agendas de los closers, confirmadas o no (ADR-W200).
         if step == 'confirmations':
-            from app.services.confirma_por_todos import acotar
-            query = acotar(query, current_user)
+            # Las de otros closers que ya pasaron van aparte, a «Ya pasaron» (`pasadas=1`, ADR-W580).
+            from app.services import confirma_por_todos as cpt
+            if request.args.get('pasadas') == '1' and cpt.confirma_por_todos(current_user):
+                query = cpt.pasadas_de_closers(current_user, datetime.utcnow())
+            else:
+                query = cpt.sin_pasadas_de_otros(cpt.acotar(query, current_user), current_user, datetime.utcnow())
         else:
             query = query.filter_by(closer_id=current_user.id)
 
@@ -1650,8 +1654,9 @@ def get_closer_deck_counts():
     
     if current_user.role != 'admin':
         # Las mismas que su tablero de Confirmaciones: el triage cuenta también las de los closers (ADR-W200).
-        from app.services.confirma_por_todos import acotar
-        query_confirmations = acotar(query_confirmations, current_user)
+        from app.services import confirma_por_todos as cpt
+        query_confirmations = cpt.sin_pasadas_de_otros(cpt.acotar(query_confirmations, current_user), current_user,
+                                                       datetime.utcnow())
         query_calls = query_calls.filter_by(closer_id=current_user.id)
 
     # "Confirmadas" dentro del propio pool de confirmaciones: una cita puede tener
@@ -1697,9 +1702,18 @@ def get_closer_deck_counts():
     seg_grouped = CloserFollowUpService.get_today_grouped(seg_closer_id, selected_date_str)
     seguimientos_count = sum(len(v) for v in seg_grouped.values())
 
+    # «Ya pasaron» del triage: una por persona, como el tablero (ADR-W580).
+    pasadas = 0
+    if current_user.role != 'admin':
+        from app.services import confirma_por_todos as cpt
+        if cpt.confirma_por_todos(current_user):
+            pasadas = len(una_por_persona(cpt.pasadas_de_closers(current_user, datetime.utcnow()).all(),
+                                          datetime.utcnow()))
+
     return jsonify({
         "confirmations": len(pool_confirmaciones),
         "confirmations_done": confirmations_done,
+        "pasadas": pasadas,
         "calls": query_calls.count(),
         "calls_done": calls_done,
         "seguimientos": seguimientos_count

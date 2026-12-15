@@ -99,4 +99,43 @@ def sincronizar_movidas(ahora=None):
             except Exception as e:  # noqa: BLE001
                 db.session.rollback()
                 logger.error(f'[MOVIDAS] No se pudo seguir la agenda #{a.id} ({estado}): {e}')
+    return cambiadas + _seguir_organizadas(ahora, desde, hasta)
+
+
+def _seguir_organizadas(ahora, desde, hasta):
+    """Las que organiza team@ (ADR-W450/W478) no se vinculan al calendario del closer (trazabilidad.vincular):
+    su evento se lee con la cuenta de team@ y se sigue solo si se movió (ADR-W580). Ernesto, 14/12/2026: Dari lo
+    movió al miércoles en Google y Work lo seguía mostrando atrasado. Cancelar no: eso lo detecta
+    `operacion` y lo reporta quien confirma."""
+    from app.agendas_v2 import evento_sigue, operacion, organizador
+    from app.agendas_v2.reagenda import seguir_movida
+    from app.agendas_v2.trazabilidad import _dt, estado_de
+    from app.models import Appointment
+    from app.services.google_service import GoogleService
+
+    filas = Appointment.query.filter(
+        Appointment.calendar_evento_id.is_(None), Appointment.google_event_id.isnot(None),
+        Appointment.start_time >= desde, Appointment.start_time < hasta, *operacion.filtro_vigente(),
+    ).all()
+    cambiadas = 0
+    for a in filas:
+        if not (a.agenda_payload or {}).get('organizador'):
+            continue
+        try:
+            user_id, calendario = organizador.dueno(a)
+            if not user_id or not calendario:
+                continue
+            traza = estado_de(a, GoogleService.evento_para_traza(user_id, calendario, a.google_event_id))
+            if traza['estado'] != 'movido':
+                continue
+            inicio = _dt(traza['inicio_nuevo'])
+            if (a.start_time < ahora - ATRAS and inicio <= ahora) or evento_sigue.quedo_atras(a, inicio):
+                continue
+            if seguir_movida(a, inicio):
+                cambiadas += 1
+            else:
+                logger.warning(f'[MOVIDAS] Agenda #{a.id} (team@) movida a {inicio}, pero a esa hora ya hay otra agenda')
+        except Exception as e:  # noqa: BLE001
+            db.session.rollback()
+            logger.error(f'[MOVIDAS] No se pudo seguir la agenda #{a.id} de team@: {e}')
     return cambiadas

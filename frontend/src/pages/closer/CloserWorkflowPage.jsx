@@ -11,7 +11,7 @@ import {
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
-import { IconButton } from '../../components/standard';
+import { IconButton, Segmented } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
 import TourTriage, { abrirTourTriage } from './tourTriage/TourTriage';
 import api from '../../services/api';
@@ -368,6 +368,9 @@ const CloserWorkflowPage = () => {
     // Búsqueda local
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDate, setSelectedDate] = useState(localToday);
+    // Triage en Confirmar: «Ya pasaron» muestra aparte las llamadas de los closers cuya hora pasó sin reporte (ADR-W580).
+    const [verPasadas, setVerPasadas] = useState(false);
+    const enPasadas = esTriage && activeStep === 'confirmations' && verPasadas;
     
     // Cita seleccionada para el visor de la derecha (modal overlay v7)
     const [selectedLead, setSelectedLead] = useState(null);
@@ -745,7 +748,7 @@ const CloserWorkflowPage = () => {
     const fetchAgendas = async ({ refreshSeguimientos = true, conservarFicha = false } = {}) => {
         const pedido = ++pedidoMazoRef.current;
         const vigente = () => pedido === pedidoMazoRef.current;
-        const clave = `${activeStep}|${selectedDate}`;
+        const clave = `${activeStep}|${selectedDate}${enPasadas ? '|pasadas' : ''}`;
         // Lo último que se vio de esta pestaña y día (cacheDeVistas): volver a ella se ve al instante,
         // sin esqueleto, y se actualiza en silencio por detrás.
         const claveCache = `closer:mazo:${user?.id}:${clave}`;
@@ -760,7 +763,7 @@ const CloserWorkflowPage = () => {
         const conEsqueleto = mazoCargadoRef.current !== clave;
         if (conEsqueleto) setLoading(true);
         try {
-            const url = `/closer/deck?step=${activeStep}&selected_date=${selectedDate}`;
+            const url = `/closer/deck?step=${activeStep}&selected_date=${selectedDate}${enPasadas ? '&pasadas=1' : ''}`;
             const res = await api.get(url);
             if (!vigente()) return;
             const dataList = res.data || [];
@@ -819,7 +822,7 @@ const CloserWorkflowPage = () => {
 
     useEffect(() => {
         fetchAgendas({ refreshSeguimientos: false });
-    }, [activeStep, selectedDate]);
+    }, [activeStep, selectedDate, enPasadas]);
 
     // Cargar el plan de cuotas real al abrir el seguimiento de cobro de un cliente ya cerrado
     useEffect(() => {
@@ -1312,7 +1315,9 @@ const CloserWorkflowPage = () => {
             ver('avisos') && isPendingReferral && { texto: 'Contactar y acordar fecha', tono: 'var(--cl-lila)' },
             // El triage confirma las agendas de todos los closers (ADR-W200): la tarjeta dice de quién es.
             tagDeCloser
-                && { texto: `De ${a.closer_name}`, tono: 'var(--cl-info)', title: 'Confirmala antes de su llamada con el closer' },
+                && { texto: `De ${a.closer_name}`, tono: 'var(--cl-info)', title: enPasadas
+                    ? 'Ya pasó su hora: si no vino, canceló o reagendó, marcalo en Confirmación con el motivo'
+                    : 'Confirmala antes de su llamada con el closer' },
             (phase === 'call' || phase === 'call_done') && a.closer_result && a.closer_result !== 'Pendiente'
                 && { texto: a.closer_result, tono: 'var(--cl-magenta)', title: ayudaDeResultado(a.closer_result) },
             ver('avisos') && reminderBadge && { texto: reminderBadge.label, tono: reminderBadge.tono },
@@ -1992,6 +1997,14 @@ const CloserWorkflowPage = () => {
                 <div className="space-y-6">
                 {/* Las que canceló en su Google Calendar sin decir por qué (ADR-W191): solo si hay alguna. */}
                 <CanceladasGoogle onCambio={() => fetchAgendas({ refreshSeguimientos: false })} />
+                {esTriage && activeStep === 'confirmations' && (
+                    <Segmented size="sm" label="Qué llamadas ver" value={verPasadas ? 'pasadas' : 'confirmar'} onChange={(v) => setVerPasadas(v === 'pasadas')}
+                        options={[
+                            { value: 'confirmar', label: 'Por confirmar' },
+                            { value: 'pasadas', label: 'Ya pasaron', count: counts.pasadas || 0,
+                                props: { title: 'Llamadas de los closers que ya pasaron sin reporte: marcá si no vino, canceló o reagendó, con el motivo' } },
+                        ]} />
+                )}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 
                 {/* Columna Única de Ancho Completo v7 */}
@@ -2008,7 +2021,7 @@ const CloserWorkflowPage = () => {
                             }))} />
                         ) : filteredAgendas.length === 0 ? (
                             <div className="text-center py-16 text-slate-500 text-xs font-bold uppercase tracking-wide bg-[#111219]/95 border border-slate-900 rounded-[2rem]">
-                                👏 No hay citas pendientes de confirmación.
+                                {enPasadas ? '👏 Ninguna llamada de los closers quedó sin reportar.' : '👏 No hay citas pendientes de confirmación.'}
                             </div>
                         ) : (
                             /* Las vistas de Confirmar (ADR-W201): la primera es este mismo tablero por
