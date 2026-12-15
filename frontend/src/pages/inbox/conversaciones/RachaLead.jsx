@@ -13,7 +13,8 @@ const duracion = (min) => (min < 60 ? `${Math.max(1, Math.round(min))} min` : mi
 
 const DOCE_H = 12 * 3600000;
 // Los de la cadencia automática cuentan solos (ADR-W343).
-export const esAuto = (m) => m.origen === 'motor' && m.nodo_id === 'seguimiento';
+// El servidor dice cuál es seguimiento automático (`auto`): la cadencia o el recordatorio de un flujo (ADR-W581).
+export const esAuto = (m) => m.origen === 'motor' && (m.auto ?? m.nodo_id === 'seguimiento');
 
 export function rachaDe(mensajes, setterId = null) {
     let total = 0;

@@ -445,6 +445,8 @@ def ver_conversacion(contacto_id):
             # Del equipo: «Seguimiento N» si cuenta como tal, y la marca a mano (ADR-W255).
             'seguimiento': (numeros.get(m.id) or (None,))[0], 'seguimiento_fase': (numeros.get(m.id) or (None, None))[1],
             'marca': m.seguimiento,
+            # Seguimiento automático: la cadencia o el recordatorio de un flujo sin respuesta (ADR-W578, ADR-W581).
+            'auto': seguimientos_hechos.es_auto(m.origen, m.nodo_id),
         } for m in mensajes],
     })
 
