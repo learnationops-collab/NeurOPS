@@ -1405,3 +1405,6 @@
 
 ### 16/12/2026 · Los C vuelven a agendar la Sesión de Aceleración con Andrés (configuración)
 - El 09/12 el grupo «Segmento C» pasó de Dari a Andrés, pero las 4 reglas del formulario «Sesión de Aceleración» que mandan a ese grupo seguían eligiendo la Sesión diagnóstica (30 min, la del triage): Andrés recibía llamadas de 30. Las reglas ya no eligen sesión, así que el C toma la del link que abrió. Se republicaron los 3 eventos que usan el formulario; las reglas del D siguen con la diagnóstica. Pedido de Marlon en el Ágora. Las 3 agendas de 30 que ya estaban tomadas no se movieron.
+
+### 16/12/2026 · Sesiones 1 a 1 del Ágora en Team Meetings (ADR-W586)
+- Endpoints nuevos para la Academia: `POST /agenda/sesiones` crea con team@, en «🎥 Team Meetings», una reunión de una sola vez con Meet, notas y grabación, invitando a los dos; `PATCH` la cambia de horario (mismo Meet) y `DELETE` la cancela. Los usa la propuesta de sesión del Ágora (Academia ADR-417).
