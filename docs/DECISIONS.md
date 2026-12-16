@@ -4990,3 +4990,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - «Elite Learners» se reconoce antes que «learner» (Ace Learners) en `PROGRAM_KEYWORDS`, `PALABRAS_DE_PROGRAMA` y `_program_from_examen`.
 - **Qué se pierde:** el plan mensual de la venta (mismo día de cada mes) y más de 6 cuotas; elegir en la venta desde cuándo corre la suscripción o hasta cuándo dura el acceso.
 - **Consecuencias:** migración `a7c3e9f1b2d4` (columna `sales.offer_detail`). EL todavía no tiene tasa propia de comisión ni de fulfillment (`comision_tasas_service.PROGRAMAS`, `fulfillment_commission_service`) ni producto de la Academia vinculado: hasta que se definan, el acceso a la Academia de una venta EL avisa que falta el producto. Los tests del árbol que miran el orden y los nombres de programas y tipos de pago quedan por actualizar.
+
+
+## ADR-W585: las reuniones de «🎥 Team Meetings» vuelven a la Agenda y Learnito las anuncia en su canal
+
+- **Fecha:** 2026-12-16 · **Subsistema:** Reuniones del equipo (`agendas_v2/reuniones_fechas.py`, `reuniones_learnito/anuncios.py`, `api/external/agenda_reuniones.py`) · **Estado:** implementado.
+- **Contexto:** desde la mudanza a team@ (ADR-W134) las reuniones del equipo viven en Google y no en la Academia, así que la Agenda de la Academia dejó de mostrarlas (solo dibujaba sus reuniones propias, ADR-136 de la Academia). Y nadie avisaba en el chat que una reunión grupal estaba por empezar.
+- **Decisión:** Work lee las fechas una por una (caché de 2 minutos) y las da por persona (`GET /agenda/equipo/{email}/reuniones`); la Academia las suma a la Agenda como reunión con su Meet. Cada 5 minutos Learnito anuncia en el canal del equipo las que empiezan en 20 minutos con dos o más invitados (el criterio de grupal de ADR-W521), etiquetándolos; en Fulfillment también a Dari. El canal de cada serie está fijo en código (`anuncios.CANALES`), elegido a mano con las 14 series del 16/12; las de Mario y Santiago solos van a Desarrollo.
+- **Qué se pierde:** una serie nueva no se anuncia hasta sumarla al mapa (el sistema para elegir el canal viene después). En la Agenda no abren notas (no son reuniones de la Academia).
+- **Consecuencias:** sin tablas; lo anunciado queda en `integrations.reuniones_learnito.anunciadas`. Par en la Academia: ADR-416, Agenda (StaffAgenda + TeamCalendarMeetings).

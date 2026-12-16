@@ -1397,3 +1397,7 @@
 
 ### 16/12/2026 · Texto nuevo del recordatorio de perfil
 - El recordatorio que sale cuando el lead no dice su perfil, en Lead Magnet y Direct Sale, ahora dice «No te olvides de decirme tu perfil así te puedo pasar el recurso adecuado», con los mismos botones. Texto de Paula en el Ágora; va sin el nombre porque 1 de cada 10 contactos no lo tiene. Cambio de contenido en producción (versiones 27 y 28 y el borrador), sin código.
+
+### 16/12/2026 · Las reuniones del equipo vuelven a la Agenda y Learnito las anuncia (ADR-W585)
+- La Agenda de la Academia vuelve a mostrar las reuniones de «🎥 Team Meetings» de team@ a las que cada uno está invitado, con su Meet (`GET /agenda/equipo/{email}/reuniones`).
+- Learnito anuncia en el canal del equipo («En N minutos: Título» y el Meet) las reuniones de dos o más que empiezan en 20 minutos, etiquetando a los invitados; en Fulfillment, también a Dari. Canal por serie fijo en `anuncios.CANALES`.

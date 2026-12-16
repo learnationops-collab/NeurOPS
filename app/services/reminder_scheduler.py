@@ -202,6 +202,16 @@ def start_scheduler(app):
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error en los recordatorios de reuniones: {e}")
 
+    def _anuncios_reuniones():
+        # Learnito avisa en el canal de su equipo las reuniones grupales que empiezan en 20 minutos.
+        with app.app_context():
+            from app.services.reuniones_learnito.anuncios import vuelta
+            try:
+                if soy_lider(CLAVE_DEL_SCHEDULER):
+                    vuelta()
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error anunciando las reuniones: {e}")
+
     def _grabar_llamadas():
         with app.app_context():
             from app.agendas_v2.grabar_llamadas import correr
@@ -312,6 +322,8 @@ def start_scheduler(app):
                        id='agendas_abandonos', next_run_time=datetime.now() + timedelta(minutes=2))
     _scheduler.add_job(_notas_meet, 'interval', minutes=NOTAS_MEET_MINUTOS,
                        id='notas_meet', next_run_time=datetime.now() + timedelta(minutes=5))
+    _scheduler.add_job(_anuncios_reuniones, 'interval', minutes=5,
+                       id='anuncios_reuniones', next_run_time=datetime.now() + timedelta(minutes=2))
     _scheduler.add_job(_grabar_llamadas, 'interval', minutes=15,
                        id='grabar_llamadas', next_run_time=datetime.now() + timedelta(minutes=7))
     _scheduler.add_job(_meta, 'interval', hours=6,

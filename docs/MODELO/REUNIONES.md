@@ -45,6 +45,7 @@
 8. **Canal** (ADR-W531): toda reunión de Meet va al canal **Reuniones** con `audiencia` = los presentes, y en la Academia solo ellos la ven; los recordatorios responden a la tarjeta y heredan lo mismo. El Loom se responde en el canal donde se pegó y lo ve todo ese canal. Antes cada serie elegía su canal (Reuniones › Canales); eso se quitó.
 9. **Identidad:** entre los tres sistemas, el correo; la Academia manda también los alias de la persona. `@thelearnation.com` y `@neurocogniciones.com` con la misma parte local son la misma persona. Un invitado que es usuario activo de Work y no está en Leadership se consulta a su nombre y Leadership le abre la cuenta (Leadership ADR-055); a los de afuera nunca.
 10. **Modelo:** Sonnet 5.5 no acepta forzar la herramienta: va `tool_choice: auto` y el prompt la pide. Tope de salida 16000 (el thinking gasta del mismo). Cuesta de 0,03 a 0,09 USD por reunión.
+11. **Anuncio antes de empezar** (ADR-W585): cada 5 minutos (`anuncios.vuelta`) Learnito avisa en texto «En N minutos: Título» con el Meet, en el canal del equipo de la serie, las fechas de «🎥 Team Meetings» que empiezan en los próximos 20 minutos y tienen dos o más invitados, etiquetando a los invitados (Fulfillment suma siempre a Dari). El canal sale de `anuncios.CANALES` (id de serie → slug), armado a mano: una serie que no está ahí no se anuncia. Lo anunciado queda en `anunciadas` de la integración (2 días).
 
 ## 5. Contrato con la Academia
 
@@ -52,6 +53,7 @@
 - `GET /api/external/academy/reuniones/<id>/tarjeta?email=&alias=` → `{nota, origen, titulo, fecha, duracion_min, autor, gente, delegables, links {grabacion, notas, work}, resumen, decisiones, avance, cerrada, personas: [{email, nombre, yo, tareas, preguntas, avisos}]}`. Las `acciones` de cada tarea (`hecha`, `reabrir`, `aceptar`, `fecha`, `delegar`, `eliminar`) vienen solo para quien mira.
 - `GET /api/external/academy/reuniones/mias?email=&alias=` → `{tareas: [{nota, reunion, k, titulo, estado, fecha}]}`: lo abierto que hace esa persona en las reuniones de 45 días, con el último estado guardado (ADR-W538). Lo usa «Me piden» de la Academia.
 - `POST /api/external/academy/reuniones/<id>/accion` con `{email, alias, accion, tarea | pregunta, valor | texto}` (`delegar` lleva en `valor` el correo de a quién; `fecha`, `YYYY-MM-DD` o vacío) → la tarjeta nueva.
+- `GET /api/external/academy/agenda/equipo/{email}/reuniones?desde&hasta` (ms, hasta 45 días) → `{reuniones: [{id, serie, titulo, inicio, fin, invitados, meet}]}`: las fechas de «🎥 Team Meetings» a las que está invitado (alias de dominio incluidos, sin cuenta en Work). La Agenda de la Academia las muestra (`agendas_v2/reuniones_fechas.py`).
 - `POST /api/external/academy/chat/loom` con `{url, autor, canal, mensaje}` → 202.
 
 ## 6. Variables
