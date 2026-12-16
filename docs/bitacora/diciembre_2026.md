@@ -1401,3 +1401,4 @@
 ### 16/12/2026 · Las reuniones del equipo vuelven a la Agenda y Learnito las anuncia (ADR-W585)
 - La Agenda de la Academia vuelve a mostrar las reuniones de «🎥 Team Meetings» de team@ a las que cada uno está invitado, con su Meet (`GET /agenda/equipo/{email}/reuniones`).
 - Learnito anuncia en el canal del equipo («En N minutos: Título» y el Meet) las reuniones de dos o más que empiezan en 20 minutos, etiquetando a los invitados; en Fulfillment, también a Dari. Canal por serie fijo en `anuncios.CANALES`.
+- Corrección: el anuncio etiqueta solo a los invitados de la serie (ya no suma a Dari en Fulfillment). Dari no va a Grupales.

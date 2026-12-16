@@ -35,10 +35,6 @@ CANALES = {
     'aldrtp5bliki208nahkug55228': 'desarrollo',  # Resultados: Ops
 }
 
-# Además de los invitados: Dari va a todo lo de Fulfillment aunque la serie no lo invite.
-ETIQUETA_SIEMPRE = {'fulfillment': ['asistentevirtualdariangonzalez@gmail.com']}
-
-
 def _texto(f, minutos):
     texto = f'En {minutos} minutos: **{f["titulo"]}**.'
     return texto + (f'\nMeet: {f["meet"]}' if f.get('meet') else '')
@@ -62,7 +58,7 @@ def vuelta():
         if not canal or len(f['invitados']) < 2 or f['id'] in hechas or f['inicio'] <= ahora_ms:
             continue
         minutos = max(1, round((f['inicio'] - ahora_ms) / 60000))
-        if chat.publicar_texto(canal, _texto(f, minutos), menciones=list(dict.fromkeys([*f['invitados'], *ETIQUETA_SIEMPRE.get(canal, [])]))):
+        if chat.publicar_texto(canal, _texto(f, minutos), menciones=f['invitados']):
             hechas[f['id']] = ahora.isoformat()
             n += 1
     if n:
