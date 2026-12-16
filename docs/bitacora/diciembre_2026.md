@@ -1402,3 +1402,6 @@
 - La Agenda de la Academia vuelve a mostrar las reuniones de «🎥 Team Meetings» de team@ a las que cada uno está invitado, con su Meet (`GET /agenda/equipo/{email}/reuniones`).
 - Learnito anuncia en el canal del equipo («En N minutos: Título» y el Meet) las reuniones de dos o más que empiezan en 20 minutos, etiquetando a los invitados; en Fulfillment, también a Dari. Canal por serie fijo en `anuncios.CANALES`.
 - Corrección: el anuncio etiqueta solo a los invitados de la serie (ya no suma a Dari en Fulfillment). Dari no va a Grupales.
+
+### 16/12/2026 · Los C vuelven a agendar la Sesión de Aceleración con Andrés (configuración)
+- El 09/12 el grupo «Segmento C» pasó de Dari a Andrés, pero las 4 reglas del formulario «Sesión de Aceleración» que mandan a ese grupo seguían eligiendo la Sesión diagnóstica (30 min, la del triage): Andrés recibía llamadas de 30. Las reglas ya no eligen sesión, así que el C toma la del link que abrió. Se republicaron los 3 eventos que usan el formulario; las reglas del D siguen con la diagnóstica. Pedido de Marlon en el Ágora. Las 3 agendas de 30 que ya estaban tomadas no se movieron.
