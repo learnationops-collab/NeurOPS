@@ -12,6 +12,7 @@
 
 import { moneda, round2 } from './acciones/planCuotas';
 import { PREGUNTAS, PROGRAMAS, TIPOS_PAGO } from './arbolResultado.preguntas';
+import { ofertaElite } from './arbolResultado.elite';
 import {
   esVenta, esPago, esCompleto, armaPlan, saldoVenta, saldoPrevio, pagadoAntes, montosCuotas, fechasCuotas,
   cantidadCuotas,
@@ -22,7 +23,7 @@ const SECCION_DE = {
   res: 'llamada', contacto_result: 'llamada', contacto_detalle: 'llamada', decisor: 'llamada',
   oferta: 'llamada', cierre: 'llamada', que_registra: 'llamada',
   venta_datos: 'cliente',
-  programa: 'programa',
+  programa: 'programa', oferta_elite: 'elite',
   tipo_pago: 'pago', liquidar: 'pago', venta_montos: 'pago', venta_plan: 'pago', pago_que: 'pago', pago_monto: 'pago',
   venta_detalles: 'detalles',
   refs_ask: 'despues', refs_filas: 'despues',
@@ -31,6 +32,7 @@ const SECCION_DE = {
 export const SECCIONES_VENTA = [
   { id: 'cliente', titulo: 'Cliente' },
   { id: 'programa', titulo: 'Programa' },
+  { id: 'elite', titulo: 'Elite Learners', destacada: true },
   { id: 'pago', titulo: 'La plata' },
   { id: 'detalles', titulo: 'Detalles' },
   { id: 'despues', titulo: 'Después de la venta' },
@@ -165,6 +167,18 @@ export function revisionVenta(respuestas = {}, contexto = {}, filasResumen = [],
     if (!ya) meter({ clave: `${o.paso}.${o.campo}`, paso: o.paso, label: o.label, valor: 'Sin cargar', vacia: true });
   });
 
+  // Lo ofrecido en Elite Learners, una fila por cosa (ADR-W584).
+  if (porSeccion.elite) {
+    const o = ofertaElite(r);
+    const veces = (k) => (k === 1 ? '1 vez' : `${k} veces`);
+    porSeccion.elite = [
+      ['individuales', 'Individuales', String(o.individuales)],
+      ['grupales', 'Grupales semanales', String(o.grupales)],
+      ['correcciones', 'Correcciones', o.correcciones
+        ? `${o.correcciones} (${o.correcciones === 1 ? 'sin reenvío' : `reenvía ${veces(o.correcciones - 1)}`})` : '0'],
+      ...(o.otro ? [['otro', 'Otra cosa', o.otro]] : []),
+    ].map(([k, label, valor]) => ({ clave: `oferta_elite.${k}`, paso: 'oferta_elite', label, valor, vacia: false }));
+  }
   const secciones = SECCIONES_VENTA
     .map((s) => ({ ...s, filas: porSeccion[s.id] || [] }))
     .filter((s) => s.filas.length > 0);

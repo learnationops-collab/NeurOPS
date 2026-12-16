@@ -2,8 +2,11 @@
 // saber cómo se dibuja un monto o un grupo de píldoras: solo pide «pintá estos campos».
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { CalendarPlus, Check, MessageSquare, MessagesSquare, Minus, Plus, X } from 'lucide-react';
-import { Switch } from '../../standard';
+import {
+  CalendarPlus, Check, CreditCard, Flame, Gem, Landmark, MessageSquare, MessagesSquare, Minus, MoreHorizontal, Plus,
+  Wallet, X,
+} from 'lucide-react';
+import { Select, Switch } from '../../standard';
 import { SelectorFecha, SelectorHora } from './piezas';
 import CampoMonto from './CampoMonto';
 import { fechaCorta } from '../arbolResultado.venta';
@@ -12,6 +15,10 @@ import { moneda } from './planCuotas';
 // La `.pastilla` de la ficha, con la elegida en blanco lleno (`.fi-elegible`, en `ficha.css`).
 // Era un `.ln-chip` y dentro de `.dc-shell` perdía el borde y el aire: se leía como una palabra
 // suelta. El apretón es de framer-motion para que respete el movimiento reducido.
+const ICONO_MEDIO = {
+  Stripe: CreditCard, PayPal: Wallet, 'Transferencia Bancaria': Landmark, 'Binance / USDT': Gem, Hotmart: Flame,
+};
+
 const Pildora = ({ activo, children, onClick }) => {
   const reducido = useReducedMotion();
   return (
@@ -184,6 +191,30 @@ export default function CampoArbol({
           <span className="ln-choice-text">{campo.label}</span>
         </span>
       </label>
+    );
+  }
+
+  // El medio de pago (ADR-W584): el desplegable estándar, con el ícono de cada medio. La lista flota
+  // en la capa superior: abrirla no mueve nada de la pantalla.
+  if (campo.tipo === 'opcion' && campo.desplegable) {
+    return (
+      <div className="ln-field-wrap fi-medio">
+        <Rotulo id={idRotulo}>{campo.label}</Rotulo>
+        <Select
+          value={valor ?? ''}
+          label={campo.label}
+          aria-labelledby={idRotulo}
+          placeholder="Elegí el medio"
+          onChange={set}
+          options={[
+            ...(valor ? [] : [{ value: '', label: 'Elegí el medio' }]),
+            ...(campo.opciones || []).map((o) => {
+              const Icono = ICONO_MEDIO[o] || MoreHorizontal;
+              return { value: o, label: campo.etiquetas?.[o] || o, icon: <Icono size={16} />, iconColor: '#FF3FA4' };
+            }),
+          ]}
+        />
+      </div>
     );
   }
 

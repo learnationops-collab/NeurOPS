@@ -18,7 +18,7 @@ class Sale(ConPersona, db.Model):
     __tablename__ = 'sales'
     id = db.Column(db.Integer, primary_key=True)
     client_id = db.Column(db.Integer, db.ForeignKey('clients.id', ondelete='SET NULL'), nullable=True, index=True)
-    program_code = db.Column(db.String(10), nullable=True, index=True)  # AL / RR / SI
+    program_code = db.Column(db.String(10), nullable=True, index=True)  # AL / RR / SI / LT / EL
     kind = db.Column(db.String(20), nullable=False, default='new', server_default='new')
     status = db.Column(db.String(20), nullable=False, default='active', server_default='active')
     sold_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
@@ -37,6 +37,9 @@ class Sale(ConPersona, db.Model):
     source = db.Column(db.String(20), nullable=True)
     # Por qué el agrupado retroactivo no está seguro de esta venta; vacío = encajó sin dudas.
     review_note = db.Column(db.String(255), nullable=True)
+    # Lo que se le ofreció en un programa a medida (Elite Learners, ADR-W584): sesiones individuales,
+    # grupales por semana, correcciones por ejecución y otra cosa. Vacío en los demás programas.
+    offer_detail = db.Column(db.JSON, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     client = db.relationship('Client', backref=db.backref('sales', lazy='dynamic'))
@@ -59,4 +62,5 @@ class Sale(ConPersona, db.Model):
             'subscription_id': self.subscription_id,
             'source': self.source,
             'review_note': self.review_note,
+            'offer_detail': self.offer_detail,
         }

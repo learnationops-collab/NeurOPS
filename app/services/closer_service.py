@@ -10,7 +10,7 @@ import logging
 
 # Nombre visible de cada programa a partir del código corto que trae `FinancialSale.tipo_pago`
 # ("RR - Parcial", "AL - Completo", ...), tal como lo separa SheetsService.parse_tipo_pago.
-PROGRAM_LABELS = {'RR': 'Residency Roadmap', 'AL': 'Ace Learners', 'SI': 'Specialist Initiative', 'LT': 'Low Ticket'}
+PROGRAM_LABELS = {'RR': 'Residency Roadmap', 'AL': 'Ace Learners', 'SI': 'Specialist Initiative', 'LT': 'Low Ticket', 'EL': 'Elite Learners'}
 
 # Qué cuenta como qué a partir del tipo canónico de SheetsService.parse_tipo_pago. Solo 'completo'
 # (PIF: paga todo el programa de una) y 'parcial' (Split Pay: primer pago que abre un plan de
@@ -108,6 +108,8 @@ def _program_from_examen(examen):
     no trae prefijo de programa (ej. 'Parcial' a secas). Solo se usa como respaldo: el prefijo
     del propio `tipo_pago` manda."""
     t = (examen or '').upper()
+    if 'ELITE' in t:
+        return 'Elite Learners'
     if 'RR' in t or 'RESIDENCY' in t or 'ROADMAP' in t:
         return 'Residency Roadmap'
     if 'AL' in t or 'ACE' in t or 'LEARNER' in t:

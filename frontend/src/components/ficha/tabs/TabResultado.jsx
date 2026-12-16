@@ -19,7 +19,7 @@ import ComprobanteDeVenta from '../acciones/ComprobanteDeVenta';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Check, CheckCircle2, XCircle, CalendarX, CalendarClock, PhoneForwarded, AlertTriangle, X,
-  ArrowRight, History, DollarSign, Pencil, UserCheck, UserX, Eye, EyeOff, ThumbsUp, ThumbsDown,
+  ArrowRight, History, DollarSign, Pencil,
 } from 'lucide-react';
 import { StepperFicha, TarjetaAccion } from '../acciones/piezas';
 import CampoArbol from '../acciones/CampoArbol';
@@ -31,6 +31,10 @@ import PasarARecuperacion from './PasarARecuperacion';
 import PasoSeguimiento from './PasoSeguimiento';
 import PasoMotivo from './PasoMotivo';
 import PasoPlan from './PasoPlan';
+import PlanCuotas from './PlanCuotas';
+import PasoOfertaElite from './PasoOfertaElite';
+import { HijasDeOpcion, OpcionGrande, ProgramasFila } from './OpcionesVenta';
+import RielVenta from './RielVenta';
 import { BotonesAtras, Pendientes } from './botonera';
 import TabConfirmacion from './TabConfirmacion';
 import ProcesoLlamada from '../proceso/ProcesoLlamada';
@@ -422,7 +426,7 @@ export default function TabResultado({
         </div>
       )}
 
-      {progreso && !hecho && <ProgresoVenta progreso={progreso} reducido={reducido} />}
+      {progreso && !hecho && <RielVenta progreso={progreso} />}
       {!hecho && contexto.esMomentum && ficha?.identidad?.acceso && <AccesoMomentum acceso={ficha.identidad.acceso} />}
       {/* La Momentum: lo que dice la nota de Gemini de la llamada, para precargar el reporte (ADR-W129). */}
       {!hecho && contexto.momentum && contexto.modo === 'llamada' && (
@@ -463,6 +467,7 @@ export default function TabResultado({
                   color={COLORES[o.valor]}
                   icono={contexto.movida && o.valor === 'asistio' ? PhoneForwarded : ICONOS[o.valor]}
                   label={o.label}
+                  humo
                   onClick={() => elegir('res', { res: o.valor })}
                 />
               ))}
@@ -540,32 +545,6 @@ export default function TabResultado({
 // «Paso 4 de 18», como el contador del wizard: la venta son muchas pantallas y el closer tiene
 // que saber cuánto le falta. La barra se estira sola, sin saltar, cuando el total cambia (quedó
 // saldo y aparece el cronograma).
-function ProgresoVenta({ progreso, reducido }) {
-  const pct = Math.round((progreso.listo ? 1 : (progreso.paso - 1) / progreso.total) * 100);
-  return (
-    <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-      <small className="ln-t-eyebrow" style={{ color: 'var(--text-muted)' }}>
-        {progreso.listo ? 'Venta · revisión' : `Venta · paso ${progreso.paso} de ${progreso.total}`}
-      </small>
-      <div
-        role="progressbar"
-        aria-label="Avance de la venta"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        style={{ height: 3, borderRadius: 999, background: 'var(--border-subtle)', overflow: 'hidden' }}
-      >
-        <motion.div
-          initial={false}
-          animate={{ width: `${pct}%` }}
-          transition={reducido ? { duration: 0 } : { duration: 0.25, ease: 'easeOut' }}
-          style={{ height: '100%', background: 'var(--brand-secondary)' }}
-        />
-      </div>
-    </div>
-  );
-}
-
 // --- una pregunta por pantalla -------------------------------------------------------------
 
 const TIPOS_DE_TEXTO = new Set(['texto', 'email', 'tel', 'monto', 'entero']);
@@ -578,33 +557,46 @@ function Pregunta({
   reducido, onReiniciar = null,
 }) {
   const [corrigiendo, setCorrigiendo] = useState(false);
-  useEffect(() => setCorrigiendo(false), [pregunta.clave]);
+  // La opción con hijas que está abierta («Ya es alumno» → Renovación o Upsell).
+  const actual = pregunta.campo ? elegida(respuestas, pregunta.campo) : undefined;
+  const madreDe = (v) => (pregunta.opciones || []).find((o) => o.hijos?.some((h) => h.valor === v));
+  const [abierta, setAbierta] = useState(() => madreDe(actual)?.valor ?? null);
+  useEffect(() => { setCorrigiendo(false); setAbierta(madreDe(actual)?.valor ?? null); }, [pregunta.clave]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pregunta.tipo !== 'formulario') {
-    const columnas = pregunta.opciones.length > 2 ? 3 : 2;
-    const conAviso = pregunta.opciones.some((o) => o.aviso);
+    const columnas = pregunta.opciones.length > 3 ? 4 : pregunta.opciones.length > 2 ? 3 : 2;
+    const conAviso = pregunta.opciones.some((o) => o.aviso || o.hijos?.some((h) => h.aviso));
+    const responderCon = (o) => onElegir(pregunta.clave, valoresDeOpcion(pregunta, o, contexto, respuestas));
+    const hijas = (pregunta.opciones.find((o) => o.valor === abierta) || {}).hijos;
     return (
       <>
         <h3 className="ln-t-h3">{pregunta.enunciado}</h3>
         {pregunta.ayuda && <p className="ln-t-body-sm ln-muted">{pregunta.ayuda}</p>}
-        <motion.div
-          role="group"
-          {...CASCADA.contenedor(reducido)}
-          style={{
-            display: 'grid', gap: 'var(--space-3)', marginTop: 'var(--space-4)',
-            gridTemplateColumns: `repeat(auto-fit, minmax(${columnas === 3 ? 180 : 220}px, 1fr))`,
-          }}
-        >
-          {pregunta.opciones.map((o) => (
-            <OpcionGrande
-              key={String(o.valor)}
-              opcion={o}
-              clave={pregunta.clave}
-              reducido={reducido}
-              activa={elegida(respuestas, pregunta.campo) === o.valor}
-              onClick={() => onElegir(pregunta.clave, valoresDeOpcion(pregunta, o, contexto, respuestas))}
-            />
-          ))}
-        </motion.div>
+        {pregunta.vista === 'programas' ? (
+          <ProgramasFila opciones={pregunta.opciones} valor={actual} onElegir={responderCon} reducido={reducido} />
+        ) : (
+          <div
+            role="group"
+            className="fi-ops"
+            style={{
+              display: 'grid', gap: 'var(--space-3)', marginTop: 'var(--space-4)',
+              gridTemplateColumns: `repeat(auto-fit, minmax(${columnas >= 3 ? 170 : 220}px, 1fr))`,
+            }}
+          >
+            {pregunta.opciones.map((o, i) => (
+              <OpcionGrande
+                key={String(o.valor)}
+                opcion={o}
+                clave={pregunta.clave}
+                reducido={reducido}
+                indice={i}
+                abierta={abierta === o.valor}
+                activa={o.hijos ? abierta === o.valor || !!madreDe(actual) : actual === o.valor}
+                onClick={() => (o.hijos ? setAbierta(abierta === o.valor ? null : o.valor) : responderCon(o))}
+              />
+            ))}
+          </div>
+        )}
+        {hijas && <HijasDeOpcion hijos={hijas} valor={actual} onElegir={responderCon} reducido={reducido} />}
         {/* Avisa, no bloquea: si el historial del cliente está mal cargado, la venta real se
             declara igual y el dato viejo se corrige donde vive, en el historial. */}
         {conAviso && (
@@ -645,6 +637,18 @@ function Pregunta({
         etiqueta={pregunta.campos[0].label} placeholder={pregunta.campos[0].placeholder}
         onCambiar={(v) => onCambiar({ [pregunta.campos[0].campo]: v })} puede={puede} onContinuar={avanzar}
         onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
+    );
+  }
+  if (pregunta.vista === 'oferta_elite') {
+    return (
+      <PasoOfertaElite respuestas={respuestas} onCambiar={onCambiar} onContinuar={avanzar}
+        onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
+    );
+  }
+  if (pregunta.vista === 'plan_cuotas') {
+    return (
+      <PlanCuotas respuestas={respuestas} contexto={contexto} pendientes={pendientes} puede={puede}
+        onCambiar={onCambiar} onContinuar={avanzar} onAnterior={onAnterior} onReiniciar={onReiniciar} reducido={reducido} />
     );
   }
   if (pregunta.vista === 'plan') {
@@ -793,45 +797,6 @@ function valoresDeOpcion(pregunta, opcion, contexto, respuestas) {
     base.refs_rows = [{ nombre: '', contacto: '' }];
   }
   return base;
-}
-
-// Íconos de las preguntas de sí/no más frecuentes; el resto de los sí/no lleva pulgar arriba/abajo.
-const ICONOS_OPCION = {
-  'decisor:true': UserCheck, 'decisor:false': UserX,
-  'oferta:true': Eye, 'oferta:false': EyeOff,
-};
-const iconoDeOpcion = (clave, valor) => ICONOS_OPCION[`${clave}:${valor}`]
-  || (valor === true ? ThumbsUp : valor === false ? ThumbsDown : null);
-
-// Las opciones son quietas y neutras (son un formulario: el humo no decora). El humo de
-// Learnation aparece apenas al pasar el mouse y entero en la elegida, que es lo vivo
-// (`docs/diseno_humo_aura.md`).
-function OpcionGrande({ opcion, activa, onClick, reducido, clave }) {
-  const Icono = iconoDeOpcion(clave, opcion.valor);
-  return (
-    <motion.button
-      type="button"
-      className="fi-op"
-      onClick={onClick}
-      aria-pressed={activa}
-      title={opcion.aviso || undefined}
-      {...CASCADA.hijo(reducido)}
-      whileHover={reducido ? undefined : { y: -2 }}
-      whileTap={reducido ? undefined : { scale: 0.98 }}
-      data-aviso={opcion.aviso ? '1' : undefined}
-    >
-      <span className="fi-humo" aria-hidden="true"><i /><i /><i /></span>
-      {Icono && <span className="fi-op-ico"><Icono aria-hidden="true" /></span>}
-      <b className="ln-t-body">{opcion.label}</b>
-      {opcion.sub && <small className="ln-t-caption ln-muted">{opcion.sub}</small>}
-      {opcion.aviso && (
-        <small className="ln-t-caption" style={{ color: 'var(--warning)', display: 'flex', gap: 'var(--space-1)' }}>
-          <AlertTriangle size={12} aria-hidden="true" style={{ flexShrink: 0, marginTop: 3 }} />
-          {opcion.aviso}
-        </small>
-      )}
-    </motion.button>
-  );
 }
 
 // --- seguimiento de cobro ------------------------------------------------------------------
@@ -1011,9 +976,11 @@ function Revision({
         <motion.section
           key={seccion.id}
           className="fi-rev-sec"
+          data-destacada={seccion.destacada ? '1' : undefined}
           aria-label={seccion.titulo}
           {...CASCADA.contenedor(reducido)}
         >
+          {seccion.destacada && <span className="fi-humo fi-humo--tile" aria-hidden="true"><i /><i /><i /></span>}
           <small className="fi-rev-sec-tit">{seccion.titulo}</small>
           <div className="fi-rev-filas">
             {seccion.filas.map((fila) => {
@@ -1026,7 +993,7 @@ function Revision({
               const pregunta = preg ? normalizar(preg, respuestas, contexto) : null;
               // Los pasos con cronograma o el estado del cliente no caben en una fila: esos
               // siguen llevando a su pantalla.
-              const enLinea = pregunta && !(pregunta.campos || []).some((c) => c.tipo === 'cronograma');
+              const enLinea = pregunta && !(pregunta.campos || []).some((c) => ['cronograma', 'oferta'].includes(c.tipo));
               // Las fichas van de a varias por fila; un texto largo (el motivo, una nota) o la
               // que se está editando ocupan el ancho entero.
               const ancha = abierta || (typeof fila.valor === 'string' && fila.valor.length > 40);
@@ -1150,7 +1117,8 @@ function EditorEnLinea({ pregunta, respuestas, contexto, precarga, reducido, onE
     <div className="fi-rev-editor">
       {pregunta.tipo !== 'formulario' ? (
         <div role="group" aria-label={pregunta.enunciado} className="fi-rev-opciones">
-          {pregunta.opciones.map((o) => {
+          {/* «Ya es alumno» no se elige: acá van directo sus hijas (Renovación, Upsell). */}
+          {pregunta.opciones.flatMap((o) => o.hijos || [o]).map((o) => {
             const activa = elegida(respuestas, pregunta.campo) === o.valor;
             return (
               <button
@@ -1287,15 +1255,28 @@ function Hecho({ hecho, irA, onAvisoCerrado }) {
     linea = 'Pagó todo: no queda saldo por cobrar';
     detalle = 'Ya podés cerrar la ficha, o revisar el historial del cliente.';
   }
+  // La venta guardada (ADR-W584): el círculo con humo verde, dos ondas y el tilde que se dibuja.
   return (
     <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
-      <div className="ln-panel ln-panel--sm" style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
-        <CheckCircle2 size={20} aria-hidden="true" style={{ color: 'var(--success)', flexShrink: 0, marginTop: 2 }} />
-        <span style={{ display: 'grid', gap: 'var(--space-1)' }}>
-          <b className="ln-t-body">{linea}</b>
-          <small className="ln-t-body-sm ln-muted">{detalle}</small>
-        </span>
-      </div>
+      {hecho.venta ? (
+        <div className="fi-hecho" role="status">
+          <span className="fi-hecho-circulo" aria-hidden="true">
+            <span className="fi-hecho-onda" /><span className="fi-hecho-onda" />
+            <span className="fi-humo"><i /><i /><i /></span>
+            <Check />
+          </span>
+          <b>Venta guardada</b>
+          <small className="ln-t-body-sm ln-muted">{`${linea}. ${detalle}`}</small>
+        </div>
+      ) : (
+        <div className="ln-panel ln-panel--sm" style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}>
+          <CheckCircle2 size={20} aria-hidden="true" style={{ color: 'var(--success)', flexShrink: 0, marginTop: 2 }} />
+          <span style={{ display: 'grid', gap: 'var(--space-1)' }}>
+            <b className="ln-t-body">{linea}</b>
+            <small className="ln-t-body-sm ln-muted">{detalle}</small>
+          </span>
+        </div>
+      )}
 
       {hecho.avisos.length > 0 && (
         <div className="ln-alert ln-alert--warning" role="status">

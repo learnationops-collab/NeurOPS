@@ -42,8 +42,10 @@ export function BotonesAtras({ onAnterior, onReiniciar, reducido, disabled = fal
   return (
     <span className="fi-atras">
       {onAnterior && (
-        <motion.button type="button" className="btn btn--linea" disabled={disabled} whileTap={tap} onClick={onAnterior}>
-          <ArrowLeft /> Anterior
+        // Redondo, solo la flecha (ADR-W584); el nombre lo lleva para el lector de pantalla.
+        <motion.button type="button" className="btn btn--linea fi-atras-redondo" aria-label="Anterior" title="Anterior"
+          disabled={disabled} whileTap={tap} onClick={onAnterior}>
+          <ArrowLeft />
         </motion.button>
       )}
       {onReiniciar && (

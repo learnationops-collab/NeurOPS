@@ -128,6 +128,9 @@ class SheetsService:
         comprador_uuid = payload.pop('person_uuid', None)
         pagador = payload.pop('pagador', None)
         pagador = pagador if isinstance(pagador, dict) else None
+        # Lo ofrecido en Elite Learners (ADR-W584): se guarda en la venta, no viaja.
+        oferta_elite = payload.pop('oferta_elite', None)
+        oferta_elite = oferta_elite if isinstance(oferta_elite, dict) else None
 
         # Si es Ventas_DB, guardamos en la base de datos local de forma inmediata
         inconsistency_warning = None
@@ -258,6 +261,8 @@ class SheetsService:
                     sale.sale.appointment_id = appointment_id
                     sale.sale.agreed_total = SheetsService._parse_float(payload.get('precio_total')) or None
                     sale.sale.source = 'ficha'
+                    if oferta_elite:
+                        sale.sale.offer_detail = oferta_elite
                     db.session.commit()
                 # Una renovación o un upsell no cambian lo acordado en la venta original.
                 if total_declarado is not None and tipo_simple not in ('renovacion', 'upsell'):
@@ -347,7 +352,8 @@ class SheetsService:
             return {"status": "success", "message": "Venta registrada localmente. Google Sheets inaccesible.", "warning": inconsistency_warning, "client_id": result_client_id, "pago_id": result_pago_id}
 
     # LT: el low ticket de 100 USD por mes, solo contenido (academy ADR-199).
-    PROGRAM_KEYWORDS = {'RR': 'roadmap', 'AL': 'learner', 'SI': 'iniciative', 'LT': 'low ticket'}
+    # EL: Elite Learners, a medida (ADR-W584). Va primero: «Elite Learners» también dice «learner».
+    PROGRAM_KEYWORDS = {'EL': 'elite', 'RR': 'roadmap', 'AL': 'learner', 'SI': 'iniciative', 'LT': 'low ticket'}
 
     # Tipo de pago canonico de la venta (`parse_tipo_pago`) -> `Payment.payment_type` del sistema
     # viejo de inscripciones. Ya no se escribe (Etapa 2c): queda para leer los `Payment` históricos.
@@ -405,7 +411,10 @@ class SheetsService:
         keyword = SheetsService.PROGRAM_KEYWORDS.get((program_code or '').upper())
         if not keyword:
             return None
-        return Program.query.filter(Program.is_active == True, Program.name.ilike(f'%{keyword}%')).first()
+        query = Program.query.filter(Program.is_active == True, Program.name.ilike(f'%{keyword}%'))
+        if keyword == 'learner':
+            query = query.filter(~Program.name.ilike('%elite%'))
+        return query.first()
 
     @staticmethod
     def update_in_sheets(tabla, marca_temporal, payload):

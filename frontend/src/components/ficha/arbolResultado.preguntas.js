@@ -21,6 +21,9 @@ import {
   cuotasPendientes, armaPlan, cantidadCuotas, cronogramaEnTexto, fechaCorta, MAXIMO_CUOTAS,
 } from './arbolResultado.venta';
 import { camposDelPlan, opcionesMomentum as opcionesDeMomentum } from './arbolResultado.momentum';
+import {
+  COLOR, COLOR_TIPO_PAGO, PROGRAMAS_VENTA, esElite, ofertaEnTexto, ofertaVacia,
+} from './arbolResultado.elite';
 export { opcionesMomentum } from './arbolResultado.momentum';
 import { PREGUNTA_TRANSFERENCIA, efectoDeTransferido, esTransferencia } from './transferencia';
 import { MINIMO_MOTIVO } from '../../utils/motivoEstado';
@@ -57,22 +60,21 @@ export const MOTIVOS_CIERRE_SEGUIMIENTO = [
 ];
 
 // ← DeclararVentaWizard `PROGRAMS` (49-53), `METHODS` (54), `PAYMENT_TYPES` (57-64).
-export const PROGRAMAS = [
-  { valor: 'RR', label: 'Residency Roadmap', sub: 'RR' },
-  { valor: 'AL', label: 'Ace Learner', sub: 'AL' },
-  { valor: 'SI', label: 'Specialist Initiative', sub: 'SI' },
-  { valor: 'LT', label: 'Low Ticket', sub: 'LT · 100 USD por mes' },
-];
+// Del más completo al más simple, con Elite Learners (ADR-W584): color, ícono y globito en
+// `arbolResultado.elite.js`.
+export const PROGRAMAS = PROGRAMAS_VENTA.map((p) => ({ ...p, sub: p.valor }));
 export const MEDIOS_PAGO = ['Stripe', 'PayPal', 'Transferencia Bancaria', 'Binance / USDT', 'Hotmart', 'Otro'];
 // `clave` es como los nombra `allowed_types` del backend (todo en minúscula); `valor` es la grafía
 // que viaja en `tipo_pago` («RR - Seña»), la misma de siempre.
+// El orden y los nombres de la pantalla «¿Cómo paga?» (ADR-W584): Seña, Split pay, Pay in full y
+// «Ya es alumno», que abre Renovación y Upsell.
 export const TIPOS_PAGO = [
-  { valor: 'completo', clave: 'completo', label: 'Completo (PIF)', sub: 'Paga todo hoy' },
-  { valor: 'parcial', clave: 'parcial', label: 'Parcial (primer pago)', sub: 'Arranca un plan de cuotas' },
-  { valor: 'Seña', clave: 'seña', label: 'Seña', sub: 'Reserva: el resto queda con fecha de pago' },
+  { valor: 'Seña', clave: 'seña', label: 'Seña', sub: 'Reserva hoy y paga el resto en una fecha.' },
+  { valor: 'parcial', clave: 'parcial', label: 'Split pay', sub: 'Primer pago hoy y el resto en cuotas.' },
+  { valor: 'completo', clave: 'completo', label: 'Pay in full', sub: 'Paga todo hoy.' },
   { valor: 'Cuota', clave: 'cuota', label: 'Cuota', sub: 'Cobra una cuota del plan ya armado' },
-  { valor: 'Renovacion', clave: 'renovacion', label: 'Renovación', sub: 'Ya fue alumno, compra de nuevo' },
-  { valor: 'Upsell', clave: 'upsell', label: 'Upsell', sub: 'Suma otro programa o una mejora' },
+  { valor: 'Renovacion', clave: 'renovacion', label: 'Renovación', sub: 'Ya fue alumno y compra de nuevo.', alumno: true },
+  { valor: 'Upsell', clave: 'upsell', label: 'Upsell', sub: 'Suma otro programa o una mejora.', alumno: true },
 ];
 export const ESTADOS_VENTA = [
   { valor: 'Completada', label: 'Completada', sub: 'todo en orden', tono: 'success' },
@@ -162,7 +164,7 @@ function closersDeLaVenta(c = {}) {
 export function camposDelMedio(r = {}, c = {}) {
   const cuentas = c.transferidoA || [];
   return [
-    { campo: 'metodo_pago', label: 'Por dónde entró la plata', tipo: 'opcion', requerido: true, opciones: MEDIOS_PAGO },
+    { campo: 'metodo_pago', label: 'Medio de pago', tipo: 'opcion', requerido: true, opciones: MEDIOS_PAGO, desplegable: true },
     ...(esTransferencia(r.metodo_pago) ? [{
       campo: 'transferido_a', label: PREGUNTA_TRANSFERENCIA, tipo: 'opcion', requerido: true,
       opciones: cuentas.map((o) => o.clave),
@@ -276,7 +278,7 @@ export const PREGUNTAS = [
     opciones: [
       { ...si, label: 'Sí, cerró', sub: 'Registrar el pago' },
       // Jean Carlo (01/12/2026): aceptó, pero paga en otra fecha. No es venta ni «No cerró».
-      { valor: PAGA_DESPUES, label: 'Aceptó, paga después', sub: 'Queda en seguimiento hasta que pague', tono: 'info' },
+      { valor: PAGA_DESPUES, label: 'Aceptó, paga después', sub: 'Queda en seguimiento hasta que pague', tono: 'info', color: COLOR.amarillo },
       { ...no, label: 'No cerró' },
     ],
     cuando: (r) => r.offer_presented === true && !r.sigue,
@@ -327,7 +329,7 @@ export const PREGUNTAS = [
     clave: 'que_registra', hito: 'cierre', campo: 'registro', tipo: 'opciones',
     enunciado: '¿Qué estás registrando?',
     opciones: (r, c) => [
-      { valor: 'venta', label: 'Una venta nueva, renovación o upsell', sub: 'Compra un programa, lo renueva o pasa a otro', tono: 'success' },
+      { valor: 'venta', label: 'Una venta nueva, renovación o upsell', sub: 'Compra un programa, lo renueva o pasa a otro', tono: 'success', color: COLOR.magenta },
       {
         valor: 'pago', label: 'Un pago de algo que ya compró', tono: 'info',
         // Mario (31/10) cargó un upsell por acá y quedó como cuota: el sub lo aclara.
@@ -347,14 +349,8 @@ export const PREGUNTAS = [
         campo: 'mail_cliente', label: 'Correo del acceso', tipo: 'email', requerido: true, precargado: true, confirmar: true,
         destacado: 'Con este correo se crea o renueva su suscripción en la Academia. Revisalo letra por letra.',
       },
-      // Desde cuándo corre la suscripción en Work (el vencimiento se cuenta desde ahí). La Academia
-      // le da el acceso igual al registrar la venta: un inicio posterior solo le suma días.
-      { campo: 'inicio_acceso', label: 'Inicia el (vacío: el día de la venta)', tipo: 'fecha' },
-      { campo: 'dar_acceso_academia', label: 'Darle acceso a la Academia al registrar la venta', tipo: 'booleano', etiquetas: { true: 'Sí', false: 'No por ahora' } },
-      ...(r.dar_acceso_academia ? [{
-        campo: 'acceso_hasta', label: 'Acceso hasta (vacío: 7 días si es seña, 4 meses si no)', tipo: 'fecha',
-        presets: [{ label: '4 meses', meses: 4 }, { label: '6 meses', meses: 6 }, { label: '1 año', meses: 12 }],
-      }] : []),
+      // El acceso a la Academia se da siempre al registrar la venta (ADR-W584): ni interruptor ni
+      // fechas en pantalla; el inicio es el día de la venta y el vencimiento, el de siempre del backend.
       texto('nombre_cliente', 'Nombre y apellido', { requerido: true, precargado: true, confirmar: true }),
       texto('instagram', 'Instagram', { prefijo: '@', precargado: true, confirmar: true }),
       texto('telefono', 'Teléfono (WhatsApp)', { tipo: 'tel', precargado: true, confirmar: true }),
@@ -371,8 +367,15 @@ export const PREGUNTAS = [
   },
   { // ← wizard `program`. En un pago solo si no se sabe qué programa tiene.
     clave: 'programa', hito: 'cierre', campo: 'programa', tipo: 'opciones', enunciado: '¿Qué programa compró?',
+    vista: 'programas',
     opciones: PROGRAMAS.map((p) => ({ ...p, tono: 'info' })),
     cuando: (r) => esNueva(r) || ((esPago(r) || r.sigue === 'plan') && !r.programa),
+  },
+  { // Elite Learners (ADR-W584): qué se le ofreció. Pantalla propia (`PasoOfertaElite`).
+    clave: 'oferta_elite', hito: 'cierre', tipo: 'formulario', vista: 'oferta_elite', enunciado: '¿Qué le ofreciste?',
+    campos: [{ campo: 'oferta_elite', label: 'Oferta', tipo: 'oferta', resumir: (v, x) => ofertaEnTexto(x) || null }],
+    validar: (r) => (ofertaVacia(r) ? ['Cargá al menos una cosa de la oferta'] : []),
+    cuando: (r) => esNueva(r) && esElite(r),
   },
   { // ← wizard `paymentType`, sin Cuota: cobrar una cuota es el camino del pago. `allowed_types`
     // AVISA, no esconde ni bloquea: si el historial del cliente está mal cargado, el closer tiene
@@ -382,10 +385,17 @@ export const PREGUNTAS = [
       if (c.cargandoVenta) return 'Revisando si ya compró este programa…';
       return pagadoAntes(c) > 0 ? `Ya pagó ${moneda(pagadoAntes(c))} de este programa: se descuenta solo.` : null;
     },
-    opciones: (r, c) => TIPOS_PAGO.filter((t) => t.clave !== 'cuota').map((t) => {
-      const regla = c.estadoVenta?.allowed_types?.[t.clave];
-      return { ...t, tono: 'info', aviso: regla && regla.ok === false ? regla.reason : null };
-    }),
+    opciones: (r, c) => {
+      const conRegla = (t) => {
+        const regla = c.estadoVenta?.allowed_types?.[t.clave];
+        return { ...t, tono: 'info', color: COLOR_TIPO_PAGO[t.valor], aviso: regla && regla.ok === false ? regla.reason : null };
+      };
+      const hijos = TIPOS_PAGO.filter((t) => t.alumno).map(conRegla);
+      return [
+        ...TIPOS_PAGO.filter((t) => t.clave !== 'cuota' && !t.alumno).map(conRegla),
+        { valor: 'alumno', label: 'Ya es alumno', sub: 'Renovación o upsell.', tono: 'info', color: COLOR_TIPO_PAGO.alumno, hijos },
+      ];
+    },
     cuando: esNueva,
   },
   { // ← el checkbox «Liquidar el saldo pendiente» del paso `paymentType`, como pregunta propia
@@ -408,6 +418,8 @@ export const PREGUNTAS = [
         campo: 'meses_renovacion', label: 'Renueva por', tipo: 'opcion', requerido: true, opciones: [1, 4],
         etiquetas: { 1: '1 mes', 4: '4 meses' },
       }] : []),
+      // El medio primero (ADR-W584): su lista flota y no tapa los montos.
+      ...camposDelMedio(r, c),
       ...(esCompleto(r) ? [] : [{
         campo: 'precio_total', label: 'Precio total', tipo: 'monto', requerido: true, minimo: 0.01, resumir: enPlata,
       }]),
@@ -415,20 +427,22 @@ export const PREGUNTAS = [
         campo: 'monto', label: esCompleto(r) ? 'Monto cobrado' : 'Cobrado hoy', tipo: 'monto',
         requerido: true, minimo: 0.01, resumir: enPlata,
       },
-      ...camposDelMedio(r, c),
     ],
     // Seña y parcial dejan saldo: el total es lo que paga en total, no lo de hoy (13/11/2026).
     validar: (r, c) => (['Seña', 'parcial'].includes(r.tipo_pago_simple)
       && (parseFloat(r.precio_total) || 0) <= (parseFloat(r.monto) || 0) + 0.009
-      ? ['El precio total tiene que ser mayor a lo cobrado hoy: es lo que paga en total']
+      ? ['El precio total tiene que ser mayor que lo cobrado hoy']
       : (r.tipo_pago_simple === 'Seña' && !quedaSaldo(r, c)
         ? ['Con lo que ya pagó, la seña no deja saldo: elegí Completo o revisá el total'] : [])),
     cuando: esNueva,
   },
   { // Solo si queda saldo: cuántas cuotas y cuándo, de a una decisión por pantalla (`PasoPlan`).
-    clave: 'venta_plan', hito: 'deuda', tipo: 'formulario', vista: 'plan',
-    enunciado: (r, c) => `Te deben ${moneda(saldoVenta(r, c))}. ¿Cómo lo paga?`,
-    campos: camposDelPlan,
+    clave: 'venta_plan', hito: 'deuda', tipo: 'formulario', vista: 'plan_cuotas',
+    enunciado: (r, c) => (r.tipo_pago_simple === 'Seña' ? '¿Cuándo paga el resto?' : `Quedan ${moneda(saldoVenta(r, c))}. ¿En cuántas cuotas?`),
+    campos: (r) => camposDelPlan({ ...r, installmentMode: 'custom' }),
+    // Cada cuota con su fecha y su monto (`PlanCuotas` no deja seguir sin eso).
+    validar: (r) => (Array.from({ length: cantidadCuotas(r) }, (_, k) => r.cuotaFechas?.[k + 1]).every(Boolean)
+      ? [] : ['Falta la fecha de alguna cuota']),
     cuando: armaPlan,
   },
   { // Momentum · sigue con plan y hoy no paga: el total y el plan del saldo (se arma con el reporte).
@@ -694,7 +708,7 @@ export const PREGUNTAS = [
     opciones: [
       { valor: 'si', label: 'Sí le pedí y me dio', sub: 'Cargamos los contactos', tono: 'success' },
       { valor: 'no', label: 'Sí le pedí, no me dio', sub: 'Queda registrado igual', tono: 'warning' },
-      { valor: 'no_pedido', label: 'No le pedí', sub: 'La próxima', tono: 'idle' },
+      { valor: 'no_pedido', label: 'No le pedí', sub: 'La próxima', tono: 'idle', color: COLOR.rojo },
     ],
     cuando: (r, c) => huboContacto(r, c) && !esPago(r),
   },

@@ -1,0 +1,169 @@
+/* ============================================================
+   RESULTADO · lo que el mockup aprobado (16/12/2026, ADR-W584) cambia de la pestaña: tarjetas con el
+   color de lo que significan, programas en una fila, raíces, rieles de avance, «Venta guardada»,
+   el botón de volver redondo y la fila de la plata.
+   ============================================================ */
+
+/* ---------- Tarjetas de opción con color ----------
+   Borde y caja del ícono en el color de la opción (`--c`), el ícono se dibuja solo al entrar y gira
+   apenas al pasar el mouse, y el humo está siempre (más fuerte en la elegida). */
+.dc-shell .fi-op{animation:fi-op-entra .5s cubic-bezier(.16,1,.3,1) backwards;
+  transition:border-color .25s ease,background-color .25s ease,transform .2s cubic-bezier(.16,1,.3,1)}
+.dc-shell .fi-op:hover{transform:translateY(-2px)}
+.dc-shell .fi-op--color{min-height:92px;border-color:color-mix(in srgb,var(--c) 25%,transparent);
+  background:rgba(255,255,255,.035)}
+.dc-shell .fi-op--color:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.dc-shell .fi-op--color[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,transparent)}
+.dc-shell .fi-op--color .fi-op-ico{width:40px;height:40px;border-radius:12px;color:var(--c);
+  background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 33%,transparent);
+  transition:transform .35s cubic-bezier(.16,1,.3,1),background-color .3s}
+.dc-shell .fi-op--color:hover .fi-op-ico{transform:scale(1.08) rotate(-5deg)}
+.dc-shell .fi-op--color .fi-op-ico svg{width:20px;height:20px}
+.dc-shell .fi-op--color .fi-op-ico svg > *{stroke-dasharray:100;stroke-dashoffset:100;animation:fi-trazo .9s .12s cubic-bezier(.16,1,.3,1) forwards}
+.dc-shell .fi-op-aviso{display:flex;gap:var(--s1);color:var(--warning)}
+.dc-shell .fi-op-aviso svg{flex:none;margin-top:3px}
+.dc-shell .fi-op[data-aviso]{border-color:color-mix(in srgb,var(--warning) 40%,transparent)}
+
+/* El humo de una tarjeta: dos manchas de su color y una de marca. */
+.dc-shell .fi-humo--tile{opacity:.3}
+.dc-shell .fi-humo--tile i{width:85%;filter:blur(30px)}
+.dc-shell .fi-op--color .fi-humo--tile i:nth-child(1){background:var(--c);left:-25%;top:-35%}
+.dc-shell .fi-humo--tile i:nth-child(2){left:40%;top:30%}
+.dc-shell .fi-op--color .fi-humo--tile i:nth-child(3){background:var(--c);left:55%;top:-55%;opacity:.35}
+.dc-shell .fi-op:hover .fi-humo--tile{opacity:.55}
+.dc-shell .fi-op[aria-pressed="true"] .fi-humo--tile{opacity:.85}
+
+/* «Ya es alumno»: Renovación y Upsell debajo, como dos fichas. */
+.dc-shell .fi-op-hijas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
+.dc-shell .fi-op-hija{display:grid;gap:2px;text-align:left;min-height:56px;padding:var(--s3) var(--s4);border-radius:14px;
+  color:var(--text-on-surface);border:1px solid rgba(255,63,164,.4);background:rgba(255,63,164,.06);
+  transition:border-color .2s,background-color .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+.dc-shell .fi-op-hija:hover{transform:translateY(-2px);border-color:#FF3FA4}
+.dc-shell .fi-op-hija[aria-pressed="true"]{border-color:#FF3FA4;background:rgba(255,63,164,.16)}
+.dc-shell .fi-op-hija[data-aviso]{border-color:color-mix(in srgb,var(--warning) 45%,transparent)}
+.dc-shell .fi-op-hija[data-aviso] small{color:var(--warning)}
+.dc-shell .fi-op-hija small{font-size:12.5px;color:var(--text-muted)}
+
+/* ---------- ¿Qué programa compró? ---------- */
+.dc-shell .fi-prog-escala{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);font-size:11px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.dc-shell .fi-prog-escala i{flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#FFB547,#FF3FA4,#B07CFF,#7D8BFF,#2EE6C8);
+  transform-origin:left;animation:fi-crece .8s cubic-bezier(.16,1,.3,1) backwards}
+.dc-shell .fi-prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
+@media (max-width:760px){.dc-shell .fi-prog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dc-shell .fi-prog-op.fi-op{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;
+  min-height:150px;padding:var(--s4) 40px var(--s4) var(--s4);overflow:visible}
+.dc-shell .fi-prog-op .fi-humo{border-radius:inherit}
+.dc-shell .fi-prog-cab{display:flex;align-items:center;gap:var(--s2)}
+.dc-shell .fi-prog-code{font-size:12px;font-weight:900;letter-spacing:.04em;padding:5px 9px;border-radius:9px;
+  background:var(--c);color:#020617}
+.dc-shell .fi-prog-nuevo{position:absolute;top:-9px;left:16px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;
+  letter-spacing:.12em;text-transform:uppercase;color:#020617;background:var(--c);box-shadow:0 4px 14px -4px var(--c)}
+.dc-shell .fi-prog-tip{position:absolute;top:12px;right:12px;color:var(--text-muted)}
+.dc-shell .fi-prog-tip svg{width:16px;height:16px}
+.dc-shell .fi-prog-op:hover .fi-prog-tip{color:var(--text-on-surface)}
+
+/* ---------- La plata: medio de pago, precio y cobrado hoy en una fila ---------- */
+.dc-shell .fi-form-plata:has(> .fi-medio){grid-template-columns:repeat(3,minmax(0,1fr))}
+.dc-shell .fi-form-plata.fi-form-plata--uno:has(> .fi-medio){grid-template-columns:repeat(2,minmax(0,1fr))}
+.dc-shell .fi-form-plata > .fi-medio,
+.dc-shell .fi-form-plata:has(> .fi-medio) > .ln-field-wrap:has(.fi-monto){grid-column:auto}
+.dc-shell .fi-medio .ui-select{width:100%;height:68px;border-radius:16px;font-size:15px;font-weight:700}
+@media (max-width:760px){
+  .dc-shell .fi-form-plata:has(> .fi-medio),
+  .dc-shell .fi-form-plata.fi-form-plata--uno:has(> .fi-medio){grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- ¿Qué pasó con esta llamada? ----------
+   El ícono en su caja de color, que se dibuja solo, y el humo de su color en cada tarjeta. */
+.dc-shell .fi-raices .fi-accion{position:relative;isolation:isolate;overflow:hidden;align-items:flex-start;justify-content:space-between;
+  gap:18px;min-height:120px;padding:18px;text-align:left;animation:fi-op-entra .5s cubic-bezier(.16,1,.3,1) backwards}
+.dc-shell .fi-raices .fi-accion > .fi-humo + span{display:grid !important;place-items:center;width:44px;height:44px;
+  border-radius:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.dc-shell .fi-raices .fi-accion svg > *{stroke-dasharray:100;stroke-dashoffset:100;animation:fi-trazo .9s .12s cubic-bezier(.16,1,.3,1) forwards}
+.dc-shell .fi-raices .fi-accion .fi-humo{opacity:.55}
+.dc-shell .fi-raices .fi-accion:hover .fi-humo{opacity:.85}
+.dc-shell .fi-raices .fi-accion .fi-humo i{width:85%;filter:blur(30px)}
+.dc-shell .fi-raices .fi-accion .fi-humo i:nth-child(1){background:var(--c);left:-25%;top:-35%}
+.dc-shell .fi-raices .fi-accion .fi-humo i:nth-child(3){background:var(--c);left:55%;top:-55%;opacity:.35}
+
+/* ---------- Riel de hitos (izquierda) ----------
+   Los alcanzados con su tilde dibujada; el que toca, en una cápsula rosa con humo y el punto que late. */
+.dc-shell .fi-stepper--v .fi-paso{animation:fi-op-entra .5s cubic-bezier(.16,1,.3,1) backwards}
+.dc-shell .fi-stepper--v .fi-paso:nth-child(3){animation-delay:60ms}
+.dc-shell .fi-stepper--v .fi-paso:nth-child(4){animation-delay:120ms}
+.dc-shell .fi-stepper--v .fi-paso:nth-child(5){animation-delay:180ms}
+.dc-shell .fi-stepper--v .fi-paso:nth-child(6){animation-delay:240ms}
+.dc-shell .fi-stepper--v .fi-paso:nth-child(7){animation-delay:300ms}
+.dc-shell .fi-stepper--v .fi-paso-punto{width:18px;height:18px}
+.dc-shell .fi-stepper--v .fi-paso-punto svg{width:11px;height:11px;color:#020617;stroke-width:3.5}
+.dc-shell .fi-stepper--v .fi-paso-punto svg > *{stroke-dasharray:100;stroke-dashoffset:100;animation:fi-trazo .7s .15s cubic-bezier(.16,1,.3,1) forwards}
+.dc-shell .fi-stepper--v .fi-paso:is([data-estado="hecho"],[data-estado="alerta"]) + .fi-paso[data-estado="pendiente"] .fi-paso-lbl,
+.dc-shell .fi-stepper--v .fi-paso[data-estado="actual"] .fi-paso-lbl{justify-self:start;margin:-4px 0 0 -4px;padding:3px 10px;border-radius:999px;
+  font-weight:800;border:1px solid rgba(255,63,164,.4);background:rgba(255,63,164,.1);
+  box-shadow:inset 0 0 14px -4px rgba(255,63,164,.35)}
+.dc-shell .fi-stepper--v .fi-paso:not(:last-child)::after{transform-origin:top;animation:fi-crece-y .7s cubic-bezier(.16,1,.3,1) backwards}
+
+/* El riel de arriba de la venta: tildes en los puntos alcanzados. */
+.dc-shell .fi-stepper:not(.fi-stepper--v) .fi-paso[data-estado="hecho"] .fi-paso-punto svg > *{stroke-dasharray:100;stroke-dashoffset:100;
+  animation:fi-trazo .7s .15s cubic-bezier(.16,1,.3,1) forwards}
+
+/* ---------- Volver: un botón redondo ---------- */
+.dc-shell .fi-atras .fi-atras-redondo{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center}
+.dc-shell .fi-atras .fi-atras-redondo svg{margin:0}
+
+/* ---------- Venta guardada ---------- */
+.dc-shell .fi-hecho{display:grid;justify-items:center;gap:var(--s3);padding:var(--s6) 0 var(--s4);text-align:center}
+.dc-shell .fi-hecho-circulo{position:relative;isolation:isolate;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  border:2px solid #2EE6C8;background:rgba(46,230,200,.08)}
+.dc-shell .fi-hecho-circulo .fi-humo{opacity:.7;border-radius:50%}
+.dc-shell .fi-hecho-circulo .fi-humo i:nth-child(1),.dc-shell .fi-hecho-circulo .fi-humo i:nth-child(3){background:#2EE6C8}
+.dc-shell .fi-hecho-circulo .fi-humo i:nth-child(2){background:#5B7CFF}
+.dc-shell .fi-hecho-circulo > svg{width:44px;height:44px;color:#2EE6C8;stroke-width:2.5}
+.dc-shell .fi-hecho-circulo > svg > *{stroke-dasharray:100;stroke-dashoffset:100;animation:fi-trazo .9s .2s cubic-bezier(.16,1,.3,1) forwards}
+.dc-shell .fi-hecho-onda{position:absolute;inset:0;border-radius:50%;border:2px solid #2EE6C8;
+  animation:fi-onda 2.4s cubic-bezier(.16,1,.3,1) infinite}
+.dc-shell .fi-hecho-onda + .fi-hecho-onda{animation-delay:1.2s}
+.dc-shell .fi-hecho b{font-size:20px}
+
+@keyframes fi-op-entra{from{opacity:0;transform:translateY(12px)}}
+@keyframes fi-trazo{to{stroke-dashoffset:0}}
+@keyframes fi-crece{from{transform:scaleX(0)}}
+@keyframes fi-crece-y{from{transform:scaleY(0)}}
+@keyframes fi-onda{from{transform:scale(1);opacity:.55}to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .fi-op,.dc-shell .fi-raices .fi-accion,.dc-shell .fi-stepper--v .fi-paso,.dc-shell .fi-prog-escala i,
+  .dc-shell .fi-hecho-onda,.dc-shell .fi-stepper--v .fi-paso::after{animation:none !important}
+  .dc-shell :is(.fi-op,.fi-raices,.fi-stepper,.fi-hecho-circulo) svg > *{animation:none !important;stroke-dashoffset:0 !important}
+}
+
+/* ---------- Riel de la venta (arriba) ---------- */
+.dc-shell .fi-riel{position:relative;display:flex;justify-content:space-between;gap:var(--s1);padding-top:2px}
+.dc-shell .fi-riel-via{position:absolute;left:7px;right:7px;top:9px;height:2px;border-radius:2px;background:var(--border-subtle)}
+.dc-shell .fi-riel-via i{position:absolute;inset:0;border-radius:2px;transform-origin:left;
+  background:linear-gradient(90deg,#2EE6C8,#7D8BFF,#FF3FA4);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.dc-shell .fi-riel-est{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.dc-shell .fi-riel-est:first-of-type{align-items:flex-start}
+.dc-shell .fi-riel-est:last-of-type{align-items:flex-end}
+.dc-shell .fi-riel-punto{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;box-sizing:border-box;
+  background:var(--ink,#020617);border:2px solid rgba(255,255,255,.3);transition:background .3s,border-color .3s}
+.dc-shell .fi-riel-est[data-estado="hecho"] .fi-riel-punto{background:#2EE6C8;border-color:#2EE6C8}
+.dc-shell .fi-riel-est[data-estado="actual"] .fi-riel-punto{border-color:#FF3FA4;animation:fi-hito-late 2s ease-in-out infinite}
+.dc-shell .fi-riel-punto svg{width:11px;height:11px;color:#020617;stroke-width:3.5}
+.dc-shell .fi-riel-punto svg > *{stroke-dasharray:100;stroke-dashoffset:100;animation:fi-trazo .7s .15s cubic-bezier(.16,1,.3,1) forwards}
+.dc-shell .fi-riel-est small{white-space:nowrap;font-size:11.5px;font-weight:600;color:var(--text-muted)}
+.dc-shell .fi-riel-est[data-estado="hecho"] small{color:var(--text-on-surface)}
+.dc-shell .fi-riel-est[data-estado="actual"] small{color:var(--text-on-surface);font-weight:800}
+@media (max-width:760px){.dc-shell .fi-riel-est small{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .fi-riel-via i,.dc-shell .fi-riel-punto{transition:none}
+  .dc-shell .fi-riel-est[data-estado="actual"] .fi-riel-punto,.dc-shell .fi-riel-punto svg > *{animation:none;stroke-dashoffset:0}
+}
+
+/* La sección de Elite Learners en la revisión: borde magenta y humo. */
+.dc-shell .fi-rev-sec[data-destacada]{position:relative;isolation:isolate;overflow:hidden;--c:#FF3FA4;
+  border:1px solid rgba(255,63,164,.45);border-radius:16px;padding:var(--s4)}
+.dc-shell .fi-rev-sec[data-destacada] > .fi-humo{opacity:.35}
+.dc-shell .fi-rev-sec[data-destacada] > .fi-humo i:nth-child(1),
+.dc-shell .fi-rev-sec[data-destacada] > .fi-humo i:nth-child(3){background:var(--c)}
+.dc-shell .fi-rev-sec[data-destacada] .fi-rev-sec-tit{color:#FF3FA4}

@@ -333,7 +333,7 @@ export function hitos(respuestas = {}, contexto = {}) {
 // --- resumen para la pantalla de revisión ------------------------------------------------
 
 const etiquetaOpcion = (q, valor) => {
-  const encontrada = (q.opciones || []).find((o) => o.valor === valor);
+  const encontrada = (q.opciones || []).flatMap((o) => [o, ...(o.hijos || [])]).find((o) => o.valor === valor);
   return encontrada ? encontrada.label : String(valor);
 };
 
@@ -398,8 +398,9 @@ export function progresoVenta(respuestas = {}, contexto = {}) {
   if (desde < 0) return null;
   const tramo = camino.slice(desde);
   const actual = preguntaActual(respuestas, contexto);
-  if (!actual) return { paso: tramo.length, total: tramo.length, listo: true };
+  const pasos = tramo.map((q) => q.clave);
+  if (!actual) return { paso: tramo.length, total: tramo.length, listo: true, pasos };
   const paso = tramo.findIndex((q) => q.clave === actual.clave);
   if (paso < 0) return null;
-  return { paso: paso + 1, total: tramo.length, listo: false };
+  return { paso: paso + 1, total: tramo.length, listo: false, pasos };
 }

@@ -6,7 +6,7 @@ from app.services.closer_service import CloserService
 from app.services.closer_pending_service import CloserPendingService
 from app.services.momentum_metricas import not_momentum
 
-PROGRAM_NAMES = {'AL': 'Ace Learner', 'RR': 'Residency Roadmap', 'SI': 'Specialist Initiative', 'LT': 'Low Ticket'}
+PROGRAM_NAMES = {'AL': 'Ace Learner', 'RR': 'Residency Roadmap', 'SI': 'Specialist Initiative', 'LT': 'Low Ticket', 'EL': 'Elite Learners'}
 
 
 class CloserDashboardService:

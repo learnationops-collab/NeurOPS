@@ -44,7 +44,7 @@ DIAS_RESTO_TARDE = 120
 # Por monto: un (tipo, monto) visto al menos MIN_MUESTRAS veces y de un programa en al menos MIN_PARTE.
 MIN_MUESTRAS = 3
 MIN_PARTE = 0.8
-PALABRAS_DE_PROGRAMA = {'learner': 'AL', 'roadmap': 'RR', 'iniciative': 'SI', 'initiative': 'SI', 'specialist': 'SI'}
+PALABRAS_DE_PROGRAMA = {'elite': 'EL', 'learner': 'AL', 'roadmap': 'RR', 'iniciative': 'SI', 'initiative': 'SI', 'specialist': 'SI'}
 
 
 @dataclass

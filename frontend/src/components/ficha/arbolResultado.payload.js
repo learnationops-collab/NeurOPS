@@ -18,6 +18,7 @@ import {
 } from './arbolResultado.venta';
 import { PAGA_DESPUES, vaASegunda, decisorContradice, tipoDeMovida } from './arbolResultado.preguntas';
 import { esTransferencia } from './transferencia';
+import { esElite, ofertaElite } from './arbolResultado.elite';
 
 const num = (v) => (v === '' || v === undefined || v === null ? undefined : parseFloat(v));
 const sinArroba = (v) => (v ? String(v).replace(/@/g, '').trim() : '');
@@ -291,6 +292,8 @@ function bloqueVenta(r, contexto) {
     ...(r.tipo_pago_simple === 'Renovacion' && [1, 4].includes(r.meses_renovacion)
       ? { meses_renovacion: r.meses_renovacion } : {}),
     ...(esNueva(r) && r.inicio_acceso ? { inicio_acceso: r.inicio_acceso } : {}),
+    // Lo ofrecido en Elite Learners (ADR-W584): el backend lo guarda en la venta y no lo manda a Sheets.
+    ...(esNueva(r) && esElite(r) ? { oferta_elite: ofertaElite(r) } : {}),
   };
 }
 
@@ -323,7 +326,8 @@ function payloadVenta(r, contexto) {
       ? { monto: saldo, tipo_pago: `${r.programa} - Cuota`, comentario: 'Liquidación de saldo previo a Renovación/Upsell' }
       : null,
     // El acceso sale de una venta nueva; un pago no lo crea ni lo renueva.
-    acceso_academia: esNueva(r) && r.dar_acceso_academia === true
+    // Siempre se da (ADR-W584): ya no hay interruptor en pantalla.
+    acceso_academia: esNueva(r) && r.dar_acceso_academia !== false
       ? {
         programa_code: r.programa, tipo_venta: (r.tipo_pago_simple || '').toLowerCase(), email: r.mail_cliente,
         ...(r.acceso_hasta ? { expires_at: r.acceso_hasta } : {}),
