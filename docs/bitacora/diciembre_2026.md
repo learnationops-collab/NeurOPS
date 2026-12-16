@@ -1378,3 +1378,9 @@
 ### 15/12/2026 · La nota del triage sigue a las reagendas
 - Al reagendar una llamada que pasó el triage, la agenda nueva perdía el aviso «Viene de triage» y la nota de Dari: la ficha ahora sigue la cadena de reagendas hasta el pase. Caso: Emilia Aguilar y Froilán Carabeo, de Marlon.
 - El aviso muestra el comienzo de la nota; la completa se lee pasando el mouse, sin abrir la guía.
+
+### 16/12/2026 · La guía narrada se lee, se adelanta y abre en su lugar (ADR-W583)
+- La tarjeta de la guía toma los colores del tema: en oscuro salía blanca con el texto blanco. El botón de la lista ya no sale rojo.
+- Se puede adelantar leyendo, también en las obligatorias (un paso por vez); la obligatoria se cierra al llegar al último paso.
+- Un paso sin pantalla abre en la del paso anterior (antes se quedaba en el Portal). La tarjeta aparece donde va y no pasa por el centro entre pasos. El dock se puede resaltar con «dock».
+- Movimiento: entrada, pasos que se deslizan, palabras que se marcan al leerse, barra por tramos, ondas de voz y tilde al terminar.

@@ -20,9 +20,8 @@ const elMasChico = (lista) => lista.sort((a, b) => area(a) - area(b))[0] || null
 export function buscarObjetivo(objetivo, raiz = document) {
     if (!objetivo || !raiz) return null;
     const t = norm(objetivo);
-    let esc = objetivo;
-    try { esc = CSS.escape(objetivo); } catch { /* jsdom */ }
-    const directos = [...raiz.querySelectorAll(`[data-guia="${esc}"]`)].filter(seVe);
+    // data-guia sin importar mayúsculas: «Dock» encuentra data-guia="dock".
+    const directos = [...raiz.querySelectorAll('[data-guia]')].filter(el => norm(el.getAttribute('data-guia')) === t).filter(seVe);
     if (directos.length) return elMasChico(directos);
     const conAtributo = [...raiz.querySelectorAll('[aria-label], [title], [data-tip]')].filter(seVe);
     const atributo = (el) => [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-tip')].map(norm);

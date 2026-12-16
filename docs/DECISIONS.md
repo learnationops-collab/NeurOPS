@@ -4964,3 +4964,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** acción **En espera** y su vuelta, **Retomar**. Una tarea en espera tiene estado `en_espera`: no entra en `mias` («Me piden» de la Academia) ni en lo pendiente de la tarjeta. Si en Leadership ya es tarea o project, se pone en espera allá (`PATCH` con `espera`) y lo que diga Leadership manda; una captura sin definir no tiene ese estado allá, así que queda marcada solo en Work (`espera` en la tarea).
 - **Qué se pierde:** una captura en espera sigue viéndose en el Inbox de Leadership como cualquier otra.
 - **Consecuencias:** sin migración. Modelo vivo: `docs/MODELO/REUNIONES.md` §6.
+
+## ADR-W583 · La guía se lee bien en todos los temas, se puede adelantar y abre en su pantalla
+- **Fecha:** 16/12/2026 · **Estado:** implementada · **Subsistema:** Guías (`frontend/src/guias/`). Ajusta ADR-W459 y ADR-W569.
+- **Contexto:** Mario (16/12) vio la guía del closer sobre el Portal: tarjeta blanca con el texto blanco del tema oscuro (no se veían título, texto, contador ni cruz), el botón de la lista en rojo, sin poder adelantar, y el paso «Tu dock» abierto en otro lugar. Pidió poder adelantar leyendo y que tenga movimiento.
+- **Decisión:**
+  - La tarjeta usa los pares de color de los componentes estándar (`--ln-popover-bg` con `--ln-text-out`, mismas caídas que `--ui-*`): fondo y texto siempre del mismo tema.
+  - Obligatoria: se puede avanzar sin esperar a la voz, un paso por vez (no se salta a un paso que no pasó por la pantalla). Se cierra al llegar al último paso, no al terminar de escucharlo.
+  - Un paso sin pantalla toma la del último paso que tuvo una (o la primera de la guía); la heredada solo cambia de página, no de pestaña. El dock lleva `data-guia="dock"`, `dock-nav` y `dock-<sección>`; `data-guia` se compara sin mayúsculas.
+  - La tarjeta aparece cuando ya sabe dónde va y, mientras busca el elemento del paso siguiente, se queda en su lugar (antes pasaba por el centro).
+  - Movimiento: entrada de la tarjeta, pasos que entran desde el lado al que se va, palabras en cascada y marcadas al leerse, una barra con un tramo por paso que se llena y se toca para ir, ondas de voz, play que late, ping del foco y tilde que se dibuja al final. Con «reducir movimiento» no hay animaciones.
+- **Qué se pierde:** la obligatoria ya no asegura que se escuche cada paso, solo que pase por la pantalla.

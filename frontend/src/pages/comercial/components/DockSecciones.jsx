@@ -287,7 +287,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
         </>
     );
     const centro = (
-        <nav className={clases.filter(Boolean).join(' ')} aria-label={ariaLabel}>
+        <nav className={clases.filter(Boolean).join(' ')} aria-label={ariaLabel} data-guia="dock">
             <Humo colores={HUMO_DOCK} />
             {angosto && (
                 <>
@@ -299,7 +299,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
             )}
             {antes}
             {antes && <span className="dock-sep" />}
-            <div className="dock-nav" ref={navRef}>
+            <div className="dock-nav" ref={navRef} data-guia="dock-nav">
                 {nav.editando ? <DockEdicion nav={nav} /> : (
                     <>
                         {/* Indicador que se desliza hasta el item activo, en vez de que cada uno pinte su
@@ -308,7 +308,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                         {secciones.map((s) => {
                             const marcas = marcasDe(s);
                             return (
-                                <button key={s.id} type="button" className="dock-item"
+                                <button key={s.id} type="button" className="dock-item" data-guia={`dock-${s.id}`}
                                     aria-current={activa === s.id ? 'page' : undefined}
                                     aria-label={[s.label, ...marcas.map(m => m.titulo)].join(', ')}
                                     data-dock-tip={[s.label, marcas.map(m => m.titulo).filter(Boolean).join(' · ')].filter(Boolean).join('|')}
