@@ -1394,3 +1394,6 @@
 - El acceso a la Academia se da siempre: sin interruptor ni fechas en la pantalla de datos.
 - Opciones con el color de lo que significan, raíces con humo, riel de la venta con tildes, «Anterior» redondo y «Venta guardada» con humo verde.
 - «Elite Learners» ya no se confunde con Ace Learners al leer el programa de una venta.
+
+### 16/12/2026 · Texto nuevo del recordatorio de perfil
+- El recordatorio que sale cuando el lead no dice su perfil, en Lead Magnet y Direct Sale, ahora dice «No te olvides de decirme tu perfil así te puedo pasar el recurso adecuado», con los mismos botones. Texto de Paula en el Ágora; va sin el nombre porque 1 de cada 10 contactos no lo tiene. Cambio de contenido en producción (versiones 27 y 28 y el borrador), sin código.
