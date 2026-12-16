@@ -1384,3 +1384,13 @@
 - Se puede adelantar leyendo, también en las obligatorias (un paso por vez); la obligatoria se cierra al llegar al último paso.
 - Un paso sin pantalla abre en la del paso anterior (antes se quedaba en el Portal). La tarjeta aparece donde va y no pasa por el centro entre pasos. El dock se puede resaltar con «dock».
 - Movimiento: entrada, pasos que se deslizan, palabras que se marcan al leerse, barra por tramos, ondas de voz y tilde al terminar.
+
+### 16/12/2026 · Elite Learners y el registro de venta rediseñado (ADR-W584)
+- Programa nuevo Elite Learners (EL). Con EL, la pantalla «¿Qué le ofreciste?»: individuales, grupales semanales (hasta 5 días) y correcciones por ejecución con − y +, explicación animada en cada «?» y «Sumar otra cosa». Se guarda en la venta (`sales.offer_detail`, migración `a7c3e9f1b2d4`) y no va a Sheets.
+- Programas en una fila, del más completo al más simple (SI, RR, EL, AL, LT), con color, ícono y «?».
+- «¿Cómo paga?»: Seña, Split pay, Pay in full y «Ya es alumno» (abre Renovación y Upsell).
+- La plata: el medio de pago primero, con íconos; después precio y cobrado hoy.
+- Plan de cuotas de la venta: cuántas (1 a 6) y después cada cuota de a una (cuánto y cuándo, con semana, calendario chico y atajos), «Aceptar cuota» y el plan que se arma al lado. La seña es una sola cuota.
+- El acceso a la Academia se da siempre: sin interruptor ni fechas en la pantalla de datos.
+- Opciones con el color de lo que significan, raíces con humo, riel de la venta con tildes, «Anterior» redondo y «Venta guardada» con humo verde.
+- «Elite Learners» ya no se confunde con Ace Learners al leer el programa de una venta.
