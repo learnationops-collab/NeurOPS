@@ -139,6 +139,9 @@ class AutEjecucion(db.Model):
     setter_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True)
     # El anuncio de Meta (`MetaAnuncio.meta_ad_id`) del que vino el DM que la empezó, si vino de uno.
     meta_ad_id = db.Column(db.String(40), nullable=True, index=True)
+    # True: Meta no mandó el anuncio (escribió la palabra en vez de tocar el botón) y se dedujo por la palabra y
+    # las conversaciones de ese día (`anuncios_inferencia_service`, ADR-W590). Cada sincronización lo recalcula.
+    meta_ad_inferido = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     contacto = db.relationship('IgContacto')
     version = db.relationship('AutFlujoVersion')

@@ -117,6 +117,10 @@ Renovación y upsell heredan el origen de la primera venta nueva de la persona (
 
 **A la Academia** (ADR-W178): el estado de pago (`academy_payment_status.estado`) lleva `origen` = `{tipo: setting | workshop | null, setter_email, setter, taller}`, de la venta activa más nueva del cliente (`origen_de_venta`, así renovación y upsell heredan) y el setter de esa agenda (`appointments.setter_id`). Sin venta o sin origen fijado, `tipo` null: la Academia muestra «Sin origen».
 
+## Anuncio de cada entrada por DM (ADR-W590)
+
+`AutEjecucion.meta_ad_id` es el anuncio del que vino la entrada. Meta lo manda solo si la persona toca el botón del anuncio; si escribe la palabra, llega sin él. En ese caso `anuncios_inferencia_service` lo deduce al final de cada sincronización de Meta. Lo hace por día de la cuenta y palabra: si un conjunto junta el 80 % de las conversaciones de esa palabra, la entrada va a su anuncio con más conversaciones, con `meta_ad_inferido` en true. Si no, la persona queda en el conjunto principal de la palabra (`anuncios_atribucion_service`). Los comentarios no se deducen.
+
 ## Workshop por tipo y por conjunto de anuncios (ADR-W152)
 
 Fase 1, del 17/11/2026: el software guarda de qué tipo es cada taller y manda cada visita al grupo de WhatsApp de su conjunto. El cruce con las agendas y las cifras por conjunto todavía no existen (fases 2 a 4).

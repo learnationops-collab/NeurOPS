@@ -1419,7 +1419,7 @@
 ### 17/12/2026 · Lo ocupado de Dari incluye sus llamadas de team@
 - Dari tiene team@ conectada como su cuenta de Google, así que team@ la invita a sus triages por correo y esas llamadas no caían en ningún calendario que su disponibilidad revisa («Sesiones de Dari»): el 17/12 un onboarding de la Academia se reservó encima de una triage. Ahora, a quien tiene team@ como cuenta, los calendarios de conflicto le suman su calendario de llamadas de team@ (`organizador.llamadas_propias`). Vale para lo que se ofrece, para la Agenda de la Academia y para la traza.
 - También le cuentan como ocupado las reuniones de «🎥 Team Meetings» a las que está invitada (su invitación le llega al correo, que tampoco se revisaba): las sesiones de la Academia se le reservaban encima de las reuniones.
-### 17/12/2026 · El anuncio de las entradas que llegan sin él se deduce por la palabra (ADR-W586)
+### 17/12/2026 · El anuncio de las entradas que llegan sin él se deduce por la palabra (ADR-W590)
 - Meta manda el anuncio solo cuando la persona toca el botón; si escribe la palabra, llega sin él (2 de cada 3 entradas). Ahora, al terminar cada sincronización de Meta, esas entradas por DM toman el anuncio de la palabra cuando un conjunto junta el 80 % de las conversaciones del día, marcadas como deducidas (`aut_ejecuciones.meta_ad_inferido`, migración `b3e5d7f9a1c2`).
 - Si la palabra se reparte entre conjuntos (CEREBRO), no se elige. Los comentarios quedan afuera.
 

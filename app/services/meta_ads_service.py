@@ -26,6 +26,7 @@ la que el anuncio pide escribir (así se escriben: «Respondé EARN», «coment�
 (`asignar_clave`), que la fija.
 """
 import json
+import logging
 import os
 import re
 import time
@@ -37,6 +38,8 @@ import requests
 
 from app import db
 from app.models import MetaAnuncio, MetaGastoDiario
+
+logger = logging.getLogger(__name__)
 
 GRAPH = 'https://graph.facebook.com'
 VERSION_POR_DEFECTO = 'v24.0'
@@ -387,14 +390,26 @@ def _guardar_gastos(cuenta, insights, desde, hasta):
     return filas, total
 
 
-def _cerrar_sincronizacion(horas=None):
+def _cerrar_sincronizacion(horas=None, dias=None):
     db.session.flush()
     mapear_automatico()  # respeta lo elegido a mano (mapeo / embudo_mapeo = 'manual')
     if horas:
         horas()  # después del mapeo: las horas son solo de las campañas de workshop
+    if dias:
+        _inferir_anuncios(*dias)
     from app.services import workshop_meta_service
     workshop_meta_service.recalcular()  # la inversión de cada workshop sale de este gasto
     db.session.commit()
+
+
+def _inferir_anuncios(desde, hasta):
+    """El anuncio de las entradas que Meta mandó sin él (ADR-W590). Si falla, el gasto se guarda igual."""
+    from app.services import anuncios_inferencia_service
+    try:
+        with db.session.begin_nested():
+            anuncios_inferencia_service.inferir(desde, hasta)
+    except Exception as e:
+        logger.error(f'deducir anuncios {desde}..{hasta}: {e}')
 
 
 def _horas(base, cuentas, token, desde, hasta):
@@ -423,7 +438,7 @@ def sincronizar(desde=None, hasta=None):
         filas_de_gasto += filas
         gasto_total += gasto
 
-    _cerrar_sincronizacion(lambda: _horas(base, cuentas, token, desde, hasta))
+    _cerrar_sincronizacion(lambda: _horas(base, cuentas, token, desde, hasta), (desde, hasta))
     return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'anuncios': anuncios,
             'filas_de_gasto': filas_de_gasto, 'gasto': round(gasto_total, 2)}
 
@@ -485,7 +500,7 @@ def sincronizar_estado(forzar=False, dias=DIAS_DE_ESTADO):
 
     cambios = sum(1 for k in tocados
                   if antes.get(k) != tuple(getattr(existentes[k], c) for c in _LO_QUE_CAMBIA))
-    _cerrar_sincronizacion(lambda: _horas(base, cuentas, token, desde, hasta))
+    _cerrar_sincronizacion(lambda: _horas(base, cuentas, token, desde, hasta), (desde, hasta))
     return {'omitido': False, 'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'anuncios': anuncios,
             'cambios': cambios, 'gasto': round(gasto_total, 2)}
 
