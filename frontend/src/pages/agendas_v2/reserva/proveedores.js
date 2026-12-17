@@ -193,6 +193,9 @@ export function proveedorApi() {
                 ...(datosGuardados ? { datos_guardados: true } : {}),
                 ...(respuestasGuardadas ? { respuestas_guardadas: true } : {}),
             };
+            // La marca de la conversación del Inbox (?c=, la pone el servidor al mandar el link): ata la agenda al chat.
+            const conv = new URLSearchParams(window.location.search).get('c');
+            if (conv) cuerpo.conversacion = conv;
             try {
                 const { data } = await api.post('/agendas-v2/publico/reservas', cuerpo, OPC);
                 return data;

@@ -50,18 +50,28 @@ def agendas(contactos):
     """{contacto_id: inicio de su agenda más reciente}: un cliente con su Instagram y una agenda creada
     desde que la persona escribió por primera vez."""
     por_usuario = {_usuario_ig(c.username): c for c in contactos if c.username}
-    if not por_usuario:
-        return {}
-    usuario = db.func.lower(db.func.replace(Client.instagram, '@', ''))
-    filas = (db.session.query(usuario, Appointment.start_time, Appointment.created_at)
-             .join(Appointment, Appointment.client_id == Client.id)
-             .filter(usuario.in_(list(por_usuario))).all())
     salida = {}
-    for nombre, inicio, creada in filas:
-        c = por_usuario.get(_usuario_ig(nombre))
+
+    def sumar(c, inicio, creada):
         if c and creada and creada >= c.creado_en - timedelta(days=1):
             if c.id not in salida or (inicio and inicio > (salida[c.id] or inicio)):
                 salida[c.id] = inicio
+
+    if por_usuario:
+        usuario = db.func.lower(db.func.replace(Client.instagram, '@', ''))
+        filas = (db.session.query(usuario, Appointment.start_time, Appointment.created_at)
+                 .join(Appointment, Appointment.client_id == Client.id)
+                 .filter(usuario.in_(list(por_usuario))).all())
+        for nombre, inicio, creada in filas:
+            sumar(por_usuario.get(_usuario_ig(nombre)), inicio, creada)
+    # La agenda que se reservó con el link marcado de la conversación (`marca_agenda`), aunque el Instagram no coincida.
+    from app.models.person import Conversation
+    por_externo = {f'ig:{c.igsid}': c for c in contactos}
+    if por_externo:
+        for externo, inicio, creada in (db.session.query(Conversation.external_id, Appointment.start_time, Appointment.created_at)
+                                        .join(Appointment, Appointment.conversation_id == Conversation.id)
+                                        .filter(Conversation.external_id.in_(list(por_externo))).all()):
+            sumar(por_externo.get(externo), inicio, creada)
     return salida
 
 

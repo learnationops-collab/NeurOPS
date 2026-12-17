@@ -1457,3 +1457,7 @@
 
 ### 17/12/2026 · La extensión se baja con la sesión de Work
 - «Bajar» (en «Hoy te toca», la tarjeta de la extensión y la ayuda) abría `/api/ext/descargar` como link y daba «Unauthorized»: Work autentica con el token del encabezado, no con cookie. Ahora el zip se pide por la API con el token y se guarda como `work-extension.zip`. Lo vio Dari al querer instalarla.
+
+### 17/12/2026 · El link de agenda del chat ata la agenda a la conversación (ADR-W596)
+- Los links de la página de reserva que salen en un mensaje a un lead llevan la marca de su conversación. Al reservar, la agenda queda en ese chat aunque el lead escriba otro Instagram: la conversación pasa sola a Confirmación, sale «ahí vi que agendaste» y cuenta en «link a agenda».
+- Si el cliente no tiene Instagram, toma el del chat ([marca_agenda.py](../../app/automatizaciones/marca_agenda.py)).

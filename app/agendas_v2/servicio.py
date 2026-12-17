@@ -1626,6 +1626,14 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
         raise ReservaRechazadaError('ocupado')
     if desplazadas:
         desplazar.marcar(appt, desplazadas)
+    if cuerpo.get('conversacion'):
+        # El link salió de una conversación del Inbox (`marca_agenda`): la agenda queda en ese chat.
+        from app.automatizaciones import marca_agenda
+        try:
+            with db.session.begin_nested():
+                marca_agenda.atar(appt, cuerpo.get('conversacion'))
+        except Exception as e:  # noqa: BLE001  (la reserva sigue aunque no se pueda atar)
+            logging.getLogger(__name__).error(f"[reservar] atar agenda {appt.id} a la conversación: {e}")
     _cerrar_intento(evento, form, funnel, limpias, origen, setter, False)
     _subir_version()
     db.session.commit()

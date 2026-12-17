@@ -13,6 +13,7 @@ import os
 from datetime import timedelta
 
 from app import db
+from app.automatizaciones import marca_agenda
 from app.automatizaciones.acciones import AccionInvalida
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.motor import CORTADA_POR_ECO, VENTANA
@@ -77,6 +78,7 @@ def _mandar(motor, contacto, cuerpo, etiqueta):
     """Manda; si el hilo es de otra app, toma el control, manda y lo devuelve."""
     transporte = motor.transporte
     destinatario = {'id': contacto.igsid}
+    cuerpo = marca_agenda.marcar(cuerpo, contacto)  # los links de agenda salen con la marca de la conversación
     try:
         return transporte.enviar(destinatario, cuerpo, etiqueta=etiqueta)
     except ErrorDeEnvio as error:
@@ -91,6 +93,7 @@ def _mandar(motor, contacto, cuerpo, etiqueta):
 def _por_whatsapp(contacto, cuerpo, ahora):
     """WhatsApp no tiene HUMAN_AGENT: fuera de las 24 h solo se puede con una plantilla."""
     from app.whatsapp.cliente import cliente_de, telefono_de
+    cuerpo = marca_agenda.marcar(cuerpo, contacto)
     if ventana(contacto, ahora) != 'abierta':
         raise AccionInvalida('Pasaron más de 24 h desde el último mensaje del lead: WhatsApp solo deja escribirle '
                              'con una plantilla aprobada')
@@ -110,7 +113,7 @@ def enviar(motor, contacto, autor_id, texto=None, url_audio=None, nombre_audio=N
     `a_mano=False` (un seguimiento programado): nunca con HUMAN_AGENT."""
     from app.whatsapp.cliente import es_whatsapp
     if es_whatsapp(contacto.igsid):
-        cuerpo = cuerpo_de(texto, url_audio)
+        cuerpo = marca_agenda.marcar(cuerpo_de(texto, url_audio), contacto)
         mid = _por_whatsapp(contacto, cuerpo, motor.ahora)
         if pausar:  # WhatsApp no manda ecos: la pausa va acá, una vez que salió
             motor.pausar(contacto, CORTADA_POR_ECO)
@@ -123,7 +126,7 @@ def enviar(motor, contacto, autor_id, texto=None, url_audio=None, nombre_audio=N
         raise AccionInvalida(PROGRAMADO_FUERA)
     if estado == 'instagram':
         raise AccionInvalida(SOLO_INSTAGRAM)
-    cuerpo = cuerpo_de(texto, url_audio)
+    cuerpo = marca_agenda.marcar(cuerpo_de(texto, url_audio), contacto)
     if pausar:
         motor.pausar(contacto, CORTADA_POR_ECO)
     ya = _ya_entregado(contacto, cuerpo, motor.ahora)

@@ -20,7 +20,8 @@ from contextlib import nullcontext
 from datetime import timedelta
 
 from app import db
-from app.automatizaciones import acciones, campanas, efectos, embudos, etapas, guia_avance, perfil, registro, reparto, respuesta_publica
+from app.automatizaciones import (acciones, campanas, efectos, embudos, etapas, guia_avance, marca_agenda, perfil, registro, reparto,
+                                  respuesta_publica)
 from app.automatizaciones.modelos import AutEjecucion, AutFlujo, AutFlujoVersion, IgContacto, IgMensaje
 from app.automatizaciones.nucleo import eventos as ev
 from app.automatizaciones.nucleo import grafo as g
@@ -446,6 +447,8 @@ class Motor:
                 ejecucion.comentario_id = None
             else:
                 destinatario = {'id': contacto.igsid}
+            # Los links de agenda salen con la marca de la conversación (una copia: no toca la definición del flujo).
+            cuerpo = marca_agenda.marcar(cuerpo, contacto)
             try:
                 mid = self._enviar_con_control(contacto, destinatario, cuerpo)
             except ErrorDeEnvio as error:
