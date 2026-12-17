@@ -10,7 +10,9 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import or_
+from collections import defaultdict
+
+from sqlalchemy import and_, or_
 
 from app import db
 from app.agendas_v2.operacion import RESULTADOS_NO_VIGENTES, ZONA_EQUIPO
@@ -76,6 +78,65 @@ def _nueva(appt):
     return not p.get('reprogramada_desde') and p.get('llamada') != 'segunda' and not p.get('pase_triage') and not p.get('sesion_adicional_de')
 
 
+# Una persona que ya tenía agenda en estos días antes cuenta el día de la primera (comercial_agendas.REAGENDA_DIAS).
+REAGENDA_DIAS = 60
+
+
+def _nuevas(inicio, fin):
+    """Las agendas nuevas creadas en [inicio, fin) (UTC naive), contadas como en los números de Dirección (Revisar,
+    Analizar; ADR-W115 y agendas_vigentes), no solo por las marcas de la agenda (`_nueva`):
+
+    - sin el marcador que deja cualificar un lead en el mazo del setter (`no_es_marcador`): no es una reserva;
+    - sin las filas que no cuentan (`agendas_vigentes.vigentes`): la reemplazada por una reagenda y la repetida en el
+      mismo horario;
+    - una persona que ya tenía agenda (cita o fila del tablero) en los `REAGENDA_DIAS` anteriores a ese día no suma: es
+      una reagenda que la sincronización creó sin la marca;
+    - una persona suma una sola vez por día.
+
+    Antes contaba cada cita con `agenda_payload` sin esas marcas, y un día con reagendas o cualificados sumaba de más."""
+    from app.models import Appointment, FinancialAgenda
+    from app.services.agendas_vigentes import persona_de, vigentes
+    from app.services.comercial_cruces import no_es_marcador
+
+    zona = ZoneInfo(ZONA_EQUIPO)
+    citas = Appointment.query.filter(Appointment.created_at >= inicio, Appointment.created_at < fin,
+                                     Appointment.agenda_payload.isnot(None), no_es_marcador()) \
+        .order_by(Appointment.created_at, Appointment.id).all()
+    citas = vigentes([a for a in citas if _nueva(a)])
+    if not citas:
+        return []
+
+    # Cuándo tuvo agenda antes cada persona (desde REAGENDA_DIAS antes del primer día hasta el fin).
+    desde = inicio - timedelta(days=REAGENDA_DIAS)
+    uuids = {a.person_uuid for a in citas if a.person_uuid}
+    clientes = {a.client_id for a in citas if not a.person_uuid and a.client_id}
+    previas = defaultdict(list)
+    filas = Appointment.query.filter(
+        or_(Appointment.person_uuid.in_(uuids or ['']),
+            and_(Appointment.person_uuid.is_(None), Appointment.client_id.in_(clientes or [0]))),
+        Appointment.created_at >= desde, Appointment.created_at < fin, no_es_marcador(),
+    ).with_entities(Appointment.person_uuid, Appointment.client_id, Appointment.created_at).all()
+    for uuid, cliente, creada in filas:
+        previas[('p', uuid) if uuid else ('c', cliente)].append(creada)
+    if uuids:
+        for uuid, creada in FinancialAgenda.query.filter(
+                FinancialAgenda.person_uuid.in_(uuids), FinancialAgenda.created_at >= desde,
+                FinancialAgenda.created_at < fin, FinancialAgenda.duplicada_de_id.is_(None),
+        ).with_entities(FinancialAgenda.person_uuid, FinancialAgenda.created_at).all():
+            previas[('p', uuid)].append(creada)
+
+    vistas, nuevas = set(), []
+    for a in citas:
+        persona = persona_de(a)
+        dia = a.created_at.replace(tzinfo=ZoneInfo('UTC')).astimezone(zona).date()
+        ini_dia, _ = _limites(dia, zona)
+        if (persona, dia) in vistas or any(ini_dia - timedelta(days=REAGENDA_DIAS) <= c < ini_dia for c in previas[persona]):
+            continue
+        vistas.add((persona, dia))
+        nuevas.append(a)
+    return nuevas
+
+
 def _quien(appt, setters):
     if appt.setter_id and appt.setter_id in setters:
         return setters[appt.setter_id], 'setter'
@@ -84,14 +145,10 @@ def _quien(appt, setters):
 
 
 def _agendas(inicio, ahora_utc):
-    from app.models import Appointment, User
+    from app.models import User
 
-    hoy = [a for a in Appointment.query.filter(Appointment.created_at >= inicio, Appointment.created_at < ahora_utc,
-                                               Appointment.agenda_payload.isnot(None)).all() if _nueva(a)]
-    ayer_ini = inicio - timedelta(days=1)
-    ayer = sum(1 for a in Appointment.query.filter(Appointment.created_at >= ayer_ini,
-                                                   Appointment.created_at < ahora_utc - timedelta(days=1),
-                                                   Appointment.agenda_payload.isnot(None)).all() if _nueva(a))
+    hoy = _nuevas(inicio, ahora_utc)
+    ayer = len(_nuevas(inicio - timedelta(days=1), ahora_utc - timedelta(days=1)))
     ids = {a.setter_id for a in hoy if a.setter_id}
     setters = {u.id: u.username for u in User.query.filter(User.id.in_(ids)).all()} if ids else {}
     cuenta = {}
@@ -126,9 +183,9 @@ MAX_DIAS = 62
 def agendas_por_dia(desde, hasta):
     """Las agendas nuevas de cada día entre `desde` y `hasta` (date, días del equipo), para el calendario de Agendas en el
     chat de la Academia (ADR-W588, Academia ADR-421). Mismo criterio que `_agendas`: agendas nuevas de Agendas 2.0 por
-    `created_at`, sin reagendas, 2ª llamadas, sesiones adicionales ni pases de triage. Hoy cuenta hasta ahora. Cada día
+    `created_at` contadas con `_nuevas`. Hoy cuenta hasta ahora. Cada día
     trae el total, de setters / de funnels y el ranking de quién las trajo (solo quien trajo alguna). Hasta 62 días."""
-    from app.models import Appointment, User
+    from app.models import User
 
     zona = ZoneInfo(ZONA_EQUIPO)
     ahora = datetime.now(zona)
@@ -140,8 +197,7 @@ def agendas_por_dia(desde, hasta):
     inicio, _ = _limites(desde, zona)
     _, fin = _limites(hasta, zona)
     fin = min(fin, ahora.astimezone(ZoneInfo('UTC')).replace(tzinfo=None))
-    citas = [a for a in Appointment.query.filter(Appointment.created_at >= inicio, Appointment.created_at < fin,
-                                                 Appointment.agenda_payload.isnot(None)).all() if _nueva(a)]
+    citas = _nuevas(inicio, fin)
     ids = {a.setter_id for a in citas if a.setter_id}
     setters = {u.id: u.username for u in User.query.filter(User.id.in_(ids)).all()} if ids else {}
     por_dia = {}
