@@ -1442,3 +1442,7 @@
 ### 17/12/2026 · Las agendas del reporte del setter, en su día de Argentina
 - El cierre automático del reporte (10:00 del día siguiente) corre sin sesión y contaba las agendas del día en UTC: lo que el setter agendaba de 21:00 a 24:00 de Argentina pasaba al día siguiente. Lo avisó Pau: el 16/12 el reporte guardó 5 agendas y en su hora fueron 7.
 - Ahora las agendas del reporte se cuentan siempre en la zona del setter, lo cierre el job o lo abra la dirección desde otra zona (`mirando_como` en [user_time_service.py](../../app/services/user_time_service.py)).
+
+### 17/12/2026 · Los mensajes del grupo se marcan al tocar el botón (ADR-W593)
+- En «Workshop de la semana», «Copiar y abrir» marca el mensaje como mandado; en la extensión (1.0.1), «Dejar listo en el chat» también. Antes la extensión esperaba ver el mensaje salir y Work no marcaba nada al copiar.
+- Mockup nuevo de la herramienta de Dari (`docs/mockups/workshop-semana/v2.html`): solo lo que hace ella; lo automático queda como dato.

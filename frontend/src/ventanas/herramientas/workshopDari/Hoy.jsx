@@ -83,7 +83,7 @@ export default function Hoy({ estado, mensajes }) {
             hecha={!!m.enviado_at} ya={m.id === pendientes[0]} onTildar={marcar}
             accion={!m.enviado_at && (
                 <Button variant={m.id === pendientes[0] ? 'primary' : 'secondary'} icon={<Copy />} disabled={!m.texto}
-                    onClick={() => copiarYAbrir(m, variables)}>Copiar y abrir</Button>
+                    onClick={() => { copiarYAbrir(m, variables); marcar(); }}>Copiar y abrir</Button>
             )}>
             <p>{m.enviado_at ? `Enviado a las ${horaEn(m.enviado_at, ZONA_TALLER)}` : (textoFinal(m, variables) || 'Sin texto todavía')}</p>
         </Tarea>);

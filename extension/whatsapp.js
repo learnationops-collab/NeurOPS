@@ -16,7 +16,6 @@
     const reportado = {};
     let mirando = false;
 
-    const normal = (t) => (t || '').toLowerCase().replace(/[^a-z0-9áéíóúñü]/g, '');
     const q = (sel) => document.querySelector(sel);
 
     async function refrescar(forzar) {
@@ -72,28 +71,11 @@
         caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
         await new Promise((r) => setTimeout(r, 300));
         if (!caja.textContent.trim()) document.execCommand('insertText', false, texto);
-        aviso.className = 'mg';
-        aviso.textContent = 'Listo en la caja. Revisalo y apretá Enviar.';
-        const marca = normal(texto).slice(0, 24);
-        const hasta = Date.now() + 15 * 60000;
-        let vacia = 0;
-        const t = setInterval(async () => {
-            const actual = q(R.caja);
-            if (Date.now() > hasta || titulo() !== abierto.nombre) { clearInterval(t); return; }
-            if ((actual?.textContent || '').trim()) { vacia = 0; return; }
-            const salientes = document.querySelectorAll(R.saliente);
-            const ultimo = salientes[salientes.length - 1];
-            if (ultimo && normal(ultimo.innerText).includes(marca)) {
-                clearInterval(t);
-                const r = await api('POST', '/wa/enviado', { mensaje_id: m.id, nombre: abierto.nombre });
-                aviso.className = r.ok ? 'ok' : 'err';
-                aviso.textContent = r.ok ? 'Enviado. Lo marqué como mandado en Work.' : r.error;
-                if (r.ok) { reportado[abierto.nombre] = 0; }
-            } else if (++vacia > 5) {
-                clearInterval(t); // la borró sin mandarla
-                aviso.textContent = '';
-            }
-        }, 1000);
+        // Tocar el botón cuenta como mandado (ADR-W593): no se espera a ver el mensaje en el chat.
+        const r = await api('POST', '/wa/enviado', { mensaje_id: m.id, nombre: abierto.nombre });
+        aviso.className = r.ok ? 'ok' : 'err';
+        aviso.textContent = r.ok ? 'Listo en la caja y marcado en Work. Apretá Enviar.' : r.error;
+        if (r.ok) { reportado[abierto.nombre] = 0; }
     }
 
     async function sacarLink() {

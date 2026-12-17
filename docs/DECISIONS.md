@@ -5058,3 +5058,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** cualificados solo de Setting (en Workshop no se saben). Las agendas del día por rango pueden diferir de la tarjeta de un solo día del hub, que corta en UTC.
 - **Consecuencias:** sin migración. Se descartó un canal único de reportes de todas las áreas filtrado por dirección: se perdía la columna del día de cada canal.
 
+
+## ADR-W593: tocar el botón de un mensaje del grupo cuenta como mandado
+
+- **Fecha:** 2026-12-17 · **Subsistema:** Workshop (`workshopDari/Hoy.jsx`, extensión «Work» `extension/whatsapp.js` 1.0.1) · **Estado:** implementado.
+- **Contexto:** los mensajes del grupo (ADR-W460) se marcaban como mandados a mano en «Hoy te toca», o por la extensión (ADR-W561) solo si Dari usaba «Dejar listo en el chat» y la extensión veía salir el mensaje en los 15 minutos siguientes. Al copiar desde Work y pegar en WhatsApp no se marcaba nada: del 14 al 16/12 ningún mensaje quedó marcado.
+- **Decisión:** tocar «Copiar y abrir» en «Hoy te toca» o «Dejar listo en el chat» en la extensión marca el mensaje como mandado en ese momento. Se saca la espera del mensaje en el chat.
+- **Qué se pierde:** si Dari copia el texto y no lo manda, figura como mandado. Se puede destildar a mano.
+- **Consecuencias:** la extensión pasa a 1.0.1; el popup avisa que hay versión nueva a quien tenga la 1.0.0, que se vuelve a bajar desde Work.

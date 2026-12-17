@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop de la semana v2 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v2 (17/12/2026, reunión de Marketing del 16/12): la herramienta de Dari muestra solo lo que hace ella.
+   Lo que sale solo (invitaciones, recordatorios privados, anuncios, landings) baja a una línea de dato.
+   Se van: los grupos por conjunto de anuncios (opcionales), el estado de Meta y de las landings, la campaña.
+   Datos de ejemplo: taller el sábado 19/12 a las 17:00. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#d9a441;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.08));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.92));--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+main{max-width:1240px;margin:0 auto;padding:26px 28px 60px;display:grid;gap:18px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:fd .35s ease backwards}
+[data-tema-modo="claro"] .glass{background:var(--ln-window-bg,#fff)}
+.lbl{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.btn{white-space:nowrap;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.cta{white-space:nowrap;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.badge{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+.xb{width:34px;height:34px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cab h1{font-size:28px;font-weight:900;letter-spacing:-.01em}
+.cab .sub{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.sp{flex:1}
+.card{padding:20px;display:grid;gap:12px;align-content:start}
+.card-cab{display:flex;align-items:center;gap:12px}
+.card-cab h2{font-size:17px;font-weight:900}
+.ring{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:conic-gradient(var(--mg) calc(var(--p)*1%),rgba(255,255,255,.1) 0)}
+.ring b{width:42px;height:42px;border-radius:50%;background:#0a0e3d;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+[data-tema-modo="claro"] .ring b{background:var(--ln-window-bg,#fff)}
+/* tareas */
+.t{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd2)}
+.t .hora{width:50px;flex-shrink:0;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+.t .hora small{display:block;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.t .tx{flex:1;min-width:0}
+.t .tx b{font-size:14px;font-weight:800}
+.t .tx p{font-size:12.5px;color:var(--t2);margin-top:3px;line-height:1.45}
+.t.ya{border-color:color-mix(in srgb,var(--mg) 65%,transparent);background:color-mix(in srgb,var(--mg) 8%,transparent)}
+.t.hecha{opacity:.5}.t.hecha .tx b{text-decoration:line-through}
+.t.aviso{border-color:color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.chk{width:28px;height:28px;flex-shrink:0;border-radius:50%;border:2px solid var(--bd);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:transparent}
+.chk svg{width:14px;height:14px;stroke-width:3}
+.hecha .chk{background:var(--ok);border-color:var(--ok);color:#04140d}
+.ic{width:28px;height:28px;flex-shrink:0;border-radius:8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.pegar{display:flex;gap:8px;margin-top:8px}
+.pegar input{flex:1;height:34px;border-radius:9px;border:1px solid var(--bd);background:rgba(0,0,0,.2);padding:0 10px;font-size:12.5px}
+.vacio{font-size:13px;color:var(--t2);padding:6px 2px}
+/* lo que sale solo */
+.solo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;font-size:12.5px;color:var(--t2)}
+.solo .lbl{margin-right:4px}
+.solo span{display:inline-flex;align-items:center;gap:6px}
+.solo i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--ok))}
+.solo.mal{border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+/* números */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nums div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd2)}
+.nums small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.nums b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.nums em{display:block;font-style:normal;font-size:10.5px;color:var(--t3);margin-top:2px}
+/* extensión */
+.ext{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ext .tx{flex:1}.ext b{font-size:13.5px}.ext p{font-size:12px;color:var(--t2);margin-top:2px}
+/* A: semana vertical */
+.A{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:18px}
+.dias{display:grid;gap:6px}
+.dia{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;border:1px solid var(--bd2);font-size:13px}
+.dia .n{width:78px;font-weight:800}
+.dia .q{flex:1;color:var(--t2);font-size:12px}
+.dia.hoy{border-color:color-mix(in srgb,var(--mg) 60%,transparent);background:color-mix(in srgb,var(--mg) 7%,transparent)}
+.dia.taller .n{color:var(--mg)}
+.pts{display:flex;gap:4px}
+.pts i{width:9px;height:9px;border-radius:50%;border:2px solid var(--bd)}
+.pts i.ok{background:var(--ok);border-color:var(--ok)}
+.pts i.mal{background:var(--warn);border-color:var(--warn)}
+/* B: columnas por día */
+.B{display:grid;gap:18px}
+.semana{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.sd{padding:12px;border-radius:14px;border:1px solid var(--bd2);background:rgba(255,255,255,.03);display:grid;gap:8px;align-content:start;min-height:210px}
+.sd h3{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+.sd.hoy{border-color:color-mix(in srgb,var(--mg) 65%,transparent);background:color-mix(in srgb,var(--mg) 7%,transparent)}
+.sd.pasado{opacity:.6}
+.sd.taller h3{color:var(--mg)}
+.mini{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.35;padding:7px 8px;border-radius:9px;background:rgba(255,255,255,.04)}
+.mini .c{width:16px;height:16px;flex-shrink:0;border-radius:50%;border:2px solid var(--bd);margin-top:1px}
+.mini.ok .c{background:var(--ok);border-color:var(--ok)}
+.mini.mal .c{border-color:var(--warn)}
+.mini.ok span{opacity:.55;text-decoration:line-through}
+.mini b{font-variant-numeric:tabular-nums;margin-right:4px}
+.hoyB{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+.nota{font-size:12px;color:var(--t3);line-height:1.5;max-width:1240px;margin:0 auto;padding:0 28px}
+</style>
+</head>
+<body>
+<div class="mk" id="mk">
+  <b>Variante</b><button data-k="v" data-v="A" class="on">A · Hoy + semana al costado</button><button data-k="v" data-v="B">B · Semana en columnas</button>
+  <b>Día</b><button data-k="d" data-v="4" class="on">Jue 17</button><button data-k="d" data-v="5">Vie 18</button><button data-k="d" data-v="6">Sáb 19 (vivo)</button>
+  <b>Extensión</b><button data-k="e" data-v="no" class="on">No instalada</button><button data-k="e" data-v="si">Conectada</button>
+  <b>Lo automático</b><button data-k="a" data-v="ok" class="on">Anda</button><button data-k="a" data-v="mal">Frenado</button>
+</div>
+<main id="app"></main>
+<p class="nota">Qué se fue de la pantalla de Dari: los 6 grupos por conjunto de anuncios (opcionales; las landings mandan al grupo nuevo), el estado de las landings y de los anuncios de Meta, la campaña de antiguos y los recordatorios privados. Siguen en Work para Santi y Mario (Broadcast de WhatsApp y Marketing). Si algo automático se frena, a Dari le aparece una sola línea con «Avisale a Santi», sin pasos para arreglarlo.</p>
+<script>
+const I={chk:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+ link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ puzzle:'<svg viewBox="0 0 24 24"><path d="M14 4a2 2 0 1 1 4 0v2h3v5h-2a2 2 0 1 0 0 4h2v5h-5v-2a2 2 0 1 0-4 0v2H7v-5H5a2 2 0 1 1 0-4h2V6h7z"/></svg>',
+ video:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
+ hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+ help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5.2-5-5.8"/></svg>'};
+const S={v:'A',d:'4',e:'no',a:'ok'};
+// Lo de Dari, por día (índice 1 = lun 14 ... 6 = sáb 19). Hoy es jueves 17 por defecto.
+const DIAS=['','Lun 14','Mar 15','Mié 16','Jue 17','Vie 18','Sáb 19'];
+const MSG={1:[['09:00','Bienvenida y qué van a aprender']],2:[['13:00','Pregunta de calentamiento']],3:[['19:30','Recordatorio de fecha y hora']],4:[],
+ 5:[['20:30','Dolor 1 · Procrastinación'],['21:30','Dolor 2 · Olvido'],['22:30','Dolor 3 · Horas que no rinden'],['23:30','Caso 1 · Kiandra']],
+ 6:[['13:30','Caso 2 · Ariel'],['14:30','Caso 3 · Angela'],['15:30','Caso 4 · Anita'],['16:00','Video de Mario'],['16:15','Caso 5 · Any'],['16:45','Link · 15 min antes'],['16:55','Link · 5 min antes'],['17:00','Link · arrancamos'],['17:10','Link · 10 min'],['17:20','Link · 20 min'],['19:00','Caso 6 · Rebeca + agenda']]};
+const hecho=(d,i)=>+d<+S.d||(+d===+S.d&&i<(S.d==='6'?6:S.d==='5'?0:0));
+function tareasDe(d){
+  const t=[];const hoy=+d===+S.d;
+  if(+d===4){ // preparación, el primer día que Dari abre la semana
+    if(S.e==='no')t.push({k:'ext',hora:'—',rot:'una vez',tit:'Instalá la extensión «Work»',txt:'Te deja el mensaje escrito en WhatsApp, cuenta el grupo y el vivo. Sin ella esos números quedan en cero.',acc:'<button class="cta">'+I.puzzle+'Instalar</button>'});
+    t.push({k:'ant',hora:'—',rot:'hoy',tit:'Pegá el link del grupo de antiguos',txt:'A ese grupo llegan los que vienen por la invitación.',pegar:1});
+  }
+  MSG[d].forEach(([h,x],i)=>t.push({k:'m'+i,hora:h,rot:'grupo',tit:x,txt:'Texto listo con fecha, hora y link del Meet. Al tocar «Copiar y abrir» queda marcado como mandado.',acc:'<button class="'+(i===0&&hoy?'cta':'btn')+'">'+I.copy+'Copiar y abrir</button>',hecha:hecho(d,i)}));
+  if(+d===6){t.push({k:'vivo',hora:'17:00',rot:'vivo',tit:'El vivo: Meet abierto con la extensión',txt:S.e==='si'?'Cuenta sola cuántos hay. Vos tocás «Empieza el pitch» y «Termina el pitch».':'Sin la extensión cargás a mano: en el grupo, en vivo y en el pitch.',acc:'<button class="btn">'+I.video+'Abrir Meet</button>'});
+    t.push({k:'sig',hora:'antes',rot:'del vivo',tit:'Grupo nuevo del 26/12 creado y pegado',txt:'Media hora después de que arranca, las landings pasan al taller siguiente.',pegar:1});}
+  if(+d===5&&S.e==='si')t.push({k:'abrir',hora:'—',rot:'hoy',tit:'Abrí el grupo del 19/12 en WhatsApp Web',txt:'La extensión anota cuántos hay. Con abrirlo alcanza.',hecha:true});
+  return t;
+}
+function tarea(t,ya){return `<div class="t ${t.hecha?'hecha':''} ${ya?'ya':''} ${t.k==='ext'?'aviso':''}">
+ <button class="chk" aria-label="Marcar">${I.chk}</button>
+ <span class="hora">${t.hora}<small>${t.rot}</small></span>
+ <span class="tx"><b>${t.tit}</b><p>${t.txt}</p>${t.pegar?'<span class="pegar"><input placeholder="https://chat.whatsapp.com/…"><button class="btn">Guardar</button></span>':''}</span>${t.hecha?'':(t.acc||'')}</div>`}
+function hoyCard(){const ts=tareasDe(S.d);const h=ts.filter(t=>t.hecha).length;const p=ts.length?Math.round(h/ts.length*100):100;let ya=false;
+ const filas=ts.map(t=>{const y=!t.hecha&&!ya;if(y)ya=true;return tarea(t,y)}).join('');
+ return `<section class="glass card"><div class="card-cab"><span class="ring" style="--p:${p}"><b>${h}/${ts.length}</b></span><div><p class="lbl">${DIAS[S.d]}</p><h2>Hoy te toca</h2></div></div>
+ ${filas||'<p class="vacio">Hoy no hay nada para hacer a mano.</p>'}${+S.d===4?'<p class="vacio">Hoy no hay mensajes al grupo. El próximo: mañana 20:30, «Dolor 1».</p>':''}</section>`}
+function soloLinea(){return S.a==='ok'
+ ?`<section class="glass solo"><span class="lbl">Sale solo</span><span><i></i>Invitaciones a antiguos: hoy 215 · 38 pidieron acceso</span><span><i></i>Recordatorios privados: ${+S.d===5?'4 hoy':'ninguno hoy'}</span><span><i></i>Landings mandan al grupo del 19/12</span><span class="sp"></span><span style="color:var(--t3)">No tenés que hacer nada</span></section>`
+ :`<section class="glass solo mal"><span class="lbl" style="color:var(--warn)">Sale solo</span><span><i style="--c:var(--warn)"></i>Las invitaciones de hoy no salieron</span><span class="sp"></span><button class="btn">Avisale a Santi</button></section>`}
+function extCard(){return S.e==='si'
+ ?`<section class="glass ext"><span class="ic" style="--c:var(--ok)">${I.puzzle}</span><span class="tx"><b>Extensión conectada</b><p>Último grupo leído: «Workshop 19/12», hace 2 h.</p></span></section>`
+ :`<section class="glass ext" style="border-color:color-mix(in srgb,var(--warn) 55%,transparent)"><span class="ic" style="--c:var(--warn)">${I.puzzle}</span><span class="tx"><b>La extensión no está conectada</b><p>Sin ella no se cuentan el grupo ni el vivo, y la lista de invitados no crece.</p></span><button class="cta">Instalar</button></section>`}
+function numsCard(){const e=S.e==='si';const v=+S.d===6&&e;return `<section class="glass card"><div class="card-cab"><span class="ic" style="--c:var(--az)">${I.users}</span><div><p class="lbl">Lo que vos medís</p><h2>Números del taller</h2></div></div>
+ <div class="nums"><div><small>En el grupo</small><b>${e?186:'—'}</b><em>${e?'lo lee la extensión':'falta la extensión'}</em></div><div><small>En vivo</small><b>${v?61:'—'}</b><em>pico del Meet</em></div><div><small>Pitch</small><b>${v?43:'—'}</b><em>al terminar</em></div><div><small>Agendaron</small><b>${+S.d===6?7:3}</b><em>sale solo</em></div></div></section>`}
+function semanaA(){return `<section class="glass card"><div class="card-cab"><span class="ic" style="--c:var(--mg)">${I.cal}</span><div><p class="lbl">Lunes al taller</p><h2>Tu semana</h2></div><span class="sp"></span><button class="btn">${I.pen}Editar mensajes</button></div>
+ <div class="dias">${[1,2,3,4,5,6].map(d=>{const ts=tareasDe(d);const pasado=d<+S.d;const q=ts.length?ts.length+(ts.length===1?' tarea':' tareas'):'nada a mano';
+ return `<div class="dia ${d==S.d?'hoy':''} ${d===6?'taller':''}"><span class="n">${DIAS[d]}${d===6?' · vivo':''}</span><span class="q">${q}</span><span class="pts">${ts.map((t,i)=>`<i class="${t.hecha||pasado?'ok':''}"></i>`).join('')}</span></div>`}).join('')}</div></section>`}
+function semanaB(){return `<section class="glass card"><div class="card-cab"><span class="ic" style="--c:var(--mg)">${I.cal}</span><div><p class="lbl">Lunes al taller</p><h2>Tu semana</h2></div><span class="sp"></span><button class="btn">${I.pen}Editar mensajes</button></div>
+ <div class="semana">${[1,2,3,4,5,6].map(d=>{const ts=tareasDe(d);const pasado=d<+S.d;
+ return `<div class="sd ${d==S.d?'hoy':''} ${pasado?'pasado':''} ${d===6?'taller':''}"><h3><span>${DIAS[d]}</span><span>${d==S.d?'hoy':d===6?'vivo':''}</span></h3>
+ ${ts.map(t=>`<div class="mini ${t.hecha||pasado?'ok':''}"><span class="c"></span><span><b>${t.hora==='—'?'':t.hora}</b>${t.tit}</span></div>`).join('')||'<p class="vacio" style="font-size:12px">Nada a mano</p>'}</div>`}).join('')}</div></section>`}
+function cab(){return `<header class="cab"><div><p class="lbl">Workshop de la semana</p><h1>Sábado 19/12 · 17:00</h1><div class="sub"><span class="badge">${['','Faltan 5 días','Faltan 4 días','Faltan 3 días','Faltan 2 días','Es mañana','Es hoy'][S.d]}</span>${S.e==='no'?'<span class="badge" style="--c:var(--warn)">Extensión sin conectar</span>':''}</div></div><span class="sp"></span>
+ <button class="btn">${I.cal}Siguiente</button><button class="btn">${I.hist}Historial</button><button class="xb" title="Editar este taller">${I.pen}</button><button class="xb" title="Cómo funciona">${I.help}</button></header>`}
+function render(){const a=document.getElementById('app');
+ a.innerHTML=cab()+(S.v==='A'
+  ?`<div class="A"><div class="col">${hoyCard()}</div><div class="col">${extCard()}${semanaA()}${numsCard()}</div></div>${soloLinea()}`
+  :`${semanaB()}<div class="hoyB">${hoyCard()}<div class="col">${extCard()}${numsCard()}</div></div>${soloLinea()}`);}
+document.getElementById('mk').onclick=e=>{const b=e.target.closest('button');if(!b)return;S[b.dataset.k]=b.dataset.v;
+ document.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b));render()};
+render();
+</script>
+</body>
+</html>
