@@ -1465,3 +1465,13 @@
 ### 17/12/2026 · Una agenda reagendada al día siguiente ya no se pierde
 - Contadas por fecha de creación, una agenda reagendada dejaba de contar porque la reemplazaba la nueva, y la nueva tampoco contaba porque la persona ya tenía agenda: no sumaba ningún día. Lo vio Pau con Lourdes (agendó el 16, reagendó el 17 a las 00:25).
 - Ahora la reagendada deja de contar solo si la nueva se creó dentro del período ([agendas_vigentes.py](../../app/services/agendas_vigentes.py)). El 16/12 de Pau pasa de 7 a 8; en el equipo, noviembre y diciembre suman 2 agendas más.
+
+### 17/12/2026 · Setting › Analysis: la tabla de palabras clave se ordena por columna y va de borde a borde
+- Tocar el encabezado de una columna ordena las palabras (mayor a menor; los costos y la palabra, al revés); otro toque invierte y el tercero vuelve al orden de siempre. Queda guardado en el navegador.
+- Cada encabezado tiene el ícono arriba y el nombre corto abajo («Costo por / lead», «Cash», «ROAS»…). Las columnas se reparten el ancho de la ventana en proporción a su ancho guardado y siguen moviéndose y estirándose; Analysis ya no tiene el tope de 1440 px.
+- El total queda fijo abajo, la tabla termina pegada al dock y la barra de scroll va en el rosa de Learnation.
+
+### 17/12/2026 · Setting: cash collected por origen, new cash con señas y close rate sobre las llamadas del período
+- New cash = señas + pay in full + split (`NEW_CASH_TIPOS`) en todo Marketing; las ventas y el CAC siguen contando solo completo y split.
+- Analysis › Cash collected era el new cash atribuido a palabras clave ($2,552 contra $7,684 de «Ingresos por fuente»). Ahora es todo lo cobrado de clientes de Setting por origen, en neto, con New cash, Inversión, ROAS (new cash ÷ gasto) y ROI (todo el cash menos comisiones y gasto, sobre el gasto).
+- Cierre: las llamadas de Setting con reunión en el período (antes, las personas que agendaron, muchas sin llamada todavía). Close rate por llamada tomada y por presentación; ticket = new cash de los que cerraron ÷ cierres; el chip de llamadas usa la misma base que el show up ([setting_cierre_service.py](../../app/services/setting_cierre_service.py)).
