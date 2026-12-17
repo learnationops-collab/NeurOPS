@@ -1475,3 +1475,7 @@
 - New cash = señas + pay in full + split (`NEW_CASH_TIPOS`) en todo Marketing; las ventas y el CAC siguen contando solo completo y split.
 - Analysis › Cash collected era el new cash atribuido a palabras clave ($2,552 contra $7,684 de «Ingresos por fuente»). Ahora es todo lo cobrado de clientes de Setting por origen, en neto, con New cash, Inversión, ROAS (new cash ÷ gasto) y ROI (todo el cash menos comisiones y gasto, sobre el gasto).
 - Cierre: las llamadas de Setting con reunión en el período (antes, las personas que agendaron, muchas sin llamada todavía). Close rate por llamada tomada y por presentación; ticket = new cash de los que cerraron ÷ cierres; el chip de llamadas usa la misma base que el show up ([setting_cierre_service.py](../../app/services/setting_cierre_service.py)).
+
+### 17/12/2026 · Setting › Analysis: Cash collected y ROAS en dos tiles
+- Cash collected (todo lo cobrado de clientes de Setting) con New cash (pay in full y split), Señas, Cuotas y otros, y Ticket (new cash sin señas ÷ ventas). `fuentes_service` suma aparte el monto de las señas (`senas_monto`).
+- ROAS en grande (new cash ÷ gasto), con el ROI (todo el cash menos comisiones y gasto, sobre el gasto) y la Inversión.

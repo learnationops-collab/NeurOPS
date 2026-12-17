@@ -311,7 +311,8 @@ def vista(desde, hasta):
         'setting': {**s, 'gasto': _r(sum(c['gasto'] for c in claves)),
                     'new_cash_claves': _r(sum(c['new_cash'] for c in claves) + otras['new_cash']),
                     'new_cash': _r(fuente.get('new_cash', 0)), 'cash_total': _r(fuente.get('cash_total', 0)),
-                    'cash_anterior': _r(fuente.get('cash_anterior', 0)), 'ventas_fuente': fuente.get('ventas', 0)},
+                    'cash_anterior': _r(fuente.get('cash_anterior', 0)), 'ventas_fuente': fuente.get('ventas', 0),
+                    'senas_monto': _r(fuente.get('senas_monto', 0))},
         'setters': _setters(desde, hasta),
         'dias': [{'fecha': d, 'meta': None if d in meta['dias_sin_dato'] else meta['por_dia'].get(d, 0),
                   'work': work['por_dia'].get(d, 0)}

@@ -106,7 +106,7 @@ def sumar_cobros(cobros):
     `cobros`: dicts `{monto, es_venta, es_cuota, es_upsell, cliente, por_clave, balde}`. Un reembolso (monto
     negativo) resta, como en el Cash collected."""
     fuentes = {f['key']: {'new_cash': 0.0, 'cash_total': 0.0, 'cash_anterior': 0.0, 'ventas': 0, 'cuotas': 0,
-                          'cuotas_monto': 0.0, 'upsells': 0, 'upsells_monto': 0.0}
+                          'cuotas_monto': 0.0, 'upsells': 0, 'upsells_monto': 0.0, 'senas_monto': 0.0}
                for f in FUENTES}
     clientes = {f['key']: set() for f in FUENTES}
     compran_upsell = {f['key']: set() for f in FUENTES}
@@ -138,6 +138,7 @@ def sumar_cobros(cobros):
         if c.get('es_nuevo', c['es_venta']):
             fila['new_cash'] += monto
             fila['ventas'] += 1 if c['es_venta'] else 0
+            fila['senas_monto'] += 0.0 if c['es_venta'] else monto
         else:
             sin_venta[destino][c['cliente']] = sin_venta[destino].get(c['cliente'], 0.0) + monto
             if c['es_cuota']:

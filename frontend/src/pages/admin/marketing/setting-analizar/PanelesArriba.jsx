@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck, Coins, Percent, PiggyBank, Rocket, ShoppingBag, Sparkles, UserCheck } from 'lucide-react';
+import { CalendarCheck, Banknote, Coins, Percent, PiggyBank, Repeat, ShoppingBag, Sparkles, Ticket, UserCheck } from 'lucide-react';
 import { Fichas } from '../../../comercial/components/MiniGraficos';
 import { Panel, PanelCab, Tabs, Tile, v } from '../../../comercial/components/PiezasAnalizar';
 import {
@@ -15,9 +15,9 @@ export const Sello = ({ v: ver, onClick, titulo, que }) => (
 
 /**
  * Los tiles de Setting (ADR-W486, W507, W508), con el aura de color de sus datos: Conversaciones (cualificados y su %), Costos
- * (por cualificado, agenda y venta) y Cash collected, más ancho (Mario, 17/12/2026): todo lo cobrado de clientes de Setting
- * (por origen, como «Ingresos por fuente», en neto), con el New cash (señas, pay in full y split), la inversión, el ROAS
- * (new cash ÷ gasto: lo que rinde el anuncio) y el ROI (todo el cash, menos comisiones y gasto, sobre el gasto). Una fila de fichas por tile y sin sellos: la verificación vive en «¿Coincide con Meta?».
+ * (por cualificado, agenda y venta), Cash collected (Mario, 17/12/2026): todo lo cobrado de clientes de Setting (por origen, como
+ * «Ingresos por fuente», en neto), partido en new cash, señas y cuotas, con el ticket; y ROAS en grande (new cash ÷ gasto: lo
+ * que rinde el anuncio), con el ROI (todo el cash, menos comisiones y gasto, sobre el gasto) y la inversión. Una fila de fichas por tile y sin sellos: la verificación vive en «¿Coincide con Meta?».
  */
 export const Tiles = ({ d, ver, cuadre }) => {
     const { meta, setting: s, setters } = d;
@@ -27,6 +27,9 @@ export const Tiles = ({ d, ver, cuadre }) => {
     const total = s.cash_total ?? s.new_cash;
     const roasX = roas(s.new_cash, s.gasto);
     const roasTotal = roas(total, s.gasto);
+    const senas = s.senas_monto || 0;
+    const ventasNuevas = Math.max((s.new_cash || 0) - senas, 0);
+    const ventas = s.ventas_fuente ?? s.ventas;
     const roi = s.gasto ? (total * (1 - tasaCom) - s.gasto) / s.gasto : null;
     const pctCom = Math.round(tasaCom * 100);
     return (
@@ -52,18 +55,28 @@ export const Tiles = ({ d, ver, cuadre }) => {
                             onClick: () => ver('ventas', { titulo: 'Ventas' }) },
                     ]} />} />
             <Tile label="Cash collected" valor={usd(total)} color={v('success')}
-                help={`Todo lo cobrado en el período de clientes que vinieron por Setting (por su origen, como «Ingresos por fuente»), neto de la pasarela: ventas nuevas, señas, cuotas, upsells y renovaciones de ventas de antes. New cash: solo señas, pay in full y split de clientes nuevos. ROAS: new cash ÷ gasto en anuncios (lo que rinde el anuncio). ROI: todo el cash, menos las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y el gasto, sobre el gasto.`}
+                help="Todo lo cobrado en el período de clientes que vinieron por Setting (por su origen, como «Ingresos por fuente»), neto de la pasarela. New cash: pay in full y split de clientes nuevos (sin las señas). Señas: los adelantos de clientes nuevos. Cuotas y otros: cuotas, upsells y renovaciones de ventas de antes. Ticket: lo que trae cada venta nueva (pay in full y split ÷ ventas)."
                 humo={[v('success'), v('brand-secondary'), v('warning'), v('info')]}
                 ver={() => ver('cash_total', { titulo: 'Cash collected de Setting' })}
                 sub={<Fichas cols={4} items={[
-                    { clave: 'new_cash', Icono: Sparkles, rot: 'New cash', valor: usd(s.new_cash), color: v('success'),
-                        titulo: `Señas, pay in full y split · ${usd(s.cash_anterior || 0)} es de ventas de antes`, onClick: () => ver('new_cash', { titulo: 'New cash' }) },
+                    { clave: 'new_cash', Icono: Sparkles, rot: 'New cash', valor: usd(ventasNuevas), color: v('success'),
+                        titulo: `Pay in full y split · con las señas: ${usd(s.new_cash)}`, onClick: () => ver('new_cash', { titulo: 'New cash' }) },
+                    { clave: 'senas', Icono: Banknote, rot: 'Señas', valor: usd(senas), color: v('brand-secondary'),
+                        titulo: 'Adelantos de clientes nuevos', onClick: () => ver('new_cash', { titulo: 'New cash' }) },
+                    { clave: 'cuotas', Icono: Repeat, rot: 'Cuotas y otros', valor: usd(Math.max(total - (s.new_cash || 0), 0)), color: v('info'),
+                        titulo: 'Cuotas, upsells y renovaciones de ventas de antes', onClick: () => ver('cash_total', { titulo: 'Cash collected de Setting' }) },
+                    { clave: 'ticket', Icono: Ticket, rot: 'Ticket', valor: usd(div(ventasNuevas, ventas)), color: v('warning'),
+                        titulo: `${num(ventas)} ventas`, onClick: () => ver('ventas', { titulo: 'Ventas' }) },
+                ]} />} />
+            <Tile label="ROAS" valor={veces(roasX)} color={colorRoas(roasX)}
+                help={`New cash (señas, pay in full y split) ÷ gasto en anuncios: lo que rinde el anuncio. ROI: todo el cash collected, menos las comisiones (${Math.round(com.closer * 100)}% closing y ${Math.round(com.setter * 100)}% setting) y el gasto, sobre el gasto. Inversión: el gasto en los anuncios de Setting.`}
+                humo={[v('brand-secondary'), v('success'), v('warning'), v('brand-primary')]}
+                ver={() => ver('gasto', { titulo: 'Gasto por anuncio' })}
+                sub={<Fichas cols={2} items={[
+                    { clave: 'roi', Icono: PiggyBank, rot: 'ROI', valor: veces(roi), color: roi == null ? v('text-muted') : roi >= 1 ? v('success') : roi >= 0 ? v('warning') : v('error'),
+                        titulo: `${usd(total * (1 - tasaCom))} de todo el cash después de ${pctCom}% de comisiones, menos ${usd(s.gasto)} de gasto, sobre el gasto · ROAS con todo el cash: ${veces(roasTotal)}` },
                     { clave: 'inversion', Icono: Coins, rot: 'Inversión', valor: usd(s.gasto), color: v('warning'),
                         titulo: `Meta: ${usd(meta.gasto)}`, onClick: () => ver('gasto', { titulo: 'Gasto por anuncio' }) },
-                    { clave: 'roas', Icono: Rocket, rot: 'ROAS', valor: veces(roasX), color: colorRoas(roasX),
-                        titulo: `${usd(s.new_cash)} de new cash sobre ${usd(s.gasto)} de gasto · con todo el cash: ${veces(roasTotal)}` },
-                    { clave: 'roi', Icono: PiggyBank, rot: 'ROI', valor: veces(roi), color: roi == null ? v('text-muted') : roi >= 1 ? v('success') : roi >= 0 ? v('warning') : v('error'),
-                        titulo: `${usd(total * (1 - tasaCom))} de todo el cash después de ${pctCom}% de comisiones, menos ${usd(s.gasto)} de gasto, sobre el gasto` },
                 ]} />} />
         </div>
     );
