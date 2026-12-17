@@ -60,6 +60,33 @@ def mensajes_de(evento):
     return _de(evento.id)
 
 
+def _minutos_locales(utc):
+    import pytz
+    local = pytz.UTC.localize(utc).astimezone(pytz.timezone('America/Argentina/Buenos_Aires'))
+    return local.hour * 60 + local.minute
+
+
+def correr(mensajes, minutos):
+    """Corre la hora de cada mensaje `minutos` (si pasa de medianoche cambia de día). No commitea."""
+    for m in mensajes:
+        h, mi = (int(x) for x in m.hora.split(':'))
+        total = h * 60 + mi + minutos
+        m.dias += total // 1440
+        m.hora = f'{(total % 1440) // 60:02d}:{total % 60:02d}'
+    return len(mensajes)
+
+
+def seguir_inicio(evento, antes):
+    """Los mensajes del día del taller que no salieron siguen a su hora de inicio (ADR-W591): si el vivo pasa de las
+    13:30 a las 17:00, el link «15 min antes» pasa de las 13:15 a las 16:45. Los de días anteriores quedan. No commitea."""
+    if not antes or not evento.inicio_at or not evento.id:
+        return 0
+    minutos = _minutos_locales(evento.inicio_at) - _minutos_locales(antes)
+    if not minutos:
+        return 0
+    return correr(WorkshopMensajeGrupo.query.filter_by(event_id=evento.id, dias=0, enviado_at=None).all(), minutos)
+
+
 def _fila_valida(fila, i):
     titulo = str(fila.get('titulo') or '').strip()
     if not titulo:

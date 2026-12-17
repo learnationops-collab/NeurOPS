@@ -1427,3 +1427,8 @@
 - La caída de producción de la madrugada del 17/12 (03:31 a 11:59 UTC) dejó 46 DMs de 36 leads fuera de Work: Meta no los reenvió y la recuperación solo miraba 15 minutos atrás. Lo avisó Eli en el Ágora.
 - La recuperación ahora, al arrancar el servidor o tras un hueco de más de 15 minutos, busca hasta 24 h atrás en la API de Meta. Lo más viejo que 15 minutos entra al Inbox como pendiente, sin disparar flujos (para no repetir lo que el equipo ya contestó a mano); lo reciente sigue pasando por el motor.
 - La búsqueda larga se dispara solo con un hueco real del webhook (lo último recibido antes de arrancar), no en cada deploy: en un deploy el servidor viejo sigue recibiendo hasta el cambio.
+
+### 17/12/2026 · Los mensajes del grupo del workshop siguen la hora del vivo (ADR-W591)
+- Al cambiar la hora de un taller, los mensajes del grupo de ese día que no salieron se corren con ella; así la extensión, «Hoy te toca» y la campanita avisan a Dari en el momento correcto.
+- Se acomodaron el estándar y los talleres del 19 y 26/12, que seguían armados para las 13:30: el link «15 min antes» pasa a las 16:45.
+- En el broadcast del taller, Dolor 2, Dolor 3 y Caso Kiandra salen la noche anterior a las 21:30, 22:30 y 23:30, en lugar de 1 a 3 de la mañana.

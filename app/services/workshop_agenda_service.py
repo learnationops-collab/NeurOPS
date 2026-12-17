@@ -78,7 +78,10 @@ def limpiar_url(valor, que):
 def aplicar_agenda(evento, data, tz_respaldo):
     """Copia al evento los campos de agenda que vengan en `data` (solo los presentes)."""
     if 'inicio_at' in data:
+        from app.services import workshop_mensajes_service
+        antes = evento.inicio_at
         evento.inicio_at = parsear_inicio(data.get('inicio_at'), tz_respaldo)
+        workshop_mensajes_service.seguir_inicio(evento, antes)
     if 'meet_url' in data:
         evento.meet_url = limpiar_url(data.get('meet_url'), 'de Google Meet')
     if 'whatsapp_url' in data:
