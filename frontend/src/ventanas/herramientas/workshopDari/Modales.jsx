@@ -2,8 +2,9 @@
 // cada taller y la ayuda.
 import { useEffect, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, HelpCircle, History } from 'lucide-react';
-import { Button, Chip, EmptyState, IconButton, Input, Modal, ModalHeader, toast } from '../../../components/standard';
+import { Button, Chip, EmptyState, IconButton, Input, LinkButton, Modal, ModalHeader, toast } from '../../../components/standard';
 import AnalisisTaller from './AnalisisTaller';
+import { bajarExtension } from './Lateral';
 import { diaCorto, horaEn, inicioLocal, mensajeDe, ZONA_TALLER, ZONAS } from './useWorkshopDari';
 
 const VERDE = 'var(--ln-success, #1f9d6b)';
@@ -146,7 +147,7 @@ export function ModalAyuda({ onClose }) {
                 <p>Siempre hay dos talleres por delante. Cada uno se arma solo con su plan de recordatorios, la campaña a antiguos de lunes a sábado y los mensajes del grupo.</p>
                 <p>Lo que WhatsApp no deja hacer por API queda para vos: crear los grupos, pegar sus links y mandar los mensajes del grupo a su hora. Eso aparece en «Hoy te toca».</p>
                 <p>En «Siguiente» dejás listo el taller de la semana que viene: con la fecha y el grupo alcanza. En «Historial» ves cómo le fue a cada taller.</p>
-                <p>Con la extensión «Work» de Chrome no tipeás los números: en WhatsApp Web reconoce los grupos del taller, cuenta los miembros, guarda el link de un grupo nuevo y te deja el mensaje escrito en la caja. En el Meet cuenta el vivo y vos marcás cuándo empieza y termina el pitch. <a href="/api/ext/descargar">Bajar la extensión (zip)</a>: descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y «Cargar descomprimida». Después abrí Work una vez y se conecta sola.</p>
+                <p>Con la extensión «Work» de Chrome no tipeás los números: en WhatsApp Web reconoce los grupos del taller, cuenta los miembros, guarda el link de un grupo nuevo y te deja el mensaje escrito en la caja. En el Meet cuenta el vivo y vos marcás cuándo empieza y termina el pitch. <LinkButton onClick={bajarExtension}>Bajar la extensión (zip)</LinkButton>: descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y «Cargar descomprimida». Después abrí Work una vez y se conecta sola.</p>
             </div>
         </Modal>
     );

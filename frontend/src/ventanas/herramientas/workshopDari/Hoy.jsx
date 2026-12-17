@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button, Input, toast } from '../../../components/standard';
 import PestanaVivo from './PestanaVivo';
-import { extensionConectada } from './Lateral';
+import { bajarExtension, extensionConectada } from './Lateral';
 import { copiarYAbrir, hoyArg, sumarDias, textoFinal } from './useMensajes';
 import { diaCorto, horaEn, mensajeDe, ZONA_TALLER } from './useWorkshopDari';
 
@@ -54,7 +54,7 @@ export default function Hoy({ estado, mensajes }) {
 
     if (!extensionConectada(datos.extension)) {
         tareas.push(<Tarea key="ext" hora="—" rotulo="una vez" titulo="Instalá la extensión «Work»"
-            accion={<Button variant="primary" onClick={() => { window.location.href = '/api/ext/descargar'; }}>Bajar</Button>}>
+            accion={<Button variant="primary" onClick={bajarExtension}>Bajar</Button>}>
             <p>Descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y tocá «Cargar descomprimida». Después abrí Work una vez.</p>
         </Tarea>);
     }

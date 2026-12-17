@@ -1454,3 +1454,6 @@
 ### 17/12/2026 · «Workshop de la semana» con solo lo de Dari (ADR-W595)
 - La pantalla queda en dos columnas: «Hoy te toca» y, al costado, la extensión, su semana y los números del taller. Ya no muestra la campaña, las landings, Meta ni los recordatorios, ni le pide los grupos por conjunto de anuncios.
 - La extensión (1.0.2) avisa su versión y Work guarda cuándo se conectó; si no está conectada, la primera tarea es instalarla.
+
+### 17/12/2026 · La extensión se baja con la sesión de Work
+- «Bajar» (en «Hoy te toca», la tarjeta de la extensión y la ayuda) abría `/api/ext/descargar` como link y daba «Unauthorized»: Work autentica con el token del encabezado, no con cookie. Ahora el zip se pide por la API con el token y se guarda como `work-extension.zip`. Lo vio Dari al querer instalarla.

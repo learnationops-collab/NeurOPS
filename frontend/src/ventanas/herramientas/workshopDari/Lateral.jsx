@@ -3,13 +3,26 @@
 // (campaña, recordatorios, landings, anuncios) no se muestra: no es de ella.
 import { useState } from 'react';
 import { CalendarDays, Pencil, Puzzle, Users } from 'lucide-react';
-import { Button, Modal, ModalHeader } from '../../../components/standard';
+import { Button, Modal, ModalHeader, toast } from '../../../components/standard';
+import api from '../../../services/api';
 import EditarMensajes from './EditarMensajes';
 import { hoyArg, sumarDias } from './useMensajes';
 import { diaCorto } from './useWorkshopDari';
 
 // La extensión habla con Work cada vez que se abre WhatsApp Web o el Meet; dos días sin hablar es «sin conectar».
 const CONECTADA_HORAS = 48;
+
+// El zip se pide con el token de la sesión (Work no usa cookie): un link directo a /api/ext/descargar da 401.
+export function bajarExtension() {
+    return api.get('/ext/descargar', { responseType: 'blob' }).then((r) => {
+        const url = URL.createObjectURL(r.data);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'work-extension.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }).catch(() => toast('No se pudo bajar la extensión', 'error'));
+}
 
 export function extensionConectada(ext) {
     return !!ext?.visto && Date.now() - Date.parse(ext.visto) < CONECTADA_HORAS * 3600000;
@@ -33,7 +46,7 @@ export function ExtensionCard({ ext }) {
                     ? `Habló con Work ${hace(ext.visto)}${ext.version ? ` · versión ${ext.version}` : ''}.`
                     : 'Sin ella no se cuentan el grupo ni el vivo, y la lista de invitados no crece.'}</small>
             </span>
-            {!ok && <Button variant="primary" onClick={() => { window.location.href = '/api/ext/descargar'; }}>Bajar</Button>}
+            {!ok && <Button variant="primary" onClick={bajarExtension}>Bajar</Button>}
         </section>
     );
 }
