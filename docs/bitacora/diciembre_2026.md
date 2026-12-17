@@ -1496,3 +1496,8 @@
 - Setting vs Workshop: lead → agenda, costo por agenda, costo por venta, ROAS new cash y close rate. El «Show → venta» dividía las ventas de quienes agendaron en el período por su show up y daba 0% en Workshop con 4 ventas; el close rate es por llamada tomada, como en los Dashboards. Sigue en «Métrica por métrica».
 - CEREBROS (dato, no código): la palabra no estaba en la campaña «Lead Magnet | Gral» y 13 entradas del 16-17/12 quedaron sin palabra; se sumó a la campaña, se creó en Marketing (toma el gasto de «CEREBROS | CO+EC») y se reasignaron.
 - Tiles de cuatro (Todos y Workshop): más ancho para el de ROAS, que cortaba ROAS total, ROI e Inversión.
+
+### 17/12/2026 · El Opening de la campaña es el mensaje de Mario (ADR-W597)
+- Plantilla nueva `opening_taller_mario` con el texto del artifact de Mario («Te escribe Mario… me quedan unas pocas entradas gratis») y los botones «Quiero mi entrada» y «Darme de baja», con sus respuestas. Fecha y hora van como variables. Enviada a Meta (en revisión).
+- La campaña del taller pasa a usarla sola (sin las tres variantes que rotaban). Sigue apagada.
+- «Quiero mi entrada» cuenta como «Darme acceso» para los recordatorios, `whorkshop_1d` y el seguimiento a quien contesta escribiendo.

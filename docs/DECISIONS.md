@@ -5092,3 +5092,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** todo mensaje que sale a un lead (setter desde el Inbox, flujo, cadencia, aviso de agenda; Instagram y WhatsApp) lleva sus links de la página de reserva con `c=<marca>`: el id de la conversación firmado con la clave de la app. La página lo manda al reservar y la agenda queda en esa conversación (`Appointment.conversation_id`), con el Instagram del chat si el cliente no tiene. El Inbox reconoce la agenda por la conversación además de por Instagram. Se descartó un webhook: alcanza con el link.
 - **Qué se pierde:** el link que el setter copia fuera de Work (Mis links pegado en otro lado) sale sin marca y sigue el cruce por Instagram. Un lead que reenvía su link a otra persona ata la agenda de esa otra persona a su chat.
 - **Consecuencias:** sin migración. Las agendas que ya existen no se atan. Una falla al atar no frena la reserva.
+
+
+## ADR-W597: el Opening de la campaña es el mensaje de Mario, con «Quiero mi entrada»
+
+- **Fecha:** 2026-12-17 · **Subsistema:** campaña del taller (`WaCampana`), `app/whatsapp/audiencia.py` (`ANOTARSE`, `tocaron`), `seguimiento_campana.py` · **Estado:** implementado. Reemplaza la rotación de ADR-W543.
+- **Contexto:** Mario respondió en el Ágora con un artifact («Flujo WhatsApp: clase del sábado 19/12»): un solo mensaje, escrito en primera persona («Te escribe Mario… me pidieron que diera una clase… me quedan unas pocas entradas gratis»), con los botones «Quiero mi entrada» y «Darme de baja» y una respuesta para cada uno. Los recordatorios, `whorkshop_1d` y el seguimiento de ADR-W557 esperaban el botón «Darme acceso».
+- **Decisión:**
+  - Plantilla nueva `opening_taller_mario` (MARKETING) con el texto de Mario; fecha y hora van como variables (`nombre`, `fecha`, `hora`) para usarla todas las semanas. La campaña la usa sola: se sacan las variantes que rotaban.
+  - Respuestas: «Quiero mi entrada» pone `confirmado`, saca `de_baja` y manda el texto de Mario con el botón AGREGAR A CALENDAR; «Darme de baja», el suyo, con las etiquetas de baja de siempre.
+  - «Darme acceso» y «Quiero mi entrada» valen igual como botón de anotarse (`audiencia.ANOTARSE`): un paso «tocaron Darme acceso» incluye a quien tocó cualquiera de los dos, y el seguimiento de ADR-W557 toma las plantillas con regla para cualquiera. Los planes no cambian.
+- **Qué se pierde:** los tres casos (Kiandra, Ariel, Angela) dejan de salir en el Opening; las plantillas siguen aprobadas. La respuesta a «Quiero mi entrada» no repite fecha y hora (las respuestas solo completan `{nombre}`). Sale sin el link del grupo.
+- **Consecuencias:** sin migración. La campaña estaba apagada (`activa = false`) y sigue así; al prenderla sale la plantilla nueva una vez que Meta la apruebe.

@@ -1,6 +1,7 @@
 """Quien contesta la invitación al taller escribiendo, sin tocar «Darme acceso» (ADR-W557).
 
-  · Le toca a quien recibió una plantilla de invitación (las que tienen regla para «Darme acceso») en la última
+  · Le toca a quien recibió una plantilla de invitación (las que tienen regla para «Darme acceso» o «Quiero mi
+    entrada», `audiencia.ANOTARSE`) en la última
     semana, después escribió algo que no es un botón, una baja ni el mensaje automático de su WhatsApp Business,
     y nadie le contestó en HORAS. Sigue abierta la ventana de 24 h, así que sale un mensaje común.
   · Sale una vez por taller: el link para agendar la clase (el mismo botón de la respuesta a «Darme acceso») y un
@@ -19,7 +20,6 @@ from app.whatsapp.cliente import PREFIJO, SEP_LINEA
 
 logger = logging.getLogger(__name__)
 
-ACCESO = 'Darme acceso'
 CONFIRMADO = 'confirmado'
 HORAS = timedelta(hours=3)
 VENTANA = timedelta(hours=23, minutes=30)
@@ -34,7 +34,7 @@ _ultima = None
 
 
 def _reglas():
-    return {r.plantilla: r for r in WaRespuestaBoton.query.filter_by(boton=ACCESO).all()}
+    return {r.plantilla: r for r in WaRespuestaBoton.query.filter(WaRespuestaBoton.boton.in_(audiencia.ANOTARSE)).all()}
 
 
 def _botones():

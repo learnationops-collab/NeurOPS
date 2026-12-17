@@ -219,12 +219,21 @@ def respondieron(telefonos_lotes):
     return {v for (t,) in filas for v in variantes(t)}
 
 
+# Los botones con que alguien se anota al taller: cualquiera vale para los recordatorios (ADR-W587).
+ANOTARSE = ('Darme acceso', 'Quiero mi entrada')
+
+
+def _textos_de(boton):
+    llano, anotarse = boton.strip().lower(), [b.lower() for b in ANOTARSE]
+    return anotarse if llano in anotarse else [llano]
+
+
 def tocaron(contacto_ids, boton, desde):
-    """Los contactos que escribieron o tocaron exactamente `boton` desde `desde`."""
+    """Los contactos que escribieron o tocaron exactamente `boton` (o otro de ANOTARSE) desde `desde`."""
     if not contacto_ids or not boton:
         return set()
     filas = (db.session.query(IgMensaje.contacto_id)
              .filter(IgMensaje.contacto_id.in_(contacto_ids), IgMensaje.direccion == IgMensaje.ENTRANTE,
-                     db.func.lower(IgMensaje.texto) == boton.strip().lower(),
+                     db.func.lower(IgMensaje.texto).in_(_textos_de(boton)),
                      *([IgMensaje.enviado_en >= desde] if desde else [])).distinct())
     return {c for (c,) in filas}
