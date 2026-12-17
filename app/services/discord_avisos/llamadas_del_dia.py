@@ -89,6 +89,19 @@ def _fuente(appt):
     return 'Workshop' if 'workshop' in texto.lower() else texto.split(' · ')[0].strip()
 
 
+def _origen(appt, setter):
+    from app.agendas_v2.avisos_discord import _fuente as fuente_de_agenda
+
+    return fuente_de_agenda(appt.agenda_payload or {}, setter) if setter else (
+        _fuente_entera(appt) or fuente_de_agenda(appt.agenda_payload or {}, None))
+
+
+def _fuente_entera(appt):
+    from app.services.ficha_vocabulario import etiqueta_de_fuente
+
+    return etiqueta_de_fuente(appt.origin) or ''
+
+
 def para_academia(agendas):
     """El aviso entero para Ágora (x-chat.llamadas-card, Academia ADR-382): una fila por llamada, con la hora en UTC
     para que cada uno la vea en su zona, y los setters etiquetados por correo. Siempre un solo mensaje."""
@@ -101,6 +114,8 @@ def para_academia(agendas):
         cliente = a.client
         setter = setters.get(a.setter_id)
         filas.append({
+            # La agenda, para que Ágora pida su estado en vivo (`/chat/estados-agendas`).
+            'id': a.id,
             'inicio': a.start_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
             'tipo': 'Triage' if es_de_triage(a) else 'Aceleración',
             'lead': lead.get('nombre') or (cliente.full_name if cliente else '') or 'Lead',
@@ -110,6 +125,8 @@ def para_academia(agendas):
             'setter_correo': (setter.email or '').lower() if setter else '',
             # Sin setter, de dónde vino («Workshop», «VSL»…): Ágora la agrupa así y no como «Sin setter» (Mario, 17/12/2026).
             'fuente': '' if setter else _fuente(a),
+            # De dónde vino, entera («Setting · Elias», «Workshop · grabación»): se ve al abrir la fila en Ágora.
+            'origen': _origen(a, setter),
             'meet': ((a.agenda_payload or {}).get('meet') or '').strip(),
         })
     return {'titulo': 'Llamadas de hoy', 'pie': 'Work', 'llamadas': {'filas': filas},

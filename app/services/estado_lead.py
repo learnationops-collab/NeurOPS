@@ -161,6 +161,11 @@ def resolver_estado(estado_agenda=None, etapa_confirmacion=None, tiene_venta=Fal
     }
 
 
+def etiqueta_de_estado(clave):
+    """(etiqueta, tono) de un estado de `derivar_estado`, para mostrarlo fuera de la ficha (Ágora)."""
+    return _ETIQUETAS.get(clave, ('Perdido', 'error') if clave == 'lead_perdido' else (str(clave), 'idle'))
+
+
 def estado_de_agenda(appt, ahora=None):
     """El estado de la agenda vigente, o None si el lead no tiene ninguna.
 

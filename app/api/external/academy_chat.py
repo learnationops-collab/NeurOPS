@@ -86,6 +86,25 @@ def chat_setters():
     return jsonify({'correos': sorted({u.email.strip().lower() for u in activos if u.email and u.tiene_rol('setter')})})
 
 
+@bp.route('/chat/estados-agendas', methods=['GET'])
+@require_academy_token
+def chat_estados_agendas():
+    """El estado en vivo de las agendas de la tarjeta «Llamadas de hoy» de Ágora (Academia ADR-420): por id, la clave,
+    la etiqueta y el tono de `derivar_estado` (los mismos nombres que la ficha y el libro del closer)."""
+    from app.models import Appointment
+    from app.services.closer_agendas_service import derivar_estado
+    from app.services.estado_lead import etiqueta_de_estado
+
+    ids = [int(x) for x in (request.args.get('ids') or '').split(',') if x.strip().isdigit()][:TOPE]
+    ahora = datetime.utcnow()
+    estados = {}
+    for a in Appointment.query.filter(Appointment.id.in_(ids)).all() if ids else []:
+        clave = derivar_estado(a, ahora)
+        etiqueta, tono = etiqueta_de_estado(clave)
+        estados[str(a.id)] = {'clave': clave, 'etiqueta': etiqueta, 'tono': tono}
+    return jsonify({'estados': estados})
+
+
 @bp.route('/chat/resumen-dia', methods=['GET'])
 @require_academy_token
 def chat_resumen_dia():
