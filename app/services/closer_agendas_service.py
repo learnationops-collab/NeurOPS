@@ -104,6 +104,15 @@ _CANCELADA = {'cancelado', 'cancelada'}
 _REAGENDADA = {'reagendado', 'reagendada', 'reprogramado', 'reprogramada'}
 _PENDIENTE = {'', 'pendiente'}
 
+
+def no_ocurrio(closer_result, result):
+    """Si la cita se movió o se canceló (nunca ocurrió en esa fecha): no dice quién es el dueño del lead. Una cita
+    reagendada queda con su fecha vieja, y si era más tarde que la nueva pasaba por «la última» y le daba el cliente a
+    su closer (Mario, 17/12/2026: un cliente que cerró Marlon le aparecía a Mario para cobrar)."""
+    cr = (closer_result or '').strip().lower()
+    res = (result or '').strip().lower()
+    return bool({cr, res} & (_CANCELADA | _REAGENDADA))
+
 # Resultados de llamada que las cargas viejas de agendas guardaron en `result` en vez de en
 # `closer_result` (ver derivar_estado): Show up, No show y 'Follow Up' (2da llamada). NO entra
 # '2TH Call': lo escribe el flujo de segunda llamada en la agenda NUEVA, que sigue pendiente — no

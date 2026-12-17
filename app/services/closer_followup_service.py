@@ -172,8 +172,12 @@ class CloserFollowUpService:
 
     @staticmethod
     def _ultima_cita_de(client_id):
-        """La cita más reciente del cliente (por `start_time`), o None."""
-        return Appointment.query.filter_by(client_id=client_id).order_by(Appointment.start_time.desc()).first()
+        """La cita más reciente del cliente (por `start_time`) que no se movió ni se canceló; si todas, la más
+        reciente igual. None si no tiene."""
+        from app.services.closer_agendas_service import no_ocurrio
+
+        citas = Appointment.query.filter_by(client_id=client_id).order_by(Appointment.start_time.desc()).all()
+        return next((c for c in citas if not no_ocurrio(c.closer_result, c.result)), citas[0] if citas else None)
 
     @staticmethod
     def _anclar_clientes_sin_cita(client_ids, sales_by_client):
@@ -1505,16 +1509,26 @@ class CarteraEnLote:
         self._leer_programas()
 
     def _leer_citas(self, ids, cita_exacta):
-        elegida, empatadas = {}, set()
+        from app.services.closer_agendas_service import no_ocurrio
+
+        # La última cita que ocurrió o está en pie: una reagendada o cancelada no cuenta, salvo que no haya otra
+        # (ver `no_ocurrio`).
+        validas, todas = {}, {}
         for tanda in _en_tandas(ids):
-            filas = (db.session.query(Appointment.client_id, Appointment.id, Appointment.start_time)
+            filas = (db.session.query(Appointment.client_id, Appointment.id, Appointment.start_time,
+                                      Appointment.closer_result, Appointment.result)
                      .filter(Appointment.client_id.in_(tanda))
                      .order_by(Appointment.client_id, Appointment.start_time.desc(), Appointment.id.desc()))
-            for cid, aid, inicio in filas:
-                if cid not in elegida:
-                    elegida[cid] = (aid, inicio)
-                elif inicio == elegida[cid][1]:
-                    empatadas.add(cid)
+            for cid, aid, inicio, cr, res in filas:
+                todas.setdefault(cid, []).append((aid, inicio))
+                if not no_ocurrio(cr, res):
+                    validas.setdefault(cid, []).append((aid, inicio))
+        elegida, empatadas = {}, set()
+        for cid, lista in todas.items():
+            candidatas = validas.get(cid) or lista
+            elegida[cid] = candidatas[0]
+            if len(candidatas) > 1 and candidatas[1][1] == candidatas[0][1]:
+                empatadas.add(cid)
         if cita_exacta:
             for cid in empatadas:
                 del elegida[cid]

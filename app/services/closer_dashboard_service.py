@@ -180,12 +180,19 @@ class CloserDashboardService:
                   if cliente_de_persona.get(puuid) in deuda_por_cliente}
         for cid in deuda_por_cliente:
             rep_de.setdefault(cid, cid)
-        dueño = {}
-        filas = db.session.query(Appointment.client_id, Appointment.closer_id, Appointment.start_time) \
+        # Una cita reagendada o cancelada no cuenta, salvo que no haya otra (`no_ocurrio`, 17/12/2026).
+        from app.services.closer_agendas_service import no_ocurrio
+
+        dueño, dueño_de_movidas = {}, {}
+        filas = db.session.query(Appointment.client_id, Appointment.closer_id, Appointment.start_time,
+                                 Appointment.closer_result, Appointment.result) \
             .filter(Appointment.client_id.in_(rep_de.keys())) \
             .order_by(Appointment.start_time.asc()).all()
-        for client_id, owner_id, _ in filas:
-            dueño[rep_de[client_id]] = owner_id  # el orden ascendente deja el más reciente al final
+        for client_id, owner_id, _, cr, res in filas:
+            # El orden ascendente deja el más reciente al final.
+            (dueño_de_movidas if no_ocurrio(cr, res) else dueño)[rep_de[client_id]] = owner_id
+        for cid, owner_id in dueño_de_movidas.items():
+            dueño.setdefault(cid, owner_id)
 
         # 3. Cronograma de cobro, donde exista: cuotas pendientes por cliente.
         cuotas_por_cliente = {}
