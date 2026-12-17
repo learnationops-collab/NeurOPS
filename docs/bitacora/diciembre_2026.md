@@ -1446,3 +1446,7 @@
 ### 17/12/2026 · Los mensajes del grupo se marcan al tocar el botón (ADR-W593)
 - En «Workshop de la semana», «Copiar y abrir» marca el mensaje como mandado; en la extensión (1.0.1), «Dejar listo en el chat» también. Antes la extensión esperaba ver el mensaje salir y Work no marcaba nada al copiar.
 - Mockup nuevo de la herramienta de Dari (`docs/mockups/workshop-semana/v2.html`): solo lo que hace ella; lo automático queda como dato.
+
+### 17/12/2026 · «De link a agenda» cuenta cuántos de los que recibieron el link agendaron (ADR-W594)
+- Antes dividía las agendas del período por los links del período, y daba de menos: a Pau, 55 % del 1 al 16/12. Ahora es de las personas que llegaron a Link en el período, cuántas agendaron: 36 de 47, 76,6 %.
+- Agendó = pasó a Confirmación, el Inbox la dio por agendada o tiene una agenda con su Instagram ([link_cohorte.py](../../app/automatizaciones/link_cohorte.py)). Los períodos de antes del Inbox siguen con la cuenta vieja.

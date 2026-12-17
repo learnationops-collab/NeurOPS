@@ -80,9 +80,11 @@ const PanelConversion = ({ r, dr, canal }) => (
                 pct={fmt.pct(r.conv_cualificados)} tone="info" w={r.conv_cualificados}
                 delta={dr.conv_cualificados} />
             <Gruesa i={2} label="De link a agenda"
-                cuenta={canal ? 'sin separar por canal' : `sobre ${fmt.num(r.link)}`}
+                cuenta={canal ? 'sin separar por canal'
+                    : r.link_cohorte ? `${fmt.num(r.link_agendaron)} de ${fmt.num(r.link_cohorte)}` : `sobre ${fmt.num(r.link)}`}
                 help={canal ? 'El link es un total del reporte: sin separar por canal.'
-                    : 'Agendas sobre los links de agenda enviados.'}
+                    : r.link_cohorte ? 'De los que llegaron a Link en el período, cuántos agendaron.'
+                        : 'Agendas sobre los links de agenda enviados.'}
                 pct={fmt.pct(r.conv_link)} tone="success" w={r.conv_link}
                 delta={canal ? null : dr.conv_link} />
         </div>

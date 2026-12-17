@@ -5066,3 +5066,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** tocar «Copiar y abrir» en «Hoy te toca» o «Dejar listo en el chat» en la extensión marca el mensaje como mandado en ese momento. Se saca la espera del mensaje en el chat.
 - **Qué se pierde:** si Dari copia el texto y no lo manda, figura como mandado. Se puede destildar a mano.
 - **Consecuencias:** la extensión pasa a 1.0.1; el popup avisa que hay versión nueva a quien tenga la 1.0.0, que se vuelve a bajar desde Work.
+
+
+## ADR-W594: «De link a agenda» por cohorte
+
+- **Fecha:** 2026-12-17 · **Subsistema:** Analizar con Setters y «Mis datos» (`automatizaciones/link_cohorte`, `services/setter_analitica`, `DashboardSetters.jsx`) · **Estado:** implementado.
+- **Contexto:** la tasa era agendas reportadas del período ÷ links del reporte del período: dos conteos sueltos. Un link de un día agenda otro y una agenda que no queda a nombre del setter no sumaba. Pau avisó que le daba 50 % y era más: del 1 al 16/12, 26 / 47 = 55 %, y de esas 47 personas agendaron 36.
+- **Decisión:** de las conversaciones del setter que llegaron a Link por primera vez en el período (`IgFase`, la misma marca que cuenta el reporte), cuántas agendaron: pasaron a Confirmación, el Inbox la dio por agendada o hay una agenda de un cliente con su Instagram (`progreso.agendas`). El panel dice «36 de 47». Sin ningún Link marcado en el período (antes del Inbox) queda la cuenta del reporte. Por canal sigue «—».
+- **Qué se pierde:** el número ya no sale solo de lo que cargó el setter, y las conversaciones del final del período todavía pueden agendar: la tasa de los últimos días sube sola.
+- **Consecuencias:** sin migración. Pau 76,6 %, Elias 70,6 %, equipo 73,5 % (1 al 16/12). La usa también la métrica `conv_link` de Learnito.

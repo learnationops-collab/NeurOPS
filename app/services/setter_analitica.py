@@ -32,11 +32,14 @@ leads, in-abribles, aperturas, agendas) va en `canales`; General es todo, tambi�
 no tienen canal y solo entran ahí (`sin_canal` los muestra aparte, nunca repartidos). El embudo dolor
 → link, las bienvenidas, los follow-ups y el sistema no se pueden separar por canal: son uno solo.
 """
+import logging
 from datetime import date, timedelta
 
 from app.models import SetterDailyStats, User
 from app.services import setter_reporte_v2 as reporte_v2
 from app.services.comercial_service import ComercialService, pct
+
+logger = logging.getLogger(__name__)
 
 CANALES = ('anuncios', 'inbound')
 # Lo que una vista del reporte suma: lo que `sumar` trae por canal y en el total.
@@ -101,7 +104,19 @@ def dias_habiles(start, end):
     return sum(1 for i in range((end - start).days + 1) if (start + timedelta(days=i)).weekday() < 5)
 
 
-def vista_de(d, link=None, respuesta=None):
+def cohorte_link(start, end, setter_id=None):
+    """De link a agenda por cohorte (`link_cohorte`), en el día de quien mira; None si falla o si el Inbox no
+    marcó ningún Link en el período (antes del Inbox): ahí queda la cuenta del reporte."""
+    from app.automatizaciones import link_cohorte
+    try:
+        c = link_cohorte.de_periodo(*ComercialService._limites(start, end), setter_id=setter_id)
+    except Exception as e:
+        logger.error(f"[setter_analitica] cohorte de link {setter_id} {start}-{end}: {e}")
+        return None
+    return c if c['link'] else None
+
+
+def vista_de(d, link=None, respuesta=None, cohorte=None):
     """Los números de una vista del reporte —General o un canal— con sus tasas, todas sobre los
     entrantes salvo la de cualificado a agenda, que es la del formulario.
 
@@ -133,6 +148,10 @@ def vista_de(d, link=None, respuesta=None):
         'link': link,
         'conv_link': pct(v['agendas'], link) if link is not None else None,
     })
+    if cohorte:
+        # De los que llegaron a Link en el período, cuántos agendaron (17/12/2026).
+        v.update({'conv_link': pct(cohorte['agendaron'], cohorte['link']),
+                  'link_cohorte': cohorte['link'], 'link_agendaron': cohorte['agendaron']})
     return v
 
 
@@ -307,7 +326,8 @@ def bloque(start, end, setter_id=None, pares=None):
     resp = suma['respuesta_aperturas']
     resp_bnv = resp['bienvenidas']
     return {
-        **vista_de(suma['totales'], link=suma['embudo']['link'], respuesta=resp['total']),
+        **vista_de(suma['totales'], link=suma['embudo']['link'], respuesta=resp['total'],
+                   cohorte=cohorte_link(start, end, setter_id)),
         'canales': {c: vista_de(suma['canales'][c], respuesta=resp[c]) for c in CANALES},
         'sin_canal': {**sin_canal, 'apertura': pct(sin_canal['aperturas'], sin_canal['entrantes']),
                       'respuesta_aperturas': (pct(resp['sin_canal']['respondidas'], resp['sin_canal']['aperturas'])
