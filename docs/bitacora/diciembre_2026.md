@@ -1461,3 +1461,7 @@
 ### 17/12/2026 · El link de agenda del chat ata la agenda a la conversación (ADR-W596)
 - Los links de la página de reserva que salen en un mensaje a un lead llevan la marca de su conversación. Al reservar, la agenda queda en ese chat aunque el lead escriba otro Instagram: la conversación pasa sola a Confirmación, sale «ahí vi que agendaste» y cuenta en «link a agenda».
 - Si el cliente no tiene Instagram, toma el del chat ([marca_agenda.py](../../app/automatizaciones/marca_agenda.py)).
+
+### 17/12/2026 · Una agenda reagendada al día siguiente ya no se pierde
+- Contadas por fecha de creación, una agenda reagendada dejaba de contar porque la reemplazaba la nueva, y la nueva tampoco contaba porque la persona ya tenía agenda: no sumaba ningún día. Lo vio Pau con Lourdes (agendó el 16, reagendó el 17 a las 00:25).
+- Ahora la reagendada deja de contar solo si la nueva se creó dentro del período ([agendas_vigentes.py](../../app/services/agendas_vigentes.py)). El 16/12 de Pau pasa de 7 a 8; en el equipo, noviembre y diciembre suman 2 agendas más.

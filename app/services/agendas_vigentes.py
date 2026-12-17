@@ -35,16 +35,20 @@ def _con_resultado(a):
     return (a.closer_result or '').strip().lower() not in _SIN_RESULTADO or bool(a.closer_processed)
 
 
-def _reemplazadas(appts):
-    """Ids de las reagendadas que tienen una agenda posterior de la misma persona (en cualquier fecha)."""
+def _reemplazadas(appts, hasta=None):
+    """Ids de las reagendadas que tienen una agenda posterior de la misma persona (en cualquier fecha). Con `hasta`,
+    solo si esa posterior se creó hasta ese momento: contadas por fecha de creación, una agenda del 16 reagendada el 17
+    sigue siendo la agenda del 16 (la del 17 no cuenta: la persona ya tenía agenda, `_sin_reagendas`)."""
     candidatas = [a for a in appts if _es_reagendada(a)]
     if not candidatas:
         return set()
     uuids = {a.person_uuid for a in candidatas if a.person_uuid}
     clientes = {a.client_id for a in candidatas if a.client_id}
-    posteriores = Appointment.query.filter(
-        or_(Appointment.person_uuid.in_(uuids or ['']), Appointment.client_id.in_(clientes or [0]))
-    ).with_entities(Appointment.id, Appointment.person_uuid, Appointment.client_id).all()
+    q = Appointment.query.filter(
+        or_(Appointment.person_uuid.in_(uuids or ['']), Appointment.client_id.in_(clientes or [0])))
+    if hasta is not None:
+        q = q.filter(Appointment.created_at <= hasta)
+    posteriores = q.with_entities(Appointment.id, Appointment.person_uuid, Appointment.client_id).all()
     ultima_de_persona, ultima_de_cliente = {}, {}
     for id_, uuid, cliente in posteriores:
         if uuid:
@@ -70,18 +74,18 @@ def _mismo_hueco(appts, fuera):
     return sobran
 
 
-def sobrantes(appts):
+def sobrantes(appts, hasta=None):
     """Ids de las agendas de `appts` que no cuentan: las reemplazadas por una reagenda y las repetidas en el mismo
-    horario."""
+    horario. `hasta`: ver `_reemplazadas`."""
     appts = list(appts)
-    fuera = _reemplazadas(appts)
+    fuera = _reemplazadas(appts, hasta)
     return fuera | _mismo_hueco(appts, fuera)
 
 
-def vigentes(appts):
+def vigentes(appts, hasta=None):
     """`appts` sin las que no cuentan (`sobrantes`), en el mismo orden."""
     appts = list(appts)
-    fuera = sobrantes(appts)
+    fuera = sobrantes(appts, hasta)
     return [a for a in appts if a.id not in fuera]
 
 

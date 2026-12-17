@@ -97,7 +97,8 @@ class ComercialAgendasMixin:
         appts = q.order_by(Appointment.start_time.desc(), Appointment.id.desc()).all()
         if vigentes:
             from app.services.agendas_vigentes import vigentes as solo_vigentes
-            appts = solo_vigentes(appts)
+            # Por creación, la reagenda que se creó después del período no le saca su agenda (Pau, 17/12/2026).
+            appts = solo_vigentes(appts, hasta if basis == 'creacion' else None)
         return ComercialService.filas_de_citas(appts)
 
     @staticmethod
