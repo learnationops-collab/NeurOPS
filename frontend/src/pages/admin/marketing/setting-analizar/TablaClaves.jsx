@@ -112,8 +112,7 @@ const Cabecera = ({ x, i, col, abierto, onTocar, dir }) => {
             }}>
             <span className="sa-hd">
                 <span className="sa-grip" aria-hidden="true"><GripHorizontal size={11} strokeWidth={2.6} /></span>
-                <IconoColumna x={x} chico />
-                <Sentido dir={dir} />
+                <span className="sa-hd-ic"><IconoColumna x={x} chico /><Sentido dir={dir} /></span>
                 <span className="sa-hd-txt">{(x.cab || [x.nombre]).map((l) => <span key={l}>{l}</span>)}</span>
             </span>
             <span className="sa-hd-nombre" role="tooltip">

@@ -214,14 +214,14 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .sa-hd--palabra .sa-orden { position: static; margin-left: 2px; box-shadow: none; }
 @keyframes sa-orden-in { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dc-shell .sa-orden { animation: none; } }
-/* El nombre corto al lado del ícono chico, en una o dos líneas (Mario, 17/12/2026). */
-.dc-shell .sa-tw--cols th[data-col] .sa-hd { gap: 7px; max-width: 100%; }
-.dc-shell .sa-hd-txt { display: grid; min-width: 0; text-align: left; font-size: 11.5px; font-weight: 700; line-height: 1.2; letter-spacing: .01em;
+/* Ícono chico arriba y el nombre corto abajo, en una o dos líneas, alineados con las cifras (Mario, 17/12/2026). */
+.dc-shell .sa-tw--cols th[data-col] .sa-hd { flex-direction: column; align-items: flex-end; gap: 6px; max-width: 100%; }
+.dc-shell .sa-hd-ic { position: relative; display: inline-grid; }
+.dc-shell .sa-tw--cols th[data-col] .sa-ic--chico { width: 22px; height: 22px; border-radius: 7px; }
+.dc-shell .sa-hd-txt { display: grid; max-width: 100%; min-width: 0; text-align: right; font-size: 11.5px; font-weight: 700; line-height: 1.2; letter-spacing: .01em;
     color: var(--text-muted); transition: color .15s ease; }
 .dc-shell .sa-hd-txt > span { overflow: hidden; text-overflow: ellipsis; }
 .dc-shell .sa-tw--cols th:hover .sa-hd-txt, .dc-shell .sa-tw--cols th[data-orden] .sa-hd-txt { color: var(--text-on-surface); }
-/* El ROAS no se corta en «…» cuando la columna queda justa. */
-.dc-shell .sa-tw--cols td:has(> .sa-roas) { overflow: visible; text-overflow: clip; }
 .dc-shell .sa-tw--cols th[data-col] .sa-orden { left: -6px; bottom: -6px; width: 14px; height: 14px; }
 /* Los controles de la tabla en la cabecera de la página. */
 .dc-shell .ui-ibtn.sa-selcol-btn { position: relative; }
