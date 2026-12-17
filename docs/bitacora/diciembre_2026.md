@@ -1426,3 +1426,4 @@
 ### 17/12/2026 · Los DMs que se perdieron en la caída del servidor vuelven al Inbox
 - La caída de producción de la madrugada del 17/12 (03:31 a 11:59 UTC) dejó 46 DMs de 36 leads fuera de Work: Meta no los reenvió y la recuperación solo miraba 15 minutos atrás. Lo avisó Eli en el Ágora.
 - La recuperación ahora, al arrancar el servidor o tras un hueco de más de 15 minutos, busca hasta 24 h atrás en la API de Meta. Lo más viejo que 15 minutos entra al Inbox como pendiente, sin disparar flujos (para no repetir lo que el equipo ya contestó a mano); lo reciente sigue pasando por el motor.
+- La búsqueda larga se dispara solo con un hueco real del webhook (lo último recibido antes de arrancar), no en cada deploy: en un deploy el servidor viejo sigue recibiendo hasta el cambio.

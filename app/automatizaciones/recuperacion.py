@@ -26,8 +26,9 @@ RECUPERAR_CADA = timedelta(seconds=60)
 # Solo DMs recientes: más viejos ya no se contestan (ANTIGUEDAD_MAXIMA en servicio.py).
 VENTANA = timedelta(minutes=15)
 MISMO_MENSAJE = timedelta(seconds=5)
-# Tras un corte o un arranque: hasta dónde se busca lo que no llegó.
+# Tras un corte: hasta dónde se busca lo que no llegó.
 HASTA_ATRAS = timedelta(hours=24)
+_arranque = datetime.utcnow()  # un deploy no es un corte: el hueco se mide con lo que recibió el servidor
 
 _ultima = None
 
@@ -61,13 +62,13 @@ def _ya_esta(igsid, texto, enviado):
 def recuperar(transporte, momento, forzar=False):
     """Guarda los DMs de leads que no llegaron por el webhook. Devuelve cuántos.
     Los de los últimos VENTANA van como eventos pendientes (el motor los contesta). Tras un corte (el
-    proceso recién arranca, o pasó más de VENTANA desde la última vuelta) se mira hasta HASTA_ATRAS:
+    proceso arrancó con un hueco del webhook, o pasó más de VENTANA desde la última vuelta) se mira desde ahí, con tope HASTA_ATRAS:
     lo más viejo que VENTANA se carga en el Inbox sin flujo, porque contestarlo tarde lo repetiría
     si el equipo ya escribió a mano (corte del 17/12/2026)."""
     global _ultima
     if not forzar and _ultima is not None and momento - _ultima < RECUPERAR_CADA:
         return 0
-    desde = momento - HASTA_ATRAS if _ultima is None else min(_ultima, momento - VENTANA)
+    desde = min(_ultima or _ultimo_evento_antes_de_arrancar(momento), momento - VENTANA)
     desde = max(desde, momento - HASTA_ATRAS)
     _ultima = momento
     cuenta = transporte.cuenta_id_ig()
@@ -98,6 +99,15 @@ def recuperar(transporte, momento, forzar=False):
         db.session.commit()
         logger.warning(f'[MOTOR IG] {nuevos} DM(s) recuperados por la API: el webhook no los trajo')
     return nuevos
+
+
+def _ultimo_evento_antes_de_arrancar(momento):
+    """Lo último que llegó por el webhook antes de que arrancara este proceso. En un deploy el servidor
+    viejo sigue recibiendo hasta el cambio, así que el hueco es de segundos; tras una caída, de horas."""
+    ultimo = (db.session.query(db.func.max(InstagramWebhookEvento.recibido_en))
+              .filter(InstagramWebhookEvento.tipos != 'recuperado', InstagramWebhookEvento.recibido_en < _arranque)
+              .scalar())
+    return ultimo or momento - VENTANA
 
 
 def cargar_sin_flujo(motor, payload, momento):
