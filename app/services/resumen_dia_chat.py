@@ -116,5 +116,47 @@ def resumen():
     ahora = datetime.now(zona)
     inicio, fin = _limites(ahora.date(), zona)
     ahora_utc = ahora.astimezone(ZoneInfo('UTC')).replace(tzinfo=None)
-    return {'dia': ahora.strftime('%d/%m'), 'hora': ahora.strftime('%H:%M'),
+    return {'dia': ahora.strftime('%d/%m'), 'fecha': ahora.date().isoformat(), 'hora': ahora.strftime('%H:%M'),
             'ventas': _ventas(inicio, fin, ahora_utc, zona), 'agendas': _agendas(inicio, ahora_utc)}
+
+
+MAX_DIAS = 62
+
+
+def agendas_por_dia(desde, hasta):
+    """Las agendas nuevas de cada día entre `desde` y `hasta` (date, días del equipo), para el calendario de Agendas en el
+    chat de la Academia (ADR-W588, Academia ADR-421). Mismo criterio que `_agendas`: agendas nuevas de Agendas 2.0 por
+    `created_at`, sin reagendas, 2ª llamadas, sesiones adicionales ni pases de triage. Hoy cuenta hasta ahora. Cada día
+    trae el total, de setters / de funnels y el ranking de quién las trajo (solo quien trajo alguna). Hasta 62 días."""
+    from app.models import Appointment, User
+
+    zona = ZoneInfo(ZONA_EQUIPO)
+    ahora = datetime.now(zona)
+    hoy = ahora.date()
+    hasta = min(hasta, hoy)
+    desde = max(desde, hasta - timedelta(days=MAX_DIAS - 1))
+    if desde > hasta:
+        return {'hoy': hoy.isoformat(), 'dias': []}
+    inicio, _ = _limites(desde, zona)
+    _, fin = _limites(hasta, zona)
+    fin = min(fin, ahora.astimezone(ZoneInfo('UTC')).replace(tzinfo=None))
+    citas = [a for a in Appointment.query.filter(Appointment.created_at >= inicio, Appointment.created_at < fin,
+                                                 Appointment.agenda_payload.isnot(None)).all() if _nueva(a)]
+    ids = {a.setter_id for a in citas if a.setter_id}
+    setters = {u.id: u.username for u in User.query.filter(User.id.in_(ids)).all()} if ids else {}
+    por_dia = {}
+    for a in citas:
+        dia = a.created_at.replace(tzinfo=ZoneInfo('UTC')).astimezone(zona).date()
+        nombre, clase = _quien(a, setters)
+        fila = por_dia.setdefault(dia, {}).setdefault(nombre, {'nombre': nombre, 'clase': clase, 'v': 0})
+        fila['v'] += 1
+    dias = []
+    d = desde
+    while d <= hasta:
+        filas = sorted(por_dia.get(d, {}).values(), key=lambda r: (-r['v'], r['clase'] != 'setter', r['nombre']))
+        total = sum(r['v'] for r in filas)
+        de_setters = sum(r['v'] for r in filas if r['clase'] == 'setter')
+        dias.append({'fecha': d.isoformat(), 'total': total, 'de_setters': de_setters,
+                     'de_funnels': total - de_setters, 'ranking': filas[:6]})
+        d += timedelta(days=1)
+    return {'hoy': hoy.isoformat(), 'dias': dias}

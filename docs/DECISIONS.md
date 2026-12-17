@@ -5015,3 +5015,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** `POST` y `PATCH /agenda/sesiones` aceptan `repetir` = {frecuencia: weekly|weekdays, tz}: la sesión es una serie semanal en Team Meetings (el día del primer horario, o de lunes a viernes) con la hora local de esa zona, para que no se corra con el horario de verano. Mover cambia la serie entera. Borrar una serie que ya tuvo fechas la corta hoy con `UNTIL` (lo pasado queda, con sus notas); si no tuvo ninguna, la borra. Los grupos no cambian nada acá: son más invitados.
 - **Qué se pierde:** sin fecha de fin ni fechas salteadas desde el Ágora.
 - **Consecuencias:** sin tablas. Como cualquier serie de Team Meetings, la toman `asegurar_notas` y Leadership (rituals, ADR-W134). El anuncio de 20 minutos de ADR-W585 no las toma (no están en `anuncios.CANALES`): avisa la Academia en la conversación.
+
+## ADR-W588: las agendas de cada día para el calendario de Agendas en el chat de la Academia
+
+- **Fecha:** 2026-12-17 · **Subsistema:** chat de la Academia (`services/resumen_dia_chat.py`, `api/external/academy_chat.py`) · **Estado:** implementado. Sigue a ADR-W570; par en la Academia: ADR-421.
+- **Contexto:** el día de Agendas pasa a la columna de la derecha del canal, con un mini calendario para ir para atrás y ver cuántas agendas hubo ayer y otros días (pedido de Mario, 17/12/2026). `/chat/resumen-dia` solo da hoy y ayer a esta hora.
+- **Decisión:** `GET /api/external/chat/agendas-por-dia?desde=YYYY-MM-DD&hasta=YYYY-MM-DD` (ACADEMY_INBOUND, `agendas_por_dia`): por cada día del equipo (`ZONA_EQUIPO`) el total de agendas nuevas, de setters, de funnels y el ranking de quién las trajo (solo quien trajo alguna, hasta 6). Mismo criterio que «agendas de hoy» (`_nueva`, `_quien`, por `created_at`); hoy cuenta hasta ahora; hasta 62 días por pedido, una sola consulta. `/chat/resumen-dia` suma `fecha` (ISO) para que la Academia sepa qué día es hoy.
+- **Qué se pierde:** nada. La Academia guarda los días pasados 6 horas: si una agenda deja de contar como nueva (se marca como reagenda o pase de triage), ese día se corrige con ese atraso.
+

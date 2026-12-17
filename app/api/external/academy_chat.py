@@ -115,3 +115,24 @@ def chat_resumen_dia():
     except Exception as e:
         logger.error(f'chat resumen del día: {e}')
         return jsonify({'error': 'No se pudo armar el resumen'}), 500
+
+
+@bp.route('/chat/agendas-por-dia', methods=['GET'])
+@require_academy_token
+def chat_agendas_por_dia():
+    """Las agendas de cada día para el calendario de Agendas en el chat de la Academia (ADR-W588, Academia ADR-421).
+
+    ?desde=YYYY-MM-DD&hasta=YYYY-MM-DD (días del equipo; hasta 62, hoy cuenta hasta ahora)."""
+    from datetime import date
+
+    from app.services.resumen_dia_chat import agendas_por_dia
+    try:
+        desde = date.fromisoformat(request.args.get('desde', ''))
+        hasta = date.fromisoformat(request.args.get('hasta', ''))
+    except ValueError:
+        return jsonify({'error': 'desde y hasta van como YYYY-MM-DD'}), 400
+    try:
+        return jsonify(agendas_por_dia(desde, hasta))
+    except Exception as e:
+        logger.error(f'chat agendas por día: {e}')
+        return jsonify({'error': 'No se pudieron contar las agendas'}), 500
