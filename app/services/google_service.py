@@ -356,6 +356,7 @@ class GoogleService:
                         eventos.append({'inicio': inicio, 'fin': fin, 'titulo': None, 'calendario': None})
                     except (KeyError, ValueError):
                         continue
+        eventos += GoogleService._reuniones_de_equipo(user_id, desde, hasta)
         # El mismo evento leído dos veces (el principal por su id y como 'primary') queda una, con título.
         unicos = {}
         for e in eventos:
@@ -363,6 +364,24 @@ class GoogleService:
             if k not in unicos or (e['titulo'] and not unicos[k]['titulo']):
                 unicos[k] = e
         return sorted(unicos.values(), key=lambda x: (x['inicio'], x['fin']))
+
+    @staticmethod
+    def _reuniones_de_equipo(user_id, desde, hasta):
+        """Las reuniones de «🎥 Team Meetings» a las que está invitado quien tiene team@ como su cuenta: la
+        invitación le llega a su correo, que no está entre sus calendarios (Dari, 17/12/2026). [] para el resto."""
+        from app.agendas_v2 import reuniones_fechas
+        from app.agendas_v2.organizador import _con_equipo
+        from app.models import User
+
+        u = db.session.get(User, user_id)
+        if not u or not u.email or not _con_equipo(user_id):
+            return []
+        try:
+            lista = reuniones_fechas.de_persona(u.email, desde, hasta) or []
+        except Exception as e:  # noqa: BLE001
+            current_app.logger.warning(f'[GOOGLE] Sin las reuniones de equipo del usuario #{user_id}: {e}')
+            return []
+        return [{'inicio': f['inicio'], 'fin': f['fin'], 'titulo': f['titulo'], 'calendario': None} for f in lista]
 
     @staticmethod
     def _eventos_de(service, calendario, desde, hasta, con_titulo=True):

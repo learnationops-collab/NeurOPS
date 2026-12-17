@@ -1418,3 +1418,4 @@
 
 ### 17/12/2026 · Lo ocupado de Dari incluye sus llamadas de team@
 - Dari tiene team@ conectada como su cuenta de Google, así que team@ la invita a sus triages por correo y esas llamadas no caían en ningún calendario que su disponibilidad revisa («Sesiones de Dari»): el 17/12 un onboarding de la Academia se reservó encima de una triage. Ahora, a quien tiene team@ como cuenta, los calendarios de conflicto le suman su calendario de llamadas de team@ (`organizador.llamadas_propias`). Vale para lo que se ofrece, para la Agenda de la Academia y para la traza.
+- También le cuentan como ocupado las reuniones de «🎥 Team Meetings» a las que está invitada (su invitación le llega al correo, que tampoco se revisaba): las sesiones de la Academia se le reservaban encima de las reuniones.
