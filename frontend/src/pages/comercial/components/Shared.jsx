@@ -229,9 +229,10 @@ export const PillMenu = ({ icono, texto, detalle, opciones, valor, onChange, anc
                     {opciones.map(o => {
                         const on = marcados ? marcados.includes(o.key) : valor === o.key;
                         return (
-                            <button key={o.key} type="button" className="menu-item" role={marcados ? 'menuitemcheckbox' : 'menuitemradio'}
+                            <button key={o.key} type="button" className={`menu-item${o.icono ? ' menu-item--icono' : ''}`} role={marcados ? 'menuitemcheckbox' : 'menuitemradio'}
                                 aria-checked={on}
                                 onClick={() => { onChange(o.key); if (!marcados && !o.quedaAbierto) setAbierto(false); }}>
+                                {o.icono}
                                 <span className="trunc">{o.label}</span>
                                 {on && <Check size={13} style={{ marginLeft: 'auto' }} />}
                             </button>

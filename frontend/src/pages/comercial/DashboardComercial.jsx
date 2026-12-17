@@ -16,6 +16,7 @@ import { EsqueletoPagina, FalloCarga, Humo, Isotipo, PillMenu, Segmented } from 
 import usePedidos from './usePedidos';
 import DockSecciones, { HUMO_DOCK } from './components/DockSecciones';
 import MenuSesion from './components/MenuSesion';
+import AvatarIniciales from '../../sesion/AvatarIniciales';
 import Analizar from './components/Analizar';
 import Comparativas from './components/Comparativas';
 import PildoraQuienEntra from './components/comparativas/PildoraQuienEntra';
@@ -808,12 +809,19 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
     const otros = miembrosDelRol.filter(m => !verEquipo || String(m.id) !== String(contexto?.yo?.id));
     const valorPersona = equipoEntero ? 'all'
         : miembroElegido && otros.some(m => String(m.id) === String(miembroElegido)) ? miembroElegido : (verEquipo ? 'yo' : 'all');
+    // Todo el equipo arriba; después cada persona con su foto, uno mismo con su nombre y no «Mis datos», que es
+    // como se busca (Mario, 17/12/2026).
+    const yoNombre = contexto?.yo?.nombre || 'Mis datos';
+    const avatarDe = (id, nombre, size = 22) => <AvatarIniciales nombre={nombre} userId={id} size={size} />;
+    const elegido = valorPersona === 'yo' ? { id: contexto?.yo?.id, nombre: yoNombre }
+        : valorPersona === 'all' ? null : otros.find(m => String(m.id) === String(valorPersona));
     const pildoraPersona = (contexto?.puede_elegir_equipo || verEquipo) && (
-        <PillMenu icono={<Users size={14} />}
-            texto={valorPersona === 'yo' ? 'Mis datos' : valorPersona === 'all' ? 'Todo el equipo' : miembroNombre}
+        <PillMenu icono={elegido ? avatarDe(elegido.id, elegido.nombre, 18) : <Users size={14} />}
+            texto={valorPersona === 'yo' ? yoNombre : valorPersona === 'all' ? 'Todo el equipo' : miembroNombre}
             valor={valorPersona}
-            opciones={[...(verEquipo ? [{ key: 'yo', label: 'Mis datos' }] : []), { key: 'all', label: 'Todo el equipo' },
-                ...otros.map(m => ({ key: String(m.id), label: m.nombre }))]}
+            opciones={[{ key: 'all', label: 'Todo el equipo', icono: <span className="menu-item__equipo"><Users size={13} /></span> },
+                ...(verEquipo ? [{ key: 'yo', label: yoNombre, icono: avatarDe(contexto?.yo?.id, yoNombre) }] : []),
+                ...otros.map(m => ({ key: String(m.id), label: m.nombre, icono: avatarDe(m.id, m.nombre) }))]}
             onChange={(k) => set({ m: k === 'yo' || (k === 'all' && !verEquipo) ? null : k })} />
     );
     const pildorasAlcance = (
