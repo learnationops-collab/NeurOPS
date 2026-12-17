@@ -8,7 +8,8 @@ import EnlaceMeta from './EnlaceMeta';
 import { enlaceAdministrador } from './enlacesMeta';
 import { dinero, formatear } from './metricas';
 import { serieDeFuente } from './fuentes';
-import { EsqueletoTarjetasFuente, TarjetasFuente } from './FuentesResumen';
+import { EsqueletoTarjetasFuente } from './FuentesResumen';
+import TilesWorkshop from './TilesWorkshop';
 import { useRegistrosMarketing } from './useRegistrosMarketing';
 import { mensajeDeError, pedirWorkshopDelPeriodo } from './marketingApi';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
@@ -119,7 +120,8 @@ const RendimientoWorkshop = ({ desde, hasta, moneda, embudos, fuente, cuentas, v
     return (
         <div className="vista mk-vista">
             {embudos && !fuente ? null : (
-                <TarjetasFuente fuente={fuente} moneda={moneda} onVer={(metrica, titulo) => registros.abrir('workshop', metrica, titulo)} />
+                <TilesWorkshop fuente={fuente} desde={desde} hasta={hasta} version={version}
+                    onVer={(metrica, titulo) => registros.abrir('workshop', metrica, titulo)} />
             )}
             {registros.panel}
             <div className="pareja mk-kpis" style={{ '--min': '220px', '--g': 'var(--s4)' }}>

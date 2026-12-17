@@ -37,13 +37,13 @@ const sobre = (c, n) => (n === 1 ? UNO[c.sobre] || c.sobre : c.sobre);
  * Show up, presentación y close rate de las llamadas de Setting del período (por fecha de reunión, Mario 17/12/2026), con
  * las piezas de Closing. Dos close rate: por llamada tomada (sobre los presentes) y por presentación (sobre los que vieron la oferta).
  */
-const Tiles = ({ t, ver, antes }) => (
+export const TilesCierre = ({ t, ver, antes, de = 'Setting' }) => (
     <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>
         {antes}
         <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
-            help="De las personas con llamada de Setting en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas."
+            help={`De las personas con llamada de ${de} en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas.`}
             humo={[v('success'), v('info'), v('brand-primary'), v('success')]} baja="p-cierre-claves"
-            ver={() => ver('agendas', { titulo: 'Agendas de Setting' })}
+            ver={() => ver('agendas', { titulo: `Agendas de ${de}` })}
             sub={<Fichas cols={2} items={[
                 { clave: 'ag', Icono: CalendarCheck, rot: 'Llamadas', valor: num(t.base), color: v('brand-secondary'), titulo: `${num(t.base)} ya pasaron · ${num(t.personas)} con llamada en el período` },
                 { clave: 'pr', Icono: UserCheck, rot: 'Presentes', valor: num(t.asistieron), pct: 100 * (div(t.asistieron, t.base) || 0), color: v('success') },
@@ -51,7 +51,7 @@ const Tiles = ({ t, ver, antes }) => (
         <Tile label="Presentación" valor={p0(div(t.presentaron, t.asistieron))} color={v('info')}
             help="De los que se presentaron, a cuántos les mostraron la oferta. Debajo, cuántos estaban con el que decide (sobre los que el closer respondió) y el cierre sobre los que vieron la oferta."
             humo={[v('info'), v('brand-secondary'), v('success'), v('brand-primary')]} baja="p-cierre-claves"
-            ver={() => ver('agendas', { titulo: 'Agendas de Setting' })}
+            ver={() => ver('agendas', { titulo: `Agendas de ${de}` })}
             sub={<Fichas cols={2} items={[
                 { clave: 'dec', Icono: Crown, rot: 'Decisores', pct: 100 * (div(t.decisores, t.con_dato_decisor) || 0), base: t.con_dato_decisor, color: v('brand-secondary'),
                     titulo: `${t.decisores} de ${t.con_dato_decisor} con el dato · ${t.asistieron - t.con_dato_decisor} sin responder` },
@@ -61,7 +61,7 @@ const Tiles = ({ t, ver, antes }) => (
         <Tile label="Close rate" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
             help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Debajo, el close rate sobre los que vieron la oferta, el ticket (new cash de los que cerraron: señas, pay in full y split, neto ÷ cierres) y el cierre contando las señas."
             humo={[v('error'), v('warning'), v('brand-primary'), v('error')]} baja="p-cierre-claves"
-            ver={() => ver('ventas', { titulo: 'Ventas de Setting' })}
+            ver={() => ver('ventas', { titulo: `Ventas de ${de}` })}
             sub={<Fichas cols={3} items={[
                 { clave: 'cp', Icono: Presentation, rot: 'Por presentación', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
                     titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
@@ -192,7 +192,7 @@ const Cierre = ({ rango, version, ver, parte, antes }) => {
         if (parte === 'tiles') return <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>{antes}{[0, 1, 2].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>;
         return <SkeletonPanel className="panel" rows={6} rowHeight={40} step={2} />;
     }
-    return parte === 'tiles' ? <Tiles t={d.total} ver={ver} antes={antes} /> : <PorClave c={d} ver={ver} />;
+    return parte === 'tiles' ? <TilesCierre t={d.total} ver={ver} antes={antes} /> : <PorClave c={d} ver={ver} />;
 };
 
 export default Cierre;

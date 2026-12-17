@@ -616,6 +616,11 @@ _A_LA_CLASE = re.compile(r'\bclase\b', re.I)
 # El nombre de la campaña, cuando el texto no lo dice («Tocá el botón del video…»).
 _CAMPANA_WORKSHOP = re.compile(r'^(WS|WB|LP FUNNEL|WORKSHOP)\b|\bLAUNCH\b', re.I)
 _CAMPANA_SETTING = re.compile(r'^(DM|DMV|LM)\b|DM FUNNEL|HAND RAISER|LM FUNNEL', re.I)
+# La nomenclatura de hoy («EMBUDO | …», Mario 17/12/2026): la campaña dice de qué embudo es y eso manda sobre el link y el
+# texto. «WORKSHOP | USMLE | LP» tenía anuncios que piden escribir al DM y su gasto se iba a Setting ($294 de Workshop
+# en diciembre contra $667 en Meta). Las campañas viejas («WS Funnel», «WB FUNNEL…») siguen con la detección de abajo.
+_NOMBRE_WORKSHOP = re.compile(r'^\s*(WORKSHOP|LAUNCH|TEST LANDINGS?)\s*\|', re.I)
+_NOMBRE_SETTING = re.compile(r'^\s*SETTING\s*\|', re.I)
 # Adónde lleva (`MetaAnuncio.destino`): Instagram (el DM, donde contesta ManyChat) o las landings de la
 # clase en vivo de institute.thelearnation.com (/live-class-t3/, /clase-hero/, /acceso/…).
 _DESTINO_DM = re.compile(r'instagram\.com|ig\.me|m\.me/|^cta:(INSTAGRAM_MESSAGE|MESSAGE_PAGE|WHATSAPP_MESSAGE)', re.I)
@@ -640,6 +645,8 @@ def detectar_embudo(anuncio):
     gratis al DM» y van a la landing de la clase (el mismo texto reusado en una campaña WS). En orden:
 
       1. campaña HIRING o ASIS (búsquedas de personal): contratación;
+      1b. la campaña nombrada con la nomenclatura de hoy: «SETTING | …» es setting; «WORKSHOP | …», «LAUNCH | …» y
+         «TEST LANDINGS | …» son workshop (17/12/2026);
       2. el link del anuncio: a la landing de la clase es workshop, a Instagram (o el botón «Enviar
          mensaje») es setting;
       3. tiene palabra clave de ManyChat: setting (muchos no dicen «DM» al principio del texto —«Si
@@ -654,6 +661,10 @@ def detectar_embudo(anuncio):
     campana = anuncio.campana or ''
     if _CONTRATACION.search(campana):
         return 'contratacion'
+    if _NOMBRE_SETTING.search(campana):
+        return 'setting'
+    if _NOMBRE_WORKSHOP.search(campana):
+        return 'workshop'
     destino = tipo_de_destino(anuncio.destino)
     if destino == 'clase':
         return 'workshop'

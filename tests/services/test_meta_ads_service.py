@@ -269,6 +269,10 @@ def test_si_ni_con_pocas_filas_alcanza_el_error_sale_igual(db, meta, monkeypatch
     ('Busco asistente personal para mi academia', 'ASIS_ARGENTINA', 'RESIDENCIA 100', 'contratacion'),
     ('Buscamos Closer High Performer', 'HIRING CLOSER', None, 'contratacion'),
     ('Algo sin pistas', 'CLINIC FOR FOUNDERS | TESTING 1', None, None),
+    # La nomenclatura de hoy manda sobre el texto y la palabra clave (17/12/2026).
+    ('Pide gratis al DM la guía', 'WORKSHOP | USMLE | LP', 'GUIA', 'workshop'),
+    ('Comenta USMLE', 'TEST LANDINGS | USMLE | LEADS | US', None, 'workshop'),
+    ('CLASE GRATIS', 'SETTING | LEAD MAGNET | GRAL | 30-45', None, 'setting'),
 ])
 def test_el_embudo_de_cada_anuncio(texto, campana, clave, esperado):
     assert servicio.detectar_embudo(MetaAnuncio(texto=texto, campana=campana, clave=clave)) == esperado

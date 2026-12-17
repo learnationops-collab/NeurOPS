@@ -31,11 +31,11 @@ def _r(x):
     return round(float(x or 0), 2)
 
 
-def _llamadas_de_setting(desde, hasta):
-    """Las llamadas de Setting con reunión en el período (las de Closing)."""
+def _llamadas_de(desde, hasta, fuente='setting'):
+    """Las llamadas de la fuente (setting o workshop) con reunión en el período (las de Closing)."""
     from sqlalchemy.orm import joinedload
     from app.services import conteo_agendas_service
-    ids = sorted({p['agenda_id'] for p in conteo_agendas_service.personas(desde, hasta, 'reunion') if p['fuente'] == 'setting'})
+    ids = sorted({p['agenda_id'] for p in conteo_agendas_service.personas(desde, hasta, 'reunion') if p['fuente'] == fuente})
     citas = []
     for i in range(0, len(ids), TANDA):
         citas += Appointment.query.options(
@@ -145,7 +145,7 @@ def vista(desde, hasta):
     filas = [f for f in tablero['filas'] if f['clave'] and (f['agendas'] or f['ventas'] or f['gasto'])]
     # La palabra de cada persona: la de Setting si agendó en el período; si no, la que el setter le puso a la llamada.
     clave_de = {('p', u): f['clave'] for f in tablero['filas'] if f['clave'] for u in f.get('_agendadas') or [] if u}
-    citas = _llamadas_de_setting(desde, hasta)
+    citas = _llamadas_de(desde, hasta, 'setting')
     _clave_de_llamadas(citas, clave_de)
     por_persona = _por_persona(citas)
     cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
@@ -186,3 +186,16 @@ def vista(desde, hasta):
                           for p, (n, monto) in paises.items()), key=lambda x: -x['cash']),
         'nombres_pais': {p: paises_lectura.ETIQUETAS.get(p, p) for c in claves for p, *_ in c['paises']},
     }
+
+
+def totales(desde, hasta, fuente='workshop'):
+    """Las mismas cifras de cierre, sin partir por palabra, para otra fuente (Workshop › Dashboard, Mario 17/12/2026):
+    show up, presentación, decisores, close rate por llamada tomada y por presentación, y ticket de los que cerraron.
+    `comisiones`: la del closer (Workshop no tiene setter), para el ROI."""
+    from app.services.commission_service import CLOSER_RATE
+    por_persona = _por_persona(_llamadas_de(desde, hasta, fuente))
+    cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
+    c = _sumar(list(por_persona), por_persona, cash)
+    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'fuente': fuente,
+            'total': {**c, 'cash_cierres': _r(c['cash_cierres'])},
+            'comisiones': {'closer': CLOSER_RATE, 'setter': 0}}

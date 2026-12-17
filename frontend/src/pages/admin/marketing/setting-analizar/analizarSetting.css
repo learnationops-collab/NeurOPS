@@ -387,3 +387,7 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 /* Por qué no califican: pestañas + el desplegable con todas las palabras (11/12/2026). */
 .dc-shell #p-porque .sa-pq-cortes { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .dc-shell #p-porque .sa-pq-sel-activo { border-color: var(--brand-secondary); background: color-mix(in srgb, var(--brand-secondary) 14%, transparent); }
+/* Workshop › Dashboard: leads, costo por agenda, Cash collected (ancho) y ROAS. */
+.dc-shell .sa-tiles.sa-tiles--4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .dc-shell .sa-tiles.sa-tiles--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .dc-shell .sa-tiles.sa-tiles--4 { grid-template-columns: minmax(0, 1fr); } }
