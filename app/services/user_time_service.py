@@ -14,6 +14,7 @@ sacar una zona personal, pero tampoco puede usar la del servidor: ahi va
 `zona_del_negocio()` y sus derivados, que son la misma zona de respaldo pero
 dicha en voz alta.
 """
+from contextlib import contextmanager
 from datetime import datetime, time as time_cls
 
 import pytz
@@ -71,8 +72,26 @@ def limites_rango_utc_del_negocio(dia_inicio, dia_fin):
     return limites_rango_utc(None, dia_inicio, dia_fin)
 
 
+@contextmanager
+def mirando_como(user):
+    """Los rangos «de quien mira» se cortan en la zona de `user` mientras dure el bloque. Para lo que
+    pertenece a una persona aunque lo calcule otro: su reporte del día lo cierra el job sin sesión
+    (cortaba en UTC: las agendas de las 21 a las 24 de Argentina pasaban al día siguiente) o lo abre
+    la dirección desde otra zona."""
+    from flask import g
+    previo = g.get('mirando_como')
+    g.mirando_como = user
+    try:
+        yield
+    finally:
+        g.mirando_como = previo
+
+
 def _quien_mira():
     try:
+        from flask import g, has_app_context
+        if has_app_context() and g.get('mirando_como') is not None:
+            return g.mirando_como
         from flask_login import current_user
         return current_user if current_user and current_user.is_authenticated else None
     except Exception:  # noqa: BLE001 - fuera de un request no hay current_user

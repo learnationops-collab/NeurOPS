@@ -1438,3 +1438,7 @@
 - Una alarma avisa si la cualificación o el costo por cualificado se alejan de las dos semanas anteriores.
 - La columna del canal muestra el día con su calendario, como Agendas ([reporte_marketing.py](../../app/services/reporte_marketing.py)).
 
+
+### 17/12/2026 · Las agendas del reporte del setter, en su día de Argentina
+- El cierre automático del reporte (10:00 del día siguiente) corre sin sesión y contaba las agendas del día en UTC: lo que el setter agendaba de 21:00 a 24:00 de Argentina pasaba al día siguiente. Lo avisó Pau: el 16/12 el reporte guardó 5 agendas y en su hora fueron 7.
+- Ahora las agendas del reporte se cuentan siempre en la zona del setter, lo cierre el job o lo abra la dirección desde otra zona (`mirando_como` en [user_time_service.py](../../app/services/user_time_service.py)).

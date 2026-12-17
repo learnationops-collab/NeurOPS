@@ -81,7 +81,10 @@ def contexto(user, dia):
         logger.error(f"[reporte setter] inbox de {user.id} {dia}: {e}")
         db.session.rollback()
     try:
-        ctx['generadas'] = ComercialService.generadas(dia, dia, setter_id=user.id)
+        from app.services.user_time_service import mirando_como
+        # El día del setter, en su zona: el cierre corre sin sesión y la dirección puede mirar desde otra.
+        with mirando_como(user):
+            ctx['generadas'] = ComercialService.generadas(dia, dia, setter_id=user.id)
         ctx['por_canal'] = _precarga_por_canal([], ctx['generadas'])
     except Exception as e:
         logger.error(f"[reporte setter] agendas de {user.id} {dia}: {e}")
