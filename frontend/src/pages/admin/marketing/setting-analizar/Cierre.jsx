@@ -22,8 +22,9 @@ const CIFRAS = [
     { key: 'presentacion', rot: 'Presentación', color: 'info', a: 'presentaron', b: 'asistieron', de: 'vieron la oferta de', sobre: 'presentes', base: 3 },
     { key: 'decisores', rot: 'Tomadores de decisión', color: 'brand-secondary', a: 'decisores', b: 'con_dato_decisor', de: 'con el que decide, de', sobre: 'presentes con dato', base: 3 },
     { key: 'close', rot: 'Close rate', color: 'error', a: 'cierres', b: 'asistieron', de: 'compraron de', sobre: 'presentes', base: 3 },
+    { key: 'close_pres', rot: 'Close s/ presentación', color: 'error', a: 'cierres', b: 'presentaron', de: 'compraron de', sobre: 'presentaciones', base: 3 },
     { key: 'cualif', rot: '% cualificados', color: 'cat-6', a: 'cualificados', b: 'entrantes', de: 'cualificados de', sobre: 'entrantes', base: 10 },
-    { key: 'ticket', rot: 'Ticket promedio', color: 'warning', plata: true, a: 'cash', b: 'ventas', de: 'en', sobre: 'ventas', base: 1 },
+    { key: 'ticket', rot: 'Ticket promedio', color: 'warning', plata: true, a: 'cash_cierres', b: 'cierres', de: 'en', sobre: 'ventas', base: 1 },
     { key: 'cash', rot: 'Cash collected', color: 'success', plata: true, suma: true, a: 'cash' },
 ];
 const CIFRA = Object.fromEntries(CIFRAS.map((c) => [c.key, c]));
@@ -32,15 +33,18 @@ const texto = (c, val) => (c.plata ? usd(val) : p0(val));
 const UNO = { ventas: 'venta', presentes: 'presente', 'presentes con dato': 'presente con dato', entrantes: 'entrante', 'agendas que ya pasaron': 'agenda que ya pasó' };
 const sobre = (c, n) => (n === 1 ? UNO[c.sobre] || c.sobre : c.sobre);
 
-/** Show up, presentación y close rate de las personas que agendaron por Setting, con las piezas de Closing. */
+/**
+ * Show up, presentación y close rate de las llamadas de Setting del período (por fecha de reunión, Mario 17/12/2026), con
+ * las piezas de Closing. Dos close rate: por llamada tomada (sobre los presentes) y por presentación (sobre los que vieron la oferta).
+ */
 const Tiles = ({ t, ver }) => (
     <div className="tc-kpis sa-tiles sa-tiles-cierre">
         <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
-            help="De las personas que agendaron por Setting en el período y ya tuvieron su llamada (con o sin reporte), cuántas se presentaron a alguna. Cuenta personas, no llamadas."
+            help="De las personas con llamada de Setting en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas."
             humo={[v('success'), v('info'), v('brand-primary'), v('success')]} baja="p-cierre-claves"
             ver={() => ver('agendas', { titulo: 'Agendas de Setting' })}
             sub={<Fichas cols={2} items={[
-                { clave: 'ag', Icono: CalendarCheck, rot: 'Agendas', valor: num(t.personas), color: v('brand-secondary'), titulo: `${num(t.base)} ya tuvieron su llamada` },
+                { clave: 'ag', Icono: CalendarCheck, rot: 'Llamadas', valor: num(t.base), color: v('brand-secondary'), titulo: `${num(t.base)} ya pasaron · ${num(t.personas)} con llamada en el período` },
                 { clave: 'pr', Icono: UserCheck, rot: 'Presentes', valor: num(t.asistieron), pct: 100 * (div(t.asistieron, t.base) || 0), color: v('success') },
             ]} />} />
         <Tile label="Presentación" valor={p0(div(t.presentaron, t.asistieron))} color={v('info')}
@@ -54,11 +58,13 @@ const Tiles = ({ t, ver }) => (
                     titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
             ]} />} />
         <Tile label="Close rate" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
-            help="De los que se presentaron, cuántos compraron (pago completo o split pay). Debajo, el ticket promedio (cash neto ÷ ventas de Setting) y el cierre contando las señas."
+            help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Debajo, el close rate sobre los que vieron la oferta, el ticket (new cash de los que cerraron: señas, pay in full y split, neto ÷ cierres) y el cierre contando las señas."
             humo={[v('error'), v('warning'), v('brand-primary'), v('error')]} baja="p-cierre-claves"
             ver={() => ver('ventas', { titulo: 'Ventas de Setting' })}
-            sub={<Fichas cols={2} items={[
-                { clave: 'tk', Icono: Ticket, rot: 'Ticket', valor: usd(div(t.cash, t.ventas)), color: v('warning'), titulo: `${usd(t.cash)} en ${t.ventas} ventas` },
+            sub={<Fichas cols={3} items={[
+                { clave: 'cp', Icono: Presentation, rot: 'Por presentación', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
+                    titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },
+                { clave: 'tk', Icono: Ticket, rot: 'Ticket', valor: usd(div(t.cash_cierres, t.cierres)), color: v('warning'), titulo: `${usd(t.cash_cierres)} en ${t.cierres} cierres` },
                 { clave: 'sn', Icono: Coins, rot: 'Con señas', pct: 100 * (div(t.cierres + t.senas, t.asistieron) || 0), base: t.asistieron, color: v('brand-secondary'),
                     titulo: `${t.cierres} ventas y ${t.senas} señas de ${t.asistieron} presentes` },
             ]} />} />
@@ -89,7 +95,7 @@ const FilaRanking = ({ x, c, max, ref0, i, onClick }) => {
     );
 };
 
-const COLS = ['show_up', 'presentacion', 'decisores', 'close', 'ticket'];
+const COLS = ['show_up', 'presentacion', 'decisores', 'close', 'close_pres', 'ticket'];
 
 /** La tabla: una fila por palabra con todas las tasas, coloreadas contra la de Setting. */
 const Tabla = ({ filas, t, onAbrir }) => {
@@ -104,7 +110,7 @@ const Tabla = ({ filas, t, onAbrir }) => {
     return (
         <div className="sa-ck-tabla" role="table">
             <div className="sa-ck-tr sa-ck-cab" role="row">
-                <span>Palabra</span><span>Agendas</span>{COLS.map((k) => <span key={k}>{CIFRA[k].rot.replace('Tomadores de decisión', 'Decisores').replace('Ticket promedio', 'Ticket')}</span>)}<span>Ventas</span><span>Cash</span><span>% cash</span>
+                <span>Palabra</span><span>Llamadas</span>{COLS.map((k) => <span key={k}>{CIFRA[k].rot.replace('Tomadores de decisión', 'Decisores').replace('Ticket promedio', 'Ticket')}</span>)}<span>Ventas</span><span>Cash</span><span>% cash</span>
             </div>
             {filas.map((x, i) => (
                 <button key={x.clave} type="button" className="sa-ck-tr" role="row" style={{ '--i': i }} onClick={() => onAbrir(x)}>

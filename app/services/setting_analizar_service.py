@@ -297,6 +297,10 @@ def vista(desde, hasta):
         paises[p]['agendas'] += 1
         paises[p][estado_de.get(i, 'pendiente')] += 1
 
+    # La plata de Setting por ORIGEN del cliente (Mario, 17/12/2026), la misma de «Ingresos por fuente» pero en neto: el
+    # cash collected es todo lo cobrado (también cuotas, upsells y renovaciones de ventas de antes); el new cash, solo señas,
+    # pay in full y split de clientes nuevos. Las palabras clave solo ven lo que se atribuye a una palabra, y es menos.
+    fuente = next((f for f in (tablero.get('fuentes') or {}).get('fuentes', []) if f.get('key') == 'setting'), {})
     return {
         'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'moneda': tablero['moneda'],
         # Lo que se paga de comisión sobre el cash de Setting (ADR-W507): 10% closing y 8% setting, para el ROI.
@@ -304,7 +308,10 @@ def vista(desde, hasta):
         'meta': {k: v for k, v in meta.items() if k != 'claves'},
         'work': {**{k: v for k, v in work.items() if k not in ('por_dia', 'por_clave')},
                  'sin_flujo_rotulos': conv.SIN_FLUJO},
-        'setting': {**s, 'gasto': _r(sum(c['gasto'] for c in claves)), 'new_cash': _r(sum(c['new_cash'] for c in claves) + otras['new_cash'])},
+        'setting': {**s, 'gasto': _r(sum(c['gasto'] for c in claves)),
+                    'new_cash_claves': _r(sum(c['new_cash'] for c in claves) + otras['new_cash']),
+                    'new_cash': _r(fuente.get('new_cash', 0)), 'cash_total': _r(fuente.get('cash_total', 0)),
+                    'cash_anterior': _r(fuente.get('cash_anterior', 0)), 'ventas_fuente': fuente.get('ventas', 0)},
         'setters': _setters(desde, hasta),
         'dias': [{'fecha': d, 'meta': None if d in meta['dias_sin_dato'] else meta['por_dia'].get(d, 0),
                   'work': work['por_dia'].get(d, 0)}

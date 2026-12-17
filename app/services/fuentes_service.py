@@ -26,8 +26,8 @@ show up, ventas, cuotas cobradas, cash y los costos.
     ROAS New Cash = new_cash   / importe gastado
     ROAS Total    = cash_total / importe gastado
 
-  · `new_cash`: lo cobrado del período en pagos de VENTA NUEVA —pago completo o split (`REAL_SALE_TIPOS`),
-    PIF + splits—, la misma regla de «Nuevas Ventas (New Cash)» y de las Ventas de la tabla.
+  · `new_cash`: lo cobrado del período de clientes NUEVOS: señas, pay in full y split (`NEW_CASH_TIPOS`, Mario
+    17/12/2026). Las `ventas` siguen contando solo completo y split (`REAL_SALE_TIPOS`): una seña todavía no es venta.
   · `cash_total`: TODO lo cobrado del período de los clientes que trajo la fuente: venta nueva, cuotas,
     señas, upsells y renovaciones, aunque la venta sea de meses anteriores.
   Siempre `cash_total >= new_cash`. Sin gasto no hay ROAS (None, «—»): un 0 diría que no rindió.
@@ -94,8 +94,9 @@ def fuente_de_cobro(por_clave, balde):
 
 def clientes_nuevos(filas):
     """Los clientes que compraron algo nuevo en el período: sus cuotas y upsells son «de esta venta». Las de los
-    demás son cobros de ventas de antes. Una sola regla para la cifra (`cash_anterior`) y para su lista."""
-    return {f['cliente'] for f in filas if f['es_venta']}
+    demás son cobros de ventas de antes. Una sola regla para la cifra (`cash_anterior`) y para su lista. Quien dejó una
+    seña en el período también es nuevo (su plata es new cash)."""
+    return {f['cliente'] for f in filas if f.get('es_nuevo', f['es_venta'])}
 
 
 def sumar_cobros(cobros):
@@ -122,8 +123,9 @@ def sumar_cobros(cobros):
             parcial = por_procedencia.setdefault(c['balde'], {'cobros': 0, 'monto': 0.0})
             parcial['cobros'] += 1
             parcial['monto'] += monto
-            if c['es_venta']:
+            if c.get('es_nuevo', c['es_venta']):
                 otras['new_cash'] += monto
+            if c['es_venta']:
                 otras['ventas'] += 1
             continue
         fila = fuentes[destino]
@@ -133,9 +135,9 @@ def sumar_cobros(cobros):
             fila['upsells'] += 1
             fila['upsells_monto'] += monto
             compran_upsell[destino].add(c['cliente'])
-        if c['es_venta']:
+        if c.get('es_nuevo', c['es_venta']):
             fila['new_cash'] += monto
-            fila['ventas'] += 1
+            fila['ventas'] += 1 if c['es_venta'] else 0
         else:
             sin_venta[destino][c['cliente']] = sin_venta[destino].get(c['cliente'], 0.0) + monto
             if c['es_cuota']:
@@ -143,8 +145,10 @@ def sumar_cobros(cobros):
                 fila['cuotas_monto'] += monto
     for k, fila in fuentes.items():
         fila['clientes'], fila['clientes_upsell'] = len(clientes[k]), len(compran_upsell[k])
-        nuevos = clientes_nuevos(c for c in cobros if fuente_de_cobro(c['por_clave'], c['balde']) == k)
-        fila['clientes_nuevos'] = len(nuevos)
+        de_la_fuente = [c for c in cobros if fuente_de_cobro(c['por_clave'], c['balde']) == k]
+        nuevos = clientes_nuevos(de_la_fuente)
+        # El CAC divide por clientes con venta (completo o split): quien solo dejó una seña todavía no es cliente.
+        fila['clientes_nuevos'] = len({c['cliente'] for c in de_la_fuente if c['es_venta']})
         fila['cash_anterior'] = sum(m for cliente, m in sin_venta[k].items() if cliente not in nuevos)
     etiquetas = {p['key']: p['label'] for p in PROCEDENCIAS}
     otras['detalle'] = [{'key': b, 'label': etiquetas.get(b, b), 'cobros': v['cobros'], 'monto': round(v['monto'], 2)}
@@ -154,6 +158,7 @@ def sumar_cobros(cobros):
 
 def _cobros_para_sumar(cobros, claves):
     """Los cobros del período como los espera `sumar_cobros`, con el balde por ORIGEN del cliente."""
+    from app.services.closer_service import NEW_CASH_TIPOS
     from app.services.comercial_service import ComercialService, clientes_de_ventas
 
     cliente_de = clientes_de_ventas(cobros)
@@ -161,7 +166,8 @@ def _cobros_para_sumar(cobros, claves):
     filas = []
     for cobro in cobros:
         _programa, tipo, es_venta = ComercialService.clasificar_venta(cobro)
-        filas.append({'monto': round(cash_neto(cobro), 2), 'es_venta': es_venta, 'es_cuota': tipo == 'cuota',
+        filas.append({'monto': round(cash_neto(cobro), 2), 'es_venta': es_venta, 'es_nuevo': tipo in NEW_CASH_TIPOS,
+                      'es_cuota': tipo == 'cuota',
                       'es_upsell': tipo == 'upsell', 'cliente': cliente_de.get(cobro.id) or f'cobro-{cobro.id}',
                       'por_clave': bool(claves.get(cobro.id)), 'balde': baldes[cobro.id][0],
                       # Cómo se cruza con las agendas (`compro_tras_asistir`): por su persona o por su cliente.

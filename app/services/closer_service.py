@@ -25,6 +25,10 @@ SALE_TIPO_TO_BUCKET = {
     'renovacion': 'renovacion',
 }
 REAL_SALE_TIPOS = ('completo', 'parcial')
+# New Cash (Mario, 17/12/2026): la plata de clientes NUEVOS del período = señas, pay in full y split. Las ventas se siguen
+# contando con `REAL_SALE_TIPOS` (una seña no es todavía una venta), pero su plata ya es new cash. Cuotas, upsells y
+# renovaciones no: esas son cash collected de ventas de antes.
+NEW_CASH_TIPOS = REAL_SALE_TIPOS + ('seña',)
 
 
 def _por_copia_sin_persona(email, instagram):

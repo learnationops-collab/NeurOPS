@@ -17,7 +17,7 @@ ESTADOS = {'cualificados': ('Calificado',), 'descalificados': ('Descalificado',)
            'sin_respuesta': ('Sin respuesta',), 'respondieron': ('Calificado', 'Descalificado', 'En conversación'),
            'pendientes': ('En conversación', 'Sin respuesta'),
            'entrantes': None}
-DE_REGISTROS = {'agendas': 'agendas_alta', 'ventas': 'ventas', 'new_cash': 'new_cash', 'gasto': 'gasto',
+DE_REGISTROS = {'agendas': 'agendas_alta', 'ventas': 'ventas', 'new_cash': 'new_cash', 'cash_total': 'cash_total', 'gasto': 'gasto',
                 'desc_apertura': 'desc_apertura', 'desc_setter': 'desc_setter'}
 
 _COLUMNAS_CONVERSACIONES = [

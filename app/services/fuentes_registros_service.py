@@ -154,13 +154,17 @@ def _cobros(fuente, metrica, desde, hasta, base=None):
     filas, suma = [], 0.0
     con_cliente = ficha_de_fila.personas_con_cliente(c.person_uuid for c, _ in pares)
     for cobro, f in pares:
-        if metrica in ('ventas', 'new_cash') + _DEL_SHOW_UP and not f['es_venta']:
+        if metrica in ('ventas',) + _DEL_SHOW_UP and not f['es_venta']:
+            continue
+        if metrica == 'new_cash' and not f['es_nuevo']:
             continue
         if asistentes is not None and fuentes_service.compro_tras_asistir(f, asistentes) != (metrica == 'ventas_asistieron'):
             continue
         _programa, tipo, es_venta = ComercialService.clasificar_venta(cobro)
         if es_venta:
             origen = 'Venta nueva del período'
+        elif f['es_nuevo']:
+            origen = 'Seña de un cliente nuevo del período'
         elif f['cliente'] in nuevos:
             origen = f"{TIPOS.get(tipo, 'Cobro')} de una venta nueva de este período"
         else:

@@ -223,6 +223,7 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     split) y todo lo cobrado (también cuotas y señas) de las personas que llegaron por esa palabra
     clave; además todos los cobros del período, los que no llegaron a ninguna y
     la palabra clave de cada cobro (para `fuentes_service`)."""
+    from app.services.closer_service import NEW_CASH_TIPOS
     cobros = [v for v in FinancialSale.query.filter(FinancialSale.date >= desde_dt,
                                                     FinancialSale.date <= hasta_dt).all()
               if venta_completada(v)]
@@ -234,7 +235,8 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     personas_por_grupo = defaultdict(set)
     sin_atribuir, sin_clave = 0, []
     for cobro in cobros:
-        es_venta = ComercialService.clasificar_venta(cobro)[2]
+        _programa, tipo, es_venta = ComercialService.clasificar_venta(cobro)
+        es_nuevo = tipo in NEW_CASH_TIPOS
         clave = claves[cobro.id]
         if not clave:
             sin_atribuir += 1 if es_venta else 0
@@ -242,18 +244,20 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
             continue
         neto = cash_neto(cobro)
         por_clave[clave]['cobrado'] += neto
-        if es_venta:
-            por_clave[clave]['ventas'] += 1
+        if es_nuevo:
             por_clave[clave]['new_cash'] += neto
             por_clave[clave]['cobros_venta'].append((cobro.id, round(neto, 2)))
+        if es_venta:
+            por_clave[clave]['ventas'] += 1
             por_clave[clave]['personas'].add(cliente_de.get(cobro.id) or f'cobro-{cobro.id}')
         grupo = atribucion.get((cobro.person_uuid, clave))
         if grupo:
             propia = por_clave[clave]['por_grupo'][grupo]
             propia['cobrado'] += neto
+            if es_nuevo:
+                propia['new_cash'] += neto
             if es_venta:
                 propia['ventas'] += 1
-                propia['new_cash'] += neto
                 persona = cliente_de.get(cobro.id) or f'cobro-{cobro.id}'
                 if persona not in personas_por_grupo[(clave, grupo)]:
                     personas_por_grupo[(clave, grupo)].add(persona)

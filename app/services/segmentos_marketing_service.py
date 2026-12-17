@@ -58,7 +58,7 @@ PERTENECE = {
     'reportadas': lambda h: h['t'] == 'agenda' and h['con_resultado'],
     'show_up': lambda h: h['t'] == 'agenda' and h['asistio'],
     'ventas': lambda h: h['t'] == 'cobro' and h['es_venta'],
-    'new_cash': lambda h: h['t'] == 'cobro' and h['es_venta'],
+    'new_cash': lambda h: h['t'] == 'cobro' and h.get('es_nuevo', h['es_venta']),
     'cash_total': lambda h: h['t'] == 'cobro',
     'leads': lambda h: h['t'] == 'lead',
 }
@@ -135,7 +135,7 @@ def _hechos(desde, hasta):
         fuente = fuentes_service.fuente_de_cobro(c['por_clave'], c['balde']) or 'otras'
         salida.append({'t': 'cobro', 'id': str(cobro.id), 'fuente': fuente, 'origen': _origen_de_cobro(fuente, c),
                        'closer': resolver_nombre_closer(cobro.email_vendedor), 'monto': c['monto'],
-                       'es_venta': c['es_venta'], 'seg': de_cobro[cobro.id], 'pais': pais_de_cobro[cobro.id],
+                       'es_venta': c['es_venta'], 'es_nuevo': c['es_nuevo'], 'seg': de_cobro[cobro.id], 'pais': pais_de_cobro[cobro.id],
                        'cliente': c['cliente']})  # la persona: compradores del CAC por segmento (`segmentos_costos`)
     salida.extend(_leads_de_setting(desde, hasta))
     return salida, fuentes_service._leads_de_workshop(desde, hasta)
