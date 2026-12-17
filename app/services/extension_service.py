@@ -26,6 +26,7 @@ MAX_MIEMBROS = 1100
 MAX_MUESTRAS = 2000
 MEET_ANTES = timedelta(minutes=30)
 MEET_DESPUES = timedelta(hours=4)
+VISTO_CADA = timedelta(minutes=10)
 
 
 def _iso(momento):
@@ -64,11 +65,36 @@ def _mensajes(evento):
     return salida
 
 
-def _pendientes(evento, mensajes, faltan, ahora):
+def registrar_visto(usuario, version, ahora=None):
+    """La extensión habló con Work: se guarda en el usuario (`dock_prefs.extension`) cada 10 minutos como mucho.
+    Commitea solo si guarda."""
+    from app import db
+
+    ahora = ahora or datetime.utcnow()
+    prefs = dict(usuario.dock_prefs or {})
+    previo = prefs.get('extension') or {}
+    try:
+        reciente = ahora - datetime.fromisoformat(previo.get('visto', '')[:-1]) < VISTO_CADA
+    except ValueError:
+        reciente = False
+    if reciente and previo.get('version') == version:
+        return
+    prefs['extension'] = {'visto': _iso(ahora), 'version': version}
+    usuario.dock_prefs = prefs
+    db.session.commit()
+
+
+def visto_de(usuario):
+    """{visto, version} de la última vez que la extensión de `usuario` habló con Work, o None."""
+    return (usuario.dock_prefs or {}).get('extension') if usuario else None
+
+
+def _pendientes(evento, mensajes, ahora):
     from app.services.workshop_avisos_service import _dia_local
 
     hoy = _dia_local(ahora)
-    n = len(faltan) + (not evento.whatsapp_url) + (not evento.whatsapp_url_antiguos)
+    # Los grupos por conjunto de anuncios son opcionales (ADR-W595): no cuentan como pendiente.
+    n = (not evento.whatsapp_url) + (not evento.whatsapp_url_antiguos)
     for m in mensajes:
         momento = datetime.fromisoformat(m['momento'][:-1])
         n += (not m['enviado'] and momento <= ahora and _dia_local(momento) == hoy)
@@ -103,7 +129,7 @@ def estado(ahora=None):
         'conjuntos': [{'id': c['id'], 'nombre': c['nombre']} for c in conjuntos if c['activo']],
         'wa_grupos': {k: {**v, 'telefonos': None} for k, v in (evento.wa_grupos or {}).items()},
         'mensajes': mensajes,
-        'pendientes': _pendientes(evento, mensajes, faltan, ahora),
+        'pendientes': _pendientes(evento, mensajes, ahora),
         'ahora': _iso(ahora),
     }
 

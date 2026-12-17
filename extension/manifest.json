@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Work · Learnation",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Lee los grupos del taller en WhatsApp Web y cuenta el vivo del Meet, y lo guarda en Work.",
   "icons": { "16": "icon.png", "48": "icon.png", "128": "icon.png" },
   "action": { "default_popup": "popup.html", "default_icon": "icon.png", "default_title": "Work" },

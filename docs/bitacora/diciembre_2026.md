@@ -1450,3 +1450,7 @@
 ### 17/12/2026 · «De link a agenda» cuenta cuántos de los que recibieron el link agendaron (ADR-W594)
 - Antes dividía las agendas del período por los links del período, y daba de menos: a Pau, 55 % del 1 al 16/12. Ahora es de las personas que llegaron a Link en el período, cuántas agendaron: 36 de 47, 76,6 %.
 - Agendó = pasó a Confirmación, el Inbox la dio por agendada o tiene una agenda con su Instagram ([link_cohorte.py](../../app/automatizaciones/link_cohorte.py)). Los períodos de antes del Inbox siguen con la cuenta vieja.
+
+### 17/12/2026 · «Workshop de la semana» con solo lo de Dari (ADR-W595)
+- La pantalla queda en dos columnas: «Hoy te toca» y, al costado, la extensión, su semana y los números del taller. Ya no muestra la campaña, las landings, Meta ni los recordatorios, ni le pide los grupos por conjunto de anuncios.
+- La extensión (1.0.2) avisa su versión y Work guarda cuándo se conectó; si no está conectada, la primera tarea es instalarla.

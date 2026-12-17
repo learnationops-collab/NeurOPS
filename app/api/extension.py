@@ -37,6 +37,11 @@ def con_token_de_extension(f):
     def envuelta(*args, **kwargs):
         if not current_user.is_authenticated or not (getattr(g, 'token_claims', None) or {}).get('ext'):
             return jsonify({'error': 'Conectá la extensión desde Work'}), 401
+        try:
+            servicio.registrar_visto(current_user, request.headers.get('X-Work-Ext-Version'))
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f'[EXT] No se pudo registrar la conexión: {e}')
         return f(*args, **kwargs)
     return envuelta
 

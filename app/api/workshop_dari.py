@@ -47,7 +47,7 @@ def dari_estado():
         # Sin el siguiente igual se muestra el de ahora.
         db.session.rollback()
         logger.error(f'No se pudieron crear los talleres siguientes al {evento.date}: {e}')
-    return jsonify(semana.estado(evento)), 200
+    return jsonify(semana.estado(evento, usuario=current_user)), 200
 
 
 @bp.route('/dari/<int:evento_id>/historial', methods=['GET'])
@@ -72,7 +72,7 @@ def dari_sumar_grupo(evento_id):
     except Exception as e:
         db.session.rollback()
         return error_interno(e, 'No se pudo guardar el grupo')
-    return jsonify(semana.estado(evento)), 200
+    return jsonify(semana.estado(evento, usuario=current_user)), 200
 
 
 @bp.route('/dari/<int:evento_id>', methods=['PUT'])

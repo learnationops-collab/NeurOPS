@@ -9,7 +9,7 @@ async function api(metodo, ruta, cuerpo) {
     try {
         const r = await fetch(`${base || BASE_DEFECTO}/api/ext${ruta}`, {
             method: metodo,
-            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'X-Work-Ext-Version': chrome.runtime.getManifest().version },
             body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         });
         const datos = await r.json().catch(() => ({}));

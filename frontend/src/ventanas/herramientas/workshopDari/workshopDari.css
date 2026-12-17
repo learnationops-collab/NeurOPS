@@ -50,46 +50,14 @@
 .ws-pegar{display:flex;gap:8px;margin-top:6px}
 .ws-pegar .ui-input{flex:1;min-width:0}
 .ws-vacio{margin:0;padding:12px;font-size:13px;color:var(--ln-text-muted)}
-.ws-solo{margin:0;padding:10px 12px;border:1px dashed var(--ws-bd);border-radius:12px;font-size:12.5px;color:var(--ln-text-muted)}
-.ws-solo b{color:var(--ln-text-in)}
+
 .ws-vivo{display:grid;gap:10px;padding-top:6px;border-top:1px solid var(--ws-bd)}
 
-/* Cómo viene el taller */
-.ws-estados{display:grid;gap:2px}
-.ws-es{display:flex;align-items:flex-start;gap:12px;padding:9px 6px;border-radius:10px}
-.ws-es-ic{width:24px;height:24px;flex-shrink:0;margin-top:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:13px;font-weight:900}
-.ws-es-ic svg{width:13px;height:13px;stroke-width:3}
-.ws-es--ok .ws-es-ic{background:var(--ws-ok);color:#04140d}
-.ws-es--ok .ws-tx>b{color:var(--ln-text-muted)}
-.ws-es--falta{background:color-mix(in srgb,var(--ws-warn) 11%,transparent)}
-.ws-es--falta .ws-es-ic{background:var(--ws-warn);color:#1a1204}
-.ws-es--curso .ws-es-ic{background:conic-gradient(var(--ws-mg) calc(var(--p,0)*1%),var(--ws-bd) 0);
-  -webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}
-.ws-es--luego .ws-es-ic{border:2px dashed var(--ln-border-main,var(--ws-bd))}
-.ws-es--luego .ws-tx>b{color:var(--ln-text-muted)}
-.ws-barra{display:block;height:6px;margin:6px 0 2px;border-radius:3px;background:var(--ws-bd);overflow:hidden}
-.ws-barra i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ws-mg),#ff6ad5);transition:width .6s ease}
-.ws-num{font-variant-numeric:tabular-nums}
 .ws-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ws-nums div{padding:10px;border:1px solid var(--ws-bd);border-radius:11px;background:var(--ln-inset-bg)}
 .ws-nums small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ln-text-faint)}
 .ws-nums b{font-size:20px;font-weight:900;color:var(--ln-text-in);font-variant-numeric:tabular-nums}
 @media (max-width:560px){.ws-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* La semana */
-.ws-ley{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--ln-text-muted)}
-.ws-ley i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:3px;background:var(--c)}
-.ws-semana{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.ws-dia{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:150px;padding:11px;border:1px solid var(--ws-bd);border-radius:12px;background:var(--ln-inset-bg)}
-.ws-dia>span{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ln-text-muted)}
-.ws-dia.hoy{border-color:var(--ws-mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--ws-mg) 12%,transparent)}
-.ws-dia.taller{border-color:var(--ws-az)}
-.ws-ev{display:grid;gap:1px;padding:6px 8px;border-left:3px solid var(--c);border-radius:8px;font-size:11.5px;line-height:1.3;
-  background:color-mix(in srgb,var(--c) 13%,transparent)}
-.ws-ev b{color:var(--ln-text-in)}.ws-ev span{color:var(--ln-text-muted);overflow:hidden;text-overflow:ellipsis}
-.ws-ev.hecho{opacity:.55}
-.ws-c--campana{--c:var(--ws-mg)}.ws-c--grupo{--c:var(--ws-wa)}.ws-c--privado{--c:var(--ws-az)}.ws-c--taller{--c:var(--ws-warn)}
 
 /* Modales */
 .ws-modal{width:min(620px,calc(100vw - 32px))}
@@ -133,3 +101,34 @@
 .wd-editar{display:grid;gap:8px;padding:12px;border:1px solid var(--ln-border-subtle);border-radius:12px;background:var(--ln-inset-bg)}
 .wd-editar .ui-input[type=time]{width:110px}
 .wd-titulo{flex:1;min-width:180px}
+
+/* Columna derecha (ADR-W595): extensión, tu semana y números. */
+.ws-lado{display:grid;gap:16px;align-content:start;min-width:0}
+.ws-ic{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.ws-ic svg{width:17px;height:17px}
+.ws-ext{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.ws-ext--falta{border-color:color-mix(in srgb,var(--ws-warn) 55%,transparent)}
+.ws-dias{display:grid;gap:6px}
+.ws-d{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ws-bd);border-radius:11px;font-size:13px}
+.ws-d-n{width:92px;flex-shrink:0;font-weight:800;color:var(--ln-text-in)}
+.ws-d-n::first-letter{text-transform:uppercase}
+.ws-d-q{flex:1;font-size:12px;color:var(--ln-text-muted)}
+.ws-d.hoy{border-color:color-mix(in srgb,var(--ws-mg) 60%,transparent);background:color-mix(in srgb,var(--ws-mg) 7%,transparent)}
+.ws-d.taller .ws-d-n{color:var(--ws-mg)}
+.ws-pts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.ws-pts i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ln-border-main,var(--ws-bd))}
+.ws-pts i.ok{background:var(--ws-ok);border-color:var(--ws-ok)}
+.ws-pts i.mal{background:var(--ws-warn);border-color:var(--ws-warn)}
+.ws-nums em{display:block;margin-top:2px;font-style:normal;font-size:10.5px;color:var(--ln-text-faint)}
+
+/* Filas de estado (las usa el modal «Siguiente»). */
+.ws-estados{display:grid;gap:2px}
+.ws-es{display:flex;align-items:flex-start;gap:12px;padding:9px 6px;border-radius:10px}
+.ws-es-ic{width:24px;height:24px;flex-shrink:0;margin-top:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.ws-es--ok .ws-es-ic{background:var(--ws-ok);color:#04140d}
+.ws-es--ok .ws-tx>b{color:var(--ln-text-muted)}
+.ws-es--falta{background:color-mix(in srgb,var(--ws-warn) 11%,transparent)}
+.ws-es--falta .ws-es-ic{background:var(--ws-warn);color:#1a1204}
+.ws-es--luego .ws-es-ic{border:2px dashed var(--ln-border-main,var(--ws-bd))}
+.ws-es--luego .ws-tx>b{color:var(--ln-text-muted)}

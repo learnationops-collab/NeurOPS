@@ -1,11 +1,12 @@
 // «Hoy te toca»: lo que Dari hace hoy con la hora, primero. Pegar los grupos que faltan, mandar los mensajes del grupo
-// (copiar y abrir; queda tildado en Work) y, el día del taller, los conteos del vivo. Lo que sale solo va al pie.
+// (copiar y abrir; queda tildado en Work), el grupo del taller siguiente y, el día del taller, el vivo. Lo que sale solo no se muestra (ADR-W595).
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button, Input, toast } from '../../../components/standard';
 import PestanaVivo from './PestanaVivo';
-import { copiarYAbrir, diaDe, hoyArg, sumarDias, textoFinal } from './useMensajes';
-import { horaEn, mensajeDe, ZONA_TALLER } from './useWorkshopDari';
+import { extensionConectada } from './Lateral';
+import { copiarYAbrir, hoyArg, sumarDias, textoFinal } from './useMensajes';
+import { diaCorto, horaEn, mensajeDe, ZONA_TALLER } from './useWorkshopDari';
 
 function Pegar({ placeholder, onGuardar }) {
     const [url, setUrl] = useState('');
@@ -48,7 +49,15 @@ export default function Hoy({ estado, mensajes }) {
     const t = datos.taller;
     const hoy = hoyArg();
     const tareas = [];
+    const esElDia = t.date === hoy;
+    const sig = datos.siguiente;
 
+    if (!extensionConectada(datos.extension)) {
+        tareas.push(<Tarea key="ext" hora="—" rotulo="una vez" titulo="Instalá la extensión «Work»"
+            accion={<Button variant="primary" onClick={() => { window.location.href = '/api/ext/descargar'; }}>Bajar</Button>}>
+            <p>Descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y tocá «Cargar descomprimida». Después abrí Work una vez.</p>
+        </Tarea>);
+    }
     if (!t.whatsapp_url) {
         tareas.push(<Tarea key="nuevos" hora="—" rotulo="hoy" titulo="Pegar el link del grupo nuevo">
             <p>Es el que reciben las landings.</p>
@@ -57,17 +66,15 @@ export default function Hoy({ estado, mensajes }) {
     }
     if (!t.whatsapp_url_antiguos) {
         tareas.push(<Tarea key="antiguos" hora="—" rotulo="hoy" titulo="Pegar el link del grupo de antiguos">
-            <p>Lo lleva la invitación de la campaña: sin él no sale.</p>
+            <p>A ese grupo llegan los que vienen por la invitación.</p>
             <Pegar placeholder="https://chat.whatsapp.com/…" onGuardar={(url) => estado.guardarTaller(t.id, { whatsapp_url_antiguos: url })} />
         </Tarea>);
     }
-    if (datos.grupos_faltan.length) {
-        const n = datos.grupos_faltan.length;
-        tareas.push(<Tarea key="conjuntos" hora="—" rotulo="hoy" titulo={n === 1 ? 'Crear el grupo de un conjunto de anuncios' : `Crear ${n} grupos de conjuntos de anuncios`}>
-            <p>Mientras no tengan grupo, sus landings mandan al grupo nuevo.</p>
-            {datos.grupos_faltan.map((c) => (
-                <Pegar key={c.id} placeholder={`${c.nombre} · chat.whatsapp.com/…`} onGuardar={(url) => estado.sumarGrupo(c.id, url)} />
-            ))}
+    // Los grupos por conjunto de anuncios son opcionales y no se le piden (ADR-W595).
+    if (esElDia && sig && !sig.whatsapp_url) {
+        tareas.push(<Tarea key="siguiente" hora="antes" rotulo="del vivo" titulo={`Grupo nuevo del ${diaCorto(sig.fecha)}`}>
+            <p>Media hora después de que arranca el vivo, las landings pasan al taller siguiente.</p>
+            <Pegar placeholder="https://chat.whatsapp.com/…" onGuardar={(url) => estado.guardarTaller(sig.id, { whatsapp_url: url })} />
         </Tarea>);
     }
 
@@ -91,9 +98,11 @@ export default function Hoy({ estado, mensajes }) {
 
     const dari = tareas.length;
     const hechas = delGrupo.filter((m) => m.enviado_at).length;
-    const tanda = datos.campana.de_este ? datos.campana.hoy : null;
-    const privados = (mensajes.datos?.broadcast.pasos || []).filter((p) => diaDe(p.momento) === hoy).length;
-    const esElDia = t.date === hoy;
+    // Un día sin mensajes al grupo dice cuál es el próximo.
+    const proximo = !delGrupo.length && mensajes.datos
+        ? mensajes.datos.mensajes.map((m) => ({ ...m, dia: sumarDias(t.date, m.dias) })).filter((m) => m.dia > hoy)
+            .sort((a, b) => `${a.dia}${a.hora}`.localeCompare(`${b.dia}${b.hora}`))[0]
+        : null;
 
     return (
         <section className="ws-card">
@@ -102,14 +111,8 @@ export default function Hoy({ estado, mensajes }) {
                 <div><p className="ws-lbl">{new Intl.DateTimeFormat('es', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: ZONA_TALLER }).format(new Date())}</p><h2>Hoy te toca</h2></div>
             </div>
             {tareas}
-            {!dari && <p className="ws-vacio">Hoy no tenés nada a mano: lo de hoy sale solo.</p>}
-            {tanda && tanda.tipo === 'tanda' && (
-                <Tarea hora="9:00" rotulo="solo" titulo={tanda.salio != null ? `Campaña · ${tanda.salio} invitaciones` : `Campaña · ${tanda.plan || 0} invitaciones`}
-                    hecha={tanda.salio != null}>
-                    <p>{tanda.salio != null ? `Ya salió · ${datos.campana.sumaron} pidieron acceso en la semana` : 'Sale sola a las 9:00'}</p>
-                </Tarea>
-            )}
-            {privados > 0 && <p className="ws-solo">También salen solos <b>{privados} recordatorios privados</b> hoy.</p>}
+            {!dari && <p className="ws-vacio">Hoy no tenés nada para hacer a mano.</p>}
+            {proximo && <p className="ws-vacio">Hoy no hay mensajes al grupo. El próximo: {diaCorto(proximo.dia)} a las {proximo.hora}, «{proximo.titulo}».</p>}
             {esElDia && (
                 <div className="ws-vivo">
                     <p className="ws-lbl">El vivo</p>

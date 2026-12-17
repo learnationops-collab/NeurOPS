@@ -1,14 +1,13 @@
 // «Workshop de la semana» (súper plan de workshops, Fase 1; mockup docs/mockups/workshop-semana/): la herramienta de
 // Dari es una sola pantalla, el taller de esta semana. Título y botones en una fila: Siguiente (con un punto: amarillo
-// si le falta el grupo), Historial, editar este taller y la ayuda. Abajo, «Hoy te toca», «Cómo viene el taller» y la
-// semana. Reemplaza las pestañas Taller, En vivo, Mensajes, Analizar, New Workshop y Broadcasts.
+// si le falta el grupo), Historial, editar este taller y la ayuda. Abajo, «Hoy te toca» a la izquierda y, a la
+// derecha, la extensión, su semana y los números (ADR-W595, mockup v2 variante A). Lo que sale solo no se muestra.
 import { useState } from 'react';
 import { CalendarDays, HelpCircle, History, Pencil } from 'lucide-react';
 import { Button, Chip, EmptyState, IconButton } from '../../../components/standard';
-import ComoViene from './ComoViene';
 import Hoy from './Hoy';
+import { ExtensionCard, extensionConectada, Numeros, TuSemana } from './Lateral';
 import { ModalAyuda, ModalEditar, ModalHistorial, ModalSiguiente } from './Modales';
-import Semana from './Semana';
 import { useMensajes } from './useMensajes';
 import { fechaLarga, horaEn, useWorkshopDari, ZONA_TALLER } from './useWorkshopDari';
 import '../../../pages/comercial/comercial.css';
@@ -29,7 +28,6 @@ function Pantalla({ estado }) {
     const [modal, setModal] = useState(null);
     const cerrar = () => { setModal(null); estado.recargar(); };
     const sig = datos.siguiente;
-    const c = datos.campana;
     return (
         <div className="ws">
             <header className="ws-cab">
@@ -38,8 +36,7 @@ function Pantalla({ estado }) {
                     <h1>{t.inicio_at ? `${fechaLarga(t.inicio_at)} · ${horaEn(t.inicio_at, ZONA_TALLER)}` : t.date}</h1>
                     <span className="ws-chips">
                         <Chip subtle color="var(--brand-secondary, #FF3FA4)">{faltan(t.date)}</Chip>
-                        {c.activa && c.de_este && !c.falta && <Chip subtle color="var(--ln-success, #1f9d6b)">Campaña activa</Chip>}
-                        {c.activa && c.falta && <Chip subtle color="var(--ln-warning, #c98a14)">Campaña frenada</Chip>}
+                        {!extensionConectada(datos.extension) && <Chip subtle color="var(--ln-warning, #c98a14)">Extensión sin conectar</Chip>}
                     </span>
                 </div>
                 <span className="ws-sp" />
@@ -52,9 +49,12 @@ function Pantalla({ estado }) {
             </header>
             <div className="ws-grilla">
                 <Hoy estado={estado} mensajes={mensajes} />
-                <ComoViene datos={datos} mensajes={mensajes} />
+                <div className="ws-lado">
+                    <ExtensionCard ext={datos.extension} />
+                    <TuSemana datos={datos} mensajes={mensajes} />
+                    <Numeros datos={datos} />
+                </div>
             </div>
-            <Semana datos={datos} mensajes={mensajes} />
             {modal === 'siguiente' && <ModalSiguiente estado={estado} onClose={cerrar} />}
             {modal === 'editar' && <ModalEditar estado={estado} onClose={cerrar} />}
             {modal === 'historial' && <ModalHistorial estado={estado} onClose={() => setModal(null)} />}
