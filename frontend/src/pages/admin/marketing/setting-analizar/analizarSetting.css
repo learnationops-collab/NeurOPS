@@ -220,6 +220,8 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
     color: var(--text-muted); transition: color .15s ease; }
 .dc-shell .sa-hd-txt > span { overflow: hidden; text-overflow: ellipsis; }
 .dc-shell .sa-tw--cols th:hover .sa-hd-txt, .dc-shell .sa-tw--cols th[data-orden] .sa-hd-txt { color: var(--text-on-surface); }
+/* El ROAS no se corta en «…» cuando la columna queda justa. */
+.dc-shell .sa-tw--cols td:has(> .sa-roas) { overflow: visible; text-overflow: clip; }
 .dc-shell .sa-tw--cols th[data-col] .sa-orden { left: -6px; bottom: -6px; width: 14px; height: 14px; }
 /* Los controles de la tabla en la cabecera de la página. */
 .dc-shell .ui-ibtn.sa-selcol-btn { position: relative; }

@@ -44,7 +44,7 @@ const rotuloDeFicha = (c) => {
 
 const Esqueleto = ({ parte }) => (parte === 'tabla' ? (
     <Skeleton label="Cargando las palabras clave…">
-        <div className="tc"><SkeletonPanel className="panel" rows={7} rowHeight={52} step={0} /></div>
+        <div className="tc"><SkeletonPanel className="panel sa-esq-tabla" rows={7} rowHeight={52} step={0} /></div>
     </Skeleton>
 ) : (
     <Skeleton label="Cargando Setting…">
