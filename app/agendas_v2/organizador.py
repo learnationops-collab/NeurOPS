@@ -98,7 +98,6 @@ def invitado(user):
     """A quién invita team@ por `user` (closer o staff): su calendario de destino si eligió uno que no es el
     principal (Google lo deja como invitado y el evento cae ahí), si no su correo (ADR-W566). Con el correo,
     la invitación iba a su calendario principal (Marlon, 12/12/2026)."""
-    from app.agendas_v2.modelos import SchedPerfil
     from app.models import GoogleCalendarToken
 
     if not user:
@@ -108,10 +107,29 @@ def invitado(user):
     email = (user.email or '').strip().lower()
     # Con team@ conectada como su cuenta (sesiones de la Academia), su calendario de destino es de team@ y la
     # persona quedaría sin invitar: ahí va su correo. La cuenta conectada puede no ser la de Work (Mario).
-    perfil = SchedPerfil.query.filter_by(user_id=user.id).first()
-    datos = perfil.datos if perfil and isinstance(perfil.datos, dict) else {}
-    con_equipo = ((datos.get('academia') or {}).get('cuenta') or '').lower() == cuenta()
+    con_equipo = _con_equipo(user.id)
     return cal if not con_equipo and cal != 'primary' and '@' in cal and cal != email else (email or None)
+
+
+def _con_equipo(user_id):
+    """¿Tiene team@ conectada como su cuenta de Google (sesiones de la Academia)?"""
+    from app.agendas_v2.modelos import SchedPerfil
+
+    perfil = SchedPerfil.query.filter_by(user_id=user_id).first()
+    datos = perfil.datos if perfil and isinstance(perfil.datos, dict) else {}
+    return ((datos.get('academia') or {}).get('cuenta') or '').lower() == cuenta()
+
+
+def llamadas_propias(user_id):
+    """El calendario de llamadas de team@ de quien tiene team@ como su cuenta, o None. A esa persona se la invita
+    por correo y la llamada no cae en ningún calendario que su disponibilidad revise: se lee este directo
+    (Dari, 17/12/2026: un onboarding se reservó encima de una triage)."""
+    from app.models import Integration
+
+    if not _con_equipo(user_id):
+        return None
+    fila = Integration.query.filter_by(key=f'llamadas_calendario_{user_id}').first()
+    return ((fila.payload_config or {}) if fila else {}).get('calendar_id')
 
 
 def invitaciones_de(user):

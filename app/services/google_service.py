@@ -287,12 +287,18 @@ class GoogleService:
     def calendarios_de_conflicto(token):
         """Los calendarios que se revisan antes de ofrecer al usuario: los que eligió o, si no eligió,
         el de destino y el principal."""
+        from app.agendas_v2.organizador import llamadas_propias
+
         if token is None:
             return []
         elegidos = token.calendarios_conflicto
         if isinstance(elegidos, list):
-            return [c for c in elegidos if isinstance(c, str) and c][:20]
-        return list(dict.fromkeys([token.google_calendar_id or 'primary', 'primary']))
+            lista = [c for c in elegidos if isinstance(c, str) and c][:20]
+        else:
+            lista = list(dict.fromkeys([token.google_calendar_id or 'primary', 'primary']))
+        # Con team@ como su cuenta, sus llamadas no caen en ninguno de esos: va su calendario de llamadas.
+        llamadas = llamadas_propias(token.user_id)
+        return lista + [llamadas] if llamadas and llamadas not in lista else lista
 
     @staticmethod
     def franjas_ocupadas(user_id, desde, hasta):

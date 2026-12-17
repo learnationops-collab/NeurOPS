@@ -1415,3 +1415,6 @@
 ### 17/12/2026 · El buscador del espacio del closer encuentra a las personas
 - La lupa (Ctrl+P) y «Buscar lead» (`/closer/leads/search`) buscan sin importar tildes ni mayúsculas («estefania» encuentra a «Estefanía»), por partes del nombre en cualquier orden y también por el nombre y el usuario de la conversación de Instagram de la persona, donde suele estar el apodo («stefy»). Mira el cliente, su persona y todos sus datos (`app/services/busqueda_personas.py`). Los más nuevos primero.
 - Si la búsqueda falla, el desplegable lo dice («No se pudo buscar») en vez de quedar vacío. Pedido de Mario.
+
+### 17/12/2026 · Lo ocupado de Dari incluye sus llamadas de team@
+- Dari tiene team@ conectada como su cuenta de Google, así que team@ la invita a sus triages por correo y esas llamadas no caían en ningún calendario que su disponibilidad revisa («Sesiones de Dari»): el 17/12 un onboarding de la Academia se reservó encima de una triage. Ahora, a quien tiene team@ como cuenta, los calendarios de conflicto le suman su calendario de llamadas de team@ (`organizador.llamadas_propias`). Vale para lo que se ofrece, para la Agenda de la Academia y para la traza.
