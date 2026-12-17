@@ -27,8 +27,9 @@ import { parseUtcIso } from '../../../utils/datetime';
 
 export const fmt = {
     money: (v) => (v === null || v === undefined ? '—' : `$${Math.round(v).toLocaleString('en-US')}`),
-    pct: (v) => (v === null || v === undefined ? '—' : `${v}%`),
-    num: (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US')),
+    // Como mucho un decimal (29.15625 → 29.2%): los promedios del pie de las Comparativas salían con todos los decimales.
+    pct: (v) => (v === null || v === undefined ? '—' : `${Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`),
+    num: (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })),
     porFormato: (v, formato) => (formato === 'money' ? fmt.money(v) : formato === 'pct' ? fmt.pct(v) : fmt.num(v)),
     hora: (iso) => (iso ? iso.slice(11, 16) : ''),
     fecha: (iso) => {
