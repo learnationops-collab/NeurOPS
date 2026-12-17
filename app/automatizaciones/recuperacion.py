@@ -11,8 +11,13 @@ No trae el anuncio de Meta (`referral`): la API de conversaciones no lo da.
 import logging
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy.exc import IntegrityError
+
 from app import db
+from app.automatizaciones import guia_avance, perfil
 from app.automatizaciones.modelos import IgContacto, IgMensaje
+from app.automatizaciones.motor import Motor
+from app.automatizaciones.nucleo import eventos as ev
 from app.models.instagram import InstagramWebhookEvento
 
 logger = logging.getLogger(__name__)
@@ -21,6 +26,8 @@ RECUPERAR_CADA = timedelta(seconds=60)
 # Solo DMs recientes: más viejos ya no se contestan (ANTIGUEDAD_MAXIMA en servicio.py).
 VENTANA = timedelta(minutes=15)
 MISMO_MENSAJE = timedelta(seconds=5)
+# Tras un corte o un arranque: hasta dónde se busca lo que no llegó.
+HASTA_ATRAS = timedelta(hours=24)
 
 _ultima = None
 
@@ -52,27 +59,60 @@ def _ya_esta(igsid, texto, enviado):
 
 
 def recuperar(transporte, momento, forzar=False):
-    """Guarda como eventos pendientes los DMs de leads que no llegaron por el webhook. Devuelve cuántos."""
+    """Guarda los DMs de leads que no llegaron por el webhook. Devuelve cuántos.
+    Los de los últimos VENTANA van como eventos pendientes (el motor los contesta). Tras un corte (el
+    proceso recién arranca, o pasó más de VENTANA desde la última vuelta) se mira hasta HASTA_ATRAS:
+    lo más viejo que VENTANA se carga en el Inbox sin flujo, porque contestarlo tarde lo repetiría
+    si el equipo ya escribió a mano (corte del 17/12/2026)."""
     global _ultima
     if not forzar and _ultima is not None and momento - _ultima < RECUPERAR_CADA:
         return 0
+    desde = momento - HASTA_ATRAS if _ultima is None else min(_ultima, momento - VENTANA)
+    desde = max(desde, momento - HASTA_ATRAS)
     _ultima = momento
     cuenta = transporte.cuenta_id_ig()
     if not cuenta:
         return 0
+    profundo = desde < momento - VENTANA
+    lista = (transporte.mensajes_recientes(conversaciones=50, por_conversacion=15, desde=desde) if profundo
+             else transporte.mensajes_recientes())
+    motor = None
     nuevos = 0
-    for m in transporte.mensajes_recientes():
+    for m in lista:
         mid, emisor, texto = m.get('id'), (m.get('from') or {}).get('id'), m.get('message')
         enviado = _momento(m.get('created_time'))
         # Solo texto del lead: los ecos de la cuenta pausarían el bot como si escribiera el equipo.
-        if not (mid and emisor and texto and enviado) or str(emisor) == cuenta or enviado < momento - VENTANA:
+        if not (mid and emisor and texto and enviado) or str(emisor) == cuenta or enviado < desde:
             continue
         if IgMensaje.query.filter_by(mid=mid).first() or _ya_esta(str(emisor), texto, enviado):
             continue
         payload = _payload(cuenta, str(emisor), mid, texto, enviado)
-        db.session.add(InstagramWebhookEvento(tipos='recuperado', payload=payload))
+        if enviado >= momento - VENTANA:
+            db.session.add(InstagramWebhookEvento(tipos='recuperado', payload=payload))
+        else:
+            motor = motor or Motor(transporte, momento)
+            if not cargar_sin_flujo(motor, payload, momento):
+                continue
         nuevos += 1
     if nuevos:
         db.session.commit()
         logger.warning(f'[MOTOR IG] {nuevos} DM(s) recuperados por la API: el webhook no los trajo')
     return nuevos
+
+
+def cargar_sin_flujo(motor, payload, momento):
+    """Guarda el DM en el Inbox (pendiente para el equipo) sin pasar por flujos. False si ya estaba."""
+    evento = ev.leer(payload)[0]
+    try:
+        with db.session.begin_nested():  # otro proceso pudo guardar el mismo `mid` (único)
+            contacto = motor._contacto(evento)
+            if not motor._registrar_entrante(contacto, evento):
+                return False
+    except IntegrityError:
+        return False
+    guia_avance.al_responder(contacto, motor._entrante)
+    if not contacto.username:
+        perfil.si_falta(motor.transporte, contacto, momento)
+    db.session.add(InstagramWebhookEvento(tipos='recuperado', payload=payload, procesado_en=momento,
+                                          resultado='cargado_sin_flujo'))
+    return True

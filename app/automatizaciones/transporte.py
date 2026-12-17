@@ -70,7 +70,7 @@ class TransporteSimulado:
     def cuenta_id_ig(self):
         return None  # sin cuenta no hay nada que recuperar
 
-    def mensajes_recientes(self):
+    def mensajes_recientes(self, **_):
         return []
 
 
@@ -130,13 +130,24 @@ class TransporteMeta:
             self._cuenta_ig = str(self._get('me', {'fields': 'user_id'}).get('user_id') or '')
         return self._cuenta_ig or None
 
-    def mensajes_recientes(self, conversaciones=25, por_conversacion=5):
+    def mensajes_recientes(self, conversaciones=25, por_conversacion=5, desde=None, paginas=10):
         """Los últimos mensajes de las conversaciones más recientes ({id, created_time, from, message}).
-        Para recuperar los DMs que el webhook no trajo (`recuperacion.py`). [] si la API falla."""
+        Para recuperar los DMs que el webhook no trajo (`recuperacion.py`). [] si la API falla.
+        Con `desde` (datetime UTC naive) pasa de página hasta llegar a conversaciones más viejas que eso."""
         campos = f'updated_time,messages.limit({por_conversacion}){{id,created_time,from,message}}'
-        datos = self._get(f'{self.cuenta_id}/conversations',
-                          {'platform': 'instagram', 'fields': campos, 'limit': conversaciones})
-        return [m for c in datos.get('data') or [] for m in (c.get('messages') or {}).get('data') or []]
+        params = {'platform': 'instagram', 'fields': campos, 'limit': conversaciones}
+        mensajes = []
+        for _ in range(paginas if desde else 1):
+            datos = self._get(f'{self.cuenta_id}/conversations', params)
+            filas = datos.get('data') or []
+            mensajes += [m for c in filas for m in (c.get('messages') or {}).get('data') or []]
+            siguiente = ((datos.get('paging') or {}).get('cursors') or {}).get('after')
+            actualizadas = [c.get('updated_time') or '' for c in filas]
+            # ISO con el mismo huso: el orden de texto es el de fecha
+            if not (filas and siguiente) or min(actualizadas) < desde.strftime('%Y-%m-%dT%H:%M:%S'):
+                break
+            params = {**params, 'after': siguiente}
+        return mensajes
 
     def _get(self, ruta, params):
         if not self.token:

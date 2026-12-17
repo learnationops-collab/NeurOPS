@@ -1419,3 +1419,10 @@
 ### 17/12/2026 · Lo ocupado de Dari incluye sus llamadas de team@
 - Dari tiene team@ conectada como su cuenta de Google, así que team@ la invita a sus triages por correo y esas llamadas no caían en ningún calendario que su disponibilidad revisa («Sesiones de Dari»): el 17/12 un onboarding de la Academia se reservó encima de una triage. Ahora, a quien tiene team@ como cuenta, los calendarios de conflicto le suman su calendario de llamadas de team@ (`organizador.llamadas_propias`). Vale para lo que se ofrece, para la Agenda de la Academia y para la traza.
 - También le cuentan como ocupado las reuniones de «🎥 Team Meetings» a las que está invitada (su invitación le llega al correo, que tampoco se revisaba): las sesiones de la Academia se le reservaban encima de las reuniones.
+### 17/12/2026 · El anuncio de las entradas que llegan sin él se deduce por la palabra (ADR-W586)
+- Meta manda el anuncio solo cuando la persona toca el botón; si escribe la palabra, llega sin él (2 de cada 3 entradas). Ahora, al terminar cada sincronización de Meta, esas entradas por DM toman el anuncio de la palabra cuando un conjunto junta el 80 % de las conversaciones del día, marcadas como deducidas (`aut_ejecuciones.meta_ad_inferido`, migración `b3e5d7f9a1c2`).
+- Si la palabra se reparte entre conjuntos (CEREBRO), no se elige. Los comentarios quedan afuera.
+
+### 17/12/2026 · Los DMs que se perdieron en la caída del servidor vuelven al Inbox
+- La caída de producción de la madrugada del 17/12 (03:31 a 11:59 UTC) dejó 46 DMs de 36 leads fuera de Work: Meta no los reenvió y la recuperación solo miraba 15 minutos atrás. Lo avisó Eli en el Ágora.
+- La recuperación ahora, al arrancar el servidor o tras un hueco de más de 15 minutos, busca hasta 24 h atrás en la API de Meta. Lo más viejo que 15 minutos entra al Inbox como pendiente, sin disparar flujos (para no repetir lo que el equipo ya contestó a mano); lo reciente sigue pasando por el motor.
