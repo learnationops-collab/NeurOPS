@@ -144,7 +144,7 @@ class TransporteMeta:
             siguiente = ((datos.get('paging') or {}).get('cursors') or {}).get('after')
             actualizadas = [c.get('updated_time') or '' for c in filas]
             # ISO con el mismo huso: el orden de texto es el de fecha
-            if not (filas and siguiente) or min(actualizadas) < desde.strftime('%Y-%m-%dT%H:%M:%S'):
+            if not (desde and filas and siguiente) or min(actualizadas) < desde.strftime('%Y-%m-%dT%H:%M:%S'):
                 break
             params = {**params, 'after': siguiente}
         return mensajes
