@@ -1408,3 +1408,6 @@
 
 ### 16/12/2026 · Sesiones 1 a 1 del Ágora en Team Meetings (ADR-W586)
 - Endpoints nuevos para la Academia: `POST /agenda/sesiones` crea con team@, en «🎥 Team Meetings», una reunión de una sola vez con Meet, notas y grabación, invitando a los dos; `PATCH` la cambia de horario (mismo Meet) y `DELETE` la cancela. Los usa la propuesta de sesión del Ágora (Academia ADR-417).
+
+### 16/12/2026 · Sesiones del Ágora que se repiten (ADR-W587)
+- `/agenda/sesiones` acepta `repetir` (cada semana o de lunes a viernes): la sesión queda como serie en Team Meetings, a la misma hora local. Terminar una serie que ya tuvo fechas la corta hoy sin borrar lo pasado.

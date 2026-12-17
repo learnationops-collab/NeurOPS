@@ -5007,3 +5007,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** endpoints aparte, `POST /agenda/sesiones`, `PATCH` y `DELETE /agenda/sesiones/<id>`, que escriben con team@ en Team Meetings una reunión de una sola vez: Meet de team@ con notas, transcripción y grabación automáticas (`activar_artefactos`) y la marca de `asegurar_notas`, y Google les avisa a los dos. Mover cambia solo el horario (mismo Meet). Acá no se guarda nada: la Academia guarda el event_id.
 - **Qué se pierde:** si team@ no está conectada o no puede editar Team Meetings, la sesión no se crea (la Academia lo avisa y la propuesta queda pendiente). No entran al anuncio de 20 minutos de ADR-W585 (son de a dos): las avisa la Academia en la directa.
 - **Consecuencias:** sin tablas. Aparecen solas en la Agenda de la Academia (`reuniones_fechas` lee las de una sola vez); se limpia su caché al crear, mover o borrar.
+
+## ADR-W587: sesiones del Ágora que se repiten
+
+- **Fecha:** 2026-12-16 · **Subsistema:** Reuniones del equipo (`agendas_v2/sesiones_agora.py`, `api/external/agenda_sesiones.py`) · **Estado:** implementado. Sigue a ADR-W586; par en la Academia: ADR-418.
+- **Contexto:** las sesiones del Ágora ahora pueden ser de un grupo y repetirse (reuniones regulares, pedido de Santi del 16/12).
+- **Decisión:** `POST` y `PATCH /agenda/sesiones` aceptan `repetir` = {frecuencia: weekly|weekdays, tz}: la sesión es una serie semanal en Team Meetings (el día del primer horario, o de lunes a viernes) con la hora local de esa zona, para que no se corra con el horario de verano. Mover cambia la serie entera. Borrar una serie que ya tuvo fechas la corta hoy con `UNTIL` (lo pasado queda, con sus notas); si no tuvo ninguna, la borra. Los grupos no cambian nada acá: son más invitados.
+- **Qué se pierde:** sin fecha de fin ni fechas salteadas desde el Ágora.
+- **Consecuencias:** sin tablas. Como cualquier serie de Team Meetings, la toman `asegurar_notas` y Leadership (rituals, ADR-W134). El anuncio de 20 minutos de ADR-W585 no las toma (no están en `anuncios.CANALES`): avisa la Academia en la conversación.
