@@ -136,3 +136,28 @@ def chat_agendas_por_dia():
     except Exception as e:
         logger.error(f'chat agendas por día: {e}')
         return jsonify({'error': 'No se pudieron contar las agendas'}), 500
+
+
+@bp.route('/chat/marketing-por-dia', methods=['GET'])
+@require_academy_token
+def chat_marketing_por_dia():
+    """Las cifras de Marketing de cada día para la columna de Marketing › Reportes (ADR-W592, Academia ADR-425).
+
+    ?desde=YYYY-MM-DD&hasta=YYYY-MM-DD (días del equipo; hasta 62, hoy cuenta hasta ahora)."""
+    from datetime import date
+
+    from app.services import reporte_marketing
+    try:
+        desde = date.fromisoformat(request.args.get('desde', ''))
+        hasta = date.fromisoformat(request.args.get('hasta', ''))
+    except ValueError:
+        return jsonify({'error': 'desde y hasta van como YYYY-MM-DD'}), 400
+    if hasta < desde or (hasta - desde).days >= reporte_marketing.MAX_DIAS:
+        return jsonify({'error': f'El rango va de 1 a {reporte_marketing.MAX_DIAS} días'}), 400
+    try:
+        dias = reporte_marketing.por_dia(desde, min(hasta, reporte_marketing.hoy()))
+        return jsonify({'hoy': reporte_marketing.hoy().isoformat(),
+                        'dias': [{'fecha': f, **v} for f, v in dias.items()]})
+    except Exception as e:
+        logger.error(f'chat marketing por día: {e}')
+        return jsonify({'error': 'No se pudieron contar las cifras de Marketing'}), 500

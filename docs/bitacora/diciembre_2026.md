@@ -1432,3 +1432,9 @@
 - Al cambiar la hora de un taller, los mensajes del grupo de ese día que no salieron se corren con ella; así la extensión, «Hoy te toca» y la campanita avisan a Dari en el momento correcto.
 - Se acomodaron el estándar y los talleres del 19 y 26/12, que seguían armados para las 13:30: el link «15 min antes» pasa a las 16:45.
 - En el broadcast del taller, Dolor 2, Dolor 3 y Caso Kiandra salen la noche anterior a las 21:30, 22:30 y 23:30, en lugar de 1 a 3 de la mañana.
+
+### 17/12/2026 · Reporte de Marketing a las 9:00 en el Ágora (ADR-W592)
+- Todos los días a las 9:00, Marketing › Reportes recibe lo de ayer: leads (Setting y Workshop), cualificados, agendas, gasto y costos por lead, por cualificado y por agenda, contra el día anterior y con la línea de 7 días. Los lunes, además, la semana.
+- Una alarma avisa si la cualificación o el costo por cualificado se alejan de las dos semanas anteriores.
+- La columna del canal muestra el día con su calendario, como Agendas ([reporte_marketing.py](../../app/services/reporte_marketing.py)).
+

@@ -5045,3 +5045,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** cuando cambia la hora de inicio de un taller, sus mensajes del día del taller que no salieron se corren con la misma diferencia de reloj (`seguir_inicio`); los de días anteriores (bienvenida, calentamiento, recordatorio) quedan con su hora. Una sola vez, el estándar y los talleres del 19 y 26/12 pasaron de la base 13:30 a la de 17:00 (+3:30). Los tres pasos del broadcast pasan a hora fija la noche anterior (21:30, 22:30 y 23:30), en el estándar y en los planes del 19 y 26/12.
 - **Qué se pierde:** un mensaje del día del taller que se quiera a una hora fija, independiente del vivo, también se corre. Si el corrimiento cruza la medianoche, el mensaje cambia de día y deja de seguir la hora. Los tres pasos del broadcast ya no se mueven si el vivo cambia de hora.
 - **Consecuencias:** sin migración ni cambios de pantalla. El estándar sigue anclado a la hora con la que se crean los talleres (`talleres_auto`, 17:00): si esa hora cambia, el estándar se corre a mano igual que hoy.
+
+## ADR-W592: el reporte de Marketing de las 9:00 y sus cifras por día para el Ágora
+
+- **Fecha:** 2026-12-17 · **Subsistema:** Marketing (`services/reporte_marketing`, `GET /api/external/chat/marketing-por-dia`, job `reporte_marketing` del scheduler) · **Estado:** implementado · Academia ADR-425 · Mockup: `docs/mockups/reporte-marketing-agora/`.
+- **Contexto:** Mario (reunión de Marketing del 16/12) pidió por el Ágora, a las 9:00, lo de ayer: leads totales, de Workshop y de Setting, cualificados, agendas y los costos por lead, por cualificado y por agenda; los lunes, la semana; y en el canal, el día con un calendario como en Agendas. La cualificación venía cayendo (≈45 % a principios de diciembre, 20 % el 16/12).
+- **Decisión:**
+  - Las cifras de cada día salen de una sola consulta del tablero de Marketing (`anuncios_service.tablero`, base alta): leads y cualificados de Setting de las palabras sin archivar, leads de Workshop por clic al grupo, gasto de Meta por embudo (ADR-W496) y agendas por día de alta de cada fuente. 25 días se cuentan en unos 4 s.
+  - A las 9:00 de La Paz (`ZONA_EQUIPO`), la tarjeta del día anterior contra el anterior, con la línea de 7 días de cada cifra; los lunes también la de la semana contra la anterior, con los 7 días en barras y corona al día con más agendas. Va a Marketing › Reportes (`canal: reportes-marketing`, campo `marketing`), armada: la Academia solo la dibuja.
+  - Alarma: % de cualificación debajo de 3/4 del de las dos semanas anteriores, o $ / cualificado un tercio arriba.
+  - `chat/marketing-por-dia?desde&hasta` (hasta 62 días) da las sumas de cada día para la columna del canal.
+- **Qué se pierde:** cualificados solo de Setting (en Workshop no se saben). Las agendas del día por rango pueden diferir de la tarjeta de un solo día del hub, que corta en UTC.
+- **Consecuencias:** sin migración. Se descartó un canal único de reportes de todas las áreas filtrado por dirección: se perdía la columna del día de cada canal.
+

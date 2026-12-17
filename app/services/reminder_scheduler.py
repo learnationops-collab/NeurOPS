@@ -202,6 +202,16 @@ def start_scheduler(app):
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error en los recordatorios de reuniones: {e}")
 
+    def _reporte_marketing():
+        # 9:00 del equipo: lo de ayer en Marketing › Reportes del Ágora; los lunes, también la semana (ADR-W592).
+        with app.app_context():
+            from app.services.reporte_marketing import vuelta
+            try:
+                if soy_lider(CLAVE_DEL_SCHEDULER):
+                    logger.info(f"[ReminderScheduler] Reporte de marketing: {vuelta()} tarjeta(s)")
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error en el reporte de marketing: {e}")
+
     def _anuncios_reuniones():
         # Learnito avisa en el canal de su equipo las reuniones grupales que empiezan en 20 minutos.
         with app.app_context():
@@ -342,6 +352,8 @@ def start_scheduler(app):
     # 9:00 de Argentina: lo vencido y lo sin responder de las reuniones (ADR-W518).
     _scheduler.add_job(_recordatorios_reuniones, 'cron', hour=12, minute=0, timezone='UTC',
                        id='recordatorios_reuniones', misfire_grace_time=1800)
+    _scheduler.add_job(_reporte_marketing, 'cron', hour=9, minute=0, timezone='America/La_Paz',
+                       id='reporte_marketing', misfire_grace_time=1800)
     if con_avisos:
         # next_run_time=ahora: corre una vez apenas arranca el proceso (inofensivo —
         # send_due_reminders solo manda lo que ya llegó a su hora y no repite en el día) para no

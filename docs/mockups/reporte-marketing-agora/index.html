@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Mockup · Marketing en el Ágora: reporte de las 9:00 y el día con calendario</title>
+<meta name="claude:search" content="Mockup de un reporte diario y semanal de marketing para un chat de equipo: una tarjeta con leads, cualificados, agendas, gasto y costos contra el día anterior, y un panel lateral con calendario por semana para ir día por día. Estilo de tablero oscuro con números grandes y barras.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Tema del chat de la Academia, resumido (variables --color-theme-*). Marketing: fucsia → naranja (AREA_TONES). */
+:root { --main: #17151f; --muted: #6b6880; --bg: #f6f5fa; --el: #ffffff; --border: #e6e3ef; --dc: 192, 38, 211; --dc2: 234, 88, 12; --up: #059669; --down: #e11d48; }
+:root.dark { --main: #f1eff8; --muted: #9a97ad; --bg: #0f0e14; --el: #1a1922; --border: #2a2834; --dc: 232, 121, 249; --dc2: 251, 146, 60; --up: #34d399; --down: #fb7185; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Montserrat, system-ui, sans-serif; background: var(--bg); color: var(--main); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
+.mut { color: var(--muted); }
+.nota { background: var(--el); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; font-size: 13px; line-height: 1.55; }
+.nota summary { font-weight: 800; cursor: pointer; }
+.nota ul { margin: 8px 0; padding-left: 18px; }
+.demo { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+.demo__t { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--el); border: 1px solid var(--border); }
+.seg button { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.seg button.on { background: rgba(var(--dc), .16); color: rgb(var(--dc)); }
+.ibtn { width: 34px; height: 34px; border-radius: 10px; background: var(--el); border: 1px solid var(--border); font-size: 16px; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 300px; height: 760px; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--el); }
+.chat { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border); }
+.chat__cab { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.chat__cab .mut { font-size: 12px; }
+.msgs { flex: 1; overflow: auto; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.msgs > :first-child { margin-top: auto; }
+.msg { display: flex; gap: 10px; font-size: 13px; }
+.msg p { margin: 3px 0 0; }
+.msg small { color: var(--muted); }
+.av { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 800; background: rgba(var(--dc), .2); flex: none; }
+.chat__campo { margin: 0 18px 16px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.col { padding: 12px; overflow: auto; }
+
+/* ── La tarjeta del canal (familia de los avisos de Work) ── */
+.aviso { align-self: center; width: min(560px, 100%); border-radius: 20px; padding: 16px; position: relative; overflow: hidden;
+  background: color-mix(in srgb, var(--el) 92%, rgb(var(--dc))); border: 1px solid color-mix(in srgb, var(--border) 60%, rgb(var(--dc))); animation: entra .3s ease-out both; }
+.aviso__aura { position: absolute; inset: -50% -20% auto auto; width: 60%; aspect-ratio: 1; border-radius: 999px; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--dc2), .16), transparent); }
+.aviso__sello { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.aviso__sello i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; font-style: normal; color: #fff; background: linear-gradient(135deg, rgb(var(--dc)), rgb(var(--dc2))); font-size: 12px; }
+.aviso__sello span:last-child { margin-left: auto; font-weight: 600; }
+.alarma { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--down); background: color-mix(in srgb, var(--down) 13%, transparent); }
+.hero { display: flex; align-items: flex-end; gap: 12px; margin-top: 12px; }
+.num { font-size: 48px; font-weight: 900; line-height: .9; letter-spacing: -.03em; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, rgb(var(--dc)), rgb(var(--dc2))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vs { display: flex; flex-direction: column; gap: 3px; padding-bottom: 3px; font-size: 11px; color: var(--muted); }
+.vs b { color: var(--main); }
+.dif { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--muted); background: color-mix(in srgb, var(--main) 8%, transparent); }
+.dif.up { color: var(--up); background: color-mix(in srgb, var(--up) 15%, transparent); }
+.dif.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
+.split { margin-top: 12px; }
+.barra { display: block; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(var(--dc2), .3); }
+.barra i { display: block; height: 100%; border-radius: inherit; background: rgb(var(--dc)); transition: width .35s; }
+.leyenda { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--muted); }
+.leyenda b { font-size: 12px; color: var(--main); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.tile { padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--main) 5%, transparent); min-width: 0; }
+.tile__t { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.tile__v { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.tile__v b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tile__v small { font-size: 11px; font-weight: 700; color: var(--muted); }
+.tile__s { margin-top: 2px; font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spark { display: block; width: 100%; height: 22px; margin-top: 6px; }
+.spark polyline { fill: none; stroke: rgba(var(--dc), .7); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { fill: rgb(var(--dc)); }
+.pie { display: flex; justify-content: space-between; margin-top: 12px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.pie a { color: rgb(var(--dc)); text-decoration: none; }
+.sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 92px; margin-top: 14px; }
+.sem__d { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; font-size: 10px; font-weight: 800; color: var(--muted); position: relative; }
+.sem__c { width: 100%; max-width: 26px; border-radius: 6px 6px 3px 3px; background: rgba(var(--dc), .3); position: relative; overflow: hidden; animation: barra .4s ease-out both; transform-origin: bottom; }
+.sem__c i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgb(var(--dc)), rgb(var(--dc2))); }
+.sem__d.is-top { color: var(--main); }
+.sem__corona { position: absolute; top: -2px; color: #f5be28; font-size: 13px; filter: drop-shadow(0 0 3px rgba(245, 190, 40, .7)); }
+.sem__ley { display: flex; gap: 12px; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+.sem__ley i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+/* ── La columna de la derecha (el día, como Agendas) ── */
+.dia { position: relative; overflow: hidden; border-radius: 20px; padding: 14px 14px 12px; background: color-mix(in srgb, var(--main) 4%, transparent); }
+.dia > * + * { margin-top: 10px; }
+.dia__top { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.dia__top h3 { margin: 0; font-size: 13px; font-weight: 800; }
+.dia__fecha { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.dia__volver { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 900; color: rgb(var(--dc)); background: rgba(var(--dc), .14); }
+.dia .num { font-size: 44px; }
+.dia__semana { display: grid; grid-template-columns: 20px repeat(7, minmax(0, 1fr)) 20px; align-items: end; gap: 3px; }
+.dia__flecha { align-self: center; height: 28px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+.dia__flecha:disabled { opacity: .3; cursor: default; }
+.dia__d { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 3px; border-radius: 10px; }
+.dia__d:hover:not(:disabled) { background: color-mix(in srgb, var(--main) 6%, transparent); }
+.dia__d:disabled { cursor: default; }
+.dia__dn { height: 14px; font-size: 10px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dia__col { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 40px; }
+.dia__col i { display: block; width: 8px; min-height: 2px; border-radius: 4px; background: rgba(var(--dc), .35); transition: height .3s; }
+.dia__letra { display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-size: 10px; font-weight: 800; color: var(--muted); }
+.dia__d.is-sel { background: rgba(var(--dc), .12); }
+.dia__d.is-sel .dia__col i { background: linear-gradient(to top, rgb(var(--dc)), rgb(var(--dc2))); }
+.dia__d.is-sel :is(.dia__dn, .dia__letra) { color: var(--main); }
+.dia__d.is-hoy .dia__letra { color: rgb(var(--dc)); }
+.dia__d.is-hoy .dia__col i { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .3) 0 3px, transparent 3px 6px); }
+.dia__d.is-futuro .dia__letra { opacity: .45; }
+.dia .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.dia .tile { padding: 8px 9px; border-radius: 12px; }
+.dia .tile__v b { font-size: 17px; }
+.curso { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.curso::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: rgb(var(--dc)); animation: late 1.2s ease-in-out infinite alternate; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes barra { from { transform: scaleY(0); } }
+@keyframes late { to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <details class="nota" open><summary>Marketing en el Ágora (pedido de Mario, reunión de Marketing del 16/12)</summary>
+    Mario pidió un <b>reporte diario a las 9:00 con lo de ayer</b>, uno <b>semanal los lunes</b> y, como en Agendas, <b>el día con un calendario</b> para ir para atrás. Los números son <b>reales de Work del 23/11 al 17/12</b>, con las cuentas del hub de Marketing (gasto de Meta, leads de Setting por palabra clave, de Workshop por clic al grupo, agendas por día de alta).
+    <ul>
+      <li><b>0 · Marketing pasa a tener dos canales</b>, como Ventas: <b>General</b> (el de hoy, para charlar) y <b>Reportes</b> (este). Reportes lo ven Mario y Santi; se responde a una tarjeta para comentarla.</li>
+      <li><b>1 · La tarjeta de las 9:00</b> en Reportes: los leads de ayer contra anteayer, Setting contra Workshop y seis cifras con su flecha (verde si mejora: en los costos, si bajan) y la línea de los últimos 7 días.</li>
+      <li><b>2 · La alarma:</b> si el % de cualificación o el $ / cualificado se aleja mucho del promedio de las dos semanas anteriores, la tarjeta lo dice arriba. Hoy saltaría: <b>20% contra 30%</b>.</li>
+      <li><b>3 · Los lunes</b>, la tarjeta de la semana (lunes a domingo) contra la anterior, con los 7 días en barras y el día con más agendas con corona.</li>
+      <li><b>4 · La columna de la derecha</b> del canal, como en Agendas: el día elegido en grande, la semana en barras (tocar un día lo muestra, flechas de a semana) y las seis cifras. Hoy se ve rayado: está en curso.</li>
+    </ul>
+    <b>Qué se pierde:</b> nada. <b>Cualificados</b> solo existen en Setting (en Workshop no se sabe).
+  </details>
+
+  <div class="demo">
+    <span class="demo__t">Solo en el mockup</span>
+    <span class="seg"><button data-card="dia" class="on">Jueves 17 · 9:00</button><button data-card="semana">Lunes 14 · 9:00</button></span>
+    <span style="flex:1"></span>
+    <button class="ibtn" id="tema" title="Claro u oscuro">◐</button>
+  </div>
+
+  <div class="app">
+    <main class="chat">
+      <header class="chat__cab"><span class="chat__ico">📣</span><b>Reportes</b><span class="mut">Marketing · General · <b style="color:rgb(var(--dc))">Reportes</b></span></header>
+      <div class="msgs">
+        <div class="aviso" id="card-ayer" style="opacity:.55;pointer-events:none"><div class="aviso__sello"><i>📣</i><span>Marketing · el día</span><span>ayer 9:00</span></div><h4 style="margin:8px 0 0;font-size:14px">Martes 15/12 · 205 leads</h4></div>
+        <div class="msg"><i class="av">MB</i><div><b>Mario Buhler</b> <small>ayer 18:12</small><p>Ojo con la cualificación, pausé los 3 conjuntos de Cerebro que no rendían.</p></div></div>
+        <div class="aviso" id="card"></div>
+      </div>
+      <footer class="chat__campo">Escribí en Reportes…</footer>
+    </main>
+    <aside class="col">
+      <section class="dia" id="dia"></section>
+    </aside>
+  </div>
+</div>
+<script>
+// Real, de Work (anuncios_service.tablero 23/11–17/12, una sola consulta). s = Setting, w = Workshop.
+// leads, calif (solo Setting), gasto (Meta), ag (agendas por día de alta). 17/12: hasta las 11:00.
+const DIAS = {
+  '2026-11-23': { s_leads: 41, s_calif: 20, s_gasto: 131.54, w_gasto: 14.05, s_ag: 2, w_ag: 0, w_leads: 6 },
+  '2026-11-24': { s_leads: 34, s_calif: 13, s_gasto: 124.23, w_gasto: 15.10, s_ag: 3, w_ag: 0, w_leads: 4 },
+  '2026-11-25': { s_leads: 38, s_calif: 22, s_gasto: 80.63, w_gasto: 75.90, s_ag: 4, w_ag: 0, w_leads: 58 },
+  '2026-11-26': { s_leads: 45, s_calif: 23, s_gasto: 76.03, w_gasto: 49.83, s_ag: 1, w_ag: 1, w_leads: 20 },
+  '2026-11-27': { s_leads: 52, s_calif: 26, s_gasto: 97.49, w_gasto: 37.29, s_ag: 1, w_ag: 3, w_leads: 12 },
+  '2026-11-28': { s_leads: 75, s_calif: 31, s_gasto: 127.03, w_gasto: 37.86, s_ag: 2, w_ag: 0, w_leads: 76 },
+  '2026-11-29': { s_leads: 83, s_calif: 49, s_gasto: 122.54, w_gasto: 79.65, s_ag: 0, w_ag: 0, w_leads: 28 },
+  '2026-11-30': { s_leads: 106, s_calif: 58, s_gasto: 178.11, w_gasto: 40.61, s_ag: 3, w_ag: 0, w_leads: 22 },
+  '2026-12-01': { s_leads: 105, s_calif: 53, s_gasto: 191.51, w_gasto: 15.91, s_ag: 3, w_ag: 0, w_leads: 14 },
+  '2026-12-02': { s_leads: 98, s_calif: 43, s_gasto: 131.32, w_gasto: 16.10, s_ag: 7, w_ag: 2, w_leads: 6 },
+  '2026-12-03': { s_leads: 97, s_calif: 40, s_gasto: 129.95, w_gasto: 11.12, s_ag: 9, w_ag: 0, w_leads: 8 },
+  '2026-12-04': { s_leads: 119, s_calif: 44, s_gasto: 167.85, w_gasto: 12.61, s_ag: 4, w_ag: 0, w_leads: 3 },
+  '2026-12-05': { s_leads: 112, s_calif: 51, s_gasto: 136.39, w_gasto: 12.71, s_ag: 7, w_ag: 16, w_leads: 18 },
+  '2026-12-06': { s_leads: 148, s_calif: 50, s_gasto: 175.41, w_gasto: 19.63, s_ag: 2, w_ag: 0, w_leads: 6 },
+  '2026-12-07': { s_leads: 135, s_calif: 47, s_gasto: 168.72, w_gasto: 15.60, s_ag: 3, w_ag: 0, w_leads: 7 },
+  '2026-12-08': { s_leads: 141, s_calif: 43, s_gasto: 164.12, w_gasto: 13.50, s_ag: 3, w_ag: 0, w_leads: 5 },
+  '2026-12-09': { s_leads: 123, s_calif: 34, s_gasto: 158.33, w_gasto: 2.35, s_ag: 8, w_ag: 1, w_leads: 1 },
+  '2026-12-10': { s_leads: 119, s_calif: 44, s_gasto: 132.92, w_gasto: 0, s_ag: 2, w_ag: 0, w_leads: 0 },
+  '2026-12-11': { s_leads: 122, s_calif: 46, s_gasto: 134.61, w_gasto: 9.99, s_ag: 7, w_ag: 0, w_leads: 132 },
+  '2026-12-12': { s_leads: 132, s_calif: 33, s_gasto: 132.34, w_gasto: 25.37, s_ag: 0, w_ag: 10, w_leads: 99 },
+  '2026-12-13': { s_leads: 194, s_calif: 27, s_gasto: 183.25, w_gasto: 27.29, s_ag: 1, w_ag: 0, w_leads: 24 },
+  '2026-12-14': { s_leads: 201, s_calif: 45, s_gasto: 155.36, w_gasto: 24.82, s_ag: 6, w_ag: 0, w_leads: 20 },
+  '2026-12-15': { s_leads: 181, s_calif: 32, s_gasto: 170.86, w_gasto: 31.38, s_ag: 5, w_ag: 0, w_leads: 24 },
+  '2026-12-16': { s_leads: 117, s_calif: 23, s_gasto: 139.78, w_gasto: 33.61, s_ag: 10, w_ag: 1, w_leads: 37 },
+  '2026-12-17': { s_leads: 14, s_calif: 2, s_gasto: 49.95, w_gasto: 17.76, s_ag: 3, w_ag: 1, w_leads: 11 },
+};
+const HOY = '2026-12-17';
+
+// Mockup: la tarjeta de las 9:00 (diaria o semanal) y la columna del día. Las cuentas son las que haría Work.
+const LETRAS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+const NOMBRES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const f = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const dd = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+const nombre = iso => NOMBRES[new Date(iso + 'T12:00:00').getDay()];
+const plata = n => n == null ? '–' : '$' + (n >= 100 ? Math.round(n).toLocaleString('es-AR') : n.toFixed(2).replace('.', ','));
+const rango = (a, n) => Array.from({ length: n }, (_, i) => f(a, i));
+
+// Las cifras de un conjunto de días (un día o una semana).
+function cifras(dias) {
+  const s = k => dias.reduce((t, d) => t + ((DIAS[d] || {})[k] || 0), 0);
+  const c = { s_leads: s('s_leads'), w_leads: s('w_leads'), calif: s('s_calif'), s_ag: s('s_ag'), w_ag: s('w_ag'), s_gasto: s('s_gasto'), w_gasto: s('w_gasto') };
+  c.leads = c.s_leads + c.w_leads; c.ag = c.s_ag + c.w_ag; c.gasto = c.s_gasto + c.w_gasto;
+  c.pct = c.s_leads ? c.calif / c.s_leads * 100 : null;
+  c.cpl = c.leads ? c.gasto / c.leads : null;
+  c.cpl_s = c.s_leads ? c.s_gasto / c.s_leads : null;
+  c.cpl_w = c.w_leads ? c.w_gasto / c.w_leads : null;
+  c.cpc = c.calif ? c.s_gasto / c.calif : null;
+  c.cpa = c.ag ? c.gasto / c.ag : null;
+  c.cpa_s = c.s_ag ? c.s_gasto / c.s_ag : null;
+  return c;
+}
+
+// Las seis cifras: valor, texto, si mejor es subir o bajar, el renglón de abajo.
+const TILES = [
+  { k: 'calif', t: 'Cualificados', fmt: (c) => [c.calif, c.pct == null ? '' : Math.round(c.pct) + '%'], sub: () => 'solo Setting', mejor: 1, cmp: 'pct' },
+  { k: 'ag', t: 'Agendas', fmt: (c) => [c.ag, ''], sub: c => `${c.s_ag} Setting · ${c.w_ag} Workshop`, mejor: 1 },
+  { k: 'gasto', t: 'Gasto', fmt: (c) => [plata(c.gasto), ''], sub: c => `${plata(c.s_gasto)} · ${plata(c.w_gasto)}`, mejor: 0 },
+  { k: 'cpl', t: '$ / lead', fmt: (c) => [plata(c.cpl), ''], sub: c => `Setting ${plata(c.cpl_s)} · WS ${plata(c.cpl_w)}`, mejor: -1 },
+  { k: 'cpc', t: '$ / cualificado', fmt: (c) => [plata(c.cpc), ''], sub: () => 'solo Setting', mejor: -1 },
+  { k: 'cpa', t: '$ / agenda', fmt: (c) => [plata(c.cpa), ''], sub: c => `Setting ${plata(c.cpa_s)}`, mejor: -1 },
+];
+
+function flecha(v, antes, mejor, pct) {
+  if (v == null || antes == null || !mejor) return '';
+  const d = pct ? v - antes : (antes ? (v - antes) / antes * 100 : 0);
+  if (Math.abs(d) < (pct ? 1 : 3)) return '<span class="dif">=</span>';
+  const bien = d * mejor > 0;
+  return `<span class="dif ${bien ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(Math.round(d))}${pct ? ' pts' : '%'}</span>`;
+}
+
+function spark(serie) {
+  const v = serie.map(x => x ?? 0), max = Math.max(...v, 1), min = Math.min(...v);
+  const pts = v.map((x, i) => `${(i / (v.length - 1) * 96 + 2).toFixed(1)},${(20 - (x - min) / ((max - min) || 1) * 17).toFixed(1)}`);
+  const ult = pts[pts.length - 1].split(',');
+  return `<svg class="spark" viewBox="0 0 100 22" preserveAspectRatio="none"><polyline points="${pts.join(' ')}"/><circle cx="${ult[0]}" cy="${ult[1]}" r="2.2"/></svg>`;
+}
+
+function tiles(c, antes, serieDe) {
+  return `<div class="tiles">${TILES.map(t => {
+    const [v, extra] = t.fmt(c);
+    const k = t.cmp || t.k;
+    return `<div class="tile"><div class="tile__t"><span>${t.t}</span>${antes ? flecha(c[k], antes[k], t.mejor, !!t.cmp) : ''}</div>
+      <div class="tile__v"><b>${v}</b>${extra ? `<small>${extra}</small>` : ''}</div>
+      <div class="tile__s">${t.sub(c)}</div>${serieDe ? spark(serieDe(t.k === 'calif' ? 'pct' : t.k)) : ''}</div>`;
+  }).join('')}</div>`;
+}
+
+function hero(c, antes, base) {
+  const d = antes ? c.leads - antes.leads : null;
+  return `<div class="hero"><b class="num">${c.leads}</b><div class="vs">
+    ${d == null ? '' : `<span class="dif ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' + d : d === 0 ? '=' : d}</span>`}
+    <span>leads${base ? ` · <b>${antes.leads}</b> ${base}` : ''}</span></div></div>
+    <div class="split"><span class="barra"><i style="width:${c.leads ? c.s_leads / c.leads * 100 : 0}%"></i></span>
+    <span class="leyenda"><span><b>${c.s_leads}</b> Setting</span><span>Workshop <b>${c.w_leads}</b></span></span></div>`;
+}
+
+// Alarma: % de cualificación o $/cualificado lejos del promedio de las dos semanas anteriores.
+function alarma(c, desde) {
+  const base = cifras(rango(f(desde, -14), 14));
+  if (c.pct != null && base.pct && c.pct < base.pct * 0.75)
+    return `<div class="alarma">⚠ Cualificación ${Math.round(c.pct)}% · las dos semanas anteriores, ${Math.round(base.pct)}%</div>`;
+  if (c.cpc != null && base.cpc && c.cpc > base.cpc * 1.33)
+    return `<div class="alarma">⚠ $ / cualificado ${plata(c.cpc)} · las dos semanas anteriores, ${plata(base.cpc)}</div>`;
+  return '';
+}
+
+function tarjetaDia() {
+  const ayer = f(HOY, -1), c = cifras([ayer]), antes = cifras([f(ayer, -1)]);
+  const serie = k => rango(f(ayer, -6), 7).map(d => cifras([d])[k]);
+  return `<span class="aviso__aura"></span>
+    <div class="aviso__sello"><i>📣</i><span>Marketing · el día</span><span>9:00</span></div>
+    <h4 style="margin:10px 0 0;font-size:15px;font-weight:800">Ayer, ${nombre(ayer)} ${dd(ayer)}</h4>
+    ${alarma(c, ayer)}${hero(c, antes, 'el ' + nombre(f(ayer, -1)))}${tiles(c, antes, serie)}
+    <div class="pie"><span>Work · contra el ${nombre(f(ayer, -1))} · la línea, los últimos 7 días</span><a href="#">Ver en Marketing →</a></div>`;
+}
+
+function tarjetaSemana() {
+  const lunes = '2026-12-07', dias = rango(lunes, 7), c = cifras(dias), antes = cifras(rango(f(lunes, -7), 7));
+  const por = dias.map(d => cifras([d])), top = Math.max(...por.map(x => x.leads)), mejor = por.reduce((m, x, i) => x.ag > por[m].ag ? i : m, 0);
+  const barras = por.map((x, i) => `<div class="sem__d ${i === mejor ? 'is-top' : ''}">${i === mejor ? '<span class="sem__corona">♛</span>' : ''}
+      <span>${x.leads}</span><span class="sem__c" style="height:${x.leads / top * 60}px;animation-delay:${i * 40}ms"><i style="height:${x.leads ? x.calif / x.leads * 100 : 0}%"></i></span>
+      <span>${LETRAS[new Date(dias[i] + 'T12:00:00').getDay()]} ${dias[i].slice(8)}</span></div>`).join('');
+  return `<span class="aviso__aura"></span>
+    <div class="aviso__sello"><i>📣</i><span>Marketing · la semana</span><span>lunes 9:00</span></div>
+    <h4 style="margin:10px 0 0;font-size:15px;font-weight:800">Semana del ${dd(dias[0])} al ${dd(dias[6])}</h4>
+    ${alarma(c, lunes)}${hero(c, antes, 'la semana anterior')}
+    <div class="sem">${barras}</div>
+    <div class="sem__ley"><span><i style="background:rgba(var(--dc),.3)"></i>leads</span><span><i style="background:rgb(var(--dc))"></i>cualificados</span><span>♛ el día con más agendas</span></div>
+    ${tiles(c, antes)}
+    <div class="pie"><span>Work · contra la semana anterior</span><a href="#">Ver en Marketing →</a></div>`;
+}
+
+// La columna: el día elegido, la semana en barras y las seis cifras.
+let cur = HOY;
+function columna() {
+  const lunes = f(cur, -((new Date(cur + 'T12:00:00').getDay() + 6) % 7)), semana = rango(lunes, 7);
+  const c = cifras([cur]), esHoy = cur === HOY, antes = esHoy ? null : cifras([f(cur, -1)]);
+  const tope = Math.max(...semana.map(d => DIAS[d] ? cifras([d]).leads : 0), 1);
+  const etiqueta = esHoy ? 'Hoy · 11:00' : (cur === f(HOY, -1) ? 'Ayer' : nombre(cur)[0].toUpperCase() + nombre(cur).slice(1)) + ' ' + dd(cur);
+  document.getElementById('dia').innerHTML = `
+    <header class="dia__top"><span style="color:rgb(var(--dc))">📣</span><h3>Marketing</h3><span class="dia__fecha">${etiqueta}</span>
+      ${esHoy ? '' : '<button class="dia__volver" data-ir="' + HOY + '">Hoy</button>'}</header>
+    ${hero(c, antes, antes ? 'el ' + nombre(f(cur, -1)) : '')}
+    ${esHoy ? '<span class="curso">En curso: el gasto de Meta llega cada hora</span>' : ''}
+    <div class="dia__semana">
+      <button class="dia__flecha" data-ir="${f(cur, -7)}" ${DIAS[f(lunes, -1)] ? '' : 'disabled'}>‹</button>
+      ${semana.map(d => { const x = DIAS[d] ? cifras([d]).leads : null, fut = d > HOY;
+        return `<button class="dia__d ${d === cur ? 'is-sel' : ''} ${d === HOY ? 'is-hoy' : ''} ${fut ? 'is-futuro' : ''}" data-ir="${d}" ${fut || x == null ? 'disabled' : ''}>
+          <span class="dia__dn">${x ?? ''}</span><span class="dia__col"><i style="height:${x ? Math.max(10, x / tope * 100) : 0}%"></i></span>
+          <span class="dia__letra"><span>${LETRAS[new Date(d + 'T12:00:00').getDay()]}</span><span>${d.slice(8)}</span></span></button>`; }).join('')}
+      <button class="dia__flecha" data-ir="${f(cur, 7) > HOY ? HOY : f(cur, 7)}" ${semana.includes(HOY) ? 'disabled' : ''}>›</button>
+    </div>
+    ${tiles(c, antes)}`;
+}
+
+let tipo = 'dia';
+function tarjeta() { document.getElementById('card').innerHTML = tipo === 'dia' ? tarjetaDia() : tarjetaSemana(); }
+document.addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]'); if (ir && !ir.disabled) { cur = ir.dataset.ir; columna(); }
+  const t = e.target.closest('[data-card]');
+  if (t) { tipo = t.dataset.card; document.querySelectorAll('[data-card]').forEach(b => b.classList.toggle('on', b === t)); tarjeta(); }
+});
+document.getElementById('tema').onclick = () => document.documentElement.classList.toggle('dark');
+tarjeta(); columna();
+</script>
+</body>
+</html>
