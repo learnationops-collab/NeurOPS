@@ -223,6 +223,11 @@ def _id_discord(usuario):
     return None if usuario is None else (usuario.discord_id or '')
 
 
+def _correo(usuario):
+    """Su correo, para etiquetarlo en Ágora por su cuenta (tenga o no Discord); '' si no hay persona o correo."""
+    return ((usuario.email or '') if usuario is not None else '').strip().lower()
+
+
 def _base(tipo, payload, setter, evento_nombre):
     lead = payload.get('lead') or {}
     nota = payload.get('nota')
@@ -238,6 +243,7 @@ def _base(tipo, payload, setter, evento_nombre):
         },
         'setter': (setter.username if setter else payload.get('origen')) or '-',
         'setter_discord': _id_discord(setter),
+        'setter_correo': _correo(setter),
         'funnel': FUNNELS.get(payload.get('funnel_tipo'), str(payload.get('funnel_tipo') or '').capitalize()),
         'nota': None if nota is None else f'{nota:g}',
         'filas': _filas(payload),
@@ -294,11 +300,13 @@ def _datos_de_pase(appt, payload, origen, por, nota):
         **_base('pase', {**previo, 'lead': lead}, None, payload.get('evento_nombre') or previo.get('evento_nombre')),
         'closer': closer.username if closer else '-',
         'closer_discord': _id_discord(closer),
+        'closer_correo': _correo(closer),
         'prioridad': _segmento(previo) or '-',
         'horario': _horario(appt.start_time, lead, closer),
         'antes': None,
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
+        'triage_correo': _triage_que_confirma(appt, correos=True),
         'pie': f'Agendas 2.0 · agenda #{appt.id} · viene de la #{origen.id}',
         'setter': f'Triage · {por}',
         'funnel': FUNNELS.get(funnel, str(funnel or '').capitalize()),
@@ -336,6 +344,7 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         **_base(tipo, payload, setter, payload.get('evento_nombre')),
         'closer': closer.username if closer else '-',
         'closer_discord': _id_discord(closer),
+        'closer_correo': _correo(closer),
         # El segmento A/B/C/D del lead; el nombre de la prioridad («Grupo 4») solo si el formulario no segmenta.
         'prioridad': _segmento(payload) or payload.get('prioridad_nombre') or '-',
         'horario': _horario(appt.start_time, lead, closer),
@@ -345,6 +354,7 @@ def datos_de_agenda(appt, segunda=False, llamada=None):
         'origen_chat': _origen_para_chat(appt, payload, setter),
         'meet': payload.get('meet') or '',
         'triage_discord': _triage_que_confirma(appt),
+        'triage_correo': _triage_que_confirma(appt, correos=True),
         'pie': f'Agendas 2.0 · agenda #{appt.id}',
         # Lo central de la llamada que terminó en esta 2ª (`segunda_llamada_opciones.resumen_para_discord`).
         'llamada': llamada,
@@ -361,14 +371,16 @@ def datos_de_no_califica(payload, setter, evento_nombre, motivo):
     }
 
 
-def _ids_triage():
-    """Los IDs de Discord de las triage activas (lista vacía si no hay ninguna)."""
+def _ids_triage(correos=False):
+    """Los IDs de Discord de las triage activas (lista vacía si no hay ninguna); con `correos`, sus correos."""
     from app.services import triage_service
 
+    if correos:
+        return [c for c in (_correo(t) for t in triage_service.triages()) if c]
     return [t.discord_id or '' for t in triage_service.triages()]
 
 
-def _triage_que_confirma(appt):
+def _triage_que_confirma(appt, correos=False):
     """Los IDs de Discord del triage que confirma esta agenda (ADR-W200): todas las de los closers menos las
     Momentum (las confirma el closer, ADR-W202) y menos la propia, que ya la etiqueta como closer. Solo las que
     tienen ID: una sin cargar no hace saltar el @everyone."""
@@ -376,13 +388,17 @@ def _triage_que_confirma(appt):
 
     if 'momentum' in (appt.origin or '').lower():
         return []
-    return [t.discord_id for t in triage_service.triages() if t.discord_id and t.id != appt.closer_id]
+    otras = [t for t in triage_service.triages() if t.id != appt.closer_id]
+    if correos:
+        return [_correo(t) for t in otras if _correo(t)]
+    return [t.discord_id for t in otras if t.discord_id]
 
 
 def datos_de_abandono(payload, setter, evento_nombre, hasta_donde):
     return {
         **_base('abandono', payload, setter, evento_nombre),
         'triage_discord': _ids_triage(),
+        'triage_correo': _ids_triage(correos=True),
         'motivo': hasta_donde,
         'horario': None,
         'prioridad': _segmento(payload),
@@ -497,10 +513,18 @@ def para_academia(d):
         'meet': d.get('meet') or None,
         'pie': d.get('pie') or '',
     }
+    # En Ágora suena solo a los implicados (Mario, 17/12/2026): closer, setter y triage según ETIQUETA, por su cuenta.
+    # Nunca a todos: el @everyone de Discord (alguien sin ID de Discord) le sonaba a la dirección comercial y a Mario.
+    correos = []
+    for q in ETIQUETA[d['tipo']]:
+        valor = d.get(q + '_correo')
+        correos += valor if isinstance(valor, list) else [valor]
     return {
         'titulo': d['titulo'],
         'nombre': d['lead']['nombre'],
         'telefono': d['lead']['telefono'],
+        'menciones': list(dict.fromkeys(c for c in correos if c)),
+        'todos': False,
         'pie': d.get('pie') or 'Agendas 2.0',
         'agenda': {k: v for k, v in agenda.items() if v not in (None, '', [], {})},
     }

@@ -90,6 +90,9 @@ def armar(canal, cuerpo, embed=None, academia=None):
     else:
         datos = None
     correos, nombres, todos = _menciones(contenido)
+    # El aviso puede decidir si etiqueta a todos (la agenda nunca: solo a los implicados); si no lo dice, manda el texto.
+    if datos is not None and 'todos' in datos:
+        todos = bool(datos.pop('todos'))
     if datos is None and contenido.strip():
         datos = _desde_texto(contenido, nombres)
     if datos is None:

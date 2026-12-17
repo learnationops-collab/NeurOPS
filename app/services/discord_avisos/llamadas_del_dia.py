@@ -79,6 +79,16 @@ def armar(agendas):
     return mensajes + ([actual] if actual else [])
 
 
+def _fuente(appt):
+    """La fuente de una agenda sin setter, corta («Workshop · grabación» → «Workshop»); '' si no se sabe."""
+    from app.agendas_v2.avisos_discord import FUNNELS
+    from app.services.ficha_vocabulario import etiqueta_de_fuente
+
+    texto = etiqueta_de_fuente(appt.origin) or FUNNELS.get((appt.agenda_payload or {}).get('funnel_tipo')) or ''
+    # Las históricas («workshop manychat») también son del Workshop.
+    return 'Workshop' if 'workshop' in texto.lower() else texto.split(' · ')[0].strip()
+
+
 def para_academia(agendas):
     """El aviso entero para Ágora (x-chat.llamadas-card, Academia ADR-382): una fila por llamada, con la hora en UTC
     para que cada uno la vea en su zona, y los setters etiquetados por correo. Siempre un solo mensaje."""
@@ -98,6 +108,8 @@ def para_academia(agendas):
             'closer': a.closer.username if a.closer else '',
             'setter': setter.username if setter else '',
             'setter_correo': (setter.email or '').lower() if setter else '',
+            # Sin setter, de dónde vino («Workshop», «VSL»…): Ágora la agrupa así y no como «Sin setter» (Mario, 17/12/2026).
+            'fuente': '' if setter else _fuente(a),
             'meet': ((a.agenda_payload or {}).get('meet') or '').strip(),
         })
     return {'titulo': 'Llamadas de hoy', 'pie': 'Work', 'llamadas': {'filas': filas},
