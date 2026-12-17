@@ -24,6 +24,7 @@ import { SETTING, WORKSHOP, gruposDe } from './todos/comparacion';
 import { useRegistrosMarketing } from './anuncios/useRegistrosMarketing';
 import { SelectorBase, useBaseDeConteo } from './anuncios/baseDeConteo';
 import { useDatosCacheados } from '../../../services/cacheDeVistas';
+import api from '../../../services/api';
 import '../../comercial/comercial.css';
 import '../../../components/dashboard/pareja.css';
 import './anuncios/anuncios.css';
@@ -71,8 +72,18 @@ const TodosPage = () => {
         { version, onError: (e) => { if (!['segmentos', 'programas', 'direccion'].includes(vista)) toast.error(mensajeDeError(e, 'No se pudo cargar la comparación.')); } });
     const error = fallo ? mensajeDeError(fallo, 'No se pudo cargar la comparación.') : null;
 
-    const setting = datos?.fuentes?.fuentes?.find((f) => f.key === SETTING.key);
-    const workshop = datos?.fuentes?.fuentes?.find((f) => f.key === WORKSHOP.key);
+    // Las llamadas de las dos fuentes (close rate por llamada tomada, como los Dashboards). No se parten por segmento.
+    const { datos: cierre } = useDatosCacheados(`mk:todos-cierre:${rango.desde}:${rango.hasta}`,
+        (signal) => api.get('/marketing/anuncios/todos/cierre', { params: { desde: rango.desde, hasta: rango.hasta }, signal }).then((r) => r.data),
+        { version });
+    const conCierre = (f) => {
+        const c = !segmento && cierre?.por_fuente?.[f.key];
+        return c ? { ...f, cierres: c.cierres, presentes: c.asistieron, close_rate: c.asistieron ? c.cierres / c.asistieron : null } : f;
+    };
+    const crudaS = datos?.fuentes?.fuentes?.find((f) => f.key === SETTING.key);
+    const crudaW = datos?.fuentes?.fuentes?.find((f) => f.key === WORKSHOP.key);
+    const setting = useMemo(() => crudaS && conCierre(crudaS), [crudaS, cierre, segmento]); // eslint-disable-line react-hooks/exhaustive-deps
+    const workshop = useMemo(() => crudaW && conCierre(crudaW), [crudaW, cierre, segmento]); // eslint-disable-line react-hooks/exhaustive-deps
     const registros = useRegistrosMarketing(rango.desde, rango.hasta, datos?.moneda, base);
     const grupos = useMemo(() => (setting && workshop ? gruposDe(setting, workshop, datos?.moneda) : null), [setting, workshop, datos?.moneda]);
     const sinFuentes = datos && !grupos;
@@ -137,7 +148,7 @@ const TodosPage = () => {
             <div className="vista mk-vista">
                 {vista === 'detalle'
                     ? <MetricaPorMetrica grupos={grupos} moneda={datos.moneda} onVer={registros.abrir} />
-                    : <ResumenTodos grupos={grupos} setting={setting} workshop={workshop} moneda={datos.moneda} onVer={registros.abrir} rango={rango} />}
+                    : <ResumenTodos grupos={grupos} setting={setting} workshop={workshop} cierre={cierre} sinLlamadas={Boolean(segmento)} moneda={datos.moneda} onVer={registros.abrir} />}
                 {registros.panel}
             </div>
         );

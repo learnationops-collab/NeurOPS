@@ -91,3 +91,6 @@
 
 /* Las marcas de qué es un «lead» (entradas / clics) junto al nombre de la fila. */
 .dc-shell .td-marcas{display:inline-flex;align-items:center;gap:var(--s1,4px);margin-left:var(--s2)}
+
+/* Resumen (Mario, 17/12/2026): arriba Setting + Workshop juntos (tiles de los Dashboards); debajo, la comparación. */
+.dc-shell .td-separa{margin:var(--s3) 0 calc(-1 * var(--s1))}

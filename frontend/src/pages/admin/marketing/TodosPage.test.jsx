@@ -60,14 +60,12 @@ describe('Todos › Setting vs Workshop', () => {
     it('el resumen dice quién gana en las cinco cifras que más separan a las dos fuentes', async () => {
         abrir();
         const tarjetas = within(await screen.findByLabelText('Lo que más separa a Setting de Workshop'));
-        // Lead → agenda: 5% contra 15%. ROAS New Cash: 0.9x contra 1.1x. ROAS total: 2.5x contra 1.2x.
-        // Costo por venta: $333 contra $250.
+        // Lead → agenda: 5% contra 15%. Costo por agenda: $20 contra $8.33. Costo por venta: $333 contra $250.
+        // ROAS New Cash: 0.9x contra 1.1x. El close rate sale de las llamadas (otro pedido): sin él, sin ganador.
         expect(tarjetas.getByText('×3.0')).toBeInTheDocument();
-        expect(tarjetas.getByText('×1.2')).toBeInTheDocument();
-        expect(tarjetas.getByText('×2.1')).toBeInTheDocument();
+        expect(tarjetas.getByText('−58%')).toBeInTheDocument();
         expect(tarjetas.getByText('−25%')).toBeInTheDocument();
-        // Show → venta: 10% contra 6.7%.
-        expect(tarjetas.getByText('+3.3 pp')).toBeInTheDocument();
+        expect(tarjetas.getByText('×1.2')).toBeInTheDocument();
     });
 
     it('el embudo normalizado cuenta cuántos de cada 1.000 leads llegan a cada paso', async () => {

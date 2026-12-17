@@ -136,6 +136,17 @@ def workshop_cierre():
     return jsonify(setting_cierre_service.totales(desde, hasta, 'workshop')), 200
 
 
+@bp.route('/todos/cierre', methods=['GET'])
+def todos_cierre():
+    """Todos › Resumen: show up, presentación y close rate de las llamadas de Setting y Workshop, juntas y por fuente."""
+    from app.services import setting_cierre_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_cierre_service.general(desde, hasta)), 200
+
+
 @bp.route('/setting/cambio', methods=['GET'])
 def setting_cambio():
     """Marketing › Setting › Change (ADR-W502, ADR-W520): las sumas por día de cada palabra y anuncio, para filtrar y abrir."""

@@ -36,6 +36,8 @@ export const cuentaDe = (id, f, d) => {
         case 'lead_agenda': return { a: parte(num(f.agendas), 'agendas'), b: parte(num(f.leads), 'leads', 'leads') };
         case 'agenda_show': return { a: parte(num(f.show_up), 'show_up'), b: parte(num(reportadas), 'reportadas', 'con resultado') };
         case 'show_venta': return { a: compraron(f), b: parte(num(f.show_up), 'show_up', 'que asistieron') };
+        // Por llamada tomada (las del período por fecha de reunión, como los Dashboards): sin lista, sale de Closing.
+        case 'close_rate': return f.presentes == null ? null : { a: parte(num(f.cierres), null, 'compraron'), b: parte(num(f.presentes), null, 'presentes en la llamada') };
         case 'roas_new_cash': return { a: parte(d(f.new_cash), 'new_cash'), b: parte(d(f.gasto), 'gasto', 'gastados') };
         case 'roas_total': return { a: parte(d(f.cash_total), 'cash_total'), b: parte(d(f.gasto), 'gasto', 'gastados') };
         case 'costo_venta': return { a: parte(d(f.gasto), 'gasto', 'gastados'), b: parte(num(f.ventas), 'ventas', 'pagos de venta') };
@@ -81,6 +83,8 @@ export const gruposDe = (s, w, moneda = 'USD') => {
         { id: 'ventas', label: 'Ventas', tipo: 'vol', fmt: 'n', s: s.ventas, w: w.ventas },
         { id: 'show_venta', label: 'Show → venta', tipo: 'up', fmt: 'p', pp: true,
             s: porCien(s.pct_show_venta), w: porCien(w.pct_show_venta) },
+        // Close rate por llamada tomada: los presentes en llamadas del período que compraron (`setting_cierre_service.general`).
+        { id: 'close_rate', label: 'Close rate', tipo: 'up', fmt: 'p', pp: true, s: s.close_rate ?? null, w: w.close_rate ?? null },
         { id: 'cuotas', label: 'Cuotas cobradas', hint: `${s.cuotas} · ${w.cuotas} cuotas`, tipo: 'vol', fmt: 'd',
             s: s.cuotas_monto, w: w.cuotas_monto },
         { id: 'upsells', label: 'Upsells', hint: `${s.upsells} · ${w.upsells} upsells`, tipo: 'vol', fmt: 'd',
@@ -137,9 +141,10 @@ export const anchosDe = (fila) => {
     return { s: ancho(fila.s), w: ancho(fila.w) };
 };
 
-/** Las cuatro tarjetas del resumen: la cifra que más separa a las dos fuentes y quién gana. */
-const TARJETAS = ['lead_agenda', 'roas_new_cash', 'roas_total', 'costo_venta', 'show_venta'];
-const EN_PUNTOS = new Set(['show_venta']);
+/** Las cinco tarjetas de Setting vs Workshop: la cifra que más separa a las dos fuentes y quién gana. El close rate es por
+ * llamada tomada, como en los Dashboards (antes, «Show → venta» sobre las agendas de alta: daba 0% en Workshop con ventas). */
+const TARJETAS = ['lead_agenda', 'costo_agenda', 'costo_venta', 'roas_new_cash', 'close_rate'];
+const EN_PUNTOS = new Set(['show_venta', 'close_rate']);
 
 export const tarjetasDe = (grupos, moneda) => {
     const f = formatos(moneda);

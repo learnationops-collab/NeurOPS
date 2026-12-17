@@ -32,10 +32,11 @@ def _r(x):
 
 
 def _llamadas_de(desde, hasta, fuente='setting'):
-    """Las llamadas de la fuente (setting o workshop) con reunión en el período (las de Closing)."""
+    """Las llamadas de la fuente (setting o workshop, o una tupla de las dos) con reunión en el período (las de Closing)."""
     from sqlalchemy.orm import joinedload
     from app.services import conteo_agendas_service
-    ids = sorted({p['agenda_id'] for p in conteo_agendas_service.personas(desde, hasta, 'reunion') if p['fuente'] == fuente})
+    fuentes = (fuente,) if isinstance(fuente, str) else tuple(fuente)
+    ids = sorted({p['agenda_id'] for p in conteo_agendas_service.personas(desde, hasta, 'reunion') if p['fuente'] in fuentes})
     citas = []
     for i in range(0, len(ids), TANDA):
         citas += Appointment.query.options(
@@ -193,9 +194,24 @@ def totales(desde, hasta, fuente='workshop'):
     show up, presentación, decisores, close rate por llamada tomada y por presentación, y ticket de los que cerraron.
     `comisiones`: la del closer (Workshop no tiene setter), para el ROI."""
     from app.services.commission_service import CLOSER_RATE
+    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'fuente': fuente,
+            'total': _total_de(desde, hasta, fuente), 'comisiones': {'closer': CLOSER_RATE, 'setter': 0}}
+
+
+def _total_de(desde, hasta, fuente):
     por_persona = _por_persona(_llamadas_de(desde, hasta, fuente))
     cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
     c = _sumar(list(por_persona), por_persona, cash)
-    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'fuente': fuente,
-            'total': {**c, 'cash_cierres': _r(c['cash_cierres'])},
-            'comisiones': {'closer': CLOSER_RATE, 'setter': 0}}
+    return {**c, 'cash_cierres': _r(c['cash_cierres'])}
+
+
+def general(desde, hasta):
+    """Todos › Resumen (Mario, 17/12/2026): las cifras de cierre de las llamadas de Setting y Workshop juntas (una persona con
+    llamadas de las dos cuenta una vez) y de cada una, para comparar el close rate con la misma base que sus Dashboards.
+    `comisiones`: las de cada fuente, para el ROI (Workshop no tiene setter)."""
+    from app.services.commission_service import CLOSER_RATE, SETTER_RATE
+    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(),
+            'total': _total_de(desde, hasta, ('setting', 'workshop')),
+            'por_fuente': {f: _total_de(desde, hasta, f) for f in ('setting', 'workshop')},
+            'comisiones': {'setting': {'closer': CLOSER_RATE, 'setter': SETTER_RATE},
+                           'workshop': {'closer': CLOSER_RATE, 'setter': 0}}}

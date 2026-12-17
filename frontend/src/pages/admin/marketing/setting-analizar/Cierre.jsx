@@ -43,7 +43,7 @@ export const TilesCierre = ({ t, ver, antes, de = 'Setting' }) => (
         <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
             help={`De las personas con llamada de ${de} en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas.`}
             humo={[v('success'), v('info'), v('brand-primary'), v('success')]} baja="p-cierre-claves"
-            ver={() => ver('agendas', { titulo: `Agendas de ${de}` })}
+            ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
             sub={<Fichas cols={2} items={[
                 { clave: 'ag', Icono: CalendarCheck, rot: 'Llamadas', valor: num(t.base), color: v('brand-secondary'), titulo: `${num(t.base)} ya pasaron · ${num(t.personas)} con llamada en el período` },
                 { clave: 'pr', Icono: UserCheck, rot: 'Presentes', valor: num(t.asistieron), pct: 100 * (div(t.asistieron, t.base) || 0), color: v('success') },
@@ -51,7 +51,7 @@ export const TilesCierre = ({ t, ver, antes, de = 'Setting' }) => (
         <Tile label="Presentación" valor={p0(div(t.presentaron, t.asistieron))} color={v('info')}
             help="De los que se presentaron, a cuántos les mostraron la oferta. Debajo, cuántos estaban con el que decide (sobre los que el closer respondió) y el cierre sobre los que vieron la oferta."
             humo={[v('info'), v('brand-secondary'), v('success'), v('brand-primary')]} baja="p-cierre-claves"
-            ver={() => ver('agendas', { titulo: `Agendas de ${de}` })}
+            ver={ver && (() => ver('agendas', { titulo: `Agendas de ${de}` }))}
             sub={<Fichas cols={2} items={[
                 { clave: 'dec', Icono: Crown, rot: 'Decisores', pct: 100 * (div(t.decisores, t.con_dato_decisor) || 0), base: t.con_dato_decisor, color: v('brand-secondary'),
                     titulo: `${t.decisores} de ${t.con_dato_decisor} con el dato · ${t.asistieron - t.con_dato_decisor} sin responder` },
@@ -61,7 +61,7 @@ export const TilesCierre = ({ t, ver, antes, de = 'Setting' }) => (
         <Tile label="Close rate" valor={p0(div(t.cierres, t.asistieron))} color={v('error')}
             help="Por llamada tomada: de los que se presentaron, cuántos compraron (pago completo o split pay, aunque paguen después del período). Debajo, el close rate sobre los que vieron la oferta, el ticket (new cash de los que cerraron: señas, pay in full y split, neto ÷ cierres) y el cierre contando las señas."
             humo={[v('error'), v('warning'), v('brand-primary'), v('error')]} baja="p-cierre-claves"
-            ver={() => ver('ventas', { titulo: `Ventas de ${de}` })}
+            ver={ver && (() => ver('ventas', { titulo: `Ventas de ${de}` }))}
             sub={<Fichas cols={3} items={[
                 { clave: 'cp', Icono: Presentation, rot: 'Por presentación', pct: 100 * (div(t.cierres, t.presentaron) || 0), base: t.presentaron, color: v('error'),
                     titulo: `${t.cierres} ventas de ${t.presentaron} presentaciones` },

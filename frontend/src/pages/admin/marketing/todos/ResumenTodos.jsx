@@ -1,6 +1,7 @@
 import { CifraConCuenta, Skeleton, SkeletonBlock } from '../../../../components/standard';
 import { SETTING, WORKSHOP, TITULO_DE, embudoNormalizado, tarjetasDe } from './comparacion';
 import MarcaDeBase from '../anuncios/MarcaDeBase';
+import TilesGeneral from './TilesGeneral';
 
 /**
  * «Resumen» de Todos: las cuatro cifras que más separan a Setting de Workshop (quién gana y por cuánto)
@@ -36,12 +37,14 @@ const Tasas = ({ paso, lado, fuente, onVer }) => {
     );
 };
 
-const ResumenTodos = ({ grupos, setting, workshop, moneda, onVer, rango = null }) => {
+const ResumenTodos = ({ grupos, setting, workshop, cierre, sinLlamadas, moneda, onVer }) => {
     const tarjetas = tarjetasDe(grupos, moneda);
     const pasos = embudoNormalizado(setting, workshop);
     const ver = (fuente) => (onVer ? (metrica, titulo) => onVer(fuente, metrica, titulo) : null);
     return (
         <div className="vista mk-vista">
+            <TilesGeneral setting={setting} workshop={workshop} cierre={cierre} sinLlamadas={sinLlamadas} onVer={onVer} />
+            <p className="t-eyebrow mut td-separa">Setting vs Workshop</p>
             <section className="td-tarjetas td-tarjetas--cinco" aria-label="Lo que más separa a Setting de Workshop">
                 {tarjetas.map((k) => (
                     <div key={k.id} className="panel td-tarjeta">
