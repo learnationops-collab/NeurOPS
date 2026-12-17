@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, GripHorizontal, KeyRound, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronRight, GripHorizontal, KeyRound, RotateCcw } from 'lucide-react';
 import { IconButton, Segmented } from '../../../../components/standard';
 import { COLUMNAS } from './columnasClaves';
 import { sinDms, sinPalabra } from './cuentas';
@@ -18,6 +18,62 @@ const OTRAS = '__otras';
 // Lo que ocupa el dock abajo (su alto, su margen y un aire): la tabla termina antes y scrollea adentro (Mario, 10/12/2026).
 const RESERVA_DOCK = 124;
 const ALTO_MIN = 360;
+// Lo mínimo de cada columna cuando la tabla reparte el ancho de la pantalla: más angosta que esto, scrollea.
+const PISO = 84;
+const PISO_PALABRA = 220;
+
+/** El ancho de la caja de la tabla, al día con la ventana. */
+const useAnchoDe = (ref) => {
+    const [ancho, setAncho] = useState(0);
+    useLayoutEffect(() => {
+        if (!ref.current) return undefined;
+        const ro = new ResizeObserver(([e]) => setAncho(Math.round(e.contentRect.width)));
+        ro.observe(ref.current);
+        return () => ro.disconnect();
+    }, [ref]);
+    return ancho;
+};
+const LLAVE_ORDEN = 'sa-claves-orden';
+
+/**
+ * Por qué columna van ordenadas las palabras (Mario, 17/12/2026): tocar el encabezado ordena de mayor a menor (los costos y
+ * la palabra, de menor a mayor), tocarlo otra vez lo invierte y la tercera vuelve al orden de siempre. Queda guardado.
+ */
+const useOrden = () => {
+    const [orden, setOrden] = useState(() => {
+        try { return JSON.parse(localStorage.getItem(LLAVE_ORDEN)) || null; } catch { return null; }
+    });
+    useEffect(() => {
+        try { if (orden) localStorage.setItem(LLAVE_ORDEN, JSON.stringify(orden)); else localStorage.removeItem(LLAVE_ORDEN); } catch { /* queda por esta visita */ }
+    }, [orden]);
+    const ordenar = (key, primero) => setOrden((o) => {
+        if (o?.key !== key) return { key, dir: primero };
+        if (o.dir === primero) return { key, dir: primero === 'asc' ? 'desc' : 'asc' };
+        return null;
+    });
+    return [orden, ordenar];
+};
+
+const VALOR_PALABRA = (c) => c.nombre || '';
+
+/** Las palabras ordenadas por `orden`; las que no tienen el número (null) van siempre al final. */
+const ordenadas = (filas, orden) => {
+    const valor = orden?.key === 'palabra' ? VALOR_PALABRA : POR_KEY[orden?.key]?.valor;
+    if (!valor) return filas;
+    const signo = orden.dir === 'asc' ? 1 : -1;
+    return [...filas].sort((a, b) => {
+        const x = valor(a);
+        const y = valor(b);
+        if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+        if (typeof x === 'string') return signo * x.localeCompare(y, 'es', { sensitivity: 'base' });
+        return signo * (x - y);
+    });
+};
+
+/** La flecha chica del encabezado por el que está ordenada la tabla. */
+const Sentido = ({ dir }) => (dir ? (
+    <span className="sa-orden" aria-hidden="true">{dir === 'asc' ? <ArrowUp size={11} strokeWidth={2.8} /> : <ArrowDown size={11} strokeWidth={2.8} />}</span>
+) : null);
 
 /** El alto que le queda a la tabla desde donde empieza hasta arriba del dock; se recalcula al cambiar la ventana. */
 const useAltoLibre = () => {
@@ -44,10 +100,11 @@ const Flecha = ({ abierta, onClick, que }) => (
 );
 
 /** El encabezado de una columna: su ícono; el nombre aparece al pasar el mouse o al tocarlo (queda hasta tocar afuera). */
-const Cabecera = ({ x, i, col, abierto, onTocar }) => {
+const Cabecera = ({ x, i, col, abierto, onTocar, dir }) => {
     const cab = col.propsCabecera(x.key);
     return (
-        <th {...cab} aria-label={x.nombre} data-nombre={abierto || undefined} style={{ '--i': i }}
+        <th {...cab} aria-label={`${x.nombre}: ordenar`} aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
+            data-nombre={abierto || undefined} data-orden={dir || undefined} style={{ '--i': i }}
             onClick={() => { if (!col.acabaDeArrastrar()) onTocar(x.key); }}
             onKeyDown={(e) => {
                 cab.onKeyDown(e);
@@ -55,7 +112,9 @@ const Cabecera = ({ x, i, col, abierto, onTocar }) => {
             }}>
             <span className="sa-hd">
                 <span className="sa-grip" aria-hidden="true"><GripHorizontal size={11} strokeWidth={2.6} /></span>
-                <IconoColumna x={x} />
+                <IconoColumna x={x} chico />
+                <Sentido dir={dir} />
+                <span className="sa-hd-txt">{(x.cab || [x.nombre]).map((l) => <span key={l}>{l}</span>)}</span>
             </span>
             <span className="sa-hd-nombre" role="tooltip">
                 <b>{x.nombre}</b>
@@ -67,7 +126,7 @@ const Cabecera = ({ x, i, col, abierto, onTocar }) => {
 };
 
 /**
- * Palabras clave (ADR-W486, W492, W498): cada fila con su funnel, su costo por lead, por cualificado, por agenda y por
+ * Palabras clave (ADR-W486, W492, W498): se ordenan tocando el encabezado de cualquier columna (`useOrden`); cada fila con su funnel, su costo por lead, por cualificado, por agenda y por
  * venta, el cash collected y el ROAS. La flecha abre de qué países vienen sus agendas y ventas; el nombre, la ficha.
  * «Otras, sin gasto» se abre en sus palabras. Las columnas se mueven, se achican y se eligen (`useColumnas`); la palabra
  * queda fija a la izquierda. «Activas»: palabras con algún anuncio activo en Meta. Sin recuadro ni título (Mario, 10/12/2026):
@@ -79,16 +138,31 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
     const [corrida, setCorrida] = useState(false);
     const [cajaRef, alto] = useAltoLibre();
     const [nombre, setNombre] = useState(null);
-    const tocar = (k) => setNombre((n) => (n === k ? null : k));
+    const [orden, ordenar] = useOrden();
+    // Tocar un encabezado ordena por esa columna y muestra su nombre (en el celular no hay hover).
+    const tocar = (k) => { ordenar(k, POR_KEY[k]?.barato ? 'asc' : 'desc'); setNombre(k); };
+    const dirDe = (k) => (orden?.key === k ? orden.dir : null);
     useEffect(() => {
         if (!nombre) return undefined;
         const fuera = (e) => { if (!e.target.closest?.(`th[data-col="${nombre}"]`)) setNombre(null); };
         document.addEventListener('pointerdown', fuera);
         return () => document.removeEventListener('pointerdown', fuera);
     }, [nombre]);
-    const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS]);
+    const cajaAncho = useAnchoDe(cajaRef);
+    // Pegada a los costados (Mario, 17/12/2026): las columnas se reparten el ancho de la caja en proporción a su ancho guardado,
+    // así la tabla llena la pantalla la achiques o la agrandes. El borde convierte el corrimiento del mouse a esa proporción.
+    const reparto = useRef({ total: 1, caja: 1 });
+    const arrastre = (key, w0) => {
+        const { total, caja } = reparto.current;
+        const r = (caja * w0) / total;
+        return (dx) => {
+            const resto = caja - r - dx;
+            return resto > 40 ? w0 + (dx * total) / resto : w0 + dx;
+        };
+    };
+    const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS], { arrastre });
     const landings = new Set(sinDms(d).map((c) => c.clave));
-    const filas = d.claves.filter((c) => todas || c.activos > 0);
+    const filas = ordenadas(d.claves.filter((c) => todas || c.activos > 0), orden);
     const sinPal = sinPalabra(d);
     const s = { gasto: sinPal.reduce((a, c) => a + c.gasto, 0), mensajes: sinPal.reduce((a, c) => a + c.mensajes, 0) };
     const t = Object.fromEntries(SUMAS.map((k) => [k, filas.reduce((a, c) => a + (c[k] || 0), 0) + (d.otras[k] || 0)]));
@@ -96,6 +170,9 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
     const h = { ver, cuadre, abrir, landings };
     const cols = col.visibles.map((k) => POR_KEY[k]);
     const anchoTotal = col.ancho('palabra') + cols.reduce((a, x) => a + col.ancho(x.key), 0);
+    const piso = PISO_PALABRA + cols.length * PISO;
+    useLayoutEffect(() => { reparto.current = { total: anchoTotal, caja: Math.max(cajaAncho, piso) }; });
+    const parte = (k) => `${((100 * col.ancho(k)) / anchoTotal).toFixed(3)}%`;
     const alternar = (k) => setAbiertas((a) => { const n = new Set(a); if (n.has(k)) n.delete(k); else n.add(k); return n; });
     const celdas = (fn) => cols.map((x) => (
         <td key={x.key} className={col.arrastrada === x.key ? 'sa-col-mov' : undefined}>{fn(x) ?? '—'}</td>
@@ -120,17 +197,20 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
             {slot ? createPortal(controles, slot) : <div className="sa-cab-der">{controles}</div>}
             <div ref={cajaRef} style={alto ? { maxHeight: alto } : undefined} className={`sa-tw sa-tw--cols${col.arrastrada ? ' sa-tw--moviendo' : ''}${corrida ? ' sa-tw--corrida' : ''}`}
                 onScroll={(e) => { const x = e.currentTarget.scrollLeft > 0; if (x !== corrida) setCorrida(x); }}>
-                <table style={{ width: anchoTotal }}>
+                <table style={{ width: '100%', minWidth: piso }}>
                     <colgroup>
-                        <col style={{ width: col.ancho('palabra') }} />
-                        {cols.map((x) => <col key={x.key} style={{ width: col.ancho(x.key) }} />)}
+                        <col style={{ width: parte('palabra') }} />
+                        {cols.map((x) => <col key={x.key} style={{ width: parte(x.key) }} />)}
                     </colgroup>
                     <thead><tr>
-                        <th className="sa-fija" aria-label="Palabra">
-                            <span className="sa-hd sa-hd--palabra"><IconoColumna x={ICONO_PALABRA} /><span>Palabra</span></span>
-                            <span className="sa-borde" {...col.propsBorde('palabra', 'Palabra')} />
+                        <th className="sa-fija sa-th-orden" aria-label="Palabra: ordenar" tabIndex={0} data-orden={dirDe('palabra') || undefined}
+                            aria-sort={dirDe('palabra') ? (dirDe('palabra') === 'asc' ? 'ascending' : 'descending') : undefined}
+                            onClick={() => ordenar('palabra', 'asc')}
+                            onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ordenar('palabra', 'asc'); } }}>
+                            <span className="sa-hd sa-hd--palabra"><IconoColumna x={ICONO_PALABRA} /><span>Palabra</span><Sentido dir={dirDe('palabra')} /></span>
+                            <span className="sa-borde" {...col.propsBorde('palabra', 'Palabra')} onClick={(e) => e.stopPropagation()} />
                         </th>
-                        {cols.map((x, i) => <Cabecera key={x.key} x={x} i={i + 1} col={col} abierto={nombre === x.key} onTocar={tocar} />)}
+                        {cols.map((x, i) => <Cabecera key={x.key} x={x} i={i + 1} col={col} abierto={nombre === x.key} onTocar={tocar} dir={dirDe(x.key)} />)}
                     </tr></thead>
                     <tbody>
                         {filas.map((c, i) => {

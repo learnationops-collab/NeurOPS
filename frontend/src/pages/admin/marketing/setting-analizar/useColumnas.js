@@ -5,17 +5,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * agarra el encabezado y la columna se desliza en vivo mientras se mueve el mouse (o Alt + flechas con el foco en él);
  * el borde derecho cambia el ancho (o flechas con el foco en el borde). Queda guardado en este navegador.
  * `columnas`: [{ key, ancho, min?, fija? }] con el orden y el ancho por defecto. Una `fija` (la palabra) no se mueve ni
- * se oculta, pero se achica.
+ * se oculta, pero se achica. `arrastre(key, w0)`: opcional, devuelve `(dx) => ancho` para el borde (la tabla que reparte el
+ * ancho de la pantalla lo usa para que el borde siga al mouse).
  */
 const MIN = 56;
-const MAX = 480;
+const MAX = 900;
 const UMBRAL = 5; // px que hay que mover el mouse para que agarrar sea arrastrar
 
 const leer = (llave) => {
     try { return JSON.parse(localStorage.getItem(llave)) || {}; } catch { return {}; }
 };
 
-export const useColumnas = (llave, columnas) => {
+export const useColumnas = (llave, columnas, { arrastre } = {}) => {
     const porDefecto = columnas.filter((c) => !c.fija).map((c) => c.key);
     const [guardado] = useState(() => leer(llave));
     const [orden, setOrden] = useState(() => {
@@ -130,7 +131,8 @@ export const useColumnas = (llave, columnas) => {
             document.body.classList.add('sa-achicando');
             const x0 = e.clientX;
             const w0 = ancho(key);
-            const mov = (ev) => fijarAncho(key, w0 + ev.clientX - x0);
+            const nuevo = arrastre ? arrastre(key, w0) : (dx) => w0 + dx;
+            const mov = (ev) => fijarAncho(key, nuevo(ev.clientX - x0));
             const fin = () => {
                 achicando.current = false;
                 document.body.classList.remove('sa-achicando');
