@@ -6,7 +6,7 @@ import { useDatosCacheados } from '../../../../services/cacheDeVistas';
 import ContenidoRegistros from '../anuncios/ContenidoRegistros';
 import { mensajeDeError } from '../anuncios/marketingApi';
 import { ErrorDeCarga } from '../esqueletos';
-import { Embudo, Tiles, Verificacion } from './PanelesArriba';
+import { Embudo, TileConversaciones, Tiles, Verificacion } from './PanelesArriba';
 import TablaClaves from './TablaClaves';
 import { Paises, PorQue, Segmentos } from './PanelesLectura';
 import AudienciaMeta from './AudienciaMeta';
@@ -110,8 +110,9 @@ const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla', slot = nul
             <div className="tc">
                 {parte === 'tabla' ? <TablaClaves d={d} ver={ver} cuadre={cuadre} ficha={ficha} slot={slot} /> : (
                     <>
-                        <Tiles d={d} ver={ver} cuadre={cuadre} />
-                        <Cierre rango={rango} version={version} ver={ver} parte="tiles" />
+                        <Tiles d={d} ver={ver} />
+                        <Cierre rango={rango} version={version} ver={ver} parte="tiles"
+                            antes={<TileConversaciones d={d} ver={ver} cuadre={cuadre} />} />
                         <Embudo d={d} ver={ver} />
                         <Verificacion d={d} ver={ver} cuadre={cuadre} />
                         <Cierre rango={rango} version={version} ver={ver} parte="claves" />

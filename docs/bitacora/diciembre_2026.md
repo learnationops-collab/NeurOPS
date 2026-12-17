@@ -1479,3 +1479,6 @@
 ### 17/12/2026 · Setting › Analysis: Cash collected y ROAS en dos tiles
 - Cash collected (todo lo cobrado de clientes de Setting) con New cash (pay in full y split), Señas, Cuotas y otros, y Ticket (new cash sin señas ÷ ventas). `fuentes_service` suma aparte el monto de las señas (`senas_monto`).
 - ROAS en grande (new cash ÷ gasto), con el ROI (todo el cash menos comisiones y gasto, sobre el gasto) y la Inversión.
+
+### 17/12/2026 · Setting › Analysis: Conversaciones baja a la fila del cierre
+- Arriba quedan Costo por cualificado, Cash collected y ROAS; abajo, el embudo Conversaciones → Show up → Presentación → Close rate.

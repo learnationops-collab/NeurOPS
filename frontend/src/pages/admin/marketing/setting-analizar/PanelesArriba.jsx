@@ -13,15 +13,32 @@ export const Sello = ({ v: ver, onClick, titulo, que }) => (
     </button>
 );
 
+/** Conversaciones (Mario, 17/12/2026): va abajo, al principio del embudo de la llamada (Show up → Presentación → Close rate). */
+export const TileConversaciones = ({ d, ver, cuadre }) => {
+    const { meta, setting: s, setters } = d;
+    const pctMk = div(s.cualificados, s.entrantes);
+    return (
+        <Tile label="Conversaciones" valor={num(meta.conversaciones)} color={v('brand-secondary')}
+            help="Las que cuenta Meta (una persona que escribe después de 7 días sin escribir), y cuántas de las que entraron por palabra clave quedaron cualificadas. Lo que coincide con Work y con los setters está en «¿Coincide con Meta?»."
+            humo={[v('brand-secondary'), v('success'), v('info'), v('brand-primary')]}
+            ver={() => ver('conversaciones', { titulo: 'Conversaciones nuevas en Work' })}
+            sub={<Fichas cols={2} items={[
+                { clave: 'cualif', Icono: UserCheck, rot: 'Cualificados', valor: num(s.cualificados), color: v('success'),
+                    onClick: () => ver('cualificados', { titulo: 'Cualificados' }) },
+                { clave: 'pct', Icono: Percent, rot: '% cualificados', valor: pct1(s.cualificados, s.entrantes), pct: pctMk && pctMk * 100,
+                    color: v('success'), titulo: `Setters: ${pct1(setters.cualificados, setters.entrantes)}`, onClick: () => cuadre('cualificacion') },
+            ]} />} />
+    );
+};
+
 /**
- * Los tiles de Setting (ADR-W486, W507, W508), con el aura de color de sus datos: Conversaciones (cualificados y su %), Costos
+ * Los tiles de Setting (ADR-W486, W507, W508), con el aura de color de sus datos: Costos
  * (por cualificado, agenda y venta), Cash collected (Mario, 17/12/2026): todo lo cobrado de clientes de Setting (por origen, como
  * «Ingresos por fuente», en neto), partido en new cash, señas y cuotas, con el ticket; y ROAS en grande (new cash ÷ gasto: lo
  * que rinde el anuncio), con el ROI (todo el cash, menos comisiones y gasto, sobre el gasto) y la inversión. Una fila de fichas por tile y sin sellos: la verificación vive en «¿Coincide con Meta?».
  */
-export const Tiles = ({ d, ver, cuadre }) => {
-    const { meta, setting: s, setters } = d;
-    const pctMk = div(s.cualificados, s.entrantes);
+export const Tiles = ({ d, ver }) => {
+    const { meta, setting: s } = d;
     const com = d.comisiones || { closer: 0.1, setter: 0.08 };
     const tasaCom = com.closer + com.setter;
     const total = s.cash_total ?? s.new_cash;
@@ -34,16 +51,6 @@ export const Tiles = ({ d, ver, cuadre }) => {
     const pctCom = Math.round(tasaCom * 100);
     return (
         <div className="tc-kpis sa-tiles">
-            <Tile label="Conversaciones" valor={num(meta.conversaciones)} color={v('brand-secondary')}
-                help="Las que cuenta Meta (una persona que escribe después de 7 días sin escribir), y cuántas de las que entraron por palabra clave quedaron cualificadas. Lo que coincide con Work y con los setters está en «¿Coincide con Meta?»."
-                humo={[v('brand-secondary'), v('success'), v('info'), v('brand-primary')]}
-                ver={() => ver('conversaciones', { titulo: 'Conversaciones nuevas en Work' })}
-                sub={<Fichas cols={2} items={[
-                    { clave: 'cualif', Icono: UserCheck, rot: 'Cualificados', valor: num(s.cualificados), color: v('success'),
-                        onClick: () => ver('cualificados', { titulo: 'Cualificados' }) },
-                    { clave: 'pct', Icono: Percent, rot: '% cualificados', valor: pct1(s.cualificados, s.entrantes), pct: pctMk && pctMk * 100,
-                        color: v('success'), titulo: `Setters: ${pct1(setters.cualificados, setters.entrantes)}`, onClick: () => cuadre('cualificacion') },
-                ]} />} />
             <Tile label="Costo por cualificado" valor={usd(div(s.gasto, s.cualificados))} color={v('info')}
                 help="El gasto de los anuncios de Setting que Work reparte por palabra clave, dividido los cualificados, las agendas y las ventas. El sello compara ese gasto con el de Meta."
                 humo={[v('info'), v('warning'), v('brand-secondary'), v('brand-primary')]}

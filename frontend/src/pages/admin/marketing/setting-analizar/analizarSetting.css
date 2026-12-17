@@ -237,8 +237,8 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
 .dc-shell .ui-ibtn.sa-selcol-btn { position: relative; }
 .dc-shell .ui-ibtn.sa-selcol-btn--on, .dc-shell .ui-ibtn.sa-selcol-btn[aria-expanded='true'] { color: var(--brand-secondary); border-color: var(--brand-secondary-border); }
 
-/* Los tiles de Setting (ADR-W507): Conversaciones, Costos, Cash collected (más ancho) y ROAS (Mario, 17/12/2026). */
-.dc-shell .sa-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr); }
+/* Los tiles de Setting (ADR-W507): Costos, Cash collected (más ancho) y ROAS; Conversaciones va abajo, con el cierre (Mario, 17/12/2026). */
+.dc-shell .sa-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr); }
 @media (max-width: 1100px) {
     .dc-shell .sa-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

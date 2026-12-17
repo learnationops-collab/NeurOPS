@@ -37,8 +37,9 @@ const sobre = (c, n) => (n === 1 ? UNO[c.sobre] || c.sobre : c.sobre);
  * Show up, presentación y close rate de las llamadas de Setting del período (por fecha de reunión, Mario 17/12/2026), con
  * las piezas de Closing. Dos close rate: por llamada tomada (sobre los presentes) y por presentación (sobre los que vieron la oferta).
  */
-const Tiles = ({ t, ver }) => (
-    <div className="tc-kpis sa-tiles sa-tiles-cierre">
+const Tiles = ({ t, ver, antes }) => (
+    <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>
+        {antes}
         <Tile label="Show up" valor={p0(div(t.asistieron, t.base))} color={v('success')}
             help="De las personas con llamada de Setting en el período que ya pasó (con o sin reporte), cuántas se presentaron. Cuenta personas, no llamadas."
             humo={[v('success'), v('info'), v('brand-primary'), v('success')]} baja="p-cierre-claves"
@@ -183,15 +184,15 @@ const PorClave = ({ c: d, ver }) => {
  * por la palabra clave que las trajo. Se pide aparte (`/setting/cierre`) para no demorar los paneles de arriba.
  * `parte`: 'tiles' (la fila de tiles) o 'claves' (el panel por palabra).
  */
-const Cierre = ({ rango, version, ver, parte }) => {
+const Cierre = ({ rango, version, ver, parte, antes }) => {
     const { datos: d, error } = useDatosCacheados(`mk:setting-cierre:${rango.desde}:${rango.hasta}`,
         (signal) => pedirCierre(rango.desde, rango.hasta, { signal }), { version });
     if (error && !d) return null;
     if (!d) {
-        if (parte === 'tiles') return <div className="tc-kpis sa-tiles sa-tiles-cierre">{[0, 1, 2].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>;
+        if (parte === 'tiles') return <div className={`tc-kpis sa-tiles sa-tiles-cierre${antes ? ' sa-tiles-cierre--4' : ''}`}>{antes}{[0, 1, 2].map((i) => <SkeletonKpi key={i} className="kpi" step={i} detail />)}</div>;
         return <SkeletonPanel className="panel" rows={6} rowHeight={40} step={2} />;
     }
-    return parte === 'tiles' ? <Tiles t={d.total} ver={ver} /> : <PorClave c={d} ver={ver} />;
+    return parte === 'tiles' ? <Tiles t={d.total} ver={ver} antes={antes} /> : <PorClave c={d} ver={ver} />;
 };
 
 export default Cierre;
