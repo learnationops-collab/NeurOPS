@@ -171,19 +171,14 @@ def search_closer_leads():
     query_str = request.args.get('q', '')
     if len(query_str) < 2: return jsonify([]), 200
     
-    term = f"%{query_str}%"
-    # Buscar clientes por nombre completo, email, instagram o teléfono, y por cualquier dato de su
-    # persona (un mail o instagram secundario también la encuentra, docs/plan_personas.md)
-    from app.models import PersonIdentity
-    por_persona = db.session.query(PersonIdentity.person_uuid).filter(
-        PersonIdentity.value.ilike(term), PersonIdentity.retired_at.is_(None))
-    leads = Client.query.filter(or_(
-        Client.full_name.ilike(term),
-        Client.email.ilike(term),
-        Client.instagram.ilike(term),
-        Client.phone.ilike(term),
-        Client.person_uuid.in_(por_persona)
-    )).limit(20).all()
+    # Clientes por nombre, email, instagram o teléfono, por su persona, por cualquier dato suyo (un mail o
+    # instagram secundario, docs/plan_personas.md) y por su perfil de Instagram: sin tildes ni mayúsculas y
+    # por partes del nombre (ver `busqueda_personas`).
+    from app.services import busqueda_personas
+    filtro = busqueda_personas.filtro_clientes(query_str)
+    if filtro is None:
+        return jsonify([]), 200
+    leads = Client.query.filter(filtro).order_by(Client.id.desc()).limit(20).all()
 
     results = []
     seen_emails = set()
@@ -221,7 +216,7 @@ def search_closer_leads():
                 setter_name = appt.setter.username or appt.setter.name or ""
             appt_data = {
                 "id": appt.id,
-                "start_time": appt.start_time.isoformat(),
+                "start_time": appt.start_time.isoformat() if appt.start_time else None,
                 "setter_name": setter_name,
                 "examen": appt.examen or "",
                 "result": appt.result or "",
@@ -257,7 +252,8 @@ def search_closer_leads():
     from app.models.financial import FinancialAgenda
     from app.services import agenda_contacto_service
     fin_leads = agenda_contacto_service.precargar(FinancialAgenda.query.filter(
-        agenda_contacto_service.busqueda(term)).order_by(FinancialAgenda.date.desc()).limit(20).all())
+        FinancialAgenda.person_uuid.in_(busqueda_personas.personas(query_str)))
+        .order_by(FinancialAgenda.date.desc()).limit(20).all())
 
     for fa in fin_leads:
         if fa.person_uuid and fa.person_uuid in seen_personas:

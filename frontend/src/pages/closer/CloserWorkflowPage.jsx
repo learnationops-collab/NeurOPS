@@ -348,6 +348,8 @@ const CloserWorkflowPage = () => {
     const [searchResults, setSearchResults] = useState([]);
     const [showSearchResults, setShowSearchResults] = useState(false);
     const [searching, setSearching] = useState(false);
+    // Si la búsqueda falla se dice en el desplegable: antes no aparecía nada y parecía que no había nadie.
+    const [busquedaFallo, setBusquedaFallo] = useState(false);
     // Mientras se averigua en qué etapa está el lead que se tocó en los resultados (ver
     // handleSelectSearchResult). El desplegable ya se cerró, así que el aviso va en el buscador.
     const [resolviendoLead, setResolviendoLead] = useState(false);
@@ -470,9 +472,13 @@ const CloserWorkflowPage = () => {
                 // linea. Cada resultado ya trae su fase como etiqueta de color, que es lo que
                 // se venia a buscar: en que anda ese lead. Lo saco el usuario.
                 setSearchResults(res.data || []);
+                setBusquedaFallo(false);
                 setShowSearchResults(true);
             } catch (err) {
                 console.error("Error al buscar leads:", err);
+                setSearchResults([]);
+                setBusquedaFallo(true);
+                setShowSearchResults(true);
             } finally {
                 setSearching(false);
             }
@@ -1808,7 +1814,7 @@ const CloserWorkflowPage = () => {
                                     })
                                 ) : (
                                     <div className="p-4 text-center text-xs text-slate-400">
-                                        Sin resultados.
+                                        {busquedaFallo ? 'No se pudo buscar. Probá de nuevo.' : 'Sin resultados.'}
                                     </div>
                                 )}
                                 {/* La página vieja le vendía también a quien no estaba cargado. */}

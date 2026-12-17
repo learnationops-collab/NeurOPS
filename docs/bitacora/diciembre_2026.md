@@ -1411,3 +1411,7 @@
 
 ### 16/12/2026 · Sesiones del Ágora que se repiten (ADR-W587)
 - `/agenda/sesiones` acepta `repetir` (cada semana o de lunes a viernes): la sesión queda como serie en Team Meetings, a la misma hora local. Terminar una serie que ya tuvo fechas la corta hoy sin borrar lo pasado.
+
+### 17/12/2026 · El buscador del espacio del closer encuentra a las personas
+- La lupa (Ctrl+P) y «Buscar lead» (`/closer/leads/search`) buscan sin importar tildes ni mayúsculas («estefania» encuentra a «Estefanía»), por partes del nombre en cualquier orden y también por el nombre y el usuario de la conversación de Instagram de la persona, donde suele estar el apodo («stefy»). Mira el cliente, su persona y todos sus datos (`app/services/busqueda_personas.py`). Los más nuevos primero.
+- Si la búsqueda falla, el desplegable lo dice («No se pudo buscar») en vez de quedar vacío. Pedido de Mario.
