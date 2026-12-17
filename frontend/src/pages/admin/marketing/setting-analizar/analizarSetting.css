@@ -139,6 +139,16 @@
 .dc-shell .sa-claves { display: grid; gap: 12px; }
 .dc-shell .sa-claves > .panel-cab { margin: 0; padding: 0 2px; }
 .dc-shell .sa-tw--cols { --sa-fondo: var(--bg-flotante); overscroll-behavior: contain; }
+/* La barra de scroll a lo Learnation (Mario, 17/12/2026): fina, píldora en el rosa de la marca, sin riel ni esquina blanca. */
+.dc-shell .sa-tw--cols::-webkit-scrollbar { width: 8px; height: 8px; }
+.dc-shell .sa-tw--cols::-webkit-scrollbar-track, .dc-shell .sa-tw--cols::-webkit-scrollbar-corner { background: transparent; }
+.dc-shell .sa-tw--cols::-webkit-scrollbar-thumb { border-radius: 999px; border: 2px solid transparent; background-clip: padding-box;
+    background-color: color-mix(in srgb, var(--brand-secondary) 45%, transparent); }
+.dc-shell .sa-tw--cols:hover::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--brand-secondary) 70%, transparent); }
+.dc-shell .sa-tw--cols::-webkit-scrollbar-thumb:hover { background-color: var(--brand-secondary) !important; }
+@supports not selector(::-webkit-scrollbar) {
+    .dc-shell .sa-tw--cols { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--brand-secondary) 55%, transparent) transparent; }
+}
 .dc-shell .sa-tw--cols thead th { position: sticky; top: 0; z-index: 3; background: var(--sa-fondo); padding-top: 16px;
     box-shadow: inset 0 -1px 0 var(--border-main); }
 .dc-shell .sa-tw--cols thead th.sa-fija { z-index: 4; }

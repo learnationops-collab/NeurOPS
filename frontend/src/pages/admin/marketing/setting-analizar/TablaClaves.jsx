@@ -18,6 +18,7 @@ const OTRAS = '__otras';
 // Lo que ocupa el dock abajo (su alto, su margen y un aire): la tabla termina antes y scrollea adentro (Mario, 10/12/2026).
 const RESERVA_DOCK = 124;
 const ALTO_MIN = 360;
+const SEPARACION_DOCK = 12;
 // Lo mínimo de cada columna cuando la tabla reparte el ancho de la pantalla: más angosta que esto, scrollea.
 const PISO = 84;
 const PISO_PALABRA = 220;
@@ -83,7 +84,10 @@ const useAltoLibre = () => {
         const medir = () => {
             if (!ref.current) return;
             const arriba = ref.current.getBoundingClientRect().top;
-            setAlto(Math.max(ALTO_MIN, Math.round(window.innerHeight - Math.max(arriba, 0) - RESERVA_DOCK)));
+            // Termina pegada arriba del dock (Mario, 17/12/2026): se mide dónde empieza; sin dock, la reserva de siempre.
+            const dock = document.querySelector('nav.dock')?.getBoundingClientRect().top;
+            const piso = dock && dock > arriba && dock <= window.innerHeight ? dock - SEPARACION_DOCK : window.innerHeight - RESERVA_DOCK;
+            setAlto(Math.max(ALTO_MIN, Math.round(piso - Math.max(arriba, 0))));
         };
         medir();
         window.addEventListener('resize', medir);
