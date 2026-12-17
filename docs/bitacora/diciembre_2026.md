@@ -1482,3 +1482,7 @@
 
 ### 17/12/2026 · Setting › Analysis: Conversaciones baja a la fila del cierre
 - Arriba quedan Costo por cualificado, Cash collected y ROAS; abajo, el embudo Conversaciones → Show up → Presentación → Close rate.
+
+### 17/12/2026 · Un pago cuya agenda vino del workshop es de Workshop, aunque la persona haya escrito una palabra clave
+- Marketing le daba esos pagos a Setting por la palabra clave y Closing («Ingresos por fuente») a Workshop por la agenda: del 1 al 17/12 eran 4 pagos ($1.100,18 netos; Nikole Siza, Omar Maza ×2, Valeria Jiménez, todos de Workshop en vivo) y Setting daba $8.829 en Marketing contra $7.729 en Closing.
+- Ahora manda la agenda en las dos pantallas ([fuentes_service.py](../../app/services/fuentes_service.py)) y esos pagos tampoco suman a la palabra clave en la tabla ([anuncios_service.py](../../app/services/anuncios_service.py)). Sin agenda, la palabra clave sigue haciendo el pago de Setting.

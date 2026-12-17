@@ -229,6 +229,13 @@ def _ventas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
               if venta_completada(v)]
     cliente_de = clientes_de_ventas(cobros)
     claves = claves_de_cobros(cobros, clave_de_anuncio, cliente_de)
+    # Si la agenda del pago vino del workshop (en vivo o grabación), el pago es de Workshop aunque la persona haya
+    # escrito una palabra clave de Setting (Mario, 17/12/2026): no suma a ninguna palabra. La misma regla de Closing
+    # («Ingresos por fuente», `procedencia_ingresos_service`), por origen del cliente.
+    from app.services.procedencia_ingresos_service import procedencia_por_venta
+    if cobros:
+        balde = procedencia_por_venta(cobros, contexto=cobros, por_origen=True)
+        claves = {i: (None if balde.get(i, (None,))[0] == 'workshop' else c) for i, c in claves.items()}
     atribucion = atribucion or {}
     por_clave = defaultdict(lambda: {'ventas': 0, 'cobrado': 0.0, 'new_cash': 0.0, 'personas': set(),
                                      'por_grupo': defaultdict(Counter), 'cobros_venta': []})

@@ -57,10 +57,15 @@ def test_new_cash_es_solo_venta_nueva_y_total_suma_cuotas_y_upsells():
     assert otras == {'cash_total': 100, 'cobros': 1}
 
 
-def test_una_palabra_clave_manda_sobre_el_balde():
-    # Llegó por un anuncio de ManyChat aunque la agenda diga workshop: es de Setting.
+def test_la_agenda_del_workshop_manda_sobre_la_palabra_clave():
+    # Escribió una palabra clave pero su agenda vino del workshop: es de Workshop (Mario, 17/12/2026).
     fuentes, _ = fs.sumar_cobros([_cobro(400, balde='workshop', por_clave=True, es_venta=True)])
-    assert fuentes['setting']['new_cash'] == 400 and fuentes['workshop']['cash_total'] == 0
+    assert fuentes['workshop']['new_cash'] == 400 and fuentes['setting']['cash_total'] == 0
+
+
+def test_una_palabra_clave_sin_agenda_es_de_setting():
+    fuentes, _ = fs.sumar_cobros([_cobro(400, balde='sin_procedencia', por_clave=True, es_venta=True)])
+    assert fuentes['setting']['new_cash'] == 400
 
 
 def test_lo_cobrado_cierra_con_el_total_del_periodo():

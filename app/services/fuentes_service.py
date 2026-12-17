@@ -8,9 +8,9 @@ show up, ventas, cuotas cobradas, cash y los costos.
   · **Origen del cobro** (a qué fuente se le suma la plata): el mismo del dashboard comercial y de
     Finanzas («Ingresos por fuente», `procedencia_ingresos_service`), pero por ORIGEN DEL CLIENTE y no
     por tipo de pago: una cuota, un upsell o una renovación de alguien que llegó por Setting suman a
-    Setting (la procedencia común los manda a «Fulfillment»; acá `por_origen=True`). Si el cobro se
-    atribuye a una palabra clave de ManyChat es de Setting; si no, manda la agenda que originó el
-    pago (workshop vivo o grabación → Workshop; un setter → Setting). Lo demás (VSL, Fulfillment,
+    Setting (la procedencia común los manda a «Fulfillment»; acá `por_origen=True`). Manda la agenda
+    que originó el pago: workshop vivo o grabación → Workshop, aunque la persona haya escrito una palabra
+    clave (17/12/2026); un setter → Setting. Sin agenda, una palabra clave de ManyChat lo hace de Setting. Lo demás (VSL, Fulfillment,
     sin procedencia) no es de ninguna de las dos y queda en `otras`.
   · **Base**: cash NETO desde el 02/11/2026 (`commission_service.cash_neto`: la comisión real del pago o, si falta, el
     promedio de su plataforma). Antes era bruto, como el «Cash collected» del dashboard comercial; ese sigue en bruto.
@@ -85,11 +85,14 @@ def metricas_de_fuente(base):
 
 
 def fuente_de_cobro(por_clave, balde):
-    """'setting', 'workshop' o None (otras) para un cobro: una palabra clave de ManyChat lo hace de
-    Setting; si no, el balde de origen de `procedencia_por_venta(por_origen=True)`."""
+    """'setting', 'workshop' o None (otras) para un cobro. Una agenda que vino del workshop lo hace de Workshop aunque
+    la persona haya escrito una palabra clave (Mario, 17/12/2026, como «Ingresos por fuente» de Closing); si no, una
+    palabra clave de ManyChat lo hace de Setting, y si no, el balde de origen de `procedencia_por_venta(por_origen=True)`."""
+    if balde == 'workshop':
+        return 'workshop'
     if por_clave or balde == 'setting':
         return 'setting'
-    return 'workshop' if balde == 'workshop' else None
+    return None
 
 
 def clientes_nuevos(filas):
