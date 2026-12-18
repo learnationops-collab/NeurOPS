@@ -5181,3 +5181,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión (Santi, 18/12):** las dos lecturas quedan una vez por pedido (`por_pedido`). Las entradas, por período: cada llamada recibe copias, para que un panel que modifica una entrada no cambie la de otro. `clave_de_palabra` se memoriza (`lru_cache`). Resultados idénticos a antes en las cuatro vistas.
 - **Qué se pierde (nombrado):** lo mismo que W605: lo escrito dentro del mismo pedido después de la primera lectura no se ve hasta el siguiente.
 - **Consecuencias:** sin migración. En tiempo de reloj la mejora queda dentro del ruido (0,2–0,4 s), pero baja la CPU de cada pedido. Lo que queda es el único proceso de Work (`WEB_CONCURRENCY` = 1), que se turna el núcleo con todo lo demás.
+
+## ADR-W607: las pantallas no preguntan con la pestaña oculta, y la campanita y el globito de bugs se cuentan sin traer todo
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Frontend (`hooks/cadaVisible.js`: lista y chat del Inbox, «Mis stats», pendientes del menú, campanita, botón de bugs) y backend (`avisos_service.cuantos_sin_leer`, `GET /api/bug-reports/mine/sin-leer`).
+- **Contexto:** buscando por qué Setting tardaba (W605, W606), los logs HTTP de Railway mostraron que en 6,5 minutos llegaron 1.375 pedidos de 13 personas, 1.208 segundos de servidor: un promedio de 3 pedidos a la vez sobre un solo proceso (`WEB_CONCURRENCY` = 1). Más del 85% eran pantallas que preguntan solas: la lista del Inbox (28%, cada 20 s, 500 conversaciones), la bandeja del chat (21%), el contador de avisos (16%, que leía los 2.375 avisos de 90 días y las preferencias del usuario una vez por aviso) y el botón de bugs (10%, que pedía la lista entera para contar los no leídos). La mayoría seguía preguntando con la pestaña oculta. Subir procesos costaba ~USD 7–15 por mes.
+- **Decisión (Santi, 18/12):**
+  1. Con la pestaña oculta, la lista y el chat del Inbox, «Mis stats», los pendientes del menú, la campanita y el botón de bugs no piden nada; al volver, piden en el momento si ya pasó el intervalo. Mirando, la frecuencia es la de siempre.
+  2. El botón de bugs pide solo el número de no leídos (una consulta, mismo criterio que `unread_for_user`).
+  3. La campanita lee las preferencias una vez por tipo y trae solo las columnas para contar: 0,38 → 0,10 s por usuario. Mismos números para 12 usuarios.
+  4. **No se hace** que la lista del Inbox traiga solo lo que cambió: sola tarda 0,56 s en 47 consultas chicas (ninguna domina); sus 2,7 s del registro eran fila. Ahorraría ~0,15 s y arriesga que un setter no vea un cambio.
+- **Qué se pierde (nombrado):** con Work de fondo, el número de la campanita y de bugs del título no se actualiza hasta volver a la pestaña. La bandeja del chat sigue preguntando oculta cada 30 s (ADR-W532: avisa mensajes nuevos).
+- **Consecuencias:** sin migración, sin costo. No se sube `WEB_CONCURRENCY`: se mide primero cuánto baja la carga con esto.

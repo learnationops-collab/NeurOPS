@@ -10,6 +10,7 @@ canales de Discord (agenda nueva, reporte del setter) no son avisos a una person
 """
 from datetime import datetime, timedelta
 
+from sqlalchemy.orm import load_only
 from sqlalchemy.orm.attributes import flag_modified
 
 from app import db
@@ -103,14 +104,24 @@ def _es_para(aviso, usuario):
     return False
 
 
-def de(usuario, tipo=None, desde=None):
-    """Los avisos de este usuario (de los tipos que no apagó), del más nuevo al más viejo."""
+def de(usuario, tipo=None, desde=None, liviano=False):
+    """Los avisos de este usuario (de los tipos que no apagó), del más nuevo al más viejo. Sus preferencias se leen
+    una vez por tipo, no una por aviso (ADR-W607). `liviano`: solo lo que hace falta para contarlos."""
     q = Notification.query.filter(Notification.target_type.isnot(None))
+    if liviano:
+        q = q.options(load_only(Notification.tipo, Notification.target_type, Notification.target,
+                                Notification.created_at, Notification.leido_por))
     if tipo:
         q = q.filter(Notification.tipo == tipo)
     q = q.filter(Notification.created_at >= (desde or datetime.utcnow() - VENTANA))
+    en_centro = {}
+
+    def al_centro(t):
+        if t not in en_centro:
+            en_centro[t] = 'centro' in canales_de(usuario.id, t)
+        return en_centro[t]
     return [a for a in q.order_by(Notification.created_at.desc()).all()
-            if a.tipo in TIPOS and _es_para(a, usuario) and 'centro' in canales_de(usuario.id, a.tipo)]
+            if a.tipo in TIPOS and _es_para(a, usuario) and al_centro(a.tipo)]
 
 
 def leido(aviso, usuario):
@@ -119,6 +130,11 @@ def leido(aviso, usuario):
 
 def sin_leer(usuario, tipo=None):
     return [a for a in de(usuario, tipo) if not leido(a, usuario)]
+
+
+def cuantos_sin_leer(usuario):
+    """El número de la campanita, sin traer el texto de cada aviso."""
+    return sum(1 for a in de(usuario, liviano=True) if not leido(a, usuario))
 
 
 def marcar(avisos, usuario):

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { CalendarPlus, Moon, Repeat2, TrendingUp, Zap } from 'lucide-react';
 import { Panel } from '../../../components/standard';
 import { inboxApi } from '../api';
+import cadaVisible from '../../../hooks/cadaVisible';
 
 function Contar({ valor, decimales = 0 }) {
     const [visto, setVisto] = useState(0);
@@ -40,8 +41,8 @@ export default function MisStats() {
         let vivo = true;
         const pedir = () => inboxApi.misStats().then((d) => { if (vivo) setS(d); }, () => {});
         pedir();
-        const t = setInterval(pedir, 60000);
-        return () => { vivo = false; clearInterval(t); };
+        const parar = cadaVisible(pedir, 60000);
+        return () => { vivo = false; parar(); };
     }, []);
     if (!s) return null;
     const resp = (x) => (x ? `Mediana sobre ${x.respuestas} ${x.respuestas === 1 ? 'respuesta' : 'respuestas'}, últimas 24 h` : 'Sin respuestas así en las últimas 24 h');

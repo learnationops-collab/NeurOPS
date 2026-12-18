@@ -9,6 +9,7 @@ import api from '../../services/api';
 import { abrirChats } from '../../ventanas/chats/chats';
 import { abrirVentana } from '../../ventanas/ventanasStore';
 import './avisos.css';
+import cadaVisible from '../../hooks/cadaVisible';
 
 // La ficha se baja recién al tocar un aviso: App la monta en todas las pantallas.
 const FichaLeadModal = lazy(() => import('../ficha/FichaLeadModal'));
@@ -49,9 +50,9 @@ const CentroDeAvisos = () => {
     useEffect(() => {
         if (!user) return undefined;
         contar();
-        const id = setInterval(contar, CADA);
+        const parar = cadaVisible(contar, CADA);
         window.addEventListener('focus', contar);
-        return () => { clearInterval(id); window.removeEventListener('focus', contar); };
+        return () => { parar(); window.removeEventListener('focus', contar); };
     }, [user, contar]);
 
     useEffect(() => {

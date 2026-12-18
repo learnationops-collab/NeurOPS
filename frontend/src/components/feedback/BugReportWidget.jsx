@@ -6,6 +6,7 @@ import BugReportHistory from './BugReportHistory';
 import { BUG_REPORT_EVENT, BUG_REPORT_VISTA_EVENT, publicarEstadoDeReportes } from '../../utils/bugReportBus';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import cadaVisible from '../../hooks/cadaVisible';
 
 // Orquestador global del reporte de bugs: el chat, «Mis reportes» y el disparador reactivo. Desde el
 // 07/10/2026 NO dibuja el botón flotante rosado: «Reportar o pedir algo» y «Mis reportes» son opciones
@@ -78,16 +79,12 @@ const BugReportWidget = () => {
     useEffect(() => {
         if (!user) return;
         const cargarNoLeidos = () => {
-            api.get('/bug-reports/mine', { skipBugReport: true })
-                .then(res => {
-                    const unread = res.data.filter(r => r.unread_for_user).length;
-                    setUnreadCount(unread);
-                })
+            api.get('/bug-reports/mine/sin-leer', { skipBugReport: true })
+                .then(res => setUnreadCount(res.data.sin_leer || 0))
                 .catch(() => { });
         };
         cargarNoLeidos();
-        const interval = setInterval(cargarNoLeidos, 45000);
-        return () => clearInterval(interval);
+        return cadaVisible(cargarNoLeidos, 45000);
     }, [user]);
 
     useEffect(() => {

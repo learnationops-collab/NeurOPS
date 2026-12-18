@@ -22,7 +22,7 @@ def listar():
 @bp.route('/cuenta', methods=['GET'])
 @login_required
 def cuenta():
-    return jsonify({'sin_leer': len(avisos_service.sin_leer(current_user))})
+    return jsonify({'sin_leer': avisos_service.cuantos_sin_leer(current_user)})
 
 
 @bp.route('/compartidos', methods=['GET'])

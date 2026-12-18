@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Inbox } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import cadaVisible from '../../hooks/cadaVisible';
 
 // Quién contesta conversaciones en el Inbox: su opción va en Herramientas con lo que espera respuesta.
 const ROLES = ['setter', 'triage'];
@@ -21,8 +22,8 @@ export default function useOpcionesDeInbox() {
         const pedir = () => api.get('/inbox/mis-pendientes')
             .then(({ data }) => { if (vivo) setEsperan(data?.esperan || 0); }).catch(() => {});
         pedir();
-        const id = setInterval(pedir, CADA);
-        return () => { vivo = false; clearInterval(id); };
+        const parar = cadaVisible(pedir, CADA);
+        return () => { vivo = false; parar(); };
     }, [puede]);
     if (!puede) return { opciones: [] };
     return {

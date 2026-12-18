@@ -19,6 +19,7 @@ import useEnvio from './useEnvio';
 import ReaccionRespuesta, { reaccionDe } from './ReaccionRespuesta';
 import { REFRESCO, resuelta } from './colas';
 import { completarGuia, pasosDe, siguienteId, useGuia, useLinkAgenda, visibles } from '../guia/useGuia';
+import cadaVisible from '../../../hooks/cadaVisible';
 
 function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resaltar }) {
     const { contacto, avance } = datos;
@@ -74,8 +75,7 @@ export default function Detalle({ id, yo, onCambio, resaltar }) {
         .catch(() => setError('No se pudo cargar la conversación')), [id]);
     useEffect(() => {
         pedir();
-        const cada = setInterval(pedir, REFRESCO);
-        return () => clearInterval(cada);
+        return cadaVisible(pedir, REFRESCO);
     }, [pedir]);
     // Abrirla no la marca leída (Elías, 27/11/2026, ADR-W292): el pendiente queda hasta que alguien le contesta, o
     // con «No requiere respuesta» o «Marcar leídas» de Elegir.

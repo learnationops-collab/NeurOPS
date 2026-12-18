@@ -86,6 +86,18 @@ def list_my_bug_reports():
                     for r in reports]), 200
 
 
+@bp.route('/bug-reports/mine/sin-leer', methods=['GET'])
+@login_required
+def my_unread_count():
+    """Cuántos reportes míos tienen una respuesta que no leí: el globito del botón, en una consulta (ADR-W607).
+    Antes el botón pedía la lista entera cada 45 s para contarla. Mismo criterio que `unread_for_user`."""
+    n = db.session.query(db.func.count(db.func.distinct(BugReport.id))) \
+        .join(BugReportMessage, BugReportMessage.bug_report_id == BugReport.id) \
+        .filter(BugReport.user_id == current_user.id, BugReportMessage.sender_id != BugReport.user_id,
+                BugReportMessage.created_at > db.func.coalesce(BugReport.user_last_read_at, datetime.min)).scalar()
+    return jsonify({'sin_leer': n or 0}), 200
+
+
 @bp.route('/bug-reports/equipo', methods=['GET'])
 @login_required
 def list_team_bug_reports():

@@ -40,6 +40,7 @@ import './conversaciones/lista.css';
 import Tirador, { anchosGuardados } from './conversaciones/Tirador';
 import TourSeguimientos from './tour/TourSeguimientos';
 import TourFiltros from './tour/TourFiltros';
+import cadaVisible from '../../hooks/cadaVisible';
 
 // De a cuántas se cargan (pedido de los setters, 24/11: con 300 se perdían los seguimientos de hace 4 días).
 const LIMITE = 500;
@@ -76,8 +77,8 @@ function useConversaciones(buscar, limite, broadcast = null, fases = null) {
             .then((d) => { recordar(clave, d); if (vivo) { setGuardado({ clave, datos: d }); setError(null); } })
             .catch(() => { if (vivo) setError('No se pudieron cargar las conversaciones'); });
         const primera = setTimeout(pedir, vuelta ? 0 : 250);
-        const cada = setInterval(pedir, REFRESCO);
-        return () => { vivo = false; clearTimeout(primera); clearInterval(cada); };
+        const parar = cadaVisible(pedir, REFRESCO);
+        return () => { vivo = false; clearTimeout(primera); parar(); };
     }, [buscar, vuelta, limite, broadcast, fases, clave]);
     const recargar = useCallback(() => setVuelta((v) => v + 1), []);
     return [datos, error, recargar];
