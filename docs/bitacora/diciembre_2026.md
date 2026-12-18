@@ -1557,3 +1557,4 @@
 
 ### 18/12/2026 · Setting carga más rápido (ADR-W605)
 - Marketing › Setting: Analizar pasó de 7 a 4 segundos, Cambio de 7 a 2 y Cierre de 3,5 a 2,2. Las cifras no cambian: se dejó de recorrer todas las conversaciones una decena de veces por pedido.
+- Segunda pasada (ADR-W606): las palabras clave de los anuncios y las entradas del período también se leen una vez por pedido. Baja la CPU de cada carga; en segundos, dentro del ruido.
