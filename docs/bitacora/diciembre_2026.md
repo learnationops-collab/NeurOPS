@@ -1533,3 +1533,8 @@
 - Campaña de antiguos prendida con `opening_taller_mario` (aprobada): hoy salió la tanda de 215 de los 781 de la Lista antiguos, mañana sale el resto del tope antes del vivo. Fecha y hora van como «sábado 19/12» y «14:30 (hora de Argentina)».
 - Grupo del taller: el recordatorio de fecha y hora (con la hora por país) sale hoy a las 13:00 por la extensión de Dari, y siguen Dolor 1 a 3 y Kiandra a la noche. Se sacaron del plan del 19/12 la bienvenida y el calentamiento, que estaban vacíos y ya habían pasado.
 - Pendiente de la reunión de Ventas del 17/12: el plan del grupo pasa a miércoles, jueves y viernes con 3 mensajes y el sábado varios, con el día de inicio y los textos editables por Mario.
+
+### 18/12/2026 · Las grabaciones y notas de Meet se comparten solas (ADR-W602)
+- Al leer cada nota de Gemini, Work comparte la grabación y el Doc con el equipo (usuarios activos de Work, de lectura, sin aviso por email). Rige para las reuniones desde hoy.
+- Las grabaciones de las clases grupales quedan para cualquiera con el link cuando la Academia las publica (ADR-429/430 de la Academia).
+- Hace falta reconectar team@, santiago@ y mario@ en Integraciones con el permiso nuevo de Drive; hasta entonces dicen «Solo lee».

@@ -65,3 +65,7 @@
 - Los links a una captura del Inbox abren el inicio de Leadership.
 - El minuto de la grabación de Meet no salta a ese punto del video.
 - `RapidoController` de Leadership quedó en más de 500 líneas.
+
+## Quién abre la grabación y la nota (ADR-W602)
+
+Meet deja la grabación y el Doc de Gemini solo para la cuenta dueña. Desde el 18/12/2026, al leer cada nota (`notas_meet/sincronizar.py`), `notas_meet/compartir.py` los comparte de lectura con el **equipo**: los usuarios activos de Work con email real (gmail, thelearnation, neurocogniciones; sin `meta_reviewer`), uno por uno y sin aviso por email. Las **clases grupales** además dejan la grabación para cualquiera con el link: lo pide la Academia antes de publicarla (`POST /api/external/academy/notas/<id>/compartir-publico`, 409 `sin_permiso` si no se puede). Solo comparte una cuenta reconectada con el permiso `drive` (`conexion.puede_compartir`; en Integraciones, la que no puede dice «Solo lee»). Las conectadas antes siguen leyendo con `drive.readonly`: el token se renueva con los permisos que tiene, no con `SCOPES`.

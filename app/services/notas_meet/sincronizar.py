@@ -15,7 +15,7 @@ from sqlalchemy import func, or_
 
 from app import db
 from app.models import Appointment, Client, MeetingNote, User
-from app.services.notas_meet import categorias, conexion, parseo
+from app.services.notas_meet import categorias, compartir, conexion, parseo
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +147,7 @@ def _sincronizar_cuenta(email, completa):
     desde = None if completa or not ultima else _fecha_drive(ultima) - MARGEN
     drive = build('drive', 'v3', credentials=creds, cache_discovery=False)
     equipo, reglas = _emails_del_equipo(), conexion.reglas()
+    con_quien = compartir.equipo() if conexion.puede_compartir(email) else None
     leidas = guardadas = errores = 0
     try:
         for archivo in _listar(drive, desde):
@@ -157,9 +158,11 @@ def _sincronizar_cuenta(email, completa):
                     and previa.drive_modified_at >= _fecha_drive(archivo['modifiedTime'])):
                 continue
             try:
-                _guardar(archivo, _exportar(drive, archivo['id']), equipo, reglas, email)
+                nota = _guardar(archivo, _exportar(drive, archivo['id']), equipo, reglas, email)
                 db.session.commit()
                 guardadas += 1
+                if con_quien is not None:
+                    compartir.con_el_equipo(nota, con_quien)  # ADR-W602: la grabación y la nota, para el equipo
             except Exception as e:  # noqa: BLE001  (un Doc roto no frena al resto)
                 db.session.rollback()
                 errores += 1

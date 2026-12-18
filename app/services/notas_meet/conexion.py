@@ -26,8 +26,10 @@ CLAVE = 'notas_meet'
 # drive.readonly y no drive.meet.readonly: las notas las escribe Gemini, no Meet, y con ese scope Google
 # las lista pero no deja exportarlas (appNotAuthorizedToFile, probado el 05/11/2026). El email, para
 # mostrar qué cuenta quedó.
-SCOPES = ['openid', 'https://www.googleapis.com/auth/userinfo.email',
-          'https://www.googleapis.com/auth/drive.readonly']
+# `drive` (escribir) para compartir la grabación y la nota (compartir.py, ADR-W602). Las cuentas conectadas antes
+# siguen con drive.readonly: leen igual y no comparten hasta reconectarlas (puede_compartir).
+ESCRIBIR = 'https://www.googleapis.com/auth/drive'
+SCOPES = ['openid', 'https://www.googleapis.com/auth/userinfo.email', ESCRIBIR]
 SAL = 'notas-meet'
 VIGENCIA_LINK_S = 24 * 3600
 
@@ -93,6 +95,7 @@ def estado():
         'ultima_lectura': c.get('ultima_lectura'),
         'ultimo_error': c.get('ultimo_error'),
         'notas': por_cuenta.get(email, 0),
+        'comparte': _conectada(c) and ESCRIBIR in (json.loads(c['token_json']).get('scopes') or []),
     } for email, c in sorted(cuentas().items())]
     return {
         'conectada': any(c['conectada'] for c in lista),
@@ -174,7 +177,8 @@ def credenciales(email):
     c = cuentas().get(email) or {}
     if not _conectada(c):
         return None
-    creds = google.oauth2.credentials.Credentials.from_authorized_user_info(json.loads(c['token_json']), SCOPES)
+    # Con los permisos que se otorgaron (no SCOPES): pedir uno que el token no tiene rompe la renovación.
+    creds = google.oauth2.credentials.Credentials.from_authorized_user_info(json.loads(c['token_json']))
     if creds.valid:
         return creds
     if not creds.refresh_token:
@@ -189,6 +193,14 @@ def credenciales(email):
         raise
     _guardar(email, token_json=creds.to_json())
     return creds
+
+
+def puede_compartir(email):
+    """Si la cuenta se conectó con permiso de escritura en Drive."""
+    c = cuentas().get(email) or {}
+    if not _conectada(c):
+        return False
+    return ESCRIBIR in (json.loads(c['token_json']).get('scopes') or [])
 
 
 def _vencer(email, motivo):

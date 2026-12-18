@@ -16,7 +16,7 @@ from app.api.external import bp
 from app.api.google_calendar import _RUTA_INTERNA
 from app.decorators import require_academy_token
 from app.models import MeetingNote
-from app.services.notas_meet import categorias, conexion, series, sincronizar
+from app.services.notas_meet import categorias, compartir, conexion, series, sincronizar
 
 logger = logging.getLogger(__name__)
 
@@ -126,6 +126,20 @@ def notas_elegir_serie():
     except ValueError as e:
         return jsonify({'error': str(e)}), 400
     return jsonify({'ok': True, 'cambiadas': cambiadas}), 200
+
+
+@bp.route('/notas/<int:nota_id>/compartir-publico', methods=['POST'])
+@require_academy_token
+def notas_compartir_publico(nota_id):
+    """La grabación de una clase grupal para cualquiera con el link (ADR-W602): la pide la Academia antes de
+    publicarla en Sesiones grupales. 409 `sin_permiso` si la cuenta dueña no se reconectó con escritura."""
+    nota = MeetingNote.query.get(nota_id)
+    if not nota:
+        return jsonify({'error': 'no_existe'}), 404
+    ok, motivo = compartir.con_el_link(nota)
+    if not ok:
+        return jsonify({'ok': False, 'error': motivo}), 409
+    return jsonify({'ok': True, 'recording_url': nota.recording_url}), 200
 
 
 @bp.route('/notas/<int:nota_id>', methods=['PATCH'])

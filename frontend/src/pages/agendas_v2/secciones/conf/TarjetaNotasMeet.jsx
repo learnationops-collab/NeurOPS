@@ -19,6 +19,7 @@ function FilaCuenta({ c, ocupado, onQuitar }) {
                     <b>{c.email}</b> · {c.notas} notas · última lectura: {fecha(c.ultima_lectura)}
                 </p>
                 {!c.conectada && <Estado ok={false} no="Vencida: volvé a conectarla" />}
+                {c.conectada && !c.comparte && <Estado ok={false} no="Solo lee: reconectala para que comparta las grabaciones" />}
                 <Button variant="danger" disabled={ocupado} onClick={() => setConfirmar(true)}>Desconectar</Button>
             </div>
             {confirmar && (
