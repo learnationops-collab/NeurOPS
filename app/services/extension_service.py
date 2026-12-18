@@ -22,6 +22,8 @@ ROLES = ('nuevos', 'antiguos', 'conjunto', 'ninguno')
 DE_LEADS = ('nuevos', 'conjunto')  # los grupos a los que entra quien viene de las landings
 LINK = re.compile(r'^https://chat\.whatsapp\.com/[A-Za-z0-9]{10,}$')
 FECHA_EN_NOMBRE = re.compile(r'(\d{1,2})[/.-](\d{1,2})')
+# Los grupos se reusan de un sábado al otro («Sab: Clase para Médicos…») y no llevan fecha: van al taller de la semana.
+NOMBRE_DE_TALLER = re.compile(r'clase para m|workshop|taller', re.IGNORECASE)
 MAX_MIEMBROS = 1100
 MAX_MUESTRAS = 2000
 MEET_ANTES = timedelta(minutes=30)
@@ -153,6 +155,8 @@ def _evento_de(nombre, ahora):
         for ev in candidatos:
             if (ev.date.day, ev.date.month) == (int(dia), int(mes)):
                 return ev
+    if candidatos and NOMBRE_DE_TALLER.search(nombre or ''):
+        return candidatos[0]
     return None
 
 

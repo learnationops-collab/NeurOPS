@@ -1,5 +1,5 @@
 // «Hoy te toca»: lo que Dari hace hoy con la hora, primero. Pegar los grupos que faltan, mandar los mensajes del grupo
-// (copiar y abrir; queda tildado en Work), el grupo del taller siguiente y, el día del taller, el vivo. Lo que sale solo no se muestra (ADR-W595).
+// (copiar y abrir; se tilda a mano o lo marca la extensión), el grupo del taller siguiente y, el día del taller, el vivo. Lo que sale solo no se muestra (ADR-W595).
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { Button, Input, toast } from '../../../components/standard';
@@ -90,7 +90,7 @@ export default function Hoy({ estado, mensajes }) {
             hecha={!!m.enviado_at} ya={m.id === pendientes[0]} onTildar={marcar}
             accion={!m.enviado_at && (
                 <Button variant={m.id === pendientes[0] ? 'primary' : 'secondary'} icon={<Copy />} disabled={!m.texto}
-                    onClick={() => { copiarYAbrir(m, variables); marcar(); }}>Copiar y abrir</Button>
+                    onClick={() => copiarYAbrir(m, variables)}>Copiar y abrir</Button>
             )}>
             <p>{m.enviado_at ? `Enviado a las ${horaEn(m.enviado_at, ZONA_TALLER)}` : (textoFinal(m, variables) || 'Sin texto todavía')}</p>
         </Tarea>);

@@ -34,7 +34,7 @@ export function copiarYAbrir(m, variables) {
     const texto = textoFinal(m, variables);
     const link = m.grupo === 'antiguos' ? variables.antiguos : variables.nuevos;
     navigator.clipboard?.writeText(texto)
-        .then(() => toast(link ? 'Copiado: pegalo en el grupo' : 'Copiado (el taller no tiene el link del grupo)', 'success'))
+        .then(() => toast(link ? 'Copiado: pegalo en el grupo y tildalo acá' : 'Copiado (el taller no tiene el link del grupo)', 'success'))
         .catch(() => toast('No se pudo copiar', 'error'));
     if (link) window.open(link, '_blank', 'noopener');
 }
