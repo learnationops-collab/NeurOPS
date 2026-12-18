@@ -26,6 +26,8 @@ DESDE = datetime(2026, 12, 18)
 DOMINIOS = ('gmail.com', 'thelearnation.com', 'neurocogniciones.com')
 # Cuentas de servicio y de prueba que no son personas del equipo.
 FUERA = {'meta_reviewer'}
+# Emails sin cuenta de Google que Drive rechazó en este proceso (no se reintentan en cada nota).
+_SIN_CUENTA = set()
 
 
 def equipo():
@@ -73,12 +75,21 @@ def con_el_equipo(nota, emails=None):
     for file_id in _archivos(nota):
         try:
             ya = {(p.get('emailAddress') or '').lower() for p in _permisos(drive, file_id)}
-            for email in sorted(emails - ya):
+        except HttpError as e:
+            logger.error(f'[NOTAS_MEET] No se pudieron leer los permisos de {file_id} (nota {nota.id}): {e}')
+            continue
+        for email in sorted(emails - ya - _SIN_CUENTA):
+            try:
                 drive.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,
                                            body={'type': 'user', 'role': 'reader', 'emailAddress': email}).execute()
                 sumados += 1
-        except HttpError as e:
-            logger.error(f'[NOTAS_MEET] No se pudo compartir {file_id} de la nota {nota.id} con el equipo: {e}')
+            except HttpError as e:
+                # Un email sin cuenta de Google no se puede compartir sin mandar invitación: se saltea y no se reintenta.
+                if 'invalidSharingRequest' in str(e):
+                    _SIN_CUENTA.add(email)
+                    logger.warning(f'[NOTAS_MEET] {email} no tiene cuenta de Google: no se le comparte')
+                else:
+                    logger.error(f'[NOTAS_MEET] No se pudo compartir {file_id} (nota {nota.id}) con {email}: {e}')
     return sumados
 
 
