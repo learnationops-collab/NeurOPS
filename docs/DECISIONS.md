@@ -5141,7 +5141,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 
 ## ADR-W602: las grabaciones y notas de Meet se comparten solas: con el equipo, y las clases con el link
 
-- **Fecha:** 2026-12-18 · **Subsistema:** Notas de Meet (`services/notas_meet/compartir.py`, `sincronizar.py`, `conexion.py`, `api/external/notas_meet.py`). Modelo: `docs/MODELO/REUNIONES.md`. Par en la Academia: ADR-429/430.
+- **Fecha:** 2026-12-18 · **Subsistema:** Notas de Meet (`services/notas_meet/compartir.py`, `sincronizar.py`, `conexion.py`, `api/external/notas_meet.py`). Modelo: `docs/MODELO/REUNIONES.md`. Par en la Academia: ADR-429 y ADR-432.
 - **Contexto:** de las 330 reuniones de los últimos 30 días, en el 85% la grabación y el Doc de Gemini solo los abría la cuenta dueña (team@, santiago@, mario@). El equipo pedía acceso a mano y las clases grupales no se podían publicar solas en la Academia porque el alumno no las veía. Work leía el Drive con `drive.readonly`.
 - **Decisión (Santi, 18/12):**
   1. **Las de equipo, solo para el equipo:** todas las reuniones (ventas, sesiones con alumnos, internas) se comparten de lectura con los usuarios activos de Work, cada uno por su email, sin aviso. Se hace al leer la nota, de acá en adelante (`DESDE` = 18/12/2026).

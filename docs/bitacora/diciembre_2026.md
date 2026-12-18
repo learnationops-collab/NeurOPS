@@ -1536,5 +1536,5 @@
 
 ### 18/12/2026 · Las grabaciones y notas de Meet se comparten solas (ADR-W602)
 - Al leer cada nota de Gemini, Work comparte la grabación y el Doc con el equipo (usuarios activos de Work, de lectura, sin aviso por email). Rige para las reuniones desde hoy.
-- Las grabaciones de las clases grupales quedan para cualquiera con el link cuando la Academia las publica (ADR-429/430 de la Academia).
+- Las grabaciones de las clases grupales quedan para cualquiera con el link cuando la Academia las publica (ADR-429 y ADR-432 de la Academia).
 - Hace falta reconectar team@, santiago@ y mario@ en Integraciones con el permiso nuevo de Drive; hasta entonces dicen «Solo lee».
