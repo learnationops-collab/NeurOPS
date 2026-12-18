@@ -215,6 +215,8 @@ def create_app(config_class=Config):
     # su before_request; el cron diario de Meta, con CRON_SECRET (ver app/api/marketing_anuncios.py).
     from app.api.marketing_anuncios import bp as marketing_anuncios_bp
     app.register_blueprint(marketing_anuncios_bp, url_prefix='/api/marketing/anuncios')
+    from app.api.marketing_stories import bp as marketing_stories_bp  # Marketing › Stories (ADR-W608)
+    app.register_blueprint(marketing_stories_bp, url_prefix='/api/marketing/stories')
 
     # Programas y segmentos (ADR-W177): admin y las dos direcciones, en su before_request.
     from app.api.programas_segmentos import bp as programas_segmentos_bp

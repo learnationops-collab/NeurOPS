@@ -20,6 +20,10 @@
 | `meta_lectura.py` / `meta_borrador.py` / `meta_graph.py` | Meta por la Graph API, con las respuestas del conector. Crear = en pausa; Publicar = activar; el borrador es el registro `__meta_borradores`. |
 | `drive_puente.py` | Drive v3 con la autorización `drive_marketing`; traduce la sintaxis del conector (`title`, `parentId`). |
 
+## Quién más lo lee
+
+- **Marketing › Stories (ADR-W608):** `services/stories_lm.py` lee las piezas de la app «Orgánico» (`creativos` con `app: organico`): nombre, estado, criterios con sus rótulos (`criterios`), el texto de cada story (`bodyBloques`, HTML a texto) y la keyword («Respondé GANAS»). Solo lectura: si LM cambia esos campos, revisar ese archivo.
+
 ## Configuración
 
 - `META_ADS_WRITE_TOKEN`: usuario del sistema con `ads_management` sobre la cuenta publicitaria (crear y publicar). Sin él se usa `META_ADS_TOKEN` (solo lee).

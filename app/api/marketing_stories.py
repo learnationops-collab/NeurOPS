@@ -1,0 +1,67 @@
+"""Marketing › Stories (ADR-W608): el tablero de las stories y la ficha de cada día. Ver `stories_tablero_service`.
+
+Mismos roles que el resto de Marketing (`marketing_anuncios.ROLES_CON_ACCESO`).
+"""
+from datetime import date, timedelta
+
+from flask import Blueprint, Response, jsonify, request
+from flask_login import current_user
+
+from app.api.marketing_anuncios import ROLES_CON_ACCESO
+from app.decorators import _acceso_denegado
+from app.services import stories_tablero_service as servicio
+
+bp = Blueprint('marketing_stories', __name__)
+PERIODO_MAXIMO = 400
+
+
+@bp.before_request
+def _solo_marketing():
+    return _acceso_denegado(ROLES_CON_ACCESO, 'Marketing access required')
+
+
+def _fecha(nombre, defecto=None):
+    valor = request.args.get(nombre) if request.method == 'GET' else (request.get_json(silent=True) or {}).get(nombre)
+    return date.fromisoformat(valor) if valor else defecto
+
+
+@bp.route('', methods=['GET'])
+def periodo():
+    try:
+        hasta = _fecha('hasta', date.today())
+        desde = _fecha('desde', hasta - timedelta(days=29))
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    if desde > hasta or (hasta - desde).days > PERIODO_MAXIMO:
+        return jsonify({'error': 'Período inválido'}), 400
+    return jsonify(servicio.periodo(desde, hasta)), 200
+
+
+@bp.route('/dia', methods=['GET'])
+def dia():
+    try:
+        fecha = _fecha('fecha', date.today())
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(servicio.dia(fecha)), 200
+
+
+@bp.route('/dia', methods=['PUT'])
+def guardar_dia():
+    cuerpo = request.get_json(silent=True) or {}
+    try:
+        fecha = _fecha('fecha')
+        if not fecha:
+            raise ValueError('Falta la fecha')
+        cambios = {k: cuerpo[k] for k in ('objetivo', 'creativo_id') if k in cuerpo}
+        return jsonify(servicio.guardar_ficha(fecha, cambios, current_user.id)), 200
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+
+
+@bp.route('/<ig_id>/imagen', methods=['GET'])
+def imagen(ig_id):
+    datos, tipo = servicio.imagen(ig_id)
+    if not datos:
+        return jsonify({'error': 'Sin imagen'}), 404
+    return Response(datos, mimetype=tipo, headers={'Cache-Control': 'private, max-age=86400'})

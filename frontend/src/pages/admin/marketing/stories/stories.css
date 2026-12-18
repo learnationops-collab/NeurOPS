@@ -1,0 +1,87 @@
+/* Marketing › Stories (ADR-W608): calendario, recorrido de la secuencia y ficha del día. */
+.dc-shell .sto-cal-par,
+.dc-shell .sto-dia-par { display: grid; gap: var(--s4); align-items: start; }
+@media (min-width: 1100px) {
+    .dc-shell .sto-cal-par { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); }
+    .dc-shell .sto-dia-par { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); }
+}
+.dc-shell .sto-col { display: grid; gap: var(--s4); align-content: start; }
+.dc-shell .sto-nota { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+.dc-shell .sto-leyenda { display: flex; gap: 6px; flex-wrap: wrap; }
+.dc-shell .sto-sp { flex: 1; }
+.dc-shell .sto-cab { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.dc-shell .sto-cab h2 { margin: 0; }
+
+/* --- Keyword ---------------------------------------------------------------------------------- */
+.dc-shell .sto-kw { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; font-size: 9.5px;
+    font-weight: 900; letter-spacing: .06em; background: var(--ln-brand, #FF3FA4); color: #fff; white-space: nowrap; }
+.dc-shell .sto-kw--o { background: var(--info); }
+.dc-shell .sto-kw--sin { background: transparent; color: var(--warning); outline: 1.5px dashed var(--warning); outline-offset: -1.5px; }
+
+/* --- Calendario -------------------------------------------------------------------------------- */
+.dc-shell .sto-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.dc-shell .sto-cal-dw { font-size: 10px; font-weight: 900; letter-spacing: .14em; color: var(--text-muted); text-align: center; }
+.dc-shell .sto-dia { position: relative; min-height: 84px; display: flex; flex-direction: column; gap: 4px; padding: 7px 8px;
+    border-radius: var(--radius-control, 12px); border: 1px solid var(--border-subtle); background: var(--mat-0);
+    color: inherit; text-align: left; overflow: hidden; font: inherit; }
+.dc-shell button.sto-dia { cursor: pointer; transition: border-color .18s, transform .18s; }
+.dc-shell button.sto-dia:hover { border-color: var(--border-main); }
+.dc-shell button.sto-dia:active { transform: scale(.98); }
+.dc-shell .sto-dia > * { position: relative; }
+.dc-shell .sto-dia-fill { position: absolute; inset: auto 0 0 0; height: calc(var(--f) * 1%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--ln-brand, #FF3FA4) 42%, transparent), color-mix(in srgb, var(--ln-brand, #FF3FA4) 6%, transparent)); }
+.dc-shell .sto-dia--vacio { opacity: .4; }
+.dc-shell .sto-dia--fuera { visibility: hidden; }
+.dc-shell .sto-dia--hoy { border-color: var(--ln-brand, #FF3FA4); }
+.dc-shell .sto-dia-n { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 900; color: var(--text-muted); }
+.dc-shell .sto-dia-meta { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+.dc-shell .sto-dia-kws { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.dc-shell .sto-dia-kws small { font-size: 9.5px; font-weight: 800; color: var(--text-muted); }
+.dc-shell .sto-dia-r { margin-top: auto; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dc-shell .sto-dia-r small { margin-left: 3px; font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+.dc-shell .sto-aviso { display: grid; gap: 8px; margin-top: var(--s3); padding: 10px 12px; border-radius: var(--radius-control, 12px);
+    border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); background: color-mix(in srgb, var(--warning) 8%, transparent); }
+.dc-shell .sto-aviso p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+.dc-shell .sto-aviso .ui-btn { justify-self: start; }
+
+/* --- Recorrido --------------------------------------------------------------------------------- */
+.dc-shell .sto-rec { display: grid; gap: 4px; }
+.dc-shell .sto-st { display: grid; grid-template-columns: 74px minmax(0, 1fr) 70px; gap: 12px; align-items: center; }
+.dc-shell .sto-thumb { position: relative; width: 74px; height: 120px; border-radius: 10px; overflow: hidden; display: flex; align-items: flex-end;
+    border: 1px solid var(--border-subtle); background: var(--mat-1, var(--mat-0)); color: #fff; text-decoration: none; }
+.dc-shell .sto-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dc-shell .sto-thumb span { position: relative; width: 100%; padding: 14px 6px 5px; font-size: 11px; font-weight: 900;
+    background: linear-gradient(0deg, rgba(0, 0, 0, .7), transparent); }
+.dc-shell .sto-thumb small { display: block; font-size: 9.5px; font-weight: 700; opacity: .8; }
+.dc-shell .sto-thumb--vacia { color: var(--text-muted); border-style: dashed; }
+.dc-shell .sto-thumb--vacia span { background: none; }
+.dc-shell .sto-st--k .sto-thumb { border-color: var(--ln-brand, #FF3FA4); box-shadow: 0 0 0 1px var(--ln-brand, #FF3FA4); }
+.dc-shell .sto-st-main { display: grid; gap: 6px; min-width: 0; }
+.dc-shell .sto-trk { position: relative; height: 26px; border-radius: 8px; background: var(--mat-0); overflow: hidden; }
+.dc-shell .sto-bar { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--info), color-mix(in srgb, var(--info) 55%, transparent));
+    animation: sto-crece .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+.dc-shell .sto-st--k .sto-bar { background: linear-gradient(90deg, var(--ln-brand, #FF3FA4), color-mix(in srgb, var(--ln-brand, #FF3FA4) 55%, transparent)); }
+.dc-shell .sto-tag { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.dc-shell .sto-nav { display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: var(--mat-0); }
+.dc-shell .sto-navt { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .sto-bloque { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text-muted); white-space: pre-line;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dc-shell .sto-val { font-size: 20px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.dc-shell .sto-val small { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); }
+.dc-shell .sto-perd { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; }
+.dc-shell .sto-perd span { justify-self: center; font-size: 11px; font-weight: 900; color: var(--danger); }
+.dc-shell .sto-perd .sto-perd--max { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.dc-shell .sto-perd hr { margin: 0; border: 0; border-top: 1px dashed var(--border-subtle); }
+@keyframes sto-crece { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .dc-shell .sto-bar { animation: none; } }
+
+/* --- Ficha y orgánico -------------------------------------------------------------------------- */
+.dc-shell .sto-ficha { display: grid; gap: var(--s3); }
+.dc-shell .sto-campo { display: grid; gap: 6px; }
+.dc-shell .sto-criterios { display: flex; gap: 6px; flex-wrap: wrap; }
+.dc-shell .sto-org { display: flex; gap: var(--s5, 24px); margin-bottom: var(--s3); }
+.dc-shell .sto-org div { display: grid; gap: 2px; }
+.dc-shell .sto-org b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dc-shell .sto-org small { font-size: 11px; color: var(--text-muted); font-weight: 700; }

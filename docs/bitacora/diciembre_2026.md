@@ -1562,3 +1562,7 @@
 ### 18/12/2026 · Work deja de preguntar con la pestaña oculta (ADR-W607)
 - La lista y el chat del Inbox, las stats, los pendientes, la campanita y el botón de bugs no piden nada si la pestaña de Work está de fondo; al volver se actualizan en el momento. Era más del 85% del trabajo del servidor.
 - La campanita se cuenta en 0,1 s (antes 0,4) y el globito de bugs con una consulta, en lugar de traer la lista entera.
+### 18/12/2026 · Marketing › Stories (ADR-W608)
+- Sección nueva del dock de Marketing con Calendar, Day y Dashboard: métricas de cada story, respuestas contadas en el Inbox, keywords del día y el embudo orgánico (lo que ADR-W464 sacó de Setting).
+- La ficha del día une el día con la pieza orgánica de Learnation Marketing (la de Mario): el texto de cada story aparece en el recorrido. Sin elegir, se sugiere la de la keyword (07/12 → «Ganas»).
+- Aviso de keywords sin campaña: BEAR, CLASE, ANDREA y CRONOGRAMA no tienen campaña en el Inbox.

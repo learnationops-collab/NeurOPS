@@ -28,6 +28,9 @@ import CambioSetting from '../setting-cambio/CambioSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import BroadcastsWorkshop from '../../workshop/broadcasts/BroadcastsWorkshop';
+import CalendarioStories from '../stories/CalendarioStories';
+import DiaStories from '../stories/DiaStories';
+import DashboardStories from '../stories/DashboardStories';
 import '../../../comercial/comercial.css';
 import '../../../../components/dashboard/pareja.css';
 import '../anuncios/anuncios.css';
@@ -36,8 +39,8 @@ import './unificado.css';
 
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
-const SIN_FILTRO = new Set(['nuevo', 'broadcasts']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, broadcasts: BroadcastsWorkshop, lm: LearnationMarketing };
+const SIN_FILTRO = new Set(['nuevo', 'broadcasts', 'dia']);
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, broadcasts: BroadcastsWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -48,14 +51,14 @@ const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: 
  * `periodo`, `desde`, `hasta`, `segmento`) y se recuerda por usuario. Lo que era Ajustes (Meta y UTMs) son herramientas
  * de la sección (ADR-W462): Conexión con Meta, Etiquetar anuncios y Generar UTMs, en Herramientas › «De Marketing».
  * Workshop suma la vista «New Workshop» (ADR-W471): programar los talleres que leen las landings. El rol `workshop`
- * (ADR-W473) entra solo a esa vista.
+ * (ADR-W473) entra solo a esa vista. Stories (ADR-W608) no usa el tablero de anuncios: pide lo suyo.
  */
 const MarketingPage = () => {
     const reducir = useReducedMotion();
     const navigate = useNavigate();
     const { user, logout } = useAuth();
     const { abrir: abrirConfiguracion } = useConfiguracion();
-    const { periodo, rango, cambiar, elegir, textoPeriodo, params } = usePeriodoDeUrl('mk_unificado_url', ['s', 'v', 'fuente', 'segmento']);
+    const { periodo, rango, cambiar, elegir, textoPeriodo, params } = usePeriodoDeUrl('mk_unificado_url', ['s', 'v', 'fuente', 'segmento', 'fecha']);
     // El rol `workshop` (ADR-W473) ve una sola sección con una sola vista y no pide el tablero de anuncios.
     const acotado = esSoloWorkshop(user);
     const propias = seccionesDe(user);
@@ -77,7 +80,7 @@ const MarketingPage = () => {
     // El tablero de anuncios lo comparten Resultados y Rendimiento: se pide una vez por período (y segmento).
     const segmentos = conSegmento ? segmentoDeUrl(params) : [];
     const segmento = segmentos.join(',');
-    const { datos, error: fallo, cargando, setDatos } = useDatosCacheados(acotado ? null : `mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
+    const { datos, error: fallo, cargando, setDatos } = useDatosCacheados(acotado || seccion.id === 'stories' ? null : `mk:tablero:${base}:${rango.desde}:${rango.hasta}:${segmento}`,
         (signal) => pedirTablero(rango.desde, rango.hasta, { signal, base, segmento }),
         { version, onError: (e) => toast.error(mensajeDeError(e, 'No se pudo cargar Marketing.')) });
     const tablero = { datos, error: fallo ? mensajeDeError(fallo, 'No se pudo cargar Marketing.') : null, cargando, setDatos };

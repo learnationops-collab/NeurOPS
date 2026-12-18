@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing › Stories v1 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v1 (18/12/2026): Stories como sección del dock de Marketing, al lado de Setting y Workshop.
+   Toma el diseño del artifact «Stories Learnation» de Mario (Calendario, Día, General) y lo pasa a Work.
+   Datos REALES de producción: las 4 stories del 18/12 (instagram_stories, ADR-W604) y las respuestas a
+   stories de diciembre contadas en el Inbox. Los días antes del 18/12 no tienen métricas de Meta (la captura
+   arrancó ese día): solo respuestas. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--warn:#d9a441;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.08));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.92));--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+@keyframes gr{from{width:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.app{display:grid;grid-template-columns:78px 1fr;min-height:calc(100vh - 40px)}
+/* dock */
+.dock{border-right:1px solid var(--bd);padding:14px 8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.dock button{width:62px;padding:9px 0 7px;border:0;border-radius:12px;background:transparent;color:var(--t3);cursor:pointer;display:grid;justify-items:center;gap:5px;font-size:9.5px;font-weight:800}
+.dock button svg{width:20px;height:20px}
+.dock button.on{background:color-mix(in srgb,var(--mg) 16%,transparent);color:var(--mg)}
+.dock .nuevo{position:relative}.dock .nuevo::after{content:'';position:absolute;top:7px;right:13px;width:7px;height:7px;border-radius:50%;background:var(--mg)}
+main{max-width:1240px;width:100%;margin:0 auto;padding:22px 28px 60px;display:grid;gap:16px;align-content:start}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:fd .35s ease backwards}
+[data-tema-modo="claro"] .glass{background:var(--ln-window-bg,#fff)}
+.lbl{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cab h1{font-size:28px;font-weight:900;letter-spacing:-.01em}
+.cab p{font-size:13px;color:var(--t2);margin-top:4px}
+.sp{flex:1}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--bd);background:rgba(0,0,0,.15)}
+.tabs button{height:32px;padding:0 14px;border:0;border-radius:9px;background:transparent;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);cursor:pointer}
+.tabs button.on{background:var(--mg);color:#fff}
+.btn{white-space:nowrap;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.badge{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:900;letter-spacing:.04em;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+.kw{height:22px;padding:0 8px;border-radius:6px;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;letter-spacing:.06em;background:var(--mg);color:#fff;text-transform:uppercase}
+.kw.o{background:transparent;border:1px solid color-mix(in srgb,var(--mg) 60%,transparent);color:var(--mg)}
+.card{padding:18px 20px;display:grid;gap:12px;align-content:start}
+.card h2{font-size:16px;font-weight:900}
+.card .q{font-size:12px;color:var(--t3);margin-top:2px}
+.row{display:grid;gap:16px}
+.c2{grid-template-columns:1.6fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{padding:14px 16px}
+.tile small{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.tile b{display:block;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:6px}
+.tile b em{font-style:normal;font-size:14px;color:var(--t3);margin-left:3px}
+.tile p{font-size:11.5px;color:var(--t2);margin-top:4px}
+.tile.m b{color:var(--mg)}
+/* calendario */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dw{font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--t3);text-align:center;padding-bottom:2px}
+.dia{position:relative;min-height:84px;border-radius:12px;border:1px solid var(--bd2);background:rgba(255,255,255,.03);padding:7px 8px;display:flex;flex-direction:column;gap:4px;overflow:hidden;cursor:pointer;text-align:left}
+.dia:hover{border-color:var(--bd)}
+.dia .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,color-mix(in srgb,var(--mg) 45%,transparent),color-mix(in srgb,var(--mg) 8%,transparent));height:calc(var(--f)*1%);transition:height .6s}
+.dia>*{position:relative}
+.dia .n{font-size:12px;font-weight:900;color:var(--t2)}
+.dia .r{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:auto}
+.dia .r small{font-size:10px;color:var(--t3);font-weight:700;margin-left:2px}
+.dia .kw{height:18px;font-size:9px;padding:0 5px;align-self:flex-start}
+.dia.vacio{cursor:default;opacity:.35}
+.dia.hoy{border-color:var(--mg)}
+.dia.real::before{content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--ok);z-index:2}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--t2)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+/* barras */
+.kwr{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:10px;padding:5px 0}
+.trk{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar{height:100%;border-radius:6px;background:var(--c,var(--mg));width:calc(var(--w)*1%);animation:gr .8s cubic-bezier(.2,.8,.2,1) backwards}
+.kwr .v{font-size:12px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.kwr .v small{display:block;font-size:10.5px;color:var(--t3);font-weight:600}
+/* recorrido */
+.st{display:grid;grid-template-columns:74px 1fr 64px;gap:12px;align-items:center}
+.thumb{width:74px;height:110px;border-radius:10px;border:1px solid var(--bd);background:linear-gradient(160deg,#1a2280,#0a0e3d);display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-size:11px;font-weight:900;cursor:pointer;position:relative;overflow:hidden}
+.thumb small{font-size:9.5px;color:var(--t3);font-weight:700}
+.thumb .play{align-self:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.thumb .play svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.st.k .thumb{border-color:var(--mg);box-shadow:0 0 0 1px var(--mg)}
+.st .main{display:grid;gap:7px}
+.st .trk{height:26px;border-radius:8px;position:relative}
+.st .bar{border-radius:8px;background:linear-gradient(90deg,var(--az),color-mix(in srgb,var(--az) 60%,transparent))}
+.st.k .bar{background:linear-gradient(90deg,var(--mg),color-mix(in srgb,var(--mg) 60%,transparent))}
+.st .tag{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:900}
+.st .val{font-size:20px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.st .val small{display:block;font-size:10px;color:var(--t3);font-weight:700}
+.nav{display:flex;height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.06)}
+.nav i{display:block;height:100%;width:calc(var(--w)*1%)}
+.navt{display:flex;gap:12px;font-size:10.5px;color:var(--t3);font-weight:700}
+.navt span{display:inline-flex;align-items:center;gap:4px}.navt i{width:7px;height:7px;border-radius:2px;background:var(--c)}
+.perd{display:grid;grid-template-columns:74px 1fr;gap:12px;align-items:center;margin:2px 0}
+.perd span{justify-self:center;font-size:11px;font-weight:900;color:var(--err);display:inline-flex;align-items:center;gap:4px}
+.perd span.max{background:color-mix(in srgb,var(--err) 18%,transparent);padding:2px 7px;border-radius:6px}
+.perd hr{border:0;border-top:1px dashed var(--bd);margin:0}
+.dif{font-size:11.5px;color:var(--t2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* ficha */
+.ficha{display:grid;gap:10px}
+.ficha label{display:grid;gap:5px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.ficha input,.ficha select{height:34px;border-radius:9px;border:1px solid var(--bd);background:rgba(0,0,0,.2);padding:0 10px;font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--t1)}
+.seg{display:flex;gap:4px}
+.seg button{flex:1;height:32px;border-radius:9px;border:1px solid var(--bd);background:transparent;font-size:11px;font-weight:800;cursor:pointer}
+.seg button.on{background:color-mix(in srgb,var(--mg) 18%,transparent);border-color:var(--mg);color:var(--mg)}
+.nota{font-size:11.5px;color:var(--t3);line-height:1.5}
+.lista{display:grid;gap:8px}
+.it{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);font-size:12.5px}
+.it .tx{flex:1;min-width:0}.it .tx p{font-size:11.5px;color:var(--t3);margin-top:2px}
+/* columnas día a día */
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:20px}
+.col{flex:1;display:grid;gap:5px;justify-items:center;align-content:end;height:100%}
+.col .b{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--mg),color-mix(in srgb,var(--mg) 45%,transparent));height:calc(var(--h)*1.5px);animation:fd .5s ease backwards}
+.col .b.az{background:linear-gradient(180deg,var(--az),color-mix(in srgb,var(--az) 45%,transparent))}
+.col b{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.col small{font-size:10px;color:var(--t3);font-weight:800}
+/* investigación */
+.inv{display:none}.inv.on{display:grid}
+.inv h3{font-size:13px;font-weight:900;margin-bottom:4px}
+.inv p,.inv li{font-size:12.5px;line-height:1.55;color:var(--t2)}
+.inv ul{margin:4px 0 0;padding-left:18px}
+.inv code{font-size:11.5px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px}
+.fase{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--bd2)}
+.fase:first-of-type{border-top:0}
+.fase i{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--c,var(--mg)) 22%,transparent);color:var(--c,var(--mg));display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:900}
+.vista{display:none}.vista.on{display:grid;gap:16px}
+@media (max-width:900px){.c2,.c3,.tiles{grid-template-columns:1fr 1fr}.app{grid-template-columns:1fr}.dock{flex-direction:row;border-right:0;border-bottom:1px solid var(--bd);overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Vista</b><button data-v="cal" class="on">Calendar</button><button data-v="dia">Day</button><button data-v="gen">Dashboard</button>
+  <b>Panel</b><button id="bInv">Cómo lo construimos</button>
+  <b>Tema</b><button id="bModo">Claro / oscuro</button>
+</div>
+
+<div class="app">
+  <nav class="dock" aria-label="Secciones de Marketing">
+    <button><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Resumen</button>
+    <button><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Setting</button>
+    <button><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Workshop</button>
+    <button class="on nuevo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="4 2.2"/><circle cx="12" cy="12" r="4.5"/></svg>Stories</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></svg>Otras</button>
+    <button><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>LM</button>
+  </nav>
+
+  <main>
+    <div class="cab">
+      <div>
+        <div class="lbl">Marketing</div>
+        <h1>Stories</h1>
+        <p id="pregunta">Qué día rindió y qué keyword repetir</p>
+      </div>
+      <span class="sp"></span>
+      <div class="tabs" id="tabs"><button data-v="cal" class="on">Calendar</button><button data-v="dia">Day</button><button data-v="gen">Dashboard</button></div>
+    </div>
+
+    <!-- ================= PANEL: cómo lo construimos ================= -->
+    <section class="glass card inv" id="inv">
+      <div><div class="lbl">Investigación</div><h2>Cómo se arma y hacia dónde va</h2></div>
+      <div class="row c2">
+        <div>
+          <div class="fase"><i>1</i><div><h3>Métricas: ya entran solas</h3><p>Desde el 18/12 Work lee <code>/me/stories</code> cada 30 minutos con el token de Instagram y guarda cada story en <code>instagram_stories</code> (ADR-W604): vistas, alcance, respuestas, compartidos y la navegación (salió, adelante, atrás, deslizó). Instagram borra la story a las 24 h y con ella las métricas: lo que Work no leyó a tiempo se pierde. Por eso no hay métricas antes del 18/12.</p></div></div>
+          <div class="fase"><i>2</i><div><h3>Respuestas reales: del Inbox, no de Meta</h3><p>Cada DM que responde a una story trae el id de la story (<code>reply_to.story</code>) y Work lo guarda en el mensaje. Contar esos mensajes da el número real y la palabra que escribieron. El 18/12, Meta dijo 11 respuestas en la story 3 y el Inbox tiene 13 (12 BEAR y un «besar»). Se cuenta por la story, no por el día del mensaje: el 18/12 llegaron 5 PLAN que responden a stories del 17/12.</p></div></div>
+          <div class="fase"><i>3</i><div><h3>Keyword de cada story: de la campaña de historias</h3><p>La palabra la define la campaña con «solo historias» (ADR-W323). La story queda unida a su keyword por las respuestas que trajo, sin cargar nada a mano. Lo que falta es la pantalla donde Marlon elige la palabra del día y ve los mensajes que respondieron: va como herramienta de esta sección, igual que las de Setting.</p></div></div>
+          <div class="fase"><i>4</i><div><h3>Ficha del día: lo único que se carga a mano</h3><p>Objetivo (lead magnet o conversación), tema, recurso y gancho. Una tabla chica <code>stories_dias</code> por fecha. La escribe quien arma la secuencia; la skill de stories de Mario la puede dejar cargada al generar la semana.</p></div></div>
+        </div>
+        <div>
+          <div class="lbl" style="margin-bottom:8px">Hacia el espacio de marketing</div>
+          <p class="nota" style="margin-bottom:10px">Hoy lo de marketing vive en cinco lugares. Stories entra al dock como una sección más y deja el patrón para traer lo demás:</p>
+          <div class="lista">
+            <div class="it"><span class="badge" style="--c:var(--ok)">en Work</span><div class="tx">Setting, Workshop, Otras<p>Gasto de Meta, palabras, leads, talleres</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--ok)">entra ahora</span><div class="tx">Stories<p>Métricas automáticas + respuestas del Inbox</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--warn)">artifacts de Mario</span><div class="tx">Inbox de Stories, Guía maestra, calendario<p>Se reemplazan por esta sección; la guía queda como skill</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--warn)">afuera</span><div class="tx">Metricool, Windsor<p>Dejan de hacer falta para stories; para posts y reels, después</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--t3)">siguiente</span><div class="tx">Contenido del feed (posts, reels)<p>Mismo camino: <code>/me/media</code> + insights, una sección «Contenido»</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALENDAR ================= -->
+    <section class="vista on" id="v-cal">
+      <div class="row c2">
+        <div class="glass card">
+          <div class="cab"><div><h2>Diciembre 2026</h2><div class="q">Cada día se llena por las respuestas a sus stories</div></div><span class="sp"></span>
+            <div class="leyenda"><span><i style="--c:var(--ok)"></i>con métricas de Meta</span><span><i style="--c:var(--mg)"></i>respuestas</span></div></div>
+          <div class="cal" id="cal"></div>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="tiles" style="grid-template-columns:1fr 1fr">
+            <div class="glass tile m"><small>Respuestas del mes</small><b id="tRes">0</b><p>a stories, contadas en el Inbox</p></div>
+            <div class="glass tile"><small>Días con stories</small><b id="tDias">0</b><p>con al menos una respuesta</p></div>
+            <div class="glass tile"><small>Mejor día</small><b id="tMejor">–</b><p id="tMejorP"></p></div>
+            <div class="glass tile"><small>Keyword líder</small><b id="tLider" style="font-size:24px">–</b><p id="tLiderP"></p></div>
+          </div>
+          <div class="glass card">
+            <div><h2>Keywords del mes</h2><div class="q">Respuestas por palabra</div></div>
+            <div id="kwMes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DAY ================= -->
+    <section class="vista" id="v-dia">
+      <div class="cab">
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div><h2 style="font-size:20px;font-weight:900">Viernes 18/12</h2><div class="q">4 stories · 12:17 a 13:07 · ventana abierta hasta las 13:07 del sábado</div></div>
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+        <span class="sp"></span>
+        <span class="badge" style="--c:var(--ok)">Métricas de Meta · leídas 13:30</span>
+      </div>
+      <div class="tiles">
+        <div class="glass tile"><small>Vistas de la primera</small><b>783</b><p>638 personas</p></div>
+        <div class="glass tile m"><small>Respuestas</small><b>16</b><p>en el Inbox · Meta dice 13</p></div>
+        <div class="glass tile"><small>Tasa de BEAR</small><b>1,9<em>%</em></b><p>16 respuestas sobre 863 vistas</p></div>
+        <div class="glass tile"><small>Retención final</small><b>47,5<em>%</em></b><p>de S1 a S4 · −21,8 % por story</p></div>
+      </div>
+      <div class="row c2">
+        <div class="glass card">
+          <div class="cab"><div><h2>Recorrido de la secuencia</h2><div class="q">Vistas por story, lo que se pierde entre una y otra y qué hizo la gente</div></div><span class="sp"></span>
+            <div class="navt"><span><i style="--c:var(--az)"></i>adelante</span><span><i style="--c:var(--err)"></i>salió</span><span><i style="--c:var(--warn)"></i>deslizó</span><span><i style="--c:var(--t3)"></i>atrás</span></div></div>
+          <div id="rec"></div>
+          <div class="dif"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>La mayor caída es S1→S2: 132 personas salieron de la primera story.</div>
+        </div>
+        <div style="display:grid;gap:16px;align-content:start">
+          <div class="glass card">
+            <div><h2>Por keyword</h2><div class="q">Respuestas sobre vistas de sus stories</div></div>
+            <div class="kwr"><span class="kw">BEAR</span><div class="trk"><div class="bar" style="--w:100"></div></div><div class="v">16 · 1,9 %<small>863 vistas · 2 stories</small></div></div>
+            <div class="kwr"><span class="kw o">PLAN</span><div class="trk"><div class="bar" style="--w:30;--c:color-mix(in srgb,var(--mg) 45%,transparent)"></div></div><div class="v">5<small>a stories del 17/12</small></div></div>
+            <div class="it" style="border-color:color-mix(in srgb,var(--warn) 55%,transparent)"><span class="badge" style="--c:var(--warn)">sin campaña</span><div class="tx">BEAR no está en ninguna campaña<p>11 contactos nuevos cayeron en «Sin palabra clave»; 8 que ya habían escrito antes no recibieron nada</p></div><button class="btn">Configurar</button></div>
+            <p class="nota">Las respuestas tardías cuentan para el día de su story: estos 5 PLAN suman al 17/12.</p>
+          </div>
+          <div class="glass card ficha">
+            <div><h2>Ficha del día</h2><div class="q">Lo único que se carga a mano</div></div>
+            <label>Objetivo<div class="seg"><button class="on">Lead magnet</button><button>Conversación</button></div></label>
+            <label>Tema<input value="Estudiar en la guardia"></label>
+            <label>Recurso<input value="Guía para estudiar con poco tiempo"></label>
+            <label>Gancho<input placeholder="La primera frase de S1"></label>
+          </div>
+          <div class="glass card">
+            <div class="cab"><div><h2>Respuestas</h2><div class="q">Los mensajes que trajo cada story</div></div><span class="sp"></span><button class="btn">Abrir en Inbox</button></div>
+            <div class="lista">
+              <div class="it"><span class="badge">S3</span><div class="tx">13 respuestas<p>12 BEAR · 1 «besar ❤️» (mal escrita, entró al flujo)</p></div></div>
+              <div class="it"><span class="badge">S4</span><div class="tx">3 respuestas<p>3 BEAR</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="vista" id="v-gen">
+      <div class="tiles">
+        <div class="glass tile m"><small>Respuestas por día</small><b>15,5</b><p>promedio de los 15 días con stories</p></div>
+        <div class="glass tile"><small>Stories por día</small><b>2,9</b><p>con respuestas</p></div>
+        <div class="glass tile"><small>Abandono por story</small><b>21,8<em>%</em></b><p>1 día con métricas: falta historia</p></div>
+        <div class="glass tile"><small>Mejor keyword</small><b style="font-size:24px">GANAS</b><p>88 respuestas en 2 días</p></div>
+      </div>
+      <div class="row c2">
+        <div class="glass card">
+          <div><h2>Día contra día</h2><div class="q">Respuestas a stories · magenta = lead magnet, azul = conversación</div></div>
+          <div class="cols" id="cols"></div>
+        </div>
+        <div class="glass card">
+          <div><h2>Embudo orgánico</h2><div class="q">Campañas «Orgánico · Historia», diciembre · lo que ADR-W464 sacó de Setting</div></div>
+          <div class="tiles" style="grid-template-columns:repeat(3,1fr)">
+            <div class="tile" style="padding:8px 0"><small>Entrantes</small><b>161</b><p>GANAS 86 · OLVIDO 29 · RETENER 26 · PLAN 18</p></div>
+            <div class="tile" style="padding:8px 0"><small>Calificados</small><b>0</b><p>los flujos de historia no preguntan</p></div>
+            <div class="tile" style="padding:8px 0"><small>Agendas · ventas</small><b>–</b><p>por atribución por agenda</p></div>
+          </div>
+          <div><h2 style="margin-top:6px">Lo que se va a poder ver</h2><div class="q">Necesita una o dos semanas de captura</div></div>
+          <div class="lista">
+            <div class="it"><span class="badge" style="--c:var(--az)">objetivo</span><div class="tx">Lead magnet contra conversación<p>Tasa por keyword, respuestas y retención de cada tipo de día</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--err)">abandono</span><div class="tx">Qué transición pierde más<p>S1→S2, S2→S3… promedio de todos los días</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--warn)">ritmo</span><div class="tx">Minutos entre stories contra abandono<p>Si publicar más seguido retiene más</p></div></div>
+            <div class="it"><span class="badge" style="--c:var(--ok)">ventas</span><div class="tx">De la respuesta a la agenda y la venta<p>Las respuestas son conversaciones de Work: se cruzan con Setting</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// Respuestas a stories por día de diciembre (Inbox, producción, 18/12 14:00). obj: el objetivo es de ejemplo.
+// k: keywords del día con sus respuestas (≥2). Varias por día: el 17/12 fueron PLAN y CLASE.
+const DIAS={1:{r:24,k:[['OLVIDO',23]],s:3},2:{r:16,k:[['RETENER',11],['OLVIDO',5]],s:6},3:{r:23,k:[['RETENER',17],['GUARDIA',2],['MEMORY',2]],s:8},
+  5:{r:1,k:[['GUARDIA',1]],s:1},6:{r:1,k:[['BOTELLA',1]],s:1},7:{r:20,k:[['GANAS',20]],s:2},8:{r:72,k:[['GANAS',70]],s:3},9:{r:2,k:[['CEREBRO',2]],s:1},
+  10:{r:1,k:[['BOTELLA',1]],s:1},11:{r:1,k:[['CEREBRO',1]],s:1},14:{r:6,k:[['ANDREA',4]],s:5},15:{r:10,k:[['ANDREA',10]],s:2},
+  16:{r:10,k:[['CRONOGRAMA',7]],s:3},17:{r:30,k:[['PLAN',17],['CLASE',12]],s:3},18:{r:16,k:[['BEAR',16]],s:4,real:1}};
+// Palabras de stories sin campaña en el Inbox (18/12): el contacto nuevo cae en «Sin palabra clave», el viejo no recibe nada.
+const SIN=['BEAR','CLASE','ANDREA','CRONOGRAMA'];
+const OBJ={1:'c',2:'l',3:'l',7:'c',8:'c',14:'l',15:'l',16:'l',17:'l',18:'l'};
+const KWMES=[['GANAS',88],['RETENER',28],['OLVIDO',28],['PLAN',17],['BEAR',17],['ANDREA',14],['CLASE',12],['CRONOGRAMA',8],['CEREBRO',6],['GUARDIA',4]];
+// Las 4 stories del 18/12 (instagram_stories). r: respuestas en el Inbox; m: las que dice Meta.
+const ST=[{h:'12:17',v:783,p:638,fw:472,ex:132,sw:100,bk:6},{h:'12:25',v:570,p:498,fw:412,ex:60,sw:37,bk:25},
+  {h:'12:35',v:491,p:430,fw:359,ex:63,sw:25,bk:11,kw:'BEAR',r:13,m:11},{h:'13:07',v:372,p:320,fw:236,ex:64,sw:29,bk:16,kw:'BEAR',r:3,m:2}];
+const $=id=>document.getElementById(id),pc=x=>(x*100).toLocaleString('es-AR',{maximumFractionDigits:1})+' %';
+
+// calendario: diciembre arranca martes
+const max=Math.max(...Object.values(DIAS).map(d=>d.r));
+let h=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'].map(d=>`<div class="dw">${d}</div>`).join('')+'<div></div>';
+for(let n=1;n<=31;n++){const d=DIAS[n];
+  h+=d?`<button class="dia${d.real?' real':''}${n===18?' hoy':''}" data-dia="${n}" style="--f:${Math.max(8,Math.sqrt(d.r/max)*100)}"><div class="fill"></div><span class="n">${n}</span>${d.k.slice(0,2).map(([w])=>`<span class="kw${OBJ[n]==='c'?' o':''}">${w}</span>`).join('')}${d.k.length>2?`<small style="font-size:9.5px;color:var(--t3);font-weight:800">+${d.k.length-2}</small>`:''}<span class="r">${d.r}<small>resp.</small></span></button>`
+      :`<div class="dia vacio"><span class="n">${n}</span></div>`}
+$('cal').innerHTML=h;
+const tot=Object.values(DIAS).reduce((a,d)=>a+d.r,0),mej=Object.entries(DIAS).sort((a,b)=>b[1].r-a[1].r)[0];
+$('tRes').textContent=tot;$('tDias').textContent=Object.keys(DIAS).length;
+$('tMejor').textContent=mej[0]+'/12';$('tMejorP').textContent=mej[1].r+' respuestas · '+mej[1].k[0][0];
+$('tLider').textContent=KWMES[0][0];$('tLiderP').textContent=KWMES[0][1]+' respuestas';
+$('kwMes').innerHTML=KWMES.slice(0,6).map(([k,r])=>`<div class="kwr"><span class="kw">${k}</span><div class="trk"><div class="bar" style="--w:${r/KWMES[0][1]*100}"></div></div><div class="v">${r}${SIN.includes(k)?'<small style="color:var(--warn)">sin campaña</small>':''}</div></div>`).join('');
+
+// recorrido
+let r='';ST.forEach((s,i)=>{
+  if(i){const l=1-s.v/ST[i-1].v;r+=`<div class="perd"><span${i===1?' class="max"':''}>▼ ${pc(l)}</span><hr></div>`}
+  const t=s.fw+s.ex+s.sw+s.bk;
+  r+=`<div class="st${s.kw?' k':''}"><div class="thumb"><span>S${i+1}<small style="display:block">${s.h}</small></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><small>video</small></div>
+    <div class="main"><div class="trk"><div class="bar" style="--w:${s.v/ST[0].v*100};animation-delay:${i*.15}s"></div>${s.kw?`<span class="tag"><span class="kw" style="background:#fff;color:var(--mg)">${s.kw}</span>${s.r} resp. · ${pc(s.r/s.v)}<span style="opacity:.7;font-weight:700">(Meta: ${s.m})</span></span>`:''}</div>
+      <div class="nav"><i style="--w:${s.fw/t*100};background:var(--az)"></i><i style="--w:${s.ex/t*100};background:var(--err)"></i><i style="--w:${s.sw/t*100};background:var(--warn)"></i><i style="--w:${s.bk/t*100};background:var(--t3)"></i></div>
+      <div class="navt"><span>${s.fw} adelante</span><span>${s.ex} salió</span><span>${s.sw} deslizó</span><span>${s.bk} atrás</span></div></div>
+    <div class="val">${s.v}<small>${s.p} personas</small></div></div>`});
+$('rec').innerHTML=r;
+
+// día contra día
+$('cols').innerHTML=Object.entries(DIAS).map(([n,d],i)=>`<div class="col"><b>${d.r}</b><div class="b${OBJ[n]==='c'?' az':''}" style="--h:${d.r/max*100};animation-delay:${i*.04}s"></div><small>${n}</small></div>`).join('');
+
+// vistas
+const PREG={cal:'Qué día rindió y qué keyword repetir',dia:'Dónde se cae la secuencia y cuánto respondió cada keyword',gen:'Qué tipo de día y qué ritmo funcionan'};
+function ver(v){document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('.vista').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('pregunta').textContent=PREG[v]}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ver(b.dataset.v));
+document.querySelectorAll('.dia[data-dia]').forEach(b=>b.onclick=()=>ver('dia'));
+$('bInv').onclick=()=>{$('inv').classList.toggle('on');$('bInv').classList.toggle('on')};
+$('bModo').onclick=()=>{const e=document.documentElement;e.dataset.temaModo=e.dataset.temaModo==='oscuro'?'claro':'oscuro'};
+</script>
+</body>
+</html>
