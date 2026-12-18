@@ -58,7 +58,17 @@ def entradas_del_periodo(desde_dt, hasta_dt, clave_de_anuncio):
     'respondio', 'motivo'}`. `desde_dt`/`hasta_dt`: los límites del período en hora de Argentina (`anuncios_service._limites`).
 
     Es lo que cuenta `_entrantes` y lo que lista «Leads» al abrir la cifra (`fuentes_registros_service`):
-    las dos salen de acá, así que la lista suma la cifra."""
+    las dos salen de acá, así que la lista suma la cifra. Se calcula una vez por pedido y período (ADR-W606):
+    Analizar la pedía 3 veces; cada llamada recibe copias."""
+    from app.services.cruce_conversaciones import por_pedido
+    cache = por_pedido('_entradas_del_periodo', dict)
+    clave = (desde_dt, hasta_dt, id(clave_de_anuncio))
+    if clave not in cache:
+        cache[clave] = (clave_de_anuncio, list(_entradas(desde_dt, hasta_dt, clave_de_anuncio)))
+    return (dict(e) for e in cache[clave][1])
+
+
+def _entradas(desde_dt, hasta_dt, clave_de_anuncio):
     desde_dt, hasta_dt = a_utc(desde_dt), a_utc(hasta_dt)
     lead_ids = {lid for (lid,) in db.session.query(LeadAnswer.conversation_id).filter(
         LeadAnswer.created_at >= desde_dt, LeadAnswer.created_at <= hasta_dt).distinct()}

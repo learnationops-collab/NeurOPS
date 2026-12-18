@@ -1,10 +1,12 @@
 import re
 import unicodedata
 from datetime import datetime
+from functools import lru_cache
 from app import db
 from app.models.person import ConPersona
 
 
+@lru_cache(maxsize=65536)
 def clave_de_palabra(texto):
     """La palabra clave normalizada: sin tildes, en mayúsculas, solo letras y números separados por un
     espacio. «Guía chile» -> «GUIA CHILE». None si no queda nada. (La migración d3f7a1c9e5b2 tiene una

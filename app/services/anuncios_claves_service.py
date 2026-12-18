@@ -75,7 +75,10 @@ def claves_conocidas():
 # --- Lectura: de cada interacción, su palabra clave ---------------------------------------------
 
 def _clave_de_cada_anuncio():
-    return {a.id: clave_de_reporte(a.clave or clave_de(a.keyword) or clave_de(a.name)) for a in Ad.query.all()}
+    """{ad_id: palabra clave}. Una vez por pedido (ADR-W606): Setting la pedía 4 veces. No modificarla."""
+    from app.services.cruce_conversaciones import por_pedido
+    return por_pedido('_clave_de_cada_anuncio', lambda: {
+        a.id: clave_de_reporte(a.clave or clave_de(a.keyword) or clave_de(a.name)) for a in Ad.query.all()})
 
 
 def _en_tandas(valores):

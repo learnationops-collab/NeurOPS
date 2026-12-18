@@ -5173,3 +5173,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión (Santi, 18/12):** el recorrido de todas las conversaciones (claves de nombre e Instagram compacto) y los cortes de calificación se arman una vez por pedido (`por_pedido`, en `flask.g`), y la normalización de un texto se memoriza (`lru_cache`). Sin cambio visual ni de cifras: los resultados de las cuatro vistas dieron idénticos antes y después en la misma corrida.
 - **Qué se pierde (nombrado):** dentro de un mismo pedido, una conversación o una descalificación escrita después de la primera lectura no se ve hasta el siguiente pedido. Hoy ningún pedido escribe y después lee el cruce.
 - **Consecuencias:** sin migración. Medido en producción: Analizar 7,1 → 4,0 s, Cambio 7,2 → 2,0 s, Cierre 3,5 → 2,2 s; «Todos» sin cambio (1,5 s). Lo que queda en Analizar es el tablero de anuncios y los segmentos.
+
+## ADR-W606: las palabras clave de los anuncios y las entradas de Setting también se arman una vez por pedido
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Marketing (`anuncios_claves_service._clave_de_cada_anuncio`, `entradas_setting_service.entradas_del_periodo`, `models/marketing.clave_de_palabra`). Sigue a ADR-W605.
+- **Contexto:** después de W605, el perfil de Analizar mostró que la palabra clave de cada anuncio se leía 4 veces por pedido, las entradas del mismo período se calculaban de nuevo para cada panel y `clave_de_palabra` normalizaba 40.000 veces los mismos textos.
+- **Decisión (Santi, 18/12):** las dos lecturas quedan una vez por pedido (`por_pedido`). Las entradas, por período: cada llamada recibe copias, para que un panel que modifica una entrada no cambie la de otro. `clave_de_palabra` se memoriza (`lru_cache`). Resultados idénticos a antes en las cuatro vistas.
+- **Qué se pierde (nombrado):** lo mismo que W605: lo escrito dentro del mismo pedido después de la primera lectura no se ve hasta el siguiente.
+- **Consecuencias:** sin migración. En tiempo de reloj la mejora queda dentro del ruido (0,2–0,4 s), pero baja la CPU de cada pedido. Lo que queda es el único proceso de Work (`WEB_CONCURRENCY` = 1), que se turna el núcleo con todo lo demás.
