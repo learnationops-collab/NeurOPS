@@ -42,7 +42,9 @@ def _crear(base, dia):
     hora = taller._local(base.inicio_at)
     inicio = datetime(dia.year, dia.month, dia.day, hora.hour, hora.minute, tzinfo=taller.ZONA)
     evento = WorkshopEvent(date=dia, name=workshop_agenda_service.nombre_por_defecto(dia), inicio_at=taller._a_utc(inicio),
-                           meet_url=base.meet_url, tipo=base.tipo)
+                           meet_url=base.meet_url, tipo=base.tipo,
+                           # La rueda de grupos: el de nuevos del taller anterior es el de antiguos de este.
+                           whatsapp_url_antiguos=base.whatsapp_url)
     db.session.add(evento)
     db.session.commit()
     preparar(evento)

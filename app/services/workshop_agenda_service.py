@@ -86,8 +86,19 @@ def aplicar_agenda(evento, data, tz_respaldo):
         evento.meet_url = limpiar_url(data.get('meet_url'), 'de Google Meet')
     if 'whatsapp_url' in data:
         evento.whatsapp_url = limpiar_url(data.get('whatsapp_url'), 'del grupo de WhatsApp')
+        _pasar_a_antiguos(evento)
     if 'whatsapp_url_antiguos' in data:
         evento.whatsapp_url_antiguos = limpiar_url(data.get('whatsapp_url_antiguos'), 'del grupo de antiguos')
+
+
+def _pasar_a_antiguos(evento):
+    """La rueda de grupos: el de nuevos de un taller es el de antiguos del siguiente, si ese no tiene uno."""
+    if not (evento.whatsapp_url and evento.date):
+        return
+    siguiente = (WorkshopEvent.query.filter(WorkshopEvent.date > evento.date)
+                 .order_by(WorkshopEvent.date).first())
+    if siguiente and not siguiente.whatsapp_url_antiguos:
+        siguiente.whatsapp_url_antiguos = evento.whatsapp_url
 
 
 def programar_semanal(inicio_local, nombre_zona, semanas, meet_url, whatsapp_url):

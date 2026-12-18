@@ -5149,3 +5149,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   3. Las cuentas se reconectan con el permiso `drive` (escritura). Hasta entonces leen igual y no comparten.
 - **Qué se pierde (nombrado):** el alumno de una 1:1 no ve la grabación (ve las notas como texto en la Academia). Lo anterior al 18/12 que no es clase queda como estaba. Quien está activo en Work ve todas las grabaciones, ventas incluidas: desactivar en Work a quien sale del equipo pasa a ser lo que le corta el acceso a lo nuevo (lo ya compartido no se le saca).
 - **Consecuencias:** sin migración. Work pide `drive` en lugar de `drive.readonly` al conectar. Endpoint nuevo para la Academia.
+
+## ADR-W603: la rueda de grupos del workshop: el de nuevos pasa a ser el de antiguos del taller siguiente
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Workshop (`workshop_agenda_service._pasar_a_antiguos`, `whatsapp/talleres_auto._crear`).
+- **Contexto:** cada taller tiene dos grupos de WhatsApp: el de nuevos (las landings) y el de antiguos (adonde lleva la invitación a leads de talleres anteriores). El de antiguos del 19/12 era el de nuevos del 12/12, pero el taller siguiente nacía sin link de antiguos y Dari tenía que pegarlo a mano.
+- **Decisión (Santi, 18/12):** el grupo de nuevos de un taller es el de antiguos del siguiente. Al guardar el link de nuevos (desde Work o desde la extensión), el taller siguiente lo toma como antiguos si no tiene uno; un taller creado solo nace con el de nuevos del anterior. Pegar uno a mano sigue mandando.
+- **Qué se pierde (nombrado):** un grupo de antiguos fijo para todas las semanas. Si algún día se quiere uno fijo, hay que pegarlo a mano en cada taller.
+- **Consecuencias:** sin migración. El 26/12 quedó con antiguos = el de nuevos del 19/12.

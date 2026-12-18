@@ -1547,3 +1547,7 @@
 ### 18/12/2026 · La extensión de Dari reconoce los grupos del taller
 - La extensión buscaba la fecha en el nombre del grupo y los grupos se reusan sin fecha («Sab: Clase para Médicos…»): el panel nunca aparecía. Ahora un nombre con «clase para m», «workshop» o «taller» va al taller de la semana.
 - «Copiar y abrir» en «Hoy te toca» ya no marca el mensaje como enviado al tocarlo; se tilda a mano o lo marca la extensión.
+
+### 18/12/2026 · Rueda de grupos del workshop (ADR-W603)
+- El grupo de nuevos de un taller pasa a ser el de antiguos del siguiente: al guardarlo, o al crearse el taller. El 26/12 quedó con el de nuevos del 19/12 como antiguos.
+- La sección vieja de Workshop que vio Dari en la sesión del 17/12 ya no existe (la herramienta es «Workshop de la semana» desde el 12/12): no hubo nada que sacar.
