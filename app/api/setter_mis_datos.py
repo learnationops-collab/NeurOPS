@@ -32,12 +32,13 @@ def _nombre(u):
 
 
 def _con_trabajo(usuarios, dias=60):
-    """Los que mandaron algún reporte en los últimos `dias`: un usuario de prueba con rol setter (el de la revisión de
-    Meta) no es alguien con quien compararse."""
-    from datetime import timedelta
-    from app.models import SetterDailyStats
-    ids = {i for (i,) in SetterDailyStats.query.with_entities(SetterDailyStats.setter_id).filter(
-        SetterDailyStats.date >= date.today() - timedelta(days=dias)).distinct()}
+    """Los que generaron alguna agenda en los últimos `dias`: un usuario de prueba con rol setter (el de la revisión de
+    Meta, que hasta carga reportes) no es alguien con quien compararse."""
+    from datetime import datetime, timedelta
+    from app import db
+    from app.models import Appointment
+    ids = {i for (i,) in db.session.query(Appointment.setter_id).filter(
+        Appointment.setter_id.isnot(None), Appointment.created_at >= datetime.utcnow() - timedelta(days=dias)).distinct()}
     return [u for u in usuarios if u.id in ids]
 
 
