@@ -22,7 +22,9 @@ renovaciones y setting sin conversación de ManyChat, que no pasan por una palab
 import re
 import unicodedata
 from collections import defaultdict
+from functools import lru_cache
 
+from flask import g, has_app_context
 from sqlalchemy import func
 
 from app import db
@@ -39,10 +41,23 @@ def _en_tandas(valores):
         yield valores[i:i + TANDA]
 
 
+def por_pedido(clave, armar):
+    """Lo que no depende de a quién se busca (el recorrido de todas las conversaciones) se arma una vez
+    por pedido: Setting construye el cruce 9 a 12 veces y cada recorrido tardaba ~1 s (ADR-W605). Solo para lecturas:
+    lo que se escribe en el mismo pedido no se ve hasta el siguiente."""
+    if not has_app_context():
+        return armar()
+    if not hasattr(g, clave):
+        setattr(g, clave, armar())
+    return getattr(g, clave)
+
+
+@lru_cache(maxsize=65536)
 def _sin_tildes(texto):
     return ''.join(c for c in unicodedata.normalize('NFKD', texto) if not unicodedata.combining(c)).lower()
 
 
+@lru_cache(maxsize=65536)
 def compacto(ig):
     """El Instagram con solo letras y números; None si queda corto para identificar a alguien."""
     if not isinstance(ig, str):
@@ -51,6 +66,7 @@ def compacto(ig):
     return limpio if len(limpio) >= LARGO_MINIMO_COMPACTO else None
 
 
+@lru_cache(maxsize=65536)
 def clave_de_nombre(texto):
     """El nombre para compararlo con el de ManyChat: sin tildes, en minúsculas, solo letras.
     None con menos de dos palabras: un nombre solo («Mariana») no identifica a nadie."""
@@ -93,10 +109,29 @@ def leads_por_ig_parecido(igs):
     if not buscados:
         return {}
     por_ig = defaultdict(list)
-    for lead_id, ig in db.session.query(Conversation.id, Conversation.ig).filter(Conversation.ig.isnot(None)):
-        for original in buscados.get(compacto(ig), ()):
+    for lead_id, c in por_pedido('_cruce_compactos', _compactos):
+        for original in buscados.get(c, ()):
             por_ig[original].append(lead_id)
     return por_ig
+
+
+def _compactos():
+    filas = db.session.query(Conversation.id, Conversation.ig).filter(Conversation.ig.isnot(None))
+    return [(lead_id, c) for lead_id, ig in filas if (c := compacto(ig))]
+
+
+def _claves():
+    """(exactos por clave, [(lead_id, palabras)] por primera palabra) de todas las conversaciones."""
+    exactos = defaultdict(set)
+    por_primera = defaultdict(list)
+    for lead_id, nombre in db.session.query(Conversation.id, Conversation.name).filter(Conversation.name.isnot(None)):
+        clave = clave_de_nombre(nombre)
+        if not clave:
+            continue
+        exactos[clave].add(lead_id)
+        palabras = clave.split()
+        por_primera[palabras[0]].append((lead_id, frozenset(palabras)))
+    return exactos, por_primera
 
 
 def leads_por_nombre(nombres):
@@ -105,18 +140,10 @@ def leads_por_nombre(nombres):
     nombres = {n for n in nombres if n}
     if not nombres:
         return {}
-    exactos = defaultdict(set)
-    por_primera = defaultdict(list)
-    for lead_id, nombre in db.session.query(Conversation.id, Conversation.name).filter(Conversation.name.isnot(None)):
-        clave = clave_de_nombre(nombre)
-        if not clave:
-            continue
-        if clave in nombres:
-            exactos[clave].add(lead_id)
-        palabras = clave.split()
-        por_primera[palabras[0]].append((lead_id, set(palabras)))
+    todos, por_primera = por_pedido('_cruce_claves', _claves)
+    exactos = {clave: todos[clave] for clave in nombres if clave in todos}
 
-    resultado = {clave: ids.pop() for clave, ids in exactos.items() if len(ids) == 1}
+    resultado = {clave: next(iter(ids)) for clave, ids in exactos.items() if len(ids) == 1}
     for clave in nombres - set(exactos):
         palabras = clave.split()
         candidatos = {lead_id for lead_id, suyas in por_primera.get(palabras[0], ()) if set(palabras) <= suyas}

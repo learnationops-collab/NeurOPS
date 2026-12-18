@@ -26,7 +26,7 @@ from sqlalchemy import func
 
 from app import db
 from app.models import Appointment, Client
-from app.services.cruce_conversaciones import Cruce
+from app.services.cruce_conversaciones import Cruce, por_pedido
 from app.services.identity_service import normalize_ig
 
 CON_DATO = ('true', 'false')
@@ -122,7 +122,11 @@ def por_inbox():
 
 def descalificados_con_motivo():
     """{lead_id: (instante hasta el que vale, 'closer' | 'formulario' | 'setter')}: el corte más tardío y quién lo hizo.
-    'setter' es la marca «No lead» del Inbox (`por_inbox`)."""
+    'setter' es la marca «No lead» del Inbox (`por_inbox`). Se arma una vez por pedido (ADR-W605)."""
+    return por_pedido('_descalificados_con_motivo', _descalificados_con_motivo)
+
+
+def _descalificados_con_motivo():
     resultado = {}
     for motivo, fuente in (('closer', por_closer), ('formulario', por_formulario), ('setter', por_inbox)):
         for lead_id, tope in fuente().items():

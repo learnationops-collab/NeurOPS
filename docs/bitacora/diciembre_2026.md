@@ -1554,3 +1554,6 @@
 
 ### 18/12/2026 · Work guarda las stories de Instagram (ADR-W604)
 - El reloj del motor lee cada 30 minutos las stories publicadas de mario.buhler y guarda sus métricas y la imagen (tabla `instagram_stories`). Base del tablero de stories que pidió Mario en la reunión de Ventas del 17/12.
+
+### 18/12/2026 · Setting carga más rápido (ADR-W605)
+- Marketing › Setting: Analizar pasó de 7 a 4 segundos, Cambio de 7 a 2 y Cierre de 3,5 a 2,2. Las cifras no cambian: se dejó de recorrer todas las conversaciones una decena de veces por pedido.
