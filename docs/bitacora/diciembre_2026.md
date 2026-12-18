@@ -1566,3 +1566,7 @@
 - Sección nueva del dock de Marketing con Calendar, Day y Dashboard: métricas de cada story, respuestas contadas en el Inbox, keywords del día y el embudo orgánico (lo que ADR-W464 sacó de Setting).
 - La ficha del día une el día con la pieza orgánica de Learnation Marketing (la de Mario): el texto de cada story aparece en el recorrido. Sin elegir, se sugiere la de la keyword (07/12 → «Ganas»).
 - Aviso de keywords sin campaña: BEAR, CLASE, ANDREA y CRONOGRAMA no tienen campaña en el Inbox.
+
+### 18/12/2026 · Marlon ve Stories y arma la campaña de cada keyword (ADR-W609)
+- La dirección comercial (Marlon) tiene «Stories» en su dock: Marketing › Stories, sin el resto de Marketing.
+- En el aviso de keywords sin campaña, cada palabra tiene su botón: abre Inbox › Campañas con la campaña orgánica de historias ya armada. Falta elegir el flujo y guardar.

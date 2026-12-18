@@ -19,7 +19,8 @@ import {
     Layers,
     MoreHorizontal,
     DollarSign,
-    UserCheck
+    UserCheck,
+    CircleDashed
 } from 'lucide-react';
 
 /**
@@ -91,7 +92,9 @@ const useDockNavigation = () => {
             // acceso al resto del panel de admin.
             return [
                 { id: 'comercial', icon: BarChart3, label: 'Dashboard', path: '/admin/comercial' },
-                { id: 'ventas', icon: TrendingUp, label: 'Ventas', path: '/admin/ventas' }
+                { id: 'ventas', icon: TrendingUp, label: 'Ventas', path: '/admin/ventas' },
+                // Solo Marketing › Stories: las respuestas de cada keyword (t6 de Ventas, 17/12/2026).
+                { id: 'stories', icon: CircleDashed, label: 'Stories', path: '/marketing' }
             ];
         } else if (user?.role === 'director_marketing') {
             // Rol enfocado en marketing: talleres/workshops y anuncios (Instagram,

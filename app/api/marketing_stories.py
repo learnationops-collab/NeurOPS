@@ -1,6 +1,7 @@
 """Marketing › Stories (ADR-W608): el tablero de las stories y la ficha de cada día. Ver `stories_tablero_service`.
 
-Mismos roles que el resto de Marketing (`marketing_anuncios.ROLES_CON_ACCESO`).
+Mismos roles que el resto de Marketing (`marketing_anuncios.ROLES_CON_ACCESO`), más la dirección comercial: arma las
+campañas de las keywords de stories en el Inbox y mira acá sus respuestas.
 """
 from datetime import date, timedelta
 
@@ -9,6 +10,7 @@ from flask_login import current_user
 
 from app.api.marketing_anuncios import ROLES_CON_ACCESO
 from app.decorators import _acceso_denegado
+from app.models.user import ROLE_DIRECTOR_COMERCIAL
 from app.services import stories_tablero_service as servicio
 
 bp = Blueprint('marketing_stories', __name__)
@@ -17,7 +19,7 @@ PERIODO_MAXIMO = 400
 
 @bp.before_request
 def _solo_marketing():
-    return _acceso_denegado(ROLES_CON_ACCESO, 'Marketing access required')
+    return _acceso_denegado(ROLES_CON_ACCESO + (ROLE_DIRECTOR_COMERCIAL,), 'Marketing access required')
 
 
 def _fecha(nombre, defecto=None):

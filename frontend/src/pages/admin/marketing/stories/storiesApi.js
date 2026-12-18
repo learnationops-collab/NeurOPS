@@ -19,8 +19,11 @@ export const correrDia = (fecha, n) => {
 export const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—');
 export const OBJETIVOS = [{ value: 'lead_magnet', label: 'Lead magnet' }, { value: 'conversacion', label: 'Conversación' }];
 
-/** Abre Inbox › Campañas, donde se le da campaña a una keyword. */
-export const abrirCampanas = (navigate) => {
-    try { window.localStorage.setItem('inbox-seccion', 'campanas'); } catch { /* sin almacenamiento: abre la última */ }
+/** Abre Inbox › Campañas con una campaña nueva para `clave` (la lee `Campanas.jsx`). */
+export const crearCampanaDe = (navigate, clave) => {
+    try {
+        window.localStorage.setItem('inbox-seccion', 'campanas');
+        window.localStorage.setItem('inbox-campana-nueva', clave);
+    } catch { /* sin almacenamiento: abre la última sección */ }
     navigate('/inbox');
 };

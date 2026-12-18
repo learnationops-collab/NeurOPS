@@ -6,7 +6,7 @@ import { Megaphone, Plus } from 'lucide-react';
 import { BRAND_AURA, Button, EmptyState, Grid, HeaderActions, Segmented, toast } from '../../components/standard';
 import EditorCampana from './campanas/EditorCampana';
 import TarjetaCampana from './campanas/TarjetaCampana';
-import { ESTADOS, copiaDe, estadoDe } from './campanas/campana';
+import { ESTADOS, copiaDe, estadoDe, formulario, sumarPalabra } from './campanas/campana';
 import { inboxApi } from './api';
 import { recordado, recordar } from './recuerdo';
 
@@ -21,13 +21,25 @@ function periodo(dias) {
     return [iso(desde), iso(hasta)];
 }
 
+// Desde Marketing › Stories (`crearCampanaDe`): una keyword sin campaña llega con su campaña nueva armada; falta el flujo.
+function campanaQueLlega(puedeEditar) {
+    let clave = null;
+    try {
+        clave = window.localStorage.getItem('inbox-campana-nueva');
+        window.localStorage.removeItem('inbox-campana-nueva');
+    } catch { /* sin almacenamiento: no llega nada */ }
+    if (!clave || !puedeEditar) return null;
+    return { ...formulario(null), nombre: `Stories · ${clave}`, tipo: 'organico', solo_historias: true, palabras: sumarPalabra([], clave) };
+}
+
 export default function Campanas({ puedeEditar }) {
+    const [llegada] = useState(() => campanaQueLlega(puedeEditar));
     const [campanas, setCampanas] = useState(() => recordado('campanas:30'));
     const [error, setError] = useState(null);
     const [filtro, setFiltro] = useState('todas');
     const [dias, setDias] = useState(30);
-    const [editando, setEditando] = useState(null); // null cerrado · 'nueva' · la campaña
-    const [plantilla, setPlantilla] = useState(null); // formulario de una campaña clonada (con editando = 'nueva')
+    const [editando, setEditando] = useState(llegada ? 'nueva' : null); // null cerrado · 'nueva' · la campaña
+    const [plantilla, setPlantilla] = useState(llegada); // formulario de una campaña clonada (con editando = 'nueva')
     const [flujos, setFlujos] = useState(() => recordado('flujos', []));
     const [campanasMeta, setCampanasMeta] = useState(() => recordado('campanas-meta', []));
     const [setters, setSetters] = useState(() => recordado('setters', []));

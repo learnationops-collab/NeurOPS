@@ -36,7 +36,13 @@ export const SECCIONES = [
 // El rol `workshop` (ADR-W473) solo tiene Workshop › New Workshop y Broadcasts (ADR-W526): sin tablero ni Filtro.
 const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo', 'broadcasts'] }];
 export const esSoloWorkshop = (user) => user?.role === 'workshop';
-export const seccionesDe = (user) => (esSoloWorkshop(user) ? SOLO_NEW_WORKSHOP : SECCIONES);
+// La dirección comercial solo ve Stories: las keywords que le arma campaña en el Inbox y sus respuestas.
+const SOLO_STORIES = [SECCIONES.find((x) => x.id === 'stories')];
+export const esSoloStories = (user) => user?.role === 'director_comercial';
+export const seccionesDe = (user) => {
+    if (esSoloWorkshop(user)) return SOLO_NEW_WORKSHOP;
+    return esSoloStories(user) ? SOLO_STORIES : SECCIONES;
+};
 
 // Los links de antes (W449): `s` era la vista y `fuente` el embudo.
 const VIEJAS = ['resultados', 'rendimiento', 'leads'];

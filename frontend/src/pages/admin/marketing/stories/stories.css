@@ -43,7 +43,7 @@
 .dc-shell .sto-aviso { display: grid; gap: 8px; margin-top: var(--s3); padding: 10px 12px; border-radius: var(--radius-control, 12px);
     border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); background: color-mix(in srgb, var(--warning) 8%, transparent); }
 .dc-shell .sto-aviso p { margin: 0; font-size: 12.5px; line-height: 1.45; }
-.dc-shell .sto-aviso .ui-btn { justify-self: start; }
+.dc-shell .sto-aviso-botones { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* --- Recorrido --------------------------------------------------------------------------------- */
 .dc-shell .sto-rec { display: grid; gap: 4px; }

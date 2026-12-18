@@ -1,15 +1,15 @@
 import toast from 'react-hot-toast';
-import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Bars, Button, Chip, EmptyState, IconButton, Skeleton, SkeletonPanel } from '../../../../components/standard';
+import { Bars, Chip, EmptyState, IconButton, Skeleton, SkeletonPanel } from '../../../../components/standard';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
 import { PanelCab } from '../../../comercial/components/Shared';
 import { Kpi } from '../anuncios/TablaAnuncios';
 import { ErrorDeCarga, EsqueletoKpis } from '../esqueletos';
 import { mensajeDeError } from '../anuncios/marketingApi';
-import { abrirCampanas, correrDia, diaLargo, horaAR, hoyAR, pct, pedirDia } from './storiesApi';
+import { correrDia, diaLargo, horaAR, hoyAR, pct, pedirDia } from './storiesApi';
 import RecorridoStories from './RecorridoStories';
 import FichaDia from './FichaDia';
+import AvisoSinCampana from './AvisoSinCampana';
 import './stories.css';
 
 function kpisDe(datos) {
@@ -35,7 +35,6 @@ function kpisDe(datos) {
  * secuencia (con el texto de la pieza de LM), a la derecha las keywords y la ficha del día.
  */
 export default function DiaStories({ params, cambiar, version }) {
-    const navigate = useNavigate();
     const fecha = params.get('fecha') || hoyAR();
     const { datos, error, cargando, setDatos } = useDatosCacheados(`mk:stories:dia:${fecha}`, (signal) => pedirDia(fecha, { signal }),
         { version, onError: (e) => toast.error(mensajeDeError(e, 'No se pudo cargar el día.')) });
@@ -81,12 +80,7 @@ export default function DiaStories({ params, cambiar, version }) {
                                         color: k.campana ? 'var(--ln-brand, #FF3FA4)' : 'var(--warning)',
                                     }))} />
                                 ) : <p className="sto-nota">Ninguna palabra con 2 respuestas o más.</p>}
-                                {sin.length > 0 && (
-                                    <div className="sto-aviso">
-                                        <p><b>{sin.map((k) => k.clave).join(', ')}</b> no está en ninguna campaña: el contacto nuevo cae en «Sin palabra clave» y el que ya escribió no recibe nada.</p>
-                                        <Button onClick={() => abrirCampanas(navigate)}>Ir a Campañas</Button>
-                                    </div>
-                                )}
+                                <AvisoSinCampana sin={sin} texto="no está en ninguna campaña: el contacto nuevo cae en «Sin palabra clave» y el que ya escribió no recibe nada." />
                             </section>
                             <FichaDia datos={datos} onCambio={setDatos} />
                         </div>
