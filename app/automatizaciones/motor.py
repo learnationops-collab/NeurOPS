@@ -188,6 +188,8 @@ class Motor:
                             contenido={'adjuntos': evento.adjuntos} if evento.adjuntos else None,
                             enviado_en=evento.momento)
         db.session.add(mensaje)
+        from app.automatizaciones import primer_link
+        primer_link.al_salir(contacto, evento.texto)  # el link de agenda mandado desde la app también la pasa a Link
         # Mandado desde la app de Instagram después de abrirlo en Work: seguimiento, a nombre de quien lo abrió (ADR-W286).
         from app.automatizaciones import seguimientos
         seguimientos.eco_de_instagram(contacto, mensaje, evento.momento)

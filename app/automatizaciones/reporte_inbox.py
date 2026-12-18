@@ -17,8 +17,9 @@ Cómo se cuenta cada número (por canal, `fases.canal`):
   el flujo las calificó o descalificó, y después el closer, el formulario o el «No lead» del Inbox pueden bajarlas.
   «Entrantes cualificados» (`leads`) son las que tienen calificación, sí o no; como en el formulario, incluyen a los
   no leads. Lo que sobra («no contestaron») son las que todavía no tienen calificación.
-- Embudo (dolor, oferta, link): conversaciones que llegaron ese día por primera vez a esa etapa
-  (`ig_fases`, lo que marca el setter o «Adelantar»). Una etapa agregada a Conversión (ADR-W307) es una
+- Embudo (dolor, oferta): conversaciones que llegaron ese día por primera vez a esa etapa
+  (`ig_fases`, lo que marca el setter o «Adelantar»). Link: a las que se les mandó el link de agenda por primera
+  vez ese día (`primer_link`: el mensaje con el link; sin él, el paso a Link), 17/12/2026. Una etapa agregada a Conversión (ADR-W307) es una
   columna más, con su id (`fases.columnas_reporte`).
 - Follow-ups: mensajes del equipo que salen tras SEGUIMIENTO_H horas sin respuesta a su mensaje
   anterior, en la etapa en que estaba la conversación; respondidos, los que el lead contestó.
@@ -47,7 +48,7 @@ from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from app import db
-from app.automatizaciones import bandeja, fases, seguimientos_hechos
+from app.automatizaciones import bandeja, fases, primer_link, seguimientos_hechos
 from app.automatizaciones.modelos import IgContacto, IgFase, IgMensaje
 from app.whatsapp.cliente import es_whatsapp
 from app.services import entradas_setting_service
@@ -136,6 +137,7 @@ def contar(setter_id, fecha, tz):
     cambios = defaultdict(list)
     for f in IgFase.query.filter(IgFase.contacto_id.in_(ids)).order_by(IgFase.en):
         cambios[f.contacto_id].append((f.en, f.fase))
+    links = primer_link.momentos(ids)
     # Cualificado o no, con la regla de Marketing (ADR-W465): los que entraron hoy.
     de_hoy = [cid for cid in ids if any(lead and ini <= en < fin for en, lead in mensajes.get(cid, []))]
     calificacion = entradas_setting_service.calificacion_de_contactos({contactos[c].igsid for c in de_hoy})
@@ -174,11 +176,17 @@ def contar(setter_id, fecha, tz):
         vistas = set()
         for en, fase in cambios.get(cid, []):
             etapa = _etapa_embudo(fase, extras)
+            if etapa == 'link':
+                continue  # el link cuenta cuando sale (abajo)
             if etapa and etapa not in vistas:
                 vistas.add(etapa)
                 if ini <= en < fin:
                     embudo[etapa] += 1
                     detalle[f'embudo.{etapa}'].append(quien(en))
+        en_link = links.get(cid)
+        if 'link' in embudo and en_link and ini <= en_link < fin:
+            embudo['link'] += 1
+            detalle['embudo.link'].append(quien(en_link))
 
         apertura = min(mios, default=None)
         if c is not None and apertura and ini <= apertura < fin:

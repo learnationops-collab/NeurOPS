@@ -13,7 +13,7 @@ import os
 from datetime import timedelta
 
 from app import db
-from app.automatizaciones import marca_agenda
+from app.automatizaciones import marca_agenda, primer_link
 from app.automatizaciones.acciones import AccionInvalida
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.motor import CORTADA_POR_ECO, VENTANA
@@ -162,5 +162,6 @@ def _guardar(contacto, mid, cuerpo, autor_id, nombre_audio, guia, ahora):
                         texto=texto_visible, contenido=cuerpo, enviado_en=ahora, autor_id=autor_id,
                         guia=guia)
     db.session.add(mensaje)
+    primer_link.al_salir(contacto, texto_visible, autor_id)  # mandar el link de agenda la pasa a Link
     db.session.flush()
     return mensaje

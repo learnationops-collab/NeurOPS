@@ -5104,3 +5104,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - «Darme acceso» y «Quiero mi entrada» valen igual como botón de anotarse (`audiencia.ANOTARSE`): un paso «tocaron Darme acceso» incluye a quien tocó cualquiera de los dos, y el seguimiento de ADR-W557 toma las plantillas con regla para cualquiera. Los planes no cambian.
 - **Qué se pierde:** los tres casos (Kiandra, Ariel, Angela) dejan de salir en el Opening; las plantillas siguen aprobadas. La respuesta a «Quiero mi entrada» no repite fecha y hora (las respuestas solo completan `{nombre}`). Sale sin el link del grupo.
 - **Consecuencias:** sin migración. La campaña estaba apagada (`activa = false`) y sigue así; al prenderla sale la plantilla nueva una vez que Meta la apruebe.
+
+
+## ADR-W598: el link cuenta cuando sale el link de agenda, y mandarlo pasa la conversación a Link
+
+- **Fecha:** 2026-12-17 · **Subsistema:** reporte del setter y Inbox (`automatizaciones/primer_link`, `reporte_inbox`, `link_cohorte`, `escribir._guardar`, `motor._eco`) · **Estado:** implementado.
+- **Contexto:** Eli (Ágora, 17/12/2026) mandó 52 links y Work le contaba 50. El link contaba el día en que la conversación pasaba a Link: un «Adelantar» de más contó un link que no salió (12/12), una conversación movida la noche anterior contó otro día (14/12) y las que recibieron el link sin moverse de Propuesta no contaban (aleja_sanchezc, anghysiavichay, unaalebonita). En diciembre, 107 conversaciones recibieron el link y 102 pasaron a Link.
+- **Decisión:** el link de una conversación es el primer mensaje del equipo (Inbox o app de Instagram, no el bot) con un link de la página de reserva (`/agendas-v2/agenda/`); sin ese mensaje, el primer paso a Link, como antes. Cuenta una sola vez: reenviarlo no suma. La misma cuenta usan el reporte del día y «De link a agenda». Mandar el link pasa la conversación a Link si estaba antes (no a una salida ni a otro embudo), con una nota en el chat.
+- **Qué se pierde:** un link que se manda por segunda vez a la misma persona ya no cuenta (antes tampoco, si no volvía a pasar por Link).
+- **Consecuencias:** sin migración. Se recalculó el número de Link de diciembre donde lo guardado era lo que contaba el Inbox (5 días de Eli; a Pau no le cambia: 49); lo corregido a mano no se tocó. Las 4 conversaciones con link y marcadas antes de Link pasaron a Link.
+

@@ -1501,3 +1501,9 @@
 - Plantilla nueva `opening_taller_mario` con el texto del artifact de Mario («Te escribe Mario… me quedan unas pocas entradas gratis») y los botones «Quiero mi entrada» y «Darme de baja», con sus respuestas. Fecha y hora van como variables. Enviada a Meta (en revisión).
 - La campaña del taller pasa a usarla sola (sin las tres variantes que rotaban). Sigue apagada.
 - «Quiero mi entrada» cuenta como «Darme acceso» para los recordatorios, `whorkshop_1d` y el seguimiento a quien contesta escribiendo.
+
+### 17/12/2026 · El link cuenta cuando sale el link de agenda (ADR-W598)
+- El número de Link del reporte del setter y «De link a agenda» cuentan el primer mensaje con el link de la página de reserva, no el paso a la etapa Link ([primer_link.py](../../app/automatizaciones/primer_link.py)). Cuenta una vez por conversación.
+- Mandar el link desde el Inbox o desde la app de Instagram pasa la conversación a Link si estaba antes.
+- Recalculado diciembre: Eli 02/12 3→4, 11/12 6→7, 12/12 2→1, 14/12 3→4, 16/12 3→4. Pau sin cambios.
+
