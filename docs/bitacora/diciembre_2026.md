@@ -1543,3 +1543,7 @@
 - Plan del grupo del 26/12 (17:00 de Argentina): lunes 21 bienvenida (13:00, grupo de nuevos) y pregunta de calentamiento (20:30), con sus textos escritos; martes 22 Dolor 3, miércoles 23 Dolor 2, jueves 24 Dolor 1 a las 13:00 por Nochebuena; viernes 25 recordatorio con la hora por país (13:00) y Kiandra (18:00). El sábado sigue igual.
 - Los dolores que salen antes del viernes dicen «El sábado en vivo» en lugar de «Mañana en vivo».
 - Academia: se probó «Listo» para cerrar preguntas sin contestar (ADR-430, pedido de Dari) y se revirtió el mismo día (ADR-431): la pregunta se contesta siempre. Nadie la usó mientras estuvo.
+
+### 18/12/2026 · La extensión de Dari reconoce los grupos del taller
+- La extensión buscaba la fecha en el nombre del grupo y los grupos se reusan sin fecha («Sab: Clase para Médicos…»): el panel nunca aparecía. Ahora un nombre con «clase para m», «workshop» o «taller» va al taller de la semana.
+- «Copiar y abrir» en «Hoy te toca» ya no marca el mensaje como enviado al tocarlo; se tilda a mano o lo marca la extensión.
