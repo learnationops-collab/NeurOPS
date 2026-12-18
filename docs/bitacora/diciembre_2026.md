@@ -1507,3 +1507,7 @@
 - Mandar el link desde el Inbox o desde la app de Instagram pasa la conversación a Link si estaba antes.
 - Recalculado diciembre: Eli 02/12 3→4, 11/12 6→7, 12/12 2→1, 14/12 3→4, 16/12 3→4. Pau sin cambios.
 
+
+### 18/12/2026 · La agenda sin setter toma el de la conversación (ADR-W599)
+- Una agenda que se reserva sin código de setter (link del workshop, /free, link sin código) o que carga un closer a mano toma el setter de la conversación de Instagram del lead, si el equipo le escribió antes ([setter_conversacion.py](../../app/agendas_v2/setter_conversacion.py)). La fuente no cambia.
+- Aplicado a diciembre: 18 agendas (10 de Pau, 8 de Eli). Agendas del 01 al 18/12: Pau 41→44, Eli 42→47. Reporte recalculado en los días donde lo guardado era lo del sistema.

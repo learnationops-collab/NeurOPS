@@ -5114,3 +5114,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde:** un link que se manda por segunda vez a la misma persona ya no cuenta (antes tampoco, si no volvía a pasar por Link).
 - **Consecuencias:** sin migración. Se recalculó el número de Link de diciembre donde lo guardado era lo que contaba el Inbox (5 días de Eli; a Pau no le cambia: 49); lo corregido a mano no se tocó. Las 4 conversaciones con link y marcadas antes de Link pasaron a Link.
 
+
+## ADR-W599: la agenda sin setter toma el de la conversación del lead
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Agendas 2.0 y reporte del setter (`agendas_v2/setter_conversacion`, `servicio.reservar`, `manual`) · **Estado:** implementado.
+- **Contexto:** Pau (Ágora, 17/12/2026) contaba agendas suyas que el reporte no le daba. El setter de una agenda salía solo del código del link (`?o=`): si el lead reservaba por el link del workshop, el /free o uno sin código, o la cargaba un closer a mano, quedaba sin setter aunque la conversación la hubiera trabajado. En diciembre, 18 agendas sin setter tenían conversación con setter (10 de Pau, 8 de Eli).
+- **Decisión:** al crearse una agenda sin setter (reserva o carga manual), toma el setter asignado a la conversación de Instagram del lead (la del link marcado o la de su usuario), si es un setter activo y el equipo le escribió antes de la reserva. La fuente (`origin`) no cambia: la agenda sigue siendo del workshop o del /free.
+- **Qué se pierde:** una agenda del workshop o del /free de alguien con quien un setter habló pasa a contarle al setter, aunque el lead haya llegado por el workshop.
+- **Consecuencias:** sin migración. Se aplicó a las agendas de diciembre y se recalculó «Agendas» del reporte donde lo guardado era lo que contaba el sistema; lo corregido a mano no se tocó.

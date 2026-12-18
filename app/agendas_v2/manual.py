@@ -23,7 +23,7 @@ y los avisos. El link de Thalamus, en cambio, mueve la misma fila cuando el lead
 from datetime import datetime, timedelta
 
 from app import db
-from app.agendas_v2 import avisos_discord, operacion, servicio
+from app.agendas_v2 import avisos_discord, operacion, servicio, setter_conversacion
 
 DURACION_MIN = servicio.DURACION_AGENDA_OPERACION_MIN
 # Lo que una llamada nueva hereda de la agenda de la que sale (otra llamada, 2da llamada).
@@ -208,6 +208,7 @@ def agendar(cliente, closer, inicio, usuario, via, fuente=None, decision=None, a
     )
     if not appt:
         raise _error_ocupado(inicio)
+    setter_conversacion.completar(appt)  # la carga sin setter: el de la conversación del lead
     servicio._subir_version()
     db.session.commit()
     return appt, terminar(appt)

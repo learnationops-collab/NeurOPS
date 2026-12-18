@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from app import db
-from app.agendas_v2 import avisos_discord, desplazar, operacion, trazabilidad
+from app.agendas_v2 import avisos_discord, desplazar, operacion, setter_conversacion, trazabilidad
 from app.agendas_v2.modelos import MODELOS, SchedConfig, SchedIntento, SchedPerfil
 from app.agendas_v2.nucleo.asignacion import asignacion
 from app.agendas_v2.nucleo.catalogos import (
@@ -1634,6 +1634,7 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
                 marca_agenda.atar(appt, cuerpo.get('conversacion'))
         except Exception as e:  # noqa: BLE001  (la reserva sigue aunque no se pueda atar)
             logging.getLogger(__name__).error(f"[reservar] atar agenda {appt.id} a la conversación: {e}")
+    setter_conversacion.completar(appt)  # sin setter en el link: el de la conversación del lead
     _cerrar_intento(evento, form, funnel, limpias, origen, setter, False)
     _subir_version()
     db.session.commit()
