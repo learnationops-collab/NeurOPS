@@ -1511,3 +1511,7 @@
 ### 18/12/2026 · La agenda sin setter toma el de la conversación (ADR-W599)
 - Una agenda que se reserva sin código de setter (link del workshop, /free, link sin código) o que carga un closer a mano toma el setter de la conversación de Instagram del lead, si el equipo le escribió antes ([setter_conversacion.py](../../app/agendas_v2/setter_conversacion.py)). La fuente no cambia.
 - Aplicado a diciembre: 18 agendas (10 de Pau, 8 de Eli). Agendas del 01 al 18/12: Pau 41→44, Eli 42→47. Reporte recalculado en los días donde lo guardado era lo del sistema.
+
+### 18/12/2026 · La agenda del workshop no toma el setter de la conversación (ADR-W600)
+- Corrige lo anterior: una agenda que llega por el workshop sigue siendo de Workshop y no le cuenta al setter que habló con el lead. Se deshicieron las 10 de diciembre (8 de Pau, 2 de Eli) y se volvieron a calcular sus días.
+- Agendas del 01 al 18/12 tras la corrección: Pau 41 (sin cambios), Eli 42→45 (/free y cargas manuales).

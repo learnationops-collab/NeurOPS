@@ -5122,3 +5122,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** al crearse una agenda sin setter (reserva o carga manual), toma el setter asignado a la conversación de Instagram del lead (la del link marcado o la de su usuario), si es un setter activo y el equipo le escribió antes de la reserva. La fuente (`origin`) no cambia: la agenda sigue siendo del workshop o del /free.
 - **Qué se pierde:** una agenda del workshop o del /free de alguien con quien un setter habló pasa a contarle al setter, aunque el lead haya llegado por el workshop.
 - **Consecuencias:** sin migración. Se aplicó a las agendas de diciembre y se recalculó «Agendas» del reporte donde lo guardado era lo que contaba el sistema; lo corregido a mano no se tocó.
+
+## ADR-W600: la agenda del workshop no toma el setter de la conversación
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Agendas 2.0 (`agendas_v2/setter_conversacion`) · **Estado:** implementado. Corrige ADR-W599.
+- **Contexto:** con ADR-W599, 10 agendas de diciembre que llegaron por el workshop pasaron a contarle al setter que había hablado con el lead (8 de Pau, 2 de Eli). El lead que reserva desde el workshop lo trajo el workshop, no el setting (Santi, 18/12/2026).
+- **Decisión:** una agenda con fuente Workshop (en vivo o landing) no toma setter de la conversación. El resto de ADR-W599 sigue: /free, links sin código y cargas manuales.
+- **Qué se pierde:** nada respecto de antes de ADR-W599.
+- **Consecuencias:** se les sacó el setter a las 10 agendas del workshop y se recalcularon los días tocados. Quedan con setter de la conversación 8 agendas de diciembre: Eli 6 (4 del /free, 2 cargas manuales), Pau 2 (Manuela Matiz y Pao Guambo, que ya le contaban por otra agenda).
