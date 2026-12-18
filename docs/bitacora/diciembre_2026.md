@@ -1518,3 +1518,8 @@
 
 ### 18/12/2026 · El Inbox se puede usar desde el celular
 - En pantallas angostas la lista de conversaciones no se veía: el alto medido para la computadora metía la lista y el chat en 380 px y el panel vacío del chat la tapaba. Ahora, sin chat abierto, la lista ocupa la pantalla; al abrir uno, la lista queda arriba y el chat debajo. Lo pidió Pau en el Ágora (se quedó sin luz y quería settear desde el celular).
+
+### 18/12/2026 · El workshop del sábado 19/12 pasa a las 14:30 de Argentina
+- Lo confirmó Mario en el Ágora (17/12, respuesta a «está cargado a las 17:00 de Argentina, ¿es esa hora?»). Estaba a las 17:00.
+- Los mensajes del grupo del día del taller se corrieron 2:30 con la hora (ADR-W591): casos de 11:00 a 13:45, links de 14:15 a 14:50 y Rebeca a las 16:30. Los de la noche anterior quedan igual. Landings, invitaciones y recordatorios toman la hora nueva solos. No había salido ningún WhatsApp con «17:00».
+- El del 26/12 y los que se crean solos siguen a las 17:00.
