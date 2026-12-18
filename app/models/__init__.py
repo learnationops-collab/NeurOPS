@@ -44,6 +44,7 @@ from .playbook import (
 )
 from .guia import Guia, GuiaProgreso
 from .instagram import InstagramWebhookEvento
+from .instagram_story import InstagramStory
 from .whatsapp import WhatsappWebhookEvento, WaEnvio, WaLinea, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente
 from .whatsapp_taller import WaPlanTaller, WaPasoTaller
 from .whatsapp_broadcast import WaBroadcast
@@ -83,7 +84,7 @@ __all__ = [
     'AssistantApplication', 'AssistantClarityWeight', 'HiringForm', 'HiringConfig',
     'PlaybookRoadmap', 'PlaybookModule', 'PlaybookLesson', 'PlaybookQuestion', 'PlaybookOption',
     'PlaybookLessonProgress', 'PlaybookCompletion', 'QUESTION_TYPES',
-    'InstagramWebhookEvento', 'AiUsage', 'IntentoLimitado', 'LearnitoConversacion', 'LearnitoMotorTurno', 'UpdateRequest',
+    'InstagramWebhookEvento', 'InstagramStory', 'AiUsage', 'IntentoLimitado', 'LearnitoConversacion', 'LearnitoMotorTurno', 'UpdateRequest',
     'MarketingAppDoc', 'MarketingAppAsset', 'PlanificadorGuardado',
 ]
 

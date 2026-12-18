@@ -1551,3 +1551,6 @@
 ### 18/12/2026 · Rueda de grupos del workshop (ADR-W603)
 - El grupo de nuevos de un taller pasa a ser el de antiguos del siguiente: al guardarlo, o al crearse el taller. El 26/12 quedó con el de nuevos del 19/12 como antiguos.
 - La sección vieja de Workshop que vio Dari en la sesión del 17/12 ya no existe (la herramienta es «Workshop de la semana» desde el 12/12): no hubo nada que sacar.
+
+### 18/12/2026 · Work guarda las stories de Instagram (ADR-W604)
+- El reloj del motor lee cada 30 minutos las stories publicadas de mario.buhler y guarda sus métricas y la imagen (tabla `instagram_stories`). Base del tablero de stories que pidió Mario en la reunión de Ventas del 17/12.

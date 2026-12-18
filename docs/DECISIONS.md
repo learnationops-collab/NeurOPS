@@ -5157,3 +5157,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión (Santi, 18/12):** el grupo de nuevos de un taller es el de antiguos del siguiente. Al guardar el link de nuevos (desde Work o desde la extensión), el taller siguiente lo toma como antiguos si no tiene uno; un taller creado solo nace con el de nuevos del anterior. Pegar uno a mano sigue mandando.
 - **Qué se pierde (nombrado):** un grupo de antiguos fijo para todas las semanas. Si algún día se quiere uno fijo, hay que pegarlo a mano en cada taller.
 - **Consecuencias:** sin migración. El 26/12 quedó con antiguos = el de nuevos del 19/12.
+
+## ADR-W604: Work guarda solo las stories de Instagram y sus métricas
+
+- **Fecha:** 2026-12-18 · **Subsistema:** Instagram (`models/instagram_story.py`, `services/stories_service.py`, reloj del motor en `automatizaciones/servicio.tick`).
+- **Contexto:** Mario armó con Marlon un tablero de stories (artifact «Stories Learnation»): vistas promedio por día, tasa de respuesta por keyword, volumen, abandono entre una story y la siguiente, por objetivo (conversación o lead magnet). Los datos los trae a mano desde Windsor o Metricool, y Instagram solo da las métricas de una story mientras está publicada (~24 h): si nadie aprieta «Actualizar» a tiempo, el día se pierde. En la reunión de Ventas del 17/12 se acordó que Work lo haga solo.
+- **Decisión (Santi, 17/12):** el reloj del motor lee cada 30 minutos las stories publicadas con el token del Inbox (alcanza `instagram_business_basic`) y guarda por story vistas, alcance, respuestas, compartidos, interacciones y la navegación (adelante, atrás, salir, deslizar), con la imagen, porque el link de Instagram vence con la story. Lo que la API no da (qué keyword pedía cada story, el objetivo del día) se completa después en Work. Subir stories desde Work queda descartado (Mario: la API no deja poner stickers y suma fricción).
+- **Qué se pierde (nombrado):** las stories anteriores al 18/12 no se pueden traer por la API; siguen en el artifact de Mario. La última lectura puede quedar hasta 30 minutos antes de que la story venza.
+- **Consecuencias:** migración `c4f8a2d6e913` (tabla `instagram_stories`). Falta la vista en Marketing (mockup primero) y la configuración de keywords de stories para Marlon.

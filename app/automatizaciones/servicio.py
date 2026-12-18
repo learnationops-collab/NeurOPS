@@ -130,6 +130,13 @@ def tick(momento=None, transporte=None, turno=nullcontext):
         except Exception:
             db.session.rollback()
             logger.exception('[IG TOKEN] Falló la renovación')
+        try:  # las stories y sus métricas: Instagram las da solo mientras están publicadas (~24 h)
+            from app.services import stories_service
+            with turno('stories'):
+                stories_service.capturar_si_toca(momento)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[STORIES] Falló la captura')
     with turno('despertar'):
         resumen['despertadas'] = despertar(momento, transporte)
     resumen['seguimientos'] = mandar_seguimientos(momento, transporte, turno=turno)
