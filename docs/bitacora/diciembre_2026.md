@@ -1528,3 +1528,8 @@
 - Lo confirmó Mario en el Ágora (17/12, respuesta a «está cargado a las 17:00 de Argentina, ¿es esa hora?»). Estaba a las 17:00.
 - Los mensajes del grupo del día del taller se corrieron 2:30 con la hora (ADR-W591): casos de 11:00 a 13:45, links de 14:15 a 14:50 y Rebeca a las 16:30. Los de la noche anterior quedan igual. Landings, invitaciones y recordatorios toman la hora nueva solos. No había salido ningún WhatsApp con «17:00».
 - El del 26/12 y los que se crean solos siguen a las 17:00.
+
+### 18/12/2026 · Arranca el workshop del 19/12: invitaciones y grupo
+- Campaña de antiguos prendida con `opening_taller_mario` (aprobada): hoy salió la tanda de 215 de los 781 de la Lista antiguos, mañana sale el resto del tope antes del vivo. Fecha y hora van como «sábado 19/12» y «14:30 (hora de Argentina)».
+- Grupo del taller: el recordatorio de fecha y hora (con la hora por país) sale hoy a las 13:00 por la extensión de Dari, y siguen Dolor 1 a 3 y Kiandra a la noche. Se sacaron del plan del 19/12 la bienvenida y el calentamiento, que estaban vacíos y ya habían pasado.
+- Pendiente de la reunión de Ventas del 17/12: el plan del grupo pasa a miércoles, jueves y viernes con 3 mensajes y el sábado varios, con el día de inicio y los textos editables por Mario.
