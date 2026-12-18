@@ -351,8 +351,13 @@
   .thalamus.inbox .cv-barra-grupo .cv-barra-btn .cv-barra-n{font-size:10.5px;margin-left:4px}
 }
 @media (max-width: 760px){
-  .thalamus.inbox .cv{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}
+  /* En el celular la página corre entera: el alto medido (useAltoLibre, en línea) metía la lista y el chat en 380px
+     y el chat vacío tapaba la lista (Pau, 18/12). Sin chat abierto, la lista ocupa la pantalla. */
+  .thalamus.inbox .cv{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto !important;min-height:0 !important}
   .thalamus.inbox .cv .cv-lista{grid-row:auto;max-height:45dvh}
+  .thalamus.inbox .cv:not(.cv--abierta) .cv-lista{max-height:none;height:calc(100dvh - 150px)}
+  .thalamus.inbox .cv:not(.cv--abierta) .cv-detalle--vacio{display:none}
+  .thalamus.inbox .cv-lista ul{flex:1;min-height:0}
   .thalamus.inbox .cv-detalle{min-height:60dvh}
   .thalamus.inbox .cv-ficha{max-height:none}
   .thalamus.inbox .cv-derecha{max-height:none;overflow:visible}

@@ -1515,3 +1515,6 @@
 ### 18/12/2026 · La agenda del workshop no toma el setter de la conversación (ADR-W600)
 - Corrige lo anterior: una agenda que llega por el workshop sigue siendo de Workshop y no le cuenta al setter que habló con el lead. Se deshicieron las 10 de diciembre (8 de Pau, 2 de Eli) y se volvieron a calcular sus días.
 - Agendas del 01 al 18/12 tras la corrección: Pau 41 (sin cambios), Eli 42→45 (/free y cargas manuales).
+
+### 18/12/2026 · El Inbox se puede usar desde el celular
+- En pantallas angostas la lista de conversaciones no se veía: el alto medido para la computadora metía la lista y el chat en 380 px y el panel vacío del chat la tapaba. Ahora, sin chat abierto, la lista ocupa la pantalla; al abrir uno, la lista queda arriba y el chat debajo. Lo pidió Pau en el Ágora (se quedó sin luz y quería settear desde el celular).
