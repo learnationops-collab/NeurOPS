@@ -5,6 +5,7 @@ export { Card, Aura, BRAND_AURA } from './Card';
 export { EmptyState, ConfirmDelete, Chip, Status } from './Feedback';
 export { Segmented, Select, Switch, Stepper, Modal, ModalHeader, Avatar, initials } from './Controls';
 export { Accordion } from './Accordion';
+export { FilterMenu, FilterGroup, FilterOptions } from './Filter';
 export { Input, InputGroup, FieldError, TextArea } from './Fields';
 export { Panel, Grid, Kpi } from './Layout';
 export { Bars } from './Charts';

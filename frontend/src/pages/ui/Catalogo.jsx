@@ -9,7 +9,7 @@ import '../agendas_v2/thalamus.css';
 import '../comercial/comercial.css';
 import './catalogo.css';
 import {
-    Accordion, Avatar, Bars, BRAND_AURA, CifraConCuenta, Button, Calendar, CalendarEvent, calendarY, Card, Chip, Status, ModalHeader, TextArea, toast, Toaster, Tooltip, ConfirmDelete, EmptyState, FieldError, Grid, IconButton, Input, InputGroup, Kpi, LinkButton, Modal, PageHeader, Panel, Segmented, Select,
+    Accordion, Avatar, Bars, FilterMenu, FilterGroup, FilterOptions, BRAND_AURA, CifraConCuenta, Button, Calendar, CalendarEvent, calendarY, Card, Chip, Status, ModalHeader, TextArea, toast, Toaster, Tooltip, ConfirmDelete, EmptyState, FieldError, Grid, IconButton, Input, InputGroup, Kpi, LinkButton, Modal, PageHeader, Panel, Segmented, Select,
     useVerRegistros, Stepper, Switch, Reveal, Skeleton, SkeletonBlock, SkeletonChart, SkeletonCircle, SkeletonKpi, SkeletonPanel, SkeletonRow, SkeletonText,
 } from '../../components/standard';
 
@@ -163,6 +163,23 @@ const DemoRegistros = () => {
         </>
     );
 };
+
+// El Filtro del catálogo: con estado propio, por eso va como componente.
+function DemoFiltro() {
+    const [sec, setSec] = useState('periodo');
+    const [per, setPer] = useState('mes');
+    const [canal, setCanal] = useState(null);
+    return (
+        <FilterMenu count={canal ? 290 : 412} active={(per !== 'mes') + !!canal} section={sec} onSection={setSec}
+            summary={[per !== 'mes' && { key: 'p', text: per, onRemove: () => setPer('mes') }, canal && { key: 'c', text: canal, onRemove: () => setCanal(null) }].filter(Boolean)}
+            sections={[{ key: 'periodo', label: 'Período', value: per }, { key: 'canal', label: 'Canal', value: canal || '', count: canal ? 1 : 0 }]}
+            onClear={() => { setPer('mes'); setCanal(null); }} footer="412 entrantes">
+            {sec === 'periodo'
+                ? <FilterGroup title="Período"><FilterOptions required value={per} onChange={setPer} options={[{ value: 'hoy', label: 'Hoy' }, { value: 'mes', label: 'Este mes' }]} /></FilterGroup>
+                : <FilterGroup title="Canal" help="Sin elegir, los dos."><FilterOptions value={canal} onChange={setCanal} options={[{ value: 'Anuncios', label: 'Anuncios', count: 290 }, { value: 'Inbound', label: 'Inbound', count: 122 }]} /></FilterGroup>}
+        </FilterMenu>
+    );
+}
 
 const SECCIONES = [
     {
@@ -319,6 +336,12 @@ const SECCIONES = [
                 { key: 'b', title: 'Plata', color: 'var(--ln-info, #4E8BD8)', meta: <b>6 filas</b>, children: () => <p>Solo se dibuja abierto.</p> },
             ]} />
         ),
+    },
+    {
+        nombre: 'FilterMenu',
+        para: 'El Filtro por secciones (el del Inbox): botón con cuántos quedan y un punto por filtro; arriba lo puesto con su ×, a la izquierda las secciones, a la derecha la abierta. La pantalla arma la sección con FilterGroup y FilterOptions.',
+        props: 'count · active · summary[{key,text,onRemove}] · sections[{key,label,value,count}] · section + onSection · onClear · footer · tip · children',
+        demo: () => <DemoFiltro />,
     },
     {
         nombre: 'Bars',

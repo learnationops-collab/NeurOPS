@@ -103,7 +103,15 @@ def _bienvenida(mios, msgs, ini, fin, bnv, detalle, quien):
 
 
 def contar(setter_id, fecha, tz):
-    ini, fin = _dia_utc(fecha, tz)
+    r = contar_rango(setter_id, *_dia_utc(fecha, tz))
+    r.pop('usuarios', None)
+    return r
+
+
+def contar_rango(setter_id, ini, fin):
+    """Lo mismo que `contar` para cualquier tramo [ini, fin) en UTC naive: el de un día o el de un período entero
+    (Mis datos, ADR-W601). Cada ítem del detalle lleva su canal; `usuarios` es {usuario de Instagram: canal} de las
+    conversaciones del setter, para ubicar sus agendas en un canal."""
     # Una conversación de hoy pudo arrancar días antes: los mensajes se leen desde una semana atrás.
     suyas, contactos = _suyas(setter_id, ini - timedelta(days=7))
     canales = ('anuncios', 'inbound')
@@ -118,7 +126,8 @@ def contar(setter_id, fecha, tz):
     detalle = defaultdict(list)
     if not suyas:
         return {'anuncios': salida['anuncios'], 'inbound': salida['inbound'], 'bienvenidas': bnv, 'embudo': None,
-                'followups': None, 'followups_respondidos': None, 'detalle': {}, 'a_confirmar': list(A_CONFIRMAR)}
+                'followups': None, 'followups_respondidos': None, 'detalle': {}, 'a_confirmar': list(A_CONFIRMAR),
+                'usuarios': {}}
 
     ids = list(suyas)
     mensajes = defaultdict(list)
@@ -147,7 +156,7 @@ def contar(setter_id, fecha, tz):
         msgs = mensajes.get(cid, [])
         ct = contactos[cid]
         quien = lambda en: {'id': cid, 'quien': ct.username or ct.nombre or str(cid),  # noqa: E731
-                            'fase': ct.fase, 'en': en.isoformat() + 'Z' if en else None}
+                            'fase': ct.fase, 'canal': canal, 'en': en.isoformat() + 'Z' if en else None}
         primero_lead = next((en for en, lead in msgs if lead), None)
         primero_equipo = next((en for en, lead in msgs if not lead), None)
         primera_salida = min(filter(None, (primero_equipo, (bot.get(cid) or [None])[0])), default=None)
@@ -216,4 +225,5 @@ def contar(setter_id, fecha, tz):
             'embudo': embudo if con_fases else None,
             'followups': fu if con_fases else None,
             'followups_respondidos': fur if con_fases else None,
-            'detalle': dict(detalle), 'a_confirmar': list(A_CONFIRMAR)}
+            'detalle': dict(detalle), 'a_confirmar': list(A_CONFIRMAR),
+            'usuarios': {contactos[cid].username.lower(): canal for cid, canal in suyas.items() if contactos[cid].username}}

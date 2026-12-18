@@ -17,6 +17,7 @@ import { REVISAR_DEL_SETTER } from '../comercial/components/tablasSetter';
 import '../comercial/comercial.css';
 import './setterEspacio.css';
 import MisAgendas from './agendas/MisAgendas';
+import MisDatos from './datos/MisDatos';
 import MisLinks, { BotonIcono, copiar, urlDeLink } from './MisLinks';
 import { abrirVentana } from '../../ventanas/ventanasStore';
 import { marcaDelDock } from './agendas/meses';
@@ -95,8 +96,6 @@ const numeroDe = (id) => String(SECCIONES.findIndex(s => s.id === id) + 1).padSt
 /** "Ana Setter" → "Ana": el saludo va con el nombre de pila. */
 const nombreDePila = (nombre) => String(nombre || '').trim().split(/\s+/)[0] || 'Setter';
 
-/** La pestaña de Revisar que abre la tabla `t` de un drill-down de "Mis datos". */
-const pestanaDeTabla = (t) => REVISAR_DEL_SETTER.find(p => p.tabla === t)?.key || REVISAR_DEL_SETTER[0].key;
 const tablaDePestana = (key) => REVISAR_DEL_SETTER.find(p => p.key === key)?.tabla;
 
 /**
@@ -256,11 +255,9 @@ const SetterEspacioPage = () => {
                     {seccion === 'revisar' && (
                         <DashboardComercial embebido seccionFija="revisar" tablaFija={tablaDePestana(tab)} />
                     )}
-                    {/* «Mis datos» es el Analizar del dashboard comercial embebido: el MISMO tablero de
-                        setters que ve la dirección, acotado a él por el backend (`alcance_de`), con
-                        Comparativas de solo lectura (10/10/2026: vuelve a ser este y no una vista
-                        propia). Un número del sistema lleva a Revisar, a la pestaña de su tabla y con
-                        el filtro de ese número, partiendo de la URL que el dashboard acaba de escribir. */}
+                    {/* «Mis datos» (ADR-W601): su dashboard y el historial de su reporte, contados desde el Inbox. Cada
+                        número abre su lista; Comparar pone al lado el período anterior, otro setter o el equipo. La
+                        dirección sigue viendo el tablero de setters de Analizar. */}
                     {seccion === 'compartidos' && <CompartidosConmigo />}
                     {seccion === 'conversaciones' && (
                         <Suspense fallback={<p className="sub">Cargando la bandeja…</p>}><InboxEmbebido /></Suspense>
@@ -268,11 +265,7 @@ const SetterEspacioPage = () => {
                     {seccion === 'guia' && (
                         <Suspense fallback={<p className="sub">Cargando la guía…</p>}><InboxEmbebido seccion="guia" /></Suspense>
                     )}
-                    {seccion === 'datos' && (
-                        <DashboardComercial embebido seccionFija="analizar"
-                            onIrASeccion={(_seccion, urlDelFiltro) => irA('revisar',
-                                pestanaDeTabla(urlDelFiltro?.get('t')), urlDelFiltro)} />
-                    )}
+                    {seccion === 'datos' && <MisDatos />}
                 </motion.div>
 
                 <div className="dc-shell dc-shell--embebido">

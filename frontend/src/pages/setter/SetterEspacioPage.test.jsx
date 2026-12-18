@@ -114,7 +114,6 @@ describe('SetterEspacioPage · un solo dock', () => {
     it('en "Mis datos" el dock sigue siendo el del setter, y vuelve al trabajo', async () => {
         await montar('/setter/deck?step=datos');
 
-        expect(screen.getByTestId('dashboard-analizar')).toBeInTheDocument();
         const secciones = Array.from(dock().querySelectorAll('.dock-item')).map(b => b.getAttribute('aria-label'));
         // El orden del día del setter (11/10/2026): Revisar al final.
         expect(secciones).toEqual(['Mis agendas', 'Reporte', 'Mis datos', 'Revisar']);
@@ -127,22 +126,6 @@ describe('SetterEspacioPage · un solo dock', () => {
         expect(screen.getByTestId('mis-agendas')).toBeInTheDocument();
         expect(itemDelDock('Mis agendas')).toHaveAttribute('aria-current', 'page');
         expect(url().get('step')).toBe('agendas');
-    });
-
-    it('"Mis datos" tiene a dónde llevar un número', async () => {
-        await montar('/setter/deck?step=datos');
-
-        expect(screen.getByTestId('dashboard-analizar')).toHaveTextContent('con drill-down');
-    });
-
-    it('"Mis datos" es el Analizar del dashboard: sus pestañas no van en el encabezado', async () => {
-        // 10/10/2026: vuelve a ser el mismo tablero que ve la dirección, con Dashboard · Comparativas ·
-        // Variabilidad, que dibuja el dashboard. El encabezado del espacio no repite pestañas.
-        await montar('/setter/deck?step=datos&p=7d');
-
-        expect(screen.getByTestId('dashboard-analizar')).toBeInTheDocument();
-        expect(document.querySelector('header.tope [role=tablist]')).toBeNull();
-        expect(url().get('p')).toBe('7d');
     });
 
     it('Revisar es una sección del setter, con Agendas · Ventas · Leads (10/10/2026)', async () => {
@@ -176,51 +159,6 @@ describe('SetterEspacioPage · un solo dock', () => {
         expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Reporte', 'Historial']);
         expect(screen.getByTestId('reporte-hoy')).toBeInTheDocument();
         expect(screen.queryByTestId('dashboard-revisar')).toBeNull();
-    });
-
-    it('un número de "Mis datos" abre Revisar en la pestaña de su tabla, con su filtro, en el mismo clic', async () => {
-        await montar('/setter/deck?step=datos&p=mes');
-        expect(screen.getByTestId('dashboard-analizar')).toHaveTextContent('con drill-down');
-
-        fireEvent.click(screen.getByRole('button', { name: 'ver el detalle' }));
-
-        // Las dos partes del clic —la tabla y el filtro que arma «Mis datos» (`t`, `f`, `ft`) y la
-        // sección del espacio (`step`, `tab`)— quedan en la URL, con el período.
-        expect(url().get('step')).toBe('revisar');
-        expect(url().get('tab')).toBe('agendas');
-        expect(url().get('t')).toBe('generadas');
-        expect(url().get('f')).toBe('{"asistio":"Sí"}');
-        expect(url().get('ft')).toBe('1');
-        expect(url().get('p')).toBe('mes');
-        expect(screen.getByTestId('lista')).toHaveTextContent('generadas · {"asistio":"Sí"}');
-        expect(screen.getByRole('tab', { name: 'Agendas' })).toHaveAttribute('aria-selected', 'true');
-        expect(itemDelDock('Revisar')).toHaveAttribute('aria-current', 'page');
-    });
-
-    it('"atrás" desde la lista vuelve a "Mis datos"', async () => {
-        await montar('/setter/deck?step=datos&p=mes');
-        fireEvent.click(screen.getByRole('button', { name: 'ver el detalle' }));
-        expect(url().get('step')).toBe('revisar');
-
-        fireEvent.click(screen.getByRole('button', { name: 'atrás' }));
-
-        expect(screen.getByTestId('dashboard-analizar')).toBeInTheDocument();
-        expect(url().get('step')).toBe('datos');
-        expect(url().get('p')).toBe('mes');
-    });
-
-    it('volver a Revisar por el dock suelta el filtro del último número', async () => {
-        // Tocó un número, volvió a "Mis datos" y después entra a Revisar por su cuenta: la lista
-        // no tiene que resucitar aquel filtro.
-        await montar('/setter/deck?step=datos&p=mes&t=generadas&f=%7B%22asistio%22%3A%22S%C3%AD%22%7D&ft=3');
-
-        fireEvent.click(itemDelDock('Revisar'));
-
-        expect(screen.getByTestId('lista')).toHaveTextContent('generadas · sin filtro');
-        expect(url().get('t')).toBeNull();
-        expect(url().get('f')).toBeNull();
-        expect(url().get('ft')).toBeNull();
-        expect(url().get('p')).toBe('mes');
     });
 
     it('las rutas viejas caen en su sección y pestaña', async () => {

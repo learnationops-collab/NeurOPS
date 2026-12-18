@@ -361,3 +361,4 @@ from app.api import setter_deck  # noqa: E402,F401
 from app.api import setter_deck_acciones  # noqa: E402,F401
 from app.api import setter_deck_stats  # noqa: E402,F401
 from app.api import setter_cualificacion  # noqa: E402,F401
+from app.api import setter_mis_datos  # noqa: E402,F401
