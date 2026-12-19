@@ -11,6 +11,9 @@ De dónde sale cada cifra:
   respondieron 2 o más; `campana` dice si hoy hay una campaña vigente del Inbox con esa palabra.
 - **Ficha** del día (`instagram_story_dias`): el objetivo y la pieza orgánica de Learnation Marketing (`stories_lm`).
   Sin ficha, se sugiere la pieza cuya keyword es la del día.
+- **Vistas por story**, **retención** (vistas de la última story del día sobre la primera) y **conversión por keyword**
+  (sus respuestas a stories capturadas sobre las vistas de la story que más la juntó ese día): solo con stories
+  capturadas (t4 de Ventas, 17/12/2026).
 - **Embudo orgánico**: las entradas de las campañas del Inbox de tipo `organico` (sin la por defecto), las que
   ADR-W464 sacó de Setting.
 """
@@ -84,6 +87,26 @@ def _keywords(respuestas, con_campana):
             for k, n in cuenta.most_common() if n >= MINIMO_KEYWORD]
 
 
+def _vistas(story):
+    return (story.metricas or {}).get('views') or 0
+
+
+def _medidas(lista, keywords):
+    """Del día: vistas promedio por story, retención de la secuencia y, por keyword, (respuestas, vistas)."""
+    capturadas = sorted((x for x in lista if x['story'] and _vistas(x['story'])), key=lambda x: x['story'].publicada_at)
+    if not capturadas:
+        return None, None, {}
+    vistas = [_vistas(x['story']) for x in capturadas]
+    retencion = round(vistas[-1] / vistas[0], 3) if len(vistas) > 1 else None
+    cuentas = [(Counter(p for _, p, _ in x['respuestas'] if p), _vistas(x['story'])) for x in capturadas]
+    por_keyword = {}
+    for k in (x['clave'] for x in keywords):
+        respuestas = sum(c[k] for c, _ in cuentas)
+        if respuestas:
+            por_keyword[k] = (respuestas, max(cuentas, key=lambda cv: cv[0][k])[1])
+    return round(sum(vistas) / len(vistas)), retencion, por_keyword
+
+
 def _fichas(desde, hasta):
     return {f.fecha: f for f in InstagramStoryDia.query.filter(InstagramStoryDia.fecha >= desde,
                                                                 InstagramStoryDia.fecha <= hasta).all()}
@@ -109,7 +132,7 @@ def periodo(desde, hasta):
     con_campana, fichas = _con_campana(), _fichas(desde, hasta)
     piezas = {p['id']: p for p in stories_lm.lista()}
     sugeridas = stories_lm.por_keyword()
-    dias, total = [], Counter()
+    dias, total, medidas = [], Counter(), defaultdict(lambda: [0, 0])
     for fecha in sorted(por_dia):
         lista = por_dia[fecha]
         resp = [r for x in lista for r in x['respuestas']]
@@ -117,12 +140,19 @@ def periodo(desde, hasta):
         total.update({k['clave']: k['respuestas'] for k in keywords})
         ficha = fichas.get(fecha)
         capturadas = [x['story'] for x in lista if x['story']]
+        vistas_story, retencion, por_keyword = _medidas(lista, keywords)
+        for k, (r, v) in por_keyword.items():
+            medidas[k][0] += r
+            medidas[k][1] += v
         dias.append({'fecha': fecha.isoformat(), 'stories': len(lista), 'con_metricas': len(capturadas),
                      'respuestas': len(resp), 'keywords': keywords,
-                     'vistas': sum((s.metricas or {}).get('views') or 0 for s in capturadas) or None,
+                     'vistas': sum(_vistas(s) for s in capturadas) or None,
+                     'vistas_story': vistas_story, 'retencion': retencion,
                      'objetivo': ficha.objetivo if ficha else None, 'pieza': _pieza_de(ficha, keywords, sugeridas, piezas)})
     ranking = [{'clave': k, 'respuestas': n, 'dias': sum(1 for d in dias if any(x['clave'] == k for x in d['keywords'])),
-                'campana': k in con_campana} for k, n in total.most_common()]
+                'campana': k in con_campana, 'vistas': medidas[k][1] if k in medidas else None,
+                'tasa': round(medidas[k][0] / medidas[k][1], 4) if k in medidas and medidas[k][1] else None}
+               for k, n in total.most_common()]
     return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'dias': dias, 'keywords': ranking,
             'organico': organico(ini, fin)}
 

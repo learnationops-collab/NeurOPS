@@ -1570,3 +1570,6 @@
 ### 18/12/2026 · Marlon ve Stories y arma la campaña de cada keyword (ADR-W609)
 - La dirección comercial (Marlon) tiene «Stories» en su dock: Marketing › Stories, sin el resto de Marketing.
 - En el aviso de keywords sin campaña, cada palabra tiene su botón: abre Inbox › Campañas con la campaña orgánica de historias ya armada. Falta elegir el flujo y guardar.
+
+### 19/12/2026 · Stories: vistas, retención y conversión por keyword (ADR-W610)
+- Marketing › Stories › Dashboard muestra las vistas promedio por story, qué parte llega a la última story del día y la conversión de cada keyword (respuestas sobre vistas). El 18/12: 1.476 vistas por story, 32% llega al final, BEAR 2,8%.
