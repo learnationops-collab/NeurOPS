@@ -1,6 +1,6 @@
 """Quién entra a Learnation Marketing en Work (ADR-W280): Mario, Marlon, Santi y Kerwin, por su mail.
 
-No depende del rol: Marlon no es operador y la sección vive en /marketing (ADR-W612). Entra la persona
+No depende del rol: Marlon y Kerwin no son operadores y la sección vive en /ops/dashboard. Entra la persona
 si el mail de su cuenta, o el de cualquiera de sus cuentas vinculadas, está en la lista. `MARKETING_APP_EMAILS`
 (separados por coma) suma mails sin deploy. Simulando a otro no se entra: la sección es de la persona real.
 """

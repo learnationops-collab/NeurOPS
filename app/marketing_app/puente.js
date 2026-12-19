@@ -387,5 +387,5 @@
   mirarVentanas();
   window.__LM_EN_WORK = true; /* la página sabe que corre en Work: no se trae datos a sí misma */
   /* Los links «copiar link del creativo» llevan a Work, no a claude.ai. */
-  try { window.__LM_LINK_BASE = window.top.location.origin + '/marketing?s=lm&c='; } catch (e) { window.__LM_LINK_BASE = null; }
+  try { window.__LM_LINK_BASE = window.top.location.origin + '/ops/dashboard?step=marketing&c='; } catch (e) { window.__LM_LINK_BASE = null; }
 })();

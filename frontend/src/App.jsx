@@ -303,7 +303,7 @@ function App() {
             <Route
               path="/marketing"
               element={
-                <ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'workshop', 'director_comercial']} permitir={(u) => !!u?.marketing_app}>
+                <ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'workshop', 'director_comercial']}>
                   <MarketingPage />
                 </ProtectedRoute>
               }

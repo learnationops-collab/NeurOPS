@@ -190,7 +190,7 @@ def create_app(config_class=Config):
     from app.api.google_aparte import bp as google_aparte_bp
     app.register_blueprint(google_aparte_bp)  # /google/<correo|meet>/conectar/<firma>: autorizaciones de un permiso
 
-    # Learnation Marketing (el artifact de claude.ai) en /marketing?s=lm (ADR-W280, W612).
+    # Learnation Marketing (el artifact de claude.ai) en /ops/dashboard?step=marketing (ADR-W280).
     from app import marketing_app
     marketing_app.registrar(app)
 

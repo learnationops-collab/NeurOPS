@@ -1,9 +1,4 @@
-/* Learnation Marketing a pantalla completa, sin pisar el dock de la página (ADR-W280; en Marketing desde ADR-W612).
-   Un solo dock: la isla del centro (las secciones) se esconde y las de los costados quedan a la altura del dock del
-   artifact; PanelMarketing mide el corrimiento (--mk-dy). */
-.lm-dentro{padding-bottom:0}
-.lm-dentro .dc-shell .dock-barra > .dock--centro{display:none}
-.lm-dentro .dc-shell .dock-barra{transform:translateY(var(--mk-dy,0px));transition:transform .3s cubic-bezier(.32,.72,0,1)}
+/* Learnation Marketing a pantalla completa, sin pisar el dock de Operaciones (ADR-W280). */
 .panel-marketing{
   position:fixed;z-index:40;
   background:linear-gradient(170deg,#04071C 0%,#0A0E3D 52%,#060A2A 100%);
@@ -14,15 +9,15 @@
 .panel-marketing--ventana{top:0;left:0;right:0;bottom:0;z-index:60}
 /* Escondidos de verdad: invisibles y sin recibir el mouse (los hijos del dock tienen pointer-events:auto,
    así que no alcanza con apagarlo en el padre). visibility se apaga al final de la animación. */
-body.mk-ventana .lm-dentro .dc-shell .dock-barra,
-body.mk-ventana .lm-dentro .dc-shell .dock,
-body.mk-ventana .lm-dentro .dock-lado,
-body.mk-ventana .lm-dentro .dc-shell .dock-tip{
+body.mk-ventana .operador-espacio--marketing .dc-shell .dock-barra,
+body.mk-ventana .operador-espacio--marketing .dc-shell .dock,
+body.mk-ventana .operador-espacio--marketing .dock-lado,
+body.mk-ventana .operador-espacio--marketing .dc-shell .dock-tip{
   opacity:0;visibility:hidden;translate:0 24px;
   transition:opacity .22s ease,translate .3s cubic-bezier(.32,.72,0,1),visibility 0s linear .3s}
-body.mk-ventana .lm-dentro .dc-shell .dock-barra *,
-body.mk-ventana .lm-dentro .dock-lado *{pointer-events:none !important}
-.lm-dentro .dc-shell .dock-barra,.lm-dentro .dc-shell .dock,.lm-dentro .dock-lado{
+body.mk-ventana .operador-espacio--marketing .dc-shell .dock-barra *,
+body.mk-ventana .operador-espacio--marketing .dock-lado *{pointer-events:none !important}
+.operador-espacio--marketing .dc-shell .dock-barra,.operador-espacio--marketing .dc-shell .dock,.operador-espacio--marketing .dock-lado{
   transition:opacity .22s ease,translate .3s cubic-bezier(.32,.72,0,1),transform .3s cubic-bezier(.32,.72,0,1),visibility 0s}
 .panel-marketing iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 .panel-marketing-error{margin:48px auto;max-width:420px;text-align:center;color:rgba(255,255,255,.7);font-size:14px}
@@ -35,5 +30,5 @@ body.mk-ventana .lm-dentro .dock-lado *{pointer-events:none !important}
 
 /* Chats abierto en Marketing: deja libre abajo lo que ocupa el dock del artifact (--mk-libre, lo mide PanelMarketing),
    así el dock de Marketing se sigue viendo y se puede volver tocándolo. */
-body:has(.lm-dentro) .chats-panel{bottom:var(--mk-libre,120px);padding-bottom:12px}
-body:has(.lm-dentro) .chats-reentrar{bottom:22px}
+body:has(.operador-espacio--marketing) .chats-panel{bottom:var(--mk-libre,120px);padding-bottom:12px}
+body:has(.operador-espacio--marketing) .chats-reentrar{bottom:22px}

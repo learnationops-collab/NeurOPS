@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ClipboardCheck, Database, LifeBuoy, Mic, Table2, Users } from 'lucide-react';
+import { ClipboardCheck, Database, LifeBuoy, Megaphone, Mic, Table2, Users } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useGuias } from '../../guias/GuiasContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
@@ -17,6 +17,7 @@ import DashboardComercial from '../comercial/DashboardComercial';
 import PanelesConservados from '../../components/ui/PanelesConservados';
 import FormsManagementPage from '../shared/FormsManagementPage';
 import PanelReuniones from './reuniones/PanelReuniones';
+import PanelMarketing from './marketing/PanelMarketing';
 
 /**
  * El espacio del operador: todo su trabajo en una sola pantalla, con un solo dock.
@@ -57,10 +58,26 @@ const SECCIONES = [
     { id: 'reuniones', label: 'Reuniones', Icono: Mic },
 ];
 
-// Learnation Marketing se fue a Marketing › Learnation Marketing (ADR-W612): `?step=marketing` lleva ahí (OpsRuta).
+// Learnation Marketing (el artifact de claude.ai, ADR-W280): solo para las cuentas de `app/marketing_app/acceso.py`.
+// Quien entra solo por Marketing (no es operador ni admin) ve únicamente esa sección.
+const MARKETING = { id: 'marketing', label: 'Marketing', Icono: Megaphone };
+const ROLES_DE_OPERACIONES = ['operator', 'admin'];
+const seccionesDe = (user) => {
+    const operaciones = ROLES_DE_OPERACIONES.includes(user?.role);
+    if (!user?.marketing_app) return SECCIONES;
+    return operaciones ? [...SECCIONES, MARKETING] : [MARKETING];
+};
 
 /** Las secciones que se juntaron en Registros: un link viejo cae en su tabla. */
 const TABLA_DE_SECCION_VIEJA = { agendas: 'agendas', ventas: 'ventas' };
+
+/** Marketing queda montado (escondido) después de abrirlo la primera vez, como los demás paneles. */
+const MarketingConservado = ({ visible }) => {
+    const [abierto, setAbierto] = useState(visible);
+    useEffect(() => { if (visible) setAbierto(true); }, [visible]);
+    if (!abierto) return null;
+    return <div hidden={!visible}><PanelMarketing /></div>;
+};
 
 const OperadorEspacioPage = () => {
     const { user, logout } = useAuth();
@@ -88,7 +105,7 @@ const OperadorEspacioPage = () => {
         setParams(siguiente, { replace: true });
     }, [params, setParams]);
 
-    const secciones = SECCIONES;
+    const secciones = seccionesDe(user);
     const seccionActual = secciones.find(s => s.id === (tablaVieja ? 'registros' : params.get('step'))) || secciones[0];
     const seccion = seccionActual.id;
     const tab = seccionActual.tabs?.some(t => t.key === params.get('tab'))
@@ -129,9 +146,9 @@ const OperadorEspacioPage = () => {
     });
 
     return (
-        <div className="operador-espacio">
+        <div className={`operador-espacio${seccion === 'marketing' ? ' operador-espacio--marketing' : ''}`}>
             <div className="operador-espacio-wrap">
-                <div className="dc-shell dc-shell--embebido">
+                {seccion !== 'marketing' && <div className="dc-shell dc-shell--embebido">
                     <header className="tope">
                         <div className="tope-id">
                             <Isotipo idGrad="lnGradOperador" />
@@ -145,12 +162,12 @@ const OperadorEspacioPage = () => {
                                 ariaLabel={`Vistas de ${seccionActual.label}`} />
                         </div>
                     )}
-                </div>
+                </div>}
 
                 {/* Los paneles que ya se abrieron quedan montados y escondidos (PanelesConservados): volver a
                     uno lo muestra como estaba, sin pedir de nuevo lo que ya cargó (pedido de Kerwin, 02/11/2026).
                     Registros no entra: es el dashboard comercial, que lee la URL y ya recuerda lo suyo. */}
-                <PanelesConservados activa={seccion === 'registros' ? null : (seccion === 'soporte' || seccion === 'datos' ? `${seccion}:${tab}` : seccion)}
+                <PanelesConservados activa={seccion === 'registros' || seccion === 'marketing' ? null : (seccion === 'soporte' || seccion === 'datos' ? `${seccion}:${tab}` : seccion)}
                     paneles={{
                         equipo: () => <div className="operador-panel dash-v6 bg-main text-base"><SeccionTecnica id="team" embebido /></div>,
                         ...Object.fromEntries(['soporte', 'datos'].flatMap(id => SECCIONES.find(s => s.id === id).tabs.map(t => [
@@ -164,9 +181,11 @@ const OperadorEspacioPage = () => {
                     }} />
                 {/* El mismo Revisar de la dirección, con su período y sus tablas; trae su propia isla `.dc-shell`. */}
                 {seccion === 'registros' && <DashboardComercial embebido seccionFija="revisar" />}
+                {/* Montado una vez, queda: volver a Marketing la muestra como estaba (no recarga el artifact). */}
+                {user?.marketing_app && <MarketingConservado visible={seccion === 'marketing'} />}
 
                 <div className="dc-shell dc-shell--embebido">
-                    <DockSecciones secciones={secciones} activa={seccion} area="operaciones"
+                    <DockSecciones secciones={secciones} activa={seccion} chatsEnIsla={seccion === 'marketing'} area="operaciones"
                         onElegir={(id) => { if (id !== seccion) irA(id); }}
                         ariaLabel="Secciones del espacio del operador"
                         despues={(

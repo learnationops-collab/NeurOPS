@@ -434,7 +434,7 @@ def get_me():
 
 
 def _tiene_marketing(user=None):
-    """¿Ve Learnation Marketing en /marketing? (ADR-W280, W612)."""
+    """¿Ve Learnation Marketing en /ops/dashboard? (ADR-W280)."""
     from app.marketing_app.acceso import puede
     try:
         return puede(user)

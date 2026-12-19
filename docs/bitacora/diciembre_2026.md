@@ -1581,3 +1581,7 @@
 - Marketing › Learnation Marketing abre el sistema de Mario ahí mismo, a pantalla completa y con un solo dock. «Marketing», en la isla izquierda, vuelve a las cifras. Operaciones ya no lo tiene: sus links, el Portal y «copiar link» de un creativo llevan a Marketing.
 - Marlon lo ve al lado de Stories.
 - Arreglo: al armar anuncios con códigos repetidos, el código ya no repite las versiones al final. Se corrigieron los 47 códigos que habían quedado así.
+
+### 19/12/2026 · Learnation Marketing vuelve a Operaciones (ADR-W613)
+- Se deshizo el cambio de ADR-W612: Learnation Marketing sigue en Operaciones, como antes. La creación de anuncios será una herramienta aparte, a definir con mockups.
+- Queda el arreglo de los códigos de anuncio que repetían las versiones.
