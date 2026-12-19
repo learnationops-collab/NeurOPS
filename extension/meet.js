@@ -23,7 +23,7 @@
         return Number.isFinite(n) && n >= 0 && n < 100000 ? n : null;
     }
 
-    function leer() {
+    function porAria() {
         for (const patron of M.aria) {
             const re = new RegExp(patron, 'i');
             for (const el of document.querySelectorAll('[aria-label]')) {
@@ -36,8 +36,33 @@
             const n = numero((document.querySelector(sel)?.textContent || '').trim());
             if (n) return n;
         }
-        const ids = new Set([...document.querySelectorAll(M.mosaicos)].map((e) => e.getAttribute('data-participant-id')));
-        return ids.size || null;
+        return 0;
+    }
+
+    // Con mucha gente Meet junta al resto en un mosaico «24 más»: vale 24, no 1.
+    function porMosaicos() {
+        const reMas = M.mas ? new RegExp(M.mas, 'i') : null;
+        const grupos = [];
+        let mas = 0;
+        if (reMas) {
+            for (const el of document.querySelectorAll('div, span')) {
+                if (el.childElementCount) continue;
+                const m = (el.textContent || '').trim().match(reMas);
+                const n = m && numero(m.slice(1).find(Boolean));
+                if (n) { mas += n; grupos.push(el); }
+            }
+        }
+        const ids = new Set();
+        for (const e of document.querySelectorAll(M.mosaicos)) {
+            if (grupos.some((g) => e.contains(g))) continue; // el mosaico «N más» ya cuenta N
+            ids.add(e.getAttribute('data-participant-id'));
+        }
+        return ids.size + mas;
+    }
+
+    // El botón de personas no siempre está (ventana angosta): se queda con la lectura más alta.
+    function leer() {
+        return Math.max(porAria(), porMosaicos()) || null;
     }
 
     const p = panel('work-meet', { arriba: 16, derecha: 16, ancho: 250 });

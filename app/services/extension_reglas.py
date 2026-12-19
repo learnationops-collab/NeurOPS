@@ -11,7 +11,7 @@ import json
 import os
 import zipfile
 
-VERSION_MINIMA = '1.0.0'
+VERSION_MINIMA = '1.0.3'
 CARPETA = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..', 'extension'))
 
 WHATSAPP = {
@@ -40,6 +40,8 @@ MEET = {
     'aria': [r'(\d+)\s*(participantes|personas|participants|people)', r'(participantes|personas|participants|people)\D{0,12}(\d+)'],
     'numero': ['div.uGOf1d', '[data-participant-count]'],
     'mosaicos': '[data-participant-id]',
+    # El mosaico que junta al resto: «24 más», «+24», «24 more».
+    'mas': r'^(?:\+\s*(\d+)|(\d+)\s*(?:más|mas|more|others|otros))$',
     'excluir': 2,  # Mario y Dari
     'cada_segundos': 15,
     'enviar_cada_segundos': 60,

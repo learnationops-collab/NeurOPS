@@ -1585,3 +1585,7 @@
 ### 19/12/2026 · Learnation Marketing vuelve a Operaciones (ADR-W613)
 - Se deshizo el cambio de ADR-W612: Learnation Marketing sigue en Operaciones, como antes. La creación de anuncios será una herramienta aparte, a definir con mockups.
 - Queda el arreglo de los códigos de anuncio que repetían las versiones.
+
+### 19/12/2026 · Extensión: el conteo del Meet suma el mosaico «N más»
+- Con mucha gente, Meet junta al resto en un mosaico «24 más» y la extensión lo contaba como una persona (marcaba 1 con 27 en la sala). Ahora ese mosaico suma su número, y se queda con la lectura más alta entre el botón de personas y los mosaicos.
+- Extensión 1.0.3; la mínima pasa a 1.0.3, así que el popup le pide a Dari bajar la nueva.
