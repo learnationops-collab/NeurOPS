@@ -3,16 +3,19 @@
 El taller se da en la reunión fija de Mario (`evento.meet_url`). Gemini deja la nota y la grabación en su Drive y
 `notas_meet` las trae; la de cada taller es la nota «Clase» que empieza más cerca de `inicio_at`. El show up sale
 de la asistencia que guarda Meet (conferenceRecords, 30 días), con la autorización aparte `ASISTENCIA` de la
-cuenta dueña de la reunión. Ninguno pisa lo que alguien cargó a mano.
+cuenta dueña de la reunión: con las entradas y salidas de cada uno se arma la curva exacta del vivo, y el pico y los
+conteos del pitch (a la hora que marcó Dari) pisan una vez a los del contador de la extensión (ADR-W614). La
+grabación no pisa lo cargado a mano.
 """
 import logging
+import unicodedata
 from datetime import datetime, timedelta
 
 from googleapiclient.discovery import build
 
 from app import db
 from app.models import MeetingNote, WorkshopEvent
-from app.services import workshop_grabaciones_service
+from app.services import workshop_dari_service, workshop_grabaciones_service
 from app.services.google_aparte import ASISTENCIA, SinConexion
 from app.services.meet_config import codigo_de
 
@@ -20,6 +23,8 @@ logger = logging.getLogger(__name__)
 
 ANTES, DESPUES = timedelta(hours=1), timedelta(hours=3)
 DIAS_ATRAS = 25  # Meet guarda la asistencia 30 días
+# Los del equipo en el Meet (nombre visible, sin tildes ni mayúsculas): no cuentan como asistentes.
+EQUIPO = {'mario buhler', 'team learnation'}
 
 
 def _nota_clase(evento):
@@ -50,30 +55,101 @@ def _iso(dt):
     return dt.replace(microsecond=0).isoformat() + 'Z'
 
 
-def asistentes(evento, meet=None):
-    """Personas distintas que entraron a la reunión del taller, menos el anfitrión. None si no se puede saber."""
+def _fecha(texto):
+    return datetime.fromisoformat(texto.replace('Z', '+00:00')).replace(tzinfo=None) if texto else None
+
+
+def _todas(pedido, clave):
+    """Todas las páginas de un list de la API de Meet."""
+    salida, pagina = [], None
+    while True:
+        resp = pedido(pageToken=pagina).execute()
+        salida += resp.get(clave, [])
+        pagina = resp.get('nextPageToken')
+        if not pagina:
+            return salida
+
+
+def _quien(p):
+    q = p.get('signedinUser') or p.get('anonymousUser') or p.get('phoneUser') or {}
+    return q.get('user') or (q.get('displayName') or '').strip().lower() or p['name'], (q.get('displayName') or '').strip()
+
+
+def _normal(nombre):
+    return unicodedata.normalize('NFKD', nombre or '').encode('ascii', 'ignore').decode().strip().lower()
+
+
+def _registros(evento, meet):
     codigo = codigo_de(evento.meet_url)
     if not codigo or not evento.inicio_at:
-        return None
-    meet = meet or build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False)
+        return []
     filtro = (f'space.meeting_code = "{codigo}" AND start_time >= "{_iso(evento.inicio_at - ANTES)}" '
               f'AND start_time <= "{_iso(evento.inicio_at + DESPUES)}"')
-    registros = meet.conferenceRecords().list(filter=filtro).execute().get('conferenceRecords', [])
-    if not registros:
+    return meet.conferenceRecords().list(filter=filtro).execute().get('conferenceRecords', [])
+
+
+def _intervalos(evento, meet):
+    """{persona: [(entró, salió)]} de quienes no son del equipo, y los nombres del equipo que se descontaron."""
+    personas, equipo = {}, set()
+    cps = meet.conferenceRecords().participants()
+    for r in _registros(evento, meet):
+        fin_registro = _fecha(r.get('endTime')) or datetime.utcnow()
+        for p in _todas(lambda pageToken: cps.list(parent=r['name'], pageSize=250, pageToken=pageToken), 'participants'):
+            clave, nombre = _quien(p)
+            if _normal(nombre) in EQUIPO:
+                equipo.add(nombre)
+                continue
+            sesiones = _todas(lambda pageToken: cps.participantSessions().list(
+                parent=p['name'], pageSize=250, pageToken=pageToken), 'participantSessions')
+            for s in sesiones:
+                desde = _fecha(s.get('startTime'))
+                if desde:
+                    personas.setdefault(clave, []).append((desde, _fecha(s.get('endTime')) or fin_registro))
+    return personas, sorted(equipo)
+
+
+def _presentes(personas, momento):
+    return sum(any(a <= momento < b for a, b in tramos) for tramos in personas.values())
+
+
+def curva(evento, meet):
+    """La curva exacta del vivo con la asistencia de Meet: cuántos había minuto a minuto (sin el equipo), el pico y
+    cuántos había cuando Dari marcó el pitch. None si Meet no tiene la reunión."""
+    personas, equipo = _intervalos(evento, meet)
+    if not personas:
         return None
-    personas = set()
-    for r in registros:
-        pagina = None
-        while True:
-            resp = meet.conferenceRecords().participants().list(parent=r['name'], pageSize=250,
-                                                                pageToken=pagina).execute()
-            for p in resp.get('participants', []):
-                quien = p.get('signedinUser') or p.get('anonymousUser') or p.get('phoneUser') or {}
-                personas.add(quien.get('user') or (quien.get('displayName') or '').strip().lower() or p['name'])
-            pagina = resp.get('nextPageToken')
-            if not pagina:
-                break
-    return max(len(personas) - 1, 0)
+    desde = min(a for t in personas.values() for a, _ in t).replace(second=0, microsecond=0)
+    hasta = max(b for t in personas.values() for _, b in t)
+    muestras, momento = [], desde
+    while momento <= hasta:
+        muestras.append([_iso(momento), _presentes(personas, momento)])
+        momento += timedelta(minutes=1)
+    # El pico exacto: en algún momento en que alguien entra.
+    pico_n, pico_t = max(((_presentes(personas, a), a) for t in personas.values() for a, _ in t),
+                         key=lambda x: (x[0], -x[1].timestamp()))
+    anterior = evento.vivo_curva or {}
+    marcas = {}
+    for campo in ('pitch_inicio', 'pitch_fin'):
+        hora = _fecha((anterior.get(campo) or {}).get('hora'))
+        marcas[campo] = {'n': _presentes(personas, hora), 'hora': _iso(hora)} if hora else None
+    return {'muestras': muestras, 'pico': pico_n, 'pico_hora': _iso(pico_t), **marcas,
+            'distintos': len(personas), 'equipo': equipo, 'fuente': 'meet',
+            'contador': {k: anterior.get(k) for k in ('pico', 'pitch_inicio', 'pitch_fin')},
+            'actualizado': _iso(datetime.utcnow())}
+
+
+def recalcular(evento, meet=None):
+    """Pasa show up y los conteos del pitch a los de Meet. True si Meet tenía la reunión. No commitea."""
+    meet = meet or build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False)
+    c = curva(evento, meet)
+    if not c:
+        return False
+    evento.vivo_curva = c
+    workshop_dari_service.anotar_conteo(evento, 'show_up', c['pico'])
+    for marca, campo in (('pitch_inicio', 'pitch_leads'), ('pitch_fin', 'pitch_final_leads')):
+        if c[marca]:
+            workshop_dari_service.anotar_conteo(evento, campo, c[marca]['n'])
+    return True
 
 
 def completar(ahora=None):
@@ -86,18 +162,14 @@ def completar(ahora=None):
     meet = None
     for e in eventos:
         salida['grabaciones'] += grabacion(e)
-        if e.show_up:
-            continue
+        if (e.vivo_curva or {}).get('fuente') == 'meet':
+            continue  # ya se pasó una vez: lo que se corrija a mano después queda
         try:
             meet = meet or build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False)
-            n = asistentes(e, meet)
+            salida['show_up'] += recalcular(e, meet)
         except SinConexion:
             continue
         except Exception as ex:  # noqa: BLE001  (un taller sin datos no frena a los otros)
             logger.error(f'[WORKSHOP_MEET] Asistencia del taller {e.id}: {ex}')
-            continue
-        if n:
-            e.show_up = n
-            salida['show_up'] += 1
     db.session.commit()
     return salida

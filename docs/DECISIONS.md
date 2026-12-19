@@ -5236,3 +5236,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** Learnation Marketing vuelve a estar como antes: en Operaciones (`/ops/dashboard?step=marketing`), con el acceso desde Marketing, el Portal y «copiar link» apuntando ahí. Se queda el arreglo de ADR-W612: el desempate de códigos repetidos suma solo hook y CTA, y los 47 códigos limpiados siguen limpios.
 - **Qué se pierde (nombrado):** nada de lo que había antes de ADR-W612. Marlon (dirección comercial) vuelve a ver solo Stories en Marketing.
 - **Consecuencias:** t5 de Ventas 17/12 sigue abierta, a la espera de los mockups de la herramienta de anuncios.
+
+## ADR-W614: el vivo del taller sale de la asistencia exacta de Meet
+
+- **Fecha:** 2026-12-19 · **Subsistema:** Workshop, `app/services/workshop_meet_service.py` (`curva`, `recalcular`), `extension_service.meet` · **Estado:** implementado. Cambia el reparto de ADR-W561 (mandaba el contador de la extensión) y el show up de ADR-W556 (personas distintas).
+- **Contexto:** el 19/12 el contador de la extensión marcó 1 persona con unas 27 en la sala: con la ventana angosta Meet escondía el botón de personas y juntaba a casi todos en un mosaico «24 más», que contó como uno. Dari terminó contando a mano. Meet guarda, para la cuenta dueña de la reunión, cuándo entró y salió cada participante (`participantSessions`), y Work ya tenía la autorización `meet_asistencia` para eso (sin conectar).
+- **Decisión:**
+  - Al terminar el taller (3 h después del inicio), Work arma con esas sesiones la curva minuto a minuto, el pico exacto con su hora, cuántos había cuando Dari marcó el inicio y el fin del pitch, y cuántas personas distintas entraron. El pico pasa a show up y los del pitch a `pitch_leads` y `pitch_final_leads`.
+  - Pisa una sola vez lo del contador (que queda guardado en `vivo_curva.contador`); lo que se corrija a mano después queda. Desde ahí la extensión ya no escribe el vivo de ese taller.
+  - El equipo se descuenta por nombre visible en Meet (`EQUIPO`), en vez de restar 2 a ciegas.
+  - El contador de la extensión sigue para ver el número en vivo (con el arreglo del mosaico «N más», extensión 1.0.3).
+- **Qué se pierde:** si alguien del equipo entra con otro nombre, cuenta como asistente hasta sumarlo a `EQUIPO`. Sin la marca de Dari no hay conteos del pitch. Meet borra la asistencia a los 30 días.
+- **Consecuencias:** la cuenta dueña de la reunión (la de Mario) tiene que conectar `meet_asistencia` una vez; si Google la rechaza, avisa a los admins y vuelve a mandar el contador.

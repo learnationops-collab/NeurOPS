@@ -302,6 +302,8 @@ def _conteo(dato):
 
 def meet(evento, datos, ahora=None):
     """Guarda la curva del contador y deja show up y los conteos del pitch. No commitea."""
+    if (evento.vivo_curva or {}).get('fuente') == 'meet':
+        return  # ya manda la asistencia exacta de Meet (ADR-W614)
     ahora = ahora or datetime.utcnow()
     muestras = [m for m in (datos.get('muestras') or [])[-MAX_MUESTRAS:]
                 if isinstance(m, list) and len(m) == 2 and isinstance(m[1], int)]

@@ -1589,3 +1589,7 @@
 ### 19/12/2026 · Extensión: el conteo del Meet suma el mosaico «N más»
 - Con mucha gente, Meet junta al resto en un mosaico «24 más» y la extensión lo contaba como una persona (marcaba 1 con 27 en la sala). Ahora ese mosaico suma su número, y se queda con la lectura más alta entre el botón de personas y los mosaicos.
 - Extensión 1.0.3; la mínima pasa a 1.0.3, así que el popup le pide a Dari bajar la nueva.
+
+### 19/12/2026 · El vivo del taller sale de la asistencia de Meet (ADR-W614)
+- Al terminar el taller, Work arma con las entradas y salidas de Meet la curva exacta, el pico y los conteos del pitch, y los pone en el taller una vez (lo corregido a mano después queda). El equipo se descuenta por nombre.
+- Falta que la cuenta de Mario conecte la asistencia de Meet; con eso se recalcula el taller del 19/12.
