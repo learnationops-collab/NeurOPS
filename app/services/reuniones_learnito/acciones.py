@@ -47,6 +47,7 @@ def hecha(nota, email, k):
     except leadership.LeadershipError as e:
         raise AccionError(str(e)) from e
     t['ultimo'] = {**(t.get('ultimo') or {}), 'estado': 'hecha'}
+    t['hecha_at'] = datetime.utcnow().isoformat() + 'Z'  # «Hice» de la Academia
     guardar(nota, a)
 
 
@@ -180,6 +181,7 @@ def reabrir(nota, email, k):
         raise AccionError('Esto se reabre desde Leadership.')
     _leadership(leadership.reabrir, email, id_)
     t['ultimo'] = {**(t.get('ultimo') or {}), 'estado': 'abierta'}
+    t.pop('hecha_at', None)
     guardar(nota, a)
 
 

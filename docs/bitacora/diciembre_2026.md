@@ -1573,3 +1573,6 @@
 
 ### 19/12/2026 · Stories: vistas, retención y conversión por keyword (ADR-W610)
 - Marketing › Stories › Dashboard muestra las vistas promedio por story, qué parte llega a la última story del día y la conversión de cada keyword (respuestas sobre vistas). El 18/12: 1.476 vistas por story, 32% llega al final, BEAR 2,8%.
+
+### 19/12/2026 · Las tareas de reunión guardan cuándo se hicieron (ADR-W611)
+- Al marcar hecha una tarea de reunión (desde el chat o en Leadership) queda la hora. La Academia la muestra en «Hice», la pestaña nueva de Para vos en Ágora.

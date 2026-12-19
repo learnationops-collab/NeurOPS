@@ -4,6 +4,7 @@ Mismo token que el resto de la API de la Academia (ACADEMY_INBOUND_API_TOKEN). C
 - GET  /reuniones/<id>/tarjeta?email=   lo que ve esa persona
 - POST /reuniones/<id>/accion           {email, accion: hecha|no_es_mia|responder|proxima, tarea?, pregunta?, valor?, texto?}
 - GET  /reuniones/mias?email=         sus tareas abiertas de reuniones, para «Me piden» (ADR-W538)
+- GET  /reuniones/hechas?email=&dias=  las que dio por hechas, con cuándo, para «Hice» (ADR-W611)
 - POST /chat/loom                       {url, email, canal, mensaje} → 202; la tarjeta llega después como respuesta
 """
 import logging
@@ -54,6 +55,16 @@ def reuniones_mias():
     if not any(emails):
         return jsonify({'error': 'email', 'mensaje': 'Falta quién mira.'}), 400
     return jsonify({'tareas': tarjeta.mias(emails)}), 200
+
+
+@bp.route('/reuniones/hechas', methods=['GET'])
+@require_academy_token
+def reuniones_hechas():
+    emails = [e.strip().lower() for e in [request.args.get('email') or '', *str(request.args.get('alias') or '').split(',')]]
+    if not any(emails):
+        return jsonify({'error': 'email', 'mensaje': 'Falta quién mira.'}), 400
+    dias = min(max(request.args.get('dias', 14, type=int), 1), 60)
+    return jsonify({'tareas': tarjeta.hechas(emails, dias)}), 200
 
 
 @bp.route('/reuniones/<int:nota_id>/accion', methods=['POST'])

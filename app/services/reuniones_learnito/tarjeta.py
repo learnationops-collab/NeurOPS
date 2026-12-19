@@ -37,6 +37,11 @@ def refrescar(nota, email):
                 ultimo = {k: el.get(k) for k in ('estado', 'fecha', 'tipo', 'id', 'abrir')}
                 cambio = cambio or ultimo != t.get('ultimo')
                 t['ultimo'] = ultimo
+                # Cuándo pasó a hecha, para «Hice» de la Academia (la primera vez que se la ve hecha).
+                if ultimo.get('estado') == 'hecha' and not t.get('hecha_at'):
+                    t['hecha_at'], cambio = datetime.utcnow().isoformat() + 'Z', True
+                elif ultimo.get('estado') != 'hecha' and t.pop('hecha_at', None):
+                    cambio = True
         if cambio:
             guardar(nota, a)
         return {t['k']: seg.get(int(t['captura'])) for t in tareas if seg.get(int(t['captura']))}
@@ -177,3 +182,19 @@ def mias(emails, dias=45):
                 'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
             })
     return out
+
+
+def hechas(emails, dias=14):
+    """Las tareas de reunión que alguno de `emails` dio por hechas en los últimos `dias`, con cuándo: para «Hice» de la
+    Academia. Las hechas antes de que se guardara la hora (19/12/2026) no tienen `hecha_at` y no salen."""
+    emails = {e for e in emails if e}
+    corte = (datetime.utcnow() - timedelta(days=dias)).isoformat()
+    out = []
+    for nota in MeetingNote.query.filter(MeetingNote.analysis.isnot(None),
+                                         MeetingNote.meeting_at >= datetime.utcnow() - timedelta(days=dias + 60)).all():
+        a = nota.analysis or {}
+        for t in a.get('tareas', []):
+            if t.get('hace') in emails and estado(t) == 'hecha' and (t.get('hecha_at') or '') >= corte:
+                out.append({'nota': nota.id, 'reunion': a.get('titulo') or nota.title, 'k': t['k'], 'titulo': t['titulo'],
+                            'hecha_at': t['hecha_at']})
+    return sorted(out, key=lambda x: x['hecha_at'], reverse=True)
