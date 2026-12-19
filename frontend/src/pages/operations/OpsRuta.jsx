@@ -1,4 +1,5 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import OperadorEspacioPage from './OperadorEspacioPage';
 
 /**
@@ -11,9 +12,21 @@ import OperadorEspacioPage from './OperadorEspacioPage';
  * era solo suyo pasó acá. Antes conservaba cada pantalla suelta con el layout y el dock de la app.
  *
  * `paso` es la sección del espacio a la que equivale la ruta; sin él, la ruta ES el espacio.
+ *
+ * Learnation Marketing vive en Marketing desde ADR-W612: `?step=marketing`, y quien entraba a Operaciones solo por
+ * él (no es operador ni admin), van a Marketing › Learnation Marketing.
  */
-const OpsRuta = ({ paso = null }) => (paso
-    ? <Navigate replace to={`/ops/dashboard?step=${paso}`} />
-    : <OperadorEspacioPage />);
+const LM = '/marketing?s=lm';
+const OpsRuta = ({ paso = null }) => {
+    const [params] = useSearchParams();
+    const { user } = useAuth();
+    if (paso) return <Navigate replace to={`/ops/dashboard?step=${paso}`} />;
+    // El link de un creativo (`&c=`, «copiar link» de antes) sigue abriendo ese creativo.
+    const c = params.get('c');
+    if (params.get('step') === 'marketing' || !['operator', 'admin'].includes(user?.role)) {
+        return <Navigate replace to={c ? `${LM}&c=${encodeURIComponent(c)}` : LM} />;
+    }
+    return <OperadorEspacioPage />;
+};
 
 export default OpsRuta;

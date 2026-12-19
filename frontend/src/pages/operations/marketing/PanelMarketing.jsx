@@ -4,18 +4,17 @@ import api from '../../../services/api';
 import './panelMarketing.css';
 
 /**
- * Learnation Marketing (el artifact de claude.ai) dentro de /ops/dashboard?step=marketing (ADR-W278).
+ * Learnation Marketing (el artifact de claude.ai, ADR-W278) dentro de Marketing › Learnation Marketing (ADR-W612).
  *
  * La página es el HTML del artifact con su puente (`app/marketing_app/puente.js`), en un iframe del mismo
  * origen (`srcdoc`): usa la sesión de Work, y `/_blob/…` y los links de los creativos resuelven contra Work.
  *
  * Un solo dock (pedido de Mario, 27/11/2026): en pantalla ancha el iframe ocupa todo, la isla del centro del
- * dock de Work (la de «Marketing») se esconde (`.operador-espacio--marketing`, operadorEspacio.css) y las islas
- * de los costados (avisos, conflictos, reportes, Playbook, Learnito, Portal · Herramientas y la sesión) se
- * alinean a la altura del dock del artifact, una a cada lado. Angosto o con la barra lateral, el dock de Work
+ * dock de Work (las secciones de Marketing) se esconde (`.lm-dentro`, panelMarketing.css) y las islas de los
+ * costados (Herramientas, Portal, volver a Marketing, Ágora y la sesión) se alinean a la altura del dock del artifact, una a cada lado. Angosto o con la barra lateral, el dock de Work
  * no tiene islas sueltas: el iframe se achica para no quedar debajo de él.
  */
-const BARRA = '.operador-espacio .dc-shell .dock-barra';
+const BARRA = '.lm-dentro .dc-shell .dock-barra';
 
 const useLugar = (marco) => {
     const [lugar, setLugar] = useState({ top: 0, left: 0, right: 0, bottom: 0 });
@@ -41,7 +40,7 @@ const useLugar = (marco) => {
                 }
                 return;
             }
-            const dock = document.querySelector('.operador-espacio .dc-shell .dock, .operador-espacio .dock-lado');
+            const dock = document.querySelector('.lm-dentro .dc-shell .dock, .lm-dentro .dock-lado');
             if (!dock) return;
             const r = dock.getBoundingClientRect();
             if (!r.width) return;

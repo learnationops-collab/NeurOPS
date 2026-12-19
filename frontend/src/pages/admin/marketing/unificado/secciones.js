@@ -39,9 +39,16 @@ export const esSoloWorkshop = (user) => user?.role === 'workshop';
 // La dirección comercial solo ve Stories: las keywords que le arma campaña en el Inbox y sus respuestas.
 const SOLO_STORIES = [SECCIONES.find((x) => x.id === 'stories')];
 export const esSoloStories = (user) => user?.role === 'director_comercial';
+// Learnation Marketing (ADR-W612) es de las cuentas de `app/marketing_app/acceso.py`, con cualquier rol: quien no ve
+// el resto de Marketing (la dirección comercial, Marlon) la tiene al lado de lo suyo.
+const LM = SECCIONES.find((x) => x.id === 'lm');
+const ROLES_DE_MARKETING = ['admin', 'operator', 'director_marketing'];
 export const seccionesDe = (user) => {
     if (esSoloWorkshop(user)) return SOLO_NEW_WORKSHOP;
-    return esSoloStories(user) ? SOLO_STORIES : SECCIONES;
+    const lm = user?.marketing_app ? [LM] : [];
+    if (esSoloStories(user)) return [...SOLO_STORIES, ...lm];
+    if (!ROLES_DE_MARKETING.includes(user?.role)) return lm;
+    return SECCIONES.filter((x) => x !== LM || lm.length);
 };
 
 // Los links de antes (W449): `s` era la vista y `fuente` el embudo.

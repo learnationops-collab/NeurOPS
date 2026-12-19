@@ -1,20 +1,13 @@
-import { useNavigate } from 'react-router-dom';
-import { Button, Panel } from '../../../../components/standard';
-import { useAuth } from '../../../../contexts/AuthContext';
+import { useState } from 'react';
+import PanelMarketing from '../../../operations/marketing/PanelMarketing';
 
-// Learnation Marketing es un iframe a pantalla completa pensado para el dock de Operaciones (ADR-W280): acá va el acceso.
-const LearnationMarketing = () => {
-    const { user } = useAuth();
-    const navigate = useNavigate();
-    return (
-        <Panel className="mku-lm">
-            <h2 className="t-h3">Learnation Marketing</h2>
-            <p className="t-sm mut">Creativos, guiones, producción y publicación: el sistema de Mario, igual que hoy.</p>
-            {user?.marketing_app
-                ? <Button variant="primary" onClick={() => navigate('/ops/dashboard?step=marketing')}>Abrir Learnation Marketing</Button>
-                : <p className="t-cap mut">Tu cuenta no tiene acceso a Learnation Marketing.</p>}
-        </Panel>
-    );
+// Learnation Marketing dentro de Marketing (ADR-W612): el mismo iframe que vivía en Operaciones (ADR-W278). Se monta
+// la primera vez que se abre la sección y queda montado (escondido) al irse: volver no recarga el artifact.
+const LearnationMarketing = ({ visible }) => {
+    const [abierto, setAbierto] = useState(visible);
+    if (visible && !abierto) setAbierto(true);
+    if (!abierto) return null;
+    return <div hidden={!visible}><PanelMarketing /></div>;
 };
 
 export default LearnationMarketing;

@@ -29212,12 +29212,14 @@ body.lado-open .head .pop{margin-left:auto}
   /* Un conjunto por anuncio es lo que deja leer cuál funcionó. Con muchos
      anuncios el presupuesto se reparte demasiado: ahí conviene uno solo. */
   function sugerirEstructura(n) { return n > 6 ? 'todos' : 'uno'; }
-  function etiquetaCombo(c, k) {
+  /* `sinVersiones`: solo hook y CTA, para desempatar un código que ya termina en sus versiones. */
+  function etiquetaCombo(c, k, sinVersiones) {
     var hi = idx(piezasDe(c.id, 'hook'), k.hid), multi = tramosDe(c).length > 1, ri = 0;
     for (var r = 0; r < recorridosDe(c); r++) {
       if (ctasDeRecorrido(c, r).map(function (p) { return p.id; }).join(',') === k.clave) { ri = r; break; }
     }
     var out = 'H' + dosCifras(hi + 1) + ' · ' + (multi ? 'R' : 'C') + dosCifras(ri + 1);
+    if (sinVersiones) return out;
     (k.vs || []).forEach(function (vid) {
       var v = valorDe('version', vid);
       if (v) out += ' · ' + sigla(v.label);
@@ -30226,7 +30228,7 @@ body.lado-open .head .pop{margin-left:auto}
         var ki = van.indexOf(k), h = piezaById(k.hid), t = k.ctas[0];
         if (!h || !t) return;
         var codigo = codigos[ki];
-        if (veces[codigo] > 1) codigo += ' · ' + etiquetaCombo(c, k);
+        if (veces[codigo] > 1) codigo += ' · ' + etiquetaCombo(c, k, true);
         var j = conjTodos || crearValorUnico('conjunto', codigo, { campana: camp, icono: 'layers' });
         if (k.ad) {
           var a = k.ad, crits = {};

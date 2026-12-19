@@ -93,7 +93,9 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
     // eslint-disable-next-line no-unused-vars
     chatsEnIsla = false,
     // La sección de la app en la que se está (ADR-W462, p. ej. 'marketing'): sus herramientas van primero en Herramientas.
-    area = null }) => {
+    area = null,
+    // Algo más en la isla de la izquierda, después de lo fijado (Marketing › Learnation Marketing: volver a Marketing).
+    izquierda = null }) => {
     const auth = useAuth();
     const usuario = auth?.user;
     // Chats (ADR-W373, ADR-W488): lo dibuja HostVentanas (no la pantalla), así que abrirlo lo pone encima y elegir otra
@@ -359,6 +361,7 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
                         <BotonSimulando usuario={usuario} />
                         {herr}
                         {fijadas}
+                        {izquierda}
                     </div>
                     {centro}
                     <div className="dock-isla dock-isla--der">

@@ -1576,3 +1576,8 @@
 
 ### 19/12/2026 · Las tareas de reunión guardan cuándo se hicieron (ADR-W611)
 - Al marcar hecha una tarea de reunión (desde el chat o en Leadership) queda la hora. La Academia la muestra en «Hice», la pestaña nueva de Para vos en Ágora.
+
+### 19/12/2026 · Learnation Marketing dentro de Marketing (ADR-W612)
+- Marketing › Learnation Marketing abre el sistema de Mario ahí mismo, a pantalla completa y con un solo dock. «Marketing», en la isla izquierda, vuelve a las cifras. Operaciones ya no lo tiene: sus links, el Portal y «copiar link» de un creativo llevan a Marketing.
+- Marlon lo ve al lado de Stories.
+- Arreglo: al armar anuncios con códigos repetidos, el código ya no repite las versiones al final. Se corrigieron los 47 códigos que habían quedado así.
