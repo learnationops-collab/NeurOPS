@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 ANTES, DESPUES = timedelta(hours=1), timedelta(hours=3)
 DIAS_ATRAS = 25  # Meet guarda la asistencia 30 días
 # Los del equipo en el Meet (nombre visible, sin tildes ni mayúsculas): no cuentan como asistentes.
-EQUIPO = {'mario buhler', 'team learnation'}
+EQUIPO = {'mario buhler', 'team learnation', 'dari gonzalez'}
 
 
 def _nota_clase(evento):
