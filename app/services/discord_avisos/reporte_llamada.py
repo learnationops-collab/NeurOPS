@@ -66,8 +66,23 @@ def _fecha_nueva(datos, estado, lead):
     return {'rotulo': '2ª llamada' if segunda else 'Nueva fecha', 'dia': det['dia'], 'hora': det['hora'], 'sub': ''}
 
 
+def _origen(appt):
+    """«Pasó por triage · quién» o «Directa a closing» (Marlon, 19/12/2026, ADR-W616); None si no se puede saber."""
+    from app.services.triage_pases import _pase_de, quien_triage
+
+    try:
+        pases = _pase_de([appt])
+        if not pases.get(appt.id):
+            return {'texto': 'Directa a closing', 'tono': 'suave'}
+        quien = quien_triage(pases).get(appt.id)
+        return {'texto': f'Pasó por triage · {quien}' if quien else 'Pasó por triage', 'tono': 'azul'}
+    except Exception as e:  # noqa: BLE001
+        current_app.logger.error(f'[REPORTE] Sin origen de la agenda #{appt.id}: {e}')
+        return None
+
+
 def _marcas(appt):
-    marcas = []
+    marcas = [m for m in (_origen(appt),) if m]
     if appt.with_decision_maker is False:
         marcas.append({'texto': 'Sin tomador de decisión', 'tono': 'rojo'})
     elif appt.with_decision_maker is True:

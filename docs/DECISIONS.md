@@ -5262,3 +5262,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los pasos por taller suben de 15 a 40 (`MAX_PASOS`).
 - **Qué se pierde (nombrado):** el texto de una plantilla de Meta no se edita (se crea otra); un paso con botón o link se edita en la herramienta del broadcast. Lo que ya salió queda fijo. El rol `workshop` no ve el Funnel.
 - **Consecuencias:** sin migración. El día de arranque se cambia moviendo los bloques; no hay un control aparte.
+
+## ADR-W616: el reporte de llamada dice si el lead pasó por triage o fue directo a closing
+
+- **Fecha:** 2026-12-21 · **Estado:** implementada · **Subsistema:** avisos de reportes, `app/services/discord_avisos/reporte_llamada.py` (`_origen`, `_marcas`); usa `triage_pases._pase_de` y `quien_triage`.
+- **Contexto:** Marlon, en Ágora › Reportes (19/12): en cada «Reporte de llamada» necesita ver si el lead pasó por triage o llegó directo a closing.
+- **Decisión:** la tarjeta suma una marca, la primera de la llamada: «Pasó por triage · persona» (azul) o «Directa a closing» (gris). El origen es el mismo de Revisar y del cierre por canal: la agenda generada por el pase o una reagenda de su cadena es de triage; lo demás es directa. Va en las marcas que ya pintan Ágora y la imagen, así que la Academia no cambia.
+- **Qué se pierde (nombrado):** los reportes ya mandados no se rehacen; la marca sale desde los próximos.
+- **Consecuencias:** si calcular el origen falla, la tarjeta sale sin la marca y queda en el log.

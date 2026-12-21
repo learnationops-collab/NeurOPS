@@ -1597,3 +1597,6 @@
 ### 21/12/2026 · Workshop › Funnel: la semana de mensajes del taller en un calendario (ADR-W615)
 - Marketing › Workshop › Funnel muestra la semana del taller como Google Calendar: en verde lo que pega Dari en el grupo, en azul lo que sale solo, con el estado de Meta en las plantillas.
 - Se arrastra para cambiar día y hora; clic para editar, borrar o activar; «Nuevo» crea un mensaje para Dari o automático (a quien respondió, o una plantilla nueva de Meta a todos, con variables). «Guardar como plantilla» lo deja como el estándar de los próximos talleres.
+
+### 21/12/2026 · Reporte de llamada: pasó por triage o directa (ADR-W616)
+- La tarjeta del reporte en Ágora › Reportes suma una marca: «Pasó por triage · quién» o «Directa a closing», con el mismo criterio de Revisar.
