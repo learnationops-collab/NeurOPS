@@ -54,9 +54,9 @@ export function Calendar({ days, startHour, endHour, hourHeight, zoneLabel, minW
  * pisa con otras (lado a lado o encimadas); `className`, el tono que le da la pantalla; `marker`, un punto
  * de color antes del título (de quién es).
  */
-export function CalendarEvent({ top, height, icon, marker, title, line = null, time, sub, tooltip, className, style }) {
+export function CalendarEvent({ top, height, icon, marker, title, line = null, time, sub, tooltip, className, style, ...rest }) {
     return (
-        <div className={clsx('ui-cal-event', className)} style={{ top, height, ...style }} data-tip={tooltip}>
+        <div className={clsx('ui-cal-event', className)} style={{ top, height, ...style }} data-tip={tooltip} {...rest}>
             {height >= 15 && (
                 <span className="ui-cal-event__head">
                     {icon && <span className="ui-cal-event__icon">{icon}</span>}

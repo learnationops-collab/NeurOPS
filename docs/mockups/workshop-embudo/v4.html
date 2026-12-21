@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop › Embudo v4 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v4 (19/12/2026): «mejor como un Google Calendar». Vista Semana (lunes a sábado en columnas, horas hacia
+   abajo) y vista Día. Cada mensaje es un bloque: se arrastra a otro día u otra hora; los que se pisan se ponen lado a
+   lado. «Arranca» y «Por día» reparten la fila de mensajes previos; lo que se arrastra queda fijo donde se soltó.
+   El sábado los mensajes siguen atados al vivo; la franja rosa es el taller. Datos: taller del sábado 26/12, 17:00. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#e0b04a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.07));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.97));--fondo:#0b1042;--r:16px;--hh:52px}
+[data-tema-modo="claro"]{--fondo:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+main{max-width:1320px;margin:0 auto;padding:20px 20px 60px;display:grid;gap:14px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+[data-tema-modo="claro"] .glass{background:#fff}
+.lbl{font-size:11px;font-weight:800;color:var(--t3)}
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barra h1{font-size:24px;font-weight:900}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--bd);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--t2)}
+.seg button.on{background:var(--mg);color:#fff}
+.btn{white-space:nowrap;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer}
+.cta{white-space:nowrap;height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip{height:20px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;white-space:nowrap;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+/* configuración */
+.conf{padding:10px 14px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:12.5px;color:var(--t2)}
+.conf .campo{display:flex;gap:8px;align-items:center}
+.horas{display:flex;gap:5px}
+.horas input{width:60px;height:32px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.04);text-align:center;font-weight:800;font-size:12.5px}
+.conf .mal{color:var(--warn);font-weight:700}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--t2);align-items:center}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{width:22px;height:12px;border-radius:4px;display:inline-block}
+/* calendario */
+.cal{overflow:hidden}
+.cab-dias{display:grid;grid-template-columns:56px repeat(var(--n),minmax(0,1fr));border-bottom:1px solid var(--bd)}
+.cab-dias .d{padding:10px 8px 8px;text-align:center;display:grid;gap:2px;cursor:pointer;border:0;background:transparent}
+.cab-dias .d small{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase}
+.cab-dias .d b{font-size:22px;font-weight:800;line-height:1.1}
+.cab-dias .d.taller b{background:var(--mg);color:#fff;border-radius:50%;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto}
+.cab-dias .d .arr{font-size:10.5px;font-weight:800;color:var(--t3);border:1px dashed var(--bd);border-radius:7px;padding:3px 6px;margin-top:3px;background:none;cursor:pointer}
+.cab-dias .d.off{opacity:.55}
+.scroll{max-height:640px;overflow-y:auto}
+.grilla{display:grid;grid-template-columns:56px repeat(var(--n),minmax(0,1fr));position:relative}
+.horas-col{position:relative}
+.horas-col span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--t3);font-weight:700}
+.col{position:relative;border-left:1px solid var(--bd2);background-image:repeating-linear-gradient(to bottom,var(--bd2) 0 1px,transparent 1px var(--hh))}
+.col.off{background-color:rgba(0,0,0,.18)}
+[data-tema-modo="claro"] .col.off{background-color:rgba(0,0,0,.04)}
+.col.drop{background-color:color-mix(in srgb,var(--mg) 7%,transparent)}
+.franja{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--mg) 16%,transparent);border-top:2px solid var(--mg);font-size:11px;font-weight:900;color:var(--mg);padding:3px 6px}
+.ev{position:absolute;border-radius:6px;padding:2px 6px;font-size:11.5px;line-height:15px;overflow:hidden;cursor:grab;border:1px solid var(--fondo);text-align:left;display:flex;gap:5px;align-items:baseline;
+  background:color-mix(in srgb,var(--wa) 78%,#000);color:#fff;touch-action:none}
+.ev b{font-weight:900;font-variant-numeric:tabular-nums;flex-shrink:0}
+.ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.ev.priv{background:linear-gradient(90deg,color-mix(in srgb,var(--wa) 80%,#000) 0 5px,color-mix(in srgb,var(--az) 80%,#000) 5px)}
+.ev.plant::after{content:"";position:absolute;right:4px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.ev.libre{background:transparent;border:1.5px dashed var(--t3);color:var(--t3);cursor:pointer}
+.ev.sel{outline:2px solid #fff;outline-offset:1px;z-index:5}
+.ev.fijo b::before{content:"📌";font-size:9px;margin-right:2px}
+.ev.fantasma{opacity:.85;z-index:9;box-shadow:0 8px 20px rgba(0,0,0,.45);cursor:grabbing}
+.ev.angosto{padding:2px 3px}.ev.angosto span{display:none}
+/* popover tipo Calendar */
+.pop{position:fixed;z-index:40;width:min(380px,calc(100vw - 20px));background:var(--pop);backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:14px;padding:16px;display:none;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.pop.abierto{display:grid}
+.pop h2{font-size:16px;font-weight:900;line-height:1.3;padding-right:36px}
+.pop .cuando{font-size:12.5px;color:var(--t2)}
+.pop textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.04);padding:9px 10px;font-size:13px;line-height:1.45;resize:vertical}
+.pop .fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.pop .fila b{flex:1;font-weight:800}
+.sw{width:36px;height:20px;border-radius:20px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;border:0;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.on{background:var(--ok)}.sw.on::after{left:19px}
+.x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:17px}
+.aviso{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--pop);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800;display:none}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup v4</b>
+  <b>Tema</b><button class="on" data-modo="oscuro">Oscuro</button><button data-modo="claro">Claro</button>
+</div>
+
+<main>
+  <div class="barra">
+    <div>
+      <div class="lbl">Workshop › Embudo</div>
+      <h1>21 – 26 de diciembre · taller sábado 17:00</h1>
+    </div>
+    <div class="sp"></div>
+    <div class="seg" id="vista"><button class="on" data-v="semana">Semana</button><button data-v="dia">Día</button></div>
+    <div class="seg" id="ambito"><button class="on" data-a="1">Este taller</button><button data-a="1">Estándar</button></div>
+    <button class="btn">+ Mensaje</button>
+    <button class="cta">Guardar</button>
+  </div>
+
+  <section class="glass conf">
+    <div class="campo"><span class="lbl">Arranca</span><div class="seg" id="arranque"></div></div>
+    <div class="campo"><span class="lbl">Por día</span><div class="seg" id="porDia"><button data-n="2">2</button><button class="on" data-n="3">3</button><button data-n="4">4</button></div></div>
+    <div class="campo"><span class="lbl">Horas</span><div class="horas" id="horas"></div></div>
+    <span id="resumen"></span>
+  </section>
+
+  <div class="leyenda">
+    <span><i style="background:color-mix(in srgb,var(--wa) 78%,#000)"></i>Solo al grupo</span>
+    <span><i style="background:linear-gradient(90deg,var(--wa) 0 5px,var(--az) 5px)"></i>Grupo + privado</span>
+    <span><i style="background:var(--warn);width:10px;height:10px;border-radius:50%"></i>Con plantilla de Meta</span>
+    <span><i style="border:1.5px dashed var(--t3)"></i>Lugar libre</span>
+    <span>Arrastrá un bloque a otro día u hora · tocá el día para verlo solo</span>
+  </div>
+
+  <section class="glass cal" id="cal"></section>
+</main>
+
+<div class="pop" id="pop"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const NUM = [21, 22, 23, 24, 25, 26];
+const LARGO = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const TALLER = 5, INICIO = 17 * 60, DURA = 90;
+const A = 10 * 60, B = 24 * 60, ALTO_EV = 22;
+const COLA = [
+  { t: 'Bienvenida y qué van a aprender', g: 'nuevos', p: false },
+  { t: 'Pregunta de calentamiento', g: 'ambos', p: false },
+  { t: 'Dolor 1 · Procrastinación y desgaste', g: 'ambos', p: true },
+  { t: 'Dolor 2 · Olvido y puntaje que no sube', g: 'ambos', p: true },
+  { t: 'Dolor 3 · Horas que no rinden', g: 'ambos', p: true },
+  { t: 'Recordatorio de fecha y hora', g: 'ambos', p: true, plantilla: 'whorkshop_1d' },
+  { t: 'Caso 1 · Kiandra', g: 'ambos', p: true },
+];
+const VIVO = [
+  [-210, 'Caso 2 · Ariel', true], [-150, 'Caso 3 · Angela', true], [-90, 'Caso 4 · Anita', true],
+  [-60, 'Video circular de Mario', false], [-45, 'Caso 5 · Any', true], [-15, 'Link · 15 min antes', true],
+  [-5, 'Link · 5 min antes', true], [0, 'Link · arrancamos', true], [10, 'Link · 10 min', true],
+  [20, 'Link · 20 min (último)', true], [120, 'Caso 6 · Rebeca + agenda', true],
+].map(([r, t, p], k) => ({ id: 'v' + k, r, t, p, g: 'ambos' }));
+const s = { vista: 'semana', diaSolo: TALLER, arranca: 2, porDia: 3, horas: ['13:00', '20:30', '22:30', '23:30'], sel: null, fijos: {} };
+const $ = q => document.querySelector(q);
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const aMin = h => { const [x, y] = h.split(':').map(Number); return x * 60 + y; };
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const hh = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 52;
+
+function eventos() {
+  const ev = [];
+  let k = 0;
+  for (let d = s.arranca; d < TALLER; d++)
+    for (let j = 0; j < s.porDia; j++, k++) {
+      const base = COLA[k] ? { ...COLA[k], id: 'c' + k, n: k + 1 } : { libre: true, id: 'l' + k, t: 'Libre' };
+      ev.push({ ...base, d, m: aMin(s.horas[j]) });
+    }
+  VIVO.forEach(v => ev.push({ ...v, d: TALLER, m: INICIO + v.r }));
+  for (const e of ev) if (s.fijos[e.id]) Object.assign(e, s.fijos[e.id]);
+  return { ev, sobran: COLA.slice(k), lugares: k };
+}
+
+// Como Calendar: los bloques que se pisan se reparten el ancho de la columna.
+function acomodar(lista, px) {
+  const orden = [...lista].sort((a, b) => a.m - b.m);
+  let grupo = [], fin = -1;
+  const cerrar = () => { const n = Math.max(...grupo.map(e => e.c)) + 1; grupo.forEach(e => (e.n_cols = n)); grupo = []; };
+  for (const e of orden) {
+    e.top = (e.m - A) / 60 * px;
+    if (grupo.length && e.top >= fin) cerrar();
+    const usadas = grupo.filter(g => g.top + ALTO_EV > e.top).map(g => g.c);
+    e.c = 0; while (usadas.includes(e.c)) e.c++;
+    grupo.push(e); fin = Math.max(fin, e.top + ALTO_EV);
+  }
+  if (grupo.length) cerrar();
+  return orden;
+}
+
+function pintar() {
+  $('#arranque').innerHTML = LARGO.slice(0, TALLER).map((d, i) => `<button data-i="${i}" class="${i === s.arranca ? 'on' : ''}">${DIAS[i]}</button>`).join('');
+  $('#horas').innerHTML = s.horas.slice(0, s.porDia).map((h, j) => `<input data-j="${j}" value="${h}">`).join('');
+  const { ev, sobran, lugares } = eventos();
+  $('#resumen').innerHTML = `${lugares} lugares antes del sábado para ${COLA.length} mensajes · ` +
+    (sobran.length ? `<span class="mal">no entran ${sobran.length}: ${sobran.map(m => esc(m.t)).join(', ')}</span>` : `${lugares - COLA.length} libres`);
+
+  const dias = s.vista === 'semana' ? [0, 1, 2, 3, 4, 5] : [s.diaSolo];
+  const px = hh();
+  const cab = dias.map(d => `<button class="d${d === TALLER ? ' taller' : ''}${d < s.arranca ? ' off' : ''}" data-dia="${d}"><small>${DIAS[d]}</small><b>${NUM[d]}</b>${
+    d < s.arranca && s.vista === 'semana' ? `<span class="arr" data-i="${d}">Arrancar acá</span>` : ''}</button>`).join('');
+  let horas = '';
+  for (let m = A + 60; m < B; m += 60) horas += `<span style="top:${(m - A) / 60 * px}px">${hhmm(m)}</span>`;
+  const cols = dias.map(d => {
+    const lista = acomodar(ev.filter(e => e.d === d), px);
+    const taller = d === TALLER ? `<div class="franja" style="top:${(INICIO - A) / 60 * px}px;height:${DURA / 60 * px}px">Taller en vivo</div>` : '';
+    const bloques = lista.map(e => {
+      const w = 100 / e.n_cols, angosto = s.vista === 'semana' && e.n_cols > 2;
+      const cls = e.libre ? 'libre' : `${e.p ? 'priv' : ''} ${e.plantilla ? 'plant' : ''} ${s.fijos[e.id] ? 'fijo' : ''}`;
+      return `<button class="ev ${cls}${angosto ? ' angosto' : ''}${s.sel === e.id ? ' sel' : ''}" data-id="${e.id}" title="${hhmm(e.m)} · ${esc(e.t)}"
+        style="top:${e.top}px;height:${ALTO_EV}px;left:calc(${e.c * w}% + 2px);width:calc(${w}% - 4px)"><b>${hhmm(e.m)}</b><span>${esc(e.t)}</span></button>`;
+    }).join('');
+    return `<div class="col${d < s.arranca ? ' off' : ''}" data-d="${d}">${taller}${bloques}</div>`;
+  }).join('');
+  const cal = $('#cal');
+  const scroll = cal.querySelector('.scroll')?.scrollTop;
+  cal.style.setProperty('--n', dias.length);
+  cal.innerHTML = `<div class="cab-dias">${'<span></span>' + cab}</div>
+    <div class="scroll"><div class="grilla" style="height:${(B - A) / 60 * px}px"><div class="horas-col">${horas}</div>${cols}</div></div>`;
+  cal.querySelector('.scroll').scrollTop = scroll ?? (12 * 60 - A) / 60 * px;
+  popover(ev.find(e => e.id === s.sel));
+}
+
+function popover(e) {
+  const p = $('#pop');
+  if (!e) { p.classList.remove('abierto'); return; }
+  const vivo = e.id[0] === 'v' && !s.fijos[e.id];
+  const cuando = `${LARGO[e.d]} ${NUM[e.d]}/12 · ${hhmm(e.m)}` + (vivo ? ` · ${e.m === INICIO ? 'al empezar el vivo' : e.m < INICIO ? `${INICIO - e.m} min antes del vivo` : `${e.m - INICIO} min después`}` : '');
+  p.innerHTML = e.libre
+    ? `<button class="x" data-cerrar="1">×</button><h2>Lugar libre</h2><div class="cuando">${cuando}</div><button class="cta">+ Mensaje acá</button>`
+    : `<button class="x" data-cerrar="1">×</button><h2>${esc(e.t)}</h2>
+      <div class="cuando">${cuando}${s.fijos[e.id] ? ' · fijado a mano <button class="btn" style="height:28px" data-soltar="' + e.id + '">Soltar</button>' : ''}</div>
+      <textarea>Hola! 👋 ${esc(e.t.split('·').pop().trim())}…\n\nEl sábado {fecha} a las {hora} lo vemos en vivo: {meet}</textarea>
+      <div class="fila"><span class="chip" style="--c:var(--wa)">Grupo</span><b>Dari lo pega en</b>
+        <div class="seg"><button class="${e.g === 'nuevos' ? '' : 'on'}">Ambos</button><button class="${e.g === 'nuevos' ? 'on' : ''}">Nuevos</button><button>Antiguos</button></div></div>
+      <div class="fila"><span class="chip" style="--c:var(--az)">Privado</span><b>Sale solo a quien respondió</b><button class="sw${e.p ? ' on' : ''}"></button></div>
+      ${e.plantilla ? `<div class="aviso">A quien no respondió en 24 h le sale la plantilla <b>${e.plantilla}</b>.</div>` : ''}`;
+  const b = document.querySelector(`.ev[data-id="${e.id}"]`)?.getBoundingClientRect();
+  p.classList.add('abierto');
+  if (b) {
+    const w = p.offsetWidth, h = p.offsetHeight;
+    let x = b.right + 10; if (x + w > innerWidth - 10) x = b.left - w - 10; if (x < 10) x = 10;
+    let y = Math.min(Math.max(10, b.top - 20), innerHeight - h - 10);
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+  }
+}
+
+// Arrastrar: otro día (columna bajo el puntero) y otra hora (de a 15 min; 5 el sábado).
+let arr = null;
+const tip = $('#tip');
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.ev:not(.libre)'); if (!b) return;
+  arr = { id: b.dataset.id, b, x0: e.clientX, y0: e.clientY, top0: parseFloat(b.style.top), movio: false };
+  b.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!arr) return;
+  if (!arr.movio && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 4) return;
+  arr.movio = true; arr.b.classList.add('fantasma');
+  const col = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList.contains('col'));
+  document.querySelectorAll('.col.drop').forEach(c => c !== col && c.classList.remove('drop'));
+  if (!col) return;
+  col.classList.add('drop');
+  const d = +col.dataset.d, paso = d === TALLER ? 5 : 15, px = hh();
+  const r = col.getBoundingClientRect();
+  const m = Math.min(B - 15, Math.max(A, Math.round((A + (e.clientY - r.top) / px * 60) / paso) * paso));
+  arr.d = d; arr.m = m;
+  arr.b.style.transform = `translate(${e.clientX - arr.x0}px, ${(m - A) / 60 * px - arr.top0}px)`;
+  tip.style.display = 'block'; tip.textContent = `${DIAS[d]} ${hhmm(m)}`;
+  tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY - 30 + 'px';
+});
+document.addEventListener('pointerup', () => {
+  if (!arr) return;
+  tip.style.display = 'none';
+  if (arr.movio && arr.d != null) s.fijos[arr.id] = { d: arr.d, m: arr.m };
+  s.sel = arr.id; arr = null; pintar();
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,.arr'); if (!b) return;
+  if (b.classList.contains('ev') && !b.classList.contains('libre')) return;   // lo maneja pointerup
+  if (b.dataset.i) { s.arranca = +b.dataset.i; s.sel = null; document.querySelectorAll('#arranque button'); }
+  else if (b.dataset.n) { s.porDia = +b.dataset.n; document.querySelectorAll('#porDia button').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (b.dataset.soltar) delete s.fijos[b.dataset.soltar];
+  else if (b.dataset.id) s.sel = b.dataset.id;
+  else if (b.dataset.cerrar) s.sel = null;
+  else if (b.dataset.dia) { s.diaSolo = +b.dataset.dia; s.vista = s.vista === 'dia' ? 'semana' : 'dia'; syncVista(); }
+  else if (b.dataset.v) { s.vista = b.dataset.v; syncVista(); }
+  else if (b.dataset.a) { document.querySelectorAll('#ambito button').forEach(x => x.classList.toggle('on', x === b)); return; }
+  else if (b.dataset.modo) { document.documentElement.dataset.temaModo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b)); return; }
+  else return;
+  pintar();
+});
+function syncVista() { document.querySelectorAll('#vista button').forEach(x => x.classList.toggle('on', x.dataset.v === s.vista)); s.sel = null; }
+document.addEventListener('change', e => {
+  if (e.target.dataset.j != null && /^\d\d:\d\d$/.test(e.target.value)) { s.horas[+e.target.dataset.j] = e.target.value; pintar(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && s.sel) { s.sel = null; pintar(); } });
+pintar();
+}
+</script>
+</body>
+</html>

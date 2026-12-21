@@ -1,0 +1,85 @@
+/* Workshop › Funnel (ADR-W615). Verde = Dari lo pega en el grupo; azul = sale solo. En :root porque el popover y el
+   modal viven fuera de .emb (capa de flotantes). */
+:root { --emb-dari: #2fbf8f; --emb-auto: #4c8dff; }
+
+.emb { display: grid; gap: var(--ui-s3); min-width: 0; }
+.emb-controles { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-s2); }
+
+.emb-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 12px; color: var(--ui-muted); }
+.emb-leyenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.emb-l { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+.emb-l--dari { background: var(--emb-dari); }
+.emb-l--auto { background: var(--emb-auto); }
+.emb-l--ambos { background: linear-gradient(90deg, var(--emb-dari) 50%, var(--emb-auto) 50%); }
+.emb-l--meta { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-success, #2fbf8f); box-shadow: 0 0 0 2px var(--ui-border-main); }
+.emb-aviso { color: var(--ui-warning, #e0b04a); font-weight: 600; }
+
+/* Calendario */
+.emb-cal .ui-cal__col { cursor: cell; }
+.emb-dia-btn { position: absolute; inset: 0; width: 100%; background: none; border: 0; cursor: pointer; border-radius: 8px; }
+.emb-dia-btn:hover { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
+.emb-dia-btn:focus-visible { outline: 2px solid var(--ui-brand); outline-offset: -2px; }
+
+.emb-vivo { position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; padding: 4px 8px; font-size: 11px; font-weight: 800;
+  color: var(--ui-brand); background: color-mix(in srgb, var(--ui-brand) 12%, transparent); border-top: 2px solid var(--ui-brand); }
+
+.emb-ev.emb-ev { --c: var(--emb-dari); cursor: grab; user-select: none; touch-action: none; color: #04120c;
+  background: var(--c); border: 1px solid color-mix(in srgb, var(--c) 70%, #000); flex-direction: row; align-items: center; z-index: 2; }
+.emb-ev.emb-ev--auto { --c: var(--emb-auto); color: #fff; }
+.emb-ev.emb-ev--ambos { background: linear-gradient(90deg, var(--emb-dari) 50%, var(--emb-auto) 50%); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.emb-ev.emb-ev--salio { opacity: .5; cursor: pointer; }
+.emb-ev.emb-ev--borrador { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,255,255,.22) 6px 12px); }
+.emb-ev.emb-ev--sel { outline: 2px solid var(--ui-text); outline-offset: 1px; z-index: 4; }
+.emb-ev.emb-ev--fantasma { opacity: .35; }
+.emb-ev:focus-visible { outline: 2px solid var(--ui-brand); outline-offset: 1px; }
+.emb-ev .ui-cal-event__head { flex: 1; }
+.emb-ev__hora { font-weight: 600; opacity: .85; margin-right: 5px; }
+.emb-ev--angosto .emb-ev__hora { margin-right: 0; }
+.emb-ev__meta { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); }
+
+.emb-sombra { position: absolute; left: 2px; right: 2px; z-index: 5; pointer-events: none; border-radius: 7px; padding: 3px 7px;
+  font-size: 11px; font-weight: 800; color: var(--ui-text); border: 2px dashed var(--ui-text); background: color-mix(in srgb, var(--ui-text) 10%, transparent); }
+
+/* Popover del bloque (opaco: regla de flotantes) */
+.emb-pop { position: fixed; width: min(380px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow: auto; z-index: 60;
+  color: var(--ui-text); background: var(--ui-popover-bg); border: 1px solid var(--ui-border-main); border-top-color: var(--ui-sheen);
+  border-radius: var(--ui-radius-card); box-shadow: 0 22px 48px -14px rgba(0,0,0,.6); padding: var(--ui-s3) var(--ui-s4) var(--ui-s4); }
+.emb-pop__cab { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s2); margin-bottom: var(--ui-s2); }
+.emb-pop__cuerpo { display: grid; gap: var(--ui-s2); }
+.emb-pop__titulo input, .emb-pop__titulo { font-weight: 800; font-size: 15px; }
+.emb-pop__cuando { margin: 0; font-size: 12.5px; color: var(--ui-muted); }
+.emb-pop__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.emb-pop__aquien { font-size: 12.5px; color: var(--ui-muted); }
+.emb-pop__texto, .emb-pop__texto textarea { min-height: 130px; font-size: 13px; }
+.emb-pop__nota { margin: 0; font-size: 12px; color: var(--ui-faint); }
+.emb-pop__pie { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.emb-pop__sp { flex: 1; }
+
+/* Modal «Nuevo» */
+.emb-modal.emb-modal { width: min(640px, 100%); }
+.emb-modal__cuerpo { display: grid; gap: var(--ui-s4); padding: 0 var(--ui-s6) var(--ui-s4); }
+.emb-tipos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-s2); }
+.emb-tipo { --c: var(--emb-dari); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; text-align: left;
+  padding: var(--ui-s3); border-radius: var(--ui-radius-control); cursor: pointer; color: var(--ui-text);
+  background: transparent; border: 1px solid var(--ui-border-main); transition: border-color .15s, background .15s; }
+.emb-tipo > svg { grid-row: span 2; width: 20px; height: 20px; color: var(--c); }
+.emb-tipo > span { font-size: 12px; color: var(--ui-muted); }
+.emb-tipo:hover { border-color: var(--ui-border-strong); }
+.emb-tipo.is-on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.emb-tipo:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.emb-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-s3); }
+.emb-campo { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--ui-muted); }
+.emb-campo--doble { grid-column: span 2; }
+.emb-campo--ancho { grid-column: 1 / -1; }
+.emb-nota { margin: 0; font-size: 12px; color: var(--ui-faint); }
+.emb-texto, .emb-texto textarea { min-height: 140px; }
+.emb-vars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ui-muted); }
+.emb-vars button { cursor: pointer; }
+.emb-previa { margin: 0; padding: var(--ui-s3); border-radius: var(--ui-radius-control); white-space: pre-wrap; font-size: 12.5px;
+  background: color-mix(in srgb, var(--ui-text) 5%, transparent); border: 1px dashed var(--ui-border-main); }
+.emb-modal__pie { display: flex; justify-content: flex-end; gap: var(--ui-s2); padding: var(--ui-s3) var(--ui-s6) var(--ui-s4); }
+
+@media (max-width: 640px) {
+  .emb-tipos { grid-template-columns: 1fr; }
+  .emb-campos { grid-template-columns: 1fr 1fr; }
+}

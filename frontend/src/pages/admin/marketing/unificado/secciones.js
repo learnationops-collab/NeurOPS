@@ -17,6 +17,8 @@ export const VISTAS = [
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },
     // Solo en Workshop (ADR-W526): leer lo que se mandó a cada taller, sin el asistente paso a paso.
     { value: 'broadcasts', label: 'Broadcasts', pregunta: 'Qué se mandó a cada taller y cómo le fue' },
+    // Solo en Workshop (ADR-W615): la semana de mensajes del taller, la de Dari y la automática, como un calendario.
+    { value: 'embudo', label: 'Funnel', pregunta: 'Qué mensaje sale cada día de la semana del taller' },
     // Solo en Stories (ADR-W608): el calendario, un día y el período entero.
     { value: 'calendario', label: 'Calendar', pregunta: 'Qué día rindió y qué keyword repetir' },
     { value: 'dia', label: 'Day', pregunta: 'Dónde se cae la secuencia y cuánto respondió cada keyword' },
@@ -26,7 +28,7 @@ export const VISTAS = [
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
     { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'cambio', 'leads'] },
-    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo', 'broadcasts'] },
+    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo', 'embudo', 'broadcasts'] },
     // Lo orgánico (ADR-W608): las stories de Instagram con sus métricas, sus keywords y la pieza de LM.
     { id: 'stories', label: 'Stories', Icono: CircleDashed, fuente: 'stories', vistas: ['calendario', 'dia', 'sdash'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },

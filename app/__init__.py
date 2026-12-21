@@ -217,6 +217,8 @@ def create_app(config_class=Config):
     app.register_blueprint(marketing_anuncios_bp, url_prefix='/api/marketing/anuncios')
     from app.api.marketing_stories import bp as marketing_stories_bp  # Marketing › Stories (ADR-W608)
     app.register_blueprint(marketing_stories_bp, url_prefix='/api/marketing/stories')
+    from app.api.workshop_embudo import bp as workshop_embudo_bp  # Workshop › Embudo (ADR-W615)
+    app.register_blueprint(workshop_embudo_bp, url_prefix='/api/workshop/embudo')
 
     # Programas y segmentos (ADR-W177): admin y las dos direcciones, en su before_request.
     from app.api.programas_segmentos import bp as programas_segmentos_bp

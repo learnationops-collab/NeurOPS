@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop › Embudo · mockup</title>
+<meta name="claude:search" content="Mockup de una pantalla para configurar la secuencia de mensajes de un taller en vivo: día de arranque, mensajes por día y sus horas. Muestra la semana en columnas con tarjetas por mensaje y un panel lateral para editar el texto y dónde sale (grupo, privado, plantilla). Tablero oscuro tipo planificador semanal.">
+<style>:root{--ln-page-bg:radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e)}</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup (19/12/2026, reunión de Ventas del 17/12): la vista de dirección del embudo del taller. Mario elige el día
+   en que arranca y cuántos mensajes salen por día, y edita en un solo lugar lo que pega Dari en el grupo, lo que sale
+   solo por privado y las plantillas de Meta. Datos reales: el estándar y el taller del sábado 26/12 (17:00 AR). */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#d9a441;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.08));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.92));--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.mk{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+main{max-width:1320px;margin:0 auto;padding:24px 28px 60px;display:grid;gap:16px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+[data-tema-modo="claro"] .glass{background:var(--ln-window-bg,#fff)}
+.lbl{font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.cab{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cab h1{font-size:28px;font-weight:900}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--bd);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;color:var(--t2)}
+.seg button.on{background:var(--mg);color:#fff}
+.seg button:disabled{opacity:.35;cursor:default}
+.btn{white-space:nowrap;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.cta{white-space:nowrap;height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.badge{height:20px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--mg)) 18%,transparent);color:var(--c,var(--mg))}
+/* configuración */
+.conf{padding:16px 18px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.conf .campo{display:grid;gap:7px}
+.conf .nota{font-size:12px;color:var(--t2);max-width:340px;line-height:1.45}
+.horas{display:flex;gap:6px}
+.horas input{width:68px;height:32px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.04);text-align:center;font-weight:800;font-size:12.5px}
+/* tablero */
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.semana{display:grid;gap:10px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.dia{padding:12px;display:grid;gap:8px;align-content:start;min-height:300px}
+.dia .dcab{display:flex;align-items:baseline;gap:8px;padding:2px 2px 6px;border-bottom:1px solid var(--bd2)}
+.dia .dcab h3{font-size:15px;font-weight:900;text-transform:capitalize}
+.dia .dcab small{font-size:11px;color:var(--t3);font-weight:700}
+.dia.apagado{opacity:.55;border-style:dashed;background:transparent;align-content:start}
+.dia.apagado:hover{opacity:1}
+.dia .vacio{font-size:12px;color:var(--t3);padding:4px 2px}
+.dia.vivo{border-color:color-mix(in srgb,var(--mg) 55%,transparent)}
+.msg{display:grid;gap:5px;padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--bd2);cursor:pointer;text-align:left;width:100%}
+.msg:hover{border-color:var(--bd)}
+.msg.sel{border-color:var(--mg);background:color-mix(in srgb,var(--mg) 9%,transparent)}
+.msg .l1{display:flex;align-items:center;gap:7px}
+.msg .h{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;width:40px}
+.msg .t{font-size:12.5px;font-weight:700;line-height:1.3;flex:1;min-width:0}
+.msg .l2{display:flex;gap:5px;flex-wrap:wrap;padding-left:47px}
+.msg.libre{border-style:dashed;background:transparent;color:var(--t3)}
+.msg.libre .t{font-weight:600}
+.sep{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);padding:6px 2px 0}
+/* panel */
+.panel{padding:16px;display:grid;gap:14px;position:sticky;top:60px}
+.panel h2{font-size:16px;font-weight:900}
+.panel textarea{width:100%;min-height:150px;border-radius:11px;border:1px solid var(--bd);background:rgba(255,255,255,.04);padding:10px 11px;font-size:13px;line-height:1.5;resize:vertical}
+.panel .fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.salida{display:grid;gap:8px;padding:11px;border-radius:12px;border:1px solid var(--bd2);background:rgba(255,255,255,.03)}
+.salida .sc{display:flex;align-items:center;gap:9px}
+.salida .sc b{font-size:13px;font-weight:800;flex:1}
+.salida p{font-size:12px;color:var(--t2);line-height:1.45}
+.sw{width:36px;height:20px;border-radius:20px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;border:0;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:19px}
+.vars{display:flex;gap:5px;flex-wrap:wrap}
+.vars code{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.08);cursor:pointer}
+/* plantillas */
+.tabla{width:100%;border-collapse:collapse;font-size:13px}
+.tabla th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bd)}
+.tabla td{padding:12px;border-bottom:1px solid var(--bd2);vertical-align:top}
+.tabla td p{color:var(--t2);font-size:12.5px;line-height:1.45;max-width:520px}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t2)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.aviso{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.aviso svg{color:var(--warn);margin-top:2px}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup</b>
+  <b>Vista</b><button class="on" data-vista="embudo">Embudo</button><button data-vista="plantillas">Plantillas de Meta</button>
+  <b>Tema</b><button class="on" data-modo="oscuro">Oscuro</button><button data-modo="claro">Claro</button>
+</div>
+
+<main>
+  <div class="cab">
+    <div>
+      <div class="lbl">Workshop › Embudo</div>
+      <h1>Taller del sábado 26/12 · 17:00</h1>
+    </div>
+    <div class="sp"></div>
+    <div class="seg" id="ambito"><button class="on" data-a="taller">Este taller</button><button data-a="estandar">Estándar</button></div>
+    <button class="btn"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg>Mensaje</button>
+    <button class="cta">Guardar</button>
+  </div>
+
+  <section class="glass conf">
+    <div class="campo">
+      <span class="lbl">Arranca</span>
+      <div class="seg" id="arranque"></div>
+    </div>
+    <div class="campo">
+      <span class="lbl">Mensajes por día</span>
+      <div class="seg" id="porDia"><button data-n="2">2</button><button class="on" data-n="3">3</button><button data-n="4">4</button></div>
+    </div>
+    <div class="campo">
+      <span class="lbl">A qué hora</span>
+      <div class="horas" id="horas"></div>
+    </div>
+    <p class="nota" id="notaConf"></p>
+  </section>
+
+  <div id="vEmbudo" class="cuerpo">
+    <div style="display:grid;gap:10px">
+      <div class="leyenda">
+        <span><span class="badge" style="--c:var(--wa)">Grupo</span> lo pega Dari</span>
+        <span><span class="badge" style="--c:var(--az)">Privado</span> sale solo a quien respondió</span>
+        <span><span class="badge" style="--c:var(--warn)">Plantilla</span> abre la conversación con quien no respondió</span>
+      </div>
+      <div class="semana" id="semana"></div>
+    </div>
+    <aside class="glass panel" id="panel"></aside>
+  </div>
+
+  <section id="vPlantillas" class="glass oculto" style="padding:6px 6px 10px">
+    <table class="tabla">
+      <thead><tr><th>Plantilla</th><th>Cuándo se usa</th><th>Texto</th><th>Meta</th></tr></thead>
+      <tbody id="tPlantillas"></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const TALLER = 5;   // sábado
+const FECHAS = { lunes: '21/12', martes: '22/12', 'miércoles': '23/12', jueves: '24/12', viernes: '25/12', 'sábado': '26/12' };
+
+// Antes del día: una cola en orden. Se reparte desde el día de arranque, N por día, en las horas elegidas.
+const COLA = [
+  { t: 'Bienvenida y qué van a aprender', g: 'nuevos', p: false },
+  { t: 'Pregunta de calentamiento', g: 'ambos', p: false },
+  { t: 'Dolor 1 · Procrastinación y desgaste', g: 'ambos', p: true },
+  { t: 'Dolor 2 · Olvido y puntaje que no sube', g: 'ambos', p: true },
+  { t: 'Dolor 3 · Horas que no rinden', g: 'ambos', p: true },
+  { t: 'Recordatorio de fecha y hora', g: 'ambos', p: true, plantilla: 'whorkshop_1d' },
+  { t: 'Caso 1 · Kiandra (con su captura)', g: 'ambos', p: true },
+];
+// El día del taller: cada uno se ata a la hora de inicio (si el vivo se mueve, se mueven con él).
+const VIVO = [
+  { r: -210, t: 'Caso 2 · Ariel (con su captura)', p: true },
+  { r: -150, t: 'Caso 3 · Angela (con su captura)', p: true },
+  { r: -90, t: 'Caso 4 · Anita (con su captura)', p: true },
+  { r: -60, t: 'Video circular · Mario en cámara', p: false },
+  { r: -45, t: 'Caso 5 · Any (con su captura)', p: true },
+  { r: -15, t: 'Link · 15 min antes', p: true },
+  { r: -5, t: 'Link · 5 min antes', p: true },
+  { r: 0, t: 'Link · arrancamos', p: true },
+  { r: 10, t: 'Link · 10 min', p: true },
+  { r: 20, t: 'Link · 20 min (último)', p: true },
+  { r: 120, t: 'Caso 6 · Rebeca + agenda', p: true },
+];
+const PLANTILLAS = [
+  { n: 'invitacion_clase_antiguos', c: 'El viernes 20:30, a los leads de talleres anteriores que no se anotaron', tx: 'Hola {{1}}, este sábado {{2}} damos otra clase en vivo…', e: 'Aprobada' },
+  { n: 'whorkshop_1d', c: 'Recordatorio de fecha y hora, a quien no escribió en las últimas 24 h', tx: 'Hola {{1}}, mañana {{2}} a las {{3}} es el taller. Te dejo el link: {{4}}', e: 'Aprobada' },
+];
+const INICIO = 17 * 60;
+let estado = { arranca: 2, porDia: 3, horas: ['13:00', '20:30', '22:30', '23:30'], sel: 'c0' };
+
+const $ = s => document.querySelector(s);
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+function repartir() {
+  const dias = DIAS.slice(estado.arranca, TALLER);
+  const lugares = dias.length * estado.porDia;
+  const porDia = dias.map((d, i) => ({ d, items: [] }));
+  for (let k = 0; k < lugares; k++) {
+    const i = Math.floor(k / estado.porDia), j = k % estado.porDia;
+    porDia[i].items.push(COLA[k] ? { ...COLA[k], id: 'c' + k, h: estado.horas[j] } : { libre: true, id: 'l' + k, h: estado.horas[j] });
+  }
+  return { porDia, sobran: COLA.slice(lugares), lugares };
+}
+
+function chips(m) {
+  let s = `<span class="badge" style="--c:var(--wa)">Grupo${m.g === 'nuevos' ? ' · nuevos' : ''}</span>`;
+  if (m.p) s += `<span class="badge" style="--c:var(--az)">Privado</span>`;
+  if (m.plantilla) s += `<span class="badge" style="--c:var(--warn)">Plantilla</span>`;
+  return s;
+}
+function tarjeta(m) {
+  if (m.libre) return `<button class="msg libre" data-id="${m.id}"><div class="l1"><span class="h">${m.h}</span><span class="t">Lugar libre · sumá un mensaje</span></div></button>`;
+  return `<button class="msg${estado.sel === m.id ? ' sel' : ''}" data-id="${m.id}"><div class="l1"><span class="h">${m.h}</span><span class="t">${m.t}</span></div><div class="l2">${chips(m)}</div></button>`;
+}
+
+function pintar() {
+  $('#arranque').innerHTML = DIAS.slice(0, TALLER).map((d, i) => `<button data-i="${i}" class="${i === estado.arranca ? 'on' : ''}">${d.slice(0, 3)}</button>`).join('');
+  $('#horas').innerHTML = estado.horas.slice(0, estado.porDia).map(h => `<input value="${h}">`).join('');
+  const { porDia, sobran, lugares } = repartir();
+  $('#notaConf').innerHTML = sobran.length
+    ? `<b style="color:var(--warn)">No entran ${sobran.length}</b>: ${sobran.map(m => m.t).join(', ')}. Arrancá antes o subí los mensajes por día.`
+    : `Antes del sábado hay ${lugares} lugares y ${COLA.length} mensajes en la cola: quedan ${lugares - COLA.length} libres. Cambiar el arranque reparte la cola de nuevo; el orden no cambia.`;
+  const previos = DIAS.slice(0, estado.arranca).map((d, i) => `<section class="glass dia apagado"><div class="dcab"><h3>${d}</h3><small>${FECHAS[d]}</small></div><p class="vacio">Sin mensajes</p><button class="btn" data-i="${i}">Arrancar acá</button></section>`);
+  const cols = previos.concat(porDia.map(({ d, items }) => `<section class="glass dia"><div class="dcab"><h3>${d}</h3><small>${FECHAS[d]}</small></div>${items.map(tarjeta).join('')}</section>`));
+  const vivo = VIVO.map((m, k) => ({ ...m, g: 'ambos', id: 'v' + k, h: hhmm(INICIO + m.r) }));
+  cols.push(`<section class="glass dia vivo"><div class="dcab"><h3>sábado</h3><small>26/12 · taller 17:00</small></div><div class="sep">Atados a la hora del vivo</div>${vivo.map(tarjeta).join('')}</section>`);
+  $('#semana').style.setProperty('--n', cols.length);
+  $('#semana').innerHTML = cols.join('');
+  panel([...porDia.flatMap(x => x.items), ...vivo].find(m => m.id === estado.sel));
+}
+
+function panel(m) {
+  if (!m || m.libre) { $('#panel').innerHTML = '<div class="lbl">Mensaje</div><p style="color:var(--t2);font-size:13px">Elegí un mensaje de la semana para editarlo.</p>'; return; }
+  const vivo = m.id.startsWith('v');
+  $('#panel').innerHTML = `
+    <div class="lbl">${vivo ? 'El día del taller' : 'Antes del taller · lugar ' + (+m.id.slice(1) + 1) + ' de la cola'}</div>
+    <h2>${m.t}</h2>
+    <div class="fila">
+      ${vivo ? `<span class="badge" style="--c:var(--mg)">${m.r === 0 ? 'Al empezar' : (m.r < 0 ? -m.r + ' min antes' : m.r + ' min después')}</span>`
+             : `<button class="btn">↑ Antes</button><button class="btn">↓ Después</button>`}
+    </div>
+    <textarea>Hola! 👋 ${m.t.split('·').pop().trim()}…\n\nEl sábado {fecha} a las {hora} lo vemos en vivo: {meet}</textarea>
+    <div class="vars"><code>{fecha}</code><code>{hora}</code><code>{meet}</code><code>{grupo}</code><code>{nombre}</code></div>
+    <div class="salida">
+      <div class="sc"><span class="badge" style="--c:var(--wa)">Grupo</span><b>Dari lo pega en</b>
+        <div class="seg"><button class="${m.g === 'nuevos' ? '' : 'on'}">Ambos</button><button class="${m.g === 'nuevos' ? 'on' : ''}">Nuevos</button><button>Antiguos</button></div></div>
+      <p>Le aparece en su semana con el botón para copiar y abrir el grupo.</p>
+    </div>
+    <div class="salida">
+      <div class="sc"><span class="badge" style="--c:var(--az)">Privado</span><b>Sale solo, mismo texto</b><button class="sw${m.p ? ' on' : ''}"></button></div>
+      <p>${m.p ? 'A los anotados que respondieron algún mensaje (ventana de 24 h abierta). Sin {grupo}.' : 'Solo va al grupo.'}</p>
+      ${m.plantilla ? `<div class="aviso"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>A quien no respondió le sale la plantilla <b>${m.plantilla}</b> en su lugar: Meta no deja escribir texto libre fuera de las 24 h.</span></div>` : ''}
+    </div>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i) { estado.arranca = +b.dataset.i; pintar(); }
+  else if (b.dataset.n) { estado.porDia = +b.dataset.n; document.querySelectorAll('#porDia button').forEach(x => x.classList.toggle('on', x === b)); pintar(); }
+  else if (b.dataset.id) { estado.sel = b.dataset.id; pintar(); }
+  else if (b.dataset.a) document.querySelectorAll('#ambito button').forEach(x => x.classList.toggle('on', x === b));
+  else if (b.dataset.vista) {
+    document.querySelectorAll('[data-vista]').forEach(x => x.classList.toggle('on', x === b));
+    $('#vEmbudo').classList.toggle('oculto', b.dataset.vista !== 'embudo');
+    $('#vPlantillas').classList.toggle('oculto', b.dataset.vista !== 'plantillas');
+  } else if (b.dataset.modo) {
+    document.documentElement.dataset.temaModo = b.dataset.modo;
+    document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b));
+  }
+});
+$('#tPlantillas').innerHTML = PLANTILLAS.map(p => `<tr><td><b>${p.n}</b></td><td><p>${p.c}</p></td><td><p>${p.tx}</p></td><td><span class="badge" style="--c:var(--ok)">${p.e}</span></td></tr>`).join('');
+pintar();
+</script>
+</body>
+</html>

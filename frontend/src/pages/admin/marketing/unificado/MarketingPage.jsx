@@ -28,6 +28,7 @@ import CambioSetting from '../setting-cambio/CambioSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import BroadcastsWorkshop from '../../workshop/broadcasts/BroadcastsWorkshop';
+import EmbudoWorkshop from '../../workshop/embudo/EmbudoWorkshop';
 import CalendarioStories from '../stories/CalendarioStories';
 import DiaStories from '../stories/DiaStories';
 import DashboardStories from '../stories/DashboardStories';
@@ -39,8 +40,8 @@ import './unificado.css';
 
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
-const SIN_FILTRO = new Set(['nuevo', 'broadcasts', 'dia']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, broadcasts: BroadcastsWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
+const SIN_FILTRO = new Set(['nuevo', 'embudo', 'broadcasts', 'dia']);
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, embudo: EmbudoWorkshop, broadcasts: BroadcastsWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,

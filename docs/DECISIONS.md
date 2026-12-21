@@ -5248,3 +5248,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El contador de la extensión sigue para ver el número en vivo (con el arreglo del mosaico «N más», extensión 1.0.3).
 - **Qué se pierde:** si alguien del equipo entra con otro nombre, cuenta como asistente hasta sumarlo a `EQUIPO`. Sin la marca de Dari no hay conteos del pitch. Meet borra la asistencia a los 30 días.
 - **Consecuencias:** la cuenta dueña de la reunión (la de Mario) tiene que conectar `meet_asistencia` una vez; si Google la rechaza, avisa a los admins y vuelve a mandar el contador.
+
+## ADR-W615: Workshop › Funnel, la semana de mensajes del taller como un Google Calendar
+
+- **Fecha:** 2026-12-21 · **Estado:** implementada · **Subsistema:** Workshop (`app/services/workshop_embudo_service.py`, `app/api/workshop_embudo.py` en `/api/workshop/embudo`; `frontend/src/pages/admin/workshop/embudo/`; vista `embudo` de Marketing › Workshop). Usa los mensajes del grupo de ADR-W460 y los pasos del broadcast de ADR-W259 sin cambiarles el envío. Mockup aprobado: `docs/mockups/workshop-embudo/v5.html`.
+- **Contexto:** reunión de Ventas del 17/12: Mario quiere configurar desde Dirección el embudo de mensajes del taller (arranca el miércoles, 3 por día hasta el viernes, muchos el sábado) y poder cambiar el día de arranque, las plantillas y los mensajes individuales y de grupo en un solo lugar. Hoy los mensajes de Dari y los automáticos viven en dos herramientas distintas. Se descartaron, sobre mockups, las columnas por día (no entraban), la agenda y la línea de tiempo; Mario eligió el formato de Google Calendar y pidió sacar los controles de configuración: con «Nuevo» y «Guardar como plantilla» alcanza.
+- **Decisión:**
+  - Una semana de lunes a sábado (o más, si hay mensajes antes o después) con un bloque por mensaje: verde los de Dari (los pega en el grupo), azul los automáticos (salen solos por WhatsApp), partido si los dos van a la misma hora. Las plantillas de Meta llevan un punto con su estado.
+  - Arrastrar un bloque cambia día y hora (de a 5 min el día del taller, de a 15 el resto); un automático relativo al vivo sigue relativo. Clic en un bloque abre su detalle para editar título, texto y grupo, borrar o activar; clic en un hueco o «Nuevo» crea.
+  - «Nuevo» elige Dari o automático. Un automático «solo a quien respondió» es texto libre a los que tocaron «Darme acceso» (dentro de las 24 h de Meta) y sale con los demás si el taller ya está activo. «A todos los anotados» crea una plantilla de Meta desde acá (las variables pasan a `{{n}}` con ejemplos) y queda en borrador hasta que Meta la aprueba.
+  - Variables por tipo, según lo que el envío completa hoy: automáticos `{nombre}`, `{fecha}`, `{hora}`, `{meet}`; Dari `{fecha}`, `{hora}`, `{meet}`.
+  - «Guardar como plantilla» pasa las dos listas del taller a ser el estándar con que arranca cada taller nuevo.
+  - Los pasos por taller suben de 15 a 40 (`MAX_PASOS`).
+- **Qué se pierde (nombrado):** el texto de una plantilla de Meta no se edita (se crea otra); un paso con botón o link se edita en la herramienta del broadcast. Lo que ya salió queda fijo. El rol `workshop` no ve el Funnel.
+- **Consecuencias:** sin migración. El día de arranque se cambia moviendo los bloques; no hay un control aparte.

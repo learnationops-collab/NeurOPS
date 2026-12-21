@@ -27,7 +27,7 @@ UTC = ZoneInfo('UTC')
 MODOS = ('ahora', 'relativo', 'hora')
 A_QUIEN = ('todos', 'no_respondieron', 'tocaron', 'etiqueta')
 VARIABLES = ('nombre', 'hora', 'fecha', 'meet', 'grupo')
-MAX_PASOS = 15
+MAX_PASOS = 40  # el Embudo (ADR-W615) suma automáticos a mano; 15 ya no alcanzaba
 TIPOS = ('plantilla', 'mensaje')
 LARGO_MENSAJE = 1024
 VENTANA = timedelta(hours=24)

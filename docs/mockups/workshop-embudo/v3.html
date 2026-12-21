@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop › Embudo v3 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v3 (19/12/2026): Santi eligió la línea de tiempo del v2 («mejorala»). Cambios:
+   · Cada punto lleva su título al lado; si dos se pisan, el segundo baja a otro carril (la fila crece).
+   · El sábado suma una lupa: 16:30–17:30 abierto, donde los links salen cada 5–10 min.
+   · Color por canal: verde = solo grupo; mitad verde/azul = grupo + privado; borde amarillo = va con plantilla.
+   · Arrastrar un punto mueve su hora (de a 15 min antes del sábado, de a 5 min el sábado); suelto, queda fijado.
+   · A la derecha de cada día, cuántos mensajes salen y cuántos por privado.
+   Datos: taller del sábado 26/12 a las 17:00. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#e0b04a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.07));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.96));--fondo:#0b1042;--r:16px}
+[data-tema-modo="claro"]{--fondo:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:24px 24px 80px;display:grid;gap:16px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+[data-tema-modo="claro"] .glass{background:#fff}
+.lbl{font-size:11px;font-weight:800;color:var(--t3)}
+.cab{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.cab h1{font-size:30px;font-weight:900;line-height:1.1}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--bd);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--t2)}
+.seg button.on{background:var(--mg);color:#fff}
+.btn{white-space:nowrap;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer}
+.cta{white-space:nowrap;height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip{height:20px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;white-space:nowrap;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+/* configuración */
+.conf{padding:14px 18px;display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.conf .campo{display:flex;gap:10px;align-items:center}
+.horas{display:flex;gap:6px}
+.horas input{width:64px;height:34px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.04);text-align:center;font-weight:800;font-size:13px}
+.resumen{font-size:12.5px;color:var(--t2);flex-basis:100%;display:flex;gap:16px;flex-wrap:wrap}
+.resumen b{color:var(--t1)}.resumen .mal{color:var(--warn)}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--t2);align-items:center}
+.leyenda span{display:inline-flex;align-items:center;gap:7px}
+.leyenda i{width:14px;height:14px;border-radius:50%;display:inline-block}
+/* línea de tiempo */
+.tl{padding:10px 0 6px}
+.fila{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;align-items:stretch;border-top:1px solid var(--bd2)}
+.fila:first-child{border-top:0}
+.fila .dn{padding:12px 16px;display:grid;align-content:center;gap:2px}
+.fila .dn h3{font-size:15px;font-weight:900;text-transform:capitalize}
+.fila .dn small{font-size:11.5px;color:var(--t3);font-weight:700}
+.fila .cuenta{padding:12px 14px;display:grid;align-content:center;justify-items:end;gap:3px;font-size:11.5px;color:var(--t3);font-weight:700}
+.fila .cuenta b{font-size:18px;color:var(--t1);font-weight:900}
+.eje{position:relative;height:26px}
+.eje span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:11px;color:var(--t3);font-weight:700}
+.pista{position:relative;--h:64px;height:var(--h);touch-action:none}
+.pista .guia{position:absolute;top:0;bottom:0;width:1px;background:var(--bd2)}
+.pista .linea{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--bd);border-radius:2px}
+.pista .tramo{position:absolute;top:50%;height:2px;background:color-mix(in srgb,var(--mg) 55%,transparent)}
+.punto{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:0;padding:0;cursor:grab;
+  background:var(--wa);box-shadow:0 0 0 3px var(--fondo);z-index:2}
+.punto.priv{background:conic-gradient(var(--wa) 0 50%,var(--az) 0)}
+.punto.plant{box-shadow:0 0 0 3px var(--fondo),0 0 0 5px var(--warn)}
+.punto.libre{background:var(--fondo);border:2px dashed var(--t3);cursor:pointer}
+.punto.sel{box-shadow:0 0 0 3px var(--fondo),0 0 0 6px var(--mg)}
+.punto.fijo::after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--t1)}
+.punto:active{cursor:grabbing}
+.rotulo{position:absolute;font-size:11.5px;font-weight:700;color:var(--t2);white-space:nowrap;padding:1px 6px;border-radius:6px;cursor:pointer;line-height:16px;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.rotulo b{color:var(--t1);font-weight:900;margin-right:5px;font-variant-numeric:tabular-nums}
+.rotulo:hover,.rotulo.sel{background:color-mix(in srgb,var(--mg) 18%,transparent);color:var(--t1)}
+.rotulo.libre{color:var(--t3);font-weight:600}
+.tick{position:absolute;width:1px;background:var(--bd)}
+.vivo{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--mg);z-index:1}
+.vivo span{position:absolute;top:2px;left:6px;font-size:10.5px;font-weight:900;color:var(--mg);white-space:nowrap}
+.fila.off{opacity:.5}
+.fila.off .pista{display:flex;align-items:center;padding-left:6px}
+.arr{font-size:12px;font-weight:800;color:var(--t2);background:none;border:1px dashed var(--bd);border-radius:9px;padding:7px 12px;cursor:pointer}
+.fila.off:hover{opacity:1}
+.lupa{grid-column:2;margin:-4px 0 10px;border:1px solid color-mix(in srgb,var(--mg) 40%,transparent);border-radius:12px;background:color-mix(in srgb,var(--mg) 5%,transparent)}
+.lupa .lt{display:flex;justify-content:space-between;padding:6px 10px 0;font-size:10.5px;font-weight:800;color:var(--mg)}
+.zoom{position:absolute;height:6px;top:calc(50% - 3px);border-radius:4px;border:1px solid color-mix(in srgb,var(--mg) 60%,transparent);background:color-mix(in srgb,var(--mg) 12%,transparent)}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--pop);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;display:none}
+/* cajón */
+.cajon{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:40;background:var(--pop);backdrop-filter:blur(18px);border-left:1px solid var(--bd);padding:20px;display:grid;gap:14px;align-content:start;overflow:auto;transform:translateX(105%);transition:transform .2s}
+.cajon.abierto{transform:none}
+.cajon h2{font-size:18px;font-weight:900;line-height:1.25;padding-right:40px}
+.cajon textarea{width:100%;min-height:160px;border-radius:11px;border:1px solid var(--bd);background:rgba(255,255,255,.04);padding:11px 12px;font-size:14px;line-height:1.5;resize:vertical}
+.cajon .cuando{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--t2)}
+.cajon .cuando input{width:76px;height:34px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.04);text-align:center;font-weight:800}
+.vars{display:flex;gap:5px;flex-wrap:wrap}
+.vars code{font-size:11.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.08)}
+.salida{display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid var(--bd2)}
+.salida .sc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.salida .sc b{font-size:13.5px;font-weight:800;flex:1}
+.salida p{font-size:12.5px;color:var(--t2);line-height:1.45}
+.sw{width:38px;height:22px;border-radius:22px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;border:0;flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}.sw.on::after{left:19px}
+.x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:18px}
+.aviso{font-size:12.5px;line-height:1.45;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+@media (max-width:760px){.fila{grid-template-columns:72px minmax(0,1fr)}.fila .cuenta{display:none}.lupa{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.cajon{transition:none}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup v3</b>
+  <b>Tema</b><button class="on" data-modo="oscuro">Oscuro</button><button data-modo="claro">Claro</button>
+</div>
+
+<main>
+  <div class="cab">
+    <div>
+      <div class="lbl">Workshop › Embudo</div>
+      <h1>Taller del sábado 26/12 · 17:00</h1>
+    </div>
+    <div class="sp"></div>
+    <div class="seg" id="ambito"><button class="on" data-a="1">Este taller</button><button data-a="1">Estándar</button></div>
+    <button class="btn">+ Mensaje</button>
+    <button class="cta">Guardar</button>
+  </div>
+
+  <section class="glass conf">
+    <div class="campo"><span class="lbl">Arranca</span><div class="seg" id="arranque"></div></div>
+    <div class="campo"><span class="lbl">Por día</span><div class="seg" id="porDia"><button data-n="2">2</button><button class="on" data-n="3">3</button><button data-n="4">4</button></div></div>
+    <div class="campo"><span class="lbl">Horas</span><div class="horas" id="horas"></div></div>
+    <div class="resumen" id="resumen"></div>
+  </section>
+
+  <div class="leyenda">
+    <span><i style="background:var(--wa)"></i>Solo al grupo (lo pega Dari)</span>
+    <span><i style="background:conic-gradient(var(--wa) 0 50%,var(--az) 0)"></i>Grupo + privado (sale solo)</span>
+    <span><i style="background:var(--wa);box-shadow:0 0 0 2px var(--fondo),0 0 0 4px var(--warn)"></i>Con plantilla de Meta</span>
+    <span><i style="border:2px dashed var(--t3)"></i>Lugar libre</span>
+    <span>Arrastrá un punto para cambiar su hora</span>
+  </div>
+
+  <section class="glass tl" id="tl"></section>
+</main>
+
+<div class="tip" id="tip"></div>
+<aside class="cajon" id="cajon"></aside>
+
+<script>
+{
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const FECHAS = ['21/12', '22/12', '23/12', '24/12', '25/12', '26/12'];
+const TALLER = 5, INICIO = 17 * 60;
+const A = 10 * 60, B = 24 * 60;              // eje del día: 10 a 24 h
+const ZA = 16 * 60 + 30, ZB = 17 * 60 + 30;  // lupa del sábado
+const COLA = [
+  { t: 'Bienvenida y qué van a aprender', g: 'nuevos', p: false },
+  { t: 'Pregunta de calentamiento', g: 'ambos', p: false },
+  { t: 'Dolor 1 · Procrastinación y desgaste', g: 'ambos', p: true },
+  { t: 'Dolor 2 · Olvido y puntaje que no sube', g: 'ambos', p: true },
+  { t: 'Dolor 3 · Horas que no rinden', g: 'ambos', p: true },
+  { t: 'Recordatorio de fecha y hora', g: 'ambos', p: true, plantilla: 'whorkshop_1d' },
+  { t: 'Caso 1 · Kiandra', g: 'ambos', p: true },
+];
+const VIVO = [
+  [-210, 'Caso 2 · Ariel', true], [-150, 'Caso 3 · Angela', true], [-90, 'Caso 4 · Anita', true],
+  [-60, 'Video circular de Mario', false], [-45, 'Caso 5 · Any', true], [-15, 'Link · 15 min antes', true],
+  [-5, 'Link · 5 min antes', true], [0, 'Link · arrancamos', true], [10, 'Link · 10 min', true],
+  [20, 'Link · 20 min (último)', true], [120, 'Caso 6 · Rebeca + agenda', true],
+].map(([r, t, p], k) => ({ id: 'v' + k, r, t, p, g: 'ambos' }));
+const s = { arranca: 2, porDia: 3, horas: ['13:00', '20:30', '22:30', '23:30'], sel: null, fijos: {} };
+const $ = q => document.querySelector(q);
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const aMin = h => { const [x, y] = h.split(':').map(Number); return x * 60 + y; };
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function semana() {
+  const dias = DIAS.map((d, i) => ({ i, d, f: FECHAS[i], items: [], off: i < s.arranca }));
+  let k = 0;
+  for (let i = s.arranca; i < TALLER; i++)
+    for (let j = 0; j < s.porDia; j++, k++) {
+      const id = COLA[k] ? 'c' + k : 'l' + k;
+      const m = s.fijos[id] ?? aMin(s.horas[j]);
+      dias[i].items.push(COLA[k] ? { ...COLA[k], id, m, n: k + 1 } : { libre: true, id, m });
+    }
+  dias[TALLER].items = VIVO.map(v => ({ ...v, m: s.fijos[v.id] ?? INICIO + v.r }));
+  dias.forEach(x => x.items.sort((a, b) => a.m - b.m));
+  return { dias, sobran: COLA.slice(k), lugares: k };
+}
+
+// Rótulos sin pisarse: cada uno toma el primer carril (arriba, abajo, más arriba, más abajo…) donde entra.
+function carriles(items, ancho, desde, hasta) {
+  const ocup = [];
+  return items.map(it => {
+    const x = (it.m - desde) / (hasta - desde) * ancho;
+    const w = Math.min(210, 30 + (it.libre ? 11 : it.t.length) * 6.4);
+    const izq = x + 12 + w > ancho;              // cerca del borde derecho, el rótulo va a la izquierda del punto
+    const a0 = izq ? x - 12 - w : x + 12, a1 = a0 + w + 6;
+    let c = 0;
+    while ((ocup[c] || []).some(([a, b]) => a0 < b && a1 > a)) c++;
+    (ocup[c] = ocup[c] || []).push([a0, a1]);
+    return { ...it, x, c, izq };
+  });
+}
+
+function pista(items, desde, hasta, ancho, conVivo, conZoom) {
+  const pos = m => ((m - desde) / (hasta - desde) * 100).toFixed(3);
+  const marcados = carriles(items, ancho, desde, hasta);
+  const nc = Math.max(1, ...marcados.map(m => m.c + 1));
+  const alto = 40 + Math.ceil(nc / 2) * 2 * 20;
+  const centro = alto / 2;
+  let html = '';
+  for (let h = Math.ceil(desde / 60) * 60; h <= hasta; h += 60) html += `<div class="guia" style="left:${pos(h)}%"></div>`;
+  html += '<div class="linea"></div>';
+  if (conZoom) html += `<div class="zoom" style="left:${pos(ZA)}%;width:${pos(ZA + (ZB - ZA)) - pos(ZA)}%"></div>`;
+  if (conVivo) html += `<div class="vivo" style="left:${pos(INICIO)}%"><span>Vivo 17:00</span></div>`;
+  for (const m of marcados) {
+    const arriba = m.c % 2 === 0, nivel = Math.floor(m.c / 2);
+    const y = arriba ? centro - 22 - nivel * 20 : centro + 6 + nivel * 20;
+    const cls = m.libre ? 'libre' : `${m.p ? 'priv' : ''} ${m.plantilla ? 'plant' : ''} ${s.fijos[m.id] != null ? 'fijo' : ''}`;
+    html += `<div class="tick" style="left:${pos(m.m)}%;top:${Math.min(y + 8, centro)}px;height:${Math.abs(centro - (y + 8))}px"></div>`;
+    html += `<button class="punto ${cls}${s.sel === m.id ? ' sel' : ''}" style="left:${pos(m.m)}%" data-id="${m.id}" aria-label="${esc(m.libre ? 'Lugar libre' : m.t)}"></button>`;
+    html += `<span class="rotulo${m.libre ? ' libre' : ''}${s.sel === m.id ? ' sel' : ''}" style="left:calc(${pos(m.m)}% ${m.izq ? '- 6px' : '+ 6px'});top:${y}px;${m.izq ? 'transform:translateX(-100%)' : ''}" data-id="${m.id}"><b>${hhmm(m.m)}</b>${esc(m.libre ? 'libre' : m.t)}</span>`;
+  }
+  return `<div class="pista" style="--h:${alto}px" data-desde="${desde}" data-hasta="${hasta}">${html}</div>`;
+}
+
+function pintar() {
+  $('#arranque').innerHTML = DIAS.slice(0, TALLER).map((d, i) => `<button data-i="${i}" class="${i === s.arranca ? 'on' : ''}">${d.slice(0, 3)}</button>`).join('');
+  $('#horas').innerHTML = s.horas.slice(0, s.porDia).map((h, j) => `<input data-j="${j}" value="${h}">`).join('');
+  const { dias, sobran, lugares } = semana();
+  $('#resumen').innerHTML = `<span>Antes del sábado: <b>${lugares} lugares</b> para <b>${COLA.length} mensajes</b></span>` +
+    (sobran.length ? `<span class="mal"><b>No entran ${sobran.length}:</b> ${sobran.map(m => esc(m.t)).join(', ')}</span>` : `<span>${lugares - COLA.length} libres</span>`) +
+    `<span>Sábado: <b>${VIVO.length}</b> atados al vivo</span>`;
+
+  const tl = $('#tl');
+  const ancho = Math.max(300, (tl.clientWidth || 1100) - 120 - 92);
+  const eje = [];
+  for (let h = A / 60; h <= B / 60; h += 2) eje.push(`<span style="left:${((h * 60 - A) / (B - A) * 100).toFixed(2)}%">${h}h</span>`);
+  let html = `<div class="fila" style="border:0"><span></span><div class="eje">${eje.join('')}</div><span></span></div>`;
+  for (const x of dias) {
+    const nombre = `<div class="dn"><h3>${x.d}</h3><small>${x.f}${x.i === TALLER ? ' · taller' : ''}</small></div>`;
+    if (x.off) { html += `<div class="fila off">${nombre}<div class="pista" style="--h:52px"><button class="arr" data-i="${x.i}">Arrancar el ${x.d}</button></div><span></span></div>`; continue; }
+    const msgs = x.items.filter(m => !m.libre);
+    const cuenta = `<div class="cuenta"><b>${msgs.length}</b>${msgs.filter(m => m.p).length} por privado</div>`;
+    if (x.i !== TALLER) { html += `<div class="fila">${nombre}${pista(x.items, A, B, ancho, false, false)}${cuenta}</div>`; continue; }
+    const fuera = x.items.filter(m => m.m < ZA || m.m > ZB);
+    const dentro = x.items.filter(m => m.m >= ZA && m.m <= ZB);
+    html += `<div class="fila">${nombre}${pista(fuera, A, B, ancho, true, true)}${cuenta}</div>`;
+    html += `<div class="fila" style="border:0"><span></span><div class="lupa"><div class="lt"><span>16:30</span><span>Alrededor del vivo, de cerca</span><span>17:30</span></div>${pista(dentro, ZA, ZB, ancho, true, false)}</div><span></span></div>`;
+  }
+  tl.innerHTML = html;
+  cajon(dias.flatMap(x => x.items).find(m => m.id === s.sel));
+}
+
+function cajon(m) {
+  const c = $('#cajon');
+  if (!m) { c.classList.remove('abierto'); return; }
+  if (m.libre) {
+    c.innerHTML = `<button class="x" data-cerrar="1">×</button><div class="lbl">Lugar libre · ${hhmm(m.m)}</div><h2>Sumá un mensaje acá</h2><button class="cta">+ Mensaje nuevo</button>`;
+    c.classList.add('abierto'); return;
+  }
+  const vivo = m.id[0] === 'v';
+  const rel = vivo ? (m.m === INICIO ? 'al empezar el vivo' : m.m < INICIO ? `${INICIO - m.m} min antes del vivo` : `${m.m - INICIO} min después del vivo`) : '';
+  c.innerHTML = `<button class="x" data-cerrar="1">×</button>
+    <div class="lbl">${vivo ? 'Sábado · ' + rel : `${m.n}.º de la fila · antes del taller`}</div>
+    <h2>${esc(m.t)}</h2>
+    <div class="cuando">Sale a las <input value="${hhmm(m.m)}">${s.fijos[m.id] != null ? '<button class="btn" data-soltar="' + m.id + '">Volver a la hora del día</button>' : ''}</div>
+    ${vivo ? '' : '<div style="display:flex;gap:8px"><button class="btn">↑ Antes en la fila</button><button class="btn">↓ Después</button></div>'}
+    <textarea>Hola! 👋 ${esc(m.t.split('·').pop().trim())}…\n\nEl sábado {fecha} a las {hora} lo vemos en vivo: {meet}</textarea>
+    <div class="vars"><code>{fecha}</code><code>{hora}</code><code>{meet}</code><code>{grupo}</code><code>{nombre}</code></div>
+    <div class="salida"><div class="sc"><span class="chip" style="--c:var(--wa)">Grupo</span><b>Dari lo pega en</b>
+      <div class="seg"><button class="${m.g === 'nuevos' ? '' : 'on'}">Ambos</button><button class="${m.g === 'nuevos' ? 'on' : ''}">Nuevos</button><button>Antiguos</button></div></div></div>
+    <div class="salida"><div class="sc"><span class="chip" style="--c:var(--az)">Privado</span><b>Sale solo, mismo texto</b><button class="sw${m.p ? ' on' : ''}"></button></div>
+      <p>${m.p ? 'A los anotados que respondieron algún mensaje. Sin {grupo}.' : 'Solo va al grupo.'}</p>
+      ${m.plantilla ? `<div class="aviso">A quien no respondió en 24 h le sale la plantilla <b>${m.plantilla}</b> en su lugar.</div>` : ''}</div>`;
+  c.classList.add('abierto');
+}
+
+// Arrastrar un punto: cambia su hora y la deja fijada.
+let arr = null;
+const tip = $('#tip');
+document.addEventListener('pointerdown', e => {
+  const p = e.target.closest('.punto:not(.libre)'); if (!p) return;
+  const pi = p.closest('.pista');
+  arr = { id: p.dataset.id, pi, p, desde: +pi.dataset.desde, hasta: +pi.dataset.hasta, x0: e.clientX, movio: false };
+  p.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!arr) return;
+  if (Math.abs(e.clientX - arr.x0) > 3) arr.movio = true;
+  if (!arr.movio) return;
+  const r = arr.pi.getBoundingClientRect();
+  const paso = arr.id[0] === 'v' ? 5 : 15;
+  const m = Math.round((arr.desde + (e.clientX - r.left) / r.width * (arr.hasta - arr.desde)) / paso) * paso;
+  arr.m = Math.min(arr.hasta, Math.max(arr.desde, m));
+  arr.p.style.left = ((arr.m - arr.desde) / (arr.hasta - arr.desde) * 100) + '%';
+  tip.style.display = 'block'; tip.textContent = hhmm(arr.m);
+  tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY - 34 + 'px';
+});
+document.addEventListener('pointerup', () => {
+  if (!arr) return;
+  tip.style.display = 'none';
+  if (arr.movio && arr.m != null) s.fijos[arr.id] = arr.m;
+  s.sel = arr.id; arr = null; pintar();
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,.rotulo'); if (!b || b.classList.contains('punto') && !b.classList.contains('libre')) return;
+  if (b.dataset.i) { s.arranca = +b.dataset.i; s.sel = null; }
+  else if (b.dataset.n) { s.porDia = +b.dataset.n; document.querySelectorAll('#porDia button').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (b.dataset.soltar) delete s.fijos[b.dataset.soltar];
+  else if (b.dataset.id) s.sel = b.dataset.id;
+  else if (b.dataset.cerrar) s.sel = null;
+  else if (b.dataset.a) { document.querySelectorAll('#ambito button').forEach(x => x.classList.toggle('on', x === b)); return; }
+  else if (b.dataset.modo) { document.documentElement.dataset.temaModo = b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b)); return; }
+  else return;
+  pintar();
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.j != null && /^\d\d:\d\d$/.test(e.target.value)) { s.horas[+e.target.dataset.j] = e.target.value; pintar(); }
+});
+let anchoVisto = 0;
+const ro = new ResizeObserver(([en]) => { const w = Math.round(en.contentRect.width); if (w !== anchoVisto) { anchoVisto = w; pintar(); } });
+ro.observe($('#tl'));
+}
+</script>
+</body>
+</html>
