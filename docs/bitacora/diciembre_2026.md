@@ -1630,3 +1630,6 @@
 - Lista los anuncios hechos en el Administrador de anuncios para crearles su contraparte.
 - Arreglo: el puente de Drive perdía el link de cada archivo.
 - Falta cargar en Railway el token de Meta con permiso para crear anuncios (`META_ADS_WRITE_TOKEN`).
+
+### 21/12/2026 · «Escribirle» con las plantillas de cada paso (Academia ADR-438)
+- `GET /whatsapp/plantillas` (Academia) acepta `link`: las plantillas `paso_*` del +55 que llevan link se pueden mandar a mano desde «Escribirle».

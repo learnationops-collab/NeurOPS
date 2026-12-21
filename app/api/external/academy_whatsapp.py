@@ -1,6 +1,6 @@
 """El número de fulfillment para la Academia (ADR-W403, Academia ADR-288). Token de la Academia.
 
-  · GET  /whatsapp/plantillas?telefono=&nombre=  → {linea, plantillas: [{nombre, idioma, categoria, vista, botones}],
+  · GET  /whatsapp/plantillas?telefono=&nombre=&link=  → {linea, plantillas: [{nombre, idioma, categoria, vista, botones}],
                                                    ventana_hasta}
   · POST /whatsapp/escribir  {telefono, nombre, plantilla, idioma, valores} o {telefono, nombre, texto}, con
                              autor {email, nombre} → {wamid, texto, plantilla}
@@ -25,6 +25,9 @@ def _primer_nombre(nombre):
 @require_academy_token
 def whatsapp_plantillas():
     valores = {'nombre': _primer_nombre(request.args.get('nombre'))}
+    # El link de un paso de protocolo, para las plantillas paso_* que lo llevan (Academia ADR-438)
+    if request.args.get('link'):
+        valores['link'] = request.args.get('link')
     try:
         return jsonify(academia_escribir.plantillas(request.args.get('telefono'), valores, datetime.utcnow()))
     except EscrituraInvalida as e:
