@@ -1603,3 +1603,6 @@
 
 ### 21/12/2026 · Objeción logística o de miedo en el reporte (ADR-W617)
 - Al reportar un «No cerró», el closer elige primero si la objeción es logística o de miedo y después la explica. El tipo queda en la objeción, en la nota de Comunicación y en la tarjeta del reporte en Ágora.
+
+### 21/12/2026 · «Mis agendas» del setter coincide con el dashboard (ADR-W618)
+- Contaba todo el rango desde julio de una vez y a Pau le faltaba una agenda de diciembre (Maxino Noel, que tenía filas viejas de junio). Ahora cuenta mes por mes como el dashboard: diciembre da 45 en los dos.

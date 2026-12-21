@@ -5278,3 +5278,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la pantalla «¿Por qué no cerró?» pide primero el tipo (Logística / Miedo) y, al elegirlo, aparece el cuadro para explicarla, con el mismo mínimo de siempre. El tipo viaja como `objecion_tipo` y se guarda en `payload['tipo']` de la fila de la objeción, así que el texto sigue tal cual (el contrato de `objeciones_service`) y no hay migración. La nota en Comunicación dice «Objeción de miedo…» / «Objeción logística…», y la tarjeta del reporte en Ágora titula la fila igual. `objeciones_por_agenda` suma `tipo`.
 - **Qué se pierde (nombrado):** las objeciones de antes y las que se agregan desde el historial no tienen tipo. El backend no lo exige (un reporte desde una pestaña vieja se guarda sin tipo); lo exige el formulario.
 - **Consecuencias:** «No cerradas» y Por qué compran todavía no filtran por tipo; el dato ya está para hacerlo.
+
+## ADR-W618: «Mis agendas» del setter cuenta mes por mes, como el dashboard
+
+- **Fecha:** 2026-12-21 · **Estado:** implementada · **Subsistema:** setter › Mis agendas, `app/services/palabra_clave_service.py` (`_agendas`, `mes_de`).
+- **Contexto:** Pau (Ágora, 20/12): en diciembre el dashboard le daba 45 agendas y «Mis agendas» 44. La que faltaba era Maxino Noel (#7470). «Mis agendas» pedía las «Agendas generadas» de una sola vez desde el 01/07; `_sin_reagendas` saca a quien ya tenía agenda en los 60 días antes del inicio del período, y Maxino tenía dos filas del tablero de agendas del 03/06. Para el dashboard, con el período de diciembre, junio ya quedaba afuera y contaba como agenda nueva.
+- **Decisión:** «Mis agendas» pide las agendas generadas mes por mes, con el mismo período que el dashboard (del 1 al último día, en la zona de quien mira), y cada fila lleva el mes de su período. El total de cada mes es el del dashboard.
+- **Qué se pierde (nombrado):** una persona agendada en dos meses aparece en los dos, como en el dashboard; antes quedaba una sola vez en todo el rango.
+- **Consecuencias:** son seis consultas en vez de una (una por mes desde julio); medido en el servidor, el tiempo es el mismo.

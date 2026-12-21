@@ -60,9 +60,21 @@ def _instante(iso):
 # --- Lectura ------------------------------------------------------------------------------------
 
 def _agendas(setter):
-    """Las agendas del setter desde `DESDE`, una por persona: las filas de "Agendas generadas"."""
+    """Las agendas del setter desde `DESDE`, una por persona: las filas de "Agendas generadas", mes por mes.
+
+    Mes por mes como el dashboard (Pau, 20/12/2026, ADR-W618): de una sola vez desde julio, una persona con una fila del
+    tablero de agendas de junio contaba como reagenda en diciembre (`_sin_reagendas` mira 60 días antes del inicio) y
+    a «Mis agendas» le faltaba una. Cada fila lleva `mes`, el de su período."""
     # Hasta mañana: el `created_at` está en UTC y el día del servidor puede ir detrás del de la base.
-    return ComercialService.generadas(DESDE, date.today() + timedelta(days=1), setter_id=setter.id)
+    fin = date.today() + timedelta(days=1)
+    filas, inicio = [], DESDE
+    while inicio <= fin:
+        siguiente = date(inicio.year + (inicio.month == 12), inicio.month % 12 + 1, 1)
+        mes = f'{inicio.year:04d}-{inicio.month:02d}'
+        filas += [{**f, 'mes': mes} for f in
+                  ComercialService.generadas(inicio, min(siguiente - timedelta(days=1), fin), setter_id=setter.id)]
+        inicio = siguiente
+    return filas
 
 
 def _anuncio_de_cada_una(filas):
@@ -143,7 +155,7 @@ def completar_palabra_clave(filas):
 def mes_de(fila):
     """'2026-10': el mes en que se creó la agenda, en la misma fecha (UTC) con que la cuentan las
     «Agendas generadas». None si no se sabe."""
-    return (fila.get('creada') or '')[:7] or None
+    return fila.get('mes') or (fila.get('creada') or '')[:7] or None
 
 
 def _siguiente_mes_atras(anio, mes):
