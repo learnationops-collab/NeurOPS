@@ -1633,3 +1633,8 @@
 
 ### 21/12/2026 · «Escribirle» con las plantillas de cada paso (Academia ADR-438)
 - `GET /whatsapp/plantillas` (Academia) acepta `link`: las plantillas `paso_*` del +55 que llevan link se pueden mandar a mano desde «Escribirle».
+
+### 21/12/2026 · Notas internas del Inbox: llegan a quien corresponde (Ops y Ventas, t9)
+- La ficha del lead encuentra la conversación del Inbox por la agenda (su enlace directo o el Instagram del formulario) y no solo por el Instagram del cliente. Las notas y marcas de Pau en leads que escribieron otro usuario en el formulario no aparecían (3 agendas en 3 semanas: ahora muestran 11, 6 y 5 notas).
+- Las menciones con @ toman el nombre completo o el primer nombre si es único: «@Marlon» y «@Dari» ya avisan (antes solo funcionaban los usuarios de una palabra). «@Mario» es ambiguo y pide el completo.
+- Al guardar una nota se ve a quién le llegó; si no le avisó a nadie, lo dice.

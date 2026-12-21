@@ -144,10 +144,13 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     const insertar = (t) => { setTexto((x) => (x.startsWith('/') ? t : x ? `${x} ${t}` : t)); setRayo(false); };
     const guardarNota = async () => {
         try {
-            await inboxApi.crearNota(contacto.id, texto.trim());
+            const nota = await inboxApi.crearNota(contacto.id, texto.trim());
             setTexto('');
             guardarBorrador(contacto.id, '');
             onCambio();
+            // Que se vea a quién le llegó (Ops y Ventas 21/12): sin nadie, avisa cómo etiquetar.
+            const avisados = nota?.avisados || [];
+            toast(avisados.length ? `Nota guardada · le llegó a ${avisados.join(', ')}` : 'Nota guardada, pero no le avisó a nadie: etiquetá con @Nombre', avisados.length ? 'success' : 'error');
         } catch (e) {
             toast(e.response?.data?.message || 'No se pudo guardar la nota', 'error');
         }

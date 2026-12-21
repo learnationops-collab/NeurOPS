@@ -202,12 +202,14 @@ def crear_nota(contacto_id):
                 created_by=current_user.id)
     db.session.add(nota)
     db.session.flush()
+    avisados = []
     try:
-        aviso_nota.avisar(contacto, nota, current_user)
+        avisados = aviso_nota.avisar(contacto, nota, current_user)
     except Exception as e:  # la nota se guarda igual; el aviso es un extra
         logger.error(f'[inbox] aviso de la nota de {contacto.id}: {e}')
     db.session.commit()
-    return jsonify(nota_json(nota)), 201
+    # A quiénes les llegó, para que quien la escribe lo vea al guardarla (Ops y Ventas 21/12, t9).
+    return jsonify({**nota_json(nota), 'avisados': avisados}), 201
 
 
 def _fecha(valor):

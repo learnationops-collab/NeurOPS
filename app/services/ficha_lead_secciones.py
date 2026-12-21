@@ -7,10 +7,14 @@ decision (ni del estado, ni de las pestanas, ni de los permisos). Las que si —
 confirmacion, resultado y cobro— se quedaron juntas, porque comparten la deuda, las ventas y el
 estado de la agenda que se calculan una sola vez.
 """
+import logging
+
 from app import db
 from app.models import LeadEventLog, SurveyAnswer, SurveyQuestion, User
 from app.services.estado_lead import estado_de_agenda
 from app.services.ficha_vocabulario import etiqueta_de_fuente
+
+logger = logging.getLogger(__name__)
 
 # Etiquetas de `Client.form_data` (el formulario de calificacion que llega por n8n). Estaban solo
 # en el JS (`CloserWorkflowPage.jsx` y `FormsManagementPage`): el orden de este dict es el orden en
@@ -258,21 +262,30 @@ def notas(client, appt):
                'texto': sin_encabezado(e.description), 'notificados': notificados.get(e.id, []),
                'tema': lead_log_service.tema_de(e), 'tipo': e.action_type,
                'agenda_id': e.origen_id if e.origen == 'appointment' else None} for e in entradas]
-    return sorted(salida + _citas_del_inbox(client), key=lambda n: n['fecha'] or '')
+    return sorted(salida + _citas_del_inbox(client, appt), key=lambda n: n['fecha'] or '')
 
 
-def _citas_del_inbox(client):
-    """Lo que el setter resaltó de los mensajes del lead en el Inbox (ADR-W184), por su Instagram: va al hilo
-    como nota del setter, con la cita; y las notas internas del chat del Inbox."""
-    from app.automatizaciones import api_fases, api_trabajo
+def _citas_del_inbox(client, appt=None):
+    """Lo que el setter resaltó de los mensajes del lead en el Inbox (ADR-W184): va al hilo como nota del setter,
+    con la cita; y las notas internas del chat del Inbox. La conversación sale de la agenda (su enlace directo o
+    el Instagram del formulario, `agenda_auto.contacto_de`) y, si no, del Instagram del cliente: el lead a veces
+    escribe en el formulario otro usuario que el del chat, y las notas no aparecían (Ops y Ventas 21/12, t9)."""
+    from app.automatizaciones import agenda_auto, api_fases, api_trabajo
     from app.automatizaciones.modelos import IgContacto
     from app.models.inbox_work import NOTE
     from app.automatizaciones.progreso import _usuario_ig
 
-    usuario = _usuario_ig(getattr(client, 'instagram', None))
-    if not usuario:
-        return []
-    contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
+    contacto = None
+    if appt is not None:
+        try:
+            contacto = agenda_auto.contacto_de(appt)
+        except Exception as e:
+            logger.error(f'[ficha] conversación de la agenda {getattr(appt, "id", None)}: {e}')
+    if contacto is None:
+        usuario = _usuario_ig(getattr(client, 'instagram', None))
+        if not usuario:
+            return []
+        contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
     if contacto is None:
         return []
     citas = [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
