@@ -1643,3 +1643,7 @@
 - App nueva «Learnation Ads» (negocio Mario Bühler Aprendizaje, publicada, solo anuncios) y token de escritura cargado en Railway. Antes Work tenía solo el de lectura y no podía crear nada.
 - Arreglo: los conjuntos con presupuesto propio salen con puja «menor costo sin tope» (Meta los rechazaba).
 - Probado en la cuenta real: campaña, conjunto y anuncio en pausa (borrados después) y la subida de un video de Drive a Meta.
+
+### 21/12/2026 · Los audios de WhatsApp suenan en todos los navegadores (Ops y Ventas, t8)
+- WhatsApp manda los audios en ogg/opus, que Safari (Mac y iPhone) no reproduce: Work ahora los pasa a MP3 al servirlos al chat (ffmpeg, queda en memoria). Era el audio de María Angélica Fernández a Pau.
+- Si el navegador no puede abrir un archivo, el chat ofrece bajarlo; antes decía «Meta ya no tiene este archivo», aunque Meta sí lo tenía.

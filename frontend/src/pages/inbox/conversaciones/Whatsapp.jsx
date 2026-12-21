@@ -28,7 +28,8 @@ export function Cita({ cita }) {
 
 export function Medio({ medio }) {
     const [roto, setRoto] = useState(false);
-    if (roto) return <p className="mut">Meta ya no tiene este archivo: miralo en la app</p>;
+    // Si el navegador no lo puede mostrar, se ofrece bajarlo (antes decía que Meta ya no lo tenía, y no siempre era eso).
+    if (roto) return <p className="mut">No se pudo abrir acá. <a href={medio.url} target="_blank" rel="noreferrer">Bajar el archivo</a></p>;
     const caer = () => setRoto(true);
     if (medio.tipo === 'sticker') return <img className="cv-medio-sticker" src={medio.url} alt="Sticker" loading="lazy" onError={caer} />;
     if (medio.tipo === 'image') {

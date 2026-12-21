@@ -6,6 +6,7 @@
     cuando el chat lo pide (`descargar`) y vale 30 días en Meta. Lo último que se bajó queda en memoria.
 """
 import logging
+import subprocess
 from collections import OrderedDict
 
 import requests
@@ -94,12 +95,26 @@ def descargar(media_id):
     if media_id in _cache:
         _cache.move_to_end(media_id)
         return _cache[media_id]
-    datos = ClienteWhatsapp().medio(media_id)
+    datos = para_navegador(*ClienteWhatsapp().medio(media_id))
     if len(datos[0]) <= CACHE_BYTES_MAX:
         _cache[media_id] = datos
         while len(_cache) > CACHE_MAX:
             _cache.popitem(last=False)
     return datos
+
+
+def para_navegador(contenido, mime):
+    """El audio de WhatsApp llega en ogg/opus, que Safari (Mac y iPhone) no reproduce: se pasa a MP3, que suena en
+    todos (Ops y Ventas 21/12, t8). Si ffmpeg falla, va el original. Lo demás no se toca."""
+    if not (mime or '').startswith('audio/ogg'):
+        return contenido, mime
+    try:
+        salida = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'pipe:0', '-vn', '-f', 'mp3', '-b:a', '64k', 'pipe:1'],
+                                input=contenido, capture_output=True, timeout=30, check=True).stdout
+    except (OSError, subprocess.SubprocessError) as error:
+        logger.error(f'[WHATSAPP] audio a mp3: {error}')
+        return contenido, mime
+    return (salida, 'audio/mpeg') if salida else (contenido, mime)
 
 
 def descargar_de_instagram(url, tipo):
