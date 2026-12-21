@@ -110,6 +110,10 @@ def crear_conjunto(inp):
     camp_id = str(inp.get('campaign_id') or '')
     datos = _limpiar(inp, {'ad_set_name': 'name'})
     datos['status'] = 'PAUSED'
+    # Con el presupuesto en el conjunto, Meta exige la estrategia de puja: sin ella asume una con tope y pide el monto
+    # (subcode 2490487). La de siempre en el Administrador es «menor costo sin tope».
+    if datos.get('daily_budget') or datos.get('lifetime_budget'):
+        datos.setdefault('bid_strategy', 'LOWEST_COST_WITHOUT_CAP')
     try:
         r = g.post(f'{cuenta}/adsets', datos)
     except g.ErrorDeTool as e:
