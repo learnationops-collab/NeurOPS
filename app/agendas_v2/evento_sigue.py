@@ -69,15 +69,15 @@ def _pasar_invitacion(appt, dueno_evento, calendario, anterior_id):
     from app.agendas_v2 import organizador
 
     nuevo, viejo = db.session.get(User, appt.closer_id), db.session.get(User, anterior_id)
-    poner = organizador.invitado(nuevo) or ''
+    poner = organizador.invitados(nuevo)
     # El anterior puede estar invitado por su correo o por su calendario de llamadas (ADR-W566).
     sacar = organizador.invitaciones_de(viejo)
     try:
         service = GoogleService.get_service(dueno_evento)
         evt = service.events().get(calendarId=calendario, eventId=appt.google_event_id).execute()
         invitados = [i for i in evt.get('attendees') or [] if (i.get('email') or '').lower() not in sacar]
-        if poner and not any((i.get('email') or '').lower() == poner for i in invitados):
-            invitados.append({'email': poner})
+        ya = {(i.get('email') or '').lower() for i in invitados}
+        invitados += [{'email': e} for e in poner if e not in ya]
         service.events().patch(calendarId=calendario, eventId=appt.google_event_id,
                                body={'attendees': invitados}, sendUpdates='none').execute()
     except Exception as e:  # noqa: BLE001  (la agenda ya cambió de closer: Google no la frena)

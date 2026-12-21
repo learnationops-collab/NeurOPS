@@ -315,7 +315,7 @@ def crear_evento(appt, nombre_evento, evento_a_borrar=None, invitar=True):
         evento_id, meet = GoogleService.crear_evento_con_meet(
             equipo[0] if equipo else appt.closer_id, appt.start_time, fin, titulo, _descripcion(payload),
             invitado_email=email, disponible=TOMA_HORARIOS and desplazable(appt),
-            otros_invitados=[organizador.invitado(closer)] if equipo else None, calendar_id=equipo[1] if equipo else None,
+            otros_invitados=organizador.invitados(closer) if equipo else None, calendar_id=equipo[1] if equipo else None,
         )
     except Exception as e:  # noqa: BLE001  (Google puede fallar de mil formas; la agenda ya esta guardada)
         current_app.logger.error(f'[AGENDAS 2.0] Sin evento de Calendar para la agenda #{appt.id}: {e}')

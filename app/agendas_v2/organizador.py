@@ -132,9 +132,20 @@ def llamadas_propias(user_id):
     return ((fila.payload_config or {}) if fila else {}).get('calendar_id')
 
 
+def empresa(user):
+    """La cuenta de la empresa de `user` (`email_empresa`), o None. Con ella Meet graba sus llamadas (ADR-W619)."""
+    return ((getattr(user, 'email_empresa', None) or '').strip().lower() or None) if user else None
+
+
+def invitados(user):
+    """A quién invita team@ por `user`: `invitado` y, si la tiene, su cuenta de la empresa (ADR-W619)."""
+    return [x for x in dict.fromkeys((invitado(user), empresa(user))) if x]
+
+
 def invitaciones_de(user):
-    """Todas las formas en que `user` puede estar invitado: su correo y su calendario de destino."""
-    return {x for x in ((user.email or '').strip().lower() if user else '', invitado(user) or '') if x}
+    """Todas las formas en que `user` puede estar invitado: su correo, su calendario de destino y su cuenta de la
+    empresa."""
+    return {x for x in ((user.email or '').strip().lower() if user else '', invitado(user) or '', empresa(user) or '') if x}
 
 
 def organiza_llamadas(closer):

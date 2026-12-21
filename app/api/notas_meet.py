@@ -196,3 +196,20 @@ def vuelta_de_google(state, redirect_uri, destino=True):
     if destino == 'volver':
         return redirect(VOLVER)
     return _pagina(f'Listo: Work ya lee las notas de Meet de {email or "esa cuenta"}. Podés cerrar esta pestaña.')
+
+
+# --- La grabación de una llamada, desde las tarjetas de Ágora (Marlon, 19/12/2026, ADR-W619) ---------------------
+# La tarjeta sale al reportar y la nota de Gemini llega minutos después: el link es fijo y resuelve al abrirlo.
+
+@bp.route('/llamada/<int:appt_id>/<any(grabacion, transcripcion):que>', methods=['GET'])
+def llamada(appt_id, que):
+    if not current_user.is_authenticated:
+        return redirect('/login')
+    nota = (MeetingNote.query.filter_by(appointment_id=appt_id)
+            .order_by(MeetingNote.meeting_at.desc().nullslast(), MeetingNote.id.desc()).first())
+    if nota is None:
+        return _pagina('Esta llamada todavía no tiene grabación. Gemini la deja unos minutos después de que termina; '
+                       'si pasó más de una hora, la llamada no se grabó (alguien tiene que entrar con una cuenta de la empresa).')
+    if que == 'grabacion' and nota.recording_url:
+        return redirect(nota.recording_url)
+    return redirect(nota.doc_url)

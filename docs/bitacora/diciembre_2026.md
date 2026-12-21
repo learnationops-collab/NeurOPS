@@ -1609,3 +1609,7 @@
 
 ### 21/12/2026 · Ops y Ventas pasa a ser reunión semanal del equipo
 - Serie nueva en «🎥 Team Meetings», organizada por team@ (Meet con notas automáticas): lunes de 11:00 a 11:45 (Argentina), desde el 28/12, con Santi, Pau, Eli, Dari y Marlon. Learnito la anuncia en el canal de Ventas.
+
+### 21/12/2026 · Grabación de las llamadas de closing en Reportes y Wins (ADR-W619)
+- Andy y Marlon tienen cuenta de la empresa (andres@ y marlon@thelearnation.com); team@ los invita también con ella, y entrando con esa cuenta Meet graba y transcribe la llamada.
+- Las tarjetas de Reportes y de Wins en Ágora llevan «Grabación» y «Transcripción»: abren la de esa llamada apenas Gemini la deja.

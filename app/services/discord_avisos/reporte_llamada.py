@@ -162,6 +162,17 @@ def _segmento(appt, d):
     return {'letra': letra, 'rgb': RGB_SEGMENTO[letra], 'puntos': None, 'anillo': 100} if letra in RGB_SEGMENTO else None
 
 
+def links_de_llamada(appt):
+    """{grabacion, transcripcion}: los links fijos de Work a la grabación de la llamada (ADR-W619), solo si la organiza
+    team@ (solo esas se graban). Resuelven al abrirlos: la nota de Gemini llega después de la tarjeta."""
+    import os
+
+    if not appt or not (appt.agenda_payload or {}).get('organizador'):
+        return None
+    base = os.environ.get('WORK_PUBLIC_URL', 'https://work.thelearnation.com').rstrip('/')
+    return {'grabacion': f'{base}/llamada/{appt.id}/grabacion', 'transcripcion': f'{base}/llamada/{appt.id}/transcripcion'}
+
+
 PLAZO_MIN = 60  # una hora desde que termina la llamada para reportarla a tiempo
 
 
@@ -225,6 +236,7 @@ def datos_del_reporte(appt, datos, usuario, reportado_en=None):
         'reporto': usuario.username if usuario and closer and usuario.id != closer.id else None,
         'llamada': {'marcas': _marcas(appt), 'filas': _filas(datos, aviso.estado, bool(prox and prox['rotulo'] == 'Seguimiento'))},
         'pie': f'Reporte · agenda #{appt.id}',
+        'links_llamada': links_de_llamada(appt),
         # En Ágora se etiqueta por cuenta, tenga o no Discord (ADR-W513); sólo a quien reporta (ADR-W514).
         'correos': [usuario.email] if usuario is not None and getattr(usuario, 'email', None) else [],
         'tono': aviso.tono,
@@ -273,6 +285,7 @@ def para_academia(d):
         'marcas': llamada.get('marcas') or [],
         'filas': llamada.get('filas') or [],
         'reporto': d.get('reporto') or '',
+        'llamada': d.get('links_llamada'),
     }
     return {'titulo': reporte['evento'], 'nombre': reporte['lead'], 'estado': reporte['titulo'],
             'pie': d.get('pie') or 'Work', 'reporte': reporte, 'menciones': d.get('correos') or []}

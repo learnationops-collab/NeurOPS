@@ -50,7 +50,7 @@ def armar(pago, convirtio_sena=False):
     from app.models import User
     from app.services.closer_service import PROGRAM_LABELS
     from app.services.discord_avisos.resultado import ZONA_EQUIPO
-    from app.services.discord_avisos.reporte_llamada import _setter_de
+    from app.services.discord_avisos.reporte_llamada import _setter_de, links_de_llamada
     from app.services.sheets_service import SheetsService
 
     programa, tipo = SheetsService.parse_tipo_pago(pago.tipo_pago)
@@ -105,6 +105,8 @@ def armar(pago, convirtio_sena=False):
                                  persona('Triage', triage, 'escudo', '#2fbf8f'),
                                  {'rol': 'Fuente', 'nombre': de_donde, 'icono': 'embudo', 'color': '#d9a441', 'vacio': False}) if p],
         'segmento': segmento(ap),
+        # La grabación de la llamada que cerró (Marlon, 19/12/2026, ADR-W619).
+        'llamada': links_de_llamada(ap),
     }
     menciones = [u.discord_id for u in (closer, setter, triage) if u and u.discord_id]
     # En Ágora se etiqueta por cuenta (llegue o no por Discord): closer, setter, triage y la dirección comercial,

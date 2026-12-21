@@ -148,6 +148,9 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True)
     email = db.Column(db.String(120), index=True, unique=True)
+    # La cuenta de la empresa (Workspace) de quien entra a las llamadas con un Gmail personal: team@ la invita
+    # también, y con ella Meet graba y transcribe (21/12/2026, ADR-W619).
+    email_empresa = db.Column(db.String(120), nullable=True)
     password_hash = db.Column(db.String(256))
     # Rol PRINCIPAL (el de siempre). Una persona con varios roles tiene los demás en `roles_extra`
     # (separados por comas) y trabaja con uno a la vez: el ACTIVO. `role` lee el activo y las
