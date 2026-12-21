@@ -1619,3 +1619,6 @@
 - El Funnel abre como modal, con los controles en la fila del título. Elige también talleres pasados: se ven en solo lectura con cuánto llegó, se leyó y se respondió cada envío, y la hora en que Dari pegó cada mensaje.
 - Bloques de un color con marcas de a quién van, pilas cuando hay 3 o más a la misma hora, el día del taller más ancho.
 - Nuevo taller crea el Meet en Google Calendar con el título que se elija, y el grupo de antiguos se toma de un taller anterior.
+
+### 21/12/2026 · «No terminó de agendar» etiqueta al setter (ADR-W621)
+- El aviso de un lead que no terminó de agendar etiqueta a su setter para que le escriba enseguida; si vino del workshop o no tiene setter, a Dari como antes.

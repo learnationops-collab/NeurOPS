@@ -394,9 +394,18 @@ def _triage_que_confirma(appt, correos=False):
     return [t.discord_id for t in otras if t.discord_id]
 
 
+def _a_quien_abandono(payload, setter):
+    """A quién le toca el lead que no terminó de agendar (Marlon, 19/12/2026, ADR-W621): a su setter, para que le escriba
+    al toque y lo lleve a la agenda; si vino del workshop, o no tiene setter con cuenta, al triage (Dari)."""
+    if payload.get('funnel_tipo') != 'workshop' and setter is not None and (_correo(setter) or _id_discord(setter)):
+        return ('setter',)
+    return ('triage',)
+
+
 def datos_de_abandono(payload, setter, evento_nombre, hasta_donde):
     return {
         **_base('abandono', payload, setter, evento_nombre),
+        'etiqueta': _a_quien_abandono(payload, setter),
         'triage_discord': _ids_triage(),
         'triage_correo': _ids_triage(correos=True),
         'motivo': hasta_donde,
@@ -415,7 +424,7 @@ def mensaje(d):
     # La 2ª llamada (Mario, 04/12/2026) y la reagenda (07/12/2026): el texto solo etiqueta; todo va en la tarjeta.
     texto = '' if d['tipo'] in ('segunda', 'reprogramada', 'pase') else ' · '.join(p for p in partes if p)
     presentes = []
-    for q in ETIQUETA[d['tipo']]:
+    for q in d.get('etiqueta') or ETIQUETA[d['tipo']]:
         valor = d.get(q + '_discord')
         presentes += valor if isinstance(valor, list) else [] if valor is None else [valor]
     if d['tipo'] == 'abandono':
@@ -516,7 +525,7 @@ def para_academia(d):
     # En Ágora suena solo a los implicados (Mario, 17/12/2026): closer, setter y triage según ETIQUETA, por su cuenta.
     # Nunca a todos: el @everyone de Discord (alguien sin ID de Discord) le sonaba a la dirección comercial y a Mario.
     correos = []
-    for q in ETIQUETA[d['tipo']]:
+    for q in d.get('etiqueta') or ETIQUETA[d['tipo']]:
         valor = d.get(q + '_correo')
         correos += valor if isinstance(valor, list) else [valor]
     return {

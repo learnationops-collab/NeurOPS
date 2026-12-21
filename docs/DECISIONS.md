@@ -5307,3 +5307,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Nuevo taller es un modal. El Meet se crea con la API de Google Calendar en el calendario de la cuenta que tiene conectada la asistencia de Meet, con el título que se elija (2 h desde el inicio). El grupo de antiguos se elige entre los grupos de nuevos de los talleres anteriores. El rol `workshop` conserva New Workshop como su página.
 - **Qué se pierde (nombrado):** la pestaña Broadcasts y su historial aparte (el endpoint `/whatsapp/talleres/historial` queda sin uso). Pegar a mano el link del Meet al crear un taller. Los mails desde el Funnel quedan fuera: los anotados y los antiguos llegan por WhatsApp y no tienen correo en Work.
 - **Consecuencias:** sin migración. Si la cuenta de la asistencia no tiene Google Calendar conectado en Work, crear el taller falla con un aviso.
+
+## ADR-W621: el aviso de «No terminó de agendar» etiqueta al setter del lead
+
+- **Fecha:** 2026-12-21 · **Estado:** implementada · **Subsistema:** Agendas 2.0, avisos (`avisos_discord._a_quien_abandono`, `datos_de_abandono`, `mensaje`, `para_academia`). Cambia `ETIQUETA['abandono']` de ADR-W207.
+- **Contexto:** Marlon (Ágora › Agendas, 19/12): cuando un lead deja sus datos y no termina de agendar, hay que etiquetar a su setter, o a Dari si viene del workshop, para que le vuelvan a escribir al toque y lo lleven a la agenda. El aviso etiquetaba siempre al triage.
+- **Decisión:** el aviso etiqueta al setter del lead si lo tiene (con cuenta en Ágora o ID de Discord) y el funnel no es de workshop; si vino del workshop o no tiene setter, sigue yendo al triage. Los datos pueden traer `etiqueta` y manda sobre `ETIQUETA`.
+- **Qué se pierde (nombrado):** Dari deja de enterarse de los abandonos que tienen setter.
+- **Consecuencias:** en los últimos cuatro días, uno de cinco abandonos tenía setter (Laura Ruiz, de Eli); los del workshop y los sin setter siguen yendo a Dari.
