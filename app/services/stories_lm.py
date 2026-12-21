@@ -23,6 +23,9 @@ def _texto(valor):
 
 
 def _keyword(datos):
+    # La elegida al publicar en Marketing › Producción manda; si no hay, la del texto («Respondé GANAS»).
+    if clave_de_palabra(datos.get('kw') or ''):
+        return clave_de_palabra(datos['kw'])
     m = KEYWORD.search(_texto(datos.get('body')) or ' '.join(_texto(b) for b in datos.get('bodyBloques') or []))
     return clave_de_palabra(m.group(1)) if m else None
 

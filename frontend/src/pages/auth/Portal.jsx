@@ -8,8 +8,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, VenetianMask, X } from 'lucide-react';
-import { TARJETA_ACADEMY, TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_LEARNATION_MARKETING, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
+import { ArrowLeft, BarChart3, Clapperboard, VenetianMask, X } from 'lucide-react';
+import { TARJETA_ACADEMY, TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_PRODUCCION, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
 import { puedeSimular } from '../../sesion/simulacion';
 import Eleccion from './Eleccion';
 import SimularEnPortal from './SimularEnPortal';
@@ -28,6 +28,8 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
     const [simulando, setSimulando] = useState(pasoInicial === 'simular' && simula);
     const [directo, setDirecto] = useState(() => !!porDefecto);
     const [eligiendo, setEligiendo] = useState(null);
+    // Marketing se abre en dos (Análisis y Producción) para quien tiene Producción (Learnation Marketing).
+    const [marketing, setMarketing] = useState(null);
     const [error, setError] = useState(null);
 
     // Escape vuelve de Simular, y si no, cierra.
@@ -36,12 +38,13 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
             // Con la elección de rol de una simulación abierta, Escape es de ella.
             if (e.key !== 'Escape' || eligiendo || document.querySelector('.elegir-rol-simular')) return;
             e.preventDefault();
-            if (simulando) setSimulando(false);
+            if (marketing) setMarketing(null);
+            else if (simulando) setSimulando(false);
             else onCerrar();
         };
         window.addEventListener('keydown', alTeclear);
         return () => window.removeEventListener('keydown', alTeclear);
-    }, [simulando, eligiendo, onCerrar]);
+    }, [simulando, marketing, eligiendo, onCerrar]);
 
     const entrar = async (t) => {
         if (!t.comun && !user.is_impersonating && hayPortal(user)) fijarTarjetaPorDefecto(user, directo ? t.clave : null);
@@ -60,7 +63,23 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
         if (!v) fijarTarjetaPorDefecto(user, null);
     };
 
-    const contenido = simulando ? (
+    const elegirArea = (t) => (t.ruta === '/marketing' && user.marketing_app && !user.is_impersonating ? setMarketing(t) : entrar(t));
+    const subAreas = marketing && [
+        { ...marketing, clave: `${marketing.clave}:analisis`, titulo: 'Análisis', Icono: BarChart3, sobre: 'Marketing',
+            detalle: 'Resumen, Setting, Workshop, Stories y Otras', ruta: '/marketing' },
+        { ...marketing, clave: `${marketing.clave}:produccion`, titulo: 'Producción', Icono: Clapperboard, sobre: 'Marketing',
+            detalle: 'Guiones, grabación, edición y publicación', ruta: '/marketing/produccion' },
+    ].map((t) => ({ ...t, onElegir: () => entrar(t) }));
+
+    const contenido = marketing ? (
+        <Eleccion nombre={user.username} titulo="Marketing" pregunta="¿Mirar cómo rinde o producir?" eligiendo={eligiendo} error={error}
+            marcada={porDefecto?.clave} opciones={subAreas}
+            pie={(
+                <button type="button" className="lg-link pt-atras" onClick={() => setMarketing(null)}>
+                    <ArrowLeft size={14} aria-hidden="true" />Volver al Portal
+                </button>
+            )} />
+    ) : simulando ? (
         <Eleccion nombre={user.username} titulo="Simular a alguien"
             pregunta="Entrás a la app como esa persona. Lo que hagas queda hecho en su cuenta."
             contenido={<SimularEnPortal />}
@@ -74,9 +93,9 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
             pregunta={user.is_impersonating ? null : '¿A dónde vamos?'}
             eligiendo={eligiendo} error={error} marcada={porDefecto?.clave}
             opciones={[
-                ...areasDelPortal(user).map((t) => ({ ...t, onElegir: () => entrar(t) })),
-                ...(user.marketing_app && !user.is_impersonating ? [{
-                    ...TARJETA_LEARNATION_MARKETING, sobre: 'Creativos y anuncios', onElegir: () => entrar(TARJETA_LEARNATION_MARKETING),
+                ...areasDelPortal(user).map((t) => ({ ...t, onElegir: () => elegirArea(t) })),
+                ...(user.marketing_app && !user.is_impersonating && !areasDelPortal(user).some((t) => t.ruta === '/marketing') ? [{
+                    ...TARJETA_PRODUCCION, sobre: 'Marketing', onElegir: () => entrar(TARJETA_PRODUCCION),
                 }] : []),
                 { ...TARJETA_CORTEX, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CORTEX) },
                 { ...TARJETA_ACADEMY, sobre: 'Otra app', onElegir: () => entrar(TARJETA_ACADEMY) },

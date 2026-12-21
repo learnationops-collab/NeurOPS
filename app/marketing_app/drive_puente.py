@@ -37,7 +37,8 @@ def _archivo(f):
         'id': f.get('id'), 'title': f.get('name'), 'mimeType': f.get('mimeType'),
         'parentId': (f.get('parents') or [None])[0], 'createdTime': f.get('createdTime'),
         'modifiedTime': f.get('modifiedTime'), 'trashed': bool(f.get('trashed')), 'starred': bool(f.get('starred')),
-        'readOnly': not (f.get('capabilities') or {}).get('canEdit', True),  # v3 no tiene readOnly 'viewUrl': f.get('webViewLink'),
+        'readOnly': not (f.get('capabilities') or {}).get('canEdit', True),  # v3 no tiene readOnly
+        'viewUrl': f.get('webViewLink'),
         'resourceUri': f'googledrive://file/{f.get("id")}', 'capabilities': f.get('capabilities') or {},
     }
     for k, d in (('fileExtension', 'fileExtension'), ('size', 'fileSize'), ('driveId', 'sharedDriveId')):

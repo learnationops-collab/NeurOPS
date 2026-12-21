@@ -52,6 +52,7 @@ import AdminMarketingHubPage from './pages/admin/marketing/AdminMarketingHubPage
 import TodosPage from './pages/admin/marketing/TodosPage';
 import OtrasPage from './pages/admin/marketing/OtrasPage';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
+import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
@@ -300,6 +301,15 @@ function App() {
             />
             {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent).
                 Convive con las pantallas de arriba hasta que cada sección se apruebe; reemplaza a «Marketing (nuevo)» (W443). */}
+            {/* Marketing › Producción (t5 de Ventas 17/12): Learnation Marketing en React. Entra quien tiene Learnation Marketing. */}
+            <Route
+              path="/marketing/produccion"
+              element={
+                <ProtectedRoute roles={['__solo-con-acceso']} permitir={(u) => !!u?.marketing_app}>
+                  <ProduccionPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/marketing"
               element={

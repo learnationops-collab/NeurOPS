@@ -182,3 +182,60 @@ def mcp():
         db.session.rollback()
         logger.error(f'[MARKETING_APP] {servidor}/{herramienta} falló: {e}', exc_info=True)
         return _error('upstream_error', f'Work no pudo completar «{herramienta}»: {e}'[:600], 502)
+
+
+# --- Marketing › Producción: videos a Meta y cruce con el Inbox ---------------------------------------
+
+@bp.route('/video', methods=['POST'])
+@requiere_acceso
+def subir_video():
+    from app.marketing_app import meta_video
+    cuerpo = request.get_json(silent=True) or {}
+    try:
+        return jsonify(meta_video.iniciar(cuerpo.get('ad_id'), cuerpo.get('archivo_id'), cuerpo.get('nombre'), cuerpo.get('cuenta')))
+    except ErrorDeTool as e:
+        return _error(e.code, e.message)
+
+
+@bp.route('/video/<ad_id>', methods=['GET'])
+@requiere_acceso
+def estado_video(ad_id):
+    from app.marketing_app import meta_video
+    return jsonify(meta_video.estado(ad_id) or {'estado': None})
+
+
+@bp.route('/palabras', methods=['GET', 'POST'])
+@requiere_acceso
+def palabras():
+    from app.automatizaciones.campanas import ErrorDeCampana
+    from app.marketing_app import cruce
+    if request.method == 'GET':
+        return jsonify(cruce.palabras())
+    cuerpo = request.get_json(silent=True) or {}
+    try:
+        return jsonify(cruce.sumar_palabra(cuerpo.get('texto') or '', cuerpo.get('campana_id'),
+                                           getattr(current_user, 'username', None)))
+    except ErrorDeCampana as e:
+        db.session.rollback()
+        return _error('invalid_argument', str(e))
+
+
+@bp.route('/publicados', methods=['POST'])
+@requiere_acceso
+def publicados():
+    from app.marketing_app import cruce
+    cuerpo = request.get_json(silent=True) or {}
+    try:
+        return jsonify(cruce.registrar_publicados(cuerpo.get('anuncios') or [], cuerpo.get('meta_campana_id'),
+                                                  getattr(current_user, 'username', None)))
+    except Exception as e:  # noqa: BLE001  (lo de Meta ya está creado: esto solo engancha; se informa y se sigue)
+        db.session.rollback()
+        logger.error(f'[PRODUCCION] no se pudo registrar lo publicado: {e}', exc_info=True)
+        return _error('upstream_error', f'Se publicó, pero Work no pudo guardar la keyword: {e}'[:400], 502)
+
+
+@bp.route('/externos', methods=['GET'])
+@requiere_acceso
+def externos():
+    from app.marketing_app import cruce
+    return jsonify({'anuncios': cruce.externos()})

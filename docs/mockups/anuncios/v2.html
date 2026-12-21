@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing › Producción v2 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v2 (21/12/2026). Santi sobre el v1: Marketing pasa a tener dos áreas. Análisis es lo de hoy (Resumen,
+   Setting, Workshop, Stories, Otras). Producción es lo nuevo: lo que armó Mario en Learnation Marketing para guiones,
+   grabación y edición, y además la publicación, que es la pantalla del v1 sin modal. Producción lee y escribe los
+   mismos datos de LM (creativos, piezas, ads, criterios), así que lo que se mueve acá se ve allá mientras convivan.
+   Datos reales de prod (21/12): 4 en guiones, 11 en grabación, 4 en edición, 8 anuncios en Montaje.
+   Mockup v1 (21/12/2026) · t5 de Ventas 17/12. La creación de anuncios sale de Learnation Marketing y pasa a ser una
+   herramienta de Work en modal (como el Funnel del taller), sin tocar LM: lee y escribe los mismos datos (`ads`,
+   `creativos`, los criterios Campaña y Conjunto) y usa el mismo puente con Meta (meta_borrador.py).
+   Hoy, en LM, publicar lleva unos seis modales (Armar anuncios, Enviar a producción, Configurar la campaña, Publicar)
+   y un paso a mano: subir cada video al Administrador de anuncios con el mismo nombre que en Drive, porque la página
+   busca el video por título. Acá es una sola pantalla: qué anuncios, a qué campaña, y publicar. El video se sube solo
+   desde Drive. Datos reales de prod: los 8 anuncios en Montaje (Competencia y Aprobado) y las 6 campañas. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--warn:#e0b04a;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.07));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.97));--fondo:#0b1042;--r:16px}
+[data-tema-modo="claro"]{--fondo:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mk{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+/* la pantalla de atrás */
+.atras{max-width:1640px;margin:0 auto;padding:20px;filter:blur(3px);opacity:.55;pointer-events:none}
+.atras .barra{display:flex;align-items:center;gap:10px}
+.atras h1{font-size:24px;font-weight:900}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--bd);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--t2)}
+.seg button.on{background:var(--mg);color:#fff}
+.ico{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ico.on{border-color:var(--mg);color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 20%,transparent)}
+.falso{height:520px;margin-top:16px;border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+/* modal */
+.velo{position:fixed;inset:0;top:41px;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:26px 20px;background:rgba(5,8,30,.25)}
+.modal{width:min(1400px,100%);max-height:calc(100vh - 92px);display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--bd);background:var(--fondo);box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+.mcab{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.mcab h2{font-size:19px;font-weight:900;display:flex;align-items:center;gap:9px}
+.mcab h2 svg{width:20px;height:20px;color:var(--mg)}
+.btn{white-space:nowrap;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:default}
+.cta{white-space:nowrap;height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.cta[disabled]{opacity:.4;cursor:default}
+.cerrar{width:34px;height:34px;border-radius:9px;border:0;background:transparent;cursor:pointer;color:var(--t2);display:inline-flex;align-items:center;justify-content:center}
+.chip{height:22px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--t3)) 15%,transparent);color:var(--c,var(--t2))}
+.chip svg{width:12px;height:12px}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.2fr) minmax(0,.9fr);flex:1;overflow:hidden}
+.panel{overflow-y:auto;padding:16px 18px;display:grid;align-content:start;gap:12px}
+.panel+.panel{border-left:1px solid var(--bd)}
+.ptit{display:flex;align-items:baseline;gap:8px}
+.ptit h3{font-size:14px;font-weight:900}
+.ptit span{font-size:12px;color:var(--t3);font-weight:700}
+.lbl{font-size:11px;font-weight:800;color:var(--t3)}
+/* anuncios */
+.grupo{border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.gcab{display:flex;align-items:center;gap:10px;padding:10px 12px;background:color-mix(in srgb,var(--t1) 3%,transparent)}
+.mini{width:34px;height:46px;border-radius:7px;flex:none;background:linear-gradient(160deg,#2a2f7a,#ff3fa4);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:9px;font-weight:900;padding-bottom:4px}
+.gcab b{font-size:13.5px;font-weight:900}
+.gcab small{display:block;font-size:11px;color:var(--t3);font-weight:700}
+.fila{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--bd2);cursor:pointer}
+.fila:hover{background:color-mix(in srgb,var(--mg) 5%,transparent)}
+.fila.apag{opacity:.5;cursor:default}
+.caja{width:18px;height:18px;border-radius:5px;border:2px solid var(--bd);flex:none;display:inline-flex;align-items:center;justify-content:center}
+.on>.caja,.caja.on{background:var(--mg);border-color:var(--mg);color:#fff}
+.caja svg{width:12px;height:12px;stroke-width:3;opacity:0}
+.on>.caja svg,.caja.on svg{opacity:1}
+.fila .que{flex:1;display:grid;gap:2px}
+.fila .que b{font-size:12.5px;font-weight:800}
+.fila .que small{font-size:11.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* campaña */
+.camps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.camp{border:1px solid var(--bd);border-radius:12px;padding:10px 11px;cursor:pointer;background:transparent;text-align:left;display:grid;gap:3px}
+.camp b{font-size:12.5px;font-weight:900}
+.camp small{font-size:11px;color:var(--t3);font-weight:700}
+.camp.on{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 18%,transparent)}
+.resumen{border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.rfila{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:10px;padding:10px 13px;border-top:1px solid var(--bd2);font-size:12.5px}
+.rfila:first-child{border-top:0}
+.rfila>span:first-child{font-size:11.5px;font-weight:800;color:var(--t3)}
+.rfila b{font-weight:800}
+.rfila .ed{font-size:11.5px;font-weight:800;color:var(--mg);background:none;border:0;cursor:pointer}
+.abierta{background:color-mix(in srgb,var(--mg) 4%,transparent)}
+.opciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.op{height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--bd);background:transparent;font-size:12px;font-weight:800;cursor:pointer}
+.op.on{background:var(--mg);border-color:var(--mg);color:#fff}
+textarea.txt{grid-column:1/-1;width:100%;min-height:78px;border-radius:10px;border:1px solid var(--bd);background:transparent;padding:9px 11px;font-size:12.5px;line-height:1.45;resize:vertical}
+.arbol{display:grid;gap:4px;font-size:12px}
+.arbol div{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arbol .n1{font-weight:900}
+.arbol .n2{padding-left:18px;font-weight:800;color:var(--t2)}
+.arbol .n3{padding-left:36px;color:var(--t2)}
+.arbol i{font-style:normal;color:var(--t3);font-weight:800;font-size:10.5px;min-width:56px}
+/* revisión */
+.check{display:grid;gap:2px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd2);font-size:12.5px}
+.ck:first-child{border-top:0}
+.ck .p{width:20px;height:20px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.ck .p svg{width:12px;height:12px;stroke-width:3}
+.ck b{font-weight:800;display:block}
+.ck small{color:var(--t2);font-size:11.5px;line-height:1.4}
+.barra-p{height:6px;border-radius:4px;background:var(--bd2);overflow:hidden;margin-top:6px}
+.barra-p i{display:block;height:100%;background:var(--mg);border-radius:4px}
+.nota{font-size:11.5px;line-height:1.5;color:var(--t2);padding:10px 12px;border-radius:12px;border:1px dashed var(--bd)}
+.total{display:flex;align-items:baseline;gap:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--mg) 8%,transparent)}
+.total b{font-size:26px;font-weight:900}
+.total span{font-size:12px;font-weight:700;color:var(--t2)}
+
+.pag{max-width:1640px;margin:0 auto;padding:18px 20px 40px;display:grid;gap:14px}
+.cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cab h1{font-size:24px;font-weight:900}
+.area{display:inline-flex;padding:4px;border-radius:13px;border:1px solid var(--bd);gap:3px}
+.area button{border:0;background:transparent;padding:8px 16px;border-radius:9px;font-size:13.5px;font-weight:900;cursor:pointer;color:var(--t2);display:inline-flex;align-items:center;gap:7px}
+.area button.on{background:var(--mg);color:#fff}
+.dock{display:flex;gap:6px;flex-wrap:wrap}
+.dock button{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:transparent;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--t2)}
+.dock button.on{border-color:var(--mg);color:var(--mg);background:color-mix(in srgb,var(--mg) 8%,transparent)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.etapa{border:1px solid var(--bd);border-radius:14px;padding:12px 14px;background:transparent;cursor:pointer;text-align:left;display:grid;gap:3px;position:relative}
+.etapa small{font-size:11px;font-weight:800;color:var(--t3)}
+.etapa b{font-size:16px;font-weight:900}
+.etapa span{font-size:12px;color:var(--t2);font-weight:700}
+.etapa.on{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 18%,transparent)}
+.etapa:not(:last-child)::after{content:'';position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--bd)}
+.hoja{border-radius:var(--r);border:1px solid var(--bd);background:var(--fondo);overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.hoja .cuerpo{min-height:560px}
+.hcab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.hcab h2{font-size:16px;font-weight:900}
+.tablero{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));flex:1}
+.colk{padding:14px;display:grid;align-content:start;gap:9px}
+.colk+.colk{border-left:1px solid var(--bd)}
+.colk h3{font-size:12.5px;font-weight:900;display:flex;gap:7px;align-items:center}
+.colk h3 span{color:var(--t3);font-weight:800}
+.tarj{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;display:grid;gap:6px;cursor:pointer;background:color-mix(in srgb,var(--t1) 2%,transparent)}
+.tarj:hover{border-color:var(--mg)}
+.tarj.sel{border-color:var(--mg);box-shadow:0 0 0 3px color-mix(in srgb,var(--mg) 15%,transparent)}
+.tarj b{font-size:13px;font-weight:900}
+.tarj p{font-size:11.5px;line-height:1.45;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tarj .pie{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.vacia{font-size:12px;color:var(--t3);padding:10px;border:1px dashed var(--bd);border-radius:12px;text-align:center}
+.detalle{border-left:1px solid var(--bd);padding:16px;display:grid;align-content:start;gap:10px}
+.pieza{border:1px solid var(--bd);border-radius:11px;padding:9px 11px;display:grid;gap:4px;font-size:12px;line-height:1.45}
+.pieza i{font-style:normal;font-size:10.5px;font-weight:900;color:var(--mg)}
+.combos{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px;font-size:11.5px;align-items:center}
+.combos .cel{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Tema</b><button data-modo="claro" class="on">Claro</button><button data-modo="oscuro">Oscuro</button>
+  <b>Momento</b><button data-paso="armar" class="on">Armando</button><button data-paso="publicando">Publicando</button><button data-paso="listo">Publicado</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-clap" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-meta" viewBox="0 0 24 24"><path d="M12 12c-2-3-3.5-5-5.5-5S3 9.5 3 12.5 4.5 17 6.5 17s3.5-2 5.5-5Zm0 0c2 3 3.5 5 5.5 5s3.5-1.5 3.5-4.5S19.5 7 17.5 7 14 9 12 12Z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+  <symbol id="i-cal-plus" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+</svg>
+
+<div class="pag">
+  <div class="cab">
+    <h1>Marketing</h1>
+    <div class="area" id="area"><button data-area="analisis">Análisis</button><button data-area="produccion" class="on">Producción</button></div>
+    <span class="sp"></span>
+    <div class="seg" id="app"><button class="on">Anuncios</button><button>Orgánico</button></div>
+  </div>
+
+  <div id="vAnalisis" hidden>
+    <div class="dock"><button class="on">Resumen</button><button>Setting</button><button>Workshop</button><button>Stories</button><button>Otras</button></div>
+    <div class="falso" style="margin-top:14px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-weight:800">Lo de hoy, sin cambios: Resumen, Setting, Workshop, Stories y Otras</div>
+  </div>
+
+  <div id="vProduccion" style="display:grid;gap:14px">
+    <div class="pipe" id="pipe"></div>
+    <div class="hoja" id="hoja"></div>
+  </div>
+</div>
+
+<template id="tPublicacion">
+    <div class="mcab">
+      <h2><svg><use href="#i-up"/></svg>Publicación</h2>
+      <span class="chip" style="--c:var(--ok)"><svg><use href="#i-meta"/></svg>Meta · Learnation · página e Instagram</span>
+      <span class="sp"></span>
+      <button class="btn" id="bPausa"><svg><use href="#i-pausa"/></svg>Crear en pausa</button>
+      <button class="cta" id="bPub"><svg><use href="#i-up"/></svg><span id="tPub">Publicar 3</span></button>
+    </div>
+    <div class="cuerpo">
+      <section class="panel">
+        <div class="ptit"><h3>1 · Qué anuncios</h3><span>listos, salidos de Edición</span></div>
+        <div id="grupos"></div>
+      </section>
+      <section class="panel">
+        <div class="ptit"><h3>2 · A qué campaña</h3><span>la configuración guardada de cada una</span></div>
+        <div class="camps" id="camps"></div>
+        <div class="resumen" id="resumen"></div>
+        <div><div class="lbl" style="margin-bottom:6px">Conjuntos</div>
+          <div class="seg" id="reparto"><button data-r="creativo" class="on">Uno por creativo</button><button data-r="anuncio">Uno por anuncio</button></div></div>
+        <div><div class="lbl" style="margin-bottom:6px">Así se llama en Meta</div><div class="arbol" id="arbol"></div></div>
+      </section>
+      <section class="panel" id="p3"></section>
+    </div>
+</template>
+
+<script>
+const ANUNCIOS = [
+  { cre: 'Competencia', tono: 'GEN', items: [
+    { id: 'a1', cod: 'Competencia · SET · MT · EP · H02 · C02', hook: "Si aprobaste tu examen de residencia y aun así no te alcanzó para la plaza, esto es para vos.", camp: 'lm-gral' },
+    { id: 'a2', cod: 'Competencia · SET · MT · EP · H03 · C02', hook: "Estudiaste duro para tu examen de residencia, aprobaste, y cuando llegó tu turno de elegir ya no quedaba ninguna…", camp: 'lm-gral' },
+    { id: 'a3', cod: 'Competencia · GEN · SET · MT · EP', hook: "Aprobaste tu examen de residencia, abriste la lista de plazas y te quedaste a 3 puntos del último que entró.", camp: 'lm-gral' },
+    { id: 'a4', cod: 'Competencia · WOR · MT · EP · H02 · C01', hook: "Si aprobaste tu examen de residencia y aun así no te alcanzó para la plaza, esto es para vos.", camp: 'ws-gral' },
+    { id: 'a5', cod: 'Competencia · WOR · MT · EP · H03 · C01', hook: "Estudiaste duro para tu examen de residencia, aprobaste, y cuando llegó tu turno de elegir ya no quedaba ninguna…", camp: 'ws-gral' },
+    { id: 'a6', cod: 'Competencia · GEN · WOR · MT · EP', hook: "Aprobaste tu examen de residencia, abriste la lista de plazas y te quedaste a 3 puntos del último que entró.", camp: 'ws-gral' },
+  ]},
+  { cre: 'Aprobado', tono: 'GEN', items: [
+    { id: 'a7', cod: 'Aprobado · GEN · MT · EP · H01 · R01', hook: 'Si reprobaste tu examen de residencia médica, seguro tu plan para el próximo intento es estudiar el doble.', camp: 'ds-gral' },
+    { id: 'a8', cod: 'Aprobado · GEN · MT · EP · H02 · R01', hook: 'Reprobar tu examen de residencia médica una vez puede ser mala suerte. La segunda te hace dudar de vos…', camp: 'ds-gral' },
+  ]},
+  { cre: 'Memory', tono: 'US', ya: true, items: [
+    { id: 'a9', cod: 'Memory · SET · MT · EP · H01 · C01', hook: 'En Testeo · Lead Magnet | US', camp: 'lm-us' },
+    { id: 'a10', cod: 'Memory · SET · MT · EP', hook: 'En Testeo · Lead Magnet | US', camp: 'lm-us' },
+  ]},
+];
+const LATAM = 'MX, PE, CO, EC, PA, CL · 27–35 · manual';
+const IG = 'Instagram: Feed, Stories, Reels';
+const CAMPS = [
+  { id: 'lm-gral', nom: 'Lead Magnet | Gral', sub: 'DM · US$ 10 por conjunto', obj: 'Ventas · conversaciones', dest: 'DM de Instagram', pres: 'US$ 10 por día, por conjunto', pub: LATAM, ubi: IG,
+    txt: 'Si te faltan entre 4 y 12 meses para tu examen de residencia, resumir y resaltar no es la…' },
+  { id: 'ws-gral', nom: 'Workshop | Gral', sub: 'Web · US$ 10 por conjunto', obj: 'Leads', dest: 'Sitio web (landing del taller)', pres: 'US$ 10 por día, por conjunto', pub: LATAM, ubi: IG,
+    txt: 'Clase GRATIS para médicos que quieren pasar su examen de residencia en los próximos 4 a 12…' },
+  { id: 'ds-gral', nom: 'Direct Sale | Gral', sub: 'DM · US$ 10 por conjunto', obj: 'Ventas · conversaciones', dest: 'DM de Instagram', pres: 'US$ 10 por día, por conjunto', pub: LATAM, ubi: IG,
+    txt: 'Si eres médico y preparas tu examen de residencia, resaltar, subrayar y resumir no es la f…' },
+  { id: 'lm-us', nom: 'Lead Magnet | US', sub: 'DM · US$ 20 por conjunto', obj: 'Ventas · conversaciones', dest: 'DM de Instagram', pres: 'US$ 20 por día, por conjunto', pub: 'US · 27–35 · manual', ubi: IG,
+    txt: 'Si vas a rendir el Step 1 o el Step 2, resumir y resaltar no es la forma de retener lo que…' },
+  { id: 'ws-us', nom: 'Workshop | US', sub: 'Web · US$ 20 por conjunto', obj: 'Leads', dest: 'Sitio web (landing del taller)', pres: 'US$ 20 por día, por conjunto', pub: 'US · 27–35 · manual', ubi: IG,
+    txt: 'Clase GRATIS para médicos que NECESITAN rendir el Step 1 o el Step 2 en los próximos 4 a 1…' },
+  { id: 'ds-us', nom: 'Direct Sales | US', sub: 'DM · US$ 20 por conjunto · sin texto', obj: 'Ventas · conversaciones', dest: 'DM de Instagram', pres: 'US$ 20 por día, por conjunto', pub: 'US · 27–35 · manual', ubi: IG, txt: '' },
+];
+const OPC = {
+  obj: ['Ventas · conversaciones', 'Leads', 'Tráfico', 'Interacción', 'Reconocimiento'],
+  dest: ['DM de Instagram', 'WhatsApp', 'Sitio web (landing del taller)', 'Messenger'],
+  obj2: [],
+  ubi: ['Advantage+', 'Instagram: Feed, Stories, Reels'],
+  pub: ['Advantage+', 'MX, PE, CO, EC, PA, CL · 27–35 · manual', 'US · 27–35 · manual'],
+};
+let sel = new Set(['a1', 'a2', 'a3']);
+let camp = 'lm-gral', reparto = 'creativo', abierta = null, paso = 'armar';
+const $ = (s) => document.querySelector(s);
+const ok = '<svg><use href="#i-ok"/></svg>';
+
+function grupos() {
+  $('#grupos').innerHTML = ANUNCIOS.map((g) => {
+    const elegidos = g.items.filter((a) => sel.has(a.id)).length;
+    return `<div class="grupo">
+      <div class="gcab"><div class="mini">${g.tono}</div><div style="flex:1"><b>${g.cre}</b>
+        <small>${g.ya ? 'Ya en Meta · Testeo' : g.items.length + ' anuncios · ' + elegidos + ' elegidos'}</small></div>
+        ${g.ya ? '<span class="chip" style="--c:var(--ok)"><svg><use href="#i-meta"/></svg>En Meta</span>' : `<button class="btn" style="height:28px" data-todo="${g.cre}">${elegidos === g.items.length ? 'Ninguno' : 'Todos'}</button>`}
+      </div>
+      ${g.items.map((a) => `<div class="fila ${g.ya ? 'apag' : ''} ${sel.has(a.id) ? 'on' : ''}" data-id="${g.ya ? '' : a.id}">
+        <span class="caja">${ok}</span>
+        <div class="que"><b>${a.cod}</b><small>${a.hook}</small></div>
+        ${g.ya ? '' : `<span class="chip" style="--c:${a.camp === camp ? 'var(--mg)' : 'var(--t3)'}">${CAMPS.find((c) => c.id === a.camp).nom}</span>`}
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function campanas() {
+  $('#camps').innerHTML = CAMPS.map((c) => `<button class="camp ${c.id === camp ? 'on' : ''}" data-c="${c.id}"><b>${c.nom}</b><small>${c.sub}</small></button>`).join('');
+  const c = CAMPS.find((x) => x.id === camp);
+  const filas = [['obj', 'Objetivo', c.obj], ['dest', 'Adónde va', c.dest], ['pres', 'Presupuesto', c.pres], ['pub', 'Público', c.pub], ['ubi', 'Ubicaciones', c.ubi], ['txt', 'Texto principal', c.txt || 'Falta']];
+  $('#resumen').innerHTML = filas.map(([k, l, v]) => {
+    const ab = abierta === k;
+    let extra = '';
+    if (ab && OPC[k]) extra = `<div class="opciones">${OPC[k].map((o) => `<button class="op ${o === v ? 'on' : ''}" data-op="${k}" data-v="${o}">${o}</button>`).join('')}</div>`;
+    if (ab && k === 'txt') extra = `<textarea class="txt" data-op="txt">${c.txt}</textarea>`;
+    if (ab && k === 'pres') extra = `<div class="opciones"><button class="op">Entre todos (CBO)</button><button class="op on">Por conjunto</button><input class="op" style="width:120px" value="US$ 10 por día"></div>`;
+    const falta = k === 'txt' && !c.txt;
+    return `<div class="rfila ${ab ? 'abierta' : ''}"><span>${l}</span><b style="${falta ? 'color:var(--err)' : ''}">${k === 'txt' && c.txt ? '«' + c.txt.slice(0, 64) + '…»' : v}</b>
+      <button class="ed" data-ab="${k}">${ab ? 'Listo' : 'Cambiar'}</button>${extra}</div>`;
+  }).join('');
+  $('#reparto').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.r === reparto));
+  arbol();
+}
+
+function elegidos() { return ANUNCIOS.flatMap((g) => g.items.map((a) => ({ ...a, cre: g.cre }))).filter((a) => sel.has(a.id)); }
+
+function arbol() {
+  const c = CAMPS.find((x) => x.id === camp);
+  const ads = elegidos();
+  const porCre = {};
+  ads.forEach((a) => { (porCre[a.cre] = porCre[a.cre] || []).push(a); });
+  let h = `<div class="n1"><i>Campaña</i>${c.nom.toUpperCase()}</div>`;
+  if (reparto === 'creativo') {
+    Object.entries(porCre).forEach(([cre, l]) => {
+      h += `<div class="n2"><i>Conjunto</i>${cre.toUpperCase()} | ${c.dest.split(' ')[0].toUpperCase()} | 27–35</div>`;
+      l.forEach((a) => { h += `<div class="n3"><i>Anuncio</i>${a.cod.replace(/ · /g, ' | ')}</div>`; });
+    });
+  } else {
+    ads.forEach((a) => { h += `<div class="n2"><i>Conjunto</i>${a.cod.split(' · ')[0].toUpperCase()} | ${a.cod.split(' · ').slice(-2).join(' ')}</div><div class="n3"><i>Anuncio</i>${a.cod.replace(/ · /g, ' | ')}</div>`; });
+  }
+  $('#arbol').innerHTML = h;
+}
+
+function p3() {
+  const c = CAMPS.find((x) => x.id === camp);
+  const n = sel.size;
+  const otraCamp = elegidos().filter((a) => a.camp !== camp).length;
+  const conj = reparto === 'creativo' ? new Set(elegidos().map((a) => a.cre)).size : n;
+  $('#tPub').textContent = paso === 'armar' ? 'Publicar ' + n : paso === 'publicando' ? 'Publicando…' : 'Publicado';
+  $('#bPub').disabled = paso !== 'armar' || !n || !c.txt;
+  $('#bPausa').disabled = paso !== 'armar' || !n;
+  if (paso === 'armar') {
+    const ck = (col, ic, t, s) => `<div class="ck"><span class="p" style="--c:${col}"><svg><use href="#${ic}"/></svg></span><div><b>${t}</b><small>${s}</small></div></div>`;
+    $('#p3').innerHTML = `<div class="ptit"><h3>3 · Antes de publicar</h3></div>
+      <div class="total"><b>${n}</b><span>anuncios en ${conj} ${conj === 1 ? 'conjunto' : 'conjuntos'} · ${c.nom}</span></div>
+      <div class="check">
+        ${ck('var(--ok)', 'i-ok', 'Meta conectado', 'Cuenta, página, Instagram y píxel de Learnation.')}
+        ${ck('var(--ok)', 'i-up', n + ' videos se suben solos', 'Work los toma de la carpeta de Drive de cada creativo. Ya no hace falta subirlos al Administrador con el mismo nombre.')}
+        ${c.txt ? ck('var(--ok)', 'i-ok', 'Texto principal', 'El de la campaña, igual para todos los anuncios.') : ck('var(--err)', 'i-aviso', 'Falta el texto principal', 'Escribilo en «Texto principal» para poder publicar.')}
+        ${otraCamp ? ck('var(--warn)', 'i-aviso', otraCamp + ' iban a otra campaña', 'En Montaje estaban asignados a otra. Si los publicás acá, cambian de campaña.') : ''}
+        ${ck('var(--ok)', 'i-ok', 'Presupuesto', c.pres + '.')}
+      </div>
+      <div class="nota">Sigue a mano en el Administrador: la segmentación detallada y los públicos excluidos. «Crear en pausa» lo deja armado sin gastar; «Publicar» lo crea y lo activa.</div>`;
+  } else {
+    const pasos = paso === 'publicando'
+      ? [['ok', 'Videos', n + ' de ' + n + ' subidos a Meta'], ['ok', 'Campaña', c.nom + ', en pausa'], ['run', 'Conjuntos', '1 de ' + conj], ['wait', 'Anuncios', '0 de ' + n], ['wait', 'Activar', 'Al final, todo junto']]
+      : [['ok', 'Videos', n + ' subidos'], ['ok', 'Campaña', c.nom], ['ok', 'Conjuntos', conj + ' creados'], ['ok', 'Anuncios', n + ' creados'], ['ok', 'Activos', 'Pasan a Testeo en Learnation Marketing']];
+    const col = { ok: 'var(--ok)', run: 'var(--mg)', wait: 'var(--t3)' };
+    $('#p3').innerHTML = `<div class="ptit"><h3>3 · ${paso === 'publicando' ? 'Publicando' : 'Listo'}</h3><span>${paso === 'publicando' ? 'podés cerrar, sigue solo' : 'en Meta'}</span></div>
+      <div class="total"><b>${paso === 'publicando' ? '45%' : n}</b><span>${paso === 'publicando' ? 'del armado en Meta' : 'anuncios activos'}</span></div>
+      ${paso === 'publicando' ? '<div class="barra-p"><i style="width:45%"></i></div>' : ''}
+      <div class="check">${pasos.map(([e, t, s]) => `<div class="ck"><span class="p" style="--c:${col[e]}">${e === 'ok' ? ok : e === 'run' ? '<svg><use href="#i-up"/></svg>' : ''}</span><div><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>
+      <div class="nota">${paso === 'publicando' ? 'Si Meta rechaza un paso, se frena ahí y dice cuál; «Reintentar» sigue desde ese paso, sin duplicar lo que ya se creó.' : 'Cada anuncio queda con su id de Meta y en Testeo, igual que si se hubiera publicado desde Learnation Marketing.'}</div>
+      ${paso === 'listo' ? '<button class="btn">Abrir en el Administrador de anuncios</button>' : ''}`;
+  }
+}
+
+function todo() { if (!document.querySelector('#grupos')) return; grupos(); campanas(); p3(); }
+
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('.fila[data-id]');
+  if (f && f.dataset.id && paso === 'armar') { sel.has(f.dataset.id) ? sel.delete(f.dataset.id) : sel.add(f.dataset.id); return todo(); }
+  const t = e.target.closest('[data-todo]');
+  if (t) { const g = ANUNCIOS.find((x) => x.cre === t.dataset.todo); const all = g.items.every((a) => sel.has(a.id)); g.items.forEach((a) => all ? sel.delete(a.id) : sel.add(a.id)); return todo(); }
+  const c = e.target.closest('[data-c]');
+  if (c) { camp = c.dataset.c; abierta = null; return todo(); }
+  const ab = e.target.closest('[data-ab]');
+  if (ab) { abierta = abierta === ab.dataset.ab ? null : ab.dataset.ab; return campanas(); }
+  const op = e.target.closest('button[data-op]');
+  if (op) { CAMPS.find((x) => x.id === camp)[op.dataset.op] = op.dataset.v; return campanas(); }
+  const r = e.target.closest('[data-r]');
+  if (r) { reparto = r.dataset.r; return todo(); }
+  const m = e.target.closest('[data-modo]');
+  if (m) { document.documentElement.dataset.temaModo = m.dataset.modo; document.querySelectorAll('[data-modo]').forEach((b) => b.classList.toggle('on', b === m)); }
+  const p = e.target.closest('[data-paso]');
+  if (p) { if (etapa !== 'publicacion') return; paso = p.dataset.paso; document.querySelectorAll('[data-paso]').forEach((b) => b.classList.toggle('on', b === p)); p3(); }
+  if (e.target.closest('#bPub') && !$('#bPub').disabled) { paso = 'publicando'; document.querySelectorAll('[data-paso]').forEach((b) => b.classList.toggle('on', b.dataset.paso === 'publicando')); p3(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.matches('textarea[data-op="txt"]')) { CAMPS.find((x) => x.id === camp).txt = e.target.value; p3(); }
+});
+
+const ETAPAS = [
+  { id: 'guiones', nom: 'Guiones', sub: 'Idea · Redacción · Optimización', cols: [
+    ['Idea', [{ n: 'Mapa', t: 'Así mismo muchos médicos estudian para la residencia, sin un mapa.', h: 1, c: 1 }, { n: 'Amar - Ready (copia)', t: 'Porque hay un método que te dice paso a paso cómo estudiar para retener…', h: 1, c: 1 }, { n: 'Story 1', t: 'Retención', h: 0, c: 0 }]],
+    ['Redacción', []],
+    ['Optimización', [{ n: 'Competir', t: 'Las plazas se las llevan los puntajes más altos y mejores perfiles…', h: 1, c: 2, ang: 'Competencia', arq: 'Estancado' }]],
+  ], boton: 'Pasar a Grabación' },
+  { id: 'grabacion', nom: 'Grabación', sub: 'Grabar · Subir', cols: [
+    ['Por grabar', ['Notes|Esto aplica solo si sos médico que trabaja en salud y estás activamente…|5|1|Olvidadizo', 'Automático|Y no es la primera vez, llevás meses así, y falta muy poco para tu examen…|4|2|Procrastinador', 'Entrenar|Llegás del trabajo con dos horas, estudiás con ganas, pero no sabés cómo…|4|1|', 'USMLE|Me cuentan a diario lo frustrante que es darlo todo, ver el mismo resultado…|3|2|Estancado', 'Serie|Repasás el tema que estudiaste hace 1 semana, y no podés ni explicarlo…|5|2|Olvidadizo', 'Turno|Michael Phelps, el deportista olímpico más condecorado de todos los tiempos…|5|2|Procrastinador', 'Brain|Y lo primero que hacés es sumar horas, releer el First Aid o ver Pathoma…|4|2|Olvidadizo', 'Sistema STEP|Querés ejercer como especialista en Estados Unidos, para eso te sacrificás…|6|1|', 'Método STEP|Querés ejercer como especialista en Estados Unidos, para eso te sacrificás…|5|2|', 'Exito|Por eso leés el First Aid, ves Pathoma y Sketchy, y en el self-assessment…|8|3|'].map(fila)],
+    ['Grabado, falta subir', ['Carga Cognitiva|Salís de la guardia y te pasás la tarde haciendo el resumen de una clase…|5|3|Olvidadizo'].map(fila)],
+  ], boton: 'Material subido' },
+  { id: 'edicion', nom: 'Edición', sub: 'Editar · Revisar · Corregir', cols: [
+    ['Editando', [{ n: 'Guardar', t: 'Salís de la clínica y te pasás la tarde haciendo el resumen de un tema…', h: 3, c: 2, ed: 'Uma', r: 1 }, { n: 'Fuga', t: 'Estudiaron con el mismo material que todos los que no aprobaron…', h: 2, c: 2, ed: 'Uma', r: 1 }, { n: 'Mi botella', t: 'Estudiaron con el mismo material que todos los que no aprobaron…', h: 2, c: 2, ed: 'Luciano', r: 1 }, { n: 'Aprobar', t: 'Mirá, trabajé con médicos como Rebeca, que sacó su plaza MIR, Melissa…', h: 4, c: 3, ed: 'Luciano', r: 1 }]],
+    ['Para revisar', []],
+    ['Para corregir', []],
+  ], boton: 'Presentar' },
+  { id: 'publicacion', nom: 'Publicación', sub: 'Montaje · Testeo · Escalado' },
+];
+function fila(x) { const [n, t, h, c, arq] = x.split('|'); return { n, t, h: +h, c: +c, arq }; }
+let etapa = 'publicacion', elegida = null;
+
+function pipe() {
+  const cuenta = { guiones: 4, grabacion: 11, edicion: 4, publicacion: 8 };
+  const que = { guiones: 'creativos', grabacion: 'creativos', edicion: 'creativos', publicacion: 'anuncios listos' };
+  document.querySelector('#pipe').innerHTML = ETAPAS.map((e) => '<button class="etapa ' + (e.id === etapa ? 'on' : '') + '" data-et="' + e.id + '"><small>' + e.sub + '</small><b>' + e.nom + '</b><span>' + cuenta[e.id] + ' ' + que[e.id] + '</span></button>').join('');
+}
+
+function tarjeta(x, i) {
+  const k = etapa + i;
+  return '<div class="tarj ' + (elegida === k ? 'sel' : '') + '" data-k="' + k + '"><b>' + x.n + '</b><p>' + x.t + '</p><div class="pie">'
+    + (x.h ? '<span class="chip">' + x.h + ' hooks</span>' : '') + (x.c ? '<span class="chip">' + x.c + ' CTA</span>' : '')
+    + (x.arq ? '<span class="chip" style="--c:var(--az)">' + x.arq + '</span>' : '') + (x.ed ? '<span class="chip" style="--c:var(--mg)">' + x.ed + ' · ronda ' + x.r + '</span>' : '') + '</div></div>';
+}
+
+function detalle(x) {
+  if (!x) return '<div class="vacia" style="margin:16px">Elegí un creativo para ver sus piezas</div>';
+  let h = '<div class="ptit"><h3>' + x.n + '</h3></div>';
+  if (etapa === 'edicion') {
+    h += '<div class="lbl">Videos por hook y CTA</div><div class="combos"><span></span><b>CTA 1</b><b>CTA 2</b>';
+    for (let i = 1; i <= Math.min(x.h, 3); i++) h += '<b>H0' + i + '</b><span class="cel" style="--c:var(--ok)">En Drive</span><span class="cel" style="--c:' + (i === 2 ? 'var(--warn)' : 'var(--t3)') + '">' + (i === 2 ? 'Corregir' : 'Falta') + '</span>';
+    h += '</div><div class="nota">Editor: ' + x.ed + '. «Presentar» nombra los archivos en Drive y asigna un video a cada combinación; la revisión marca cada una bien o para corregir (con texto o Loom).</div>';
+  } else {
+    h += '<div class="pieza"><i>HOOK 1</i>' + x.t + '</div><div class="pieza"><i>CUERPO</i>Estructura: problema · deseo · nueva oportunidad · autoridad</div><div class="pieza"><i>CTA 1</i>Escribime «PLAN» y te mando el sistema.</div>';
+  }
+  const et = ETAPAS.find((e) => e.id === etapa);
+  return h + '<button class="cta">' + et.boton + '</button>';
+}
+
+function hoja() {
+  const hojaEl = document.querySelector('#hoja');
+  if (etapa === 'publicacion') { hojaEl.innerHTML = document.querySelector('#tPublicacion').innerHTML; return todo(); }
+  const et = ETAPAS.find((e) => e.id === etapa);
+  let i = 0, sel = null;
+  const cols = et.cols.map(([t, l]) => '<div class="colk"><h3>' + t + ' <span>' + l.length + '</span></h3>' + (l.length ? l.map((x) => { const k = etapa + i; if (elegida === k) sel = x; return tarjeta(x, i++); }).join('') : '<div class="vacia">Nada acá</div>') + '</div>').join('');
+  hojaEl.innerHTML = '<div class="hcab"><h2>' + et.nom + '</h2><span class="lbl">' + et.sub + '</span><span class="sp"></span>' + (etapa === 'guiones' ? '<button class="cta">Nuevo guion</button>' : '') + '</div>'
+    + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;flex:1"><div class="tablero" style="--n:' + et.cols.length + '">' + cols + '</div><div class="detalle">' + detalle(sel) + '</div></div>';
+}
+
+function prod() { pipe(); hoja(); }
+document.addEventListener('click', (e) => {
+  const et = e.target.closest('[data-et]');
+  if (et) { etapa = et.dataset.et; elegida = null; return prod(); }
+  const t = e.target.closest('.tarj[data-k]');
+  if (t) { elegida = t.dataset.k; return hoja(); }
+  const ar = e.target.closest('[data-area]');
+  if (ar) { document.querySelectorAll('[data-area]').forEach((b) => b.classList.toggle('on', b === ar)); const p = ar.dataset.area === 'produccion'; document.querySelector('#vProduccion').style.display = p ? 'grid' : 'none'; document.querySelector('#vAnalisis').hidden = p; document.querySelector('#app').style.visibility = p ? 'visible' : 'hidden'; }
+});
+prod();
+</script>
+</body>
+</html>

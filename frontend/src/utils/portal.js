@@ -122,13 +122,12 @@ export function entrarAlIniciar(user, navegar) {
 export const TARJETA_CORTEX = { clave: 'cortex', titulo: CORTEX.label, Icono: CORTEX.Icono, ruta: CORTEX.ruta, comun: true };
 
 /**
- * Learnation Marketing en el Portal (ADR-W278): el artifact de claude.ai dentro de /ops/dashboard, para las
- * cuentas que tienen `marketing_app` (Mario, Marlon, Santi, Kerwin). Es otra cosa que el área «Marketing» de
- * Dirección de Marketing: entra sin cambiar de rol.
+ * Marketing › Producción en el Portal (t5 de Ventas 17/12, reemplaza la tarjeta de Learnation Marketing): para quien
+ * tiene `marketing_app` pero no el área Marketing (la tarjeta Marketing ya la abre en Análisis o Producción).
+ * Entra sin cambiar de rol.
  */
-export const TARJETA_LEARNATION_MARKETING = {
-    clave: 'learnation-marketing', titulo: 'Learnation Marketing', Icono: Clapperboard,
-    ruta: '/ops/dashboard?step=marketing', comun: true,
+export const TARJETA_PRODUCCION = {
+    clave: 'produccion', titulo: 'Producción', Icono: Clapperboard, ruta: '/marketing/produccion', comun: true,
 };
 
 /**

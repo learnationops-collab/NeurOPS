@@ -1,4 +1,4 @@
-import { CircleDashed, CircleDot, LayoutDashboard, MessageCircle, Presentation, Sparkles } from 'lucide-react';
+import { CircleDashed, CircleDot, LayoutDashboard, MessageCircle, Presentation } from 'lucide-react';
 
 // Marketing unificado por embudo (ADR-W454, reemplaza el orden por trabajo de W449): el dock trae los embudos y,
 // dentro de cada uno, las vistas. `fuente`: la fuente que el embudo le pasa a las vistas de hoy; `vistas`: las que
@@ -28,7 +28,6 @@ export const SECCIONES = [
     // Lo orgánico (ADR-W608): las stories de Instagram con sus métricas, sus keywords y la pieza de LM.
     { id: 'stories', label: 'Stories', Icono: CircleDashed, fuente: 'stories', vistas: ['calendario', 'dia', 'sdash'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
-    { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
 ];
 
 // Workshop (ADR-W620): Nuevo taller, el Funnel y el Broadcast se abren como herramientas desde los íconos de la barra.

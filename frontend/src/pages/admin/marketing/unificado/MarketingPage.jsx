@@ -25,7 +25,6 @@ import Rendimiento from './Rendimiento';
 import Leads from './Leads';
 import AnalizarSetting from '../setting-analizar/AnalizarSetting';
 import CambioSetting from '../setting-cambio/CambioSetting';
-import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
 import HerramientasWorkshop from './HerramientasWorkshop';
 import CalendarioStories from '../stories/CalendarioStories';
@@ -40,7 +39,7 @@ import './unificado.css';
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
 const SIN_FILTRO = new Set(['nuevo', 'dia']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -86,7 +85,7 @@ const MarketingPage = () => {
     const tablero = { datos, error: fallo ? mensajeDeError(fallo, 'No se pudo cargar Marketing.') : null, cargando, setDatos };
     const estadoMeta = useEstadoDeMeta({ meta: datos?.meta, onActualizado: recargar });
 
-    // `ir('rendimiento', 'setting')`: una vista de un embudo (sin embudo, el de ahora); `ir('lm')`: una sección.
+    // `ir('rendimiento', 'setting')`: una vista de un embudo (sin embudo, el de ahora); `ir('stories')`: una sección.
     const ir = (destino, embudo) => {
         const esVista = VISTAS.some((x) => x.value === destino);
         const s = esVista ? (embudo || seccion.id) : destino;

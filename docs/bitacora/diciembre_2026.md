@@ -1622,3 +1622,11 @@
 
 ### 21/12/2026 · «No terminó de agendar» etiqueta al setter (ADR-W621)
 - El aviso de un lead que no terminó de agendar etiqueta a su setter para que le escriba enseguida; si vino del workshop o no tiene setter, a Dari como antes.
+
+### 21/12/2026 · Marketing › Producción: Learnation Marketing en Work, con Publicación (ADR-W622)
+- En el Portal, Marketing se abre en Análisis (lo de siempre) o Producción. Producción tiene en el dock Guiones, Grabación (con teleprompter), Edición (rondas y revisión de cada video) y Publicación.
+- Publicación arma los anuncios en Meta: campaña, conjuntos con su keyword y anuncios; los videos se suben solos desde Drive, ya no a mano. También marca lo orgánico como publicado.
+- Las keywords se eligen o se crean desde Producción y quedan respondiendo en el Inbox; al publicar, cada anuncio queda con su keyword y su embudo, sin adivinar.
+- Lista los anuncios hechos en el Administrador de anuncios para crearles su contraparte.
+- Arreglo: el puente de Drive perdía el link de cada archivo.
+- Falta cargar en Railway el token de Meta con permiso para crear anuncios (`META_ADS_WRITE_TOKEN`).

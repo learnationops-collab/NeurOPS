@@ -2,7 +2,16 @@
 
 > El artifact de claude.ai «Learnation Marketing» corriendo dentro de Work (ADR-W278). Presente: si cambia, se actualiza acá.
 
-## Dónde
+## Marketing › Producción (ADR-W622)
+
+La reescritura en React, sobre los mismos datos. Entrada: Portal › Marketing › Producción (`/marketing/produccion`, quien tiene `marketing_app`). Código: `frontend/src/pages/admin/marketing/produccion/` (`datos/` almacén, modelo y acciones; `guiones/`, `editor/`, `grabacion/`, `edicion/`, `publicacion/`). Plan e inventario de LM: `docs/plan_produccion_marketing.md`.
+
+- Lee las colecciones por revisión cada 4 s (`datos/store.js`) y escribe con las mismas reglas (set/update, criterios con el documento entero, borrado blando).
+- Videos a Meta: `app/marketing_app/meta_video.py` (`POST /video`, `GET /video/<ad>`), baja de Drive y sube por partes; el anuncio guarda `videoMeta {id, archivo, foto}`.
+- Cruce (`cruce.py`): `GET|POST /palabras` (keywords del Inbox; una nueva se suma a una campaña con flujo), `POST /publicados` (keyword y embudo en `MetaAnuncio`, mapeo `produccion`; campaña de Meta enganchada), `GET /externos` (anuncios de Meta sin contraparte).
+- Campos nuevos en `ads`: `destino` (meta | organico), `kw`, `videoMeta`, `origen: meta` (contraparte de uno hecho por fuera). En `creativos`: `kw` (orgánico publicado; lo lee Stories). En el criterio `conjunto`: `kw`.
+
+## Dónde (la página del artifact)
 
 - `/ops/dashboard?step=marketing`, sección «Marketing» del dock de Operaciones. Link a un creativo: `…&c=<id>`.
 - Entran las cuentas de `app/marketing_app/acceso.py` (Mario, Marlon, Santi, Kerwin; más `MARKETING_APP_EMAILS`). Quien no es operador ni admin ve solo esta sección.
