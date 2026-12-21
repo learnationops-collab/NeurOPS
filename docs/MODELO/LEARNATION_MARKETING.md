@@ -35,7 +35,7 @@ La reescritura en React, sobre los mismos datos. Entrada: Portal › Marketing �
 
 ## Configuración
 
-- `META_ADS_WRITE_TOKEN`: usuario del sistema con `ads_management` sobre la cuenta publicitaria (crear y publicar). Sin él se usa `META_ADS_TOKEN` (solo lee).
+- `META_ADS_WRITE_TOKEN` (crear y publicar): token del usuario del sistema «Adquisitions» (negocio Mario Bühler Aprendizaje Negocio) con la app **Learnation Ads** (id 1446894360555956, publicada, solo el caso de uso de la API de marketing), sin vencimiento; permisos ads_management, ads_read, business_management, pages_manage_ads, pages_read_engagement, pages_show_list. La cuenta publicitaria (886943269514111) es de Neurocogniciones LLC y Adquisitions la tiene con acceso total. `META_ADS_TOKEN` es el de lectura (app Neurocogniciones, solo ads_read). Una app en modo desarrollo no puede publicar anuncios.
 - Drive: conectar la cuenta de Google que tiene las carpetas con el link que muestra la página (vence en 24 h).
 - `MARKETING_APP_EMAILS`: mails extra con acceso.
 

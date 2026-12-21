@@ -1638,3 +1638,8 @@
 - La ficha del lead encuentra la conversación del Inbox por la agenda (su enlace directo o el Instagram del formulario) y no solo por el Instagram del cliente. Las notas y marcas de Pau en leads que escribieron otro usuario en el formulario no aparecían (3 agendas en 3 semanas: ahora muestran 11, 6 y 5 notas).
 - Las menciones con @ toman el nombre completo o el primer nombre si es único: «@Marlon» y «@Dari» ya avisan (antes solo funcionaban los usuarios de una palabra). «@Mario» es ambiguo y pide el completo.
 - Al guardar una nota se ve a quién le llegó; si no le avisó a nadie, lo dice.
+
+### 21/12/2026 · Publicación en Meta funcionando desde Work
+- App nueva «Learnation Ads» (negocio Mario Bühler Aprendizaje, publicada, solo anuncios) y token de escritura cargado en Railway. Antes Work tenía solo el de lectura y no podía crear nada.
+- Arreglo: los conjuntos con presupuesto propio salen con puja «menor costo sin tope» (Meta los rechazaba).
+- Probado en la cuenta real: campaña, conjunto y anuncio en pausa (borrados después) y la subida de un video de Drive a Meta.
