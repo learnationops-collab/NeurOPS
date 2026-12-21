@@ -89,6 +89,13 @@ def aplicar_agenda(evento, data, tz_respaldo):
         _pasar_a_antiguos(evento)
     if 'whatsapp_url_antiguos' in data:
         evento.whatsapp_url_antiguos = limpiar_url(data.get('whatsapp_url_antiguos'), 'del grupo de antiguos')
+    if (data.get('titulo_meet') or '').strip():
+        # El Meet lo crea Google con el título elegido (ADR-W620), en vez de pegar el link.
+        from app.services import workshop_meet_evento
+        try:
+            workshop_meet_evento.crear(evento, data['titulo_meet'])
+        except workshop_meet_evento.MeetNoCreado as e:
+            raise DatoInvalido(str(e))
 
 
 def _pasar_a_antiguos(evento):

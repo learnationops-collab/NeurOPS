@@ -11,13 +11,14 @@ const pad2 = (n) => String(n).padStart(2, '0');
 export const calendarY = (minutes, startHour, hourHeight) => (minutes - startHour * 60) / 60 * hourHeight;
 
 /**
- * days: [{ key, weekday, number, today, caption, extra }]: `caption` va debajo del número (por ejemplo,
+ * days: [{ key, weekday, number, today, caption, extra, grow }]: `caption` va debajo del número (por ejemplo,
  * «3 libres») y `extra`, al final de la cabecera del día (por ejemplo, los carriles de un día).
  * renderColumn(day, i): lo que va en la columna. columnProps(day, i): atributos de la columna (onPointerDown…).
  * nowMinutes: minuto del día de «ahora»; la línea se dibuja en la columna de hoy si cae en la grilla.
  */
 export function Calendar({ days, startHour, endHour, hourHeight, zoneLabel, minWidth, nowMinutes, renderColumn, columnProps, className }) {
-    const columnas = 'repeat(' + days.length + ',minmax(0,1fr))';
+    // `grow` de un día: cuánto más ancha es su columna (el día del taller en el Funnel, ADR-W620).
+    const columnas = days.map(d => 'minmax(0,' + (d.grow || 1) + 'fr)').join(' ');
     const verAhora = nowMinutes != null && nowMinutes >= startHour * 60 && nowMinutes <= endHour * 60;
     return (
         <div className={clsx('ui-cal', className)}>

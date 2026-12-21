@@ -4,8 +4,9 @@
 // `seccion` (ADR-W462): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
 // lista pero el buscador la encuentra, y se abre igual encima de cualquier pantalla.
 import { lazy } from 'react';
-import { CalendarCheck, CalendarClock, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarPlus, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
+import AccionesFunnel from './herramientas/workshop/AccionesFunnel';
 
 export const HERRAMIENTAS = [
     {
@@ -61,6 +62,31 @@ export const HERRAMIENTAS = [
         ancho: 1180,
         completa: true,   // asistente paso a paso a toda la pantalla, dock incluido (ADR-W475)
         Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
+    },
+    // Marketing › Workshop (ADR-W620): el Funnel del taller y Nuevo taller dejaron de ser pestañas; se abren grandes y al
+    // frente, como Configuración, desde los íconos de la barra de Workshop (y desde Herramientas).
+    {
+        key: 'funnel-taller',
+        seccion: 'marketing',
+        label: 'Funnel del taller',
+        hint: 'La semana de mensajes del taller: lo que pega Dari, lo que sale solo y cómo le fue',
+        Icono: CalendarClock,
+        roles: ['admin', 'operator', 'director_marketing'],
+        ancho: 1400,
+        modal: true,
+        Acciones: AccionesFunnel,
+        Componente: lazy(() => import('./herramientas/workshop/FunnelVentana.jsx')),
+    },
+    {
+        key: 'nuevo-taller',
+        seccion: 'marketing',
+        label: 'Nuevo taller',
+        hint: 'Programar el próximo taller: día, hora, Meet y grupos',
+        Icono: CalendarPlus,
+        roles: ['admin', 'operator', 'director_marketing', 'triage', 'workshop'],
+        ancho: 1240,
+        modal: true,
+        Componente: lazy(() => import('./herramientas/workshop/NuevoTallerVentana.jsx')),
     },
     // «Workshop de la semana» (súper plan de workshops, Fase 1): una sola pantalla con lo de hoy, cómo viene el taller y
     // la semana; Siguiente e Historial en modales.

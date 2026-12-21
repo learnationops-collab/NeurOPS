@@ -1,6 +1,7 @@
 """/api/workshop/embudo: Workshop › Embudo (ADR-W615). Ver `workshop_embudo_service`.
 
-  · GET    ?evento_id=                       → {talleres, semana}: los próximos talleres y la semana del elegido.
+  · GET    ?evento_id=                       → {talleres, semana}: los próximos talleres, los que ya fueron (historial,
+                                               ADR-W620) y la semana del elegido (por defecto, el próximo).
   · POST   /<evento>/mensajes                → crea {tipo: dari|auto, a_quien?, dia, minuto, titulo, texto, grupo?,
                                                plantilla?, categoria?} → {id, semana}
   · PATCH  /<evento>/mensajes/<id>           → {dia?, minuto?, titulo?, texto?, grupo?} → {semana}
@@ -21,6 +22,7 @@ from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import workshop_embudo_service as servicio
 
 bp = Blueprint('workshop_embudo', __name__)
+SEMANAS_HISTORIAL = 12
 
 
 @bp.before_request
@@ -52,14 +54,14 @@ def _no_esta(error):
 @bp.route('', methods=['GET'])
 def ver():
     hoy = date.today()
-    proximos = (WorkshopEvent.query.filter(WorkshopEvent.date >= hoy - timedelta(days=7))
-                .order_by(WorkshopEvent.date).limit(8).all())
-    talleres = [{'id': e.id, 'fecha': e.date.isoformat(), 'nombre': e.name} for e in proximos]
+    lista = (WorkshopEvent.query.filter(WorkshopEvent.date >= hoy - timedelta(weeks=SEMANAS_HISTORIAL))
+             .order_by(WorkshopEvent.date).all())
+    talleres = [{'id': e.id, 'fecha': e.date.isoformat(), 'nombre': e.name, 'pasado': servicio.pasado(e)} for e in lista]
     pedido = request.args.get('evento_id', type=int)
     if pedido:
         evento = _evento(pedido)
     else:
-        evento = next((e for e in proximos if e.date >= hoy), proximos[-1] if proximos else None)
+        evento = next((e for e in lista if not servicio.pasado(e)), lista[-1] if lista else None)
     return jsonify({'talleres': talleres, 'semana': servicio.semana(evento) if evento else None})
 
 

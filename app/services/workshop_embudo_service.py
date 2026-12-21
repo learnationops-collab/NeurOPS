@@ -9,6 +9,10 @@ Junta en una sola vista lo que hoy vive en dos lugares, sin cambiar cómo se man
 Cada mensaje vive en un día (relativo al taller) y una hora de Argentina. Moverlo cambia solo eso: un paso relativo
 al vivo sigue relativo (cambian sus minutos), así si el taller cambia de hora lo sigue (ADR-W591).
 «Guardar como plantilla» pasa las dos listas a ser el estándar con que arranca cada taller nuevo.
+
+Historial (ADR-W620): un taller que ya fue se ve igual, en solo lectura, con cómo le fue a cada envío (los estados de
+sus `WaEnvio`, como la vieja pestaña Broadcasts) y a qué hora pegó Dari cada mensaje del grupo. En el taller que viene,
+lo que ya salió también trae su resultado.
 """
 import logging
 import re
@@ -59,12 +63,26 @@ def _hhmm(minuto):
     return f'{minuto // 60:02d}:{minuto % 60:02d}'
 
 
+def pasado(evento):
+    """Ya empezó: su semana queda como historial."""
+    if evento.inicio_at:
+        return evento.inicio_at <= datetime.utcnow()
+    return evento.date < datetime.utcnow().date()
+
+
+def _abierto(evento):
+    if pasado(evento):
+        raise EmbudoInvalido('Ese taller ya fue: su semana queda como historial')
+
+
 def _de_grupo(m):
+    pego = taller._local(m.enviado_at) if m.enviado_at else None
     return {'id': f'g{m.id}', 'fuente': 'dari', 'dia': m.dias, 'minuto': _minuto(m.hora), 'titulo': m.titulo,
-            'texto': m.texto or '', 'grupo': m.grupo, 'enviado': m.enviado_at is not None, 'bloqueado': False}
+            'texto': m.texto or '', 'grupo': m.grupo, 'enviado': m.enviado_at is not None, 'bloqueado': False,
+            'pego': _hhmm(pego.hour * 60 + pego.minute) if pego else None}
 
 
-def _de_paso(p, evento, meta):
+def _de_paso(p, evento, meta, conteos):
     cuando = taller.momento(p, evento)
     if cuando is None:
         return None
@@ -78,15 +96,22 @@ def _de_paso(p, evento, meta):
         'a_quien': 'respondio' if p.a_quien == 'tocaron' else p.a_quien, 'estado': p.estado,
         'relativo': p.modo == 'relativo', 'bloqueado': p.estado in TERMINADOS,
         'link': bool((p.mensaje or {}).get('url')),
+        'resultado': conteos.get(p.lote, {}) if p.lote else None, 'lote': p.lote,
     }
 
 
 def semana(evento):
     """El taller con sus mensajes de Dari y sus automáticos, y los días que abarcan (del lunes al sábado o más)."""
-    plan = taller.plan_de(evento)
+    ya_fue = pasado(evento)
+    # Un taller que ya fue no se completa con el estándar: se ve lo que tuvo.
+    plan = taller.plan_de(evento, crear=not ya_fue)
+    pasos = plan.pasos if plan else []
     meta = _plantillas_meta()
-    items = [_de_grupo(m) for m in grupo_srv.mensajes_de(evento)]
-    items += [x for x in (_de_paso(p, evento, meta) for p in plan.pasos) if x]
+    conteos = taller._conteos([p.lote for p in pasos if p.lote])
+    grupo = (WorkshopMensajeGrupo.query.filter_by(event_id=evento.id).all() if ya_fue
+             else grupo_srv.mensajes_de(evento))
+    items = [_de_grupo(m) for m in grupo]
+    items += [x for x in (_de_paso(p, evento, meta, conteos) for p in pasos) if x]
     desde = min([-DIAS_ANTES] + [x['dia'] for x in items])
     hasta = max([0] + [x['dia'] for x in items])
     inicio = taller._local(evento.inicio_at) if evento.inicio_at else None
@@ -94,9 +119,24 @@ def semana(evento):
         'taller': {'id': evento.id, 'fecha': evento.date.isoformat(), 'nombre': evento.name,
                    'inicio': inicio.hour * 60 + inicio.minute if inicio else None},
         'dias': [{'dia': d, 'fecha': (evento.date + timedelta(days=d)).isoformat()} for d in range(desde, hasta + 1)],
-        'items': items, 'meta_ok': meta is not None,
-        'activo': any(p.estado == WaPasoTaller.PROGRAMADO for p in plan.pasos),
+        'items': items, 'meta_ok': meta is not None, 'pasado': ya_fue,
+        'activo': any(p.estado == WaPasoTaller.PROGRAMADO for p in pasos),
+        **_audiencia(plan),
     }
+
+
+def _audiencia(plan):
+    """Cuántos anotados tiene el taller y a cuántos les llega un «solo a quien respondió»."""
+    from app.whatsapp import audiencia
+    if plan is None or not plan.etiqueta:
+        return {'anotados': 0, 'respondieron': 0}
+    tocaron = next((p for p in plan.pasos if p.a_quien == 'tocaron'), None)
+    try:
+        return {'anotados': len(audiencia.miembros(plan.etiqueta)),
+                'respondieron': len(taller.destinatarios(plan, tocaron)) if tocaron else 0}
+    except Exception as error:
+        logger.error(f'[EMBUDO] Audiencia de {plan.etiqueta}: {error}')
+        return {'anotados': None, 'respondieron': None}
 
 
 # --- Escritura ----------------------------------------------------------------------------------------
@@ -146,6 +186,7 @@ def _titulo(datos, defecto):
 
 def editar(evento, item_id, datos):
     """Mueve (dia, minuto) o cambia título, texto o grupo de un mensaje. Lo que ya salió no cambia. Commitea."""
+    _abierto(evento)
     m, p = _item(evento, item_id)
     if p is not None and p.estado in TERMINADOS:
         raise EmbudoInvalido('Ese mensaje ya salió: no se puede cambiar')
@@ -178,6 +219,7 @@ def editar(evento, item_id, datos):
 
 
 def borrar(evento, item_id):
+    _abierto(evento)
     m, p = _item(evento, item_id)
     if p is not None:
         if p.estado in TERMINADOS:
@@ -225,6 +267,7 @@ def _plantilla_de_meta(datos, texto):
 
 def crear(evento, datos):
     """Un mensaje nuevo: `tipo` 'dari' (al grupo) o 'auto' con `a_quien` 'respondio' o 'todos' (plantilla). Commitea."""
+    _abierto(evento)
     dia, minuto = _cuando(datos)
     texto = str(datos.get('texto') or '').strip()
     if not texto:
@@ -262,6 +305,7 @@ def crear(evento, datos):
 
 def activar(evento, item_id):
     """Programa un automático en borrador. Una plantilla, solo si Meta ya la aprobó."""
+    _abierto(evento)
     m, p = _item(evento, item_id)
     if p is None:
         raise EmbudoInvalido('Los mensajes de Dari no se activan: le aparecen en su semana')
@@ -276,6 +320,12 @@ def activar(evento, item_id):
 
 
 def guardar_como_plantilla(evento):
-    """Las dos listas del taller pasan a ser el estándar con que arranca cada taller nuevo."""
-    return {'dari': grupo_srv.guardar_como_estandar(evento),
-            'auto': taller.guardar_como_estandar(taller.plan_de(evento))}
+    """Las listas del taller pasan a ser el estándar con que arranca cada taller nuevo (sirve también desde uno que ya
+    fue). Una lista vacía no pisa el estándar."""
+    plan = taller.plan_de(evento, crear=not pasado(evento))
+    hay_grupo = WorkshopMensajeGrupo.query.filter_by(event_id=evento.id).count() > 0
+    hay_pasos = bool(plan and plan.pasos)
+    if not hay_grupo and not hay_pasos:
+        raise EmbudoInvalido('Ese taller no tiene mensajes para guardar')
+    return {'dari': grupo_srv.guardar_como_estandar(evento) if hay_grupo else 0,
+            'auto': taller.guardar_como_estandar(plan) if hay_pasos else 0}

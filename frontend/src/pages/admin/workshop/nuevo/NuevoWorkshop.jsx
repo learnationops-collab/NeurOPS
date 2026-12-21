@@ -8,7 +8,7 @@ import { PanelCab } from '../../../comercial/components/Shared';
 import WorkshopProximosView from '../components/WorkshopProximosView';
 import { EsqueletoProximos } from '../planificar/EsqueletosPlan';
 import { aInicioUtc, nombreZona, sugerenciaProgramar } from '../agendaTaller';
-import CamposTaller, { cuerpoDe } from './CamposTaller';
+import CamposTaller, { cuerpoDe, opcionesAntiguos } from './CamposTaller';
 import HorasPorPais from './HorasPorPais';
 import { ModalBorrarTaller, ModalEditarTaller } from './ModalesTaller';
 import { LANDING_EVENTO } from './zonas';
@@ -24,8 +24,13 @@ import './nuevo.css';
  */
 
 /** El formulario con la hora de cada país debajo, mientras se carga. Se reinicia con la sugerencia siguiente. */
+const TITULO_MEET = 'Taller en vivo de Learnation';
+
 const NuevoTaller = ({ sugerencia, eventos, onCreado }) => {
-    const [form, setForm] = useState(sugerencia);
+    // El Meet lo crea Google con este título y el grupo de antiguos es el de nuevos de un taller anterior (ADR-W620).
+    const [form, setForm] = useState(() => ({ ...sugerencia, titulo_meet: TITULO_MEET,
+        whatsapp_url_antiguos: opcionesAntiguos(eventos, sugerencia.fecha)[0]?.value || '' }));
+    const antiguos = useMemo(() => opcionesAntiguos(eventos, form.fecha), [eventos, form.fecha]);
     const [enviando, setEnviando] = useState(false);
     const [copiado, setCopiado] = useState(false);
     const inicio = aInicioUtc(form.fecha, form.hora);
@@ -33,11 +38,11 @@ const NuevoTaller = ({ sugerencia, eventos, onCreado }) => {
 
     const crear = async (e) => {
         e.preventDefault();
-        if (enviando || ocupada || !inicio) return;
+        if (enviando || ocupada || !inicio || !form.titulo_meet.trim()) return;
         setEnviando(true);
         try {
             await api.post('workshop/events', cuerpoDe(form));
-            toast.success('Workshop creado');
+            toast.success('Workshop creado, con su Meet en Google Calendar');
             onCreado();
         } catch (err) {
             toast.error(err.response?.data?.error || 'No se pudo crear el workshop');
@@ -68,11 +73,11 @@ const NuevoTaller = ({ sugerencia, eventos, onCreado }) => {
                     <ExternalLink aria-hidden="true" />
                 </a>
             </PanelCab>
-            <CamposTaller form={form} onCambio={(clave, valor) => setForm((f) => ({ ...f, [clave]: valor }))} />
+            <CamposTaller form={form} antiguos={antiguos} onCambio={(clave, valor) => setForm((f) => ({ ...f, [clave]: valor }))} />
             <HorasPorPais inicio={inicio} />
             <div className="nw-pie">
                 {ocupada && <Chip color="var(--warning)">Ese día ya tiene workshop</Chip>}
-                <Button type="submit" variant="primary" size="md" disabled={!inicio || ocupada || enviando}
+                <Button type="submit" variant="primary" size="md" disabled={!inicio || ocupada || enviando || !form.titulo_meet.trim()}
                     icon={enviando ? <Loader2 className="mk-gira" aria-hidden="true" /> : <CalendarPlus aria-hidden="true" />}>
                     Crear workshop
                 </Button>

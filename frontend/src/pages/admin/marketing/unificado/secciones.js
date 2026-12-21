@@ -15,10 +15,6 @@ export const VISTAS = [
     { value: 'leads', label: 'Leads', pregunta: 'Quiénes entraron y de qué calidad' },
     // Solo en Workshop (ADR-W471): no mira un período, programa los talleres que leen las landings.
     { value: 'nuevo', label: 'New Workshop', pregunta: 'Fecha, hora y links que leen las landings' },
-    // Solo en Workshop (ADR-W526): leer lo que se mandó a cada taller, sin el asistente paso a paso.
-    { value: 'broadcasts', label: 'Broadcasts', pregunta: 'Qué se mandó a cada taller y cómo le fue' },
-    // Solo en Workshop (ADR-W615): la semana de mensajes del taller, la de Dari y la automática, como un calendario.
-    { value: 'embudo', label: 'Funnel', pregunta: 'Qué mensaje sale cada día de la semana del taller' },
     // Solo en Stories (ADR-W608): el calendario, un día y el período entero.
     { value: 'calendario', label: 'Calendar', pregunta: 'Qué día rindió y qué keyword repetir' },
     { value: 'dia', label: 'Day', pregunta: 'Dónde se cae la secuencia y cuánto respondió cada keyword' },
@@ -28,15 +24,16 @@ export const VISTAS = [
 export const SECCIONES = [
     { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
     { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'cambio', 'leads'] },
-    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads', 'nuevo', 'embudo', 'broadcasts'] },
+    { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads'] },
     // Lo orgánico (ADR-W608): las stories de Instagram con sus métricas, sus keywords y la pieza de LM.
     { id: 'stories', label: 'Stories', Icono: CircleDashed, fuente: 'stories', vistas: ['calendario', 'dia', 'sdash'] },
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
     { id: 'lm', label: 'Learnation Marketing', Icono: Sparkles, pregunta: 'Producir creativos' },
 ];
 
-// El rol `workshop` (ADR-W473) solo tiene Workshop › New Workshop y Broadcasts (ADR-W526): sin tablero ni Filtro.
-const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo', 'broadcasts'] }];
+// Workshop (ADR-W620): Nuevo taller, el Funnel y el Broadcast se abren como herramientas desde los íconos de la barra.
+// El rol `workshop` (ADR-W473) sigue viendo New Workshop como pantalla (sin tablero ni Filtro) y el ícono del Broadcast.
+const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo'] }];
 export const esSoloWorkshop = (user) => user?.role === 'workshop';
 // La dirección comercial solo ve Stories: las keywords que le arma campaña en el Inbox y sus respuestas.
 const SOLO_STORIES = [SECCIONES.find((x) => x.id === 'stories')];

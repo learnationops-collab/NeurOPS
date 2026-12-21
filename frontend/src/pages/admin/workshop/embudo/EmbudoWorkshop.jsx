@@ -5,11 +5,11 @@ import { Button, EmptyState, Segmented, Select, Skeleton, SkeletonPanel, toast }
 import CalendarioEmbudo from './CalendarioEmbudo';
 import PopoverMensaje from './PopoverMensaje';
 import ModalNuevo from './ModalNuevo';
-import { activarMensaje, borrarMensaje, crearMensaje, diaLargo, editarMensaje, guardarComoPlantilla, pedirEmbudo } from './embudoApi';
+import { activarMensaje, bloqueDeClave, borrarMensaje, crearMensaje, diaLargo, editarMensaje, guardarComoPlantilla, pedirEmbudo } from './embudoApi';
 import './embudo.css';
 
 /**
- * Marketing › Workshop › Funnel (ADR-W615): la semana de mensajes del taller como un Google Calendar. En verde lo que
+ * Herramientas › Funnel del taller (ADR-W615, en modal desde ADR-W620): la semana de mensajes del taller como un Google Calendar. En verde lo que
  * pega Dari en el grupo, en azul lo que sale solo; los dos a la misma hora van en un bloque partido. Se arrastra para
  * mover, un clic en un hueco o «Nuevo» crea, y «Guardar como plantilla» lo deja como el estándar de los próximos.
  */
@@ -50,10 +50,13 @@ export default function EmbudoWorkshop({ slot }) {
     const mover = useCallback((bloque, dia, minuto) => {
         setSel(null);
         // Se ve al instante; si el servidor no acepta, vuelve lo que tiene.
-        setSemana((s) => ({ ...s, items: s.items.map((i) => (bloque.items.some((b) => b.id === i.id) ? { ...i, dia, minuto } : i)) }));
+        // Una pila se mueve entera: cada mensaje conserva su distancia al primero.
+        const nuevoMin = (it) => Math.min(24 * 60 - 1, Math.max(0, it.minuto - bloque.minuto + minuto));
+        const ids = new Set(bloque.items.map((b) => b.id));
+        setSemana((s) => ({ ...s, items: s.items.map((i) => (ids.has(i.id) ? { ...i, dia, minuto: nuevoMin(i) } : i)) }));
         hacer(async () => {
             let r = null;
-            for (const it of bloque.items) r = await editarMensaje(evento, it.id, { dia, minuto });
+            for (const it of bloque.items) r = await editarMensaje(evento, it.id, { dia, minuto: nuevoMin(it) });
             return r;
         }).then((r) => { if (!r) pedirEmbudo(evento).then((x) => setSemana(x.semana)); });
     }, [evento, hacer]);
@@ -75,35 +78,28 @@ export default function EmbudoWorkshop({ slot }) {
         <div className="emb-controles">
             {talleres?.length > 0 && (
                 <Select size="sm" value={evento ? String(evento) : ''} label="Taller" onChange={(v) => { setSel(null); setEventoId(Number(v)); }}
-                    options={talleres.map((t) => ({ value: String(t.id), label: `Taller ${diaLargo(t.fecha)}` }))} />
+                    options={talleres.map((t) => ({ value: String(t.id), label: `${t.pasado ? 'Ya fue · ' : ''}Taller ${diaLargo(t.fecha)}` }))} />
             )}
             <Segmented size="sm" value={vista} label="Vista del calendario" onChange={(v) => { setSel(null); setVista(v); }}
                 options={[{ value: 'semana', label: 'Semana' }, { value: 'dia', label: 'Día' }]} />
             <Button size="sm" disabled={!semana || ocupado} onClick={guardarPlantilla}>Guardar como plantilla</Button>
-            <Button size="sm" variant="primary" icon={<Plus aria-hidden="true" />} disabled={!semana} onClick={() => abrirNuevo(0, 13 * 60)}>Nuevo</Button>
+            <Button size="sm" variant="primary" icon={<Plus aria-hidden="true" />} disabled={!semana || semana.pasado} onClick={() => abrirNuevo(0, 13 * 60)}>Nuevo</Button>
         </div>
     );
 
     if (talleres && !semana) {
-        return <EmptyState title="No hay talleres próximos">Creá uno en «New Workshop» y su semana aparece acá.</EmptyState>;
+        return <EmptyState title="No hay talleres">Creá uno con «Nuevo taller» y su semana aparece acá.</EmptyState>;
     }
     const dias = semana ? (vista === 'semana' ? semana.dias : semana.dias.filter((d) => d.dia === diaSolo)) : [];
-    const bloque = sel && semana ? (() => {
-        const [dia, minuto] = sel.key.split('|').map(Number);
-        const items = semana.items.filter((i) => i.dia === dia && i.minuto === minuto);
-        return items.length ? { key: sel.key, dia, minuto, items } : null;
-    })() : null;
+    const bloque = sel && semana ? bloqueDeClave(sel.key, semana.items) : null;
 
     return (
         <div className="emb">
             {slot ? createPortal(controles, slot) : controles}
             <div className="emb-leyenda">
-                <span><i className="emb-l emb-l--dari" />Para Dari: lo pega en el grupo</span>
-                <span><i className="emb-l emb-l--auto" />Automático: sale solo</span>
-                <span><i className="emb-l emb-l--ambos" />Los dos a la misma hora</span>
-                <span><i className="emb-l emb-l--meta" />Plantilla de Meta (el color es su estado)</span>
+                {semana?.pasado && <span className="emb-yafue">Ya fue: lo que salió y cómo le fue a cada envío</span>}
                 {semana && !semana.meta_ok && <span className="emb-aviso">Meta no respondió: el estado de las plantillas no se ve ahora</span>}
-                {semana && !semana.activo && <span className="emb-aviso">Los automáticos de este taller no están activos: se activan en la herramienta del broadcast</span>}
+                {semana && !semana.activo && !semana.pasado && <span className="emb-aviso">Los automáticos de este taller no están activos: se activan en la herramienta del broadcast</span>}
             </div>
             {semana ? (
                 <CalendarioEmbudo semana={semana} dias={dias} seleccion={sel?.key} onElegir={elegir} onMover={mover} onNuevo={abrirNuevo}

@@ -27,8 +27,7 @@ import AnalizarSetting from '../setting-analizar/AnalizarSetting';
 import CambioSetting from '../setting-cambio/CambioSetting';
 import LearnationMarketing from './LearnationMarketing';
 import NuevoWorkshop from '../../workshop/nuevo/NuevoWorkshop';
-import BroadcastsWorkshop from '../../workshop/broadcasts/BroadcastsWorkshop';
-import EmbudoWorkshop from '../../workshop/embudo/EmbudoWorkshop';
+import HerramientasWorkshop from './HerramientasWorkshop';
 import CalendarioStories from '../stories/CalendarioStories';
 import DiaStories from '../stories/DiaStories';
 import DashboardStories from '../stories/DashboardStories';
@@ -40,8 +39,8 @@ import './unificado.css';
 
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
-const SIN_FILTRO = new Set(['nuevo', 'embudo', 'broadcasts', 'dia']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, embudo: EmbudoWorkshop, broadcasts: BroadcastsWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
+const SIN_FILTRO = new Set(['nuevo', 'dia']);
+const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories, lm: LearnationMarketing };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -120,7 +119,9 @@ const MarketingPage = () => {
                                     <Segmented value={vista} label={`Vista de ${seccion.label}`} onChange={(v) => ir(v)}
                                         options={VISTAS.filter((x) => seccion.vistas.includes(x.value)).map(({ value, label }) => ({ value, label }))} />
                                 )}
-                                {/* New Workshop y Broadcasts no miran un período: van sin Filtro. */}
+                                {/* Nuevo taller, el Funnel y el Broadcast se abren en grande (ADR-W620); el rol workshop ya tiene New Workshop como pantalla. */}
+                                {seccion.id === 'workshop' && <HerramientasWorkshop sin={acotado ? ['nuevo-taller'] : []} />}
+                                {/* New Workshop no mira un período: va sin Filtro. */}
                                 {SIN_FILTRO.has(vista) ? null : (
                                     <FiltroCabecera secciones={secciones} texto={textoPeriodo} onLimpiar={limpiar} />
                                 )}

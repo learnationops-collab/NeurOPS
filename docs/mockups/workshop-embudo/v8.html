@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop › Funnel v8 · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup v8 (21/12/2026). Santi sobre el v7: el Funnel deja de ser una pestaña y pasa a ser una herramienta que se
+   abre en grande desde la barra de Workshop, como Configuración (ventana modal: casi toda la pantalla, lo de atrás
+   desenfocado). Broadcasts también deja de ser pestaña: el botón abre directo la herramienta de broadcast que ya existe.
+   Las pestañas quedan para lo que se mira (Dashboard, Leads, New Workshop). Vuelve Semana / Día.
+   Mockup v7 (21/12/2026). Santi sobre el v6: todos los botones en la fila del título; Semana/Día sobraba (un clic en
+   el día ya lo abre solo, y otro vuelve a la semana); que se entienda mejor el envío a los que respondieron y a qué hora
+   sale cada cosa; y poder mandar mails. Cada bloque nombra por dónde sale: «Grupo» (Dari lo pega), «Respondieron»
+   (WhatsApp solo a los que tocaron «Darme acceso»), «Todos» (plantilla de Meta a los anotados) y «Mail». El detalle
+   lista cada salida con su hora y cuántos la reciben. Mail: hoy ningún anotado del 26/12 tiene correo en Work (entran
+   por WhatsApp y la landing no lo pide); los antiguos sí, por la Academia.
+   Mockup v6 (21/12/2026), sobre lo implementado del v5. Santi, viendo prod: las pestañas de Workshop caían a una
+   segunda fila (la cabecera no daba con los controles del Funnel al lado): suben a la altura del título y los controles
+   del Funnel bajan a su barra. Los bloques partidos verde/azul no se entendían: ahora un mensaje que va por los dos
+   lados es un solo bloque con las dos marcas «Dari» y «Auto». El sábado se amontonaba: su columna es más ancha, los
+   mensajes que se pisan van en una pila («Links del vivo · 5») que se abre en lista, y las horas arrancan una antes
+   del primer mensaje (sin la mañana vacía).
+   Mockup v5 (19/12/2026), sobre el v4 tipo Google Calendar. Mario: sobran Arranca / Por día / Horas; alcanza con
+   «Nuevo» y «Guardar como plantilla». Nuevo crea un mensaje para Dari (lo pega en el grupo) o uno automático (sale
+   solo por WhatsApp; si va a todos los anotados es una plantilla de Meta y muestra su aprobación). Las variables se
+   insertan con un clic. Cada mensaje vive en su día y su hora: se arrastra para moverlo.
+   Datos reales del taller del sábado 26/12 a las 17:00 (grupo y broadcast de prod); «Recordatorio 3 h» en revisión es
+   un ejemplo para mostrar el estado. */
+:root{--mg:var(--ln-brand,#FF3FA4);--az:#5b7cff;--ok:#2fbf8f;--wa:#25D366;--warn:#e0b04a;--err:#e85c4a;
+  --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.5));
+  --bd:var(--ln-border-main,rgba(255,255,255,.13));--bd2:var(--ln-border-subtle,rgba(255,255,255,.07));
+  --pop:var(--ln-popover-bg,rgba(10,14,48,.97));--fondo:#0b1042;--ml:#e8873a;--r:16px;--hh:52px}
+[data-tema-modo="claro"]{--fondo:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100vh}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed;color:var(--t1);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit;margin:0}
+h1,h2,h3,p{margin:0}
+.mk{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:var(--pop);border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;color:var(--t3);font-weight:700}.mk b:first-child{margin-left:0}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer}
+.mk button.on{background:var(--mg);border-color:var(--mg);color:#fff}
+main{max-width:1640px;margin:0 auto;padding:20px 20px 60px;display:grid;gap:14px}
+.glass{border-radius:var(--r);border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+[data-tema-modo="claro"] .glass{background:#fff}
+.lbl{font-size:11px;font-weight:800;color:var(--t3)}
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barra h1{font-size:24px;font-weight:900}
+.sp{flex:1}
+.seg{display:inline-flex;padding:3px;border-radius:11px;border:1px solid var(--bd);gap:2px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--t2)}
+.seg button.on{background:var(--mg);color:#fff}
+.btn{white-space:nowrap;height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:transparent;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer}
+.cta{white-space:nowrap;height:36px;padding:0 16px;border:0;border-radius:10px;background:var(--mg);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer}
+.chip{height:20px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;white-space:nowrap;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--t2);align-items:center}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.leyenda i{width:22px;height:12px;border-radius:4px;display:inline-block}
+.guardado{font-size:12px;color:var(--ok);font-weight:800}
+/* calendario */
+.cal{overflow:hidden}
+.cab-dias{display:grid;grid-template-columns:var(--cols);border-bottom:1px solid var(--bd)}
+.cab-dias .d{padding:10px 8px 8px;text-align:center;display:grid;gap:2px;cursor:pointer;border:0;background:transparent}
+.cab-dias .d small{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase}
+.cab-dias .d b{font-size:22px;font-weight:800;line-height:1.1}
+.cab-dias .d.vivo b{background:var(--mg);color:#fff;border-radius:50%;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto}
+.scroll{max-height:660px;overflow-y:auto}
+.grilla{display:grid;grid-template-columns:var(--cols);position:relative}
+.horas-col{position:relative}
+.horas-col span{position:absolute;right:8px;transform:translateY(-50%);font-size:11px;color:var(--t3);font-weight:700}
+.col{position:relative;border-left:1px solid var(--bd2);cursor:cell;background-image:repeating-linear-gradient(to bottom,var(--bd2) 0 1px,transparent 1px var(--hh))}
+.col.drop{background-color:color-mix(in srgb,var(--mg) 7%,transparent)}
+.franja{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--mg) 10%,transparent);border-top:2px solid var(--mg);font-size:11px;font-weight:900;color:var(--mg);padding:3px 6px;pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end}
+.ev{--c:var(--wa);position:absolute;border-radius:6px;padding:2px 6px 2px 8px;font-size:11.5px;line-height:15px;overflow:hidden;cursor:grab;border:0;text-align:left;display:flex;gap:5px;align-items:center;color:var(--t1);touch-action:none;
+  background:linear-gradient(var(--c),var(--c)) left/4px 100% no-repeat,color-mix(in srgb,var(--c) 20%,var(--fondo));box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent) inset}
+.ev b{font-weight:900;font-variant-numeric:tabular-nums;flex-shrink:0}
+.ev span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;flex:1}
+.ev.auto{--c:var(--az)}
+.ev.ambos{--c:#3fa7c4;background:linear-gradient(var(--wa),var(--wa)) left top/4px 50% no-repeat,linear-gradient(var(--az),var(--az)) left bottom/4px 50% no-repeat,color-mix(in srgb,#3fa7c4 18%,var(--fondo))}
+.marca{flex-shrink:0;font-size:9.5px;font-weight:900;padding:0 4px;border-radius:4px;line-height:14px;color:#fff;background:var(--k)}
+.ev .est{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--e);box-shadow:0 0 0 1.5px var(--fondo)}
+.ev.pila{--c:var(--t2);cursor:pointer;flex-direction:column;align-items:stretch;justify-content:flex-start;padding-top:4px;border:1px dashed color-mix(in srgb,var(--t1) 35%,transparent);box-shadow:none;
+  background:linear-gradient(var(--wa),var(--wa)) left top/4px 50% no-repeat,linear-gradient(var(--az),var(--az)) left bottom/4px 50% no-repeat,color-mix(in srgb,var(--t1) 8%,var(--fondo))}
+.ev.pila small{font-size:10.5px;color:var(--t2);font-weight:700}
+.lista{display:grid;gap:4px}
+.lista button{display:flex;gap:8px;align-items:center;text-align:left;padding:7px 9px;border-radius:9px;border:1px solid var(--bd2);background:transparent;cursor:pointer;font-size:12.5px}
+.lista button:hover{border-color:var(--bd)}
+.lista b{font-variant-numeric:tabular-nums;font-weight:900}.lista span{flex:1;font-weight:700}
+.ev.sel{outline:2px solid var(--t1);outline-offset:1px;z-index:5}
+.ev.fantasma{opacity:.85;z-index:9;box-shadow:0 8px 20px rgba(0,0,0,.45);cursor:grabbing}
+.ev.angosto{padding:2px 3px}.ev.angosto span{display:none}
+.ev.nuevo{animation:brilla 1.2s ease 2}
+@keyframes brilla{50%{box-shadow:0 0 0 4px var(--mg)}}
+/* popover y modal */
+.pop{position:fixed;z-index:40;width:min(380px,calc(100vw - 20px));background:var(--pop);backdrop-filter:blur(18px);border:1px solid var(--bd);border-radius:14px;padding:16px;display:none;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.pop.abierto{display:grid}
+.pop h2,.modal h2{font-size:16px;font-weight:900;line-height:1.3;padding-right:36px}
+.cuando{font-size:12.5px;color:var(--t2)}
+textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--bd);background:rgba(255,255,255,.04);padding:9px 10px;font-size:13px;line-height:1.45;resize:vertical}
+.fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.fila b{flex:1;font-weight:800}
+.x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:17px}
+.vars{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--t3)}
+.vars button{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:7px;border:1px solid var(--bd);background:rgba(255,255,255,.06);cursor:pointer}
+.nota{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--c,var(--warn)) 50%,transparent);background:color-mix(in srgb,var(--c,var(--warn)) 8%,transparent)}
+.fondo-m{position:fixed;inset:0;z-index:45;background:rgba(3,6,30,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.fondo-m.abierto{display:flex}
+.modal{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--pop);border:1px solid var(--bd);border-radius:16px;padding:20px;display:grid;gap:14px}
+.tipos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tipo{display:grid;gap:6px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.03);cursor:pointer}
+.tipo.on{border-color:var(--mg);background:color-mix(in srgb,var(--mg) 10%,transparent)}
+.tipo b{font-size:14px;font-weight:900}
+.tipo p{font-size:12px;color:var(--t2);line-height:1.4}
+.campos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.campo{display:grid;gap:5px}
+.campo input,.campo select{height:36px;border-radius:9px;border:1px solid var(--bd);background:rgba(255,255,255,.04);padding:0 10px;font-size:13px}
+.campo select option{background:#0b1042}
+.campo.ancho{grid-column:1/-1}
+.radio{display:grid;gap:6px}
+.radio label{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--bd2);cursor:pointer;font-size:12.5px;line-height:1.4}
+.radio label:has(input:checked){border-color:var(--az);background:color-mix(in srgb,var(--az) 9%,transparent)}
+.radio small{display:block;color:var(--t3)}
+.previa{font-size:12.5px;line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.3);white-space:pre-wrap}
+.previa em{font-style:normal;font-weight:800;color:var(--wa)}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--pop);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:800;display:none}
+.oculto{display:none!important}
+.sep{width:1px;height:28px;background:var(--bd)}
+.herr{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:transparent;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.herr:hover{border-color:var(--t2)}
+.fondo-dash{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{padding:18px;display:grid;gap:6px}.kpi b{font-size:30px;font-weight:900}
+.graf{grid-column:1/-1;height:340px;padding:18px}
+.vent{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,6,30,.35);backdrop-filter:blur(10px)}
+.vent[hidden]{display:none}
+.vent-caja{width:min(1500px,100%);height:min(94vh,1100px);display:grid;grid-template-rows:auto 1fr;gap:12px;padding:16px 18px 18px;border-radius:24px;border:1px solid var(--bd);background:var(--pop);box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+[data-tema-modo="claro"] .vent-caja{background:#fff}
+.vent-caja--completa{width:100%;height:100%;grid-template-rows:auto auto 1fr}
+.vent-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vent-cab h2{font-size:20px;font-weight:900;margin-right:6px}
+.vent-ico{font-size:20px}
+.vent .cal{min-height:0;display:grid;grid-template-rows:auto 1fr;border:1px solid var(--bd2);border-radius:16px;overflow:hidden}
+.vent .scroll{max-height:none;min-height:0}
+.bc-pasos{display:flex;gap:8px;flex-wrap:wrap}.bc-pasos span{padding:7px 12px;border-radius:999px;border:1px solid var(--bd);font-size:12.5px;font-weight:800;color:var(--t2)}
+.bc-pasos span.on{background:var(--mg);border-color:var(--mg);color:#fff}
+.bc-cuerpo{border:1px dashed var(--bd);border-radius:16px;padding:24px;color:var(--t2);font-size:14px}
+.cab-dias .d em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--t3)}
+.ev.mail{--c:var(--ml)}
+.salida{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;padding:9px 10px;border-radius:10px;border:1px solid var(--bd2)}
+.salida .hora{grid-row:span 2;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.salida b{font-size:12.5px;font-weight:800}.salida small{font-size:11.5px;color:var(--t2);line-height:1.4}
+.cuando-g{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.volver{justify-self:start;border:0;background:transparent;color:var(--t2);font-size:12px;font-weight:800;cursor:pointer;padding:0}
+.cab{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--mg),#1323C6)}
+.titulo{font-size:44px;font-weight:900;letter-spacing:-.025em;line-height:1}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;border:1px solid var(--bd)}
+.tabs button{border:0;background:transparent;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:800;color:var(--t2);cursor:pointer}
+.tabs button.on{background:var(--t1);color:var(--fondo)}
+.ibtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:17px}
+.taller{height:36px;border-radius:10px;border:1px solid var(--bd);background:transparent;padding:0 10px;font-size:12.5px;font-weight:800}
+.leyenda .pt{width:9px;height:9px;border-radius:50%;background:var(--e)}
+.leyenda i.marca{width:auto;height:auto}
+@media (max-width:640px){.campos{grid-template-columns:1fr 1fr}.tipos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Mockup v8</b>
+  <b>Tema</b><button data-modo="oscuro">Oscuro</button><button class="on" data-modo="claro">Claro</button>
+</div>
+
+<main>
+  <header class="cab">
+    <span class="logo"></span><h1 class="titulo">Workshop</h1>
+    <div class="sp"></div>
+    <nav class="tabs" aria-label="Vistas de Workshop"><button class="on">Dashboard</button><button>Leads</button><button>New Workshop</button></nav>
+    <span class="sep"></span>
+    <button class="herr" data-abrir-v="funnel" title="La semana de mensajes del taller">🗓️ Funnel</button>
+    <button class="herr" data-abrir-v="broadcast" title="Abre la herramienta de broadcast">📣 Broadcast</button>
+    <button class="ibtn" title="Volver a cargar">⟳</button>
+  </header>
+
+  <div class="fondo-dash">
+    <div class="glass kpi"><span class="lbl">Anotados</span><b>118</b></div>
+    <div class="glass kpi"><span class="lbl">Show up</span><b>—</b></div>
+    <div class="glass kpi"><span class="lbl">Costo por anotado</span><b>US$ 1,9</b></div>
+    <div class="glass kpi"><span class="lbl">Ventas</span><b>—</b></div>
+    <div class="glass graf"><span class="lbl">Dashboard de Workshop (lo de hoy, sin cambios)</span></div>
+  </div>
+</main>
+
+<div class="vent" id="vFunnel" hidden><div class="vent-caja">
+  <header class="vent-cab">
+    <span class="vent-ico">🗓️</span><h2>Funnel del taller</h2>
+    <select class="taller" aria-label="Taller"><option>Taller sáb 26/12 · 17:00</option><option>Taller sáb 2/1 · 17:00</option></select>
+    <div class="seg" id="vista"><button class="on" data-v="semana">Semana</button><button data-v="dia">Día</button></div>
+    <div class="sp"></div>
+    <span class="guardado oculto" id="guardado">Guardado ✓</span>
+    <button class="btn" data-guardar="1">Guardar como plantilla</button>
+    <button class="cta" data-nuevo="1">+ Nuevo</button>
+    <button class="ibtn" data-cerrar-v="1" title="Cerrar (Esc)">×</button>
+  </header>
+  <section class="cal" id="cal"></section>
+</div></div>
+
+<div class="vent" id="vBroadcast" hidden><div class="vent-caja vent-caja--completa">
+  <header class="vent-cab">
+    <span class="vent-ico">📣</span><h2>Broadcast de WhatsApp</h2><div class="sp"></div>
+    <button class="ibtn" data-cerrar-v="1" title="Cerrar (Esc)">×</button>
+  </header>
+  <div class="bc-pasos"><span class="on">1 · A quién</span><span>2 · A quién no</span><span>3 · Mensaje</span><span>4 · Quién contesta</span><span>5 · Flujo</span></div>
+  <div class="bc-cuerpo">La herramienta de broadcast de hoy, tal cual (el asistente paso a paso, con «Recordatorios de un taller»). El botón la abre directo, sin pasar por una pestaña.</div>
+</div></div>
+
+<div class="pop" id="pop"></div>
+<div class="fondo-m" id="fondoM"><div class="modal" id="modal"></div></div>
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const NUM = [21, 22, 23, 24, 25, 26];
+const LARGO = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const VIVO_D = 5, INICIO = 17 * 60, DURA = 90;
+let A = 9 * 60; const B = 24 * 60, ALTO_EV = 22;
+const VARS = ['nombre', 'fecha', 'hora', 'meet', 'grupo'];
+const ESTADO = { aprobada: 'var(--ok)', revision: 'var(--warn)', rechazada: 'var(--err)' };
+const ESTADO_TXT = { aprobada: 'Aprobada por Meta', revision: 'En revisión en Meta', rechazada: 'Rechazada por Meta' };
+// dari: lo pega Dari (grupo); auto: null | 'respondio' (texto libre) | 'plantilla' (plantilla de Meta)
+const h = t => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+let seq = 0;
+const ev = [
+  [0, '13:00', 'Bienvenida y qué van a aprender', 'nuevos', null],
+  [0, '20:30', 'Pregunta de calentamiento', 'ambos', null],
+  [1, '20:30', 'Dolor 3 · Horas que no rinden', 'ambos', null],
+  [2, '20:30', 'Dolor 2 · Olvido y puntaje que no sube', 'ambos', null],
+  [3, '13:00', 'Dolor 1 · Procrastinación y desgaste', 'ambos', null],
+  [4, '13:00', 'Recordatorio de fecha y hora', 'ambos', null],
+  [4, '18:00', 'Caso 1 · Kiandra', 'ambos', null],
+  [4, '10:00', 'Mail · El sábado es el taller', null, null, null, null, 'antiguos'],
+  [4, '19:00', 'Recordatorio día antes', null, 'plantilla', 'whorkshop_1d', 'aprobada'],
+  [4, '20:30', 'Invitación a antiguos', null, 'plantilla', 'invitacion_clase_antiguos', 'aprobada'],
+  [4, '21:30', 'Dolor 2 · Olvido y puntaje', null, 'respondio'],
+  [4, '22:30', 'Dolor 3 · Horas que no rinden', null, 'respondio'],
+  [4, '23:30', 'Caso 1 · Kiandra', null, 'respondio'],
+  [5, '13:30', 'Caso 2 · Ariel', 'ambos', 'respondio'],
+  [5, '14:00', 'Recordatorio 3 h antes', null, 'plantilla', 'workshop_3h', 'revision'],
+  [5, '14:30', 'Caso 3 · Angela', 'ambos', 'respondio'],
+  [5, '15:30', 'Caso 4 · Anita', 'ambos', 'respondio'],
+  [5, '16:00', 'Video circular de Mario', 'ambos', null],
+  [5, '16:15', 'Caso 5 · Any', 'ambos', 'respondio'],
+  [5, '16:45', 'Link · 15 min antes', 'ambos', 'respondio'],
+  [5, '16:55', 'Link · 5 min antes', 'ambos', 'respondio'],
+  [5, '17:00', 'Link · arrancamos', 'ambos', 'respondio'],
+  [5, '17:10', 'Link · 10 min', 'ambos', 'respondio'],
+  [5, '17:20', 'Link · 20 min (último)', 'ambos', 'respondio'],
+  [5, '19:00', 'Caso 6 · Rebeca + agenda', 'ambos', 'respondio'],
+].map(([d, t, titulo, dari, auto, plantilla, estado, mail]) => ({ id: 'e' + seq++, d, m: h(t), t: titulo, dari, auto, plantilla, estado, mail }));
+
+const s = { vista: 'semana', dia: VIVO_D, sel: null, nuevoId: null, borr: null };
+const $ = q => document.querySelector(q);
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const hh = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 52;
+const clase = e => e.mail && !e.dari && !e.auto ? 'mail' : e.dari && e.auto ? 'ambos' : e.auto ? 'auto' : '';
+
+function acomodar(lista, px) {
+  const orden = [...lista].sort((a, b) => a.m - b.m);
+  let grupo = [], fin = -1;
+  const cerrar = () => { const n = Math.max(...grupo.map(e => e.c)) + 1; grupo.forEach(e => (e.cols = n)); grupo = []; };
+  for (const e of orden) {
+    e.top = (e.m - A) / 60 * px;
+    if (grupo.length && e.top >= fin) cerrar();
+    const usadas = grupo.filter(g => g.top + e.alto > e.top).map(g => g.c);
+    e.c = 0; while (usadas.includes(e.c)) e.c++;
+    grupo.push(e); fin = Math.max(fin, e.top + e.alto);
+  }
+  if (grupo.length) cerrar();
+  return orden;
+}
+
+// Tres o más mensajes que se pisan van en una pila: un bloque que se abre en lista (los links del vivo).
+function apilar(lista, px) {
+  const orden = [...lista].sort((a, b) => a.m - b.m), sep = ALTO_EV / px * 60;
+  const tramos = [];
+  for (const e of orden) {
+    const t = tramos.at(-1);
+    if (t && e.m - t.at(-1).m < sep) t.push(e); else tramos.push([e]);
+  }
+  return tramos.flatMap(t => {
+    if (t.length < 3) return t.map(e => Object.assign(e, { alto: ALTO_EV }));
+    const pal = t[0].t.split(/[ ·]/)[0], igual = t.every(e => e.t.startsWith(pal));
+    return [{ id: 'pila:' + t.map(e => e.id).join(','), pila: t, m: t[0].m, d: t[0].d, t: igual ? `${pal}s` : `${t.length} mensajes`,
+      alto: Math.max(ALTO_EV * 2, (t.at(-1).m - t[0].m) / 60 * px + ALTO_EV) }];
+  });
+}
+
+const MARCA = { grupo: ['Grupo', 'var(--wa)'], respondio: ['Respondieron', 'var(--az)'], plantilla: ['Todos', 'color-mix(in srgb,var(--az) 70%,#000)'], mail: ['Mail', 'var(--ml)'] };
+const salidasDe = e => [e.dari && 'grupo', e.auto, e.mail && 'mail'].filter(Boolean);
+const marcas = e => salidasDe(e).map(k => `<i class="marca" style="--k:${MARCA[k][1]}">${MARCA[k][0]}</i>`).join('');
+const ANOTADOS = 118, RESPONDIERON = 38, ANTIGUOS = 412;
+
+function pintar() {
+  const dias = s.vista === 'semana' ? [0, 1, 2, 3, 4, 5] : [s.dia];
+  const px = hh();
+  A = Math.max(6 * 60, Math.floor(Math.min(...ev.map(e => e.m)) / 60) * 60 - 60);
+  const cab = dias.map(d => `<button class="d${d === VIVO_D ? ' vivo' : ''}" data-dia="${d}"><small>${DIAS[d]}</small><b>${NUM[d]}</b><em>${ev.filter(e => e.d === d).length} envíos</em></button>`).join('');
+  let horas = '';
+  for (let m = A + 60; m < B; m += 60) horas += `<span style="top:${(m - A) / 60 * px}px">${hhmm(m)}</span>`;
+  const cols = dias.map(d => {
+    const lista = acomodar(apilar(ev.filter(e => e.d === d), px), px);
+    const franja = d === VIVO_D ? `<div class="franja" style="top:${(INICIO - A) / 60 * px}px;height:${DURA / 60 * px}px">Taller en vivo · ${hhmm(INICIO)}–${hhmm(INICIO + DURA)}</div>` : '';
+    return `<div class="col" data-d="${d}">${franja}${lista.map(e => {
+      const w = 100 / e.cols, angosto = s.vista === 'semana' && e.cols > 2;
+      const pos = `top:${e.top}px;height:${e.alto}px;left:calc(${e.c * w}% + 2px);width:calc(${w}% - 4px)`;
+      if (e.pila) {
+        const sel = s.sel === e.id || e.pila.some(x => x.id === s.sel);
+        return `<button class="ev pila${sel ? ' sel' : ''}" data-id="${e.id}" style="${pos}" title="Abrir los ${e.pila.length}">
+          <span><b>${hhmm(e.m)}–${hhmm(e.pila.at(-1).m)}</b> ${esc(e.t)} ×${e.pila.length}</span><small>${e.pila.map(x => hhmm(x.m)).join(' · ')}</small></button>`;
+      }
+      const est = e.estado ? `<i class="est" style="--e:${ESTADO[e.estado]}"></i>` : '';
+      return `<button class="ev ${clase(e)}${angosto ? ' angosto' : ''}${s.sel === e.id ? ' sel' : ''}${s.nuevoId === e.id ? ' nuevo' : ''}" data-id="${e.id}" title="${hhmm(e.m)} · ${esc(e.t)}"
+        style="${pos}"><b>${hhmm(e.m)}</b><span>${esc(e.t)}</span>${est}${angosto ? '' : marcas(e)}</button>`;
+    }).join('')}</div>`;
+  }).join('');
+  const cal = $('#cal');
+  const scroll = cal.querySelector('.scroll')?.scrollTop;
+  cal.style.setProperty('--cols', '56px ' + dias.map(d => (d === VIVO_D && dias.length > 1 ? 'minmax(0,1.8fr)' : 'minmax(0,1fr)')).join(' '));
+  cal.innerHTML = `<div class="cab-dias"><span></span>${cab}</div>
+    <div class="scroll"><div class="grilla" style="height:${(B - A) / 60 * px}px"><div class="horas-col">${horas}</div>${cols}</div></div>`;
+  cal.querySelector('.scroll').scrollTop = scroll ?? 0;
+  if (s.sel?.startsWith('pila:')) pila(s.sel); else popover(ev.find(e => e.id === s.sel));
+}
+
+const ancla = id => document.querySelector(`.ev[data-id="${id}"]`) || [...document.querySelectorAll('.ev.pila')].find(p => p.dataset.id.split(/[:,]/).includes(id));
+function ubicar(p, el) {
+  const b = el?.getBoundingClientRect();
+  p.classList.add('abierto');
+  if (!b) return;
+  const w = p.offsetWidth, hgt = p.offsetHeight;
+  let x = b.right + 10; if (x + w > innerWidth - 10) x = b.left - w - 10; if (x < 10) x = 10;
+  p.style.left = x + 'px'; p.style.top = Math.min(Math.max(10, b.top - 20), innerHeight - hgt - 10) + 'px';
+}
+function pila(id) {
+  const ids = id.slice(5).split(','), lista = ev.filter(e => ids.includes(e.id)).sort((a, b) => a.m - b.m), p = $('#pop');
+  if (!lista.length) { s.sel = null; p.classList.remove('abierto'); return; }
+  p.innerHTML = `<button class="x" data-cerrar="1">×</button><h2>${lista.length} mensajes seguidos</h2>
+    <div class="cuando">${LARGO[lista[0].d]} ${NUM[lista[0].d]}/12 · ${hhmm(lista[0].m)} a ${hhmm(lista.at(-1).m)}. Elegí uno para verlo o editarlo; arrastrá la pila para mover todos juntos.</div>
+    <div class="lista">${lista.map(e => `<button data-abrir="${e.id}"><b>${hhmm(e.m)}</b><span>${esc(e.t)}</span>${marcas(e)}</button>`).join('')}</div>`;
+  ubicar(p, ancla(id));
+}
+
+function popover(e) {
+  const p = $('#pop');
+  if (!e) { p.classList.remove('abierto'); return; }
+  const rel = e.d === VIVO_D ? ` · ${e.m === INICIO ? 'al empezar el vivo' : e.m < INICIO ? `${INICIO - e.m} min antes del vivo` : `${e.m - INICIO} min después del vivo`}` : '';
+  const T = hhmm(e.m), salidas = [];
+  if (e.dari) salidas.push(`<div class="salida"><span class="hora">${T}</span><b><i class="marca" style="--k:var(--wa)">Grupo</i> Dari lo pega en el grupo de ${e.dari === 'nuevos' ? 'nuevos' : 'nuevos y antiguos'}</b><small>Le aparece a las ${T} en su extensión, con el texto listo para copiar.</small></div>`);
+  if (e.auto === 'respondio') salidas.push(`<div class="salida"><span class="hora">${T}</span><b><i class="marca" style="--k:var(--az)">Respondieron</i> WhatsApp automático a ${RESPONDIERON} de ${ANOTADOS} anotados</b><small>Solo a los que tocaron «Darme acceso» en la invitación. Al resto no le llega: Meta no deja mandar texto libre a quien no escribió en las últimas 24 h.</small></div>`);
+  if (e.auto === 'plantilla') salidas.push(`<div class="salida"><span class="hora">${T}</span><b><i class="marca" style="--k:${MARCA.plantilla[1]}">Todos</i> WhatsApp automático a los ${ANOTADOS} anotados</b><small>Plantilla de Meta ${esc(e.plantilla)}: ${ESTADO_TXT[e.estado].toLowerCase()}.${e.estado === 'revision' ? ' Si no se aprueba antes de las ' + T + ', no sale.' : ''}</small></div>`);
+  if (e.mail) salidas.push(`<div class="salida"><span class="hora">${T}</span><b><i class="marca" style="--k:var(--ml)">Mail</i> ${e.mail === 'antiguos' ? 'A los ' + ANTIGUOS + ' antiguos (mail de la Academia)' : 'A los anotados con mail: hoy 0 de ' + ANOTADOS}</b><small>Sale de team@ con el asunto «${esc(e.asunto || e.t)}».${e.mail === 'antiguos' ? '' : ' La landing no pide el mail: para llegarle a los nuevos hay que sumarlo al formulario.'}</small></div>`);
+  p.innerHTML = `<button class="x" data-cerrar="1">×</button><h2>${esc(e.t)}</h2>
+    <div class="cuando"><span class="cuando-g">${hhmm(e.m)}</span> · ${LARGO[e.d]} ${NUM[e.d]}/12${rel}</div>
+    <textarea>${e.plantilla ? 'Hola {nombre}, mañana {fecha} a las {hora} es el taller. Te dejo el link: {meet}' : `Hola! 👋 ${esc(e.t.split('·').pop().trim())}…\n\nEl sábado {fecha} a las {hora} lo vemos en vivo: {meet}`}</textarea>
+    ${salidas.join('')}
+    <div class="fila"><button class="btn" data-borrar="${e.id}">Borrar</button><span class="sp"></span><button class="cta" data-cerrar="1">Listo</button></div>`;
+  const pil = document.querySelector(`.ev[data-id="${e.id}"]`) ? null : ancla(e.id);
+  if (pil) p.insertAdjacentHTML('afterbegin', `<button class="volver" data-abrir="${pil.dataset.id}">← Los ${pil.dataset.id.split(',').length} de la pila</button>`);
+  ubicar(p, ancla(e.id));
+}
+
+// --- Nuevo ---------------------------------------------------------------------------------------
+function abrirNuevo(d = VIVO_D, m = 13 * 60) {
+  s.borr = { tipo: 'dari', d, m, titulo: '', texto: '', grupo: 'ambos', aQuien: 'respondio', plantilla: '', categoria: 'marketing', asunto: '', aMail: 'antiguos' };
+  s.sel = null; pintar(); modal();
+}
+function previa(texto) {
+  let n = 0; const mapa = {};
+  return esc(texto).replace(/\{(\w+)\}/g, (_, v) => `<em>{{${mapa[v] ??= ++n}}}</em>`);
+}
+function modal() {
+  const b = s.borr, f = $('#fondoM');
+  if (!b) { f.classList.remove('abierto'); return; }
+  const auto = b.tipo === 'auto', mail = b.tipo === 'mail', plant = auto && b.aQuien === 'todos';
+  const vars = VARS.filter(v => (auto || mail ? v !== 'grupo' : !['nombre', 'grupo'].includes(v))).map(v => `<button data-var="${v}">{${v}}</button>`).join('');
+  $('#modal').innerHTML = `<button class="x" data-cancelar="1">×</button><h2>Nuevo</h2>
+    <div class="tipos">
+      <button class="tipo${b.tipo === 'dari' ? ' on' : ''}" data-tipo="dari"><span class="chip" style="--c:var(--wa)">Dari</span><b>Mensaje para Dari</b><p>Le aparece a su hora en su semana; lo copia y lo pega en el grupo.</p></button>
+      <button class="tipo${auto ? ' on' : ''}" data-tipo="auto"><span class="chip" style="--c:var(--az)">Automático</span><b>Mensaje automático</b><p>Sale solo por WhatsApp a los anotados, a su hora.</p></button>
+      <button class="tipo${mail ? ' on' : ''}" data-tipo="mail"><span class="chip" style="--c:var(--ml)">Mail</span><b>Mail</b><p>Sale de team@ a su hora, con asunto y texto.</p></button>
+    </div>
+    <div class="campos">
+      <label class="campo ancho"><span class="lbl">Título (solo lo ves vos)</span><input id="fTitulo" value="${esc(b.titulo)}" placeholder="Ej.: Caso 7 · Lucía"></label>
+      <label class="campo"><span class="lbl">Día</span><select id="fDia">${LARGO.map((x, i) => `<option value="${i}"${i === b.d ? ' selected' : ''}>${x} ${NUM[i]}</option>`).join('')}</select></label>
+      <label class="campo"><span class="lbl">Hora</span><input id="fHora" type="time" value="${hhmm(b.m)}"></label>
+      ${mail ? `<label class="campo"><span class="lbl">Asunto</span><input id="fAsunto" value="${esc(b.asunto)}" placeholder="El sábado es el taller"></label>` : ''}${auto || mail ? '' : `<label class="campo"><span class="lbl">Grupo</span><select id="fGrupo"><option value="ambos">Nuevos y antiguos</option><option value="nuevos"${b.grupo === 'nuevos' ? ' selected' : ''}>Solo nuevos</option></select></label>`}
+    </div>
+    ${auto ? `<div class="radio">
+      <label><input type="radio" name="aq" value="respondio"${b.aQuien === 'respondio' ? ' checked' : ''}><span><b>Solo a quien respondió algún mensaje</b><small>Texto libre, sale enseguida: no pasa por Meta.</small></span></label>
+      <label><input type="radio" name="aq" value="todos"${plant ? ' checked' : ''}><span><b>A todos los anotados</b><small>Es una plantilla de Meta: hay que esperar su aprobación antes de que salga.</small></span></label>
+    </div>` : ''}
+    ${mail ? `<div class="radio">
+      <label><input type="radio" name="mq" value="antiguos"${b.aMail === 'antiguos' ? ' checked' : ''}><span><b>A los antiguos · ${ANTIGUOS}</b><small>Alumnos de la Academia: tienen el mail cargado.</small></span></label>
+      <label><input type="radio" name="mq" value="anotados"${b.aMail === 'anotados' ? ' checked' : ''}><span><b>A los anotados con mail · hoy 0 de ${ANOTADOS}</b><small>Entran por WhatsApp y la landing no pide el mail: hasta sumarlo al formulario no le llega a nadie.</small></span></label>
+    </div>` : ''}
+    ${plant ? `<div class="campos"><label class="campo ancho"><span class="lbl">Nombre de la plantilla</span><input id="fPlant" value="${esc(b.plantilla)}" placeholder="workshop_recordatorio_3h"></label>
+      <label class="campo"><span class="lbl">Categoría</span><select id="fCat"><option value="marketing">Marketing</option><option value="utility"${b.categoria === 'utility' ? ' selected' : ''}>Utilidad</option></select></label></div>` : ''}
+    <label class="campo"><span class="lbl">Texto</span><textarea id="fTexto" placeholder="Hola {nombre}, …">${esc(b.texto)}</textarea></label>
+    <div class="vars">Insertar: ${vars}</div>
+    ${plant ? `<div class="campo"><span class="lbl">Así la recibe Meta</span><div class="previa">${previa(b.texto) || '<span style="color:var(--t3)">Escribí el texto para ver la plantilla</span>'}</div></div>
+      <div class="nota">Al crearla se manda a Meta y queda <b>en revisión</b>. El estado se ve en el calendario; si la rechazan, te avisa y la podés corregir.</div>` : ''}
+    <div class="fila"><span class="sp"></span><button class="btn" data-cancelar="1">Cancelar</button><button class="cta" data-crear="1">${plant ? 'Crear y mandar a Meta' : 'Crear'}</button></div>`;
+  f.classList.add('abierto');
+}
+function leerModal() {
+  const b = s.borr;
+  b.titulo = $('#fTitulo')?.value ?? b.titulo;
+  b.texto = $('#fTexto')?.value ?? b.texto;
+  b.d = +($('#fDia')?.value ?? b.d);
+  const t = $('#fHora')?.value; if (t) b.m = h(t);
+  if ($('#fGrupo')) b.grupo = $('#fGrupo').value;
+  const aq = document.querySelector('input[name="aq"]:checked'); if (aq) b.aQuien = aq.value;
+  if ($('#fPlant')) b.plantilla = $('#fPlant').value;
+  if ($('#fCat')) b.categoria = $('#fCat').value;
+  if ($('#fAsunto')) b.asunto = $('#fAsunto').value;
+  const mq = document.querySelector('input[name="mq"]:checked'); if (mq) b.aMail = mq.value;
+}
+function crear() {
+  leerModal();
+  const b = s.borr, auto = b.tipo === 'auto', mail = b.tipo === 'mail';
+  const e = { id: 'e' + seq++, d: b.d, m: b.m, t: b.titulo.trim() || (mail ? 'Mail nuevo' : auto ? 'Automático nuevo' : 'Mensaje nuevo'),
+    dari: auto || mail ? null : b.grupo, auto: auto ? (b.aQuien === 'todos' ? 'plantilla' : 'respondio') : null, mail: mail ? b.aMail : null, asunto: b.asunto };
+  if (e.auto === 'plantilla') { e.plantilla = b.plantilla.trim() || 'workshop_nueva'; e.estado = 'revision'; }
+  ev.push(e);
+  s.borr = null; s.nuevoId = e.id; modal();
+  if (s.vista === 'dia') s.dia = e.d;
+  pintar();
+}
+
+// --- Arrastrar ------------------------------------------------------------------------------------
+let arr = null;
+const tip = $('#tip');
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.ev'); if (!b) return;
+  arr = { id: b.dataset.id, b, x0: e.clientX, y0: e.clientY, top0: parseFloat(b.style.top), movio: false };
+  b.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!arr) return;
+  if (!arr.movio && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 4) return;
+  arr.movio = true; arr.b.classList.add('fantasma');
+  const col = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList.contains('col'));
+  document.querySelectorAll('.col.drop').forEach(c => c !== col && c.classList.remove('drop'));
+  if (!col) return;
+  col.classList.add('drop');
+  const d = +col.dataset.d, paso = d === VIVO_D ? 5 : 15, px = hh();
+  const r = col.getBoundingClientRect();
+  const m = Math.min(B - 15, Math.max(A, Math.round((A + (e.clientY - r.top) / px * 60) / paso) * paso));
+  arr.d = d; arr.m = m;
+  arr.b.style.transform = `translate(${e.clientX - arr.x0}px, ${(m - A) / 60 * px - arr.top0}px)`;
+  tip.style.display = 'block'; tip.textContent = `${DIAS[d]} ${hhmm(m)}`;
+  tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY - 30 + 'px';
+});
+document.addEventListener('pointerup', () => {
+  if (!arr) return;
+  tip.style.display = 'none';
+  if (arr.id.startsWith('pila:')) {                          // la pila se mueve entera, con la misma distancia entre ellos
+    const ids = arr.id.slice(5).split(','), lista = ev.filter(x => ids.includes(x.id)), m0 = Math.min(...lista.map(x => x.m));
+    if (arr.movio && arr.d != null) lista.forEach(x => { x.d = arr.d; x.m = Math.min(B - 5, x.m - m0 + arr.m); });
+  } else {
+    const e = ev.find(x => x.id === arr.id);
+    if (arr.movio && arr.d != null) { e.d = arr.d; e.m = arr.m; }
+  }
+  s.sel = arr.id; s.nuevoId = null; arr = null; pintar();
+});
+
+// --- Clics ----------------------------------------------------------------------------------------
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,input[type=radio]');
+  if (!b) {
+    const col = e.target.closest('.col');                     // clic en un hueco: nuevo a esa hora
+    if (col && !e.target.closest('.ev')) {
+      const r = col.getBoundingClientRect(), px = hh();
+      abrirNuevo(+col.dataset.d, Math.round((A + (e.clientY - r.top) / px * 60) / 15) * 15);
+    }
+    return;
+  }
+  if (b.classList.contains('ev')) return;                      // lo maneja pointerup
+  const ds = b.dataset;
+  if (ds.abrirV) { $(ds.abrirV === 'funnel' ? '#vFunnel' : '#vBroadcast').hidden = false; if (ds.abrirV === 'funnel') pintar(); }
+  else if (ds.cerrarV) { b.closest('.vent').hidden = true; s.sel = null; $('#pop').classList.remove('abierto'); }
+  else if (ds.abrir) { s.sel = ds.abrir; pintar(); }
+  else if (ds.nuevo) abrirNuevo();
+  else if (ds.tipo) { leerModal(); s.borr.tipo = ds.tipo; modal(); }
+  else if (b.name === 'aq' || b.name === 'mq') { leerModal(); modal(); }
+  else if (ds.var) {
+    const t = $('#fTexto'), i = t.selectionStart ?? t.value.length;
+    t.value = t.value.slice(0, i) + `{${ds.var}}` + t.value.slice(t.selectionEnd ?? i);
+    leerModal(); modal(); const n = $('#fTexto'); n.focus(); n.selectionStart = n.selectionEnd = i + ds.var.length + 2;
+  }
+  else if (ds.crear) crear();
+  else if (ds.cancelar) { s.borr = null; modal(); }
+  else if (ds.borrar) { ev.splice(ev.findIndex(x => x.id === ds.borrar), 1); s.sel = null; pintar(); }
+  else if (ds.cerrar) { s.sel = null; pintar(); }
+  else if (ds.dia) { s.dia = +ds.dia; s.vista = s.vista === 'dia' ? 'semana' : 'dia'; sync(); pintar(); }
+  else if (ds.v) { s.vista = ds.v; sync(); pintar(); }
+  else if (ds.guardar) { const g = $('#guardado'); g.classList.remove('oculto'); setTimeout(() => g.classList.add('oculto'), 2500); }
+  else if (ds.modo) { document.documentElement.dataset.temaModo = ds.modo; document.querySelectorAll('[data-modo]').forEach(x => x.classList.toggle('on', x === b)); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'fTexto' && s.borr?.tipo === 'auto' && s.borr.aQuien === 'todos') {
+  s.borr.texto = e.target.value; const pv = document.querySelector('.previa'); if (pv) pv.innerHTML = previa(s.borr.texto); } });
+function sync() { document.querySelectorAll('#vista button').forEach(x => x.classList.toggle('on', x.dataset.v === s.vista)); s.sel = null; }
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (s.borr) { s.borr = null; modal(); } else if (s.sel) { s.sel = null; pintar(); } else document.querySelectorAll('.vent').forEach(v => (v.hidden = true)); });
+pintar();
+}
+</script>
+</body>
+</html>

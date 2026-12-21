@@ -1613,3 +1613,9 @@
 ### 21/12/2026 · Grabación de las llamadas de closing en Reportes y Wins (ADR-W619)
 - Andy y Marlon tienen cuenta de la empresa (andres@ y marlon@thelearnation.com); team@ los invita también con ella, y entrando con esa cuenta Meet graba y transcribe la llamada.
 - Las tarjetas de Reportes y de Wins en Ágora llevan «Grabación» y «Transcripción»: abren la de esa llamada apenas Gemini la deja.
+
+### 21/12/2026 · Workshop: Funnel y Nuevo taller en modal, historial dentro del Funnel (ADR-W620)
+- Workshop queda con Dashboard y Leads; tres íconos al lado abren Nuevo taller, el Funnel y el Broadcast de WhatsApp. Se sacó la pestaña Broadcasts.
+- El Funnel abre como modal, con los controles en la fila del título. Elige también talleres pasados: se ven en solo lectura con cuánto llegó, se leyó y se respondió cada envío, y la hora en que Dari pegó cada mensaje.
+- Bloques de un color con marcas de a quién van, pilas cuando hay 3 o más a la misma hora, el día del taller más ancho.
+- Nuevo taller crea el Meet en Google Calendar con el título que se elija, y el grupo de antiguos se toma de un taller anterior.

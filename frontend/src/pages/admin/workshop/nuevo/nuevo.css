@@ -89,3 +89,7 @@
     .dc-shell .nw-pegar svg, .dc-shell .nw-copiar svg, .dc-shell .wp-vivo svg { animation: none; }
     .dc-shell .nw-bandera { transition: none; }
 }
+
+/* Grupo de antiguos, elegido de un taller anterior (ADR-W620). */
+.dc-shell .nw-antiguos .t-rotulo { display: inline-flex; align-items: center; gap: 6px; }
+.dc-shell .nw-antiguos .t-rotulo svg { width: 14px; height: 14px; }
