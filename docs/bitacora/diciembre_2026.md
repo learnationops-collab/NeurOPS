@@ -1600,3 +1600,6 @@
 
 ### 21/12/2026 · Reporte de llamada: pasó por triage o directa (ADR-W616)
 - La tarjeta del reporte en Ágora › Reportes suma una marca: «Pasó por triage · quién» o «Directa a closing», con el mismo criterio de Revisar.
+
+### 21/12/2026 · Objeción logística o de miedo en el reporte (ADR-W617)
+- Al reportar un «No cerró», el closer elige primero si la objeción es logística o de miedo y después la explica. El tipo queda en la objeción, en la nota de Comunicación y en la tarjeta del reporte en Ágora.

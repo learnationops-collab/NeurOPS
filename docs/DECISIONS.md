@@ -5270,3 +5270,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la tarjeta suma una marca, la primera de la llamada: «Pasó por triage · persona» (azul) o «Directa a closing» (gris). El origen es el mismo de Revisar y del cierre por canal: la agenda generada por el pase o una reagenda de su cadena es de triage; lo demás es directa. Va en las marcas que ya pintan Ágora y la imagen, así que la Academia no cambia.
 - **Qué se pierde (nombrado):** los reportes ya mandados no se rehacen; la marca sale desde los próximos.
 - **Consecuencias:** si calcular el origen falla, la tarjeta sale sin la marca y queda en el log.
+
+## ADR-W617: la objeción de un «No cerró» lleva tipo, logística o miedo
+
+- **Fecha:** 2026-12-21 · **Estado:** implementada · **Subsistema:** reporte de resultado (`frontend/src/components/ficha/arbolResultado.preguntas.js` `objecion`, `arbolResultado.payload.js`), `app/services/objeciones_service.py` (`TIPOS`, `registrar_objecion`, `objeciones_por_agenda`), `ficha_acciones_service`, `discord_avisos/reporte_llamada._filas`.
+- **Contexto:** Marlon, en Ágora (19/12): en el reporte de cada lead, el closer tiene que elegir primero si la objeción es logística o de miedo, y recién ahí escribirla.
+- **Decisión:** la pantalla «¿Por qué no cerró?» pide primero el tipo (Logística / Miedo) y, al elegirlo, aparece el cuadro para explicarla, con el mismo mínimo de siempre. El tipo viaja como `objecion_tipo` y se guarda en `payload['tipo']` de la fila de la objeción, así que el texto sigue tal cual (el contrato de `objeciones_service`) y no hay migración. La nota en Comunicación dice «Objeción de miedo…» / «Objeción logística…», y la tarjeta del reporte en Ágora titula la fila igual. `objeciones_por_agenda` suma `tipo`.
+- **Qué se pierde (nombrado):** las objeciones de antes y las que se agregan desde el historial no tienen tipo. El backend no lo exige (un reporte desde una pestaña vieja se guarda sin tipo); lo exige el formulario.
+- **Consecuencias:** «No cerradas» y Por qué compran todavía no filtran por tipo; el dato ya está para hacerlo.

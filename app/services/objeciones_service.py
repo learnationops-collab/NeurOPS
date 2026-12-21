@@ -29,6 +29,9 @@ ACCION = 'objecion'
 # Lo mismo que se le pide a «Qué le dijiste y qué respondió» en la cadencia de seguimiento: una
 # objeción de dos palabras («Es caro») no le sirve a quien lo vuelva a llamar.
 MINIMO = 10
+# El tipo que elige el closer antes de escribirla (Marlon, 19/12/2026, ADR-W617). Va en `payload['tipo']`;
+# las de antes y las del historial no lo tienen.
+TIPOS = {'logistica': 'logística', 'miedo': 'de miedo'}
 # Un párrafo largo entra; un pegado de la transcripción entera de la llamada, no.
 MAXIMO = 2000
 
@@ -86,6 +89,7 @@ def objeciones_por_agenda(ids):
              .order_by(LeadEventLog.created_at.asc(), LeadEventLog.id.asc()).all())
     # En orden de antigüedad: cada agenda se queda con la última que se le escribió.
     return {e.appointment_id: {'texto': e.description,
+                               'tipo': (e.payload or {}).get('tipo') if isinstance(e.payload, dict) else None,
                                'autor': e.user.username if e.user else 'Sistema',
                                'fecha': e.created_at.isoformat() if e.created_at else None}
             for e in filas}
@@ -103,7 +107,7 @@ def _dia_de_la_llamada(appt, usuario):
     return pytz.utc.localize(appt.start_time).astimezone(zona).strftime('%d/%m/%Y')
 
 
-def registrar_objecion(appt, usuario, texto):
+def registrar_objecion(appt, usuario, texto, tipo=None):
     """Guarda la objeción de esta agenda y la deja anotada en Comunicación. Devuelve la fila.
 
     `texto` se valida con `texto_valido` (levanta `ObjecionInvalida`). NO comitea: quien la llama
@@ -113,12 +117,13 @@ def registrar_objecion(appt, usuario, texto):
     habia = (db.session.query(LeadEventLog.id)
              .filter_by(appointment_id=appt.id, action_type=ACCION).first() is not None)
 
-    fila = lead_log_service.evento(appt, ACCION, texto, usuario)
+    tipo = tipo if tipo in TIPOS else None
+    fila = lead_log_service.evento(appt, ACCION, texto, usuario, payload={'tipo': tipo} if tipo else None)
 
     # La nota que la deja a la vista en Comunicación, que muestra todas las notas de la persona (también
     # la objeción de una llamada vieja).
     dia = _dia_de_la_llamada(appt, usuario)
-    lead_log_service.nota(f"{'Objeción actualizada' if habia else 'Objeción'}"
+    lead_log_service.nota(f"{'Objeción actualizada' if habia else 'Objeción'}{f' {TIPOS[tipo]}' if tipo else ''}"
                           f"{f' de la llamada del {dia}' if dia else ''} (no cerró): {texto}", usuario, appt=appt)
     db.session.flush()
     return fila

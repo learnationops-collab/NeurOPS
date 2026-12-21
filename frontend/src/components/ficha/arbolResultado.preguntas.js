@@ -109,6 +109,8 @@ export const MOTIVO_MINIMO = 10;
 // El mínimo de la objeción de un «No cerró»: el mismo `MINIMO` de `objeciones_service` en el
 // backend, que la rechaza si no llega.
 export const OBJECION_MINIMA = 10;
+// Los tipos de objeción (`objeciones_service.TIPOS` en el backend).
+export const OBJECION_TIPOS = ['logistica', 'miedo'];
 
 // El valor de «Aceptó, paga después» en `cierre` (ni true ni false): el backend lo lee igual.
 export const PAGA_DESPUES = 'paga_despues';
@@ -304,9 +306,16 @@ export const PREGUNTAS = [
     clave: 'objecion', hito: 'cierre', tipo: 'formulario',
     enunciado: '¿Por qué no cerró? ¿Cuál es la objeción?',
     ayuda: 'Lo que dijo, con sus palabras si podés. Queda en Notas para la llamada y en la base de no cerradas.',
-    campos: [{
-      campo: 'objecion', label: 'Objeción', tipo: 'parrafo', requerido: true, minimoTexto: OBJECION_MINIMA,
-    }],
+    // Marlon (19/12/2026, ADR-W617): primero el tipo, logística o miedo; el texto aparece al elegirlo.
+    campos: (r) => [
+      {
+        campo: 'objecion_tipo', label: 'Tipo de objeción', tipo: 'opcion', requerido: true, opciones: OBJECION_TIPOS,
+        etiquetas: { logistica: 'Logística', miedo: 'Miedo' },
+      },
+      ...(r.objecion_tipo ? [{
+        campo: 'objecion', label: 'Explicá la objeción', tipo: 'parrafo', requerido: true, minimoTexto: OBJECION_MINIMA,
+      }] : []),
+    ],
     cuando: (r) => r.cierre === false,
   },
   { // Sin oferta presentada también se dice por qué no se cerró: casi siempre falta el decisor, pero

@@ -534,7 +534,7 @@ def _resultado_del_arbol(appt, datos, usuario):
         cuando = _en_la_zona(nuevo_inicio, zona_del_usuario(usuario)) if nuevo_inicio else None
         motivo_estado_service.registrar(appt, usuario, estado_marcado, motivo_marcado, nueva_fecha=cuando)
     if objecion:
-        objeciones_service.registrar_objecion(appt, usuario, objecion)
+        objeciones_service.registrar_objecion(appt, usuario, objecion, datos.get('objecion_tipo'))
     if motivo:
         motivos_no_cierre.registrar_motivo(appt, usuario, motivo)
     if contradice:

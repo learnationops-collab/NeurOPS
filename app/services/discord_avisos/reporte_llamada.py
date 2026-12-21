@@ -96,11 +96,14 @@ def _marcas(appt):
 
 def _filas(datos, estado, con_seguimiento):
     from app.services.decisor_contradice import TIPOS
+    from app.services.objeciones_service import TIPOS as TIPOS_OBJECION
 
     filas = []
     motivo = _texto(datos, 'objecion', 'motivo_sin_oferta', 'motivo_estado', 'motivo')
     if motivo:
-        filas.append({'titulo': 'Objeción' if estado == 'No cerró' else 'Motivo', 'texto': motivo,
+        tipo = TIPOS_OBJECION.get(datos.get('objecion_tipo')) if datos.get('objecion') else None
+        titulo = 'Objeción' if estado == 'No cerró' else 'Motivo'
+        filas.append({'titulo': f'Objeción {tipo}' if tipo else titulo, 'texto': motivo,
                       'icono': 'x', 'tono': 'rojo'})
     contra = datos.get('decisor_contradice') if isinstance(datos.get('decisor_contradice'), dict) else None
     if contra:

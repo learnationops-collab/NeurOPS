@@ -404,6 +404,7 @@ export function construirPayload(respuestas = {}, contexto = {}) {
       contacto_result: r.contacto_result ?? null,
       cierre: r.cierre ?? null,
       objecion: noCerro ? (String(r.objecion || '').trim() || null) : null,
+      objecion_tipo: noCerro ? (r.objecion_tipo || null) : null,
       motivo: motivoDeRama(r),
       motivo_estado: motivoEstado(r),
       motivo_no_cierre: motivoNoCierre(r),
