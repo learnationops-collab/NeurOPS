@@ -1647,3 +1647,9 @@
 ### 21/12/2026 · Los audios de WhatsApp suenan en todos los navegadores (Ops y Ventas, t8)
 - WhatsApp manda los audios en ogg/opus, que Safari (Mac y iPhone) no reproduce: Work ahora los pasa a MP3 al servirlos al chat (ffmpeg, queda en memoria). Era el audio de María Angélica Fernández a Pau.
 - Si el navegador no puede abrir un archivo, el chat ofrece bajarlo; antes decía «Meta ya no tiene este archivo», aunque Meta sí lo tenía.
+
+### 21/12/2026 · Inbox › Confirmaciones: las llamadas de Dari con su WhatsApp al lado (ADR-W623)
+- Sección nueva del Inbox para triage y admin: las llamadas de hoy, de mañana y las que ya pasaron sin reporte, por hora, con el closer, la etapa y el último mensaje.
+- Al tocar una: la conversación de WhatsApp del número de ventas (o «Escribirle por WhatsApp» si todavía no hay) y, al costado, la confirmación de la ficha con la etapa, el resultado con motivo y las dos notas.
+- Los recordatorios de 24 h y 1 h antes dicen si salieron o cuándo salen, y se pueden apagar en una llamada.
+- «Ya pasaron» se mudó del tablero de Confirmar a esta sección; en Confirmar queda el link.

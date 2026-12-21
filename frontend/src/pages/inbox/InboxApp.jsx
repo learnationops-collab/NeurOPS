@@ -4,7 +4,7 @@
 // los componentes estándar y el dock de las áreas de la dirección comercial. Cada sección manda sus
 // filtros y botones a la cabecera con <HeaderActions>.
 import { useEffect, useState } from 'react';
-import { Filter, Lock, Megaphone, MessagesSquare } from 'lucide-react';
+import { Filter, Lock, Megaphone, MessagesSquare, PhoneCall } from 'lucide-react';
 import '../agendas_v2/thalamus.css';
 import '../comercial/comercial.css';
 import './inbox.css';
@@ -17,6 +17,7 @@ import { Chip, EmptyState, PageHeader, Status, Toaster, Tooltip } from '../../co
 import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
 import Conversaciones from './Conversaciones';
+import Confirmaciones from './confirmaciones/Confirmaciones';
 import Embudos from './embudos/Embudos';
 import Campanas from './Campanas';
 import ConexionInstagram from './ConexionInstagram';
@@ -29,7 +30,11 @@ export const SECCIONES = [
     { id: 'embudos', label: 'Embudos', Icono: Filter },
     { id: 'campanas', label: 'Campañas', Icono: Megaphone },
     { id: 'conversaciones', label: 'Conversaciones', Icono: MessagesSquare },
+    // Las llamadas que confirma Dari con su conversación de WhatsApp al lado (ADR-W623). La lista sale del tablero de
+    // Confirmar (`/closer/deck`), que es de triage y admin.
+    { id: 'confirmaciones', label: 'Confirmaciones', Icono: PhoneCall },
 ];
+const ROLES_CONFIRMACIONES = ['triage', 'admin'];
 const CLAVE_SECCION = 'inbox-seccion';
 const MODO = {
     apagado: { label: 'Motor apagado', color: 'var(--idle)', tip: 'Motor apagado|No lee ni contesta mensajes.' },
@@ -83,7 +88,8 @@ export default function InboxApp() {
     const grupos = armarMenuSesion({ user, logout, configuracion: { onClick: () => abrirConfiguracion() } });
     const lectura = estado ? !estado.puede_editar : false;
     // El setter no ve Campañas ni el estado del motor (Santi, 27/10/2026).
-    const secciones = lectura ? SECCIONES.filter((s) => s.id !== 'campanas') : SECCIONES;
+    const secciones = SECCIONES.filter((s) => !(lectura && s.id === 'campanas')
+        && (s.id !== 'confirmaciones' || ROLES_CONFIRMACIONES.includes(user?.role)));
     const actual = secciones.find((s) => s.id === seccion) || secciones[0];
     const modo = !lectura && estado?.modo && (MODO[estado.modo] || { label: estado.modo });
 
@@ -108,6 +114,7 @@ export default function InboxApp() {
                         {estado && actual.id === 'embudos' && <Embudos />}
                         {estado && actual.id === 'campanas' && <Campanas puedeEditar={!lectura} />}
                         {estado && actual.id === 'conversaciones' && <Conversaciones />}
+                        {estado && actual.id === 'confirmaciones' && <Confirmaciones />}
                     </main>
                 </div>
                 <Toaster />

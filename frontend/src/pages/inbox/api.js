@@ -28,6 +28,10 @@ export const inboxApi = {
             ...(fases ? { fases } : {}) } })
         .then((r) => { setHumanAgent(r.data.human_agent); return r.data; }),
     conversacion: (id) => api.get(`/inbox/conversaciones/${id}`).then(datos),
+    // Inbox › Confirmaciones (app/automatizaciones/api_confirmaciones.py, ADR-W623): la conversación y los
+    // recordatorios de cada llamada, y apagar o prender un recordatorio de una sola.
+    confirmaciones: (ids) => api.get('/inbox/confirmaciones/datos', { params: { agendas: ids.join(',') } }).then(datos),
+    recordatorio: (agendaId, tipo, on) => api.post(`/inbox/confirmaciones/${agendaId}/recordatorio`, { tipo, on }).then(datos),
     // Acciones del setter (app/automatizaciones/api_acciones.py)
     pasos: (id) => api.get(`/inbox/conversaciones/${id}/pasos`).then(datos),
     moverEnFlujo: (id, cuerpo) => api.post(`/inbox/conversaciones/${id}/flujo`, cuerpo).then(datos),

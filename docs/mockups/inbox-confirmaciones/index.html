@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox de confirmaciones (Dari) · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup del Inbox de confirmaciones: el mismo modelo que el Inbox de los setters (lista · conversación · ficha),
+   centralizado en el WhatsApp de Dari (Ops y Ventas 21/12) y con lo que ella hace al confirmar: la etapa, los
+   resultados con motivo, las dos notas de la ficha (ADR-W346) y lo automático (recordatorio 1 h antes, mail). */
+:root{--brand:#E5398F;--ok:#3BB273;--warn:#F5B84A;--mal:#FF5D5D;--info:#4FB4FF;--lila:#B48CFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;background:var(--bg-app,#0b0d26);color:var(--text-on-surface,#eef0ff);font-size:13px}
+html[data-tema-modo="claro"] body{background:var(--bg-app,#f3f4fa);color:var(--text-on-surface,#161935)}
+button{font:inherit;color:inherit;cursor:pointer}
+.mk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 16px;font-size:12px;border-bottom:1px solid var(--border-main,#2a2e55);background:var(--bg-flotante,#12153a)}
+.mk b{opacity:.6;font-weight:700;margin-left:8px}
+.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid var(--border-main,#2a2e55);background:transparent}
+.mk button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.mk p{margin:0 0 0 auto;opacity:.6}
+
+.app{display:grid;grid-template-columns:350px minmax(0,1fr) 360px;gap:12px;padding:12px;height:calc(100vh - 46px)}
+.panel{border-radius:18px;border:1px solid var(--border-main,#2a2e55);background:var(--bg-flotante,#12153a);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cab{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border-subtle,#20244a)}
+.cab h2{margin:0;font-size:15px;font-weight:800;flex:1;min-width:0}
+.muted{color:var(--text-muted,#9aa0c8)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07);white-space:nowrap}
+html[data-tema-modo="claro"] .chip{background:rgba(0,0,0,.06)}
+.chip.ok{background:rgba(59,178,115,.18);color:var(--ok)} .chip.warn{background:rgba(245,184,74,.18);color:var(--warn)}
+.chip.mal{background:rgba(255,93,93,.16);color:var(--mal)} .chip.info{background:rgba(79,180,255,.16);color:var(--info)}
+.chip.lila{background:rgba(180,140,255,.16);color:var(--lila)}
+
+/* Lista */
+.num{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.num span{padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.06)}
+.seg{display:flex;gap:4px;padding:10px 12px 6px}
+.seg button{flex:1;border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:9px;padding:6px 4px;font-size:11.5px;font-weight:800}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg button i{font-style:normal;opacity:.75;margin-left:3px}
+.resumen{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 8px}
+ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+.hora-g{padding:8px 14px 4px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted,#9aa0c8)}
+.it{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:9px 12px 9px 14px;border-left:3px solid transparent;cursor:pointer}
+.it:hover{background:rgba(255,255,255,.03)} .it.sel{background:rgba(229,57,143,.10);border-left-color:var(--brand)}
+.reloj{display:grid;place-items:center;align-content:center;border-radius:11px;background:rgba(255,255,255,.05);font-weight:900;font-size:13px;line-height:1.1;height:40px}
+.reloj small{font-size:9px;font-weight:700;opacity:.7}
+.it .l1{display:flex;align-items:center;gap:6px;min-width:0}
+.it .l1 strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .der{margin-left:auto;display:flex;gap:4px;align-items:center}
+.it .l2{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--text-muted,#9aa0c8);min-width:0}
+.it .l2 .prev{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nuevo{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:0 0 8px}
+
+/* Conversación */
+.lleg{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border-subtle,#20244a);font-size:12px;background:rgba(79,180,255,.06)}
+.lleg b{font-weight:800}
+.chat{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.dia{align-self:center;font-size:10.5px;font-weight:800;opacity:.55;margin:8px 0 4px}
+.b{max-width:72%;padding:8px 11px 6px;border-radius:13px;line-height:1.45;font-size:13px;position:relative}
+.b.in{align-self:flex-start;background:rgba(255,255,255,.07);border-bottom-left-radius:4px}
+.b.out{align-self:flex-end;background:rgba(229,57,143,.20);border-bottom-right-radius:4px}
+html[data-tema-modo="claro"] .b.in{background:#fff} html[data-tema-modo="claro"] .b.out{background:rgba(229,57,143,.14)}
+.b small{display:block;text-align:right;font-size:10px;opacity:.6;margin-top:2px}
+.b .auto{display:inline-block;font-size:9.5px;font-weight:800;opacity:.75;margin-bottom:2px}
+.b .aud{display:flex;align-items:center;gap:8px;font-size:12px}
+.b .aud i{width:120px;height:4px;border-radius:4px;background:currentColor;opacity:.35}
+.b:hover .acc{opacity:1}
+.acc{position:absolute;top:-12px;right:6px;opacity:0;transition:.15s;display:flex;gap:4px}
+.acc button{font-size:10.5px;font-weight:800;border:1px solid var(--border-main,#2a2e55);background:var(--bg-flotante,#12153a);border-radius:7px;padding:2px 7px}
+.prog{align-self:flex-end;display:flex;align-items:center;gap:8px;font-size:11.5px;padding:7px 11px;border-radius:12px;border:1px dashed var(--border-main,#2a2e55);color:var(--text-muted,#9aa0c8)}
+.prog b{color:var(--text-on-surface,#eef0ff)}
+.comp{border-top:1px solid var(--border-subtle,#20244a);padding:10px 12px;display:grid;gap:8px}
+.plant{display:flex;gap:6px;flex-wrap:wrap}
+.plant button{border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700}
+.plant button.sig{border-color:var(--brand);color:var(--brand)}
+.campo{display:flex;gap:8px;align-items:center}
+.campo .in{flex:1;border:1px solid var(--border-main,#2a2e55);border-radius:12px;padding:10px 12px;color:var(--text-muted,#9aa0c8)}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border-main,#2a2e55);background:transparent;display:grid;place-items:center;font-weight:800}
+.enviar{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:0 14px;height:36px;font-weight:800}
+
+/* Ficha de confirmación */
+.ficha{overflow:auto;padding:12px 14px;display:grid;gap:14px;align-content:start}
+.sec h3{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#9aa0c8)}
+.llam{display:grid;gap:4px;padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--border-subtle,#20244a)}
+.llam .t{font-size:15px;font-weight:900}
+.etapas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.etapas button{border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:10px;padding:8px 4px;font-size:11.5px;font-weight:800;opacity:.6}
+.etapas button.hecho{opacity:1;border-color:rgba(59,178,115,.5);color:var(--ok)}
+.etapas button.actual{opacity:1;background:var(--brand);border-color:var(--brand);color:#fff}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.res button{border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:10px;padding:8px;font-size:12px;font-weight:800;text-align:left}
+.res button.c1{background:var(--ok);border-color:var(--ok);color:#fff;grid-column:1/-1;text-align:center}
+.res button.mal{color:var(--mal)}
+.motivo{display:none;gap:6px;padding:10px;border-radius:12px;border:1px solid rgba(255,93,93,.4);background:rgba(255,93,93,.06)}
+.motivo.on{display:grid}
+.motivo .ops{display:flex;flex-wrap:wrap;gap:5px}
+.motivo .ops button{border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700}
+.motivo .ops button.on{background:var(--mal);border-color:var(--mal);color:#fff}
+.autos{display:grid;gap:6px}
+.auto-f{display:flex;align-items:center;gap:8px;font-size:12px}
+.auto-f .q{flex:1}
+.sw{width:30px;height:17px;border-radius:999px;background:var(--ok);position:relative;flex:0 0 30px}
+.sw::after{content:'';position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.sw.off{background:rgba(255,255,255,.15)} .sw.off::after{right:auto;left:2px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1;border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:9px;padding:6px;font-size:11.5px;font-weight:800}
+.tabs button.on{background:rgba(229,57,143,.15);border-color:var(--brand);color:var(--brand)}
+.nota{padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.04);font-size:12px;line-height:1.45;margin-bottom:6px}
+.nota small{display:block;opacity:.6;font-size:10.5px;margin-top:3px}
+.nota .men{color:var(--info);font-weight:800}
+.nota.cita{border-left:3px solid var(--brand)}
+.nueva{border:1px dashed var(--border-main,#2a2e55);border-radius:11px;padding:9px 10px;color:var(--text-muted,#9aa0c8);font-size:12px}
+.deriv{display:flex;gap:6px}
+.deriv button{flex:1;border:1px solid var(--border-main,#2a2e55);background:transparent;border-radius:10px;padding:7px;font-size:11.5px;font-weight:800}
+.leyenda{position:fixed;right:16px;bottom:14px;max-width:340px;font-size:11.5px;line-height:1.5;padding:10px 12px;border-radius:12px;background:var(--bg-flotante,#12153a);border:1px solid var(--border-main,#2a2e55);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:5}
+.leyenda b{display:block;margin-bottom:3px}
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Lead</b>
+  <button data-c="porcontactar">Por contactar</button>
+  <button data-c="contactado" class="on">Contactado, sin confirmar</button>
+  <button data-c="confirmado">Confirmado</button>
+  <button data-c="paso">Ya pasó (reportar)</button>
+  <b>Tema</b><button data-t="oscuro" class="on">Oscuro</button><button data-t="claro">Claro</button>
+  <p>Mockup · Inbox de confirmaciones desde el WhatsApp de Dari (Ops y Ventas 21/12)</p>
+</div>
+
+<div class="app">
+  <!-- 1 · Lista: las llamadas por confirmar, ordenadas por la hora de la llamada -->
+  <section class="panel">
+    <div class="cab"><h2>Confirmaciones</h2><span class="chip">WhatsApp · Dari</span></div>
+    <div class="seg"><button class="on">Hoy<i>9</i></button><button>Mañana<i>12</i></button><button>Ya pasaron<i>3</i></button></div>
+    <div class="resumen"><span class="chip ok">5 confirmadas</span><span class="chip warn">2 sin respuesta</span><span class="chip">2 por contactar</span></div>
+    <ul id="lista"></ul>
+  </section>
+
+  <!-- 2 · Conversación -->
+  <section class="panel">
+    <div class="cab"><h2 id="nom">Valentina Ríos <span class="chip">ENARM</span></h2><span class="chip info">Ventana abierta · 21 h</span></div>
+    <div class="lleg" id="lleg"></div>
+    <div class="chat" id="chat"></div>
+    <div class="comp">
+      <div class="plant" id="plant"></div>
+      <div class="campo">
+        <button class="ibtn" title="Audio precargado">♪</button>
+        <div class="in">Escribí un mensaje…</div>
+        <button class="ibtn" title="Programar envío">⏲</button>
+        <button class="enviar">Enviar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Ficha de confirmación: lo de la pestaña Confirmación, al costado del chat -->
+  <aside class="panel">
+    <div class="cab"><h2>Confirmación</h2><button class="chip">Abrir ficha ↗</button></div>
+    <div class="ficha">
+      <div class="llam" id="llam"></div>
+      <div class="sec"><h3>Etapa</h3><div class="etapas" id="etapas"></div></div>
+      <div class="sec" id="secRes"><h3>Resultado</h3>
+        <div class="res" id="res"></div>
+        <div class="motivo" id="motivo" style="margin-top:8px">
+          <b style="font-size:12px">¿Por qué? <span class="muted" style="font-weight:600">(lo ve el closer en la ficha)</span></b>
+          <div class="ops"><button class="on">No contestó y no volvió a escribir</button><button>Se olvidó</button><button>Tuvo un imprevisto</button><button>No le interesa</button><button>Otro…</button></div>
+        </div>
+      </div>
+      <div class="sec"><h3>Lo automático</h3>
+        <div class="autos" id="autos"></div>
+      </div>
+      <div class="sec"><h3>Notas</h3>
+        <div class="tabs"><button class="on" data-n="conf">De confirmación</button><button data-n="llam">Para la llamada</button></div>
+        <div id="notas"></div>
+        <div class="nueva">Escribí una nota · @ para avisar a alguien</div>
+      </div>
+      <div class="sec"><h3>Si no responde</h3>
+        <div class="deriv"><button>Pasar a Elías para llamar</button><button>Pasar a Pau</button></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="leyenda" id="ley"><b>Cómo se usa</b>A la izquierda, las llamadas del día por hora. Al tocar una, el chat con el lead desde el número de Dari y, al costado, su confirmación: marcar la etapa, el resultado (con motivo si no viene), las notas de la ficha y los recordatorios automáticos. Pasá el mouse por un mensaje para anotarlo en las notas o marcarlo como la confirmación.</div>
+
+<script>
+const LISTA = [
+  { g: 'En las próximas 2 horas' },
+  { h: '16:00', n: 'Martín Acosta', c: 'Andy', e: 'Confirmado', k: 'ok', p: 'Perfecto, ahí estaré ✓', nuevo: false },
+  { h: '17:00', n: 'Valentina Ríos', c: 'Andy', e: 'Contactado', k: 'warn', p: 'Vos: ¿Te queda bien hoy a las 17 h?', sel: true },
+  { g: 'Más tarde' },
+  { h: '18:30', n: 'Dra. Paula Méndez', c: 'Manuel', e: 'Confirmado', k: 'ok', p: 'Sí, confirmo. Gracias!' },
+  { h: '19:00', n: 'Camilo Torres', c: 'Andy', e: 'No contesta', k: 'mal', p: 'Vos: Hola Camilo! soy Dari…', nuevo: false },
+  { h: '20:00', n: 'Lucía Fernández', c: 'Manuel', e: 'Por contactar', k: '', p: 'Sin mensajes todavía' },
+  { h: '20:30', n: 'Andrés Vélez', c: 'Andy', e: 'Confirmado', k: 'ok', p: '👍', nuevo: true },
+  { h: '21:00', n: 'Sofía Paredes', c: 'Manuel', e: 'Contactado', k: 'warn', p: 'Audio · 0:24' },
+  { h: '21:30', n: 'Jorge Lima', c: 'Andy', e: 'Por contactar', k: '', p: 'Sin mensajes todavía' },
+];
+const CHAT = {
+  porcontactar: [{ dia: 'Hoy' }],
+  contactado: [{ dia: 'Ayer' },
+    { d: 'out', t: 'Hola Valentina! soy Dari, de Learnation. Te escribo por tu llamada con Andy 🙌', s: '19:02 ✓✓' },
+    { d: 'out', t: 'La tenés agendada para hoy lunes a las 17 h (hora de México). ¿Te queda bien?', s: '19:02 ✓✓' },
+    { dia: 'Hoy' },
+    { d: 'out', auto: 'Recordatorio automático · mail', t: 'Mail «Tu llamada es hoy a las 17 h» enviado a valen.rios@…', s: '08:00' },
+    { d: 'in', t: 'Hola! sí, me queda bien. Una pregunta, ¿la llamada es por Meet?', s: '10:41' }],
+  confirmado: [{ dia: 'Ayer' },
+    { d: 'out', t: 'Hola Valentina! soy Dari, de Learnation. Te escribo por tu llamada con Andy 🙌', s: '19:02 ✓✓' },
+    { d: 'out', t: 'La tenés agendada para hoy lunes a las 17 h (hora de México). ¿Te queda bien?', s: '19:02 ✓✓' },
+    { dia: 'Hoy' },
+    { d: 'in', t: 'Hola! sí, me queda bien. Una pregunta, ¿la llamada es por Meet?', s: '10:41', marca: true },
+    { d: 'out', t: 'Sí! te paso el link 👇 meet.google.com/abc-defg-hij', s: '10:44 ✓✓' },
+    { d: 'out', aud: true, t: 'Audio precargado · «Qué vas a ver en la llamada»', s: '10:45 ✓✓' }],
+  paso: [{ dia: 'Hoy' },
+    { d: 'out', t: 'Hola Valentina! ¿pudiste conectarte? Andy te está esperando en el Meet', s: '17:06 ✓✓' },
+    { d: 'out', t: '¿Querés que lo pasemos para otro horario?', s: '17:20 ✓' }],
+};
+const PLANT = {
+  porcontactar: [['Presentación', true], ['Confirmar horario', false], ['Audio · Presentación', false]],
+  contactado: [['Link del Meet', true], ['Material antes de la llamada', false], ['Audio · Qué vas a ver', false], ['Reagendar', false]],
+  confirmado: [['Audio · Qué vas a ver', true], ['Material antes de la llamada', false]],
+  paso: [['¿Pudiste conectarte?', true], ['Reagendar', false]],
+};
+const ETAPA = { porcontactar: 0, contactado: 1, confirmado: 2, paso: 2 };
+let caso = 'contactado', nota = 'conf';
+
+function lista() {
+  document.getElementById('lista').innerHTML = LISTA.map((f) => f.g ? `<li class="hora-g">${f.g}</li>` : `<li><div class="it${f.sel ? ' sel' : ''}">
+    <div class="reloj">${f.h}<small>${f.c}</small></div>
+    <div><div class="l1"><strong>${f.n}</strong><span class="der">${f.nuevo ? '<i class="nuevo"></i>' : ''}<span class="chip ${f.sel ? estadoK() : f.k}">${f.sel ? estadoT() : f.e}</span></span></div>
+    <div class="l2"><span class="prev">${f.p}</span></div></div></div></li>`).join('');
+}
+const estadoT = () => ({ porcontactar: 'Por contactar', contactado: 'Contactado', confirmado: 'Confirmado', paso: 'No vino · reportar' }[caso]);
+const estadoK = () => ({ porcontactar: '', contactado: 'warn', confirmado: 'ok', paso: 'mal' }[caso]);
+
+function pintar() {
+  lista();
+  document.getElementById('lleg').innerHTML = caso === 'paso'
+    ? '<span class="chip mal">Pasó hace 25 min</span><span>Llamada con <b>Andy</b> · hoy 17:00 (México) · nadie la reportó</span>'
+    : '<span class="chip info">Faltan 2 h 10 min</span><span>Llamada con <b>Andy</b> · hoy 17:00 (México) · 16:00 de Andy</span><span class="muted" style="margin-left:auto">Palabra: MIR · Segmento A</span>';
+  document.getElementById('chat').innerHTML = CHAT[caso].map((m) => m.dia ? `<div class="dia">${m.dia}</div>` :
+    `<div class="b ${m.d}">${m.auto ? `<span class="auto">${m.auto}</span><br>` : ''}${m.aud ? `<span class="aud">▶ <i></i> 0:42</span><span style="font-size:11px;opacity:.75">${m.t}</span>` : m.t}<small>${m.s}${m.marca ? ' · <b style="color:var(--ok)">Confirmación</b>' : ''}</small>
+     ${m.d === 'in' ? '<span class="acc"><button>Marcar como confirmación</button><button>Anotar para la llamada</button></span>' : ''}</div>`).join('')
+    + (caso === 'porcontactar' ? '<div class="prog">Todavía no le escribiste · el recordatorio de 1 h antes sale solo a las <b>16:00</b></div>'
+       : caso === 'contactado' ? '<div class="prog">Programado: <b>«Te esperamos en 1 hora»</b> · sale solo a las 16:00 · <u>Editar</u></div>' : '');
+  document.getElementById('plant').innerHTML = '<span class="muted" style="font-size:11px;font-weight:700;align-self:center">Siguiente:</span>'
+    + PLANT[caso].map(([t, s]) => `<button class="${s ? 'sig' : ''}">${t}</button>`).join('');
+
+  document.getElementById('llam').innerHTML = `<span class="muted" style="font-size:11px;font-weight:700">Llamada de venta · Andy</span>
+    <span class="t">Hoy 17:00 <span class="muted" style="font-size:12px;font-weight:700">(México) · 16:00 de Andy</span></span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px"><span class="chip">Agendó el sáb 19/12</span><span class="chip lila">Viene de Setting · Pau</span><span class="chip">1.ª agenda</span></span>`;
+  const e = ETAPA[caso];
+  document.getElementById('etapas').innerHTML = ['Por contactar', 'Contactado', 'Confirmado'].map((t, i) =>
+    `<button class="${i < e ? 'hecho' : i === e ? 'actual' : ''}">${i < e ? '✓ ' : ''}${t}</button>`).join('');
+  document.getElementById('res').innerHTML = caso === 'paso'
+    ? '<button class="mal">No show</button><button class="mal">Canceló</button><button>Reprogramar</button><button>Vino tarde · se hizo</button>'
+    : `${caso !== 'confirmado' ? '<button class="c1">Confirmó asistencia</button>' : '<button class="c1" style="background:transparent;color:var(--ok)">✓ Confirmó a las 10:41 · deshacer</button>'}<button>No contesta</button><button>Reprogramar</button><button class="mal">Canceló</button><button>Cambió de número</button>`;
+  document.getElementById('motivo').classList.toggle('on', caso === 'paso');
+  document.getElementById('autos').innerHTML = [
+    ['Mail «Tu llamada es hoy»', caso === 'porcontactar' ? 'sale 08:00' : 'enviado 08:00', true],
+    ['WhatsApp 1 h antes', caso === 'paso' ? 'enviado 16:00' : 'sale 16:00', true],
+    ['Material antes de la llamada', caso === 'confirmado' ? 'enviado' : 'cuando confirme', caso !== 'porcontactar'],
+  ].map(([q, s, on]) => `<div class="auto-f"><span class="q">${q} <span class="muted" style="font-size:11px">· ${s}</span></span><span class="sw${on ? '' : ' off'}"></span></div>`).join('');
+  document.getElementById('notas').innerHTML = nota === 'conf'
+    ? `<div class="nota">Prefiere WhatsApp, no le gustan las llamadas. Contestó rápido el sábado.<small>Dari · sáb 19/12</small></div>
+       ${caso !== 'porcontactar' ? '<div class="nota cita">«¿la llamada es por Meet?»: le pasé el link y el audio.<small>Dari · hoy 10:44 · del chat</small></div>' : ''}`
+    : `<div class="nota">Le preocupa no llegar con el tiempo: trabaja de noche. <span class="men">@Andy</span> arrancá por ahí.<small>Pau (setter) · sáb 19/12</small></div>
+       <div class="nota">Rinde ENARM en septiembre. Ya hizo un curso y no le funcionó.<small>Del formulario</small></div>`;
+}
+document.querySelector('.mk').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.c) { caso = b.dataset.c; document.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); pintar(); }
+  if (b.dataset.t) { document.documentElement.dataset.temaModo = b.dataset.t; document.querySelectorAll('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); }
+});
+document.querySelector('.tabs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return; nota = b.dataset.n;
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b)); pintar();
+});
+pintar();
+</script>
+</body>
+</html>

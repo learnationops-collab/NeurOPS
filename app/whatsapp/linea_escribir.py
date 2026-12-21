@@ -142,6 +142,11 @@ def _contacto_de(linea, telefono):
     return IgContacto.query.filter(IgContacto.igsid.in_([igsid_wa(v, linea.clave) for v in variantes(telefono)])).first()
 
 
+def conversacion(linea, appt):
+    """La conversación de la llamada con esa línea (la de su teléfono), si ya existe. La usa Inbox › Confirmaciones."""
+    return _contacto_de(linea, _telefono(appt))
+
+
 def ventana_hasta(linea, appt, ahora):
     """Hasta cuándo se le puede escribir sin plantilla (24 h desde su último mensaje a esa línea), o None si está cerrada."""
     contacto = _contacto_de(linea, _telefono(appt))

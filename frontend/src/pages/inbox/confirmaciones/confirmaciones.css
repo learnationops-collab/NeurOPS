@@ -1,0 +1,45 @@
+/* Inbox › Confirmaciones (ADR-W623): la grilla es la de Conversaciones (.cv); acá solo lo propio de la lista de
+   llamadas y de la columna de la confirmación. */
+.thalamus.inbox .cf-lista{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.thalamus.inbox .cf-lista-cab{display:grid;gap:8px;padding:var(--s3);border-bottom:1px solid var(--border-subtle)}
+.thalamus.inbox .cf-resumen{display:flex;flex-wrap:wrap;gap:6px}
+.thalamus.inbox .cf-ayuda{margin:0;font-size:12px;color:var(--text-muted);line-height:1.45}
+.thalamus.inbox .cf-ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0}
+.thalamus.inbox .cf-ul ul{list-style:none;margin:0;padding:0}
+.thalamus.inbox .cf-grupo-tit{margin:0;padding:10px 14px 4px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted)}
+.thalamus.inbox .cf-item{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;
+  padding:9px 12px 9px 14px;border-left:3px solid transparent;cursor:pointer}
+.thalamus.inbox .cf-item:hover{background:var(--bg-hover,rgba(255,255,255,.03))}
+.thalamus.inbox .cf-item--sel{background:color-mix(in srgb,var(--brand-secondary,#E5398F) 10%,transparent);border-left-color:var(--brand-secondary,#E5398F)}
+.thalamus.inbox .cf-item:focus-visible{outline:2px solid var(--brand-secondary,#E5398F);outline-offset:-2px}
+.thalamus.inbox .cf-reloj{display:grid;place-items:center;align-content:center;height:42px;border-radius:11px;background:var(--bg-inset,rgba(255,255,255,.05));
+  font-weight:900;font-size:13px;line-height:1.1;font-variant-numeric:tabular-nums}
+.thalamus.inbox .cf-reloj small{font-size:9px;font-weight:700;opacity:.7;max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .cf-cuerpo{display:grid;gap:3px;min-width:0}
+.thalamus.inbox .cf-l1{display:flex;align-items:center;gap:6px;min-width:0}
+.thalamus.inbox .cf-l1 strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thalamus.inbox .cf-chip{margin-left:auto;flex:0 0 auto}
+.thalamus.inbox .cf-nuevo{width:8px;height:8px;border-radius:50%;background:var(--brand-secondary,#E5398F);flex:0 0 8px}
+.thalamus.inbox .cf-l2{font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thalamus.inbox .cf-sin-chat .ui-empty{display:grid;gap:10px;justify-items:center;text-align:center}
+.thalamus.inbox .cf-sin-chat .ui-empty p{margin:0}
+
+/* La columna de la confirmación */
+.thalamus.inbox .cf-inbox{display:flex;flex-direction:column;min-height:0;overflow:auto;gap:12px;padding:var(--s3)}
+.thalamus.inbox .cf-inbox-cab{display:flex;align-items:flex-start;gap:8px}
+.thalamus.inbox .cf-inbox-llamada{display:grid;gap:2px;flex:1;min-width:0}
+.thalamus.inbox .cf-inbox-llamada strong{font-size:15px;font-weight:900;text-transform:capitalize}
+.thalamus.inbox .cf-inbox-sub{font-size:11px;font-weight:600;color:var(--text-muted)}
+.thalamus.inbox .cf-inbox-rec{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--bg-inset,rgba(255,255,255,.04))}
+.thalamus.inbox .cf-inbox-tit{display:flex;align-items:center;gap:6px;margin:0;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted)}
+.thalamus.inbox .cf-inbox-nota{margin:0;font-size:11.5px;color:var(--warning);line-height:1.4}
+.thalamus.inbox .cf-inbox-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+/* La pestaña de la ficha, angosta: los dos hilos van debajo de la etapa en vez de al costado. */
+.thalamus.inbox .cf-inbox-tab{min-width:0}
+.thalamus.inbox .cf-inbox-tab > .dc-shell{font-size:14px}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-layout{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas{position:static;border-right:0;border-bottom:1px solid var(--border-subtle);padding:0 0 var(--s3)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-stepper{grid-template-columns:repeat(var(--pasos,3),minmax(0,1fr));gap:var(--s2)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-stepper-riel{display:none}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-paso{flex-direction:column;text-align:center}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-notas{grid-template-columns:minmax(0,1fr)}

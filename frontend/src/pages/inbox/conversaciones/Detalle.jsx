@@ -58,7 +58,9 @@ function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resalt
 }
 
 // `resaltar`: el id del mensaje que encontró «#texto» en el buscador (ADR-W294): el chat abre ahí.
-export default function Detalle({ id, yo, onCambio, resaltar }) {
+// `derecha`: lo que va en la columna de la derecha en lugar de la tarjeta y la ficha del lead (Inbox › Confirmaciones
+// pone ahí la confirmación de la llamada, ADR-W623).
+export default function Detalle({ id, yo, onCambio, resaltar, derecha = null }) {
     const [datos, setDatos] = useState(() => recordado(`chat:${id}`));
     const [error, setError] = useState(null);
     // Al pasar de etapa: la etapa cuyos mensajes se eligen (`selector`) y el texto que se pega en la caja (`pegar`).
@@ -107,6 +109,7 @@ export default function Detalle({ id, yo, onCambio, resaltar }) {
         <>
             <Chat datos={datos} yo={yo} pausar={pausar} onCambio={cambio} pegar={pegar} selector={selector} resaltar={resaltar}
                 onSelector={(elegido) => { setSelector(null); if (elegido) setPegar({ ...elegido, n: Date.now() }); }} />
+            {derecha ? <div className="cv-derecha">{derecha}</div> : (
             <div className="cv-derecha">
                 <Tirador lado="der" />
                 <TarjetaLead datos={datos} fase={fase} canal={datos.canal} yo={yo} pausar={pausar} onPausar={setPausar} onCambio={cambio} onMover={mover} />
@@ -114,6 +117,7 @@ export default function Detalle({ id, yo, onCambio, resaltar }) {
                 <FichaLead contacto={datos.contacto} tareas={datos.tareas || []} recorrido={datos.recorrido || []}
                     fases={datos.fases || []} citas={datos.citas || []} onCambio={cambio} />
             </div>
+            )}
         </>
     );
 }

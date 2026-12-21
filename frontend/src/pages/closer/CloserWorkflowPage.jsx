@@ -11,7 +11,7 @@ import {
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
 } from 'lucide-react';
-import { IconButton, Segmented } from '../../components/standard';
+import { IconButton, LinkButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
 import TourTriage, { abrirTourTriage } from './tourTriage/TourTriage';
 import api from '../../services/api';
@@ -2003,13 +2003,14 @@ const CloserWorkflowPage = () => {
                 <div className="space-y-6">
                 {/* Las que canceló en su Google Calendar sin decir por qué (ADR-W191): solo si hay alguna. */}
                 <CanceladasGoogle onCambio={() => fetchAgendas({ refreshSeguimientos: false })} />
-                {esTriage && activeStep === 'confirmations' && (
-                    <Segmented size="sm" label="Qué llamadas ver" value={verPasadas ? 'pasadas' : 'confirmar'} onChange={(v) => setVerPasadas(v === 'pasadas')}
-                        options={[
-                            { value: 'confirmar', label: 'Por confirmar' },
-                            { value: 'pasadas', label: 'Ya pasaron', count: counts.pasadas || 0,
-                                props: { title: 'Llamadas de los closers que ya pasaron sin reporte: marcá si no vino, canceló o reagendó, con el motivo' } },
-                        ]} />
+                {/* «Ya pasaron» (ADR-W580) se mudó a Inbox › Confirmaciones (ADR-W623): acá queda el aviso con el link. */}
+                {esTriage && activeStep === 'confirmations' && (counts.pasadas || 0) > 0 && (
+                    <LinkButton onClick={() => {
+                        try { window.localStorage.setItem('inbox-seccion', 'confirmaciones'); } catch { /* sin almacenamiento */ }
+                        window.location.assign('/inbox');
+                    }}>
+                        {counts.pasadas === 1 ? '1 llamada ya pasó' : `${counts.pasadas} llamadas ya pasaron`} sin reporte: ahora se ven en Inbox › Confirmaciones
+                    </LinkButton>
                 )}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 
