@@ -26,6 +26,7 @@ CANALES = {
     'rekiio7190u1cdg7e07mafqeqq': 'ventas',  # Sales Team
     'hog9feims9s10eoqu5n16c5ti5': 'ventas',  # Marlon & Mario | Coaching
     'dfg1c1ghkmdqq3ni1u2r0ej4n8': 'ventas',  # Marlon & Mario | Sales Plan
+    'bkhgpg6b3s2qgha653i7p56jug': 'ventas',  # Ops y Ventas (lunes, desde el 28/12/2026)
     '5t6446rcs5fu8k5443jjfg7684': 'marketing',  # Marketing | M&M
     # Las de Mario y Santiago solos: Desarrollo, que solo ven ellos dos.
     '8gjd08ogl70va3jpb4i4dtbgqc': 'desarrollo',  # Estrategia

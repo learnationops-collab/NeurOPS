@@ -1606,3 +1606,6 @@
 
 ### 21/12/2026 · «Mis agendas» del setter coincide con el dashboard (ADR-W618)
 - Contaba todo el rango desde julio de una vez y a Pau le faltaba una agenda de diciembre (Maxino Noel, que tenía filas viejas de junio). Ahora cuenta mes por mes como el dashboard: diciembre da 45 en los dos.
+
+### 21/12/2026 · Ops y Ventas pasa a ser reunión semanal del equipo
+- Serie nueva en «🎥 Team Meetings», organizada por team@ (Meet con notas automáticas): lunes de 11:00 a 11:45 (Argentina), desde el 28/12, con Santi, Pau, Eli, Dari y Marlon. Learnito la anuncia en el canal de Ventas.
