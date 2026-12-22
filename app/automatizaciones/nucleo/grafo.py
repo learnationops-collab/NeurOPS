@@ -61,6 +61,17 @@ def destino(grafo, desde, salida):
     return None
 
 
+def preguntas_de(grafo, nodo_id):
+    """Los mensajes con botones cuyo «si no contesta» lleva a `nodo_id`, si ese es un seguimiento sin botones, sin
+    texto libre y sin «siguiente»: espera y vale contestarle con los botones (tocados o escritos) de esa pregunta."""
+    nodos = nodos_por_id(grafo)
+    nodo = nodos.get(nodo_id) or {}
+    if nodo.get('tipo') != 'mensaje' or nodo.get('botones') or nodo.get('espera') or destino(grafo, nodo_id, 'siguiente'):
+        return []
+    return [nodos[c['desde']] for c in grafo.get('conexiones') or []
+            if c.get('hacia') == nodo_id and c.get('salida') == 'sin_respuesta' and (nodos.get(c.get('desde')) or {}).get('botones')]
+
+
 def salidas(nodo):
     """Las salidas que ese nodo puede tener según su tipo."""
     tipo = nodo.get('tipo')

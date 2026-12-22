@@ -5351,3 +5351,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Si la palabra ya tiene una campaña de historias vigente, no se crea otra: el aviso dice cuál la atiende.
 - **Qué se pierde (nombrado):** el estándar es un flujo por keyword (copia), no uno compartido: cambiar el estándar no cambia los ya creados. La vigencia corre desde que se crea, no desde que se publica la story; se corre en Inbox › Campañas. Las campañas de historias anteriores siguen sin fin.
 - **Consecuencias:** sin migración. Los textos del estándar viven en `stories_keyword.TEXTOS`.
+
+## ADR-W625: el seguimiento sin botones espera la respuesta a su pregunta
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada · **Subsistema:** Inbox › motor de flujos (`app/automatizaciones/motor.py`, `nucleo/grafo.preguntas_de`).
+- **Contexto:** Ops y Ventas del 21/12 (t5): Elias pidió que el primer seguimiento («No te olvides de decirme tu perfil…», `perfil_recordatorio` en Lead Magnet y Direct Sale) salga sin los botones, que repetían los del primer mensaje. Sacarlos no alcanzaba: un mensaje sin botones ni texto libre no esperaba nada, y los botones del primer mensaje valen una vez por recorrido, así que el lead tocaba uno y no le contestaba nadie.
+- **Decisión:** un mensaje sin botones, sin texto libre y sin «siguiente», al que se llega por el «si no contesta» de un mensaje con botones, es un **seguimiento**: espera, y vale contestarle con los botones de esa pregunta, tocados (el botón del primer mensaje) o escritos con su título. La salida es la del botón en la pregunta. Lo demás que escriba queda para el setter, como con cualquier mensaje con botones. En producción, el `perfil_recordatorio` de Lead Magnet y Direct Sale queda sin botones ni salidas propias.
+- **Qué se pierde (nombrado):** el seguimiento ya no muestra opciones para tocar: quien no ve el primer mensaje tiene que escribir. La respuesta cuenta en el seguimiento (el registro de Conversaciones), no en la pregunta.
+- **Consecuencias:** sin migración. Corre para quien entre desde la versión nueva de cada flujo; quien ya está en medio sigue con la suya.

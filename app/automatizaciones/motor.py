@@ -292,9 +292,11 @@ class Motor:
         def anotar(ejecucion):
             efectos.anotar(self._entrante, ejecucion, tipo='boton', boton=boton.get('titulo'), nodo=nodo_id)
 
-        if abierta and abierta.version_id == version_id and abierta.nodo_actual == nodo_id \
-                and abierta.estado == AutEjecucion.ESPERANDO_RESPUESTA:
-            self._avanzar(abierta, boton_id)
+        # El botón del mensaje que espera, o el de la pregunta de un seguimiento sin botones que espera.
+        if abierta and abierta.version_id == version_id and abierta.estado == AutEjecucion.ESPERANDO_RESPUESTA and (
+                abierta.nodo_actual == nodo_id
+                or nodo_id in {p['id'] for p in g.preguntas_de(version.grafo, abierta.nodo_actual)}):
+            self._avanzar(abierta, boton_id, desde=nodo_id)
             anotar(abierta)
             return 'boton'
         if cortada:
@@ -335,14 +337,16 @@ class Motor:
 
     def _respuesta(self, ejecucion, evento):
         nodo = g.nodos_por_id(ejecucion.version.grafo).get(ejecucion.nodo_actual) or {}
-        if nodo.get('botones'):
-            # Escribió en vez de tocar: vale si el texto es el título de un botón.
+        preguntas = [nodo] if nodo.get('botones') else g.preguntas_de(ejecucion.version.grafo, nodo.get('id'))
+        if preguntas:
+            # Escribió en vez de tocar: vale si el texto es el título de un botón (en un seguimiento, de su pregunta).
             escrito = g.normalizar_texto(evento.texto)
-            boton = next((b for b in nodo['botones'] if g.normalizar_texto(b.get('titulo')) == escrito), None)
+            desde, boton = next(((p['id'], b) for p in preguntas for b in p['botones']
+                                 if g.normalizar_texto(b.get('titulo')) == escrito), (None, None))
             if boton is None:
                 return 'ignorado'
             self._guardar(ejecucion.contacto, {'ultimo_boton': boton.get('titulo')})
-            self._avanzar(ejecucion, boton['id'])
+            self._avanzar(ejecucion, boton['id'], desde=desde)
             efectos.anotar(self._entrante, ejecucion, tipo='boton', boton=boton.get('titulo'), nodo=nodo.get('id'))
             return 'boton_por_texto'
         if nodo.get('espera') and evento.texto:
@@ -353,11 +357,12 @@ class Motor:
             return 'respuesta'
         return 'ignorado'
 
-    def _avanzar(self, ejecucion, salida):
+    def _avanzar(self, ejecucion, salida, desde=None):
+        """`desde`: el nodo cuya salida se sigue, si no es el actual (el botón de la pregunta de un seguimiento)."""
         if salida != 'sin_respuesta':  # respondió: tocó un botón o escribió lo que se esperaba
             nodo = g.nodos_por_id(ejecucion.version.grafo).get(ejecucion.nodo_actual)
             registro.respuesta(ejecucion, nodo, self.ahora)
-        hacia = g.destino(ejecucion.version.grafo, ejecucion.nodo_actual, salida)
+        hacia = g.destino(ejecucion.version.grafo, desde or ejecucion.nodo_actual, salida)
         if hacia is None:
             self._cerrar(ejecucion, AutEjecucion.TERMINADA)
             return
@@ -401,7 +406,7 @@ class Motor:
                 enviado, saltear = self._enviar(ejecucion, nodo, saltear), 0
                 if not enviado:
                     return
-                if nodo.get('botones') or nodo.get('espera'):
+                if nodo.get('botones') or nodo.get('espera') or g.preguntas_de(ejecucion.version.grafo, nodo['id']):
                     ejecucion.estado = AutEjecucion.ESPERANDO_RESPUESTA
                     minutos = (nodo.get('sin_respuesta') or {}).get('minutos')
                     ejecucion.despertar_en = self.ahora + timedelta(minutes=minutos) if minutos else None
