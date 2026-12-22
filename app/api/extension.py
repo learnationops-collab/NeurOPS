@@ -11,18 +11,21 @@ exento de CSRF: un sitio ajeno no puede hacer que el navegador lo mande.
   · POST /wa/vincular           → {nombre, rol, conjunto_id?, url?}: de qué es el grupo y su link.
   · POST /wa/enviado            → {mensaje_id, nombre}: el mensaje salió en ese grupo.
   · POST /meet/<id>             → {muestras, pitch_inicio?, pitch_fin?}: el contador del vivo.
-  · GET  /descargar             → la extensión en zip (con la sesión de Work).
+  · GET  /descargar             → la extensión en zip: con la sesión de Work o con el link firmado que da /config
+                                  (`?k=`, un día): el popup lo abre en una pestaña, donde no va el token, y en el perfil
+                                  de Chrome de la extensión no siempre hay sesión de Work (Dari, 21/12).
 """
 import logging
 from functools import wraps
 
-from flask import Blueprint, g, jsonify, request, send_file
+from flask import Blueprint, current_app, g, jsonify, redirect, request, send_file
 from flask_login import current_user, login_required
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from app import db
 from app.api.errores import error_interno
 from app.decorators import broadcast_taller_required
-from app.models import WorkshopEvent
+from app.models import User, WorkshopEvent
 from app.services import extension_reglas, extension_service as servicio
 from app.services.workshop_agenda_service import DatoInvalido
 
@@ -74,10 +77,20 @@ def token():
                     'nombre': current_user.username}), 200
 
 
+SAL_DESCARGA = 'ext-descarga'
+VIDA_DESCARGA = 24 * 3600
+
+
+def _firmador():
+    return URLSafeTimedSerializer(current_app.config['SECRET_KEY'], salt=SAL_DESCARGA)
+
+
 @bp.route('/config', methods=['GET'])
 @con_token_de_extension
 def config():
-    return jsonify(extension_reglas.config(_base())), 200
+    datos = extension_reglas.config(_base())
+    datos['descarga'] += '?k=' + _firmador().dumps(current_user.id)
+    return jsonify(datos), 200
 
 
 @bp.route('/estado', methods=['GET'])
@@ -133,8 +146,19 @@ def meet(evento_id):
 
 
 @bp.route('/descargar', methods=['GET'])
-@login_required
-@broadcast_taller_required
 def descargar():
+    if not current_user.is_authenticated:
+        try:
+            quien = db.session.get(User, _firmador().loads(request.args.get('k') or '', max_age=VIDA_DESCARGA))
+        except BadSignature:
+            quien = None
+        if not quien or not quien.is_active:
+            # Sin sesión ni link firmado vigente: a entrar a Work.
+            return redirect('/login')
+        return _zip()
+    return broadcast_taller_required(lambda: _zip())()
+
+
+def _zip():
     return send_file(extension_reglas.zip_de_la_extension(), mimetype='application/zip', as_attachment=True,
                      download_name='work-extension.zip')

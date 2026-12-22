@@ -1698,3 +1698,7 @@
 - Arreglo: lo automático de Agenda ahora da por cerrada una llamada cancelada o reagendada en Confirmación (`closer_result`).
 ### 22/12/2026 · Guías: la tarjeta ya no queda tapada por la ventana del paso
 - Cuando un paso de una guía abría una ventana de herramientas o un menú, la ventana quedaba encima de la guía: se oía la voz sin tarjeta ni foco y no se podía avanzar (Mario quedó en el paso 2 de 24 de «Workshop de la semana»). Ahora la guía vuelve arriba cada vez que algo se abre en la capa superior, y así llega al último paso y deja de figurar pendiente.
+
+### 22/12/2026 · La extensión se baja sin sesión de Work, y el reparto de leads pasa a 70/30
+- «Bajá la versión nueva» de la extensión abría `/api/ext/descargar`, que pedía la sesión de Work; en el perfil de Chrome de la extensión Dari no la tenía y veía «Unauthorized». Ahora `/config` da el link firmado (un día) con quién lo pidió, y la descarga sale con ese link o con la sesión. Anda con la versión que ya tiene instalada.
+- Pau quedó sin luz (pedido en el Ágora): en las 15 campañas el reparto pasó de 50/50 a 70 Eli / 30 Pau. Vuelve a 50/50 cuando avise que volvió.
