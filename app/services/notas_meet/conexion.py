@@ -110,6 +110,18 @@ def reglas():
     return _config().get('reglas') or {}
 
 
+def sin_compartir():
+    """Emails del equipo a los que no se les comparte más (compartir.py): sin cuenta de Google, o un alias de una
+    cuenta que ya tiene el permiso con otro email (mario@thelearnation.com es la cuenta de mario@neurocogniciones.com)."""
+    return set(_config().get('sin_compartir') or [])
+
+
+def anotar_sin_compartir(email):
+    c = _config()
+    c['sin_compartir'] = sorted({*(c.get('sin_compartir') or []), email.lower()})
+    _guardar_config(c)
+
+
 def guardar_regla(serie, categoria):
     """`categoria` None borra la regla."""
     c = _config()

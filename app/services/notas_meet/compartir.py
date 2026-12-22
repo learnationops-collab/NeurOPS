@@ -26,7 +26,7 @@ DESDE = datetime(2026, 12, 18)
 DOMINIOS = ('gmail.com', 'thelearnation.com', 'neurocogniciones.com')
 # Cuentas de servicio y de prueba que no son personas del equipo.
 FUERA = {'meta_reviewer'}
-# Emails sin cuenta de Google que Drive rechazó en este proceso (no se reintentan en cada nota).
+# Emails sin cuenta de Google o alias que ya se vieron en este proceso; quedan también en conexion.sin_compartir().
 _SIN_CUENTA = set()
 
 
@@ -59,7 +59,7 @@ def _archivos(nota):
 
 
 def _permisos(drive, file_id):
-    r = drive.permissions().list(fileId=file_id, fields='permissions(type,role,emailAddress)', supportsAllDrives=True).execute()
+    r = drive.permissions().list(fileId=file_id, fields='permissions(id,type,role,emailAddress)', supportsAllDrives=True).execute()
     return r.get('permissions', [])
 
 
@@ -70,27 +70,41 @@ def con_el_equipo(nota, emails=None):
     drive = _drive(nota)
     if not drive:
         return None
-    emails = (emails if emails is not None else equipo()) - {nota.account_email}
+    emails = (emails if emails is not None else equipo()) - {nota.account_email} - conexion.sin_compartir()
     sumados = 0
     for file_id in _archivos(nota):
         try:
-            ya = {(p.get('emailAddress') or '').lower() for p in _permisos(drive, file_id)}
+            permisos = _permisos(drive, file_id)
         except HttpError as e:
             logger.error(f'[NOTAS_MEET] No se pudieron leer los permisos de {file_id} (nota {nota.id}): {e}')
             continue
+        ya = {(p.get('emailAddress') or '').lower() for p in permisos}
+        ids = {p.get('id') for p in permisos}
         for email in sorted(emails - ya - _SIN_CUENTA):
             try:
-                drive.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,
-                                           body={'type': 'user', 'role': 'reader', 'emailAddress': email}).execute()
+                creado = drive.permissions().create(fileId=file_id, sendNotificationEmail=False, supportsAllDrives=True,
+                                                    body={'type': 'user', 'role': 'reader', 'emailAddress': email}).execute()
+                # Un alias de una cuenta que ya tenía el permiso: Google lo acepta pero lo guarda con el otro email, así
+                # que nunca aparece en la lista y se reintentaba en cada lectura. Cada intento cambia la fecha del Doc y
+                # Learnito, que espera que el Doc quede quieto, no llegaba a leerlo (22/12).
+                if creado.get('id') in ids:
+                    _sin_compartir(email, 'es otro email de una cuenta que ya lo tiene')
+                    continue
+                ids.add(creado.get('id'))
                 sumados += 1
             except HttpError as e:
                 # Un email sin cuenta de Google no se puede compartir sin mandar invitación: se saltea y no se reintenta.
                 if 'invalidSharingRequest' in str(e):
-                    _SIN_CUENTA.add(email)
-                    logger.warning(f'[NOTAS_MEET] {email} no tiene cuenta de Google: no se le comparte')
+                    _sin_compartir(email, 'no tiene cuenta de Google')
                 else:
                     logger.error(f'[NOTAS_MEET] No se pudo compartir {file_id} (nota {nota.id}) con {email}: {e}')
     return sumados
+
+
+def _sin_compartir(email, motivo):
+    _SIN_CUENTA.add(email)
+    conexion.anotar_sin_compartir(email)
+    logger.warning(f'[NOTAS_MEET] {email} {motivo}: no se le comparte más')
 
 
 def con_el_link(nota):

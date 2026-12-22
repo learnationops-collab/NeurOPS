@@ -1674,3 +1674,7 @@
 
 ### 22/12/2026 · Embudos: lista de pasos y la charla del lead en lugar del lienzo (ADR-W626)
 - Inbox › Embudos muestra los pasos del flujo en una lista por etapa (con cuántos lo recibieron y dónde se cae más), el editor del paso elegido al centro y, a la derecha, la charla como la ve el lead. Se sacó el lienzo de cajas. Entrega 1 del mockup flujos v4.
+### 22/12/2026 · Learnito vuelve a leer las reuniones: el alias de Mario ya no se comparte en cada vuelta
+- Al compartir la nota y la grabación con el equipo (ADR-W602), mario@thelearnation.com se agregaba en cada lectura: Google lo guarda como mario@neurocogniciones.com, así que nunca aparecía y se reintentaba. Cada intento cambiaba la fecha del Doc y Learnito, que espera 30 minutos con el Doc quieto, no leía las reuniones (Edu: Estrategia y Estrategia del 21/12 quedaron sin leer).
+- Ahora un email que Google guarda con otro (el mismo id de permiso) o que no tiene cuenta queda en `sin_compartir` y no se reintenta.
+- Las dos reuniones del 21/12 se leyeron a mano: tareas 403 a 423 en Leadership y sus tarjetas en el chat.
