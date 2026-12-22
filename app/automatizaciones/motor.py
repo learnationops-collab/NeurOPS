@@ -58,6 +58,9 @@ class Motor:
         if not self._registrar_entrante(contacto, evento):
             return 'repetido'
         guia_avance.al_responder(contacto, self._entrante)  # un comentario no cuenta como respuesta
+        from app.automatizaciones import eventos  # pidió la baja: no le responde nada automático (ADR-W630)
+        if evento.tipo != ev.COMENTARIO and eventos.al_escribir(self, contacto, evento):
+            return 'baja'
         if not contacto.username:
             perfil.si_falta(self.transporte, contacto, self.ahora)
         if evento.payload:

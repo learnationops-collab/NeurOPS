@@ -303,6 +303,16 @@ def actualizar(embudo, datos, puede_activar):
             embudo.agenda = agenda_auto.validar(datos['agenda'], embudo.agenda)
         except agenda_auto.AgendaInvalida as error:
             raise EmbudoInvalido(str(error))
+    if 'eventos' in datos:
+        if not es_conversion(embudo):
+            raise EmbudoInvalido('Los eventos especiales se configuran en el embudo Conversión')
+        if not puede_activar:
+            raise PermissionError('Los eventos especiales los cambia la dirección comercial')
+        from app.automatizaciones import eventos
+        try:
+            embudo.agenda = eventos.validar(datos['eventos'], embudo.agenda)
+        except eventos.EventoInvalido as error:
+            raise EmbudoInvalido(str(error))
 
 
 def resumen(embudo, leads=None):
@@ -311,7 +321,13 @@ def resumen(embudo, leads=None):
             'variables': embudo.variables or {},
             'seguimientos_activos': bool(embudo.seguimientos_activos),
             'seguimientos_desde': embudo.seguimientos_desde.isoformat() + 'Z' if embudo.seguimientos_desde else None,
-            'leads': leads, 'agenda': _agenda(embudo)}
+            'leads': leads, 'agenda': _agenda(embudo), 'eventos': _eventos()}
+
+
+def _eventos():
+    """Los eventos especiales valen para todos los embudos (se guardan en Conversión, ADR-W630)."""
+    from app.automatizaciones import eventos
+    return eventos.resumen()
 
 
 def _agenda(embudo):

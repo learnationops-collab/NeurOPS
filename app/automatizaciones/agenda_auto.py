@@ -69,6 +69,8 @@ def validar(datos, actual):
         if 'plantilla' in nueva[k]:
             nueva[k]['plantilla'] = re.sub(r'[^a-z0-9_]', '', str(d.get('plantilla', nueva[k]['plantilla']) or '').lower())[:80]
             nueva[k]['idioma'] = str(d.get('idioma') or nueva[k].get('idioma') or 'es')[:10]
+    if previa.get('eventos'):  # los eventos especiales viven acá también (`eventos.py`)
+        nueva['eventos'] = previa['eventos']
     nueva['activo'] = bool(datos.get('activo', previa.get('activo', False)))
     nueva['desde'] = previa.get('desde') if previa.get('activo') else None
     if nueva['activo'] and not nueva['desde']:
@@ -196,7 +198,11 @@ def _por_whatsapp(appt, tipo, contacto, paso, valores):
 
 
 def _uno(motor, appt, tipo, conf, embudo):
+    from app.automatizaciones import eventos
     contacto = contacto_de(appt)
+    if contacto and eventos.cortado(contacto):
+        _anotar(appt, tipo, AutAgendaEnvio.SALTADO, contacto=contacto, detalle='Pidió la baja o ya es cliente')
+        return False
     paso = conf[tipo]
     valores = variables(appt, contacto, embudo)
     # Instagram si la ventana de 24 h está abierta; si no, la plantilla de WhatsApp (recordatorios y «No vino»).
@@ -221,7 +227,8 @@ def _candidatas(desde, momento):
 
 def _toca(appt, tipo, momento):
     inicio = appt.start_time
-    if not inicio or (appt.result or '') in CERRADAS:
+    # Cancelada o reagendada: la marca Confirmación en `closer_result`; `result` casi nunca la trae (ADR-W630).
+    if not inicio or (appt.result or '') in CERRADAS or (appt.closer_result or '') in CERRADAS or (appt.result or '') == 'Cancelada':
         return False
     if tipo == 'agendo':
         return not appt.is_rescheduled and inicio > momento

@@ -206,6 +206,13 @@ def mandar_seguimientos(momento=None, transporte=None, turno=nullcontext):
         except Exception:
             db.session.rollback()
             logger.exception('[MOTOR IG] Falló la vuelta de Agenda')
+        try:
+            from app.automatizaciones import eventos  # cancelaciones, reprogramaciones y pagos (ADR-W630)
+            with turno('eventos'):
+                enviados += eventos.mandar(motor)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta de los eventos')
     return enviados
 
 

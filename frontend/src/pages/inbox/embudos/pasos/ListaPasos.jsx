@@ -4,11 +4,14 @@
 import { Plus } from 'lucide-react';
 import { MarcaAvisos } from '../lienzo/Cajas';
 import { porciento } from '../../estadoFlujo';
+import { filasEventos } from './Eventos';
 import { filasDelModelo } from './orden';
 
-export default function ListaPasos({ modelo, grupos, sel, onElegir, flujo, palabras, problemas, agenda, onAgregarEtapa }) {
+export default function ListaPasos({ modelo, grupos, sel, onElegir, flujo, palabras, problemas, agenda, eventos, onAgregarEtapa }) {
     const metricas = flujo?.metricas?.nodos;
     const bloques = filasDelModelo({ modelo, grupos, metricas, palabras, entradas: flujo?.metricas?.entradas, problemas, agenda });
+    // Los eventos especiales van al final: no son pasos del camino (ADR-W630).
+    if (eventos) bloques.push({ id: '_eventos', nombre: 'Fuera del camino', detalle: 'En cualquier paso', filas: filasEventos(eventos) });
     return (
         <nav className="ps-lista" aria-label="Pasos del flujo">
             {bloques.map((b) => (

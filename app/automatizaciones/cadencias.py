@@ -106,7 +106,8 @@ def _candidatos(embudo, horas_max, ahora):
     q = q.filter(IgContacto.embudo_id.is_(None) if guardado is None else IgContacto.embudo_id == guardado)
     # Las cadencias son de Instagram: los WhatsApp del broadcast los sigue el setter a mano.
     q = q.filter(~IgContacto.igsid.like('wa:%'))
-    contactos = q.all()
+    from app.automatizaciones import eventos  # quien pidió la baja o ya pagó no recibe seguimientos (ADR-W630)
+    contactos = [c for c in q.all() if not eventos.cortado(c)]
     if not contactos:
         return []
     desde = embudo.seguimientos_desde

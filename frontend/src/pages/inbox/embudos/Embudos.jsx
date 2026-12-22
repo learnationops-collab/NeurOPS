@@ -22,6 +22,7 @@ import { armarModelo } from './lienzo/modelo';
 import Revision from './lienzo/Revision';
 import { useLienzo } from './lienzo/useLienzo';
 import './lienzo/lienzo.css';
+import { EditorEvento } from './pasos/Eventos';
 import ListaPasos from './pasos/ListaPasos';
 import { ordenadas } from './pasos/orden';
 import VistaLead from './pasos/VistaLead';
@@ -158,7 +159,7 @@ export default function Embudos() {
     }
     const elegirCaja = (id, modo = 'caja') => setSel(id ? { id, modo } : null);
     // Siempre hay un paso elegido: el que se tocó o, si no existe más, el primero del camino.
-    const selId = sel && modelo.cajas.some((c) => c.id === sel.id) ? sel.id : ordenadas(modelo)[0]?.id;
+    const selId = sel && (modelo.cajas.some((c) => c.id === sel.id) || sel.id.startsWith('ev:')) ? sel.id : ordenadas(modelo)[0]?.id;
     const v = guia.version;
     const publicada = v.id ? `Guía publicada el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Guía sin publicar todavía';
     const problemas = (lz.chequeos || []).flatMap((c) => c.problemas || []);
@@ -194,8 +195,8 @@ export default function Embudos() {
                 ]} />
                 {!lienzo && <Button variant="secondary" onClick={() => setVista('lienzo')}>Volver al lienzo</Button>}
                 <span className="em-barra-der">
-                    <IconButton icon={<ShieldAlert />} label="Eventos especiales" data-tip="Eventos especiales|Lo que corta el flujo donde esté el lead. Próximamente."
-                        onClick={() => toast('Eventos especiales: próximamente')} />
+                    <IconButton icon={<ShieldAlert />} label="Eventos especiales" data-tip="Eventos especiales|Lo que corta el flujo donde esté el lead: cancelar, reprogramar, pagar, pedir la baja"
+                        onClick={() => { setVista('lienzo'); setSel({ id: 'ev:baja', modo: 'caja' }); }} />
                     <IconButton icon={<Sparkles />} label="Learnito" data-tip="Learnito|Consultar o editar el flujo. Próximamente."
                         onClick={() => toast('Learnito en el lienzo: próximamente')} />
                     <IconButton icon={embudo.seguimientos_activos ? <BellRing /> : <BellOff />} pressed={embudo.seguimientos_activos}
@@ -231,9 +232,12 @@ export default function Embudos() {
             ) : (
                 <div className="ps">
                     <ListaPasos modelo={modelo} grupos={grupos} sel={selId} onElegir={(id) => elegirCaja(id)} flujo={lz.flujo} palabras={lz.palabras}
-                        problemas={lz.problemas} agenda={embudo.agenda} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} />
+                        problemas={lz.problemas} agenda={embudo.agenda} eventos={embudo.eventos} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} />
                     <div className="ps-centro">
-                        {selId && (
+                        {selId?.startsWith('ev:') && (
+                            <EditorEvento key={selId} tipo={selId.slice(3)} eventos={embudo.eventos} puede={puede} onGuardado={cargar} />
+                        )}
+                        {selId && !selId.startsWith('ev:') && (
                             <Inspector sel={{ id: selId, modo: sel?.id === selId ? sel.modo : 'caja' }} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
                                 flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
                                 onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}

@@ -57,3 +57,6 @@
 /* Variantes A/B de un mensaje (MensajeAB, ADR-W628) */
 .thalamus.inbox .ps-ab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .thalamus.inbox .ps-ab-pie{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* Eventos especiales (Eventos.jsx, ADR-W630) */
+.thalamus.inbox .ps-ev-hace{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px}

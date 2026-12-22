@@ -1692,3 +1692,7 @@
 ### 22/12/2026 · Comparativas: los inactivos cuentan en los períodos en que trabajaron
 - El panel comparativo de ventas suma a closers y setters marcados inactivos (caso Jean Carlo/Giancarlo) cuando tienen agendas, ventas o cash en el período elegido; antes desaparecían de todos los meses.
 - Un inactivo sin actividad en el período no ocupa fila.
+
+### 22/12/2026 · Embudos: eventos especiales «Fuera del camino» (ADR-W630)
+- Al final de la lista de pasos, Canceló la llamada, Reprogramó, Pagó y Pide que no le escriban más, cada uno con lo que hace, su interruptor y su mensaje. Pagó y la baja arrancan prendidos: cortan el bot y los seguimientos automáticos (la baja, además, avisa al setter). Canceló y Reprogramó, que le escriben al lead, arrancan apagados.
+- Arreglo: lo automático de Agenda ahora da por cerrada una llamada cancelada o reagendada en Confirmación (`closer_result`).
