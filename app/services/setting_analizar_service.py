@@ -107,13 +107,15 @@ _DEL_GRUPO = ('campana', 'conjunto', 'gasto_por_grupo', 'atribuido_por_grupo', '
 def _anuncios_meta(desde, hasta):
     """{clave: [anuncio de Meta de Setting con su campaña, conjunto, estado, gasto y resultados del período]}, de los que
     están activos o gastaron; primero los activos y, entre ellos, los que más gastaron. `funnel`: 'direct' | 'lead_magnet' | None,
-    por el nombre de la campaña (la regla del Inbox, ADR-W287)."""
+    por el nombre de la campaña (la regla del Inbox, ADR-W287). También {clave: cuántos anuncios de Setting tiene}: lo activo
+    de una palabra en Setting se cuenta solo con estos, no con los de Workshop que usan la misma palabra (22/12/2026)."""
     from app.automatizaciones.bandeja import funnel_de_campana
     del_periodo = {k: (g, m) for k, g, m in db.session.query(
         MetaGastoDiario.meta_ad_id, db.func.sum(MetaGastoDiario.gasto), db.func.sum(MetaGastoDiario.mensajes))
         .filter(MetaGastoDiario.fecha >= desde, MetaGastoDiario.fecha <= hasta).group_by(MetaGastoDiario.meta_ad_id)}
-    salida = defaultdict(list)
+    salida, total = defaultdict(list), Counter()
     for a in MetaAnuncio.query.filter(MetaAnuncio.embudo == 'setting', MetaAnuncio.clave.isnot(None)):
+        total[clave_de_reporte(a.clave)] += 1
         gasto, resultados = del_periodo.get(a.meta_ad_id, (0, 0))
         if a.estado != 'ACTIVE' and not gasto:
             continue
@@ -123,7 +125,7 @@ def _anuncios_meta(desde, hasta):
             'activo': a.estado == 'ACTIVE', 'estado': a.estado, 'gasto': _r(gasto), 'resultados': int(resultados or 0)})
     for lista in salida.values():
         lista.sort(key=lambda x: (not x['activo'], -x['gasto']))
-    return salida
+    return salida, total
 
 
 def _variante(campana):
@@ -242,7 +244,7 @@ def vista(desde, hasta):
     todas_agendas = [i for f in tablero['filas'] if f['clave'] for i in f.get('_agenda_ids') or []]
     pais_de, _ = _paises(todas_agendas)
     estado_de = _estado_de_agendas(desde, hasta, todas_agendas)
-    anuncios_meta = _anuncios_meta(desde, hasta)
+    anuncios_meta, anuncios_setting = _anuncios_meta(desde, hasta)
     funnels = _funnels()
     pais_de_venta = _paises_de_ventas([i for f in tablero['filas'] if f['clave'] for i, _neto in f.get('_ventas') or []])
 
@@ -253,7 +255,9 @@ def vista(desde, hasta):
         m = meta['claves'].get(f['clave'], {})
         sin_respuesta = f['entrantes'] - f['calificados'] - f['descalificados'] - f['en_conversacion']
         fila = {'clave': f['clave'], 'nombre': f['nombre'], 'archivada': f['archivado'],
-                'activos': f['meta']['activos'], 'anuncios': f['meta']['anuncios'],
+                # Solo los anuncios de Setting (Mario, 22/12/2026): los de Workshop con la misma palabra no la tienen «activa».
+                'activos': sum(1 for a in anuncios_meta.get(f['clave'], []) if a['activo']),
+                'anuncios': anuncios_setting.get(f['clave'], 0),
                 'meta_gasto': _r(m.get('gasto', 0)),
                 'meta_clic': m.get('clic', 0) if meta['clic'] is not None else None,
                 'meta_vista': m.get('vista', 0) if meta['clic'] is not None else None, 'meta_mensajes': m.get('mensajes', 0),

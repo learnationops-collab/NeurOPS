@@ -506,13 +506,14 @@ def sincronizar_estado(forzar=False, dias=DIAS_DE_ESTADO):
             'cambios': cambios, 'gasto': round(gasto_total, 2)}
 
 
-def releer_clave(clave):
-    """«La apagué» (Mario, 22/12/2026): vuelve a pedirle a Meta el estado de los anuncios de `clave` que figuran
-    activos y lo guarda, sin esperar la sincronización. Si Meta dice que siguen activos, quedan activos: la fila
-    se va de «Activas» solo si de verdad se apagó (el anuncio, su conjunto o su campaña). Devuelve cuántos había
-    activos y cuántos siguen. Hace commit."""
+def releer_clave(clave, embudo='setting'):
+    """«La apagué» (Mario, 22/12/2026): vuelve a pedirle a Meta el estado de los anuncios de `clave` en `embudo` que
+    figuran activos y lo guarda, sin esperar la sincronización. Si Meta dice que siguen activos, quedan activos: la
+    fila se va de «Activas» solo si de verdad se apagó (el anuncio, su conjunto o su campaña). Los de otro embudo con
+    la misma palabra (los de Workshop) no cuentan. Devuelve cuántos había activos y cuántos siguen. Hace commit."""
     token, _cuentas, base = _exigir_configuracion()
-    suyos = [a for a in MetaAnuncio.query.filter(MetaAnuncio.clave.isnot(None), MetaAnuncio.estado == 'ACTIVE')
+    suyos = [a for a in MetaAnuncio.query.filter(MetaAnuncio.clave.isnot(None), MetaAnuncio.estado == 'ACTIVE',
+                                                 MetaAnuncio.embudo == embudo)
              if clave in (a.clave, clave_de_reporte(a.clave))]
     existentes = {a.meta_ad_id: a for a in suyos}
     fichas = _fichas(base, sorted(existentes), token, CAMPOS_DE_ESTADO) if existentes else {}

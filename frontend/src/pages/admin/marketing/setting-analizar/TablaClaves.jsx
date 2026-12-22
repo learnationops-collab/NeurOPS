@@ -94,7 +94,7 @@ const useApagadas = () => {
     return { yendo, ocultas, apagar };
 };
 
-/** El botón de apagar de la fila: aparece al pasar por la fila (siempre en pantallas táctiles). */
+/** El botón de apagar de la fila, siempre a la vista. */
 const Apagar = ({ c, yendo, onApagar }) => (
     <IconButton size="xs" className="sa-apagar" label={`Ya apagué ${c.nombre} en Meta`} data-tip="Ya la apagué"
         disabled={yendo} onClick={(e) => { e.stopPropagation(); onApagar(c); }}

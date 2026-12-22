@@ -1657,3 +1657,4 @@
 ### 22/12/2026 · Marketing › Setting › Analysis: «Ya la apagué» en cada palabra
 - Botón ⏻ al pasar por la fila de una palabra activa: la fila se va al instante y Work le relee a Meta el estado de sus anuncios activos (`POST /marketing/anuncios/meta/apagada`, `meta_ads_service.releer_clave`), sin esperar la sincronización.
 - Si Meta todavía ve algún anuncio activo (quedó una campaña o un conjunto prendido), la fila vuelve y un aviso dice cuál. En «Todas», la palabra queda como Pausada.
+- Corrección: en Setting una palabra cuenta como activa solo por sus anuncios de Setting; los de Workshop con la misma palabra (EMIGRAR, USMLE) la hacían volver después de apagarla. El botón ⏻ queda siempre a la vista.
