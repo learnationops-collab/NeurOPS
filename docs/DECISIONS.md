@@ -5371,3 +5371,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Se borran el lienzo (`Lienzo.jsx`) y su menú de vista (`MenuVista.jsx`).
 - **Qué se pierde (nombrado):** la vista de cables (ver todas las ramas a la vez) y resaltar o aislar un grupo del lienzo. Pendiente para las entregas siguientes: editar el texto de los pasos del bot en el centro, las palabras clave en una sola lista para anuncios y comentarios (las historias aparte), las variantes A/B, los eventos «fuera del camino» y Learnito.
 - **Consecuencias:** sin backend nuevo ni migración.
+
+## ADR-W627: Embudos, entrega 2: los textos del bot se editan en el paso y las palabras van en anuncios y comentarios o historias
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada · **Subsistema:** Inbox › Embudos (`pasos/TextosPaso.jsx`, `lienzo/Inspector.jsx`, `flujos/EditorMensajes.jsx` exporta `Mensaje`). Sigue a ADR-W626 (mockup `docs/mockups/flujos-v4/`).
+- **Contexto:** en la entrega 1 un paso del bot solo se resumía en el centro; para cambiar su texto había que abrir «Editar textos» con todos los mensajes del flujo. El mockup separaba las palabras por canal (mensaje directo, story, comentario), pero las de un anuncio valen igual por mensaje directo y en comentarios: separarlas repetía lo mismo (Santi, 22/12).
+- **Decisión:**
+  - El paso del bot elegido muestra sus textos editables (el mensaje, sus variantes y sus seguimientos), con los mismos campos y reglas de «Editar textos», y «Publicar como vN» publica solo esos cambios a partir de la versión publicada. «Todos los textos» y «Abrir el flujo» siguen al lado.
+  - Las palabras del disparador van en dos grupos: **Anuncios y comentarios** (las campañas que no son solo de historias) e **Historias** (las solo de historias, como las de «Nueva keyword», ADR-W624).
+- **Qué se pierde (nombrado):** un paso que existe solo en el borrador (sin publicar) no muestra textos para editar en el centro.
+- **Consecuencias:** sin backend nuevo. Quedan para después las variantes A/B nuevas, los eventos «fuera del camino» y Learnito.

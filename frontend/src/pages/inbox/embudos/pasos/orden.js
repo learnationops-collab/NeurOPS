@@ -17,7 +17,7 @@ export const primerTexto = (nodo) => (nodo.contenido || []).find((c) => c.tipo =
 export const ordenadas = (modelo) => [...modelo.cajas].sort((a, b) => a.col - b.col || a.fila - b.fila);
 
 /** Ids de los nodos de una caja del bot (variantes, seguimientos y condición), para juntar sus avisos. */
-function nodosDe(c) {
+export function nodosDe(c) {
     const n = c.nodo;
     return [...new Set([n, ...(n.variantes || []).map((v) => v.nodo)].flatMap((x) => [x.id, ...(x.seguimientos || []).map((s) => s.nodo.id)])
         .concat(n.condicion?.id || []))];

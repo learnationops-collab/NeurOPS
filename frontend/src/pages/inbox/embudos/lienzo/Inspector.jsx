@@ -10,6 +10,8 @@ import PreviaGuia from '../../guia/PreviaGuia';
 import EditorSeguimientos from '../EditorSeguimientos';
 import { AGENDA, EditorAgenda } from './Agenda';
 import { CajaBot } from './Cajas';
+import { nodosDe } from '../pasos/orden';
+import TextosPaso from '../pasos/TextosPaso';
 
 function Disparador({ campanas, prueba, puede, onCampanas }) {
     const [nueva, setNueva] = useState('');
@@ -30,9 +32,12 @@ function Disparador({ campanas, prueba, puede, onCampanas }) {
     };
     return (
         <div className="lz-insp-grid">
-            <p className="lz-nota">Entra quien escribe una de estas palabras por mensaje directo, respuesta a una historia o comentario.
+            <p className="lz-nota">Entra quien escribe una de estas palabras. Las de anuncios valen igual por mensaje directo y en comentarios; las de historias, solo al responder una historia.
                 Da igual cómo la escriba: tildes, mayúsculas o signos. La campaña de la que vino queda como dato del lead.</p>
-            {campanas.map((c) => (
+            {[['Anuncios y comentarios', campanas.filter((c) => !c.solo_historias)], ['Historias', campanas.filter((c) => c.solo_historias)]]
+                .filter(([, lista]) => lista.length).map(([grupo, lista]) => [
+                <h3 key={`g:${grupo}`} className="lz-insp-h">{grupo}</h3>,
+                ...lista.map((c) => (
                 <div key={c.id} className="lz-insp-camp">
                     <div className="lz-insp-fila"><b>{c.nombre}</b><Chip subtle>{c.tipo === 'organico' ? 'Orgánico' : 'Pago'}</Chip></div>
                     <div className="lz-kws">
@@ -43,7 +48,7 @@ function Disparador({ campanas, prueba, puede, onCampanas }) {
                         ))}
                     </div>
                 </div>
-            ))}
+                ))])}
             {!campanas.length && <p className="lz-nota">Ninguna campaña vigente apunta a este flujo. Se arma en Campañas.</p>}
             {puede && campanas.length > 0 && (
                 <form className="lz-insp-grid" onSubmit={sumar}>
@@ -63,7 +68,7 @@ function Disparador({ campanas, prueba, puede, onCampanas }) {
 }
 
 export default function Inspector({ sel, modelo, embudo, borrador, publicado, guia, puede, flujo, campanas, prueba,
-    onEtapa, onCopiar, onProponer, onAbrirFlujo, onTextos, onCampanas, onCerrar, onRecargar }) {
+    onEtapa, onCopiar, onProponer, onAbrirFlujo, onTextos, onCampanas, onCerrar, onRecargar, onRecargarFlujo }) {
     const caja = modelo.cajas.find((c) => c.id === sel.id);
     if (!caja) return null;
     let titulo, tipo, cuerpo;
@@ -78,11 +83,12 @@ export default function Inspector({ sel, modelo, embudo, borrador, publicado, gu
         cuerpo = (
             <div className="lz-insp-grid">
                 <div className="lz-caja lz-caja--plana"><CajaBot id={`insp:${caja.id}`} nodo={caja.nodo} metricas={flujo?.metricas?.nodos} principal={new Set()} /></div>
+                {flujo?.id && <TextosPaso key={`${flujo.id}:${caja.id}`} flujoId={flujo.id} ids={nodosDe(caja)} onPublicado={onRecargarFlujo} />}
                 <div className="lz-insp-fila">
-                    <Button icon={<FileText />} onClick={onTextos}>Editar textos</Button>
+                    <Button icon={<FileText />} onClick={onTextos}>Todos los textos</Button>
                     <Button icon={<Network />} onClick={() => onAbrirFlujo(caja.nodo.id)}>{puede ? 'Abrir el flujo' : 'Proponer un cambio'}</Button>
                 </div>
-                <p className="lz-nota">Los textos se publican al guardar. Agregar, sacar o reconectar pasos se hace en el flujo{puede ? '' : ' y va como propuesta'}.</p>
+                <p className="lz-nota">Los textos se publican al tocar Publicar. Los botones, y agregar, sacar o reconectar pasos, se hacen en el flujo{puede ? '' : ' y van como propuesta'}.</p>
             </div>
         );
     } else {

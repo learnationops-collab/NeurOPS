@@ -237,7 +237,7 @@ export default function Embudos() {
                             <Inspector sel={{ id: selId, modo: sel?.id === selId ? sel.modo : 'caja' }} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
                                 flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
                                 onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
-                                onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onRecargar={cargar} />
+                                onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onRecargar={cargar} onRecargarFlujo={lz.cargarFlujo} />
                         )}
                     </div>
                     <div className="ps-der">

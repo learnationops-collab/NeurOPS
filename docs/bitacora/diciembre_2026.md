@@ -1678,3 +1678,7 @@
 - Al compartir la nota y la grabación con el equipo (ADR-W602), mario@thelearnation.com se agregaba en cada lectura: Google lo guarda como mario@neurocogniciones.com, así que nunca aparecía y se reintentaba. Cada intento cambiaba la fecha del Doc y Learnito, que espera 30 minutos con el Doc quieto, no leía las reuniones (Edu: Estrategia y Estrategia del 21/12 quedaron sin leer).
 - Ahora un email que Google guarda con otro (el mismo id de permiso) o que no tiene cuenta queda en `sin_compartir` y no se reintenta.
 - Las dos reuniones del 21/12 se leyeron a mano: tareas 403 a 423 en Leadership y sus tarjetas en el chat.
+
+### 22/12/2026 · Embudos, entrega 2: textos del bot en el paso y palabras por grupo (ADR-W627)
+- Al elegir un paso del bot, sus textos (con variantes y seguimientos) se editan ahí mismo y se publican con «Publicar como vN».
+- El disparador muestra las palabras en «Anuncios y comentarios» y en «Historias».

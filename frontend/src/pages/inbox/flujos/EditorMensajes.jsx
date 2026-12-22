@@ -6,10 +6,10 @@ import { ArrowLeft, Clock, GitBranch, Info, Lock, Zap } from 'lucide-react';
 import { Button, Card, Chip, EmptyState, HeaderActions, IconButton, LinkButton, TextArea, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
 
-const LARGO = 1000;
+export const LARGO = 1000;
 const FIJO = { esperar: [Clock, (p) => `Esperar ${p.minutos} min si no contesta`], condicion: [GitBranch, () => 'Condición'], accion: [Zap, () => 'Acción'] };
 
-function Mensaje({ paso, textos, editado, onCambiar, onRestaurar }) {
+export function Mensaje({ paso, textos, editado, onCambiar, onRestaurar }) {
     return (
         <Card as="section" className={`em-paso${editado ? ' em-paso--editado' : ''}`}>
             <div className="em-paso-cab">
