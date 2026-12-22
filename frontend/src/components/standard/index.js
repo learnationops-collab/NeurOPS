@@ -13,7 +13,7 @@ export { default as CifraConCuenta } from './CifraConCuenta';
 export { VerRegistros, useVerRegistros, useModoRegistros, MODOS_REGISTROS } from './VerRegistros';
 export { Calendar, CalendarEvent, calendarY } from './Calendar';
 export { toast, closeToast, Toaster, Tooltip } from './Notify';
-export { subirACapa } from './capa';
+export { subirACapa, volverArriba } from './capa';
 export {
     Skeleton, SkeletonBlock, SkeletonCircle, SkeletonText, SkeletonKpi, SkeletonRow, SkeletonPanel, SkeletonChart, Reveal,
     skeletonDelay, useEntryWindow,

@@ -24,4 +24,15 @@ export function subirACapa(nodo) {
     return true;
 }
 
+/**
+ * Lo vuelve a poner arriba de todo: en la capa superior manda el último que se abrió, así que algo abierto
+ * después (una ventana de herramientas, un menú) lo tapa. Cerrar y abrir el popover lo pasa al frente.
+ */
+export function volverArriba(nodo) {
+    if (!subirACapa(nodo)) return false;
+    nodo.hidePopover();
+    nodo.showPopover();
+    return true;
+}
+
 export default subirACapa;

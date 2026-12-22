@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, List, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
-import { IconButton, Button, subirACapa, toast } from '../components/standard';
+import { IconButton, Button, subirACapa, toast, volverArriba } from '../components/standard';
 import { useGuias } from './GuiasContext';
 import useVoz, { palabrasDe } from './useVoz';
 import { buscarObjetivo, esperarObjetivo, ubicar } from './foco';
@@ -100,6 +100,15 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
     const tope = obligatoria ? Math.min(alcanzado + 1, pasos.length - 1) : pasos.length - 1;
 
     useLayoutEffect(() => { subirACapa(raiz.current); }, []);
+    // Lo que se abre después en la capa superior (la ventana de herramientas de un paso, un menú) tapaba la guía:
+    // se oía la voz sin tarjeta ni foco y no se podía avanzar. Cada vez que algo se abre ahí, la guía vuelve arriba.
+    useEffect(() => {
+        const alAbrir = (e) => {
+            if (e.newState === 'open' && raiz.current && e.target !== raiz.current) volverArriba(raiz.current);
+        };
+        document.addEventListener('toggle', alAbrir, true);
+        return () => document.removeEventListener('toggle', alAbrir, true);
+    }, []);
 
     // 1. Llevar a la pantalla del paso y encontrar su elemento.
     useEffect(() => {
@@ -123,6 +132,7 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
                 const r = el.getBoundingClientRect();
                 if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
             }
+            if (raiz.current) volverArriba(raiz.current);
             setObjetivo(el);
             setListo(true);
             if (!prueba) marcar(guia, i + 1);

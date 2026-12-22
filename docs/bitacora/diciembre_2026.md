@@ -1696,3 +1696,5 @@
 ### 22/12/2026 · Embudos: eventos especiales «Fuera del camino» (ADR-W630)
 - Al final de la lista de pasos, Canceló la llamada, Reprogramó, Pagó y Pide que no le escriban más, cada uno con lo que hace, su interruptor y su mensaje. Pagó y la baja arrancan prendidos: cortan el bot y los seguimientos automáticos (la baja, además, avisa al setter). Canceló y Reprogramó, que le escriben al lead, arrancan apagados.
 - Arreglo: lo automático de Agenda ahora da por cerrada una llamada cancelada o reagendada en Confirmación (`closer_result`).
+### 22/12/2026 · Guías: la tarjeta ya no queda tapada por la ventana del paso
+- Cuando un paso de una guía abría una ventana de herramientas o un menú, la ventana quedaba encima de la guía: se oía la voz sin tarjeta ni foco y no se podía avanzar (Mario quedó en el paso 2 de 24 de «Workshop de la semana»). Ahora la guía vuelve arriba cada vez que algo se abre en la capa superior, y así llega al último paso y deja de figurar pendiente.
