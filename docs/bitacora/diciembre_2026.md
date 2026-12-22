@@ -1682,3 +1682,6 @@
 ### 22/12/2026 · Embudos, entrega 2: textos del bot en el paso y palabras por grupo (ADR-W627)
 - Al elegir un paso del bot, sus textos (con variantes y seguimientos) se editan ahí mismo y se publican con «Publicar como vN».
 - El disparador muestra las palabras en «Anuncios y comentarios» y en «Historias».
+
+### 22/12/2026 · Flujos: variantes A/B de un mensaje (ADR-W628)
+- En Embudos, un paso del bot puede tener variantes B y C del texto con su porcentaje. El motor reparte por persona (siempre la misma variante para la misma persona) y cada variante muestra a cuántos les llegó y cuántos contestaron en 24 h.

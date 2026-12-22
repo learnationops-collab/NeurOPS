@@ -3,7 +3,7 @@ del Inbox. El setter puede: es lo único de los flujos que cambia (`ACCIONES_DEL
 from flask import jsonify, request
 
 from app import db
-from app.automatizaciones import servicio
+from app.automatizaciones import ab_metricas, servicio
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import AutFlujo
 from app.automatizaciones.nucleo import textos
@@ -30,7 +30,7 @@ def mensajes_de_flujo(flujo_id):
 
 @bp.route('/flujos/<int:flujo_id>/mensajes', methods=['PUT'])
 def guardar_mensajes(flujo_id):
-    """`cambios`: {nodo_id: [textos]}. Publica una versión nueva a partir de la publicada, sin tocar el
+    """`cambios`: {nodo_id: [textos]} o {nodo_id: {textos, variantes}} (A/B, ADR-W628). Publica una versión nueva a partir de la publicada, sin tocar el
     estado del flujo, y copia los mismos textos al borrador para que la próxima publicación no los pise."""
     flujo, error = _publicado_o_error(flujo_id)
     if error:
@@ -54,3 +54,12 @@ def guardar_mensajes(flujo_id):
         db.session.rollback()
         return jsonify({'message': 'Los textos tienen errores', 'errores': errores}), 422
     return jsonify({'version': flujo.version_publicada.numero})
+
+
+@bp.route('/flujos/<int:flujo_id>/variantes', methods=['GET'])
+def variantes_de_flujo(flujo_id):
+    """A cuántos les llegó cada variante A/B y cuántos contestaron (`ab_metricas`)."""
+    flujo, error = _publicado_o_error(flujo_id)
+    if error:
+        return error
+    return jsonify({'pasos': ab_metricas.del_flujo(flujo)})

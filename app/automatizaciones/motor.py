@@ -25,7 +25,7 @@ from app.automatizaciones import (acciones, campanas, efectos, embudos, etapas, 
 from app.automatizaciones.modelos import AutEjecucion, AutFlujo, AutFlujoVersion, IgContacto, IgMensaje
 from app.automatizaciones.nucleo import eventos as ev
 from app.automatizaciones.nucleo import grafo as g
-from app.automatizaciones.nucleo import mensajes, reglas
+from app.automatizaciones.nucleo import ab, mensajes, reglas
 from app.automatizaciones.transporte import ErrorDeEnvio
 
 VENTANA = timedelta(hours=24)
@@ -442,6 +442,7 @@ class Motor:
         # Cada mensaje con la hora en que sale (las pausas de «escribiendo» corren entre uno y otro), no la del
         # arranque de la vuelta: si el lead contesta en el medio, el chat tiene que quedar en ese orden.
         demora = timedelta()
+        nodo, variante = ab.elegir(nodo, contacto.id)  # la variante A/B que le toca (ADR-W628)
         partes = zip(mensajes.construir(nodo, variables, ejecucion.version_id), mensajes.pausas(nodo))
         for cuerpo, pausa in list(partes)[saltear:]:
             if pausa and not ejecucion.comentario_id:
@@ -467,7 +468,8 @@ class Motor:
                 self._cerrar(ejecucion, estado, f'Meta rechazó el mensaje: {error}')
                 return False
             db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE,
-                                     origen=IgMensaje.MOTOR, texto=mensajes.texto_visible(cuerpo), contenido=cuerpo,
+                                     origen=IgMensaje.MOTOR, texto=mensajes.texto_visible(cuerpo),
+                                     contenido={**cuerpo, 'variante': variante} if variante else cuerpo,
                                      ejecucion_id=ejecucion.id, nodo_id=nodo['id'], enviado_en=self.ahora + demora))
             db.session.flush()
             demora += timedelta(milliseconds=1)  # sin pausa, igual quedan en el orden en que salieron

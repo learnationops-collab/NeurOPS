@@ -26,6 +26,8 @@ Tipos de nodo y sus salidas:
 import re
 import unicodedata
 
+from app.automatizaciones.nucleo import ab
+
 TIPOS = ('mensaje', 'esperar', 'condicion', 'accion', 'fin')
 TIPOS_CONTENIDO = ('texto', 'imagen', 'audio', 'video', 'archivo')
 ESTILOS_BOTONES = {'botones': 3, 'respuestas_rapidas': 13}
@@ -147,6 +149,7 @@ def _errores_nodo(nodo, ids):
         contenido = nodo.get('contenido') or []
         if not contenido:
             errores.append(f'Nodo {nid}: el mensaje no tiene contenido')
+        errores.extend(ab.errores(nodo, LARGO_TEXTO))
         for item in contenido:
             escribiendo = item.get('escribiendo')
             if escribiendo is not None and (isinstance(escribiendo, bool) or not isinstance(escribiendo, (int, float))

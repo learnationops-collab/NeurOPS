@@ -20,6 +20,8 @@ export const inboxApi = {
     // Solo los textos de la versión publicada (app/automatizaciones/api_mensajes.py)
     mensajesFlujo: (id) => api.get(`/inbox/flujos/${id}/mensajes`).then(datos),
     guardarMensajes: (id, cambios) => api.put(`/inbox/flujos/${id}/mensajes`, { cambios }).then(datos),
+    // Cómo le va a cada variante A/B: { pasos: { nodo_id: { desde, variantes: { a|b|c: { enviados, contestaron } } } } } (ADR-W628)
+    variantesFlujo: (id) => api.get(`/inbox/flujos/${id}/variantes`).then(datos),
     // { conversaciones, mediana_respuesta, medianas_setters, broadcasts, human_agent }. `human_agent` fija la ventana de
     // Instagram. `broadcast`: solo los de ese broadcast de taller, contestaran o no (ADR-W369).
     // `fases` (ids con coma): todas las de esas etapas y solo esas, sin el tope (Ops y Ventas, 14/12/2026).

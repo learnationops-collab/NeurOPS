@@ -53,3 +53,7 @@
 
 @media (max-width:1300px){.thalamus.inbox .ps{grid-template-columns:250px minmax(0,1fr) 320px}.thalamus.inbox .ps-centro{padding:16px 18px}}
 @media (max-width:1000px){.thalamus.inbox .ps{grid-template-columns:230px minmax(0,1fr)}.thalamus.inbox .ps-der{display:none}}
+
+/* Variantes A/B de un mensaje (MensajeAB, ADR-W628) */
+.thalamus.inbox .ps-ab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.thalamus.inbox .ps-ab-pie{display:flex;align-items:center;gap:12px;flex-wrap:wrap}

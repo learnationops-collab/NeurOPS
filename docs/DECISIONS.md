@@ -5381,3 +5381,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Las palabras del disparador van en dos grupos: **Anuncios y comentarios** (las campañas que no son solo de historias) e **Historias** (las solo de historias, como las de «Nueva keyword», ADR-W624).
 - **Qué se pierde (nombrado):** un paso que existe solo en el borrador (sin publicar) no muestra textos para editar en el centro.
 - **Consecuencias:** sin backend nuevo. Quedan para después las variantes A/B nuevas, los eventos «fuera del camino» y Learnito.
+
+## ADR-W628: variantes A/B de un mensaje del flujo
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada · **Subsistema:** Inbox › motor de flujos y Embudos. Backend `app/automatizaciones/nucleo/ab.py` (elegir y validar), `motor._enviar`, `nucleo/textos.py` (editar), `ab_metricas.py` y `GET /api/inbox/flujos/<id>/variantes`; frontend `embudos/pasos/MensajeAB.jsx` y `TextosPaso.jsx`. Mockup `docs/mockups/flujos-v4/` (entrega 3 del editor, sigue a ADR-W627).
+- **Contexto:** para mejorar un mensaje del bot había que cambiarlo y comparar con otra semana, que trae otra gente y otras palabras. El mockup v4 propone variantes A/B con su porcentaje en el mismo paso. Lo que había llamado «variantes» (ADR-W313) solo junta en pantalla ramas parecidas (el saludo de Paula y el del resto); el motor no repartía un paso entre dos textos.
+- **Decisión:**
+  - Un mensaje puede tener hasta dos variantes más (B y C) en `variantes_ab`: solo cambia el texto, una entrada por cada parte de texto del mensaje. Los botones, las esperas y el camino son los mismos, así nadie se mueve de recorrido. La A es el contenido del mensaje y se lleva lo que queda del 100 %.
+  - A quién le toca cuál sale de su id y del paso (hash), sin guardar nada antes: siempre la misma para la misma persona. El mensaje enviado guarda `variante` en su `contenido`.
+  - Se arman en Embudos, en el paso del bot (pestañas A · B · C con el porcentaje, «+ Variante» copia el texto de la A, «Quitar la variante»), y se publican como cualquier cambio de texto: cualquiera que edite textos puede (son textos, no estructura).
+  - Cada variante muestra a cuántos les llegó y qué parte contestó en 24 h, contando desde que corre la variante más vieja del paso, una vez por recorrido.
+- **Qué se pierde (nombrado):** no hay ganador automático ni corte por significancia: la decisión la toma quien mira las cifras, quitando la variante que pierde (o pasando su texto a la A). «Contestó» es escribir o tocar algo en 24 h, no avanzar al paso siguiente. La vista de la charla del lead muestra la A.
+- **Consecuencias:** sin migración (las variantes viven en el grafo y la marca en el JSON del mensaje). Cambiar en el flujo la cantidad de partes de texto de un mensaje con variantes no se puede publicar hasta ajustar las variantes (lo dice la revisión).
