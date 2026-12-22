@@ -1658,3 +1658,4 @@
 - Botón ⏻ al pasar por la fila de una palabra activa: la fila se va al instante y Work le relee a Meta el estado de sus anuncios activos (`POST /marketing/anuncios/meta/apagada`, `meta_ads_service.releer_clave`), sin esperar la sincronización.
 - Si Meta todavía ve algún anuncio activo (quedó una campaña o un conjunto prendido), la fila vuelve y un aviso dice cuál. En «Todas», la palabra queda como Pausada.
 - Corrección: en Setting una palabra cuenta como activa solo por sus anuncios de Setting; los de Workshop con la misma palabra (EMIGRAR, USMLE) la hacían volver después de apagarla. El botón ⏻ queda siempre a la vista.
+- Marketing se pone al día con Meta solo al volver a la pestaña de Work desde cualquier otra (antes, solo si Meta se había abierto desde un enlace de Work), a lo sumo cada 30 s, y cada 3 minutos mientras está a la vista: lo que se apaga en Meta sale de «Activas» sin tocar nada. Las corridas solas recargan la vista solo si algo cambió.

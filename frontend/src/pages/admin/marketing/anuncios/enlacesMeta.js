@@ -34,26 +34,33 @@ export const enlaceAdministrador = (cuenta, nivel = 'campana', ids = {}) => {
 let idaAMeta = 0;
 export const marcarIdaAMeta = () => { idaAMeta = Date.now(); };
 
-/** Al volver a la pestaña (o a la ventana) después de haber abierto Meta, llama a `alVolver`, con un
- * mínimo de `minutos` entre una vez y la siguiente. */
-export const useVueltaDeMeta = (alVolver, { activo = true, minutos = 1 } = {}) => {
+/** Al volver a la pestaña (o a la ventana) después de haber estado en otra, llama a `alVolver`, con un mínimo de
+ * `minutos` entre una vez y la siguiente. Mario, 22/12/2026: «automáticamente, sin que yo haga nada» — Meta se abre
+ * muchas veces en su propia pestaña, no desde un enlace de acá, así que cualquier vuelta cuenta (antes, solo la que
+ * seguía a `marcarIdaAMeta`). */
+export const useVueltaDeMeta = (alVolver, { activo = true, minutos = 0.5 } = {}) => {
     const callback = useRef(alVolver);
     useEffect(() => { callback.current = alVolver; }, [alVolver]);
     const ultima = useRef(0);
 
     useEffect(() => {
         if (!activo) return undefined;
+        let afuera = false;
+        const salir = () => { afuera = true; };
         const revisar = () => {
-            if (document.visibilityState === 'hidden') return;
-            if (!idaAMeta || idaAMeta <= ultima.current) return;
+            if (document.visibilityState === 'hidden') { afuera = true; return; }
+            if (!afuera && !(idaAMeta > ultima.current)) return;
             if (Date.now() - ultima.current < minutos * 60000) return;
+            afuera = false;
             ultima.current = Date.now();
             callback.current();
         };
         document.addEventListener('visibilitychange', revisar);
+        window.addEventListener('blur', salir);
         window.addEventListener('focus', revisar);
         return () => {
             document.removeEventListener('visibilitychange', revisar);
+            window.removeEventListener('blur', salir);
             window.removeEventListener('focus', revisar);
         };
     }, [activo, minutos]);

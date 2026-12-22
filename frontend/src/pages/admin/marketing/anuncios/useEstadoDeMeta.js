@@ -8,8 +8,8 @@ import { mensajeDeError, sincronizarEstadoMeta } from './marketingApi';
  * (`POST /marketing/anuncios/meta/estado`: nombres, estados, campaña, conjunto y el gasto de los
  * últimos días, sin tocar lo clasificado a mano) corre
  *   · con el botón «Actualizar» (`actualizar({ forzar: true })`);
- *   · sola al volver a la pestaña después de haber abierto Meta desde la página (`useVueltaDeMeta`,
- *     a lo sumo una vez por minuto);
+ *   · sola al volver a la pestaña desde cualquier otra, Meta incluida (`useVueltaDeMeta`, a lo sumo una vez
+ *     cada 30 s; Mario, 22/12/2026: lo que se apaga en Meta sale de «Activas» sin tocar nada);
  *   · sola al abrir Marketing si lo último que se trajo tiene más de VIEJA_MIN minutos (el servidor,
  *     además, no repite si se sincronizó hace menos de 3);
  *   · sola cada CADA_MIN minutos mientras la pestaña esté a la vista (23/10/2026: las campañas que se
@@ -18,7 +18,7 @@ import { mensajeDeError, sincronizarEstadoMeta } from './marketingApi';
  * se esté mirando.
  */
 const VIEJA_MIN = 15;
-const CADA_MIN = 5;
+const CADA_MIN = 3;
 
 const esVieja = (iso) => !iso || Date.now() - new Date(`${iso}Z`).getTime() > VIEJA_MIN * 60000;
 
@@ -44,7 +44,8 @@ export const useEstadoDeMeta = ({ meta, onActualizado, auto = true }) => {
             } else if (!silencioso) {
                 toast.success('Al día con Meta: sin cambios de nombre ni de estado.');
             }
-            avisar.current?.(r);
+            // Las corridas solas recargan la vista solo si algo cambió (así no parpadea cada 3 minutos).
+            if (r.cambios || !silencioso) avisar.current?.(r);
             return r;
         } catch (e) {
             const mensaje = mensajeDeError(e, 'No se pudo actualizar desde Meta.');
