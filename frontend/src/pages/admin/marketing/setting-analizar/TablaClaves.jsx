@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowDown, ArrowUp, ChevronRight, GripHorizontal, KeyRound, RotateCcw } from 'lucide-react';
-import { IconButton, Segmented } from '../../../../components/standard';
+import { ArrowDown, ArrowUp, ChevronRight, GripHorizontal, KeyRound, Loader2, PowerOff, RotateCcw } from 'lucide-react';
+import { IconButton, Segmented, toast } from '../../../../components/standard';
 import { COLUMNAS } from './columnasClaves';
-import { sinDms, sinPalabra } from './cuentas';
+import { avisarApagada, sinDms, sinPalabra } from './cuentas';
 import EnMeta, { FunnelDe } from './EnMeta';
 import IconoColumna from './IconoColumna';
 import PaisesDeClave from './PaisesDeClave';
@@ -56,6 +56,50 @@ const useOrden = () => {
 };
 
 const VALOR_PALABRA = (c) => c.nombre || '';
+
+// Las palabras que se avisaron apagadas y Meta confirmó (Mario, 22/12/2026), con la tabla que las mostraba activas: mientras
+// se vea esa misma tabla (también la guardada, al volver a Analysis) van pausadas; la que llega del servidor ya lo sabe.
+const APAGADAS = new Map();
+const YENDO_MS = 320;
+const comoPausada = (c) => ({ ...c, activos: 0, anuncios_meta: (c.anuncios_meta || []).map((a) => ({ ...a, activo: false })) });
+
+/**
+ * «Ya la apagué» (Mario, 22/12/2026): mientras apaga anuncios en Meta, un toque en la fila le avisa a Work. La fila se va al
+ * instante y Work relee en Meta el estado de sus anuncios; si Meta todavía la ve activa (quedó un conjunto o una campaña
+ * prendida), vuelve y dice cuál.
+ */
+const useApagadas = () => {
+    const [yendo, setYendo] = useState(() => new Set()); // tocadas: la fila se va (y el botón gira)
+    const [ocultas, setOcultas] = useState(() => new Set()); // ya se fueron; esperan lo que diga Meta
+    const cambiar = (set, k, poner) => set((a) => { const n = new Set(a); if (poner) n.add(k); else n.delete(k); return n; });
+    const apagar = async (c, d) => {
+        cambiar(setYendo, c.clave, true);
+        const salida = setTimeout(() => cambiar(setOcultas, c.clave, true), YENDO_MS);
+        try {
+            const r = await avisarApagada(c.clave);
+            if (r.activos === 0) {
+                APAGADAS.set(c.clave, d);
+                toast(`${c.nombre} apagada`);
+            } else {
+                toast(`Meta todavía ve ${r.activos === 1 ? '1 anuncio activo' : `${r.activos} anuncios activos`} de ${c.nombre}${r.siguen?.length ? `: ${r.siguen.join(', ')}` : ''}`, 'error');
+            }
+        } catch (e) {
+            toast(e?.response?.data?.error || `No se pudo confirmar en Meta que ${c.nombre} esté apagada`, 'error');
+        } finally {
+            clearTimeout(salida);
+            cambiar(setYendo, c.clave, false);
+            cambiar(setOcultas, c.clave, false);
+        }
+    };
+    return { yendo, ocultas, apagar };
+};
+
+/** El botón de apagar de la fila: aparece al pasar por la fila (siempre en pantallas táctiles). */
+const Apagar = ({ c, yendo, onApagar }) => (
+    <IconButton size="xs" className="sa-apagar" label={`Ya apagué ${c.nombre} en Meta`} data-tip="Ya la apagué"
+        disabled={yendo} onClick={(e) => { e.stopPropagation(); onApagar(c); }}
+        icon={yendo ? <Loader2 className="sa-girando" aria-hidden="true" /> : <PowerOff aria-hidden="true" />} />
+);
 
 /** Las palabras ordenadas por `orden`; las que no tienen el número (null) van siempre al final. */
 const ordenadas = (filas, orden) => {
@@ -142,6 +186,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
     const [cajaRef, alto] = useAltoLibre();
     const [nombre, setNombre] = useState(null);
     const [orden, ordenar] = useOrden();
+    const { yendo, ocultas, apagar } = useApagadas();
     // Tocar un encabezado ordena por esa columna y muestra su nombre (en el celular no hay hover).
     const tocar = (k) => { ordenar(k, POR_KEY[k]?.barato ? 'asc' : 'desc'); setNombre(k); };
     const dirDe = (k) => (orden?.key === k ? orden.dir : null);
@@ -165,7 +210,8 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
     };
     const col = useColumnas('sa-claves-columnas', [PALABRA, ...COLUMNAS], { arrastre });
     const landings = new Set(sinDms(d).map((c) => c.clave));
-    const filas = ordenadas(d.claves.filter((c) => todas || c.activos > 0), orden);
+    const claves = d.claves.map((c) => (APAGADAS.get(c.clave) === d && c.activos > 0 ? comoPausada(c) : c));
+    const filas = ordenadas(claves.filter((c) => todas || (c.activos > 0 && !ocultas.has(c.clave))), orden);
     const sinPal = sinPalabra(d);
     const s = { gasto: sinPal.reduce((a, c) => a + c.gasto, 0), mensajes: sinPal.reduce((a, c) => a + c.mensajes, 0) };
     const t = Object.fromEntries(SUMAS.map((k) => [k, filas.reduce((a, c) => a + (c[k] || 0), 0) + (d.otras[k] || 0)]));
@@ -220,7 +266,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
                             const abierta = abiertas.has(c.clave);
                             return (
                                 <Fragment key={c.clave}>
-                                    <tr className={`sa-fila${c.activos ? '' : ' sa-pausa'}${abierta ? ' sa-abierta' : ''}`} style={{ '--i': i }}>
+                                    <tr className={`sa-fila${c.activos ? '' : ' sa-pausa'}${abierta ? ' sa-abierta' : ''}${yendo.has(c.clave) && !todas ? ' sa-yendo' : ''}`} style={{ '--i': i }}>
                                         <td className="sa-fija">
                                             <span className="sa-kw-celda">
                                                 <Flecha abierta={abierta} onClick={() => alternar(c.clave)} que={`países de ${c.nombre}`} />
@@ -230,6 +276,7 @@ const TablaClaves = ({ d, ver, cuadre, ficha, slot }) => {
                                                 </span>
                                                 <EnMeta c={c} />
                                             </span>
+                                            {c.activos > 0 && <Apagar c={c} yendo={yendo.has(c.clave)} onApagar={(x) => apagar(x, d)} />}
                                         </td>
                                         {celdas((x) => x.fila(c, h))}
                                     </tr>

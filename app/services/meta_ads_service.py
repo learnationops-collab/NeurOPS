@@ -38,6 +38,7 @@ import requests
 
 from app import db
 from app.models import MetaAnuncio, MetaGastoDiario
+from app.models.marketing import clave_de_reporte
 
 logger = logging.getLogger(__name__)
 
@@ -503,6 +504,24 @@ def sincronizar_estado(forzar=False, dias=DIAS_DE_ESTADO):
     _cerrar_sincronizacion(lambda: _horas(base, cuentas, token, desde, hasta), (desde, hasta))
     return {'omitido': False, 'desde': desde.isoformat(), 'hasta': hasta.isoformat(), 'anuncios': anuncios,
             'cambios': cambios, 'gasto': round(gasto_total, 2)}
+
+
+def releer_clave(clave):
+    """«La apagué» (Mario, 22/12/2026): vuelve a pedirle a Meta el estado de los anuncios de `clave` que figuran
+    activos y lo guarda, sin esperar la sincronización. Si Meta dice que siguen activos, quedan activos: la fila
+    se va de «Activas» solo si de verdad se apagó (el anuncio, su conjunto o su campaña). Devuelve cuántos había
+    activos y cuántos siguen. Hace commit."""
+    token, _cuentas, base = _exigir_configuracion()
+    suyos = [a for a in MetaAnuncio.query.filter(MetaAnuncio.clave.isnot(None), MetaAnuncio.estado == 'ACTIVE')
+             if clave in (a.clave, clave_de_reporte(a.clave))]
+    existentes = {a.meta_ad_id: a for a in suyos}
+    fichas = _fichas(base, sorted(existentes), token, CAMPOS_DE_ESTADO) if existentes else {}
+    for meta_ad_id, ficha in fichas.items():
+        _guardar_anuncio(ficha, existentes[meta_ad_id].cuenta_id, existentes)
+    db.session.commit()
+    siguen = [a for a in suyos if a.estado == 'ACTIVE']
+    return {'clave': clave, 'antes': len(suyos), 'activos': len(siguen),
+            'siguen': sorted({a.campana or a.nombre or a.meta_ad_id for a in siguen})}
 
 
 # --- La palabra clave de cada anuncio de Meta ----------------------------------------------------

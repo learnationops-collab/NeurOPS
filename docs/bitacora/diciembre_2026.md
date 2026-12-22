@@ -1653,3 +1653,7 @@
 - Al tocar una: la conversación de WhatsApp del número de ventas (o «Escribirle por WhatsApp» si todavía no hay) y, al costado, la confirmación de la ficha con la etapa, el resultado con motivo y las dos notas.
 - Los recordatorios de 24 h y 1 h antes dicen si salieron o cuándo salen, y se pueden apagar en una llamada.
 - «Ya pasaron» se mudó del tablero de Confirmar a esta sección; en Confirmar queda el link.
+
+### 22/12/2026 · Marketing › Setting › Analysis: «Ya la apagué» en cada palabra
+- Botón ⏻ al pasar por la fila de una palabra activa: la fila se va al instante y Work le relee a Meta el estado de sus anuncios activos (`POST /marketing/anuncios/meta/apagada`, `meta_ads_service.releer_clave`), sin esperar la sincronización.
+- Si Meta todavía ve algún anuncio activo (quedó una campaña o un conjunto prendido), la fila vuelve y un aviso dice cuál. En «Todas», la palabra queda como Pausada.

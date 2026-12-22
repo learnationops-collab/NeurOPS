@@ -8,6 +8,10 @@ export const pedirLista = (desde, hasta, { que, clave, valor }, config = {}) =>
     api.get('/marketing/anuncios/setting/analizar/lista', { params: { desde, hasta, que, clave, valor }, ...config })
         .then((r) => r.data);
 
+/** «La apagué en Meta» (Mario, 22/12/2026): Work relee en Meta el estado de los anuncios activos de la palabra.
+ *  Responde {antes, activos, siguen}: con `activos` en 0, la palabra ya no corre. */
+export const avisarApagada = (clave) => api.post('/marketing/anuncios/meta/apagada', { clave }).then((r) => r.data);
+
 /** Público de Meta (ADR-W494): gasto y resultados por `corte` ('edad' | 'pais'), pedidos a Meta al abrir. */
 export const pedirAudiencia = (desde, hasta, corte, config = {}) =>
     api.get('/marketing/anuncios/setting/analizar/audiencia', { params: { desde, hasta, corte }, ...config }).then((r) => r.data);

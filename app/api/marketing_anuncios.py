@@ -364,6 +364,20 @@ def sincronizar_estado_meta():
     return jsonify({**resumen, **_estado_de_meta()}), 200
 
 
+@bp.route('/meta/apagada', methods=['POST'])
+def palabra_apagada():
+    """«La apagué en Meta»: body {"clave": "MEMORIZAR"}. Relee en Meta el estado de sus anuncios activos y lo
+    guarda; con `activos` en 0 la palabra sale de «Activas»."""
+    clave = ((request.get_json(silent=True) or {}).get('clave') or '').strip()
+    if not clave:
+        return jsonify({'error': 'Falta la palabra clave.'}), 400
+    try:
+        resumen = meta_ads_service.releer_clave(clave)
+    except meta_ads_service.ErrorDeMeta as error:
+        return jsonify({'error': str(error)}), 502 if meta_ads_service.configurado() else 409
+    return jsonify(resumen), 200
+
+
 @bp.route('/cron/meta', methods=['GET'])
 @require_cron_secret
 def cron_meta():
