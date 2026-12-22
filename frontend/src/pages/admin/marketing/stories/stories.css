@@ -85,3 +85,9 @@
 .dc-shell .sto-org div { display: grid; gap: 2px; }
 .dc-shell .sto-org b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .dc-shell .sto-org small { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+
+/* «Nueva keyword» (ModalNuevaKeyword) */
+.sto-modal.sto-modal { width: min(480px, 100%); }
+.sto-modal-cuerpo { display: grid; gap: var(--ui-s3); padding: 0 var(--ui-s6) var(--ui-s4); }
+.sto-modal-campo { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--ui-muted); }
+.sto-modal-pie { display: flex; justify-content: flex-end; gap: var(--ui-s2); padding: var(--ui-s3) var(--ui-s6) var(--ui-s4); }

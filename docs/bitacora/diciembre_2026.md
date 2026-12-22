@@ -1664,3 +1664,6 @@
 - La ventanita de la extensión «Work» listaba como faltantes los seis grupos por conjunto de anuncios, que son opcionales (ADR-W595); Dari los abría y seguían ahí. Ya no los lista (`extension_service.estado`).
 - Al cambiar el link del grupo nuevo de un taller, el siguiente toma el nuevo como grupo de antiguos también si tenía el viejo, no solo si estaba vacío (`workshop_agenda_service._pasar_a_antiguos`).
 - Datos: el taller del 26/12 tenía pegado el mismo grupo que el del 19/12, y por eso los que se anotaban entraban al grupo viejo. Se vació ese link (y el de antiguos del 02/01, que lo había copiado) para que a Dari le aparezca «Pegar el link del grupo nuevo»; mientras tanto las landings siguen mandando al del 19/12.
+
+### 22/12/2026 · Marketing › Stories: «Nueva keyword» con el flujo estándar de historias (ADR-W624)
+- En el panel Keywords del Calendar, «Nueva» declara la palabra de las stories antes de publicarlas: crea la campaña solo de historias por 24 h, con sus variantes y el reparto de la última, y el flujo estándar (saludo, link del recurso y pregunta del examen) o uno que ya corre.

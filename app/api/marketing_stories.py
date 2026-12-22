@@ -11,6 +11,7 @@ from flask_login import current_user
 from app.api.marketing_anuncios import ROLES_CON_ACCESO
 from app.decorators import _acceso_denegado
 from app.models.user import ROLE_DIRECTOR_COMERCIAL
+from app.services import stories_keyword
 from app.services import stories_tablero_service as servicio
 
 bp = Blueprint('marketing_stories', __name__)
@@ -59,6 +60,25 @@ def guardar_dia():
         return jsonify(servicio.guardar_ficha(fecha, cambios, current_user.id)), 200
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
+
+
+@bp.route('/keyword/flujos', methods=['GET'])
+def flujos_de_keyword():
+    return jsonify({'flujos': stories_keyword.flujos()}), 200
+
+
+@bp.route('/keyword', methods=['POST'])
+def nueva_keyword():
+    """«Nueva keyword»: la campaña de historias por 24 h (`stories_keyword`)."""
+    cuerpo = request.get_json(silent=True) or {}
+    flujo_id = cuerpo.get('flujo_id')
+    if flujo_id is not None and (isinstance(flujo_id, bool) or not isinstance(flujo_id, int)):
+        return jsonify({'error': 'Ese flujo no existe'}), 400
+    try:
+        hecha = stories_keyword.crear(cuerpo.get('palabra'), cuerpo.get('link'), flujo_id, por=current_user.username)
+    except stories_keyword.KeywordInvalida as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(hecha), 201
 
 
 @bp.route('/<ig_id>/imagen', methods=['GET'])

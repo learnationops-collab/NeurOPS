@@ -5340,3 +5340,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - «Ya pasaron» sale del tablero de Confirmar: queda un link a la sección nueva.
 - **Qué se pierde (nombrado):** la columna derecha de Confirmaciones no tiene la tarjeta del lead ni la ficha del Inbox (etiquetas, variables, tareas): para eso está Conversaciones. Operador y dirección comercial no ven la sección (el tablero de Confirmar no es suyo). Los textos de los botones de la conversación son los de la Guía y las plantillas que ya hay; los mensajes de confirmación de Dari y Marlon se cargan cuando los pasen.
 - **Consecuencias:** sin migración. Los recordatorios de Agenda estaban apagados para todos al implementarlo: hasta prenderlos en Embudos › Conversión › Agenda, la confirmación dice «apagados para todos».
+
+## ADR-W624: Marketing › Stories, «Nueva keyword» con el flujo estándar de historias por 24 h
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada · **Subsistema:** Marketing (Stories) e Inbox (campañas). Backend `app/services/stories_keyword.py`, `POST /api/marketing/stories/keyword` y `GET /api/marketing/stories/keyword/flujos`; frontend `stories/ModalNuevaKeyword.jsx`, botón en `KeywordsPeriodo.jsx`. Modifica ADR-W608.
+- **Contexto:** Ops y Ventas del 21/12 (t7): Marlon cambia la palabra de las stories orgánicas casi cada día y no tenía cómo declararla antes de publicar; Stories solo muestra las keywords que ya recibieron respuestas, y cada campaña de historias la armaba Santi a mano con su flujo propio. Un flujo de historias dura 24 h: al otro día la respuesta ya no cae en él (Elias y Marlon). Se pidió un estándar para cuando no hay tiempo de variar.
+- **Decisión:**
+  - Botón **Nueva** en el panel Keywords del Calendar: palabra, flujo y, con el estándar, el link del recurso. Crea la campaña `organico` solo de historias vigente **24 h desde ahora**, con las variantes de siempre (la palabra, QUIERO, HOLA, PORFA y GRACIAS) y los setters y pesos de la última campaña de historias.
+  - **Flujo estándar de historias:** se copia por keyword el de GANAS (saludo, «Aquí te lo paso», el link y la pregunta del examen, que se guarda en `examen`) con el link elegido, y se publica. O se elige un flujo que ya corre (Lead Magnet, Direct Sale, una historia anterior).
+  - Si la palabra ya tiene una campaña de historias vigente, no se crea otra: el aviso dice cuál la atiende.
+- **Qué se pierde (nombrado):** el estándar es un flujo por keyword (copia), no uno compartido: cambiar el estándar no cambia los ya creados. La vigencia corre desde que se crea, no desde que se publica la story; se corre en Inbox › Campañas. Las campañas de historias anteriores siguen sin fin.
+- **Consecuencias:** sin migración. Los textos del estándar viven en `stories_keyword.TEXTOS`.

@@ -4,6 +4,8 @@ import api from '../../../../services/api';
 export const pedirPeriodo = (desde, hasta, config) => api.get('/marketing/stories', { params: { desde, hasta }, ...config }).then((r) => r.data);
 export const pedirDia = (fecha, config) => api.get('/marketing/stories/dia', { params: { fecha }, ...config }).then((r) => r.data);
 export const guardarFicha = (fecha, cambios) => api.put('/marketing/stories/dia', { fecha, ...cambios }).then((r) => r.data);
+export const pedirFlujosKeyword = () => api.get('/marketing/stories/keyword/flujos').then((r) => r.data);
+export const crearKeyword = (datos) => api.post('/marketing/stories/keyword', datos).then((r) => r.data);
 export const urlImagen = (id) => `/api/marketing/stories/${id}/imagen`;
 
 const DIA_AR = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
