@@ -1,7 +1,8 @@
 """Lo automático de Agenda (ADR-W313): lo que antes hacía el setter a mano cuando el lead agendaba en Thalamus.
 - «Agendó»: apenas aparece la agenda, el bot le escribe por Instagram (era /agendo) y pasa la conversación a
   Confirmación.
-- Recordatorios 24 h y 1 h antes de la llamada, por WhatsApp con plantilla aprobada (Santi, 30/11).
+- Recordatorios 24 h y 1 h antes de la llamada: por Instagram si la ventana de 24 h está abierta y, si no, por WhatsApp
+  con plantilla aprobada (Santi, 30/11; Instagram primero desde el 22/12, ADR-W629).
 - «No vino»: cuando el closer marca No Show, el bot le manda el link para reagendar (Instagram si la ventana de
   24 h está abierta; si no, la plantilla de WhatsApp si hay una).
 Cancelada o reagendada, la llamada deja de recibir recordatorios (la nueva trae los suyos). No hay ganchos en
@@ -26,8 +27,10 @@ INICIAL = {
     'activo': False, 'desde': None,
     'agendo': {'on': True, 'texto': '{nombre}, ahí vi que agendaste!\nA la brevedad mi equipo ya te va a escribir por WhatsApp '
                                     'para terminar de confirmar tu llamada del {fecha_llamada} a las {hora_llamada}.'},
-    'r24': {'on': True, 'plantilla': 'recordatorio_llamada_24h', 'idioma': 'es'},
-    'r1': {'on': True, 'plantilla': 'recordatorio_llamada_1h', 'idioma': 'es'},
+    'r24': {'on': True, 'texto': '{nombre}, te recuerdo tu llamada del {fecha_llamada} a las {hora_llamada}! Si te surgió '
+                                 'algo, avisame por acá y la movemos.', 'plantilla': 'recordatorio_llamada_24h', 'idioma': 'es'},
+    'r1': {'on': True, 'texto': '{nombre}, en una hora arranca tu llamada! Te dejo el link para entrar 👇\n{link_llamada}',
+           'plantilla': 'recordatorio_llamada_1h', 'idioma': 'es'},
     'novino': {'on': True, 'texto': '{nombre}, te estuvimos esperando en la llamada! Pasó algo? Si querés la reagendamos '
                                     'acá 👇\n{link_reagenda}', 'plantilla': ''},
 }
@@ -196,12 +199,10 @@ def _uno(motor, appt, tipo, conf, embudo):
     contacto = contacto_de(appt)
     paso = conf[tipo]
     valores = variables(appt, contacto, embudo)
-    if tipo in ('r24', 'r1'):
+    # Instagram si la ventana de 24 h está abierta; si no, la plantilla de WhatsApp (recordatorios y «No vino»).
+    motivo = _por_instagram(motor, appt, tipo, contacto, completar(paso.get('texto'), valores))
+    if motivo and tipo != 'agendo' and paso.get('plantilla'):
         motivo = _por_whatsapp(appt, tipo, contacto, paso, valores)
-    else:
-        motivo = _por_instagram(motor, appt, tipo, contacto, completar(paso.get('texto'), valores))
-        if motivo and tipo == 'novino' and paso.get('plantilla'):
-            motivo = _por_whatsapp(appt, tipo, contacto, paso, valores)
     if motivo:
         _anotar(appt, tipo, AutAgendaEnvio.ERROR if 'no lo aceptó' in motivo else AutAgendaEnvio.SALTADO,
                 contacto=contacto, detalle=motivo)

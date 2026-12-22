@@ -8,8 +8,8 @@ import { ConVariables } from './Cajas';
 
 export const AGENDA = {
     agendo: { icono: CalendarCheck, titulo: 'Agendó', cuando: 'Cuando agenda en Thalamus', canal: 'Instagram' },
-    r24: { icono: BellRing, titulo: 'Recordatorio 24 h', cuando: '24 h antes de la llamada', canal: 'WhatsApp' },
-    r1: { icono: BellRing, titulo: 'Recordatorio 1 h', cuando: '1 h antes de la llamada', canal: 'WhatsApp' },
+    r24: { icono: BellRing, titulo: 'Recordatorio 24 h', cuando: '24 h antes de la llamada', canal: 'Instagram o WhatsApp' },
+    r1: { icono: BellRing, titulo: 'Recordatorio 1 h', cuando: '1 h antes de la llamada', canal: 'Instagram o WhatsApp' },
     novino: { icono: UserX, titulo: 'No vino', cuando: 'Cuando el closer marca No Show', canal: 'Instagram o WhatsApp' },
 };
 const SIGUE = { agendo: '24 h antes de la llamada', r24: '1 h antes', r1: 'Hora de la llamada' };
@@ -87,7 +87,7 @@ export function EditorAgenda({ tipo, agenda, puede, onGuardado }) {
             )}
             {paso.plantilla != null && (
                 <>
-                    <h3 className="lz-insp-h">{tipo === 'novino' ? 'Si la ventana está cerrada: plantilla de WhatsApp' : 'Plantilla de WhatsApp'}</h3>
+                    <h3 className="lz-insp-h">{paso.texto != null ? 'Si la ventana está cerrada: plantilla de WhatsApp' : 'Plantilla de WhatsApp'}</h3>
                     <Input value={paso.plantilla} onChange={(e) => cambiar('plantilla', e.target.value)} disabled={!puede}
                         placeholder="nombre_de_la_plantilla" aria-label="Plantilla de WhatsApp" />
                     <p className="lz-nota">Tiene que estar aprobada en Meta. Completa, en orden: {params.map((p, i) => `{{${i + 1}}} = ${p}`).join(', ')}.</p>

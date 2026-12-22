@@ -1685,3 +1685,7 @@
 
 ### 22/12/2026 · Flujos: variantes A/B de un mensaje (ADR-W628)
 - En Embudos, un paso del bot puede tener variantes B y C del texto con su porcentaje. El motor reparte por persona (siempre la misma variante para la misma persona) y cada variante muestra a cuántos les llegó y cuántos contestaron en 24 h.
+### 22/12/2026 · Recordatorios de la llamada: plantillas aprobadas y primero por Instagram (ADR-W629)
+- Se crearon en Meta las plantillas `recordatorio_llamada_24h` y `recordatorio_llamada_1h` (Utilidad, firma Darian) y quedaron aprobadas.
+- Los recordatorios de 24 h y 1 h salen por Instagram si la ventana de 24 h está abierta y, si no, por WhatsApp con esas plantillas. El panel de Agenda muestra y deja editar el texto de Instagram.
+- El interruptor general sigue apagado.
