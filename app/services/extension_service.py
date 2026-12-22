@@ -109,14 +109,11 @@ def _meet_codigo(url):
 
 
 def estado(ahora=None):
-    from app.services.workshop_semana_service import _grupos_que_faltan
-
     ahora = ahora or datetime.utcnow()
     evento = workshop_dari_service.actual(ahora)
     if evento is None:
         return {'taller': None}
     conjuntos = workshop_grupos_service.conjuntos_disponibles()
-    faltan = _grupos_que_faltan(evento, conjuntos)
     mensajes = _mensajes(evento)
     return {
         'taller': {
@@ -127,7 +124,8 @@ def estado(ahora=None):
             'conteos': {c: getattr(evento, c) or 0 for c in workshop_dari_service.CONTEOS_VIVO},
         },
         'links': _links(evento),
-        'grupos_faltan': faltan,
+        # Los grupos por conjunto son opcionales (ADR-W595): la ventanita no los pide como faltantes.
+        'grupos_faltan': [],
         'conjuntos': [{'id': c['id'], 'nombre': c['nombre']} for c in conjuntos if c['activo']],
         'wa_grupos': {k: {**v, 'telefonos': None} for k, v in (evento.wa_grupos or {}).items()},
         'mensajes': mensajes,

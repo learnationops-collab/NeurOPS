@@ -85,8 +85,9 @@ def aplicar_agenda(evento, data, tz_respaldo):
     if 'meet_url' in data:
         evento.meet_url = limpiar_url(data.get('meet_url'), 'de Google Meet')
     if 'whatsapp_url' in data:
+        antes_url = evento.whatsapp_url
         evento.whatsapp_url = limpiar_url(data.get('whatsapp_url'), 'del grupo de WhatsApp')
-        _pasar_a_antiguos(evento)
+        _pasar_a_antiguos(evento, antes_url)
     if 'whatsapp_url_antiguos' in data:
         evento.whatsapp_url_antiguos = limpiar_url(data.get('whatsapp_url_antiguos'), 'del grupo de antiguos')
     if (data.get('titulo_meet') or '').strip():
@@ -98,13 +99,14 @@ def aplicar_agenda(evento, data, tz_respaldo):
             raise DatoInvalido(str(e))
 
 
-def _pasar_a_antiguos(evento):
-    """La rueda de grupos: el de nuevos de un taller es el de antiguos del siguiente, si ese no tiene uno."""
+def _pasar_a_antiguos(evento, antes=None):
+    """La rueda de grupos: el de nuevos de un taller es el de antiguos del siguiente, si ese no tiene uno o tenía
+    el que se cambió (si no, corregir el grupo de un taller dejaba al siguiente con el viejo)."""
     if not (evento.whatsapp_url and evento.date):
         return
     siguiente = (WorkshopEvent.query.filter(WorkshopEvent.date > evento.date)
                  .order_by(WorkshopEvent.date).first())
-    if siguiente and not siguiente.whatsapp_url_antiguos:
+    if siguiente and (not siguiente.whatsapp_url_antiguos or siguiente.whatsapp_url_antiguos == antes):
         siguiente.whatsapp_url_antiguos = evento.whatsapp_url
 
 

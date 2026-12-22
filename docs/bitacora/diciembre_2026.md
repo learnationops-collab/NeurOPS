@@ -1659,3 +1659,8 @@
 - Si Meta todavía ve algún anuncio activo (quedó una campaña o un conjunto prendido), la fila vuelve y un aviso dice cuál. En «Todas», la palabra queda como Pausada.
 - Corrección: en Setting una palabra cuenta como activa solo por sus anuncios de Setting; los de Workshop con la misma palabra (EMIGRAR, USMLE) la hacían volver después de apagarla. El botón ⏻ queda siempre a la vista.
 - Marketing se pone al día con Meta solo al volver a la pestaña de Work desde cualquier otra (antes, solo si Meta se había abierto desde un enlace de Work), a lo sumo cada 30 s, y cada 3 minutos mientras está a la vista: lo que se apaga en Meta sale de «Activas» sin tocar nada. Las corridas solas recargan la vista solo si algo cambió.
+
+### 22/12/2026 · Workshop: la ventanita de la extensión ya no pide los grupos por conjunto, y corregir el grupo de un taller arrastra al siguiente
+- La ventanita de la extensión «Work» listaba como faltantes los seis grupos por conjunto de anuncios, que son opcionales (ADR-W595); Dari los abría y seguían ahí. Ya no los lista (`extension_service.estado`).
+- Al cambiar el link del grupo nuevo de un taller, el siguiente toma el nuevo como grupo de antiguos también si tenía el viejo, no solo si estaba vacío (`workshop_agenda_service._pasar_a_antiguos`).
+- Datos: el taller del 26/12 tenía pegado el mismo grupo que el del 19/12, y por eso los que se anotaban entraban al grupo viejo. Se vació ese link (y el de antiguos del 02/01, que lo había copiado) para que a Dari le aparezca «Pegar el link del grupo nuevo»; mientras tanto las landings siguen mandando al del 19/12.
