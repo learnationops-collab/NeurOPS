@@ -6,7 +6,7 @@
 // van al título de la pestaña y, con permiso, como aviso del escritorio (`useAvisos`).
 import { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Bell, Kanban, Keyboard, ListChecks, MessageSquare, Search } from 'lucide-react';
-import { EmptyState, HeaderActions, InputGroup, Panel, Segmented } from '../../components/standard';
+import { EmptyState, HeaderActions, InputGroup, Panel, Segmented, Select } from '../../components/standard';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAjustesInbox } from './ajustesInbox';
 import { inboxApi } from './api';
@@ -51,6 +51,16 @@ const VISTAS = [
     { value: 'embudo', label: 'Embudo', icon: <Kanban size={14} /> },
 ];
 
+// Para buscar dentro de un mes: los últimos 12, del actual hacia atrás ('' = todos).
+const MESES = [{ value: '', label: 'Todos los meses' }, ...Array.from({ length: 12 }, (_, k) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - k);
+    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const label = d.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+    return { value, label: label.charAt(0).toUpperCase() + label.slice(1) };
+})];
+
 // La espera se recalcula sola cada minuto.
 function useAhora() {
     const [ahora, setAhora] = useState(() => new Date());
@@ -63,8 +73,9 @@ function useAhora() {
 
 // La lista: al buscar, a los 250 ms; después, cada REFRESCO sin vaciar lo que se ve. `vuelta` la pide ya.
 // `broadcast` (ADR-W369): todos los de ese broadcast de taller; '' no pide nada. `fases`: todas las de esas etapas.
-function useConversaciones(buscar, limite, broadcast = null, fases = null) {
-    const clave = `conversaciones:${buscar.trim()}${broadcast ? `|${broadcast}` : ''}${fases ? `|fases:${fases}` : ''}`;
+function useConversaciones(buscar, limite, broadcast = null, fases = null, mes = '') {
+    const conMes = buscar.trim() && mes ? mes : '';
+    const clave = `conversaciones:${buscar.trim()}${broadcast ? `|${broadcast}` : ''}${fases ? `|fases:${fases}` : ''}${conMes ? `|mes:${conMes}` : ''}`;
     // Lo guardado va con su clave: al cambiar de broadcast no se muestran los números del anterior.
     const [guardado, setGuardado] = useState(() => ({ clave, datos: recordado(clave) }));
     const datos = guardado.clave === clave ? guardado.datos : recordado(clave);
@@ -73,13 +84,13 @@ function useConversaciones(buscar, limite, broadcast = null, fases = null) {
     useEffect(() => {
         if (broadcast === '') return undefined;
         let vivo = true;
-        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite, broadcast, fases)
+        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite, broadcast, fases, conMes)
             .then((d) => { recordar(clave, d); if (vivo) { setGuardado({ clave, datos: d }); setError(null); } })
             .catch(() => { if (vivo) setError('No se pudieron cargar las conversaciones'); });
         const primera = setTimeout(pedir, vuelta ? 0 : 250);
         const parar = cadaVisible(pedir, REFRESCO);
         return () => { vivo = false; clearTimeout(primera); parar(); };
-    }, [buscar, vuelta, limite, broadcast, fases, clave]);
+    }, [buscar, vuelta, limite, broadcast, fases, conMes, clave]);
     const recargar = useCallback(() => setVuelta((v) => v + 1), []);
     return [datos, error, recargar];
 }
@@ -131,7 +142,9 @@ export default function Conversaciones() {
     const [etiquetando, setEtiquetando] = useState(false);
     const borradores = useBorradores();
     const [limite, setLimite] = useState(LIMITE);
-    const [datos, error, recargar] = useConversaciones(buscar, limite);
+    // Buscar dentro de un mes (Sales Team, 19/12/2026): Pau y Eli corroboran los links que mandaron.
+    const [mes, setMes] = useState('');
+    const [datos, error, recargar] = useConversaciones(buscar, limite, null, null, mes);
     const ahora = useAhora();
 
     // Lo que acabo de leer deja de contar como «sin leer» sin esperar a la próxima vuelta (hasta que llegue otro).
@@ -208,7 +221,12 @@ export default function Conversaciones() {
         listado = (
             <>
                 {buscando
-                    ? <p className="t-cap mut40 cv-buscando">{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}, sin los filtros de la bandeja{buscar.trim().startsWith('#') ? ' · en lo que le escribió el equipo' : ''}</p>
+                    ? (
+                        <div className="cv-buscando-cab">
+                            <p className="t-cap mut40 cv-buscando">{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}, sin los filtros de la bandeja{buscar.trim().startsWith('#') ? ' · en lo que le escribió el equipo' : ''}</p>
+                            <Select size="sm" label="Mes" value={mes} options={MESES} onChange={setMes} />
+                        </div>
+                    )
                     : <ListaCab visibles={visibles} orden={orden} ahora={ahora} />}
                 <ul>{visibles.map((c) => <Fila key={c.id} c={c} ahora={ahora} yo={yo} conAsignado={conAsignado} elegida={elegida === c.id} borrador={borradores[c.id]} onElegir={setElegida}
                     eligiendo={eligiendo} marcada={marcadas.includes(c.id)} onMarcar={marcar} fases={filtro.fases} ver={ajustes.ver} />)}</ul>

@@ -5414,3 +5414,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Arreglo de paso: lo automático de Agenda da por cerrada una llamada también por `closer_result` Cancelado o Reagendado.
 - **Qué se pierde (nombrado):** no se agregan acciones propias ni eventos nuevos (el «+ Evento» y «Agregar acción» del mockup). «Pagó» no mueve de etapa (no hay etapa Cliente): solo corta lo automático. La baja se detecta con frases fijas, no con Thalamus. Canceló y Reprogramó solo escriben por Instagram.
 - **Consecuencias:** sin migración. En la prueba sobre producción (deshecha), de las 10 ventas desde el 15/12, 9 se cruzan con su conversación; Reprogramó habría escrito a 6.
+
+## ADR-W631: el buscador del Inbox se acota a un mes
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada · **Subsistema:** Inbox › Conversaciones (`automatizaciones/busqueda.py` `rango_del_mes`, `filtrar`, `coincidencias`; `?mes=` en `/inbox/conversaciones`; `Conversaciones.jsx`). Pedido en Sales Team del 19/12 (t8): Pau y Eli quieren corroborar los links que mandaron en un mes.
+- **Contexto:** el buscador ya encontraba por usuario o nombre y por «#texto» en lo que escribió el equipo (ADR-W294), pero sobre todos los meses, y sin los filtros de la bandeja.
+- **Decisión:** mientras se busca, al lado de la cantidad de resultados hay un selector de mes (los últimos 12, «Todos los meses» por defecto). Con «#texto», cuenta solo lo que el equipo escribió ese mes, y la fila muestra la coincidencia de ese mes; por usuario o nombre, las conversaciones con algún mensaje ese mes. El mes se toma en UTC.
+- **Qué se pierde (nombrado):** un mensaje mandado la noche del último día del mes (después de las 21 en Argentina) cae en el mes siguiente.
+- **Consecuencias:** sin migración. Sin búsqueda, el selector no aparece y la bandeja no cambia.

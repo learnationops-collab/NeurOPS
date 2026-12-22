@@ -1702,3 +1702,5 @@
 ### 22/12/2026 · La extensión se baja sin sesión de Work, y el reparto de leads pasa a 70/30
 - «Bajá la versión nueva» de la extensión abría `/api/ext/descargar`, que pedía la sesión de Work; en el perfil de Chrome de la extensión Dari no la tenía y veía «Unauthorized». Ahora `/config` da el link firmado (un día) con quién lo pidió, y la descarga sale con ese link o con la sesión. Anda con la versión que ya tiene instalada.
 - Pau quedó sin luz (pedido en el Ágora): en las 15 campañas el reparto pasó de 50/50 a 70 Eli / 30 Pau. Vuelve a 50/50 cuando avise que volvió.
+### 22/12/2026 · Inbox: buscar dentro de un mes (ADR-W631)
+- Al buscar en Conversaciones aparece un selector de mes: con «#texto» muestra solo lo que el equipo escribió ese mes (por ejemplo, los links de agenda mandados en diciembre).

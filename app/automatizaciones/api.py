@@ -276,7 +276,7 @@ def listar_conversaciones():
     consulta = (db.session.query(IgContacto, ultimo.c.ultimo, ultimo.c.cantidad, ultimo.c.primero)
                 .join(ultimo, ultimo.c.contacto_id == IgContacto.id))
     # «#palabra»: lo que el equipo ya le escribió (buscar una devolución dada a otro lead, ADR-W294).
-    consulta, patron = busqueda.filtrar(consulta, request.args.get('buscar'))
+    consulta, patron = busqueda.filtrar(consulta, request.args.get('buscar'), request.args.get('mes'))
     # Los de un broadcast de taller, contestaran o no; sin elegirlo ni buscar, los que no escribieron nunca no van (ADR-W369).
     del_broadcast = (request.args.get('broadcast') or '').strip()
     if del_broadcast:
@@ -318,7 +318,7 @@ def listar_conversaciones():
     from app.automatizaciones import cliente_del_contacto
     reales = cliente_del_contacto.nombres([c for c, _, _, _ in filas])
     de_funnel = bandeja.funnels(ids)
-    coinciden = busqueda.coincidencias(ids, patron)
+    coinciden = busqueda.coincidencias(ids, patron, request.args.get('mes'))
     entregas = bandeja_broadcast.estados([c for c, _, _, _ in filas])
     # Quién del equipo mandó el último (la fila dice «Vos:» o su nombre, bug #32), en una sola consulta.
     id_autores = {m.autor_id for m in ultimos.values() if m.autor_id}

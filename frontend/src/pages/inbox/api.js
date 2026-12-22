@@ -25,9 +25,9 @@ export const inboxApi = {
     // { conversaciones, mediana_respuesta, medianas_setters, broadcasts, human_agent }. `human_agent` fija la ventana de
     // Instagram. `broadcast`: solo los de ese broadcast de taller, contestaran o no (ADR-W369).
     // `fases` (ids con coma): todas las de esas etapas y solo esas, sin el tope (Ops y Ventas, 14/12/2026).
-    conversaciones: (buscar, limite, broadcast, fases) => api.get('/inbox/conversaciones', {
+    conversaciones: (buscar, limite, broadcast, fases, mes) => api.get('/inbox/conversaciones', {
         params: { ...(buscar ? { buscar } : {}), ...(limite ? { limite } : {}), ...(broadcast ? { broadcast } : {}),
-            ...(fases ? { fases } : {}) } })
+            ...(fases ? { fases } : {}), ...(buscar && mes ? { mes } : {}) } })
         .then((r) => { setHumanAgent(r.data.human_agent); return r.data; }),
     conversacion: (id) => api.get(`/inbox/conversaciones/${id}`).then(datos),
     // Inbox › Confirmaciones (app/automatizaciones/api_confirmaciones.py, ADR-W623): la conversación y los
