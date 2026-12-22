@@ -1689,3 +1689,6 @@
 - Se crearon en Meta las plantillas `recordatorio_llamada_24h` y `recordatorio_llamada_1h` (Utilidad, firma Darian) y quedaron aprobadas.
 - Los recordatorios de 24 h y 1 h salen por Instagram si la ventana de 24 h está abierta y, si no, por WhatsApp con esas plantillas. El panel de Agenda muestra y deja editar el texto de Instagram.
 - El interruptor general sigue apagado.
+### 22/12/2026 · Comparativas: los inactivos cuentan en los períodos en que trabajaron
+- El panel comparativo de ventas suma a closers y setters marcados inactivos (caso Jean Carlo/Giancarlo) cuando tienen agendas, ventas o cash en el período elegido; antes desaparecían de todos los meses.
+- Un inactivo sin actividad en el período no ocupa fila.

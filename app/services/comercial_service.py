@@ -74,11 +74,15 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
         return CloserDashboardService._comparison_range(start, end, compare, compare_start, compare_end)
 
     @staticmethod
-    def miembros(rol):
-        """Las personas del equipo que el selector muestra, en orden alfabético."""
+    def miembros(rol, con_inactivos=False):
+        """Las personas del equipo que el selector muestra, en orden alfabético. `con_inactivos` suma a
+        quienes ya no están (marcados `inactivo`): las Comparativas los muestran en los períodos en que trabajaron."""
         role = 'closer' if rol == ROL_CLOSERS else 'setter'
-        usuarios = User.query.filter_by(role=role, is_active=True).order_by(User.username).all()
-        return [{'id': u.id, 'nombre': u.username, 'rol': role} for u in usuarios if u.es_visible_a_direccion]
+        consulta = User.query.filter_by(role=role)
+        if not con_inactivos:
+            consulta = consulta.filter_by(is_active=True)
+        return [{'id': u.id, 'nombre': u.username, 'rol': role, **({} if u.is_active else {'inactivo': True})}
+                for u in consulta.order_by(User.username).all() if u.es_visible_a_direccion]
 
     # Quienes no cuentan en las Comparativas ni en su fila «Equipo» (Kerwin, 02/11/2026): Mario (dueño),
     # Santiago (cuenta de pruebas) y los dos Gabriel. El triage tampoco está: tiene su tablero (ADR-W188).
@@ -93,13 +97,13 @@ class ComercialService(ComercialAgendasMixin, ComercialVentasMixin, ComercialLea
         return normalizar_nombre(nombre) not in ComercialService.EXCLUIDOS_DE_COMPARATIVAS
 
     @staticmethod
-    def miembros_comparativas(rol, yo=None):
+    def miembros_comparativas(rol, yo=None, con_inactivos=False):
         """Las filas de las Comparativas: lo de `miembros` sin los excluidos. El triage ya no se compara con
         los closers (ADR-W188, revierte ADR-W062): se lo mide en su propio tablero.
 
         `yo`: quien mira. Si tiene el rol de la tabla y quedó afuera (excluido o admin, como Mario), se suma
         a SU ranking para compararse con el equipo (ADR-W445); los demás no lo ven y la fila «Equipo» no cambia."""
-        filas = [m for m in ComercialService.miembros(rol) if ComercialService.comparable(m['nombre'])]
+        filas = [m for m in ComercialService.miembros(rol, con_inactivos) if ComercialService.comparable(m['nombre'])]
         return ComercialService.con_yo(filas, rol, yo)
 
     @staticmethod

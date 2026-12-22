@@ -1044,6 +1044,12 @@ def _fila_comparativa(rol, bloque):
     }
 
 
+def _con_actividad(rol, datos):
+    """Si la persona tuvo algo que contar en el período: agendas, ventas o (setters) entrantes."""
+    claves = ('entrantes', 'agendas', 'ventas_originadas') if rol == ROL_SETTERS else ('agendas', 'ventas', 'cash')
+    return any(datos.get(k) for k in claves)
+
+
 def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
     """Ranking por métrica + mapa del equipo, con el delta de cada persona en cada métrica.
 
@@ -1053,7 +1059,8 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
     equipo se leen una sola vez por período y se reparten (`setter_analitica.lecturas_por_setter`):
     el bloque de cada persona ya recorre sus agendas.
     """
-    miembros = ComercialService.miembros_comparativas(rol, yo)
+    # Con los inactivos: quien ya no está sigue en los períodos en que trabajó (caso Giancarlo, 21/12/2026).
+    miembros = ComercialService.miembros_comparativas(rol, yo, con_inactivos=True)
     bloque = _bloque_de(rol)
     de_setters = rol == ROL_SETTERS
     reportes = {}
@@ -1075,9 +1082,12 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
         return base
 
     filas, bloques = [], {}
-    for m in miembros:
+    for m in list(miembros):
         bloques[m['id']] = bloque(start, end, **kwargs(m))
         datos = _fila_comparativa(rol, bloques[m['id']])
+        if m.get('inactivo') and not _con_actividad(rol, datos):
+            miembros.remove(m)  # un inactivo sin nada en el período no ocupa fila
+            continue
         deltas = {}
         if prev_start:
             anterior = _fila_comparativa(rol, bloque(prev_start, prev_end, **kwargs(m, 'previo')))
@@ -1087,7 +1097,8 @@ def comparativas(rol, start, end, prev_start=None, prev_end=None, yo=None):
                 if d:
                     deltas[metrica['key']] = d
         # `fuera`: quien mira y no suma a la fila Equipo (ADR-W445); la tabla lo marca.
-        filas.append({'id': m['id'], 'nombre': m['nombre'], 'fuera': bool(m.get('fuera')), **datos, 'deltas': deltas})
+        filas.append({'id': m['id'], 'nombre': m['nombre'], 'fuera': bool(m.get('fuera')),
+                      'inactivo': bool(m.get('inactivo')), **datos, 'deltas': deltas})
 
     # El bloque del equipo entero. La tabla ya no lo muestra en su pie (ADR-W469: el pie suma y promedia
     # las filas que se ven); lo siguen usando los embudos de los setters y el close rate real.
