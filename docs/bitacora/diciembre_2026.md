@@ -1671,3 +1671,6 @@
 ### 22/12/2026 · Flujos: el seguimiento del perfil sale sin botones (Ops y Ventas, t5; ADR-W625)
 - El motor trata como seguimiento a un mensaje sin botones al que se llega por el «si no contesta» de una pregunta con botones: espera y acepta los botones de esa pregunta, tocados o escritos.
 - Datos: «No te olvides de decirme tu perfil…» de Lead Magnet y Direct Sale queda sin botones (versión nueva de cada flujo, publicada después del deploy).
+
+### 22/12/2026 · Embudos: lista de pasos y la charla del lead en lugar del lienzo (ADR-W626)
+- Inbox › Embudos muestra los pasos del flujo en una lista por etapa (con cuántos lo recibieron y dónde se cae más), el editor del paso elegido al centro y, a la derecha, la charla como la ve el lead. Se sacó el lienzo de cajas. Entrega 1 del mockup flujos v4.

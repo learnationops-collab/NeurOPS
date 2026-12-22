@@ -1,0 +1,55 @@
+/* Embudos en tres columnas (ADR-W571): pasos, editar y lo que ve el lead. Patrón de las secuencias (lista de pasos)
+   con la vista previa de la charla al costado. */
+.thalamus.inbox .ps{display:grid;grid-template-columns:300px minmax(0,1fr) 380px;min-height:0;height:max(520px,calc(var(--inbox-alto,100vh) - 44px))}
+.thalamus.inbox .em--pantalla .ps{height:auto}
+.thalamus.inbox .ps > *{min-height:0;overflow:auto}
+.thalamus.inbox .ps-lista{padding:14px 12px;border-right:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:14px}
+.thalamus.inbox .ps-centro{padding:20px 28px}
+.thalamus.inbox .ps-centro .lz-insp{border:0;background:none;padding:0;box-shadow:none;height:auto}
+.thalamus.inbox .ps-centro .lz-insp-cuerpo{overflow:visible;max-height:none}
+.thalamus.inbox .ps-centro .lz-insp-tt b{font-size:22px;font-weight:900;letter-spacing:-.02em}
+.thalamus.inbox .ps-der{padding:14px;border-left:1px solid var(--border-subtle);display:flex;flex-direction:column;background:color-mix(in srgb,var(--text-on-surface) 1.5%,transparent)}
+
+/* Lista */
+.thalamus.inbox .ps-grupo{display:grid;gap:2px}
+.thalamus.inbox .ps-grupo-cab{display:flex;align-items:baseline;gap:8px;padding:0 8px 6px}
+.thalamus.inbox .ps-grupo-cab span{font-size:10.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.thalamus.inbox .ps-grupo-cab small{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--text-muted);opacity:.7}
+.thalamus.inbox .ps-paso{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;text-align:left;color:var(--text-on-surface)}
+.thalamus.inbox .ps-paso:hover{background:var(--bg-element)}
+.thalamus.inbox .ps-paso--on{background:var(--bg-element);box-shadow:inset 3px 0 0 var(--c)}
+.thalamus.inbox .ps-paso--rama{padding-left:26px}
+.thalamus.inbox .ps-paso--off{opacity:.45}
+.thalamus.inbox .ps-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.thalamus.inbox .ps-txt{display:grid;min-width:0;line-height:1.3}
+.thalamus.inbox .ps-txt b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .ps-txt small{font-size:11px;font-weight:600;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .ps-fin{display:flex;align-items:center;gap:6px}
+.thalamus.inbox .ps-paso .lz-marca{position:static}
+.thalamus.inbox .ps-caida{font-size:11px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.thalamus.inbox .ps-caida--peor{color:#FF9466}
+.thalamus.inbox .ps-agregar{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:12px;border:1px dashed var(--border-main);font-size:12px;font-weight:700;color:var(--text-muted)}
+
+/* Teléfono */
+.thalamus.inbox .ps-tel{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:28px;border:1px solid var(--border-main);background:#000;color:#fff;overflow:hidden}
+.thalamus.inbox .ps-tel-cab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.thalamus.inbox .ps-tel-cab b{display:block;font-size:13px}
+.thalamus.inbox .ps-tel-cab small{font-size:10px;color:rgba(255,255,255,.45)}
+.thalamus.inbox .ps-av{width:30px;height:30px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--brand-secondary),var(--brand-primary))}
+.thalamus.inbox .ps-tel-chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.thalamus.inbox .ps-b{max-width:80%;padding:8px 12px;border-radius:18px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.thalamus.inbox .ps-b--bot{align-self:flex-end;background:linear-gradient(135deg,#7b3cf0,var(--brand-secondary));border-bottom-right-radius:5px}
+.thalamus.inbox .ps-b--lead{align-self:flex-start;background:#262626;border-bottom-left-radius:5px}
+.thalamus.inbox .ps-b--foco{outline:2px solid #fff;outline-offset:2px}
+.thalamus.inbox .ps-b--tenue,.thalamus.inbox .ps-sis.ps-b--tenue,.thalamus.inbox .ps-btns.ps-b--tenue{opacity:.38}
+.thalamus.inbox .ps-sis{align-self:center;max-width:90%;text-align:center;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);margin:4px 0}
+.thalamus.inbox .ps-sis.ps-b--foco{color:#fff;background:rgba(255,255,255,.16)}
+.thalamus.inbox .ps-btns{align-self:flex-end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:80%}
+.thalamus.inbox .ps-btns span{padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:11.5px;font-weight:700}
+.thalamus.inbox .ps-tel--wa{background:#0b141a}
+.thalamus.inbox .ps-tel--wa .ps-b--bot{background:#005c4b}
+.thalamus.inbox .ps-tel--wa .ps-b--lead{background:#202c33}
+.thalamus.inbox .ps-tel-pie{padding:8px 14px 10px;font-size:10.5px;color:rgba(255,255,255,.45);border-top:1px solid rgba(255,255,255,.08)}
+
+@media (max-width:1300px){.thalamus.inbox .ps{grid-template-columns:250px minmax(0,1fr) 320px}.thalamus.inbox .ps-centro{padding:16px 18px}}
+@media (max-width:1000px){.thalamus.inbox .ps{grid-template-columns:230px minmax(0,1fr)}.thalamus.inbox .ps-der{display:none}}

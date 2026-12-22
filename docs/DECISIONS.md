@@ -5359,3 +5359,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** un mensaje sin botones, sin texto libre y sin «siguiente», al que se llega por el «si no contesta» de un mensaje con botones, es un **seguimiento**: espera, y vale contestarle con los botones de esa pregunta, tocados (el botón del primer mensaje) o escritos con su título. La salida es la del botón en la pregunta. Lo demás que escriba queda para el setter, como con cualquier mensaje con botones. En producción, el `perfil_recordatorio` de Lead Magnet y Direct Sale queda sin botones ni salidas propias.
 - **Qué se pierde (nombrado):** el seguimiento ya no muestra opciones para tocar: quien no ve el primer mensaje tiene que escribir. La respuesta cuenta en el seguimiento (el registro de Conversaciones), no en la pregunta.
 - **Consecuencias:** sin migración. Corre para quien entre desde la versión nueva de cada flujo; quien ya está en medio sigue con la suya.
+
+## ADR-W626: Embudos pasa del lienzo a la lista de pasos con la charla del lead al lado (flujos v4, entrega 1)
+
+- **Fecha:** 2026-12-22 · **Estado:** implementada (entrega 1) · **Subsistema:** Inbox › Embudos (`frontend/src/pages/inbox/embudos/pasos/`: `ListaPasos.jsx`, `VistaLead.jsx`, `orden.js`; `Embudos.jsx`). Mockup `docs/mockups/flujos-v4/` (18/12). Modifica ADR-W299.
+- **Contexto:** el lienzo de cajas y cables costaba de leer: para saber qué recibe el lead y dónde se cae había que seguir los cables. El mockup v4 propone tres columnas: pasos, edición y lo que ve el lead.
+- **Decisión:**
+  - A la izquierda, los pasos del flujo en una lista agrupada por macroetapa, en el orden del camino (primero el eje, después las ramas). Cada fila dice qué es, cuántos lo recibieron y cuántos no siguieron; el paso donde más se pierde va marcado. Agenda automática y salidas van en grupos propios al final.
+  - Al centro, el editor del paso elegido (el mismo de antes: disparador con sus palabras, Guía y seguimientos del setter, agenda, y para el bot «Editar textos» o «Abrir el flujo»). Siempre hay un paso elegido.
+  - A la derecha, la charla como la ve el lead hasta el paso elegido, con datos de ejemplo; lo de después se ve tenue y lo de Agenda por WhatsApp se ve como WhatsApp.
+  - Se borran el lienzo (`Lienzo.jsx`) y su menú de vista (`MenuVista.jsx`).
+- **Qué se pierde (nombrado):** la vista de cables (ver todas las ramas a la vez) y resaltar o aislar un grupo del lienzo. Pendiente para las entregas siguientes: editar el texto de los pasos del bot en el centro, las palabras clave en una sola lista para anuncios y comentarios (las historias aparte), las variantes A/B, los eventos «fuera del camino» y Learnito.
+- **Consecuencias:** sin backend nuevo ni migración.

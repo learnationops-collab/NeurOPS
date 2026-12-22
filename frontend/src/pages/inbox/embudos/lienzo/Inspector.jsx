@@ -121,7 +121,7 @@ export default function Inspector({ sel, modelo, embudo, borrador, publicado, gu
         <Panel size="sm" className="lz-insp">
             <div className="lz-insp-cab">
                 <span className="lz-insp-tt"><span>{tipo}</span><b>{titulo}</b></span>
-                <IconButton icon={<X />} label="Cerrar" onClick={onCerrar} />
+                {onCerrar && <IconButton icon={<X />} label="Cerrar" onClick={onCerrar} />}
             </div>
             <div className="lz-insp-cuerpo">{cuerpo}</div>
         </Panel>

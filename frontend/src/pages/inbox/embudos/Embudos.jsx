@@ -17,13 +17,15 @@ import '../guia/guia.css';
 import AjustesEmbudo from './AjustesEmbudo';
 import HistorialFlujo from './lienzo/HistorialFlujo';
 import Inspector from './lienzo/Inspector';
-import Lienzo from './lienzo/Lienzo';
 import MenuBarra from './lienzo/MenuBarra';
-import MenuVista from './lienzo/MenuVista';
 import { armarModelo } from './lienzo/modelo';
 import Revision from './lienzo/Revision';
 import { useLienzo } from './lienzo/useLienzo';
 import './lienzo/lienzo.css';
+import ListaPasos from './pasos/ListaPasos';
+import { ordenadas } from './pasos/orden';
+import VistaLead from './pasos/VistaLead';
+import './pasos/pasos.css';
 import Simulador from './Simulador';
 import { SALIDAS, copia, nuevoId, useEmbudos, useGuiaDe } from './useEmbudos';
 import './embudos.css';
@@ -57,14 +59,12 @@ export default function Embudos() {
     const [base, setBase] = useState(null);
     const [sel, setSel] = useState(null);
     const [vista, setVista] = useState('lienzo');
-    const [verGrupo, setVerGrupo] = useState(null);
-    const [resaltar, setResaltar] = useState(() => new Set());
     const [abierto, setAbierto] = useState(null);
     const [textos, setTextos] = useState(null);
     const [editando, setEditando] = useState(false);
     const [modal, setModal] = useState(null);
     const [publicando, setPublicando] = useState(false);
-    // El lienzo ocupa toda la pantalla, como el mockup (ADR-W299): tapa la cabecera; el dock queda encima.
+    // Los pasos ocupan toda la pantalla (ADR-W299, W571): tapa la cabecera; el dock queda encima.
     const enPantalla = vista === 'lienzo' && !abierto && !textos;
 
     // Solo al cargar y al publicar otra versión: refrescar la misma no pisa lo que se está editando.
@@ -157,6 +157,8 @@ export default function Embudos() {
             modo={abierto.modo} propuesta={abierto.propuesta} onVolver={volver} />;
     }
     const elegirCaja = (id, modo = 'caja') => setSel(id ? { id, modo } : null);
+    // Siempre hay un paso elegido: el que se tocó o, si no existe más, el primero del camino.
+    const selId = sel && modelo.cajas.some((c) => c.id === sel.id) ? sel.id : ordenadas(modelo)[0]?.id;
     const v = guia.version;
     const publicada = v.id ? `Guía publicada el ${cuando(v.en)}${v.por ? ` por ${v.por}` : ''}` : 'Guía sin publicar todavía';
     const problemas = (lz.chequeos || []).flatMap((c) => c.problemas || []);
@@ -191,7 +193,6 @@ export default function Embudos() {
                     puede && { icono: <Plus size={14} />, label: 'Nuevo embudo', sub: 'Con etapas propias', onClick: () => setModal({ tipo: 'nuevo' }) },
                 ]} />
                 {!lienzo && <Button variant="secondary" onClick={() => setVista('lienzo')}>Volver al lienzo</Button>}
-                {lienzo && <MenuVista grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} onVer={setVerGrupo} onResaltar={setResaltar} />}
                 <span className="em-barra-der">
                     <IconButton icon={<ShieldAlert />} label="Eventos especiales" data-tip="Eventos especiales|Lo que corta el flujo donde esté el lead. Próximamente."
                         onClick={() => toast('Eventos especiales: próximamente')} />
@@ -228,22 +229,26 @@ export default function Embudos() {
                     <Flujos incrustado puedeEditar={puede} deLaFase={deEmbudo} ubicacion={{ embudo: embudo.id, fase: embudo.fases[0]?.id }} onEditando={onEditando} />
                 </section></div></div>
             ) : (
-                <div className={`lz-zona${sel ? ' lz-zona--insp' : ''}`}>
-                    <Lienzo modelo={modelo} grupos={grupos} verGrupo={verGrupo} resaltar={resaltar} sel={sel?.id} onElegir={elegirCaja}
-                        onVerGrupo={setVerGrupo} flujo={lz.flujo} palabras={lz.palabras} prueba={lz.prueba} prendidos={embudo.seguimientos_activos}
-                        problemas={lz.problemas} flujosEmbudo={lz.flujos.length} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} agenda={embudo.agenda} />
-                    {sel && (
-                        <Inspector sel={sel} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
-                            flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
-                            onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
-                            onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onCerrar={() => setSel(null)} onRecargar={cargar} />
-                    )}
+                <div className="ps">
+                    <ListaPasos modelo={modelo} grupos={grupos} sel={selId} onElegir={(id) => elegirCaja(id)} flujo={lz.flujo} palabras={lz.palabras}
+                        problemas={lz.problemas} agenda={embudo.agenda} onAgregarEtapa={puede ? () => setModal({ tipo: 'ajustes' }) : undefined} />
+                    <div className="ps-centro">
+                        {selId && (
+                            <Inspector sel={{ id: selId, modo: sel?.id === selId ? sel.modo : 'caja' }} modelo={modelo} embudo={embudo} borrador={borrador} publicado={publicado} guia={guia} puede={puede}
+                                flujo={lz.flujo} campanas={lz.campanas} prueba={lz.prueba} onEtapa={setEtapa} onCopiar={copiarA}
+                                onProponer={(f) => setModal({ tipo: 'proponer', etapa: f })} onAbrirFlujo={abrirFlujo}
+                                onTextos={() => lz.actual && setTextos(lz.actual.id)} onCampanas={lz.cargarCampanas} onRecargar={cargar} />
+                        )}
+                    </div>
+                    <div className="ps-der">
+                        <VistaLead modelo={modelo} sel={selId} palabras={lz.palabras} prueba={lz.prueba} agenda={embudo.agenda} />
+                    </div>
                 </div>
             )}
             {modal?.tipo === 'revision' && (
                 <Revision flujo={lz.flujo} chequeos={lz.chequeos} sucias={sucias} nombre={modelo.nombre} publicando={publicando}
                     onPublicar={async () => { await publicar(); setModal(null); }} onDescartar={() => { setBorrador(copia(publicado)); setModal(null); }}
-                    onIr={(nodo) => { setModal(null); setVerGrupo(null); setSel({ id: `n:${modelo.alias[nodo] || nodo}`, modo: 'caja' }); }}
+                    onIr={(nodo) => { setModal(null); setSel({ id: `n:${modelo.alias[nodo] || nodo}`, modo: 'caja' }); }}
                     onAbrirFlujo={() => { setModal(null); abrirFlujo(); }} onCerrar={() => setModal(null)} />
             )}
             {modal?.tipo === 'historialFlujo' && (
