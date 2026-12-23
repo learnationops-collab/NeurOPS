@@ -5434,3 +5434,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** el ranking ya no se ordena por lo de hoy sino por el mes (lo de hoy se ve al lado). Las altas anteriores no traen lo que dejó el closer.
 - **Consecuencias:** sin migración. El resumen hace una consulta más de pagos (el mes anterior).
 
+## ADR-W633: Wins en neto, con todos los que vendieron, y ventas por día para el calendario
+
+- **Fecha:** 23/12/2026 · **Estado:** implementada · **Subsistema:** Resumen del día del chat (`resumen_dia_chat._ventas`, `ventas_por_dia`, `_Vendedores`; `GET /chat/ventas-por-dia`; Academia ADR-447).
+- **Contexto:** la tarjeta de Ventas del Ágora sumaba el bruto y Mario quiere lo que queda después de las pasarelas. El ranking solo tenía closers (y Mario): quien vende low ticket fuera del equipo de closers no aparecía. No había forma de ver ayer, antes de ayer o la semana.
+- **Decisión:**
+  - **Neto en todo:** hoy, el mes, el mes anterior y el ranking suman `cash_neto` (lo verificado del extracto o el promedio de la plataforma), la misma definición que Payroll y el dashboard comercial.
+  - **Ranking de quien vendió:** cada pago va al usuario **activo** con ese email o, si no, con ese nombre (`resolver_nombre_closer`); las cuentas de Mario se juntan (`SIEMPRE_EN_WINS`). Entran los closers del equipo aunque vayan en cero y cualquiera que haya vendido este mes. Quien ya no está activo no va, pero su venta suma al total. Hasta 8 filas.
+  - **`/chat/ventas-por-dia?desde&hasta`** (hasta 62 días): por día, el neto (`n`, `cash`), ventas, señas y quién vendió ese día (solo con algo). Como `agendas-por-dia`.
+- **Qué se pierde (nombrado):** la cifra ya no coincide con el bruto de la lista de ventas; un pago sin verificar usa el promedio de su plataforma y puede moverse un poco cuando se verifica.
+- **Consecuencias:** `resumen-dia` suma `n` y `neto: true` en ventas. Sin tablas nuevas.
+

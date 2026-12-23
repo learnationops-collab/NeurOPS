@@ -117,6 +117,27 @@ def chat_resumen_dia():
         return jsonify({'error': 'No se pudo armar el resumen'}), 500
 
 
+@bp.route('/chat/ventas-por-dia', methods=['GET'])
+@require_academy_token
+def chat_ventas_por_dia():
+    """El cash neto de cada día para el calendario de Ventas en el chat de la Academia (ADR-W633, Academia ADR-447).
+
+    ?desde=YYYY-MM-DD&hasta=YYYY-MM-DD (días del equipo; hasta 62, hoy cuenta hasta ahora)."""
+    from datetime import date
+
+    from app.services.resumen_dia_chat import ventas_por_dia
+    try:
+        desde = date.fromisoformat(request.args.get('desde', ''))
+        hasta = date.fromisoformat(request.args.get('hasta', ''))
+    except ValueError:
+        return jsonify({'error': 'desde y hasta van como YYYY-MM-DD'}), 400
+    try:
+        return jsonify(ventas_por_dia(desde, hasta))
+    except Exception as e:
+        logger.error(f'chat ventas por día: {e}')
+        return jsonify({'error': 'No se pudieron sumar las ventas'}), 500
+
+
 @bp.route('/chat/agendas-por-dia', methods=['GET'])
 @require_academy_token
 def chat_agendas_por_dia():

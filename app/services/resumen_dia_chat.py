@@ -1,8 +1,9 @@
 """El resumen del día arriba de los canales Wins y Agendas del chat de la Academia (ADR-W570, Academia ADR-397).
 
-- Ventas (Wins): el cash collected de hoy (FinancialSale del día, mismo criterio que el reporte del closer), cuántas ventas
-  y señas, las llamadas de venta que faltan hoy, con la próxima; el acumulado del mes contra el mes anterior hasta el
-  mismo día y hora, y el ranking de closers (y Mario) por lo del mes, con lo de hoy (ADR-W632).
+- Ventas (Wins): el cash collected NETO de hoy (FinancialSale del día, después de la pasarela: `cash_neto`, ADR-W633),
+  cuántas ventas y señas, las llamadas de venta que faltan hoy, con la próxima; el acumulado del mes contra el mes
+  anterior hasta el mismo día y hora, y el ranking de todos los que vendieron (activos) por lo del mes, con lo de hoy
+  (ADR-W632). `ventas_por_dia`: lo mismo día por día, para el calendario.
 - Setting (Agendas): las agendas nuevas generadas hoy (Agendas 2.0, sin reagendas, 2ª llamadas ni pases de triage), el
   ranking por quién la trajo (el setter, o el funnel si no hay setter: Workshop, VSL…) y cuántas había ayer a esta hora.
 
@@ -56,14 +57,73 @@ def _mismo_momento_del_mes_pasado(ahora):
     return ahora.replace(year=anio, month=mes, day=min(ahora.day, calendar.monthrange(anio, mes)[1]))
 
 
-def _ventas(inicio, fin, ahora_utc, zona):
-    """Hoy y el mes (ADR-W632): el cash de hoy, ventas, señas y llamadas que faltan; el acumulado del mes contra el mes
-    anterior hasta el mismo día y hora; y el ranking con lo de hoy y lo del mes de cada closer (y Mario)."""
-    from app.models import Appointment, User
-    from app.services.closer_name_service import resolver_nombre_closer
-    from app.services.comercial_service import ComercialService
-    from app.services.setter_assignment_service import normalizar_nombre
+class _Vendedores:
+    """Quién vendió cada pago (ADR-W633): el usuario activo de Work con ese email o, si no, con ese nombre (la misma
+    resolución que la lista de ventas). Las cuentas de una misma persona (SIEMPRE_EN_WINS) van juntas. Quien ya no está
+    activo (Jean Carlo) no va en el ranking, aunque su venta sí suma al total."""
+
+    def __init__(self):
+        from app.models import User
+        from app.services.setter_assignment_service import normalizar_nombre
+
+        self._norm = normalizar_nombre
+        self.activos = User.query.filter(User.is_active.is_(True)).all()
+        self._email = {(u.email or '').strip().lower(): u for u in self.activos if u.email}
+        self._nombre = {normalizar_nombre(u.username): u for u in self.activos}
+        self._cache = {}
+
+    def clave_de(self, u):
+        """(clave, nombre) de la fila del ranking de ese usuario."""
+        clave = self._norm(u.username)
+        for fija, otras in SIEMPRE_EN_WINS.items():
+            if clave == fija or clave in otras:
+                dueno = self._nombre.get(fija)
+                return fija, (dueno.username if dueno else u.username)
+        return clave, u.username
+
+    def de(self, email):
+        """(clave, nombre) de quien vendió con ese email, o None si no es alguien activo del equipo."""
+        if email not in self._cache:
+            from app.services.closer_name_service import resolver_nombre_closer
+
+            u = self._email.get((email or '').strip().lower()) or self._nombre.get(self._norm(resolver_nombre_closer(email)))
+            self._cache[email] = self.clave_de(u) if u else None
+        return self._cache[email]
+
+
+def _por_vendedor(pagos, vendedores):
+    """clave → {nombre, cash neto} de cada vendedor activo."""
+    from app.services.commission_service import cash_neto
+
+    filas = {}
+    for p in pagos:
+        quien = vendedores.de(p.email_vendedor)
+        if not quien:
+            continue
+        fila = filas.setdefault(quien[0], {'nombre': quien[1], 'cash': 0.0})
+        fila['cash'] += cash_neto(p)
+    return filas
+
+
+def _neto(pagos):
+    from app.services.commission_service import cash_neto
+
+    return sum(cash_neto(p) for p in pagos)
+
+
+def _ventas_y_senas(pagos):
     from app.services.sheets_service import SheetsService
+
+    senas = sum(1 for p in pagos if SheetsService.parse_tipo_pago(p.tipo_pago)[1] == 'seña')
+    return len(pagos) - senas, senas
+
+
+def _ventas(inicio, fin, ahora_utc, zona):
+    """Hoy y el mes (ADR-W632, ADR-W633), todo en NETO (lo que queda después de la pasarela, `cash_neto`): el cash de
+    hoy, ventas, señas y llamadas que faltan; el acumulado del mes contra el mes anterior hasta el mismo día y hora; y el
+    ranking de todos los que vendieron este mes (closers, Mario, Dari con un low ticket…), con lo de hoy."""
+    from app.models import Appointment
+    from app.services.comercial_service import ComercialService
 
     utc = ZoneInfo('UTC')
     ahora = ahora_utc.replace(tzinfo=utc).astimezone(zona)
@@ -74,37 +134,25 @@ def _ventas(inicio, fin, ahora_utc, zona):
 
     del_mes = _pagos(ini_mes, fin)
     pagos = [p for p in del_mes if p.date and p.date >= inicio]
-    cash = sum(p.monto or 0 for p in pagos)
-    tipos = [SheetsService.parse_tipo_pago(p.tipo_pago)[1] for p in pagos]
-    senas = sum(1 for t in tipos if t == 'seña')
-    cash_mes = sum(p.monto or 0 for p in del_mes)
-    cash_antes = sum(p.monto or 0 for p in _pagos(ini_antes, fin_antes))
+    cash = _neto(pagos)
+    ventas, senas = _ventas_y_senas(pagos)
+    cash_mes = _neto(del_mes)
+    cash_antes = _neto(_pagos(ini_antes, fin_antes))
 
-    # Quién vendió cada pago, por su nombre normalizado (la misma resolución que la lista de ventas).
-    quien = {}
-    for p in del_mes:
-        quien.setdefault(p.email_vendedor, normalizar_nombre(resolver_nombre_closer(p.email_vendedor)))
-
-    def suma(lista, nombres):
-        return sum(p.monto or 0 for p in lista if quien.get(p.email_vendedor) in nombres)
-
-    activos = User.query.filter(User.is_active.is_(True)).all()
-    closers = [u for u in activos if u.tiene_rol('closer')]
-    fijos = {normalizar_nombre(u.username): u for u in activos if normalizar_nombre(u.username) in SIEMPRE_EN_WINS}
-    ranking = []
+    vendedores = _Vendedores()
+    hoy_de, mes_de = _por_vendedor(pagos, vendedores), _por_vendedor(del_mes, vendedores)
+    closers = [u for u in vendedores.activos if u.tiene_rol('closer')]
+    # Los closers del equipo (los del selector de la dirección) aunque vayan en cero; quien vendió este mes, siempre.
+    filas = {clave: f['nombre'] for clave, f in mes_de.items()}
     for u in closers:
-        clave = normalizar_nombre(u.username)
-        if clave in SIEMPRE_EN_WINS or any(clave in otras for k, otras in SIEMPRE_EN_WINS.items() if k in fijos):
-            continue
-        hoy_v, mes_v = suma(pagos, {clave}), suma(del_mes, {clave})
-        # Los closers del equipo (los del selector de la dirección) aunque vayan en cero; quien vendió este mes, siempre.
-        del_equipo = u.es_visible_a_direccion and ComercialService.comparable(u.username)
-        if del_equipo or hoy_v or mes_v:
-            ranking.append({'nombre': u.username, 'v': round(hoy_v), 'texto': _plata(hoy_v), 'mes': round(mes_v), 'mes_texto': _plata(mes_v)})
-    for clave, u in fijos.items():
-        nombres = set(SIEMPRE_EN_WINS[clave])
-        hoy_v, mes_v = suma(pagos, nombres), suma(del_mes, nombres)
-        ranking.append({'nombre': u.username, 'v': round(hoy_v), 'texto': _plata(hoy_v), 'mes': round(mes_v), 'mes_texto': _plata(mes_v)})
+        if u.es_visible_a_direccion and ComercialService.comparable(u.username):
+            clave, nombre = vendedores.clave_de(u)
+            filas.setdefault(clave, nombre)
+    ranking = []
+    for clave, nombre in filas.items():
+        hoy_v = hoy_de.get(clave, {}).get('cash', 0)
+        mes_v = mes_de.get(clave, {}).get('cash', 0)
+        ranking.append({'nombre': nombre, 'v': round(hoy_v), 'texto': _plata(hoy_v), 'mes': round(mes_v), 'mes_texto': _plata(mes_v)})
     ranking.sort(key=lambda r: (-r['mes'], -r['v'], r['nombre']))
 
     ids_closers = [u.id for u in closers]
@@ -119,11 +167,43 @@ def _ventas(inicio, fin, ahora_utc, zona):
         hora = p.start_time.replace(tzinfo=utc).astimezone(zona).strftime('%H:%M')
         proxima = f'{hora} · {nombre.split(" ")[0]}' if nombre else hora
     return {
-        'cash': _plata(cash), 'ventas': len(pagos) - senas, 'senas': senas,
-        'ranking': ranking[:7], 'llamadas': len(faltan), 'proxima': proxima,
+        'cash': _plata(cash), 'n': round(cash), 'neto': True, 'ventas': ventas, 'senas': senas,
+        'ranking': ranking[:8], 'llamadas': len(faltan), 'proxima': proxima,
         'mes': {'cash': _plata(cash_mes), 'n': round(cash_mes), 'antes': round(cash_antes), 'antes_texto': _plata(cash_antes),
                 'dia': antes.day, 'mes_antes': MESES[antes.month - 1], 'mes_nombre': MESES_LARGOS[ahora.month - 1]},
     }
+
+
+def ventas_por_dia(desde, hasta):
+    """El cash NETO de cada día entre `desde` y `hasta` (date, días del equipo) para el calendario de Ventas en el chat de
+    la Academia (ADR-W633, Academia ADR-447), como `agendas_por_dia`: cash, ventas, señas y quién vendió ese día (solo
+    quien vendió, activos). Hoy cuenta hasta ahora. Hasta 62 días."""
+    zona = ZoneInfo(ZONA_EQUIPO)
+    ahora = datetime.now(zona)
+    hoy = ahora.date()
+    hasta = min(hasta, hoy)
+    desde = max(desde, hasta - timedelta(days=MAX_DIAS - 1))
+    if desde > hasta:
+        return {'hoy': hoy.isoformat(), 'dias': []}
+    inicio, _ = _limites(desde, zona)
+    _, fin = _limites(hasta, zona)
+    utc = ZoneInfo('UTC')
+    por_dia = defaultdict(list)
+    for p in _pagos(inicio, fin):
+        if p.date:
+            por_dia[p.date.replace(tzinfo=utc).astimezone(zona).date()].append(p)
+    vendedores = _Vendedores()
+    dias = []
+    d = desde
+    while d <= hasta:
+        lista = por_dia.get(d, [])
+        cash = _neto(lista)
+        ventas, senas = _ventas_y_senas(lista)
+        filas = sorted(_por_vendedor(lista, vendedores).values(), key=lambda f: (-f['cash'], f['nombre']))
+        dias.append({'fecha': d.isoformat(), 'n': round(cash), 'cash': _plata(cash), 'ventas': ventas, 'senas': senas,
+                     'ranking': [{'nombre': f['nombre'], 'v': round(f['cash']), 'texto': _plata(f['cash'])} for f in filas if round(f['cash'])][:8]})
+        d += timedelta(days=1)
+    return {'hoy': hoy.isoformat(), 'dias': dias}
 
 
 def _nueva(appt):

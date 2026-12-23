@@ -1709,3 +1709,8 @@
 - La tarjeta de Ventas del Ágora suma el acumulado del mes contra el mes anterior hasta el mismo día y hora, y el ranking del mes con lo de hoy al lado. Mario aparece en el ranking.
 - Al dar el acceso a la Academia, Work manda lo que vendió el closer (lo sumado en Elite Learners, lo cobrado y las cuotas) para la tarjeta «Estudiante nuevo» de Onboarding.
 
+### 23/12/2026 · Wins en neto, con todos los que vendieron, y día por día (ADR-W633)
+- La tarjeta de Ventas del Ágora muestra lo que queda después de las pasarelas, no el bruto.
+- El ranking suma a todos los que vendieron y siguen en el equipo (también low ticket); quien ya no está no aparece.
+- Work da las ventas de cada día para el calendario de la tarjeta (hoy, ayer, antes de ayer, la semana).
+
