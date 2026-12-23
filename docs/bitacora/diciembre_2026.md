@@ -1704,3 +1704,8 @@
 - Pau quedó sin luz (pedido en el Ágora): en las 15 campañas el reparto pasó de 50/50 a 70 Eli / 30 Pau. Vuelve a 50/50 cuando avise que volvió.
 ### 22/12/2026 · Inbox: buscar dentro de un mes (ADR-W631)
 - Al buscar en Conversaciones aparece un selector de mes: con «#texto» muestra solo lo que el equipo escribió ese mes (por ejemplo, los links de agenda mandados en diciembre).
+
+### 23/12/2026 · Wins con el mes y Mario; lo que dejó el closer en Onboarding (ADR-W632)
+- La tarjeta de Ventas del Ágora suma el acumulado del mes contra el mes anterior hasta el mismo día y hora, y el ranking del mes con lo de hoy al lado. Mario aparece en el ranking.
+- Al dar el acceso a la Academia, Work manda lo que vendió el closer (lo sumado en Elite Learners, lo cobrado y las cuotas) para la tarjeta «Estudiante nuevo» de Onboarding.
+

@@ -5422,3 +5422,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** mientras se busca, al lado de la cantidad de resultados hay un selector de mes (los últimos 12, «Todos los meses» por defecto). Con «#texto», cuenta solo lo que el equipo escribió ese mes, y la fila muestra la coincidencia de ese mes; por usuario o nombre, las conversaciones con algún mensaje ese mes. El mes se toma en UTC.
 - **Qué se pierde (nombrado):** un mensaje mandado la noche del último día del mes (después de las 21 en Argentina) cae en el mes siguiente.
 - **Consecuencias:** sin migración. Sin búsqueda, el selector no aparece y la bandeja no cambia.
+
+## ADR-W632: Wins con el mes y Mario, y lo que dejó el closer viaja a la Academia
+
+- **Fecha:** 2026-12-23 · **Estado:** implementada · **Subsistema:** resumen del día del chat (`services/resumen_dia_chat.py` `_ventas`, `SIEMPRE_EN_WINS`); acceso a la Academia (`AcademyAccessService.venta_para_la_academia`, `LearnationService.assign_product` `venta`). Pedido de Mario (23/12). Par en la Academia: ADR-445.
+- **Contexto:** la tarjeta de Ventas de Wins mostraba solo el día y el ranking dejaba afuera a Mario (admin, excluido de las comparativas). La tarjeta «Estudiante nuevo» de Onboarding no sabía qué le había vendido el closer (lo sumado en Elite Learners vive en `Sale.offer_detail`, ADR-W584).
+- **Decisión:**
+  - `ventas.mes`: el cash del mes hasta ahora y el del mes anterior desde el 1 hasta el mismo día y hora (el 31 cae en el último día de un mes más corto), con el día y los nombres de los meses.
+  - El ranking va por lo del mes (`mes`, `mes_texto`) con lo de hoy al lado (`v`, `texto`), hasta 7. Quien vende cada pago sale de `resolver_nombre_closer`, la misma resolución que la lista de ventas. Mario va siempre, en una fila que junta sus cuentas (`mario buhler`, `mario cierra`, `mario`).
+  - Al dar el acceso, Work manda `venta`: lo ofrecido a medida, lo acordado, lo cobrado, las cuotas, el tipo y quién vendió, de la venta activa más reciente del programa. Si falla, el acceso sigue sin eso.
+- **Qué se pierde (nombrado):** el ranking ya no se ordena por lo de hoy sino por el mes (lo de hoy se ve al lado). Las altas anteriores no traen lo que dejó el closer.
+- **Consecuencias:** sin migración. El resumen hace una consulta más de pagos (el mes anterior).
+

@@ -66,6 +66,37 @@ class AcademyAccessService:
         return _add_months(base, 4)
 
     @staticmethod
+    def venta_para_la_academia(client, programa_code):
+        """Lo que dejó el closer en la venta más reciente del programa (ADR-W632, Academia ADR-445), para la tarjeta
+        «Estudiante nuevo» de Onboarding: lo que se le sumó a medida (Elite Learners), lo acordado, lo cobrado, en cuántas
+        cuotas y quién vendió. None si no hay venta; nunca corta el acceso."""
+        try:
+            from app.models import Sale
+            from app.models.installment import InstallmentPlan
+            from app.services.closer_name_service import resolver_nombre_closer
+
+            q = Sale.query.filter(Sale.client_id == client.id, Sale.status == 'active')
+            venta = (q.filter(Sale.program_code == programa_code).order_by(Sale.sold_at.desc(), Sale.id.desc()).first()
+                     or q.order_by(Sale.sold_at.desc(), Sale.id.desc()).first())
+            if venta is None:
+                return None
+            cobrado = sum(p.monto or 0 for p in venta.payments.all())
+            cuotas = InstallmentPlan.query.filter_by(sale_id=venta.id).count()
+            closer = resolver_nombre_closer(venta.closer_email) if venta.closer_email else None
+            brief = {
+                'oferta': venta.offer_detail if isinstance(venta.offer_detail, dict) else None,
+                'total': round(venta.agreed_total) if venta.agreed_total else None,
+                'cobrado': round(cobrado) or None,
+                'cuotas': cuotas or None,
+                'tipo': venta.kind,
+                'closer': closer if closer and closer != 'Sin Closer' else None,
+            }
+            return {k: v for k, v in brief.items() if v is not None} or None
+        except Exception as e:  # noqa: BLE001
+            current_app.logger.warning(f'[ACADEMY] Venta de #{getattr(client, "id", "?")} para la Academia: {e}')
+            return None
+
+    @staticmethod
     def closer_de(client, usuario=None):
         """El email del closer del que pasa a depender el alumno al inscribirlo en un producto: quien lo
         inscribe, si es un closer de ventas activo (`User.es_closer_de_ventas`); si lo hace otro del equipo, el vendedor de la venta más reciente
@@ -195,7 +226,8 @@ class AcademyAccessService:
 
         try:
             assign_result = LearnationService.assign_product(learnation_user_id, product_slug, expires_at=expires_at.isoformat(),
-                                                             closer_email=AcademyAccessService.closer_de(client, usuario))
+                                                             closer_email=AcademyAccessService.closer_de(client, usuario),
+                                                             venta=AcademyAccessService.venta_para_la_academia(client, programa_code))
         except LearnationAPIError as e:
             raise AcademyAccessError(f'No se pudo asignar el producto en la Academia: {e}', status_code=e.status_code or 502)
 

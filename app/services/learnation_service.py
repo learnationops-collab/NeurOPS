@@ -70,16 +70,20 @@ class LearnationService:
         return LearnationService._request('POST', '/users/upsert', json=body)
 
     @staticmethod
-    def assign_product(learnation_user_id, product_slug, expires_at=None, closer_email=None):
+    def assign_product(learnation_user_id, product_slug, expires_at=None, closer_email=None, venta=None):
         """`expires_at` (YYYY-MM-DD): NeurOPS siempre manda la fecha exacta que calculó su
         propia lógica de negocio (ver AcademyAccessService) en vez de delegarle a la Academia
         el cálculo automático por `payment_type` — ver docs/integracion_learnation_api.md §2.4.
-        `closer_email`: el closer del que pasa a depender el alumno (AcademyAccessService.closer_de)."""
+        `closer_email`: el closer del que pasa a depender el alumno (AcademyAccessService.closer_de).
+        `venta`: lo que dejó el closer en la venta (AcademyAccessService.venta_para_la_academia)."""
         body = {'product_slug': product_slug}
         if expires_at:
             body['expires_at'] = expires_at
         if closer_email:
             body['closer_email'] = closer_email
+        if venta:
+            # Lo que dejó el closer (ADR-W632): la Academia lo muestra en «Estudiante nuevo» de Onboarding.
+            body['venta'] = venta
         return LearnationService._request('POST', f'/users/{learnation_user_id}/products', json=body)
 
     @staticmethod
