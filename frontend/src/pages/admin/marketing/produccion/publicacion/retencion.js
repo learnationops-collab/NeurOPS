@@ -13,7 +13,9 @@ function curvaDe(v) {
     const pl = num(v?.video_play_actions);
     if (!pl) return null;
     const p = (n) => Math.max(0, Math.min(1, num(v[P(n)]) / pl));
-    return { pl, impr: num(v.impressions), c2: num(v.video_continuous_2_sec_watched_actions), thru: num(v.video_thruplay_watched_actions), avg: num(v.video_avg_time_watched_actions),
+    // Meta no siempre manda los 2 segundos: sin el dato no hay gancho, que no es lo mismo que 0 %.
+    const c2 = v.video_continuous_2_sec_watched_actions;
+    return { pl, impr: num(v.impressions), c2: num(c2), base2: c2 == null ? 0 : num(v.impressions), thru: num(v.video_thruplay_watched_actions), avg: num(v.video_avg_time_watched_actions),
         pts: [[0, 1], [0.25, p(25)], [0.5, p(50)], [0.75, p(75)], [0.95, p(95)], [1, p(100)]] };
 }
 function enPunto({ pts }, f) {
@@ -36,16 +38,16 @@ function partesDe(c, a, piezas) {
     return total ? l.map(([k, w]) => { const ini = van / total; van += w; return { k, ini, fin: van / total }; }) : [];
 }
 function calcular(ads, c, piezas, por) {
-    const partes = {}; const hooks = {}; const t = { pl: 0, impr: 0, c2: 0, thru: 0, visto: 0 };
+    const partes = {}; const hooks = {}; const t = { pl: 0, impr: 0, c2: 0, base2: 0, thru: 0, visto: 0 };
     ads.forEach(({ ad }) => {
         const cv = curvaDe(por[String(ad.metaId)]);
         if (!cv) return;
-        t.pl += cv.pl; t.impr += cv.impr; t.c2 += cv.c2; t.thru += cv.thru; t.visto += cv.avg * cv.pl;
-        const h = (hooks[ad.hookId] ||= { c2: 0, impr: 0 }); h.c2 += cv.c2; h.impr += cv.impr;
+        t.pl += cv.pl; t.impr += cv.impr; t.c2 += cv.c2; t.base2 += cv.base2; t.thru += cv.thru; t.visto += cv.avg * cv.pl;
+        const h = (hooks[ad.hookId] ||= { c2: 0, impr: 0 }); h.c2 += cv.c2; h.impr += cv.base2;
         partesDe(c, ad, piezas).forEach((s) => { const q = (partes[s.k] ||= { ll: 0, pa: 0, pl: 0 }); q.ll += enPunto(cv, s.ini) * cv.pl; q.pa += enPunto(cv, s.fin) * cv.pl; q.pl += cv.pl; });
     });
     const razon = (a, b) => (b ? a / b : null);
-    return { hay: t.pl > 0, gancho: razon(t.c2, t.impr), thru: razon(t.thru, t.impr), visto: razon(t.visto, t.pl),
+    return { hay: t.pl > 0, gancho: razon(t.c2, t.base2), thru: razon(t.thru, t.impr), visto: razon(t.visto, t.pl),
         partes: Object.fromEntries(Object.entries(partes).map(([k, q]) => [k, { llega: q.ll / q.pl, sigue: q.pa / q.pl }])),
         hooks: Object.fromEntries(Object.entries(hooks).map(([k, h]) => [k, razon(h.c2, h.impr)])) };
 }
