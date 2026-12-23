@@ -2,14 +2,16 @@
 
 > El artifact de claude.ai «Learnation Marketing» corriendo dentro de Work (ADR-W278). Presente: si cambia, se actualiza acá.
 
-## Marketing › Producción (ADR-W622, ADR-W634)
+## Marketing › Producción (ADR-W622, ADR-W634, ADR-W637)
 
 La reescritura en React, sobre los mismos datos. Entrada: Portal › Marketing › Producción (`/marketing/produccion`, quien tiene `marketing_app`). Código: `frontend/src/pages/admin/marketing/produccion/` (`datos/` almacén, modelo y acciones; `tabla/` la lista de creativos; `editor/` la hoja; `grabacion/`, `edicion/`, `publicacion/`; `comun/`). Plan e inventario de LM: `docs/plan_produccion_marketing.md`.
 
 - Estructura de Mario: el dock trae **01 Producción** (Copywriting, Grabación, Edición) y **02 Publicación** (Montaje, Testeo, Escalado, Apagado, Orgánico, Por fuera). La pestaña va en `?s=` y las direcciones viejas (`s=guiones`, `s=publicacion`) siguen abriendo (`pestanaDe`).
 - Un creativo se abre en una hoja encima de la tabla (`?c=`): el guion Hook → Body → CTA a la izquierda (desde Edición, las versiones) y el paso siguiente, las propiedades y las capas a la derecha. Se minimiza al dock (por navegador).
-- Montaje es un árbol campaña → conjunto → anuncio, guardado en los criterios `campana` y `conjunto` del anuncio, como en LM. Publicar pide confirmación. Lo creado en pausa sigue en Montaje con «Activar N». Una campaña apagada solo se prende desde acá si nació acá y nunca corrió (`creadaAca`, `metaActiva`; el conjunto lleva `enPausa`).
-- Testeo, Escalado y Apagado: gasto y entrega de Meta con agendas y ventas de Work (`publicacion/lecturaMetricas.js`); Apagado junta lo que no corre en Meta.
+- Montaje es un árbol campaña → conjunto → anuncio, guardado en los criterios `campana` y `conjunto` del anuncio, como en LM. Publicar pide confirmación. Lo creado en pausa sigue en Montaje con «Activar N». Una campaña apagada solo se prende desde acá si nació acá y nunca corrió (`creadaAca`, `metaActiva`; el conjunto lleva `enPausa`). El árbol arranca cerrado y el Resumen se abre con su botón.
+- Cada conjunto puede tener su propia configuración (`cfg` de su valor en el criterio `conjunto`): destino, presupuesto, público y ubicaciones pisan los de la campaña y el resto se hereda (`cfgDeConjunto`). Se usa al publicar, en lo que falta y en el gasto por día.
+- La tabla de creativos se configura con el engranaje (`tabla/Configuracion.jsx`): vista de la hoja, filtros, columnas, orden, grupos, ritmo de lectura, criterios y papelera. Se guarda por navegador.
+- Testeo, Escalado y Apagado: gasto y entrega de Meta con agendas y ventas de Work (`publicacion/lecturaMetricas.js`), separado en Workshop y Setting, con período y comparación (`periodos.js`) y filtros. El ojo de un creativo muestra su guion con el costo y la retención de cada pieza (`retencion.js`, estimada por palabras). Apagado junta lo que no corre en Meta.
 - Lee las colecciones por revisión cada 4 s (`datos/store.js`) y escribe con las mismas reglas (set/update, criterios con el documento entero, borrado blando).
 - Videos a Meta: `app/marketing_app/meta_video.py` (`POST /video`, `GET /video/<ad>`), baja de Drive y sube por partes; el anuncio guarda `videoMeta {id, archivo, foto}`.
 - Cruce (`cruce.py`): `GET|POST /palabras` (keywords del Inbox; una nueva se suma a una campaña con flujo), `POST /publicados` (keyword y embudo en `MetaAnuncio`, mapeo `produccion`; campaña de Meta enganchada), `GET /externos` (anuncios de Meta sin contraparte).

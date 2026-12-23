@@ -1733,3 +1733,11 @@
 - Mis datos: el embudo suma Dolor y Ofertas, las esquinas ya no cortan el texto y usa todo el ancho.
 - Comparar muestra también las cantidades en las tasas, los entrantes y los seguimientos.
 - #53 (llamadas de Marlon fuera de su calendario) se cierra: lo había arreglado ADR-W566 el 12/12.
+
+### 23/12/2026 · Producción: igual al artifact de Mario, colores rotos y métricas de Meta en cero (ADR-W637)
+- Testeo, Escalado y Apagado vuelven a mostrar el gasto: Meta había sacado la forma en que se le pedían los anuncios.
+- Las ventanas, los menús y la hoja ya no se ven transparentes, en claro ni en oscuro.
+- La tabla suma íconos, banderas, columnas por criterio y un engranaje para configurarla; la hoja se puede ver flotante, al costado o completa.
+- Montaje: campañas cerradas con presupuesto, público y ubicaciones a la vista, y el Resumen en un panel.
+- Cada conjunto se publica con su propia configuración (antes se usaba la de la campaña).
+- Métricas: Workshop y Setting separados, más períodos, comparación, filtros y el guion de cada creativo con su costo y retención.

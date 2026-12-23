@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
-const VACIO = { cols: null, grupo: '', orden: '', filtros: {} };
+const VACIO = { cols: null, grupo: '', grupo2: '', orden: '', dir: 'asc', filtros: {}, pie: {} };
 
-/** Cómo mira cada uno la tabla de una pestaña: columnas, agrupar, orden y filtros. Se recuerda en este navegador. */
+/** Cómo mira cada uno la tabla de una pestaña: columnas, agrupar, orden, filtros y las cuentas del pie. Se recuerda en este navegador. */
 export function usePreferencias(id) {
-    const clave = `prd-tabla:${id}`;
+    const clave = `prd-vista:${id}`;
     const [pref, setPref] = useState(() => {
         try { return { ...VACIO, ...JSON.parse(localStorage.getItem(clave)) }; } catch { return VACIO; }
     });

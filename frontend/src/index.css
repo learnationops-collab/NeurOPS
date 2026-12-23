@@ -22,7 +22,7 @@
    y Cortex, raíz con class="lg", pages/auth/login.css) usa Sora y Manrope: no la fuente de marca
    del resto de la app — mismo patrón, ver index.html, que carga antes que este archivo y tiene la
    misma exclusión. */
-*:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *) {
+*:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *):not(.prd-velo):not(.prd-velo *):not(.prd-tele):not(.prd-tele *) {
     font-family: var(--font-body) !important;
 }
 
@@ -53,7 +53,7 @@ h6:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(
 .font-black:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 [class*="font-bold"]:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 [class*="font-semibold"]:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
-[class*="font-black"]:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *) {
+[class*="font-black"]:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *):not(.prd-velo):not(.prd-velo *):not(.prd-tele):not(.prd-tele *) {
     font-family: var(--font-header) !important;
     font-weight: var(--weight-semibold) !important;
 }
@@ -63,7 +63,7 @@ span:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):no
 div:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 button:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 input:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
-label:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *) {
+label:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *):not(.prd-velo):not(.prd-velo *):not(.prd-tele):not(.prd-tele *) {
     font-weight: var(--weight-regular) !important;
     font-style: normal !important;
 }
@@ -78,7 +78,7 @@ em:not(.thalamus *),
 
 /* Override Tailwind bolds */
 b:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
-strong:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *) {
+strong:not(.bg-v6):not(.bg-v6 *):not(.ws-shell):not(.ws-shell *):not(.ce-shell):not(.ce-shell *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *):not(.prd-velo):not(.prd-velo *):not(.prd-tele):not(.prd-tele *) {
     font-weight: var(--weight-medium) !important;
 }
 
@@ -387,7 +387,7 @@ h2:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(
 h3:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 h4:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
 h5:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *),
-h6:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *) {
+h6:not(.bg-v6):not(.bg-v6 *):not(.dc-shell):not(.dc-shell *):not(.thalamus):not(.thalamus *):not(.lg):not(.lg *):not(.prd-velo):not(.prd-velo *):not(.prd-tele):not(.prd-tele *) {
     font-family: var(--font-header);
     font-weight: var(--weight-light);
     letter-spacing: -0.03em;

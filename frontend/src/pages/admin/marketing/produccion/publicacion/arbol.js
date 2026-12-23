@@ -1,16 +1,16 @@
 import { fijarCriterio } from '../datos/acciones';
 import { lista, nuevoId, porOrden, valoresDe } from '../datos/modelo';
 import { actualizar, coleccionDe, docDe, guardar } from '../datos/store';
-import { CAMP_DEF, cfgDe } from './metaPedidos';
+import { CAMP_DEF, cfgDe, cfgDeConjunto } from './metaPedidos';
 import { ponerValor } from './publicar';
 
 // Montaje como árbol: campaña → conjunto → anuncio. Dónde va cada anuncio se guarda en sus criterios Campaña y Conjunto,
 // los mismos que usa Learnation Marketing.
 
-export const kwDe = (v) => String(v?.kw || String(v?.label || '').split(/[·|]/)[0]).trim().toUpperCase();
+export const kwDe = (v) => (v?.nuevoEnMontaje && !v.kw ? '' : String(v?.kw || String(v?.label || '').split(/[·|]/)[0]).trim().toUpperCase());
 const valores = (criterios, id) => criterios?.[id]?.valores || [];
 
-/** `{ campanas: [{ v, cfg, conjuntos: [{ v, kw, ads }] }], sueltos: [[creativoId, ads]] }` con lo que está en Montaje. */
+/** `{ campanas: [{ v, cfg, conjuntos: [{ v, kw, cfg, ads }] }], sueltos: [[creativoId, ads]] }` con lo que está en Montaje. */
 export function arbolDe(datos) {
     const camps = valores(datos.criterios, 'campana');
     const conjs = valores(datos.criterios, 'conjunto');
@@ -30,8 +30,10 @@ export function arbolDe(datos) {
     });
     // También las recién creadas, que todavía no tienen anuncios.
     camps.filter((v) => v.nuevaEnMontaje && !v.metaId && !porCampana.has(v.id)).forEach((v) => porCampana.set(v.id, new Map()));
+    // Un conjunto recién creado se ve aunque todavía no tenga anuncios.
+    conjs.filter((v) => v.nuevoEnMontaje && !v.metaId).forEach((v) => { const m = porCampana.get(v.campana); if (m && !m.has(v.id)) m.set(v.id, { v, kw: kwDe(v), ads: [] }); });
     return {
-        campanas: camps.filter((v) => porCampana.has(v.id)).map((v) => ({ v, cfg: cfgDe(v), conjuntos: [...porCampana.get(v.id).values()] })),
+        campanas: camps.filter((v) => porCampana.has(v.id)).map((v) => ({ v, cfg: cfgDe(v), conjuntos: [...porCampana.get(v.id).values()].map((j) => ({ ...j, cfg: cfgDeConjunto(v, j.v) })) })),
         sueltos: [...sueltos.entries()],
     };
 }
@@ -45,6 +47,12 @@ export function crearCampana(label) {
 function crearConjunto(campana, kw, nombre) {
     const id = nuevoId('conj');
     ponerValor('conjunto', id, {}, { label: `${kw || nombre} · ${campana.label}`, campana: campana.id, kw });
+    return id;
+}
+/** Un conjunto vacío, para llevarle anuncios después. */
+export function nuevoConjunto(campana) {
+    const id = nuevoId('conj');
+    ponerValor('conjunto', id, {}, { label: `Conjunto nuevo · ${campana.label}`, campana: campana.id, kw: '', nuevoEnMontaje: true });
     return id;
 }
 const ubicar = (a, campanaId, conjuntoId) => actualizar('ads', a.id, { criterios: { campana: campanaId, conjunto: conjuntoId } });
@@ -77,7 +85,8 @@ export function ponerKeyword(campana, conjunto, kw) {
 }
 /** Los dólares por día que suma lo que se va a crear (lo que ya está en Meta no se cuenta de nuevo). */
 export function presupuestoDe(campana, cfg, conjuntos) {
-    const p = Number(cfg.presupuesto) || 0;
-    if (cfg.nivel === 'campana') return campana.metaId ? 0 : p;
-    return p * conjuntos.filter((j) => !j.v?.metaId).length;
+    if (cfg.nivel === 'campana') return campana.metaId ? 0 : Number(cfg.presupuesto) || 0;
+    return conjuntos.filter((j) => !j.v?.metaId).reduce((n, j) => n + (Number((j.cfg || cfg).presupuesto) || 0), 0);
 }
+/** Los dólares por día de la campaña entera, con lo que ya corre. */
+export const porDiaDe = (cfg, conjuntos) => (cfg.nivel === 'campana' ? Number(cfg.presupuesto) || 0 : conjuntos.reduce((n, j) => n + (Number(j.cfg.presupuesto) || 0), 0));

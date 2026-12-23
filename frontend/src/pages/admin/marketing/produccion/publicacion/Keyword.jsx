@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { AlertTriangle, Plus, Tag } from 'lucide-react';
 import api from '../../../../../services/api';
-import { Button, Input, LinkButton, Select, toast } from '../../../../../components/standard';
+import { Button, Input, Select, toast } from '../../../../../components/standard';
+import { Celda } from '../comun/Celda';
 import { mensajeDe } from '../datos/api';
 
+const NUEVA = '__nueva';
 let cache = null;
 const oyentes = new Set();
 async function cargar() {
@@ -34,6 +36,7 @@ export default function Keyword({ valor, onElegir }) {
     const [creando, setCreando] = useState(false);
     const palabras = datos?.palabras || [];
     const elegida = palabras.find((p) => p.texto.toUpperCase() === String(valor || '').toUpperCase());
+    const aviso = elegida ? 'La campaña del Inbox no tiene un flujo corriendo' : 'No está en el Inbox: creala con «Keyword nueva…»';
 
     const crear = async () => {
         setCreando(true);
@@ -64,13 +67,13 @@ export default function Keyword({ valor, onElegir }) {
     }
     return (
         <span className="prd-kw">
-            <Select value={elegida?.texto || valor || ''} placeholder="Keyword"
-                options={[...palabras.map((p) => ({ value: p.texto, label: p.texto.toUpperCase(), meta: p.corre ? p.campana : 'sin flujo corriendo' })),
-                    ...(valor && !elegida ? [{ value: valor, label: String(valor).toUpperCase(), meta: 'no está en el Inbox' }] : [])]}
-                onChange={(v) => onElegir(String(v).toUpperCase())} />
-            <LinkButton icon={<Plus size={13} aria-hidden="true" />} onClick={() => setNueva({ texto: '', campana: null })}>Nueva</LinkButton>
-            {valor && (!elegida || !elegida.corre) && (
-                <small className="prd-kw__aviso">{elegida ? 'Su campaña no tiene un flujo corriendo: nadie va a recibir respuesta.' : 'No está en el Inbox: creala con «Nueva».'}</small>
+            <Celda label="Keyword" color="#9B7BFF" value={elegida?.texto || valor || ''} placeholder="Keyword" vacia={!valor}
+                options={[...palabras.map((p) => ({ value: p.texto, label: p.texto.toUpperCase(), icon: <Tag aria-hidden="true" />, meta: p.corre ? p.campana : 'sin flujo corriendo' })),
+                    ...(valor && !elegida ? [{ value: valor, label: String(valor).toUpperCase(), icon: <Tag aria-hidden="true" />, meta: 'no está en el Inbox' }] : []),
+                    { value: NUEVA, label: 'Keyword nueva…', icon: <Plus aria-hidden="true" /> }]}
+                onChange={(v) => (v === NUEVA ? setNueva({ texto: '', campana: null }) : onElegir(String(v).toUpperCase()))} />
+            {datos && valor && (!elegida || !elegida.corre) && (
+                <i className="prd-kw__aviso" role="img" aria-label={aviso} data-tip={`Nadie va a recibir respuesta|${aviso}`}><AlertTriangle size={14} aria-hidden="true" /></i>
             )}
         </span>
     );

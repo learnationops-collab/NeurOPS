@@ -3,7 +3,7 @@ import { conector, entidadesDe } from '../datos/api';
 import { actualizar, coleccionDe, docDe, guardar } from '../datos/store';
 import { idDeDrive } from '../edicion/drive';
 import { claveCombo, valoresDe } from '../datos/modelo';
-import { cfgDe, keywordsDeCampana, nombreConjunto, pedidoAnuncio, pedidoCampana, pedidoConjunto } from './metaPedidos';
+import { cfgDe, cfgDeConjunto, keywordsDeCampana, nombreConjunto, pedidoAnuncio, pedidoCampana, pedidoConjunto } from './metaPedidos';
 
 const META = 'Meta Ads MCP';
 const esperar = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -34,6 +34,15 @@ export const ponerCfgCampana = (valId, cfg) => {
     const actual = (docDe('criterios', 'campana')?.valores || []).find((v) => v.id === valId);
     ponerValor('campana', valId, { cfg: { ...(actual?.cfg || {}), ...cfg } });
 };
+
+/** Lo propio de un conjunto: se guarda solo lo que cambia respecto de su campaña. */
+export function ponerCfgConjunto(campana, valId, cfg) {
+    const actual = (docDe('criterios', 'conjunto')?.valores || []).find((v) => v.id === valId);
+    const base = cfgDe(campana);
+    const propia = { ...(actual?.cfg || {}), ...cfg };
+    Object.keys(cfg).forEach((k) => { if (JSON.stringify(propia[k]) === JSON.stringify(base[k])) delete propia[k]; });
+    ponerValor('conjunto', valId, { cfg: Object.keys(propia).length ? propia : null });
+}
 
 /** Sube a Meta el video de cada anuncio que todavía no lo tiene, y espera a que estén listos. */
 async function videos(ads, cuenta, alPaso) {
@@ -91,19 +100,20 @@ export async function publicar({ campana, conjuntos, activar, alPaso }) {
     const registrar = () => api.post('/marketing-app/publicados', { anuncios: publicados, meta_campana_id: campanaMeta });
     try {
         for (const j of conjuntos) {
-            const nombre = nombreConjunto(j.kw, c);
+            const cj = cfgDeConjunto(campana, (criterios.conjunto?.valores || []).find((v) => v.id === j.id));
+            const nombre = nombreConjunto(j.kw, cj);
             alPaso({ fase: 'conjuntos', texto: nombre });
             let conjMeta = j.metaId;
             const conjId = j.id || `${slug(j.kw)}-${Date.now().toString(36)}`;
             if (!conjMeta) {
-                conjMeta = String((await conector(META, 'ads_create_ad_set', pedidoConjunto(c, nombre, campanaMeta, meta, cuenta))).ad_set_id);
+                conjMeta = String((await conector(META, 'ads_create_ad_set', pedidoConjunto(cj, nombre, campanaMeta, meta, cuenta))).ad_set_id);
                 ponerValor('conjunto', conjId, { metaId: conjMeta, enPausa: true }, { label: `${j.kw} · ${campana.label}`, campana: campana.id, kw: j.kw });
             }
             for (const a of j.ads) {
                 alPaso({ fase: 'anuncios', hechos: n, total: ads.length, texto: a.codigo });
-                const r = await conector(META, 'ads_create_ad', pedidoAnuncio(c, a, j.kw, conjMeta, vids[a.id], meta, salas, cuenta, otras));
+                const r = await conector(META, 'ads_create_ad', pedidoAnuncio(cj, a, j.kw, conjMeta, vids[a.id], meta, salas, cuenta, otras));
                 actualizar('ads', a.id, { metaId: String(r.ad_id), criterios: { campana: campana.id, conjunto: conjId }, destino: 'meta', kw: j.kw });
-                publicados.push({ meta_ad_id: String(r.ad_id), nombre: a.codigo, clave: j.kw, embudo: embudoDe(c) });
+                publicados.push({ meta_ad_id: String(r.ad_id), nombre: a.codigo, clave: j.kw, embudo: embudoDe(cj) });
                 n += 1;
             }
         }

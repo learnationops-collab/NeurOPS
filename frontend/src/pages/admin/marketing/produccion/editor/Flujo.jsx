@@ -1,11 +1,12 @@
 import { Fragment, useState } from 'react';
-import { AlignLeft, Anchor, ArrowRight, Import, Merge, MousePointerClick, Plus, Scissors } from 'lucide-react';
+import { AlignLeft, Anchor, ArrowRight, Import, Merge, MousePointerClick, Plus, Scissors, Video } from 'lucide-react';
 import { IconButton } from '../../../../../components/standard';
 import { Celda } from '../comun/Celda';
 import { useArrastre } from '../comun/useArrastre';
 import { borrarPieza, duplicarPieza, nuevaPieza, ponerPieza, reordenar } from '../datos/acciones';
 import { COLOR_PARTE, bloquesCrudos, ctasDeTramo, estructurasDe, piezasDe, tramosCrudos } from '../datos/modelo';
 import { agregarBloque, borrarBloque, cambiarBody, cortarEn, duplicarBloque, moverBloque, unirTramo } from './cuerpo';
+import { marcarBloque } from '../grabacion/tomas';
 import Pieza, { Variable, marcasDe } from './Pieza';
 import Traer from './Traer';
 
@@ -16,7 +17,7 @@ const PARTE = {
 };
 
 /** Una columna: su cabecera de color, las piezas y los dos botones de abajo. */
-function Columna({ tipo, numero, cuantas, onAgregar, onTraer, extra, children }) {
+function Columna({ tipo, numero, cuantas, grabadas, onAgregar, onTraer, extra, children }) {
     const p = PARTE[tipo];
     return (
         <section className="prd-col" style={{ '--c': COLOR_PARTE[tipo] }} aria-label={`${p.titulo}${numero ? ` ${numero}` : ''}`}>
@@ -24,7 +25,8 @@ function Columna({ tipo, numero, cuantas, onAgregar, onTraer, extra, children })
                 <span className="prd-icono"><p.Icono size={15} aria-hidden="true" /></span>
                 <h3>{p.titulo}{numero ? ` ${numero}` : ''}</h3>
                 {extra}
-                <em>{cuantas} {cuantas === 1 ? p.una : p.varias}</em>
+                {grabadas == null ? <em>{cuantas} {cuantas === 1 ? p.una : p.varias}</em>
+                    : <em data-tip="Partes grabadas"><Video size={12} aria-hidden="true" />{grabadas}/{cuantas}</em>}
             </header>
             {children}
             <div className="prd-col__mas">
@@ -40,11 +42,11 @@ function Piezas({ tipo, tramo = 0, numero, c, piezas, capas, onTraer }) {
     const { manija, zona } = useArrastre(propias.map((p) => p.id), (id, hasta) => reordenar('piezas', propias, id, hasta));
     const marcas = tipo === 'hook' ? marcasDe(c, piezas) : [];
     return (
-        <Columna tipo={tipo} numero={numero} cuantas={propias.length} onAgregar={() => nuevaPieza(c.id, tipo, tramo)} onTraer={() => onTraer({ tipo, tramo })}>
+        <Columna tipo={tipo} numero={numero} cuantas={propias.length} grabadas={c.estado === 'grabacion' ? propias.filter((p) => p.grabado).length : null} onAgregar={() => nuevaPieza(c.id, tipo, tramo)} onTraer={() => onTraer({ tipo, tramo })}>
             {propias.map((p, i) => {
                 const nombre = `${PARTE[tipo].titulo} ${i + 1}`;
                 return (
-                    <Pieza key={p.id} cid={c.id} n={i + 1} nombre={nombre} color={COLOR_PARTE[tipo]} capas={capas} grabada={p.grabado} conFormato={c.app === 'organico'}
+                    <Pieza key={p.id} cid={c.id} n={i + 1} nombre={nombre} color={COLOR_PARTE[tipo]} capas={capas} grabada={p.grabado} onGrabada={c.estado === 'grabacion' ? (v) => ponerPieza(p.id, { grabado: v }) : null} conFormato={c.app === 'organico'}
                         texto={p.texto} onTexto={(v) => ponerPieza(p.id, { texto: v })} acting={p.acting} onActing={(v) => ponerPieza(p.id, { acting: v })}
                         post={p.post} onPost={(v) => ponerPieza(p.id, { post: v })} placeholder={tipo === 'hook' ? 'La primera frase' : 'Lo que le pedís que haga'}
                         variable={tipo === 'cta'} arrastre={{ manija: manija(p.id, nombre), zona: zona(p.id) }}
@@ -63,14 +65,14 @@ function Bloques({ t, numero, c, capas, estructuras, onTraer }) {
     const { manija, zona } = useArrastre(ids, (i, hasta) => moverBloque(c.id, i, t.desde + hasta));
     const poner = (capa, i) => (v) => cambiarBody(c.id, (l) => { l[capa][i] = v; });
     return (
-        <Columna tipo="body" numero={numero} cuantas={ids.length} onAgregar={() => agregarBloque(c.id, t.i)} onTraer={() => onTraer({ tipo: 'body', tramo: t.i })}
+        <Columna tipo="body" numero={numero} cuantas={ids.length} grabadas={c.estado === 'grabacion' ? ids.filter((i) => (c.bloquesGrabados || []).includes(i)).length : null} onAgregar={() => agregarBloque(c.id, t.i)} onTraer={() => onTraer({ tipo: 'body', tramo: t.i })}
             extra={t.i > 0 && <IconButton size="xs" label="Unir con el tramo de antes" icon={<Merge size={13} aria-hidden="true" />} onClick={() => unirTramo(c.id, t.i)} />}>
             {ids.map((i) => {
                 const papel = estructuras.find((e) => e.id === (c.bodyEstructura || [])[i]);
                 return (
                     <Fragment key={`${i}-${bloques.length}`}>
                         <Pieza cid={c.id} n={i + 1} nombre={`Bloque ${i + 1}`} color={papel?.color || COLOR_PARTE.body} capas={capas} conFormato={c.app === 'organico'}
-                            grabada={(c.bloquesGrabados || []).includes(i)} variable placeholder="Lo que decís en este bloque"
+                            grabada={(c.bloquesGrabados || []).includes(i)} onGrabada={c.estado === 'grabacion' ? (v) => marcarBloque(c.id, i, v) : null} variable placeholder="Lo que decís en este bloque"
                             texto={bloques[i]} onTexto={poner('bloques', i)} acting={(c.bodyActing || [])[i]} onActing={poner('acting', i)}
                             post={(c.bodyPost || [])[i]} onPost={poner('post', i)} arrastre={{ manija: manija(i, `el bloque ${i + 1}`), zona: zona(i) }}
                             onDuplicar={() => duplicarBloque(c.id, i)} onBorrar={() => borrarBloque(c.id, i)}

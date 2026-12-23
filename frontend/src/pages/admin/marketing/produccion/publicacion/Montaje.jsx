@@ -1,48 +1,56 @@
-import { useMemo, useState } from 'react';
-import { Check, Film, Layers, Megaphone, Play, Plus, Settings2, Tag, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Clock, Film, Layers, Maximize2, Megaphone, PanelRight, Play, Plus, Tag, X } from 'lucide-react';
 import { Button, EmptyState, HeaderActions, IconButton, Modal, ModalHeader, Segmented, Select, toast } from '../../../../../components/standard';
 import { Celda } from '../comun/Celda';
+import { iconoDeValor } from '../comun/iconos';
 import { mensajeDe } from '../datos/api';
 import { docDe } from '../datos/store';
-import { arbolDe, llevar, moverAConjunto, ponerKeyword, presupuestoDe, sacarDeCampana } from './arbol';
+import { criteriosDe, duracion, lista, palabrasDeAnuncio, valoresDe } from '../datos/modelo';
+import { arbolDe, llevar, moverAConjunto, nuevoConjunto, ponerKeyword, porDiaDe, sacarDeCampana } from './arbol';
+import { nombreAnuncio, nombreCampana, nombreConjunto } from './metaPedidos';
 import { activarEnPausa, archivoDe } from './publicar';
 import Keyword, { usePalabras } from './Keyword';
 import ModalCampana from './ModalCampana';
+import { Accion, Casilla, ChipPresupuesto, ChipsConjunto, Configurar, CopiarNombre, Cuentas, Nivel, Publicar, Rama, Videos, plural } from './Rama';
 import Resumen from './Resumen';
 import SalidaOrganica from './SalidaOrganica';
 
 const NUEVA = '__nueva';
 const REPARTOS = [{ value: 'creativo', label: 'Un conjunto por creativo' }, { value: 'anuncio', label: 'Uno por anuncio' }, { value: 'uno', label: 'Todos juntos' }];
-const plural = (n, una, varias) => `${n} ${n === 1 ? una : varias}`;
-
 const creativosDe = (ads, creativos) => [...new Set(ads.map((a) => creativos[a.creativoId]?.nombre || 'Sin nombre'))].join(' + ');
+const porSalir = (ads) => ads.filter((a) => !a.metaId);
+const sinVideo = (a) => !a.metaId && !a.videoMeta?.id && !archivoDe(a);
+const abiertasAntes = () => { try { return new Set(JSON.parse(localStorage.getItem('prd-ramas'))); } catch { return new Set(); } };
 
-function Casilla({ ids, elegidos, onElegir, label }) {
-    const todos = ids.length > 0 && ids.every((id) => elegidos.has(id));
+/** Los anuncios de un conjunto, como tabla: código, duración, formato, entrega y acciones. */
+function Anuncios({ ads, datos, piezas, formato, casilla, mover, onAbrir }) {
     return (
-        <button type="button" className="prd-casilla" role="checkbox" aria-checked={todos} aria-label={`Elegir ${label}`} disabled={!ids.length}
-            onClick={() => onElegir(ids, !todos)}><Check size={12} aria-hidden="true" /></button>
-    );
-}
-
-function Fila({ nivel, Icono, color, nombre, detalle, casilla, medio, fin }) {
-    return (
-        <div className={`prd-rama prd-rama--${nivel}`} style={{ '--c': color }} role="treeitem" aria-level={nivel} aria-selected="false">
-            {casilla}
-            <span className="prd-icono"><Icono size={15} aria-hidden="true" /></span>
-            <span className="prd-rama__nombre"><b>{nombre}</b>{detalle && <small>{detalle}</small>}</span>
-            {medio}
-            {fin}
+        <div className="prd-ads">
+            <div className="prd-ads__fila prd-ads__cab" aria-hidden="true"><span>Anuncio</span><span>Duración</span><span>Formato</span><span>Entrega</span><span>Acciones</span></div>
+            {ads.map((a) => {
+                const c = datos.creativos[a.creativoId];
+                const f = formato?.valores.find((v) => v.id === (valoresDe(a, 'formato')[0] || valoresDe(c, 'formato')[0]));
+                const arch = archivoDe(a);
+                return (
+                    <div key={a.id} className="prd-ads__fila">
+                        <div className="prd-fila__margen">{casilla(a)}</div>
+                        <b data-tip={a.codigo}>{a.codigo}</b>
+                        <span className="prd-dur"><Clock size={13} aria-hidden="true" />{duracion(palabrasDeAnuncio(a, c, piezas))}</span>
+                        <span>{f ? <span className="prd-celda" style={{ '--c': formato.color }}>{iconoDeValor(formato, f)}{f.label}</span> : <span className="prd-nada">—</span>}</span>
+                        <span className="prd-ads__entrega">
+                            {a.metaId ? <span className="prd-celda" style={{ '--c': '#E0A93F' }}>En pausa en Meta</span>
+                                : arch?.id ? <><span className="prd-celda" style={{ '--c': '#2FBF8F' }} data-tip={arch.nombre || 'Video de Drive'}>Video</span>
+                                    <Accion color="#2FBF8F" label="Ver el video" icono={<Play aria-hidden="true" />} onClick={() => window.open(`https://drive.google.com/file/d/${arch.id}/view`, '_blank', 'noopener')} /></>
+                                    : a.videoMeta?.id ? <span className="prd-celda" style={{ '--c': '#2FBF8F' }}>Video en Meta</span> : <span className="prd-celda" style={{ '--c': '#FF5C7A' }}>Sin video</span>}
+                        </span>
+                        <span className="prd-rama__acc">
+                            {mover?.(a)}<CopiarNombre nombre={nombreAnuncio(a)} />
+                            {c && <Accion color="#5B7CFF" label="Abrir el creativo" icono={<Maximize2 aria-hidden="true" />} onClick={() => onAbrir(a.creativoId)} />}
+                        </span>
+                    </div>
+                );
+            })}
         </div>
-    );
-}
-
-function Anuncio({ a, creativo, casilla, mover, onAbrir }) {
-    const arch = archivoDe(a);
-    const video = a.metaId ? 'En pausa en Meta' : a.videoMeta?.id ? 'Video en Meta' : arch ? 'Video listo' : 'Sin video en Drive';
-    return (
-        <Fila nivel={3} Icono={Film} color="#9B7BFF" casilla={casilla} nombre={a.codigo} detalle={video} medio={mover}
-            fin={creativo && <IconButton size="sm" label="Abrir el creativo" icon={<Play size={13} aria-hidden="true" />} onClick={() => onAbrir(a.creativoId)} />} />
     );
 }
 
@@ -50,14 +58,20 @@ function Anuncio({ a, creativo, casilla, mover, onAbrir }) {
 export default function Montaje({ datos, onAbrir }) {
     const { campanas, sueltos } = useMemo(() => arbolDe(datos), [datos]);
     const { datos: palabras } = usePalabras();
+    const piezas = useMemo(() => lista(datos.piezas), [datos.piezas]);
+    const formato = useMemo(() => criteriosDe(datos.criterios).find((k) => k.id === 'formato'), [datos.criterios]);
+    const [abiertas, setAbiertas] = useState(abiertasAntes);
+    const [resumen, setResumen] = useState(false);
     const [elegidos, setElegidos] = useState(() => new Set());
     const [reparto, setReparto] = useState('creativo');
-    const [modal, setModal] = useState(null); // { id } campaña abierta, { id: null, ads } campaña nueva, { organico }
+    const [modal, setModal] = useState(null); // { id, conjunto? } campaña abierta, { id: null, ads } campaña nueva, { organico }
     const [activando, setActivando] = useState(null);
+    useEffect(() => { localStorage.setItem('prd-ramas', JSON.stringify([...abiertas])); }, [abiertas]);
     const todas = datos.criterios.campana?.valores || [];
     const sugerir = (nombre) => (palabras?.palabras || []).find((p) => p.texto.toUpperCase() === nombre.trim().toUpperCase())?.texto.toUpperCase() || '';
 
-    const porSalir = (ads) => ads.filter((a) => !a.metaId);
+    const alternar = (id) => setAbiertas((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+    const abrirRamas = (ids) => setAbiertas((s) => new Set([...s, ...ids]));
     const elegir = (ids, si) => setElegidos((s) => { const n = new Set(s); ids.forEach((id) => (si ? n.add(id) : n.delete(id))); return n; });
     const adsSueltos = sueltos.flatMap(([, l]) => l);
     const adsEnCampana = campanas.flatMap((c) => c.conjuntos.flatMap((j) => j.ads));
@@ -66,6 +80,8 @@ export default function Montaje({ datos, onAbrir }) {
     const planes = campanas.map((c) => ({ campana: c.v, cfg: c.cfg,
         conjuntos: c.conjuntos.map((j) => ({ ...j, ads: porSalir(j.ads).filter((a) => !eligiendo || elegidos.has(a.id)) })).filter((j) => j.ads.length) }))
         .filter((p) => p.conjuntos.length);
+    const esperan = campanas.flatMap((c) => c.conjuntos.filter((j) => porSalir(j.ads).length && (!j.kw || j.ads.some(sinVideo)))
+        .map((j) => ({ id: `${c.v.id}/${j.v?.id || 'sin'}`, campana: c.v, conjunto: j.kw || 'Sin keyword', falta: [!j.kw && 'falta la keyword', j.ads.some(sinVideo) && plural(j.ads.filter(sinVideo).length, 'video por cargar', 'videos por cargar')].filter(Boolean).join(' · ') })));
 
     const llevarA = (id, ads) => {
         if (id === NUEVA) { setModal({ id: null, ads }); return; }
@@ -80,76 +96,91 @@ export default function Montaje({ datos, onAbrir }) {
             toast(`Listo: ${plural(ads.length, 'anuncio activo', 'anuncios activos')} en Meta`);
         } catch (e) { toast(mensajeDe(e, 'Meta no los pudo prender'), 'error'); } finally { setActivando(null); }
     };
-    const mover = (a, c, j) => (a.metaId ? null : (
+    const mover = (c, j) => (a) => (a.metaId ? null : (
         <Celda label={`Mover ${a.codigo}`} vacia value="" placeholder="Mover"
             options={[{ value: '', label: 'Mover' }, ...c.conjuntos.filter((x) => x.v && x !== j).map((x) => ({ value: x.v.id, label: x.kw || 'Sin keyword' })),
                 { value: NUEVA, label: 'Conjunto nuevo' }, { value: 'fuera', label: 'Sacar de la campaña' }]}
             onChange={(v) => { if (v === 'fuera') sacarDeCampana([a]); else if (v === NUEVA) llevar([a], c.v, 'anuncio', () => ''); else if (v) moverAConjunto([a], c.v.id, v); }} />
     ));
+    const casillaDe = (a) => (a.metaId ? null : <Casilla ids={[a.id]} elegidos={elegidos} onElegir={elegir} label={a.codigo} />);
+    const publicarSolo = (ads) => { setElegidos(new Set(porSalir(ads).map((a) => a.id))); setResumen(true); };
 
     return (
         <>
             <HeaderActions>
-                <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setModal({ id: null, ads: [] })}>Campaña</Button>
+                <Button size="md" variant="primary" className="prd-nuevo" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setModal({ id: null, ads: [] })}>Campaña</Button>
+                <span className="prd-ajustes">
+                    <Button size="md" className="prd-nuevo" aria-expanded={resumen} icon={<PanelRight size={16} aria-hidden="true" />} onClick={() => setResumen((v) => !v)}>Resumen</Button>
+                    {esperan.length > 0 && <i className="prd-ajustes__n" aria-label={`${esperan.length} en espera`}>{esperan.length}</i>}
+                </span>
             </HeaderActions>
-            <div className="prd-montaje">
-                <div className="prd-montaje__arbol">
-                    {!campanas.length && !sueltos.length && <EmptyState title="No hay anuncios para montar">Llegan acá cuando en Edición se aprueba un video.</EmptyState>}
-                    {campanas.length > 0 && (
-                        <section className="prd-arbol" role="tree" aria-label="Campañas">
-                            {campanas.map((c) => {
-                                const ads = c.conjuntos.flatMap((j) => j.ads);
-                                const enPausa = ads.filter((a) => a.metaId);
-                                const dia = presupuestoDe(c.v, c.cfg, c.conjuntos);
-                                return (
-                                    <div key={c.v.id} role="group">
-                                        <Fila nivel={1} Icono={Megaphone} color="#FF3FA4" nombre={c.v.label}
-                                            detalle={`${plural(c.conjuntos.length, 'conjunto', 'conjuntos')} · ${plural(ads.length, 'anuncio', 'anuncios')}`}
-                                            casilla={<Casilla ids={porSalir(ads).map((a) => a.id)} elegidos={elegidos} onElegir={elegir} label={c.v.label} />}
-                                            medio={enPausa.length > 0
-                                                ? <Button disabled={activando === c.v.id} onClick={() => activar(c, enPausa)} data-tip={`Prender en Meta|${plural(enPausa.length, 'anuncio quedó en pausa', 'anuncios quedaron en pausa')}`}>Activar {enPausa.length}</Button>
-                                                : <small className="prd-rama__dato">{dia ? `USD ${dia} / día` : 'Ya en Meta'}</small>}
-                                            fin={<IconButton size="sm" label="Configurar la campaña" icon={<Settings2 size={14} aria-hidden="true" />} onClick={() => setModal({ id: c.v.id })} />} />
-                                        {c.conjuntos.map((j) => (
-                                            <div key={j.v?.id || 'sin'} role="group">
-                                                <Fila nivel={2} Icono={Layers} color="#2FBF8F" nombre={creativosDe(j.ads, datos.creativos)} detalle={plural(j.ads.length, 'anuncio', 'anuncios')}
+            <div className={`prd-montaje${resumen ? ' is-resumen' : ''}`}>
+                {!campanas.length && !sueltos.length && <EmptyState title="No hay anuncios para montar">Llegan acá cuando en Edición se aprueba un video.</EmptyState>}
+                {campanas.length > 0 && (
+                    <section className="prd-arbol" aria-label="Campañas">
+                        {campanas.map((c) => {
+                            const ads = c.conjuntos.flatMap((j) => j.ads);
+                            const enPausa = ads.filter((a) => a.metaId);
+                            const clave = `c:${c.v.id}`; const abierta = abiertas.has(clave);
+                            const verConjuntos = () => abrirRamas([clave, ...c.conjuntos.filter((j) => j.ads.some(sinVideo)).map((j) => `j:${c.v.id}/${j.v?.id || 'sin'}`)]);
+                            return (
+                                <div key={c.v.id} className="prd-bloque">
+                                    <Rama nivel={1} abierta={abierta} onAlternar={() => alternar(clave)} Icono={Megaphone} color="#FF3FA4" rotulo={c.v.label} avisa={esperan.some((e) => e.campana === c.v)}
+                                        nombre={<><b>{c.v.label}</b><Nivel>Campaña</Nivel></>}
+                                        casilla={<Casilla ids={porSalir(ads).map((a) => a.id)} elegidos={elegidos} onElegir={elegir} label={c.v.label} />}
+                                        chips={<><ChipPresupuesto n={porDiaDe(c.cfg, c.conjuntos)} cbo={c.cfg.nivel === 'campana'} onClick={() => setModal({ id: c.v.id })} /><Cuentas conjuntos={c.conjuntos.length} ads={ads} /></>}
+                                        acciones={<>
+                                            {enPausa.length > 0 && <Button disabled={activando === c.v.id} onClick={() => activar(c, enPausa)} data-tip={`Prender en Meta|${plural(enPausa.length, 'anuncio quedó en pausa', 'anuncios quedaron en pausa')}`}>Activar {enPausa.length}</Button>}
+                                            <Videos falta={ads.filter(sinVideo).length} total={ads.length} onVer={verConjuntos} />
+                                            <CopiarNombre nombre={nombreCampana(c.v)} />
+                                            {porSalir(ads).length > 0 && <Publicar label="Publicar esta campaña" onClick={() => publicarSolo(ads)} />}
+                                            <Configurar label="Configurar la campaña" onClick={() => setModal({ id: c.v.id })} />
+                                        </>} />
+                                    {abierta && c.conjuntos.map((j) => {
+                                        const kj = `j:${c.v.id}/${j.v?.id || 'sin'}`; const ver = abiertas.has(kj);
+                                        const cfg = () => (j.v ? setModal({ id: c.v.id, conjunto: j.v.id }) : setModal({ id: c.v.id }));
+                                        return (
+                                            <div key={kj}>
+                                                <Rama nivel={2} abierta={ver} onAlternar={() => alternar(kj)} Icono={Layers} color="#2FBF8F" rotulo={j.kw || 'el conjunto'} avisa={esperan.some((e) => `j:${e.id}` === kj)}
+                                                    nombre={<>{j.v?.metaId ? <span className="prd-celda" style={{ '--c': '#9B7BFF' }} data-tip="Keyword|El conjunto ya está en Meta"><Tag aria-hidden="true" />{j.kw}</span>
+                                                        : <Keyword valor={j.kw} onElegir={(kw) => ponerKeyword(c.v, j, kw)} />}<Nivel>Conjunto</Nivel></>}
+                                                    detalle={[creativosDe(j.ads, datos.creativos), plural(j.ads.length, 'anuncio', 'anuncios')].filter(Boolean).join(' · ')}
                                                     casilla={<Casilla ids={porSalir(j.ads).map((a) => a.id)} elegidos={elegidos} onElegir={elegir} label={`el conjunto ${j.kw}`} />}
-                                                    medio={j.v?.metaId ? <span className="prd-celda" style={{ '--c': '#2FBF8F' }} data-tip="Keyword|El conjunto ya está en Meta"><Tag size={12} aria-hidden="true" />{j.kw}</span>
-                                                        : <Keyword valor={j.kw} onElegir={(kw) => ponerKeyword(c.v, j, kw)} />} />
-                                                {j.ads.map((a) => (
-                                                    <Anuncio key={a.id} a={a} creativo={datos.creativos[a.creativoId]} onAbrir={onAbrir} mover={mover(a, c, j)}
-                                                        casilla={a.metaId ? <span className="prd-casilla is-hueca" /> : <Casilla ids={[a.id]} elegidos={elegidos} onElegir={elegir} label={a.codigo} />} />
-                                                ))}
+                                                    chips={<ChipsConjunto cfg={j.cfg} onClick={cfg} />}
+                                                    acciones={<><Videos falta={j.ads.filter(sinVideo).length} total={j.ads.length} onVer={() => abrirRamas([kj])} /><CopiarNombre nombre={nombreConjunto(j.kw, j.cfg)} /><Configurar label="Configurar el conjunto" onClick={cfg} /></>} />
+                                                {ver && (j.ads.length ? <Anuncios ads={j.ads} datos={datos} piezas={piezas} formato={formato} casilla={casillaDe} mover={mover(c, j)} onAbrir={onAbrir} />
+                                                    : <p className="prd-rama__vacio">Movele anuncios desde otro conjunto o desde «Sin campaña».</p>)}
                                             </div>
-                                        ))}
-                                        {!c.conjuntos.length && <p className="prd-rama prd-rama--2 prd-chico">Elegí anuncios de «Sin campaña» y llevalos acá.</p>}
-                                    </div>
-                                );
-                            })}
-                        </section>
-                    )}
-                    {sueltos.length > 0 && (
-                        <section className="prd-arbol" aria-label="Sin campaña">
-                            <header className="prd-arbol__cab">
-                                <h3>Sin campaña <span>{adsSueltos.length}</span></h3>
-                                <Segmented size="sm" value={reparto} label="Cómo se arman los conjuntos" options={REPARTOS} onChange={setReparto} />
-                            </header>
-                            {sueltos.map(([cid, l]) => (
-                                <div key={cid} role="group">
-                                    <Fila nivel={2} Icono={Layers} color="#8A94A6" nombre={datos.creativos[cid]?.nombre || 'Sin nombre'} detalle={plural(l.length, 'anuncio', 'anuncios')}
-                                        casilla={<Casilla ids={porSalir(l).map((a) => a.id)} elegidos={elegidos} onElegir={elegir} label={datos.creativos[cid]?.nombre || 'el creativo'} />}
-                                        medio={<Select size="sm" label="Llevar a una campaña" value="" options={opcionesCampana} onChange={(v) => v && llevarA(v, porSalir(l))} />} />
-                                    {l.map((a) => (
-                                        <Anuncio key={a.id} a={a} creativo={datos.creativos[cid]} onAbrir={onAbrir}
-                                            casilla={a.metaId ? <span className="prd-casilla is-hueca" /> : <Casilla ids={[a.id]} elegidos={elegidos} onElegir={elegir} label={a.codigo} />} />
-                                    ))}
+                                        );
+                                    })}
+                                    {abierta && <div className="prd-rama__mas"><button type="button" onClick={() => nuevoConjunto(c.v)}><Plus size={13} aria-hidden="true" />Conjunto</button></div>}
                                 </div>
-                            ))}
-                        </section>
-                    )}
-                </div>
-                <Resumen planes={planes} criterios={datos.criterios} sueltos={adsSueltos.length} eligiendo={eligiendo} onListo={() => setElegidos(new Set())} />
+                            );
+                        })}
+                    </section>
+                )}
+                {sueltos.length > 0 && (
+                    <section className="prd-arbol" aria-label="Sin campaña">
+                        <header className="prd-arbol__cab">
+                            <h3>Sin campaña <span>{adsSueltos.length}</span></h3>
+                            <Segmented size="sm" value={reparto} label="Cómo se arman los conjuntos" options={REPARTOS} onChange={setReparto} />
+                        </header>
+                        {sueltos.map(([cid, l]) => {
+                            const nombre = datos.creativos[cid]?.nombre || 'Sin nombre'; const ks = `s:${cid}`;
+                            return (
+                                <div key={cid}>
+                                    <Rama nivel={1} abierta={abiertas.has(ks)} onAlternar={() => alternar(ks)} Icono={Film} color="#8A94A6" rotulo={nombre} nombre={<b>{nombre}</b>} detalle={plural(l.length, 'anuncio', 'anuncios')}
+                                        casilla={<Casilla ids={porSalir(l).map((a) => a.id)} elegidos={elegidos} onElegir={elegir} label={nombre} />}
+                                        acciones={<><Videos falta={l.filter(sinVideo).length} total={l.length} onVer={() => abrirRamas([ks])} /><Select size="sm" label="Llevar a una campaña" value="" options={opcionesCampana} onChange={(v) => v && llevarA(v, porSalir(l))} /></>} />
+                                    {abiertas.has(ks) && <Anuncios ads={l} datos={datos} piezas={piezas} formato={formato} casilla={casillaDe} onAbrir={onAbrir} />}
+                                </div>
+                            );
+                        })}
+                    </section>
+                )}
             </div>
+            {resumen && <Resumen campanas={campanas} planes={planes} criterios={datos.criterios} sueltos={adsSueltos.length} eligiendo={eligiendo} esperan={esperan} onClose={() => setResumen(false)}
+                onVer={(e) => abrirRamas([`c:${e.campana.id}`, `j:${e.id}`])} onListo={() => setElegidos(new Set())} />}
             {aLaVista.length > 0 && (
                 <div className="prd-elegidos" role="toolbar" aria-label="Con los elegidos">
                     <b>{plural(aLaVista.length, 'elegido', 'elegidos')}</b>
@@ -160,6 +191,7 @@ export default function Montaje({ datos, onAbrir }) {
             )}
             {modal && !modal.organico && (
                 <ModalCampana id={modal.id} campanas={todas} onClose={() => setModal(null)}
+                    conjunto={modal.conjunto ? (datos.criterios.conjunto?.valores || []).find((v) => v.id === modal.conjunto) : null}
                     onCreada={(id) => { if (modal.ads?.length) { llevar(modal.ads, docDe('criterios', 'campana').valores.find((v) => v.id === id), reparto, sugerir); setElegidos(new Set()); } setModal({ id }); }} />
             )}
             {modal?.organico && (

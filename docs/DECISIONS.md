@@ -5478,3 +5478,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Comparar:** las cantidades del otro van también en las tasas, Tus entrantes y Seguimientos.
 - **Qué se pierde (nombrado):** un cambio hecho por otra persona en una conversación vieja (fuera de las últimas 500) puede tardar hasta 2 min en verse con una etapa elegida. Dolor y Ofertas de Mis datos dan más que los del reporte del día, que cuenta solo la primera vez que se marcó cada etapa.
 - **Consecuencias:** sin migración. La clase global `.md` (modal del closer) queda acotada a `.ov .md`: también se aplicaba a Mis datos, lo limitaba a 900 px y le cortaba las esquinas.
+
+## ADR-W637: Producción se comporta y se ve como el artifact de Mario
+
+- **Fecha:** 23/12/2026 · **Estado:** implementada · **Subsistema:** Marketing › Producción (`frontend/src/pages/admin/marketing/produccion/`), `app/marketing_app/meta_graph.py`, `app/services/meta_ads_service.py`. Extiende ADR-W634.
+- **Contexto:** ADR-W634 recuperó la estructura, pero al comparar pantalla por pantalla faltaban comportamientos, había superficies transparentes (usaban variables que solo existen dentro de los componentes estándar) y Testeo mostraba $0: Meta sacó `?ids=` en la v26. Además, Work ignoraba la configuración propia de cada conjunto.
+- **Decisión:**
+  - **Tabla:** íconos y banderas en los valores, columnas por criterio, avance y cifras al pie, y un solo engranaje para configurarla.
+  - **Hoja:** flotante, al costado o completa; duración m:ss con el ritmo elegido; duplicar, copiar y PDF.
+  - **Montaje:** árbol cerrado con el presupuesto, el público y las ubicaciones a la vista, y el Resumen en un panel que se abre.
+  - **Conjunto con configuración propia:** pisa la de su campaña al publicar.
+  - **Métricas:** Workshop y Setting, todos los períodos y uno a medida, comparación, filtros, columnas ajustables y el creativo con su retención.
+  - **Lecturas de Meta por ID** en lotes (`batch`).
+- **Qué se pierde (nombrado):** las preferencias de la vista anterior de la tabla. Siguen sin estar la tabla Recursos y el botón Links del artifact, y Edición no se agrupa por creativo porque ya es una fila por creativo. Lo creado fuera de la app sigue en Por fuera, no en Testeo. La retención por pieza es una estimación por cantidad de palabras.
+- **Consecuencias:** sin migración; no cambia ningún dato guardado. Los conjuntos que ya tenían configuración propia ahora se publican con ella.

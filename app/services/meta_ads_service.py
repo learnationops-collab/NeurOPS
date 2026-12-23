@@ -94,7 +94,7 @@ def leads_de(fila):
     return 0
 
 
-FICHAS_POR_PEDIDO = 50  # el máximo de `?ids=` de la Graph API
+FICHAS_POR_PEDIDO = 50  # el máximo de un `batch` de la Graph API
 LIMITE_MINIMO = 5
 # «Please reduce the amount of data you're asking for»: la página pesa demasiado (pasa con los creativos).
 CODIGO_DEMASIADOS_DATOS = 1
@@ -209,24 +209,54 @@ def _paginas(url, params):
         datos = _pedir_pagina(siguiente, None)
 
 
+def _pedir_lote(base, grupo, token, campos):
+    """`[(id, cuerpo, error)]` de un lote. Meta retiró `?ids=` en la v26: por eso cada id es un pedido del `batch`."""
+    lote = [{'method': 'GET', 'relative_url': f'{i}?' + urlencode({'fields': campos})} for i in grupo]
+    for espera in (*ESPERAS_DE_REINTENTO, None):
+        try:
+            respuesta = requests.post(f'{base}/', data={'batch': json.dumps(lote), 'include_headers': 'false',
+                                                        'access_token': token}, timeout=60)
+            datos = respuesta.json()
+        except requests.RequestException as error:
+            raise ErrorDeMeta(f'No se pudo hablar con Meta: {error.__class__.__name__}') from None
+        except ValueError:
+            raise ErrorDeMeta(f'Meta respondió algo que no es JSON (HTTP {respuesta.status_code}).') from None
+        if isinstance(datos, list):
+            break
+        error = datos.get('error') or {}
+        if espera is None or not (error.get('is_transient') or error.get('code') in CODIGOS_PASAJEROS):
+            raise ErrorDeMeta(error.get('message') or f'HTTP {respuesta.status_code}', error.get('code'))
+        time.sleep(espera)
+    salida = []
+    for i, r in zip(grupo, datos):
+        cuerpo = json.loads(r['body']) if r and r.get('body') else {}
+        # Un null es un pedido que Meta no llegó a contestar: se trata como «demasiados datos» y se pide aparte.
+        error = None if r and r.get('code') == 200 else (cuerpo.get('error') or {'code': CODIGO_DEMASIADOS_DATOS})
+        salida.append((i, cuerpo, error))
+    return salida
+
+
 def _fichas(base, ids, token, campos=CAMPOS_DEL_ANUNCIO):
-    """La ficha (nombre, estado, campaña, conjunto, creativo) de cada anuncio, de a FICHAS_POR_PEDIDO
-    con `?ids=`. Si Meta rechaza un grupo (un anuncio borrado lo tira entero, o pesa demasiado) se parte
-    en dos hasta aislar al que falla, que queda afuera. Devuelve {meta_ad_id: ficha}."""
+    """La ficha (nombre, estado, campaña, conjunto, creativo) de cada anuncio, de a FICHAS_POR_PEDIDO.
+    Los que no se contestaron (pesaban demasiado) se piden de nuevo en lotes más chicos; un anuncio borrado
+    queda afuera. Devuelve {meta_ad_id: ficha}."""
     fichas = {}
 
     def pedir(grupo):
-        try:
-            datos = _pedir(f'{base}/', {'ids': ','.join(grupo), 'fields': campos,
-                                        'access_token': token})
-        except ErrorDeMeta as error:
-            if error.codigo == 190:
-                raise
-            if len(grupo) > 1:
-                pedir(grupo[:len(grupo) // 2])
-                pedir(grupo[len(grupo) // 2:])
-            return
-        fichas.update({str(k): v for k, v in datos.items() if isinstance(v, dict) and v.get('id')})
+        faltan = []
+        for i, cuerpo, error in _pedir_lote(base, grupo, token, campos):
+            if not error:
+                if cuerpo.get('id'):
+                    fichas[str(i)] = cuerpo
+            elif error.get('code') == 190:
+                raise ErrorDeMeta(f"El token de Meta venció o no es válido ({error.get('message')}).", 190)
+            elif error.get('is_transient') or error.get('code') in {CODIGO_DEMASIADOS_DATOS, *CODIGOS_PASAJEROS}:
+                faltan.append(i)
+        if faltan and len(grupo) > 1:
+            medio = max(1, len(faltan) // 2)
+            for parte in (faltan[:medio], faltan[medio:]):
+                if parte:
+                    pedir(parte)
 
     for i in range(0, len(ids), FICHAS_POR_PEDIDO):
         pedir(ids[i:i + FICHAS_POR_PEDIDO])

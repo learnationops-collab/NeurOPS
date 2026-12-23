@@ -50,7 +50,7 @@ function cerrarBody(c, hechos) {
     return { bloquesGrabados: [...hechos].sort((a, b) => a - b), bodyGrabado: total > 0 && hechos.size >= total };
 }
 
-function marcarBloque(cid, b, v) {
+export function marcarBloque(cid, b, v) {
     const c = docDe('creativos', cid);
     const hechos = new Set(c.bloquesGrabados || []);
     if (v) hechos.add(b); else hechos.delete(b);

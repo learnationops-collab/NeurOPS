@@ -2,28 +2,28 @@
 // estados, criterios de fábrica fusionados con los guardados, piezas, tramos del body, recorridos y combinaciones.
 
 export const ESTADOS = [
-    { id: 'idea', label: 'Idea', color: '#8A94A6' },
-    { id: 'redaccion', label: 'Redacción', color: '#5B7CFF' },
-    { id: 'optimizacion', label: 'Optimización', color: '#9B7BFF' },
-    { id: 'grabacion', label: 'Grabación', color: '#C2CC57' },
-    { id: 'edicion', label: 'Edición', color: '#2BB3C4' },
-    { id: 'montaje', label: 'Montaje', color: '#2FBF8F' },
-    { id: 'testeo', label: 'Testeo', color: '#E0A93F' },
-    { id: 'escalado', label: 'Escalado', color: '#FF3FA4' },
-    { id: 'apagado', label: 'Apagado', color: '#E85C4A' },
-    { id: 'porpublicar', label: 'Por publicar', color: '#2FBF8F' },
-    { id: 'publicado', label: 'Publicado', color: '#FF3FA4' },
+    { id: 'idea', label: 'Idea', icono: 'idea', color: '#8A94A6' },
+    { id: 'redaccion', label: 'Redacción', icono: 'guion', color: '#5B7CFF' },
+    { id: 'optimizacion', label: 'Optimización', icono: 'ajustes', color: '#9B7BFF' },
+    { id: 'grabacion', label: 'Grabación', icono: 'camara', color: '#C2CC57' },
+    { id: 'edicion', label: 'Edición', icono: 'recortar', color: '#2BB3C4' },
+    { id: 'montaje', label: 'Montaje', icono: 'programar', color: '#2FBF8F' },
+    { id: 'testeo', label: 'Testeo', icono: 'prueba-ab', color: '#E0A93F' },
+    { id: 'escalado', label: 'Escalado', icono: 'crecimiento', color: '#FF3FA4' },
+    { id: 'apagado', label: 'Apagado', icono: 'bloqueado', color: '#E85C4A' },
+    { id: 'porpublicar', label: 'Por publicar', icono: 'programar', color: '#2FBF8F' },
+    { id: 'publicado', label: 'Publicado', icono: 'broadcast', color: '#FF3FA4' },
 ];
 export const estadoDe = (id) => ESTADOS.find((e) => e.id === (id === 'publicacion' ? 'montaje' : id)) || ESTADOS[0];
 
 /** Las dos etapas del dock y sus pestañas, como las diseñó Mario: cada pestaña dice qué estados muestra. */
 export const ETAPAS = [
-    { id: 'produccion', numero: '01', label: 'Producción', pestanas: [
+    { id: 'produccion', numero: '00', label: 'Producción', pestanas: [
         { id: 'copywriting', label: 'Copywriting', color: '#5B7CFF', estados: ['idea', 'redaccion', 'optimizacion'] },
         { id: 'grabacion', label: 'Grabación', color: '#C2CC57', estados: ['grabacion'] },
         { id: 'edicion', label: 'Edición', color: '#2BB3C4', estados: ['edicion'] },
     ] },
-    { id: 'publicacion', numero: '02', label: 'Publicación', pestanas: [
+    { id: 'publicacion', numero: '01', label: 'Publicación', pestanas: [
         { id: 'montaje', label: 'Montaje', color: '#2FBF8F', estados: ['montaje', 'publicacion'] },
         { id: 'testeo', label: 'Testeo', color: '#E0A93F', estados: ['testeo'] },
         { id: 'escalado', label: 'Escalado', color: '#FF3FA4', estados: ['escalado'] },
@@ -64,6 +64,14 @@ const CRITERIOS_BASE = [
     { id: 'campana', nombre: 'Campaña', color: '#FF3FA4', orden: 84, soloAd: true, varios: true, valores: [] },
     { id: 'conjunto', nombre: 'Conjunto', color: '#2FBF8F', orden: 85, soloAd: true, valores: [] },
 ];
+// El ícono de cada criterio y valor de fábrica, y los países que llevan bandera.
+const ICONO_CRITERIO = { pais: 'pais', gancho: 'hook', funnel: 'conversion', canal: 'broadcast', recurso: 'marcador', finalidad: 'crecimiento', formato: 'plantilla',
+    version: 'version', momento: 'programar', campana: 'campana', conjunto: 'layers' };
+const ICONO_VALOR = { general: 'pais', visual: 'impresiones', auditivo: 'audio', pregunta: 'encuesta', dato: 'analitica', problema: 'pendiente', testimonio: 'comentarios',
+    setting: 'programar', launch: 'activar', social: 'compartidos', retargeting: 'regenerar', web: 'web', dm: 'dm', 'lead-magnet': 'lead-magnet', clase: 'clase-gratuita',
+    aplicacion: 'checklist', reel: 'reel', pizarron: 'pizarron', video: 'camara', story: 'historia', 'pizarron-hablo': 'pizarron', 'pizarron-apunto': 'clics',
+    ipad: 'plantilla', freestyle: 'microfono', pro: 'recortar', simple: 'checklist' };
+const CON_BANDERA = ['peru', 'espana', 'colombia', 'usa', 'mexico', 'panama', 'ecuador'];
 const MULTIPLES = new Set(['angulo', 'funnel', 'campana']);
 
 const ESTRUCTURA = [
@@ -82,18 +90,19 @@ const retocar = (vals, ret, ocultos) => vals.filter((v) => !(ocultos || []).incl
 
 /** Los criterios: los de fábrica con lo guardado encima (renombres, ocultos, orden) y los creados. */
 export function criteriosDe(docs) {
-    const out = CRITERIOS_BASE.map((c) => ({ ...c, base: true, valores: c.valores.map(([id, label, grupo]) => ({ id, label, ...(grupo ? { grupo } : {}) })) }));
+    const out = CRITERIOS_BASE.map((c) => ({ ...c, base: true, icono: ICONO_CRITERIO[c.id], valores: c.valores.map(([id, label, grupo]) => ({ id, label,
+        ...(CON_BANDERA.includes(id) ? { flag: id } : { icono: ICONO_VALOR[id] }), ...(grupo ? { grupo } : {}) })) }));
     Object.entries(docs || {}).forEach(([id, d]) => {
         if (id.startsWith('@') || !d) return;
         const base = out.find((c) => c.id === id);
         const propios = d.valores || [];
         if (base) {
-            Object.assign(base, d.nombre ? { nombre: d.nombre } : {}, d.color ? { color: d.color } : {},
+            Object.assign(base, d.nombre ? { nombre: d.nombre } : {}, d.color ? { color: d.color } : {}, d.icono ? { icono: d.icono } : {},
                 typeof d.varios === 'boolean' ? { varios: d.varios } : {});
             const todos = [...base.valores, ...propios.filter((v) => !base.valores.some((b) => b.id === v.id))];
             base.valores = ordenarValores(retocar(todos, d.vRetoques, d.vOcultos), d.ordenValores);
         } else {
-            out.push({ id, nombre: d.nombre || id, color: d.color || '#9AA6BF', orden: typeof d.orden === 'number' ? d.orden : 100,
+            out.push({ id, nombre: d.nombre || id, color: d.color || '#9AA6BF', icono: d.icono || 'etiqueta', orden: typeof d.orden === 'number' ? d.orden : 100,
                 varios: d.varios, valores: ordenarValores(retocar(propios, d.vRetoques, d.vOcultos), d.ordenValores) });
         }
     });
@@ -131,11 +140,12 @@ export const piezasDe = (piezas, cid, tipo) => piezas.filter((p) => p.creativoId
 export const sinEtiquetas = (t) => String(t ?? '').replace(/<(br|\/div|\/p)[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 export const palabras = (t) => { const x = sinEtiquetas(t).trim(); return x ? x.split(/\s+/).length : 0; };
-export const PPM = 150;
-export const duracion = (n, ppm = PPM) => {
-    const s = Math.round((n / ppm) * 60);
-    return s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
+/** Las palabras por minuto con que se calcula la duración (cada uno la ajusta a cómo habla, desde Configuración). */
+export const RITMOS = [120, 135, 150, 165, 180];
+export const ritmo = () => Number(localStorage.getItem('prd-ritmo')) || 150;
+export const segundosDe = (n) => Math.round((n / ritmo()) * 60);
+export const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+export const duracion = (n) => reloj(segundosDe(n));
 
 /** Los bloques del body: `bodyBloques` o, en lo viejo, el texto partido por línea en blanco. */
 export function bloquesDe(c) {
@@ -208,6 +218,13 @@ export function combosDe(c, piezas) {
 
 /** Cuántas versiones salen: hooks por recorridos de CTA. */
 export const versionesDe = (c, piezas) => piezasDe(piezas, c.id, 'hook').length * recorridosDe(c, piezas);
+
+/** Las palabras de un anuncio: su hook, el body con lo que cambia según ese hook, y sus CTA. */
+export function palabrasDeAnuncio(a, c, piezas) {
+    const h = piezas.find((p) => p.id === a.hookId);
+    const ctas = (a.ctaIds?.length ? a.ctaIds : [a.ctaId]).map((id) => piezas.find((p) => p.id === id)).filter(Boolean);
+    return palabras(h?.texto) + palabras(conHook(bloquesDe(c).join(' '), h, h ? [h] : [])) + ctas.reduce((n, p) => n + palabras(p.texto), 0);
+}
 
 /** Palabras promedio de un creativo: el body es fijo; hooks y CTAs se promedian. */
 export function palabrasPromedio(c, piezas) {

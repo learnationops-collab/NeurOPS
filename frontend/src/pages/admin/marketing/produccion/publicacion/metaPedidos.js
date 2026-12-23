@@ -25,6 +25,13 @@ const PAISES_ES = ['MX', 'PE', 'CO', 'EC', 'PA', 'CL', 'ES', 'AR', 'VE', 'BO', '
 const SALA_URL = 'https://institute.thelearnation.com/clase-hero/';
 
 export const cfgDe = (campana) => ({ ...CAMP_DEF, ...(campana?.cfg || {}) });
+// Lo que un conjunto puede cambiar de su campaña (`cfg` de su valor en el criterio Conjunto); el resto lo hereda.
+const DEL_CONJUNTO = ['destino', 'meta', 'presupuesto', 'publico', 'paises', 'edadMin', 'edadMax', 'genero', 'intereses', 'excluir', 'idioma', 'ubicacion', 'ubic'];
+export function cfgDeConjunto(campana, conjunto) {
+    const base = cfgDe(campana);
+    DEL_CONJUNTO.forEach((k) => { if (conjunto?.cfg?.[k] != null && !(k === 'presupuesto' && base.nivel === 'campana')) base[k] = conjunto.cfg[k]; });
+    return base;
+}
 export const esWeb = (c) => c.destino === 'web';
 const idiomaEspanol = (c) => (c.idioma === 'es' ? true : c.idioma === 'todos' ? false : (c.paises || []).some((p) => !PAISES_ES.includes(p)));
 

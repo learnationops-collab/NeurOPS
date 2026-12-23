@@ -37,7 +37,7 @@ export function Variable({ hook, k }) {
  * Una pieza de la hoja (un hook, un bloque del body o una CTA): el riel con la manija y el número, el papel si tiene,
  * el texto y las notas de las capas elegidas. Todo se guarda solo.
  */
-export default function Pieza({ cid, n, color, nombre, texto, onTexto, acting, onActing, post, onPost, capas, conFormato, grabada, papel, placeholder,
+export default function Pieza({ cid, n, color, nombre, texto, onTexto, acting, onActing, post, onPost, capas, conFormato, grabada, onGrabada, papel, placeholder,
     variable, arrastre, onDuplicar, onBorrar, children }) {
     const ref = useRef(null);
     const campo = useCampo(texto || '', onTexto);
@@ -60,7 +60,8 @@ export default function Pieza({ cid, n, color, nombre, texto, onTexto, acting, o
             <div className="prd-pieza__riel">
                 <span className="prd-manija" {...arrastre.manija}><GripVertical size={14} aria-hidden="true" /></span>
                 <i aria-hidden="true" />{dos(n)}
-                {grabada && <span className="prd-pieza__ok" data-tip="Ya está grabada"><Check size={13} aria-hidden="true" /></span>}
+                {onGrabada ? <button type="button" className="prd-casilla prd-casilla--ok" role="checkbox" aria-checked={!!grabada} aria-label={`${nombre}: ya está grabada`} data-tip={grabada ? 'Grabada' : 'Marcar grabada'} onClick={() => onGrabada(!grabada)}><Check size={11} aria-hidden="true" /></button>
+                    : grabada && <span className="prd-pieza__ok" data-tip="Ya está grabada"><Check size={13} aria-hidden="true" /></span>}
             </div>
             <div className="prd-pieza__cuerpo">
                 {papel}
@@ -70,7 +71,7 @@ export default function Pieza({ cid, n, color, nombre, texto, onTexto, acting, o
                 {capas.has('guion') && children}
                 {capas.has('acting') && <Nota titulo="Acting" color="#E0A93F" valor={acting} onGuardar={onActing} placeholder="Cómo lo actúo" />}
                 {capas.has('post') && <Nota titulo="Edición" color="#9B7BFF" valor={post} onGuardar={onPost} placeholder="Qué hace el editor acá" />}
-                <small className="prd-pieza__dur"><Clock size={11} aria-hidden="true" />{duracion(palabras(campo.value))}</small>
+                <small className="prd-pieza__dur"><Clock size={11} aria-hidden="true" />{duracion(palabras(campo.value))}<span data-tip="Caracteres">{String(campo.value || '').length}</span></small>
             </div>
             <div className="prd-pieza__acc">
                 {variable && !rico && capas.has('guion') && (

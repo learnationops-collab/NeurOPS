@@ -7,6 +7,7 @@ está, `META_ADS_TOKEN` (el de solo lectura del gasto, que alcanza para leer). L
 import json
 import logging
 import os
+from urllib.parse import urlencode
 
 import requests
 
@@ -16,6 +17,7 @@ logger = logging.getLogger(__name__)
 
 GRAPH = 'https://graph.facebook.com'
 POR_PEDIDO = 50
+NO_EXISTE = 100  # «Unsupported get request»: el id fue borrado o no es de esta cuenta
 
 
 class ErrorDeTool(Exception):
@@ -96,19 +98,25 @@ def post(ruta, data=None):
 
 
 def por_ids(ids, campos):
-    """{id: objeto} de varios ids, de a 50 (el máximo de `?ids=`). Los que no existen no vienen."""
+    """{id: objeto} de varios ids, por lotes de 50. Los que no existen no vienen; un error de Meta que no sea de un
+    objeto suelto (token, límite, versión) se avisa. Meta retiró `?ids=` en la v26: por eso va por `batch`."""
     out = {}
-    ids = [str(i) for i in ids if i]
+    ids = list(dict.fromkeys(str(i) for i in ids if i))
     for i in range(0, len(ids), POR_PEDIDO):
         grupo = ids[i:i + POR_PEDIDO]
-        try:
-            out.update(get('', {'ids': ','.join(grupo), 'fields': campos}))
-        except ErrorDeTool as e:
-            if len(grupo) == 1:
-                logger.info(f'[MARKETING_APP] {grupo[0]} no se pudo leer: {e.message}')
+        lote = [{'method': 'GET', 'relative_url': f'{uno}?' + urlencode({'fields': campos})} for uno in grupo]
+        respuestas = post('', {'batch': lote, 'include_headers': 'false'})
+        for uno, r in zip(grupo, respuestas):
+            # Meta deja en null lo que no llegó a contestar.
+            cuerpo = json.loads(r['body']) if r and r.get('body') else {}
+            if r and r.get('code') == 200:
+                out[uno] = cuerpo
                 continue
-            for uno in grupo:  # un id borrado hace fallar el pedido entero: se piden de a uno
-                out.update(por_ids([uno], campos))
+            e = cuerpo.get('error') or {}
+            if e.get('code') != NO_EXISTE:
+                raise ErrorDeTool(str(e.get('message') or 'Meta no contestó todo el pedido')[:900], code='upstream_error',
+                                  retryable=not e or e.get('code') in (1, 2, 4, 17, 32, 613), extra={'error_code': e.get('code')})
+            logger.info(f'[MARKETING_APP] {uno} no se pudo leer: {e.get("message")}')
     return out
 
 
