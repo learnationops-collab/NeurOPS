@@ -6,7 +6,9 @@ import { IconButton, Modal } from '../../../components/standard';
 import { Ayuda, Dona, fmt } from './Piezas';
 import { ETAPAS_FU, LISTAS, diaLargo, grupoDe, grupoVisible, hora, textoRango } from './calculos';
 
-const CONVERSACIONES = new Set(['entrantes', 'cualificados', 'links', 'aperturas', 'seguimientos', 'bienvenidas']);
+const CONVERSACIONES = new Set(['entrantes', 'cualificados', 'dolor', 'ofertas', 'links', 'aperturas', 'seguimientos', 'bienvenidas']);
+// Su grupo ya es la etapa de hoy: no se repite en el renglón.
+const POR_ETAPA = new Set(['cualificados', 'dolor', 'ofertas', 'links']);
 const SIN_CANAL = new Set(['bienvenidas']);
 
 function Barras({ items, dias, dia, color, onDia }) {
@@ -118,7 +120,7 @@ export default function ListaModal({ lista, items, canal, opts = {}, dias, desde
                                         <span>{hora(x.en)}</span>
                                         {lista === 'agendas' && x.quien && x.cliente && <span>@{String(x.quien).replace(/^@/, '')}</span>}
                                         {lista === 'agendas' && x.cita && <span>llamada {x.cita.slice(8, 10)}/{x.cita.slice(5, 7)}</span>}
-                                        {CONVERSACIONES.has(lista) && x.fase && lista !== 'cualificados' && lista !== 'links' && <span>hoy en {x.fase}</span>}
+                                        {CONVERSACIONES.has(lista) && x.fase && !POR_ETAPA.has(lista) && <span>hoy en {x.fase}</span>}
                                     </div>
                                 </div>
                                 {CONVERSACIONES.has(lista) && (

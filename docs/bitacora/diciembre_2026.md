@@ -1726,3 +1726,10 @@
 ### 23/12/2026 · Setting: CEREBRO y CEREBROS con su funnel (ADR-W635)
 - CEREBROS ya no sale «Sin funnel» y CEREBRO deja de decir 30-45: los dos muestran Lead magnet · 25-40, la edad de sus conjuntos.
 - Cuando el nombre de la campaña de Meta no dice el funnel (como ROAS MAX), se toma de la campaña del Inbox que tiene la palabra.
+
+### 23/12/2026 · Bugs reportados: Inbox trabado, orden de «#link» y dashboard de setting (#54–#57, ADR-W636)
+- Inbox: elegir una etapa con miles de chats (Conexión) ya no traba la página; se traen solo los del setter elegido y las filas se dibujan a medida que se baja.
+- Buscar «#link» ordena por la fecha en que se mandó, del último al primero, y muestra esa fecha.
+- Mis datos: el embudo suma Dolor y Ofertas, las esquinas ya no cortan el texto y usa todo el ancho.
+- Comparar muestra también las cantidades en las tasas, los entrantes y los seguimientos.
+- #53 (llamadas de Marlon fuera de su calendario) se cierra: lo había arreglado ADR-W566 el 12/12.

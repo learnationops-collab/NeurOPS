@@ -270,6 +270,8 @@
 .thalamus.inbox .cv-lista-cab{margin:0;padding:4px 8px 8px;font-size:11px}
 .thalamus.inbox .cv-lista ul{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:4px;align-content:start}
 .thalamus.inbox .cv :is(.cv-lista,.cv-detalle,.cv-ficha) > .ui-empty{margin:auto}
+/* En el Embudo, las tarjetas fuera de la vista no se dibujan (bug #57). */
+.thalamus.inbox .cv-embudo li{content-visibility:auto;contain-intrinsic-size:auto 92px}
 .thalamus.inbox .cv-item{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;border-radius:14px;border:1px solid transparent;
   background:none;color:inherit;cursor:pointer}
 .thalamus.inbox .cv-item:hover{background:var(--bg-element)}

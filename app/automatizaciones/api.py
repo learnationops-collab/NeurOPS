@@ -3,6 +3,7 @@
 Toda ruta exige sesión; la guarda vive en el before_request. Admin y dirección comercial arman y
 publican flujos. El setter entra a mirar (solo GET), como en Agendas 2.0.
 """
+import gzip
 import json
 
 from flask import Blueprint, jsonify, request
@@ -266,6 +267,16 @@ def borrar_flujo(flujo_id):
 TOPE_BANDEJA = 2000
 
 
+def _comprimida(datos):
+    """La lista pesa varios MB con una etapa grande: con gzip viaja cerca de la décima parte (bug #57)."""
+    respuesta = jsonify(datos)
+    if 'gzip' in request.headers.get('Accept-Encoding', ''):
+        respuesta.set_data(gzip.compress(respuesta.get_data(), 5))
+        respuesta.headers['Content-Encoding'] = 'gzip'
+        respuesta.headers.add('Vary', 'Accept-Encoding')
+    return respuesta
+
+
 @bp.route('/conversaciones', methods=['GET'])
 def listar_conversaciones():
     limite = min(max(request.args.get('limite', 100, type=int) or 100, 1), TOPE_BANDEJA)
@@ -292,12 +303,21 @@ def listar_conversaciones():
     pedidas = [f.strip()[:60] for f in (request.args.get('fases') or '').split(',') if f.strip()][:20]
     if pedidas:
         filas = fases.candidatas(consulta, pedidas).order_by(ultimo.c.ultimo.desc()).all()
+    elif patron:  # «#texto»: de lo último que se mandó a lo primero, no por la última charla (bug #54)
+        enviado = busqueda.ultima_coincidencia(patron, request.args.get('mes'))
+        filas = (consulta.join(enviado, enviado.c.contacto_id == IgContacto.id)
+                 .order_by(enviado.c.en.desc()).limit(limite).all())
     else:
         filas = consulta.order_by(ultimo.c.ultimo.desc()).limit(limite).all()
     ahora = servicio.ahora()
     ids = [c.id for c, _, _, _ in filas]
-    ejecuciones = bandeja.ultimas_ejecuciones(ids)
     asignados = bandeja.asignaciones(ids)
+    # Etapa y setter elegidos: solo las suyas, antes de calcular lo demás (Conexión sola son miles, bug #57).
+    setter_id = request.args.get('asignado', type=int)
+    if pedidas and setter_id:
+        filas = [f for f in filas if (asignados.get(f[0].id) or {}).get('id') == setter_id]
+        ids = [c.id for c, _, _, _ in filas]
+    ejecuciones = bandeja.ultimas_ejecuciones(ids)
     etiquetas = tags_service.de(TARGET_IG_CONTACT, ids)
     from app.automatizaciones import seguimientos  # importa el motor (por `escribir`): solo cuando se usa
     proximos = seguimientos.proximos(ids)
@@ -379,7 +399,7 @@ def listar_conversaciones():
             'coincide': coinciden.get(contacto.id),
             **avance.get(contacto.id, {}),
         })
-    return jsonify({'conversaciones': salida, 'mediana_respuesta': bandeja.mediana_respuesta(ahora),
+    return _comprimida({'conversaciones': salida, 'mediana_respuesta': bandeja.mediana_respuesta(ahora),
                     'medianas_setters': bandeja.medianas_por_setter(ahora),
                     'broadcasts': bandeja_broadcast.recientes(),
                     'human_agent': escribir.human_agent_aprobado(current_user.id)})

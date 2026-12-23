@@ -128,9 +128,10 @@ def candidatas(consulta, pedidas):
     """Acota la consulta de la bandeja a las que pueden estar en esas fases (Ops y Ventas, 14/12/2026: «si se elige una
     etapa, que traiga a todos los de esa etapa»). La fase efectiva se calcula después; esto solo evita calcularla para
     todos. Una marcada en la fase cuenta; Link también por la sub-etapa vieja (el link enviado). Apertura, Conexión y
-    Confirmación salen de lo que pasó: con alguna de ellas no se acota."""
+    Confirmación salen de lo que pasó: con alguna de ellas solo se descartan las salidas que no se pidieron."""
     if set(pedidas) & set(_DERIVADAS):
-        return consulta
+        fuera = [f for f in SALIDAS if f not in pedidas]
+        return consulta.filter(db.or_(IgContacto.fase.is_(None), IgContacto.fase.notin_(fuera))) if fuera else consulta
     condicion = IgContacto.fase.in_(list(pedidas))
     if 'link' in pedidas:
         condicion = db.or_(condicion, IgContacto.etapa == 'link')

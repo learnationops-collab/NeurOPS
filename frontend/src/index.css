@@ -2051,7 +2051,8 @@ header.top-v6 {
 .ov.mid {
   align-items: center;
 }
-.md {
+/* Dentro de su overlay: suelta, `.md` también recortaba el dashboard del setter (bug #55). */
+.ov .md {
   width: 100%;
   max-width: 900px;
   /* v8 (mockup "Closer Workspace.html", 10/sep/2026): navy casi negro en vez del
@@ -2066,7 +2067,7 @@ header.top-v6 {
   color: var(--ln-text-out, #fff);
   text-align: left;
 }
-.md.sm {
+.ov .md.sm {
   max-width: 620px;
 }
 .mdh {

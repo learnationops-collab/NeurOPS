@@ -4,7 +4,7 @@
 // y Stats en un solo grupo. Arriba de la lista solo el buscador (en el Embudo va en la cabecera). La lista y el chat abierto
 // se vuelven a pedir solos cada 20 s. Con el teclado: ↑↓ cambian de conversación y Esc la cierra. Las sin leer
 // van al título de la pestaña y, con permiso, como aviso del escritorio (`useAvisos`).
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BarChart3, Bell, Kanban, Keyboard, ListChecks, MessageSquare, Search } from 'lucide-react';
 import { EmptyState, HeaderActions, InputGroup, Panel, Segmented, Select } from '../../components/standard';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,7 +18,7 @@ import AccionesVarias from './conversaciones/AccionesVarias';
 import Ordenar from './conversaciones/Ordenar';
 import Detalle from './conversaciones/Detalle';
 import Embudo from './conversaciones/Embudo';
-import Fila from './conversaciones/Fila';
+import Filas from './conversaciones/Filas';
 import ListaCab from './conversaciones/ListaCab';
 import MacroFiltro from './conversaciones/MacroFiltro';
 import MisTareas from './conversaciones/MisTareas';
@@ -46,6 +46,8 @@ import cadaVisible from '../../hooks/cadaVisible';
 const LIMITE = 500;
 // Los de un broadcast de taller van todos juntos (un taller son 300 a 400).
 const BROADCAST_TOPE = 1000;
+// Una etapa entera puede ser miles: se vuelve a pedir cada 2 min. Lo nuevo llega igual con la lista de siempre (`conLoNuevo`).
+const REFRESCO_ETAPA = 120000;
 const VISTAS = [
     { value: 'chats', label: 'Chats', icon: <MessageSquare size={14} /> },
     { value: 'embudo', label: 'Embudo', icon: <Kanban size={14} /> },
@@ -71,11 +73,19 @@ function useAhora() {
     return ahora;
 }
 
+// La etapa entera con lo último de la bandeja encima (cada 20 s): lo que cambió se ve sin volver a pedirla (bug #57).
+function conLoNuevo(deEtapa, lista) {
+    const nuevas = new Map(lista.map((c) => [c.id, c]));
+    const estan = new Set(deEtapa.map((c) => c.id));
+    return [...deEtapa.map((c) => nuevas.get(c.id) || c), ...lista.filter((c) => !estan.has(c.id))];
+}
+
 // La lista: al buscar, a los 250 ms; después, cada REFRESCO sin vaciar lo que se ve. `vuelta` la pide ya.
 // `broadcast` (ADR-W369): todos los de ese broadcast de taller; '' no pide nada. `fases`: todas las de esas etapas.
-function useConversaciones(buscar, limite, broadcast = null, fases = null, mes = '') {
+// `asignado`: con `fases`, solo las de ese setter. `cada`: cada cuánto se vuelve a pedir.
+function useConversaciones(buscar, limite, { broadcast = null, fases = null, mes = '', asignado = null, cada = REFRESCO } = {}) {
     const conMes = buscar.trim() && mes ? mes : '';
-    const clave = `conversaciones:${buscar.trim()}${broadcast ? `|${broadcast}` : ''}${fases ? `|fases:${fases}` : ''}${conMes ? `|mes:${conMes}` : ''}`;
+    const clave = `conversaciones:${buscar.trim()}${broadcast ? `|${broadcast}` : ''}${fases ? `|fases:${fases}|de:${asignado || ''}` : ''}${conMes ? `|mes:${conMes}` : ''}`;
     // Lo guardado va con su clave: al cambiar de broadcast no se muestran los números del anterior.
     const [guardado, setGuardado] = useState(() => ({ clave, datos: recordado(clave) }));
     const datos = guardado.clave === clave ? guardado.datos : recordado(clave);
@@ -84,13 +94,13 @@ function useConversaciones(buscar, limite, broadcast = null, fases = null, mes =
     useEffect(() => {
         if (broadcast === '') return undefined;
         let vivo = true;
-        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite, broadcast, fases, conMes)
+        const pedir = () => inboxApi.conversaciones(buscar.trim(), limite, broadcast, fases, conMes, asignado)
             .then((d) => { recordar(clave, d); if (vivo) { setGuardado({ clave, datos: d }); setError(null); } })
             .catch(() => { if (vivo) setError('No se pudieron cargar las conversaciones'); });
         const primera = setTimeout(pedir, vuelta ? 0 : 250);
-        const parar = cadaVisible(pedir, REFRESCO);
+        const parar = cadaVisible(pedir, cada);
         return () => { vivo = false; clearTimeout(primera); parar(); };
-    }, [buscar, vuelta, limite, broadcast, fases, conMes, clave]);
+    }, [buscar, vuelta, limite, broadcast, fases, conMes, asignado, cada, clave]);
     const recargar = useCallback(() => setVuelta((v) => v + 1), []);
     return [datos, error, recargar];
 }
@@ -144,12 +154,12 @@ export default function Conversaciones() {
     const [limite, setLimite] = useState(LIMITE);
     // Buscar dentro de un mes (Sales Team, 19/12/2026): Pau y Eli corroboran los links que mandaron.
     const [mes, setMes] = useState('');
-    const [datos, error, recargar] = useConversaciones(buscar, limite, null, null, mes);
+    const [datos, error, recargarLista] = useConversaciones(buscar, limite, { mes });
     const ahora = useAhora();
 
     // Lo que acabo de leer deja de contar como «sin leer» sin esperar a la próxima vuelta (hasta que llegue otro).
-    const leida = (c) => (c.sin_leer && leidas[c.id] && new Date(c.ultimo_en) <= leidas[c.id] ? { ...c, sin_leer: 0 } : c);
-    const lista = (datos?.conversaciones || []).map(leida);
+    const leida = useCallback((c) => (c.sin_leer && leidas[c.id] && new Date(c.ultimo_en) <= leidas[c.id] ? { ...c, sin_leer: 0 } : c), [leidas]);
+    const lista = useMemo(() => (datos?.conversaciones || []).map(leida), [datos, leida]);
     const marcarLeida = useCallback((id) => setLeidas((l) => ({ ...l, [id]: new Date() })), []);
     // Buscando, se ve todo lo que encontró: el filtro de la bandeja escondía los resultados (ADR-W294).
     const buscando = Boolean(buscar.trim());
@@ -157,15 +167,25 @@ export default function Conversaciones() {
     // demás filtros (a los que no contestaron todavía no los tiene nadie).
     const recientes = datos?.broadcasts || [];
     const bcTaller = filtro.canal === 'wa' && filtro.broadcast && recientes.some((b) => b.nombre === filtro.broadcast) ? filtro.broadcast : '';
-    const [datosBc] = useConversaciones(buscar, BROADCAST_TOPE, bcTaller);
+    const [datosBc] = useConversaciones(buscar, BROADCAST_TOPE, { broadcast: bcTaller });
     const delBroadcast = bcTaller ? (datosBc?.conversaciones || []) : null;
     const enBroadcast = delBroadcast && delBroadcast.filter((c) => !filtro.respuesta || (c.broadcast_contesto !== false) === (filtro.respuesta === 'si'));
     // Con etapas elegidas (Ops y Ventas, 14/12/2026): el servidor trae todas las de esas etapas, no solo las cargadas.
     const fasesPedidas = !buscando && !bcTaller && filtro.fases?.length ? [...filtro.fases].sort().join(',') : '';
-    const [datosFases] = useConversaciones('', null, fasesPedidas ? null : '', fasesPedidas || null);
-    const deFases = fasesPedidas ? (datosFases?.conversaciones || []).map(leida) : null;
-    const visibles = useOrdenEstable(enBroadcast || filtrar(deFases || lista, buscando ? { ...VACIO, conCerradas: true, ahora } : { ...filtro, ahora }),
-        `${JSON.stringify(filtro)}|${buscar.trim()}`);
+    const [datosFases, , recargarFases] = useConversaciones('', null, { broadcast: fasesPedidas ? null : '', fases: fasesPedidas || null,
+        asignado: typeof filtro.asignado === 'number' ? filtro.asignado : null, cada: REFRESCO_ETAPA });
+    const deFases = useMemo(() => (fasesPedidas ? conLoNuevo((datosFases?.conversaciones || []).map(leida), lista) : null),
+        [fasesPedidas, datosFases, leida, lista]);
+    const recargar = useCallback(() => { recargarLista(); recargarFases(); }, [recargarLista, recargarFases]);
+    // Con «#texto», del último mensaje encontrado al primero (bug #54).
+    const porTexto = buscando && buscar.trim().startsWith('#');
+    const filtradas = useMemo(() => {
+        const f = filtrar(deFases || lista, buscando ? { ...VACIO, conCerradas: true, ahora } : { ...filtro, ahora });
+        return porTexto ? f.sort((a, b) => (b.coincide?.en || '').localeCompare(a.coincide?.en || '')) : f;
+    }, [deFases, lista, buscando, porTexto, filtro, ahora]);
+    const claveLista = `${JSON.stringify(filtro)}|${buscar.trim()}|${mes}`;
+    const estables = useOrdenEstable(enBroadcast || filtradas, claveLista);
+    const visibles = porTexto && !enBroadcast ? filtradas : estables;
     // El Embudo tampoco reacomoda la tarjeta a la que se acaba de escribir.
     const enEmbudo = useOrdenEstable(filtrar(lista, { ...filtro, ahora, conCerradas: true }), `embudo|${JSON.stringify(filtro)}`);
     const orden = ordenDe(filtro);
@@ -223,13 +243,13 @@ export default function Conversaciones() {
                 {buscando
                     ? (
                         <div className="cv-buscando-cab">
-                            <p className="t-cap mut40 cv-buscando">{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}, sin los filtros de la bandeja{buscar.trim().startsWith('#') ? ' · en lo que le escribió el equipo' : ''}</p>
+                            <p className="t-cap mut40 cv-buscando">{visibles.length} {visibles.length === 1 ? 'resultado' : 'resultados'}, sin los filtros de la bandeja{buscar.trim().startsWith('#') ? ' · en lo que le escribió el equipo, del último enviado al primero' : ''}</p>
                             <Select size="sm" label="Mes" value={mes} options={MESES} onChange={setMes} />
                         </div>
                     )
                     : <ListaCab visibles={visibles} orden={orden} ahora={ahora} />}
-                <ul>{visibles.map((c) => <Fila key={c.id} c={c} ahora={ahora} yo={yo} conAsignado={conAsignado} elegida={elegida === c.id} borrador={borradores[c.id]} onElegir={setElegida}
-                    eligiendo={eligiendo} marcada={marcadas.includes(c.id)} onMarcar={marcar} fases={filtro.fases} ver={ajustes.ver} />)}</ul>
+                <Filas key={claveLista} visibles={visibles} ahora={ahora} yo={yo} conAsignado={conAsignado} elegida={elegida} borradores={borradores} onElegir={setElegida}
+                    eligiendo={eligiendo} marcadas={marcadas} onMarcar={marcar} fases={filtro.fases} ver={ajustes.ver} />
                 {cargarMas}
                 {eligiendo ? (
                     <AccionesVarias visibles={visibles} marcadas={marcadas} onMarcarTodas={setMarcadas} onEtiquetar={() => setEtiquetando(true)}
@@ -293,7 +313,7 @@ export default function Conversaciones() {
                 </div>
             )}
             {etiquetando && (
-                <EtiquetarVarias conversaciones={lista.filter((c) => marcadas.includes(c.id))} onCerrar={() => setEtiquetando(false)}
+                <EtiquetarVarias conversaciones={visibles.filter((c) => marcadas.includes(c.id))} onCerrar={() => setEtiquetando(false)}
                     onHecho={() => { setEtiquetando(false); dejarDeElegir(); recargar(); }} />
             )}
             {/* El recorrido de seguimientos (ADR-W255): portada y pasos sobre el Inbox de verdad. */}

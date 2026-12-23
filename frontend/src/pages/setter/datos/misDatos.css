@@ -1,7 +1,7 @@
 /* Mis datos del setter (ADR-W601). Los colores de los datos son los mismos en todos los temas, más profundos en claro;
    las agendas siguen al color de marca. Lo demás lee el tema (`--ln-*`). */
 .md{
-  --md-ent:#8fb4ff;--md-cual:#a98bff;--md-link:#4fd1ff;--md-ag:var(--ln-brand,#ff5fb0);--md-show:#3ecf8e;--md-venta:#ffd166;
+  --md-ent:#8fb4ff;--md-cual:#a98bff;--md-dolor:#8f9bff;--md-oferta:#6bb8ff;--md-link:#4fd1ff;--md-ag:var(--ln-brand,#ff5fb0);--md-show:#3ecf8e;--md-venta:#ffd166;
   --md-cmp:#f5b84a;--md-gris:#7b8099;--md-mal:#f87171;--md-gris2:#8a8fa8;--md-gris3:#5d6178;--md-info:#5aa9ff;--md-bnv:#ff9f5a;--md-inb:#b48cff;
   --md-linea:var(--ln-border-subtle,rgba(255,255,255,.1));--md-suave:var(--ln-inset-bg,rgba(255,255,255,.04));
   --md-tin:var(--ln-text-in,#fff);--md-tmu:var(--ln-text-muted,rgba(255,255,255,.6));--md-tfa:var(--ln-text-faint,rgba(255,255,255,.4));
@@ -9,7 +9,7 @@
   display:grid;gap:18px;align-content:start;padding-bottom:90px;color:var(--md-tin)
 }
 [data-tema-modo="claro"] .md{
-  --md-ent:#3B6FD8;--md-cual:#6D4FD8;--md-link:#0891B2;--md-show:#0E7E5C;--md-venta:#B7791F;--md-cmp:#B45309;--md-gris:#64748B;
+  --md-ent:#3B6FD8;--md-cual:#6D4FD8;--md-dolor:#5057D6;--md-oferta:#2F7FC4;--md-link:#0891B2;--md-show:#0E7E5C;--md-venta:#B7791F;--md-cmp:#B45309;--md-gris:#64748B;
   --md-mal:#BE3726;--md-gris2:#94A3B8;--md-gris3:#CBD5E1;--md-info:#27599F;--md-bnv:#C2410C;--md-inb:#7C3AED
 }
 [data-tema="learnation"][data-tema-modo="oscuro"] .md{--md-ag:#ff5fb0}
@@ -39,7 +39,8 @@
 .md-delta--up{color:var(--md-show);background:color-mix(in srgb,var(--md-show) 14%,transparent)}
 .md-delta--down{color:var(--md-mal);background:color-mix(in srgb,var(--md-mal) 14%,transparent)}
 .md-delta--eq{color:var(--md-tmu);background:var(--md-suave)}
-.md-vs{font-size:11px;color:var(--md-tfa);font-weight:700}
+.md-vs{font-size:11px;color:var(--md-tfa);font-weight:700;white-space:nowrap}
+.md-vs--cmp{color:var(--md-cmp)}
 .md-clic{cursor:pointer}
 .md-vacio{color:var(--md-tmu);font-size:12.5px;padding:8px 0}
 .md-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--md-tmu);font-weight:600}
@@ -49,16 +50,16 @@
 
 /* recorrido */
 .md-heroe{padding:22px 22px 16px;overflow:hidden}
-.md-recorrido{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.md-recorrido{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 .md-cinta{position:absolute;left:0;right:0;top:112px;height:150px;width:100%;pointer-events:none}
-.md-paso{position:relative;padding:0 14px;min-width:0;display:flex;flex-direction:column;gap:6px;border-radius:14px;transition:background .2s;
+.md-paso{position:relative;padding:0 12px;min-width:0;display:flex;flex-direction:column;gap:6px;border-radius:14px;transition:background .2s;
   border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .md-paso:hover{background:color-mix(in srgb,var(--c) 6%,transparent)}
 .md-paso+.md-paso{border-left:1px dashed var(--md-linea);border-radius:0 14px 14px 0}
-.md-paso .md-rot{display:flex;align-items:center;gap:7px;color:color-mix(in srgb,var(--c) 70%,var(--md-tin))}
+.md-paso .md-rot{display:flex;align-items:center;gap:6px;letter-spacing:.06em;color:color-mix(in srgb,var(--c) 70%,var(--md-tin))}
 .md-paso .md-rot i{width:8px;height:8px;border-radius:3px;background:var(--c)}
-.md-paso-n{font-size:40px;font-weight:900;line-height:1;color:var(--md-tin);letter-spacing:-.04em}
-.md-paso-meta{display:flex;align-items:center;gap:6px;min-height:22px;flex-wrap:wrap}
+.md-paso-n{font-size:clamp(26px,2.6vw,36px);height:40px;display:flex;align-items:center;font-weight:900;line-height:1;color:var(--md-tin);letter-spacing:-.04em}
+.md-paso-meta{display:flex;align-items:center;gap:4px 6px;height:42px;align-content:flex-start;flex-wrap:wrap}
 .md-paso-espacio{height:156px}
 .md-paso-pie{font-size:11.5px;color:var(--md-tmu);font-weight:600;line-height:1.35;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .md-paso-ver{font-size:11px;font-weight:900;color:var(--c);opacity:0;transition:opacity .2s}
@@ -79,7 +80,7 @@ button.md-tasa{cursor:pointer}
 .md-tasa-v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .md-tasa-v b{font-size:24px;font-weight:900;color:var(--md-tin);line-height:1}
 .md-tasa small{font-size:11.5px;color:var(--md-tmu);font-weight:600}
-.md-tasa small em{font-style:normal;color:var(--md-cmp)}
+.md-tasa small em{display:block;font-style:normal;color:var(--md-cmp)}
 
 .md-g2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px}
 .md-g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -133,6 +134,7 @@ button.md-tasa{cursor:pointer}
 .md-fu-pista i em{position:absolute;left:0;right:0;bottom:0;background:var(--md-show);opacity:.9}
 .md-fu-marca{position:absolute;left:-5px;right:-5px;height:3px;border-radius:2px;background:var(--md-cmp)}
 .md-fu-col small{font-size:11px;font-weight:700;color:var(--md-tmu)}
+.md-fu-col .md-fu-cmp{color:var(--md-cmp)}
 .md-fu-r{font-size:11.5px;font-weight:900;color:var(--md-show)}
 
 /* canales */
@@ -216,9 +218,10 @@ button.md-tasa{cursor:pointer}
 @media (max-width:1050px){
   .md-g2,.md-g2b{grid-template-columns:1fr}
   .md-tasas{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .md-recorrido{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}
+  .md-recorrido{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:18px}
   .md-cinta,.md-paso-espacio,.md-conv{display:none}
-  .md-paso:nth-child(4){border-left:0}
+  .md-paso-meta{height:auto;min-height:22px}
+  .md-cinta+.md-paso,.md-cinta+.md-paso~.md-paso:nth-child(4n+2){border-left:0}
 }
 @media (max-width:820px){
   .md .ui-modal.md-modal{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
@@ -228,7 +231,7 @@ button.md-tasa{cursor:pointer}
 @media (max-width:640px){
   .md-tasas{grid-template-columns:1fr}
   .md-recorrido{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .md-paso:nth-child(odd){border-left:0}
+  .md-cinta~.md-paso:nth-child(even){border-left:0}
   .md-pais,.md-pais-cab{grid-template-columns:110px minmax(0,1fr) 48px 60px;gap:8px}
 }
 @media (prefers-reduced-motion:reduce){

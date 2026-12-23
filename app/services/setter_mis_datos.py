@@ -8,6 +8,8 @@ y arma el día a día con esas mismas listas, así el número y la lista no pued
 Las listas:
   · entrantes      conversaciones cuyo primer mensaje del lead cayó en el período; grupo: cual, sin, nolead, inab.
   · cualificados   los entrantes cualificados; grupo: la etapa en que están hoy.
+  · dolor          las que en el período llegaron a Dolor o más adelante (Oferta, Link); grupo: la etapa de hoy.
+  · ofertas        lo mismo, desde Oferta. Una que saltó etapas cuenta en las anteriores: el embudo siempre baja.
   · links          a las que se les mandó el link de agenda (`primer_link`); grupo: la etapa de hoy.
   · aperturas      a las que el setter les escribió a mano por primera vez; grupo: resp o sin.
   · seguimientos   follow-ups; grupo: «etapa:resp» o «etapa:sin» (entrantes, dolor, oferta, link o una agregada).
@@ -69,6 +71,16 @@ def _respondido(hechos, respondidos):
     return salida
 
 
+def _llegaron(detalle, zona, etapas):
+    """Las conversaciones que pasaron por alguna de esas etapas del embudo, una vez cada una, con la primera fecha."""
+    primera = {}
+    for etapa in etapas:
+        for x in detalle.get(f'embudo.{etapa}', []):
+            if x['id'] not in primera or x['en'] < primera[x['id']]['en']:
+                primera[x['id']] = x
+    return [_item(x, zona, x.get('fase') or 'sin_fase') for x in primera.values()]
+
+
 def _grupo_agenda(f):
     key = f['post_call']['key']
     if key == 'pendiente':
@@ -101,6 +113,8 @@ def listas(setter, desde, hasta):
             if g == 'cual':
                 cualificados.append(_item(x, zona, x.get('fase') or 'sin_fase'))
 
+    dolor = _llegaron(d, zona, ('dolor', 'oferta', 'link'))
+    ofertas = _llegaron(d, zona, ('oferta', 'link'))
     links = [_item(x, zona, _ETAPA_LINK.get(x.get('fase'), 'antes')) for x in d.get('embudo.link', [])]
     aperturas = [_item(x, zona, g) for canal in ('anuncios', 'inbound')
                  for x, g in _respondido(d.get(f'{canal}.ap_entrantes', []), d.get(f'{canal}.ap_entrantes_resp', []))]
@@ -120,7 +134,7 @@ def listas(setter, desde, hasta):
                         'en': f'{creada}Z' if creada and '+' not in creada else creada, 'dia': _dia(f.get('creada'), zona), 'cita': f.get('fecha'),
                         'canal': usuarios.get(ig), 'grupo': _grupo_agenda(f), 'pais': f.get('pais'),
                         'pais_label': paises_lectura.ETIQUETAS.get(f.get('pais'))})
-    return {'entrantes': entrantes, 'cualificados': cualificados, 'links': links, 'aperturas': aperturas,
+    return {'entrantes': entrantes, 'cualificados': cualificados, 'dolor': dolor, 'ofertas': ofertas, 'links': links, 'aperturas': aperturas,
             'seguimientos': seguimientos, 'bienvenidas': bienvenidas, 'agendas': agendas}
 
 

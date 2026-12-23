@@ -21,13 +21,13 @@ function Anillo({ v, c, b, comparando }) {
 export default function Tasas({ m, base, comparando, etiqueta, onAbrir }) {
     const tb = base?.tasas || {};
     const tasas = [
-        { k: 'cualificacion', l: 'Cualificación', c: 'var(--md-cual)', sub: `${fmt(m.cualificados)} de ${fmt(m.entrantes)} entrantes`,
+        { k: 'cualificacion', l: 'Cualificación', c: 'var(--md-cual)', de: (x) => `${fmt(x.cualificados)} de ${fmt(x.entrantes)}`, que: 'entrantes',
             abrir: () => onAbrir('entrantes', { filtro: ['cual'] }) },
-        { k: 'apertura', l: 'Apertura', c: 'var(--md-info)', sub: `${fmt(m.aperturas)} aperturas de ${fmt(m.entrantes)}`,
+        { k: 'apertura', l: 'Apertura', c: 'var(--md-info)', de: (x) => `${fmt(x.aperturas)} de ${fmt(x.entrantes)}`, que: 'entrantes',
             abrir: () => onAbrir('aperturas') },
-        { k: 'respuesta', l: 'Respuesta a aperturas', c: 'var(--md-link)', sub: `${fmt(m.apResp)} de ${fmt(m.aperturas)} respondieron`,
+        { k: 'respuesta', l: 'Respuesta a aperturas', c: 'var(--md-link)', de: (x) => `${fmt(x.apResp)} de ${fmt(x.aperturas)}`, que: 'respondieron',
             abrir: () => onAbrir('aperturas', { filtro: ['resp'] }) },
-        { k: 'bienvenidas', l: 'Bienvenidas', c: 'var(--md-bnv)', sub: `${fmt(m.bnvResp)} de ${fmt(m.bnv)} respondieron`,
+        { k: 'bienvenidas', l: 'Bienvenidas', c: 'var(--md-bnv)', de: (x) => `${fmt(x.bnvResp)} de ${fmt(x.bnv)}`, que: 'respondieron',
             abrir: () => onAbrir('bienvenidas') },
     ];
     return (
@@ -39,7 +39,7 @@ export default function Tasas({ m, base, comparando, etiqueta, onAbrir }) {
                         <Anillo v={v} c={t.c} b={b} comparando={comparando} />
                         <span className="md-rot">{t.l}</span>
                         <span className="md-tasa-v"><b className="num">{v == null ? '—' : `${v}%`}</b><Delta actual={v} base={b} puntos /></span>
-                        <small>{t.sub}{comparando && b != null && <> · <em>{etiqueta} {b}%</em></>}</small>
+                        <small>{t.de(m)} {t.que}{comparando && b != null && <em>{etiqueta}: {b}% · {t.de(base)}</em>}</small>
                     </button>
                 );
             })}

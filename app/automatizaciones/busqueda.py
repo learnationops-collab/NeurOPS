@@ -55,6 +55,14 @@ def filtrar(consulta, buscar, mes=None):
     return consulta, None
 
 
+def ultima_coincidencia(patron, mes=None):
+    """Subconsulta (contacto_id, en): cuándo le mandó el equipo por última vez lo buscado, para ordenar por eso (bug #54)."""
+    return (db.session.query(IgMensaje.contacto_id, db.func.max(IgMensaje.enviado_en).label('en'))
+            .filter(IgMensaje.direccion == IgMensaje.SALIENTE, _columna(IgMensaje.texto).like(patron),
+                    *_en_rango(rango_del_mes(mes)))
+            .group_by(IgMensaje.contacto_id).subquery())
+
+
 def coincidencias(ids, patron, mes=None):
     """{contacto_id: {id, texto, en}}: el último mensaje del equipo que coincide (en ese mes, si se eligió), para
     mostrarlo en la fila."""

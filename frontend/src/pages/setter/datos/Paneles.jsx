@@ -17,7 +17,7 @@ export function Entrantes({ ag, canal, m, base, comparando, etiqueta, onAbrir })
                 {partes.map((p) => (
                     <button key={p.k} type="button" className="md-item" onClick={() => onAbrir('entrantes', { filtro: [p.k] })}>
                         <i style={{ background: p.c }} />
-                        <span>{p.l}{comparando && base && <em> · {etiqueta} {pct(gb[p.k] || 0, base.entrantes) ?? '—'}%</em>}</span>
+                        <span>{p.l}{comparando && base && <em> · {etiqueta} {fmt(gb[p.k] || 0)} ({pct(gb[p.k] || 0, base.entrantes) ?? '—'}%)</em>}</span>
                         <b className="num">{fmt(p.n)}</b><small className="num">{pct(p.n, m.entrantes) ?? '—'}%</small>
                     </button>
                 ))}
@@ -71,7 +71,7 @@ export function Seguimientos({ m, base, comparando, etiqueta, onAbrir }) {
                     return (
                         <button key={e.k} type="button" className="md-fu-col" onClick={() => onAbrir('seguimientos', { filtro: [`${e.k}:resp`, `${e.k}:sin`] })}
                             aria-label={`${e.l}: ${e.n} seguimientos, ${pct(e.resp, e.n) ?? '—'}% respondió`}>
-                            <b className="num">{fmt(e.n)}</b>
+                            <b className="num">{fmt(e.n)}{b && <small className="md-fu-cmp"> vs {fmt(b.n)}</small>}</b>
                             <span className="md-fu-pista">
                                 <i style={{ height: `${(e.n / tope) * 100}%`, animationDelay: `${i * 80}ms` }}>
                                     <em style={{ height: `${pct(e.resp, e.n) || 0}%` }} />

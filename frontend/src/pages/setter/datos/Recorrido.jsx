@@ -10,8 +10,12 @@ function pasosDe(m, comision) {
             pie: `${fmt(m.noLead)} no leads · ${fmt(m.inab)} in-abribles` },
         { k: 'cualificados', l: 'Cualificados', n: m.cualificados, c: 'var(--md-cual)', lista: 'cualificados',
             pie: `${pct(m.cualificados, m.entrantes) ?? '—'}% de los entrantes` },
+        { k: 'dolor', l: 'Dolor', n: m.dolor, c: 'var(--md-dolor)', lista: 'dolor',
+            pie: `${pct(m.dolor, m.cualificados) ?? '—'}% de los cualificados` },
+        { k: 'ofertas', l: 'Ofertas', n: m.ofertas, c: 'var(--md-oferta)', lista: 'ofertas',
+            pie: `${pct(m.ofertas, m.dolor) ?? '—'}% de los que llegaron a Dolor` },
         { k: 'links', l: 'Links', n: m.links, c: 'var(--md-link)', lista: 'links',
-            pie: `${pct(m.links, m.cualificados) ?? '—'}% de los cualificados` },
+            pie: `${pct(m.links, m.ofertas) ?? '—'}% de las ofertas` },
         { k: 'agendas', l: 'Agendas', n: m.agendas, c: 'var(--md-ag)', lista: 'agendas',
             pie: `${pct(m.agendas, m.links) ?? '—'}% de los links` },
         { k: 'show', l: 'Show up', n: m.show, c: 'var(--md-show)', lista: 'agendas', filtro: ['asistio', 'venta'],
@@ -20,8 +24,6 @@ function pasosDe(m, comision) {
             pie: comision ? `$ ${fmt(comision.commission)} de comisión en el mes` : `${pct(m.ventas, m.show) ?? '—'}% de los que se presentaron` },
     ];
 }
-
-const VALOR = { entrantes: 'entrantes', cualificados: 'cualificados', links: 'links', agendas: 'agendas', show: 'show', ventas: 'ventas' };
 
 function Cinta({ pasos, base, comparando }) {
     const [ref, W] = useAncho();
@@ -47,7 +49,7 @@ function Cinta({ pasos, base, comparando }) {
                     {pasos.map((p, i) => {
                         const h = alto(p.n), x0 = i * col + 14, x1 = (i + 1) * col - 14;
                         const q = pasos[i + 1];
-                        const hb = comparando && base ? alto(base[VALOR[p.k]]) : null;
+                        const hb = comparando && base ? alto(base[p.k]) : null;
                         return (
                             <g key={p.k}>
                                 <rect x={x0} y={mid - h / 2} width={Math.max(0, x1 - x0)} height={h} rx={Math.min(12, h / 2)} fill={`url(#md-gc${i})`}
@@ -82,9 +84,9 @@ export default function Recorrido({ m, base, comparando, etiqueta, comision, onA
             <div className="md-recorrido">
                 <Cinta pasos={pasos} base={base} comparando={comparando} />
                 {pasos.map((p, i) => {
-                    const b = base ? base[VALOR[p.k]] : null;
+                    const b = base ? base[p.k] : null;
                     const conv = i ? pct(p.n, pasos[i - 1].n) : null;
-                    const convB = i && base && comparando ? pct(b, base[VALOR[pasos[i - 1].k]]) : null;
+                    const convB = i && base && comparando ? pct(b, base[pasos[i - 1].k]) : null;
                     return (
                         <button key={p.k} type="button" className="md-paso" style={{ '--c': p.c }} onClick={() => onAbrir(p.lista, { filtro: p.filtro })}
                             aria-label={`${p.l}: ${p.n}. Ver la lista`}>
@@ -97,7 +99,7 @@ export default function Recorrido({ m, base, comparando, etiqueta, comision, onA
                             <span className="md-paso-n num"><Cuenta valor={Math.round(p.n)} /></span>
                             <span className="md-paso-meta">
                                 <Delta actual={p.n} base={b} />
-                                {b != null && <span className="md-vs">vs {etiqueta}{comparando ? ` · ${fmt(b)}` : ''}</span>}
+                                {b != null && <span className={`md-vs num${comparando ? ' md-vs--cmp' : ''}`} title={`${etiqueta}: ${fmt(b)}`}>vs {fmt(b)}</span>}
                             </span>
                             <span className="md-paso-espacio" />
                             <span className="md-paso-pie"><span>{p.pie}</span><span className="md-paso-ver">Ver ›</span></span>

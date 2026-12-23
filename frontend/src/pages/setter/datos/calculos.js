@@ -4,6 +4,14 @@
 // forma: { lista: [[dia, canal, grupo, n]] }.
 
 // Cada lista: su rótulo, qué es y sus grupos [clave, rótulo, color].
+const ETAPAS_HOY = [['apertura', 'Apertura', 'var(--md-gris)'], ['conexion', 'Conexión', 'var(--md-ent)'],
+    ['dolor', 'Dolor', 'var(--md-cual)'], ['consecuencia', 'Consecuencia', 'var(--md-cual)'],
+    ['compromiso', 'Compromiso', 'var(--md-cual)'], ['propuesta', 'Propuesta', 'var(--md-ent)'],
+    ['link', 'Link', 'var(--md-link)'], ['confirmacion', 'Agendó', 'var(--md-show)'],
+    ['nolead', 'No lead', 'var(--md-gris2)'], ['inabrible', 'In-abrible', 'var(--md-gris3)'],
+    ['sin_fase', 'Sin etapa', 'var(--md-gris3)']];
+const OTRA_ETAPA = ['Otra etapa', 'var(--md-gris3)'];
+
 export const LISTAS = {
     entrantes: {
         titulo: 'Entrantes', ayuda: 'Te escribieron por primera vez en el período. Abajo, cómo quedaron.',
@@ -12,13 +20,15 @@ export const LISTAS = {
     },
     cualificados: {
         titulo: 'Cualificados', ayuda: 'Entrantes cualificados, agrupados por la etapa en la que están hoy.',
-        grupos: [['apertura', 'Apertura', 'var(--md-gris)'], ['conexion', 'Conexión', 'var(--md-ent)'],
-            ['dolor', 'Dolor', 'var(--md-cual)'], ['consecuencia', 'Consecuencia', 'var(--md-cual)'],
-            ['compromiso', 'Compromiso', 'var(--md-cual)'], ['propuesta', 'Propuesta', 'var(--md-ent)'],
-            ['link', 'Link', 'var(--md-link)'], ['confirmacion', 'Agendó', 'var(--md-show)'],
-            ['nolead', 'No lead', 'var(--md-gris2)'], ['inabrible', 'In-abrible', 'var(--md-gris3)'],
-            ['sin_fase', 'Sin etapa', 'var(--md-gris3)']],
-        otro: ['Otra etapa', 'var(--md-gris3)'],
+        grupos: ETAPAS_HOY, otro: OTRA_ETAPA,
+    },
+    dolor: {
+        titulo: 'Dolor', ayuda: 'Llegaron a Dolor, o más adelante, en el período. Abajo, dónde están hoy.',
+        grupos: ETAPAS_HOY, otro: OTRA_ETAPA,
+    },
+    ofertas: {
+        titulo: 'Ofertas', ayuda: 'Llegaron a la propuesta de agenda, o más adelante, en el período. Abajo, dónde están hoy.',
+        grupos: ETAPAS_HOY, otro: OTRA_ETAPA,
     },
     links: {
         titulo: 'Links', ayuda: 'Les mandaste el link de agenda, una vez por conversación. Abajo, dónde están hoy.',
@@ -127,7 +137,7 @@ export function medidas(ag, canal, personas = 1) {
         k, l, n: c('seguimientos', (g) => g.startsWith(`${k}:`)), resp: c('seguimientos', (g) => g === `${k}:resp`),
     }));
     return {
-        entrantes, cualificados, noLead, inab, links: c('links'), agendas, show, ventas, conResultado,
+        entrantes, cualificados, noLead, inab, dolor: c('dolor'), ofertas: c('ofertas'), links: c('links'), agendas, show, ventas, conResultado,
         aperturas, apResp, bnv, bnvResp, seg, segResp, porEtapa,
         tasas: {
             cualificacion: pct(cualificados, entrantes), apertura: pct(aperturas, entrantes),

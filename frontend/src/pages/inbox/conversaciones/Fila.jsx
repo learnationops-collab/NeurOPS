@@ -131,7 +131,12 @@ export default function Fila({ c, elegida, ahora, yo, conAsignado, borrador, onE
                         {ver('califica') && <Califica valor={c.califica} mini />}
                         <span className="cv-item-der">
                             {ver('espera') && espera != null && <Cronometro desde={c.ultimo_en} />}
-                            {ver('hora') && <span className="mut cv-item-hora" data-tip={fechaCompleta(c.ultimo_en)}>{horaLista(c.ultimo_en)}</span>}
+                            {/* Buscando «#texto», la hora es la del mensaje encontrado: por esa va ordenada la lista (bug #54). */}
+                            {(c.coincide || ver('hora')) && (
+                                <span className="mut cv-item-hora" data-tip={`${c.coincide ? 'Se lo mandaron|' : ''}${fechaCompleta(c.coincide?.en || c.ultimo_en)}`}>
+                                    {horaLista(c.coincide?.en || c.ultimo_en)}
+                                </span>
+                            )}
                         </span>
                     </span>
                     <span className="cv-item-texto mut">

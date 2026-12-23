@@ -5465,3 +5465,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** si el nombre de la campaña no da funnel y el anuncio está activo, el funnel sale de la campaña del Inbox que tiene esa palabra (sin las de solo historias ni las vencidas), y la variante sale de la edad del nombre del conjunto (`25-40`); si el conjunto no tiene edad, queda la variante de la campaña.
 - **Qué se pierde (nombrado):** si una palabra está en dos campañas del Inbox con funnels distintos, gana una sin criterio fijo (hoy no pasa: el Inbox no deja repetir palabras activas).
 - **Consecuencias:** sin migración; una consulta más por carga del análisis.
+
+## ADR-W636: una etapa entera del Inbox llega liviana, «#texto» se ordena por envío y el embudo de Mis datos suma Dolor y Ofertas
+
+- **Fecha:** 23/12/2026 · **Estado:** implementada · **Subsistema:** Inbox › Conversaciones (`automatizaciones/api.py`, `busqueda.py` `ultima_coincidencia`, `fases.py` `candidatas`; `Conversaciones.jsx`, `conversaciones/Filas.jsx`) y Mis datos del setter (`setter_mis_datos.py` `_llegaron`; `setter/datos/`). Bugs #54 a #57 (Elías). Sigue a ADR-W601 y ADR-W631.
+- **Contexto:** con Conexión elegida, el servidor mandaba 5.656 conversaciones (7,3 MB en 5,7 s) cada 20 s y la página dibujaba todas las que pasaban el filtro. «#link» ordenaba por la última charla y no por cuándo se mandó el link. El rediseño del dashboard (ADR-W601) dejó afuera Dolor y Ofertas, y al comparar las tasas mostraban solo el porcentaje del otro.
+- **Decisión:**
+  - **Etapa entera:** con un setter elegido, el servidor filtra por él antes de calcular lo demás (`asignado`), y la lista viaja con gzip. Se vuelve a pedir cada 2 min o al hacer un cambio; lo nuevo entra igual cada 20 s, porque la lista de siempre se superpone. Para Elías: 1.978 conversaciones, 0,27 MB, 2 s.
+  - **Filas por tramos:** se dibujan de a 60 al bajar. En la vista Embudo, las tarjetas fuera de la vista no se dibujan.
+  - **«#texto»:** del último mensaje encontrado al primero, y la hora de la fila es la de ese mensaje.
+  - **Embudo de Mis datos:** Entrantes, Cualificados, Dolor, Ofertas, Links, Agendas, Show up y Ventas. Dolor y Ofertas cuentan a quien llegó a esa etapa o a una posterior en el período, así una conversación que saltó etapas no rompe el embudo.
+  - **Comparar:** las cantidades del otro van también en las tasas, Tus entrantes y Seguimientos.
+- **Qué se pierde (nombrado):** un cambio hecho por otra persona en una conversación vieja (fuera de las últimas 500) puede tardar hasta 2 min en verse con una etapa elegida. Dolor y Ofertas de Mis datos dan más que los del reporte del día, que cuenta solo la primera vez que se marcó cada etapa.
+- **Consecuencias:** sin migración. La clase global `.md` (modal del closer) queda acotada a `.ov .md`: también se aplicaba a Mis datos, lo limitaba a 900 px y le cortaba las esquinas.
