@@ -1722,3 +1722,7 @@
 
 ### 23/12/2026 · Learnation Marketing: el Body del guion muestra su texto
 - Dos funciones se llamaban `conVariantes`: la del precio de edición pisaba a la que arma el texto, y el Body del guion (y lo copiado) salía «false». La del precio pasa a `tieneVariantes`. Igual con `iniciales`: la del perfil pasa a `inicialesPerfil` (el avatar mostraba «?»). Publicado también en el artifact.
+
+### 23/12/2026 · Setting: CEREBRO y CEREBROS con su funnel (ADR-W635)
+- CEREBROS ya no sale «Sin funnel» y CEREBRO deja de decir 30-45: los dos muestran Lead magnet · 25-40, la edad de sus conjuntos.
+- Cuando el nombre de la campaña de Meta no dice el funnel (como ROAS MAX), se toma de la campaña del Inbox que tiene la palabra.

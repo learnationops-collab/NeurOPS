@@ -11,6 +11,7 @@ qué no coincide; cada cifra tiene su lista (`setting_analizar_listas`).
   · setting: el embudo por persona (entrantes → respondieron → cualificados → agendas → ventas) y quién descalificó.
   · setters: el canal anuncios del reporte de los setters (cualificados = leads − no leads).
 """
+import re
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
@@ -137,17 +138,39 @@ def _variante(campana):
     return 'Gral' if ultima.upper() == 'GRAL' else ultima.upper()
 
 
+def _edad(conjunto):
+    """El rango de edad del nombre del conjunto: «CEREBROS | CO+EC | DM | 25-40» → «25-40». None si no tiene."""
+    m = re.search(r'\b(\d{2})\s*-\s*(\d{2})\b', conjunto or '')
+    return f'{m.group(1)}-{m.group(2)}' if m else None
+
+
+def _funnel_del_inbox():
+    """{clave: funnel} de las campañas del Inbox vigentes de DM («Lead Magnet | Gral» → lead_magnet), por su nombre."""
+    from app.automatizaciones.bandeja import funnel_de_campana
+    from app.automatizaciones.modelos import AutCampana, AutCampanaPalabra, ahora
+    momento = ahora()
+    filas = (db.session.query(AutCampanaPalabra.clave, AutCampana.nombre)
+             .join(AutCampana, AutCampana.id == AutCampanaPalabra.campana_id)
+             .filter(db.or_(AutCampana.solo_historias.is_(None), AutCampana.solo_historias.is_(False)),
+                     db.or_(AutCampana.hasta.is_(None), AutCampana.hasta > momento)).all())
+    return {clave: funnel_de_campana(nombre) for clave, nombre in filas if funnel_de_campana(nombre)}
+
+
 def _funnels():
     """{clave: [{funnel, variante, campana}]}: el funnel de cada palabra (ADR-W501), de las campañas de Setting que lo
-    dicen en el nombre («Lead Magnet» / «Direct Sales», ADR-W287). Una palabra corre a veces en campañas que no lo dicen
-    (SETTING | ROAS MAX 2 | WINNERS): hereda el de sus anuncios en las que sí, aunque estén pausados. Si tiene activos en
-    una campaña con funnel, valen esos; si no, el de su anuncio más nuevo."""
+    dicen en el nombre («Lead Magnet» / «Direct Sales», ADR-W287). Si tiene activos en una campaña con funnel, valen
+    esos; si no, el de su anuncio más nuevo. Un anuncio activo en una campaña que no lo dice (SETTING | ROAS MAX 2 |
+    WINNERS) toma el funnel de la campaña del Inbox de su palabra y, de variante, la edad de su conjunto (ADR-W635):
+    CEREBROS · CO+EC · 25-40 es «Lead magnet · 25-40», no «Sin funnel»."""
     from app.automatizaciones.bandeja import funnel_de_campana
+    inbox = _funnel_del_inbox()
     por = defaultdict(list)
     for a in MetaAnuncio.query.filter(MetaAnuncio.embudo == 'setting', MetaAnuncio.clave.isnot(None)):
-        f = funnel_de_campana(a.campana)
+        f, v = funnel_de_campana(a.campana), _variante(a.campana)
+        if not f and a.estado == 'ACTIVE':
+            f, v = inbox.get(a.clave), _edad(a.conjunto) or v
         if f:
-            por[clave_de_reporte(a.clave)].append((a.estado == 'ACTIVE', a.creado_at, f, _variante(a.campana), a.campana))
+            por[clave_de_reporte(a.clave)].append((a.estado == 'ACTIVE', a.creado_at, f, v, a.campana))
     salida = {}
     for clave, lista in por.items():
         activos = [x for x in lista if x[0]]

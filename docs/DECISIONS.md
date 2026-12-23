@@ -5457,3 +5457,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Prender en Meta:** lo creado en pausa queda en Montaje con «Activar N». Una campaña apagada se prende desde acá solo si nació acá y nunca corrió; una que alguien apagó no se reactiva sola.
 - **Qué se pierde (nombrado):** el paso a paso de tres columnas para elegir anuncios; duplicar y borrar desde el creativo abierto (se hace en la tabla); de LM siguen sin estar los dashboards y la comparación de fechas en Testeo. Apagado muestra su cantidad recién al abrirlo, porque depende de Meta.
 - **Consecuencias:** sin migración; la página original (`app/marketing_app/pagina.html`) no se toca y lee los mismos datos. Los links viejos y los pasos de la guía «Marketing: Análisis y Producción» siguen funcionando, aunque su texto todavía nombra cuatro secciones.
+
+## ADR-W635: El funnel de una palabra en una campaña mezclada sale del Inbox y la edad del conjunto
+
+- **Fecha:** 23/12/2026 · **Estado:** implementada · **Subsistema:** Setting › Análisis (`setting_analizar_service._funnels`, `_funnel_del_inbox`, `_edad`). Extiende ADR-W501.
+- **Contexto:** el funnel de cada palabra salía solo del nombre de la campaña de Meta. CEREBRO y CEREBROS corren en «SETTING | ROAS MAX 2 | WINNERS», que no nombra funnel: CEREBROS quedaba «Sin funnel» y CEREBRO tomaba la variante de otra campaña (30-45) aunque sus conjuntos son 25-40.
+- **Decisión:** si el nombre de la campaña no da funnel y el anuncio está activo, el funnel sale de la campaña del Inbox que tiene esa palabra (sin las de solo historias ni las vencidas), y la variante sale de la edad del nombre del conjunto (`25-40`); si el conjunto no tiene edad, queda la variante de la campaña.
+- **Qué se pierde (nombrado):** si una palabra está en dos campañas del Inbox con funnels distintos, gana una sin criterio fijo (hoy no pasa: el Inbox no deja repetir palabras activas).
+- **Consecuencias:** sin migración; una consulta más por carga del análisis.
