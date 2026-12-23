@@ -12274,7 +12274,7 @@ body.lado-open .head .pop{margin-left:auto}
         });
         Array.prototype.forEach.call(document.querySelectorAll('.perfil-btn'), function (b) {
           if (S.perfil.foto) return;
-          b.innerHTML = iniciales() ? '<span>' + esc(iniciales()) + '</span>' : ico('persona');
+          b.innerHTML = inicialesPerfil() ? '<span>' + esc(inicialesPerfil()) + '</span>' : ico('persona');
         });
       };
     });
@@ -12587,7 +12587,7 @@ body.lado-open .head .pop{margin-left:auto}
   if (mqClaro && mqClaro.addEventListener) {
     mqClaro.addEventListener('change', function () { if (S.tema === 'sistema') aplicarTema(); });
   }
-  function iniciales() {
+  function inicialesPerfil() {
     var p = S.perfil;
     var a = (p.nombre || '').trim().charAt(0), b = (p.apellido || '').trim().charAt(0);
     return (a + b).toUpperCase();
@@ -12770,7 +12770,7 @@ body.lado-open .head .pop{margin-left:auto}
             'title="Arrastrá para mover, tocá para encuadrar en grande">' + imgPerfil() +
             '<span class="perfil-lupa">' + ico('expand') + '</span></div>'
         : '<button type="button" class="perfil-foto" data-fotoelegir="1" aria-label="Elegir una foto">' +
-            '<span>' + (iniciales() || ico('persona')) + '</span>' +
+            '<span>' + (inicialesPerfil() || ico('persona')) + '</span>' +
             '<span class="perfil-lupa">' + ico('camara2') + '</span></button>') +
       (conNombre
         ? '<div class="perfil-quien"><b>' + esc(nombreCompleto() || 'Sin nombre') + '</b>' +
@@ -13057,7 +13057,7 @@ body.lado-open .head .pop{margin-left:auto}
   function avatarCuenta(cls) {
     var p = S.perfil;
     return '<span class="cu-av ' + (cls || '') + '">' +
-      (p.foto ? imgPerfil() : '<span class="cu-ini">' + (iniciales() ? esc(iniciales()) : ico('persona')) + '</span>') + '</span>';
+      (p.foto ? imgPerfil() : '<span class="cu-ini">' + (inicialesPerfil() ? esc(inicialesPerfil()) : ico('persona')) + '</span>') + '</span>';
   }
   function temaCard(t, grande) {
     var on = S.tema === t.id;
@@ -17295,7 +17295,7 @@ body.lado-open .head .pop{margin-left:auto}
   /* Se cuenta sobre todas las piezas, no sólo las de la app abierta: la
      plata se debe igual. Varias CTAs en el mismo tramo son variantes; una CTA
      por tramo es un solo anuncio con dos llamados. */
-  function conVariantes(c) {
+  function tieneVariantes(c) {
     if (!c) return false;
     var hooks = 0, ctas = {}, multi = false;
     (CRUDO.piezas || []).forEach(function (p) {
@@ -17306,7 +17306,7 @@ body.lado-open .head .pop{margin-left:auto}
     return hooks > 1 || multi;
   }
   function precioEdicion(e, x) {
-    return e.tarifa == null ? 0 : e.tarifa + (e.extra && conVariantes(x.c) ? e.extra : 0);
+    return e.tarifa == null ? 0 : e.tarifa + (e.extra && tieneVariantes(x.c) ? e.extra : 0);
   }
   /* «12,5», «12.50» o «1.200»: el último separador es decimal sólo si le
      siguen una o dos cifras. */
@@ -17564,7 +17564,7 @@ body.lado-open .head .pop{margin-left:auto}
     return '<div class="pg-its">' + its.slice(0, max).map(function (o, i) {
       var c = o.x.c, tt = o.cls === ' is-curso' ? 'Editándose' : o.cls === ' is-mandar' ? 'Por mandar' : 'Entregada' +
         (o.x.t ? ' el ' + new Date(o.x.t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '');
-      var vr = e.extra && conVariantes(c);
+      var vr = e.extra && tieneVariantes(c);
       if (vr) tt += ' · varios hooks o CTAs: ' + fmtPlata(e.tarifa + e.extra);
       return '<span class="pg-it' + o.cls + (vr ? ' is-var' : '') + '" style="--d:' + (i * 30) + 'ms" title="' + esc(tt) + '">' +
         (vr ? ico('layers') : '') + esc(c.nombre || 'Sin nombre') + '</span>';

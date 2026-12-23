@@ -1719,3 +1719,6 @@
 - Los creativos se ven en una tabla y cada uno se abre en una hoja con el guion completo, Hook → Body → CTA; se puede minimizar al dock.
 - Montaje ordena los anuncios por campaña y conjunto, avisa qué falta y cuánto gastan por día, y pide confirmación antes de publicar.
 - Lo creado en pausa ya no desaparece: queda en Montaje con «Activar». Si una publicación se corta a la mitad, al reintentar se prende bien la campaña y lo ya creado conserva su keyword.
+
+### 23/12/2026 · Learnation Marketing: el Body del guion muestra su texto
+- Dos funciones se llamaban `conVariantes`: la del precio de edición pisaba a la que arma el texto, y el Body del guion (y lo copiado) salía «false». La del precio pasa a `tieneVariantes`. Igual con `iniciales`: la del perfil pasa a `inicialesPerfil` (el avatar mostraba «?»). Publicado también en el artifact.
