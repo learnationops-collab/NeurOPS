@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Minus, Plus, Timer, X } from 'lucide-react';
 import { Button, IconButton } from '../../../../../components/standard';
-import { lista } from '../datos/modelo';
+import { lista, sinEtiquetas } from '../datos/modelo';
+import { esRico } from '../editor/formato';
 import { tomasDe } from './tomas';
 
 const ESCALA = 'lm-tele-esc';
@@ -63,7 +64,7 @@ export default function Teleprompter({ cid, datos, onClose }) {
                 <IconButton label="Cerrar" icon={<X size={18} aria-hidden="true" />} onClick={onClose} />
             </header>
             <main className="prd-tele__texto" style={{ '--esc': escala }}>
-                {toma ? <p className={toma.grabada ? 'is-ok' : ''}>{toma.texto || 'Esta parte todavía no tiene texto.'}</p> : <p>Escribí el guion para grabarlo.</p>}
+                {toma ? <p className={toma.grabada ? 'is-ok' : ''}>{(esRico(toma.texto) ? sinEtiquetas(toma.texto) : toma.texto) || 'Esta parte todavía no tiene texto.'}</p> : <p>Escribí el guion para grabarlo.</p>}
             </main>
             {toma?.nota && <aside className="prd-tele__nota">{toma.nota}</aside>}
             <footer className="prd-tele__pie">

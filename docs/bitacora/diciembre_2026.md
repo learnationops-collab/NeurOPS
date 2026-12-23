@@ -1714,3 +1714,8 @@
 - El ranking suma a todos los que vendieron y siguen en el equipo (también low ticket); quien ya no está no aparece.
 - Work da las ventas de cada día para el calendario de la tarjeta (hoy, ayer, antes de ayer, la semana).
 
+### 23/12/2026 · Producción con la estructura que diseñó Mario (ADR-W634)
+- El dock tiene dos etapas: 01 Producción (Copywriting, Grabación, Edición) y 02 Publicación (Montaje, Testeo, Escalado, Apagado, Orgánico, Por fuera).
+- Los creativos se ven en una tabla y cada uno se abre en una hoja con el guion completo, Hook → Body → CTA; se puede minimizar al dock.
+- Montaje ordena los anuncios por campaña y conjunto, avisa qué falta y cuánto gastan por día, y pide confirmación antes de publicar.
+- Lo creado en pausa ya no desaparece: queda en Montaje con «Activar». Si una publicación se corta a la mitad, al reintentar se prende bien la campaña y lo ya creado conserva su keyword.

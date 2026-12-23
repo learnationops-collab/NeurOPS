@@ -5445,3 +5445,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** la cifra ya no coincide con el bruto de la lista de ventas; un pago sin verificar usa el promedio de su plataforma y puede moverse un poco cuando se verifica.
 - **Consecuencias:** `resumen-dia` suma `n` y `neto: true` en ventas. Sin tablas nuevas.
 
+## ADR-W634: Producción vuelve a la estructura que diseñó Mario
+
+- **Fecha:** 23/12/2026 · **Estado:** implementada · **Subsistema:** Marketing › Producción (`frontend/src/pages/admin/marketing/produccion/`). Cambia la interfaz de ADR-W622; los datos y el backend quedan igual.
+- **Contexto:** la reescritura en React (ADR-W622) reorganizó Learnation Marketing en cuatro secciones y un editor por columnas. Mario no reconoció su diseño y pidió recuperarlo. Se comparó con su artifact y Santi aprobó el mockup `docs/mockups/produccion-mario/v1.html`: su estructura, con la tipografía y el tema de Work.
+- **Decisión:**
+  - **Dos etapas con pestañas:** 01 Producción (Copywriting, Grabación, Edición) y 02 Publicación (Montaje, Testeo, Escalado, Apagado, Orgánico, Por fuera).
+  - **Tabla de creativos** con columnas elegibles, filtros, agrupado, orden a mano y acciones sobre varios.
+  - **Hoja encima de la tabla:** Hook → Body → CTA de punta a punta, con cortes; propiedades, paso siguiente y capas a la derecha; se minimiza al dock.
+  - **Montaje como árbol** campaña → conjunto → anuncio, guardado en los mismos criterios que LM, con un resumen de lo que falta y lo que gasta por día. Publicar pide confirmación.
+  - **Prender en Meta:** lo creado en pausa queda en Montaje con «Activar N». Una campaña apagada se prende desde acá solo si nació acá y nunca corrió; una que alguien apagó no se reactiva sola.
+- **Qué se pierde (nombrado):** el paso a paso de tres columnas para elegir anuncios; duplicar y borrar desde el creativo abierto (se hace en la tabla); de LM siguen sin estar los dashboards y la comparación de fechas en Testeo. Apagado muestra su cantidad recién al abrirlo, porque depende de Meta.
+- **Consecuencias:** sin migración; la página original (`app/marketing_app/pagina.html`) no se toca y lee los mismos datos. Los links viejos y los pasos de la guía «Marketing: Análisis y Producción» siguen funcionando, aunque su texto todavía nombra cuatro secciones.

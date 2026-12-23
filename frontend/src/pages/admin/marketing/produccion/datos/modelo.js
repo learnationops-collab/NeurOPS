@@ -16,14 +16,29 @@ export const ESTADOS = [
 ];
 export const estadoDe = (id) => ESTADOS.find((e) => e.id === (id === 'publicacion' ? 'montaje' : id)) || ESTADOS[0];
 
-/** Las secciones del dock y los estados que muestra cada una. */
-export const SECCIONES = [
-    { id: 'guiones', label: 'Guiones', estados: ['idea', 'redaccion', 'optimizacion'] },
-    { id: 'grabacion', label: 'Grabación', estados: ['grabacion'] },
-    { id: 'edicion', label: 'Edición', estados: ['edicion'] },
-    { id: 'publicacion', label: 'Publicación', estados: ['montaje', 'porpublicar'] },
+/** Las dos etapas del dock y sus pestañas, como las diseñó Mario: cada pestaña dice qué estados muestra. */
+export const ETAPAS = [
+    { id: 'produccion', numero: '01', label: 'Producción', pestanas: [
+        { id: 'copywriting', label: 'Copywriting', color: '#5B7CFF', estados: ['idea', 'redaccion', 'optimizacion'] },
+        { id: 'grabacion', label: 'Grabación', color: '#C2CC57', estados: ['grabacion'] },
+        { id: 'edicion', label: 'Edición', color: '#2BB3C4', estados: ['edicion'] },
+    ] },
+    { id: 'publicacion', numero: '02', label: 'Publicación', pestanas: [
+        { id: 'montaje', label: 'Montaje', color: '#2FBF8F', estados: ['montaje', 'publicacion'] },
+        { id: 'testeo', label: 'Testeo', color: '#E0A93F', estados: ['testeo'] },
+        { id: 'escalado', label: 'Escalado', color: '#FF3FA4', estados: ['escalado'] },
+        { id: 'apagado', label: 'Apagado', color: '#E85C4A', estados: ['apagado'] },
+        { id: 'organico', label: 'Orgánico', color: '#9B7BFF', estados: ['porpublicar', 'publicado'] },
+        { id: 'fuera', label: 'Por fuera', color: '#8A94A6', estados: [] },
+    ] },
 ];
-export const seccionDeEstado = (estado) => SECCIONES.find((s) => s.estados.includes(estado))?.id || 'publicacion';
+const PESTANAS = ETAPAS.flatMap((e) => e.pestanas.map((p) => ({ ...p, etapa: e })));
+// Los links de antes (`?s=guiones`, `?s=publicacion`) siguen abriendo su lugar.
+const DE_ANTES = { guiones: 'copywriting', publicacion: 'montaje' };
+export const pestanaDe = (id) => PESTANAS.find((p) => p.id === (DE_ANTES[id] || id)) || PESTANAS[0];
+
+/** El color de cada parte del guion. */
+export const COLOR_PARTE = { hook: '#5B7CFF', body: '#2BB3C4', cta: '#FF3FA4' };
 
 const CRITERIOS_BASE = [
     { id: 'pais', nombre: 'País', color: '#5B7CFF', orden: 10, valores: [
@@ -152,14 +167,20 @@ export function cortesDe(c) {
     if (n < 2) return [];
     return [...new Set((c?.cortes || []).filter((k) => typeof k === 'number' && k >= 0 && k <= n - 2))].sort((a, b) => a - b);
 }
-export function tramosDe(c) {
-    const n = bloquesDe(c).length;
+/** Los cortes contando también los bloques vacíos: son los índices que usa el editor. */
+export function cortesCrudos(c) {
+    const n = bloquesCrudos(c).length;
+    return [...new Set((c?.cortes || []).filter((k) => typeof k === 'number' && k >= 0 && k <= n - 2))].sort((a, b) => a - b);
+}
+const partir = (n, cortes) => {
     const out = [];
     let desde = 0;
-    cortesDe(c).forEach((k) => { out.push({ desde, hasta: k }); desde = k + 1; });
+    cortes.forEach((k) => { out.push({ desde, hasta: k }); desde = k + 1; });
     out.push({ desde, hasta: Math.max(n - 1, desde) });
     return out.map((t, i) => ({ ...t, i }));
-}
+};
+export const tramosDe = (c) => partir(bloquesDe(c).length, cortesDe(c));
+export const tramosCrudos = (c) => partir(bloquesCrudos(c).length, cortesCrudos(c));
 export const ctasDeTramo = (piezas, cid, i) => piezasDe(piezas, cid, 'cta').filter((p) => (p.tramo || 0) === i);
 export const recorridosDe = (c, piezas) => Math.max(0, ...tramosDe(c).map((t) => ctasDeTramo(piezas, c.id, t.i).length));
 export function ctaDeRecorrido(c, piezas, i, r) {
@@ -184,6 +205,9 @@ export function combosDe(c, piezas) {
     });
     return out;
 }
+
+/** Cuántas versiones salen: hooks por recorridos de CTA. */
+export const versionesDe = (c, piezas) => piezasDe(piezas, c.id, 'hook').length * recorridosDe(c, piezas);
 
 /** Palabras promedio de un creativo: el body es fijo; hooks y CTAs se promedian. */
 export function palabrasPromedio(c, piezas) {

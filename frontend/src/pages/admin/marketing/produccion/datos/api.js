@@ -20,3 +20,9 @@ export const conector = (server, tool, input = {}) => api.post(`${BASE}/mcp`, { 
 
 /** El mensaje de un error del almacén o de un conector, para mostrar. */
 export const mensajeDe = (e, porDefecto = 'No se pudo guardar') => e?.response?.data?.message || e?.message || porDefecto;
+
+/** Las entidades de `ads_get_ad_entities`: el conector manda la lista como texto JSON. */
+export function entidadesDe(payload) {
+    const l = payload?.ad_entities;
+    return typeof l === 'string' ? JSON.parse(l) : l || [];
+}

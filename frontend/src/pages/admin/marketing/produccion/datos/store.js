@@ -14,6 +14,7 @@ const estado = { listo: false, error: null, ...Object.fromEntries(COLECCIONES.ma
 const revs = {};
 const enVuelo = {}; // `col/id` → escrituras pendientes
 const oyentes = new Set();
+const oyentesDeGuardado = new Set();
 let foto = { ...estado };
 let timer = null;
 let cola = Promise.resolve();
@@ -85,16 +86,23 @@ function suscribir(f) {
 /** Todo Producción: `{listo, error, creativos, piezas, ads, criterios}` (cada colección es `{id: data}`). */
 export const useProduccion = () => useSyncExternalStore(suscribir, () => foto);
 
+const guardando = () => Object.keys(enVuelo).length > 0;
+const avisarGuardado = () => oyentesDeGuardado.forEach((f) => f());
+/** Si queda algo viajando al servidor (para «Guardando…» / «Guardado»). */
+export const useGuardando = () => useSyncExternalStore((f) => { oyentesDeGuardado.add(f); return () => oyentesDeGuardado.delete(f); }, guardando);
+
 /** Las escrituras van de a una, en orden, como en Learnation Marketing. */
 function encolar(col, id, tarea) {
     const clave = `${col}/${id}`;
     enVuelo[clave] = (enVuelo[clave] || 0) + 1;
+    avisarGuardado();
     cola = cola.then(tarea).catch((e) => {
         toast(mensajeDe(e), 'error');
         delete revs[col]; // la próxima lectura trae la verdad del servidor
     }).finally(() => {
         enVuelo[clave] -= 1;
         if (!enVuelo[clave]) delete enVuelo[clave];
+        avisarGuardado();
     });
     return cola;
 }

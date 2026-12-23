@@ -22,7 +22,7 @@ export default function Historial({ cid }) {
     };
     return (
         <>
-            <IconButton label="Historial" icon={<History size={16} aria-hidden="true" />} onClick={abrir} />
+            <IconButton size="sm" label="Historial" icon={<History size={16} aria-hidden="true" />} onClick={abrir} />
             {abierto && (
                 <Modal onClose={() => setAbierto(false)} labelledBy="prd-historial" className="prd-modal">
                     <ModalHeader titleId="prd-historial" title="Historial" subtitle="Cómo estaba el guion" icon={<History size={18} aria-hidden="true" />}

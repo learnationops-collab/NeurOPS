@@ -10,6 +10,10 @@ Plan de la reescritura de Learnation Marketing (`app/marketing_app/pagina.html`,
 - Todo en React de una, no el iframe. La sección actual no funciona y Mario no la usa (en Work, sin cambios desde el 04/12).
 - Los dashboards de LM (producción, editores) quedan para después.
 
+## Cambio de estructura (23/12/2026, ADR-W634)
+
+Mario pidió recuperar su diseño. La interfaz vuelve a la estructura de Learnation Marketing con la tipografía, el tema y los componentes de Work: dos etapas en el dock (01 Producción · 02 Publicación) con pestañas, tabla de creativos, hoja con el guion de punta a punta y Montaje como árbol. Mockup aprobado: `docs/mockups/produccion-mario/v1.html`. Reemplaza al dock de cuatro secciones de abajo; los datos y las reglas de cada etapa no cambian.
+
 ## Datos que se reusan (sin migración)
 
 `marketing_app_docs` por colección: `creativos`, `piezas`, `ads`, `criterios`, `historia`, `__meta_borradores`. API existente: `/api/marketing-app/db/doc` (GET/PUT=set/PATCH=update con fusión/DELETE), `/db/col?path=&rev=` (lista con revisión), `/mcp` (`{server, tool, input}` → Meta Ads MCP, Google Drive, Learnation Work), `/claude`. Acceso: `app/marketing_app/acceso.py`.
