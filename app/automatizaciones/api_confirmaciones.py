@@ -2,8 +2,8 @@
 conversación de WhatsApp del número de ventas al lado. Las llamadas salen del tablero de Confirmar
 (`/closer/deck?step=confirmations`, y `pasadas=1` para «Ya pasaron», ADR-W580); acá solo se completa cada una con:
 
-  · GET  /confirmaciones/datos?agendas=1,2,3 → {agendas: {id: {contacto_id, ultimo, ventana_hasta, recordatorios}},
-                                               recordatorios_activos}
+  · GET  /confirmaciones/datos?agendas=1,2,3 → {agendas: {id: {contacto_id, ultimo, ventana_hasta, recordatorios, primero}},
+                                               recordatorios_activos}. `primero`: el mensaje de confirmación automático
   · POST /confirmaciones/<agenda>/recordatorio {tipo: r24|r1, on} → apaga o vuelve a prender el recordatorio de esa
          llamada. Apagar deja la fila «saltado» en `aut_agenda_envios`, que es lo que el reloj de Agenda ya saltea
          (`agenda_auto.mandar`); prender borra solo esa fila. Sin columnas nuevas.
@@ -63,7 +63,7 @@ def _datos(ids):
     ahora = _ahora()
     linea = linea_escribir.linea_de(current_user)
     envios = {(e.appointment_id, e.tipo): e for e in AutAgendaEnvio.query.filter(
-        AutAgendaEnvio.appointment_id.in_(ids), AutAgendaEnvio.tipo.in_(tuple(RECORDATORIOS))).all()}
+        AutAgendaEnvio.appointment_id.in_(ids), AutAgendaEnvio.tipo.in_((*RECORDATORIOS, 'confirma'))).all()}
     salida = {}
     for appt in Appointment.query.filter(Appointment.id.in_(ids)).all():
         contacto = linea_escribir.conversacion(linea, appt) if linea else None
@@ -74,7 +74,9 @@ def _datos(ids):
                 ultimo = {'texto': (m.texto or '')[:140], 'del_lead': m.direccion == IgMensaje.ENTRANTE,
                           'en': m.enviado_en.isoformat()}
         ventana = linea_escribir.ventana_hasta(linea, appt, ahora) if linea else None
+        primero = envios.get((appt.id, 'confirma'))
         salida[appt.id] = {
+            'primero': {'estado': primero.estado, 'detalle': primero.detalle, 'en': primero.en.isoformat()} if primero else None,
             'contacto_id': contacto.id if contacto else None,
             'ultimo': ultimo,
             'ventana_hasta': ventana.isoformat() if ventana else None,

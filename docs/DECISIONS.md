@@ -5567,3 +5567,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En teléfono las pestañas de Finanzas entran sin deslizar (el ícono queda solo en la elegida) y la cabecera ya no ensancha la página.
 - **Qué se pierde (nombrado):** la pestaña «Mes actual» (plan de cobros del mes con sus días) deja de mostrarse; el dato `plan` sigue guardado y el componente queda en el historial de git. El editor de gastos en ventana se retira: el lápiz de «Comprometido» lleva a la pestaña.
 - **Consecuencias:** sin cambios de API ni de base (`PUT /public/finance/liquidez` ya aceptaba `expenses`).
+
+## ADR-W644: el primer mensaje de confirmación de Dari sale solo
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada, apagada · **Subsistema:** lo automático de Agenda (`app/automatizaciones/confirmacion_auto.py`, `agenda_auto.py`; `linea_escribir.mandar(automatico)`), Embudos › Agenda y Inbox › Confirmaciones. Extiende ADR-W313, W333 y W623.
+- **Contexto:** Sales Team del 19/12 (min 49:51): Marlon pidió que el primer mensaje que manda Dari salga solo y Mario lo aprobó. En Ops y Ventas del 21/12 Dari contó que siempre es el mismo: se presenta y pregunta si el horario le queda bien; lo que sigue lo adapta a cada lead. Toma unas 5 agendas por día, y hoy les escribe por fuera de Work.
+- **Decisión:**
+  - Cinco minutos después de agendar con triage sale por WhatsApp, desde el número de ventas, la plantilla `confirmacion_agenda`, que Meta ya tenía aprobada y dice lo mismo.
+  - La conversación queda en Inbox › Confirmaciones a nombre de Dari, que sigue desde la respuesta. El panel de la llamada dice si salió.
+  - Interruptor propio en Embudos › Conversión › Agenda, aparte del general. Al prenderlo solo cuentan las agendas nuevas.
+  - No sale en reprogramaciones, si faltan menos de una hora, si alguien ya le escribió desde ese número, si pidió la baja o ya es cliente. Tampoco en agendas de más de 6 horas (reloj parado).
+- **Qué se pierde (nombrado):** si Dari le escribe desde su teléfono, Work no se entera y el lead puede recibir dos mensajes: hay que prenderlo cuando ella pase a contestar desde Confirmaciones. Con reprogramaciones la primera palabra sigue siendo a mano. Los demás eventos no entran, porque la plantilla nombra la Sesión de Aceleración.
+- **Consecuencias:** sin migración. Cada mensaje cuesta unos 3 centavos de dólar.

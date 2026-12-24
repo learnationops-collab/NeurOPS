@@ -160,8 +160,9 @@ def _telefono(appt):
     return normalizar(agenda_auto._telefono(appt) or '')
 
 
-def mandar(linea, appt, nombre, idioma, autor_id, ahora):
-    """Manda la plantilla desde la línea y la deja en el chat de esa conversación. Devuelve el `IgContacto`."""
+def mandar(linea, appt, nombre, idioma, autor_id, ahora, automatico=False):
+    """Manda la plantilla desde la línea y la deja en el chat de esa conversación. Devuelve el `IgContacto`.
+    `automatico`: la mandó el reloj (firma el bot) y la conversación queda de quien atiende la llamada."""
     telefono = _telefono(appt)
     if not telefono:
         raise EscrituraInvalida('El lead no tiene un teléfono válido')
@@ -179,12 +180,13 @@ def mandar(linea, appt, nombre, idioma, autor_id, ahora):
     contacto = audiencia.contacto_wa(telefono, (appt.client.full_name if appt.client else None) or datos['nombre'],
                                      ahora, linea.clave)
     if contacto.setter_id is None:
-        contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id, ahora
+        contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id or (appt.closer_id if automatico else None), ahora
     contacto.variables = {**(contacto.variables or {}), 'agenda_id': appt.id}
     pie = '  '.join(f'[{b}]' for b in forma['botones'])
     texto = completar(forma, datos)
-    db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
-                             texto=f'{texto}\n\n{pie}' if pie else texto, enviado_en=ahora, autor_id=autor_id,
+    db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE,
+                             origen=IgMensaje.MOTOR if automatico else IgMensaje.OTRO,
+                             nodo_id='agenda:confirma' if automatico else None, texto=f'{texto}\n\n{pie}' if pie else texto, enviado_en=ahora, autor_id=autor_id,
                              contenido={'plantilla': {'nombre': nombre, 'idioma': idioma}, 'agenda_id': appt.id}))
     db.session.commit()
     return contacto

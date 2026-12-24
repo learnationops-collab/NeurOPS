@@ -120,7 +120,7 @@ export function armarModelo({ embudo, etapas, flujo, faseBot }) {
         const destino = ids.includes('confirmacion') ? 'confirmacion' : deAgenda[deAgenda.length - 1];
         const col = columnas.findIndex((c) => c.key === destino);
         if (col >= 0) {
-            ['agendo', 'r24', 'r1', 'novino'].forEach((tipo, i) => cajas.push({ id: `a:${tipo}`, tipo: 'agenda', col, fila: i + 1, agenda: tipo }));
+            ['agendo', 'confirma', 'r24', 'r1', 'novino'].forEach((tipo, i) => cajas.push({ id: `a:${tipo}`, tipo: 'agenda', col, fila: i + 1, agenda: tipo }));
             cables.push(['a:agendo', 'sig', 'a:r24', 'rama'], ['a:r24', 'sig', 'a:r1', 'rama']);
         }
     }

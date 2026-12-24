@@ -33,9 +33,11 @@ INICIAL = {
            'plantilla': 'recordatorio_llamada_1h', 'idioma': 'es'},
     'novino': {'on': True, 'texto': '{nombre}, te estuvimos esperando en la llamada! Pasó algo? Si querés la reagendamos '
                                     'acá 👇\n{link_reagenda}', 'plantilla': ''},
+    # El primer mensaje de Dari: lo manda `confirmacion_auto.py`, con su propio interruptor y candado (ADR-W644).
+    'confirma': {'on': False, 'desde': None, 'plantilla': 'confirmacion_agenda', 'idioma': 'es'},
 }
 # Qué completa cada plantilla, en orden ({{1}}, {{2}}…). Lo dice el panel, para crearlas igual en Meta.
-PARAMETROS = {'r24': ('nombre', 'hora_llamada'), 'r1': ('nombre', 'link_llamada'), 'novino': ('nombre', 'link_reagenda')}
+PARAMETROS = {'confirma': ('nombre', 'fecha_llamada', 'hora_llamada'), 'r24': ('nombre', 'hora_llamada'), 'r1': ('nombre', 'link_llamada'), 'novino': ('nombre', 'link_reagenda')}
 CERRADAS = ('Cancelado', 'Reagendado')
 MIRAR_ATRAS = timedelta(days=3)
 _VARIABLE = re.compile(r'\{(\w+)\}')
@@ -69,6 +71,7 @@ def validar(datos, actual):
         if 'plantilla' in nueva[k]:
             nueva[k]['plantilla'] = re.sub(r'[^a-z0-9_]', '', str(d.get('plantilla', nueva[k]['plantilla']) or '').lower())[:80]
             nueva[k]['idioma'] = str(d.get('idioma') or nueva[k].get('idioma') or 'es')[:10]
+    nueva['confirma'] = _validar_confirma(datos.get('confirma'), previa.get('confirma'))
     if previa.get('eventos'):  # los eventos especiales viven acá también (`eventos.py`)
         nueva['eventos'] = previa['eventos']
     nueva['activo'] = bool(datos.get('activo', previa.get('activo', False)))
@@ -76,6 +79,20 @@ def validar(datos, actual):
     if nueva['activo'] and not nueva['desde']:
         nueva['desde'] = ahora().isoformat()
     return nueva
+
+
+def _validar_confirma(datos, previa):
+    """Su interruptor no depende de `activo`. Prenderlo pone su candado; si no viene en el pedido, queda como estaba."""
+    previa = {**INICIAL['confirma'], **(previa or {})}
+    if not isinstance(datos, dict):
+        return previa
+    plantilla = re.sub(r'[^a-z0-9_]', '', str(datos.get('plantilla', previa['plantilla']) or '').lower())[:80]
+    prender = bool(datos.get('on', previa['on']))
+    if prender and not plantilla:
+        raise AgendaInvalida('Falta la plantilla del primer mensaje')
+    desde = (previa['desde'] if previa['on'] else None) or ahora().isoformat()
+    return {'on': prender, 'desde': desde if prender else None, 'plantilla': plantilla,
+            'idioma': str(datos.get('idioma') or previa['idioma'])[:10]}
 
 
 def resumen(embudo):

@@ -1772,3 +1772,7 @@
 - La pestaña «Profit» ahora es «Summary»: la barra de Disponible ya no corta a Stripe y cada cuenta se puede tocar para ver su parte y de qué está hecha.
 - «Mes actual» pasa a ser «Comprometido»: payroll primero y después los compromisos cargados a mano, en el orden en que se pagan, editables en el lugar. Cada fila dice cuánto queda después de pagarla.
 - Desde diciembre los compromisos por defecto son anuncios del mes que viene, anuncios del mes, Claude y extras de software.
+
+### 24/12/2026 · Agenda: el primer WhatsApp de Dari puede salir solo, apagado (ADR-W644)
+- A los 5 minutos de agendar con triage, el lead recibe la plantilla de confirmación desde el número de ventas y su respuesta cae en Inbox › Confirmaciones (Sales Team del 19/12).
+- Se prende en Embudos › Conversión › Agenda › «Primer mensaje de Dari», aparte del resto de los avisos automáticos.

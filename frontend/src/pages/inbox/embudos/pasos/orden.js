@@ -29,7 +29,7 @@ function fila(c, { modelo, metricas, palabras, entradas, problemas, agenda }) {
     }
     if (c.tipo === 'agenda') {
         const def = AGENDA[c.agenda];
-        const on = !!(agenda?.activo && agenda?.[c.agenda]?.on);
+        const on = !!((c.agenda === 'confirma' || agenda?.activo) && agenda?.[c.agenda]?.on);
         return { icono: def.icono || CalendarCheck, titulo: def.titulo, sub: `${def.canal}${on ? '' : ' · apagado'}`, apagado: !on };
     }
     if (c.tipo === 'bot') {

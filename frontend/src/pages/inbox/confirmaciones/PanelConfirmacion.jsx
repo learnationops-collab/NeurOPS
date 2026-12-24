@@ -27,7 +27,13 @@ function estadoDe(r) {
     }
 }
 
-function Recordatorios({ agendaId, lista, activos, onActualizar }) {
+// El primer mensaje automático (ADR-W644): qué pasó, si ya le tocó.
+function textoPrimero(p) {
+    if (p.estado === 'enviado') return `enviado ${hora(p.en)}`;
+    return `no salió: ${p.detalle || 'error'}`;
+}
+
+function Recordatorios({ agendaId, primero, lista, activos, onActualizar }) {
     const [tocando, setTocando] = useState(null);
     const cambiar = async (tipo, on) => {
         setTocando(tipo);
@@ -41,8 +47,9 @@ function Recordatorios({ agendaId, lista, activos, onActualizar }) {
     };
     return (
         <div className="cf-inbox-rec">
-            <p className="cf-inbox-tit"><BellRing size={13} aria-hidden="true" /> Recordatorios automáticos</p>
-            {!activos && <p className="cf-inbox-nota">Están apagados para todo el equipo: se prenden en Embudos › Conversión › Agenda.</p>}
+            <p className="cf-inbox-tit"><BellRing size={13} aria-hidden="true" /> Mensajes automáticos</p>
+            {primero && <div className="cf-inbox-fila"><span>Primer mensaje <span className="cf-inbox-sub">· {textoPrimero(primero)}</span></span></div>}
+            {!activos && <p className="cf-inbox-nota">Los recordatorios están apagados para todo el equipo: se prenden en Embudos › Conversión › Agenda.</p>}
             {(lista || []).map((r) => {
                 const e = estadoDe(r);
                 return (
@@ -100,7 +107,7 @@ export default function PanelConfirmacion({ llamada, datos, activos, onActualiza
                     </div>
                     <Button size="sm" variant="ghost" icon={<ExternalLink size={14} />} onClick={() => setCompleta('conf')}>Abrir ficha</Button>
                 </div>
-                <Recordatorios agendaId={agendaId} lista={datos?.recordatorios} activos={activos} onActualizar={onActualizar} />
+                <Recordatorios agendaId={agendaId} primero={datos?.primero} lista={datos?.recordatorios} activos={activos} onActualizar={onActualizar} />
                 <div className="cf-inbox-tab">
                     {error && <EmptyState>{error}</EmptyState>}
                     {!error && !ficha && <EmptyState>Cargando la confirmación…</EmptyState>}

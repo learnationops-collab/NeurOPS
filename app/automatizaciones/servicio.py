@@ -207,6 +207,13 @@ def mandar_seguimientos(momento=None, transporte=None, turno=nullcontext):
             db.session.rollback()
             logger.exception('[MOTOR IG] Falló la vuelta de Agenda')
         try:
+            from app.automatizaciones import confirmacion_auto  # el primer WhatsApp de Dari (ADR-W644)
+            with turno('confirmacion'):
+                enviados += confirmacion_auto.mandar(motor)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta de la confirmación automática')
+        try:
             from app.automatizaciones import eventos  # cancelaciones, reprogramaciones y pagos (ADR-W630)
             with turno('eventos'):
                 enviados += eventos.mandar(motor)
