@@ -5579,3 +5579,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - No sale en reprogramaciones, si faltan menos de una hora, si alguien ya le escribió desde ese número, si pidió la baja o ya es cliente. Tampoco en agendas de más de 6 horas (reloj parado).
 - **Qué se pierde (nombrado):** si Dari le escribe desde su teléfono, Work no se entera y el lead puede recibir dos mensajes: hay que prenderlo cuando ella pase a contestar desde Confirmaciones. Con reprogramaciones la primera palabra sigue siendo a mano. Los demás eventos no entran, porque la plantilla nombra la Sesión de Aceleración.
 - **Consecuencias:** sin migración. Cada mensaje cuesta unos 3 centavos de dólar.
+
+## ADR-W645: Profit suma «Proyector»: dónde termina el mes si entra más plata
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Profit (`frontend/src/pages/comercial/components/finanzas/app/Proyector.jsx`, `VistaProfit.jsx`, `modelo.js`, `finanzasApp.css`).
+- **Contexto:** Mario (24/12/2026): con el Disponible y el Comprometido de hoy quiere ver cuánto Profit quedaría si de acá a fin de mes se cobran $1.000, $2.000, $3.000, $4.000 o $5.000 más, descontando antes las comisiones: 15 % de closing (entre el director comercial y el closer) y 8 % de setting.
+- **Decisión:**
+  - Pestaña nueva **Proyector**, entre «Comprometido» y «Simulador». Disponible y Comprometido no cambian; a cada cobro nuevo se le restan closing y setting y lo que queda se suma al Profit de hoy (`proyeccionDe` en `modelo.js`).
+  - Una fila por escenario (Hoy, +1.000 a +5.000), todas a la misma escala: la barra es el Profit de hoy más lo que entra, partido en lo que queda y las dos comisiones. Al tocar una fila, el panel de al lado muestra la cuenta y el Profit a fin de mes.
+  - Los porcentajes se cambian en «Supuestos» y se puede escribir otro monto, que entra como una fila más. Nada de esto va al servidor: queda guardado en el navegador (`finanzas.proyector`).
+  - Con cuatro pestañas, en teléfono solo la elegida lleva nombre; las demás quedan con su ícono.
+- **Qué se pierde (nombrado):** la proyección no usa las reglas reales de cada persona del payroll (porcentajes por rol, ventas que pasaron por triage): son dos porcentajes parejos sobre el cobro. Para el cálculo fino sigue estando el Simulador. Los supuestos no se comparten entre dispositivos.
+- **Consecuencias:** sin cambios de API ni de base.

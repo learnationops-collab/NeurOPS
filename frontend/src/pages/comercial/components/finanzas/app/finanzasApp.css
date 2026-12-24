@@ -612,6 +612,12 @@
   .dc-shell .fz .fz-tabs .ui-seg__item.ui-seg__item{padding:0 13px;font-size:13px}
   .dc-shell .fz .fz-tabs .ui-seg__item.ui-seg__item:not([aria-pressed="true"]) svg{display:none}
 }
+/* Cuatro pestañas (Profit) no entran con nombre en teléfono: la elegida lleva ícono y nombre, las demás solo el ícono. */
+.dc-shell .fz .fz-tabs.ui-seg{max-width:100%}
+@media (max-width:520px){
+  .dc-shell .fz .fz-tabs--ico .ui-seg__item.ui-seg__item:not([aria-pressed="true"]){font-size:0;gap:0;padding:0 15px}
+  .dc-shell .fz .fz-tabs--ico .ui-seg__item.ui-seg__item:not([aria-pressed="true"]) svg{display:block;width:17px;height:17px}
+}
 
 /* Payroll › Fijos (04/12/2026): el sueldo base de cada uno, en borrador hasta «Guardar y aplicar». */
 .dc-shell .fz .fj-tot{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -804,6 +810,66 @@
   .dc-shell .fz .pfc-acc button{width:36px;height:36px}
 }
 @media (prefers-reduced-motion:reduce){.dc-shell .fz .pfh-pn,.dc-shell .fz .pfh-ch em,.dc-shell .fz .pfc-guardar{animation:none}.dc-shell .fz .pfh-re svg,.dc-shell .fz .pfh-sg,.dc-shell .fz .pfh-ch{transition:none}}
+/* Profit › Proyector (24/12/2026): escenarios de cobro a la misma escala; cada barra es el Profit de hoy más lo que entra, partido en lo que queda y las dos comisiones. */
+.dc-shell .fz .pfp-eq{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:8px;padding:22px 24px}
+.dc-shell .fz .pfp-eq>:not(.humo),.dc-shell .fz .pfp-fin>:not(.humo){position:relative}
+.dc-shell .fz .pfp-nuevo>b{color:var(--ok);animation:fz-vin .3s cubic-bezier(.2,.7,.2,1) backwards}
+.dc-shell .fz .pfp .hoy{--c:color-mix(in srgb,var(--ok) 36%,var(--surface))}
+.dc-shell .fz .pfp .hoy.rojo{--c:color-mix(in srgb,var(--bad) 55%,var(--surface))}
+.dc-shell .fz .pfp .neto{--c:var(--ok)}
+.dc-shell .fz .pfp .clo{--c:var(--vio)}
+.dc-shell .fz .pfp .set{--c:var(--pub)}
+.dc-shell .fz .pfp-esc{flex:1;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.dc-shell .fz .pfp-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.dc-shell .fz .pfp-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sec)}
+.dc-shell .fz .pfp-ley span,.dc-shell .fz .pfp-cuenta span,.dc-shell .fz .pfp-campo>span:first-child{display:inline-flex;align-items:center;gap:7px}
+.dc-shell .fz .pfp-ley i,.dc-shell .fz .pfp-cuenta i,.dc-shell .fz .pfp-campo i{width:9px;height:9px;border-radius:3px;background:var(--c);flex-shrink:0}
+.dc-shell .fz .pfp-li{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dc-shell .fz .pfp-row{appearance:none;width:100%;display:grid;grid-template-columns:84px minmax(0,1fr) 112px 62px;align-items:center;gap:14px;min-height:48px;padding:8px 12px;border-radius:14px;
+  border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;transition:background-color .18s ease,border-color .18s ease,transform .12s ease}
+.dc-shell .fz .pfp-row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.dc-shell .fz .pfp-row.on{border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.dc-shell .fz .pfp-row:focus-visible{border-color:var(--focus-blue, #5B7CFF);box-shadow:0 0 0 3px rgba(91,124,255,.28)}
+.dc-shell .fz .pfp-row:active{transform:scale(.995)}
+.dc-shell .fz .pfp-mas{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .pfp-row:not(.on) .pfp-mas{color:var(--sec)}
+.dc-shell .fz .pfp-track{position:relative;height:22px}
+.dc-shell .fz .pfp-track i{position:absolute;top:0;bottom:0;background:var(--c);background-clip:padding-box;border-left:2px solid transparent}
+.dc-shell .fz .pfp-track i:first-child{border-left:0}
+.dc-shell .fz .pfp-track i:last-of-type{border-radius:0 4px 4px 0}
+.dc-shell .fz .pfp-row:not(.on) .pfp-track i{opacity:.72}
+.dc-shell .fz .pfp-track u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--sec)}
+.dc-shell .fz .pfp-val{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .pfp-row.neg .pfp-val{color:var(--bad)}
+.dc-shell .fz .pfp-dif{font-style:normal;text-align:right;font-size:12.5px;font-weight:600;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .pfp-fin{flex:none;padding:14px;display:flex;flex-direction:column;gap:4px}
+.dc-shell .fz .pfp-num{animation:fz-vin .3s cubic-bezier(.2,.7,.2,1) backwards}
+.dc-shell .fz .pfp-cuenta{list-style:none;margin:0;padding:12px 6px 6px;display:grid;gap:11px;animation:fz-vin .3s cubic-bezier(.2,.7,.2,1) backwards}
+.dc-shell .fz .pfp-cuenta li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px}
+.dc-shell .fz .pfp-cuenta span{color:var(--sec)}
+.dc-shell .fz .pfp-cuenta b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dc-shell .fz .pfp-cuenta .fin{padding-top:11px;border-top:1px solid var(--line)}
+.dc-shell .fz .pfp-cuenta .fin span{color:var(--ink)}
+.dc-shell .fz .pfp-cuenta .fin b{font-weight:700;color:var(--ok)}
+.dc-shell .fz .pfp-sup{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.dc-shell .fz .pfp-campo{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--sec)}
+.dc-shell .fz .pfp-in{display:inline-flex;align-items:center;gap:6px;width:116px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--field);transition:border-color .16s ease,box-shadow .16s ease}
+.dc-shell .fz .pfp-in:focus-within{border-color:var(--focus-blue, #5B7CFF);box-shadow:0 0 0 3px rgba(91,124,255,.18)}
+.dc-shell .fz .pfp-in input{flex:1;min-width:0;width:100%;padding:8px 0;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.dc-shell .fz .pfp-in em{font-style:normal;font-size:13px;color:var(--sec)}
+.dc-shell .fz .pfp-nota{margin:auto 0 0;padding-top:6px;font-size:12.5px;color:var(--sec)}
+.dc-shell .fz .pfp-nota b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.dc-shell .fz .pfp-eq{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .dc-shell .fz .pfp-esc{padding:18px 12px}
+  .dc-shell .fz .pfp-cab{padding:0 4px}
+  .dc-shell .fz .pfp-row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"mas val dif" "track track track";gap:8px 10px;padding:10px}
+  .dc-shell .fz .pfp-mas{grid-area:mas}
+  .dc-shell .fz .pfp-track{grid-area:track;height:16px}
+  .dc-shell .fz .pfp-val{grid-area:val}
+  .dc-shell .fz .pfp-dif{grid-area:dif;min-width:52px}
+}
+@media (prefers-reduced-motion:reduce){.dc-shell .fz .pfp-nuevo>b,.dc-shell .fz .pfp-num,.dc-shell .fz .pfp-cuenta{animation:none}.dc-shell .fz .pfp-row{transition:none}}
 .dc-shell .fz .pf .vacio .salb{margin-left:8px;vertical-align:middle}
 .pfe.ui-modal{width:min(720px,100%);max-height:min(88vh,860px);overflow-y:auto}
 .pfe-form{display:grid;gap:14px}

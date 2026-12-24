@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Landmark, ListChecks, Plus, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
+import { Landmark, ListChecks, Plus, Projector, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
 import { Button, IconButton, Input, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
 import Comprometido from './Comprometido';
 import { COLOR_PAYROLL, colorGasto, cuentasDe, money, profitDe, r2, sum } from './modelo';
 import { Humo, Titulo } from './piezas';
+import Proyector from './Proyector';
 import { Barra, Editar, Lapiz, Leyenda, Monto, Ventana, coma, money0, tieneSaldos, useAnimacion } from './profitPiezas';
 import Simulador from './Simulador';
 
@@ -184,9 +185,11 @@ const Profit = ({ app, onEditar, vuelta }) => {
 // Profit y, al lado, el Simulador (Mario, 04/12/2026): la pestaña queda guardada en el navegador.
 const PESTANA_GUARDADA = 'finanzas.profit.pestana';
 // «Summary» y «Comprometido» (24/12/2026, Mario): la cuenta del mes y, al lado, los compromisos que la arman.
+// «Proyector» (24/12/2026, Mario): dónde termina el mes si entra más plata, ya sin las comisiones.
 const PESTANAS = [
     { value: 'profit', label: 'Summary', icon: <Wallet /> },
     { value: 'comprometido', label: 'Comprometido', icon: <ListChecks /> },
+    { value: 'proyector', label: 'Proyector', icon: <Projector /> },
     { value: 'simulador', label: 'Simulador', icon: <SlidersHorizontal /> },
 ];
 const leerPestana = () => {
@@ -215,12 +218,13 @@ const VistaProfit = ({ app, mes }) => {
                         <button type="button" className="pfh-re" aria-label="Ver la animación de nuevo" title="Ver de nuevo"
                             onClick={() => setVuelta((v) => v + 1)}><RotateCcw /></button>
                     )}
-                    <Segmented className="fz-tabs" label="Vistas de Profit" value={pestana} options={PESTANAS} onChange={elegir} />
+                    <Segmented className="fz-tabs fz-tabs--ico" label="Vistas de Profit" value={pestana} options={PESTANAS} onChange={elegir} />
                 </>
             )} />
             {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
                 : pestana === 'simulador' ? <Simulador app={app} mes={mes} />
                     : pestana === 'comprometido' ? <Comprometido key={mes} app={app} vuelta={vuelta} />
+                        : pestana === 'proyector' ? <Proyector app={app} onEditar={editar} vuelta={vuelta} />
                         : <Profit app={app} onEditar={editar} vuelta={vuelta} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
         </>

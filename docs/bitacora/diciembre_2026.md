@@ -1776,3 +1776,7 @@
 ### 24/12/2026 · Agenda: el primer WhatsApp de Dari puede salir solo, apagado (ADR-W644)
 - A los 5 minutos de agendar con triage, el lead recibe la plantilla de confirmación desde el número de ventas y su respuesta cae en Inbox › Confirmaciones (Sales Team del 19/12).
 - Se prende en Embudos › Conversión › Agenda › «Primer mensaje de Dari», aparte del resto de los avisos automáticos.
+
+### 24/12/2026 · Profit: «Proyector» (ADR-W645)
+- Pestaña nueva en Profit: cuánto Profit queda a fin de mes si entran $1.000 a $5.000 más (u otro monto), con Disponible y Comprometido como están.
+- A cada cobro se le restan closing (15 %) y setting (8 %); los porcentajes se cambian ahí mismo y quedan guardados en el navegador.

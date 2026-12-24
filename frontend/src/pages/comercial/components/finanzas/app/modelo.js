@@ -208,6 +208,17 @@ export const profitDe = ({ personas, foto, presupuesto, gastadoAnuncios }) => {
     return { liq, res, pro, gastos, desde, mb: Math.max(...res.map((r) => sum(r[3], (x) => x[0])), 0) };
 };
 
+/**
+ * Proyector (24/12/2026, Mario): un cobro nuevo de acá a fin de mes. Se le sacan las comisiones de closing
+ * y setting (porcentajes del cobro) y lo que queda se suma al Profit de hoy; Disponible y Comprometido no cambian.
+ */
+export const proyeccionDe = (pro, extra, tasas) => {
+    const closing = r2((extra * tasas.closing) / 100);
+    const setting = r2((extra * tasas.setting) / 100);
+    const neto = r2(extra - closing - setting);
+    return { extra, closing, setting, neto, pro: r2(pro + neto) };
+};
+
 // ---------- Diferencias: sistema contra lo que llegó a las pasarelas
 
 const nombreCorto = (n) => {
