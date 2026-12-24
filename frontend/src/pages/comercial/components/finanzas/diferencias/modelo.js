@@ -5,10 +5,17 @@
  */
 import { money } from '../app/modelo';
 
-export const PASARELAS = { stripe: 'Stripe', hotmart: 'Hotmart' };
+export const PASARELAS = { stripe: 'Stripe', hotmart: 'Hotmart', paypal: 'PayPal' };
 
 /** Hasta acá una diferencia es chica (redondeos, un cupón, el cambio de moneda). */
 export const UMBRAL_CHICA = 10;
+
+/**
+ * El cambio de moneda: Hotmart cobra en la moneda del comprador y convierte de más (entre 4 % y 6 %), y un
+ * link de Stripe en moneda local no da justo. Hasta 7 % el servidor da la fila por buena (`cambio`) y no
+ * queda pendiente (Mario, 24/12/2026): en noviembre eligió siempre «vale el de equipo».
+ */
+export const esCambio = (fila) => !!fila.cambio;
 
 export const ESTADOS = {
     monto_distinto: { label: 'Monto distinto', tono: 'warning' },
@@ -41,10 +48,12 @@ export const FILTROS = [
     { key: 'todas', label: 'Todas' },
 ];
 
-export const REGLA = 'Equipo es lo que se reportó en el sistema; Bancos, lo que dicen los CSV de Stripe y Hotmart. '
+export const REGLA = 'Equipo es lo que se reportó en el sistema; Bancos, lo que entró por Stripe, Hotmart y PayPal. '
     + 'Van juntos si son de la misma persona (mismo correo, el de su ficha, o dos palabras del nombre) y están a 3 '
     + 'días o menos. Primero el mismo monto, después dos o tres cobros que lo sumen y al final la misma persona con '
-    + 'otro monto. Lo que queda suelto de un lado se compara con lo suelto del otro: correo o nombre parecido y mismo monto.';
+    + 'otro monto. Lo que queda suelto de un lado se compara con lo suelto del otro: la misma persona en otra '
+    + 'plataforma, el mismo monto a menos de 12 horas si no hay otro posible, o un pago que suma justo dos o tres '
+    + 'ventas reportadas juntas. Una diferencia de hasta 7 % es el cambio de moneda y no queda pendiente.';
 
 export const pendiente = (fila) => fila.estado !== 'coincide' && !fila.revisada;
 
@@ -70,7 +79,8 @@ export const dia = (iso) => (iso ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : '�
 export const diaHora = (iso) => (iso ? `${dia(iso)} · ${iso.slice(11, 16)}` : '—');
 export const nCobros = (n) => `${n} ${n === 1 ? 'cobro' : 'cobros'}`;
 export const esTransferencia = (medio) => normal(medio).includes('transfer');
-export const nombreDe = (fila) => fila.venta?.nombre || fila.movimientos[0]?.nombre || 'Sin nombre';
+export const nombreDe = (fila) => fila.venta?.nombre || fila.movimientos[0]?.nombre || fila.movimientos[0]?.cliente_nombre
+    || fila.movimientos[0]?.email || 'Sin nombre';
 export const emailDe = (fila) => fila.venta?.email || fila.movimientos[0]?.email || null;
 
 /** Cuánto se quedó la pasarela de esos cobros (si el CSV trae el neto). */

@@ -6,7 +6,7 @@
  * correo o parecido, o el nombre parecido, de quien figura en la venta o de quien pagó.
  */
 import { money } from '../app/modelo';
-import { correoParecido, dia, dias, emailDe, nombreDe, nombreParecido, normal } from './modelo';
+import { PASARELAS, correoParecido, dia, dias, emailDe, nombreDe, nombreParecido, normal } from './modelo';
 
 const VENTANA = 5;   // días alrededor de la fecha
 const VENTANA_CSV = 3;   // los días después de una venta en que el backend busca sus cobros (`VENTANA`)
@@ -72,7 +72,7 @@ export const analisisDe = (fila, filas, pasarelas = {}) => {
     const csv = pasarelas[fila.pasarela];
     const sinCubrir = csv?.hasta && new Date(csv.hasta) < new Date(new Date(fecha).getTime() + VENTANA_CSV * 864e5);
     if ((falta > 0.5 || (fila.venta && !fila.movimientos.length)) && sinCubrir && !hallazgos.some((h) => h.completa)) {
-        const nombre = fila.pasarela === 'hotmart' ? 'Hotmart' : 'Stripe';
+        const nombre = PASARELAS[fila.pasarela];
         hallazgos.push({ monto: falta || fila.venta.monto, fecha, pasarela: fila.pasarela, fila: null, unible: false, fuerte: true, sinVinculo: true, peso: 4,
             texto: `El CSV de ${nombre} llega hasta el ${dia(csv.hasta)}: lo que falta puede haber entrado después. Subí el CSV con los días siguientes` });
     }

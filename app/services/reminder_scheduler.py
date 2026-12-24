@@ -246,6 +246,19 @@ def start_scheduler(app):
             except Exception as e:
                 logger.error(f"[ReminderScheduler] Error sincronizando el gasto de Meta: {e}")
 
+    def _cobros_de_pasarelas():
+        # Los cobros nuevos de Stripe y Hotmart, en neto, para Finanzas (ADR-W639).
+        with app.app_context():
+            from app.services import pasarelas_api_service
+            try:
+                if not soy_lider(CLAVE_DEL_SCHEDULER):
+                    return
+                r = pasarelas_api_service.sincronizar()
+                if any(v.get('nuevas') or v.get('devueltas') for v in r.values()):
+                    logger.info(f"[ReminderScheduler] Cobros de las pasarelas: {r}")
+            except Exception as e:
+                logger.error(f"[ReminderScheduler] Error trayendo los cobros de las pasarelas: {e}")
+
     def _pagos_a_la_academia():
         # Reintenta los pagos recientes que rebotaron porque el alumno todavía no tenía cuenta.
         with app.app_context():
@@ -322,6 +335,7 @@ def start_scheduler(app):
     from app.services.discord_avisos.llamadas_del_dia import HORA_UTC as LLAMADAS_HORA_UTC
     from app.services.origen_service import MINUTOS as ORIGENES_MINUTOS
     from app.services.notas_meet.sincronizar import MINUTOS as NOTAS_MEET_MINUTOS
+    from app.services.pasarelas_api_service import MINUTOS as PASARELAS_MINUTOS
     _scheduler.add_job(_origenes, 'interval', minutes=ORIGENES_MINUTOS,
                        id='origenes', next_run_time=datetime.now() + timedelta(minutes=6))
     _scheduler.add_job(_movidas, 'interval', minutes=MOVIDAS_MINUTOS,
@@ -338,6 +352,8 @@ def start_scheduler(app):
                        id='grabar_llamadas', next_run_time=datetime.now() + timedelta(minutes=7))
     _scheduler.add_job(_meta, 'interval', hours=6,
                        id='meta_gasto', next_run_time=datetime.now() + timedelta(minutes=9))
+    _scheduler.add_job(_cobros_de_pasarelas, 'interval', minutes=PASARELAS_MINUTOS,
+                       id='cobros_de_pasarelas', next_run_time=datetime.now() + timedelta(minutes=2))
     _scheduler.add_job(_pagos_a_la_academia, 'interval', hours=3,
                        id='pagos_a_la_academia', next_run_time=datetime.now() + timedelta(minutes=11))
     _scheduler.add_job(_reloj_del_motor, 'interval', minutes=5,

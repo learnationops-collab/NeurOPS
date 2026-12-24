@@ -187,6 +187,12 @@ def fusionar_venta_y_cobros():
     try:
         if datos.get('separar'):
             union.separar(datos.get('venta_id'))
+        elif datos.get('rechazar'):
+            # Ese cobro no es de esa venta: deshace una pareja por monto y hora (ADR-W639).
+            union.rechazar(datos.get('venta_id'), datos.get('movimientos'))
+        elif datos.get('ventas'):
+            # {ventas: [ids], movimientos: [id]}: un solo cobro que pagó varias ventas (ADR-W639).
+            union.unir_varias(datos.get('ventas'), (datos.get('movimientos') or [None])[0], current_user)
         else:
             union.unir(datos.get('venta_id'), datos.get('movimientos'), current_user, sumar=bool(datos.get('sumar')))
     except (ValueError, TypeError) as e:

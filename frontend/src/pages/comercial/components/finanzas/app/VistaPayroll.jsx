@@ -14,7 +14,8 @@ import { Humo, IconoCopiar, Numero, Titulo, useCopiado } from './piezas';
  * Payroll (04/12/2026, Mario): tres pestañas junto al título. «Fijos», el sueldo base de cada uno;
  * «Comisiones», los % y quién cobra cuánto (antes era su propia vista del dock); y «A pagar», bases
  * más comisiones: el total del período con cuánto ya salió, lo que falta por Mercury y por AirTM, y
- * cada persona por área con su estado, su monto (un toque lo copia para el banco) y sus paneles.
+ * cada persona a la que hay que pagarle, por área, con su estado, su monto (un toque lo copia para el
+ * banco) y sus paneles.
  * Cada pestaña lleva su monto, así se lee la cuenta: fijos + comisiones = a pagar.
  */
 export const PESTANA_PAYROLL = 'finanzas.payroll.pestana';
@@ -55,16 +56,6 @@ const Monto = ({ p }) => {
 };
 
 export const FilaPersona = ({ p, app, titulo, abierto, onAbrir }) => {
-    if (p.fijo) {
-        return (
-            <div className="pr off">
-                <div className="av">{iniciales(p.n)}</div>
-                <div className="who"><b>{p.n}</b><div className="chips"><span className="chip">{p.rol}</span></div></div>
-                <div className="amt"><b>$0</b></div>
-                <div className="sc"><span className="fix">Sin pago en el período</span></div>
-            </div>
-        );
-    }
     const cm = `c:${p.k}`;
     const rc = `r:${p.k}`;
     return (
@@ -140,7 +131,8 @@ const FiltroPagar = ({ personas, filtro, onCambiar }) => (
 );
 
 const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
-    const lista = filtro.estado || filtro.metodo ? personas.filter((p) => pasa(p, filtro)) : personas;
+    // Solo a quien hay que pagarle (Mario, 24/12/2026): quien no cobra nada en el período no figura.
+    const lista = personas.filter((p) => pasa(p, filtro));
     return (
         <>
             <Hero personas={personas} />
@@ -151,7 +143,7 @@ const APagar = ({ app, titulo, personas, abierto, setAbierto, filtro }) => {
                         if (!ps.length) return null;
                         return (
                             <div key={a} style={{ '--c': c }}>
-                                <div className="ah"><h3>{t}</h3><span>{money(sum(ps.filter((p) => !p.fijo), (p) => p.neto))}</span></div>
+                                <div className="ah"><h3>{t}</h3><span>{money(sum(ps, (p) => p.neto))}</span></div>
                                 <div className="plist">
                                     {ps.map((p) => <FilaPersona key={p.k} p={p} app={app} titulo={titulo} abierto={abierto} onAbrir={setAbierto} />)}
                                 </div>

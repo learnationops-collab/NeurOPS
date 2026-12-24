@@ -103,6 +103,11 @@ export const elegirBaseComision = (ventaId, base) => api.post('/public/finance/c
 // Fusionar una venta con cobros de bancos (ADR-W358), y deshacerlo.
 export const unirCobros = (ventaId, movimientos, sumar = false) => api.post('/public/finance/conciliacion/unir',
     { venta_id: ventaId, movimientos, sumar }).then(datos);
+// Un cobro que pagó varias ventas, y «ese cobro no es de esta venta» (ADR-W639).
+export const unirVarias = (ventas, movimiento) => api.post('/public/finance/conciliacion/unir',
+    { ventas, movimientos: [movimiento] }).then(datos);
+export const rechazarCobros = (ventaId, movimientos) => api.post('/public/finance/conciliacion/unir',
+    { venta_id: ventaId, movimientos, rechazar: true }).then(datos);
 export const separarCobros = (ventaId) => api.post('/public/finance/conciliacion/unir',
     { venta_id: ventaId, separar: true }).then(datos);
 export const marcarRevisada = (clave, revisada, extra = {}) => api.post('/public/finance/conciliacion/revisiones',
@@ -118,6 +123,9 @@ export const guardarLiquidez = (mes, foto) => api.put('/public/finance/liquidez'
 // Procesadores (04/12/2026): cada cobro de los CSV de Stripe y Hotmart del período, por fecha
 // ({cobros: [{id, fecha, pasarela, nombre, email, bruto, comision, neto, bruto_desconocido}], pasarelas}).
 export const getProcesadores = (periodo) => api.get('/public/finance/procesadores', { params: delPeriodo(periodo) }).then(datos);
+// Traer ya los cobros del período de las pasarelas conectadas (ADR-W639): {resultado, automatico}.
+export const actualizarProcesadores = (periodo) => api.post('/public/finance/procesadores/actualizar', null,
+    { params: delPeriodo(periodo) }).then(datos);
 // Un pago cargado a mano (una transferencia): {fecha, nombre, email?, monto, medio?, nota?}; y borrarlo.
 export const crearPagoManual = (pago) => api.post('/public/finance/procesadores/manual', pago).then(datos);
 export const borrarPagoManual = (id) => api.delete(`/public/finance/procesadores/manual/${id}`).then(datos);

@@ -5505,3 +5505,28 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - `IG_LINK_NOCTURNO`: vacío, apagado; `ensayo`, decide y lo anota en `aut_seguimientos` (cadencia `link-nocturno`) sin escribir; `real`, manda.
 - **Qué se pierde (nombrado):** algún «sí» dicho de forma indirecta queda para el setter, como hoy. No hay interruptor en pantalla: se prende con la variable. No es la prueba con el 10 % de las conversaciones que propuso Mario.
 - **Consecuencias:** sin migración. Probado contra 344 mensajes nocturnos reales: 12 aceptaciones, todas correctas leídas a mano.
+
+## ADR-W639: los cobros de las pasarelas entran solos y Diferencias deja pendiente solo lo que no cierra
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada (la sincronización, apagada hasta cargar las claves) · **Subsistema:** Finanzas › Conciliación (`pasarelas_api_service`, `conciliacion_sueltas`, `conciliacion_service`, `conciliacion_union`, `procesadores_service`).
+- **Contexto:** el 24/12 diciembre mostraba un solo cobro: «Bancos» entra solo subiendo CSV a mano y el último era del 04/12. Mario pasó los exports de diciembre y un pago de PayPal, y pidió que la conciliación llegue lo más procesada posible: que quede a la vista solo lo que no cierra. Cotejando a mano las 45 ventas contra 43 cobros, 13 filas quedaban pendientes y 10 eran siempre lo mismo: el cambio de moneda de Hotmart, links de Stripe que no dan justo, un pago de $1.000 para dos ventas de $500, gente que pagó con otro correo y una venta reportada por Stripe que entró por Hotmart.
+- **Decisión:**
+  - **Sincronización:** cada 15 minutos se piden los cobros a la API de Stripe (`STRIPE_API_KEY`, clave restringida de solo lectura) y de Hotmart (`HOTMART_CLIENT_ID` y `HOTMART_CLIENT_SECRET`). Entran a una carga «Automático» por pasarela y no pisan lo que ya entró por CSV o a mano; un CSV posterior corrige lo que trajo la API. Procesadores tiene «Actualizar» si hay una pasarela conectada.
+  - **PayPal** es una plataforma más: se carga a mano en «Agregar pago» con su comisión.
+  - **Segunda vuelta del cruce**, solo entre filas sueltas y sin revisar: la misma persona en otra plataforma (hasta 20 % de diferencia y 3 días); el mismo monto al centavo a 12 horas o menos si no hay otro posible de ningún lado (`monto_hora`); y un cobro que suma justo 2 o 3 ventas. Si esas ventas las reportó el mismo closer en la misma hora, el cobro se reparte solo entre ellas (`conjunto`); si no, se propone y se confirma en Accionar.
+  - **Cambio de moneda:** una diferencia de hasta 7 % de lo reportado (`CAMBIO`) no queda pendiente: la fila coincide, marcada `cambio`, y se ve en «Coinciden» con su diferencia. La comisión sigue yendo sobre lo que llegó a bancos. Una fila que alguien ya revisó queda como la dejó.
+  - Todo lo que se junta solo se deshace con «No es este cobro» (se guarda en la venta y no se vuelve a proponer).
+- **Qué se pierde (nombrado):** un cobro 7 % más bajo que lo reportado ya no salta como diferencia; se ve en «Coinciden» pero nadie lo va a mirar. La sincronización de Hotmart no se probó contra la API real: no hay claves cargadas. PayPal no tiene API ni CSV. El promedio de comisión de PayPal no existe hasta tener 10 cobros.
+- **Consecuencias:** sin migración. Ensayado en el servidor contra la base real con rollback: las bases de comisión y la nómina de agosto a noviembre no cambian; octubre pasa de 8 a 6 montos distintos sin revisar. Diciembre queda con 3 pendientes de 46 filas.
+
+## ADR-W640: Payroll desde diciembre de 2026: el director cobra de todas las ventas, Andrés Aguilar es closer y «A pagar» lista solo a quien cobra
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Payroll (`commission_service`, `nomina_service`, `triage_comision_service`, `comision_tasas_service`, `VistaPayroll.jsx`).
+- **Contexto:** Mario revisó el Payroll de diciembre: faltaba el closer nuevo (Andrés Aguilar, 10 ventas), Marlon cobraba su 5 % solo de las 3 ventas de Jean Carlo y la lista mostraba con $0 a editores y closers que no cobran.
+- **Decisión:**
+  - Andrés Aguilar entra como closer con comisión, sin sueldo base, clave `aguilar` (en la nómina «Andrés» a secas es Andy, de Fulfillment). Su % es el 10 % de los closers, editable en Comisiones.
+  - Desde `TODAS_LAS_VENTAS_DESDE` (2026-12) Marlon cobra su 5 % de director sobre todas las ventas que no cerró él: las de cualquier closer, las de Mario y el low ticket de triage. Siguen afuera las renovaciones. Hasta noviembre vale la regla anterior.
+  - Desde el mismo mes, el 5 % de triage cuenta las ventas que pasaron por triage las cierre quien las cierre (también Mario), menos las que vende la propia persona de triage.
+  - «A pagar» no lista a quien no cobra nada en el período. En Fijos siguen todos, para poder ponerles sueldo.
+- **Qué se pierde (nombrado):** el 10 % de Andrés Aguilar es el de los demás closers: Mario no dijo su porcentaje. Quien está congelado (Jean Carlo, Pedro) no figura aunque tenga comisión calculada.
+- **Consecuencias:** sin migración; el integrante «Andrés Aguilar» se crea solo al abrir la nómina. Las nóminas de septiembre a noviembre dan lo mismo que antes (Andrés Aguilar no tiene ventas anteriores a diciembre).

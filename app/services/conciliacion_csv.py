@@ -34,6 +34,8 @@ import pytz
 
 ZONA = 'America/Sao_Paulo'
 PASARELAS = {'stripe': 'Stripe', 'hotmart': 'Hotmart'}
+# Las que se concilian: PayPal no tiene CSV acá, sus cobros se cargan a mano con su comisión (ADR-W639).
+PLATAFORMAS = {**PASARELAS, 'paypal': 'PayPal'}
 
 # Un archivo de conciliación es de un mes o de unos pocos: con esto alcanza y sobra.
 MAX_BYTES = 5 * 1024 * 1024

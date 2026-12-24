@@ -56,11 +56,17 @@ const Cifra = ({ rotulo, valor, sub, clase = '', onIr }) => (
 const desglose = (filas, clave, total) => agrupar(filas, clave)
     .map(([k, v, n], i) => [k, v, PAL[i % PAL.length], `${n} ${n === 1 ? 'cobro' : 'cobros'} · ${pctDe(v, total)}%`]);
 
+/** El día del último cobro cargado de las pasarelas, «2/12»: dice hasta dónde llega la cifra. */
+const hastaDe = (pasarelas) => {
+    const h = Object.values(pasarelas || {}).map((p) => p.hasta).filter(Boolean).sort().pop();
+    return h ? `${Number(h.slice(8, 10))}/${Number(h.slice(5, 7))}` : null;
+};
+
 const VistaDashboard = ({ app, periodo, onIr }) => {
     const [conc, setConc] = useState(null);
     useEffect(() => {
         let vivo = true;
-        apiFz.getConciliacion(periodo).then((d) => { if (vivo) setConc(d?.kpis || null); }).catch(() => { if (vivo) setConc(null); });
+        apiFz.getConciliacion(periodo).then((d) => { if (vivo) setConc(d?.kpis ? { ...d.kpis, hasta: hastaDe(d.pasarelas) } : null); }).catch(() => { if (vivo) setConc(null); });
         return () => { vivo = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [periodo.desde, periodo.hasta]);
@@ -94,7 +100,7 @@ const VistaDashboard = ({ app, periodo, onIr }) => {
                 <Humo />
                 <div className="db-k4">
                     <Cifra rotulo="Llegó a bancos" valor={neto} onIr={() => onIr('procesadores')}
-                        sub={`${cobrosN} ${cobrosN === 1 ? 'cobro' : 'cobros'} · neto de comisiones`} />
+                        sub={`${cobrosN} ${cobrosN === 1 ? 'cobro' : 'cobros'}${conc?.hasta ? ` · hasta el ${conc.hasta}` : ''} · neto de comisiones`} />
                     <Cifra rotulo="Payroll" valor={D.out} onIr={() => onIr('payroll')} sub={`${pctDe(D.out, neto)}% de lo que llegó`} />
                     <Cifra rotulo="Queda después del payroll" valor={queda} onIr={() => onIr('payroll')} sub={`margen ${pctDe(queda, neto)}%`} />
                     <Cifra rotulo="Profit libre" clase="db-pro" valor={pro} onIr={() => onIr('profit')}

@@ -1,6 +1,6 @@
 import { Zap } from 'lucide-react';
 import { money } from '../app/modelo';
-import { PASARELAS, TIPOS, dia, diaHora, emailDe, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
+import { PASARELAS, TIPOS, dia, diaHora, emailDe, esCambio, nCobros, nombreDe, pendiente, pistaCorta, tipoDe } from './modelo';
 
 /**
  * Una fila (Mario, 04/12/2026): el cliente, qué pasó dicho con los dos lados (Equipo / Bancos), lo de
@@ -32,7 +32,12 @@ const FilaDiferencia = ({ fila, pista, onAccionar }) => {
             </span>
             <span className="fz-dl-que" style={{ '--c': `var(--${fila.revisada ? 'text-muted' : tipo.tono})` }}>
                 <b><i aria-hidden="true" />{fila.revisada ? 'Revisada' : tipo.label}</b>
-                {abierta && pista && (
+                {esCambio(fila) && <small>Cambio de moneda</small>}
+                {abierta && fila.conjunto ? (
+                    <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">
+                        Un pago de {money(fila.conjunto.monto)} para {fila.conjunto.ventas.map((v) => v.nombre).join(' y ')}
+                    </button>
+                ) : abierta && pista && (
                     <button type="button" className="fz-dl-pista" onClick={onAccionar} title="Ver y decidir">{pistaCorta(pista, fila)}</button>
                 )}
             </span>

@@ -22,8 +22,8 @@ FUENTES = ('renovacion', 'upsell', 'conversion', 'cuota')
 # Quiénes cobran y cómo se llaman en pantalla: el orden es el de los tiles de Payroll.
 PERSONAS = {
     'setters': [('elias', 'Elias'), ('paula', 'Paula')],
-    'closers': [('jeancarlo', 'Jean Carlo'), ('facundo', 'Facundo'), ('nerina', 'Nerina'), ('gabriel', 'Gabriel'),
-                ('marlon', 'Marlon')],
+    'closers': [('jeancarlo', 'Jean Carlo'), ('aguilar', 'Andrés Aguilar'), ('facundo', 'Facundo'), ('nerina', 'Nerina'),
+                ('gabriel', 'Gabriel'), ('marlon', 'Marlon')],
     'director': [('marlon', 'Marlon')],
     'triage': [('dari', 'Dari')],
     'fulfillment': [('andy', 'Andy'), ('dari', 'Dari'), ('santi', 'Santi'), ('belu', 'Belu'), ('pedro', 'Pedro')],
@@ -33,7 +33,8 @@ TASAS_DE_FABRICA = {
     'setters': {'elias': 8, 'paula': 8},
     # Nerina, Gabriel y Marlon (sus ventas propias) desde el 08/10/2026: un juego guardado antes los
     # completa con estos. El de Marlon como director es aparte, sobre las ventas de los otros.
-    'closers': {'jeancarlo': 10, 'facundo': 10, 'nerina': 10, 'gabriel': 10, 'marlon': 10},
+    # Andrés Aguilar desde diciembre de 2026 (ADR-W640), con el 10 % de los demás closers.
+    'closers': {'jeancarlo': 10, 'aguilar': 10, 'facundo': 10, 'nerina': 10, 'gabriel': 10, 'marlon': 10},
     'director': {'marlon': 5},
     # Triage (Mario, 04/12/2026, ADR-W365): de lo que compran los leads que pasó a un closer, sin renovaciones.
     # Un juego guardado antes lo completa con este, así que vale desde el primer mes con juego.

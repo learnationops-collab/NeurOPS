@@ -8,8 +8,9 @@ Ahora las dos piden acá, y Finanzas es el rango de un mes.
 Quién cobra y con qué %:
 - setters (`SETTERS_CON_COMISION`): la fuente de la agenda que originó la venta, o el campo de la venta;
 - closers (`CLOSERS_CON_COMISION`): `resolver_nombre_closer` sobre `email_vendedor`;
-- Marlon como Director de Ventas, sobre lo que venden los OTROS closers con comisión, sin
-  renovaciones; sus ventas propias las cobra aparte como closer, con su % de closer;
+- Marlon como Director de Ventas, sobre todas las ventas que no cerró él, sin renovaciones (hasta
+  noviembre de 2026, solo las de los otros closers con comisión: `TODAS_LAS_VENTAS_DESDE`); sus
+  ventas propias las cobra aparte como closer, con su % de closer;
 - Fulfillment, por programa y fuente (`fulfillment_commission_service.nomina_por_persona`);
 - Triage (Dari), su % de lo que compran los leads que pasó a un closer (`triage_comision_service`).
 Cada venta cobra con el % del mes en que entró (`comision_tasas_service.por_mes`): un rango puede
@@ -19,7 +20,8 @@ import calendar
 from datetime import datetime, time, timedelta
 
 from app.services.commission_service import (
-    CLOSERS_CON_COMISION, DIRECTOR_DE_VENTAS, SETTERS_CON_COMISION, cash_neto, clave_de_closer)
+    CLOSERS_CON_COMISION, DIRECTOR_DE_VENTAS, TODAS_LAS_VENTAS_DESDE, SETTERS_CON_COMISION, cash_neto,
+    clave_de_closer)
 
 # Lo que el resto del sistema considera «sin resultado todavía» como fuente de un lead.
 _FUENTE_INVALIDA = ('s/f', 'n/a', '')
@@ -178,10 +180,11 @@ def comisiones_del_rango(desde=None, hasta=None):
         closer_clave = clave_de_closer(final_closer)
         if closer_clave:
             sumar(closer_clave, 'closers')
-            # Marlon cobra su % del cash collect de los OTROS closers, sin renovaciones: las suyas
-            # ya le pagan como closer.
-            if closer_clave != DIRECTOR_DE_VENTAS and not es_renovacion(s.tipo_pago):
-                sumar(DIRECTOR_DE_VENTAS, 'director')
+        # Marlon cobra su % del cash collect de las ventas que no cerró él, sin renovaciones: las suyas ya
+        # le pagan como closer. Desde `TODAS_LAS_VENTAS_DESDE`, de todas; antes, de los closers con comisión.
+        de_todas = bool(s.date) and s.date.strftime('%Y-%m') >= TODAS_LAS_VENTAS_DESDE
+        if (closer_clave or de_todas) and closer_clave != DIRECTOR_DE_VENTAS and not es_renovacion(s.tipo_pago):
+            sumar(DIRECTOR_DE_VENTAS, 'director')
 
     def porcentaje_de(partida):
         # Un solo % en el rango es el de la persona; si el rango cruza un cambio, no hay uno solo
@@ -236,6 +239,8 @@ def resumen_sin_verificar(filas):
 # para quienes cobran por ventas. Los de Fulfillment se reconocen con
 # `fulfillment_commission_service.clave_de_miembro`.
 CLAVES_POR_NOMBRE = (
+    # Antes que nadie: «Andrés Aguilar» es el closer, y «Andres» a secas es Andy, de Fulfillment.
+    ('aguilar', 'aguilar'),
     ('elias', 'elias'),
     ('paula', 'paula'),
     ('jeancarlo', 'jeancarlo'),

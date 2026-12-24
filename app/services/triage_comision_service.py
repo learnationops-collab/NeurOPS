@@ -3,7 +3,8 @@ compran los leads que pasó a un closer.
 
 Una venta le cuenta a la persona de triage si:
   · la cerró un closer con comisión (`clave_de_closer`) y no es una renovación (sí pago completo, split, cuota
-    y seña);
+    y seña). Desde diciembre de 2026 (`TODAS_LAS_VENTAS_DESDE`, ADR-W640) vale quien la haya cerrado, también
+    Mario, menos la propia persona de triage;
   · su lead (cliente o persona) tuvo una llamada de triage de esa persona que pasó al closer (hay una agenda
     de closing con `agenda_triage_id` apuntándola), del día anterior al pago o antes y no más de
     `VENTANA_DIAS` atrás. Con varias, la más reciente.
@@ -14,7 +15,7 @@ from datetime import timedelta
 
 from sqlalchemy import or_
 
-from app.services.commission_service import clave_de_closer
+from app.services.commission_service import TODAS_LAS_VENTAS_DESDE, clave_de_closer
 from app.services.fuente_service import normalizar
 
 # Nombre de usuario (normalizado) de quien hace triage -> clave en la nómina y en `PERSONAS['triage']`.
@@ -76,7 +77,13 @@ def _triage_de(venta, llamadas):
 def nomina_por_persona(completadas, tasas_de_mes, es_renovacion):
     """{clave: {'sales', 'total_recaudado_neto', 'comision_total', 'total_ventas', 'porcentajes'}} de cada
     persona de triage con comisión. `completadas` son los pares (venta, sale_data) de la nómina."""
-    candidatas = [(v, d) for v, d in completadas if clave_de_closer(d['closer']) and not es_renovacion(v.tipo_pago)]
+    def de_un_closer(v, d):
+        if clave_de_closer(d['closer']):
+            return True
+        de_todas = bool(v.date) and v.date.strftime('%Y-%m') >= TODAS_LAS_VENTAS_DESDE
+        return de_todas and not clave_de_triage(d['closer'])
+
+    candidatas = [(v, d) for v, d in completadas if de_un_closer(v, d) and not es_renovacion(v.tipo_pago)]
     llamadas = _llamadas_pasadas([v for v, _ in candidatas])
     salida = {}
     for v, d in candidatas:

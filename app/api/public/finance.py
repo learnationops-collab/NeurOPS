@@ -140,6 +140,8 @@ MIEMBROS_VARIABLES = [
     {'name': 'Nerina',      'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
     {'name': 'Gabriel',     'role': 'Closer',              'salary_type': 'variable', 'payment_method': 'Mercury'},
     {'name': 'Marlon',      'role': 'Director de Ventas',  'salary_type': 'variable', 'payment_method': 'Mercury'},
+    # Closer desde diciembre de 2026, sin sueldo base (Mario, 24/12/2026, ADR-W640).
+    {'name': 'Aguilar',     'alta': 'Andrés Aguilar', 'role': 'Closer', 'salary_type': 'variable', 'payment_method': 'Mercury'},
 ]
 
 
@@ -154,7 +156,7 @@ def _seed_variable_members():
         ).first()
         if not existing:
             member = TeamMember(
-                name=d['name'],
+                name=d.get('alta') or d['name'],
                 role=d['role'],
                 salary_type=d['salary_type'],
                 base_salary=0.0,

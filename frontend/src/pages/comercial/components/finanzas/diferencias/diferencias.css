@@ -15,6 +15,8 @@
 .dc-shell .fz-dl-cliente b{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dc-shell .fz-dl-cliente small,
 .dc-shell .fz-dl-monto small{font-size:12px;color:var(--text-muted-40);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.dc-shell .fz-dl-que small{font-size:12px;color:var(--text-muted-40)}
 /* Qué pasó: punto y texto del color del estado, en minúscula y entero (antes era un chip cortado). */
 .dc-shell .fz-dl-que b{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--c)}
 .dc-shell .fz-dl-que b i{width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0;

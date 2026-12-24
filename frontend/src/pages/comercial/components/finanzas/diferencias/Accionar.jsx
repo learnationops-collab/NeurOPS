@@ -20,6 +20,8 @@ const DEBILES = {
     nombre: 'Unidos por el nombre: el correo es otro.',
     nombre_otro_cliente: 'Unidos por el nombre: el correo es de otro cliente.',
     correo_parcial: 'El correo quedó cortado en el sistema.',
+    monto_hora: 'Unidos por monto y hora: pagó con otro correo.',
+    conjunto: 'Un solo pago repartido entre las ventas que suma.',
 };
 
 const Lado = ({ titulo, icono, vacio, children }) => (
@@ -84,8 +86,13 @@ const decisionesDe = (fila) => {
     if (fila.revisada) return [{ id: 'volver', titulo: 'Volver a pendientes', desc: v?.base_comision === 'equipo' ? 'La comisión vuelve a ir sobre bancos' : undefined,
         tipo: 'directa', run: (a) => a.volver() }];
     const separar = { id: 'separar', titulo: 'Separar', desc: 'Se fusionaron a mano: la venta y el cobro vuelven a ir solos', tipo: 'directa', run: (a) => a.separar() };
+    // La venta entró por otra plataforma que la reportada: corregir el medio (ADR-W639).
+    const medio = s && { id: 'medio', titulo: `Fue por ${s.metodo_pago}`, desc: v ? `Se reportó por ${v.metodo_pago}: cambiar el medio` : 'Se reportó con la otra plataforma: cambiar el medio',
+        tipo: 'directa', run: (a) => a.corregir(s.venta_id, { metodo_pago: s.metodo_pago }, `La venta pasó a ${s.metodo_pago}`) };
+    const noEs = ['monto_hora', 'conjunto'].includes(fila.identidad) && { id: 'rechazar', titulo: 'No es este cobro', desc: 'La venta y el cobro vuelven a ir solos',
+        tipo: 'directa', run: (a) => a.rechazar() };
     if (fila.estado === 'coincide') {
-        return [...(v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : []), ...(fila.unida ? [separar] : [])];
+        return [...(medio ? [medio] : []), ...(v ? [{ id: 'editar', titulo: 'Editar lo reportado', desc: 'Monto, fecha o medio', tipo: 'editor' }] : []), ...(fila.unida ? [separar] : []), ...(noEs ? [noEs] : [])];
     }
     const lista = [];
     if (fila.estado === 'monto_distinto') {
@@ -101,12 +108,15 @@ const decisionesDe = (fila) => {
             tipo: 'directa', run: (a) => a.cancelar(v.id) });
         lista.push(excluir(v));
         if (fila.unida) lista.push(separar);
+        if (medio) lista.unshift(medio);
         return lista;
     }
-    if (s) {
-        lista.push({ id: 'medio', titulo: `Fue por ${s.metodo_pago}`, desc: 'Se reportó con la otra plataforma: cambiar el medio',
-            tipo: 'directa', run: (a) => a.corregir(s.venta_id, { metodo_pago: s.metodo_pago }, `La venta pasó a ${s.metodo_pago}`) });
+    if (fila.conjunto) {
+        const c = fila.conjunto;
+        lista.push({ id: 'conjunto', titulo: `Un pago para ${c.ventas.length} ventas · ${money(c.monto)}`,
+            desc: c.ventas.map((x) => `${x.nombre} ${money(x.monto)}`).join(' + '), tipo: 'directa', run: (a) => a.unirVarias(c) });
     }
+    if (medio) lista.push(medio);
     if (fila.estado === 'sin_ingreso' && fila.transferencia) {
         // Pagó por transferencia (Mario, 04/12/2026): se toma lo de bancos y la venta pasa a transferencia.
         const t = fila.transferencia;
@@ -127,7 +137,7 @@ const decisionesDe = (fila) => {
         const viejo = 'Suscripción o pago viejo: fuera del payroll';
         lista.push({ id: 'viejo', titulo: 'Suscripción o pago viejo', desc: 'No suma comisiones a nadie: queda resuelto',
             tipo: 'directa', run: (a) => a.revisar(true, viejo) });
-        if (fila.ingresado < SUSCRIPCION && !fila.cliente_id) lista.unshift(lista.pop());
+        if (fila.ingresado < SUSCRIPCION && !fila.cliente_id && !fila.conjunto) lista.unshift(lista.pop());
         lista.push({ id: 'ok', titulo: 'No es una venta', desc: 'Reembolso, prueba u otra cosa', tipo: 'nota' });
     }
     return lista;

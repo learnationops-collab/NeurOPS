@@ -1748,3 +1748,13 @@
 ### 24/12/2026 · Inbox: el link de agenda de noche, listo y apagado (ADR-W638)
 - Si el setter ya cerró y el lead contesta que sí a la llamada, el bot puede mandarle el link del setter y pasar la conversación a Link (acordado en Ops y Ventas del 14/12). Sale entre las 21 y las 9, con un texto fijo y solo si la aceptación es clara.
 - Queda apagado hasta prender `IG_LINK_NOCTURNO` (`ensayo` o `real`) en Railway.
+
+### 24/12/2026 · Finanzas: diciembre cargado y una conciliación que llega resuelta (ADR-W639)
+- Diciembre no traía cobros porque «Bancos» entra solo subiendo CSV. Ahora Work puede pedirle los cobros a Stripe y a Hotmart cada 15 minutos; queda apagado hasta cargar `STRIPE_API_KEY`, `HOTMART_CLIENT_ID` y `HOTMART_CLIENT_SECRET` en Railway.
+- PayPal se carga a mano en «Agregar pago», con su comisión.
+- Diferencias junta sola lo que antes se resolvía a mano: quien pagó con otro correo, la venta reportada por otra plataforma, un pago que cubre varias ventas y las diferencias de hasta 7 % por cambio de moneda. Todo se deshace con «No es este cobro».
+
+### 24/12/2026 · Payroll: Andrés Aguilar, el 5 % de Marlon sobre todas las ventas y «A pagar» sin los que no cobran (ADR-W640)
+- Andrés Aguilar figura como closer, sin sueldo base.
+- Desde diciembre Marlon cobra su 5 % de todas las ventas que no cerró él, y triage su 5 % de lo que pasó por triage lo cierre quien lo cierre.
+- «A pagar» muestra solo a quien hay que pagarle.

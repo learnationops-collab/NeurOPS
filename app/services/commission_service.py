@@ -26,10 +26,17 @@ DIRECTOR_RATE = 0.05
 # de closer) y aparte su % de director sobre las de los OTROS closers; las suyas no entran en esa
 # parte. Sus ventas (marlon@thelearnation.com, marlongarcia27948@gmail.com) resuelven a su usuario,
 # 'Marlon Garcia', o a 'Marlon' (el diccionario histórico, donde no está el usuario).
+#
+# Andrés Aguilar es closer desde diciembre de 2026 (Mario, 24/12/2026, ADR-W640): su clave es 'aguilar' porque
+# «Andrés» a secas, en la nómina, es Andy, el de Fulfillment.
 SETTERS_CON_COMISION = {'elias': 'elias', 'paula': 'paula'}
 CLOSERS_CON_COMISION = {'jean carlo': 'jeancarlo', 'facundo': 'facundo', 'nerina': 'nerina',
-                        'gabriel hernandez': 'gabriel', 'marlon garcia': 'marlon', 'marlon': 'marlon'}
+                        'gabriel hernandez': 'gabriel', 'marlon garcia': 'marlon', 'marlon': 'marlon',
+                        'andres aguilar': 'aguilar'}
 DIRECTOR_DE_VENTAS = 'marlon'
+# Desde este mes el director cobra su % de TODAS las ventas que no cerró él (Mario, 24/12/2026, ADR-W640): las
+# de cualquier closer, las de Mario y el low ticket de triage. Antes, solo las de los closers con comisión.
+TODAS_LAS_VENTAS_DESDE = '2026-12'
 
 
 def clave_de_closer(nombre):

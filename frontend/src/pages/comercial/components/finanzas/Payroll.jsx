@@ -90,7 +90,7 @@ export const GRUPOS = [
     { id: 'setting', titulo: 'Setting', columnas: 'fz-grid--2', personas: [
         { ...SETTER, id: 'elias', nombre: 'Elias' }, { ...SETTER, id: 'paula', nombre: 'Paula' }] },
     { id: 'closing', titulo: 'Closing', columnas: 'fz-grid--5', personas: [
-        ...[['jeancarlo', 'Jean Carlo'], ['facundo', 'Facundo'], ['nerina', 'Nerina'], ['gabriel', 'Gabriel']]
+        ...[['jeancarlo', 'Jean Carlo'], ['aguilar', 'Andrés Aguilar'], ['facundo', 'Facundo'], ['nerina', 'Nerina'], ['gabriel', 'Gabriel']]
             .map(([id, nombre]) => ({ ...CLOSER, id, nombre })),
         { id: 'marlon', nombre: 'Marlon', rol: 'Director', Icono: UserCheck, tono: 'warning',
             ventas: 'ventas propias y de closers' }] },

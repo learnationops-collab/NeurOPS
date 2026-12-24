@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { FileText, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Button, Chip, ConfirmDelete, IconButton, Modal, Skeleton, SkeletonPanel } from '../../../../../components/standard';
 import ListaConfigurable from '../../../../../components/listas/ListaConfigurable';
 import { SubirCsv } from '../Cobros';
@@ -22,6 +22,7 @@ const PLATAFORMAS = {
     // Colores del tema que se leen sobre fondo oscuro y claro (el azul de marca no contrastaba).
     stripe: { label: 'Stripe', color: 'var(--neu)' },
     hotmart: { label: 'Hotmart', color: 'var(--amb)' },
+    paypal: { label: 'PayPal', color: 'var(--vio)' },
     transferencia: { label: 'Transferencia', color: 'var(--ok)' },
 };
 const plataforma = (f) => PLATAFORMAS[f.pasarela]?.label || f.pasarela;
@@ -31,7 +32,7 @@ const nCobros = (n) => `${n} ${n === 1 ? 'cobro' : 'cobros'}`;
 const columnasDe = (onBorrar) => [
     { key: 'fecha', header: 'Fecha', width: '120px', valor: (f) => f.fecha, render: (f) => <span className="mut">{fechaHora(f.fecha)}</span> },
     { key: 'nombre', header: 'Nombre', width: 'minmax(170px,1.3fr)', valor: (f) => f.nombre || '',
-        render: (f) => <b className="trunc">{f.nombre || 'Sin nombre'}</b> },
+        render: (f) => <b className="trunc">{f.nombre || '—'}</b> },
     { key: 'email', header: 'Correo', width: 'minmax(190px,1.3fr)', valor: (f) => f.email || '',
         render: (f) => <span className="trunc mut">{f.email || '—'}</span> },
     { key: 'plataforma', header: 'Plataforma', width: '120px', valor: plataforma,
@@ -58,14 +59,15 @@ const Resumen = ({ cobros }) => {
     const neto = sum(cobros, (c) => c.neto);
     const com = sum(cobros, (c) => c.comision);
     const personas = new Set(cobros.map((c) => c.email || c.nombre)).size;
+    // PayPal es de vez en cuando: sin cobros no ocupa lugar.
     const partes = Object.entries(PLATAFORMAS).map(([k, p]) => {
         const suyos = cobros.filter((c) => c.pasarela === k);
         return { k, ...p, v: sum(suyos, (c) => c.neto), n: suyos.length };
-    });
+    }).filter((p) => p.n || p.k !== 'paypal');
     return (
         <section className="card aura fz-prk">
             <Humo />
-            <div className="fz-prk-fila">
+            <div className="fz-prk-fila" style={{ '--n': partes.length + 1 }}>
                 <div className="fz-prk-t fz-prk-t--total">
                     <span>Total ingresado</span><Numero valor={neto} />
                     <small>{nCobros(cobros.length)} · {personas} {personas === 1 ? 'persona' : 'personas'}</small>
@@ -94,13 +96,15 @@ const Resumen = ({ cobros }) => {
 
 const VistaProcesadores = ({ periodo }) => {
     const [datos, setDatos] = useState(null);
+    const [auto, setAuto] = useState({});
+    const [trayendo, setTrayendo] = useState(false);
     const vigente = useRef(null);
     const clave = `${periodo.desde}|${periodo.hasta}`;
     const cargar = useCallback(() => {
         const k = clave;
         vigente.current = k;
         return apiFz.getProcesadores(periodo)
-            .then((r) => { if (vigente.current === k) setDatos(r.cobros); })
+            .then((r) => { if (vigente.current === k) { setDatos(r.cobros); setAuto(r.automatico || {}); } })
             .catch(() => toast.error('No se pudieron cargar los cobros de las plataformas'));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [clave]);
@@ -109,6 +113,22 @@ const VistaProcesadores = ({ periodo }) => {
     const [borrando, setBorrando] = useState(null);
     const [verCsv, setVerCsv] = useState(false);
     const columnas = useMemo(() => columnasDe(setBorrando), []);
+    const conectadas = Object.entries(auto).filter(([, a]) => a.conectada);
+    const actualizar = async () => {
+        setTrayendo(true);
+        try {
+            const { resultado } = await apiFz.actualizarProcesadores(periodo);
+            const partes = Object.values(resultado);
+            partes.filter((r) => r.error).forEach((r) => toast.error(r.error));
+            const nuevas = sum(partes, (r) => r.nuevas || 0);
+            if (partes.some((r) => !r.error)) toast.success(nuevas ? `${nCobros(nuevas)} ${nuevas === 1 ? 'nuevo' : 'nuevos'}` : 'Todo al día');
+            await cargar();
+        } catch (e) {
+            toast.error(e?.response?.data?.error || 'No se pudieron traer los cobros');
+        } finally {
+            setTrayendo(false);
+        }
+    };
     const borrar = async () => {
         const f = borrando;
         setBorrando(null);
@@ -136,6 +156,12 @@ const VistaProcesadores = ({ periodo }) => {
                             vacio={datos.length ? 'Ningún cobro cumple el filtro.' : 'Sin cobros de Stripe ni Hotmart en el período: subí sus CSV.'}
                             extra={(
                                 <>
+                                    {conectadas.length > 0 && (
+                                        <Button icon={<RefreshCw />} onClick={actualizar} disabled={trayendo}
+                                            title={conectadas.map(([k, a]) => `${PLATAFORMAS[k].label}: ${a.ultima ? new Date(a.ultima).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'sin datos todavía'}`).join(' · ')}>
+                                            {trayendo ? 'Actualizando…' : 'Actualizar'}
+                                        </Button>
+                                    )}
                                     <Button icon={<Plus />} onClick={() => setAgregando(true)}>Agregar pago</Button>
                                     <SubirCsv onListo={cargar} />
                                     <Button icon={<FileText />} onClick={() => setVerCsv(true)}>Ver CSV</Button>

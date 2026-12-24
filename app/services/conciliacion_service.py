@@ -6,7 +6,7 @@ se suben (`ConciliacionMovimiento`, ver `conciliacion_csv`). Las cifras de «tod
 transferencias del período a los dos lados (ver `_con_transferencias`). Este módulo guarda las cargas sin
 duplicar, empareja una cosa con la otra y dice, de cada fila, en qué estado está:
 
-  · coincide        — la venta y su cobro, por el mismo monto;
+  · coincide        — la venta y su cobro, por el mismo monto (o con hasta `CAMBIO` de diferencia: `cambio`);
   · monto_distinto  — la venta y su cobro, pero lo reportado no es el bruto real;
   · sin_reportar    — un cobro del CSV que no tiene venta en el sistema;
   · sin_ingreso     — una venta del sistema que no aparece en el CSV de su pasarela.
@@ -41,6 +41,7 @@ import hashlib
 import re
 from datetime import datetime, time, timedelta
 from itertools import combinations
+from types import SimpleNamespace
 
 from sqlalchemy import func
 
@@ -49,19 +50,26 @@ from app.models import (Client, ConciliacionCarga, ConciliacionMovimiento, Conci
                         PersonIdentity)
 from app.services import conciliacion_csv as lector
 from app.services.base_comision_service import eleccion
-from app.services.conciliacion_union import unidos
+from app.services.conciliacion_sueltas import cruzar
+from app.services.conciliacion_union import parte_de, unidos
 from app.services.comision_plataforma_service import tasa_promedio
 
-PASARELAS = lector.PASARELAS
+PASARELAS = lector.PLATAFORMAS
 VENTANA = timedelta(days=3)
 # Lo de la misma persona (mismo correo o cliente) se ofrece como candidato hasta acá: un pago partido cuyo
 # segundo cobro llegó días después (Mario, 04/12/2026: $200 el 31/10 y $50 el 04/11).
 VENTANA_PERSONA = timedelta(days=10)
 RAFAGA = timedelta(hours=1)
+# La carga de los cobros que trae sola la API de cada pasarela (`pasarelas_api_service`, ADR-W639).
+AUTOMATICO = 'Automático'
+UN_INSTANTE = timedelta(seconds=1)
 CENTAVO = 0.005
 MAX_GRUPO = 3        # cobros que se juntan para cerrar una venta al centavo
 MAX_RAFAGA = 6       # cobros que puede tener una ráfaga
 MAX_CANDIDATOS = 4
+# Hasta acá una diferencia entre lo reportado y el cobro es el cambio de moneda (Hotmart cobra en la moneda del
+# comprador, un link de Stripe en moneda local): la fila coincide y no queda pendiente (Mario, 24/12/2026, ADR-W639).
+CAMBIO = 0.07
 ESTADOS = ('coincide', 'monto_distinto', 'sin_reportar', 'sin_ingreso')
 PENDIENTES = ('monto_distinto', 'sin_reportar', 'sin_ingreso')
 
@@ -90,7 +98,7 @@ def _persona_del_cobro(fila):
                                    fuente='conciliacion')
 
 
-def guardar_carga(leido, archivo, usuario):
+def guardar_carga(leido, archivo, usuario, carga=None):
     """Guarda lo leído de un CSV (`conciliacion_csv.leer`) sin duplicar: una fila cuya clave natural
     ya está (de otra carga o repetida en el mismo archivo) se cuenta como repetida y no se guarda.
 
@@ -100,6 +108,9 @@ def guardar_carga(leido, archivo, usuario):
 
     Devuelve el resumen {carga, pasarela, archivo, filas, nuevas, repetidas, corregidas, omitidas}. Si no
     entró ninguna fila nueva no queda una carga vacía en la lista: `carga` es None.
+
+    Con `carga` (la automática de la API) las filas se suman a esa, que queda aunque no entre nada; y un
+    cobro que ya estaba, por CSV o a mano, no se toca: solo se guarda el que falta.
     """
     filas = leido['filas']
     claves = [f['clave'][:400] for f in filas]
@@ -109,17 +120,23 @@ def guardar_carga(leido, archivo, usuario):
                       .filter(ConciliacionMovimiento.clave.in_(trozo)))
     resumen = {'pasarela': leido['pasarela'], 'archivo': archivo, 'filas': len(filas), 'nuevas': 0,
                'repetidas': 0, 'corregidas': 0, 'omitidas': len(leido['omitidas']), 'detalle_omitidas': leido['omitidas'][:20]}
-    carga = ConciliacionCarga(pasarela=leido['pasarela'], archivo=(archivo or '')[:255] or None,
-                              filas=len(filas), omitidas=len(leido['omitidas']),
-                              subido_por_id=getattr(usuario, 'id', None), subido_at=datetime.utcnow())
-    db.session.add(carga)
-    db.session.flush()
+    automatica = carga is not None
+    if not automatica:
+        carga = ConciliacionCarga(pasarela=leido['pasarela'], archivo=(archivo or '')[:255] or None,
+                                  filas=len(filas), omitidas=len(leido['omitidas']),
+                                  subido_por_id=getattr(usuario, 'id', None), subido_at=datetime.utcnow())
+        db.session.add(carga)
+        db.session.flush()
     for fila, clave in zip(filas, claves):
         if clave in vistas:
             resumen['repetidas'] += 1
             continue
         vistas.add(clave)
-        previo = _mismo_cobro(leido['pasarela'], fila)
+        if automatica and _al_mismo_instante(leido['pasarela'], fila) is not None:
+            resumen['repetidas'] += 1
+            continue
+        previo = _mismo_cobro(leido['pasarela'], fila) or (
+            None if automatica else _al_mismo_instante(leido['pasarela'], fila, carga_automatica=True))
         if previo is not None:
             previo.bruto, previo.comision, previo.neto = fila['bruto'], fila['comision'], fila['neto']
             previo.bruto_desconocido, previo.clave, previo.fecha = fila['bruto_desconocido'], clave, fila['fecha']
@@ -132,6 +149,11 @@ def guardar_carga(leido, archivo, usuario):
             bruto=fila['bruto'], comision=fila['comision'], neto=fila['neto'],
             bruto_desconocido=fila['bruto_desconocido'], nota=fila['nota'], clave=clave))
         resumen['nuevas'] += 1
+    if automatica:
+        carga.nuevas = carga.filas = (carga.nuevas or 0) + resumen['nuevas']
+        carga.subido_at = datetime.utcnow()
+        db.session.commit()
+        return {**resumen, 'carga': carga.id}
     if not resumen['nuevas']:
         if resumen['corregidas']:
             db.session.delete(carga)
@@ -142,6 +164,22 @@ def guardar_carga(leido, archivo, usuario):
     carga.nuevas, carga.repetidas = resumen['nuevas'], resumen['repetidas']
     db.session.commit()
     return {**resumen, 'carga': carga.id}
+
+
+def _al_mismo_instante(pasarela, fila, carga_automatica=False):
+    """El cobro ya guardado de esa pasarela, al mismo segundo y con el mismo neto, aunque el correo o el
+    bruto vengan distintos: la API y el CSV pueden traer otro correo del mismo cliente. Con
+    `carga_automatica`, solo entre los que trajo la API."""
+    if fila.get('neto') is None:
+        return None
+    consulta = ConciliacionMovimiento.query.filter(
+        ConciliacionMovimiento.pasarela == pasarela,
+        ConciliacionMovimiento.fecha.between(fila['fecha'] - UN_INSTANTE, fila['fecha'] + UN_INSTANTE),
+        ConciliacionMovimiento.neto.between(fila['neto'] - CENTAVO, fila['neto'] + CENTAVO))
+    if carga_automatica:
+        consulta = consulta.join(ConciliacionCarga, ConciliacionCarga.id == ConciliacionMovimiento.carga_id
+                                 ).filter(ConciliacionCarga.archivo == AUTOMATICO)
+    return consulta.first()
 
 
 def _mismo_cobro(pasarela, fila):
@@ -569,7 +607,9 @@ def _sugerencia(venta, movs, candidatos):
     más probable es que la venta se haya reportado con el método equivocado. {venta_id, metodo_pago}
     es la corrección: a la venta de la fila (sin ingreso) o a la candidata (sin reportar)."""
     if venta and movs:
-        return None
+        # Emparejada con un cobro de otra plataforma (`conciliacion_sueltas`): el medio reportado está mal.
+        real = movs[0]['pasarela']
+        return {'venta_id': venta['id'], 'metodo_pago': PASARELAS[real]} if real != venta['pasarela'] else None
     monto = venta['monto'] if venta else movs[0]['bruto']
     for c in candidatos:
         if (c['motivo'] != 'otra_pasarela' or c['ocupado'] or abs(c['monto'] - monto) >= CENTAVO
@@ -589,6 +629,15 @@ def _transferencia_de(venta, manuales):
         return None
     m = min(suyas, key=lambda x: abs(x['fecha'] - venta['fecha']))
     return {'id': m['id'], 'monto': m['bruto'], 'fecha': _iso(m['fecha']), 'nombre': m['obj'].nombre, 'email': m['obj'].email}
+
+
+def _porcion(m, parte):
+    """El cobro con solo la parte de una de las ventas que pagó (`conciliacion_union.unir_varias`)."""
+    o = m['obj']
+    de = {k: round(getattr(o, k) * parte, 2) if getattr(o, k) is not None else None for k in ('bruto', 'comision', 'neto')}
+    obj = SimpleNamespace(**{k: getattr(o, k) for k in ('id', 'clave', 'fecha', 'pasarela', 'nombre', 'email', 'nota',
+                                                        'bruto_desconocido', 'carga_id')}, **de)
+    return {**m, 'obj': obj, 'bruto': de['bruto']}
 
 
 def _total(numeros):
@@ -632,7 +681,9 @@ def conciliar(desde, hasta):
     crudas, unidas_v, unidas_m = [], set(), set()
     por_id = {m['id']: m for m in movs}
     for v in ventas:
-        suyos = [por_id[i] for i in unidos(v['obj']) if i in por_id and i not in unidas_m]
+        parte = parte_de(v['obj'])
+        suyos = [_porcion(por_id[i], parte) if parte else por_id[i]
+                 for i in unidos(v['obj']) if i in por_id and (parte or i not in unidas_m)]
         if suyos and v['pasarela'] and pasarelas.get(v['pasarela'], {}).get('con_csv'):
             crudas.append((v['pasarela'], v, suyos, 'unida'))
             unidas_v.add(v['id'])
@@ -642,6 +693,17 @@ def conciliar(desde, hasta):
             crudas.extend((p, *fila) for fila in emparejar(
                 [v for v in ventas if v['pasarela'] == p and v['id'] not in unidas_v],
                 [m for m in movs if m['pasarela'] == p and m['id'] not in unidas_m]))
+    # Lo que quedó suelto: otra plataforma, mismo monto a la misma hora, un pago para varias ventas (ADR-W639).
+    def firmeza(v, m):
+        identidad = _identidad(v, m)
+        return (identidad, RANGO[identidad]) if identidad else None
+
+    crudas, conjuntos = cruzar(crudas, lambda v, ms: clave_de_fila(v, ms) in revisadas, firmeza, VENTANA, _porcion)
+    conjunto_de = {}
+    for mid, juntas in conjuntos.items():
+        dato = {'movimiento': mid, 'monto': por_id[mid]['bruto'],
+                'ventas': [{'id': v['id'], 'nombre': v['nombre'], 'monto': v['monto']} for v in juntas]}
+        conjunto_de.update({('m', mid): dato, **{('v', v['id']): dato for v in juntas}})
     emparejados = {('v', v['id']) for _, v, ms, _ in crudas if v and ms} | {
         ('m', m['id']) for _, v, ms, _ in crudas if v and ms for m in ms}
 
@@ -652,16 +714,22 @@ def conciliar(desde, hasta):
             continue
         reportado = venta['monto'] if venta else None
         ingresado = _total(m['bruto'] for m in ms) if ms else None
+        clave = clave_de_fila(venta, ms)
+        cambio = False
         if venta and ms:
-            estado = 'coincide' if abs(ingresado - reportado) < CENTAVO else 'monto_distinto'
+            diferencia = abs(ingresado - reportado)
+            # Una fila que ya revisó alguien queda como la dejó.
+            cambio = CENTAVO <= diferencia <= CAMBIO * reportado and clave not in revisadas
+            estado = 'coincide' if diferencia < CENTAVO or cambio else 'monto_distinto'
         else:
             estado = 'sin_ingreso' if venta else 'sin_reportar'
-        clave = clave_de_fila(venta, ms)
         revision = revisadas.get(clave) if estado != 'coincide' else None
         candidatos = _candidatos(venta, ms, cercanas, movs, emparejados)
         referencia = ms[0]['fecha'] if ms else venta['fecha']
         filas.append({
             'clave': clave, 'estado': estado, 'pasarela': p, 'identidad': identidad, 'unida': identidad == 'unida',
+            # Coincide con una diferencia chica, que es el cambio de moneda.
+            'cambio': cambio,
             'fecha': _iso(referencia),
             'venta': _venta_a_dict(venta, inicio, fin) if venta else None,
             'movimientos': [_mov_a_dict(m, inicio, fin) for m in ms],
@@ -681,6 +749,9 @@ def conciliar(desde, hasta):
                           'at': _iso(revision.revisada_at), 'nota': revision.nota} if revision else None),
             'candidatos': candidatos,
             'sugerencia': _sugerencia(venta, ms, candidatos),
+            # Un cobro que cierra justo con varias ventas sueltas: {movimiento, monto, ventas} (ADR-W639).
+            'conjunto': (conjunto_de.get(('v', venta['id']) if venta else ('m', ms[0]['id']))
+                         if not (venta and ms) else None),
             # Una venta sin ingreso que la misma persona pagó por transferencia (cargada en Procesadores).
             'transferencia': _transferencia_de(venta, manuales) if venta and not ms else None,
         })
@@ -704,7 +775,8 @@ def _kpis(filas, ventas, movs, inicio, fin, pasarelas, con_csv=True):
 
     `diferencia_por` abre la diferencia en lo que la explica: las filas pendientes, las revisadas, y
     las que coinciden pero tienen la venta o el cobro en otro período (una venta del 30/08 cobrada el
-    31/08 suma su cobro a septiembre y su venta a agosto). Las tres suman la diferencia."""
+    31/08 suma su cobro a septiembre y su venta a agosto) y las que coinciden con un cambio de moneda de por
+    medio. Las cuatro suman la diferencia."""
     suyas = [v for v in ventas if v['pasarela'] in pasarelas and inicio <= v['fecha'] <= fin]
     cobros = [m for m in movs if m['pasarela'] in pasarelas and inicio <= m['fecha'] <= fin]
     reportado = _total(v['monto'] for v in suyas)
@@ -720,7 +792,8 @@ def _kpis(filas, ventas, movs, inicio, fin, pasarelas, con_csv=True):
         'diferencia_por': {
             'pendientes': _total(f['aporte'] for f in filas if f['estado'] in PENDIENTES and not f['revisada']),
             'revisadas': _total(f['aporte'] for f in filas if f['revisada']),
-            'otro_periodo': _total(f['aporte'] for f in filas if f['estado'] == 'coincide'),
+            'otro_periodo': _total(f['aporte'] for f in filas if f['estado'] == 'coincide' and not f['cambio']),
+            'cambio': _total(f['aporte'] for f in filas if f['cambio']),
         } if con_csv else None,
         'pendientes': {**pendientes, 'total': sum(pendientes.values())},
         'coinciden': sum(1 for f in filas if f['estado'] == 'coincide'),

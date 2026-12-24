@@ -38,6 +38,9 @@ NOMBRES = (
 
 def clave_de_miembro(nombre):
     nombre = (nombre or '').lower().strip().replace(' ', '')
+    # Andrés Aguilar es closer (ADR-W640): no es el Andrés de Fulfillment.
+    if 'aguilar' in nombre:
+        return None
     for fragmento, clave in NOMBRES:
         if fragmento in nombre:
             return clave

@@ -6,6 +6,7 @@ from flask import jsonify, request
 from flask_login import current_user, login_required
 
 from app.services import conciliacion_csv as lector
+from app.services import pasarelas_api_service as pasarelas_api
 from app.services import procesadores_service as procesadores
 
 from . import bp
@@ -17,19 +18,33 @@ from .finance import _periodo_de_la_consulta, finance_admin_required
 @finance_admin_required
 def cobros_de_procesadores():
     """Los cobros del período (`month`, o `start_date`/`end_date`), por fecha: {cobros: [{id, fecha,
-    pasarela, nombre, email, bruto, comision, neto, bruto_desconocido, manual, nota}], pasarelas}."""
+    pasarela, nombre, email, bruto, comision, neto, bruto_desconocido, manual, nota}], pasarelas,
+    automatico: {pasarela: {conectada, ultima}}}."""
     periodo, error = _periodo_de_la_consulta()
     if error:
         return error
     return jsonify({'cobros': procesadores.cobros_del_periodo(periodo['desde'], periodo['hasta']),
-                    'pasarelas': {**lector.PASARELAS, **procesadores.MEDIOS_MANUALES}, 'mes': periodo['mes']}), 200
+                    'pasarelas': {**lector.PASARELAS, **procesadores.CARGABLES}, 'mes': periodo['mes'],
+                    'automatico': pasarelas_api.estado()}), 200
+
+
+@bp.route('/public/finance/procesadores/actualizar', methods=['POST'])
+@login_required
+@finance_admin_required
+def actualizar_procesadores():
+    """Trae ya los cobros del período de las pasarelas conectadas (ADR-W639): {resultado, automatico}."""
+    periodo, error = _periodo_de_la_consulta()
+    if error:
+        return error
+    resultado = pasarelas_api.sincronizar(periodo['desde'], periodo['hasta'])
+    return jsonify({'resultado': resultado, 'automatico': pasarelas_api.estado()}), 200
 
 
 @bp.route('/public/finance/procesadores/manual', methods=['POST'])
 @login_required
 @finance_admin_required
 def crear_pago_manual():
-    """Carga un pago a mano: {fecha, nombre, email?, monto, medio?, nota?}. 201 con la fila."""
+    """Carga un pago a mano: {fecha, nombre, email?, monto, medio?, comision?, hora?, nota?}. 201 con la fila."""
     datos = request.get_json(silent=True)
     try:
         fila = procesadores.crear_manual(datos if isinstance(datos, dict) else {}, current_user)

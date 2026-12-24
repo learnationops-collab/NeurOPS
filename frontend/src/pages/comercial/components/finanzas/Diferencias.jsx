@@ -140,6 +140,12 @@ const Diferencias = ({ periodo }) => {
         },
         sumarAVenta: (p) => resolver(fila, () => apiFz.unirCobros(p.id, fila.movimientos.map((m) => m.id), true),
             `Sumado: el cobro va con la venta de ${p.nombre || 'esa persona'}`),
+        // Un cobro que pagó varias ventas (ADR-W639): cada una queda con su parte.
+        unirVarias: (c) => resolver(fila, () => apiFz.unirVarias(c.ventas.map((v) => v.id), c.movimiento),
+            `Un pago para ${c.ventas.map((v) => v.nombre).join(' y ')}`,
+            filas.filter((f) => f.conjunto?.movimiento === c.movimiento).map((f) => f.clave)),
+        rechazar: () => resolver(fila, () => apiFz.rechazarCobros(fila.venta.id, fila.movimientos.map((m) => m.id)),
+            'Separadas: la venta y el cobro vuelven a ir solos'),
         separar: () => resolver(fila, () => apiFz.separarCobros(fila.venta.id), 'Separadas: la venta y el cobro vuelven a ir solos'),
         ficha: (seccion) => {
             setAccionando(null);
@@ -158,7 +164,7 @@ const Diferencias = ({ periodo }) => {
         ? { n: visibles.indexOf(abierta) + 1, total: visibles.length } : null;
 
     let vacio = null;
-    if (!filas.length) vacio = 'No hay ventas por Stripe o Hotmart ni cobros en este mes.';
+    if (!filas.length) vacio = 'No hay ventas por Stripe, Hotmart o PayPal ni cobros en este mes.';
     else if (!visibles.length) {
         vacio = texto ? `Nada coincide con «${buscar.trim()}».`
             : soloPendientes ? 'Nada pendiente: equipo y bancos cierran.' : 'Nada en este filtro.';
