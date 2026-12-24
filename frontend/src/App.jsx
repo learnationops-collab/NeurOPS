@@ -6,6 +6,7 @@ import { PortalProvider, PortalRuta } from './sesion/PortalContext';
 import { LearnitoProvider } from './sesion/LearnitoContext';
 import { ROLES_LEARNITO } from './sesion/learnito';
 import { roleLandingPath } from './utils/roleLanding';
+import { ROLES_ANALISIS } from './pages/admin/marketing/unificado/secciones';
 import MainLayout from './components/MainLayout';
 import AdminDashboard from './pages/admin/dashboard/AdminDashboard';
 import LoginPage from './pages/auth/LoginPage';
@@ -313,7 +314,7 @@ function App() {
             <Route
               path="/marketing"
               element={
-                <ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'workshop', 'director_comercial']}>
+                <ProtectedRoute roles={ROLES_ANALISIS}>
                   <MarketingPage />
                 </ProtectedRoute>
               }

@@ -4,7 +4,7 @@
 
 ## Marketing › Producción (ADR-W622, ADR-W634, ADR-W637)
 
-La reescritura en React, sobre los mismos datos. Entrada: Portal › Marketing › Producción (`/marketing/produccion`, quien tiene `marketing_app`). Código: `frontend/src/pages/admin/marketing/produccion/` (`datos/` almacén, modelo y acciones; `tabla/` la lista de creativos; `editor/` la hoja; `grabacion/`, `edicion/`, `publicacion/`; `comun/`). Plan e inventario de LM: `docs/plan_produccion_marketing.md`.
+La reescritura en React, sobre los mismos datos. Entrada: Portal › Marketing › Producción (`/marketing/produccion`, quien tiene `marketing_app`). Al lado del título, un botón pasa a Análisis y desde Análisis a Producción sin volver al Portal (`marketing/CambiarDeMarketing.jsx`). Código: `frontend/src/pages/admin/marketing/produccion/` (`datos/` almacén, modelo y acciones; `tabla/` la lista de creativos; `editor/` la hoja; `grabacion/`, `edicion/`, `publicacion/`; `comun/`). Plan e inventario de LM: `docs/plan_produccion_marketing.md`.
 
 - Estructura de Mario: el dock trae **01 Producción** (Copywriting, Grabación, Edición) y **02 Publicación** (Montaje, Testeo, Escalado, Apagado, Orgánico, Por fuera). La pestaña va en `?s=` y las direcciones viejas (`s=guiones`, `s=publicacion`) siguen abriendo (`pestanaDe`).
 - Un creativo se abre en una hoja encima de la tabla (`?c=`): el guion Hook → Body → CTA a la izquierda (desde Edición, las versiones) y el paso siguiente, las propiedades y las capas a la derecha. Se minimiza al dock (por navegador).

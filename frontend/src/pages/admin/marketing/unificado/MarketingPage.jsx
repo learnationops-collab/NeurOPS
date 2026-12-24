@@ -17,6 +17,7 @@ import { usePeriodoDeUrl } from '../anuncios/usePeriodoDeUrl';
 import { useBaseDeConteo } from '../anuncios/baseDeConteo';
 import { useEstadoDeMeta } from '../anuncios/useEstadoDeMeta';
 import { segmentoDeUrl } from '../todos/FiltroSegmentoMarketing';
+import CambiarDeMarketing from '../CambiarDeMarketing';
 import FiltroCabecera from './FiltroCabecera';
 import { limpiarPagina, seccionesPagina } from './seccionesPagina';
 import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe } from './secciones';
@@ -110,6 +111,7 @@ const MarketingPage = () => {
             <div className="dc-shell dc-shell--embebido mk-shell">
                 <div className="mk-wrap">
                     <PageHeader title={seccion.label} logo={<Isotipo idGrad="lnGradMarketingUnificado" />}
+                        badges={<CambiarDeMarketing en="analisis" />}
                         actions={filtros && (
                             <>
                                 {/* Lo de la vista que se elige en la cabecera (en Analysis: columnas y Activas · Todas), al lado de las pestañas. */}

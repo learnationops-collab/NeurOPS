@@ -30,6 +30,9 @@ export const SECCIONES = [
     { id: 'otras', label: 'Otras', Icono: CircleDot, fuente: 'otras', vistas: ['rendimiento', 'leads'] },
 ];
 
+// Quién entra a /marketing (la ruta en App.jsx y el botón «Análisis» de Producción).
+export const ROLES_ANALISIS = ['admin', 'operator', 'director_marketing', 'workshop', 'director_comercial'];
+
 // Workshop (ADR-W620): Nuevo taller, el Funnel y el Broadcast se abren como herramientas desde los íconos de la barra.
 // El rol `workshop` (ADR-W473) sigue viendo New Workshop como pantalla (sin tablero ni Filtro) y el ícono del Broadcast.
 const SOLO_NEW_WORKSHOP = [{ ...SECCIONES.find((x) => x.id === 'workshop'), vistas: ['nuevo'] }];

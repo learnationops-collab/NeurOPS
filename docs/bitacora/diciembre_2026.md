@@ -1741,3 +1741,6 @@
 - Montaje: campañas cerradas con presupuesto, público y ubicaciones a la vista, y el Resumen en un panel.
 - Cada conjunto se publica con su propia configuración (antes se usaba la de la campaña).
 - Métricas: Workshop y Setting separados, más períodos, comparación, filtros y el guion de cada creativo con su costo y retención.
+
+### 24/12/2026 · Marketing: de Análisis a Producción con un botón
+- Al lado del título, Análisis tiene un botón «Producción» y Producción uno «Análisis»: ya no hay que volver al Portal (pedido de Mario, reunión Marketing del 23/12). Cada uno lo ve solo si puede entrar a la otra parte.

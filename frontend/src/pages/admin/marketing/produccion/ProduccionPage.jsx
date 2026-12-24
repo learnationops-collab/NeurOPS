@@ -7,6 +7,7 @@ import { armarMenuSesion, rotuloDeSesion } from '../../../../sesion/menuSesion';
 import { useConfiguracion } from '../../../../sesion/ConfiguracionContext';
 import DockSecciones from '../../../comercial/components/DockSecciones';
 import MenuSesion from '../../../comercial/components/MenuSesion';
+import CambiarDeMarketing from '../CambiarDeMarketing';
 import { useProduccion } from './datos/store';
 import { ETAPAS, lista, pestanaDe } from './datos/modelo';
 import { useMinimizados } from './comun/useMinimizados';
@@ -96,6 +97,7 @@ export default function ProduccionPage() {
             <div className="dc-shell dc-shell--embebido mk-shell">
                 <div className="mk-wrap">
                     <PageHeader title={etapa.label} logo={<span className="prd-numero" aria-hidden="true">{etapa.numero}</span>}
+                        badges={<CambiarDeMarketing en="produccion" />}
                         actions={<Segmented className="prd-pestanas" value={pestana.id} options={pestanas} onChange={elegir} label={`Pestañas de ${etapa.label}`} />} />
                     {datos.error && !datos.listo ? <EmptyState title="No se pudo abrir Producción">{datos.error}</EmptyState>
                         : !datos.listo ? <SkeletonPanel title={false} rows={8} rowHeight={34} />
