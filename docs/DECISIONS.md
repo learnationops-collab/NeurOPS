@@ -5591,3 +5591,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Con cuatro pestañas, en teléfono solo la elegida lleva nombre; las demás quedan con su ícono.
 - **Qué se pierde (nombrado):** la proyección no usa las reglas reales de cada persona del payroll (porcentajes por rol, ventas que pasaron por triage): son dos porcentajes parejos sobre el cobro. Para el cálculo fino sigue estando el Simulador. Los supuestos no se comparten entre dispositivos.
 - **Consecuencias:** sin cambios de API ni de base.
+
+## ADR-W646: el Simulador de Profit pasa a filas, con una configuración común a todos los escenarios
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Profit › Simulador (`frontend/src/pages/comercial/components/finanzas/app/Simulador.jsx`, `finanzasApp.css`).
+- **Contexto:** Mario (24/12/2026): los escenarios en tarjetas, lado a lado y cada uno con todos sus números, se leían mal. Los quiere uno debajo del otro, marcando en cada uno solo los ingresos y lo que va a anuncios; las comisiones y lo demás, con un botón que configure a todos, y la posibilidad de reconfigurar un escenario por separado.
+- **Decisión:**
+  - Cada escenario es una **fila**: nombre, ingresos (campo y deslizador), anuncios, la barra de adónde va la plata (todas a la misma escala) y el Profit con su margen y la diferencia contra el mes real. La primera fila es el mes real.
+  - **«Configurar»** abre la configuración de todos: comisión de plataformas, sueldos fijos, el % de cada rol y sobre qué parte de lo cobrado, software y otros gastos.
+  - El botón de cada fila abre la misma ventana **solo para ese escenario** (`propio`); la fila queda marcada «propia» y puede volver a la de todos. Ahí también están el punto de equilibrio y «quiero un profit de».
+  - Se guarda en el navegador con otra clave (`finanzas.simulador.v4`). Los escenarios de la versión anterior se traen una vez: los que tenían números distintos a los del mes real los conservan como configuración propia.
+- **Qué se pierde (nombrado):** la tabla de comparación de arriba (las filas ya son la comparación) y el desglose de cada rol a la vista en el escenario: ahora está dentro de la ventana de configuración. La cuenta (`simular`) no cambia.
+- **Consecuencias:** sin cambios de API ni de base.

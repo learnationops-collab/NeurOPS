@@ -1780,3 +1780,7 @@
 ### 24/12/2026 · Profit: «Proyector» (ADR-W645)
 - Pestaña nueva en Profit: cuánto Profit queda a fin de mes si entran $1.000 a $5.000 más (u otro monto), con Disponible y Comprometido como están.
 - A cada cobro se le restan closing (15 %) y setting (8 %); los porcentajes se cambian ahí mismo y quedan guardados en el navegador.
+
+### 24/12/2026 · Simulador de Profit en filas (ADR-W646)
+- Los escenarios van uno debajo del otro: en cada fila se marcan ingresos y anuncios y se ve la barra de gastos y el Profit.
+- «Configurar» cambia comisiones, sueldos fijos y gastos para todos; cada fila puede tener su propia configuración y volver a la común.
