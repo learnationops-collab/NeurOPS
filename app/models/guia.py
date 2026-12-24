@@ -11,6 +11,7 @@ class Guia(db.Model):
     slug = db.Column(db.String(80), unique=True, nullable=False)
     titulo = db.Column(db.String(160), nullable=False)
     descripcion = db.Column(db.String(500), nullable=True)
+    # Sin uso desde ADR-W641 (era un emoji); la columna queda por los datos viejos.
     icono = db.Column(db.String(16), nullable=True)
     # Roles que la ven; vacío = todos.
     roles = db.Column(db.JSON, nullable=False, default=list)
@@ -27,9 +28,22 @@ class Guia(db.Model):
 
     def a_dict(self):
         return {'id': self.id, 'slug': self.slug, 'titulo': self.titulo, 'descripcion': self.descripcion or '',
-                'icono': self.icono or '', 'roles': self.roles or [], 'pasos': self.pasos or [],
+                'roles': self.roles or [], 'pasos': self.pasos or [],
                 'version': self.version, 'activa': self.activa, 'orden': self.orden,
                 'actualizado_at': self.actualizado_at.isoformat() + 'Z' if self.actualizado_at else None}
+
+
+class GuiaAsignacion(db.Model):
+    """Una guía asignada (o quitada) a una persona: manda sobre los roles de la guía (ADR-W641)."""
+    __tablename__ = 'guias_asignaciones'
+    __table_args__ = (db.UniqueConstraint('user_id', 'guia_id', name='uq_guias_asignaciones_user_guia'),)
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False, index=True)
+    guia_id = db.Column(db.Integer, db.ForeignKey('guias.id', ondelete='CASCADE'), nullable=False, index=True)
+    asignada = db.Column(db.Boolean, nullable=False, default=True)
+    # Desde cuándo: corre su propio plazo de 3 días.
+    asignada_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    asignada_por = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
 
 
 class GuiaProgreso(db.Model):

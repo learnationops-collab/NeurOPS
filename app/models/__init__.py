@@ -42,7 +42,7 @@ from .playbook import (
     PlaybookRoadmap, PlaybookModule, PlaybookLesson, PlaybookQuestion, PlaybookOption,
     PlaybookLessonProgress, PlaybookCompletion, QUESTION_TYPES
 )
-from .guia import Guia, GuiaProgreso
+from .guia import Guia, GuiaAsignacion, GuiaProgreso
 from .instagram import InstagramWebhookEvento
 from .instagram_story import InstagramStory, InstagramStoryDia
 from .whatsapp import WhatsappWebhookEvento, WaEnvio, WaLinea, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente

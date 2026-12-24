@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
-from app.models.guia import Guia, GuiaProgreso
+from app.models.guia import Guia, GuiaAsignacion, GuiaProgreso
 
 logger = logging.getLogger(__name__)
 bp = Blueprint('guias', __name__)
@@ -22,7 +22,10 @@ def _edita(u):
     return any(u.tiene_rol(r) for r in EDITORES)
 
 
-def _es_para(guia, u):
+def _es_para(guia, u, asig=None):
+    """Lo asignado o quitado a la persona manda (ADR-W641); si no hay nada, sus roles."""
+    if asig:
+        return asig.asignada
     return not guia.roles or any(u.tiene_rol(r) for r in guia.roles)
 
 
@@ -30,24 +33,27 @@ def _pendiente(guia, prog):
     return not prog or prog.version != guia.version or prog.pasos_vistos < len(guia.pasos or [])
 
 
-def _vence(guia, u):
-    """3 días desde que rige la versión, o desde que la persona entró al equipo si llegó después (ADR-W569)."""
-    desde = max(guia.version_at or guia.created_at or datetime.utcnow(), u.created_at or datetime.min)
+def _vence(guia, u, asig=None):
+    """3 días desde que rige la versión, desde que la persona entró al equipo o desde que se la asignaron: lo último
+    (ADR-W569, W641)."""
+    desde = max(guia.version_at or guia.created_at or datetime.utcnow(), u.created_at or datetime.min,
+                asig.asignada_at if asig and asig.asignada else datetime.min)
     return desde + timedelta(days=PLAZO_DIAS)
 
 
 @bp.get('/guias')
 @login_required
 def mis_guias():
-    """Todas las guías activas, de cualquier rol; `mia` marca las de mis roles, que son las que cuentan como pendientes."""
+    """Todas las guías activas, de cualquier rol; `mia` marca las de mis roles y las asignadas a mí, que son las que cuentan como pendientes."""
     u, edita = current_user, _edita(current_user)
     guias = Guia.query.filter_by(activa=True).order_by(Guia.orden, Guia.id).all()
     progresos = {p.guia_id: p for p in GuiaProgreso.query.filter_by(user_id=u.id)}
+    asignaciones = {a.guia_id: a for a in GuiaAsignacion.query.filter_by(user_id=u.id)}
     salida, ahora = [], datetime.utcnow()
     for g in guias:
-        p = progresos.get(g.id)
+        p, asig = progresos.get(g.id), asignaciones.get(g.id)
         vistos = p.pasos_vistos if p and p.version == g.version else 0
-        mia, pendiente, vence = _es_para(g, u), _pendiente(g, p), _vence(g, u)
+        mia, pendiente, vence = _es_para(g, u, asig), _pendiente(g, p), _vence(g, u, asig)
         salida.append({**g.a_dict(), 'mia': mia, 'vistos': vistos, 'pendiente': pendiente,
                        'vence': vence.isoformat() + 'Z', 'obligatoria': mia and pendiente and vence <= ahora})
     pendientes = sum(1 for g in salida if g['mia'] and g['pendiente'])
@@ -105,8 +111,6 @@ def _aplicar(g, datos):
         g.titulo = str(datos['titulo'] or '').strip()[:160]
     if 'descripcion' in datos:
         g.descripcion = str(datos['descripcion'] or '').strip()[:500]
-    if 'icono' in datos:
-        g.icono = str(datos['icono'] or '').strip()[:16]
     if 'roles' in datos:
         g.roles = [str(r) for r in (datos['roles'] or []) if r]
     if 'activa' in datos:

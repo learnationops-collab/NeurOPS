@@ -5530,3 +5530,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - «A pagar» no lista a quien no cobra nada en el período. En Fijos siguen todos, para poder ponerles sueldo.
 - **Qué se pierde (nombrado):** el 10 % de Andrés Aguilar es el de los demás closers: Mario no dijo su porcentaje. Quien está congelado (Jean Carlo, Pedro) no figura aunque tenga comisión calculada.
 - **Consecuencias:** sin migración; el integrante «Andrés Aguilar» se crea solo al abrir la nómina. Las nóminas de septiembre a noviembre dan lo mismo que antes (Andrés Aguilar no tiene ventas anteriores a diciembre).
+
+## ADR-W641: las guías se asignan por persona y hay un tablero de quién las vio
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Guías (`app/api/guias_equipo.py`, `app/models/guia.py` `GuiaAsignacion`, `frontend/src/guias/EquipoGuias.jsx`). Extiende ADR-W459 y ADR-W569. Mockup: `docs/mockups/tablero-guias/`.
+- **Contexto:** Estrategia del 21/12: hace falta saber quién vio cada guía y poder asignarlas. Las guías se asignaban solo por rol: Andrés País y Belén no tenían ninguna, la de Workshop no le tocaba a nadie y la de Producción no le llegaba a Marlon.
+- **Decisión:**
+  - **Pestaña «Equipo»** en Guías, para dirección comercial, admin y operador: una fila por persona, una columna por guía.
+  - **Asignar o quitar por persona** manda sobre los roles. El plazo de 3 días corre desde que se asigna. «Que la vea de nuevo» borra su avance en esa guía.
+  - **Recordar por Ágora:** mensaje directo de quien lo toca, a uno o a todos los que deben alguna (uno solo por persona).
+  - **Sin emojis:** se saca el ícono de las guías, de la tarjeta y del editor.
+- **Qué se pierde (nombrado):** al pedir que la vea de nuevo se pierde la fecha en que la había terminado. No queda registro de los recordatorios en Work (están en Ágora). Las cuentas que no son una persona se excluyen por nombre en el código.
+- **Consecuencias:** migración `f3d8a1c6b902`. La columna `guias.icono` queda sin uso. El editor suma los roles Fulfillment y Workshop.

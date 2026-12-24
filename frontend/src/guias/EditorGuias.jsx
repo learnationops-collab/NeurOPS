@@ -11,7 +11,7 @@ import './guias.css';
 // vuelve a quedar pendiente para quien ya la había visto.
 
 const PASO_NUEVO = { sec: '', titulo: '', voz: '', ruta: '', abrir: '', objetivo: '' };
-const NUEVA = { titulo: 'Guía nueva', descripcion: '', icono: '📘', roles: [], activa: true, pasos: [{ ...PASO_NUEVO }] };
+const NUEVA = { titulo: 'Guía nueva', descripcion: '', roles: [], activa: true, pasos: [{ ...PASO_NUEVO }] };
 
 export default function EditorGuias() {
     const { editor, cerrarEditor, reproducir } = useGuias();
@@ -61,7 +61,7 @@ export default function EditorGuias() {
                     {(lista || []).map(g => (
                         <button key={g.id} type="button" className={borrador?.id === g.id ? 'on' : undefined}
                             onClick={() => setBorrador(structuredClone(g))}>
-                            <span aria-hidden="true">{g.icono || '📘'}</span>{g.titulo}{!g.activa && <small> · archivada</small>}
+                            {g.titulo}{!g.activa && <small> · archivada</small>}
                         </button>
                     ))}
                     <LinkButton icon={<Plus size={14} />} onClick={() => setBorrador(structuredClone(NUEVA))}>Guía nueva</LinkButton>
@@ -71,7 +71,6 @@ export default function EditorGuias() {
                 ) : (
                     <div className="guia-ed-form">
                         <div className="guia-ed-fila">
-                            <Input className="guia-ed-icono" aria-label="Ícono" value={borrador.icono || ''} onChange={e => set({ icono: e.target.value })} />
                             <Input aria-label="Título" value={borrador.titulo} onChange={e => set({ titulo: e.target.value })} />
                             <span className="guia-ed-activa"><Switch label="Activa" checked={borrador.activa} onChange={v => set({ activa: v })} />Activa</span>
                         </div>

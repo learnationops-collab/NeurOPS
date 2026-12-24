@@ -1758,3 +1758,7 @@
 - Andrés Aguilar figura como closer, sin sueldo base.
 - Desde diciembre Marlon cobra su 5 % de todas las ventas que no cerró él, y triage su 5 % de lo que pasó por triage lo cierre quien lo cierre.
 - «A pagar» muestra solo a quien hay que pagarle.
+
+### 24/12/2026 · Guías: tablero del equipo y asignación por persona (ADR-W641)
+- Herramientas › Guías suma la pestaña «Equipo» (dirección comercial, admin y operador): quién vio cada guía, cuándo y quién la debe. Al tocar una celda se asigna, se quita, se pide que la vea de nuevo o se le recuerda por Ágora.
+- Las guías ya no llevan emoji, y en el editor se pueden elegir también los roles Fulfillment y Workshop.

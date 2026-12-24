@@ -3,6 +3,7 @@ import { BookOpen, Link2, Pencil, Play } from 'lucide-react';
 import { Button, Chip, EmptyState, IconButton, Modal, ModalHeader, Segmented, toast } from '../components/standard';
 import { useGuias } from './GuiasContext';
 import { ROTULO_ROL } from './roles';
+import EquipoGuias from './EquipoGuias';
 import './guias.css';
 
 // La biblioteca de guías (Herramientas › Guías, en el lugar del Playbook). Quien edita ve todas, por rol.
@@ -41,7 +42,6 @@ function TarjetaGuia({ g, reproducir }) {
     const desde = g.pendiente && g.vistos > 0 && g.vistos < g.pasos.length ? g.vistos : 0;
     return (
         <article className="guia-card">
-            <div className="guia-card-ic" aria-hidden="true">{g.icono || '📘'}</div>
             <div className="guia-card-cuerpo">
                 <h3>{g.titulo}</h3>
                 {g.descripcion && <p>{g.descripcion}</p>}
@@ -70,25 +70,30 @@ function TarjetaGuia({ g, reproducir }) {
 export default function BibliotecaGuias() {
     const { biblioteca, cerrarGuias, guias, edita, reproducir, abrirEditor } = useGuias();
     const [filtro, setFiltro] = useState('mias');
+    const [vista, setVista] = useState('guias'); // guias · equipo (solo quien edita)
     const opciones = useMemo(() => {
         const roles = [...new Set(guias.flatMap(g => g.roles || []))];
         return [{ value: 'mias', label: 'Para vos' }, ...roles.map(r => ({ value: r, label: ROTULO_ROL[r] || r }))];
     }, [guias]);
     if (!biblioteca) return null;
+    const equipo = edita && vista === 'equipo';
     const visibles = guias.filter(g => (filtro === 'mias' ? g.mia : (g.roles || []).includes(filtro)));
     return (
-        <Modal onClose={cerrarGuias} className="guias-modal" labelledBy="guias-titulo">
+        <Modal onClose={cerrarGuias} className={equipo ? 'guias-modal guias-modal--editor' : 'guias-modal'} labelledBy="guias-titulo">
             <ModalHeader titleId="guias-titulo" icon={<BookOpen size={20} />} title="Guías"
-                subtitle="Se reproducen sobre tu pantalla, con voz. Pausá, saltá de paso o leelas sin sonido."
+                subtitle={equipo ? 'Quién vio cada guía. Tocá una celda para asignarla, quitarla o recordarla.'
+                    : 'Se reproducen sobre tu pantalla, con voz. Pausá, saltá de paso o leelas sin sonido.'}
                 onClose={cerrarGuias}
                 actions={edita ? <Button icon={<Pencil size={14} />} onClick={abrirEditor}>Editar guías</Button> : null}>
-                {opciones.length > 1 && <Segmented size="sm" value={filtro} options={opciones} onChange={setFiltro} />}
+                {edita && <Segmented className="guias-vista" label="Vista" value={vista} onChange={setVista}
+                    options={[{ value: 'guias', label: 'Guías' }, { value: 'equipo', label: 'Equipo' }]} />}
+                {!equipo && opciones.length > 1 && <Segmented size="sm" label="Para quién" value={filtro} options={opciones} onChange={setFiltro} />}
             </ModalHeader>
-            <div className="guias-lista">
+            {equipo ? <EquipoGuias /> : <div className="guias-lista">
                 {visibles.length
                     ? visibles.map(g => <TarjetaGuia key={g.id} g={g} reproducir={reproducir} />)
                     : <EmptyState icon={<BookOpen size={22} />} title="Todavía no hay guías para vos">Cuando haya una nueva, te aparece acá con su número en Toolbox.</EmptyState>}
-            </div>
+            </div>}
         </Modal>
     );
 }

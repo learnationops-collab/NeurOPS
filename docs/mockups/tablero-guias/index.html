@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es" data-modo="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guías · Equipo</title>
+<!--
+  Mockup 24/12/2026. Estrategia 21/12 (nota 3490 t5): un tablero para asignar guías por persona y ver quién las vio.
+  Va dentro de Herramientas › Guías, en la pestaña «Equipo» (dirección comercial, admin y operador).
+  «Hoy» son los datos reales de producción al 24/12. «Sale una guía nueva» es un ejemplo.
+-->
+<style>
+  [data-modo="claro"] { --bg:#dcdcf0; --win:#fff; --panel:#f4f4f8; --line:#e2e2ea; --ink:#1c2033; --mut:#5f6478; --fa:#7d8194; --brand:#c0398f; --brand2:#2b2f6b; --ok:#17805a; --warn:#96650a; --bad:#b93a30; --scrim:rgba(8,12,48,.28); }
+  [data-modo="oscuro"] { --bg:#05082D; --win:#0B1030; --panel:rgba(255,255,255,.05); --line:rgba(255,255,255,.13); --ink:#fff; --mut:rgba(255,255,255,.7); --fa:rgba(255,255,255,.52); --brand:#ff63b4; --brand2:#4a58e8; --ok:#3ecb98; --warn:#e6b14c; --bad:#ff8178; --scrim:rgba(2,6,23,.6); }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font-family:Montserrat,Inter,system-ui,sans-serif; font-size:14px; padding:24px 16px 90px; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+
+  .modal { max-width:1060px; margin:0 auto; background:var(--win); border:1px solid var(--line); border-radius:22px; box-shadow:0 24px 70px rgba(10,14,61,.22); }
+  .cab { display:flex; align-items:center; gap:14px; padding:18px 22px 14px; flex-wrap:wrap; }
+  .cab h1 { margin:0; font-size:20px; font-weight:800; }
+  .sp { flex:1; }
+  .seg { display:inline-flex; padding:3px; border-radius:999px; background:var(--panel); border:1px solid var(--line); }
+  .seg button { border:0; background:none; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700; color:var(--mut); }
+  .seg button[aria-pressed="true"] { background:var(--brand2); color:#fff; }
+  .btn { border:1px solid var(--line); background:var(--win); border-radius:10px; padding:7px 13px; font-size:13px; font-weight:700; }
+  .btn:hover { border-color:var(--fa); }
+  .btn.p { background:var(--brand2); border-color:var(--brand2); color:#fff; }
+  .btn:disabled { opacity:.55; cursor:default; }
+
+  .estado { display:flex; align-items:center; gap:12px; margin:0 22px 14px; min-height:36px; flex-wrap:wrap; }
+  .estado b { font-weight:800; }
+  .estado span { color:var(--mut); }
+
+  .caja { overflow-x:auto; padding:0 22px 20px; }
+  table { border-collapse:separate; border-spacing:0; width:100%; min-width:860px; }
+  th, td { border-bottom:1px solid var(--line); padding:0; text-align:center; }
+  tbody tr:last-child > * { border-bottom:0; }
+  thead th { vertical-align:bottom; padding:0 6px 10px; font-size:12px; font-weight:700; line-height:1.3; width:118px; }
+  thead th small { display:block; margin-top:4px; font-weight:600; color:var(--fa); font-variant-numeric:tabular-nums; }
+  th:first-child { position:sticky; left:0; z-index:1; background:var(--win); text-align:left; width:200px; }
+  tbody th { padding:7px 12px 7px 0; font-weight:700; }
+  .per { display:flex; align-items:center; gap:10px; }
+  .per small { display:block; font-size:12px; font-weight:500; color:var(--fa); }
+  .av { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; color:#fff; flex:none; }
+
+  .cel { border:1px solid transparent; background:none; border-radius:10px; margin:4px auto; width:calc(100% - 8px); min-height:40px; padding:4px; font-size:12px; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-variant-numeric:tabular-nums; }
+  .cel:hover, .cel[aria-expanded="true"] { background:var(--panel); border-color:var(--line); }
+  .cel.vista { color:var(--ok); }
+  .cel.pend { color:var(--warn); background:color-mix(in srgb,var(--warn) 11%,transparent); }
+  .cel.venc { color:var(--bad); background:color-mix(in srgb,var(--bad) 11%,transparent); }
+  .cel.no { color:var(--fa); font-weight:500; }
+  .cel.no .mas { opacity:0; }
+  .cel.no:hover .mas, .cel.no:focus-visible .mas { opacity:1; }
+  .cel.no:hover .raya, .cel.no:focus-visible .raya { display:none; }
+  .cel .raya + .mas { position:absolute; }
+  .cel:hover .raya + .mas { position:static; }
+  .barra { width:64px; height:4px; border-radius:4px; background:color-mix(in srgb,currentColor 22%,transparent); overflow:hidden; }
+  .barra u { display:block; height:100%; background:currentColor; border-radius:inherit; }
+
+  .pop { position:fixed; z-index:20; width:270px; padding:14px; border-radius:14px; background:var(--win); border:1px solid var(--line); box-shadow:0 18px 50px rgba(10,14,61,.3); }
+  .pop h2 { margin:0; font-size:14px; font-weight:800; }
+  .pop p { margin:5px 0 12px; font-size:13px; line-height:1.45; color:var(--mut); }
+  .pop div { display:flex; gap:8px; flex-wrap:wrap; }
+  .toast { position:fixed; left:50%; bottom:70px; transform:translateX(-50%); padding:10px 16px; border-radius:12px; background:var(--ink); color:var(--win); font-size:13px; font-weight:700; z-index:30; max-width:calc(100vw - 32px); }
+  [hidden] { display:none !important; }
+
+  .mias { padding:0 22px 24px; color:var(--mut); }
+  .ctl { position:fixed; left:12px; bottom:12px; z-index:40; display:flex; gap:6px; flex-wrap:wrap; padding:7px 9px; border-radius:13px; background:#111527; color:#fff; font-size:12px; }
+  .ctl button { border:1px solid rgba(255,255,255,.25); background:none; border-radius:8px; padding:4px 9px; }
+  .ctl button[aria-pressed="true"] { background:#fff; color:#111527; }
+</style>
+</head>
+<body>
+<main class="modal">
+  <header class="cab">
+    <h1>Guías</h1>
+    <div class="seg" id="tabs"><button data-t="mias">Para vos</button><button data-t="equipo">Equipo</button></div>
+    <span class="sp"></span>
+    <button class="btn">Editar guías</button>
+  </header>
+  <section id="equipo">
+    <div class="estado" id="estado"></div>
+    <div class="caja"><table id="tabla"></table></div>
+  </section>
+  <section id="mias" class="mias" hidden>La lista de tus guías queda como está hoy.</section>
+</main>
+<div class="pop" id="pop" role="dialog" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="ctl" id="ctl">
+  <button data-e="hoy">Hoy (datos reales)</button><button data-e="nueva">Sale una guía nueva (ejemplo)</button><button data-m>Claro / oscuro</button>
+</div>
+
+<script>
+const GUIAS = [
+  { id: 1, t: 'Tu espacio de closer', n: 33 },
+  { id: 7, t: 'Mandaste el link de agenda', n: 8 },
+  { id: 2, t: 'Seguimientos', n: 22 },
+  { id: 3, t: 'El chat del equipo', n: 14 },
+  { id: 6, t: 'Análisis y Producción', n: 9 },
+  { id: 5, t: 'Workshop de la semana', n: 24 },
+];
+const NUEVA = { id: 9, t: 'Embudos nuevos', n: 12 };
+const v = (f, extra) => ({ e: 'vista', f, extra });
+const PERSONAS = [
+  { n: 'Mario', r: 'Operador', c: '#2b2f6b', g: { 1: v('16/12'), 3: v('16/12'), 6: v('22/12'), 5: { e: 'pend', p: 2, extra: true } } },
+  { n: 'Santi', r: 'Operador', c: '#0f766e', g: { 1: v('16/12'), 3: v('16/12') } },
+  { n: 'Marlon', r: 'Dirección comercial', c: '#7c3aed', g: { 1: v('15/12'), 3: v('15/12') } },
+  { n: 'Andy', r: 'Closer', c: '#b45309', g: { 1: v('15/12'), 3: v('15/12') } },
+  { n: 'Eli', r: 'Setter', c: '#be185d', g: { 7: v('23/12'), 2: v('15/12'), 3: v('09/12') } },
+  { n: 'Pau', r: 'Setter', c: '#1d4ed8', g: { 7: v('23/12'), 2: v('15/12'), 3: v('15/12') } },
+  { n: 'Dari', r: 'Triage', c: '#15803d', g: { 3: v('15/12'), 5: v('15/12', true) } },
+  { n: 'Andi', r: 'Fulfillment', c: '#475569', g: {} },
+  { n: 'Belu', r: 'Fulfillment', c: '#9f1239', g: {} },
+];
+// Ejemplo: la guía de embudos sale para setters y dirección.
+const EJEMPLO = { Marlon: { e: 'pend', p: 5, d: 1 }, Eli: v('24/12'), Pau: { e: 'pend', p: 0, d: 2 }, Mario: { e: 'venc', p: 3 } };
+
+const $ = (id) => document.getElementById(id);
+let esc = 'hoy', datos, guias, abierta = null;
+const cargar = () => {
+  datos = structuredClone(PERSONAS); guias = [...GUIAS];
+  if (esc === 'nueva') { guias.unshift(NUEVA); datos.forEach(p => { if (EJEMPLO[p.n]) p.g[9] = structuredClone(EJEMPLO[p.n]); }); }
+};
+// Lo que alguien abrió sin tenerla asignada se muestra, pero no cuenta como pendiente.
+const debe = (x) => x && x.e !== 'vista' && !x.extra;
+const plazo = (x) => x.d === 1 ? 'vence mañana' : `vence en ${x.d} días`;
+
+function celda(p, g) {
+  const x = p.g[g.id], id = `${p.n}|${g.id}`;
+  const btn = (cls, txt, lbl) => `<button class="cel ${cls}" data-c="${id}" aria-expanded="${abierta === id}" aria-label="${p.n}, ${g.t}: ${lbl}">${txt}</button>`;
+  if (!x) return btn('no', '<span class="raya">–</span><span class="mas">+ Asignar</span>', 'no la tiene asignada');
+  if (x.e === 'vista') return btn('vista', `Vista ${x.f}`, `vista el ${x.f}`);
+  if (x.extra) return btn('no', `${x.p} de ${g.n}`, `abrió ${x.p} de ${g.n} pasos, no la tiene asignada`);
+  const paso = x.p ? `${x.p} de ${g.n}` : 'Sin abrir';
+  return btn(x.e, `${x.e === 'venc' ? `Vencida · ${paso}` : paso}<span class="barra"><u style="width:${x.p / g.n * 100}%"></u></span>`, `${paso}, ${x.e === 'venc' ? 'vencida' : plazo(x)}`);
+}
+function pintar() {
+  const faltan = datos.filter(p => Object.values(p.g).some(debe));
+  const sin = datos.filter(p => !Object.values(p.g).some(x => !x.extra));
+  $('estado').innerHTML = faltan.length
+    ? `<b>${faltan.map(p => p.n).join(', ')}</b><span>${faltan.length > 1 ? 'tienen' : 'tiene'} guías sin terminar</span><i class="sp"></i><button class="btn p" id="todos">Recordar por Ágora</button>`
+    : `<b>Todos al día</b><span>${sin.length ? `${sin.map(p => p.n).join(' y ')} no ${sin.length > 1 ? 'tienen' : 'tiene'} guías asignadas` : ''}</span>`;
+  $('tabla').innerHTML = `<thead><tr><th>Persona</th>${guias.map(g => {
+    const de = datos.filter(p => p.g[g.id] && !p.g[g.id].extra), ok = de.filter(p => p.g[g.id].e === 'vista').length;
+    return `<th scope="col">${g.t}<small>${de.length ? `${ok} de ${de.length}` : 'Sin asignar'}</small></th>`;
+  }).join('')}</tr></thead><tbody>${datos.map(p => `<tr><th scope="row"><span class="per"><span class="av" style="background:${p.c}" aria-hidden="true">${p.n.slice(0, 2)}</span><span>${p.n}<small>${p.r}</small></span></span></th>${guias.map(g => `<td>${celda(p, g)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.querySelectorAll('[data-e]').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === esc));
+}
+let reloj;
+const aviso = (t) => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(reloj); reloj = setTimeout(() => { $('toast').hidden = true; }, 3200); };
+const cerrar = () => { $('pop').hidden = true; abierta = null; document.querySelectorAll('.cel[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false')); };
+
+function abrir(b) {
+  const id = b.dataset.c; if (abierta === id) return cerrar();
+  cerrar(); abierta = id; b.setAttribute('aria-expanded', 'true');
+  const [n, gid] = id.split('|'), p = datos.find(q => q.n === n), g = guias.find(q => q.id === +gid), x = p.g[gid];
+  let txt, acc;
+  if (!x || (x.extra && x.e !== 'vista')) { txt = `${x ? `Abrió ${x.p} de ${g.n} pasos por su cuenta. ` : ''}Si se la asignás, tiene 3 días para verla; después se abre sola al entrar a Work.`; acc = '<button class="btn p" data-a="asignar">Asignar</button>'; }
+  else if (x.e === 'vista') { txt = `La terminó el ${x.f}${x.extra ? ', sin tenerla asignada' : ''}.`; acc = '<button class="btn" data-a="asignar">Que la vea de nuevo</button>'; }
+  else { txt = `${x.p ? `Va por el paso ${x.p} de ${g.n}` : 'Todavía no la abrió'}; ${x.e === 'venc' ? 'se le venció el plazo y se le abre sola al entrar' : plazo(x)}.`; acc = '<button class="btn p" data-a="recordar">Recordar por Ágora</button><button class="btn" data-a="quitar">Quitar</button>'; }
+  const pop = $('pop'); pop.setAttribute('aria-label', `${n}: ${g.t}`);
+  pop.innerHTML = `<h2>${n} · ${g.t}</h2><p>${txt}</p><div>${acc}</div>`; pop.hidden = false;
+  const r = b.getBoundingClientRect(), h = pop.offsetHeight;
+  pop.style.left = `${Math.max(12, Math.min(r.left + r.width / 2 - 135, innerWidth - 282))}px`;
+  pop.style.top = `${r.bottom + 6 + h > innerHeight ? Math.max(12, r.top - h - 6) : r.bottom + 6}px`;
+  pop.onclick = (ev) => {
+    const a = ev.target.dataset.a; if (!a) return;
+    if (a === 'asignar') { p.g[gid] = { e: 'pend', p: 0, d: 3 }; aviso(`Asignada a ${n}: tiene 3 días`); }
+    if (a === 'quitar') { delete p.g[gid]; aviso(`${n} ya no la tiene asignada`); }
+    if (a === 'recordar') aviso(`Le llega a ${n} un mensaje tuyo en Ágora con el enlace a la guía`);
+    cerrar(); pintar();
+  };
+}
+document.addEventListener('click', (ev) => {
+  const t = ev.target, c = t.closest('[data-c]');
+  if (c) return abrir(c);
+  if (!t.closest('#pop')) cerrar();
+  if (t.id === 'todos') { t.disabled = true; t.textContent = 'Recordado'; aviso('A cada uno le llega un solo mensaje con sus guías'); }
+  if (t.dataset.e) { esc = t.dataset.e; cargar(); pintar(); }
+  if ('m' in t.dataset) { const h = document.documentElement; h.dataset.modo = h.dataset.modo === 'claro' ? 'oscuro' : 'claro'; }
+  if (t.dataset.t) tab(t.dataset.t);
+});
+const tab = (k) => { document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === k)); $('equipo').hidden = k !== 'equipo'; $('mias').hidden = k !== 'mias'; };
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') cerrar(); });
+document.querySelector('.caja').addEventListener('scroll', cerrar);
+addEventListener('scroll', cerrar);
+cargar(); pintar(); tab('equipo');
+</script>
+</body>
+</html>

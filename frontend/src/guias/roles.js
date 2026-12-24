@@ -7,5 +7,7 @@ export const ROTULO_ROL = {
     director_marketing: 'Marketing',
     admin: 'Admin',
     operator: 'Operador',
+    fulfillment: 'Fulfillment',
+    workshop: 'Workshop',
 };
 export const ROLES_GUIA = Object.keys(ROTULO_ROL);
