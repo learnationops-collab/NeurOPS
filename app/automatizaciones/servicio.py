@@ -213,6 +213,15 @@ def mandar_seguimientos(momento=None, transporte=None, turno=nullcontext):
         except Exception:
             db.session.rollback()
             logger.exception('[MOTOR IG] Falló la vuelta de los eventos')
+        try:
+            from app.automatizaciones import link_nocturno  # el lead aceptó y el setter ya cerró (ADR-W638)
+            casos = link_nocturno.decidir(motor.ahora)  # llama a Claude: sin el candado, para no frenar al setter
+            if casos:
+                with turno('link_nocturno'):
+                    enviados += link_nocturno.mandar(motor, casos)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta del link nocturno')
     return enviados
 
 

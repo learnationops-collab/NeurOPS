@@ -98,7 +98,10 @@ def de_contacto(contacto_id, ultimos=5):
     programados = (AutSeguimiento.query.filter_by(contacto_id=contacto_id, estado=AutSeguimiento.PROGRAMADO)
                    .order_by(AutSeguimiento.enviar_en).all())
     resueltos = (AutSeguimiento.query.filter(AutSeguimiento.contacto_id == contacto_id,
-                                             AutSeguimiento.estado != AutSeguimiento.PROGRAMADO)
+                                             AutSeguimiento.estado != AutSeguimiento.PROGRAMADO,
+                                             # Lo que miró el link nocturno sin mandar nada es interno.
+                                             db.or_(AutSeguimiento.cadencia.is_(None), AutSeguimiento.cadencia != 'link-nocturno',
+                                                    AutSeguimiento.estado == AutSeguimiento.ENVIADO))
                  .order_by(AutSeguimiento.resuelto_en.desc()).limit(ultimos).all())
     contacto = db.session.get(IgContacto, contacto_id)
     vigente = _vigentes([contacto]).get(contacto_id) if contacto else None

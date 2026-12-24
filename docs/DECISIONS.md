@@ -5492,3 +5492,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Lecturas de Meta por ID** en lotes (`batch`).
 - **Qué se pierde (nombrado):** las preferencias de la vista anterior de la tabla. Siguen sin estar la tabla Recursos y el botón Links del artifact, y Edición no se agrupa por creativo porque ya es una fila por creativo. Lo creado fuera de la app sigue en Por fuera, no en Testeo. La retención por pieza es una estimación por cantidad de palabras.
 - **Consecuencias:** sin migración; no cambia ningún dato guardado. Los conjuntos que ya tenían configuración propia ahora se publican con ella.
+
+## ADR-W638: el link de agenda sale solo de noche cuando el lead ya aceptó y el setter cerró
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada, apagada (`IG_LINK_NOCTURNO`) · **Subsistema:** motor del Inbox (`app/automatizaciones/link_nocturno.py`, enganchado en `servicio.mandar_seguimientos`).
+- **Contexto:** Ops y Ventas del 14/12 (min 17:32 a 21:18): Mario propuso que la IA conteste de noche; a Eli y Pau les preocupa que el lead sienta un bot. Acordaron empezar por un solo caso: el setter cerró, el lead contesta que sí y sale el link. En las noches del 3 al 24/12 hubo 12 de esos casos: en más de la mitad el link tardó más de 10 horas y uno nunca lo recibió.
+- **Decisión:**
+  - Sale entre las 21 y las 9 (Argentina), a los 10 minutos del mensaje, si el setter de la conversación no está «Activo» ni le escribió a nadie en la última media hora (Pau casi no usa «Activo»).
+  - Solo si lo último es del lead, contesta a una persona y nunca recibió el link. Claude (Haiku) lee los últimos 14 mensajes y dice si aceptó la llamada; ante la duda, una pregunta o una invitación a una clase, no sale nada.
+  - El texto es fijo, no lo redacta la IA. Va el link del setter, así la agenda es suya, y la conversación pasa a Link.
+  - Hasta 10 por noche. Claude decide sin el candado del motor y antes de mandar se vuelve a mirar que nadie haya escrito.
+  - `IG_LINK_NOCTURNO`: vacío, apagado; `ensayo`, decide y lo anota en `aut_seguimientos` (cadencia `link-nocturno`) sin escribir; `real`, manda.
+- **Qué se pierde (nombrado):** algún «sí» dicho de forma indirecta queda para el setter, como hoy. No hay interruptor en pantalla: se prende con la variable. No es la prueba con el 10 % de las conversaciones que propuso Mario.
+- **Consecuencias:** sin migración. Probado contra 344 mensajes nocturnos reales: 12 aceptaciones, todas correctas leídas a mano.

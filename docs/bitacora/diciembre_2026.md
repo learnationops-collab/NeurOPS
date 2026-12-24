@@ -1744,3 +1744,7 @@
 
 ### 24/12/2026 · Marketing: de Análisis a Producción con un botón
 - Al lado del título, Análisis tiene un botón «Producción» y Producción uno «Análisis»: ya no hay que volver al Portal (pedido de Mario, reunión Marketing del 23/12). Cada uno lo ve solo si puede entrar a la otra parte.
+
+### 24/12/2026 · Inbox: el link de agenda de noche, listo y apagado (ADR-W638)
+- Si el setter ya cerró y el lead contesta que sí a la llamada, el bot puede mandarle el link del setter y pasar la conversación a Link (acordado en Ops y Ventas del 14/12). Sale entre las 21 y las 9, con un texto fijo y solo si la aceptación es clara.
+- Queda apagado hasta prender `IG_LINK_NOCTURNO` (`ensayo` o `real`) en Railway.
