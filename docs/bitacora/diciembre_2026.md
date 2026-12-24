@@ -1784,3 +1784,8 @@
 ### 24/12/2026 · Simulador de Profit en filas (ADR-W646)
 - Los escenarios van uno debajo del otro: en cada fila se marcan ingresos y anuncios y se ve la barra de gastos y el Profit.
 - «Configurar» cambia comisiones, sueldos fijos y gastos para todos; cada fila puede tener su propia configuración y volver a la común.
+
+### 24/12/2026 · Simulador de Profit en neto (ADR-W647)
+- Los ingresos del simulador son netos (el mes real coincide con lo cobrado del mes) y los anuncios del mes real son solo los de ese mes.
+- Ingresos y anuncios se cargan con − y +, separador de miles y deslizador; la barra de cada escenario va a todo el ancho con sus montos.
+- La configuración se ve entera en pantalla: montos fijos arriba y una tarjeta por rol.

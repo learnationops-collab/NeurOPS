@@ -20,8 +20,8 @@ export const Monto = ({ valor, onCambio, rotulo }) => (
     </InputGroup>
 );
 
-export const Ventana = ({ id, icono, titulo, subtitulo, onCerrar, onGuardar, guardar, pie, children }) => (
-    <Modal onClose={onCerrar} labelledBy={id} className="pfe">
+export const Ventana = ({ id, icono, titulo, subtitulo, onCerrar, onGuardar, guardar, pie, clase, children }) => (
+    <Modal onClose={onCerrar} labelledBy={id} className={`pfe${clase ? ` ${clase}` : ''}`}>
         <form onSubmit={(e) => { e.preventDefault(); onGuardar(); }} className="pfe-form">
             <ModalHeader title={titulo} subtitle={subtitulo} icon={icono} titleId={id} onClose={onCerrar} />
             {children}

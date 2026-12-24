@@ -5603,3 +5603,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Se guarda en el navegador con otra clave (`finanzas.simulador.v4`). Los escenarios de la versión anterior se traen una vez: los que tenían números distintos a los del mes real los conservan como configuración propia.
 - **Qué se pierde (nombrado):** la tabla de comparación de arriba (las filas ya son la comparación) y el desglose de cada rol a la vista en el escenario: ahora está dentro de la ventana de configuración. La cuenta (`simular`) no cambia.
 - **Consecuencias:** sin cambios de API ni de base.
+
+## ADR-W647: el Simulador de Profit trabaja en neto y con los anuncios del mes; montos con − y +, configuración a lo ancho
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Profit › Simulador (`frontend/src/pages/comercial/components/finanzas/app/Simulador.jsx`, `profitPiezas.jsx`, `finanzasApp.css`).
+- **Contexto:** Mario (24/12/2026): el «mes real» mostraba $20.557 cuando el mes va en $19.640. El simulador partía de los ingresos brutos y les restaba la comisión de las plataformas; en el resto de Finanzas la plata siempre es neta. En anuncios del mes real sumaba también lo reservado para el mes siguiente. Además, cargar montos era incómodo (un número sin separador y un deslizador) y la ventana de configuración obligaba a deslizar.
+- **Decisión:**
+  - **Ingresos netos:** lo cobrado después de las comisiones de las plataformas. La comisión de plataformas deja de ser un dato del simulador (`simular` ya no la calcula) y el margen es sobre el neto.
+  - **Mes real:** anuncios son solo los compromisos de anuncios de ese mes; uno que nombra otro mes o «el mes que viene» es una reserva y no entra. Software suma lo que diga software, Claude o suscripción; el resto de los compromisos va a otros gastos.
+  - **Montos:** cada fila tiene ingresos y anuncios con separador de miles, botones − y + que van a números redondos (1.000 en ingresos, 500 en anuncios), flechas del teclado y deslizador.
+  - **Fila en dos renglones:** arriba nombre, ingresos, anuncios y Profit; abajo la barra a todo el ancho, con nombre y monto dentro de cada tramo cuando entra.
+  - **Configuración a lo ancho:** montos fijos arriba y una tarjeta por rol al lado de la otra; entra en pantalla sin deslizar.
+  - Clave nueva en el navegador (`finanzas.simulador.v5`): los escenarios guardados antes estaban en bruto y no se traen; el simulador arranca de nuevo desde el mes real.
+- **Qué se pierde (nombrado):** los escenarios que estuvieran guardados en el navegador y la posibilidad de simular otra comisión de plataformas.
+- **Consecuencias:** sin cambios de API ni de base.
