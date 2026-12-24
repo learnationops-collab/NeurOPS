@@ -1762,3 +1762,8 @@
 ### 24/12/2026 · Guías: tablero del equipo y asignación por persona (ADR-W641)
 - Herramientas › Guías suma la pestaña «Equipo» (dirección comercial, admin y operador): quién vio cada guía, cuándo y quién la debe. Al tocar una celda se asigna, se quita, se pide que la vea de nuevo o se le recuerda por Ágora.
 - Las guías ya no llevan emoji, y en el editor se pueden elegir también los roles Fulfillment y Workshop.
+
+### 24/12/2026 · Diferencias: la ventana «Accionar» más Learnation (ADR-W642)
+- Equipo y Bancos van unidos por un puente que dice cuánto los separa, o se corta si falta un lado.
+- Los datos son chips y cada decisión una tecla con ícono; la sugerida lleva la chispa. Lo que pasa al elegirla y el botón van juntos, y el botón nombra la acción.
+- «Saltar» está arriba, al lado de la posición.

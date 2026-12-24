@@ -5542,3 +5542,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Sin emojis:** se saca el ícono de las guías, de la tarjeta y del editor.
 - **Qué se pierde (nombrado):** al pedir que la vea de nuevo se pierde la fecha en que la había terminado. No queda registro de los recordatorios en Work (están en Ágora). Las cuentas que no son una persona se excluyen por nombre en el código.
 - **Consecuencias:** migración `f3d8a1c6b902`. La columna `guias.icono` queda sin uso. El editor suma los roles Fulfillment y Workshop.
+
+## ADR-W642: la ventana «Accionar» une los dos lados con un puente y las decisiones son teclas
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Conciliación › Diferencias (`frontend/src/pages/comercial/components/finanzas/diferencias/Accionar.jsx`, `diferencias.css`). Extiende ADR-W354 y ADR-W639.
+- **Contexto:** Mario (24/12/2026): la ventana se podía ver «mucho más a la Learnation». Tenía dos cajas sueltas, renglones de texto gris (diferencia, base de la comisión, avisos) y seis tarjetas con título y descripción; «Confirmar» y «Saltar» quedaban lejos de lo elegido.
+- **Decisión:**
+  - **Puente:** Equipo y Bancos van unidos por una línea con un chip: el monto que los separa, un tilde si coinciden, o un corte punteado hacia el lado que falta (ese lado queda punteado y con un hueco que late).
+  - **Chips en vez de renglones:** fecha y medio (con el color de la plataforma), closer y setter con iniciales, base de la comisión, con qué se unieron y quién la revisó. El detalle largo va al pasar el mouse.
+  - **Teclas:** cada decisión es ícono + nombre; la sugerida lleva una chispa en vez de la palabra. Lo que pasa al elegirla y su botón van juntos en una barra, y el botón nombra la acción («Cancelar la venta», «Tomar el de bancos»).
+  - **«Saltar»** sube a la cabecera, al lado de «2 de 3». Humo de marca arriba; los montos cuentan.
+  - Se mantiene elegir y después confirmar: varias decisiones no se deshacen solas.
+- **Qué se pierde (nombrado):** la descripción de cada decisión ya no se lee sin elegirla (queda al pasar el mouse y en la barra al elegir). La frase «Diferencia: +$X (entró de más)» pasa a ser el chip del puente con el signo.
+- **Consecuencias:** sin cambios de datos ni de API. Las mismas decisiones, en el mismo orden.
