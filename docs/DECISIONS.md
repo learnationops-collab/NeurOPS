@@ -5555,3 +5555,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Se mantiene elegir y después confirmar: varias decisiones no se deshacen solas.
 - **Qué se pierde (nombrado):** la descripción de cada decisión ya no se lee sin elegirla (queda al pasar el mouse y en la barra al elegir). La frase «Diferencia: +$X (entró de más)» pasa a ser el chip del puente con el signo.
 - **Consecuencias:** sin cambios de datos ni de API. Las mismas decisiones, en el mismo orden.
+
+## ADR-W643: Profit pasa a «Summary» + «Comprometido»: los compromisos se cargan en orden de pago y la barra de Disponible se toca
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Finanzas › Profit (`frontend/src/pages/comercial/components/finanzas/app/VistaProfit.jsx`, `Comprometido.jsx`, `profitPiezas.jsx`, `modelo.js`, `finanzasApp.css`).
+- **Contexto:** Mario (24/12/2026): el Disponible «se ve raro» (Stripe quedaba cortado), quería tocar un dato y verlo, que «Profit» se llame «Summary» y que «Mes actual» sea «Comprometido», con todos los compromisos modificables en el orden en que se pagan: payroll, anuncios del mes que viene, anuncios de este mes, Claude y extras de software.
+- **Decisión:**
+  - **Summary** (antes «Profit»): cada tramo de las barras crece según su parte (`flex-grow`), así ninguno empuja al último afuera. Debajo va una leyenda con todas las cuentas y su monto; al tocar una (en la barra o en la leyenda) dice qué porcentaje es y de qué está hecha (Stripe: sus dos saldos; Payroll: cuántas personas).
+  - **Comprometido** (reemplaza a «Mes actual»): lista numerada en orden de pago. La fila 1 es el payroll, que sale de Payroll y no se edita acá. Las demás se editan en el lugar (nombre, monto del mes, ya gastado), se suben de lugar, se quitan o se agregan, y se guardan juntas en `expenses` de la foto del mes. Cada fila muestra cuánto queda de lo disponible después de pagarla; la última es el Profit.
+  - **Por defecto desde 2026-12** (si el mes no tiene `expenses` guardados): anuncios del mes que viene 5.000, anuncios de este mes (el presupuesto cargado o 800), Claude 200, extras de software 100. Los meses anteriores no cambian.
+  - En teléfono las pestañas de Finanzas entran sin deslizar (el ícono queda solo en la elegida) y la cabecera ya no ensancha la página.
+- **Qué se pierde (nombrado):** la pestaña «Mes actual» (plan de cobros del mes con sus días) deja de mostrarse; el dato `plan` sigue guardado y el componente queda en el historial de git. El editor de gastos en ventana se retira: el lápiz de «Comprometido» lleva a la pestaña.
+- **Consecuencias:** sin cambios de API ni de base (`PUT /public/finance/liquidez` ya aceptaba `expenses`).

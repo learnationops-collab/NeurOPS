@@ -1767,3 +1767,8 @@
 - Equipo y Bancos van unidos por un puente que dice cuánto los separa, o se corta si falta un lado.
 - Los datos son chips y cada decisión una tecla con ícono; la sugerida lleva la chispa. Lo que pasa al elegirla y el botón van juntos, y el botón nombra la acción.
 - «Saltar» está arriba, al lado de la posición.
+
+### 24/12/2026 · Profit: «Summary» y «Comprometido» (ADR-W643)
+- La pestaña «Profit» ahora es «Summary»: la barra de Disponible ya no corta a Stripe y cada cuenta se puede tocar para ver su parte y de qué está hecha.
+- «Mes actual» pasa a ser «Comprometido»: payroll primero y después los compromisos cargados a mano, en el orden en que se pagan, editables en el lugar. Cada fila dice cuánto queda después de pagarla.
+- Desde diciembre los compromisos por defecto son anuncios del mes que viene, anuncios del mes, Claude y extras de software.

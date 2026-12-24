@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { CalendarClock, Landmark, Plus, Receipt, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
+import { Landmark, ListChecks, Plus, RotateCcw, SlidersHorizontal, Wallet, X } from 'lucide-react';
 import { Button, IconButton, Input, Segmented } from '../../../../../components/standard';
 import { numero } from './PanelAjustes';
-import { cuentasDe, gastosDe, money, profitDe, r2, sum } from './modelo';
+import Comprometido from './Comprometido';
+import { COLOR_PAYROLL, colorGasto, cuentasDe, money, profitDe, r2, sum } from './modelo';
 import { Humo, Titulo } from './piezas';
-import MesActual from './MesActual';
-import { Barra, ETIQUETA, Editar, Lapiz, Monto, Ventana, coma, money0, tieneSaldos, useAnimacion } from './profitPiezas';
+import { Barra, Editar, Lapiz, Leyenda, Monto, Ventana, coma, money0, tieneSaldos, useAnimacion } from './profitPiezas';
 import Simulador from './Simulador';
 
 /**
@@ -15,6 +15,10 @@ import Simulador from './Simulador';
  *
  * Los saldos se cargan ANTES de pagar el payroll: desde ese momento el payroll que resta queda fijo
  * aunque se marque gente como pagada, porque esa plata sale de estas mismas cuentas.
+ *
+ * Summary y Comprometido (Mario, 24/12/2026): la primera pestaña pasa a llamarse «Summary» y «Mes actual»
+ * deja su lugar a «Comprometido», donde se cargan los compromisos del mes (antes, una ventana). En Summary
+ * cada cuenta y cada compromiso se toca: la barra lo marca y la leyenda dice qué parte es y de qué está hecho.
  */
 const fechaFoto = (iso) => {
     if (!iso) return 'Sin saldos';
@@ -60,45 +64,6 @@ const EditorSaldos = ({ foto, onGuardar, onCerrar }) => {
     );
 };
 
-/** Los gastos del mes: nombre, total y lo ya gastado. El payroll no se edita acá: sale de Payroll. */
-const EditorGastos = ({ gastos, payroll, liq, onGuardar, onCerrar }) => {
-    const [filas, setFilas] = useState(() => gastos.map((g) => ({ nombre: g.nombre, monto: coma(g.monto), gastado: coma(g.gastado || 0) })));
-    const poner = (i, campo, x) => setFilas((l) => l.map((f, j) => (j === i ? { ...f, [campo]: x } : f)));
-    const queda = (f) => Math.max(0, r2(numero(f.monto) - numero(f.gastado)));
-    const sobra = r2(liq - payroll - sum(filas, queda));
-    const guardar = () => onGuardar({
-        expenses: filas.filter((f) => f.nombre.trim())
-            .map((f) => ({ nombre: f.nombre.trim().slice(0, 40), monto: numero(f.monto), gastado: numero(f.gastado) })),
-    });
-    return (
-        <Ventana id="pfe-gastos" icono={<Receipt />} titulo="Comprometido del mes" subtitulo="Lo que hay que guardar o pagar. Resta lo que falta; lo gastado pasa a Ejecutado."
-            onCerrar={onCerrar} onGuardar={guardar} guardar="Guardar gastos"
-            pie={<>Sobra <b className={sobra < 0 ? 'pfe-neg' : 'pfe-ok'}>{money(sobra)}</b></>}>
-            <div className="pfe-lista">
-                <div className="pfe-fila pfe-cab pfe-3"><span>Gasto</span><span>Del mes</span><span>Ya gastado</span><span>Falta</span><span /></div>
-                <div className="pfe-fila pfe-3 pfe-fijo">
-                    <span>Payroll</span><span>{money(payroll)}</span><span className="pfe-nota">sale de Payroll</span><b>{money(payroll)}</b><span />
-                </div>
-                {filas.map((f, i) => (
-                    <div key={i} className="pfe-fila pfe-3">
-                        <Input value={f.nombre} maxLength={40} placeholder="Nombre del gasto" aria-label="Nombre del gasto"
-                            onChange={(e) => poner(i, 'nombre', e.target.value)} />
-                        <Monto valor={f.monto} onCambio={(x) => poner(i, 'monto', x)} rotulo={`Total de ${f.nombre || 'el gasto'}`} />
-                        <Monto valor={f.gastado} onCambio={(x) => poner(i, 'gastado', x)} rotulo={`Ya gastado de ${f.nombre || 'el gasto'}`} />
-                        <b>{money(queda(f))}</b>
-                        <IconButton size="sm" icon={<X />} label={`Quitar ${f.nombre || 'el gasto'}`}
-                            onClick={() => setFilas((l) => l.filter((_, j) => j !== i))} />
-                    </div>
-                ))}
-            </div>
-            <Button type="button" variant="ghost" icon={<Plus />} className="pfe-mas"
-                onClick={() => setFilas((l) => [...l, { nombre: '', monto: '0', gastado: '0' }])}>
-                Agregar gasto
-            </Button>
-        </Ventana>
-    );
-};
-
 // ---------- La vista
 
 /**
@@ -107,17 +72,10 @@ const EditorGastos = ({ gastos, payroll, liq, onGuardar, onCerrar }) => {
  * excedente en la de Comprometido) y a la derecha lo Ejecutado y el presupuesto de publicidad.
  * Comprometido es lo que falta de cada gasto; Ejecutado, lo que ya salió y no resta.
  */
-const esAnuncios = (n) => /anunc|public/i.test(n);
-const colorDe = (nombre, cuentas, propio) => {
-    if (esAnuncios(nombre)) return 'var(--pub)';
-    if (/payroll|n[oó]mina/i.test(nombre)) return 'var(--blue)';
-    if (/software/i.test(nombre)) return 'var(--sec)';
-    if (/mario/i.test(nombre)) return 'var(--ok)';
-    const c = cuentas.find((x) => new RegExp(`\\b${x.nombre}\\b`, 'i').test(nombre));
-    return c ? c.color : propio;
-};
 const Profit = ({ app, onEditar, vuelta }) => {
     const w = useAnimacion(vuelta);
+    const [elegido, setElegido] = useState({ disp: null, comp: null });
+    const elegir = (lado) => (n) => setElegido((e) => ({ ...e, [lado]: e[lado] === n ? null : n }));
     const presupuesto = app.anuncios?.budget || 0;
     const gastadoAnuncios = app.anuncios?.spent;
 
@@ -134,16 +92,20 @@ const Profit = ({ app, onEditar, vuelta }) => {
 
     const { liq, res, pro, gastos } = profitDe({ personas: app.personas || [], foto: app.foto, presupuesto, gastadoAnuncios });
     const cuentas = cuentasDe(app.foto);
-    const disp = cuentas.map((c) => ({ n: c.nombre, v: c.monto, c: c.color }));
-    const comp = res.filter((r) => r[1] > 0).map((r) => ({ n: r[0], v: r[1], c: colorDe(r[0], cuentas, r[2]) }));
-    const ejec = res.filter((r) => r[4].ya > 0).map((r) => ({ n: r[0], v: r[4].ya, c: colorDe(r[0], cuentas, r[2]) }));
+    // De mayor a menor: la cuenta más grande primero. Una cuenta con varias partes (dos saldos de Stripe) las dice al tocarla.
+    const disp = cuentas.map((c) => ({ n: c.nombre, v: c.monto, c: c.color, d: c.partes.length > 1 ? c.partes.map((x) => money(x)).join(' + ') : null }))
+        .sort((a, b) => b.v - a.v);
+    const color = (i) => (i ? colorGasto(i - 1) : COLOR_PAYROLL);
+    const conColor = res.map((r, i) => ({ r, c: color(i) }));
+    const comp = conColor.filter(({ r }) => r[1] > 0).map(({ r, c }) => ({ n: r[0], v: r[1], c,
+        d: r[4].personas ? `${r[4].personas} ${r[4].personas === 1 ? 'persona' : 'personas'}` : r[4].ya > 0 ? `gastado ${money0(r[4].ya)} de ${money0(r[4].total)}` : null }));
+    const ejec = conColor.filter(({ r }) => r[4].ya > 0).map(({ r, c }) => ({ n: r[0], v: r[4].ya, c }));
     const totEjec = sum(ejec, (x) => x.v);
-    const ads = res.find((r) => esAnuncios(r[0]));
+    // La publicidad que ya se está gastando: la del mes en curso, no la reservada para el que viene.
+    const ads = res.find((r) => /anunc|public/i.test(r[0]) && r[4].ya > 0);
     const neg = pro < 0;
     const escala = Math.max(liq, gastos) || 1;
     const cobertura = gastos ? (liq / gastos) * 100 : 100;
-    const chicos = (l) => l.filter((x) => x.v > 0 && x.v / escala <= ETIQUETA);
-    const ceros = disp.filter((x) => !x.v);
     const editar = (que, clave) => app.editable && <Editar que={que} onEditar={() => onEditar(clave)} />;
 
     return (
@@ -170,20 +132,20 @@ const Profit = ({ app, onEditar, vuelta }) => {
                 <section className="pfh-pn pfh-bars">
                     <div className="pfh-bh"><span className="eb">Disponible vs. comprometido</span><span>Escala {money0(escala)}</span></div>
                     <div className="pfh-fila">
-                        <span className="pfh-rl">Disponible</span>
-                        <Barra items={disp} escala={escala} w={w} hueco={neg ? { clase: 'deficit', v: -pro, t: `Déficit ${money(-pro)}` } : null} />
-                        <div className="pfh-meta">
-                            <span>{[...ceros, ...chicos(disp)].map((x) => `${x.n} ${money(x.v)}`).join(' · ')}</span>
-                            {neg && <span className="neg">Déficit {money(-pro)}</span>}
-                        </div>
+                        <span className="pfh-rl">Disponible<b>{money0(liq)}</b></span>
+                        <Barra items={disp} escala={escala} w={w} elegido={elegido.disp} onElegir={elegir('disp')}
+                            hueco={neg ? { clase: 'deficit', v: -pro, t: `Déficit ${money(-pro)}` } : null} />
+                        <Leyenda items={disp} total={liq} elegido={elegido.disp} onElegir={elegir('disp')}>
+                            {neg && <span className="pfh-ch-fin neg">Déficit {money(-pro)}</span>}
+                        </Leyenda>
                     </div>
                     <div className="pfh-fila">
-                        <span className="pfh-rl">Comprometido</span>
-                        <Barra items={comp} escala={escala} w={w} hueco={!neg && pro > 0 ? { clase: 'excedente', v: pro, t: `Excedente ${money(pro)}` } : null} />
-                        <div className="pfh-meta">
-                            {!neg && pro > 0 ? <span className="pos">Excedente {money(pro)}</span> : <span />}
-                            <span>{chicos(comp).map((x) => `${x.n} ${money0(x.v)}`).join(' · ')}</span>
-                        </div>
+                        <span className="pfh-rl">Comprometido<b>{money0(gastos)}</b></span>
+                        <Barra items={comp} escala={escala} w={w} elegido={elegido.comp} onElegir={elegir('comp')}
+                            hueco={!neg && pro > 0 ? { clase: 'excedente', v: pro, t: `Excedente ${money(pro)}` } : null} />
+                        <Leyenda items={comp} total={gastos} elegido={elegido.comp} onElegir={elegir('comp')}>
+                            {!neg && pro > 0 && <span className="pfh-ch-fin pos">Excedente {money(pro)}</span>}
+                        </Leyenda>
                     </div>
                 </section>
             </div>
@@ -192,7 +154,7 @@ const Profit = ({ app, onEditar, vuelta }) => {
                 <section className="pfh-pn pfh-ej">
                     <div><span className="eb">Ejecutado</span><b className="pfh-tot">{money(totEjec * w)}</b></div>
                     <div className="pfh-stack">
-                        {ejec.map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ width: `${totEjec ? (x.v / totEjec) * 100 * w : 0}%`, '--c': x.c }} />)}
+                        {ejec.map((x) => <i key={x.n} title={`${x.n} ${money(x.v)}`} style={{ flexGrow: (x.v / (totEjec || 1)) * w, '--c': x.c }} />)}
                     </div>
                     <ul className="pfh-li">
                         {ejec.map((x) => (
@@ -221,10 +183,10 @@ const Profit = ({ app, onEditar, vuelta }) => {
 
 // Profit y, al lado, el Simulador (Mario, 04/12/2026): la pestaña queda guardada en el navegador.
 const PESTANA_GUARDADA = 'finanzas.profit.pestana';
-// «Mes actual» (07/12/2026, Mario): cómo viene el mes en curso, antes de cerrarlo.
+// «Summary» y «Comprometido» (24/12/2026, Mario): la cuenta del mes y, al lado, los compromisos que la arman.
 const PESTANAS = [
-    { value: 'profit', label: 'Profit', icon: <Wallet /> },
-    { value: 'mes', label: 'Mes actual', icon: <CalendarClock /> },
+    { value: 'profit', label: 'Summary', icon: <Wallet /> },
+    { value: 'comprometido', label: 'Comprometido', icon: <ListChecks /> },
     { value: 'simulador', label: 'Simulador', icon: <SlidersHorizontal /> },
 ];
 const leerPestana = () => {
@@ -242,13 +204,14 @@ const VistaProfit = ({ app, mes }) => {
     const cerrar = () => setEditando(null);
     const guardar = (aviso) => async (f) => { setEditando(null); await app.guardarFoto(f, aviso); };
     const cargando = app.foto === undefined || !app.personas;
-    const datos = !cargando && profitDe({ personas: app.personas, foto: app.foto, presupuesto: app.anuncios?.budget || 0, gastadoAnuncios: app.anuncios?.spent });
+    // El lápiz de «Comprometido» lleva a su pestaña; el de «Disponible» abre los saldos.
+    const editar = (que) => (que === 'gastos' ? elegir('comprometido') : setEditando(que));
     return (
         <>
             <Titulo num="03" texto="Profit" chip={(
                 <>
                     {pestana === 'profit' && <span className="vchip">{fechaFoto(tieneSaldos(app.foto) ? app.foto.taken_at : null)}</span>}
-                    {pestana !== 'simulador' && (pestana === 'mes' || tieneSaldos(app.foto)) && (
+                    {pestana !== 'simulador' && tieneSaldos(app.foto) && (
                         <button type="button" className="pfh-re" aria-label="Ver la animación de nuevo" title="Ver de nuevo"
                             onClick={() => setVuelta((v) => v + 1)}><RotateCcw /></button>
                     )}
@@ -257,13 +220,9 @@ const VistaProfit = ({ app, mes }) => {
             )} />
             {cargando ? <section className="card"><div className="vacio">Cargando…</div></section>
                 : pestana === 'simulador' ? <Simulador app={app} mes={mes} />
-                    : pestana === 'mes' ? <MesActual app={app} mes={mes} vuelta={vuelta} />
-                        : <Profit app={app} onEditar={setEditando} vuelta={vuelta} />}
+                    : pestana === 'comprometido' ? <Comprometido key={mes} app={app} vuelta={vuelta} />
+                        : <Profit app={app} onEditar={editar} vuelta={vuelta} />}
             {editando === 'saldos' && <EditorSaldos foto={app.foto} onCerrar={cerrar} onGuardar={guardar('Saldos guardados')} />}
-            {editando === 'gastos' && datos && (
-                <EditorGastos gastos={gastosDe(app.foto, app.anuncios?.budget || 0, app.anuncios?.spent)} payroll={datos.res[0][1]} liq={datos.liq}
-                    onCerrar={cerrar} onGuardar={guardar('Gastos guardados')} />
-            )}
         </>
     );
 };

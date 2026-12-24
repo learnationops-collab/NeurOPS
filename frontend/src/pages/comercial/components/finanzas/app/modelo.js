@@ -121,15 +121,19 @@ export const CUENTAS = [['mercury', 'Mercury', 'var(--neu)', 1], ['payoneer', 'P
  * Las cuentas de la liquidez, configurables (Mario, 04/12/2026): cada una es {clave, nombre, color, monto}
  * y se guarda como {nombre: [monto]}. Las claves viejas (mercury, stripe…) se leen con su nombre y color.
  */
-const COLORES = ['var(--neu)', 'var(--vio)', 'var(--amb)', 'var(--mag)', 'var(--ok)', 'var(--sec)'];
+// Las que no son de las conocidas toman, en orden, un color que no usa ninguna de ellas.
+const COLORES = ['var(--ok)', 'var(--sec)', 'var(--meta)', 'var(--bad)'];
 export const CUENTAS_INICIALES = ['Mercury', 'Payoneer', 'Hotmart', 'Stripe'];
 export const cuentasDe = (foto) => {
     const crudas = foto?.accounts && Object.keys(foto.accounts).length ? foto.accounts
         : Object.fromEntries(CUENTAS_INICIALES.map((n) => [n, [0]]));
-    return Object.entries(crudas).map(([clave, partes], i) => {
-        const vieja = CUENTAS.find(([k]) => k === clave);
-        return { clave, nombre: vieja ? vieja[1] : clave, color: vieja ? vieja[2] : COLORES[i % COLORES.length],
-            monto: r2(sum([].concat(partes || []))) };
+    let otras = 0;
+    return Object.entries(crudas).map(([clave, partes]) => {
+        // Por nombre (24/12/2026): «Stripe» es magenta se haya cargado con la clave vieja o escrita a mano.
+        const vieja = CUENTAS.find(([k]) => k === clave.trim().toLowerCase());
+        const lista = [].concat(partes || []).map(Number).filter((v) => v);
+        return { clave, nombre: vieja && clave === vieja[0] ? vieja[1] : clave, color: vieja ? vieja[2] : COLORES[otras++ % COLORES.length],
+            monto: r2(sum(lista)), partes: lista };
     });
 };
 
@@ -150,12 +154,26 @@ const salioDespues = (personas, desde) => {
  * uno con su total y lo que ya se gastó (anuncios: 4.500 del mes menos lo ya gastado). Se guarda en la
  * foto (`expenses`); si el mes todavía no lo tiene, se arma con lo que ya decía la foto.
  */
-const COLORES_GASTO = ['var(--mag)', 'var(--neu)', 'var(--vio)', 'var(--sec)', 'var(--ok)', 'var(--bad)'];
-export const gastosIniciales = (foto, presupuesto, gastadoPlataforma) => [
-    ...(foto?.next_income || []).map(Number).filter((v) => v > 0).map((v) => ({ nombre: 'Ahorro del mes', monto: v, gastado: 0 })),
-    { nombre: 'Anuncios', monto: r2(presupuesto || 0), gastado: r2(foto?.ads_spent ?? gastadoPlataforma ?? 0) },
-    { nombre: 'Software', monto: 150, gastado: 0 },
-];
+const COLORES_GASTO = ['var(--pub)', 'var(--vio)', 'var(--mag)', 'var(--ok)', 'var(--amb)', 'var(--sec)'];
+// El payroll, en un azul que deja leer el texto oscuro del tramo.
+export const COLOR_PAYROLL = 'color-mix(in srgb,var(--blue) 45%,#fff)';
+export const colorGasto = (i) => COLORES_GASTO[i % COLORES_GASTO.length];
+// Desde diciembre de 2026 (Mario, 24/12/2026) el mes arranca con los compromisos de siempre, en el orden en
+// que se pagan: los anuncios del mes que viene, los de este mes, Claude y los extras de software. Los meses
+// anteriores que no guardaron los suyos siguen como estaban.
+const COMPROMISOS_DESDE = '2026-12';
+export const gastosIniciales = (foto, presupuesto, gastadoPlataforma) => {
+    const ahorro = (foto?.next_income || []).map(Number).filter((v) => v > 0).map((v) => ({ nombre: 'Ahorro del mes', monto: v, gastado: 0 }));
+    const gastado = r2(foto?.ads_spent ?? gastadoPlataforma ?? 0);
+    if ((foto?.month || '') < COMPROMISOS_DESDE) {
+        return [...ahorro, { nombre: 'Anuncios', monto: r2(presupuesto || 0), gastado }, { nombre: 'Software', monto: 150, gastado: 0 }];
+    }
+    return [...ahorro,
+        { nombre: 'Anuncios del mes que viene', monto: 5000, gastado: 0 },
+        { nombre: 'Anuncios de este mes', monto: r2(presupuesto || 800), gastado },
+        { nombre: 'Claude', monto: 200, gastado: 0 },
+        { nombre: 'Extras de software', monto: 100, gastado: 0 }];
+};
 export const gastosDe = (foto, presupuesto, gastadoPlataforma) => (Array.isArray(foto?.expenses)
     ? foto.expenses : gastosIniciales(foto, presupuesto, gastadoPlataforma));
 
@@ -181,7 +199,7 @@ export const profitDe = ({ personas, foto, presupuesto, gastadoAnuncios }) => {
     // pero se muestra en «Ya gastado», como lo gastado de los otros gastos.
     const queda = r2(sum(pend, (p) => p.falta) + sum(salio, (x) => x[0]));
     const ya = r2(Math.max(0, sum(personas.filter((p) => !p.fijo), (p) => p.trans) - sum(salio, (x) => x[0])));
-    const payroll = ['Payroll', queda, 'var(--amb)',
+    const payroll = ['Payroll', queda, COLOR_PAYROLL,
         [...salio, ...pend.map((p) => [p.falta, '', `${p.n} ${money(p.falta)}`])],
         { total: r2(queda + ya), ya, personas: pend.length }];
     const res = [payroll, ...gastosDe(foto, presupuesto, gastadoAnuncios).map(filaGasto)];

@@ -44,15 +44,41 @@ export const Editar = ({ que, onEditar }) => (
     <button type="button" className="pfh-ed" aria-label={`Editar ${que}`} title={`Editar ${que}`} onClick={onEditar}><Pencil /></button>
 );
 
-export const Barra = ({ items, escala, hueco, w }) => (
-    <div className="pfh-bar">
-        {items.filter((x) => x.v > 0).map((x, i) => (
-            <div key={x.n} className="pfh-sg" title={`${x.n} ${money(x.v)}`}
-                style={{ width: `${(x.v / escala) * 100 * w}%`, '--c': x.c, '--d': `${i * 60}ms` }}>
-                {x.v / escala > ETIQUETA && <><small>{x.n}</small><strong>{money0(x.v)}</strong></>}
-            </div>
-        ))}
-        {hueco && <div className={`pfh-sg ${hueco.clase}`} title={hueco.t} style={{ width: `${(hueco.v / escala) * 100 * w}%` }} />}
+/**
+ * Cada tramo crece según su parte de la escala, así la suma nunca se pasa del ancho (un tramo chico con
+ * relleno empujaba al último afuera). Se tocan (Mario, 24/12/2026): el elegido queda marcado y el resto baja.
+ */
+export const Barra = ({ items, escala, hueco, w, elegido, onElegir }) => (
+    <div className={`pfh-bar${elegido ? ' hay' : ''}`}>
+        {items.filter((x) => x.v > 0).map((x) => {
+            const parte = x.v / escala;
+            return (
+                <button key={x.n} type="button" className={`pfh-sg${parte > ETIQUETA ? '' : ' chico'}${elegido === x.n ? ' on' : ''}`}
+                    aria-pressed={elegido === x.n} aria-label={`${x.n} ${money(x.v)}`} title={`${x.n} ${money(x.v)}`}
+                    onClick={() => onElegir?.(x.n)} style={{ flexGrow: parte * w, '--c': x.c }}>
+                    {parte > ETIQUETA && <><small>{x.n}</small><strong>{money0(x.v)}</strong></>}
+                </button>
+            );
+        })}
+        {hueco && <div className={`pfh-sg ${hueco.clase}`} title={hueco.t} style={{ flexGrow: (hueco.v / escala) * w }} />}
+    </div>
+);
+
+const porciento = (v, total) => (total ? `${((v / total) * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %` : '');
+
+/** Todo lo que compone la barra, con nombre y monto: al tocar uno dice qué parte es y de qué está hecho (`d`). */
+export const Leyenda = ({ items, total, elegido, onElegir, children }) => (
+    <div className="pfh-ley">
+        {items.map((x) => {
+            const on = elegido === x.n;
+            return (
+                <button key={x.n} type="button" className={`pfh-ch${on ? ' on' : ''}`} aria-pressed={on} style={{ '--c': x.c }} onClick={() => onElegir(x.n)}>
+                    <i aria-hidden="true" /><span>{x.n}</span><b>{money(x.v)}</b>
+                    {on && <em>{[porciento(x.v, total), x.d].filter(Boolean).join(' · ')}</em>}
+                </button>
+            );
+        })}
+        {children}
     </div>
 );
 
