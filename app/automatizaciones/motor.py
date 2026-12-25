@@ -14,14 +14,15 @@ Reglas que garantiza:
   · Un flujo solo atrapa mensajes posteriores a su activación.
   · Un `mid` se procesa una sola vez, así reprocesar un evento no duplica nada.
   · El primer mensaje de alguien nuevo que no es ninguna palabra va a la campaña por defecto (ADR-W135).
+  · Con la inactividad prendida, lo que entra por una campaña va al gemelo de su flujo (ADR-W648).
   · El botón de otra app (ManyChat) no dispara nada, aunque su texto sea una palabra clave (ADR-W141).
 """
 from contextlib import nullcontext
 from datetime import timedelta
 
 from app import db
-from app.automatizaciones import (acciones, campanas, efectos, embudos, etapas, guia_avance, marca_agenda, perfil, registro, reparto,
-                                  respuesta_publica)
+from app.automatizaciones import (acciones, campanas, efectos, embudos, etapas, guia_avance, inactividad, marca_agenda, perfil, registro,
+                                  reparto, respuesta_publica)
 from app.automatizaciones.modelos import AutEjecucion, AutFlujo, AutFlujoVersion, IgContacto, IgMensaje
 from app.automatizaciones.nucleo import eventos as ev
 from app.automatizaciones.nucleo import grafo as g
@@ -34,6 +35,8 @@ CONTROL_TOMADO = '_control_tomado'
 SIGUE = registro.SIGUE
 # El setter que le tocó por el reparto, para que el flujo lo use (p. ej. el saludo de cada setter).
 SETTER = 'setter'
+# La palabra clave por la que entró (vacía en la campaña por defecto), para que una condición elija el mensaje.
+PALABRA = '_palabra'
 HORAS_DE_PAUSA = 24
 MAX_PASOS = 50  # corta un grafo con un ciclo sin esperas
 CORTADA_POR_ECO = 'Escribió una persona del equipo'
@@ -111,7 +114,8 @@ class Motor:
             return self._respuesta(abierta, evento)
         defecto = campanas.por_defecto_para(contacto, evento)
         if defecto:
-            self._iniciar(contacto, defecto.flujo.version_publicada, campana=defecto, meta_ad_id=evento.anuncio_id)
+            flujo = inactividad.flujo_de(defecto.flujo, evento.momento)
+            self._iniciar(contacto, flujo.version_publicada, campana=defecto, meta_ad_id=evento.anuncio_id)
             return 'flujo_por_defecto'
         registro.respuesta_libre(contacto, evento.momento)
         return 'sin_disparador'
@@ -239,7 +243,7 @@ class Motor:
             return None, None, None
         if flujo.activo_desde and momento < flujo.activo_desde:
             return None, None, None
-        return flujo.version_publicada, campana, clave
+        return inactividad.flujo_de(flujo, momento).version_publicada, campana, clave
 
     def _sigue_la_conversacion(self, abierta, campana):
         """¿La palabra clave de una campaña es parte de la conversación en curso y no una entrada nueva?
@@ -269,7 +273,7 @@ class Motor:
         if campana:
             setter = reparto.elegir(campana, contacto.id, self.ahora)
             ejecucion.setter_id = setter.id if setter else None
-            self._guardar(contacto, {SETTER: setter.username if setter else ''})
+            self._guardar(contacto, {SETTER: setter.username if setter else '', PALABRA: clave or ''})
         registro.entrada(ejecucion, self.ahora)
         self._correr(ejecucion)
         if comentario_id and ejecucion.comentario_id is None and ejecucion.estado not in (

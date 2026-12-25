@@ -94,6 +94,7 @@ def _resumen_flujo(flujo, detalle=False):
         # Dónde vive en Embudos (ADR-W204): sin embudo, Conversión; sin fase, la primera.
         'embudo_id': flujo.embudo_id,
         'fase': flujo.fase,
+        'inactividad_de': flujo.inactividad_de_id,  # gemelo para los días sin setters (ADR-W648)
         'nodos': len((flujo.grafo or {}).get('nodos') or []),
         'ejecuciones_abiertas': AutEjecucion.query.join(AutEjecucion.version).filter(
             AutEjecucion.estado.in_(AutEjecucion.ABIERTOS), AutEjecucion.version.has(flujo_id=flujo.id)).count(),

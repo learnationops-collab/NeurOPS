@@ -5617,3 +5617,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Clave nueva en el navegador (`finanzas.simulador.v5`): los escenarios guardados antes estaban en bruto y no se traen; el simulador arranca de nuevo desde el mes real.
 - **Qué se pierde (nombrado):** los escenarios que estuvieran guardados en el navegador y la posibilidad de simular otra comisión de plataformas.
 - **Consecuencias:** sin cambios de API ni de base.
+
+## ADR-W648: Inactividad, el interruptor para los días sin setters
+
+- **Fecha:** 24/12/2026 · **Estado:** implementada · **Subsistema:** Inbox (`app/automatizaciones/inactividad.py`, `api_inactividad.py`, `motor.py`, `campanas/Inactividad.jsx`, `scripts/inactividad_flujos.py`).
+- **Contexto:** Mario (24/12/2026): los domingos y las fiestas no hay setters y los leads quedan esperando una charla que nadie sigue. Esos días quiere que todas las palabras clave (guías, clase, direct, historias y la campaña por defecto) inviten a la clase en vivo del sábado y manden el link del grupo de WhatsApp, y poder prenderlo y apagarlo.
+- **Decisión:**
+  - Cada flujo tiene un **gemelo** (`aut_flujos.inactividad_de_id`, a lo sumo uno): los mismos pasos, botones y registro, con otros textos. Prendida, los gemelos están activos y el motor manda al gemelo lo que entra por una campaña; apagada, están pausados. No hay otro estado guardado.
+  - Las campañas no cambian: ni palabras, ni reparto, ni flujo. Una campaña nueva sobre un flujo con gemelo queda cubierta sola.
+  - Vale desde el momento en que se prende: quien ya estaba en un recorrido lo termina con los mensajes con los que empezó, igual al apagar.
+  - El motor guarda la palabra de entrada en `_palabra`. En Guías, una condición la mira: si pidió una guía, el sábado «se explica la guía»; si no (GUARDIA, MEMORY, sin palabra), «se da una clase».
+  - Interruptor en Inbox › Campañas, con «Deshacer». Lo cambian admin, operador y dirección comercial.
+  - Los textos de los gemelos se editan como los de cualquier flujo. Publicarlos no los activa: eso lo hace solo el interruptor.
+- **Qué se pierde (nombrado):** un cambio en un flujo no pasa a su gemelo solo (se vuelve a correr `scripts/inactividad_flujos.py`, que pisa lo editado a mano en los gemelos). Las métricas de flujo quedan separadas entre los dos; las de campaña no. «Este sábado» es texto fijo: hay que apagarla o cambiarlo el mismo sábado.
+- **Consecuencias:** migración `a4c7e2d91b58` (columna nueva, sin tocar datos).

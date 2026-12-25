@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Megaphone, Plus } from 'lucide-react';
 import { BRAND_AURA, Button, EmptyState, Grid, HeaderActions, Segmented, toast } from '../../components/standard';
 import EditorCampana from './campanas/EditorCampana';
+import Inactividad from './campanas/Inactividad';
 import TarjetaCampana from './campanas/TarjetaCampana';
 import { ESTADOS, copiaDe, estadoDe, formulario, sumarPalabra } from './campanas/campana';
 import { inboxApi } from './api';
@@ -101,6 +102,7 @@ export default function Campanas({ puedeEditar }) {
                     )}
                     {puedeEditar && (
                         <div className="barra-der">
+                            <Inactividad puedeEditar={puedeEditar} />
                             <Button variant="primary" icon={<Plus />} onClick={() => setEditando('nueva')}>Nueva campaña</Button>
                         </div>
                     )}
@@ -108,7 +110,7 @@ export default function Campanas({ puedeEditar }) {
             </HeaderActions>
             {cuerpo}
             {editando && (
-                <EditorCampana campana={editando === 'nueva' ? null : editando} plantilla={plantilla} flujos={flujos}
+                <EditorCampana campana={editando === 'nueva' ? null : editando} plantilla={plantilla} flujos={flujos.filter((f) => !f.inactividad_de)}
                     campanasMeta={campanasMeta} setters={setters} lectura={!puedeEditar} onCerrar={cerrar}
                     onGuardada={(c) => cerrarCon(`${c.nombre} guardada`)} onBorrada={(c) => cerrarCon(`${c.nombre} eliminada`)} />
             )}

@@ -372,7 +372,8 @@ def _bucle(app):
 def publicar(flujo, momento=None, grafo=None, activar=True):
     """Congela el borrador como una versión nueva y la deja activa. Devuelve los errores si no se puede.
     `grafo`: publicar ese en lugar del borrador (el setter que cambia textos parte de lo publicado, no del
-    borrador a medio hacer). `activar=False`: no toca el estado (un flujo pausado sigue pausado)."""
+    borrador a medio hacer). `activar=False`: no toca el estado (un flujo pausado sigue pausado). Un gemelo de
+    inactividad tampoco se activa al publicarlo: lo prende el interruptor (`inactividad.py`)."""
     grafo = flujo.grafo if grafo is None else grafo
     errores = g.validar(grafo)
     if errores:
@@ -383,7 +384,10 @@ def publicar(flujo, momento=None, grafo=None, activar=True):
     db.session.add(version)
     db.session.flush()
     flujo.version_publicada_id = version.id
-    if activar:
+    if flujo.inactividad_de_id is not None:
+        if flujo.estado == AutFlujo.BORRADOR:
+            flujo.estado = AutFlujo.PAUSADO
+    elif activar:
         _activar(flujo, momento)
     db.session.commit()
     return []

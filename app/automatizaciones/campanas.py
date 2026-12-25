@@ -222,6 +222,9 @@ def guardar(campana, datos, por=None, motivo=None):
     if flujo_id is not None and (isinstance(flujo_id, bool) or not isinstance(flujo_id, int)
                                  or db.session.get(AutFlujo, flujo_id) is None):
         raise ErrorDeCampana('Ese flujo no existe')
+    elegido = db.session.get(AutFlujo, flujo_id) if flujo_id is not None else None
+    if elegido is not None and elegido.inactividad_de_id is not None:
+        raise ErrorDeCampana(f'«{elegido.nombre}» son los mensajes de inactividad de otro flujo: elegí ese flujo')
 
     palabras = _palabras(datos['palabras']) if 'palabras' in datos \
         else {p.clave: p.texto for p in campana.palabras}

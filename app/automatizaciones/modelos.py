@@ -39,6 +39,10 @@ class AutFlujo(db.Model):
     # En qué embudo y fase vive (ADR-W204). Sin embudo: Conversión, Apertura. Al arrancar, deja al lead ahí.
     embudo_id = db.Column(db.Integer, db.ForeignKey('aut_embudos.id', ondelete='SET NULL'), nullable=True, index=True)
     fase = db.Column(db.String(20), nullable=True)
+    # Es el gemelo de ese flujo para los días sin setters (`inactividad.py`, ADR-W648). A lo sumo uno por flujo.
+    inactividad_de_id = db.Column(
+        db.Integer, db.ForeignKey('aut_flujos.id', ondelete='SET NULL', name='fk_aut_flujos_inactividad_de'),
+        nullable=True, unique=True)
     creado_en = db.Column(db.DateTime, nullable=False, default=ahora)
     actualizado_en = db.Column(db.DateTime, nullable=False, default=ahora, onupdate=ahora)
 

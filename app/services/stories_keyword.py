@@ -40,7 +40,8 @@ def _grafo_estandar(palabra, link):
 
 def flujos():
     """Los flujos que se pueden elegir: los que corren."""
-    return [{'id': f.id, 'nombre': f.nombre} for f in AutFlujo.query.order_by(AutFlujo.nombre).all() if campanas.corre(f)]
+    return [{'id': f.id, 'nombre': f.nombre} for f in AutFlujo.query.order_by(AutFlujo.nombre).all()
+            if campanas.corre(f) and f.inactividad_de_id is None]
 
 
 def _reparto():

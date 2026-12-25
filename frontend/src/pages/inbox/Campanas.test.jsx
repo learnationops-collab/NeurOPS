@@ -7,7 +7,7 @@ import { inboxApi } from './api';
 vi.mock('./api', () => ({
     inboxApi: {
         campanas: vi.fn(), crearCampana: vi.fn(), guardarCampana: vi.fn(), borrarCampana: vi.fn(),
-        campanasMeta: vi.fn(), flujos: vi.fn(), catalogo: vi.fn(), setters: vi.fn(),
+        campanasMeta: vi.fn(), flujos: vi.fn(), inactividad: vi.fn(() => Promise.resolve({ disponible: false })), catalogo: vi.fn(), setters: vi.fn(),
     },
 }));
 

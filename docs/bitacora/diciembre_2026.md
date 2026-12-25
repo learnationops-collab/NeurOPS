@@ -1789,3 +1789,8 @@
 - Los ingresos del simulador son netos (el mes real coincide con lo cobrado del mes) y los anuncios del mes real son solo los de ese mes.
 - Ingresos y anuncios se cargan con − y +, separador de miles y deslizador; la barra de cada escenario va a todo el ancho con sus montos.
 - La configuración se ve entera en pantalla: montos fijos arriba y una tarjeta por rol.
+
+### 24/12/2026 · Inactividad: los días sin setters (ADR-W648)
+- Interruptor «Inactividad» en Inbox › Campañas. Prendida, todas las palabras clave invitan a la clase del sábado y mandan el grupo de WhatsApp; apagada, vuelven los mensajes de siempre.
+- Cada flujo tiene su gemelo «· Inactividad», que se edita como cualquier otro. Quien ya estaba conversando termina con los mensajes con los que empezó.
+- `scripts/inactividad_flujos.py` arma los gemelos y prueba cada palabra y cada rama sin mandar nada.

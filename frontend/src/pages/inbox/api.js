@@ -105,6 +105,9 @@ export const inboxApi = {
     crearCampana: (campana) => api.post('/inbox/campanas', campana).then(datos),
     guardarCampana: (id, campana) => api.put(`/inbox/campanas/${id}`, campana).then(datos),
     borrarCampana: (id) => api.delete(`/inbox/campanas/${id}`),
+    // Los días sin setters (app/automatizaciones/api_inactividad.py): { activa, desde, disponible, sin_mensajes }
+    inactividad: () => api.get('/inbox/inactividad').then(datos),
+    cambiarInactividad: (activa) => api.put('/inbox/inactividad', { activa }).then(datos),
     campanasMeta: () => api.get('/inbox/campanas/meta').then((r) => r.data.campanas),
     // La Guía del setting (app/automatizaciones/api_guia.py, ADR-W197). Una por embudo (ADR-W204): sin embudo, Conversión.
     guia: (embudo) => api.get('/inbox/guia', { params: embudo ? { embudo } : undefined }).then(datos),

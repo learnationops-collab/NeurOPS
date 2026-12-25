@@ -376,3 +376,8 @@
 .thalamus.inbox .fl-propuestas li:first-child{border-top:0}
 .thalamus.inbox .fl-propuestas li>div{flex:1;min-width:0}
 .thalamus.inbox .fl-propuestas li p{margin:2px 0 0;overflow-wrap:anywhere}
+
+/* Interruptor de los días sin setters, en la cabecera de Campañas (ADR-W648). */
+.thalamus.inbox .cp-inactividad{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 5px 0 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--text-muted);background:var(--hundido)}
+.thalamus.inbox .cp-inactividad.es-activa{color:var(--text-on-surface)}
+.thalamus.inbox .cp-inactividad .ui-switch:disabled{opacity:.5;cursor:default}
