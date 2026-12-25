@@ -201,7 +201,7 @@ def guardar_gemelos():
             version = AutFlujoVersion(flujo_id=gemelo.id, numero=ultimo + 1, grafo=copy.deepcopy(grafo))
             db.session.add(version)
             db.session.flush()
-            gemelo.version_publicada_id = version.id
+            gemelo.version_publicada = version
         db.session.flush()
         print(f'  {gemelo.nombre}: v{gemelo.version_publicada.numero}, {len(grafo["nodos"])} pasos')
 
@@ -211,11 +211,11 @@ def guardar_gemelos():
 class Lead:
     """Un lead de prueba contra el motor de verdad, con el envío simulado."""
 
-    def __init__(self, momento, nombre='Valen Prueba'):
+    def __init__(self, momento, nombre='Valen Prueba', usuario=None):
         from app.automatizaciones.modelos import IgContacto
         from app.automatizaciones.transporte import TransporteSimulado
         self.t, self.transporte = momento, TransporteSimulado()
-        self.contacto = IgContacto(igsid=f'sim-{uuid.uuid4().hex[:12]}', username=f'sim{uuid.uuid4().hex[:8]}', nombre=nombre,
+        self.contacto = IgContacto(igsid=f'sim-{uuid.uuid4().hex[:12]}', username=usuario, nombre=nombre,
                                    variables={}, creado_en=momento)
         db.session.add(self.contacto)
         db.session.flush()
@@ -290,6 +290,7 @@ class Prueba:
             textos, pausas = lead.manda(boton, payload=lead.botones()[boton])
             self.es(f'{que} · mensajes', textos == [t for t, _ in esperado], textos)
             self.es(f'{que} · escribiendo', pausas == [s for _, s in esperado], pausas)
+            primera = (base, rama, tuple(textos)) not in self.vistos
             self.vistos.setdefault((base, rama, tuple(textos)), []).append(palabra or 'sin palabra')
             if rama == 'examen':
                 lead.manda('ENARM')
@@ -298,7 +299,9 @@ class Prueba:
             else:
                 sigue, _ = lead.manda('Retención', payload=lead.botones().get('Retención'))
                 self.es(f'{que} · sigue', bool(sigue) and lead.ejecucion().estado == 'esperando_respuesta', sigue)
-            # Otro lead que no contesta: el recordatorio y, después, el botón de siempre.
+            if not primera:
+                continue
+            # Otro lead que no contesta: le llega el recordatorio (una vez por mensaje: es el mismo paso para todas).
             callado = Lead(momento, nombre='')
             callado.manda(texto)
             callado.manda(boton, payload=callado.botones()[boton])
@@ -308,13 +311,13 @@ class Prueba:
     def historia(self, campana, palabra, momento):
         que = f'{campana.nombre} · {palabra}'
         lead = Lead(momento)
-        textos, _ = lead.manda(palabra, historia=True)
+        textos, _ = lead.manda(palabra, historia=bool(campana.solo_historias))
         e = lead.ejecucion()
         self.es(que, e is not None and e.version.flujo.nombre == f'{campana.flujo.nombre} · Inactividad', e and e.version.flujo.nombre)
         orden = [i for i, t in enumerate(textos) if t == GRUPO]
         self.es(f'{que} · link', len(orden) == 1 and 0 < orden[0] < len(textos) - 1, textos)
         self.es(f'{que} · clase', sum('este sábado' in t for t in textos) == 1 and not any('clase del sábado no' in t for t in textos), textos)
-        self.vistos[(campana.flujo.nombre, 'historia', tuple(textos))] = [palabra]
+        self.vistos.setdefault((campana.flujo.nombre, 'historia', tuple(textos)), []).append(palabra)
         if e.estado != 'terminada':
             lead.manda('ENARM')
             self.es(f'{que} · respuesta', lead.ejecucion().estado == 'terminada', lead.ejecucion().estado)
@@ -337,7 +340,8 @@ def probar():
             punto = db.session.begin_nested()
             c = db.session.get(AutCampana, cid)
             inactividad.cambiar(False)
-            normal = Lead(momento)
+            # Con usuario: el reparto busca su setter en el historial (es lo lento; los demás leads van sin usuario).
+            normal = Lead(momento, usuario=f'sim{uuid.uuid4().hex[:8]}')
             palabra = c.palabras[0].texto if c.palabras else None
             normal.manda(palabra or 'infoo', historia=bool(c.solo_historias))
             e = normal.ejecucion()
@@ -351,13 +355,14 @@ def probar():
             inactividad.cambiar(False)
             inactividad.cambiar(True, momento)
             for p in [x.texto for x in c.palabras] or [None]:
-                if c.solo_historias:
+                if 'Historia' in c.flujo.nombre:  # PLAN también entra por DM: no pregunta el perfil
                     prueba.historia(c, p, momento)
                 else:
                     prueba.con_perfil(c, p, momento, p or 'infoo')
             punto.rollback()
-        sin = inactividad.estado(momento)['sin_mensajes']
-        prueba.es('Todas las campañas vigentes tienen gemelo', not sin, sin)
+            db.session.expire_all()  # que lo que sigue lea la base, no lo que quedó en memoria de la prueba
+        final = inactividad.estado(momento)
+        prueba.es('Todas las campañas vigentes tienen gemelo', final['disponible'] and not final['sin_mensajes'], final)
     finally:
         db.session.commit = commit
     for (flujo, rama, textos), palabras in prueba.vistos.items():
