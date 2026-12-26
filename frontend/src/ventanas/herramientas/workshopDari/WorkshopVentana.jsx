@@ -1,5 +1,6 @@
 // «Workshop de la semana», el tablero de la clase de Dari (ADR-W650, sobre ADR-W595). Arriba, cuánto falta y cuánta gente
-// hay en la sala. En «Mensajes», el guion en una línea de tiempo y, al lado, el que toca como se ve en WhatsApp. En
+// hay en la sala. En «Mensajes», el guion en una línea de tiempo y, al lado, el que toca como se ve en WhatsApp. En «En
+// vivo», quién está en la clase, el pitch, los turnos libres y quién agendó (ADR-W652). En
 // «Números», lo que se cuenta en el vivo; en «Broadcasts», cómo le fue a cada uno.
 import { useState } from 'react';
 import { CalendarDays } from 'lucide-react';
@@ -8,6 +9,7 @@ import Avisos from './Avisos';
 import Broadcasts from './Broadcasts';
 import Cabecera from './Cabecera';
 import EditarMensajes from './EditarMensajes';
+import EnVivo from './EnVivo';
 import Escenario from './Escenario';
 import Guion from './Guion';
 import { Numeros } from './Lateral';
@@ -20,7 +22,7 @@ import '../../../pages/comercial/comercial.css';
 import './workshopDari.css';
 import './tablero.css';
 
-const VISTAS = [{ value: 'mensajes', label: 'Mensajes' }, { value: 'numeros', label: 'Números' }, { value: 'broadcasts', label: 'Broadcasts' }];
+const VISTAS = [{ value: 'mensajes', label: 'Mensajes' }, { value: 'vivo', label: 'En vivo' }, { value: 'numeros', label: 'Números' }, { value: 'broadcasts', label: 'Broadcasts' }];
 
 function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, setEditando }) {
     const [todos, setTodos] = useState(false);
@@ -64,6 +66,7 @@ function Pantalla({ estado }) {
             <Segmented label="Vista" value={vista} options={VISTAS} onChange={setVista} />
             {vista === 'mensajes' && <Mensajes taller={t} mensajes={mensajes} problemas={problemas} elegido={elegido} setElegido={setElegido}
                 editando={editando} setEditando={setEditando} />}
+            {vista === 'vivo' && <EnVivo taller={t} />}
             {vista === 'numeros' && (t.date === hoyTaller() ? <PestanaVivo estado={estado} /> : <Numeros taller={t} />)}
             {vista === 'broadcasts' && <Broadcasts broadcast={mensajes.datos?.broadcast} />}
             {modal === 'siguiente' && <ModalSiguiente estado={estado} onClose={cerrar} />}

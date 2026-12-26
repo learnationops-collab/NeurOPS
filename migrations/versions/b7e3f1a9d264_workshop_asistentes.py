@@ -27,10 +27,13 @@ def upgrade():
         sa.Column('salio_at', sa.DateTime(), nullable=False),
         sa.Column('minutos', sa.Integer(), nullable=False),
         sa.Column('tramos', sa.JSON(), nullable=False),
+        sa.Column('person_uuid', sa.String(36), sa.ForeignKey('people.uuid', ondelete='SET NULL'), nullable=True),
+        sa.Column('no_es', sa.JSON(), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=True),
         sa.UniqueConstraint('event_id', 'clave', name='uq_workshop_asistentes_evento_clave'),
     )
     op.create_index('ix_workshop_asistentes_clave', 'workshop_asistentes', ['clave'])
+    op.create_index('ix_workshop_asistentes_person_uuid', 'workshop_asistentes', ['person_uuid'])
 
 
 def downgrade():

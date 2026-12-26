@@ -215,6 +215,8 @@ El equipo carga y lee los talleres en la hora de Brasil (`ZONA_TALLER`, en `agen
 
 **Los asistentes** (`workshop_asistentes`, ADR-W651): quién estuvo en el Meet de cada taller y en qué tramos. Los guarda `workshop_meet_service.completar` cuando el taller termina. `clave` es el id de la cuenta de Google (`users/…`) y reconoce a quien vuelve; Meet no da mail ni teléfono.
 
+**«En vivo»** (pestaña del tablero, ADR-W652): `GET /api/workshop/dari/<id>/sala` (`workshop_sala_service.sala`) da la curva, la gente, el pitch y las agendas, en minutos desde el inicio. Con la clase abierta sale de Meet; guardada, de `workshop_asistentes`; si falta más de una hora, de la clase anterior. `person_uuid` de un asistente lo confirma una persona (`POST …/asistente`). El pitch se marca acá (`POST …/pitch`) o en la extensión: vale la última marca. `GET /dari/turnos` son los horarios libres del link de Workshop.
+
 ## Workshop de Dari: costo por lead real (ADR-W460)
 
 Cada taller tiene dos grupos de WhatsApp: el de leads nuevos (`workshop_events.whatsapp_url`, el único que reciben las landings por `/api/public/workshops/proximos`) y el de antiguos (`whatsapp_url_antiguos`, el link `{grupo}` del broadcast). Como al grupo nuevo solo entra gente de Meta, **costo por lead real = inversión del taller ÷ miembros del grupo nuevo** (`whatsapp_leads`, que Dari anota en vivo), contra el de Meta (inversión ÷ `leads`, los clics en «unirme»). Show up, inicio y fin del pitch también se anotan en vivo, con su hora en `vivo_horas`. La herramienta «Workshop» (`ventanas/herramientas/workshopDari/`) los muestra con el costo por agenda, por venta, ROAS New Cash (`cash_ventas`) y ROAS total (`cash_collected`).

@@ -4,6 +4,7 @@ La ventana es del evento del link: C/D toman la Sesión diagnóstica, pero con l
 (servicio.sesion_del_lead)."""
 
 import json
+import time
 
 from app import db
 from app.agendas_v2 import servicio
@@ -14,6 +15,7 @@ from app.agendas_v2.nucleo.asignacion import asignacion
 from app.agendas_v2.nucleo.eventos import version_publicada
 from app.agendas_v2.nucleo.formulario import grupos_de_form
 from app.agendas_v2.nucleo.normalizar import normal_evento
+from app.agendas_v2.nucleo.tiempo import clave_dia
 from app.agendas_v2.nucleo.util import js_json
 
 # Días que se muestran desde hoy: los de la ventana y unos más, para ver qué sumaría estirarla.
@@ -94,6 +96,42 @@ def vista(tz, ahora=None):
         })
     personas = {p['id']: p['nombre'] for p in d0['personas']}
     return {'links': links, 'personas': personas}
+
+
+LIBRES_CACHE = 90  # segundos: varios mirando la clase no recalculan los horarios de todos
+_libres = {}
+
+
+def libres(slug, tz):
+    """[{dia, horarios: [ms], closers: [nombre]}]: los horarios que ofrece ahora un link en su propia sesión (la de los
+    closers), por día de su ventana. None si el link no existe. Es `vista` para un solo link, sin lo de afuera."""
+    guardado = _libres.get((slug, tz))
+    if guardado and guardado[0] > time.monotonic():
+        return guardado[1]
+    ahora = servicio.ahora_ms()
+    d, elegibles = servicio.solo_elegibles(servicio.colecciones())
+    link = next(((ev, form) for ev, form, _ in links_con_segmentos(d)
+                 if (buscar(d, 'funnels', ev.get('funnel')) or {}).get('slug') == slug), None)
+    if link is None:
+        return None
+    evento, form = link
+    opciones = servicio._ocupacion(ahora, elegibles)
+    slots = {}
+    for gid in grupos_de_form(form):
+        if buscar(d, 'grupos', gid) and _sesion_del_grupo(d, evento, form, gid)['id'] == evento['id']:
+            slots.update({s['t']: s['p'] for s in _slots(d, evento, form, gid, opciones)[1]})
+    nombres = {p['id']: p['nombre'] for p in d['personas']}
+    o = agenda_opt({'reservas': evento['reservas'], 'antel': evento['antel'], 'paso': evento['paso']}, evento['duracion'])
+    dias = {x['clave']: {'dia': x['clave'], 'horarios': [], 'closers': []} for x in dias_del_horizonte(o, tz, ahora)}
+    for t in sorted(slots):
+        dia = dias.setdefault(clave_dia(t, tz), {'dia': clave_dia(t, tz), 'horarios': [], 'closers': []})
+        dia['horarios'].append(t)
+        nombre = nombres.get(slots[t])
+        if nombre and nombre not in dia['closers']:
+            dia['closers'].append(nombre)
+    salida = [dias[k] for k in sorted(dias)]
+    _libres[(slug, tz)] = (time.monotonic() + LIBRES_CACHE, salida)
+    return salida
 
 
 def cambiar_dias(evento_id, n, tipo, usuario_id=None):

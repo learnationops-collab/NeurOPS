@@ -7,6 +7,11 @@
   · POST /dari/<id>/grupos                 → {conjunto_id, whatsapp_url}: el grupo de un conjunto de anuncios.
   · PUT  /dari/<id>/vivo                   → {campo, valor}: un conteo del vivo, con su hora.
   · GET  /dari/<id>/en-vivo                → {vivo}: cuántos hay ahora en el Meet (ADR-W650), o null.
+  · GET  /dari/<id>/sala                   → quién está en la clase, la curva, el pitch y las agendas (ADR-W652). Si
+                                             falta más de una hora, la última clase guardada.
+  · GET  /dari/turnos                      → {dias}: los horarios libres del link de Workshop.
+  · POST /dari/<id>/pitch                  → {momento: 'inicio'|'fin'}.
+  · POST /dari/<id>/asistente              → {clave, person_uuid} (es esa persona) o {clave, no_es}.
   · PUT  /dari/mensajes/<id>               → {titulo?, texto?, dias?, hora?, grupo?, todas}: un mensaje, solo acá o en
                                              este taller, el estándar y los que siguen.
   · GET  /dari/<id>/mensajes               → los mensajes al grupo (copia del estándar la primera vez) y el broadcast.
@@ -20,6 +25,7 @@ from flask import current_app, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
+from app.agendas_v2 import turnos_lead
 from app.api.errores import error_interno
 from app.api.workshop import bp
 from app.decorators import broadcast_taller_required
@@ -27,6 +33,7 @@ from app.models import WorkshopEvent, WorkshopMensajeGrupo
 from app.services import leadership_rituales_service, workshop_dari_service as servicio, workshop_meta_service
 from app.services import workshop_semana_service as semana
 from app.services import workshop_meet_service
+from app.services import workshop_sala_service as sala
 from app.services import workshop_mensajes_service as mensajes
 from app.services.workshop_agenda_service import DatoInvalido
 
@@ -125,6 +132,52 @@ def dari_vivo(evento_id):
 @broadcast_taller_required
 def dari_en_vivo(evento_id):
     return jsonify({'vivo': workshop_meet_service.en_vivo(_evento(evento_id))}), 200
+
+
+@bp.route('/dari/<int:evento_id>/sala', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def dari_sala(evento_id):
+    return jsonify(sala.sala(_evento(evento_id))), 200
+
+
+@bp.route('/dari/turnos', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def dari_turnos():
+    try:
+        return jsonify({'dias': turnos_lead.libres('workshop', servicio.TZ.zone)}), 200
+    except Exception as e:
+        return error_interno(e, 'No se pudieron leer los horarios')
+
+
+def _anotar_sala(evento_id, accion, error):
+    evento = _evento(evento_id)
+    try:
+        accion(evento, request.get_json(silent=True) or {})
+        db.session.commit()
+    except DatoInvalido as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
+    except Exception as e:
+        db.session.rollback()
+        return error_interno(e, error)
+    return jsonify(sala.sala(evento)), 200
+
+
+@bp.route('/dari/<int:evento_id>/pitch', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_pitch(evento_id):
+    return _anotar_sala(evento_id, lambda e, d: sala.marcar_pitch(e, d.get('momento')), 'No se pudo marcar el pitch')
+
+
+@bp.route('/dari/<int:evento_id>/asistente', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_asistente(evento_id):
+    return _anotar_sala(evento_id, lambda e, d: sala.decir_quien_es(e, d.get('clave'), d.get('person_uuid'), d.get('no_es')),
+                        'No se pudo guardar quién es')
 
 
 @bp.route('/dari/mensajes/<int:mensaje_id>', methods=['PUT'])

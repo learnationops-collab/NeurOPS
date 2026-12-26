@@ -1815,3 +1815,8 @@
 ### 26/12/2026 · Workshop: se guarda quién estuvo en cada clase (ADR-W651)
 - Al terminar cada clase queda guardado cada asistente: su nombre, cuándo entró y salió, y cuántos minutos estuvo. Se reconoce a quien vuelve con la misma cuenta de Google.
 - Las clases del 5, 12 y 19/12 se completan solas con lo que Meet todavía guarda. No da mail ni teléfono.
+
+### 26/12/2026 · Workshop de la semana: pestaña «En vivo» (ADR-W652)
+- Muestra quién está en la clase y desde cuándo, la curva contra la clase anterior, los turnos libres de los closers y quién agendó.
+- El pitch se marca desde ahí y se puede corregir. Al terminar queda la lista de quienes lo vieron y no agendaron.
+- Cada asistente se puede unir con su ficha: el sistema sugiere por nombre y una persona confirma. Queda para las próximas clases.

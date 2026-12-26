@@ -298,6 +298,13 @@ def _conteo(dato):
     return {'n': n, 'hora': str(dato.get('hora') or '')[:30]} if 0 <= n <= workshop_dari_service.MAX_CONTEO else None
 
 
+def _ultima(guardada, nueva):
+    """La marca del pitch que vale. La de «En vivo» (`de`: 'tablero') queda, salvo que en la extensión se marque después."""
+    if guardada and guardada.get('de') == 'tablero' and (not nueva or nueva['hora'] <= guardada['hora']):
+        return guardada
+    return nueva
+
+
 def meet(evento, datos, ahora=None):
     """Guarda la curva del contador y deja show up y los conteos del pitch. No commitea."""
     if (evento.vivo_curva or {}).get('fuente') == 'meet':
@@ -305,7 +312,10 @@ def meet(evento, datos, ahora=None):
     ahora = ahora or datetime.utcnow()
     muestras = [m for m in (datos.get('muestras') or [])[-MAX_MUESTRAS:]
                 if isinstance(m, list) and len(m) == 2 and isinstance(m[1], int)]
-    inicio, fin = _conteo(datos.get('pitch_inicio')), _conteo(datos.get('pitch_fin'))
+    antes = evento.vivo_curva or {}
+    inicio, fin = (_ultima(antes.get(k), _conteo(datos.get(k))) for k in ('pitch_inicio', 'pitch_fin'))
+    if inicio and fin and fin['hora'] < inicio['hora']:
+        fin = None  # se volvió a marcar el inicio: ese fin era del anterior
     pico = max((m[1] for m in muestras), default=0)
     evento.vivo_curva = {'muestras': muestras, 'pico': pico, 'pitch_inicio': inicio, 'pitch_fin': fin,
                          'actualizado': _iso(ahora)}

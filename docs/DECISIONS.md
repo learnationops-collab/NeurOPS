@@ -5663,3 +5663,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la tabla `workshop_asistentes` guarda una fila por persona y taller: nombre, cuenta, primera entrada, última salida, minutos y todos los tramos. La llena el mismo barrido que ya sacaba el show up, tres horas después del inicio, y completa los talleres de los últimos 25 días que no la tengan, sin tocar sus conteos. El equipo no se guarda. Si estuvo en el pitch se calcula con los tramos y la marca de Dari, así que corregir la marca lo corrige.
 - **Qué se pierde (nombrado):** quien entra sin cuenta se reconoce por el nombre que escribió: dos con el mismo nombre quedan como uno, y no se sabe si ya había venido. Sin la marca del pitch no se sabe quién estuvo. No se une con `people`: por nombre, el 26/12 coincidían exacto con una sola ficha 7 de 76.
 - **Consecuencias:** habilita la vista «En vivo» (mockup en `docs/mockups/workshop-en-vivo/`) y la lista de quienes se quedaron al pitch y no agendaron.
+
+## ADR-W652: «En vivo», una pestaña del tablero para seguir la clase y a quién escribirle después
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`workshop_sala_service.py`, `turnos_lead.libres`, `ventanas/herramientas/workshopDari/EnVivo.jsx`). Mockup: `docs/mockups/workshop-en-vivo/`.
+- **Contexto:** durante la clase había que mirar tres lugares (conteos, turnos, agendas) y ninguno decía quién estaba. ADR-W651 guarda los asistentes; faltaba verlos y saber quiénes son.
+- **Decisión:**
+  - Pestaña del tablero, no una herramienta aparte: la usa la misma persona en el mismo momento. Fuera de la clase muestra la última guardada, para trabajar la lista de quienes vieron el pitch y no agendaron.
+  - La curva y cada persona comparten el eje de tiempo.
+  - A quién corresponde cada asistente se sugiere por nombre solo si hay una única ficha posible, y lo confirma alguien. Con cuenta de Google queda para las clases siguientes; «No es» no se vuelve a sugerir. Una agenda de esa clase con el mismo nombre se une sola, si coincide con uno solo.
+  - El pitch también se marca desde acá, y se puede corregir. Entre esa marca y la de la extensión vale la última.
+  - Los turnos son los del link de Workshop en su propia sesión (closers), con caché de 90 s porque el cálculo tarda unos 9 s.
+- **Qué se pierde (nombrado):** durante la clase, a quien sale y vuelve se lo cuenta de corrido, porque pedir cada tramo es un pedido a Google por persona; se corrige al guardarse. Muchos no se reconocen: el 19/12, 6 de las 15 agendas se unieron con un asistente.
+- **Consecuencias:** `WorkshopAsistente` entra en las tablas que mueve `person_service.fusionar`.
