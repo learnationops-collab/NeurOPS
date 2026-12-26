@@ -1846,3 +1846,4 @@
 ### 26/12/2026 · Workshop: toda la herramienta en hora de Brasil (ADR-W661)
 - Publicar, programar y cerrar la grabación de un taller usa la hora de Brasil; antes mezclaba la de la compu con la del perfil y podía abrir corrida ([formato.js](../../frontend/src/pages/admin/workshop/talleres/formato.js), [workshop.py](../../app/api/workshop.py)).
 - Agendas, registros, tráfico y landing de la grabación cortan el día y muestran las horas en Brasil, los mire quien los mire ([workshop_landing.py](../../app/api/workshop_landing.py), [agendaTaller.js](../../frontend/src/pages/admin/workshop/agendaTaller.js)).
+- **26/12/2026 — Dos skills y la regla para mejorarlas:** `armar-guia` (decidir, escribir, cargar archivada, recorrer y activar una guía) y `consultar-agora` (leer el chat del equipo, solo lectura, sin directas ni hilos de alumnos). `workflow.md` §5 pide sumar cada corrección a la skill del trabajo en la misma tarea.

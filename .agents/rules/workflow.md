@@ -43,6 +43,7 @@ Para cada tarea o requerimiento en este proyecto, el agente DEBE seguir estricta
    c. Realiza un último commit incluyendo el archivo de la bitácora recién modificado.
    d. Finalmente, ejecuta `git push` para sincronizar todo en el repositorio remoto.
 
-5. **Cazar Reglas**
-   Al cerrar una tarea, revisa qué corrigió, repitió o aprobó el usuario. Si de ahí sale una regla que sirve para otras tareas, propónsela en el chat: corta, con el caso del que sale, y cambiando una existente antes que sumar otra. Si no salió nada, no digas nada. Se edita y se sube recién cuando la aprueba.
+5. **Cazar Reglas y Mejorar las Skills**
+   Cada tarea deja algo aprendido. Al cerrarla, revisa qué corrigió, repitió o aprobó el usuario. Si de ahí sale una regla que sirve para otras tareas, propónsela en el chat: corta, con el caso del que sale, y cambiando una existente antes que sumar otra. Si no salió nada, no digas nada. Se edita y se sube recién cuando la aprueba.
+   **La skill se usa y se mejora.** Antes de un trabajo que tiene skill, léela y síguela. Si el usuario corrige algo de ese trabajo, o un paso falló o faltó, la corrección entra en la skill en la misma tarea y se lo cuentas en una línea; no hace falta otra aprobación, porque la corrección ya la dio él. Lo que concluyes tú, sin que él lo haya dicho, se propone. Corrige el paso que ya está antes que agregar otro, y saca lo que dejó de servir.
    **Regla o skill.** Es regla si vale en casi todas las tareas y entra en una o dos frases, porque se lee siempre. Es skill si son los pasos de un trabajo puntual que ya se repitió (dos o tres veces), porque se lee solo al hacerlo. Cuando varias reglas hablan del mismo trabajo, se juntan en una skill y en las reglas queda una línea que la nombra.

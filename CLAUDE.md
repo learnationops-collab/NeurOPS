@@ -9,4 +9,12 @@ Las reglas de los agentes viven en `.agents/` (una sola fuente para todas las he
 @.agents/rules/graphify.md
 @.agents/rules/modelo.md
 
-Skills del proyecto: `.agents/skills/` (`ui-builder`, `manage_rules`, `graphify`). Para leer o cambiar una regla, editá el archivo de `.agents/`, no este.
+Skills del proyecto: `.agents/skills/<nombre>/SKILL.md`. Leé la que corresponda antes de empezar:
+
+- `ui-builder`: crear o cambiar una pantalla.
+- `armar-guia`: crear, cambiar o activar una guía de Work.
+- `consultar-agora`: saber qué dijo o pidió alguien en Ágora, el chat del equipo.
+- `manage_rules`: crear o cambiar reglas.
+- `graphify`: preguntas sobre cómo se conecta el código.
+
+Para leer o cambiar una regla, editá el archivo de `.agents/`, no este.
