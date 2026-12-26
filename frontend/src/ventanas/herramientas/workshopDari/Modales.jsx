@@ -5,7 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, HelpCircle, History } from 'lu
 import { Button, Chip, EmptyState, IconButton, Input, LinkButton, Modal, ModalHeader, toast } from '../../../components/standard';
 import AnalisisTaller from './AnalisisTaller';
 import { bajarExtension } from './Lateral';
-import { diaCorto, horaEn, inicioLocal, mensajeDe, ZONA_TALLER, ZONAS } from './useWorkshopDari';
+import { diaCorto, horaEn, inicioLocal, mensajeDe, NOMBRE_ZONA, ZONA_TALLER, ZONAS } from './useWorkshopDari';
 
 const VERDE = 'var(--ln-success, #1f9d6b)';
 const AMBAR = 'var(--ln-warning, #c98a14)';
@@ -34,9 +34,9 @@ function FormTaller({ taller, completo, onGuardar, onListo }) {
     };
     return (
         <div className="ws-form">
-            <label className="ws-campo"><span className="ws-lbl">Fecha y hora (Argentina)</span><Input type="datetime-local" {...campo('inicio')} /></label>
+            <label className="ws-campo"><span className="ws-lbl">Fecha y hora de {NOMBRE_ZONA}</span><Input type="datetime-local" {...campo('inicio')} /></label>
             {taller.inicio_at && (
-                <span className="ws-paises">{ZONAS.slice(1).map((z) => <Chip key={z.zona} subtle>{horaEn(taller.inicio_at, z.zona)} {z.rotulo}</Chip>)}</span>
+                <span className="ws-paises">{ZONAS.map((z) => <Chip key={z.zona} subtle>{horaEn(taller.inicio_at, z.zona)} {z.rotulo}</Chip>)}</span>
             )}
             <label className="ws-campo"><span className="ws-lbl">Grupo de WhatsApp</span><Input placeholder="https://chat.whatsapp.com/…" {...campo('nuevos')} /></label>
             <label className="ws-campo"><span className="ws-lbl">Grupo de antiguos (el de la invitación)</span><Input placeholder="https://chat.whatsapp.com/…" {...campo('antiguos')} /></label>
@@ -73,7 +73,7 @@ export function ModalSiguiente({ estado, onClose }) {
         .then(() => { toast('Listo: esa semana no hay taller', 'success'); onClose(); })
         .catch((e) => toast(mensajeDe(e, 'No se pudo sacar el taller'), 'error'));
     const subtitulo = !sig ? 'Se crea solo una semana después del de ahora.'
-        : sig.listo && !editando ? `${diaCorto(sig.fecha)} · ${horaEn(sig.inicio_at, ZONA_TALLER)} · listo` : 'Con la fecha y el grupo alcanza.';
+        : sig.listo && !editando ? `${diaCorto(sig.fecha)} · ${horaEn(sig.inicio_at, ZONA_TALLER)} de ${NOMBRE_ZONA} · listo` : 'Con la fecha y el grupo alcanza.';
     return (
         <Modal onClose={onClose} labelledBy="ws-sig-t" className="ws-modal">
             <ModalHeader icon={<CalendarDays aria-hidden="true" />} title="Siguiente taller" titleId="ws-sig-t" subtitle={subtitulo} onClose={onClose} />

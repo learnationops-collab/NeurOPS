@@ -5632,3 +5632,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** un cambio en un flujo no pasa a su gemelo solo (se vuelve a correr `scripts/inactividad_flujos.py`, que pisa lo editado a mano en los gemelos). Las métricas de flujo quedan separadas entre los dos; las de campaña no. «Este sábado» es texto fijo: hay que apagarla o cambiarlo el mismo sábado.
 - **Consecuencias:** migración `a4c7e2d91b58` (columna nueva, sin tocar datos).
 - **Ampliación (26/12/2026):** el conector MCP «Learnation Work» suma `estado_inactividad`, de solo lectura, para que el artifact «Automatizaciones de respuesta» muestre en vivo con qué mensajes contesta el Inbox. El interruptor sigue solo en Work.
+
+## ADR-W649: los talleres se cargan y se leen en la hora de Brasil
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`pages/admin/workshop/agendaTaller.js`, `ventanas/herramientas/workshopDari/`, `broadcastTaller/`, `app/api/workshop.py`, `workshop_agenda_service.py`).
+- **Contexto:** crear, programar y editar un taller usaba la hora de la compu: Dari, en Venezuela, cargaba y leía una hora menos que Mario, en Brasil. «Workshop de la semana» y el broadcast usaban la de Argentina (hoy la misma que la de Brasil), casi siempre sin decirlo.
+- **Decisión:** una sola zona, `ZONA_TALLER = America/Sao_Paulo`, para todo el equipo, y la pantalla dice «hora de Brasil». El riel de países de New Workshop sigue mostrando la hora de Venezuela.
+- **Qué se pierde (nombrado):** nadie ve los talleres en su propia hora; el equipo tiene que pensar en la de Brasil.
+- **Consecuencias:** sin migración: los talleres guardan un instante UTC y no se mueven. Los mensajes a los leads siguen diciendo «hora de Argentina» y las landings, la hora de cada visitante. Los envíos programados siguen calculándose con la zona de Argentina: si alguno de los dos países cambia de horario, hay que revisarlo. La grabación y los reportes por día conservan la zona del usuario.

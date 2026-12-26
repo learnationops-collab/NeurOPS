@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { Button, Chip, EmptyState } from '../../../components/standard';
 import api from '../../../services/api';
+import { ZONA_TALLER } from '../../../pages/admin/workshop/agendaTaller';
 import { mensajeDe } from './useBroadcastTaller';
 
 const DIA = new Intl.DateTimeFormat('es', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' });
-const hoyIso = () => new Date().toLocaleDateString('en-CA');
+const hoyIso = () => new Date().toLocaleDateString('en-CA', { timeZone: ZONA_TALLER });
 
 function estadoDe(t) {
     if (t.lanzados) return `${t.lanzados} de ${t.pasos} pasos enviados`;

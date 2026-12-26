@@ -18,10 +18,10 @@ export function sumarDias(fecha, n) {
     return d.toISOString().slice(0, 10);
 }
 
-/** El día (en Argentina) de un instante ISO. */
+/** El día (en Brasil) de un instante ISO. */
 export const diaDe = (iso) => (iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: ZONA_TALLER }) : null);
 
-export const hoyArg = () => new Date().toLocaleDateString('en-CA', { timeZone: ZONA_TALLER });
+export const hoyTaller = () => new Date().toLocaleDateString('en-CA', { timeZone: ZONA_TALLER });
 
 /** El texto listo para pegar: {fecha}, {hora}, {meet} y {grupo} (el link del grupo del mensaje). */
 export function textoFinal(m, variables) {

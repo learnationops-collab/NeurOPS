@@ -7,7 +7,7 @@ import { Button, Chip, EmptyState, IconButton, Skeleton, SkeletonPanel } from '.
 import { PanelCab } from '../../../comercial/components/Shared';
 import WorkshopProximosView from '../components/WorkshopProximosView';
 import { EsqueletoProximos } from '../planificar/EsqueletosPlan';
-import { aInicioUtc, nombreZona, sugerenciaProgramar } from '../agendaTaller';
+import { NOMBRE_ZONA, aInicioUtc, sugerenciaProgramar } from '../agendaTaller';
 import CamposTaller, { cuerpoDe, opcionesAntiguos } from './CamposTaller';
 import HorasPorPais from './HorasPorPais';
 import { ModalBorrarTaller, ModalEditarTaller } from './ModalesTaller';
@@ -64,7 +64,7 @@ const NuevoTaller = ({ sugerencia, eventos, onCreado }) => {
     return (
         <form className="panel wp-panel nw-form" onSubmit={crear} aria-label="Nuevo workshop">
             <PanelCab titulo="Nuevo workshop"
-                tip={`La hora va en tu zona (${nombreZona()}). La landing le muestra a cada persona la de su país, y de ahí la agenda en su calendario.`}>
+                tip={`La hora es la de ${NOMBRE_ZONA}. La landing le muestra a cada persona la de su país, y de ahí la agenda en su calendario.`}>
                 <IconButton size="sm" className="nw-copiar" data-hecho={copiado ? '1' : undefined} onClick={copiar}
                     label={copiado ? 'Link de la landing copiado' : 'Copiar el link de la landing'} data-tip={copiado ? undefined : 'Copiar el link de la landing'}
                     icon={copiado ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} />

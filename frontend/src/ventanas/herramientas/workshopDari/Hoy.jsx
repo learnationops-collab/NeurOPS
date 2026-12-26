@@ -5,8 +5,8 @@ import { Check, Copy } from 'lucide-react';
 import { Button, Input, toast } from '../../../components/standard';
 import PestanaVivo from './PestanaVivo';
 import { bajarExtension, extensionConectada } from './Lateral';
-import { copiarYAbrir, hoyArg, sumarDias, textoFinal } from './useMensajes';
-import { diaCorto, horaEn, mensajeDe, ZONA_TALLER } from './useWorkshopDari';
+import { copiarYAbrir, hoyTaller, sumarDias, textoFinal } from './useMensajes';
+import { diaCorto, horaEn, mensajeDe, NOMBRE_ZONA, ZONA_TALLER } from './useWorkshopDari';
 
 function Pegar({ placeholder, onGuardar }) {
     const [url, setUrl] = useState('');
@@ -47,7 +47,7 @@ function Anillo({ hechas, total }) {
 export default function Hoy({ estado, mensajes }) {
     const { datos } = estado;
     const t = datos.taller;
-    const hoy = hoyArg();
+    const hoy = hoyTaller();
     const tareas = [];
     const esElDia = t.date === hoy;
     const sig = datos.siguiente;
@@ -108,11 +108,11 @@ export default function Hoy({ estado, mensajes }) {
         <section className="ws-card">
             <div className="ws-card-cab">
                 <Anillo hechas={hechas} total={dari} />
-                <div><p className="ws-lbl">{new Intl.DateTimeFormat('es', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: ZONA_TALLER }).format(new Date())}</p><h2>Hoy te toca</h2></div>
+                <div><p className="ws-lbl">{new Intl.DateTimeFormat('es', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: ZONA_TALLER }).format(new Date())}</p><h2>Hoy te toca <small className="ws-zona">hora de {NOMBRE_ZONA}</small></h2></div>
             </div>
             {tareas}
             {!dari && <p className="ws-vacio">Hoy no tenés nada para hacer a mano.</p>}
-            {proximo && <p className="ws-vacio">Hoy no hay mensajes al grupo. El próximo: {diaCorto(proximo.dia)} a las {proximo.hora}, «{proximo.titulo}».</p>}
+            {proximo && <p className="ws-vacio">Hoy no hay mensajes al grupo. El próximo: {diaCorto(proximo.dia)} a las {proximo.hora} de {NOMBRE_ZONA}, «{proximo.titulo}».</p>}
             {esElDia && (
                 <div className="ws-vivo">
                     <p className="ws-lbl">El vivo</p>

@@ -1797,3 +1797,7 @@
 
 ### 26/12/2026 · El estado de la inactividad, visible desde claude.ai (ADR-W648)
 - El conector «Learnation Work» suma `estado_inactividad`, de solo lectura: dice si el Inbox contesta con los mensajes de siempre o con los de inactividad. Lo usa el artifact «Automatizaciones de respuesta».
+
+### 26/12/2026 · Workshops en hora de Brasil (ADR-W649)
+- Crear, programar y editar talleres, «Workshop de la semana» y el broadcast del taller usan la hora de Brasil para todos, y la pantalla lo dice. Antes dependía de la compu: Dari los cargaba en hora de Venezuela.
+- Los talleres ya cargados no se mueven, y lo que reciben los leads no cambia.

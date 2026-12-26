@@ -45,7 +45,7 @@ function Cuando({ paso, cambiar }) {
                         display={(Number(paso.dias) || 0) === 0 ? 'Ese día' : `${paso.dias > 0 ? '+' : ''}${paso.dias} d`}
                         onChange={(dias) => cambiar({ dias })} />
                     <Input type="time" value={paso.hora || ''} aria-label="Hora" onChange={(e) => cambiar({ hora: e.target.value })} />
-                    <small className="bt-s">hora de Argentina</small>
+                    <small className="bt-s">hora de Brasil</small>
                 </div>
             )}
         </div>

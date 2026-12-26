@@ -2,6 +2,7 @@
 // pasos y el tope del día. Cada acción devuelve el plan entero, así la ventana siempre muestra lo guardado.
 import { useCallback, useEffect, useState } from 'react';
 import api from '../../../services/api';
+import { ZONA_TALLER } from '../../../pages/admin/workshop/agendaTaller';
 
 const REFRESCO = 15000;
 
@@ -64,7 +65,7 @@ export function cuandoEnPalabras(p) {
     return m === 0 ? 'Al empezar' : `${cifra} ${m < 0 ? 'antes' : 'después'}`;
 }
 
-const FORMATO = new Intl.DateTimeFormat('es', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const FORMATO = new Intl.DateTimeFormat('es', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: ZONA_TALLER });
 export const fechaCorta = (iso) => (iso ? FORMATO.format(new Date(iso)) : '');
 
 export function useBroadcastTaller(tallerId) {

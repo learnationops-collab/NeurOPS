@@ -5,9 +5,9 @@ del próximo taller de un CSV que había que editar y subir por FTP, con la hora
 hora de Argentina. Ahora viven en cada `WorkshopEvent` y las landings los leen de
 /api/public/workshops/proximos.
 
-La hora se guarda como instante absoluto (`inicio_at`, UTC naive). Quien la carga lo hace en
-la hora de su zona (el panel manda la zona de su navegador) y quien la mira la ve en la suya:
-Kerwin en Venezuela y su jefe en otro país ven el mismo taller cada uno en su hora.
+La hora se guarda como instante absoluto (`inicio_at`, UTC naive). El equipo la
+carga y la ve en la hora de Brasil (`ZONA_TALLER`, ADR-W649), esté donde esté; en las landings
+cada visitante la ve en la suya.
 """
 from datetime import datetime, timedelta
 
@@ -24,6 +24,8 @@ MAX_SEMANAS = 26
 # pasan solas al siguiente a los 30 minutos (su duración); se mandan también los de la
 # última semana para que, sin ninguno por delante, repitan la cadencia del último.
 VENTANA_PASADA = timedelta(days=8)
+# Los talleres se cargan y se leen en la hora de Brasil (la de Mario), esté donde esté quien los carga.
+ZONA_TALLER = 'America/Sao_Paulo'
 
 
 class DatoInvalido(ValueError):

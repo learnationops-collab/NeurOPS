@@ -158,7 +158,7 @@ def _con_replay_local(data, event):
 def create_workshop_event():
     data = _datos_del_pedido()
     date_str = data.get('date')
-    tz_carga = workshop_agenda_service.zona(data.get('zona'), _tz_usuario().zone)
+    tz_carga = workshop_agenda_service.zona(data.get('zona'), workshop_agenda_service.ZONA_TALLER)
 
     # Con la hora cargada alcanza: el día sale de ella, en la zona de quien la cargó.
     if not date_str and data.get('inicio_at'):
@@ -241,7 +241,7 @@ def programar_workshop_events():
     try:
         creados, existentes = workshop_agenda_service.programar_semanal(
             data.get('inicio_local'),
-            data.get('zona') or _tz_usuario().zone,
+            data.get('zona') or workshop_agenda_service.ZONA_TALLER,
             data.get('semanas', 1),
             data.get('meet_url'),
             data.get('whatsapp_url'),
@@ -280,7 +280,7 @@ def update_workshop_event(event_id):
     # de qué taller son las agendas de esos días: workshop_live_sync recalcula los dos.
     try:
         workshop_agenda_service.aplicar_agenda(
-            event, data, workshop_agenda_service.zona(data.get('zona'), _tz_usuario().zone))
+            event, data, workshop_agenda_service.zona(data.get('zona'), workshop_agenda_service.ZONA_TALLER))
     except workshop_agenda_service.DatoInvalido as e:
         return jsonify({"error": str(e)}), 400
     if data.get('date') and data['date'] != event.date.isoformat():

@@ -207,6 +207,10 @@ La pantalla calcula costos, tonos, veredicto y diagnóstico (`unificado/juicio.j
 
 **Referencias** (`marketing_referencias`, `GET/PUT /api/marketing/anuncios/referencias`): por cifra (`ent`, `cual`, `pcual`, `age`, `ab`, `cac`, `roas`), `modo` `hist` o `fijo` y el valor fijo; además los mínimos (`min_e`, `min_a`, `min_v`) y `madurez`. Sin fila valen los de `POR_DEFECTO`. El promedio histórico es el total de las palabras clave en los 90 días anteriores al período (con ventas por cohorte); se recuerda una hora en el proceso.
 
+## Hora de los talleres (ADR-W649)
+
+El equipo carga y lee los talleres en la hora de Brasil (`ZONA_TALLER`, en `agendaTaller.js` y `workshop_agenda_service.py`), esté donde esté. Se guardan como instante UTC (`inicio_at`): las landings lo muestran en la hora de cada visitante y los mensajes a los leads, en la de Argentina.
+
 ## Workshop de Dari: costo por lead real (ADR-W460)
 
 Cada taller tiene dos grupos de WhatsApp: el de leads nuevos (`workshop_events.whatsapp_url`, el único que reciben las landings por `/api/public/workshops/proximos`) y el de antiguos (`whatsapp_url_antiguos`, el link `{grupo}` del broadcast). Como al grupo nuevo solo entra gente de Meta, **costo por lead real = inversión del taller ÷ miembros del grupo nuevo** (`whatsapp_leads`, que Dari anota en vivo), contra el de Meta (inversión ÷ `leads`, los clics en «unirme»). Show up, inicio y fin del pitch también se anotan en vivo, con su hora en `vivo_horas`. La herramienta «Workshop» (`ventanas/herramientas/workshopDari/`) los muestra con el costo por agenda, por venta, ROAS New Cash (`cash_ventas`) y ROAS total (`cash_collected`).

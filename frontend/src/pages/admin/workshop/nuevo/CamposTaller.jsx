@@ -2,7 +2,7 @@ import { MessageCircle, Users, Video } from 'lucide-react';
 import { InputGroup, Select } from '../../../../components/standard';
 import SelectorFecha from '../../../../components/ficha/piezas/SelectorFecha';
 import SelectorHora from '../../../../components/ficha/piezas/SelectorHora';
-import { aCamposLocales, aInicioUtc, nombreZona, zonaNavegador } from '../agendaTaller';
+import { NOMBRE_ZONA, ZONA_TALLER, aCamposLocales, aInicioUtc } from '../agendaTaller';
 import CampoLink from './CampoLink';
 import '../../../../components/ficha/ficha.css';
 
@@ -23,8 +23,8 @@ const CamposTaller = ({ form, onCambio, rotuloFecha = 'Fecha', pasado = false, a
                     onChange={(iso) => onCambio('fecha', iso)} />
             </div>
             <div className="nw-campo">
-                <span className="t-rotulo nw-rotulo-doble">Hora <span className="mut40">{nombreZona()}</span></span>
-                <SelectorHora etiqueta={`Hora, en ${nombreZona()}`} valor={form.hora} onChange={(hora) => onCambio('hora', hora)} />
+                <span className="t-rotulo nw-rotulo-doble">Hora <span className="mut40">{NOMBRE_ZONA}</span></span>
+                <SelectorHora etiqueta={`Hora de ${NOMBRE_ZONA}`} valor={form.hora} onChange={(hora) => onCambio('hora', hora)} />
             </div>
             {children}
         </div>
@@ -64,7 +64,7 @@ export const opcionesAntiguos = (eventos, fecha) => {
         .map((e) => ({ value: e.whatsapp_url, label: `El de nuevos del taller del ${e.date.split('-').reverse().slice(0, 2).join('/')}` }));
 };
 
-/** Los campos de un taller ya guardado, en la hora del navegador. */
+/** Los campos de un taller ya guardado, en la hora de Brasil. */
 export const formDe = (taller) => {
     const local = aCamposLocales(taller.inicio_at);
     return {
@@ -77,7 +77,7 @@ export const formDe = (taller) => {
 export const cuerpoDe = (form) => ({
     date: form.fecha,
     inicio_at: aInicioUtc(form.fecha, form.hora),
-    zona: zonaNavegador(),
+    zona: ZONA_TALLER,
     ...(form.titulo_meet !== undefined ? { titulo_meet: form.titulo_meet.trim() } : { meet_url: form.meet_url.trim() || null }),
     whatsapp_url: form.whatsapp_url.trim() || null,
     ...(form.whatsapp_url_antiguos !== undefined ? { whatsapp_url_antiguos: form.whatsapp_url_antiguos || null } : {}),

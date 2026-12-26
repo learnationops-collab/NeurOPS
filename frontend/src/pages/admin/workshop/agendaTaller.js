@@ -1,52 +1,56 @@
-// Hora de cada taller en la zona de quien mira el panel.
+// Hora de cada taller, siempre en la de Brasil (la de Mario), la mire quien la mire.
 //
-// El backend guarda el inicio como instante en UTC (`inicio_at`, con 'Z'). El formulario lo
-// muestra y lo carga en la hora del navegador: Kerwin lo ve en hora de Venezuela y su jefe en
-// la suya, y cualquiera de los dos lo puede editar. Las landings leen el mismo instante.
+// El backend guarda el inicio como instante en UTC (`inicio_at`, con 'Z'). El panel lo muestra y lo carga en
+// `ZONA_TALLER`, no en la hora de la compu: Dari está en Venezuela y leía o cargaba una hora menos. Las landings leen
+// el mismo instante y lo muestran en la hora de cada visitante.
+
+export const ZONA_TALLER = 'America/Sao_Paulo';
+export const NOMBRE_ZONA = 'Brasil';
 
 const DURACION_MS = 30 * 60 * 1000; // lo que dura el taller para las landings (workshops.js)
 
 const dos = (n) => String(n).padStart(2, '0');
 
-export const zonaNavegador = () => {
-    try {
-        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    } catch {
-        return 'UTC';
-    }
-};
+const PARTES = new Intl.DateTimeFormat('en-CA', {
+    timeZone: ZONA_TALLER, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
 
-/** 'America/Caracas' → 'Caracas'; 'America/Argentina/Buenos_Aires' → 'Buenos Aires'. */
-export const nombreZona = (zona = zonaNavegador()) => zona.split('/').pop().replace(/_/g, ' ');
-
-/** '2026-10-19T20:00:00Z' → { fecha: '2026-10-19', hora: '16:00' } en la hora del navegador. */
+/** '2026-10-19T20:00:00Z' → { fecha: '2026-10-19', hora: '17:00' } en la hora de Brasil. */
 export const aCamposLocales = (inicioAt) => {
     if (!inicioAt) return { fecha: '', hora: '' };
     const d = new Date(inicioAt);
     if (Number.isNaN(d.getTime())) return { fecha: '', hora: '' };
-    return {
-        fecha: `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`,
-        hora: `${dos(d.getHours())}:${dos(d.getMinutes())}`,
-    };
+    const p = Object.fromEntries(PARTES.formatToParts(d).map((x) => [x.type, x.value]));
+    return { fecha: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
 };
 
-/** Fecha y hora del formulario (hora del navegador) → instante ISO en UTC, o null sin hora. */
+/** Fecha y hora del formulario (hora de Brasil) → instante ISO en UTC, o null sin hora. */
 export const aInicioUtc = (fecha, hora) => {
     if (!fecha || !hora) return null;
-    const d = new Date(`${fecha}T${hora}`);
-    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+    const comoUtc = Date.parse(`${fecha}T${hora}Z`);
+    if (Number.isNaN(comoUtc)) return null;
+    const visto = aCamposLocales(new Date(comoUtc).toISOString());
+    const desfase = Date.parse(`${visto.fecha}T${visto.hora}Z`) - comoUtc;
+    return new Date(comoUtc - desfase).toISOString();
 };
 
-/** 'lun 19 oct · 16:00' en la hora del navegador. */
+/** 'lun 19 oct · 17:00' en la hora de Brasil. */
 export const formatearInicio = (inicioAt) => {
-    if (!inicioAt) return '';
-    const d = new Date(inicioAt);
-    if (Number.isNaN(d.getTime())) return '';
-    const dia = d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
-    return `${dia} · ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+    const { hora } = aCamposLocales(inicioAt);
+    if (!hora) return '';
+    const dia = new Date(inicioAt)
+        .toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short', timeZone: ZONA_TALLER }).replace(/\./g, '');
+    return `${dia} · ${hora}`;
 };
 
-const hoyLocal = (ahora) => `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`;
+/** 'YYYY-MM-DD' + n días. */
+export const sumarDias = (fecha, n) => {
+    const d = new Date(`${fecha}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+};
+
+const hoyLocal = (ahora) => aCamposLocales(ahora.toISOString()).fecha;
 
 /** Todavía no empezó. Sin hora cargada, cuenta el día (el de hoy ya es del historial). */
 export const esProximo = (evento, ahora = new Date()) => {
@@ -95,11 +99,11 @@ export const sugerenciaProgramar = (eventos, ahora = new Date()) => {
         .sort((a, b) => new Date(b.inicio_at) - new Date(a.inicio_at));
     const ultimo = conHora[0];
     if (!ultimo) return { fecha: '', hora: '', meet_url: '', whatsapp_url: '' };
-    const d = new Date(ultimo.inicio_at);
+    const { fecha: ultima, hora } = aCamposLocales(ultimo.inicio_at);
+    let fecha = ultima;
     do {
-        d.setDate(d.getDate() + 7);
-    } while (d.getTime() <= ahora.getTime());
-    const { fecha, hora } = aCamposLocales(d.toISOString());
+        fecha = sumarDias(fecha, 7);
+    } while (new Date(aInicioUtc(fecha, hora)).getTime() <= ahora.getTime());
     // Los links del último que los tenga (como hacen las landings con uno que no los trae).
     const meet = conHora.find((e) => e.meet_url)?.meet_url || '';
     const whatsapp = conHora.find((e) => e.whatsapp_url)?.whatsapp_url || '';

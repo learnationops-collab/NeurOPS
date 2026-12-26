@@ -14,9 +14,9 @@ from datetime import datetime, timedelta
 
 import pytz
 from app.models import WorkshopEvent
-from app.services.workshop_agenda_service import DatoInvalido
+from app.services.workshop_agenda_service import ZONA_TALLER, DatoInvalido
 
-TZ = pytz.timezone('America/Argentina/Buenos_Aires')
+TZ = pytz.timezone(ZONA_TALLER)
 # Hasta cuándo un taller sigue siendo «el de ahora» después de empezar (el vivo dura unas 2 h).
 DURACION = timedelta(hours=3)
 # Las landings pasan al taller siguiente a los 30 minutos de empezar (ver `workshop_agenda_service`).

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CalendarClock, Timer } from 'lucide-react';
-import { estadoDelTaller, formatearCuenta, formatearInicio, nombreZona } from '../agendaTaller';
+import { estadoDelTaller, formatearCuenta, formatearInicio, NOMBRE_ZONA } from '../agendaTaller';
 
 /**
  * El rótulo de arriba de Workshop Intelligence (Kerwin, 16/10/2026): cuenta regresiva hasta el próximo
  * taller programado y, al llegar a cero, «En vivo» durante 2 horas mientras termina el evento. Sale de
- * `inicio_at` de cada taller (se programan en «Próximos»); la hora se ve en la zona del navegador.
+ * `inicio_at` de cada taller (se programan en «Próximos»); la hora se ve en la de Brasil.
  */
 const TallerEnVivo = ({ eventos, onIrAProximos }) => {
     const [ahora, setAhora] = useState(() => new Date());
@@ -26,7 +26,7 @@ const TallerEnVivo = ({ eventos, onIrAProximos }) => {
         );
     }
 
-    const cuando = `${formatearInicio(estado.evento.inicio_at)} (hora de ${nombreZona()})`;
+    const cuando = `${formatearInicio(estado.evento.inicio_at)} (hora de ${NOMBRE_ZONA})`;
     if (estado.fase === 'en_vivo') {
         return (
             <span className="live-badge" role="status"

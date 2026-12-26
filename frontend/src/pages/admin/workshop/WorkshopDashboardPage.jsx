@@ -23,7 +23,7 @@ import PlanificarTab from './tabs/PlanificarTab';
 import RendimientoTab from './tabs/RendimientoTab';
 import Legado from './tabs/Legado';
 import CorrelacionesTab from './correlaciones/CorrelacionesTab';
-import { aCamposLocales, aInicioUtc, esProximo, zonaNavegador } from './agendaTaller';
+import { ZONA_TALLER, aCamposLocales, aInicioUtc, esProximo } from './agendaTaller';
 import { alcanceDeWorkshop } from './alcanceWorkshop';
 import { abrirVentana } from '../../../ventanas/ventanasStore';
 
@@ -272,7 +272,7 @@ const WorkshopDashboardPage = () => {
             replay_info_segundos: Math.round((parseFloat(formData.replay_info_minutos) || 0) * 60),
             replay_oferta_segundos: Math.round((parseFloat(formData.replay_oferta_minutos) || 0) * 60),
             inicio_at: aInicioUtc(formData.date, formData.hora),
-            zona: zonaNavegador(),
+            zona: ZONA_TALLER,
             meet_url: formData.meet_url?.trim() || null,
             whatsapp_url: formData.whatsapp_url?.trim() || null
         };

@@ -6,7 +6,7 @@ import { CalendarDays, Pencil, Puzzle, Users } from 'lucide-react';
 import { Button, Modal, ModalHeader, toast } from '../../../components/standard';
 import api from '../../../services/api';
 import EditarMensajes from './EditarMensajes';
-import { hoyArg, sumarDias } from './useMensajes';
+import { hoyTaller, sumarDias } from './useMensajes';
 import { diaCorto } from './useWorkshopDari';
 
 // La extensión habla con Work cada vez que se abre WhatsApp Web o el Meet; dos días sin hablar es «sin conectar».
@@ -54,7 +54,7 @@ export function ExtensionCard({ ext }) {
 export function TuSemana({ datos, mensajes }) {
     const [editando, setEditando] = useState(false);
     const t = datos.taller;
-    const hoy = hoyArg();
+    const hoy = hoyTaller();
     const lista = mensajes.datos?.mensajes || [];
     const dias = Array.from({ length: 7 }, (_, i) => sumarDias(t.date, i - 6))
         .filter((d) => new Date(`${d}T12:00:00Z`).getUTCDay() !== 0);

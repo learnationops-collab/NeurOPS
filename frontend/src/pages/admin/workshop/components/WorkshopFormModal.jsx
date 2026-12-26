@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Loader2, ArrowLeft, ArrowRight, X, Check, Save } from 'lucide-react';
 import InfoTooltip from '../../../../components/ui/InfoTooltip';
 import { extractLoomId } from '../../../../utils/loom';
-import { nombreZona } from '../agendaTaller';
+import { NOMBRE_ZONA } from '../agendaTaller';
 
 // El taller se crea antes (fecha, hora y links, que leen las landings), durante el evento se
 // cargan las pocas cifras que solo sabe quien lo corre, y el resto llega solo del sistema.
@@ -188,7 +188,7 @@ const WorkshopFormModal = ({
                                     <span className="field-control"><input type="date" required {...field('date')} /></span>
                                 </label>
                                 <label className="form-field">
-                                    <span>Hora <small className="hora-zona">· tu hora ({nombreZona()})</small></span>
+                                    <span>Hora <small className="hora-zona">· hora de {NOMBRE_ZONA}</small></span>
                                     <span className="field-control"><input type="time" {...field('hora')} /></span>
                                 </label>
                                 <label className="form-field wide">

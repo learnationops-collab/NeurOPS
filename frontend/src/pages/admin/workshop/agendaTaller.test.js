@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-    aCamposLocales, aInicioUtc, enLaLanding, esProximo, estadoDelTaller, formatearCuenta, nombreZona, sugerenciaProgramar,
+    aCamposLocales, aInicioUtc, enLaLanding, esProximo, estadoDelTaller, formatearCuenta, sugerenciaProgramar,
 } from './agendaTaller';
 
-describe('hora del taller en la zona del navegador', () => {
+describe('hora del taller en la hora de Brasil', () => {
     it('ida y vuelta: lo que se carga es lo que se ve', () => {
         const iso = aInicioUtc('2026-10-19', '16:00');
         expect(iso).toMatch(/Z$/);
@@ -15,9 +15,8 @@ describe('hora del taller en la zona del navegador', () => {
         expect(aCamposLocales(null)).toEqual({ fecha: '', hora: '' });
     });
 
-    it('nombra la zona como la dice la gente', () => {
-        expect(nombreZona('America/Argentina/Buenos_Aires')).toBe('Buenos Aires');
-        expect(nombreZona('America/Caracas')).toBe('Caracas');
+    it('la zona es la de Brasil, no la de la compu', () => {
+        expect(aInicioUtc('2026-10-19', '17:00')).toBe('2026-10-19T20:00:00.000Z');
     });
 });
 

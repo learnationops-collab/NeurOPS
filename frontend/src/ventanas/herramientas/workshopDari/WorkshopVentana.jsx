@@ -9,7 +9,7 @@ import Hoy from './Hoy';
 import { ExtensionCard, extensionConectada, Numeros, TuSemana } from './Lateral';
 import { ModalAyuda, ModalEditar, ModalHistorial, ModalSiguiente } from './Modales';
 import { useMensajes } from './useMensajes';
-import { fechaLarga, horaEn, useWorkshopDari, ZONA_TALLER } from './useWorkshopDari';
+import { fechaLarga, horaEn, useWorkshopDari, NOMBRE_ZONA, ZONA_TALLER } from './useWorkshopDari';
 import '../../../pages/comercial/comercial.css';
 import './workshopDari.css';
 
@@ -33,7 +33,7 @@ function Pantalla({ estado }) {
             <header className="ws-cab">
                 <div>
                     <p className="ws-lbl">Workshop de la semana</p>
-                    <h1>{t.inicio_at ? `${fechaLarga(t.inicio_at)} · ${horaEn(t.inicio_at, ZONA_TALLER)}` : t.date}</h1>
+                    <h1>{t.inicio_at ? `${fechaLarga(t.inicio_at)} · ${horaEn(t.inicio_at, ZONA_TALLER)} de ${NOMBRE_ZONA}` : t.date}</h1>
                     <span className="ws-chips">
                         <Chip subtle color="var(--brand-secondary, #FF3FA4)">{faltan(t.date)}</Chip>
                         {!extensionConectada(datos.extension) && <Chip subtle color="var(--ln-warning, #c98a14)">Extensión sin conectar</Chip>}

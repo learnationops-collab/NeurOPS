@@ -14,7 +14,7 @@ import ModalGruposTaller from '../planificar/ModalGruposTaller';
 import ModalPlan from '../planificar/ModalPlan';
 import { talleresPorDelante } from '../planificar/plan';
 import {
-    aInicioUtc, enLaLanding, esProximo, formatearInicio, nombreZona, sugerenciaProgramar, zonaNavegador,
+    NOMBRE_ZONA, ZONA_TALLER, aCamposLocales, aInicioUtc, enLaLanding, esProximo, formatearInicio, sugerenciaProgramar, sumarDias,
 } from '../agendaTaller';
 
 /*
@@ -22,7 +22,7 @@ import {
  * taller se vieron acá del 16 al 24/10/2026; ahora van todas en el Plan de acciones.
  *
  * Las landings leen de /api/public/workshops/proximos la fecha, el Google Meet y el grupo de
- * WhatsApp de cada taller. Acá se ven y se cargan en la hora de quien mira el panel; el que
+ * WhatsApp de cada taller. Acá se ven y se cargan en la hora de Brasil; el que
  * está «en la landing» es el primero con hora que todavía no terminó.
  *
  * Desde el 17/11/2026 (ADR-W152) cada taller dice su tipo (frío o caliente) y cuántos grupos de
@@ -45,16 +45,12 @@ const Enlace = ({ url, icon: Icon, nombre, heredado }) => {
         : <span className="chip" style={{ '--c': 'var(--warning)' }}><Icon aria-hidden="true" /> Sin {nombre}</span>;
 };
 
-/** Fechas (en la hora del navegador) que crearía «Programar». */
+/** Fechas (en la hora de Brasil) que crearía «Programar». */
 const fechasProgramadas = (fecha, hora, semanas) => {
     const n = Math.min(Math.max(parseInt(semanas, 10) || 0, 0), MAX_SEMANAS);
     const primero = aInicioUtc(fecha, hora);
     if (!primero || n < 1) return [];
-    return Array.from({ length: n }, (_, i) => {
-        const d = new Date(`${fecha}T${hora}`);
-        d.setDate(d.getDate() + 7 * i);
-        return d.toISOString();
-    });
+    return Array.from({ length: n }, (_, i) => aInicioUtc(sumarDias(fecha, 7 * i), hora));
 };
 
 const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
@@ -70,7 +66,7 @@ const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
         try {
             const res = await api.post('workshop/events/programar', {
                 inicio_local: `${form.fecha}T${form.hora}`,
-                zona: zonaNavegador(),
+                zona: ZONA_TALLER,
                 semanas: form.semanas,
                 meet_url: form.meet_url.trim() || null,
                 whatsapp_url: form.whatsapp_url.trim() || null,
@@ -112,9 +108,7 @@ const ProgramarModal = ({ eventos, onClose, onProgramado }) => {
             {fechas.length > 0 && (
                 <ul className="wp-vista-previa" aria-label="Talleres que se van a crear">
                     {fechas.map((iso) => {
-                        const dia = new Date(iso);
-                        const clave = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
-                        const ya = ocupadas.has(clave);
+                        const ya = ocupadas.has(aCamposLocales(iso).fecha);
                         return (
                             <li key={iso} data-ocupada={ya ? '1' : undefined}>
                                 {formatearInicio(iso)}{ya && <span className="mut40"> · ya tiene taller, no se toca</span>}
@@ -153,7 +147,7 @@ const WorkshopProximosView = ({ events, onEdit, onDelete, onProgramado }) => {
     return (
         <section className="panel wp-panel" id="wp-proximos" aria-label="Próximos talleres">
             <PanelCab titulo="Próximos talleres"
-                tip={`Horas en tu zona (${nombreZona()}). Lo que cambies se ve en las landings de institute en un minuto; quien entre desde otro país lo ve en su hora. Un taller sin link usa el del anterior.`}>
+                tip={`Horas de ${NOMBRE_ZONA}. Lo que cambies se ve en las landings de institute en un minuto; quien entre desde otro país lo ve en su hora. Un taller sin link usa el del anterior.`}>
                 <IconButton size="sm" icon={<CalendarPlus aria-hidden="true" />} label="Programar semanas" data-tip="Programar varias semanas"
                     onClick={() => setProgramando(true)} />
             </PanelCab>

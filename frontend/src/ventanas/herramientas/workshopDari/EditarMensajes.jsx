@@ -1,4 +1,4 @@
-// Editar el calendario del grupo de un taller: cuándo (días antes o después del taller y hora de Argentina), a qué
+// Editar el calendario del grupo de un taller: cuándo (días antes o después del taller y hora de Brasil), a qué
 // grupo y el texto. «Guardar como estándar» deja estos mensajes para cada taller nuevo.
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
@@ -33,12 +33,12 @@ export default function EditarMensajes({ mensajes, guardar, estandar, onListo })
     };
     return (
         <div className="wd-col">
-            <span className="wd-s">Podés usar {'{fecha}'}, {'{hora}'}, {'{meet}'} y {'{grupo}'} (el link del grupo del mensaje): se completan al copiar.</span>
+            <span className="wd-s">Podés usar {'{fecha}'}, {'{hora}'}, {'{meet}'} y {'{grupo}'} (el link del grupo del mensaje): se completan al copiar. Las horas son las de Brasil.</span>
             {filas.map((f, i) => (
                 <div key={f.id || `n${i}`} className="wd-editar">
                     <div className="wd-fila">
                         <Select size="sm" label="Día" value={f.dias} options={DIAS} onChange={(v) => cambiar(i, 'dias', Number(v))} />
-                        <Input type="time" aria-label="Hora (ARG)" value={f.hora} onChange={(e) => cambiar(i, 'hora', e.target.value)} />
+                        <Input type="time" aria-label="Hora de Brasil" value={f.hora} onChange={(e) => cambiar(i, 'hora', e.target.value)} />
                         <Select size="sm" label="Grupo" value={f.grupo} options={GRUPOS} onChange={(v) => cambiar(i, 'grupo', v)} />
                         <Input className="wd-titulo" placeholder="Título" maxLength={80} value={f.titulo} onChange={(e) => cambiar(i, 'titulo', e.target.value)} />
                         <IconButton size="sm" danger label="Quitar mensaje" icon={<Trash2 />} onClick={() => setFilas(filas.filter((_, j) => j !== i))} />

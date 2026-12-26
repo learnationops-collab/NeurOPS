@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import Bandera from '../../../../components/ficha/tabs/confirmacion/Bandera';
-import { aCamposLocales, formatearInicio, nombreZona } from '../agendaTaller';
+import { aCamposLocales, formatearInicio, NOMBRE_ZONA } from '../agendaTaller';
 import { PAISES_LANDING, diaEn, diaSemanaEn, horaEn } from './zonas';
 
 /** Los países que comparten hora van juntos: de oeste a este, como un riel de husos. */
@@ -15,7 +15,7 @@ const husosDe = (instante) => {
 };
 
 /**
- * La hora del taller en cada país, como la muestra la landing: arriba el día y la hora de quien lo carga, abajo un
+ * La hora del taller en cada país, como la muestra la landing: arriba el día y la hora de Brasil, abajo un
  * riel con cada hora distinta y las banderas de los países que la ven. Sin hora cargada, el riel queda en blanco.
  */
 const HorasPorPais = ({ inicio }) => {
@@ -29,7 +29,7 @@ const HorasPorPais = ({ inicio }) => {
         <div className="nw-horas" data-vacio={inicio ? undefined : '1'}>
             <p className="nw-cuando" aria-live="polite">
                 {inicio
-                    ? <><b key={dia}>{dia}</b><b key={hora} className="num">{hora}</b><span className="mut">{nombreZona()}</span></>
+                    ? <><b key={dia}>{dia}</b><b key={hora} className="num">{hora}</b><span className="mut">{NOMBRE_ZONA}</span></>
                     : <span className="mut">Elegí el día y la hora</span>}
             </p>
             <ol className="nw-riel" aria-label="Hora del workshop en cada país">
