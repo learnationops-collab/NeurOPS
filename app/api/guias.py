@@ -8,14 +8,15 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
-from app.models.guia import Guia, GuiaAsignacion, GuiaProgreso
+from app.models.guia import CRITICA, NORMAL, Guia, GuiaAsignacion, GuiaProgreso
+from app.services import guias_impacto
 
 logger = logging.getLogger(__name__)
 bp = Blueprint('guias', __name__)
 
 EDITORES = ('admin', 'operator', 'director_comercial')
 CAMPOS_PASO = ('sec', 'titulo', 'voz', 'ruta', 'abrir', 'objetivo')
-PLAZO_DIAS = 3
+PLAZO_DIAS = {CRITICA: 3, NORMAL: 7}
 
 
 def _edita(u):
@@ -30,15 +31,54 @@ def _es_para(guia, u, asig=None):
 
 
 def _pendiente(guia, prog):
-    return not prog or prog.version != guia.version or prog.pasos_vistos < len(guia.pasos or [])
+    if not prog or prog.version != guia.version:
+        return True
+    if guia.practica:
+        return not prog.aprobada_at
+    # Lo terminado sigue terminado aunque después se sume un paso sin volver a pedirla.
+    return not prog.terminada_at and prog.pasos_vistos < len(guia.pasos or [])
+
+
+def progreso_de(guia, u):
+    """El avance de esa persona en la versión vigente; si no había o era de otra versión, desde cero."""
+    p = GuiaProgreso.query.filter_by(user_id=u.id, guia_id=guia.id).first()
+    if not p:
+        p = GuiaProgreso(user_id=u.id, guia_id=guia.id)
+        p.reiniciar(guia.version)
+        db.session.add(p)
+    elif p.version != guia.version:
+        p.reiniciar(guia.version)
+    return p
+
+
+def estado_de(guia, prog):
+    """Cómo va una persona: sin_abrir, viendo y vista (narrada); practicando, aprobada y aprobada_ayuda (práctica)."""
+    p = prog if prog and prog.version == guia.version else None
+    misiones = [m for m in guia.misiones() if m in (p.misiones or [])] if p and guia.practica else []
+    pendiente = _pendiente(guia, prog)
+    if not pendiente:
+        estado = 'vista' if not guia.practica else 'aprobada_ayuda' if p.con_ayuda or p.intentos > 1 else 'aprobada'
+    elif p and (p.pasos_vistos or misiones or p.intentos):
+        estado = 'practicando' if guia.practica else 'viendo'
+    else:
+        estado = 'sin_abrir'
+    return {'estado': estado, 'vistos': p.pasos_vistos if p else 0, 'pendiente': pendiente, 'misiones': misiones,
+            'intentos': p.intentos if p else 0,
+            'pospuesta_hasta': p.pospuesta_hasta.isoformat() + 'Z' if p and p.pospuesta_hasta else None}
 
 
 def _vence(guia, u, asig=None):
-    """3 días desde que rige la versión, desde que la persona entró al equipo o desde que se la asignaron: lo último
+    """3 días (crítica) o 7 (normal) desde que rige la versión, desde que la persona entró al equipo o desde que se la asignaron: lo último
     (ADR-W569, W641)."""
     desde = max(guia.version_at or guia.created_at or datetime.utcnow(), u.created_at or datetime.min,
                 asig.asignada_at if asig and asig.asignada else datetime.min)
-    return desde + timedelta(days=PLAZO_DIAS)
+    return desde + timedelta(days=PLAZO_DIAS.get(guia.importancia, PLAZO_DIAS[NORMAL]))
+
+
+def _obligatoria(guia, prog, vence, ahora):
+    """Se abre sola: crítica, vencida y sin un «Seguir después» de las últimas 24 h."""
+    pospuesta = prog and prog.version == guia.version and prog.pospuesta_hasta and prog.pospuesta_hasta > ahora
+    return guia.importancia == CRITICA and vence <= ahora and not pospuesta
 
 
 @bp.get('/guias')
@@ -52,10 +92,11 @@ def mis_guias():
     salida, ahora = [], datetime.utcnow()
     for g in guias:
         p, asig = progresos.get(g.id), asignaciones.get(g.id)
-        vistos = p.pasos_vistos if p and p.version == g.version else 0
-        mia, pendiente, vence = _es_para(g, u, asig), _pendiente(g, p), _vence(g, u, asig)
-        salida.append({**g.a_dict(), 'mia': mia, 'vistos': vistos, 'pendiente': pendiente,
-                       'vence': vence.isoformat() + 'Z', 'obligatoria': mia and pendiente and vence <= ahora})
+        mia, avance, vence = _es_para(g, u, asig), estado_de(g, p), _vence(g, u, asig)
+        debe = mia and avance['pendiente']
+        salida.append({**g.a_dict(), 'mia': mia, **avance, 'misiones_total': len(g.misiones()) if g.practica else 0,
+                       'vence': vence.isoformat() + 'Z', 'vencida': debe and vence <= ahora,
+                       'obligatoria': debe and _obligatoria(g, p, vence, ahora)})
     pendientes = sum(1 for g in salida if g['mia'] and g['pendiente'])
     return jsonify({'guias': salida, 'pendientes': pendientes, 'edita': edita})
 
@@ -71,14 +112,10 @@ def progreso(guia_id):
         vistos = max(0, min(int((request.get_json(silent=True) or {}).get('vistos', 0)), len(g.pasos or [])))
     except (TypeError, ValueError):
         return jsonify({'message': 'vistos inválido'}), 400
-    p = GuiaProgreso.query.filter_by(user_id=current_user.id, guia_id=g.id).first()
-    if not p:
-        p = GuiaProgreso(user_id=current_user.id, guia_id=g.id, version=g.version, pasos_vistos=0)
-        db.session.add(p)
-    if p.version != g.version:
-        p.version, p.pasos_vistos, p.terminada_at = g.version, 0, None
+    p = progreso_de(g, current_user)
     p.pasos_vistos = max(p.pasos_vistos or 0, vistos)
-    if p.pasos_vistos >= len(g.pasos or []) and not p.terminada_at:
+    # Con práctica, llegar al último paso no la termina: la termina aprobar la evaluación.
+    if not g.practica and p.pasos_vistos >= len(g.pasos or []) and not p.terminada_at:
         p.terminada_at = datetime.utcnow()
     db.session.commit()
     return jsonify({'vistos': p.pasos_vistos, 'pendiente': _pendiente(g, p)})
@@ -94,6 +131,9 @@ def _limpiar_pasos(pasos):
         paso = {k: str(p.get(k) or '').strip() for k in CAMPOS_PASO}
         if not paso['titulo'] or not paso['voz']:
             raise ValueError(f'El paso {n} necesita título y lo que dice la voz')
+        espera = str(p.get('espera') or '').strip()[:60]  # qué acción lo hace avanzar; vacío, al terminar la voz
+        if espera:
+            paso['espera'] = espera
         limpios.append(paso)
     return limpios
 
@@ -117,12 +157,26 @@ def _aplicar(g, datos):
         g.activa = bool(datos['activa'])
     if 'orden' in datos:
         g.orden = int(datos['orden'] or 0)
+    if 'importancia' in datos:
+        if datos['importancia'] not in PLAZO_DIAS:
+            raise ValueError('La importancia es crítica o normal')
+        if datos['importancia'] == CRITICA and g.importancia == NORMAL:
+            g.version_at = datetime.utcnow()  # los 3 días corren desde ahora: si no, se le abriría de golpe a todos
+        g.importancia = datos['importancia']
+    if 'practica' in datos:
+        g.practica = str(datos['practica'] or '').strip()[:60] or None
+    if 'impacto' in datos:
+        if datos['impacto'] and datos['impacto'] not in guias_impacto.MEDIDAS:
+            raise ValueError('Esa medida no existe')
+        g.impacto = datos['impacto'] or None
     if 'pasos' in datos:
         pasos = _limpiar_pasos(datos['pasos'])
         if pasos != (g.pasos or []):
             g.pasos = pasos
-            g.version = (g.version or 0) + 1
-            g.version_at = datetime.utcnow()
+            # Un retoque puede no volver a pedirse (`volver_a_pedir: false`); sin decirlo, se pide, como siempre.
+            if datos.get('volver_a_pedir') is not False or not g.version:
+                g.version = (g.version or 0) + 1
+                g.version_at = datetime.utcnow()
     if not g.titulo:
         raise ValueError('La guía necesita un título')
     g.actualizado_por = current_user.id

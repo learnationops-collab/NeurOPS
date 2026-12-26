@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-modo="oscuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guías 2.0 · mockup</title>
+<!--
+  Mockup 26/12/2026 de Guías 2.0 (práctica, evaluación e impacto). Piloto: Inbox › Confirmaciones (ADR-W623).
+  Se juega de verdad: «Con ayuda» avanza cuando hacés cada acción; «Solo» revisa el resultado.
+  logica.js: leads de ejemplo, acciones, pasos y criterios (sin pantalla). vista.js: lo que se ve.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guias2.css">
+</head>
+<body>
+<nav class="mk" aria-label="Vistas del mockup">
+  <b>Mockup</b>
+  <button data-v="inicio">1 · Al entrar</button>
+  <button data-v="ayuda">2 · Con ayuda</button>
+  <button data-v="solo">3 · Solo</button>
+  <button data-v="equipo">4 · Equipo</button>
+  <button data-v="editor">5 · Editor</button>
+  <span class="sp"></span>
+  <button data-tema>Cambiar tema</button>
+</nav>
+<main id="vista"></main>
+<div id="capa"></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="logica.js"></script>
+<script src="tablero.js"></script>
+<script src="vista.js"></script>
+</body>
+</html>

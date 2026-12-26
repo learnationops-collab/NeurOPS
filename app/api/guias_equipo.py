@@ -10,10 +10,11 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
-from app.api.guias import _edita, _es_para, _pendiente, _vence
+from app.api.guias import _edita, _es_para, _pendiente, _vence, estado_de
 from app.models import User, get_impersonation_state
 from app.models.guia import Guia, GuiaAsignacion, GuiaProgreso
 from app.models.user import ROLE_HIRING
+from app.services import guias_detalle
 from app.services.learnation_service import LearnationAPIError, LearnationService
 
 logger = logging.getLogger(__name__)
@@ -41,13 +42,12 @@ def _personas():
 def _celda(guia, u, prog, asig):
     """Lo que se ve de una guía para una persona, o None si ni la tiene ni la abrió."""
     asignada = _es_para(guia, u, asig)
-    vigente = prog if prog and prog.version == guia.version else None
-    vistos = vigente.pasos_vistos if vigente else 0
-    if not asignada and not vistos:
+    avance = estado_de(guia, prog)
+    if not asignada and avance['estado'] == 'sin_abrir':
         return None
-    pendiente, vence = _pendiente(guia, prog), _vence(guia, u, asig)
+    pendiente, vence = avance['pendiente'], _vence(guia, u, asig)
     vista = None if pendiente else (prog.terminada_at or prog.actualizado_at)
-    return {'asignada': asignada, 'vistos': vistos, 'pendiente': pendiente,
+    return {'asignada': asignada, **avance,
             'vista_at': vista.isoformat() + 'Z' if vista else None,
             'vence': vence.isoformat() + 'Z', 'vencida': asignada and pendiente and vence <= datetime.utcnow()}
 
@@ -66,7 +66,8 @@ def _tablero():
 def _json():
     guias, filas = _tablero()
     return jsonify({
-        'guias': [{'id': g.id, 'titulo': g.titulo, 'total': len(g.pasos or [])} for g in guias],
+        'guias': [{'id': g.id, 'titulo': g.titulo, 'total': len(g.pasos or []), 'importancia': g.importancia,
+                   'practica': bool(g.practica), 'misiones_total': len(g.misiones()) if g.practica else 0} for g in guias],
         'personas': [{'id': u.id, 'nombre': u.username, 'rol': u.roles[0], 'yo': u.id == current_user.id, 'guias': c}
                      for u, c in filas],
     })
@@ -78,10 +79,23 @@ def equipo():
     return _json()
 
 
+@bp.get('/guias/<int:guia_id>/detalle')
+@_solo_editores
+def detalle(guia_id):
+    """Uso, resultado de la evaluación, tiempo por misión e impacto de una guía (ADR-W658)."""
+    g = db.session.get(Guia, guia_id)
+    if not g or not g.activa:
+        return jsonify({'message': 'No existe esa guía'}), 404
+    progresos = {p.user_id: p for p in GuiaProgreso.query.filter_by(guia_id=g.id)}
+    asignaciones = {a.user_id: a for a in GuiaAsignacion.query.filter_by(guia_id=g.id)}
+    personas = [(u, _celda(g, u, progresos.get(u.id), asignaciones.get(u.id)), progresos.get(u.id)) for u in _personas()]
+    return jsonify(guias_detalle.de_guia(g, [x for x in personas if x[1]]))
+
+
 @bp.put('/guias/<int:guia_id>/asignacion/<int:user_id>')
 @_solo_editores
 def asignar(guia_id, user_id):
-    """{asignada: bool}. Asignar corre 3 días desde ahora; si ya la había terminado, la ve de nuevo desde el principio.
+    """{asignada: bool}. Asignar corre el plazo desde ahora; si ya la había terminado, la ve de nuevo desde el principio.
     Lo que se decide para una persona manda sobre los roles de la guía."""
     asignada = (request.get_json(silent=True) or {}).get('asignada')
     if not isinstance(asignada, bool):
@@ -97,7 +111,7 @@ def asignar(guia_id, user_id):
     if asignada:
         p = GuiaProgreso.query.filter_by(user_id=u.id, guia_id=g.id).first()
         if p and not _pendiente(g, p):
-            p.pasos_vistos, p.terminada_at = 0, None
+            p.reiniciar(g.version)
     db.session.commit()
     return _json()
 

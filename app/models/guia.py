@@ -1,8 +1,11 @@
 """Guías narradas (ADR-W457, reemplazan al Playbook): pasos escritos que se reproducen sobre la pantalla real
-con la voz del navegador. Un paso es {sec, titulo, voz, ruta, abrir, objetivo} (ver docs/MODELO/GUIAS.md)."""
+con la voz del navegador. Un paso es {sec, titulo, voz, ruta, abrir, objetivo, espera?} (ver docs/MODELO/GUIAS.md).
+Con `practica`, además, se hace con leads de ejemplo y se evalúa (ADR-W658)."""
 from datetime import datetime
 
 from app import db
+
+CRITICA, NORMAL = 'critica', 'normal'
 
 
 class Guia(db.Model):
@@ -22,14 +25,25 @@ class Guia(db.Model):
     version_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     activa = db.Column(db.Boolean, nullable=False, default=True)
     orden = db.Column(db.Integer, nullable=False, default=0)
+    # critica: 3 días y al vencer se abre sola. normal: 7 días y solo avisa (ADR-W658).
+    importancia = db.Column(db.String(10), nullable=False, default=NORMAL)
+    # El escenario de práctica del frontend; vacío = guía narrada.
+    practica = db.Column(db.String(60), nullable=True)
+    # Qué medir en su trabajo después de aprobarla (`guias_impacto.MEDIDAS`).
+    impacto = db.Column(db.String(60), nullable=True)
     actualizado_por = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def misiones(self):
+        """Las secciones de los pasos, en orden: en una guía con práctica, cada una es una misión."""
+        return list(dict.fromkeys(p.get('sec') for p in self.pasos or [] if p.get('sec')))
 
     def a_dict(self):
         return {'id': self.id, 'slug': self.slug, 'titulo': self.titulo, 'descripcion': self.descripcion or '',
                 'roles': self.roles or [], 'pasos': self.pasos or [],
                 'version': self.version, 'activa': self.activa, 'orden': self.orden,
+                'importancia': self.importancia, 'practica': self.practica, 'impacto': self.impacto,
                 'actualizado_at': self.actualizado_at.isoformat() + 'Z' if self.actualizado_at else None}
 
 
@@ -56,4 +70,32 @@ class GuiaProgreso(db.Model):
     version = db.Column(db.Integer, nullable=False, default=1)
     pasos_vistos = db.Column(db.Integer, nullable=False, default=0)
     terminada_at = db.Column(db.DateTime, nullable=True)
+    # Solo con práctica (ADR-W658): las misiones hechas con ayuda, las evaluaciones rendidas y si pidió una pista.
+    misiones = db.Column(db.JSON, nullable=True)
+    intentos = db.Column(db.Integer, nullable=False, default=0)
+    con_ayuda = db.Column(db.Boolean, nullable=False, default=False)
+    aprobada_at = db.Column(db.DateTime, nullable=True)
+    # «Seguir después»: hasta cuándo no se le abre sola.
+    pospuesta_hasta = db.Column(db.DateTime, nullable=True)
     actualizado_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def reiniciar(self, version):
+        self.version, self.pasos_vistos, self.terminada_at = version, 0, None
+        self.misiones, self.intentos, self.con_ayuda = [], 0, False
+        self.aprobada_at = self.pospuesta_hasta = None
+
+
+class GuiaEvento(db.Model):
+    """El uso de una guía: cuándo la abrió, cuánto tardó en cada misión, dónde pidió ayuda y qué falló (ADR-W658)."""
+    __tablename__ = 'guias_eventos'
+    __table_args__ = (db.Index('ix_guias_eventos_guia_user', 'guia_id', 'user_id'),)
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    guia_id = db.Column(db.Integer, db.ForeignKey('guias.id', ondelete='CASCADE'), nullable=False)
+    version = db.Column(db.Integer, nullable=False)
+    tipo = db.Column(db.String(20), nullable=False)
+    mision = db.Column(db.String(160), nullable=True)
+    paso = db.Column(db.Integer, nullable=True)
+    segundos = db.Column(db.Integer, nullable=True)
+    detalle = db.Column(db.JSON, nullable=True)
+    en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

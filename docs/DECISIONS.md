@@ -5732,3 +5732,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Sección «Workshop» en la barra de abajo de triage, con el mismo tablero. La ventana sigue para los demás roles y para abrirla desde un aviso.
   - En Broadcasts, «Se anotaron» y «Se dieron de baja» salen de lo primero que tocó o escribió cada persona. La invitación de la campaña entra en la misma tabla, también cuando todavía no salió.
 - **Qué se pierde (nombrado):** quien contesta otra cosa y después toca el botón cuenta solo en «Respondieron». No se sabe cuántos abren el link de «Agregar a Calendar»: esa página no registra visitas y su código está en otro repositorio.
+
+## ADR-W658: Guías 2.0, fase 1: importancia, práctica evaluada y medición de uso e impacto
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada solo la API (falta la pantalla) · **Subsistema:** Guías (`app/models/guia.py`, `app/api/guias.py`, `guias_practica.py`, `guias_equipo.py`, `app/services/guias_detalle.py`, `guias_impacto.py`). Extiende ADR-W459, W569 y W641. Mockup aprobado: `docs/mockups/guias-2/`.
+- **Contexto:** las guías explican pero nadie hace nada mientras las mira, se dejan para cuando se abren solas (9 de 10 vistas después de vencer) y «Vista» no dice si se aprendió. Santi pidió que se practiquen, se evalúen y se mida si cambiaron algo, con plazos más flexibles.
+- **Decisión:**
+  - **Importancia:** crítica (3 días y se abre sola al vencer) o normal (7 días y solo avisa). Las que existían quedan críticas; las nuevas nacen normales. Pasar una a crítica reinicia el plazo.
+  - **Práctica:** una guía con `practica` se termina al aprobar la evaluación, no al llegar al último paso. Se guardan las misiones hechas, los intentos y si pidió una pista.
+  - **«Seguir después»** frena por 24 h que se abra sola, para que un error de la guía no deje a nadie sin Work.
+  - **Retoques:** editar pasos con `volver_a_pedir: false` no la vuelve a exigir a quien ya la terminó. Sin mandarlo, se comporta como antes.
+  - **Impacto:** cada guía elige una medida (hechas sobre posibles) y se comparan los 14 días antes y después de aprobarla. La primera es `whatsapp_desde_work`: en cuántas llamadas del período la persona le escribió al lead entre que agendó y la hora de la llamada, sin contar canceladas ni reagendadas.
+- **Qué se pierde (nombrado):** la evaluación se corrige en el navegador y el servidor confía en el resultado. Con una o dos personas, el antes y después orienta, no prueba que la guía fue la causa.
+- **Consecuencias:** migración `a4e7c1d9b352` (columnas nuevas y tabla `guias_eventos`). La línea de base del piloto es 0 de 42 llamadas (22 al 26/12): el «7 de 43» del plan contaba plantillas automáticas a alumnos que salen firmadas por Dari desde otro número.

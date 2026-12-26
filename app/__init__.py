@@ -286,6 +286,8 @@ def create_app(config_class=Config):
     app.register_blueprint(guias_bp, url_prefix='/api')
     from app.api.guias_equipo import bp as guias_equipo_bp
     app.register_blueprint(guias_equipo_bp, url_prefix='/api')
+    from app.api.guias_practica import bp as guias_practica_bp
+    app.register_blueprint(guias_practica_bp, url_prefix='/api')
 
     from app.api.conflictos import bp as conflictos_bp
     app.register_blueprint(conflictos_bp, url_prefix='/api')
