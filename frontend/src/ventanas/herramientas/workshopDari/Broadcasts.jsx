@@ -7,12 +7,27 @@ import { diaDe } from './useMensajes';
 const COLUMNAS = [['enviados', 'Enviados'], ['llegaron', 'Llegaron'], ['leyeron', 'Leyeron'], ['respondieron', 'Respondieron'], ['se_anotaron', 'Se anotaron'], ['bajas', 'Se dieron de baja'], ['fallaron', 'No llegaron']];
 const A_QUIEN = { lista: 'A la lista de antiguos', todos: 'A toda la lista', no_respondieron: 'A quienes no respondieron', tocaron: 'A quienes tocaron un botón', etiqueta: 'A una etiqueta' };
 
-export default function Broadcasts({ broadcast }) {
+const veces = (n) => (n === 1 ? '1 vez' : `${n} veces`);
+
+/** Cuánto se usó el link de crear evento, que va en los grupos y no en un broadcast (ADR-W663). */
+function LinkClase({ link }) {
+    if (!link) return null;
+    return (
+        <p className="tb-pie">
+            <b>Link de crear evento:</b> {link.visitas || link.calendario
+                ? <>lo abrieron {veces(link.visitas)} y tocaron «Agendar en mi calendario» {veces(link.calendario)}, desde la clase anterior.</>
+                : 'todavía no hay visitas medidas para esta clase.'}
+        </p>
+    );
+}
+
+export default function Broadcasts({ broadcast, link }) {
     const ahora = useAhora(60000);
-    if (!broadcast?.pasos.length) return <p className="tb-vacio tb-pie">Esta clase todavía no tiene broadcasts.</p>;
+    if (!broadcast?.pasos.length) return <><p className="tb-vacio tb-pie">Esta clase todavía no tiene broadcasts.</p><LinkClase link={link} /></>;
     const pasos = [...broadcast.pasos].sort((a, b) => (a.momento || '').localeCompare(b.momento || ''));
     return (
         <section>
+            <LinkClase link={link} />
             <div className="tb-tabla">
                 <table>
                     <thead><tr><th>Mensaje</th><th>Sale (Brasil)</th>{COLUMNAS.map(([k, r]) => <th key={k}>{r}</th>)}</tr></thead>

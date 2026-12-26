@@ -54,7 +54,7 @@ export const AGRUPACIONES = [
     { key: 'anuncio', label: 'Por anuncio' },
 ];
 
-const AYUDA_OTROS_CLICS = 'Clics al botón de reservar la sesión (agenda de Tálamus) o de aplicar a una vacante.';
+const AYUDA_OTROS_CLICS = 'Clics al botón de reservar la sesión (agenda de Tálamus), de aplicar a una vacante o de guardar la clase en el calendario.';
 const AYUDA_TASA = 'De las visitas a landings con botón al grupo, qué porcentaje hizo clic. Solo cuenta las visitas posteriores al primer clic medido.';
 
 /** Las columnas del ranking según la agrupación. `total` es el de visitas, para la parte de cada fila. */
@@ -94,7 +94,7 @@ export const columnasRanking = (agrupacion, total, medido) => {
     ];
     if (agrupacion === 'landing') {
         columnas.push(
-            { key: 'clics_cta', header: 'Reservar / aplicar', valor: (f) => f.clics_cta, alinear: 'der', width: 'minmax(104px,.9fr)',
+            { key: 'clics_cta', header: 'Otros botones', valor: (f) => f.clics_cta, alinear: 'der', width: 'minmax(104px,.9fr)',
                 ayuda: AYUDA_OTROS_CLICS, render: (f) => num(f.clics_cta) },
             { key: 'fuente_principal', header: 'Fuente', valor: (f) => f.fuente_principal, width: 'minmax(110px,1fr)',
                 ayuda: 'La fuente que más visitas le trajo a esa landing.' },

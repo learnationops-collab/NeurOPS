@@ -56,7 +56,7 @@ export const fechaHora = diaHoraTaller;
 export const referrerCorto = (url) => (url ? url.replace(/^https?:\/\//, '').replace(/\/$/, '') : null);
 
 export const EVENTO = {
-    visita: 'Visita', clic_whatsapp: 'Clic al grupo', clic_agendar: 'Clic a reservar', clic_aplicar: 'Clic a aplicar',
+    visita: 'Visita', clic_whatsapp: 'Clic al grupo', clic_agendar: 'Clic a reservar', clic_aplicar: 'Clic a aplicar', clic_calendario: 'Clic al calendario',
 };
 
 // Lo vacío como texto, para poder filtrarlo en el panel de facetas (un null no es una opción).

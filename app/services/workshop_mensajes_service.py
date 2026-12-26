@@ -8,7 +8,7 @@ El broadcast a los leads de talleres anteriores sigue en su herramienta («Broad
 pasos salen cada día y el tope de envíos de hoy.
 """
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app import db
 from app.models import WorkshopEvent, WorkshopMensajeGrupo
@@ -259,6 +259,28 @@ PAISES_HORAS = (
 )
 
 
+def link_de_la_clase(evento):
+    """Cuántas veces se abrió /crear-evento/ y se tocó el botón del calendario para esta clase: desde la anterior hasta 3 h
+    después de empezar (ADR-W663). Son veces, no personas: la página no sabe quién la abre."""
+    from app.api.metrics import EVENTO_CLIC_CALENDARIO, EVENTO_VISITA
+    from app.models import LandingTracking, WorkshopEvent
+
+    if not evento.inicio_at:
+        return None
+    margen = timedelta(hours=3)
+    anterior = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at < evento.inicio_at)
+                .order_by(WorkshopEvent.inicio_at.desc()).first())
+    desde = anterior.inicio_at + margen if anterior else evento.inicio_at - timedelta(days=7)
+    visitas, calendario = db.session.query(
+        db.func.count(db.case((LandingTracking.evento == EVENTO_VISITA, 1))),
+        db.func.count(db.case((LandingTracking.evento == EVENTO_CLIC_CALENDARIO, 1))),
+    ).filter(
+        LandingTracking.page_path.like('/crear-evento%'),
+        LandingTracking.created_at >= desde, LandingTracking.created_at < evento.inicio_at + margen,
+    ).one()
+    return {'visitas': visitas, 'calendario': calendario}
+
+
 def horas_por_pais(evento):
     """{horas}: «14:30 🇦🇷 🇨🇱 🇺🇾 · 13:30 🇻🇪 🇧🇴 · …», para no escribir las horas a mano (ADR-W650)."""
     import pytz
@@ -281,5 +303,6 @@ def a_json(evento):
         'variables': {'fecha': v['fecha'], 'hora': v['hora'], 'horas': horas_por_pais(evento), 'meet': v['meet'],
                       'nuevos': evento.whatsapp_url or '', 'antiguos': evento.whatsapp_url_antiguos or ''},
         'broadcast': broadcast_de(evento),
+        'link_clase': link_de_la_clase(evento),
         'fecha': evento.date.isoformat(),
     }

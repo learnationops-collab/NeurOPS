@@ -5784,3 +5784,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** guía nueva «Que nadie quede sin seguimiento» con cuatro misiones (a quién le toca, dentro de las 24 h, pasadas las 24 h, dejarlo programado) y evaluación con cuatro leads: uno pide que le escriban más tarde y otro ya contestó. Normal, 7 días. Mide `seguimientos_desde_conexion`, meta 85 %. El escenario recibe quién practica y puede fijar el filtro de la bandeja. En la práctica no se abre Instagram.
 - **Qué se pierde:** la guía ya no explica Embudos ni la plantilla de WhatsApp. Contestaron casi igual los seguidos a tiempo y los seguidos tarde (31 % y 32 %), así que la medida no exige las 24 h.
 - **Consecuencias:** los mensajes que salen por fuera de Work cuentan como seguimiento aunque no se sepa quién los mandó.
+
+## ADR-W663: el link de crear evento se mide: cuántas veces se abre y cuántas se guarda en el calendario
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada en Work; falta publicar el cambio en `institute-site/crear-evento/` · **Subsistema:** Workshop (`app/api/metrics.py`, `workshop_mensajes_service.link_de_la_clase`, `workshopDari/Broadcasts.jsx`, Tráfico landings).
+- **Contexto:** en la Sales Team del 26/12 Mario pidió saber cuántos tocan el link de crear evento, y que lo vea Dari. Esa página no mandaba sus visitas: Work tenía un solo registro en toda su historia.
+- **Decisión:** la página manda `visita` y `clic_calendario` (Google Calendar o el archivo de Apple y Outlook, uno por carga) al mismo `track-visit` de las otras landings. Dari lo ve arriba de Broadcasts, por clase: desde 3 h después de la anterior hasta 3 h después de empezar. En Tráfico, `clic_calendario` suma en «Otros botones», que antes se llamaba «Reservar / aplicar».
+- **Qué se pierde (nombrado):** son veces, no personas. Se mide que tocaron el botón, no que guardaron el evento. No hay datos de antes de publicar la página.
+- **Consecuencias:** sin migración. Work se publica antes que la página: un `evento` desconocido se guarda como visita.

@@ -15,7 +15,9 @@ EVENTO_CLIC_WHATSAPP = 'clic_whatsapp'
 # Clics a los otros botones que importan: reservar la sesion (agenda de Talamus) y aplicar a una vacante.
 EVENTO_CLIC_AGENDAR = 'clic_agendar'
 EVENTO_CLIC_APLICAR = 'clic_aplicar'
-EVENTOS_CLIC_CTA = {EVENTO_CLIC_AGENDAR, EVENTO_CLIC_APLICAR}
+# Guardar la clase en el calendario desde /crear-evento/ (Google Calendar o el archivo de Apple y Outlook).
+EVENTO_CLIC_CALENDARIO = 'clic_calendario'
+EVENTOS_CLIC_CTA = {EVENTO_CLIC_AGENDAR, EVENTO_CLIC_APLICAR, EVENTO_CLIC_CALENDARIO}
 EVENTOS_VALIDOS = {EVENTO_VISITA, EVENTO_CLIC_WHATSAPP} | EVENTOS_CLIC_CTA
 
 @bp.route('/track-visit', methods=['POST'])

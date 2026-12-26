@@ -68,7 +68,7 @@ function Pantalla({ estado, fija, abrirEn }) {
                 editando={editando} setEditando={setEditando} />}
             {vista === 'vivo' && <EnVivo taller={t} fija={fija} />}
             {vista === 'numeros' && (t.date === hoyTaller() ? <PestanaVivo estado={estado} /> : <Numeros taller={t} />)}
-            {vista === 'broadcasts' && <Broadcasts broadcast={mensajes.datos?.broadcast} />}
+            {vista === 'broadcasts' && <Broadcasts broadcast={mensajes.datos?.broadcast} link={mensajes.datos?.link_clase} />}
             {modal === 'siguiente' && <ModalSiguiente estado={estado} onClose={cerrar} />}
             {modal === 'editar' && <ModalEditar estado={estado} onClose={cerrar} />}
             {modal === 'historial' && <ModalHistorial estado={estado} onClose={() => setModal(null)} />}
