@@ -26,6 +26,7 @@ function bordeDeAbajo() {
     if (tope == null) tope = document.querySelector('.dock-lado') ? alto : alto - RESERVA; // con la barra lateral no hay dock abajo
     for (const x of [0.5, 0.3, 0.7]) {
         for (const el of document.elementsFromPoint(window.innerWidth * x, alto - 20)) {
+            if (el.closest('[data-guia-reproductor]')) continue; // la tarjeta de una guía no es el dock
             let n = el;
             while (n && n !== document.body) {
                 const pos = getComputedStyle(n).position;

@@ -36,6 +36,23 @@ export function buscarObjetivo(objetivo, raiz = document) {
     return elMasChico(empieza);
 }
 
+/**
+ * Trae `el` a la vista moviendo solo las cajas que se desplazan (`scrollIntoView` también corría la página entera).
+ * Uno más alto que su caja se muestra desde arriba.
+ */
+export function mostrar(el) {
+    for (let caja = el.parentElement; caja; caja = caja.parentElement) {
+        const pagina = caja === document.scrollingElement;
+        if (caja.scrollHeight <= caja.clientHeight + 1 || !(pagina || /auto|scroll/.test(getComputedStyle(caja).overflowY))) continue;
+        const arriba = pagina ? 0 : Math.max(0, caja.getBoundingClientRect().top);
+        const abajo = pagina ? window.innerHeight : Math.min(window.innerHeight, caja.getBoundingClientRect().bottom);
+        const r = el.getBoundingClientRect();
+        if (r.top >= arriba && r.bottom <= abajo) continue;
+        const alto = abajo - arriba;
+        caja.scrollTop += r.height > alto - 24 ? r.top - arriba - 12 : r.top - arriba - (alto - r.height) / 2;
+    }
+}
+
 /** Espera hasta `ms` a que aparezca (la pantalla puede estar cargando o cambiando de sección). */
 export function esperarObjetivo(objetivo, ms = 1500) {
     return new Promise(resolve => {

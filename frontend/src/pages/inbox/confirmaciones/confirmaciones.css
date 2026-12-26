@@ -43,6 +43,17 @@
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-stepper-riel{display:none}
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-paso{flex-direction:column;text-align:center}
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-notas{grid-template-columns:minmax(0,1fr)}
+/* «¿Cambió algo?»: el ícono arriba, para que entren los tres rótulos enteros. */
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-cambio-grid{gap:var(--s2)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-cambio-grid .fi-accion{flex-direction:column;justify-content:center;gap:6px;padding:10px 4px;text-align:center;font-size:12px}
+.thalamus.inbox .cf-inbox-tab .dc-shell .cf-cambio-cab{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+/* Reprogramar, angosto: las horas van debajo del calendario (al costado quedaban cortadas). */
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-agenda{grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-horas-col{min-height:0}
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-control-sep{display:none}
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-controles{margin-left:0}
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-resumen{grid-template-columns:auto minmax(0,1fr);gap:var(--s4)}
+.thalamus.inbox .cf-inbox-tab .dc-shell .rp-resumen-quien{grid-column:1/-1;padding-left:0;border-left:0}
 
 /* Las acciones de cada mensaje del lead (ADR-W656): al pasar el mouse; fijas en el último y en el que confirmó. */
 .thalamus.inbox .cf-msj{display:none;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:11.5px;white-space:normal}

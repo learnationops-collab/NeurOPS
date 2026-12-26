@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Volume2, VolumeX, X } from 'lucide-react';
 import { Button, IconButton } from '../../components/standard';
-import { buscarObjetivo } from '../foco';
+import { buscarObjetivo, mostrar } from '../foco';
 import { rutaPendiente, usePosicion } from '../reproduccion';
 import useVoz from '../useVoz';
 import { alCambiar } from './adaptador';
@@ -12,6 +12,7 @@ import useGuarda from './useGuarda';
 const CADA = 250;
 const ABRIR_A = 1500; // sin encontrar el elemento, se toca `abrir`
 const REABRIR = 3000;
+const ACOMODAR = 1500; // recién aparecido, la pantalla todavía se acomoda: se lo sigue trayendo a la vista
 const PERDIDO_A = 7000; // recién ahí se ofrece salir
 
 export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, atado, onHecho, onYaSe, onSeguirDespues, onCerrar }) {
@@ -61,7 +62,7 @@ export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, 
     useEffect(() => {
         const revisar = () => { if (espera?.ok(S)) avanzar(); };
         const deja = alCambiar(revisar);
-        let falta = Date.now(), abrio = 0;
+        let falta = Date.now(), abrio = 0, aparecio = 0;
         const mirar = () => {
             revisar();
             const antes = nodo.current;
@@ -70,10 +71,8 @@ export default function PasoInteractivo({ raiz, pasos, i, misiones, S, esperas, 
             if (el || !paso.objetivo) {
                 falta = Date.now();
                 setPerdido(false);
-                if (el && el !== antes) {
-                    const r = el.getBoundingClientRect();
-                    if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center' });
-                }
+                if (el && el !== antes) aparecio = Date.now();
+                if (el && Date.now() - aparecio < ACOMODAR) mostrar(el);
                 return;
             }
             const lleva = Date.now() - falta;

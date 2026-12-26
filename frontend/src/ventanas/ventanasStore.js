@@ -47,6 +47,7 @@ export function abrirVentana(key, extra = {}) {
 }
 export const enfocarVentana = (key) => { arriba += 1; cambiar(key, { z: arriba }); };
 export const minimizarVentana = (key) => cambiar(key, { estado: 'minimizada', max: false });
+export const minimizarTodas = () => emitir(items.map(x => ({ ...x, estado: 'minimizada', max: false })));
 export const maximizarVentana = (key, max) => cambiar(key, { max, estado: 'abierta' });
 export const moverVentana = (key, pos) => cambiar(key, { pos, max: false });
 export const cerrarVentana = (key) => emitir(items.filter(x => x.key !== key));

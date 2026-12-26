@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { Button, IconButton, toast } from '../../components/standard';
+import { cerrarChats } from '../../ventanas/chats/chats';
+import { minimizarTodas } from '../../ventanas/ventanasStore';
 import { useGuias } from '../GuiasContext';
 import { plazoDe } from '../estados';
 import { rutaPendiente, useCapaGuia } from '../reproduccion';
@@ -42,7 +44,14 @@ export default function Practica({ guia, desde = 0, directo, prueba, obligatoria
         const ruta = rutaPendiente(pasos, 0, location);
         if (ruta) navigate(ruta);
     };
-    const arrancar = (estado) => { S.current = estado; reloj.current = Date.now(); entrar(escenario, estado); };
+    const arrancar = (estado) => {
+        // Una ventana o Ágora abiertos taparían la pantalla que se practica.
+        cerrarChats();
+        minimizarTodas();
+        S.current = estado;
+        reloj.current = Date.now();
+        entrar(escenario, estado);
+    };
 
     const empezar = () => {
         const estado = escenario.crear('ayuda');

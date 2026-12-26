@@ -5,7 +5,8 @@
 .gp-capa .gp-foco, .gp-capa .gp-oscuro { pointer-events: none; }
 .gp-capa .gp-tarjeta { width: min(340px, calc(100vw - 32px)); display: grid; gap: 8px; }
 
-.gp-franja { position: fixed; top: 10px; left: 50%; translate: -50% 0; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+.gp-capa .gp-tarjeta { z-index: 2; }
+.gp-franja { position: fixed; z-index: 1; top: 10px; left: 50%; translate: -50% 0; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     white-space: nowrap; color: #17120a; background: #f2c25b; box-shadow: 0 6px 20px rgba(2, 6, 23, .3); }
 
 .gp-cab { display: flex; align-items: center; gap: 6px; }
