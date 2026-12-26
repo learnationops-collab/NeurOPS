@@ -1,6 +1,7 @@
 // Encontrar en la pantalla real el elemento que señala un paso, y dónde poner el foco y la tarjeta.
 // `objetivo` es un data-guia o el texto que se ve (el rótulo de un botón, una pestaña, un título): así una guía
 // no depende de tocar cada componente. Si hay varios, gana el más chico que se ve.
+import { parteVisible } from '../utils/mostrar';
 
 const CANDIDATOS = 'button, a, [role="tab"], [role="button"], [role="menuitem"], [role="option"], label, summary, '
     + 'h1, h2, h3, h4, th, legend, [data-guia]';
@@ -36,23 +37,6 @@ export function buscarObjetivo(objetivo, raiz = document) {
     return elMasChico(empieza);
 }
 
-/**
- * Trae `el` a la vista moviendo solo las cajas que se desplazan (`scrollIntoView` también corría la página entera).
- * Uno más alto que su caja se muestra desde arriba.
- */
-export function mostrar(el) {
-    for (let caja = el.parentElement; caja; caja = caja.parentElement) {
-        const pagina = caja === document.scrollingElement;
-        if (caja.scrollHeight <= caja.clientHeight + 1 || !(pagina || /auto|scroll/.test(getComputedStyle(caja).overflowY))) continue;
-        const arriba = pagina ? 0 : Math.max(0, caja.getBoundingClientRect().top);
-        const abajo = pagina ? window.innerHeight : Math.min(window.innerHeight, caja.getBoundingClientRect().bottom);
-        const r = el.getBoundingClientRect();
-        if (r.top >= arriba && r.bottom <= abajo) continue;
-        const alto = abajo - arriba;
-        caja.scrollTop += r.height > alto - 24 ? r.top - arriba - 12 : r.top - arriba - (alto - r.height) / 2;
-    }
-}
-
 /** Espera hasta `ms` a que aparezca (la pantalla puede estar cargando o cambiando de sección). */
 export function esperarObjetivo(objetivo, ms = 1500) {
     return new Promise(resolve => {
@@ -70,7 +54,7 @@ export function esperarObjetivo(objetivo, ms = 1500) {
 export function ubicar(el, tw, th) {
     const W = window.innerWidth, H = window.innerHeight, m = 16;
     if (!el) return { foco: null, tarjeta: { left: (W - tw) / 2, top: Math.max(m, (H - th) / 2) } };
-    const r = el.getBoundingClientRect(), pad = 6;
+    const r = parteVisible(el), pad = 6;
     const foco = { left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 };
     const { left: x, top: y, width: w, height: h } = foco;
     let left, top;

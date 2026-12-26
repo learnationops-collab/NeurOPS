@@ -29,6 +29,9 @@
 .gp-barra-fila b { display: block; font-size: 14px; }
 .gp-barra-fila small { display: block; font-size: 12px; color: var(--g-muted); }
 .gp-barra-fila > span { margin-right: 10px; }
+/* La pantalla baja un poco mientras se practica: sin esto, la franja o la barra taparían el principio del chat. */
+body:has(.gp-franja) .thalamus.inbox .wrap { padding-top: 50px; }
+body:has(.gp-barra) .thalamus.inbox .wrap { padding-top: 76px; }
 .gp-pista { margin: 8px 0 2px; padding-top: 8px; max-width: 520px; font-size: 13px; line-height: 1.45; border-top: 1px solid var(--g-border); }
 
 .gp-velo { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(2, 6, 23, .62); }

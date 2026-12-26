@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, CalendarDays, Layers, Moon, Sun, Sunrise } from 'lucide-react';
 import { Avatar } from '../../../standard';
+import { mostrar } from '../../../../utils/mostrar';
 import { useMovimiento } from '../../piezas';
 import CalendarioDias from './CalendarioDias';
 import Bandera from './Bandera';
@@ -30,6 +31,12 @@ const PasoHorario = ({ mapa, tzLead, persona, colorDe, cuando, onCuando, quien, 
         else if (dia && !dias.some((d) => d.dia === dia)) setDia(null);
     }, [tzLead, mapa]); // eslint-disable-line react-hooks/exhaustive-deps
 
+    // En la columna angosta las horas van debajo del calendario, y «Siguiente» debajo de las horas: se traen a la vista.
+    const horas = useRef(null);
+    const detalle = useRef(null);
+    useEffect(() => { if (dia && horas.current) mostrar(horas.current); }, [dia]);
+    useEffect(() => { if (cuando && detalle.current) mostrar(detalle.current); }, [cuando]);
+
     const isos = dias.find((d) => d.dia === dia)?.isos || [];
     const quienesDe = (d) => [...new Set((dias.find((x) => x.dia === d)?.isos || []).flatMap((iso) => mapa[iso] || []))];
     const delDia = quienesDe(dia);
@@ -53,7 +60,7 @@ const PasoHorario = ({ mapa, tzLead, persona, colorDe, cuando, onCuando, quien, 
             <div className="rp-agenda">
                 <CalendarioDias dias={dias} tz={tzLead} valor={dia} onElegir={setDia} quienesDe={quienesDe} colorDe={colorDe} />
 
-                <div className="rp-horas-col">
+                <div ref={horas} className="rp-horas-col">
                     {!dia ? (
                         <div className="rp-vacio">
                             <motion.span {...(mov.quieto ? {} : { animate: { y: [0, -4, 0] }, transition: { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } })}>
@@ -117,7 +124,7 @@ const PasoHorario = ({ mapa, tzLead, persona, colorDe, cuando, onCuando, quien, 
                             })}
 
                             {cuando && isos.includes(cuando) && (
-                                <motion.div key={cuando} className="rp-detalle"
+                                <motion.div ref={detalle} key={cuando} className="rp-detalle"
                                     {...(mov.quieto ? {} : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.28, ease: SUAVE } })}>
                                     <span className="rp-detalle-lead">
                                         <Bandera c={paisDe(tzLead)} />

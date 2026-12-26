@@ -98,7 +98,8 @@ export default function InboxApp() {
         <>
             <div className="thalamus thalamus-app inbox" data-theme={dataThemeDe(apariencia, undefined)}>
                 <div className="wrap">
-                    <PageHeader size="sm" title={actual.label} logo={<LogoInbox />}
+                    {/* Confirmaciones arranca directo en la lista y el chat: el motor y la cuenta de Instagram no le sirven (Santi, 26/12). */}
+                    {actual.id !== 'confirmaciones' && <PageHeader size="sm" title={actual.label} logo={<LogoInbox />}
                         badges={(
                             <>
                                 {lectura && (
@@ -109,7 +110,7 @@ export default function InboxApp() {
                                 {modo && <Status color={modo.color} className="inbox-modo" data-tip={modo.tip}>{modo.label}</Status>}
                                 {estado?.conecta_instagram && <ConexionInstagram />}
                             </>
-                        )} />
+                        )} />}
                     <main className="vista">
                         {!estado && <EmptyState>Cargando…</EmptyState>}
                         {estado && actual.id === 'embudos' && <Embudos />}
