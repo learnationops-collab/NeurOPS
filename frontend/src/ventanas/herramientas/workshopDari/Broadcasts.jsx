@@ -4,7 +4,7 @@ import { resultados, useAhora } from './tiempo';
 import { diaCorto, horaEn, ZONA_TALLER } from './useWorkshopDari';
 import { diaDe } from './useMensajes';
 
-const COLUMNAS = [['enviados', 'Enviados'], ['llegaron', 'Llegaron'], ['leyeron', 'Leyeron'], ['se_anotaron', 'Se anotaron'], ['bajas', 'Se dieron de baja'], ['fallaron', 'No llegaron']];
+const COLUMNAS = [['enviados', 'Enviados'], ['llegaron', 'Llegaron'], ['leyeron', 'Leyeron'], ['respondieron', 'Respondieron'], ['se_anotaron', 'Se anotaron'], ['bajas', 'Se dieron de baja'], ['fallaron', 'No llegaron']];
 const A_QUIEN = { lista: 'A la lista de antiguos', todos: 'A toda la lista', no_respondieron: 'A quienes no respondieron', tocaron: 'A quienes tocaron un botón', etiqueta: 'A una etiqueta' };
 
 export default function Broadcasts({ broadcast }) {
