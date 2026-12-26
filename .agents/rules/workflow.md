@@ -23,7 +23,7 @@ Para cada tarea o requerimiento en este proyecto, el agente DEBE seguir estricta
 
    **Riesgo alto: explícito, con copia, reversible y observado.** Es de riesgo alto lo que toca el esquema o los datos de producción, pagos, ventas o accesos, o una parte de la que depende el resto.
    a. **Se hace explícito.** Antes de ejecutar, di que es de riesgo alto, qué puede salir mal y a quién afecta. Si el riesgo aparece a mitad de camino, frena y dilo.
-   b. **Si afecta datos, primero una copia de seguridad de la base** (`pg_dump`, el de Operaciones › Datos), completa y guardada fuera del contenedor, que se reemplaza en cada deploy. Si lleva migración, la copia va antes del push.
+   b. **Si afecta datos, primero una copia de seguridad de la base** (`pg_dump`, el de Operaciones › Datos), completa y guardada en la [carpeta privada de Drive](https://drive.google.com/drive/folders/1j_cAXFKnQu2UOZQBfrHerOKNmXx6Kme6), con proyecto, fecha y motivo en el nombre. No queda en el contenedor (se reemplaza en cada deploy) ni en la PC, y la carpeta no se comparte con nadie más: lleva datos personales. Si lleva migración, la copia va antes del push.
    c. **Registro de reversibilidad**, en el ADR o, si no lleva, en la bitácora: qué cambió, dónde está la copia, los pasos para volver atrás y qué ya no se puede deshacer. Volver el código no deshace una migración.
    d. **Si afecta a clientes, se observa un tiempo.** Antes de publicar se define qué se mira (errores, uso, ventas, reportes) y hasta cuándo; no se da por cerrado hasta que pasa ese plazo y se le cuenta al usuario cómo salió.
 
