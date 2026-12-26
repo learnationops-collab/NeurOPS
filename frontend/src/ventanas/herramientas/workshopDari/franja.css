@@ -12,6 +12,7 @@
 .fw-acc{grid-column:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .tb .fw-pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--ln-text-muted);font-variant-numeric:tabular-nums}
 .fw-pie li{min-width:0}
+.fw-pie .fw-link{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
 .fw-pie b{font-weight:700;color:var(--ln-text-in)}
 .fw-pie .fw-mal{display:flex;align-items:center;gap:8px;color:var(--ln-text-in)}
 .fw-pie .fw-mal svg{width:16px;height:16px;flex-shrink:0;color:var(--tb-mal)}

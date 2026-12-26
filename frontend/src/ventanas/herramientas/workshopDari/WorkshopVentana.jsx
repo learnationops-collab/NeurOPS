@@ -12,6 +12,7 @@ import EditarMensajes from './EditarMensajes';
 import EnVivo from './EnVivo';
 import Escenario from './Escenario';
 import Guion from './Guion';
+import LinksActivos from './LinksActivos';
 import { Numeros } from './Lateral';
 import { ModalAyuda, ModalEditar, ModalHistorial, ModalSiguiente } from './Modales';
 import PestanaVivo from './PestanaVivo';
@@ -34,7 +35,7 @@ function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, 
     return (
         <div className="tb-dos">
             <Guion taller={taller} mensajes={lista} problemas={problemas} elegido={m?.id} onElegir={elegir} onEditarTodos={() => setTodos(true)} />
-            <Escenario taller={taller} m={m} problema={problemas.find((p) => p.id === m?.id)} editando={editando} setEditando={setEditando}
+            <Escenario m={m} problema={problemas.find((p) => p.id === m?.id)} editando={editando} setEditando={setEditando}
                 mensajes={{ ...mensajes, marcar: (...a) => mensajes.marcar(...a).then(() => setElegido(null)) }} />
             {todos && (
                 <Modal onClose={() => setTodos(false)} labelledBy="ws-editar-t" className="ws-modal ws-modal--ancho">
@@ -62,6 +63,7 @@ function Pantalla({ estado, fija, abrirEn }) {
     return (
         <div className="dc-shell dc-shell--embebido ws tb">
             <Cabecera taller={t} siguiente={datos.siguiente} onModal={setModal} />
+            <LinksActivos datos={datos} onCambiar={() => setModal('editar')} />
             <Avisos datos={datos} problemas={problemas} onVer={corregir} onModal={setModal} />
             <Segmented label="Vista" value={vista} options={VISTAS} onChange={setVista} />
             {vista === 'mensajes' && <Mensajes taller={t} mensajes={mensajes} problemas={problemas} elegido={elegido} setElegido={setElegido}

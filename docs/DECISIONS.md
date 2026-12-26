@@ -5792,3 +5792,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** la página manda `visita` y `clic_calendario` (Google Calendar o el archivo de Apple y Outlook, uno por carga) al mismo `track-visit` de las otras landings. Dari lo ve arriba de Broadcasts, por clase: desde 3 h después de la anterior hasta 3 h después de empezar. En Tráfico, `clic_calendario` suma en «Otros botones», que antes se llamaba «Reservar / aplicar».
 - **Qué se pierde (nombrado):** son veces, no personas. Se mide que tocaron el botón, no que guardaron el evento. No hay datos de antes de publicar la página.
 - **Consecuencias:** sin migración. Work se publica antes que la página: un `evento` desconocido se guarda como visita.
+
+## ADR-W664: los links de la clase van siempre a la vista, y agrandar una ventana ocupa toda la pantalla
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`workshopDari/LinksActivos.jsx`, `FranjaWorkshop.jsx`) y ventanas (`ventanas/Ventana.jsx`, `ventanas.css`).
+- **Contexto:** en la Sales Team del 26/12 Mario pidió que Dari pueda verificar en todo momento qué link está activo: lo cargó, desapareció de la pantalla y nadie pudo comprobarlo. En el tablero había botones para copiar cada link, pero no se veía cuál era. Además, «Pantalla completa» dejaba un marco y el dock a la vista.
+- **Decisión:**
+  - Debajo de la cuenta regresiva, en todas las pestañas, los cuatro links enteros: grupo de nuevos, crear evento, grupo de antiguos y Meet. Cada uno dice si está activo y se copia, se abre o se cambia ahí. «Activo» sale de lo que reciben hoy las landings (`landings`), no de lo que se cargó.
+  - En el inicio de Dari se ve el link activo del grupo.
+  - Una ventana maximizada tapa toda la pantalla, dock incluido. Escape la vuelve a su tamaño. Los avisos cortos pasan a verse encima de las ventanas.
+- **Qué se pierde (nombrado):** los mensajes empiezan más abajo. Con una ventana maximizada no se ve el dock: hay que restaurarla o minimizarla.
+- **Consecuencias:** sin migración ni cambios en la API.

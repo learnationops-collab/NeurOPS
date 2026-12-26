@@ -6,6 +6,7 @@ import { avisosDe } from './Avisos';
 import { Cuenta } from './Cabecera';
 import { BotonPitch } from './EnVivo';
 import HoraTaller from './HoraTaller';
+import { CopiarLink, linksDe, UrlLink } from './LinksActivos';
 import { alPitch } from './ListaSala';
 import { faseDe, momentoDe, porCorregir, porMandar, resultados, useAhora } from './tiempo';
 import { copiarYAbrir, diaDe, hoyTaller, sumarDias, useMensajes } from './useMensajes';
@@ -88,6 +89,7 @@ function Franja({ estado, sala, onAbrir }) {
     const cuando = m && momentoDe(m, t.date);
     const ya = !!m && cuando <= ahora;
     const pitch = fase === 'vivo' && abierta && !s.pitch.fin;
+    const [grupo] = linksDe(datos);
     const avisos = avisosDe({
         datos, ahora, problemas: porCorregir(lista, t.date, t.inicio_at),
         onVer: (id) => onAbrir({ vista: 'mensajes', mensaje: id, editando: true }), onModal: (modal) => onAbrir({ modal }),
@@ -115,6 +117,7 @@ function Franja({ estado, sala, onAbrir }) {
             )}
             {!ya && !pitch && !sinAgenda && m && <TocaMensaje m={m} cuando={cuando} mensajes={mensajes} onAbrir={onAbrir} />}
             <ul className="fw-pie">
+                {grupo.url && !grupo.mal && <li className="fw-link">Link activo del grupo: <UrlLink url={grupo.url} /><CopiarLink nombre={grupo.nombre} url={grupo.url} /></li>}
                 {fase === 'antes' && abierta && <li>Ya entraron a la sala: <b>{dentro}</b></li>}
                 {antes != null && <li>La clase anterior, a esta altura: <b>{antes}</b></li>}
                 {s && s.agendas.length > 0 && <li>Agendaron: <b>{s.agendas.length}</b></li>}

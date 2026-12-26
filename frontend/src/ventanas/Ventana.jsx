@@ -1,7 +1,7 @@
 // Una ventana flotante, como las «Ventanas v2» de la Academia (`modal/sheet.blade.php`): se arrastra por la
 // cabecera; soltada a menos de SNAP px del borde de arriba pasa a pantalla completa y del de abajo se
 // minimiza al dock (con una guía mientras se arrastra). Doble clic en la cabecera maximiza; arrastrar una
-// maximizada la restaura. Escape la minimiza. En un teléfono es una hoja de abajo, sin arrastre.
+// maximizada la restaura. Maximizada tapa todo, también el dock, y Escape la restaura; suelta, Escape la minimiza. En un teléfono es una hoja de abajo, sin arrastre.
 // No tapa la pantalla: se sigue trabajando debajo (no es un modal). Una herramienta `completa` (ADR-W475, el
 // broadcast del taller) es la excepción: ocupa toda la pantalla, también el dock, y no se arrastra ni se achica;
 // se sale minimizando o cerrando.
@@ -74,7 +74,8 @@ export default function Ventana({ item, h, children }) {
     const teclas = (e) => {
         if (e.key === 'Escape' && !e.defaultPrevented) {
             e.stopPropagation();
-            minimizarVentana(item.key);
+            if (item.max && !movil && !completa && !modal) maximizarVentana(item.key, false);
+            else minimizarVentana(item.key);
         }
     };
 

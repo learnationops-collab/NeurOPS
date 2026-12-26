@@ -1860,3 +1860,7 @@
 ### 26/12/2026 · Guía de Workshop con la pantalla nueva
 - «La clase de cada semana, de punta a punta» para triage: 12 pasos sobre la pantalla de hoy (inicio, mensajes, En vivo, Broadcasts y la extensión). Reemplaza a «Workshop de la semana y la extensión», que hablaba de botones que ya no existen y quedó archivada.
 - Mirar una guía simulando a alguien ya no se la marca como vista a esa persona ([guias.py](../../app/api/guias.py), [GuiasContext.jsx](../../frontend/src/guias/GuiasContext.jsx)).
+
+### 26/12/2026 · Workshop: links activos a la vista y pantalla completa real (ADR-W664)
+- En Workshop se ven siempre los cuatro links de la clase, enteros y con su estado: si el grupo es el que reciben hoy las landings, o qué falta. También en el inicio de Dari ([LinksActivos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/LinksActivos.jsx)).
+- Al agrandar cualquier ventana ocupa toda la pantalla, dock incluido, y Escape la vuelve a su tamaño ([Ventana.jsx](../../frontend/src/ventanas/Ventana.jsx)).

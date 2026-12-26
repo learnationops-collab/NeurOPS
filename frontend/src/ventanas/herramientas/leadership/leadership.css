@@ -1,7 +1,7 @@
 /* La ventana Leadership rápido (LeadershipVentana.jsx): solo tokens --ln-* del tema. */
 .vt-cuerpo:has(> .lr){padding:0;overflow:hidden}
 .lr{display:flex;flex-direction:column;height:min(680px,calc(100vh - 200px));min-height:420px;color:var(--ln-text-in)}
-.vt--max .lr{height:calc(100vh - 160px)}
+.vt--max:not(.vt--hoja) .lr{height:100%}
 .lr-cuerpo{flex:1;min-height:0;overflow:auto;padding:12px 16px 16px;scrollbar-width:thin}
 
 /* Anotar */

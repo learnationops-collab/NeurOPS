@@ -5,7 +5,9 @@
   border:1px solid var(--ln-border-main,rgba(255,255,255,.15));border-radius:16px;box-shadow:var(--ln-shadow,0 8px 32px rgba(0,0,0,.4));
   animation:vt-entra .16s ease-out backwards}
 .vt[hidden]{display:none}
-.vt--max{inset:12px 12px 96px 12px;max-height:none;width:auto}
+/* Pantalla completa de verdad: toda la pantalla, dock incluido (Santi, 26/12/2026). En un teléfono sigue siendo una hoja. */
+.vt--max:not(.vt--hoja){inset:0;max-height:none;width:auto;border:0;border-radius:0;box-shadow:none}
+.vt--max:not(.vt--hoja) .vt-cab{cursor:default;padding-left:20px}
 .vt--arrastre{user-select:none;opacity:.96}
 /* Herramienta `completa` (ADR-W475): toda la pantalla, encima del dock. Va después de .vt--hoja en la cascada por
    especificidad, así en un teléfono también es entera. */

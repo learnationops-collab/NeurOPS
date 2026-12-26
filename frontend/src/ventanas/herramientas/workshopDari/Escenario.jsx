@@ -3,7 +3,6 @@
 import { Fragment, useState } from 'react';
 import { AlertTriangle, Copy } from 'lucide-react';
 import { Button, Input, Segmented, Select, TextArea, toast } from '../../../components/standard';
-import { LANDING_EVENTO } from '../../../pages/admin/workshop/nuevo/zonas';
 import { copiarYAbrir, GRUPOS, textoFinal } from './useMensajes';
 import { horaEn, mensajeDe, ZONA_TALLER } from './useWorkshopDari';
 
@@ -46,19 +45,7 @@ function Editor({ m, editar, onListo }) {
     );
 }
 
-function Links({ taller }) {
-    const copiar = (url) => navigator.clipboard.writeText(url)
-        .then(() => toast('Link copiado', 'success')).catch(() => toast('No se pudo copiar', 'error'));
-    const links = [['Landing', LANDING_EVENTO], ['Grupo de nuevos', taller.whatsapp_url], ['Grupo de antiguos', taller.whatsapp_url_antiguos], ['Meet', taller.meet_url]];
-    return (
-        <div className="tb-links">
-            <span className="tb-nota">Copiar el link</span>
-            {links.filter(([, url]) => url).map(([nombre, url]) => <Button key={nombre} variant="ghost" icon={<Copy />} title={url} onClick={() => copiar(url)}>{nombre}</Button>)}
-        </div>
-    );
-}
-
-export default function Escenario({ taller, m, problema, mensajes, editando, setEditando }) {
+export default function Escenario({ m, problema, mensajes, editando, setEditando }) {
     const variables = mensajes.datos?.variables;
     const marcar = () => mensajes.marcar(m.id, !m.enviado_at).catch((e) => toast(mensajeDe(e, 'No se pudo marcar'), 'error'));
     const texto = m ? textoFinal(m, variables) : '';
@@ -82,7 +69,6 @@ export default function Escenario({ taller, m, problema, mensajes, editando, set
                     </div>
                 </>
             ))}
-            <Links taller={taller} />
         </section>
     );
 }
