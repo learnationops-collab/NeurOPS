@@ -33,6 +33,19 @@ WHATSAPP = {
         'cerrar': '[data-icon="x"], [data-icon="close"], [aria-label="Cerrar"], [aria-label="Close"]',
         'espera_ms': 6000,
     },
+    # Para leer a todos los miembros (ADR-W653): la info del grupo dice cuántos son y «Ver todos» abre la lista, que
+    # solo tiene en la página las filas que se ven: hay que recorrerla.
+    'lista_completa': {
+        'total': r'^(?:\D{0,20}·\s*)?(\d[\d.,]*)\s*(?:miembros|participantes|integrantes|members|participants)$',
+        'ver_todos': r'^(?:Ver todos?|View all)\b.*\d',
+        # Fuera de la lista de chats y de los mensajes: un mensaje puede decir «200 participantes».
+        'fuera': '#main, #pane-side',
+        'dialogo': '[role="dialog"]',
+        'fila': '[role="listitem"], [role="row"]',
+        'nombre': 'span[title], span[dir="auto"]',
+        'pausa_ms': 350,
+        'tope_ms': 90000,
+    },
 }
 
 MEET = {

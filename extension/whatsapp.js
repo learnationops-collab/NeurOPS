@@ -1,7 +1,7 @@
-// WhatsApp Web: reconoce los grupos del taller, cuenta sus miembros, vincula un grupo nuevo (sacando el link solo) y
+// WhatsApp Web: reconoce los grupos del taller, cuenta sus miembros (y lee la lista completa cuando Dari lo pide), vincula un grupo nuevo (sacando el link solo) y
 // deja escrito el mensaje del grupo en la caja. Los selectores llegan de Work (`/api/ext/config`).
 (async () => {
-    const { api, config, estado, h, hora, falta, esperar, panel } = window.Work;
+    const { api, config, estado, h, hora, dia, falta, esperar, panel } = window.Work;
     const conf = await config();
     if (!conf.ok) return; // sin conectar: no hace nada
     const R = conf.datos.whatsapp;
@@ -78,18 +78,122 @@
         if (r.ok) { reportado[abierto.nombre] = 0; }
     }
 
+    // El primer elemento cuyo texto coincide (el del nodo o el de su padre, que puede venir partido), fuera de `fuera`.
+    function elementoCon(patron, fuera) {
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+            const e = n.parentElement;
+            if (fuera && e.closest(fuera)) continue;
+            if (patron.test(n.textContent.trim()) || patron.test(e.textContent.trim())) return e;
+        }
+        return null;
+    }
+    const botonCon = (patron, fuera) => {
+        const e = elementoCon(patron, fuera);
+        return e && (e.closest('[role="button"], button, [role="listitem"], li') || e);
+    };
+
+    const ultimo = (sel) => [...document.querySelectorAll(sel)].pop();
+
+    // El elemento que se desplaza y tiene las filas de los miembros.
+    function listaDe(raiz, C) {
+        const cajas = [...raiz.querySelectorAll('*'), raiz].filter((e) => e.scrollHeight > e.clientHeight + 20 && e.clientHeight > 100
+            && e.querySelector(C.fila) && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+        return cajas.sort((a, b) => b.querySelectorAll(C.fila).length - a.querySelectorAll(C.fila).length)[0] || null;
+    }
+
+    // De una fila, el teléfono si se ve; si no, el nombre (a quien está agendado WhatsApp lo muestra por nombre).
+    function miembroDe(fila, C) {
+        const tel = [...fila.querySelectorAll('span')].map((s) => s.textContent.trim()).find((t) => new RegExp(`^${R.telefono}$`).test(t));
+        return tel || (fila.querySelector(C.nombre)?.textContent || '').trim();
+    }
+
+    /** Recorre la lista de miembros del grupo abierto. {lista, total} o {error}. Se corta si se cambia de grupo. */
+    async function leerLista(avisar) {
+        const C = R.lista_completa;
+        const nombre = abierto.nombre;
+        const patron = new RegExp(C.total, 'i');
+        // Si ya está abierta «Ver todos», se usa esa.
+        let dialogo = ultimo(C.dialogo);
+        let total = null;
+        const buscarTotal = () => {
+            const e = elementoCon(patron, C.fuera);
+            const m = e && [...e.childNodes].map((n) => n.textContent.trim()).concat(e.textContent.trim()).map((t) => t.match(patron)).find(Boolean);
+            return m ? Number(m[1].replace(/\D/g, '')) : null;
+        };
+        if (!dialogo?.querySelector(C.fila)) {
+            if (!buscarTotal()) q(R.link.abrir_info)?.click();
+            total = await esperar(buscarTotal, R.link.espera_ms);
+            const todos = await esperar(() => botonCon(new RegExp(C.ver_todos, 'i'), C.fuera), 2500);
+            if (todos) {
+                todos.click();
+                dialogo = await esperar(() => { const d = ultimo(C.dialogo); return d?.querySelector(C.fila) ? d : null; }, R.link.espera_ms);
+                if (!dialogo) return { error: 'No se abrió la lista. Abrí «Ver todos» en la info del grupo y tocá de nuevo.' };
+            } else dialogo = null;
+        }
+        total = total || buscarTotal();
+        if (!total) return { error: 'No encontré cuántos miembros son. Abrí la info del grupo y tocá de nuevo.' };
+        const raiz = dialogo || document.body;
+        const vistos = new Set();
+        const juntar = (donde) => donde.querySelectorAll(C.fila).forEach((f) => {
+            const quien = f.closest(C.fuera) ? '' : miembroDe(f, C);
+            if (quien) vistos.add(quien);
+        });
+        const caja = listaDe(raiz, C);
+        if (caja) caja.scrollTop = 0;
+        const hasta = Date.now() + C.tope_ms;
+        let quietas = 0;
+        let vuelta = 1;
+        while (Date.now() < hasta && quietas < 4 && vistos.size < total) {
+            await new Promise((r) => setTimeout(r, C.pausa_ms));
+            if (titulo() !== nombre) return { error: 'Cambiaste de grupo: la lectura se cortó.' };
+            const antes = vistos.size;
+            juntar(caja || raiz);
+            avisar(`Leyendo… ${vistos.size} de ${total}`);
+            const fondo = !caja || caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4;
+            quietas = vistos.size === antes && fondo ? quietas + 1 : 0;
+            if (caja && !fondo) caja.scrollTop += Math.round(caja.clientHeight * 0.8);
+            // Si WhatsApp tardó en dibujar, quedaron filas sin ver: otra vuelta desde arriba.
+            else if (caja && quietas === 2 && vuelta < 3) { vuelta += 1; quietas = 0; caja.scrollTop = 0; }
+        }
+        if (!vistos.size) return { error: 'No encontré la lista. Abrí «Ver todos» en la info del grupo y tocá de nuevo.' };
+        if (dialogo) [...dialogo.querySelectorAll(R.link.cerrar)].slice(0, 1).forEach((b) => (b.closest('[role="button"], button') || b).click());
+        return { lista: [...vistos], total };
+    }
+
+    async function guardarLista(aviso) {
+        const nombre = abierto.nombre;
+        mirando = true; // mientras recorre la lista, no se lee el renglón de arriba
+        aviso.className = 'sub';
+        try {
+            const l = await leerLista((t) => { aviso.textContent = t; });
+            if (l.error) { aviso.className = 'err'; aviso.textContent = l.error; return; }
+            // Con menos de la mitad no se da por completa: se avisa y no se pisa lo guardado.
+            if (l.lista.length < l.total / 2) {
+                aviso.className = 'err';
+                aviso.textContent = `Solo pude leer ${l.lista.length} de ${l.total}. No se guardó: probá de nuevo con la lista abierta.`;
+                return;
+            }
+            const r = await api('POST', '/wa/grupo', { nombre, participantes: l.lista, total: l.total });
+            if (!r.ok) { aviso.className = 'err'; aviso.textContent = r.error; return; }
+            reportado[nombre] = Date.now();
+            abierto.resp = r.datos;
+            await refrescar(true);
+            dibujar();
+        } catch (e) {
+            aviso.className = 'err';
+            aviso.textContent = `No pude leer la lista: ${e.message}`;
+        } finally {
+            mirando = false;
+        }
+    }
+
     async function sacarLink() {
         const L = R.link;
         const patron = new RegExp(L.patron);
         q(L.abrir_info)?.click();
         const invitar = new RegExp(L.invitar, 'i');
-        const boton = await esperar(() => {
-            const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            for (let n = w.nextNode(); n; n = w.nextNode()) {
-                if (invitar.test(n.textContent.trim())) return n.parentElement.closest('[role="button"], [role="listitem"], li') || n.parentElement;
-            }
-            return null;
-        }, L.espera_ms);
+        const boton = await esperar(() => botonCon(invitar), L.espera_ms);
         if (!boton) return null;
         boton.click();
         const link = await esperar(() => (document.body.innerText.match(patron) || [])[0], L.espera_ms);
@@ -105,6 +209,23 @@
         abierto.resp = r.datos;
         await refrescar(true);
         dibujar();
+    }
+
+    // Los números de los miembros: con ellos Work sabe quién agendó y a quién invitar a la próxima clase.
+    function seccionNumeros(v) {
+        const aviso = h('div', { class: 'sub' });
+        const sinNumero = v.completa_at ? (v.miembros || 0) - (v.con_telefono || 0) : 0;
+        const boton = h('button', { class: v.completa_at ? 'btn sec2' : 'btn', onclick: async () => {
+            boton.disabled = true;
+            await guardarLista(aviso);
+            boton.disabled = false;
+        } }, v.completa_at ? 'Leer de nuevo' : 'Leer la lista completa');
+        return h('div', { class: 'sec' }, h('div', { class: 'eti' }, 'Números'),
+            h('div', { class: 'fila' }, h('span', {}, 'Guardados en Work'), h('span', { class: 'num' }, v.con_telefono ?? '—')),
+            h('div', { class: v.completa_at ? 'sub' : 'warn' }, v.completa_at
+                ? `Lista leída el ${dia(v.completa_at)} a las ${hora(v.completa_at)}` : 'Hasta ahora solo se leyó a los que WhatsApp muestra arriba.'),
+            sinNumero > 0 ? h('div', { class: 'sub' }, `Faltan ${sinNumero}: a los agendados WhatsApp los muestra por nombre, sin el número.`) : null,
+            boton, aviso);
     }
 
     function seccionGrupo(r) {
@@ -187,6 +308,7 @@
         p.cuerpo.replaceChildren();
         if (r.vinculo) {
             p.cuerpo.append(seccionGrupo(r));
+            if (R.lista_completa && ['nuevos', 'conjunto'].includes(r.vinculo.rol)) p.cuerpo.append(seccionNumeros(r.vinculo));
             if (r.vinculo.rol !== 'ninguno' && est?.taller?.id === r.evento_id) p.cuerpo.append(seccionMensajes(r.vinculo));
         } else {
             p.cuerpo.append(seccionVincular(r));

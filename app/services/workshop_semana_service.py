@@ -64,7 +64,7 @@ def historial(evento):
 
 def estado(evento, ahora=None, usuario=None):
     """Todo lo que ve Dari de la semana del taller `evento`."""
-    from app.services import extension_service
+    from app.services import extension_reglas, extension_service
     ahora = ahora or datetime.utcnow()
     conjuntos = workshop_grupos_service.conjuntos_disponibles()
     activos = [c for c in conjuntos if c['activo']]
@@ -78,6 +78,8 @@ def estado(evento, ahora=None, usuario=None):
         'siguiente': _siguiente(evento),
         # Si la extensión de quien mira está conectada (ADR-W595).
         'extension': extension_service.visto_de(usuario),
+        'extension_ultima': extension_reglas.version_actual(),
+        'grupos_revisar': extension_service.grupos_por_revisar(evento, ahora),
         'ahora': taller._iso(ahora),
     }
 

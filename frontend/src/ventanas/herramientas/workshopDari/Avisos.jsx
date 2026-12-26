@@ -4,6 +4,16 @@ import { LinkButton } from '../../../components/standard';
 import { bajarExtension, extensionConectada } from './Lateral';
 import { useAhora } from './tiempo';
 
+const abrirWhatsApp = () => window.open('https://web.whatsapp.com/', '_blank', 'noopener');
+
+/** Qué falta hacer con un grupo desde la extensión (ADR-W653). */
+function textoGrupo({ rol, motivo, dias }) {
+    const cual = rol === 'antiguos' ? 'El grupo de antiguos' : 'El grupo de nuevos';
+    if (motivo === 'sin_vincular') return `${cual} no está vinculado con la extensión: abrilo en WhatsApp Web y tocá «Vincular al taller».`;
+    if (motivo === 'vieja') return `La lista del grupo de nuevos es de hace ${dias} ${dias === 1 ? 'día' : 'días'}: los que entraron después no tienen su número guardado.`;
+    return 'Del grupo de nuevos faltan los números: abrilo en WhatsApp Web y tocá «Leer la lista completa».';
+}
+
 export default function Avisos({ datos, problemas, onVer, onModal }) {
     const ahora = useAhora(60000);
     const t = datos.taller;
@@ -19,6 +29,9 @@ export default function Avisos({ datos, problemas, onVer, onModal }) {
         avisos.push(['mensajes', problemas.length === 1 ? `«${p.titulo}» ${p.motivo}.` : `Hay ${problemas.length} mensajes para corregir. El primero, «${p.titulo}», ${p.motivo}.`, 'Corregir', () => onVer(p.id)]);
     }
     if (!extensionConectada(datos.extension)) avisos.push(['extension', 'La extensión no está conectada: no se cuentan los grupos.', 'Bajarla', bajarExtension]);
+    else if (datos.extension_ultima && datos.extension.version !== datos.extension_ultima) {
+        avisos.push(['extension', `Hay una versión nueva de la extensión (${datos.extension_ultima}): lee todos los números del grupo.`, 'Bajarla', bajarExtension]);
+    } else (datos.grupos_revisar || []).forEach((g) => avisos.push([`grupo-${g.rol}`, textoGrupo(g), 'Abrir WhatsApp', abrirWhatsApp]));
     if (!avisos.length) return null;
     return (
         <ul className="tb-avisos">

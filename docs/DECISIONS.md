@@ -5676,3 +5676,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los turnos son los del link de Workshop en su propia sesión (closers), con caché de 90 s porque el cálculo tarda unos 9 s.
 - **Qué se pierde (nombrado):** durante la clase, a quien sale y vuelve se lo cuenta de corrido, porque pedir cada tramo es un pedido a Google por persona; se corrige al guardarse. Muchos no se reconocen: el 19/12, 6 de las 15 agendas se unieron con un asistente.
 - **Consecuencias:** `WorkshopAsistente` entra en las tablas que mueve `person_service.fusionar`.
+
+## ADR-W653: la extensión lee la lista completa del grupo, y Work avisa si un grupo quedó sin vincular o sin leer
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada, sin probar en el WhatsApp Web real · **Subsistema:** Workshop (`extension/whatsapp.js` 1.1.0, `extension_reglas.WHATSAPP['lista_completa']`, `extension_service.grupos_por_revisar`). Cambia ADR-W561.
+- **Contexto:** la extensión tomaba los miembros del renglón de arriba del grupo, que muestra a unos pocos: el 26/12 guardó 14 miembros y 7 teléfonos. Y ese día nadie supo hasta última hora que los grupos no estaban vinculados.
+- **Decisión:**
+  - Un botón en el panel del grupo, «Leer la lista completa»: abre la info, toca «Ver todos» y recorre la lista. Es un botón y no algo automático porque mueve la pantalla de quien está escribiendo.
+  - Lee solo lo que se ve en la página, sin usar los módulos internos de WhatsApp: es menos riesgo para la cuenta de Dari.
+  - Si lee menos de la mitad, no guarda y lo dice. Después de una lectura completa, el renglón de arriba solo suma números; otra completa reemplaza.
+  - Aviso en el tablero, en la ventanita y en el número del botón: grupo con link pero sin vincular; grupo de nuevos sin leer; o leído hace más de un día, el día de la clase. Con una versión vieja de la extensión, el aviso es bajar la nueva.
+- **Qué se pierde (nombrado):** a quien Dari tiene agendado WhatsApp lo muestra por nombre, así que su número no se guarda; el panel dice cuántos son. Los selectores se probaron con una página simulada.
+- **Consecuencias:** con más teléfonos, a las 24 h pasa más gente a «Lista antiguos» (ADR-W564).

@@ -91,12 +91,36 @@ def visto_de(usuario):
     return (usuario.dock_prefs or {}).get('extension') if usuario else None
 
 
+def grupos_por_revisar(evento, ahora=None):
+    """[{rol, motivo, dias?}] de los dos grupos del taller que ya tienen link: `sin_vincular` (la extensión no sabe cuál
+    es) y, solo el de nuevos, que es del que salen los teléfonos: `sin_leer` (falta la lista completa) o `vieja` (es el
+    día del taller y se leyó hace más de un día)."""
+    from app.services.workshop_avisos_service import _dia_local
+
+    ahora = ahora or datetime.utcnow()
+    por_rol = {g.get('rol'): g for g in (evento.wa_grupos or {}).values() if g.get('rol')}
+    salida = []
+    for rol, url in (('nuevos', evento.whatsapp_url), ('antiguos', evento.whatsapp_url_antiguos)):
+        if not url:
+            continue  # sin link ya se avisa que falta el grupo
+        grupo = por_rol.get(rol)
+        if not grupo:
+            salida.append({'rol': rol, 'motivo': 'sin_vincular'})
+        elif rol == 'nuevos' and not grupo.get('completa_at'):
+            salida.append({'rol': rol, 'motivo': 'sin_leer'})
+        elif rol == 'nuevos' and _dia_local(ahora) == evento.date:
+            pasaron = ahora - datetime.fromisoformat(grupo['completa_at'][:-1])
+            if pasaron > timedelta(days=1):
+                salida.append({'rol': rol, 'motivo': 'vieja', 'dias': pasaron.days})
+    return salida
+
+
 def _pendientes(evento, mensajes, ahora):
     from app.services.workshop_avisos_service import _dia_local
 
     hoy = _dia_local(ahora)
     # Los grupos por conjunto de anuncios son opcionales (ADR-W595): no cuentan como pendiente.
-    n = (not evento.whatsapp_url) + (not evento.whatsapp_url_antiguos)
+    n = (not evento.whatsapp_url) + (not evento.whatsapp_url_antiguos) + len(grupos_por_revisar(evento, ahora))
     for m in mensajes:
         momento = datetime.fromisoformat(m['momento'][:-1])
         n += (not m['enviado'] and momento <= ahora and _dia_local(momento) == hoy)
@@ -126,6 +150,7 @@ def estado(ahora=None):
         'links': _links(evento),
         # Los grupos por conjunto son opcionales (ADR-W595): la ventanita no los pide como faltantes.
         'grupos_faltan': [],
+        'grupos_revisar': grupos_por_revisar(evento, ahora),
         'conjuntos': [{'id': c['id'], 'nombre': c['nombre']} for c in conjuntos if c['activo']],
         'wa_grupos': {k: {**v, 'telefonos': None} for k, v in (evento.wa_grupos or {}).items()},
         'mensajes': mensajes,
@@ -201,7 +226,23 @@ def _en_el_grupo(evento, ahora):
             workshop_dari_service.anotar_conteo(evento, 'whatsapp_leads', total, ahora)
 
 
-def grupo_visto(nombre, participantes, ahora=None, yo=('Tú', 'You', 'Vos')):
+def _anotar_miembros(entrada, participantes, total, ahora, yo):
+    """Pone en `entrada` cuántos son y sus teléfonos. `total` llega cuando se leyó la lista completa: reemplaza lo que
+    había. El renglón de arriba del grupo muestra solo a algunos, así que después de una completa solo suma."""
+    otros = [str(p).strip() for p in participantes[:MAX_MIEMBROS] if str(p).strip() and str(p).strip() not in yo]
+    telefonos = {d for d in (_digitos(p) for p in otros) if len(d) >= 8}
+    if total:
+        entrada.update({'miembros': total - 1, 'leidos': len(otros), 'completa_at': _iso(ahora)})
+    elif entrada.get('completa_at'):
+        telefonos |= set(entrada.get('telefonos') or [])
+        entrada['miembros'] = max(entrada.get('miembros') or 0, len(otros))
+    else:
+        entrada['miembros'] = len(otros)
+    entrada.update({'telefonos': sorted(telefonos), 'con_telefono': len(telefonos), 'visto_at': _iso(ahora)})
+    return entrada['telefonos']
+
+
+def grupo_visto(nombre, participantes, ahora=None, yo=('Tú', 'You', 'Vos'), total=None):
     ahora = ahora or datetime.utcnow()
     nombre = (nombre or '').strip()[:120]
     if not nombre:
@@ -213,9 +254,8 @@ def grupo_visto(nombre, participantes, ahora=None, yo=('Tú', 'You', 'Vos')):
     if entrada.get('rol') == 'ninguno':
         return {'del_taller': False}
     if isinstance(participantes, list) and participantes:
-        otros = [str(p).strip() for p in participantes[:MAX_MIEMBROS] if str(p).strip() and str(p).strip() not in yo]
-        telefonos = sorted({d for d in (_digitos(p) for p in otros) if len(d) >= 8})
-        entrada.update({'miembros': len(otros), 'telefonos': telefonos, 'visto_at': _iso(ahora)})
+        total = total if isinstance(total, int) and 0 < total <= MAX_MIEMBROS else None
+        telefonos = _anotar_miembros(entrada, participantes, total, ahora, yo)
         if entrada.get('rol'):
             entrada['agendaron'] = _agendaron(evento, telefonos)
             _guardar_grupo(evento, nombre, entrada)

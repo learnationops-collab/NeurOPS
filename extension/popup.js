@@ -62,6 +62,17 @@ function taller(d) {
             el('div', 'sub', 'Crealos en WhatsApp Web: la extensión los reconoce y guarda el link.')));
     }
 
+    const revisar = (d.grupos_revisar || []).map((g) => {
+        const cual = g.rol === 'antiguos' ? 'el grupo de antiguos' : 'el grupo nuevo';
+        if (g.motivo === 'sin_vincular') return `Vincular ${cual}`;
+        return g.motivo === 'vieja' ? `Volver a leer la lista: es de hace ${g.dias} ${g.dias === 1 ? 'día' : 'días'}` : `Leer la lista completa: ${cual}`;
+    });
+    if (revisar.length) {
+        const ul = el('ul');
+        revisar.forEach((t) => ul.append(el('li', '', t)));
+        caja.push(seccion('Grupos para revisar', ul, el('div', 'sub', 'Abrí el grupo en WhatsApp Web: se hace desde el panel.')));
+    }
+
     const ahora = Date.now();
     const pendientes = d.mensajes.filter((m) => !m.enviado);
     const proximo = pendientes.find((m) => new Date(m.momento) > ahora - 60 * 60000);

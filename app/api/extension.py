@@ -7,7 +7,7 @@ exento de CSRF: un sitio ajeno no puede hacer que el navegador lo mande.
   · GET  /token                 → {token}: con la sesión de Work y el encabezado X-Work-Ext.
   · GET  /config                → versiones y reglas para leer WhatsApp Web y el Meet.
   · GET  /estado                → el taller de la semana como lo usa la extensión.
-  · POST /wa/grupo              → {nombre, participantes}: Dari abrió un grupo.
+  · POST /wa/grupo              → {nombre, participantes, total?}: Dari abrió un grupo. Con `total`, la lista completa.
   · POST /wa/vincular           → {nombre, rol, conjunto_id?, url?}: de qué es el grupo y su link.
   · POST /wa/enviado            → {mensaje_id, nombre}: el mensaje salió en ese grupo.
   · POST /meet/<id>             → {muestras, pitch_inicio?, pitch_fin?}: el contador del vivo.
@@ -109,7 +109,8 @@ def estado():
 @broadcast_taller_required
 def wa_grupo():
     datos = request.get_json(silent=True) or {}
-    return _escribir(lambda: jsonify(servicio.grupo_visto(datos.get('nombre'), datos.get('participantes'))),
+    return _escribir(lambda: jsonify(servicio.grupo_visto(datos.get('nombre'), datos.get('participantes'),
+                                                          total=datos.get('total'))),
                      'No se pudo leer el grupo')
 
 

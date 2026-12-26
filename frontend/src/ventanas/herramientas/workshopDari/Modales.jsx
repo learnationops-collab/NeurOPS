@@ -151,7 +151,7 @@ export function ModalAyuda({ onClose }) {
                 <p>Siempre hay dos talleres por delante. Cada uno se arma solo con su plan de recordatorios, la campaña a antiguos de lunes a sábado y los mensajes del grupo.</p>
                 <p>Lo que WhatsApp no deja hacer por API queda para vos: crear los grupos, pegar sus links y mandar los mensajes del grupo a su hora. Eso aparece en «Mensajes», en orden y con la marca de la hora actual.</p>
                 <p>En «Clase del…», arriba a la derecha, dejás listo el taller de la semana que viene: con la fecha y el grupo alcanza. En el reloj de al lado ves cómo le fue a cada taller.</p>
-                <p>Con la extensión «Work» de Chrome no tipeás los números: en WhatsApp Web reconoce los grupos del taller, cuenta los miembros, guarda el link de un grupo nuevo y te deja el mensaje escrito en la caja. En el Meet cuenta el vivo y vos marcás cuándo empieza y termina el pitch. <LinkButton onClick={bajarExtension}>Bajar la extensión (zip)</LinkButton>: descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y «Cargar descomprimida». Después abrí Work una vez y se conecta sola.</p>
+                <p>Con la extensión «Work» de Chrome no tipeás los números: en WhatsApp Web reconoce los grupos del taller, cuenta los miembros, guarda el link de un grupo nuevo, lee los números de todos con «Leer la lista completa» y te deja el mensaje escrito en la caja. En el Meet cuenta el vivo y vos marcás cuándo empieza y termina el pitch. <LinkButton onClick={bajarExtension}>Bajar la extensión (zip)</LinkButton>: descomprimila, abrí chrome://extensions, prendé «Modo de desarrollador» y «Cargar descomprimida». Después abrí Work una vez y se conecta sola.</p>
             </div>
         </Modal>
     );

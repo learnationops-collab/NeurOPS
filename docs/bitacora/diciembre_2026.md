@@ -1820,3 +1820,8 @@
 - Muestra quién está en la clase y desde cuándo, la curva contra la clase anterior, los turnos libres de los closers y quién agendó.
 - El pitch se marca desde ahí y se puede corregir. Al terminar queda la lista de quienes lo vieron y no agendaron.
 - Cada asistente se puede unir con su ficha: el sistema sugiere por nombre y una persona confirma. Queda para las próximas clases.
+
+### 26/12/2026 · Extensión «Work» 1.1.0: la lista completa del grupo (ADR-W653)
+- En el panel del grupo nuevo hay un botón para leer a todos los miembros y guardar sus números. Dice cuántos quedaron sin número y por qué.
+- «Workshop de la semana» y la extensión avisan si un grupo no está vinculado, si faltan sus números o si la lista es vieja el día de la clase.
+- Hay que bajar la versión nueva: el tablero lo avisa.
