@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -9,7 +9,7 @@ import {
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
-    CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen
+    CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Presentation
 } from 'lucide-react';
 import { IconButton, LinkButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
@@ -57,7 +57,9 @@ import ConfirmarVistas from './confirmar/ConfirmarVistas';
 import LlamadasVistas from './llamadas/LlamadasVistas';
 import { etapaDeConfirmacion } from './confirmar/etapas';
 import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
-import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
+import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
+
+const WorkshopVentana = lazy(() => import('../../ventanas/herramientas/workshopDari/WorkshopVentana'));
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
 
@@ -1596,6 +1598,8 @@ const CloserWorkflowPage = () => {
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
             marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
+        // El tablero de la clase, fijo y sin ventana (Mario, 26/12/2026, ADR-W657).
+        ...(esTriage ? [{ id: 'workshop', label: 'Workshop', Icono: Presentation }] : []),
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
         // su cartera: el dashboard comercial acotado a sus agendas (`alcance_de`, app/api/comercial.py).
         // Todas ocultas de fábrica, en Herramientas (ADR-W256); Abandonos se fija sola mientras haya por contactar.
@@ -2216,6 +2220,8 @@ const CloserWorkflowPage = () => {
                     /* El reporte único (docs/plan_reporte_unico.md): Hoy paso a paso + Historial (ADR-W431).
                        Cada cambio del día de hoy le avisa al dock para su marca. */
                     <ReporteSeccion onDia={actualizarMarcaDelReporte} onVerEn={esTriage ? undefined : verDesdeReporte} />
+                ) : activeView === 'workshop' ? (
+                    <Suspense fallback={null}><WorkshopVentana fija /></Suspense>
                 ) : activeView === 'abandonos' ? (
                     <TriageAbandonos />
                 ) : activeView === 'metricas' ? (

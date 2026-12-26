@@ -47,7 +47,7 @@ function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, 
     );
 }
 
-function Pantalla({ estado }) {
+function Pantalla({ estado, fija }) {
     const { datos } = estado;
     const t = datos.taller;
     const mensajes = useMensajes(t.id);
@@ -66,7 +66,7 @@ function Pantalla({ estado }) {
             <Segmented label="Vista" value={vista} options={VISTAS} onChange={setVista} />
             {vista === 'mensajes' && <Mensajes taller={t} mensajes={mensajes} problemas={problemas} elegido={elegido} setElegido={setElegido}
                 editando={editando} setEditando={setEditando} />}
-            {vista === 'vivo' && <EnVivo taller={t} />}
+            {vista === 'vivo' && <EnVivo taller={t} fija={fija} />}
             {vista === 'numeros' && (t.date === hoyTaller() ? <PestanaVivo estado={estado} /> : <Numeros taller={t} />)}
             {vista === 'broadcasts' && <Broadcasts broadcast={mensajes.datos?.broadcast} />}
             {modal === 'siguiente' && <ModalSiguiente estado={estado} onClose={cerrar} />}
@@ -77,11 +77,12 @@ function Pantalla({ estado }) {
     );
 }
 
-export default function WorkshopVentana() {
+/** `fija`: en una sección de la página y no en su ventana (ADR-W657). */
+export default function WorkshopVentana({ fija = false }) {
     const estado = useWorkshopDari();
     const { datos, error } = estado;
     if (error && !datos) return <EmptyState title={error} />;
     if (!datos) return <EmptyState title="Cargando el taller…" />;
     if (!datos.taller) return <EmptyState title="Todavía no hay talleres cargados" />;
-    return <Pantalla key={datos.taller.id} estado={estado} />;
+    return <Pantalla key={datos.taller.id} estado={estado} fija={fija} />;
 }

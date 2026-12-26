@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop en el inicio de Dari · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup (26/12/2026, Sales Team): la franja de Workshop arriba de Confirmar. Datos de ejemplo. La franja dice una sola
+   cosa por zona: cuánto falta, qué toca hacer, cómo viene. Cambia con el momento de la clase. */
+:root{--ahora:var(--ln-brand,#FF3FA4);--mal:var(--ln-warning,#d9a441);--ok:var(--ln-success,#2fbf8f);
+ --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--bd:var(--ln-border-main,rgba(255,255,255,.15))}
+*{box-sizing:border-box}h1,h2,p,ul{margin:0;padding:0;list-style:none}
+body{margin:0;min-height:100vh;font-family:Montserrat,system-ui,sans-serif;color:var(--t1);background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e)) fixed}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--ahora);outline-offset:2px}
+.mk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;background:#0a0e30;color:#fff;font-size:12.5px;font-weight:600}
+.mk button{padding:5px 11px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:none}.mk button.on{background:#fff;color:#0a0e30}.mk span{margin:0 4px 0 14px;opacity:.7}
+main{max-width:1280px;margin:0 auto;padding:24px 28px 110px}
+
+.fr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 44px;align-items:center;padding-bottom:22px;margin-bottom:24px;border-bottom:1px solid var(--bd)}
+.fr .cuando{font-size:13px;font-weight:600;color:var(--t2)}
+.fr .cuenta{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr .cuenta small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--t2);margin-left:8px}
+.toca h2{font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.toca p{font-size:14px;color:var(--t2);margin-top:3px}
+.toca .rot{font-size:13px;font-weight:700;color:var(--t2);margin:0 0 2px}.toca .rot.ya{color:var(--ahora)}
+.acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.b{min-height:38px;padding:0 15px;border:1px solid var(--bd);border-radius:11px;background:none;font-size:13.5px;font-weight:700;white-space:nowrap}
+.b.p{background:var(--ahora);border-color:var(--ahora);color:#fff}.b:hover{border-color:var(--t1)}
+.pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--t2);font-variant-numeric:tabular-nums}
+.pie b{color:var(--t1);font-weight:700}.pie li{display:flex;align-items:center;gap:7px}
+.pie .mal{color:var(--t1);font-weight:600}.pie .mal button{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pie svg{width:16px;height:16px;color:var(--mal);flex-shrink:0}
+
+.conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.conf h3{margin:0 0 10px;font-size:14px;font-weight:700}.conf h3 span{color:var(--t2);font-weight:600}
+.lead{height:74px;margin-bottom:10px;border:1px solid var(--bd);border-radius:14px;background:rgba(127,127,160,.08);padding:12px 14px;font-size:14px;font-weight:700}.lead small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--t2)}
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:7px;border:1px solid var(--bd);border-radius:18px;background:var(--ln-popover-bg,#121852)}
+.dock button{border:0;background:none;padding:9px 15px;border-radius:12px;font-size:13px;font-weight:700;color:var(--t2)}.dock .on{background:rgba(127,127,170,.25);color:var(--t1)}
+@media(max-width:860px){.fr{grid-template-columns:1fr}.acc{justify-content:flex-start}.conf{grid-template-columns:1fr}.dock{max-width:96vw;overflow-x:auto}}
+</style></head><body>
+<div class="mk">Momento <button data-m="lejos" class="on">Entre semana</button><button data-m="dia">Hoy hay clase</button><button data-m="ya">Falta media hora</button><button data-m="vivo">En vivo</button><button data-m="post">Al terminar</button><span>Tema</span><button id="tema">Claro / oscuro</button></div>
+<main>
+ <section class="fr" aria-label="Workshop de la semana" id="fr"></section>
+ <div class="conf">
+  <div><h3>Por contactar <span>4</span></h3><div class="lead">Lead de ejemplo 1<small>Hoy 15:00, con Eli</small></div><div class="lead">Lead de ejemplo 2<small>Hoy 16:30, con Marlon</small></div></div>
+  <div><h3>Conversando <span>2</span></h3><div class="lead">Lead de ejemplo 3<small>Mañana 10:00, con Pau</small></div></div>
+  <div><h3>Confirmados <span>5</span></h3><div class="lead">Lead de ejemplo 4<small>Hoy 18:00, con Eli</small></div><div class="lead">Lead de ejemplo 5<small>Mañana 12:00, con Pau</small></div></div>
+ </div>
+</main>
+<nav class="dock" aria-label="Secciones"><button class="on">Confirmar</button><button>Llamadas</button><button>Seguir</button><button>Workshop</button><button>Reporte</button></nav>
+<script>
+const AV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg>';
+const mal=(t,a)=>`<li class="mal">${AV}${t} <button>${a}</button></li>`;
+const M={
+ lejos:['Clase del sábado 02/01, 17:00 de Brasil','2 d 23 h','para la clase','Lo próximo','Bienvenida al grupo','Hoy a las 19:00 de Brasil (18:00 tuya)','<button class="b">Ver el mensaje</button><button class="b">Abrir Workshop</button>',
+  `<li>Invitación: <b>851</b> enviadas, <b>38</b> se anotaron, <b>9</b> se dieron de baja</li><li>Grupo nuevo: <b>41</b></li>`+mal('3 mensajes no tienen texto.','Escribirlos')],
+ dia:['Hoy, 17:00 de Brasil (16:00 tuya)','6 h 20 min','para la clase','Lo próximo','Falta poco, prepará tus preguntas','A las 12:00 de Brasil (11:00 tuya), a los dos grupos','<button class="b">Ver el mensaje</button><button class="b">Abrir Workshop</button>',
+  `<li>Grupo nuevo: <b>96</b></li><li>Invitación: <b>52</b> se anotaron</li>`+mal('La lista del grupo es de ayer.','Abrir WhatsApp')],
+ ya:['Hoy, 17:00 de Brasil (16:00 tuya)','28 min','para la clase','Ahora te toca','Faltan 30 minutos','Hace 2 min, a los dos grupos','<button class="b p">Copiar y abrir el grupo</button><button class="b">Ya lo mandé</button><button class="b">Abrir Workshop</button>',
+  `<li>Ya entraron a la sala: <b>12</b></li><li>Después sigue «Faltan 15 minutos», a las 16:45 de Brasil</li>`],
+ vivo:['En vivo desde las 17:00 de Brasil','58','en la sala ahora','Ahora te toca','Marcar cuándo empieza el pitch','La clase pasada empezó al minuto 85','<button class="b p">Empezó el pitch</button><button class="b">Ver quiénes están</button>',
+  `<li>La clase pasada, a esta altura: <b>52</b></li><li>Agendaron: <b>3</b></li><li>Turnos libres hoy: <b>7</b></li>`],
+ post:['La clase terminó a las 19:10 de Brasil','23','agendas','Ahora te toca','Escribirles a 24 que vieron el pitch y no agendaron','Quedaron hasta el final','<button class="b p">Ver la lista</button><button class="b">Abrir Workshop</button>',
+  `<li>Pico: <b>64</b></li><li>Hasta el final del pitch: <b>24 de 46</b></li><li>Clase siguiente: sábado 09/01</li>`+mal('A la clase siguiente le falta el grupo.','Cargarlo')]};
+const ver=m=>{const[c,n,s,r,h,p,a,pie]=M[m];fr.innerHTML=`<div><p class="cuando">${c}</p><p class="cuenta">${n}<small>${s}</small></p></div><div class="toca"><p class="rot ${r.startsWith('Ahora')?'ya':''}">${r}</p><h2>${h}</h2><p>${p}</p></div><div class="acc">${a}</div><ul class="pie">${pie}</ul>`;
+ document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m))};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ver(b.dataset.m));
+tema.onclick=()=>{const d=document.documentElement;d.dataset.temaModo=d.dataset.temaModo==='claro'?'oscuro':'claro'};
+ver('lejos');
+</script></body></html>

@@ -88,13 +88,13 @@ function Agendas({ datos }) {
     });
 }
 
-export default function EnVivo({ taller }) {
+export default function EnVivo({ taller, fija = false }) {
     const sala = useSala(taller.id);
     const [ficha, setFicha] = useState(null);
     const { datos, error } = sala;
     // La ventana va por encima de la ficha: se minimiza mientras tanto, como en «Buscar lead».
-    const verFicha = (uuid) => { setFicha(uuid); minimizarVentana('workshop'); };
-    const cerrarFicha = () => { setFicha(null); abrirVentana('workshop'); };
+    const verFicha = (uuid) => { setFicha(uuid); if (!fija) minimizarVentana('workshop'); };
+    const cerrarFicha = () => { setFicha(null); if (!fija) abrirVentana('workshop'); };
     if (!datos) return <EmptyState title={error || 'Leyendo la sala…'} />;
     if (!datos.taller) return <EmptyState title="Se ve desde una hora antes de la clase" />;
     const otra = datos.taller.id !== taller.id;

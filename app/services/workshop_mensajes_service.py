@@ -186,19 +186,63 @@ def marcar(mensaje, enviado, usuario_id):
     db.session.commit()
 
 
+def _botones(lotes):
+    """{lote: {se_anotaron, bajas}}: qué tocó o escribió primero cada uno que respondió (ADR-W657)."""
+    from app.models.whatsapp import WaEnvio
+    from app.whatsapp import audiencia
+    salida = {}
+    if not lotes:
+        return salida
+    for lote, texto, n in (db.session.query(WaEnvio.lote, WaEnvio.respuesta, db.func.count(WaEnvio.id))
+                           .filter(WaEnvio.lote.in_(lotes), WaEnvio.respuesta.isnot(None))
+                           .group_by(WaEnvio.lote, WaEnvio.respuesta)):
+        clave = 'se_anotaron' if texto in audiencia.ANOTARSE else 'bajas' if audiencia.es_baja(texto) else None
+        if clave:
+            fila = salida.setdefault(lote, {'se_anotaron': 0, 'bajas': 0})
+            fila[clave] += n
+    return salida
+
+
+def _invitaciones(evento):
+    """La invitación de la campaña como filas de la misma tabla: las tandas que salieron y los días que faltan."""
+    from app.models.whatsapp_campana import WaCampana, WaCampanaTanda
+    from app.whatsapp import campana, taller
+    tandas = WaCampanaTanda.query.filter_by(event_id=evento.id).order_by(WaCampanaTanda.dia).all()
+    lotes = [t.lote for t in tandas]
+    conteos, botones = taller._conteos(lotes), _botones(lotes)
+    filas = [{'id': f'c{t.id}', 'nombre': 'Invitación a la lista', 'estado': 'lanzado', 'tipo': 'plantilla',
+              'a_quien': 'lista', 'momento': taller._iso(t.creado_en), 'por_estado': conteos.get(t.lote, {}),
+              **botones.get(t.lote, {})} for t in tandas]
+    c = WaCampana.query.first()
+    if c is None or not c.activa or not evento.inicio_at:
+        return filas
+    ahora, hechos = datetime.utcnow(), {t.dia for t in tandas}
+    for dia in campana.dias_de(c, evento):
+        hora, minuto = (int(x) for x in c.hora.split(':'))
+        cuando = (datetime(dia.year, dia.month, dia.day, hora, minuto, tzinfo=campana.ZONA)
+                  .astimezone(campana.UTC).replace(tzinfo=None))
+        if dia not in hechos and cuando > ahora:
+            filas.append({'id': f'd{dia.isoformat()}', 'nombre': 'Invitación a la lista', 'estado': 'programado',
+                          'tipo': 'plantilla', 'a_quien': 'lista', 'momento': taller._iso(cuando), 'por_estado': {}})
+    return filas
+
+
 def broadcast_de(evento):
-    """Los pasos del broadcast del taller con su momento, y el tope de envíos de hoy. Sin plan, pasos vacíos."""
+    """Los pasos del broadcast del taller y la invitación de la campaña, con su momento y sus resultados, y el tope de
+    envíos de hoy. Sin plan, solo la invitación."""
     from app.whatsapp import envios, taller
 
     plan = taller.plan_de(evento, crear=False)
-    pasos = []
+    pasos = _invitaciones(evento)
     if plan:
-        conteos = taller._conteos([p.lote for p in plan.pasos if p.lote])
+        lotes = [p.lote for p in plan.pasos if p.lote]
+        conteos, botones = taller._conteos(lotes), _botones(lotes)
         for p in plan.pasos:
             cuando = taller.momento(p, evento)
             pasos.append({'id': p.id, 'nombre': p.nombre or p.plantilla or 'Mensaje', 'estado': p.estado,
                           'tipo': p.tipo, 'a_quien': p.a_quien, 'momento': taller._iso(cuando),
-                          'por_estado': conteos.get(p.lote, {}) if p.lote else {}})
+                          'por_estado': conteos.get(p.lote, {}) if p.lote else {},
+                          **botones.get(p.lote, {})})
     return {
         'pasos': pasos,
         'etiqueta': plan.etiqueta if plan else taller.etiqueta_de(evento),

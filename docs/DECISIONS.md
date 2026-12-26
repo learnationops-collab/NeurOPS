@@ -5723,3 +5723,12 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - «Listo · 100% confirmado» ya no exige pasar antes por Contactado, tampoco en la ficha de los closers.
 - **Qué se pierde (nombrado):** Confirmaciones ya no cuenta a cuántos se contactó. Si se le escribe por fuera de Work, la agenda sigue «Por contactar» en el tablero hasta confirmarla. El primer mensaje automático (ADR-W644, apagado) tampoco la pasa a Contactado.
 - **Consecuencias:** sin migración. Las notas viejas de ese WhatsApp también aparecen en la ficha, en «Notas para la llamada».
+
+## ADR-W657: Workshop es una sección fija del espacio de Dari, y cada broadcast dice cuántos se anotaron y cuántos se dieron de baja
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada; la franja en el inicio, propuesta (mockup en `docs/mockups/workshop-inicio-dari/`) · **Subsistema:** Workshop (`CloserWorkflowPage.jsx`, `ventanas/herramientas/workshopDari/`, `workshop_mensajes_service.broadcast_de`). Sigue a ADR-W650.
+- **Contexto:** Sales Team del 26/12. Mario pidió que Workshop no se abra como ventana sino que esté siempre en la pantalla de Dari, y que Dari vea cuántos tocaron el botón de cada mensaje.
+- **Decisión:**
+  - Sección «Workshop» en la barra de abajo de triage, con el mismo tablero. La ventana sigue para los demás roles y para abrirla desde un aviso.
+  - En Broadcasts, «Se anotaron» y «Se dieron de baja» salen de lo primero que tocó o escribió cada persona. La invitación de la campaña entra en la misma tabla, también cuando todavía no salió.
+- **Qué se pierde (nombrado):** quien contesta otra cosa y después toca el botón cuenta solo en «Respondieron». No se sabe cuántos abren el link de «Agregar a Calendar»: esa página no registra visitas y su código está en otro repositorio.
