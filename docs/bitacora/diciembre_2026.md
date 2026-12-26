@@ -1801,3 +1801,7 @@
 ### 26/12/2026 · Workshops en hora de Brasil (ADR-W649)
 - Crear, programar y editar talleres, «Workshop de la semana» y el broadcast del taller usan la hora de Brasil para todos, y la pantalla lo dice. Antes dependía de la compu: Dari los cargaba en hora de Venezuela.
 - Los talleres ya cargados no se mueven, y lo que reciben los leads no cambia.
+
+### 26/12/2026 · Workshop de la semana: la hora de Mario y la de Dari con bandera
+- Arriba de la ventana, la hora del taller va con la bandera de Brasil (Mario, la principal, en grande) y al lado la de Venezuela (Dari). Lo mismo al editar este taller o el siguiente, y cambia mientras se escribe.
+- Datos en producción: el taller del 26/12 pasó de las 13:30 a las 14:30 de Brasil, y la landing lo toma sola.

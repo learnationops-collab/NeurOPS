@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, HelpCircle, History } from 'lucide-react';
 import { Button, Chip, EmptyState, IconButton, Input, LinkButton, Modal, ModalHeader, toast } from '../../../components/standard';
+import { aInicioUtc } from '../../../pages/admin/workshop/agendaTaller';
 import AnalisisTaller from './AnalisisTaller';
+import HoraTaller from './HoraTaller';
 import { bajarExtension } from './Lateral';
 import { diaCorto, horaEn, inicioLocal, mensajeDe, NOMBRE_ZONA, ZONA_TALLER, ZONAS } from './useWorkshopDari';
 
@@ -23,6 +25,7 @@ function FormTaller({ taller, completo, onGuardar, onListo }) {
     const [ocupado, setOcupado] = useState(false);
     const campo = (k) => ({ value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) });
     const cambio = Object.keys(f).some((k) => f[k] !== inicial[k]);
+    const inicio = aInicioUtc(...f.inicio.split('T'));   // lo que se está editando, no lo guardado
     const guardar = () => {
         const cambios = { inicio_at: f.inicio || null, whatsapp_url: f.nuevos, whatsapp_url_antiguos: f.antiguos };
         if (completo) cambios.meet_url = f.meet;
@@ -35,8 +38,9 @@ function FormTaller({ taller, completo, onGuardar, onListo }) {
     return (
         <div className="ws-form">
             <label className="ws-campo"><span className="ws-lbl">Fecha y hora de {NOMBRE_ZONA}</span><Input type="datetime-local" {...campo('inicio')} /></label>
-            {taller.inicio_at && (
-                <span className="ws-paises">{ZONAS.map((z) => <Chip key={z.zona} subtle>{horaEn(taller.inicio_at, z.zona)} {z.rotulo}</Chip>)}</span>
+            <HoraTaller inicio={inicio} />
+            {inicio && (
+                <span className="ws-paises">{ZONAS.map((z) => <Chip key={z.zona} subtle>{horaEn(inicio, z.zona)} {z.rotulo}</Chip>)}</span>
             )}
             <label className="ws-campo"><span className="ws-lbl">Grupo de WhatsApp</span><Input placeholder="https://chat.whatsapp.com/…" {...campo('nuevos')} /></label>
             <label className="ws-campo"><span className="ws-lbl">Grupo de antiguos (el de la invitación)</span><Input placeholder="https://chat.whatsapp.com/…" {...campo('antiguos')} /></label>
