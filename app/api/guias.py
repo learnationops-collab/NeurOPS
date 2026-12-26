@@ -8,6 +8,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app import db
+from app.models import get_impersonation_state
 from app.models.guia import CRITICA, NORMAL, Guia, GuiaAsignacion, GuiaProgreso
 from app.services import guias_impacto
 
@@ -112,6 +113,8 @@ def progreso(guia_id):
         vistos = max(0, min(int((request.get_json(silent=True) or {}).get('vistos', 0)), len(g.pasos or [])))
     except (TypeError, ValueError):
         return jsonify({'message': 'vistos inválido'}), 400
+    if get_impersonation_state()[0]:  # verla simulando no la da por vista a la persona
+        return jsonify({'message': 'Simulando no se guarda el avance'}), 403
     p = progreso_de(g, current_user)
     p.pasos_vistos = max(p.pasos_vistos or 0, vistos)
     # Con práctica, llegar al último paso no la termina: la termina aprobar la evaluación.

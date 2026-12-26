@@ -101,8 +101,8 @@ export function GuiasProvider({ children }) {
                 ? { ...g, vistos, pendiente: g.pendiente && vistos < (g.pasos || []).length, obligatoria: g.obligatoria && vistos < (g.pasos || []).length } : g));
             return { ...d, guias, pendientes: contarPendientes(guias) };
         });
-        enFila(() => api.post(`/guias/${guia.id}/progreso`, { vistos }, { skipBugReport: true }));
-    }, [datos.guias, enFila]);
+        if (!simulando) enFila(() => api.post(`/guias/${guia.id}/progreso`, { vistos }, { skipBugReport: true }));
+    }, [datos.guias, enFila, simulando]);
 
     const valor = useMemo(() => ({
         ...datos, pendingCount: datos.pendientes, biblioteca, editor, enCurso,

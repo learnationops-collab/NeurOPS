@@ -1856,3 +1856,7 @@
 - En la lista de conversaciones, el contador de seguimientos y su reloj se ven enteros y no aparece una barra horizontal al pasar el mouse ([lista.css](../../frontend/src/pages/inbox/conversaciones/lista.css)).
 - El aviso de lista vacía, sin emoji ([Conversaciones.jsx](../../frontend/src/pages/inbox/Conversaciones.jsx)).
 - Guía «Que nadie quede sin seguimiento» activa para setters (vence el 02/01/2027); la anterior, «Seguimientos: usarlos y ajustarlos», quedó archivada. Punto de partida de los últimos 14 días: Pau y Eli siguieron al 66 % de sus leads en silencio de Conexión en adelante; meta 85 %.
+
+### 26/12/2026 · Guía de Workshop con la pantalla nueva
+- «La clase de cada semana, de punta a punta» para triage: 12 pasos sobre la pantalla de hoy (inicio, mensajes, En vivo, Broadcasts y la extensión). Reemplaza a «Workshop de la semana y la extensión», que hablaba de botones que ya no existen y quedó archivada.
+- Mirar una guía simulando a alguien ya no se la marca como vista a esa persona ([guias.py](../../app/api/guias.py), [GuiasContext.jsx](../../frontend/src/guias/GuiasContext.jsx)).
