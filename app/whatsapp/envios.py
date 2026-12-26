@@ -3,7 +3,7 @@ plantilla aprobada y manda a los próximos N. Todo queda en `WaEnvio` (una fila 
 
   · «Enviar» deja las filas en «pendiente» con un `lote` y el reloj del motor las manda de a POR_VUELTA por
     vuelta (una por minuto). «Frenar» borra las pendientes del lote: no salieron, vuelven con el mismo CSV.
-  · TOPE_DIARIO es del número y cuenta PERSONAS distintas en las últimas 24 h, como Meta (ADR-W259): el segundo
+  · TOPE_DIARIO es del número y cuenta PERSONAS distintas en las últimas 24 h, como lo hace Meta (ADR-W259): el segundo
     recordatorio del día a la misma persona no suma. Una fila pendiente de una persona nueva espera si el tope
     está lleno; si tiene `vence_en` (los pasos de un taller) y vence, no sale.
   · Un número va una sola vez: si ya tiene una fila que no falló, el CSV lo saltea. Los alumnos con suscripción
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 ZONA = ZoneInfo('America/Argentina/Buenos_Aires')
 POR_VUELTA = 40  # un recordatorio de 10 minutos antes no puede tardar media hora en salir
-TOPE_DIARIO = 250  # el tope de Meta en este nivel; se usa entero desde la estrategia del 30/11
+TOPE_DIARIO = 2000  # nuestro, no de Meta (deja 10.000 desde el 26/12): que un error no le llegue a miles
 VENTANA = timedelta(hours=24)
 
 
@@ -206,7 +206,8 @@ def enviar_tanda(ahora=None, cliente=None):
         e.estado, e.error, e.actualizado_en = WaEnvio.FALLO, 'No salió a tiempo (tope del día o reloj parado)', ahora
     # Un broadcast (ADR-W522) sale de 9 a 21 h de Argentina y no antes de su hora programada.
     from app.whatsapp.broadcasts import lotes_que_esperan
-    esperan = lotes_que_esperan(ahora)
+    from app.whatsapp.campana_prueba import lotes_en_espera
+    esperan = lotes_que_esperan(ahora) | lotes_en_espera(ahora)
     pendientes = (WaEnvio.query.filter(WaEnvio.estado == WaEnvio.PENDIENTE,
                                        *([~WaEnvio.lote.in_(esperan)] if esperan else []))
                   .order_by(WaEnvio.vence_en.is_(None), WaEnvio.vence_en, WaEnvio.id).limit(POR_VUELTA * 10).all())

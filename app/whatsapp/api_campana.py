@@ -1,7 +1,9 @@
 """/api/whatsapp/campana: la campaña del taller y los próximos talleres (ADR-W539). Con el permiso del broadcast del taller.
 
   · GET  /campana                          → {config, taller (el próximo, con su reparto), proximos, hoy}
-  · PUT  /campana                          → {activa?, talleres_auto?, por_dia?, plantilla?, idioma?, parametros?}
+  · PUT  /campana                          → {activa?, talleres_auto?, por_dia?, plantilla?, idioma?, parametros?,
+                                              unica?: 'YYYY-MM-DD' o null}
+  · POST /campana/seguir                   → «Mandar el resto» de una tanda frenada (ADR-W655).
   · POST /campana/lista                    → {csv} | {numeros}: suma a la lista de la campaña.
   · POST /campana/talleres/<id>/grupo      → {url}: el link del grupo al que lleva la invitación.
   · POST /campana/talleres/<id>/saltear    → «No hay taller esa semana».
@@ -15,7 +17,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.decorators import broadcast_taller_required
 from app.models import WorkshopEvent
-from app.whatsapp import campana, envios, talleres_auto
+from app.whatsapp import campana, campana_prueba, envios, talleres_auto
 from app.whatsapp.api import _filas, bp
 
 
@@ -45,6 +47,14 @@ def campana_guardar():
         campana.guardar(campana.config(), request.get_json(silent=True) or {})
     except campana.CampanaInvalida as e:
         return _error(e)
+    return _todo()
+
+
+@bp.route('/campana/seguir', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def campana_seguir():
+    campana_prueba.seguir()
     return _todo()
 
 

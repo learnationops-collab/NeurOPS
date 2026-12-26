@@ -18,7 +18,7 @@ const TEMAS = [
         <p>Las bajas, los números del equipo y a los que WhatsApp no les entrega quedan afuera de todo envío.</p>
     </>],
     ['cupo', 'El cupo', <>
-        <p>El número puede escribirle a 250 personas distintas en 24 h, sumando todo. La campaña usa hasta lo que diga «Por día» y deja el resto para estudiantes y recordatorios. Sale de 9 a 21 h de Argentina; lo que no entra ese día vuelve a la lista y sale al día siguiente.</p>
+        <p>El número le escribe hasta a 2.000 personas distintas en 24 h, sumando todo. Es un tope nuestro: Meta deja 10.000. Si la tanda es de más de 250, salen unas 100, espera una hora y sigue si no hubo problemas. La campaña usa hasta lo que diga «Por día» y deja el resto para estudiantes y recordatorios. Sale de 9 a 21 h de Argentina; lo que no entra ese día vuelve a la lista y sale al día siguiente.</p>
     </>],
     ['estudiantes', 'Mensajes a estudiantes', <>
         <p>Contesta Dari (triage) y no se descartan alumnos. Los estudiantes se eligen por su suscripción (Work) y por su actividad y programa (la Academia, en el momento).</p>

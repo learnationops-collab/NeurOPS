@@ -1826,3 +1826,4 @@
 - «Workshop de la semana» y la extensión avisan si un grupo no está vinculado, si faltan sus números o si la lista es vieja el día de la clase.
 - Hay que bajar la versión nueva: el tablero lo avisa.
 - **26/12/2026 — Lista de la campaña de workshops (ADR-W654):** el descarte «clientes» toma solo a los que compraron, no a todos los que tienen ficha. Entra a «Lista antiguos» todo el grupo del taller, también los que agendaron, y se suman los números que se lean hasta 7 días después. «Desuscribirme» y el bloqueo de marketing desde WhatsApp cuentan como baja.
+- **26/12/2026 — Invitación al taller en un solo día (ADR-W655):** se elige una fecha y sale toda la lista, primero unas 100 y el resto una hora después si no hubo problemas. El tope del número pasa de 250 a 2.000 personas por día.

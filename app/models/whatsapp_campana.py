@@ -25,6 +25,8 @@ class WaCampana(db.Model):
     por_dia = db.Column(db.Integer, nullable=False, default=215)
     hora = db.Column(db.String(5), nullable=False, default='09:00')  # de Argentina
     dias = db.Column(db.JSON, nullable=True)  # días de la semana en que sale (0 = lunes); por defecto lunes a sábado
+    # Con fecha, la invitación sale entera ese día y ningún otro (ADR-W655); vacía, se reparte en `dias`.
+    unica = db.Column(db.Date, nullable=True)
     sin_taller = db.Column(db.JSON, nullable=True)  # ['YYYY-MM-DD'] que no se vuelven a crear
     actualizado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -38,4 +40,6 @@ class WaCampanaTanda(db.Model):
     dia = db.Column(db.Date, nullable=False)  # el día de Argentina en que salió
     lote = db.Column(db.String(36), nullable=False, unique=True)
     cantidad = db.Column(db.Integer, nullable=False, default=0)
+    # Una tanda grande espera después de la prueba: None sin revisar, 'ok' sigue, otro texto = por qué se frenó.
+    freno = db.Column(db.String(200), nullable=True)
     creado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

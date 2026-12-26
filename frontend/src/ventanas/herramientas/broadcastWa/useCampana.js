@@ -26,6 +26,7 @@ export function useCampana() {
     return {
         datos, error, recargar: pedir,
         guardar: (cambios) => con(api.put('/whatsapp/campana', cambios)),
+        seguir: () => con(api.post('/whatsapp/campana/seguir')),
         sumarLista: (csv) => api.post('/whatsapp/campana/lista', { csv }).then((r) => { pedir(); return r.data.carga; }),
     };
 }

@@ -55,7 +55,7 @@ function Historial2({ onVolver }) {
 }
 
 function Cabecera({ hoy, onAyuda }) {
-    const tope = hoy?.tope || 250;
+    const tope = hoy?.tope || 2000;
     const usados = hoy?.usados || 0;
     return (
         <header className="bwc-cabecera">
@@ -64,7 +64,7 @@ function Cabecera({ hoy, onAyuda }) {
             <BotonAyuda tema="campana" onAyuda={onAyuda} grande />
             <span className="bwz-pie-sp" />
             {hoy && (
-                <span className="bwc-cupo" data-tip="El tope es del número: 250 personas distintas en 24 h, sumando todo lo que sale">
+                <span className="bwc-cupo" data-tip="El tope es nuestro: 2.000 personas distintas en 24 h, sumando todo lo que sale. Meta deja 10.000">
                     <span><small>Cupo de las próximas 24 h</small><b>{Math.max(0, tope - usados)} libres</b> <small>de {tope}</small></span>
                     <span className="bwc-barra bwc-barra--cupo"><i style={{ width: `${Math.min(100, (usados / tope) * 100)}%`, background: 'var(--ln-info, #5b7cff)' }} /></span>
                 </span>

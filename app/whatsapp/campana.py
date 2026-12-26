@@ -9,12 +9,14 @@
     entrega, el equipo, alumnos, clientes, los que agendaron en los últimos 30 días, los que escribieron en los últimos
     7 (están hablando con un setter) y los que no leyeron las últimas 3 invitaciones (descansan un mes).
   · Orden: primero los que alguna vez contestaron, después los más nuevos.
+  · Con `WaCampana.unica` (ADR-W655) sale toda junta ese día y ningún otro; una tanda grande va con prueba
+    (`campana_prueba`).
   · Sin link del grupo la tanda no sale: la invitación lo lleva.
 """
 import logging
 import math
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from app import db
 from app.automatizaciones.modelos import IgContacto, IgMensaje
@@ -23,7 +25,7 @@ from app.models.tag import TARGET_IG_CONTACT
 from app.models.whatsapp import WaEnvio
 from app.models.whatsapp_campana import WaCampana, WaCampanaTanda
 from app.services import tags_service
-from app.whatsapp import audiencia, taller
+from app.whatsapp import audiencia, campana_prueba, taller
 from app.whatsapp.cliente import PREFIJO, normalizar, telefono_de
 
 ZONA, UTC = taller.ZONA, taller.UTC
@@ -31,7 +33,7 @@ DIAS = [0, 1, 2, 3, 4, 5]  # lunes a sábado (ADR-W542)
 PARAMETROS = ['fecha', 'hora', 'grupo']
 DIAS_CHARLA = 7  # quien escribió hace menos que esto está hablando con un setter
 SIN_LEER, DESCANSO = 3, 30  # tantas invitaciones seguidas sin leer → tantos días sin recibir
-MAX_POR_DIA = 250
+MAX_POR_DIA = 2000
 CIERRE = 21  # pasada esta hora de Argentina, la tanda del día ya no sale
 MOTIVOS = ('ya', 'bajas', 'no_entrega', 'equipo', 'alumnos', 'clientes', 'agendados', 'charla', 'descansan')
 
@@ -66,6 +68,11 @@ def guardar(c, datos):
         if not 1 <= por_dia <= MAX_POR_DIA:
             raise CampanaInvalida(f'«Por día» va de 1 a {MAX_POR_DIA}')
         c.por_dia = por_dia
+    if 'unica' in datos:
+        try:
+            c.unica = date.fromisoformat(datos['unica']) if datos['unica'] else None
+        except (TypeError, ValueError):
+            raise CampanaInvalida('La fecha no es válida')
     if (datos.get('plantilla') or '').strip():
         c.plantilla, c.idioma = datos['plantilla'].strip()[:120], (datos.get('idioma') or 'es').strip()
         c.variantes = None  # elegir una a mano deja de rotar
@@ -97,7 +104,7 @@ def dias_de(c, evento):
     previo = anterior(evento)
     hora = _local(evento.inicio_at).strftime('%H:%M') if evento.inicio_at else None
     dias = [evento.date - timedelta(days=k) for k in range(6, -1, -1)]
-    return [d for d in dias if d.weekday() in (c.dias or DIAS) and (previo is None or d > previo.date)
+    return [d for d in dias if (d == c.unica if c.unica else d.weekday() in (c.dias or DIAS)) and (previo is None or d > previo.date)
             and (d < evento.date or (hora and c.hora < hora))]
 
 
@@ -269,7 +276,7 @@ def sumar_a_la_lista(c, filas, usuario_id, ahora):
 def config_json(c):
     return {'activa': c.activa, 'talleres_auto': c.talleres_auto, 'etiqueta': c.etiqueta, 'plantilla': c.plantilla,
             'idioma': c.idioma, 'variantes': c.variantes or [], 'parametros': c.parametros or [], 'por_dia': c.por_dia, 'hora': c.hora,
-            'dias': c.dias or DIAS}
+            'dias': c.dias or DIAS, 'unica': c.unica.isoformat() if c.unica else None}
 
 
 def _conteo(lotes):
@@ -323,7 +330,7 @@ def resumen(ahora=None):
         'id': evento.id, 'nombre': evento.name, 'fecha': evento.date.isoformat(),
         'inicio_at': taller._iso(evento.inicio_at), 'etiqueta': plan.etiqueta, 'variables': taller.valores(evento),
         'plantilla': plantilla_de(c, evento),
-        'falta': falta_para_salir(c, evento),
+        'falta': falta_para_salir(c, evento), 'frenada': campana_prueba.frenada(evento.id),
         'en_lista': len(audiencia.miembros(c.etiqueta)), 'faltan': len(quedan),
         'invitados': sum(n for e, n in conteo.items() if e != WaEnvio.FALLO), 'conteo': conteo,
         'sumaron': _sumaron(plan, primera), 'afuera': afuera, 'calendario': calendario,

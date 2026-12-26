@@ -5700,3 +5700,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Son baja también «desuscribirme» y parecidos, y quien apaga el marketing desde WhatsApp (error 131050).
 - **Qué se pierde (nombrado):** una seña cuenta como compra. A quien no lee tres invitaciones seguidas se le escribe una vez por mes, sin corte definitivo: WhatsApp no avisa la lectura de quien tiene apagadas las confirmaciones.
 - **Consecuencias:** los broadcasts y recordatorios que descartan clientes alcanzan ahora a quienes agendaron hace más de 30 días y no compraron.
+
+## ADR-W655: la invitación al taller puede salir entera en un día, con una prueba antes
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** WhatsApp (`campana.py`, `campana_prueba.py`, `envios.TOPE_DIARIO`, `WaCampana.unica`, `WaCampanaTanda.freno`). Cambia ADR-W539 y ADR-W541.
+- **Contexto:** la invitación se repartía en varios días por el tope de 250 personas de Meta. Meta ahora deja 10.000 por día.
+- **Decisión:**
+  - `unica` es la fecha en que sale toda la lista; ningún otro día sale nada, tampoco para los talleres siguientes, hasta elegir otra fecha o volver al reparto.
+  - Una tanda de más de 250 manda unas 100, espera una hora y sigue sola. Se frena y avisa a los operadores si más del 10 % falló con error, si WhatsApp no entregó más del 60 % o si más del 5 % pidió la baja. «Mandar el resto» la suelta. Apagar la campaña frena lo que falte.
+  - El tope del número pasa a 2.000 personas en 24 h. Es nuestro, para que un error no le llegue a miles.
+- **Qué se pierde (nombrado):** la prueba va a los que alguna vez contestaron, que responden mejor que el resto. Con todo en un día no se corrige el texto sobre la marcha. Lo que quede frenado a las 21 h vence y no vuelve a salir para ese taller.
+- **Consecuencias:** los broadcasts a mano también pueden mandar hasta 2.000 por día.

@@ -111,6 +111,18 @@ export default function Campana({ campana, onVolver, onAyuda }) {
                             onChange={(v) => guardar({ activa: v }, v ? 'Campaña activa' : 'Campaña apagada')} /><b>{c.activa ? 'Activa' : 'Apagada'}</b></label>
                     </div>
                     {t?.falta && <p className="bwc-aviso">{t.falta}: la invitación de la campaña no sale hasta cargarlo.</p>}
+                    {t?.frenada && (
+                        <p className="bwc-aviso">La invitación se frenó después de la prueba: {t.frenada}.{' '}
+                            <Button size="sm" disabled={ocupado} onClick={() => {
+                                setOcupado(true);
+                                campana.seguir().then(() => toast('Sale el resto'))
+                                    .catch((e) => toast(mensajeDe(e, 'No se pudo'), 'error')).finally(() => setOcupado(false));
+                            }}>Mandar el resto</Button></p>
+                    )}
+                    {c.unica && (
+                        <p className="bwc-aviso">Sale toda junta el <b>{diaLargo(c.unica)}</b> y ningún otro día.{' '}
+                            <Button size="sm" disabled={ocupado} onClick={() => guardar({ unica: null }, 'Vuelve a repartirse por día')}>Repartir por día</Button></p>
+                    )}
                     {t && (
                         <>
                             <div className="bwc-kpis">
@@ -125,7 +137,7 @@ export default function Campana({ campana, onVolver, onAyuda }) {
                                 <Calendario t={t} hora={c.hora} />
                                 <span className="bwc-fila">
                                     <span className="bwz-lbl">Por día, hasta</span>
-                                    <Stepper value={pd} min={1} max={250} label="Por día" onChange={setPorDia} />
+                                    <Stepper value={pd} min={1} max={2000} label="Por día" onChange={setPorDia} />
                                     <BotonAyuda tema="cupo" onAyuda={onAyuda} />
                                     {porDia != null && porDia !== c.por_dia && <Button variant="primary" disabled={ocupado} onClick={() => guardar({ por_dia: porDia }, 'Guardado')}>Guardar</Button>}
                                     <small className="bwc-tenue">Hoy quedan {libres} de {datos.hoy.tope} en el número</small>
