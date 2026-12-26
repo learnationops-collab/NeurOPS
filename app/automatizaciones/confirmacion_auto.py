@@ -1,6 +1,6 @@
 """El primer mensaje de confirmación de Dari sale solo (Sales Team 19/12, ADR-W644): cuando alguien agenda con triage, a
-los minutos le llega por WhatsApp, desde el número de ventas, la plantilla que ella mandaba siempre igual («te escribe
-Darian… ese horario te queda cómodo?»). La conversación queda en Inbox › Confirmaciones a nombre de quien atiende.
+los minutos le llega por WhatsApp, desde el número de ventas, la plantilla con el texto que ella manda siempre
+(`confirmacion_dari`: «Te saluda Dari de Learnation… ¿Te queda bien ese horario?»). La conversación queda en Inbox › Confirmaciones a nombre de quien atiende.
 
 Tiene su propio interruptor (`agenda.confirma`), aparte del resto de lo automático de Agenda. No sale si:
   · la llamada es una reprogramación (ya se habló con el lead) o empieza en menos de una hora;
@@ -19,7 +19,7 @@ from app.models.user import ROLE_TRIAGE
 logger = logging.getLogger(__name__)
 
 TIPO = 'confirma'
-EVENTO = 'sesion-de-aceleracion'  # la plantilla la nombra: los demás eventos no la reciben
+EVENTO = 'sesion-de-aceleracion'  # los demás eventos no la reciben
 ESPERA = timedelta(minutes=5)  # por si el lead corrige o cancela enseguida
 CADUCA = timedelta(hours=6)  # si el reloj estuvo parado, una agenda vieja la confirma Dari
 MINIMO = timedelta(hours=1)

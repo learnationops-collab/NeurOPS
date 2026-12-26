@@ -34,7 +34,7 @@ INICIAL = {
     'novino': {'on': True, 'texto': '{nombre}, te estuvimos esperando en la llamada! Pasó algo? Si querés la reagendamos '
                                     'acá 👇\n{link_reagenda}', 'plantilla': ''},
     # El primer mensaje de Dari: lo manda `confirmacion_auto.py`, con su propio interruptor y candado (ADR-W644).
-    'confirma': {'on': False, 'desde': None, 'plantilla': 'confirmacion_agenda', 'idioma': 'es'},
+    'confirma': {'on': False, 'desde': None, 'plantilla': 'confirmacion_dari', 'idioma': 'es'},
 }
 # Qué completa cada plantilla, en orden ({{1}}, {{2}}…). Lo dice el panel, para crearlas igual en Meta.
 PARAMETROS = {'confirma': ('nombre', 'fecha_llamada', 'hora_llamada'), 'r24': ('nombre', 'hora_llamada'), 'r1': ('nombre', 'link_llamada'), 'novino': ('nombre', 'link_reagenda')}
