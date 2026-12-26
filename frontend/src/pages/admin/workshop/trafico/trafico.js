@@ -4,8 +4,10 @@
  * el detalle de visitas). Los números los arma el backend (`app/api/workshop_trafico.py`).
  */
 
+import { diaHoraTaller } from '../agendaTaller';
+
 const pad = (n) => String(n).padStart(2, '0');
-/** Día de calendario LOCAL: el backend corta el rango a las 00:00 de La Paz, y `toISOString` daría el de UTC. */
+/** Día de calendario LOCAL: el backend corta el rango a las 00:00 de Brasil, y `toISOString` daría el de UTC. */
 export const diaLocal = (f) => `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())}`;
 const masDias = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n);
 
@@ -47,13 +49,8 @@ export const num = (n) => (n == null ? '—' : Number(n).toLocaleString('en-US')
 export const pct = (n) => (n == null ? '—' : `${Number(n).toFixed(1).replace(/\.0$/, '')}%`);
 export const diaCorto = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-/** Un instante del backend (ISO con Z) en el reloj de quien mira: `16/10 14:05`. */
-export const fechaHora = (iso) => {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '—';
-    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
+/** Un instante del backend en la hora de Brasil: `16/10 14:05`. */
+export const fechaHora = diaHoraTaller;
 
 /** El referrer sin protocolo ni barra final: `institute.thelearnation.com/live-class-t5`. */
 export const referrerCorto = (url) => (url ? url.replace(/^https?:\/\//, '').replace(/\/$/, '') : null);

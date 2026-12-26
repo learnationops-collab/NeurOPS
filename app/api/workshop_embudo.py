@@ -11,7 +11,7 @@
 
 Mismos roles que Workshop (admin, operador, dirección de marketing).
 """
-from datetime import date, timedelta
+from datetime import timedelta
 
 from flask import Blueprint, jsonify, request
 
@@ -20,6 +20,7 @@ from app.decorators import _acceso_denegado
 from app.models import WorkshopEvent
 from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import workshop_embudo_service as servicio
+from app.services.workshop_agenda_service import hoy_taller
 
 bp = Blueprint('workshop_embudo', __name__)
 SEMANAS_HISTORIAL = 12
@@ -53,7 +54,7 @@ def _no_esta(error):
 
 @bp.route('', methods=['GET'])
 def ver():
-    hoy = date.today()
+    hoy = hoy_taller()
     lista = (WorkshopEvent.query.filter(WorkshopEvent.date >= hoy - timedelta(weeks=SEMANAS_HISTORIAL))
              .order_by(WorkshopEvent.date).all())
     talleres = [{'id': e.id, 'fecha': e.date.isoformat(), 'nombre': e.name, 'pasado': servicio.pasado(e)} for e in lista]

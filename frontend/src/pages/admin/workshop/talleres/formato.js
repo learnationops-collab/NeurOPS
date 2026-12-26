@@ -3,6 +3,8 @@
  * embudo y el estado de su grabación. Sin React: se prueba solo (formato.test.js).
  */
 
+import { aInputTaller, instanteDeInput } from '../agendaTaller';
+
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export const dinero = (v) => {
@@ -92,25 +94,19 @@ export const ESTADOS_GRABACION = {
 
 /**
  * Dónde está la grabación de un taller: guardarla no la publica (16/10/2026); publicada es con Loom,
- * desde y vence. Las fechas llegan en hora local sin zona, como las arma el panel.
+ * desde y vence. Las fechas llegan en la hora de Brasil, sin zona.
  */
 export const estadoGrabacion = (e, ahora = Date.now()) => {
     if (!e?.replay_loom_id) return { tipo: 'sin_grabacion' };
     if (!e.replay_activo_desde || !e.replay_vence_hasta) return { tipo: 'sin_publicar' };
-    const desde = new Date(e.replay_activo_desde).getTime();
-    const hasta = new Date(e.replay_vence_hasta).getTime();
+    const desde = instanteDeInput(e.replay_activo_desde);
+    const hasta = instanteDeInput(e.replay_vence_hasta);
     if (ahora < desde) return { tipo: 'programada', restanteMs: desde - ahora };
     if (ahora >= hasta) return { tipo: 'vencida' };
     return { tipo: 'activa', restanteMs: hasta - ahora };
 };
 
 export const estaPublicada = (estado) => estado.tipo === 'activa' || estado.tipo === 'programada';
-
-/** El input datetime-local (y el backend) quieren la hora LOCAL «YYYY-MM-DDTHH:mm». */
-export const aInputLocal = (date) => {
-    const offsetMs = date.getTimezoneOffset() * 60000;
-    return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
-};
 
 /** «47 h 12 m» / «12 m»; con `segundos`, «47 h 12 m 05 s» (el panel que cuenta cada segundo). */
 export const restante = (ms, { segundos = false } = {}) => {
@@ -130,14 +126,14 @@ export const cuerpoPublicar = (evento, { horas = 48, loomId, infoSegundos, ofert
         replay_loom_id: loomId ?? evento.replay_loom_id,
         replay_info_segundos: infoSegundos ?? evento.replay_info_segundos ?? 0,
         replay_oferta_segundos: ofertaSegundos ?? evento.replay_oferta_segundos ?? 120,
-        replay_activo_desde: aInputLocal(ahora),
-        replay_vence_hasta: aInputLocal(hasta),
+        replay_activo_desde: aInputTaller(ahora),
+        replay_vence_hasta: aInputTaller(hasta),
     };
 };
 
 /** Dejar de publicar = vence ahora (la landing pasa a «vencido»). Si estaba programada, tampoco abre. */
 export const cuerpoDespublicar = (estado, ahora = new Date()) => {
-    const ya = aInputLocal(ahora);
+    const ya = aInputTaller(ahora);
     return estado.tipo === 'programada'
         ? { replay_vence_hasta: ya, replay_activo_desde: ya }
         : { replay_vence_hasta: ya };

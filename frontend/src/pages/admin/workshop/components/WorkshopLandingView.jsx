@@ -7,6 +7,7 @@ import FlujoEmbudo from '../../../comercial/components/FlujoEmbudo';
 import { EsqueletoTablero, PanelCab, Segmented } from '../../../comercial/components/Shared';
 import ListaConfigurable from '../../../../components/listas/ListaConfigurable';
 import { Kpi } from './WorkshopFunnelView';
+import { diaHoraTaller, hoyEnBrasil, sumarDias } from '../agendaTaller';
 import { diaMes, duracion, numero } from '../talleres/formato';
 
 /*
@@ -28,11 +29,6 @@ const ETAPAS = {
     clic_agenda: { texto: 'Clic en agendar', tono: 'success' },
 };
 const etapaDe = (s) => ETAPAS[s.etapa] || ETAPAS.entro;
-
-const fechaHora = (iso) => {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-};
 
 const QUE_MIDE = 'Entraron: cargaron /replay/, una fila por visita. Abrieron el registro: tocaron «Ver la clase» y se abrió el '
     + 'formulario de 4 pasos (no es Calendly). Se registraron: completaron esos pasos. Dieron play: se montó el reproductor '
@@ -56,7 +52,7 @@ const COLUMNAS_SESIONES = [
     { key: 'origen', header: 'Origen', width: 'minmax(90px,1fr)', valor: (s) => s.utm_source || 'directo',
       render: (s) => <span className="celda">{s.utm_source || 'directo'}{s.dispositivo === 'movil' ? ' · móvil' : ''}</span> },
     { key: 'entro', header: 'Entró', width: 'minmax(100px,1fr)', valor: (s) => s.created_at,
-      render: (s) => <span className="celda num">{fechaHora(s.created_at)}</span> },
+      render: (s) => <span className="celda num">{diaHoraTaller(s.created_at)}</span> },
 ];
 
 const FACETAS_SESIONES = [
@@ -76,9 +72,8 @@ const WorkshopLandingView = () => {
 
     // Recordado por rango (cacheDeVistas): volver a esta vista no vuelve a pedir las tres cosas.
     const { datos, error, cargando } = useDatosCacheados(`workshop:landing:${dias}`, async (signal) => {
-        const hasta = new Date();
-        const desde = new Date(hasta.getTime() - dias * 86400000);
-        const rango = `desde=${desde.toISOString().slice(0, 10)}&hasta=${hasta.toISOString().slice(0, 10)}`;
+        const hasta = hoyEnBrasil();
+        const rango = `desde=${sumarDias(hasta, -dias)}&hasta=${hasta}`;
         const [rStats, rSes, rAg] = await Promise.all([
             api.get(`/workshop/landing/stats?${rango}`, { signal }),
             api.get(`/workshop/landing/sesiones?${rango}&limit=1000`, { signal }),

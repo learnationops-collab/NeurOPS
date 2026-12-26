@@ -34,6 +34,28 @@ export const aInicioUtc = (fecha, hora) => {
     return new Date(comoUtc - desfase).toISOString();
 };
 
+/** El día de hoy en Brasil, 'YYYY-MM-DD'. */
+export const hoyEnBrasil = (ahora = new Date()) => aCamposLocales(ahora.toISOString()).fecha;
+
+/** Un instante → 'YYYY-MM-DDTHH:mm' de Brasil, como lo quieren el input datetime-local y el backend. */
+export const aInputTaller = (fecha) => {
+    const p = aCamposLocales(fecha.toISOString());
+    return `${p.fecha}T${p.hora}`;
+};
+
+/** 'YYYY-MM-DDTHH:mm…' escrito en la hora de Brasil → instante en ms. */
+export const instanteDeInput = (texto) => new Date(aInicioUtc(texto.slice(0, 10), texto.slice(11, 16))).getTime();
+
+const DIA_HORA = new Intl.DateTimeFormat('es-AR', {
+    timeZone: ZONA_TALLER, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+/** Un instante del backend (UTC, con o sin Z) en la hora de Brasil: '16/10 14:05'. */
+export const diaHoraTaller = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}Z`);
+    return Number.isNaN(d.getTime()) ? '—' : DIA_HORA.format(d).replace(',', '');
+};
+
 /** 'lun 19 oct · 17:00' en la hora de Brasil. */
 export const formatearInicio = (inicioAt) => {
     const { hora } = aCamposLocales(inicioAt);
@@ -50,12 +72,10 @@ export const sumarDias = (fecha, n) => {
     return d.toISOString().slice(0, 10);
 };
 
-const hoyLocal = (ahora) => aCamposLocales(ahora.toISOString()).fecha;
-
 /** Todavía no empezó. Sin hora cargada, cuenta el día (el de hoy ya es del historial). */
 export const esProximo = (evento, ahora = new Date()) => {
     if (evento.inicio_at) return new Date(evento.inicio_at).getTime() > ahora.getTime();
-    return evento.date > hoyLocal(ahora);
+    return evento.date > hoyEnBrasil(ahora);
 };
 
 /** El que las landings muestran ahora: el primero con hora que no terminó. */

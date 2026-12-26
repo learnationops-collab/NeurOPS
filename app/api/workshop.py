@@ -100,7 +100,7 @@ def get_workshop_event_anuncios(event_id):
     """Los anuncios de Meta de las campañas de workshop en los días de este taller (del siguiente al
     anterior hasta el del taller): campaña › conjunto › anuncio, ver workshop_meta_service.desglose."""
     event = WorkshopEvent.query.get_or_404(event_id)
-    return jsonify(workshop_meta_service.desglose(event, _tz_usuario())), 200
+    return jsonify(workshop_meta_service.desglose(event, _tz_taller())), 200
 
 
 @bp.route('/events/<int:event_id>/agendas-estados', methods=['GET'])
@@ -108,18 +108,16 @@ def get_workshop_event_anuncios(event_id):
 def get_workshop_event_agendas_estados(event_id):
     """Qué pasó con las personas que agendaron en este taller, por estado del libro de agendas."""
     event = WorkshopEvent.query.get_or_404(event_id)
-    return jsonify(workshop_agenda_estados_service.estados_del_taller(event, _tz_usuario().zone)), 200
+    return jsonify(workshop_agenda_estados_service.estados_del_taller(event, _tz_taller().zone)), 200
 
 
-def _tz_usuario():
-    try:
-        return pytz.timezone(getattr(current_user, 'timezone', None) or 'America/La_Paz')
-    except Exception:
-        return pytz.timezone('America/La_Paz')
+def _tz_taller():
+    """Toda la herramienta de Workshops trabaja en la hora de Brasil, esté donde esté quien la usa (ADR-W661)."""
+    return pytz.timezone(workshop_agenda_service.ZONA_TALLER)
 
 
 def _parse_replay_datetime(valor):
-    """Datetime-local del form (hora local del usuario, sin zona) -> UTC naive para guardar.
+    """Datetime-local del form (hora de Brasil, sin zona) -> UTC naive para guardar.
 
     El input datetime-local del navegador manda la hora tal como la escribio el
     admin, sin zona. Si se guardara tal cual, `to_dict()`/el endpoint publico
@@ -134,18 +132,18 @@ def _parse_replay_datetime(valor):
         ingenuo = datetime.fromisoformat(valor)
     except ValueError:
         return None
-    return _tz_usuario().localize(ingenuo).astimezone(pytz.UTC).replace(tzinfo=None)
+    return _tz_taller().localize(ingenuo).astimezone(pytz.UTC).replace(tzinfo=None)
 
 
 def _con_replay_local(data, event):
-    """Vuelve replay_activo_desde/replay_vence_hasta a la hora local del admin.
+    """Vuelve replay_activo_desde/replay_vence_hasta a la hora de Brasil, la del formulario.
 
     Se guardan en UTC (ver _parse_replay_datetime); si el panel los mostrara
     tal cual, el admin veria una hora distinta a la que tipeo. El endpoint
     publico (/api/public/workshop-lead/replay-config) es el que sirve el UTC
     real con zona explicita para que la landing lo interprete sin ambiguedad.
     """
-    tz = _tz_usuario()
+    tz = _tz_taller()
     if event.replay_activo_desde:
         data['replay_activo_desde'] = pytz.UTC.localize(event.replay_activo_desde).astimezone(tz).replace(tzinfo=None).isoformat()
     if event.replay_vence_hasta:
@@ -405,8 +403,7 @@ def prefill_workshop_metrics():
 
     from app.services.workshop_metrics_service import calcular_prefill
 
-    tz = getattr(current_user, 'timezone', None) or 'America/La_Paz'
-    return jsonify(calcular_prefill(dia, tz)), 200
+    return jsonify(calcular_prefill(dia, _tz_taller().zone)), 200
 
 
 # ==========================================================================

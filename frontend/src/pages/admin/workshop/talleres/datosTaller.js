@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../../../services/api';
+import { hoyEnBrasil } from '../agendaTaller';
 import { cuerpoDespublicar, cuerpoPublicar } from './formato';
 
 /**
@@ -88,7 +89,7 @@ export const useAgendasEstados = (id, activo = true) =>
 export const ventanaGrabacion = (evento, hoy = new Date()) => {
     if (!evento?.replay_activo_desde || !evento?.replay_vence_hasta) return null;
     const desde = evento.replay_activo_desde.slice(0, 10);
-    const hoyIso = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const hoyIso = hoyEnBrasil(hoy);
     const vence = evento.replay_vence_hasta.slice(0, 10);
     const hasta = vence < hoyIso ? vence : hoyIso;
     if (desde > hoyIso) return null;

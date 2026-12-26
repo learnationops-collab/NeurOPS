@@ -131,7 +131,7 @@ const WorkshopReplayConfigPanel = ({ evento, onSaved }) => {
                     </label>
                     {publicada ? (
                         <label className="campo">
-                            <span className="t-rotulo">Se cierra</span>
+                            <span className="t-rotulo">Se cierra (hora de Brasil)</span>
                             <input type="datetime-local" value={venceHasta} onChange={(e) => setVenceHasta(e.target.value)} />
                         </label>
                     ) : (

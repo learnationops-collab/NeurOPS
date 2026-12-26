@@ -124,7 +124,7 @@ def _filas_de(personas, inicio, taller):
     return filas
 
 
-def agendas_de_talleres(talleres, tz_nombre='America/La_Paz'):
+def agendas_de_talleres(talleres, tz_nombre=None):
     """`{filas, total, talleres}` de los talleres pedidos (WorkshopEvent), de nuevo a viejo.
 
     `talleres[i].agendas` es lo que cuenta cada taller: la suma de las filas con su `taller_id`.

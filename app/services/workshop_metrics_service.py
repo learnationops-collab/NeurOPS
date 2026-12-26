@@ -29,6 +29,7 @@ from app.models import Client, FinancialAgenda, FinancialSale, Appointment, Work
 from app.services.fuente_service import (FUENTE_SETTING, es_workshop_landing, es_workshop_vivo,
                                          es_sin_dueno, normalizar)
 from app.services import pagos_copia
+from app.services.workshop_agenda_service import ZONA_TALLER
 from app.services.commission_service import cash_neto
 from app.services.workshop_estados import ESTADOS_DE_VENTA, bucket_estado as _bucket_estado, desglose_de_personas
 from app.services.workshop_intentos import contar_intentos
@@ -40,9 +41,9 @@ HANDLES_INVALIDOS = {'n/a', 'na', 'no tengo', 'notengo', 'ninguno', 'none', '', 
 
 def _tz(timezone_str):
     try:
-        return pytz.timezone(timezone_str or 'America/La_Paz')
+        return pytz.timezone(timezone_str or ZONA_TALLER)
     except Exception:
-        return pytz.timezone('America/La_Paz')
+        return pytz.timezone(ZONA_TALLER)
 
 
 def _limites_utc(desde, hasta, tz):
@@ -436,7 +437,7 @@ def _resumen(personas, agendas, compradores, ventas, cobros=()):
     }
 
 
-def resumen_periodo(desde, hasta, timezone_str='America/La_Paz'):
+def resumen_periodo(desde, hasta, timezone_str=ZONA_TALLER):
     """Agendas, ventas y cobrado (neto) del workshop, vivo + grabación, con alta en los días locales
     [desde, hasta] (25/11/2026, la tabla de Testeo de Learnation Marketing). Mismo criterio que
     `calcular_prefill`, pero el período lo elige quien pregunta en vez de la ventana del taller."""
@@ -458,7 +459,7 @@ def resumen_periodo(desde, hasta, timezone_str='America/La_Paz'):
     }
 
 
-def calcular_prefill(dia, timezone_str='America/La_Paz'):
+def calcular_prefill(dia, timezone_str=ZONA_TALLER):
     """Metricas automaticas del workshop del dia `dia` (date), vivo + grabacion."""
     tz = _tz(timezone_str)
     desde, hasta, siguiente = ventana_evento(dia, tz)

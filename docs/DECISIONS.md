@@ -5769,3 +5769,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Equipo:** estados de práctica y, al tocar una guía, su uso, la evaluación, el tiempo por misión y el antes y después.
 - **Qué se pierde (nombrado):** cada escenario lo arma un desarrollador, y si cambia un endpoint de esa pantalla hay que cambiar su ejemplo. Un pedido que no pase por `services/api.js` no queda cubierto por el modo práctica.
 - **Consecuencias:** sin migración. Las guías narradas se reproducen igual. Mientras no haya una guía con práctica cargada, para quien mira guías solo cambian los textos de plazo.
+
+## ADR-W661: la grabación, los reportes por día y el tráfico de Workshop también van en la hora de Brasil
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`app/api/workshop.py`, `workshop_agendas.py`, `workshop_landing.py`, `workshop_trafico.py`, `workshop_metrics_service.py`, `pages/admin/workshop/`). Completa la ADR-W649, que había dejado esto en la zona del usuario.
+- **Contexto:** al publicar una grabación, el panel mandaba la hora de la compu y el servidor la leía en la zona guardada en el perfil: si no coincidían, la landing abría y cerraba corrida. Los reportes por taller cortaban el día según quién miraba, los guardados según La Paz y la landing de la grabación según UTC, que además mostraba la hora de entrada en UTC.
+- **Decisión:** todo usa `ZONA_TALLER`. Los campos de la grabación dicen «hora de Brasil».
+- **Qué se pierde (nombrado):** nadie ve esas horas en la suya. Los anuncios de Meta vistos desde Marketing siguen cortando el día en La Paz.
+- **Consecuencias:** sin migración, porque lo guardado es un instante UTC. En los 6 últimos talleres las cifras son las mismas con La Paz y con Brasil. En la landing de la grabación, las visitas entre las 21:00 y las 00:00 de Brasil pasan al día que corresponde.

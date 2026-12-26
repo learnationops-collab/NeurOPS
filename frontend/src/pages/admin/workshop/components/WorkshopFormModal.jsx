@@ -325,11 +325,11 @@ const WorkshopFormModal = ({
                                                 </span>
                                             </label>
                                             <label className="form-field">
-                                                <span>Disponible desde</span>
+                                                <span>Disponible desde (hora de Brasil)</span>
                                                 <span className="field-control"><input type="datetime-local" {...field('replay_activo_desde')} /></span>
                                             </label>
                                             <label className="form-field">
-                                                <span>Vence</span>
+                                                <span>Vence (hora de Brasil)</span>
                                                 <span className="field-control"><input type="datetime-local" {...field('replay_vence_hasta')} /></span>
                                             </label>
                                             <label className="form-field">

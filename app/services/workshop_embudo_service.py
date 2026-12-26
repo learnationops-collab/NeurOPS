@@ -22,6 +22,7 @@ from app import db
 from app.models import WorkshopMensajeGrupo
 from app.models.whatsapp_taller import WaPasoTaller
 from app.services import workshop_mensajes_service as grupo_srv
+from app.services.workshop_agenda_service import hoy_taller
 from app.whatsapp import taller
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ def pasado(evento):
     """Ya empezó: su semana queda como historial."""
     if evento.inicio_at:
         return evento.inicio_at <= datetime.utcnow()
-    return evento.date < datetime.utcnow().date()
+    return evento.date < hoy_taller()
 
 
 def _abierto(evento):

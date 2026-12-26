@@ -84,7 +84,7 @@ def _contar(personas, citas, ahora):
     }
 
 
-def estados_del_taller(evento, tz_nombre='America/La_Paz', ahora=None):
+def estados_del_taller(evento, tz_nombre=None, ahora=None):
     """El reparto por estado de las personas que agendaron en la ventana del taller, en total y por
     entrada (clase en vivo / grabación), con la misma ventana y reglas que el embudo."""
     tz = _tz(tz_nombre)

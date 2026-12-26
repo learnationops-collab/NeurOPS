@@ -9,9 +9,9 @@ algo "se parece" por azar con facilidad. Una correlación NO es causalidad. Cada
 una confianza (`baja` / `media` / `alta`) que el panel muestra junto al número.
 """
 import math
-from datetime import date
 
 from app.models import WorkshopEvent
+from app.services.workshop_agenda_service import hoy_taller
 
 # Con menos talleres que esto la correlación no se calcula (dos puntos siempre dan ±1).
 MIN_N = 3
@@ -265,7 +265,7 @@ def ranking(matriz, objetivo, metodo='pearson'):
 
 def _talleres_realizados(desde=None, hasta=None, hoy=None):
     """Los que ya ocurrieron y tienen algo cargado (un taller programado está todo en cero)."""
-    hoy = hoy or date.today()
+    hoy = hoy or hoy_taller()
     consulta = WorkshopEvent.query.filter(WorkshopEvent.date <= hoy)
     if desde:
         consulta = consulta.filter(WorkshopEvent.date >= desde)
@@ -318,7 +318,7 @@ def armar(desde=None, hasta=None, objetivo=OBJETIVO_DEFECTO, ultimos=None, hoy=N
         eventos = eventos[-ultimos:]
 
     valores = {m['key']: [_redondear(m['fn'](e)) for e in eventos] for m in METRICAS}
-    excluidos = _limpiar(valores, eventos, hoy or date.today())
+    excluidos = _limpiar(valores, eventos, hoy or hoy_taller())
     matriz = calcular(valores)
     n = len(eventos)
     avisos = []

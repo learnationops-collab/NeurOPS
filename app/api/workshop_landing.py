@@ -18,6 +18,7 @@ solo devuelve enteros.
 import logging
 from datetime import datetime, timedelta
 
+import pytz
 from flask import request, jsonify
 from flask_login import login_required
 from sqlalchemy import func
@@ -26,6 +27,7 @@ from app import db
 from app.models import LandingSession, WorkshopLead, FinancialAgenda, Client
 from app.decorators import workshop_required
 from app.services.fuente_service import es_workshop_landing, es_workshop_vivo
+from app.services.workshop_agenda_service import ZONA_TALLER
 from app.api.workshop import bp
 
 logger = logging.getLogger(__name__)
@@ -53,6 +55,14 @@ def _rango():
     return desde, hasta
 
 
+def _rango_utc():
+    """El rango pedido en dias de Brasil (los del selector), en local y en UTC."""
+    zona = pytz.timezone(ZONA_TALLER)
+    desde_local, hasta_local = (x.replace(hour=0, minute=0, second=0, microsecond=0) for x in _rango())
+    desde, hasta = (zona.localize(x).astimezone(pytz.utc).replace(tzinfo=None) for x in (desde_local, hasta_local))
+    return desde_local, hasta_local, desde, hasta
+
+
 def _pct(parte, total):
     return round(parte / total * 100, 1) if total else 0.0
 
@@ -62,7 +72,7 @@ def _pct(parte, total):
 @workshop_required
 def listar_leads_landing():
     """Personas que completaron el gate, con su comportamiento en la pagina."""
-    desde, hasta = _rango()
+    _, _, desde, hasta = _rango_utc()
     try:
         limite = min(int(request.args.get('limit', 200)), 1000)
     except (TypeError, ValueError):
@@ -114,7 +124,7 @@ def listar_sesiones_landing():
     Es lo que responde "cuanta gente entro y intento ver el video": los que
     dieron play sin registrarse tambien aparecen aca.
     """
-    desde, hasta = _rango()
+    _, _, desde, hasta = _rango_utc()
     try:
         limite = min(int(request.args.get('limit', 300)), 1000)
     except (TypeError, ValueError):
@@ -147,7 +157,7 @@ def listar_sesiones_landing():
 @workshop_required
 def stats_landing():
     """KPIs del embudo de la grabacion + rendimiento de la fuente."""
-    desde, hasta = _rango()
+    _, _, desde, hasta = _rango_utc()
 
     base = LandingSession.query.filter(
         LandingSession.created_at >= desde,
@@ -246,7 +256,7 @@ def agendas_por_fuente():
     `'workshop' in fuente`, un substring, asi que 'workshop landing' tambien
     matcheaba y las agendas de la grabacion inflaban las del vivo.
     """
-    desde, hasta = _rango()
+    _, _, desde, hasta = _rango_utc()
 
     agendas = FinancialAgenda.query.filter(
         FinancialAgenda.created_at >= desde,

@@ -1842,3 +1842,7 @@
 - **26/12/2026 — Reglas de trabajo:** `workflow.md` y `ui.md` suman lo aprendido con Santi (no repetir trabajo, entender la intención, resolver el problema completo, investigar y mirar el producto final). «Dale» llega hasta publicar: se quitan las confirmaciones intermedias.
 - **26/12/2026 — Reglas de trabajo, segunda tanda:** recorrer como la persona lo que se usa paso a paso, mostrar solo lo que cada quien usa, no pedir que marquen lo que siempre pasa, llevar entre roles lo que ya funciona y contar las fases en una línea. `workflow.md` §5 suma proponer reglas al cerrar cada tarea y cuándo pasan a ser una skill.
 - **26/12/2026 — Regla de riesgo alto:** `workflow.md` §2 pide avisar el riesgo antes de ejecutar, hacer una copia de la base si toca datos, dejar escrito cómo volver atrás y observar un tiempo lo que afecta a clientes. La misma regla está en la Academia (`AGENTS.md` §1.7), donde decía que se probaba en local.
+
+### 26/12/2026 · Workshop: toda la herramienta en hora de Brasil (ADR-W661)
+- Publicar, programar y cerrar la grabación de un taller usa la hora de Brasil; antes mezclaba la de la compu con la del perfil y podía abrir corrida ([formato.js](../../frontend/src/pages/admin/workshop/talleres/formato.js), [workshop.py](../../app/api/workshop.py)).
+- Agendas, registros, tráfico y landing de la grabación cortan el día y muestran las horas en Brasil, los mire quien los mire ([workshop_landing.py](../../app/api/workshop_landing.py), [agendaTaller.js](../../frontend/src/pages/admin/workshop/agendaTaller.js)).

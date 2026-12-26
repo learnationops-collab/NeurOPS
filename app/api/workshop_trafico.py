@@ -33,8 +33,9 @@ from app.decorators import ROLE_ADMIN, workshop_required
 from app.models.user import ROLE_OPERATOR
 from app.api.metrics import EVENTO_CLIC_WHATSAPP, EVENTO_VISITA, EVENTOS_CLIC_CTA, EVENTOS_VALIDOS
 from app.api.workshop import bp
-from app.api.workshop_landing import _rango, _pct
+from app.api.workshop_landing import _rango_utc, _pct
 from app.services.utm_etiquetas import codigos_de_workshop, resolver
+from app.services.workshop_agenda_service import ZONA_TALLER
 
 PATH_REPLAY = '/replay/'
 
@@ -83,13 +84,6 @@ def lleva_a_whatsapp(path):
     return path in LANDINGS_CON_WHATSAPP or path.startswith(PREFIJOS_CON_WHATSAPP)
 
 
-def _zona():
-    try:
-        return pytz.timezone(getattr(current_user, 'timezone', None) or 'America/La_Paz')
-    except pytz.UnknownTimeZoneError:
-        return pytz.timezone('America/La_Paz')
-
-
 def _tasa(clics, visitas_medidas):
     """Sin visitas medidas todavia (ni una despues del primer clic) no hay tasa: None, no 0%."""
     return _pct(clics, visitas_medidas) if visitas_medidas else None
@@ -128,21 +122,12 @@ def nombres_de_meta(campanas=(), anuncios=()):
     return de_campana, de_anuncio
 
 
-def _rango_utc(zona):
-    """El rango pedido en dias locales (los del selector: 00:00 de La Paz, no de UTC), en local y en UTC."""
-    desde_local, hasta_local = _rango()
-    desde_local = desde_local.replace(hour=0, minute=0, second=0, microsecond=0)
-    hasta_local = hasta_local.replace(hour=0, minute=0, second=0, microsecond=0)
-    desde, hasta = (zona.localize(x).astimezone(pytz.utc).replace(tzinfo=None) for x in (desde_local, hasta_local))
-    return desde_local, hasta_local, desde, hasta
-
-
 @bp.route('/landing/trafico', methods=['GET'])
 @login_required
 @workshop_required
 def trafico_landings():
-    zona = _zona()
-    desde_local, hasta_local, desde, hasta = _rango_utc(zona)
+    zona = pytz.timezone(ZONA_TALLER)
+    desde_local, hasta_local, desde, hasta = _rango_utc()
 
     def dia_local(dt):
         return pytz.utc.localize(dt).astimezone(zona).strftime('%Y-%m-%d')
@@ -297,8 +282,8 @@ def visitas_landings():
     valores crudos también, para buscarlos tal cual. /replay/ queda fuera, como en los totales: sus
     filas viejas de track-visit duplican las sesiones de la grabación.
     """
-    zona = _zona()
-    desde_local, hasta_local, desde, hasta = _rango_utc(zona)
+    zona = pytz.timezone(ZONA_TALLER)
+    desde_local, hasta_local, desde, hasta = _rango_utc()
     try:
         limite = min(max(int(request.args.get('limite', LIMITE_VISITAS)), 1), LIMITE_VISITAS_MAXIMO)
     except ValueError:

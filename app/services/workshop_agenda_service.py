@@ -37,7 +37,7 @@ def nombre_por_defecto(dia):
     return nombre_de_fecha(dia)
 
 
-def zona(nombre, respaldo='America/La_Paz'):
+def zona(nombre, respaldo=ZONA_TALLER):
     try:
         return pytz.timezone(nombre or respaldo)
     except Exception:
@@ -216,6 +216,11 @@ def variables_del_proximo(ahora=None):
             salida['workshop_grupo'] = fila['whatsapp']
         return salida
     return {}
+
+
+def hoy_taller():
+    """El día de hoy en Brasil; `date.today()` del servidor es el de UTC y desde las 21:00 ya es mañana."""
+    return datetime.now(pytz.timezone(ZONA_TALLER)).date()
 
 
 def dia_local(inicio_utc, tz):
