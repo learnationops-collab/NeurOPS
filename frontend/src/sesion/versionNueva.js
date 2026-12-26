@@ -16,6 +16,9 @@ const escribiendo = () => {
     return (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') && Boolean(el.value);
 };
 
+// Recargar en medio de una guía corta la práctica y pierde la evaluación: se espera a que la cierre.
+const enGuia = () => Boolean(document.querySelector('[data-guia-reproductor]'));
+
 export function vigilarVersionNueva() {
     const mio = actual();
     if (!mio) return;
@@ -23,7 +26,7 @@ export function vigilarVersionNueva() {
     let ultimoToque = Date.now();
 
     const recargar = () => {
-        if (!nueva || escribiendo()) return;
+        if (!nueva || escribiendo() || enGuia()) return;
         const antes = Number(sessionStorage.getItem(GUARDA) || 0);
         if (Date.now() - antes < 60000) return;
         sessionStorage.setItem(GUARDA, String(Date.now()));

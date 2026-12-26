@@ -1850,3 +1850,8 @@
 - **26/12/2026 — Dos skills y la regla para mejorarlas:** `armar-guia` (decidir, escribir, cargar archivada, recorrer y activar una guía) y `consultar-agora` (leer el chat del equipo, solo lectura, sin directas ni hilos de alumnos). `workflow.md` §5 pide sumar cada corrección a la skill del trabajo en la misma tarea.
 - **26/12/2026 — Guía de seguimientos con práctica (ADR-W662):** los setters practican en Inbox › Conversaciones con leads de ejemplo: a quién le toca, dentro y fuera de las 24 h, y dejarlo programado. En Equipo se mide a cuántos leads de Conexión en adelante se siguió. La skill `armar-guia` suma dos controles antes de escribir una guía.
 - **26/12/2026 — Workshop: medir el link de crear evento (ADR-W663):** Work recibe las visitas de `/crear-evento/` y los clics en «Agendar en mi calendario», y Dari los ve por clase en Broadcasts. Empieza a contar cuando se publique el cambio en esa página ([workshop_mensajes_service.py](../../app/services/workshop_mensajes_service.py), [Broadcasts.jsx](../../frontend/src/ventanas/herramientas/workshopDari/Broadcasts.jsx)).
+
+### 26/12/2026 · Inbox y guías: arreglos encontrados al probar la guía de seguimientos
+- Una pestaña con una guía abierta ya no se recarga sola por un deploy: cortaba la práctica en medio de la evaluación ([versionNueva.js](../../frontend/src/sesion/versionNueva.js)).
+- En la lista de conversaciones, el contador de seguimientos y su reloj se ven enteros y no aparece una barra horizontal al pasar el mouse ([lista.css](../../frontend/src/pages/inbox/conversaciones/lista.css)).
+- El aviso de lista vacía, sin emoji ([Conversaciones.jsx](../../frontend/src/pages/inbox/Conversaciones.jsx)).

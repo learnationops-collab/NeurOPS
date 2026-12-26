@@ -234,7 +234,7 @@ export default function Conversaciones() {
     } else if (!visibles.length) {
         listado = (
             <>
-                <EmptyState>{filtro.cola === 'esperan' ? 'Nadie espera respuesta con este filtro. 🎉' : 'No hay conversaciones con este filtro.'}</EmptyState>
+                <EmptyState>{filtro.cola === 'esperan' ? 'Nadie espera respuesta con este filtro.' : 'No hay conversaciones con este filtro.'}</EmptyState>
                 {cargarMas}
             </>
         );

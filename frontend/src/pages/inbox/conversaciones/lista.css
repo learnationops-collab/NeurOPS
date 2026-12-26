@@ -4,7 +4,10 @@
 /* Mínimo de lectura: el mensaje muestra siempre ~30 caracteres; si los íconos no entran, bajan a otra línea. */
 .thalamus.inbox .cv-item-texto{flex-wrap:wrap;row-gap:4px}
 .thalamus.inbox .cv-item-texto > span:not(.cv-item-der){flex:1 1 30ch;min-width:min(30ch,100%);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.thalamus.inbox .cv-item-texto > .cv-item-der{flex-wrap:wrap;justify-content:flex-end}
+.thalamus.inbox .cv-item-texto > .cv-item-der{flex:0 0 auto;max-width:100%;overflow:visible;flex-wrap:wrap;justify-content:flex-end}
+
+/* La fila se corre 2px al pasar el mouse: sin esto aparecía una barra horizontal. */
+.thalamus.inbox .cv-lista ul{overflow-x:hidden}
 
 .thalamus.inbox .cv-item-quien{font-weight:700;color:var(--text-main);opacity:.85;margin-right:4px}
 .thalamus.inbox .cv-tilde{display:inline-flex;align-items:center;gap:3px;margin-right:4px;vertical-align:-2px;color:var(--text-muted)}
