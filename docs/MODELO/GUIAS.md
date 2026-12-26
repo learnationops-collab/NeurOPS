@@ -64,7 +64,6 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 
 ## Lo que falta
 
-- Activar la primera guía con práctica, `confirma-tus-llamadas` (triage, crítica): está cargada en producción y archivada hasta probarla.
 - La guía no abre fichas ni ventanas: los pasos de la ficha se ven centrados si no está abierta.
 - Un TTS en la nube (voz igual para todos) entra sin cambiar las guías: solo cambia `useVoz`.
 - Las tablas `playbook_*` y `/api/playbook` siguen sin pantalla; se pueden borrar.
