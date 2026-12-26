@@ -35,21 +35,21 @@ const CUANDO_DEFECTO = [-INF, 7];
 const porVencer = <CalendarClock size={14} />, vencida = <AlarmClock size={14} />;
 const CUANDO = [
     { value: 'ventana', label: 'Alrededor de hoy', icon: porVencer },
-    { value: 'hoy', label: 'Vencen hoy', rango: [0, 0], icon: porVencer, iconColor: '#F3D08A' },
+    { value: 'hoy', label: 'Vencen hoy', rango: [0, 0], icon: porVencer, iconColor: 'var(--cl-aviso, #F3D08A)' },
     ...[7, 14, 30, 45].map(d => ({
-        value: 'venc' + d, label: 'Últimos ' + d + ' días', rango: [-d, -1], icon: vencida, iconColor: '#F5A99C',
+        value: 'venc' + d, label: 'Últimos ' + d + ' días', rango: [-d, -1], icon: vencida, iconColor: 'var(--cl-mal, #F5A99C)',
     })),
     ...[7, 14, 30, 45].map(d => ({
-        value: 'prox' + d, label: 'Hoy y próximos ' + d + ' días', rango: [0, d], icon: porVencer, iconColor: '#7DEAC0',
+        value: 'prox' + d, label: 'Hoy y próximos ' + d + ' días', rango: [0, d], icon: porVencer, iconColor: 'var(--cl-ok, #7DEAC0)',
     })),
-    { value: 'venc30mas', label: 'Vencidas · más de 30 días', rango: [-INF, -31], icon: vencida, iconColor: '#F5A99C' },
-    { value: 'vencidas', label: 'Todas las vencidas', rango: [-INF, -1], icon: vencida, iconColor: '#F5A99C' },
+    { value: 'venc30mas', label: 'Vencidas · más de 30 días', rango: [-INF, -31], icon: vencida, iconColor: 'var(--cl-mal, #F5A99C)' },
+    { value: 'vencidas', label: 'Todas las vencidas', rango: [-INF, -1], icon: vencida, iconColor: 'var(--cl-mal, #F5A99C)' },
     { value: 'rango', label: 'Elegir fechas…', rango: null, icon: <CalendarDays size={14} /> },
 ];
 const ICONO_CLASE = { sena: CircleDollarSign, nuevas: CircleDashed, pagando: Repeat };
 const TIPOS = [
     { value: 'sena', label: 'Señas', icon: <CircleDollarSign size={14} />, iconColor: '#FF3FA4' },
-    { value: 'cuota', label: 'Split', icon: <Repeat size={14} />, iconColor: '#76A9FF' },
+    { value: 'cuota', label: 'Split', icon: <Repeat size={14} />, iconColor: 'var(--cl-azul, #76A9FF)' },
 ];
 const PAGOS = [
     { value: 'con', label: 'Con pagos anteriores' },
@@ -65,15 +65,15 @@ const origenDe = i => fuenteDe(i) === 'Setting' && setterDe(i) !== 'Sin asignar'
 const closerDe = i => i.cuota.closer || ('closer_id' in i.cuota ? null : i.closer_name) || 'Sin asignar';
 // Sin nada tildado, cobrables y sin marcar: las no cobrables se ven solo si se piden.
 const COBRABLE = [
-    { value: 'si', label: 'Cobrables', icon: <ThumbsUp size={14} />, iconColor: '#7DEAC0' },
+    { value: 'si', label: 'Cobrables', icon: <ThumbsUp size={14} />, iconColor: 'var(--cl-ok, #7DEAC0)' },
     { value: 'sin', label: 'Sin marcar', icon: <HelpCircle size={14} /> },
-    { value: 'no', label: 'No cobrables', icon: <ThumbsDown size={14} />, iconColor: '#F5A99C' },
+    { value: 'no', label: 'No cobrables', icon: <ThumbsDown size={14} />, iconColor: 'var(--cl-mal, #F5A99C)' },
 ];
 const marcaDe = (c) => (c === true ? 'si' : c === false ? 'no' : 'sin');
 const UPDATES = [
     { value: 'sin', label: 'Sin pedir', icon: <MessageSquare size={14} /> },
-    { value: 'espera', label: 'Esperando', icon: <Clock size={14} />, iconColor: '#F3D08A' },
-    { value: 'ok', label: 'Respondido', icon: <Reply size={14} />, iconColor: '#7DEAC0' },
+    { value: 'espera', label: 'Esperando', icon: <Clock size={14} />, iconColor: 'var(--cl-aviso, #F3D08A)' },
+    { value: 'ok', label: 'Respondido', icon: <Reply size={14} />, iconColor: 'var(--cl-ok, #7DEAC0)' },
 ];
 // El Pulso mide días de calendario, igual que el expediente de Fulfillment.
 const ACTIVIDAD = [
@@ -335,7 +335,7 @@ const CuotasPorCobrar = ({ refreshKey = 0, onOpen, onResumen, busqueda = '', lim
         { clave: 'tipo', label: 'Tipo', icon: <Tag size={14} />, color: '#FF3FA4', tipo: 'lista', opciones: TIPOS, placeholder: 'Señas y Split', valor: tipoCobro },
         { clave: 'actividad', label: 'Actividad', icon: <Activity size={14} />, color: '#2fbf8f', tipo: 'lista',
             opciones: ACTIVIDAD, valor: actividadDe },
-        { clave: 'pagos', label: 'Pagos', icon: <Wallet size={14} />, color: '#76A9FF', tipo: 'lista',
+        { clave: 'pagos', label: 'Pagos', icon: <Wallet size={14} />, color: 'var(--cl-azul, #76A9FF)', tipo: 'lista',
             opciones: PAGOS, valor: pagosDe, ayuda: 'La seña o el primer abono por sí solos no cuentan como pagos anteriores.' },
         { clave: 'fuente', label: 'Fuente', tipo: 'lista', opciones: ['Workshop', 'Setting', 'Sin atribuir'].map(value => ({ value, label: value })), valor: fuenteDe },
         { clave: 'setter', label: 'Setter', tipo: 'lista', opciones: opcionesDe((items || []).flatMap(i =>

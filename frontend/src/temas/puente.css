@@ -70,4 +70,16 @@ html:root[data-tema][data-tema-modo="claro"] {
     --cl-aro: #fff;
     --cl-evento: #fff;
     --cl-sombra: rgba(15,23,42,.12);
+    --cl-ok: var(--ln-success-text);
+    --cl-aviso: var(--ln-warning-text);
+    --cl-mal: var(--ln-danger-text);
+    --cl-azul: var(--ln-brand-2-text);
+    --cl-rosa: #C2187A;
+    --cl-caja: var(--ln-window-bg);
+    --cl-cabecera: var(--ln-popover-bg);
+    --cl-campo: var(--ln-input-bg);
+    --cl-azul-suave: color-mix(in srgb, var(--ln-brand-2) 9%, #fff);
+    --cl-azul-medio: color-mix(in srgb, var(--ln-brand-2) 18%, #fff);
+    --cl-borde: rgba(15,23,42,.16);
+    --cl-casilla: var(--ln-border-strong);
 }

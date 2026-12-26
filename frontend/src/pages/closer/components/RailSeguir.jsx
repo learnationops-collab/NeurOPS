@@ -59,9 +59,9 @@ function Contactos({ goal }) {
     return (
         <section className="rail-sec rs-contactos">
             <div className="rs-hoy" role="group" aria-label="Seguimiento del día">
-                {[[Send, 'Contactos', goal.contactados, '#94baff'],
-                    [MessageCircle, 'Respuestas', goal.respondieron, '#7deac0'],
-                    [Clock, 'Sin respuesta', goal.contactados - goal.respondieron, '#f3c371']].map(([Icono, texto, n, color]) =>
+                {[[Send, 'Contactos', goal.contactados, 'var(--cl-azul, #94baff)'],
+                    [MessageCircle, 'Respuestas', goal.respondieron, 'var(--cl-ok, #7deac0)'],
+                    [Clock, 'Sin respuesta', goal.contactados - goal.respondieron, 'var(--cl-aviso, #f3c371)']].map(([Icono, texto, n, color]) =>
                     <div key={texto} style={{ '--c': color }}><Icono size={15} aria-hidden="true" /><b>{n}</b><span>{texto}</span></div>)}
             </div>
             <div className="rs-linea" aria-hidden="true"><i style={{ width: (goal.contactados ? 100 * goal.respondieron / goal.contactados : 0) + '%' }} /></div>

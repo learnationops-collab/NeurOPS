@@ -100,9 +100,9 @@ export default function SeguirTabla({ busqueda = '', tipo, items, poolCount = 0,
     if (titulo && nAtrasados + nHoy === 0 && !poolCount) return null;
 
     const CUANDO = [
-        { value: 'atrasados', label: 'Atrasados', meta: String(nAtrasados), icon: <AlarmClock size={14} />, iconColor: '#F5A99C' },
-        { value: 'hoy', label: 'Para hoy', meta: String(nHoy), icon: <CalendarClock size={14} />, iconColor: '#F3D08A' },
-        { value: 'pool', label: 'Sin fecha', meta: String(poolCount), icon: <Inbox size={14} />, iconColor: '#BFD3FF' },
+        { value: 'atrasados', label: 'Atrasados', meta: String(nAtrasados), icon: <AlarmClock size={14} />, iconColor: 'var(--cl-mal, #F5A99C)' },
+        { value: 'hoy', label: 'Para hoy', meta: String(nHoy), icon: <CalendarClock size={14} />, iconColor: 'var(--cl-aviso, #F3D08A)' },
+        { value: 'pool', label: 'Sin fecha', meta: String(poolCount), icon: <Inbox size={14} />, iconColor: 'var(--cl-azul, #BFD3FF)' },
     ];
     const columnas = COLUMNAS(cobro);
     const ordenar = (col) => setOrden(o => (o.col === col ? { col, dir: -o.dir } : { col, dir: col === 'gana' ? -1 : 1 }));
