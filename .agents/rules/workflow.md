@@ -17,6 +17,7 @@ Para cada tarea o requerimiento en este proyecto, el agente DEBE seguir estricta
    **Lo que funciona o ya se hizo no se vuelve a tocar.** Si el usuario dice que algo está bien o ya se hizo, se sigue con lo próximo sin insistir.
    **Un cambio no saca algo que ya estaba.** Antes de publicar, compara el antes y el después de lo que tocaste.
    **Contar los cambios en simple.** Qué cambia para quien lo usa, qué riesgo tiene y qué no se pudo probar.
+   **Un plan por fases se cuenta en una línea por fase.** Qué va a poder hacer la gente al terminar cada una y, al cerrar una, cuál sigue.
    **Desarrollo rápido, sin tests.** El agente no escribe ni corre tests. Recién cuando no queda ningún pendiente, puede proponerlos (como propuesta, sin escribirlos); se hacen solo si el usuario dice que sí.
    **Todo se ejecuta en el servidor, nunca en la PC del usuario.** Pruebas, scripts, backfills y migraciones corren en el servidor donde está desplegado el código (`railway ssh --service <servicio> -- ...`), no en local: no se levanta la app, ni Python, ni bases SQLite en la PC del usuario. Si el cambio es crítico, se recomienda probarlo antes en el servidor de prueba (proyecto «Servidor de pruebas» (antes `successful-curiosity`), servicio "Servidor de prueba", rama `develop`), pero es una recomendación, no un paso obligatorio.
 
@@ -35,3 +36,7 @@ Para cada tarea o requerimiento en este proyecto, el agente DEBE seguir estricta
    b. Registra con fecha exacta una lista de los cambios subidos.
    c. Realiza un último commit incluyendo el archivo de la bitácora recién modificado.
    d. Finalmente, ejecuta `git push` para sincronizar todo en el repositorio remoto.
+
+5. **Cazar Reglas**
+   Al cerrar una tarea, revisa qué corrigió, repitió o aprobó el usuario. Si de ahí sale una regla que sirve para otras tareas, propónsela en el chat: corta, con el caso del que sale, y cambiando una existente antes que sumar otra. Si no salió nada, no digas nada. Se edita y se sube recién cuando la aprueba.
+   **Regla o skill.** Es regla si vale en casi todas las tareas y entra en una o dos frases, porque se lee siempre. Es skill si son los pasos de un trabajo puntual que ya se repitió (dos o tres veces), porque se lee solo al hacerlo. Cuando varias reglas hablan del mismo trabajo, se juntan en una skill y en las reglas queda una línea que la nombra.
