@@ -7,6 +7,8 @@ conversación de WhatsApp del número de ventas al lado. Las llamadas salen del 
   · POST /confirmaciones/<agenda>/recordatorio {tipo: r24|r1, on} → apaga o vuelve a prender el recordatorio de esa
          llamada. Apagar deja la fila «saltado» en `aut_agenda_envios`, que es lo que el reloj de Agenda ya saltea
          (`agenda_auto.mandar`); prender borra solo esa fila. Sin columnas nuevas.
+  · POST /confirmaciones/<agenda>/confirmada {mensaje_id, on} → confirma la llamada con ese mensaje del lead, o lo
+         deshace (ADR-W656). Es la misma confirmación que «Listo · 100% confirmado» de la ficha.
 """
 from datetime import timedelta
 
@@ -14,7 +16,7 @@ from flask import jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.automatizaciones import agenda_auto, embudos
+from app.automatizaciones import agenda_auto, confirma_mensaje, embudos
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import AutAgendaEnvio, IgMensaje, ahora as _ahora
 from app.models.booking import Appointment
@@ -107,4 +109,36 @@ def recordatorio_de_agenda(agenda_id):
         db.session.add(AutAgendaEnvio(appointment_id=agenda_id, tipo=tipo, canal='whatsapp', estado=AutAgendaEnvio.SALTADO,
                                       detalle=f'{APAGADO_A_MANO}{current_user.username}'[:300]))
     db.session.commit()
+    return jsonify(_datos([agenda_id]))
+
+
+@bp.route('/confirmaciones/<int:agenda_id>/confirmada', methods=['POST'])
+def confirmar_con_mensaje(agenda_id):
+    from app.services import ficha_acciones_service
+    from app.services.ficha_lead_service import permisos_de
+
+    linea = linea_escribir.linea_de(current_user)
+    appt = db.session.get(Appointment, agenda_id)
+    if appt is None:
+        return jsonify({'message': 'No encontré esa agenda'}), 404
+    if linea is None or not permisos_de(current_user, appt)['confirmar']:
+        return jsonify({'message': 'Forbidden'}), 403
+    datos = request.get_json(silent=True) or {}
+    mensaje_id = datos.get('mensaje_id')
+    mensaje = db.session.get(IgMensaje, mensaje_id) if isinstance(mensaje_id, int) else None
+    contacto = linea_escribir.conversacion(linea, appt)
+    if mensaje is None or contacto is None or mensaje.contacto_id != contacto.id \
+            or mensaje.direccion != IgMensaje.ENTRANTE:
+        return jsonify({'message': 'Elegí un mensaje del lead de esta llamada'}), 400
+    on = datos.get('on') is not False
+    if on:
+        confirma_mensaje.marcar(appt, mensaje)
+    try:
+        if on and (appt.result or '').strip().lower() == 'confirmado':
+            db.session.commit()  # ya estaba confirmada: solo cambia el mensaje marcado
+        else:
+            ficha_acciones_service.confirmacion(appt, {'cerrada': on}, current_user)
+    except ficha_acciones_service.ErrorDeAccion as e:
+        db.session.rollback()
+        return jsonify({'message': str(e)}), 400
     return jsonify(_datos([agenda_id]))

@@ -166,6 +166,8 @@ def confirmacion(appt, datos, usuario):
         etapa = payload.get('confirmation_stage') or 'contactado'
         payload['confirmation_stage'] = etapa
         payload['confirm_status'] = 'por_confirmar' if etapa == 'por_contactar' else 'conversando'
+        from app.automatizaciones import confirma_mensaje
+        confirma_mensaje.limpiar(appt)  # el mensaje del chat con el que se había confirmado (ADR-W656)
 
     if not payload:
         raise ErrorDeAccion('No hay nada que guardar.')

@@ -269,11 +269,12 @@ def _citas_del_inbox(client, appt=None):
     """Lo que el setter resaltó de los mensajes del lead en el Inbox (ADR-W184): va al hilo como nota del setter,
     con la cita; y las notas internas del chat del Inbox. La conversación sale de la agenda (su enlace directo o
     el Instagram del formulario, `agenda_auto.contacto_de`) y, si no, del Instagram del cliente: el lead a veces
-    escribe en el formulario otro usuario que el del chat, y las notas no aparecían (Ops y Ventas 21/12, t9)."""
-    from app.automatizaciones import agenda_auto, api_fases, api_trabajo
+    escribe en el formulario otro usuario que el del chat, y las notas no aparecían (Ops y Ventas 21/12, t9).
+    Se suma la conversación de WhatsApp con el número de ventas, que es donde confirma triage (ADR-W656)."""
+    from app.automatizaciones import agenda_auto
     from app.automatizaciones.modelos import IgContacto
-    from app.models.inbox_work import NOTE
     from app.automatizaciones.progreso import _usuario_ig
+    from app.whatsapp import linea_escribir
 
     contacto = None
     if appt is not None:
@@ -283,17 +284,28 @@ def _citas_del_inbox(client, appt=None):
             logger.error(f'[ficha] conversación de la agenda {getattr(appt, "id", None)}: {e}')
     if contacto is None:
         usuario = _usuario_ig(getattr(client, 'instagram', None))
-        if not usuario:
-            return []
-        contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
-    if contacto is None:
-        return []
-    citas = [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': 'setter', 'fecha': c['en'],
+        if usuario:
+            contacto = IgContacto.query.filter(db.func.lower(IgContacto.username) == usuario).first()
+    whatsapp = None
+    if appt is not None:
+        try:
+            whatsapp = linea_escribir.conversacion(linea_escribir.VENTAS, appt)
+        except Exception as e:
+            logger.error(f'[ficha] WhatsApp de la agenda {getattr(appt, "id", None)}: {e}')
+    ids = {c.id for c in (contacto, whatsapp) if c is not None}
+    return [nota for contacto_id in ids for nota in _notas_de_conversacion(contacto_id)]
+
+
+def _notas_de_conversacion(contacto_id):
+    from app.automatizaciones import api_fases, api_trabajo
+    from app.models.inbox_work import NOTE
+
+    citas = [{'id': f'cita-{c["id"]}', 'autor': c['autor'] or 'Setter', 'rol': c['rol'] or 'setter', 'fecha': c['en'],
               'texto': f'{c["tipo"]}: «{c["texto"]}»' + (f'\n{c["comentario"]}' if c['comentario'] else ''),
-              'notificados': [], 'tema': 'llamada'} for c in api_fases.citas(contacto.id)]
-    notas_chat = [{'id': f'nota-ig-{n["id"]}', 'autor': n['autor'] or 'Setter', 'rol': 'setter', 'fecha': n['en'],
-                   'texto': n['texto'], 'notificados': [], 'tema': 'llamada'}
-                  for n in api_trabajo.historial(contacto.id)[0] if n['tipo'] == NOTE and n['texto']]
+              'notificados': [], 'tema': 'llamada'} for c in api_fases.citas(contacto_id)]
+    notas_chat = [{'id': f'nota-ig-{n["id"]}', 'autor': n['autor'] or 'Setter', 'rol': n['rol'] or 'setter', 'fecha': n['en'],
+                   'texto': n['texto'], 'notificados': [], 'tema': n['tema'] or 'llamada'}
+                  for n in api_trabajo.historial(contacto_id)[0] if n['tipo'] == NOTE and n['texto']]
     return citas + notas_chat
 
 

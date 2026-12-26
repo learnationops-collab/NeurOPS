@@ -5711,3 +5711,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El tope del número pasa a 2.000 personas en 24 h. Es nuestro, para que un error no le llegue a miles.
 - **Qué se pierde (nombrado):** la prueba va a los que alguna vez contestaron, que responden mejor que el resto. Con todo en un día no se corrige el texto sobre la marcha. Lo que quede frenado a las 21 h vence y no vuelve a salir para ese taller.
 - **Consecuencias:** los broadcasts a mano también pueden mandar hasta 2.000 por día.
+
+## ADR-W656: en Confirmaciones se confirma y se anota desde el chat, y «Contactado» deja de marcarse a mano
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Inbox › Confirmaciones (`confirma_mensaje.py`, `api_confirmaciones.py`, `AccionesMensaje.jsx`), ficha del lead (`ficha_lead_secciones.py`, `TabConfirmacion.jsx`). Extiende ADR-W623 y ADR-W346. Mockup: `docs/mockups/inbox-confirmaciones/`.
+- **Contexto:** Santi pidió llevar a triage lo que ya les funciona a los setters: notas y confirmación desde el chat. Al lead se le escribe siempre, así que marcar «Contactado» era un paso sin sentido que además trababa el botón de confirmar. Las notas del WhatsApp de ventas no llegaban a la ficha, que solo leía el chat de Instagram.
+- **Decisión:**
+  - Cada mensaje del lead tiene «Marcar como confirmación» (la misma confirmación que «Listo · 100% confirmado», con aviso al closer) y «Anotar para la llamada». El mensaje queda marcado en `ig_mensajes.contenido.confirma` con el id de la agenda; deshacer la confirmación, desde donde sea, borra la marca.
+  - La nota del chat elige hilo, de confirmación o para la llamada, y se guarda en `notes.payload.tema`. La ficha suma las notas y citas de la conversación de WhatsApp con el número de ventas.
+  - En Confirmaciones las etapas son dos: Sin confirmar y Confirmado. «Contactado» sigue en la base, para el tablero de Confirmar y los reportes, y lo pone el servidor cuando alguien le escribe al lead desde Confirmaciones o con «Escribirle por WhatsApp».
+  - «Listo · 100% confirmado» ya no exige pasar antes por Contactado, tampoco en la ficha de los closers.
+- **Qué se pierde (nombrado):** Confirmaciones ya no cuenta a cuántos se contactó. Si se le escribe por fuera de Work, la agenda sigue «Por contactar» en el tablero hasta confirmarla. El primer mensaje automático (ADR-W644, apagado) tampoco la pasa a Contactado.
+- **Consecuencias:** sin migración. Las notas viejas de ese WhatsApp también aparecen en la ficha, en «Notas para la llamada».

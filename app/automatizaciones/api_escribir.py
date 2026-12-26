@@ -8,7 +8,7 @@ from flask_login import current_user
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from app import db
-from app.automatizaciones import acciones, audio_formato, escribir, guia, servicio
+from app.automatizaciones import acciones, audio_formato, confirma_mensaje, escribir, guia, servicio
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import IgContacto
 from app.models.inbox_work import AudioClip
@@ -43,7 +43,7 @@ def url_publica_de(audio_id):
 @bp.route('/conversaciones/<int:contacto_id>/escribir', methods=['POST'])
 def escribir_al_lead(contacto_id):
     """`texto` o `audio_id`; `guia`, el paso de la Guía que se mandó (`fase:paso:opción`). Devuelve el mensaje
-    como lo muestra el chat."""
+    como lo muestra el chat. `agenda`: la llamada abierta en Confirmaciones, que queda contactada (ADR-W656)."""
     datos = request.get_json(silent=True) or {}
     audio = None
     if datos.get('audio_id'):
@@ -72,6 +72,7 @@ def escribir_al_lead(contacto_id):
         return jsonify({'message': 'El motor está apagado: no se puede escribir'}), 409
     except servicio.MotorOcupado:
         return jsonify({'message': 'El motor está ocupado, probá de nuevo en unos segundos'}), 409
+    confirma_mensaje.contactada_desde_chat(contacto_id, datos.get('agenda'), current_user)
     return jsonify(respuesta), 201
 
 
@@ -108,6 +109,7 @@ def mandar_plantilla(contacto_id):
         return jsonify({'message': 'El motor está apagado: no se puede escribir'}), 409
     except servicio.MotorOcupado:
         return jsonify({'message': 'El motor está ocupado, probá de nuevo en unos segundos'}), 409
+    confirma_mensaje.contactada_desde_chat(contacto_id, datos.get('agenda'), current_user)
     return jsonify(respuesta), 201
 
 

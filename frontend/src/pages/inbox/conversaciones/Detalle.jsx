@@ -21,7 +21,7 @@ import { REFRESCO, resuelta } from './colas';
 import { completarGuia, pasosDe, siguienteId, useGuia, useLinkAgenda, visibles } from '../guia/useGuia';
 import cadaVisible from '../../../hooks/cadaVisible';
 
-function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resaltar }) {
+function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resaltar, llamada }) {
     const { contacto, avance } = datos;
     const envio = useEnvio(contacto.id, onCambio);
     const [seleccion, setSeleccion] = useState(null);
@@ -48,9 +48,10 @@ function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resalt
         <Panel as="section" size="sm" className="cv-detalle" aria-label="Conversación">
             <Feed mensajes={datos.mensajes} notas={datos.notas || []} tareas={datos.tareas || []}
                 pendientes={pendientes} onReintentar={envio.reintentar} onDescartar={envio.descartar}
-                onSeleccion={() => setSeleccion(seleccionDelLead())} onCambio={onCambio} resaltar={resaltar} leadVio={datos.contacto?.lead_vio_en} />
+                onSeleccion={() => setSeleccion(seleccionDelLead())} onCambio={onCambio} resaltar={resaltar} leadVio={datos.contacto?.lead_vio_en}
+                llamada={llamada} onAnotar={setSeleccion} />
             <Composer contacto={contacto} mensajes={datos.mensajes} pausar={pausar} fase={avance?.fase} ejecucion={datos.ejecucion} seguimientos={datos.seguimientos} yo={yo} onCambio={onCambio}
-                onEnviar={conReaccion(envio.enviar)} onEnviarVarios={conReaccion(envio.enviarVarios)} onLearnito={abrirLearnito} pegar={pegar} selector={selector} onSelector={onSelector} />
+                onEnviar={conReaccion(envio.enviar)} onEnviarVarios={conReaccion(envio.enviarVarios)} onLearnito={abrirLearnito} pegar={pegar} selector={selector} onSelector={onSelector} llamada={llamada} />
             <ReaccionRespuesta reaccion={reaccion} onCerrar={cerrarReaccion} />
             {seleccion && <GloboCita contactoId={contacto.id} seleccion={seleccion} onCerrar={cerrarSeleccion} onHecho={() => { setSeleccion(null); onCambio(); }} />}
         </Panel>
@@ -59,8 +60,9 @@ function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resalt
 
 // `resaltar`: el id del mensaje que encontró «#texto» en el buscador (ADR-W294): el chat abre ahí.
 // `derecha`: lo que va en la columna de la derecha en lugar de la tarjeta y la ficha del lead (Inbox › Confirmaciones
-// pone ahí la confirmación de la llamada, ADR-W623).
-export default function Detalle({ id, yo, onCambio, resaltar, derecha = null }) {
+// pone ahí la confirmación de la llamada, ADR-W623). `llamada`: {id, confirmada, pasada}, la que se confirma ahí: el chat
+// suma marcar un mensaje como confirmación y elegir en qué hilo va la nota (ADR-W656).
+export default function Detalle({ id, yo, onCambio, resaltar, derecha = null, llamada = null }) {
     const [datos, setDatos] = useState(() => recordado(`chat:${id}`));
     const [error, setError] = useState(null);
     // Al pasar de etapa: la etapa cuyos mensajes se eligen (`selector`) y el texto que se pega en la caja (`pegar`).
@@ -107,7 +109,7 @@ export default function Detalle({ id, yo, onCambio, resaltar, derecha = null }) 
     const fase = datos.avance?.fase;
     return (
         <>
-            <Chat datos={datos} yo={yo} pausar={pausar} onCambio={cambio} pegar={pegar} selector={selector} resaltar={resaltar}
+            <Chat datos={datos} yo={yo} pausar={pausar} onCambio={cambio} pegar={pegar} selector={selector} resaltar={resaltar} llamada={llamada}
                 onSelector={(elegido) => { setSelector(null); if (elegido) setPegar({ ...elegido, n: Date.now() }); }} />
             {derecha ? <div className="cv-derecha">{derecha}</div> : (
             <div className="cv-derecha">

@@ -35,6 +35,7 @@ export const inboxApi = {
     // recordatorios de cada llamada, y apagar o prender un recordatorio de una sola.
     confirmaciones: (ids) => api.get('/inbox/confirmaciones/datos', { params: { agendas: ids.join(',') } }).then(datos),
     recordatorio: (agendaId, tipo, on) => api.post(`/inbox/confirmaciones/${agendaId}/recordatorio`, { tipo, on }).then(datos),
+    confirmarConMensaje: (agendaId, mensajeId, on) => api.post(`/inbox/confirmaciones/${agendaId}/confirmada`, { mensaje_id: mensajeId, on }).then(datos),
     // Acciones del setter (app/automatizaciones/api_acciones.py)
     pasos: (id) => api.get(`/inbox/conversaciones/${id}/pasos`).then(datos),
     moverEnFlujo: (id, cuerpo) => api.post(`/inbox/conversaciones/${id}/flujo`, cuerpo).then(datos),
@@ -62,7 +63,7 @@ export const inboxApi = {
     // `leido` o `resuelta` (no requiere respuesta) a varias de una vez (ADR-W274).
     cerrarVarias: (contactos, accion) => api.post('/inbox/conversaciones/masivo', { contactos, accion }).then(datos),
     corregirVariable: (id, campo, valor) => api.put(`/inbox/conversaciones/${id}/variables`, { campo, valor }).then(datos),
-    crearNota: (id, texto) => api.post(`/inbox/conversaciones/${id}/notas`, { texto }).then(datos),
+    crearNota: (id, texto, tema) => api.post(`/inbox/conversaciones/${id}/notas`, { texto, tema }).then(datos),
     crearTarea: (id, tarea) => api.post(`/inbox/conversaciones/${id}/tareas`, tarea).then(datos),
     cambiarTarea: (tareaId, hecha) => api.put(`/inbox/tareas/${tareaId}`, { hecha }).then(datos),
     misTareas: () => api.get('/inbox/tareas').then((r) => r.data.tareas),

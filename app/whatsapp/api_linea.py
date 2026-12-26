@@ -63,4 +63,7 @@ def escribir_desde_la_linea():
     except linea_escribir.EscrituraInvalida as e:
         db.session.rollback()
         return jsonify({'message': str(e)}), 400
-    return jsonify({'contacto_id': contacto.id}), 201
+    from app.automatizaciones import confirma_mensaje
+    contacto_id = contacto.id
+    confirma_mensaje.contactada(appt, current_user)
+    return jsonify({'contacto_id': contacto_id}), 201

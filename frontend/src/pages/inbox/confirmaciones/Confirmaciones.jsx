@@ -2,7 +2,7 @@
 // para lo que hace Dari. A la izquierda, las llamadas por hora (Hoy · Mañana · Ya pasaron, la de ADR-W580); al medio, la
 // conversación de WhatsApp del número de ventas (o el botón para escribirle con plantilla, si todavía no hay); a la
 // derecha, la confirmación de la llamada (PanelConfirmacion).
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { MessageCircle, PhoneCall } from 'lucide-react';
 import { Button, Chip, EmptyState, Panel, Segmented } from '../../../components/standard';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -15,11 +15,11 @@ import './confirmaciones.css';
 
 const PRONTO = 2 * 60 * 60 * 1000; // «En las próximas 2 horas»
 
+// Confirmó o no: a todos se les escribe, así que «Contactado» no se muestra ni se marca acá (ADR-W656).
 function estadoDe(l, pasada) {
     if (pasada) return { texto: 'Reportar', color: 'var(--danger)' };
     if (l.confirmation_stage === 'confirmado') return { texto: 'Confirmado', color: 'var(--success)' };
-    if (l.confirmation_stage && l.confirmation_stage !== 'por_contactar') return { texto: 'Contactado', color: 'var(--warning)' };
-    return { texto: 'Por contactar', color: 'var(--idle)' };
+    return { texto: 'Sin confirmar', color: 'var(--idle)' };
 }
 
 function Fila({ l, d, pasada, elegida, onElegir }) {
@@ -61,14 +61,10 @@ export default function Confirmaciones() {
     const elegida = lista.find((l) => l.id === elegidaId) || null;
     const contactoId = elegida ? extra[elegida.id]?.contacto_id : null;
 
-    const resumen = useMemo(() => {
-        const n = { confirmado: 0, contactado: 0, porContactar: 0 };
-        lista.forEach((l) => {
-            const t = estadoDe(l, false).texto;
-            if (t === 'Confirmado') n.confirmado++; else if (t === 'Contactado') n.contactado++; else n.porContactar++;
-        });
-        return n;
-    }, [lista]);
+    const confirmadas = lista.filter((l) => l.confirmation_stage === 'confirmado').length;
+    // Lo que se hace en el chat (confirmar, anotar) se ve al momento en la columna de la llamada.
+    const [cambios, setCambios] = useState(0);
+    const alCambiarChat = useCallback(() => { setCambios((n) => n + 1); recargar(); }, [recargar]);
 
     // Hoy se parte en «En las próximas 2 horas» y «Más tarde»; el resto va de corrido.
     const grupos = useMemo(() => {
@@ -80,7 +76,7 @@ export default function Confirmaciones() {
     }, [tab, lista]);
 
     const panel = elegida && (
-        <PanelConfirmacion key={elegida.id} llamada={elegida} datos={extra[elegida.id]} activos={activos}
+        <PanelConfirmacion key={elegida.id} llamada={elegida} datos={extra[elegida.id]} activos={activos} cambios={cambios}
             onActualizar={actualizar} onCambio={recargar} />
     );
 
@@ -95,9 +91,8 @@ export default function Confirmaciones() {
                     ]} />
                     {!pasada && lista.length > 0 && (
                         <div className="cf-resumen">
-                            <Chip color="var(--success)">{resumen.confirmado} confirmadas</Chip>
-                            <Chip color="var(--warning)">{resumen.contactado} contactadas</Chip>
-                            <Chip color="var(--idle)">{resumen.porContactar} por contactar</Chip>
+                            <Chip color="var(--success)">{confirmadas} confirmadas</Chip>
+                            <Chip color="var(--idle)">{lista.length - confirmadas} sin confirmar</Chip>
                         </div>
                     )}
                     {pasada && <p className="cf-ayuda">Las de los closers cuya hora pasó y nadie reportó: abrí cada una y marcá qué pasó.</p>}
@@ -123,7 +118,10 @@ export default function Confirmaciones() {
             {!elegida && (
                 <Panel size="sm" className="cv-detalle cv-detalle--vacio"><EmptyState icon={<PhoneCall size={22} />}>Elegí una llamada.</EmptyState></Panel>
             )}
-            {elegida && contactoId && <Detalle key={contactoId} id={contactoId} yo={user?.id ?? null} onCambio={recargar} derecha={panel} />}
+            {elegida && contactoId && (
+                <Detalle key={contactoId} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
+                    llamada={{ id: elegida.id, confirmada: elegida.confirmation_stage === 'confirmado', pasada }} />
+            )}
             {elegida && !contactoId && (
                 <>
                     <Panel size="sm" className="cv-detalle cf-sin-chat">

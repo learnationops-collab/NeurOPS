@@ -40,7 +40,7 @@ ACCIONES_DEL_SETTER = {'inbox.mover_en_flujo', 'inbox.bot_de_conversacion', 'inb
                        'inbox.mover_fase', 'inbox.marcar_canal', 'inbox.anotar_cita', 'inbox.etiquetar_varias',
                        'inbox.publicar_guia', 'inbox.proponer_guia', 'inbox.simular_embudo',
                        'inbox.cambiar_actividad', 'inbox.marcar_seguimiento', 'inbox.abrir_en_instagram',
-                       'inbox.recordatorio_de_agenda'}
+                       'inbox.recordatorio_de_agenda', 'inbox.confirmar_con_mensaje'}
 MAX_BYTES_GRAFO = 300_000
 MAX_NODOS = 300
 MENSAJES_POR_CONVERSACION = 300
@@ -417,7 +417,7 @@ def ver_conversacion(contacto_id):
     recorrido = bandeja.recorrido(contacto.id)
     elegidos = bandeja.elegidos(mensajes)
     comentarios = bandeja.comentarios(mensajes)
-    from app.automatizaciones import seguimientos_hechos
+    from app.automatizaciones import confirma_mensaje, seguimientos_hechos
     numeros = seguimientos_hechos.numerados(mensajes, seguimientos_hechos.cambios_de(contacto.id))
     from app.whatsapp import medios  # WhatsApp: a qué mensaje responde y el sticker/foto/audio que mandó
     citas = medios.citas(mensajes, contacto.id)
@@ -466,7 +466,7 @@ def ver_conversacion(contacto_id):
             'medio': medios.para_chat(m, contacto.id),
             # Del equipo: «Seguimiento N» si cuenta como tal, y la marca a mano (ADR-W255).
             'seguimiento': (numeros.get(m.id) or (None,))[0], 'seguimiento_fase': (numeros.get(m.id) or (None, None))[1],
-            'marca': m.seguimiento,
+            'marca': m.seguimiento, 'confirma': confirma_mensaje.agenda_de(m),  # la agenda que confirmó (ADR-W656)
             # Seguimiento automático: la cadencia o el recordatorio de un flujo sin respuesta (ADR-W578, ADR-W581).
             'auto': seguimientos_hechos.es_auto(m.origen, m.nodo_id),
         } for m in mensajes],

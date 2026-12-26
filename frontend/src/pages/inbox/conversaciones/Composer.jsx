@@ -31,6 +31,12 @@ const MODOS = [
     { value: 'tarea', label: 'Tarea', icon: <CalendarCheck size={13} /> },
 ];
 
+// En Confirmaciones la nota va a uno de los dos hilos de la ficha (ADR-W656).
+const TEMAS = [
+    { value: 'confirmacion', label: 'De confirmación' },
+    { value: 'llamada', label: 'Para la llamada' },
+];
+
 // Mañana a las 10, en la hora de quien la crea (formato de <input type="datetime-local">).
 function manana() {
     const d = new Date();
@@ -102,8 +108,9 @@ function Guion({ fase, contacto, onElegir }) {
 const programados = (items) => (items || []).filter((s) => s.estado === 'programado' || (s.estado === 'error' && !s.cadencia) || s.vigente);
 const cuando = (iso) => new Date(iso).toLocaleString('es-AR', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-export default function Composer({ contacto, mensajes, pausar = true, fase, ejecucion, seguimientos, yo, onCambio, onEnviar, onEnviarVarios, onLearnito, pegar, selector, onSelector }) {
+export default function Composer({ contacto, mensajes, pausar = true, fase, ejecucion, seguimientos, yo, onCambio, onEnviar, onEnviarVarios, onLearnito, pegar, selector, onSelector, llamada }) {
     const [modo, setModo] = useState('chat');
+    const [tema, setTema] = useState('confirmacion');
     const [texto, setTexto] = useState(() => borradorDe(contacto.id));
     const [rayo, setRayo] = useState(false);
     const [audios, setAudios] = useState(false);
@@ -144,7 +151,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     const insertar = (t) => { setTexto((x) => (x.startsWith('/') ? t : x ? `${x} ${t}` : t)); setRayo(false); };
     const guardarNota = async () => {
         try {
-            const nota = await inboxApi.crearNota(contacto.id, texto.trim());
+            const nota = await inboxApi.crearNota(contacto.id, texto.trim(), llamada ? tema : undefined);
             setTexto('');
             guardarBorrador(contacto.id, '');
             onCambio();
@@ -161,7 +168,9 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     const conMarca = (cuerpo) => {
         const seguimiento = valorDeMarca(mensajes, marca);
         marca.reiniciar();
-        return seguimiento === undefined ? cuerpo : { ...cuerpo, seguimiento };
+        // `agenda`: escribirle desde Confirmaciones deja la llamada como contactada (ADR-W656).
+        const base = llamada ? { ...cuerpo, agenda: llamada.id } : cuerpo;
+        return seguimiento === undefined ? base : { ...base, seguimiento };
     };
     const enviar = (cuerpo, rotulo) => {
         if (cuerpo.texto) {
@@ -258,6 +267,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                     </Chip>
                 )}
                 {/* Enviar sube a esta fila (Mario, 26/11): la caja de abajo queda a todo el ancho para escribir. */}
+                {modo === 'nota' && llamada && <Segmented size="sm" label="En qué notas va" value={tema} onChange={setTema} options={TEMAS} />}
                 {modo === 'nota' && <Button variant="primary" size="sm" className="cv-comp-enviar" disabled={!texto.trim()} onClick={guardarNota}>Guardar</Button>}
                 {modo === 'chat' && <CasillaSeguimiento mensajes={mensajes} marca={marca} />}
                 {modo === 'chat' && (

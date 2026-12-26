@@ -15,6 +15,7 @@ from app.automatizaciones.registro import PREFIJO
 from app.models import Conversation, User
 from app.models.inbox_work import CITA, EVENT, NOTE, InboxRead, Note, Task
 from app.models.tag import TARGET_IG_CONTACT
+from app.services import lead_log_service
 
 logger = logging.getLogger(__name__)
 LARGO_NOTA = 2000
@@ -46,7 +47,8 @@ def evento(contacto_id, texto):
 
 
 def nota_json(n):
-    return {'id': n.id, 'tipo': n.kind, 'texto': n.body, 'autor': n.author.username if n.author else None, 'en': _iso(n.created_at)}
+    return {'id': n.id, 'tipo': n.kind, 'texto': n.body, 'autor': n.author.username if n.author else None, 'en': _iso(n.created_at),
+            'rol': n.author.role if n.author else None, 'tema': (n.payload or {}).get('tema')}
 
 
 def tarea_json(t, contacto=None):
@@ -195,11 +197,14 @@ def crear_nota(contacto_id):
     contacto, error = _contacto_o_404(contacto_id)
     if error:
         return error
-    texto = str(_cuerpo().get('texto') or '').strip()
+    datos = _cuerpo()
+    texto = str(datos.get('texto') or '').strip()
     if not texto:
         return jsonify({'message': 'La nota está vacía'}), 400
+    # En cuál de los dos hilos de la ficha va (Confirmaciones, ADR-W656); sin tema, «Notas para la llamada».
+    tema = datos.get('tema') if datos.get('tema') in lead_log_service.TEMAS_NOTA else None
     nota = Note(target_type=TARGET_IG_CONTACT, target_id=str(contacto.id), kind=NOTE, body=texto[:LARGO_NOTA],
-                created_by=current_user.id)
+                payload={'tema': tema} if tema else None, created_by=current_user.id)
     db.session.add(nota)
     db.session.flush()
     avisados = []

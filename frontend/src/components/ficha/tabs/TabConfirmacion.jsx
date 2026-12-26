@@ -33,8 +33,11 @@ import './confirmacion/confirmacion.css';
  * Las etapas y los vocabularios llegan del servidor: hoy viven hardcodeados en
  * `CloserWorkflowPage.jsx` y por eso el mazo y el libro de la dirección muestran
  * listas distintas del mismo campo.
+ *
+ * `sinContactado` (Inbox › Confirmaciones, ADR-W656): dos etapas, Sin confirmar y Confirmado. Ahí se le escribe a
+ * todos, y Contactado lo pone solo el servidor al escribirle.
  */
-const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null }) => {
+const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null, sinContactado = false }) => {
     // Pedir actualización a quien confirma (ADR-W275): el hilo arriba, el botón con los demás.
     const pedidos = usePedidos(ficha?.identidad?.appointment_id);
     const [pidiendo, setPidiendo] = useState(false);
@@ -53,11 +56,12 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     const hilos = useHilosNotas(ficha, confirmable);
     const escribir = (tema) => (texto, notificar) => onAccion('enviar_nota', { texto, notificar, tema });
 
-    const etapas = ficha?.vocabulario?.etapas_confirmacion || [];
+    const vocabulario = ficha?.vocabulario?.etapas_confirmacion;
+    const etapas = useMemo(() => (sinContactado
+        ? (vocabulario || []).filter(e => e.clave !== 'contactado').map(e => (e.clave === 'por_contactar' ? { ...e, label: 'Sin confirmar' } : e))
+        : vocabulario || []), [vocabulario, sinContactado]);
     const indice = Math.max(0, etapas.findIndex(e => e.clave === conf.etapa));
     const ultima = etapas.length ? etapas[etapas.length - 1] : null;
-    // Se puede confirmar desde Contactado: la última etapa es Confirmado misma.
-    const listaParaCerrar = etapas.length > 0 && indice >= etapas.length - 2;
 
     // La nota fija de la llamada se edita en local y se guarda al salir del campo (ver `NotaFija`).
     const notaFija = useNotaFija(conf, ficha?.identidad?.appointment_id);
@@ -75,6 +79,10 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     const tocarEtapa = (clave) => {
         if (ultima && clave === ultima.clave) {
             if (!cerrada) correr('cerrar_confirmacion', {});
+            return;
+        }
+        if (sinContactado) {
+            if (cerrada) disparar('etapa_confirmacion', { cerrada: false });
             return;
         }
         disparar('etapa_confirmacion', cerrada ? { etapa: clave, cerrada: false } : { etapa: clave });
@@ -210,8 +218,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
                 </div>
             ) : (
                 <button type="button" className="btn btn--cta cf-cta"
-                    disabled={bloqueado || !listaParaCerrar || guardando}
-                    title={!listaParaCerrar ? 'Primero marcá que lo contactaste' : undefined}
+                    disabled={bloqueado || guardando}
                     onClick={() => correr('cerrar_confirmacion', {})}>
                     <CheckCircle2 size={18} />
                     Listo · 100% confirmado

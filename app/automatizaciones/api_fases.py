@@ -27,7 +27,7 @@ def cita_json(n):
     p = n.payload or {}
     return {'id': n.id, 'texto': p.get('texto'), 'tipo': p.get('tipo'), 'mensaje_id': p.get('mensaje_id'),
             'comentario': n.body, 'autor': n.author.username if n.author else None,
-            'en': n.created_at.isoformat() + 'Z'}
+            'rol': n.author.role if n.author else None, 'en': n.created_at.isoformat() + 'Z'}
 
 
 def citas(contacto_id):

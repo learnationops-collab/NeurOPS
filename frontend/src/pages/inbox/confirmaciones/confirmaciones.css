@@ -43,3 +43,9 @@
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-stepper-riel{display:none}
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-etapas .fi-paso{flex-direction:column;text-align:center}
 .thalamus.inbox .cf-inbox-tab .dc-shell .cf-notas{grid-template-columns:minmax(0,1fr)}
+
+/* Las acciones de cada mensaje del lead (ADR-W656): al pasar el mouse; fijas en el último y en el que confirmó. */
+.thalamus.inbox .cf-msj{display:none;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;font-size:11.5px;white-space:normal}
+.thalamus.inbox .cv-burbuja:is(:hover,:focus-within) .cf-msj,.thalamus.inbox .cf-msj--fijo{display:flex}
+.thalamus.inbox .cf-msj-ok{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--success)}
+@media (hover:none){.thalamus.inbox .cf-msj{display:flex}}
