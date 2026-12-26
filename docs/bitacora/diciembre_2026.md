@@ -1811,3 +1811,7 @@
 - Avisa si un mensaje que falta no tiene texto o dice una hora que no es la de la clase. `{horas}` pone sola la hora de cada país.
 - Los mensajes van en una línea de tiempo con la marca de la hora actual; al lado, el que toca, como se ve en WhatsApp. Se edita ahí, solo para esta clase o también para las que vienen.
 - Los links de la clase quedan a mano y los broadcasts muestran cuántos llegaron, se leyeron y respondieron.
+
+### 26/12/2026 · Workshop: se guarda quién estuvo en cada clase (ADR-W651)
+- Al terminar cada clase queda guardado cada asistente: su nombre, cuándo entró y salió, y cuántos minutos estuvo. Se reconoce a quien vuelve con la misma cuenta de Google.
+- Las clases del 5, 12 y 19/12 se completan solas con lo que Meet todavía guarda. No da mail ni teléfono.

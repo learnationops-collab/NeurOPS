@@ -5655,3 +5655,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Patrones tomados de consolas de show y de salas de control: el mensaje que toca y el que sigue juntos; color solo para lo anormal (atrasado, hora mal, extensión caída), con ícono y texto; las personas en la sala al lado de las que había en la clase anterior a la misma altura; y se esconde lo que no sirve en ese momento.
 - **Qué se pierde (nombrado):** «las que vienen» reconoce el mismo mensaje por el título; si en un taller se lo renombró, ese queda como estaba. El control toma cualquier HH:MM del texto como hora de la clase. No se miden los clics en los links, solo las respuestas.
 - **Consecuencias:** el contador de la extensión sigue para las marcas del pitch. Falta el panel en el inicio de Dari.
+
+## ADR-W651: Los asistentes de cada taller se guardan, leídos de Meet
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`app/models/workshop_asistente.py`, `workshop_meet_service.guardar_asistentes`).
+- **Contexto:** de cada clase quedaba solo la curva (cuántos había por minuto). Meet también dice quién estuvo y cuándo, pero lo borra a los 30 días. No da mail ni teléfono: da el nombre y, a quien entra con su cuenta de Google, un id que no cambia entre clases.
+- **Decisión:** la tabla `workshop_asistentes` guarda una fila por persona y taller: nombre, cuenta, primera entrada, última salida, minutos y todos los tramos. La llena el mismo barrido que ya sacaba el show up, tres horas después del inicio, y completa los talleres de los últimos 25 días que no la tengan, sin tocar sus conteos. El equipo no se guarda. Si estuvo en el pitch se calcula con los tramos y la marca de Dari, así que corregir la marca lo corrige.
+- **Qué se pierde (nombrado):** quien entra sin cuenta se reconoce por el nombre que escribió: dos con el mismo nombre quedan como uno, y no se sabe si ya había venido. Sin la marca del pitch no se sabe quién estuvo. No se une con `people`: por nombre, el 26/12 coincidían exacto con una sola ficha 7 de 76.
+- **Consecuencias:** habilita la vista «En vivo» (mockup en `docs/mockups/workshop-en-vivo/`) y la lista de quienes se quedaron al pitch y no agendaron.

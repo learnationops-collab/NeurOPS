@@ -18,6 +18,7 @@ from .triage_report import TriageDailyReport
 from .daily_close import DailyClose
 from .triage_tracker import TriageTrackerReport
 from .workshop import WorkshopEvent, WorkshopGoals, WorkshopAction
+from .workshop_asistente import WorkshopAsistente
 from .workshop_grupo import WorkshopGrupo
 from .workshop_mensaje import WorkshopMensajeGrupo
 from .workshop_lead import WorkshopLead
@@ -74,7 +75,7 @@ __all__ = [
     'TeamMember', 'MonthlyPayroll', 'MonthlyPaymentMethodBalance', 'MonthlySaving',
     'ConciliacionCarga', 'ConciliacionMovimiento', 'ConciliacionRevision',
     'WorkshopEvent',
-    'WorkshopGoals', 'WorkshopAction', 'WorkshopGrupo', 'WorkshopMensajeGrupo',
+    'WorkshopGoals', 'WorkshopAction', 'WorkshopAsistente', 'WorkshopGrupo', 'WorkshopMensajeGrupo',
     'WorkshopLead', 'LandingSession',
     'AlertRule', 'Alert',
     'InstallmentPlan', 'Sale', 'SALE_KINDS', 'SALE_STATUSES',

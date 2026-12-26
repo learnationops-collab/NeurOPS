@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop en vivo · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup (26/12/2026, ADR-W651): la pestaña «En vivo» del tablero de la clase. Personas inventadas.
+   La curva y cada persona comparten el mismo eje de tiempo: una vertical es el mismo minuto en todo. */
+:root{--hoy:var(--ln-brand,#FF3FA4);--t:var(--ln-text-out,#fff);--m:var(--ln-text-muted,rgba(255,255,255,.62));--l:var(--ln-border-main,rgba(255,255,255,.15));
+ --s2:var(--ln-ct2-bg,rgba(255,255,255,.04));--s3:var(--ln-ct3-bg,rgba(255,255,255,.07));--ant:#8b93b5;--nom:minmax(150px,210px)}
+[data-tema-modo=claro]{--ant:#6d7594}
+*{box-sizing:border-box}h1,h2,h3,p,ul,dl,dd{margin:0;padding:0;list-style:none}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:500 14px/1.45 Montserrat,system-ui,sans-serif;color:var(--t);background:var(--ln-page-bg,#0a0e3d);background-attachment:fixed}
+button,input{font:inherit;color:inherit;margin:0}:focus-visible{outline:2px solid var(--hoy);outline-offset:2px}
+.mk{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 20px;font-size:13px;background:#0a0e30;color:#fff}
+.mk span{opacity:.7;margin-right:4px}.mk button{padding:5px 11px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:none;cursor:pointer;font-weight:600}.mk button[aria-pressed=true]{background:#fff;color:#0a0e30}.mk #tema{margin-left:auto}
+main{max-width:1320px;margin:0 auto;padding:28px 28px 64px}
+.nota{font-size:13px;color:var(--m)}
+.btn{min-height:36px;padding:0 14px;border:1px solid var(--l);border-radius:10px;background:none;font-weight:700;cursor:pointer;white-space:nowrap}.btn:hover{background:var(--s3)}
+.btn.p{background:var(--hoy);border-color:var(--hoy);color:var(--ln-brand-content,#020617)}.btn.c{min-height:28px;padding:0 10px;font-size:12.5px}
+/* Cabecera */
+.cab{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 52px;margin-bottom:22px}
+.cuenta b{display:block;font-size:clamp(44px,6vw,68px);font-weight:800;line-height:1.02;letter-spacing:-.045em}.cuenta span{font-size:17px;font-weight:600;color:var(--m)}
+.dato b{display:block;font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-.03em}.dato span{font-weight:600}.dato small{display:block;font-size:13px;color:var(--m)}
+.cab .acc{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:11px;background:var(--s3)}.seg button{padding:7px 13px;border:0;border-radius:8px;background:none;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--m)}
+.seg button[aria-pressed=true]{background:var(--ln-inverse-bg,#fff);color:var(--ln-inverse-text,#020617);font-weight:700}
+/* Dos columnas */
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;margin-top:22px;align-items:start}
+h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+/* Eje compartido: nombre, pista, minutos */
+.fila,.graf{display:grid;grid-template-columns:var(--nom) minmax(0,1fr) 92px;gap:14px}
+.graf{overflow:hidden;scrollbar-gutter:stable;align-items:stretch}
+.graf .ley{display:grid;align-content:center;gap:10px;font-size:13px}.ley span{display:flex;align-items:center;gap:8px}.ley i{width:18px;height:3px;border-radius:2px;background:var(--c)}
+.plot{position:relative;height:210px}.plot svg{display:block;width:100%;height:100%;overflow:visible}.plot text{font:500 12px Montserrat,sans-serif;fill:var(--m)}
+.tip{position:absolute;top:0;z-index:3;padding:8px 11px;border-radius:9px;background:var(--ln-inverse-bg,#fff);color:var(--ln-inverse-text,#020617);font-size:12.5px;line-height:1.5;pointer-events:none;white-space:nowrap}.tip b{font-weight:800}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 8px}.barra input{flex:1;min-width:150px;max-width:240px;min-height:36px;padding:0 12px;border:1px solid var(--l);border-radius:10px;background:var(--s2)}
+.lista{max-height:min(520px,56vh);overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin}.graf{scrollbar-width:thin}
+.fila{width:100%;align-items:center;padding:0;border:0;border-top:1px solid var(--ln-border-subtle,rgba(255,255,255,.08));background:none;text-align:left;cursor:pointer;min-height:42px}
+.fila:hover,.fila[aria-expanded=true]{background:var(--s2)}
+.fila .n{min-width:0;padding-left:6px}.fila .n b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fila .n small{display:block;font-size:12px;line-height:1.3;color:var(--m)}
+.fila .min{font-size:13px;text-align:right;padding-right:8px;font-variant-numeric:tabular-nums;color:var(--m)}
+.pista{position:relative;height:42px}.pista i{position:absolute}
+.pista .t{top:17px;height:8px;border-radius:4px;background:var(--ant);opacity:.75}.pista.esta .t:last-of-type{background:var(--hoy);opacity:1}
+.pista .p,.pista .a{top:0;bottom:0}.pista .p{background:var(--s3)}.pista .a{width:2px;margin-left:-1px;background:var(--t);opacity:.35}
+.pista .g{top:15px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ln-success,#2fbf8f);box-shadow:0 0 0 2px var(--ln-popover-bg,#0a0e3d)}
+.det{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:12px 14px 16px 6px;background:var(--s2);font-size:13.5px}.det dl{display:contents}.det dt{font-size:12.5px;color:var(--m)}.det dd{font-weight:600}.det .fin{margin-left:auto;display:flex;gap:8px;align-items:center}
+.vacio{padding:26px 6px;color:var(--m)}
+/* Costado */
+.lado{display:grid;gap:34px}.lado h2{margin-bottom:4px}
+.dia{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--ln-border-subtle,rgba(255,255,255,.08))}.dia:first-of-type{margin-top:10px}.dia b{font-weight:700}.dia p{font-size:13px;color:var(--m)}.dia strong{font-weight:700;color:var(--t)}
+.ag{padding:10px 0;border-top:1px solid var(--ln-border-subtle,rgba(255,255,255,.08))}.ag:first-child{margin-top:10px}.ag b{font-weight:700}.ag p{font-size:13px;color:var(--m)}
+details{margin-top:16px}summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--m)}.tw{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:6px 14px 6px 0;text-align:right;white-space:nowrap}th{font-weight:600;color:var(--m)}tr+tr td{border-top:1px solid var(--ln-border-subtle,rgba(255,255,255,.08))}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 18px;border-radius:11px;background:var(--ln-inverse-bg,#fff);color:var(--ln-inverse-text,#020617);font-weight:600}
+@media(max-width:1000px){.dos{grid-template-columns:minmax(0,1fr)}.cab .acc{margin-left:0}}
+@media(max-width:620px){main{padding:20px 14px 48px}:root{--nom:112px}.fila,.graf{grid-template-columns:var(--nom) minmax(0,1fr) 52px;gap:8px}.fila .min small{display:none}}
+</style>
+</head>
+<body>
+<div class="mk"><span>Mockup con personas inventadas. Momento:</span><button data-t="-6">Antes</button><button data-t="46">En clase</button><button data-t="98">En el pitch</button><button data-t="135">Después</button><button id="tema">Claro / oscuro</button></div>
+<main>
+ <header class="cab">
+  <p class="cuenta"><b id="cta"></b><span id="ctx"></span></p>
+  <p class="dato" id="sala"></p><p class="dato" id="d2"></p><p class="dato" id="d3"></p>
+  <div class="acc" id="acc"></div>
+ </header>
+ <div class="seg" id="tabs"><button aria-pressed="true">En vivo</button><button aria-pressed="false">Mensajes</button><button aria-pressed="false">Números</button><button aria-pressed="false">Broadcasts</button></div>
+ <div class="dos">
+  <section>
+   <div class="graf"><div class="ley"><span><i style="--c:var(--hoy)"></i>Hoy</span><span><i style="--c:var(--ant)"></i>Clase pasada</span></div><div class="plot" id="plot" tabindex="0" role="img" aria-label="Personas en la sala, hoy y la clase pasada"></div><div></div></div>
+   <div class="barra"><div class="seg" id="filtros"></div><input type="search" id="q" placeholder="Buscar por nombre" aria-label="Buscar por nombre"></div>
+   <div class="lista" id="lista"></div>
+   <details><summary>Ver los números cada 5 minutos</summary><div class="tw"><table id="tabla"></table></div></details>
+  </section>
+  <aside class="lado">
+   <section><h2>Turnos libres</h2><p class="nota">Lo que ve hoy quien abre el link del workshop</p><div id="turnos"></div></section>
+   <section><h2>Agendaron</h2><div id="agendas"></div></section>
+  </aside>
+ </div>
+</main>
+<div id="aviso" role="status" hidden></div>
+<script>
+const $=s=>document.querySelector(s),D0=-15,D1=125,FIN=121,PI=93,PF=112,INI=14*60+30;
+const hora=m=>{const x=INI+Math.round(m);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const pct=m=>(Math.min(Math.max(m,D0),D1)-D0)/(D1-D0)*100;
+// Personas inventadas, siempre las mismas
+let sem=7;const az=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const N='Camila,Julián,Renata,Matías,Lucía,Tomás,Abril,Emilio,Sofía,Bruno,Daniela,Iván,Noelia,Facundo,Paola,Rodrigo,Micaela,Esteban,Carla,Joaquín'.split(','),A='Ferreyra,Quintana,Olmedo,Salvatierra,Rivas,Montoya,Ibarra,Cáceres,Lozano,Peralta,Vega,Arriaga,Benítez,Cordero,Paredes,Zambrano,Molina'.split(',');
+function gente(n){return Array.from({length:n},(_,i)=>{const e=i<4?-12+i*2:az()<.6?-9+az()*17:4+az()*45,corto=az()<.24;let s=corto?e+6+az()*30:az()<.32?50+az()*48:97+az()*24;s=Math.min(s,FIN);const t=[[e,s]];
+ if(!corto&&az()<.25&&s-e>40){const c=e+15+az()*15;t.splice(0,1,[e,c],[c+3+az()*4,s])}return{t}})}
+const hoy=gente(76).map((p,i)=>({...p,i,nombre:N[i%20]+' '+A[(i*7+Math.floor(i/20))%17],cuenta:i%15!==9,veces:[2,3,2,2,2][[5,17,30,44,61].indexOf(i)]||1,id:i%11===3?'ficha':i%8===6?'duda':''})),antes=gente(102);
+const esta=(p,m)=>p.t.some(([a,b])=>a<=m&&m<b),cuantos=(g,m)=>g.filter(p=>esta(p,m)).length;
+const candidatos=hoy.filter(p=>esta(p,PI+8));[[2,97],[9,99],[15,104],[21,109],[28,116]].forEach(([k,m],j)=>{const p=candidatos[k];p.agendo=m;p.id='ficha';p.con=['Marlon, domingo 10:00','Andy, lunes 15:00','Marlon, lunes 11:00','Andy, martes 9:00','Marlon, martes 16:00'][j]});
+let T=46,f='',ab=null,pit=null;
+const segs=()=>T<FIN?[['sala','En la sala',p=>esta(p,T)],['fue','Se fueron',p=>!esta(p,T)],['volvio','Ya vinieron antes',p=>p.veces>1]]
+ :[['pitch','En el pitch, sin agendar',p=>esta(p,PI)&&!(p.agendo<=T)],['agendo','Agendaron',p=>p.agendo<=T],['todos','Todos',()=>1]];
+const llegaron=()=>hoy.filter(p=>p.t[0][0]<=T);
+const min=p=>Math.round(p.t.reduce((s,[a,b])=>s+Math.max(0,Math.min(b,T)-a),0));
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+function aviso(x){const a=$('#aviso');a.textContent=x;a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.hidden=true,2600)}
+function cabecera(){const fin=T>=FIN,n=cuantos(hoy,T),a=cuantos(antes,T),ag=hoy.filter(p=>p.agendo<=T).length,ll=llegaron();
+ $('#cta').textContent=fin?'Terminó':dur(Math.abs(T));$('#ctx').textContent=fin?'la clase, a las '+hora(FIN):T<0?'para la clase, a las 14:30 de Brasil':'de clase en vivo';
+ const d=(b,s,m)=>`<b>${b}</b><span>${s}</span><small>${m}</small>`;
+ $('#sala').innerHTML=fin?d(ll.length,'vinieron','pico de '+Math.max(...Array.from({length:FIN},(_,m)=>cuantos(hoy,m)))):d(n,'en la sala ahora',a+' la clase pasada, a esta altura');
+ $('#d2').innerHTML=fin||T>=PI?d(cuantos(hoy,PI),'al empezar el pitch',cuantos(antes,PI)+' la clase pasada'):d(ll.filter(p=>p.veces>1).length,'ya vinieron antes','con la misma cuenta de Google');
+ $('#d3').innerHTML=T<PI?'':d(ag,ag===1?'agendó':'agendaron','desde que empezó el pitch');$('#d3').hidden=T<PI;
+ $('#acc').innerHTML=fin?'':T<0?'<button class="btn">Abrir el Meet</button>':pit==='fin'?'<span class="nota">Pitch anotado</span>':`<button class="btn p" id="pit">${T>=PI||pit?'Terminó el pitch':'Empezó el pitch'}</button>`;
+ if($('#pit'))$('#pit').onclick=()=>{aviso((T>=PI||pit?'Fin':'Inicio')+' del pitch anotado a las '+hora(T)+', con '+n+' en la sala');pit=T>=PI||pit?'fin':'ini';cabecera()}}
+function grafico(){const el=$('#plot'),W=el.clientWidth||600,H=210,top=22,bot=26,mx=80,x=m=>pct(m)/100*W,y=v=>top+(H-top-bot)*(1-v/mx);
+ const lin=(g,h)=>{let d='';for(let m=D0;m<=Math.min(h,D1);m++)d+=(d?'L':'M')+x(m).toFixed(1)+' '+y(cuantos(g,m)).toFixed(1);return d};
+ const eje=[0,30,60,90,120].filter((m,i)=>W>380||i%2===0);
+ let s='';[0,40,80].forEach(v=>s+=`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--l)"/><text x="${W+8}" y="${y(v)+4}">${v}</text>`);
+ eje.forEach(m=>s+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle">${hora(m)}</text>`);
+ if(T>=PI)s=`<rect x="${x(PI)}" y="${top}" width="${x(Math.min(T,PF))-x(PI)}" height="${H-top-bot}" fill="var(--s3)"/><text x="${x(PI)}" y="${top-8}">Pitch</text>`+s;
+ s+=`<path d="${lin(antes,FIN)}" fill="none" stroke="var(--ant)" stroke-width="2"/><path d="${lin(hoy,T)}" fill="none" stroke="var(--hoy)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ if(T<FIN)s+=`<circle cx="${x(T)}" cy="${y(cuantos(hoy,T))}" r="5" fill="var(--hoy)" stroke="var(--ln-popover-bg,#0a0e3d)" stroke-width="2"/>`;
+ el.innerHTML=`<svg aria-hidden="true">${s}<line id="cruz" y1="${top}" y2="${H-bot}" stroke="var(--t)" opacity="0"/></svg><div class="tip" hidden></div>`;
+ const tip=el.querySelector('.tip'),cz=el.querySelector('#cruz');const ver=m=>{m=Math.max(D0,Math.min(FIN,m));el.dataset.m=m;const px=x(m);cz.setAttribute('x1',px);cz.setAttribute('x2',px);cz.setAttribute('opacity',.5);tip.hidden=false;
+  tip.innerHTML=`<b>${hora(m)}</b><br>${m<=T?'Hoy <b>'+cuantos(hoy,m)+'</b><br>':''}Clase pasada <b>${cuantos(antes,m)}</b>`;tip.style.left=px>W-150?'auto':px+10+'px';tip.style.right=px>W-150?W-px+10+'px':'auto'};
+ const no=()=>{tip.hidden=true;cz.setAttribute('opacity',0)};
+ el.onpointermove=e=>ver(Math.round(D0+(e.clientX-el.getBoundingClientRect().left)/W*(D1-D0)));el.onpointerleave=no;el.onblur=no;
+ el.onkeydown=e=>{const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();ver((+el.dataset.m||0)+k)}}}
+const quien=p=>p.id==='ficha'?'Tiene ficha':p.id==='duda'?'Puede tener ficha':p.cuenta?'':'Entró sin cuenta';
+function detalle(p){const tr=p.t.filter(([a])=>a<=T).map(([a,b])=>hora(a)+(b<=T?' a '+hora(b):' y sigue')).join(', ');
+ const fin=p.id==='ficha'?'<button class="btn c" data-a="Abre su ficha y su chat en el Inbox">Abrir la ficha</button>':p.id==='duda'?`<span>¿Es ${p.nombre}, de Instagram?</span><button class="btn c" data-si="${p.i}">Sí, es</button><button class="btn c" data-no="${p.i}">No es</button>`:'<span class="nota">Solo tenemos su nombre</span><button class="btn c" data-a="Abre el buscador de fichas">Buscar su ficha</button>';
+ return `<div class="det"><dl><div><dt>En la sala</dt><dd>${tr}</dd></div><div><dt>Clases</dt><dd>${p.veces>1?'Ya vino '+(p.veces-1)+(p.veces>2?' veces':' vez'):p.cuenta?'Es su primera clase':'No se sabe, entró sin cuenta'}</dd></div>${p.agendo<=T?`<div><dt>Agendó</dt><dd>${p.con}</dd></div>`:''}</dl><div class="fin">${fin}</div></div>`}
+function lista(){const S=segs();if(!S.some(s=>s[0]===f))f=S[0][0];const L=llegaron();
+ $('#filtros').innerHTML=S.map(([k,t,fn])=>`<button data-f="${k}" aria-pressed="${k===f}">${t} ${L.filter(fn).length}</button>`).join('');
+ const q=$('#q').value.trim().toLowerCase(),V=L.filter(S.find(s=>s[0]===f)[2]).filter(p=>p.nombre.toLowerCase().includes(q)).sort((a,b)=>f==='pitch'?(b.id==='ficha')-(a.id==='ficha')||(b.id==='duda')-(a.id==='duda')||min(b)-min(a):a.t[0][0]-b.t[0][0]);
+ $('#lista').innerHTML=V.map(p=>{const sub=[p.veces>1?p.veces+'.ª clase':'',quien(p)].filter(Boolean).join(', ');
+  return `<button class="fila" data-i="${p.i}" aria-expanded="${ab===p.i}"><span class="n"><b>${p.nombre}</b>${sub?`<small>${sub}</small>`:''}</span><span class="pista ${T<FIN&&esta(p,T)?'esta':''}">${T>=PI?`<i class="p" style="left:${pct(PI)}%;width:${pct(Math.min(T,PF))-pct(PI)}%"></i>`:''}${p.t.filter(([a])=>a<=T).map(([a,b])=>`<i class="t" style="left:${pct(a)}%;width:${pct(Math.min(b,T))-pct(a)}%"></i>`).join('')}${T<FIN?`<i class="a" style="left:${pct(T)}%"></i>`:''}${p.agendo<=T?`<i class="g" title="Agendó a las ${hora(p.agendo)}" style="left:${pct(p.agendo)}%"></i>`:''}</span><span class="min">${dur(min(p))}</span></button>${ab===p.i?detalle(p):''}`}).join('')||'<p class="vacio">Nadie en esta lista todavía.</p>'}
+function costado(){const u=hoy.filter(p=>p.agendo<=T).sort((a,b)=>b.agendo-a.agendo),r=[['Domingo',4,'Marlon 10:00, 11:00, 17:00. Andy 12:00'],['Lunes',7,'Marlon desde 9:00. Andy desde 14:00'],['Martes',6,'Marlon desde 10:00. Andy desde 9:00'],['Miércoles',2,'Andy 9:00 y 10:00']];
+ $('#turnos').innerHTML=r.map(([d,n,h])=>`<div class="dia"><b>${d}</b><p><strong>${Math.max(0,n-u.filter(p=>p.con.includes(d.toLowerCase())).length)} libres</strong><br>${h}</p></div>`).join('');
+ $('#agendas').innerHTML=u.map(p=>`<div class="ag"><b>${p.nombre}</b><p>${p.con}</p><p>Agendó a las ${hora(p.agendo)}, estaba desde las ${hora(p.t[0][0])}</p></div>`).join('')||'<p class="nota">Nadie todavía. Aparecen acá apenas reservan.</p>'}
+function tabla(){const M=[];for(let m=-10;m<=120;m+=5)M.push(m);$('#tabla').innerHTML='<tr><th>Hora</th><th>Hoy</th><th>Clase pasada</th></tr>'+M.map(m=>`<tr><td>${hora(m)}</td><td>${m<=T?cuantos(hoy,m):''}</td><td>${cuantos(antes,m)}</td></tr>`).join('')}
+function todo(){document.querySelectorAll('.mk [data-t]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===T));cabecera();grafico();lista();costado();tabla()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,pe=hoy[+(d.si||d.no)];
+ if(d.t){T=+d.t;f='';ab=null;pit=null;todo()}else if(d.f){f=d.f;ab=null;lista()}else if(d.i){ab=ab===+d.i?null:+d.i;lista()}else if(d.a)aviso(d.a);
+ else if(d.si||d.no){hoy[+(d.si||d.no)].id=d.si?'ficha':'';aviso(d.si?(pe.cuenta?'Guardado. En las próximas clases se lo reconoce solo':'Guardado para esta clase'):'Listo, no se vuelve a sugerir');lista()}
+ else if(b.id==='tema'){const h=document.documentElement;h.dataset.temaModo=h.dataset.temaModo==='oscuro'?'claro':'oscuro'}
+ else if(b.closest('#tabs')&&b.textContent!=='En vivo')aviso(b.textContent+' ya está hecha, este mockup muestra solo En vivo')});
+$('#q').addEventListener('input',lista);addEventListener('resize',grafico);todo();
+</script>
+</body></html>

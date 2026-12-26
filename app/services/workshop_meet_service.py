@@ -5,7 +5,7 @@ El taller se da en la reunión fija de Mario (`evento.meet_url`). Gemini deja la
 de la asistencia que guarda Meet (conferenceRecords, 30 días), con la autorización aparte `ASISTENCIA` de la
 cuenta dueña de la reunión: con las entradas y salidas de cada uno se arma la curva exacta del vivo, y el pico y los
 conteos del pitch (a la hora que marcó Dari) pisan una vez a los del contador de la extensión (ADR-W614). La
-grabación no pisa lo cargado a mano.
+grabación no pisa lo cargado a mano. De la misma lectura salen los asistentes (`WorkshopAsistente`, ADR-W651).
 """
 import logging
 import unicodedata
@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from googleapiclient.discovery import build
 
 from app import db
-from app.models import MeetingNote, WorkshopEvent
+from app.models import MeetingNote, WorkshopAsistente, WorkshopEvent
 from app.services import workshop_dari_service, workshop_grabaciones_service
 from app.services.google_aparte import ASISTENCIA, SinConexion
 from app.services.meet_config import codigo_de
@@ -89,8 +89,9 @@ def _registros(evento, meet):
 
 
 def _intervalos(evento, meet):
-    """{persona: [(entró, salió)]} de quienes no son del equipo, y los nombres del equipo que se descontaron."""
-    personas, equipo = {}, set()
+    """{persona: [(entró, salió)]} de quienes no son del equipo, los nombres del equipo que se descontaron y
+    {persona: nombre}."""
+    personas, equipo, nombres = {}, set(), {}
     cps = meet.conferenceRecords().participants()
     for r in _registros(evento, meet):
         fin_registro = _fecha(r.get('endTime')) or datetime.utcnow()
@@ -99,13 +100,14 @@ def _intervalos(evento, meet):
             if _normal(nombre) in EQUIPO:
                 equipo.add(nombre)
                 continue
+            nombres[clave] = nombre
             sesiones = _todas(lambda pageToken: cps.participantSessions().list(
                 parent=p['name'], pageSize=250, pageToken=pageToken), 'participantSessions')
             for s in sesiones:
                 desde = _fecha(s.get('startTime'))
                 if desde:
                     personas.setdefault(clave, []).append((desde, _fecha(s.get('endTime')) or fin_registro))
-    return personas, sorted(equipo)
+    return personas, sorted(equipo), nombres
 
 
 _vivo_cache = {}  # {evento_id: (hasta, dato)}: varios mirando no multiplican los pedidos a Google
@@ -167,12 +169,9 @@ def _presentes(personas, momento):
     return sum(any(a <= momento < b for a, b in tramos) for tramos in personas.values())
 
 
-def curva(evento, meet):
+def curva(evento, personas, equipo):
     """La curva exacta del vivo con la asistencia de Meet: cuántos había minuto a minuto (sin el equipo), el pico y
-    cuántos había cuando Dari marcó el pitch. None si Meet no tiene la reunión."""
-    personas, equipo = _intervalos(evento, meet)
-    if not personas:
-        return None
+    cuántos había cuando Dari marcó el pitch."""
     desde = min(a for t in personas.values() for a, _ in t).replace(second=0, microsecond=0)
     hasta = max(b for t in personas.values() for _, b in t)
     muestras, momento = [], desde
@@ -193,12 +192,45 @@ def curva(evento, meet):
             'actualizado': _iso(datetime.utcnow())}
 
 
+def _unir(tramos):
+    """Los tramos en orden y sin superponer: dos aparatos a la vez no suman el doble."""
+    unidos = []
+    for desde, hasta in sorted(tramos):
+        if unidos and desde <= unidos[-1][1]:
+            unidos[-1][1] = max(unidos[-1][1], hasta)
+        else:
+            unidos.append([desde, hasta])
+    return unidos
+
+
+def guardar_asistentes(evento, personas, nombres):
+    """Deja en `workshop_asistentes` a cada persona con sus entradas y salidas. Devuelve cuántas. No commitea."""
+    with db.session.begin_nested():  # si falla, no arrastra lo de los otros talleres
+        previos = {a.clave: a for a in WorkshopAsistente.query.filter_by(event_id=evento.id)}
+        for clave, tramos in personas.items():
+            unidos = _unir(tramos)
+            corta = clave[:190]
+            a = previos.get(corta)
+            if a is None:
+                a = previos[corta] = WorkshopAsistente(event_id=evento.id, clave=corta)
+                db.session.add(a)
+            a.nombre = (nombres.get(clave) or 'Sin nombre')[:160]
+            a.con_cuenta = clave.startswith('users/')
+            a.entro_at, a.salio_at = unidos[0][0], unidos[-1][1]
+            a.minutos = round(sum((b - d).total_seconds() for d, b in unidos) / 60)
+            a.tramos = [[_iso(d), _iso(b)] for d, b in unidos]
+    return len(personas)
+
+
 def recalcular(evento, meet=None):
-    """Pasa show up y los conteos del pitch a los de Meet. True si Meet tenía la reunión. No commitea."""
+    """Pasa show up y los conteos del pitch a los de Meet y guarda los asistentes. True si Meet tenía la reunión.
+    No commitea."""
     meet = meet or build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False)
-    c = curva(evento, meet)
-    if not c:
+    personas, equipo, nombres = _intervalos(evento, meet)
+    if not personas:
         return False
+    guardar_asistentes(evento, personas, nombres)
+    c = curva(evento, personas, equipo)
     evento.vivo_curva = c
     workshop_dari_service.anotar_conteo(evento, 'show_up', c['pico'])
     for marca, campo in (('pitch_inicio', 'pitch_leads'), ('pitch_fin', 'pitch_final_leads')):
@@ -208,20 +240,25 @@ def recalcular(evento, meet=None):
 
 
 def completar(ahora=None):
-    """Grabación y show up de los talleres de los últimos DIAS_ATRAS días que ya terminaron. Nunca lanza."""
+    """Grabación, show up y asistentes de los talleres de los últimos DIAS_ATRAS días que ya terminaron. Nunca lanza."""
     ahora = ahora or datetime.utcnow()
     eventos = (WorkshopEvent.query
                .filter(WorkshopEvent.inicio_at.between(ahora - timedelta(days=DIAS_ATRAS), ahora - DESPUES))
                .all())
-    salida = {'grabaciones': 0, 'show_up': 0}
+    salida = {'grabaciones': 0, 'show_up': 0, 'asistentes': 0}
     meet = None
     for e in eventos:
         salida['grabaciones'] += grabacion(e)
-        if (e.vivo_curva or {}).get('fuente') == 'meet':
-            continue  # ya se pasó una vez: lo que se corrija a mano después queda
+        ya = (e.vivo_curva or {}).get('fuente') == 'meet'
+        if ya and WorkshopAsistente.query.filter_by(event_id=e.id).first():
+            continue
         try:
             meet = meet or build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False)
-            salida['show_up'] += recalcular(e, meet)
+            if ya:  # el show up ya se pasó una vez: lo que se corrija a mano después queda
+                personas, _, nombres = _intervalos(e, meet)
+                salida['asistentes'] += guardar_asistentes(e, personas, nombres)
+            else:
+                salida['show_up'] += recalcular(e, meet)
         except SinConexion:
             continue
         except Exception as ex:  # noqa: BLE001  (un taller sin datos no frena a los otros)
