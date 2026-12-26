@@ -29,7 +29,7 @@ function useVivo(taller) {
     return vivo;
 }
 
-function Cuenta({ inicio }) {
+export function Cuenta({ inicio }) {
     const ahora = useAhora();
     if (!inicio) return <p className="tb-cuenta"><b>Sin hora</b><span>cargala con el lápiz</span></p>;
     const fase = faseDe(inicio, ahora);

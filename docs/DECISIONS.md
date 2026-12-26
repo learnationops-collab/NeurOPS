@@ -5745,3 +5745,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Impacto:** cada guía elige una medida (hechas sobre posibles) y se comparan los 14 días antes y después de aprobarla. La primera es `whatsapp_desde_work`: en cuántas llamadas del período la persona le escribió al lead entre que agendó y la hora de la llamada, sin contar canceladas ni reagendadas.
 - **Qué se pierde (nombrado):** la evaluación se corrige en el navegador y el servidor confía en el resultado. Con una o dos personas, el antes y después orienta, no prueba que la guía fue la causa.
 - **Consecuencias:** migración `a4e7c1d9b352` (columnas nuevas y tabla `guias_eventos`). La línea de base del piloto es 0 de 42 llamadas (22 al 26/12): el «7 de 43» del plan contaba plantillas automáticas a alumnos que salen firmadas por Dari desde otro número.
+
+## ADR-W659: el inicio de Dari muestra la próxima clase y lo que le toca hacer
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`ventanas/herramientas/workshopDari/FranjaWorkshop.jsx`, `CloserWorkflowPage.jsx`). Implementa la franja que ADR-W657 dejó propuesta (mockup en `docs/mockups/workshop-inicio-dari/`).
+- **Contexto:** aun con Workshop en la barra, Dari tenía que entrar para saber si le tocaba algo. Su pantalla de inicio es Confirmar.
+- **Decisión:**
+  - Franja arriba de Confirmar, solo para triage: cuánto falta (o cuántos hay en la sala), la hora de Brasil y de Venezuela, una sola cosa por hacer y los avisos.
+  - Lo que toca cambia con el momento: mandar el mensaje, marcar el pitch o escribirles a los que lo vieron y no agendaron. Si el próximo mensaje no tiene texto, el botón lleva a escribirlo.
+  - Usa los mismos datos y avisos que el tablero, así no pueden decir cosas distintas.
+- **Qué se pierde (nombrado):** Confirmar arranca un poco más abajo, también los días sin clase.

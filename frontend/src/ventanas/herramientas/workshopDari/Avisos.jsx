@@ -14,8 +14,8 @@ function textoGrupo({ rol, motivo, dias }) {
     return 'Del grupo de nuevos faltan los números: abrilo en WhatsApp Web y tocá «Leer la lista completa».';
 }
 
-export default function Avisos({ datos, problemas, onVer, onModal }) {
-    const ahora = useAhora(60000);
+/** Lo que hay que resolver: [clave, texto, acción, qué hace]. */
+export function avisosDe({ datos, problemas, ahora, onVer, onModal }) {
     const t = datos.taller;
     const landing = datos.landings.taller;
     const avisos = [];
@@ -32,6 +32,12 @@ export default function Avisos({ datos, problemas, onVer, onModal }) {
     else if (datos.extension_ultima && datos.extension.version !== datos.extension_ultima) {
         avisos.push(['extension', `Hay una versión nueva de la extensión (${datos.extension_ultima}): lee todos los números del grupo.`, 'Bajarla', bajarExtension]);
     } else (datos.grupos_revisar || []).forEach((g) => avisos.push([`grupo-${g.rol}`, textoGrupo(g), 'Abrir WhatsApp', abrirWhatsApp]));
+    return avisos;
+}
+
+export default function Avisos(props) {
+    const ahora = useAhora(60000);
+    const avisos = avisosDe({ ...props, ahora });
     if (!avisos.length) return null;
     return (
         <ul className="tb-avisos">

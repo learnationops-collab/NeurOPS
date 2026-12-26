@@ -7,7 +7,7 @@ import { mensajeDe } from './useWorkshopDari';
 import { adentro, enMinutos, estaba, finDelEje, horaDe, llamadaDe, minutosDe, pct } from './useSala';
 
 const conFicha = (p) => (p.persona ? 2 : p.sugerida ? 1 : 0);
-const alPitch = (p, datos) => datos.pitch.inicio && estaba(p, datos.pitch.inicio.minuto);
+export const alPitch = (p, datos) => datos.pitch.inicio && estaba(p, datos.pitch.inicio.minuto);
 
 /** Los filtros que sirven en cada momento: con la sala abierta, quién está; cuando termina, a quién escribirle. */
 function filtrosDe(datos) {

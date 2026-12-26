@@ -47,14 +47,14 @@ function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, 
     );
 }
 
-function Pantalla({ estado, fija }) {
+function Pantalla({ estado, fija, abrirEn }) {
     const { datos } = estado;
     const t = datos.taller;
     const mensajes = useMensajes(t.id);
-    const [vista, setVista] = useState('mensajes');
-    const [elegido, setElegido] = useState(null);
-    const [editando, setEditando] = useState(false);
-    const [modal, setModal] = useState(null);
+    const [vista, setVista] = useState(abrirEn?.vista || 'mensajes');
+    const [elegido, setElegido] = useState(abrirEn?.mensaje || null);
+    const [editando, setEditando] = useState(!!abrirEn?.editando);
+    const [modal, setModal] = useState(abrirEn?.modal || null);
     // La hora puede haber cambiado: los mensajes se corren con ella.
     const cerrar = () => { setModal(null); estado.recargar(); mensajes.recargar(); };
     const problemas = porCorregir(mensajes.datos?.mensajes || [], t.date, t.inicio_at);
@@ -77,12 +77,13 @@ function Pantalla({ estado, fija }) {
     );
 }
 
-/** `fija`: en una sección de la página y no en su ventana (ADR-W657). */
-export default function WorkshopVentana({ fija = false }) {
+/** `fija`: en una sección de la página y no en su ventana (ADR-W657). `abrirEn`: {vista, mensaje, editando, modal}, con
+ * qué se entra desde la franja del inicio (ADR-W659). */
+export default function WorkshopVentana({ fija = false, abrirEn = null }) {
     const estado = useWorkshopDari();
     const { datos, error } = estado;
     if (error && !datos) return <EmptyState title={error} />;
     if (!datos) return <EmptyState title="Cargando el taller…" />;
     if (!datos.taller) return <EmptyState title="Todavía no hay talleres cargados" />;
-    return <Pantalla key={datos.taller.id} estado={estado} fija={fija} />;
+    return <Pantalla key={datos.taller.id} estado={estado} fija={fija} abrirEn={abrirEn} />;
 }

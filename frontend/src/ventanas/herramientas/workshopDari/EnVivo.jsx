@@ -18,7 +18,7 @@ function Cifra({ n, titulo, nota }) {
     return <div className="sl-cifra"><b>{n}</b><span>{titulo}</span>{nota && <small>{nota}</small>}</div>;
 }
 
-function BotonPitch({ datos, sala }) {
+export function BotonPitch({ datos, sala }) {
     const [ocupado, setOcupado] = useState(false);
     const { inicio, fin } = datos.pitch;
     if (datos.minuto == null || datos.minuto < 0) return null;
