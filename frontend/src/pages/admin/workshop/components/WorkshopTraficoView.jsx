@@ -44,7 +44,7 @@ const AYUDA = {
     landings: 'Cuántas landings distintas tuvieron al menos una visita en el período.',
     clics: 'Clics al botón que lleva al grupo de WhatsApp del evento. Es la entrada a la clase en vivo: quien no entra al grupo no recibe el link.',
     tasa: 'De las visitas a landings con botón al grupo, qué porcentaje hizo clic. Solo cuenta las visitas posteriores al primer clic medido.',
-    serie: 'Visitas de todas las landings, día por día (hora de La Paz). Pasá el mouse por un día para ver también los clics al grupo.',
+    serie: 'Visitas de todas las landings, día por día (hora de Brasil). Pasá el mouse por un día para ver también los clics al grupo.',
     ranking: 'Qué trae el tráfico: cada landing, cada fuente (utm_source) o cada campaña (utm_campaign), con su parte del total y su tasa al grupo.',
 };
 

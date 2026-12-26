@@ -201,7 +201,7 @@ const WorkshopFormModal = ({
                                 </label>
                                 <p className="form-field wide nota-landing">
                                     La fecha, la hora y los dos links son los que muestran las landings de institute apenas guardás.
-                                    Cada uno ve la hora en su zona: la que escribas acá es la tuya.
+                                    Escribí la hora de Brasil: cada visitante la ve en la suya.
                                 </p>
                             </div>
                         )}

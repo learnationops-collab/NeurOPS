@@ -46,14 +46,11 @@ export const aInputTaller = (fecha) => {
 /** 'YYYY-MM-DDTHH:mm…' escrito en la hora de Brasil → instante en ms. */
 export const instanteDeInput = (texto) => new Date(aInicioUtc(texto.slice(0, 10), texto.slice(11, 16))).getTime();
 
-const DIA_HORA = new Intl.DateTimeFormat('es-AR', {
-    timeZone: ZONA_TALLER, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-});
 /** Un instante del backend (UTC, con o sin Z) en la hora de Brasil: '16/10 14:05'. */
 export const diaHoraTaller = (iso) => {
     if (!iso) return '—';
-    const d = new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}Z`);
-    return Number.isNaN(d.getTime()) ? '—' : DIA_HORA.format(d).replace(',', '');
+    const { fecha, hora } = aCamposLocales(/(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}Z`);
+    return hora ? `${fecha.slice(8)}/${fecha.slice(5, 7)} ${hora}` : '—';
 };
 
 /** 'lun 19 oct · 17:00' en la hora de Brasil. */
