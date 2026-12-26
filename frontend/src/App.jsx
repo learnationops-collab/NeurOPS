@@ -36,6 +36,7 @@ import CentroDeAvisos from './components/avisos/CentroDeAvisos';
 import HostVentanas from './ventanas/HostVentanas';
 import { GuiasProvider, useGuias } from './guias/GuiasContext';
 import ReproductorGuia from './guias/ReproductorGuia';
+import { useVersionPractica } from './guias/practica/adaptador';
 import BibliotecaGuias from './guias/BibliotecaGuias';
 import EditorGuias from './guias/EditorGuias';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
@@ -99,6 +100,11 @@ function SoloInterno({ children }) {
   return esRutaPublica(pathname) ? null : children;
 }
 
+// Al entrar y salir de la práctica de una guía se remonta la pantalla: un ejemplo no queda al lado de un lead real (ADR-W660).
+function Rutas({ children }) {
+  return <Routes key={useVersionPractica()}>{children}</Routes>;
+}
+
 function App() {
   return (
     <ThemeProvider>
@@ -119,7 +125,7 @@ function App() {
             <EditorGuias />
             <ReproductorGuia />
           </SoloInterno>
-          <Routes>
+          <Rutas>
             <Route path="/login" element={<LoginPage />} />
             {/* Instalar Work en el teléfono (ADR-W493): pública, para mandarla por WhatsApp. */}
             <Route path="/instalar" element={<InstalarPage />} />
@@ -479,7 +485,7 @@ function App() {
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/login" />} />
-          </Routes>
+          </Rutas>
         </LearnitoProvider>
         </PortalProvider>
         </ConfiguracionProvider>

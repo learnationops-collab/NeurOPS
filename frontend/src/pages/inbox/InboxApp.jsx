@@ -23,6 +23,7 @@ import Campanas from './Campanas';
 import ConexionInstagram from './ConexionInstagram';
 import { inboxApi } from './api';
 import { recordado, recordar } from './recuerdo';
+import { enPractica } from '../../guias/practica/adaptador';
 import { fijarFasesConversion } from './conversaciones/fasesSetting';
 
 export const SECCIONES = [
@@ -89,7 +90,7 @@ export default function InboxApp() {
     const lectura = estado ? !estado.puede_editar : false;
     // El setter no ve Campañas ni el estado del motor (Santi, 27/10/2026).
     const secciones = SECCIONES.filter((s) => !(lectura && s.id === 'campanas')
-        && (s.id !== 'confirmaciones' || ROLES_CONFIRMACIONES.includes(user?.role)));
+        && (s.id !== 'confirmaciones' || ROLES_CONFIRMACIONES.includes(user?.role) || enPractica())); // con leads de ejemplo la practica cualquiera
     const actual = secciones.find((s) => s.id === seccion) || secciones[0];
     const modo = !lectura && estado?.modo && (MODO[estado.modo] || { label: estado.modo });
 

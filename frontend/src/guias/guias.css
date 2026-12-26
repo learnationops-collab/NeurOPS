@@ -222,3 +222,33 @@
 .guia-eq-pop h3 { margin: 0; font-size: 14px; font-weight: 800; }
 .guia-eq-pop p { margin: 5px 0 12px; font-size: 13px; line-height: 1.45; color: var(--eq-suave); }
 .guia-eq-pop div { display: flex; gap: 8px; flex-wrap: wrap; }
+.guia-eq-cel small { font-weight: 500; }
+.guia-eq-tit { all: unset; cursor: pointer; border-radius: 6px; text-decoration: underline; text-decoration-color: var(--eq-linea); text-underline-offset: 3px; }
+.guia-eq-tit:is(:hover, [aria-expanded="true"]) { text-decoration-color: currentColor; }
+.guia-eq-tit:focus-visible { outline: 2px solid var(--ln-brand, #FF3FA4); outline-offset: 2px; }
+
+/* Detalle de una guía (ADR-W660): queda a la vista aunque la tabla se corra de costado. */
+.guia-det { position: sticky; left: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--eq-linea); font-size: 13px; }
+.guia-det header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.guia-det h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.guia-det-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px 28px; }
+.guia-det h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+.guia-det h5 { margin: 12px 0 4px; font-size: 12.5px; font-weight: 700; color: var(--eq-suave); }
+.guia-det p { margin: 0 0 8px; line-height: 1.45; }
+.guia-det .guia-det-nota { margin: 8px 0 0; font-size: 12px; color: var(--eq-suave); }
+.guia-det dl { margin: 0; display: grid; gap: 6px; }
+.guia-det dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.guia-det dt { color: var(--eq-suave); }
+.guia-det dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guia-det-per { margin-top: 10px; }
+.guia-det-barra { display: grid; grid-template-columns: minmax(64px, .8fr) 1fr auto; align-items: center; gap: 8px; margin-top: 5px; }
+.guia-det-barra i { position: relative; height: 8px; border-radius: 8px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.guia-det-barra b { display: block; height: 100%; border-radius: inherit; background: var(--ln-brand-2, #5b6bff); }
+.guia-det-barra b.ok { background: var(--ln-success, #1f9d6b); }
+.guia-det-barra u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: currentColor; }
+.guia-det-barra em { font-style: normal; font-variant-numeric: tabular-nums; }
+
+.guia-ed-ajustes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.guia-ed-ajustes > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: 13px; }
+.guia-ed-ajustes small { line-height: 1.4; color: var(--ln-text-muted, #5f6478); }
+.guia-ed-espera { display: flex; align-items: center; gap: 10px; font-size: 13px; }

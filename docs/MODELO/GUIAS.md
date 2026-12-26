@@ -1,6 +1,6 @@
 # Guías narradas
 
-> Modelo vigente. Reemplazan al Playbook (ADR-W457 propuesta, ADR-W459 implementada). La práctica evaluada (ADR-W658) tiene la API; la pantalla todavía no.
+> Modelo vigente. Reemplazan al Playbook (ADR-W457 propuesta, ADR-W459 implementada). Algunas se practican con leads de ejemplo y se evalúan (ADR-W658 la API, ADR-W660 la pantalla).
 
 ## Qué es
 
@@ -11,31 +11,46 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 | Pieza | Archivo |
 |---|---|
 | Tablas `guias`, `guias_progreso`, `guias_asignaciones` y `guias_eventos` | `app/models/guia.py` · migraciones `c3a9e5f1d7b2`, `f3d8a1c6b902` y `a4e7c1d9b352` |
-| API | `app/api/guias.py`: `GET /api/guias` (las de mis roles; quien edita, todas con `mia`), `POST /api/guias/<id>/progreso` (`vistos`, solo sube), `GET /api/guias/todas`, `POST /api/guias`, `PUT /api/guias/<id>` |
+| API | `app/api/guias.py`: `GET /api/guias` (las de mis roles; quien edita, todas con `mia`), `POST /api/guias/<id>/progreso` (`vistos`, solo sube), `GET /api/guias/todas` y `GET /api/guias/medidas` (para el editor), `POST /api/guias`, `PUT /api/guias/<id>` |
 | API del equipo | `app/api/guias_equipo.py`: `GET /api/guias/equipo`, `PUT /api/guias/<id>/asignacion/<user_id>` (`asignada`), `POST /api/guias/recordar` (`user_id` y `guia_id`, o nada para todos) |
 | API de la práctica | `app/api/guias_practica.py`: `POST /api/guias/<id>/eventos` (`abierta`, `mision`, `pista`, `ya_se`, `seguir_despues`) y `POST /api/guias/<id>/evaluacion` (`fallos`; vacío = aprobada). Simulando, 403 |
 | Detalle e impacto | `GET /api/guias/<id>/detalle` (quien edita) · `app/services/guias_detalle.py` y `guias_impacto.py` (`MEDIDAS`) |
 | Estado (biblioteca, editor, guía en curso, pendientes) | `frontend/src/guias/GuiasContext.jsx` (`useGuias`) |
 | Biblioteca | `BibliotecaGuias.jsx` (Herramientas › Guías y Cortex) |
-| Equipo | `EquipoGuias.jsx` (pestaña de la biblioteca, solo quien edita) |
+| Equipo | `EquipoGuias.jsx` (pestaña de la biblioteca, solo quien edita) + `DetalleGuia.jsx` (al tocar el título de una guía) |
+| Textos de estado y plazo | `estados.js` |
 | Reproductor | `ReproductorGuia.jsx` + `foco.js` (buscar el elemento y ubicar la tarjeta) + `useVoz.js` |
-| Editor | `EditorGuias.jsx` + `EditorPaso.jsx` |
+| Lo común a reproductor y práctica | `reproduccion.js` |
+| Práctica | `practica/Practica.jsx` (portada, ayuda, evaluación, resultado), `PasoInteractivo.jsx`, `Evaluacion.jsx`, `useGuarda.js` (solo responde lo resaltado) |
+| Modo práctica | `practica/adaptador.js` + `practica/escenarios/` (uno por pantalla; hoy `triageConfirmaciones.js`) |
+| Editor | `EditorGuias.jsx` + `EditorPaso.jsx` + `AjustesGuia.jsx` (importancia, práctica, medida) |
 
 ## Un paso
 
 `{ sec, titulo, voz, ruta, abrir, objetivo, espera? }`
 
 - **sec**: agrupa pasos; la biblioteca ofrece ir directo a cada sección. En una guía con práctica, cada sección es una misión.
-- **espera** (opcional): la acción que lo hace avanzar; vacío, avanza al terminar la voz.
+- **espera** (opcional): la acción que lo hace avanzar; vacío, avanza al terminar la voz; `toca`, al tocar lo resaltado; las demás las define el escenario (`esperas`).
 - **voz**: lo que se lee. Una o dos oraciones dichas en voz alta, sin símbolos («control P», no «Ctrl+P»).
 - **ruta** (opcional): adónde ir. Si la query trae parámetros, solo se navega cuando no coinciden.
 - **abrir** (opcional): si el objetivo no aparece, se toca este elemento (una sección del dock) y se vuelve a buscar.
 - **objetivo**: qué resaltar. Primero `[data-guia="…"]`; después el texto exacto que se ve, el `aria-label`, el `title` o el `data-tip`; después lo que empieza con ese texto. Gana el más chico que se ve. Sin objetivo o sin encontrarlo (espera hasta 2 s), la tarjeta va centrada.
 
+## Una guía con práctica (ADR-W660)
+
+1. **Portada:** las misiones, «Empezar» o «Seguir» (en la primera sin hacer) y «Ya sé hacerlo», que va directo a la evaluación.
+2. **Con ayuda:** solo se puede tocar lo resaltado. El paso avanza cuando la acción está hecha, no con la voz. Si el botón no aparece en 7 s, se ofrece «Seguir después».
+3. **Solo:** otros leads, nada resaltado y una barra arriba con «Ver una pista» y «Terminé».
+4. **Resultado:** lead por lead, qué quedó bien y qué falta. Se repiten solo los que fallaron. Desde el segundo intento aparece «Seguir después».
+
+**Modo práctica.** `services/api.js` responde con el escenario en lugar del servidor: las lecturas con ejemplo devuelven el ejemplo y las demás pasan, salvo que nombren un id negativo (los de práctica). Ninguna escritura sale del navegador, salvo `/guias/*` (el avance) y `/auth/*` (la sesión); una sin ejemplo se rechaza con «Esto no se practica acá». Al entrar, repetir y salir se remontan las rutas (`Rutas` en `App.jsx`) y se limpia `cacheDeVistas`.
+
+**Sumar un escenario:** un archivo en `practica/escenarios/` con `{ label, consigna, detalle, almacen, rutas, esperas, crear, evaluar, pista, repetir, limpiar }` y su clave en `index.js`. Si cambia un endpoint de esa pantalla, hay que cambiar su ejemplo.
+
 ## Reglas
 
 - **Una ventana a la vez:** el reproductor va en la capa superior del navegador y tapa los clics. Abrir la biblioteca, el editor o Herramientas (Ctrl+J) corta la guía; reproducir cierra la biblioteca y el editor.
-- **Pendiente:** una guía de mis roles que no vi entera en su versión actual. Cambiar los pasos sube la versión y vuelve a ser nueva para todos, salvo que se guarde con `volver_a_pedir: false`. El número va en Herramientas › Guías, en el avatar y en el Portal.
+- **Pendiente:** una guía de mis roles que no vi entera en su versión actual. Desde el editor, un retoque no se la vuelve a pedir a quien ya la terminó, salvo que se prenda «Volver a pedírsela». En la API, `volver_a_pedir`: `true` sube la versión siempre, `false` nunca, y sin mandarlo la sube si cambiaron los pasos. El número va en Herramientas › Guías, en el avatar y en el Portal.
 - **Importancia (ADR-W658):** crítica, 3 días y al vencer se abre sola (lo que sigue); normal, 7 días y al vencer solo figura vencida (`vencida` sí, `obligatoria` no). Las nuevas nacen normales. Pasar una a crítica reinicia el plazo.
 - **Con práctica (ADR-W658):** `guias.practica` nombra el escenario. Queda pendiente hasta aprobar la evaluación, aunque se hayan visto todos los pasos. Estados: `sin_abrir`, `practicando`, `aprobada`, `aprobada_ayuda` (con pista o más de un intento); en una narrada, `sin_abrir`, `viendo`, `vista`. «Seguir después» frena la apertura sola por 24 h.
 - **Impacto (ADR-W658):** `guias.impacto` elige una medida; se comparan los 14 días antes y después de aprobar. Sin casos posibles, `pct` es null y no cero.
@@ -49,7 +64,7 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 
 ## Lo que falta
 
-- La pantalla de la práctica (ADR-W658): el modo con leads de ejemplo, el paso que espera la acción, la evaluación, y en Equipo y el editor, los estados, el detalle y la importancia.
+- El contenido de la primera guía con práctica («Confirmá tus llamadas desde el Inbox»): el escenario está, la guía no se cargó.
 - La guía no abre fichas ni ventanas: los pasos de la ficha se ven centrados si no está abierta.
 - Un TTS en la nube (voz igual para todos) entra sin cambiar las guías: solo cambia `useVoz`.
 - Las tablas `playbook_*` y `/api/playbook` siguen sin pantalla; se pueden borrar.

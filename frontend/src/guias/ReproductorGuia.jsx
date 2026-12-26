@@ -1,10 +1,13 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, List, Lock, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
-import { IconButton, Button, subirACapa, toast, volverArriba } from '../components/standard';
+import { IconButton, Button, toast, volverArriba } from '../components/standard';
 import { useGuias } from './GuiasContext';
 import useVoz, { palabrasDe } from './useVoz';
-import { buscarObjetivo, esperarObjetivo, ubicar } from './foco';
+import { buscarObjetivo, esperarObjetivo } from './foco';
+import { rutaPendiente, useCapaGuia, usePosicion } from './reproduccion';
+import Practica from './practica/Practica';
+import { escenarioDe } from './practica/escenarios';
 import './guias.css';
 
 // La guía que se está reproduciendo, encima de la pantalla real (ADR-W459): cada paso abre su pantalla (ruta o
@@ -12,25 +15,6 @@ import './guias.css';
 // navegador y tapa los clics: mientras corre no se abre otra ventana encima.
 
 const VELOCIDADES = [1, 1.25, 1.5, 0.85];
-
-function rutaCoincide(ruta, location) {
-    const url = new URL(ruta, window.location.origin);
-    if (url.pathname !== location.pathname) return false;
-    const actual = new URLSearchParams(location.search);
-    return [...url.searchParams].every(([k, v]) => actual.get(k) === v);
-}
-
-const mismaPagina = (ruta, location) => new URL(ruta, window.location.origin).pathname === location.pathname;
-
-// La pantalla de un paso: la suya o, si no tiene, la del último paso que tuvo una (o la primera de la guía).
-// Sin esto, un paso sin pantalla se abría donde estuviera la persona (el Portal) y resaltaba otra cosa.
-// La heredada solo saca a la persona de otra página: dentro de la misma no la mueve (un paso anterior pudo
-// abrir una pestaña con `abrir`).
-function pantallaDe(pasos, i) {
-    for (let k = i; k >= 0; k -= 1) if (pasos[k].ruta) return { ruta: pasos[k].ruta, propia: k === i };
-    const primera = pasos.find(p => p.ruta);
-    return primera ? { ruta: primera.ruta, propia: false } : null;
-}
 
 // Un enlace con ?guia=slug arranca esa guía apenas cargan las guías. El slug se guarda al cargar la página
 // (antes de que el login o la redirección por rol saquen el parámetro) y se saca de la URL.
@@ -64,6 +48,8 @@ export default function ReproductorGuia() {
     const { enCurso, detener, marcarVistos, guias, reproducir } = useGuias();
     useEnlaceGuia(guias, reproducir);
     if (!enCurso || !(enCurso.guia?.pasos || []).length) return null;
+    // Con práctica (ADR-W660) se hace y se evalúa, no se mira.
+    if (escenarioDe(enCurso.guia)) return <Practica key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} />;
     return <Reproductor key={`${enCurso.guia.id}-${enCurso.desde}`} {...enCurso} onCerrar={detener} marcar={marcarVistos} />;
 }
 
@@ -82,7 +68,6 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
     const [indice, setIndice] = useState(false);
     const [listo, setListo] = useState(false);
     const [objetivo, setObjetivo] = useState(null);
-    const [pos, setPos] = useState(null);
     // La tarjeta aparece recién cuando sabe dónde va (antes salía en una esquina o al centro y volaba).
     const [visible, setVisible] = useState(false);
     const [movil, setMovil] = useState(false);
@@ -99,16 +84,7 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
     const atado = obligatoria && alcanzado < pasos.length - 1;
     const tope = obligatoria ? Math.min(alcanzado + 1, pasos.length - 1) : pasos.length - 1;
 
-    useLayoutEffect(() => { subirACapa(raiz.current); }, []);
-    // Lo que se abre después en la capa superior (la ventana de herramientas de un paso, un menú) tapaba la guía:
-    // se oía la voz sin tarjeta ni foco y no se podía avanzar. Cada vez que algo se abre ahí, la guía vuelve arriba.
-    useEffect(() => {
-        const alAbrir = (e) => {
-            if (e.newState === 'open' && raiz.current && e.target !== raiz.current) volverArriba(raiz.current);
-        };
-        document.addEventListener('toggle', alAbrir, true);
-        return () => document.removeEventListener('toggle', alAbrir, true);
-    }, []);
+    useCapaGuia(raiz);
 
     // 1. Llevar a la pantalla del paso y encontrar su elemento.
     useEffect(() => {
@@ -116,10 +92,9 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
         setListo(false);
         setObjetivo(null);
         (async () => {
-            const pantalla = pantallaDe(pasos, i);
-            const cambia = pantalla && (pantalla.propia ? !rutaCoincide(pantalla.ruta, location) : !mismaPagina(pantalla.ruta, location));
-            if (cambia) navigate(pantalla.ruta);
-            let el = paso.objetivo ? await esperarObjetivo(paso.objetivo, cambia ? 2200 : 900) : null;
+            const ruta = rutaPendiente(pasos, i, location);
+            if (ruta) navigate(ruta);
+            let el = paso.objetivo ? await esperarObjetivo(paso.objetivo, ruta ? 2200 : 900) : null;
             if (!el && paso.abrir && vivo) {
                 const boton = buscarObjetivo(paso.abrir);
                 if (boton) {
@@ -141,23 +116,8 @@ function Reproductor({ guia, desde, auto, prueba, obligatoria, onCerrar, marcar 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [i]);
 
-    // 2. El foco sigue al elemento (scroll, cambios de tamaño, animaciones de la pantalla). Mientras busca el
-    // elemento del paso nuevo, la tarjeta se queda donde estaba: no pasa por el centro.
-    useEffect(() => {
-        if (!listo) return undefined;
-        let previo = '';
-        const medir = () => {
-            const t = tarjeta.current;
-            const nuevo = ubicar(objetivo?.isConnected ? objetivo : null, t?.offsetWidth || 380, t?.offsetHeight || 240);
-            const clave = JSON.stringify(nuevo);
-            if (clave !== previo) { previo = clave; setPos(nuevo); }
-        };
-        medir();
-        const id = setInterval(medir, 300);
-        window.addEventListener('resize', medir);
-        window.addEventListener('scroll', medir, true);
-        return () => { clearInterval(id); window.removeEventListener('resize', medir); window.removeEventListener('scroll', medir, true); };
-    }, [objetivo, indice, i, listo, terminada]);
+    // 2. El foco sigue al elemento. Mientras busca el del paso nuevo, la tarjeta se queda donde estaba.
+    const pos = usePosicion(objetivo, tarjeta, listo, `${indice}-${i}-${terminada}`);
 
     useEffect(() => { if (listo && pos) setVisible(true); }, [listo, pos]);
     useEffect(() => {

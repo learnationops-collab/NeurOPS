@@ -235,7 +235,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
     };
 
     return (
-        <div className={`cv-composer cv-composer--${modo}`} ref={caja}>
+        <div className={`cv-composer cv-composer--${modo}`} ref={caja} data-guia="Caja del chat">
             {verSeguimientos && <ListaSeguimientos items={seguimientos} contacto={contacto} onCambio={onCambio} />}
             {selector && modo === 'chat' && <Guion fase={selector} contacto={contacto} onElegir={onSelector} />}
             {menu && (

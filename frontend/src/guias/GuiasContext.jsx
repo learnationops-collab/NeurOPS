@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../services/api';
 import { toast } from '../components/standard';
 import { useAuth } from '../contexts/AuthContext';
+import { plazoDe } from './estados';
 
 // Las guías narradas (ADR-W459, reemplazan al Playbook): la biblioteca, la guía que se reproduce y el
 // progreso. Una sola cosa abierta a la vez: abrir la biblioteca corta la guía y reproducir cierra la biblioteca.
@@ -9,9 +10,8 @@ const GuiasContext = createContext(null);
 
 const contarPendientes = (guias) => guias.filter(g => g.mia && g.pendiente).length;
 
-// Plazo de 3 días (ADR-W569): mientras corre, un aviso al entrar; vencido, la guía se abre sola y no se cierra
-// hasta el último paso. Simulando no se obliga ni se avisa.
-const diasQuedan = (g) => Math.max(1, Math.ceil((new Date(g.vence) - Date.now()) / 86400000));
+// Mientras corre el plazo, un aviso al entrar. Vencida, una crítica se abre sola y no se cierra hasta terminarla
+// (ADR-W569); una normal solo avisa (ADR-W658). Lo decide el servidor (`obligatoria`). Simulando no se obliga ni se avisa.
 let avisada = false;
 
 export function GuiasProvider({ children }) {
@@ -19,7 +19,9 @@ export function GuiasProvider({ children }) {
     const [datos, setDatos] = useState({ guias: [], pendientes: 0, edita: false });
     const [biblioteca, setBiblioteca] = useState(false);
     const [editor, setEditor] = useState(false);
-    const [enCurso, setEnCurso] = useState(null); // { guia, desde, auto, prueba }
+    const [enCurso, setEnCurso] = useState(null); // { guia, desde, auto, prueba, directo }
+    // Lo que se guarda de una guía va de a un pedido por vez: el primero crea la fila del avance de esa persona.
+    const cola = useRef(Promise.resolve());
 
     const recargar = useCallback(() => {
         if (!user) return;
@@ -31,16 +33,15 @@ export function GuiasProvider({ children }) {
         if (!user || user.is_impersonating || enCurso || biblioteca || editor) return;
         const obligatoria = datos.guias.find(g => g.obligatoria);
         if (obligatoria) {
-            const desde = obligatoria.vistos < (obligatoria.pasos || []).length ? obligatoria.vistos : 0;
+            const desde = !obligatoria.practica && obligatoria.vistos < (obligatoria.pasos || []).length ? obligatoria.vistos : 0;
             setEnCurso({ guia: obligatoria, desde, auto: true, obligatoria: true });
             return;
         }
         const nueva = datos.guias.find(g => g.mia && g.pendiente && g.vence);
         if (nueva && !avisada) {
             avisada = true;
-            const dias = diasQuedan(nueva);
-            toast(`Guía pendiente: «${nueva.titulo}». ${dias === 1 ? 'Queda 1 día' : `Quedan ${dias} días`}; después se abre sola.`,
-                'success', { label: 'Verla', onClick: () => setEnCurso({ guia: nueva, desde: nueva.vistos || 0, auto: true }) });
+            toast(`Guía pendiente: «${nueva.titulo}». ${plazoDe(nueva)}.`, 'success',
+                { label: nueva.practica ? 'Practicarla' : 'Verla', onClick: () => setEnCurso({ guia: nueva, desde: nueva.practica ? 0 : nueva.vistos || 0, auto: true }) });
         }
     }, [datos.guias, user, enCurso, biblioteca, editor]);
 
@@ -52,19 +53,44 @@ export function GuiasProvider({ children }) {
     const cerrarGuias = useCallback(() => setBiblioteca(false), []);
     const abrirEditor = useCallback(() => { setEnCurso(null); setBiblioteca(false); setEditor(true); }, []);
     const cerrarEditor = useCallback(() => { setEditor(false); recargar(); }, [recargar]);
-    // `prueba`: desde el editor, sin guardar progreso (la guía puede no estar guardada).
-    const reproducir = useCallback((guia, desde = 0, { auto = true, prueba = false } = {}) => {
+    // `prueba`: desde el editor, sin guardar progreso (la guía puede no estar guardada). `directo`: en una con práctica,
+    // empezar justo en `desde` y no en la primera misión sin hacer.
+    const reproducir = useCallback((guia, desde = 0, { auto = true, prueba = false, directo = false } = {}) => {
         setBiblioteca(false);
         setEditor(false);
-        setEnCurso({ guia, desde, auto, prueba, volverAlEditor: prueba });
+        setEnCurso({ guia, desde, auto, prueba, directo, volverAlEditor: prueba });
     }, []);
-    const detener = useCallback(() => {
+    // `recargar: false`: el servidor no se enteró de algo y, si se le pregunta, la guía se volvería a abrir sola.
+    const detener = useCallback(({ recargar: pedir = true } = {}) => {
         setEnCurso(actual => {
             if (actual?.volverAlEditor) setEditor(true);
             return null;
         });
-        recargar();
+        if (pedir) cola.current.then(recargar); // después de lo que falte guardar
     }, [recargar]);
+
+    const enFila = useCallback((pedir) => {
+        const turno = cola.current.then(pedir).then(r => r.data, () => null);
+        cola.current = turno;
+        return turno;
+    }, []);
+    const simulando = Boolean(user?.is_impersonating);
+    const ponerAvance = useCallback((id, avance) => setDatos(d => {
+        const guias = d.guias.map(g => (g.id === id ? { ...g, ...avance, obligatoria: g.obligatoria && avance.pendiente && !avance.pospuesta_hasta } : g));
+        return { ...d, guias, pendientes: contarPendientes(guias) };
+    }), []);
+    // Uso y evaluación (ADR-W658). Devuelven si se guardó; simulando no se guarda nada y no es un error.
+    const mandar = useCallback(async (guia, ruta, cuerpo) => {
+        if (simulando) return true;
+        const avance = await enFila(() => api.post(`/guias/${guia.id}/${ruta}`, cuerpo, { skipBugReport: true }));
+        if (avance) ponerAvance(guia.id, avance);
+        return Boolean(avance);
+    }, [simulando, enFila, ponerAvance]);
+    const registrar = useCallback((guia, evento) => mandar(guia, 'eventos', { eventos: [evento] }), [mandar]);
+    const evaluar = useCallback((guia, fallos, segundos) => mandar(guia, 'evaluacion', { fallos, segundos }), [mandar]);
+    useEffect(() => {
+        if (enCurso && !enCurso.prueba) registrar(enCurso.guia, { tipo: 'abierta' });
+    }, [enCurso, registrar]);
 
     // Solo sube: avisa hasta qué paso llegó si es más que lo que ya sabía.
     const marcarVistos = useCallback((guia, vistos) => {
@@ -72,17 +98,18 @@ export function GuiasProvider({ children }) {
         if (!conocida || vistos <= (conocida.vistos || 0)) return;
         setDatos(d => {
             const guias = d.guias.map(g => (g.id === guia.id
-                ? { ...g, vistos, pendiente: vistos < (g.pasos || []).length, obligatoria: g.obligatoria && vistos < (g.pasos || []).length } : g));
+                ? { ...g, vistos, pendiente: g.pendiente && vistos < (g.pasos || []).length, obligatoria: g.obligatoria && vistos < (g.pasos || []).length } : g));
             return { ...d, guias, pendientes: contarPendientes(guias) };
         });
-        api.post(`/guias/${guia.id}/progreso`, { vistos }, { skipBugReport: true }).catch(() => { });
-    }, [datos.guias]);
+        enFila(() => api.post(`/guias/${guia.id}/progreso`, { vistos }, { skipBugReport: true }));
+    }, [datos.guias, enFila]);
 
     const valor = useMemo(() => ({
         ...datos, pendingCount: datos.pendientes, biblioteca, editor, enCurso,
         abrirGuias, cerrarGuias, abrirEditor, cerrarEditor, reproducir, detener, marcarVistos, recargar,
+        registrar, evaluar,
     }), [datos, biblioteca, editor, enCurso, abrirGuias, cerrarGuias, abrirEditor, cerrarEditor, reproducir, detener,
-        marcarVistos, recargar]);
+        marcarVistos, recargar, registrar, evaluar]);
     return <GuiasContext.Provider value={valor}>{children}</GuiasContext.Provider>;
 }
 

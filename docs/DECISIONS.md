@@ -5755,3 +5755,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Lo que toca cambia con el momento: mandar el mensaje, marcar el pitch o escribirles a los que lo vieron y no agendaron. Si el próximo mensaje no tiene texto, el botón lleva a escribirlo.
   - Usa los mismos datos y avisos que el tablero, así no pueden decir cosas distintas.
 - **Qué se pierde (nombrado):** Confirmar arranca un poco más abajo, también los días sin clase.
+
+## ADR-W660: Guías 2.0, fase 2: la guía se practica en la pantalla real con leads de ejemplo
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada (falta cargar la primera guía) · **Subsistema:** Guías (`frontend/src/guias/`, `app/api/guias.py`), con enganches en `App.jsx`, `InboxApp.jsx` y Confirmaciones. Completa ADR-W658. Mockup aprobado: `docs/mockups/guias-2/`.
+- **Contexto:** la API de la práctica ya estaba; faltaba dónde practicar sin tocar datos reales ni depender de que ese día haya un caso que sirva.
+- **Decisión:**
+  - **Modo práctica en el navegador:** se cambia el `adapter` de `services/api.js`, así las pantallas reales funcionan sin saber que es una práctica. Ninguna escritura sale, salvo el avance de la guía (`/guias/*`) y la sesión (`/auth/*`). No se crean leads de prueba en la base: ensuciarían métricas, reportes y avisos.
+  - **Con ayuda** solo responde el botón resaltado y el paso avanza cuando la acción está hecha. **Solo**, con otros leads, se corrige cómo quedó cada uno y no qué botones se tocaron. Se repiten los que fallaron.
+  - La barra de la evaluación va arriba y no abajo como en el mockup: abajo tapaba la caja del chat y la barra de secciones.
+  - **Salida de emergencia:** «Seguir después» aparece si un paso no encuentra su botón, desde el segundo intento fallado o si el resultado no se pudo guardar.
+  - **Editor:** importancia, práctica, medida y qué hace avanzar cada paso. Volver a pedirla a quien ya la terminó pasa a ser una decisión, apagada por defecto; antes cualquier cambio la exigía a todos.
+  - **Equipo:** estados de práctica y, al tocar una guía, su uso, la evaluación, el tiempo por misión y el antes y después.
+- **Qué se pierde (nombrado):** cada escenario lo arma un desarrollador, y si cambia un endpoint de esa pantalla hay que cambiar su ejemplo. Un pedido que no pase por `services/api.js` no queda cubierto por el modo práctica.
+- **Consecuencias:** sin migración. Las guías narradas se reproducen igual. Mientras no haya una guía con práctica cargada, para quien mira guías solo cambian los textos de plazo.

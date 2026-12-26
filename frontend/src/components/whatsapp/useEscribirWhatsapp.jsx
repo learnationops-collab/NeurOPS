@@ -7,6 +7,8 @@ import api from '../../services/api';
 import EscribirWhatsapp from './EscribirWhatsapp';
 
 let pedido = null; // una sola consulta por sesión: el número no cambia mientras se usa la app
+/** La práctica de las guías tiene su propio número: al entrar y salir se vuelve a preguntar. */
+export const olvidarLinea = () => { pedido = null; };
 
 function lineaPropia() {
     if (!pedido) {

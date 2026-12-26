@@ -28,7 +28,7 @@ function Fila({ l, d, pasada, elegida, onElegir }) {
     const ult = d?.ultimo;
     return (
         <li>
-            <button type="button" className={`cf-item${elegida ? ' cf-item--sel' : ''}`} onClick={onElegir} aria-pressed={elegida}>
+            <button type="button" className={`cf-item${elegida ? ' cf-item--sel' : ''}`} onClick={onElegir} aria-pressed={elegida} data-guia={l.lead_name}>
                 <span className="cf-reloj">{inicio.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}<small>{l.closer_name || '—'}</small></span>
                 <span className="cf-cuerpo">
                     <span className="cf-l1"><strong>{l.lead_name}</strong>

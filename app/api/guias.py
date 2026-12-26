@@ -169,14 +169,16 @@ def _aplicar(g, datos):
         if datos['impacto'] and datos['impacto'] not in guias_impacto.MEDIDAS:
             raise ValueError('Esa medida no existe')
         g.impacto = datos['impacto'] or None
+    # Un retoque puede no volver a pedirse (`volver_a_pedir: false`); sin decirlo, se pide si cambiaron los pasos.
+    pedir = datos.get('volver_a_pedir') is True
     if 'pasos' in datos:
         pasos = _limpiar_pasos(datos['pasos'])
         if pasos != (g.pasos or []):
             g.pasos = pasos
-            # Un retoque puede no volver a pedirse (`volver_a_pedir: false`); sin decirlo, se pide, como siempre.
-            if datos.get('volver_a_pedir') is not False or not g.version:
-                g.version = (g.version or 0) + 1
-                g.version_at = datetime.utcnow()
+            pedir = pedir or datos.get('volver_a_pedir') is not False or not g.version
+    if pedir:
+        g.version = (g.version or 0) + 1
+        g.version_at = datetime.utcnow()
     if not g.titulo:
         raise ValueError('La guía necesita un título')
     g.actualizado_por = current_user.id
@@ -214,6 +216,15 @@ def editar(guia_id):
         return jsonify({'message': str(e)}), 400
     db.session.commit()
     return jsonify(g.a_dict())
+
+
+@bp.get('/guias/medidas')
+@login_required
+def medidas():
+    """Para el editor: qué se puede medir después de aprobar una guía."""
+    if not _edita(current_user):
+        return jsonify({'message': 'Sin acceso'}), 403
+    return jsonify(guias_impacto.opciones())
 
 
 @bp.get('/guias/todas')

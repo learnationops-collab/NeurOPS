@@ -1,0 +1,47 @@
+/* La práctica de las guías (ADR-W660). Usa los colores y la tarjeta de guias.css (.guia-capa). La capa deja pasar los
+   clics a la pantalla real: qué se puede tocar lo decide useGuarda.js. */
+.gp-capa.gp-capa { pointer-events: none; --g-scrim: rgba(2, 6, 23, .46); }
+.gp-capa :is(.gp-tarjeta, .gp-barra, .gp-velo) { pointer-events: auto; }
+.gp-capa .gp-foco, .gp-capa .gp-oscuro { pointer-events: none; }
+.gp-capa .gp-tarjeta { width: min(340px, calc(100vw - 32px)); display: grid; gap: 8px; }
+
+.gp-franja { position: fixed; top: 10px; left: 50%; translate: -50% 0; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    white-space: nowrap; color: #17120a; background: #f2c25b; box-shadow: 0 6px 20px rgba(2, 6, 23, .3); }
+
+.gp-cab { display: flex; align-items: center; gap: 6px; }
+.gp-tramos { flex: 1; display: flex; gap: 4px; }
+.gp-tramos i { flex: 1; height: 4px; border-radius: 4px; background: var(--g-track); }
+.gp-tramos .ya { background: var(--ln-success, #1f9d6b); }
+.gp-tramos .on { background: var(--g-brand); }
+.gp-capa .guia-sec { margin: 0; }
+.gp-voz { margin: 0; font-size: 14px; line-height: 1.5; color: var(--g-text); }
+.gp-espera, .gp-nota { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--g-muted); }
+.gp-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--g-brand); animation: gp-late 1.4s ease-in-out infinite; }
+@keyframes gp-late { 50% { opacity: .3; } }
+.gp-pie { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.gp-no { animation: gp-no .3s; }
+@keyframes gp-no { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+
+.gp-barra { position: fixed; top: 8px; left: 50%; translate: -50% 0; width: max-content; max-width: calc(100vw - 24px); padding: 8px 10px 8px 16px;
+    border-radius: 16px; background: var(--g-bg); color: var(--g-text); border: 1px solid var(--g-border); box-shadow: 0 14px 36px rgba(2, 6, 23, .4); }
+.gp-barra-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gp-barra-fila b { display: block; font-size: 14px; }
+.gp-barra-fila small { display: block; font-size: 12px; color: var(--g-muted); }
+.gp-barra-fila > span { margin-right: 10px; }
+.gp-pista { margin: 8px 0 2px; padding-top: 8px; max-width: 520px; font-size: 13px; line-height: 1.45; border-top: 1px solid var(--g-border); }
+
+.gp-velo { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(2, 6, 23, .62); }
+.gp-centro { position: relative; display: grid; gap: 12px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 24px;
+    border-radius: 20px; outline: none; background: var(--g-bg); color: var(--g-text); border: 1px solid var(--g-border); box-shadow: 0 24px 60px rgba(2, 6, 23, .45); }
+.gp-capa .gp-centro .gp-cerrar { position: absolute; top: 14px; right: 14px; }
+.gp-titulo { margin: 0; padding-right: 32px; font-size: 21px; font-weight: 800; line-height: 1.25; text-wrap: balance; color: var(--g-text); }
+.gp-misiones, .gp-veredicto { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.gp-misiones li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.gp-misiones span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; background: var(--g-track); }
+.gp-misiones .ya { color: var(--g-muted); }
+.gp-misiones .ya span, .gp-veredicto .ok > span { color: var(--ln-success, #1f9d6b); }
+.gp-veredicto li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; background: var(--g-track); }
+.gp-veredicto li > span { flex-shrink: 0; padding-top: 2px; }
+.gp-veredicto .mal > span, .gp-error { color: var(--ln-danger, #d64541); }
+.gp-veredicto p { margin: 2px 0 0; line-height: 1.4; color: var(--g-muted); }
+.gp-error { margin: 0; font-size: 13px; font-weight: 700; }

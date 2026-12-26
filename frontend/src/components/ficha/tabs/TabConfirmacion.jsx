@@ -110,7 +110,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     if (modo !== 'menu') {
         const volver = () => setModo('menu');
         return (
-            <motion.div key={modo} {...mov.subvista}>
+            <motion.div key={modo} data-guia="Cambio de la llamada" {...mov.subvista}>
                 {modo === 'repro' && (
                     <SubReprogramar ficha={ficha} guardando={guardando} onVolver={volver}
                         onConfirmar={(p) => correr('reprogramar', p)} />

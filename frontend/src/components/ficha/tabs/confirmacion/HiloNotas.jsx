@@ -87,7 +87,7 @@ const HiloNotas = ({ titulo, icono: Icono, tono = 'brand-secondary', notas = [],
     const entrada = mov.quieto || !montado.current ? { initial: false } : mov.campo(0);
 
     return (
-        <motion.section className="cf-hilo" style={{ '--c': `var(--${tono})` }} {...mov.campo(orden + 1)}>
+        <motion.section className="cf-hilo" data-guia={titulo} style={{ '--c': `var(--${tono})` }} {...mov.campo(orden + 1)}>
             <header className="cf-hilo-cab">
                 <span className="cf-hilo-ico" aria-hidden="true"><Icono /></span>
                 <h3 className="cf-hilo-tit">{titulo}</h3>

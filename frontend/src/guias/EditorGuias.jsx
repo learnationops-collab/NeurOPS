@@ -5,19 +5,22 @@ import { Button, Chip, EmptyState, Input, LinkButton, Modal, ModalHeader, Switch
 import { useGuias } from './GuiasContext';
 import { ROLES_GUIA, ROTULO_ROL } from './roles';
 import EditorPaso from './EditorPaso';
+import AjustesGuia from './AjustesGuia';
+import { escenarioDe } from './practica/escenarios';
 import './guias.css';
 
-// El editor de guías (dirección comercial, admin, operador). Cambiar los pasos sube la versión: la guía
-// vuelve a quedar pendiente para quien ya la había visto.
+// El editor de guías (dirección comercial, admin, operador). Un retoque no se la vuelve a pedir a quien ya la terminó,
+// salvo que se prenda al guardar (ADR-W660).
 
 const PASO_NUEVO = { sec: '', titulo: '', voz: '', ruta: '', abrir: '', objetivo: '' };
-const NUEVA = { titulo: 'Guía nueva', descripcion: '', roles: [], activa: true, pasos: [{ ...PASO_NUEVO }] };
+const NUEVA = { titulo: 'Guía nueva', descripcion: '', roles: [], activa: true, importancia: 'normal', practica: '', impacto: '', pasos: [{ ...PASO_NUEVO }] };
 
 export default function EditorGuias() {
     const { editor, cerrarEditor, reproducir } = useGuias();
     const [lista, setLista] = useState(null);
     const [borrador, setBorrador] = useState(null);
     const [guardando, setGuardando] = useState(false);
+    const [volverAPedir, setVolverAPedir] = useState(false);
 
     useEffect(() => {
         if (!editor) return;
@@ -28,6 +31,8 @@ export default function EditorGuias() {
     }, [editor]);
     if (!editor) return null;
 
+    const elegir = (g) => { setVolverAPedir(false); setBorrador(structuredClone(g)); };
+    const esperas = escenarioDe(borrador)?.esperas;
     const set = (cambio) => setBorrador(b => ({ ...b, ...cambio }));
     const setPaso = (n, paso) => set({ pasos: borrador.pasos.map((p, k) => (k === n ? paso : p)) });
     const mover = (n, d) => {
@@ -40,8 +45,8 @@ export default function EditorGuias() {
     const guardar = async () => {
         setGuardando(true);
         try {
-            const r = borrador.id ? await api.put(`/guias/${borrador.id}`, borrador) : await api.post('/guias', borrador);
-            setBorrador(structuredClone(r.data));
+            const r = borrador.id ? await api.put(`/guias/${borrador.id}`, { ...borrador, volver_a_pedir: volverAPedir }) : await api.post('/guias', borrador);
+            elegir(r.data);
             setLista(l => (borrador.id ? l.map(g => (g.id === r.data.id ? r.data : g)) : [...l, r.data]));
             toast('Guía guardada', 'success');
         } catch (e) {
@@ -54,17 +59,17 @@ export default function EditorGuias() {
     return (
         <Modal onClose={cerrarEditor} className="guias-modal guias-modal--editor" labelledBy="guias-ed-titulo">
             <ModalHeader titleId="guias-ed-titulo" icon={<BookOpen size={20} />} title="Editar guías"
-                subtitle="Un paso: lo que dice la voz y el botón que se resalta. Cambiar pasos la vuelve a marcar como nueva para todos."
+                subtitle="Un paso: lo que dice la voz y el botón que se resalta."
                 onClose={cerrarEditor} />
             <div className="guia-ed">
                 <nav className="guia-ed-lista" aria-label="Guías">
                     {(lista || []).map(g => (
                         <button key={g.id} type="button" className={borrador?.id === g.id ? 'on' : undefined}
-                            onClick={() => setBorrador(structuredClone(g))}>
+                            onClick={() => elegir(g)}>
                             {g.titulo}{!g.activa && <small> · archivada</small>}
                         </button>
                     ))}
-                    <LinkButton icon={<Plus size={14} />} onClick={() => setBorrador(structuredClone(NUEVA))}>Guía nueva</LinkButton>
+                    <LinkButton icon={<Plus size={14} />} onClick={() => elegir(NUEVA)}>Guía nueva</LinkButton>
                 </nav>
                 {!borrador ? (
                     <EmptyState icon={<BookOpen size={22} />} title={lista ? 'No hay guías' : 'Cargando…'}>Creá la primera con «Guía nueva».</EmptyState>
@@ -84,8 +89,9 @@ export default function EditorGuias() {
                             ))}
                             {!borrador.roles.length && <small>Sin roles: la ven todos.</small>}
                         </div>
+                        <AjustesGuia guia={borrador} onChange={set} />
                         {borrador.pasos.map((p, n) => (
-                            <EditorPaso key={n} paso={p} n={n} total={borrador.pasos.length}
+                            <EditorPaso key={n} paso={p} n={n} total={borrador.pasos.length} esperas={esperas}
                                 onChange={paso => setPaso(n, paso)} onMover={d => mover(n, d)}
                                 onBorrar={() => set({ pasos: borrador.pasos.filter((_, k) => k !== n) })}
                                 onProbar={() => reproducir(borrador, n, { prueba: true })} />
@@ -93,6 +99,7 @@ export default function EditorGuias() {
                         <div className="guia-ed-pie">
                             <LinkButton icon={<Plus size={14} />} onClick={() => set({ pasos: [...borrador.pasos, { ...PASO_NUEVO, sec: borrador.pasos.at(-1)?.sec || '' }] })}>Agregar paso</LinkButton>
                             <span className="guia-sp" />
+                            {borrador.id && <span className="guia-ed-activa"><Switch label="Volver a pedírsela a quien ya la terminó" checked={volverAPedir} onChange={setVolverAPedir} />Volver a pedírsela a quien ya la terminó</span>}
                             <Button variant="primary" disabled={guardando} onClick={guardar}>{guardando ? 'Guardando…' : 'Guardar'}</Button>
                         </div>
                     </div>
