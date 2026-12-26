@@ -57,7 +57,7 @@ import ConfirmarVistas from './confirmar/ConfirmarVistas';
 import LlamadasVistas from './llamadas/LlamadasVistas';
 import { etapaDeConfirmacion } from './confirmar/etapas';
 import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
-import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
+import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
 
 const WorkshopVentana = lazy(() => import('../../ventanas/herramientas/workshopDari/WorkshopVentana'));
 
