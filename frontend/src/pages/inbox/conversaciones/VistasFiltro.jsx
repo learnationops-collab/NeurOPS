@@ -32,7 +32,7 @@ export default function VistasFiltro({ cuales = 'rapidos', lista, filtro, onCamb
                 const Icono = propias ? Star : ICONOS[g.id] || Inbox;
                 const on = igual(g.filtro, filtro);
                 return (
-                    <button key={g.id} type="button" role="radio" aria-checked={on} className={`cv-vista${on ? ' cv-vista--on' : ''}`}
+                    <button key={g.id} type="button" role="radio" aria-checked={on} data-guia={`Filtro rápido ${g.label}`} className={`cv-vista${on ? ' cv-vista--on' : ''}`}
                         style={{ '--c': propias ? 'var(--warning)' : COLORES[g.id], '--i': i }} onClick={() => onCambiar({ ...g.filtro })}>
                         <span className="cv-vista-ico"><Icono size={14} aria-hidden="true" /></span>
                         <b>{contar(lista, { ...g.filtro, ahora })}</b>

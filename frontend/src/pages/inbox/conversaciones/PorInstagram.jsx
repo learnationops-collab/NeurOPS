@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { ChevronsRight, Instagram } from 'lucide-react';
 import { Button, toast } from '../../../components/standard';
+import { enPractica } from '../../../guias/practica/adaptador';
 import { inboxApi } from '../api';
 import { linkInstagram } from './ventana';
 
@@ -16,6 +17,13 @@ export default function PorInstagram({ contacto, texto, compacto = false }) {
     if (!link) return null;
     const limpio = (texto || '').trim();
     const abrir = () => {
+        // Con leads de ejemplo no se abre Instagram: ese usuario no existe.
+        if (enPractica()) {
+            setAbierto(true);
+            inboxApi.abrirEnInstagram(contacto.id, limpio).catch(() => {});
+            toast('En tu trabajo se abre su chat en Instagram: pegás el texto y lo mandás.');
+            return;
+        }
         // Todo en el mismo toque: el navegador solo deja copiar y abrir otra pestaña si viene de un clic.
         if (limpio) navigator.clipboard?.writeText(limpio).catch(() => {});
         window.open(link, '_blank', 'noopener,noreferrer');

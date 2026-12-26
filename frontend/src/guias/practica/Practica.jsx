@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { Button, IconButton, toast } from '../../components/standard';
+import { useAuth } from '../../contexts/AuthContext';
 import { cerrarChats } from '../../ventanas/chats/chats';
 import { minimizarTodas } from '../../ventanas/ventanasStore';
 import { useGuias } from '../GuiasContext';
@@ -19,6 +20,7 @@ const segundosDesde = (t) => Math.round((Date.now() - t) / 1000);
 
 export default function Practica({ guia, desde = 0, directo, prueba, obligatoria, onCerrar }) {
     const { registrar, evaluar } = useGuias();
+    const { user } = useAuth() || {};
     const navigate = useNavigate();
     const location = useLocation();
     const escenario = escenarioDe(guia);
@@ -54,7 +56,7 @@ export default function Practica({ guia, desde = 0, directo, prueba, obligatoria
     };
 
     const empezar = () => {
-        const estado = escenario.crear('ayuda');
+        const estado = escenario.crear('ayuda', user?.id);
         // Retomar: lo de las misiones anteriores queda hecho en los leads de ejemplo.
         pasos.slice(0, inicial).forEach((p) => escenario.esperas.find((e) => e.value === p.espera)?.hacer?.(estado));
         arrancar(estado);
@@ -72,7 +74,7 @@ export default function Practica({ guia, desde = 0, directo, prueba, obligatoria
     };
     const hacerloSolo = (yaSabe) => {
         if (yaSabe) anotar({ tipo: 'ya_se', paso: etapa === 'ayuda' ? i + 1 : 0 });
-        arrancar(escenario.crear('solo'));
+        arrancar(escenario.crear('solo', user?.id));
         abrirPantalla();
         setEtapa('solo');
     };

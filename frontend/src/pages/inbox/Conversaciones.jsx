@@ -40,6 +40,7 @@ import './conversaciones/lista.css';
 import Tirador, { anchosGuardados } from './conversaciones/Tirador';
 import TourSeguimientos from './tour/TourSeguimientos';
 import TourFiltros from './tour/TourFiltros';
+import { enPractica } from '../../guias/practica/adaptador';
 import cadaVisible from '../../hooks/cadaVisible';
 
 // De a cuántas se cargan (pedido de los setters, 24/11: con 300 se perdían los seguimientos de hace 4 días).
@@ -317,8 +318,7 @@ export default function Conversaciones() {
                     onHecho={() => { setEtiquetando(false); dejarDeElegir(); recargar(); }} />
             )}
             {/* El recorrido de seguimientos (ADR-W255): portada y pasos sobre el Inbox de verdad. */}
-            <TourSeguimientos user={user} />
-            <TourFiltros user={user} />
+            {!enPractica() && <><TourSeguimientos user={user} /><TourFiltros user={user} /></>}
             {stats && (
                 <Stats lista={lista} mediana={datos?.mediana_respuesta} setters={datos?.medianas_setters || []} yo={yo} ahora={ahora}
                     onCerrar={() => setStats(false)} />

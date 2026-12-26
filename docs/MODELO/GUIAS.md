@@ -22,7 +22,7 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 | Reproductor | `ReproductorGuia.jsx` + `foco.js` (buscar el elemento y ubicar la tarjeta) + `useVoz.js` |
 | Lo común a reproductor y práctica | `reproduccion.js` |
 | Práctica | `practica/Practica.jsx` (portada, ayuda, evaluación, resultado), `PasoInteractivo.jsx`, `Evaluacion.jsx`, `useGuarda.js` (solo responde lo resaltado) |
-| Modo práctica | `practica/adaptador.js` + `practica/escenarios/` (uno por pantalla; hoy `triageConfirmaciones.js`) |
+| Modo práctica | `practica/adaptador.js` + `practica/escenarios/` (uno por pantalla; `triageConfirmaciones.js` y `seguimientosSetter.js`, cada uno con sus leads en un archivo `…Datos.js`) |
 | Editor | `EditorGuias.jsx` + `EditorPaso.jsx` + `AjustesGuia.jsx` (importancia, práctica, medida) |
 
 ## Un paso
@@ -44,6 +44,10 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 4. **Resultado:** lead por lead, qué quedó bien y qué falta. Se repiten solo los que fallaron. Desde el segundo intento aparece «Seguir después».
 
 **Modo práctica.** `services/api.js` responde con el escenario en lugar del servidor: las lecturas con ejemplo devuelven el ejemplo y las demás pasan, salvo que nombren un id negativo (los de práctica). Ninguna escritura sale del navegador, salvo `/guias/*` (el avance) y `/auth/*` (la sesión); una sin ejemplo se rechaza con «Esto no se practica acá». Al entrar, repetir y salir se remontan las rutas (`Rutas` en `App.jsx`) y se limpia `cacheDeVistas`.
+
+**`almacen`** es lo que el escenario fija en el navegador (la sección del Inbox, el filtro puesto): un objeto o una función del estado. Se escribe en localStorage y en la pestaña, y se repone al salir. `crear(etapa, yo)` recibe el id de quien practica, para que los leads figuren a su nombre.
+
+**Medidas de impacto** (`guias_impacto.py`): `whatsapp_desde_work` y `seguimientos_desde_conexion` (leads en silencio de Conexión en adelante a los que se les volvió a escribir después del aviso; cada silencio cuenta una vez).
 
 **Sumar un escenario:** un archivo en `practica/escenarios/` con `{ label, consigna, detalle, almacen, rutas, esperas, crear, evaluar, pista, repetir, limpiar }` y su clave en `index.js`. Si cambia un endpoint de esa pantalla, hay que cambiar su ejemplo.
 

@@ -82,7 +82,7 @@ export default function MacroFiltro({ lista, filtro, onCambiar, ahora, yo }) {
 
     return (
         <div className="cv-macro" ref={caja}>
-            <button type="button" className={`cv-barra-btn cv-filtro-btn${n ? ' cv-filtro-btn--activo' : ''}`} aria-expanded={abierto}
+            <button type="button" className={`cv-barra-btn cv-filtro-btn${n ? ' cv-filtro-btn--activo' : ''}`} aria-expanded={abierto} data-guia="Filtro del Inbox"
                 data-tip={`Filtro · ${vista ? vista.label : 'a medida'}|${n ? `${n} ${n === 1 ? 'filtro puesto' : 'filtros puestos'}` : 'Sin filtros'}: ${cuantas} conversaciones`}
                 onClick={() => setAbierto((a) => !a)}>
                 <SlidersHorizontal size={15} aria-hidden="true" />Filtro

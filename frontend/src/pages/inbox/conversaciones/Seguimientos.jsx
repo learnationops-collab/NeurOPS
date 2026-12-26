@@ -61,6 +61,7 @@ export function ProgramarSeguimiento({ contacto, textoInicial, pausar, onCerrar,
         <Modal onClose={onCerrar} className="cv-seg-modal" labelledBy="cv-seg-t">
             <ModalHeader icon={<AlarmClock size={18} />} titleId="cv-seg-t" title="Seguimiento si no responde"
                 subtitle="Si el lead escribe antes, se cancela." onClose={onCerrar} />
+            <div data-guia="Programar el seguimiento">
             <div className="cv-seg-form">
                 <Segmented size="sm" label="Qué mandar" value={que} onChange={setQue}
                     options={[{ value: 'texto', label: 'Texto' }, { value: 'audio', label: 'Audio' }]} />
@@ -84,6 +85,7 @@ export function ProgramarSeguimiento({ contacto, textoInicial, pausar, onCerrar,
                 <div className="barra-der">
                     <Button variant="primary" icon={<AlarmClock />} disabled={!listo || enviando} onClick={programar}>Programar</Button>
                 </div>
+            </div>
             </div>
         </Modal>
     );

@@ -38,9 +38,51 @@ def _whatsapp_desde_work(user, desde, hasta):
     return hechas, len(agendas)
 
 
+def _seguimientos_desde_conexion(user, desde, hasta):
+    """De los leads asignados a esa persona que quedaron en silencio de Conexión en adelante, a cuántos les volvió a
+    escribir el equipo después del aviso «Toca seguimiento». Cada silencio cuenta una vez, aunque avise varias. Afuera:
+    los que contestaron antes, los No lead e In-abrible y los avisos de menos de un día, que todavía están a tiempo."""
+    from app.automatizaciones import bandeja, fases
+    from app.automatizaciones.modelos import AutSeguimiento, IgContacto, IgMensaje
+
+    hasta = min(hasta, datetime.utcnow() - timedelta(days=1))
+    if hasta <= desde:
+        return 0, 0
+    avisos = (db.session.query(AutSeguimiento.contacto_id, AutSeguimiento.ciclo, AutSeguimiento.creado_en)
+              .join(IgContacto, IgContacto.id == AutSeguimiento.contacto_id)
+              .filter(AutSeguimiento.estado == AutSeguimiento.AVISO, AutSeguimiento.cadencia.isnot(None),
+                      ~AutSeguimiento.cadencia.like('%:apertura:%'),
+                      AutSeguimiento.creado_en >= desde, AutSeguimiento.creado_en < hasta,
+                      db.or_(IgContacto.fase.is_(None), IgContacto.fase.notin_(fases.SALIDAS)))
+              .order_by(AutSeguimiento.creado_en).all())
+    duenos = bandeja.asignaciones({a.contacto_id for a in avisos})
+    primeros = {}
+    for a in avisos:
+        if (duenos.get(a.contacto_id) or {}).get('id') == user.id:
+            primeros.setdefault((a.contacto_id, a.ciclo), a.creado_en)
+    if not primeros:
+        return 0, 0
+    mensajes = defaultdict(list)
+    filas = (db.session.query(IgMensaje.contacto_id, IgMensaje.enviado_en, IgMensaje.direccion)
+             .filter(IgMensaje.contacto_id.in_({cid for cid, _ in primeros}), IgMensaje.enviado_en > min(primeros.values()),
+                     IgMensaje.origen != IgMensaje.MOTOR).order_by(IgMensaje.enviado_en))
+    for cid, en, direccion in filas:
+        mensajes[cid].append((en, direccion))
+    hechas = posibles = 0
+    for (cid, _), aviso in primeros.items():
+        despues = next((d for en, d in mensajes[cid] if en > aviso), None)
+        if despues == IgMensaje.ENTRANTE:
+            continue
+        posibles += 1
+        hechas += despues is not None
+    return hechas, posibles
+
+
 MEDIDAS = {
     'whatsapp_desde_work': {'titulo': 'Llamadas en las que se le escribió al lead desde Work', 'meta': 70,
                             'contar': _whatsapp_desde_work},
+    'seguimientos_desde_conexion': {'titulo': 'Leads de Conexión en adelante que tocaba seguir y se siguieron', 'meta': 85,
+                                    'contar': _seguimientos_desde_conexion},
 }
 
 

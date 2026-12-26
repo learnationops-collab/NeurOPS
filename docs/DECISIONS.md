@@ -5777,3 +5777,10 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** todo usa `ZONA_TALLER`. Los campos de la grabación dicen «hora de Brasil».
 - **Qué se pierde (nombrado):** nadie ve esas horas en la suya. Los anuncios de Meta vistos desde Marketing siguen cortando el día en La Paz.
 - **Consecuencias:** sin migración, porque lo guardado es un instante UTC. En los 6 últimos talleres las cifras son las mismas con La Paz y con Brasil. En la landing de la grabación, las visitas entre las 21:00 y las 00:00 de Brasil pasan al día que corresponde.
+
+## ADR-W662: la guía de seguimientos se practica y apunta a Conexión
+- **Fecha:** 2026-12-26 · **Subsistema:** Guías, Inbox · **Estado:** implementado
+- **Contexto:** la guía vieja contaba seis temas sobre la pantalla. Medido del 10 al 25/12, los setters siguen casi todo en Apertura y de Dolor en adelante; el hueco está en Conexión, donde la mitad de los leads que tocaba seguir quedó sin seguimiento. De Conexión en adelante se siguió al 64 % (385 de 602, una vez por lead en silencio). Contar los programados daba otra cosa: desde el 10/12 se mandan a mano.
+- **Decisión:** guía nueva «Que nadie quede sin seguimiento» con cuatro misiones (a quién le toca, dentro de las 24 h, pasadas las 24 h, dejarlo programado) y evaluación con cuatro leads: uno pide que le escriban más tarde y otro ya contestó. Normal, 7 días. Mide `seguimientos_desde_conexion`, meta 85 %. El escenario recibe quién practica y puede fijar el filtro de la bandeja. En la práctica no se abre Instagram.
+- **Qué se pierde:** la guía ya no explica Embudos ni la plantilla de WhatsApp. Contestaron casi igual los seguidos a tiempo y los seguidos tarde (31 % y 32 %), así que la medida no exige las 24 h.
+- **Consecuencias:** los mensajes que salen por fuera de Work cuentan como seguimiento aunque no se sepa quién los mandó.

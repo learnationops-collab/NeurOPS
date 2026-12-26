@@ -70,20 +70,22 @@ async function adaptador(config) {
     return real();
 }
 
-// Lo que el escenario fija en localStorage (qué sección abre el Inbox). Lo anterior se guarda para reponerlo, también
+// Lo que el escenario fija en el navegador (qué sección abre el Inbox, con qué filtro), en localStorage y en
+// sessionStorage: hay pantallas que miran primero la de la pestaña. Lo anterior se guarda para reponerlo, también
 // si se recarga la página a mitad de la práctica.
 function fijarAlmacen(valores) {
     try {
-        const antes = Object.fromEntries(Object.keys(valores).map((k) => [k, localStorage.getItem(k)]));
+        const antes = Object.keys(valores).map((k) => [k, localStorage.getItem(k), sessionStorage.getItem(k)]);
         sessionStorage.setItem(CLAVE, JSON.stringify(antes));
-        Object.entries(valores).forEach(([k, v]) => localStorage.setItem(k, v));
+        Object.entries(valores).forEach(([k, v]) => { localStorage.setItem(k, v); sessionStorage.setItem(k, v); });
     } catch { /* sin almacenamiento: la persona elige la sección */ }
 }
 function reponerAlmacen() {
     try {
         const antes = JSON.parse(sessionStorage.getItem(CLAVE) || 'null');
         sessionStorage.removeItem(CLAVE);
-        Object.entries(antes || {}).forEach(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)));
+        const poner = (donde, k, v) => (v === null ? donde.removeItem(k) : donde.setItem(k, v));
+        (antes || []).forEach(([k, local, pestana]) => { poner(localStorage, k, local); poner(sessionStorage, k, pestana); });
     } catch { /* sin almacenamiento */ }
 }
 reponerAlmacen();
@@ -93,7 +95,7 @@ const cambiar = (escenario) => { limpiarCache(); escenario.limpiar?.(); version 
 /** Entra a la práctica con el estado `S`, o la vuelve a empezar con otro. */
 export function entrar(escenario, S) {
     if (activa) reponerAlmacen();
-    fijarAlmacen(escenario.almacen || {});
+    fijarAlmacen(typeof escenario.almacen === 'function' ? escenario.almacen(S) : escenario.almacen || {});
     activa = { escenario, S };
     api.defaults.adapter = adaptador;
     cambiar(escenario);

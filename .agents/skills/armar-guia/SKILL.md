@@ -10,6 +10,8 @@ Cómo funciona por dentro está en `docs/MODELO/GUIAS.md`; leelo primero. Acá, 
 ## 1. Decidir
 
 - **Qué tiene que hacer distinto la persona** al terminar, en una frase, y con qué dato se va a notar. Medí cómo está hoy antes de escribir.
+- **Que el dato mida cómo se trabaja hoy**, no el uso de un botón: si cambió la forma de hacerlo, contar la vieja da un problema que no existe. Mirá qué cuenta y qué deja afuera, y leé en Ágora qué dijo la gente (skill `consultar-agora`).
+- **Que la persona vea en su pantalla lo que se le pide.** Si no le aparece, se arregla la pantalla; una guía no lo resuelve.
 - **Práctica o narrada:** con práctica si es una tarea que se repite y se puede hacer mal; narrada y corta si solo cuenta qué cambió.
 - **Importancia:** crítica (3 días y se abre sola) solo si no hacerla frena algo. Si no, normal (7 días y solo avisa).
 - Mostrale al usuario las misiones y qué da por hecha cada una antes de construir el escenario.

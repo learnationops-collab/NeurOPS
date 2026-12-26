@@ -117,7 +117,7 @@ export default function Fila({ c, elegida, ahora, yo, conAsignado, borrador, onE
     return (
         <li>
             <button type="button" className={`cv-item${c.sin_leer ? ' cv-item--nuevo' : ''}${marcada ? ' cv-item--marcada' : ''}${c.broadcast_contesto === false ? ' cv-item--mudo' : ''}`}
-                aria-pressed={eligiendo ? marcada : elegida} data-conversacion={c.id} onClick={() => (eligiendo ? onMarcar(c.id) : onElegir(c.id))}>
+                aria-pressed={eligiendo ? marcada : elegida} data-conversacion={c.id} data-guia={`Chat de ${nombre}`} onClick={() => (eligiendo ? onMarcar(c.id) : onElegir(c.id))}>
                 {eligiendo && <span className="cv-item-check" aria-hidden="true">{marcada && <Check size={12} strokeWidth={3} />}</span>}
                 {/* Solo la red, grande (Mario, 26/11/2026): las iniciales no decían nada. */}
                 <span className="cv-item-avatar cv-item-avatar--red">
