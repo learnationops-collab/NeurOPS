@@ -13,7 +13,7 @@
   background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 34%,transparent);
   animation:ll-entra .4s var(--ll-spring) backwards;animation-delay:calc(var(--i,0) * 40ms)}
 .ll-estado{padding-left:10px}
-.ll-persona b,.ll-estado > b:last-child{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ll-persona b,.ll-estado > b:last-child{font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--c) 70%,var(--cl-texto,#fff))}
 .ll-persona{cursor:pointer;transition:opacity .2s,filter .2s,background .2s,transform .15s}
 .ll-persona:hover{background:color-mix(in srgb,var(--c) 24%,transparent)}
 .ll-persona:active{transform:scale(.96)}
@@ -30,7 +30,7 @@
 .ll-dia--hoy .ll-dia__tit{color:var(--cl-magenta,#ff3fa4)}
 .ll-dia--hoy .ll-dia__tit b{background:var(--cl-magenta,#ff3fa4);color:#fff}
 .ll-vacio{margin:0 0 0 2px;font-size:12px;color:var(--cv-faint)}
-.ll-tabla .cv-tabla{border:1px solid var(--cv-linea);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.ll-tabla .cv-tabla{border:1px solid var(--cv-linea);border-radius:14px;background:linear-gradient(180deg,rgba(var(--cl-tinta,255,255,255),.04),rgba(var(--cl-tinta,255,255,255),.012))}
 .ll-tabla .cv-tr:last-child{border-bottom:0}
 .ll-fila{animation:ll-entra .35s var(--ll-spring) backwards;animation-delay:calc(var(--i,0) * 25ms)}
 .ll-fila:focus-visible{outline:2px solid var(--cl-magenta,#ff3fa4);outline-offset:-2px}

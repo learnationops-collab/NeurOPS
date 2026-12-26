@@ -57,3 +57,17 @@ html:root[data-tema][data-tema-modo] {
 html[data-tema] .bg-surface {
     --text-muted: var(--ln-text-muted);
 }
+
+/* La tinta del espacio de closers y triage (closer/clarity-v6.css, sidebar-v6.css, confirmar.css,
+   llamadas.css), hecho sobre fondo oscuro: sin tema o en oscuro cada regla usa su respaldo (blanco). */
+html:root[data-tema][data-tema-modo="claro"] {
+    --cl-tinta: 15,23,42;
+    --cl-texto: var(--ln-text-in);
+    --cl-gris: var(--ln-text-muted);
+    --cl-tenue: var(--ln-text-faint);
+    --cl-fondo: var(--ln-page-base);
+    --cl-popover: var(--ln-popover-bg);
+    --cl-aro: #fff;
+    --cl-evento: #fff;
+    --cl-sombra: rgba(15,23,42,.12);
+}
