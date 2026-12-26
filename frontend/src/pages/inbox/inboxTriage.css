@@ -1,0 +1,9 @@
+/* El Inbox en el espacio del triage (ADR-W665): la bandeja llega hasta el dock, sin el lugar que reservan las demás vistas. */
+.ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{padding:12px var(--ws-pad) 0}
+.thalamus.inbox.inbox-triage-barra{display:flex;align-items:center;gap:12px;min-width:0;min-height:0;padding:0;background:none}
+.inbox-triage-barra > .ui-seg{flex:none}
+.inbox-triage-slot{flex:1 1 auto;min-width:0}
+.inbox-triage-slot:empty{display:none}
+.inbox-triage-slot .cv-barra.barra{gap:8px;margin:0;justify-content:flex-start;flex-wrap:nowrap}
+@media (max-width:1100px){.thalamus.inbox.inbox-triage-barra{flex-wrap:wrap}.inbox-triage-slot{flex-basis:100%}.inbox-triage-slot .cv-barra.barra{flex-wrap:wrap}}
+@media (max-width:640px){.ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{padding-inline:12px}}

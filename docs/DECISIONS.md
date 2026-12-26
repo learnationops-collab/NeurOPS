@@ -5803,3 +5803,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Una ventana maximizada tapa toda la pantalla, dock incluido. Escape la vuelve a su tamaño. Los avisos cortos pasan a verse encima de las ventanas.
 - **Qué se pierde (nombrado):** los mensajes empiezan más abajo. Con una ventana maximizada no se ve el dock: hay que restaurarla o minimizarla.
 - **Consecuencias:** sin migración ni cambios en la API.
+
+## ADR-W665: el Inbox es una sección del dock de triage
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** espacio del triage (`CloserWorkflowPage.jsx`) e Inbox (`InboxTriage.jsx`, `useOpcionesDeInbox.js`). Extiende ADR-W184 (el setter ya lo tenía así) y ADR-W623.
+- **Contexto:** Dari confirma en su espacio, pero para chatear salía a /inbox, otra pantalla con otro dock. Santi pidió el Inbox en su dock, como primer paso para unirlo con la vista Confirmar.
+- **Decisión:** sección **Inbox** al lado de Confirmar, con Confirmaciones (la que abre la primera vez) y Conversaciones; recuerda la última. Son los mismos componentes de /inbox. El aviso de las llamadas que ya pasaron y el «Inbox» de Herramientas abren esta sección. Link directo: `/triage/deck?view=bandeja`.
+- **Qué se pierde (nombrado):** Embudos no está en la sección: sigue en /inbox, que no cambia. Confirmar e Inbox › Confirmaciones muestran las mismas llamadas en dos lugares hasta que se unan.
+- **Consecuencias:** sin migración. La guía de confirmaciones sigue corriendo en /inbox.

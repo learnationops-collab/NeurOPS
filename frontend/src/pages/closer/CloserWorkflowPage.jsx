@@ -9,7 +9,7 @@ import {
     Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
     DollarSign, UserPlus,
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
-    CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Presentation
+    CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Presentation, Inbox
 } from 'lucide-react';
 import { IconButton, LinkButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
@@ -60,6 +60,7 @@ import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
 import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
 
 const WorkshopVentana = lazy(() => import('../../ventanas/herramientas/workshopDari/WorkshopVentana'));
+const InboxTriage = lazy(() => import('../inbox/InboxTriage'));
 const FranjaWorkshop = lazy(() => import('../../ventanas/herramientas/workshopDari/FranjaWorkshop'));
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
@@ -232,7 +233,10 @@ const CloserWorkflowPage = () => {
 
     // Vista activa v6: 'inbox' (bandeja), 'report' (reporte del día) u otra sección del dock.
     // `?view=report` abre directo el reporte (las rutas viejas /closer/report y /triage/report).
-    const [activeView, setActiveView] = useState(() => (searchParams.get('view') === 'report' ? 'report' : 'inbox'));
+    const [activeView, setActiveView] = useState(() => {
+        const v = searchParams.get('view');
+        return v === 'report' || (v === 'bandeja' && esTriage) ? v : 'inbox';
+    });
     // El riel de la derecha se puede cerrar (Mario, 07/12/2026); se recuerda en este navegador.
     const [rielCerrado, setRielCerrado] = useState(() => localStorage.getItem('closer:riel-cerrado') === '1');
     const cambiarRiel = (cerrado) => { setRielCerrado(cerrado); localStorage.setItem('closer:riel-cerrado', cerrado ? '1' : '0'); };
@@ -1594,7 +1598,9 @@ const CloserWorkflowPage = () => {
     const seguimientosHechos = dailyActivity?.seguimientos_hechos || 0;
     const seccionesDelDock = [
         ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
-            marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') }] : []),
+            marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') },
+        // El Inbox sin salir de su espacio (ADR-W665). El id no es «inbox»: así se llama el mazo en `activeView`.
+        { id: 'bandeja', label: 'Inbox', Icono: Inbox }] : []),
         { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
@@ -1661,9 +1667,10 @@ const CloserWorkflowPage = () => {
     useAltoHeader(paginaRef);
     // Con qué se entra a Workshop desde la franja del inicio (ADR-W659); desde el dock, limpio.
     const [workshopEn, setWorkshopEn] = useState(null);
-    const irASeccion = (id, workshop = null) => {
+    // `con`: con qué se abre la sección (una pestaña de Workshop o la vista del Inbox).
+    const irASeccion = (id, con = null) => {
         if (id === seccionDelDock) return;
-        setWorkshopEn(workshop);
+        setWorkshopEn(con);
         if (PASOS_DEL_MAZO.includes(id)) {
             setActiveView('inbox');
             setSearchParams({ step: id, selected_date: selectedDate });
@@ -1672,6 +1679,16 @@ const CloserWorkflowPage = () => {
         }
         paginaRef.current?.scrollTo({ top: 0 });
     };
+
+    // El «Inbox» de Herramientas (o fijado) abre la sección de acá en vez de salir a /inbox.
+    const irASeccionRef = useRef(irASeccion);
+    irASeccionRef.current = irASeccion;
+    useEffect(() => {
+        if (!esTriage) return undefined;
+        const abrir = (e) => { e.preventDefault(); irASeccionRef.current('bandeja'); };
+        window.addEventListener('abrir-inbox', abrir);
+        return () => window.removeEventListener('abrir-inbox', abrir);
+    }, [esTriage]);
 
     // Desde el Reporte, un número abre Mi cartera en ese día para corroborarlo (ADR-W431): el período y la
     // tabla viajan en la query string, como el drill-down de «Mis datos» (ver DashboardComercial).
@@ -2016,10 +2033,7 @@ const CloserWorkflowPage = () => {
                 <CanceladasGoogle onCambio={() => fetchAgendas({ refreshSeguimientos: false })} />
                 {/* «Ya pasaron» (ADR-W580) se mudó a Inbox › Confirmaciones (ADR-W623): acá queda el aviso con el link. */}
                 {esTriage && activeStep === 'confirmations' && (counts.pasadas || 0) > 0 && (
-                    <LinkButton onClick={() => {
-                        try { window.localStorage.setItem('inbox-seccion', 'confirmaciones'); } catch { /* sin almacenamiento */ }
-                        window.location.assign('/inbox');
-                    }}>
+                    <LinkButton onClick={() => irASeccion('bandeja', 'confirmaciones')}>
                         {counts.pasadas === 1 ? '1 llamada ya pasó' : `${counts.pasadas} llamadas ya pasaron`} sin reporte: ahora se ven en Inbox › Confirmaciones
                     </LinkButton>
                 )}
@@ -2227,6 +2241,8 @@ const CloserWorkflowPage = () => {
                     /* El reporte único (docs/plan_reporte_unico.md): Hoy paso a paso + Historial (ADR-W431).
                        Cada cambio del día de hoy le avisa al dock para su marca. */
                     <ReporteSeccion onDia={actualizarMarcaDelReporte} onVerEn={esTriage ? undefined : verDesdeReporte} />
+                ) : activeView === 'bandeja' ? (
+                    <Suspense fallback={null}><InboxTriage vistaInicial={workshopEn} /></Suspense>
                 ) : activeView === 'workshop' ? (
                     <Suspense fallback={null}><WorkshopVentana fija abrirEn={workshopEn} /></Suspense>
                 ) : activeView === 'abandonos' ? (

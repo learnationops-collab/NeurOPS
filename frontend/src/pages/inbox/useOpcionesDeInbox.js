@@ -33,7 +33,11 @@ export default function useOpcionesDeInbox() {
             Icono: Inbox,
             cuenta: esperan || null,
             titulo: esperan ? `${esperan} ${esperan === 1 ? 'conversación espera' : 'conversaciones esperan'} tu respuesta` : 'Tus conversaciones',
-            onClick: () => { if (!window.location.pathname.startsWith('/inbox')) window.location.assign('/inbox'); },
+            // El espacio del triage lo abre como una sección suya (ADR-W665); en las demás pantallas se va a /inbox.
+            onClick: () => {
+                if (!window.dispatchEvent(new CustomEvent('abrir-inbox', { cancelable: true }))) return;
+                if (!window.location.pathname.startsWith('/inbox')) window.location.assign('/inbox');
+            },
         }],
     };
 }
