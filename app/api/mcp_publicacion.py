@@ -1,7 +1,9 @@
-"""Conector MCP de Work para claude.ai (25/11/2026): lo usa la tabla de Testeo de Learnation Marketing.
+"""Conector MCP de Work para claude.ai (25/11/2026): lo usan la tabla de Testeo de Learnation Marketing y el
+artifact «Automatizaciones de respuesta».
 
-Un servidor MCP mínimo (transporte HTTP, respuestas JSON, sin SSE) con UNA herramienta de solo lectura,
-`metricas_publicacion` (`publicacion_metricas_service`). Se agrega en claude.ai como conector propio con la
+Un servidor MCP mínimo (transporte HTTP, respuestas JSON, sin SSE) con dos herramientas de solo lectura:
+`metricas_publicacion` (`publicacion_metricas_service`) y `estado_inactividad` (si el Inbox contesta con los
+mensajes de siempre o con los de inactividad, ADR-W648). Se agrega en claude.ai como conector propio con la
 dirección `https://work.thelearnation.com/api/mcp/<MCP_PUBLICACION_TOKEN>`: el secreto va en la dirección
 porque claude.ai no le manda cabeceras a un conector sin OAuth. Sin la variable (o corta) responde 503; con
 un secreto que no coincide, 401. No escribe nada ni devuelve datos personales: solo conteos y montos.
@@ -40,6 +42,16 @@ HERRAMIENTA = {
     'annotations': {'readOnlyHint': True, 'openWorldHint': False},
 }
 
+HERRAMIENTA_INACTIVIDAD = {
+    'name': 'estado_inactividad',
+    'title': 'Estado de la inactividad del Inbox',
+    'description': ('Con qué mensajes contesta ahora el Inbox a los leads nuevos: activa=true, los de inactividad '
+                    '(días sin setters); activa=false, los de siempre. Trae desde cuándo está prendida (UTC) y las '
+                    'campañas sin mensajes de inactividad. Solo lectura: no la prende ni la apaga.'),
+    'inputSchema': {'type': 'object', 'properties': {}},
+    'annotations': {'readOnlyHint': True, 'openWorldHint': False},
+}
+
 
 def _respuesta(id_, result=None, error=None):
     cuerpo = {'jsonrpc': '2.0', 'id': id_}
@@ -61,8 +73,13 @@ def _periodo(args):
 
 
 def _llamar(nombre, args):
+    from app.automatizaciones import inactividad
     from app.services import publicacion_metricas_service
 
+    if nombre == HERRAMIENTA_INACTIVIDAD['name']:
+        datos = inactividad.estado()
+        return {'content': [{'type': 'text', 'text': json.dumps(datos, ensure_ascii=False)}],
+                'structuredContent': datos}
     if nombre != HERRAMIENTA['name']:
         return None
     try:
@@ -100,7 +117,7 @@ def mcp(token):
     if metodo == 'ping':
         return _respuesta(id_, {})
     if metodo == 'tools/list':
-        return _respuesta(id_, {'tools': [HERRAMIENTA]})
+        return _respuesta(id_, {'tools': [HERRAMIENTA, HERRAMIENTA_INACTIVIDAD]})
     if metodo == 'tools/call':
         try:
             resultado = _llamar(params.get('name'), params.get('arguments'))

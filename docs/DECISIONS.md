@@ -5631,3 +5631,4 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los textos de los gemelos se editan como los de cualquier flujo. Publicarlos no los activa: eso lo hace solo el interruptor.
 - **Qué se pierde (nombrado):** un cambio en un flujo no pasa a su gemelo solo (se vuelve a correr `scripts/inactividad_flujos.py`, que pisa lo editado a mano en los gemelos). Las métricas de flujo quedan separadas entre los dos; las de campaña no. «Este sábado» es texto fijo: hay que apagarla o cambiarlo el mismo sábado.
 - **Consecuencias:** migración `a4c7e2d91b58` (columna nueva, sin tocar datos).
+- **Ampliación (26/12/2026):** el conector MCP «Learnation Work» suma `estado_inactividad`, de solo lectura, para que el artifact «Automatizaciones de respuesta» muestre en vivo con qué mensajes contesta el Inbox. El interruptor sigue solo en Work.

@@ -1794,3 +1794,6 @@
 - Interruptor «Inactividad» en Inbox › Campañas. Prendida, todas las palabras clave invitan a la clase del sábado y mandan el grupo de WhatsApp; apagada, vuelven los mensajes de siempre.
 - Cada flujo tiene su gemelo «· Inactividad», que se edita como cualquier otro. Quien ya estaba conversando termina con los mensajes con los que empezó.
 - `scripts/inactividad_flujos.py` arma los gemelos y prueba cada palabra y cada rama sin mandar nada.
+
+### 26/12/2026 · El estado de la inactividad, visible desde claude.ai (ADR-W648)
+- El conector «Learnation Work» suma `estado_inactividad`, de solo lectura: dice si el Inbox contesta con los mensajes de siempre o con los de inactividad. Lo usa el artifact «Automatizaciones de respuesta».
