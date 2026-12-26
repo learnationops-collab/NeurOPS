@@ -84,7 +84,7 @@ def revisar(filas, sin_alumnos=True, sin_agendados=True, sin_equipo=True):
     de captación no le llega a quien ya compró). `agendados` (ADR-W279): los que agendaron alguna vez o son clientes,
     compraran o no; con `sin_agendados` se saltean (ya los contactó un closer). `equipo` (ADR-W284): los números de
     las cuentas de Work; se saltean salvo para la prueba con el equipo (`sin_equipo=False`)."""
-    from app.whatsapp.audiencia import grupos_descartables
+    from app.whatsapp.audiencia import con_ficha, grupos_descartables
     # Un envío que falló (p. ej. Meta sin método de pago) no le llegó: ese número puede volver a recibir.
     # 54… y 549… (52… y 521…) son el mismo celular: cuentan como uno.
     # Los recordatorios de un taller (paso_id) no cuentan: esa persona puede recibir otro broadcast a mano.
@@ -92,7 +92,7 @@ def revisar(filas, sin_alumnos=True, sin_agendados=True, sin_equipo=True):
                                                                   WaEnvio.paso_id.is_(None)).distinct()
           for v in variantes(t)}
     grupos = grupos_descartables()
-    alumnos, agendados = grupos['alumnos'], grupos['agendados'] | grupos['clientes']
+    alumnos, agendados = grupos['alumnos'], grupos['agendados'] | grupos['clientes'] | con_ficha()
     equipo = numeros_del_equipo()
     vistos, para, resumen = set(), [], {'ya_recibieron': 0, 'invalidos': 0, 'repetidos': 0, 'alumnos': 0, 'agendados': 0,
                                          'equipo': 0}

@@ -5688,3 +5688,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Aviso en el tablero, en la ventanita y en el número del botón: grupo con link pero sin vincular; grupo de nuevos sin leer; o leído hace más de un día, el día de la clase. Con una versión vieja de la extensión, el aviso es bajar la nueva.
 - **Qué se pierde (nombrado):** a quien Dari tiene agendado WhatsApp lo muestra por nombre, así que su número no se guarda; el panel dice cuántos son. Los selectores se probaron con una página simulada.
 - **Consecuencias:** con más teléfonos, a las 24 h pasa más gente a «Lista antiguos» (ADR-W564).
+
+## ADR-W654: la lista de la campaña no pierde gente: entra todo el grupo y «cliente» es quien compró
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** WhatsApp (`audiencia.grupos_descartables`, `envios.revisar`, `workshop_antiguos_service`). Cambia ADR-W539 y ADR-W564.
+- **Contexto:** la lista es de personas que quieren actividades tipo workshop, y se les escribe hasta que piden la baja o dejan de leer. Se perdía gente por dos lados. El descarte «clientes» tomaba a cualquiera con ficha en `clients`, y la tiene todo el que agenda: quien agendó y no compró no volvía a recibir nunca, al revés de lo que decía ADR-W539. Y el pase del grupo salteaba a los que agendaron y corría una sola vez.
+- **Decisión:**
+  - «Clientes» son los que tienen un pago, una venta o una suscripción. El CSV a mano sigue salteando a todos los que tienen ficha, como dice ADR-W279.
+  - Entra todo el grupo, también los que agendaron: la campaña los saltea 30 días.
+  - El pase corre de las 24 h a los 7 días y suma los números que la extensión lea en ese tiempo.
+  - Son baja también «desuscribirme» y parecidos, y quien apaga el marketing desde WhatsApp (error 131050).
+- **Qué se pierde (nombrado):** una seña cuenta como compra. A quien no lee tres invitaciones seguidas se le escribe una vez por mes, sin corte definitivo: WhatsApp no avisa la lectura de quien tiene apagadas las confirmaciones.
+- **Consecuencias:** los broadcasts y recordatorios que descartan clientes alcanzan ahora a quienes agendaron hace más de 30 días y no compraron.

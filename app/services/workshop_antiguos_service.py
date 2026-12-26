@@ -1,9 +1,8 @@
-"""Los que entraron al grupo del taller y no agendaron pasan a la lista de la campaña («Lista antiguos», ADR-W564).
+"""Todos los que entraron al grupo del taller pasan a la lista de la campaña («Lista antiguos», ADR-W564 y W654).
 
 Los teléfonos salen de los grupos de leads (el nuevo y los de cada conjunto) que leyó la extensión «Work» (ADR-W561).
-Corre una vez por taller, 24 h después del inicio: así entran las agendas del pitch y de esa noche. Los que agendan
-más tarde no reciben la invitación igual: la campaña saltea a los que agendaron en los últimos 30 días.
-Sin teléfonos leídos (Dari no abrió los grupos con la extensión) no hace nada y lo vuelve a mirar hasta 7 días después.
+Entran también los que agendaron: la campaña los saltea 30 días, y después vuelven a recibir si no compraron.
+Desde 24 h y hasta 7 días después del inicio, cada vez que la extensión lee números nuevos entran esos también.
 """
 import logging
 from datetime import datetime, timedelta
@@ -15,7 +14,8 @@ logger = logging.getLogger(__name__)
 
 ESPERA = timedelta(hours=24)
 VENTANA = timedelta(days=7)
-MARCA = 'lista_antiguos'  # en `vivo_horas`: cuándo se pasaron
+MARCA = 'lista_antiguos'  # en `vivo_horas`: cuándo se pasaron por última vez
+PASADOS = 'lista_antiguos_tel'  # en `vivo_horas`: los teléfonos que ya pasaron
 
 
 def _telefonos(evento):
@@ -28,41 +28,33 @@ def _telefonos(evento):
     return salida
 
 
-def _agendados(evento):
-    from app.services import workshop_agendas_service as agendas
-
-    filas = agendas.agendas_de_talleres([evento], 'America/Argentina/Buenos_Aires')['filas']
-    return {''.join(c for c in str(f.get('telefono') or '') if c.isdigit())[-8:] for f in filas if f.get('telefono')}
-
-
 def pasar(evento, ahora=None):
-    """Suma a la lista de la campaña a los del grupo que no agendaron y deja la marca. Commitea. None sin teléfonos."""
+    """Suma a la lista de la campaña a los del grupo y anota cuáles ya pasaron. Commitea. None si no hay nuevos."""
     from app.whatsapp import audiencia, campana
 
     ahora = ahora or datetime.utcnow()
-    telefonos = _telefonos(evento)
-    if not telefonos:
-        return None
-    agendados = _agendados(evento)
-    filas = [{'telefono': t, 'nombre': None} for t in sorted(telefonos) if t[-8:] not in agendados]
-    resultado = audiencia.sumar(campana.config().etiqueta, filas, None, ahora)
     horas = dict(evento.vivo_horas or {})
+    pasados = set(horas.get(PASADOS) or [])
+    nuevos = _telefonos(evento) - pasados
+    if not nuevos:
+        return None
+    filas = [{'telefono': t, 'nombre': None} for t in sorted(nuevos)]
+    resultado = audiencia.sumar(campana.config().etiqueta, filas, None, ahora)
     horas[MARCA] = ahora.isoformat() + 'Z'
+    horas[PASADOS] = sorted(pasados | nuevos)
     evento.vivo_horas = horas
     db.session.commit()
-    return {**resultado, 'agendaron': len(telefonos) - len(filas)}
+    return resultado
 
 
 def vuelta(ahora=None):
-    """Los talleres que empezaron hace entre 24 h y 7 días y todavía no pasaron su grupo a la lista."""
+    """Los talleres que empezaron hace entre 24 h y 7 días: pasa a la lista los números que falten."""
     ahora = ahora or datetime.utcnow()
     talleres = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at.isnot(None),
                                            WorkshopEvent.inicio_at <= ahora - ESPERA,
                                            WorkshopEvent.inicio_at >= ahora - VENTANA).all())
     hechos = []
     for evento in talleres:
-        if MARCA in (evento.vivo_horas or {}):
-            continue
         try:
             r = pasar(evento, ahora)
         except Exception as e:

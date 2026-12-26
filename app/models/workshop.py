@@ -298,7 +298,7 @@ class WorkshopEvent(db.Model):
             "meet_url": self.meet_url,
             "whatsapp_url": self.whatsapp_url,
             "whatsapp_url_antiguos": self.whatsapp_url_antiguos,
-            "vivo_horas": self.vivo_horas or {},
+            "vivo_horas": {k: v for k, v in (self.vivo_horas or {}).items() if k != 'lista_antiguos_tel'},
             "vivo_curva": self.vivo_curva or {},
             "tipo": self.tipo,
             "grupos": len(self.grupos),

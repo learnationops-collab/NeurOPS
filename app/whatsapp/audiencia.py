@@ -24,11 +24,12 @@ DESCARTES = ('agendados', 'clientes', 'alumnos')
 POR_DEFECTO = {'agendados': True, 'clientes': True, 'alumnos': True}
 # Lo que Meta contesta cuando no entrega (ADR-W530) → cuántos días no se le vuelve a mandar (None: nunca más).
 # 131026: el número no recibe (no tiene WhatsApp o nos bloqueó). 131049: Meta lo frena por recibir demasiado
-# marketing. 130472: el número está en un experimento de Meta sin marketing. Si después algo le llega, vuelve.
-NO_ENTREGA = {'131026': None, '131049': 30, '130472': 30}
+# marketing. 131050: la persona apagó el marketing desde WhatsApp. 130472: el número está en un experimento de Meta sin marketing. Si después algo le llega, vuelve.
+NO_ENTREGA = {'131026': None, '131050': None, '131049': 30, '130472': 30}
 DIAS_AGENDA = 30  # quien agendó hace menos que esto no recibe broadcasts (ADR-W539)
 BAJAS = {'baja', 'stop', 'darme de baja', 'dar de baja', 'no me escriban mas', 'no quiero recibir mas mensajes',
-         'no quiero recibir mas', 'eliminame', 'borrame'}
+         'no quiero recibir mas', 'eliminame', 'borrame', 'desuscribirse', 'desuscribirme', 'desuscribir',
+         'cancelar suscripcion', 'no me escribas mas'}
 
 
 def _llano(texto):
@@ -137,11 +138,18 @@ def _telefonos_de(uuids):
     return {d[-8:] for d in digitos if d and len(d) >= 8}
 
 
+def con_ficha():
+    """Los últimos 8 dígitos de todos los que tienen ficha, compraran o no."""
+    from app.models import Client
+    return _telefonos_de(db.session.query(Client.person_uuid).filter(Client.person_uuid.isnot(None)))
+
+
 def grupos_descartables(ahora=None):
     """{agendados, clientes, alumnos}: conjuntos de últimos 8 dígitos. `agendados` son los que agendaron en los últimos
     DIAS_AGENDA días o tienen la cita por delante (ADR-W539): a esos los sigue su setter o closer; los que agendaron
-    antes y no compraron vuelven a recibir (los que compraron caen en `clientes`)."""
-    from app.models import Appointment, Client, FinancialAgenda
+    antes y no compraron vuelven a recibir. `clientes` son los que compraron o tienen una suscripción, no los que tienen
+    ficha: `Client` la tiene cualquiera que agendó (ADR-W654)."""
+    from app.models import Appointment, FinancialAgenda, FinancialSale, Sale, Subscription
     from app.whatsapp.envios import alumnos_activos
     desde = (ahora or datetime.utcnow()) - timedelta(days=DIAS_AGENDA)
     agendaron = db.session.query(FinancialAgenda.person_uuid).filter(
@@ -149,8 +157,9 @@ def grupos_descartables(ahora=None):
         db.or_(FinancialAgenda.created_at >= desde, FinancialAgenda.date >= desde))
     citas = db.session.query(Appointment.person_uuid).filter(
         Appointment.person_uuid.isnot(None), db.or_(Appointment.created_at >= desde, Appointment.start_time >= desde))
-    clientes = db.session.query(Client.person_uuid).filter(Client.person_uuid.isnot(None))
-    return {'agendados': _telefonos_de(agendaron) | _telefonos_de(citas), 'clientes': _telefonos_de(clientes),
+    compraron = set().union(*({u for (u,) in db.session.query(m.person_uuid).filter(m.person_uuid.isnot(None))}
+                              for m in (FinancialSale, Sale, Subscription)))
+    return {'agendados': _telefonos_de(agendaron) | _telefonos_de(citas), 'clientes': _telefonos_de(compraron),
             'alumnos': alumnos_activos()}
 
 
