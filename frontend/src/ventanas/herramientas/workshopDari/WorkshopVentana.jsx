@@ -1,62 +1,71 @@
-// «Workshop de la semana» (súper plan de workshops, Fase 1; mockup docs/mockups/workshop-semana/): la herramienta de
-// Dari es una sola pantalla, el taller de esta semana. Título y botones en una fila: Siguiente (con un punto: amarillo
-// si le falta el grupo), Historial, editar este taller y la ayuda. Abajo, «Hoy te toca» a la izquierda y, a la
-// derecha, la extensión, su semana y los números (ADR-W595, mockup v2 variante A). Lo que sale solo no se muestra.
+// «Workshop de la semana», el tablero de la clase de Dari (ADR-W650, sobre ADR-W595). Arriba, cuánto falta y cuánta gente
+// hay en la sala. En «Mensajes», el guion en una línea de tiempo y, al lado, el que toca como se ve en WhatsApp. En
+// «Números», lo que se cuenta en el vivo; en «Broadcasts», cómo le fue a cada uno.
 import { useState } from 'react';
-import { CalendarDays, HelpCircle, History, Pencil } from 'lucide-react';
-import { Button, Chip, EmptyState, IconButton } from '../../../components/standard';
-import HoraTaller from './HoraTaller';
-import Hoy from './Hoy';
-import { ExtensionCard, extensionConectada, Numeros, TuSemana } from './Lateral';
+import { CalendarDays } from 'lucide-react';
+import { EmptyState, Modal, ModalHeader, Segmented } from '../../../components/standard';
+import Avisos from './Avisos';
+import Broadcasts from './Broadcasts';
+import Cabecera from './Cabecera';
+import EditarMensajes from './EditarMensajes';
+import Escenario from './Escenario';
+import Guion from './Guion';
+import { Numeros } from './Lateral';
 import { ModalAyuda, ModalEditar, ModalHistorial, ModalSiguiente } from './Modales';
-import { useMensajes } from './useMensajes';
-import { fechaLarga, useWorkshopDari, ZONA_TALLER } from './useWorkshopDari';
+import PestanaVivo from './PestanaVivo';
+import { porCorregir, porMandar } from './tiempo';
+import { hoyTaller, useMensajes } from './useMensajes';
+import { useWorkshopDari } from './useWorkshopDari';
 import '../../../pages/comercial/comercial.css';
 import './workshopDari.css';
+import './tablero.css';
 
-function faltan(fecha) {
-    const hoy = new Date().toLocaleDateString('en-CA', { timeZone: ZONA_TALLER });
-    const dias = Math.round((Date.parse(fecha) - Date.parse(hoy)) / 86400000);
-    if (dias === 0) return 'Es hoy';
-    if (dias === 1) return 'Es mañana';
-    return dias > 0 ? `Faltan ${dias} días` : `Fue hace ${-dias} días`;
+const VISTAS = [{ value: 'mensajes', label: 'Mensajes' }, { value: 'numeros', label: 'Números' }, { value: 'broadcasts', label: 'Broadcasts' }];
+
+function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, setEditando }) {
+    const [todos, setTodos] = useState(false);
+    const lista = mensajes.datos?.mensajes;
+    if (!lista) return <EmptyState title={mensajes.error || 'Cargando los mensajes…'} />;
+    // Sin elegir ninguno, el que toca: al marcarlo pasa solo al siguiente.
+    const m = lista.find((x) => x.id === elegido) || porMandar(lista, taller.date)[0] || null;
+    const elegir = (id) => { setElegido(id); setEditando(false); };
+    return (
+        <div className="tb-dos">
+            <Guion taller={taller} mensajes={lista} problemas={problemas} elegido={m?.id} onElegir={elegir} onEditarTodos={() => setTodos(true)} />
+            <Escenario taller={taller} m={m} problema={problemas.find((p) => p.id === m?.id)} editando={editando} setEditando={setEditando}
+                mensajes={{ ...mensajes, marcar: (...a) => mensajes.marcar(...a).then(() => setElegido(null)) }} />
+            {todos && (
+                <Modal onClose={() => setTodos(false)} labelledBy="ws-editar-t" className="ws-modal ws-modal--ancho">
+                    <ModalHeader icon={<CalendarDays aria-hidden="true" />} title="Mensajes al grupo" titleId="ws-editar-t"
+                        subtitle="Cuándo sale cada uno, a qué grupo y el texto" onClose={() => setTodos(false)} />
+                    <EditarMensajes mensajes={lista} guardar={mensajes.guardar} estandar={mensajes.estandar} onListo={() => setTodos(false)} />
+                </Modal>
+            )}
+        </div>
+    );
 }
 
 function Pantalla({ estado }) {
     const { datos } = estado;
     const t = datos.taller;
     const mensajes = useMensajes(t.id);
+    const [vista, setVista] = useState('mensajes');
+    const [elegido, setElegido] = useState(null);
+    const [editando, setEditando] = useState(false);
     const [modal, setModal] = useState(null);
-    const cerrar = () => { setModal(null); estado.recargar(); };
-    const sig = datos.siguiente;
+    // La hora puede haber cambiado: los mensajes se corren con ella.
+    const cerrar = () => { setModal(null); estado.recargar(); mensajes.recargar(); };
+    const problemas = porCorregir(mensajes.datos?.mensajes || [], t.date, t.inicio_at);
+    const corregir = (id) => { setVista('mensajes'); setElegido(id); setEditando(true); };
     return (
-        <div className="ws">
-            <header className="ws-cab">
-                <div>
-                    <p className="ws-lbl">Workshop de la semana</p>
-                    <h1>{t.inicio_at ? fechaLarga(t.inicio_at) : t.date}</h1>
-                    <HoraTaller inicio={t.inicio_at} />
-                    <span className="ws-chips">
-                        <Chip subtle color="var(--brand-secondary, #FF3FA4)">{faltan(t.date)}</Chip>
-                        {!extensionConectada(datos.extension) && <Chip subtle color="var(--ln-warning, #c98a14)">Extensión sin conectar</Chip>}
-                    </span>
-                </div>
-                <span className="ws-sp" />
-                <Button icon={<CalendarDays />} onClick={() => setModal('siguiente')}>
-                    Siguiente <span className="ws-punto" style={{ '--c': sig?.listo ? 'var(--ln-success, #1f9d6b)' : 'var(--ln-warning, #c98a14)' }} />
-                </Button>
-                <Button icon={<History />} onClick={() => setModal('historial')}>Historial</Button>
-                <IconButton label="Editar este taller" icon={<Pencil />} onClick={() => setModal('editar')} />
-                <IconButton label="Cómo funciona" icon={<HelpCircle />} onClick={() => setModal('ayuda')} />
-            </header>
-            <div className="ws-grilla">
-                <Hoy estado={estado} mensajes={mensajes} />
-                <div className="ws-lado">
-                    <ExtensionCard ext={datos.extension} />
-                    <TuSemana datos={datos} mensajes={mensajes} />
-                    <Numeros datos={datos} />
-                </div>
-            </div>
+        <div className="dc-shell dc-shell--embebido ws tb">
+            <Cabecera taller={t} siguiente={datos.siguiente} onModal={setModal} />
+            <Avisos datos={datos} problemas={problemas} onVer={corregir} onModal={setModal} />
+            <Segmented label="Vista" value={vista} options={VISTAS} onChange={setVista} />
+            {vista === 'mensajes' && <Mensajes taller={t} mensajes={mensajes} problemas={problemas} elegido={elegido} setElegido={setElegido}
+                editando={editando} setEditando={setEditando} />}
+            {vista === 'numeros' && (t.date === hoyTaller() ? <PestanaVivo estado={estado} /> : <Numeros taller={t} />)}
+            {vista === 'broadcasts' && <Broadcasts broadcast={mensajes.datos?.broadcast} />}
             {modal === 'siguiente' && <ModalSiguiente estado={estado} onClose={cerrar} />}
             {modal === 'editar' && <ModalEditar estado={estado} onClose={cerrar} />}
             {modal === 'historial' && <ModalHistorial estado={estado} onClose={() => setModal(null)} />}

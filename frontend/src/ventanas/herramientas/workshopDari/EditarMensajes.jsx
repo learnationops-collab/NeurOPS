@@ -33,7 +33,7 @@ export default function EditarMensajes({ mensajes, guardar, estandar, onListo })
     };
     return (
         <div className="wd-col">
-            <span className="wd-s">Podés usar {'{fecha}'}, {'{hora}'}, {'{meet}'} y {'{grupo}'} (el link del grupo del mensaje): se completan al copiar. Las horas son las de Brasil.</span>
+            <span className="wd-s">Podés usar {'{fecha}'}, {'{horas}'} (la de cada país), {'{hora}'}, {'{meet}'} y {'{grupo}'} (el link del grupo del mensaje): se completan al copiar. Las horas son las de Brasil.</span>
             {filas.map((f, i) => (
                 <div key={f.id || `n${i}`} className="wd-editar">
                     <div className="wd-fila">

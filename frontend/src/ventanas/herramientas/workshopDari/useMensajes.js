@@ -26,7 +26,7 @@ export const hoyTaller = () => new Date().toLocaleDateString('en-CA', { timeZone
 /** El texto listo para pegar: {fecha}, {hora}, {meet} y {grupo} (el link del grupo del mensaje). */
 export function textoFinal(m, variables) {
     const grupo = m.grupo === 'antiguos' ? variables.antiguos : variables.nuevos;
-    return (m.texto || '').replace(/\{(fecha|hora|meet|grupo)\}/g, (_, k) => (k === 'grupo' ? grupo : variables[k]) || '');
+    return (m.texto || '').replace(/\{(fecha|horas|hora|meet|grupo)\}/g, (_, k) => (k === 'grupo' ? grupo : variables[k]) || '');
 }
 
 /** Copia el texto listo y abre el grupo del mensaje en otra pestaña. */
@@ -47,11 +47,17 @@ export function useMensajes(tallerId) {
     const pedir = useCallback(() => api.get(ruta)
         .then((r) => { setDatos(r.data); setError(null); })
         .catch((e) => setError(mensajeDe(e, 'No se pudieron cargar los mensajes'))), [ruta]);
-    useEffect(() => { pedir(); }, [pedir]);
+    // Cada minuto: la extensión tilda mensajes y los broadcasts van sumando entregas.
+    useEffect(() => {
+        pedir();
+        const cada = setInterval(pedir, 60000);
+        return () => clearInterval(cada);
+    }, [pedir]);
 
     return {
-        datos, error,
+        datos, error, recargar: pedir,
         guardar: (mensajes) => api.put(ruta, { mensajes }).then((r) => { setDatos(r.data); return r.data; }),
+        editar: (id, cambios) => api.put(`/workshop/dari/mensajes/${id}`, cambios).then((r) => { setDatos(r.data); return r.data; }),
         estandar: () => api.post(`${ruta}/estandar`).then((r) => r.data),
         marcar: (id, enviado) => api.post(`/workshop/dari/mensajes/${id}/enviado`, { enviado })
             .then((r) => setDatos((d) => ({ ...d, mensajes: d.mensajes.map((m) => (m.id === id ? r.data : m)) }))),

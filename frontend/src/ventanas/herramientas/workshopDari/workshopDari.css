@@ -1,64 +1,12 @@
-/* «Workshop de la semana» (herramientas/workshopDari; mockup docs/mockups/workshop-semana/). Estilo de «Estudiar» de la
-   Academia: tarjetas de vidrio, rótulos en versalitas, el estado con un ícono por fila. Todo con los tokens del tema. */
-.ws{--ws-mg:var(--brand-secondary,#FF3FA4);--ws-ok:var(--ln-success,#1f9d6b);--ws-warn:var(--ln-warning,#c98a14);--ws-az:var(--ln-info,#3b7dd8);
-  --ws-wa:#25D366;--ws-bd:var(--ln-border-subtle);display:grid;gap:16px;max-height:min(860px,calc(100vh - 170px));overflow:auto;
-  color:var(--ln-text-out);padding:2px}
+/* Los modales de «Workshop de la semana», el vivo, el análisis y el editor de todos los mensajes. El tablero en sí está en
+   tablero.css (ADR-W650). Todo con los tokens del tema. */
+.ws,.ws-modal{--ws-mg:var(--brand-secondary,#FF3FA4);--ws-ok:var(--ln-success,#1f9d6b);--ws-warn:var(--ln-warning,#c98a14);--ws-az:var(--ln-info,#3b7dd8);
+  --ws-wa:#25D366;--ws-bd:var(--ln-border-subtle)}
 .ws-lbl{margin:0;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:var(--ln-text-faint)}
 .ws-sp{flex:1}
 .ws-s{font-size:12px;color:var(--ln-text-muted)}
 @keyframes ws-entra{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.ws *{animation:none!important}}
-
-/* cabecera: título y botones en una fila */
-.ws-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ws-cab h1{margin:2px 0 0;font-size:26px;font-weight:900;letter-spacing:-.01em;line-height:1.15;color:var(--ln-text-in)}
-.ws-cab h1::first-letter{text-transform:uppercase}
-.ws-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.ws-punto{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-
-.ws-grilla{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:980px){.ws-grilla{grid-template-columns:1fr}}
-.ws-card{display:grid;gap:12px;padding:20px;border:1px solid var(--ln-border-main,var(--ws-bd));border-radius:18px;
-  background:var(--ln-window-bg,var(--ln-inset-bg));box-shadow:inset 0 1px 0 rgba(255,255,255,.08);animation:ws-entra .35s ease backwards}
-.ws-card-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.ws-card-cab h2{margin:2px 0 0;font-size:18px;font-weight:900;color:var(--ln-text-in)}
-.ws-card-cab .ws-lbl::first-letter{text-transform:uppercase}
-.ws-zona{margin-left:6px;font-size:12px;font-weight:700;color:var(--ln-text-muted)}
-
-/* Hoy te toca */
-.ws-anillo{width:56px;height:56px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  background:conic-gradient(var(--ws-mg) calc(var(--p)*1%),var(--ws-bd) 0)}
-.ws-anillo b{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;
-  color:var(--ln-text-in);background:var(--ln-window-bg,var(--ln-popover-bg))}
-.ws-tarea{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--ws-bd);border-radius:12px;background:var(--ln-inset-bg);
-  transition:opacity .3s,border-color .3s;animation:ws-entra .35s ease backwards}
-.ws-tarea.ya{border-color:color-mix(in srgb,var(--ws-mg) 65%,transparent);background:color-mix(in srgb,var(--ws-mg) 8%,var(--ln-inset-bg));
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--ws-mg) 12%,transparent)}
-.ws-tarea.hecha{opacity:.55}.ws-tarea.hecha .ws-tx>b{text-decoration:line-through}
-.ws-hora{width:50px;flex-shrink:0;font-size:15px;font-weight:900;color:var(--ln-text-in);font-variant-numeric:tabular-nums}
-.ws-hora small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ln-text-faint)}
-.ws-tx{flex:1;min-width:0;display:grid;gap:2px}
-.ws-tx>b{font-size:13.5px;font-weight:800;color:var(--ln-text-in)}
-.ws-tx p,.ws-tx small{margin:0;font-size:12.5px;line-height:1.4;color:var(--ln-text-muted)}
-.ws-tarea .ws-tx p{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ws-chk{width:28px;height:28px;flex-shrink:0;border-radius:50%;border:2px solid var(--ln-border-main,var(--ws-bd));background:transparent;
-  display:flex;align-items:center;justify-content:center;color:transparent;cursor:pointer;transition:all .2s;padding:0}
-.ws-chk svg{width:14px;height:14px;stroke-width:3}
-.ws-chk:hover{border-color:var(--ws-ok);color:var(--ws-ok)}
-.ws-chk--quieto{cursor:default;border-style:dashed}
-.ws-chk--quieto:hover{border-color:var(--ln-border-main,var(--ws-bd));color:transparent}
-.hecha .ws-chk,.hecha .ws-chk:hover{background:var(--ws-ok);border-color:var(--ws-ok);border-style:solid;color:#04140d}
-.ws-pegar{display:flex;gap:8px;margin-top:6px}
-.ws-pegar .ui-input{flex:1;min-width:0}
-.ws-vacio{margin:0;padding:12px;font-size:13px;color:var(--ln-text-muted)}
-
-.ws-vivo{display:grid;gap:10px;padding-top:6px;border-top:1px solid var(--ws-bd)}
-
-.ws-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ws-nums div{padding:10px;border:1px solid var(--ws-bd);border-radius:11px;background:var(--ln-inset-bg)}
-.ws-nums small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--ln-text-faint)}
-.ws-nums b{font-size:20px;font-weight:900;color:var(--ln-text-in);font-variant-numeric:tabular-nums}
-@media (max-width:560px){.ws-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Modales */
 .ws-modal{width:min(620px,calc(100vw - 32px))}
@@ -103,28 +51,10 @@
 .wd-editar .ui-input[type=time]{width:110px}
 .wd-titulo{flex:1;min-width:180px}
 
-/* Columna derecha (ADR-W595): extensión, tu semana y números. */
-.ws-lado{display:grid;gap:16px;align-content:start;min-width:0}
-.ws-ic{width:34px;height:34px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
-.ws-ic svg{width:17px;height:17px}
-.ws-ext{display:flex;align-items:center;gap:12px;padding:14px 16px}
-.ws-ext--falta{border-color:color-mix(in srgb,var(--ws-warn) 55%,transparent)}
-.ws-dias{display:grid;gap:6px}
-.ws-d{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--ws-bd);border-radius:11px;font-size:13px}
-.ws-d-n{width:92px;flex-shrink:0;font-weight:800;color:var(--ln-text-in)}
-.ws-d-n::first-letter{text-transform:uppercase}
-.ws-d-q{flex:1;font-size:12px;color:var(--ln-text-muted)}
-.ws-d.hoy{border-color:color-mix(in srgb,var(--ws-mg) 60%,transparent);background:color-mix(in srgb,var(--ws-mg) 7%,transparent)}
-.ws-d.taller .ws-d-n{color:var(--ws-mg)}
-.ws-pts{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
-.ws-pts i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ln-border-main,var(--ws-bd))}
-.ws-pts i.ok{background:var(--ws-ok);border-color:var(--ws-ok)}
-.ws-pts i.mal{background:var(--ws-warn);border-color:var(--ws-warn)}
-.ws-nums em{display:block;margin-top:2px;font-style:normal;font-size:10.5px;color:var(--ln-text-faint)}
-
-/* Filas de estado (las usa el modal «Siguiente»). */
-.ws-estados{display:grid;gap:2px}
+/* Filas con estado y la hora con bandera: también en los modales. */
+.ws-tx{flex:1;min-width:0;display:grid;gap:2px}
+.ws-tx>b{font-size:13.5px;font-weight:800;color:var(--ln-text-in)}
+.ws-tx p,.ws-tx small{margin:0;font-size:12.5px;line-height:1.4;color:var(--ln-text-muted)}
 .ws-es{display:flex;align-items:flex-start;gap:12px;padding:9px 6px;border-radius:10px}
 .ws-es-ic{width:24px;height:24px;flex-shrink:0;margin-top:1px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
 .ws-es--ok .ws-es-ic{background:var(--ws-ok);color:#04140d}
@@ -133,8 +63,6 @@
 .ws-es--falta .ws-es-ic{background:var(--ws-warn);color:#1a1204}
 .ws-es--luego .ws-es-ic{border:2px dashed var(--ln-border-main,var(--ws-bd))}
 .ws-es--luego .ws-tx>b{color:var(--ln-text-muted)}
-
-/* La hora del taller: Mario (Brasil) grande, Dari (Venezuela) al lado */
 .ws-horas{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:6px}
 .ws-hp{display:inline-flex;align-items:center;gap:8px;color:var(--ln-text-out)}
 .ws-hp b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}

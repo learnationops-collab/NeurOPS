@@ -58,10 +58,10 @@ def _links(evento):
 def _mensajes(evento):
     from app.whatsapp import taller
 
-    v = taller.valores(evento)
+    v = {**taller.valores(evento), 'horas': workshop_mensajes_service.horas_por_pais(evento)}
     salida = []
     for m in workshop_mensajes_service.mensajes_de(evento):
-        texto = re.sub(r'\{(fecha|hora|meet)\}', lambda x: v[x.group(1)] or '', m.texto or '')
+        texto = re.sub(r'\{(fecha|horas|hora|meet)\}', lambda x: v[x.group(1)] or '', m.texto or '')
         salida.append({'id': m.id, 'titulo': m.titulo, 'grupo': m.grupo, 'hora': m.hora, 'texto': texto,
                        'momento': _iso(_momento(m, evento)), 'enviado': bool(m.enviado_at)})
     return salida

@@ -108,6 +108,61 @@ def _intervalos(evento, meet):
     return personas, sorted(equipo)
 
 
+_vivo_cache = {}  # {evento_id: (hasta, dato)}: varios mirando no multiplican los pedidos a Google
+VIVO_CACHE = timedelta(seconds=20)
+
+
+def en_vivo(evento, ahora=None):
+    """Cuántos hay ahora en el Meet del taller, sin el equipo: {abierta, dentro, entraron, desde, hora, anterior}. Meet informa la
+    asistencia mientras la reunión sigue abierta. None fuera del horario del taller o si no se pudo leer."""
+    ahora = ahora or datetime.utcnow()
+    if not evento.inicio_at or not evento.inicio_at - ANTES <= ahora <= evento.inicio_at + DESPUES:
+        return None
+    guardado = _vivo_cache.get(evento.id)
+    if guardado and guardado[0] > ahora:
+        return guardado[1]
+    try:
+        dato = _leer_vivo(evento, build('meet', 'v2', credentials=ASISTENCIA.credenciales(), cache_discovery=False), ahora)
+    except SinConexion:
+        dato = None
+    except Exception as ex:  # noqa: BLE001  (sin el número, el tablero sigue)
+        logger.error(f'[WORKSHOP_MEET] En vivo del taller {evento.id}: {ex}')
+        dato = None
+    _vivo_cache[evento.id] = (ahora + VIVO_CACHE, dato)
+    return dato
+
+
+def _la_anterior(evento, ahora):
+    """{n, pico}: cuántos había en la clase anterior con asistencia de Meet a esta misma altura, y su pico. O None."""
+    previos = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at < evento.inicio_at)
+               .order_by(WorkshopEvent.inicio_at.desc()).limit(4).all())
+    for e in previos:
+        curva_previa = e.vivo_curva or {}
+        muestras = curva_previa.get('muestras') or []
+        if curva_previa.get('fuente') != 'meet' or not muestras:
+            continue
+        momento = e.inicio_at + (ahora - evento.inicio_at)
+        n = next((m[1] for m in reversed(muestras) if _fecha(m[0]) <= momento), 0)
+        return {'n': n, 'pico': curva_previa.get('pico')}
+    return None
+
+
+def _leer_vivo(evento, meet, ahora):
+    abiertas = [r for r in _registros(evento, meet) if not r.get('endTime')]
+    dentro, entraron = set(), set()
+    cps = meet.conferenceRecords().participants()
+    for r in abiertas:
+        for p in _todas(lambda pageToken: cps.list(parent=r['name'], pageSize=250, pageToken=pageToken), 'participants'):
+            clave, nombre = _quien(p)
+            if _normal(nombre) in EQUIPO:
+                continue
+            entraron.add(clave)
+            if not p.get('latestEndTime'):
+                dentro.add(clave)
+    return {'abierta': bool(abiertas), 'dentro': len(dentro), 'entraron': len(entraron),
+            'desde': min((r['startTime'] for r in abiertas), default=None), 'hora': _iso(ahora), 'anterior': _la_anterior(evento, ahora)}
+
+
 def _presentes(personas, momento):
     return sum(any(a <= momento < b for a, b in tramos) for tramos in personas.values())
 

@@ -5640,3 +5640,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** una sola zona, `ZONA_TALLER = America/Sao_Paulo`, para todo el equipo, y la pantalla dice «hora de Brasil». El riel de países de New Workshop sigue mostrando la hora de Venezuela.
 - **Qué se pierde (nombrado):** nadie ve los talleres en su propia hora; el equipo tiene que pensar en la de Brasil.
 - **Consecuencias:** sin migración: los talleres guardan un instante UTC y no se mueven. Los mensajes a los leads siguen diciendo «hora de Argentina» y las landings, la hora de cada visitante. Los envíos programados siguen calculándose con la zona de Argentina: si alguno de los dos países cambia de horario, hay que revisarlo. La grabación y los reportes por día conservan la zona del usuario.
+
+## ADR-W650: «Workshop de la semana» pasa a ser el tablero de la clase, con el vivo leído de Meet
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`ventanas/herramientas/workshopDari/`, `workshop_mensajes_service.py`, `workshop_meet_service.en_vivo`, `app/api/workshop_dari.py`). Mockup: `docs/mockups/workshop-tablero/`.
+- **Contexto:** Sales Team del 26/12. La clase se movió a las 14:30 y el recordatorio del día anterior tenía las horas de cada país escritas a mano, para las 17:00. Mario pidió ver en grande cuánto falta, tener los links a mano, editar cada mensaje en su lugar y que Dari vea cómo le fue a cada broadcast. El mismo día se comprobó que la API de Meet informa la asistencia con la reunión todavía abierta.
+- **Decisión:**
+  - Arriba, cuánto falta, el mensaje que toca y, desde una hora antes hasta tres después, cuántas personas hay en la sala. El número sale de Meet (con caché de 20 s) y no de la extensión.
+  - Un control avisa si la landing muestra otra clase, si un mensaje que falta no tiene texto o si dice una hora que no es la de la clase en ningún país. `{horas}` pone la de cada país para no escribirla a mano.
+  - La primera versión sumaba tarjetas a la pantalla de ADR-W595 y Santi la rechazó. Quedó en dos partes: a la izquierda, el guion (todos los mensajes en una línea de tiempo, con el inicio de la clase y la marca de «ahora»); a la derecha, el mensaje que toca como se ve en WhatsApp. Números y Broadcasts van en pestañas. Salen «Hoy te toca», «Tu semana» y las tarjetas del costado.
+  - La raíz lleva `dc-shell dc-shell--embebido`: sin eso, el reset de `index.css` le sacaba Montserrat y los pesos.
+  - Cada mensaje se edita en su lugar: solo esta clase, o también el estándar y los talleres que siguen. En los otros la hora se corre lo mismo, porque pueden empezar a otra hora.
+  - Los links de la clase se copian desde la pantalla y se cambian con el lápiz. Los broadcasts muestran enviados, llegaron, leyeron, respondieron y no llegaron.
+  - Patrones tomados de consolas de show y de salas de control: el mensaje que toca y el que sigue juntos; color solo para lo anormal (atrasado, hora mal, extensión caída), con ícono y texto; las personas en la sala al lado de las que había en la clase anterior a la misma altura; y se esconde lo que no sirve en ese momento.
+- **Qué se pierde (nombrado):** «las que vienen» reconoce el mismo mensaje por el título; si en un taller se lo renombró, ese queda como estaba. El control toma cualquier HH:MM del texto como hora de la clase. No se miden los clics en los links, solo las respuestas.
+- **Consecuencias:** el contador de la extensión sigue para las marcas del pitch. Falta el panel en el inicio de Dari.

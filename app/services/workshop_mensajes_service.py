@@ -11,7 +11,7 @@ import re
 from datetime import datetime
 
 from app import db
-from app.models import WorkshopMensajeGrupo
+from app.models import WorkshopEvent, WorkshopMensajeGrupo
 from app.services.workshop_agenda_service import DatoInvalido
 
 HORA = re.compile(r'^([01]\d|2[0-3]):[0-5]\d$')
@@ -69,10 +69,7 @@ def _minutos_locales(utc):
 def correr(mensajes, minutos):
     """Corre la hora de cada mensaje `minutos` (si pasa de medianoche cambia de día). No commitea."""
     for m in mensajes:
-        h, mi = (int(x) for x in m.hora.split(':'))
-        total = h * 60 + mi + minutos
-        m.dias += total // 1440
-        m.hora = f'{(total % 1440) // 60:02d}:{total % 60:02d}'
+        m.dias, m.hora = _corrido(m.dias, m.hora, minutos)
     return len(mensajes)
 
 
@@ -136,6 +133,42 @@ def guardar(evento, filas):
     return _de(evento.id)
 
 
+def _corrido(dias, hora, minutos):
+    h, mi = (int(x) for x in hora.split(':'))
+    total = h * 60 + mi + minutos
+    return dias + total // 1440, f'{(total % 1440) // 60:02d}:{total % 60:02d}'
+
+
+def _iguales(mensaje):
+    """Las copias del mismo mensaje en el estándar y en los talleres que siguen, sin las que ya salieron. Las copias no
+    guardan de cuál vienen: es el mismo si se llama igual."""
+    de = db.session.get(WorkshopEvent, mensaje.event_id)
+    futuros = [i for i, in db.session.query(WorkshopEvent.id).filter(WorkshopEvent.date > de.date)]
+    return (WorkshopMensajeGrupo.query
+            .filter(WorkshopMensajeGrupo.titulo == mensaje.titulo, WorkshopMensajeGrupo.enviado_at.is_(None),
+                    db.or_(WorkshopMensajeGrupo.event_id.is_(None), WorkshopMensajeGrupo.event_id.in_(futuros))).all())
+
+
+def editar(mensaje, datos, todas=False):
+    """Cambia un mensaje en este taller o, con `todas`, también en el estándar y en los talleres que siguen. Ahí la hora
+    se corre lo mismo que se corrió acá, porque cada taller puede empezar a otra hora. Devuelve en cuántos otros
+    lugares cambió. Commitea."""
+    limpio = _fila_valida({**mensaje.to_dict(), **datos}, 0)
+    h0, h1 = ([int(x) for x in h.split(':')] for h in (mensaje.hora, limpio['hora']))
+    minutos = (limpio['dias'] - mensaje.dias) * 1440 + (h1[0] - h0[0]) * 60 + h1[1] - h0[1]
+    otros = _iguales(mensaje) if todas else []
+    for m in otros:
+        dias, hora = _corrido(m.dias, m.hora, minutos)
+        if not DIAS_MIN <= dias <= DIAS_MAX:
+            raise DatoInvalido('Con ese cambio el mensaje queda demasiado lejos de otro taller')
+        m.dias, m.hora = dias, hora
+        m.titulo, m.texto, m.grupo = limpio['titulo'], limpio['texto'], limpio['grupo']
+    for k, v in limpio.items():
+        setattr(mensaje, k, v)
+    db.session.commit()
+    return len(otros)
+
+
 def guardar_como_estandar(evento):
     """Los mensajes del taller pasan a ser con los que arranca cada taller nuevo. Commitea."""
     for m in _de(None):
@@ -160,15 +193,38 @@ def broadcast_de(evento):
     plan = taller.plan_de(evento, crear=False)
     pasos = []
     if plan:
+        conteos = taller._conteos([p.lote for p in plan.pasos if p.lote])
         for p in plan.pasos:
             cuando = taller.momento(p, evento)
             pasos.append({'id': p.id, 'nombre': p.nombre or p.plantilla or 'Mensaje', 'estado': p.estado,
-                          'tipo': p.tipo, 'a_quien': p.a_quien, 'momento': taller._iso(cuando)})
+                          'tipo': p.tipo, 'a_quien': p.a_quien, 'momento': taller._iso(cuando),
+                          'por_estado': conteos.get(p.lote, {}) if p.lote else {}})
     return {
         'pasos': pasos,
         'etiqueta': plan.etiqueta if plan else taller.etiqueta_de(evento),
         'hoy': {'usados': envios.usados_hoy(datetime.utcnow()), 'tope': envios.TOPE_DIARIO},
     }
+
+
+# Los países de los grupos, con el mismo orden que ya usaba el recordatorio escrito a mano.
+PAISES_HORAS = (
+    ('America/Argentina/Buenos_Aires', '🇦🇷'), ('America/Santiago', '🇨🇱'), ('America/Montevideo', '🇺🇾'),
+    ('America/Caracas', '🇻🇪'), ('America/La_Paz', '🇧🇴'), ('America/Bogota', '🇨🇴'), ('America/Lima', '🇵🇪'),
+    ('America/Guayaquil', '🇪🇨'), ('America/Panama', '🇵🇦'), ('America/Mexico_City', '🇲🇽'),
+    ('America/Guatemala', '🇬🇹'), ('America/Costa_Rica', '🇨🇷'),
+)
+
+
+def horas_por_pais(evento):
+    """{horas}: «14:30 🇦🇷 🇨🇱 🇺🇾 · 13:30 🇻🇪 🇧🇴 · …», para no escribir las horas a mano (ADR-W650)."""
+    import pytz
+    if not evento.inicio_at:
+        return ''
+    utc = pytz.UTC.localize(evento.inicio_at)
+    por_hora = {}
+    for zona, bandera in PAISES_HORAS:
+        por_hora.setdefault(utc.astimezone(pytz.timezone(zona)).strftime('%H:%M'), []).append(bandera)
+    return ' · '.join(f"{hora} {' '.join(banderas)}" for hora, banderas in por_hora.items())
 
 
 def a_json(evento):
@@ -178,7 +234,7 @@ def a_json(evento):
     return {
         'mensajes': [m.to_dict() for m in mensajes_de(evento)],
         # Lo que reemplaza {fecha}, {hora}, {meet} y {grupo} al copiar (el grupo, el de cada mensaje).
-        'variables': {'fecha': v['fecha'], 'hora': v['hora'], 'meet': v['meet'],
+        'variables': {'fecha': v['fecha'], 'hora': v['hora'], 'horas': horas_por_pais(evento), 'meet': v['meet'],
                       'nuevos': evento.whatsapp_url or '', 'antiguos': evento.whatsapp_url_antiguos or ''},
         'broadcast': broadcast_de(evento),
         'fecha': evento.date.isoformat(),

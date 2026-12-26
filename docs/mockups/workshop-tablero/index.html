@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="oscuro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de Workshop · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Mockup (26/12/2026, Sales Team del 26/12): el tablero de Workshop de Dari. Datos de ejemplo.
+   Todo se mide en «cuánto falta»; la hora de Brasil y la de Venezuela van al lado. */
+:root{--mg:var(--ln-brand,#FF3FA4);--ok:#2fbf8f;--warn:#d9a441;--err:#e85c4a;
+ --t1:var(--ln-text-in,#fff);--t2:var(--ln-text-muted,rgba(255,255,255,.72));--t3:var(--ln-text-faint,rgba(255,255,255,.55));
+ --bd:var(--ln-border-main,rgba(255,255,255,.14));--bd2:var(--ln-border-subtle,rgba(255,255,255,.08))}
+*{box-sizing:border-box}h1,h2,h3,p{margin:0}
+body{margin:0;min-height:100vh;font-family:Montserrat,system-ui,sans-serif;color:var(--t1);background:var(--ln-page-bg,radial-gradient(ellipse at 20% 0%,#141a6b,#0a0e3d 50%,#050a2e));background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit;margin:0}
+:focus-visible{outline:2px solid var(--mg);outline-offset:2px}
+.mk{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;font-size:12px;background:#0a0e30;color:#fff;border-bottom:1px solid var(--bd)}
+.mk b{margin:0 4px 0 12px;opacity:.6}.mk button{font-weight:700;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:none;cursor:pointer}.mk button.on{background:#FF3FA4;border-color:#FF3FA4}
+main{max-width:1240px;margin:0 auto;padding:22px 24px 60px;display:grid;gap:16px}
+.card{border-radius:16px;border:1px solid var(--bd);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+[data-tema-modo=claro] .card{background:var(--ln-window-bg,#fff)}
+.fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+h2{font-size:17px;font-weight:900}.s{font-size:12.5px;color:var(--t2);line-height:1.45}
+.btn{min-height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--bd);background:none;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--mg)}.btn.p{background:var(--mg);border-color:var(--mg);color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;font-size:11.5px;font-weight:800;color:var(--c,var(--ok));background:color-mix(in srgb,var(--c,var(--ok)) 16%,transparent)}
+/* Reloj */
+.reloj{grid-template-columns:auto 1fr auto;align-items:center;gap:26px;border-color:color-mix(in srgb,var(--mg) 45%,transparent)}
+.falta{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.horas{display:grid;gap:4px;font-size:14px;font-weight:700}.horas b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;margin-right:6px}
+.horas .ve{color:var(--t2)}
+.ahora{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--mg) 10%,transparent);display:grid;gap:8px;max-width:340px}
+.ahora b{font-size:15px;font-weight:900}
+/* Control */
+.control{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
+.control>span{display:inline-flex;gap:7px;align-items:center;font-size:12.5px;font-weight:700}
+.control i{width:9px;height:9px;border-radius:50%;background:var(--ok)}.control .mal{color:var(--warn)}.control .mal i{background:var(--warn)}
+.dos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.col{display:grid;gap:16px;min-width:0}
+/* Mensajes */
+.m{border:1px solid var(--bd2);border-radius:12px;padding:11px 13px;display:grid;gap:9px}
+.m.ya{border-color:var(--mg);background:color-mix(in srgb,var(--mg) 8%,transparent)}.m.ok{opacity:.55}
+.m .cab{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center}
+.m .en{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}.m .en small{display:block;font-size:11px;font-weight:600;color:var(--t3)}
+.m .tt b{font-size:13.5px;font-weight:800}.m .tt p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+textarea,.in{width:100%;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.18);padding:9px 11px;font-size:13px;line-height:1.5}
+[data-tema-modo=claro] textarea,[data-tema-modo=claro] .in{background:rgba(0,0,0,.04)}
+textarea{min-height:120px;resize:vertical}.in.n{width:84px}
+.alcance{display:flex;gap:6px;flex-wrap:wrap}.alcance label{display:flex;gap:7px;align-items:center;padding:7px 11px;border:1px solid var(--bd);border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.alcance label:has(:checked){border-color:var(--mg);background:color-mix(in srgb,var(--mg) 12%,transparent)}input[type=radio]{accent-color:var(--mg)}
+/* Datos */
+.d{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd2)}.d:first-of-type{border-top:0}
+.d small{font-size:11.5px;font-weight:700;color:var(--t3)}.d b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.d>div{min-width:0;display:grid}.d .btns{display:flex;gap:6px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}th{text-align:right;font-size:11px;font-weight:700;color:var(--t3);padding:6px 8px}
+td{text-align:right;padding:10px 8px;border-top:1px solid var(--bd2);font-variant-numeric:tabular-nums;font-weight:700}th:first-child,td:first-child{text-align:left}td small{display:block;font-weight:600;color:var(--t3)}
+.inicio{max-width:420px}.inicio .falta{font-size:42px}
+dialog{border:1px solid var(--bd);border-radius:16px;background:#10154a;color:#fff;padding:22px;max-width:480px;width:92vw}dialog::backdrop{background:rgba(0,0,0,.6)}dialog li{margin:6px 0;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:900px){.dos,.reloj{grid-template-columns:1fr}.falta{font-size:48px}.m .cab{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="mk"><b>Vista</b><button data-v="tablero" class="on">Tablero</button><button data-v="inicio">Panel en el inicio de Dari</button>
+<b>Momento</b><button data-m="4320">3 días antes</button><button data-m="65" class="on">65 min antes</button><button data-m="14">14 min antes</button><button data-m="-12">En vivo</button>
+<b>Horas</b><button data-c="1" class="on">Coinciden</button><button data-c="0">No coinciden</button><b>Tema</b><button id="modo">Claro / oscuro</button></div>
+
+<main id="tablero">
+ <section class="card reloj">
+  <div><p class="s" id="rot">Faltan para la clase</p><p class="falta" data-falta></p></div>
+  <div class="horas"><span><b>14:30</b>Brasil (Mario)</span><span class="ve"><b>13:30</b>Venezuela (vos)</span><span class="s">sábado 26/12</span></div>
+  <div class="ahora"><span class="s">Ahora te toca</span><b id="toca"></b><span class="s" id="tocaen"></span><button class="btn p" id="irtoca">Ver el mensaje</button></div>
+ </section>
+ <section class="card control" id="control"></section>
+ <div class="dos">
+  <section class="card"><div class="fila"><h2>Mensajes a los grupos</h2><span class="sp"></span><button class="btn">Agregar mensaje</button></div><div id="msgs" class="col" style="gap:8px"></div></section>
+  <div class="col">
+   <section class="card"><div class="fila"><h2>Datos de la clase</h2><span class="sp"></span><button class="btn p" onclick="mover.showModal()">Cambiar la hora</button></div><div id="datos"></div></section>
+   <section class="card"><div class="fila"><h2>Clase siguiente</h2><span class="sp"></span><span class="chip">Grupo cargado</span></div><p class="s">Sábado 02/01, 17:00 de Brasil (16:00 de Venezuela)</p><div class="fila"><button class="btn">Editar</button><button class="btn">Esa semana no hay</button></div></section>
+  </div>
+ </div>
+ <section class="card"><div class="fila"><h2>Broadcasts</h2><span class="s">Hoy usaste 240 de 250 personas</span><span class="sp"></span><button class="btn">Nuevo broadcast</button></div>
+  <div class="scroll"><table><thead><tr><th>Mensaje</th><th>Sale</th><th>Enviados</th><th>Llegaron</th><th>Leyeron</th><th>Tocaron el botón</th><th>Fallaron</th><th></th></tr></thead><tbody id="bc"></tbody></table></div></section>
+</main>
+
+<main id="inicio" hidden><section class="card inicio"><div class="fila"><h2>Workshop</h2><span class="sp"></span><span class="chip" id="chipi"></span></div>
+ <p class="falta" data-falta></p><p class="s">14:30 Brasil, 13:30 Venezuela. Sábado 26/12</p>
+ <div class="ahora" style="max-width:none"><span class="s">Ahora te toca</span><b id="toca2"></b><span class="s" id="tocaen2"></span></div>
+ <div class="fila"><button class="btn p" data-ir>Abrir el tablero</button><button class="btn">Copiar link de la clase</button></div></section>
+ <p class="s">Reemplaza al popup: es un panel más de su inicio y abre el tablero a pantalla completa.</p></main>
+
+<dialog id="mover"><h2>Cambiar la hora de la clase</h2><p class="s" style="margin:8px 0">Escribí la hora de Brasil.</p><div class="fila"><input class="in" style="width:120px" type="time" value="15:30" id="nh" aria-label="Hora de Brasil"><b id="nve"></b></div>
+ <p class="s" style="margin-top:14px">Al guardar se corren solos:</p><ul><li>La landing crear-evento y las demás landings</li><li>Los 5 mensajes de grupo que faltan hoy</li><li>Los 4 broadcasts programados</li></ul>
+ <p class="s">Te queda a mano: avisar el cambio en los dos grupos. El texto aparece arriba de todo, listo para copiar.</p>
+ <div class="fila" style="margin-top:16px"><span class="sp"></span><button class="btn" onclick="mover.close()">Cancelar</button><button class="btn p" onclick="mover.close()">Guardar la hora</button></div></dialog>
+
+<script>
+const $=(s)=>document.querySelector(s),$$=(s)=>document.querySelectorAll(s);
+let falta=65*60,coincide=true,edit=null;
+const M=[[-45,'Caso 5: Any','Repasos en vivo: 92%. Any sacó 100% en su postest…',1],[-15,'Link, 15 minutos antes','En 15 minutos arrancamos. Entren y guarden el lugar: {meet}'],[-5,'Link, 5 minutos antes','En 5 minutos arrancamosss. Hoy no queda grabado: {meet}'],[0,'Link, arrancamos','Arrancamos! Ya estoy en la sala: {meet}'],[10,'Link, 10 minutos','Ya van 10 minutos. Estoy con el Protocolo FARO: {meet}'],[20,'Último llamado','Ya van 20 minutos. Estoy por abrir el Learn System: {meet}']];
+const p2=(n)=>String(n).padStart(2,'0');
+const dur=(s)=>{s=Math.max(0,Math.round(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} d ${h} h`:h?`${h} h ${p2(m)} min`:m?`${m} min`:`${s} s`};
+const hora=(base,min)=>{const t=base*60+30+min;return `${p2(Math.floor(t/60))}:${p2(t%60)}`};
+function reloj(){
+ const vivo=falta<=0;$('#rot').textContent=vivo?'En vivo hace':'Faltan para la clase';
+ $$('[data-falta]').forEach(e=>e.textContent=dur(Math.abs(falta)));
+ const i=M.findIndex(m=>!m[3]&&falta+m[0]*60>-300),m=M[i];
+ const en=m?falta+m[0]*60:0;
+ for(const s of['','2']){$('#toca'+s).textContent=m?m[1]:'Nada más por hoy';$('#tocaen'+s).textContent=m?(en<=0?'Mandalo ya':'En '+dur(en)):''}
+ return i}
+function mensajes(){const ya=reloj();
+ $('#msgs').innerHTML=M.map((m,i)=>{const en=falta+m[0]*60,abierto=edit===i;return `<div class="m ${m[3]?'ok':''} ${i===ya?'ya':''}" id="m${i}"><div class="cab"><span class="en">${m[3]?'Enviado':en<=0?'Ahora':'En '+dur(en)}<small>${hora(14,m[0])} BR, ${hora(13,m[0])} VE</small></span><span class="tt"><b>${m[1]}</b><p class="s">${m[2]}</p></span><span class="fila"><button class="btn" data-e="${i}">${abierto?'Cerrar':'Editar'}</button>${m[3]?'':`<button class="btn ${i===ya?'p':''}">Copiar y abrir</button>`}</span></div>
+ ${abierto?`<label class="s">Mandar <input class="in n" type="number" value="${Math.abs(m[0])}"> minutos ${m[0]<0?'antes':'después'} de empezar</label><textarea aria-label="Texto">${m[2]}</textarea><p class="s">{meet}, {fecha}, {hora} y {grupo} se completan solos.</p><div class="alcance"><label><input type="radio" name="a" checked>Solo esta clase</label><label><input type="radio" name="a">Esta y todas las que vienen</label></div><div class="fila"><span class="sp"></span><button class="btn" data-e="${i}">Cancelar</button><button class="btn p" data-e="${i}">Guardar mensaje</button></div>`:''}</div>`}).join('')}
+function control(){const c=coincide;$('#control').innerHTML=(c?'<span class="chip">Todo dice 14:30</span>':'<span class="chip" style="--c:var(--warn)">Hay horas distintas</span>')+['Clase en Work','Landing crear-evento','Broadcasts programados','Textos de los grupos'].map((x,i)=>{const mal=!c&&i===3;return `<span class="${mal?'mal':''}"><i></i>${x}${mal?': dice 17:00':''}</span>`}).join('')+(c?'':'<span class="sp"></span><button class="btn p">Corregir a 14:30</button>');$('#chipi').textContent=c?'Todo dice 14:30':'Hay horas distintas';$('#chipi').style.setProperty('--c',c?'var(--ok)':'var(--warn)')}
+$('#datos').innerHTML=[['Link para agendar (landing)','institute.thelearnation.com/crear-evento'],['Grupo de leads nuevos','chat.whatsapp.com/LtIN11…'],['Grupo de antiguos','chat.whatsapp.com/BVdUme…'],['Google Meet','meet.google.com/fne-suag-bbr']].map((d,i)=>`<div class="d"><div><small>${d[0]}</small><b>${d[1]}</b></div><span class="btns"><button class="btn">Copiar</button><button class="btn">Abrir</button>${i?'<button class="btn">Cambiar</button>':''}</span></div>`).join('');
+$('#bc').innerHTML=[['Aviso 14:30','A 242 contactos','Salió 13:28',234,212,14,1,8],['Caso Any','A quienes tocaron «Darme acceso»','Salió 12:45',2,2,1,0,0],['Link 5 min','A quienes tocaron «Darme acceso»','14:25 BR, 13:25 VE'],['Link al empezar','A quienes tocaron «Darme acceso»','14:30 BR, 13:30 VE']].map(b=>`<tr><td>${b[0]}<small>${b[1]}</small></td><td>${b[2]}</td>${[3,4,5,6,7].map(i=>`<td>${b[i]??'–'}</td>`).join('')}<td><button class="btn">${b[3]===undefined?'Editar':'Ver'}</button></td></tr>`).join('');
+const nve=()=>{const[h,m]=$('#nh').value.split(':').map(Number);$('#nve').textContent=Number.isNaN(h)?'':`${p2((h+23)%24)}:${p2(m)} en Venezuela`};$('#nh').oninput=nve;nve();
+const on=(b)=>{[...b.parentNode.querySelectorAll(`[${[...b.attributes].find(a=>a.name.startsWith('data-')).name}]`)].forEach(x=>x.classList.toggle('on',x===b))};
+const vista=(v)=>{$('#tablero').hidden=v!=='tablero';$('#inicio').hidden=v!=='inicio';on($(`[data-v=${v}]`))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)vista(d.v);if('ir'in d)vista('tablero');if(d.m){falta=d.m*60;M[0][3]=falta<=45*60?1:(+d.m===65?0:0);on(b);mensajes()}
+ if(d.c){coincide=d.c==='1';on(b);control()}if(d.e){edit=edit===+d.e?null:+d.e;mensajes()}
+ if(b.id==='modo'){const h=document.documentElement;h.dataset.temaModo=h.dataset.temaModo==='oscuro'?'claro':'oscuro'}
+ if(b.id==='irtoca')$('.m.ya')?.scrollIntoView({behavior:'smooth',block:'center'})});
+M[0][3]=0;mensajes();control();setInterval(()=>{falta--;edit===null?mensajes():reloj()},1000);
+</script>
+</body></html>
