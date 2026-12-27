@@ -9,7 +9,7 @@ Contrato: docs/agendas_v2_api.md.
 
 from flask import Blueprint, Response, jsonify, request
 
-from app.agendas_v2 import servicio, sin_horario, videos
+from app.agendas_v2 import lectura_google, servicio, sin_horario, videos
 from app.services import limite_intentos
 
 bp = Blueprint('agendas_v2_publico', __name__)
@@ -42,14 +42,21 @@ def _cuerpo():
 
 @bp.route('/eventos/<funnel_slug>/<evento_slug>', methods=['GET'])
 def evento_de_funnel(funnel_slug, evento_slug):
-    x = servicio.evento_disponible(servicio.colecciones(), funnel_slug, evento_slug)
+    return _abrir(funnel_slug, evento_slug)
+
+
+def _abrir(funnel_slug, evento_slug):
+    d = servicio.colecciones()
+    x = servicio.evento_disponible(d, funnel_slug, evento_slug)
+    if x:
+        # Mientras responde el formulario se leen los calendarios: al llegar a los horarios ya están.
+        lectura_google.calentar(d)
     return jsonify(servicio.vista_publica(*x)) if x else (jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1])
 
 
 @bp.route('/eventos/<evento_slug>', methods=['GET'])
 def evento_sin_funnel(evento_slug):
-    x = servicio.evento_disponible(servicio.colecciones(), None, evento_slug)
-    return jsonify(servicio.vista_publica(*x)) if x else (jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1])
+    return _abrir(None, evento_slug)
 
 
 @bp.route('/eventos/<evento_id>/horarios', methods=['POST'])
@@ -98,7 +105,22 @@ def avance(evento_id):
     if not x:
         return jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1]
     servicio.registrar_avance(d, *x, _cuerpo())
+    lectura_google.calentar(d)
     return '', 204
+
+
+@bp.route('/eventos/<evento_id>/sin-horario', methods=['POST'])
+def sin_horario_antes(evento_id):
+    """{texto, resp, pais, origen, datos_guardados?, respuestas_guardadas?}: ningún horario le sirve y nadie de
+    respaldo tiene otro. Queda en su intento con lo que escribió, para que el equipo le escriba."""
+    if _excede('sin_horario'):
+        return _demasiados()
+    d = servicio.colecciones()
+    x = servicio.evento_publico(d, evento_id)
+    if not x:
+        return jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1]
+    error = sin_horario.guardar_sin_agendar(d, *x, _cuerpo())
+    return (jsonify({'code': error}), 400) if error else ('', 204)
 
 
 @bp.route('/reservas', methods=['POST'])

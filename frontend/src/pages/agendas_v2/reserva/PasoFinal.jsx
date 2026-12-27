@@ -11,6 +11,11 @@ import { fmt, mayus } from '../core/util';
 import { Avatar, Bandera, Icono } from '../ui/base';
 import NingunHorario from './NingunHorario';
 
+const SIGUE = {
+    ayuda: 'Tu sesión sigue agendada hasta que acordemos otro horario.',
+    ok: 'Listo, te escribimos para buscar otro horario. Mientras tanto tu sesión sigue agendada.',
+};
+
 export function Respuestas({ preguntas, resp, pais, nombre, asig, slot, d }) {
     const filas = preguntas.map(q => {
         const t = textoRespuesta(q, resp[q.id], pais);
@@ -79,7 +84,7 @@ export function PasoListo({ ids, nombre, slot, s, dur, redir, preguntas, prueba,
                         ? <>Te llevamos al siguiente paso. Si no se abrió, <a className="rv-link" href={redir} target="_blank" rel="noopener noreferrer">abrilo acá</a>.</>
                         : 'Tu consultor te escribe por WhatsApp. Ya podés cerrar esta página.'}
                 </p>
-                {!redir && <NingunHorario enviar={sinHorario} />}
+                {!redir && <NingunHorario enviar={sinHorario} {...SIGUE} />}
                 {respuestas}
                 {prueba && <Acciones acc={acc} />}
             </div>
@@ -119,7 +124,7 @@ export function PasoListo({ ids, nombre, slot, s, dur, redir, preguntas, prueba,
                     ? <a className="rv-seguir" href={redir} target="_blank" rel="noopener noreferrer" onClick={() => setListo(true)}>Confirmar<Icono n="check" s={18} /></a>
                     : <button type="button" className="rv-seguir" onClick={confirmar}>Confirmar<Icono n="check" s={18} /></button>}
             </div>
-            <NingunHorario enviar={sinHorario} />
+            <NingunHorario enviar={sinHorario} {...SIGUE} />
             {respuestas}
             {prueba && <Acciones acc={acc} />}
         </div>

@@ -1155,14 +1155,13 @@
 @keyframes rvHumo1{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(32%,16%,0)}}
 @keyframes rvHumo2{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-28%,12%,0)}}
 @keyframes rvHumo3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-24%,18%,0)}}
-.thalamus .rv-top{position:relative;display:flex;align-items:center;gap:16px;padding:22px clamp(20px,8cqi,160px) 0}
+.thalamus .rv-top{position:relative;display:flex;align-items:center;gap:16px;padding:22px var(--rv-lado) 0}
 .thalamus .rv-marca{font-size:clamp(12px,1.1cqi,16px);font-weight:900;letter-spacing:.34em;text-transform:uppercase}
 .thalamus .rv-evento{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(10px,.95cqi,13px);font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:var(--rv-mut40)}
-.thalamus .rv-progreso{position:relative;display:flex;gap:clamp(4px,.7cqi,10px);padding:14px clamp(20px,8cqi,160px) 0}
 .thalamus .rv-progreso i{flex:1;height:3px;border-radius:2px;background:var(--rv-linea);transition:background-color .4s}
 .thalamus .rv-progreso i.on{background:var(--rv-acento)}
-.thalamus .rv-cuerpo{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:clamp(24px,4cqi,56px) clamp(20px,8cqi,160px) 120px}
-.thalamus .rv-paso{width:min(100%,900px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;min-width:0}
+.thalamus .rv-cuerpo{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:clamp(24px,4cqi,56px) var(--rv-lado) 120px}
+.thalamus .rv-paso{width:min(100%,1120px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;min-width:0}
 .thalamus .rv-paso > *{max-width:100%}
 .thalamus .rv-paso--entra{animation:lnRvIn .5s var(--spring) both}
 .thalamus .rv-q{font-size:clamp(28px,3.9cqi,56px);font-weight:900;letter-spacing:-.03em;line-height:1.08;text-wrap:balance;margin:0;max-width:22ch}
@@ -1233,13 +1232,11 @@
 .thalamus .rv-tzbar b{color:var(--rv-fg)}
 .thalamus .rv-tzbar .bandera{margin:0 4px}
 .thalamus .rv-link{color:var(--rv-acento);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.thalamus .rv-cal{margin-top:22px;width:100%;display:grid;gap:clamp(20px,3cqi,44px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
-@container (max-width:720px){.thalamus .rv-cal{grid-template-columns:minmax(0,1fr)}}
 .thalamus .rv-mes-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .thalamus .rv-mes-tit{font-size:18px;font-weight:900}
 .thalamus .rv-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .thalamus .rv-sem > span{text-align:center;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--rv-mut40);padding-bottom:4px}
-.thalamus .rv-dia{position:relative;aspect-ratio:1;max-height:56px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rv-fg);
+.thalamus .rv-dia{position:relative;height:clamp(40px,3.6cqi,48px);border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rv-fg);
   background:var(--rv-acento-suave);border:1px solid rgba(255,63,164,.3)}
 .thalamus .rv-dia:hover:not(:disabled){background:rgba(255,63,164,.26)}
 .thalamus .rv-dia:disabled{background:none;border-color:transparent;color:var(--rv-tenue);cursor:default}
@@ -1247,14 +1244,11 @@
 .thalamus .rv-dia i{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:currentColor}
 .thalamus .rv-horas{display:grid;gap:12px;align-content:start}
 .thalamus .rv-dia-tit{font-size:16px;font-weight:900}
-.thalamus .rv-horas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:330px;overflow-y:auto}
 .thalamus .rv-hora{height:46px;border-radius:12px;border:1px solid var(--rv-campo-borde);background:var(--rv-campo);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--rv-fg)}
 .thalamus .rv-hora:hover{border-color:var(--rv-acento)}
 .thalamus .rv-hora[aria-pressed="true"]{background:var(--rv-acento);color:var(--rv-on-acento);border-color:var(--rv-acento)}
 /* Los que sumó «Ningún horario me sirve» (ADR-W370) */
 .thalamus .rv-dia--mas:not([aria-pressed="true"]),.thalamus .rv-hora--mas:not([aria-pressed="true"]){border-color:var(--rv-ok)}
-.thalamus .rv-mas{margin-top:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.thalamus .rv-mas .rv-link{background:none;border:0;padding:0;font-size:15px;cursor:pointer}
 .thalamus .rv-mas-ok{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--rv-ok-suave);color:var(--rv-ok);font-size:14px;font-weight:600}
 .thalamus .rv-navbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--rv-campo-borde);color:var(--rv-fg)}
 .thalamus .rv-navbtn svg{width:18px;height:18px}
@@ -1292,14 +1286,6 @@
 /* !important: las reglas :nth-child del humo son más específicas; sin esto les llegaba solo la duración de
    .01ms de abajo y el humo repetía su ciclo en cada cuadro (estrobo). */
 @media (prefers-reduced-motion:reduce){.thalamus .humo i{animation:none!important}.thalamus,.thalamus *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-/* Reserva en el celular (donde la ve casi todo lead): sin las flechas de navegación, que flotaban
-   encima de los horarios y del «Confirmar» (en el celular se navega con el dedo); la lista de horas
-   sin scroll propio dentro del scroll de la página (al elegir la hora, PasoCalendario desliza hasta
-   el «Confirmar»). */
-@media (max-width:640px){
-  .thalamus .reserva:not(.reserva--embebida) .rv-control .rv-navbtn{display:none}
-  .thalamus .rv-horas-lista{max-height:none;overflow:visible}
-}
 
 /* Lo que le falta a un evento (tarjetas de Eventos). */
 .thalamus .fu-pasos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:paso}
@@ -1760,7 +1746,6 @@
 .thalamus .cu-dock-fila > b{min-width:120px}
 
 /* «Ningún horario me sirve» en la confirmación (ADR-W199) */
-.thalamus .rv-sinh-abrir{margin-top:18px;background:none;border:0;padding:0;font-size:15px;cursor:pointer}
 .thalamus .rv-sinh{margin-top:18px;width:min(100%,640px);display:grid;gap:10px;padding:18px 20px;border-radius:18px;background:var(--rv-campo);border:1px solid var(--rv-campo-borde)}
 .thalamus .rv-sinh-lbl{font-weight:700;color:var(--rv-fg)}
 .thalamus .rv-sinh-txt{width:100%;resize:vertical;padding:12px 14px;border-radius:12px;border:1px solid var(--rv-campo-borde);background:rgba(255,255,255,.04);color:var(--rv-fg);font-size:15px}

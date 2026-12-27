@@ -1,4 +1,5 @@
-// Un calendario en la lista: nombre y estado, su link (tocarlo lo copia), el funnel, el formulario y la duración,
+// Un calendario en la lista: el funnel de título (es lo que se busca) y el estado, la sesión, el formulario y la
+// duración, su link (tocarlo lo copia),
 // y abajo quiénes reciben, con su foto, y las acciones. En un funnel de setting, el link de cada setter.
 
 import { buscar, colorVar, nombreGrupo } from '../../core/datos';
@@ -29,9 +30,11 @@ function Caras({ d, e }) {
     );
 }
 
-export default function TarjetaEvento({ d, e }) {
+// enFunnel: la lista ya está agrupada por funnel, que es el título del grupo; acá va la sesión.
+export default function TarjetaEvento({ d, e, enFunnel = false }) {
     const { lectura } = usePermisos();
     const f = buscar(d, 'funnels', e.funnel), fo = buscar(d, 'formularios', e.formulario);
+    const tit = f && !enFunnel ? f.nombre : e.nombre;
     const color = f ? colorVar(f.color) : 'var(--idle)';
     const accion = (label, icono, onClick, corto = label) => (
         <IconButton label={label + ' ' + e.nombre} icon={<Icono n={icono} s={15} />} size="sm" data-nav="" data-tip={corto} onClick={onClick} />
@@ -39,21 +42,23 @@ export default function TarjetaEvento({ d, e }) {
     return (
         <Card as="article" className={'evt' + (e.archivado ? ' evt--archivado' : '')} data-id={e.id} style={{ '--c': color }} aura={[color, 'var(--brand-primary)', color, 'var(--brand-navy)']} soft>
             <div className="evt-cab">
-                <button type="button" className="evt-nom trunc" data-nav="" title={e.nombre} onClick={() => abrirEvento(e.id)}>{e.nombre}</button>
+                <button type="button" className="evt-nom" data-nav="" aria-label={tit === e.nombre ? undefined : tit + ', ' + e.nombre} title={tit} onClick={() => abrirEvento(e.id)}>
+                    {f && <i aria-hidden="true" />}<span className="trunc">{tit}</span>
+                </button>
+                {f && !enFunnel && !lectura && (
+                    <IconButton className="evt-ed" label={'Editar funnel ' + f.nombre} icon={<Icono n="edit" s={13} />} size="sm" data-tip="Editar funnel" onClick={() => ui.set({ funnel: { id: f.id } })} />
+                )}
                 <EstadoEv est={estadoEvento(e, fo)} />
+            </div>
+            <div className="evt-datos">
+                {tit !== e.nombre && <span className="evt-ses"><span className="trunc" title={e.nombre}>{e.nombre}</span></span>}
+                {!f && <span>Sin funnel</span>}
+                {fo && <span className="evt-form"><Icono n="form" s={13} /><span className="trunc">{fo.nombre}</span></span>}
+                <span className="evt-min num"><Icono n="clock" s={13} />{e.duracion} min</span>
             </div>
             <button type="button" className="evt-link" data-nav="" aria-label={'Copiar link de ' + e.nombre} data-tip="Copiar link" onClick={() => copiarLink(d, e)}>
                 <span className="trunc">{linkEvento(d, e)}</span><Icono n="copiar" s={13} />
             </button>
-            <div className="evt-datos">
-                {f && !lectura ? (
-                    <button type="button" className="evt-funnel" aria-label={'Editar funnel ' + f.nombre} data-tip="Editar funnel" onClick={() => ui.set({ funnel: { id: f.id } })}>
-                        <i aria-hidden="true" /><span className="trunc">{f.nombre}</span>
-                    </button>
-                ) : <span className="evt-funnel"><i aria-hidden="true" /><span className="trunc">{f ? f.nombre : 'Sin funnel'}</span></span>}
-                {fo && <span className="evt-form"><Icono n="form" s={13} /><span className="trunc">{fo.nombre}</span></span>}
-                <span className="evt-min num"><Icono n="clock" s={13} />{e.duracion} min</span>
-            </div>
             <PasosPendientes d={d} e={e} sinEstado />
             {f && f.setting && <LinksSetters d={d} e={e} compacto />}
             <div className="evt-pie">

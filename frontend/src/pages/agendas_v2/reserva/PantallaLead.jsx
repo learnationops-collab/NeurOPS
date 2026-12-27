@@ -11,159 +11,29 @@
 
 import '../thalamus.css';
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FIN_DEF, conOpciones, detectarPais, paisDe } from '../core/catalogos';
+import { paisDe } from '../core/catalogos';
 import { buscar } from '../core/datos';
-import { grupoPorReglas, limpiarRespuesta, nombreLead, opcionDescalifica, personalizar, validarRespuesta } from '../core/formulario';
-import { COLECCIONES, normalForm, preguntasFlujo } from '../core/normalizar';
+import { nombreLead, personalizar } from '../core/formulario';
+import { COLECCIONES } from '../core/normalizar';
+import { claveDia } from '../core/tiempo';
 import { Humo, Icono } from '../ui/base';
-import { rutaGracias } from './gracias/contenido';
 import PasoCalendario from './PasoCalendario';
 import PasoConocido, { PasoPrevias } from './PasoConocido';
 import { PasoFin, PasoListo, Respuestas } from './PasoFinal';
 import PasoPregunta, { opcionesVisibles } from './PasoPregunta';
+import { armarCtx, atrasDe, conFoco, elegirPrevias, estadoInicial, ofrecePrevias, ordenDe, puedeVolver, seguirDe, usarGuardados } from './pasos';
+import { borrarGuardado, guardar, leerGuardado } from './retomar';
+import { useAtrasNavegador } from './useAtrasNavegador';
+import { useHorarios } from './useHorarios';
+import './reserva.css';
 
 const HUMO_RV = ['var(--rv-humo-a)', 'var(--rv-humo-b)', 'var(--rv-humo-b)', 'var(--rv-humo-a)'];
 const AUTO_AVANCE = 380;
 const MSG_OCUPADO = 'Ese horario se acaba de ocupar. Elegí otro.';
 const MSG_FALLO = 'No pudimos agendar la llamada. Revisá tu conexión y probá de nuevo.';
 const MSG_LIMITE = 'Demasiados intentos, probá en un minuto.';
-const MSG_HORARIOS = 'No pudimos traer los horarios. Revisá tu conexión y probá de nuevo.';
 // Sin datos locales (proveedor de la API): colecciones vacías para que buscar() no falle.
 const SIN_DATOS = Object.fromEntries(COLECCIONES.map(c => [c, []]));
-const SIN_REMOTO = { clave: '', resp: null, asig: null, error: '' };
-
-// Lo fijo de esta pantalla: preguntas (con las de contacto adelante), textos del evento y reglas de agenda.
-function armarCtx(form, ev, persona, d) {
-    const fo = form ? (form.contacto ? form : normalForm('x', form)) : null;
-    const preguntas = (fo ? preguntasFlujo(fo) : []).map(q => ({ ...q, opciones: q.opciones.filter(x => x.texto.trim()) }));
-    let per = persona || (ev && ev.persona) || null;
-    const perId = typeof per === 'string' ? per : per ? per.id : null;
-    if (typeof per === 'string') per = buscar(d, 'personas', per) || null;
-    return {
-        form: fo, evento: ev, preguntas, fin: fo ? fo.fin : FIN_DEF,
-        eyebrow: ev ? ev.nombre : per ? 'Llamada con ' + per.nombre : fo ? fo.nombre : 'Llamada',
-        // La duración que ve el lead es la propuesta del evento; al agendar se le confirma la del closer.
-        dur: ev ? ev.duracion : per && per.ldur ? per.ldur : 45, margen: ev ? ev.margen || 0 : 0, eventoId: ev ? ev.id : '',
-        reglas: fo ? fo.reglas || [] : null, resto: fo ? fo.resto || '' : '', segmento: fo ? fo.segmento : null, persona: perId,
-        ag: ev ? { reservas: ev.reservas, antel: ev.antel, paso: ev.paso } : null,
-        // Después de confirmar: la página de gracias del evento si tiene una; si no, su link de redirección.
-        redir: ev ? (ev.gracias ? window.location.origin + rutaGracias(ev.gracias) : ev.redir) : '', tzFija: ev && ev.zona && ev.zona.modo === 'fija' ? ev.zona.tz : '',
-    };
-}
-
-// resp/fin/finUrl: la prueba por segmento arranca con el lead de prueba ya cargado (o directo en el fin).
-function estadoInicial(ctx, { desde = 0, ejemplo = '', resp = null, fin = false, finUrl = '' } = {}, enfocar = true) {
-    const p0 = detectarPais();
-    return {
-        idx: Math.min(desde || 0, ctx.preguntas.length), resp: resp ? { ...resp } : {}, ejemplo: ejemplo || '', tel: (resp && resp['c-telefono']) || '',
-        pais: p0.c, tz: ctx.tzFija || p0.tz, mes: null, dia: null, hora: null,
-        error: '', errN: 0, paisAbierto: false, zonaAbierta: false, busca: '',
-        fin: !!fin, finUrl: finUrl || '', listo: false, slot: null, asigFinal: null, recalc: 0, vuelta: 0,
-        // El lead que vuelve: buscando (la pregunta, WhatsApp o correo, con la que se lo busca), visto (con
-        // cuál se lo reconoció: no se lo vuelve a buscar con la otra), reco (lo que se encontró) y su paso,
-        // siYaTiene (lo que eligió con la sesión que ya tenía), guardados/tapados (confirmó sus datos guardados),
-        // previas (ya respondió este formulario) y usaPrevias (null: no eligió; true: las confirmó; false: responde).
-        buscando: '', visto: '', recoN: 0, reco: null, siYaTiene: null, guardados: false, tapados: null, consultor: null,
-        previas: null, usaPrevias: null, invitacion: '', durReal: null,
-        foco: enfocar ? 'entra' : null, focoN: enfocar ? 1 : 0,
-    };
-}
-
-// Pide mover el foco después de pintar: 'entra' (primer campo del paso nuevo) o un selector.
-const conFoco = (p, foco) => ({ ...p, foco, focoN: p.focoN + 1 });
-
-// Guarda limpio lo escrito en la pregunta actual (sin espacios de más; Instagram sin @).
-function fijarTexto(p, preguntas) {
-    const q = preguntas[p.idx];
-    if (!q || conOpciones(q.tipo)) return p;
-    return { ...p, resp: { ...p.resp, [q.id]: limpiarRespuesta(q, p.resp[q.id]) } };
-}
-
-// Lo que la segmentación decide al terminar las preguntas: {url} (una regla lo manda a otra página) o
-// {no} (lo manda a «No califica»). En los dos casos no agenda. Con persona fija no hay segmentación.
-function cortePorReglas(ctx, resp) {
-    if (!ctx || !ctx.form || ctx.persona) return { url: '', no: false };
-    const r = grupoPorReglas(ctx.form, resp);
-    return { url: r.url || '', no: !!r.no };
-}
-
-// Con qué se reconoce al lead que vuelve: su WhatsApp o su correo (el que deje primero).
-const IDENTIFICA = ['c-telefono', 'c-email'];
-const primeraDelForm = (preguntas) => preguntas.findIndex(q => !q.id.startsWith('c-'));
-
-// Ya respondió este formulario: antes de la primera pregunta se le pregunta si sigue todo igual.
-function ofrecePrevias(p, preguntas) {
-    return !!p.previas && p.usaPrevias === null && !p.listo && !p.fin && !p.reco && p.idx < preguntas.length && p.idx === primeraDelForm(preguntas);
-}
-
-// reconocer: el proveedor sabe buscar al lead que vuelve; al dejar el WhatsApp o el correo se lo busca
-// antes de seguir (con el segundo, solo si con el primero no apareció).
-// ctx: al terminar las preguntas, una regla con url (o a «No califica») corta como un descalificado.
-function seguirDe(p, preguntas, reconocer = false, ctx = null) {
-    if (p.idx >= preguntas.length || p.listo || p.fin || p.buscando || p.reco || ofrecePrevias(p, preguntas)) return p;
-    const q = preguntas[p.idx], p1 = fijarTexto(p, preguntas);
-    const err = validarRespuesta(q, p1.resp[q.id] || '');
-    if (err) return { ...p1, error: err, errN: p1.errN + 1 };
-    const cerrado = { ...p1, error: '', paisAbierto: false, zonaAbierta: false };
-    if (reconocer && IDENTIFICA.includes(q.id) && p1.resp[q.id] && (!p1.visto || p1.visto === q.id)) {
-        return { ...cerrado, buscando: q.id, visto: '', recoN: p1.recoN + 1, guardados: false, tapados: null, siYaTiene: null, previas: null, usaPrevias: null };
-    }
-    if (opcionDescalifica(q, p1.resp)) return conFoco({ ...cerrado, fin: true }, 'entra');
-    const corte = p1.idx + 1 >= preguntas.length ? cortePorReglas(ctx, p1.resp) : { url: '', no: false };
-    if (corte.url) return conFoco({ ...cerrado, fin: true, finUrl: corte.url }, 'entra');
-    if (corte.no) return conFoco({ ...cerrado, fin: true }, 'entra');
-    return conFoco({ ...cerrado, idx: p1.idx + 1, busca: '' }, 'entra');
-}
-
-function atrasDe(p, preguntas) {
-    if (p.listo || p.fin) return p;
-    // Desde "no es tu primera vez" se vuelve a donde se lo reconoció (WhatsApp o correo).
-    if (p.reco) return conFoco({ ...p, reco: null, siYaTiene: null }, 'entra');
-    if (p.idx === 0) return p;
-    const p1 = fijarTexto(p, preguntas);
-    let idx = Math.min(p1.idx, preguntas.length) - 1;
-    // Confirmó sus respuestas guardadas: las preguntas se saltearon, así que se vuelve a preguntarle si sigue igual.
-    if (p1.usaPrevias && preguntas[idx] && !preguntas[idx].id.startsWith('c-')) {
-        return conFoco({ ...p1, idx: primeraDelForm(preguntas), usaPrevias: null, error: '', busca: '' }, 'entra');
-    }
-    // Confirmó sus datos guardados: las preguntas de contacto se saltearon, así que se vuelve a donde se lo reconoció.
-    if (p1.guardados && preguntas[idx] && preguntas[idx].id.startsWith('c-')) {
-        idx = Math.max(0, preguntas.findIndex(q => q.id === (p1.visto || 'c-email')));
-        return conFoco({ ...p1, idx, guardados: false, tapados: null, siYaTiene: null, previas: null, usaPrevias: null, error: '', busca: '' }, 'entra');
-    }
-    return conFoco({ ...p1, idx, error: '', busca: '', paisAbierto: false, zonaAbierta: false }, 'entra');
-}
-
-// El lead que vuelve: su nombre viene escrito (lo puede corregir en la pregunta).
-function conNombre(p, r) {
-    const nom = r && r.datos ? r.datos.nombre_completo || r.datos.nombre : '';
-    return nom && !p.resp['c-nombre'] ? { ...p, resp: { ...p.resp, 'c-nombre': nom } } : p;
-}
-
-// El lead que vuelve con los datos completos no los escribe de nuevo: se saltean las preguntas de contacto.
-// Si le faltan, sigue después del correo con el nombre precargado.
-function usarGuardados(p, r, preguntas) {
-    const base = { ...p, buscando: '', reco: null, busca: '', previas: r.respuestas || null, usaPrevias: null };
-    if (!r.completos) return conFoco({ ...conNombre(base, r), idx: p.idx + 1 }, 'entra');
-    const i = preguntas.findIndex(q => !q.id.startsWith('c-'));
-    const resp = { ...p.resp, ...(r.resp || {}) };
-    if (!resp['c-nombre'] && r.datos.nombre) resp['c-nombre'] = r.datos.nombre;
-    return conFoco({ ...base, resp, guardados: true, tapados: r.datos, idx: i < 0 ? preguntas.length : i }, 'entra');
-}
-
-// Sí, sigue igual: se saltean las preguntas y termina como si las hubiera respondido (calendario, «No
-// califica» u otra página). La API no manda las respuestas: dice cómo termina y el servidor las completa.
-function elegirPrevias(p, si, preguntas, ctx) {
-    if (!ofrecePrevias(p, preguntas)) return p;
-    if (!si) return conFoco({ ...p, usaPrevias: false }, 'entra');
-    const resp = { ...p.resp, ...(p.previas.resp || {}) };
-    let corte = p.previas.resp ? null : { url: p.previas.url || '', no: !!p.previas.no };
-    if (!corte) corte = preguntas.some(q => opcionDescalifica(q, resp)) ? { url: '', no: true } : cortePorReglas(ctx, resp);
-    const p1 = { ...p, resp, usaPrevias: true, idx: preguntas.length, busca: '', error: '' };
-    if (corte.url) return conFoco({ ...p1, fin: true, finUrl: corte.url }, 'entra');
-    if (corte.no) return conFoco({ ...p1, fin: true }, 'entra');
-    return conFoco(p1, 'entra');
-}
 
 // Tab no sale de la pantalla a pantalla completa.
 function atrapar(e, cont) {
@@ -183,11 +53,10 @@ function atrapar(e, cont) {
  */
 export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevModo = 'escritorio', origen = '', setter = null, onSalir, onReiniciar }) {
     const d = proveedor.d || SIN_DATOS;
-    const sinc = proveedor.sinc !== false;
     const prueba = modo !== 'publico';
     const ctx = useMemo(() => armarCtx(fuente.form, fuente.evento || null, fuente.persona || null, d),
         [fuente.form, fuente.evento, fuente.persona, d]);
-    const [s, setS] = useState(() => estadoInicial(ctx, fuente, modo !== 'embebida'));
+    const [s, setS] = useState(() => ({ ...estadoInicial(ctx, fuente, modo !== 'embebida'), ...(prueba ? null : leerGuardado(ctx)) }));
     const [envio, setEnvio] = useState({ enviando: false, error: '', n: 0 });
     const uid = useId();
     const ids = { q: uid + 'q', lista: uid + 'lista', zsel: uid + 'zsel' };
@@ -202,38 +71,24 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
     const enCal = idx >= n && !s.listo && !s.fin;
 
     const ctxAsig = (p) => ({ preguntas, resp: p.resp, dur: ctx.dur, margen: ctx.margen, eventoId: ctx.eventoId, ag: ctx.ag, reglas: ctx.reglas, resto: ctx.resto, segmento: ctx.segmento, persona: ctx.persona });
-    // Proveedor local: la asignación sale al instante (sin parpadeo). Las reservas bloquean horarios;
-    // cambiar de zona o un "ocupado" (recalc) vuelve a calcular.
-    const asigSinc = useMemo(() => {
-        if (!enCal || !sinc) return null;
-        return proveedor.horarios({ ctx: ctxAsig(s), evento: ctx.evento, resp: s.resp, tz: s.tz, prueba, mas: !!s.mas });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [enCal, sinc, proveedor, ctx, s.resp, s.tz, s.recalc, prueba, s.mas]);
-
-    // Proveedor de la API: los horarios llegan después. Cada pedido tiene una clave (respuestas, zona y
-    // recalc); uno viejo se cancela. Mientras llega el nuevo se siguen mostrando los horarios anteriores
-    // de las mismas respuestas, si los había (cambiar de zona o un "ocupado" no deja la pantalla en blanco).
-    const clavePedido = enCal && !sinc ? JSON.stringify([ctx.evento ? ctx.evento.id : '', s.resp, s.tz, s.recalc, s.usaPrevias === true, !!s.mas]) : '';
-    const [remoto, setRemoto] = useState(SIN_REMOTO);
+    const { asig: asigViva, buscando, error: errorHorarios } = useHorarios({ proveedor, ctx, s, enCal, prueba, ctxAsig });
+    // «Ningún horario me sirve»: el calendario salta al primer día que se sumó.
+    const primerExtra = s.mas && asigViva ? (asigViva.slots.find(x => x.extra) || {}).t : undefined;
     useEffect(() => {
-        if (!clavePedido) return undefined;
-        const ctl = new AbortController(), { resp, tz, pais, usaPrevias, mas } = sRef.current;
-        proveedor.horarios({ evento: ctx.evento, resp, tz, pais, guardadas: usaPrevias === true, mas: !!mas, signal: ctl.signal }).then((asig) => {
-            if (!ctl.signal.aborted && vivoRef.current) setRemoto({ clave: clavePedido, resp, asig, error: '' });
-        }, (e) => {
-            if (ctl.signal.aborted || !vivoRef.current || (e && e.code === 'cancelado')) return;
-            setRemoto(r => ({ ...r, clave: clavePedido, error: e && e.code === 'limite' ? MSG_LIMITE : MSG_HORARIOS }));
-        });
-        return () => ctl.abort();
-    }, [clavePedido, proveedor, ctx.evento]);
-    const buscando = !!clavePedido && remoto.clave !== clavePedido;
-    const errorHorarios = clavePedido && remoto.clave === clavePedido ? remoto.error : '';
-    const asigViva = sinc ? asigSinc : (remoto.resp === s.resp ? remoto.asig : null);
+        if (primerExtra !== undefined) setS(p => ({ ...p, dia: claveDia(primerExtra, p.tz), mes: null, hora: null }));
+    }, [primerExtra]);
 
     useEffect(() => {
         vivoRef.current = true;
         return () => { vivoRef.current = false; clearTimeout(timerRef.current); };
     }, []);
+
+    // Link público: sus respuestas quedan guardadas en su navegador hasta que agenda (o no califica).
+    useEffect(() => {
+        if (prueba || !ctx.eventoId) return;
+        if (s.listo || s.fin) borrarGuardado(ctx); else if (s.idx > 0) guardar(ctx, s);
+    }, [prueba, ctx, s]);
+    useAtrasNavegador({ activo: !prueba, orden: ordenDe({ ...s, idx }, preguntas), puede: puedeVolver(s), atras: () => acc.atras() });
 
     // Foco después de cada cambio de paso o acción, como rvPintar(entra, foco).
     useLayoutEffect(() => {
@@ -409,11 +264,17 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
             if (onReiniciar) { onReiniciar(); return; }
             clearTimeout(timerRef.current);
             descRef.current = false;
+            if (!prueba) borrarGuardado(ctx);
             setEnvio({ enviando: false, error: '', n: 0 });
             setS(p => ({ ...estadoInicial(ctx), vuelta: p.vuelta + 1, foco: 'entra', focoN: p.focoN + 1 }));
         },
         salir: onSalir || null,
     };
+    // Nadie de respaldo tiene otro horario: escribe cuándo puede. Sin correo no hay a quién escribirle.
+    const escribirCuando = prueba ? () => Promise.resolve()
+        : typeof proveedor.sinHorarioAntes === 'function' && (s.resp['c-email'] || s.guardados)
+            ? (texto) => proveedor.sinHorarioAntes({ evento: ctx.evento, texto, resp: s.resp, pais: s.pais, origen, datosGuardados: s.guardados, respuestasGuardadas: s.usaPrevias === true })
+            : null;
 
     // Teclado: Enter sigue (Shift+Enter es salto en un párrafo), letras eligen, Escape cierra.
     const tecla = (e) => {
@@ -485,7 +346,7 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         paso = (
             <PasoCalendario s={s} asig={asigViva} nombre={nombre} ids={ids} dur={ctx.dur} tzFija={ctx.tzFija}
                 aviso={prueba && asigViva ? asigViva.aviso : ''} envio={prueba ? null : envio} acc={acc}
-                buscando={buscando} errorHorarios={errorHorarios} />
+                buscando={buscando} errorHorarios={errorHorarios} escribirCuando={escribirCuando} prueba={prueba} />
         );
     }
 
@@ -500,13 +361,15 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
             aria-label={modo === 'prueba' ? 'Prueba de la agenda' : emb ? 'Vista previa interactiva' : undefined}>
             <Humo cols={HUMO_RV} />
             <header className="rv-top"><span className="rv-marca">Learnation</span><span className="rv-evento">{ctx.eyebrow}</span></header>
-            <div className="rv-progreso" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={tot} aria-valuenow={Math.min(idx + 1, tot)}>{puntos}</div>
+            <div className="rv-avance">
+                {puedeVolver(s) && <button type="button" className="rv-atras" onClick={acc.atras}><Icono n="chevron-left" s={18} /><span>Atrás</span></button>}
+                <div className="rv-progreso" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={tot} aria-valuenow={Math.min(idx + 1, tot)}>{puntos}</div>
+            </div>
             <main className="rv-cuerpo" ref={cuerpoRef}><Fragment key={s.vuelta + '-' + clave}>{paso}</Fragment></main>
             <div className="rv-control">
                 {prueba && <span className="rv-prueba"><Icono n="play" s={13} />Prueba<span className="rv-prueba-largo">&nbsp;· {fuente.etiqueta ? fuente.etiqueta + ' · ' : ''}no se agenda nada</span></span>}
                 <div className="rv-nav">
-                    <button type="button" className="rv-navbtn" aria-label="Anterior" disabled={(idx === 0 && !s.reco) || terminado} onClick={acc.atras}><Icono n="chevron-up" s={18} /></button>
-                    <button type="button" className="rv-navbtn" aria-label="Siguiente" disabled={idx >= n || terminado || !!s.reco || !!s.buscando || ofrecePrevias(s, preguntas)} onClick={acc.seguir}><Icono n="chevron-down" s={18} /></button>
+                    {s.retomado && !terminado && <button type="button" className="rv-salir rv-denuevo" onClick={acc.reiniciar}><Icono n="rotar" s={16} /><span>Empezar de nuevo</span></button>}
                     {emb && <button type="button" className="rv-salir" onClick={acc.reiniciar}><Icono n="rotar" s={16} /><span>Reiniciar</span></button>}
                     {modo === 'prueba' && onSalir && <button type="button" className="rv-salir" onClick={onSalir}><Icono n="x" s={16} /><span>Salir</span></button>}
                 </div>

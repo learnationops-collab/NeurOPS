@@ -31,6 +31,7 @@ beforeAll(async () => {
     await almacen.iniciar();
 });
 beforeEach(() => {
+    Object.keys(localStorage).filter(k => k.startsWith('thalamus-reserva-')).forEach(k => localStorage.removeItem(k));
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     vi.setSystemTime(LUNES);
 });
@@ -234,7 +235,7 @@ describe('PantallaLead, el lead que ya respondió el formulario', () => {
         elegirDia(container);
         expect(container.querySelectorAll('.rv-hora').length).toBeGreaterThan(0);
         // Atrás vuelve a preguntarle si sigue igual; puede responder de nuevo.
-        fireEvent.click(screen.getByRole('button', { name: 'Anterior' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Atrás' }));
         fireEvent.click(screen.getByRole('button', { name: /responderlas de nuevo/ }));
         expect(screen.getByRole('heading', { name: '¿Cuánto podés invertir?' })).toBeInTheDocument();
     });

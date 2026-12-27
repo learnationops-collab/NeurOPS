@@ -43,6 +43,7 @@ const esReserva = (url) => url === '/agendas-v2/publico/reservas';
 const llamadasA = (pred) => api.post.mock.calls.filter(c => pred(c[0]));
 
 beforeEach(() => {
+    Object.keys(localStorage).filter(k => k.startsWith('thalamus-reserva-')).forEach(k => localStorage.removeItem(k));
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
     vi.setSystemTime(LUNES);
 });

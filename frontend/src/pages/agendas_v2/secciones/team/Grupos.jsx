@@ -4,12 +4,13 @@
 
 import { Fragment, useCallback, useState } from 'react';
 import { COLOR_EST, ESTRATEGIAS, ICO_EST } from '../../core/catalogos';
-import { closers, colorVar, esCloser, horasSemana, maxOrden, ord } from '../../core/datos';
+import { atienden, colorVar, esTriage, horasSemana, maxOrden, ord } from '../../core/datos';
 import { almacen, useDatos, usePermisos } from '../../data/hooks';
 import Ayuda from '../../ui/Ayuda';
 import { HUMO_MARCA, Avatar, Icono } from '../../ui/base';
 import { toast } from '../../ui/toast';
 import { useOrdenable } from '../../ui/useOrdenable';
+import AvisoRecibe from './AvisoRecibe';
 import { avisoPrioridad, textoEstrategia } from './cobertura';
 import { CampoNombre, Compo, Nivel, colorNivel } from './comun';
 import ElegirCloser, { useUsuariosReales } from './ElegirCloser';
@@ -27,13 +28,13 @@ const QUE_HACE = {
     repartir: 'Cada closer recibe su porcentaje de las agendas.',
 };
 
-// Lo que le falta a un closer de Team para recibir agendas. Calendar y WhatsApp salen de su cuenta
+// Lo que le falta a un closer o triage de Team para recibir agendas. Calendar y WhatsApp salen de su cuenta
 // de la app (por email); en modo local no se saben y no llevan chip.
-function listoDe(p, usuarios) {
+function listoDe(d, p, usuarios) {
     const u = usuarios && usuarios.find(x => x.email && x.email.toLowerCase() === (p.email || '').toLowerCase());
     const sabe = Array.isArray(usuarios) && usuarios.length > 0;
     return {
-        id: p.id, nombre: p.nombre, extra: 'Top ' + p.nivel, horarios: horasSemana(p) > 0,
+        id: p.id, nombre: p.nombre, extra: esTriage(d, p) ? 'Triage' : 'Top ' + p.nivel, horarios: horasSemana(p) > 0,
         calendar: sabe ? !!(u && u.calendar) : undefined, whatsapp: sabe ? !!(u && u.whatsapp) : undefined,
     };
 }
@@ -60,18 +61,14 @@ function borrarGrupo(g) {
     toast(g.nombre + ' eliminada');
 }
 
-const SinHorario = ({ p }) => (horasSemana(p) ? null : (
-    <span className="pm-aviso" role="img" aria-label="Sin horario" data-tip="Sin horario|No recibe leads hasta que cargue horario."><Icono n="alerta" s={14} /></span>
-));
-
 function Miembro({ p, j, solo, ordenable, onQuitar }) {
     const { d } = useDatos();
     return (
         <div data-item={p.id} className={'pm' + ordenable.claseItem(p.id)} style={{ '--c': colorVar(p.color) }}>
             {!solo && <button type="button" className="grip pm-grip" {...ordenable.grip(p.id, 'Mover ' + p.nombre)}><Icono n="grip" /></button>}
             <span className="pm-av"><Avatar p={p} clase="avatar--sm" />{!solo && <i className="pm-num num">{j + 1}</i>}</span>
-            <span className="pm-txt"><b className="trunc">{p.nombre}</b>{esCloser(d, p) && <Nivel n={p.nivel} />}</span>
-            <SinHorario p={p} />
+            <span className="pm-txt"><b className="trunc">{p.nombre}</b>{esTriage(d, p) ? <small className="pm-rol">Triage</small> : <Nivel n={p.nivel} />}</span>
+            <AvisoRecibe p={p} />
             <button type="button" className="pm-x" aria-label={'Quitar a ' + p.nombre} onClick={() => onQuitar(p.id)}><Icono n="x" s={13} /></button>
         </div>
     );
@@ -82,7 +79,7 @@ function Prioridad({ g, i, ordenable, usuarios }) {
     const { lectura } = usePermisos();
     const [borrando, setBorrando] = useState(false);
     const ms = g.miembros.map(id => d.personas.find(p => p.id === id)).filter(Boolean);
-    const libres = closers(d).filter(p => !g.miembros.includes(p.id)), pc = colorNivel(i + 1);
+    const libres = atienden(d).filter(p => !g.miembros.includes(p.id)), pc = colorNivel(i + 1);
     const reordenar = useCallback((ids) => almacen.editar('grupos', g.id, { miembros: ids }, true), [g.id]);
     const { contenedor: omCont, ...om } = useOrdenable(ms.map(p => p.id), reordenar, { horizontal: true });
     const conBarra = g.estrategia === 'repartir' && ms.length > 1;
@@ -107,14 +104,14 @@ function Prioridad({ g, i, ordenable, usuarios }) {
             </div>
             <div className="pr-cuerpo">
                 <GlifoEstrategia k={g.estrategia} colores={ms.map(p => colorVar(p.color))} />
-                {conBarra ? <Reparto g={g} ms={ms} lectura={lectura} onQuitar={quitar} aviso={p => <SinHorario p={p} />} /> : (
+                {conBarra ? <Reparto g={g} ms={ms} lectura={lectura} onQuitar={quitar} aviso={p => <AvisoRecibe p={p} />} /> : (
                     <div className="pr-flujo lista--h" ref={omCont}>
                         {msOrden.map((p, j) => <Miembro key={p.id} p={p} j={j} solo={ms.length < 2} ordenable={om} onQuitar={quitar} />)}
                     </div>
                 )}
                 {libres.length > 0 && !lectura && (
                     <div className={'pm-sumar' + (ms.length ? ' pm-sumar--otro' : '')} data-tip={ms.length ? 'Sumar closer' : undefined}>
-                        <ElegirCloser opciones={libres.map(p => listoDe(p, usuarios))} onElegir={v => cambiarMiembros(g.miembros.concat([v]))} />
+                        <ElegirCloser opciones={libres.map(p => listoDe(d, p, usuarios))} onElegir={v => cambiarMiembros(g.miembros.concat([v]))} />
                     </div>
                 )}
                 <div className="pr-reglas"><MinimoDiario g={g} /><Respaldo g={g} /></div>

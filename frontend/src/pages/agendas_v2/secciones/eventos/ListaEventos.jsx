@@ -111,7 +111,7 @@ export default function ListaEventos() {
                 return (
                     <React.Fragment key={k || '-'}>
                         {agrupar !== 'nada' && <TituloGrupo f={f} fo={porFunnel ? null : buscar(d, 'formularios', k)} porFunnel={porFunnel} lista={lista} archivados={archivados} />}
-                        {lista.length ? <div className="evt-grid">{lista.map(e => <TarjetaEvento key={e.id} d={d} e={e} />)}</div> : (
+                        {lista.length ? <div className="evt-grid">{lista.map(e => <TarjetaEvento key={e.id} d={d} e={e} enFunnel={porFunnel} />)}</div> : (
                             <Card className="evt-vacio">
                                 <span className="t-sm mut">Sin calendarios: no genera agendas.</span>
                                 {!lectura && <Button icon={<Icono n="plus" />} onClick={() => ui.set({ funnel: { id: f.id } })}>Agregar agendamiento</Button>}

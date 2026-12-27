@@ -40,6 +40,7 @@
 .thalamus .pm-txt b{font-size:13.5px;font-weight:800;white-space:nowrap}
 .thalamus .pm-txt .nivel{height:auto;padding:0;border:0;background:none;gap:1px}
 .thalamus .pm-txt .nivel svg{width:10px;height:10px}
+.thalamus .pm-rol{font-size:11px;font-weight:600;color:var(--text-muted)}
 .thalamus .pm-aviso{color:var(--warning);display:grid;flex:none}
 .thalamus .pm-x{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted);opacity:0;transition:opacity .15s,background-color .15s}
 .thalamus :is(.pm,.rp-parte):hover .pm-x,.thalamus .pm-x:focus-visible{opacity:1}

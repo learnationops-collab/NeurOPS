@@ -3,9 +3,14 @@
 .thalamus .evt{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px 16px;border-radius:20px;min-width:0}
 .thalamus .evt--archivado:not(:hover,:focus-within){opacity:.72}
 .thalamus .evt-cab{display:flex;align-items:center;gap:var(--s3);min-width:0}
-.thalamus .evt-nom{flex:1;min-width:0;text-align:left;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.thalamus .evt-nom{flex:0 1 auto;display:flex;align-items:center;gap:9px;min-width:0;text-align:left;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
 .thalamus .evt-nom:hover{color:var(--brand-secondary)}
-.thalamus .evt-cab .ui-status{flex:none;font-size:10px}
+.thalamus .evt-nom i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);transition:transform .25s var(--spring)}
+.thalamus .evt:hover .evt-nom i{transform:scale(1.25)}
+.thalamus .evt-ed.evt-ed{flex:none;margin-left:-8px;opacity:0;transition:opacity .15s}
+.thalamus .evt:hover .evt-ed,.thalamus .evt-ed:focus-visible{opacity:1}
+@media (hover:none){.thalamus .evt-ed.evt-ed{opacity:.7}}
+.thalamus .evt-cab .ui-status{flex:none;margin-left:auto;font-size:10px}
 .thalamus .evt-link{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin-top:-4px;padding:3px 0;font-size:12px;font-weight:600;color:var(--text-muted);text-align:left}
 .thalamus .evt-link svg{flex:none;opacity:.6;transition:opacity .16s}
 .thalamus .evt-link:hover{color:var(--text-on-surface)}
@@ -13,10 +18,8 @@
 .thalamus .evt-datos{display:flex;align-items:center;gap:var(--s3);min-width:0;font-size:12px;font-weight:600;color:var(--text-muted)}
 .thalamus .evt-datos > *{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .thalamus .evt-datos svg{flex:none;opacity:.7}
-.thalamus .evt-funnel{color:var(--text-on-surface);font:inherit}
-.thalamus .evt-funnel i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
-.thalamus button.evt-funnel{padding:3px 0}
-.thalamus button.evt-funnel:hover{color:var(--brand-secondary)}
+.thalamus .evt-datos{margin-top:-4px}
+.thalamus .evt-ses{flex-shrink:0;max-width:66%;color:var(--text-on-surface)}
 .thalamus .evt-min{flex:none}
 .thalamus .evt .ls-b{height:28px;padding:0 9px 0 4px}
 .thalamus .evt .ls-b > .ui-avatar{width:20px;height:20px}

@@ -119,7 +119,7 @@ export default function PasoPregunta({ q, s, ids, titulo, ayuda, ultima, tzFija,
         campo = <Telefono s={s} ids={ids} tzFija={tzFija} acc={acc} />;
     } else if (q.tipo === 'opciones') {
         campo = (
-            <div className="rv-ops" role="radiogroup" aria-labelledby={ids.q}>
+            <div className={'rv-ops' + (q.opciones.length > 5 ? ' rv-ops--2' : '')} role="radiogroup" aria-labelledby={ids.q}>
                 {q.opciones.map((o, j) => <Opcion key={o.id} o={o} j={j} val={val} rol="radio" onElegir={acc.elegirOp} />)}
             </div>
         );

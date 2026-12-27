@@ -69,7 +69,7 @@ export function conMinimo(d, g, x, slotsBase, enDia, conBase) {
     const mapa = new Map(x.slots.map(s => [s.t, s])), tomados = new Set(), nombres = [];
     for (const pid of m.ps || []) {
         const p = buscar(d, 'personas', pid);
-        if (!p || !esCloser(d, p) || horasSemana(p) <= 0) continue;
+        if (!p || !(esCloser(d, p) || esTriage(d, p)) || horasSemana(p) <= 0) continue;
         const tz = p.tz || TZ_DEF;
         const suyos = slotsBase(p).filter(t => !tomados.has(t) && enDia(p.id, t, tz) < n);
         if (!suyos.length) continue;
@@ -81,16 +81,20 @@ export function conMinimo(d, g, x, slotsBase, enDia, conBase) {
     return { slots: [...mapa.keys()].sort((a, b) => a - b).map(t => mapa.get(t)), regla };
 }
 
+// Las personas de respaldo de la estrategia que pueden recibir: atienden llamadas y tienen horario.
+export function deRespaldo(d, g) {
+    return ((g && g.respaldo && g.respaldo.ps) || []).map(id => buscar(d, 'personas', id))
+        .filter(p => p && (esCloser(d, p) || esTriage(d, p)) && horasSemana(p) > 0);
+}
+
 // «Si ningún horario le sirve» (ADR-W370): g.respaldo = {ps}. Sus horarios que no ofrece la estrategia se suman
 // recién con `mas` (el lead tocó «Ningún horario me sirve») o si la estrategia no tiene ninguno; van con `extra`.
 // Guardados, `hayMas` le dice a la página que muestre el link. Espejo de con_respaldo.
 export function conRespaldo(d, g, x, slotsDe, mas) {
-    const ps = (g.respaldo && g.respaldo.ps) || [];
+    const ps = deRespaldo(d, g);
     if (!ps.length) return x;
     const mapa = new Map(x.slots.map(s => [s.t, s])), extra = new Map(), nombres = [];
-    for (const pid of ps) {
-        const p = buscar(d, 'personas', pid);
-        if (!p || !(esCloser(d, p) || esTriage(d, p)) || horasSemana(p) <= 0) continue;
+    for (const p of ps) {
         const suyos = slotsDe(p).filter(t => !mapa.has(t) && !extra.has(t));
         if (!suyos.length) continue;
         nombres.push(p.nombre);
@@ -119,14 +123,25 @@ export function asignacion(ctx, d, opts = {}) {
         const r = asignar(extra ? { ...ctx, ag: { ...ag, reservas: { ...ag.reservas, n: n + extra } } } : ctx, d, { ...opts, ...mas });
         return extra ? { ...r, diasExtra: extra } : r;
     };
+    // Quien está de respaldo no tiene nada libre en esos días: se le abre un día más (y otro), como al grupo
+    // (ADR-W671). Así «Ningún horario me sirve» llega a esa persona aunque la ventana sea corta.
+    const conDiasDeRespaldo = (r, extra, mas = {}) => {
+        const sumo = (x) => x.hayMas || x.slots.some(s => s.extra);
+        if (!r.slots.length || sumo(r) || !deRespaldo(d, r.grupo).length) return r;
+        for (let dias = extra + 1; dias <= DIAS_EXTRA_MAX; dias++) {
+            const x = con(extra, { ...mas, diasRespaldo: dias - extra });
+            if (sumo(x)) return x;
+        }
+        return r;
+    };
     for (let extra = 0; extra <= DIAS_EXTRA_MAX; extra++) {
         const r = con(extra, { sinDesborde: true });
-        if (r.url || r.no || r.slots.length) return r;
+        if (r.url || r.no || r.slots.length) return conDiasDeRespaldo(r, extra, { sinDesborde: true });
     }
     let primero = null;
     for (let extra = 0; extra <= DIAS_EXTRA_MAX; extra++) {
         const r = con(extra);
-        if (r.slots.length) return r;
+        if (r.slots.length) return conDiasDeRespaldo(r, extra);
         primero = primero || r;
     }
     return primero;
@@ -137,7 +152,8 @@ export function asignacion(ctx, d, opts = {}) {
  * del evento; cada closer usa lo suyo si lo ajustó (sesionDe).
  * opts: {ahora, ocupado(personaId, t, dur), cargaDe(personaId) → agendas futuras,
  *        enSemana(personaId, t, tz) → agendas en la semana de t, enDia(personaId, t, tz) → agendas en el día de t,
- *        prueba, sinDesborde (solo su grupo), mas (tocó «Ningún horario me sirve», ADR-W370)}
+ *        prueba, sinDesborde (solo su grupo), mas (tocó «Ningún horario me sirve», ADR-W370),
+ *        diasRespaldo (días que se le suman solo al respaldo, ADR-W671)}
  * ctx.base: {eventoId, dur, margen, paso} del evento que abrió el lead si la regla le cambió la sesión.
  * Devuelve {nota, grupo, grupoRegla, reglaIdx, desborde, slots:[{t, p}], regla, aviso}.
  */
@@ -150,8 +166,11 @@ function asignar(ctx, d, opts = {}) {
     const nota = calificar(ctx.preguntas || [], ctx.resp || {});
     const o = agendaOpt(ctx.ag, ctx.dur);
     const memo = new Map();
+    // Los días que se le abren solo a quien está de respaldo (conDiasDeRespaldo).
+    const dr = opts.diasRespaldo || 0, reservas = (ctx.ag && ctx.ag.reservas) || {};
+    const oResp = dr ? agendaOpt({ ...ctx.ag, reservas: { ...reservas, n: (reservas.n || 0) + dr } }, ctx.dur) : o;
     const slotsCon = (p, eventoId, dur0, margen0, oo) => {
-        const k = p.id + '|' + eventoId;
+        const k = p.id + '|' + eventoId + '|' + (oo === oResp && oo !== o ? 'r' : oo === o ? '' : 'b');
         if (!memo.has(k)) {
             const [dur, margen] = sesionDe(p, eventoId, dur0, margen0);
             const slots = slotsPersona(p, dur, oo, { ahora, ocupado, margen });
@@ -162,6 +181,7 @@ function asignar(ctx, d, opts = {}) {
         return memo.get(k);
     };
     const slotsDe = (p) => slotsCon(p, ctx.eventoId, ctx.dur, ctx.margen, o);
+    const slotsRespaldo = (p) => slotsCon(p, ctx.eventoId, ctx.dur, ctx.margen, oResp);
     // El evento que abrió el lead, cuando la regla le cambió la sesión: con ese agenda el closer del mínimo diario.
     const eb = ctx.base;
     const oBase = eb && ctx.ag ? agendaOpt({ ...ctx.ag, paso: eb.paso }, eb.dur) : o;
@@ -188,7 +208,7 @@ function asignar(ctx, d, opts = {}) {
         for (const g of opts.sinDesborde ? grupos.slice(desde, desde + 1) : grupos.slice(desde)) {
             const miembros = miembrosValidos(d, g);
             const x0 = miembros.length ? porEstrategia(g.estrategia, miembros, slotsDe, { ahora, cargaDe }, g) : { slots: [], regla: '' };
-            const x = conRespaldo(d, g, conMinimo(d, g, x0, slotsBase, enDia, !!eb), slotsDe, opts.mas);
+            const x = conRespaldo(d, g, conMinimo(d, g, x0, slotsBase, enDia, !!eb), slotsRespaldo, opts.mas);
             if (x.slots.length) return { ...res, grupo: g, desborde: g.id !== g0.id, slots: x.slots, regla: (g.id !== g0.id ? g0.nombre + ' sin lugar → ' : '') + x.regla, hayMas: !!x.hayMas };
         }
         if (opts.sinDesborde) return { ...res, slots: [], regla: 'Sin horarios' };

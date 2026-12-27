@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from app import db
-from app.agendas_v2 import avisos_discord, desplazar, operacion, setter_conversacion, trazabilidad
+from app.agendas_v2 import avisos_discord, desplazar, lectura_google, operacion, setter_conversacion, trazabilidad
 from app.agendas_v2.modelos import MODELOS, SchedConfig, SchedIntento, SchedPerfil
 from app.agendas_v2.nucleo.asignacion import asignacion
 from app.agendas_v2.nucleo.catalogos import (
@@ -627,16 +627,17 @@ def _franjas_google(user_id, desde, hasta):
     para no consultar a Google en cada clic del lead. None si Google no respondió (se ofrece igual)."""
     from app.services.google_service import GoogleService
 
-    ahora = time.monotonic()
-    guardado = _google_cache.get(user_id)
-    if guardado and guardado[0] > ahora and guardado[1] <= desde and guardado[2] >= hasta:
+    guardado = lectura_google.guardado(user_id, desde, hasta)
+    if guardado:
         return guardado[3]
+    # Siempre los mismos días para todos: un pedido corto no pisa lo leído para el calendario del lead.
+    desde, hasta = lectura_google.ventana(desde, max(hasta, ahora_ms() + VENTANA_GOOGLE_DIAS * DIA_MS))
     franjas = GoogleService.franjas_ocupadas(user_id, ms_a_dt(desde), ms_a_dt(hasta))
     if franjas is None:
         return None
     if len(_google_cache) > 500:
         _google_cache.clear()
-    _google_cache[user_id] = (ahora + CACHE_GOOGLE_S, desde, hasta, franjas)
+    _google_cache[user_id] = (time.monotonic() + CACHE_GOOGLE_S, desde, hasta, franjas)
     return franjas
 
 
@@ -646,7 +647,7 @@ def _leido_de_google(elegibles, ahora):
     desde, hasta = ahora - 3600000, ahora + VENTANA_GOOGLE_DIAS * DIA_MS
     usuarios = set(elegibles.values())
     con = _con_calendar(usuarios)
-    return {u: _franjas_google(u, desde, hasta) if u in con else None for u in usuarios}
+    return {**dict.fromkeys(usuarios), **lectura_google.leer(con, desde, hasta)}
 
 
 def _ocupacion(ahora, elegibles=None, libres=None):
@@ -1108,10 +1109,10 @@ def version_para_prueba(d, e):
     return evento, form, version
 
 
-def horarios_prueba(d, evento_id, grupo, ahora=None):
+def horarios_prueba(d, evento_id, grupo, ahora=None, mas=False):
     """Lo que vería el lead de esa prioridad (grupo): los mismos horarios que la página pública (closers
     elegibles, agendas y Google Calendar), salteando el formulario. Para la dirección: dice de qué
-    closer es cada horario. None si el evento no existe."""
+    closer es cada horario. `mas`: como si tocara «Ningún horario me sirve». None si el evento no existe."""
     e = buscar(d, 'eventos', evento_id)
     if not e:
         return None
@@ -1120,10 +1121,12 @@ def horarios_prueba(d, evento_id, grupo, ahora=None):
     d, elegibles = solo_elegibles(d)
     # Sin reglas y con `resto` = la prioridad elegida: el ruteo cae siempre ahí.
     ctx = {**_contexto(evento, form or {}, {}), 'reglas': [], 'resto': str(grupo or '')}
-    asig = asignacion(ctx, d, {**_ocupacion(ahora, elegibles), 'prueba': False})
+    asig = asignacion(ctx, d, {**_ocupacion(ahora, elegibles), 'prueba': False, 'mas': bool(mas)})
     return {
         'version': version,
-        'slots': sorted(({'t': s['t'], 'p': s['p']} for s in asig['slots']), key=lambda s: s['t']),
+        'slots': sorted(({'t': s['t'], 'p': s['p'], **({'extra': True} if s.get('extra') else {})} for s in asig['slots']),
+                        key=lambda s: s['t']),
+        'hay_mas': bool(asig.get('hay_mas')),
         'grupo': asig['grupo']['id'] if asig.get('grupo') else '',
         'regla': asig.get('regla') or '',
         'desborde': bool(asig.get('desborde')),
@@ -1377,7 +1380,7 @@ def _intento_de(evento_id, email):
 def registrar_avance(d, evento, form, funnel, cuerpo):
     """El lead del link avanzó un paso: se guardan sus respuestas y hasta dónde llegó. Recién cuenta
     con un email válido (ya dejó sus datos). Un registro por lead y evento; el paso nunca retrocede.
-    Devuelve False si no hay email válido."""
+    Devuelve el intento, o None si no hay email válido."""
     crudas = cuerpo.get('resp') if isinstance(cuerpo.get('resp'), dict) else {}
     crudas = con_guardados(form, cuerpo, crudas)
     resp = {}
@@ -1394,7 +1397,7 @@ def registrar_avance(d, evento, form, funnel, cuerpo):
                 resp[q['id']] = v
     email = (resp.get('c-email') or '').lower()
     if not email:
-        return False
+        return None
     paso = _paso_de(form, resp, cuerpo.get('en_calendario') is True)
     intento = _intento_de(evento['id'], email)
     if not intento:
@@ -1410,7 +1413,7 @@ def registrar_avance(d, evento, form, funnel, cuerpo):
     if any(p['c'] == cuerpo.get('pais') for p in [*PAISES, PAIS_OTRO]):
         intento.pais = cuerpo['pais']
     db.session.commit()
-    return True
+    return intento
 
 
 def _cerrar_intento(evento, form, funnel, limpias, origen, setter, descalificada):

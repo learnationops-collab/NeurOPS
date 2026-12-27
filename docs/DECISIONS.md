@@ -5876,3 +5876,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La tabla de Agendas tiene anchos fijos. T es triage y C es closing.
 - **Qué se pierde (nombrado):** la descripción larga de cada estrategia a la vista y la agrupación por funnel como vista inicial de Eventos.
 - **Consecuencias:** sin migración. `/estadisticas` suma `resultado`, `movida` y `dur`.
+
+## ADR-W671: en la página del lead se puede volver, los horarios llegan antes y «Ningún horario me sirve» está siempre
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`reserva/`, `secciones/team/`, `secciones/eventos/`, `app/agendas_v2/`).
+- **Contexto:** «Buscando horarios…» tardaba entre 8 y 10 segundos siempre: lo guardado de Google Calendar nunca servía, porque cada pedido terminaba un rato después que lo guardado, y los calendarios se leían de a uno. El «atrás» del navegador sacaba al lead de la página y perdía sus respuestas. «Ningún horario me sirve» solo aparecía si el respaldo tenía lugar en los mismos días.
+- **Decisión:**
+  - Los calendarios se leen en paralelo (`lectura_google.py`), con el rango redondeado para que lo guardado sirva, y desde que el lead abre el link. Lo guardado hace menos de 15 minutos se muestra mientras se actualiza. Al confirmar se sigue leyendo Google sin caché.
+  - La página pide los horarios apenas el lead responde la última pregunta.
+  - «Atrás» está arriba en todos los pasos y el del navegador vuelve un paso. Las respuestas quedan un día en el navegador del lead; se borran al agendar o si no califica.
+  - «Ningún horario me sirve» está siempre. Con respaldo suma sus horarios; si no tiene lugar esos días, se le abren los siguientes, hasta 14, solo a esa persona. Sin respaldo, el lead escribe cuándo puede: queda en su intento y vuelve a avisar por Discord.
+  - Triage se puede sumar a cualquier estrategia, al mínimo diario y al respaldo. Quien no puede recibir (sin horario, Calendar o WhatsApp) lleva un aviso.
+  - En Eventos el título de cada tarjeta es el funnel.
+- **Qué se pierde (nombrado):** las flechas de abajo a la derecha y el orden por sesión a primera vista en Eventos. Un horario recién ocupado en Google puede verse hasta que se confirma; ahí se avisa y se elige otro.
+- **Consecuencias:** sin migración. Endpoint nuevo `POST /publico/eventos/<id>/sin-horario`.
