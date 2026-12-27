@@ -48,5 +48,5 @@ function LasPlantillas() {
 export default function EditarBroadcasts({ parte, tallerId }) {
     if (parte === 'invitacion') return <Invitacion />;
     if (parte === 'plantillas') return <LasPlantillas />;
-    return <div className="bta tb-incrustado tb-incrustado--alto"><Asistente key={tallerId} tallerId={tallerId} onOtro={null} /></div>;
+    return <div className="bta tb-incrustado tb-incrustado--alto"><Asistente key={tallerId} tallerId={tallerId} onOtro={null} alFlujo /></div>;
 }

@@ -34,7 +34,7 @@
 .wd-fila--fin{justify-content:flex-end;margin-top:6px}
 .wd-col{display:grid;gap:12px;align-content:start;min-width:0}
 .wd-editar{display:grid;gap:8px;padding:12px;border:1px solid var(--ln-border-subtle);border-radius:12px;background:var(--ln-inset-bg)}
-.wd-editar .ui-input[type=time]{width:110px}
+:is(.wd-editar,.ws-form) .ui-input[type=time]{width:110px}
 .wd-titulo{flex:1;min-width:180px}
 
 /* Filas con estado y la hora con bandera: también en los modales. */

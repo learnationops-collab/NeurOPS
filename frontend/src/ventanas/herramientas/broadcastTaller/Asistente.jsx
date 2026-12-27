@@ -1,7 +1,8 @@
 // El asistente del broadcast de un taller (ADR-W475, «trituración de tareas»): una decisión por pantalla.
 // Nombre de la audiencia → a quién sumar → a quién dejar afuera → el flujo. Sin pestañas ni historial: arriba,
 // una barra fina de progreso (cada tramo se toca para volver) y «Volver», discreto; abajo, «Siguiente».
-// Si la audiencia ya tiene gente cargada, abre directo en el flujo.
+// Si la audiencia ya tiene gente cargada, abre directo en el flujo. Con `alFlujo` (Workshop › Broadcasts, ADR-W666),
+// también sin gente: los que se anotan entran solos y lo que se viene a editar son los mensajes.
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ChevronLeft } from 'lucide-react';
@@ -59,7 +60,7 @@ function Cabecera({ plan, paso, alcanzable, onIr, onVolver }) {
     );
 }
 
-export default function Asistente({ tallerId, onOtro }) {
+export default function Asistente({ tallerId, onOtro, alFlujo = false }) {
     const datos = useBroadcastTaller(tallerId);
     const wa = useBroadcast();
     const reducir = useReducedMotion();
@@ -70,10 +71,11 @@ export default function Asistente({ tallerId, onOtro }) {
     const [nombre, setNombre] = useState(null);   // el nombre que se está escribiendo (se guarda con «Siguiente»)
 
     if (!plan) return datos.error ? <EmptyState title={datos.error} /> : <Cargando />;
-    const actual = paso || (plan.audiencia.cargados > 0 ? 'flujo' : 'nombre');
+    const conFlujo = plan.audiencia.cargados > 0 || (alFlujo && plan.pasos.length > 0);
+    const actual = paso || (conFlujo ? 'flujo' : 'nombre');
     const i = PASOS.findIndex((p) => p.key === actual);
     const hayGente = plan.audiencia.cargados > 0;
-    const alcanzable = (key) => key === 'nombre' || key === 'sumar' || hayGente;
+    const alcanzable = (key) => key === 'nombre' || key === 'sumar' || hayGente || (key === 'flujo' && conFlujo);
 
     const ir = (key) => {
         setDir(PASOS.findIndex((p) => p.key === key) >= i ? 1 : -1);
