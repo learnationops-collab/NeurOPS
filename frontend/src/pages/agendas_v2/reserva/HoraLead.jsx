@@ -23,7 +23,7 @@ export default function HoraLead({ tz, fija, abierta, acc }) {
             {c ? <Bandera c={c} /> : <Icono n="globo" s={22} />}
             <p className="rv-tz-txt">
                 <b>{hora.startsWith('01') ? 'Es la ' : 'Son las '}<time className="rv-tz-hora">{hora}</time> en {pais}</b>
-                <span>{fija ? 'Horarios en esta hora' : 'Horarios en tu hora local'}{region ? ' (' + region + ')' : ''}</span>
+                <span>{fija ? 'Horarios en esta hora' : 'Tu hora local'}{region ? ' (' + region + ')' : ''}</span>
             </p>
             {!fija && <button type="button" className="rv-link rv-tz-cambiar" aria-haspopup="listbox" aria-expanded={abierta} aria-label="Cambiar país u hora" onClick={acc.alternarZona}>Cambiar</button>}
             {abierta && (

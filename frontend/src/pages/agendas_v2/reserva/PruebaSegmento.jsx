@@ -38,7 +38,7 @@ function Selector({ e, version, segmentos, cel, onElegir, onSalir }) {
     return (
         <div ref={rootRef} className={'reserva' + (cel ? ' reserva--cel' : '')} role="dialog" aria-modal="true" aria-label="Probar por segmento">
             <Humo cols={HUMO_RV} />
-            <header className="rv-top"><span className="rv-marca">Learnation</span><span className="rv-evento">{e.nombre}</span></header>
+            <header className="rv-top"><span className="rv-evento">{e.nombre}</span></header>
             <main className="rv-cuerpo">
                 <div className="rv-paso rv-paso--entra">
                     <h1 className="rv-q rv-q--l1" id="prueba-seg-q">¿Con qué segmentación llega el lead?</h1>
@@ -72,7 +72,6 @@ function NoExiste({ onSalir }) {
     return (
         <div className="reserva" role="dialog" aria-modal="true" aria-label="Probar por segmento">
             <Humo cols={HUMO_RV} />
-            <header className="rv-top"><span className="rv-marca">Learnation</span></header>
             <main className="rv-cuerpo">
                 <div className="rv-paso rv-paso--entra">
                     <span className="rv-listo-ico rv-listo-ico--no"><Icono n="link" s={30} /></span>

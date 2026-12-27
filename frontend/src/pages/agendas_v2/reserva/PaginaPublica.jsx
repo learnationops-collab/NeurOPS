@@ -40,7 +40,6 @@ function NoDisponible({ sinRed = false }) {
     return (
         <div className="reserva">
             <Humo cols={HUMO_RV} />
-            <header className="rv-top"><span className="rv-marca">Learnation</span></header>
             <main className="rv-cuerpo">
                 <div className="rv-paso rv-paso--entra">
                     <span className="rv-listo-ico rv-listo-ico--no"><Icono n={sinRed ? 'alerta' : 'link'} s={30} /></span>

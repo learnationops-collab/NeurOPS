@@ -16,7 +16,6 @@ export function armarCtx(form, ev, persona, d) {
     if (typeof per === 'string') per = buscar(d, 'personas', per) || null;
     return {
         form: fo, evento: ev, preguntas, fin: fo ? fo.fin : FIN_DEF,
-        eyebrow: ev ? ev.nombre : per ? 'Llamada con ' + per.nombre : fo ? fo.nombre : 'Llamada',
         // La duración que ve el lead es la propuesta del evento; al agendar se le confirma la del closer.
         dur: ev ? ev.duracion : per && per.ldur ? per.ldur : 45, margen: ev ? ev.margen || 0 : 0, eventoId: ev ? ev.id : '',
         reglas: fo ? fo.reglas || [] : null, resto: fo ? fo.resto || '' : '', segmento: fo ? fo.segmento : null, persona: perId,

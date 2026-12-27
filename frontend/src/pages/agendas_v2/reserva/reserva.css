@@ -1,59 +1,65 @@
 /* Página del lead: volver, calendario (computadora y teléfono), «Ningún horario me sirve» y la espera. Las piezas
    sueltas (rv-*) están en thalamus.css. Todo se mide con el ancho de .reserva (@container), no de la ventana. */
 
-/* Mismo borde izquierdo para la marca, el avance y cada paso, en cualquier ancho. */
+/* Mismo borde izquierdo para el avance y cada paso, en cualquier ancho. */
 .thalamus .reserva > *{--rv-lado:max(clamp(20px,8cqi,160px),calc((100cqi - 1120px)/2))}
 
 .thalamus .rv-paso:is(.rv-ok,.rv-conocido){margin-inline:0 auto}
 .thalamus .rv-paso > :is(.rv-linea,.rv-tel){width:min(100%,900px)}
 
 /* Volver y avance, en una línea. */
-.thalamus .rv-avance{position:relative;display:flex;align-items:center;gap:14px;min-height:44px;padding:4px var(--rv-lado) 0}
+/* Alto fijo: en el calendario «Atrás» baja al lado de «Confirmar» y la barra no se corre. */
+.thalamus .rv-avance{position:relative;display:flex;align-items:center;gap:18px;min-height:46px;padding:0 var(--rv-lado);margin-top:clamp(14px,2cqi,24px)}
 .thalamus .rv-progreso{position:relative;flex:1;display:flex;gap:clamp(4px,.7cqi,10px)}
-.thalamus .rv-atras{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;margin-left:-10px;padding:0 14px 0 8px;border-radius:999px;font-size:14px;font-weight:700;color:var(--rv-mut);
-  animation:rvAtras .3s var(--spring) both;transition:color .16s,background-color .16s}
+.thalamus .rv-atras{flex:none;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px 0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);font-size:15px;font-weight:700;color:var(--rv-fg);
+  animation:rvAtras .3s var(--spring) both;transition:border-color .16s,background-color .16s,transform .16s var(--spring)}
 .thalamus .rv-atras svg{transition:transform .2s var(--spring)}
-.thalamus .rv-atras:hover{color:var(--rv-fg);background:rgba(255,255,255,.07)}
+.thalamus .rv-atras:hover:not(:disabled){border-color:var(--rv-fg);background:rgba(255,255,255,.15)}
+.thalamus .rv-atras:disabled{opacity:.45}
 .thalamus .rv-atras:hover svg{transform:translateX(-3px)}
 .thalamus .rv-atras:active{transform:scale(.96)}
 @keyframes rvAtras{from{opacity:0;transform:translateX(8px)}}
 .thalamus .rv-denuevo{opacity:.8}
 .thalamus .rv-denuevo:hover{opacity:1}
 
-/* Calendario: a la izquierda qué es; a la derecha, días, horas y confirmar, todo a la vista. */
-.thalamus .rv-paso--cal{gap:22px;justify-items:stretch}
-.thalamus .rv-paso--cal .rv-q{max-width:16ch;font-size:clamp(25px,2.9cqi,40px)}
-.thalamus .rv-cal-info,.thalamus .rv-cal-panel,.thalamus .rv-cal-sin{min-width:0}
-.thalamus .rv-cal-panel{padding:clamp(14px,2cqi,24px);border-radius:24px;background:var(--rv-campo);border:1px solid var(--rv-campo-borde)}
-.thalamus .rv-cal{display:grid;gap:20px clamp(20px,2.6cqi,32px);grid-template-columns:minmax(0,1fr);align-items:start;transition:opacity .2s}
-.thalamus .rv-cal-sin{display:grid;gap:12px;justify-items:start}
-.thalamus .rv-mas-ok{margin:0;animation:lnRvIn .4s var(--spring) both}
-.thalamus .rv-horas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.thalamus :is(.rv-dia,.rv-hora){transition:border-color .25s,background-color .25s,transform .16s var(--spring)}
-.thalamus .rv-hora{animation:rvHora .28s var(--spring) both}
-.thalamus .rv-hora:active,.thalamus .rv-dia:active:not(:disabled){transform:scale(.95)}
+/* Calendario: una columna y una decisión por vista (día, hora, confirmar). Lo que sigue va abajo, junto a «Atrás».
+   Las vistas entran del lado hacia el que se va (ADR-W676). */
+.thalamus .reserva:has(.rv-paso--cal) > *{--rv-lado:max(clamp(20px,8cqi,160px),calc((100cqi - 600px)/2))}
+.thalamus .rv-paso--cal{gap:18px;justify-items:stretch;margin-block:clamp(0px,5dvh,64px) auto}
+.thalamus .rv-cal-cab{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.thalamus .rv-cal-cab .rv-q{max-width:none;font-size:clamp(20px,5.5cqi,34px);line-height:1.2;white-space:nowrap}
+.thalamus .rv-cal-dato{display:flex;align-items:center;gap:7px;margin:0;font-size:14px;font-weight:700;color:var(--rv-mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.thalamus .rv-paso--cal .rv-zona{margin-top:0}
+.thalamus .rv-cal-panel{min-width:0;padding:clamp(14px,3cqi,24px);border-radius:24px;background:var(--rv-campo);border:1px solid var(--rv-campo-borde);transition:opacity .2s}
+.thalamus .rv-cal-panel[aria-busy="true"]{opacity:.6}
+.thalamus .rv-vista{display:grid;gap:14px;animation:rvVista .34s var(--spring) both}
+.thalamus .rv-vista--vuelve{--desde:-26px}
+@keyframes rvVista{from{opacity:0;transform:translateX(var(--desde,26px))}}
+.thalamus .rv-vista :is(.rv-err,.rv-ayuda,.rv-yatiene){margin-top:0}
+.thalamus .rv-horas{gap:14px}
+.thalamus .rv-dia-tit{display:flex;align-items:center;gap:9px;margin:0;font-size:17px}
+.thalamus .rv-dia-tit svg{flex:none;color:var(--rv-mut)}
+.thalamus .rv-horas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.thalamus .rv-hora{height:50px;font-size:16px;animation:rvHora .28s calc(var(--i,0)*22ms) var(--spring) both}
 @keyframes rvHora{from{opacity:0;transform:translateY(6px)}}
-.thalamus .rv-cal-panel > .rv-ayuda{margin:0}
-.thalamus .rv-cal .rv-err{margin-top:0}
-.thalamus .rv-cal .rv-yatiene{margin-top:0;grid-column:1 / -1}
-.thalamus .rv-conf{display:grid;gap:10px;justify-items:center;padding-top:10px;animation:rvHora .3s var(--spring) both}
-.thalamus .rv-conf .rv-seguir{width:100%;justify-content:center;height:54px}
-.thalamus .rv-conf-que{display:grid;gap:2px;margin:0;font-size:14px;color:var(--rv-mut);text-align:center}
-.thalamus .rv-conf-que b{color:var(--rv-fg);font-size:26px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
-.thalamus .rv-conf-otro{min-height:44px;padding:0 12px;font-size:14px}
-
-/* El rosa marca siempre lo que toca ahora: los días, después las horas, al final solo «Confirmar». Lo ya elegido va
-   con borde blanco y lo demás, apagado (ADR-W674). */
-.thalamus .rv-cal[data-paso="dia"] .rv-dia:not(:disabled),.thalamus .rv-cal[data-paso="hora"] .rv-hora{background:var(--rv-acento-suave);border-color:var(--rv-acento-borde)}
-.thalamus .rv-cal[data-paso="dia"] .rv-dia:hover:not(:disabled),.thalamus .rv-cal[data-paso="hora"] .rv-hora:hover{background:rgba(255,63,164,.3);border-color:var(--rv-acento)}
-.thalamus .rv-cal:not([data-paso="dia"]) .rv-dia:not(:disabled),.thalamus .rv-cal[data-paso="confirmar"] .rv-hora{background:var(--rv-campo);border-color:var(--rv-campo-borde)}
-.thalamus .rv-cal:not([data-paso="dia"]) .rv-dia:hover:not(:disabled),.thalamus .rv-cal[data-paso="confirmar"] .rv-hora:hover{border-color:rgba(255,255,255,.5)}
-.thalamus .rv-cal .rv-dia[aria-pressed="true"][aria-pressed="true"]:not(:disabled),.thalamus .rv-cal .rv-hora[aria-pressed="true"][aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:var(--rv-fg);box-shadow:inset 0 0 0 1px var(--rv-fg)}
-.thalamus .rv-cal :is(.rv-dia--mas,.rv-hora--mas):not([aria-pressed="true"]):not(:disabled):not(#_){border-color:var(--rv-ok)}
-.thalamus .rv-paso--cal .rv-link{color:var(--rv-mut)}
+/* El rosa es lo que toca ahora: los días, después las horas, al final «Confirmar». Lo sumado, en verde. */
+.thalamus :is(.rv-dia:not(:disabled),.rv-hora){background:var(--rv-acento-suave);border-color:var(--rv-acento-borde);transition:border-color .2s,background-color .2s,transform .16s var(--spring)}
+@media (hover:hover){.thalamus :is(.rv-dia:not(:disabled),.rv-hora):hover{background:rgba(255,63,164,.3);border-color:var(--rv-acento)}}
+.thalamus :is(.rv-dia:not(:disabled),.rv-hora):active{transform:scale(.95)}
+.thalamus :is(.rv-dia--mas:not(:disabled),.rv-hora--mas){background:var(--rv-ok-suave);border-color:var(--rv-ok)}
+.thalamus .rv-conf-que{display:grid;gap:6px;justify-items:center;margin:0;padding:clamp(18px,5cqi,34px) 0;text-align:center}
+.thalamus .rv-conf-que span{font-size:18px;font-weight:700}
+.thalamus .rv-conf-que b{font-size:clamp(54px,16cqi,76px);line-height:1;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.thalamus .rv-conf-que small{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--rv-mut)}
+.thalamus .rv-paso--cal .rv-link{min-height:44px;color:var(--rv-mut);justify-self:start}
 .thalamus .rv-paso--cal .rv-link:hover{color:var(--rv-fg)}
 .thalamus .reserva:has(.rv-paso--cal) .rv-progreso i.on{background:rgba(255,255,255,.38)}
-.thalamus .rv-dia-tit small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--rv-mut)}
+/* Atrás y lo que sigue, en la misma línea. */
+.thalamus .rv-cal-pie{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
+.thalamus .rv-cal-pie .rv-atras{height:56px;padding:0 22px 0 16px}
+.thalamus .rv-cal-pie .rv-seguir{flex:1 1 150px;height:56px;padding:0 20px;justify-content:center;animation:rvHora .3s var(--spring) both}
+.thalamus .rv-cal-pie .rv-sinb{flex:1 1 210px;width:auto;max-width:none;min-height:56px;border-radius:999px}
+.thalamus .rv-cal-pie .rv-mas-ok{flex:1 1 210px;margin:0;border-radius:999px;animation:lnRvIn .4s var(--spring) both}
 
 /* La hora del lead, arriba del calendario. */
 .thalamus .rv-tzbar{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--rv-linea)}
@@ -64,27 +70,6 @@
 .thalamus .rv-tz-hora{font-weight:900;font-variant-numeric:tabular-nums}
 .thalamus .rv-tz-txt span{font-size:13.5px;color:var(--rv-mut)}
 .thalamus .rv-tz-cambiar{flex:none;min-height:44px;padding:0 4px;font-size:14px}
-/* Los primeros días con lugar, mientras no eligió ninguno. */
-.thalamus .rv-prox{display:none;gap:8px}
-.thalamus .rv-prox button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:14px;border:1px solid var(--rv-campo-borde);background:rgba(255,255,255,.03);
-  color:var(--rv-fg);font-size:14.5px;text-align:left;transition:border-color .16s,background-color .16s;animation:rvHora .3s calc(var(--i)*50ms) var(--spring) both}
-.thalamus .rv-prox b{font-weight:700}
-.thalamus .rv-prox span{flex:none;font-size:13px;color:var(--rv-mut);font-variant-numeric:tabular-nums}
-.thalamus .rv-prox button:hover{border-color:var(--rv-acento-borde);background:var(--rv-acento-suave)}
-
-@container (min-width:640px){
-  .thalamus .rv-cal{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-  .thalamus .rv-prox{display:grid}
-  .thalamus .rv-horas-lista{grid-template-columns:repeat(2,minmax(0,1fr));max-height:270px;overflow-y:auto;scrollbar-width:thin}
-}
-@container (min-width:960px){
-  .thalamus .rv-paso--cal{grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:24px clamp(32px,4cqi,56px)}
-  /* Fijo arriba: que no se corra al aparecer las horas o el «Confirmar». */
-  .thalamus .rv-paso--cal{margin-block:clamp(0px,9dvh,120px) auto}
-  .thalamus .rv-cal-panel{grid-column:2;grid-row:1 / span 2;align-self:start}
-  .thalamus .rv-cal-sin{align-content:start}
-  .thalamus .rv-paso--cal .rv-info{margin-top:20px;display:grid;gap:10px}
-}
 
 /* «Ningún horario me sirve» */
 .thalamus .rv-sinb{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--rv-campo-borde);background:var(--rv-campo);
@@ -104,7 +89,7 @@
 .thalamus .rv-esq .rv-mes-cab{height:40px;justify-content:center}
 .thalamus .rv-esq-t{width:130px;height:18px}
 .thalamus .rv-esq-d{height:clamp(40px,3.6cqi,48px)}
-.thalamus .rv-esq-h{height:46px}
+.thalamus .rv-esq-txt{margin:12px 0 0;font-size:14px;font-weight:600;color:var(--rv-mut);text-align:center}
 @keyframes rvEspera{from{opacity:.35}to{opacity:1}}
 
 /* Muchas opciones en computadora: dos columnas, sin scroll. */
@@ -116,9 +101,9 @@
   .thalamus .rv-tz-txt b{font-size:15px}
   .thalamus .rv-tz-txt span{font-size:12.5px}
   .thalamus .rv-tz-cambiar{font-size:13px;padding:0}
-  .thalamus .rv-avance{gap:6px;padding-top:2px}
-  .thalamus .rv-atras{width:44px;height:44px;margin-left:-12px;padding:0;justify-content:center;color:var(--rv-fg)}
-  .thalamus .rv-atras span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .thalamus .rv-avance{gap:14px}
+  .thalamus .rv-paso--cal{gap:14px;margin-top:0}
+  .thalamus .rv-cuerpo:has(.rv-paso--cal){padding-top:16px}
   .thalamus .rv-sinb{max-width:none}
   .thalamus .rv-salir.rv-denuevo span{display:inline}
 }

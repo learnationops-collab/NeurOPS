@@ -5937,3 +5937,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Si rearmar la lista falla y hay una anterior, se muestra la anterior.
 - **Qué se pierde (nombrado):** «Mías» ya no son las agendas propias del closer, son las asignadas. Installments no se reparte solo: arranca sin asignar.
 - **Consecuencias:** sin migración y sin escribir datos. Cambiar quiénes entran en el reparto cambia de dueño lo que nadie tocó a mano. La clase raíz es `cprot`: `pt` es del Portal.
+
+## ADR-W676: la segmentación se ve por estrategia y sus choques se corrigen ahí; el calendario del lead pide una decisión a la vez
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`core/`, `secciones/forms/`, `reserva/`, `app/agendas_v2/nucleo/`) · **Ajusta:** ADR-W058, ADR-W671, ADR-W674.
+- **Contexto:** las reglas de Segmentación eran una sola lista numerada, sin orden por destino. El aviso de choque decía que había uno, pero no con cuál ni cómo salir. En el calendario del lead, el mes y los horarios se veían juntos, el título ocupaba dos líneas y «Atrás» competía con «Elegir otro horario».
+- **Decisión:**
+  - Las reglas se agrupan por la estrategia a la que mandan (Alfa, A, B, C, D y el resto). Cada regla es una fila con una columna por pregunta y se edita al tocarla. Se nombran por su grupo: «Segmento A 2».
+  - Dos reglas chocan si un mismo lead cumple las dos y van a destinos distintos. La fila dice con cuál choca, con qué respuestas, y ofrece los dos destinos. Elegir uno recorta la otra regla: le quita esos casos y, si hace falta, la parte en varias. Si se queda sin casos, se elimina.
+  - «Corregir todos» deja a cada lead donde ya iba: gana la regla que hoy está primero. Todo se puede deshacer y queda en borrador hasta publicar el formulario.
+  - Sin choques el orden no decide nada, así que ya no se arrastran.
+  - El tope pasa de 40 a 80 reglas por formulario (`MAX_REGLAS` en `core/choques.js`, y los dos `normalizar`), porque corregir un choque puede sumar reglas.
+  - El calendario del lead tiene tres pantallas: el día, la hora y la confirmación. «Atrás» está siempre en el mismo lugar y vuelve una pantalla; reemplaza a «Elegir otro horario». La zona horaria se cambia desde las dos primeras.
+  - El título va en una línea, la duración y Google Meet a la derecha, y se quitan la marca y el nombre del evento.
+- **Qué se pierde (nombrado):** reordenar reglas arrastrando, y ver el mes y los horarios a la vez en la computadora.
+- **Consecuencias:** sin migración. Los formularios publicados siguen igual hasta que alguien corrija y publique. Si cambia el tope, cambia en los tres lugares.

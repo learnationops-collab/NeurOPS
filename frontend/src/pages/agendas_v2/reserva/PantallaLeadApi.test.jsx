@@ -86,7 +86,7 @@ describe('PantallaLead con la API', () => {
         await responderContacto(container);
         elegir('Lo necesario');
 
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         expect(screen.getByText('Buscando horarios…')).toBeInTheDocument();
         expect(container.querySelector('.rv-hora')).toBeNull();
         const [url, cuerpo] = llamadasA(esHorarios)[0];
@@ -186,7 +186,7 @@ describe('PantallaLead con la API', () => {
         await act(async () => { elegir('Lo necesario'); });
         expect(llamadasA(esAvance)).toHaveLength(2);
         expect(llamadasA(esAvance)[1][1]).toMatchObject({ en_calendario: true, resp: { q1: 'o1' } });
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
     });
 
     it('el que vuelve por su WhatsApp confirma sus respuestas sin verlas y el servidor las completa', async () => {
@@ -207,7 +207,7 @@ describe('PantallaLead con la API', () => {
         expect(llamadasA(esConocido)[0][1]).toEqual({ telefono: '7123 4567', pais: 'BO' });
         expect(screen.getByRole('heading', { name: 'Ya respondiste estas preguntas la última vez.' })).toBeInTheDocument();
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Sí, sigue igual/ })); });
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         expect(llamadasA(esHorarios)[0][1]).toMatchObject({ pais: 'BO', respuestas_guardadas: true });
         elegirDia(container);
         fireEvent.click(container.querySelector('.rv-hora'));

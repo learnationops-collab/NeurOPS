@@ -16,7 +16,7 @@ import { nombreLead, personalizar } from '../core/formulario';
 import { COLECCIONES } from '../core/normalizar';
 import { claveDia } from '../core/tiempo';
 import { Humo, Icono } from '../ui/base';
-import PasoCalendario from './PasoCalendario';
+import PasoCalendario, { diasDeSlots } from './PasoCalendario';
 import PasoConocido, { PasoPrevias } from './PasoConocido';
 import { PasoFin, PasoListo, Respuestas } from './PasoFinal';
 import PasoPregunta, { opcionesVisibles } from './PasoPregunta';
@@ -71,10 +71,10 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
 
     const ctxAsig = (p) => ({ preguntas, resp: p.resp, dur: ctx.dur, margen: ctx.margen, eventoId: ctx.eventoId, ag: ctx.ag, reglas: ctx.reglas, resto: ctx.resto, segmento: ctx.segmento, persona: ctx.persona });
     const { asig: asigViva, buscando, error: errorHorarios } = useHorarios({ proveedor, ctx, s, enCal, prueba, ctxAsig });
-    // «Ningún horario me sirve»: el calendario salta al primer día que se sumó.
+    // «Ningún horario me sirve»: vuelve al calendario, en el mes del primer día que se sumó.
     const primerExtra = s.mas && asigViva ? (asigViva.slots.find(x => x.extra) || {}).t : undefined;
     useEffect(() => {
-        if (primerExtra !== undefined) setS(p => ({ ...p, dia: claveDia(primerExtra, p.tz), mes: null, hora: null }));
+        if (primerExtra !== undefined) setS(p => ({ ...p, dia: null, mes: claveDia(primerExtra, p.tz).slice(0, 7), hora: null }));
     }, [primerExtra]);
 
     useEffect(() => {
@@ -98,7 +98,7 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         if (s.foco === 'entra') {
             c.scrollTop = 0;
             el = c.querySelector('[data-rv="in"],[data-rv="busca"]') || c.querySelector('.rv-op[aria-checked="true"],.rv-op[aria-selected="true"]')
-                || c.querySelector('.rv-op,.rv-dia[aria-pressed="true"],.rv-seguir');
+                || c.querySelector('.rv-op,.rv-seguir');
         } else if (s.foco) el = root.querySelector(s.foco);
         if (el) el.focus({ preventScroll: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -206,13 +206,18 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         alternarZona() {
             setS(p => conFoco({ ...p, zonaAbierta: !p.zonaAbierta }, p.zonaAbierta ? '.rv-tzbar .rv-link' : '.rv-zpop [aria-selected="true"]'));
         },
-        elegirTz(tz) { limpiarEnvio(); setS(p => conFoco({ ...p, tz, zonaAbierta: false, dia: null, mes: null, hora: null }, '.rv-tzbar .rv-link')); },
+        // Sigue en el día que estaba mirando, si en la zona nueva todavía tiene horarios.
+        elegirTz(tz) {
+            limpiarEnvio();
+            const dias = diasDeSlots(asigViva ? asigViva.slots : [], tz);
+            setS(p => conFoco({ ...p, tz, zonaAbierta: false, dia: p.dia && dias[p.dia] ? p.dia : null, mes: null, hora: null }, '.rv-tzbar .rv-link'));
+        },
         cambiarMes(mes, dlt) {
             const [y, m] = mes.split('-').map(Number), dm = new Date(Date.UTC(y, m - 1 + dlt, 1));
             const nuevo = dm.getUTCFullYear() + '-' + String(dm.getUTCMonth() + 1).padStart(2, '0');
             setS(p => conFoco({ ...p, mes: nuevo, dia: null, hora: null }, '[data-mes="' + dlt + '"]:not(:disabled)'));
         },
-        elegirDia(k) { limpiarEnvio(); setS(p => conFoco({ ...p, dia: k, hora: null }, '.rv-dia[data-k="' + k + '"]')); },
+        elegirDia(k) { limpiarEnvio(); setS(p => conFoco({ ...p, dia: k, hora: null }, '.rv-hora')); },
         elegirHora(t) { limpiarEnvio(); setS(p => conFoco({ ...p, hora: t }, '[data-rv="confirmar"]')); },
         reintentarHorarios() { setS(p => ({ ...p, recalc: p.recalc + 1 })); },
         // «Ningún horario me sirve» antes de agendar (ADR-W370): suma los horarios de respaldo de su estrategia.
@@ -332,7 +337,7 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
     } else {
         clave = 'cal';
         paso = (
-            <PasoCalendario s={s} asig={asigViva} nombre={nombre} ids={ids} dur={ctx.dur} tzFija={ctx.tzFija}
+            <PasoCalendario s={s} asig={asigViva} ids={ids} dur={ctx.dur} tzFija={ctx.tzFija}
                 aviso={prueba && asigViva ? asigViva.aviso : ''} envio={prueba ? null : envio} acc={acc}
                 buscando={buscando} errorHorarios={errorHorarios} />
         );
@@ -348,9 +353,9 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
             role={modo === 'prueba' ? 'dialog' : undefined} aria-modal={modo === 'prueba' ? true : undefined}
             aria-label={modo === 'prueba' ? 'Prueba de la agenda' : emb ? 'Vista previa interactiva' : undefined}>
             <Humo cols={HUMO_RV} />
-            <header className="rv-top"><span className="rv-marca">Learnation</span><span className="rv-evento">{ctx.eyebrow}</span></header>
             <div className="rv-avance">
-                {puedeVolver(s) && <button type="button" className="rv-atras" onClick={acc.atras}><Icono n="chevron-left" s={18} /><span>Atrás</span></button>}
+                {/* En el calendario va abajo, al lado de lo que sigue (ADR-W676). */}
+                {puedeVolver(s) && !enCal && <button type="button" className="rv-atras" onClick={acc.atras}><Icono n="chevron-left" s={18} /><span>Atrás</span></button>}
                 <div className="rv-progreso" role="progressbar" aria-label="Avance" aria-valuemin={1} aria-valuemax={tot} aria-valuenow={Math.min(idx + 1, tot)}>{puntos}</div>
             </div>
             <main className="rv-cuerpo" ref={cuerpoRef}><Fragment key={s.vuelta + '-' + clave}>{paso}</Fragment></main>

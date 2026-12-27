@@ -3,9 +3,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { almacen } from '../../data/hooks';
 import { ord } from '../../core/datos';
+import { NO_CALIFICA } from '../../core/formulario';
 import { clonar } from '../../core/util';
 import { ui } from '../../ui/estadoUi';
-import { colorGrupo } from '../stats/clasificar';
+import { SEGMENTOS, colorGrupo, segmentoDeGrupo } from '../stats/clasificar';
 
 // Opciones del desplegable de prioridad (las mismas en reglas y en "Todo lo demás").
 export function opcionesPrioridad(d) {
@@ -68,4 +69,28 @@ export function useBorrador(valor, guardar) {
         onFocus: () => { editando.current = true; },
         onBlur: () => { editando.current = false; setTxt(valor); },
     };
+}
+
+/** Una pregunta en pocas palabras: su nombre corto o el principio del título. */
+export const nombreCorto = (q) => q.corto || q.titulo.replace(/[¿?]/g, '').split(/[.,]/)[0].slice(0, 40);
+
+/**
+ * Las reglas agrupadas por a dónde mandan: [{k, g?, nombre, letra, color, reglas: [posición en f.reglas]}]. Primero los
+ * segmentos (Alfa, A, B, C, D), después las demás estrategias, y al final lo que no va a una. Las estrategias sin reglas también van: así se ve a cuál no le llega nadie.
+ */
+export function gruposDeReglas(f, d) {
+    const lugar = (g) => { const s = segmentoDeGrupo(g); return s ? SEGMENTOS.indexOf(s) : SEGMENTOS.length; };
+    const gs = [...ord(d, 'grupos')].sort((a, b) => lugar(a) - lugar(b));
+    const de = (fn) => f.reglas.map((r, i) => (fn(r) ? i : -1)).filter(i => i >= 0);
+    const out = gs.map(g => ({ k: g.id, g, nombre: g.nombre, letra: (segmentoDeGrupo(g) || {}).letra || '', color: colorGrupo(g), reglas: de(r => !r.url && r.grupo === g.id) }));
+    const mas = (k, nombre, icono, color, fn) => { const reglas = de(fn); if (reglas.length) out.push({ k, nombre, icono, color, reglas }); };
+    mas('__url', 'Otra página', 'link', 'var(--info)', r => r.url);
+    mas('__no', 'No califica', 'prohibido', 'var(--error)', r => !r.url && r.grupo === NO_CALIFICA);
+    mas('__sin', 'Sin estrategia', 'alerta', 'var(--error)', r => !r.url && r.grupo !== NO_CALIFICA && !gs.some(g => g.id === r.grupo));
+    return out;
+}
+/** «Segmento A 3»: el grupo y su número adentro. */
+export function nombreRegla(grupos, i) {
+    const g = grupos.find(x => x.reglas.includes(i));
+    return g ? g.nombre + ' ' + (g.reglas.indexOf(i) + 1) : '';
 }

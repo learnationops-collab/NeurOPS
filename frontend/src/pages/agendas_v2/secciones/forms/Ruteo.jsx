@@ -1,190 +1,85 @@
-// Segmentación: reglas en orden; la primera que se cumple elige la estrategia. Lo que no cumple ninguna va a "Todo lo demás".
+// Segmentación: las reglas agrupadas por la estrategia a la que mandan. Si dos chocan (un mismo lead cumple las dos), se
+// dice con cuál y se corrige ahí; sin choques, el orden no importa. Lo que no cumple ninguna va a «Todo lo demás».
 // «Simular» muestra a dónde va un lead según sus respuestas. Sin segmentación, cada link va a la persona de su evento.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { almacen } from '../../data/hooks';
 import { conOpciones } from '../../core/catalogos';
-import { buscar, nombreGrupo, ord as ordCol } from '../../core/datos';
-import { NO_CALIFICA, preguntasRuteo, reglasRotas, revisarSegmentacion } from '../../core/formulario';
-import { urlOk } from '../../core/normalizar';
+import { MAX_REGLAS, choquesDe, corregirChoque, corregirTodos } from '../../core/choques';
+import { buscar, nombreGrupo } from '../../core/datos';
+import { preguntasRuteo, reglasRotas, revisarSegmentacion } from '../../core/formulario';
 import { uid } from '../../core/util';
-import { Humo, HUMO_MARCA, Icono, Sx } from '../../ui/base';
-import { useOrdenable } from '../../ui/useOrdenable';
-import { mutarForm, opcionesPrioridad, setFormUi, useEnfocar } from './comun';
-import { colorGrupo } from '../stats/clasificar';
+import { Humo, HUMO_MARCA, Icono } from '../../ui/base';
+import { toast } from '../../ui/toast';
+import { gruposDeReglas, mutarForm, nombreCorto, nombreRegla, setFormUi, useEnfocar } from './comun';
+import Regla from './Regla';
+import { Destino } from './ReglaEditor';
 import RuteoSimulador from './RuteoSimulador';
 import RuteoSinSegmentacion from './RuteoSinSegmentacion';
-import { FieldError, Grid, IconButton, Input, Segmented, Switch } from '../../../../components/standard';
-import { useEnPantalla } from '../../../../components/ui/useEnPantalla';
+import { Button, Segmented, Switch } from '../../../../components/standard';
+import './ruteo.css';
 
-const AYUDA_RUTEO = 'Se revisan de arriba a abajo: la primera regla que se cumple elige la estrategia. En cada condición alcanza cualquiera de las respuestas marcadas.';
+const AYUDA_RUTEO = 'El lead va a la estrategia de la regla que cumple. En cada pregunta alcanza cualquiera de las respuestas de la regla. Si cumple dos, chocan: tocá a dónde tiene que ir.';
+const cuantas = (n) => n + (n === 1 ? ' regla' : ' reglas');
 
-function opsTxt(q, ops) { return q ? q.opciones.filter(o => ops.includes(o.id)).map(o => o.texto) : []; }
+const Letra = ({ g }) => <span className="sgr-letra" aria-hidden="true">{g.letra || <Icono n={g.icono || 'users'} s={15} />}</span>;
 
-const NIVEL = { error: ['var(--error)', 'alerta'], warning: ['var(--warning)', 'alerta'], info: ['var(--info)', 'flujo'] };
-
-// Lo que no cierra de la segmentación: casos sin cubrir, reglas que se pisan, repetidas o vacías.
-function Revision({ avisos }) {
-    if (!avisos.length) return <p className="revision-ok" role="status"><Icono n="check" s={15} />Cada combinación de respuestas tiene un solo destino.</p>;
+// Cuántos choques hay y cómo salir de ellos.
+function Resumen({ n, onTodos, onVer }) {
+    if (!n) return <p className="sgr-ok" role="status"><Icono n="check" s={16} />Cada combinación de respuestas tiene un solo destino.</p>;
     return (
-        <ul className="revision" aria-label="Revisión de la segmentación">
-            {avisos.map((a, i) => (
-                <li key={i} className="revision-item" style={{ '--c': NIVEL[a.nivel][0] }}><Icono n={NIVEL[a.nivel][1]} s={15} /><span>{a.t}</span></li>
-            ))}
-        </ul>
-    );
-}
-
-// «No califica» ya no se ofrece (nadie se descarta, Mario 02/11): solo se muestra si un destino viejo lo tiene.
-const OP_NO = { v: NO_CALIFICA, n: 'No califica', icono: 'prohibido', color: 'var(--error)' };
-
-function Destino({ d, valor, onChange, label, extra = [] }) {
-    const g = buscar(d, 'grupos', valor), no = valor === NO_CALIFICA;
-    return (
-        <div className="destino" style={{ '--c': g ? colorGrupo(g) : no ? 'var(--error)' : 'var(--idle)' }}>
-            <span className="destino-flecha" aria-hidden="true"><Icono n="chevron-right" s={16} /></span>
-            <Sx sm label={label} valor={g || no ? valor : ''} opciones={opcionesPrioridad(d).concat(no ? [OP_NO] : [], extra)} onChange={onChange} />
-        </div>
-    );
-}
-
-// La sesión que toma el lead de la regla: la del link por el que agendó (cada embudo tiene su evento con este
-// formulario) u otro evento del equipo (C/D → «Sesión diagnóstica» con el triage). Los eventos propios de un
-// closer no van. Dos eventos con el mismo nombre se distinguen por su embudo.
-const opcionesSesion = (d) => {
-    const es = ordCol(d, 'eventos').filter(e => !e.persona);
-    const repetido = (e) => es.filter(x => x.nombre === e.nombre).length > 1;
-    const embudo = (e) => { const fu = buscar(d, 'funnels', e.funnel); return fu ? ' · ' + fu.nombre : ''; };
-    return [{ v: '', n: 'La del link por el que agendó' }, ...es.map(e => ({ v: e.id, n: e.nombre + (repetido(e) ? embudo(e) : '') }))];
-};
-
-// Destino de una regla: una estrategia o una página (el lead no agenda y va a esa URL).
-// Lo que se escribe queda en borrador hasta que es una URL https válida: así no se borra mientras se tipea.
-const A_URL = '__url';
-function DestinoRegla({ d, r, onGrupo, onUrl }) {
-    const [enUrl, setEnUrl] = useState(!!r.url);
-    const [borrador, setBorrador] = useState(r.url || 'https://');
-    // La url cambió desde afuera (deshacer, otra pestaña): se toma esa.
-    const [previa, setPrevia] = useState(r.url);
-    if (previa !== r.url) { setPrevia(r.url); if (r.url) { setEnUrl(true); setBorrador(r.url); } }
-    if (!enUrl) {
-        return <Destino d={d} valor={r.grupo} label="Estrategia" extra={[{ v: A_URL, n: 'Ir a una página (URL)', icono: 'link', color: 'var(--info)' }]}
-            onChange={v => { if (v === A_URL) setEnUrl(true); else onGrupo(v); }} />;
-    }
-    const mal = !urlOk(borrador);
-    return (
-        <div className="destino destino--url" style={{ '--c': 'var(--info)' }}>
-            <span className="destino-flecha" aria-hidden="true"><Icono n="link" s={15} /></span>
-            <Input invalid={mal} type="url" value={borrador} aria-label="Página a la que va el lead" placeholder="https://…"
-                onChange={e => { setBorrador(e.target.value); if (urlOk(e.target.value)) onUrl(urlOk(e.target.value)); }} />
-            <IconButton label="Mandar a una estrategia" icon={<Icono n="x" />} size="xs" title="Mandar a una estrategia"
-                onClick={() => { setEnUrl(false); setBorrador('https://'); onUrl(''); }} />
-        </div>
-    );
-}
-
-// Selector de varias respuestas de una pregunta (alcanza cualquiera de las marcadas).
-function Msel({ id, q, ops, abierto, onAbrir, onCerrar, onToggle }) {
-    const caja = useRef(null);
-    const enPantalla = useEnPantalla();
-    const elegidas = opsTxt(q, ops);
-    useEffect(() => {
-        if (!abierto) return;
-        const fuera = (e) => { if (!caja.current?.contains(e.target)) onCerrar(false); };
-        document.addEventListener('mousedown', fuera, true);
-        return () => document.removeEventListener('mousedown', fuera, true);
-    }, [abierto, onCerrar]);
-    const tecla = (e) => {
-        if (e.key === 'Escape' && abierto) { e.preventDefault(); e.stopPropagation(); onCerrar(true); return; }
-        if (!abierto || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
-        const bs = [...caja.current.querySelectorAll('.msel-op')], k = bs.indexOf(document.activeElement);
-        e.preventDefault();
-        const j = k < 0 ? 0 : Math.max(0, Math.min(bs.length - 1, k + (e.key === 'ArrowDown' ? 1 : -1)));
-        bs[j]?.focus();
-    };
-    return (
-        <div className="msel-caja" ref={caja} onKeyDown={tecla}>
-            <button type="button" className={'msel' + (elegidas.length ? '' : ' msel--vacio')} id={id} aria-haspopup="listbox" aria-expanded={abierto}
-                aria-label={'Respuestas' + (elegidas.length ? ': ' + elegidas.join(' o ') : '')} disabled={!q} onClick={abierto ? () => onCerrar(false) : onAbrir}>
-                <span>{elegidas.length ? elegidas.join(' o ') : 'Respuestas…'}</span>
-                {elegidas.length > 1 && <b className="num">{elegidas.length}</b>}
-                <Icono n="chevron-down" s={14} />
-            </button>
-            {abierto && q && (
-                <div ref={enPantalla} className="msel-pop" role="listbox" aria-multiselectable="true">
-                    {q.opciones.filter(o => o.texto.trim()).map(o => (
-                        <button key={o.id} type="button" className="msel-op" role="option" aria-selected={ops.includes(o.id)} onClick={() => onToggle(o.id)}>
-                            <i aria-hidden="true"><Icono n="check" s={12} /></i><span>{o.texto}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
-        </div>
-    );
-}
-
-function Regla({ r, i, f, d, qs, msel, rota, ord, enfocar }) {
-    const cambiar = (fn) => mutarForm(f.id, 'reglas', rs => { const x = rs.find(y => y.id === r.id); if (x) fn(x); });
-    const cerrarMsel = useCallback((foco) => { setFormUi({ msel: null }); if (foco) enfocar('#ms-' + r.id + '-' + foco); }, [enfocar, r.id]);
-    const opcQ = [{ v: '', n: 'Pregunta…' }].concat(qs.map(x => ({ v: x.id, n: x.titulo || 'Pregunta sin escribir' })));
-    return (
-        <div className={'regla' + ord.claseItem(r.id)} data-item={r.id} data-r={i}>
-            <button type="button" className="grip" {...ord.grip(r.id, 'Mover regla ' + (i + 1))}><Icono n="grip" /></button>
-            <div className="conds">
-                {r.cond.map((c, j) => {
-                    const q = qs.find(x => x.id === c.q) || null, clave = r.id + ':' + j;
-                    return (
-                        <div className="cond" key={j} data-c={j}>
-                            <span className="cond-y">{j ? 'y' : 'si'}</span>
-                            <Sx sm id={'cq-' + r.id + '-' + j} label="Pregunta" valor={qs.some(x => x.id === c.q) ? c.q : ''} opciones={opcQ}
-                                onChange={v => cambiar(x => { x.cond[j] = { q: v, ops: [] }; })} />
-                            <Msel id={'ms-' + r.id + '-' + j} q={q} ops={c.ops} abierto={msel === clave}
-                                onAbrir={() => setFormUi({ msel: clave })} onCerrar={(foco) => cerrarMsel(foco ? String(j) : null)}
-                                onToggle={o => cambiar(x => { const cs = x.cond[j]; cs.ops = cs.ops.includes(o) ? cs.ops.filter(y => y !== o) : cs.ops.concat([o]); })} />
-                            <IconButton label="Quitar condición" icon={<Icono n="x" />} size="xs" disabled={r.cond.length < 2}
-                                onClick={() => { cambiar(x => { x.cond.splice(j, 1); }); enfocar('[data-r="' + i + '"] .cond-mas'); }} />
-                        </div>
-                    );
-                })}
-                <button type="button" className="cond-mas" onClick={() => { cambiar(x => { x.cond.push({ q: '', ops: [] }); }); enfocar('[data-r="' + i + '"] .cond-mas'); }}>
-                    <Icono n="plus" />Condición
-                </button>
-                {rota && (
-                    <FieldError role="note"><span>Esta regla usa una pregunta o respuesta que ya no existe: nunca se va a cumplir.</span>
-                    </FieldError>
-                )}
-            </div>
-            <div style={{ display: 'grid', gap: 'var(--s2)', alignContent: 'start' }}>
-                <DestinoRegla d={d} r={r} onGrupo={v => cambiar(x => { x.grupo = v; x.url = ''; })} onUrl={u => cambiar(x => { x.url = u; if (u) { x.grupo = ''; delete x.evento; } })} />
-                {!r.url && r.grupo !== NO_CALIFICA && (
-                    <Sx sm label="Sesión" valor={r.evento || ''} opciones={opcionesSesion(d)}
-                        onChange={v => cambiar(x => { if (v) x.evento = v; else delete x.evento; })} />
-                )}
-            </div>
-            <IconButton label={'Eliminar regla ' + (i + 1)} icon={<Icono n="basura" />} size="xs" danger className="regla-x"
-                onClick={() => { mutarForm(f.id, 'reglas', rs => rs.filter(y => y.id !== r.id)); enfocar('[data-regla-add]'); }} />
+        <div className="sgr-resumen" role="status">
+            <span className="sgr-resumen-n num">{n}</span>
+            <p><b>{n === 1 ? 'choque entre reglas' : 'choques entre reglas'}</b><span>Hay leads que cumplen dos a la vez.</span></p>
+            <Button data-nav="" onClick={onVer}>Ver uno por uno</Button>
+            <Button variant="primary" onClick={onTodos} title="Cada lead sigue yendo a donde va hoy">Corregir todos</Button>
         </div>
     );
 }
 
 export default function Ruteo({ f, d, modo, msel }) {
-    const raiz = useRef(null);
-    const enfocar = useEnfocar(raiz);
-    // Con la segmentación activa, «Segmento del lead» (A a D) se elige como una pregunta más.
+    const raiz = useRef(null), enfocar = useEnfocar(raiz);
+    const [solo, setSolo] = useState('');          // el grupo elegido arriba ('' = todos)
+    const [abierta, setAbierta] = useState(null);  // id de la regla en edición
+    const [aca, setAca] = useState({ id: null, n: 0 }); // a cuál se saltó
     const qs = preguntasRuteo(f).filter(q => conOpciones(q.tipo) && q.opciones.some(o => o.texto.trim()));
-    const rotas = reglasRotas(f);
-    const avisos = revisarSegmentacion(f, (id) => nombreGrupo(d, id));
-    const reordenar = useCallback((nuevos) => mutarForm(f.id, 'reglas', rs => nuevos.map(id => rs.find(r => r.id === id)).filter(Boolean)), [f.id]);
-    const ord = useOrdenable(f.reglas.map(r => r.id), reordenar);
-    const { contenedor, lista } = ord;
-    const porId = Object.fromEntries(f.reglas.map(r => [r.id, r]));
-    const resto = <Destino d={d} valor={f.resto} label="Estrategia" onChange={v => almacen.editar('formularios', f.id, { resto: v })} />;
+    const grupos = gruposDeReglas(f, d);
+    const { choques, nunca } = useMemo(() => choquesDe(f), [f]);
+    const avisos = useMemo(() => revisarSegmentacion(f, (id) => nombreGrupo(d, id)), [f, d]);
+    const rotas = reglasRotas(f), resto = buscar(d, 'grupos', f.resto);
+    const elegido = grupos.some(g => g.k === solo) ? solo : '';
+    const grupoDe = (i) => grupos.find(g => g.reglas.includes(i));
 
-    const agregar = () => {
-        const q1 = f.preguntas.find(x => conOpciones(x.tipo)), g1 = ordCol(d, 'grupos')[0];
-        mutarForm(f.id, 'reglas', rs => { rs.push({ id: uid('r'), grupo: g1 ? g1.id : '', cond: [{ q: q1 ? q1.id : '', ops: [] }] }); });
-        enfocar('[data-r="' + f.reglas.length + '"] .cond-mas');
+    const ir = (i) => { if (elegido && grupoDe(i).k !== elegido) setSolo(''); setAca(x => ({ id: f.reglas[i].id, n: x.n + 1 })); };
+    const verOtro = () => { const orden = grupos.flatMap(g => g.reglas).filter(i => choques.some(c => c.b === i)), k = orden.findIndex(i => f.reglas[i].id === aca.id); ir(orden[(k + 1) % orden.length]); };
+    const poner = (reglas, txt) => {
+        if (reglas.length > MAX_REGLAS) { toast('No se puede: quedarían más de ' + MAX_REGLAS + ' reglas.', 'error'); return; }
+        const antes = f.reglas;
+        almacen.editar('formularios', f.id, { reglas });
+        toast(txt, 'ok', { txt: 'Deshacer', fn: () => almacen.editar('formularios', f.id, { reglas: antes }) });
     };
+    const gana = (g, p) => {
+        const reglas = corregirChoque(f, g, p), n = reglas.length - f.reglas.length + 1, nom = nombreRegla(grupos, p);
+        poner(reglas, n < 1 ? nom + ' se eliminó: no le quedaban casos' : n > 1 ? nom + ' quedó en ' + n + ' reglas' : 'Corregido');
+    };
+    const agregar = (g) => {
+        if (f.reglas.length >= MAX_REGLAS) { toast('Hasta ' + MAX_REGLAS + ' reglas por formulario.', 'error'); return; }
+        const id = uid('r');
+        mutarForm(f.id, 'reglas', rs => { rs.push({ id, grupo: g ? g.id : '', cond: [{ q: qs[0].id, ops: [] }] }); });
+        setAbierta(id); setAca(x => ({ id, n: x.n + 1 }));
+        enfocar('[data-r="' + f.reglas.length + '"] .msel');
+    };
+    // Con otra sesión en el mismo segmento, lo que cambia es la sesión.
+    const destino = (i, otra) => {
+        const g = grupoDe(i), e = grupoDe(otra) === g ? buscar(d, 'eventos', f.reglas[i].evento) : null;
+        return { n: g.k === '__url' ? f.reglas[i].url.replace(/^https:\/\//i, '') : grupoDe(otra) === g ? (e ? e.nombre : 'Sesión del link') : g.nombre, c: g.color };
+    };
+    const avisoDe = (i) => (rotas.includes(i) ? { t: 'Usa una pregunta o respuesta que ya no existe.' }
+        : avisos.some(a => a.k === 'sin-regla' && a.regla === i) ? { t: 'Todavía no toma ningún lead.' }
+            : nunca.includes(i) && !choques.some(c => c.b === i) ? { t: 'Sobra: otras reglas ya toman todos sus casos.', borrar: true } : null);
+
+    const vistas = elegido ? grupos.filter(g => g.k === elegido) : grupos;
+    const deResto = avisos.filter(a => a.regla == null);
 
     return (
         <section className="ruteo caja" ref={raiz}>
@@ -202,24 +97,63 @@ export default function Ruteo({ f, d, modo, msel }) {
                     options={[{ value: 'reglas', label: 'Reglas', icon: <Icono n="lista" /> },
                         { value: 'probar', label: 'Simular', icon: <Icono n="rayo" /> }]} />}
             </div>
-            {!f.sinSegmentacion && modo !== 'probar' && <Revision avisos={avisos} />}
             {f.sinSegmentacion ? <RuteoSinSegmentacion f={f} d={d} />
-                : modo === 'probar' ? <RuteoSimulador f={f} d={d} />
-                : !qs.length ? (
+                : modo === 'probar' ? <RuteoSimulador f={f} d={d} /> : (
                     <>
-                        <p className="t-sm mut">Agregá preguntas de opción para armar reglas.</p>
-                        <div className="regla regla--resto"><span className="regla-resto-t">Todos</span>{resto}</div>
-                    </>
-                ) : (
-                    <>
-                        <Grid variant="list" className="reglas" ref={contenedor}>
-                            {lista.map(id => porId[id] && (
-                                <Regla key={id} r={porId[id]} i={f.reglas.indexOf(porId[id])} f={f} d={d} qs={qs} msel={msel}
-                                    rota={rotas.includes(f.reglas.indexOf(porId[id]))} ord={ord} enfocar={enfocar} />
-                            ))}
-                        </Grid>
-                        <button type="button" className="agregar agregar--sm" data-regla-add="" onClick={agregar}><Icono n="plus" />Regla</button>
-                        <div className="regla regla--resto"><span className="regla-resto-t">Todo lo demás</span>{resto}<span /></div>
+                        {qs.length > 0 && <Resumen n={choques.length} onVer={verOtro}
+                            onTodos={() => poner(corregirTodos(f), 'Sin choques. Cada lead sigue yendo a donde iba')} />}
+                        {qs.length > 0 && grupos.length > 1 && (
+                            <div className="sgr-nav" role="group" aria-label="Ver las reglas de">
+                                <button type="button" data-nav="" aria-pressed={!elegido} onClick={() => setSolo('')}>Todas<span className="num">{f.reglas.length}</span></button>
+                                {grupos.map(g => {
+                                    const mal = choques.filter(c => g.reglas.includes(c.b)).length;
+                                    return (
+                                        <button key={g.k} type="button" data-nav="" style={{ '--c': g.color }} aria-pressed={elegido === g.k} onClick={() => setSolo(elegido === g.k ? '' : g.k)}>
+                                            <Letra g={g} />{g.nombre}<span className="num">{g.reglas.length}</span>
+                                            {mal > 0 && <i title={mal + (mal === 1 ? ' choque' : ' choques')}><Icono n="alerta" s={13} />{mal}</i>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        {!qs.length && <p className="t-sm mut">Agregá preguntas de opción para armar reglas.</p>}
+                        {qs.length > 0 && vistas.map(g => {
+                            const rs = g.reglas.map(i => f.reglas[i]), cols = qs.filter(q => rs.some(r => r.cond.some(c => c.q === q.id)));
+                            const evs = new Set(rs.map(r => r.evento || '')), ev = evs.size === 1 ? buscar(d, 'eventos', [...evs][0]) : null;
+                            return (
+                                <section key={g.k} className={'sgr-grupo' + (rs.length ? '' : ' sgr-grupo--vacio')} style={{ '--c': g.color, '--n': cols.length }} aria-label={g.nombre}>
+                                    <header className="sgr-cab">
+                                        <Letra g={g} /><h3>{g.nombre}</h3>
+                                        <span className="sgr-cab-n">{rs.length ? cuantas(rs.length) : 'Ninguna regla manda leads acá'}</span>
+                                        {ev && <span className="sgr-cab-ses"><Icono n="calendar" s={14} />{ev.nombre}</span>}
+                                        {(g.g || g.k === '__sin') && <button type="button" className="cond-mas" data-regla-add={g.k} onClick={() => agregar(g.g)}><Icono n="plus" />Regla</button>}
+                                    </header>
+                                    {cols.length > 0 && <div className="sgr-cols" aria-hidden="true"><i />{cols.map(q => <span key={q.id} title={q.titulo}>{nombreCorto(q)}</span>)}<i /></div>}
+                                    {rs.length > 0 && (
+                                        <ol className="sgr-lista">
+                                            {g.reglas.map((i, j) => {
+                                                const r = f.reglas[i];
+                                                return (
+                                                    <Regla key={r.id} r={r} i={i} n={j + 1} f={f} d={d} qs={qs} cols={cols} msel={msel} abierta={abierta === r.id} sesion={!ev}
+                                                        aviso={avisoDe(i)} resaltada={aca.id === r.id ? aca.n : 0} enfocar={enfocar}
+                                                        choca={choques.filter(c => c.b === i).map(c => ({ con: c.a, nombre: nombreRegla(grupos, c.a), difiere: c.difiere, gana: destino(c.a, i), propio: destino(i, c.a) }))}
+                                                        chocan={choques.filter(c => c.a === i).map(c => ({ con: c.b, nombre: nombreRegla(grupos, c.b) }))}
+                                                        onAbrir={() => { setFormUi({ msel: null }); setAbierta(abierta === r.id ? null : r.id); }} onIr={ir} onGana={gana}
+                                                        onEliminar={() => poner(f.reglas.filter(x => x.id !== r.id), 'Regla eliminada')}
+                                                        onMudar={() => { setSolo(''); setAca(x => ({ id: r.id, n: x.n + 1 })); }} />
+                                                );
+                                            })}
+                                        </ol>
+                                    )}
+                                </section>
+                            );
+                        })}
+                        {!elegido && (
+                            <div className="sgr-resto" style={{ '--c': resto ? 'var(--border-control)' : 'var(--error)' }}>
+                                <p><b>{qs.length ? 'Todo lo demás' : 'Todos'}</b>{deResto.map(a => <span key={a.k + a.t} className={a.nivel === 'error' ? 'sgr-falta' : undefined}>{a.t}</span>)}</p>
+                                <Destino d={d} valor={f.resto} label="Estrategia" onChange={v => almacen.editar('formularios', f.id, { resto: v })} />
+                            </div>
+                        )}
                     </>
                 )}
         </section>

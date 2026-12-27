@@ -98,7 +98,7 @@ describe('PruebaSegmento', () => {
         expect(screen.getByText(/se prueba el borrador/)).toBeInTheDocument();
         fireEvent.click(screen.getByRole('radio', { name: /Prioridad B/ }));
 
-        expect(screen.getByRole('heading', { name: 'Lead, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         expect(screen.getByText(/Prioridad B · no se agenda nada/)).toBeInTheDocument();
         fireEvent.click(container.querySelector('.rv-dia:not(:disabled)'));
         fireEvent.click(container.querySelector('.rv-hora'));

@@ -105,7 +105,7 @@ describe('PantallaLead', () => {
         const { container } = render(<PantallaLead fuente={{ form }} proveedor={local()} modo="prueba" />);
         await responderContacto(container);
         elegir('Lo necesario');
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         expect(container.querySelector('.rv-hora')).toBeNull();
         elegirDia(container);
         expect(container.querySelectorAll('.rv-hora').length).toBeGreaterThan(0);
@@ -199,7 +199,7 @@ describe('PantallaLead', () => {
         // Sin confirmar ni volver a escribir nombre y WhatsApp: directo a las preguntas.
         expect(screen.getByRole('heading', { name: '¿Cuánto podés invertir?' })).toBeInTheDocument();
         elegir('Lo necesario');
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
     });
 });
 
@@ -231,7 +231,7 @@ describe('PantallaLead, el lead que ya respondió el formulario', () => {
         expect(screen.getByRole('heading', { name: 'Ya respondiste estas preguntas la última vez.' })).toBeInTheDocument();
         expect(screen.queryByText('Lo necesario')).not.toBeInTheDocument(); // sus respuestas no se muestran
         fireEvent.click(screen.getByRole('button', { name: /Sí, sigue igual/ }));
-        expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         elegirDia(container);
         expect(container.querySelectorAll('.rv-hora').length).toBeGreaterThan(0);
         // Atrás deshace el día y después vuelve a preguntarle si sigue igual; puede responder de nuevo.

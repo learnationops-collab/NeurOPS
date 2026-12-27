@@ -13,9 +13,12 @@ const f = normalForm('f', {
 const envolver = (el) => <div className="thalamus thalamus-app">{el}</div>;
 
 describe('Ruteo', () => {
-    it('avisa la regla que nunca decide', () => {
+    it('dice con cuál choca cada regla y a dónde pueden ir esos leads', () => {
         render(envolver(<Ruteo f={f} d={d} modo="reglas" msel={null} />));
-        expect(screen.getByText(/La regla 2 nunca decide: sus casos ya los toma la regla 1/)).toBeInTheDocument();
+        expect(screen.getByText('choque entre reglas')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ultra 1' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Ultra.*como hoy/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Corregir todos' })).toBeInTheDocument();
     });
     it('sin problemas lo dice', () => {
         const ok = normalForm('f', { ...f, reglas: [f.reglas[0]] });

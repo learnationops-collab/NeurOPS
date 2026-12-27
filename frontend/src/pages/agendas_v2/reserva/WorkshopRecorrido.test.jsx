@@ -120,7 +120,7 @@ describe('El link del workshop', () => {
         await elegir('radio', 'Más de 1000 USD');
         await elegir('option', 'Emprendo');
 
-        expect(screen.getByRole('heading', { name: 'Lucía, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         const [, pedido] = pedidos(HORARIOS).at(-1);
         expect(pedido.resp).toMatchObject({ inv: 'mas1000', sit: 'emprende', 'c-email': 'lucia@correo.com', 'c-nombre': 'Lucía Paz' });
         fireEvent.click(c.querySelector('.rv-dia:not(:disabled)'));
@@ -186,7 +186,7 @@ describe('El link del workshop', () => {
         await dejarDatos(c);
         await elegir('radio', 'Entre 500 y 1000 USD');
         await elegir('option', 'Estudio');
-        expect(screen.getByRole('heading', { name: 'Lucía, elegí día y horario' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Seleccioná el día' })).toBeInTheDocument();
         fireEvent.click(c.querySelector('.rv-dia:not(:disabled)'));
         fireEvent.click(c.querySelector('.rv-hora'));
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Confirmar/ })); });

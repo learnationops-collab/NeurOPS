@@ -9,13 +9,13 @@ import { segmentar } from '../../core/segmento';
 import { Icono, Sx } from '../../ui/base';
 import { textoEstrategia } from '../team/cobertura';
 import { colorGrupo } from '../stats/clasificar';
+import { gruposDeReglas, nombreCorto, nombreRegla } from './comun';
 import { Avatar, Card, Chip } from '../../../../components/standard';
 
 // Ícono de una pregunta según de qué habla (el formulario no lo guarda).
 const ICONOS = [[/invert|plata|dinero|usd|\$/i, 'sube'], [/etapa|formaci/i, 'user'], [/examen|pa[ií]s/i, 'globo'],
     [/apoyo|decid|decisi/i, 'users'], [/trabaj/i, 'clock']];
 const iconoDe = (q) => (ICONOS.find(([re]) => re.test(q.titulo)) || [null, 'opciones'])[1];
-const nombreCorto = (q) => q.corto || q.titulo.replace(/[¿?]/g, '').split(/[.,]/)[0].slice(0, 40);
 
 // Las preguntas que usa alguna regla, con al menos una respuesta escrita.
 function preguntasDeReglas(f) {
@@ -80,7 +80,7 @@ export default function RuteoSimulador({ f, d }) {
                 {/* La clave cambia con el destino: la tarjeta entra de nuevo y se nota el cambio. */}
                 <div className="sim-in" key={(ruteo.regla ?? 'resto') + ':' + ruteo.grupo}>
                     <div className="sim-top">
-                        <span className="sim-eyebrow">{regla ? 'Regla ' + (ruteo.regla + 1) : 'Todo lo demás'} · va a</span>
+                        <span className="sim-eyebrow">{regla ? 'Regla ' + nombreRegla(gruposDeReglas(f, d), ruteo.regla) : 'Todo lo demás'}</span>
                         {seg && (
                             <span className="sim-puntos" title="Puntos del segmento">
                                 <b>{seg.puntos > 0 ? '+' : ''}{seg.puntos}</b><small>puntos</small>

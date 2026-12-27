@@ -1,0 +1,152 @@
+/* Forms › Segmentación: reglas por segmento, choques y el editor de cada regla. Todo bajo .thalamus; se mide con el
+   ancho de la sección (@container), no de la ventana. */
+.thalamus .ruteo{container-type:inline-size;gap:16px}
+
+/* Resumen de choques. */
+.thalamus .sgr-ok{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:700;color:var(--success)}
+.thalamus .sgr-resumen{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--warning) 12%,transparent);border:1px solid color-mix(in srgb,var(--warning) 42%,transparent)}
+.thalamus .sgr-resumen-n{flex:none;min-width:38px;height:38px;padding:0 10px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:900;color:var(--bg-flotante);background:var(--warning)}
+.thalamus .sgr-resumen p{flex:1 1 220px;margin:0;display:grid;gap:1px;font-size:13.5px;color:var(--text-muted)}
+.thalamus .sgr-resumen p b{font-size:15px;font-weight:800;color:var(--text-on-surface)}
+
+/* Una ficha por grupo: ver solo ese. */
+.thalamus .sgr-nav{display:flex;flex-wrap:wrap;gap:8px}
+.thalamus .sgr-nav > button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 7px;border-radius:13px;border:1px solid var(--border-subtle);background:var(--mat-1);font-size:13.5px;font-weight:700;color:var(--text-on-surface);
+  transition:border-color .16s,background-color .16s,transform .16s var(--spring)}
+.thalamus .sgr-nav > button:first-child{padding-left:14px;--c:var(--text-on-surface)}
+.thalamus .sgr-nav > button:hover{border-color:var(--c)}
+.thalamus .sgr-nav > button:active{transform:scale(.97)}
+.thalamus .sgr-nav > button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.thalamus .sgr-nav > button > .num{font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-nav i{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:12.5px;font-weight:800;color:var(--warning)}
+.thalamus .sgr-letra{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+
+/* Grupo. */
+.thalamus .sgr-grupo{--cols:44px repeat(var(--n),minmax(0,1fr)) 36px;min-width:0;border-radius:20px;background:var(--hundido);border:1px solid var(--border-subtle)}
+.thalamus .sgr-cab{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:12px 12px 12px 14px}
+.thalamus .sgr-cab .sgr-letra{width:34px;height:34px;border-radius:11px;font-size:16px}
+.thalamus .sgr-cab h3{margin:0;font-size:17px;font-weight:900;letter-spacing:-.01em}
+.thalamus .sgr-cab-n,.thalamus .sgr-cab-ses{font-size:13px;font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-cab-ses{display:inline-flex;align-items:center;gap:6px}
+.thalamus .sgr-cab .cond-mas{margin-left:auto}
+.thalamus .sgr-grupo--vacio{border-style:dashed}
+.thalamus .sgr-cols{display:grid;grid-template-columns:var(--cols);padding:0 7px 8px;font-size:12.5px;font-weight:700;color:var(--text-muted)}
+.thalamus .sgr-cols span{padding:0 11px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus .sgr-lista{list-style:none;margin:0;padding:0 6px 6px;display:grid;gap:6px}
+
+/* Regla. */
+.thalamus .sgr{min-width:0;border-radius:15px;background:var(--bg-element);border:1px solid var(--border-subtle);transition:border-color .16s;scroll-margin:120px}
+.thalamus .sgr:hover{border-color:var(--border-control)}
+.thalamus .sgr--choca{border-color:color-mix(in srgb,var(--warning) 55%,transparent)}
+.thalamus :is(.sgr--abierta,.sgr--abierta:hover){border-color:var(--c)}
+.thalamus .sgr--aca{animation:rgAca 1.6s ease-out}
+@keyframes rgAca{0%,45%{box-shadow:0 0 0 3px var(--c)}100%{box-shadow:0 0 0 3px transparent}}
+.thalamus .sgr-fila{display:grid;grid-template-columns:var(--cols);width:100%;align-items:stretch;text-align:left;border-radius:14px;color:var(--text-on-surface)}
+.thalamus .sgr-n{display:grid;justify-items:center;padding-top:12px;font-size:14px;font-weight:900;color:var(--c)}
+.thalamus .sgr-cel{min-width:0;margin:5px 2px;padding:7px 8px;border-radius:10px;border:1px solid transparent}
+.thalamus .sgr-cel > small{display:none;font-size:12.5px;font-weight:700;color:var(--text-muted)}
+.thalamus .sgr-res{display:grid;gap:3px;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.thalamus .sgr-res em{font-style:normal;font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-no{padding-left:9px;border-left:2px solid var(--border-control)}
+.thalamus .sgr-cel--ojo{align-self:start;border-color:color-mix(in srgb,var(--warning) 60%,transparent);background:color-mix(in srgb,var(--warning) 12%,transparent)}
+.thalamus .sgr-falta,.thalamus .sgr-res em.sgr-falta{color:var(--error)}
+.thalamus .sgr-ver{display:grid;justify-items:center;padding-top:12px;color:var(--text-muted)}
+.thalamus .sgr-ver svg{transition:transform .22s var(--spring)}
+.thalamus .sgr--abierta .sgr-ver svg{transform:rotate(180deg)}
+.thalamus :is(.sgr-ses,.sgr-aviso,.sgr-chocan){display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;padding:0 14px 11px 54px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-aviso{color:var(--error)}
+.thalamus .sgr-aviso > svg{flex:none}
+.thalamus .sgr-aviso > span{flex:1 1 0;min-width:0}
+.thalamus .sgr-aviso-b{margin-left:auto}
+.thalamus .sgr-chocan > svg{color:var(--warning)}
+.thalamus .sgr-ir{padding:3px 0;font:inherit;font-weight:800;color:var(--text-on-surface);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--warning)}
+.thalamus .sgr-ir:hover{color:var(--warning)}
+
+/* El choque: con cuál, cuándo y a dónde mandar a esos leads. */
+.thalamus .sgr-choque{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 6px 6px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--warning) 10%,transparent)}
+.thalamus .sgr-choque > svg{flex:none;color:var(--warning)}
+.thalamus .sgr-choque p{flex:1 1 300px;margin:0;font-size:13.5px;line-height:1.45;color:var(--text-on-surface)}
+.thalamus .sgr-choque p b{font-weight:800}
+.thalamus .sgr-gana{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.thalamus .sgr-gana > span{margin-right:4px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-gana button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--bg-flotante));font-size:13.5px;font-weight:800;white-space:nowrap;color:var(--text-on-surface);
+  transition:background-color .16s,border-color .16s,transform .16s var(--spring)}
+.thalamus .sgr-gana button:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,var(--bg-flotante))}
+.thalamus .sgr-gana button:active{transform:scale(.97)}
+.thalamus .sgr-gana small{font-size:12px;font-weight:600;color:var(--text-muted)}
+
+/* Editor. */
+.thalamus .sgr-ed{display:grid;gap:14px;margin:0 6px 6px;padding:14px;border-radius:12px;background:var(--hundido);animation:rgAbre .26s var(--spring)}
+@keyframes rgAbre{from{opacity:0;transform:translateY(-8px)}}
+.thalamus .conds{display:grid;gap:8px;min-width:0}
+.thalamus .cond{display:grid;grid-template-columns:22px minmax(130px,200px) minmax(0,1fr) 30px;gap:8px;align-items:start;min-width:0}
+.thalamus .cond-y{padding-top:9px;font-size:13px;font-weight:700;color:var(--text-muted);text-align:right}
+.thalamus .cond > .ui-ibtn{margin-top:4px}
+.thalamus .cond :is(.sx,.ui-select){width:100%}
+.thalamus .cond-mas{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--text-muted);transition:color .16s,background-color .16s}
+.thalamus .conds > .cond-mas{margin-left:24px}
+.thalamus .cond-mas svg{width:14px;height:14px}
+.thalamus .cond-mas:hover{color:var(--brand-secondary);background:var(--brand-secondary-surface)}
+.thalamus .msel-caja{position:relative;min-width:0}
+.thalamus .msel{width:100%;min-height:38px;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:12px;border:1px solid var(--border-control);background:var(--bg-input);font-size:13.5px;font-weight:600;color:var(--text-on-surface);text-align:left;transition:border-color .16s}
+.thalamus .msel > span{flex:1;min-width:0}
+.thalamus .msel-fichas{display:flex;flex-wrap:wrap;gap:5px}
+.thalamus .msel-fichas i{padding:4px 9px;border-radius:8px;font-style:normal;line-height:1.3;background:var(--mat-3);overflow-wrap:anywhere}
+.thalamus .msel > svg{flex:none;color:var(--text-muted)}
+.thalamus .msel:hover{border-color:var(--text-muted)}
+.thalamus .msel--vacio{padding-left:12px;border-style:dashed;color:var(--text-muted)}
+.thalamus .msel:disabled{opacity:.5;cursor:not-allowed}
+.thalamus .msel-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:max(100%,280px);max-width:min(520px,86vw);max-height:340px;overflow:auto;padding:6px;border-radius:14px;background:var(--bg-flotante);border:1px solid var(--border-main);box-shadow:var(--shadow-main);display:grid;gap:2px}
+.thalamus .msel-op{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:10px;font-size:14px;font-weight:600;line-height:1.35;text-align:left;color:var(--text-muted)}
+.thalamus .msel-op:hover{background:var(--mat-3);color:var(--text-on-surface)}
+.thalamus .msel-op i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:6px;border:1.5px solid var(--border-control);display:grid;place-items:center}
+.thalamus .msel-op i svg{opacity:0;color:var(--on-brand)}
+.thalamus .msel-op[aria-selected="true"]{color:var(--text-on-surface)}
+.thalamus .msel-op[aria-selected="true"] i{background:var(--brand-secondary);border-color:var(--brand-secondary)}
+.thalamus .msel-op[aria-selected="true"] i svg{opacity:1}
+.thalamus .sgr-ed-pie{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.thalamus .sgr-campo{flex:1 1 220px;max-width:340px;display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.thalamus .sgr-campo > :is(.sx,.ui-select){width:100%}
+.thalamus .sgr-ed-acc{display:flex;align-items:center;gap:8px;margin-left:auto}
+.thalamus .destino{display:flex;align-items:center;gap:8px;min-width:0}
+.thalamus .destino-flecha{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.thalamus .destino :is(.sx,.ui-select){flex:1;min-width:0}
+.thalamus .destino--url :is(.input,.ui-input){flex:1;min-width:0;height:36px;padding:0 10px;font-size:13px}
+
+/* Lo que no cumple ninguna. */
+.thalamus .sgr-resto{display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:center;gap:12px 20px;padding:14px;border-radius:20px;border:1px dashed var(--c)}
+.thalamus .sgr-resto p{margin:0;display:grid;gap:3px;font-size:13px;line-height:1.45;color:var(--text-muted)}
+.thalamus .sgr-resto p b{font-size:16px;font-weight:900;color:var(--text-on-surface)}
+
+/* Angosto: cada pregunta con su nombre, una debajo de otra. */
+@container (max-width:760px){
+  .thalamus .sgr-cols{display:none}
+  .thalamus .sgr-fila{grid-template-columns:34px minmax(0,1fr) 32px}
+  .thalamus .sgr-n{grid-column:1;grid-row:1}
+  .thalamus .sgr-ver{grid-column:3;grid-row:1}
+  .thalamus .sgr-cel{grid-column:2;margin:0;padding:6px 8px;display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
+  .thalamus .sgr-cel:nth-child(2){margin-top:5px}
+  .thalamus .sgr-cel > small{display:block}
+  .thalamus .sgr-cel--libre:not(.sgr-cel--ojo){display:none}
+  .thalamus :is(.sgr-ses,.sgr-aviso,.sgr-chocan){padding-left:42px}
+  .thalamus .cond{grid-template-columns:minmax(0,1fr) 30px}
+  .thalamus .cond-y{grid-column:1 / -1;padding:0;text-align:left}
+  .thalamus .cond .msel-caja{grid-column:1 / -1}
+  .thalamus .cond > .ui-ibtn{grid-column:2;grid-row:2}
+  .thalamus .conds > .cond-mas{margin-left:0}
+  .thalamus .sgr-resto{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:520px){
+  .thalamus .sgr-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}
+  .thalamus .sgr-nav > button{flex:none}
+  .thalamus .sgr-cab{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:1px 10px}
+  .thalamus .sgr-cab > .sgr-letra{grid-row:1 / span 2}
+  .thalamus .sgr-cab > :is(h3,.sgr-cab-n,.sgr-cab-ses){grid-column:2}
+  .thalamus .sgr-cab > .cond-mas{grid-column:3;grid-row:1 / span 2;height:44px}
+  .thalamus .sgr-choque > svg{align-self:flex-start;margin-top:2px}
+  .thalamus .sgr-choque p{flex:1 1 0;min-width:calc(100% - 40px)}
+  .thalamus .sgr-gana{width:100%}
+  .thalamus .sgr-gana > span{width:100%}
+  .thalamus .sgr-gana button{flex:1 1 0;min-width:min-content;flex-direction:column;justify-content:center;gap:0;min-height:48px}
+  .thalamus .sgr-resumen .ui-btn{flex:1}
+}
