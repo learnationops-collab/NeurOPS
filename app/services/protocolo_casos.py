@@ -4,9 +4,11 @@ marcando (`lead_event_logs`, `origen='protocolo_<cual>'`, `origen_id=client_id`)
 tasas históricas (contacto, respuesta, agenda) se cuentan de los mismos renglones y cada paso se ve en el
 historial de la ficha.
 
-    bandeja ──contacto──▶ seguimiento ──respondio──▶ propuesta ──acepto──▶ grupo (Cash) / acepto (Installments)
-                              │ contacto (otra vez)      │ rechazo ──▶ mensual (cada 30 días)
-                              └──────── apago ──▶ apagado ◀── apago ──┘        reabrio ──▶ bandeja
+    bandeja ──contactado──▶ contactado ──respondio──▶ propuesta ──acepto──▶ grupo (Cash) / acepto (Installments)
+    y desde cualquiera:  seguimiento (no contestó; marcarlo otra vez suma un intento) · apago (no funcionó) · reabrio
+
+La etapa se elige a mano y cada una es un evento (ADR-W677). «contacto» y «rechazo» son de la primera versión: ya no
+se marcan, pero se siguen leyendo (el segundo contacto es un seguimiento; el rechazo, un seguimiento a 30 días).
 
 En Cash Protocol el proceso termina cuando la persona entra al grupo de WhatsApp (ADR-W673): no se agenda una
 llamada. «acepto» ahí es «entró al grupo» y cierra el caso. En Installments es «aceptó pagar» y se le sigue.
@@ -14,27 +16,28 @@ llamada. «acepto» ahí es «entró al grupo» y cierra el caso. En Installment
 from datetime import date, datetime, timedelta
 
 from app import db
-from app.models import FinancialSale, LeadEventLog, User
+from app.models import Appointment, FinancialSale, LeadEventLog, User
 
 PROTOCOLOS = ('cash', 'cuotas')
 NOMBRES = {'cash': 'Cash Protocol', 'cuotas': 'Installments Protocol'}
 PREFIJO = 'protocolo_'
-ACCIONES = ('contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
-ETAPAS = ('bandeja', 'seguimiento', 'propuesta', 'acepto', 'grupo', 'agendada', 'mensual', 'apagado', 'ganado')
+ACCIONES = ('contactado', 'contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
+ETAPAS = ('bandeja', 'contactado', 'propuesta', 'acepto', 'grupo', 'agendada', 'seguimiento', 'apagado', 'ganado')
 CERRADAS = ('grupo', 'agendada', 'apagado', 'ganado')
 
-# Días hasta el próximo seguimiento después del contacto 1, 2, 3… sin respuesta. Con `MAX_SEGUIMIENTOS`
-# contactos sin respuesta la pantalla propone apagarlo.
+# Días hasta que vuelve a tocar: después de contactarlo, y después del seguimiento 1, 2, 3… Con `MAX_SEGUIMIENTOS`
+# seguimientos sin respuesta la pantalla propone apagarlo.
+DIAS_CONTACTADO = 2
 CADENCIA = (2, 3, 5)
 MAX_SEGUIMIENTOS = 4
 DIAS_PROPUESTA = 2
-DIAS_MENSUAL = 30
+DIAS_RECHAZO = 30
 MOTIVOS_APAGADO = {
     'no_responde': 'No responde', 'no_interesa': 'No le interesa', 'sin_dinero': 'No puede pagar',
     'ya_resolvio': 'Ya lo resolvió', 'numero_malo': 'Número equivocado', 'otro': 'Otro',
 }
 TEXTO = {
-    'contacto': 'Contacto {n}', 'seguimiento': 'Pasó a seguimiento', 'respondio': 'Respondió', 'rechazo': 'Rechazó la propuesta',
+    'contactado': 'Contactado', 'contacto': 'Contacto {n}', 'seguimiento': 'Seguimiento', 'respondio': 'Respondió', 'rechazo': 'Rechazó la propuesta',
     'acepto': 'Aceptó', 'agendo': 'Agendó una llamada', 'apago': 'Apagado', 'reabrio': 'Reabierto',
 }
 TANDA = 500
@@ -42,6 +45,10 @@ TANDA = 500
 # Entre quiénes se reparte Cash Protocol mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
 # González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de baja deja de recibir.
 REPARTO = {'cash': (1143, 1147)}
+# El funnel de Thalamus de Cash Protocol y su evento: el link que se manda para agendar. Lo que se agenda ahí es lo
+# único que se cuenta como cash del protocolo. El link no dice qué es (app/agendas_v2/operacion.py, FUNNELS_RESERVADOS).
+FUNNEL_CASH = 'aceleracion'
+EVENTO_CASH = 'aceleracion-sesion'
 
 
 def origen_de(protocolo):
@@ -91,27 +98,23 @@ def estado_de(eventos, hoy=None):
         e['nota'] = (ev.get('payload') or {}).get('nota') or e['nota']  # la última nota que dejaron al marcar
         if tipo == 'reabrio':
             e.update(etapa='bandeja', intentos=0, proxima=None, motivo=None, agenda=None)
-        elif tipo == 'contacto':
+        elif tipo in ('contactado', 'contacto', 'seguimiento'):
             e['contactos'] += 1
             e['t_contacto'] = e['t_contacto'] or t
-            if e['etapa'] in ('bandeja', 'seguimiento', 'apagado'):
-                e['intentos'] = e['intentos'] + 1 if e['etapa'] == 'seguimiento' else 1
-                e.update(etapa='seguimiento', motivo=None,
-                         proxima=_mas(t, CADENCIA[min(e['intentos'], len(CADENCIA)) - 1]))
-            elif e['etapa'] in ('propuesta', 'acepto'):
-                e['intentos'] += 1
+            if tipo == 'contacto' and e['etapa'] in ('propuesta', 'acepto'):
                 e['proxima'] = _mas(t, DIAS_PROPUESTA)
-            elif e['etapa'] == 'mensual':
-                e['proxima'] = _mas(t, DIAS_MENSUAL)
-        elif tipo == 'seguimiento':  # la etapa elegida a mano desde otra (propuesta, mensual…): arranca la cadencia
-            e['t_contacto'] = e['t_contacto'] or t
-            e.update(etapa='seguimiento', intentos=1, motivo=None, agenda=None, proxima=_mas(t, CADENCIA[0]))
+            elif tipo == 'contactado' or (tipo == 'contacto' and e['etapa'] not in ('contactado', 'seguimiento')):
+                e.update(etapa='contactado', intentos=0, motivo=None, agenda=None, proxima=_mas(t, DIAS_CONTACTADO))
+            else:
+                n = e['intentos'] + 1 if e['etapa'] == 'seguimiento' else 1
+                e.update(etapa='seguimiento', intentos=n, motivo=None, agenda=None,
+                         proxima=_mas(t, CADENCIA[min(n, len(CADENCIA)) - 1]))
         elif tipo == 'respondio':
             e['t_contacto'], e['t_respuesta'] = e['t_contacto'] or t, e['t_respuesta'] or t
             e.update(etapa='propuesta', intentos=0, motivo=None, proxima=_mas(t, DIAS_PROPUESTA))
         elif tipo == 'rechazo':
             e['t_contacto'], e['t_respuesta'] = e['t_contacto'] or t, e['t_respuesta'] or t
-            e.update(etapa='mensual', intentos=0, proxima=_mas(t, DIAS_MENSUAL))
+            e.update(etapa='seguimiento', intentos=1, proxima=_mas(t, DIAS_RECHAZO))
         elif tipo == 'acepto':
             e['t_contacto'], e['t_respuesta'] = e['t_contacto'] or t, e['t_respuesta'] or t
             e['t_acepto'] = e['t_acepto'] or t
@@ -142,7 +145,7 @@ def cerrar_estado(e, cash=0.0, gano=False, agenda_futura=None, hoy=None, ahora=N
             e.update(etapa='bandeja', intentos=0, proxima=None, vuelta=True)
     e['toca'] = e['etapa'] not in CERRADAS and (e['etapa'] in ('bandeja', 'acepto')
                                                  or bool(e['proxima'] and e['proxima'] <= hoy.isoformat()))
-    e['apagar'] = e['etapa'] in ('seguimiento', 'propuesta') and e['intentos'] >= MAX_SEGUIMIENTOS
+    e['apagar'] = e['etapa'] == 'seguimiento' and e['intentos'] >= MAX_SEGUIMIENTOS
     for k in ('t_contacto', 't_respuesta', 't_acepto', 't_agenda', 't_apagado', 't_ultimo'):
         e[k] = e[k].isoformat() + 'Z' if e[k] else None
     return e
@@ -175,6 +178,40 @@ def cash_desde(marcas):
     for tanda in _tandas(por_persona):
         sumar(FinancialSale.query.filter(FinancialSale.person_uuid.in_(tanda)))
     return salida
+
+
+def agendas_del_link():
+    """Lo que se agendó con el link de Cash Protocol: [{client_id, t, fecha, asistio, cancelada, cash}], la más vieja
+    primero. El cash (neto) es lo que pagó esa persona desde que agendó y va en su primera agenda."""
+    from app.services.closer_agendas_service import derivar_estado
+
+    citas = (Appointment.query.filter(Appointment.agenda_payload.isnot(None),
+                                      Appointment.agenda_payload['funnel_id'].as_string() == FUNNEL_CASH)
+             .order_by(Appointment.created_at, Appointment.id).all())
+    primeras = {}
+    for a in citas:
+        primeras.setdefault(a.client_id, a)
+    cash = cash_desde({cid: (a.client.person_uuid if a.client else None, a.created_at) for cid, a in primeras.items() if cid})
+    ahora, salida = datetime.utcnow(), []
+    for a in citas:
+        estado = derivar_estado(a, ahora)
+        salida.append({'client_id': a.client_id, 't': a.created_at.isoformat() + 'Z' if a.created_at else None,
+                       'fecha': a.start_time.isoformat() + 'Z' if a.start_time else None,
+                       'asistio': estado in ('show_up', 'segunda_llamada'), 'cancelada': estado in ('cancelada', 'reagendada'),
+                       'cash': round(cash.get(a.client_id, 0.0), 2) if primeras.get(a.client_id) is a else 0.0})
+    return salida
+
+
+def link_de_agenda():
+    """La ruta del link para agendar (el evento de Thalamus publicado), o None si no existe o está pausado."""
+    from app.agendas_v2 import servicio
+
+    d = servicio.colecciones()
+    f = next((x for x in d['funnels'] if x['id'] == FUNNEL_CASH), None)
+    e = next((x for x in d['eventos'] if x['id'] == EVENTO_CASH), None)
+    if not f or not e or not f.get('activo') or not e.get('activo') or not servicio.version_publicada(e):
+        return None
+    return '/agendas-v2/agenda/%s/%s' % (f['slug'], e['slug'])
 
 
 def origen_asignacion(protocolo):

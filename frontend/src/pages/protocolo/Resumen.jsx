@@ -1,5 +1,5 @@
-// El resumen, en un costado que se abre y se cierra: cuánto hay pendiente, cuánta gente en cada etapa (tocar una
-// filtra la lista) y cómo viene el mes. Las estadísticas completas están en Stats.
+// El resumen, en un costado que se abre y se cierra, siempre de lo que se está filtrando: cuánta gente hay, cuánta en cada
+// etapa (tocarlas filtra; se pueden sumar varias) y cómo viene el mes. Las estadísticas completas están en Stats.
 import { useMemo } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { Button, IconButton } from '../../components/standard';
@@ -7,14 +7,21 @@ import { Humo } from '../agendas_v2/ui/base';
 import { useContar } from '../agendas_v2/secciones/stats/medir';
 import { calcular } from './cuentas';
 import { tramoDe } from './tramos';
-import { PROTOCOLOS, ayudaDe, dinero, etapasDe, pct } from './modelo';
+import { PROTOCOLOS, ayudaDe, dinero, etapasDe, hayFiltros, pasa, pct } from './modelo';
 
 const MES = { k: 'u30' };
 
-export default function Resumen({ protocolo, casos, etapa, onEtapa, onStats, onCerrar }) {
-    const s = useMemo(() => calcular(casos, tramoDe(MES)), [casos]);
-    const pendientes = useContar(s.paraHoy);
-    const cuenta = useMemo(() => { const m = {}; casos.forEach((c) => { m[c.etapa] = (m[c.etapa] || 0) + 1; }); return m; }, [casos]);
+/** `casos`: la lista sin filtrar; `filas`: las que pasan el filtro. */
+export default function Resumen({ protocolo, casos, filas, vista, onEtapa, onStats, onCerrar }) {
+    // Las etapas y el mes se miran con todos los filtros menos el de etapa: si no, las demás quedarían en cero.
+    const sinEtapa = useMemo(() => casos.filter((c) => pasa(c, vista, 'etapa')), [casos, vista]);
+    const s = useMemo(() => calcular(sinEtapa, tramoDe(MES)), [sinEtapa]);
+    const hoy = useMemo(() => calcular(filas, null), [filas]);
+    const numero = useContar(filas.length);
+    const soloToca = vista.cuales === 'toca', filtrado = hayFiltros(vista);
+    const deCuantos = soloToca ? casos.filter((c) => c.toca).length : casos.length;
+    const cuenta = useMemo(() => { const m = {}; sinEtapa.forEach((c) => { m[c.etapa] = (m[c.etapa] || 0) + 1; }); return m; }, [sinEtapa]);
+    const puestas = vista.filtros?.etapa || [];
     const max = Math.max(1, ...Object.values(cuenta));
     const tasas = [['Contacto', s.contactados, s.total], ['Respuesta', s.respondieron, s.contactados], [PROTOCOLOS[protocolo].fin.tasa, s.aceptaron, s.contactados]];
 
@@ -27,11 +34,13 @@ export default function Resumen({ protocolo, casos, etapa, onEtapa, onStats, onC
             </header>
 
             <div className="pt-res-hoy">
-                <b className="tot-n num" aria-label={`${s.paraHoy} pendientes`}>{pendientes}</b>
-                <span>pendientes</span>
+                <b className="tot-n num" aria-label={`${filas.length} ${soloToca ? 'pendientes' : 'personas'}`}>{numero}</b>
+                <span>{soloToca ? 'pendientes' : filas.length === 1 ? 'persona' : 'personas'}{filtrado && <em className="num"> de {deCuantos}</em>}</span>
                 <dl className="tot-l">
-                    <div className={s.atrasados ? 'pt-res--mal' : undefined}><dt>Atrasados</dt><dd className="num">{s.atrasados}</dd></div>
-                    <div><dt>Sin contactar</dt><dd className="num">{s.sinContactar}</dd></div>
+                    {!soloToca && <div><dt>Pendientes</dt><dd className="num">{hoy.paraHoy}</dd></div>}
+                    <div className={hoy.atrasados ? 'pt-res--mal' : undefined}><dt>Atrasados</dt><dd className="num">{hoy.atrasados}</dd></div>
+                    <div><dt>Sin contactar</dt><dd className="num">{hoy.sinContactar}</dd></div>
+                    {protocolo === 'cuotas' && <div><dt>Vencido</dt><dd className="num">{dinero(hoy.vencido)}</dd></div>}
                 </dl>
             </div>
 
@@ -39,8 +48,8 @@ export default function Resumen({ protocolo, casos, etapa, onEtapa, onStats, onC
                 <h3 className="pt-res-t">Etapas</h3>
                 <div className="pt-res-etapas">
                     {etapasDe(protocolo, cuenta).filter((e) => cuenta[e.id] || !['ganado', 'apagado'].includes(e.id)).map((e, i) => (
-                        <button key={e.id} type="button" className="pt-res-e" style={{ '--c': e.color, '--d': i * 40 + 'ms' }} aria-pressed={etapa === e.id}
-                            data-tip={ayudaDe(e.id)} onClick={() => onEtapa(etapa === e.id ? '' : e.id)}>
+                        <button key={e.id} type="button" className="pt-res-e" style={{ '--c': e.color, '--d': i * 40 + 'ms' }} aria-pressed={puestas.includes(e.label)}
+                            data-tip={ayudaDe(e.id)} onClick={() => onEtapa(e.id)}>
                             <span className="pt-res-ico" aria-hidden="true"><e.Icono size={14} /></span>
                             <span className="trunc">{e.label}</span>
                             <b className="num">{cuenta[e.id] || 0}</b>
@@ -54,7 +63,7 @@ export default function Resumen({ protocolo, casos, etapa, onEtapa, onStats, onC
                 <h3 className="pt-res-t">Últimos 30 días</h3>
                 <dl className="tot-l pt-res-mes">
                     {tasas.map(([k, a, b]) => <div key={k}><dt>{k}</dt><dd className="num">{pct(a, b)}<small>{a} de {b}</small></dd></div>)}
-                    <div><dt>{PROTOCOLOS[protocolo].dinero}</dt><dd className="num">{dinero(s.cash)}</dd></div>
+                    {protocolo === 'cuotas' && <div><dt>{PROTOCOLOS[protocolo].dinero}</dt><dd className="num">{dinero(s.cash)}</dd></div>}
                 </dl>
             </section>
 

@@ -1,5 +1,5 @@
-// El desplegable de período: atajos a la izquierda (última semana, 30 días, 2 meses…) y el calendario para un rango
-// a mano (primer clic el inicio, segundo el final). El mismo calendario de Stats de Thalamus.
+// El período: atajos (mes actual, mes pasado, 30 días…) y el calendario para un rango a mano (primer clic el inicio,
+// segundo el final). El mismo calendario de Stats de Thalamus: como desplegable en Stats y suelto dentro del filtro.
 import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEnPantalla } from '../../components/ui/useEnPantalla';
@@ -8,13 +8,12 @@ import { ATAJOS, textoDe } from './tramos';
 
 const SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-function Calendario({ valor, onElegir }) {
+export function Calendario({ valor, onElegir }) {
     const [hoy] = useState(() => medianoche(Date.now()));
     const rango = valor?.k === 'rango';
     const [mes, setMes] = useState(() => { const f = new Date(rango ? deIso(valor.hasta) : hoy); return new Date(f.getFullYear(), f.getMonth(), 1).getTime(); });
     const [inicio, setInicio] = useState(null);
     const [sobre, setSobre] = useState(null);
-    const enPantalla = useEnPantalla();
     const f = new Date(mes), y = f.getFullYear(), m = f.getMonth();
     const corrimiento = (new Date(y, m, 1).getDay() + 6) % 7;
     const dias = Array.from({ length: 42 }, (_, i) => new Date(y, m, 1 - corrimiento + i).getTime());
@@ -24,7 +23,7 @@ function Calendario({ valor, onElegir }) {
     const elegir = (t) => { if (inicio == null) setInicio(t); else onElegir({ k: 'rango', desde: aIso(Math.min(inicio, t)), hasta: aIso(Math.max(inicio, t)) }); };
 
     return (
-        <div ref={enPantalla} className="est-cal" role="dialog" aria-label="Período">
+        <>
             <div className="est-cal-otros">
                 {ATAJOS.map(([k, n]) => <button key={k} type="button" className="est-atajo" aria-pressed={valor?.k === k} onClick={() => onElegir({ k })}>{n}</button>)}
             </div>
@@ -50,13 +49,16 @@ function Calendario({ valor, onElegir }) {
                 </div>
                 <p className="est-cal-ayuda" aria-live="polite">{inicio != null ? 'Elegí el último día' : ''}</p>
             </div>
-        </div>
+        </>
     );
 }
 
-/** `valor`: {k} o {k: 'rango', desde, hasta}. `vacio`: qué dice con «Todo». */
-export default function Periodo({ valor, onChange, label = 'Período', vacio }) {
-    const sinFiltro = !!vacio && textoDe(valor) === 'Todo';
+function Flotante(props) {
+    return <div ref={useEnPantalla()} className="est-cal" role="dialog" aria-label="Período"><Calendario {...props} /></div>;
+}
+
+/** `valor`: {k} o {k: 'rango', desde, hasta}. */
+export default function Periodo({ valor, onChange, label = 'Período' }) {
     const [abierto, setAbierto] = useState(false);
     const caja = useRef(null);
     useEffect(() => {
@@ -71,10 +73,10 @@ export default function Periodo({ valor, onChange, label = 'Período', vacio }) 
         <div className="est-per pt-per" ref={caja}>
             <button type="button" className="ui-select" aria-haspopup="dialog" aria-expanded={abierto} aria-label={`${label}: ${textoDe(valor)}`} onClick={() => setAbierto((x) => !x)}>
                 <span className="ui-select__icon" style={{ color: 'var(--brand-secondary)' }}><CalendarDays size={15} aria-hidden="true" /></span>
-                <span className={'ui-select__value' + (sinFiltro ? ' ui-select__value--empty' : '')}>{sinFiltro ? vacio : textoDe(valor)}</span>
+                <span className="ui-select__value">{textoDe(valor)}</span>
                 <ChevronDown size={14} aria-hidden="true" />
             </button>
-            {abierto && <Calendario valor={valor} onElegir={(p) => { setAbierto(false); onChange(p); }} />}
+            {abierto && <Flotante valor={valor} onElegir={(p) => { setAbierto(false); onChange(p); }} />}
         </div>
     );
 }

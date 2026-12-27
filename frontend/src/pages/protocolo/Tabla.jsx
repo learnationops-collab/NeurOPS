@@ -1,17 +1,18 @@
 // La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
 // se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, MessageCircle, StickyNote, UserX } from 'lucide-react';
-import { Avatar, Button, Select } from '../../components/standard';
+import { ChevronDown, ChevronUp, MessageCircle, Plus, StickyNote, UserX } from 'lucide-react';
+import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
-import Acciones, { useProceso } from './Acciones';
-import { COLUMNAS, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, pasoPara, resultadoDe, segmentoDe } from './modelo';
+import { useProceso } from './Acciones';
+import { COLUMNAS, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, resultadoDe, segmentoDe } from './modelo';
 
 const TANDA = 80;
 const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
 const OPCIONES = { cash: opciones('cash'), cuotas: opciones('cuotas') };
-/** La última nota que dejaron al marcar un paso. */
-const Nota = ({ texto }) => (texto ? <span className="pt-nota-i" tabIndex={0} role="note" aria-label={`Nota: ${texto}`} data-tip={`Nota|${texto.replace(/\|/g, '/')}`}><StickyNote size={12} aria-hidden="true" /></span> : null);
+// A quien ya está en seguimiento se le suma otro intento desde la misma lista.
+const OTRO = { value: 'otro', label: 'Otro seguimiento', icon: <Plus size={14} style={{ color: 'var(--pt-seguimiento)' }} aria-hidden="true" /> };
+const CON_OTRO = Object.fromEntries(Object.entries(OPCIONES).map(([p, l]) => [p, l.flatMap((o) => (o.value === 'seguimiento' ? [o, OTRO] : [o]))]));
 const nada = <span className="pt-sin">–</span>;
 const parar = (e) => e.stopPropagation();
 
@@ -22,28 +23,18 @@ function Tilde({ checked, mixto = false, onChange, label }) {
     );
 }
 
-/** La etapa, solo para leer (el panel de la persona). */
-export function ChipEtapa({ caso, tope }) {
-    const e = etapaDe(caso.etapa), detalle = detalleDeEtapa(caso, tope);
-    return (
-        <span className={'pt-etapa' + (atrasado(caso) ? ' pt-etapa--tarde' : '')} style={{ '--c': e.color }}>
-            <span className="pt-etapa-n"><e.Icono size={13} aria-hidden="true" />{e.label}</span>
-            {detalle && <small className="num">{detalle}</small>}
-        </span>
-    );
-}
-
-/** La etapa de la fila: tocarla abre la lista y elegir otra la cambia. «Pagó» y «Salió» las pone el sistema. */
+/** La etapa de la fila: tocarla abre la lista y elegir otra la mueve. «Pagó» y «Salió» las pone el sistema. */
 export function Etapa({ caso, protocolo, tope, onPaso }) {
     const e = etapaDe(caso.etapa), detalle = detalleDeEtapa(caso, tope);
     const [fase, correr] = useProceso();
-    const elegir = (id) => { const clave = pasoPara(caso, id); if (clave) correr((op) => onPaso(clave, op)); };
+    const lista = (caso.etapa === 'seguimiento' ? CON_OTRO : OPCIONES)[protocolo];
+    const elegir = (id) => correr((op) => onPaso(id === 'otro' ? 'seguimiento' : id, op));
     return (
         <span className={'pt-etapa' + (atrasado(caso) ? ' pt-etapa--tarde' : '')} style={{ '--c': e.color }} data-fase={fase || undefined} onClick={parar} onKeyDown={parar}>
-            {OPCIONES[protocolo].some((o) => o.value === caso.etapa)
-                ? <Select size="sm" className="pt-etapa-sel" label={`Etapa de ${caso.nombre || 'la persona'}`} value={caso.etapa} options={OPCIONES[protocolo]} onChange={elegir} disabled={!!fase} />
+            {lista.some((o) => o.value === caso.etapa)
+                ? <Select size="sm" className="pt-etapa-sel" label={`Etapa de ${caso.nombre || 'la persona'}`} value={caso.etapa} options={lista} onChange={elegir} disabled={!!fase} />
                 : <span className="pt-etapa-n"><e.Icono size={13} aria-hidden="true" />{e.label}</span>}
-            {(detalle || caso.nota) && <small className="num">{detalle}<Nota texto={caso.nota} /></small>}
+            {detalle && <small className="num">{detalle}</small>}
         </span>
     );
 }
@@ -68,19 +59,24 @@ export function Asignado({ caso, equipo, onAsignar }) {
 }
 
 /** Cuánto dijo que puede invertir, en cuatro escalones. */
-function Nivel({ caso }) {
+export function Nivel({ caso, solo = false }) {
     if (caso.inversion_nivel == null) return <span className="pt-sin">–</span>;
     return (
-        <span className="pt-nivel" data-tip={caso.inversion}>
+        <span className="pt-nivel" data-tip={solo ? undefined : caso.inversion}>
             <span className="pt-nivel-b" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= caso.inversion_nivel ? 'on' : undefined} />)}</span>
-            <span>{caso.inversion}</span>
+            {!solo && <span>{caso.inversion}</span>}
         </span>
     );
+}
+/** El segmento, con la letra y el color de Agendas. */
+export function LetraSegmento({ caso }) {
+    const s = segmentoDe(caso);
+    return <span className={'seg-letra' + (s.k === 'Alfa' ? ' seg-letra--alfa' : '')} style={{ '--c': s.c }} data-tip={s.n}>{s.letra}</span>;
 }
 
 const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa };
 const CELDAS = {
-    segmento: (c) => { const s = segmentoDe(c); return <span className="seg-letra" style={{ '--c': s.c }} data-tip={s.n}>{s.letra}</span>; },
+    segmento: (c) => <LetraSegmento caso={c} />,
     telefono: (c) => {
         const wa = linkWhatsApp(c.telefono);
         if (!c.telefono) return nada;
@@ -118,7 +114,7 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                 <button type="button" onClick={() => onOrden(k)}>{n}{orden.k === k && orden.asc ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}</button>
                             </th>
                         ))}
-                        <th scope="col" className="pt-c-acc"><span className="pt-vh">Paso</span></th>
+                        <th scope="col" className="pt-c-acc"><span className="pt-vh">Nota</span></th>
                     </tr>
                 </thead>
                 {tramos.map(({ g, filas }) => {
@@ -153,7 +149,10 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                                 : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} /> : CELDAS[k](c)}
                                         </td>
                                     ))}
-                                    <td className="pt-c-acc"><Acciones caso={c} protocolo={protocolo} onPaso={(clave, op) => onPaso([c], clave, op)} /></td>
+                                    <td className="pt-c-acc" onClick={parar}>
+                                        <IconButton size="sm" className={'pt-con-nota' + (c.nota ? ' pt-con-nota--hay' : '')} label={c.nota ? `Nota: ${c.nota}` : 'Marcar con nota'} data-tip={c.nota ? `Nota|${c.nota.replace(/\|/g, '/')}` : 'Marcar con nota|Escribí qué pasó y elegí la etapa.'}
+                                            icon={<StickyNote size={15} aria-hidden="true" />} onClick={() => onPaso([c], null, { conNota: true })} />
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

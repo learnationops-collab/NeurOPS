@@ -1,17 +1,19 @@
-// Stats de Cash Protocol, con las tarjetas de Stats de Thalamus: el cash, las tres tasas (contacto, respuesta y llegar al final: el grupo o aceptar pagar)
+// Stats de Cash Protocol, con las tarjetas de Stats de Thalamus: el cash (en Sales calls, solo lo que entró por el link propio de
+// la agenda, ADR-W677), las tres tasas (contacto, respuesta y llegar al final: el grupo o aceptar pagar)
 // con el embudo y lo que se pierde en cada paso, en qué intento responden, por qué se apagan, quién marcó qué y los
 // pasos por día. Los títulos dicen qué se mide; la lectura está en la lamparita.
 import { useMemo } from 'react';
-import { BarChart3, Lightbulb } from 'lucide-react';
+import { BarChart3, CalendarPlus, Lightbulb } from 'lucide-react';
 import { Avatar, Button, EmptyState, Segmented, BRAND_AURA } from '../../components/standard';
 import { Humo } from '../agendas_v2/ui/base';
 import { useContar } from '../agendas_v2/secciones/stats/medir';
 import Periodo from './Periodo';
-import { calcular } from './cuentas';
+import { copiarAgenda } from './Acciones';
+import { calcular, delLink } from './cuentas';
 import { tramoDe } from './tramos';
 import { PROTOCOLOS, dinero, fechaCorta, pct } from './modelo';
 
-const SERIES = [['contactos', 'Contactos', 'var(--pt-seguimiento)'], ['respuestas', 'Respuestas', 'var(--pt-propuesta)'], ['cierres', null, 'var(--pt-grupo)']];
+const SERIES = [['contactos', 'Contactos', 'var(--pt-contactado)'], ['respuestas', 'Respuestas', 'var(--pt-propuesta)'], ['cierres', null, 'var(--pt-grupo)']];
 const AURAS = {
     flujo: ['var(--fc-violeta)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)'],
     azul: ['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)'],
@@ -32,11 +34,32 @@ function Grafico({ t, idea, clase = '', aura = BRAND_AURA, children }) {
 }
 const Nada = ({ children }) => <p className="g-nada">{children}</p>;
 
-function Total({ def, s, protocolo }) {
+/** El cash de Sales calls: lo que pagó quien agendó con el link propio. Sin agendas todavía, el link para mandar. */
+function CashDelLink({ t, l, link }) {
+    const v = useContar(Math.round(l.cash));
+    return (
+        <Grafico t={t} clase="tot">
+            {l.agendaron ? (
+                <>
+                    <b className="tot-n pt-cash num" aria-label={dinero(l.cash)}>{dinero(v)}</b>
+                    <p className="tot-df"><small>de quienes agendaron con el link</small></p>
+                    <dl className="tot-l">{[['Agendaron', l.agendaron], ['Asistieron', l.asistieron], ['Pagaron', l.pagaron], ['Por venta', l.ticket ? dinero(l.ticket) : '–']].map(([k, x]) => <div key={k}><dt>{k}</dt><dd className="num">{x}</dd></div>)}</dl>
+                </>
+            ) : (
+                <div className="pt-sin-link">
+                    <span className="icono-m" aria-hidden="true"><CalendarPlus size={19} /></span>
+                    <b>Sin agendas en este período</b>
+                    <p>El cash se cuenta de quienes agendan con el link de Cash Protocol.</p>
+                    {link && <Button icon={<CalendarPlus size={15} aria-hidden="true" />} onClick={() => copiarAgenda(link)}>Copiar el link</Button>}
+                </div>
+            )}
+        </Grafico>
+    );
+}
+
+function Total({ def, s }) {
     const v = useContar(Math.round(s.cash));
-    const filas = protocolo === 'cuotas'
-        ? [['Pagaron', s.pagaron], ['Siguen vencidos', dinero(s.vencido)], ['Pendientes hoy', s.paraHoy]]
-        : [['Pagaron', s.pagaron], ['Por venta', s.ticket ? dinero(s.ticket) : '–'], ['Pendientes hoy', s.paraHoy]];
+    const filas = [['Pagaron', s.pagaron], ['Siguen vencidos', dinero(s.vencido)], ['Pendientes hoy', s.paraHoy]];
     return (
         <Grafico t={def.dinero} clase="tot">
             <b className="tot-n pt-cash num" aria-label={dinero(s.cash)}>{dinero(v)}</b>
@@ -110,14 +133,14 @@ function Motivos({ items }) {
     );
 }
 
-function PorPersona({ gente, fin }) {
+function PorPersona({ gente, fin, conCash }) {
     const max = Math.max(1, ...gente.map((g) => g.contactos));
     return (
         <div className="pp">
             {gente.map((g, i) => (
                 <div key={g.id} className="pp-f" style={{ '--c': 'var(--brand-secondary)', '--d': i * 70 + 'ms' }}>
                     <Avatar name={g.nombre} />
-                    <span className="pp-n"><b className="trunc">{g.nombre}</b>{g.cash > 0 && <em className="pp-rol num">{dinero(g.cash)}</em>}</span>
+                    <span className="pp-n"><b className="trunc">{g.nombre}</b>{conCash && g.cash > 0 && <em className="pp-rol num">{dinero(g.cash)}</em>}</span>
                     <span className="pp-df pt-pp-mas num">{g.respuestas} resp. · {g.cierres} {fin}</span>
                     <span className="pp-v num"><b>{g.contactos}</b></span>
                     <span className="pp-pista"><i style={{ width: (g.contactos / max) * 100 + '%' }} /></span>
@@ -153,7 +176,8 @@ function Actividad({ dias, fin }) {
 
 export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr }) {
     const datos = fuentes[cual], def = PROTOCOLOS[cual];
-    const s = useMemo(() => (datos ? calcular(datos.casos, tramoDe(periodo), { personas: datos.personas, motivos: datos.motivos, cierre: def.fin.embudo }) : null), [datos, periodo, def]);
+    const s = useMemo(() => (datos ? calcular(datos.casos, tramoDe(periodo), { personas: datos.personas, motivos: datos.motivos, cierre: def.fin.embudo, conPago: cual === 'cuotas' }) : null), [datos, periodo, def, cual]);
+    const link = useMemo(() => delLink(datos?.agendas, tramoDe(periodo)), [datos, periodo]);
     const barra = (
         <div className="est-barra">
             <Segmented label="De qué" value={cual} onChange={onCual} options={Object.values(PROTOCOLOS).map((p) => ({ value: p.id, label: p.corto }))} />
@@ -161,7 +185,7 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
         </div>
     );
     if (!s) return <>{barra}<EmptyState icon={<span className="icono-m"><BarChart3 size={19} aria-hidden="true" /></span>} title="Cargando estadísticas…" /></>;
-    const hayPasos = s.contactados > 0 || s.gente.length > 0 || s.motivos.length > 0;
+    const hayPasos = s.contactados > 0 || s.gente.length > 0 || s.motivos.length > 0 || link.agendaron > 0;
     if (!hayPasos) {
         return (
             <>
@@ -180,11 +204,11 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
         <>
             {barra}
             <div className="est-grid" key={cual}>
-                <Total def={def} s={s} protocolo={cual} />
-                <Grafico t="Del contacto al pago" clase="g-flujo" aura={AURAS.flujo} idea={fuga.cae ? `La mayor caída está al llegar a «${fuga.k}»: se quedan ${fuga.cae} en el camino.` : null}>
+                {cual === 'cash' ? <CashDelLink t={def.dinero} l={link} link={datos.link} /> : <Total def={def} s={s} />}
+                <Grafico t={cual === 'cash' ? 'Del contacto al grupo' : 'Del contacto al pago'} clase="g-flujo" aura={AURAS.flujo} idea={fuga.cae ? `La mayor caída está al llegar a «${fuga.k}»: se quedan ${fuga.cae} en el camino.` : null}>
                     <div className="pt-flujo">
                         <div className="pt-tasas">
-                            <Tasa n="Contacto" a={s.contactados} b={s.total} de="en la lista" c="var(--pt-seguimiento)" />
+                            <Tasa n="Contacto" a={s.contactados} b={s.total} de="en la lista" c="var(--pt-contactado)" />
                             <Tasa n="Respuesta" a={s.respondieron} b={s.contactados} de="contactados" c="var(--pt-propuesta)" />
                             <Tasa n={def.fin.tasa} a={s.aceptaron} b={s.contactados} de="contactados" c="var(--pt-grupo)" />
                         </div>
@@ -198,7 +222,7 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
                     {s.motivos.length ? <Motivos items={s.motivos} /> : <Nada>Nadie apagado en este período</Nada>}
                 </Grafico>
                 <Grafico t="Contactos por persona" clase="g-media" aura={AURAS.azul}>
-                    {s.gente.length ? <PorPersona gente={s.gente} fin={def.fin.gente} /> : <Nada>Nadie marcó pasos en este período</Nada>}
+                    {s.gente.length ? <PorPersona gente={s.gente} fin={def.fin.gente} conCash={cual === 'cuotas'} /> : <Nada>Nadie marcó pasos en este período</Nada>}
                 </Grafico>
                 <Grafico t="Pasos por día" clase="g-media" aura={AURAS.flujo}>
                     <Actividad dias={s.actividad} fin={def.fin.gente} />

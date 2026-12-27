@@ -6,14 +6,9 @@ import { Avatar, IconButton, TextArea, toast } from '../../components/standard';
 import { Bandera, Humo } from '../agendas_v2/ui/base';
 import api from '../../services/api';
 import { mensajeDeError } from '../../components/ficha/fichaApi';
-import Acciones from './Acciones';
-import { Asignado, Etapa, UltimaCall } from './Tabla';
-import { ACCIONES, dinero, etapaDe, fechaHora, linkInstagram, linkWhatsApp, segmentoDe } from './modelo';
-
-const PASOS = { contacto: 'Contacto', seguimiento: 'Pasó a seguimiento', respondio: 'Respondió', rechazo: 'Rechazó', acepto: 'Aceptó', agendo: 'Call agendada', apago: 'Apagado', reabrio: 'Reabierto' };
-const ICONO_PASO = { contacto: ACCIONES.contacto.Icono, seguimiento: ACCIONES.seguimiento.Icono, respondio: ACCIONES.respondio.Icono, rechazo: ACCIONES.rechazo.Icono,
-    acepto: ACCIONES.acepto.Icono, agendo: etapaDe('agendada').Icono, apago: ACCIONES.apago.Icono, reabrio: ACCIONES.reabrio.Icono };
-const ETAPA_DE_PASO = { contacto: 'seguimiento', seguimiento: 'seguimiento', respondio: 'propuesta', rechazo: 'mensual', acepto: 'acepto', agendo: 'agendada', apago: 'apagado', reabrio: 'bandeja' };
+import { Links, Pasos } from './Acciones';
+import { Asignado, LetraSegmento, UltimaCall } from './Tabla';
+import { EVENTOS, atrasado, detalleDeEtapa, dinero, etapaDe, fechaHora, linkInstagram, linkWhatsApp } from './modelo';
 
 function datosDe(caso, protocolo) {
     const comunes = [['Número', caso.telefono], ['Inversión', caso.inversion], ['Formación', caso.formacion], ['Examen', caso.examen],
@@ -25,7 +20,7 @@ function datosDe(caso, protocolo) {
     return [...propios, ...comunes].filter(([, v]) => v != null && v !== '');
 }
 
-export default function PanelPersona({ protocolo, caso, tope, equipo, onAsignar, onCerrar, onPaso, onFicha }) {
+export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAsignar, onCerrar, onPaso, onFicha }) {
     const [mas, setMas] = useState(null);
     const [nota, setNota] = useState('');
     const [guardando, setGuardando] = useState(false);
@@ -56,15 +51,15 @@ export default function PanelPersona({ protocolo, caso, tope, equipo, onAsignar,
     };
     const copiar = () => navigator.clipboard?.writeText(caso.telefono).then(() => toast('Número copiado'), () => toast('No se pudo copiar', 'error'));
 
-    const wa = linkWhatsApp(caso.telefono), ig = linkInstagram(caso.ig), seg = segmentoDe(caso);
+    const wa = linkWhatsApp(caso.telefono), ig = linkInstagram(caso.ig), detalle = detalleDeEtapa(caso, tope);
     const hilo = mas && !mas.error ? [
         ...mas.historial.map((h) => ({ ...h, k: 'p' + h.id, paso: true })),
         ...mas.notas.map((n) => ({ ...n, k: 'n' + n.id })),
     ].sort((a, b) => (a.t < b.t ? 1 : -1)) : [];
     const contexto = [['Objeción', caso.objecion], ['Por qué no cerró', caso.no_cierre]].filter(([, v]) => v);
-    // Elegir la etapa también lleva la nota escrita. Si el paso quedó, el campo se vacía.
-    const paso = async (clave, op) => {
-        const ok = await onPaso([caso], clave, { ...op, nota: nota.trim() || undefined });
+    // La nota escrita viaja con la etapa que se elija. Si el paso quedó, el campo se vacía.
+    const paso = async (etapa, op) => {
+        const ok = await onPaso([caso], etapa, { ...op, nota: nota.trim() || undefined });
         if (ok) setNota('');
         return ok;
     };
@@ -76,17 +71,14 @@ export default function PanelPersona({ protocolo, caso, tope, equipo, onAsignar,
                 <Avatar name={caso.nombre} size="lg" color={etapaDe(caso.etapa).color} />
                 <div className="pt-persona-id">
                     <h2>{caso.nombre || 'Sin nombre'}</h2>
-                    <span className="pt-persona-de"><Bandera c={caso.pais} />{caso.pais_nombre}<span className="seg-letra" style={{ '--c': seg.c }} data-tip={seg.n}>{seg.letra}</span></span>
+                    <span className="pt-persona-de"><Bandera c={caso.pais} />{caso.pais_nombre}<LetraSegmento caso={caso} /></span>
                 </div>
                 <IconButton size="sm" label="Cerrar" icon={<X size={16} aria-hidden="true" />} onClick={onCerrar} />
             </header>
 
             <div className="pt-lado-cuerpo">
                 <div className="pt-persona-fila">
-                    <div className="pt-persona-est">
-                        <Etapa caso={caso} protocolo={protocolo} tope={tope} onPaso={paso} />
-                        <Asignado caso={caso} equipo={equipo} onAsignar={onAsignar} />
-                    </div>
+                    <Asignado caso={caso} equipo={equipo} onAsignar={onAsignar} />
                     <div className="pt-contacto">
                         {wa && <a className="ui-ibtn ui-ibtn--sm pt-wa" href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" data-tip={`Abrir WhatsApp|${caso.telefono}`}><MessageCircle size={15} aria-hidden="true" /></a>}
                         {caso.telefono && <IconButton size="sm" label="Copiar el número" data-tip={`Copiar el número|${caso.telefono}`} icon={<Copy size={15} aria-hidden="true" />} onClick={copiar} />}
@@ -95,16 +87,20 @@ export default function PanelPersona({ protocolo, caso, tope, equipo, onAsignar,
                         {(mas?.appointment_id || caso.appointment_id) && (
                             <IconButton size="sm" label="Ficha completa" data-tip="Abrir la ficha completa" icon={<ExternalLink size={15} aria-hidden="true" />} onClick={() => onFicha(mas?.appointment_id || caso.appointment_id)} />
                         )}
+                        {protocolo === 'cash' && <Links link={link} size="sm" />}
                     </div>
                 </div>
 
-                {/* La nota va antes que los pasos: lo escrito viaja con el paso que se toque, o se guarda sola. */}
+                {/* La nota va antes que las etapas: lo escrito viaja con la que se toque, o se guarda solo. */}
                 <form className="pt-nota" onSubmit={guardarNota}>
-                    <TextArea aria-label="Nota" name="nota" maxLength={500} placeholder="Qué pasó… se guarda con el paso que marques" value={nota} onChange={(e) => setNota(e.target.value)}
+                    <TextArea aria-label="Nota" name="nota" maxLength={500} placeholder="Qué pasó… se guarda con la etapa que elijas" value={nota} onChange={(e) => setNota(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) guardarNota(e); }} />
                     <IconButton type="submit" label="Guardar solo la nota" data-tip="Guardar solo la nota" icon={<SendHorizontal size={16} aria-hidden="true" />} disabled={!nota.trim() || guardando} />
                 </form>
-                <Acciones caso={caso} protocolo={protocolo} grande nota={nota} onPaso={paso} />
+                <section className="pt-mover" aria-label="Etapa">
+                    <h3>Etapa{detalle && <small className={'num' + (atrasado(caso) ? ' pt-mover--tarde' : '')}>{detalle}</small>}</h3>
+                    <Pasos casos={[caso]} protocolo={protocolo} onPaso={paso} />
+                </section>
 
                 {protocolo === 'cash' && caso.fecha && (
                     <div className="pt-ultima">
@@ -132,12 +128,13 @@ export default function PanelPersona({ protocolo, caso, tope, equipo, onAsignar,
                     {mas && !mas.error && !hilo.length && <p className="pt-hilo-carga">Todavía no se marcó ningún paso.</p>}
                     <ol>
                         {hilo.map((h, i) => {
-                            const Icono = h.paso ? ICONO_PASO[h.tipo] || StickyNote : StickyNote;
+                            const [texto, etapa] = h.tipo === 'acepto' && protocolo === 'cash' ? ['En el grupo', 'grupo'] : EVENTOS[h.tipo] || [h.tipo, 'bandeja'];
+                            const e = etapaDe(etapa), Icono = h.paso ? e.Icono : StickyNote;
                             return (
-                                <li key={h.k} className={h.paso ? 'pt-ev' : 'pt-ev pt-ev--nota'} style={{ '--c': h.paso ? etapaDe(h.tipo === 'acepto' && protocolo === 'cash' ? 'grupo' : ETAPA_DE_PASO[h.tipo]).color : 'var(--text-muted)', '--d': Math.min(i, 8) * 30 + 'ms' }}>
+                                <li key={h.k} className={h.paso ? 'pt-ev' : 'pt-ev pt-ev--nota'} style={{ '--c': h.paso ? e.color : 'var(--text-muted)', '--d': Math.min(i, 8) * 30 + 'ms' }}>
                                     <span className="pt-ev-ico" aria-hidden="true"><Icono size={13} /></span>
                                     <div>
-                                        <p>{h.paso ? <>{(h.tipo === 'acepto' && protocolo === 'cash' ? ACCIONES.grupo.label : PASOS[h.tipo]) || h.tipo}{h.motivo && <span className="pt-ev-mot"> · {h.motivo}</span>}</> : h.texto}</p>
+                                        <p>{h.paso ? <>{texto}{h.motivo && <span className="pt-ev-mot"> · {h.motivo}</span>}</> : h.texto}</p>
                                         {h.paso && h.nota && <p className="pt-ev-nota">{h.nota}</p>}
                                         <small>{h.por} · <time dateTime={h.t}>{fechaHora(h.t)}</time></small>
                                     </div>

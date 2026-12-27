@@ -1,14 +1,22 @@
-// Lo que se puede marcar en un caso. El botón muestra el proceso: tilda y recién ahí la fila se mueve. En la tabla va
-// solo el paso que toca (el resto se elige en la etapa) con «marcar con nota» al lado; en el panel, todos. El link del
-// grupo de WhatsApp (ADR-W673) se copia desde el encabezado y desde el panel.
+// Pasar a alguien de etapa (ADR-W677): la etapa es el control. En la tabla se elige en su columna; acá están las mismas
+// etapas como botones, para el panel de la persona, las filas tildadas y la ventana de marcar con nota.
 import { useEffect, useRef, useState } from 'react';
-import { Check, Link2, PowerOff, StickyNote } from 'lucide-react';
-import { Button, IconButton, Modal, ModalHeader, TextArea, toast } from '../../components/standard';
-import { ACCIONES, GRUPO_WHATSAPP, accionesDe, accionesEnComun } from './modelo';
+import { CalendarPlus, Check, PowerOff, StickyNote, Users } from 'lucide-react';
+import { IconButton, Modal, ModalHeader, TextArea, toast } from '../../components/standard';
+import { GRUPO_WHATSAPP, destinosDe, elegiblesDe, etapaDe } from './modelo';
 
-const iconoDe = (clave, s = 15) => { const { Icono } = ACCIONES[clave]; return <Icono size={s} aria-hidden="true" />; };
-export const copiarGrupo = () => navigator.clipboard?.writeText(GRUPO_WHATSAPP).then(() => toast('Link del grupo copiado', 'success'), () => toast('No se pudo copiar el link', 'error'));
-const CON_LINK = ['seguimiento', 'propuesta', 'mensual'];
+const copiar = (texto, aviso) => navigator.clipboard?.writeText(texto).then(() => toast(aviso, 'success'), () => toast('No se pudo copiar el link', 'error'));
+export const copiarAgenda = (link) => copiar(window.location.origin + link, 'Link para agendar copiado');
+
+/** Los dos links que se le mandan a la gente de Cash: el grupo de WhatsApp y la agenda propia (`link`, si está publicada). */
+export function Links({ link, size }) {
+    return (
+        <>
+            <IconButton size={size} label="Copiar el link del grupo de WhatsApp" data-tip="Copiar el link del grupo" icon={<Users size={16} aria-hidden="true" />} onClick={() => copiar(GRUPO_WHATSAPP, 'Link del grupo copiado')} />
+            {link && <IconButton size={size} label="Copiar el link para agendar" data-tip="Copiar el link para agendar|Lo que entra por ahí queda como Cash Protocol." icon={<CalendarPlus size={16} aria-hidden="true" />} onClick={() => copiarAgenda(link)} />}
+        </>
+    );
+}
 
 /** El estado de un paso en curso: `[fase, correr]`. `fase` es null, 'yendo' o 'hecho'. */
 export function useProceso() {
@@ -23,45 +31,37 @@ export function useProceso() {
     return [fase, correr];
 }
 
-/** `onPaso(clave, { alHecho, nota, conNota })`: contacto, seguir, respondio, grupo, acepto, rechazo, reabrio o apago
- *  (pide motivo). `nota`: lo escrito en el panel viaja con el paso. `conNota`: abre la ventana para escribirla antes. */
-export default function Acciones({ caso, protocolo, onPaso, grande = false, nota = '' }) {
-    const claves = accionesDe(caso, protocolo);
+/** Las etapas como botones. Con una sola persona, la suya va marcada; volver a tocar «Seguimiento» suma un intento.
+ *  `onPaso(etapa, { alHecho })`. */
+export function Pasos({ casos, protocolo, onPaso }) {
     const [fase, correr] = useProceso();
     const [cual, setCual] = useState(null);
-    if (!claves.length) return null;
-    const parar = (e) => e.stopPropagation();
-    const dar = (clave) => { setCual(clave); correr((op) => onPaso(clave, { ...op, nota: nota.trim() || undefined })); };
-    const conLink = protocolo === 'cash' && CON_LINK.includes(caso.etapa);
+    const suya = casos.length === 1 ? casos[0].etapa : null;
     return (
-        <div className={'pt-acc' + (grande ? ' pt-acc--grande' : '')} onClick={parar} onKeyDown={parar} role="group" aria-label="Pasos">
-            {(grande ? claves : claves.slice(0, 1)).map((clave, i) => {
-                const def = ACCIONES[clave], mia = fase && cual === clave ? fase : undefined;
+        <div className="pt-pasos" role="group" aria-label="Pasar a">
+            {(suya ? elegiblesDe(protocolo) : destinosDe(casos, protocolo)).map((id, i) => {
+                const e = etapaDe(id), mia = fase && cual === id ? fase : undefined, actual = suya === id, otra = actual && id === 'seguimiento';
                 return (
-                    <Button key={clave} variant={grande && i === 0 ? 'primary' : 'secondary'} size={grande ? 'md' : 'sm'} className="pt-paso" data-fase={mia} aria-busy={mia === 'yendo' || undefined}
-                        icon={mia === 'yendo' ? <i className="pt-rueda" aria-hidden="true" /> : mia === 'hecho' ? <Check size={15} className="pt-tic" aria-hidden="true" /> : iconoDe(clave)}
-                        data-tip={grande ? undefined : def.tip} onClick={() => dar(clave)}>
-                        {def.label}
-                    </Button>
+                    <button key={id} type="button" className="pt-paso" style={{ '--c': e.color, '--d': i * 30 + 'ms' }} data-fase={mia} aria-pressed={actual} aria-busy={mia === 'yendo' || undefined}
+                        disabled={actual && !otra} data-tip={otra ? 'Sumar otro seguimiento' : undefined} onClick={() => { setCual(id); correr((op) => onPaso(id, op)); }}>
+                        {mia === 'yendo' ? <i className="pt-rueda" aria-hidden="true" /> : mia === 'hecho' ? <Check size={15} className="pt-tic" aria-hidden="true" /> : <e.Icono size={15} aria-hidden="true" />}
+                        {e.label}
+                    </button>
                 );
             })}
-            {!grande && <IconButton size="sm" className="pt-con-nota" label="Marcar con nota" data-tip="Marcar con nota|Escribí qué pasó antes de marcar el paso." icon={<StickyNote size={15} aria-hidden="true" />} onClick={() => onPaso(null, { conNota: true })} />}
-            {grande && conLink && <Button variant="secondary" size="md" icon={<Link2 size={15} aria-hidden="true" />} onClick={copiarGrupo}>Link del grupo</Button>}
         </div>
     );
 }
 
 /**
- * La ventana de un paso con nota: se escribe qué pasó y se toca el paso (tocar ya lo marca). Apagar pide además el
- * motivo, que también marca al tocarlo. `paso`: 'apago' si ya se eligió apagar; si no, se ofrecen los pasos posibles.
- * `onMarcar(clave, { nota, motivo })`.
+ * La ventana de marcar con nota: se escribe qué pasó y se toca la etapa (tocar ya la marca). Apagar pide además el
+ * motivo, que también marca al tocarlo. `paso`: 'apagado' si ya se eligió. `onMarcar(etapa, { nota, motivo })`.
  */
 export function VentanaPaso({ casos, protocolo, paso = null, notaInicial = '', motivos, onMarcar, onCerrar }) {
     const [nota, setNota] = useState(notaInicial);
-    const [apagando, setApagando] = useState(paso === 'apago');
-    const claves = accionesEnComun(casos, protocolo);
+    const [apagando, setApagando] = useState(paso === 'apagado');
     const quien = casos.length > 1 ? `${casos.length} personas` : casos[0]?.nombre;
-    const dar = (clave, motivo) => onMarcar(clave, { nota: nota.trim() || undefined, ...(motivo ? { motivo } : {}) });
+    const dar = async (etapa, motivo) => onMarcar(etapa, { nota: nota.trim() || undefined, ...(motivo ? { motivo } : {}) });
     return (
         <Modal onClose={onCerrar} className="pt-ventana" labelledBy="pt-ventana-t">
             <ModalHeader titleId="pt-ventana-t" icon={<span className="pt-ico-m" aria-hidden="true">{apagando ? <PowerOff size={17} /> : <StickyNote size={17} />}</span>}
@@ -71,17 +71,10 @@ export function VentanaPaso({ casos, protocolo, paso = null, notaInicial = '', m
             {apagando ? (
                 <div className="pt-motivos">
                     {Object.entries(motivos || {}).map(([k, rotulo], i) => (
-                        <button key={k} type="button" className="pt-motivo-op" style={{ '--d': i * 40 + 'ms' }} onClick={() => dar('apago', k)}>{rotulo}</button>
+                        <button key={k} type="button" className="pt-motivo-op" style={{ '--d': i * 40 + 'ms' }} onClick={() => dar('apagado', k)}>{rotulo}</button>
                     ))}
                 </div>
-            ) : claves.length ? (
-                <div className="pt-ventana-pasos">
-                    {claves.map((clave, i) => (
-                        <Button key={clave} variant={i === 0 ? 'primary' : 'secondary'} icon={iconoDe(clave)} style={{ '--d': i * 40 + 'ms' }}
-                            onClick={() => (clave === 'apago' ? setApagando(true) : dar(clave))}>{ACCIONES[clave].label}</Button>
-                    ))}
-                </div>
-            ) : <p className="pt-ventana-nada">Están en etapas distintas: no hay un paso en común.</p>}
+            ) : <Pasos casos={casos} protocolo={protocolo} onPaso={async (id) => (id === 'apagado' ? setApagando(true) : dar(id))} />}
         </Modal>
     );
 }

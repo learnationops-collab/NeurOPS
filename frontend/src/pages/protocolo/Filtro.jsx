@@ -1,0 +1,107 @@
+// El filtro del protocolo, al lado del buscador (ADR-W677): un solo botón que despliega todo (cuándo fue la última call,
+// etapa, segmento, qué pasó, inversión…). Cada sección acepta varias opciones y dice cuánta gente hay en cada una con lo
+// demás ya filtrado. Lo elegido queda a la vista arriba de la lista (`Puestos`) y se saca de ahí.
+import { useMemo, useState } from 'react';
+import { Check, X, Zap } from 'lucide-react';
+import { FilterGroup, FilterMenu, FilterOptions } from '../../components/standard';
+import { Bandera } from '../agendas_v2/ui/base';
+import { Calendario } from './Periodo';
+import { LetraSegmento, Nivel } from './Tabla';
+import { COLUMNAS, bajaPrimero, conEtapas, dimensionesDe, etapaDe, etapasDe, opcionesDe, pasa, resultadoDe } from './modelo';
+import { textoDe } from './tramos';
+
+const TODO = { k: 'todo' };
+const VISTA = 'vista';
+const juntos = (v) => (v.length > 2 ? `${v.slice(0, 2).join(', ')} +${v.length - 2}` : v.join(', '));
+const corto = (k, v) => (k === 'segmento' ? v.map((x) => x.replace('Segmento ', '')) : v);
+const dimsDe = (protocolo, mias) => dimensionesDe(protocolo).filter((d) => !(mias && d.k === 'asignado'));
+const elegidasDe = (vista, k) => vista.filtros?.[k] || [];
+const cambio = (vista, k, lista) => (k === 'etapa' ? conEtapas(vista, lista) : { filtros: { ...vista.filtros, [k]: lista } });
+
+/** El ícono de una opción, el mismo que lleva en la tabla. */
+function Marca({ k, caso }) {
+    if (!caso) return null;
+    if (k === 'segmento') return <LetraSegmento caso={caso} />;
+    if (k === 'pais') return <Bandera c={caso.pais} />;
+    if (k === 'inversion') return caso.inversion_nivel == null ? null : <Nivel caso={caso} solo />;
+    const e = k === 'etapa' ? etapaDe(caso.etapa) : k === 'resultado' ? resultadoDe(caso) : null;
+    return e && <e.Icono size={15} style={{ color: e.color || e.c }} aria-hidden="true" />;
+}
+
+function Opciones({ d, protocolo, casos, vista, setVista }) {
+    const elegidas = elegidasDe(vista, d.k);
+    const opciones = useMemo(() => {
+        const hay = opcionesDe(casos, vista, d.k);
+        if (d.k !== 'etapa') return hay;
+        // Las etapas se ven todas, también las que no tienen a nadie.
+        return etapasDe(protocolo, Object.fromEntries(hay.map((o) => [o.caso?.etapa, o.count]))).map((e) => hay.find((o) => o.value === e.label) || { value: e.label, count: 0, caso: { etapa: e.id } });
+    }, [casos, vista, d.k, protocolo]);
+    const max = Math.max(1, ...opciones.map((o) => o.count));
+    const tocar = (v) => setVista(cambio(vista, d.k, elegidas.includes(v) ? elegidas.filter((x) => x !== v) : [...elegidas, v]));
+    return (
+        <div className="pt-ops" role="group" aria-label={d.label}>
+            {opciones.map((o, i) => (
+                <button key={o.value} type="button" className="pt-op" aria-pressed={elegidas.includes(o.value)} style={{ '--w': (o.count / max) * 100 + '%', '--d': Math.min(i, 12) * 18 + 'ms' }} onClick={() => tocar(o.value)}>
+                    <span className="pt-op-t" aria-hidden="true"><Check size={12} /></span>
+                    <Marca k={d.k} caso={o.caso} />
+                    <span className="trunc">{o.value}</span>
+                    <b className="num">{o.count}</b>
+                </button>
+            ))}
+        </div>
+    );
+}
+
+/** `casos`: la lista antes de filtrar. `cuantos`: cuántas personas quedan. `onPeriodo` null: el protocolo no filtra por fecha. */
+export default function Filtro({ protocolo, casos, vista, setVista, periodo, onPeriodo, mias, cuantos, onLimpiar }) {
+    const [seccion, setSeccion] = useState('etapa');
+    const dims = useMemo(() => dimsDe(protocolo, mias), [protocolo, mias]);
+    const conPeriodo = onPeriodo && periodo.k !== 'todo';
+    const puestos = dims.filter((d) => elegidasDe(vista, d.k).length).length + (conPeriodo ? 1 : 0);
+    const abierta = dims.find((d) => d.k === seccion);
+    const secciones = [
+        ...(onPeriodo ? [{ key: 'periodo', label: 'Última call', value: conPeriodo ? textoDe(periodo) : '' }] : []),
+        ...dims.map((d) => { const v = elegidasDe(vista, d.k); return { key: d.k, label: d.label, value: v.length ? juntos(corto(d.k, v)) : '' }; }),
+        { key: VISTA, label: 'Orden y grupos', value: vista.grupo ? 'Por ' + dimensionesDe(protocolo).find((d) => d.k === vista.grupo)?.label.toLowerCase() : '' },
+    ];
+    return (
+        <FilterMenu className="pt-filtro" active={puestos} sections={secciones} section={seccion === 'periodo' && !onPeriodo ? 'etapa' : seccion} onSection={setSeccion} onClear={onLimpiar}
+            footer={<><b className="num">{cuantos}</b> {cuantos === 1 ? 'persona' : 'personas'}</>}>
+            {seccion === 'periodo' && onPeriodo ? (
+                <div className="est-cal pt-cal" key={JSON.stringify(periodo)}><Calendario valor={periodo} onElegir={onPeriodo} /></div>
+            ) : seccion === VISTA ? (
+                <>
+                    <FilterGroup title="Agrupar por">
+                        <FilterOptions required value={vista.grupo} onChange={(v) => setVista({ grupo: v })} options={[{ value: '', label: 'Nada' }, ...dimensionesDe(protocolo).map((d) => ({ value: d.k, label: d.label }))]} />
+                    </FilterGroup>
+                    <FilterGroup title="Ordenar por">
+                        <FilterOptions required value={vista.orden.k} onChange={(k) => setVista({ orden: { k, asc: !bajaPrimero(k) } })} options={[{ value: 'proxima', label: 'Lo que toca' }, ...COLUMNAS[protocolo].filter(([k]) => k !== 'telefono').map(([k, n]) => ({ value: k, label: n === 'Seg' ? 'Segmento' : n }))]} />
+                    </FilterGroup>
+                </>
+            ) : <Opciones key={(abierta || dims[0]).k} d={abierta || dims[0]} protocolo={protocolo} casos={casos} vista={vista} setVista={setVista} />}
+        </FilterMenu>
+    );
+}
+
+/** Lo que está filtrando la lista: «Pendientes» se prende y se apaga; el resto se saca con un toque. */
+export function Puestos({ protocolo, casos, vista, setVista, periodo, onPeriodo, mias, onLimpiar }) {
+    const pendientes = useMemo(() => casos.filter((c) => pasa(c, { ...vista, cuales: 'toca' })).length, [casos, vista]);
+    const soloToca = vista.cuales === 'toca';
+    const chips = [
+        ...(onPeriodo && periodo.k !== 'todo' ? [{ k: 'periodo', n: 'Última call', t: textoDe(periodo), sacar: () => onPeriodo(TODO) }] : []),
+        ...dimsDe(protocolo, mias).filter((d) => elegidasDe(vista, d.k).length).map((d) => ({ k: d.k, n: d.label, t: juntos(corto(d.k, elegidasDe(vista, d.k))), sacar: () => setVista(cambio(vista, d.k, [])) })),
+    ];
+    return (
+        <div className="pt-puestos" role="group" aria-label="Filtros puestos">
+            <button type="button" className="pt-pz pt-pz--toca" aria-pressed={soloToca} data-tip={soloToca ? 'Ver también lo que no toca hoy' : 'Ver solo lo que toca hoy'} onClick={() => setVista({ cuales: soloToca ? 'todas' : 'toca' })}>
+                <Zap size={14} aria-hidden="true" />Pendientes<b className="num">{pendientes}</b>
+            </button>
+            {chips.map((c) => (
+                <button key={c.k} type="button" className="pt-pz" aria-label={`Sacar ${c.n}: ${c.t}`} onClick={c.sacar}>
+                    <small>{c.n}</small><span className="trunc">{c.t}</span><X size={13} aria-hidden="true" />
+                </button>
+            ))}
+            {chips.length > 1 && <button type="button" className="pt-limpiar" onClick={onLimpiar}>Limpiar</button>}
+        </div>
+    );
+}

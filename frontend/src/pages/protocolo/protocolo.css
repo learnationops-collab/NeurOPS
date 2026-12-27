@@ -1,12 +1,12 @@
 /* Cash Protocol (ADR-W669, W673 y W675). La página usa el diseño de Thalamus (`.thalamus`: thalamus.css, stats.css y
-   agendas.css) y reusa sus piezas tal cual (`est-barra--corta`, `ag-q`, `ag-estado`, `seg-letra`, `est-grid`, `tot`, `em`,
+   agendas.css) y reusa sus piezas tal cual (`ag-q`, `ag-estado`, `seg-letra`, `est-grid`, `tot`, `em`,
    `pp`, `hc-cols`, `est-cal`). Acá va solo lo propio, con prefijo `pt-` y todo bajo `.cprot` (`.pt` es el Portal, en
    login.css). La ventana de marcar con nota (y apagar) cuelga de `.dc-shell` (al final).
    Colores de etapa: categóricos, validados con el script de dataviz en el orden del protocolo; cada etapa lleva además
-   ícono y nombre, nunca solo el color. */
-.thalamus.cprot{
-  --pt-bandeja:#FF3FA4; --pt-seguimiento:#17A2B8; --pt-propuesta:#8B6CF0; --pt-mensual:#B8962E;
-  --pt-acepto:#317DE9; --pt-grupo:#317DE9; --pt-agendada:#C06F0A; --pt-ganado:#3B9555; --pt-apagado:var(--idle); --pt-salio:var(--idle);
+   ícono y nombre, nunca solo el color. Orden validado: bandeja, contactado, propuesta, grupo, seguimiento (ADR-W677). */
+.thalamus.cprot,.dc-shell .pt-ventana{
+  --pt-bandeja:#FF3FA4; --pt-contactado:#17A2B8; --pt-propuesta:#8B6CF0; --pt-acepto:#3B9555; --pt-grupo:#3B9555; --pt-seguimiento:#317DE9;
+  --pt-agendada:#C06F0A; --pt-ganado:#3B9555; --pt-apagado:var(--idle,#8A90B0); --pt-salio:var(--idle,#8A90B0);
   --crecer:cubic-bezier(.22,.7,.2,1); --gradient-brand:linear-gradient(135deg,#FF3FA4 0%,#FF6AD5 100%);
   --pt-lado:330px;
 }
@@ -14,6 +14,7 @@
 .cprot .pt-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cprot .pt-sin{color:var(--text-muted-40)}
 .thalamus.cprot .pt-barra{flex:1;flex-wrap:nowrap;justify-content:flex-end}
+.cprot .pt-barra-links{display:contents}
 .cprot .pt-barra-ico{display:flex;flex:none;gap:var(--s2)}
 .cprot .pt-gira{animation:pt-gira .9s linear infinite}
 .cprot .pt-cuenta{display:inline-block;padding:1px 8px;border-radius:var(--radius-pill);font-size:11.5px;font-weight:700;color:var(--text-muted);background:var(--bg-element)}
@@ -34,11 +35,49 @@
 /* ---------- Filtros: la fila de Agendas, con el período ---------- */
 .cprot .ag-q input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:14px}
 .cprot .ag-q input:focus-visible{box-shadow:none}
-.thalamus.cprot .pt-per{flex:1.3 1 132px}
+.thalamus.cprot .pt-per{flex:0 1 220px}
 .thalamus.cprot .pt-per > .ui-select.ui-select{width:100%;height:44px}
-.thalamus.cprot .est-barra:not(.pt-filtros) .pt-per{flex:0 1 220px}
-.thalamus.cprot .pt-filtros .ui-select[aria-label^="Etapa"] .ui-select__icon{display:inline-flex}
-.thalamus.cprot .pt-solo-tel{display:none}
+/* El botón del filtro mide lo mismo que el buscador, y lo que despliega usa filas que se tildan (varias a la vez). */
+.thalamus.cprot .pt-filtro{flex:none}
+.thalamus.cprot .pt-filtro .ui-filter__btn.ui-filter__btn{height:44px;padding:0 18px;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0}
+.thalamus.cprot .pt-filtro .ui-filter__pop.ui-filter__pop{width:min(720px,calc(100vw - 32px));border-radius:24px}
+.thalamus.cprot .pt-filtro .ui-filter__sec-t{font-size:14px}
+.thalamus.cprot .pt-filtro .ui-filter__sec-t small{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.cprot .pt-filtro .ui-filter__group-t{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--text-muted)}
+.thalamus.cprot .pt-filtro .ui-filter__chips .ui-chip.ui-chip{height:34px;padding:0 14px;font-size:13px;font-weight:600;text-transform:none;letter-spacing:0}
+.thalamus.cprot .pt-filtro .ui-filter__foot .ui-btn{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600}
+.thalamus.cprot .pt-filtro .ui-filter__foot-t{margin-left:auto;font-size:13.5px}
+.cprot .pt-filtro .ui-filter__foot-t b{font-weight:800;color:var(--text-on-surface)}
+.cprot .pt-ops{display:grid;gap:4px;align-content:start}
+.cprot .pt-op{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;min-height:42px;padding:0 14px 0 12px;border-radius:13px;overflow:hidden;text-align:left;font-size:14px;font-weight:600;
+  color:var(--text-muted);touch-action:manipulation;transition:background-color .15s,color .15s;animation:pt-sube .3s var(--crecer) var(--d,0ms) backwards}
+.cprot .pt-op::after{content:'';position:absolute;left:40px;right:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--brand-secondary-border) var(--w),transparent var(--w))}
+.cprot .pt-op:hover{color:var(--text-on-surface);background:var(--mat-1)}
+.cprot .pt-op > .trunc{flex:1;min-width:0}
+.cprot .pt-op > b{font-size:13.5px;font-weight:700}
+.cprot .pt-op > svg{flex:none}
+.cprot .pt-op .seg-letra{width:24px;height:24px;border-radius:8px;font-size:12px}
+.cprot .pt-op-t{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--border-control);color:transparent;transition:background-color .15s,border-color .15s}
+.cprot .pt-op[aria-pressed="true"]{color:var(--text-on-surface);background:var(--brand-secondary-surface)}
+.cprot .pt-op[aria-pressed="true"] .pt-op-t{border-color:transparent;background:var(--gradient-brand);color:#020617}
+.thalamus.cprot .pt-cal{position:static;grid-template-columns:minmax(0,1fr);width:auto;max-width:none;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;animation:none}
+.thalamus.cprot .pt-cal .est-cal-otros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 0 var(--s3);border-right:0;border-bottom:1px solid var(--border-subtle)}
+.thalamus.cprot .pt-cal .est-atajo{height:38px;padding:0 8px;text-align:center;border:1px solid var(--border-subtle)}
+.thalamus.cprot .pt-cal .est-cal-mes{padding:var(--s3) 0 0}
+/* Lo que está filtrando, a la vista: «Pendientes» se prende y se apaga; lo demás se saca con un toque. */
+.cprot .pt-puestos{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.cprot .pt-pz{display:inline-flex;align-items:center;gap:8px;max-width:100%;height:36px;padding:0 13px;border-radius:var(--radius-pill);font-size:13.5px;font-weight:600;background:var(--bg-input);
+  border:1px solid var(--border-subtle);touch-action:manipulation;transition:background-color .15s,border-color .15s,color .15s;animation:pt-sube .25s var(--crecer) backwards}
+.cprot .pt-pz:hover{border-color:var(--border-control)}
+.cprot .pt-pz small{font-size:12.5px;font-weight:500;color:var(--text-muted)}
+.cprot .pt-pz svg{flex:none;color:var(--text-muted);transition:color .15s}
+.cprot .pt-pz:not(.pt-pz--toca):hover svg{color:var(--error)}
+.cprot .pt-pz--toca{color:var(--text-muted)}
+.cprot .pt-pz--toca b{font-weight:700}
+.cprot .pt-pz--toca[aria-pressed="true"]{color:var(--text-on-surface);border-color:var(--brand-secondary-border);background:var(--brand-secondary-surface)}
+.cprot .pt-pz--toca[aria-pressed="true"] svg{color:var(--brand-secondary)}
+.cprot .pt-limpiar{height:36px;padding:0 10px;font-size:13px;font-weight:600;color:var(--text-muted);border-radius:var(--radius-pill);transition:color .15s}
+.cprot .pt-limpiar:hover{color:var(--text-on-surface)}
 
 /* ---------- Pasos en lote ---------- */
 .cprot .pt-lote{position:sticky;top:10px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);padding:8px 8px 8px 18px;border-radius:22px;
@@ -58,9 +97,9 @@
 .cprot .pt-tabla thead [data-c="fecha"]{width:152px}
 .cprot .pt-tabla thead [data-c="vencido"]{width:136px}
 .cprot .pt-tabla thead [data-c="asignado"]{width:130px}
-.cprot .pt-tabla thead [data-c="etapa"]{width:160px}
+.cprot .pt-tabla thead [data-c="etapa"]{width:176px}
 .cprot .pt-tabla .pt-c-tilde{width:46px;padding:0 0 0 18px}
-.cprot .pt-tabla .pt-c-acc{width:198px;padding-right:16px}
+.cprot .pt-tabla .pt-c-acc{width:58px;padding-right:16px;text-align:right}
 .cprot .pt-tabla thead th{padding:0;text-align:left;border-bottom:1px solid var(--border-main);white-space:nowrap}
 .cprot .pt-tabla thead button{display:flex;align-items:center;gap:3px;width:100%;height:40px;padding:0 8px;font-size:12.5px;font-weight:600;color:var(--text-muted)}
 .cprot .pt-tabla thead button svg{flex:none;opacity:0;transition:opacity .16s}
@@ -120,21 +159,31 @@
 .thalamus.cprot .pt-etapa[data-fase] .ui-select.ui-select{opacity:.55}
 .cprot .pt-etapa small{padding-left:10px;font-size:11.5px;font-weight:500;color:var(--text-muted);white-space:nowrap}
 .cprot .pt-etapa--tarde small{color:var(--error)}
-/* El paso que toca. Gira mientras se guarda y tilda cuando quedó: recién ahí la fila se mueve. */
-.cprot .pt-acc{display:inline-flex;align-items:center;gap:6px}
-.cprot .pt-acc--grande{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.cprot .pt-nota-i{display:inline-grid;place-items:center;margin-left:6px;vertical-align:-2px;color:var(--brand-secondary);cursor:help}
-.thalamus.cprot :is(.pt-acc,.pt-lote,.pt-res) .ui-btn,.dc-shell .pt-ventana-pasos .ui-btn{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700}
-.thalamus.cprot .pt-paso{white-space:nowrap;transition:background-color .2s,border-color .2s,color .2s,transform .15s var(--crecer)}
-.thalamus.cprot .pt-fila .pt-paso{width:138px;padding:0 10px;justify-content:center;font-size:13px;color:var(--text-on-surface)}
-.thalamus.cprot .pt-fila .pt-paso svg{color:var(--brand-secondary)}
-.thalamus.cprot .pt-fila .pt-con-nota{opacity:.55;transition:opacity .15s}
-.thalamus.cprot .pt-fila:is(:hover,:focus-within) .pt-con-nota{opacity:1}
-.thalamus.cprot .pt-fila:hover .pt-paso{border-color:var(--brand-secondary-border);background:var(--brand-secondary-surface)}
-.cprot .pt-rueda{display:block;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:pt-gira .7s linear infinite}
-.thalamus.cprot .pt-paso[data-fase="hecho"],.thalamus.cprot .pt-fila:hover .pt-paso[data-fase="hecho"]{color:var(--success);border-color:color-mix(in srgb,var(--success) 55%,transparent);background:var(--success-surface)}
-.thalamus.cprot .pt-paso[data-fase="hecho"] svg{color:var(--success)}
-.cprot .pt-tic{animation:pt-pop .28s var(--crecer) backwards}
+/* Las etapas como botones: la actual va llena; al tocar otra gira mientras se guarda y tilda cuando quedó. */
+:is(.thalamus.cprot,.dc-shell) .pt-pasos{display:flex;flex-wrap:wrap;gap:var(--s2)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso{--c:var(--pt-apagado);display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:var(--radius-pill);font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--text-on-surface);
+  background:color-mix(in srgb,var(--c) 9%,transparent);border:1px solid color-mix(in srgb,var(--c) 34%,transparent);touch-action:manipulation;
+  transition:background-color .2s,border-color .2s,color .2s,transform .15s cubic-bezier(.22,.7,.2,1);animation:pt-sube .3s cubic-bezier(.22,.7,.2,1) var(--d,0ms) backwards}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso svg{flex:none;color:var(--c)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso:hover:not(:disabled){background:color-mix(in srgb,var(--c) 20%,transparent);border-color:var(--c)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso:active:not(:disabled){transform:scale(.97)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso[aria-pressed="true"]{font-weight:700;background:color-mix(in srgb,var(--c) 28%,transparent);border-color:var(--c)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso[aria-pressed="true"]:disabled{cursor:default}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso[data-fase="hecho"]{color:var(--success);border-color:color-mix(in srgb,var(--success) 55%,transparent);background:var(--success-surface)}
+:is(.thalamus.cprot,.dc-shell) .pt-paso.pt-paso[data-fase="hecho"] svg{color:var(--success)}
+.pt-rueda{display:block;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 22%,transparent);border-top-color:currentColor;animation:pt-gira .7s linear infinite}
+.pt-tic{animation:pt-pop .28s cubic-bezier(.22,.7,.2,1) backwards}
+.thalamus.cprot :is(.pt-lote,.pt-res,.pt-sin-link) .ui-btn{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700}
+.thalamus.cprot .pt-con-nota{opacity:.5;transition:opacity .15s,color .15s}
+.thalamus.cprot .pt-fila:is(:hover,:focus-within) .pt-con-nota,.thalamus.cprot .pt-con-nota--hay{opacity:1}
+.thalamus.cprot .pt-con-nota--hay{color:var(--brand-secondary);border-color:var(--brand-secondary-border)}
+.cprot .pt-mover{display:grid;gap:10px}
+.cprot .pt-mover h3{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:0;font-size:13.5px;font-weight:600;color:var(--text-muted)}
+.cprot .pt-mover h3 small{font-size:12.5px;font-weight:600}
+.cprot .pt-mover--tarde{color:var(--error)}
+.cprot .pt-sin-link{display:grid;justify-items:start;align-content:center;gap:10px;height:100%}
+.cprot .pt-sin-link b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.cprot .pt-sin-link p{max-width:34ch;font-size:13.5px;line-height:1.45;color:var(--text-muted)}
 .cprot .pt-tabla .pt-grupo > :is(td,th){height:46px}
 .cprot .pt-grupo th{font-size:13px;font-weight:800}
 .cprot .pt-grupo th > span{margin-right:8px}
@@ -146,11 +195,10 @@
   .cprot .pt-tel{width:32px;height:32px;justify-content:center;border-radius:50%;background:var(--bg-input);border:1px solid var(--border-subtle)}
 }
 @container (max-width:1140px){
-  .cprot .pt-tabla [data-c="inversion"],.cprot .pt-tabla .pt-con-nota{display:none}
+  .cprot .pt-tabla [data-c="inversion"]{display:none}
   .cprot .pt-tabla thead [data-c="asignado"]{width:58px}
   .cprot .pt-tabla thead [data-c="asignado"] button{font-size:0}
   .thalamus.cprot .pt-fila .pt-asig .ui-select__value,.thalamus.cprot .pt-fila .pt-asig .ui-select > svg:last-child{display:none}
-  .cprot .pt-tabla .pt-c-acc{width:162px}
 }
 
 /* ---------- El costado: resumen o persona ---------- */
@@ -166,6 +214,7 @@
 .cprot .pt-res-hoy{display:grid;gap:2px}
 .cprot .pt-res-hoy .tot-n{font-size:64px}
 .cprot .pt-res-hoy > span{font-size:14px;font-weight:600;color:var(--text-muted)}
+.cprot .pt-res-hoy em{font-style:normal;font-weight:500}
 .cprot .pt-res-hoy .tot-l{margin-top:var(--s3)}
 .cprot .pt-res--mal dd{color:var(--error)}
 .cprot .pt-res-t{margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
@@ -185,9 +234,8 @@
 .cprot .pt-persona-de{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-muted)}
 .cprot .pt-persona-de .seg-letra{width:22px;height:22px;border-radius:7px;font-size:12px}
 .cprot .pt-persona-fila{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
-.cprot .pt-persona-est{display:grid;gap:4px;justify-items:start}
-.thalamus.cprot .pt-persona-est .pt-asig .ui-select.ui-select{margin-left:-5px;width:max-content}
-.thalamus.cprot .pt-persona-est .pt-asig .ui-select__value{flex:none;overflow:visible}
+.thalamus.cprot .pt-persona-fila .pt-asig .ui-select.ui-select{margin-left:-5px;width:max-content}
+.thalamus.cprot .pt-persona-fila .pt-asig .ui-select__value{flex:none;overflow:visible}
 .cprot .pt-contacto{display:flex;align-items:center;gap:6px}
 .cprot .pt-contacto a{font:inherit;text-decoration:none}
 .thalamus.cprot .pt-wa{color:var(--success);border-color:color-mix(in srgb,var(--success) 45%,transparent)}
@@ -230,7 +278,7 @@
 .cprot .pt-tasa > span{font-size:13.5px;font-weight:600;color:var(--text-muted)}
 .cprot .pt-tasa b{font-size:34px;line-height:1.05;font-weight:900;letter-spacing:-.03em}
 .cprot .pt-tasa small{font-size:12.5px;font-weight:600;color:var(--text-muted)}
-.thalamus.cprot .em-b{grid-template-columns:128px minmax(0,1fr) 38px 44px;cursor:default}
+.thalamus.cprot .em-b{grid-template-columns:128px minmax(0,1fr) 52px 62px;cursor:default}
 .cprot .pt-intentos{align-self:end}
 .thalamus.cprot .pt-intentos .hc-col{grid-template-rows:20px 150px 24px}
 .thalamus.cprot .pt-intentos .hc-barra{max-width:64px}
@@ -282,22 +330,20 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .cprot .pt-fila .pt-lead-b,.cprot .pt-fila .pt-etapa small,.cprot .pt-fila .ag-estado > i{display:none}
   .cprot .pt-fila .ag-estado > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .cprot .pt-fila .seg-letra{width:24px;height:24px;border-radius:8px;font-size:12px}
-  .thalamus.cprot .pt-fila .pt-paso{width:auto;padding:0 13px}
   .thalamus.cprot .pt-fila .pt-asig .ui-select.ui-select{padding:0;width:26px;justify-content:center}
   .cprot .pt-grupo{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
   .cprot .pt-tabla .pt-grupo > :is(td,th){height:auto;padding:0;border:0;width:auto}
 }
 @media (max-width:760px){
-  .thalamus.cprot .pt-solo-tel{display:inline-flex}
-  .thalamus.cprot .pt-no-tel{display:none}
   .thalamus.cprot .ui-header{gap:10px}
   .thalamus.cprot .pt-barra{flex-wrap:wrap;width:100%}
-  .cprot .pt-barra .ui-seg{flex:1}
-  .thalamus.cprot .pt-barra .ag-q.ag-q{flex:1 1 100%;order:3}
+  .thalamus.cprot .pt-barra .ui-seg{flex:1 1 210px}
+  /* Buscar y Filtro van juntos arriba; los links de Cash se copian desde el panel de la persona. */
+  .thalamus.cprot .pt-barra .ag-q.ag-q{flex:1 1 56%;min-width:0;order:-2}
+  .thalamus.cprot .pt-filtro{order:-1}
+  .thalamus.cprot .pt-barra-links{display:none}
+  .thalamus.cprot .pt-cal .est-cal-otros{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cprot .ag-q input,.cprot .pt-nota textarea{font-size:16px}
-  .thalamus.cprot .pt-filtros > :is(.pt-per,.ui-select.ui-select){flex:1 1 calc(33% - 6px)}
-  .thalamus.cprot .pt-filtros > :is(.pt-per,.ui-select.ui-select[aria-label^="Etapa"]){flex-basis:calc(50% - 6px)}
-  .thalamus.cprot .pt-filtros > .ui-select.ui-select:not([aria-label^="Etapa"]){flex:1 1 90px}
   .cprot .pt-lote{top:6px;padding:8px 8px 10px 14px}
   .cprot .pt-lote > .ui-ibtn{margin-left:auto}
   .cprot .pt-lote-acc{order:3;flex:0 0 100%}
@@ -311,7 +357,7 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .cprot .pt-tasa b{font-size:28px}
   .thalamus.cprot .est-grid > .tot{grid-template-columns:minmax(0,1fr)}
   .thalamus.cprot .tot .tot-l{grid-column:1;grid-row:auto}
-  .thalamus.cprot .em-b{grid-template-columns:116px minmax(0,1fr) 28px 40px}
+  .thalamus.cprot .em-b{grid-template-columns:108px minmax(0,1fr) 42px 54px}
   .thalamus.cprot .pp-f{grid-template-rows:auto auto auto}
   .thalamus.cprot .pp-f > .ui-avatar{grid-row:1 / span 3}
   .thalamus.cprot .pp-f > .pp-n{grid-column:2 / 4}
@@ -324,9 +370,7 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   background:color-mix(in srgb,var(--brand-secondary) 15%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand-secondary) 34%,transparent)}
 .dc-shell .pt-ventana{width:min(480px,100%)}
 .dc-shell .pt-ventana-nota{width:100%;min-height:84px;margin-top:var(--s4);font-size:15px;font-weight:500}
-.dc-shell .pt-ventana-pasos{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
-.dc-shell .pt-ventana-pasos .ui-btn{animation:pt-sube .3s var(--crecer) var(--d,0ms) backwards}
-.dc-shell .pt-ventana-nada{margin-top:var(--s4);font-size:13.5px;color:var(--text-muted)}
+.dc-shell .pt-ventana .pt-pasos{margin-top:var(--s4)}
 .dc-shell .pt-motivos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
 .dc-shell .pt-motivo-op{min-height:54px;padding:10px 14px;border-radius:var(--radius-control);font-size:14px;font-weight:600;text-align:left;background:var(--bg-element);
   border:1px solid var(--border-subtle);touch-action:manipulation;transition:background-color .15s,border-color .15s,transform .12s var(--crecer);animation:pt-sube .3s var(--crecer) var(--d,0ms) backwards}
@@ -335,6 +379,6 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
 @media (max-width:760px){.dc-shell .pt-motivos{grid-template-columns:minmax(0,1fr)}}
 
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .pt-motivo-op,.dc-shell .pt-ventana-pasos .ui-btn{animation:none;transition:none}
+  .dc-shell .pt-motivo-op,.pt-paso,.cprot :is(.pt-op,.pt-pz){animation:none;transition:none}
   html:has(.thalamus.cprot)::view-transition-group(*),html:has(.thalamus.cprot)::view-transition-old(*),html:has(.thalamus.cprot)::view-transition-new(*){animation:none!important}
 }

@@ -1,9 +1,10 @@
 // Cash Protocol e Installments Protocol (ADR-W669): las etapas, qué se puede marcar en cada una y cómo se lee cada dato.
 // La etapa la decide el servidor (app/services/protocolo_casos.py); acá solo se dibuja.
 import {
-    AlertTriangle, Archive, Ban, CalendarCheck, CalendarClock, Flag, Inbox, LogOut, MessageCircle, MessagesSquare, Phone, PowerOff, Repeat, RotateCcw,
-    Send, ThumbsDown, ThumbsUp, Trophy, User, Users, UserX, X, Zap,
+    AlertTriangle, Archive, Ban, CalendarCheck, CalendarClock, Flag, Inbox, LogOut, MessagesSquare, Phone, PowerOff, Repeat,
+    Send, ThumbsUp, Trophy, User, Users, UserX, X, Zap,
 } from 'lucide-react';
+import { SEGMENTOS, SIN_SEGMENTO } from '../agendas_v2/secciones/stats/clasificar';
 
 // Cash Protocol termina cuando la persona entra a este grupo de WhatsApp (ADR-W673): el link que se le manda.
 export const GRUPO_WHATSAPP = 'https://chat.whatsapp.com/GMVqDPq5hcz0gj5gciyELp';
@@ -14,16 +15,17 @@ export const PROTOCOLOS = {
     cuotas: { id: 'cuotas', seccion: 'installments', corto: 'Installments', dinero: 'Cash recuperado', quienes: 'personas con cuotas vencidas', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
 };
 
-// El orden es el del protocolo. Los colores (protocolo.css) pasaron el validador de dataviz en este orden.
+// El orden es el del protocolo (ADR-W677): el camino y, después, las dos salidas: Seguimiento (no contestó) y Apagado (no
+// funcionó). Los colores (protocolo.css) pasaron el validador de dataviz en este orden.
 export const ETAPAS = [
     { id: 'bandeja', label: 'Bandeja', Icono: Inbox },
-    { id: 'seguimiento', label: 'Seguimiento', Icono: Repeat },
+    { id: 'contactado', label: 'Contactado', Icono: Send },
     { id: 'propuesta', label: 'Propuesta', Icono: MessagesSquare },
-    { id: 'mensual', label: 'Mensual', Icono: CalendarClock },
     { id: 'acepto', label: 'Aceptó', Icono: ThumbsUp },
     { id: 'grupo', label: 'En el grupo', Icono: Users },
     { id: 'agendada', label: 'Agendada', Icono: CalendarCheck },
     { id: 'ganado', label: 'Pagó', Icono: Trophy },
+    { id: 'seguimiento', label: 'Seguimiento', Icono: Repeat },
     { id: 'apagado', label: 'Apagado', Icono: PowerOff },
     { id: 'salio', label: 'Salió', Icono: LogOut },
 ].map((e) => ({ ...e, color: `var(--pt-${e.id})` }));
@@ -31,16 +33,13 @@ export const etapaDe = (id) => ETAPAS.find((e) => e.id === id) || ETAPAS[0];
 export const PARA_HOY = { id: 'toca', label: 'Pendientes', Icono: Zap, color: 'var(--brand-secondary)' };
 // Cash termina al entrar al grupo de WhatsApp; Installments, cuando acepta pagar (y se lo sigue hasta que pague).
 const FINAL = { cash: 'grupo', cuotas: 'acepto' };
-/** Las etapas que se pueden elegir a mano en una fila («Pagó», «Agendada» y «Salió» las pone el sistema). */
-export const elegiblesDe = (protocolo) => ['bandeja', 'seguimiento', 'propuesta', 'mensual', FINAL[protocolo] || 'grupo', 'apagado'];
+/** Las etapas que se eligen a mano («Pagó», «Agendada» y «Salió» las pone el sistema). */
+export const elegiblesDe = (protocolo) => ['bandeja', 'contactado', 'propuesta', FINAL[protocolo] || 'grupo', 'seguimiento', 'apagado'];
 // Etapas que un protocolo no usa: solo se muestran si alguien quedó ahí (una call agendada por otro lado, por ejemplo).
 const RARAS = { cash: ['acepto', 'agendada', 'salio'], cuotas: ['grupo', 'agendada', 'salio'] };
 export const etapasDe = (protocolo, cuenta = {}) => ETAPAS.filter((e) => !RARAS[protocolo]?.includes(e.id) || cuenta[e.id]);
-/** El paso (clave de ACCIONES) que deja a un caso en la etapa elegida. */
-export function pasoPara(caso, etapa) {
-    if (etapa === 'seguimiento') return ['bandeja', 'seguimiento', 'apagado'].includes(caso.etapa) ? 'contacto' : 'seguimiento';
-    return { bandeja: 'reabrio', propuesta: 'respondio', mensual: 'rechazo', acepto: 'acepto', grupo: 'grupo', apagado: 'apago' }[etapa] || null;
-}
+/** Las etapas a las que puede pasar un grupo de personas. «Seguimiento» se puede repetir: cada vez es otro intento. */
+export const destinosDe = (casos, protocolo) => elegiblesDe(protocolo).filter((id) => id === 'seguimiento' || casos.some((c) => c.etapa !== id));
 // Qué pasó en la última call, con los nombres, íconos y colores de la columna Estado de Agendas.
 const RESULTADOS = {
     pendiente: { label: 'Sin reportar', Icono: AlertTriangle, c: 'var(--warning)' },
@@ -58,67 +57,46 @@ const RESULTADOS = {
 };
 /** {label, Icono, c} de la última call; null si no hay. */
 export const resultadoDe = (caso) => (caso.resultado?.label ? RESULTADOS[caso.resultado.key] || { label: caso.resultado.label, Icono: Phone, c: 'var(--idle)' } : null);
-const LETRAS = ['A', 'B', 'C', 'D'];
-const COLOR_SEG = { A: 'var(--success)', B: 'var(--info)', C: 'var(--warning)', D: 'var(--brand-secondary)' };
-/** Segmento del lead como en Agendas: la letra y su color. */
-export const segmentoDe = (caso) => (LETRAS.includes(caso.segmento) ? { letra: caso.segmento, c: COLOR_SEG[caso.segmento], n: 'Segmento ' + caso.segmento } : { letra: '–', c: 'var(--idle)', n: 'Sin segmento' });
+/** Segmento del lead, con las letras y colores de Agendas. Alfa junta las estrategias Alfa y Decide solo. */
+export const segmentoDe = (caso) => { const x = SEGMENTOS.find((y) => y.k === caso.segmento) || SIN_SEGMENTO; return { ...x, n: x.k === 'sin' ? 'Sin segmento' : x.k === 'Alfa' ? 'Alfa|Puede invertir y decide solo' : 'Segmento ' + x.k }; };
+const ordenSegmento = (c) => (SEGMENTOS.findIndex((x) => x.k === c.segmento) + 1) || 9;
 const AYUDA = {
     toca: 'Lo que hay que mover hoy',
     todas: 'Toda la lista',
     bandeja: 'Sin contactar',
-    seguimiento: 'Contactados, sin respuesta',
+    contactado: 'Ya se les escribió',
     propuesta: 'Respondieron: conversación de propuesta',
-    mensual: 'Rechazaron: un contacto por mes',
+    seguimiento: 'No contestaron: se los vuelve a buscar',
     acepto: 'Aceptaron pagar: se los sigue hasta que paguen',
     grupo: 'Entraron al grupo de WhatsApp',
     agendada: 'Con call agendada',
     ganado: 'Pagaron después del primer contacto',
-    apagado: 'Cerrados sin venta',
+    apagado: 'No funcionó',
     salio: 'Ya no están en la lista de origen',
 };
 export const ayudaDe = (id) => AYUDA[id] || '';
 
-// `accion` es lo que recibe el servidor; «seguir» también es un contacto.
-export const ACCIONES = {
-    contacto: { accion: 'contacto', label: 'Contacté', tip: 'Ya le escribí o lo llamé', hecho: 'Contactado', Icono: Send },
-    seguimiento: { accion: 'seguimiento', label: 'Seguimiento', tip: 'Pasa a seguimiento', hecho: 'Pasó a seguimiento', Icono: Repeat },
-    seguir: { accion: 'contacto', label: 'Seguí', tip: 'Hice otro seguimiento', hecho: 'Seguimiento marcado', Icono: Repeat },
-    respondio: { accion: 'respondio', label: 'Respondió', tip: 'Respondió: pasa a propuesta', hecho: 'Pasó a propuesta', Icono: MessageCircle },
-    acepto: { accion: 'acepto', label: 'Aceptó', tip: 'Aceptó pagar', hecho: 'Aceptó', Icono: ThumbsUp },
-    grupo: { accion: 'acepto', label: 'Entró al grupo', tip: 'Ya entró al grupo de WhatsApp', hecho: 'En el grupo', Icono: Users },
-    rechazo: { accion: 'rechazo', label: 'Rechazó', tip: 'Rechazó: pasa a seguimiento mensual', hecho: 'Pasó a mensual', Icono: ThumbsDown },
-    apago: { accion: 'apago', label: 'Apagar', tip: 'Apagar: sale de la bandeja', hecho: 'Apagado', Icono: PowerOff },
-    reabrio: { accion: 'reabrio', label: 'Reabrir', tip: 'Vuelve a la bandeja', hecho: 'De vuelta en la bandeja', Icono: RotateCcw },
+// Pasar a una etapa: `accion` es lo que recibe el servidor; `hecho`, lo que dice el aviso.
+export const PASOS = {
+    bandeja: { accion: 'reabrio', hecho: 'De vuelta en la bandeja' },
+    contactado: { accion: 'contactado', hecho: 'Contactado' },
+    propuesta: { accion: 'respondio', hecho: 'En propuesta' },
+    acepto: { accion: 'acepto', hecho: 'Aceptó' },
+    grupo: { accion: 'acepto', hecho: 'En el grupo' },
+    seguimiento: { accion: 'seguimiento', hecho: 'En seguimiento' },
+    apagado: { accion: 'apago', hecho: 'Apagado' },
 };
-
-/** Lo que se puede marcar en un caso, lo principal primero. En Cash la propuesta termina al entrar al grupo. */
-export function accionesDe(caso, protocolo) {
-    const si = FINAL[protocolo] || 'grupo';
-    switch (caso.etapa) {
-    case 'bandeja': return ['contacto', 'apago'];
-    case 'seguimiento': return caso.apagar ? ['apago', 'respondio', 'seguir'] : caso.toca ? ['seguir', 'respondio', 'apago'] : ['respondio', 'seguir', 'apago'];
-    case 'propuesta': return caso.apagar ? ['apago', si, 'rechazo', 'seguir'] : [si, 'rechazo', 'seguir', 'apago'];
-    case 'acepto': return ['seguir', 'rechazo', 'apago'];
-    case 'mensual': return ['contacto', 'respondio', 'apago'];
-    case 'grupo':
-    case 'apagado': return ['reabrio'];
-    default: return [];
-    }
-}
-/** Las acciones que valen para todas las elegidas. */
-export function accionesEnComun(casos, protocolo) {
-    if (!casos.length) return [];
-    const [primero, ...resto] = casos.map((c) => accionesDe(c, protocolo));
-    if (!resto.length) return primero;
-    const comunes = primero.filter((a) => resto.every((r) => r.includes(a) || (a === 'contacto' && r.includes('seguir')) || (a === 'seguir' && r.includes('contacto'))));
-    return [...new Set(comunes.map((a) => (a === 'seguir' ? 'contacto' : a)))];
-}
+// Cómo se lee cada evento en el historial: [texto, etapa que le da ícono y color]. «contacto» y «rechazo» son de la primera versión.
+export const EVENTOS = {
+    contactado: ['Contactado', 'contactado'], contacto: ['Contacto', 'contactado'], respondio: ['Propuesta', 'propuesta'], acepto: ['Aceptó', 'acepto'],
+    seguimiento: ['Seguimiento', 'seguimiento'], rechazo: ['Rechazó', 'seguimiento'], agendo: ['Call agendada', 'agendada'], apago: ['Apagado', 'apagado'], reabrio: ['Vuelta a la bandeja', 'bandeja'],
+};
 
 // ---------- lectura de los datos ----------
 const DIA = 864e5;
 export const plano = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const dinero = (n) => '$' + Math.round(n || 0).toLocaleString('es-AR');
-export const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '–');
+export const pct = (a, b) => (!b ? '–' : a && a / b < 0.005 ? '<1%' : Math.round((a / b) * 100) + '%');
 export const hoyIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 /** Días desde hoy hasta una fecha (negativo: ya pasó). */
 export const diasHasta = (iso) => (iso ? Math.round((new Date(iso.slice(0, 10) + 'T00:00:00') - new Date(hoyIso() + 'T00:00:00')) / DIA) : null);
@@ -143,7 +121,7 @@ export function detalleDeEtapa(caso, tope) {
     if (caso.etapa === 'bandeja') return caso.vuelta ? 'volvió de una call' : null;
     const toca = cuandoToca(caso.proxima);
     const intento = caso.etapa === 'seguimiento' && caso.intentos ? `${Math.min(caso.intentos, tope)}/${tope}` : null;
-    return [intento, toca].filter(Boolean).join(' · ') || null;
+    return [intento, caso.apagar && caso.toca ? 'apagalo' : toca].filter(Boolean).join(' · ') || null;
 }
 export const atrasado = (caso) => caso.toca && diasHasta(caso.proxima) < 0;
 
@@ -154,7 +132,7 @@ const valor = {
     telefono: (c) => soloDigitos(c.telefono),
     inversion: (c) => c.inversion_nivel ?? -1,
     formacion: (c) => plano(c.formacion) || 'zzz',
-    segmento: (c) => (LETRAS.indexOf(c.segmento) + 1) || 9,
+    segmento: ordenSegmento,
     asignado: (c) => plano(c.asignado) || 'zzz',
     etapa: (c) => ETAPAS.findIndex((e) => e.id === c.etapa),
     proxima: (c) => (c.toca ? '0' : '1') + (c.proxima || '9999') + String(9e15 - (c.fecha ? new Date(c.fecha).getTime() : 0)),
@@ -184,7 +162,7 @@ const DIMENSIONES = {
     closer: { label: 'Closer', de: (c) => c.closer || 'Sin asignar' },
     pais: { label: 'País', de: (c) => c.pais_nombre || SIN },
     resultado: { label: 'Qué pasó', de: (c) => resultadoDe(c)?.label || SIN },
-    segmento: { label: 'Segmento', de: (c) => (c.segmento ? 'Segmento ' + c.segmento : SIN) },
+    segmento: { label: 'Segmento', de: (c) => (c.segmento === 'Alfa' ? 'Alfa' : c.segmento ? 'Segmento ' + c.segmento : SIN), orden: ordenSegmento },
     programa: { label: 'Programa', de: (c) => c.programa || SIN },
     atraso: { label: 'Atraso', de: (c) => tramoAtraso(c.dias_atraso || 0), orden: (c) => c.dias_atraso || 0 },
 };
@@ -208,26 +186,31 @@ export function agrupar(filas, k) {
 }
 
 // Quien ya está en el protocolo se ve siempre: un seguimiento no se pierde por el filtro de período.
-const ACTIVAS = ['seguimiento', 'propuesta', 'mensual', 'acepto'];
+const ACTIVAS = ['contactado', 'seguimiento', 'propuesta', 'acepto'];
 /** ¿La última call cae en el período? `tramo`: {desde, fin} en milisegundos (`fin` exclusivo; null = sin límite). */
 export function enTramo(caso, tramo) {
     if (!tramo || (tramo.desde == null && tramo.fin == null) || !caso.fecha || ACTIVAS.includes(caso.etapa)) return true;
     const t = new Date(caso.fecha).getTime();
     return (tramo.desde == null || t >= tramo.desde) && (tramo.fin == null || t < tramo.fin);
 }
-/** ¿Pasa por «pendientes o todas», la etapa elegida, la búsqueda y los filtros? */
-export function pasa(caso, { cuales, etapa, q, filtros }) {
-    if (cuales === 'toca' && !caso.toca) return false;
-    if (etapa && caso.etapa !== etapa) return false;
+/** ¿Pasa por «Pendientes», la búsqueda y los filtros? Cada filtro es una lista: alcanza con ser una de las elegidas.
+ *  `salvo`: un filtro que no se mira (para contar sus propias opciones). */
+export function pasa(caso, { cuales, q, filtros }, salvo = null) {
+    if (cuales === 'toca' && salvo !== 'etapa' && !caso.toca) return false;
     if (q) {
         const t = plano(q), n = soloDigitos(q);
         if (!plano(caso.nombre).includes(t) && !plano(caso.ig).includes(t) && !plano(caso.email).includes(t) && !(n.length > 2 && soloDigitos(caso.telefono).includes(n))) return false;
     }
-    return Object.entries(filtros || {}).every(([k, v]) => v == null || DIMENSIONES[k]?.de(caso) === v);
+    return Object.entries(filtros || {}).every(([k, v]) => k === salvo || !v?.length || !DIMENSIONES[k] || v.includes(DIMENSIONES[k].de(caso)));
 }
-/** Las opciones de un filtro con cuántos hay de cada una. */
-export function opcionesDe(casos, k) {
-    return agrupar(casos, k).map((g) => ({ value: g.nombre, label: g.nombre, count: g.filas.length }));
+/** Filtrar por etapas muestra a todos los que están ahí, toquen hoy o no; sin etapas vuelve a lo pendiente. */
+export const conEtapas = (vista, lista) => ({ cuales: lista.length ? 'todas' : 'toca', filtros: { ...vista.filtros, etapa: lista } });
+/** ¿Hay algo puesto además de «Pendientes»? */
+export const hayFiltros = (vista) => !!vista.q || Object.values(vista.filtros || {}).some((v) => v?.length);
+/** Las opciones de un filtro con cuántos hay de cada una; las elegidas siguen aunque queden en cero. */
+export function opcionesDe(casos, vista, k) {
+    const hay = agrupar(casos.filter((c) => pasa(c, vista, k)), k).map((g) => ({ value: g.nombre, count: g.filas.length, caso: g.filas[0] }));
+    return [...hay, ...(vista.filtros?.[k] || []).filter((v) => !hay.some((o) => o.value === v)).map((v) => ({ value: v, count: 0, caso: casos.find((c) => DIMENSIONES[k].de(c) === v) }))];
 }
 
 /** «Dari González» → «Dari». */

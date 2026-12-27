@@ -39,6 +39,8 @@ EXAMEN = {
     'og77bdut6ym': 'Colombia', 'og7cr7tiwh9': 'MIR', 'og6raas2nv9': 'Perú', 'og7imnc8sh8': 'ENARM',
     'og6raaoi8vy': 'USMLE', 'og7p4glxgce': 'No busca examen', 'og7nm9cskac': 'Otro',
 }
+# «¿Necesitás apoyo de alguien para decidir?» → «No, depende 100% de mí».
+DECIDE_SOLO = 'ognajtws1ke'
 
 RECUERDO = 120  # segundos que vale una fuente ya armada
 _recordado = {}  # clave → (hasta, {client_id: fila})
@@ -81,13 +83,14 @@ def _meses_atras(hoy, meses):
 
 
 def _formulario(clientes):
-    """{client_id: {inversion, inversion_nivel, formacion, examen}} de lo que respondió cada uno al agendar."""
+    """{client_id: {inversion, inversion_nivel, formacion, examen, decide_solo}} de lo que respondió cada uno al agendar."""
     salida = {}
     for c in clientes:
         resp = fr.de_cliente(c) or {}
         inv = INVERSION.get(resp.get(fr.INVERSION))
         salida[c.id] = {'inversion': inv[0] if inv else None, 'inversion_nivel': inv[1] if inv else None,
-                        'formacion': ETAPA.get(resp.get(fr.ETAPA)), 'examen': EXAMEN.get(resp.get(fr.EXAMEN))}
+                        'formacion': ETAPA.get(resp.get(fr.ETAPA)), 'examen': EXAMEN.get(resp.get(fr.EXAMEN)),
+                        'decide_solo': resp.get(fr.DECIDE) == DECIDE_SOLO}
     return salida
 
 
@@ -98,13 +101,16 @@ def _clientes(ids):
     return salida
 
 
-def _con_contexto(filas):
-    """País y segmento de cada fila (dicts con `person_uuid`, `client_id` y `telefono`), en lote."""
+def _con_contexto(filas, formulario):
+    """País, segmento y respuestas de cada fila (dicts con `person_uuid`, `client_id` y `telefono`), en lote. «Alfa» son
+    las estrategias Alfa y Decide solo de Thalamus juntas: puede invertir (A o B) y decide sin nadie más (ADR-W677)."""
     from app.services import paises_lectura, segmentos_lectura
 
     paises_lectura.con_pais(filas)
     for f, seg in zip(filas, segmentos_lectura.de_filas(filas)):
-        f['segmento'] = seg if seg in ('A', 'B', 'C', 'D') else None
+        f.update(formulario.get(f['client_id']) or {})
+        solo = f.pop('decide_solo', False)
+        f['segmento'] = 'Alfa' if solo and seg in ('A', 'B') else seg if seg in ('A', 'B', 'C', 'D') else None
     return filas
 
 
@@ -154,8 +160,7 @@ def cash(meses=12, closer_id=None, con_eventos=(), hoy=None):
     ids_agenda = [f['appointment_id'] for f in elegidas]
     objeciones, motivos = objeciones_por_agenda(ids_agenda), motivos_por_agenda(ids_agenda)
     formulario = _formulario(_clientes(f['client_id'] for f in elegidas).values())
-    for f in _con_contexto(elegidas):
-        f.update(formulario.get(f['client_id']) or {})
+    for f in _con_contexto(elegidas, formulario):
         f['objecion'] = (objeciones.get(f['appointment_id']) or {}).get('texto')
         f['no_cierre'] = (motivos.get(f['appointment_id']) or {}).get('texto')
     return {f['client_id']: f for f in elegidas}
@@ -187,8 +192,7 @@ def cuotas(usuario, ver_todas=False, hoy=None):
             'cobra': (item.get('cobra') or {}).get('nombre'),
         })
     formulario = _formulario(_clientes(f['client_id'] for f in elegidas).values())
-    for f in _con_contexto(elegidas):
-        f.update(formulario.get(f['client_id']) or {})
+    _con_contexto(elegidas, formulario)
     return {f['client_id']: f for f in elegidas}
 
 

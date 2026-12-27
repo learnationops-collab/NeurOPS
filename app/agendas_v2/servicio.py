@@ -952,10 +952,11 @@ def evento_publico(d, evento_id):
 
 
 def vista_publica(evento, form, funnel):
+    reservado = funnel and funnel['id'] in operacion.FUNNELS_RESERVADOS  # el nombre es del equipo: no viaja al lead
     return {
         'evento': {k: evento.get(k) for k in CAMPOS_EVENTO_PUBLICO},
         'form': form,
-        'funnel': {'nombre': funnel['nombre'], 'slug': funnel['slug']} if funnel else None,
+        'funnel': {'nombre': evento.get('nombre') if reservado else funnel['nombre'], 'slug': funnel['slug']} if funnel else None,
     }
 
 

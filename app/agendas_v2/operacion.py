@@ -131,6 +131,9 @@ def cliente_por_telefono(telefono):
 # Orígenes de link (?o=) que solos no dicen de dónde vino el lead: la fuente se guarda con este nombre.
 # «free» es el diagnóstico Learn System de la Academia (academy.thelearnation.com/free; Mario, Ventas 03/12/2026).
 NOMBRE_DE_ORIGEN = {'free': 'Diagnóstico /free'}
+# Funnels cuyo nombre es del equipo: {id: nombre de la fuente}. El lead no lo ve (servicio.vista_publica) y sus agendas
+# llevan esta fuente, no el slug. Cash Protocol: protocolo_casos.FUNNEL_CASH (ADR-W677).
+FUNNELS_RESERVADOS = {'aceleracion': 'Cash Protocol'}
 
 
 def _fuente(payload, setter):
@@ -146,6 +149,8 @@ def _fuente(payload, setter):
         return NOMBRE_DE_ORIGEN[payload['origen']]
     if setter:
         return setter.username
+    if payload.get('funnel_id') in FUNNELS_RESERVADOS:
+        return FUNNELS_RESERVADOS[payload['funnel_id']]
     tipo = payload.get('funnel_tipo')
     if tipo == 'setting':
         return FUENTE_SETTING

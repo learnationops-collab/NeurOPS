@@ -5952,3 +5952,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El título va en una línea, la duración y Google Meet a la derecha, y se quitan la marca y el nombre del evento.
 - **Qué se pierde (nombrado):** reordenar reglas arrastrando, y ver el mes y los horarios a la vez en la computadora.
 - **Consecuencias:** sin migración. Los formularios publicados siguen igual hasta que alguien corrija y publique. Si cambia el tope, cambia en los tres lugares.
+
+## ADR-W677: en Cash Protocol la etapa es el control, el filtro es uno solo y el cash se mide con un link propio
+- **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669, ADR-W673, ADR-W675.
+- **Contexto:** Mario marcó que las etapas no eran las del proceso, que el botón «Contacté» sobraba, que los filtros aceptaban una sola opción y no cambiaban el resumen, y que el cash no se podía medir.
+- **Decisión:**
+  - Etapas: Bandeja → Contactado → Propuesta → En el grupo (en Installments, Aceptó), y dos salidas: Seguimiento (no contestó) y Apagado (no funcionó, con motivo). Elegir la etapa es marcar el paso. Marcar Seguimiento otra vez suma un intento; al cuarto propone apagar.
+  - Un filtro al lado del buscador, con secciones y varias opciones a la vez: dentro de una sección suma, entre secciones cruza. La lista, «Mías / Todas» y el resumen cuentan con la misma función (`pasa`, modelo.js). El desglose por etapa ignora solo el filtro de etapa: si no, las demás quedarían en cero.
+  - «Alfa» junta, solo acá, las estrategias Alfa y Decide solo de Thalamus: letra A o B que decide sin nadie más.
+  - El cash de Sales calls es el neto de quienes agendaron con el evento del funnel reservado `aceleracion`, desde que agendaron. El equipo lo ve como «Cash Protocol» y esa es la fuente de esas agendas; al lead no le viaja el nombre (`FUNNELS_RESERVADOS`, `vista_publica`).
+- **Qué se pierde (nombrado):** la etapa «Mensual» y el paso «Rechazó»: quien rechaza va a Apagado con motivo. Lo que alguien pague sin pasar por el link no cuenta como cash del protocolo.
+- **Consecuencias:** sin migración. `contacto` y `rechazo` ya no se marcan, pero se siguen leyendo de los eventos viejos. La lista de Cash se trae entera y el período se filtra en la pantalla.

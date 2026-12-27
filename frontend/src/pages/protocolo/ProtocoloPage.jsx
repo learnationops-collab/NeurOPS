@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, CircleDollarSign, Link2, PanelRightClose, PanelRightOpen, PhoneCall, Receipt, RefreshCw, Search } from 'lucide-react';
+import { BarChart3, CircleDollarSign, PanelRightClose, PanelRightOpen, PhoneCall, Receipt, RefreshCw, Search } from 'lucide-react';
 import { EmptyState, IconButton, InputGroup, PageHeader, Segmented, SkeletonPanel, Toaster, Tooltip } from '../../components/standard';
 import { useAuth } from '../../contexts/AuthContext';
 import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
@@ -11,13 +11,14 @@ import { useEstadoGuardado } from '../../hooks/useEstadoGuardado';
 import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
 import Bandeja from './Bandeja';
+import Filtro from './Filtro';
 import Stats from './Stats';
 import Resumen from './Resumen';
 import PanelPersona from './PanelPersona';
-import { VentanaPaso, copiarGrupo } from './Acciones';
+import { Links, VentanaPaso } from './Acciones';
 import { conTransicion, useCasos } from './useCasos';
-import { mesesPara, tramoDe } from './tramos';
-import { enTramo, equipoDe } from './modelo';
+import { tramoDe } from './tramos';
+import { conEtapas, enTramo, equipoDe, etapaDe, pasa } from './modelo';
 import '../agendas_v2/thalamus.css';
 import '../agendas_v2/secciones/stats/stats.css';
 import '../agendas_v2/secciones/agendas/agendas.css';
@@ -26,16 +27,16 @@ import './protocolo.css';
 
 const FichaLeadModal = lazy(() => import('../../components/ficha/FichaLeadModal'));
 const APP = { resumen: false, statsDe: 'cash', statsPeriodo: { k: 'u30' }, periodo: { k: 'todo' } };
-// `alcance`: null = «Mías» si tenés a alguien asignado; si no, «Todas».
-const LISTA = { alcance: null, cuales: 'toca', etapa: '', grupo: '', orden: { k: 'proxima', asc: true }, filtros: {} };
+// `alcance`: null = «Mías» si tenés a alguien asignado; si no, «Todas». `filtros`: {dimensión: [las elegidas]}.
+const LISTA = { alcance: null, cuales: 'toca', grupo: '', orden: { k: 'proxima', asc: true }, filtros: {} };
 const SECCIONES = { calls: 'cash', installments: 'cuotas', stats: null };
 const NADA = [];
 const conAsignado = (casos, equipo) => { const de = Object.fromEntries(equipo.map((p) => [p.id, p.nombre])); return casos.map((c) => ({ ...c, asignado: de[c.asignado_id] || null })); };
 
 /**
- * Cash Protocol (`/cash-protocol`, ADR-W669, W673 y W675): una sola app con tres secciones en el dock. «Sales calls» son las
+ * Cash Protocol (`/cash-protocol`, ADR-W669, W673, W675 y W677): una sola app con tres secciones en el dock. «Sales calls» son las
  * agendas que no cerraron e «Installments», quienes deben cuotas de los últimos 4 meses: dos listas que se van bajando
- * (contactar → seguir → propuesta → entra al grupo de WhatsApp, o apagar), repartidas entre el equipo. «Stats» mide ese embudo. Usa el diseño de Thalamus.
+ * (bandeja → contactado → propuesta → en el grupo de WhatsApp; o seguimiento, o apagado), repartidas entre el equipo. «Stats» mide ese embudo. Usa el diseño de Thalamus.
  */
 export default function ProtocoloPage() {
     const navigate = useNavigate();
@@ -45,17 +46,18 @@ export default function ProtocoloPage() {
     const [params, setParams] = useSearchParams();
     const seccion = Object.hasOwn(SECCIONES, params.get('s')) ? params.get('s') : 'calls';
     const protocolo = SECCIONES[seccion];
-    const [app, setApp] = useEstadoGuardado('protocolo3:app', APP);
-    const [vCash, setVCash] = useEstadoGuardado('protocolo3:cash', LISTA);
-    const [vCuotas, setVCuotas] = useEstadoGuardado('protocolo3:cuotas', LISTA);
+    const [app, setApp] = useEstadoGuardado('protocolo4:app', APP);
+    const [vCash, setVCash] = useEstadoGuardado('protocolo4:cash', LISTA);
+    const [vCuotas, setVCuotas] = useEstadoGuardado('protocolo4:cuotas', LISTA);
     const [q, setQ] = useState('');
     const [abierto, setAbierto] = useState(null);     // { p, id }: la persona abierta al costado
     const [ficha, setFicha] = useState(null);
-    const [ventana, setVentana] = useState(null);     // { p, cuales, paso, nota }: marcar con nota, o el motivo de apagar
+    const [ventana, setVentana] = useState(null);  // { p, cuales, paso, nota }: marcar con nota, o el motivo de apagar
     const espera = useRef(null);
 
     const tramo = useMemo(() => tramoDe(app.periodo), [app.periodo]);
-    const cash = useCasos('cash', { meses: mesesPara(tramo) });
+    // Se trae todo de una vez: cambiar de período filtra acá, sin volver a pedir la lista ni cerrar el filtro.
+    const cash = useCasos('cash', { meses: 0 });
     const cuotas = useCasos('cuotas', { meses: 12 });
     const fuentes = { cash, cuotas };
     const equipos = { cash: useMemo(() => equipoDe(cash.datos), [cash.datos]), cuotas: useMemo(() => equipoDe(cuotas.datos), [cuotas.datos]) };
@@ -66,11 +68,16 @@ export default function ProtocoloPage() {
 
     const fuente = protocolo ? fuentes[protocolo] : null, todos = protocolo ? listas[protocolo] : NADA;
     const guardada = protocolo === 'cuotas' ? vCuotas : vCash, setGuardada = protocolo === 'cuotas' ? setVCuotas : setVCash;
-    const vista = { ...guardada, q };
+    const vista = useMemo(() => ({ ...guardada, q }), [guardada, q]);
     const yo = fuente?.datos?.yo;
     const { deMi, hayMias } = useMemo(() => { const l = todos.filter((c) => c.asignado_id === yo); return { deMi: l, hayMias: l.length > 0 }; }, [todos, yo]);
     const mias = (vista.alcance ?? (hayMias ? 'mias' : 'todas')) === 'mias';
     const casos = mias ? deMi : todos;
+    // Lo que se filtra cuenta en todos lados: la lista, «Mías / Todas» y el resumen.
+    const { filas, cuantasMias, cuantasTodas } = useMemo(() => {
+        const m = deMi.filter((c) => pasa(c, vista)), t = todos.filter((c) => pasa(c, vista));
+        return { filas: mias ? m : t, cuantasMias: m.length, cuantasTodas: t.length };
+    }, [deMi, todos, vista, mias]);
     const irA = (id) => {
         setParams((prev) => { const p = new URLSearchParams(prev); if (id === 'calls') p.delete('s'); else p.set('s', id); return p; });
         setQ('');
@@ -79,21 +86,24 @@ export default function ProtocoloPage() {
 
     // Marcar con nota y apagar (que pide el motivo) abren una ventana. Devuelve si el paso quedó marcado.
     const marcar = fuente?.marcar;
-    const onPaso = useCallback((cuales, clave, { alHecho, nota, conNota } = {}) => {
-        if (clave !== 'apago' && !conNota) return marcar(cuales, clave, nota ? { nota } : {}, { alHecho });
-        return new Promise((resolve) => { espera.current = { resolve, alHecho }; setVentana({ p: protocolo, cuales, paso: clave, nota: nota || '' }); });
+    const onPaso = useCallback((cuales, etapa, { alHecho, nota, conNota } = {}) => {
+        if (etapa !== 'apagado' && !conNota) return marcar(cuales, etapa, nota ? { nota } : {}, { alHecho });
+        return new Promise((resolve) => { espera.current = { resolve, alHecho }; setVentana({ p: protocolo, cuales, paso: etapa, nota: nota || '' }); });
     }, [marcar, protocolo]);
     const cerrarVentana = () => { espera.current?.resolve(false); espera.current = null; setVentana(null); };
-    // Al tocar el paso la ventana se cierra y el cambio se ve en la fila.
-    const marcarDeVentana = (clave, extra) => {
+    // Al tocar la etapa la ventana se cierra y el cambio se ve en la fila.
+    const marcarDeVentana = (etapa, extra) => {
         const { resolve, alHecho } = espera.current, { p, cuales } = ventana;
         espera.current = null;
         setVentana(null);
-        fuentes[p].marcar(cuales, clave, extra, { alHecho }).then(resolve);
+        fuentes[p].marcar(cuales, etapa, extra, { alHecho }).then(resolve);
     };
 
     const onAsignar = useCallback((cuales, id) => { const p = equipos[protocolo]?.find((x) => x.id === id); fuente.asignar(cuales, id, p?.yo ? 'vos' : p?.corto); }, [fuente, protocolo]); // eslint-disable-line react-hooks/exhaustive-deps
-    const limpiar = () => { setQ(''); setGuardada({ filtros: {}, etapa: '' }); };
+    const onPeriodo = protocolo === 'cash' ? (p) => setApp({ periodo: p }) : null;
+    const limpiar = () => { setQ(''); setGuardada({ filtros: {}, cuales: 'toca' }); onPeriodo?.(APP.periodo); };
+    const etapasPuestas = vista.filtros.etapa || NADA;
+    const conEtapa = (id) => { const n = etapaDe(id).label; setGuardada(conEtapas(vista, etapasPuestas.includes(n) ? etapasPuestas.filter((x) => x !== n) : [...etapasPuestas, n])); };
 
     const persona = abierto && abierto.p === protocolo ? todos.find((c) => c.id === abierto.id) : null;
     const abrir = useCallback((id) => conTransicion(() => setAbierto((a) => (a && a.id === id && a.p === protocolo ? null : { p: protocolo, id }))), [protocolo]);
@@ -122,12 +132,13 @@ export default function ProtocoloPage() {
                                     <input type="search" placeholder="Buscar…" name="buscar" spellCheck={false} aria-label="Buscar por nombre, número o Instagram" enterKeyHint="search" autoComplete="off"
                                         value={q} onChange={(e) => setQ(e.target.value)} />
                                 </InputGroup>
+                                {fuente.datos && <Filtro protocolo={protocolo} casos={casos} vista={vista} setVista={setGuardada} periodo={app.periodo} onPeriodo={onPeriodo} mias={mias} cuantos={filas.length} onLimpiar={limpiar} />}
                                 {fuente.datos && (
-                                    <Segmented label="De quién" value={mias ? 'mias' : 'todas'} onChange={(v) => conTransicion(() => setGuardada({ alcance: v }))}
-                                        options={[{ value: 'mias', label: 'Mías', count: pendientes(deMi) }, { value: 'todas', label: 'Todas', count: pendientes(todos) }]} />
+                                    <Segmented label="De quién" value={mias ? 'mias' : 'todas'} onChange={(v) => conTransicion(() => setGuardada({ alcance: v, filtros: { ...guardada.filtros, asignado: [] } }))}
+                                        options={[{ value: 'mias', label: 'Mías', count: cuantasMias }, { value: 'todas', label: 'Todas', count: cuantasTodas }]} />
                                 )}
                                 <span className="pt-barra-ico">
-                                    {protocolo === 'cash' && <IconButton label="Copiar el link del grupo de WhatsApp" data-tip="Copiar el link del grupo de WhatsApp" icon={<Link2 size={16} aria-hidden="true" />} onClick={copiarGrupo} />}
+                                    {protocolo === 'cash' && <span className="pt-barra-links"><Links link={cash.datos?.link} /></span>}
                                     <IconButton label="Actualizar" data-tip="Actualizar" icon={<RefreshCw size={16} aria-hidden="true" className={fuente.cargando ? 'pt-gira' : undefined} />} onClick={recargar} />
                                     <IconButton label="Resumen" data-tip={app.resumen ? 'Cerrar el resumen' : 'Abrir el resumen'} aria-pressed={app.resumen && !persona}
                                         icon={app.resumen && !persona ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
@@ -144,14 +155,14 @@ export default function ProtocoloPage() {
                         ) : !fuente.datos ? <SkeletonPanel title={false} rows={9} rowHeight={44} /> : (
                             <div className={'pt-cuerpo' + (lado ? ' pt-cuerpo--lado' : '') + (persona ? ' pt-cuerpo--persona' : '')}>
                                 <div className="pt-centro">
-                                    <Bandeja key={protocolo} protocolo={protocolo} casos={casos} vista={vista} setVista={setGuardada} onLimpiar={limpiar} mias={mias}
-                                        periodo={app.periodo} onPeriodo={protocolo === 'cash' ? (p) => setApp({ periodo: p }) : null} equipo={equipos[protocolo]} onAsignar={onAsignar}
+                                    <Bandeja key={protocolo} protocolo={protocolo} casos={casos} filas={filas} vista={vista} setVista={setGuardada} onLimpiar={limpiar} mias={mias}
+                                        periodo={app.periodo} onPeriodo={onPeriodo} equipo={equipos[protocolo]} onAsignar={onAsignar}
                                         abierto={persona?.id} onAbrir={abrir} onPaso={onPaso} tope={fuente.datos.max_seguimientos} />
                                 </div>
                                 {persona ? (
-                                    <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={fuente.datos.max_seguimientos} equipo={equipos[protocolo]} onAsignar={onAsignar} onCerrar={cerrar} onPaso={onPaso} onFicha={setFicha} />
+                                    <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={fuente.datos.max_seguimientos} link={cash.datos?.link} equipo={equipos[protocolo]} onAsignar={onAsignar} onCerrar={cerrar} onPaso={onPaso} onFicha={setFicha} />
                                 ) : app.resumen && (
-                                    <Resumen protocolo={protocolo} casos={casos} etapa={vista.etapa} onEtapa={(e) => setGuardada({ etapa: e, cuales: e ? 'todas' : 'toca' })}
+                                    <Resumen protocolo={protocolo} casos={casos} filas={filas} vista={vista} onEtapa={conEtapa}
                                         onStats={() => { setApp({ statsDe: protocolo }); irA('stats'); }} onCerrar={() => conTransicion(() => setApp({ resumen: false }))} />
                                 )}
                             </div>

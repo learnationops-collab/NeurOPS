@@ -7,7 +7,7 @@ import api from '../../services/api';
 import { useDatosCacheados } from '../../services/cacheDeVistas';
 import { toast } from '../../components/standard';
 import { mensajeDeError } from '../../components/ficha/fichaApi';
-import { ACCIONES } from './modelo';
+import { PASOS } from './modelo';
 import { despuesDe } from './optimista';
 
 const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -61,10 +61,10 @@ export function useCasos(protocolo, { meses }) {
             .catch((e) => toast(mensajeDeError(e), 'error'));
     }, [protocolo, aplicar, enOrden]);
 
-    /** Marca un paso (`clave` de ACCIONES) en una o varias personas; `extra`: {motivo, nota}. `alHecho` avisa a quien
+    /** Pasa a una etapa (`etapa`, de PASOS) a una o varias personas; `extra`: {motivo, nota}. `alHecho` avisa a quien
      *  lo pidió para que muestre el tilde un instante antes de que la fila se mueva. Devuelve true: ya está en pantalla. */
-    const marcar = useCallback(async (casos, claveAccion, extra = {}, { alHecho } = {}) => {
-        const def = ACCIONES[claveAccion];
+    const marcar = useCallback(async (casos, etapa, extra = {}, { alHecho } = {}) => {
+        const def = PASOS[etapa];
         if (!def?.accion || !casos.length) return false;
         const n = ++turno.current.n;
         casos.forEach((c) => { turno.current.de[c.id] = n; });

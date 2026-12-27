@@ -22,7 +22,7 @@ from app.services import protocolo_casos as pc
 from app.services import protocolo_fuentes as fuentes
 
 bp = Blueprint('protocolo', __name__)
-A_MANO = ('contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
+A_MANO = ('contactado', 'contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
 TOPE_LOTE = 300
 
 
@@ -86,7 +86,9 @@ def casos(protocolo):
     ids = equipo | {f.get('closer_id') for f in filas} | {f.get('responsable_id') for f in filas} | {
         ev[2] for f in filas for ev in f['eventos']}
     personas = {u.id: u.username for u in User.query.filter(User.id.in_([i for i in ids if i]))} if ids else {}
-    return jsonify({'casos': filas, 'personas': personas, 'puede_todas': _ve_al_equipo(),
+    # Cash Protocol mide su cash con las agendas de su propio link de Thalamus (ADR-W677).
+    propio = {'link': pc.link_de_agenda(), 'agendas': pc.agendas_del_link()} if protocolo == 'cash' else {}
+    return jsonify({'casos': filas, 'personas': personas, 'puede_todas': _ve_al_equipo(), **propio,
                     'equipo': sorted(equipo, key=lambda i: personas.get(i, '').lower()),
                     'alcance': 'todas' if todas else 'mias', 'yo': current_user.id,
                     'motivos': pc.MOTIVOS_APAGADO, 'max_seguimientos': pc.MAX_SEGUIMIENTOS, 'meses': meses})
