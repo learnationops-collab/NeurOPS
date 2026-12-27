@@ -102,7 +102,7 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                         </button>
                                     </th>
                                     {columnas.slice(1).map(([k]) => <td key={k} data-c={k}>{CELDAS[k](c, tope)}</td>)}
-                                    <td className="pt-c-acc"><Acciones caso={c} onPaso={(clave) => onPaso([c], clave)} ocupado={ocupado} /></td>
+                                    <td className="pt-c-acc"><Acciones caso={c} protocolo={protocolo} onPaso={(clave) => onPaso([c], clave)} ocupado={ocupado} /></td>
                                 </tr>
                             ))}
                         </tbody>

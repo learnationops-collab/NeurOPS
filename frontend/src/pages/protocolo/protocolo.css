@@ -3,7 +3,7 @@
    separación normal y contraste; la separación CVD queda en aviso y por eso cada etapa lleva además ícono y nombre). */
 .dc-shell.pt{
   --pt-bandeja:#FF3FA4; --pt-seguimiento:#17A2B8; --pt-propuesta:#8B6CF0; --pt-mensual:#B8962E;
-  --pt-acepto:#317DE9; --pt-agendada:#C06F0A; --pt-ganado:#3B9555; --pt-apagado:var(--idle); --pt-salio:var(--idle);
+  --pt-acepto:#317DE9; --pt-grupo:#317DE9; --pt-agendada:#C06F0A; --pt-ganado:#3B9555; --pt-apagado:var(--idle); --pt-salio:var(--idle);
   --pt-panel:440px;
 }
 .dc-shell .pt-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -161,7 +161,7 @@
 .dc-shell .pt-ev--nota p,.dc-shell .pt-ev .pt-ev-nota{font-weight:500;white-space:pre-wrap}
 .dc-shell .pt-ev small{font-size:12px;color:var(--text-muted)}
 
-/* ---------- Ventanas: motivo y agendar ---------- */
+/* ---------- Ventana: motivo ---------- */
 .dc-shell .pt-motivo{width:min(460px,100%)}
 .dc-shell .pt-motivos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s4)}
 .dc-shell .pt-motivo-op{min-height:54px;padding:10px 14px;border-radius:var(--radius-control);font-size:14px;font-weight:600;text-align:left;background:var(--bg-element);
@@ -169,9 +169,6 @@
 .dc-shell .pt-motivo-op:hover{background:var(--bg-element-hover);border-color:var(--brand-secondary-border)}
 .dc-shell .pt-motivo-op:active{transform:scale(.98)}
 .dc-shell .pt-motivo-op:disabled{opacity:.5;cursor:default}
-.dc-shell .pt-agendar{width:min(960px,100%)}
-.dc-shell .pt-agendar-cuerpo{margin-top:var(--s4);min-height:220px}
-.dc-shell .pt-agendar-error{margin-top:var(--s3);font-size:13.5px;color:var(--error)}
 
 /* ---------- Stats ---------- */
 .dc-shell .pt-stats{display:grid;gap:var(--s4)}

@@ -85,7 +85,7 @@ export default function PanelPersona({ protocolo, caso, tope, onCerrar, onPaso, 
                     )}
                 </div>
 
-                <Acciones caso={caso} grande onPaso={(clave) => onPaso([caso], clave)} ocupado={ocupado} />
+                <Acciones caso={caso} protocolo={protocolo} grande onPaso={(clave) => onPaso([caso], clave)} ocupado={ocupado} />
 
                 <dl className="pt-datos">
                     {datosDe(caso, protocolo).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -112,10 +112,10 @@ export default function PanelPersona({ protocolo, caso, tope, onCerrar, onPaso, 
                         {hilo.map((h, i) => {
                             const Icono = h.paso ? ICONO_PASO[h.tipo] || StickyNote : StickyNote;
                             return (
-                                <li key={h.k} className={h.paso ? 'pt-ev' : 'pt-ev pt-ev--nota'} style={{ '--c': h.paso ? etapaDe(ETAPA_DE_PASO[h.tipo]).color : 'var(--text-muted)', '--d': Math.min(i, 8) * 30 + 'ms' }}>
+                                <li key={h.k} className={h.paso ? 'pt-ev' : 'pt-ev pt-ev--nota'} style={{ '--c': h.paso ? etapaDe(h.tipo === 'acepto' && protocolo === 'cash' ? 'grupo' : ETAPA_DE_PASO[h.tipo]).color : 'var(--text-muted)', '--d': Math.min(i, 8) * 30 + 'ms' }}>
                                     <span className="pt-ev-ico" aria-hidden="true"><Icono size={13} /></span>
                                     <div>
-                                        <p>{h.paso ? <>{PASOS[h.tipo] || h.tipo}{h.motivo && <em> · {h.motivo}</em>}</> : h.texto}</p>
+                                        <p>{h.paso ? <>{(h.tipo === 'acepto' && protocolo === 'cash' ? 'Entró al grupo' : PASOS[h.tipo]) || h.tipo}{h.motivo && <em> · {h.motivo}</em>}</> : h.texto}</p>
                                         {h.paso && h.nota && <p className="pt-ev-nota">{h.nota}</p>}
                                         <small>{h.por} · <time dateTime={h.t}>{fechaHora(h.t)}</time></small>
                                     </div>

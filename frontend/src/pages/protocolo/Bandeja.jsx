@@ -27,7 +27,7 @@ export default function Bandeja({ protocolo, casos, vista, setVista, abierto, on
 
     return (
         <>
-            <Riel casos={casos} etapa={vista.etapa} onEtapa={(e) => setVista({ etapa: e })} />
+            <Riel protocolo={protocolo} casos={casos} etapa={vista.etapa} onEtapa={(e) => setVista({ etapa: e })} />
             <div className="pt-barra">
                 <InputGroup prefix={<Search size={15} aria-hidden="true" />} className="pt-q">
                     <input type="search" placeholder="Buscar…" name="buscar" spellCheck={false} aria-label="Buscar por nombre, número o Instagram" enterKeyHint="search" autoComplete="off"
@@ -51,11 +51,11 @@ export default function Bandeja({ protocolo, casos, vista, setVista, abierto, on
                 <div className="pt-lote" role="region" aria-label="Pasos para las elegidas">
                     <span className="pt-lote-n"><b className="num">{tildados.length}</b> {tildados.length === 1 ? 'elegida' : 'elegidas'}</span>
                     <div className="pt-lote-acc">
-                        {accionesEnComun(tildados).map((clave) => {
+                        {accionesEnComun(tildados, protocolo).map((clave) => {
                             const { Icono, label } = ACCIONES[clave];
                             return <Button key={clave} icon={<Icono size={14} aria-hidden="true" />} disabled={ocupado} onClick={() => paso(tildados, clave)}>{label}</Button>;
                         })}
-                        {!accionesEnComun(tildados).length && <small>Están en etapas distintas: no hay un paso en común.</small>}
+                        {!accionesEnComun(tildados, protocolo).length && <small>Están en etapas distintas: no hay un paso en común.</small>}
                     </div>
                     <Button variant="ghost" icon={<X size={14} aria-hidden="true" />} onClick={() => setElegidos(new Set())}>Soltar</Button>
                 </div>

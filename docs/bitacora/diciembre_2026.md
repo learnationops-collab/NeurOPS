@@ -1908,3 +1908,7 @@
 - En Eventos el título es el funnel ([TarjetaEvento.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/TarjetaEvento.jsx)).
 ### 27/12/2026 · Cash Protocol abierto a todo el equipo (ADR-W672)
 - `/cash-protocol` e `/installments-protocol` abren para cualquier cuenta de Work y muestran la lista completa ([protocolo.py](../../app/api/protocolo.py), [App.jsx](../../frontend/src/App.jsx)).
+### 27/12/2026 · Cash Protocol: termina en el grupo de WhatsApp y marca al instante (ADR-W673)
+- Después de la propuesta el paso es «Entró al grupo»; se quitó agendar la call. Link del grupo para copiar en la fila ([modelo.js](../../frontend/src/pages/protocolo/modelo.js), [Acciones.jsx](../../frontend/src/pages/protocolo/Acciones.jsx), [protocolo_casos.py](../../app/services/protocolo_casos.py)).
+- Marcar un paso mueve la fila al instante y no bloquea los demás botones ([optimista.js](../../frontend/src/pages/protocolo/optimista.js), [useCasos.js](../../frontend/src/pages/protocolo/useCasos.js)).
+- El servidor recuerda dos minutos la lista de origen y lee las etapas en una sola consulta ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py), [protocolo.py](../../app/api/protocolo.py)).

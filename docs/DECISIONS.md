@@ -5890,8 +5890,21 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En Eventos el título de cada tarjeta es el funnel.
 - **Qué se pierde (nombrado):** las flechas de abajo a la derecha y el orden por sesión a primera vista en Eventos. Un horario recién ocupado en Google puede verse hasta que se confirma; ahí se avisa y se elige otro.
 - **Consecuencias:** sin migración. Endpoint nuevo `POST /publico/eventos/<id>/sin-horario`.
+
 ## ADR-W672: Cash Protocol lo ve cualquiera del equipo
 - **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669.
 - **Contexto:** `/cash-protocol` y `/installments-protocol` solo abrían para dirección, operación y closers, y un closer veía solo sus agendas. Mario pidió que cualquiera con cuenta en Work pueda abrir el link.
 - **Decisión:** las dos rutas y `/api/protocolo/*` piden sesión y nada más. Todos ven la lista completa; «Mías» sigue acotando a lo propio.
 - **Consecuencias:** sin migración. Agendar una call sigue pidiendo el permiso de la ficha (`permisos_de`).
+
+## ADR-W673: Cash Protocol termina al entrar al grupo de WhatsApp, y marcar un paso es instantáneo
+- **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669.
+- **Contexto:** el protocolo terminaba en «Aceptó → Agendar call». Mario aclaró que el proceso es para que la persona entre al grupo de WhatsApp, no para agendar. Además, con todo el equipo adentro, la lista tardaba y los botones quedaban trabados hasta que respondía el servidor.
+- **Decisión:**
+  - En Cash, después de la propuesta el paso es «Entró al grupo» y cierra el caso (etapa `grupo`). No se agenda desde acá. El link del grupo se copia desde la fila mientras se lo sigue.
+  - En Installments «Aceptó» es «aceptó pagar»: se lo sigue hasta que pague. Tampoco agenda.
+  - Stats mide «Grupo» (o «Aceptó») en vez de «Agenda».
+  - La fila se mueve al instante con la etapa calculada en la pantalla; el servidor guarda de fondo y, si falla, vuelve atrás y avisa. Ningún botón se bloquea.
+  - El servidor recuerda dos minutos la lista de origen (lo caro). La etapa se lee siempre de los eventos, así que lo marcado se ve al momento. «Actualizar» la rearma.
+- **Qué se pierde (nombrado):** agendar la call con Thalamus desde el protocolo. Una agenda nueva que no cerró puede tardar hasta dos minutos en aparecer.
+- **Consecuencias:** sin migración. El evento sigue siendo `protocolo_acepto`; lo ya marcado como «Aceptó» en Cash pasa a «En el grupo». El link del grupo está en `modelo.js` (`GRUPO_WHATSAPP`). `optimista.js` es el espejo de `estado_de`: si cambia uno, cambia el otro.

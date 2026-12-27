@@ -6,7 +6,13 @@ Work, para que la bandeja no pueda decir otra cosa que el tablero:
   · `cuotas`: los clientes con cuotas vencidas en los últimos `MESES_CUOTAS` meses (`cuotas_por_cobrar`).
 
 Cada fuente devuelve `{client_id: fila}` con lo propio; `casos()` le suma la etapa del protocolo.
+
+Armar una fuente es lo caro (todas las agendas del período con sus cruces). Como la lista la abre todo el equipo
+a la vez, la fuente se recuerda `RECUERDO` segundos en memoria (ADR-W673): la etapa de cada persona se sigue
+leyendo de los eventos en cada pedido, así que lo que alguien marca se ve al instante.
 """
+import threading
+import time
 from datetime import date, datetime, timedelta
 
 from app import db
@@ -17,20 +23,33 @@ from app.services import protocolo_casos as pc
 MESES_CUOTAS = 4
 PERIODOS_CASH = (3, 6, 12, 0)  # meses hacia atrás; 0 = desde siempre
 DESDE_SIEMPRE = date(2020, 1, 1)
+RECUERDO = 120  # segundos que vale una fuente ya armada
+_recordado = {}  # clave → (hasta, {client_id: fila})
+_candados = {}
+_candado = threading.Lock()
 
-# Las respuestas del formulario de agenda, en corto. `nivel` ordena la inversión de menos a más.
-INVERSION = {
-    'oglxqqlugub': ('No puede invertir', 0), 'o8slpjgvje7': ('Con ayuda', 1), 'og-menos-200': ('Menos de $200', 2),
-    'oglxqq0u44o': ('$200 a $500', 3), 'ogmdr0s275v': ('$500 o más', 4), 'oa9pmy94tfg': ('$500 o más', 4),
-}
-ETAPA = {
-    'og8xclet205': 'Estudiante', 'og-internado': 'Internado', 'og8xclf4go4': 'Servicio rural',
-    'og94zlvu9m2': 'Médico general', 'og9azfspw7e': 'Residente', 'og9ed3qtpzx': 'Especialista',
-}
-EXAMEN = {
-    'og77bdut6ym': 'Colombia', 'og7cr7tiwh9': 'MIR', 'og6raas2nv9': 'Perú', 'og7imnc8sh8': 'ENARM',
-    'og6raaoi8vy': 'USMLE', 'og7p4glxgce': 'No busca examen', 'og7nm9cskac': 'Otro',
-}
+
+def _recordada(clave, armar, fresco=False):
+    """La fuente de `clave`, armada una sola vez aunque la pidan varios a la vez: mientras uno la rearma, los
+    demás reciben la anterior sin esperar. Devuelve copias de las filas (quien la usa les agrega la etapa).
+    `fresco`: se arma de nuevo sí o sí (el botón «Actualizar»)."""
+    with _candado:
+        propio = _candados.setdefault(clave, threading.Lock())
+    guardado = _recordado.get(clave)
+    if fresco or not guardado or guardado[0] < time.monotonic():
+        # Con una anterior a mano no se espera al que la está rearmando.
+        if propio.acquire(blocking=not guardado or fresco):
+            try:
+                guardado = _recordado.get(clave)
+                if fresco or not guardado or guardado[0] < time.monotonic():
+                    ahora = time.monotonic()
+                    for vieja in [k for k, (hasta, _) in list(_recordado.items()) if hasta < ahora and k != clave]:
+                        _recordado.pop(vieja, None)
+                    guardado = (time.monotonic() + RECUERDO, armar())
+                    _recordado[clave] = guardado
+            finally:
+                propio.release()
+    return {cid: dict(f) for cid, f in guardado[1].items()}
 
 
 def _meses_atras(hoy, meses):
@@ -160,14 +179,16 @@ def _fuera_de_la_fuente(ids):
     return salida
 
 
-def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False):
+def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=False):
     """La lista completa: cada persona de la fuente con su etapa del protocolo y lo que generó."""
     hoy, ahora = date.today(), datetime.utcnow()
     eventos = pc.eventos_de(protocolo)
     if protocolo == 'cash':
-        filas = cash(meses, closer_id=closer_id, con_eventos=eventos, hoy=hoy)
+        filas = _recordada(('cash', meses, closer_id, hoy),
+                           lambda: cash(meses, closer_id=closer_id, con_eventos=eventos, hoy=hoy), fresco)
     else:
-        filas = cuotas(usuario, ver_todas=ver_todas, hoy=hoy)
+        filas = _recordada(('cuotas', None if ver_todas else usuario.id, hoy),
+                           lambda: cuotas(usuario, ver_todas=ver_todas, hoy=hoy), fresco)
     # Con alcance propio (un closer), lo que quedó fuera de su fuente no es suyo: no se suma.
     if ver_todas:
         filas.update(_fuera_de_la_fuente(set(eventos) - set(filas)))
@@ -180,7 +201,8 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False):
         e, generado = estados[cid], cash_de.get(cid, 0.0)
         gano = generado > 0 and (protocolo == 'cash' or f.get('fuera'))
         futura = f.pop('futura', None) if protocolo == 'cash' else None
-        pc.cerrar_estado(e, cash=generado, gano=gano, agenda_futura=futura, hoy=hoy, ahora=ahora)
+        pc.cerrar_estado(e, cash=generado, gano=gano, agenda_futura=futura, hoy=hoy, ahora=ahora,
+                         grupo=pc.termina_en_grupo(protocolo))
         if f.get('fuera') and e['etapa'] not in ('ganado', 'apagado'):
             e['etapa'] = 'salio'
             e['toca'] = False

@@ -1,12 +1,13 @@
 // El riel del protocolo: cuántas personas hay en cada etapa. Tocar una filtra la lista; tocarla de nuevo muestra todas.
 // «Para hoy» va primero: es la bandeja que hay que bajar.
-import { ETAPAS, PARA_HOY, ayudaDe } from './modelo';
+import { PARA_HOY, ayudaDe, etapasDe } from './modelo';
 
-export default function Riel({ casos, etapa, onEtapa }) {
+export default function Riel({ protocolo, casos, etapa, onEtapa }) {
     const cuenta = { toca: 0 };
     casos.forEach((c) => { cuenta[c.etapa] = (cuenta[c.etapa] || 0) + 1; if (c.toca) cuenta.toca += 1; });
-    const max = Math.max(1, ...ETAPAS.map((e) => cuenta[e.id] || 0));
-    const pasos = [PARA_HOY, ...ETAPAS.filter((e) => e.id !== 'salio' || cuenta.salio)];
+    const etapas = etapasDe(protocolo, cuenta);
+    const max = Math.max(1, ...etapas.map((e) => cuenta[e.id] || 0));
+    const pasos = [PARA_HOY, ...etapas];
     return (
         <nav className="pt-riel" aria-label="Etapas del protocolo">
             {pasos.map((e, i) => {

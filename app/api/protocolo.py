@@ -47,15 +47,23 @@ def _no_existe():
     return jsonify({'message': 'Ese protocolo no existe.'}), 404
 
 
+def _estados(protocolo, client_ids):
+    """La etapa de cada uno según los eventos, sin releer la fuente y en una sola consulta: lo que la pantalla
+    necesita después de marcar un paso (el cash y la llamada futura los conserva ella)."""
+    todos = pc.eventos_de(protocolo, client_ids) if client_ids else {}
+    salida = []
+    for cid in client_ids:
+        eventos = todos.get(cid, ())
+        e = pc.cerrar_estado(pc.estado_de(eventos), grupo=pc.termina_en_grupo(protocolo))
+        e.pop('cash')
+        e['id'] = cid
+        e['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos]
+        salida.append(e)
+    return salida
+
+
 def _estado_solo(protocolo, client_id):
-    """La etapa según los eventos, sin releer la fuente: lo que la pantalla necesita después de marcar un paso
-    (el cash y la llamada futura los conserva ella)."""
-    eventos = pc.eventos_de(protocolo, [client_id]).get(client_id, ())
-    e = pc.cerrar_estado(pc.estado_de(eventos))
-    e.pop('cash')
-    e['id'] = client_id
-    e['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos]
-    return e
+    return _estados(protocolo, [client_id])[0]
 
 
 @bp.route('/<protocolo>/casos', methods=['GET'])
@@ -70,7 +78,8 @@ def casos(protocolo):
         meses = 12
     todas = _ve_al_equipo() and request.args.get('alcance') != 'mias'
     filas = fuentes.casos(protocolo, current_user, meses=meses,
-                          closer_id=None if todas else current_user.id, ver_todas=todas)
+                          closer_id=None if todas else current_user.id, ver_todas=todas,
+                          fresco=request.args.get('fresco') == '1')
     ids = {f.get('closer_id') for f in filas} | {f.get('responsable_id') for f in filas} | {
         ev[2] for f in filas for ev in f['eventos']}
     personas = {u.id: u.username for u in User.query.filter(User.id.in_([i for i in ids if i]))} if ids else {}
@@ -123,7 +132,7 @@ def accion(protocolo):
         entradas.append(pc.registrar(protocolo, cliente, cual, current_user, appointment_id=cita.id if cita else None,
                                      nota=nota, payload={'motivo': motivo} if motivo else None, n=n))
     db.session.commit()
-    return jsonify({'casos': [_estado_solo(protocolo, e.origen_id) for e in entradas],
+    return jsonify({'casos': _estados(protocolo, [e.origen_id for e in entradas]),
                     'eventos': [e.id for e in entradas]})
 
 
@@ -136,7 +145,7 @@ def deshacer(protocolo):
     db.session.commit()
     if not vueltos:
         return jsonify({'message': 'Ya no se puede deshacer: alguien marcó otro paso después.'}), 409
-    return jsonify({'casos': [_estado_solo(protocolo, cid) for cid in vueltos]})
+    return jsonify({'casos': _estados(protocolo, vueltos)})
 
 
 @bp.route('/<protocolo>/casos/<int:client_id>/nota', methods=['POST'])

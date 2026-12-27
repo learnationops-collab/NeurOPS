@@ -1,4 +1,4 @@
-// Estadísticas del protocolo: contacto, respuesta, agenda y cash; el embudo con lo que se pierde en cada paso, en qué
+// Estadísticas del protocolo: contacto, respuesta, cierre (entró al grupo o aceptó pagar) y cash; el embudo con lo que se pierde en cada paso, en qué
 // intento responden, por qué se apagan, la actividad por día y lo que hizo cada persona. Los títulos dicen qué se mide;
 // la lectura está en la lamparita.
 import { useMemo } from 'react';
@@ -8,7 +8,9 @@ import { calcular } from './cuentas';
 import { PROTOCOLOS, dinero, fechaCorta, pct } from './modelo';
 
 const PERIODOS = [{ value: 7, label: '7 días' }, { value: 30, label: '30 días' }, { value: 90, label: '90 días' }, { value: 0, label: 'Todo' }];
-const SERIES = [['contactos', 'Contactos', 'var(--pt-seguimiento)'], ['respuestas', 'Respuestas', 'var(--pt-propuesta)'], ['agendas', 'Agendas', 'var(--pt-agendada)']];
+const SERIES = [['contactos', 'Contactos', 'var(--pt-seguimiento)'], ['respuestas', 'Respuestas', 'var(--pt-propuesta)'], ['cierres', null, 'var(--pt-grupo)']];
+// Cómo se llama llegar al final en cada protocolo.
+const CIERRE = { cash: { uno: 'Grupo', varios: 'En el grupo', embudo: 'Entraron al grupo' }, cuotas: { uno: 'Aceptó', varios: 'Aceptaron', embudo: 'Aceptaron' } };
 
 function Grafico({ titulo, idea, className = '', children }) {
     return (
@@ -75,16 +77,16 @@ function Barras({ items }) {
     );
 }
 
-function Actividad({ dias }) {
-    const max = Math.max(1, ...dias.map((d) => d.contactos + d.respuestas + d.agendas));
+function Actividad({ dias, cierre }) {
+    const max = Math.max(1, ...dias.map((d) => d.contactos + d.respuestas + d.cierres));
     const marcas = new Set([0, Math.floor((dias.length - 1) / 2), dias.length - 1]);
     return (
         <>
             <div className="pt-act" style={{ '--n': dias.length }}>
                 {dias.map((d, i) => {
-                    const t = d.contactos + d.respuestas + d.agendas;
+                    const t = d.contactos + d.respuestas + d.cierres;
                     return (
-                        <span key={d.dia} className="pt-act-d" data-tip={`${fechaCorta(d.dia + 'T12:00:00')}|${d.contactos} contactos · ${d.respuestas} respuestas · ${d.agendas} agendas`}>
+                        <span key={d.dia} className="pt-act-d" data-tip={`${fechaCorta(d.dia + 'T12:00:00')}|${d.contactos} contactos · ${d.respuestas} respuestas · ${d.cierres} ${cierre.toLowerCase()}`}>
                             <span className="pt-act-pila" style={{ height: (t / max) * 100 + '%', '--d': i * 14 + 'ms' }}>
                                 {SERIES.map(([k, , c]) => (d[k] ? <i key={k} style={{ flexGrow: d[k], background: c }} /> : null))}
                             </span>
@@ -93,14 +95,14 @@ function Actividad({ dias }) {
                     );
                 })}
             </div>
-            <div className="pt-leyenda">{SERIES.map(([k, n, c]) => <span key={k}><i style={{ background: c }} />{n}</span>)}</div>
+            <div className="pt-leyenda">{SERIES.map(([k, n, c]) => <span key={k}><i style={{ background: c }} />{n || cierre}</span>)}</div>
         </>
     );
 }
 
 export default function Stats({ protocolo, datos, periodo, onPeriodo }) {
-    const s = useMemo(() => calcular(datos.casos, periodo, { personas: datos.personas, motivos: datos.motivos }), [datos, periodo]);
-    const def = PROTOCOLOS[protocolo];
+    const s = useMemo(() => calcular(datos.casos, periodo, { personas: datos.personas, motivos: datos.motivos, cierre: CIERRE[protocolo].embudo }), [datos, periodo, protocolo]);
+    const def = PROTOCOLOS[protocolo], fin = CIERRE[protocolo];
     const mejor = s.intentos.reduce((a, f) => (f.llegaron && f.respondieron / f.llegaron > (a.llegaron ? a.respondieron / a.llegaron : -1) ? f : a), s.intentos[0]);
     const fuga = s.embudo.slice(1).reduce((a, p, i) => (s.embudo[i].v - p.v > a.cae ? { k: p.k, cae: s.embudo[i].v - p.v } : a), { k: '', cae: 0 });
 
@@ -116,7 +118,7 @@ export default function Stats({ protocolo, datos, periodo, onPeriodo }) {
                     <div className="pt-kpis">
                         <Kpi label="Contacto" value={pct(s.contactados, s.total)}>{s.contactados} de {s.total}</Kpi>
                         <Kpi label="Respuesta" value={pct(s.respondieron, s.contactados)}>{s.respondieron} de {s.contactados} contactados</Kpi>
-                        <Kpi label="Agenda" value={pct(s.agendaron, s.contactados)}>{s.agendaron} calls · {pct(s.agendaron, s.respondieron)} de los que responden</Kpi>
+                        <Kpi label={fin.uno} value={pct(s.aceptaron, s.contactados)}>{s.aceptaron} de {s.contactados} · {pct(s.aceptaron, s.respondieron)} de los que responden</Kpi>
                         <Kpi label={def.dinero} value={dinero(s.cash)} aura={BRAND_AURA}>
                             {protocolo === 'cuotas' ? `${dinero(s.vencido)} siguen vencidos` : s.pagaron ? `${s.pagaron} pagaron · ${dinero(s.ticket)} cada uno` : 'Todavía nadie pagó'}
                         </Kpi>
@@ -146,17 +148,17 @@ export default function Stats({ protocolo, datos, periodo, onPeriodo }) {
                     </div>
 
                     <Grafico titulo="Pasos marcados por día">
-                        <Actividad dias={s.actividad} />
+                        <Actividad dias={s.actividad} cierre={fin.varios} />
                     </Grafico>
 
                     {s.gente.length > 0 && (
                         <Grafico titulo="Por persona">
                             <div className="pt-caja">
                                 <table className="pt-tabla pt-tabla--stats">
-                                    <thead><tr><th scope="col">Persona</th><th scope="col">Contactos</th><th scope="col">Respuestas</th><th scope="col">Agendas</th><th scope="col">{def.dinero}</th></tr></thead>
+                                    <thead><tr><th scope="col">Persona</th><th scope="col">Contactos</th><th scope="col">Respuestas</th><th scope="col">{fin.varios}</th><th scope="col">{def.dinero}</th></tr></thead>
                                     <tbody>
                                         {s.gente.map((g) => (
-                                            <tr key={g.id}><th scope="row">{g.nombre}</th><td className="num">{g.contactos}</td><td className="num">{g.respuestas}</td><td className="num">{g.agendas}</td><td className="num">{dinero(g.cash)}</td></tr>
+                                            <tr key={g.id}><th scope="row">{g.nombre}</th><td className="num">{g.contactos}</td><td className="num">{g.respuestas}</td><td className="num">{g.cierres}</td><td className="num">{dinero(g.cash)}</td></tr>
                                         ))}
                                     </tbody>
                                 </table>

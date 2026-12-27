@@ -1,21 +1,22 @@
 // Lo que se puede marcar en un caso: el paso que toca con su nombre y el resto en íconos (en el panel, todos con nombre).
-// Apagar pide el motivo en una ventana: tocar uno ya lo apaga.
-import { Button, IconButton, Modal, ModalHeader } from '../../components/standard';
-import { IsoThalamus } from '../../components/logos/LogosSistemas';
-import { PowerOff } from 'lucide-react';
-import { ACCIONES, accionesDe } from './modelo';
+// Apagar pide el motivo en una ventana: tocar uno ya lo apaga. En Cash, durante la propuesta va también el link del
+// grupo de WhatsApp para copiar: el proceso termina cuando la persona entra (ADR-W673).
+import { Button, IconButton, Modal, ModalHeader, toast } from '../../components/standard';
+import { Link2, PowerOff } from 'lucide-react';
+import { ACCIONES, GRUPO_WHATSAPP, accionesDe } from './modelo';
 
 const iconoDe = (clave, s = 15) => {
-    if (clave === 'agendar') return <IsoThalamus size={s + 3} titulo="" aria-hidden="true" />;
     const { Icono } = ACCIONES[clave];
     return <Icono size={s} aria-hidden="true" />;
 };
+const copiarGrupo = () => navigator.clipboard.writeText(GRUPO_WHATSAPP).then(() => toast('Link del grupo copiado', 'success'), () => toast('No se pudo copiar el link', 'error'));
 
-/** `onPaso(clave)`: contacto, seguir, respondio, acepto, rechazo, reabrio, apago (pide motivo) o agendar. */
-export default function Acciones({ caso, onPaso, grande = false, ocupado = false }) {
-    const claves = accionesDe(caso);
+/** `onPaso(clave)`: contacto, seguir, respondio, grupo, acepto, rechazo, reabrio o apago (pide motivo). */
+export default function Acciones({ caso, protocolo, onPaso, grande = false, ocupado = false }) {
+    const claves = accionesDe(caso, protocolo);
     if (!claves.length) return null;
     const parar = (e) => e.stopPropagation();
+    const conLink = protocolo === 'cash' && ['seguimiento', 'propuesta', 'mensual'].includes(caso.etapa);
     return (
         <div className={'pt-acc' + (grande ? ' pt-acc--grande' : '')} onClick={parar} onKeyDown={parar} role="group" aria-label="Pasos">
             {claves.map((clave, i) => {
@@ -30,6 +31,9 @@ export default function Acciones({ caso, onPaso, grande = false, ocupado = false
                 }
                 return <IconButton key={clave} size="sm" label={def.label} data-tip={def.tip} icon={iconoDe(clave)} disabled={ocupado} onClick={() => onPaso(clave)} />;
             })}
+            {conLink && (grande
+                ? <Button variant="secondary" size="md" icon={<Link2 size={15} aria-hidden="true" />} onClick={copiarGrupo}>Link del grupo</Button>
+                : <IconButton size="sm" label="Copiar el link del grupo" data-tip="Copiar el link del grupo de WhatsApp" icon={<Link2 size={15} aria-hidden="true" />} onClick={copiarGrupo} />)}
         </div>
     );
 }

@@ -2,8 +2,11 @@
 // La etapa la decide el servidor (app/services/protocolo_casos.py); acá solo se dibuja.
 import {
     CalendarCheck, CalendarClock, Inbox, LogOut, MessageCircle, MessagesSquare, PowerOff, Repeat, RotateCcw, Send, ThumbsDown,
-    ThumbsUp, Trophy, Zap,
+    ThumbsUp, Trophy, Users, Zap,
 } from 'lucide-react';
+
+// Cash Protocol termina cuando la persona entra a este grupo de WhatsApp (ADR-W673): el link que se le manda.
+export const GRUPO_WHATSAPP = 'https://chat.whatsapp.com/GMVqDPq5hcz0gj5gciyELp';
 
 export const PROTOCOLOS = {
     cash: { id: 'cash', ruta: '/cash-protocol', titulo: 'Cash Protocol', corto: 'Cash', dinero: 'Cash generado', quienes: 'agendas sin cerrar' },
@@ -17,12 +20,16 @@ export const ETAPAS = [
     { id: 'propuesta', label: 'Propuesta', Icono: MessagesSquare },
     { id: 'mensual', label: 'Mensual', Icono: CalendarClock },
     { id: 'acepto', label: 'Aceptó', Icono: ThumbsUp },
+    { id: 'grupo', label: 'En el grupo', Icono: Users },
     { id: 'agendada', label: 'Agendada', Icono: CalendarCheck },
     { id: 'ganado', label: 'Pagó', Icono: Trophy },
     { id: 'apagado', label: 'Apagado', Icono: PowerOff },
     { id: 'salio', label: 'Salió', Icono: LogOut },
 ].map((e) => ({ ...e, color: `var(--pt-${e.id})` }));
 export const etapaDe = (id) => ETAPAS.find((e) => e.id === id) || ETAPAS[0];
+// Etapas que un protocolo no usa: solo se muestran si alguien quedó ahí (una call agendada por otro lado, por ejemplo).
+const RARAS = { cash: ['acepto', 'agendada', 'salio'], cuotas: ['grupo', 'agendada', 'salio'] };
+export const etapasDe = (protocolo, cuenta = {}) => ETAPAS.filter((e) => !RARAS[protocolo]?.includes(e.id) || cuenta[e.id]);
 export const PARA_HOY = { id: 'toca', label: 'Para hoy', Icono: Zap, color: 'var(--brand-secondary)' };
 const AYUDA = {
     toca: 'Lo que hay que mover hoy',
@@ -30,7 +37,8 @@ const AYUDA = {
     seguimiento: 'Contactados, sin respuesta',
     propuesta: 'Respondieron: conversación de propuesta',
     mensual: 'Rechazaron: un contacto por mes',
-    acepto: 'Aceptaron: falta agendar la call',
+    acepto: 'Aceptaron pagar: se los sigue hasta que paguen',
+    grupo: 'Entraron al grupo de WhatsApp',
     agendada: 'Con call agendada',
     ganado: 'Pagaron después del primer contacto',
     apagado: 'Cerrados sin venta',
@@ -43,29 +51,31 @@ export const ACCIONES = {
     contacto: { accion: 'contacto', label: 'Contacté', tip: 'Ya le escribí o lo llamé', hecho: 'Contactado', Icono: Send },
     seguir: { accion: 'contacto', label: 'Seguí', tip: 'Hice otro seguimiento', hecho: 'Seguimiento marcado', Icono: Repeat },
     respondio: { accion: 'respondio', label: 'Respondió', tip: 'Respondió: pasa a propuesta', hecho: 'Pasó a propuesta', Icono: MessageCircle },
-    acepto: { accion: 'acepto', label: 'Aceptó', tip: 'Aceptó: falta agendar la call', hecho: 'Aceptó', Icono: ThumbsUp },
+    acepto: { accion: 'acepto', label: 'Aceptó', tip: 'Aceptó pagar', hecho: 'Aceptó', Icono: ThumbsUp },
+    grupo: { accion: 'acepto', label: 'Entró al grupo', tip: 'Ya entró al grupo de WhatsApp', hecho: 'En el grupo', Icono: Users },
     rechazo: { accion: 'rechazo', label: 'Rechazó', tip: 'Rechazó: pasa a seguimiento mensual', hecho: 'Pasó a mensual', Icono: ThumbsDown },
     apago: { accion: 'apago', label: 'Apagar', tip: 'Apagar: sale de la bandeja', hecho: 'Apagado', Icono: PowerOff },
     reabrio: { accion: 'reabrio', label: 'Reabrir', tip: 'Vuelve a la bandeja', hecho: 'De vuelta en la bandeja', Icono: RotateCcw },
-    agendar: { accion: null, label: 'Agendar', tip: 'Agendar la call con Thalamus', hecho: 'Call agendada' },
 };
 
-/** Lo que se puede marcar en un caso, lo principal primero. */
-export function accionesDe(caso) {
+/** Lo que se puede marcar en un caso, lo principal primero. En Cash la propuesta termina al entrar al grupo. */
+export function accionesDe(caso, protocolo) {
+    const si = protocolo === 'cuotas' ? 'acepto' : 'grupo';
     switch (caso.etapa) {
     case 'bandeja': return ['contacto', 'apago'];
     case 'seguimiento': return caso.apagar ? ['apago', 'respondio', 'seguir'] : caso.toca ? ['seguir', 'respondio', 'apago'] : ['respondio', 'seguir', 'apago'];
-    case 'propuesta': return caso.apagar ? ['apago', 'acepto', 'rechazo', 'seguir'] : ['acepto', 'rechazo', 'seguir', 'apago'];
-    case 'acepto': return ['agendar', 'apago'];
+    case 'propuesta': return caso.apagar ? ['apago', si, 'rechazo', 'seguir'] : [si, 'rechazo', 'seguir', 'apago'];
+    case 'acepto': return ['seguir', 'rechazo', 'apago'];
     case 'mensual': return ['contacto', 'respondio', 'apago'];
+    case 'grupo':
     case 'apagado': return ['reabrio'];
     default: return [];
     }
 }
-/** Las acciones que valen para todas las elegidas (sin agendar: eso es de a una). */
-export function accionesEnComun(casos) {
+/** Las acciones que valen para todas las elegidas. */
+export function accionesEnComun(casos, protocolo) {
     if (!casos.length) return [];
-    const [primero, ...resto] = casos.map((c) => accionesDe(c).filter((a) => a !== 'agendar'));
+    const [primero, ...resto] = casos.map((c) => accionesDe(c, protocolo));
     const comunes = primero.filter((a) => resto.every((r) => r.includes(a) || (a === 'contacto' && r.includes('seguir')) || (a === 'seguir' && r.includes('contacto'))));
     return [...new Set(comunes.map((a) => (a === 'seguir' ? 'contacto' : a)))];
 }

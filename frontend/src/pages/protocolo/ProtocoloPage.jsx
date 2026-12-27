@@ -12,7 +12,6 @@ import MenuSesion from '../comercial/components/MenuSesion';
 import Bandeja from './Bandeja';
 import Stats from './Stats';
 import PanelPersona from './PanelPersona';
-import Agendar from './Agendar';
 import { ElegirMotivo } from './Acciones';
 import { useCasos } from './useCasos';
 import { PROTOCOLOS } from './modelo';
@@ -27,7 +26,7 @@ const ICONO = { cash: CircleDollarSign, cuotas: Receipt };
 /**
  * Cash Protocol (`/cash-protocol`: las agendas que no cerraron) e Installments Protocol (`/installments-protocol`: quienes
  * deben cuotas de los últimos 4 meses), ADR-W669. La misma pantalla para los dos: una bandeja que se va bajando
- * (contactar → seguir → propuesta → agendar con Thalamus, o apagar) y las estadísticas de ese embudo.
+ * (contactar → seguir → propuesta → entra al grupo de WhatsApp, o apagar) y las estadísticas de ese embudo.
  */
 export default function ProtocoloPage({ protocolo }) {
     const def = PROTOCOLOS[protocolo];
@@ -40,10 +39,9 @@ export default function ProtocoloPage({ protocolo }) {
     const [abierto, setAbierto] = useState(null);
     const [ficha, setFicha] = useState(null);
     const [apagando, setApagando] = useState(null);
-    const [agendando, setAgendando] = useState(null);
     const resolver = useRef(null);
     const seccion = params.get('s') === 'stats' ? 'stats' : 'bandeja';
-    const { datos, error, cargando, marcando, marcar, agendar, recargar } = useCasos(protocolo, { meses: guardada.meses, alcance: guardada.alcance });
+    const { datos, error, cargando, marcando, marcar, recargar } = useCasos(protocolo, { meses: guardada.meses, alcance: guardada.alcance });
 
     const vista = { ...guardada, q };
     const setVista = useCallback((cambio) => {
@@ -53,14 +51,14 @@ export default function ProtocoloPage({ protocolo }) {
     }, [setGuardada]);
     const irA = (id) => { setParams((prev) => { const p = new URLSearchParams(prev); if (id === 'stats') p.set('s', 'stats'); else p.delete('s'); return p; }); window.scrollTo({ top: 0 }); };
 
-    // Apagar pide el motivo y agendar abre Thalamus: los dos devuelven si el paso quedó marcado.
+    // Apagar pide el motivo. Devuelve si el paso quedó marcado.
     const onPaso = useCallback((cuales, clave) => {
-        if (clave === 'agendar') { setAgendando(cuales[0]); return Promise.resolve(false); }
         if (clave !== 'apago') return marcar(cuales, clave);
         return new Promise((resolve) => { resolver.current = resolve; setApagando(cuales); });
     }, [marcar]);
     const cerrarMotivo = (hecho = false) => { resolver.current?.(hecho); resolver.current = null; setApagando(null); };
-    const apagar = async (motivo) => cerrarMotivo(await marcar(apagando, 'apago', { motivo }));
+    // Al elegir el motivo la ventana se cierra ya: el paso se guarda de fondo.
+    const apagar = (motivo) => { const cuales = apagando, avisar = resolver.current; resolver.current = null; setApagando(null); marcar(cuales, 'apago', { motivo }).then((ok) => avisar?.(ok)); };
 
     const casos = datos?.casos || [];
     const persona = abierto != null ? casos.find((c) => c.id === abierto) : null;
@@ -108,7 +106,6 @@ export default function ProtocoloPage({ protocolo }) {
                 <ElegirMotivo motivos={datos?.motivos} cuantos={apagando.length} nombre={apagando[0]?.nombre} ocupado={marcando}
                     onElegir={apagar} onCerrar={() => cerrarMotivo(false)} />
             )}
-            {agendando && <Agendar caso={agendando} onAgendar={agendar} onCerrar={() => setAgendando(null)} />}
             <DockSecciones secciones={secciones} activa={seccion} onElegir={irA} ariaLabel={`Secciones de ${def.titulo}`}
                 despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, def.titulo)} grupos={grupos} />} />
             {ficha != null && createPortal(<Suspense fallback={null}><FichaLeadModal appointmentId={ficha} onCerrar={() => setFicha(null)} /></Suspense>, document.body)}

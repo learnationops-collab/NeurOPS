@@ -1,18 +1,26 @@
 // Los casos de un protocolo y lo que se les puede hacer. Cada paso se marca en el servidor y vuelve la etapa nueva;
 // el aviso trae «Deshacer» (el servidor lo permite un rato, mientras nadie haya marcado otro paso).
-import { useCallback, useState } from 'react';
+// La fila se mueve al instante con la etapa calculada acá (optimista.js) y nada queda bloqueado mientras el servidor
+// guarda: si falla, la persona vuelve a donde estaba y avisa (ADR-W673).
+import { useCallback, useRef, useState } from 'react';
 import api from '../../services/api';
 import { useDatosCacheados } from '../../services/cacheDeVistas';
 import { toast } from '../../components/standard';
 import { mensajeDeError } from '../../components/ficha/fichaApi';
 import { ACCIONES } from './modelo';
+import { despuesDe } from './optimista';
 
 export function useCasos(protocolo, { meses, alcance }) {
     const [version, setVersion] = useState(0);
-    const [marcando, setMarcando] = useState(false);
+    const fresco = useRef(false);  // «Actualizar» pide la lista recién armada, sin lo que recuerda el servidor
     const clave = `protocolo:${protocolo}:${meses}:${alcance}`;
     const { datos, error, cargando, setDatos } = useDatosCacheados(clave,
-        (signal) => api.get(`/protocolo/${protocolo}/casos`, { params: { meses, alcance }, signal }).then((r) => r.data), { version });
+        (signal) => {
+            const params = { meses, alcance, ...(fresco.current ? { fresco: 1 } : {}) };
+            fresco.current = false;
+            return api.get(`/protocolo/${protocolo}/casos`, { params, signal }).then((r) => r.data);
+        }, { version });
+    const tope = datos?.max_seguimientos;
 
     const aplicar = useCallback((parciales) => {
         const por = Object.fromEntries(parciales.map((p) => [p.id, p]));
@@ -29,7 +37,7 @@ export function useCasos(protocolo, { meses, alcance }) {
     const marcar = useCallback(async (casos, claveAccion, extra = {}) => {
         const def = ACCIONES[claveAccion];
         if (!def?.accion || !casos.length) return false;
-        setMarcando(true);
+        aplicar(casos.map((c) => ({ id: c.id, ...despuesDe(c, def.accion, { motivo: extra.motivo, tope, grupo: protocolo === 'cash' }) })));
         try {
             const agendas = Object.fromEntries(casos.filter((c) => c.appointment_id).map((c) => [c.id, c.appointment_id]));
             const r = await api.post(`/protocolo/${protocolo}/accion`, { client_ids: casos.map((c) => c.id), accion: def.accion, agendas, ...extra });
@@ -38,20 +46,11 @@ export function useCasos(protocolo, { meses, alcance }) {
             toast(texto, 'success', { label: 'Deshacer', onClick: () => deshacer(r.data.eventos) });
             return true;
         } catch (e) {
+            aplicar(casos);  // no se guardó: cada uno vuelve a donde estaba
             toast(mensajeDeError(e), 'error');
             return false;
-        } finally {
-            setMarcando(false);
         }
-    }, [protocolo, aplicar, deshacer]);
+    }, [protocolo, aplicar, deshacer, tope]);
 
-    /** Agenda la call por Thalamus (la misma de la ficha) y deja el caso en «Agendada». */
-    const agendar = useCallback(async (caso, { fecha, closer_id }) => {
-        const r = await api.post(`/protocolo/${protocolo}/casos/${caso.id}/agendar`, { fecha, closer_id, appointment_id: caso.appointment_id });
-        aplicar([r.data.caso]);
-        toast(ACCIONES.agendar.hecho);
-        return r.data.agenda;
-    }, [protocolo, aplicar]);
-
-    return { datos, error, cargando, marcando, marcar, agendar, recargar: () => setVersion((v) => v + 1) };
+    return { datos, error, cargando, marcando: false, marcar, recargar: () => { fresco.current = true; setVersion((v) => v + 1); } };
 }

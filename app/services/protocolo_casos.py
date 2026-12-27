@@ -4,9 +4,12 @@ marcando (`lead_event_logs`, `origen='protocolo_<cual>'`, `origen_id=client_id`)
 tasas históricas (contacto, respuesta, agenda) se cuentan de los mismos renglones y cada paso se ve en el
 historial de la ficha.
 
-    bandeja ──contacto──▶ seguimiento ──respondio──▶ propuesta ──acepto──▶ acepto ──agendo──▶ agendada
+    bandeja ──contacto──▶ seguimiento ──respondio──▶ propuesta ──acepto──▶ grupo (Cash) / acepto (Installments)
                               │ contacto (otra vez)      │ rechazo ──▶ mensual (cada 30 días)
                               └──────── apago ──▶ apagado ◀── apago ──┘        reabrio ──▶ bandeja
+
+En Cash Protocol el proceso termina cuando la persona entra al grupo de WhatsApp (ADR-W673): no se agenda una
+llamada. «acepto» ahí es «entró al grupo» y cierra el caso. En Installments es «aceptó pagar» y se le sigue.
 """
 from datetime import date, datetime, timedelta
 
@@ -17,8 +20,8 @@ PROTOCOLOS = ('cash', 'cuotas')
 NOMBRES = {'cash': 'Cash Protocol', 'cuotas': 'Installments Protocol'}
 PREFIJO = 'protocolo_'
 ACCIONES = ('contacto', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
-ETAPAS = ('bandeja', 'seguimiento', 'propuesta', 'acepto', 'agendada', 'mensual', 'apagado', 'ganado')
-CERRADAS = ('agendada', 'apagado', 'ganado')
+ETAPAS = ('bandeja', 'seguimiento', 'propuesta', 'acepto', 'grupo', 'agendada', 'mensual', 'apagado', 'ganado')
+CERRADAS = ('grupo', 'agendada', 'apagado', 'ganado')
 
 # Días hasta el próximo seguimiento después del contacto 1, 2, 3… sin respuesta. Con `MAX_SEGUIMIENTOS`
 # contactos sin respuesta la pantalla propone apagarlo.
@@ -39,6 +42,11 @@ TANDA = 500
 
 def origen_de(protocolo):
     return PREFIJO + protocolo
+
+
+def termina_en_grupo(protocolo):
+    """Cash Protocol termina cuando la persona entra al grupo de WhatsApp."""
+    return protocolo == 'cash'
 
 
 def _tandas(ids):
@@ -108,13 +116,16 @@ def estado_de(eventos, hoy=None):
     return e
 
 
-def cerrar_estado(e, cash=0.0, gano=False, agenda_futura=None, hoy=None, ahora=None):
+def cerrar_estado(e, cash=0.0, gano=False, agenda_futura=None, hoy=None, ahora=None, grupo=False):
     """Lo que no sale de los eventos: si pagó (`gano`), si la llamada que se le agendó ya pasó sin pago
-    (vuelve a la bandeja) y si hoy le toca a alguien hacer algo (`toca`)."""
+    (vuelve a la bandeja) y si hoy le toca a alguien hacer algo (`toca`). `grupo`: el protocolo termina al
+    entrar al grupo de WhatsApp (Cash), así que quien aceptó ya está cerrado."""
     hoy, ahora = hoy or date.today(), ahora or datetime.utcnow()
     e['cash'] = round(cash or 0.0, 2)
     if gano:
         e.update(etapa='ganado', proxima=None)
+    elif grupo and e['etapa'] == 'acepto':
+        e.update(etapa='grupo', proxima=None)
     elif agenda_futura:
         e.update(etapa='agendada', proxima=None, agenda=agenda_futura)
     elif e['etapa'] == 'agendada':
@@ -160,7 +171,8 @@ def cash_desde(marcas):
 
 def registrar(protocolo, cliente, accion, usuario, appointment_id=None, nota=None, payload=None, n=None):
     """Un paso del protocolo (sin commit). El texto es lo que lee el historial de la ficha."""
-    texto = NOMBRES[protocolo] + ' · ' + TEXTO[accion].format(n=n or 1)
+    texto = NOMBRES[protocolo] + ' · ' + (
+        'Entró al grupo de WhatsApp' if accion == 'acepto' and termina_en_grupo(protocolo) else TEXTO[accion].format(n=n or 1))
     datos = dict(payload or {})
     if accion == 'apago' and datos.get('motivo'):
         texto += ': ' + MOTIVOS_APAGADO.get(datos['motivo'], datos['motivo'])
