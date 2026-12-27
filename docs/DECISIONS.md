@@ -5849,3 +5849,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Sale «Si no califica» y su ventana: ya no se descarta a nadie. El mensaje guardado en cada formulario queda como está, por si un destino viejo lo usa.
 - **Qué se pierde (nombrado):** la semana dibujada dentro del evento; sigue en Team › Available. Los eventos que hoy no tienen página de gracias no se tocan.
 - **Consecuencias:** migración `b9d3f6a1c742`, solo cambia el nombre de esa página.
+
+## ADR-W669: Cash Protocol e Installments Protocol, dos bandejas que se van bajando
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Protocolos (`app/api/protocolo.py`, `app/services/protocolo_casos.py`, `protocolo_fuentes.py`, `frontend/src/pages/protocolo/`).
+- **Contexto:** las agendas que no cerraron y las cuotas vencidas no tenían un lugar donde trabajarlas de punta a punta. Se seguían a mano y no se sabía cuántas se contactaban, cuántas respondían ni cuánto cash volvía.
+- **Decisión:**
+  - Dos pantallas con link propio y la misma interfaz: `/cash-protocol` (una fila por persona con agendas pasadas sin venta; sale quien alguna vez pagó o tiene una agenda futura) y `/installments-protocol` (quien debe cuotas vencidas en los últimos 4 meses, sin las «no cobrables»).
+  - El protocolo: contacto → seguimientos (a los 2, 3 y 5 días; al cuarto sin respuesta se sugiere apagar) → propuesta (2 días) → si rechaza, seguimiento mensual (30 días); si acepta, se agenda la call con Thalamus desde ahí; apagar pide el motivo.
+  - El estado no tiene tabla: cada paso es un evento en `lead_event_logs` (`origen` `protocolo_cash` o `protocolo_cuotas`, `action_type` `protocolo_<paso>`) y la etapa se calcula al leer. Cada paso se puede deshacer.
+  - La lista es una tabla que se ordena, se agrupa y se filtra, con filas tildables para marcar pasos en lote. Al abrir a alguien: contacto, datos, formulario, notas e historial. Stats: contacto, respuesta, agenda, cash, embudo, respuesta por intento, motivos de apagado, actividad por día y por persona.
+  - Entran admin, director comercial, operaciones y closers. El closer ve solo lo suyo.
+- **Qué se pierde (nombrado):** los setters no entran. El cash es el neto cobrado después del primer contacto del protocolo: no distingue si la venta vino por el protocolo o por otro lado.
+- **Consecuencias:** sin migración. Para volver atrás alcanza con sacar las dos rutas y el blueprint; los eventos `protocolo_*` quedan en `lead_event_logs` sin efecto. `cuotas_por_cobrar` acepta `ver_todas` y `PasoHorario` un rótulo para el botón; el resto no cambia.

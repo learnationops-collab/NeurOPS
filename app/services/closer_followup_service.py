@@ -808,7 +808,7 @@ class CloserFollowUpService:
         return lambda appt: appt.closer_id == closer_id or appt.closer_id in inactivos
 
     @staticmethod
-    def cuotas_por_cobrar(user, alcance='mias', dias=7, hoy=None):
+    def cuotas_por_cobrar(user, alcance='mias', dias=7, hoy=None, ver_todas=False):
         """Lo que hay que cobrar ya, una tarjeta por cliente (Mario, 12/12/2026: «lo primero que me
         debería aparecer es las cuotas que tengo pendientes de cobrar… esta persona hizo una seña, le
         toca pagar hoy»): las cuotas del plan (`InstallmentPlan`) vencidas, de hoy y de los próximos
@@ -818,12 +818,13 @@ class CloserFollowUpService:
         lo que le toca cobrar por la regla del cobrador (`_cobros_de`) MÁS los clientes de sus agendas
         y de sus ventas: la última cita del cliente, la cita de la que salió el plan o el seguimiento, o
         un pago que lo tiene de vendedor. `alcance='todas'`: todo, solo para quien tiene el rol admin.
+        `ver_todas`: todo, cuando quien llama ya decidió el permiso (los protocolos, ADR-W669).
         Un cliente dado de baja no aparece."""
         from app.models import InstallmentPlan
 
         hoy = hoy or date.today()
         tope = hoy + timedelta(days=max(0, int(dias)))
-        todas = alcance == 'todas' and user.tiene_rol('admin')
+        todas = ver_todas or (alcance == 'todas' and user.tiene_rol('admin'))
         yo, mi_email = user.id, (user.email or '').strip().lower()
         por_regla = (lambda appt: True) if todas else CloserFollowUpService._cobros_de(yo)
 

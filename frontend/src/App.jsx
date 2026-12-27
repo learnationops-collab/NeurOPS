@@ -8,14 +8,11 @@ import { ROLES_LEARNITO } from './sesion/learnito';
 import { roleLandingPath } from './utils/roleLanding';
 import { ROLES_ANALISIS } from './pages/admin/marketing/unificado/secciones';
 import MainLayout from './components/MainLayout';
-import AdminDashboard from './pages/admin/dashboard/AdminDashboard';
 import LoginPage from './pages/auth/LoginPage';
 import InstalarPage from './pages/instalar/InstalarPage';
 import CortexPage from './pages/auth/CortexPage';
 import SessionEntry from './pages/auth/SessionEntry';
-import AnalysisPage from './pages/admin/reports/AnalysisPage';
 import ConstructionPage from './pages/common/ConstructionPage';
-import DatabasePage from './pages/admin/database/DatabasePage';
 import AdminLeadsPage from './pages/admin/leads/LeadsPage';
 import CloserDashboard from './pages/closer/dashboard/CloserDashboard';
 import CloserLeadsPage from './pages/closer/leads/LeadsPage';
@@ -55,12 +52,12 @@ import TodosPage from './pages/admin/marketing/TodosPage';
 import OtrasPage from './pages/admin/marketing/OtrasPage';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
+import ProtocoloPage from './pages/protocolo/ProtocoloPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
 
 import DashboardComercial from './pages/comercial/DashboardComercial';
-import StyleGuidePage from './pages/admin/utils/StyleGuidePage';
 import TeamManagementPage from './pages/admin/team/TeamManagementPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
@@ -306,6 +303,9 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
+            <Route path="/cash-protocol" element={<ProtectedRoute roles={['admin', 'director_comercial', 'operator', 'closer']}><ProtocoloPage key="cash" protocolo="cash" /></ProtectedRoute>} />
+            <Route path="/installments-protocol" element={<ProtectedRoute roles={['admin', 'director_comercial', 'operator', 'closer']}><ProtocoloPage key="cuotas" protocolo="cuotas" /></ProtectedRoute>} />
             {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent).
                 Convive con las pantallas de arriba hasta que cada sección se apruebe; reemplaza a «Marketing (nuevo)» (W443). */}
             {/* Marketing › Producción (t5 de Ventas 17/12): Learnation Marketing en React. Entra quien tiene Learnation Marketing. */}

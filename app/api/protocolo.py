@@ -1,0 +1,189 @@
+"""/api/protocolo/<cual>: Cash Protocol (`cash`) e Installments Protocol (`cuotas`), ADR-W669.
+
+  · GET  /casos?meses=12&alcance=todas   → {casos, personas, puede_todas, alcance, motivos, max_seguimientos}
+  · GET  /casos/<client_id>              → {historial, notas, formulario}: lo que se ve al abrir a la persona.
+  · POST /accion                         → {client_ids, accion, motivo?, nota?, agendas?: {client_id: appt_id}}
+                                           marca un paso en una o varias personas → {casos, eventos}
+  · POST /deshacer                       → {evento_id}: borra el paso recién marcado → {caso}
+  · POST /casos/<client_id>/nota         → {texto, appointment_id?}: una nota en el hilo de la persona.
+  · POST /casos/<client_id>/agendar      → {fecha (UTC), closer_id, appointment_id}: otra llamada por Thalamus
+                                           (la misma de la ficha) y el paso «agendó» → {caso, agenda}
+
+Entran dirección, operación y los closers. Un closer ve lo suyo, salvo que además dirija u opere.
+"""
+from flask import Blueprint, jsonify, request
+from flask_login import current_user
+
+from app import db
+from app.decorators import _acceso_denegado
+from app.models import Client, User
+from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR
+from app.services import protocolo_casos as pc
+from app.services import protocolo_fuentes as fuentes
+
+bp = Blueprint('protocolo', __name__)
+ROLES = (ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR, ROLE_CLOSER)
+ROLES_EQUIPO = (ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR)
+A_MANO = ('contacto', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
+TOPE_LOTE = 300
+
+
+@bp.before_request
+def _solo_comercial():
+    return _acceso_denegado(ROLES, 'Comercial access required')
+
+
+@bp.url_value_preprocessor
+def _cual(_endpoint, valores):
+    if valores and valores.get('protocolo') not in pc.PROTOCOLOS:
+        valores['protocolo'] = None
+
+
+def _ve_al_equipo():
+    return any(current_user.tiene_rol(r) for r in ROLES_EQUIPO)
+
+
+def _no_existe():
+    return jsonify({'message': 'Ese protocolo no existe.'}), 404
+
+
+def _estado_solo(protocolo, client_id):
+    """La etapa según los eventos, sin releer la fuente: lo que la pantalla necesita después de marcar un paso
+    (el cash y la llamada futura los conserva ella)."""
+    eventos = pc.eventos_de(protocolo, [client_id]).get(client_id, ())
+    e = pc.cerrar_estado(pc.estado_de(eventos))
+    e.pop('cash')
+    e['id'] = client_id
+    e['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos]
+    return e
+
+
+@bp.route('/<protocolo>/casos', methods=['GET'])
+def casos(protocolo):
+    if not protocolo:
+        return _no_existe()
+    try:
+        meses = int(request.args.get('meses', 12))
+    except ValueError:
+        meses = 12
+    if meses not in fuentes.PERIODOS_CASH:
+        meses = 12
+    todas = _ve_al_equipo() and request.args.get('alcance') != 'mias'
+    filas = fuentes.casos(protocolo, current_user, meses=meses,
+                          closer_id=None if todas else current_user.id, ver_todas=todas)
+    ids = {f.get('closer_id') for f in filas} | {f.get('responsable_id') for f in filas} | {
+        ev[2] for f in filas for ev in f['eventos']}
+    personas = {u.id: u.username for u in User.query.filter(User.id.in_([i for i in ids if i]))} if ids else {}
+    return jsonify({'casos': filas, 'personas': personas, 'puede_todas': _ve_al_equipo(),
+                    'alcance': 'todas' if todas else 'mias', 'yo': current_user.id,
+                    'motivos': pc.MOTIVOS_APAGADO, 'max_seguimientos': pc.MAX_SEGUIMIENTOS, 'meses': meses})
+
+
+@bp.route('/<protocolo>/casos/<int:client_id>', methods=['GET'])
+def caso(protocolo, client_id):
+    if not protocolo:
+        return _no_existe()
+    cliente = db.session.get(Client, client_id)
+    if cliente is None:
+        return jsonify({'message': 'No se encontró a esa persona.'}), 404
+    from app.services import ficha_lead_secciones, lead_log_service
+
+    cita = fuentes.ancla_de(protocolo, cliente, request.args.get('appointment_id'))
+    notas = [{'id': n.id, 'texto': n.description, 'por': n.user.username if n.user else 'Sistema',
+              't': n.created_at.isoformat() + 'Z' if n.created_at else None}
+             for n in reversed(lead_log_service.notas_de(cliente.person_uuid))][:30]
+    formulario = ficha_lead_secciones.formulario(cliente, cita)
+    return jsonify({'historial': pc.historial(protocolo, client_id), 'notas': notas,
+                    'formulario': formulario.get('respuestas') or [], 'appointment_id': cita.id if cita else None})
+
+
+@bp.route('/<protocolo>/accion', methods=['POST'])
+def accion(protocolo):
+    if not protocolo:
+        return _no_existe()
+    datos = request.get_json(silent=True) or {}
+    cual = datos.get('accion')
+    ids = [int(i) for i in (datos.get('client_ids') or []) if str(i).isdigit()][:TOPE_LOTE]
+    if cual not in A_MANO or not ids:
+        return jsonify({'message': 'Falta a quién o qué paso marcar.'}), 400
+    motivo = datos.get('motivo') if datos.get('motivo') in pc.MOTIVOS_APAGADO else None
+    if cual == 'apago' and not motivo:
+        return jsonify({'message': 'Elegí por qué se apaga.'}), 400
+    nota = (datos.get('nota') or '').strip()[:500] or None
+    agendas = datos.get('agendas') or {}
+    previos = pc.eventos_de(protocolo, ids)
+    clientes = fuentes._clientes(ids)
+    entradas = []
+    for cid in ids:
+        cliente = clientes.get(cid)
+        if cliente is None:
+            continue
+        cita = fuentes.ancla_de(protocolo, cliente, agendas.get(str(cid)))
+        n = pc.estado_de(previos.get(cid, ()))['contactos'] + 1
+        entradas.append(pc.registrar(protocolo, cliente, cual, current_user, appointment_id=cita.id if cita else None,
+                                     nota=nota, payload={'motivo': motivo} if motivo else None, n=n))
+    db.session.commit()
+    return jsonify({'casos': [_estado_solo(protocolo, e.origen_id) for e in entradas],
+                    'eventos': [e.id for e in entradas]})
+
+
+@bp.route('/<protocolo>/deshacer', methods=['POST'])
+def deshacer(protocolo):
+    if not protocolo:
+        return _no_existe()
+    ids = (request.get_json(silent=True) or {}).get('eventos') or []
+    vueltos = [cid for cid in (pc.deshacer(protocolo, int(i), current_user) for i in ids[:TOPE_LOTE]) if cid]
+    db.session.commit()
+    if not vueltos:
+        return jsonify({'message': 'Ya no se puede deshacer: alguien marcó otro paso después.'}), 409
+    return jsonify({'casos': [_estado_solo(protocolo, cid) for cid in vueltos]})
+
+
+@bp.route('/<protocolo>/casos/<int:client_id>/nota', methods=['POST'])
+def nota(protocolo, client_id):
+    if not protocolo:
+        return _no_existe()
+    datos = request.get_json(silent=True) or {}
+    texto = (datos.get('texto') or '').strip()
+    cliente = db.session.get(Client, client_id)
+    if cliente is None or not texto:
+        return jsonify({'message': 'Escribí la nota.'}), 400
+    from app.services import lead_log_service
+
+    cita = fuentes.ancla_de(protocolo, cliente, datos.get('appointment_id'))
+    entrada = lead_log_service.nota(texto[:2000], current_user, appt=cita, cliente=cliente,
+                                    payload={'protocolo': protocolo})
+    db.session.commit()
+    return jsonify({'nota': {'id': entrada.id, 'texto': entrada.description, 'por': current_user.username,
+                             't': entrada.created_at.isoformat() + 'Z'}}), 201
+
+
+@bp.route('/<protocolo>/casos/<int:client_id>/agendar', methods=['POST'])
+def agendar(protocolo, client_id):
+    if not protocolo:
+        return _no_existe()
+    datos = request.get_json(silent=True) or {}
+    cliente = db.session.get(Client, client_id)
+    cita = fuentes.ancla_de(protocolo, cliente, datos.get('appointment_id')) if cliente else None
+    if cita is None:
+        return jsonify({'message': 'Esta persona no tiene una agenda desde la que agendarle.'}), 400
+    from app.agendas_v2 import a_triage
+    from app.services import ficha_acciones_service as acciones
+    from app.services.ficha_lead_service import permisos_de
+
+    if not permisos_de(current_user, cita)['confirmar']:
+        return jsonify({'message': 'Tu rol no puede agendar llamadas.'}), 403
+    closer = db.session.get(User, int(datos['closer_id'])) if str(datos.get('closer_id') or '').isdigit() else None
+    try:
+        # La sesión de quien la toma: los horarios libres se calcularon con ella, no con la de la agenda vieja.
+        nueva = acciones.crear_agenda(cita, {
+            'fecha': datos.get('fecha'), 'closer_id': closer.id if closer else None,
+            'fuente': cita.origin or pc.NOMBRES[protocolo],
+            'sesion': a_triage.sesion_propia_de(closer) if closer else None}, current_user)
+    except acciones.ErrorDeAccion as e:
+        return jsonify({'message': str(e)}), 400
+    pc.registrar(protocolo, cliente, 'agendo', current_user, appointment_id=cita.id,
+                 payload={'id': nueva['id'], 'fecha': nueva['fecha'], 'closer': closer.username if closer else None})
+    db.session.commit()
+    return jsonify({'caso': _estado_solo(protocolo, client_id), 'agenda': nueva}), 201
+

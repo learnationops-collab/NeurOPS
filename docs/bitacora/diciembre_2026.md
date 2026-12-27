@@ -1883,3 +1883,9 @@
 ### 27/12/2026 · Agendamiento: configuración del evento a lo ancho y cupos reales por persona (ADR-W668)
 - La tarjeta Equipo muestra a closers y triage con los cupos libres de cada día que ofrece el link, y sus horarios al tocarlos ([Equipo.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/Equipo.jsx), [cupos.js](../../frontend/src/pages/agendas_v2/secciones/eventos/cupos.js)). Antes miraba la semana calendario y daba 0.
 - «Gracias Workshop» se llama «Thank you page agenda» y viene puesta en los eventos nuevos.
+
+### 27/12/2026 · Cash Protocol e Installments Protocol (ADR-W669)
+- Dos bandejas nuevas con link propio, `/cash-protocol` (agendas que no cerraron) e `/installments-protocol` (cuotas vencidas de los últimos 4 meses): riel de etapas, tabla que se ordena, agrupa y filtra, pasos en lote y ficha de la persona al abrirla ([ProtocoloPage.jsx](../../frontend/src/pages/protocolo/ProtocoloPage.jsx), [Bandeja.jsx](../../frontend/src/pages/protocolo/Bandeja.jsx), [PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).
+- El protocolo (contacto, seguimientos, propuesta, mensual, apagar con motivo) se guarda como eventos y se puede deshacer ([protocolo_casos.py](../../app/services/protocolo_casos.py), [protocolo_fuentes.py](../../app/services/protocolo_fuentes.py), [protocolo.py](../../app/api/protocolo.py)). Sin migración.
+- Agendar la call con Thalamus desde la bandeja ([Agendar.jsx](../../frontend/src/pages/protocolo/Agendar.jsx)).
+- Stats: contacto, respuesta, agenda, cash, embudo con lo que se pierde, respuesta por intento, motivos de apagado y actividad por día y por persona ([Stats.jsx](../../frontend/src/pages/protocolo/Stats.jsx), [cuentas.js](../../frontend/src/pages/protocolo/cuentas.js)).
