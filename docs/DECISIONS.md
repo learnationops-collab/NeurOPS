@@ -5824,3 +5824,28 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En Confirmaciones, «Canceló» sobre un mensaje del lead abre la cancelación con lo que escribió ya puesto.
 - **Qué se pierde (nombrado):** Dari ya no puede corregir a mano esos números; se corrigen desde Marketing › Workshop. La invitación y las plantillas valen para todas las clases, no solo para la que se está mirando.
 - **Consecuencias:** sin migración. La invitación y los recordatorios siguen con los permisos de siempre.
+
+## ADR-W667: Stats cuenta agendas por segmento, sesión y procedencia, y Agendas es una sección propia
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`app/agendas_v2/estadisticas.py`, `secciones/stats/`, `secciones/agendas/`, `ui/avisoAgendas.js`).
+- **Contexto:** Mario pidió otra Stats: un período claro (hoy, ayer, esta semana, este mes o a medida), sin «calificadas» ni «por evento», con el porcentaje de Alfa/A/B/C/D, cuántas van a closing y a triage, todo el equipo junto y las procedencias con su nombre. También una lista de agendas y el aviso de cada agenda nueva dentro de la app.
+- **Decisión:**
+  - El segmento es la letra guardada en la agenda. Alfa es la regla de ADR-W056 (A o B, médico general o rural, Colombia o Perú, decide solo) leída de las respuestas.
+  - Procedencia: Setting con cada setter (lo que consiguió un setter es suyo, haya entrado por el link que sea), Workshop, Recurso gratuito (los links de Academy) y los demás funnels.
+  - Las sesiones Momentum de alumnos no cuentan. Las que carga el equipo se ven en Agendas › Todas y no suman en Stats.
+  - Comparación, corte, forma y separación del gráfico se eligen y quedan guardados en ese navegador.
+  - El aviso va dentro de la app, sin notificaciones del navegador.
+- **Qué se pierde (nombrado):** el filtro por evento y la tarjeta de «no califican». Los totales pueden diferir de los de antes porque ya no incluyen Momentum.
+- **Consecuencias:** sin migración. En solo lectura los nombres de los leads no viajan.
+
+## ADR-W668: la configuración del evento va a lo ancho y el Equipo muestra los cupos reales del link
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`secciones/eventos/ConfigEvento.jsx`, `Equipo.jsx`, `cupos.js`), `sched_gracias`.
+- **Contexto:** la pantalla era alta, con mucho texto y huecos. «Turnos de la semana» miraba la semana calendario y no los días del link: un domingo mostraba todo en 0. «Sesiones de cada closer» dejaba afuera al triage.
+- **Decisión:**
+  - Una tarjeta Equipo reemplaza a «Sesiones de cada closer», «Turnos de la semana» y «Ver horarios libres»: closers y triage, su sesión y su margen, y los cupos libres de cada día que ofrece el link (hasta 7).
+  - Cada persona se cuenta con la sesión que toma en ese link (el triage, la de su regla del formulario) y con la ventana del link, igual que `turnos_lead`. Descuenta antelación, agendas, Google Calendar y el tope semanal. Mientras Google carga no se muestran números.
+  - «Gracias Workshop» pasa a llamarse «Thank you page agenda». Un evento nuevo nace con la página que usan más eventos; los propios de un closer, sin ninguna.
+  - Sale «Si no califica» y su ventana: ya no se descarta a nadie. El mensaje guardado en cada formulario queda como está, por si un destino viejo lo usa.
+- **Qué se pierde (nombrado):** la semana dibujada dentro del evento; sigue en Team › Available. Los eventos que hoy no tienen página de gracias no se tocan.
+- **Consecuencias:** migración `b9d3f6a1c742`, solo cambia el nombre de esa página.

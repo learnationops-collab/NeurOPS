@@ -14,6 +14,7 @@ export const SECCIONES = [
     { id: 'team', num: '2', label: 'Team', icon: 'users' },
     { id: 'eventos', num: '3', label: 'Eventos', icon: 'calendar' },
     { id: 'horas', num: '', label: 'Hours', icon: 'clock' },
+    { id: 'agendas', num: '', label: 'Agendas', icon: 'lista' },
     { id: 'estadisticas', num: '4', label: 'Stats', icon: 'chart' },
 ];
 

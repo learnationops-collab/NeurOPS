@@ -4,7 +4,7 @@
 // `llego`: 0 entró, 1 dejó el contacto, 2..n+1 respondió cada pregunta, n+2 llegó al calendario, n+3 agendó.
 
 import { conOpciones } from '../../core/catalogos';
-import { buscar, closers, esCloser, nombreOrigen, ord, setters } from '../../core/datos';
+import { buscar, closers, esCloser, esTriage, nombreOrigen, ord, setters } from '../../core/datos';
 import { grupoPorReglas } from '../../core/formulario';
 
 const DIA = 86400000;
@@ -12,6 +12,9 @@ function rng(seed) {
     let s = seed >>> 0;
     return () => { s = (Math.imul(s ^ (s >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) >>> 0; s ^= s >>> 12; return (s >>> 0) / 4294967296; };
 }
+
+const NOMBRES = ['Lucía Paz', 'Mateo Rojas', 'Carla Vega', 'Diego Luna', 'Sofía Prado', 'Bruno Salas', 'Inés Campos', 'Tomás Rivas', 'Julia Mora', 'Pablo Nieto'];
+const LETRAS = ['Alfa', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'D'];
 
 let cache = null;
 export function datosEjemplo(d, ahora = Date.now()) {
@@ -58,9 +61,13 @@ export function datosEjemplo(d, ahora = Date.now()) {
                 lead.llego = 2 + qs.length;
                 if (r() < 0.8) {
                     lead.agenda = true; lead.llego++;
+                    lead.id = 'ej' + leads.length; lead.nombre = NOMBRES[Math.floor(r() * NOMBRES.length)];
+                    lead.segmento = LETRAS[Math.floor(r() * LETRAS.length)]; lead.estado = r() < 0.08 ? 'cancelada' : 'agendada';
+                    lead.inicio = new Date(new Date(lead.t).setHours(lead.hora, 0, 0, 0)).getTime() + (1 + Math.floor(r() * 3)) * DIA;
+                    lead.dow = new Date(lead.inicio).getDay();
                     const g = e.persona ? null : buscar(d, 'grupos', grupoPorReglas(fo, resp).grupo);
                     lead.grupo = g ? g.id : null;
-                    const ms = g ? g.miembros.map(id => buscar(d, 'personas', id)).filter(p => p && esCloser(d, p)) : (e.persona ? [buscar(d, 'personas', e.persona)].filter(Boolean) : cls);
+                    const ms = g ? g.miembros.map(id => buscar(d, 'personas', id)).filter(p => p && (esCloser(d, p) || esTriage(d, p))) : (e.persona ? [buscar(d, 'personas', e.persona)].filter(Boolean) : cls);
                     if (ms.length) lead.closer = (g && g.estrategia !== 'repartir' && r() < (g.estrategia === 'llenar' ? 0.65 : 0.5) ? ms[0] : ms[Math.floor(r() * ms.length)]).id;
                 }
                 leads.push(lead);

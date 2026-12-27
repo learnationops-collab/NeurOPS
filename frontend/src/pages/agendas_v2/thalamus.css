@@ -367,16 +367,7 @@
 .thalamus .fe-btn b{min-width:18px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;font-size:10.5px;background:var(--error);color:#fff}
 .thalamus .fe-borrar-caja{position:relative}
 .thalamus .fe-borrar-caja .pop-borrar{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:320px;background:var(--bg-flotante);box-shadow:var(--shadow-main)}
-.thalamus :is(.modal,.ui-modal).modal--fin{width:min(760px,100%)!important}
-.thalamus .fin-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--error);background:var(--error-surface);border:1px solid var(--error-border)}
-.thalamus .fin-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4);align-items:stretch}
-.thalamus .fin-campos{display:grid;gap:8px;align-content:start}
-.thalamus :is(.input,.ui-input).fin-area{height:auto;padding:10px 14px;resize:vertical;line-height:1.5}
-.thalamus .fin-prev{display:grid;gap:10px;align-content:center;justify-items:start;padding:22px;border-radius:20px;background:var(--rv-bg);color:var(--rv-fg);border:1px solid var(--border-main);min-height:200px}
-.thalamus .fin-prev .rv-listo-ico{width:48px;height:48px;margin:0;border-radius:16px}
-.thalamus .fin-prev b{font-size:20px;font-weight:900;line-height:1.2}
-.thalamus .fin-prev span:last-child{font-size:13.5px;line-height:1.5;color:var(--rv-mut)}
-@media (max-width:640px){.thalamus .fe-mas,.thalamus .fin-grid{grid-template-columns:minmax(0,1fr)}.thalamus .fe-btn span{display:none}}
+@media (max-width:640px){.thalamus .fe-mas{grid-template-columns:minmax(0,1fr)}.thalamus .fe-btn span{display:none}}
 .thalamus .ct-fila{display:flex;align-items:center;gap:var(--s3);padding:8px 6px 8px 10px;border-radius:14px}
 .thalamus .ct-fila:hover{background:var(--mat-1)}
 .thalamus .ct-fila > svg{color:var(--text-muted-40);width:17px;height:17px}
@@ -583,9 +574,6 @@
 .thalamus .ev-link svg{width:13px;height:13px}
 .thalamus .ev-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thalamus .ev-grupo-tit{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 4px 0}
-.thalamus .ev-grid{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
-@container (max-width:900px){.thalamus .ev-grid{grid-template-columns:minmax(0,1fr)}}
-.thalamus .form-filas{display:grid;gap:2px}
 .thalamus .ffila{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--s3);align-items:center;padding:10px 0;border-top:1px solid var(--border-subtle);min-width:0}
 .thalamus .ffila:first-child{border-top:0}
 .thalamus .ffila > span{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
@@ -596,18 +584,8 @@
 .thalamus .tier :is(.input,.ui-input){width:64px;height:34px;text-align:center;font-weight:900}
 .thalamus .tier .flecha{color:var(--brand-secondary)}
 .thalamus .tier .flecha svg{width:16px;height:16px}
-.thalamus .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--border-subtle);font-size:13px;line-height:1.4}
-.thalamus .check:first-of-type{border-top:0}
-.thalamus .check > svg{width:17px;height:17px;margin-top:1px;color:var(--c)}
-.thalamus .check b{display:block;font-weight:700}
-.thalamus .check span{color:var(--text-muted-40);font-size:12px}
-.thalamus .ev-col{display:grid;gap:var(--s4);min-width:0}
-.thalamus :is(.panel,.ui-panel).ev-bloque{padding:var(--s4) var(--s6) var(--s3)}
 .thalamus .ev-bloque-tit{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--text-on-surface);padding:4px 0 8px}
 .thalamus .ev-bloque-tit svg{color:var(--brand-secondary)}
-.thalamus :is(.panel,.ui-panel).ev-rev{position:sticky;top:16px}
-.thalamus .ffila--top{align-items:start}
-.thalamus .ffila--top > div{align-items:flex-start}
 .thalamus .ev-origenes{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .thalamus .ev-o{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border-radius:999px;background:var(--hundido);border:1px solid var(--border-subtle);font-size:12px;color:var(--text-muted);min-width:0}
 .thalamus .ev-o b{color:var(--text-on-surface);font-weight:700}
@@ -615,17 +593,6 @@
 .thalamus .ev-o > svg:last-child{color:var(--text-muted-40)}
 .thalamus .ev-o:hover{border-color:var(--brand-secondary-border)}
 .thalamus .ev-o:hover > svg:last-child{color:var(--brand-secondary)}
-.thalamus :is(.modal,.ui-modal).modal--hl{width:min(660px,100%)!important;background:var(--bg-flotante)}
-.hl-nota{margin:0 0 18px;padding:10px 12px;border-radius:12px;background:var(--hundido);border:1px solid var(--border-subtle);color:var(--text-muted)}
-.hl-dias{display:flex;flex-direction:column;gap:18px;max-height:min(60vh,520px);overflow:auto;padding:2px 4px 2px 0}
-.hl-dia-tit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--text-on-surface)}
-.hl-punto{width:7px;height:7px;border-radius:50%;background:var(--brand-secondary);box-shadow:0 0 10px var(--brand-secondary)}
-.hl-horas{display:flex;flex-wrap:wrap;gap:8px}
-.hl-hora{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--hundido);border:1px solid var(--border-main);font-size:13px;color:var(--text-on-surface)}
-.hl-hora--prox{border-color:var(--brand-secondary-border);box-shadow:0 0 0 1px var(--brand-secondary-border),0 0 18px -4px var(--brand-secondary)}
-.hl-hora--prox .humo{z-index:-1}
-.hl-ps{display:inline-flex;align-items:center;gap:2px;font-size:11px}
-.thalamus .ffila--top > span{padding-top:12px}
 .thalamus .combo{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
 .thalamus .combo-t{font-size:13px;font-weight:600;color:var(--text-muted)}
 .thalamus .combo :is(.sx,.ui-select){min-width:0!important;width:auto}
@@ -694,65 +661,15 @@
 .thalamus .kpi small{font-size:11px;font-weight:600;color:var(--text-muted-40)}
 .thalamus .graficos{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .thalamus .grafico{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:var(--s4);padding:var(--s4) var(--s6) var(--s6);border-radius:26px;background:var(--mat-1);border:1px solid var(--border-subtle);border-top-color:var(--sheen);min-width:0;align-content:start}
-.thalamus .g-tit{display:grid;gap:3px;min-width:0}
-.thalamus .g-tit .t-h3{font-size:17px}
-.thalamus .g-tit span{font-size:12.5px;font-weight:600;color:var(--text-muted-40)}
 .thalamus .ley-pun{display:inline-flex;align-items:center;gap:6px}
 .thalamus .ley-pun i{width:14px;height:0!important;border-top:2px dashed var(--idle);background:none!important;border-radius:0!important}
-.thalamus .g-vacio{display:grid;justify-items:start;gap:8px;padding:14px 16px;border-radius:18px;background:var(--hundido);border:1px dashed var(--border-control)}
-.thalamus .g-vacio p{font-size:13.5px;font-weight:600;color:var(--text-muted)}
-.thalamus .g-vacio-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--brand-secondary);background:var(--brand-secondary-surface);border:1px solid var(--brand-secondary-border)}
 @keyframes lnCrece{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes lnTraza{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes lnAparece{from{opacity:0}to{opacity:1}}
-.thalamus .rk-lista{display:grid;gap:12px}
-.thalamus .rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px;row-gap:6px;align-items:center;min-width:0}
-.thalamus .rk :is(.avatar--xs,.ui-avatar--xs){width:22px;height:22px}
-.thalamus .rk-punto{width:10px;height:10px;margin:0 6px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent);display:inline-block;flex-shrink:0}
-.thalamus .rk-n{min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thalamus .rk-n em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--text-muted-40);margin-left:8px}
-.thalamus .rk-v{display:inline-flex;align-items:baseline;gap:8px}
-.thalamus .rk-v b{font-size:15px;font-weight:900}
-.thalamus .rk-v em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--text-muted-40);min-width:32px;text-align:right}
-.thalamus .rk-pista{grid-column:2 / -1;height:8px;border-radius:999px;background:var(--hueco);overflow:hidden}
-.thalamus .rk-pista i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,transparent),var(--c));box-shadow:0 0 12px -2px var(--c);transform-origin:left;animation:lnCrece .8s var(--spring) both;animation-delay:var(--d,0ms)}
-.thalamus .rk:hover .rk-n{color:var(--c)}
-.thalamus .gg-lista{display:grid;gap:14px;position:relative;padding-bottom:22px}
-.thalamus .gg{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) 48px;gap:16px;align-items:center}
-.thalamus .gg-n{display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:700;min-width:0}
-.thalamus .gg-n .rk-punto{margin-left:0}
-.thalamus .gg-n em{font-style:normal;font-size:11.5px;color:var(--text-muted-40);font-weight:600;margin-left:6px}
-.thalamus .gg-escala{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--error) 22%,var(--hueco)),color-mix(in srgb,var(--warning) 22%,var(--hueco)) 55%,color-mix(in srgb,var(--success) 26%,var(--hueco)))}
-.thalamus .gg-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,transparent),var(--c));transform-origin:left;animation:lnCrece .9s var(--spring) both;animation-delay:var(--d,0ms)}
-.thalamus .gg-pin{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);background:var(--c);border:3px solid var(--bg-surface);box-shadow:0 0 0 2px var(--c),0 4px 14px -4px var(--c);animation:lnAparece .4s ease both;animation-delay:calc(var(--d,0ms) + .6s)}
-.thalamus .gg-prom{position:absolute;top:-5px;bottom:-5px;width:2px;transform:translateX(-50%);background:var(--text-on-surface);opacity:.55;border-radius:2px}
-.thalamus .gg-v{font-size:20px;font-weight:900;text-align:right;color:var(--text-on-surface)}
-.thalamus .gg-eje{position:absolute;left:calc(min(220px,30%) + 16px);right:64px;bottom:0;height:16px;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--text-muted-40)}
-.thalamus .gg-eje em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;color:var(--text-muted);white-space:nowrap}
-@media (max-width:640px){.thalamus .gg{grid-template-columns:minmax(0,1fr) 44px}.thalamus .gg-escala{grid-column:1 / -1;grid-row:2}.thalamus .gg-eje{display:none}}
-.thalamus .emb-alerta{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:16px;background:var(--error-surface);border:1px solid var(--error-border);font-size:13.5px;line-height:1.45;color:var(--text-muted)}
-.thalamus .emb-alerta svg{color:var(--error);margin-top:2px}
-.thalamus .emb-alerta b{color:var(--text-on-surface)}
-.thalamus .emb2{display:grid;gap:6px}
-.thalamus .emb2-f{display:grid;grid-template-columns:26px minmax(140px,260px) minmax(0,1fr) 88px 40px;gap:12px;align-items:center;min-height:34px;padding:2px 6px;border-radius:12px;transition:background-color .15s}
-.thalamus .emb2-f:hover{background:var(--mat-1)}
-.thalamus .emb2-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--brand-secondary);background:var(--brand-secondary-surface)}
-.thalamus .emb2-n{min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.thalamus .emb2-pista{height:14px;display:flex;justify-content:center}
-.thalamus .emb2-pista i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand-primary),var(--brand-secondary),var(--brand-primary));box-shadow:0 0 14px -4px var(--brand-secondary);transform-origin:center;animation:lnCrece .8s var(--spring) both;animation-delay:var(--d,0ms)}
-.thalamus .emb2-v{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:8px}
-.thalamus .emb2-v b{font-size:14px;font-weight:900}
-.thalamus .emb2-v em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--text-muted-40);min-width:30px;text-align:right}
-.thalamus .emb2-c{font-size:11.5px;font-weight:800;color:var(--text-muted-40);text-align:right}
-.thalamus .emb2-f--mal{background:var(--error-surface)}
-.thalamus .emb2-f--mal .emb2-ico{color:var(--error);background:color-mix(in srgb,var(--error) 18%,transparent)}
-.thalamus .emb2-f--mal .emb2-n,.thalamus .emb2-f--mal .emb2-c{color:var(--error);font-weight:800}
-.thalamus .emb2-f--mal .emb2-pista i{background:linear-gradient(90deg,color-mix(in srgb,var(--error) 60%,transparent),var(--error),color-mix(in srgb,var(--error) 60%,transparent));box-shadow:0 0 14px -4px var(--error)}
-@media (max-width:640px){.thalamus .emb2-f{grid-template-columns:26px minmax(0,1fr) 70px}.thalamus .emb2-pista{grid-column:2 / -1;grid-row:2}.thalamus .emb2-c{display:none}}
-.thalamus .linea-g .lg-linea{stroke-dasharray:1;animation:lnTraza 1.2s var(--spring) both}
-.thalamus .linea-g .lg-area{animation:lnAparece .9s ease .3s both}
+.thalamus .svg-g .lg-linea{stroke-dasharray:1;animation:lnTraza 1.2s var(--spring) both}
+.thalamus .svg-g .lg-area{animation:lnAparece .9s ease .3s both}
 .thalamus .lg-ult{fill:var(--brand-secondary);stroke:var(--bg-surface);stroke-width:3}
-.thalamus .linea-g .lg-ult-t{fill:var(--text-on-surface);font-size:11px;font-weight:900}
+.thalamus .svg-g .lg-ult-t{fill:var(--text-on-surface);font-size:11px;font-weight:900}
 .thalamus .lg-cruz{stroke:var(--text-muted-40);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity .12s}
 .thalamus .lg-pt{fill:var(--brand-secondary);stroke:var(--bg-surface);stroke-width:2.5;opacity:0;transition:opacity .12s}
 .thalamus .lg-hit:hover .lg-cruz,.thalamus .lg-hit:hover .lg-pt{opacity:1}
@@ -762,20 +679,6 @@
 .thalamus .svg-g{width:100%;height:auto;overflow:visible}
 .thalamus .svg-g text{fill:var(--text-muted-40);font-size:10px;font-weight:700;font-family:var(--font)}
 .thalamus .svg-g .grilla-l{stroke:var(--hueco);stroke-width:1}
-.thalamus .hc-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.thalamus .hc-chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 4px;border-radius:999px;background:var(--brand-secondary-surface);border:1px solid var(--brand-secondary-border);font-size:12.5px;font-weight:700}
-.thalamus .hc-chip b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--brand-secondary);color:var(--on-brand)}
-.thalamus .hc-chip em{font-style:normal;font-size:11.5px;color:var(--text-muted);padding:0 6px;border-left:1px solid var(--brand-secondary-border)}
-.thalamus .hc{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:4px}
-.thalamus .hc-d{text-align:center;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);padding-bottom:4px}
-.thalamus .hc-h{font-size:10.5px;font-weight:700;color:var(--text-muted-40);align-self:center;text-align:right;padding-right:6px}
-.thalamus .hc-c{position:relative;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand-secondary) var(--a),var(--hundido));transition:transform .15s}
-.thalamus .hc-c:hover{transform:scale(1.04);box-shadow:0 0 0 2px var(--text-on-surface)}
-.thalamus .hc-c b{font-size:11px;font-weight:900;color:#fff}
-.thalamus .hc-c--top{box-shadow:0 0 0 2px var(--brand-secondary-light),0 6px 18px -6px var(--brand-secondary)}
-.thalamus .hc-c em{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:9.5px;font-weight:900;background:var(--text-on-surface);color:var(--page-base)}
-.thalamus .hc-esc{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted-40)}
-.thalamus .hc-esc i{width:80px;height:8px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand-secondary) 6%,var(--hundido)),var(--brand-secondary))}
 /* Available */
 .thalamus .av-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3)}
 .thalamus .av-kpi{display:grid;gap:4px;padding:14px 16px;border-radius:20px;background:var(--mat-1);border:1px solid var(--border-subtle)}
@@ -1252,7 +1155,6 @@
   .thalamus .compo .t-h3{font-size:17px}
   .thalamus .compo :is(.entrada,.ui-entry){height:46px}
   .thalamus .panel{padding:var(--s4)}
-  .thalamus :is(.panel,.ui-panel).ev-bloque{padding:var(--s4)}
   .thalamus .barra{gap:8px}
   .thalamus .scrim{padding:0}
   .thalamus .modal{width:100%!important;max-height:94dvh;border-radius:26px 26px 0 0}
@@ -1464,10 +1366,6 @@
 .thalamus :is(.tope-barra,.ui-header__bar) > :is(.barra,.ev-top){flex:1;min-width:0;justify-content:flex-end;margin:0}
 .thalamus :is(.tope-barra--reemplaza,.ui-header__bar--replace) > .barra{justify-content:flex-start}
 .thalamus .tope:has(.tope-barra--reemplaza) .tope-id h1{display:none}
-.thalamus .ev-grid--3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(260px,.8fr)}
-@container (max-width:1180px){.thalamus .ev-grid--3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.thalamus .ev-grid--3 .ev-rev{grid-column:1 / -1;position:static}}
-@container (max-width:760px){.thalamus .ev-grid--3{grid-template-columns:minmax(0,1fr)}}
-.thalamus .ev-grid--3 .ffila{grid-template-columns:minmax(0,1fr)}
 
 /* Distribuida: porcentaje por closer. */
 .thalamus .pm-pct{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2,inherit)}
@@ -1921,90 +1819,9 @@
 .thalamus .rv-sinh--ok{margin-top:18px;display:flex;align-items:flex-start;gap:8px;color:var(--rv-fg);font-size:15px}
 /* Horario › Calendario (team/HorarioCalendario.jsx): una columna por día, los horarios como bloques que se
    arrastran. Cada día con su tono, del rosa al violeta. */
-.thalamus .hcal{--hcal-alto:min(50vh,430px);display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:0 6px;user-select:none;-webkit-user-select:none}
-.thalamus .hcal-eje{position:relative;margin-top:58px;height:var(--hcal-alto)}
-.thalamus .hcal-eje span{position:absolute;right:3px;transform:translateY(-50%);font-size:9.5px;font-weight:700;color:var(--text-muted-40);font-variant-numeric:tabular-nums}
-.thalamus .hcal-col{--hc:color-mix(in oklab,var(--brand-secondary) calc(100% - var(--i) * 12%),var(--brand-primary,#7B5CFF));
-  display:grid;grid-template-rows:52px auto;gap:6px;min-width:0;animation:hcal-entra .2s ease-out backwards}
-.thalamus .hcal-cab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
-.thalamus .hcal-cab .dia-l{background:var(--hc);color:#fff;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--hc) 80%,transparent);transition:background-color .2s ease}
-.thalamus .hcal-col--off .hcal-cab .dia-l{background:var(--hueco);color:var(--text-muted);box-shadow:none}
-.thalamus .hcal-cab small{font-size:10.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums}
-.thalamus .hcal-copiar{position:absolute;top:2px;right:0;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:var(--text-muted);
-  opacity:0;transition:opacity .15s ease,background-color .15s ease}
-.thalamus .hcal-col:hover .hcal-copiar,.thalamus .hcal-copiar:focus-visible,.thalamus .hcal-copiar[aria-expanded="true"]{opacity:1}
-.thalamus .hcal-copiar:hover{background:var(--mat-3);color:var(--text-on-surface)}
-.thalamus .hcal-pop{position:absolute;top:30px;left:0;z-index:30}
-.thalamus .hcal-pop--der{left:auto;right:0}
-.thalamus .hcal-pop .pop{position:static}
-.thalamus .hcal-cuerpo{position:relative;height:var(--hcal-alto);border-radius:14px;cursor:crosshair;touch-action:none;border:1px solid var(--border-subtle);
-  background:linear-gradient(to bottom,var(--border-subtle) 1px,transparent 1px) 0 0/100% calc(100% / var(--filas) * 4),var(--hundido);transition:border-color .15s ease}
-.thalamus .hcal-cuerpo:hover{border-color:color-mix(in srgb,var(--hc) 45%,transparent)}
-.thalamus .hcal-bloque{position:absolute;left:3px;right:3px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;border-radius:10px;
-  overflow:hidden;cursor:grab;color:#fff;touch-action:none;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 82%,#fff),var(--hc));
-  box-shadow:0 8px 20px -8px color-mix(in srgb,var(--hc) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.28);
-  animation:hcal-bloque .15s ease-out backwards;transition:top .14s ease,height .14s ease,box-shadow .15s ease}
-.thalamus .hcal-bloque:hover{box-shadow:0 10px 26px -8px color-mix(in srgb,var(--hc) 95%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
-.thalamus .hcal--arrastrando .hcal-bloque{transition:none}
-.thalamus .hcal--arrastrando,.thalamus .hcal--arrastrando .hcal-bloque{cursor:grabbing}
-.thalamus .hcal-hora{font-size:10.5px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none}
-.thalamus .hcal-hora--fin{opacity:.8}
-.thalamus .hcal-bloque--chico{justify-content:center}
-.thalamus .hcal-bloque--chico .hcal-hora--fin{display:none}
-.thalamus .hcal-x{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(0,0,0,.28);color:#fff;
-  opacity:0;transition:opacity .15s ease,background-color .15s ease;z-index:2}
-.thalamus .hcal-bloque:hover .hcal-x,.thalamus .hcal-x:focus-visible{opacity:1}
-.thalamus .hcal-x:hover{background:var(--error)}
-.thalamus .hcal-borde{position:absolute;left:0;right:0;height:9px;cursor:ns-resize;z-index:1}
-.thalamus .hcal-borde--ini{top:-2px}
-.thalamus .hcal-borde--fin{bottom:-2px}
-.thalamus .hcal-borde::after{content:'';position:absolute;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:rgba(255,255,255,.75);opacity:0;transition:opacity .15s ease}
-.thalamus .hcal-borde--ini::after{top:3px}
-.thalamus .hcal-borde--fin::after{bottom:3px}
-.thalamus .hcal-bloque:hover .hcal-borde::after{opacity:1}
-.thalamus .hcal--bloqueado :is(.hcal-cuerpo,.hcal-bloque,.hcal-borde){cursor:default}
 @keyframes hcal-entra{from{opacity:0}}
 @keyframes hcal-bloque{from{opacity:0}}
 @media (max-width:560px){.thalamus .hcal{grid-template-columns:20px repeat(7,minmax(0,1fr));gap:0 3px}.thalamus .hcal-hora--fin{display:none}}
 @media (prefers-reduced-motion:reduce){.thalamus :is(.hcal,.cu-pasos) *{animation:none !important;transition:none !important}}
 
 
-/* Stats: en vivo, período con calendario de días y detalle de los KPI. */
-.thalamus .ui-kpi .delta + small{margin-left:6px}
-.thalamus .est-campana{position:relative;display:inline-flex}
-.thalamus .est-vivo{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 2px var(--bg-surface);pointer-events:none}
-.thalamus .est-vivo::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--success);animation:estLatido 1.8s ease-out infinite}
-@keyframes estLatido{from{transform:scale(1);opacity:.7}to{transform:scale(3);opacity:0}}
-.thalamus .est-per{position:relative}
-.thalamus .est-per .ui-seg__item.est-per-cal{padding:0 12px;gap:7px}
-.thalamus .est-cal{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(320px,calc(100vw - 32px));padding:var(--s4);border-radius:22px;
-  background:var(--bg-flotante);border:1px solid var(--border-main);box-shadow:var(--shadow-main);animation:estCalEntra .26s var(--spring) backwards}
-@keyframes estCalEntra{from{opacity:0;translate:0 -6px}}
-.thalamus .est-cal-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s3)}
-.thalamus .est-cal-cab b{font-size:15px;font-weight:900;letter-spacing:-.02em}
-.thalamus .est-cal-flecha{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--text-muted);transition:background-color .16s,color .16s}
-.thalamus .est-cal-flecha:hover:not(:disabled){background:var(--bg-input);color:var(--text-on-surface)}
-.thalamus .est-cal-flecha:disabled{opacity:.3;cursor:default}
-.thalamus .est-cal-sem,.thalamus .est-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.thalamus .est-cal-sem span{text-align:center;padding:2px 0 8px;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--text-muted-40)}
-.thalamus .est-cal-grid{row-gap:2px;animation:lnAparece .3s ease}
-.thalamus .est-dia{position:relative;height:36px;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text-on-surface)}
-.thalamus .est-dia span{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background-color .14s,color .14s}
-.thalamus .est-dia:hover:not(:disabled) span{background:var(--bg-input)}
-.thalamus .est-dia.fuera{color:var(--text-muted-40)}
-.thalamus .est-dia.hoy span{box-shadow:inset 0 0 0 1.5px var(--brand-secondary-border)}
-.thalamus .est-dia:disabled{color:var(--text-muted-40);opacity:.45;cursor:default}
-.thalamus .est-dia.en::before{content:"";position:absolute;inset:1px 0;background:var(--brand-secondary-surface)}
-.thalamus .est-dia.ini::before{left:50%}
-.thalamus .est-dia.fin::before{right:50%}
-.thalamus .est-dia.ini.fin::before{display:none}
-.thalamus .est-dia.punta span{background:var(--brand-secondary);color:#fff;font-weight:900;box-shadow:0 6px 16px -6px var(--brand-secondary)}
-.thalamus .est-cal-atajos{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border-subtle)}
-.thalamus .est-atajo{height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:700;color:var(--text-muted);background:var(--bg-input);transition:background-color .16s,color .16s}
-.thalamus .est-atajo:hover{color:var(--text-on-surface);background:var(--brand-secondary-surface)}
-.thalamus .est-cal-ayuda{min-height:0;margin:0;font-size:11.5px;font-weight:600;color:var(--brand-secondary)}
-.thalamus .est-cal-ayuda:not(:empty){margin-top:var(--s2)}
-@media (prefers-reduced-motion:reduce){.thalamus .est-vivo::after{animation:none}}
-.thalamus .linea-g .lg-barra{transform-box:fill-box;transform-origin:bottom;animation:estBarra .6s var(--spring) backwards;animation-delay:var(--d,0ms)}
-@keyframes estBarra{from{transform:scaleY(0)}}

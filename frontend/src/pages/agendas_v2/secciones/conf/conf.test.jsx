@@ -27,10 +27,10 @@ describe('Stats', () => {
         render(envolver(<Stats />));
         expect(screen.getByText('Datos de ejemplo')).toBeTruthy();
         expect(screen.getByText('Agendas por día')).toBeTruthy();
-        expect(screen.getByText('Por closer')).toBeTruthy();
-        expect(screen.getByText('No califican')).toBeTruthy();
-        fireEvent.click(screen.getByRole('button', { name: '7 días' }));
-        expect(ui.getState().est.dias).toBe(7);
+        expect(screen.getByText('Agendas por persona')).toBeTruthy();
+        expect(screen.getByText('Segmentos y sesión')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Hoy' }));
+        expect(ui.getState().est.periodo).toBe('hoy');
     });
 });
 

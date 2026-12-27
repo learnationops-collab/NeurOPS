@@ -77,7 +77,7 @@ export function revision(d, e) {
     const f = buscar(d, 'funnels', e.funnel), fo = buscar(d, 'formularios', e.formulario), out = [];
     out.push(f ? (f.activo ? [1, 'Funnel ' + f.nombre, 'Recibe agendas'] : [0, 'Funnel ' + f.nombre + ' pausado', 'Activalo en Configuración'])
         : e.persona ? [1, 'Sin funnel', 'Link directo'] : [0, 'Falta el funnel', 'Elegilo arriba']);
-    out.push(fo ? [1, 'Formulario ' + fo.nombre, (fo.preguntas.length + 4) + ' preguntas']
+    out.push(fo ? [1, /^formulario/i.test(fo.nombre) ? fo.nombre : 'Formulario ' + fo.nombre, (fo.preguntas.length + 4) + ' preguntas']
         : e.persona ? [1, 'Sin formulario', 'Pide solo los datos de contacto'] : [0, 'Falta el formulario', 'Elegilo arriba']);
     if (e.persona) {
         const pf = buscar(d, 'personas', e.persona);

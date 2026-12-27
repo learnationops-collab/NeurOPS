@@ -50,7 +50,13 @@ export function Tooltip() {
             if (b) { const s = document.createElement('span'); s.textContent = b; tip.appendChild(s); }
             tip.hidden = false;
         };
-        const mover = (e) => { if (!tip.hidden) { tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px'; } };
+        const mover = (e) => {
+            if (tip.hidden) return;
+            tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + 'px';
+            // Si abajo no entra, va arriba del mouse.
+            const abajo = e.clientY + 16, alto = tip.offsetHeight;
+            tip.style.top = (abajo + alto > window.innerHeight - 8 ? Math.max(8, e.clientY - alto - 10) : abajo) + 'px';
+        };
         document.addEventListener('mouseover', sobre);
         document.addEventListener('mousemove', mover);
         return () => { document.removeEventListener('mouseover', sobre); document.removeEventListener('mousemove', mover); };

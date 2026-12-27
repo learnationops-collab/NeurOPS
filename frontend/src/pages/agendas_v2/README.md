@@ -18,7 +18,7 @@ La página pública **no usa el almacén**: la pantalla del lead recibe un *prov
 
 | Ruta | Pantalla |
 |---|---|
-| `/agendas-v2` | Thalamus, la herramienta del director comercial: Forms · Team · Events · Stats · Configuración. Pide sesión con rol `admin` o `director_comercial` (`AgendasV2Routes.jsx`). El `setter` entra en solo lectura (lo dice `solo_lectura` de `/estado`; `ui/soloLectura.js`) |
+| `/agendas-v2` | Thalamus, la herramienta del director comercial: Forms · Team · Events · Agendas · Stats · Configuración. Pide sesión con rol `admin` o `director_comercial` (`AgendasV2Routes.jsx`). El `setter` entra en solo lectura (lo dice `solo_lectura` de `/estado`; `ui/soloLectura.js`) |
 | `/agendas-v2/agenda/:funnel/:evento?o=<origen>` | Página pública de reserva del lead (solo la versión publicada del evento). Sin sesión (`AgendasV2Publica.jsx`, que no importa nada de Thalamus) |
 
 ## Estructura
@@ -27,7 +27,7 @@ La página pública **no usa el almacén**: la pantalla del lead recibe un *prov
 core/       Lógica pura, sin React. Es lo que se porta a Python (app/agendas_v2/). Tests: core/nucleo.test.js
 data/       Almacén (estado + deshacer) y los ADAPTADORES de guardado: adaptadorApi.js y adaptadorLocal.js
 ui/         Piezas compartidas (íconos, desplegable, modal, avisos, arrastre)
-secciones/  forms · team · eventos · stats · conf
+secciones/  forms · team · eventos · agendas · stats · conf
 reserva/    Pantalla del lead (prueba, vista previa embebida y página pública)
 thalamus.css  Estilos del prototipo, encapsulados bajo .thalamus (generado con _tools/scope-css.cjs)
 ```
@@ -58,4 +58,5 @@ Lo que el backend tiene que hacer, en el orden del plan (paso 2 aislado, paso 3 
 - **Origen**: el `?o=` del link se guarda en la reserva, con el setter correspondiente.
 - **Se quitaron** el ruteo por tramos de puntaje y el "link personal", que eran código muerto del prototipo.
 - **Los descalificados se registran** sin horario, para poder contarlos más adelante.
-- **Stats** sigue con datos de ejemplo (marcado en pantalla) hasta que el backend registre leads reales.
+- **Stats y Agendas** salen de `GET /estadisticas` (`secciones/stats/leads.js`); en local, de `datosEjemplo.js` (marcado en pantalla). Cómo se agrupa cada agenda (segmento, closing o triage, procedencia) está solo en `secciones/stats/clasificar.js` (ADR-W667).
+- **Equipo de un evento** (`secciones/eventos/Equipo.jsx`, cálculo en `cupos.js`): quién recibe de ese link y sus cupos libres en los días que el link ofrece (ADR-W668).

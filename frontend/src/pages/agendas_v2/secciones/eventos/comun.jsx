@@ -96,6 +96,12 @@ export function PasosPendientes({ d, e }) {
     );
 }
 
+// La página de gracias que lleva un evento nuevo: la que usan más eventos o, si ninguno usa, la primera.
+export function graciasPorDefecto(d) {
+    const usos = g => d.eventos.filter(x => x.gracias === g.id).length;
+    return ord(d, 'gracias').reduce((a, g) => (!a || usos(g) > usos(a) ? g : a), null)?.id || '';
+}
+
 // Crea un evento y lo abre. Sin `funnel` va al primero; el closer (`cm`) crea eventos propios, fijos a
 // su persona y con su nombre en el link. Devuelve el id, o null sin nombre.
 export function crearEvento(d, nombre, { funnel, cm } = {}) {
@@ -104,6 +110,7 @@ export function crearEvento(d, nombre, { funnel, cm } = {}) {
     const fu = funnel || (ord(d, 'funnels')[0] || {}).id || '', fo = ord(d, 'formularios')[0];
     const datos = {
         nombre, funnel: fu, formulario: fo ? fo.id : '', duracion: 45, activo: true, publicado: '',
+        gracias: cm ? '' : graciasPorDefecto(d),
         orden: maxOrden(d, 'eventos') + 1,
     };
     let slug = slugify(nombre);

@@ -12,6 +12,7 @@ from flask_login import current_user, login_required
 
 from app.agendas_v2 import paquete, servicio, videos
 from app.agendas_v2 import turnos_lead as turnos_lead_svc
+from app.agendas_v2.estadisticas import para_lectura
 from app.agendas_v2.nucleo.normalizar import COLECCIONES
 from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_SETTER
 
@@ -92,8 +93,10 @@ def estado():
 
 @bp.route('/estadisticas', methods=['GET'])
 def estadisticas():
-    """Los leads de los últimos 180 días para Stats: los que agendaron y los que se cayeron antes."""
-    return jsonify({'leads': servicio.estadisticas()})
+    """Los leads de los últimos 180 días para Stats (los que agendaron y los que se cayeron antes) y las demás
+    agendas del equipo, para la sección Agendas."""
+    datos = servicio.estadisticas_y_otras()
+    return jsonify(para_lectura(datos) if _para_lectura() else datos)
 
 
 @bp.route('/version', methods=['GET'])

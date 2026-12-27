@@ -1,13 +1,13 @@
-// Ventanas del editor: importar preguntas de otro formulario y la pantalla de "No califica".
+// Ventana del editor: importar preguntas de otro formulario.
 
 import { useState } from 'react';
 import { tipo } from '../../core/catalogos';
 import { ord } from '../../core/datos';
-import { copiarPregunta, personalizar } from '../../core/formulario';
-import { Humo, Icono, Modal, Sx } from '../../ui/base';
+import { copiarPregunta } from '../../core/formulario';
+import { Icono, Modal, Sx } from '../../ui/base';
 import { toast } from '../../ui/toast';
-import { TituloConToken, mutarForm, useBorrador } from './comun';
-import { Button, Chip, Grid, Input, ModalHeader, Switch } from '../../../../components/standard';
+import { TituloConToken, mutarForm } from './comun';
+import { Button, Chip, Grid, ModalHeader, Switch } from '../../../../components/standard';
 
 export function fuentesImport(d, fid) { return ord(d, 'formularios').filter(x => x.id !== fid && x.preguntas.length); }
 
@@ -54,38 +54,6 @@ export function ModalImportar({ f, d, onCerrar, onImportado }) {
                 <div className="barra-der">
                     <Button size="md" data-nav="" onClick={onCerrar}>Cancelar</Button>
                     <Button variant="primary" size="md" icon={<Icono n="importar" />} disabled={!n} onClick={importar}>Importar{n ? ' ' + n : ''}</Button>
-                </div>
-            </div>
-        </Modal>
-    );
-}
-
-// Pantalla para quien no califica: título y texto, con la vista previa al lado (con "Ana" de ejemplo).
-export function ModalNoCalifica({ f, onCerrar }) {
-    const guardar = (k) => (v) => mutarForm(f.id, 'fin', fin => { fin[k] = v; });
-    const titulo = useBorrador(f.fin.titulo, guardar('titulo'));
-    const texto = useBorrador(f.fin.texto, guardar('texto'));
-    const url = useBorrador(f.fin.url || '', guardar('url'));
-    return (
-        <Modal onCerrar={onCerrar} clase="modal--fin" labelledBy="fin-tit">
-            <Humo clase="humo--tarjeta humo--suave" cols={['var(--error)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']} />
-            <ModalHeader icon={<span className="fin-ico"><Icono n="prohibido" s={18} /></span>} title="Si no califica" titleId="fin-tit"
-                onClose={onCerrar} closeProps={{ 'data-nav': '' }} />
-            <div className="fin-grid">
-                <div className="fin-campos">
-                    <label className="t-rotulo" htmlFor="fin-titulo">Título</label>
-                    <Input id="fin-titulo" maxLength={120} {...titulo} />
-                    <label className="t-rotulo" htmlFor="fin-texto">Texto</label>
-                    <Input as="textarea" className="fin-area" id="fin-texto" maxLength={300} rows={3} {...texto} />
-                    <p className="t-cap mut40">Usá {'{nombre}'} para el nombre del lead.</p>
-                    <label className="t-rotulo" htmlFor="fin-url">Llevarlo a una página (opcional)</label>
-                    <Input id="fin-url" type="url" maxLength={500} placeholder="https://…" {...url} />
-                    <p className="t-cap mut40">Con un link https, el que no califica va a esa página en vez de ver este mensaje.</p>
-                </div>
-                <div className="fin-prev" aria-label="Vista previa">
-                    <span className="rv-listo-ico rv-listo-ico--no"><Icono n="prohibido" s={24} /></span>
-                    <b>{personalizar(titulo.value, 'Ana')}</b>
-                    <span>{personalizar(texto.value, 'Ana')}</span>
                 </div>
             </div>
         </Modal>

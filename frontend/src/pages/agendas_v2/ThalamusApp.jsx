@@ -1,12 +1,12 @@
 // Learnation Thalamus: la herramienta del director comercial para armar formularios, equipo,
 // prioridades y eventos de agenda. Dock en el orden real de configuración: 1 Forms · 2 Team ·
-// 3 Eventos · 4 Stats. Es el área «Agendamiento». Los funnels se crean y editan desde Eventos (ModalFunnel).
+// 3 Eventos · Agendas · 4 Stats. Es el área «Agendamiento». Los funnels se crean y editan desde Eventos (ModalFunnel).
 // El setter configura todo igual que la dirección (25/11/2026, ADR-W227). Si un rol vuelve a solo mirar,
 // lo que se configura queda deshabilitado (ui/soloLectura.js). Lo decide el servidor.
 
 import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, BarChart3, CalendarDays, ClipboardList, Clock, Users } from 'lucide-react';
+import { ArrowLeft, BarChart3, BookUser, CalendarDays, ClipboardList, Clock, Users } from 'lucide-react';
 import './thalamus.css';
 import { useAuth } from '../../contexts/AuthContext';
 import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
@@ -25,6 +25,7 @@ import Forms from './secciones/forms/Forms';
 import Team from './secciones/team/Team';
 import Horas from './secciones/team/Horas';
 import Eventos from './secciones/eventos/Eventos';
+import Agendas from './secciones/agendas/Agendas';
 import Stats from './secciones/stats/Stats';
 import ModalFunnel from './secciones/eventos/ModalFunnel';
 import CrearRapido from './secciones/conf/CrearRapido';
@@ -43,7 +44,7 @@ function atributoTema(tema) { return tema === 'oscuro' ? 'dark' : tema === 'clar
 // dos áreas de la dirección comercial y se pasa de una a otra con «Cambiar de área» (utils/areas.js).
 // Va fuera de `.thalamus` (sus estilos cuelgan de `.dc-shell`, y los de Thalamus le pisarían el
 // `.dock`).
-const ICONO_DE_SECCION = { preguntas: ClipboardList, team: Users, horas: Clock, eventos: CalendarDays, estadisticas: BarChart3 };
+const ICONO_DE_SECCION = { preguntas: ClipboardList, team: Users, horas: Clock, eventos: CalendarDays, agendas: BookUser, estadisticas: BarChart3 };
 
 function Dock() {
     const { seccion } = useUi();
@@ -87,6 +88,7 @@ function Vista() {
     else if (seccion === 'team') cuerpo = <Team />;
     else if (seccion === 'horas') cuerpo = <Horas />;
     else if (seccion === 'eventos') cuerpo = <Eventos />;
+    else if (seccion === 'agendas') cuerpo = <Agendas />;
     else cuerpo = <Stats />;
 
     return <main className="vista"><ErrorDeVista seccion={seccion}>{cuerpo}</ErrorDeVista></main>;

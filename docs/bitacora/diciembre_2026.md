@@ -1873,3 +1873,13 @@
 - «Nuevo mensaje» para el grupo ([NuevoMensaje.jsx](../../frontend/src/ventanas/herramientas/workshopDari/NuevoMensaje.jsx), [workshop_dari.py](../../app/api/workshop_dari.py)).
 - La sección baja hasta el final, el grupo que falta va en rojo y el aviso de vincular dice de qué clase habla ([tablero.css](../../frontend/src/ventanas/herramientas/workshopDari/tablero.css), [Avisos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/Avisos.jsx)). Sale la pestaña Números.
 - En Confirmaciones, «Canceló» desde el mensaje del lead ([AccionesMensaje.jsx](../../frontend/src/pages/inbox/confirmaciones/AccionesMensaje.jsx)).
+
+### 27/12/2026 · Agendamiento: Stats nueva, lista de Agendas y aviso en vivo (ADR-W667)
+- Stats muestra el período elegido, los segmentos Alfa/A/B/C/D, closing y triage, todo el equipo junto, la procedencia con cada setter y un gráfico configurable ([Stats.jsx](../../frontend/src/pages/agendas_v2/secciones/stats/Stats.jsx), [estadisticas.py](../../app/agendas_v2/estadisticas.py)). Las sesiones Momentum de alumnos ya no cuentan.
+- Agendas es una sección del dock: todas en una tabla que se ordena, se filtra y abre la ficha ([Agendas.jsx](../../frontend/src/pages/agendas_v2/secciones/agendas/Agendas.jsx)).
+- Cuando alguien agenda, aparece un aviso adentro de la app con quién y cuándo ([avisoAgendas.js](../../frontend/src/pages/agendas_v2/ui/avisoAgendas.js)).
+- Los tooltips largos ya no se salen de la pantalla ([Notify.jsx](../../frontend/src/components/standard/Notify.jsx)).
+
+### 27/12/2026 · Agendamiento: configuración del evento a lo ancho y cupos reales por persona (ADR-W668)
+- La tarjeta Equipo muestra a closers y triage con los cupos libres de cada día que ofrece el link, y sus horarios al tocarlos ([Equipo.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/Equipo.jsx), [cupos.js](../../frontend/src/pages/agendas_v2/secciones/eventos/cupos.js)). Antes miraba la semana calendario y daba 0.
+- «Gracias Workshop» se llama «Thank you page agenda» y viene puesta en los eventos nuevos.

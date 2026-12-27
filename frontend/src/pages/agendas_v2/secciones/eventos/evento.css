@@ -1,0 +1,105 @@
+/* Configuración de un evento: la revisión en una línea, los campos en 12 columnas y la tarjeta Equipo. */
+.thalamus .ev-conf{container-type:inline-size}
+.thalamus .evc-rev{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.thalamus .evc-rev li{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-muted);background:var(--hundido);border:1px solid var(--border-subtle);animation:lnAparece .4s ease backwards;animation-delay:var(--d)}
+.thalamus .evc-rev svg{color:var(--c)}
+.thalamus .evc-rev .evc-falta{color:var(--text-on-surface);border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.thalamus .evc-b.evc-b{padding:var(--s4) var(--s6) var(--s6)}
+.thalamus .evc-pie{display:flex;justify-content:flex-end}
+
+.thalamus .evc-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s4)}
+.thalamus .evc-c{display:grid;gap:7px;align-content:start;min-width:0;grid-column:span 3}
+.thalamus .evc-c--2{grid-column:span 2}
+.thalamus .evc-c--4{grid-column:span 4}
+.thalamus .evc-c--5{grid-column:span 5}
+.thalamus .evc-c--6{grid-column:span 6}
+.thalamus .evc-c--8{grid-column:span 8}
+.thalamus .evc-c--12{grid-column:1 / -1}
+.thalamus .evc-l{display:inline-flex;align-items:center;gap:5px;justify-self:start;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.thalamus .evc-l--tip{cursor:help}
+.thalamus .evc-l svg{opacity:.55;transition:opacity .16s}
+.thalamus .evc-l--tip:hover svg{opacity:1;color:var(--brand-secondary)}
+.thalamus .evc-c > div{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+/* Todos los controles, a la misma altura. */
+.thalamus .evc-g .ui-input.ui-input,.thalamus .evc-g .ui-select.ui-select,.thalamus .evc-g .ui-seg.ui-seg{height:44px}
+.thalamus .evc-c > div > .ui-select.ui-select{flex:1 1 0;min-width:0}
+.thalamus .evc-c > div > .ui-seg.ui-seg{flex:0 1 auto;max-width:100%}
+.thalamus .evc-c--3 > div > .ui-seg.ui-seg{flex:1 1 auto}
+.thalamus .evc-c--3 > div > .ui-seg.ui-seg > button{flex:1 1 0;justify-content:center}
+.thalamus .evc-g .ses-min{width:100%}
+.thalamus .evc-g .ses-min .ui-select.ui-select{flex:1 1 0;min-width:0}
+.thalamus .evc-links{padding-top:2px}
+.thalamus .evc-b .ev-bloque-tit{padding-bottom:14px}
+/* Reserva: cada campo toma lo que necesita y la fila se llena sola. */
+.thalamus .evc-g--libre{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6)}
+.thalamus .evc-g--libre > .evc-c{flex:1 1 auto}
+.thalamus .evc-g--libre > .evc-c--crece{flex:1 1 300px}
+.thalamus .evc-g--libre > .evc-c > div > .ui-seg.ui-seg{flex:1 1 auto}
+.thalamus .evc-g--libre > .evc-c > div > .ui-seg.ui-seg > button{flex:1 1 auto;justify-content:center}
+
+/* Equipo */
+.thalamus .evq{display:grid;gap:4px;min-width:0}
+.thalamus .evq-f{display:grid;grid-template-columns:minmax(150px,200px) 306px minmax(0,1fr);gap:var(--s4);align-items:center;min-height:58px;padding:7px 0;border-top:1px solid var(--border-subtle)}
+.thalamus .evq--fija .evq-f{grid-template-columns:minmax(150px,210px) minmax(0,1fr)}
+.thalamus .evq-f--cab{min-height:0;padding:0 0 6px;border-top:0;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.thalamus .evq-f--cab .evq-d > span{text-align:center}
+.thalamus .evq-f--cab .evq-s{display:grid;grid-template-columns:1fr 1.2fr 32px}
+.thalamus .evq-f--cab .evq-s > span{padding-left:12px}
+.thalamus .evq-q{display:flex;align-items:center;gap:11px;min-width:0}
+.thalamus .evq-q > span:not(.ui-avatar):not(.evq-ico){display:grid;min-width:0}
+.thalamus .evq-q b{font-size:14.5px;font-weight:700}
+.thalamus .evq-q em{font-style:normal;font-size:12px;font-weight:600;color:var(--brand-secondary)}
+.thalamus .evq-q em.evq-tr{color:var(--fc-turquesa)}
+.thalamus .evq-ico{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:var(--hundido);color:var(--brand-secondary)}
+.thalamus .evq-ojo{color:var(--warning);display:inline-flex}
+.thalamus .evq-s{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 32px;gap:6px;align-items:center;min-width:0}
+.thalamus .evq-s .ses-min{flex-wrap:wrap;min-width:0}
+.thalamus .evq-s .ses-min .ui-select.ui-select{flex:1 1 90px;min-width:0;width:100%}
+.thalamus .evq-d{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) 76px;gap:6px;align-items:center;min-width:0}
+.thalamus .evq-c{display:grid;justify-items:center;align-content:center;gap:5px;height:44px;border-radius:13px;background:var(--hundido);border:1px solid transparent;transition:border-color .16s,background-color .16s}
+.thalamus .evq-c b{font-size:16px;font-weight:800;line-height:1;color:var(--text-on-surface)}
+.thalamus .evq-c > span{width:min(46px,62%);height:4px;border-radius:9px;background:var(--hueco);overflow:hidden}
+.thalamus .evq-c > span i{display:block;width:calc(var(--v) * 100%);height:100%;border-radius:9px;background:var(--success);transform-origin:left;animation:lnCrece .7s var(--spring) backwards;animation-delay:var(--d)}
+.thalamus button.evq-c:not(:disabled):hover{border-color:var(--brand-secondary-border)}
+.thalamus :is(.evq-c,.evq-t)[aria-expanded="true"]{border-color:var(--brand-secondary);background:var(--brand-secondary-surface)}
+.thalamus .evq-c--lleno b{color:var(--error)}
+.thalamus .evq-c--no{background:none}
+.thalamus .evq-c--no > i{width:5px;height:5px;border-radius:50%;background:var(--idle);opacity:.45}
+.thalamus .evq-d--carga .evq-c{background:var(--hundido);animation:evqLate 1.1s ease-in-out infinite alternate}
+@keyframes evqLate{from{opacity:.4}to{opacity:1}}
+.thalamus .evq-t{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:44px;border-radius:13px;border:1px solid transparent;font-size:18px;font-weight:800;color:var(--text-on-surface)}
+.thalamus .evq-t svg{color:var(--text-muted);transition:transform .2s}
+.thalamus .evq-t[aria-expanded="true"] svg{transform:rotate(180deg)}
+.thalamus .evq-t:not(:disabled):hover{border-color:var(--brand-secondary-border)}
+.thalamus .evq-t:disabled svg{visibility:hidden}
+.thalamus .evq-f--no .evq-q{opacity:.5}
+.thalamus .evq-nada{font-size:13px;font-weight:600;color:var(--text-muted);justify-self:start}
+.thalamus .evq-f--todos .evq-c{background:none}
+.thalamus .evq-horas{display:grid;gap:12px;padding:14px 16px;margin-bottom:6px;border-radius:18px;background:var(--hundido);animation:lnAparece .25s ease backwards}
+.thalamus .evq-horas > div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:var(--s4);align-items:start}
+.thalamus .evq-horas b{font-size:13px;font-weight:600;color:var(--text-muted);line-height:30px}
+.thalamus .evq-horas > div > span{display:flex;flex-wrap:wrap;gap:6px}
+.thalamus .evq-horas em{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;font-style:normal;font-size:13px;font-weight:700;color:var(--text-on-surface);background:var(--mat-1);border:1px solid var(--border-subtle);animation:lnAparece .3s ease backwards;animation-delay:var(--d)}
+
+@container (max-width:900px){
+  .thalamus .evq-f{grid-template-columns:minmax(0,1fr) 306px}
+  .thalamus .evq-f > :is(.evq-d,.evq-nada){grid-column:1 / -1}
+  .thalamus .evq-f--cab{display:none}
+  .thalamus .evq-c::before{content:attr(data-dia);font-size:10.5px;font-weight:600;color:var(--text-muted)}
+  .thalamus .evq-c{height:58px}
+  .thalamus .evq-c--no > i{margin:5px 0}
+}
+@container (max-width:760px){
+  .thalamus .evc-g .evc-c{grid-column:1 / -1}
+  .thalamus .evc-g--libre > .evc-c{flex:1 1 100%}
+  .thalamus .evc-g .evc-c:has(> div > .ses-min){grid-column:span 6}
+  .thalamus .evc-b.evc-b{padding:var(--s4)}
+  .thalamus .evc-c > div > .ui-seg.ui-seg{overflow-x:auto;scrollbar-width:none}
+  .thalamus .evq-horas > div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@container (max-width:560px){
+  .thalamus .evq-f{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0}
+  .thalamus .evq-d{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+  .thalamus .evq-t{height:58px}
+}
+@media (prefers-reduced-motion:reduce){.thalamus :is(.evc-rev,.evq) *{animation:none!important}}

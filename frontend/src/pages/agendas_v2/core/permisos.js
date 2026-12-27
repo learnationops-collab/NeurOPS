@@ -3,7 +3,7 @@
 
 import { buscar, esCloser, ord } from './datos';
 
-export const SEC_PERM = { preguntas: 'forms.ver', team: 'team.ver', eventos: 'events.ver', estadisticas: 'stats.ver' };
+export const SEC_PERM = { preguntas: 'forms.ver', team: 'team.ver', eventos: 'events.ver', agendas: 'stats.ver', estadisticas: 'stats.ver' };
 const SIN_ROL = { nombre: 'Sin rol', accesos: [], atiende: false };
 
 // sim: null | {tipo: 'rol'|'persona', id}

@@ -1,11 +1,11 @@
 // Duración de las sesiones y margen después de cada una, en minutos. La propuesta es la del evento (la
-// pone la dirección comercial); cada closer la ajusta en su Configuración y la dirección la revisa acá
+// pone la dirección comercial); cada closer la ajusta en su Configuración y la dirección, en la tarjeta Equipo del evento
 // (persona.sesiones = {eventoId: {duracion?, margen?}}). El margen bloquea la agenda pero el lead no lo ve.
 
 import { useState } from 'react';
 import { DIAS, DURACIONES, DURACION_MAX, DURACION_MIN, MARGENES, MARGEN_MAX } from '../../core/catalogos';
 import { entero } from '../../core/util';
-import { Avatar, Icono, Sx } from '../../ui/base';
+import { Icono, Sx } from '../../ui/base';
 import { capacidadSemana } from './turnos';
 import { Input, LinkButton } from '../../../../components/standard';
 
@@ -59,9 +59,9 @@ function Capacidad({ horario, dur, margen, onVer }) {
 }
 const mayusc = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** Una fila: quién o qué, su sesión y su margen, si es la propuesta o algo ajustado y, con `horario`,
+/** Una fila: qué evento, su sesión y su margen, si es la propuesta o algo ajustado y, con `horario`,
  * cuántas sesiones le entran por semana. */
-export function FilaSesion({ titulo, persona, propuesta, propia, onCambio, bloqueado, idBase, horario = null, onVer = null }) {
+function FilaSesion({ titulo, propuesta, propia, onCambio, bloqueado, idBase, horario = null, onVer = null }) {
     const dur = propia && propia.duracion != null ? propia.duracion : propuesta.duracion;
     const margen = propia && propia.margen != null ? propia.margen : propuesta.margen;
     const ajustada = !!propia && Object.keys(propia).length > 0;
@@ -69,7 +69,6 @@ export function FilaSesion({ titulo, persona, propuesta, propia, onCambio, bloqu
     return (
         <div className={'ses-fila' + (ajustada ? ' ses-fila--propia' : '')}>
             <div className="ses-quien">
-                {persona && <Avatar p={persona} clase="avatar--sm" />}
                 <div>
                     <b className="trunc">{titulo}</b>
                     <span className="t-sm mut">{ajustada ? 'Propuesta: ' + textoSesion(propuesta.duracion, propuesta.margen) : 'Usa la propuesta'}</span>
@@ -107,20 +106,6 @@ export function EditorSesiones({ eventos, sesiones, onCambio, bloqueado = false,
                 <FilaSesion key={e.id} idBase={'ses-' + e.id} titulo={e.nombre + (e.activo === false ? ' (pausado)' : '')}
                     propuesta={{ duracion: e.duracion, margen: e.margen || 0 }} propia={(sesiones || {})[e.id]} bloqueado={bloqueado} horario={horario}
                     onVer={onVer ? () => onVer(e.id) : null} onCambio={propia => onCambio(conSesion(sesiones, e.id, propia))} />
-            ))}
-        </div>
-    );
-}
-
-/** Lo de cada closer en un evento: para revisar y personalizar desde el evento. */
-export function SesionesDelEvento({ e, personas, onCambio, bloqueado = false }) {
-    if (!personas.length) return <p className="t-sm mut">Sumá closers en Team.</p>;
-    return (
-        <div className="ses-lista">
-            {personas.map(p => (
-                <FilaSesion key={p.id} idBase={'ses-' + e.id + '-' + p.id} titulo={p.nombre} persona={p}
-                    propuesta={{ duracion: e.duracion, margen: e.margen || 0 }} propia={(p.sesiones || {})[e.id]} bloqueado={bloqueado} horario={p.horario}
-                    onCambio={propia => onCambio(p, conSesion(p.sesiones, e.id, propia))} />
             ))}
         </div>
     );

@@ -1,246 +1,130 @@
-// Stats: agendas, calificación, rankings, embudo y horarios más elegidos, con los leads reales
-// (stats/leads.js): los que agendaron y los que dejaron sus datos y se cayeron antes. El embudo arranca
-// en «Datos de contacto»: las visitas al link sin datos no se registran. En modo local, datos de ejemplo.
-// En vista de closer se ve solo lo propio: sin "No califican" ni los rankings del equipo.
-// Período (periodo.js): Hoy, 7/30/90 días o los días del calendario; un solo día se mira por hora.
-// Filtros: funnel (un tipo, «Workshop», o uno en particular), evento y closer. En vivo: con Stats a la
-// vista el almacén pregunta cada 5 s, y una agenda nueva trae los números al momento.
+// Stats: cuántas agendas entraron, de qué segmento son y si van a closing o triage, cuándo, con quién, de dónde
+// vienen, qué nota tienen, dónde se caen en el formulario y qué horarios eligen. Con los leads reales
+// (stats/leads.js); en modo local, datos de ejemplo. En la vista de un closer se ve solo lo propio.
+// Se actualiza sola: con Stats a la vista el almacén pregunta cada 5 s.
 
-import { useEffect, useMemo } from 'react';
-import { Avatar, HUMO_MARCA, Icono, Sx } from '../../ui/base';
-import { ui } from '../../ui/estadoUi';
-import { Button, EmptyState, Grid, HeaderActions, IconButton, Kpi } from '../../../../components/standard';
-import { almacen, useDatos, usePermisos, useUi } from '../../data/hooks';
-import { buscar, closers, colorVar, ord, setters } from '../../core/datos';
+import { useMemo, useState } from 'react';
+import { HUMO_MARCA, Icono, Sx } from '../../ui/base';
+import { Button, EmptyState, HeaderActions } from '../../../../components/standard';
+import { useDatos, usePermisos } from '../../data/hooks';
+import { buscar, ord } from '../../core/datos';
 import { fmt } from '../../core/util';
 import { irA } from '../../ui/navegacion';
-import { useCampana } from '../../ui/avisoAgendas';
+import { useAhora } from '../team/semana';
 import { useLeads } from './leads';
-import { Embudo, Gauges, Grafico, Linea, MapaHorarios, Ranking, VacioGrafico } from './graficos';
-import FiltroPeriodo from './FiltroPeriodo';
-import { enFunnel, opcionesFunnel, porCloser, porProcedencia, rangoDe, serieDe } from './periodo';
+import { useContar } from './medir';
+import Barra from './Barra';
+import FlujoSegmentos from './FlujoSegmentos';
+import GraficoAgendas from './GraficoAgendas';
+import { Calificacion, Embudo, Grafico, Horarios, PorPersona, Procedencia } from './graficos';
+import { embudoDe, enProcedencia } from './clasificar';
+import { useEnVivo, useFiltros } from './filtros';
+import { casilleros, comparacionDe, fechaCorta, medianoche, rangoDe, serieDe } from './periodo';
+import './stats.css';
 
-const EST_DEF = { dias: 30, desde: '', hasta: '', funnel: '', evento: '', closer: '' };
-
-// Color de cada prioridad según su posición (1 = la más alta).
-function colorNivel(n) { return ['var(--brand-secondary)', 'var(--warning)', 'var(--info)', 'var(--success)', 'var(--idle)'][Math.max(0, Math.min(4, n - 1))]; }
-
-function contar(ls, fn) {
-    const m = {};
-    ls.forEach(l => { const k = fn(l); if (k == null) return; m[k] = (m[k] || 0) + 1; });
-    return Object.keys(m).map(k => [k, m[k]]).sort((x, y) => y[1] - x[1]);
-}
-function kp(ls) {
-    const ag = ls.filter(l => l.agenda), sc = ag.filter(l => l.score != null);
-    return {
-        agendas: ag.length, calif: ag.filter(l => l.score != null && l.score >= 7).length, desc: ls.filter(l => l.desc).length,
-        prom: sc.length ? sc.reduce((s, l) => s + l.score, 0) / sc.length : null, leads: ls.length,
-    };
-}
-
-function Delta({ x, y, inv, dec = 0, comparado }) {
-    if (x == null || y == null) return <small>sin dato previo</small>;
-    const df = x - y, pc = y ? df / y * 100 : 0, bueno = inv ? df <= 0 : df >= 0;
+function Total({ cm, n, antes, comp, dato }) {
+    const v = useContar(n), df = n - antes, pc = antes ? df / antes * 100 : null;
     return (
-        <>
-            <span className="delta" style={{ '--c': df === 0 ? 'var(--idle)' : bueno ? 'var(--success)' : 'var(--error)' }}>
-                <Icono n={df >= 0 ? 'sube' : 'baja'} />{(df >= 0 ? '+' : '') + fmt(df, dec)}{y ? ' (' + (pc >= 0 ? '+' : '') + fmt(pc, 1) + '%)' : ''}
-            </span>
-            <small>{comparado}</small>
-        </>
+        <Grafico t={cm ? 'Tus agendas' : 'Agendas creadas'} clase="tot">
+            <b className="tot-n num" aria-label={n + ' agendas'}>{v}</b>
+            {comp && (
+                <p className="tot-df">
+                    <span className="delta" style={{ '--c': df === 0 ? 'var(--idle)' : df > 0 ? 'var(--success)' : 'var(--error)' }}>
+                        <Icono n={df >= 0 ? 'sube' : 'baja'} />{(df > 0 ? '+' : '') + df}{pc != null && ' (' + (pc > 0 ? '+' : '') + fmt(pc, 0) + '%)'}
+                    </span>
+                    <small>{comp.texto}</small>
+                </p>
+            )}
+            <dl className="tot-l">{dato.map(([k, x]) => <div key={k}><dt>{k}</dt><dd className="num">{x}</dd></div>)}</dl>
+        </Grafico>
     );
 }
 
-const irAFunnels = () => ui.set({ funnel: {} });
-
 export default function Stats() {
     const { d } = useDatos();
-    const estado = useUi();
-    // En solo lectura (el setter) los gráficos vacíos no invitan a crear links: eso es configurar.
-    const { modoCloser: cm, lectura } = usePermisos();
-    const st = { ...EST_DEF, ...(estado.est || {}) };
-    const setEst = (parcial) => ui.set(e => ({ est: { ...EST_DEF, ...(e.est || {}), ...parcial } }));
-
+    const { modoCloser: cm } = usePermisos();
+    const { st, setEst } = useFiltros();
     const { leads, ejemplo, error } = useLeads();
+    const [formElegido, setForm] = useState('');
+    const ahora = useAhora();
+    useEnVivo();
     const hayEventos = ord(d, 'eventos').length > 0;
-    const campana = useCampana();
-
-    // En vivo: mientras Stats está a la vista, el almacén pregunta cada 5 s.
-    useEffect(() => {
-        const a = almacen.adaptador;
-        if (a.ritmo) a.ritmo({ rapido: true });
-        return () => { if (a.ritmo) a.ritmo({ rapido: false }); };
-    }, []);
 
     const calc = useMemo(() => {
         if (!leads || !hayEventos) return null;
-        // Los leads se miden contra el momento actual.
-        // eslint-disable-next-line react-hooks/purity
-        const ahora = Date.now(), r = rangoDe(st, ahora);
-        const filtro = (l) => enFunnel(d, st.funnel, l.ev) && (!st.evento || l.ev === st.evento) && (cm ? l.closer === cm.id : !st.closer || l.closer === st.closer);
-        const elegidos = leads.filter(filtro);
-        const act = elegidos.filter(l => l.t >= r.desde && l.t < r.hasta);
-        const ant = elegidos.filter(l => l.t >= r.antDesde && l.t < r.desde);
-        const serie = serieDe(elegidos.filter(l => l.agenda), r);
-        return { r, act, ant, a: kp(act), b: kp(ant), ...serie, ag: act.filter(l => l.agenda) };
-    }, [leads, hayEventos, d, st.dias, st.desde, st.hasta, st.funnel, st.evento, st.closer, cm]);
+        const reloj = Math.max(ahora, ...leads.slice(-1).map(l => l.t)), r = rangoDe(st, reloj), comp = comparacionDe(st, r, reloj);
+        const mios = leads.filter(l => (cm ? l.closer === cm.id : !st.closer || l.closer === st.closer));
+        const elegidos = mios.filter(l => enProcedencia(st.proc, l));
+        const act = elegidos.filter(l => l.t >= r.desde && l.t <= r.hasta), ag = act.filter(l => l.agenda);
+        // El que se cayó antes de agendar no tiene closer: con una persona elegida, el embudo sigue siendo de todos.
+        const caidas = leads.filter(l => l.t >= r.desde && l.t <= r.hasta && enProcedencia(st.proc, l));
+        const agendas = elegidos.filter(l => l.agenda), hoy0 = medianoche(reloj);
+        return {
+            r, comp, ag, caidas, opciones: mios.filter(l => l.agenda), previasGraf: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.fin) : [],
+            previas: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.hasta) : [], hoy: agendas.filter(l => l.t >= hoy0).length,
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [leads, hayEventos, d, ahora, st.periodo, st.desde, st.hasta, st.comp, st.compDesde, st.proc, st.closer, cm]);
 
-    if (hayEventos && !calc) {
+    if (!calc) {
+        if (!hayEventos) {
+            return (
+                <EmptyState aura={HUMO_MARCA} icon={<span className="icono-m"><Icono n="chart" s={19} /></span>} title="Sin eventos todavía"
+                    action={<Button data-nav="" onClick={() => irA('eventos')}>Ir a Eventos</Button>}>Creá un evento para ver estadísticas.</EmptyState>
+            );
+        }
         return (
-            <EmptyState icon={<span className="icono-m"><Icono n="chart" s={19} /></span>}
-                title={error ? 'No se pudieron traer las estadísticas' : 'Cargando estadísticas…'}>
+            <EmptyState icon={<span className="icono-m"><Icono n="chart" s={19} /></span>} title={error ? 'No se pudieron traer las estadísticas' : 'Cargando estadísticas…'}>
                 {error && 'Revisá la conexión y volvé a entrar a Stats.'}
             </EmptyState>
         );
     }
-    if (!calc) {
-        return (
-            <EmptyState aura={HUMO_MARCA} icon={<span className="icono-m"><Icono n="chart" s={19} /></span>} title="Sin eventos todavía"
-                action={<Button data-nav="" onClick={() => irA('eventos')}>Ir a Eventos</Button>}>
-                Creá un evento para ver estadísticas.
-            </EmptyState>
-        );
-    }
 
-    const { r, act, a, b, serie, serieAnt, etiquetas, ultimo, ag } = calc;
-    const dl = (x, y, inv, dec) => <Delta x={x} y={y} inv={inv} dec={dec} comparado={r.comparado} />;
-    const kpis = [
-        [cm ? 'Tus agendas' : 'Agendas creadas', a.agendas, dl(a.agendas, b.agendas), ['var(--brand-secondary)', 'var(--brand-primary)']],
-        ['Calificadas (≥ 7)', a.calif, dl(a.calif, b.calif), ['var(--success)', 'var(--brand-primary)']],
-        cm ? null : ['No califican', a.desc, dl(a.desc, b.desc, true), ['var(--error)', 'var(--brand-navy)']],
-        [cm ? 'Calificación de tus leads' : 'Calificación promedio', a.prom == null ? '–' : fmt(a.prom, 1), dl(a.prom, b.prom, false, 1), ['var(--info)', 'var(--brand-primary)']],
-    ].filter(Boolean);
+    const { r, comp, ag, previas, previasGraf, caidas, opciones, hoy } = calc;
+    const dias = casilleros(r, r.porHora ? 'hora' : 'dia'), porDia = serieDe(ag, dias), pico = Math.max(...porDia), mejor = dias[porDia.indexOf(pico)];
+    const dato = r.porHora
+        ? [['Mejor hora', pico ? mejor.eje + ' · ' + pico : '–'], ['Canceladas', ag.filter(l => l.estado === 'cancelada').length]]
+        : [['Hoy', hoy], ['Por día', fmt(ag.length / Math.max(1, dias.length), 1)], ['Mejor día', pico ? fechaCorta(mejor.ini) + ' · ' + pico : '–']];
 
-    const sumA = serie.reduce((x, y) => x + y, 0), mejor = Math.max(0, ...serie);
-    const resumen = r.porHora
-        ? sumA + ' agendas · mejor hora ' + (mejor ? etiquetas[serie.indexOf(mejor)] + ' (' + mejor + ')' : '–')
-        : 'Promedio ' + fmt(sumA / serie.length, 1) + ' por día · mejor día ' + (mejor ? etiquetas[serie.indexOf(mejor)] + ' (' + mejor + ')' : '–');
-
-    const porEv = contar(ag, l => l.ev).map(x => {
-        const e = buscar(d, 'eventos', x[0]), f = e && buscar(d, 'funnels', e.funnel);
-        return { k: e ? e.nombre : 'Evento borrado', v: x[1], c: f ? colorVar(f.color) : 'var(--idle)', sub: f ? f.nombre : '' };
-    });
-
-    const graficoEvento = (
-        <Grafico t="Por evento" sub="De dónde salen las agendas" aura={['var(--fc-ambar)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
-            <Ranking items={porEv} />
-        </Grafico>
-    );
-
-    let equipo = null;
-    if (!cm) {
-        const persona = (x) => {
-            const p = buscar(d, 'personas', x[0]);
-            return { k: p ? p.nombre : 'Sin asignar', v: x[1], c: p ? colorVar(p.color) : 'var(--idle)', av: p ? <Avatar p={p} clase="avatar--xs" /> : null, sub: p && p.nivel ? 'Top ' + p.nivel : '' };
-        };
-        const cl = porCloser(d, ag);
-        const porOr = porProcedencia(d, ag);
-        const porSt = contar(ag, l => l.setter || null);
-        const sts = setters(d);
-        const porG = {}, tot = [0, 0];
-        ag.forEach(l => {
-            if (l.score == null) return;
-            const g = buscar(d, 'grupos', l.grupo), k = g ? g.id : '-';
-            porG[k] = porG[k] || [0, 0]; porG[k][0] += l.score; porG[k][1]++; tot[0] += l.score; tot[1]++;
-        });
-        const gs = ord(d, 'grupos');
-        const gauges = Object.keys(porG).map(k => {
-            const g = buscar(d, 'grupos', k), gi = gs.indexOf(g);
-            return { k: g ? g.nombre : 'Sin estrategia', v: porG[k][0] / porG[k][1], n: porG[k][1], c: g ? colorNivel(gi + 1) : 'var(--idle)', i: gi < 0 ? 99 : gi };
-        }).sort((x, y) => x.i - y.i);
-
-        // Embudo del evento elegido (o el que más leads tiene).
-        const evId = st.evento || (contar(act, l => l.ev)[0] || [])[0], e = buscar(d, 'eventos', evId);
-        let embudo = null;
-        if (e) {
-            const fo = buscar(d, 'formularios', e.formulario), qs = fo ? fo.preguntas : [], ls = act.filter(l => l.ev === e.id);
-            // Con datos reales se cuenta desde que el lead deja sus datos (las visitas sin datos no quedan).
-            const pasos = (ejemplo ? [['Entraron al link', 0, 'link']] : []).concat([['Datos de contacto', 1, 'user']])
-                .concat(qs.map((q, j) => [q.titulo || 'Pregunta ' + (j + 1), 2 + j, 'pregunta']))
-                .concat([['Calendario', 2 + qs.length, 'calendar'], ['Agendaron', 3 + qs.length, 'check']]);
-            const vals = pasos.map(p => ls.filter(l => l.llego >= p[1]).length);
-            embudo = (
-                <Grafico t={'Embudo · ' + e.nombre} sub={ejemplo ? 'Cuántos leads siguen en cada paso' : 'De los que dejaron sus datos, cuántos siguen en cada paso'} ancho aura={['var(--brand-secondary)', 'var(--brand-primary)', 'var(--error)', 'var(--brand-navy)']}>
-                    <Embudo pasos={pasos} vals={vals} />
-                </Grafico>
-            );
-        }
-
-        equipo = (
-            <>
-                <Grafico t="Setting" sub="Agendas de cada closer" aura={['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)']}>
-                    <Ranking items={cl.setting.map(persona)} />
-                </Grafico>
-                {(cl.hayTriage || cl.triage.length > 0) && (
-                    <Grafico t="Triage" sub="Agendas de cada persona de triage" aura={['var(--fc-turquesa)', 'var(--brand-primary)', 'var(--fc-violeta)', 'var(--brand-navy)']}>
-                        <Ranking items={cl.triage.map(persona)} />
-                    </Grafico>
-                )}
-                <Grafico t="Por procedencia" sub="Funnel y link por el que entraron" aura={['var(--fc-turquesa)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
-                    {porOr.length < 2 && !porOr.some(x => x.k.includes(' · '))
-                        ? <VacioGrafico icono="link" txt="Todas entraron por el link general." accion={lectura ? null : 'Creá links por procedencia'} onAccion={irAFunnels} />
-                        : <Ranking items={porOr} />}
-                </Grafico>
-                {graficoEvento}
-                <Grafico t="Por setter" sub="Quién trajo cada agenda" aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
-                    {!porSt.length
-                        ? <VacioGrafico icono="user" txt="Ninguna agenda vino de un setter." accion={lectura ? null : 'Darle un link a cada setter'} onAccion={irAFunnels} />
-                        : <Ranking items={porSt.map(x => {
-                            const p = sts.find(s => s.nombre === x[0]);
-                            return { k: x[0], v: x[1], c: p ? colorVar(p.color) : 'var(--fc-violeta)', av: p ? <Avatar p={p} clase="avatar--xs" /> : null };
-                        })} />}
-                </Grafico>
-                <Grafico t="Calificación por estrategia" sub="Promedio de 0 a 10 de los leads que agendaron" ancho aura={['var(--success)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
-                    <Gauges items={gauges} prom={tot[1] ? tot[0] / tot[1] : null} />
-                </Grafico>
-                {embudo}
-            </>
-        );
-    }
+    // Embudo: un formulario a la vez (el que más leads tiene), con todos los links que lo usan.
+    const formDe = l => { const e = buscar(d, 'eventos', l.ev); return e ? e.formulario : ''; };
+    const cuenta = {};
+    caidas.forEach(l => { const k = formDe(l); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
+    const forms = Object.keys(cuenta).filter(k => buscar(d, 'formularios', k)).sort((a, b) => cuenta[b] - cuenta[a]);
+    const form = forms.includes(formElegido) ? formElegido : forms[0];
 
     return (
         <>
-            <HeaderActions>
-                <div className="barra">
-                    {/* En vivo: el punto late mientras la pantalla se actualiza sola; la campana prende los avisos. */}
-                    <span className="est-campana">
-                        <IconButton icon={<Icono n={campana.prendido ? 'campana-on' : 'campana'} s={16} />} pressed={campana.prendido} data-nav=""
-                            label={campana.prendido ? 'Apagar avisos de agendas nuevas' : 'Avisarme cuando alguien agenda'}
-                            data-tip={campana.prendido ? 'En vivo · avisos prendidos|Te avisamos cada vez que alguien agenda. Tocá para apagarlos.' : 'En vivo|Se actualiza sola. Tocá para que te avise cada vez que alguien agenda.'}
-                            onClick={campana.alternar} />
-                        <i className="est-vivo" aria-hidden="true" />
-                    </span>
-                    <FiltroPeriodo st={st} onChange={setEst} />
-                    {!cm && (
-                        <Sx label="Funnel" nav valor={st.funnel} opciones={opcionesFunnel(d)}
-                            onChange={v => setEst({ funnel: v, evento: st.evento && !enFunnel(d, v, st.evento) ? '' : st.evento })} />
-                    )}
-                    <Sx label="Evento" nav valor={st.evento} onChange={v => setEst({ evento: v })}
-                        opciones={[{ v: '', n: 'Todos los eventos' }, ...ord(d, 'eventos').filter(e => enFunnel(d, st.funnel, e.id)).map(e => ({ v: e.id, n: e.nombre }))]} />
-                    {!cm && (
-                        <Sx label="Closer" nav valor={st.closer} onChange={v => setEst({ closer: v })}
-                            opciones={[{ v: '', n: 'Todos los closers' }, ...closers(d).map(p => ({ v: p.id, n: p.nombre }))]} />
-                    )}
-                    {ejemplo && <div className="barra-der"><span className="aviso-ej"><Icono n="alerta" />Datos de ejemplo</span></div>}
-                </div>
-            </HeaderActions>
-            <Grid variant="kpis">
-                {kpis.map(k => (
-                    <Kpi key={k[0]} label={k[0]} value={k[1]} aura={[k[3][0], k[3][1], k[3][0], 'var(--brand-navy)']}>{k[2]}</Kpi>
-                ))}
-            </Grid>
-            <Grid variant="charts">
-                <Grafico t={r.porHora ? 'Agendas por hora' : 'Agendas por día'} sub={resumen} ancho aura={HUMO_MARCA}
-                    extra={<span className="leyenda"><span style={{ '--c': 'var(--brand-secondary)' }}><i />{r.porHora ? 'Este día' : 'Este período'}</span><span className="ley-pun"><i />{r.porHora ? 'Día anterior' : 'Período anterior'}</span></span>}>
-                    <Linea s={serie} s2={serieAnt} etiquetas={etiquetas} ultimo={ultimo} antes={r.porHora ? 'día anterior' : 'antes'} barras={r.porHora} />
+            {ejemplo && <HeaderActions><span className="aviso-ej"><Icono n="alerta" />Datos de ejemplo</span></HeaderActions>}
+            <Barra d={d} st={st} setEst={setEst} agendas={opciones} cm={cm} />
+            <div className="est-grid">
+                <Total cm={cm} n={ag.length} antes={previas.length} comp={comp} dato={dato} />
+                <Grafico t={cm ? 'Segmentos' : 'Segmentos y sesión'} clase="g-flujo" aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
+                    <FlujoSegmentos agendas={ag} sinSesion={!!cm} />
                 </Grafico>
-                {cm && graficoEvento}
-                {equipo}
-                <Grafico t="Horarios más elegidos" sub="Cuándo prefieren agendar los leads" ancho aura={HUMO_MARCA}
-                    extra={<span className="hc-esc"><span>menos</span><i /><span>más</span></span>}>
-                    <MapaHorarios agendas={ag} />
+                <GraficoAgendas d={d} st={st} setEst={setEst} r={r} comp={comp} agendas={ag} previas={previasGraf} ahora={ahora} cm={cm} />
+                {!cm && (
+                    <Grafico t="Agendas por persona" clase="g-media" aura={['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)']}>
+                        <PorPersona d={d} agendas={ag} previas={comp ? previas : null} />
+                    </Grafico>
+                )}
+                <Grafico t="Procedencia" clase={cm ? 'g-media g-media--sola' : 'g-media'} aura={['var(--fc-turquesa)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
+                    <Procedencia agendas={ag} />
                 </Grafico>
-            </Grid>
+                {!cm && (
+                    <>
+                        <Grafico t="Calificación por segmento" clase="g-media" aura={['var(--success)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
+                            <Calificacion agendas={ag} />
+                        </Grafico>
+                        <Grafico t="Embudo" clase="g-media" extra={forms.length > 1 && (
+                            <span className="g-der"><Sx sm nav label="Formulario" valor={form} onChange={setForm} opciones={forms.map(k => ({ v: k, n: buscar(d, 'formularios', k).nombre, icono: 'form' }))} /></span>
+                        )}>
+                            <Embudo key={form} pasos={embudoDe(buscar(d, 'formularios', form), caidas.filter(l => formDe(l) === form), ejemplo)} />
+                        </Grafico>
+                    </>
+                )}
+                <Grafico t="Horarios más elegidos" ancho><Horarios agendas={ag} /></Grafico>
+            </div>
         </>
     );
 }
