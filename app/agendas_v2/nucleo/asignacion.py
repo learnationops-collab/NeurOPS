@@ -2,7 +2,7 @@
 Orden: respuestas → regla → prioridad → estrategia de la prioridad → closer por horario.
 """
 
-from app.agendas_v2.nucleo.datos import buscar, closers, es_closer, es_triage, horas_semana, ordenados, sesion_de
+from app.agendas_v2.nucleo.datos import buscar, closers, es_closer, es_triage, horas_semana, sesion_de
 from app.agendas_v2.nucleo.catalogos import TZ_DEF
 from app.agendas_v2.nucleo.disponibilidad import GENERICA, agenda_opt, ahora_ms, slots_persona
 from app.agendas_v2.nucleo.formulario import calificar, grupo_por_reglas
@@ -155,10 +155,9 @@ def con_respaldo(d, g, x, slots_de, mas):
 def asignacion(ctx, d, opts=None):
     """Como _asignacion, con la ventana «N días» exacta: se ofrecen solo esos días aunque tengan pocos horarios
     (ADR-W148). Si el grupo del lead no tiene ningún horario en ellos, se abre un día más (y otro, hasta
-    DIAS_EXTRA_MAX) antes de pasar a otro grupo; recién si no hay nada en todos esos días, desborda (y si
-    tampoco hay nadie, sigue abriendo días). `dias_extra` dice cuántos se abrieron. La reserva recalcula con
-    lo mismo, así que puede tomar un horario de un día abierto así.
-    Un evento de persona fija no desborda: su ventana es la que eligió esa persona, sin días extra (ADR-W147)."""
+    DIAS_EXTRA_MAX). El lead nunca pasa a otro grupo: el suyo es el de su segmento (ADR-W674). `dias_extra` dice
+    cuántos se abrieron. La reserva recalcula con lo mismo, así que puede tomar un horario de un día abierto así.
+    Un evento de persona fija no abre días: su ventana es la que eligió esa persona (ADR-W147)."""
     opts = opts or {}
     ag = ctx.get('ag')
     if not ag or (ag.get('reservas') or {}).get('modo') != 'dias' or js_truthy(ctx.get('persona')):
@@ -170,25 +169,21 @@ def asignacion(ctx, d, opts=None):
         r = _asignacion(c, d, {**opts, **mas})
         return {**r, 'dias_extra': extra} if extra else r
 
-    def con_dias_de_respaldo(r, extra, **mas):
+    def con_dias_de_respaldo(r, extra):
         # Quien está de respaldo no tiene nada libre en esos días: se le abre un día más (y otro), como al grupo
         # (ADR-W671). Así «Ningún horario me sirve» llega a esa persona aunque la ventana sea corta.
         if not r['slots'] or r.get('hay_mas') or any(s.get('extra') for s in r['slots']) or not de_respaldo(d, r.get('grupo')):
             return r
         for dias in range(extra + 1, DIAS_EXTRA_MAX + 1):
-            x = con(extra, dias_respaldo=dias - extra, **mas)
+            x = con(extra, dias_respaldo=dias - extra)
             if x.get('hay_mas') or any(s.get('extra') for s in x['slots']):
                 return x
         return r
 
-    for extra in range(DIAS_EXTRA_MAX + 1):
-        r = con(extra, sin_desborde=True)
-        if r.get('url') or r.get('no') or r['slots']:
-            return con_dias_de_respaldo(r, extra, sin_desborde=True)
     primero = None
     for extra in range(DIAS_EXTRA_MAX + 1):
         r = con(extra)
-        if r['slots']:
+        if r.get('url') or r.get('no') or r['slots']:
             return con_dias_de_respaldo(r, extra)
         primero = primero or r
     return primero
@@ -199,10 +194,10 @@ def _asignacion(ctx, d, opts=None):
     propuesta del evento; cada closer usa lo suyo si lo ajustó (sesion_de).
     opts: {ahora, ocupado(persona_id, t, dur), carga_de(persona_id) → agendas futuras,
            en_semana(persona_id, t, tz) → agendas en la semana de t, en_dia(persona_id, t, tz) → agendas en el
-           día de t, prueba, sin_desborde (solo su grupo), mas (tocó «Ningún horario me sirve», ADR-W370),
+           día de t, prueba, mas (tocó «Ningún horario me sirve», ADR-W370),
            dias_respaldo (días que se le suman solo al respaldo, ADR-W671)}
     ctx.base: {evento_id, dur, margen, paso} del evento que abrió el lead si la regla le cambió la sesión.
-    Devuelve {nota, grupo, grupo_regla, regla_idx, desborde, slots: [{t, p, base?, extra?}], regla, aviso, hay_mas?}."""
+    Devuelve {nota, grupo, grupo_regla, regla_idx, slots: [{t, p, base?, extra?}], regla, aviso, hay_mas?}."""
     opts = opts or {}
     ahora = ahora_ms() if opts.get('ahora') is None else opts['ahora']
     ocupado = opts.get('ocupado') or (lambda pid, t, dur: False)
@@ -246,7 +241,7 @@ def _asignacion(ctx, d, opts=None):
     def slots_base(p):
         return _slots(p, eb['evento_id'], eb['dur'], eb.get('margen'), o_base) if eb else slots_de(p)
 
-    base = {'nota': nota, 'grupo': None, 'grupo_regla': '', 'regla_idx': None, 'desborde': False, 'aviso': ''}
+    base = {'nota': nota, 'grupo': None, 'grupo_regla': '', 'regla_idx': None, 'aviso': ''}
 
     if js_truthy(ctx.get('persona')):
         pp = buscar(d, 'personas', ctx['persona'])
@@ -268,40 +263,23 @@ def _asignacion(ctx, d, opts=None):
     res = {**base, 'grupo_regla': g0['id'] if g0 else '', 'regla_idx': r['regla']}
 
     if g0:
-        # Desborde: si la prioridad elegida no tiene closers con lugar, pasa a las siguientes en orden.
-        grupos = ordenados(d, 'grupos')
-        desde = next(i for i, g in enumerate(grupos) if g['id'] == g0['id'])
-        for g in grupos[desde : desde + 1] if opts.get('sin_desborde') else grupos[desde:]:
-            miembros = miembros_validos(d, g)
-            x = _por_estrategia(g['estrategia'], miembros, slots_de, ahora, carga_de, g) if miembros else {'slots': [], 'regla': ''}
-            x = con_minimo(d, g, x, slots_base, en_dia, bool(eb))
-            x = con_respaldo(d, g, x, slots_respaldo, opts.get('mas'))
-            if x['slots']:
-                otro = g['id'] != g0['id']
-                return {
-                    **res,
-                    'grupo': g,
-                    'desborde': otro,
-                    'slots': x['slots'],
-                    'regla': (g0['nombre'] + ' sin lugar → ' if otro else '') + x['regla'],
-                    'hay_mas': bool(x.get('hay_mas')),
-                }
-
-        if opts.get('sin_desborde'):
-            return {**res, 'slots': [], 'regla': 'Sin horarios'}
-
-    todos = [p for p in closers(d) if horas_semana(p) > 0 and not es_triage(d, p)]
-    if todos:
-        x = _por_estrategia('repartir', todos, slots_de, ahora, carga_de)
+        # Solo su estrategia, la de su segmento: si no tiene lugar, su respaldo; nunca la de otro (ADR-W674).
+        miembros = miembros_validos(d, g0)
+        x = _por_estrategia(g0['estrategia'], miembros, slots_de, ahora, carga_de, g0) if miembros else {'slots': [], 'regla': ''}
+        x = con_minimo(d, g0, x, slots_base, en_dia, bool(eb))
+        x = con_respaldo(d, g0, x, slots_respaldo, opts.get('mas'))
         if x['slots']:
-            return {
-                **res,
-                'desborde': bool(g0),
-                'slots': x['slots'],
-                'regla': (g0['nombre'] + ' sin lugar → ' if g0 else '') + 'Todos los closers',
-            }
+            return {**res, 'grupo': g0, 'slots': x['slots'], 'regla': x['regla'], 'hay_mas': bool(x.get('hay_mas'))}
+        hay_gente = bool(miembros or de_respaldo(d, g0))
+    else:
+        # El formulario no manda a ninguna estrategia: todos los closers.
+        todos = [p for p in closers(d) if horas_semana(p) > 0 and not es_triage(d, p)]
+        x = _por_estrategia('repartir', todos, slots_de, ahora, carga_de) if todos else {'slots': []}
+        if x['slots']:
+            return {**res, 'slots': x['slots'], 'regla': 'Todos los closers'}
+        hay_gente = bool(todos)
 
-    if opts.get('prueba'):
+    if opts.get('prueba') and not hay_gente:
         return {
             **res,
             'slots': [{'t': t, 'p': None} for t in slots_persona(GENERICA, ctx['dur'], o, ahora=ahora)],

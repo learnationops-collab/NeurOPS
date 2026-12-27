@@ -8,7 +8,7 @@ import { grupoPorReglas, preguntasRuteo } from '../../core/formulario';
 import { segmentar } from '../../core/segmento';
 import { Icono, Sx } from '../../ui/base';
 import { textoEstrategia } from '../team/cobertura';
-import { colorNivel } from './comun';
+import { colorGrupo } from '../stats/clasificar';
 import { Avatar, Card, Chip } from '../../../../components/standard';
 
 // Ícono de una pregunta según de qué habla (el formulario no lo guarda).
@@ -58,7 +58,7 @@ export default function RuteoSimulador({ f, d }) {
     const ruteo = grupoPorReglas(f, actual);
     const regla = ruteo.regla != null ? f.reglas[ruteo.regla] : null;
     const g = buscar(d, 'grupos', ruteo.grupo);
-    const color = g ? colorNivel(ordCol(d, 'grupos').indexOf(g) + 1) : 'var(--idle)';
+    const color = colorGrupo(g);
     const evento = buscar(d, 'eventos', regla ? regla.evento : '');
     const seg = segmentar(f, actual);
     const miembros = g ? g.miembros.map(id => buscar(d, 'personas', id)).filter(Boolean) : [];

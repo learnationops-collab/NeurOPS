@@ -69,6 +69,10 @@
 }
 @container (max-width:680px){.thalamus .est-grid > .g-media{grid-column:1 / -1}}
 
+/* Cuánto cambió contra la comparación: la misma pieza en todas las tarjetas. */
+.thalamus .dif{flex:none;font-size:12.5px;font-weight:700;letter-spacing:0;color:var(--c);white-space:nowrap;animation:lnAparece .4s ease .25s backwards}
+.thalamus .dif--igual{opacity:.7}
+
 /* Total */
 .thalamus .est-grid > .tot{grid-template-rows:auto auto auto minmax(0,1fr)}
 .thalamus .tot-n{font-size:clamp(56px,7cqi,84px);line-height:.95;font-weight:900;letter-spacing:-.045em}
@@ -94,7 +98,8 @@
 .thalamus .fs-seg{display:grid;grid-template-columns:26px minmax(0,1fr) auto 52px;align-items:center;gap:10px;padding:0 10px 0 0;border-radius:12px;text-align:left;animation:estEntra .5s var(--spring) backwards;animation-delay:var(--d)}
 .thalamus .fs-seg:disabled{opacity:.4;cursor:default}
 .thalamus .fs-n{font-size:14px;font-weight:600}
-.thalamus .fs-v{font-size:13px;color:var(--text-muted)}
+.thalamus .fs-seg:has(.dif){grid-template-columns:26px minmax(0,1fr) auto 24px 48px}
+.thalamus .fs-v{text-align:right;font-size:13px;color:var(--text-muted)}
 .thalamus .fs-p{font-size:19px;font-weight:800;letter-spacing:-.02em;text-align:right}
 .thalamus .fs-medio{min-width:0;overflow:hidden}
 .thalamus .fs-cinta path{fill:none;stroke:var(--c);stroke-opacity:.3;stroke-dasharray:1;animation:lnTraza 1s var(--spring) backwards;animation-delay:var(--d);transition:stroke-opacity .2s}
@@ -107,21 +112,27 @@
   background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 7%,transparent));transition:opacity .2s,border-color .2s}
 .thalamus .fs-d:hover:not(:disabled){border-color:var(--c)}
 .thalamus .fs-d--off,.thalamus .fs-d:disabled{opacity:.45}
-.thalamus .fs-d > span:first-child{font-size:13.5px;font-weight:600;color:var(--text-muted)}
+.thalamus .fs-d > span:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
 .thalamus .fs-d-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .thalamus .fs-d-n b{font-size:34px;line-height:1;font-weight:900;letter-spacing:-.03em}
 .thalamus .fs-d-n em{font-style:normal;font-size:15px;font-weight:700;color:var(--text-muted)}
 .thalamus .fs--solo{grid-template-columns:minmax(0,1fr)}
 .thalamus .fs--solo .fs-seg{grid-template-columns:26px 90px auto 52px minmax(0,1fr)}
+.thalamus .fs--solo .fs-seg:has(.dif){grid-template-columns:26px 70px 34px 24px 48px minmax(0,1fr)}
 .thalamus .fs-barra{height:10px;border-radius:999px;background:var(--hueco);overflow:hidden}
 .thalamus .fs-barra i{display:block;height:100%;border-radius:999px;background:var(--c)}
 @media (max-width:600px){
   .thalamus .fs{grid-template-columns:118px minmax(24px,1fr) 104px}
   .thalamus .fs-seg{grid-template-columns:26px minmax(0,1fr) 42px;gap:7px;padding-right:6px}
-  .thalamus .fs-seg .fs-v{display:none}
+  .thalamus .fs-seg:has(.dif){grid-template-columns:26px minmax(0,1fr) auto}
+  .thalamus .fs-seg:has(.dif) .fs-n,.thalamus .fs-seg .fs-v{display:none}
+  .thalamus .fs-seg .dif{justify-self:start}
   .thalamus .fs-p{font-size:16px}
-  .thalamus .fs-d{padding:0 12px}
-  .thalamus .fs-d-n b{font-size:26px}
+  .thalamus .fs-d{padding:0 10px}
+  .thalamus .fs-d-n{gap:6px;flex-wrap:nowrap}
+  .thalamus .fs-d-n b{font-size:22px}
+  .thalamus .fs-d-n em{font-size:12.5px}
+  .thalamus .gg-lista--comp .gg-eje > span{visibility:hidden}
 }
 @keyframes estEntra{from{opacity:0;transform:translateX(-8px)}}
 
@@ -157,7 +168,6 @@
 .thalamus .pp-rol{flex:none;font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--brand-secondary);background:var(--brand-secondary-surface)}
 .thalamus .pp-rol--triage{color:var(--fc-turquesa);background:color-mix(in srgb,var(--fc-turquesa) 16%,transparent)}
 .thalamus[data-theme="dark"] .pp-rol--triage{color:color-mix(in srgb,var(--fc-turquesa) 60%,white)}
-.thalamus .pp-df{font-size:12.5px;font-weight:700}
 .thalamus .pp-v{display:inline-flex;align-items:baseline;gap:8px;justify-content:flex-end}
 .thalamus .pp-v b{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .thalamus .pp-v em{font-style:normal;min-width:34px;text-align:right;font-size:12.5px;font-weight:600;color:var(--text-muted)}
@@ -167,16 +177,19 @@
 /* Procedencia */
 .thalamus .proc{display:grid;gap:var(--s4);align-content:space-around}
 .thalamus .proc-g{display:grid;gap:8px;min-width:0}
-.thalamus .proc-cab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}
+.thalamus .proc-cab{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;text-align:left}
 .thalamus .proc-cab > i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .thalamus .proc-cab > b{font-size:15px;font-weight:700}
-.thalamus .proc-cab:hover > b{color:var(--brand-secondary)}
+.thalamus .proc-cab > .pp-v{grid-column:4}
+.thalamus .proc-cab:hover:not(:disabled) > b{color:var(--brand-secondary)}
 .thalamus .proc-pista{height:12px;border-radius:999px;background:var(--hueco);overflow:hidden}
 .thalamus .proc-pista > span{display:flex;gap:2px;height:100%;border-radius:999px;overflow:hidden;transform-origin:left;animation:lnCrece .9s var(--spring) backwards;animation-delay:var(--d)}
 .thalamus .proc-pista i{flex-basis:0;min-width:3px}
 .thalamus .proc-hijos{display:flex;flex-wrap:wrap;gap:6px}
 .thalamus .proc-hijos button{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-muted);background:var(--hundido);border:1px solid var(--border-subtle);transition:color .16s,border-color .16s}
-.thalamus .proc-hijos button:hover{color:var(--text-on-surface);border-color:var(--c)}
+.thalamus .proc-hijos button:disabled{opacity:.6}
+.thalamus .proc-hijos .dif{font-size:12px}
+.thalamus .proc-hijos button:hover:not(:disabled){color:var(--text-on-surface);border-color:var(--c)}
 .thalamus .proc-hijos i{width:8px;height:8px;border-radius:50%}
 .thalamus .proc-hijos b{font-weight:800;color:var(--text-on-surface)}
 
@@ -192,11 +205,18 @@
 .thalamus .gg-eje{position:absolute;left:44px;right:58px;bottom:0;display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted-40)}
 .thalamus .gg-eje em{position:absolute;translate:-50%;font-style:normal;color:var(--text-muted);white-space:nowrap}
 
+.thalamus .gg-lista--comp .gg{grid-template-columns:30px minmax(0,1fr) 34px 44px}
+.thalamus .gg-lista--comp .gg-eje{right:106px}
+.thalamus .gg-dif{text-align:right}
+.thalamus .gg-era{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;translate:-50% -50%;border:2px solid var(--text-muted);background:var(--bg-flotante);animation:lnAparece .4s ease backwards;animation-delay:calc(var(--d) + .3s)}
+
 /* Embudo */
 .thalamus .em{display:grid;align-content:space-between;gap:1px;margin:0 -10px}
 .thalamus .em-f{border-radius:11px;transition:background-color .16s}
 .thalamus .em-f:hover,.thalamus .em-f:has([aria-expanded="true"]){background:var(--mat-1)}
 .thalamus .em-b{display:grid;grid-template-columns:96px minmax(0,1fr) 38px 38px;gap:10px;align-items:center;width:100%;min-height:28px;padding:0 10px;text-align:left;font-size:13.5px}
+.thalamus .em--comp .em-b{grid-template-columns:96px minmax(0,1fr) 40px 38px 38px}
+.thalamus .em-b > .dif{text-align:right}
 .thalamus .em-n{font-weight:600}
 .thalamus .em-pista{position:relative;height:12px}
 .thalamus .em-pista i{position:absolute;inset:0 auto 0 0;border-radius:4px}
@@ -218,7 +238,8 @@
 .thalamus .hc-col:disabled{cursor:default}
 .thalamus .hc-col b{font-size:13px;font-weight:700;color:var(--text-muted)}
 .thalamus .hc-col em{font-style:normal;font-size:12px;font-weight:600;color:var(--text-muted)}
-.thalamus .hc-barra{display:flex;align-items:flex-end;width:100%;max-width:44px;height:100%;border-radius:8px;background:var(--mat-1)}
+.thalamus .hc-barra u{position:absolute;left:-2px;right:-2px;height:2px;border-radius:2px;background:var(--text-muted);animation:lnAparece .4s ease .5s backwards}
+.thalamus .hc-barra{position:relative;display:flex;align-items:flex-end;width:100%;max-width:44px;height:100%;border-radius:8px;background:var(--mat-1)}
 .thalamus .hc-barra i{width:100%;min-height:0;border-radius:8px;background:color-mix(in srgb,var(--brand-secondary) 42%,transparent);transform-origin:bottom;animation:estCrece .6s var(--spring) backwards;animation-delay:var(--d);transition:height .4s var(--spring),background-color .16s}
 .thalamus .hc-col--top .hc-barra i,.thalamus .hc-col--on .hc-barra i{background:var(--brand-secondary)}
 .thalamus .hc-col--top b,.thalamus .hc-col--on b,.thalamus .hc-col--on em{color:var(--text-on-surface)}

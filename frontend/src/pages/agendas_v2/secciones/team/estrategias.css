@@ -6,6 +6,7 @@
 .thalamus .pr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px 12px;padding:12px 14px;container-type:inline-size;overflow:hidden;border-radius:22px}
 .thalamus .pr-orden{grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:6px}
 .thalamus .pr-n{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent)}
+.thalamus .pr-n--otro{color:var(--text-muted);background:var(--mat-1);border-color:var(--border-subtle)}
 .thalamus .pr-cab{display:flex;align-items:center;gap:8px;min-width:0}
 .thalamus .pr-nom{flex:1 1 140px;min-width:0;height:34px;margin-left:-8px;padding:0 8px;border-radius:10px;border:1px solid transparent;background:none;outline:none;font-size:17px;font-weight:900;letter-spacing:-.015em;text-overflow:ellipsis}
 .thalamus .pr-nom:hover{border-color:var(--border-subtle)}
@@ -17,12 +18,7 @@
 .thalamus .pr-aviso svg{flex:none;margin-top:1px}
 .thalamus .pr-borrar{grid-column:1 / -1}
 
-/* Entre una estrategia y la siguiente: cuándo se baja. */
-.thalamus .pr-sigue{display:flex;align-items:center;gap:8px;height:20px;margin:-6px 0 -6px 30px;font-size:12px;font-weight:600;color:var(--text-muted)}
-.thalamus .pr-sigue svg{color:var(--pc)}
 .thalamus .rp-igual{flex:none;align-self:center}
-@media (prefers-reduced-motion:no-preference){.thalamus .pr:hover + .pr-sigue svg{animation:prSigue .7s ease-in-out infinite alternate}}
-@keyframes prSigue{to{transform:translateY(3px)}}
 
 /* En orden: uno detrás del otro. */
 .thalamus .pr-flujo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;min-width:0}

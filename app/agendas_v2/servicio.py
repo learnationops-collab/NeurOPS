@@ -547,7 +547,7 @@ def _con_whatsapp(user_ids):
 
 def solo_elegibles(d):
     """Copia de `d` donde una persona sin usuario activo, sin Google Calendar conectado o sin su
-    WhatsApp confirmado no tiene horario: no se le ofrece nada y el nucleo la saltea (y desborda) como a un closer sin horas.
+    WhatsApp confirmado no tiene horario: no se le ofrece nada y el nucleo la saltea como a un closer sin horas.
     Devuelve (d, {persona_id: user_id} de las elegibles)."""
     usuarios = _usuarios_de_personas(d)
     listos = _con_calendar(set(usuarios.values())) & _con_whatsapp(set(usuarios.values()))
@@ -1129,7 +1129,6 @@ def horarios_prueba(d, evento_id, grupo, ahora=None, mas=False):
         'hay_mas': bool(asig.get('hay_mas')),
         'grupo': asig['grupo']['id'] if asig.get('grupo') else '',
         'regla': asig.get('regla') or '',
-        'desborde': bool(asig.get('desborde')),
     }
 
 
@@ -1220,7 +1219,6 @@ def _segmento(d, form, asig):
         'regla': texto_regla(form, asig.get('regla_idx')) if g0 else '',
         'asignada': g['nombre'] if g else None,
         'reparto': ESTRATEGIAS.get(g['estrategia']) if g else None,
-        'desborde': bool(asig.get('desborde')),
     }
 
 

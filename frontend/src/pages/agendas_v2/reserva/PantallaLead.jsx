@@ -11,7 +11,6 @@
 
 import '../thalamus.css';
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { paisDe } from '../core/catalogos';
 import { buscar } from '../core/datos';
 import { nombreLead, personalizar } from '../core/formulario';
 import { COLECCIONES } from '../core/normalizar';
@@ -59,7 +58,7 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
     const [s, setS] = useState(() => ({ ...estadoInicial(ctx, fuente, modo !== 'embebida'), ...(prueba ? null : leerGuardado(ctx)) }));
     const [envio, setEnvio] = useState({ enviando: false, error: '', n: 0 });
     const uid = useId();
-    const ids = { q: uid + 'q', lista: uid + 'lista', zsel: uid + 'zsel' };
+    const ids = { q: uid + 'q', lista: uid + 'lista' };
     const rootRef = useRef(null), cuerpoRef = useRef(null), timerRef = useRef(null), vivoRef = useRef(true), descRef = useRef(false);
     const sRef = useRef(s), accRef = useRef(null), teclaRef = useRef(null);
 
@@ -196,19 +195,14 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         elegirProxima(v) { setS(p => (p.reco ? usarGuardados({ ...p, siYaTiene: v }, p.reco, preguntas) : p)); },
         // Ya respondió este formulario: true confirma sus respuestas, false las responde de nuevo.
         elegirPrevias(si) { setS(p => elegirPrevias(p, si, preguntas, ctx)); },
-        atras() { setS(p => atrasDe(p, preguntas)); },
+        atras() { limpiarEnvio(); setS(p => atrasDe(p, preguntas)); },
         alternarPais() {
             setS(p => conFoco({ ...p, paisAbierto: !p.paisAbierto }, p.paisAbierto ? '.rv-pais' : '.rv-pais-op[aria-selected="true"]'));
         },
         elegirPais(c) {
-            setS(p => {
-                const pz = paisDe(c);
-                // «Otro país» no tiene zonas propias: queda la que tenía.
-                const tz = !ctx.tzFija && pz.z.length && !pz.z.some(z => z[0] === p.tz) ? pz.z[0][0] : p.tz;
-                return conFoco({ ...p, pais: c, tz, paisAbierto: false, dia: null, mes: null, hora: null }, '[data-rv="in"]');
-            });
+            // La hora es la de su reloj, no la del país de su número: un WhatsApp de Perú puede estar en España.
+            setS(p => conFoco({ ...p, pais: c, paisAbierto: false }, '[data-rv="in"]'));
         },
-        elegirZonaSelect(tz) { setS(p => conFoco({ ...p, tz, dia: null, mes: null, hora: null }, '.rv-zona select')); },
         alternarZona() {
             setS(p => conFoco({ ...p, zonaAbierta: !p.zonaAbierta }, p.zonaAbierta ? '.rv-tzbar .rv-link' : '.rv-zpop [aria-selected="true"]'));
         },
@@ -270,12 +264,6 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         },
         salir: onSalir || null,
     };
-    // Nadie de respaldo tiene otro horario: escribe cuándo puede. Sin correo no hay a quién escribirle.
-    const escribirCuando = prueba ? () => Promise.resolve()
-        : typeof proveedor.sinHorarioAntes === 'function' && (s.resp['c-email'] || s.guardados)
-            ? (texto) => proveedor.sinHorarioAntes({ evento: ctx.evento, texto, resp: s.resp, pais: s.pais, origen, datosGuardados: s.guardados, respuestasGuardadas: s.usaPrevias === true })
-            : null;
-
     // Teclado: Enter sigue (Shift+Enter es salto en un párrafo), letras eligen, Escape cierra.
     const tecla = (e) => {
         const root = rootRef.current;
@@ -339,14 +327,14 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
         clave = 'q' + idx;
         paso = (
             <PasoPregunta q={q} s={s} ids={ids} titulo={personalizar(q.titulo, nombre) || 'Pregunta sin escribir'}
-                ayuda={q.ayuda.trim() ? personalizar(q.ayuda, nombre) : ''} ultima={idx === n - 1} tzFija={ctx.tzFija} acc={acc} />
+                ayuda={q.ayuda.trim() ? personalizar(q.ayuda, nombre) : ''} ultima={idx === n - 1} acc={acc} />
         );
     } else {
         clave = 'cal';
         paso = (
             <PasoCalendario s={s} asig={asigViva} nombre={nombre} ids={ids} dur={ctx.dur} tzFija={ctx.tzFija}
                 aviso={prueba && asigViva ? asigViva.aviso : ''} envio={prueba ? null : envio} acc={acc}
-                buscando={buscando} errorHorarios={errorHorarios} escribirCuando={escribirCuando} prueba={prueba} />
+                buscando={buscando} errorHorarios={errorHorarios} />
         );
     }
 

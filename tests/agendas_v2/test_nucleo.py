@@ -283,7 +283,7 @@ def test_texto_de_una_regla_de_segmentacion():
     assert texto_regla(fo, None) == 'el resto'
 
 
-def test_desborde_pasa_a_la_siguiente_prioridad():
+def test_sin_lugar_no_pasa_a_la_siguiente_estrategia():
     d = datos(
         roles=ROLES,
         personas=[ANA, {**BETO, 'horario': {}}],
@@ -293,10 +293,9 @@ def test_desborde_pasa_a_la_siguiente_prioridad():
         ],
     )
     a = asignacion(ctx(), d, {'ahora': LUNES})
-    assert a['grupo']['id'] == 'g2'
-    assert a['desborde'] is True
+    assert a['grupo'] is None
+    assert a['slots'] == []
     assert a['grupo_regla'] == 'g1'
-    assert a['regla'] == 'Top sin lugar → Distribuida entre 1'
 
 
 def test_persona_fija_solo_la_agenda_de_esa_persona():
@@ -403,7 +402,7 @@ def test_arma_el_contrato_con_copia_de_preguntas_y_respuestas():
         evento=normal_evento('e', {'nombre': 'Llamada', 'duracion': 45}),
         funnel=None,
         form=form,
-        asig={'grupo': {'id': 'g1'}, 'grupo_regla': 'g1', 'regla_idx': 0, 'desborde': False},
+        asig={'grupo': {'id': 'g1'}, 'grupo_regla': 'g1', 'regla_idx': 0},
         slot={'t': LUNES, 'p': 'ana'},
         origen='juan',
     )
@@ -440,7 +439,6 @@ def test_arma_el_contrato_con_copia_de_preguntas_y_respuestas():
         'prioridad_id',
         'prioridad_regla_id',
         'regla_idx',
-        'desborde',
         'nota',
         'descalificada',
         'origen',

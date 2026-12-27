@@ -1,5 +1,7 @@
 // Catálogos fijos de Agendas 2.0. El backend (app/agendas_v2/) tiene que usar los mismos valores.
 
+import { offsetMin } from './tiempo';
+
 export const COLORES = ['azul', 'ambar', 'rosa', 'verde', 'violeta', 'turquesa'];
 export const PLANTILLAS_FUNNEL = ['Appointment Setting', 'Workshop', 'VSL', 'Webinar', 'Referidos', 'Reactivación'];
 
@@ -91,18 +93,32 @@ export function zonaInfo(tz) {
     const ciudad = String(tz).split('/').pop().replace(/_/g, ' ');
     return { c: '', corto: ciudad, largo: 'hora de ' + ciudad };
 }
+// {c, pais, region} de una zona: dónde es esa hora. region: solo en los países con varias.
+export function lugarDe(tz) {
+    const p = PAISES.find(x => x.z.some(z => z[0] === tz));
+    return p ? { c: p.c, pais: p.n, region: p.z.length > 1 ? p.z.find(z => z[0] === tz)[1] : '' } : { c: '', pais: zonaInfo(tz).corto, region: '' };
+}
 const ALIAS_TZ = {
     'America/Monterrey': 'MX', 'America/Merida': 'MX', 'America/Chihuahua': 'MX', 'America/Hermosillo': 'MX', 'America/Bahia': 'BR', 'America/Fortaleza': 'BR',
     'America/Recife': 'BR', 'America/Belem': 'BR', 'America/Maceio': 'BR', 'America/Cuiaba': 'BR', 'America/Campo_Grande': 'BR', 'America/Porto_Velho': 'BR',
     'America/Phoenix': 'US', 'America/Detroit': 'US',
 };
-// País y zona del lead a partir de la zona de su navegador. Si no la reconoce, cae en la del equipo.
+// La zona de la lista que hoy tiene la misma hora que `tz`, primero en su país; '' si ninguna. Así el lead ve la hora
+// de su reloj aunque su ciudad no esté en la lista (ADR-W674).
+function mismaHora(tz, c) {
+    const ahora = Date.now(), o = offsetMin(ahora, tz), igual = (z) => offsetMin(ahora, z.tz) === o;
+    return ZONAS.find(z => z.c === c && igual(z)) || ZONAS.find(igual) || null;
+}
+// País y zona del lead a partir de la zona de su navegador. Si ninguna tiene su hora, cae en la del equipo.
 export function detectarPais(tz) {
     if (tz === undefined) { try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { tz = ''; } }
     const z = ZONAS.find(x => x.tz === tz);
     if (z) return { c: z.c, tz };
     if (/^America\/(Argentina\/|Buenos_Aires)/.test(tz)) return { c: 'AR', tz: 'America/Argentina/Buenos_Aires' };
-    if (ALIAS_TZ[tz]) return { c: ALIAS_TZ[tz], tz: paisDe(ALIAS_TZ[tz]).z[0][0] };
+    try {
+        const x = tz ? mismaHora(tz, ALIAS_TZ[tz]) : null;
+        if (x) return { c: ALIAS_TZ[tz] || x.c, tz: x.tz };
+    } catch { /* zona que el navegador no conoce */ }
     return { c: 'BO', tz: TZ_DEF };
 }
 

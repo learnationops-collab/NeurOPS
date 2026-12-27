@@ -6,7 +6,7 @@ cada minuto. Un aviso por intento (`avisado_en`); si después agenda, su intento
 from datetime import datetime, timedelta, timezone
 
 from app import db
-from app.agendas_v2 import avisos_discord, sin_horario
+from app.agendas_v2 import avisos_discord
 from app.agendas_v2.modelos import SchedIntento
 from app.agendas_v2.nucleo.datos import buscar
 from app.agendas_v2.nucleo.eventos import version_publicada
@@ -24,9 +24,6 @@ def _ahora():
 
 def hasta_donde(form, intento):
     """Hasta dónde llegó, en palabras (paso: 1 contacto, 2+j respondió la pregunta j, n+2 llegó al calendario)."""
-    puede = sin_horario.de_intento(intento)
-    if puede:
-        return f'Ningún horario le sirve. Puede: {puede}'
     total = len(form.get('preguntas') or [])
     paso = intento.paso or 1
     if paso >= total + 2:

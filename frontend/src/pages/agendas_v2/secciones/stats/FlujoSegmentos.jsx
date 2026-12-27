@@ -7,18 +7,21 @@ import { fmt } from '../../core/util';
 import { nombreSegmento, SEGMENTOS, SESIONES, SIN_SEGMENTO, segmentoDe } from './clasificar';
 import { useAncho, useContar } from './medir';
 import { verAgendas } from './filtros';
+import { Dif } from './graficos';
 
 const ALTO = 44, GROSOR = 34;
 
 function Contado({ v }) { return <b className="num">{useContar(v)}</b>; }
 
-export default function FlujoSegmentos({ agendas, sinSesion = false }) {
+/** previas: las de la comparación, o null. */
+export default function FlujoSegmentos({ agendas, previas, sinSesion = false }) {
     const [ref, W] = useAncho(240);
     const [foco, setFoco] = useState(null);
     const filas = [...SEGMENTOS, SIN_SEGMENTO].map(s => {
         const ls = agendas.filter(l => segmentoDe(l) === s);
         return { ...s, v: ls.length, closing: ls.filter(l => l.sesion === 'closing').length, triage: ls.filter(l => l.sesion === 'triage').length };
     }).filter(s => s.k !== 'sin' || s.v);
+    const antes = (cual) => (previas ? previas.filter(cual).length : null);
     const total = agendas.length, H = filas.length * ALTO;
     const escala = Math.min(GROSOR / Math.max(1, ...filas.map(f => f.v)), (H - 70) / Math.max(1, total));
     const suma = { closing: filas.reduce((a, f) => a + f.closing, 0), triage: filas.reduce((a, f) => a + f.triage, 0) };
@@ -51,6 +54,7 @@ export default function FlujoSegmentos({ agendas, sinSesion = false }) {
                         onMouseEnter={() => setFoco(f.k)} onFocus={() => setFoco(f.k)} onBlur={() => setFoco(null)} onClick={() => verAgendas({ lista: { seg: f.k } })}>
                         <span className={'seg-letra' + (f.k === 'Alfa' ? ' seg-letra--alfa' : '')}>{f.letra}</span>
                         <span className="fs-n">{f.k === 'sin' ? 'Sin segm.' : f.k}</span>
+                        <Dif v={f.v} antes={antes(l => segmentoDe(l).k === f.k)} />
                         <span className="fs-v num">{f.v}</span>
                         <b className="fs-p num">{pct(f.v)}</b>
                         {sinSesion && <span className="fs-barra"><i style={{ width: (total ? f.v / total * 100 : 0) + '%' }} /></span>}
@@ -82,7 +86,7 @@ export default function FlujoSegmentos({ agendas, sinSesion = false }) {
                             <button key={s} type="button" data-nav="" className={'fs-d' + (foco && foco !== s && SESIONES[foco] ? ' fs-d--off' : '')} style={{ '--c': SESIONES[s].c }} disabled={!suma[s]}
                                 aria-label={SESIONES[s].n + ': ' + suma[s] + ' agendas, ' + pct(suma[s])}
                                 onMouseEnter={() => setFoco(s)} onFocus={() => setFoco(s)} onBlur={() => setFoco(null)} onClick={() => verAgendas({ lista: { sesion: s } })}>
-                                <span>{SESIONES[s].n}</span>
+                                <span>{SESIONES[s].n}<Dif v={suma[s]} antes={antes(l => l.sesion === s)} /></span>
                                 <span className="fs-d-n"><Contado v={suma[s]} /><em className="num">{pct(suma[s])}</em></span>
                             </button>
                         ))}

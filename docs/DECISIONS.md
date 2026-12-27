@@ -5877,7 +5877,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** la descripción larga de cada estrategia a la vista y la agrupación por funnel como vista inicial de Eventos.
 - **Consecuencias:** sin migración. `/estadisticas` suma `resultado`, `movida` y `dur`.
 
-## ADR-W671: en la página del lead se puede volver, los horarios llegan antes y «Ningún horario me sirve» está siempre
+## ADR-W671: en la página del lead se puede volver y los horarios llegan antes
 
 - **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`reserva/`, `secciones/team/`, `secciones/eventos/`, `app/agendas_v2/`).
 - **Contexto:** «Buscando horarios…» tardaba entre 8 y 10 segundos siempre: lo guardado de Google Calendar nunca servía, porque cada pedido terminaba un rato después que lo guardado, y los calendarios se leían de a uno. El «atrás» del navegador sacaba al lead de la página y perdía sus respuestas. «Ningún horario me sirve» solo aparecía si el respaldo tenía lugar en los mismos días.
@@ -5885,11 +5885,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Los calendarios se leen en paralelo (`lectura_google.py`), con el rango redondeado para que lo guardado sirva, y desde que el lead abre el link. Lo guardado hace menos de 15 minutos se muestra mientras se actualiza. Al confirmar se sigue leyendo Google sin caché.
   - La página pide los horarios apenas el lead responde la última pregunta.
   - «Atrás» está arriba en todos los pasos y el del navegador vuelve un paso. Las respuestas quedan un día en el navegador del lead; se borran al agendar o si no califica.
-  - «Ningún horario me sirve» está siempre. Con respaldo suma sus horarios; si no tiene lugar esos días, se le abren los siguientes, hasta 14, solo a esa persona. Sin respaldo, el lead escribe cuándo puede: queda en su intento y vuelve a avisar por Discord.
+  - «Ningún horario me sirve» suma los horarios del respaldo; si no tiene lugar esos días, se le abren los siguientes, hasta 14, solo a esa persona. Sin respaldo no aparece (ADR-W674).
   - Triage se puede sumar a cualquier estrategia, al mínimo diario y al respaldo. Quien no puede recibir (sin horario, Calendar o WhatsApp) lleva un aviso.
   - En Eventos el título de cada tarjeta es el funnel.
 - **Qué se pierde (nombrado):** las flechas de abajo a la derecha y el orden por sesión a primera vista en Eventos. Un horario recién ocupado en Google puede verse hasta que se confirma; ahí se avisa y se elige otro.
-- **Consecuencias:** sin migración. Endpoint nuevo `POST /publico/eventos/<id>/sin-horario`.
+- **Consecuencias:** sin migración.
 
 ## ADR-W672: Cash Protocol lo ve cualquiera del equipo
 - **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669.
@@ -5908,3 +5908,18 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El servidor recuerda dos minutos la lista de origen (lo caro). La etapa se lee siempre de los eventos, así que lo marcado se ve al momento. «Actualizar» la rearma.
 - **Qué se pierde (nombrado):** agendar la call con Thalamus desde el protocolo. Una agenda nueva que no cerró puede tardar hasta dos minutos en aparecer.
 - **Consecuencias:** sin migración. El evento sigue siendo `protocolo_acepto`; lo ya marcado como «Aceptó» en Cash pasa a «En el grupo». El link del grupo está en `modelo.js` (`GRUPO_WHATSAPP`). `optimista.js` es el espejo de `estado_de`: si cambia uno, cambia el otro.
+
+## ADR-W674: cada segmento de lead tiene su estrategia, el calendario marca el próximo paso y Stats compara todo
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`app/agendas_v2/nucleo/`, `reserva/`, `secciones/team/`, `secciones/stats/`) · **Ajusta:** ADR-W147, ADR-W148, ADR-W370, ADR-W671.
+- **Contexto:** cuando una estrategia no tenía lugar, el lead pasaba a la siguiente de la lista, aunque fuera la de otro segmento. En el calendario, el día, la hora y «Confirmar» tenían el mismo rosa, no se podía deshacer lo elegido y muchos leads preguntaban en qué zona horaria estaban los horarios. En Stats, solo el total, el gráfico y Personas se comparaban.
+- **Decisión:**
+  - Un lead ve los horarios de la estrategia que le toca por el formulario, con su mínimo y su respaldo. Si no hay lugar se abren días, hasta 14. Nunca pasa a la estrategia de otro segmento. «Todos los closers» queda solo para un formulario que no manda a ninguna.
+  - «Ningún horario me sirve» aparece solo si el respaldo tiene horarios que sumar. Se va al elegir una hora y vuelve al deshacerla. Antes de agendar ya no hay caja de texto; la de después de agendar (ADR-W199) sigue.
+  - En el calendario el rosa es lo que toca ahora: los días, las horas y al final «Confirmar». Lo elegido lleva borde blanco. «Atrás» deshace la hora, después el día y después vuelve a las preguntas.
+  - La zona horaria se dice con el reloj del lead («Son las 16:05 en Brasil»). La hora sale del dispositivo: el país del teléfono ya no la cambia. Una ciudad que no está en la lista toma una zona con la misma hora.
+  - El aviso al equipo usa la zona que vio el lead.
+  - Las estrategias llevan la letra y el color de su segmento, no un número de orden. Si ningún formulario les manda leads, lo dicen.
+  - Con «vs …» elegido, todas las tarjetas de Stats muestran la diferencia. Lo que antes tenía agendas y ahora no, aparece con 0.
+- **Qué se pierde (nombrado):** un lead sin lugar en su estrategia ni en su respaldo ve «No hay horarios», donde antes veía los de otra.
+- **Consecuencias:** sin migración. Se borra `POST /publico/eventos/<id>/sin-horario` y la clave `desborde`.

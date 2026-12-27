@@ -1902,7 +1902,7 @@
 ### 27/12/2026 · Página del lead: volver atrás, horarios más rápidos y «Ningún horario me sirve» (ADR-W671)
 - «Atrás» en todos los pasos, también con el del navegador, y las respuestas guardadas por un día ([useAtrasNavegador.js](../../frontend/src/pages/agendas_v2/reserva/useAtrasNavegador.js), [retomar.js](../../frontend/src/pages/agendas_v2/reserva/retomar.js)).
 - Los calendarios de Google se leen en paralelo y desde que se abre el link; la caché no servía nunca ([lectura_google.py](../../app/agendas_v2/lectura_google.py), [useHorarios.js](../../frontend/src/pages/agendas_v2/reserva/useHorarios.js)).
-- «Ningún horario me sirve» suma los horarios de respaldo o deja escribir cuándo puede ([NingunHorario.jsx](../../frontend/src/pages/agendas_v2/reserva/NingunHorario.jsx), [sin_horario.py](../../app/agendas_v2/sin_horario.py)).
+- «Ningún horario me sirve» suma los horarios de respaldo ([NingunHorario.jsx](../../frontend/src/pages/agendas_v2/reserva/NingunHorario.jsx), [sin_horario.py](../../app/agendas_v2/sin_horario.py)).
 - Calendario a lo ancho en computadora: días, horas y «Confirmar» juntos ([PasoCalendario.jsx](../../frontend/src/pages/agendas_v2/reserva/PasoCalendario.jsx), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).
 - Triage se suma a cualquier estrategia, con aviso de quién no puede recibir ([Grupos.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Grupos.jsx), [AvisoRecibe.jsx](../../frontend/src/pages/agendas_v2/secciones/team/AvisoRecibe.jsx)).
 - En Eventos el título es el funnel ([TarjetaEvento.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/TarjetaEvento.jsx)).
@@ -1913,3 +1913,9 @@
 - Marcar un paso mueve la fila al instante y no bloquea los demás botones ([optimista.js](../../frontend/src/pages/protocolo/optimista.js), [useCasos.js](../../frontend/src/pages/protocolo/useCasos.js)).
 - El servidor recuerda dos minutos la lista de origen y lee las etapas en una sola consulta ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py), [protocolo.py](../../app/api/protocolo.py)).
 - Arreglo: la lista daba error porque ese cambio había borrado las tablas de inversión, formación y examen ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).
+
+### 27/12/2026 · Agendamiento: una estrategia por segmento, calendario por pasos y comparación en todo Stats (ADR-W674)
+- Un lead ya no pasa a la estrategia de otro segmento cuando la suya no tiene lugar ([asignacion.py](../../app/agendas_v2/nucleo/asignacion.py), [asignacion.js](../../frontend/src/pages/agendas_v2/core/asignacion.js)). Las tarjetas llevan la letra del segmento ([Grupos.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Grupos.jsx)).
+- «Ningún horario me sirve» aparece solo con respaldo y sin una hora elegida; el rosa marca el próximo paso y «Atrás» deshace la hora y el día ([PasoCalendario.jsx](../../frontend/src/pages/agendas_v2/reserva/PasoCalendario.jsx), [pasos.js](../../frontend/src/pages/agendas_v2/reserva/pasos.js), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).
+- La hora del lead, con su reloj y su bandera, arriba del calendario; manda la del dispositivo ([HoraLead.jsx](../../frontend/src/pages/agendas_v2/reserva/HoraLead.jsx), [catalogos.js](../../frontend/src/pages/agendas_v2/core/catalogos.js)).
+- Stats: la comparación se ve también en Segmentos, Procedencia, Calificación, Embudo y Horarios ([graficos.jsx](../../frontend/src/pages/agendas_v2/secciones/stats/graficos.jsx)).

@@ -28,7 +28,7 @@ from app.models import Appointment, Client, User
 from app.services import avisos_service
 from app.models.financial import FinancialAgenda
 from app.agendas_v2.desplazar import TOMA_HORARIOS, desplazable
-from app.agendas_v2.nucleo.catalogos import pais_de, pais_por_telefono, zona_valida
+from app.agendas_v2.nucleo.catalogos import PAISES, pais_de, pais_por_telefono, zona_valida
 
 # Resultados de una Appointment que ya no ocupan el horario del closer. Incluye las dos grafias que
 # hay en la base: las que pone el closer (Cancelada/Reprogramada) y las del sync de n8n (Cancelado/Reagendado).
@@ -356,9 +356,11 @@ ZONA_EQUIPO = 'America/La_Paz'
 
 def zona_del_lead(lead):
     """(zona, país) del lead para mostrarle la hora al equipo. Manda el país del WhatsApp: la zona del
-    navegador puede caer en la del equipo (Bolivia) aunque el número sea de otro país. Si la zona que
-    eligió el lead es de ese mismo país (Brasil, México, EE. UU. tienen varias), se respeta."""
+    navegador puede caer en la del equipo (Bolivia) aunque el número sea de otro país. Cualquier otra zona es la
+    que el lead vio al agendar y se respeta, con su bandera: un número de Perú puede estar en España (ADR-W674)."""
     tz = lead.get('tz')
+    if tz != ZONA_EQUIPO and zona_valida(tz):
+        return ZoneInfo(tz), next(p for p in PAISES if any(z[0] == tz for z in p['z']))
     pais = pais_por_telefono(lead.get('telefono')) or pais_de(lead.get('pais'))
     # «Otro país» de un código que no está en la lista: la zona que eligió el lead.
     zonas = [z[0] for z in pais['z']] or ([tz] if zona_valida(tz) else [ZONA_EQUIPO])

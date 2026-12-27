@@ -27,19 +27,43 @@
 .thalamus .rv-cal-panel{padding:clamp(14px,2cqi,24px);border-radius:24px;background:var(--rv-campo);border:1px solid var(--rv-campo-borde)}
 .thalamus .rv-cal{display:grid;gap:20px clamp(20px,2.6cqi,32px);grid-template-columns:minmax(0,1fr);align-items:start;transition:opacity .2s}
 .thalamus .rv-cal-sin{display:grid;gap:12px;justify-items:start}
-.thalamus .rv-cal-sin .rv-sinh{margin-top:0;width:100%}
 .thalamus .rv-mas-ok{margin:0;animation:lnRvIn .4s var(--spring) both}
 .thalamus .rv-horas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.thalamus .rv-hora{transition:border-color .16s,background-color .16s,transform .16s var(--spring);animation:rvHora .28s var(--spring) both}
+.thalamus :is(.rv-dia,.rv-hora){transition:border-color .25s,background-color .25s,transform .16s var(--spring)}
+.thalamus .rv-hora{animation:rvHora .28s var(--spring) both}
 .thalamus .rv-hora:active,.thalamus .rv-dia:active:not(:disabled){transform:scale(.95)}
 @keyframes rvHora{from{opacity:0;transform:translateY(6px)}}
 .thalamus .rv-cal-panel > .rv-ayuda{margin:0}
 .thalamus .rv-cal .rv-err{margin-top:0}
 .thalamus .rv-cal .rv-yatiene{margin-top:0;grid-column:1 / -1}
-.thalamus .rv-conf{display:grid;gap:10px;justify-items:center;padding-top:4px;animation:rvHora .3s var(--spring) both}
+.thalamus .rv-conf{display:grid;gap:10px;justify-items:center;padding-top:10px;animation:rvHora .3s var(--spring) both}
 .thalamus .rv-conf .rv-seguir{width:100%;justify-content:center;height:54px}
-.thalamus .rv-conf-que{font-size:14px;color:var(--rv-mut);text-align:center}
-.thalamus .rv-conf-que b{color:var(--rv-fg);font-weight:700}
+.thalamus .rv-conf-que{display:grid;gap:2px;margin:0;font-size:14px;color:var(--rv-mut);text-align:center}
+.thalamus .rv-conf-que b{color:var(--rv-fg);font-size:26px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+.thalamus .rv-conf-otro{min-height:44px;padding:0 12px;font-size:14px}
+
+/* El rosa marca siempre lo que toca ahora: los días, después las horas, al final solo «Confirmar». Lo ya elegido va
+   con borde blanco y lo demás, apagado (ADR-W674). */
+.thalamus .rv-cal[data-paso="dia"] .rv-dia:not(:disabled),.thalamus .rv-cal[data-paso="hora"] .rv-hora{background:var(--rv-acento-suave);border-color:var(--rv-acento-borde)}
+.thalamus .rv-cal[data-paso="dia"] .rv-dia:hover:not(:disabled),.thalamus .rv-cal[data-paso="hora"] .rv-hora:hover{background:rgba(255,63,164,.3);border-color:var(--rv-acento)}
+.thalamus .rv-cal:not([data-paso="dia"]) .rv-dia:not(:disabled),.thalamus .rv-cal[data-paso="confirmar"] .rv-hora{background:var(--rv-campo);border-color:var(--rv-campo-borde)}
+.thalamus .rv-cal:not([data-paso="dia"]) .rv-dia:hover:not(:disabled),.thalamus .rv-cal[data-paso="confirmar"] .rv-hora:hover{border-color:rgba(255,255,255,.5)}
+.thalamus .rv-cal .rv-dia[aria-pressed="true"][aria-pressed="true"]:not(:disabled),.thalamus .rv-cal .rv-hora[aria-pressed="true"][aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:var(--rv-fg);box-shadow:inset 0 0 0 1px var(--rv-fg)}
+.thalamus .rv-cal :is(.rv-dia--mas,.rv-hora--mas):not([aria-pressed="true"]):not(:disabled):not(#_){border-color:var(--rv-ok)}
+.thalamus .rv-paso--cal .rv-link{color:var(--rv-mut)}
+.thalamus .rv-paso--cal .rv-link:hover{color:var(--rv-fg)}
+.thalamus .reserva:has(.rv-paso--cal) .rv-progreso i.on{background:rgba(255,255,255,.38)}
+.thalamus .rv-dia-tit small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--rv-mut)}
+
+/* La hora del lead, arriba del calendario. */
+.thalamus .rv-tzbar{position:relative;display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--rv-linea)}
+.thalamus .rv-tzbar > svg{flex:none;color:var(--rv-mut)}
+.thalamus .rv-tzbar > .bandera{width:33px;height:22px;border-radius:5px}
+.thalamus .rv-tz-txt{flex:1;min-width:0;margin:0;display:grid;gap:1px;line-height:1.3}
+.thalamus .rv-tz-txt b{font-size:16px;font-weight:700;color:var(--rv-fg)}
+.thalamus .rv-tz-hora{font-weight:900;font-variant-numeric:tabular-nums}
+.thalamus .rv-tz-txt span{font-size:13.5px;color:var(--rv-mut)}
+.thalamus .rv-tz-cambiar{flex:none;min-height:44px;padding:0 4px;font-size:14px}
 /* Los primeros días con lugar, mientras no eligió ninguno. */
 .thalamus .rv-prox{display:none;gap:8px}
 .thalamus .rv-prox button{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-radius:14px;border:1px solid var(--rv-campo-borde);background:rgba(255,255,255,.03);
@@ -60,22 +84,20 @@
   .thalamus .rv-cal-panel{grid-column:2;grid-row:1 / span 2;align-self:start}
   .thalamus .rv-cal-sin{align-content:start}
   .thalamus .rv-paso--cal .rv-info{margin-top:20px;display:grid;gap:10px}
-  .thalamus .rv-paso--cal .rv-tzbar{margin-top:10px}
 }
 
 /* «Ningún horario me sirve» */
 .thalamus .rv-sinb{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;min-height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--rv-campo-borde);background:var(--rv-campo);
   color:var(--rv-fg);font-size:15px;font-weight:700;text-align:left;transition:border-color .16s,background-color .16s,transform .16s var(--spring)}
-.thalamus .rv-sinb svg:first-child{flex:none;color:var(--rv-acento)}
+.thalamus .rv-sinb svg:first-child{flex:none;color:var(--rv-mut)}
 .thalamus .rv-sinb svg:last-child{flex:none;margin-left:auto;color:var(--rv-mut);transition:transform .2s var(--spring)}
-.thalamus .rv-sinb:hover{border-color:var(--rv-acento-borde);background:var(--rv-acento-suave)}
+.thalamus .rv-sinb:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
 .thalamus .rv-sinb:hover svg:last-child{transform:translateX(3px)}
 .thalamus .rv-sinb:active{transform:scale(.98)}
 .thalamus .rv-sinb[aria-busy="true"]{cursor:default}
 .thalamus .rv-sinb[aria-busy="true"] svg:first-child{animation:rvEspera 1.1s ease-in-out infinite alternate}
 .thalamus .rv-sinh{animation:lnRvIn .35s var(--spring) both}
 .thalamus .rv-ok .rv-sinb{margin-top:6px}
-.thalamus .rv-cal-panel > .rv-sinh{padding:0;border:0;background:none}
 
 /* La espera: el calendario con su forma. */
 .thalamus .rv-esq i{display:block;border-radius:12px;background:var(--rv-linea);animation:rvEspera .8s calc(var(--i,0)*70ms) ease-in-out infinite alternate}
@@ -89,6 +111,11 @@
 @container (min-width:900px){.thalamus .rv-ops--2{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,900px)}}
 
 @container (max-width:600px){
+  .thalamus .rv-tzbar{gap:10px;margin-bottom:12px;padding-bottom:10px}
+  .thalamus .rv-tzbar > .bandera{width:27px;height:18px}
+  .thalamus .rv-tz-txt b{font-size:15px}
+  .thalamus .rv-tz-txt span{font-size:12.5px}
+  .thalamus .rv-tz-cambiar{font-size:13px;padding:0}
   .thalamus .rv-avance{gap:6px;padding-top:2px}
   .thalamus .rv-atras{width:44px;height:44px;margin-left:-12px;padding:0;justify-content:center;color:var(--rv-fg)}
   .thalamus .rv-atras span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

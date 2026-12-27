@@ -1,8 +1,8 @@
 // Estrategias: cada una es una lista de closers y una forma de repartir los leads, en una tarjeta baja: cómo
 // reparte arriba; abajo quiénes reciben y, a la derecha, el mínimo diario y el respaldo. La segmentación del
-// formulario elige la estrategia; si nadie tiene lugar, pasa a la siguiente (lo dice el paso entre tarjetas).
+// formulario elige la estrategia: cada segmento de lead tiene la suya y nunca pasa a la de otro (ADR-W674).
 
-import { Fragment, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { COLOR_EST, ESTRATEGIAS, ICO_EST } from '../../core/catalogos';
 import { atienden, colorVar, esTriage, horasSemana, maxOrden, ord } from '../../core/datos';
 import { almacen, useDatos, usePermisos } from '../../data/hooks';
@@ -12,12 +12,13 @@ import { toast } from '../../ui/toast';
 import { useOrdenable } from '../../ui/useOrdenable';
 import AvisoRecibe from './AvisoRecibe';
 import { avisoPrioridad, textoEstrategia } from './cobertura';
-import { CampoNombre, Compo, Nivel, colorNivel } from './comun';
+import { CampoNombre, Compo, Nivel } from './comun';
 import ElegirCloser, { useUsuariosReales } from './ElegirCloser';
 import GlifoEstrategia from './GlifoEstrategia';
 import { MinimoDiario, Respaldo } from './ReglaCloser';
 import Reparto from './Reparto';
 import { pesosTras } from './pesos';
+import { colorGrupo, segmentoDeGrupo } from '../stats/clasificar';
 import { Card, ConfirmDelete, EmptyState, Grid, IconButton, Segmented } from '../../../../components/standard';
 import './estrategias.css';
 
@@ -79,19 +80,20 @@ function Prioridad({ g, i, ordenable, usuarios }) {
     const { lectura } = usePermisos();
     const [borrando, setBorrando] = useState(false);
     const ms = g.miembros.map(id => d.personas.find(p => p.id === id)).filter(Boolean);
-    const libres = atienden(d).filter(p => !g.miembros.includes(p.id)), pc = colorNivel(i + 1);
+    const libres = atienden(d).filter(p => !g.miembros.includes(p.id)), seg = segmentoDeGrupo(g), pc = colorGrupo(g);
     const reordenar = useCallback((ids) => almacen.editar('grupos', g.id, { miembros: ids }, true), [g.id]);
     const { contenedor: omCont, ...om } = useOrdenable(ms.map(p => p.id), reordenar, { horizontal: true });
     const conBarra = g.estrategia === 'repartir' && ms.length > 1;
     const cambiarMiembros = (ids) => almacen.editar('grupos', g.id, { miembros: ids, pesos: pesosTras(g, ids) }, true);
     const quitar = (id) => cambiarMiembros(g.miembros.filter(x => x !== id));
-    const aviso = avisoPrioridad(d, g), nForms = d.formularios.filter(f => f.resto === g.id || f.reglas.some(r => r.grupo === g.id)).length;
+    const nForms = d.formularios.filter(f => f.resto === g.id || f.reglas.some(r => r.grupo === g.id)).length;
+    const aviso = avisoPrioridad(d, g) || (!nForms && d.formularios.length ? 'Ningún formulario manda leads acá' : '');
     const msOrden = om.lista.map(id => ms.find(p => p.id === id)).filter(Boolean);
 
     return (
         <Card as="article" data-item={g.id} className={'pr' + ordenable.claseItem(g.id)} style={{ '--pc': pc }}
             aura={i ? ['var(--brand-primary)', 'var(--brand-navy)', pc, 'var(--brand-navy)'] : HUMO_MARCA} soft={!!i}>
-            <div className="pr-orden"><span className="pr-n num">{i + 1}</span></div>
+            <div className="pr-orden"><span className={'pr-n' + (seg ? '' : ' pr-n--otro')} aria-hidden="true">{seg ? seg.letra : <Icono n="users" s={16} />}</span></div>
             <div className="pr-cab">
                 <label className="sr" htmlFor={'gn-' + g.id}>Nombre de la estrategia</label>
                 <CampoNombre className="pr-nom" id={'gn-' + g.id} maxLength={60} valor={g.nombre} onGuardar={v => almacen.editar('grupos', g.id, { nombre: v })} />
@@ -151,10 +153,7 @@ export default function Grupos() {
     return (
         <Grid variant="list" ref={ordenCont}>
             {orden.lista.map(id => gs.find(g => g.id === id)).filter(Boolean).map((g, i) => (
-                <Fragment key={g.id}>
-                    <Prioridad g={g} i={i} ordenable={orden} usuarios={usuarios} />
-                    {i < gs.length - 1 && <p className="pr-sigue" style={{ '--pc': colorNivel(i + 1) }}><Icono n="baja" s={14} />Si nadie tiene lugar</p>}
-                </Fragment>
+                <Prioridad key={g.id} g={g} i={i} ordenable={orden} usuarios={usuarios} />
             ))}
         </Grid>
     );

@@ -1,19 +1,19 @@
 // Último paso del lead: día y horario, en su zona horaria. Port de rvCalendarioHTML.
 // Solo se puede ir a meses con horarios; los días sin horarios quedan deshabilitados.
+// Son tres pasos en la misma pantalla (`data-paso`: dia, hora, confirmar): el rosa es siempre lo que toca ahora y lo ya
+// elegido queda en blanco (ADR-W674).
 
 import { useEffect } from 'react';
 
-import { ZONAS, zonaInfo } from '../core/catalogos';
-import { claveDia, fechaClave, fechaTs, gmtTxt, horaTxt, mesTitulo } from '../core/tiempo';
-import { mayus, pad } from '../core/util';
-import { Bandera, Icono, MeetLogo } from '../ui/base';
+import { lugarDe } from '../core/catalogos';
+import { claveDia, fechaClave, fechaTs, horaTxt, mesTitulo } from '../core/tiempo';
+import { pad } from '../core/util';
+import { Icono, MeetLogo } from '../ui/base';
+import HoraLead from './HoraLead';
 import NingunHorario from './NingunHorario';
-import { useEnPantalla } from '../../../components/ui/useEnPantalla';
 
 const SEMANA = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
 const PROXIMOS = 3;
-const OK_SIN = 'Listo. Te escribimos para encontrar un horario.';
-const OK_PRUEBA = 'En el link real le llega al equipo para que le escriba. Acá no se envía.';
 
 // Mientras llegan los horarios: el calendario con la misma forma, para que no salte la pantalla.
 function Esqueleto() {
@@ -49,22 +49,19 @@ export function mesEfectivo(s, dia, tz, keys = []) { return s.mes || (dia || key
 function claveHoy(tz) { return claveDia(Date.now(), tz); }
 
 /**
- * acc: {alternarZona, elegirTz, cambiarMes, elegirDia, elegirHora, confirmar}
+ * acc: {alternarZona, elegirTz, cambiarMes, elegirDia, elegirHora, confirmar, atras, masHorarios}
  * envio: {enviando, error, yaTiene} solo en el link público. yaTiene: {inicio, hora} cuando el lead ya
  * tiene otra agenda próxima: se le pregunta si la cambia a este horario o suma una sesión.
  * asig null: los horarios todavía no llegaron (buscando) o no se pudieron traer (errorHorarios, con
  * acc.reintentarHorarios). Con asig y buscando, se siguen mostrando los anteriores hasta que lleguen los nuevos.
- * escribirCuando(texto): ningún horario le sirve y no hay de respaldo; null si no se puede.
  */
-export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, aviso, envio, acc, buscando = false, errorHorarios = '', escribirCuando = null, prueba = false }) {
-    const tz = s.tz, z = zonaInfo(tz);
-    const zonasEnPantalla = useEnPantalla();
-    // Al elegir la hora, que se vea el «Confirmar»: en el celular queda debajo de la lista de horas.
+export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, aviso, envio, acc, buscando = false, errorHorarios = '' }) {
+    const tz = s.tz;
+    // Que se vea lo que sigue: en el celular las horas quedan debajo del calendario, y «Confirmar», debajo de las horas.
     useEffect(() => {
-        if (s.hora == null) return;
-        const btn = document.querySelector('[data-rv="confirmar"]');
-        if (btn && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }, [s.hora]);
+        const el = document.querySelector(s.hora != null ? '.rv-conf' : s.dia ? '.rv-horas' : null);
+        if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [s.dia, s.hora]);
     const slots = asig ? asig.slots : [];
     const dias = diasDeSlots(slots, tz);
     const keys = Object.keys(dias).sort();
@@ -76,11 +73,7 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
     const error = envio && envio.error ? (
         <p key={envio.n} className="rv-err rv-sacude" role="alert"><Icono n="alerta" s={16} /><span>{envio.error}</span></p>
     ) : null;
-    const conMas = !!asig && !!s.mas && slots.some(x => x.extra), pideMas = !!asig && !s.mas && !!asig.hayMas;
-
-    const sinServir = (
-        <NingunHorario enviar={escribirCuando} alTocar={pideMas ? acc.masHorarios : null} buscando={buscando && !!s.mas && !conMas} directo={!keys.length} ok={prueba ? OK_PRUEBA : OK_SIN} />
-    );
+    const conMas = !!asig && !!s.mas && slots.some(x => x.extra), pideMas = !!asig && !s.mas && !!asig.hayMas, trayendoMas = !!asig && buscando && !!s.mas && !conMas;
 
     let cal = null;
     if (!asig && errorHorarios) {
@@ -95,7 +88,7 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
     } else if (!asig) {
         cal = <Esqueleto />;
     } else if (!keys.length) {
-        cal = <><p className="rv-ayuda">No hay horarios en las próximas semanas.</p>{sinServir}</>;
+        cal = <p className="rv-ayuda">No hay horarios en las próximas semanas.</p>;
     } else {
         const [y, m1] = mes.split('-').map(Number), m = m1 - 1;
         const off = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -114,7 +107,7 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
         }
         const hs = (dia && dias[dia]) || [];
         cal = (
-            <div className="rv-cal" aria-busy={buscando ? true : undefined} style={buscando ? { opacity: 0.6, transition: 'opacity .2s' } : undefined}>
+            <div className="rv-cal" data-paso={hora != null ? 'confirmar' : dia ? 'hora' : 'dia'} aria-busy={buscando ? true : undefined} style={buscando ? { opacity: 0.6, transition: 'opacity .2s' } : undefined}>
                 <div>
                     <div className="rv-mes-cab">
                         <button type="button" className="rv-navbtn" data-mes="-1" aria-label="Mes anterior" disabled={mes <= minM} onClick={() => acc.cambiarMes(mes, -1)}>
@@ -131,7 +124,7 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
                     </div>
                 </div>
                 <div className="rv-horas">
-                    <p className="rv-dia-tit">{dia ? fechaClave(dia) : 'Elegí un día'}</p>
+                    <p className="rv-dia-tit">{dia ? fechaClave(dia) : 'Elegí un día'}{dia && <small>{tzFija ? 'Hora' : 'Tu hora'}, {lugarDe(tz).pais}</small>}</p>
                     {!dia && (
                         <div className="rv-prox">
                             {keys.slice(0, PROXIMOS).map((k, i) => (
@@ -151,11 +144,12 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
                     {error}
                     {hora != null && !yaTiene && (
                         <div className="rv-conf">
+                            <p className="rv-conf-que"><b>{horaTxt(hora, tz)}</b><span>{fechaTs(hora, tz)}</span></p>
                             <button type="button" className="rv-seguir" data-rv="confirmar" disabled={!!(envio && envio.enviando)} aria-busy={envio && envio.enviando ? true : undefined}
                                 onClick={() => acc.confirmar(hora)}>
                                 {envio && envio.enviando ? 'Agendando…' : 'Confirmar'}<Icono n="check" s={18} />
                             </button>
-                            <span className="rv-conf-que"><b>{fechaTs(hora, tz)}</b>, {horaTxt(hora, tz)}</span>
+                            <button type="button" className="rv-link rv-conf-otro" disabled={!!(envio && envio.enviando)} onClick={acc.atras}>Elegir otro horario</button>
                         </div>
                     )}
                 </div>
@@ -187,28 +181,18 @@ export default function PasoCalendario({ s, asig, nombre, ids, dur, tzFija, avis
                     <span><Icono n="clock" s={16} />{dur} min</span>
                     <span><MeetLogo />Google Meet</span>
                 </div>
-                <div className="rv-tzbar">
-                    <Icono n={tzFija ? 'candado' : 'globo'} s={16} />
-                    <span>{z.c && <Bandera c={z.c} />}<b>{mayus(z.largo)}</b> · {gmtTxt(tz)}</span>
-                    {!tzFija && <button type="button" className="rv-link" aria-expanded={s.zonaAbierta} onClick={acc.alternarZona}>Cambiar</button>}
-                    {s.zonaAbierta && (
-                        <div ref={zonasEnPantalla} className="rv-zpop" role="listbox" aria-label="Zona horaria">
-                            {ZONAS.map(zz => (
-                                <button key={zz.tz} type="button" className="rv-pais-op" role="option" aria-selected={zz.tz === tz} onClick={() => acc.elegirTz(zz.tz)}>
-                                    <Bandera c={zz.c} /><span>{zz.n}</span><span>{gmtTxt(zz.tz)}</span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
                 {aviso && <div className="rv-zona"><Icono n="alerta" s={16} /><span>{aviso}</span></div>}
             </div>
-            <div className="rv-cal-panel">{cal}</div>
-            {/* Con respaldo suma sus horarios, en verde (ADR-W370); sin respaldo escribe cuándo puede (ADR-W671). */}
-            {keys.length > 0 && (
+            <div className="rv-cal-panel">
+                <HoraLead tz={tz} fija={!!tzFija} abierta={s.zonaAbierta} acc={acc} />
+                {cal}
+            </div>
+            {/* Solo si la estrategia tiene respaldo con lugar: suma sus horarios, en verde (ADR-W370). Con una hora elegida
+                se va, y vuelve si la deshace (ADR-W674). */}
+            {hora == null && (conMas || pideMas || trayendoMas) && (
                 <div className="rv-cal-sin">
-                    {conMas && <p className="rv-mas-ok" role="status"><Icono n="check" s={16} />Sumamos más horarios: los nuevos están en verde</p>}
-                    {sinServir}
+                    {conMas ? <p className="rv-mas-ok" role="status"><Icono n="check" s={16} />Sumamos más horarios: los nuevos están en verde</p>
+                        : <NingunHorario alTocar={acc.masHorarios} buscando={trayendoMas} />}
                 </div>
             )}
         </div>

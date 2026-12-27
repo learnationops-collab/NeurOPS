@@ -59,10 +59,11 @@ export default function Stats() {
         const act = elegidos.filter(l => l.t >= r.desde && l.t <= r.hasta), ag = act.filter(l => l.agenda);
         // El que se cayó antes de agendar no tiene closer: con una persona elegida, el embudo sigue siendo de todos.
         const caidas = leads.filter(l => l.t >= r.desde && l.t <= r.hasta && enProcedencia(st.proc, l));
+        const caidasAntes = comp ? leads.filter(l => l.t >= comp.desde && l.t < comp.hasta && enProcedencia(st.proc, l)) : null;
         const agendas = elegidos.filter(l => l.agenda), hoy0 = medianoche(reloj);
         return {
-            r, comp, ag, caidas, opciones: mios.filter(l => l.agenda), previasGraf: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.fin) : [],
-            previas: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.hasta) : [], hoy: agendas.filter(l => l.t >= hoy0).length,
+            r, comp, ag, caidas, caidasAntes, opciones: mios.filter(l => l.agenda), previasGraf: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.fin) : [],
+            previas: comp ? agendas.filter(l => l.t >= comp.desde && l.t < comp.hasta) : null, hoy: agendas.filter(l => l.t >= hoy0).length,
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [leads, hayEventos, d, ahora, st.periodo, st.desde, st.hasta, st.comp, st.compDesde, st.proc, st.closer, cm]);
@@ -81,7 +82,7 @@ export default function Stats() {
         );
     }
 
-    const { r, comp, ag, previas, previasGraf, caidas, opciones, hoy } = calc;
+    const { r, comp, ag, previas, previasGraf, caidas, caidasAntes, opciones, hoy } = calc;
     const dias = casilleros(r, r.porHora ? 'hora' : 'dia'), porDia = serieDe(ag, dias), pico = Math.max(...porDia), mejor = dias[porDia.indexOf(pico)];
     const dato = r.porHora
         ? [['Mejor hora', pico ? mejor.eje + ' · ' + pico : '–'], ['Canceladas', ag.filter(l => l.estado === 'cancelada').length]]
@@ -93,38 +94,39 @@ export default function Stats() {
     caidas.forEach(l => { const k = formDe(l); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
     const forms = Object.keys(cuenta).filter(k => buscar(d, 'formularios', k)).sort((a, b) => cuenta[b] - cuenta[a]);
     const form = forms.includes(formElegido) ? formElegido : forms[0];
+    const embudoDeForm = ls => embudoDe(buscar(d, 'formularios', form), ls.filter(l => formDe(l) === form), ejemplo);
 
     return (
         <>
             {ejemplo && <HeaderActions><span className="aviso-ej"><Icono n="alerta" />Datos de ejemplo</span></HeaderActions>}
             <Barra d={d} st={st} setEst={setEst} agendas={opciones} cm={cm}><Comparar st={st} setEst={setEst} r={r} ahora={ahora} /></Barra>
             <div className="est-grid">
-                <Total cm={cm} n={ag.length} antes={previas.length} comp={comp} dato={dato} />
+                <Total cm={cm} n={ag.length} antes={previas ? previas.length : 0} comp={comp} dato={dato} />
                 <Grafico t={cm ? 'Segmentos' : 'Segmentos y sesión'} clase="g-flujo" aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
-                    <FlujoSegmentos agendas={ag} sinSesion={!!cm} />
+                    <FlujoSegmentos agendas={ag} previas={previas} sinSesion={!!cm} />
                 </Grafico>
                 <GraficoAgendas d={d} st={st} setEst={setEst} r={r} comp={comp} agendas={ag} previas={previasGraf} cm={cm} />
                 {!cm && (
                     <Grafico t="Agendas por persona" clase="g-media" aura={['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)']}>
-                        <PorPersona d={d} agendas={ag} previas={comp ? previas : null} />
+                        <PorPersona d={d} agendas={ag} previas={previas} />
                     </Grafico>
                 )}
                 <Grafico t="Procedencia" clase={cm ? 'g-media g-media--sola' : 'g-media'} aura={['var(--fc-turquesa)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)']}>
-                    <Procedencia agendas={ag} />
+                    <Procedencia agendas={ag} previas={previas} />
                 </Grafico>
                 {!cm && (
                     <>
                         <Grafico t="Calificación por segmento" clase="g-media" aura={['var(--success)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
-                            <Calificacion agendas={ag} />
+                            <Calificacion agendas={ag} previas={previas} />
                         </Grafico>
                         <Grafico t="Embudo" clase="g-media" extra={forms.length > 1 && (
                             <span className="g-der"><Sx sm nav label="Formulario" valor={form} onChange={setForm} opciones={forms.map(k => ({ v: k, n: buscar(d, 'formularios', k).nombre, icono: 'form' }))} /></span>
                         )}>
-                            <Embudo key={form} pasos={embudoDe(buscar(d, 'formularios', form), caidas.filter(l => formDe(l) === form), ejemplo)} />
+                            <Embudo key={form} pasos={embudoDeForm(caidas)} antes={caidasAntes && embudoDeForm(caidasAntes)} />
                         </Grafico>
                     </>
                 )}
-                <Grafico t="Horarios más elegidos" ancho><Horarios agendas={ag} /></Grafico>
+                <Grafico t="Horarios más elegidos" ancho><Horarios agendas={ag} previas={previas} /></Grafico>
             </div>
         </>
     );

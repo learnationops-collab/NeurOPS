@@ -93,12 +93,17 @@ export function seguirDe(p, preguntas, reconocer = false, ctx = null) {
 // Hay a dónde volver.
 export const puedeVolver = (p) => !p.listo && !p.fin && (p.idx > 0 || !!p.reco);
 // Número que crece con cada paso: la pregunta y, dentro de ella, si sigue todo igual / la pregunta / ya tiene sesión.
-export const ordenDe = (p, preguntas) => p.idx * 4 + (p.reco ? 2 : ofrecePrevias(p, preguntas) ? 0 : 1);
+// En el calendario: elegir día / elegir hora / confirmar.
+export const ordenDe = (p, preguntas) => p.idx * 4 + (p.idx >= preguntas.length ? 1 + (p.dia ? 1 : 0) + (p.hora != null ? 1 : 0)
+    : p.reco ? 2 : ofrecePrevias(p, preguntas) ? 0 : 1);
 
 export function atrasDe(p, preguntas) {
     if (p.listo || p.fin) return p;
     // Desde "no es tu primera vez" se vuelve a donde se lo reconoció (WhatsApp o correo).
     if (p.reco) return conFoco({ ...p, reco: null, siYaTiene: null }, 'entra');
+    // En el calendario se deshace la hora y después el día, antes de volver a las preguntas.
+    if (p.idx >= preguntas.length && p.hora != null) return conFoco({ ...p, hora: null, zonaAbierta: false }, '.rv-hora[data-t="' + p.hora + '"]');
+    if (p.idx >= preguntas.length && p.dia) return conFoco({ ...p, dia: null, mes: p.dia.slice(0, 7), zonaAbierta: false }, '.rv-dia[data-k="' + p.dia + '"]');
     if (p.idx === 0) return p.buscando ? { ...p, buscando: '' } : p;
     const p1 = { ...fijarTexto(p, preguntas), buscando: '' };
     let idx = Math.min(p1.idx, preguntas.length) - 1;

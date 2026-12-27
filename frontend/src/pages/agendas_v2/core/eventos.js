@@ -92,7 +92,7 @@ export function revision(d, e) {
         out.push(!fo ? [0, 'Sin segmentación', 'Elegí un formulario']
             : !gids.length ? [0, 'El formulario no tiene segmentación', 'Configurala en Forms']
                 : rotas.length ? [0, rotas.length === 1 ? 'Una regla apunta a una pregunta borrada' : rotas.length + ' reglas apuntan a preguntas borradas', 'Revisá la segmentación en Forms']
-                    : vacios.length ? [0, 'Hay estrategias sin closers con horario', 'Si no hay lugar, pasa a la siguiente estrategia']
+                    : vacios.length ? [0, 'Hay estrategias sin closers con horario', 'Sus leads no ven horarios']
                         : [1, 'Segmentación completa', gids.length + (gids.length === 1 ? ' estrategia' : ' estrategias')]);
     }
     const rr = e.reservas;

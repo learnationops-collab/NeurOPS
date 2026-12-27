@@ -234,7 +234,9 @@ describe('PantallaLead, el lead que ya respondió el formulario', () => {
         expect(screen.getByRole('heading', { name: 'Ana, elegí día y horario' })).toBeInTheDocument();
         elegirDia(container);
         expect(container.querySelectorAll('.rv-hora').length).toBeGreaterThan(0);
-        // Atrás vuelve a preguntarle si sigue igual; puede responder de nuevo.
+        // Atrás deshace el día y después vuelve a preguntarle si sigue igual; puede responder de nuevo.
+        fireEvent.click(screen.getByRole('button', { name: 'Atrás' }));
+        expect(container.querySelectorAll('.rv-hora').length).toBe(0);
         fireEvent.click(screen.getByRole('button', { name: 'Atrás' }));
         fireEvent.click(screen.getByRole('button', { name: /responderlas de nuevo/ }));
         expect(screen.getByRole('heading', { name: '¿Cuánto podés invertir?' })).toBeInTheDocument();

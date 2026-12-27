@@ -5,16 +5,12 @@ import { almacen } from '../../data/hooks';
 import { ord } from '../../core/datos';
 import { clonar } from '../../core/util';
 import { ui } from '../../ui/estadoUi';
-
-// Color de cada prioridad según su lugar: 1 magenta, 2 ámbar, 3 azul, 4 verde, el resto gris.
-export function colorNivel(n) {
-    return ['var(--brand-secondary)', 'var(--warning)', 'var(--info)', 'var(--success)', 'var(--idle)'][Math.max(0, Math.min(4, n - 1))];
-}
+import { colorGrupo } from '../stats/clasificar';
 
 // Opciones del desplegable de prioridad (las mismas en reglas y en "Todo lo demás").
 export function opcionesPrioridad(d) {
     return [{ v: '', n: 'Elegí estrategia', icono: 'rayo', color: 'var(--idle)' }]
-        .concat(ord(d, 'grupos').map((g, i) => ({ v: g.id, n: (i + 1) + ' · ' + g.nombre, icono: 'estrella', color: colorNivel(i + 1) })));
+        .concat(ord(d, 'grupos').map(g => ({ v: g.id, n: g.nombre, icono: 'estrella', color: colorGrupo(g) })));
 }
 
 // Título de una pregunta con {nombre} pintado como ficha.

@@ -1077,7 +1077,7 @@ def test_la_prueba_por_segmento_da_los_horarios_del_lead_con_su_closer(client, a
     r = _probar(client, auth_headers, director, 'top')
     assert r.status_code == 200
     data = r.get_json()
-    assert data['version'] == 'publicada' and data['grupo'] == 'top' and not data['desborde']
+    assert data['version'] == 'publicada' and data['grupo'] == 'top'
     publicos = client.post(URL + '/eventos/ev/horarios', json={'resp': _resp()}).get_json()['slots']
     assert [s['t'] for s in data['slots']] == publicos
     assert {s['p'] for s in data['slots']} == {'ana'}  # Ultra llena primero a Ana

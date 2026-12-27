@@ -71,7 +71,7 @@ def closers(d):
 
 def es_triage(d, p):
     """La persona hace triage (su rol se llama «Triage»): atiende llamadas, pero solo las que le asigna
-    una estrategia. Nunca entra al desborde «Todos los closers»."""
+    una estrategia. Nunca entra a «Todos los closers»."""
     r = buscar(d, 'roles', p.get('rol'))
     return bool(re.search('triage', js_str(r['nombre']), re.I)) if r else p.get('rol') == 'triage'
 

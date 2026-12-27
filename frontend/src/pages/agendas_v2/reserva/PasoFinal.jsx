@@ -6,7 +6,7 @@ import { CONTACTO, conOpciones, zonaInfo } from '../core/catalogos';
 import { buscar } from '../core/datos';
 import { calificar, personalizar } from '../core/formulario';
 import { textoRespuesta } from '../core/reserva';
-import { dtf, fechaTs, gmtTxt, horaTxt } from '../core/tiempo';
+import { dtf, fechaTs, horaTxt } from '../core/tiempo';
 import { fmt, mayus } from '../core/util';
 import { Avatar, Bandera, Icono } from '../ui/base';
 import NingunHorario from './NingunHorario';
@@ -35,7 +35,6 @@ export function Respuestas({ preguntas, resp, pais, nombre, asig, slot, d }) {
                     <span>
                         <b>{per ? per.nombre : 'Sin closer'}</b>
                         {asig.grupo ? ' · ' + asig.grupo.nombre : ''} · {asig.regla}
-                        {asig.desborde ? ' · Pasó a la siguiente estrategia por falta de lugar' : ''}
                     </span>
                 </div>
             )}
@@ -101,7 +100,7 @@ export function PasoListo({ ids, nombre, slot, s, dur, redir, preguntas, prueba,
                     <span className="rv-tk-dia" aria-hidden="true"><small>{mes}</small><b>{dnum}</b></span>
                     <div className="rv-tk-txt">
                         <p className="rv-tk-fecha">{fechaTs(t, s.tz)}</p>
-                        <p className="rv-tk-hora"><b>{horaTxt(t, s.tz)} – {horaTxt(t + dur * 60000, s.tz)}</b><span>{mayus(z.largo)} · {gmtTxt(s.tz)}</span></p>
+                        <p className="rv-tk-hora"><b>{horaTxt(t, s.tz)} – {horaTxt(t + dur * 60000, s.tz)}</b><span>{mayus(z.largo)}</span></p>
                     </div>
                 </div>
                 <div className="rv-tk-corte" aria-hidden="true" />

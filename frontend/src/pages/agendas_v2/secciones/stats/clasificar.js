@@ -18,6 +18,14 @@ export const SIN_SEGMENTO = { k: 'sin', letra: '–', c: 'var(--idle)' };
 export const segmentoDe = (l) => SEGMENTOS.find(s => s.k === l.segmento) || SIN_SEGMENTO;
 export const nombreSegmento = (k) => (k === 'sin' ? 'Sin segmento' : k === 'Alfa' ? 'Alfa' : 'Segmento ' + k);
 
+/** El segmento de los leads que recibe una estrategia, por su nombre («Segmento Alfa»); null si es otra cosa («Decide solo»). */
+export function segmentoDeGrupo(g) {
+    const m = /^segmento\s+(alfa|[a-d])$/i.exec(String((g && g.nombre) || '').trim());
+    return m ? SEGMENTOS.find(s => s.k.toLowerCase() === m[1].toLowerCase()) : null;
+}
+/** Color de una estrategia: el de su segmento. No depende del lugar en la lista: no hay orden entre ellas (ADR-W674). */
+export const colorGrupo = (g) => { const s = segmentoDeGrupo(g); return s ? s.c : g ? 'var(--fc-turquesa)' : 'var(--idle)'; };
+
 export const SESIONES = { closing: { n: 'Closing', c: 'var(--brand-secondary)' }, triage: { n: 'Triage', c: 'var(--fc-turquesa)' } };
 /** 'triage' si la atiende alguien de triage; si no, 'closing'. */
 export function sesionDeLead(d, l) { const p = buscar(d, 'personas', l.closer); return p && esTriage(d, p) ? 'triage' : 'closing'; }

@@ -67,7 +67,6 @@ export function armarReserva({ lead, evento, funnel, form, asig, slot, origen, s
         prioridad_id: asig && asig.grupo ? asig.grupo.id : null,
         prioridad_regla_id: asig ? asig.grupoRegla || null : null,
         regla_idx: asig ? asig.reglaIdx : null,
-        desborde: !!(asig && asig.desborde),
         nota: calificar(preguntas, resp),
         segmento_lead: form ? segmentar(form, resp) : null,
         descalificada,

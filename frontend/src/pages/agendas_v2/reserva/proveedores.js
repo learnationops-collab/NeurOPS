@@ -17,8 +17,6 @@
 //       slot null = lead que no califica (se registra sin horario). Rechaza con code 'ocupado' (otro
 //       tomó el horario), 'ya_tiene' (el lead ya tiene una agenda próxima, en err.agenda.inicio: se le
 //       pregunta y se repite con siYaTiene 'reprogramar' o 'adicional'), 'limite' o 'fallo'.
-//   sinHorarioAntes({evento, texto, resp, pais, origen, datosGuardados, respuestasGuardadas})  (solo API) ningún horario le
-//       sirve y no hay de respaldo: escribe cuándo puede y queda en su intento (ADR-W671).
 //   avance({evento, resp, pais, origen, enCalendario, datosGuardados, respuestasGuardadas})  (solo API) el lead avanzó un paso
 //       después de dejar sus datos: queda para Stats (dónde se caen). Nunca falla ni frena al lead.
 //   cargarEvento(funnelSlug, eventoSlug)   (solo API) → {evento, form, funnel}; rechaza 'no_disponible' o 'fallo'
@@ -118,7 +116,7 @@ export function proveedorPrueba(d, reservas, eventoId, grupo, conApi) {
             try {
                 const { data } = await api.post(`/agendas-v2/eventos/${seg(eventoId)}/prueba`, { grupo, ...(mas ? { mas: true } : {}) }, { signal });
                 const slots = (data && Array.isArray(data.slots) ? data.slots : []).filter(x => x && Number.isFinite(x.t)).map(x => ({ t: x.t, p: x.p || null, ...(x.extra ? { extra: true } : {}) }));
-                return { slots, aviso: '', hayMas: !!data.hay_mas, regla: data.regla || '', desborde: !!data.desborde, grupo: buscar(d, 'grupos', data.grupo) || null };
+                return { slots, aviso: '', hayMas: !!data.hay_mas, regla: data.regla || '', grupo: buscar(d, 'grupos', data.grupo) || null };
             } catch (e) { throw errorPublico(e); }
         },
     };
@@ -202,15 +200,6 @@ export function proveedorApi() {
                 const { data } = await api.post('/agendas-v2/publico/reservas', cuerpo, OPC);
                 return data;
             } catch (e) { throw errorPublico(e); }
-        },
-
-        async sinHorarioAntes({ evento, texto, resp, pais, origen, datosGuardados, respuestasGuardadas }) {
-            const cuerpo = {
-                texto, resp, pais, origen: origen || '',
-                ...(datosGuardados ? { datos_guardados: true } : {}), ...(respuestasGuardadas ? { respuestas_guardadas: true } : {}),
-            };
-            try { await api.post(`/agendas-v2/publico/eventos/${seg(evento.id)}/sin-horario`, cuerpo, OPC); }
-            catch (e) { throw errorPublico(e); }
         },
 
         // Ya agendó y avisa que ningún horario le sirve (ADR-W199): token = el que devolvió reservar.

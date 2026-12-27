@@ -100,7 +100,6 @@ def armar_reserva(*, lead, evento, funnel=None, form=None, asig=None, slot=None,
         'prioridad_id': asig['grupo']['id'] if asig and asig.get('grupo') else None,
         'prioridad_regla_id': (_de(asig, 'grupo_regla', 'grupoRegla') or None) if asig else None,
         'regla_idx': _de(asig, 'regla_idx', 'reglaIdx') if asig else None,
-        'desborde': bool(asig and asig.get('desborde')),
         'nota': calificar(preguntas, resp),
         'segmento_lead': segmentar(form, resp) if form else None,
         # No califica por una respuesta o porque la segmentación lo manda a «No califica».

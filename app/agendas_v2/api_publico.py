@@ -109,20 +109,6 @@ def avance(evento_id):
     return '', 204
 
 
-@bp.route('/eventos/<evento_id>/sin-horario', methods=['POST'])
-def sin_horario_antes(evento_id):
-    """{texto, resp, pais, origen, datos_guardados?, respuestas_guardadas?}: ningún horario le sirve y nadie de
-    respaldo tiene otro. Queda en su intento con lo que escribió, para que el equipo le escriba."""
-    if _excede('sin_horario'):
-        return _demasiados()
-    d = servicio.colecciones()
-    x = servicio.evento_publico(d, evento_id)
-    if not x:
-        return jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1]
-    error = sin_horario.guardar_sin_agendar(d, *x, _cuerpo())
-    return (jsonify({'code': error}), 400) if error else ('', 204)
-
-
 @bp.route('/reservas', methods=['POST'])
 def reservar():
     if _excede('reservas'):

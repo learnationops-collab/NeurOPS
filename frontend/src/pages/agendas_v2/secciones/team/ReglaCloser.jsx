@@ -65,7 +65,7 @@ export function Respaldo({ g }) {
     const guardar = (nuevos) => almacen.editar('grupos', g.id, { respaldo: nuevos.length ? { ps: nuevos } : {} }, true);
     return (
         <ReglaCloser nombre="Respaldo" icono="capas" ps={ps} ops={atienden(d).filter(p => !ps.includes(p.id) && !g.miembros.includes(p.id))}
-            ayuda="Sus horarios aparecen si el lead toca «Ningún horario me sirve» o si no queda ninguno. Si no tiene lugar esos días, se abren los siguientes, hasta 14. Esas agendas son suyas. Sin respaldo, el lead escribe cuándo puede."
+            ayuda="Sus horarios aparecen si el lead toca «Ningún horario me sirve» o si no queda ninguno. Si no tiene lugar esos días, se abren los siguientes, hasta 14. Esas agendas son suyas. Sin respaldo, ese botón no aparece."
             onSumar={v => guardar(ps.concat([v]))} onQuitar={id => guardar(ps.filter(x => x !== id))} />
     );
 }

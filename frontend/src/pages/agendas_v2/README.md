@@ -39,7 +39,7 @@ thalamus.css  Estilos del prototipo, encapsulados bajo .thalamus (generado con _
 Lo que el backend tiene que hacer, en el orden del plan (paso 2 aislado, paso 3 conectado):
 
 1. **Tablas `sched_*`** con el esquema de `core/normalizar.js`: funnels, formularios, personas, grupos (prioridades), eventos, roles, más reservas. Los límites (60 preguntas, 20 reglas, etc.) están ahí.
-2. **Portar `core/`** a `app/agendas_v2/` y hacer pasar los mismos casos de `core/nucleo.test.js`: puntaje, ruteo por reglas, horarios, asignación con desborde y publicación.
+2. **Portar `core/`** a `app/agendas_v2/` y hacer pasar los mismos casos de `core/nucleo.test.js`: puntaje, ruteo por reglas, horarios, asignación y publicación.
 3. **`POST /api/agendas-v2/reservas`** recibe el cuerpo de `armarReserva()` (`core/reserva.js`, `version: 1`). Antes de guardar, **revalida en una transacción** que el closer siga libre en ese rato. Si no lo está, responde con el código `ocupado` y la pantalla del lead ya lo maneja.
 4. **Ocupación real**: reservas propias más el free/busy de Google Calendar (hoy solo se escribe en Calendar, no se lee).
 5. **Paso 3**: volcar cada reserva en `FinancialAgenda` + `Appointment` con la forma que hoy manda n8n, y disparar Calendar con Meet, Discord y WhatsApp.
@@ -48,7 +48,7 @@ Lo que el backend tiene que hacer, en el orden del plan (paso 2 aislado, paso 3 
 ## Decisiones tomadas respecto del prototipo
 
 - **Ruteo** por reglas de respuesta → prioridad. La nota de 0 a 10 no rutea: es información para el closer y para Stats.
-- **Desborde**: si una prioridad no tiene closers con lugar, el lead pasa a la siguiente en orden y, si no hay ninguna, a todos los closers.
+- **Cada estrategia es de un segmento**: si no tiene lugar, el lead ve los horarios de su respaldo o ninguno; nunca pasa a otra (ADR-W674). «Todos los closers» queda solo para un formulario sin estrategias.
 - **Llenar en orden**: el lead ve solo la agenda del primer closer mientras le quede lugar en los próximos 7 días (`VENTANA_LLENAR_DIAS`).
 - **Repartir parejo**: cada horario va a quien tiene menos agendas por delante.
 - **Publicar** guarda una copia del evento y de su formulario. Editar un formulario no cambia los links en vivo hasta volver a publicar.

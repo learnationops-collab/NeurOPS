@@ -10,7 +10,8 @@ import { urlOk } from '../../core/normalizar';
 import { uid } from '../../core/util';
 import { Humo, HUMO_MARCA, Icono, Sx } from '../../ui/base';
 import { useOrdenable } from '../../ui/useOrdenable';
-import { colorNivel, mutarForm, opcionesPrioridad, setFormUi, useEnfocar } from './comun';
+import { mutarForm, opcionesPrioridad, setFormUi, useEnfocar } from './comun';
+import { colorGrupo } from '../stats/clasificar';
 import RuteoSimulador from './RuteoSimulador';
 import RuteoSinSegmentacion from './RuteoSinSegmentacion';
 import { FieldError, Grid, IconButton, Input, Segmented, Switch } from '../../../../components/standard';
@@ -38,9 +39,9 @@ function Revision({ avisos }) {
 const OP_NO = { v: NO_CALIFICA, n: 'No califica', icono: 'prohibido', color: 'var(--error)' };
 
 function Destino({ d, valor, onChange, label, extra = [] }) {
-    const gs = ordCol(d, 'grupos'), g = buscar(d, 'grupos', valor), i = gs.indexOf(g), no = valor === NO_CALIFICA;
+    const g = buscar(d, 'grupos', valor), no = valor === NO_CALIFICA;
     return (
-        <div className="destino" style={{ '--c': g ? colorNivel(i + 1) : no ? 'var(--error)' : 'var(--idle)' }}>
+        <div className="destino" style={{ '--c': g ? colorGrupo(g) : no ? 'var(--error)' : 'var(--idle)' }}>
             <span className="destino-flecha" aria-hidden="true"><Icono n="chevron-right" s={16} /></span>
             <Sx sm label={label} valor={g || no ? valor : ''} opciones={opcionesPrioridad(d).concat(no ? [OP_NO] : [], extra)} onChange={onChange} />
         </div>

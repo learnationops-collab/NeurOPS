@@ -179,14 +179,14 @@ describe('asignacion', () => {
         const b = asignacion(ctx(), datos({ roles, personas: [ana, beto], grupos: [{ ...g, pesos: { ana: 0, beto: 100 } }] }), { ahora: LUNES, cargaDe: pid => (pid === 'beto' ? 9 : 0) });
         expect(new Set(b.slots.map(s => s.p))).toEqual(new Set(['beto']));
     });
-    it('desborde: si la prioridad no tiene closers con lugar, pasa a la siguiente', () => {
+    it('si la estrategia no tiene closers con lugar, no pasa a la siguiente', () => {
         const d = datos({
             roles, personas: [ana, { ...beto, horario: {} }],
             grupos: [{ id: 'g1', nombre: 'Top', orden: 1, estrategia: 'llenar', miembros: ['beto'] }, { id: 'g2', nombre: 'General', orden: 2, estrategia: 'repartir', miembros: ['ana'] }],
         });
         const a = asignacion(ctx(), d, { ahora: LUNES });
-        expect(a.grupo.id).toBe('g2');
-        expect(a.desborde).toBe(true);
+        expect(a.grupo).toBeNull();
+        expect(a.slots).toEqual([]);
         expect(a.grupoRegla).toBe('g1');
     });
     it('persona fija: solo la agenda de esa persona', () => {
@@ -253,7 +253,7 @@ describe('reserva', () => {
         const r = armarReserva({
             lead: { preguntas, resp: { 'c-nombre': 'Ana Paz', 'c-telefono': '71234567', 'c-email': 'ANA@x.com', q1: 'a' }, pais: 'BO', tz: 'America/La_Paz' },
             evento: normalEvento('e', { nombre: 'Llamada', duracion: 45 }), funnel: null, form,
-            asig: { grupo: { id: 'g1' }, grupoRegla: 'g1', reglaIdx: 0, desborde: false }, slot: { t: LUNES, p: 'ana' }, origen: 'juan',
+            asig: { grupo: { id: 'g1' }, grupoRegla: 'g1', reglaIdx: 0 }, slot: { t: LUNES, p: 'ana' }, origen: 'juan',
         });
         expect(r.lead).toMatchObject({ nombre: 'Ana Paz', telefono: '+59171234567', email: 'ana@x.com' });
         expect(r.respuestas).toEqual([expect.objectContaining({ pregunta: '¿Cuánto?', respuesta: 'Mucho', puntos: 10 })]);

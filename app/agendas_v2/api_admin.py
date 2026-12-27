@@ -180,7 +180,7 @@ def fichas():
 @bp.route('/eventos/<evento_id>/prueba', methods=['POST'])
 def prueba_horarios(evento_id):
     """{grupo, mas?} → lo que vería un lead de esa prioridad en ese evento (la versión publicada, o el borrador
-    si nunca se publicó), salteando el formulario: {version, slots: [{t, p, extra?}], hay_mas, grupo, regla, desborde}.
+    si nunca se publicó), salteando el formulario: {version, slots: [{t, p, extra?}], hay_mas, grupo, regla}.
     No agenda nada."""
     if not ID_VALIDO.match(evento_id or ''):
         return jsonify({'message': 'Not found'}), 404

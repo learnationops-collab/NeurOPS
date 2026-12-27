@@ -2,7 +2,7 @@
 // de cada estrategia. Sin React, para poder probarlos.
 
 import { DIAS, aMin } from '../../core/catalogos';
-import { VENTANA_LLENAR_DIAS, miembrosValidos } from '../../core/asignacion';
+import { VENTANA_LLENAR_DIAS, deRespaldo, miembrosValidos } from '../../core/asignacion';
 import { buscar, tzEquipo } from '../../core/datos';
 import { claveDia, minutoDelDia, zonedToUtc } from '../../core/tiempo';
 import { pad } from '../../core/util';
@@ -262,5 +262,5 @@ export function textoEstrategia(d, g) {
 export function avisoPrioridad(d, g) {
     const ms = g.miembros.map(id => buscar(d, 'personas', id)).filter(Boolean);
     if (!ms.length || miembrosValidos(d, g).length) return '';
-    return 'Nadie tiene horario: los leads pasan a la siguiente estrategia con lugar y, si no hay, a todos los closers.';
+    return deRespaldo(d, g).length ? 'Nadie tiene horario: los leads ven solo los del respaldo' : 'Nadie tiene horario: estos leads no ven ninguno';
 }
