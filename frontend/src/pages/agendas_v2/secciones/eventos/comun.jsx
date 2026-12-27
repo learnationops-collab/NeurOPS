@@ -5,10 +5,11 @@ import { buscar, maxOrden, nombreOrigen, ord } from '../../core/datos';
 import { formDeEvento, linkEvento, pasosAgendamiento, slugLibre } from '../../core/eventos';
 import { slugify } from '../../core/util';
 import { almacen, usePermisos } from '../../data/hooks';
+import { useFoto } from '../../../../sesion/fotos';
 import { Icono } from '../../ui/base';
 import { ui } from '../../ui/estadoUi';
 import { copiarTexto } from '../../ui/toast';
-import { Input, Status } from '../../../../components/standard';
+import { Avatar, Input, Status } from '../../../../components/standard';
 
 // Slug de un origen en el link (?o=...): el nombre del setter o del origen.
 export function slugOrigen(d, o) { return slugify(nombreOrigen(d, o)) || o.id; }
@@ -43,6 +44,8 @@ export function settersDe(f, sts) {
 export const codigoSetter = s => s.codigo || slugify(s.nombre);
 export const urlSetter = (d, e, s) => window.location.origin + '/agendas-v2' + linkEvento(d, e) + '?o=' + codigoSetter(s);
 
+function CaraSetter({ s }) { return <Avatar name={s.nombre} photo={useFoto(s.id)} size="xs" />; }
+
 /**
  * «Links de setters» de un evento de un funnel de setting: uno por setter del funnel, para copiar y mandar.
  * La agenda que entra por ese link queda a nombre del setter.
@@ -58,7 +61,7 @@ export function LinksSetters({ d, e, compacto = false }) {
             : sts.map(s => (
                 <button key={s.id} type="button" className="ls-b" data-nav="" title={'Copiar ' + urlSetter(d, e, s)}
                     aria-label={'Copiar link de ' + s.nombre} onClick={() => copiarTexto(urlSetter(d, e, s), 'Link de ' + s.nombre + ' copiado')}>
-                    <b>{s.nombre}</b>{!compacto && <span>?o={codigoSetter(s)}</span>}<Icono n="copiar" s={13} />
+                    <CaraSetter s={s} /><b>{s.nombre}</b>{!compacto && <span>?o={codigoSetter(s)}</span>}<Icono n="copiar" s={13} />
                 </button>
             ));
     return (
@@ -80,8 +83,9 @@ function irAlPaso(d, e, k, ok) {
 }
 
 // Lo que le falta a un evento para recibir agendas (solo lo pendiente); tocarlo lleva a resolverlo.
-export function PasosPendientes({ d, e }) {
-    const pend = pasosAgendamiento(d, e).filter(p => !p.ok);
+// `sinEstado`: sin el paso de publicar, donde el estado ya está a la vista.
+export function PasosPendientes({ d, e, sinEstado }) {
+    const pend = pasosAgendamiento(d, e).filter(p => !p.ok && !(sinEstado && p.k === 'publicado'));
     if (!pend.length) return null;
     return (
         <ol className="fu-pasos" aria-label={'Lo que le falta a ' + e.nombre}>
@@ -107,7 +111,7 @@ export function graciasPorDefecto(d) {
 export function crearEvento(d, nombre, { funnel, cm } = {}) {
     nombre = String(nombre || '').replace(/\s+/g, ' ').trim();
     if (!nombre) return null;
-    const fu = funnel || (ord(d, 'funnels')[0] || {}).id || '', fo = ord(d, 'formularios')[0];
+    const fu = funnel || (ord(d, 'funnels').find(f => !f.archivado) || {}).id || '', fo = ord(d, 'formularios')[0];
     const datos = {
         nombre, funnel: fu, formulario: fo ? fo.id : '', duracion: 45, activo: true, publicado: '',
         gracias: cm ? '' : graciasPorDefecto(d),
@@ -117,6 +121,7 @@ export function crearEvento(d, nombre, { funnel, cm } = {}) {
     if (cm) { datos.persona = cm.id; slug = slugify(cm.nombre + '-' + nombre); }
     datos.slug = slugLibre(d, { id: null, funnel: datos.funnel }, slug || 'evento');
     const id = almacen.crear('eventos', datos);
+    ui.set({ evCuales: 'activos' });
     abrirEvento(id);
     return id;
 }

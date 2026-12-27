@@ -19,7 +19,7 @@ export const EST_DEF = {
     ver: 'dia', forma: 'curva', separar: '', promedio: false, ...recordado,
 };
 // Solo de la lista de Agendas.
-const LISTA_DEF = { q: '', seg: '', sesion: '', cuales: 'nuevas', orden: 't', asc: false };
+const LISTA_DEF = { q: '', seg: '', sesion: '', estado: '', cuales: 'nuevas', orden: 't', asc: false };
 
 export function useFiltros() {
     const estado = useUi();

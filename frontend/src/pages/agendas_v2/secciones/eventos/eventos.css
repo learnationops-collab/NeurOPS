@@ -1,0 +1,49 @@
+/* Eventos: una tarjeta por calendario, compacta. Todo bajo .thalamus. */
+.thalamus .evt-grid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.thalamus .evt{display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px 16px;border-radius:20px;min-width:0}
+.thalamus .evt--archivado:not(:hover,:focus-within){opacity:.72}
+.thalamus .evt-cab{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.thalamus .evt-nom{flex:1;min-width:0;text-align:left;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.thalamus .evt-nom:hover{color:var(--brand-secondary)}
+.thalamus .evt-cab .ui-status{flex:none;font-size:10px}
+.thalamus .evt-link{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin-top:-4px;padding:3px 0;font-size:12px;font-weight:600;color:var(--text-muted);text-align:left}
+.thalamus .evt-link svg{flex:none;opacity:.6;transition:opacity .16s}
+.thalamus .evt-link:hover{color:var(--text-on-surface)}
+.thalamus .evt-link:hover svg{opacity:1;color:var(--brand-secondary)}
+.thalamus .evt-datos{display:flex;align-items:center;gap:var(--s3);min-width:0;font-size:12px;font-weight:600;color:var(--text-muted)}
+.thalamus .evt-datos > *{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.thalamus .evt-datos svg{flex:none;opacity:.7}
+.thalamus .evt-funnel{color:var(--text-on-surface);font:inherit}
+.thalamus .evt-funnel i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.thalamus button.evt-funnel{padding:3px 0}
+.thalamus button.evt-funnel:hover{color:var(--brand-secondary)}
+.thalamus .evt-min{flex:none}
+.thalamus .evt .ls-b{height:28px;padding:0 9px 0 4px}
+.thalamus .evt .ls-b > .ui-avatar{width:20px;height:20px}
+.thalamus .evt .ls--compacto{grid-template-columns:minmax(0,1fr)}
+.thalamus .evt .ls--compacto .ls-tit{display:none}
+.thalamus .evt-pie{display:flex;align-items:center;gap:var(--s3);margin-top:auto;padding-top:4px;min-width:0}
+.thalamus .evt-caras{display:flex;align-items:center;min-width:0;font-size:12.5px}
+.thalamus .evt-caras .ui-avatar.ui-avatar{border-radius:50%;box-shadow:0 0 0 2px var(--bg-element)}
+.thalamus .evt-caras .ui-avatar + .ui-avatar{margin-left:-7px}
+.thalamus .evt-caras b{margin-left:8px;font-weight:700}
+.thalamus .evt-mas{margin-left:6px;font-size:12px;font-weight:800;color:var(--text-muted)}
+.thalamus .evt-acc{display:flex;gap:4px;margin-left:auto;flex:none}
+.thalamus .evt-vacio{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s3);padding:10px 12px 10px 16px;border-radius:20px}
+
+.thalamus .evt-grupo{display:flex;align-items:center;gap:var(--s2);min-height:34px;padding:0 4px;margin-bottom:-6px}
+.thalamus .evt-grupo-acc{display:flex;gap:4px;margin-left:auto}
+
+.thalamus .ev-agr .ui-seg__item{padding:0 11px}
+@media (max-width:600px){.thalamus .evt-acc{gap:6px}}
+
+/* La fila del título entra en un renglón: en pantallas medianas «+ Funnel» queda en íconos. */
+.thalamus .ev-funnel svg:last-child{display:none}
+@media (max-width:1180px){
+  .thalamus .ev-top{gap:8px}
+  .thalamus .ev-agr .ui-seg__item.ui-seg__item{padding:0 9px}
+  .thalamus .ev-funnel.ui-btn{padding:0 12px;gap:5px}
+  .thalamus .ev-funnel span{display:none}
+  .thalamus .ev-funnel svg:last-child{display:block}
+  .thalamus .ev-top .ui-entry.crear-barra{flex-basis:196px}
+}

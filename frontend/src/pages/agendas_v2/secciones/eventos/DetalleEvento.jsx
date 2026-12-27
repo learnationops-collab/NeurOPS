@@ -41,7 +41,7 @@ export default function DetalleEvento({ e, ev }) {
 
     const barra = (
             <div className="barra">
-                <Button icon={<Icono n="volver" />} data-nav="" onClick={cerrar}>Funnels</Button>
+                <Button icon={<Icono n="volver" />} data-nav="" onClick={cerrar}>Eventos</Button>
                 <Segmented label="Vista" style={{ marginInline: 'auto' }} itemProps={{ 'data-nav': '' }} value={ev.tab === 'flujo' ? 'flujo' : 'config'} onChange={tab}
                     options={[{ value: 'config', label: 'Configuración', icon: <Icono n="ajustes" /> }, { value: 'flujo', label: 'Flujo', icon: <Icono n="flujo" /> }]} />
                 <div className="barra-der ev-acc">

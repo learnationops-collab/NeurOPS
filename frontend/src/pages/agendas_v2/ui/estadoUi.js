@@ -18,6 +18,8 @@ let estado = {
     recurso: 'formularios', // pestaña de Forms: 'formularios' | 'gracias'
     gracias: null,          // {id, pantalla:'gracias'|'plan'} página de gracias abierta en su editor
     ev: null,               // {id, tab:'config'|'flujo'} evento abierto
+    evAgrupar: 'nada',      // Eventos: 'nada' (un calendario por tarjeta) | 'funnel' | 'formulario'
+    evCuales: 'activos',    // Eventos: 'activos' | 'archivados'
     team: { tab: 'personas', horario: null },  // horario: id de la persona con el modal de horario abierto
     funnel: null,           // modal del funnel: {id} para editarlo, {} para crear uno
     conf: null,             // Configuración abierta: {tab}

@@ -39,7 +39,8 @@ export function Segmented({ value, options, onChange, size = 'md', orientation =
 }
 
 /**
- * Desplegable propio. options: [{ value, label, icon?, iconColor?, meta? }]; value '' = opción vacía.
+ * Desplegable propio. options: [{ value, label, short?, icon?, iconColor?, meta? }]; value '' = opción vacía.
+ * `short`: lo que dice el botón con esa opción elegida («Estado», y en la lista «Todos los estados»).
  * Teclado: flechas, Home/End, Enter/Espacio, Escape y escribir para saltar. Los atributos extra van
  * al botón; si lleva data-nav, también las opciones (para que sigan activas en solo lectura).
  * `multiple`: `value` es una lista y cada opción se tilda o destilda sin cerrar la lista (se cierra con Escape o
@@ -115,7 +116,7 @@ export function Select({ value, options, onChange, size = 'md', label, id, style
                 onClick={() => { if (abierto) cerrar(false); else { setAct(idx); setAbierto(true); } }} onKeyDown={tecla}>
                 {sel && sel.icon && <span className="ui-select__icon" style={{ color: sel.iconColor || 'var(--ui-brand)' }}>{sel.icon}</span>}
                 <span className={clsx('ui-select__value', (multiple ? !sel : sel && !sel.value) && 'ui-select__value--empty')}>
-                    {multiple ? (sel ? sel.label : placeholder) : sel ? sel.label : ''}
+                    {multiple ? (sel ? sel.label : placeholder) : sel ? sel.short ?? sel.label : ''}
                 </span>
                 {multiple && varias.length > 1 && <span className="ui-select__mas">+{varias.length - 1}</span>}
                 <Svg d={CHEVRON} s={14} />

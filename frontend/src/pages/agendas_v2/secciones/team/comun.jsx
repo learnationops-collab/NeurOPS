@@ -62,10 +62,10 @@ export function CampoNombre({ valor, onGuardar, ...rest }) {
 }
 
 /**
- * Caja de crear (la del prototipo). o: {vacio, tit, soloTit, ph, onCrear(nombre) → error|'' , sug, nav, bloqueado}
+ * Caja de crear lo primero, en el centro. o: {tit, soloTit, ph, onCrear(nombre) → error|'' , sug, nav, bloqueado}
  * `nav` deja el campo activo aunque la vista sea de solo lectura (Sumar personas es otro permiso).
  */
-export function Compo({ vacio, tit, soloTit, ph, onCrear, sug, nav, bloqueado, id = 'nuevo-nombre' }) {
+export function Compo({ tit, soloTit, ph, onCrear, sug, nav, bloqueado, id = 'nuevo-nombre' }) {
     const [val, setVal] = useState('');
     const [err, setErr] = useState('');
     const enviar = (e) => {
@@ -76,11 +76,11 @@ export function Compo({ vacio, tit, soloTit, ph, onCrear, sug, nav, bloqueado, i
     };
     const extra = { 'data-nav': nav ? '' : undefined, disabled: bloqueado || undefined, className: bloqueado ? 'bloq' : undefined };
     return (
-        <section className={'compo caja' + (vacio ? ' compo--solo' : '')}>
+        <section className="compo caja compo--solo">
             <Humo clase="humo--hero" cols={HUMO_MARCA} />
             <div className="compo-txt">
                 <span className="compo-icono"><Icono n="plus" s={19} /></span>
-                <div style={{ display: 'grid', gap: 4 }}><h2 className="t-h3">{vacio ? soloTit : tit}</h2></div>
+                <div style={{ display: 'grid', gap: 4 }}><h2 className="t-h3">{soloTit}</h2></div>
             </div>
             <div className="compo-accion">
                 <InputGroup as="form" invalid={err} noValidate onSubmit={enviar}>

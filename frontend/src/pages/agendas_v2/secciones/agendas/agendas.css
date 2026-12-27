@@ -1,0 +1,96 @@
+/* La lista de Agendas. Todo bajo .thalamus. */
+.thalamus .ui-entry.ag-q{flex:0 1 240px;min-width:0;height:44px}
+.thalamus .est-barra--corta{gap:7px}
+.thalamus .est-barra--corta .ui-select.ui-select{flex:1 1 82px;padding:0 8px;gap:4px;font-size:12.5px}
+.thalamus .est-barra--corta .ui-select > svg{width:12px;height:12px;flex:none}
+.thalamus .est-barra--corta .ui-select:not(:has(.ui-select__value--empty)){border-color:var(--brand-secondary)}
+.thalamus .est-barra--corta .ui-select:not(:has(.ui-select__value--empty)) > svg{display:none}
+.thalamus .est-barra--corta .ui-select.ui-select[aria-label^="Estado"]:not(:has(.ui-select__value--empty)){flex:1.25 1 104px}
+.thalamus .est-barra--corta .ui-select[aria-label^="Estado"] .ui-select__icon{display:none}
+.thalamus .est-barra--corta .ui-select.ui-select[aria-label^="Procedencia"]{flex:1.3 1 112px}
+.thalamus .est-barra--corta .ui-select.ui-select[aria-label^="Segmento"]{flex:1.15 1 98px}
+.thalamus .est-barra--corta .ui-seg__item.ui-seg__item{padding-inline:9.5px}
+.thalamus .est-barra--corta .ui-seg__item.ui-seg__item[aria-haspopup][aria-pressed="false"]{gap:0;font-size:0}
+.thalamus .ag-tc,.thalamus .ag-cara > i{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;font-style:normal;font-size:10px;font-weight:900;line-height:1;color:var(--page-base);background:var(--c)}
+.thalamus .seg-letra--xs{width:20px;height:20px;border-radius:7px;font-size:11px}
+
+.thalamus .ag-caja{border-radius:22px;background:var(--mat-1);border:1px solid var(--border-subtle);overflow:hidden}
+.thalamus .ag-tabla{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13.5px}
+.thalamus .ag-c-seg{width:62px}
+.thalamus .ag-c-persona{width:17%}
+.thalamus .ag-c-proc{width:15%}
+.thalamus .ag-c-t{width:148px}
+.thalamus .ag-c-inicio{width:116px}
+.thalamus .ag-c-estado{width:134px}
+.thalamus .ag-tabla thead th{padding:0;text-align:left;border-bottom:1px solid var(--border-main)}
+.thalamus .ag-tabla thead button{display:flex;align-items:center;gap:3px;width:100%;height:40px;padding:0 8px;font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.thalamus .ag-tabla thead button svg{flex:none;opacity:0;transition:opacity .16s}
+.thalamus .ag-tabla thead button:hover svg{opacity:.6}
+.thalamus .ag-tabla thead th:not([aria-sort="none"]) button{color:var(--text-on-surface)}
+.thalamus .ag-tabla thead th:not([aria-sort="none"]) svg{opacity:1;color:var(--brand-secondary)}
+.thalamus .ag-tabla .ag-c-seg button{padding-left:16px}
+.thalamus .ag-tabla tbody tr{cursor:pointer;transition:background-color .14s;animation:lnAparece .35s ease backwards;animation-delay:var(--d)}
+.thalamus .ag-tabla tbody tr:hover{background:var(--mat-1)}
+.thalamus .ag-tabla tbody tr + tr > *{border-top:1px solid var(--border-subtle)}
+.thalamus .ag-tabla tbody :is(td,th){height:50px;padding:0 8px;text-align:left;vertical-align:middle;font-weight:500;white-space:nowrap}
+.thalamus .ag-tabla tbody td:first-child{padding-left:16px}
+.thalamus .ag-tabla tbody th button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:700;text-align:left}
+.thalamus .ag-tabla em{font-style:normal;color:var(--text-muted)}
+.thalamus .ag-tabla th em{display:block;font-size:11.5px;font-weight:600;line-height:1.1}
+.thalamus .ag-tabla td.num{color:var(--text-muted)}
+.thalamus .ag-quien,.thalamus .ag-proc{display:flex;align-items:center;gap:14px;min-width:0}
+.thalamus .ag-proc{gap:8px}
+.thalamus .ag-proc > i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.thalamus .ag-cara{position:relative;flex:none;display:grid;min-width:30px;min-height:30px}
+.thalamus .ag-cara .ui-avatar--sm{width:30px;height:30px}
+.thalamus .ag-cara > i{position:absolute;right:-9px;bottom:-6px;box-shadow:0 0 0 2px var(--bg-surface)}
+
+/* De cuándo agendó a la sesión: el riel se llena con el tiempo que ya pasó. */
+.thalamus .ag-via{display:flex;align-items:center;gap:8px;font-size:13px}
+.thalamus .ag-riel{position:relative;flex:1;height:2px;min-width:18px;border-radius:2px;background:var(--border-control)}
+.thalamus .ag-riel i{position:absolute;inset:0;border-radius:2px;background:var(--c);transform:scaleX(var(--p));transform-origin:left}
+.thalamus .ag-riel b{position:absolute;top:-3px;left:calc(var(--p) * (100% - 8px));width:8px;height:8px;border-radius:50%;background:var(--c)}
+.thalamus .ag-ses{display:flex;align-items:center;gap:8px;color:var(--text-on-surface)}
+.thalamus .ag-ses b{font-weight:800}
+.thalamus .ag-hoja{flex:none;display:grid;width:30px;height:32px;border-radius:8px;overflow:hidden;text-align:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.thalamus .ag-hoja i{font-style:normal;font-size:9px;font-weight:800;line-height:11px;color:var(--page-base);background:var(--c)}
+.thalamus .ag-hoja b{font-size:14px;line-height:19px;font-weight:800}
+.thalamus .ag-ses--fue{color:var(--text-muted)}
+.thalamus tr:has(.ag-ses--fue) .ag-riel{opacity:.4}
+.thalamus .ag-estado{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.thalamus .ag-estado i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.thalamus .ag-tabla tbody tr.ag-nueva th{position:relative}
+.thalamus .ag-tabla tbody tr.ag-nueva td:first-child{box-shadow:inset 3px 0 0 var(--brand-secondary)}
+.thalamus .ag-mas{display:grid;place-items:center;padding:var(--s4);border-top:1px solid var(--border-subtle)}
+
+@media (prefers-reduced-motion:no-preference){
+  .thalamus .ag-riel i{animation:agRiel .7s var(--ease-out,ease-out) calc(var(--d) + .1s) backwards}
+  .thalamus tr[data-e="en_curso"] .ag-estado i{animation:agLate 1.6s ease-out infinite}
+  .thalamus .ag-tabla tr[data-e="pendiente"]:hover .ag-estado svg path{animation:agReloj 1.2s linear infinite;transform-origin:12px 12px}
+  .thalamus .ag-tabla tbody tr.ag-nueva{animation:agNueva 3.2s ease-out}
+}
+@keyframes agRiel{from{transform:scaleX(0)}}
+@keyframes agReloj{to{transform:rotate(360deg)}}
+@keyframes agLate{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes agNueva{0%{background:var(--brand-secondary);opacity:0}12%{opacity:1}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.thalamus .ag-caja *{animation:none!important;transition:none!important}}
+
+@container (max-width:1040px){.thalamus .ag-ape{display:none}.thalamus .ag-c-persona{width:112px}.thalamus .ag-c-proc{width:138px}}
+
+/* Teléfono: tres renglones, sin encabezado. */
+@container (max-width:760px){
+  .thalamus .ag-tabla thead{display:none}
+  .thalamus .ag-tabla,.thalamus .ag-tabla tbody{display:block}
+  .thalamus .ag-tabla tbody tr{display:grid;grid-template-columns:28px minmax(0,1fr) 118px;gap:8px 10px;align-items:center;padding:12px 14px}
+  .thalamus .ag-tabla tbody tr > :is(td,th):is(td,th){height:auto;padding:0;border:0}
+  .thalamus .ag-tabla tbody tr + tr{border-top:1px solid var(--border-subtle)}
+  .thalamus .ag-tabla tbody td[data-l="Segmento"]:first-child{grid-area:1 / 1;padding:0}
+  .thalamus .ag-tabla tbody th{grid-area:1 / 2}
+  .thalamus .ag-tabla td[data-l="Estado"]{grid-area:1 / 3}
+  .thalamus .ag-tabla td[data-l="Con quién"]{grid-area:2 / 1 / 3 / 3}
+  .thalamus .ag-tabla td[data-l="Sesión"]{grid-area:2 / 3}
+  .thalamus .ag-tabla td[data-l="Procedencia"]{grid-area:3 / 1 / 4 / 3}
+  .thalamus .ag-tabla td[data-l="Agendó"]{grid-area:3 / 3}
+  .thalamus .ag-riel{display:none}
+}
+@media (max-width:600px){.thalamus .ui-entry.ag-q{flex:1 1 140px}.thalamus .est-barra--corta > .ui-select.ui-select{flex:1 1 calc(33% - 6px)}}

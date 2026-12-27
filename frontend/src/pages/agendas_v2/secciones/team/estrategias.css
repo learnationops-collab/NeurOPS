@@ -1,0 +1,134 @@
+/* Team › Estrategias. Todo bajo .thalamus. */
+.thalamus .ayuda{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--border-control);font-size:11px;font-weight:800;line-height:1;color:var(--text-muted);cursor:help;position:relative;transition:color .16s,border-color .16s,background-color .16s}
+.thalamus .ayuda::after{content:"";position:absolute;inset:-9px}
+.thalamus .ayuda:is(:hover,:focus-visible){color:var(--text-on-surface);border-color:var(--brand-secondary);background:var(--brand-secondary-surface)}
+
+.thalamus .pr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px 12px;padding:12px 14px;container-type:inline-size;overflow:hidden;border-radius:22px}
+.thalamus .pr-orden{grid-row:1 / span 2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.thalamus .pr-n{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent)}
+.thalamus .pr-cab{display:flex;align-items:center;gap:8px;min-width:0}
+.thalamus .pr-nom{flex:1 1 140px;min-width:0;height:34px;margin-left:-8px;padding:0 8px;border-radius:10px;border:1px solid transparent;background:none;outline:none;font-size:17px;font-weight:900;letter-spacing:-.015em;text-overflow:ellipsis}
+.thalamus .pr-nom:hover{border-color:var(--border-subtle)}
+.thalamus .pr-nom:focus{border-color:var(--focus-blue);background:var(--bg-input)}
+.thalamus .pr-est button svg,.thalamus .pr-est button[aria-pressed="true"] svg{color:var(--ec)}
+.thalamus .pr-cuerpo{display:flex;align-items:center;gap:12px;min-width:0}
+.thalamus .pr-reglas{display:flex;gap:6px;margin-left:auto;flex:none}
+.thalamus .pr-aviso{grid-column:2;display:flex;gap:7px;margin:0;font-size:12.5px;font-weight:600;color:var(--warning)}
+.thalamus .pr-aviso svg{flex:none;margin-top:1px}
+.thalamus .pr-borrar{grid-column:1 / -1}
+
+/* Entre una estrategia y la siguiente: cuándo se baja. */
+.thalamus .pr-sigue{display:flex;align-items:center;gap:8px;height:20px;margin:-6px 0 -6px 30px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.thalamus .pr-sigue svg{color:var(--pc)}
+.thalamus .rp-igual{flex:none;align-self:center}
+@media (prefers-reduced-motion:no-preference){.thalamus .pr:hover + .pr-sigue svg{animation:prSigue .7s ease-in-out infinite alternate}}
+@keyframes prSigue{to{transform:translateY(3px)}}
+
+/* En orden: uno detrás del otro. */
+.thalamus .pr-flujo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;min-width:0}
+.thalamus .pr-flujo:empty{display:none}
+.thalamus .pr-flujo.lista--h{padding:0;margin:0}
+.thalamus .pm{position:relative;display:flex;align-items:center;gap:8px;height:46px;padding:0 10px 0 6px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,var(--bg-element));border:1px solid color-mix(in srgb,var(--c) 34%,transparent);transition:border-color .15s}
+.thalamus .pm:hover{border-color:var(--c)}
+.thalamus .pm:not(:first-child)::before{content:"";position:absolute;left:-17px;top:50%;width:7px;height:7px;border-top:2px solid var(--text-muted);border-right:2px solid var(--text-muted);transform:translateY(-50%) rotate(45deg)}
+.thalamus .pm .pm-grip{opacity:.55}
+.thalamus .pm-grip{width:14px;height:30px;margin-right:-4px}
+.thalamus .pm-av{position:relative;flex:none}
+.thalamus :is(.pm-av,.rp) .ui-avatar--sm{width:32px;height:32px;border-radius:50%;font-size:11px}
+.thalamus .pm-num{position:absolute;right:-5px;bottom:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;background:var(--text-on-surface);color:var(--page-base);border:2px solid var(--bg-surface)}
+.thalamus .pm-txt{display:grid;gap:3px;line-height:1.1;min-width:0}
+.thalamus .pm-txt b{font-size:13.5px;font-weight:800;white-space:nowrap}
+.thalamus .pm-txt .nivel{height:auto;padding:0;border:0;background:none;gap:1px}
+.thalamus .pm-txt .nivel svg{width:10px;height:10px}
+.thalamus .pm-aviso{color:var(--warning);display:grid;flex:none}
+.thalamus .pm-x{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--text-muted);opacity:0;transition:opacity .15s,background-color .15s}
+.thalamus :is(.pm,.rp-parte):hover .pm-x,.thalamus .pm-x:focus-visible{opacity:1}
+.thalamus .pm-x:hover{background:var(--error-surface);color:var(--error)}
+@media (hover:none){.thalamus .pm-x{opacity:1}}
+
+/* Distribuida: la barra. Cada parte crece con su porcentaje. */
+.thalamus .rp{flex:1 1 300px;min-width:0;display:flex;gap:4px;height:46px}
+.thalamus .rp-parte{position:relative;flex:1 1 0;min-width:92px;container-type:inline-size;border-radius:14px;background:color-mix(in srgb,var(--c) 26%,var(--bg-element));border:1px solid color-mix(in srgb,var(--c) 46%,transparent);transition:flex-grow .35s var(--spring)}
+.thalamus .rp--moviendo .rp-parte{transition:none}
+.thalamus .rp-in{display:flex;align-items:center;gap:8px;height:100%;padding:0 10px 0 6px;overflow:hidden}
+.thalamus .rp-in > b{flex:0 1 auto;font-size:13.5px;font-weight:800}
+.thalamus .rp-num{display:inline-flex;align-items:center;margin-left:auto;flex:none;font-size:15px;font-weight:800;cursor:text}
+.thalamus .rp-num input{width:34px;height:30px;padding:0 3px;border:1px solid transparent;border-radius:9px;background:none;outline:none;text-align:right;font:inherit;color:inherit}
+.thalamus .rp-num input{padding-right:1px}
+.thalamus .rp-igual{font-size:16px;font-weight:800}
+.thalamus .rp-num:hover input:enabled{background:var(--bg-input);border-color:var(--border-control)}
+.thalamus .rp-num input:focus{background:var(--bg-input);border-color:var(--focus-blue)}
+.thalamus .rp-in .pm-x{position:absolute;left:20px;top:-1px;width:18px;height:18px;background:var(--bg-surface);border:1px solid var(--border-control)}
+@container (max-width:136px){.thalamus .rp-in > b{display:none}}
+@container (max-width:116px){.thalamus .rp-in{padding:0 7px 0 5px;gap:3px}.thalamus .rp-num{font-size:13px}.thalamus .rp-num input{width:28px}.thalamus .rp .rp-in .ui-avatar--sm{width:26px;height:26px;font-size:9.5px}}
+.thalamus .rp-div{position:absolute;z-index:2;right:-13px;top:0;width:20px;height:100%;display:grid;place-items:center;cursor:ew-resize;touch-action:none;outline:none}
+.thalamus .rp-div::before{content:"";width:6px;height:24px;border-radius:6px;background:var(--text-on-surface);box-shadow:0 0 0 3px var(--bg-surface);transition:height .18s var(--spring)}
+.thalamus .rp-div:is(:hover,:focus-visible)::before,.thalamus .rp--moviendo .rp-div::before{height:36px}
+.thalamus .rp-div.rp-div:focus-visible{outline:none;box-shadow:none}
+.thalamus .rp-div:focus-visible::before{box-shadow:0 0 0 3px var(--focus-blue)}
+
+/* Sumar closer: con el equipo ya armado, solo el «+». */
+.thalamus .pm-sumar{flex:none}
+.thalamus .pm-sumar :is(.sx,.ui-select.ui-select){height:44px;border-radius:999px;border-style:dashed;padding:0 14px;background:none;box-shadow:none}
+.thalamus .barra-sumar{flex:1 1 auto}
+.thalamus .ui-header__bar:has(> .barra-sumar){order:2;flex:0 1 270px;margin-left:var(--s3)}
+
+/* Mínimo diario y Respaldo. */
+.thalamus .rg{display:grid;gap:3px;align-content:center;min-width:112px;padding:5px 10px 7px;border-radius:14px;border:1px solid transparent}
+.thalamus .rg--on{border-color:color-mix(in srgb,var(--pc) 38%,transparent);background:color-mix(in srgb,var(--pc) 9%,transparent)}
+.thalamus .rg--on .rg-tit{color:var(--text-on-surface)}
+.thalamus .rg-tit > svg{color:var(--pc)}
+.thalamus .rg-nadie{font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.thalamus .rg-tit{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text-muted)}
+.thalamus .rg-tit .ayuda{width:15px;height:15px;font-size:9.5px}
+.thalamus .rg-que{display:flex;align-items:center;gap:4px;height:28px}
+.thalamus .rg-p{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 3px;border-radius:99px;background:var(--bg-element);border:1px solid var(--border-subtle);font-size:12.5px}
+.thalamus .rg-p b{font-weight:700;max-width:90px}
+.thalamus .rg-p button{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--text-muted)}
+.thalamus .rg-p button:hover{background:var(--error-surface);color:var(--error)}
+.thalamus .rg-sumar.ui-select.ui-select{height:28px;padding:0 9px;font-size:12.5px}
+.thalamus .rg-sumar--otro.ui-select.ui-select{width:28px;padding:0;justify-content:center;border-radius:50%}
+.thalamus .rg-sumar--otro.ui-select :is(.ui-select__value,.ui-select__value ~ svg){display:none}
+.thalamus .rg-n{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.thalamus .rg-n .ui-stepper{transform:scale(.86);transform-origin:left center;margin-right:-14px}
+
+/* El dibujo de cada estrategia. */
+.thalamus .gl{flex:none;overflow:visible}
+.thalamus .gl-caja{fill:none;stroke:var(--border-control);stroke-width:1.5}
+.thalamus .gl-lleno{fill:var(--a);transform-box:fill-box;transform-origin:bottom}
+.thalamus .gl-lleno--1{fill:var(--b);transform:scaleY(.35)}
+.thalamus .gl-via{fill:none;stroke:var(--border-control);stroke-width:1.5;stroke-linecap:round}
+.thalamus .gl-lead--a{fill:var(--a);offset-path:path("M4 18H16C24 18 24 9 32 9H48")}
+.thalamus .gl-lead--b{fill:var(--b);offset-path:path("M4 18H16C24 18 24 27 32 27H48")}
+.thalamus .gl-lead{offset-distance:calc(var(--i) * 22% + 8%)}
+@media (prefers-reduced-motion:no-preference){
+  .thalamus .gl-lleno{animation:glLlena 2.4s var(--ease-out,ease-out) 2 both}
+  .thalamus .gl-lleno--1{animation-name:glLlena1}
+  .thalamus .gl-hora{animation:glHora 2.4s ease-out calc(var(--i) * .09s) 2 both}
+  .thalamus .gl-lead{animation:glLead 2.4s linear calc(var(--i) * -.48s) 2 both}
+  .thalamus .pr:hover :is(.gl-lleno,.gl-hora,.gl-lead){animation-iteration-count:infinite}
+}
+@keyframes glLlena{0%{transform:scaleY(.06)}45%,100%{transform:scaleY(1)}}
+@keyframes glLlena1{0%,45%{transform:scaleY(.06)}90%,100%{transform:scaleY(.6)}}
+@keyframes glHora{0%{opacity:.15}20%,100%{opacity:1}}
+@keyframes glLead{0%{offset-distance:0%;opacity:0}12%,88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.thalamus .rp-parte{transition:none}}
+
+@container (max-width:900px){
+  .thalamus .pr-cuerpo{flex-wrap:wrap;row-gap:8px}
+  .thalamus .pr-reglas{margin-left:0;flex:1 1 100%;flex-wrap:wrap}
+  .thalamus .rg{display:flex;align-items:center;gap:10px;padding:3px 10px;margin-left:-10px}
+  .thalamus .rg + .rg{margin-left:0}
+}
+@container (max-width:680px){
+  .thalamus .pr-cab{flex-wrap:wrap}
+  .thalamus .pr-est{order:5;max-width:calc(100% - 30px)}
+  .thalamus .pr-cab > .ayuda{order:6}
+  .thalamus .gl{display:none}
+  .thalamus .pr-orden{grid-row:1}
+  .thalamus .pr-cuerpo{grid-column:1 / -1}
+  .thalamus .rg{margin-left:0;padding:4px 8px;flex-wrap:wrap}
+  .thalamus .rg-tit{white-space:nowrap}
+  .thalamus .rg-que{height:auto;min-height:28px;flex-wrap:wrap}
+  .thalamus .pr-est button[aria-checked="false"]{gap:0;font-size:0}
+}

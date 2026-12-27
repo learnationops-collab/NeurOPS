@@ -141,6 +141,8 @@ export function normalFunnel(id, d) {
         // Los slugs que tuvo antes: los links ya compartidos con esos slugs siguen andando.
         slugs_anteriores: anteriores,
         color: COLORES.includes(d.color) ? d.color : 'azul', activo: d.activo !== false, orden: Number(d.orden) || 0,
+        // Fuera de la lista de Eventos (secciones/eventos/archivo.js). No cambia nada del link.
+        archivado: d.archivado === true,
         origenes: (Array.isArray(d.origenes) ? d.origenes : []).slice(0, 30)
             .map(o => { o = o || {}; return { id: String(o.id || ''), nombre: String(o.nombre || '').slice(0, 60), setter: String(o.setter || '') }; })
             .filter(o => o.id && (o.nombre || o.setter)),
@@ -246,6 +248,8 @@ export function normalEvento(id, d) {
         // Página de gracias (colección `gracias`) a la que va el lead al confirmar. No entra en la copia
         // publicada: se toma del evento en vivo.
         gracias: String(d.gracias || ''),
+        // Fuera de la lista de Eventos. Tampoco entra en lo publicado: el link sigue igual.
+        archivado: d.archivado === true,
     };
 }
 

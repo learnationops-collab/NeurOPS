@@ -18,6 +18,13 @@ export function fechaCorta(ts) { const f = new Date(ts); return f.getDate() + ' 
 function diaMes(ts) { const f = new Date(ts); return f.getDate() + '/' + (f.getMonth() + 1); }
 /** «vie 27/12 18:30» */
 export function diaHora(ts) { const f = new Date(ts); return SEM[f.getDay()] + ' ' + diaMes(ts) + ' ' + pad(f.getHours()) + ':' + pad(f.getMinutes()); }
+export function horaDe(ts) { const f = new Date(ts); return pad(f.getHours()) + ':' + pad(f.getMinutes()); }
+export const mesCorto = (ts) => new Date(ts).toLocaleDateString('es', { month: 'short' }).replace('.', '').slice(0, 3);
+/** «hoy», «mañana», «ayer» o el día de la semana. */
+export function diaCorto(ts, ahora) {
+    const n = Math.round((medianoche(ts) - medianoche(ahora)) / 86400000);
+    return n === 0 ? 'hoy' : n === 1 ? 'mañana' : n === -1 ? 'ayer' : SEM[new Date(ts).getDay()];
+}
 /** «27 dic», «1 – 27 dic», «28 nov – 27 dic». `fin` es exclusivo. */
 export function textoTramo(desde, fin) {
     const u = sumarDias(medianoche(fin - 1), 0);
@@ -69,12 +76,12 @@ export function rangoDe(st, ahora) {
 
 /** Contra qué se puede comparar ese período: [valor, rótulo]. */
 export function opcionesComparar(r) {
-    const mesEntero = r.k === 'mes' || r.k === 'mesAnt';
+    const mesEntero = r.k === 'mes' || r.k === 'mesAnt', semEntera = r.k === 'semana' || r.k === 'semanaAnt';
     return [
-        ['antes', r.porHora ? 'El día anterior' : mesEntero ? 'El mes anterior' : r.k === 'semana' || r.k === 'semanaAnt' ? 'La semana anterior' : 'Los ' + r.dias + ' días anteriores'],
-        r.dias <= 7 && r.k !== 'semana' && r.k !== 'semanaAnt' ? ['semana', r.porHora ? 'El mismo día, semana pasada' : 'Los mismos días, semana pasada'] : null,
-        !mesEntero && r.dias <= 31 ? ['mes', 'Los mismos días, mes pasado'] : null,
-        ['rango', 'Elegir desde cuándo'],
+        ['antes', r.k === 'hoy' ? 'vs ayer' : r.porHora ? 'vs día anterior' : mesEntero ? 'vs mes anterior' : semEntera ? 'vs semana pasada' : 'vs ' + r.dias + ' días antes'],
+        r.dias < 7 && !semEntera ? ['semana', 'vs semana pasada'] : null,
+        !mesEntero && r.dias <= 31 ? ['mes', 'vs mes pasado'] : null,
+        ['rango', 'Desde una fecha'],
         ['no', 'Sin comparar'],
     ].filter(Boolean);
 }

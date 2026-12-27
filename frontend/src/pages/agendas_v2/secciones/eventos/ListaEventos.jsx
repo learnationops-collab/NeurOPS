@@ -1,23 +1,21 @@
-// Lista de eventos (el eje de Agendamiento, como Thalamus): agrupada por funnel, por formulario o toda
-// junta, con la caja para crear uno. Cada tarjeta dice lo que le falta y, en un funnel de setting, los
-// links de cada setter. El funnel se crea y se edita desde acá (ModalFunnel).
-// En la vista de closer solo aparecen sus eventos propios, sin agrupar. En solo lectura (el setter) no
-// se crea ni se edita nada: quedan los eventos, sus links y la prueba.
+// Lista de eventos (el eje de Agendamiento, como Thalamus): una tarjeta por calendario, compacta, para verlos
+// todos en una pantalla. Activos o Archivados; sueltos, por funnel o por formulario. El funnel se crea y se edita
+// desde acá (ModalFunnel). En la vista de closer solo aparecen sus eventos propios, sin agrupar. En solo lectura
+// (el setter) no se crea ni se edita nada: quedan los eventos, sus links y la prueba.
 
 import React, { useRef, useState } from 'react';
-import { buscar, colorVar, nombreGrupo, ord } from '../../core/datos';
-import { estadoEvento, linkEvento } from '../../core/eventos';
-import { gruposDeForm } from '../../core/formulario';
+import { buscar, colorVar, ord } from '../../core/datos';
 import { useDatos, usePermisos, useUi } from '../../data/hooks';
 import { HUMO_MARCA, Humo, Icono } from '../../ui/base';
+import CrearEnBarra from '../../ui/CrearEnBarra';
 import { ui } from '../../ui/estadoUi';
-import { Button, Card, Chip, EmptyState, FieldError, Grid, HeaderActions, IconButton, InputGroup, Segmented } from '../../../../components/standard';
-import { EstadoEv, LinksSetters, PasosPendientes, abrirEvento, copiarLink, crearEvento, probarEvento, probarSegmento, settersDe, useSetters } from './comun';
-import { urlPrueba } from '../../reserva/segmentos';
-import { copiarTexto } from '../../ui/toast';
+import { Button, Card, EmptyState, FieldError, HeaderActions, IconButton, InputGroup, Segmented } from '../../../../components/standard';
+import { archivar, restaurar } from './archivo';
+import { EstadoEv, crearEvento } from './comun';
+import TarjetaEvento from './TarjetaEvento';
+import './eventos.css';
 
-const AGRUPAR = [['funnel', 'Funnels', 'funnel'], ['formulario', 'Forms', 'form'], ['nada', 'All', 'lista']];
-const TIPO = { workshop: 'Workshop', vsl: 'VSL', setting: 'Setting', otro: 'Otro' };
+const AGRUPAR = [['nada', 'Calendarios', 'calendar'], ['funnel', 'Por funnel', 'funnel'], ['formulario', 'Por formulario', 'form']];
 
 // Caja grande para crear el primer evento.
 function Compo({ cm, onCrear, err }) {
@@ -42,136 +40,81 @@ function Compo({ cm, onCrear, err }) {
     );
 }
 
-function TarjetaEvento({ d, e }) {
+// El título de un grupo: el funnel (con su estado) o el formulario, cuántos calendarios tiene y archivarlo entero.
+function TituloGrupo({ f, fo, porFunnel, lista, archivados }) {
     const { lectura } = usePermisos();
-    const f = buscar(d, 'funnels', e.funnel), fo = buscar(d, 'formularios', e.formulario);
-    const pfx = e.persona && buscar(d, 'personas', e.persona);
-    let rut = pfx ? [pfx.nombre + ' (fijo)'] : gruposDeForm(fo).map(id => nombreGrupo(d, id));
-    if (!rut.length) rut = ['Sin segmentación'];
-    const cc = f ? colorVar(f.color) : 'var(--brand-secondary)';
+    const ref = porFunnel ? f : fo, nombre = ref ? ref.nombre : porFunnel ? 'Sin funnel' : 'Sin formulario';
     return (
-        <Card as="article" className="ev-card" data-id={e.id} aura={[cc, 'var(--brand-primary)', cc, 'var(--brand-navy)']} soft>
-            <div className="ev-fila">
-                <button type="button" className="ev-nom" data-nav="" onClick={() => abrirEvento(e.id)}>{e.nombre}</button>
-                <EstadoEv est={estadoEvento(e, fo)} />
-            </div>
-            <div className="ev-fila"><span className="ev-link"><Icono n="link" /><span>{linkEvento(d, e)}</span></span></div>
-            {f && f.setting && <LinksSetters d={d} e={e} compacto />}
-            <PasosPendientes d={d} e={e} />
-            <div className="ev-fila">
-                {f ? <Chip color={colorVar(f.color)} subtle>{f.nombre}</Chip>
-                    : <Chip color="var(--warning)">Sin funnel</Chip>}
-                {fo ? <Chip color="var(--info)" subtle icon={<Icono n="form" />}>{fo.nombre}</Chip>
-                    : <Chip color="var(--warning)">Sin formulario</Chip>}
-                <Chip color="var(--brand-secondary)" subtle icon={<Icono n="rayo" />}>{rut.join(' · ')}</Chip>
-                <Chip color="var(--idle)" subtle>{e.duracion} min</Chip>
-                <div className="barra-der">
-                    <IconButton label={'Copiar link de ' + e.nombre} icon={<Icono n="copiar" s={15} />} size="sm" data-nav="" title="Copiar link" onClick={() => copiarLink(d, e)} />
-                    <IconButton label={'Probar ' + e.nombre} icon={<Icono n="play" s={15} />} size="sm" data-nav="" title="Probar" onClick={() => probarEvento(d, e)} />
-                    {!lectura && (
-                        <>
-                            <IconButton label={'Copiar enlace de prueba de ' + e.nombre} icon={<Icono n="link" s={15} />} size="sm" data-nav="" title="Copiar enlace de prueba por segmento"
-                                onClick={() => copiarTexto(urlPrueba(e.id), 'Enlace de prueba copiado')} />
-                            <Button icon={<Icono n="users" />} data-nav="" title="Saltear el formulario y ver lo que vería el lead de cada segmentación" onClick={() => probarSegmento(e)}>
-                                Probar segmento
-                            </Button>
-                        </>
-                    )}
-                    <Button icon={<Icono n={lectura ? 'ojo' : 'edit'} />} data-nav="" onClick={() => abrirEvento(e.id)}>Abrir</Button>
-                </div>
-            </div>
-        </Card>
-    );
-}
-
-// En el título de cada funnel: si recibe agendas y, si es de setting, quiénes son sus setters.
-function EstadoFunnel({ f }) {
-    const sts = useSetters();
-    const suyos = f.setting ? settersDe(f, sts) : null;
-    return (
-        <>
-            <EstadoEv est={f.activo ? { n: 'Activo', c: 'var(--success)' } : { n: 'Pausado', c: 'var(--idle)' }} />
-            {f.setting && (
-                <Chip color="var(--brand-secondary)" subtle icon={<Icono n="users" s={13} />} title="Setters de este funnel">
-                    
-                    {suyos === null ? 'Setters…' : !suyos.length ? 'Sin setters' : suyos.length > 3 ? suyos.length + ' setters' : suyos.map(x => x.nombre).join(', ')}
-                </Chip>
+        <div className="evt-grupo">
+            {porFunnel && f ? <span className="cf-punto" style={{ '--c': colorVar(f.color) }} /> : <Icono n={porFunnel ? 'funnel' : 'form'} s={14} />}
+            <h2 className="t-rotulo">{nombre}</h2>
+            <span className="t-cap mut40 num">{lista.length}</span>
+            {porFunnel && f && <EstadoEv est={f.activo ? { n: 'Activo', c: 'var(--success)' } : { n: 'Pausado', c: 'var(--idle)' }} />}
+            {porFunnel && !lectura && (
+                <span className="evt-grupo-acc">
+                    {f && <IconButton label={'Editar funnel ' + f.nombre} icon={<Icono n="ajustes" s={15} />} size="sm" data-tip="Editar funnel" onClick={() => ui.set({ funnel: { id: f.id } })} />}
+                    <IconButton label={(archivados ? 'Restaurar grupo ' : 'Archivar grupo ') + nombre} icon={<Icono n={archivados ? 'desarchivar' : 'archivar'} s={15} />} size="sm"
+                        data-tip={archivados ? 'Restaurar el grupo' : 'Archivar el grupo'} onClick={() => (archivados ? restaurar : archivar)(lista, f)} />
+                </span>
             )}
-        </>
+        </div>
     );
 }
 
 export default function ListaEventos() {
     const { d } = useDatos();
-    const { evAgrupar } = useUi();
+    const { evAgrupar, evCuales } = useUi();
     const { modoCloser: cm, lectura } = usePermisos();
     const [err, setErr] = useState('');
-    const inp = useRef(null);
-    const es = ord(d, 'eventos').filter(e => !cm || e.persona === cm.id);
+    const todos = ord(d, 'eventos').filter(e => !cm || e.persona === cm.id);
     const crear = (v) => {
         const m = crearEvento(d, v, { cm }) ? '' : 'Escribí un nombre.';
         setErr(m);
-        if (!m && inp.current) inp.current.value = '';
+        return m;
     };
 
-    if (!es.length) {
+    if (!todos.length) {
         return lectura ? <EmptyState>Todavía no hay eventos.</EmptyState>
             : <Compo cm={cm} onCrear={crear} err={err} />;
     }
 
-    const agrupar = cm ? 'nada' : (evAgrupar || 'funnel');
+    const archivados = evCuales === 'archivados', es = todos.filter(e => e.archivado === archivados), nArch = todos.filter(e => e.archivado).length;
+    const agrupar = cm ? 'nada' : (evAgrupar || 'nada'), porFunnel = agrupar === 'funnel';
     const grupos = new Map();
     es.forEach(e => {
-        const k = agrupar === 'funnel' ? e.funnel : agrupar === 'formulario' ? e.formulario : 'todo';
+        const k = porFunnel ? e.funnel : agrupar === 'formulario' ? e.formulario : 'todo';
         if (!grupos.has(k)) grupos.set(k, []);
         grupos.get(k).push(e);
     });
-    // Un funnel sin agendamientos no genera agendas: aparece igual, con lo que le falta como acción.
-    if (agrupar === 'funnel') ord(d, 'funnels').forEach(f => { if (!grupos.has(f.id)) grupos.set(f.id, []); });
+    // Un funnel sin calendarios no genera agendas: agrupado por funnel aparece igual, con lo que le falta como acción.
+    if (porFunnel) ord(d, 'funnels').forEach(f => { if (f.archivado === archivados && !d.eventos.some(e => e.funnel === f.id)) grupos.set(f.id, []); });
 
     return (
         <>
             <HeaderActions>
                 <div className="ev-top">
                     {cm && <span className="ev-mios"><Icono n="user" s={14} />Tus eventos</span>}
-                    <Segmented hidden={!!cm} size="sm" className="ev-agr" label="Agrupar" itemProps={{ 'data-nav': '' }} value={agrupar} onChange={v => ui.set({ evAgrupar: v })}
-                        prefix={<span className="ev-agr-ico" title="Agrupar"><Icono n="capas" s={15} /></span>}
-                        options={AGRUPAR.map(o => ({ value: o[0], label: o[1], icon: <Icono n={o[2]} s={13} /> }))} />
-                    {!cm && !lectura && <Button icon={<Icono n="funnel" />} onClick={() => ui.set({ funnel: {} })}>Nuevo funnel</Button>}
-                    <InputGroup as="form" className="ev-nuevo" prefix={<Icono n="plus" />} hidden={lectura} noValidate onSubmit={ev => { ev.preventDefault(); crear(inp.current.value); }}>
-                        <label className="sr" htmlFor="nuevo-nombre">Nuevo evento</label>
-                        <input ref={inp} id="nuevo-nombre" type="text" maxLength={80} autoComplete="off" placeholder="Nuevo evento, ej. Diagnóstico Workshop"
-                            aria-describedby="nuevo-err" aria-invalid={!!err} onChange={() => { if (err) setErr(''); }} />
-                        <Button variant="primary" type="submit">Crear</Button>
-                    </InputGroup>
+                    <Segmented size="sm" label="Cuáles" itemProps={{ 'data-nav': '' }} value={archivados ? 'archivados' : 'activos'} onChange={v => ui.set({ evCuales: v })}
+                        options={[{ value: 'activos', label: 'Activos', count: todos.length - nArch }, { value: 'archivados', label: 'Archivados', count: nArch }]} />
+                    <Segmented hidden={!!cm} size="sm" className="ev-agr" label="Agrupar" value={agrupar} onChange={v => ui.set({ evAgrupar: v })}
+                        options={AGRUPAR.map(([value, label, icono]) => ({ value, label: <span className="sr">{label}</span>, icon: <Icono n={icono} s={15} />, props: { 'data-nav': '', 'data-tip': label, 'aria-label': label } }))} />
+                    {!cm && !lectura && <Button className="ev-funnel" icon={<Icono n="plus" />} aria-label="Nuevo funnel" data-tip="Nuevo funnel" onClick={() => ui.set({ funnel: {} })}><span>Funnel</span><Icono n="funnel" s={15} /></Button>}
+                    <CrearEnBarra label="Nuevo evento" ph="Nuevo evento…" onCrear={crear} hidden={lectura} />
                 </div>
             </HeaderActions>
-            <FieldError id="nuevo-err" hidden={!err}>{err && <span>{err}</span>}</FieldError>
+            {!grupos.size && (
+                <EmptyState icon={<span className="icono-m"><Icono n="archivar" s={19} /></span>} title={archivados ? 'Nada archivado' : 'Todo está archivado'}
+                    action={!archivados && <Button data-nav="" onClick={() => ui.set({ evCuales: 'archivados' })}>Ver archivados</Button>} />
+            )}
             {[...grupos.entries()].map(([k, lista]) => {
-                const ref = agrupar === 'nada' ? null : buscar(d, agrupar === 'funnel' ? 'funnels' : 'formularios', k);
+                const f = porFunnel ? buscar(d, 'funnels', k) : null;
                 return (
                     <React.Fragment key={k || '-'}>
-                        {agrupar !== 'nada' && (
-                            <div className="ev-grupo-tit">
-                                {agrupar === 'funnel' && ref ? <span className="cf-punto" style={{ '--c': colorVar(ref.color) }} /> : <Icono n={agrupar === 'funnel' ? 'funnel' : 'form'} />}
-                                <span className="t-rotulo">{ref ? ref.nombre : 'Sin ' + agrupar}</span>
-                                {agrupar === 'funnel' && ref && <Chip color="var(--idle)" subtle>{TIPO[ref.tipo] || 'Otro'}</Chip>}
-                                {agrupar === 'funnel' && ref && <EstadoFunnel f={ref} />}
-                                <span className="t-cap mut40">{lista.length}</span>
-                                {agrupar === 'funnel' && ref && !lectura && (
-                                    <IconButton label={'Editar funnel ' + ref.nombre} icon={<Icono n="ajustes" s={15} />} size="sm" title="Editar funnel"
-                                        onClick={() => ui.set({ funnel: { id: ref.id } })} />
-                                )}
-                            </div>
-                        )}
-                        {lista.length ? <Grid variant="list">{lista.map(e => <TarjetaEvento key={e.id} d={d} e={e} />)}</Grid> : (
-                            <Card className="ev-card ev-fila">
-                                <span className="t-sm mut">Sin agendamientos: este funnel no genera agendas.</span>
-                                <div className="barra-der" hidden={lectura}>
-                                    <Button variant="primary" icon={<Icono n="plus" />} onClick={() => ui.set({ funnel: { id: ref.id } })}>
-                                        Agregar agendamiento
-                                    </Button>
-                                </div>
+                        {agrupar !== 'nada' && <TituloGrupo f={f} fo={porFunnel ? null : buscar(d, 'formularios', k)} porFunnel={porFunnel} lista={lista} archivados={archivados} />}
+                        {lista.length ? <div className="evt-grid">{lista.map(e => <TarjetaEvento key={e.id} d={d} e={e} />)}</div> : (
+                            <Card className="evt-vacio">
+                                <span className="t-sm mut">Sin calendarios: no genera agendas.</span>
+                                {!lectura && <Button icon={<Icono n="plus" />} onClick={() => ui.set({ funnel: { id: f.id } })}>Agregar agendamiento</Button>}
                             </Card>
                         )}
                     </React.Fragment>

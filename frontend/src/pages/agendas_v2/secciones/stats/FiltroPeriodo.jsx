@@ -83,7 +83,7 @@ export default function FiltroPeriodo({ st, onChange }) {
     const propio = rango ? textoTramo(deIso(st.desde), sumarDias(deIso(st.hasta), 1)) : otro ? otro[1] : 'Personalizado';
     const opciones = [
         ...RAPIDOS.map(([value, label]) => ({ value, label })),
-        { value: 'otro', icon: <Icono n="calendar" s={14} />, label: propio, props: { 'aria-expanded': abierto, 'aria-haspopup': 'dialog' } },
+        { value: 'otro', icon: <Icono n="calendar" s={14} />, label: propio, props: { 'aria-expanded': abierto, 'aria-haspopup': 'dialog', 'aria-label': propio } },
     ];
     const cerrarCon = (parcial) => { setAbierto(false); onChange(parcial); };
 

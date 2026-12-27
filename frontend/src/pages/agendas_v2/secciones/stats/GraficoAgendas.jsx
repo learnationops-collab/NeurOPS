@@ -1,14 +1,14 @@
 // Agendas en el tiempo. Se elige el corte (día, semana, mes), la forma (curva, barras, acumulado), cómo separarlas
-// (segmento, persona, procedencia), contra qué comparar y si va la línea del promedio.
+// (segmento, persona, procedencia) y si va la línea del promedio. La comparación se elige en la barra.
 
-import { Input, IconButton, Segmented } from '../../../../components/standard';
+import { IconButton, Segmented } from '../../../../components/standard';
 import { colorVar } from '../../core/datos';
 import { fmt } from '../../core/util';
 import { HUMO_MARCA, Icono, Sx } from '../../ui/base';
 import { nombreSegmento, porPersona, porProcedencia, SEGMENTOS, SIN_SEGMENTO, segmentoDe } from './clasificar';
 import { Grafico } from './graficos';
 import { useAncho } from './medir';
-import { acumular, aIso, casilleros, corteDe, cortesDe, DIAS_ATRAS, medianoche, opcionesComparar, serieComparada, serieDe, sumarDias } from './periodo';
+import { acumular, casilleros, corteDe, cortesDe, serieComparada, serieDe } from './periodo';
 
 const H = 250, IZQ = 30, DER = 8, ARR = 22, ABA = 26;
 const SEPARAR = [['', 'Sin separar', 'capas'], ['seg', 'Por segmento', 'estrella'], ['persona', 'Por persona', 'users'], ['proc', 'Por procedencia', 'funnel']];
@@ -104,14 +104,12 @@ function Dibujo({ cs, series, antes, forma, promedio, hoy }) {
     );
 }
 
-export default function GraficoAgendas({ d, st, setEst, r, comp, agendas, previas, ahora, cm }) {
+export default function GraficoAgendas({ d, st, setEst, r, comp, agendas, previas, cm }) {
     const corte = corteDe(st.ver, r), cs = casilleros(r, corte), acum = st.forma === 'acumulado';
     const separar = cm && st.separar === 'persona' ? '' : st.separar;
     let series = seriesDe(d, agendas, separar, cs), antes = serieComparada(previas, cs, r, comp);
     if (acum) { series = series.map(g => ({ ...g, s: acumular(g.s) })); antes = antes && acumular(antes); }
     const cortes = cortesDe(r), n = { hora: 'hora', dia: 'día', semana: 'semana', mes: 'mes' }[corte];
-    const compOps = opcionesComparar(r), comparar = compOps.some(o => o[0] === st.comp) ? st.comp : 'antes';
-    const hoy0 = medianoche(ahora);
     return (
         <Grafico t={'Agendas por ' + n} ancho aura={HUMO_MARCA} extra={(
             <div className="ga-conf">
@@ -119,12 +117,6 @@ export default function GraficoAgendas({ d, st, setEst, r, comp, agendas, previa
                 <Segmented size="sm" label="Tipo de gráfico" itemProps={{ 'data-nav': '' }} value={st.forma} onChange={v => setEst({ forma: v })}
                     options={[['curva', 'Curva', 'onda'], ['barras', 'Barras', 'barras'], ['acumulado', 'Acumulado', 'sube-linea']].map(([value, label, ico]) => ({ value, label: <span className="ga-lbl">{label}</span>, icon: <Icono n={ico} s={14} />, props: { 'aria-label': label, 'data-tip': label } }))} />
                 <Sx sm nav label="Separar" valor={separar} onChange={v => setEst({ separar: v })} opciones={SEPARAR.filter(x => !cm || x[0] !== 'persona').map(([v, nom, icono]) => ({ v, n: nom, icono }))} />
-                <Sx sm nav label="Comparar" valor={comparar} onChange={v => setEst(v === 'rango' ? { comp: v, compDesde: st.compDesde || aIso(sumarDias(r.desde, -r.dias)) } : { comp: v })}
-                    opciones={compOps.map(([v, nom]) => ({ v, n: nom, icono: v === 'no' ? 'x' : 'comparar' }))} />
-                {comparar === 'rango' && (
-                    <Input variant="date" type="date" data-nav="" aria-label="Comparar desde" value={st.compDesde} min={aIso(sumarDias(hoy0, -DIAS_ATRAS))} max={aIso(hoy0)}
-                        onChange={e => { if (e.target.value) setEst({ compDesde: e.target.value }); }} />
-                )}
                 <IconButton size="sm" data-nav="" pressed={!!st.promedio} label="Línea del promedio" data-tip="Línea del promedio" icon={<Icono n="promedio" s={15} />} onClick={() => setEst({ promedio: !st.promedio })} />
             </div>
         )}>

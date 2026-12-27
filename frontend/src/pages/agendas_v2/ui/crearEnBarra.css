@@ -1,0 +1,9 @@
+/* Crear en la fila del título (CrearEnBarra.jsx). */
+.thalamus .ui-entry.crear-barra{position:relative;flex:1 1 230px;min-width:196px;max-width:420px;height:44px;padding:0 5px 0 12px}
+.thalamus .crear-barra .ui-entry__prefix{color:var(--brand-secondary)}
+.thalamus .crear-barra .ui-btn{height:34px}
+.thalamus .crear-barra > .ui-field-error{position:absolute;top:calc(100% + 6px);left:12px;z-index:5}
+@media (max-width:600px){.thalamus .ui-entry.crear-barra{flex-basis:100%;max-width:none;min-width:0}}
+.thalamus .crear-barra input{flex:1 1 0;width:0;min-width:0}
+/* Angosto: el «+» se va y entra el texto completo. */
+@media (min-width:601px) and (max-width:1180px){.thalamus .crear-barra .ui-entry__prefix{display:none}.thalamus .ui-entry.crear-barra{padding-left:10px}}

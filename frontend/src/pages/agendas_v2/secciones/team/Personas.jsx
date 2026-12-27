@@ -17,7 +17,8 @@ import { abrirHorario } from './Horario';
 import ElegirCloser, { useUsuariosReales } from './ElegirCloser';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { SIMULAN_CLOSERS, simularParaConfigurar } from '../conf/TabEquipo';
-import { Card, ConfirmDelete, EmptyState, Grid, IconButton } from '../../../../components/standard';
+import CrearEnBarra from '../../ui/CrearEnBarra';
+import { Card, ConfirmDelete, EmptyState, Grid, HeaderActions, IconButton } from '../../../../components/standard';
 
 // El Top es solo una etiqueta del equipo: no cambia el reparto (eso lo decide cada estrategia).
 function Nivel({ p, onChange }) {
@@ -35,21 +36,35 @@ function Nivel({ p, onChange }) {
 
 // Con la API: los closers de la app que todavía no están en Team, con lo que les falta para recibir
 // agendas (ElegirCloser). Los listos van primero.
+// En la fila del título; con Team vacío, en la caja del centro.
 function SumarDeLaApp({ disponibles, cargando, vacio, onSumar, bloqueado }) {
     const opciones = disponibles.map(u => ({ id: String(u.id), nombre: u.nombre, calendar: !!u.calendar, whatsapp: !!u.whatsapp, horarios: false }));
     const listos = disponibles.filter(u => u.calendar && u.whatsapp);
+    const elegir = texto => (
+        <ElegirCloser opciones={opciones} texto={texto} label="Closer de la app" disabled={bloqueado}
+            onElegir={id => onSumar(disponibles.filter(u => String(u.id) === id))} />
+    );
+    if (!vacio) {
+        return opciones.length > 0 && (
+            <HeaderActions>
+                <div className="barra barra-sumar">
+                    {elegir('+ Sumar persona')}
+                    {listos.length > 1 && <IconButton label={'Sumar los ' + listos.length + ' con Calendar y WhatsApp'} data-tip={'Sumar los ' + listos.length + ' con Calendar y WhatsApp'} icon={<Icono n="users" s={16} />} disabled={bloqueado} onClick={() => onSumar(listos)} />}
+                </div>
+            </HeaderActions>
+        );
+    }
     return (
-        <section className={'compo caja' + (vacio ? ' compo--solo' : '')}>
+        <section className="compo caja compo--solo">
             <Humo clase="humo--hero" cols={HUMO_PERSONA} />
             <div className="compo-txt">
                 <span className="compo-icono"><Icono n="plus" s={19} /></span>
-                <div style={{ display: 'grid', gap: 4 }}><h2 className="t-h3">{vacio ? 'Sumá a tu equipo' : 'Sumar persona'}</h2></div>
+                <div style={{ display: 'grid', gap: 4 }}><h2 className="t-h3">Sumá a tu equipo</h2></div>
             </div>
             <div className="compo-accion">
                 {cargando ? <p className="t-sm mut">Cargando la lista de closers…</p>
                     : !opciones.length ? <p className="t-sm mut">Todos los closers activos de la app ya están en Team.</p>
-                        : <ElegirCloser opciones={opciones} texto="Elegí un closer de la app" label="Closer de la app" disabled={bloqueado}
-                            onElegir={id => onSumar(disponibles.filter(u => String(u.id) === id))} />}
+                        : elegir('Elegí un closer de la app')}
                 {listos.length > 1 && (
                     <div className="compo-sug">
                         <button type="button" className="sug" disabled={bloqueado} onClick={() => onSumar(listos)}>
@@ -189,8 +204,10 @@ export default function Personas() {
 
     const compo = reales ? (
         <SumarDeLaApp disponibles={disponibles} cargando={usuarios === null} vacio={!ps.length} onSumar={sumarUsuarios} bloqueado={!!sim && !sumar} />
+    ) : ps.length ? (
+        <HeaderActions><div className="barra barra-sumar"><CrearEnBarra label="Sumar persona" ph="Sumar persona…" onCrear={crear} /></div></HeaderActions>
     ) : (
-        <Compo vacio={!ps.length} tit="Sumar persona" soloTit="Sumá a tu equipo" ph="Nombre, ej. Giancarlo" onCrear={crear}
+        <Compo tit="Sumar persona" soloTit="Sumá a tu equipo" ph="Nombre, ej. Giancarlo" onCrear={crear}
             nav={!!sim && sumar} bloqueado={!!sim && !sumar} />
     );
     if (!ps.length) return lectura ? <EmptyState>Todavía no hay nadie en Team.</EmptyState> : compo;

@@ -1,4 +1,4 @@
-// Forms: la grilla de formularios con la caja para crear uno nuevo.
+// Forms: la grilla de formularios. Crear va en la fila del título (Forms.jsx); acá, solo con la lista vacía.
 
 import { useState } from 'react';
 import { almacen, useDatos, usePermisos } from '../../data/hooks';
@@ -100,9 +100,8 @@ export default function ListaForms() {
     };
     return (
         <>
-            {lectura
-                ? !fs.length && <EmptyState>Todavía no hay formularios.</EmptyState>
-                : <Compo vacio={!fs.length} tit="Nuevo formulario" soloTit="Armá tu primer formulario" ph="Nombre, ej. Calificación Workshop" onCrear={crearForm} />}
+            {!fs.length && (lectura ? <EmptyState>Todavía no hay formularios.</EmptyState>
+                : <Compo tit="Nuevo formulario" soloTit="Armá tu primer formulario" ph="Nombre, ej. Calificación Workshop" onCrear={crearForm} />)}
             {fs.length > 0 && (
                 <Grid variant="cards">
                     {fs.map(f => <Tarjeta key={f.id} f={f} d={d} borrando={borrar === f.id} setBorrando={setBorrando} />)}

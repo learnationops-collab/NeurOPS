@@ -61,7 +61,7 @@ export function porProcedencia(agendas) {
 /** El filtro de procedencia: '' (todas), 'Setting' o 'Setting|Elías'. */
 export const enProcedencia = (val, l) => !val || val === l.proc.g || val === l.proc.g + '|' + l.proc.hijo;
 export function opcionesProcedencia(leads, elegida) {
-    const out = [{ v: '', n: 'Todas las procedencias', icono: 'funnel' }];
+    const out = [{ v: '', n: 'Procedencias', icono: 'funnel' }];
     porProcedencia(leads).forEach(x => {
         out.push({ v: x.g, n: x.g, icono: 'funnel', color: x.c });
         if (x.hijos.length > 1) x.hijos.forEach(h => out.push({ v: x.g + '|' + h.k, n: x.g + ' · ' + h.k, icono: 'enter', color: x.c }));

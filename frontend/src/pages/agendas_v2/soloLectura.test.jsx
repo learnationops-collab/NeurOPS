@@ -107,14 +107,14 @@ describe('Thalamus en solo lectura', () => {
         await act(async () => { await almacen.recargar(); });
     });
     afterAll(() => { almacen.adaptador.cargar = original; });
-    beforeEach(() => { cleanup(); act(() => ui.set({ funnel: null, ev: null, form: null, evAgrupar: 'funnel' })); });
+    beforeEach(() => { cleanup(); act(() => ui.set({ funnel: null, ev: null, form: null, evAgrupar: 'funnel', evCuales: 'activos' })); });
 
     it('Eventos no ofrece crear ni editar funnels, y el setter ve solo su link', async () => {
         render(envolver(<ListaEventos />));
 
         expect(screen.queryByRole('button', { name: /Nuevo funnel/ })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Editar funnel Setting' })).toBeNull();
-        expect(document.querySelector('form.ev-nuevo').hidden).toBe(true);
+        expect(document.querySelector('form.crear-barra').hidden).toBe(true);
         const links = await screen.findByText('Tu link');
         const caja = links.closest('.ls');
         expect(await within(caja).findByRole('button', { name: 'Copiar link de Ana' })).toBeTruthy();

@@ -26,7 +26,7 @@ beforeAll(() => {
         almacen.editar('eventos', evListo, { publicado: configDe(buscar(d, 'eventos', evListo), buscar(d, 'formularios', fo)) }, true);
     });
 });
-beforeEach(() => { cleanup(); act(() => ui.set({ funnel: null, ev: null, seccion: 'eventos' })); });
+beforeEach(() => { cleanup(); act(() => ui.set({ funnel: null, ev: null, seccion: 'eventos', evAgrupar: 'nada', evCuales: 'activos' })); });
 
 describe('Eventos', () => {
     it('los pasos van en orden y dicen qué falta', () => {
@@ -48,7 +48,8 @@ describe('Eventos', () => {
         render(envolver(<ListaEventos />));
         expect(screen.queryByRole('list', { name: 'Lo que le falta a Diagnóstico' })).toBeNull();
         const pend = screen.getByRole('list', { name: 'Lo que le falta a Seguimiento' });
-        expect(within(pend).getAllByRole('button').map(b => b.textContent)).toEqual(['Sin formulario', 'Borrador']);
+        // El estado ya lo dice la insignia de la tarjeta: acá va solo lo que hay que resolver.
+        expect(within(pend).getAllByRole('button').map(b => b.textContent)).toEqual(['Sin formulario']);
         expect(screen.getByText('Workshop', { selector: '.t-rotulo' })).toBeTruthy();
     });
 
@@ -99,6 +100,7 @@ describe('Eventos', () => {
         expect(ui.getState()).toMatchObject({ seccion: 'preguntas', form: { vista: 'ruteo' } });
     });
     it('cada funnel dice si recibe agendas, y uno de setting tiene solo los setters elegidos', () => {
+        act(() => ui.set({ evAgrupar: 'funnel' }));
         render(envolver(<ListaEventos />));
         expect(screen.getAllByText('Activo').length).toBeGreaterThan(0);
         const sts = [{ id: 1, nombre: 'juan' }, { id: 2, nombre: 'eva' }];

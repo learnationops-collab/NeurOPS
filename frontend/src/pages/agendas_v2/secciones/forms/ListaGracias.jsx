@@ -93,8 +93,8 @@ export default function ListaGracias() {
     };
     return (
         <>
-            <Compo vacio={!gs.length} id="nueva-gracias" tit="Nueva página de gracias" soloTit="Armá tu primera página de gracias"
-                ph="Nombre, ej. Gracias Workshop" onCrear={crearGracias} />
+            {!gs.length && <Compo id="nueva-gracias" tit="Nueva página de gracias" soloTit="Armá tu primera página de gracias"
+                ph="Nombre, ej. Gracias Workshop" onCrear={crearGracias} />}
             {gs.length > 0 && (
                 <Grid variant="cards">
                     {gs.map(g => <Tarjeta key={g.id} g={g} d={d} borrando={borrar === g.id} setBorrando={setBorrando} />)}

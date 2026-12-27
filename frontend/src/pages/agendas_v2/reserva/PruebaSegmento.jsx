@@ -77,7 +77,7 @@ function NoExiste({ onSalir }) {
                 <div className="rv-paso rv-paso--entra">
                     <span className="rv-listo-ico rv-listo-ico--no"><Icono n="link" s={30} /></span>
                     <h1 className="rv-q rv-q--l1">Ese evento ya no existe</h1>
-                    <p className="rv-ayuda">Puede que lo hayan borrado. Abrí la prueba desde el evento en Funnels.</p>
+                    <p className="rv-ayuda">Puede que lo hayan borrado. Abrí la prueba desde Eventos.</p>
                     <div className="rv-acc"><button type="button" className="rv-seguir" onClick={onSalir}>Volver a Thalamus</button></div>
                 </div>
             </main>

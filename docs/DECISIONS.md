@@ -5833,7 +5833,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El segmento es la letra guardada en la agenda. Alfa es la regla de ADR-W056 (A o B, médico general o rural, Colombia o Perú, decide solo) leída de las respuestas.
   - Procedencia: Setting con cada setter (lo que consiguió un setter es suyo, haya entrado por el link que sea), Workshop, Recurso gratuito (los links de Academy) y los demás funnels.
   - Las sesiones Momentum de alumnos no cuentan. Las que carga el equipo se ven en Agendas › Todas y no suman en Stats.
-  - Comparación, corte, forma y separación del gráfico se eligen y quedan guardados en ese navegador.
+  - La comparación se elige en la barra, junto al período, porque cambia el total, el gráfico y cada persona. Corte, forma y separación se eligen en el gráfico. Todo queda guardado en ese navegador.
   - El aviso va dentro de la app, sin notificaciones del navegador.
 - **Qué se pierde (nombrado):** el filtro por evento y la tarjeta de «no califican». Los totales pueden diferir de los de antes porque ya no incluyen Momentum.
 - **Consecuencias:** sin migración. En solo lectura los nombres de los leads no viajan.
@@ -5862,3 +5862,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Entran admin, director comercial, operaciones y closers. El closer ve solo lo suyo.
 - **Qué se pierde (nombrado):** los setters no entran. El cash es el neto cobrado después del primer contacto del protocolo: no distingue si la venta vino por el protocolo o por otro lado.
 - **Consecuencias:** sin migración. Para volver atrás alcanza con sacar las dos rutas y el blueprint; los eventos `protocolo_*` quedan en `lead_event_logs` sin efecto. `cuotas_por_cobrar` acepta `ver_todas` y `PasoHorario` un rótulo para el botón; el resto no cambia.
+
+## ADR-W670: en Agendamiento se archiva sin apagar, Estrategias se arma en una barra y Agendas muestra cómo terminó cada sesión
+
+- **Fecha:** 27/12/2026 · **Estado:** implementada · **Subsistema:** Agendas 2.0 (`secciones/eventos/`, `secciones/forms/`, `secciones/team/`, `secciones/agendas/`, `app/agendas_v2/estadisticas.py`).
+- **Contexto:** Mario pidió que Eventos, Forms, Estrategias y Agendas entren en una pantalla, con menos texto. En Eventos faltaba archivar. En Agendas, las columnas se corrían al ordenar y el estado decía solo «agendada», aunque la sesión ya hubiera pasado.
+- **Decisión:**
+  - `archivado` en eventos y funnels ordena la lista y nada más: el link sigue recibiendo agendas. Para cortarlo se pausa. Archivar un grupo archiva también su funnel.
+  - Eventos abre con un calendario por tarjeta; por funnel y por formulario siguen a un toque.
+  - Crear va en la fila del título en Eventos, Forms, Estrategias y People (`ui/CrearEnBarra.jsx`).
+  - En Distribuida, el porcentaje es una barra partida que siempre suma 100: se arrastra la división, se usan las flechas o se escribe el número. El mínimo diario queda marcado cuando está puesto. Lo que se explicaba en párrafos está en los «?».
+  - El estado de una agenda que ya pasó sale de lo que cargó cada uno: el closer en Closing y Dari en la calificación de Triage. Si nadie cargó nada, dice «Sin reportar». No se guarda aparte: se calcula al leer.
+  - La tabla de Agendas tiene anchos fijos. T es triage y C es closing.
+- **Qué se pierde (nombrado):** la descripción larga de cada estrategia a la vista y la agrupación por funnel como vista inicial de Eventos.
+- **Consecuencias:** sin migración. `/estadisticas` suma `resultado`, `movida` y `dur`.

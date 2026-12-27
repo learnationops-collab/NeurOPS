@@ -14,6 +14,7 @@ function rng(seed) {
 }
 
 const NOMBRES = ['Lucía Paz', 'Mateo Rojas', 'Carla Vega', 'Diego Luna', 'Sofía Prado', 'Bruno Salas', 'Inés Campos', 'Tomás Rivas', 'Julia Mora', 'Pablo Nieto'];
+const RESULTADOS = ['venta', 'sena', 'seguimiento', 'seguimiento', 'no_show', 'no_show', 'pendiente', 'segunda_llamada', 'lead_perdido', 'reagendo'];
 const LETRAS = ['Alfa', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'D'];
 
 let cache = null;
@@ -64,6 +65,7 @@ export function datosEjemplo(d, ahora = Date.now()) {
                     lead.id = 'ej' + leads.length; lead.nombre = NOMBRES[Math.floor(r() * NOMBRES.length)];
                     lead.segmento = LETRAS[Math.floor(r() * LETRAS.length)]; lead.estado = r() < 0.08 ? 'cancelada' : 'agendada';
                     lead.inicio = new Date(new Date(lead.t).setHours(lead.hora, 0, 0, 0)).getTime() + (1 + Math.floor(r() * 3)) * DIA;
+                    lead.resultado = lead.estado === 'cancelada' ? 'cancelo' : lead.inicio > ahora ? (r() < 0.4 ? 'confirmada' : 'pendiente') : RESULTADOS[Math.floor(r() * RESULTADOS.length)];
                     lead.dow = new Date(lead.inicio).getDay();
                     const g = e.persona ? null : buscar(d, 'grupos', grupoPorReglas(fo, resp).grupo);
                     lead.grupo = g ? g.id : null;

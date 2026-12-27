@@ -7,6 +7,8 @@ quedó, de dónde vino y en qué está.
 Las sesiones Momentum de los alumnos no son leads: no van en ninguna.
 """
 
+from datetime import datetime
+
 from app.agendas_v2 import operacion, servicio
 from app.agendas_v2.manual import tipo_de_llamada
 
@@ -46,6 +48,40 @@ def _estado(appt, reagendada):
     return 'reagendada' if reagendada else 'agendada'
 
 
+# Cómo terminó una llamada de triage que se hizo.
+_TRIAGE = {'calificado': 'paso', 'descalificado': 'descartado', 'seguimiento': 'seguimiento'}
+
+
+def _resultados(citas):
+    """{id: clave} con el resultado de cada llamada, el mismo que muestran Closing (`post_call_de`) y Triage
+    (`triage_calificacion`). Las que no tienen quedan en 'confirmada' o 'pendiente': si la hora ya pasó lo sabe la
+    pantalla. Venta y seña salen de los pagos: solo se cruzan las que asistieron."""
+    from sqlalchemy.orm import joinedload
+
+    from app.models import Appointment
+    from app.services.closer_agendas_service import derivar_estado
+    from app.services.comercial_service import ComercialService, post_call_de
+
+    ahora = datetime.utcnow()
+    estados = {a.id: derivar_estado(a, ahora) for a in citas}
+    out = {i: 'confirmada' if e == 'confirmada' else post_call_de(e, False) for i, e in estados.items()}
+    asistieron = [i for i, e in estados.items() if e == 'show_up']
+    if asistieron:
+        filas = Appointment.query.options(
+            joinedload(Appointment.client), joinedload(Appointment.closer), joinedload(Appointment.setter),
+        ).filter(Appointment.id.in_(asistieron)).all()
+        closing = []
+        for a in filas:
+            if a.triage_calificacion in _TRIAGE:
+                out[a.id] = _TRIAGE[a.triage_calificacion]
+            elif a.closer and a.closer.tiene_rol('triage'):
+                out[a.id] = 'asistio'
+            else:
+                closing.append(a)
+        out.update({f['id']: f['post_call']['key'] for f in ComercialService.filas_de_citas(closing)})
+    return out
+
+
 def de_agendas(desde):
     """(leads, otras) de las agendas creadas desde `desde`."""
     from app.models import Appointment
@@ -60,6 +96,7 @@ def de_agendas(desde):
     # Una reagenda (del lead por el link o del equipo) es otra fila del MISMO lead: cuenta la original,
     # con el horario y la vigencia de su última reagenda (reagenda.py, closer_service.process_agenda).
     sucesora = {(a.agenda_payload or {}).get('reagenda_de'): a for a in filas if (a.agenda_payload or {}).get('reagenda_de')}
+    resultados = _resultados(filas)
     leads, otras = [], []
     for a in filas:
         p = a.agenda_payload or {}
@@ -77,6 +114,7 @@ def de_agendas(desde):
             'setter': setters.get(setter_id[a.id]), 'origen': p.get('origen') or '', 'grupo': p.get('prioridad_id'),
             'inicio': servicio.dt_a_ms(ultima.start_time), 'cancelada': not servicio._vigente(ultima),
             'id': ultima.id, 'nombre': lead.get('nombre'), 'segmento': segmento_de(a), 'estado': _estado(ultima, ultima is not a),
+            'resultado': resultados.get(ultima.id), 'movida': ultima is not a, 'dur': servicio._duracion_min(ultima),
             # Para ubicarla aunque su evento o su funnel ya no existan.
             'evento': p.get('evento_nombre') or '', 'tipo': p.get('funnel_tipo') or '',
         }

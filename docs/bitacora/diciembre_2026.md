@@ -1889,3 +1889,12 @@
 - El protocolo (contacto, seguimientos, propuesta, mensual, apagar con motivo) se guarda como eventos y se puede deshacer ([protocolo_casos.py](../../app/services/protocolo_casos.py), [protocolo_fuentes.py](../../app/services/protocolo_fuentes.py), [protocolo.py](../../app/api/protocolo.py)). Sin migración.
 - Agendar la call con Thalamus desde la bandeja ([Agendar.jsx](../../frontend/src/pages/protocolo/Agendar.jsx)).
 - Stats: contacto, respuesta, agenda, cash, embudo con lo que se pierde, respuesta por intento, motivos de apagado y actividad por día y por persona ([Stats.jsx](../../frontend/src/pages/protocolo/Stats.jsx), [cuentas.js](../../frontend/src/pages/protocolo/cuentas.js)).
+
+### 27/12/2026 · Stats: la comparación va en la barra (ADR-W667)
+- «vs mes anterior» y las demás opciones pasan del gráfico a la barra de Stats, al lado del período. Al elegir una fecha, el día ocupa ese mismo lugar y la barra sigue en una fila ([Comparar.jsx](../../frontend/src/pages/agendas_v2/secciones/stats/Comparar.jsx), [Barra.jsx](../../frontend/src/pages/agendas_v2/secciones/stats/Barra.jsx)).
+
+### 27/12/2026 · Agendamiento: archivar eventos, Estrategias en una barra y estados reales en Agendas (ADR-W670)
+- Eventos: archivar y restaurar, filtro Activos o Archivados, una tarjeta por calendario con la foto de quienes reciben ([TarjetaEvento.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/TarjetaEvento.jsx)). Archivar no corta el link.
+- Crear pasa a la fila del título en Eventos, Forms y Team ([CrearEnBarra.jsx](../../frontend/src/pages/agendas_v2/ui/CrearEnBarra.jsx)).
+- Estrategias: el reparto es una barra que se arrastra y siempre suma 100, el mínimo diario queda marcado y las explicaciones van en «?» ([Reparto.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Reparto.jsx), [ReglaCloser.jsx](../../frontend/src/pages/agendas_v2/secciones/team/ReglaCloser.jsx)).
+- Agendas: filtros en una fila, columnas fijas, segmento a la izquierda, T o C sobre la foto y el estado real de cada sesión, que también se filtra ([Fila.jsx](../../frontend/src/pages/agendas_v2/secciones/agendas/Fila.jsx), [estados.js](../../frontend/src/pages/agendas_v2/secciones/agendas/estados.js), [estadisticas.py](../../app/agendas_v2/estadisticas.py)).

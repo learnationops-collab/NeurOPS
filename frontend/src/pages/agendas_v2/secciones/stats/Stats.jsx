@@ -14,6 +14,7 @@ import { useAhora } from '../team/semana';
 import { useLeads } from './leads';
 import { useContar } from './medir';
 import Barra from './Barra';
+import Comparar from './Comparar';
 import FlujoSegmentos from './FlujoSegmentos';
 import GraficoAgendas from './GraficoAgendas';
 import { Calificacion, Embudo, Grafico, Horarios, PorPersona, Procedencia } from './graficos';
@@ -96,13 +97,13 @@ export default function Stats() {
     return (
         <>
             {ejemplo && <HeaderActions><span className="aviso-ej"><Icono n="alerta" />Datos de ejemplo</span></HeaderActions>}
-            <Barra d={d} st={st} setEst={setEst} agendas={opciones} cm={cm} />
+            <Barra d={d} st={st} setEst={setEst} agendas={opciones} cm={cm}><Comparar st={st} setEst={setEst} r={r} ahora={ahora} /></Barra>
             <div className="est-grid">
                 <Total cm={cm} n={ag.length} antes={previas.length} comp={comp} dato={dato} />
                 <Grafico t={cm ? 'Segmentos' : 'Segmentos y sesión'} clase="g-flujo" aura={['var(--fc-violeta)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)']}>
                     <FlujoSegmentos agendas={ag} sinSesion={!!cm} />
                 </Grafico>
-                <GraficoAgendas d={d} st={st} setEst={setEst} r={r} comp={comp} agendas={ag} previas={previasGraf} ahora={ahora} cm={cm} />
+                <GraficoAgendas d={d} st={st} setEst={setEst} r={r} comp={comp} agendas={ag} previas={previasGraf} cm={cm} />
                 {!cm && (
                     <Grafico t="Agendas por persona" clase="g-media" aura={['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)']}>
                         <PorPersona d={d} agendas={ag} previas={comp ? previas : null} />

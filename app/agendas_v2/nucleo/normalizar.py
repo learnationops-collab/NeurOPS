@@ -270,6 +270,8 @@ def normal_funnel(id, d):
         'color': d.get('color') if d.get('color') in COLORES else 'azul',
         'activo': d.get('activo') is not False,
         'orden': _orden(d.get('orden')),
+        # Fuera de la lista de Eventos. No cambia nada del link.
+        'archivado': d.get('archivado') is True,
         'origenes': origenes,
         'tipo': tipo_funnel(d),
         # Funnel de setting: cada setter activo de NeurOPS tiene su link (?o=<su código>) y la agenda
@@ -434,6 +436,8 @@ def normal_evento(id, d):
         # Página de gracias (colección `gracias`) a la que va el lead al confirmar. No entra en la copia
         # publicada: se toma del evento en vivo.
         'gracias': txt(d.get('gracias')),
+        # Fuera de la lista de Eventos. Tampoco entra en lo publicado: el link sigue igual.
+        'archivado': d.get('archivado') is True,
     }
 
 

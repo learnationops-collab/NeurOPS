@@ -2,8 +2,15 @@
 
 /* Barra: de borde a borde, como las tarjetas de abajo. */
 .thalamus .est-barra{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);min-width:0}
-.thalamus .est-barra .ui-select.ui-select{flex:1 1 190px;min-width:0;height:44px}
+.thalamus .est-barra .ui-select.ui-select{flex:1 1 180px;min-width:0;height:44px}
 .thalamus .est-barra .ui-select__icon{display:inline-flex;flex:none}
+.thalamus .est-comp{flex:1 1 204px;min-width:0;display:flex;gap:6px}
+.thalamus .est-comp .ui-input.ui-input{flex:1 1 0;width:0;min-width:0;position:relative;height:44px;padding:0 12px}
+/* Tocar cualquier parte del campo abre el calendario. */
+.thalamus .est-comp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+.thalamus .est-comp--dia .ui-select.ui-select{flex:none;width:62px;padding:0 12px}
+.thalamus .est-comp--dia .ui-select__value{display:none}
+.thalamus .est-barra .ui-seg.ui-seg{height:44px}
 .thalamus .est-per{position:relative;flex:0 1 auto;min-width:0;max-width:100%}
 .thalamus .est-per .ui-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .thalamus .est-per .ui-seg__item{white-space:nowrap}
@@ -38,7 +45,8 @@
 .thalamus .est-cal-ayuda:not(:empty){margin-top:var(--s2)}
 @media (max-width:600px){
   .thalamus .est-per,.thalamus .est-per .ui-seg{width:100%}
-  .thalamus .est-barra .ui-select.ui-select{flex-basis:calc(50% - 6px)}
+  .thalamus .est-barra > .ui-select.ui-select{flex-basis:calc(50% - 6px);padding:0 9px}
+  .thalamus .est-comp{flex-basis:100%}
   .thalamus .est-cal{grid-template-columns:minmax(0,1fr);width:calc(100vw - 32px)}
   .thalamus .est-cal-otros{display:grid;grid-template-columns:1fr 1fr;border-right:0;border-bottom:1px solid var(--border-subtle)}
 }
@@ -120,7 +128,6 @@
 /* Agendas en el tiempo */
 .thalamus .ga-conf{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
 .thalamus .ga-conf .ui-select.ui-select{max-width:230px}
-.thalamus .ga-conf .ui-input.ui-input{height:34px;width:150px;font-size:13px}
 .thalamus .ga-lienzo{min-width:0;height:250px}
 .thalamus .ga-lienzo .svg-g{display:block;width:100%;height:250px}
 .thalamus .svg-g text{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -218,61 +225,11 @@
 .thalamus button.hc-col:hover:not(:disabled) .hc-barra i{background:var(--brand-secondary-light)}
 @container (max-width:760px){.thalamus .hc2{grid-template-columns:minmax(0,1fr);gap:var(--s6)}.thalamus .hc-cols{gap:4px}}
 
-/* Agendas: la lista */
-.thalamus .ag-filtros{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
-.thalamus .ag-filtros .ag-q.ag-q{flex:2 1 260px;height:44px}
-.thalamus .ag-filtros .ui-select.ui-select{flex:1 1 150px;height:44px;min-width:0}
-.thalamus .ag-punto{width:10px;height:10px;border-radius:50%}
-.thalamus .ag-caja{border-radius:24px;background:var(--mat-1);border:1px solid var(--border-subtle);overflow:hidden}
-.thalamus .ag-tabla{width:100%;border-collapse:collapse;font-size:14px}
-.thalamus .ag-tabla thead th{padding:0;text-align:left;border-bottom:1px solid var(--border-main)}
-.thalamus .ag-tabla thead button{display:inline-flex;align-items:center;gap:4px;width:100%;padding:14px 12px;font-size:12.5px;font-weight:600;color:var(--text-muted)}
-.thalamus .ag-tabla thead button svg{opacity:0;transition:opacity .16s}
-.thalamus .ag-tabla thead button:hover svg{opacity:.6}
-.thalamus .ag-tabla thead th:not([aria-sort="none"]) button{color:var(--text-on-surface)}
-.thalamus .ag-tabla thead th:not([aria-sort="none"]) svg{opacity:1;color:var(--brand-secondary)}
-.thalamus .ag-tabla tbody tr{cursor:pointer;transition:background-color .14s;animation:lnAparece .35s ease backwards;animation-delay:var(--d)}
-.thalamus .ag-tabla tbody tr:hover{background:var(--mat-1)}
-.thalamus .ag-tabla tbody tr + tr > *{border-top:1px solid var(--border-subtle)}
-.thalamus .ag-tabla tbody :is(td,th){padding:11px 12px;text-align:left;vertical-align:middle;font-weight:500}
-.thalamus .ag-tabla :is(th,td):first-child,.thalamus .ag-tabla thead th:first-child button{padding-left:18px}
-.thalamus .ag-tabla thead th:first-child{padding-left:0}
-.thalamus .ag-tabla tbody th button{font-size:14.5px;font-weight:700;text-align:left}
-.thalamus .ag-tabla em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--text-muted)}
-.thalamus .ag-quien,.thalamus .ag-proc{display:flex;align-items:center;gap:10px;min-width:0}
-.thalamus .ag-proc > i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
-.thalamus .ag-tabla td.num{white-space:nowrap;color:var(--text-muted)}
-.thalamus .ag-tabla td.ag-fuerte{color:var(--text-on-surface);font-weight:700}
-.thalamus .ag-estado{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}
-.thalamus .ag-estado i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.thalamus .ag-tabla tbody tr.ag-nueva{animation:agNueva 3.2s ease-out}
-@keyframes agNueva{0%{background:var(--brand-secondary);opacity:0}12%{opacity:1}100%{background:transparent}}
-.thalamus .ag-tabla tbody tr.ag-nueva th{box-shadow:inset 3px 0 0 var(--brand-secondary)}
-.thalamus .ag-mas{display:grid;place-items:center;padding:var(--s4);border-top:1px solid var(--border-subtle)}
-@container (max-width:860px){
-  .thalamus .ag-tabla thead{display:none}
-  .thalamus .ag-tabla,.thalamus .ag-tabla tbody{display:block}
-  .thalamus .ag-tabla tbody tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:14px 16px}
-  .thalamus .ag-tabla tbody tr > :is(td,th){padding:0;border:0}
-  .thalamus .ag-tabla tbody tr > th:first-child{padding-left:0}
-  .thalamus .ag-tabla tbody tr + tr{border-top:1px solid var(--border-subtle)}
-  .thalamus .ag-tabla tbody th{grid-column:2;grid-row:1}
-  .thalamus .ag-tabla td[data-l="Segmento"]{grid-column:1;grid-row:1}
-  .thalamus .ag-tabla td[data-l="Estado"]{grid-column:3;grid-row:1}
-  .thalamus .ag-tabla td[data-l="Segmento"]{width:32px}
-  .thalamus .ag-tabla td[data-l="Con quién"]{grid-column:1 / 3;grid-row:2}
-  .thalamus .ag-tabla td[data-l="Sesión"]{grid-column:3;grid-row:2;text-align:right}
-  .thalamus .ag-tabla td[data-l="Procedencia"]{grid-column:1 / 3;grid-row:3}
-  .thalamus .ag-tabla td[data-l="Procedencia"] .ag-proc > span{display:flex;gap:6px}
-  .thalamus .ag-tabla td[data-l="Agendó"]{grid-column:3;grid-row:3;text-align:right;font-size:12.5px}
-  .thalamus .ag-tabla tbody tr.ag-nueva th{box-shadow:none}
-}
-
 /* Aviso en vivo */
 .thalamus .av-nueva{display:inline-flex;align-items:center;gap:10px;font-weight:600}
 .thalamus .av-nueva em{display:block;font-style:normal;font-size:12.5px;color:var(--text-muted)}
 
 @media (prefers-reduced-motion:reduce){
   .thalamus .fs-punto{display:none}
-  .thalamus :is(.est-grid,.est-cal,.ag-caja) *{animation:none!important;transition:none!important}
+  .thalamus :is(.est-grid,.est-cal) *{animation:none!important;transition:none!important}
 }
