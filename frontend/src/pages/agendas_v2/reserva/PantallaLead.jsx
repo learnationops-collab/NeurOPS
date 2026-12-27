@@ -362,7 +362,6 @@ export default function PantallaLead({ fuente, proveedor, modo = 'prueba', prevM
             <div className="rv-control">
                 {prueba && <span className="rv-prueba"><Icono n="play" s={13} />Prueba<span className="rv-prueba-largo">&nbsp;· {fuente.etiqueta ? fuente.etiqueta + ' · ' : ''}no se agenda nada</span></span>}
                 <div className="rv-nav">
-                    {s.retomado && !terminado && <button type="button" className="rv-salir rv-denuevo" onClick={acc.reiniciar}><Icono n="rotar" s={16} /><span>Empezar de nuevo</span></button>}
                     {emb && <button type="button" className="rv-salir" onClick={acc.reiniciar}><Icono n="rotar" s={16} /><span>Reiniciar</span></button>}
                     {modo === 'prueba' && onSalir && <button type="button" className="rv-salir" onClick={onSalir}><Icono n="x" s={16} /><span>Salir</span></button>}
                 </div>

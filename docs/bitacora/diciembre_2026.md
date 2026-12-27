@@ -1939,3 +1939,6 @@
 - El resumen y «Mías / Todas» cuentan lo que se está filtrando ([Resumen.jsx](../../frontend/src/pages/protocolo/Resumen.jsx), [ProtocoloPage.jsx](../../frontend/src/pages/protocolo/ProtocoloPage.jsx)).
 - Alfa y Decide solo son un mismo segmento, Alfa ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).
 - El cash de Sales calls sale de las agendas del link propio; el lead no ve el nombre interno ([Stats.jsx](../../frontend/src/pages/protocolo/Stats.jsx), [cuentas.js](../../frontend/src/pages/protocolo/cuentas.js), [operacion.py](../../app/agendas_v2/operacion.py), [servicio.py](../../app/agendas_v2/servicio.py)).
+
+### 27/12/2026 · Agendamiento: el lead ya no ve «Empezar de nuevo»
+- Se quitó el botón que aparecía al volver con respuestas guardadas: un toque por error borraba todo. Para corregir una respuesta está «Atrás» ([PantallaLead.jsx](../../frontend/src/pages/agendas_v2/reserva/PantallaLead.jsx), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).

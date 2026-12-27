@@ -38,7 +38,7 @@ export function estadoInicial(ctx, { desde = 0, ejemplo = '', resp = null, fin =
         // siYaTiene (lo que eligió con la sesión que ya tenía), guardados/tapados (confirmó sus datos guardados),
         // previas (ya respondió este formulario) y usaPrevias (null: no eligió; true: las confirmó; false: responde).
         buscando: '', visto: '', recoN: 0, reco: null, siYaTiene: null, guardados: false, tapados: null, consultor: null,
-        previas: null, usaPrevias: null, mas: false, retomado: false, invitacion: '', durReal: null,
+        previas: null, usaPrevias: null, mas: false, invitacion: '', durReal: null,
         foco: enfocar ? 'entra' : null, focoN: enfocar ? 1 : 0,
     };
 }

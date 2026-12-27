@@ -12,7 +12,7 @@ export function leerGuardado(ctx) {
     try {
         const x = JSON.parse(localStorage.getItem(clave(ctx)) || 'null');
         if (!x || x.firma !== firma(ctx) || !(Date.now() - x.en < VIGENCIA) || !x.s || !x.s.idx || typeof x.s.resp !== 'object') return null;
-        const s = { retomado: true };
+        const s = {};
         CAMPOS.forEach(c => { if (x.s[c] !== undefined) s[c] = x.s[c]; });
         if (ctx.tzFija) s.tz = ctx.tzFija;
         return { ...s, idx: Math.min(s.idx, ctx.preguntas.length) };

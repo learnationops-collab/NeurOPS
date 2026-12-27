@@ -19,8 +19,6 @@
 .thalamus .rv-atras:hover svg{transform:translateX(-3px)}
 .thalamus .rv-atras:active{transform:scale(.96)}
 @keyframes rvAtras{from{opacity:0;transform:translateX(8px)}}
-.thalamus .rv-denuevo{opacity:.8}
-.thalamus .rv-denuevo:hover{opacity:1}
 
 /* Calendario: una columna y una decisión por vista (día, hora, confirmar). Lo que sigue va abajo, junto a «Atrás».
    Las vistas entran del lado hacia el que se va (ADR-W676). */
@@ -105,5 +103,4 @@
   .thalamus .rv-paso--cal{gap:14px;margin-top:0}
   .thalamus .rv-cuerpo:has(.rv-paso--cal){padding-top:16px}
   .thalamus .rv-sinb{max-width:none}
-  .thalamus .rv-salir.rv-denuevo span{display:inline}
 }
