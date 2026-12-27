@@ -23,6 +23,21 @@ from app.services import protocolo_casos as pc
 MESES_CUOTAS = 4
 PERIODOS_CASH = (3, 6, 12, 0)  # meses hacia atrás; 0 = desde siempre
 DESDE_SIEMPRE = date(2020, 1, 1)
+
+# Las respuestas del formulario de agenda, en corto. `nivel` ordena la inversión de menos a más.
+INVERSION = {
+    'oglxqqlugub': ('No puede invertir', 0), 'o8slpjgvje7': ('Con ayuda', 1), 'og-menos-200': ('Menos de $200', 2),
+    'oglxqq0u44o': ('$200 a $500', 3), 'ogmdr0s275v': ('$500 o más', 4), 'oa9pmy94tfg': ('$500 o más', 4),
+}
+ETAPA = {
+    'og8xclet205': 'Estudiante', 'og-internado': 'Internado', 'og8xclf4go4': 'Servicio rural',
+    'og94zlvu9m2': 'Médico general', 'og9azfspw7e': 'Residente', 'og9ed3qtpzx': 'Especialista',
+}
+EXAMEN = {
+    'og77bdut6ym': 'Colombia', 'og7cr7tiwh9': 'MIR', 'og6raas2nv9': 'Perú', 'og7imnc8sh8': 'ENARM',
+    'og6raaoi8vy': 'USMLE', 'og7p4glxgce': 'No busca examen', 'og7nm9cskac': 'Otro',
+}
+
 RECUERDO = 120  # segundos que vale una fuente ya armada
 _recordado = {}  # clave → (hasta, {client_id: fila})
 _candados = {}

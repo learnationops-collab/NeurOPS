@@ -1912,3 +1912,4 @@
 - Después de la propuesta el paso es «Entró al grupo»; se quitó agendar la call. Link del grupo para copiar en la fila ([modelo.js](../../frontend/src/pages/protocolo/modelo.js), [Acciones.jsx](../../frontend/src/pages/protocolo/Acciones.jsx), [protocolo_casos.py](../../app/services/protocolo_casos.py)).
 - Marcar un paso mueve la fila al instante y no bloquea los demás botones ([optimista.js](../../frontend/src/pages/protocolo/optimista.js), [useCasos.js](../../frontend/src/pages/protocolo/useCasos.js)).
 - El servidor recuerda dos minutos la lista de origen y lee las etapas en una sola consulta ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py), [protocolo.py](../../app/api/protocolo.py)).
+- Arreglo: la lista daba error porque ese cambio había borrado las tablas de inversión, formación y examen ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).
