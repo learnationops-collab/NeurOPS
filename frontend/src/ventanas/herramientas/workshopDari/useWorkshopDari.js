@@ -59,12 +59,5 @@ export function useWorkshopDari() {
             .then((r) => setDatos(r.data)),
         saltear: (tallerId) => api.post(`/whatsapp/campana/talleres/${tallerId}/saltear`).then(pedir),
         historial: () => api.get(`/workshop/dari/${id}/historial`).then((r) => r.data.talleres),
-        // El conteo se ve al instante; si el servidor lo rechaza, se vuelve a pedir el taller.
-        anotar: (campo, valor) => {
-            setDatos((d) => d && { ...d, taller: { ...d.taller, [campo]: valor } });
-            return api.put(`/workshop/dari/${id}/vivo`, { campo, valor })
-                .then((r) => setDatos((d) => d && { ...d, taller: r.data.taller }))
-                .catch((e) => { pedir(); throw e; });
-        },
     };
 }

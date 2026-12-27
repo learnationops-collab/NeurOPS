@@ -59,7 +59,7 @@ export default function Cabecera({ taller, siguiente, onModal }) {
                 </p>
             )}
             <div className="tb-cab-acc">
-                <Button onClick={() => onModal('siguiente')}>
+                <Button variant={siguiente && !siguiente.listo ? 'dangerSolid' : 'secondary'} className={siguiente && !siguiente.listo ? 'tb-urge' : undefined} onClick={() => onModal('siguiente')}>
                     {siguiente ? `Clase del ${diaCorto(siguiente.fecha)}${siguiente.listo ? '' : ': falta el grupo'}` : 'Clase siguiente'}
                 </Button>
                 <IconButton label="Cambiar la hora o los links" icon={<Pencil />} onClick={() => onModal('editar')} />

@@ -1867,3 +1867,9 @@
 
 ### 26/12/2026 · El Inbox en el dock de triage (ADR-W665)
 - Dari tiene Inbox al lado de Confirmar, con Confirmaciones y Conversaciones, sin salir de su espacio ([InboxTriage.jsx](../../frontend/src/pages/inbox/InboxTriage.jsx)).
+
+### 26/12/2026 · Workshop: broadcasts editables, mensaje nuevo y arreglos de la sesión con Dari y Mario (ADR-W666)
+- Broadcasts suma Recordatorios, Invitación a la lista y Plantillas ([EditarBroadcasts.jsx](../../frontend/src/ventanas/herramientas/workshopDari/EditarBroadcasts.jsx), [Broadcasts.jsx](../../frontend/src/ventanas/herramientas/workshopDari/Broadcasts.jsx)).
+- «Nuevo mensaje» para el grupo ([NuevoMensaje.jsx](../../frontend/src/ventanas/herramientas/workshopDari/NuevoMensaje.jsx), [workshop_dari.py](../../app/api/workshop_dari.py)).
+- La sección baja hasta el final, el grupo que falta va en rojo y el aviso de vincular dice de qué clase habla ([tablero.css](../../frontend/src/ventanas/herramientas/workshopDari/tablero.css), [Avisos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/Avisos.jsx)). Sale la pestaña Números.
+- En Confirmaciones, «Canceló» desde el mensaje del lead ([AccionesMensaje.jsx](../../frontend/src/pages/inbox/confirmaciones/AccionesMensaje.jsx)).

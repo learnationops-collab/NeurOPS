@@ -14,10 +14,11 @@ import { faltaDeMotivo, motivoAlcanza, preguntaDeMotivo } from '../../../../util
  *
  * El motivo es obligatorio: «canceló» sin motivo no le sirve a nadie después. Se elige de la lista y se
  * cuenta con palabras propias (mínimo 10 caracteres, ADR-W066); las dos cosas quedan en el hilo del lead.
+ * `dijo`: el mensaje del lead, si se marcó desde el chat; arranca como detalle.
  */
-const SubCancelo = ({ ficha, onVolver, onConfirmar, guardando = false }) => {
+const SubCancelo = ({ ficha, dijo = '', onVolver, onConfirmar, guardando = false }) => {
     const [motivo, setMotivo] = useState(null);
-    const [detalle, setDetalle] = useState('');
+    const [detalle, setDetalle] = useState(dijo ? `Escribió: «${dijo.slice(0, 500)}»` : '');
     const [agendar, setAgendar] = useState(true);
     const [fecha, setFecha] = useState(null);
     const listas = grupos(ficha, 'motivos_cancelacion');

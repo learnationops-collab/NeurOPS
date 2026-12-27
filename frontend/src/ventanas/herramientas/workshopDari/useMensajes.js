@@ -57,6 +57,7 @@ export function useMensajes(tallerId) {
     return {
         datos, error, recargar: pedir,
         guardar: (mensajes) => api.put(ruta, { mensajes }).then((r) => { setDatos(r.data); return r.data; }),
+        sumar: (mensaje) => api.post(ruta, mensaje).then((r) => { setDatos(r.data); return r.data.nuevo; }),
         editar: (id, cambios) => api.put(`/workshop/dari/mensajes/${id}`, cambios).then((r) => { setDatos(r.data); return r.data; }),
         estandar: () => api.post(`${ruta}/estandar`).then((r) => r.data),
         marcar: (id, enviado) => api.post(`/workshop/dari/mensajes/${id}/enviado`, { enviado })

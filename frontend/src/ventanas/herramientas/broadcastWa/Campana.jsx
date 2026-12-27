@@ -156,7 +156,7 @@ export default function Campana({ campana, onVolver, onAyuda }) {
                         </>
                     )}
                     <footer className="bwc-fila bwc-fila--fin">
-                        <Button variant="ghost" icon={<ChevronLeft />} onClick={onVolver}>Volver</Button>
+                        {onVolver && <Button variant="ghost" icon={<ChevronLeft />} onClick={onVolver}>Volver</Button>}
                         <span className="bwz-pie-sp" />
                         <Button icon={<ListPlus />} onClick={() => setLista(true)}>Agregar a la lista</Button>
                     </footer>

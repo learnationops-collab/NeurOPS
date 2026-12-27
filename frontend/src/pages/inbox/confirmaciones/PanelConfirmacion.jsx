@@ -66,8 +66,8 @@ function Recordatorios({ agendaId, primero, lista, activos, onActualizar }) {
     );
 }
 
-// `cambios`: cuenta lo que se hizo en el chat; al subir, la ficha se vuelve a leer.
-export default function PanelConfirmacion({ llamada, datos, activos, cambios = 0, onActualizar, onCambio }) {
+// `cambios`: cuenta lo que se hizo en el chat; al subir, la ficha se vuelve a leer. `cancelo`: {texto} del mensaje marcado.
+export default function PanelConfirmacion({ llamada, datos, activos, cambios = 0, cancelo = null, onActualizar, onCambio }) {
     const agendaId = llamada.id;
     const [ficha, setFicha] = useState(null);
     const [error, setError] = useState(null);
@@ -116,7 +116,7 @@ export default function PanelConfirmacion({ llamada, datos, activos, cambios = 0
                     {/* Los estilos de la ficha cuelgan de `.dc-shell`: embebida, sin su fondo ni su alto. */}
                     {ficha && (
                         <div className="dc-shell dc-shell--embebido">
-                            <TabConfirmacion ficha={ficha} sinContactado onAccion={onAccion} irA={(tab) => setCompleta(tab)}
+                            <TabConfirmacion ficha={ficha} sinContactado cancelo={cancelo} onAccion={onAccion} irA={(tab) => setCompleta(tab)}
                                 puedeEditar={leerEstado(ficha).puedeEditar} onEnfoque={() => {}} leidaEn={leidaEn} onVerificar={cargar} />
                         </div>
                     )}

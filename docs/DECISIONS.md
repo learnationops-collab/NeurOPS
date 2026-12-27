@@ -5811,3 +5811,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** sección **Inbox** al lado de Confirmar, con Confirmaciones (la que abre la primera vez) y Conversaciones; recuerda la última. Son los mismos componentes de /inbox. El aviso de las llamadas que ya pasaron y el «Inbox» de Herramientas abren esta sección. Link directo: `/triage/deck?view=bandeja`.
 - **Qué se pierde (nombrado):** Embudos no está en la sección: sigue en /inbox, que no cambia. Confirmar e Inbox › Confirmaciones muestran las mismas llamadas en dos lugares hasta que se unan.
 - **Consecuencias:** sin migración. La guía de confirmaciones sigue corriendo en /inbox.
+
+## ADR-W666: Dari edita los broadcasts y suma mensajes sin salir de Workshop
+
+- **Fecha:** 26/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`ventanas/herramientas/workshopDari/`, `workshop_mensajes_service.sumar`), Inbox › Confirmaciones. Extiende ADR-W650, ADR-W656, ADR-W657 y ADR-W664; cambia lo que ADR-W650 decía de «Números».
+- **Contexto:** sesión con Mario y Dari del 26/12. Mario pidió que los dos puedan sumar mensajes, editar el broadcast y crear plantillas, todo en el mismo lugar. Dari ya tenía permiso para todo eso, pero estaba en otra ventana, y sumar un mensaje estaba al final del guion. También salió que Workshop no dejaba bajar hasta el final (lo tapaba el dock) y que el aviso del grupo sin vincular no decía de qué clase hablaba.
+- **Decisión:**
+  - Broadcasts tiene cuatro partes: Cómo van, Recordatorios, Invitación a la lista y Plantillas. Son los mismos editores de «Broadcast del taller» y «Broadcast de WhatsApp», no copias.
+  - «Nuevo mensaje», arriba del guion, suma uno al grupo solo en esa clase, sin reescribir los demás.
+  - Si falta el grupo de la clase que sigue, su botón va en rojo y late (quieto con «reducir movimiento»).
+  - Sale la pestaña Números: el pico y el pitch ya los guarda Meet, y el grupo, la extensión.
+  - En Confirmaciones, «Canceló» sobre un mensaje del lead abre la cancelación con lo que escribió ya puesto.
+- **Qué se pierde (nombrado):** Dari ya no puede corregir a mano esos números; se corrigen desde Marketing › Workshop. La invitación y las plantillas valen para todas las clases, no solo para la que se está mirando.
+- **Consecuencias:** sin migración. La invitación y los recordatorios siguen con los permisos de siempre.

@@ -1,15 +1,15 @@
 // Lo que Dari hace sobre un mensaje del lead en Inbox › Confirmaciones (ADR-W656): marcarlo como la confirmación de la
-// llamada (confirma la agenda y avisa al closer) o anotarlo para la llamada. Se ven al pasar el mouse y, si todavía no
+// llamada (confirma la agenda y avisa al closer), anotarlo para la llamada o usarlo como motivo de que canceló (ADR-W666). Se ven al pasar el mouse y, si todavía no
 // confirmó, siempre en su último mensaje.
 import { useState } from 'react';
-import { CheckCircle2, Highlighter } from 'lucide-react';
+import { CalendarX, CheckCircle2, Highlighter } from 'lucide-react';
 import { LinkButton, toast } from '../../../components/standard';
 import { inboxApi } from '../api';
 
 const ANCHO_GLOBO = 330;
 const ALTO_GLOBO = 220;
 
-// `llamada`: {id, confirmada, pasada}. `onAnotar`: abre el mismo globo que al seleccionar texto, con el mensaje entero.
+// `llamada`: {id, confirmada, pasada, onCancelo(texto)}. `onAnotar`: abre el mismo globo que al seleccionar texto, con el mensaje entero.
 export default function AccionesMensaje({ m, llamada, ultimo, onCambio, onAnotar }) {
     const [enviando, setEnviando] = useState(false);
     if (m.direccion !== 'entrante' || !m.id) return null;
@@ -45,6 +45,9 @@ export default function AccionesMensaje({ m, llamada, ultimo, onCambio, onAnotar
                 <LinkButton icon={<CheckCircle2 size={12} />} disabled={enviando} onClick={() => confirmar(true)}>Marcar como confirmación</LinkButton>
             )}
             {texto && <LinkButton subtle icon={<Highlighter size={12} />} onClick={anotar}>Anotar para la llamada</LinkButton>}
+            {texto && !llamada.pasada && llamada.onCancelo && !esLaConfirmacion && (
+                <LinkButton subtle icon={<CalendarX size={12} />} onClick={() => llamada.onCancelo(texto)}>Canceló</LinkButton>
+            )}
         </span>
     );
 }

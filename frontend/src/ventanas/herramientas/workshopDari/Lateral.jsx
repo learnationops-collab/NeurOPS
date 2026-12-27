@@ -1,4 +1,4 @@
-// La extensión del navegador (si está conectada, y bajarla) y los números que mide Dari en «Workshop de la semana».
+// La extensión del navegador (ADR-W595): si está conectada y cómo bajarla.
 import { toast } from '../../../components/standard';
 import api from '../../../services/api';
 
@@ -19,13 +19,4 @@ export function bajarExtension() {
 
 export function extensionConectada(ext) {
     return !!ext?.visto && Date.now() - Date.parse(ext.visto) < CONECTADA_HORAS * 3600000;
-}
-
-export function Numeros({ taller }) {
-    const filas = [['En el grupo', taller.whatsapp_leads], ['En vivo, el pico', taller.show_up], ['Al terminar el pitch', taller.pitch_final_leads], ['Agendaron', taller.agendas_exitosas]];
-    return (
-        <dl className="tb-nums">
-            {filas.map(([rotulo, n]) => <div key={rotulo}><dt>{rotulo}</dt><dd>{n || '—'}</dd></div>)}
-        </dl>
-    );
 }

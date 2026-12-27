@@ -1,8 +1,8 @@
 // El guion de la clase (ADR-W650): todos los mensajes del grupo en una línea de tiempo, con el inicio de la clase y la
 // marca de «ahora». Tocar uno lo abre al lado.
 import { useState } from 'react';
-import { AlertTriangle, Check } from 'lucide-react';
-import { LinkButton } from '../../../components/standard';
+import { AlertTriangle, Check, Plus } from 'lucide-react';
+import { Button, LinkButton } from '../../../components/standard';
 import { hoyTaller, sumarDias } from './useMensajes';
 import { duracion, momentoDe, TOLERANCIA, useAhora } from './tiempo';
 import { diaCorto, horaEn, ZONA_TALLER } from './useWorkshopDari';
@@ -21,7 +21,7 @@ function Fila({ m, falta, elegido, mal, onElegir }) {
     );
 }
 
-export default function Guion({ taller, mensajes, problemas, elegido, onElegir, onEditarTodos }) {
+export default function Guion({ taller, mensajes, problemas, elegido, onElegir, onNuevo, onEditarTodos }) {
     const ahora = useAhora(15000);
     const [anteriores, setAnteriores] = useState(false);
     const hoy = hoyTaller();
@@ -32,6 +32,7 @@ export default function Guion({ taller, mensajes, problemas, elegido, onElegir, 
     const dias = [...new Set([...conDia.map((x) => x.dia), taller.date])].filter((d) => anteriores || d >= hoy).sort();
     return (
         <nav className="tb-guion" aria-label="Mensajes de la clase">
+            <Button icon={<Plus />} onClick={onNuevo}>Nuevo mensaje</Button>
             {pasados > 0 && <LinkButton subtle onClick={() => setAnteriores(!anteriores)}>{anteriores ? 'Ocultar los días anteriores' : `Ver los días anteriores (${pasados})`}</LinkButton>}
             {dias.map((dia) => {
                 // El inicio de la clase y «ahora» son dos filas más, en su lugar de la línea.

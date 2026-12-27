@@ -2,6 +2,8 @@
    en WhatsApp. El rosa marca una sola cosa, «ahora»; el ámbar, lo que está mal, siempre con ícono y texto. */
 .ws.tb{--tb-ahora:var(--ln-brand,#FF3FA4);--tb-mal:var(--ln-warning,#d9a441);--tb-linea:var(--ln-border-main,rgba(255,255,255,.15));
   display:block;max-height:none;overflow:visible;padding:8px 10px 14px;background:none;color:var(--ln-text-out)}
+/* En su sección de la página, lugar abajo para el dock: sin esto el final quedaba tapado y no se podía bajar más. */
+.ws.tb.tb--fija{padding-bottom:calc(var(--ws-dock,112px) + 20px + env(safe-area-inset-bottom,0px))}
 .tb p,.tb h2,.tb h3,.tb ol,.tb ul,.tb dl,.tb dd{margin:0;padding:0;list-style:none}
 .tb .tb-nota{font-size:13px;color:var(--ln-text-muted)}
 .tb-sp{flex:1}
@@ -19,6 +21,10 @@
 .tb .tb-sala span{font-size:14px;font-weight:600}
 .tb .tb-sala small{font-size:13px;color:var(--ln-text-muted)}
 .tb-cab-acc{display:flex;align-items:center;gap:4px;margin-left:auto}
+
+/* Falta el grupo de la clase que sigue: tiene que molestar (Mario, 26/12/2026) */
+.tb-urge{animation:tb-urge 1.4s ease-in-out infinite}
+@keyframes tb-urge{50%{opacity:.6;box-shadow:0 0 0 6px color-mix(in srgb,var(--ln-error,#c8433a) 28%,transparent)}}
 
 .tb .tb-avisos{display:grid;margin-bottom:20px;border-radius:12px;background:color-mix(in srgb,var(--tb-mal) 13%,transparent)}
 .tb-avisos li{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:14px}
@@ -88,11 +94,14 @@
 .tb-editor{display:grid;gap:12px}
 .tb-editor .ui-input[type=time]{width:116px}
 
-/* Números y broadcasts */
-.tb .tb-nums{display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:24px}
-.tb-nums div{display:flex;flex-direction:column-reverse}
-.tb-nums dt{font-size:14px;color:var(--ln-text-muted)}
-.tb-nums dd{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+/* Broadcasts */
+.tb-bc{display:grid;gap:12px;margin-top:20px}
+.tb-bc>*{min-width:0}
+.tb-bc>.ui-seg{justify-self:start}
+.tb-incrustado{min-width:0;border:1px solid var(--tb-linea);border-radius:16px;overflow:hidden}
+.tb-incrustado--alto{height:max(560px,calc(100dvh - var(--ws-top,64px) - var(--ws-dock,112px) - 40px));padding-top:10px}
+.tb-plantillas{display:grid;gap:12px;padding:16px}
+.tb-plantillas .bw{max-height:none}
 .tb>.wd-col{margin-top:20px}
 .tb-tabla{margin-top:20px;overflow-x:auto}
 .tb-tabla table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}

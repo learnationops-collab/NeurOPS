@@ -16,6 +16,7 @@
                                              este taller, el estándar y los que siguen.
   · GET  /dari/<id>/mensajes               → los mensajes al grupo (copia del estándar la primera vez) y el broadcast.
   · PUT  /dari/<id>/mensajes               → {mensajes: [...]}: la lista entera.
+  · POST /dari/<id>/mensajes               → {titulo, texto, dias, hora, grupo}: uno más, solo en este taller.
   · POST /dari/<id>/mensajes/estandar      → sus mensajes pasan a ser los de cada taller nuevo.
   · POST /dari/mensajes/<id>/enviado       → {enviado}: marcarlo enviado (o no).
 """
@@ -220,6 +221,22 @@ def dari_guardar_mensajes(evento_id):
         db.session.rollback()
         return error_interno(e, 'No se pudieron guardar los mensajes')
     return jsonify(mensajes.a_json(evento)), 200
+
+
+@bp.route('/dari/<int:evento_id>/mensajes', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_sumar_mensaje(evento_id):
+    evento = _evento(evento_id)
+    try:
+        nuevo = mensajes.sumar(evento, request.get_json(silent=True) or {})
+    except DatoInvalido as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 400
+    except Exception as e:
+        db.session.rollback()
+        return error_interno(e, 'No se pudo agregar el mensaje')
+    return jsonify({**mensajes.a_json(evento), 'nuevo': nuevo.id}), 201
 
 
 @bp.route('/dari/<int:evento_id>/mensajes/estandar', methods=['POST'])

@@ -133,6 +133,18 @@ def guardar(evento, filas):
     return _de(evento.id)
 
 
+def sumar(evento, datos):
+    """Suma un mensaje a este taller, sin tocar los demás. Devuelve el nuevo. Commitea."""
+    limpio = _fila_valida(datos if isinstance(datos, dict) else {}, 0)
+    actuales = mensajes_de(evento)
+    if len(actuales) >= MAX_MENSAJES:
+        raise DatoInvalido(f'Son hasta {MAX_MENSAJES} mensajes por taller')
+    nuevo = WorkshopMensajeGrupo(event_id=evento.id, orden=max((m.orden or 0 for m in actuales), default=-1) + 1, **limpio)
+    db.session.add(nuevo)
+    db.session.commit()
+    return nuevo
+
+
 def _corrido(dias, hora, minutos):
     h, mi = (int(x) for x in hora.split(':'))
     total = h * 60 + mi + minutos

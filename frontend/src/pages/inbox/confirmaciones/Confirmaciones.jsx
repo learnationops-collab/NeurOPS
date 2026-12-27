@@ -64,6 +64,7 @@ export default function Confirmaciones() {
     const confirmadas = lista.filter((l) => l.confirmation_stage === 'confirmado').length;
     // Lo que se hace en el chat (confirmar, anotar) se ve al momento en la columna de la llamada.
     const [cambios, setCambios] = useState(0);
+    const [cancelo, setCancelo] = useState(null); // {id, texto}: el mensaje con el que canceló, para registrarlo al lado
     const alCambiarChat = useCallback(() => { setCambios((n) => n + 1); recargar(); }, [recargar]);
 
     // Hoy se parte en «En las próximas 2 horas» y «Más tarde»; el resto va de corrido.
@@ -77,6 +78,7 @@ export default function Confirmaciones() {
 
     const panel = elegida && (
         <PanelConfirmacion key={elegida.id} llamada={elegida} datos={extra[elegida.id]} activos={activos} cambios={cambios}
+            cancelo={cancelo?.id === elegida.id ? cancelo : null}
             onActualizar={actualizar} onCambio={recargar} />
     );
 
@@ -108,7 +110,7 @@ export default function Confirmaciones() {
                             {g.titulo && <p className="cf-grupo-tit">{g.titulo}</p>}
                             <ul>
                                 {g.filas.map((l) => (
-                                    <Fila key={l.id} l={l} d={extra[l.id]} pasada={pasada} elegida={l.id === elegidaId} onElegir={() => setElegidaId(l.id)} />
+                                    <Fila key={l.id} l={l} d={extra[l.id]} pasada={pasada} elegida={l.id === elegidaId} onElegir={() => { setElegidaId(l.id); setCancelo(null); }} />
                                 ))}
                             </ul>
                         </li>
@@ -120,7 +122,8 @@ export default function Confirmaciones() {
             )}
             {elegida && contactoId && (
                 <Detalle key={contactoId} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
-                    llamada={{ id: elegida.id, confirmada: elegida.confirmation_stage === 'confirmado', pasada }} />
+                    llamada={{ id: elegida.id, confirmada: elegida.confirmation_stage === 'confirmado', pasada,
+                        onCancelo: (texto) => setCancelo({ id: elegida.id, texto }) }} />
             )}
             {elegida && !contactoId && (
                 <>

@@ -6,7 +6,7 @@ import { Button, IconButton, Input, LinkButton, Select, TextArea, toast } from '
 import { GRUPOS } from './useMensajes';
 import { mensajeDe } from './useWorkshopDari';
 
-const DIAS = Array.from({ length: 15 }, (_, i) => i - 10).map((d) => ({
+export const DIAS = Array.from({ length: 15 }, (_, i) => i - 10).map((d) => ({
     value: d,
     label: d === 0 ? 'El día del taller' : d === -1 ? 'El día anterior' : d === 1 ? 'El día siguiente'
         : d < 0 ? `${-d} días antes` : `${d} días después`,

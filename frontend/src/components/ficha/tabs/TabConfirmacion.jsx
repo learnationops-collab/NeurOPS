@@ -35,9 +35,10 @@ import './confirmacion/confirmacion.css';
  * listas distintas del mismo campo.
  *
  * `sinContactado` (Inbox › Confirmaciones, ADR-W656): dos etapas, Sin confirmar y Confirmado. Ahí se le escribe a
- * todos, y Contactado lo pone solo el servidor al escribirle.
+ * todos, y Contactado lo pone solo el servidor al escribirle. `cancelo`: {texto}, el mensaje con el que canceló: abre
+ * «Canceló» con lo que dijo ya escrito (ADR-W666).
  */
-const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null, sinContactado = false }) => {
+const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null, sinContactado = false, cancelo = null }) => {
     // Pedir actualización a quien confirma (ADR-W275): el hilo arriba, el botón con los demás.
     const pedidos = usePedidos(ficha?.identidad?.appointment_id);
     const [pidiendo, setPidiendo] = useState(false);
@@ -46,6 +47,9 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     const mov = useMovimiento();
     const [guardando, setGuardando] = useState(false);
     const conf = ficha?.confirmacion || {};
+    const puedeCancelar = puedeEditar && ficha?.permisos?.confirmar !== false && ficha?.permisos?.reportar !== false
+        && ficha?.estado?.confirmable !== false;
+    useEffect(() => { if (cancelo && puedeCancelar) setModo('cancelo'); }, [cancelo, puedeCancelar]);
     const cerrada = !!conf.cerrada;
     // Un lead confirmado se sigue pudiendo editar: la nota, las acciones y volver a una etapa
     // anterior si se marcó por error o pasó algo después.
@@ -116,7 +120,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
                         onConfirmar={(p) => correr('reprogramar', p)} />
                 )}
                 {modo === 'cancelo' && (
-                    <SubCancelo ficha={ficha} guardando={guardando} onVolver={volver}
+                    <SubCancelo key={cancelo?.texto || 'a-mano'} ficha={ficha} dijo={cancelo?.texto} guardando={guardando} onVolver={volver}
                         onConfirmar={(p) => correr('cancelar', p)} />
                 )}
                 {modo === 'noshow' && (
