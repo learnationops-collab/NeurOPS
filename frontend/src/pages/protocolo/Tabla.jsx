@@ -1,27 +1,68 @@
-// La lista del protocolo: una tabla con filas tildables, encabezados que ordenan y grupos. En el teléfono cada fila se
-// compacta (nombre, etapa, dato clave y el paso que toca); el resto se ve al abrir a la persona.
+// La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
+// se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, MessageCircle } from 'lucide-react';
-import { Button } from '../../components/standard';
-import Bandera from '../../components/ficha/tabs/confirmacion/Bandera';
-import Acciones from './Acciones';
-import { COLUMNAS, atrasado, detalleDeEtapa, dinero, etapaDe, fechaCorta, linkWhatsApp } from './modelo';
+import { ChevronDown, ChevronUp, MessageCircle, StickyNote, UserX } from 'lucide-react';
+import { Avatar, Button, Select } from '../../components/standard';
+import { Bandera } from '../agendas_v2/ui/base';
+import Acciones, { useProceso } from './Acciones';
+import { COLUMNAS, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, pasoPara, resultadoDe, segmentoDe } from './modelo';
 
 const TANDA = 80;
+const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
+const OPCIONES = { cash: opciones('cash'), cuotas: opciones('cuotas') };
+/** La última nota que dejaron al marcar un paso. */
+const Nota = ({ texto }) => (texto ? <span className="pt-nota-i" tabIndex={0} role="note" aria-label={`Nota: ${texto}`} data-tip={`Nota|${texto.replace(/\|/g, '/')}`}><StickyNote size={12} aria-hidden="true" /></span> : null);
+const nada = <span className="pt-sin">–</span>;
+const parar = (e) => e.stopPropagation();
 
 function Tilde({ checked, mixto = false, onChange, label }) {
     return (
         <input type="checkbox" className="pt-tilde" aria-label={label} checked={checked} ref={(el) => { if (el) el.indeterminate = mixto; }}
-            onClick={(e) => e.stopPropagation()} onChange={(e) => onChange(e.target.checked)} />
+            onClick={parar} onChange={(e) => onChange(e.target.checked)} />
     );
 }
 
+/** La etapa, solo para leer (el panel de la persona). */
 export function ChipEtapa({ caso, tope }) {
     const e = etapaDe(caso.etapa), detalle = detalleDeEtapa(caso, tope);
     return (
         <span className={'pt-etapa' + (atrasado(caso) ? ' pt-etapa--tarde' : '')} style={{ '--c': e.color }}>
             <span className="pt-etapa-n"><e.Icono size={13} aria-hidden="true" />{e.label}</span>
             {detalle && <small className="num">{detalle}</small>}
+        </span>
+    );
+}
+
+/** La etapa de la fila: tocarla abre la lista y elegir otra la cambia. «Pagó» y «Salió» las pone el sistema. */
+export function Etapa({ caso, protocolo, tope, onPaso }) {
+    const e = etapaDe(caso.etapa), detalle = detalleDeEtapa(caso, tope);
+    const [fase, correr] = useProceso();
+    const elegir = (id) => { const clave = pasoPara(caso, id); if (clave) correr((op) => onPaso(clave, op)); };
+    return (
+        <span className={'pt-etapa' + (atrasado(caso) ? ' pt-etapa--tarde' : '')} style={{ '--c': e.color }} data-fase={fase || undefined} onClick={parar} onKeyDown={parar}>
+            {OPCIONES[protocolo].some((o) => o.value === caso.etapa)
+                ? <Select size="sm" className="pt-etapa-sel" label={`Etapa de ${caso.nombre || 'la persona'}`} value={caso.etapa} options={OPCIONES[protocolo]} onChange={elegir} disabled={!!fase} />
+                : <span className="pt-etapa-n"><e.Icono size={13} aria-hidden="true" />{e.label}</span>}
+            {(detalle || caso.nota) && <small className="num">{detalle}<Nota texto={caso.nota} /></small>}
+        </span>
+    );
+}
+
+/** Qué pasó en la última call y cuándo fue. */
+export function UltimaCall({ caso }) {
+    const r = resultadoDe(caso);
+    if (!r) return caso.fecha ? <span className="num">{fechaCorta(caso.fecha)}</span> : nada;
+    return <span className="ag-estado" style={{ '--c': r.c }}><i><r.Icono size={13} aria-hidden="true" /></i><span>{r.label}<em className="num">{fechaCorta(caso.fecha)}</em></span></span>;
+}
+
+/** De quién es: tocarlo abre el equipo. «Yo» la toma; «Sin asignar» la suelta. */
+export function Asignado({ caso, equipo, onAsignar }) {
+    const opciones = [...equipo.map((p) => ({ value: String(p.id), label: p.yo ? 'Yo' : p.nombre, short: p.yo ? 'Yo' : p.corto, icon: <Avatar name={p.nombre} color={p.c} size="xs" /> })),
+        { value: '', label: 'Sin asignar', short: 'Nadie', icon: <span className="pt-nadie"><UserX size={12} aria-hidden="true" /></span> }];
+    return (
+        <span className={'pt-asig' + (caso.asignado_id ? '' : ' pt-asig--nadie')} onClick={parar} onKeyDown={parar}>
+            <Select size="sm" label={`Asignado de ${caso.nombre || 'la persona'}`} value={caso.asignado_id ? String(caso.asignado_id) : ''} options={opciones}
+                onChange={(v) => onAsignar([caso], v ? Number(v) : null)} />
         </span>
     );
 }
@@ -37,26 +78,27 @@ function Nivel({ caso }) {
     );
 }
 
+const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa };
 const CELDAS = {
+    segmento: (c) => { const s = segmentoDe(c); return <span className="seg-letra" style={{ '--c': s.c }} data-tip={s.n}>{s.letra}</span>; },
     telefono: (c) => {
         const wa = linkWhatsApp(c.telefono);
-        if (!c.telefono) return <span className="pt-sin">–</span>;
+        if (!c.telefono) return nada;
         return wa
-            ? <a className="pt-tel num" href={wa} target="_blank" rel="noreferrer" data-tip="Abrir WhatsApp" onClick={(e) => e.stopPropagation()}><MessageCircle size={13} aria-hidden="true" />{c.telefono}</a>
+            ? <a className="pt-tel num" href={wa} target="_blank" rel="noreferrer" data-tip="Abrir WhatsApp" onClick={parar}><MessageCircle size={14} aria-hidden="true" /><span>{c.telefono}</span></a>
             : <span className="num">{c.telefono}</span>;
     },
     inversion: (c) => <Nivel caso={c} />,
-    formacion: (c) => c.formacion || <span className="pt-sin">–</span>,
-    etapa: (c, tope) => <ChipEtapa caso={c} tope={tope} />,
-    fecha: (c) => (c.fecha ? <span className="pt-dos"><span className="num">{fechaCorta(c.fecha)}</span>{c.resultado?.label && <small>{c.resultado.label}</small>}</span> : <span className="pt-sin">–</span>),
-    closer: (c) => (c.closer ? c.closer.split(' ')[0] : <span className="pt-sin">–</span>),
-    vencido: (c) => <b className="num pt-monto">{dinero(c.vencido)}</b>,
-    atraso: (c) => <span className="num">{c.dias_atraso != null ? `${c.dias_atraso}\u00a0d` : '–'}</span>,
-    programa: (c) => c.programa || <span className="pt-sin">–</span>,
+    fecha: (c) => <UltimaCall caso={c} />,
+    vencido: (c) => (
+        <span className="pt-call"><b className="num pt-monto">{dinero(c.vencido)}</b>
+            <em className="num">{[c.cuotas_vencidas ? `${c.cuotas_vencidas}\u00a0${c.cuotas_vencidas === 1 ? 'cuota' : 'cuotas'}` : null, c.dias_atraso != null ? `${c.dias_atraso}\u00a0d` : null].filter(Boolean).join(' · ')}</em></span>
+    ),
 };
 
-export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, tope, ocupado }) {
-    const columnas = COLUMNAS[protocolo];
+export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar }) {
+    // En «Mías» todas son tuyas: la columna de quién la tiene no dice nada.
+    const columnas = COLUMNAS[protocolo].filter(([k]) => !(mias && k === 'asignado'));
     const [cuantas, setCuantas] = useState(TANDA);
     const total = grupos.reduce((n, g) => n + g.filas.length, 0);
     const visibles = grupos.flatMap((g) => g.filas);
@@ -73,7 +115,7 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                         <th scope="col" className="pt-c-tilde"><Tilde checked={todas} mixto={algunas && !todas} label="Elegir todas" onChange={(v) => onElegir(visibles, v)} /></th>
                         {columnas.map(([k, n]) => (
                             <th key={k} scope="col" data-c={k} aria-sort={orden.k === k ? (orden.asc ? 'ascending' : 'descending') : 'none'}>
-                                <button type="button" onClick={() => onOrden(k)}>{n}{orden.k === k && (orden.asc ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />)}</button>
+                                <button type="button" onClick={() => onOrden(k)}>{n}{orden.k === k && orden.asc ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}</button>
                             </th>
                         ))}
                         <th scope="col" className="pt-c-acc"><span className="pt-vh">Paso</span></th>
@@ -87,29 +129,38 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                 <tr className="pt-grupo">
                                     <td className="pt-c-tilde"><Tilde checked={delGrupo} mixto={parte && !delGrupo} label={`Elegir ${g.nombre}`} onChange={(v) => onElegir(g.filas, v)} /></td>
                                     <th scope="colgroup" colSpan={columnas.length + 1}>
-                                        <span>{g.nombre}</span><em className="num">{g.filas.length}</em>
-                                        {protocolo === 'cuotas' && <em className="num pt-grupo-suma">{dinero(g.filas.reduce((s, c) => s + (c.vencido || 0), 0))}</em>}
+                                        <span>{g.nombre}</span><span className="pt-cuenta num">{g.filas.length}</span>
+                                        {protocolo === 'cuotas' && <span className="pt-cuenta num">{dinero(g.filas.reduce((s, c) => s + (c.vencido || 0), 0))}</span>}
                                     </th>
                                 </tr>
                             )}
                             {filas.map((c, i) => (
-                                <tr key={c.id} className={'pt-fila' + (abierto === c.id ? ' pt-fila--abierta' : '') + (elegidos.has(c.id) ? ' pt-fila--elegida' : '')}
-                                    style={{ '--d': Math.min(i, 12) * 18 + 'ms' }} onClick={() => onAbrir(c.id)}>
+                                <tr key={c.id} className={'pt-fila' + (abierto === c.id ? ' pt-fila--abierta' : '') + (elegidos.has(c.id) ? ' pt-fila--elegida' : '') + (hechos.has(c.id) ? ' pt-fila--hecho' : '')}
+                                    style={{ '--d': Math.min(i, 14) * 22 + 'ms', viewTransitionName: total <= 160 ? `pt-f${c.id}` : undefined }} onClick={() => onAbrir(c.id)}>
                                     <td className="pt-c-tilde"><Tilde checked={elegidos.has(c.id)} label={`Elegir a ${c.nombre}`} onChange={(v) => onElegir([c], v)} /></td>
                                     <th scope="row" data-c="nombre">
-                                        <button type="button" className="pt-nombre" onClick={(e) => { e.stopPropagation(); onAbrir(c.id); }}>
-                                            <Bandera c={c.pais} titulo={c.pais_nombre} /><span className="trunc">{c.nombre || 'Sin nombre'}</span>
-                                        </button>
+                                        <span className="pt-lead">
+                                            <span className="pt-lead-b"><Bandera c={c.pais} /></span>
+                                            <span className="pt-lead-t">
+                                                <button type="button" className="pt-nombre trunc" onClick={(e) => { e.stopPropagation(); onAbrir(c.id); }}>{c.nombre || 'Sin nombre'}</button>
+                                                {sub[protocolo](c) && <em className="trunc">{sub[protocolo](c)}</em>}
+                                            </span>
+                                        </span>
                                     </th>
-                                    {columnas.slice(1).map(([k]) => <td key={k} data-c={k}>{CELDAS[k](c, tope)}</td>)}
-                                    <td className="pt-c-acc"><Acciones caso={c} protocolo={protocolo} onPaso={(clave) => onPaso([c], clave)} ocupado={ocupado} /></td>
+                                    {columnas.slice(1).map(([k]) => (
+                                        <td key={k} data-c={k}>
+                                            {k === 'etapa' ? <Etapa caso={c} protocolo={protocolo} tope={tope} onPaso={(clave, op) => onPaso([c], clave, op)} />
+                                                : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} /> : CELDAS[k](c)}
+                                        </td>
+                                    ))}
+                                    <td className="pt-c-acc"><Acciones caso={c} protocolo={protocolo} onPaso={(clave, op) => onPaso([c], clave, op)} /></td>
                                 </tr>
                             ))}
                         </tbody>
                     );
                 })}
             </table>
-            {total > cuantas && <div className="pt-mas"><Button onClick={() => setCuantas((n) => n + TANDA * 2)}>Ver más · quedan {total - cuantas}</Button></div>}
+            {total > cuantas && <div className="ag-mas"><Button onClick={() => setCuantas((n) => n + TANDA * 2)}>Ver más · quedan {total - cuantas}</Button></div>}
         </div>
     );
 }

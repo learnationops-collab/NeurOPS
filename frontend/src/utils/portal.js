@@ -2,7 +2,7 @@ import { Clapperboard, Compass, GraduationCap, LayoutGrid, User, Users } from 'l
 import api from '../services/api';
 import { saveSession, isIsolatedTab } from './sessionStore';
 import { AREAS, areasDe } from './areas';
-import { ICONO_DE_ROL, otrasCuentas, rolDeFinanzas, rolesDeLaCuenta, rotuloDeRol } from './cuentasVinculadas';
+import { ICONO_CASH, ICONO_DE_ROL, RUTA_CASH, TITULO_CASH, otrasCuentas, rolDeFinanzas, rolesDeLaCuenta, rotuloDeRol } from './cuentasVinculadas';
 import { roleLandingPath } from './roleLanding';
 import { abrirPortal } from '../sesion/portalBus';
 
@@ -120,6 +120,9 @@ export function entrarAlIniciar(user, navegar) {
 
 /** Cortex en el Portal: un área común a todos los roles, que entra sin cambiar de rol. */
 export const TARJETA_CORTEX = { clave: 'cortex', titulo: CORTEX.label, Icono: CORTEX.Icono, ruta: CORTEX.ruta, comun: true };
+
+/** Cash Protocol en el Portal (ADR-W675): de todo el equipo, entra sin cambiar de rol. */
+export const TARJETA_CASH = { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, ruta: RUTA_CASH, comun: true };
 
 /**
  * Marketing › Producción en el Portal (t5 de Ventas 17/12, reemplaza la tarjeta de Learnation Marketing): para quien

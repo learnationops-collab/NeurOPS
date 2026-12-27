@@ -1,64 +1,94 @@
-// Estadísticas del protocolo: contacto, respuesta, cierre (entró al grupo o aceptó pagar) y cash; el embudo con lo que se pierde en cada paso, en qué
-// intento responden, por qué se apagan, la actividad por día y lo que hizo cada persona. Los títulos dicen qué se mide;
-// la lectura está en la lamparita.
+// Stats de Cash Protocol, con las tarjetas de Stats de Thalamus: el cash, las tres tasas (contacto, respuesta y llegar al final: el grupo o aceptar pagar)
+// con el embudo y lo que se pierde en cada paso, en qué intento responden, por qué se apagan, quién marcó qué y los
+// pasos por día. Los títulos dicen qué se mide; la lectura está en la lamparita.
 import { useMemo } from 'react';
-import { Lightbulb } from 'lucide-react';
-import { EmptyState, Kpi, Panel, Segmented, BRAND_AURA } from '../../components/standard';
+import { BarChart3, Lightbulb } from 'lucide-react';
+import { Avatar, Button, EmptyState, Segmented, BRAND_AURA } from '../../components/standard';
+import { Humo } from '../agendas_v2/ui/base';
+import { useContar } from '../agendas_v2/secciones/stats/medir';
+import Periodo from './Periodo';
 import { calcular } from './cuentas';
+import { tramoDe } from './tramos';
 import { PROTOCOLOS, dinero, fechaCorta, pct } from './modelo';
 
-const PERIODOS = [{ value: 7, label: '7 días' }, { value: 30, label: '30 días' }, { value: 90, label: '90 días' }, { value: 0, label: 'Todo' }];
 const SERIES = [['contactos', 'Contactos', 'var(--pt-seguimiento)'], ['respuestas', 'Respuestas', 'var(--pt-propuesta)'], ['cierres', null, 'var(--pt-grupo)']];
-// Cómo se llama llegar al final en cada protocolo.
-const CIERRE = { cash: { uno: 'Grupo', varios: 'En el grupo', embudo: 'Entraron al grupo' }, cuotas: { uno: 'Aceptó', varios: 'Aceptaron', embudo: 'Aceptaron' } };
+const AURAS = {
+    flujo: ['var(--fc-violeta)', 'var(--brand-primary)', 'var(--fc-turquesa)', 'var(--brand-navy)'],
+    azul: ['var(--fc-azul)', 'var(--brand-primary)', 'var(--fc-rosa)', 'var(--brand-navy)'],
+    turquesa: ['var(--fc-turquesa)', 'var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-navy)'],
+};
 
-function Grafico({ titulo, idea, className = '', children }) {
+function Grafico({ t, idea, clase = '', aura = BRAND_AURA, children }) {
     return (
-        <Panel className={'pt-g ' + className}>
-            <header className="pt-g-cab">
-                <h3>{titulo}</h3>
-                {idea && <span className="pt-g-idea" tabIndex={0} role="note" aria-label={idea} data-tip={`Lectura|${idea}`}><Lightbulb size={14} aria-hidden="true" /></span>}
-            </header>
+        <section className={'grafico caja ' + clase}>
+            <Humo clase="humo--tarjeta humo--suave" cols={aura} />
+            <div className="g-cab">
+                <h3 className="t-h3">{t}</h3>
+                {idea && <span className="g-der pt-idea" tabIndex={0} role="note" aria-label={idea} data-tip={`Lectura|${idea}`}><Lightbulb size={15} aria-hidden="true" /></span>}
+            </div>
             {children}
-        </Panel>
+        </section>
     );
 }
-const Nada = ({ children }) => <p className="pt-g-nada">{children}</p>;
+const Nada = ({ children }) => <p className="g-nada">{children}</p>;
 
-/** Cada paso con su barra; el conector se afina con lo que se pierde y la ficha roja dice cuántos. */
+function Total({ def, s, protocolo }) {
+    const v = useContar(Math.round(s.cash));
+    const filas = protocolo === 'cuotas'
+        ? [['Pagaron', s.pagaron], ['Siguen vencidos', dinero(s.vencido)], ['Pendientes hoy', s.paraHoy]]
+        : [['Pagaron', s.pagaron], ['Por venta', s.ticket ? dinero(s.ticket) : '–'], ['Pendientes hoy', s.paraHoy]];
+    return (
+        <Grafico t={def.dinero} clase="tot">
+            <b className="tot-n pt-cash num" aria-label={dinero(s.cash)}>{dinero(v)}</b>
+            <p className="tot-df"><small>de quienes se contactaron en el período</small></p>
+            <dl className="tot-l">{filas.map(([k, x]) => <div key={k}><dt>{k}</dt><dd className="num">{x}</dd></div>)}</dl>
+        </Grafico>
+    );
+}
+
+function Tasa({ n, a, b, de, c }) {
+    const v = useContar(b ? Math.round((a / b) * 100) : 0);
+    return (
+        <div className="pt-tasa" style={{ '--c': c }}>
+            <span>{n}</span>
+            <b className="num">{b ? v + '%' : '–'}</b>
+            <small className="num">{a} de {b} {de}</small>
+        </div>
+    );
+}
+
+/** Cada paso sobre el anterior; la ficha roja marca dónde se pierde más gente. */
 function Embudo({ pasos }) {
     const base = pasos[0].v;
-    if (!base) return <Nada>Todavía no hay nadie en la lista.</Nada>;
+    let peor = 0;
+    pasos.forEach((p, i) => { if (i && pasos[i - 1].v - p.v > (peor ? pasos[peor - 1].v - pasos[peor].v : 0)) peor = i; });
     return (
-        <ol className="pt-emb">
+        <div className="em">
             {pasos.map((p, i) => {
-                const antes = i ? pasos[i - 1].v : p.v, cae = antes - p.v, w = (p.v / base) * 100, wAntes = (antes / base) * 100;
+                const antes = i ? pasos[i - 1].v : base, cae = antes - p.v;
                 return (
-                    <li key={p.k} style={{ '--i': i / (pasos.length - 1), '--d': i * 70 + 'ms' }}>
-                        <span className="pt-emb-n">{p.k}</span>
-                        <span className="pt-emb-pista">
-                            {i > 0 && <i className="pt-emb-con" aria-hidden="true" style={{ clipPath: `polygon(0 0, ${wAntes}% 0, ${w}% 100%, 0 100%)` }} />}
-                            <i className="pt-emb-b" style={{ width: `max(${w}%, 3px)` }} />
-                        </span>
-                        <b className="num">{p.v}</b>
-                        <span className="pt-emb-pct num">{i ? pct(p.v, antes) : ''}</span>
-                        <span className="pt-emb-cae num">{cae > 0 ? `−${cae}` : ''}</span>
-                    </li>
+                    <div key={p.k} className={'em-f' + (i === peor && peor ? ' em-f--peor' : '')} style={{ '--d': i * 45 + 'ms' }}>
+                        <div className="em-b" data-tip={i ? `${p.k}|${pct(p.v, antes)} del paso anterior` : undefined}>
+                            <span className="em-n trunc">{p.k}</span>
+                            <span className="em-pista"><i className="em-antes" style={{ width: (antes / base) * 100 + '%' }} /><i className="em-va" style={{ width: (p.v / base) * 100 + '%' }} /></span>
+                            <b className="num">{p.v}</b><span className="em-cae num">{cae > 0 ? '−' + cae : ''}</span>
+                        </div>
+                    </div>
                 );
             })}
-        </ol>
+        </div>
     );
 }
 
 function Intentos({ filas }) {
-    if (!filas[0].llegaron) return <Nada>Sin contactos en este período.</Nada>;
+    if (!filas[0].llegaron) return <Nada>Sin contactos en este período</Nada>;
     const tasas = filas.map((f) => (f.llegaron ? f.respondieron / f.llegaron : 0)), max = Math.max(0.01, ...tasas);
     return (
-        <div className="pt-cols" role="img" aria-label={'Respuesta por intento: ' + filas.map((f, i) => `${f.k} ${Math.round(tasas[i] * 100)}%`).join(', ')}>
+        <div className="hc-cols pt-intentos" style={{ '--n': filas.length }} role="img" aria-label={'Respuesta por intento: ' + filas.map((f, i) => `${f.k} ${Math.round(tasas[i] * 100)}%`).join(', ')}>
             {filas.map((f, i) => (
-                <span key={f.n} className="pt-col" data-tip={`${f.k} intento|Respondieron ${f.respondieron} de ${f.llegaron}`}>
-                    <b className="num">{f.llegaron ? Math.round(tasas[i] * 100) + '%' : '–'}</b>
-                    <span className="pt-col-b"><i style={{ height: (tasas[i] / max) * 100 + '%', '--d': i * 60 + 'ms' }} /></span>
+                <span key={f.n} className={'hc-col' + (tasas[i] === max && f.respondieron ? ' hc-col--top' : '')} data-tip={`${f.k} intento|Respondieron ${f.respondieron} de ${f.llegaron}`}>
+                    <b className="num">{f.llegaron ? Math.round(tasas[i] * 100) + '%' : ''}</b>
+                    <span className="hc-barra"><i style={{ height: (tasas[i] / max) * 100 + '%', '--d': i * 60 + 'ms' }} /></span>
                     <em>{f.k}</em>
                 </span>
             ))}
@@ -66,27 +96,48 @@ function Intentos({ filas }) {
     );
 }
 
-function Barras({ items }) {
+function Motivos({ items }) {
     const max = Math.max(1, ...items.map((x) => x.v));
     return (
-        <ul className="pt-bars">
+        <div className="pt-mot">
             {items.map((x, i) => (
-                <li key={x.k}><span className="trunc">{x.k}</span><span className="pt-bars-b"><i style={{ width: (x.v / max) * 100 + '%', '--d': i * 50 + 'ms' }} /></span><b className="num">{x.v}</b></li>
+                <div key={x.k} className="pt-mot-f" style={{ '--d': i * 60 + 'ms' }}>
+                    <span className="trunc">{x.k}</span><b className="num">{x.v}</b>
+                    <span className="pp-pista"><i style={{ width: (x.v / max) * 100 + '%' }} /></span>
+                </div>
             ))}
-        </ul>
+        </div>
     );
 }
 
-function Actividad({ dias, cierre }) {
+function PorPersona({ gente, fin }) {
+    const max = Math.max(1, ...gente.map((g) => g.contactos));
+    return (
+        <div className="pp">
+            {gente.map((g, i) => (
+                <div key={g.id} className="pp-f" style={{ '--c': 'var(--brand-secondary)', '--d': i * 70 + 'ms' }}>
+                    <Avatar name={g.nombre} />
+                    <span className="pp-n"><b className="trunc">{g.nombre}</b>{g.cash > 0 && <em className="pp-rol num">{dinero(g.cash)}</em>}</span>
+                    <span className="pp-df pt-pp-mas num">{g.respuestas} resp. · {g.cierres} {fin}</span>
+                    <span className="pp-v num"><b>{g.contactos}</b></span>
+                    <span className="pp-pista"><i style={{ width: (g.contactos / max) * 100 + '%' }} /></span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function Actividad({ dias, fin }) {
     const max = Math.max(1, ...dias.map((d) => d.contactos + d.respuestas + d.cierres));
     const marcas = new Set([0, Math.floor((dias.length - 1) / 2), dias.length - 1]);
+    const total = (k) => dias.reduce((n, d) => n + d[k], 0);
     return (
         <>
             <div className="pt-act" style={{ '--n': dias.length }}>
                 {dias.map((d, i) => {
                     const t = d.contactos + d.respuestas + d.cierres;
                     return (
-                        <span key={d.dia} className="pt-act-d" data-tip={`${fechaCorta(d.dia + 'T12:00:00')}|${d.contactos} contactos · ${d.respuestas} respuestas · ${d.cierres} ${cierre.toLowerCase()}`}>
+                        <span key={d.dia} className="pt-act-d" data-tip={`${fechaCorta(d.dia + 'T12:00:00')}|${d.contactos} contactos · ${d.respuestas} respuestas · ${d.cierres} ${fin}`}>
                             <span className="pt-act-pila" style={{ height: (t / max) * 100 + '%', '--d': i * 14 + 'ms' }}>
                                 {SERIES.map(([k, , c]) => (d[k] ? <i key={k} style={{ flexGrow: d[k], background: c }} /> : null))}
                             </span>
@@ -95,78 +146,64 @@ function Actividad({ dias, cierre }) {
                     );
                 })}
             </div>
-            <div className="pt-leyenda">{SERIES.map(([k, n, c]) => <span key={k}><i style={{ background: c }} />{n || cierre}</span>)}</div>
+            <div className="ga-ley">{SERIES.map(([k, n, c]) => <span key={k} style={{ '--c': c }}><i />{n || fin[0].toUpperCase() + fin.slice(1)}<b className="num">{total(k)}</b></span>)}</div>
         </>
     );
 }
 
-export default function Stats({ protocolo, datos, periodo, onPeriodo }) {
-    const s = useMemo(() => calcular(datos.casos, periodo, { personas: datos.personas, motivos: datos.motivos, cierre: CIERRE[protocolo].embudo }), [datos, periodo, protocolo]);
-    const def = PROTOCOLOS[protocolo], fin = CIERRE[protocolo];
+export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr }) {
+    const datos = fuentes[cual], def = PROTOCOLOS[cual];
+    const s = useMemo(() => (datos ? calcular(datos.casos, tramoDe(periodo), { personas: datos.personas, motivos: datos.motivos, cierre: def.fin.embudo }) : null), [datos, periodo, def]);
+    const barra = (
+        <div className="est-barra">
+            <Segmented label="De qué" value={cual} onChange={onCual} options={Object.values(PROTOCOLOS).map((p) => ({ value: p.id, label: p.corto }))} />
+            <Periodo valor={periodo} onChange={onPeriodo} label="Período" />
+        </div>
+    );
+    if (!s) return <>{barra}<EmptyState icon={<span className="icono-m"><BarChart3 size={19} aria-hidden="true" /></span>} title="Cargando estadísticas…" /></>;
+    const hayPasos = s.contactados > 0 || s.gente.length > 0 || s.motivos.length > 0;
+    if (!hayPasos) {
+        return (
+            <>
+                {barra}
+                <EmptyState aura={BRAND_AURA} icon={<span className="icono-m"><BarChart3 size={19} aria-hidden="true" /></span>} title="Sin pasos en este período"
+                    action={<Button onClick={() => onIr(def.seccion)}>Ir a {def.corto}</Button>}>
+                    Hay {s.paraHoy} pendientes. Al marcar el primer contacto, acá aparece el embudo.
+                </EmptyState>
+            </>
+        );
+    }
     const mejor = s.intentos.reduce((a, f) => (f.llegaron && f.respondieron / f.llegaron > (a.llegaron ? a.respondieron / a.llegaron : -1) ? f : a), s.intentos[0]);
     const fuga = s.embudo.slice(1).reduce((a, p, i) => (s.embudo[i].v - p.v > a.cae ? { k: p.k, cae: s.embudo[i].v - p.v } : a), { k: '', cae: 0 });
 
     return (
-        <div className="pt-stats">
-            <div className="pt-stats-barra">
-                <Segmented size="sm" radio label="Período" value={periodo} onChange={onPeriodo} options={PERIODOS} />
+        <>
+            {barra}
+            <div className="est-grid" key={cual}>
+                <Total def={def} s={s} protocolo={cual} />
+                <Grafico t="Del contacto al pago" clase="g-flujo" aura={AURAS.flujo} idea={fuga.cae ? `La mayor caída está al llegar a «${fuga.k}»: se quedan ${fuga.cae} en el camino.` : null}>
+                    <div className="pt-flujo">
+                        <div className="pt-tasas">
+                            <Tasa n="Contacto" a={s.contactados} b={s.total} de="en la lista" c="var(--pt-seguimiento)" />
+                            <Tasa n="Respuesta" a={s.respondieron} b={s.contactados} de="contactados" c="var(--pt-propuesta)" />
+                            <Tasa n={def.fin.tasa} a={s.aceptaron} b={s.contactados} de="contactados" c="var(--pt-grupo)" />
+                        </div>
+                        <Embudo pasos={s.embudo} />
+                    </div>
+                </Grafico>
+                <Grafico t="Respuesta por intento" clase="g-media" aura={AURAS.azul} idea={mejor.respondieron ? `El ${mejor.k} intento es el que más respuestas trae (${pct(mejor.respondieron, mejor.llegaron)}).` : null}>
+                    <Intentos filas={s.intentos} />
+                </Grafico>
+                <Grafico t="Motivos de apagado" clase="g-media" aura={AURAS.turquesa} idea={s.motivos[0] ? `El motivo más repetido es «${s.motivos[0].k}».` : null}>
+                    {s.motivos.length ? <Motivos items={s.motivos} /> : <Nada>Nadie apagado en este período</Nada>}
+                </Grafico>
+                <Grafico t="Contactos por persona" clase="g-media" aura={AURAS.azul}>
+                    {s.gente.length ? <PorPersona gente={s.gente} fin={def.fin.gente} /> : <Nada>Nadie marcó pasos en este período</Nada>}
+                </Grafico>
+                <Grafico t="Pasos por día" clase="g-media" aura={AURAS.flujo}>
+                    <Actividad dias={s.actividad} fin={def.fin.gente} />
+                </Grafico>
             </div>
-            {!datos.casos.length ? (
-                <EmptyState aura={BRAND_AURA} title="Sin datos todavía">Cuando haya {def.quienes}, acá se ven los números.</EmptyState>
-            ) : (
-                <>
-                    <div className="pt-kpis">
-                        <Kpi label="Contacto" value={pct(s.contactados, s.total)}>{s.contactados} de {s.total}</Kpi>
-                        <Kpi label="Respuesta" value={pct(s.respondieron, s.contactados)}>{s.respondieron} de {s.contactados} contactados</Kpi>
-                        <Kpi label={fin.uno} value={pct(s.aceptaron, s.contactados)}>{s.aceptaron} de {s.contactados} · {pct(s.aceptaron, s.respondieron)} de los que responden</Kpi>
-                        <Kpi label={def.dinero} value={dinero(s.cash)} aura={BRAND_AURA}>
-                            {protocolo === 'cuotas' ? `${dinero(s.vencido)} siguen vencidos` : s.pagaron ? `${s.pagaron} pagaron · ${dinero(s.ticket)} cada uno` : 'Todavía nadie pagó'}
-                        </Kpi>
-                    </div>
-
-                    <div className="pt-g-fila pt-g-fila--embudo">
-                        <Grafico titulo="Personas en cada paso" idea={fuga.cae ? `La mayor caída está al llegar a «${fuga.k}»: se quedan ${fuga.cae} en el camino.` : null}>
-                            <Embudo pasos={s.embudo} />
-                        </Grafico>
-                        <Grafico titulo="La bandeja hoy" className="pt-g--hoy">
-                            <dl className="pt-hoy">
-                                <div><dt>Para hoy</dt><dd className="num">{s.paraHoy}</dd></div>
-                                <div className={s.atrasados ? 'pt-hoy--mal' : undefined}><dt>Atrasados</dt><dd className="num">{s.atrasados}</dd></div>
-                                <div><dt>Sin contactar</dt><dd className="num">{s.sinContactar}</dd></div>
-                                <div><dt>Días hasta que responden</dt><dd className="num">{s.diasARespuesta == null ? '–' : s.diasARespuesta < 1 ? '<1' : Math.round(s.diasARespuesta)}</dd></div>
-                            </dl>
-                        </Grafico>
-                    </div>
-
-                    <div className="pt-g-fila">
-                        <Grafico titulo="Respuesta por intento" idea={mejor.respondieron ? `El ${mejor.k} intento es el que más respuestas trae (${pct(mejor.respondieron, mejor.llegaron)}).` : null}>
-                            <Intentos filas={s.intentos} />
-                        </Grafico>
-                        <Grafico titulo="Motivos de apagado" idea={s.motivos[0] ? `El motivo más repetido es «${s.motivos[0].k}».` : null}>
-                            {s.motivos.length ? <Barras items={s.motivos} /> : <Nada>Nadie apagado en este período.</Nada>}
-                        </Grafico>
-                    </div>
-
-                    <Grafico titulo="Pasos marcados por día">
-                        <Actividad dias={s.actividad} cierre={fin.varios} />
-                    </Grafico>
-
-                    {s.gente.length > 0 && (
-                        <Grafico titulo="Por persona">
-                            <div className="pt-caja">
-                                <table className="pt-tabla pt-tabla--stats">
-                                    <thead><tr><th scope="col">Persona</th><th scope="col">Contactos</th><th scope="col">Respuestas</th><th scope="col">{fin.varios}</th><th scope="col">{def.dinero}</th></tr></thead>
-                                    <tbody>
-                                        {s.gente.map((g) => (
-                                            <tr key={g.id}><th scope="row">{g.nombre}</th><td className="num">{g.contactos}</td><td className="num">{g.respuestas}</td><td className="num">{g.cierres}</td><td className="num">{dinero(g.cash)}</td></tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </Grafico>
-                    )}
-                </>
-            )}
-        </div>
+        </>
     );
 }

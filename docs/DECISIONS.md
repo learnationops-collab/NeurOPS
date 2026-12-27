@@ -5923,3 +5923,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Con «vs …» elegido, todas las tarjetas de Stats muestran la diferencia. Lo que antes tenía agendas y ahora no, aparece con 0.
 - **Qué se pierde (nombrado):** un lead sin lugar en su estrategia ni en su respaldo ve «No hay horarios», donde antes veía los de otra.
 - **Consecuencias:** sin migración. Se borra `POST /publico/eventos/<id>/sin-horario` y la clave `desborde`.
+
+## ADR-W675: Cash Protocol es una sola app con Sales calls, Installments y Stats, y la lista se reparte entre dos personas
+- **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669, ADR-W672, ADR-W673.
+- **Contexto:** Mario rechazó la primera versión: no decía qué pasó en la última call ni el segmento, mezclaba estadísticas con la bandeja y no se parecía a Agendas. Pidió además notas al marcar un paso y repartir los leads mitad y mitad entre Dari González y Andrés Aguilar.
+- **Decisión:**
+  - Una app con dock: Sales calls, Installments y Stats. `/installments-protocol` lleva a su sección. El resumen va en un panel lateral que se abre y se cierra.
+  - La lista abre en «Pendientes» y muestra segmento, resultado de la última call (no show, canceló, reprogramó, sin reportar…), asignado y etapa. La etapa se elige a mano.
+  - Al marcar un paso se puede dejar una nota; se guarda en el mismo evento y se lee en la fila y en el historial.
+  - Reparto de Cash: mientras nadie toque nada, `client_id` par o impar decide entre las dos personas de `REPARTO` (`protocolo_casos.py`). Asignar, tomar o soltar a alguien guarda un evento con origen propio (`protocolo_<cual>_asig`) y vale el último. No mueve la etapa ni cuenta en Stats. Cualquiera puede reasignar.
+  - Filtro Mías / Todas: abre en Mías si tenés a alguien asignado.
+  - «Cash Protocol» es una tarjeta más en el portal y al elegir con qué rol entrar.
+  - Si rearmar la lista falla y hay una anterior, se muestra la anterior.
+- **Qué se pierde (nombrado):** «Mías» ya no son las agendas propias del closer, son las asignadas. Installments no se reparte solo: arranca sin asignar.
+- **Consecuencias:** sin migración y sin escribir datos. Cambiar quiénes entran en el reparto cambia de dueño lo que nadie tocó a mano. La clase raíz es `cprot`: `pt` es del Portal.

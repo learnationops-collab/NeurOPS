@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, BarChart3, Clapperboard, VenetianMask, X } from 'lucide-react';
-import { TARJETA_ACADEMY, TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_PRODUCCION, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
+import { TARJETA_ACADEMY, TARJETA_CASH, TARJETA_CORTEX, TARJETA_LEADERSHIP, TARJETA_PRODUCCION, entrarPorTarjeta, fijarTarjetaPorDefecto, gruposDelPortal, hayPortal, tarjetaPorDefecto } from '../../utils/portal';
 import { puedeSimular } from '../../sesion/simulacion';
 import Eleccion from './Eleccion';
 import SimularEnPortal from './SimularEnPortal';
@@ -97,6 +97,7 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
                 ...(user.marketing_app && !user.is_impersonating && !areasDelPortal(user).some((t) => t.ruta === '/marketing') ? [{
                     ...TARJETA_PRODUCCION, sobre: 'Marketing', onElegir: () => entrar(TARJETA_PRODUCCION),
                 }] : []),
+                { ...TARJETA_CASH, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CASH) },
                 { ...TARJETA_CORTEX, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CORTEX) },
                 { ...TARJETA_ACADEMY, sobre: 'Otra app', onElegir: () => entrar(TARJETA_ACADEMY) },
                 ...(!user.is_impersonating ? [{

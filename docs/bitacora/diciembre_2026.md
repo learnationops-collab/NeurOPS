@@ -1919,3 +1919,11 @@
 - «Ningún horario me sirve» aparece solo con respaldo y sin una hora elegida; el rosa marca el próximo paso y «Atrás» deshace la hora y el día ([PasoCalendario.jsx](../../frontend/src/pages/agendas_v2/reserva/PasoCalendario.jsx), [pasos.js](../../frontend/src/pages/agendas_v2/reserva/pasos.js), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).
 - La hora del lead, con su reloj y su bandera, arriba del calendario; manda la del dispositivo ([HoraLead.jsx](../../frontend/src/pages/agendas_v2/reserva/HoraLead.jsx), [catalogos.js](../../frontend/src/pages/agendas_v2/core/catalogos.js)).
 - Stats: la comparación se ve también en Segmentos, Procedencia, Calificación, Embudo y Horarios ([graficos.jsx](../../frontend/src/pages/agendas_v2/secciones/stats/graficos.jsx)).
+
+### 27/12/2026 · Cash Protocol: rediseño, notas al marcar y leads repartidos (ADR-W675)
+- Una sola app con Sales calls, Installments y Stats; la lista muestra segmento, qué pasó en la última call, asignado y etapa editable ([ProtocoloPage.jsx](../../frontend/src/pages/protocolo/ProtocoloPage.jsx), [Bandeja.jsx](../../frontend/src/pages/protocolo/Bandeja.jsx), [Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx), [protocolo.css](../../frontend/src/pages/protocolo/protocolo.css)).
+- Nota al marcar un paso, a una persona o a varias ([Acciones.jsx](../../frontend/src/pages/protocolo/Acciones.jsx), [PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).
+- Período: última semana, últimos 30 días, últimos 2 meses o personalizado ([Periodo.jsx](../../frontend/src/pages/protocolo/Periodo.jsx)).
+- Leads de Cash mitad y mitad entre dos personas, con asignar, tomar y soltar, y filtro Mías / Todas ([protocolo_casos.py](../../app/services/protocolo_casos.py), [protocolo.py](../../app/api/protocolo.py), [useCasos.js](../../frontend/src/pages/protocolo/useCasos.js)).
+- Tarjeta «Cash Protocol» en el portal y en el selector de rol ([Portal.jsx](../../frontend/src/pages/auth/Portal.jsx), [ElegirRolAlSimular.jsx](../../frontend/src/components/shared/ElegirRolAlSimular.jsx)).
+- Si la lista no se puede rearmar, queda la anterior ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).

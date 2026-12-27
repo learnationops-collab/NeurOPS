@@ -1,5 +1,5 @@
 import {
-    BarChart3, Briefcase, Filter, Megaphone, MessageCircle, PhoneCall, Presentation, Settings2, UserPlus, Wallet,
+    BarChart3, Briefcase, CircleDollarSign, Filter, Megaphone, MessageCircle, PhoneCall, Presentation, Settings2, UserPlus, Wallet,
 } from 'lucide-react';
 
 // Una persona con varios roles tiene una cuenta por rol, enlazadas en el backend (`persona_id`).
@@ -46,6 +46,11 @@ const ROLES_FINANZAS = ['director_comercial', 'admin'];
 export const rolDeFinanzas = (roles, puedeVerFinanzas) => (
     puedeVerFinanzas ? ROLES_FINANZAS.find((r) => (roles || []).includes(r)) || null : null
 );
+
+/** Cash Protocol en las mismas pantallas (ADR-W675): es de todo el equipo, entra con el rol que se tenga. */
+export const TITULO_CASH = 'Cash Protocol';
+export const RUTA_CASH = '/cash-protocol';
+export const ICONO_CASH = CircleDollarSign;
 
 /** Los roles de la cuenta, con el principal primero (si no vienen, el activo). */
 export const rolesDeLaCuenta = (user) => (user?.roles?.length ? user.roles : [user?.role]).filter(Boolean);

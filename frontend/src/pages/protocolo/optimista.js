@@ -11,8 +11,8 @@ const enDias = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0,
 
 /** `accion`: contacto, seguimiento, respondio, rechazo, acepto, apago o reabrio. `tope`: máximo de seguimientos.
  *  `grupo`: el protocolo termina al entrar al grupo de WhatsApp (Cash). */
-export function despuesDe(caso, accion, { motivo = null, tope = 4, grupo = false } = {}) {
-    const e = { etapa: caso.etapa, intentos: caso.intentos || 0, proxima: caso.proxima ?? null, motivo: caso.motivo ?? null, vuelta: false };
+export function despuesDe(caso, accion, { motivo = null, tope = 4, grupo = false, nota = null } = {}) {
+    const e = { nota: nota || caso.nota || null, etapa: caso.etapa, intentos: caso.intentos || 0, proxima: caso.proxima ?? null, motivo: caso.motivo ?? null, vuelta: false };
     if (accion === 'reabrio') Object.assign(e, { etapa: 'bandeja', intentos: 0, proxima: null, motivo: null });
     else if (accion === 'contacto') {
         if (['bandeja', 'seguimiento', 'apagado', 'salio'].includes(e.etapa)) {

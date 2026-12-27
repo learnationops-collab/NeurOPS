@@ -23,9 +23,10 @@ function intentos(cohorte) {
     return filas;
 }
 
-export function calcular(casos, dias, { personas = {}, motivos = {}, cierre = 'Aceptaron' } = {}) {
-    const desde = dias ? Date.now() - dias * DIA : 0;
-    const en = (iso) => !!iso && new Date(iso).getTime() >= desde;
+/** `tramo`: {desde, fin} en milisegundos (`fin` exclusivo; null = sin límite). */
+export function calcular(casos, tramo, { personas = {}, motivos = {}, cierre = 'Aceptaron' } = {}) {
+    const desde = tramo?.desde ?? 0, fin = tramo?.fin ?? Infinity;
+    const en = (iso) => { if (!iso) return false; const t = new Date(iso).getTime(); return t >= desde && t < fin; };
     const cohorte = casos.filter((c) => en(c.t_contacto));
     const con = (k) => cohorte.filter((c) => c[k]);
     const respondieron = con('t_respuesta'), aceptaron = con('t_acepto'), pagaron = cohorte.filter((c) => c.cash > 0);
@@ -50,9 +51,10 @@ export function calcular(casos, dias, { personas = {}, motivos = {}, cierre = 'A
         });
         if (c.cash > 0 && c.responsable_id && en(c.t_contacto)) de(c.responsable_id).cash += c.cash;
     });
-    const nDias = Math.min(dias || 30, 30);
+    // Los últimos días del período (hasta 30).
+    const tope = Math.min(fin, Date.now()), nDias = Math.max(1, Math.min(30, desde ? Math.ceil((tope - desde) / DIA) : 30));
     const actividad = Array.from({ length: nDias }, (_, i) => {
-        const iso = diaLocal(new Date(Date.now() - (nDias - 1 - i) * DIA).toISOString());
+        const iso = diaLocal(new Date(tope - (nDias - 1 - i) * DIA).toISOString());
         return { dia: iso, ...(porDia[iso] || { contactos: 0, respuestas: 0, cierres: 0 }) };
     });
 

@@ -1,9 +1,10 @@
-import { Suspense, lazy, useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, CircleDollarSign, Inbox, Receipt, RefreshCw } from 'lucide-react';
-import { EmptyState, IconButton, PageHeader, Segmented, Select, SkeletonPanel, Toaster, Tooltip } from '../../components/standard';
+import { BarChart3, CircleDollarSign, Link2, PanelRightClose, PanelRightOpen, PhoneCall, Receipt, RefreshCw, Search } from 'lucide-react';
+import { EmptyState, IconButton, InputGroup, PageHeader, Segmented, SkeletonPanel, Toaster, Tooltip } from '../../components/standard';
 import { useAuth } from '../../contexts/AuthContext';
+import { dataThemeDe, useApariencia } from '../../context/AparienciaContext';
 import { armarMenuSesion, rotuloDeSesion } from '../../sesion/menuSesion';
 import { useConfiguracion } from '../../sesion/ConfiguracionContext';
 import { useEstadoGuardado } from '../../hooks/useEstadoGuardado';
@@ -11,104 +12,162 @@ import DockSecciones from '../comercial/components/DockSecciones';
 import MenuSesion from '../comercial/components/MenuSesion';
 import Bandeja from './Bandeja';
 import Stats from './Stats';
+import Resumen from './Resumen';
 import PanelPersona from './PanelPersona';
-import { ElegirMotivo } from './Acciones';
-import { useCasos } from './useCasos';
-import { PROTOCOLOS } from './modelo';
+import { VentanaPaso, copiarGrupo } from './Acciones';
+import { conTransicion, useCasos } from './useCasos';
+import { mesesPara, tramoDe } from './tramos';
+import { enTramo, equipoDe } from './modelo';
+import '../agendas_v2/thalamus.css';
+import '../agendas_v2/secciones/stats/stats.css';
+import '../agendas_v2/secciones/agendas/agendas.css';
 import '../comercial/comercial.css';
 import './protocolo.css';
 
 const FichaLeadModal = lazy(() => import('../../components/ficha/FichaLeadModal'));
-const INICIAL = { etapa: 'toca', grupo: '', orden: { k: 'proxima', asc: true }, filtros: {}, meses: 12, alcance: 'todas', periodo: 30 };
-const MESES = [{ value: 3, label: '3 meses' }, { value: 6, label: '6 meses' }, { value: 12, label: '12 meses' }, { value: 0, label: 'Todo' }];
-const ICONO = { cash: CircleDollarSign, cuotas: Receipt };
+const APP = { resumen: false, statsDe: 'cash', statsPeriodo: { k: 'u30' }, periodo: { k: 'todo' } };
+// `alcance`: null = «Mías» si tenés a alguien asignado; si no, «Todas».
+const LISTA = { alcance: null, cuales: 'toca', etapa: '', grupo: '', orden: { k: 'proxima', asc: true }, filtros: {} };
+const SECCIONES = { calls: 'cash', installments: 'cuotas', stats: null };
+const NADA = [];
+const conAsignado = (casos, equipo) => { const de = Object.fromEntries(equipo.map((p) => [p.id, p.nombre])); return casos.map((c) => ({ ...c, asignado: de[c.asignado_id] || null })); };
 
 /**
- * Cash Protocol (`/cash-protocol`: las agendas que no cerraron) e Installments Protocol (`/installments-protocol`: quienes
- * deben cuotas de los últimos 4 meses), ADR-W669. La misma pantalla para los dos: una bandeja que se va bajando
- * (contactar → seguir → propuesta → entra al grupo de WhatsApp, o apagar) y las estadísticas de ese embudo.
+ * Cash Protocol (`/cash-protocol`, ADR-W669, W673 y W675): una sola app con tres secciones en el dock. «Sales calls» son las
+ * agendas que no cerraron e «Installments», quienes deben cuotas de los últimos 4 meses: dos listas que se van bajando
+ * (contactar → seguir → propuesta → entra al grupo de WhatsApp, o apagar), repartidas entre el equipo. «Stats» mide ese embudo. Usa el diseño de Thalamus.
  */
-export default function ProtocoloPage({ protocolo }) {
-    const def = PROTOCOLOS[protocolo];
+export default function ProtocoloPage() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+    const apariencia = useApariencia();
     const { abrir: abrirConfiguracion } = useConfiguracion();
     const [params, setParams] = useSearchParams();
-    const [guardada, setGuardada] = useEstadoGuardado(`protocolo:${protocolo}`, INICIAL);
+    const seccion = Object.hasOwn(SECCIONES, params.get('s')) ? params.get('s') : 'calls';
+    const protocolo = SECCIONES[seccion];
+    const [app, setApp] = useEstadoGuardado('protocolo3:app', APP);
+    const [vCash, setVCash] = useEstadoGuardado('protocolo3:cash', LISTA);
+    const [vCuotas, setVCuotas] = useEstadoGuardado('protocolo3:cuotas', LISTA);
     const [q, setQ] = useState('');
-    const [abierto, setAbierto] = useState(null);
+    const [abierto, setAbierto] = useState(null);     // { p, id }: la persona abierta al costado
     const [ficha, setFicha] = useState(null);
-    const [apagando, setApagando] = useState(null);
-    const resolver = useRef(null);
-    const seccion = params.get('s') === 'stats' ? 'stats' : 'bandeja';
-    const { datos, error, cargando, marcando, marcar, recargar } = useCasos(protocolo, { meses: guardada.meses, alcance: guardada.alcance });
+    const [ventana, setVentana] = useState(null);     // { p, cuales, paso, nota }: marcar con nota, o el motivo de apagar
+    const espera = useRef(null);
 
+    const tramo = useMemo(() => tramoDe(app.periodo), [app.periodo]);
+    const cash = useCasos('cash', { meses: mesesPara(tramo) });
+    const cuotas = useCasos('cuotas', { meses: 12 });
+    const fuentes = { cash, cuotas };
+    const equipos = { cash: useMemo(() => equipoDe(cash.datos), [cash.datos]), cuotas: useMemo(() => equipoDe(cuotas.datos), [cuotas.datos]) };
+    const enPeriodo = useMemo(() => conAsignado((cash.datos?.casos || NADA).filter((c) => enTramo(c, tramo)), equipos.cash), [cash.datos, tramo, equipos.cash]);
+    const deCuotas = useMemo(() => conAsignado(cuotas.datos?.casos || NADA, equipos.cuotas), [cuotas.datos, equipos.cuotas]);
+    const listas = { cash: enPeriodo, cuotas: deCuotas };
+    useEffect(() => { document.title = 'Cash Protocol'; }, []);
+
+    const fuente = protocolo ? fuentes[protocolo] : null, todos = protocolo ? listas[protocolo] : NADA;
+    const guardada = protocolo === 'cuotas' ? vCuotas : vCash, setGuardada = protocolo === 'cuotas' ? setVCuotas : setVCash;
     const vista = { ...guardada, q };
-    const setVista = useCallback((cambio) => {
-        const { q: nueva, ...resto } = cambio;
-        if (nueva !== undefined) setQ(nueva);
-        if (Object.keys(resto).length) setGuardada(resto);
-    }, [setGuardada]);
-    const irA = (id) => { setParams((prev) => { const p = new URLSearchParams(prev); if (id === 'stats') p.set('s', 'stats'); else p.delete('s'); return p; }); window.scrollTo({ top: 0 }); };
+    const yo = fuente?.datos?.yo;
+    const { deMi, hayMias } = useMemo(() => { const l = todos.filter((c) => c.asignado_id === yo); return { deMi: l, hayMias: l.length > 0 }; }, [todos, yo]);
+    const mias = (vista.alcance ?? (hayMias ? 'mias' : 'todas')) === 'mias';
+    const casos = mias ? deMi : todos;
+    const irA = (id) => {
+        setParams((prev) => { const p = new URLSearchParams(prev); if (id === 'calls') p.delete('s'); else p.set('s', id); return p; });
+        setQ('');
+        window.scrollTo({ top: 0 });
+    };
 
-    // Apagar pide el motivo. Devuelve si el paso quedó marcado.
-    const onPaso = useCallback((cuales, clave) => {
-        if (clave !== 'apago') return marcar(cuales, clave);
-        return new Promise((resolve) => { resolver.current = resolve; setApagando(cuales); });
-    }, [marcar]);
-    const cerrarMotivo = (hecho = false) => { resolver.current?.(hecho); resolver.current = null; setApagando(null); };
-    // Al elegir el motivo la ventana se cierra ya: el paso se guarda de fondo.
-    const apagar = (motivo) => { const cuales = apagando, avisar = resolver.current; resolver.current = null; setApagando(null); marcar(cuales, 'apago', { motivo }).then((ok) => avisar?.(ok)); };
+    // Marcar con nota y apagar (que pide el motivo) abren una ventana. Devuelve si el paso quedó marcado.
+    const marcar = fuente?.marcar;
+    const onPaso = useCallback((cuales, clave, { alHecho, nota, conNota } = {}) => {
+        if (clave !== 'apago' && !conNota) return marcar(cuales, clave, nota ? { nota } : {}, { alHecho });
+        return new Promise((resolve) => { espera.current = { resolve, alHecho }; setVentana({ p: protocolo, cuales, paso: clave, nota: nota || '' }); });
+    }, [marcar, protocolo]);
+    const cerrarVentana = () => { espera.current?.resolve(false); espera.current = null; setVentana(null); };
+    // Al tocar el paso la ventana se cierra y el cambio se ve en la fila.
+    const marcarDeVentana = (clave, extra) => {
+        const { resolve, alHecho } = espera.current, { p, cuales } = ventana;
+        espera.current = null;
+        setVentana(null);
+        fuentes[p].marcar(cuales, clave, extra, { alHecho }).then(resolve);
+    };
 
-    const casos = datos?.casos || [];
-    const persona = abierto != null ? casos.find((c) => c.id === abierto) : null;
-    const paraHoy = casos.filter((c) => c.toca).length;
+    const onAsignar = useCallback((cuales, id) => { const p = equipos[protocolo]?.find((x) => x.id === id); fuente.asignar(cuales, id, p?.yo ? 'vos' : p?.corto); }, [fuente, protocolo]); // eslint-disable-line react-hooks/exhaustive-deps
+    const limpiar = () => { setQ(''); setGuardada({ filtros: {}, etapa: '' }); };
+
+    const persona = abierto && abierto.p === protocolo ? todos.find((c) => c.id === abierto.id) : null;
+    const abrir = useCallback((id) => conTransicion(() => setAbierto((a) => (a && a.id === id && a.p === protocolo ? null : { p: protocolo, id }))), [protocolo]);
+    const cerrar = useCallback(() => conTransicion(() => setAbierto(null)), []);
+    const pendientes = (lista) => lista.filter((c) => c.toca).length;
+    // En el dock, lo tuyo si tenés a alguien asignado; si no, todo.
+    const tocan = (p) => { const suyas = listas[p].filter((c) => c.asignado_id === fuentes[p].datos?.yo); return pendientes(suyas.length ? suyas : listas[p]); };
+    const marca = (p) => (fuentes[p].datos ? { marca: { tipo: 'cuenta', texto: String(tocan(p)), titulo: `${tocan(p)} pendientes` } } : {});
     const secciones = [
-        { id: 'bandeja', label: 'Bandeja', Icono: Inbox, ...(datos ? { marca: { tipo: 'cuenta', texto: String(paraHoy), titulo: `${paraHoy} para hoy` } } : {}) },
+        { id: 'calls', label: 'Sales calls', Icono: PhoneCall, ...marca('cash') },
+        { id: 'installments', label: 'Installments', Icono: Receipt, ...marca('cuotas') },
         { id: 'stats', label: 'Stats', Icono: BarChart3 },
     ];
     const grupos = armarMenuSesion({ user, navigate, logout, configuracion: { onClick: () => abrirConfiguracion() } });
-    const Icono = ICONO[protocolo];
+    const recargar = () => { cash.recargar(); cuotas.recargar(); };
+    const lado = !!persona || app.resumen;
 
     return (
-        <div className={'dc-shell pt' + (persona ? ' pt--con-panel' : '')}>
-            <Tooltip />
-            <Toaster />
-            <div className="wrap pt-wrap">
-                <PageHeader title={def.titulo} logo={<span className="pt-logo" aria-hidden="true"><Icono size={19} /></span>}
-                    badges={(
-                        <Segmented size="sm" label="Protocolo" value={protocolo} onChange={(p) => { if (p !== protocolo) navigate(PROTOCOLOS[p].ruta); }}
-                            options={Object.values(PROTOCOLOS).map((p) => ({ value: p.id, label: p.corto }))} />
-                    )}
-                    actions={(
-                        <div className="pt-cab-acc">
-                            {protocolo === 'cash' && <Select size="sm" label="Agendas de los últimos" value={guardada.meses} onChange={(m) => setGuardada({ meses: m })} options={MESES} />}
-                            {datos?.puede_todas && (
-                                <Segmented size="sm" radio label="De quién" value={guardada.alcance} onChange={(a) => setGuardada({ alcance: a })}
-                                    options={[{ value: 'mias', label: 'Mías' }, { value: 'todas', label: 'Todas' }]} />
-                            )}
-                            <IconButton size="sm" label="Actualizar" data-tip="Actualizar" icon={<RefreshCw size={15} className={cargando ? 'pt-gira' : undefined} />} onClick={recargar} />
-                        </div>
-                    )} />
-                {!datos && error ? <EmptyState title="No se pudo traer la lista" action={<IconButton label="Reintentar" icon={<RefreshCw size={16} />} onClick={recargar} />}>Revisá la conexión y probá de nuevo.</EmptyState>
-                    : !datos ? <SkeletonPanel title={false} rows={9} rowHeight={38} />
-                        : seccion === 'stats' ? <Stats protocolo={protocolo} datos={datos} periodo={guardada.periodo} onPeriodo={(p) => setGuardada({ periodo: p })} />
-                            : (
-                                <Bandeja protocolo={protocolo} casos={casos} vista={vista} setVista={setVista} abierto={abierto} onAbrir={setAbierto}
-                                    onPaso={onPaso} tope={datos.max_seguimientos} ocupado={marcando} />
-                            )}
+        <>
+            <div className="thalamus thalamus-app cprot" data-theme={dataThemeDe(apariencia)}>
+                <div className="wrap">
+                    <PageHeader title="Cash Protocol" logo={<span className="icono-m" aria-hidden="true"><CircleDollarSign size={19} /></span>}
+                        actions={protocolo && (
+                            <div className="barra pt-barra">
+                                <InputGroup prefix={<Search size={16} aria-hidden="true" />} className="ag-q">
+                                    <input type="search" placeholder="Buscar…" name="buscar" spellCheck={false} aria-label="Buscar por nombre, número o Instagram" enterKeyHint="search" autoComplete="off"
+                                        value={q} onChange={(e) => setQ(e.target.value)} />
+                                </InputGroup>
+                                {fuente.datos && (
+                                    <Segmented label="De quién" value={mias ? 'mias' : 'todas'} onChange={(v) => conTransicion(() => setGuardada({ alcance: v }))}
+                                        options={[{ value: 'mias', label: 'Mías', count: pendientes(deMi) }, { value: 'todas', label: 'Todas', count: pendientes(todos) }]} />
+                                )}
+                                <span className="pt-barra-ico">
+                                    {protocolo === 'cash' && <IconButton label="Copiar el link del grupo de WhatsApp" data-tip="Copiar el link del grupo de WhatsApp" icon={<Link2 size={16} aria-hidden="true" />} onClick={copiarGrupo} />}
+                                    <IconButton label="Actualizar" data-tip="Actualizar" icon={<RefreshCw size={16} aria-hidden="true" className={fuente.cargando ? 'pt-gira' : undefined} />} onClick={recargar} />
+                                    <IconButton label="Resumen" data-tip={app.resumen ? 'Cerrar el resumen' : 'Abrir el resumen'} aria-pressed={app.resumen && !persona}
+                                        icon={app.resumen && !persona ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
+                                        onClick={() => conTransicion(() => { if (persona) { setAbierto(null); setApp({ resumen: true }); } else setApp({ resumen: !app.resumen }); })} />
+                                </span>
+                            </div>
+                        )} />
+                    <main className="vista">
+                        {!protocolo ? (
+                            <Stats fuentes={{ cash: cash.datos, cuotas: cuotas.datos }} cual={app.statsDe} onCual={(v) => setApp({ statsDe: v })}
+                                periodo={app.statsPeriodo} onPeriodo={(p) => setApp({ statsPeriodo: p })} onIr={irA} />
+                        ) : !fuente.datos && fuente.error ? (
+                            <EmptyState title="No se pudo traer la lista" action={<IconButton label="Reintentar" icon={<RefreshCw size={16} aria-hidden="true" />} onClick={recargar} />}>Revisá la conexión y probá de nuevo.</EmptyState>
+                        ) : !fuente.datos ? <SkeletonPanel title={false} rows={9} rowHeight={44} /> : (
+                            <div className={'pt-cuerpo' + (lado ? ' pt-cuerpo--lado' : '') + (persona ? ' pt-cuerpo--persona' : '')}>
+                                <div className="pt-centro">
+                                    <Bandeja key={protocolo} protocolo={protocolo} casos={casos} vista={vista} setVista={setGuardada} onLimpiar={limpiar} mias={mias}
+                                        periodo={app.periodo} onPeriodo={protocolo === 'cash' ? (p) => setApp({ periodo: p }) : null} equipo={equipos[protocolo]} onAsignar={onAsignar}
+                                        abierto={persona?.id} onAbrir={abrir} onPaso={onPaso} tope={fuente.datos.max_seguimientos} />
+                                </div>
+                                {persona ? (
+                                    <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={fuente.datos.max_seguimientos} equipo={equipos[protocolo]} onAsignar={onAsignar} onCerrar={cerrar} onPaso={onPaso} onFicha={setFicha} />
+                                ) : app.resumen && (
+                                    <Resumen protocolo={protocolo} casos={casos} etapa={vista.etapa} onEtapa={(e) => setGuardada({ etapa: e, cuales: e ? 'todas' : 'toca' })}
+                                        onStats={() => { setApp({ statsDe: protocolo }); irA('stats'); }} onCerrar={() => conTransicion(() => setApp({ resumen: false }))} />
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+                <Toaster />
+                <Tooltip />
             </div>
-            {persona && (
-                <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={datos.max_seguimientos} onCerrar={() => setAbierto(null)}
-                    onPaso={onPaso} onFicha={setFicha} ocupado={marcando} />
-            )}
-            {apagando && (
-                <ElegirMotivo motivos={datos?.motivos} cuantos={apagando.length} nombre={apagando[0]?.nombre} ocupado={marcando}
-                    onElegir={apagar} onCerrar={() => cerrarMotivo(false)} />
-            )}
-            <DockSecciones secciones={secciones} activa={seccion} onElegir={irA} ariaLabel={`Secciones de ${def.titulo}`}
-                despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, def.titulo)} grupos={grupos} />} />
+            {/* Fuera de `.thalamus`: el dock y la ventana de marcar con nota cuelgan de `.dc-shell`. */}
+            <div className="dc-shell dc-shell--embebido">
+                {ventana && <VentanaPaso casos={ventana.cuales} protocolo={ventana.p} paso={ventana.paso} notaInicial={ventana.nota} motivos={fuentes[ventana.p].datos?.motivos} onMarcar={marcarDeVentana} onCerrar={cerrarVentana} />}
+                <DockSecciones secciones={secciones} activa={seccion} onElegir={irA} ariaLabel="Secciones de Cash Protocol"
+                    despues={<MenuSesion nombre={user?.name || user?.username || ''} rol={rotuloDeSesion(user, 'Cash Protocol')} grupos={grupos} />} />
+            </div>
             {ficha != null && createPortal(<Suspense fallback={null}><FichaLeadModal appointmentId={ficha} onCerrar={() => setFicha(null)} /></Suspense>, document.body)}
-        </div>
+        </>
     );
 }

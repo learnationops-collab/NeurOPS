@@ -4,6 +4,8 @@
   · GET  /casos/<client_id>              → {historial, notas, formulario}: lo que se ve al abrir a la persona.
   · POST /accion                         → {client_ids, accion, motivo?, nota?, agendas?: {client_id: appt_id}}
                                            marca un paso en una o varias personas → {casos, eventos}
+  · POST /asignar                        → {client_ids, persona_id}: pasa personas a la lista de alguien (null las
+                                           suelta) → {casos: [{id, asignado_id}]}
   · POST /deshacer                       → {evento_id}: borra el paso recién marcado → {caso}
   · POST /casos/<client_id>/nota         → {texto, appointment_id?}: una nota en el hilo de la persona.
   · POST /casos/<client_id>/agendar      → {fecha (UTC), closer_id, appointment_id}: otra llamada por Thalamus
@@ -20,7 +22,7 @@ from app.services import protocolo_casos as pc
 from app.services import protocolo_fuentes as fuentes
 
 bp = Blueprint('protocolo', __name__)
-A_MANO = ('contacto', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
+A_MANO = ('contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
 TOPE_LOTE = 300
 
 
@@ -80,10 +82,12 @@ def casos(protocolo):
     filas = fuentes.casos(protocolo, current_user, meses=meses,
                           closer_id=None if todas else current_user.id, ver_todas=todas,
                           fresco=request.args.get('fresco') == '1')
-    ids = {f.get('closer_id') for f in filas} | {f.get('responsable_id') for f in filas} | {
+    equipo = {u.id for u in pc.reparto(protocolo)} | {f['asignado_id'] for f in filas if f['asignado_id']} | {current_user.id}
+    ids = equipo | {f.get('closer_id') for f in filas} | {f.get('responsable_id') for f in filas} | {
         ev[2] for f in filas for ev in f['eventos']}
     personas = {u.id: u.username for u in User.query.filter(User.id.in_([i for i in ids if i]))} if ids else {}
     return jsonify({'casos': filas, 'personas': personas, 'puede_todas': _ve_al_equipo(),
+                    'equipo': sorted(equipo, key=lambda i: personas.get(i, '').lower()),
                     'alcance': 'todas' if todas else 'mias', 'yo': current_user.id,
                     'motivos': pc.MOTIVOS_APAGADO, 'max_seguimientos': pc.MAX_SEGUIMIENTOS, 'meses': meses})
 
@@ -134,6 +138,26 @@ def accion(protocolo):
     db.session.commit()
     return jsonify({'casos': _estados(protocolo, [e.origen_id for e in entradas]),
                     'eventos': [e.id for e in entradas]})
+
+
+@bp.route('/<protocolo>/asignar', methods=['POST'])
+def asignar(protocolo):
+    if not protocolo:
+        return _no_existe()
+    datos = request.get_json(silent=True) or {}
+    ids = [int(i) for i in (datos.get('client_ids') or []) if str(i).isdigit()][:TOPE_LOTE]
+    persona = None
+    if datos.get('persona_id') is not None:
+        persona = db.session.get(User, int(datos['persona_id'])) if str(datos['persona_id']).isdigit() else None
+        if persona is None or not persona.is_active:
+            return jsonify({'message': 'Esa persona no tiene una cuenta activa.'}), 400
+    clientes = fuentes._clientes(ids)
+    if not clientes:
+        return jsonify({'message': 'Falta a quién asignar.'}), 400
+    for cliente in clientes.values():
+        pc.asignar(protocolo, cliente, persona, current_user)
+    db.session.commit()
+    return jsonify({'casos': [{'id': cid, 'asignado_id': persona.id if persona else None} for cid in clientes]})
 
 
 @bp.route('/<protocolo>/deshacer', methods=['POST'])

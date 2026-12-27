@@ -14,12 +14,12 @@ llamada. «acepto» ahí es «entró al grupo» y cierra el caso. En Installment
 from datetime import date, datetime, timedelta
 
 from app import db
-from app.models import FinancialSale, LeadEventLog
+from app.models import FinancialSale, LeadEventLog, User
 
 PROTOCOLOS = ('cash', 'cuotas')
 NOMBRES = {'cash': 'Cash Protocol', 'cuotas': 'Installments Protocol'}
 PREFIJO = 'protocolo_'
-ACCIONES = ('contacto', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
+ACCIONES = ('contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
 ETAPAS = ('bandeja', 'seguimiento', 'propuesta', 'acepto', 'grupo', 'agendada', 'mensual', 'apagado', 'ganado')
 CERRADAS = ('grupo', 'agendada', 'apagado', 'ganado')
 
@@ -34,10 +34,14 @@ MOTIVOS_APAGADO = {
     'ya_resolvio': 'Ya lo resolvió', 'numero_malo': 'Número equivocado', 'otro': 'Otro',
 }
 TEXTO = {
-    'contacto': 'Contacto {n}', 'respondio': 'Respondió', 'rechazo': 'Rechazó la propuesta',
+    'contacto': 'Contacto {n}', 'seguimiento': 'Pasó a seguimiento', 'respondio': 'Respondió', 'rechazo': 'Rechazó la propuesta',
     'acepto': 'Aceptó', 'agendo': 'Agendó una llamada', 'apago': 'Apagado', 'reabrio': 'Reabierto',
 }
 TANDA = 500
+
+# Entre quiénes se reparte Cash Protocol mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
+# González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de baja deja de recibir.
+REPARTO = {'cash': (1143, 1147)}
 
 
 def origen_de(protocolo):
@@ -78,12 +82,13 @@ def estado_de(eventos, hoy=None):
     hoy = hoy or date.today()
     e = {'etapa': 'bandeja', 'intentos': 0, 'contactos': 0, 'proxima': None, 'motivo': None, 'agenda': None,
          'responsable_id': None, 't_contacto': None, 't_respuesta': None, 't_acepto': None, 't_agenda': None,
-         't_apagado': None, 't_ultimo': None}
+         't_apagado': None, 't_ultimo': None, 'nota': None}
     for ev in eventos:
         tipo, t = ev['tipo'], ev['t']
         if tipo not in ACCIONES:
             continue
         e['t_ultimo'], e['responsable_id'] = t, ev['por'] or e['responsable_id']
+        e['nota'] = (ev.get('payload') or {}).get('nota') or e['nota']  # la última nota que dejaron al marcar
         if tipo == 'reabrio':
             e.update(etapa='bandeja', intentos=0, proxima=None, motivo=None, agenda=None)
         elif tipo == 'contacto':
@@ -98,6 +103,9 @@ def estado_de(eventos, hoy=None):
                 e['proxima'] = _mas(t, DIAS_PROPUESTA)
             elif e['etapa'] == 'mensual':
                 e['proxima'] = _mas(t, DIAS_MENSUAL)
+        elif tipo == 'seguimiento':  # la etapa elegida a mano desde otra (propuesta, mensual…): arranca la cadencia
+            e['t_contacto'] = e['t_contacto'] or t
+            e.update(etapa='seguimiento', intentos=1, motivo=None, agenda=None, proxima=_mas(t, CADENCIA[0]))
         elif tipo == 'respondio':
             e['t_contacto'], e['t_respuesta'] = e['t_contacto'] or t, e['t_respuesta'] or t
             e.update(etapa='propuesta', intentos=0, motivo=None, proxima=_mas(t, DIAS_PROPUESTA))
@@ -167,6 +175,43 @@ def cash_desde(marcas):
     for tanda in _tandas(por_persona):
         sumar(FinancialSale.query.filter(FinancialSale.person_uuid.in_(tanda)))
     return salida
+
+
+def origen_asignacion(protocolo):
+    """Las asignaciones van con su propio origen: no son un paso del protocolo (no mueven la etapa, no cuentan en
+    las tasas ni meten a nadie en el proceso)."""
+    return origen_de(protocolo) + '_asig'
+
+
+def asignaciones(protocolo):
+    """{client_id: user_id o None} de lo que se asignó a mano: vale lo último. None = la soltaron."""
+    q = (db.session.query(LeadEventLog.origen_id, LeadEventLog.payload)
+         .filter(LeadEventLog.origen == origen_asignacion(protocolo))
+         .order_by(LeadEventLog.created_at, LeadEventLog.id))
+    return {cid: (payload or {}).get('asignado_id') for cid, payload in q}
+
+
+def reparto(protocolo):
+    """Las personas activas entre las que se reparte la lista."""
+    ids = REPARTO.get(protocolo, ())
+    activas = {u.id: u for u in User.query.filter(User.id.in_(ids)) if u.is_active} if ids else {}
+    return [activas[i] for i in ids if i in activas]
+
+
+def asignado_a(client_id, a_mano, entre):
+    """De quién es: lo que se eligió a mano o, si nadie tocó nada, el reparto por partes iguales. Sale del id, así
+    que no cambia de un día para el otro ni al entrar gente nueva."""
+    if client_id in a_mano:
+        return a_mano[client_id]
+    return entre[client_id % len(entre)].id if entre else None
+
+
+def asignar(protocolo, cliente, persona, usuario, appointment_id=None):
+    """Pasa a alguien a la lista de `persona` (None = queda sin asignar). Sin commit."""
+    texto = NOMBRES[protocolo] + ' · ' + ('Asignado a ' + persona.username if persona else 'Sin asignar')
+    db.session.add(LeadEventLog(person_uuid=cliente.person_uuid, action_type=PREFIJO + 'asigno', description=texto,
+                                user_id=usuario.id, origen=origen_asignacion(protocolo), origen_id=cliente.id,
+                                payload={'asignado_id': persona.id if persona else None}, appointment_id=appointment_id))
 
 
 def registrar(protocolo, cliente, accion, usuario, appointment_id=None, nota=None, payload=None, n=None):

@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { User } from 'lucide-react';
 import Eleccion from '../../pages/auth/Eleccion';
-import { ICONO_DE_ROL, ICONO_FINANZAS, RUTA_FINANZAS, rolDeFinanzas, rotuloDeRol, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
+import { ICONO_CASH, ICONO_DE_ROL, ICONO_FINANZAS, RUTA_CASH, RUTA_FINANZAS, rolDeFinanzas, rotuloDeRol, TITULO_CASH, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
 
 /** Los roles de una cuenta del listado de equipo (`roles`, con el principal primero). */
 export const rolesDePersona = (u) => (u?.roles?.length ? u.roles : [u?.role]).filter(Boolean);
@@ -29,7 +29,7 @@ export const hayQueElegir = (u) => tieneVariosRoles(u) || !!rolDeFinanzas(rolesD
  * vuelve a lo que se estaba viendo. Mientras entra, las tarjetas quedan bloqueadas.
  *
  * Al final, si la persona ve finanzas, la tarjeta «Finances»: simula con el rol que las habilita y
- * abre /finanzas (ver `rolDeFinanzas`).
+ * abre /finanzas (ver `rolDeFinanzas`). Y siempre «Cash Protocol», con su rol principal.
  */
 export default function ElegirRolAlSimular({ persona, onElegir, onCancelar }) {
     const [eligiendo, setEligiendo] = useState(null);
@@ -70,6 +70,7 @@ export default function ElegirRolAlSimular({ persona, onElegir, onCancelar }) {
                         clave: 'finanzas', titulo: TITULO_FINANZAS, Icono: ICONO_FINANZAS,
                         onElegir: () => elegir('finanzas', rolFinanzas, RUTA_FINANZAS),
                     }] : []),
+                    { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, onElegir: () => elegir('cash', rolesDePersona(persona)[0], RUTA_CASH) },
                 ]}
                 pie={<button type="button" className="lg-link" onClick={onCancelar} disabled={!!eligiendo}>Cancelar</button>}
             />

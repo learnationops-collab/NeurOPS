@@ -15,6 +15,8 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
+from flask import current_app
+
 from app import db
 from app.models import Appointment, Client
 from app.services import formulario_respuestas as fr
@@ -60,8 +62,15 @@ def _recordada(clave, armar, fresco=False):
                     ahora = time.monotonic()
                     for vieja in [k for k, (hasta, _) in list(_recordado.items()) if hasta < ahora and k != clave]:
                         _recordado.pop(vieja, None)
-                    guardado = (time.monotonic() + RECUERDO, armar())
-                    _recordado[clave] = guardado
+                    try:
+                        guardado = (time.monotonic() + RECUERDO, armar())
+                        _recordado[clave] = guardado
+                    except Exception:
+                        # La lista no puede quedar en blanco: si rearmarla falla y hay una anterior, vale esa.
+                        if not guardado:
+                            raise
+                        db.session.rollback()
+                        current_app.logger.exception('Protocolos: no se pudo rearmar la lista %s', clave)
             finally:
                 propio.release()
     return {cid: dict(f) for cid, f in guardado[1].items()}
@@ -211,6 +220,7 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
     estados = {cid: pc.estado_de(eventos.get(cid, ()), hoy) for cid in filas}
     marcas = {cid: (filas[cid].get('person_uuid'), e['t_contacto']) for cid, e in estados.items() if e['t_contacto']}
     cash_de = pc.cash_desde(marcas)
+    a_mano, entre = pc.asignaciones(protocolo), pc.reparto(protocolo)
     salida = []
     for cid, f in filas.items():
         e, generado = estados[cid], cash_de.get(cid, 0.0)
@@ -223,6 +233,7 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
             e['toca'] = False
         f.pop('compro', None)
         f.update(e)
+        f['asignado_id'] = pc.asignado_a(cid, a_mano, entre)
         f['eventos'] = [[ev['tipo'], ev['t'].isoformat() + 'Z', ev['por']] for ev in eventos.get(cid, ())]
         salida.append(f)
     return salida
