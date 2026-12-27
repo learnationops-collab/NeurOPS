@@ -304,8 +304,8 @@ function App() {
               }
             />
             {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
-            <Route path="/cash-protocol" element={<ProtectedRoute roles={['admin', 'director_comercial', 'operator', 'closer']}><ProtocoloPage key="cash" protocolo="cash" /></ProtectedRoute>} />
-            <Route path="/installments-protocol" element={<ProtectedRoute roles={['admin', 'director_comercial', 'operator', 'closer']}><ProtocoloPage key="cuotas" protocolo="cuotas" /></ProtectedRoute>} />
+            <Route path="/cash-protocol" element={<ProtectedRoute><ProtocoloPage key="cash" protocolo="cash" /></ProtectedRoute>} />
+            <Route path="/installments-protocol" element={<ProtectedRoute><ProtocoloPage key="cuotas" protocolo="cuotas" /></ProtectedRoute>} />
             {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent).
                 Convive con las pantallas de arriba hasta que cada sección se apruebe; reemplaza a «Marketing (nuevo)» (W443). */}
             {/* Marketing › Producción (t5 de Ventas 17/12): Learnation Marketing en React. Entra quien tiene Learnation Marketing. */}

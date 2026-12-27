@@ -5890,3 +5890,8 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En Eventos el título de cada tarjeta es el funnel.
 - **Qué se pierde (nombrado):** las flechas de abajo a la derecha y el orden por sesión a primera vista en Eventos. Un horario recién ocupado en Google puede verse hasta que se confirma; ahí se avisa y se elige otro.
 - **Consecuencias:** sin migración. Endpoint nuevo `POST /publico/eventos/<id>/sin-horario`.
+## ADR-W672: Cash Protocol lo ve cualquiera del equipo
+- **Fecha:** 27/12/2026 · **Estado:** vigente · **Ajusta:** ADR-W669.
+- **Contexto:** `/cash-protocol` y `/installments-protocol` solo abrían para dirección, operación y closers, y un closer veía solo sus agendas. Mario pidió que cualquiera con cuenta en Work pueda abrir el link.
+- **Decisión:** las dos rutas y `/api/protocolo/*` piden sesión y nada más. Todos ven la lista completa; «Mías» sigue acotando a lo propio.
+- **Consecuencias:** sin migración. Agendar una call sigue pidiendo el permiso de la ficha (`permisos_de`).

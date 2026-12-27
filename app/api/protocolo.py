@@ -9,28 +9,27 @@
   · POST /casos/<client_id>/agendar      → {fecha (UTC), closer_id, appointment_id}: otra llamada por Thalamus
                                            (la misma de la ficha) y el paso «agendó» → {caso, agenda}
 
-Entran dirección, operación y los closers. Un closer ve lo suyo, salvo que además dirija u opere.
+Entra cualquiera del equipo con cuenta en Work y ve la lista completa (ADR-W672); «Mías» la acota a lo propio.
 """
 from flask import Blueprint, jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.decorators import _acceso_denegado
 from app.models import Client, User
-from app.models.user import ROLE_ADMIN, ROLE_CLOSER, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR
 from app.services import protocolo_casos as pc
 from app.services import protocolo_fuentes as fuentes
 
 bp = Blueprint('protocolo', __name__)
-ROLES = (ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR, ROLE_CLOSER)
-ROLES_EQUIPO = (ROLE_ADMIN, ROLE_DIRECTOR_COMERCIAL, ROLE_OPERATOR)
 A_MANO = ('contacto', 'respondio', 'rechazo', 'acepto', 'apago', 'reabrio')
 TOPE_LOTE = 300
 
 
 @bp.before_request
-def _solo_comercial():
-    return _acceso_denegado(ROLES, 'Comercial access required')
+def _con_sesion():
+    """Todo el equipo entra (ADR-W672): alcanza con tener sesión en Work."""
+    if not current_user.is_authenticated:
+        return jsonify({'error': 'Authentication required'}), 401
+    return None
 
 
 @bp.url_value_preprocessor
@@ -40,7 +39,8 @@ def _cual(_endpoint, valores):
 
 
 def _ve_al_equipo():
-    return any(current_user.tiene_rol(r) for r in ROLES_EQUIPO)
+    """Cualquiera ve la lista completa (ADR-W672)."""
+    return True
 
 
 def _no_existe():

@@ -1906,3 +1906,5 @@
 - Calendario a lo ancho en computadora: días, horas y «Confirmar» juntos ([PasoCalendario.jsx](../../frontend/src/pages/agendas_v2/reserva/PasoCalendario.jsx), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).
 - Triage se suma a cualquier estrategia, con aviso de quién no puede recibir ([Grupos.jsx](../../frontend/src/pages/agendas_v2/secciones/team/Grupos.jsx), [AvisoRecibe.jsx](../../frontend/src/pages/agendas_v2/secciones/team/AvisoRecibe.jsx)).
 - En Eventos el título es el funnel ([TarjetaEvento.jsx](../../frontend/src/pages/agendas_v2/secciones/eventos/TarjetaEvento.jsx)).
+### 27/12/2026 · Cash Protocol abierto a todo el equipo (ADR-W672)
+- `/cash-protocol` e `/installments-protocol` abren para cualquier cuenta de Work y muestran la lista completa ([protocolo.py](../../app/api/protocolo.py), [App.jsx](../../frontend/src/App.jsx)).
