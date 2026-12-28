@@ -84,8 +84,8 @@ export default function LlamadasVistas({ user, fechaBase, ahora, seleccionada, o
     const abrir = (a) => onAbrir(paraAbrir(a, { userId: user?.id, ahora }));
 
     return (
-        <div className={`cv ll ll--${pref.tipo}${cargando ? ' ll--cargando' : ''}`}>
-            <div className="cv-barra">
+        <div className={`vc ll ll--${pref.tipo}${cargando ? ' ll--cargando' : ''}`}>
+            <div className="vc-barra">
                 <div className="cv-tabs" role="tablist" aria-label="Vista de llamadas">
                     {VISTAS.map(([clave, icono, titulo]) => (
                         <button key={clave} type="button" role="tab" aria-selected={pref.tipo === clave}
@@ -126,7 +126,7 @@ export default function LlamadasVistas({ user, fechaBase, ahora, seleccionada, o
                         ))
                         : ORDEN_ESTADOS.filter(k => porEstado[k]).map((k, i) => (
                             <span key={k} className="ll-estado" style={{ '--c': ESTADOS[k].color, '--i': i }}>
-                                <b className={`cv-punto${ESTADOS[k].late ? ' cv-punto--late' : ''}`} />{ESTADOS[k].titulo}<b>{porEstado[k]}</b>
+                                <b className={`vc-punto${ESTADOS[k].late ? ' vc-punto--late' : ''}`} />{ESTADOS[k].titulo}<b>{porEstado[k]}</b>
                             </span>
                         ))}
                     {!cargando && !error && filas.length === 0 && <span className="ll-nada">Sin llamadas en estos días.</span>}

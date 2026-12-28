@@ -18,6 +18,7 @@ export const PROPIEDADES_AGENDA = [
     { clave: 'inversion', titulo: 'Inversión', ancho: '170px' },
     { clave: 'decision', titulo: 'Decisión', ancho: '150px' },
     { clave: 'ingresos', titulo: 'Ingresos', ancho: '160px' },
+    { clave: 'whatsapp', titulo: 'Último WhatsApp', ancho: '240px' },
     { clave: 'notas_setter', titulo: 'Nota del setter', ancho: '280px' },
 ];
 

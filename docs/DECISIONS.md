@@ -6104,3 +6104,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Qué se pierde (nombrado):** la ventana flotante de Workshop: ya no se puede tener encima de otra pantalla. El tema claro no cambia esta pantalla: es oscura, como la maqueta. En teléfono el mapa se recorre con el dedo y tiene vista de lista.
 - **Validación:** en el servidor de prueba, con una base aparte: la migración sube, baja y vuelve a subir sin cambiar los planes que había, y 107 comprobaciones de la lógica dan bien, con el envío a Meta simulado. La interfaz, con datos simulados, a 1440, 1366×700, 1024 y 390. Sin probar con Meta de verdad: el envío de una plantilla con archivo.
 - **Consecuencias:** migración `d7a4c1e9b352`. **Reversible:** `downgrade` borra los flujos que no son los recordatorios, los borradores y los archivos, y deja los planes como estaban; el código anterior anda con la base migrada. Respaldo completo de la base antes de subir: [carpeta privada de Drive](https://drive.google.com/drive/folders/1I8LHCZ36aYz7j22wi3EXPeXsbn1dghOl), 11 partes que se unen con `cat W688.dump.parte-*` (sha256 `44e5f9ea…23f7d5`). A revisar en la clase del 02/01/2027: que cada recordatorio salga una sola vez.
+
+## ADR-W689: Confirmar en una sola pantalla, con el chat al centro y el embudo como alternativa
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** `frontend/src/pages/inbox/confirmaciones/`, `InboxTriage.jsx`, `pages/closer/confirmar/`, `CloserWorkflowPage.jsx`. Mockup aprobado: `docs/mockups/confirmar-unida/`. **Enmienda** ADR-W200, W201, W580, W623, W656, W660, W665 y W679.
+- **Contexto:** Dari confirma las llamadas de todo el equipo y las tenía en dos lugares: el tablero «Confirmar» y, dentro de «Conversaciones», la lista de Confirmaciones con el chat. Lo que hacía en uno lo tenía que buscar en el otro.
+- **Decisión:**
+  - Una sola sección «Confirmar» en su dock, que es su inicio. Abre en **Chats**, en el día de hoy: la lista, la conversación y la llamada. «Conversaciones» queda para el resto de los chats. Los links viejos llevan a la nueva.
+  - **Embudo** es la alternativa, como en los setters: las mismas llamadas en columnas por etapa (se arrastran), tabla o calendario, por día o todas. Tocar una abre su chat, en su día.
+  - Filtro y Ordenar son los de la vista elegida del Embudo y valen también para Chats. Si hay filtros, Chats avisa que no se ven todas y ofrece sacarlos.
+  - La tarjeta muestra el último WhatsApp y si espera respuesta.
+- **Qué se pierde (nombrado):** el tablero deja de ser lo primero que se ve. Teléfono, quién decide, origen y nota del setter ya no vienen puestos en la tarjeta: se agregan desde Propiedades. El resumen «Tu día» del costado no aparece en Confirmar.
+- **Consecuencias:** sin migración ni cambios en la API. Las pantallas de Llamadas del closer comparten estilos y cambian solo nombres de clases (`cv` pasó a `vc`, porque chocaba con el Inbox). La guía «Confirmá tus llamadas» se actualiza sin subir de versión, para no perder el avance de quien ya la empezó.

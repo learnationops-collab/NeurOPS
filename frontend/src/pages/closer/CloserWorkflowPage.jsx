@@ -7,7 +7,7 @@ import {
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Inbox
 } from 'lucide-react';
-import { IconButton, LinkButton } from '../../components/standard';
+import { IconButton } from '../../components/standard';
 import Novedades, { abrirNovedades } from './novedades/Novedades';
 import TourTriage, { abrirTourTriage } from './tourTriage/TourTriage';
 import api from '../../services/api';
@@ -47,13 +47,11 @@ import { telefonoLegible } from '../../components/ficha/FichaHeader';
 import ClienteNuevoVenta from './components/ClienteNuevoVenta';
 import ReporteSeccion from '../reporte/ReporteSeccion';
 import useMarcaReporte from '../reporte/useMarcaReporte';
-import { agendaParaVender, ejecutarAccion, mensajeDeError } from '../../components/ficha/fichaApi';
+import { agendaParaVender, mensajeDeError } from '../../components/ficha/fichaApi';
 import { ayudaDeResultado } from '../../utils/estadosAgenda';
-import ConfirmarVistas from './confirmar/ConfirmarVistas';
 import LlamadasVistas from './llamadas/LlamadasVistas';
-import { etapaDeConfirmacion } from './confirmar/etapas';
 import { estadoDeConfirmacion } from './confirmar/estadoLlamada';
-import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } from './confirmar/propiedades';
+import { decisorCorto, inversionCorta, paisDe } from './confirmar/propiedades';
 
 const InboxTriage = lazy(() => import('../inbox/InboxTriage'));
 
@@ -84,23 +82,12 @@ const faltanDelDock = (faltan, hechas) => ({
 // pone la acción explícita "Listo · 100% confirmado", nunca con solo llegar a Testimonio.
 const stageToConfirmStatus = (stageKey) => (stageKey === 'por_contactar' ? 'por_confirmar' : 'conversando');
 
-// Las tres columnas del tablero de Confirmar, en el orden de la ficha. `fase` es la que ya
-// entiende `renderKanbanCard` (color de la tarjeta y su botón); `columna`, su lugar en la fila de
-// entrada.
-const ETAPAS_DEL_TABLERO = [
-    { clave: 'por_contactar', titulo: 'Sin confirmar', lista: 'porContactar', fase: 'por_confirmar', clase: 'k1-v6', columna: 0, vacio: '✓ Ninguno sin tocar' },
-    { clave: 'contactado', titulo: 'En confirmación', lista: 'contactado', fase: 'conversando', clase: 'k2-v6', columna: 1, vacio: '✓ Nadie esperando confirmar' },
-    { clave: 'confirmado', titulo: 'Confirmado', lista: 'confirmado', fase: 'confirmado', clase: 'k3-v6', columna: 2, vacio: 'Sin leads confirmados.' },
-];
 // La inversión y el decisor en pocas palabras: `inversionCorta` y `decisorCorto` (confirmar/propiedades.js),
 // los mismos que usa el calendario de Confirmar.
 
 // Color del segmento en la tarjeta: A y B son los que más importan, C y D los que se pueden desplazar.
 const TONO_SEGMENTO = { A: 'var(--cl-success)', B: 'var(--cl-info)', C: 'var(--cl-warning)', D: 'var(--cl-magenta)' };
 const fmtPuntos = (n) => (Number(n) > 0 ? '+' : '') + Number(n).toLocaleString('es-AR', { maximumFractionDigits: 1 });
-const ETAPA_DE_FASE = Object.fromEntries(ETAPAS_DEL_TABLERO.map(e => [e.fase, e.clave]));
-
-// En qué etapa está una cita: `etapaDeConfirmacion` (confirmar/etapas.js), la regla de la ficha.
 
 // Qué llamada es cada cita (`tipo_llamada` del backend, `manual.tipo_de_llamada`): la franja de la
 // tarjeta lo dice y las métricas de Confirmar y Reportar lo separan (24/10/2026).
@@ -371,9 +358,6 @@ const CloserWorkflowPage = () => {
     // Búsqueda local
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDate, setSelectedDate] = useState(localToday);
-    // Triage en Confirmar: «Ya pasaron» muestra aparte las llamadas de los closers cuya hora pasó sin reporte (ADR-W580).
-    const [verPasadas, setVerPasadas] = useState(false);
-    const enPasadas = esTriage && activeStep === 'confirmations' && verPasadas;
     
     // Cita seleccionada para el visor de la derecha (modal overlay v7)
     const [selectedLead, setSelectedLead] = useState(null);
@@ -752,10 +736,18 @@ const CloserWorkflowPage = () => {
     // agendar una 2da llamada— la más lenta llegaba después y dejaba el tablero sin la cita nueva
     // hasta recargar la página varias veces.
     const pedidoMazoRef = useRef(0);
+    const [confirmarVersion, setConfirmarVersion] = useState(0);
     const fetchAgendas = async ({ refreshSeguimientos = true, conservarFicha = false } = {}) => {
         const pedido = ++pedidoMazoRef.current;
+        // Confirmar trae lo suyo (pages/inbox/confirmaciones): acá alcanza con avisarle y rehacer los números del dock.
+        if (activeStep === 'confirmations') {
+            if (refreshSeguimientos) setConfirmarVersion(v => v + 1); // no al entrar: ahí ya pide lo suyo
+            setLoading(false);
+            await fetchCounts();
+            return;
+        }
         const vigente = () => pedido === pedidoMazoRef.current;
-        const clave = `${activeStep}|${selectedDate}${enPasadas ? '|pasadas' : ''}`;
+        const clave = `${activeStep}|${selectedDate}`;
         // Lo último que se vio de esta pestaña y día (cacheDeVistas): volver a ella se ve al instante,
         // sin esqueleto, y se actualiza en silencio por detrás.
         const claveCache = `closer:mazo:${user?.id}:${clave}`;
@@ -770,7 +762,7 @@ const CloserWorkflowPage = () => {
         const conEsqueleto = mazoCargadoRef.current !== clave;
         if (conEsqueleto) setLoading(true);
         try {
-            const url = `/closer/deck?step=${activeStep}&selected_date=${selectedDate}${enPasadas ? '&pasadas=1' : ''}`;
+            const url = `/closer/deck?step=${activeStep}&selected_date=${selectedDate}`;
             const res = await api.get(url);
             if (!vigente()) return;
             const dataList = res.data || [];
@@ -829,7 +821,7 @@ const CloserWorkflowPage = () => {
 
     useEffect(() => {
         fetchAgendas({ refreshSeguimientos: false });
-    }, [activeStep, selectedDate, enPasadas]);
+    }, [activeStep, selectedDate]);
 
     // Cargar el plan de cuotas real al abrir el seguimiento de cobro de un cliente ya cerrado
     useEffect(() => {
@@ -1131,61 +1123,6 @@ const CloserWorkflowPage = () => {
         );
     }, [agendas, searchQuery]);
 
-    // Pipeline Kanban de confirmaciones: las tres etapas de la ficha (Sin confirmar · En confirmación ·
-    // Confirmado, 23/10/2026), una por columna. Se agrupa con la misma regla que la pestaña
-    // Confirmación de la ficha (`ficha_lead_service._confirmacion`), para que el tablero y el
-    // detalle digan siempre lo mismo: Confirmado = `result` confirmado; si no, la etapa guardada
-    // (`confirmation_stage`, vacía = Sin confirmar; las viejas Horario/VideoAsk/Testimonio se leen
-    // como En confirmación).
-    const confirmationsPipeline = useMemo(() => {
-        const porContactar = [];
-        const contactado = [];
-        const confirmado = [];
-        (filteredAgendas || []).forEach(a => {
-            const etapa = etapaDeConfirmacion(a);
-            if (etapa === 'confirmado') confirmado.push(a);
-            else if (etapa === 'contactado') contactado.push(a);
-            else porContactar.push(a);
-        });
-        return { porContactar, contactado, confirmado };
-    }, [filteredAgendas]);
-
-    // Arrastrar un lead a otra columna cambia su etapa de verdad, con las mismas acciones que usa
-    // la ficha (`PATCH /ficha/<id>/confirmacion`). Pasar a Confirmado es «Listo · 100%
-    // confirmado»; sacarlo de Confirmado es «Deshacer» (vuelve a En confirmación) y, si va a Sin
-    // confirmar, además se baja la etapa. La tarjeta se mueve al instante y, si el guardado falla,
-    // vuelve a su columna.
-    const [arrastrando, setArrastrando] = useState(null); // { id, desde }
-    const [columnaDestino, setColumnaDestino] = useState(null);
-    const moverDeEtapa = async (leadId, destino) => {
-        const lead = agendas.find(a => a.id === leadId);
-        if (!lead || leadId <= 0) return;
-        const desde = etapaDeConfirmacion(lead);
-        if (desde === destino) return;
-        const antes = { result: lead.result, confirmation_stage: lead.confirmation_stage };
-        const despues = destino === 'confirmado'
-            ? { result: 'Confirmado', confirmation_stage: 'confirmado' }
-            : { result: destino === 'por_contactar' ? 'por_confirmar' : 'conversando', confirmation_stage: destino };
-        const aplicar = (campos) => setAgendas(prev => prev.map(a => a.id === leadId ? { ...a, ...campos } : a));
-        aplicar(despues);
-        try {
-            if (destino === 'confirmado') {
-                await ejecutarAccion('cerrar_confirmacion', leadId);
-            } else {
-                if (desde === 'confirmado') await ejecutarAccion('etapa_confirmacion', leadId, { cerrada: false });
-                if (destino === 'por_contactar' || desde !== 'confirmado') {
-                    await ejecutarAccion('etapa_confirmacion', leadId, { etapa: destino });
-                }
-            }
-            toast.success(`${lead.lead_name || 'Lead'} · ${ETAPAS_DEL_TABLERO.find(e => e.clave === destino)?.titulo}`);
-        } catch (err) {
-            aplicar(antes);
-            toast.error(mensajeDeError(err) || 'No se pudo cambiar la etapa');
-        } finally {
-            fetchAgendas({ refreshSeguimientos: false, conservarFicha: true });
-        }
-    };
-
     // Pipeline Kanban para Llamadas (v7), calcado de la referencia visual: "Atrasadas" (sin
     // reportar, de días anteriores al seleccionado), "Hoy" (sin reportar, del día seleccionado —
     // "por tomar") y "Reportadas" (del día seleccionado, ya procesadas). A diferencia del
@@ -1231,15 +1168,13 @@ const CloserWorkflowPage = () => {
         fetchAgendas();
     };
 
-    // Renderizar una tarjeta individual del Kanban de confirmación (v6).
+    // Renderizar una tarjeta individual del Kanban de Llamadas (v6).
     // `orden` es su lugar en la fila de entrada: el renglón del tablero por la cantidad de
     // columnas, más la columna. Así entran de a una, de izquierda a derecha y de arriba abajo, con
     // el mismo escalón (`escalonDe`) que el esqueleto que ocupaba su lugar. Sólo mientras dura la
     // entrada del tablero (`tableroEntrando`): fuera de ella, la tarjeta que aparece entra ya.
-    const renderKanbanCard = (a, phase, orden = 0, props = null) => {
+    const renderKanbanCard = (a, phase, orden = 0) => {
         const isViewed = selectedLead?.id === a.id;
-        // Las propiedades que eligió en la vista (ADR-W201); sin vista, se ve todo.
-        const ver = (clave) => !props || props.has(clave);
         const confirmacion = phase === 'call' && a.id > 0 ? estadoDeConfirmacion(a) : null;
 
         // Un referido manual se crea sin fecha real de cita (todavía no se acordó una) —
@@ -1285,7 +1220,7 @@ const CloserWorkflowPage = () => {
         // Sólo la que pide acción —la cita es ahora o ya pasó sin resolverse— se tiñe de ámbar y
         // lleva aura; las demás quedan quietas, en verde mientras falta, para que esa destaque. En
         // las etapas "ya resuelto" el atraso no bloquea nada y va en neutro.
-        const DONE_PHASES = new Set(['confirmado', 'call_done']);
+        const DONE_PHASES = new Set(['call_done']);
         const pideAccion = !!countdown && (countdown.kind === 'now' || (countdown.kind === 'past' && !DONE_PHASES.has(phase)));
         const tono = isPendingReferral ? 'var(--cl-lila)'
             : pideAccion ? 'var(--cl-warning)'
@@ -1302,7 +1237,7 @@ const CloserWorkflowPage = () => {
             : 100;
 
         // Clarity: cada etapa tiñe la tarjeta con su color (`--c`).
-        const TONO_ETAPA = { por_confirmar: 'var(--cl-warning)', conversando: 'var(--cl-info)', confirmado: 'var(--cl-success)', call: 'var(--cl-magenta)', call_done: 'var(--cl-success)' };
+        const TONO_ETAPA = { call: 'var(--cl-magenta)', call_done: 'var(--cl-success)' };
         const origen = a.origin || 'Meta Ads';
         const origenEsEvento = /workshop|webinar|evento|clase|masterclass/i.test(origen);
         const iniciales = (a.lead_name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -1310,24 +1245,22 @@ const CloserWorkflowPage = () => {
         const inversion = inversionTxt ? inversionCorta(inversionTxt) : null;
         const decision = decisorCorto(a);
         const telefono = (a.phone || '').trim();
-        const tagDeCloser = ver('closer') && esTriage && a.closer_id && a.closer_id !== user?.id;
+        const tagDeCloser = esTriage && a.closer_id && a.closer_id !== user?.id;
         // Examen y país, chiquitos debajo del teléfono.
-        const meta = [ver('examen') && a.examen, ver('telefono') && paisDe(a)].filter(Boolean);
+        const meta = [a.examen, paisDe(a)].filter(Boolean);
         const etiquetas = [
-            ver('avisos') && a.desplazada && { texto: 'Reagendar: horario tomado', tono: 'var(--cl-warning)', title: 'Un lead A/B o una Momentum tomó este horario. La agenda sigue en pie: acordá otro con el lead.' },
+            a.desplazada && { texto: 'Reagendar: horario tomado', tono: 'var(--cl-warning)', title: 'Un lead A/B o una Momentum tomó este horario. La agenda sigue en pie: acordá otro con el lead.' },
             // ADR-W199: al agendar, el lead avisó que ningún horario le sirve.
-            ver('avisos') && a.sin_horario && { texto: 'Reagendar: ningún horario le sirve', tono: 'var(--cl-warning)', title: 'El lead escribió: «' + a.sin_horario.texto + '». La agenda sigue en pie: acordá otro horario.' },
+            a.sin_horario && { texto: 'Reagendar: ningún horario le sirve', tono: 'var(--cl-warning)', title: 'El lead escribió: «' + a.sin_horario.texto + '». La agenda sigue en pie: acordá otro horario.' },
             // ADR-W339: lo que dejó el closer al agendar la 2ª llamada, para quien confirma.
-            ver('avisos') && a.mensaje_confirmacion && { texto: `Mensaje de ${a.mensaje_confirmacion.de}`, tono: 'var(--cl-info)', title: a.mensaje_confirmacion.texto },
-            ver('avisos') && isPendingReferral && { texto: 'Contactar y acordar fecha', tono: 'var(--cl-lila)' },
+            a.mensaje_confirmacion && { texto: `Mensaje de ${a.mensaje_confirmacion.de}`, tono: 'var(--cl-info)', title: a.mensaje_confirmacion.texto },
+            isPendingReferral && { texto: 'Contactar y acordar fecha', tono: 'var(--cl-lila)' },
             // El triage confirma las agendas de todos los closers (ADR-W200): la tarjeta dice de quién es.
             tagDeCloser
-                && { texto: `De ${a.closer_name}`, tono: 'var(--cl-info)', title: enPasadas
-                    ? 'Ya pasó su hora: si no vino, canceló o reagendó, marcalo en Confirmación con el motivo'
-                    : 'Confirmala antes de su llamada con el closer' },
+                && { texto: `De ${a.closer_name}`, tono: 'var(--cl-info)', title: 'Confirmala antes de su llamada con el closer' },
             (phase === 'call' || phase === 'call_done') && a.closer_result && a.closer_result !== 'Pendiente'
                 && { texto: a.closer_result, tono: 'var(--cl-magenta)', title: ayudaDeResultado(a.closer_result) },
-            ver('avisos') && reminderBadge && { texto: reminderBadge.label, tono: reminderBadge.tono },
+            reminderBadge && { texto: reminderBadge.label, tono: reminderBadge.tono },
         ].filter(Boolean);
 
         return (
@@ -1336,17 +1269,6 @@ const CloserWorkflowPage = () => {
                 className={`kcard-v6 kcard-franja${pideAccion ? ' kcard-vivo' : ''} ${isViewed ? 'kc-visto border-pink-500/50 bg-pink-500/5 shadow-[0_0_15px_rgba(255,63,164,0.1)]' : ''}`}
                 style={{ animationDelay: `${tableroEntrando ? escalonDe(orden) : 0}ms`, '--c': TONO_ETAPA[phase] || 'var(--cl-lila)', '--t': tono }}
                 onClick={() => handleSelectLead(a)}
-                {...(ETAPA_DE_FASE[phase] && a.id > 0 ? {
-                    draggable: true,
-                    'data-arrastrando': arrastrando?.id === a.id || undefined,
-                    title: 'Arrastralo a otra columna para cambiar su etapa',
-                    onDragStart: (e) => {
-                        e.dataTransfer.effectAllowed = 'move';
-                        e.dataTransfer.setData('text/plain', String(a.id));
-                        setArrastrando({ id: a.id, desde: ETAPA_DE_FASE[phase] });
-                    },
-                    onDragEnd: () => { setArrastrando(null); setColumnaDestino(null); },
-                } : {})}
             >
                 {/* El aura toma sus colores de los datos del lead: la urgencia, el magenta de la
                     marca y la inversión (verde si dijo que puede invertir). */}
@@ -1356,7 +1278,7 @@ const CloserWorkflowPage = () => {
                     </span>
                 )}
 
-                {ver('hora') && <div
+                <div
                     className="kc-banda"
                     title={isPendingReferral ? undefined : `${formatAgendaDateTime(a.start_time)} (${viewerTimezoneLabel()}, tu zona horaria)`}
                 >
@@ -1376,14 +1298,14 @@ const CloserWorkflowPage = () => {
                             {!pideAccion && countdown?.kind !== 'past' && <i />}
                         </span>
                     )}
-                </div>}
+                </div>
 
                 <div className="kc-cuerpo">
                 <div className="kc-top">
                 {/* El segmento va como letra sobre el avatar (25/11/2026): A, B, C o D, sin los puntos (en el title). */}
                 <span className="kc-av" aria-hidden="true">
                     {iniciales}
-                    {ver('segmento') && a.segmento && (
+                    {a.segmento && (
                         <span className="kc-seg" style={{ '--s': TONO_SEGMENTO[a.segmento] || 'var(--cl-info)' }}
                             title={`Segmento ${a.segmento}${a.segmento_puntos != null ? ` · ${fmtPuntos(a.segmento_puntos)} pts` : ''}`}>{a.segmento}</span>
                     )}
@@ -1395,7 +1317,7 @@ const CloserWorkflowPage = () => {
                         <span className="kc-nuevo">Nuevo</span>
                     )}
                 </b>
-                {telefono && ver('telefono') && (
+                {telefono && (
                     <div className="kc-tel">
                         <span className="kc-tel-n">{telefonoLegible(telefono)}</span>
                         <button type="button" className="kc-copiar" title="Copiar teléfono" aria-label="Copiar teléfono"
@@ -1420,7 +1342,7 @@ const CloserWorkflowPage = () => {
 
                 {/* Cada dato con su ícono, en una línea separada por filetes: inversión, decisión
                     y origen (un evento lleva calendario; una persona, su inicial). */}
-                {(ver('inversion') || ver('decision') || ver('origen') || confirmacion) && <div className="kc-datos">
+                <div className="kc-datos">
                     {/* En Llamadas, cómo viene la confirmación (Mario, 08/12/2026, ADR-W417): Confirmar ya no está en el dock. */}
                     {confirmacion && (
                         <span className="kc-dato kc-conf" style={{ '--d': confirmacion.color }} title={`Confirmación: ${confirmacion.titulo}`}>
@@ -1428,13 +1350,13 @@ const CloserWorkflowPage = () => {
                             <span className="kc-dato-tx">{confirmacion.titulo}</span>
                         </span>
                     )}
-                    {ver('inversion') && inversion && (
+                    {inversion && (
                         <span className={`kc-dato kc-plata${inversion.sin ? ' kc-plata--sin' : ''}`} title={`Inversión: ${inversionTxt}`}>
                             <span className="kc-dato-ic" aria-hidden="true">$</span>
                             <span className="kc-plata-n">{inversion.texto}</span>
                         </span>
                     )}
-                    {ver('decision') && decision && (
+                    {decision && (
                         <span className={`kc-dato kc-decide${decision.solo === false ? ' kc-decide--con' : decision.solo ? '' : ' kc-decide--otro'}`} title={`Decisión: ${decision.title}`}>
                             <svg className="kc-ic" viewBox="0 0 24 24" aria-hidden="true">
                                 {decision.solo === false
@@ -1444,13 +1366,13 @@ const CloserWorkflowPage = () => {
                             <span className="kc-dato-tx">{decision.texto}</span>
                         </span>
                     )}
-                    {ver('origen') && <span className="kc-dato kc-origen" title={`Origen: ${origen}`}>
+                    <span className="kc-dato kc-origen" title={`Origen: ${origen}`}>
                         {origenEsEvento
                             ? <svg className="kc-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
                             : <span className="kc-origen-ini" aria-hidden="true">{[...origen.replace(/^Referido de\s+/i, '')][0]?.toUpperCase()}</span>}
                         <span className="kc-dato-tx">{origen}</span>
-                    </span>}
-                </div>}
+                    </span>
+                </div>
 
                 {etiquetas.length > 0 && (
                     <div className="kc-etiquetas">
@@ -1461,48 +1383,24 @@ const CloserWorkflowPage = () => {
                 )}
                 
                 {/* ADR-W339: el pedido del closer para quien confirma, entero (la etiqueta de arriba solo avisa). */}
-                {ver('avisos') && a.mensaje_confirmacion && (
+                {a.mensaje_confirmacion && (
                     <div className="nt-v6 text-[10px] text-slate-350" title={`De ${a.mensaje_confirmacion.de}`}>
                         {a.mensaje_confirmacion.de}: {a.mensaje_confirmacion.texto}
                     </div>
                 )}
 
-                {ver('notas_setter') && a.setter_notes && (
+                {a.setter_notes && (
                     <div className="nt-v6 text-[10px] text-slate-350">
                         {a.setter_notes}
                     </div>
                 )}
 
-                {/* Las respuestas del formulario que eligió ver en la vista (ADR-W201). */}
-                {props && [...props].filter(esDeFormulario).map(k => {
-                    const r = respuestaDe(a, k);
-                    return r ? <div key={k} className="cv-kv"><small>{k.slice(2)}</small><span>{r}</span></div> : null;
-                })}
-                
                 {/* Triage: la llamada atrasada que el lead pidió mover sin dar fecha (ADR-W241). */}
                 {esTriage && activeStep === 'calls' && countdown?.kind === 'past' && a.id > 0 && (
                     <div className="kc-etiquetas"><SinFechaRapido agenda={a} onListo={fetchAgendas} /></div>
                 )}
 
-                {/* El botón no cambia la etapa por sí solo: abre el mismo modal de proceso de
-                    confirmación que el resto de la tarjeta (según en qué etapa esté el lead),
-                    para no saltarse las notas obligatorias ni el resto del flujo guiado. */}
-                {phase === 'por_confirmar' && (
-                    <button
-                        className="kadv-v6"
-                        onClick={(e) => { e.stopPropagation(); handleSelectLead(a); }}
-                    >
-                        Contactar y registrar
-                    </button>
-                )}
-                {phase === 'conversando' && (
-                    <button
-                        className="kadv-v6"
-                        onClick={(e) => { e.stopPropagation(); handleSelectLead(a); }}
-                    >
-                        Confirmar asistencia
-                    </button>
-                )}
+                {/* El botón abre la ficha, como el resto de la tarjeta. */}
                 {phase === 'call' && (
                     <button
                         className="kadv-v6"
@@ -1516,11 +1414,6 @@ const CloserWorkflowPage = () => {
                 {phase === 'call_done' && (
                     <span className="klisto-v6">
                         <svg className="kc-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg><span className="kc-ok-tx">Reportado</span>
-                    </span>
-                )}
-                {phase === 'confirmado' && (
-                    <span className="klisto-v6" title="Listo · espera su fecha">
-                        <svg className="kc-check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg><span className="kc-ok-tx">Confirmado</span>
                     </span>
                 )}
                 </div>
@@ -1593,7 +1486,8 @@ const CloserWorkflowPage = () => {
     const seccionesDelDock = [
         ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
             marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') },
-        // El Inbox sin salir de su espacio (ADR-W665). El id no es «inbox»: así se llama el mazo en `activeView`.
+        // El resto de los chats, sin salir de su espacio (ADR-W665); los de sus llamadas están en Confirmar (ADR-W689).
+        // El id no es «inbox»: así se llama el mazo en `activeView`.
         { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
         { id: 'calls', label: 'Reportes', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
@@ -1649,7 +1543,9 @@ const CloserWorkflowPage = () => {
     // El área a todo el ancho va en todas las vistas menos «Cerrar el día» (ADR-W217); --ws-top es el alto del header.
     // El riel derecho («Tu día»), solo en Llamadas y Seguir (ADR-W377, ADR-W417).
     const anchoCompleto = activeView !== 'report';
-    const conRiel = activeView === 'inbox';
+    // Confirmar y Conversaciones llevan chat: ocupan todo el ancho.
+    const enConfirmar = esTriage && activeView === 'inbox' && activeStep === 'confirmations';
+    const conRiel = activeView === 'inbox' && !enConfirmar;
     // Mi cartera y Mis datos (y las métricas de triage) suben su barra al header: una sola línea (ADR-W426, ADR-W430).
     // Desde el 13/12/2026 (Mario, ADR-W573) el header es esa barra en todas las vistas: Seguir sube sus pestañas, el
     // Reporte su título, su semana y sus acciones, y el buscador queda siempre en la lupa (se abre con Ctrl+P).
@@ -1658,11 +1554,8 @@ const CloserWorkflowPage = () => {
     const barraPlena = activeView === 'inbox' || activeView === 'bandeja';
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
-    // `con`: con qué vista se abre el Inbox (Confirmaciones); desde el dock, limpio.
-    const [inboxEn, setInboxEn] = useState(null);
-    const irASeccion = (id, con = null) => {
+    const irASeccion = (id) => {
         if (id === seccionDelDock) return;
-        setInboxEn(con);
         if (PASOS_DEL_MAZO.includes(id)) {
             setActiveView('inbox');
             setSearchParams({ step: id, selected_date: selectedDate });
@@ -1697,7 +1590,7 @@ const CloserWorkflowPage = () => {
 
 
     return (
-        <div ref={paginaRef} className={`h-screen overflow-y-auto bg-v6 text-slate-100 flex flex-col custom-scrollbar${activeView === 'inbox' && (activeStep === 'confirmations' || activeStep === 'calls') ? ' clarity-v6' : ''}${anchoCompleto ? ' ws-pagina' : ''}`}
+        <div ref={paginaRef} className={`h-screen overflow-y-auto bg-v6 text-slate-100 flex flex-col custom-scrollbar${activeView === 'inbox' && activeStep === 'calls' ? ' clarity-v6' : ''}${anchoCompleto ? ' ws-pagina' : ''}`}
             style={{ paddingBottom: anchoCompleto ? 0 : 'calc(132px + env(safe-area-inset-bottom, 0px))' }}>
 
             {/* Header del Espacio de Trabajo Premium v6. Solo la marca y el buscador (pedido del
@@ -1938,16 +1831,11 @@ const CloserWorkflowPage = () => {
                     const confirmacionesPendientes = Math.max(0, counts.confirmations - (counts.confirmations_done || 0));
                     const pendingToday = confirmacionesPendientes + counts.calls + counts.seguimientos;
                     const totalToday = doneToday + pendingToday;
-                    // En Confirmar y Reportar la segunda tarjeta mide esa sección, no el día entero
-                    // (pedido del 23/10/2026): Confirmar, el porcentaje de confirmación del pool;
-                    // Reportar, el de asistencia de las llamadas reportadas del día. Asistió todo lo
+                    // En Reportar la segunda tarjeta mide esa sección, no el día entero (pedido del
+                    // 23/10/2026): el porcentaje de asistencia de las llamadas reportadas del día. Asistió todo lo
                     // reportado menos No Show y Cancelada; una reagendada no cuenta para ningún lado.
                     let metrica = null;
-                    if (activeView === 'inbox' && activeStep === 'confirmations') {
-                        const total = counts.confirmations || 0;
-                        const hechas = counts.confirmations_done || 0;
-                        metrica = { lbl: 'Confirmación', sub: 'confirmado', hechas, total, pie: `${hechas} de ${total} confirmados`, pendientes: confirmacionesPendientes };
-                    } else if (activeView === 'inbox' && activeStep === 'calls') {
+                    if (activeView === 'inbox' && activeStep === 'calls') {
                         const res = r => (r.closer_result || r.result || '').trim().toLowerCase();
                         // Las Momentum se ven en su parte, no en el porcentaje (ADR-W276).
                         const concluidas = reportedTodayCalls.filter(r => !isMomentum(r) && !['reagendado', 'reagendada'].includes(res(r)));
@@ -1961,12 +1849,6 @@ const CloserWorkflowPage = () => {
                             const fin = lista.filter(r => !['reagendado', 'reagendada'].includes(res(r)));
                             const fueron = fin.filter(r => !['no show', 'cancelado', 'cancelada'].includes(res(r))).length;
                             return [fin.length && `${fueron} de ${fin.length} asistieron`, reprog && `${reprog} ${reprog === 1 ? 'reprogramó' : 'reprogramaron'}`];
-                        });
-                    }
-                    if (metrica && activeStep === 'confirmations') {
-                        metrica.partes = partesPorTipo(agendas, (lista) => {
-                            const si = lista.filter(a => etapaDeConfirmacion(a) === 'confirmado').length;
-                            return [`${si} de ${lista.length} ${lista.length === 1 ? 'confirmada' : 'confirmadas'}`];
                         });
                     }
                     // Puntos de experiencia: pondera cada acción real de hoy (no un número inventado —
@@ -2003,7 +1885,7 @@ const CloserWorkflowPage = () => {
                             </div>
                             {/* En Seguir, el pool sin fecha en lugar del resumen del día (Mario, 07/12/2026). */}
                             {activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage ? <div ref={setRielPool} /> : (<>
-                            <RailResumen paso={activeView === 'inbox' ? activeStep : null} agendas={agendas}
+                            <RailResumen paso={activeView === 'inbox' ? activeStep : null}
                                 progreso={metrica
                                     ? { titulo: metrica.lbl, hechas: metrica.hechas, total: metrica.total, detalle: metrica.partes?.map(p => `${p.lbl} ${p.texto}`).join(' · ') }
                                     : { titulo: 'Tu día', hechas: doneToday, total: totalToday }}
@@ -2016,89 +1898,21 @@ const CloserWorkflowPage = () => {
                     );
                 })()}
 
-                {activeView === 'inbox' ? (
+                {enConfirmar || activeView === 'bandeja' ? (
+                    <Suspense fallback={null}>
+                        <InboxTriage seccion={enConfirmar ? 'confirmar' : 'conversaciones'} version={confirmarVersion} onCambio={fetchCounts}
+                            aviso={<div className="inbox-triage-aviso"><CanceladasGoogle onCambio={() => fetchAgendas()} /></div>} />
+                    </Suspense>
+                ) : activeView === 'inbox' ? (
                 <div className="space-y-6">
                 {/* Las que canceló en su Google Calendar sin decir por qué (ADR-W191): solo si hay alguna. */}
                 <CanceladasGoogle onCambio={() => fetchAgendas({ refreshSeguimientos: false })} />
-                {/* «Ya pasaron» (ADR-W580) se mudó a Inbox › Confirmaciones (ADR-W623): acá queda el aviso con el link. */}
-                {esTriage && activeStep === 'confirmations' && (counts.pasadas || 0) > 0 && (
-                    <LinkButton onClick={() => irASeccion('bandeja', 'confirmaciones')}>
-                        {counts.pasadas === 1 ? '1 llamada ya pasó' : `${counts.pasadas} llamadas ya pasaron`} sin reporte: ahora se ven en Conversaciones › Confirmaciones
-                    </LinkButton>
-                )}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 
                 {/* Columna Única de Ancho Completo v7 */}
                 <div className="lg:col-span-12 space-y-4">
                     
-                    {activeStep === 'confirmations' ? (
-                        /* Renderizado del Kanban de Confirmaciones */
-                        loading ? (
-                            /* La forma del kanban de abajo, no un spinner (ver EsqueletoKanban).
-                               Las columnas son las mismas tres (`ETAPAS_DEL_TABLERO`): si cambia una de
-                               abajo, cambia acá. */
-                            <EsqueletoKanban rotulo="Cargando confirmaciones…" columnas={ETAPAS_DEL_TABLERO.map(e => ({
-                                clase: e.clase, titulo: e.titulo, hecha: e.clave === 'confirmado',
-                            }))} />
-                        ) : filteredAgendas.length === 0 ? (
-                            <div className="text-center py-16 text-slate-500 text-xs font-bold uppercase tracking-wide bg-[#111219]/95 border border-slate-900 rounded-[2rem]">
-                                {enPasadas ? '👏 Ninguna llamada de los closers quedó sin reportar.' : '👏 No hay citas pendientes de confirmación.'}
-                            </div>
-                        ) : (
-                            /* Las vistas de Confirmar (ADR-W201): la primera es este mismo tablero por
-                               etapa; lista y semana se suman al lado. El tablero sigue dibujándose acá. */
-                            <ConfirmarVistas
-                                agendas={filteredAgendas} user={user} esTriage={esTriage} ahora={nowTick}
-                                fechaBase={selectedDate} seleccionada={selectedLead?.id}
-                                onAbrir={handleSelectLead} onMover={moverDeEtapa}
-                                renderTablero={({ grupos, agrupacion, props }) => {
-                                    const porEtapa = agrupacion === 'etapa';
-                                    // Por etapa, las tres columnas de siempre (con arrastre); por closer, día o
-                                    // segmento, una columna por grupo y cada tarjeta con el tono de su etapa.
-                                    const columnas = porEtapa
-                                        ? ETAPAS_DEL_TABLERO.map(e => ({ ...e, items: grupos.find(g => g.clave === e.clave)?.items || [] }))
-                                        : grupos.map((g, i) => ({ clave: g.clave, titulo: g.titulo, clase: 'k2-v6 cv-col-neutra', columna: i, vacio: '', items: g.items }));
-                                    const faseDe = (a) => ETAPAS_DEL_TABLERO.find(e => e.clave === etapaDeConfirmacion(a))?.fase;
-                                    return (
-                                        <div className={`kb-v6${porEtapa ? ' kb-etapas' : ''}${arrastrando ? ' kb-arrastre' : ''}`}
-                                            style={porEtapa ? undefined : { gridTemplateColumns: `repeat(${Math.max(1, columnas.length)}, minmax(260px, 1fr))`, overflowX: 'auto' }}>
-                                            {/* Por etapa, cada columna recibe tarjetas arrastradas de las otras (ver `moverDeEtapa`). */}
-                                            {columnas.map(etapa => {
-                                                const leads = etapa.items;
-                                                const recibe = porEtapa && arrastrando && arrastrando.desde !== etapa.clave;
-                                                return (
-                                                    <div key={etapa.clave}
-                                                        className={`kcol-v6 ${etapa.clase}${recibe ? ' kcol-recibe' : ''}${recibe && columnaDestino === etapa.clave ? ' kcol-encima' : ''}`}
-                                                        onDragOver={recibe ? (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (columnaDestino !== etapa.clave) setColumnaDestino(etapa.clave); } : undefined}
-                                                        onDragLeave={recibe ? (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setColumnaDestino(null); } : undefined}
-                                                        onDrop={recibe ? (e) => {
-                                                            e.preventDefault();
-                                                            const id = Number(e.dataTransfer.getData('text/plain')) || arrastrando.id;
-                                                            setArrastrando(null);
-                                                            setColumnaDestino(null);
-                                                            moverDeEtapa(id, etapa.clave);
-                                                        } : undefined}
-                                                    >
-                                                        <div className="kch-v6">
-                                                            <span className="dt-v6"></span>
-                                                            <b>{etapa.titulo}</b>
-                                                            <span className="n-v6">{leads.length}</span>
-                                                        </div>
-                                                        <div className="kbody-v6">
-                                                            {leads.length > 0
-                                                                ? leads.map((a, i) => renderKanbanCard(a, porEtapa ? etapa.fase : faseDe(a), i * columnas.length + etapa.columna, props))
-                                                                : <div className={`kempty-v6${etapa.clave !== 'confirmado' ? ' done-v6' : ''}`}>{etapa.vacio}</div>}
-                                                            {recibe && <div className="kdrop-v6" aria-hidden="true">Soltalo acá · pasa a {etapa.titulo}</div>}
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    );
-                                }}
-                            />
-                        )
-                    ) : activeStep === 'seguimientos' ? (
+                    {activeStep === 'seguimientos' ? (
                         esTriage
                             ? <SeguirTriage onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} />
                             : <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
@@ -2230,8 +2044,6 @@ const CloserWorkflowPage = () => {
                     /* El reporte único (docs/plan_reporte_unico.md): Hoy paso a paso + Historial (ADR-W431).
                        Cada cambio del día de hoy le avisa al dock para su marca. */
                     <ReporteSeccion onDia={actualizarMarcaDelReporte} onVerEn={esTriage ? undefined : verDesdeReporte} />
-                ) : activeView === 'bandeja' ? (
-                    <Suspense fallback={null}><InboxTriage vistaInicial={inboxEn} /></Suspense>
                 ) : activeView === 'abandonos' ? (
                     <TriageAbandonos />
                 ) : activeView === 'metricas' ? (

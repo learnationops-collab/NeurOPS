@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es" data-tema="learnation" data-tema-modo="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmar unida (Dari) · mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas.css">
+<link rel="stylesheet" href="../../../frontend/src/temas/temas-unicos.css">
+<style>
+/* Une Confirmar (ADR-W201) con Inbox › Confirmaciones (ADR-W623): las mismas llamadas, con el chat al centro.
+   Chats | Embudo es el mismo botón que usan los setters (Conversaciones.jsx); dentro de Embudo están Tabla y Calendario. */
+:root{--f:var(--ln-window-bg,#fff);--t:var(--ln-window-text,#0f172a);--m:var(--ln-text-muted,#475569);--b:var(--ln-border-main,rgba(15,23,42,.13));
+  --bs:var(--ln-border-subtle,rgba(15,23,42,.07));--in:var(--ln-inset-bg,#f8fafc);--marca:var(--ln-brand,#0e7490);--mt:var(--ln-brand-content,#fff);--ms:var(--ln-brand-soft,rgba(14,116,144,.09));
+  --sin:#b45309;--en:#1d5fb8;--ok:#0b7a55;--mal:#be3726}
+html[data-tema-modo="oscuro"]{--sin:#fbbf24;--en:#7ab8ff;--ok:#4ade9f;--mal:#f5a99c}
+*{box-sizing:border-box}
+body{margin:0;font:500 13px/1.4 Montserrat,system-ui,sans-serif;background:var(--ln-page-bg,var(--ln-page-base,#f1f5f9));color:var(--t);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+button:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.m{color:var(--m)}
+
+/* Controles del mockup: no son parte de la pantalla */
+.mk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 16px;font-size:12px;background:#111827;color:#e5e7eb}
+.mk span{display:flex;gap:4px;align-items:center}
+.mk button{padding:4px 9px;border-radius:7px;border:1px solid #475569}
+.mk button.on{background:#e5e7eb;color:#111827}
+
+.marco{container-type:inline-size;margin:0 auto;display:flex;flex-direction:column;height:calc(100vh - 42px);padding:12px;gap:10px}
+.marco.cel{width:390px;border-inline:1px solid var(--b)}
+
+/* Barra */
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vistas,.dias{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--in);border:1px solid var(--b)}
+.vistas button,.dias button{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;font-weight:600;white-space:nowrap}
+.vistas button.on{background:var(--marca);color:var(--mt)}
+.dias button.on{background:var(--f);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.dias i{font-style:normal;color:var(--m);font-variant-numeric:tabular-nums}
+.dias .al i{color:var(--mal);font-weight:700}
+.ctl{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;font-weight:600;color:var(--m)}
+.ctl:hover{background:var(--in)}
+.ctl b{background:var(--ms);color:var(--t);border-radius:6px;padding:0 5px;font-size:11px}
+.der{margin-left:auto;display:flex;gap:2px}
+
+.panel{background:var(--f);border:1px solid var(--b);border-radius:16px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.cuerpo{flex:1;min-height:0;display:flex;flex-direction:column}
+.vacio{margin:auto;text-align:center;color:var(--m);padding:28px;max-width:320px}
+
+/* Embudo */
+.emb{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.col{--c:var(--sin)}.col.en{--c:var(--en)}.col.ok{--c:var(--ok)}
+.col header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bs);font-weight:700}
+.col header::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.col header span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--m)}
+.col .ls{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.col.encima{outline:2px dashed var(--c);outline-offset:-4px}
+.gr{font-size:12px;font-weight:700;color:var(--m);padding:4px 2px 0}
+.tj{display:block;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--b);background:var(--in);cursor:grab}
+.tj:hover{border-color:var(--c)}
+.tj .a{display:flex;gap:8px;align-items:baseline}
+.tj .a time{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.tj .a .pr{color:var(--sin);font-weight:600;font-size:12px}
+.tj .a .cl{margin-left:auto;font-size:12px;color:var(--m)}
+.tj .n{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-top:3px}
+.sg{font-size:11px;font-weight:700;border:1px solid var(--b);border-radius:5px;padding:0 5px}
+.tj .d{font-size:12px;color:var(--m);margin-top:2px}
+.tj .w{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--bs);font-size:12px;min-width:0}
+.tj .w>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tj .w.resp{font-weight:700}.tj .w.resp svg{color:var(--marca)}
+.tj .w.no{color:var(--m)}
+.tj .w u{margin-left:auto;text-decoration:none;font-weight:700;color:var(--ln-brand-text,var(--marca));white-space:nowrap}
+
+/* Chat */
+.chat{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr) 340px;gap:10px}
+.lista{overflow:auto}
+.lc{position:sticky;top:0;background:var(--f);padding:10px;border-bottom:1px solid var(--b)}
+.lc .dias{display:grid;grid-template-columns:1fr 1fr}.lc .dias button{justify-content:center}
+.res{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 2px 0;font-size:12px;color:var(--m)}
+.it{display:grid;grid-template-columns:48px 1fr;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid var(--bs)}
+.it:hover{background:var(--in)}.it.on{background:var(--ms)}
+.it time{font-weight:700;font-variant-numeric:tabular-nums}.it small{display:block;color:var(--m);font-size:11px;font-weight:500}
+.it strong{display:flex;gap:6px;align-items:center}
+.it p{margin:2px 0 0;font-size:12px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it>span{min-width:0}
+.et{font-weight:700}.et.por{color:var(--sin)}.et.en{color:var(--en)}.et.ok{color:var(--ok)}.et.pas{color:var(--mal)}
+.pt{width:8px;height:8px;border-radius:50%;background:var(--marca)}
+.lista .gr{padding:10px 12px 4px}
+.cab{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--bs);flex-wrap:wrap}
+.cab b{font-size:15px}
+.ms{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.gl{max-width:76%;padding:8px 11px;border-radius:12px;background:var(--in);border:1px solid var(--bs);align-self:flex-start}
+.gl.yo{align-self:flex-end;background:var(--ms)}
+.gl small{display:block;text-align:right;color:var(--m);font-size:11px}
+.pie{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--bs);align-items:center}
+.pie .c{flex:1;border:1px solid var(--b);border-radius:10px;padding:9px 11px;color:var(--m);background:var(--in)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border-radius:10px;padding:9px 13px;border:1px solid var(--b);white-space:nowrap}
+.bt.p{background:var(--marca);color:var(--mt);border-color:var(--marca)}
+.lado{overflow:auto;padding:14px;gap:16px}
+.lado h3{margin:0 0 7px;font-size:13px;font-weight:700}
+.lado .hr{font-size:16px;font-weight:700}
+.eta{display:grid;gap:5px}
+.eta button{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:10px;border:1px solid var(--b);font-weight:600;color:var(--m)}
+.eta button.on{color:var(--t);border-color:var(--c);box-shadow:inset 3px 0 var(--c)}
+.fl{display:flex;flex-wrap:wrap;gap:6px}
+.nt{background:var(--in);border-radius:10px;padding:9px 11px;font-size:12px}
+
+/* Tabla y calendario */
+.tab{overflow:auto;flex:1}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{position:sticky;top:0;background:var(--f);text-align:left;font-size:12px;color:var(--m);font-weight:600}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bs);white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--in)}
+.cal{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(190px,1fr))}
+.cal section{border-right:1px solid var(--bs);padding:12px;display:flex;flex-direction:column;gap:6px}
+.cal h3{margin:0 0 4px;font-size:13px;display:flex}.cal h3 span{margin-left:auto;font-weight:500;color:var(--m)}
+.ev{--c:var(--sin);border-radius:9px;background:var(--in);border:1px solid var(--b);box-shadow:inset 3px 0 var(--c);padding:7px 10px 7px 13px;font-size:12px}
+.ev.en{--c:var(--en)}.ev.ok{--c:var(--ok)}.ev b{display:block;font-size:13px}
+
+/* Dock */
+.dock{align-self:center;display:flex;gap:4px;padding:6px;border-radius:15px;background:var(--f);border:1px solid var(--b);max-width:100%;overflow:auto}
+.dock span{display:flex;gap:7px;align-items:center;padding:8px 13px;border-radius:10px;font-weight:600;white-space:nowrap}
+.dock .on{background:var(--ms)}
+.dock em{font-style:normal;color:var(--m);font-size:12px}
+.aviso{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ln-inverse-bg,#0f172a);color:var(--ln-inverse-text,#f8fafc);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .15s}
+.aviso.on{opacity:1}
+
+@container (max-width:1180px){.chat{grid-template-columns:280px minmax(0,1fr)}.chat .lado{display:none}}
+@container (max-width:760px){
+  .barra{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none}.vistas,.dias{flex:none}.der{margin-left:0}
+  .emb{grid-template-columns:repeat(3,86%);overflow-x:auto;scroll-snap-type:x mandatory}.col{scroll-snap-align:start}
+  .chat{grid-template-columns:minmax(0,1fr)}.chat.ab .lista{display:none}.chat:not(.ab) .conv{display:none}
+  .cal{grid-template-columns:repeat(3,82%)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mk">
+  <span>Mockup</span>
+  <span>Tema <button data-tm="claro" class="on">Claro</button><button data-tm="oscuro">Oscuro</button></span>
+  <span>Ancho <button data-an="" class="on">Compu</button><button data-an="cel">Celular</button></span>
+  <span>Datos <button data-da="1" class="on">Un día real</button><button data-da="">Sin llamadas</button></span>
+</div>
+<div class="marco" id="marco">
+  <div class="barra" id="barra"></div>
+  <div class="cuerpo" id="cuerpo"></div>
+  <nav class="dock" aria-label="Dock de Dari" id="dock"></nav>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<script>
+const IC = {
+  chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>', embudo:'<path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/>',
+  tabla:'<path d="M3 5h18M3 12h18M3 19h18"/>', cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>', filtro:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>', orden:'<path d="M7 4v16l-3-3M17 20V4l3 3"/>', grupo:'<path d="m12 3 9 5-9 5-9-5zM3 14l9 5 9-5"/>',
+  props:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>', tel:'<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+};
+const ic = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const ETAPAS = { por: 'Sin confirmar', en: 'En confirmación', ok: 'Confirmado' };
+const DIAS = { todas: 'Todas', hoy: 'Hoy', man: 'Mañana', des: 'Después', pas: 'Ya pasaron' };
+const ROT = { hoy: 'Hoy, lunes 28', man: 'Mañana, martes 29', des: 'Miércoles 30', pas: 'Ya pasaron' };
+// Personas inventadas. w: último mensaje por WhatsApp; r: lo escribió el lead; sin w, no hay chat en Work.
+const BASE = [
+  { id: 1, d: 'hoy', h: '16:00', n: 'Martina Salas', c: 'Dari', e: 'en', s: 'B', i: '$200–500 USD', x: 'México · ENARM', w: 'Hola, sí. ¿Me pasás el link?', r: 1, p: 'En 30 min' },
+  { id: 2, d: 'hoy', h: '16:30', n: 'Bruno Ferrari', c: 'Dari', e: 'ok', s: 'A', i: '+$1.000 USD', x: 'Argentina · Residencias', w: 'Perfecto, nos vemos', r: 0, p: 'En 1 h' },
+  { id: 3, d: 'hoy', h: '18:00', n: 'Camila Duarte', c: 'Andy', e: 'en', s: 'A', i: '$500–1.000 USD', x: 'Colombia · Residencias' },
+  { id: 4, d: 'hoy', h: '19:00', n: 'Iván Robles', c: 'Andy', e: 'ok', s: 'B', i: '$200–500 USD', x: 'Perú · ENAM', w: 'Sí, confirmo', r: 0 },
+  { id: 5, d: 'hoy', h: '20:00', n: 'Renata Lugo', c: 'Marlon', e: 'ok', s: 'A', i: '+$1.000 USD', x: 'España · MIR', w: 'Ahí estaré', r: 0 },
+  { id: 6, d: 'man', h: '10:00', n: 'Tomás Herrera', c: 'Dari', e: 'en', s: 'C', i: '$200–500 USD', x: 'México · ENARM', w: 'Hola Tomás, ¿pudiste ver mi mensaje?', yo: 1 },
+  { id: 7, d: 'man', h: '13:00', n: 'Lucía Benítez', c: 'Andy', e: 'en', s: 'A', i: '+$1.000 USD', x: 'Chile · CONACEM', w: '¿Puede ser a las 15?', r: 1 },
+  { id: 8, d: 'man', h: '16:00', n: 'Paulo Nieves', c: 'Dari', e: 'ok', s: 'B', i: '$500–1.000 USD', x: 'Ecuador · Residencias', w: 'Dale, confirmado', r: 0 },
+  { id: 9, d: 'man', h: '19:00', n: 'Sara Quiroga', c: 'Marlon', e: 'por', s: 'A', i: '+$1.000 USD', x: 'España · MIR' },
+  { id: 10, d: 'des', h: '12:00', n: 'Joaquín Vera', c: 'Andy', e: 'en', s: 'B', i: '$200–500 USD', x: 'Argentina · Residencias', w: 'Hola Joaquín, te saluda Dari de Learnation', yo: 1 },
+  { id: 11, d: 'des', h: '18:30', n: 'Elena Fuentes', c: 'Dari', e: 'ok', s: 'C', i: 'Sin inversión', x: 'México · ENARM', w: 'Sí, gracias', r: 0 },
+  { id: 12, d: 'des', h: '22:00', n: 'Mateo Ibarra', c: 'Andy', e: 'por', s: 'A', i: '$500–1.000 USD', x: 'Colombia · Residencias' },
+  { id: 13, d: 'pas', h: '11:00', n: 'Nadia Campos', c: 'Andy', e: 'en', s: 'B', i: '$200–500 USD', x: 'México · ENARM', w: 'Hola Nadia, ¿pudiste conectarte?', yo: 1 },
+  { id: 14, d: 'pas', h: '13:30', n: 'Óscar Peña', c: 'Marlon', e: 'ok', s: 'B', i: '$500–1.000 USD', x: 'Perú · ENAM', w: 'Perfecto', r: 0 },
+];
+let D = BASE.map((x) => ({ ...x })), S = { v: 'chat', alt: 'embudo', d: 'hoy', de: 'todas', id: 1 }, arrastra = null;
+const $ = (q) => document.querySelector(q);
+// El chat va por día, como hoy; el embudo arranca con todas.
+const dia = () => (S.v === 'chat' ? S.d : S.de);
+const L = () => D.filter((x) => (dia() === 'todas' ? x.d !== 'pas' : x.d === dia()));
+const n = (d) => D.filter((x) => (d === 'todas' ? x.d !== 'pas' : x.d === d)).length;
+const porDia = (l) => ['hoy', 'man', 'des', 'pas'].map((d) => [d, l.filter((x) => x.d === d)]).filter(([, y]) => y.length);
+const avisar = (t) => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('on'), 1800); };
+
+const dias = () => `<div class="dias">${Object.entries(DIAS).filter(([k]) => S.v !== 'chat' || k !== 'todas').map(([k, t]) => `<button data-d="${k}" aria-pressed="${dia() === k}" class="${dia() === k ? 'on' : ''}${k === 'pas' && n(k) ? ' al' : ''}">${t} <i>${n(k)}</i></button>`).join('')}</div>`;
+function barra() {
+  const ch = S.v === 'chat', b = (k, t, on, at) => `<button ${at}="${k}" aria-pressed="${on}" class="${on ? 'on' : ''}">${ic(k)}${t}</button>`;
+  $('#barra').innerHTML = `<button class="ctl" data-info="Filtro: closer, etapa y segmento">${ic('filtro')}Filtro</button><button class="ctl" data-info="Ordenar: hora, puntos, etapa o nombre">${ic('orden')}Ordenar</button>
+    <div class="vistas">${b('chat', 'Chats', ch, 'data-v')}${b('embudo', 'Embudo', !ch, 'data-v')}</div>
+    ${ch ? '' : `${S.alt === 'cal' ? '' : dias()}<div class="der"><div class="dias">${b('embudo', 'Columnas', S.alt === 'embudo', 'data-alt')}${b('tabla', 'Tabla', S.alt === 'tabla', 'data-alt')}${b('cal', 'Calendario', S.alt === 'cal', 'data-alt')}<button title="Nueva vista" aria-label="Nueva vista" data-info="Nueva vista: como hoy, elegís tipo, filtros y propiedades">${ic('mas')}</button></div>
+      <button class="ctl" data-info="Agrupar: etapa, closer, día o segmento">${ic('grupo')}Agrupar</button><button class="ctl" data-info="Propiedades: qué datos muestra cada tarjeta">${ic('props')}Propiedades</button></div>`}`;
+}
+const wa = (x) => x.w
+  ? `<div class="w${x.r ? ' resp' : ''}">${ic('chat')}<span>${x.r ? '' : x.yo ? 'Vos: ' : ''}${x.w}</span>${x.r ? '<u>Responder</u>' : ''}</div>`
+  : `<div class="w no">${ic('chat')}<span>Sin chat en Work</span><u>Escribirle</u></div>`;
+const tarjeta = (x) => `<button class="tj" draggable="true" data-ab="${x.id}">
+  <div class="a"><time>${x.h}</time>${x.p ? `<span class="pr">${x.p}</span>` : ''}<span class="cl">${x.c}</span></div>
+  <div class="n">${x.n}<span class="sg" title="Segmento ${x.s}">${x.s}</span></div><div class="d">${x.x} · ${x.i}</div>${wa(x)}</button>`;
+function embudo() {
+  const l = L();
+  return `<div class="emb">${Object.entries(ETAPAS).map(([k, t]) => { const y = l.filter((x) => x.e === k);
+    return `<section class="panel col ${k}" data-col="${k}"><header>${t}<span>${y.length}</span></header><div class="ls">${y.length
+      ? porDia(y).map(([d, z]) => (dia() === 'todas' ? `<div class="gr">${ROT[d]}</div>` : '') + z.map(tarjeta).join('')).join('')
+      : `<div class="vacio">${k === 'ok' ? 'Todavía no hay confirmadas.' : k === 'en' ? 'Nadie esperando confirmar.' : 'Ninguna sin tocar.'}</div>`}</div></section>`; }).join('')}</div>`;
+}
+const estado = (x) => (x.d === 'pas' ? '<span class="et pas">Reportar</span>' : `<span class="et ${x.e}">${ETAPAS[x.e]}</span>`);
+function chat() {
+  const l = L(), x = l.find((y) => y.id === S.id);
+  const res = S.d === 'pas' ? '' : `<p class="res">${Object.entries(ETAPAS).map(([e, t]) => `<span><b class="et ${e}">${l.filter((y) => y.e === e).length}</b> ${t}</span>`).join('')}</p>`;
+  const lista = `<div class="lc">${dias()}${res}</div>` + (l.length ? porDia(l).map(([d, z]) => `${dia() === 'todas' ? `<div class="gr">${ROT[d]}</div>` : ''}${z.map((y) => `<button class="it${y === x ? ' on' : ''}" data-ab="${y.id}">
+    <time>${y.h}<small>${y.c}</small></time><span><strong>${y.n}${y.r ? '<i class="pt" title="Espera respuesta"></i>' : ''}</strong><p>${estado(y)} · ${y.w ? (y.yo ? 'Vos: ' : '') + y.w : 'Sin chat en Work'}</p></span></button>`).join('')}`).join('')
+    : '<div class="vacio">No hay llamadas en este día.</div>');
+  if (!x) return `<div class="chat"><div class="panel lista">${lista}</div><div class="panel conv" style="grid-column:2/-1"><div class="vacio">Elegí una llamada.</div></div></div>`;
+  const conv = x.w ? `<div class="ms"><div class="gl yo">Hola, ${x.n.split(' ')[0]}. Te saluda Dari de Learnation. Te escribo para confirmar tu sesión.<small>10:02</small></div><div class="gl${x.yo ? ' yo' : ''}">${x.w}<small>10:41</small></div></div>
+      <div class="pie"><button class="bt" data-info="Abre las plantillas de siempre, las cortas primero">Mandar plantilla</button><div class="c">Escribí un mensaje</div><button class="bt p">Enviar</button></div>`
+    : `<div class="vacio"><p>Todavía no le escribiste a ${x.n} desde Work.</p><button class="bt p" data-info="Abre las plantillas de confirmación">Escribirle por WhatsApp</button></div>`;
+  return `<div class="chat ab"><div class="panel lista">${lista}</div>
+    <div class="panel conv"><div class="cab"><b>${x.n}</b><span class="m">${ROT[x.d]}, ${x.h}</span></div>${conv}</div>
+    <aside class="panel lado"><div><span class="m">Llamada con ${x.c}</span><div class="hr">${ROT[x.d]}, ${x.h}</div><span class="m">${x.x} · ${x.i} · Segmento ${x.s}</span></div>
+      ${x.d === 'pas' ? '' : `<div><h3>Etapa</h3><div class="eta">${Object.entries(ETAPAS).map(([e, t]) => `<button data-et="${e}" style="--c:var(--${{ por: 'sin', en: 'en', ok: 'ok' }[e]})" class="${x.e === e ? 'on' : ''}">${x.e === e ? ic('check') : ''}${t}</button>`).join('')}</div></div>`}
+      <div><h3>${x.d === 'pas' ? '¿Qué pasó?' : 'Si algo cambió'}</h3><div class="fl"><button class="bt">No contesta</button><button class="bt">Reprogramar</button><button class="bt">Canceló</button></div></div>
+      <div><h3>Mensajes automáticos</h3><span class="m">24 h antes y 1 h antes</span></div>
+      <div><h3>Notas</h3><div class="nt">Prefiere que le escriban a la tarde.</div></div>
+      <button class="bt">Abrir ficha</button></aside></div>`;
+}
+const tabla = () => `<div class="panel" style="flex:1"><div class="tab"><table><thead><tr><th>Cuándo</th><th>Lead</th><th>Etapa</th><th>Closer</th><th>Segmento</th><th>Inversión</th><th>WhatsApp</th></tr></thead><tbody>${L().map((x) => `<tr data-ab="${x.id}" tabindex="0"><td>${DIAS[x.d]} ${x.h}</td><td><b>${x.n}</b></td><td>${estado(x)}</td><td>${x.c}</td><td>${x.s}</td><td>${x.i}</td><td class="m">${x.r ? 'Espera respuesta' : x.w ? 'Con chat' : 'Sin chat en Work'}</td></tr>`).join('')}</tbody></table>${L().length ? '' : '<div class="vacio">No hay llamadas.</div>'}</div></div>`;
+const cal = () => `<div class="panel" style="flex:1"><div class="cal">${['hoy', 'man', 'des'].map((d) => { const l = D.filter((x) => x.d === d);
+  return `<section><h3>${ROT[d]}<span>${l.filter((x) => x.e === 'ok').length} de ${l.length}</span></h3>${l.map((x) => `<button class="ev ${x.e}" data-ab="${x.id}"><b>${x.h} ${x.n}</b>${x.c} · ${ETAPAS[x.e]}</button>`).join('') || '<span class="m">Sin llamadas</span>'}</section>`; }).join('')}</div></div>`;
+
+function pintar() {
+  barra();
+  $('#cuerpo').innerHTML = (S.v === 'chat' ? chat : { embudo, tabla, cal }[S.alt])();
+  const f = D.filter((x) => x.d !== 'pas');
+  $('#dock').innerHTML = `<span class="on">${ic('check')}Confirmar <em>${f.filter((x) => x.e === 'ok').length}/${f.length}</em></span><span>${ic('chat')}Conversaciones</span><span>${ic('tel')}Reportes</span><span>${ic('tabla')}Seguir</span><span>${ic('cal')}Diario</span>`;
+}
+function mover(id, e) {
+  const x = D.find((y) => y.id === id); if (!x || x.e === e) return;
+  x.e = e; pintar(); avisar(`${x.n}: ${ETAPAS[e]}`);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button,tr[data-ab]'); if (!b) return; const q = b.dataset;
+  if (q.tm) document.documentElement.dataset.temaModo = q.tm;
+  if ('an' in q) $('#marco').classList.toggle('cel', !!q.an);
+  if ('da' in q) { D = q.da ? BASE.map((x) => ({ ...x })) : []; S.id = null; }
+  if (b.closest('.mk')) b.parentNode.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === b));
+  if (q.info) return avisar(q.info);
+  if (q.v) S.v = q.v;
+  if (q.alt) S.alt = q.alt;
+  if (q.d) S = S.v === 'chat' ? { ...S, d: q.d, id: null } : { ...S, de: q.d };
+  // Tocar una llamada en cualquier vista abre su chat, en el día de esa llamada.
+  if (q.ab) { const x = D.find((y) => y.id === +q.ab); S = { ...S, id: x.id, d: x.d, v: 'chat' }; }
+  if (q.et) return mover(S.id, q.et);
+  pintar();
+});
+document.addEventListener('dragstart', (e) => { const t = e.target.closest?.('.tj'); if (t) { arrastra = +t.dataset.ab; e.dataTransfer.setData('text/plain', t.dataset.ab); } });
+document.addEventListener('dragover', (e) => { const c = e.target.closest?.('.col'); document.querySelectorAll('.col').forEach((x) => x.classList.toggle('encima', x === c && !!arrastra)); if (c && arrastra) e.preventDefault(); });
+document.addEventListener('drop', (e) => { const c = e.target.closest?.('.col'); if (c && arrastra) { e.preventDefault(); mover(arrastra, c.dataset.col); } });
+document.addEventListener('dragend', () => { arrastra = null; document.querySelectorAll('.col').forEach((x) => x.classList.remove('encima')); });
+pintar();
+</script>
+</body>
+</html>

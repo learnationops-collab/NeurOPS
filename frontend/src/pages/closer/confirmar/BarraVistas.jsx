@@ -1,9 +1,10 @@
-// La fila de Confirmar (ADR-W201): el título, las vistas guardadas como pestañas y, a la derecha, los
-// controles de la vista activa (filtro, orden, agrupación, propiedades y tipo), como en Notion.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Filter, Layers, Minus, Pencil, Plus, SlidersHorizontal, X } from 'lucide-react';
-import { Segmented, subirACapa } from '../../../components/standard';
-import PopoverVista from './PopoverVista';
+// La fila del Embudo de Confirmar (ADR-W201, ADR-W689): a la izquierda lo que le pase la pantalla (los días) y, a la derecha,
+// las vistas guardadas como pestañas y los controles de la activa (agrupación, propiedades y tipo). Filtro y Ordenar
+// van en la barra de arriba, porque valen también para los chats.
+import { useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, Layers, Minus, Pencil, Plus, SlidersHorizontal, X } from 'lucide-react';
+import { Segmented } from '../../../components/standard';
+import useMenuDeVista from './useMenuDeVista';
 import { IconoDeVista } from './iconos';
 import { ALTOS_CALENDARIO, TIPOS_DE_VISTA } from './vistasConfirmar';
 
@@ -60,40 +61,13 @@ export function BarraCalendario({ c }) {
     );
 }
 
-export default function BarraVistas({
-    titulo, vistas, vista, onElegir, onCambio, onCrear, onBorrar, onRestablecer, puedeCrear,
-    catalogo, closers, segmentos, esTriage, calendario,
-}) {
-    const [abierto, setAbierto] = useState(null); // { tipo, x, y }
-    const popRef = useRef(null);
-
-    const abrir = (tipo) => (e) => {
-        if (abierto?.tipo === tipo) { setAbierto(null); return; }
-        const r = e.currentTarget.getBoundingClientRect();
-        setAbierto({ tipo, x: Math.max(8, Math.min(r.left, window.innerWidth - 316)), y: r.bottom + 6 });
-    };
-    useLayoutEffect(() => { if (abierto) subirACapa(popRef.current); }, [abierto]);
-    useEffect(() => {
-        if (!abierto) return undefined;
-        const fuera = (e) => { if (!e.composedPath().some(n => n === popRef.current || n?.dataset?.cvPop)) setAbierto(null); };
-        const tecla = (e) => { if (e.key === 'Escape') setAbierto(null); };
-        document.addEventListener('pointerdown', fuera);
-        document.addEventListener('keydown', tecla);
-        return () => { document.removeEventListener('pointerdown', fuera); document.removeEventListener('keydown', tecla); };
-    }, [abierto]);
-
-    const f = vista.filtro;
-    const nFiltros = f.closers.length + f.etapas.length + f.segmentos.length;
-    const nProps = vista.props.filter(k => catalogo.some(p => p.clave === k)).length;
-    const ctl = (tipo, Icono, texto, extra = null, clase = '') => (
-        <button type="button" className={`cv-ctl ${clase}`} data-cv-pop={tipo} aria-expanded={abierto?.tipo === tipo} onClick={abrir(tipo)}>
-            <Icono aria-hidden="true" />{texto}{extra}
-        </button>
-    );
-
+export default function BarraVistas({ inicio, vistas, vista, onElegir, onCambio, onCrear, onBorrar, puedeCrear, menu: opciones, calendario }) {
+    const { control, abrir, menu } = useMenuDeVista({ ...opciones, vista, onCambio, onCrear });
+    const nProps = vista.props.filter(k => opciones.catalogo.some(p => p.clave === k)).length;
     return (
-        <div className="cv-barra">
-            {titulo && <h2 className="cv-titulo">{titulo}</h2>}
+        <div className="vc-barra">
+            {inicio}
+            <span className="cv-sep" />
             <div className="cv-tabs">
                 {vistas.map(v => (
                     <Pestana key={v.id} vista={v} activa={v.id === vista.id} puedeBorrar={vistas.length > 1}
@@ -105,30 +79,15 @@ export default function BarraVistas({
                     </button>
                 )}
             </div>
-            <span className="cv-sep" />
             {/* En la compu son parte de la barra (display: contents); en el teléfono, una fila que se desliza. */}
             <div className="cv-ctls">
-                {ctl('filtro', Filter, 'Filtro', nFiltros > 0 && <span className="cv-n">{nFiltros}</span>, nFiltros ? 'cv-ctl--act' : '')}
-                {vista.tipo !== 'semana' && ctl('orden', ArrowUpDown, 'Ordenar')}
-                {vista.tipo !== 'semana' && ctl('agrupar', Layers, 'Agrupar')}
-                {ctl('props', SlidersHorizontal, 'Propiedades', <span className="cv-n cv-n--suave">{nProps}</span>)}
                 <span className="cv-vsep" />
-                {ctl('tipo', () => <IconoDeVista tipo={vista.tipo} />, TIPOS_DE_VISTA[vista.tipo], <ChevronDown className="cv-chev" aria-hidden="true" />)}
+                {vista.tipo !== 'semana' && control('agrupar', <Layers aria-hidden="true" />, 'Agrupar')}
+                {control('props', <SlidersHorizontal aria-hidden="true" />, 'Propiedades', <span className="cv-n cv-n--suave">{nProps}</span>)}
+                {control('tipo', <IconoDeVista tipo={vista.tipo} />, TIPOS_DE_VISTA[vista.tipo], <ChevronDown className="cv-chev" aria-hidden="true" />)}
             </div>
             {vista.tipo === 'semana' && calendario && <BarraCalendario c={calendario} />}
-
-            {abierto && (
-                <div ref={popRef} className="cv-pop" style={{ left: abierto.x, top: abierto.y }} role="dialog" aria-label="Opciones de la vista">
-                    <PopoverVista tipo={abierto.tipo} vista={vista} catalogo={catalogo} closers={closers} segmentos={segmentos} esTriage={esTriage}
-                        onCambio={(cambios) => onCambio(vista.id, cambios)}
-                        onElegirTipo={(tipo) => {
-                            setAbierto(null);
-                            if (abierto.tipo === 'nueva') onCrear(tipo);
-                            else onCambio(vista.id, { tipo });
-                        }}
-                        onRestablecer={() => { setAbierto(null); onRestablecer(); }} />
-                </div>
-            )}
+            {menu}
         </div>
     );
 }

@@ -1,4 +1,4 @@
-// Los leads de ejemplo de Inbox › Confirmaciones y cómo los devuelve la API (las mismas formas que `/closer/deck`,
+// Los leads de ejemplo de Confirmar y cómo los devuelve la API (las mismas formas que `/closer/deck`,
 // `/inbox/confirmaciones/datos`, `/inbox/conversaciones/<id>` y `/ficha/lead`). Todos los ids son negativos.
 const MIN = 60000;
 const dos = (n) => String(n).padStart(2, '0');

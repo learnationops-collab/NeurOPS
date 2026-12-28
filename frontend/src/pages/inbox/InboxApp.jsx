@@ -33,7 +33,7 @@ export const SECCIONES = [
     { id: 'conversaciones', label: 'Conversaciones', Icono: MessagesSquare },
     // Las llamadas que confirma Dari con su conversación de WhatsApp al lado (ADR-W623). La lista sale del tablero de
     // Confirmar (`/closer/deck`), que es de triage y admin.
-    { id: 'confirmaciones', label: 'Confirmaciones', Icono: PhoneCall },
+    { id: 'confirmaciones', label: 'Confirmar', Icono: PhoneCall },
 ];
 const ROLES_CONFIRMACIONES = ['triage', 'admin'];
 const CLAVE_SECCION = 'inbox-seccion';
@@ -98,7 +98,7 @@ export default function InboxApp() {
         <>
             <div className="thalamus thalamus-app inbox" data-theme={dataThemeDe(apariencia, undefined)}>
                 <div className="wrap">
-                    {/* Confirmaciones arranca directo en la lista y el chat: el motor y la cuenta de Instagram no le sirven (Santi, 26/12). */}
+                    {/* Confirmar arranca directo en la lista y el chat: el motor y la cuenta de Instagram no le sirven (Santi, 26/12). */}
                     {actual.id !== 'confirmaciones' && <PageHeader size="sm" title={actual.label} logo={<LogoInbox />}
                         badges={(
                             <>

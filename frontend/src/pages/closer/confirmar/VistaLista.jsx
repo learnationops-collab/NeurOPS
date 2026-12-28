@@ -1,5 +1,5 @@
 // Vista Lista de Confirmar (ADR-W201): una tabla con una columna por propiedad elegida, agrupada. Tocar
-// la fila abre la ficha; el botón de la derecha pasa la agenda a la etapa siguiente.
+// la fila abre su chat; el botón de la derecha pasa la agenda a la etapa siguiente.
 import { useState } from 'react';
 import { Check, ChevronDown, MessageCircle } from 'lucide-react';
 import { Button, EmptyState } from '../../../components/standard';
@@ -21,7 +21,7 @@ export default function VistaLista({ vista, grupos, catalogo, ahora, nombreClose
         return <EmptyState title="Nada con estos filtros">Probá sacar algún filtro o cambiar de vista.</EmptyState>;
     }
     return (
-        <div className="cv-lista">
+        <div className="vc-lista">
             {wa.modal}
             {grupos.filter(g => g.items.length).map(g => {
                 const id = `${vista.id}:${g.clave}`;
@@ -56,18 +56,18 @@ export default function VistaLista({ vista, grupos, catalogo, ahora, nombreClose
                                             </div>
                                             {props.map(p => <div key={p.clave} role="cell"><Celda agenda={a} clave={p.clave} ahora={ahora} nombreCloser={nombreCloser} /></div>)}
                                             <div role="cell" className="cv-acc" onClick={(e) => e.stopPropagation()}>
-                                                {a.phone && wa.linea && a.id > 0 && (
+                                                {a.phone && wa.linea && (
                                                     <button type="button" className="cv-wa" onClick={() => wa.abrir(a.id, a.lead_name)}
                                                         aria-label={`Escribirle por WhatsApp a ${a.lead_name}`} title={`Escribirle desde el número de ${wa.linea.nombre}`}>
                                                         <MessageCircle aria-hidden="true" />
                                                     </button>
                                                 )}
-                                                {a.phone && !(wa.linea && a.id > 0) && (
+                                                {a.phone && !wa.linea && (
                                                     <a className="cv-wa" href={whatsapp(a.phone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp de ${a.lead_name}`} title="Abrir WhatsApp">
                                                         <MessageCircle aria-hidden="true" />
                                                     </a>
                                                 )}
-                                                {destino && a.id > 0
+                                                {destino
                                                     ? <Button variant={primario && destino === 'confirmado' ? 'primary' : 'secondary'} onClick={() => onMover(a.id, destino)}>{BOTON[destino]}</Button>
                                                     : !destino && <span className="cv-listo"><Check aria-hidden="true" />Listo</span>}
                                             </div>

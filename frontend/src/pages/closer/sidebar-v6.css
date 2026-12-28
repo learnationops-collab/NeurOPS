@@ -18,7 +18,7 @@
    Las capas de Novedades se montan acá pero son fijas: con este relleno la barra «Probando» medía 172 px. */
 .ws-area > :not(.ws-side):not(.dc-shell):not(.nv-portada):not(.nv-rec):not(.nv-probando){padding:0 var(--ws-pad) calc(var(--ws-dock) + 20px + env(safe-area-inset-bottom,0px))}
 /* Las vistas sin barra pegada (Reportar, Seguir, Mis datos…) arrancan con aire. */
-.ws-area > :not(.ws-side):not(.dc-shell) > :first-child:not(:has(.cv)){margin-top:20px}
+.ws-area > :not(.ws-side):not(.dc-shell) > :first-child:not(:has(.vc)){margin-top:20px}
 
 /* El tablero llena el alto: las columnas llegan hasta el dock. */
 .ws-area .kb-v6 .kcol-v6{min-height:calc(100dvh - var(--ws-top,64px) - 52px - 20px - var(--ws-dock) - 20px)}
@@ -57,10 +57,6 @@
 .rail-barra{display:flex;gap:3px;height:8px;border-radius:99px;background:rgba(var(--cl-tinta,255,255,255),.06);overflow:hidden}
 .rail-barra i{display:block;min-width:6px;border-radius:99px;background:var(--c);transform-origin:left;
   animation:rail-crece .5s ease-out backwards}
-.rail-leyenda{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
-.rail-leyenda li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cv-muted)}
-.rail-leyenda li i{width:8px;height:8px;border-radius:99px;background:var(--c)}
-.rail-leyenda li b{margin-left:auto;font-weight:700;color:var(--cl-texto,#fff);font-variant-numeric:tabular-nums}
 .rail-nota{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--cv-faint)}
 
 /* Hoy: cada sección pendiente es un acceso. */
@@ -134,7 +130,6 @@
     border:1px solid rgba(var(--cl-tinta,255,255,255),.08);background:rgba(var(--cl-tinta,255,255,255),.03)}
   .ws-area .ws-side .ws-com{margin-top:0;padding:14px;border:1px solid rgba(var(--cl-tinta,255,255,255),.08);border-radius:16px;background:rgba(var(--cl-tinta,255,255,255),.03)}
   .rail-sec .rail-cifra{margin-bottom:10px}
-  .rail-leyenda{margin-top:8px;gap:2px}
   .rail-hoy button{height:32px}
   .rail-logros{margin-top:8px}
 }

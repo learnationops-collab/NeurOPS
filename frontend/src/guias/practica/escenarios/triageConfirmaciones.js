@@ -1,4 +1,4 @@
-// El escenario de «Confirmá tus llamadas desde el Inbox» (ADR-W660): qué contesta cada pedido de Inbox › Confirmaciones,
+// El escenario de «Confirmá tus llamadas desde el Inbox» (ADR-W660): qué contesta cada pedido de Confirmar,
 // cuándo un paso está hecho y cómo se corrige la evaluación. Los leads y las formas de la API, en `triageDatos.js`.
 import { olvidarLinea } from '../../../components/whatsapp/useEscribirWhatsapp';
 import { guardarBorrador } from '../../../pages/inbox/conversaciones/borradores';
@@ -87,6 +87,7 @@ const rutas = [
     ['patch', /^\/ficha\/(-\d+)\/confirmacion$/, (S, { id, cuerpo }) => {
         const l = deAgenda(S, id);
         if ('cerrada' in cuerpo) marcarEtapa(l, cuerpo.cerrada);
+        if ('etapa' in cuerpo) { l.etapa = cuerpo.etapa; l.confirma = null; }
         if ('nota' in cuerpo) l.fija = String(cuerpo.nota || '').trim();
         return { ok: true };
     }],
@@ -152,7 +153,7 @@ function pista(S) {
 const CONTACTOS = [-101, -102, -103, -104, -201, -202, -203, -204].map((id) => id - 1000);
 
 export default {
-    label: 'Inbox › Confirmaciones',
+    label: 'Confirmar',
     consigna: 'Dejá los 4 leads como corresponde',
     detalle: 'Leé cada chat y resolvelo. Uno está en «Ya pasaron».',
     // El Inbox abre la última sección usada, y Reprogramar esconde horarios según la espera elegida.

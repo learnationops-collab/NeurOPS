@@ -2032,3 +2032,8 @@
 - Se borraron los servicios, métodos, la plantilla y las pruebas que solo servían a esas rutas. No se borró ningún dato: las tablas siguen.
 - Detalle y método en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md), sección 12.
 - De paso: filtrar por fecha las correlaciones de workshops daba error por un import que faltaba ([workshop_correlaciones_service.py](../../app/services/workshop_correlaciones_service.py)).
+
+### 28/12/2026 · Triage: Confirmar en una sola pantalla (ADR-W689)
+- «Confirmar» une el tablero y la lista de Confirmaciones del Inbox: abre en Chats, en el día de hoy, y «Embudo» muestra las mismas llamadas en columnas, tabla o calendario. Tocar una llamada abre su chat ([Confirmaciones.jsx](../../frontend/src/pages/inbox/confirmaciones/Confirmaciones.jsx), [Embudo.jsx](../../frontend/src/pages/inbox/confirmaciones/Embudo.jsx)).
+- «Conversaciones» queda para el resto de los chats ([InboxTriage.jsx](../../frontend/src/pages/inbox/InboxTriage.jsx)).
+- La guía «Confirmá tus llamadas» usa los nombres nuevos y suma dos pasos sobre Chats y Embudo; el avance ya hecho se conserva.

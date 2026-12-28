@@ -21,6 +21,12 @@ export function urgenciaDe(a, ahora) {
     return { texto: c.label, color };
 }
 
+// El último mensaje con el lead (`a.wa`, lo suma Confirmar); sin chat en Work, nada.
+export const ultimoWhatsapp = (a) => {
+    const u = a.wa?.ultimo;
+    return u ? `${u.del_lead ? '' : 'Vos: '}${u.texto || 'Adjunto'}` : '';
+};
+
 export const textoDe = (a, clave, { nombreCloser, userId, esTriage } = {}) => {
     if (esDeFormulario(clave)) return respuestaDe(a, clave);
     switch (clave) {
@@ -37,6 +43,7 @@ export const textoDe = (a, clave, { nombreCloser, userId, esTriage } = {}) => {
         case 'ingresos': return ingresosDe(a);
         case 'tipo': return tipoDe(a, { userId, esTriage }).titulo;
         case 'notas_setter': return a.setter_notes || '';
+        case 'whatsapp': return ultimoWhatsapp(a);
         default: return '';
     }
 };
@@ -50,8 +57,8 @@ export default function Celda({ agenda: a, clave, ahora, nombreCloser }) {
         const i = ETAPAS_CONFIRMACION.findIndex(e => e.clave === etapaDeConfirmacion(a));
         const e = ETAPAS_CONFIRMACION[i];
         return (
-            <span className="cv-etapa" style={{ '--c': e.color }}>
-                <span className="cv-pasos" aria-hidden="true">{ETAPAS_CONFIRMACION.map((x, j) => <i key={x.clave} className={j <= i ? 'on' : ''} />)}</span>
+            <span className="vc-etapa" style={{ '--c': e.color }}>
+                <span className="vc-pasos" aria-hidden="true">{ETAPAS_CONFIRMACION.map((x, j) => <i key={x.clave} className={j <= i ? 'on' : ''} />)}</span>
                 {e.titulo}
             </span>
         );
@@ -64,5 +71,6 @@ export default function Celda({ agenda: a, clave, ahora, nombreCloser }) {
         return avisos.length ? avisos.map(t => <Etiqueta key={t} color="var(--cl-warning, #f5b84a)">{t}</Etiqueta>) : <span className="cv-mute">—</span>;
     }
     const t = textoDe(a, clave);
+    if (clave === 'whatsapp' && t && a.wa.ultimo.del_lead) return <b className="cv-txt" title={t}>{t}</b>;
     return t ? <span className="cv-txt" title={t}>{t}</span> : <span className="cv-mute">—</span>;
 }

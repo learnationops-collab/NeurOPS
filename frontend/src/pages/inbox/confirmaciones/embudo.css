@@ -1,0 +1,73 @@
+/* Confirmar › Embudo (ADR-W689). Las vistas compartidas (confirmar.css) leen --ui-* y --cl-*: acá toman los colores de
+   Thalamus, así se ven bien en claro y en oscuro. */
+.thalamus.inbox .cfe-tokens{--ui-text:var(--text-main);--ui-muted:var(--text-muted);--ui-border-subtle:var(--border-subtle);--ui-border-main:var(--border-main);
+  --ui-inset:var(--bg-element);--ui-brand:var(--brand-secondary);--ui-popover-bg:var(--bg-flotante);
+  --cl-warning:var(--warning);--cl-info:var(--info);--cl-success:var(--success);--cl-magenta:var(--brand-secondary)}
+.thalamus.inbox [data-alerta] .ui-seg__count{color:var(--error);font-weight:800}
+.thalamus.inbox .cf-filtrada{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;color:var(--text-main)}
+.thalamus.inbox .vista > .ui-header__bar{margin-bottom:12px;justify-content:flex-start}
+
+.thalamus.inbox .cfe{display:flex;flex-direction:column;gap:0;min-width:0;padding:0 var(--borde,0px)}
+.thalamus.inbox .cfe .vc-barra{position:static;margin:0;padding:6px 0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.thalamus.inbox .cfe .cv-tab{height:36px}
+.thalamus.inbox .cfe .cv-calbar{margin-top:6px}
+.thalamus.inbox .cfe-cuerpo{min-width:0}
+.thalamus.inbox .cfe-cuerpo--lista{overflow:auto;scrollbar-width:thin}
+.thalamus.inbox .cfe-cuerpo .cv-semana{height:100%;min-height:0}
+
+/* Columnas */
+.thalamus.inbox .cfe-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;height:100%;overflow-x:auto}
+.thalamus.inbox .cfe-cols--etapas{grid-auto-columns:minmax(0,1fr);overflow:visible}
+.thalamus.inbox .cfe-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:16px;border:1px solid var(--border-subtle);background:var(--hundido);transition:border-color .15s,background .15s}
+.thalamus.inbox .cfe-col--sobre{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--hundido))}
+.thalamus.inbox .cfe-col-cab{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:13.5px;font-weight:800;border-bottom:1px solid var(--border-subtle)}
+.thalamus.inbox .cfe-col-cab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.thalamus.inbox .cfe-col-cab span{margin-left:auto;font-weight:700;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.thalamus.inbox .cfe-col-lista{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:10px;overflow-y:auto;overscroll-behavior:contain}
+.thalamus.inbox .cfe-vacia{margin:auto;padding:24px 12px;text-align:center;font-size:12.5px;color:var(--text-muted)}
+.thalamus.inbox .cfe-dia{display:grid;gap:8px}
+.thalamus.inbox .cfe-dia + .cfe-dia{margin-top:6px}
+.thalamus.inbox .cfe-dia h3{padding:2px 2px 0;font-size:12px;font-weight:700;color:var(--text-muted)}
+.thalamus.inbox .cfe-dia h3:first-letter{text-transform:uppercase}
+
+/* Tarjeta */
+.thalamus.inbox .cfe-tj{flex:none;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-flotante);cursor:pointer;transition:border-color .15s}
+.thalamus.inbox .cfe-tj:hover{border-color:var(--c)}
+.thalamus.inbox .cfe-tj:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:1px}
+.thalamus.inbox .cfe-tj--sel{border-color:var(--brand-secondary)}
+.thalamus.inbox .cfe-tj[data-arrastrando]{opacity:.45}
+.thalamus.inbox .cfe-tj-cab{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:600}
+.thalamus.inbox .cfe-tj-cab time{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.thalamus.inbox .cfe-tj-closer{margin-left:auto;color:var(--text-muted)}
+.thalamus.inbox .cfe-tj-nombre{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:3px}
+.thalamus.inbox .cfe-tj-nombre strong{min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .cfe-tj-nombre i{flex:none;padding:0 5px;border-radius:5px;font-size:11px;font-style:normal;font-weight:800;color:var(--s);background:color-mix(in srgb,var(--s) 14%,transparent)}
+.thalamus.inbox .cfe-tj-nombre em{flex:none;font-size:11px;font-style:normal;font-weight:700;color:var(--text-muted)}
+.thalamus.inbox .cfe-tj-nombre .cfe-nuevo{color:var(--brand-secondary)}
+.thalamus.inbox .cfe-tj .kc-eliminar{margin:-4px -4px -4px auto;opacity:0;transition:opacity .15s}
+.thalamus.inbox .cfe-tj:is(:hover,:focus-within) .kc-eliminar{opacity:1}
+@media (hover:none){.thalamus.inbox .cfe-tj .kc-eliminar{opacity:.7}}
+.thalamus.inbox .cfe-tj .kc-eliminar-confirma{flex:1 0 100%;cursor:default}
+.thalamus.inbox .cfe-tj-etapa{margin-top:2px;font-size:12px;font-weight:700;color:var(--c)}
+.thalamus.inbox .cfe-tj-datos,.thalamus.inbox .cfe-tj-tel{margin-top:3px;font-size:12px;color:var(--text-muted);line-height:1.4}
+.thalamus.inbox .cfe-tj-tel{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.thalamus.inbox .cfe-tj-avisos{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.thalamus.inbox .cfe-tj-avisos span{padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.thalamus.inbox .cfe-tj-nota{margin-top:6px;font-size:12px;line-height:1.45;color:var(--text-muted);overflow-wrap:anywhere}
+.thalamus.inbox .cfe-tj-nota b{color:var(--text-main)}
+.thalamus.inbox .cfe-wa{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-subtle);font-size:12px;color:var(--text-muted)}
+.thalamus.inbox .cfe-wa svg{width:14px;height:14px}
+.thalamus.inbox .cfe-wa > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thalamus.inbox .cfe-wa > b{margin-left:auto;flex:none;font-weight:700;color:var(--brand-secondary)}
+.thalamus.inbox .cfe-wa--espera{font-weight:700;color:var(--text-main)}
+.thalamus.inbox .cfe-wa--espera svg{color:var(--brand-secondary)}
+
+/* Teléfono: una columna por vez, deslizando de costado. */
+@media (max-width:720px){
+  .thalamus.inbox .cfe .vc-barra > .ui-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .thalamus.inbox .cfe :is(.cv-tabs,.cv-ctls){flex-basis:100%;margin:0;padding:0}
+  .thalamus.inbox .cfe .cv-tab{height:44px}
+  .thalamus.inbox .cfe-cols--etapas{grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory}
+  .thalamus.inbox .cfe-col{scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){.thalamus.inbox :is(.cfe-tj,.cfe-col,.kc-eliminar){transition:none}}

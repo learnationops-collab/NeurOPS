@@ -5,7 +5,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { avisarCambio, registrarParte } from '../../../sesion/dockServidor';
 
 // La clave `semana` queda por las vistas ya guardadas; hoy es el calendario de 1 a 9 días.
-export const TIPOS_DE_VISTA = { tablero: 'Tablero', lista: 'Lista', semana: 'Calendario' };
+export const TIPOS_DE_VISTA = { tablero: 'Columnas', lista: 'Tabla', semana: 'Calendario' };
 export const DIAS_CALENDARIO = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const ALTOS_CALENDARIO = [56, 80, 104, 136];
 const PROPS_CALENDARIO = ['hora', 'etapa', 'segmento', 'decision', 'inversion'];
@@ -14,17 +14,17 @@ const PARTE = 'confirmar';
 const clave = (userId) => `confirmar-vistas:${userId}`;
 const filtroVacio = () => ({ closers: [], etapas: [], segmentos: [] });
 
-// Lo que mostraba la tarjeta del tablero antes de las vistas: entrar no cambia nada.
-const PROPS_TABLERO = ['hora', 'telefono', 'closer', 'segmento', 'examen', 'avisos', 'inversion', 'decision', 'origen', 'notas_setter'];
+// Lo que muestra la tarjeta de fábrica (ADR-W689); el resto (teléfono, decisión, origen, notas del setter…) se prende en Propiedades.
+const PROPS_TABLERO = ['hora', 'closer', 'segmento', 'avisos', 'examen', 'inversion', 'whatsapp'];
 
 export function vistasDeFabrica(esTriage) {
     const base = { orden: 'hora', asc: true, filtro: filtroVacio() };
     const sinCloser = (props) => (esTriage ? props : props.filter(p => p !== 'closer'));
     return [
-        { ...base, id: 'etapa', nombre: 'Por etapa', tipo: 'tablero', agrupar: 'etapa', props: sinCloser(PROPS_TABLERO) },
-        { ...base, filtro: filtroVacio(), id: 'hora', nombre: esTriage ? 'Por hora' : 'Mis llamadas', tipo: 'lista', agrupar: 'urgencia',
-            props: sinCloser(['hora', 'closer', 'etapa', 'segmento', 'avisos', 'inversion', 'decision']) },
-        { ...base, filtro: filtroVacio(), id: 'semana', nombre: esTriage ? 'Calendario' : 'Mi calendario', tipo: 'semana', agrupar: 'ninguno',
+        { ...base, id: 'etapa', nombre: 'Columnas', tipo: 'tablero', agrupar: 'etapa', props: sinCloser(PROPS_TABLERO) },
+        { ...base, filtro: filtroVacio(), id: 'hora', nombre: 'Tabla', tipo: 'lista', agrupar: 'urgencia',
+            props: sinCloser(['hora', 'closer', 'etapa', 'segmento', 'avisos', 'inversion', 'decision', 'whatsapp']) },
+        { ...base, filtro: filtroVacio(), id: 'semana', nombre: 'Calendario', tipo: 'semana', agrupar: 'ninguno',
             dias: 7, alto: 104, cal: 3, props: PROPS_CALENDARIO },
     ];
 }
@@ -102,7 +102,7 @@ export function useVistasConfirmar(user, esTriage) {
     const crear = useCallback((tipo) => {
         if (vistas.length >= MAX_VISTAS) return null;
         const molde = vistasDeFabrica(esTriage).find(v => v.tipo === tipo);
-        const nueva = { dias: 7, alto: 104, cal: 3, ...molde, filtro: filtroVacio(), id: `v${Date.now().toString(36)}`, nombre: { tablero: 'Tablero nuevo', lista: 'Lista nueva', semana: 'Calendario nuevo' }[tipo] };
+        const nueva = { dias: 7, alto: 104, cal: 3, ...molde, filtro: filtroVacio(), id: `v${Date.now().toString(36)}`, nombre: { tablero: 'Columnas nuevas', lista: 'Tabla nueva', semana: 'Calendario nuevo' }[tipo] };
         guardar([...vistas, nueva]);
         return nueva.id;
     }, [vistas, guardar, esTriage]);

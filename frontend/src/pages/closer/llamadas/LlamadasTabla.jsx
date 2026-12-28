@@ -41,7 +41,7 @@ export default function LlamadasTabla({ filas, periodo, hoy, ahora, equipo, pers
                                             <div className="cv-hora"><span className="cv-urg" style={{ '--t': equipo && p ? p.color : e.color }} /><b>{hora}</b></div>
                                             <div><span className="cv-nombre">{a.lead_name || 'Sin nombre'}</span></div>
                                             {equipo && <div><i className="cv-chip" style={{ '--c': p?.color }}><i className="cv-ini">{(p?.nombre || '?')[0]}</i>{p?.nombre || 'Sin closer'}</i></div>}
-                                            <div><i className="cv-chip cv-chip--fuerte" style={{ '--c': e.color }}><b className={`cv-punto${e.late ? ' cv-punto--late' : ''}`} />{e.titulo}</i></div>
+                                            <div><i className="cv-chip cv-chip--fuerte" style={{ '--c': e.color }}><b className={`vc-punto${e.late ? ' vc-punto--late' : ''}`} />{e.titulo}</i></div>
                                             <div className="cv-txt">{TIPO[a.tipo_llamada] || 'Primera'}</div>
                                             <div>{a.segmento ? <i className="cv-chip cv-chip--fuerte" style={{ '--c': TONO_SEGMENTO[a.segmento] }}>{a.segmento}</i> : <span className="cv-mute">—</span>}</div>
                                         </div>

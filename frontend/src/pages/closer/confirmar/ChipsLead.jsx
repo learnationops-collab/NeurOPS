@@ -15,7 +15,7 @@ export function chipsDe(a, claves, ctx) {
     claves.forEach(k => {
         if (k === 'etapa') {
             const e = ETAPAS_CONFIRMACION.find(x => x.clave === etapaDeConfirmacion(a));
-            out.push({ k, c: e.color, icono: <b className={`cv-punto${e.clave === 'por_contactar' ? ' cv-punto--late' : ''}`} />, t: e.titulo, fuerte: true });
+            out.push({ k, c: e.color, icono: <b className={`vc-punto${e.clave === 'por_contactar' ? ' vc-punto--late' : ''}`} />, t: e.titulo, fuerte: true });
         } else if (k === 'segmento') {
             if (a.segmento) out.push({ k, c: TONO_SEGMENTO[a.segmento], t: a.segmento, fuerte: true, title: `Segmento ${a.segmento}${a.segmento_puntos != null ? ` · ${a.segmento_puntos} pts` : ''}` });
         } else if (k === 'inversion') {

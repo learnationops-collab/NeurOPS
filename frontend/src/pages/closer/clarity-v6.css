@@ -475,50 +475,6 @@
   .clarity-v6 .kcard-v6:hover .kc-av { transform: none; }
 }
 
-/* ---------- Confirmar: tres etapas que se arrastran ---------- */
-/* Por contactar · Contactado · Confirmado, como en la ficha. Cada columna lleva el color de su
-   etapa en `--k` y lo usa para avisar que recibe un lead arrastrado. */
-.clarity-v6 .kb-etapas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.clarity-v6 .kb-etapas .kcol-v6 { min-width: 0; }
-.clarity-v6 .kb-etapas .kcol-v6 { --k: var(--cl-lila); transition: border-color .18s, background .18s, box-shadow .18s; }
-.clarity-v6 .kb-etapas .kcol-v6.k1-v6 { --k: var(--cl-warning); }
-.clarity-v6 .kb-etapas .kcol-v6.k2-v6 { --k: var(--cl-info); }
-.clarity-v6 .kb-etapas .kcol-v6.k3-v6 { --k: var(--cl-success); }
-.clarity-v6 .kb-etapas .kcard-v6[draggable='true'] { cursor: grab; }
-.clarity-v6 .kb-etapas .kcard-v6[data-arrastrando] { opacity: .4; transform: scale(.98); }
-.clarity-v6 .kb-arrastre .kcol-v6.kcol-recibe {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--k) 45%, transparent);
-}
-.clarity-v6 .kb-arrastre .kcol-v6.kcol-encima {
-  border-style: solid;
-  border-color: var(--k);
-  background: color-mix(in srgb, var(--k) 7%, var(--cl-mat-1));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--k) 14%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--k) 55%, transparent);
-}
-.clarity-v6 .kdrop-v6 {
-  border: 1px dashed color-mix(in srgb, var(--k) 50%, transparent);
-  border-radius: 18px;
-  padding: 18px 12px;
-  text-align: center;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--k) 80%, var(--cl-texto,#fff));
-  background: color-mix(in srgb, var(--k) 5%, transparent);
-  pointer-events: none;
-}
-.clarity-v6 .kcol-encima .kdrop-v6 { background: color-mix(in srgb, var(--k) 12%, transparent); }
-@media (max-width: 1100px) {
-  .clarity-v6 .kb-etapas { grid-template-columns: 1fr; }
-  .clarity-v6 .kb-etapas .kcol-v6 { min-height: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .clarity-v6 .kb-etapas .kcol-v6,
-  .clarity-v6 .kb-etapas .kcard-v6[data-arrastrando] { transition: none; transform: none; }
-}
-
 /* ---------- Tarjeta de lead: franja viva (diseño «Tarjetas de lead · 5a») ---------- */
 /* La misma tarjeta en Confirmar y en Reportar. Abre con una franja de la hora de la llamada
    teñida por `--t` (verde mientras falta, ámbar si es ahora o ya pasó sin resolverse, neutro si ya
@@ -783,18 +739,6 @@
 .clarity-v6 .kc-eliminar:focus-within { opacity: 1; }
 .clarity-v6 .kc-eliminar-confirma { flex: 1 0 100%; cursor: default; }
 @media (hover: none) { .clarity-v6 .kc-eliminar { opacity: .7; } }
-
-/* Teléfono: las etapas del tablero se deslizan de costado, una por pantalla con la siguiente asomando,
-   como en la compu, en vez de apilarse (había que bajar todo Por contactar para llegar a Confirmado). */
-@media (max-width: 720px) {
-  .clarity-v6 .kb-etapas {
-    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86%, 360px); gap: 10px;
-    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-    margin: 0 calc(-1 * var(--ws-pad, 16px)); padding: 0 var(--ws-pad, 16px); scroll-padding: 0 var(--ws-pad, 16px);
-  }
-  .clarity-v6 .kb-etapas::-webkit-scrollbar { display: none; }
-  .clarity-v6 .kb-etapas .kcol-v6 { scroll-snap-align: start; }
-}
 
 /* Llamadas: el estado de confirmación, primero en la línea de datos y en su color (ADR-W417). */
 .clarity-v6 .kc-conf { --d: var(--cl-warning); }

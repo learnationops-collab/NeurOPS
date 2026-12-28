@@ -1,162 +1,123 @@
-// Inbox › Confirmaciones (ADR-W623, mockup docs/mockups/inbox-confirmaciones): el mismo modelo que Conversaciones,
-// para lo que hace Dari. A la izquierda, las llamadas por hora (Hoy · Mañana · Después · Ya pasaron, la de ADR-W580); al medio, la
-// conversación de WhatsApp del número de ventas (o el botón para escribirle con plantilla, si todavía no hay); a la
-// derecha, la confirmación de la llamada (PanelConfirmacion).
-import { useCallback, useMemo, useState } from 'react';
-import { MessageCircle, PhoneCall } from 'lucide-react';
-import { Button, EmptyState, Panel, Segmented } from '../../../components/standard';
+// Confirmar (ADR-W689, mockup docs/mockups/confirmar-unida): las llamadas que confirma Dari en una sola pantalla. Al centro,
+// los chats del día; «Embudo» es la alternativa, como en Conversaciones: las mismas llamadas en columnas, tabla o
+// calendario. Filtro y Ordenar son los de la vista elegida del Embudo y valen para los dos.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpDown, Filter, MessagesSquare, SquareKanban } from 'lucide-react';
+import { HeaderActions, Segmented } from '../../../components/standard';
 import { useAuth } from '../../../contexts/AuthContext';
-import useEscribirWhatsapp from '../../../components/whatsapp/useEscribirWhatsapp';
-import Detalle from '../conversaciones/Detalle';
-import useAltoLibre from '../conversaciones/useAltoLibre';
-import { etapaDeConfirmacion } from '../../closer/confirmar/etapas';
-import PanelConfirmacion from './PanelConfirmacion';
+import { enPractica } from '../../../guias/practica/adaptador';
+import { aplicarVista, catalogoDePropiedades, cuandoEs, tipoDe } from '../../closer/confirmar/propiedades';
+import useMenuDeVista from '../../closer/confirmar/useMenuDeVista';
+import { useVistasConfirmar } from '../../closer/confirmar/vistasConfirmar';
+import Chats from './Chats';
+import Embudo from './Embudo';
 import useConfirmaciones, { diaLocal } from './useConfirmaciones';
+import '../../closer/confirmar/confirmar.css';
 import './confirmaciones.css';
+import './embudo.css';
 
-const PRONTO = 2 * 60 * 60 * 1000; // «En las próximas 2 horas»
+const VISTAS = [
+    { value: 'chats', label: 'Chats', icon: <MessagesSquare size={14} /> },
+    { value: 'embudo', label: 'Embudo', icon: <SquareKanban size={14} /> },
+];
+const SIN_FILTROS = { closers: [], etapas: [], segmentos: [] };
 
-// Las tres etapas de la ficha y del tablero de Confirmar (ADR-W679): «En confirmación» ya tiene un mensaje nuestro y falta
-// que responda.
-const ETAPAS = {
-    por_contactar: { texto: 'Sin confirmar', color: 'var(--warning)' },
-    contactado: { texto: 'En confirmación', color: 'var(--info)' },
-    confirmado: { texto: 'Confirmado', color: 'var(--success)' },
-};
-function estadoDe(l, pasada) {
-    if (pasada) return { texto: 'Reportar', color: 'var(--danger)' };
-    return ETAPAS[etapaDeConfirmacion(l)];
+// Los closers y los segmentos que hay en la lista, con cuántas llamadas tiene cada uno (para el Filtro).
+function contar(agendas, clave, armar) {
+    const m = new Map();
+    agendas.forEach((a) => {
+        const k = clave(a);
+        if (k) m.set(k, { valor: k, ...armar(a), cuenta: (m.get(k)?.cuenta || 0) + 1 });
+    });
+    return [...m.values()].sort((x, y) => x.titulo.localeCompare(y.titulo));
 }
 
-function Fila({ l, d, pasada, elegida, onElegir }) {
-    const e = estadoDe(l, pasada);
-    const inicio = new Date(l.start_time);
-    const ult = d?.ultimo;
-    return (
-        <li>
-            <button type="button" className={`cf-item${elegida ? ' cf-item--sel' : ''}`} onClick={onElegir} aria-pressed={elegida} data-guia={l.lead_name}>
-                <span className="cf-reloj">{inicio.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}<small>{l.closer_name || '—'}</small></span>
-                <span className="cf-cuerpo">
-                    <span className="cf-l1"><strong>{l.lead_name}</strong>
-                        {ult?.del_lead && <i className="cf-nuevo" aria-label="Espera respuesta" />}
-                    </span>
-                    <span className="cf-l2"><b style={{ '--c': e.color }}>{e.texto}</b>{ult ? `${ult.del_lead ? '' : 'Vos: '}${ult.texto || 'Adjunto'}` : 'Sin conversación por WhatsApp'}</span>
-                </span>
-            </button>
-        </li>
-    );
-}
-
-export default function Confirmaciones() {
+/** aviso: lo que va arriba de todo (las canceladas en Google). version: al cambiar, se vuelve a pedir. onCambio: algo se guardó. */
+export default function Confirmaciones({ aviso = null, version = 0, onCambio }) {
     const { user } = useAuth() || {};
-    const { llamadas, pasadas, extra, activos, error, recargar, actualizar } = useConfirmaciones();
+    // En la práctica de una guía las vistas son de prueba: lo que se toque no queda en las suyas.
+    const yo = enPractica() ? { ...user, id: 'practica', dock_prefs: null } : user;
+    const { llamadas, pasadas, extra, activos, error, recargar: pedir, actualizar, mover: moverEtapa, quitar } = useConfirmaciones();
+    const [vista, setVista] = useState('chats');
     const [tab, setTab] = useState('hoy');
+    const [dia, setDia] = useState('todas');
     const [elegidaId, setElegidaId] = useState(null);
-    const [bandeja, alto] = useAltoLibre();
-    const [envios, setEnvios] = useState(0); // al mandar la plantilla con el chat abierto, se vuelve a pedir
-    const wa = useEscribirWhatsapp({ onEnviado: () => { setEnvios((n) => n + 1); recargar(); } });
 
-    const porTab = useMemo(() => {
-        const hoy = diaLocal(new Date());
-        const manana = diaLocal(new Date(Date.now() + 86400000));
-        const de = (dia) => (llamadas || []).filter((l) => l.start_time && diaLocal(new Date(l.start_time)) === dia);
-        const despues = (llamadas || []).filter((l) => l.start_time && diaLocal(new Date(l.start_time)) > manana)
-            .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
-        return { hoy: de(hoy), manana: de(manana), despues, pasaron: pasadas || [] };
-    }, [llamadas, pasadas]);
-    const lista = porTab[tab];
-    const pasada = tab === 'pasaron';
-    const elegida = lista.find((l) => l.id === elegidaId) || null;
-    const contactoId = elegida ? extra[elegida.id]?.contacto_id : null;
+    const { vistas, actualizar: cambiarVista, crear, borrar, restablecer, puedeCrear } = useVistasConfirmar(yo, true);
+    const [activaId, setActivaId] = useState(null);
+    const activa = vistas.find((v) => v.id === activaId) || vistas[0];
 
-    const cuantas = (etapa) => lista.filter((l) => etapaDeConfirmacion(l) === etapa).length;
-    // Lo que se hace en el chat (confirmar, anotar) se ve al momento en la columna de la llamada.
-    const [cambios, setCambios] = useState(0);
-    const [cancelo, setCancelo] = useState(null); // {id, texto}: el mensaje con el que canceló, para registrarlo al lado
-    const alCambiarChat = useCallback(() => { setCambios((n) => n + 1); recargar(); }, [recargar]);
+    const avisar = useRef(onCambio);
+    avisar.current = onCambio;
+    const recargar = useCallback(async () => { await pedir(); avisar.current?.(); }, [pedir]);
+    const mover = useCallback(async (lead, destino) => { await moverEtapa(lead, destino); avisar.current?.(); }, [moverEtapa]);
+    const pedidaEn = useRef(version);
+    useEffect(() => { if (version !== pedidaEn.current) { pedidaEn.current = version; pedir(); } }, [version, pedir]);
 
-    // Hoy se parte en «En las próximas 2 horas» y «Más tarde»; Después, por día; el resto va de corrido.
-    const grupos = useMemo(() => {
-        if (tab === 'despues') {
-            const dias = new Map();
-            lista.forEach((l) => {
-                const d = new Date(l.start_time);
-                const titulo = d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'numeric' });
-                dias.set(titulo, [...(dias.get(titulo) || []), l]);
-            });
-            return [...dias].map(([titulo, filas]) => ({ titulo, filas }));
-        }
-        if (tab !== 'hoy') return [{ titulo: null, filas: lista }];
-        const ya = Date.now();
-        const pronto = lista.filter((l) => new Date(l.start_time) - ya <= PRONTO);
-        const despues = lista.filter((l) => new Date(l.start_time) - ya > PRONTO);
-        return [{ titulo: 'En las próximas 2 horas', filas: pronto }, { titulo: 'Más tarde', filas: despues }].filter((g) => g.filas.length);
-    }, [tab, lista]);
+    // Cada llamada con su conversación (`wa`): la tarjeta y la tabla muestran el último mensaje.
+    const proximas = useMemo(() => (llamadas || []).filter((l) => l.start_time).map((l) => ({ ...l, wa: extra[l.id] })), [llamadas, extra]);
+    const viejas = useMemo(() => (pasadas || []).map((l) => ({ ...l, wa: extra[l.id] })), [pasadas, extra]);
+    const todas = useMemo(() => [...proximas, ...viejas], [proximas, viejas]);
 
-    const panel = elegida && (
-        <PanelConfirmacion key={elegida.id} llamada={elegida} datos={extra[elegida.id]} activos={activos} cambios={cambios}
-            cancelo={cancelo?.id === elegida.id ? cancelo : null}
-            onActualizar={actualizar} onCambio={recargar} />
-    );
+    const hoy = diaLocal(new Date());
+    const manana = diaLocal(new Date(Date.now() + 86400000));
+    const diaDe = useCallback((l) => {
+        const d = cuandoEs(l).dia;
+        return d <= hoy ? 'hoy' : d === manana ? 'manana' : 'despues';
+    }, [hoy, manana]);
+    const porDia = useMemo(() => {
+        const visibles = aplicarVista(proximas, activa);
+        const de = (k) => visibles.filter((l) => diaDe(l) === k);
+        return { todas: visibles, hoy: de('hoy'), manana: de('manana'), despues: de('despues'), pasaron: aplicarVista(viejas, activa) };
+    }, [proximas, viejas, activa, diaDe]);
+
+    const nombreCloser = (a) => (a.closer_id && a.closer_id === user?.id ? `${a.closer_name || 'Vos'} (vos)` : a.closer_name || 'Sin closer');
+    const f = activa.filtro;
+    const filtrando = f.closers.length + f.etapas.length + f.segmentos.length;
+    const opciones = {
+        esTriage: true,
+        catalogo: useMemo(() => catalogoDePropiedades(todas, true), [todas]),
+        closers: useMemo(() => contar(todas, (a) => a.closer_id && String(a.closer_id), (a) => ({
+            titulo: nombreCloser(a), rol: tipoDe(a, { userId: user?.id, esTriage: true }).clave === 'triage' ? 'triage' : 'closer',
+        })), [todas]), // eslint-disable-line react-hooks/exhaustive-deps
+        segmentos: useMemo(() => contar(todas, (a) => a.segmento || 'sin', (a) => ({ titulo: a.segmento ? `Segmento ${a.segmento}` : 'Sin segmento' })), [todas]),
+        onRestablecer: () => { restablecer(); setActivaId(null); },
+    };
+    const arriba = useMenuDeVista({ ...opciones, vista: activa, onCambio: cambiarVista });
+
+    // Tocar una llamada en cualquier vista del Embudo abre su chat, en el día de esa llamada.
+    const abrir = (a) => {
+        setTab(viejas.some((l) => l.id === a.id) ? 'pasaron' : diaDe(a));
+        setElegidaId(a.id);
+        setVista('chats');
+    };
 
     return (
-        <div className={`cv cf-inbox-vista${elegida ? ' cv--abierta' : ''}`} ref={bandeja} style={{ '--cv-der': '380px', ...(alto ? { height: alto, minHeight: 0 } : null) }}>
-            <Panel as="section" size="sm" className="cv-lista cf-lista" aria-label="Llamadas por confirmar">
-                <div className="cf-lista-cab">
-                    <Segmented size="sm" value={tab} onChange={(v) => { setTab(v); setElegidaId(null); }} options={[
-                        { value: 'hoy', label: 'Hoy', count: porTab.hoy.length },
-                        { value: 'manana', label: 'Mañana', count: porTab.manana.length },
-                        { value: 'despues', label: 'Después', count: porTab.despues.length },
-                        { value: 'pasaron', label: 'Ya pasaron', count: porTab.pasaron.length },
-                    ]} />
-                    {!pasada && lista.length > 0 && (
-                        <div className="cf-resumen">
-                            {Object.keys(ETAPAS).map((k) => <span key={k} style={{ '--c': ETAPAS[k].color }}><b>{cuantas(k)}</b>{ETAPAS[k].texto}</span>)}
-                        </div>
-                    )}
-                    {pasada && <p className="cf-ayuda">Las de los closers cuya hora pasó y nadie reportó: abrí cada una y marcá qué pasó.</p>}
+        <>
+            <HeaderActions>
+                <div className="barra cv-barra">
+                    <div className="vc-suelta cfe-tokens">
+                        {arriba.control('filtro', <Filter aria-hidden="true" />, 'Filtro', filtrando > 0 && <span className="cv-n">{filtrando}</span>, filtrando ? 'cv-ctl--act' : '')}
+                        {arriba.control('orden', <ArrowUpDown aria-hidden="true" />, 'Ordenar')}
+                        {arriba.menu}
+                    </div>
+                    <Segmented size="sm" label="Vista" value={vista} onChange={setVista} options={VISTAS} />
                 </div>
-                {error && <EmptyState>{error}</EmptyState>}
-                {!error && !llamadas && <EmptyState>Cargando…</EmptyState>}
-                {!error && llamadas && !lista.length && (
-                    <EmptyState icon={<PhoneCall size={20} />}>{pasada ? 'No quedan llamadas sin reportar.' : 'No hay llamadas para confirmar.'}</EmptyState>
-                )}
-                <ul className="cf-ul">
-                    {grupos.map((g) => (
-                        <li key={g.titulo || 'todas'} className="cf-grupo">
-                            {g.titulo && <p className="cf-grupo-tit">{g.titulo}</p>}
-                            <ul>
-                                {g.filas.map((l) => (
-                                    <Fila key={l.id} l={l} d={extra[l.id]} pasada={pasada} elegida={l.id === elegidaId} onElegir={() => { setElegidaId(l.id); setCancelo(null); }} />
-                                ))}
-                            </ul>
-                        </li>
-                    ))}
-                </ul>
-            </Panel>
-            {!elegida && (
-                <Panel size="sm" className="cv-detalle cv-detalle--vacio"><EmptyState icon={<PhoneCall size={22} />}>Elegí una llamada.</EmptyState></Panel>
+            </HeaderActions>
+            {aviso}
+            {vista === 'chats' ? (
+                <Chats cargando={!llamadas} error={error} porTab={porDia} tab={tab} onTab={(v) => { setTab(v); setElegidaId(null); }}
+                    elegidaId={elegidaId} onElegir={setElegidaId} extra={extra} activos={activos}
+                    filtrando={filtrando} onSinFiltros={() => cambiarVista(activa.id, { filtro: SIN_FILTROS })}
+                    recargar={recargar} actualizar={actualizar} />
+            ) : (
+                <Embudo cargando={!llamadas} error={error} porDia={porDia} dia={dia} onDia={setDia} hoy={hoy} manana={manana}
+                    vistas={vistas} vista={activa} onElegirVista={setActivaId} onCambioVista={cambiarVista} puedeCrear={puedeCrear}
+                    onCrear={(tipo) => { const id = crear(tipo); if (id) setActivaId(id); }}
+                    onBorrar={(id) => { borrar(id); if (id === activa.id) setActivaId(null); }}
+                    opciones={opciones} nombreCloser={nombreCloser} userId={user?.id} seleccionada={elegidaId}
+                    onAbrir={abrir} onMover={mover} onEliminado={(id) => { quitar(id); recargar(); }} />
             )}
-            {elegida && contactoId && (
-                <Detalle key={`${contactoId}:${envios}`} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
-                    llamada={{ id: elegida.id, confirmada: etapaDeConfirmacion(elegida) === 'confirmado', pasada,
-                        onPlantilla: wa.linea ? () => wa.abrir(elegida.id, elegida.lead_name) : null,
-                        onCancelo: (texto) => setCancelo({ id: elegida.id, texto }) }} />
-            )}
-            {elegida && !contactoId && (
-                <>
-                    <Panel size="sm" className="cv-detalle cf-sin-chat">
-                        <EmptyState icon={<MessageCircle size={22} />}>
-                            <p>Todavía no le escribiste a {elegida.lead_name} por WhatsApp.</p>
-                            {wa.linea
-                                ? <Button variant="primary" onClick={() => wa.abrir(elegida.id, elegida.lead_name)}>Escribirle por WhatsApp</Button>
-                                : <p className="cf-ayuda">Tu usuario no tiene el número de ventas para escribir.</p>}
-                        </EmptyState>
-                    </Panel>
-                    <div className="cv-derecha">{panel}</div>
-                </>
-            )}
-            {wa.modal}
-        </div>
+        </>
     );
 }

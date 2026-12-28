@@ -19,7 +19,7 @@ function Etiquetas({ a, estado, persona, equipo }) {
     const extra = a.tipo_llamada === 'segunda' ? '2ª' : a.tipo_llamada === 'momentum' ? 'Momentum' : null;
     return (
         <span className="cv-ev__chips">
-            <i className="cv-chip cv-chip--fuerte" style={{ '--c': e.color }}><b className={`cv-punto${e.late ? ' cv-punto--late' : ''}`} />{e.titulo}</i>
+            <i className="cv-chip cv-chip--fuerte" style={{ '--c': e.color }}><b className={`vc-punto${e.late ? ' vc-punto--late' : ''}`} />{e.titulo}</i>
             {equipo && persona && <i className="cv-chip" style={{ '--c': persona.color }}><i className="cv-ini">{persona.nombre[0]}</i>{primerNombre(persona.nombre)}</i>}
             {extra && <i className="cv-chip" style={{ '--c': 'var(--cl-lila, #7D8BFF)' }}><PhoneCall />{extra}</i>}
             {a.segmento && <i className="cv-chip cv-chip--fuerte" style={{ '--c': TONO_SEGMENTO[a.segmento] }}>{a.segmento}</i>}

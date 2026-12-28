@@ -2,10 +2,12 @@
    arriba, la lista, el chat y la llamada se tocan y las separa una línea; ninguna columna es una tarjeta suelta. */
 .ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{display:block;grid-row:1;padding:0;margin:0}
 .thalamus.inbox.inbox-triage-barra{display:flex;align-items:center;gap:12px;min-width:0;min-height:0;padding:0;background:none}
-.inbox-triage-barra > .ui-seg{flex:none}
 .inbox-triage-slot{flex:1 1 auto;min-width:0}
 .inbox-triage-slot:empty{display:none}
 .inbox-triage-slot .cv-barra.barra{gap:8px;margin:0;justify-content:flex-start;flex-wrap:nowrap}
+/* Las canceladas en Google Calendar sin motivo (ADR-W191): arriba de todo, solo si hay. */
+.thalamus.inbox .inbox-triage-aviso{padding:16px var(--borde) 0}
+.thalamus.inbox .inbox-triage-aviso:empty{display:none}
 @media (max-width:1100px){.thalamus.inbox.inbox-triage-barra{flex-wrap:wrap}.inbox-triage-slot{flex-basis:100%}.inbox-triage-slot .cv-barra.barra{flex-wrap:wrap}}
 
 .thalamus.inbox.inbox-triage{--borde:var(--ws-pad,24px);--linea:var(--border-subtle)}
