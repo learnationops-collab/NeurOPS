@@ -480,6 +480,12 @@
 .dc-shell .fi-modal{width:min(1120px,100%);padding:0}
 .dc-shell .fi-modal-cab{padding:var(--s5) var(--s5) var(--s4)}
 .dc-shell .fi-modal-panel{padding:var(--s5)}
+/* La columna es minmax(0,1fr): con la automática, un texto de una sola línea ensanchaba toda la ficha. */
+.dc-shell .fi-modal-pila{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}
+.dc-shell .fi-triage-nota{display:flex;align-items:baseline;gap:var(--s4)}
+.dc-shell .fi-triage-nota > span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-shell .fi-triage-nota > small{flex:none;font-size:inherit;color:var(--text-on-surface)}
+@media (max-width:760px){ .dc-shell .fi-triage-nota{flex-direction:column;align-items:stretch;gap:var(--s1)} }
 /* Resultado › Proceso (ADR-W349): la ficha ocupa casi toda la pantalla mientras se sigue el guion. */
 .dc-shell .fi-modal.fi-modal--amplia{width:min(1680px,100%);height:calc(100dvh - 32px);max-height:none;
   transition:width .35s var(--spring, cubic-bezier(.22,.7,.2,1))}

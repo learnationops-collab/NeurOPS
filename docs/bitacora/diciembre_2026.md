@@ -2072,3 +2072,6 @@
 - «Seguir» pasa del mazo a la sección «Seguimientos», con Tomadas y Sin tomar en la misma tabla y el motivo de no cierre, para closers y triage ([listas.js](../../frontend/src/pages/protocolo/listas.js), [sales_max_seguimientos.py](../../app/services/sales_max_seguimientos.py)). Los links guardados llevan ahí.
 - Dashboard comercial › «Sales Maximization»: tiempo dedicado y lo que hizo cada persona, y tareas para una o varias ([SalesMaxEquipo.jsx](../../frontend/src/pages/comercial/components/salesMax/SalesMaxEquipo.jsx), [sales_max_equipo.py](../../app/services/sales_max_equipo.py)).
 - La app abre en `/sales-maximization`; `/cash-protocol` redirige.
+
+### 28/12/2026 — La ficha del lead ya no se desborda a lo ancho
+- La nota de triage, en una sola línea, ensanchaba toda la ficha y aparecía una barra horizontal en cualquier pestaña. Ahora el panel respeta el ancho del modal, la nota se corta con «…» y la indicación para leerla completa queda siempre a la vista ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx), [ficha.css](../../frontend/src/components/ficha/ficha.css), [Aviso.jsx](../../frontend/src/components/ficha/piezas/Aviso.jsx)).

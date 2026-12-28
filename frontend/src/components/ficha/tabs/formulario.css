@@ -20,7 +20,7 @@
     padding-top: var(--s1); }
 .dc-shell .fo-lectura { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .dc-shell .fo-lectura p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text-on-surface); max-width: 62ch;
-    text-wrap: pretty; }
+    text-wrap: pretty; overflow-wrap: anywhere; }
 
 .dc-shell .fo-rotulo { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 600;
     color: var(--text-muted); cursor: help; }

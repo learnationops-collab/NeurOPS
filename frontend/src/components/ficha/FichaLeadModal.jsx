@@ -438,7 +438,7 @@ const FichaLeadModal = ({
                     id={pestana ? `fi-panel-${pestana}` : undefined}
                     role={pestana ? 'tabpanel' : undefined}
                     aria-labelledby={pestana ? `fi-tab-${pestana}` : undefined}>
-                    <div style={{ display: 'grid', gap: 'var(--s3)' }}>
+                    <div className="fi-modal-pila">
                         {aviso && (
                             <Aviso tono={aviso.tono} titulo={aviso.texto} onCerrar={() => setAviso(null)} />
                         )}
@@ -453,8 +453,9 @@ const FichaLeadModal = ({
                                     ficha.triage.viene_de_triage.segmento && `segmento ${ficha.triage.viene_de_triage.segmento}`,
                                 ].filter(Boolean).join(' · ')}>
                                     {ficha.triage.viene_de_triage.nota && (
-                                        <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                            {ficha.triage.viene_de_triage.nota.split('\n').find((l) => l.trim())} · pasá el mouse para leer la nota completa
+                                        <span className="fi-triage-nota">
+                                            <span>{ficha.triage.viene_de_triage.nota.split('\n').find((l) => l.trim())}</span>
+                                            <small>Pasá el mouse para leer la nota completa</small>
                                         </span>
                                     )}
                                 </Aviso>

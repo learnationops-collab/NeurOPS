@@ -15,7 +15,7 @@ const Aviso = ({ tono = 'success', titulo, children = null, onCerrar = null }) =
                 gap: 'var(--s3)', background: `var(--${tono}-surface)`,
                 borderColor: `var(--${tono}-border)` }}>
             <Icono size={18} style={{ color: `var(--${tono})`, flexShrink: 0, marginTop: 2 }} />
-            <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: 4 }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4 }}>
                 <span style={{ fontSize: 14, fontWeight: 700 }}>{titulo}</span>
                 {children && <span className="t-cap mut">{children}</span>}
             </div>
