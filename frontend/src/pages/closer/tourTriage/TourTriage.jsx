@@ -1,47 +1,21 @@
-// El recorrido de lo nuevo para el triage del 25 y 26/11 (ADR-W258): sobre todo Seguir (ADR-W240/W241), y el dock
-// (W242, W256, W257). Sale solo al triage, después de las Novedades del Workspace. Link: /triage/deck?tour=triage.
-import { CalendarClock, CircleSlash, Inbox, ListChecks, MessageCircle, Pin, Repeat, RotateCcw, Wrench } from 'lucide-react';
-import Novedades, { abrirNovedades, huella, novedadesVistas } from '../novedades/Novedades';
+// El recorrido de lo nuevo para el triage del 25 y 26/11 (ADR-W258): las reprogramadas sin fecha y el dock (W242, W256,
+// W257). Los pasos de «Seguir» salieron con la sección, que ahora es Sales Maximization › Seguimientos (28/12/2026). Sale solo al triage, después de las Novedades del Workspace. Link: /triage/deck?tour=triage.
+import { CalendarClock, CircleSlash, Inbox, Pin, Repeat, Wrench } from 'lucide-react';
+import Novedades, { abrirNovedades, novedadesVistas } from '../novedades/Novedades';
 import EscenaGenerica from '../../../components/recorrido/EscenaGenerica';
 
 const VERSION = '2026-11-26-triage';
 const EVENTO = 'ln:tour-triage';
 
 const boton = (re) => () => [...document.querySelectorAll('button')].find((b) => re.test((b.textContent || '').trim()));
-const aSeguir = (ctx) => ctx?.ir?.('seguimientos');
 
 const PASOS = [
     {
-        id: 'seguir', target: '.st-barra', antes: aSeguir,
-        mock: { Icono: MessageCircle, chips: ['Hoy · 8', 'Esperan fecha · 3', 'Hechos hoy · 5'], on: 0, nota: 'La meta es llegar a 0 en Hoy.' },
-        titulo: 'Seguir, como una bandeja',
-        texto: 'Tres pestañas: lo de hoy, los que esperan que les des fecha y lo que ya hiciste. La meta es dejar Hoy en cero.',
-    },
-    {
-        id: 'grupos', target: '.st-grupo', antes: aSeguir,
-        mock: { filas: [{ n: 'Valeria Cáceres', sub: 'No show · 2 de 3', tag: 'Atrasado', tono: '#ff6b6b' },
-            { n: 'Jorge Paredes', sub: 'Canceló · 1 de 3', tag: 'Para hoy', tono: '#f5b94a' }] },
-        titulo: 'Primero lo atrasado',
-        texto: 'Arriba, Atrasados; después, Para hoy. Cada uno dice en qué contacto vas: son 3 (hoy, a los 3 días y a los 7).',
-    },
-    {
-        id: 'fila', target: '.st-fila', antes: aSeguir,
-        mock: { Icono: ListChecks, chips: ['No respondió', 'Contestó', 'Ya dio fecha'], nota: 'En el último contacto, «No respondió» te ofrece cerrarlo.' },
-        titulo: 'Un toque por lead',
-        texto: '«No respondió» suma el intento. «Contestó» abre las salidas: no le interesa, más adelante, agendó, reprogramó sin fecha o ya dio fecha.',
-    },
-    {
-        id: 'deshacer',
-        mock: { Icono: RotateCcw, filas: [{ n: 'Valeria: no respondió', sub: 'Intento 3 de 3', tag: 'Deshacer', tono: 'var(--nv-cian)' }] },
-        titulo: 'Te equivocaste: Deshacer',
-        texto: 'Cada acción muestra un aviso abajo con «Deshacer». Lo tocás y vuelve como estaba.',
-    },
-    {
         id: 'sinfecha',
         mock: { Icono: CalendarClock, chips: ['Reprogramó sin fecha', 'Te aviso', 'Fin de mes', 'La semana que viene'], on: 0,
-            nota: 'Va a «Esperan fecha»: no vence ni traba el reporte.' },
+            nota: 'Va a Seguimientos, sin fecha: no vence ni traba el reporte.' },
         titulo: 'Reprogramó, pero sin fecha',
-        texto: 'Desde la tarjeta de una llamada que ya pasó o desde el resultado del triage. Si dijo un momento, ese día vuelve a Hoy.',
+        texto: 'Desde la tarjeta de una llamada que ya pasó o desde el resultado del triage. Si dijo un momento, ese día vuelve a tus pendientes.',
     },
     {
         id: 'fijadas', target: '.dock-isla--izq',
@@ -55,7 +29,7 @@ const PASOS = [
         mock: { Icono: Wrench, chips: ['Compartidos', 'Abandonos', 'Métricas', 'Dashboard', 'Mi cartera'],
             nota: 'Salieron del dock: ahora están en Toolbox.' },
         titulo: 'Un dock más corto',
-        texto: 'En el dock quedan Confirmar, Reportar, Seguir y Reporte. Lo demás está en Toolbox, y solo con lo que es tuyo.',
+        texto: 'En el dock quedan Confirmar, Reportes, Sales Maximization y Diario. Lo demás está en Toolbox, y solo con lo que es tuyo.',
     },
     {
         id: 'inbox',
@@ -66,16 +40,16 @@ const PASOS = [
 ];
 
 const TANDA = {
-    vista: `${VERSION}-${huella(PASOS.map((p) => p.titulo + p.texto).join('|'))}`,
+    // La huella de cuando salió: sacarle pasos no se la vuelve a abrir a quien ya la vio.
+    vista: `${VERSION}-19cgsty`,
     clave: (user) => `ln_tour_triage_${user?.id ?? 'anon'}`, evento: EVENTO, param: 'tour', valor: 'triage',
     espera: (user) => !novedadesVistas(user),
-    fecha: '26 nov', titulo: ['Seguir,', 'más rápido.'], cuenta: 'cambios para tu triage',
+    fecha: '26 nov', titulo: ['Tu espacio,', 'más corto.'], cuenta: 'cambios para tu triage',
     etiqueta: 'Novedades del triage', Escena: EscenaGenerica, pasos: PASOS,
     portada: [
-        { id: 'seguir', label: 'Seguir' }, { id: 'fila', label: 'Un toque' }, { id: 'deshacer', label: 'Deshacer' },
         { id: 'sinfecha', label: 'Sin fecha' }, { id: 'fijadas', label: 'Fijadas' }, { id: 'herramientas', label: 'Toolbox' },
     ],
-    iconos: { seguir: MessageCircle, fila: ListChecks, deshacer: RotateCcw, sinfecha: CircleSlash, fijadas: Pin, herramientas: Wrench, repetir: Repeat },
+    iconos: { sinfecha: CircleSlash, fijadas: Pin, herramientas: Wrench, repetir: Repeat },
 };
 
 export const abrirTourTriage = () => abrirNovedades(EVENTO);

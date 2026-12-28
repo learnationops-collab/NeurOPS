@@ -213,8 +213,10 @@ def create_app(config_class=Config):
     app.register_blueprint(marketing_stories_bp, url_prefix='/api/marketing/stories')
     from app.api.workshop_embudo import bp as workshop_embudo_bp  # Workshop › Embudo (ADR-W615)
     app.register_blueprint(workshop_embudo_bp, url_prefix='/api/workshop/embudo')
-    from app.api.protocolo import bp as protocolo_bp  # Cash Protocol e Installments Protocol (ADR-W669)
+    from app.api.protocolo import bp as protocolo_bp  # Sales Maximization: cobros y Sales calls (ADR-W669)
     app.register_blueprint(protocolo_bp, url_prefix='/api/protocolo')
+    from app.api.sales_max import bp as sales_max_bp  # Sales Maximization: huecos, tareas, tiempo y seguimientos (ADR-W694)
+    app.register_blueprint(sales_max_bp, url_prefix='/api/sales-max')
 
     # Programas y segmentos (ADR-W177): admin y las dos direcciones, en su before_request.
     from app.api.programas_segmentos import bp as programas_segmentos_bp

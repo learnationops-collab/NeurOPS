@@ -180,7 +180,7 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
     const link = useMemo(() => delLink(datos?.agendas, tramoDe(periodo)), [datos, periodo]);
     const barra = (
         <div className="est-barra">
-            <Segmented label="De qué" value={cual} onChange={onCual} options={Object.values(PROTOCOLOS).map((p) => ({ value: p.id, label: p.corto }))} />
+            <Segmented label="De qué" value={cual} onChange={onCual} options={Object.values(PROTOCOLOS).filter((p) => p.fin).map((p) => ({ value: p.id, label: p.corto }))} />
             <Periodo valor={periodo} onChange={onPeriodo} label="Período" />
         </div>
     );

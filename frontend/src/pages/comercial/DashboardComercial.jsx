@@ -31,6 +31,8 @@ import Reportar from './components/Reportar';
 import RangoFechas, { mesEnCurso, rangoAnterior, rangoDe, textoRango } from './components/RangoFechas';
 import SegmentosPanel from './components/SegmentosPanel';
 import TriageDireccion from './components/TriageDireccion';
+import SalesMaxEquipo from './components/salesMax/SalesMaxEquipo';
+import { Icono as IconoSalesMax, TITULO as TITULO_SALES_MAX } from '../../salesMax/colas';
 import BarraSegmento, { PildoraSegmento, segmentoDeLaVista } from './components/BarraSegmento';
 import BarraPais, { PildoraPais, paisDeLaVista } from './components/BarraPais';
 import PanelPaises from './components/PanelPaises';
@@ -127,6 +129,8 @@ const SECCIONES = [
         // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Resumen.
         { key: 'variabilidad', label: 'Variabilidad' }] },
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, tabs: [] },
+    // Lo que el equipo hace en sus horas sin llamadas: tiempo, productividad y tareas (ADR-W694).
+    { id: 'salesmax', label: TITULO_SALES_MAX, Icono: IconoSalesMax, tabs: [], soloDireccion: true },
     // Planificador y Reportar van ocultas de fábrica (ADR-W686): se abren desde Herramientas y se pueden volver al dock.
     // El Planificador (11/12/2026, ADR-W547) reemplaza al Simulador: Proyección (cómo cierra el mes) y
     // Simulación (los meses que vienen). El id sigue siendo `simulador` para no romper links guardados.
@@ -501,7 +505,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
      * no se acota al período, así que se pide igual.
      */
     const esperaFechas = seccion === 'analizar' ? faltaPeriodo || faltaVs
-        : seccion === 'revisar' && faltaPeriodo && tablaActual !== 'clientes';
+        : faltaPeriodo && ((seccion === 'revisar' && tablaActual !== 'clientes') || seccion === 'salesmax');
 
     // Lo ya cargado se recuerda (ver `pedirCacheado`): cambiar de sección o de pestaña y volver no
     // lo vuelve a pedir. Reintentar y lo que sigue a un guardado piden de nuevo (`forzar`).
@@ -1045,6 +1049,9 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     )}
                     {seccion === 'simulador' && (
                         <Planificador permitido={!!contexto.puede_reportar} tab={tab} />
+                    )}
+                    {seccion === 'salesmax' && contexto.puede_reportar && !esperaFechas && (
+                        <SalesMaxEquipo key={params.get('quien') || ''} period={period} rango={rango} quien={params.get('quien')} onAbrirFila={abrirFila} />
                     )}
                     {seccion === 'reportar' && contexto.puede_reportar && (
                         <Reportar tab={tab} setTab={setTab} miembros={contexto.miembros}

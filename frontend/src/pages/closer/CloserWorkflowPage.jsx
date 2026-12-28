@@ -1,10 +1,10 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
     Check, X, ChevronRight, Loader2, Calendar, Instagram, ArrowLeft, ArrowRight, DollarSign, UserPlus,
-    CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
+    CalendarCheck, PhoneCall, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Inbox
 } from 'lucide-react';
 import { IconButton } from '../../components/standard';
@@ -18,8 +18,8 @@ import { useGuias } from '../../guias/GuiasContext';
 import TriageFollowUpModal from '../triage/components/TriageFollowUpModal';
 import { abrirSimulacion } from '../../sesion/simulacion';
 import CloserLeadsAudit from './audit/CloserLeadsAudit';
+import { Icono as IconoSalesMax, RUTA as RUTA_SALES_MAX, TITULO as TITULO_SALES_MAX } from '../../salesMax/colas';
 import SeguimientosPane from './components/SeguimientosPane';
-import SeguirTriage from './components/seguirTriage/SeguirTriage';
 import SinFechaRapido from './components/seguirTriage/SinFechaRapido';
 import EsqueletoKanban from './components/EsqueletoKanban';
 import { escalonDe, useVentanaDeEntrada } from '../../components/huesos/Huesos';
@@ -60,6 +60,7 @@ const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', '
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 // Las secciones del dock que son pestañas del mazo (`?step=`); el resto son vistas de la página.
+const SEGUIMIENTOS = `${RUTA_SALES_MAX}?s=seguimientos`;
 const PASOS_DEL_MAZO = ['confirmations', 'calls', 'seguimientos'];
 
 // La insignia "hecho/total" de una pestaña del mazo en el dock, apagada cuando ya no queda nada.
@@ -131,7 +132,8 @@ const formatIdcardDate = (iso) => {
 
 
 
-const CloserWorkflowPage = () => {
+const Mazo = () => {
+    const navigate = useNavigate();
     const { user, logout } = useAuth();
     const { pendingCount, abrirGuias } = useGuias();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -221,7 +223,7 @@ const CloserWorkflowPage = () => {
     // El riel de la derecha se puede cerrar (Mario, 07/12/2026); se recuerda en este navegador.
     const [rielCerrado, setRielCerrado] = useState(() => localStorage.getItem('closer:riel-cerrado') === '1');
     const cambiarRiel = (cerrado) => { setRielCerrado(cerrado); localStorage.setItem('closer:riel-cerrado', cerrado ? '1' : '0'); };
-    // En Seguir, el riel lleva los botones del pool sin fecha (SeguimientosPane los dibuja acá).
+    // En Cobros, el riel lleva los números y el pool sin fecha (SeguimientosPane los dibuja acá).
     const [rielPool, setRielPool] = useState(null);
     const enSeguir = activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage;
     const buscarEnLista = enSeguir && !buscadorPop && !paraVender;
@@ -1491,7 +1493,8 @@ const CloserWorkflowPage = () => {
         { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
         { id: 'calls', label: 'Reportes', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
-        { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
+        // «Seguir» se mudó a Sales Maximization (ADR-W694): este ítem lleva ahí. El id queda para no perder el orden de cada uno.
+        { id: 'seguimientos', label: TITULO_SALES_MAX, Icono: IconoSalesMax,
             marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
         // El triage tiene sus métricas (el embudo de la llamada de filtro) y, como el closer, sus datos y
         // su cartera: el dashboard comercial acotado a sus agendas (`alcance_de`, app/api/comercial.py).
@@ -1529,7 +1532,7 @@ const CloserWorkflowPage = () => {
             // Las novedades del Workspace (ADR-W218): vuelve a abrir la portada y el recorrido.
             { id: 'novedades', label: 'Novedades', Icono: Sparkles, onClick: abrirNovedades },
             ...(esTriage ? [{ id: 'tour-triage', label: 'Lo nuevo del triage', Icono: Sparkles, onClick: abrirTourTriage }] : []),
-            // El triage tiene su propio Seguir: procrastinar agarra un seguimiento de closer (ADR-W257).
+            // El triage tiene sus propios seguimientos: procrastinar agarra un seguimiento de closer (ADR-W257).
             ...(counts.seguimientos > 0 && !esTriage
                 ? [{ id: 'procrastinar', label: 'Quiero procrastinar', Icono: Hourglass, onClick: () => setShowProcrastinar(true) }]
                 : []),
@@ -1541,13 +1544,13 @@ const CloserWorkflowPage = () => {
     // vuelve arriba ahí, para no caer en la mitad de la otra.
     const paginaRef = useRef(null);
     // El área a todo el ancho va en todas las vistas menos «Cerrar el día» (ADR-W217); --ws-top es el alto del header.
-    // El riel derecho («Tu día»), solo en Llamadas y Seguir (ADR-W377, ADR-W417).
+    // El riel derecho («Tu día»), solo en Llamadas y Cobros (ADR-W377, ADR-W417).
     const anchoCompleto = activeView !== 'report';
     // Confirmar y Conversaciones llevan chat: ocupan todo el ancho.
     const enConfirmar = esTriage && activeView === 'inbox' && activeStep === 'confirmations';
     const conRiel = activeView === 'inbox' && !enConfirmar;
     // Mi cartera y Mis datos (y las métricas de triage) suben su barra al header: una sola línea (ADR-W426, ADR-W430).
-    // Desde el 13/12/2026 (Mario, ADR-W573) el header es esa barra en todas las vistas: Seguir sube sus pestañas, el
+    // Desde el 13/12/2026 (Mario, ADR-W573) el header es esa barra en todas las vistas: Cobros sube su alcance, el
     // Reporte su título, su semana y sus acciones, y el buscador queda siempre en la lupa (se abre con Ctrl+P).
     const conBarra = true;
     // En Conversaciones también: el logo cae sobre la lista y la barra termina donde termina la llamada (ADR-W679).
@@ -1555,6 +1558,7 @@ const CloserWorkflowPage = () => {
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     const irASeccion = (id) => {
+        if (id === 'seguimientos') { navigate(RUTA_SALES_MAX); return; }
         if (id === seccionDelDock) return;
         if (PASOS_DEL_MAZO.includes(id)) {
             setActiveView('inbox');
@@ -1578,7 +1582,7 @@ const CloserWorkflowPage = () => {
     // Desde el Reporte, un número abre Mi cartera en ese día para corroborarlo (ADR-W431): el período y la
     // tabla viajan en la query string, como el drill-down de «Mis datos» (ver DashboardComercial).
     const verDesdeReporte = (tabla, fecha) => {
-        if (tabla === 'seguimientos') { irASeccion('seguimientos'); return; }
+        if (tabla === 'seguimientos') { navigate(SEGUIMIENTOS); return; }
         const sig = new URLSearchParams(searchParams);
         sig.set('p', 'custom'); sig.set('d', fecha); sig.set('h', fecha); sig.set('t', tabla);
         sig.delete('f');
@@ -1636,9 +1640,9 @@ const CloserWorkflowPage = () => {
                                 id="q"
                                 ref={buscadorRef}
                                 type={buscarEnLista ? 'search' : 'text'}
-                                placeholder={buscarEnLista ? 'Buscar en seguimientos' : paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
+                                placeholder={buscarEnLista ? 'Buscar en cobros' : paraVender ? '¿A quién le vendiste? Nombre, @IG o email…' : 'Buscar un lead…'}
                                 autoComplete="off"
-                                aria-label={buscarEnLista ? 'Buscar en seguimientos' : 'Buscar un lead'}
+                                aria-label={buscarEnLista ? 'Buscar en cobros' : 'Buscar un lead'}
                                 aria-busy={resolviendoLead}
                                 value={buscarEnLista ? textoSeguir : searchQuery}
                                 onChange={(e) => buscarEnLista ? setTextoSeguir(e.target.value) : setSearchQuery(e.target.value)}
@@ -1883,14 +1887,14 @@ const CloserWorkflowPage = () => {
                                 <IconButton icon={<PanelRightClose size={16} />} label="Cerrar el panel" title="Cerrar el panel" size="sm"
                                     onClick={() => cambiarRiel(true)} />
                             </div>
-                            {/* En Seguir, el pool sin fecha en lugar del resumen del día (Mario, 07/12/2026). */}
+                            {/* En Cobros, el pool sin fecha en lugar del resumen del día (Mario, 07/12/2026). */}
                             {activeView === 'inbox' && activeStep === 'seguimientos' && !esTriage ? <div ref={setRielPool} /> : (<>
                             <RailResumen paso={activeView === 'inbox' ? activeStep : null}
                                 progreso={metrica
                                     ? { titulo: metrica.lbl, hechas: metrica.hechas, total: metrica.total, detalle: metrica.partes?.map(p => `${p.lbl} ${p.texto}`).join(' · ') }
                                     : { titulo: 'Tu día', hechas: doneToday, total: totalToday }}
                                 pendientes={{ confirmations: confirmacionesPendientes, calls: counts.calls, seguimientos: counts.seguimientos }}
-                                racha={streakDays} xp={xp} onIr={irASeccion} />
+                                racha={streakDays} xp={xp} onIr={(id) => (id === 'seguimientos' ? navigate(SEGUIMIENTOS) : irASeccion(id))} />
 
                             {!esTriage && <ComisionMesCard />}
                             </>)}
@@ -1913,10 +1917,8 @@ const CloserWorkflowPage = () => {
                 <div className="lg:col-span-12 space-y-4">
                     
                     {activeStep === 'seguimientos' ? (
-                        esTriage
-                            ? <SeguirTriage onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} />
-                            : <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
-                                busqueda={textoSeguir} limpiarBusqueda={() => setTextoSeguir('')} rielPool={rielVisible ? rielPool : null} />
+                        <SeguimientosPane selectedDate={selectedDate} onOpenLead={handleSelectLead} refreshKey={seguimientosRefreshKey} onTopPending={setSeguimientoHero}
+                            busqueda={textoSeguir} limpiarBusqueda={() => setTextoSeguir('')} rielPool={rielVisible ? rielPool : null} />
                     ) : (
                         /* Renderizado Kanban para Llamadas (v7): mismo lenguaje visual que
                            Confirmaciones (3 columnas, kcard-v6), agrupado por urgencia en vez de por
@@ -2539,8 +2541,7 @@ const CloserWorkflowPage = () => {
                     onClose={() => setShowProcrastinar(false)}
                     onGo={() => {
                         setShowProcrastinar(false);
-                        setActiveView('inbox');
-                        setSearchParams({ step: 'seguimientos', selected_date: selectedDate });
+                        navigate(SEGUIMIENTOS);
                     }}
                 />
             )}
@@ -2595,4 +2596,11 @@ const CloserWorkflowPage = () => {
     );
 };
 
-export default CloserWorkflowPage;
+// «Seguir» es «Seguimientos» de Sales Maximization (ADR-W694): los links guardados van ahí. Del mazo quedan los cobros por
+// vencer, que se abren desde Installments (`&cobros=1`).
+export default function CloserWorkflowPage() {
+    const { user } = useAuth();
+    const [params] = useSearchParams();
+    if (params.get('step') === 'seguimientos' && !(params.get('cobros') === '1' && user?.role !== 'triage')) return <Navigate replace to={SEGUIMIENTOS} />;
+    return <Mazo />;
+}

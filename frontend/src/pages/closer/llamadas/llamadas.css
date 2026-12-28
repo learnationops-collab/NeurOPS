@@ -36,8 +36,26 @@
 .ll-fila:focus-visible{outline:2px solid var(--cl-magenta,#ff3fa4);outline-offset:-2px}
 .ll-tabla .cv-tr > div:last-child{justify-content:flex-start}
 
+/* Los horarios sin llamada: «Sales Maximization» (ADR-W694). Rayados y al fondo, para que la llamada mande; el de ahora se enciende. */
+.ll-hueco-b{all:unset;cursor:pointer}
+.ll-hueco-b:disabled,.ll-hueco-b:disabled .ll-hueco{cursor:default!important}
+.ll-cal .cv-ev.ll-hueco.ui-cal-event{--c:#FF3FA4;left:3px;right:3px;width:auto;z-index:0;border:1px solid color-mix(in srgb,var(--c) 32%,transparent);box-shadow:none;
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 11%,transparent) 0 6px,color-mix(in srgb,var(--c) 4%,transparent) 6px 12px);transition:background-color .2s,border-color .2s,opacity .2s}
+.ll-cal .cv-ev.ll-hueco.ui-cal-event:hover,.ll-hueco-b:focus-visible > .cv-ev.ll-hueco.ui-cal-event{z-index:0!important;border-color:var(--c);background-color:color-mix(in srgb,var(--c) 14%,transparent)}
+.ll-hueco-b:focus-visible > .ll-hueco{outline:2px solid var(--c);outline-offset:1px}
+.ll-hueco .ui-cal-event__head{display:flex;align-items:center;gap:6px;min-width:0}
+.ll-hueco .ui-cal-event__icon{display:grid;flex:none;color:color-mix(in srgb,var(--c) 74%,var(--cl-texto,#fff))}
+.ll-hueco .ui-cal-event__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ll-hueco .ui-cal-event__time{font-size:11.5px;font-weight:600;color:var(--cv-muted)}
+.ll-hueco-c{display:flex;flex-wrap:wrap;gap:5px}
+.ll-hueco-c i{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:99px;font-style:normal;font-size:11px;font-weight:800;color:var(--cv-text);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.ll-cal .cv-ev.ll-hueco--va.ui-cal-event{border-color:var(--c);background-color:color-mix(in srgb,var(--c) 16%,transparent);animation:ll-va 2.6s ease-in-out infinite}
+.ll-cal .cv-ev.ll-hueco--paso.ui-cal-event{opacity:.55}
+.ll-cal .cv-ev.ll-hueco--paso.ui-cal-event:hover{opacity:1}
+@keyframes ll-va{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 16%,transparent)}}
+
 @keyframes ll-entra{from{opacity:0;transform:translateY(5px)}}
-@media (prefers-reduced-motion:reduce){.ll-persona,.ll-estado,.ll-fila,.ll-equipo > svg{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.ll-persona,.ll-estado,.ll-fila,.ll-equipo > svg,.ll-cal .cv-ev.ll-hueco.ui-cal-event{animation:none;transition:none}}
 @media (max-width:720px){
   .ll-equipo{flex-shrink:0;padding:6px 0}
   .ll-leyenda{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:0}

@@ -78,7 +78,7 @@ export default function ResultadoTriage({ ficha, onAccion, irA = null, puedeEdit
   // Con la llamada ya reportada, tocar «Resultado» o «Seguimiento» (o «Editar») reabre las opciones.
   const [editando, setEditando] = useState(false);
   // El panel abierto desde el progreso: 'conf' (confirmación) o 'seg' (qué pasó en el seguimiento).
-  // Abierta desde «Seguir», arranca en el contacto del seguimiento y no en el resumen del reporte.
+  // Abierta desde Seguimientos, arranca en el contacto del seguimiento y no en el resumen del reporte.
   const [seccion, setSeccion] = useState(seguimientoPedido === 'contacto' ? 'seg' : null);
 
   const paso = actual(r, hechos);
@@ -125,7 +125,7 @@ export default function ResultadoTriage({ ficha, onAccion, irA = null, puedeEdit
       const respuesta = await onAccion('reportar_triage', payload(r));
       // El servidor vuelve a leer la agenda después de guardar y manda `verificado`: se dice en el título.
       const verificada = respuesta?.verificado ? ' · verificada en el servidor' : '';
-      setGuardado({ filas: filas(r, contexto), titulo: (sinFecha(r) ? 'Queda esperando fecha en Seguir' : r.res === 'reagenda' ? 'Sesión reagendada'
+      setGuardado({ filas: filas(r, contexto), titulo: (sinFecha(r) ? 'Queda esperando fecha en Seguimientos' : r.res === 'reagenda' ? 'Sesión reagendada'
         : vende(r) ? 'Venta del low ticket registrada' : 'Llamada reportada') + verificada });
     } catch (err) {
       setError(mensajeDeError(err));
@@ -171,17 +171,17 @@ export default function ResultadoTriage({ ficha, onAccion, irA = null, puedeEdit
       case 'venta': return <Venta r={r} medios={contexto.medios} personas={contexto.personas}
         onCambiar={cambiar} nav={navCampos} />;
       case 'fecha_seg': return <Fecha paso={paso} r={r} campo="fechaSeg" onCambiar={cambiar} nav={navCampos}
-        texto="¿Cuándo lo volvés a hablar?" ayuda="Te aparece en «Seguir» ese día."
+        texto="¿Cuándo lo volvés a hablar?" ayuda="Te aparece en Seguimientos ese día."
         atajos={ATAJOS_SEGUIMIENTO.map((a) => ({ valor: localDateFromNow(a.dias), label: a.label }))} />;
       case 'por_que': return piensa(r)
         ? <Nota paso={paso} r={r} campo="nota" onCambiar={cambiar} nav={navCampos}
           texto="¿Qué quedó pensando?" ayuda="Qué le falta para decidir y qué quedaron en hablar." />
         : <Motivo paso={paso} r={r} onCambiar={cambiar} nav={navCampos} />;
-      case 'dejo_fecha': return <Opciones texto="¿Dejó una fecha?" ayuda="Si no la dio, la llamada sale de Atrasadas y espera en «Seguir» sin contar como cancelación."
+      case 'dejo_fecha': return <Opciones texto="¿Dejó una fecha?" ayuda="Si no la dio, la llamada sale de Atrasadas y espera en Seguimientos sin contar como cancelación."
         opciones={DEJO_FECHA.map((o) => ({ ...o, Icono: o.valor === 'si' ? CalendarCheck : CalendarOff }))}
         elegida={r.dejo} onElegir={(v) => elegir('dejo_fecha', { dejo: v })} nav={nav} />;
       case 'cuando_avisa': return <Fecha paso={paso} r={r} campo="fechaAviso" onCambiar={cambiar} nav={navCampos}
-        texto="¿Dijo cuándo te escribe?" ayuda="Opcional. Ese día te aparece en «Seguir › Hoy»; sin fecha, queda en «Esperan fecha»."
+        texto="¿Dijo cuándo te escribe?" ayuda="Opcional. Ese día te aparece en Seguimientos; sin fecha, queda esperando ahí."
         atajos={atajosDeAviso()} />;
       case 'reagenda': return <Fecha paso={paso} r={r} campo="nueva" conHora onCambiar={cambiar} nav={navCampos}
         texto="¿Para cuándo la pasa?" ayuda="La Sesión diagnóstica se mueve a la nueva fecha y vuelve a Confirmar." />;

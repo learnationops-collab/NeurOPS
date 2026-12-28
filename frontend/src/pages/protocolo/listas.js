@@ -1,7 +1,7 @@
-// Cómo se organiza Sales Maximization (ADR-W693): las secciones del dock y, adentro, sus listas (los tabs). Cada lista sale
-// de una de las tres fuentes del servidor (`protocolo`) y se queda con lo suyo (`de`); nadie está en dos tabs de Calls a la
+// Cómo se organiza Sales Maximization (ADR-W693 y W694): las secciones del dock y, adentro, sus listas (los tabs). Cada lista
+// sale de una de las cuatro fuentes del servidor (`protocolo`) y se queda con lo suyo (`de`); nadie está en dos tabs de Calls a la
 // vez. `monto`: la plata que suma la lista y cómo se llama. `dims`: por qué se filtra y se agrupa.
-import { BadgeCheck, Ban, BarChart3, CircleDollarSign, FastForward, Flag, Frown, History, PhoneCall, PhoneMissed, Receipt, Route, UserX } from 'lucide-react';
+import { BadgeCheck, Ban, BarChart3, CircleDollarSign, FastForward, Flag, Frown, History, ListChecks, PhoneCall, PhoneMissed, PhoneOff, Receipt, Repeat, Route, UserX } from 'lucide-react';
 import { ACTIVAS } from './modelo';
 
 const VIEJO = 90 * 864e5;
@@ -24,6 +24,9 @@ const DIMS_CALLS = ['etapa', 'segmento', 'resultado', 'objecion', 'inversion', '
 const cobro = (...propias) => [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ...propias, ['asignado', 'Asignado'], ['etapa', 'Etapa']];
 const DIMS_COBRO = ['etapa', 'para', 'cuota', 'atraso', 'pago', 'programa', 'segmento', 'formacion', 'pais', 'asignado', 'closer'];
 const TOCA = { k: 'proxima', asc: true };
+// Las llamadas propias que hay que volver a buscar (lo que era «Seguir» en el mazo). `estricto`: el período vale para todas.
+const DE_SEGUIR = DE_CALLS.map(([k, n]) => [k, { asignado: 'Closer', etapa: 'Seguimiento' }[k] || n]);
+const seguimientos = (tipo) => ({ protocolo: 'seguimientos', de: (c) => c.tipo === tipo, periodo: true, estricto: true, dims: ['etapa', 'resultado', 'objecion', 'segmento', 'inversion', 'formacion', 'pais', 'fuente', 'asignado'], columnas: DE_SEGUIR, vacio: 'Las llamadas que no cerraron aparecen acá.' });
 
 const LISTAS = {
     cuotas: { protocolo: 'cuotas', label: 'Cuotas', Icono: Receipt, c: 'var(--brand-secondary)', de: (c) => c.lista === 'cuotas', monto: (c) => c.vencido, montoDe: 'vencido', dims: DIMS_COBRO,
@@ -38,6 +41,8 @@ const LISTAS = {
     calificados: { protocolo: 'cash', label: 'Calificados', Icono: BadgeCheck, c: 'var(--success)', de: (c) => esVieja(c) && calificado(c), dims: ['etapa', 'antiguedad', ...DIMS_CALLS.slice(1)], columnas: DE_CALLS, vacio: 'No hay leads viejos calificados.' },
     descalificados: { protocolo: 'cash', label: 'Descalificados', Icono: Ban, c: 'var(--idle)', de: (c) => esVieja(c) && descalificado(c), dims: ['etapa', 'antiguedad', ...DIMS_CALLS.slice(1)], columnas: DE_CALLS, vacio: 'No hay leads viejos descalificados.' },
     sales: { protocolo: 'cash', label: 'Sales calls', Icono: PhoneCall, de: () => true, periodo: true, completa: true, dims: DIMS_CALLS, columnas: DE_CALLS, vacio: 'No hay agendas sin cerrar en este período.' },
+    tomadas: { ...seguimientos('tomada'), label: 'Tomadas', Icono: PhoneCall, c: 'var(--pt-seguimiento)' },
+    sintomar: { ...seguimientos('no_tomada'), label: 'Sin tomar', Icono: PhoneOff, c: 'var(--pt-agendada)' },
 };
 // En «No shows» nadie habló: la objeción no dice nada.
 LISTAS.noshow.columnas = sin(DE_CALLS, 'objecion');
@@ -45,10 +50,12 @@ Object.entries(LISTAS).forEach(([id, l]) => { l.id = id; l.orden ||= TOCA; l.cor
 export { LISTAS };
 
 export const SECCIONES = [
+    { id: 'hoy', label: 'Hoy', Icono: ListChecks, listas: [] },
     { id: 'cobros', label: 'Cash', Icono: CircleDollarSign, listas: ['cuotas', 'senas', 'adelantos'] },
     { id: 'calls', label: 'Calls', Icono: PhoneMissed, listas: ['noshow', 'logistica', 'miedo'] },
     { id: 'viejos', label: 'Viejos', Icono: History, listas: ['calificados', 'descalificados'] },
     { id: 'sales', label: 'Sales calls', Icono: PhoneCall, listas: ['sales'] },
+    { id: 'seguimientos', label: 'Seguimientos', Icono: Repeat, listas: ['tomadas', 'sintomar'] },
     { id: 'stats', label: 'Stats', Icono: BarChart3, listas: [] },
 ];
 // Los links de antes: `?s=installments` abre las cuotas.

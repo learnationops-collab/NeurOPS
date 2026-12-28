@@ -1,0 +1,179 @@
+/* Sales Maximization (ADR-W694): la pastilla del Flowmodoro (flota en todo Work), el Flowmodoro grande, el checklist de hoy y
+   la barra de «de a uno». Lo de adentro de la pantalla cuelga de `.cprot` y usa los tokens de Thalamus; la pastilla lleva los
+   suyos porque también se ve fuera. */
+.sm-pas{--c:#FF3FA4;--sm-tx:var(--ln-text-out,#fff);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 5px 0 13px;border-radius:999px;font:700 14px/1 'Montserrat','Helvetica Neue',Arial,sans-serif;color:var(--sm-tx);
+  background:var(--ln-input-bg,rgba(0,0,0,.30));border:1px solid var(--ln-border-subtle,rgba(255,255,255,.07));white-space:nowrap}
+.sm-pas:not(.sm-pas--va,.sm-pas--descanso){padding:0;border:0;background:none;height:auto}
+.sm-pas:not(.sm-pas--va,.sm-pas--descanso) .sm-pas-b{width:40px;height:40px;background:var(--ln-input-bg,rgba(0,0,0,.30));border:1px solid var(--ln-border-subtle,rgba(255,255,255,.07));color:var(--sm-tx)}
+.sm-pas--va{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 18%,var(--ln-popover-bg,#0B1030))}
+.sm-pas--descanso{--c:#13918B;border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 18%,var(--ln-popover-bg,#0B1030))}
+.sm-pas > svg{flex:none;color:color-mix(in srgb,var(--c) 70%,var(--sm-tx))}
+.sm-pas-t{all:unset;cursor:pointer;min-width:44px;font-variant-numeric:tabular-nums;border-radius:6px}
+.sm-pas-b{all:unset;box-sizing:border-box;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;cursor:pointer;color:#fff;background:var(--c);transition:transform .15s cubic-bezier(.22,.7,.2,1),filter .15s,border-color .15s}
+.sm-pas-b:hover{filter:brightness(1.12)}
+.sm-pas:not(.sm-pas--va,.sm-pas--descanso) .sm-pas-b:hover{border-color:var(--ln-border-strong,rgba(255,255,255,.34));filter:none}
+.sm-pas-b:active{transform:scale(.92)}
+.sm-pas :is(.sm-pas-t,.sm-pas-b):focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sm-flota{position:fixed;right:20px;bottom:calc(110px + env(safe-area-inset-bottom,0px));z-index:58;animation:sm-entra .4s cubic-bezier(.22,.7,.2,1) backwards}
+.sm-flota .sm-pas{box-shadow:0 10px 30px -8px rgba(0,0,0,.55)}
+@keyframes sm-entra{from{opacity:0;transform:translateY(12px)}}
+@keyframes sm-late{50%{opacity:.45}}
+
+/* ---------- Hoy: los tres pasos y el Flowmodoro ---------- */
+.cprot .sm-hoy{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:var(--s4);align-items:start}
+.cprot .sm-pasos{display:grid;gap:var(--s4);min-width:0}
+.cprot .sm-paso{display:grid;gap:var(--s4);padding:20px 22px 22px;border-radius:26px;background:var(--mat-1);border:1px solid var(--border-subtle);border-top-color:var(--sheen);overflow:hidden;animation:pt-sube .45s var(--crecer) var(--d,0ms) backwards;transition:opacity .3s}
+.cprot .sm-paso > header{display:flex;align-items:center;gap:14px;min-width:0}
+.cprot .sm-paso h2{flex:1;min-width:0;margin:0;font-size:20px;font-weight:900;letter-spacing:-.025em}
+.cprot .sm-num{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;font-size:17px;font-weight:900;color:var(--text-on-surface);background:var(--bg-element);border:1px solid var(--border-control);transition:background-color .25s,border-color .25s,color .25s,transform .15s var(--crecer)}
+.cprot button.sm-num{cursor:pointer;touch-action:manipulation}
+.cprot button.sm-num:hover{border-color:var(--success)}
+.cprot button.sm-num:active{transform:scale(.92)}
+.cprot .sm-num > *{grid-area:1 / 1;transition:opacity .2s,transform .3s var(--crecer)}
+.cprot .sm-num svg{opacity:0;transform:scale(.4)}
+.cprot button.sm-num:hover svg{opacity:1;transform:none;color:var(--success)}
+.cprot button.sm-num:hover span{opacity:0}
+.cprot .sm-paso--hecho .sm-num,.cprot .sm-paso--hecho button.sm-num:hover{color:var(--on-state);background:var(--success);border-color:transparent}
+.cprot .sm-paso--hecho .sm-num svg,.cprot .sm-paso--hecho button.sm-num:hover svg{opacity:1;transform:none;color:inherit}
+.cprot .sm-paso--hecho .sm-num span{opacity:0}
+.cprot .sm-meta{display:inline-grid;grid-template-columns:auto auto;gap:5px;justify-content:end;font-size:13.5px;font-weight:600;color:var(--text-muted);white-space:nowrap}
+.cprot .sm-meta b{justify-self:end;font-weight:800;color:var(--text-on-surface)}
+.cprot .sm-meta .pp-pista{grid-column:1 / -1;width:112px;height:5px}
+.cprot .sm-ico{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;color:color-mix(in srgb,var(--c) 72%,var(--text-on-surface));background:color-mix(in srgb,var(--c) 20%,transparent)}
+.cprot .sm-colas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cprot .sm-cola{display:flex;align-items:center;gap:var(--s3);padding:8px 14px 8px 8px;border-radius:20px;background:var(--hundido);border:1px solid var(--border-subtle);transition:border-color .2s,background-color .2s;animation:pt-sube .4s var(--crecer) var(--d,0ms) backwards}
+.cprot .sm-cola:hover{border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.cprot .sm-cola--va{border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.cprot .sm-cola-v{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:2px;border-radius:16px;text-align:left;touch-action:manipulation}
+.cprot .sm-cola-t{flex:1;min-width:0;display:grid;gap:3px}
+.cprot .sm-cola-t b{font-size:15.5px;font-weight:700}
+.cprot .sm-cola small{font-size:12.5px;font-weight:500;color:var(--text-muted)}
+.cprot .sm-cola-n{display:grid;justify-items:end;font-size:22px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.cprot .sm-cola-n small{letter-spacing:0}
+.thalamus.cprot :is(.sm-cola,.sm-aro,.sm-av) .ui-btn{flex:none;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700}
+.thalamus.cprot .sm-cola .ui-btn{min-width:112px;justify-content:center}
+.cprot .sm-tareas{display:grid;gap:2px}
+.cprot .sm-tarea{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 4px 0 12px;border-radius:14px;transition:background-color .15s;animation:pt-sube .3s var(--crecer) backwards}
+.cprot .sm-tarea:hover{background:var(--mat-1)}
+.cprot .sm-tarea label{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:11px 0;font-size:15px;font-weight:600;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.cprot .sm-tarea .pt-tilde{flex:none;width:20px;height:20px}
+.cprot .sm-tarea label > span{transition:color .2s}
+.cprot .sm-tarea--hecha label > span{color:var(--text-muted);text-decoration:line-through;text-decoration-color:var(--text-muted-40)}
+.cprot .sm-tarea-x{opacity:0;transition:opacity .15s}
+.cprot .sm-tarea:is(:hover,:focus-within) .sm-tarea-x{opacity:1}
+.cprot .sm-sumar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cprot .sm-sumar .ui-input{flex:1;min-width:0}
+.cprot .sm-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.cprot .sm-link{display:flex;align-items:center;gap:11px;min-height:50px;padding:0 16px;border-radius:16px;font-size:14.5px;font-weight:600;color:inherit;text-decoration:none;background:var(--hundido);border:1px solid var(--border-subtle);transition:border-color .2s}
+.cprot .sm-link:hover{border-color:var(--border-control)}
+.cprot .sm-link svg{flex:none;color:var(--text-muted);transition:transform .2s var(--crecer)}
+.cprot .sm-link svg:last-child{margin-left:auto}
+.cprot .sm-link:hover svg:last-child{transform:translateX(3px)}
+.cprot .sm-link b{font-weight:800}
+.cprot .sm-link--falta{color:var(--warning)}
+
+.cprot .sm-flow{position:sticky;top:16px;display:grid;gap:var(--s6);justify-items:center;padding:28px 22px 24px;border-radius:26px;background:var(--mat-1);border:1px solid var(--border-subtle);border-top-color:var(--sheen);overflow:hidden;animation:pt-sube .45s var(--crecer) 120ms backwards}
+.cprot .sm-aro{position:relative;width:min(252px,100%);aspect-ratio:1}
+.cprot .sm-aro > svg{position:absolute;inset:0;transform:rotate(-90deg);overflow:visible}
+.cprot .sm-aro > svg circle{fill:none;stroke-width:9;stroke-linecap:round}
+.cprot .sm-aro-fondo{stroke:var(--hueco)}
+.cprot .sm-aro-va{stroke:var(--c);transition:stroke-dashoffset 1s linear,stroke .4s}
+.cprot .sm-aro--va .sm-aro-va{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 65%,transparent))}
+.cprot .sm-aro-c{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px}
+.cprot .sm-aro-c b{font-size:48px;line-height:1;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.cprot .sm-aro-cola{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-aro-cola svg{color:color-mix(in srgb,var(--c) 72%,var(--text-on-surface))}
+.cprot .sm-flow-hoy{width:100%;display:grid;gap:14px}
+.cprot .sm-flow-hoy > span{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-flow-hoy > span b{font-size:20px;font-weight:900;letter-spacing:-.03em;color:var(--text-on-surface)}
+.cprot .sm-usos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cprot .sm-usos li{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-usos i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.cprot .sm-usos b{margin-left:auto;font-weight:700;color:var(--text-on-surface)}
+
+/* El día: los huecos (rayados) y lo trabajado encima. También lo usa la dirección (`.dc-shell`). */
+.sm-dia{width:100%;display:grid;gap:7px}
+.sm-dia-pista{position:relative;height:30px;border-radius:10px;background:var(--hundido,rgba(0,0,0,.25))}
+.sm-dia-pista i{position:absolute;top:0;bottom:0;border-radius:8px}
+.sm-dia-hueco{border:1px solid color-mix(in srgb,#FF3FA4 38%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,#FF3FA4 16%,transparent) 0 5px,transparent 5px 10px)}
+.sm-dia-tramo{min-width:4px;background:var(--c);transition:width 1s linear}
+.sm-dia-tramo--va{animation:sm-late 2.4s ease-in-out infinite}
+.sm-dia-ahora{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--text-on-surface,#fff)}
+.sm-dia-horas{position:relative;height:13px;font-size:11.5px;font-weight:600;color:var(--text-muted)}
+.sm-dia-horas span{position:absolute;transform:translateX(-50%)}
+.sm-dia-horas span:first-child{transform:none}
+.sm-dia-horas span:last-child{transform:translateX(-100%)}
+
+.cprot .sm-otro{max-width:940px}
+.cprot .sm-otro-n{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-otro-n span{display:inline-flex;align-items:center;gap:8px}
+.cprot .sm-otro-n svg{color:color-mix(in srgb,var(--c,var(--brand-secondary)) 72%,var(--text-on-surface))}
+.cprot .sm-otro-n b{font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--text-on-surface)}
+
+/* ---------- De a uno ---------- */
+.cprot .sm-av{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 9px;border-radius:20px;background:var(--bg-flotante);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);box-shadow:var(--shadow-main);animation:pt-sube .3s var(--crecer) backwards}
+.cprot .sm-av .sm-ico{width:38px;height:38px;border-radius:13px}
+.cprot .sm-av-q{display:grid;gap:3px;min-width:0;max-width:300px;text-align:left;border-radius:8px}
+.cprot .sm-av-q small{font-size:12px;font-weight:600;color:var(--text-muted)}
+.cprot .sm-av-q b{font-size:15px;font-weight:800}
+.cprot .sm-av-p{flex:1;min-width:30px;height:6px;border-radius:99px;background:var(--hueco);overflow:hidden}
+.cprot .sm-av-p i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .5s var(--crecer)}
+.thalamus.cprot.sm-av-sobre{color:var(--text-on-surface);position:fixed;top:10px;left:50%;z-index:95;width:min(760px,calc(100vw - 20px));min-height:0;padding:0;transform:translateX(-50%);background:none}
+
+/* Con la barra encima, la ficha le deja su lugar. */
+body:has(.sm-av-sobre) .dc-shell.scrim{padding-top:80px}
+body:has(.sm-av-sobre) .dc-shell.scrim > .fi-modal{max-height:calc(100dvh - 92px)}
+
+/* ---------- La tabla de Seguimientos y sus salidas ---------- */
+.cprot .pt-tabla.pt-tabla--seguir .pt-c-acc{width:98px}
+.cprot .pt-tabla.pt-tabla--seguir thead [data-c="etapa"]{width:142px}
+.cprot .pt-tabla.pt-tabla--seguir thead [data-c="asignado"]{width:112px}
+.cprot .sm-fila-acc{display:inline-flex;gap:6px}
+.cprot .pt-dequien{display:inline-flex;align-items:center;gap:7px;max-width:100%;font-size:13px;font-weight:600}
+.cprot button.pt-tel{font-size:inherit;font-weight:inherit}
+.dc-shell .sm-campos{display:grid;gap:12px;margin-top:var(--s4);animation:pt-sube .25s cubic-bezier(.22,.7,.2,1) backwards}
+.dc-shell .sm-campos label{display:grid;gap:7px;font-size:14px;font-weight:600}
+.dc-shell .sm-campos label small{font-size:12.5px;font-weight:500;color:var(--text-muted)}
+.dc-shell .sm-campos .pt-pasos{margin-top:0}
+.dc-shell .sm-pie{display:flex;justify-content:flex-end;gap:8px;margin-top:var(--s3)}
+
+@container (max-width:1140px){
+  .cprot .pt-tabla.pt-tabla--seguir thead [data-c="asignado"]{width:58px}
+  .cprot .pt-fila .pt-dequien .trunc{display:none}
+}
+@media (max-width:1179px){
+  .cprot .sm-hoy{grid-template-columns:minmax(0,1fr) 316px}
+  .cprot .sm-meta .pp-pista{width:84px}
+}
+@media (max-width:960px){
+  .cprot .sm-hoy{grid-template-columns:minmax(0,1fr)}
+  .cprot .sm-flow{position:relative;top:0;order:-1;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:18px;padding:18px}
+  .cprot .sm-aro-c b{font-size:29px}
+  .cprot .sm-aro-c{gap:7px}
+  .cprot .sm-aro > svg circle{stroke-width:11}
+  .cprot .sm-aro-cola{font-size:12px}
+  .thalamus.cprot .sm-aro .ui-btn{height:30px;padding:0 12px;font-size:12.5px}
+}
+@media (max-width:760px){
+  .cprot .sm-paso{padding:16px 14px 16px;border-radius:22px;gap:12px}
+  .cprot .sm-paso h2{font-size:18px}
+  .cprot .sm-cola{gap:8px;padding:7px 8px}
+  .cprot .sm-cola-v{gap:10px}
+  .cprot .sm-ico{width:36px;height:36px;border-radius:12px}
+  .cprot .sm-cola-n{font-size:19px}
+  .cprot .sm-cola-n small{display:none}
+  .thalamus.cprot .sm-cola .ui-btn{min-width:0;padding:0 12px}
+  .cprot .sm-tarea-x{opacity:1}
+  .cprot .sm-sumar .ui-input{font-size:16px}
+  .cprot .sm-flow{grid-template-columns:126px minmax(0,1fr);gap:14px;padding:14px}
+  .cprot .sm-usos{display:none}
+  .cprot .sm-av{flex-wrap:nowrap;gap:8px}
+  .cprot .sm-av > .sm-ico,.cprot .sm-av-p{display:none}
+  .cprot .sm-av-q{flex:1}
+  .sm-flota{right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .cprot .pt-tabla--seguir .pt-fila .pt-dequien{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .sm-flota,.cprot :is(.sm-paso,.sm-cola,.sm-tarea,.sm-flow,.sm-av),.sm-dia-tramo--va{animation:none}
+  .cprot .sm-aro-va,.sm-dia-tramo{transition:none}
+}

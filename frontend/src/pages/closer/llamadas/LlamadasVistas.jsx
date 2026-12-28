@@ -2,6 +2,7 @@
 // Tabla y Calendario de 1 a 9 días. Quien tiene la dirección comercial ve, con un toque, las de todo el equipo,
 // cada persona con su color.
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { Segmented } from '../../../components/standard';
 import { localToday } from '../../../utils/datetime';
@@ -10,6 +11,8 @@ import { IconoDeVista } from '../confirmar/iconos';
 import { BarraCalendario } from '../confirmar/BarraVistas';
 import { periodoDe } from '../confirmar/VistaCalendario';
 import { ALTOS_CALENDARIO } from '../confirmar/vistasConfirmar';
+import { useBloques } from '../../../salesMax/useBloques';
+import { RUTA_HOY } from '../../../salesMax/colas';
 import { useLlamadasRango } from './useLlamadasRango';
 import { ESTADOS, ORDEN_ESTADOS, estadoDeLlamada, paraAbrir, personasDe, primerNombre } from './estado';
 import LlamadasCalendario from './LlamadasCalendario';
@@ -36,6 +39,7 @@ function usePreferencias(userId) {
 }
 
 export default function LlamadasVistas({ user, fechaBase, ahora, seleccionada, onAbrir, version, renderTablero }) {
+    const navigate = useNavigate();
     const [pref, cambiar] = usePreferencias(user?.id);
     const [offset, setOffset] = useState(0);
     const [ocultas, setOcultas] = useState(() => new Set());
@@ -57,6 +61,16 @@ export default function LlamadasVistas({ user, fechaBase, ahora, seleccionada, o
 
     const personas = useMemo(() => personasDe(filas), [filas]);
     const visibles = useMemo(() => (equipo ? filas.filter(a => !ocultas.has(String(a.closer_id))) : filas), [filas, equipo, ocultas]);
+    // «Sales Maximization» en los horarios sin llamada: los propios o, mirando al equipo, los de la única persona a la vista
+    // (los de todos juntos taparían el calendario).
+    const solo = equipo ? personas.filter(p => !ocultas.has(p.id)) : [];
+    const deOtro = solo.length === 1 && String(solo[0].id) !== String(user?.id) ? solo[0] : null;
+    const huecos = useBloques({
+        desde: iso(periodo.dias[0]), hasta: iso(periodo.dias[periodo.dias.length - 1]),
+        de: !equipo ? user?.id : solo.length === 1 ? solo[0].id : null, equipo, activo: pref.tipo === 'calendario', version,
+    });
+    // El propio abre el checklist de ese día; el de otra persona, lo que la dirección ve de ella.
+    const abrirHueco = (dia) => navigate(deOtro ? `/admin/comercial?s=salesmax&quien=${deOtro.id}&p=custom&d=${dia}&h=${dia}` : dia === hoy ? RUTA_HOY : `${RUTA_HOY}&dia=${dia}`);
     const porEstado = useMemo(() => {
         const m = {};
         visibles.forEach(a => { const e = estadoDeLlamada(a, ahora); m[e] = (m[e] || 0) + 1; });
@@ -141,7 +155,7 @@ export default function LlamadasVistas({ user, fechaBase, ahora, seleccionada, o
             )}
             {pref.tipo === 'calendario' && (
                 <LlamadasCalendario filas={visibles} periodo={periodo} hoy={hoy} ahora={ahora} alto={pref.alto} equipo={equipo} personas={personas}
-                    seleccionada={seleccionada} onAbrir={abrir} />
+                    seleccionada={seleccionada} onAbrir={abrir} huecos={huecos} deQuien={deOtro?.nombre} onHueco={deOtro && !DIRECCION.includes(user?.role) ? null : abrirHueco} />
             )}
         </div>
     );

@@ -1,10 +1,13 @@
-import { useState, useEffect, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Esqueleto, Hueso, useVentanaDeEntrada } from '../../../components/huesos/Huesos';
 import { TIPOS, estimateEarning } from './seguimientosPiezas';
 import CuotasPorCobrar from './CuotasPorCobrar';
 import SeguirTabla from './SeguirTabla';
 import RailSeguir from './RailSeguir';
+import { RUTA } from '../../../salesMax/colas';
 import api from '../../../services/api';
 import { guardarCache, leerCache } from '../../../services/cacheDeVistas';
 import './seguimientos-v7.css';
@@ -36,51 +39,13 @@ const buildLeadPayload = (item, tipo) => ({
     etapa_cobro: item.etapa_cobro
 });
 
-// Las pestañas de Seguir (Mario, 13/12/2026: «arriba pondría tabs… cobros, tomadas y sin tomar, y a partir de eso
-// se modifican los filtros»). La marca se desliza hasta la elegida.
-const PESTANAS = ['cerrada', 'tomada', 'no_tomada'];
-function Pestanas({ tab, onTab, cuentas }) {
-    const caja = useRef(null);
-    const [marca, setMarca] = useState(null);
-    useLayoutEffect(() => {
-        const medir = () => {
-            const b = caja.current?.querySelector('[aria-selected="true"]');
-            if (b) setMarca({ left: b.offsetLeft, width: b.offsetWidth });
-        };
-        medir();
-        const ro = new ResizeObserver(medir);
-        if (caja.current) ro.observe(caja.current);
-        return () => ro.disconnect();
-    }, [tab, cuentas.cerrada, cuentas.tomada, cuentas.no_tomada]);
-    const conFlechas = (e) => {
-        const paso = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!paso) return;
-        e.preventDefault();
-        const sig = PESTANAS[(PESTANAS.indexOf(tab) + paso + PESTANAS.length) % PESTANAS.length];
-        onTab(sig);
-        requestAnimationFrame(() => caja.current?.querySelector('[aria-selected="true"]')?.focus());
-    };
-    return (
-        <div ref={caja} className={`sg-tabs sg-tabs--${TIPOS[tab].cls}`} role="tablist" aria-label="Seguimientos" onKeyDown={conFlechas}>
-            {marca && <span className="sg-tabs__marca" aria-hidden="true" style={{ transform: `translateX(${marca.left}px)`, width: marca.width }} />}
-            {PESTANAS.map(t => {
-                const T = TIPOS[t];
-                return (
-                    <button key={t} type="button" role="tab" id={`sg-tab-${t}`} aria-selected={tab === t} aria-controls="sg-panel" tabIndex={tab === t ? 0 : -1}
-                        aria-label={`${T.pestana} · ${cuentas[t]}`} className="sg-tab" onClick={() => onTab(t)}>
-                        <T.Icono size={15} aria-hidden="true" /><span>{T.pestana}</span><b>{cuentas[t]}</b>
-                    </button>
-                );
-            })}
-        </div>
-    );
-}
-
 // `refreshKey` sube desde CloserWorkflowPage cada vez que una acción toca el mazo (resolver un
 // seguimiento, programar el siguiente, registrar una venta...). Sin esa señal, el panel se
 // quedaba con la lista vieja y el seguimiento recién hecho solo desaparecía al recargar la página.
 // `onTopPending` (opcional): a quién seguir primero, con la misma prioridad que ya usa esta
 // pestaña (cobros -> hot -> fríos) — lo consume "Tu siguiente paso" en CloserWorkflowPage.
+// Desde el 28/12/2026 (ADR-W694) acá quedan solo los cobros: las llamadas tomadas y sin tomar son «Seguimientos» de Sales
+// Maximization, y a esto se llega desde Cash («Cuotas por vencer»).
 // `rielPool`: el nodo del riel derecho donde van las estadísticas (null con el riel cerrado).
 const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead, refreshKey = 0, onTopPending, rielPool = null }) => {
     // Lo último que se vio de este día (cacheDeVistas): al volver a la pestaña se ve al instante, sin
@@ -91,12 +56,11 @@ const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead,
     const [goal, setGoal] = useState(recuerdo?.goal || { hechos: 0, meta: 50, faltan: 50, pct: 0 });
     const [earnings, setEarnings] = useState(leerCache('closer:ganancias')?.datos || null);
     const [loading, setLoading] = useState(!recuerdo);
-    const [tab, setTab] = useState(() => { const t = localStorage.getItem('seguir:pestana'); return PESTANAS.includes(t) ? t : 'cerrada'; });
-    const elegirTab = useCallback((t) => { setTab(t); localStorage.setItem('seguir:pestana', t); }, []);
-    // El riel pide ver el pool sin fecha de una pestaña: sube su contador y la tabla suma «Sin fecha» a su regla «Cuándo».
-    const [verPoolDe, setVerPoolDe] = useState({ cerrada: 0, tomada: 0, no_tomada: 0 });
+    const navigate = useNavigate();
+    // El riel pide ver el pool sin fecha: sube este contador y la tabla suma «Sin fecha» a su regla «Cuándo».
+    const [verPool, setVerPool] = useState(0);
     const [cash, setCash] = useState(null);
-    // La barra de arriba del espacio del closer (`#ws-barra`): ahí van las pestañas; sin ella, sobre la tabla.
+    // La barra de arriba del espacio del closer (`#ws-barra`): ahí van el título y el alcance; sin ella, sobre la tabla.
     const [arriba, setArriba] = useState(null);
     useEffect(() => { setArriba(document.getElementById('ws-barra')); }, []);
 
@@ -175,40 +139,26 @@ const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead,
     // "Llamadas cerradas" abre el modal de seguimiento de cobro (segventa: deuda, plan de
     // cuotas, "¿qué pasó con el cobro?") — mismo modal que el resto de seguimientos.
     const openLead = (item, tipo) => onOpenLead(buildLeadPayload(item, tipo));
-    // Desde el riel: ir a la pestaña con su pool sin fecha a la vista.
-    const verPool = (t) => {
-        elegirTab(t);
-        setVerPoolDe(prev => ({ ...prev, [t]: prev[t] + 1 }));
-    };
-
-    // Lo pendiente de cada pestaña, atrasado y de hoy; y lo que puede dejar todo lo asignado.
-    // En Cobros cuentan los clientes: los de las cuotas (vencidas o por vencer) más los cobros que no están ahí.
-    const pendientes = useMemo(() => Object.fromEntries(PESTANAS.map(t => {
-        const lista = (grouped[t] || []).filter(i => t !== 'cerrada' || !cash?.ids?.has(i.client_id));
-        const atrasados = lista.filter(i => (i.dias_retraso || 0) > 0).length;
-        const cuotas = t === 'cerrada' && cash ? { v: cash.nVencidos, r: cash.n - cash.nVencidos } : { v: 0, r: 0 };
-        return [t, { atrasados: atrasados + cuotas.v, hoy: lista.length - atrasados + cuotas.r }];
-    })), [grouped, cash]);
-    const comision = useMemo(() => PESTANAS.reduce((s, t) => s + (grouped[t] || []).reduce((x, i) => x + estimateEarning(i, t, earnings), 0), 0), [grouped, earnings]);
-    const cuentas = Object.fromEntries(PESTANAS.map(t => [t, pendientes[t].atrasados + pendientes[t].hoy]));
+    // Lo que puede dejar todo lo asignado de hoy.
+    const comision = useMemo(() => Object.keys(TIPOS).reduce((s, t) => s + (grouped[t] || []).reduce((x, i) => x + estimateEarning(i, t, earnings), 0), 0), [grouped, earnings]);
 
     const [barraAlcance, setBarraAlcance] = useState(null);
-    const pestanas = (
+    const barra = (
         <div className="sg-barra">
-            <Pestanas tab={tab} onTab={elegirTab} cuentas={cuentas} />
-            {tab === 'cerrada' && <div ref={setBarraAlcance} />}
+            <button type="button" className="sg-volver" onClick={() => navigate(`${RUTA}?s=cobros`)}><ArrowLeft size={16} aria-hidden="true" />Cobros</button>
+            <div ref={setBarraAlcance} />
         </div>
     );
     const riel = rielPool && createPortal(
-        <RailSeguir goal={goal} cash={cash} comision={comision} poolCounts={poolCounts} onPool={verPool} />, rielPool);
+        <RailSeguir goal={goal} cash={cash} comision={comision} sinFecha={poolCounts.cerrada || 0} onSinFecha={() => setVerPool(n => n + 1)} />, rielPool);
 
     return (
         <div className="space-y-5 sg-seguir">
-            {arriba ? createPortal(pestanas, arriba) : pestanas}
+            {arriba ? createPortal(barra, arriba) : barra}
             {riel}
-            <div id="sg-panel" role="tabpanel" aria-labelledby={`sg-tab-${tab}`} key={tab} className="sg-panel space-y-5">
+            <div className="sg-panel space-y-5">
                 {/* Cobros: primero las cuotas (vencidas, de hoy y de la semana); después, los cobros que no tienen cuota a la vista. */}
-                {tab === 'cerrada' && <CuotasPorCobrar busqueda={busqueda} limpiarBusqueda={limpiarBusqueda} barraAlcance={barraAlcance} refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />}
+                <CuotasPorCobrar busqueda={busqueda} limpiarBusqueda={limpiarBusqueda} barraAlcance={barraAlcance} refreshKey={refreshKey} onOpen={(item) => openLead(item, 'cerrada')} onResumen={setCash} />
                 {loading ? (
                     <Esqueleto rotulo="Cargando seguimientos…" className="cz-tabla-caja">
                         {[0, 1, 2, 3].map(i => (
@@ -219,14 +169,11 @@ const SeguimientosPane = ({ busqueda, limpiarBusqueda, selectedDate, onOpenLead,
                         ))}
                     </Esqueleto>
                 ) : (
-                    <SeguirTabla key={tab} busqueda={busqueda} tipo={tab} items={grouped[tab] || []} poolCount={poolCounts[tab] || 0}
-                        verPool={verPoolDe[tab]}
+                    <SeguirTabla busqueda={busqueda} tipo="cerrada" items={grouped.cerrada || []} poolCount={poolCounts.cerrada || 0} verPool={verPool}
                         earnings={earnings} onOpen={openLead} refreshKey={refreshKey} escalonar={hoyEntrando}
-                        excluir={tab === 'cerrada' ? cash?.ids || null : null} titulo={tab === 'cerrada' ? 'Otros cobros' : null} />
+                        excluir={cash?.ids || null} titulo="Otros cobros" />
                 )}
             </div>
-            {/* Las cuotas se piden aunque se esté en otra pestaña: el riel y la cuenta de «Cobros» salen de ahí. */}
-            {tab !== 'cerrada' && <div hidden><CuotasPorCobrar refreshKey={refreshKey} onOpen={() => {}} onResumen={setCash} /></div>}
         </div>
     );
 };

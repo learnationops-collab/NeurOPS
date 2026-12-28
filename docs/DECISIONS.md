@@ -6159,3 +6159,20 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - **Registrar pago o venta:** el botón del panel abre la ficha en su registro de siempre (`abrirEnVenta`), con sus permisos y sus pasos. Sin agenda, usa la entrada de «Declarar venta». Una agenda de triage también abre la venta si se la abrió para eso. Al registrar, el caso pasa a «Aceptó».
 - **Descartado:** guardar la lista de cada persona: se calcula de las ventas y las agendas, así cambia sola cuando paga. Repartir Cash entre dos personas: no se pidió.
 - **Consecuencias:** sin migración. `adelantos` es un protocolo nuevo con su propia etapa por persona. `/cash-protocol` no cambia y `/installments-protocol` abre Cuotas. Se corrige que un cobro agendado sumaba dos veces la misma cuota. Un split sin fechas cargadas no aparece en Cuotas: no se sabe cuándo vence.
+\n
+## ADR-W694: Sales Maximization se trabaja en las horas sin llamadas: calendario, checklist, Flowmodoro, Seguimientos y tablero de la dirección
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Extiende** ADR-W693. **Enmienda** ADR-W241 y W257 («Seguir» sale del mazo). **Subsistema:** Sales Maximization (`pages/protocolo/`, `salesMax/`), Llamadas (`closer/llamadas`), dashboard comercial, `/api/sales-max` (`sales_max_*`).
+- **Contexto:** Mario pidió que los horarios disponibles sin llamada tengan un trabajo asignado: primero el cash, después las tareas y al final el reporte. También que Marlon pueda sumar tareas y ver cuánto tiempo le dedicó cada persona y qué hizo, y que «Seguir» use la tabla de esta app.
+- **Decisión:**
+  - **Calendario:** cada franja de Disponibilidad sin llamada de 20 minutos o más es un evento «Sales Maximization». No se guarda: es el horario menos las llamadas vigentes y lo que bloquea Leadership. Muestra las tareas pendientes y el tiempo del día. Tocarlo abre el checklist de ese día.
+  - **Hoy**, la primera sección del dock: 1. Cash collected (Cash, Sales calls y Seguimientos, con lo que falta de cada uno), 2. Tareas, 3. Reporte. «Empezar» abre a las personas de a una: al marcar qué pasó, sigue la próxima.
+  - **Flowmodoro:** cuenta hacia arriba por cola y al parar propone un descanso de la quinta parte. Flota en el resto de Work. El navegador avisa cada minuto: si se cierra, el tiempo termina en el último aviso. Simulando a alguien no corre.
+  - **Seguimientos**, sección nueva con los tabs Tomadas y Sin tomar: los mismos casos y las mismas reglas de «Seguir», con el motivo de no cierre (logística o miedo) a la vista. Tocar una fila abre la ficha en «¿Qué pasó con este contacto?».
+  - **Tareas:** cada persona suma las suyas; la dirección, a uno o a varios, con aviso. Lo que no se hizo pasa al día siguiente.
+  - **Dirección:** Dashboard comercial › Sales Maximization: por persona, tiempo dedicado sobre sus horas libres, contactos, respuestas, cierres y tareas, en el día de esa persona. La ven la dirección comercial y admin.
+  - La ruta es `/sales-maximization`. `/cash-protocol`, `/installments-protocol` y los links de «Seguir» redirigen.
+- **Criterio:** «contactos» son personas distintas del día: un paso marcado en Cash o Sales calls, o el último contacto de una agenda. El tiempo de Cash incluye señas, adelantos y upsells; el de Sales calls, Calls y Viejos.
+- **Descartado:** leer el Google Calendar de cada persona para los huecos: una consulta por persona haría lento el calendario del equipo. Tablas nuevas: las tareas van en `tasks` y el tiempo en `notes`, con su propio `target_type`.
+- **Qué se pierde (nombrado):** del mazo salen las pestañas Tomadas y Sin tomar de «Seguir», su resumen al costado, «Hechos hoy» y el grupo «Sin fecha» del triage (ahora es la etapa «Espera fecha»). Quien había reordenado el dock del mazo no ve ese orden adentro de Sales Maximization. El «No respondió» de la fila no manda el aviso de seguimiento a Discord; reportado desde la ficha, sí. El tour del triage ya no muestra «Seguir».
+- **Consecuencias:** sin migración. Los cobros por vencer siguen en el mazo y se abren desde Cash («Cuotas por vencer»). Quien no cargó su Disponibilidad no ve huecos.

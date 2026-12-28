@@ -1,0 +1,117 @@
+/* Sales Maximization de la dirección (ADR-W694). Cuelga de `.dc-shell` y usa sus tokens. La línea del día es de salesMax.css. */
+.dc-shell .sme{display:grid;gap:var(--s4);padding-bottom:120px}
+.dc-shell .sme-cifras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dc-shell .sme-cifra{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:start;gap:6px 12px;padding:16px;border-radius:22px;background:var(--mat-1);border:1px solid var(--border-subtle);animation:sme-sube .4s cubic-bezier(.22,.7,.2,1) var(--d,0ms) backwards}
+.dc-shell .sme-cifra > span:nth-child(2){display:grid;gap:3px;min-width:0}
+.dc-shell .sme-cifra small{font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-cifra b{font-size:23px;font-weight:900;letter-spacing:-.035em;line-height:1.05;white-space:nowrap}
+.dc-shell .sme-cifra em{grid-column:2;font-style:normal;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;color:color-mix(in srgb,var(--c) 72%,var(--text-on-surface));background:color-mix(in srgb,var(--c) 20%,transparent)}
+.dc-shell .panel.sme-panel{padding:0;overflow:hidden}
+.dc-shell .sme-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px}
+.dc-shell :is(.sme,.sme-modal) .ui-btn.ui-btn{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700}
+.dc-shell .sme-tabla{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+.dc-shell .sme-tabla thead th{padding:0;text-align:left;border-block:1px solid var(--border-subtle)}
+.dc-shell .sme-tabla thead th:is([data-c="contactos"],[data-c="respuestas"]){width:116px}
+.dc-shell .sme-tabla thead th:is([data-c="cierres"],[data-c="tareas"]){width:98px}
+.dc-shell .sme-tabla thead th[data-c="nombre"]{width:27%}
+.dc-shell .sme-tabla thead button{display:flex;align-items:center;gap:3px;width:100%;height:38px;padding:0 10px;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-tabla thead button svg{opacity:0;transition:opacity .16s}
+.dc-shell .sme-tabla thead button:hover svg{opacity:.6}
+.dc-shell .sme-tabla thead th[aria-sort="descending"] button{color:var(--text-on-surface)}
+.dc-shell .sme-tabla thead th[aria-sort="descending"] svg{opacity:1;color:var(--brand-secondary)}
+.dc-shell .sme-tabla .sme-c-tilde{width:48px;padding:0 0 0 18px}
+.dc-shell .sme-tabla .sme-c-ir{width:56px;padding-right:14px;text-align:right}
+.dc-shell .sme-tilde{position:relative;appearance:none;display:block;flex:none;width:18px;height:18px;margin:0;border-radius:6px;border:1.5px solid var(--border-control);background:var(--bg-input);cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s}
+.dc-shell .sme-tilde::after{content:'';position:absolute;inset:-11px}
+.dc-shell .sme-tilde:hover{border-color:var(--brand-secondary)}
+.dc-shell .sme-tilde:active{transform:scale(.9)}
+.dc-shell .sme-tilde:focus-visible{outline:2px solid var(--brand-secondary);outline-offset:2px}
+.dc-shell .sme-tilde:is(:checked,:indeterminate){border-color:transparent;background:var(--brand-secondary) center/100% 100%}
+.dc-shell .sme-tilde:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23020617' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 9.2 3 3 6-6.4'/%3E%3C/svg%3E")}
+.dc-shell .sme-tilde:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' stroke='%23020617' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 9h8'/%3E%3C/svg%3E")}
+.dc-shell .sme-tabla tbody{animation:sme-sube .35s cubic-bezier(.22,.7,.2,1) var(--d,0ms) backwards}
+.dc-shell .sme-tabla tbody > tr:first-child{cursor:pointer;transition:background-color .14s}
+.dc-shell .sme-tabla tbody > tr:first-child:hover{background:var(--mat-1)}
+.dc-shell .sme-tabla tbody.sme-elegida > tr:first-child{background:color-mix(in srgb,var(--brand-secondary) 9%,transparent)}
+.dc-shell .sme-tabla tbody + tbody > tr:first-child > *{border-top:1px solid var(--border-subtle)}
+.dc-shell .sme-tabla tbody > tr:first-child > *{height:66px;padding:0 10px;text-align:left;font-weight:700}
+.dc-shell .sme-tabla tbody > tr:first-child > .sme-c-tilde{padding:0 0 0 18px}
+.dc-shell .sme-tabla td small{margin-left:5px;font-size:12px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-tabla td > i{font-style:normal;color:var(--text-muted-40)}
+.dc-shell .sme-quien{display:flex;align-items:center;gap:11px;min-width:0}
+.dc-shell .sme-quien > span:last-child{display:grid;gap:2px;min-width:0}
+.dc-shell .sme-quien b{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .sme-quien em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--text-muted);white-space:nowrap}
+.dc-shell .sme-quien .sme-ahora{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:color-mix(in srgb,var(--c) 70%,var(--text-on-surface))}
+.dc-shell .sme-ahora i{width:7px;height:7px;border-radius:50%;background:var(--c);animation:sm-late 1.8s ease-in-out infinite}
+.dc-shell .sme-tiempo{display:flex;align-items:baseline;margin-bottom:7px;white-space:nowrap}
+.dc-shell .sme-barra{display:flex;gap:2px;height:8px;border-radius:99px;overflow:hidden;background:var(--hundido)}
+.dc-shell .sme-barra i{min-width:3px;background:var(--c);transition:width .6s cubic-bezier(.22,.7,.2,1)}
+.dc-shell .sme-c-ir button{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--text-muted)}
+.dc-shell .sme-c-ir button:hover{background:var(--mat-1);color:var(--text-on-surface)}
+.dc-shell .sme-c-ir svg{transition:transform .25s cubic-bezier(.22,.7,.2,1)}
+.dc-shell .sme-abierta .sme-c-ir svg{transform:rotate(180deg)}
+.dc-shell .sme-det > td{padding:0 18px 20px}
+.dc-shell .sme-detalle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;padding:18px;border-radius:20px;background:var(--hundido);border:1px solid var(--border-subtle);animation:sme-sube .3s cubic-bezier(.22,.7,.2,1) backwards}
+.dc-shell .sme-tiempos{grid-column:1 / -1;display:grid;gap:14px}
+.dc-shell .sme-detalle .sm-dia-pista{background:var(--mat-1)}
+.dc-shell .sme-usos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-usos li{display:inline-flex;align-items:center;gap:8px}
+.dc-shell .sme-usos i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.dc-shell .sme-usos b{color:var(--text-on-surface)}
+.dc-shell .sme-dias{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:260px;overflow-y:auto}
+.dc-shell .sme-dias li{display:grid;grid-template-columns:62px minmax(0,1fr) 84px;align-items:center;gap:12px;font-size:13px;font-weight:600;color:var(--text-muted)}
+.dc-shell .sme-dias .sme-barra{background:none}
+.dc-shell .sme-dias b{text-align:right;color:var(--text-on-surface)}
+.dc-shell .sme-col{display:grid;align-content:start;gap:8px;min-width:0}
+.dc-shell .sme-col h3{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:0;font-size:15px;font-weight:800}
+.dc-shell .sme-col h3 > span{font-size:13px;font-weight:700;color:var(--text-muted)}
+.dc-shell :is(.sme-tareas,.sme-hechos){list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.dc-shell .sme-tareas li{display:flex;align-items:center;gap:8px;border-radius:12px;padding:0 4px 0 8px}
+.dc-shell .sme-tareas li:hover{background:var(--mat-1)}
+.dc-shell .sme-tareas label{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:40px;font-size:14px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.dc-shell .sme-tareas small{margin-left:8px;font-size:12px;font-weight:500;color:var(--text-muted)}
+.dc-shell .sme-hecha label > span{color:var(--text-muted);text-decoration:line-through}
+.dc-shell .sme-hechos button{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 8px;border-radius:12px;text-align:left;font-size:13.5px;font-weight:600}
+.dc-shell .sme-hechos button:not(:disabled):hover{background:var(--mat-1)}
+.dc-shell .sme-hechos svg{color:color-mix(in srgb,var(--c) 74%,var(--text-on-surface))}
+.dc-shell .sme-hechos b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-shell .sme-hechos span{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.dc-shell .sme-hechos time{font-size:12.5px;color:var(--text-muted)}
+.dc-shell .sme-nada{margin:0;font-size:13.5px;font-weight:500;color:var(--text-muted)}
+.dc-shell .sme-form{display:grid;gap:14px;margin-top:6px}
+.dc-shell .sme-form-f{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700}
+.dc-shell .sme-todos{font-size:13px;font-weight:700;color:var(--brand-secondary)}
+.dc-shell .sme-gente{display:flex;flex-wrap:wrap;gap:8px;max-height:212px;overflow-y:auto}
+.dc-shell .sme-gente button{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 8px;border-radius:99px;font-size:13.5px;font-weight:600;background:var(--hundido);border:1px solid var(--border-subtle);transition:border-color .15s,background-color .15s,transform .15s}
+.dc-shell .sme-gente button:active{transform:scale(.97)}
+.dc-shell .sme-gente button[aria-pressed="true"]{border-color:var(--brand-secondary);background:color-mix(in srgb,var(--brand-secondary) 16%,transparent)}
+.dc-shell .sme-ok{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--ink,#050413);background:var(--brand-secondary)}
+.dc-shell .sme-dia{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dc-shell .sme-pie{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+@keyframes sme-sube{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:1180px){.dc-shell .sme-cifras{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .dc-shell .sme-cifras{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dc-shell .sme-cifra{padding:12px;border-radius:18px;gap:4px 10px}
+  .dc-shell .sme-cifra:first-child{grid-column:1 / -1}
+  .dc-shell .sme-cifra b{font-size:20px}
+  .dc-shell .sme-ico{width:34px;height:34px;border-radius:11px}
+  /* Cada persona en dos renglones: quién y su tiempo; abajo, sus números. */
+  .dc-shell .sme-tabla,.dc-shell .sme-tabla tbody{display:block}
+  .dc-shell .sme-tabla thead{display:none}
+  .dc-shell .sme-tabla tbody > tr:first-child{display:grid;grid-template-columns:40px minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.8fr) minmax(0,.95fr) 40px;align-items:center;gap:10px 0;padding:12px 10px 14px}
+  .dc-shell .sme-tabla tbody + tbody{border-top:1px solid var(--border-subtle)}
+  .dc-shell .sme-tabla tbody > tr:first-child > *{height:auto;padding:0!important;border:0!important;width:auto}
+  .dc-shell .sme-tabla tbody > tr:first-child > th{grid-column:2 / 6}
+  .dc-shell .sme-tabla tbody > tr:first-child > .sme-c-ir{grid-row:1;grid-column:6}
+  .dc-shell .sme-tabla tbody > tr:first-child > [data-c="dedicado"]{grid-column:2 / -1}
+  .dc-shell .sme-tabla tbody > tr:first-child > [data-n]::before{content:attr(data-n);display:block;font-size:11.5px;font-weight:600;color:var(--text-muted)}
+  .dc-shell .sme-tabla tbody > tr:first-child > [data-n="Contactos"]{grid-column:2}
+  .dc-shell .sme-det{display:block}
+  .dc-shell .sme-det > td{display:block;padding:0 10px 14px}
+  .dc-shell .sme-detalle{grid-template-columns:minmax(0,1fr);padding:14px}
+  .dc-shell .sme-form .ui-input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.dc-shell :is(.sme-cifra,.sme-tabla tbody,.sme-detalle,.sme-ahora i){animation:none}.dc-shell .sme-barra i{transition:none}}

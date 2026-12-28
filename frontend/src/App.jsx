@@ -37,6 +37,7 @@ import AgendasV2Publica from './pages/agendas_v2/AgendasV2Publica';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import ProtocoloPage from './pages/protocolo/ProtocoloPage';
+import PastillaFoco from './salesMax/PastillaFoco';
 import WorkshopPage from './pages/workshop/WorkshopPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
@@ -76,6 +77,12 @@ const ProtectedRoute = ({ children, roles = [], permitir = null }) => {
 const RUTAS_PUBLICAS = ['/instalar', '/agendas-v2/agenda', '/book/', '/politica-de-privacidad', '/privacy-policy', '/eliminacion-de-datos', '/terminos-de-servicio', '/terms-of-service'];
 const esRutaPublica = (pathname) => RUTAS_PUBLICAS.some((r) => pathname === r || pathname.startsWith(r.endsWith('/') ? r : r + '/'));
 
+// Los links guardados de Cash Protocol siguen abriendo la misma sección (sin `s`, abría en Cash).
+function ACashProtocol() {
+  const { search } = useLocation();
+  return <Navigate to={`/sales-maximization${search.includes('s=') ? search : '?s=cobros'}`} replace />;
+}
+
 function SoloInterno({ children }) {
   const { pathname } = useLocation();
   return esRutaPublica(pathname) ? null : children;
@@ -101,6 +108,7 @@ function App() {
           <SoloInterno>
             <BugReportWidget />
             <HostVentanas />
+            <PastillaFoco />
             <CentroDeAvisos />
             <BibliotecaGuias />
             <EditorGuias />
@@ -256,9 +264,10 @@ function App() {
             <Route path="/admin/otras" element={<Navigate replace to="/marketing?s=otras" />} />
             {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
             <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />
-            {/* Sales Maximization (ADR-W669 y W693), antes Cash Protocol e Installments Protocol: una pantalla con su dock, sin MainLayout. */}
-            <Route path="/cash-protocol" element={<ProtectedRoute><ProtocoloPage /></ProtectedRoute>} />
-            <Route path="/installments-protocol" element={<Navigate to="/cash-protocol?s=installments" replace />} />
+            {/* Sales Maximization (ADR-W669, W693 y W694; hasta el 28/12/2026, Cash Protocol): la misma pantalla con su dock, sin MainLayout. */}
+            <Route path="/sales-maximization" element={<ProtectedRoute><ProtocoloPage /></ProtectedRoute>} />
+            <Route path="/cash-protocol" element={<ACashProtocol />} />
+            <Route path="/installments-protocol" element={<Navigate to="/sales-maximization?s=installments" replace />} />
             {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent). */}
             {/* Marketing › Producción (t5 de Ventas 17/12): Learnation Marketing en React. Entra quien tiene Learnation Marketing. */}
             <Route

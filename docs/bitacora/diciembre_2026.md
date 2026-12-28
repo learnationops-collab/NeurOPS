@@ -2064,3 +2064,11 @@
 - Lista nueva de adelantos y upsells: quienes están al día con cuotas por venir y quienes ya pagaron todo.
 - «Registrar pago» y «Registrar venta» desde el panel, con el registro de siempre de la ficha ([PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).
 - Arreglo: un cobro agendado sumaba dos veces la misma cuota en lo vencido ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).
+\n
+### 28/12/2026 · Sales Maximization en las horas sin llamadas (ADR-W694)
+- En Llamadas › Calendario, cada horario disponible sin llamada aparece como «Sales Maximization», con las tareas pendientes y el tiempo del día ([HuecosSalesMax.jsx](../../frontend/src/pages/closer/llamadas/HuecosSalesMax.jsx), [sales_max_bloques.py](../../app/services/sales_max_bloques.py)). Tocarlo abre el checklist de ese día.
+- Sección nueva «Hoy»: cash collected, tareas y reporte. «Empezar» lleva de a una persona y pasa sola a la siguiente ([Hoy.jsx](../../frontend/src/pages/protocolo/Hoy.jsx), [Avance.jsx](../../frontend/src/pages/protocolo/Avance.jsx)).
+- Flowmodoro que mide el tiempo de cada cola y sigue a la vista en el resto de Work ([Flowmodoro.jsx](../../frontend/src/salesMax/Flowmodoro.jsx), [sales_max_service.py](../../app/services/sales_max_service.py)).
+- «Seguir» pasa del mazo a la sección «Seguimientos», con Tomadas y Sin tomar en la misma tabla y el motivo de no cierre, para closers y triage ([listas.js](../../frontend/src/pages/protocolo/listas.js), [sales_max_seguimientos.py](../../app/services/sales_max_seguimientos.py)). Los links guardados llevan ahí.
+- Dashboard comercial › «Sales Maximization»: tiempo dedicado y lo que hizo cada persona, y tareas para una o varias ([SalesMaxEquipo.jsx](../../frontend/src/pages/comercial/components/salesMax/SalesMaxEquipo.jsx), [sales_max_equipo.py](../../app/services/sales_max_equipo.py)).
+- La app abre en `/sales-maximization`; `/cash-protocol` redirige.

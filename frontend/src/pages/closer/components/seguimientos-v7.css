@@ -51,7 +51,6 @@
 .sg-sec--cuotas .cz-cliente small{color:var(--cl-gris,#93a4c3)}
 .sg-sec--cuotas .cz-tipo span{letter-spacing:.02em;text-transform:none;font-size:12px}
 @media(prefers-reduced-motion:no-preference){
-  .sg-tab[aria-selected="true"] svg{animation:sg-icono .36s ease-out}
   @keyframes sg-icono{from{transform:translateY(2px) rotate(-12deg)}60%{transform:translateY(-2px)}}
 }
 .sg-cuotas__filtros{margin-bottom:12px}
@@ -134,26 +133,11 @@
 .pu-cobro__pie{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .pu-cobro__pie small{margin-right:auto;font-size:12px;font-weight:700;color:var(--cl-aviso,#F3D08A)}
 
-/* ---------- Seguir en pestañas y tablas (ADR-W573) ---------- */
-/* Pestañas: en la barra de arriba. La marca se desliza hasta la elegida y toma el color del tipo. */
-.sg-tabs{position:relative;display:inline-flex;align-items:center;gap:6px;max-width:100%}
-.sg-tabs__marca{
-  position:absolute;bottom:0;left:0;height:2px;border-radius:2px;background:#ff3fa4;
-  transition:transform .24s ease,width .24s ease;pointer-events:none;
-}
-.sg-tab{
-  all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;
-  height:44px;gap:8px;padding:0 14px;color:var(--cl-gris,#acb8d0);font-size:13px;font-weight:600;white-space:nowrap;
-}
-.sg-tab:hover,.sg-tab[aria-selected="true"]{color:var(--cl-texto,white)}
-.sg-tab[aria-selected="true"] svg{color:var(--cl-rosa,#ffa2d3)}
-.sg-tab b{
-  min-width:23px;padding:3px 7px;text-align:center;border-radius:99px;
-  font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(var(--cl-tinta,255,255,255),0.0588);
-}
-.sg-tab[aria-selected="true"] b{background:#ff3fa423;color:var(--cl-rosa,#ffb9df)}
-.sg-tab:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}
-.sg-seguir > .sg-tabs{margin-top:16px}
+/* ---------- Cobros: la barra y las tablas (ADR-W573) ---------- */
+.sg-volver{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 6px;font-size:15px;font-weight:800;color:var(--cl-texto,#fff);white-space:nowrap}
+.sg-volver svg{color:var(--cl-gris,#acb8d0);transition:transform .2s ease}
+.sg-volver:hover svg{transform:translateX(-3px);color:var(--cl-rosa,#ffa2d3)}
+.sg-volver:focus-visible{outline:2px solid #3B82F6;outline-offset:2px;border-radius:8px}
 .sg-panel{animation:sg-panel .34s cubic-bezier(.16,1,.3,1) both}
 @keyframes sg-panel{from{opacity:0;transform:translateY(8px)}}
 
@@ -243,14 +227,11 @@
 @media (max-width:760px){
   .st{padding:14px 10px}
   .st-tabla th:nth-child(3),.st-tabla td:nth-child(3),.st-tabla th:nth-child(5),.st-tabla td.st-llamada,.st-lead small{display:none}
-  .sg-tab{padding:0 5px;gap:4px;font-size:12px}
-  .sg-tab span{display:none}
-  .sg-tab[aria-selected="true"] span{display:inline}
 }
 @media (prefers-reduced-motion:reduce){
-  .sg-tabs__marca,.rs-anillo__arco{transition:none}
+  .rs-anillo__arco{transition:none}
   .sg-panel,.st-filtros > *,.sg-cuotas__filtros > *,.st-cuenta b,.rs-anillo__arco,.rs-apilada i{animation:none}
-  .sg-tab svg,.rs-pool__b:hover:not(:disabled){transform:none}
+  .rs-pool__b:hover:not(:disabled){transform:none}
 }
 @media (max-width:760px){.st-tabla .estado-v6{white-space:nowrap}.st-tabla .estado-v6 > span{overflow-wrap:normal}}
 

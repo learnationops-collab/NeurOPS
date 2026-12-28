@@ -1,6 +1,7 @@
 // Calendario de Llamadas (ADR-W441): de 1 a 9 días, sobre el mismo calendario de Confirmar. Cada llamada lleva
-// el color de su estado (lo mío) o el de su closer (todo el equipo), y una etiqueta con lo que pasó.
-import { useLayoutEffect, useRef } from 'react';
+// el color de su estado (lo mío) o el de su closer (todo el equipo), y una etiqueta con lo que pasó. Los horarios disponibles
+// sin llamada son «Sales Maximization» (ADR-W694).
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { PhoneCall } from 'lucide-react';
 import { Calendar, CalendarEvent, calendarY } from '../../../components/standard';
 import { viewerTimezoneLabel } from '../../../utils/datetime';
@@ -8,10 +9,12 @@ import { DURACION, ubicar } from '../confirmar/VistaCalendario';
 import { cuandoEs } from '../confirmar/propiedades';
 import { TONO_SEGMENTO } from '../confirmar/Celda';
 import { ESTADOS, estadoDeLlamada, primerNombre } from './estado';
+import HuecosDelDia, { huecosPorDia } from './HuecosSalesMax';
 
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const SIN_HUECOS = [];
 const HECHAS = new Set(['asistio', 'segunda', 'no_show', 'cancelo']);
 
 function Etiquetas({ a, estado, persona, equipo }) {
@@ -27,7 +30,8 @@ function Etiquetas({ a, estado, persona, equipo }) {
     );
 }
 
-export default function LlamadasCalendario({ filas, periodo, hoy, ahora, alto, equipo, personas, seleccionada, onAbrir }) {
+/** `huecos`: { bloques, dia(iso) } de `useBloques`. `deQuien`: el nombre si son de otra persona. `onHueco(iso)`: abre ese día; sin él, solo se ven. */
+export default function LlamadasCalendario({ filas, periodo, hoy, ahora, alto, equipo, personas, seleccionada, onAbrir, huecos, deQuien = null, onHueco }) {
     const caja = useRef(null);
     const nDias = periodo.dias.length;
     const ahoraMin = (() => { const d = new Date(ahora); return d.getHours() * 60 + d.getMinutes(); })();
@@ -37,8 +41,10 @@ export default function LlamadasCalendario({ filas, periodo, hoy, ahora, alto, e
     filas.forEach(a => { const c = cuandoEs(a); if (!porDia.has(c.dia)) porDia.set(c.dia, []); porDia.get(c.dia).push({ a, minuto: c.minuto, hora: c.hora }); });
     const claves = periodo.dias.map(iso);
     const minutos = claves.flatMap(k => (porDia.get(k) || []).map(x => x.minuto));
-    const desde = Math.max(0, Math.min(8, Math.floor(Math.min(...minutos, 8 * 60) / 60)));
-    const hasta = Math.min(24, Math.max(21, Math.ceil((Math.max(...minutos, 0) + DURACION) / 60)));
+    const libres = useMemo(() => huecosPorDia(huecos.bloques), [huecos.bloques]);
+    const aLaVista = claves.flatMap(k => libres[k] || SIN_HUECOS);
+    const desde = Math.max(0, Math.min(8, Math.floor(Math.min(...minutos, ...aLaVista.map(h => h.a), 8 * 60) / 60)));
+    const hasta = Math.min(24, Math.max(21, Math.ceil(Math.max(...minutos.map(m => m + DURACION), ...aLaVista.map(h => h.b), 0) / 60)));
 
     const days = periodo.dias.map((d, i) => {
         const k = claves[i], del = porDia.get(k) || [];
@@ -47,21 +53,22 @@ export default function LlamadasCalendario({ filas, periodo, hoy, ahora, alto, e
         return { key: k, weekday: DIAS[d.getDay()], number: d.getDate(), today: k === hoy, caption, finde: d.getDay() % 6 === 0 };
     });
 
-    // Arranca una hora antes de ahora si hoy está a la vista; si no, en la primera llamada.
-    const primera = minutos.length ? Math.min(...minutos) : null;
+    // Arranca una hora antes de ahora si hoy está a la vista; si no, en lo primero del día.
+    const primera = minutos.length || aLaVista.length ? Math.min(...minutos, ...aLaVista.map(h => h.a)) : null;
     const hoyVisible = claves.includes(hoy);
     useLayoutEffect(() => {
         if (!caja.current) return;
         const objetivo = hoyVisible ? ahoraMin - 60 : primera != null ? primera - 30 : 9 * 60;
         caja.current.scrollTop = Math.max(0, calendarY(objetivo, desde, alto));
-    }, [periodo.rotulo, alto, nDias, equipo]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [periodo.rotulo, alto, nDias, equipo, desde]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <div ref={caja} className={`cv-semana cv-cal ll-cal cv-cal--d${nDias}${nDias >= 5 ? ' cv-cal--angosto' : ''}`}>
             <Calendar days={days} startHour={desde} endHour={hasta} hourHeight={alto} zoneLabel={viewerTimezoneLabel()} minWidth={nDias >= 5 ? 860 : 0}
                 nowMinutes={ahoraMin}
                 columnProps={(day) => ({ 'data-finde': day.finde || undefined })}
-                renderColumn={(day) => ubicar(porDia.get(day.key) || []).map(({ a, minuto, hora, izq, ancho, carril }) => {
+                renderColumn={(day) => [libres[day.key] && <HuecosDelDia key="huecos" huecos={libres[day.key]} info={huecos.dia(day.key)} ahora={ahora}
+                    desde={desde} hasta={hasta} alto={alto} quien={deQuien} onAbrir={onHueco && (() => onHueco(day.key))} />, ubicar(porDia.get(day.key) || []).map(({ a, minuto, hora, izq, ancho, carril }) => {
                     const estado = estadoDeLlamada(a, ahora);
                     const persona = color.get(String(a.closer_id));
                     const tono = equipo && persona ? persona.color : ESTADOS[estado].color;
@@ -80,7 +87,7 @@ export default function LlamadasCalendario({ filas, periodo, hoy, ahora, alto, e
                                 tooltip={`${nombre} · ${hora}|${ESTADOS[estado].titulo}${quien}`} />
                         </div>
                     );
-                })} />
+                })]} />
         </div>
     );
 }

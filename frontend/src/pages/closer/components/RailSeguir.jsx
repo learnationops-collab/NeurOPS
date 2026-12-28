@@ -109,34 +109,28 @@ function Cash({ cash, comision }) {
     );
 }
 
-function SinFecha({ counts, onPool }) {
-    const total = Object.keys(TIPOS).reduce((s, t) => s + (counts[t] || 0), 0);
-    if (!total) return null;
+function SinFecha({ n, onVer }) {
+    if (!n) return null;
+    const T = TIPOS.cerrada;
     return (
         <section className="rail-sec">
             <h3 className="rail-h">Sin fecha</h3>
             <div className="rs-pool">
-                {Object.keys(TIPOS).map(t => {
-                    const T = TIPOS[t];
-                    return (
-                        <button key={t} type="button" className={`rs-pool__b rs-fila--${T.cls}`} disabled={!counts[t]} onClick={() => onPool(t)}
-                            title={`${T.pestana}: ver los ${counts[t] || 0} sin fecha`} aria-label={`${T.pestana} sin fecha: ${counts[t] || 0}`}>
-                            <T.Icono size={15} aria-hidden="true" /><b>{counts[t] || 0}</b><ChevronRight size={13} className="rs-pool__ir" aria-hidden="true" />
-                        </button>
-                    );
-                })}
+                <button type="button" className={`rs-pool__b rs-fila--${T.cls}`} onClick={onVer} title={`Ver los ${n} cobros sin fecha`} aria-label={`Cobros sin fecha: ${n}`}>
+                    <T.Icono size={15} aria-hidden="true" /><b>{n}</b><ChevronRight size={13} className="rs-pool__ir" aria-hidden="true" />
+                </button>
             </div>
         </section>
     );
 }
 
-export default function RailSeguir({ goal, cash, comision, poolCounts, onPool }) {
+export default function RailSeguir({ goal, cash, comision, sinFecha, onSinFecha }) {
     return (
         <>
             <Objetivo goal={goal} />
             <Contactos goal={goal} />
             <Cash cash={cash} comision={comision} />
-            <SinFecha counts={poolCounts} onPool={onPool} />
+            <SinFecha n={sinFecha} onVer={onSinFecha} />
         </>
     );
 }

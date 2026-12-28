@@ -5,7 +5,7 @@
    Colores de etapa: categóricos, validados con el script de dataviz en el orden del protocolo; cada etapa lleva además
    ícono y nombre, nunca solo el color. Orden validado: bandeja, contactado, propuesta, grupo, seguimiento (ADR-W677). */
 .thalamus.cprot,.dc-shell .pt-ventana{
-  --pt-bandeja:#FF3FA4; --pt-contactado:#17A2B8; --pt-propuesta:#8B6CF0; --pt-acepto:#3B9555; --pt-grupo:#3B9555; --pt-seguimiento:#317DE9;
+  --pt-bandeja:#FF3FA4; --pt-contactado:#17A2B8; --pt-propuesta:#8B6CF0; --pt-acepto:#3B9555; --pt-grupo:#3B9555; --pt-seguimiento:#317DE9; --pt-espera:#C06F0A;
   --pt-agendada:#C06F0A; --pt-ganado:#3B9555; --pt-apagado:var(--idle,#8A90B0); --pt-salio:var(--idle,#8A90B0);
   --crecer:cubic-bezier(.22,.7,.2,1); --gradient-brand:linear-gradient(135deg,#FF3FA4 0%,#FF6AD5 100%);
   --pt-lado:330px;
