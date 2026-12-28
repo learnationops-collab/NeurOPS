@@ -1,16 +1,19 @@
 // La pantalla del Portal, con el formato de la referencia de Learnation Holding: la hora arriba a la
-// izquierda, la marca a la derecha, el isotipo con sus anillos, un saludo con el primer nombre que entra
-// letra por letra y una tarjeta por opción, cada una con su color. La usan el Portal (Portal.jsx: roles,
+// izquierda (RelojEntrada), el isotipo con sus anillos, un saludo con el primer nombre que entra letra por
+// letra y una tarjeta por opción, cada una con su color (TarjetaEntrada). Sin la marca ni el rótulo chico de
+// cada tarjeta (Mario, 28/12/2026, ADR-W680). La usan el Portal (Portal.jsx: roles,
 // áreas, cuentas y Finances) y la elección de rol al simular (ElegirRolAlSimular). El fondo se elige en
 // Configuración › Apariencia (FondoEntrada.jsx).
 //
 // Con el teclado: Tab entre tarjetas, o el número de cada una (1 a 9) para entrar directo.
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Loader2 } from 'lucide-react';
 import { Isotipo } from '../comercial/components/Shared';
 import FondoEntrada, { useFondo } from './FondoEntrada';
+import Reloj from './RelojEntrada';
+import Tarjeta from './TarjetaEntrada';
 import './login.css';
+import './portal.css';
 
 export function saludo(fecha = new Date()) {
     const h = fecha.getHours();
@@ -25,31 +28,12 @@ export function primerNombre(nombre) {
 
 /**
  * Cuántas columnas para `n` tarjetas, sin dejar una sola en la última fila: en ancho completo hasta 5
- * en una fila y después dos filas; hasta 900px, 2 + 2 con 4 y de a 3 desde 5 (3 + 2, 3 + 3), o de a 4
+ * en una fila, después dos filas y desde 11 tres (más angostas no entraría el título); hasta 900px, 2 + 2 con 4 y de a 3 desde 5 (3 + 2, 3 + 3), o de a 4
  * cuando de a 3 sobraría una (4 + 3 con 7).
  */
 export function columnas(n) {
     const medio = n <= 3 ? n : n === 4 ? 2 : n % 3 === 1 ? 4 : 3;
-    return { ancho: n <= 5 ? n : Math.ceil(n / 2), medio };
-}
-
-// El color de cada tarjeta, en orden (como las de la referencia).
-const ACENTOS = ['#ff3fa4', '#22c3ee', '#9b6bff', '#ffb03a', '#2fd4a7', '#8e9bd8'];
-
-function Reloj() {
-    const [ahora, setAhora] = useState(() => new Date());
-    useEffect(() => {
-        const t = setInterval(() => setAhora(new Date()), 15000);
-        return () => clearInterval(t);
-    }, []);
-    const hora = ahora.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    const fecha = ahora.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
-    return (
-        <div className="el-reloj" aria-hidden="true">
-            <b>{hora}</b>
-            <span>{fecha}</span>
-        </div>
-    );
+    return { ancho: n <= 5 ? n : Math.ceil(n / (n <= 10 ? 2 : 3)), medio };
 }
 
 /** El isotipo con anillos que giran lento: el logo de la entrada. */
@@ -66,18 +50,19 @@ export function LogoEntrada({ idGrad }) {
 }
 
 /**
- * El marco de la entrada: el fondo elegido en Apariencia, la hora, la marca y lo de adentro, centrado.
+ * El marco de la entrada: el fondo elegido en Apariencia, la hora y lo de adentro, centrado. `equipo`: con la hora
+ * del equipo en cada país. `marca`: el rótulo «Learnation» (solo el login).
  * Si el equipo no da para el fondo, pasa a Simple solo por esta vez (no cambia lo elegido).
  */
-export function MarcoEntrada({ children, clase = '', reloj = true, marca = 'Portal' }) {
+export function MarcoEntrada({ children, clase = '', reloj = true, equipo = false, marca = false }) {
     const [fondo] = useFondo();
     const [lento, setLento] = useState(false);
     return (
         <div className={'lg el ' + clase}>
             <FondoEntrada fondo={lento ? 'light' : fondo} onLento={() => setLento(true)} />
             <header className="fe-arriba">
-                {reloj ? <Reloj /> : <span />}
-                <span className="fe-marca" aria-hidden="true">Learnation{marca && <b>{marca}</b>}</span>
+                {reloj ? <Reloj equipo={equipo} /> : <span />}
+                {marca && <span className="fe-marca" aria-hidden="true">Learnation</span>}
             </header>
             {children}
         </div>
@@ -108,39 +93,15 @@ function SaludoSimulando({ nombre }) {
     );
 }
 
-function Tarjeta({ o, i, eligiendo, marcada }) {
-    const pronto = o.pronto || !o.onElegir;
-    const defecto = !pronto && marcada === o.clave;
-    return (
-        <button type="button" className={'el-tarjeta' + (pronto ? ' el-tarjeta--pronto' : '')}
-            style={{ '--acento': pronto ? '#8e9bd8' : o.acento || ACENTOS[i % ACENTOS.length], '--n': i }}
-            disabled={pronto || !!eligiendo} onClick={() => o.onElegir(o)}>
-            {/* Un sistema con isotipo propio (Thalamus) va con su logo entero en lugar del cuadrado de color. */}
-            <span className={'el-ico' + (o.logo ? ' el-ico--logo' : '')}>{o.Icono && <o.Icono size={o.logo ? 52 : 20} />}</span>
-            <span className={'el-num' + (defecto ? ' el-num--defecto' : '')}>
-                {pronto ? 'Pronto' : defecto ? 'Por defecto' : i < 9 ? String(i + 1).padStart(2, '0') : ''}
-            </span>
-            <span className="el-txt">
-                <small>{o.sobre || 'Learnation'}</small>
-                <b>{o.titulo}</b>
-                {o.detalle && <em>{o.detalle}</em>}
-            </span>
-            {eligiendo === o.clave
-                ? <Loader2 size={18} className="lg-gira el-cargando" />
-                : !pronto && <span className="el-ir" aria-hidden="true"><ArrowRight size={14} /></span>}
-        </button>
-    );
-}
-
 /**
  * nombre: el de la cuenta (el saludo). titulo: en vez del saludo (p. ej. «Cortex»). pregunta: el texto
  * debajo.
  * Las tarjetas van en `opciones` (una sola grilla) o en `grupos` ([{ clave, titulo, detalle?, Icono,
  * opciones }], una grilla por grupo con su encabezado: en el Portal, cada rol con sus áreas).
- * Opción: { clave, titulo, sobre?, detalle?, Icono, acento?, onElegir?, pronto? }. `sobre` va arriba del
- * título; sin él, «Learnation». Sin onElegir (o con pronto) queda deshabilitada con «Pronto».
+ * Opción: { clave, titulo, detalle?, Icono, logo?, acento?, gesto?, onElegir?, pronto? }. Sin onElegir (o con
+ * pronto) queda deshabilitada con «Pronto».
  * eligiendo: la clave que está cargando. marcada: la clave de la tarjeta por defecto (lleva «Por
- * defecto» en vez del número). contenido: algo propio en lugar de las tarjetas (Simular, en el Portal).
+ * defecto»). contenido: algo propio en lugar de las tarjetas (Simular, en el Portal).
  * pie: lo que va debajo (el toggle, «Volver»). simulando: el saludo con el nombre completo, grande (Portal).
  */
 export default function Eleccion({
@@ -167,7 +128,7 @@ export default function Eleccion({
 
     let i = 0;
     return (
-        <MarcoEntrada>
+        <MarcoEntrada equipo>
             <main className="el-centro">
                 <LogoEntrada idGrad="lnGradEleccion" />
                 {titulo ? <h1 className="el-hola">{titulo}</h1>
@@ -176,7 +137,7 @@ export default function Eleccion({
                 {contenido || secciones.map((g) => {
                     const cols = columnas(g.opciones.length);
                     const grilla = (
-                        <div className="el-tarjetas" role="group" aria-label={g.titulo || pregunta || 'Opciones'}
+                        <div className={'el-tarjetas' + (g.opciones.length > 10 ? ' el-tarjetas--muchas' : '')} role="group" aria-label={g.titulo || pregunta || 'Opciones'}
                             style={{ '--cols': cols.ancho, '--cols-medio': cols.medio }}>
                             {g.opciones.map((o) => {
                                 const k = i++;

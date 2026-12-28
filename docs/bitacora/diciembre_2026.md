@@ -1955,3 +1955,9 @@
 - Barra, lista, chat y llamada integrados, sin tarjetas sueltas ([inboxTriage.css](../../frontend/src/pages/inbox/inboxTriage.css)).
 - Las notas en un panel con pestañas ([PanelNotas.jsx](../../frontend/src/components/ficha/tabs/confirmacion/PanelNotas.jsx)) y los recordatorios apagados en un «?».
 - El dock dice Conversaciones, Reportes y Diario.
+
+### 28/12/2026 · El Portal con color y la hora del equipo; Workshop, en su pantalla (ADR-W680)
+- Workshop se abre desde el Portal, en `/workshop`, y salió del dock del triage ([WorkshopPage.jsx](../../frontend/src/pages/workshop/WorkshopPage.jsx), [areas.js](../../frontend/src/utils/areas.js)).
+- Tarjetas con color propio, ícono más grande que se mueve al pasar, título más grande y sin rótulo arriba ([TarjetaEntrada.jsx](../../frontend/src/pages/auth/TarjetaEntrada.jsx), [portal.css](../../frontend/src/pages/auth/portal.css)).
+- La hora y la fecha en grande, con Brasil y Venezuela debajo; sin «Learnation Portal» ([RelojEntrada.jsx](../../frontend/src/pages/auth/RelojEntrada.jsx), [Eleccion.jsx](../../frontend/src/pages/auth/Eleccion.jsx)).
+- Un área que está en dos roles de la cuenta aparece una sola vez ([Portal.jsx](../../frontend/src/pages/auth/Portal.jsx)).

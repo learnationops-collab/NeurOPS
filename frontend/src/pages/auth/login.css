@@ -152,13 +152,9 @@
 .fe-arriba { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     padding: clamp(14px, 2.6vh, 28px) clamp(16px, 3vw, 44px); pointer-events: none; }
 .fe-arriba > * { pointer-events: auto; }
-.el-reloj { display: grid; gap: 6px; }
-.el-reloj b { font-family: var(--lg-display); font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.el-reloj span { font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
 .fe-marca { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; background: rgba(18, 20, 50, .55);
     border: 1px solid #282c5c; backdrop-filter: blur(10px); font: 800 10px/1 var(--lg-cuerpo); letter-spacing: 0.24em; text-transform: uppercase;
     color: rgba(255, 255, 255, .55); }
-.fe-marca b { font-weight: 900; background: linear-gradient(90deg, var(--lg-rosa), #8a5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* El isotipo con anillos que giran lento y un brillo que respira. */
 .fe-logo { --rs: clamp(84px, 13vh, 116px); position: relative; width: var(--rs); height: var(--rs); display: grid; place-items: center; flex: none; animation: fe-entra .9s var(--fe-ease) both; }
@@ -196,35 +192,6 @@
     gap: var(--el-gap); margin-top: 12px; }
 .el-tarjeta { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--el-gap)) / var(--cols)); min-width: 0; }
 @media (max-width: 900px) { .el-tarjeta { flex-basis: calc((100% - (var(--cols-medio) - 1) * var(--el-gap)) / var(--cols-medio)); } }
-@media (max-width: 560px) { .el-tarjeta { flex-basis: 100%; } }
-.el-tarjeta { --acento: #ff3fa4; position: relative; isolation: isolate; min-height: clamp(130px, 20vh, 172px); display: flex; flex-direction: column; justify-content: space-between;
-    padding: clamp(14px, 1.4vw, 18px); border-radius: 18px; border: 1px solid #282c5c; background-color: rgba(18, 20, 50, .82); color: #fff; text-align: left; cursor: pointer;
-    backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 1px 0 rgba(255,255,255,.06) inset;
-    transition: translate .2s, border-color .2s, background-color .2s, box-shadow .3s;
-    animation: fe-entra .9s var(--fe-ease) both; animation-delay: calc(.85s + var(--n) * .12s); }
-.el-tarjeta:hover:not(:disabled), .el-tarjeta:focus-visible { translate: 0 -2px; border-color: var(--acento); outline: none;
-    background-color: color-mix(in srgb, var(--acento) 16%, rgba(18, 20, 50, .82)); box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--acento) 80%, transparent); }
-.el-tarjeta:focus-visible { outline: 2px solid color-mix(in srgb, var(--acento) 70%, #fff); outline-offset: 3px; }
-.el-tarjeta:disabled { cursor: default; }
-.el-tarjeta--pronto { border-style: dashed; background-color: transparent; }
-.el-ico { width: clamp(42px, 6.4vh, 52px); height: clamp(42px, 6.4vh, 52px); border-radius: 30%; display: grid; place-items: center; color: #fff;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--acento) 82%, white 18%), var(--acento));
-    box-shadow: 0 0 0 1px rgba(255,255,255,.2) inset, 0 8px 18px -8px color-mix(in srgb, var(--acento) 75%, transparent); }
-.el-tarjeta--pronto .el-ico { background: #272b5a; box-shadow: none; }
-.el-ico--logo { background: none; box-shadow: 0 8px 18px -8px rgba(255, 63, 164, .7); }
-.el-ico--logo svg { width: 100%; height: 100%; display: block; }
-.el-num { position: absolute; top: clamp(14px, 1.4vw, 18px); right: clamp(14px, 1.4vw, 18px); font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
-.el-txt { display: grid; gap: 3px; }
-.el-txt small { font-size: 8.5px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
-.el-txt b { font-family: var(--lg-display); font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
-.el-txt em { font-style: normal; font-size: 13px; color: rgba(255, 255, 255, .68); }
-.el-tarjeta--pronto .el-txt { opacity: .6; }
-.el-ir { position: absolute; right: 14px; bottom: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14);
-    opacity: 0; transform: translateX(-6px); transition: opacity .25s, transform .35s var(--fe-ease); }
-.el-tarjeta:hover .el-ir, .el-tarjeta:focus-visible .el-ir { opacity: 1; transform: none; }
-.el-cargando { position: absolute; right: 18px; bottom: 18px; }
-.el-num--defecto { padding: 4px 8px; margin: -4px -6px 0 0; border-radius: 999px; color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent);
-    border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent); letter-spacing: 0.14em; }
 .el-pie { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .el-defecto { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--lg-suave); cursor: pointer; animation: fe-entra .8s 1.2s var(--fe-ease) both; }
 .el-defecto input { position: absolute; opacity: 0; pointer-events: none; }
@@ -234,10 +201,7 @@
 .el-defecto input:checked + .el-switch::after { transform: translateX(16px); }
 .el-defecto input:focus-visible + .el-switch { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5); }
 
-@media (max-width: 560px) {
-    .el-centro { padding-top: 104px; }
-    .el-tarjeta { min-height: 112px; }
-}
+@media (max-width: 560px) { .el-centro { padding-top: 128px; } }
 
 @media (prefers-reduced-motion: reduce) {
     .lg *, .lg *::before, .lg *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -253,7 +217,6 @@
 .el-grupo-txt { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .el-grupo-txt b { font-family: var(--lg-display); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
 .el-grupo-txt small { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
-.el-grupo .el-tarjeta { min-height: clamp(112px, 15vh, 138px); }
 @media (min-width: 901px) { .el-grupo .el-tarjeta { flex-basis: calc((100% - 3 * var(--el-gap)) / 4); } }
 
 /* --- Simular a alguien, en el Portal (SimularEnPortal) ----------------------------------------- */
@@ -301,9 +264,7 @@
    la grilla se ensancha en vez de achicarlas). */
 .pt .el-grupo--solo { width: 100%; margin-top: 0; animation: none; }
 .pt .el-grupo--solo .el-tarjetas { width: min(calc(var(--cols) * 232px + (var(--cols) - 1) * var(--el-gap)), 100%); margin: 12px auto 0; }
-.pt .el-grupo--solo .el-tarjeta { min-height: clamp(130px, 20vh, 172px); }
 @media (min-width: 901px) { .pt .el-grupo--solo .el-tarjeta { flex-basis: calc((100% - (var(--cols) - 1) * var(--el-gap)) / var(--cols)); } }
-@media (max-width: 560px) { .pt .el-grupo--solo .el-tarjeta { min-height: 112px; } }
 /* Y con la letra de la referencia: la de la app (Inter, con los pesos del reset global de index.css) en
    vez de Sora y Manrope, que siguen en el login y en Cortex. */
 .pt * { font-family: var(--font-body) !important; }

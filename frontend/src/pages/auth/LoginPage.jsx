@@ -205,7 +205,7 @@ export default function LoginPage() {
     }, []);
 
     return (
-        yaAdentro ? null : <MarcoEntrada clase="lg--login" marca={null}>
+        yaAdentro ? null : <MarcoEntrada clase="lg--login" marca>
             <main className="lg-centro">
                     {paso === 'entrar' && (entrandoGoogle
                         ? <div className="lg-panel"><LogoEntrada idGrad="lnGradLogin" /><p className="lg-texto"><Loader2 size={16} className="lg-gira" /> {pase ? 'Entrando desde Academy…' : 'Entrando con Google…'}</p></div>

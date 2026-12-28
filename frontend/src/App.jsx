@@ -53,6 +53,7 @@ import OtrasPage from './pages/admin/marketing/OtrasPage';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import ProtocoloPage from './pages/protocolo/ProtocoloPage';
+import WorkshopPage from './pages/workshop/WorkshopPage';
 import WorkshopDashboardPage from './pages/admin/workshop/WorkshopDashboardPage';
 import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
@@ -303,6 +304,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
+            {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
+            <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />
             {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
             <Route path="/cash-protocol" element={<ProtectedRoute><ProtocoloPage /></ProtectedRoute>} />
             <Route path="/installments-protocol" element={<Navigate to="/cash-protocol?s=installments" replace />} />

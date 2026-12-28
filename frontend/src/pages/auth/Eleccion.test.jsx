@@ -10,10 +10,12 @@ describe('columnas', () => {
         expect([1, 2, 3, 4, 5].map((n) => columnas(n).ancho)).toEqual([1, 2, 3, 4, 5]);
         expect(columnas(6).ancho).toBe(3);
         expect(columnas(8).ancho).toBe(4);
+        // Desde once, tres filas (ADR-W680).
+        expect([11, 12, 13, 15].map((n) => columnas(n).ancho)).toEqual([4, 4, 5, 5]);
     });
 
     it('nunca deja una sola en la última fila, ni en ancho completo ni hasta 900px', () => {
-        for (let n = 2; n <= 10; n += 1) {
+        for (let n = 2; n <= 18; n += 1) {
             const { ancho, medio } = columnas(n);
             expect(n % ancho === 0 || n % ancho > 1).toBe(true);
             expect(n % medio === 0 || n % medio > 1).toBe(true);

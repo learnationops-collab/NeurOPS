@@ -111,3 +111,34 @@ export function IsoToolbox({ size: pedido = 20, className = '', titulo = 'Toolbo
         </svg>
     );
 }
+
+/** Talent, «la gema» (biblioteca de logos, sección 9): quieta, con las tres facetas; ≤32 px va la versión chica. */
+export function IsoTalent({ size = 20, className = '', titulo = 'Talent', ...resto }) {
+    const id = useGradienteId();
+    const g = `url(#${id})`;
+    const chico = size <= 32;
+    return (
+        <svg width={size} height={size} viewBox="0 0 100 100" className={className} role="img" aria-label={titulo} {...resto}>
+            <Gradiente id={id} espacio />
+            <rect width="100" height="100" rx="26" fill={g} />
+            <path d={chico ? 'M20 40 L35 21 H65 L80 40 L50 84 Z' : 'M26 40 L38 25 H62 L74 40 L50 79 Z'} fill="#FFF" stroke="#FFF" strokeWidth="2" strokeLinejoin="round" />
+            <g stroke={g} strokeWidth={chico ? 5 : 2.6} fill="none" strokeLinecap="round" strokeLinejoin="round">
+                {(chico ? ['M20 40 H80', 'M50 40 V84'] : ['M26 40 H74', 'M38 25 L45 40 L50 79', 'M62 25 L55 40 L50 79']).map((d) => <path key={d} d={d} />)}
+            </g>
+        </svg>
+    );
+}
+
+/** Learnito, «nodos que convergen» (sección 2): la versión quieta, el destello en trazo. */
+export function IsoLearnito({ size = 20, className = '', titulo = 'Learnito', ...resto }) {
+    const id = useGradienteId();
+    return (
+        <svg width={size} height={size} viewBox="0 0 100 100" className={className} role="img" aria-label={titulo} {...resto}>
+            <Gradiente id={id} espacio />
+            <rect width="100" height="100" rx="26" fill={`url(#${id})`} />
+            <g transform="translate(15 15) scale(.7)" fill="none" stroke="#FFF" strokeWidth="5.5" strokeLinejoin="round" strokeLinecap="round">
+                <path d="M50 26 Q54.3 45.7 74 50 Q54.3 54.3 50 74 Q45.7 54.3 26 50 Q45.7 45.7 50 26 Z" />
+            </g>
+        </svg>
+    );
+}

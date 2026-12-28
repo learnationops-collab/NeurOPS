@@ -59,23 +59,22 @@ describe('El Portal', () => {
         expect(screen.getByTestId('donde').textContent).toBe('/admin/comercial');
     });
 
-    it('una sola grilla: cada área con su rol arriba, Finances al final, y después Cortex y Simular', () => {
+    it('una sola grilla sin áreas repetidas: Finances al final, y después Cortex y Simular', () => {
         sesion.user = MARIO;
         montar();
         abrir();
         expect(screen.getByText('¿A dónde vamos?')).toBeTruthy();
         // Sin «Administrador» (10/10/2026): lo suyo que ningún otro rol ofrece va con Operador.
-        expect(tarjetas()).toEqual(['Operaciones', 'Marketing', 'Talent', 'Ventas', 'Thalamus', 'Inbox', 'Finances', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
-        const sobre = screen.getAllByRole('button').filter((b) => b.className.includes('el-tarjeta'))
-            .map((b) => b.querySelector('small').textContent);
-        expect(sobre).toEqual(['Operador', 'Operador', 'Operador', 'Dirección comercial', 'Dirección comercial', 'Dirección comercial', 'Dirección comercial', 'Para todos', 'Otra app', 'Otra app', 'Equipo']);
+        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent', 'Ventas', 'Thalamus', 'Finances', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        // Sin el rol ni «Para todos» arriba del título (ADR-W680).
+        expect(document.querySelector('.el-tarjeta small')).toBeNull();
     });
 
     it('con un solo rol: sus áreas, Cortex y Leadership', () => {
         sesion.user = CLOSER;
         montar('/closer/deck');
         abrir();
-        expect(tarjetas()).toEqual(['Cierres', 'Cortex', 'Academy', 'Leadership']);
+        expect(tarjetas()).toEqual(['Cierres', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership']);
     });
 
     it('un área del rol de ahora navega y cierra el Portal; la de otro rol cambia de rol', () => {
@@ -118,7 +117,7 @@ describe('El Portal', () => {
         abrir();
         fireEvent.click(screen.getByRole('button', { name: /Simular a alguien/ }));
         fireEvent.keyDown(window, { key: 'Escape' });
-        expect(tarjetas()).toEqual(['Ventas', 'Thalamus', 'Inbox', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Ventas', 'Thalamus', 'Inbox', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
         fireEvent.keyDown(window, { key: 'Escape' });
         expect(portalAbierto()).toBeNull();
     });

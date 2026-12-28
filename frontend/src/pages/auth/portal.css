@@ -1,0 +1,115 @@
+/* El Portal (ADR-W680): la hora con los países del equipo y las tarjetas, cada una con su color. Todo lo que se mueve es
+   transform u opacity; con «reducir movimiento» queda quieto (la regla general está en login.css). */
+
+/* --- La hora ------------------------------------------------------------------------------------ */
+.el-reloj { display: grid; gap: 12px; color: #fff; animation: fe-entra .8s var(--fe-ease) both; }
+.el-reloj-aca { display: flex; align-items: center; gap: 12px; }
+.el-astro { display: grid; place-items: center; color: #ffc65c; animation: el-sol 28s linear infinite; }
+.el-astro--noche { color: #b9c4ff; animation: el-luna 6s ease-in-out infinite; }
+@keyframes el-sol { to { transform: rotate(360deg); } }
+@keyframes el-luna { 50% { transform: rotate(-14deg); } }
+.el-hora { font-family: var(--lg-display); font-size: clamp(30px, 2.8vw, 40px); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.el-hora i { display: inline-block; font-style: normal; margin: 0 .04em; animation: el-segundo 2s steps(1) infinite; }
+@keyframes el-segundo { 50% { opacity: .25; } }
+.el-fecha { padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, .2); font-size: 15px; color: rgba(255, 255, 255, .76); }
+.el-fecha::first-letter { text-transform: uppercase; }
+.el-paises { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+.el-paises li { display: flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .68); }
+.el-paises time { color: #fff; font-variant-numeric: tabular-nums; }
+.el-paises .rp-bandera { display: inline-flex; flex: none; width: 21px; height: 14px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22); }
+.el-paises .rp-bandera svg { display: block; width: 100%; height: 100%; }
+
+/* --- Las tarjetas ------------------------------------------------------------------------------- */
+.el-tarjeta { --acento: #ff3fa4; container-type: inline-size; position: relative; isolation: isolate; overflow: hidden; min-height: clamp(150px, 22vh, 196px);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: clamp(14px, 1.4vw, 20px); border-radius: 22px; text-align: left; color: #fff; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--acento) 34%, #23264f);
+    background: linear-gradient(155deg, color-mix(in srgb, var(--acento) 26%, #12143a) 0%, color-mix(in srgb, var(--acento) 9%, #10122f) 62%, #0e102b 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .1) inset, 0 22px 44px -30px color-mix(in srgb, var(--acento) 70%, transparent);
+    transition: translate .35s var(--fe-ease), scale .2s, border-color .25s, box-shadow .35s;
+    animation: fe-entra .8s var(--fe-ease) both; animation-delay: calc(.55s + var(--n) * 60ms); }
+.el-tarjeta:hover:not(:disabled), .el-tarjeta:focus-visible { translate: 0 -5px; border-color: color-mix(in srgb, var(--acento) 80%, #fff 10%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 30px 56px -28px var(--acento); }
+.el-tarjeta:active:not(:disabled) { scale: .98; }
+.el-tarjeta:focus-visible { outline: 3px solid var(--focus-blue, #5b7cff); outline-offset: 3px; }
+.el-tarjeta:disabled { cursor: default; }
+/* Mientras entra, las demás se apagan. */
+.el-tarjetas:has(.el-tarjeta--entrando) .el-tarjeta:not(.el-tarjeta--entrando) { border-color: #23264f; box-shadow: none; }
+.el-tarjetas:has(.el-tarjeta--entrando) .el-tarjeta:not(.el-tarjeta--entrando) > * { opacity: .4; }
+
+/* La luz: sigue al mouse. */
+.el-luz { position: absolute; z-index: -1; left: 0; top: 0; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%; pointer-events: none; opacity: 0;
+    transform: translate(var(--luz-x, 50px), var(--luz-y, 50px)); background: radial-gradient(circle, color-mix(in srgb, var(--acento) 46%, transparent), transparent 68%); transition: opacity .3s; }
+.el-tarjeta:hover:not(:disabled) .el-luz, .el-tarjeta:focus-visible .el-luz { opacity: 1; }
+
+/* El mismo ícono, enorme y apenas visible, que flota en la esquina. */
+.el-eco { position: absolute; z-index: -1; right: -24px; top: -26px; color: var(--acento); opacity: .17; pointer-events: none; transition: opacity .3s, scale .6s var(--fe-ease);
+    animation: el-flota 9s ease-in-out infinite; animation-delay: calc(var(--n) * -1.3s); }
+.el-eco svg { display: block; }
+@keyframes el-flota { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(-7px, -9px) rotate(2deg); } }
+.el-tarjeta:hover:not(:disabled) .el-eco, .el-tarjeta:focus-visible .el-eco { opacity: .32; scale: 1.1; }
+
+/* El ícono: un cuadrado macizo de su color, con el trazo que se dibuja al entrar. */
+.el-ico { width: 60px; height: 60px; border-radius: 26%; display: grid; place-items: center; flex: none; color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acento) 92%, #fff), color-mix(in srgb, var(--acento) 80%, #1a1650));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 12px 24px -12px var(--acento); }
+.el-ico svg { display: block; filter: drop-shadow(0 1px 1px rgba(10, 11, 32, .35)); }
+.el-ico:not(.el-ico--logo) svg > * { animation: el-dibuja 1s var(--fe-ease) backwards; animation-delay: calc(.8s + var(--n) * 60ms); }
+@keyframes el-dibuja { from { stroke-dasharray: 72; stroke-dashoffset: 72; } to { stroke-dasharray: 72; stroke-dashoffset: 0; } }
+.el-ico--logo { background: none; box-shadow: 0 12px 24px -12px #ff3fa4; }
+.el-ico--logo svg { width: 100%; height: 100%; filter: none; }
+.el-tarjeta--pronto { border-style: dashed; background: rgba(18, 20, 50, .5); box-shadow: none; }
+.el-tarjeta--pronto .el-ico { opacity: .7; }
+
+/* El gesto de cada una, una vez al pasar por encima (o con el teclado). */
+.el-tarjeta:is(:hover, :focus-visible):not(:disabled) .el-ico:not(.el-ico--logo) > svg { animation: el-g-salta .6s var(--fe-ease); }
+.el-tarjeta[data-gesto="cae"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-cae; }
+.el-tarjeta[data-gesto="crece"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-crece; transform-origin: 50% 90%; }
+.el-tarjeta[data-gesto="suena"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-suena; }
+.el-tarjeta[data-gesto="anuncia"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-anuncia; transform-origin: 15% 60%; }
+.el-tarjeta[data-gesto="ajusta"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-ajusta; transform-origin: 75% 25%; }
+.el-tarjeta[data-gesto="balancea"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-balancea; transform-origin: 50% 0; }
+.el-tarjeta[data-gesto="moneda"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-moneda; animation-duration: .8s; }
+.el-tarjeta[data-gesto="gira"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-gira; animation-duration: .9s; }
+.el-tarjeta[data-gesto="late"]:is(:hover, :focus-visible):not(:disabled) .el-ico > svg { animation-name: el-g-late; animation-duration: .8s; }
+@keyframes el-g-salta { 35% { transform: translateY(-6px) scale(1.06); } 70% { transform: translateY(1px); } }
+@keyframes el-g-cae { 0% { transform: translateY(-14px); opacity: 0; } 60% { transform: translateY(2px); opacity: 1; } }
+@keyframes el-g-crece { 0% { transform: scaleY(.35); } 65% { transform: scaleY(1.1); } }
+@keyframes el-g-suena { 15%, 45%, 75% { transform: rotate(-13deg); } 30%, 60% { transform: rotate(13deg); } }
+@keyframes el-g-anuncia { 25%, 65% { transform: rotate(-12deg) scale(1.08); } 45% { transform: rotate(4deg); } }
+@keyframes el-g-ajusta { 40% { transform: rotate(-32deg); } 75% { transform: rotate(8deg); } }
+@keyframes el-g-balancea { 25% { transform: rotate(10deg); } 55% { transform: rotate(-7deg); } 80% { transform: rotate(3deg); } }
+@keyframes el-g-moneda { to { transform: rotateY(360deg); } }
+@keyframes el-g-gira { 60% { transform: rotate(200deg); } 100% { transform: rotate(180deg); } }
+@keyframes el-g-late { 25%, 70% { transform: scale(1.14); } 48% { transform: scale(.96); } }
+
+.el-txt { display: grid; gap: 5px; }
+.el-txt b { font-family: var(--lg-display); font-size: clamp(19px, 14cqi, 28px); letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
+.el-txt em { font-style: normal; font-size: 14px; line-height: 1.35; color: rgba(255, 255, 255, .74); }
+.el-chip { position: absolute; top: clamp(14px, 1.4vw, 20px); right: clamp(14px, 1.4vw, 20px); padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #fff;
+    background: color-mix(in srgb, var(--acento) 26%, #12143a); border: 1px solid color-mix(in srgb, var(--acento) 50%, transparent); }
+.el-ir { position: absolute; right: clamp(12px, 1.2vw, 18px); top: clamp(12px, 1.2vw, 18px); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    color: #0e102b; background: #fff; opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .35s var(--fe-ease); }
+.el-tarjeta:hover .el-ir, .el-tarjeta:focus-visible .el-ir { opacity: 1; transform: none; }
+.el-chip ~ .el-ir { display: none; }
+.el-cargando { position: absolute; right: 20px; top: 20px; }
+.el-chip ~ .el-cargando { top: auto; bottom: 20px; }
+
+/* Con más de diez van tres filas: más bajas, para que entren sin deslizar. */
+@media (min-width: 561px) {
+    .el-tarjetas--muchas .el-tarjeta { min-height: clamp(124px, 16vh, 168px); padding: 14px 16px; gap: 12px; }
+    .el-tarjetas--muchas .el-ico { width: 50px; height: 50px; }
+    .el-centro:has(.el-tarjetas--muchas) { padding-top: 64px; padding-bottom: 24px; }
+}
+
+/* En el teléfono, de a dos y más chicas; la fecha baja al lado de la hora sin partir la línea. */
+@media (max-width: 560px) {
+    .el-tarjeta, .pt .el-grupo--solo .el-tarjeta { flex-basis: calc((100% - var(--el-gap)) / 2); min-height: 132px; padding: 14px; border-radius: 18px; gap: 14px; }
+    .el-ico { width: 46px; height: 46px; }
+    .el-ico:not(.el-ico--logo) svg { width: 24px; height: 24px; }
+    .el-eco { right: -40px; top: -40px; }
+    .el-ir { display: none; }
+    .el-hora { font-size: 28px; }
+    .el-fecha { font-size: 14px; padding-left: 12px; }
+    .el-paises { font-size: 13px; gap: 6px 14px; }
+    .el-reloj { gap: 10px; }
+}

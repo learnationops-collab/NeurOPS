@@ -40,7 +40,7 @@ describe('roles y áreas en el Portal', () => {
     it('un grupo por rol y por cuenta vinculada; Finances es un área del rol con el que se entra', () => {
         const mario = { id: 3, role: 'operator', roles: ['operator', 'director_comercial', 'closer'], can_view_finance: true };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones']],
+            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop']],
             ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
             ['Closer', ['Cierres']],
         ]);
@@ -52,7 +52,7 @@ describe('roles y áreas en el Portal', () => {
     it('el admin no es un grupo: con operador, sus áreas que nadie más ofrece van a Operador (10/10/2026)', () => {
         const kerwin = { id: 4, role: 'operator', roles: ['operator', 'admin', 'director_comercial', 'director_marketing'], can_view_finance: true };
         expect(gruposDelPortal(kerwin).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Talent']],
+            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent']],
             ['Dirección comercial', ['Ventas', 'Thalamus', 'Inbox', 'Finances']],
             ['Dirección de marketing', ['Marketing']],
         ]);
@@ -62,13 +62,13 @@ describe('roles y áreas en el Portal', () => {
         // Con hiring, Talent ya está en su grupo y Operador no la repite.
         const mario = { id: 3, role: 'operator', roles: ['operator', 'admin', 'hiring'] };
         expect(gruposDelPortal(mario).map((g) => [g.titulo, g.tarjetas.map((t) => t.titulo)])).toEqual([
-            ['Operador', ['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing']],
+            ['Operador', ['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Ventas', 'Thalamus']],
             ['Hiring', ['Talent']],
         ]);
 
         // Una cuenta que solo es admin sigue viendo su grupo, que arranca en Operaciones.
         expect(gruposDelPortal({ id: 5, role: 'admin', roles: ['admin'] })[0].tarjetas.map((t) => t.titulo))
-            .toEqual(['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing', 'Talent']);
+            .toEqual(['Operaciones', 'Ventas', 'Thalamus', 'Inbox', 'Marketing', 'Workshop', 'Talent']);
     });
 
     it('simulando, el Portal muestra solo el rol simulado, y no cuenta para entrar', () => {

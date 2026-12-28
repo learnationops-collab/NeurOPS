@@ -5989,3 +5989,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En el dock: «Inbox» es Conversaciones, «Llamadas» es Reportes y «Reporte» es Diario. Los ids no cambian, así que guías, links y lo fijado siguen andando.
 - **Qué se pierde (nombrado):** los dos hilos de notas ya no se leen a la vez; la pestaña dice cuántas hay en cada uno.
 - **Consecuencias:** sin migración. Los textos de las guías ya guardadas pueden decir los nombres viejos del dock.
+
+## ADR-W680: El Portal con color, movimiento y la hora del equipo, y Workshop en su propia pantalla
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** entrada (`pages/auth/Eleccion.jsx`, `TarjetaEntrada.jsx`, `RelojEntrada.jsx`, `portal.css`, `Portal.jsx`), áreas (`utils/areas.js`, `utils/portal.js`) y `pages/workshop/WorkshopPage.jsx`. **Enmienda** ADR-W657.
+- **Contexto:** Mario, con capturas del Portal de Dari: quiere entrar a Workshop desde ahí, sin «Para todos» ni «Otra app», con mejores íconos, título más grande, un color por tarjeta y más movimiento; sin el rótulo «Learnation Portal», y con la hora, la fecha y los horarios mejor puestos.
+- **Decisión:**
+  - Workshop es un área: `/workshop`, para triage, operador y admin en el Portal (la ruta también abre a dirección de marketing y al rol `workshop`, los de `broadcast_taller_required`). Sale del dock del triage. La ventana «Workshop de la semana» de Herramientas y la de los avisos siguen igual.
+  - Cada área trae su color y su gesto (`acento`, `gesto`); el orden ya no decide el color. Thalamus y Talent van con su isotipo aprobado, y Learnito en Cortex también.
+  - Sin rótulo arriba del título, la misma área en dos roles de una cuenta sería idéntica: va una sola vez (la elegida por defecto, si no la del rol de ahora). Las de cuentas vinculadas se siguen distinguiendo con su detalle.
+  - La hora local en grande, con la fecha, y debajo Brasil y Venezuela con bandera. El login no muestra los países.
+  - Desde once tarjetas van tres filas; en el teléfono, dos columnas.
+  - Todo lo que se mueve en bucle es transform u opacity, y con «reducir movimiento» queda quieto.
+- **Qué se pierde (nombrado):** el número a la vista de cada tarjeta (la tecla 1 a 9 sigue entrando) y, dentro del espacio del triage, el salto directo a Workshop: ahora son dos toques, Portal y Workshop.
+- **Consecuencias:** sin migración. Las guías ya guardadas pueden nombrar Workshop en el dock.

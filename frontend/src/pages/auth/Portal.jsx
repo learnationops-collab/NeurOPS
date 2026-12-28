@@ -1,6 +1,6 @@
 // El Portal (10/10/2026): una pantalla que se abre ENCIMA de lo que se está viendo, sin cambiar de ruta
 // (la monta sesion/PortalContext.jsx). Una sola grilla, como la referencia de Kerwin: cada área de cada
-// rol (y de las cuentas vinculadas) es una tarjeta con el rol arriba, después Finances y al final Cortex
+// rol (y de las cuentas vinculadas) es una tarjeta, después Finances y al final Cortex
 // (el área común a todos los roles) y, para quien puede, Simular a alguien (SimularEnPortal, en el mismo
 // Portal). Elegir un área del rol con el que se está navega y cierra el Portal; la de otro rol (o cuenta)
 // cambia de rol y entra. Escape o la X lo cierran y dejan todo como estaba.
@@ -14,9 +14,19 @@ import { puedeSimular } from '../../sesion/simulacion';
 import Eleccion from './Eleccion';
 import SimularEnPortal from './SimularEnPortal';
 
-/** Las áreas en el orden de la referencia: las de cada rol y cuenta, Finances al final. */
-function areasDelPortal(user) {
-    const areas = gruposDelPortal(user).flatMap((g) => g.tarjetas.map((t) => ({ ...t, sobre: g.titulo, detalle: g.detalle || null })));
+/**
+ * Las áreas en el orden de la referencia: las de cada rol y cuenta, Finances al final. Sin el rol escrito arriba (ADR-W680),
+ * la misma área en dos roles de la cuenta va una sola vez: la elegida por defecto, si no la del rol de ahora, si no la primera.
+ */
+function areasDelPortal(user, porDefecto) {
+    const todas = gruposDelPortal(user).flatMap((g) => g.tarjetas.map((t) => ({ ...t, detalle: g.detalle || null })));
+    const peso = (t) => (t.clave === porDefecto?.clave ? 2 : t.rol === user.role ? 1 : 0);
+    const areas = [];
+    todas.forEach((t) => {
+        const i = t.cuenta ? -1 : areas.findIndex((x) => !x.cuenta && x.ruta === t.ruta);
+        if (i < 0) areas.push(t);
+        else if (peso(t) > peso(areas[i])) areas[i] = t;
+    });
     const esFinanzas = (t) => t.ruta === '/finanzas';
     return [...areas.filter((t) => !esFinanzas(t)), ...areas.filter(esFinanzas)];
 }
@@ -64,10 +74,11 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
     };
 
     const elegirArea = (t) => (t.ruta === '/marketing' && user.marketing_app && !user.is_impersonating ? setMarketing(t) : entrar(t));
+    const areas = areasDelPortal(user, porDefecto);
     const subAreas = marketing && [
-        { ...marketing, clave: `${marketing.clave}:analisis`, titulo: 'Análisis', Icono: BarChart3, sobre: 'Marketing',
+        { ...marketing, clave: `${marketing.clave}:analisis`, titulo: 'Análisis', Icono: BarChart3, gesto: 'crece',
             detalle: 'Resumen, Setting, Workshop, Stories y Otras', ruta: '/marketing' },
-        { ...marketing, clave: `${marketing.clave}:produccion`, titulo: 'Producción', Icono: Clapperboard, sobre: 'Marketing',
+        { ...marketing, clave: `${marketing.clave}:produccion`, titulo: 'Producción', Icono: Clapperboard, acento: '#a078ff', gesto: 'balancea',
             detalle: 'Guiones, grabación, edición y publicación', ruta: '/marketing/produccion' },
     ].map((t) => ({ ...t, onElegir: () => entrar(t) }));
 
@@ -93,18 +104,18 @@ export default function Portal({ user, pasoInicial = null, onCerrar }) {
             pregunta={user.is_impersonating ? null : '¿A dónde vamos?'}
             eligiendo={eligiendo} error={error} marcada={porDefecto?.clave}
             opciones={[
-                ...areasDelPortal(user).map((t) => ({ ...t, onElegir: () => elegirArea(t) })),
-                ...(user.marketing_app && !user.is_impersonating && !areasDelPortal(user).some((t) => t.ruta === '/marketing') ? [{
-                    ...TARJETA_PRODUCCION, sobre: 'Marketing', onElegir: () => entrar(TARJETA_PRODUCCION),
+                ...areas.map((t) => ({ ...t, onElegir: () => elegirArea(t) })),
+                ...(user.marketing_app && !user.is_impersonating && !areas.some((t) => t.ruta === '/marketing') ? [{
+                    ...TARJETA_PRODUCCION, onElegir: () => entrar(TARJETA_PRODUCCION),
                 }] : []),
-                { ...TARJETA_CASH, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CASH) },
-                { ...TARJETA_CORTEX, sobre: 'Para todos', onElegir: () => entrar(TARJETA_CORTEX) },
-                { ...TARJETA_ACADEMY, sobre: 'Otra app', onElegir: () => entrar(TARJETA_ACADEMY) },
+                { ...TARJETA_CASH, onElegir: () => entrar(TARJETA_CASH) },
+                { ...TARJETA_CORTEX, onElegir: () => entrar(TARJETA_CORTEX) },
+                { ...TARJETA_ACADEMY, onElegir: () => entrar(TARJETA_ACADEMY) },
                 ...(!user.is_impersonating ? [{
-                    ...TARJETA_LEADERSHIP, sobre: 'Otra app', onElegir: () => entrar(TARJETA_LEADERSHIP),
+                    ...TARJETA_LEADERSHIP, onElegir: () => entrar(TARJETA_LEADERSHIP),
                 }] : []),
                 ...(simula ? [{
-                    clave: 'simular', titulo: 'Simular a alguien', sobre: 'Equipo', Icono: VenetianMask, onElegir: () => setSimulando(true),
+                    clave: 'simular', titulo: 'Simular a alguien', Icono: VenetianMask, acento: '#c58bff', onElegir: () => setSimulando(true),
                 }] : []),
             ]}
             pie={!user.is_impersonating && hayPortal(user) && (

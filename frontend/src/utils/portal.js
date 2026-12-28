@@ -9,7 +9,7 @@ import { abrirPortal } from '../sesion/portalBus';
 // El Portal (10/10/2026): una pantalla que se abre ENCIMA de lo que se está viendo (no es una ruta; ver
 // sesion/PortalContext.jsx), al iniciar sesión si hay más de un área y desde «Portal» del menú de sesión.
 // Distingue ROLES de ÁREAS (utils/areas.js): una tarjeta por cada área de cada rol de la cuenta y de sus
-// cuentas vinculadas, con el rol arriba; después Cortex, que es común a todos los roles (y Simular a
+// cuentas vinculadas; después Cortex, que es común a todos los roles (y Simular a
 // alguien, para quien puede). Finances es un área del rol con el que se entra a ella.
 // «Entrar directo la próxima vez» guarda el área elegida (por cuenta, en este navegador) y la próxima
 // entrada va directo ahí.
@@ -18,6 +18,7 @@ export const CORTEX = AREAS.cortex;
 
 const tarjeta = (rol, area, cuenta = null) => ({
     clave: `${cuenta ? `cuenta-${cuenta}` : rol}:${area.id}`, titulo: area.label, Icono: area.Icono, rol, ruta: area.ruta,
+    acento: area.acento, gesto: area.gesto,
     ...(area.logo ? { logo: true } : {}),
     ...(cuenta ? { cuenta } : {}),
 });
@@ -119,10 +120,10 @@ export function entrarAlIniciar(user, navegar) {
 }
 
 /** Cortex en el Portal: un área común a todos los roles, que entra sin cambiar de rol. */
-export const TARJETA_CORTEX = { clave: 'cortex', titulo: CORTEX.label, Icono: CORTEX.Icono, ruta: CORTEX.ruta, comun: true };
+export const TARJETA_CORTEX = { clave: 'cortex', titulo: CORTEX.label, Icono: CORTEX.Icono, ruta: CORTEX.ruta, acento: CORTEX.acento, gesto: CORTEX.gesto, comun: true };
 
 /** Cash Protocol en el Portal (ADR-W675): de todo el equipo, entra sin cambiar de rol. */
-export const TARJETA_CASH = { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, ruta: RUTA_CASH, comun: true };
+export const TARJETA_CASH = { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, ruta: RUTA_CASH, acento: '#3ddc84', gesto: 'moneda', comun: true };
 
 /**
  * Marketing › Producción en el Portal (t5 de Ventas 17/12, reemplaza la tarjeta de Learnation Marketing): para quien
@@ -130,14 +131,14 @@ export const TARJETA_CASH = { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_C
  * Entra sin cambiar de rol.
  */
 export const TARJETA_PRODUCCION = {
-    clave: 'produccion', titulo: 'Producción', Icono: Clapperboard, ruta: '/marketing/produccion', comun: true,
+    clave: 'produccion', titulo: 'Producción', Icono: Clapperboard, ruta: '/marketing/produccion', acento: '#ff8a3d', gesto: 'balancea', comun: true,
 };
 
 /**
  * Leadership en el Portal: otra app, para todas las cuentas. El backend firma un pase de un solo uso
  * (api/leadership.py) y se entra con él; no se ofrece simulando, porque el pase sería del simulado.
  */
-export const TARJETA_LEADERSHIP = { clave: 'leadership', titulo: 'Leadership', Icono: Compass, comun: true, externa: true };
+export const TARJETA_LEADERSHIP = { clave: 'leadership', titulo: 'Leadership', Icono: Compass, acento: '#ff6464', gesto: 'gira', comun: true, externa: true };
 
 export const entrarALeadership = async () => {
     const res = await api.get('/leadership/entrar');
@@ -149,7 +150,7 @@ export const entrarALeadership = async () => {
  * uso (api/puente_academia.py) y va ahí. Simulando, entra a Academy simulando a esa misma persona (la vista del closer,
  * por ejemplo), si allá también se puede.
  */
-export const TARJETA_ACADEMY = { clave: 'academy', titulo: 'Academy', Icono: GraduationCap, comun: true, externa: true };
+export const TARJETA_ACADEMY = { clave: 'academy', titulo: 'Academy', Icono: GraduationCap, acento: '#7d8cff', gesto: 'salta', comun: true, externa: true };
 
 export const entrarAAcademy = async () => {
     const res = await api.get('/academy/entrar');
