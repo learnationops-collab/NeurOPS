@@ -6020,7 +6020,7 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 
 ## ADR-W682: a quien no termina de agendar le sale solo un WhatsApp de Dari
 
-- **Fecha:** 28/12/2026 · **Estado:** implementada, apagada (falta que Meta apruebe la plantilla y que Santi la vea) · **Subsistema:** lo automático de Agenda (`app/automatizaciones/abandono_auto.py`, `agenda_auto.py`), Embudos y la lista de abandonos de triage (`app/agendas_v2/abandonos.py`). Sigue a ADR-W621 y W644.
+- **Fecha:** 28/12/2026 · **Estado:** implementada y prendida el mismo día · **Subsistema:** lo automático de Agenda (`app/automatizaciones/abandono_auto.py`, `agenda_auto.py`), Embudos y la lista de abandonos de triage (`app/agendas_v2/abandonos.py`). Sigue a ADR-W621 y W644.
 - **Contexto:** reunión del 26/12: Mario pidió que a quien deja sus datos y no termina de agendar también le llegue un mensaje. En 14 días hubo 18 casos sin agendar y ninguno figuraba contactado. Ese mismo día se pidió prender el primer mensaje de Dari (ADR-W644), que quedó prendido el 28/12 a las 11:56 de Brasil.
 - **Decisión:**
   - A los 15 minutos de quedarse quieto le llega, desde el número de ventas, la plantilla `agenda_sin_terminar`. La conversación queda a nombre de triage.

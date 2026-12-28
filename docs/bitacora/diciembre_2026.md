@@ -1970,10 +1970,10 @@
 ### 28/12/2026 · Workshop: la hora de Los Ángeles ya no figura como error
 - El aviso «no es la hora de la clase» saltaba con la hora de Los Ángeles aunque estuviera bien ([tiempo.js](../../frontend/src/ventanas/herramientas/workshopDari/tiempo.js)).
 
-### 28/12/2026 · WhatsApp a quien no termina de agendar, apagado; el primer mensaje de Dari, prendido (ADR-W682)
+### 28/12/2026 · WhatsApp a quien no termina de agendar y primer mensaje de Dari, prendidos (ADR-W682)
 - El envío automático a los 15 minutos, con su interruptor en Embudos ([abandono_auto.py](../../app/automatizaciones/abandono_auto.py), [Agenda.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Agenda.jsx)). Migración `c5e8a2f4b761`.
 - La lista de abandonos muestra a quién ya le salió ([TriageAbandonos.jsx](../../frontend/src/pages/triage/components/TriageAbandonos.jsx)).
-- Plantilla `agenda_sin_terminar` enviada a revisión de Meta. El primer mensaje de Dari (ADR-W644) quedó prendido en producción.
+- Plantilla `agenda_sin_terminar` aprobada por Meta el mismo día. Los dos envíos, el primer mensaje de Dari (ADR-W644) y este, quedaron prendidos en producción con el visto bueno de Santi.
 
 ### 28/12/2026 · Link de agenda por taller y anuncio de cada agenda (ADR-W683)
 - Cada taller tiene su link de agenda con su código, en «Links activos»; se agrega solo en los mensajes del grupo, la extensión y los WhatsApp del taller ([workshop_link_service.py](../../app/services/workshop_link_service.py), [LinksActivos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/LinksActivos.jsx)).
