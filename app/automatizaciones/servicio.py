@@ -214,6 +214,13 @@ def mandar_seguimientos(momento=None, transporte=None, turno=nullcontext):
             db.session.rollback()
             logger.exception('[MOTOR IG] Falló la vuelta de la confirmación automática')
         try:
+            from app.automatizaciones import abandono_auto  # quien no terminó de agendar (ADR-W682)
+            with turno('abandonos'):
+                enviados += abandono_auto.mandar(motor)
+        except Exception:
+            db.session.rollback()
+            logger.exception('[MOTOR IG] Falló la vuelta de los que no terminaron de agendar')
+        try:
             from app.automatizaciones import eventos  # cancelaciones, reprogramaciones y pagos (ADR-W630)
             with turno('eventos'):
                 enviados += eventos.mandar(motor)

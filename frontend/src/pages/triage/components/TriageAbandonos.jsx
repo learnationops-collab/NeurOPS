@@ -56,6 +56,7 @@ const Abandono = ({ a, onMarcar }) => {
                 <Chip subtle>{a.hasta_donde}</Chip>
                 {(a.setter || a.origen) && <Chip subtle>{`Origen: ${a.setter || a.origen}`}</Chip>}
                 {hecho && <Chip color={hecho[1]} subtle>{`${hecho[0]}${a.contacto_por ? ` · ${a.contacto_por}` : ''}`}</Chip>}
+                {a.wa_auto === 'enviado' && <Chip color="var(--info)" subtle>Ya le salió el WhatsApp automático</Chip>}
             </div>
             {a.respuestas.length > 0 && (
                 <small className="t-cap mut">{a.respuestas.map((r) => `${r.pregunta}: ${r.respuesta}`).join(' · ')}</small>

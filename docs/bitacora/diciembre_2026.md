@@ -1969,3 +1969,8 @@
 
 ### 28/12/2026 · Workshop: la hora de Los Ángeles ya no figura como error
 - El aviso «no es la hora de la clase» saltaba con la hora de Los Ángeles aunque estuviera bien ([tiempo.js](../../frontend/src/ventanas/herramientas/workshopDari/tiempo.js)).
+
+### 28/12/2026 · WhatsApp a quien no termina de agendar, apagado; el primer mensaje de Dari, prendido (ADR-W682)
+- El envío automático a los 15 minutos, con su interruptor en Embudos ([abandono_auto.py](../../app/automatizaciones/abandono_auto.py), [Agenda.jsx](../../frontend/src/pages/inbox/embudos/lienzo/Agenda.jsx)). Migración `c5e8a2f4b761`.
+- La lista de abandonos muestra a quién ya le salió ([TriageAbandonos.jsx](../../frontend/src/pages/triage/components/TriageAbandonos.jsx)).
+- Plantilla `agenda_sin_terminar` enviada a revisión de Meta. El primer mensaje de Dari (ADR-W644) quedó prendido en producción.

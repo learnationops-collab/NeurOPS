@@ -126,3 +126,7 @@ class SchedIntento(db.Model):
     contacto_estado = db.Column(db.String(20), nullable=True)
     contacto_por_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
     contacto_en = db.Column(db.DateTime, nullable=True)
+    # El WhatsApp automático (`abandono_auto.py`, ADR-W682): 'enviado' | 'saltado' | 'error', por qué y cuándo.
+    wa_estado = db.Column(db.String(20), nullable=True)
+    wa_detalle = db.Column(db.String(300), nullable=True)
+    wa_en = db.Column(db.DateTime, nullable=True)

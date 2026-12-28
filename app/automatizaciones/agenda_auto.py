@@ -35,9 +35,12 @@ INICIAL = {
                                     'acá 👇\n{link_reagenda}', 'plantilla': ''},
     # El primer mensaje de Dari: lo manda `confirmacion_auto.py`, con su propio interruptor y candado (ADR-W644).
     'confirma': {'on': False, 'desde': None, 'plantilla': 'confirmacion_dari', 'idioma': 'es'},
+    # A quien no terminó de agendar: lo manda `abandono_auto.py`, también con lo suyo (ADR-W682).
+    'abandono': {'on': False, 'desde': None, 'plantilla': 'agenda_sin_terminar', 'idioma': 'es'},
 }
+PROPIOS = ('confirma', 'abandono')  # con interruptor y candado propios, aparte de `activo`
 # Qué completa cada plantilla, en orden ({{1}}, {{2}}…). Lo dice el panel, para crearlas igual en Meta.
-PARAMETROS = {'confirma': ('nombre', 'fecha_llamada', 'hora_llamada'), 'r24': ('nombre', 'hora_llamada'), 'r1': ('nombre', 'link_llamada'), 'novino': ('nombre', 'link_reagenda')}
+PARAMETROS = {'abandono': ('nombre',), 'confirma': ('nombre', 'fecha_llamada', 'hora_llamada'), 'r24': ('nombre', 'hora_llamada'), 'r1': ('nombre', 'link_llamada'), 'novino': ('nombre', 'link_reagenda')}
 CERRADAS = ('Cancelado', 'Reagendado')
 MIRAR_ATRAS = timedelta(days=3)
 _VARIABLE = re.compile(r'\{(\w+)\}')
@@ -71,7 +74,8 @@ def validar(datos, actual):
         if 'plantilla' in nueva[k]:
             nueva[k]['plantilla'] = re.sub(r'[^a-z0-9_]', '', str(d.get('plantilla', nueva[k]['plantilla']) or '').lower())[:80]
             nueva[k]['idioma'] = str(d.get('idioma') or nueva[k].get('idioma') or 'es')[:10]
-    nueva['confirma'] = _validar_confirma(datos.get('confirma'), previa.get('confirma'))
+    for k in PROPIOS:
+        nueva[k] = _validar_propio(k, datos.get(k), previa.get(k))
     if previa.get('eventos'):  # los eventos especiales viven acá también (`eventos.py`)
         nueva['eventos'] = previa['eventos']
     nueva['activo'] = bool(datos.get('activo', previa.get('activo', False)))
@@ -81,15 +85,15 @@ def validar(datos, actual):
     return nueva
 
 
-def _validar_confirma(datos, previa):
+def _validar_propio(tipo, datos, previa):
     """Su interruptor no depende de `activo`. Prenderlo pone su candado; si no viene en el pedido, queda como estaba."""
-    previa = {**INICIAL['confirma'], **(previa or {})}
+    previa = {**INICIAL[tipo], **(previa or {})}
     if not isinstance(datos, dict):
         return previa
     plantilla = re.sub(r'[^a-z0-9_]', '', str(datos.get('plantilla', previa['plantilla']) or '').lower())[:80]
     prender = bool(datos.get('on', previa['on']))
     if prender and not plantilla:
-        raise AgendaInvalida('Falta la plantilla del primer mensaje')
+        raise AgendaInvalida('Falta la plantilla de WhatsApp')
     desde = (previa['desde'] if previa['on'] else None) or ahora().isoformat()
     return {'on': prender, 'desde': desde if prender else None, 'plantilla': plantilla,
             'idioma': str(datos.get('idioma') or previa['idioma'])[:10]}
@@ -104,6 +108,8 @@ def resumen(embudo):
     envios = {}
     for tipo, estado, n in filas:
         envios.setdefault(tipo, {})[estado] = n
+    from app.automatizaciones import abandono_auto
+    envios['abandono'] = abandono_auto.envios(ahora() - timedelta(days=7))
     return {**c, 'envios': envios, 'parametros': {k: list(v) for k, v in PARAMETROS.items()}}
 
 

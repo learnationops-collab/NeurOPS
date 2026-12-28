@@ -33,6 +33,21 @@ def hasta_donde(form, intento):
     return f'Respondió {paso - 1} de {total} preguntas'
 
 
+def reserva_de(intento, d=None):
+    """(evento, form, payload) de un intento con el contrato de una reserva; None si su evento ya no está publicado
+    con formulario."""
+    from app.agendas_v2 import servicio
+    d = d or servicio.colecciones()
+    e = buscar(d, 'eventos', intento.evento_id)
+    pub = version_publicada(e) if e else None
+    if not pub or not pub.get('form'):
+        return None
+    evento, form = pub['evento'], pub['form']
+    lead = {'preguntas': preguntas_flujo(form), 'resp': intento.resp or {}, 'pais': intento.pais or 'BO', 'tz': None}
+    return evento, form, armar_reserva(lead=lead, evento=evento, funnel=buscar(d, 'funnels', intento.funnel_id),
+                                       form=form, origen=intento.origen or '')
+
+
 def avisar_abandonos(ahora=None):
     """Avisa los intentos incompletos quietos hace MINUTOS_SIN_AVANCE. Devuelve cuántos avisó."""
     from app.agendas_v2 import servicio
@@ -53,14 +68,10 @@ def avisar_abandonos(ahora=None):
         # Primero se marca: si Discord falla, no se repite cada minuto.
         intento.avisado_en = ahora
         db.session.commit()
-        e = buscar(d, 'eventos', intento.evento_id)
-        pub = version_publicada(e) if e else None
-        if not pub or not pub.get('form'):
+        reserva = reserva_de(intento, d)
+        if not reserva:
             continue
-        evento, form = pub['evento'], pub['form']
-        lead = {'preguntas': preguntas_flujo(form), 'resp': intento.resp or {}, 'pais': intento.pais or 'BO', 'tz': None}
-        payload = armar_reserva(lead=lead, evento=evento, funnel=buscar(d, 'funnels', intento.funnel_id),
-                                form=form, origen=intento.origen or '')
+        evento, form, payload = reserva
         setter = db.session.get(User, intento.setter_user_id) if intento.setter_user_id else None
         if avisos_discord.avisar_abandono(payload, setter, evento['nombre'], hasta_donde(form, intento)):
             avisados += 1
@@ -74,14 +85,10 @@ CONTACTOS = ('contactado', 'no_contesta')
 
 def _fila(intento, d, nombres):
     """Un abandono listo para la pantalla; None si su evento ya no está publicado con formulario."""
-    e = buscar(d, 'eventos', intento.evento_id)
-    pub = version_publicada(e) if e else None
-    if not pub or not pub.get('form'):
+    reserva = reserva_de(intento, d)
+    if not reserva:
         return None
-    evento, form = pub['evento'], pub['form']
-    lead = {'preguntas': preguntas_flujo(form), 'resp': intento.resp or {}, 'pais': intento.pais or 'BO', 'tz': None}
-    payload = armar_reserva(lead=lead, evento=evento, funnel=buscar(d, 'funnels', intento.funnel_id),
-                            form=form, origen=intento.origen or '')
+    evento, form, payload = reserva
     datos = payload['lead']
     return {
         'id': intento.id, 'nombre': datos['nombre'], 'telefono': datos['telefono'], 'email': datos['email'],
@@ -92,6 +99,7 @@ def _fila(intento, d, nombres):
                        for r in payload['respuestas'] if r['respuesta']],
         'contacto': intento.contacto_estado, 'contacto_por': nombres.get(intento.contacto_por_id),
         'contacto_en': intento.contacto_en.isoformat() if intento.contacto_en else None,
+        'wa_auto': intento.wa_estado, 'wa_auto_detalle': intento.wa_detalle,
     }
 
 

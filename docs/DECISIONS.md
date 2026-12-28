@@ -6017,3 +6017,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Fulfillment tiene rótulo y filtro propios en Simular.
 - **Qué se pierde (nombrado):** ver de un vistazo la hora de Brasil y de Venezuela a la vez.
 - **Consecuencias:** sin migración. Simulando, la zona es la del último login de esa persona si no eligió una.
+
+## ADR-W682: a quien no termina de agendar le sale solo un WhatsApp de Dari
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada, apagada (falta que Meta apruebe la plantilla y que Santi la vea) · **Subsistema:** lo automático de Agenda (`app/automatizaciones/abandono_auto.py`, `agenda_auto.py`), Embudos y la lista de abandonos de triage (`app/agendas_v2/abandonos.py`). Sigue a ADR-W621 y W644.
+- **Contexto:** reunión del 26/12: Mario pidió que a quien deja sus datos y no termina de agendar también le llegue un mensaje. En 14 días hubo 18 casos sin agendar y ninguno figuraba contactado. Ese mismo día se pidió prender el primer mensaje de Dari (ADR-W644), que quedó prendido el 28/12 a las 11:56 de Brasil.
+- **Decisión:**
+  - A los 15 minutos de quedarse quieto le llega, desde el número de ventas, la plantilla `agenda_sin_terminar`. La conversación queda a nombre de triage.
+  - Solo los que le tocan a triage según ADR-W621: los del workshop y los que no tienen setter.
+  - No sale si ya agendó, es cliente o alumno, pidió la baja, Meta no le entrega, no califica, ya le escribieron desde ese número o recibió el mismo mensaje en los últimos 30 días.
+  - Interruptor propio en Embudos › Conversión, «No terminó de agendar». Al prenderlo cuentan solo los que dejen sus datos desde ahí.
+  - En la lista de abandonos se ve a quién ya le salió. El abandono sigue «Por contactar» hasta que triage lo marque.
+- **Qué se pierde (nombrado):** si Dari le escribe desde su teléfono, Work no se entera y pueden llegarle dos mensajes. A los que tienen setter no les sale nada automático.
+- **Consecuencias:** migración `c5e8a2f4b761` (`wa_estado`, `wa_detalle` y `wa_en` en `sched_intentos`). Es una plantilla de marketing.

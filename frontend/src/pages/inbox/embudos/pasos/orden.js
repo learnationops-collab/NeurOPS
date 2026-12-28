@@ -2,7 +2,7 @@
 // orden del camino. Lógica pura: la lista solo dibuja.
 import { Bot, CalendarCheck, Clock, Flag, GitBranch, MessageSquare, User, Zap } from 'lucide-react';
 import { TRAMOS_EMBUDO } from '../useEmbudos';
-import { AGENDA } from '../lienzo/Agenda';
+import { AGENDA, prendido } from '../lienzo/Agenda';
 
 const ICONO_BOT = { mensaje: MessageSquare, esperar: Clock, condicion: GitBranch, accion: Zap, fin: Flag };
 const COLOR = { bot: 'var(--info)', setter: '#7D63E6', disparador: 'var(--success)', agenda: 'var(--warning)' };
@@ -29,7 +29,7 @@ function fila(c, { modelo, metricas, palabras, entradas, problemas, agenda }) {
     }
     if (c.tipo === 'agenda') {
         const def = AGENDA[c.agenda];
-        const on = !!((c.agenda === 'confirma' || agenda?.activo) && agenda?.[c.agenda]?.on);
+        const on = prendido(c.agenda, agenda);
         return { icono: def.icono || CalendarCheck, titulo: def.titulo, sub: `${def.canal}${on ? '' : ' · apagado'}`, apagado: !on };
     }
     if (c.tipo === 'bot') {
@@ -61,6 +61,7 @@ export function filasDelModelo({ modelo, grupos, metricas, palabras = [], entrad
         const f = { id: c.id, color: COLOR[c.tipo], ...fila(c, { modelo, metricas, palabras, entradas, problemas, agenda }) };
         if (f.caida != null && !f.rama && (!peor || f.caida > peor.caida)) peor = f;
         const col = colDe[c.col] || {};
+        if (c.agenda === 'abandono') { sumar('_abandono', 'Si no termina de agendar', 'Automático', f); return; }
         if (c.tipo === 'agenda') { sumar('_agenda', 'Después de agendar', 'Automático', f); return; }
         if (col.grupo === '_salidas') { sumar('_salidas', 'Salidas', 'Fuera del embudo', f); return; }
         const g = grupos.find((x) => x.id === col.grupo);
@@ -69,5 +70,5 @@ export function filasDelModelo({ modelo, grupos, metricas, palabras = [], entrad
     if (peor) peor.peor = true;
     // Agenda y salidas siempre al final.
     const lista = [...bloques.values()];
-    return [...lista.filter((b) => !b.id.startsWith('_')), ...lista.filter((b) => b.id === '_agenda'), ...lista.filter((b) => b.id === '_salidas')];
+    return [...lista.filter((b) => !b.id.startsWith('_')), ...lista.filter((b) => b.id === '_abandono'), ...lista.filter((b) => b.id === '_agenda'), ...lista.filter((b) => b.id === '_salidas')];
 }
