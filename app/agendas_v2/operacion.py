@@ -442,6 +442,12 @@ def avisar_whatsapp(appt):
     return True
 
 
+def confirmar_por_whatsapp(appt):
+    """El primer mensaje de Dari al lead, a los segundos de agendar (ADR-W644)."""
+    from app.automatizaciones import confirmacion_auto
+    confirmacion_auto.programar(appt)
+
+
 def _copia_al_triage(appt):
     """El triage confirma las agendas de los closers (ADR-W200): le llega el mismo WhatsApp, con el nombre del
     closer y la hora «(tuya)» en su zona. No la suya (ya la recibió) ni las Momentum, que confirma el closer

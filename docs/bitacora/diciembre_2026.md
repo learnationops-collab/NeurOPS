@@ -1979,3 +1979,6 @@
 - Cada taller tiene su link de agenda con su código, en «Links activos»; se agrega solo en los mensajes del grupo, la extensión y los WhatsApp del taller ([workshop_link_service.py](../../app/services/workshop_link_service.py), [LinksActivos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/LinksActivos.jsx)).
 - La agenda guarda el anuncio y la semana del clic en la landing, si reserva desde el mismo navegador; se filtra en Workshop › Analizar ([workshop_clic_service.py](../../app/services/workshop_clic_service.py), [defAgendas.js](../../frontend/src/pages/admin/workshop/agendasTab/defAgendas.js)).
 - Las landings del sitio nuevo de Railway (`institute-site`) reciben la corrección de Mario: el grupo sale de Work, sin link fijo.
+
+### 28/12/2026 · El primer mensaje de Dari sale a los 20 segundos de agendar
+- Antes esperaba 5 minutos y la vuelta del reloj. Se programa al agendar y el reloj queda de respaldo ([confirmacion_auto.py](../../app/automatizaciones/confirmacion_auto.py), [operacion.py](../../app/agendas_v2/operacion.py)).

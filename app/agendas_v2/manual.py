@@ -249,4 +249,5 @@ def terminar(appt, evento_a_borrar=None, crear_evento=True, avisar_discord=True)
     if avisar_discord:
         avisos_discord.avisar_agenda(appt)
     operacion.avisar_whatsapp(appt)
+    operacion.confirmar_por_whatsapp(appt)
     return con_evento

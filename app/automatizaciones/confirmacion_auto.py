@@ -1,6 +1,8 @@
 """El primer mensaje de confirmación de Dari sale solo (Sales Team 19/12, ADR-W644): cuando alguien agenda con triage, a
-los minutos le llega por WhatsApp, desde el número de ventas, la plantilla con el texto que ella manda siempre
+los 20 segundos le llega por WhatsApp, desde el número de ventas, la plantilla con el texto que ella manda siempre
 (`confirmacion_dari`: «Te saluda Dari de Learnation… ¿Te queda bien ese horario?»). La conversación queda en Inbox › Confirmaciones a nombre de quien atiende.
+
+Al agendar se programa su envío (`programar`); el reloj del motor, que da una vuelta por minuto, manda lo que haya quedado.
 
 Tiene su propio interruptor (`agenda.confirma`), aparte del resto de lo automático de Agenda. No sale si:
   · la llamada es una reprogramación (ya se habló con el lead) o empieza en menos de una hora;
@@ -9,7 +11,10 @@ Tiene su propio interruptor (`agenda.confirma`), aparte del resto de lo automát
 Lo que pasó con cada una queda en `AutAgendaEnvio` (tipo `confirma`), que evita que salga dos veces.
 """
 import logging
+import threading
 from datetime import datetime, timedelta
+
+from flask import current_app
 
 from app import db
 from app.automatizaciones import agenda_auto, embudos, eventos
@@ -20,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 TIPO = 'confirma'
 EVENTO = 'sesion-de-aceleracion'  # los demás eventos no la reciben
-ESPERA = timedelta(minutes=5)  # por si el lead corrige o cancela enseguida
+ESPERA = timedelta(seconds=20)
 CADUCA = timedelta(hours=6)  # si el reloj estuvo parado, una agenda vieja la confirma Dari
 MINIMO = timedelta(hours=1)
 
@@ -75,6 +80,33 @@ def _uno(appt, paso, momento):
                                       estado=AutAgendaEnvio.ERROR, detalle=str(error)[:300]))
         db.session.commit()
         return False
+
+
+def programar(appt):
+    """Recién agendada: la manda a los ESPERA, sin esperar la vuelta del reloj. Nunca rompe la agenda."""
+    try:
+        app = current_app._get_current_object()
+        if app.testing or not agenda_auto.config(embudos.conversion())[TIPO]['on'] or not _toca(appt):
+            return
+        tarea = threading.Timer(ESPERA.total_seconds() + 1, _a_tiempo, args=(app,))
+        tarea.daemon = True
+        tarea.start()
+    except Exception:  # noqa: BLE001
+        logger.exception('[CONFIRMACION AUTO] No se pudo programar; la manda el reloj')
+
+
+def _a_tiempo(app):
+    from app.automatizaciones import servicio
+    with app.app_context():
+        try:
+            with servicio.con_motor() as motor:
+                mandar(motor)
+        except (servicio.MotorOcupado, servicio.MotorApagado):
+            logger.info('[CONFIRMACION AUTO] Motor ocupado o apagado: queda para el reloj')
+        except Exception:
+            logger.exception('[CONFIRMACION AUTO] Falló el envío programado; queda para el reloj')
+        finally:
+            db.session.remove()
 
 
 def mandar(motor):

@@ -8,7 +8,7 @@ import { ConVariables } from './Cajas';
 
 export const AGENDA = {
     agendo: { icono: CalendarCheck, titulo: 'Agendó', cuando: 'Cuando agenda en Thalamus', canal: 'Instagram' },
-    confirma: { icono: MessageCircle, titulo: 'Primer mensaje de Dari', cuando: '5 minutos después de agendar con triage', canal: 'WhatsApp' },
+    confirma: { icono: MessageCircle, titulo: 'Primer mensaje de Dari', cuando: '20 segundos después de agendar con triage', canal: 'WhatsApp' },
     r24: { icono: BellRing, titulo: 'Recordatorio 24 h', cuando: '24 h antes de la llamada', canal: 'Instagram o WhatsApp' },
     r1: { icono: BellRing, titulo: 'Recordatorio 1 h', cuando: '1 h antes de la llamada', canal: 'Instagram o WhatsApp' },
     novino: { icono: UserX, titulo: 'No vino', cuando: 'Cuando el closer marca No Show', canal: 'Instagram o WhatsApp' },
