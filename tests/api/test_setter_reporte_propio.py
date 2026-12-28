@@ -33,40 +33,6 @@ def de_elias(db, equipo):
     return fila
 
 
-def test_un_setter_no_manda_el_reporte_a_nombre_de_otro(client, equipo, auth_headers):
-    r = client.post('/api/public/setter-report', headers=auth_headers(equipo['paula']),
-                    json={'setter_id': equipo['elias'].id, 'date': '2026-10-10', 'version': 2})
-
-    assert r.status_code == 403
-    assert SetterDailyStats.query.count() == 0
-
-
-def test_sin_setter_id_el_reporte_es_del_de_la_sesion(client, equipo, auth_headers):
-    r = client.post('/api/public/setter-report', headers=auth_headers(equipo['paula']),
-                    json={'date': '2026-10-10', 'version': 2, 'anuncios': {'entrantes': 3}})
-
-    assert r.status_code == 201
-    assert SetterDailyStats.query.one().setter_id == equipo['paula'].id
-
-
-def test_el_v1_tambien_queda_atado_a_la_sesion(client, equipo, auth_headers):
-    r = client.post('/api/public/setter-report', headers=auth_headers(equipo['paula']),
-                    json={'setter_id': equipo['elias'].id, 'date': '2026-10-10', 'inbox_entrantes': 5})
-
-    assert r.status_code == 403
-
-
-def test_simulando_al_setter_se_carga_el_del_simulado(client, equipo, auth_headers):
-    # La simulación entrega la sesión del setter (con la marca de quién simula).
-    simulado = auth_headers(equipo['elias'], is_impersonating=True, original_user_id=equipo['directora'].id)
-
-    r = client.post('/api/public/setter-report', headers=simulado,
-                    json={'setter_id': equipo['elias'].id, 'date': '2026-10-10', 'version': 2})
-
-    assert r.status_code == 201
-    assert SetterDailyStats.query.one().setter_id == equipo['elias'].id
-
-
 def test_la_lista_de_un_setter_trae_solo_los_suyos(client, equipo, de_elias, auth_headers):
     r = client.get('/api/public/setter-reports', headers=auth_headers(equipo['paula']))
 

@@ -82,12 +82,6 @@ def _sus_ventas(client):
 
 class CloserFollowUpService:
     @staticmethod
-    def next_cadence_date(intento, base_date=None):
-        base = base_date or date.today()
-        idx = min(len(CADENCIA) - 1, max(0, (intento or 1) - 1))
-        return (base + timedelta(days=CADENCIA[idx])).isoformat()
-
-    @staticmethod
     def _client_has_sale(client):
         """True si el cliente ya tiene una venta registrada en FinancialSale (`_sus_ventas`)."""
         if not client:

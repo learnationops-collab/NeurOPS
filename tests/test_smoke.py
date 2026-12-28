@@ -4,9 +4,9 @@ import collections
 BLUEPRINTS_ESPERADOS = {
     'api', 'closer_api', 'closer_dashboard_api', 'closer_followups_api', 'closer_installments_api',
     'public_api', 'external_academy_api', 'external_dev_platform_api', 'setter', 'google_calendar_bp',
-    'analytics', 'marketing', 'backup', 'comments', 'entrantes', 'triage', 'sheets',
+    'marketing', 'backup', 'comments', 'entrantes', 'triage', 'sheets',
     'workshop', 'metrics', 'conversational', 'bug_reports', 'job_applications',
-    'assistant_applications', 'hiring_forms', 'playbook',
+    'assistant_applications', 'hiring_forms',
 }
 
 # Rutas de las que depende el frontend para arrancar la sesion.
@@ -18,7 +18,7 @@ RUTAS_DE_SESION = [
 
 PREFIJOS_CRITICOS = [
     '/api/admin/', '/api/closer/', '/api/setter/', '/api/public/', '/api/workshop/', '/api/marketing/',
-    '/api/playbook/', '/api/triage/', '/api/webhooks/', '/api/external/academy/',
+    '/api/triage/', '/api/webhooks/', '/api/external/academy/',
     '/api/external/dev-platform/',
 ]
 

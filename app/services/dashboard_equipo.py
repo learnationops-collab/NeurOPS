@@ -1,5 +1,4 @@
-"""Las métricas del equipo comercial (closers y setters), aparte de los KPIs de admin de `dashboard_service`.
-`DashboardService` las sigue exponiendo con los mismos nombres."""
+"""Las métricas del equipo comercial (closers y setters). Hoy las usa solo `scripts/validar_datos_cruces.py`."""
 from app import db
 from app.models import Appointment, Availability
 from app.services.momentum_metricas import is_momentum_call

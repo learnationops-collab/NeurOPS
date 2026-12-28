@@ -19,10 +19,10 @@ from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 
 from app import db
-from app.decorators import ROLE_ADMIN, hiring_closers_required
-from app.models import JobApplication, JobApplicationVote, ClarityWeight, User
+from app.decorators import hiring_closers_required
+from app.models import JobApplication, JobApplicationVote, ClarityWeight
 from app.models.job_application import CLARITY_CRITERIA, VOTE_VALUES, RESOLUCION_VALUES, RESOLUCION_FINAL
-from app.models.user import ROLE_HIRING, ROLE_HIRING_CLOSERS
+from app.models.user import ROLE_HIRING_CLOSERS
 from app.services import clarity
 
 bp = Blueprint('job_applications', __name__)
@@ -31,11 +31,6 @@ FILTROS_VALIDOS = ('mis_pendientes', 'todas', 'preseleccionadas', 'en_reserva', 
 # 'incompletas' no entra en FILTROS_VALIDOS: no es un veredicto de revisión
 # (no tiene sentido votar algo a medio completar), es una vista aparte para
 # ver dónde quedó alguien que no terminó.
-
-# Quiénes revisan: los mismos roles que abren el panel (ver `hiring_required`). Antes del
-# 10/10/2026 eran solo los `admin`.
-ROLES_REVISORES = (ROLE_ADMIN, ROLE_HIRING, ROLE_HIRING_CLOSERS)
-
 
 def _weights_map():
     filas = ClarityWeight.query.all()
@@ -203,46 +198,6 @@ def resolver_job_application(app_id):
         return jsonify({"message": "Error interno al resolver"}), 500
 
 
-@bp.route('/job-applications/clarity-weights', methods=['GET'])
-@login_required
-@hiring_closers_required
-def ver_clarity_weights():
-    filas = ClarityWeight.query.order_by(ClarityWeight.id).all()
-    if not filas:
-        return jsonify([
-            {"criterion": c['criterion'], "label": c['label'], "weight": c['default_weight'], "default_weight": c['default_weight']}
-            for c in CLARITY_CRITERIA
-        ]), 200
-    return jsonify([f.to_dict() for f in filas]), 200
-
-
-@bp.route('/job-applications/clarity-weights', methods=['PUT'])
-@login_required
-@hiring_closers_required
-def guardar_clarity_weights():
-    data = request.get_json(silent=True) or {}
-    pesos = data.get('weights') or {}
-    claves_validas = {c['criterion'] for c in CLARITY_CRITERIA}
-
-    try:
-        for criterio, peso in pesos.items():
-            if criterio not in claves_validas:
-                continue
-            fila = ClarityWeight.query.filter_by(criterion=criterio).first()
-            if fila is None:
-                default = next(c for c in CLARITY_CRITERIA if c['criterion'] == criterio)
-                fila = ClarityWeight(criterion=criterio, label=default['label'], default_weight=default['default_weight'], weight=0)
-                db.session.add(fila)
-            fila.weight = max(0, int(peso))
-
-        db.session.commit()
-        return jsonify({"status": "success"}), 200
-    except Exception as e:
-        db.session.rollback()
-        logging.error("[job-applications] Error al guardar pesos: %s", e)
-        return jsonify({"message": "Error interno al guardar los pesos"}), 500
-
-
 @bp.route('/job-applications/stats', methods=['GET'])
 @login_required
 @hiring_closers_required
@@ -346,78 +301,4 @@ def stats_job_applications():
         "distribucion_edad": distribucion('edad'),
         "distribucion_herramientas": distribucion_lista('herramientas'),
         "distribucion_disclaimer": distribucion('disclaimer'),
-    }), 200
-
-
-@bp.route('/job-applications/revisores', methods=['GET'])
-@login_required
-@hiring_closers_required
-def revisores_job_applications():
-    """Estado de la revisión por revisor: a cuántos les falta calificar a cada
-    revisor, dónde votaron distinto (necesita decidir) y qué le falta ver al
-    usuario actual. 'Revisor' es quien puede votar, no una lista fija: tiene
-    alguno de `ROLES_REVISORES`, el mismo criterio que `hiring_required`."""
-    weights = _weights_map()
-    completas = JobApplication.activas().filter_by(completo=True).all()
-    total = len(completas)
-
-    # `User.role.in_(...)` (ver `_RolComparator` en app/models/user.py) encuentra a quien TENGA el
-    # rol, principal o adicional (`roles_extra`): el operador con `hiring` de rol extra también vota
-    # (cuando trabaja con ese rol) y tiene que figurar. Una persona con los dos roles sale una vez.
-    # Solo cuentas activas: la de admin vieja de Marlon (dada de baja) ya no revisa y no tiene que figurar.
-    usuarios = User.query.filter(User.role.in_(ROLES_REVISORES), User.is_active.is_(True)).order_by(User.username).all()
-    revisores = []
-    for u in usuarios:
-        # `mosaico`: un valor por postulación completa, en el mismo orden que `completas`, con
-        # el voto de este revisor o None si todavía no llegó — pensado para dibujar una barra
-        # segmentada de color por candidato (mockup de referencia) en vez de una sola barra de
-        # progreso sin desglose. `conteo` es el mismo dato resumido por tipo de voto.
-        conteo = {'pre': 0, 'res': 0, 'des': 0}
-        mosaico = []
-        for a in completas:
-            voto = next((v.vote for v in a.votes if v.reviewer_id == u.id), None)
-            if voto:
-                conteo[voto] = conteo.get(voto, 0) + 1
-            mosaico.append(voto)
-        hechas = sum(1 for v in mosaico if v)
-        revisores.append({
-            "id": u.id,
-            "nombre": u.username,
-            "hechas": hechas,
-            "faltan": total - hechas,
-            "pct": round((hechas / total) * 100) if total else 0,
-            "conteo": conteo,
-            "mosaico": mosaico,
-        })
-
-    desacuerdos = []
-    mis_pendientes = []
-    for a in completas:
-        votantes = {v.reviewer_id for v in a.votes}
-        if a.veredicto() == 'decidir':
-            desacuerdos.append({
-                "id": a.id,
-                "nombre": a.nombre,
-                "score": clarity.score_de(a, weights),
-                "votos": [
-                    {"reviewer_name": v.reviewer.username if v.reviewer else '?', "vote": v.vote}
-                    for v in a.votes
-                ],
-            })
-        if current_user.id not in votantes:
-            mis_pendientes.append({
-                "id": a.id,
-                "nombre": a.nombre,
-                "score": clarity.score_de(a, weights),
-            })
-
-    # Los más urgentes primero: score más alto arriba en ambas listas.
-    desacuerdos.sort(key=lambda d: d['score'], reverse=True)
-    mis_pendientes.sort(key=lambda p: p['score'], reverse=True)
-
-    return jsonify({
-        "total_completas": total,
-        "revisores": revisores,
-        "desacuerdos": desacuerdos,
-        "mis_pendientes": mis_pendientes,
     }), 200

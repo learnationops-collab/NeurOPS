@@ -86,7 +86,6 @@ POLITICA = {
     ('PUT', '/api/public/closer-reports/<int:report_id>'): _p(CLOSER),
     ('DELETE', '/api/public/closer-reports/<int:report_id>'): _p(COMERCIAL),
     ('GET', '/api/public/closer-stats'): _p(COMERCIAL),
-    ('GET', '/api/public/setter-questions'): _p(SETTER),
     ('POST', '/api/public/setter-report'): _p(SETTER),
     # Reabrir el reporte de un día y las marcas «Enviado» del calendario. Un setter solo el suyo
     # (lo fija la vista); la direccion puede mirar el de cualquiera, como en Registros.
@@ -99,14 +98,8 @@ POLITICA = {
     ('GET', '/api/public/setter-stats'): _p(COMERCIAL, SETTER),
     ('POST', '/api/public/triage-report'): _p(TRIAGE),
     ('GET', '/api/public/triage-report/prefill'): _p(TRIAGE),
-    ('GET', '/api/public/triage-reports'): _p(COMERCIAL, TRIAGE),
-    ('PUT', '/api/public/triage-reports/<int:report_id>'): _p(COMERCIAL, TRIAGE),
-    ('DELETE', '/api/public/triage-reports/<int:report_id>'): _p(COMERCIAL, TRIAGE),
-    ('GET', '/api/public/triage-stats'): _p(COMERCIAL, TRIAGE),
     ('GET', '/api/triage/tracker'): _p(COMERCIAL),
     ('POST', '/api/triage/tracker'): _p(COMERCIAL),
-    ('DELETE', '/api/triage/tracker/<int:report_id>'): _p(COMERCIAL),
-    ('GET', '/api/triage/tracker/stats'): _p(COMERCIAL),
 
     # --- Agendas (registro de llamadas). Las que reciben datos de n8n admiten su secreto ----------------
     ('GET', '/api/public/financial-agendas'): _p(COMERCIAL, OPERATOR, TRIAGE),

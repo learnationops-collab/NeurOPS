@@ -205,7 +205,7 @@ def hubo_trabajo(vals, dia=None):
 
 
 def _sin_resultado(ctx):
-    # Mismo criterio que cierre_dia_service.resumen_del_dia: ya pasó y sigue «pendiente».
+    # Ya pasó y sigue «pendiente».
     return [f for f in ctx['filas'] if f['post_call']['key'] == 'pendiente' and f['ya_paso']]
 
 

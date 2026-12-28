@@ -217,19 +217,3 @@ class ClientDedupService:
                 {SubscriptionEvent.subscription_id: otra.id}, synchronize_session=False)
             db.session.delete(sub)
         db.session.flush()
-
-    @staticmethod
-    def run_full_dedup(dry_run=True):
-        """Recorre toda la base buscando duplicados y los fusiona (o solo cuenta, si dry_run)."""
-        groups = ClientDedupService.find_duplicate_groups()
-        if dry_run:
-            return {"groups_found": len(groups), "clients_to_merge": sum(len(g) - 1 for g in groups)}
-
-        merged_count = 0
-        for group in groups:
-            survivor = ClientDedupService._pick_survivor(group)
-            duplicate_ids = [c.id for c in group if c.id != survivor.id]
-            ClientDedupService.merge_clients(survivor.id, duplicate_ids, matched_on='backfill')
-            merged_count += len(duplicate_ids)
-
-        return {"groups_merged": len(groups), "clients_merged": merged_count}

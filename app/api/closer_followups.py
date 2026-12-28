@@ -1,4 +1,3 @@
-from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify
 from flask_login import login_required, current_user
 from app import db
@@ -37,23 +36,6 @@ def get_followups_pool():
     programa = request.args.get('programa') or None
     deuda = request.args.get('deuda') or None
     items = CloserFollowUpService.get_pool(_resolve_closer_id(), tipo=tipo, sub=sub, days_since=days_since, programa=programa, deuda=deuda)
-    return jsonify({
-        "items": items,
-        "programas": PROGRAM_CODE_NAMES
-    }), 200
-
-
-@bp.route('/cartera', methods=['GET'])
-@login_required
-def get_cartera():
-    """"Mi Cartera": los clientes que el closer autenticado efectivamente vendió (por
-    email_vendedor), a diferencia de /followups/pool?tipo=cerrada que sigue al dueño ACTUAL de la
-    agenda (la cola de "a quién le toca cobrar hoy"). Corrige el bug reportado por el usuario
-    (27/ago/2026): closers activos veían en su cartera clientes de closers dados de baja, porque
-    ese otro endpoint no filtra a cuál closer específico asignar un cliente huérfano."""
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-    items = CloserFollowUpService._cartera_items(_resolve_closer_id())
     return jsonify({
         "items": items,
         "programas": PROGRAM_CODE_NAMES
@@ -217,28 +199,6 @@ def cron_send_followup_reminders():
     return jsonify({"status": "success", **result}), 200
 
 
-@bp.route('/cartera/agendas', methods=['GET'])
-@login_required
-def get_cartera_agendas():
-    """Pestaña "Agendas" de Mi cartera: TODAS las citas del closer en el período pedido, cada
-    una con su estado derivado y los totales por estado, para que pueda corroborar cuántas
-    agendas tiene y en qué quedó cada una (ver `CloserAgendasService`). Los ids de `period`
-    son los mismos de "Ver mis datos" más `proximas` y `todo`; `custom` usa `start_date`/
-    `end_date` (YYYY-MM-DD). Un admin sin simular puede pedir un closer puntual con
-    `closer_id`; sin eso responde vacío, igual que `/cartera`."""
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-    from app.services.closer_agendas_service import CloserAgendasService
-    closer_id = _resolve_closer_id() or request.args.get('closer_id', type=int)
-    data = CloserAgendasService.get_ledger(
-        closer_id,
-        period=request.args.get('period') or 'mes',
-        start_date=request.args.get('start_date'),
-        end_date=request.args.get('end_date')
-    )
-    return jsonify(data), 200
-
-
 @bp.route('/commission', methods=['GET'])
 @login_required
 def get_closer_commission():
@@ -248,32 +208,6 @@ def get_closer_commission():
         return jsonify({"message": "Forbidden"}), 403
     from app.services.commission_service import CommissionService
     return jsonify(CommissionService.get_closer_commission(current_user)), 200
-
-
-@bp.route('/cartera/agendas/<int:appt_id>/marcar-duplicada', methods=['POST'])
-@login_required
-def marcar_agenda_duplicada(appt_id):
-    """Resuelve una agenda duplicada desde la pestana "Agendas" de Mi cartera.
-
-    Las dos guardas (solo la copia sin resultado, y solo si hay una hermana cercana) y el rastro
-    de auditoria viven en `closer_agendas_service.marcar_duplicada`, que comparte con el modal
-    del lead del dashboard comercial. Aca queda solo QUIEN puede hacerlo, que es lo unico que
-    cambia entre las dos rutas: un closer, solo sobre sus propias agendas.
-    """
-    if current_user.role not in ['closer', 'admin']:
-        return jsonify({"message": "Forbidden"}), 403
-
-    from app.services.closer_agendas_service import marcar_duplicada
-
-    appt = Appointment.query.get_or_404(appt_id)
-    closer_id = _resolve_closer_id()
-    if closer_id and appt.closer_id != closer_id:
-        return jsonify({"message": "Forbidden"}), 403
-
-    ok, mensaje, conservada = marcar_duplicada(appt)
-    if not ok:
-        return jsonify({"message": mensaje}), 400
-    return jsonify({"message": mensaje, "kept_id": conservada}), 200
 
 
 from app.api import triage_seguir  # noqa: E402,F401  (rutas de «Seguir» de triage en este blueprint)

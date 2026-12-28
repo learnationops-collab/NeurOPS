@@ -15,7 +15,6 @@ y código de programa (AL/RR/SI). Los imports van adentro de cada función: `clo
 import unicodedata
 from datetime import datetime, time
 
-from app import db
 from app.models import FinancialSale, Program, Sale, User
 
 
@@ -146,27 +145,6 @@ def revenue_potencial(ventas):
                if t is not None)
 
 
-def ventas_de_clientes(clientes):
-    """{sale: client_id} de las ventas de esos clientes: las de su persona (al cliente más viejo de la
-    persona entre los dados) o, sin persona, las del cliente."""
-    cliente_de_persona, sueltos = {}, set()
-    for c in sorted((c for c in clientes if c is not None), key=lambda c: c.id):
-        if c.person_uuid:
-            cliente_de_persona.setdefault(c.person_uuid, c.id)
-        else:
-            sueltos.add(c.id)
-    salida = {}
-    personas = sorted(cliente_de_persona)
-    for i in range(0, len(personas), 500):
-        for s in Sale.query.filter(Sale.person_uuid.in_(personas[i:i + 500])):
-            salida[s] = cliente_de_persona[s.person_uuid]
-    sueltos = sorted(sueltos)
-    for i in range(0, len(sueltos), 500):
-        for s in Sale.query.filter(Sale.client_id.in_(sueltos[i:i + 500]), Sale.person_uuid.is_(None)):
-            salida[s] = s.client_id
-    return salida
-
-
 def saldos(ventas):
     """{sale_id: lo que todavía debe} (`deuda_service.saldo`), con lo cobrado de cada una en una consulta."""
     from app.services.comercial_vocabulario import venta_completada
@@ -179,49 +157,3 @@ def saldos(ventas):
             if venta_completada(fila):
                 cobrado[fila.sale_id] = cobrado.get(fila.sale_id, 0.0) + float(fila.monto or 0)
     return {s.id: saldo(s, cobrado.get(s.id, 0.0)) for s in ventas}
-
-
-def filtrar_ventas(ventas, closer_ids=None, program_ids=None):
-    nombres, cods = nombres_de_closers(closer_ids), codigos(program_ids)
-    return [s for s in ventas if es_del_closer(s.closer_email, nombres)
-            and (cods is None or s.program_code in cods)]
-
-
-def primer_cobro():
-    """La fecha del cobro más viejo (para «todo el período»), o None."""
-    return db.session.query(db.func.min(FinancialSale.date)).scalar()
-
-
-def ultimo_cobro():
-    return db.session.query(db.func.max(FinancialSale.date)).scalar()
-
-
-def clientes_con_cobros_de(clientes):
-    """{client_id: [cobros completados]} de esos clientes: los de su persona (al cliente más viejo de la
-    persona) o, sin persona, los atados por id."""
-    from app.services.comercial_vocabulario import venta_completada
-    cliente_de_persona, sueltos = {}, set()
-    for c in sorted((c for c in clientes if c is not None), key=lambda c: c.id):
-        if c.person_uuid:
-            cliente_de_persona.setdefault(c.person_uuid, c.id)
-        else:
-            sueltos.add(c.id)
-    salida = {}
-    personas = sorted(cliente_de_persona)
-    for i in range(0, len(personas), 500):
-        for v in FinancialSale.query.filter(FinancialSale.person_uuid.in_(personas[i:i + 500])):
-            if venta_completada(v):
-                salida.setdefault(cliente_de_persona[v.person_uuid], []).append(v)
-    sueltos = sorted(sueltos)
-    for i in range(0, len(sueltos), 500):
-        for v in FinancialSale.query.filter(FinancialSale.client_id.in_(sueltos[i:i + 500]),
-                                            FinancialSale.person_uuid.is_(None)):
-            if venta_completada(v):
-                salida.setdefault(v.client_id, []).append(v)
-    return salida
-
-
-def nombre_de_cobro(v):
-    c = v.contacto()
-    return c.get('nombre_cliente') or c.get('mail_cliente') or 'Sin nombre'
-

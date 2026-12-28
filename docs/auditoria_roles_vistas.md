@@ -155,3 +155,5 @@ Lo que más se usa: Conversaciones, el mazo de closer y triage, Workshop de la s
 
 - **Método:** se siguen los imports desde `main.jsx`, sin contar los que se importan y no se usan. Se contrasta con el empaquetador (esbuild) antes y después de borrar.
 - **Frontend:** 120 archivos y unas 25.000 líneas menos. Quedan sin importar solo los datos de ejemplo que usan pruebas vivas y las herramientas de temas.
+- **Backend:** 156 rutas internas menos y los servicios que solo ellas usaban (unas 8.500 líneas de `app/`). Cada una se comprobó de dos formas: ninguna pantalla la llama (comparando la ruta completa) y, las que no llevan un id, tuvieron 0 pedidos en los registros del servidor del 14 al 28/12. Después se controló al revés: toda llamada del frontend sigue teniendo su ruta.
+- **No se tocó:** lo que llaman otros sistemas (Academia, Leadership, n8n, crons, landings, Google, extensión) ni lo que está en construcción (workshops, chat, tablas). Las tablas del Playbook viejo quedan con sus datos.

@@ -202,11 +202,3 @@ class CommissionService:
             'cash_neto': round(neto_total, 2),
             'commission': round(neto_total * tasa, 2),
         }
-
-    @staticmethod
-    def get_for_user(user):
-        if user.role == 'closer':
-            return CommissionService.get_closer_commission(user)
-        if user.role == 'setter':
-            return CommissionService.get_setter_commission(user)
-        return None

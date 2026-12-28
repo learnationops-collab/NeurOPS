@@ -2026,3 +2026,9 @@
 ### 28/12/2026 · Código muerto del frontend, tercera etapa de la auditoría
 - Se borran 120 archivos (unas 25.000 líneas) que no alcanzaba ninguna pantalla: `pages/legacy`, `pages/sales_admin`, `AdminDashboard`, las postulaciones, el Payroll y el reporte del setter viejos, los modales sin uso y sus pruebas. También `scratch/` y los imports que no se usaban en 32 archivos.
 - Nadie ve un cambio: el CSS empaquetado queda idéntico y del código solo sale lo que no se dibujaba. El método y el resultado, en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md).
+
+### 28/12/2026 · Auditoría, etapa 3: código muerto del backend
+- Se borraron 156 rutas internas que ninguna pantalla llama y sin tráfico en dos semanas: el Playbook viejo (lo reemplazaron las Guías), los reportes viejos de setter, closer y triage (los reemplazó el Diario), las acciones viejas de los mazos, embudos y etapas, gastos y tableros viejos de administración, y las herramientas de vaciar la base y generar datos de prueba.
+- Se borraron los servicios, métodos, la plantilla y las pruebas que solo servían a esas rutas. No se borró ningún dato: las tablas siguen.
+- Detalle y método en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md), sección 12.
+- De paso: filtrar por fecha las correlaciones de workshops daba error por un import que faltaba ([workshop_correlaciones_service.py](../../app/services/workshop_correlaciones_service.py)).

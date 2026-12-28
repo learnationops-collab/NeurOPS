@@ -4,7 +4,6 @@ from flask_login import current_user
 from app.api.errores import error_interno
 from app import db
 from app.models import Client
-from app.models.financial import FinancialSale, FinancialAgenda
 from app.services.identity_service import normalize_ig
 from . import bp
 from sqlalchemy import func
@@ -123,76 +122,4 @@ def update_client_roadmap():
         db.session.rollback()
         import logging
         logging.getLogger(__name__).error(f"Error al guardar calificación del lead: {e}")
-        return error_interno(e)
-
-@bp.route('/public/lead-roadmap/relate-event', methods=['POST'])
-def relate_event_roadmap():
-    data = request.get_json() or {}
-    event_type = data.get('event_type') # 'sale' o 'agenda'
-    event_id = data.get('event_id')
-    instagram = data.get('instagram')
-
-    if not event_type or not event_id or not instagram:
-        return jsonify({"error": "Faltan datos requeridos (event_type, event_id, instagram)"}), 400
-
-    ig_norm = normalize_ig(instagram)
-    if not ig_norm:
-        return jsonify({"error": "Instagram inválido o vacío"}), 400
-
-    try:
-        if event_type == 'sale':
-            sale = FinancialSale.query.get(event_id)
-            if not sale:
-                return jsonify({"error": "Venta no encontrada"}), 404
-            # Relacionarla es decir de quién es: queda con la persona de ese instagram (comprador).
-            # Sin persona de ese instagram, queda en la copia del pago (solo si el pago no tiene persona).
-            from app.services import person_service, pagos_copia
-            persona = person_service.buscar(instagram=ig_norm)
-            if persona is not None:
-                sale.person = persona
-                cliente = person_service.cliente_de(persona, crear=False)
-                if cliente is not None:
-                    sale.client_id = cliente.id
-            else:
-                pagos_copia.escribir(sale, instagram=ig_norm)
-
-            # Sincronizar en Sheets si aplica, con el contacto que se lee (el de la persona)
-            if sale.marca_temporal:
-                from app.services.sheets_service import SheetsService
-                contacto = sale.contacto()
-                update_payload = {
-                    "email_vendedor": sale.email_vendedor,
-                    "nombre_cliente": contacto['nombre_cliente'],
-                    "telefono": contacto['telefono'],
-                    "mail_cliente": contacto['mail_cliente'],
-                    "tipo_pago": sale.tipo_pago,
-                    "monto": sale.monto,
-                    "segundo_pago": sale.segundo_pago,
-                    "metodo_pago": sale.metodo_pago,
-                    "examen": sale.examen,
-                    "instagram": contacto['instagram'],
-                    "setter": sale.setter,
-                    "estado": sale.estado
-                }
-                SheetsService.update_in_sheets("Ventas_DB", sale.marca_temporal, update_payload)
-
-        elif event_type == 'agenda':
-            agenda = FinancialAgenda.query.get(event_id)
-            if not agenda:
-                return jsonify({"error": "Agenda no encontrada"}), 404
-            # Relacionarla es decir de quién es: queda con la persona de ese instagram. Si nadie lo tiene,
-            # se le anota a la persona de la agenda (Etapa 2c: la agenda no guarda el contacto).
-            from app.services import agenda_contacto_service, person_service
-            persona = person_service.buscar(instagram=ig_norm)
-            if persona is not None:
-                agenda.person = persona
-            else:
-                agenda_contacto_service.dar_persona(agenda, instagram=ig_norm)
-        else:
-            return jsonify({"error": "Tipo de evento inválido"}), 400
-
-        db.session.commit()
-        return jsonify({"message": f"Evento {event_type} relacionado con éxito a @{ig_norm}"}), 200
-    except Exception as e:
-        db.session.rollback()
         return error_interno(e)

@@ -198,12 +198,3 @@ class ReportImageService:
             (1000, 1200),
             'triage_report'
         )
-
-    @staticmethod
-    def generate_triage_tracker_card(data):
-        return ReportImageService._render_and_capture(
-            'templates/reports/triage_tracker_report.html',
-            data,
-            (1200, 1800),
-            'triage_tracker'
-        )

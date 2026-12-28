@@ -1,54 +1,11 @@
 """Triage: leads con comentarios sin leer y leads potenciales."""
 from flask import request, jsonify
-from flask_login import login_required, current_user
+from flask_login import login_required
 from app.models import db, FinancialAgenda
 from app.services.agenda_contacto_service import ig_limpio, mail_limpio
 from . import bp
 from .financial_agendas_helpers import (
     _build_agenda_queries, _resolve_closer_results)
-
-
-@bp.route('/public/financial-agendas/unread-no-agenda', methods=['GET'])
-@login_required
-def get_unread_no_agenda_triage():
-    # Obtener clientes que tienen notificaciones de comentarios no leídos para este usuario de triaje
-    from app.models import Client, FinancialAgenda
-    from app.services.avisos_service import clientes_con_notas_sin_leer
-    from sqlalchemy import func, or_
-
-    unread_client_ids = clientes_con_notas_sin_leer(current_user)
-    
-    if not unread_client_ids:
-        return jsonify([]), 200
-        
-    clients = Client.query.filter(Client.id.in_(list(unread_client_ids))).all()
-    
-    results = []
-    for c in clients:
-        ig_clean = c.instagram.strip().replace('@', '').lower() if c.instagram and c.instagram.lower() not in ('n/a', '') else None
-        mail_clean = c.email.strip().lower() if c.email and c.email.lower() not in ('n/a', '') else None
-        
-        from app.services import agenda_contacto_service
-        filtro = agenda_contacto_service.filtro(c.person_uuid, instagram=ig_clean, mail=mail_clean)
-        agenda_exists = filtro is not None and FinancialAgenda.query.filter(filtro).first() is not None
-            
-        if not agenda_exists:
-            results.append({
-                "id": -(c.id + 2000000),
-                "client_id": c.id,
-                "nombre": "Mensaje de Triaje (Sin Agenda)",
-                "lead": c.full_name or "Sin Nombre",
-                "mail": c.email or "",
-                "instagram": c.instagram or "",
-                "whatsapp": c.phone or "",
-                "estado": "Pendiente",
-                "closer": "Sin Asignar",
-                "unread_comment": True,
-                "date": None,
-                "fecha_meet": None
-            })
-            
-    return jsonify(results), 200
 
 
 @bp.route('/public/financial-agendas/potential-leads', methods=['GET'])

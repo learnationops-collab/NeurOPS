@@ -193,24 +193,3 @@ def test_get_closer_commission_redondea_a_dos_decimales(db, make_user):
 
 
 # --- get_for_user ---------------------------------------------------------------------------------
-
-@freeze_time(HOY)
-def test_get_for_user_despacha_closer(db, make_user):
-    closer = make_user(role='closer')
-
-    with patch('app.services.closer_service.CloserService.get_comprehensive_stats',
-              return_value={'sales': {'totals': {'cash_neto': 0.0}}}):
-        resultado = CommissionService.get_for_user(closer)
-
-    assert resultado['role'] == 'closer'
-
-
-@freeze_time(HOY)
-def test_get_for_user_despacha_setter(db, ivan):
-    assert CommissionService.get_for_user(ivan)['role'] == 'setter'
-
-
-@pytest.mark.parametrize('rol', ['admin', 'operator', 'triage', 'director_comercial', 'hiring'])
-@freeze_time(HOY)
-def test_get_for_user_ningun_otro_rol_tiene_comision(db, make_user, rol):
-    assert CommissionService.get_for_user(make_user(role=rol)) is None

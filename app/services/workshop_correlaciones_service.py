@@ -9,6 +9,7 @@ algo "se parece" por azar con facilidad. Una correlación NO es causalidad. Cada
 una confianza (`baja` / `media` / `alta`) que el panel muestra junto al número.
 """
 import math
+from datetime import date
 
 from app.models import WorkshopEvent
 from app.services.workshop_agenda_service import hoy_taller

@@ -2,6 +2,8 @@
 
 Se cuelga del blueprint de `setter.py` (se importa al final de ese archivo).
 """
+from datetime import datetime, timedelta
+
 from flask import request, jsonify
 from flask_login import current_user
 from app import db
@@ -10,7 +12,43 @@ from app.decorators import role_required
 from app.services import avisos_service, conversaciones_service, lead_log_service, person_service
 from app.services.lead_contacto_service import contactos as lead_contactos, lead_por_ig
 from app.services.setter_assignment_service import condicion_leads_visibles
+from app.services.user_time_service import hoy_del_usuario, limites_dia_utc, limites_rango_utc
 from app.api.setter import bp
+
+
+def _rango_pedido(por_defecto='today'):
+    """(desde, hasta) en UTC segun el ?date_range de la pantalla.
+
+    "Hoy" es el del setter, no el del servidor (que corre en UTC): ver
+    user_time_service. Es una lista de trabajo, y su dia termina a la medianoche
+    del setter.
+
+    Los chips son los periodos de "Mis datos" con el mismo nombre: 'week' es
+    "7 dias" (hoy y los 6 anteriores) y 'month' "30 dias" (hoy y los 29
+    anteriores), como '7d' y '30d' en `CloserDashboardService._range_for_period`.
+    Antes eran 8 y 31 dias con los nombres "Esta semana" y "Este mes", que en el
+    dashboard es el mes calendario: el mismo chip decia cosas distintas en las
+    dos pantallas (01/10/2026).
+    """
+    date_range = request.args.get('date_range', por_defecto)
+    target_date_str = request.args.get('date')
+    hoy = hoy_del_usuario(current_user)
+
+    if date_range == 'today':
+        return limites_dia_utc(current_user, hoy)
+    if date_range == 'yesterday':
+        return limites_dia_utc(current_user, hoy - timedelta(days=1))
+    if date_range == 'week':
+        return limites_rango_utc(current_user, hoy - timedelta(days=6), hoy)
+    if date_range == 'month':
+        return limites_rango_utc(current_user, hoy - timedelta(days=29), hoy)
+    if date_range == 'custom' and target_date_str:
+        try:
+            dia = datetime.strptime(target_date_str, '%Y-%m-%d').date()
+            return limites_dia_utc(current_user, dia)
+        except ValueError:
+            pass
+    return None, None
 
 
 @bp.route('/deck', methods=['GET'])
@@ -20,11 +58,8 @@ def get_setter_deck():
     from datetime import date, timedelta, datetime
     from sqlalchemy import or_, func
     
-    from app.api.setter_mazo import _rango_pedido
-
     step = request.args.get('step')
-    # Los chips de fecha son los mismos que los de la lista de agendas del mazo, con el "hoy" del
-    # setter: ver `_rango_pedido`. Sin chip, la cualificacion trae todo.
+    # Los chips de fecha usan el "hoy" del setter: ver `_rango_pedido`. Sin chip, la cualificacion trae todo.
     start_dt, end_dt = _rango_pedido('today' if step == 'agendas' else 'all')
 
     unread_client_ids = set()

@@ -70,4 +70,4 @@ Una guía es una lista de pasos que se reproduce **encima de la pantalla real**:
 
 - La guía no abre fichas ni ventanas: los pasos de la ficha se ven centrados si no está abierta.
 - Un TTS en la nube (voz igual para todos) entra sin cambiar las guías: solo cambia `useVoz`.
-- Las tablas `playbook_*` y `/api/playbook` siguen sin pantalla; se pueden borrar.
+- La API vieja `/api/playbook` se borró el 28/12/2026. Las tablas `playbook_*` siguen con sus datos, sin pantalla.

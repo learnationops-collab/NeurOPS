@@ -51,10 +51,6 @@ class LearnationService:
             return {}
 
     @staticmethod
-    def get_products():
-        return LearnationService._request('GET', '/products')
-
-    @staticmethod
     def check_user(email):
         return LearnationService._request('GET', '/users/check', params={'email': email})
 

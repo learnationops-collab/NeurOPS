@@ -173,23 +173,6 @@ def cargar_mi_email():
     return jsonify({"user": _usuario_json(current_user)}), 200
 
 
-@bp.route('/auth/me/mascota', methods=['PUT'])
-@login_required
-def elegir_mi_mascota():
-    """El personaje del avatar (menú de sesión del dock). PUT {mascota}: uno de `MASCOTAS`.
-    Simulando no: sería cambiarle el avatar a la persona simulada."""
-    from app.models import get_impersonation_state
-    from app.models.user import MASCOTAS
-    if get_impersonation_state()[0]:
-        return jsonify({"message": "No se puede cambiar el personaje mientras simulás a otro usuario"}), 403
-    mascota = (request.get_json(silent=True) or {}).get('mascota')
-    if mascota not in MASCOTAS:
-        return jsonify({"message": "Ese personaje no existe"}), 400
-    current_user.mascota = mascota
-    db.session.commit()
-    return jsonify({"mascota": mascota}), 200
-
-
 @bp.route('/auth/me/dock', methods=['PUT'])
 @login_required
 def guardar_mi_dock():
@@ -758,4 +741,3 @@ def get_csrf_token():
     """
     from flask_wtf.csrf import generate_csrf
     return jsonify({"csrf_token": generate_csrf()}), 200
-

@@ -1,12 +1,12 @@
 from flask import request, jsonify
 from app.api.errores import error_interno
 from app import db
-from app.models import Client, Appointment, SurveyAnswer, SurveyQuestion, User
+from app.models import Client, Appointment, SurveyAnswer, SurveyQuestion
 from app.models.financial import FinancialSale, FinancialAgenda
 from app.models import Conversation, LeadAnswer
 from app.services.identity_service import normalize_ig
 from app.services import pagos_copia
-from datetime import datetime, timedelta
+from datetime import datetime
 from . import bp
 from sqlalchemy import or_, func
 
@@ -14,7 +14,7 @@ from sqlalchemy import or_, func
 from .lead_roadmap_helpers import (  # noqa: F401
     _strip_accents, names_plausibly_match, is_generic_val, format_datetime_es, format_date_es)
 from .lead_roadmap_sections import build_activity, build_programs, frequent_objections_and_dolores
-from .lead_roadmap_edit import update_client_roadmap, relate_event_roadmap  # noqa: F401
+from .lead_roadmap_edit import update_client_roadmap  # noqa: F401
 
 @bp.route('/public/lead-roadmap', methods=['GET'])
 def get_lead_roadmap():

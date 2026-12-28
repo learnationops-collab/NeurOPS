@@ -405,18 +405,6 @@ class SheetsService:
         return program_code, SheetsService._extract_tipo_keyword(match.group(2))
 
     @staticmethod
-    def resolve_program(program_code):
-        """Resuelve el Program activo a partir del código corto (RR/AL/SI) usado en tipo_pago."""
-        from app.models import Program
-        keyword = SheetsService.PROGRAM_KEYWORDS.get((program_code or '').upper())
-        if not keyword:
-            return None
-        query = Program.query.filter(Program.is_active == True, Program.name.ilike(f'%{keyword}%'))
-        if keyword == 'learner':
-            query = query.filter(~Program.name.ilike('%elite%'))
-        return query.first()
-
-    @staticmethod
     def update_in_sheets(tabla, marca_temporal, payload):
         """
         Actualización (POST): Modifica una fila existente en Google Sheets identificada por su marca_temporal.
@@ -546,16 +534,6 @@ class SheetsService:
             raise e
 
     @staticmethod
-    def _get_val(item, key):
-        if not item or not isinstance(item, dict): return None
-        if key in item: return item[key]
-        key_lower = key.lower()
-        for k in item.keys():
-            if k.lower() == key_lower:
-                return item[k]
-        return None
-
-    @staticmethod
     def _to_str(val, max_len=150):
         """Convierte a string y trunca para evitar que Postgres rechace el registro si es muy largo."""
         if val is None: return None
@@ -618,5 +596,3 @@ class SheetsService:
             return valor if math.isfinite(valor) else 0.0
         except (ValueError, TypeError):
             return 0.0
-
-

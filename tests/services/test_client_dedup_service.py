@@ -259,35 +259,3 @@ def test_merge_clients_con_un_superviviente_inexistente_no_hace_nada(db):
 
 
 # --- run_full_dedup -----------------------------------------------------------------------------
-
-def test_run_full_dedup_en_seco_solo_cuenta_sin_tocar_la_base(db):
-    crear(db, 'Ana', email='ana@x.com')
-    crear(db, 'Ana', email='ANA@X.COM')
-    crear(db, 'Beto', email='beto@x.com')
-
-    resultado = ClientDedupService.run_full_dedup(dry_run=True)
-
-    assert resultado == {'groups_found': 1, 'clients_to_merge': 1}
-    assert Client.query.count() == 3
-
-
-def test_run_full_dedup_de_verdad_fusiona_cada_grupo(db):
-    crear(db, 'Ana', email='ana@x.com')
-    crear(db, 'Ana', email='ANA@X.COM')
-    crear(db, 'Beto', instagram='beto.r')
-    crear(db, 'Beto', instagram='beto.r')
-    crear(db, 'Sin duplicado', email='sola@x.com')
-
-    resultado = ClientDedupService.run_full_dedup(dry_run=False)
-
-    assert resultado == {'groups_merged': 2, 'clients_merged': 2}
-    assert Client.query.count() == 3
-    assert ClientMergeLog.query.count() == 2
-
-
-def test_run_full_dedup_sin_duplicados_no_fusiona_nada(db):
-    crear(db, 'Ana', email='ana@x.com')
-    crear(db, 'Beto', email='beto@x.com')
-
-    assert ClientDedupService.run_full_dedup(dry_run=False) == {'groups_merged': 0, 'clients_merged': 0}
-    assert Client.query.count() == 2

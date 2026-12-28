@@ -247,15 +247,6 @@ def test_un_token_con_un_rol_activo_inventado_se_ignora(client, auth_headers, ma
     assert client.get('/api/admin/users', headers=headers).status_code == 403
 
 
-def test_el_rol_activo_decide_los_permisos(client, auth_headers, marlon_unico):
-    # Como director comercial no entra al mazo del closer; como closer sí.
-    como_director = auth_headers(marlon_unico)
-    como_closer = auth_headers(marlon_unico, active_role='closer')
-
-    assert client.get('/api/closer/agendas', headers=como_director).status_code in (401, 403)
-    assert client.get('/api/closer/agendas', headers=como_closer).status_code not in (401, 403)
-
-
 def test_simulando_a_otro_no_se_cambia_de_rol(client, auth_headers, marlon_unico, make_user):
     otro = make_user(role='closer', username='otro_closer')
     headers = auth_headers(otro, is_impersonating=True, original_user_id=marlon_unico.id,

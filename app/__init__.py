@@ -176,7 +176,6 @@ def create_app(config_class=Config):
 
     from app.api.setter import bp as setter_api_bp
     from app.api import setter_agendas  # noqa: F401  (cuelga rutas del mismo blueprint)
-    from app.api import setter_mazo     # noqa: F401  (idem)
     from app.api import setter_palabra_clave  # noqa: F401  (idem)
     app.register_blueprint(setter_api_bp, url_prefix='/api/setter')
 
@@ -204,9 +203,6 @@ def create_app(config_class=Config):
     csrf.exempt(whatsapp_webhook_bp) # Exento: lo llama Meta, autenticado por la firma X-Hub-Signature-256
     from app.whatsapp.api import bp as whatsapp_bp
     app.register_blueprint(whatsapp_bp, url_prefix='/api/whatsapp')  # difusiones y plantillas (admin)
-
-    from app.api.analytics import bp as analytics_bp
-    app.register_blueprint(analytics_bp, url_prefix='/api/analytics')
 
     from app.api.marketing import bp as marketing_bp
     app.register_blueprint(marketing_bp, url_prefix='/api/marketing')
@@ -282,8 +278,6 @@ def create_app(config_class=Config):
     from app.api.hiring_forms import bp as hiring_forms_bp
     app.register_blueprint(hiring_forms_bp, url_prefix='/api')
 
-    from app.api.playbook import bp as playbook_bp
-    app.register_blueprint(playbook_bp, url_prefix='/api')
     from app.api.guias import bp as guias_bp
     app.register_blueprint(guias_bp, url_prefix='/api')
     from app.api.guias_equipo import bp as guias_equipo_bp
