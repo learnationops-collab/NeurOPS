@@ -1,0 +1,95 @@
+/* La pantalla entera, el dock de Work, los paneles, los avisos y los estados que la maqueta no traía. */
+body:has(#wk){background:#05082D}
+body.wk-quieto{overflow:hidden}
+/* El reset general de Work (index.css) saca con `!important` el foco y la cursiva. */
+.wk.wk :focus-visible{outline:3px solid #5B7CFF!important;outline-offset:2px}
+.wk.wk em{font-style:italic!important}
+.wk{--sr0:#8b93b5;--sr1:#FF3FA4;--sr2:#4E8BD8;--sr3:#2FBF8F}
+.wk .au--a{width:900px;height:520px;left:-160px;top:-260px;background:radial-gradient(closest-side,rgba(19,35,198,.75),transparent)}
+.wk .au--b{width:760px;height:760px;right:-200px;bottom:-360px;background:radial-gradient(closest-side,rgba(255,63,164,.34),transparent);animation-delay:-9s}
+.wk .dsem{margin-right:.28em}
+/* index.css invierte este ícono para los temas claros del navegador: acá el campo ya es oscuro. */
+.wk input[type=date]::-webkit-calendar-picker-indicator{filter:none}
+.wk .cam{position:relative;display:inline-flex}
+.wk .cam>.bd{position:absolute;top:-7px;right:-7px;pointer-events:none}
+.wk .enviv{font-weight:600;gap:10px}
+.wk .fuerte{font-weight:600}
+.wk .col{display:grid;gap:8px}
+.wk .col-10{display:grid;gap:10px;padding:6px 0 12px}
+.wk .col-14{display:grid;gap:14px}
+.wk .col-16{display:grid;gap:16px}
+.wk .dos>*{flex:1}
+.wk .flaco{padding:0 10px!important}
+.wk .ini{justify-self:start}
+.wk .centro{margin:auto;text-align:center}
+.wk .rp-bandera{display:inline-flex;flex:none;width:24px;height:16px;overflow:hidden}
+.wk .rp-bandera svg{width:100%;height:100%}
+
+/* Paneles: van sobre el dock. */
+.wk.wk-capa{position:fixed;inset:0;z-index:1100;display:block;height:auto;min-height:0;background:none;overflow:visible}
+.wk .dr>section{outline:none}
+.wk .dr header h2{flex:1;font-size:20px}
+.wk .zns span{padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.1)}
+.wk .av-i{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
+.wk .av-i>:not(.i,.b){flex:1}
+.wk .como{display:grid;gap:18px}
+.wk .como li{display:flex;align-items:center;gap:14px}
+.wk .det-x,.wk .det-m{padding:4px 14px}
+.wk .det-x summary,.wk .det-m summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}
+.wk .det-x summary::-webkit-details-marker,.wk .det-m summary::-webkit-details-marker{display:none}
+.wk .det-m summary .el{flex:1}
+.wk.wk .det-x ol{display:grid;gap:8px;padding:4px 0 12px 18px;list-style:decimal;color:var(--t2)}
+.wk .fila-d{align-items:flex-end}
+.wk .dia-p{flex:1}
+.wk .dia-p b{flex:1;text-align:center;font-weight:600}
+.wk .pie-c{position:sticky;bottom:-28px;margin:0 -24px -28px;padding:12px 24px;background:var(--pop);border-top:1px solid var(--bd)}
+.wk .pie-c .p{flex:1}
+.wk.wk ::placeholder{color:rgba(255,255,255,.55);opacity:1}
+.wk.wk input[aria-invalid=true]{border-color:var(--wa)}
+.wk.wk :is(input[type=date],input[type=time]){color-scheme:dark}
+.wk.wk input[type=search]::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}
+
+/* Mientras carga, y cuando no hay nada. */
+.wk .hue{border-radius:12px;background:linear-gradient(100deg,var(--el) 40%,var(--el2) 50%,var(--el) 60%) 100% 0/300% 100%;animation:wk-hue 1.4s linear infinite}
+@keyframes wk-hue{to{background-position:0 0}}
+.wk .vac{display:grid;justify-items:center;align-content:center;gap:14px;min-height:180px;padding:24px;text-align:center}
+.wk .vac>.i{width:28px;height:28px;color:var(--t2)}
+.wk .vac b,.wk .vac span{display:block}
+.wk .vac b{font-size:18px;font-weight:600}
+.wk .vac span{margin-top:4px}
+
+/* El dock de Work ocupa la última fila; el aviso va arriba suyo, en blanco como en la maqueta. */
+.dc-shell .dock-marca--vivo{width:9px;height:9px;padding:0;border-radius:50%;background:#FF3B63;box-shadow:0 0 10px #FF3B63;animation:wk-pal 1.1s ease-in-out infinite}
+/* Acá el dock no lleva números arriba de cada nombre: el nombre va a la altura de su ícono. */
+.dc-shell.wk-dock .dock-label{margin-top:0}
+/* En el teléfono son siete secciones: el dock usa todo el ancho y las junta, así entran sin deslizar. */
+@media (max-width:640px){
+  .dc-shell.wk-dock .dock{width:calc(100vw - 16px);max-width:none;padding:6px;gap:0}
+  .dc-shell.wk-dock .dock-nav{flex:1;gap:0}
+  .dc-shell.wk-dock .dock--iconos .dock-item{flex:1 1 0;min-width:30px;padding:0;justify-content:center}
+  .dc-shell.wk-dock .dock-sep{margin:0 2px}
+  .dc-shell.wk-dock .dock .dock-sesion,.dc-shell.wk-dock .dock .dock-fijada{width:44px;height:52px}
+}
+@media (min-width:961px){.dc-shell.wk-dock .dock-velo{display:none}}
+.wk:not(.wk-capa){grid-template-rows:64px minmax(0,1fr) 108px}
+@media (min-width:961px) and (max-height:800px){.wk:not(.wk-capa){grid-template-rows:56px minmax(0,1fr) 100px}}
+html.dock-lateral .wk:not(.wk-capa){grid-template-rows:64px minmax(0,1fr) 20px}
+html.dock-lateral.dock-lateral .wk:not(.wk-capa) .marco{position:absolute}
+.wk-avisos{--ui-toast-bottom:100px;font-family:Montserrat,'Helvetica Neue',Arial,sans-serif}
+.wk-avisos .ui-toast.ui-toast{padding:12px 18px;border:0;border-radius:10px;background:#fff;color:#020617;font-weight:600;box-shadow:0 14px 40px rgba(2,6,23,.5)}
+.wk-avisos .ui-toast.ui-toast>svg{color:#0f7a55}
+.wk-avisos .ui-toast.ui-toast[data-tone="error"]>svg{color:#b3261e}
+.wk-avisos .ui-toast__action.ui-toast__action{border:0;border-left:1px solid rgba(2,6,23,.2);border-radius:0;background:none;color:#020617;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px}
+.wk-avisos .ui-tip.ui-tip{z-index:1300;border:1px solid rgba(255,255,255,.24);border-radius:9px;background:#0d1245;color:#fff;font-weight:600;box-shadow:0 14px 34px rgba(2,6,23,.6)}
+.wk-avisos .ui-tip.ui-tip span{color:rgba(255,255,255,.72)}
+@media (hover:none){.wk-avisos .ui-tip{display:none}}
+@media (max-width:960px){
+  .wk{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .wk.wk-capa{padding-bottom:0}
+  .wk .dr>section{padding-inline:16px}
+  .wk .pie-c{margin-inline:-16px;padding-inline:16px}
+  .wk .top h1{flex:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .dc-shell .dock-marca--vivo{animation:none}
+}

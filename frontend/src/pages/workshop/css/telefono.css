@@ -1,0 +1,33 @@
+.wk.wk .lad>.pn:not(.agn){align-content:start;align-self:start}
+@media (max-width:960px){
+  .wk.wk.wk{height:auto;min-height:100dvh;grid-template-rows:auto auto;align-content:start;overflow:clip}
+  .wk .top{gap:8px;height:auto;padding:12px 16px}
+  .wk .main,.wk .main *{grid-template-columns:minmax(0,1fr)!important}
+  .wk .main .ln{grid-template-columns:20px minmax(0,1fr) auto auto!important}
+  .wk .main,.wk .main *{grid-template-rows:none!important}
+  .wk .main .sg{grid-template-columns:none!important}
+  .wk .main .mr{grid-template-columns:18px minmax(0,1fr) 52px 46px!important}
+  .wk .main .vs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .wk .main .b{min-width:max-content}
+  .wk .main .k-st{grid-template-columns:20px minmax(0,1fr) auto!important}
+  .wk .main .ch{grid-template-columns:16px minmax(0,1fr)!important}
+  .wk .main .no{grid-template-columns:18px minmax(0,1fr)!important}
+  .wk .main .k-cv{margin:22px 0 26px}
+  .wk .main .f{flex-wrap:wrap}
+  .wk .main .ln .f,.wk .main .k-st .f{flex-wrap:nowrap}
+  .wk .main{padding:0 16px}
+  .wk .main .dosm{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .wk .main>*{height:auto!important}
+  .wk .wb{max-height:420px}
+  .wk .k-cv{height:200px!important}
+  .wk .dr{position:fixed}
+  .wk .tw{overflow-x:auto}
+}
+@media (max-width:520px){
+  .wk .top h1,.wk .top .falta,.wk .top .enviv,.wk .dsem{display:none}
+  .wk .top .b{padding:0 12px}
+  .wk .top .b.ic{padding:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .wk.wk *,.wk.wk *::before,.wk.wk *::after{animation:none!important;transition:none!important}
+}

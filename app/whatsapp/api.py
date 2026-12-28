@@ -197,3 +197,6 @@ from app.whatsapp import api_taller  # noqa: E402,F401
 from app.whatsapp import api_linea  # noqa: E402,F401  (escribir desde el número propio, ADR-W333)
 from app.whatsapp import api_broadcasts  # noqa: E402,F401  (el broadcast sobre cualquier cosa, ADR-W522)
 from app.whatsapp import api_campana  # noqa: E402,F401  (la campaña del taller, ADR-W539)
+from app.whatsapp import archivos  # noqa: E402,F401  (imágenes, videos y PDF que salen por WhatsApp, ADR-W688)
+from app.whatsapp import api_flujos  # noqa: E402,F401  (los flujos de cada workshop, ADR-W688)
+from app.whatsapp import api_fichas  # noqa: E402,F401  (armar plantillas y mandarlas a aprobar, ADR-W688)

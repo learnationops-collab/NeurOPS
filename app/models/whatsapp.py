@@ -127,7 +127,32 @@ class WaPlantillaConfig(db.Model):
     plantilla = db.Column(db.String(120), nullable=False, unique=True)
     opcion_unica = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     texto_repetida = db.Column(db.Text, nullable=True)
+    encabezado = db.Column(db.JSON, nullable=True)  # {tipo: imagen|video|doc, archivo}: lo que va arriba (ADR-W688)
     actualizado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class WaPlantillaBorrador(db.Model):
+    """Una plantilla que todavía no se mandó a Meta (ADR-W688). `datos` es la ficha del editor (`plantillas_ficha`)."""
+    __tablename__ = 'wa_plantillas_borrador'
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(120), nullable=True)
+    datos = db.Column(db.JSON, nullable=False)
+    autor_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    actualizado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class WaArchivo(db.Model):
+    """Una imagen, un video o un PDF que sale por WhatsApp (ADR-W688): Meta lo baja de su link público."""
+    __tablename__ = 'wa_archivos'
+
+    id = db.Column(db.String(32), primary_key=True)
+    tipo = db.Column(db.String(60), nullable=False)  # content type
+    nombre = db.Column(db.String(200), nullable=True)
+    size = db.Column(db.Integer, nullable=False)
+    data = db.Column(db.LargeBinary, nullable=False)
+    autor_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    creado_en = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
 
 class WaRespuestaPendiente(db.Model):

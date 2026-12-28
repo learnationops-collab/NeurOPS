@@ -1,21 +1,19 @@
 // El broadcast de WhatsApp de cada taller en Próximos talleres (ADR-W259): cuántos contactos tiene y cuántos
-// pasos programó. Se vuelve a pedir al cerrar o minimizar la ventana del broadcast.
+// pasos programó.
 import { useEffect, useState } from 'react';
 import { Megaphone } from 'lucide-react';
 import api from '../../../../services/api';
 import { Chip } from '../../../../components/standard';
-import { useVentanas } from '../../../../ventanas/ventanasStore';
 
 export function useResumenBroadcast(ids) {
     const [datos, setDatos] = useState(null);
-    const abierta = useVentanas().some((v) => v.key === 'broadcast-taller' && v.estado === 'abierta');
     const clave = ids.join(',');
     useEffect(() => {
-        if (!clave || abierta) return;
+        if (!clave) return;
         // Sin el resumen la fila sigue igual: un fallo solo deja el chip afuera.
         Promise.resolve().then(() => api.get('/whatsapp/talleres', { params: { ids: clave } }))
             .then((r) => setDatos(r.data)).catch(() => setDatos(null));
-    }, [clave, abierta]);
+    }, [clave]);
     return datos;
 }
 

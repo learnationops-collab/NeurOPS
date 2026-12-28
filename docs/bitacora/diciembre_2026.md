@@ -2016,3 +2016,9 @@
 - Salen siete rutas viejas del closer, del triage y de Marketing sin usos en 14 días; los links llevan a la sección que las reemplaza ([App.jsx](../../frontend/src/App.jsx)).
 - El tablero de anuncios lee las agendas una sola vez ([anuncios_service.py](../../app/services/anuncios_service.py)) y el Planificador avisa que está calculando.
 - El pie de Herramientas ya no aplasta el texto ([herramientasModal.css](../../frontend/src/ventanas/herramientasModal.css)).
+
+### 28/12/2026 · Workshop con el diseño nuevo, entero (ADR-W688)
+- `/workshop` es una pantalla nueva según la maqueta «Workshop · A Pista»: la semana en una pista, los mensajes a mano, la clase en vivo con la curva y las agendas, los links y landings, y las clases pasadas ([pages/workshop/](../../frontend/src/pages/workshop/)). El medio del dock son sus secciones; las puntas, las de Work.
+- Broadcasts: varios flujos por clase en un mapa con respuestas encadenadas, a quién le llega (etiquetas, clases, CSV), programar con lo que falta a la vista, historial con cómo le fue a cada envío, la invitación por día y las plantillas de Meta ([broadcasts/](../../frontend/src/pages/workshop/broadcasts/), [api_flujos.py](../../app/whatsapp/api_flujos.py), [api_fichas.py](../../app/whatsapp/api_fichas.py), migración `d7a4c1e9b352`).
+- «Workshop de la semana» y «Broadcast del taller», del menú, los avisos, la extensión y Próximos talleres, abren esa pantalla ([rutas.js](../../frontend/src/ventanas/rutas.js)). Se borraron las dos ventanas viejas.
+- El globo de ayuda se va al apretar un botón, en todo Work ([Notify.jsx](../../frontend/src/components/standard/Notify.jsx)).

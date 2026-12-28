@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { Button, Chip, EmptyState, Input, Segmented, Skeleton, SkeletonBlock, toast } from '../../../components/standard';
-import ElegirPlantilla from '../broadcastTaller/ElegirPlantilla';
+import ElegirPlantilla from './ElegirPlantilla';
 import { Vista } from './Mandar';
 import { useBroadcast } from './useBroadcast';
 import { mensajeDe } from './useBroadcasts';

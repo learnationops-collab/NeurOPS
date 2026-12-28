@@ -2,7 +2,7 @@
 // derecha, el embudo: cuántos hay en la lista, cuántos saca cada descarte y a cuántos les llega.
 import { AlertTriangle, CalendarCheck2, GraduationCap, Repeat, UserCheck } from 'lucide-react';
 import { Bars, Switch, toast } from '../../../components/standard';
-import { CuentaAnimada } from '../broadcastTaller/PasoSumar';
+import CuentaAnimada from './CuentaAnimada';
 import { Opcion } from './PasoQuien';
 import { mensajeDe } from './useBroadcasts';
 

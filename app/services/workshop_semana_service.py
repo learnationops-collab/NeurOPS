@@ -13,7 +13,7 @@ from datetime import datetime
 from app.models import WorkshopEvent
 from app.services import workshop_dari_service, workshop_grupos_service, workshop_link_service
 from app.services.workshop_agenda_service import DatoInvalido
-from app.whatsapp import campana, taller
+from app.whatsapp import campana, taller, talleres_auto
 
 HISTORIAL = 16
 
@@ -77,6 +77,7 @@ def estado(evento, ahora=None, usuario=None):
         'recordatorios': _recordatorios(evento),
         'grupos_faltan': _grupos_que_faltan(evento, conjuntos),
         'siguiente': _siguiente(evento),
+        'salteadas': talleres_auto.salteadas(ahora),  # «No hay clase»: se pueden volver a poner (ADR-W688)
         # Si la extensión de quien mira está conectada (ADR-W595).
         'extension': extension_service.visto_de(usuario),
         'extension_ultima': extension_reglas.version_actual(),

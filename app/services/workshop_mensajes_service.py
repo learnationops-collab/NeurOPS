@@ -106,6 +106,14 @@ def _fila_valida(fila, i):
     return {'titulo': titulo[:LARGO_TITULO], 'hora': hora, 'dias': dias, 'grupo': grupo, 'texto': texto}
 
 
+def _poner(m, datos):
+    """Cambia un mensaje. Si cambia lo que se había dado por bueno («Está bien»), hay que volver a mirarlo (ADR-W688)."""
+    if any(getattr(m, k) != datos[k] for k in ('texto', 'dias', 'hora') if k in datos):
+        m.revisado = False
+    for k, v in datos.items():
+        setattr(m, k, v)
+
+
 def guardar(evento, filas):
     """Reemplaza la lista del taller por `filas` ([{id?, titulo, dias, hora, grupo, texto}]); lo ya enviado de un
     mensaje que sigue queda enviado. Commitea."""
@@ -123,8 +131,7 @@ def guardar(evento, filas):
             db.session.add(m)
         else:
             seguidos.add(m.id)
-        for k, v in datos.items():
-            setattr(m, k, v)
+        _poner(m, datos)
         m.orden = orden
     for mid, m in actuales.items():
         if mid not in seguidos:
@@ -173,10 +180,8 @@ def editar(mensaje, datos, todas=False):
         dias, hora = _corrido(m.dias, m.hora, minutos)
         if not DIAS_MIN <= dias <= DIAS_MAX:
             raise DatoInvalido('Con ese cambio el mensaje queda demasiado lejos de otro taller')
-        m.dias, m.hora = dias, hora
-        m.titulo, m.texto, m.grupo = limpio['titulo'], limpio['texto'], limpio['grupo']
-    for k, v in limpio.items():
-        setattr(mensaje, k, v)
+        _poner(m, {**limpio, 'dias': dias, 'hora': hora})
+    _poner(mensaje, limpio)
     db.session.commit()
     return len(otros)
 
@@ -195,6 +200,12 @@ def guardar_como_estandar(evento):
 def marcar(mensaje, enviado, usuario_id):
     mensaje.enviado_at = datetime.utcnow() if enviado else None
     mensaje.enviado_por_id = usuario_id if enviado else None
+    db.session.commit()
+
+
+def dar_por_bueno(mensaje, si):
+    """«Está bien»: el aviso de ese mensaje (la hora no coincide, le falta algo) ya se miró. Commitea."""
+    mensaje.revisado = bool(si)
     db.session.commit()
 
 

@@ -15,7 +15,7 @@ import { useBroadcast } from './useBroadcast';
 import { useListaBroadcasts } from './useBroadcasts';
 import { useCampana } from './useCampana';
 import './broadcast.css';
-import '../broadcastTaller/asistente.css';
+import './elegirPlantilla.css';
 import './broadcasts.css';
 import './campana.css';
 

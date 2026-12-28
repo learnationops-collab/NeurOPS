@@ -21,8 +21,11 @@
   · POST /dari/<id>/mensajes               → {titulo, texto, dias, hora, grupo}: uno más, solo en este taller.
   · POST /dari/<id>/mensajes/estandar      → sus mensajes pasan a ser los de cada taller nuevo.
   · POST /dari/mensajes/<id>/enviado       → {enviado}: marcarlo enviado (o no).
+  · POST /dari/mensajes/<id>/revisado      → {si}: «Está bien», el aviso de ese mensaje ya se miró (ADR-W688).
+  · POST /dari/salteadas/<YYYY-MM-DD>      → vuelve a poner la clase de una fecha salteada (ADR-W688).
 """
 import logging
+from datetime import date
 
 from flask import current_app, jsonify, request
 from flask_login import current_user, login_required
@@ -40,6 +43,7 @@ from app.services import workshop_meet_service
 from app.services import workshop_sala_service as sala
 from app.services import workshop_mensajes_service as mensajes
 from app.services.workshop_agenda_service import DatoInvalido
+from app.whatsapp import talleres_auto
 
 logger = logging.getLogger(__name__)
 
@@ -275,3 +279,27 @@ def dari_mensaje_enviado(mensaje_id):
         db.session.rollback()
         return error_interno(e, 'No se pudo marcar el mensaje')
     return jsonify(mensaje.to_dict()), 200
+
+
+@bp.route('/dari/mensajes/<int:mensaje_id>/revisado', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_mensaje_revisado(mensaje_id):
+    mensaje = WorkshopMensajeGrupo.query.get_or_404(mensaje_id)
+    mensajes.dar_por_bueno(mensaje, (request.get_json(silent=True) or {}).get('si', True))
+    return jsonify(mensaje.to_dict()), 200
+
+
+@bp.route('/dari/salteadas/<dia>', methods=['POST'])
+@login_required
+@broadcast_taller_required
+def dari_volver_a_poner(dia):
+    try:
+        evento = talleres_auto.volver_a_poner(date.fromisoformat(dia))
+    except ValueError as e:  # TallerInvalido también lo es
+        db.session.rollback()
+        return jsonify({'error': str(e) if isinstance(e, talleres_auto.TallerInvalido) else 'La fecha no es válida'}), 400
+    except Exception as e:
+        db.session.rollback()
+        return error_interno(e, 'No se pudo volver a poner la clase')
+    return jsonify({'taller': evento.to_dict()}), 201

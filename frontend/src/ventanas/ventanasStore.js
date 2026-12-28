@@ -3,6 +3,7 @@
 // Sobreviven a la navegación (el host va en App.jsx) y, en esta pestaña, a recargar (sessionStorage).
 import { useSyncExternalStore } from 'react';
 import { contarHerramienta } from '../sesion/contadorNavegacion';
+import { RUTAS } from './rutas';
 
 const CLAVE = 'ventanas-abiertas';
 const oyentes = new Set();
@@ -25,8 +26,9 @@ try {
     const pedida = url.searchParams.get('ventana');
     if (pedida && /^[a-z0-9_-]{1,40}$/i.test(pedida)) {
         url.searchParams.delete('ventana');
-        window.history.replaceState(window.history.state, '', url);
-        if (!items.some(x => x.key === pedida)) {
+        // La que es una pantalla se abre directo ahí, antes de que «/» mande a cada rol a la suya.
+        window.history.replaceState(window.history.state, '', RUTAS[pedida]?.() || url);
+        if (!RUTAS[pedida] && !items.some(x => x.key === pedida)) {
             arriba += 1;
             items = [...items, { key: pedida, estado: 'abierta', max: false, pos: null, z: arriba }];
         }

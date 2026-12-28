@@ -174,7 +174,9 @@ def _mandar_uno(cliente, envio, ahora):
                     envio.wamid = mid
                 _al_chat(envio, texto, cuerpo, ahora, mid)
         else:
-            envio.wamid = cliente.plantilla(envio.telefono, envio.plantilla, envio.idioma, _parametros(envio))
+            from app.whatsapp.plantillas_ficha import encabezado_de
+            envio.wamid = cliente.plantilla(envio.telefono, envio.plantilla, envio.idioma, _parametros(envio),
+                                            encabezado_de(envio.plantilla))
         envio.estado = WaEnvio.ENVIADO
     except ErrorDeEnvio as error:
         motivo = 'Ventana de 24 h cerrada' if getattr(error, 'ventana_cerrada', False) else str(error)

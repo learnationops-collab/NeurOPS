@@ -22,10 +22,13 @@ class WorkshopMensajeGrupo(db.Model):
     texto = db.Column(db.Text, nullable=True)
     enviado_at = db.Column(db.DateTime, nullable=True)
     enviado_por_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True)
+    # «Está bien»: alguien miró el aviso (la hora no coincide…) y lo dio por bueno. Cambiar el mensaje lo borra (ADR-W688).
+    revisado = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
 
     def to_dict(self):
         return {
             'id': self.id, 'orden': self.orden, 'dias': self.dias, 'hora': self.hora, 'grupo': self.grupo,
             'titulo': self.titulo, 'texto': self.texto or '',
+            'revisado': bool(self.revisado),
             'enviado_at': (self.enviado_at.isoformat() + 'Z') if self.enviado_at else None,
         }

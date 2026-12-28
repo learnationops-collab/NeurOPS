@@ -11,25 +11,18 @@
 """
 import logging
 import re
-import uuid
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app import db
-from app.models import WorkshopEvent
 from app.models.whatsapp import WaEnvio
 from app.models.whatsapp_taller import WaPasoTaller, WaPlanTaller
-from app.services import workshop_link_service
 from app.whatsapp import audiencia
-from app.whatsapp.cliente import telefono_de
 
 ZONA = ZoneInfo('America/Argentina/Buenos_Aires')
 UTC = ZoneInfo('UTC')
-MODOS = ('ahora', 'relativo', 'hora')
-A_QUIEN = ('todos', 'no_respondieron', 'tocaron', 'etiqueta')
 VARIABLES = ('nombre', 'hora', 'fecha', 'meet', 'grupo')
 MAX_PASOS = 40  # el Embudo (ADR-W615) suma automáticos a mano; 15 ya no alcanzaba
-TIPOS = ('plantilla', 'mensaje')
 LARGO_MENSAJE = 1024
 VENTANA = timedelta(hours=24)
 DIAS = ('lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo')
@@ -61,41 +54,51 @@ def etiqueta_de(evento):
 # --- Plan ----------------------------------------------------------------------------------------
 
 def estandar(crear=False):
-    plan = WaPlanTaller.query.filter(WaPlanTaller.event_id.is_(None)).first()
+    plan = WaPlanTaller.query.filter(WaPlanTaller.event_id.is_(None), WaPlanTaller.principal.is_(True)).first()
     if plan is None and crear:
-        plan = WaPlanTaller(event_id=None, descartes=dict(audiencia.POR_DEFECTO))
+        plan = WaPlanTaller(event_id=None, principal=True, descartes=dict(audiencia.POR_DEFECTO))
         db.session.add(plan)
         db.session.flush()
     return plan
 
 
+SE_COPIA = ('orden', 'nombre', 'tipo', 'mensaje', 'modo', 'minutos', 'dias', 'hora', 'plantilla', 'idioma', 'parametros',
+            'a_quien', 'valor', 'excluir', 'uid', 'de', 'fijo', 'mapa', 'clase', 'apagado')
+
+
 def _copiar_pasos(origen, destino):
-    for p in origen.pasos:
-        destino.pasos.append(WaPasoTaller(
-            orden=p.orden, nombre=p.nombre, tipo=p.tipo, mensaje=p.mensaje, modo=p.modo, minutos=p.minutos, dias=p.dias, hora=p.hora,
-            plantilla=p.plantilla, idioma=p.idioma, parametros=p.parametros, a_quien=p.a_quien, valor=p.valor,
-            excluir=p.excluir))
+    """Deja a `destino` con los pasos de `origen`, su mapa y lo que contestan sus botones (reglas `paso:<id>`, ADR-W688).
+    `destino` ya está en la sesión."""
+    from app.whatsapp.flujo_reglas import borrar, copiar
+    borrar(destino.pasos)
+    destino.pasos = []
+    db.session.flush()
+    pares = [(p, WaPasoTaller(**{c: getattr(p, c) for c in SE_COPIA})) for p in origen.pasos]
+    destino.pasos.extend(nuevo for _, nuevo in pares)
+    db.session.flush()
+    for viejo, nuevo in pares:
+        copiar(viejo, nuevo)
 
 
 def plan_de(evento, crear=True):
-    plan = WaPlanTaller.query.filter_by(event_id=evento.id).first()
+    """Los recordatorios de la clase: su flujo principal. Los otros flujos, en `planes.py` (ADR-W688)."""
+    plan = WaPlanTaller.query.filter_by(event_id=evento.id, principal=True).first()
     if plan is None and crear:
         base = estandar()
-        plan = WaPlanTaller(event_id=evento.id, etiqueta=etiqueta_de(evento),
+        plan = WaPlanTaller(event_id=evento.id, principal=True, etiqueta=etiqueta_de(evento),
+                            repite=bool(base and base.repite), por_dia=base.por_dia if base else None,
                             descartes=dict(base.descartes) if base and base.descartes else dict(audiencia.POR_DEFECTO))
+        db.session.add(plan)
         if base:
             _copiar_pasos(base, plan)
-        db.session.add(plan)
         db.session.commit()
     return plan
 
 
 def guardar_como_estandar(plan):
     base = estandar(crear=True)
-    base.pasos = []
-    db.session.flush()
     _copiar_pasos(plan, base)
-    base.descartes = dict(plan.descartes or {})
+    base.descartes, base.por_dia, base.repite = dict(plan.descartes or {}), plan.por_dia, plan.repite
     db.session.commit()
     return len(base.pasos)
 
@@ -150,93 +153,12 @@ def parametros_de(paso, evento):
     return salida
 
 
-# --- A quién ----------------------------------------------------------------------------------------
-
-def destinatarios(plan, paso, grupos=None):
-    contactos, _ = audiencia.filtrar(audiencia.miembros(plan.etiqueta), plan.descartes, grupos)
-    if paso.excluir:
-        fuera = audiencia.con_etiqueta([c.id for c in contactos], paso.excluir)
-        contactos = [c for c in contactos if c.id not in fuera]
-    if paso.a_quien == 'etiqueta':
-        dentro = audiencia.con_etiqueta([c.id for c in contactos], [paso.valor]) if paso.valor else set()
-        contactos = [c for c in contactos if c.id in dentro]
-    elif paso.a_quien == 'no_respondieron':
-        ya = audiencia.respondieron([p.lote for p in plan.pasos if p.lote])
-        contactos = [c for c in contactos if telefono_de(c.igsid) not in ya]
-    elif paso.a_quien == 'tocaron':
-        desde = _desde(plan)
-        dentro = audiencia.tocaron([c.id for c in contactos], paso.valor, desde)
-        contactos = [c for c in contactos if c.id in dentro]
-    return contactos
-
-
-def _desde(plan):
-    """Desde cuándo cuenta un toque para este taller: el primer paso que salió o la primera tanda de la campaña
-    (ADR-W544), lo que haya sido antes. Sin nada salido, None (cualquier toque)."""
-    from app.models.whatsapp_campana import WaCampanaTanda
-    momentos = [p.lanzado_en for p in plan.pasos if p.lanzado_en]
-    if plan.event_id:
-        primera = (db.session.query(db.func.min(WaCampanaTanda.creado_en))
-                   .filter(WaCampanaTanda.event_id == plan.event_id).scalar())
-        momentos += [primera] if primera else []
-    return min(momentos, default=None)
-
-
-def en_ventana(contactos, ahora):
-    """Los que escribieron o tocaron un botón en las últimas 24 h: a ellos les llega un mensaje común."""
-    return [c for c in contactos if c.ultimo_entrante_en and c.ultimo_entrante_en >= ahora - VENTANA]
-
-
-def lanzar(paso, evento, ahora, grupos=None):
-    """Deja en pendiente una fila por destinatario. Devuelve cuántas."""
-    cuando = momento(paso, evento, ahora) or ahora
-    hasta = vence(cuando, evento)
-    if ahora > hasta:
-        paso.estado, paso.lanzado_en = WaPasoTaller.VENCIDO, ahora
-        db.session.commit()
-        return 0
-    contactos = destinatarios(paso.plan, paso, grupos)
-    paso.lote = str(uuid.uuid4())
-    if paso.tipo == 'mensaje':
-        # Un mensaje común solo llega dentro de la ventana de 24 h (ADR-W266): al resto no se le intenta.
-        contactos = en_ventana(contactos, ahora)
-        m = dict(paso.mensaje or {})
-        m['texto'] = workshop_link_service.con_codigo(con_variables(m.get('texto') or '', evento), evento.id)
-        if m.get('url'):
-            m['url'] = workshop_link_service.con_codigo(m['url'], evento.id)  # la agenda queda en este taller (ADR-W683)
-        m['paso_id'] = paso.id  # para armar sus botones (`respuestas.partes_de_paso`)
-        for c in contactos:
-            db.session.add(WaEnvio(lote=paso.lote, plantilla=WaEnvio.MENSAJE, idioma=paso.idioma or 'es', con_nombre=False,
-                                   telefono=telefono_de(c.igsid), nombre=audiencia.nombre_de(c), contacto_id=c.id, creado_en=ahora,
-                                   paso_id=paso.id, mensaje=m, vence_en=hasta))
-    else:
-        parametros = parametros_de(paso, evento)
-        for c in contactos:
-            db.session.add(WaEnvio(lote=paso.lote, plantilla=paso.plantilla, idioma=paso.idioma or 'es',
-                                   con_nombre='{nombre}' in parametros, telefono=telefono_de(c.igsid), nombre=audiencia.nombre_de(c),
-                                   contacto_id=c.id, creado_en=ahora, paso_id=paso.id, parametros=parametros, vence_en=hasta))
-    paso.estado, paso.lanzado_en = WaPasoTaller.LANZADO, ahora
-    db.session.commit()
-    return len(contactos)
-
-
-def lanzar_vencidos(ahora=None):
-    """Una vuelta del reloj: los pasos programados cuyo momento llegó. Devuelve cuántas filas quedaron pendientes."""
-    ahora = ahora or datetime.utcnow()
-    programados = (WaPasoTaller.query.join(WaPlanTaller).filter(WaPasoTaller.estado == WaPasoTaller.PROGRAMADO,
-                                                                 WaPlanTaller.event_id.isnot(None)).all())
-    total, grupos = 0, None
-    for paso in programados:
-        evento = db.session.get(WorkshopEvent, paso.plan.event_id)
-        cuando = momento(paso, evento, ahora) if evento else None
-        if cuando is None or cuando > ahora:
-            continue
-        grupos = grupos if grupos is not None else audiencia.grupos_descartables()
-        total += lanzar(paso, evento, ahora, grupos)
-    return total
-
-
 # --- Edición ----------------------------------------------------------------------------------------
+
+def ya_salio(paso):
+    """Salió (o venció), o va por la mitad de sus tandas: su contenido ya no cambia."""
+    return bool(paso.lote) or paso.estado in (WaPasoTaller.LANZADO, WaPasoTaller.VENCIDO)
+
 
 def _validar_mensaje(m):
     """{texto, titulo?, url?} de un paso de mensaje común. El texto puede quedar vacío en borrador."""
@@ -264,11 +186,13 @@ def _validar_mensaje(m):
             raise PasoInvalido(f'«{t}» pasa los 20 caracteres de WhatsApp')
         if t.lower() in {x['titulo'].lower() for x in botones}:
             raise PasoInvalido('Hay dos botones iguales')
-        botones.append({'titulo': t})
+        botones.append({'titulo': t, **({'id': b['id']} if isinstance(b, dict) and b.get('id') else {})})
     if len(botones) > 3:
         raise PasoInvalido('Van hasta 3 botones de respuesta (más el del link)')
     if botones:
         salida['botones'] = botones
+    if m.get('imagen'):
+        salida['imagen'] = m['imagen']
     return salida
 
 
@@ -303,80 +227,6 @@ def con_variables(texto, evento):
     return texto
 
 
-def _validar_paso(datos):
-    modo = datos.get('modo') if datos.get('modo') in MODOS else 'relativo'
-    a_quien = datos.get('a_quien') if datos.get('a_quien') in A_QUIEN else 'todos'
-    hora = (datos.get('hora') or '').strip() or None
-    if modo == 'hora':
-        try:
-            h, m = (int(x) for x in (hora or '').split(':'))
-            assert 0 <= h < 24 and 0 <= m < 60
-            hora = f'{h:02d}:{m:02d}'
-        except (ValueError, AssertionError):
-            raise PasoInvalido('La hora va como HH:MM')
-    parametros = []
-    for p in datos.get('parametros') or []:
-        if p in VARIABLES:
-            parametros.append(p)
-        elif isinstance(p, dict) and str(p.get('fijo') or '').strip():
-            parametros.append({'fijo': str(p['fijo']).strip()[:200]})
-        else:
-            raise PasoInvalido('Cada variable de la plantilla necesita un valor')
-    valor = (datos.get('valor') or '').strip()[:60] or None
-    if a_quien in ('tocaron', 'etiqueta') and not valor:
-        raise PasoInvalido('Elegí el botón o la etiqueta del paso')
-    tipo = datos.get('tipo') if datos.get('tipo') in TIPOS else 'plantilla'
-    mensaje = _validar_mensaje(datos.get('mensaje')) if tipo == 'mensaje' else None
-    if tipo == 'mensaje':
-        parametros = []
-    return {
-        'tipo': tipo, 'mensaje': mensaje,
-        'nombre': (datos.get('nombre') or '').strip()[:60] or None, 'modo': modo,
-        'minutos': int(datos.get('minutos') or 0) if modo == 'relativo' else None,
-        'dias': int(datos.get('dias') or 0) if modo == 'hora' else None, 'hora': hora if modo == 'hora' else None,
-        'plantilla': ((datos.get('plantilla') or '').strip() or None) if tipo == 'plantilla' else None,
-        'idioma': (datos.get('idioma') or 'es').strip(),
-        'parametros': parametros, 'a_quien': a_quien, 'valor': valor if a_quien in ('tocaron', 'etiqueta') else None,
-        'excluir': [str(e).strip()[:60] for e in datos.get('excluir') or [] if str(e).strip()],
-    }
-
-
-def guardar(plan, datos):
-    """Cambia descartes, etiqueta y los pasos que todavía no salieron (los lanzados o vencidos quedan como están)."""
-    if isinstance(datos.get('descartes'), dict):
-        plan.descartes = {k: bool(datos['descartes'].get(k)) for k in audiencia.DESCARTES}
-    if 'etiqueta' in datos and plan.event_id:
-        etiqueta = (datos.get('etiqueta') or '').strip()[:60]
-        if not etiqueta:
-            raise PasoInvalido('La audiencia necesita una etiqueta')
-        plan.etiqueta = etiqueta
-    if isinstance(datos.get('pasos'), list):
-        if len(datos['pasos']) > MAX_PASOS:
-            raise PasoInvalido(f'Van hasta {MAX_PASOS} pasos')
-        quedan = {p.id: p for p in plan.pasos}
-        nuevos = []
-        for orden, d in enumerate(datos['pasos']):
-            existente = quedan.pop(d.get('id'), None) if d.get('id') else None
-            if existente and existente.estado in (WaPasoTaller.LANZADO, WaPasoTaller.VENCIDO):
-                existente.orden = orden
-                nuevos.append(existente)
-                continue
-            campos = _validar_paso(d)
-            paso = existente or WaPasoTaller()
-            for clave, valor in campos.items():
-                setattr(paso, clave, valor)
-            paso.orden = orden
-            nuevos.append(paso)
-        # Lo lanzado no se borra aunque falte en el pedido: su historial queda.
-        nuevos += [p for p in quedan.values() if p.estado in (WaPasoTaller.LANZADO, WaPasoTaller.VENCIDO)]
-        plan.pasos = nuevos
-        db.session.flush()  # los pasos nuevos necesitan su id para la regla de su link
-        for p in nuevos:
-            if p.estado not in (WaPasoTaller.LANZADO, WaPasoTaller.VENCIDO):
-                _sincronizar_link(p)
-    db.session.commit()
-
-
 def _cuerpos_de_plantillas():
     """{nombre: texto} de las plantillas de Meta. Sin Meta, vacío: no se completa nada (se valida al mandar)."""
     from app.automatizaciones.transporte import ErrorDeEnvio
@@ -405,7 +255,7 @@ def _completar_parametros(paso, cuerpo, nombre):
 
 def programar(plan, evento):
     """Pasa los borradores a programado. Lanza ValueError si a alguno le falta algo."""
-    borradores = [p for p in plan.pasos if p.estado == WaPasoTaller.BORRADOR]
+    borradores = [p for p in plan.pasos if p.estado == WaPasoTaller.BORRADOR and not p.apagado]
     if not borradores:
         raise PasoInvalido('No hay pasos para programar')
     if not plan.etiqueta:
@@ -415,6 +265,7 @@ def programar(plan, evento):
         _listo_para_salir(p, evento, cuerpos)
     for p in borradores:
         p.estado = WaPasoTaller.PROGRAMADO
+    plan.pausado = False
     db.session.commit()
     return len(borradores)
 
@@ -447,6 +298,7 @@ def activar_paso(plan, evento, paso_id, activo):
         paso.estado = WaPasoTaller.PROGRAMADO
     else:
         paso.estado = WaPasoTaller.BORRADOR
+    paso.apagado = not activo
     db.session.commit()
     return paso.estado
 
@@ -456,6 +308,7 @@ def pausar(plan):
     for p in plan.pasos:
         if p.estado == WaPasoTaller.PROGRAMADO:
             p.estado, n = WaPasoTaller.BORRADOR, n + 1
+    plan.pausado = plan.pausado or n > 0
     db.session.commit()
     return n
 
@@ -472,29 +325,6 @@ def _conteos(lotes):
     return salida
 
 
-def paso_json(paso, evento, conteos, estimado=None):
-    return {
-        'id': paso.id, 'orden': paso.orden, 'nombre': paso.nombre, 'tipo': paso.tipo or 'plantilla',
-        'mensaje': paso.mensaje or {'texto': ''}, 'modo': paso.modo, 'minutos': paso.minutos,
-        'dias': paso.dias, 'hora': paso.hora, 'plantilla': paso.plantilla, 'idioma': paso.idioma,
-        'parametros': paso.parametros or [], 'a_quien': paso.a_quien, 'valor': paso.valor, 'excluir': paso.excluir or [],
-        'estado': paso.estado, 'lote': paso.lote, 'lanzado_en': _iso(paso.lanzado_en),
-        'momento': _iso(momento(paso, evento)) if evento else None,
-        'por_estado': conteos.get(paso.lote, {}) if paso.lote else {}, 'estimado': estimado,
-    }
-
-
-def a_json(plan, evento):
-    grupos = audiencia.grupos_descartables()
-    conteos = _conteos([p.lote for p in plan.pasos if p.lote])
-    pasos = [paso_json(p, evento, conteos, None if p.lote else len(destinatarios(plan, p, grupos)))
-             for p in plan.pasos]
-    return {
-        'id': plan.id, 'etiqueta': plan.etiqueta, 'descartes': {**audiencia.POR_DEFECTO, **(plan.descartes or {})},
-        'taller': {'id': evento.id, 'nombre': evento.name, 'fecha': evento.date.isoformat(),
-                   'inicio_at': _iso(evento.inicio_at), 'variables': valores(evento)},
-        'audiencia': audiencia.resumen(plan, grupos), 'pasos': pasos,
-    }
-
-
-from app.whatsapp.taller_lectura import historial, resumenes  # noqa: E402,F401  (lo que solo lee, aparte)
+from app.whatsapp.taller_salida import (  # noqa: E402,F401  (a quién le llega y cómo sale, aparte)
+    _desde, destinatarios, en_ventana, lanzar, lanzar_vencidos)
+from app.whatsapp.taller_lectura import resumenes  # noqa: E402,F401  (lo que solo lee, aparte)

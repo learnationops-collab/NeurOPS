@@ -46,7 +46,8 @@ from .playbook import (
 from .guia import Guia, GuiaAsignacion, GuiaEvento, GuiaProgreso
 from .instagram import InstagramWebhookEvento
 from .instagram_story import InstagramStory, InstagramStoryDia
-from .whatsapp import WhatsappWebhookEvento, WaEnvio, WaLinea, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente
+from .whatsapp import (
+    WaArchivo, WaEnvio, WaLinea, WaPlantillaBorrador, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente, WhatsappWebhookEvento)
 from .whatsapp_taller import WaPlanTaller, WaPasoTaller
 from .whatsapp_broadcast import WaBroadcast
 from .whatsapp_campana import WaCampana, WaCampanaTanda

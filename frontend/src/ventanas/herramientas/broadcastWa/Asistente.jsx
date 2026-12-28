@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, ChevronLeft } from 'lucide-react';
 import { Button, EmptyState, Skeleton, SkeletonBlock, toast } from '../../../components/standard';
-import { CuentaAnimada } from '../broadcastTaller/PasoSumar';
+import CuentaAnimada from './CuentaAnimada';
 import { QUIEN } from './Hub';
 import { mensajeDe, plan, useBroadcastAbierto } from './useBroadcasts';
 import PasoNombre from './PasoNombre';

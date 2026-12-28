@@ -14,7 +14,7 @@ from flask import current_app
 from app import db
 from app.models import WorkshopAction, WorkshopEvent
 from app.models.whatsapp_campana import WaCampanaTanda
-from app.models.whatsapp_taller import WaPasoTaller
+from app.models.whatsapp_taller import WaPasoTaller, WaPlanTaller
 from app.whatsapp import campana, taller
 
 PROXIMOS = 2
@@ -63,6 +63,8 @@ def preparar(evento):
         db.session.rollback()
         logger.warning(f'[TALLERES] {evento.name}: el plan quedó en borrador ({e})')
     workshop_mensajes_service.mensajes_de(evento)
+    from app.whatsapp import planes
+    planes.traer_series(evento)  # los otros flujos que se repiten, apagados (ADR-W688)
 
 
 def asegurar(ahora=None):
@@ -106,9 +108,9 @@ def saltear(evento, ahora=None):
     ahora = ahora or datetime.utcnow()
     if evento.inicio_at and evento.inicio_at <= ahora:
         raise TallerInvalido('Ese taller ya empezó')
-    plan = taller.plan_de(evento, crear=False)
-    if WaCampanaTanda.query.filter(WaCampanaTanda.event_id == evento.id, WaCampanaTanda.cantidad > 0).first() or (
-            plan and any(p.estado in (WaPasoTaller.LANZADO, WaPasoTaller.VENCIDO) for p in plan.pasos)):
+    planes = WaPlanTaller.query.filter_by(event_id=evento.id).all()
+    if WaCampanaTanda.query.filter(WaCampanaTanda.event_id == evento.id, WaCampanaTanda.cantidad > 0).first() or any(
+            taller.ya_salio(p) for plan in planes for p in plan.pasos):
         raise TallerInvalido('De ese taller ya salieron mensajes: cambiale la fecha en vez de sacarlo')
     c = campana.config()
     c.sin_taller = sorted({*(c.sin_taller or []), evento.date.isoformat()})
@@ -117,6 +119,29 @@ def saltear(evento, ahora=None):
     db.session.delete(evento)
     db.session.commit()
     _despues_de_cambiar([], [evento_id])
+
+
+def salteadas(ahora=None):
+    """Las fechas por delante en que se dijo que no hay clase: ['YYYY-MM-DD']."""
+    c = campana.WaCampana.query.first()
+    hoy = campana._local(ahora or datetime.utcnow()).date().isoformat()
+    return [d for d in (c.sin_taller or []) if d >= hoy] if c else []
+
+
+def volver_a_poner(dia, ahora=None):
+    """Vuelve la clase de una fecha salteada (ADR-W688), con la hora y el Meet de la última. Devuelve la clase."""
+    c = campana.config()
+    if dia.isoformat() not in salteadas(ahora):
+        raise TallerInvalido('Esa fecha no estaba salteada')
+    base = (WorkshopEvent.query.filter(WorkshopEvent.inicio_at.isnot(None), WorkshopEvent.date < dia)
+            .order_by(WorkshopEvent.date.desc()).first())
+    if base is None:
+        raise TallerInvalido('No hay una clase anterior de la que copiar la hora')
+    evento = WorkshopEvent.query.filter_by(date=dia).first() or _crear(base, dia)
+    c.sin_taller = [d for d in c.sin_taller if d != dia.isoformat()]
+    db.session.commit()
+    _despues_de_cambiar([evento.id])
+    return evento
 
 
 def pegar_grupo(evento, url):

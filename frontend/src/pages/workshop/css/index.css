@@ -1,0 +1,12 @@
+/* Los estilos del Workshop «A Pista» (ADR-W688). Los primeros seis archivos salen de la maqueta de Mario, con sus nombres de clase
+   y en su orden: no se cambia el orden de los `@import`. Todo cuelga de `.wk`; `.wk.wk` guarda la prioridad que tenía cada regla en la
+   maqueta. Lo que la maqueta no traía va en los tres últimos. */
+@import './base.css';
+@import './broadcasts.css';
+@import './mapa.css';
+@import './telefono.css';
+@import './vivo.css';
+@import './pista.css';
+@import './marco.css';
+@import './pantallas.css';
+@import './envios.css';

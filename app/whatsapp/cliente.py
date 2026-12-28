@@ -91,22 +91,50 @@ class ClienteWhatsapp:
     def audio(self, telefono, url):
         return self.mandar(telefono, {'type': 'audio', 'audio': {'link': url}})
 
-    def plantilla(self, telefono, nombre, idioma, parametros=None):
-        plantilla = {'name': nombre, 'language': {'code': idioma}}
+    def plantilla(self, telefono, nombre, idioma, parametros=None, encabezado=None):
+        """`encabezado`: {type: image|video|document, link, filename?} de una plantilla que lleva un archivo arriba."""
+        plantilla, componentes = {'name': nombre, 'language': {'code': idioma}}, []
+        if encabezado:
+            tipo = encabezado['type']
+            componentes.append({'type': 'header', 'parameters': [
+                {'type': tipo, tipo: {k: v for k, v in encabezado.items() if k != 'type' and v}}]})
         if parametros:
-            plantilla['components'] = [{'type': 'body', 'parameters': [
-                {'type': 'text', 'text': str(p)} for p in parametros]}]
+            componentes.append({'type': 'body', 'parameters': [{'type': 'text', 'text': str(p)} for p in parametros]})
+        if componentes:
+            plantilla['components'] = componentes
         return self.mandar(telefono, {'type': 'template', 'template': plantilla})
 
     def plantillas(self):
-        """Las plantillas de la cuenta: [{name, status, category, language, components, rejected_reason}]."""
+        """Las plantillas de la cuenta: [{id, name, status, category, language, components, rejected_reason}]."""
         datos = self._pedir('get', f'{self.waba_id}/message_templates',
-                            params={'fields': 'name,status,category,language,components,rejected_reason', 'limit': 200})
+                            params={'fields': 'id,name,status,category,language,components,rejected_reason', 'limit': 200})
         return datos.get('data') or []
 
     def crear_plantilla(self, nombre, idioma, categoria, componentes):
         return self._pedir('post', f'{self.waba_id}/message_templates', json={
             'name': nombre, 'language': idioma, 'category': categoria, 'components': componentes})
+
+    def editar_plantilla(self, plantilla_id, componentes, categoria=None):
+        """Meta reemplaza todos los componentes. El nombre y el idioma no se cambian; la categoría, solo sin aprobar."""
+        return self._pedir('post', plantilla_id, json={'components': componentes, **({'category': categoria} if categoria else {})})
+
+    def ejemplo_de_archivo(self, nombre, tipo, datos):
+        """Sube un archivo como ejemplo para la revisión de una plantilla (Resumable Upload). Devuelve su `handle`."""
+        app = self._pedir('get', 'app', params={'fields': 'id'})
+        subida = self._pedir('post', f"{app.get('id')}/uploads",
+                             params={'file_name': nombre, 'file_length': len(datos), 'file_type': tipo})
+        try:
+            respuesta = self.sesion.post(f"{API}/{subida.get('id')}", data=datos, timeout=60,
+                                         headers={'Authorization': f'OAuth {self.token}', 'file_offset': '0'})
+            salida = respuesta.json() if respuesta.content else {}
+        except (requests.RequestException, ValueError) as error:
+            logger.error(f'[WHATSAPP] subir ejemplo: {error}')
+            raise ErrorDeEnvio(str(error))
+        if not salida.get('h'):
+            mensaje = (salida.get('error') or {}).get('message') or f'HTTP {respuesta.status_code}'
+            logger.error(f'[WHATSAPP] subir ejemplo: {mensaje}')
+            raise ErrorDeEnvio(f'Meta no aceptó el archivo de ejemplo: {mensaje}')
+        return salida['h']
 
     def borrar_plantilla(self, nombre):
         return self._pedir('delete', f'{self.waba_id}/message_templates', params={'name': nombre})

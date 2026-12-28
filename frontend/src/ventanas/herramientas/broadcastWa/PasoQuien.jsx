@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { FileUp, GraduationCap, ListChecks, Users } from 'lucide-react';
 import { toast } from '../../../components/standard';
-import { CuentaAnimada } from '../broadcastTaller/PasoSumar';
+import CuentaAnimada from './CuentaAnimada';
 import { FuenteAcademia, FuenteCsv, FuenteListas } from './Fuentes';
 import { mensajeDe, useFuentes } from './useBroadcasts';
 

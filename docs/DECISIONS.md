@@ -6087,3 +6087,20 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El tablero de anuncios lee las agendas por fecha de alta una vez y no dos, y recuerda las fuentes ya normalizadas. El Planificador, que lo usa con seis meses, avisa mientras calcula.
 - **Qué se pierde (nombrado):** el triage ya no tiene el registro de todas las agendas con edición masiva y exportación, ni Formularios: quedan solo en Operaciones. El closer pierde los avisos de datos dudosos del dashboard viejo; los cupos se cargan en Diario.
 - **Consecuencias:** sin migración. Se borran sus archivos y la prueba de `useDrillDown`, que afirmaba la ruta vieja.
+
+## ADR-W688: el Workshop entero en una pantalla nueva, con varios flujos de mensajes por clase
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** `frontend/src/pages/workshop/`, `app/whatsapp/{planes,flujo_*,api_flujos,api_fichas,plantillas_ficha,archivos,taller*}.py`, `app/api/workshop_dari.py`. **Enmienda** ADR-W259, W475, W650, W678 y W680.
+- **Contexto:** Mario diseñó la maqueta «Workshop · A Pista» y pidió llevarla a `/workshop` tal cual, con todas sus funciones reales, y con lo que ya existía rehecho en ese estilo. La maqueta traía cosas que el servidor no tenía: varios flujos por clase, un mapa con respuestas encadenadas, plantillas con archivo y borradores.
+- **Decisión:**
+  - Una pantalla con seis secciones en el medio del dock de Work: General (la pista de la semana), Mensajes, En vivo, Broadcasts, Links y Clases. La sección, el flujo y el paso van en la URL; «atrás» vuelve a la pantalla anterior.
+  - Una clase tiene los recordatorios de siempre (`principal`) y hasta 20 flujos en total. Los pasos forman un árbol: cada uno cuelga de una salida (el siguiente, si no responde, o un botón). Se guarda solo a medida que se edita, con versión: si alguien lo cambió antes, se avisa y se trae lo nuevo.
+  - «Todos los workshops» copia un flujo a las clases que siguen. Los que no son los recordatorios nacen **apagados** en cada clase: se prenden a mano.
+  - Un mensaje agregado a un flujo prendido queda sin programar hasta volver a tocar «Programar». Prender no manda lo que ya se pasó de hora.
+  - Las bajas y los números a los que WhatsApp no entrega quedan siempre afuera; el resto de los descartes se elige.
+  - Las plantillas se arman y se mandan a Meta desde Work, con encabezado de texto, imagen, video o PDF. Los borradores viven en `wa_plantillas_borrador`; los archivos, en `wa_archivos`, con un link público de id al azar, porque Meta los baja sin sesión.
+  - «Workshop de la semana» y «Broadcast del taller» siguen en el catálogo por su clave, pero abren la pantalla (`ventanas/rutas.js`). Se borran `ventanas/herramientas/{workshopDari,broadcastTaller}` y las rutas de `/api/whatsapp/talleres` que escribían, para que una pestaña vieja abierta no pise un flujo nuevo.
+  - El globo de ayuda de Work (`Notify.jsx`) se va al apretar, en todas las pantallas: quedaba encima de lo que se abría.
+- **Qué se pierde (nombrado):** la ventana flotante de Workshop: ya no se puede tener encima de otra pantalla. El tema claro no cambia esta pantalla: es oscura, como la maqueta. En teléfono el mapa se recorre con el dedo y tiene vista de lista.
+- **Validación:** en el servidor de prueba, con una base aparte: la migración sube, baja y vuelve a subir sin cambiar los planes que había, y 107 comprobaciones de la lógica dan bien, con el envío a Meta simulado. La interfaz, con datos simulados, a 1440, 1366×700, 1024 y 390. Sin probar con Meta de verdad: el envío de una plantilla con archivo.
+- **Consecuencias:** migración `d7a4c1e9b352`. **Reversible:** `downgrade` borra los flujos que no son los recordatorios, los borradores y los archivos, y deja los planes como estaban; el código anterior anda con la base migrada. Respaldo completo de la base antes de subir: [carpeta privada de Drive](https://drive.google.com/drive/folders/1I8LHCZ36aYz7j22wi3EXPeXsbn1dghOl), 11 partes que se unen con `cat W688.dump.parte-*` (sha256 `44e5f9ea…23f7d5`). A revisar en la clase del 02/01/2027: que cada recordatorio salga una sola vez.

@@ -3,10 +3,12 @@
 // y se abre encima de cualquier pantalla. Sumar una es agregar un item acá y su componente en ./herramientas/.
 // `seccion` (ADR-W462): es de esa sección. En ella va primero, en «De <sección>»; en las demás no se ve en la
 // lista pero el buscador la encuentra, y se abre igual encima de cualquier pantalla.
+// `ruta(item)` (ADR-W688, ver rutas.js): en vez de una ventana es una pantalla de Work; abrirla navega ahí.
 import { lazy } from 'react';
 import { CalendarCheck, CalendarClock, CalendarPlus, Compass, Link2, Megaphone, MessageSquarePlus, Plug, Presentation, Search, Settings, Tags, Wallet } from 'lucide-react';
 import AccionesConfiguracion from '../sesion/AccionesConfiguracion';
 import AccionesFunnel from './herramientas/workshop/AccionesFunnel';
+import { RUTAS } from './rutas';
 
 export const HERRAMIENTAS = [
     {
@@ -49,19 +51,16 @@ export const HERRAMIENTAS = [
         completa: true,   // asistente paso a paso a toda la pantalla, dock incluido
         Componente: lazy(() => import('./herramientas/broadcastWa/BroadcastVentana.jsx')),
     },
-    // El broadcast de un taller (ADR-W259): audiencia, flujo de recordatorios y plantillas. Fuera del menú desde
-    // ADR-W555 (los recordatorios salen solos del estándar): se abre desde Broadcast de WhatsApp («Recordatorios de un
-    // taller») y desde los links de cada taller con `{ tallerId }`.
+    // Los mensajes de un taller (ADR-W259): son una pantalla de /workshop (ADR-W688). Fuera del menú desde ADR-W555: se
+    // abre desde Broadcast de WhatsApp («Recordatorios de un taller») y desde cada taller, con `{ tallerId }`.
     {
         key: 'broadcast-taller',
         enMenu: false,
         label: 'Broadcast del taller',
-        hint: 'Mandar a la audiencia de un taller y programar sus recordatorios',
+        hint: 'Los mensajes de un taller: recordatorios, invitación y plantillas',
         Icono: Megaphone,
         roles: ['admin', 'operator', 'director_marketing', 'triage', 'workshop'],
-        ancho: 1180,
-        completa: true,   // asistente paso a paso a toda la pantalla, dock incluido (ADR-W475)
-        Componente: lazy(() => import('./herramientas/broadcastTaller/BroadcastTallerVentana.jsx')),
+        ruta: RUTAS['broadcast-taller'],
     },
     // Marketing › Workshop (ADR-W620): el Funnel del taller y Nuevo taller dejaron de ser pestañas; se abren grandes y al
     // frente, como Configuración, desde los íconos de la barra de Workshop (y desde Herramientas).
@@ -88,16 +87,15 @@ export const HERRAMIENTAS = [
         modal: true,
         Componente: lazy(() => import('./herramientas/workshop/NuevoTallerVentana.jsx')),
     },
-    // «Workshop de la semana» (súper plan de workshops, Fase 1): una sola pantalla con lo de hoy, cómo viene el taller y
-    // la semana; Siguiente e Historial en modales.
+    // «Workshop de la semana»: la pantalla /workshop (ADR-W688). Queda en el catálogo por el menú, el dock, los avisos y
+    // la extensión, que la abren por su clave.
     {
         key: 'workshop',
         label: 'Workshop de la semana',
         hint: 'Lo que te toca hoy, cómo viene el taller y la semana',
         Icono: Presentation,
         roles: ['admin', 'operator', 'director_marketing', 'triage'],
-        ancho: 1240,
-        Componente: lazy(() => import('./herramientas/workshopDari/WorkshopVentana.jsx')),
+        ruta: RUTAS.workshop,
     },
     // Leadership rápido: lo tuyo de Leadership sin salir de Work (app/api/leadership_rapido.py → /api/v1/rapido).
     // Lo abre el botón Leadership de la tarjeta de sesión; también se fija en el dock.

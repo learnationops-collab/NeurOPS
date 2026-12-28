@@ -1,0 +1,29 @@
+/* La hoja para elegir la plantilla de un broadcast (ADR-W475): las de Meta como le llegan a la persona. */
+.bta-titulo{margin:0 0 22px;font-size:clamp(24px,2.4vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.02em;color:var(--ln-text-in);text-wrap:balance}
+.bta-titulo--chico{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:20px}
+.bta-titulo--chico svg{width:16px;height:16px;color:var(--ln-text-faint);cursor:help}
+
+.bta-hoja{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--ln-popover-bg,#0B1030)}
+.bta-hoja-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 24px 12px}
+.bta-hoja-acc{display:flex;align-items:center;gap:8px}
+.bta-hoja-filtros{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 24px 14px}
+.bta-buscar{flex:0 1 300px}
+.bta-hoja-cuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 24px 32px}
+.bta-hoja-cuerpo--form{width:min(760px,100%);margin-inline:auto}
+.bta-pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;align-items:start}
+.bta-pl{display:grid;gap:10px;padding:14px;border:1px solid var(--ln-border-subtle);border-radius:18px;background:var(--ln-inset-bg);
+  transition:border-color .18s,transform .18s cubic-bezier(.32,.72,0,1)}
+.bta-pl:hover{border-color:var(--ln-border-main)}
+.bta-pl[data-actual]{border-color:color-mix(in srgb,var(--ln-success,#1f9d6b) 60%,transparent)}
+.bta-pl-cab{display:flex;align-items:center;gap:8px;min-width:0}
+.bta-pl-cab b{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ln-text-in);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bta-pl .bw-chat{margin-top:0;max-height:220px;overflow:auto}
+.bta-pl-et{display:flex;align-items:center;gap:6px}
+.bta-pl-et .ui-select{flex:1;min-width:0}
+.bta-pl-nueva-et{display:flex;align-items:center;gap:6px}
+.bta-pl-nueva-et .ui-entry{flex:1;height:34px}
+.bta-pl-pie{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+
+@media (prefers-reduced-motion:reduce){
+  .bta-pl{transition:none}
+}

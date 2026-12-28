@@ -62,10 +62,11 @@ def contacto_wa(telefono, nombre, ahora, linea=None):
     return contacto
 
 
-def sumar(etiqueta, filas, usuario_id, ahora):
-    """Pone la etiqueta a cada número de `filas` [{telefono, nombre}]. Devuelve cuántos se sumaron y qué se saltó."""
+def cargar(etiqueta, filas, usuario_id, ahora):
+    """Pone la etiqueta a cada número de `filas` [{telefono, nombre}]. Devuelve (cuántos se sumaron y qué se saltó, los
+    ids de todos los que trajo la carga, los ids de los que no la tenían). Commitea."""
     vistos, r = set(), {'sumados': 0, 'ya_estaban': 0, 'invalidos': 0, 'repetidos': 0}
-    ya = {c.id for c in miembros(etiqueta)}
+    ya, todos, nuevos = {c.id for c in miembros(etiqueta)}, [], []
     for fila in filas:
         telefono = normalizar(fila.get('telefono'))
         if not telefono:
@@ -76,14 +77,20 @@ def sumar(etiqueta, filas, usuario_id, ahora):
             continue
         vistos.update(variantes(telefono))
         contacto = contacto_wa(telefono, (fila.get('nombre') or '').strip()[:150] or None, ahora)
+        todos.append(contacto.id)
         if contacto.id in ya:
             r['ya_estaban'] += 1
             continue
         tags_service.poner(TARGET_IG_CONTACT, contacto.id, None, etiqueta, usuario_id)
         ya.add(contacto.id)
+        nuevos.append(contacto.id)
         r['sumados'] += 1
     db.session.commit()
-    return r
+    return r, todos, nuevos
+
+
+def sumar(etiqueta, filas, usuario_id, ahora):
+    return cargar(etiqueta, filas, usuario_id, ahora)[0]
 
 
 def no_cerraron(taller_ids, tz='America/Argentina/Buenos_Aires'):
@@ -95,10 +102,6 @@ def no_cerraron(taller_ids, tz='America/Argentina/Buenos_Aires'):
     filas = agendas.agendas_de_talleres(talleres, tz)['filas']
     return [{'telefono': f.get('telefono'), 'nombre': f.get('cliente')} for f in filas
             if f.get('telefono') and not f.get('con_venta') and not f.get('con_sena')]
-
-
-def de_etiqueta(nombre):
-    return [{'telefono': telefono_de(c.igsid), 'nombre': c.nombre} for c in miembros(nombre)]
 
 
 def etiquetas_de_audiencia(limite=300):
@@ -191,7 +194,8 @@ def filtrar(contactos, descartes, grupos=None):
     descartes = {**POR_DEFECTO, **(descartes or {})}
     grupos = grupos if grupos is not None else grupos_descartables()
     bajas = con_etiqueta([c.id for c in contactos], [ETIQUETA_BAJA])
-    sin_entrega = no_entrega()
+    # Quien arma varios flujos a la vez lo calcula una sola vez y lo pasa en `grupos` (ADR-W688).
+    sin_entrega = grupos['no_entrega'] if 'no_entrega' in grupos else no_entrega()
     quedan, cuenta = [], {'bajas': 0, 'no_entrega': 0, **{k: 0 for k in DESCARTES}}
     for contacto in contactos:
         ocho = (telefono_de(contacto.igsid) or '')[-8:]
@@ -209,10 +213,10 @@ def filtrar(contactos, descartes, grupos=None):
     return quedan, cuenta
 
 
-def resumen(plan, grupos=None):
+def resumen(plan, grupos=None, contactos=None):
     """Lo que muestra «A cuántos se les puede mandar»: cargados, lo descartado por motivo y lo que queda.
     `posibles` es cuántos caerían en cada grupo si se lo descartara (para el interruptor apagado)."""
-    contactos = miembros(plan.etiqueta)
+    contactos = miembros(plan.etiqueta) if contactos is None else contactos
     grupos = grupos if grupos is not None else grupos_descartables()
     quedan, cuenta = filtrar(contactos, plan.descartes, grupos)
     _, todos = filtrar(contactos, {k: True for k in DESCARTES}, grupos)
@@ -237,12 +241,27 @@ def _textos_de(boton):
     return anotarse if llano in anotarse else [llano]
 
 
-def tocaron(contacto_ids, boton, desde):
-    """Los contactos que escribieron o tocaron exactamente `boton` (o otro de ANOTARSE) desde `desde`."""
-    if not contacto_ids or not boton:
+def _de_estos_pasos(contenido, wamids, claves):
+    """Si el toque es sobre un mensaje de esos pasos: lo cita (`context`) o su botón lleva la clave del paso."""
+    m = (contenido or {}).get('whatsapp') if isinstance(contenido, dict) else None
+    if not isinstance(m, dict):
+        return False
+    id_ = (((m.get('interactive') or {}).get('button_reply') or {}).get('id') or '').split('|')
+    return (m.get('context') or {}).get('id') in wamids or (len(id_) > 1 and id_[1] in claves)
+
+
+def tocaron(contacto_ids, boton, desde, pasos=None):
+    """Los contactos que escribieron o tocaron exactamente `boton` (o otro de ANOTARSE) desde `desde`. Con `pasos`, solo
+    los que lo hicieron sobre un mensaje de esos pasos (ADR-W688)."""
+    if not contacto_ids or not boton or pasos == []:
         return set()
-    filas = (db.session.query(IgMensaje.contacto_id)
-             .filter(IgMensaje.contacto_id.in_(contacto_ids), IgMensaje.direccion == IgMensaje.ENTRANTE,
-                     db.func.lower(IgMensaje.texto).in_(_textos_de(boton)),
-                     *([IgMensaje.enviado_en >= desde] if desde else [])).distinct())
-    return {c for (c,) in filas}
+    consulta = (db.session.query(IgMensaje.contacto_id, *([IgMensaje.contenido] if pasos else []))
+                .filter(IgMensaje.contacto_id.in_(contacto_ids), IgMensaje.direccion == IgMensaje.ENTRANTE,
+                        db.func.lower(IgMensaje.texto).in_(_textos_de(boton)),
+                        *([IgMensaje.enviado_en >= desde] if desde else [])))
+    if not pasos:
+        return {c for (c,) in consulta.distinct()}
+    wamids = {w for (w,) in db.session.query(WaEnvio.wamid).filter(WaEnvio.lote.in_([p.lote for p in pasos]),
+                                                                  WaEnvio.wamid.isnot(None))}
+    claves = {f'paso:{p.id}' for p in pasos}
+    return {c for c, contenido in consulta if _de_estos_pasos(contenido, wamids, claves)}

@@ -49,6 +49,11 @@ def etiquetas_de(regla):
     return regla.etiquetas if regla.etiquetas is not None else ([regla.etiqueta] if regla.etiqueta else [])
 
 
+def vacia(regla):
+    """No hace nada: ese toque queda para el setter. En un paso del flujo tapa la de la plantilla (ADR-W688)."""
+    return regla is None or not (regla.texto or regla.asignar_a or etiquetas_de(regla) or regla.quitar)
+
+
 def _lista_de_etiquetas(valor):
     """Una lista de etiquetas limpia (también acepta «a, b»): sin vacías ni repetidas, hasta MAX_ETIQUETAS."""
     if isinstance(valor, str):
@@ -83,22 +88,62 @@ def _botones_de_respuesta(lista, plantilla, botones_de_la_plantilla, donde=''):
 
 
 def boton_tocado(contacto, mensaje):
-    """{plantilla, sigue, origen, elegido} del toque, o None si no es de una plantilla ni de una de sus respuestas.
+    """{plantilla, paso, sigue, origen, elegido} del toque, o None si no es de una plantilla ni de una de sus respuestas.
     `sigue`: el botón de la plantilla cuya regla se aplica (None: queda para el setter). `origen`: el botón cuya
-    respuesta trajo este (vacío: la plantilla misma). `elegido`: lo que tocó."""
+    respuesta trajo este (vacío: la plantilla misma). `elegido`: lo que tocó. `paso`: la clave del paso del flujo que
+    mandó esa plantilla (ADR-W688), por el mensaje que cita el toque."""
     if mensaje.get('type') == 'button':
-        plantilla = (contacto.variables or {}).get('plantilla')
-        texto = (mensaje.get('button') or {}).get('text')
-        return {'plantilla': plantilla, 'sigue': texto, 'origen': '', 'elegido': texto} if plantilla and texto else None
+        texto, citado = (mensaje.get('button') or {}).get('text'), (mensaje.get('context') or {}).get('id')
+        envio = WaEnvio.query.filter_by(wamid=citado).first() if citado else None
+        envio = envio if envio and envio.plantilla != WaEnvio.MENSAJE else None
+        plantilla = envio.plantilla if envio else (contacto.variables or {}).get('plantilla')
+        paso = f'paso:{envio.paso_id}' if envio and envio.paso_id else None
+        return ({'plantilla': plantilla, 'paso': paso, 'sigue': texto, 'origen': '', 'elegido': texto}
+                if plantilla and texto else None)
     if mensaje.get('type') == 'interactive':
         respuesta = (mensaje.get('interactive') or {}).get('button_reply') or {}
         id_ = respuesta.get('id') or ''
         if id_.startswith(PREFIJO_ID):
             partes = id_.split('|')
             if len(partes) >= 3 and partes[1]:
-                return {'plantilla': partes[1], 'sigue': partes[2] or None, 'origen': partes[4] if len(partes) > 4 else '?',
+                paso = partes[1] if partes[1].startswith('paso:') else None
+                return {'plantilla': _plantilla_de(partes[1]), 'paso': paso, 'sigue': partes[2] or None,
+                        'origen': partes[4] if len(partes) > 4 else '?',
                         'elegido': respuesta.get('title') or (partes[3] if len(partes) > 3 else '')}
     return None
+
+
+def _paso_de(clave):
+    from app.models.whatsapp_taller import WaPasoTaller
+    return db.session.get(WaPasoTaller, int(clave[5:])) if (clave or '').startswith('paso:') and clave[5:].isdigit() else None
+
+
+def _plantilla_de(clave):
+    """La plantilla de un paso que manda una; si no, la misma clave (un paso de mensaje, o ya era una plantilla)."""
+    paso = _paso_de(clave)
+    return paso.plantilla if paso and paso.tipo != 'mensaje' and paso.plantilla else clave
+
+
+def _regla_de(tocado):
+    """La del paso del flujo, si tiene la suya; si no, la de la plantilla. None: queda para el setter."""
+    for clave in dict.fromkeys([tocado['paso'], tocado['plantilla']]):
+        regla = WaRespuestaBoton.query.filter_by(plantilla=clave, boton=tocado['sigue']).first() if clave else None
+        if regla is not None:
+            return regla
+    return _baja_de_otra(tocado['sigue']) if tocado['origen'] == '' else None
+
+
+def _con_datos(texto, regla):
+    """{hora}, {fecha}, {meet} y {grupo} en una respuesta (ADR-W688): los del taller de ese paso o, si la regla es de la
+    plantilla, los del que viene."""
+    if not texto or not re.search(r'\{(hora|fecha|meet|grupo)\}', texto):
+        return texto
+    from app.models import WorkshopEvent
+    from app.services import workshop_dari_service
+    from app.whatsapp.taller import con_variables
+    paso = _paso_de(regla.plantilla)
+    evento = db.session.get(WorkshopEvent, paso.plan.event_id) if paso and paso.plan.event_id else workshop_dari_service.actual()
+    return con_variables(texto, evento) if evento else texto
 
 
 def con_nombre(texto, nombre):
@@ -130,30 +175,41 @@ def _opciones(regla, botones, origen):
     return [(b['titulo'], f"{PREFIJO_ID}{regla.plantilla}|{b.get('va_a') or ''}|{i}|{origen}") for i, b in enumerate(botones)]
 
 
-def _armar(texto, link, opciones):
+def _con_imagen(cuerpo, imagen):
+    """Una imagen arriba del mensaje (ADR-W688): encabezado si lleva botones; si no, la imagen con el texto al pie."""
+    if not imagen:
+        return cuerpo
+    if cuerpo['type'] == 'interactive':
+        cuerpo['interactive']['header'] = {'type': 'image', 'image': {'link': imagen}}
+        return cuerpo
+    return {'type': 'image', 'image': {'link': imagen, 'caption': cuerpo['text']['body'][:LARGO_TEXTO]}}
+
+
+def _armar(texto, link, opciones, imagen=None):
     """[(texto, cuerpo)] de lo que sale. WhatsApp no mezcla un botón con link y botones de respuesta en un mensaje
     (ADR-W265): el texto va con el link y los otros botones salen justo debajo, en un segundo mensaje."""
     if link and opciones:
-        return [(texto, _con_link(texto, *link)), (SIGUE_DEBAJO, _interactivo(SIGUE_DEBAJO, opciones))]
+        return [(texto, _con_imagen(_con_link(texto, *link), imagen)), (SIGUE_DEBAJO, _interactivo(SIGUE_DEBAJO, opciones))]
     if link:
-        return [(texto, _con_link(texto, *link))]
+        return [(texto, _con_imagen(_con_link(texto, *link), imagen))]
     if opciones:
-        return [(texto, _interactivo(texto, opciones))]
-    return [(texto, {'type': 'text', 'text': {'body': texto, 'preview_url': True}})]
+        return [(texto, _con_imagen(_interactivo(texto, opciones), imagen))]
+    return [(texto, _con_imagen({'type': 'text', 'text': {'body': texto, 'preview_url': True}}, imagen))]
 
 
 def mensajes_de(regla, texto, contacto_id=None):
     """Lo que sale para esa regla. Un link con «después» pasa por nuestra ruta (`links.py`) para saber cuándo lo abren."""
     botones = regla.botones or []
-    con_link = next((b for b in botones if b.get('url')), None)
+    con_link = next((b for b in botones if b.get('url') and b.get('titulo')), None)
+    destino = _con_datos(con_link['url'], regla) if con_link else ''
     link = None
-    if con_link:
-        url = workshop_link_service.url_de_regla(regla, con_link['url'])
+    if URL.match(destino or ''):  # un link a medio escribir no sale (ADR-W688)
+        url = workshop_link_service.url_de_regla(regla, destino)
         if con_link.get('despues') and contacto_id:
             from app.whatsapp import links
             url = links.url_de(contacto_id, regla.id)
         link = (con_link['titulo'], url)
-    return _armar(texto, link, _opciones(regla, [b for b in botones if not b.get('url')], regla.boton))
+    return _armar(texto, link, _opciones(regla, [b for b in botones if b.get('url') is None and b.get('titulo')], regla.boton))
 
 
 def partes_de_paso(mensaje, nombre, contacto_id=None):
@@ -172,7 +228,8 @@ def partes_de_paso(mensaje, nombre, contacto_id=None):
     # El origen es el paso (no vacío): la opción única de sus botones no se mezcla con la de la plantilla.
     opciones = ([(b['titulo'], f"{PREFIJO_ID}{clave}|{b['titulo']}|{i}|{clave}")
                  for i, b in enumerate(mensaje.get('botones') or [])] if clave else [])
-    return _armar(texto, link, opciones)
+    from app.whatsapp.archivos import url_publica
+    return _armar(texto, link, opciones, url_publica(mensaje.get('imagen')))
 
 
 def _guardar_saliente(contacto, mid, texto, cuerpo, ahora):
@@ -194,7 +251,7 @@ def _mandar_partes(contacto, partes, ahora, que):
 
 
 def _mandar(contacto, regla, ahora):
-    partes = mensajes_de(regla, con_nombre(regla.texto, _nombre_de(contacto)), contacto.id)
+    partes = mensajes_de(regla, con_nombre(_con_datos(regla.texto, regla), _nombre_de(contacto)), contacto.id)
     ok = _mandar_partes(contacto, partes, ahora, f'Respuesta al botón «{regla.boton}» de {regla.plantilla}')
     return 'boton_plantilla' if ok else 'boton_plantilla_fallo'
 
@@ -211,8 +268,8 @@ def _mandar_despues(contacto, regla, ahora):
     d = _despues_de(regla)
     if not d or not d.get('texto'):
         return 'despues_vacio'
-    texto = con_nombre(d['texto'], _nombre_de(contacto))
-    link = (d['titulo'], d['url']) if d.get('url') else None
+    texto = con_nombre(_con_datos(d['texto'], regla), _nombre_de(contacto))
+    link = (d['titulo'], _con_datos(d['url'], regla)) if d.get('url') else None
     partes = _armar(texto, link, _opciones(regla, d.get('botones') or [], f'{regla.boton}>link'))
     ok = _mandar_partes(contacto, partes, ahora, f'Mensaje al abrir el link de «{regla.boton}» ({regla.plantilla})')
     return 'despues' if ok else 'despues_fallo'
@@ -270,11 +327,8 @@ def responder(contacto, mensaje, ahora):
     repetida = _ya_eligio(contacto, tocado, ahora)
     if repetida:
         return _contestar_repetida(contacto, repetida, ahora)
-    regla = (WaRespuestaBoton.query.filter_by(plantilla=tocado['plantilla'], boton=tocado['sigue']).first()
-             if tocado['sigue'] else None)
-    if regla is None and tocado['sigue'] and tocado['origen'] == '':
-        regla = _baja_de_otra(tocado['sigue'])
-    if regla is None:
+    regla = _regla_de(tocado) if tocado['sigue'] else None
+    if vacia(regla):
         return None
     if regla.asignar_a:
         usuario = db.session.get(User, regla.asignar_a)

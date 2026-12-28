@@ -57,9 +57,11 @@ export function Tooltip() {
             const abajo = e.clientY + 16, alto = tip.offsetHeight;
             tip.style.top = (abajo + alto > window.innerHeight - 8 ? Math.max(8, e.clientY - alto - 10) : abajo) + 'px';
         };
+        const tocar = () => { tip.hidden = true; };   // al tocar ya cumplió: no tapa lo que se abre
         document.addEventListener('mouseover', sobre);
+        document.addEventListener('pointerdown', tocar);
         document.addEventListener('mousemove', mover);
-        return () => { document.removeEventListener('mouseover', sobre); document.removeEventListener('mousemove', mover); };
+        return () => { document.removeEventListener('mouseover', sobre); document.removeEventListener('pointerdown', tocar); document.removeEventListener('mousemove', mover); };
     }, []);
     return <div className="ui-tip" ref={ref} hidden />;
 }
