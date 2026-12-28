@@ -102,7 +102,8 @@ export default function InboxApp() {
                     {actual.id !== 'confirmaciones' && <PageHeader size="sm" title={actual.label} logo={<LogoInbox />}
                         badges={(
                             <>
-                                {lectura && (
+                                {/* Habla de los flujos: en Conversaciones el setter sí escribe. */}
+                                {lectura && actual.id !== 'conversaciones' && (
                                     <Chip color="var(--info)" icon={<Lock size={13} />} className="chip-lectura" data-tip="Solo lectura|Los flujos los arma y publica la dirección comercial.">
                                         Solo lectura
                                     </Chip>

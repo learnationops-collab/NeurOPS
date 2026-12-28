@@ -17,7 +17,7 @@ Qué pasó: Meta respondió el 28/12/2026 a la solicitud del 14/12. El caso de u
 - [ ] **@santicorof** escribe a @mario.buhler y no vuelve a escribir. Se graba el video 3 cuando pasaron más de 24 h y menos de 7 días. El bot tiene que estar pausado en esa conversación.
 - [ ] Instagram en inglés en las dos cuentas (Settings › Language).
 - [ ] Work en inglés con el traductor de Chrome. Probarlo antes con el recorrido completo: si rompe la pantalla, se graba en español con cada botón traducido en el subtítulo.
-- [ ] Sacar la etiqueta «Solo lectura» que ve `meta_reviewer` en la cabecera: contradice que pueda contestar.
+- [x] La etiqueta «Solo lectura» ya no se ve en Conversaciones (28/12); queda en Embudos.
 - [ ] `meta_reviewer` entra, y `IG_HUMAN_AGENT_USUARIOS` sigue con su id.
 - [ ] Una llamada correcta a la API por permiso en los 30 días previos al envío (la grabación la hace).
 
@@ -107,6 +107,8 @@ Cada permiso lleva su propio video. Reemplazar `<PASSWORD>` solo en el formulari
 > The HUMAN_AGENT tag is only added when a team member types and sends a reply from the inbox. Automated and scheduled messages never use it. We do not use it for promotions. After 7 days, the inbox blocks sending.
 >
 > What changed since our last submission: this is a new screencast, only for this feature. It shows the full Instagram Login and the connected account, a team member answering a message that is more than 24 hours old, and Instagram blocking that reply because the feature is not approved yet. Since we cannot show a delivered HUMAN_AGENT message before approval, the screencast then shows the same team member sending a live reply from the same message box within the 24-hour window, and that message delivered on Instagram.
+>
+> If this screencast is not enough to verify the feature, please tell us exactly what you need to see, given that Instagram blocks HUMAN_AGENT messages before approval. We will record it that way.
 
 ### Instrucciones para el revisor
 
