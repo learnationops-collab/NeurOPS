@@ -6043,3 +6043,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Workshop › Analizar suma los filtros «Anuncio» y «Semana del anuncio», y el color por anuncio.
 - **Qué se pierde (nombrado):** el anuncio solo se sabe si la persona reserva desde el mismo navegador en que tocó el anuncio; el de adentro de Instagram no comparte cookies con Safari o Chrome, así que puede cubrir a pocos. Lo anterior al 28/12 no se recupera. Las aplicaciones (formularios) de cada taller siguen por fecha.
 - **Consecuencias:** sin migración. Un link de agenda pegado a mano sin código (p. ej. en el chat del Meet) sigue yendo por fecha: hay que copiarlo del tablero.
+
+## ADR-W684: el primer mensaje de Dari sale en todas las agendas del equipo, a los 20 segundos
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada y prendida · **Subsistema:** `app/automatizaciones/confirmacion_auto.py`, `app/services/confirma_por_todos.py`, `app/whatsapp/linea_escribir.py`, Embudos. **Enmienda** ADR-W644.
+- **Contexto:** el mensaje salía solo si la llamada era de triage y de la Sesión de Aceleración: 47 de las 92 agendas que reservaron los leads en 14 días. Santi aclaró que Dari confirma todas las del equipo (como dice ADR-W200) y pidió que llegue a los 20 segundos.
+- **Decisión:**
+  - Sale con cualquier closer y cualquier evento con link, a los 20 segundos: se programa al agendar y el reloj queda de respaldo.
+  - No sale en las Momentum (las confirma el closer) ni en las que carga alguien del equipo a mano, segundas llamadas incluidas: con ese lead ya se habló.
+  - La conversación queda a nombre de triage, no del closer.
+- **Qué se pierde (nombrado):** la espera de 5 minutos que daba tiempo a corregir o cancelar antes del mensaje.
+- **Consecuencias:** sin migración. El doble de mensajes que antes, unos 3 centavos de dólar cada uno.

@@ -1985,3 +1985,6 @@
 
 ### 28/12/2026 · App Review de Meta: rechazada, segunda vuelta preparada
 - Meta permitió el caso de uso y rechazó el video. Quedaron listos tres guiones, uno por permiso, y los textos nuevos ([meta_app_review_segunda_vuelta.md](../meta_app_review_segunda_vuelta.md)). Falta grabar.
+
+### 28/12/2026 · El primer mensaje de Dari, en todas las agendas del equipo (ADR-W684)
+- Sale con cualquier closer, no solo en las de triage; no en Momentum ni en las que carga el equipo a mano ([confirmacion_auto.py](../../app/automatizaciones/confirmacion_auto.py), [confirma_por_todos.py](../../app/services/confirma_por_todos.py)).

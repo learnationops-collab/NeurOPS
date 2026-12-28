@@ -160,9 +160,9 @@ def _telefono(appt):
     return normalizar(agenda_auto._telefono(appt) or '')
 
 
-def mandar(linea, appt, nombre, idioma, autor_id, ahora, automatico=False):
+def mandar(linea, appt, nombre, idioma, autor_id, ahora, automatico=False, duenio_id=None):
     """Manda la plantilla desde la línea y la deja en el chat de esa conversación. Devuelve el `IgContacto`.
-    `automatico`: la mandó el reloj (firma el bot) y la conversación queda de quien atiende la llamada."""
+    `automatico`: la mandó el reloj (firma el bot) y la conversación queda de `duenio_id` o, sin él, de quien atiende la llamada."""
     telefono = _telefono(appt)
     if not telefono:
         raise EscrituraInvalida('El lead no tiene un teléfono válido')
@@ -180,7 +180,7 @@ def mandar(linea, appt, nombre, idioma, autor_id, ahora, automatico=False):
     contacto = audiencia.contacto_wa(telefono, (appt.client.full_name if appt.client else None) or datos['nombre'],
                                      ahora, linea.clave)
     if contacto.setter_id is None:
-        contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id or (appt.closer_id if automatico else None), ahora
+        contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id or ((duenio_id or appt.closer_id) if automatico else None), ahora
     contacto.variables = {**(contacto.variables or {}), 'agenda_id': appt.id}
     texto = completar(forma, datos)
     db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE,

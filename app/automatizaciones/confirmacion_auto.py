@@ -1,11 +1,13 @@
-"""El primer mensaje de confirmación de Dari sale solo (Sales Team 19/12, ADR-W644): cuando alguien agenda con triage, a
+"""El primer mensaje de confirmación de Dari sale solo (Sales Team 19/12, ADR-W644): cuando alguien agenda, con cualquier closer, a
 los 20 segundos le llega por WhatsApp, desde el número de ventas, la plantilla con el texto que ella manda siempre
-(`confirmacion_dari`: «Te saluda Dari de Learnation… ¿Te queda bien ese horario?»). La conversación queda en Inbox › Confirmaciones a nombre de quien atiende.
+(`confirmacion_dari`: «Te saluda Dari de Learnation… ¿Te queda bien ese horario?»). La conversación queda en Inbox › Confirmaciones a nombre de triage,
+que confirma las agendas de todo el equipo (ADR-W200, ADR-W684).
 
 Al agendar se programa su envío (`programar`); el reloj del motor, que da una vuelta por minuto, manda lo que haya quedado.
 
 Tiene su propio interruptor (`agenda.confirma`), aparte del resto de lo automático de Agenda. No sale si:
-  · la llamada es una reprogramación (ya se habló con el lead) o empieza en menos de una hora;
+  · la llamada es una reprogramación o la cargó alguien del equipo a mano (ya se habló con el lead);
+  · es Momentum (la confirma el closer) o empieza en menos de una hora;
   · alguien ya le escribió desde ese número después de que agendó;
   · pidió la baja o ya es cliente.
 Lo que pasó con cada una queda en `AutAgendaEnvio` (tipo `confirma`), que evita que salga dos veces.
@@ -19,12 +21,11 @@ from flask import current_app
 from app import db
 from app.automatizaciones import agenda_auto, embudos, eventos
 from app.automatizaciones.modelos import AutAgendaEnvio, IgMensaje
-from app.models.user import ROLE_TRIAGE
+from app.services import confirma_por_todos
 
 logger = logging.getLogger(__name__)
 
 TIPO = 'confirma'
-EVENTO = 'sesion-de-aceleracion'  # los demás eventos no la reciben
 ESPERA = timedelta(seconds=20)
 CADUCA = timedelta(hours=6)  # si el reloj estuvo parado, una agenda vieja la confirma Dari
 MINIMO = timedelta(hours=1)
@@ -41,7 +42,9 @@ def _candidatas(desde, momento):
 def _toca(appt):
     datos = appt.agenda_payload or {}
     cerrada = {appt.result, appt.closer_result} & {*agenda_auto.CERRADAS, 'Cancelada', 'Reagendada'}
-    return bool(appt.closer and appt.closer.tiene_rol(ROLE_TRIAGE) and datos.get('evento_slug') == EVENTO
+    # Con `evento_slug` y sin `manual`: la reservó el lead desde un link.
+    return bool(appt.closer_id and datos.get('evento_slug') and not datos.get('manual')
+                and 'momentum' not in (appt.origin or '').lower()
                 and not cerrada and not appt.is_rescheduled and not datos.get('reagenda_de'))
 
 
@@ -71,7 +74,7 @@ def _uno(appt, paso, momento):
     agenda_auto._anotar(appt, TIPO, AutAgendaEnvio.ENVIADO, 'whatsapp')
     try:
         linea_escribir.mandar(linea_escribir.VENTAS, appt, paso['plantilla'], paso.get('idioma') or 'es', None, momento,
-                              automatico=True)
+                              automatico=True, duenio_id=confirma_por_todos.triage_id())
         return True
     except linea_escribir.EscrituraInvalida as error:
         db.session.rollback()

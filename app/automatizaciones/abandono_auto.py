@@ -16,7 +16,7 @@ from app.agendas_v2.modelos import SchedIntento
 from app.automatizaciones import agenda_auto, embudos, eventos
 from app.automatizaciones.modelos import AutAgendaEnvio, IgContacto, IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
-from app.models.user import ROLE_TRIAGE, User
+from app.services import confirma_por_todos
 
 logger = logging.getLogger(__name__)
 
@@ -128,8 +128,7 @@ def mandar(motor):
     if texto is None:
         logger.warning(f"[ABANDONO AUTO] La plantilla {paso['plantilla']} todavía no está aprobada")
         return 0
-    triage = User.query.filter(User.role == ROLE_TRIAGE, User.is_active.is_(True)).order_by(User.id).first()
-    triage_id = triage.id if triage else None
+    triage_id = confirma_por_todos.triage_id()
     enviados = 0
     for intento, payload in casos:
         try:

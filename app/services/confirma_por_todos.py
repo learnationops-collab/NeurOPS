@@ -11,11 +11,17 @@ from datetime import timedelta
 
 from sqlalchemy import func, or_
 
-from app.models import Appointment
+from app.models import Appointment, User
 
 
 def confirma_por_todos(usuario):
     return bool(usuario and usuario.tiene_rol('triage'))
+
+
+def triage_id():
+    """Quien confirma las agendas del equipo (hoy, Dari), o None."""
+    fila = User.query.filter(User.role == 'triage', User.is_active.is_(True)).order_by(User.id).first()
+    return fila.id if fila else None
 
 
 def _no_es_momentum():

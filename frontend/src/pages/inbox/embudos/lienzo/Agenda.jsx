@@ -8,7 +8,7 @@ import { ConVariables } from './Cajas';
 
 export const AGENDA = {
     agendo: { icono: CalendarCheck, titulo: 'Agendó', cuando: 'Cuando agenda en Thalamus', canal: 'Instagram' },
-    confirma: { icono: MessageCircle, titulo: 'Primer mensaje de Dari', cuando: '20 segundos después de agendar con triage', canal: 'WhatsApp' },
+    confirma: { icono: MessageCircle, titulo: 'Primer mensaje de Dari', cuando: '20 segundos después de agendar, con cualquier closer', canal: 'WhatsApp' },
     r24: { icono: BellRing, titulo: 'Recordatorio 24 h', cuando: '24 h antes de la llamada', canal: 'Instagram o WhatsApp' },
     r1: { icono: BellRing, titulo: 'Recordatorio 1 h', cuando: '1 h antes de la llamada', canal: 'Instagram o WhatsApp' },
     novino: { icono: UserX, titulo: 'No vino', cuando: 'Cuando el closer marca No Show', canal: 'Instagram o WhatsApp' },
@@ -18,7 +18,7 @@ export const AGENDA = {
 const PROPIOS = {
     confirma: {
         caja: 'Pide confirmar el horario. La respuesta le llega a Dari en Confirmaciones.',
-        frena: 'No sale si la llamada es una reprogramación, si empieza en menos de una hora o si alguien ya le escribió desde el número de ventas.',
+        frena: 'No sale si la llamada es una reprogramación o Momentum, si la cargó alguien del equipo a mano, si empieza en menos de una hora o si alguien ya le escribió desde el número de ventas.',
         candado: 'solo cuentan las agendas que se creen desde ese momento: las de antes no reciben nada.',
     },
     abandono: {
