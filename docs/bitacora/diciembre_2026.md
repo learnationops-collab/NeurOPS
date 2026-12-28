@@ -1995,3 +1995,6 @@
 ### 28/12/2026 · Equipo se lee con tema claro
 - La pantalla tenía un fondo azul marino fijo y en claro el texto quedaba oscuro sobre oscuro: ahora usa el fondo del tema ([equipo.css](../../frontend/src/pages/admin/team/equipo.css)).
 - Lo mismo en el calendario del plan de cuotas de la ficha y en las listas de los campos ([planCuotas.css](../../frontend/src/components/ficha/tabs/planCuotas.css), [learnation-ds.css](../../frontend/src/components/learnation-ds/learnation-ds.css)).
+
+### 28/12/2026 · App Review de Meta: plan de grabación
+- Consulta enviada a la asistencia directa de Meta y fechas de grabación en [meta_app_review_segunda_vuelta.md](../meta_app_review_segunda_vuelta.md).

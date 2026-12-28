@@ -10,6 +10,15 @@ Qué pasó: Meta respondió el 28/12/2026 a la solicitud del 14/12. El caso de u
 | Interfaz en inglés, con subtítulos | Los tres videos |
 | Plantillas «utility o marketing» | Son de WhatsApp: se aclara en el texto del permiso de mensajes |
 
+## Plan (28/12/2026)
+
+- **Consulta a Meta:** enviada el 28/12 a la [asistencia directa](https://developers.facebook.com/direct-support/) (hasta 48 h). Pregunta si aceptan mostrar el bloqueo más una respuesta entregada dentro de las 24 h. No se reenvía la solicitud hasta tener la respuesta.
+- **DM de santicorof:** entró el 28/12 a las 12:38 (Argentina). El video 3 se graba entre el 29/12 12:40 y el 4/1 12:30. Hasta entonces no escribe y nadie le contesta.
+- **29/12:** ensayo con el traductor de Chrome y video 3 hasta el bloqueo (escenas 1 a 6).
+- **Con la respuesta de Meta, o antes del 4/1 si no llega:** escenas 7 a 10 del video 3, video 2 y video 1.
+- **Video 1:** la ayuda de Meta pide empezar con la cuenta desconectada, mostrar la ventana de permisos y terminar con la cuenta conectada a la vista. Falta conseguir la cuenta A.
+- **Videos 2 y 3:** @mario.buhler ya está conectada; si no aparece la lista de permisos, se aclara en un subtítulo.
+
 ## Antes de grabar
 
 - [ ] **Cuenta A, para el video 1:** profesional, con rol en la app y que nunca se haya conectado a «Learnation Inbox-IG», para que Instagram muestre la lista de permisos. Con `meta_reviewer` solo se guarda su perfil (ADR-W362).
