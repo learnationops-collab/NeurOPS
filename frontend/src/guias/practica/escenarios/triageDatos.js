@@ -74,7 +74,8 @@ export function repetir(S, ids) {
 export const plantilla = (l) => `Hola ${l.nombre.split(' ')[0]}, te escribimos de Learnation. Tenés tu llamada con ${CLOSERS[l.closer]} hoy a las ${hora(new Date(l.inicio))}. ¿Te queda bien ese horario?`;
 
 // ---- Las respuestas de la API ----
-export const filaDeck = (l) => ({ id: l.id, lead_name: l.nombre, closer_name: CLOSERS[l.closer], start_time: l.inicio, confirmation_stage: l.etapa });
+export const filaDeck = (l) => ({ id: l.id, lead_name: l.nombre, closer_name: CLOSERS[l.closer], start_time: l.inicio, confirmation_stage: l.etapa,
+    result: l.etapa === 'confirmado' ? 'Confirmado' : null });
 
 function recordatorio(l, tipo) {
     const a = new Date(new Date(l.inicio) - (tipo === 'r24' ? 24 : 1) * 60 * MIN).toISOString();
@@ -110,7 +111,7 @@ export function conversacion(l) {
 }
 
 const VOCABULARIO = {
-    etapas_confirmacion: [{ clave: 'por_contactar', label: 'Por contactar' }, { clave: 'contactado', label: 'Contactado' },
+    etapas_confirmacion: [{ clave: 'por_contactar', label: 'Sin confirmar' }, { clave: 'contactado', label: 'En confirmación' },
         { clave: 'confirmado', label: 'Confirmado' }],
     motivos_cancelacion: [
         { titulo: 'Se le cruzó algo', tono: 'warning', opciones: [{ clave: 'sin_tiempo_imprevisto', label: 'Sin tiempo o imprevisto' }, { clave: 'problema_de_salud', label: 'Problema de salud' }] },

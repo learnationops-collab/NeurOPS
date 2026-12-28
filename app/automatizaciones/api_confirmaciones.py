@@ -20,7 +20,7 @@ from app.automatizaciones import agenda_auto, confirma_mensaje, embudos
 from app.automatizaciones.api import bp
 from app.automatizaciones.modelos import AutAgendaEnvio, IgMensaje, ahora as _ahora
 from app.models.booking import Appointment
-from app.whatsapp import linea_escribir
+from app.whatsapp import como_se_vio, linea_escribir
 
 RECORDATORIOS = {'r24': timedelta(hours=24), 'r1': timedelta(hours=1)}
 MAX_AGENDAS = 200
@@ -73,7 +73,8 @@ def _datos(ids):
         if contacto is not None:
             m = IgMensaje.query.filter_by(contacto_id=contacto.id).order_by(IgMensaje.enviado_en.desc()).first()
             if m is not None:
-                ultimo = {'texto': (m.texto or '')[:140], 'del_lead': m.direccion == IgMensaje.ENTRANTE,
+                visto = como_se_vio.en_linea(como_se_vio.texto(m, como_se_vio.de([m])))
+                ultimo = {'texto': visto[:140], 'del_lead': m.direccion == IgMensaje.ENTRANTE,
                           'en': m.enviado_en.isoformat()}
         ventana = linea_escribir.ventana_hasta(linea, appt, ahora) if linea else None
         primero = envios.get((appt.id, 'confirma'))

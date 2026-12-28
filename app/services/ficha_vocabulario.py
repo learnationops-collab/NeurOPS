@@ -30,11 +30,12 @@ LARGO_CLAVE_POR_DEFECTO = 60
 # --- Vocabularios de fabrica ------------------------------------------------------------------
 
 # Tres etapas y no cinco (pedido del 23/10/2026): Horario, VideoAsk y Testimonio no servian. Las
-# citas que ya estaban en una de esas quedan guardadas tal cual y la ficha las lee como Contactado.
+# citas que ya estaban en una de esas quedan guardadas tal cual y la ficha las lee como «En confirmación».
+# `contactado` = ya se le escribio y se espera su respuesta (ADR-W679).
 # «Confirmado» es la ultima: tocarla es la accion «Listo · 100% confirmado».
 ETAPAS_CONFIRMACION = [
-    {'clave': 'por_contactar', 'label': 'Por contactar'},
-    {'clave': 'contactado', 'label': 'Contactado'},
+    {'clave': 'por_contactar', 'label': 'Sin confirmar'},
+    {'clave': 'contactado', 'label': 'En confirmación'},
     {'clave': 'confirmado', 'label': 'Confirmado'},
 ]
 

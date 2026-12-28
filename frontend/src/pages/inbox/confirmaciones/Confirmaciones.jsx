@@ -4,22 +4,28 @@
 // derecha, la confirmación de la llamada (PanelConfirmacion).
 import { useCallback, useMemo, useState } from 'react';
 import { MessageCircle, PhoneCall } from 'lucide-react';
-import { Button, Chip, EmptyState, Panel, Segmented } from '../../../components/standard';
+import { Button, EmptyState, Panel, Segmented } from '../../../components/standard';
 import { useAuth } from '../../../contexts/AuthContext';
 import useEscribirWhatsapp from '../../../components/whatsapp/useEscribirWhatsapp';
 import Detalle from '../conversaciones/Detalle';
 import useAltoLibre from '../conversaciones/useAltoLibre';
+import { etapaDeConfirmacion } from '../../closer/confirmar/etapas';
 import PanelConfirmacion from './PanelConfirmacion';
 import useConfirmaciones, { diaLocal } from './useConfirmaciones';
 import './confirmaciones.css';
 
 const PRONTO = 2 * 60 * 60 * 1000; // «En las próximas 2 horas»
 
-// Confirmó o no: a todos se les escribe, así que «Contactado» no se muestra ni se marca acá (ADR-W656).
+// Las tres etapas de la ficha y del tablero de Confirmar (ADR-W679): «En confirmación» ya tiene un mensaje nuestro y falta
+// que responda.
+const ETAPAS = {
+    por_contactar: { texto: 'Sin confirmar', color: 'var(--warning)' },
+    contactado: { texto: 'En confirmación', color: 'var(--info)' },
+    confirmado: { texto: 'Confirmado', color: 'var(--success)' },
+};
 function estadoDe(l, pasada) {
     if (pasada) return { texto: 'Reportar', color: 'var(--danger)' };
-    if (l.confirmation_stage === 'confirmado') return { texto: 'Confirmado', color: 'var(--success)' };
-    return { texto: 'Sin confirmar', color: 'var(--idle)' };
+    return ETAPAS[etapaDeConfirmacion(l)];
 }
 
 function Fila({ l, d, pasada, elegida, onElegir }) {
@@ -33,9 +39,8 @@ function Fila({ l, d, pasada, elegida, onElegir }) {
                 <span className="cf-cuerpo">
                     <span className="cf-l1"><strong>{l.lead_name}</strong>
                         {ult?.del_lead && <i className="cf-nuevo" aria-label="Espera respuesta" />}
-                        <Chip color={e.color} className="cf-chip">{e.texto}</Chip>
                     </span>
-                    <span className="cf-l2">{ult ? `${ult.del_lead ? '' : 'Vos: '}${ult.texto || 'Adjunto'}` : 'Sin conversación por WhatsApp'}</span>
+                    <span className="cf-l2"><b style={{ '--c': e.color }}>{e.texto}</b>{ult ? `${ult.del_lead ? '' : 'Vos: '}${ult.texto || 'Adjunto'}` : 'Sin conversación por WhatsApp'}</span>
                 </span>
             </button>
         </li>
@@ -61,7 +66,7 @@ export default function Confirmaciones() {
     const elegida = lista.find((l) => l.id === elegidaId) || null;
     const contactoId = elegida ? extra[elegida.id]?.contacto_id : null;
 
-    const confirmadas = lista.filter((l) => l.confirmation_stage === 'confirmado').length;
+    const cuantas = (etapa) => lista.filter((l) => etapaDeConfirmacion(l) === etapa).length;
     // Lo que se hace en el chat (confirmar, anotar) se ve al momento en la columna de la llamada.
     const [cambios, setCambios] = useState(0);
     const [cancelo, setCancelo] = useState(null); // {id, texto}: el mensaje con el que canceló, para registrarlo al lado
@@ -83,7 +88,7 @@ export default function Confirmaciones() {
     );
 
     return (
-        <div className="cv cf-inbox-vista" ref={bandeja} style={{ '--cv-der': '380px', ...(alto ? { height: alto, minHeight: 0 } : null) }}>
+        <div className={`cv cf-inbox-vista${elegida ? ' cv--abierta' : ''}`} ref={bandeja} style={{ '--cv-der': '380px', ...(alto ? { height: alto, minHeight: 0 } : null) }}>
             <Panel as="section" size="sm" className="cv-lista cf-lista" aria-label="Llamadas por confirmar">
                 <div className="cf-lista-cab">
                     <Segmented size="sm" value={tab} onChange={(v) => { setTab(v); setElegidaId(null); }} options={[
@@ -93,8 +98,7 @@ export default function Confirmaciones() {
                     ]} />
                     {!pasada && lista.length > 0 && (
                         <div className="cf-resumen">
-                            <Chip color="var(--success)">{confirmadas} confirmadas</Chip>
-                            <Chip color="var(--idle)">{lista.length - confirmadas} sin confirmar</Chip>
+                            {Object.keys(ETAPAS).map((k) => <span key={k} style={{ '--c': ETAPAS[k].color }}><b>{cuantas(k)}</b>{ETAPAS[k].texto}</span>)}
                         </div>
                     )}
                     {pasada && <p className="cf-ayuda">Las de los closers cuya hora pasó y nadie reportó: abrí cada una y marcá qué pasó.</p>}
@@ -122,7 +126,7 @@ export default function Confirmaciones() {
             )}
             {elegida && contactoId && (
                 <Detalle key={contactoId} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
-                    llamada={{ id: elegida.id, confirmada: elegida.confirmation_stage === 'confirmado', pasada,
+                    llamada={{ id: elegida.id, confirmada: etapaDeConfirmacion(elegida) === 'confirmado', pasada,
                         onCancelo: (texto) => setCancelo({ id: elegida.id, texto }) }} />
             )}
             {elegida && !contactoId && (

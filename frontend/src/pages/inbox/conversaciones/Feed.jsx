@@ -11,6 +11,8 @@ import { Cita, Medio } from './Whatsapp';
 import { MarcaEnMensaje } from './MarcaSeguimiento';
 import AccionesMensaje from '../confirmaciones/AccionesMensaje';
 import { Tildes, vistoDe } from './Fila';
+import { BotonesWhatsapp, TextoWhatsapp } from './TextoWhatsapp';
+import './whatsapp.css';
 
 const ABIERTA = ['en_curso', 'esperando_respuesta', 'esperando_tiempo'];
 
@@ -88,7 +90,9 @@ function Copiar({ texto }) {
 }
 
 // `leadVio`: hasta cuándo el lead vio lo nuestro; `ultimo`: el último saliente, el único con «Enviado» o «Visto» escrito (ADR-W535).
-function Burbuja({ m, onCambio, resaltado, leadVio, ultimo, llamada, onAnotar }) {
+// `wa`: el chat es de WhatsApp y se ve como ahí (`TextoWhatsapp`), con los botones debajo de la hora.
+function Burbuja({ m, onCambio, resaltado, leadVio, ultimo, llamada, onAnotar, wa }) {
+    const texto = m.medio ? m.medio.leyenda : m.texto;
     return (
         <li className={`cv-burbuja cv-burbuja--${m.direccion} cv-burbuja--${m.origen}${m.medio?.tipo === 'sticker' ? ' cv-burbuja--sticker' : ''}${resaltado ? ' cv-burbuja--resaltada' : ''}`}
             data-mensaje={m.id} data-direccion={m.direccion}>
@@ -100,9 +104,9 @@ function Burbuja({ m, onCambio, resaltado, leadVio, ultimo, llamada, onAnotar })
             )}
             {m.responde_a && <Cita cita={m.responde_a} />}
             {m.medio && <Medio medio={m.medio} />}
-            {(m.medio ? m.medio.leyenda : m.texto) && <p>{m.medio ? m.medio.leyenda : m.texto}</p>}
+            {texto && (wa ? <TextoWhatsapp texto={texto} /> : <p>{texto}</p>)}
             {m.adjuntos.filter((a) => a !== m.medio?.tipo).map((a, i) => <p key={i} className="mut">{ADJUNTOS[a] || `📎 ${a}`}</p>)}
-            {m.botones.length > 0 && (
+            {!wa && m.botones.length > 0 && (
                 <div className={`cv-botones${m.elegido ? ' cv-botones--respondido' : ''}`}>
                     {m.botones.map((b) => (b === m.elegido
                         ? <span key={b} className="cv-elegido" data-tip="Lo eligió el lead"><Check size={11} aria-hidden="true" />{b}</span>
@@ -118,6 +122,7 @@ function Burbuja({ m, onCambio, resaltado, leadVio, ultimo, llamada, onAnotar })
                 <MarcaEnMensaje m={m} onCambio={onCambio} />
                 {resaltado && m.texto && <Copiar texto={m.texto} />}
             </span>
+            {wa && <BotonesWhatsapp botones={m.botones} elegido={m.elegido} link={m.link} />}
             {llamada && <AccionesMensaje m={m} llamada={llamada} ultimo={ultimo} onCambio={onCambio} onAnotar={onAnotar} />}
         </li>
     );
@@ -125,13 +130,13 @@ function Burbuja({ m, onCambio, resaltado, leadVio, ultimo, llamada, onAnotar })
 
 const ROTULO_NOTA = { confirmacion: 'Nota de confirmación', llamada: 'Nota para la llamada' };
 
-function Item({ x, onCambio, resaltar, leadVio, ultimoSaliente, ultimoEntrante, llamada, onAnotar }) {
+function Item({ x, onCambio, resaltar, leadVio, ultimoSaliente, ultimoEntrante, llamada, onAnotar, wa }) {
     if (x.tipo === 'mensaje') {
         const efecto = x.m.efecto && textoEfecto(x.m.efecto);
         return (
             <>
                 <Burbuja m={x.m} onCambio={onCambio} resaltado={x.m.id === resaltar} leadVio={leadVio}
-                    ultimo={x.m.id === ultimoSaliente || x.m.id === ultimoEntrante} llamada={llamada} onAnotar={onAnotar} />
+                    ultimo={x.m.id === ultimoSaliente || x.m.id === ultimoEntrante} llamada={llamada} onAnotar={onAnotar} wa={wa} />
                 {efecto && <li className="cv-efecto"><Zap size={11} aria-hidden="true" /><span>{efecto}</span></li>}
             </>
         );
@@ -156,11 +161,11 @@ function Item({ x, onCambio, resaltar, leadVio, ultimoSaliente, ultimoEntrante, 
     );
 }
 
-function Pendiente({ p, onReintentar, onDescartar }) {
+function Pendiente({ p, onReintentar, onDescartar, wa }) {
     const error = p.estado === 'error';
     return (
         <li className={`cv-burbuja cv-burbuja--saliente cv-burbuja--otro cv-pendiente${error ? ' cv-pendiente--error' : ''}`}>
-            <p>{p.rotulo}</p>
+            {wa ? <TextoWhatsapp texto={p.rotulo || ''} /> : <p>{p.rotulo}</p>}
             {error ? (
                 <span className="cv-pendiente-error" role="alert">
                     No salió: {p.motivo}
@@ -175,7 +180,7 @@ function Pendiente({ p, onReintentar, onDescartar }) {
 // `onSeleccion`: al soltar el mouse con texto seleccionado (Anotar resaltando, `Cita.jsx`).
 // `resaltar`: el mensaje que encontró «#texto» (ADR-W294): el chat abre ahí en lugar de en lo último.
 // `llamada`: la que se está confirmando (Inbox › Confirmaciones): suma sus acciones a cada mensaje del lead.
-export default function Feed({ mensajes, notas, tareas, pendientes = [], onReintentar, onDescartar, onSeleccion, onCambio, resaltar, leadVio, llamada, onAnotar }) {
+export default function Feed({ mensajes, notas, tareas, pendientes = [], onReintentar, onDescartar, onSeleccion, onCambio, resaltar, leadVio, llamada, onAnotar, wa = false }) {
     const lista = useRef(null);
     const ultimoDe = (direccion) => mensajes.reduce((u, m) => (m.direccion === direccion ? m.id : u), null);
     const ultimoSaliente = ultimoDe('saliente');
@@ -197,7 +202,7 @@ export default function Feed({ mensajes, notas, tareas, pendientes = [], onReint
     // Un separador cada vez que cambia el día, como en WhatsApp.
     let diaAnterior = null;
     return (
-        <ol className="cv-mensajes" ref={lista} onMouseUp={onSeleccion}>
+        <ol className={`cv-mensajes${wa ? ' cv-mensajes--wa' : ''}`} ref={lista} onMouseUp={onSeleccion}>
             {items.map((x) => {
                 const dia = new Date(x.en).toDateString();
                 const nuevo = dia !== diaAnterior;
@@ -206,11 +211,11 @@ export default function Feed({ mensajes, notas, tareas, pendientes = [], onReint
                     <Fragment key={x.key}>
                         {nuevo && <li className="cv-dia" aria-label={rotuloDia(x.en)}><span>{rotuloDia(x.en)}</span></li>}
                         <Item x={x} onCambio={onCambio} resaltar={resaltar} leadVio={leadVio} ultimoSaliente={ultimoSaliente}
-                            ultimoEntrante={ultimoEntrante} llamada={llamada} onAnotar={onAnotar} />
+                            ultimoEntrante={ultimoEntrante} llamada={llamada} onAnotar={onAnotar} wa={wa} />
                     </Fragment>
                 );
             })}
-            {pendientes.map((p) => <Pendiente key={p.id} p={p} onReintentar={onReintentar} onDescartar={onDescartar} />)}
+            {pendientes.map((p) => <Pendiente key={p.id} p={p} onReintentar={onReintentar} onDescartar={onDescartar} wa={wa} />)}
             {!pendientes.length && <SinRespuesta mensajes={mensajes} />}
         </ol>
     );

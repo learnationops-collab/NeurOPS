@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneCall, PhoneMissed, PhoneOutgoing } from 'lucide-react';
+import { BellRing, Calendar, CalendarMinus, CalendarX, CheckCircle2, PhoneMissed } from 'lucide-react';
 import { StepperFicha, TarjetaAccion, useMovimiento } from '../piezas';
 import SubReprogramar from './confirmacion/SubReprogramar';
 import SubCancelo from './confirmacion/SubCancelo';
@@ -8,7 +8,7 @@ import SubNoShow from './confirmacion/SubNoShow';
 import { CajaPedido, HiloPedidos, usePedidos } from '../pedidos/PedidosActualizacion';
 import BarraGuardado from '../piezas/BarraGuardado';
 import SubEliminar from './confirmacion/SubEliminar';
-import HiloNotas from './confirmacion/HiloNotas';
+import PanelNotas from './confirmacion/PanelNotas';
 import NotaFija, { FijarNota, useNotaFija } from './confirmacion/NotaFija';
 import useHilosNotas from './confirmacion/useHilosNotas';
 import './confirmacion/reprogramar.css';
@@ -18,8 +18,8 @@ import './confirmacion/confirmacion.css';
  * Pestaña de confirmación (precall).
  *
  * Es el reemplazo del paso `modalStep === 'confirm'` del mazo del closer: la etapa en un
- * stepper vertical a la izquierda y, a la derecha, los dos hilos del equipo (ADR-W346):
- * «Notas de confirmación» y «Notas para la llamada», con «@» para avisar. El mensaje que el closer
+ * stepper vertical a la izquierda y, a la derecha, las notas del equipo (ADR-W346) en un panel con
+ * dos pestañas (ADR-W679): «Confirmación» y «Llamada», con «@» para avisar. El mensaje que el closer
  * deja al agendar la 2ª llamada llega como una nota del primero (ADR-W466). Absorbe la vieja
  * pestaña Comunicación; sin nada que confirmar (`estado.confirmable` en false) quedan solo
  * los hilos y la pestaña se llama «Notas».
@@ -34,11 +34,11 @@ import './confirmacion/confirmacion.css';
  * `CloserWorkflowPage.jsx` y por eso el mazo y el libro de la dirección muestran
  * listas distintas del mismo campo.
  *
- * `sinContactado` (Inbox › Confirmaciones, ADR-W656): dos etapas, Sin confirmar y Confirmado. Ahí se le escribe a
- * todos, y Contactado lo pone solo el servidor al escribirle. `cancelo`: {texto}, el mensaje con el que canceló: abre
+ * Tres etapas en todos lados (ADR-W679): Sin confirmar, En confirmación (ya se le escribió: lo pone solo el servidor al
+ * escribirle desde Work, o se toca a mano) y Confirmado. `cancelo`: {texto}, el mensaje con el que canceló: abre
  * «Canceló» con lo que dijo ya escrito (ADR-W666).
  */
-const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null, sinContactado = false, cancelo = null }) => {
+const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, leidaEn = null, onVerificar = null, cancelo = null }) => {
     // Pedir actualización a quien confirma (ADR-W275): el hilo arriba, el botón con los demás.
     const pedidos = usePedidos(ficha?.identidad?.appointment_id);
     const [pidiendo, setPidiendo] = useState(false);
@@ -61,9 +61,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     const escribir = (tema) => (texto, notificar) => onAccion('enviar_nota', { texto, notificar, tema });
 
     const vocabulario = ficha?.vocabulario?.etapas_confirmacion;
-    const etapas = useMemo(() => (sinContactado
-        ? (vocabulario || []).filter(e => e.clave !== 'contactado').map(e => (e.clave === 'por_contactar' ? { ...e, label: 'Sin confirmar' } : e))
-        : vocabulario || []), [vocabulario, sinContactado]);
+    const etapas = useMemo(() => vocabulario || [], [vocabulario]);
     const indice = Math.max(0, etapas.findIndex(e => e.clave === conf.etapa));
     const ultima = etapas.length ? etapas[etapas.length - 1] : null;
 
@@ -77,16 +75,12 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
         estado: cerrada || i < indice ? 'hecho' : i === indice ? 'actual' : 'pendiente',
     })), [etapas, indice, cerrada]);
 
-    // Tres etapas (Por contactar · Contactado · Confirmado, 23/10/2026): tocar la última es
+    // Tres etapas (Sin confirmar · En confirmación · Confirmado, 23/10/2026): tocar la última es
     // «Listo · 100% confirmado», que es lo único que escribe Confirmado en la cita. Ya
     // confirmado, tocar una anterior lo vuelve a esa etapa (`cerrada: false`).
     const tocarEtapa = (clave) => {
         if (ultima && clave === ultima.clave) {
             if (!cerrada) correr('cerrar_confirmacion', {});
-            return;
-        }
-        if (sinContactado) {
-            if (cerrada) disparar('etapa_confirmacion', { cerrada: false });
             return;
         }
         disparar('etapa_confirmacion', cerrada ? { etapa: clave, cerrada: false } : { etapa: clave });
@@ -136,20 +130,14 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
     }
 
     const notas = (
-        <div className="cf-notas">
-            <HiloNotas titulo="Notas de confirmación" icono={PhoneOutgoing} tono="info" orden={0}
-                notas={hilos.confirmacion} equipo={hilos.equipo} bloqueado={sinNotas}
-                onEnviar={escribir('confirmacion')} />
-            <HiloNotas titulo="Notas para la llamada" icono={PhoneCall} tono="brand-secondary" orden={1}
-                notas={hilos.llamada} equipo={hilos.equipo} bloqueado={sinNotas}
-                onEnviar={escribir('llamada')}
-                accion={puedeFijar && !notaFija.editando && !(conf.nota || '').trim()
-                    ? <FijarNota onClick={() => notaFija.setEditando(true)} /> : null}
-                fija={confirmable ? (
-                    <NotaFija estado={notaFija} original={conf.nota || ''} bloqueado={!puedeFijar}
-                        onGuardar={(nota) => disparar('nota_llamada', { nota })} />
-                ) : null} />
-        </div>
+        <PanelNotas hilos={hilos} bloqueado={sinNotas} onEnviar={escribir} inicial={confirmable && !cerrada ? 'confirmacion' : 'llamada'}
+            hayFija={confirmable && Boolean((conf.nota || '').trim())}
+            accion={puedeFijar && !notaFija.editando && !(conf.nota || '').trim()
+                ? <FijarNota onClick={() => notaFija.setEditando(true)} /> : null}
+            fija={confirmable ? (
+                <NotaFija estado={notaFija} original={conf.nota || ''} bloqueado={!puedeFijar}
+                    onGuardar={(nota) => disparar('nota_llamada', { nota })} />
+            ) : null} />
     );
 
     // Sin nada que confirmar (llamada ya ocurrida, venta, descarte): solo los hilos.
@@ -166,7 +154,7 @@ const TabConfirmacion = ({ ficha, onAccion, irA, puedeEditar = true, onEnfoque, 
             <HiloPedidos pedidos={pedidos.pedidos} onResponder={pedidos.responder} />
 
             {/* ADR-W346: sin el aviso «Lead 100% confirmado» (el stepper ya lo dice). La etapa de arriba
-                abajo a la izquierda y los dos hilos a la derecha. */}
+                abajo a la izquierda y las notas a la derecha. */}
             <div className="cf-layout">
                 <aside className="cf-etapas">
                     <StepperFicha

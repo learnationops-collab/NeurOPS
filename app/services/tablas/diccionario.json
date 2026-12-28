@@ -3400,14 +3400,14 @@
     "significado": "Hora del aviso, \"HH:MM\" en la zona del closer."
    },
    "confirmation_stage": {
-    "significado": "Hasta dónde llegó el proceso de confirmación previo a la llamada. Vacío = por contactar.",
+    "significado": "Hasta dónde llegó el proceso de confirmación previo a la llamada. Vacío = Sin confirmar.",
     "valores": {
      "por_contactar": {
-      "label": "Por contactar",
+      "label": "Sin confirmar",
       "significado": ""
      },
      "contactado": {
-      "label": "Contactado",
+      "label": "En confirmación",
       "significado": ""
      },
      "horario": {

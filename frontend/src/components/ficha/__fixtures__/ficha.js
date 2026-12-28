@@ -9,8 +9,8 @@
 
 const VOCABULARIO = {
     etapas_confirmacion: [
-        { clave: 'por_contactar', label: 'Por contactar' },
-        { clave: 'contactado', label: 'Contactado' },
+        { clave: 'por_contactar', label: 'Sin confirmar' },
+        { clave: 'contactado', label: 'En confirmación' },
         { clave: 'horario', label: 'Horario' },
         { clave: 'videoask', label: 'VideoAsk' },
         { clave: 'testimonio', label: 'Testimonio' },

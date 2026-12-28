@@ -45,12 +45,11 @@ const Nota = ({ n, mov }) => (
 );
 
 /**
- * Un hilo de notas del equipo (ADR-W346): cabecera con su ícono, lo que va fijo arriba (`fija`), los
- * mensajes y el campo con «@» para avisar a alguien. Lo que se escribe acá se manda con `onEnviar`
- * (texto y los ids a notificar); el tema del hilo lo pone quien lo usa.
+ * Un hilo de notas del equipo (ADR-W346): lo que va fijo arriba (`fija`), los mensajes y el campo con «@» para avisar a
+ * alguien. Lo que se escribe acá se manda con `onEnviar` (texto y los ids a notificar); el tema del hilo lo pone quien lo
+ * usa. `activo`: la pestaña a la vista (`PanelNotas`); la otra queda montada para no perder lo que se estaba escribiendo.
  */
-const HiloNotas = ({ titulo, icono: Icono, tono = 'brand-secondary', notas = [], equipo = [], fija = null, accion = null,
-    bloqueado = false, onEnviar, orden = 0 }) => {
+const HiloNotas = ({ titulo, notas = [], equipo = [], fija = null, bloqueado = false, activo = true, onEnviar }) => {
     const mov = useMovimiento();
     const lista = useRef(null);
     const [texto, setTexto] = useState('');
@@ -58,11 +57,11 @@ const HiloNotas = ({ titulo, icono: Icono, tono = 'brand-secondary', notas = [],
     const [nombrados, setNombrados] = useState([]);
     const [enviando, setEnviando] = useState(false);
 
-    // Como un chat: lo último queda a la vista, también al llegar una nota nueva.
+    // Como un chat: lo último queda a la vista, también al llegar una nota nueva o al volver a la pestaña.
     useEffect(() => {
         const caja = lista.current;
         if (caja) caja.scrollTop = caja.scrollHeight;
-    }, [notas.length]);
+    }, [notas.length, activo]);
 
     const enviar = async () => {
         const limpio = texto.trim();
@@ -87,13 +86,7 @@ const HiloNotas = ({ titulo, icono: Icono, tono = 'brand-secondary', notas = [],
     const entrada = mov.quieto || !montado.current ? { initial: false } : mov.campo(0);
 
     return (
-        <motion.section className="cf-hilo" data-guia={titulo} style={{ '--c': `var(--${tono})` }} {...mov.campo(orden + 1)}>
-            <header className="cf-hilo-cab">
-                <span className="cf-hilo-ico" aria-hidden="true"><Icono /></span>
-                <h3 className="cf-hilo-tit">{titulo}</h3>
-                {notas.length > 0 && <small className="cf-hilo-cuenta" aria-hidden="true">{notas.length}</small>}
-                {accion && <span className="cf-hilo-accion">{accion}</span>}
-            </header>
+        <div className="cf-hilo-cuerpo" role="group" aria-label={titulo} hidden={!activo}>
             {fija}
             <div className="cf-hilo-lista" ref={lista}>
                 {notas.length === 0 && <p className="t-cap mut40 cf-hilo-vacio">Sin notas todavía.</p>}
@@ -103,13 +96,13 @@ const HiloNotas = ({ titulo, icono: Icono, tono = 'brand-secondary', notas = [],
                 <div className="cf-hilo-campo">
                     <CampoConMenciones value={texto} onChange={setTexto} onEnviar={enviar} equipo={equipo}
                         onElegir={elegir} ariaLabel={`Escribí en ${titulo}`}
-                        placeholder="Escribí… con @ avisás a alguien" />
+                        placeholder="Nueva nota, con @ avisás" />
                     <IconButton className="cf-enviar" label="Enviar nota" icon={<Send size={16} />}
                         data-tip="Enviar|Le llega un aviso a quien nombraste con @"
                         disabled={!texto.trim() || enviando} onClick={enviar} />
                 </div>
             )}
-        </motion.section>
+        </div>
     );
 };
 

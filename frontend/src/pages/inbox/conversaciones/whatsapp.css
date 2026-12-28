@@ -1,0 +1,22 @@
+/* El chat de WhatsApp con los colores de WhatsApp (Mario, 28/12/2026, ADR-W679): lo nuestro en verde, lo de la persona en
+   gris, y los botones de la plantilla como filas al pie del globo. Instagram sigue con los de siempre. */
+.thalamus.inbox .cv-mensajes--wa{--wa-sale:#005c4b;--wa-sale-t:#e9edef;--wa-llega:#202c33;--wa-llega-t:#e9edef;--wa-boton:#53bdeb;--wa-visto:#53bdeb}
+[data-tema-modo="claro"] .thalamus.inbox .cv-mensajes--wa{--wa-sale:#d9fdd3;--wa-sale-t:#111b21;--wa-llega:#fff;--wa-llega-t:#111b21;--wa-boton:#02719f;--wa-visto:#02719f}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja{border:0;border-radius:12px;font-size:13.5px;padding:8px 12px;box-shadow:0 1px 1px rgba(11,20,26,.14)}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja--entrante{background:var(--wa-llega);color:var(--wa-llega-t);border-top-left-radius:3px}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja--saliente{background:var(--wa-sale);color:var(--wa-sale-t);border-top-right-radius:3px}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja.cv-burbuja--sticker{background:none;box-shadow:none;color:var(--text-main)}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja p a{color:var(--wa-boton);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja p strong{font-weight:700}
+.thalamus.inbox .cv-mensajes--wa .cv-meta{justify-content:flex-end;opacity:1;color:color-mix(in srgb,currentColor 78%,transparent)}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja .cv-tilde{color:inherit}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja .cv-tilde--visto{color:var(--wa-visto)}
+.thalamus.inbox .cv-mensajes--wa .cv-burbuja--saliente .cv-cita-wa{border-left-color:var(--wa-boton);background:color-mix(in srgb,currentColor 9%,transparent)}
+.thalamus.inbox .wa-botones{display:grid;margin:8px -12px -8px;white-space:normal}
+.thalamus.inbox .wa-botones > *{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;text-align:center;
+  font-size:13.5px;font-weight:600;color:var(--wa-boton);text-decoration:none;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.thalamus.inbox .wa-botones > a:hover{text-decoration:underline}
+.thalamus.inbox .wa-botones svg{flex:none}
+.thalamus.inbox .wa-botones--respondido > :not(.wa-elegido,a){color:color-mix(in srgb,var(--wa-sale-t) 78%,transparent)}
+.thalamus.inbox .wa-elegido{background:color-mix(in srgb,var(--wa-boton) 16%,transparent);font-weight:800}
+.thalamus.inbox .wa-botones > :last-child{border-radius:0 0 12px 12px}

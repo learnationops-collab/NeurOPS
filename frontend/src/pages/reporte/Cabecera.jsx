@@ -35,7 +35,7 @@ export default function Cabecera({ dia, estado, tab, onTab, onDia, onNoLaborable
     return (
         <header className="rp-cab">
             <div className="rp-cab__t">
-                <h1>Reporte</h1>
+                <h1>Diario</h1>
                 {dia && (
                     <p>
                         {fechaLarga(dia.fecha)} · <Chip subtle color={COLOR_ESTADO[estado]}>{TEXTO_ESTADO[estado]}</Chip>

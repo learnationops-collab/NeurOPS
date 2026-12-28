@@ -7,7 +7,7 @@ import useEscribirWhatsapp from '../../../components/whatsapp/useEscribirWhatsap
 import Celda, { Etiqueta, urgenciaDe } from './Celda';
 import { siguienteEtapa } from './etapas';
 
-const BOTON = { contactado: 'Contactado', confirmado: 'Confirmar' };
+const BOTON = { contactado: 'En confirmación', confirmado: 'Confirmar' };
 const whatsapp = (tel) => `https://wa.me/${String(tel || '').replace(/\D/g, '')}`;
 
 export default function VistaLista({ vista, grupos, catalogo, ahora, nombreCloser, seleccionada, onAbrir, onMover, primario }) {

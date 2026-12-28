@@ -40,9 +40,11 @@ INTENCIONES = {
 def _lineas(contacto_id):
     mensajes = (IgMensaje.query.filter_by(contacto_id=contacto_id)
                 .order_by(IgMensaje.enviado_en.desc(), IgMensaje.id.desc()).limit(MENSAJES).all())
+    from app.whatsapp import como_se_vio
+    vistos = como_se_vio.de(mensajes)
     salida = []
     for m in reversed(mensajes):
-        texto = ' '.join((m.texto or '').split())[:LARGO_MENSAJE]
+        texto = ' '.join((como_se_vio.texto(m, vistos) or '').split())[:LARGO_MENSAJE]
         if texto:
             quien = m.autor.username if m.origen == IgMensaje.OTRO and m.autor else QUIEN.get(m.origen, 'Equipo')
             salida.append(f'{quien}: {texto}')

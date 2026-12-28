@@ -13,6 +13,7 @@ import requests
 
 from app.automatizaciones.modelos import IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
+from app.whatsapp import como_se_vio
 from app.whatsapp.cliente import ClienteWhatsapp
 
 logger = logging.getLogger(__name__)
@@ -78,12 +79,13 @@ def citas(mensajes, contacto_id):
         citados.update({m.mid: m for m in IgMensaje.query.filter(
             IgMensaje.contacto_id == contacto_id, IgMensaje.mid.in_(faltan)).all()})
     por_id = {m.id: m for m in mensajes}
+    vistos = como_se_vio.de(citados.values())
     salida = {}
     for mensaje_id, mid in pedidos.items():
         citado = citados.get(mid)
         salida[mensaje_id] = {
             'id': citado.id if citado else None,
-            'texto': citado.texto if citado else None,
+            'texto': como_se_vio.en_linea(como_se_vio.texto(citado, vistos)) if citado else None,
             'direccion': citado.direccion if citado else None,
             'reaccion': _whatsapp(por_id[mensaje_id]).get('type') == 'reaction',
         }

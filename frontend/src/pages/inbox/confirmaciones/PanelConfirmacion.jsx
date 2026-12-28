@@ -2,7 +2,7 @@
 // Confirmación de la ficha tal cual (etapa, resultado con motivo, las dos notas con @). La ficha se carga y se escribe
 // por las mismas vías que el modal (`obtenerFicha`, `ejecutarAccion`); «Abrir ficha» abre la completa.
 import { useCallback, useEffect, useState } from 'react';
-import { BellRing, ExternalLink } from 'lucide-react';
+import { BellRing, ExternalLink, HelpCircle } from 'lucide-react';
 import { Button, EmptyState, Panel, Switch, toast } from '../../../components/standard';
 import FichaLeadModal from '../../../components/ficha/FichaLeadModal';
 import TabConfirmacion from '../../../components/ficha/tabs/TabConfirmacion';
@@ -10,20 +10,21 @@ import { ejecutarAccion, mensajeDeError, obtenerFicha } from '../../../component
 import { leerEstado } from '../../../components/ficha/estadoFicha';
 import { inboxApi } from '../api';
 
-const NOMBRE = { r24: 'WhatsApp 24 h antes', r1: 'WhatsApp 1 h antes' };
+const NOMBRE = { r24: '24 h antes', r1: '1 h antes' };
 const hora = (iso) => (iso ? new Date(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
-// Qué decir de cada recordatorio y si se puede tocar (solo los que todavía no salieron).
+// Qué decir de cada recordatorio y si se puede tocar (solo los que todavía no salieron). Apagado no dice nada: lo muestra
+// el interruptor; quién lo apagó, al pasar el mouse.
 function estadoDe(r) {
     switch (r.estado) {
         case 'programado': return { texto: `sale ${hora(r.a)}`, on: true, toca: true };
-        case 'apagado': return { texto: r.detalle || 'apagado', on: false, toca: true };
+        case 'apagado': return { texto: '', tip: r.detalle, on: false, toca: true };
         case 'enviado': return { texto: `enviado ${hora(r.en)}`, on: true, toca: false };
         case 'error': return { texto: `no salió: ${r.detalle || 'error'}`, on: false, toca: false };
         case 'saltado': return { texto: r.detalle || 'no salió', on: false, toca: false };
         case 'pasado': return { texto: 'ya pasó la hora', on: false, toca: false };
         case 'no_aplica': return { texto: 'agendada antes de prenderlos', on: false, toca: false };
-        default: return { texto: 'apagados para todos', on: false, toca: false };
+        default: return { texto: '', on: false, toca: false };
     }
 }
 
@@ -47,21 +48,27 @@ function Recordatorios({ agendaId, primero, lista, activos, onActualizar }) {
     };
     return (
         <div className="cf-inbox-rec">
-            <p className="cf-inbox-tit"><BellRing size={13} aria-hidden="true" /> Mensajes automáticos</p>
-            {primero && <div className="cf-inbox-fila"><span>Primer mensaje <span className="cf-inbox-sub">· {textoPrimero(primero)}</span></span></div>}
-            {!activos && <p className="cf-inbox-nota">Los recordatorios están apagados para todo el equipo: se prenden en Embudos › Conversión › Agenda.</p>}
-            {(lista || []).map((r) => {
-                const e = estadoDe(r);
-                return (
-                    <div key={r.tipo} className="cf-inbox-fila">
-                        <span>{NOMBRE[r.tipo]} <span className="cf-inbox-sub">· {e.texto}</span></span>
-                        {e.toca && activos
-                            ? <Switch checked={e.on} label={`${NOMBRE[r.tipo]}: ${e.on ? 'apagar' : 'prender'}`} disabled={tocando === r.tipo}
-                                onChange={(on) => cambiar(r.tipo, on)} />
-                            : <Switch checked={e.on} />}
-                    </div>
-                );
-            })}
+            <p className="cf-inbox-tit"><BellRing size={14} aria-hidden="true" /> Mensajes automáticos
+                {!activos && (
+                    <button type="button" className="cf-rec-ayuda" aria-label="Apagados para todo el equipo: se prenden en Embudos, Conversión, Agenda"
+                        data-tip="Apagados para todo el equipo|Se prenden en Embudos › Conversión › Agenda"><HelpCircle size={14} aria-hidden="true" /></button>
+                )}
+            </p>
+            {primero && <div className="cf-inbox-fila"><span>Primer mensaje <span className="cf-inbox-sub">{textoPrimero(primero)}</span></span></div>}
+            <div className="cf-rec-grilla">
+                {(lista || []).map((r) => {
+                    const e = estadoDe(r);
+                    return (
+                        <div key={r.tipo} className="cf-inbox-fila" data-tip={e.tip || undefined}>
+                            <span>{NOMBRE[r.tipo]}{e.texto && <span className="cf-inbox-sub">{e.texto}</span>}</span>
+                            {e.toca && activos
+                                ? <Switch checked={e.on} label={`WhatsApp ${NOMBRE[r.tipo]}: ${e.on ? 'apagar' : 'prender'}`} disabled={tocando === r.tipo}
+                                    onChange={(on) => cambiar(r.tipo, on)} />
+                                : <Switch checked={e.on} />}
+                        </div>
+                    );
+                })}
+            </div>
         </div>
     );
 }
@@ -116,7 +123,7 @@ export default function PanelConfirmacion({ llamada, datos, activos, cambios = 0
                     {/* Los estilos de la ficha cuelgan de `.dc-shell`: embebida, sin su fondo ni su alto. */}
                     {ficha && (
                         <div className="dc-shell dc-shell--embebido">
-                            <TabConfirmacion ficha={ficha} sinContactado cancelo={cancelo} onAccion={onAccion} irA={(tab) => setCompleta(tab)}
+                            <TabConfirmacion ficha={ficha} cancelo={cancelo} onAccion={onAccion} irA={(tab) => setCompleta(tab)}
                                 puedeEditar={leerEstado(ficha).puedeEditar} onEnfoque={() => {}} leidaEn={leidaEn} onVerificar={cargar} />
                         </div>
                     )}

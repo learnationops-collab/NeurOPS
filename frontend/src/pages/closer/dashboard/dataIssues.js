@@ -40,7 +40,7 @@ export const detectIssues = (data) => {
             view: 'inbox',
             actionLabel: 'Ir a la bandeja',
             steps: [
-                'Abrí la Bandeja y andá a la pestaña "② Llamadas".',
+                'Abrí la Bandeja y andá a la sección «Reportes».',
                 'Buscá las llamadas de los clientes que compraron en el período.',
                 'Confirmá que estén como "Show up" y tildá "presentó la oferta".',
                 'El close rate se recalcula solo con lo que quede en la bandeja.'
@@ -106,7 +106,7 @@ export const detectIssues = (data) => {
             view: 'inbox',
             actionLabel: 'Ir a la bandeja',
             steps: [
-                'Abrí la Bandeja y andá a la pestaña "② Llamadas".',
+                'Abrí la Bandeja y andá a la sección «Reportes».',
                 'Entrá a cada llamada que ya pasó y registrá su resultado.',
                 'Si el lead asistió, marcá "Show up" y tildá si presentaste la oferta.',
                 'Ese tilde es lo único que alimenta el paso "Presentaciones" del embudo.'

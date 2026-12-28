@@ -71,5 +71,7 @@ def coincidencias(ids, patron, mes=None):
     filas = (IgMensaje.query.filter(IgMensaje.contacto_id.in_(ids), IgMensaje.direccion == IgMensaje.SALIENTE,
                                     _columna(IgMensaje.texto).like(patron), *_en_rango(rango_del_mes(mes)))
              .order_by(IgMensaje.enviado_en).all())
-    return {m.contacto_id: {'id': m.id, 'texto': (m.texto or '')[:300],
+    from app.whatsapp import como_se_vio
+    vistos = como_se_vio.de(filas)
+    return {m.contacto_id: {'id': m.id, 'texto': (como_se_vio.texto(m, vistos) or '')[:300],
                             'en': m.enviado_en.isoformat() + 'Z' if m.enviado_en else None} for m in filas}

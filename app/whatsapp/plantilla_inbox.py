@@ -57,10 +57,9 @@ def mandar(contacto, autor_id, nombre, idioma, ahora):
     except ErrorDeEnvio as error:
         raise AccionInvalida(f'WhatsApp no la aceptó: {error}')
     texto = elegida['texto'].replace('{{1}}', primer)
-    pie = '  '.join(f'[{b}]' for b in elegida['botones'])
     mensaje = IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE, origen=IgMensaje.OTRO,
-                        texto=f'{texto}\n\n{pie}' if pie else texto, enviado_en=ahora, autor_id=autor_id,
-                        contenido={'plantilla': {'nombre': nombre, 'idioma': idioma}})
+                        texto=texto, enviado_en=ahora, autor_id=autor_id,
+                        contenido={'plantilla': {'nombre': nombre, 'idioma': idioma, 'botones': elegida['botones']}})
     db.session.add(mensaje)
     db.session.flush()
     return mensaje

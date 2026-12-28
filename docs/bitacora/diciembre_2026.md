@@ -1948,3 +1948,10 @@
 - Link que siempre lleva al grupo de ahora, para los botones de las landings: `/api/public/workshops/grupo` ([workshop_lead.py](../../app/api/public/workshop_lead.py), [workshop_agenda_service.py](../../app/services/workshop_agenda_service.py)).
 - En `institute-site`, 9 landings dejaron de tener un link de grupo fijo.
 - Se quitó la franja de Workshop de arriba de Confirmar ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).
+
+### 28/12/2026 · Conversaciones en una sola superficie, WhatsApp en verde y tres etapas (ADR-W679)
+- Los mensajes de WhatsApp se ven como los vio la persona: variables completas, negrita, links, botones y verde ([como_se_vio.py](../../app/whatsapp/como_se_vio.py), [TextoWhatsapp.jsx](../../frontend/src/pages/inbox/conversaciones/TextoWhatsapp.jsx)).
+- Etapas: Sin confirmar, En confirmación y Confirmado, con la cuenta de cada una ([Confirmaciones.jsx](../../frontend/src/pages/inbox/confirmaciones/Confirmaciones.jsx)).
+- Barra, lista, chat y llamada integrados, sin tarjetas sueltas ([inboxTriage.css](../../frontend/src/pages/inbox/inboxTriage.css)).
+- Las notas en un panel con pestañas ([PanelNotas.jsx](../../frontend/src/components/ficha/tabs/confirmacion/PanelNotas.jsx)) y los recordatorios apagados en un «?».
+- El dock dice Conversaciones, Reportes y Diario.

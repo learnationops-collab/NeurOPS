@@ -1,5 +1,5 @@
 """El mensaje del broadcast en el chat: la plantilla que recibió el lead queda como mensaje saliente (con su nombre
-y los botones al pie), para que el setter vea a qué está respondiendo. La de un taller o de un broadcast de la herramienta
+y los demás datos ya puestos), para que el setter vea a qué está respondiendo. La de un taller o de un broadcast de la herramienta
 entra al salir (ADR-W369, ADR-W522): así el Inbox muestra también a los que no contestaron; la de un broadcast a mano
 de antes, cuando el lead responde.
 
@@ -11,6 +11,7 @@ import logging
 from app import db
 from app.automatizaciones.modelos import IgContacto, IgMensaje
 from app.automatizaciones.transporte import ErrorDeEnvio
+from app.whatsapp import como_se_vio
 from app.whatsapp.cliente import ClienteWhatsapp
 
 logger = logging.getLogger(__name__)
@@ -32,30 +33,28 @@ def _leer_plantillas():
 
 
 def texto(envio):
-    """El mensaje como lo vio el lead, o None si la plantilla ya no está en Meta."""
+    """(texto como lo vio el lead, botones), o None si la plantilla ya no está en Meta."""
     if envio.plantilla not in _PLANTILLAS:
         _leer_plantillas()
     if envio.plantilla not in _PLANTILLAS:
         return None
-    from app.whatsapp.envios import _primer_nombre
+    from app.whatsapp.envios import _parametros
     cuerpo, botones = _PLANTILLAS[envio.plantilla]
-    if envio.con_nombre:
-        cuerpo = cuerpo.replace('{{1}}', _primer_nombre(envio.nombre))
-    pie = '  '.join(f'[{b}]' for b in botones)
-    return f'{cuerpo}\n\n{pie}' if pie else cuerpo
+    return como_se_vio.completar(cuerpo, _parametros(envio) or []), botones
 
 
 def registrar(contacto, envio):
     """Agrega el mensaje del broadcast al chat del contacto, si todavía no está."""
     if not envio.wamid or not envio.enviado_en or IgMensaje.query.filter_by(mid=envio.wamid).first():
         return
-    contenido = texto(envio)
-    if contenido is None:
+    visto = texto(envio)
+    if visto is None:
         return
+    cuerpo, botones = visto
     db.session.add(IgMensaje(contacto_id=contacto.id, mid=envio.wamid, direccion=IgMensaje.SALIENTE,
                              # Como el bot: no es un seguimiento del setter ni le contesta a nadie.
-                             origen=IgMensaje.MOTOR, texto=contenido, autor_id=envio.enviado_por_id,
-                             contenido={'broadcast': {'lote': envio.lote, 'plantilla': envio.plantilla}},
+                             origen=IgMensaje.MOTOR, texto=cuerpo, autor_id=envio.enviado_por_id,
+                             contenido={'broadcast': {'lote': envio.lote, 'plantilla': envio.plantilla, 'botones': botones}},
                              enviado_en=envio.enviado_en))
 
 

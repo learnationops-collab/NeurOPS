@@ -17,7 +17,7 @@ import MisStats from './MisStats';
 import TarjetaLead from './TarjetaLead';
 import useEnvio from './useEnvio';
 import ReaccionRespuesta, { reaccionDe } from './ReaccionRespuesta';
-import { REFRESCO, resuelta } from './colas';
+import { REFRESCO, esWhatsapp, resuelta } from './colas';
 import { completarGuia, pasosDe, siguienteId, useGuia, useLinkAgenda, visibles } from '../guia/useGuia';
 import cadaVisible from '../../../hooks/cadaVisible';
 
@@ -49,7 +49,7 @@ function Chat({ datos, yo, pausar, onCambio, pegar, selector, onSelector, resalt
             <Feed mensajes={datos.mensajes} notas={datos.notas || []} tareas={datos.tareas || []}
                 pendientes={pendientes} onReintentar={envio.reintentar} onDescartar={envio.descartar}
                 onSeleccion={() => setSeleccion(seleccionDelLead())} onCambio={onCambio} resaltar={resaltar} leadVio={datos.contacto?.lead_vio_en}
-                llamada={llamada} onAnotar={setSeleccion} />
+                llamada={llamada} onAnotar={setSeleccion} wa={esWhatsapp(contacto)} />
             <Composer contacto={contacto} mensajes={datos.mensajes} pausar={pausar} fase={avance?.fase} ejecucion={datos.ejecucion} seguimientos={datos.seguimientos} yo={yo} onCambio={onCambio}
                 onEnviar={conReaccion(envio.enviar)} onEnviarVarios={conReaccion(envio.enviarVarios)} onLearnito={abrirLearnito} pegar={pegar} selector={selector} onSelector={onSelector} llamada={llamada} />
             <ReaccionRespuesta reaccion={reaccion} onCerrar={cerrarReaccion} />

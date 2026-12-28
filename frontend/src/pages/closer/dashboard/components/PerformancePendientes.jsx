@@ -108,7 +108,7 @@ const PerformancePendientes = ({ pendientes, onNavigate }) => {
                         { label: 'De hoy', value: sr.de_hoy || 0 }
                     ]}
                     hint={sr.dias_mas_vieja ? `La más vieja es de hace ${sr.dias_mas_vieja} día(s).` : null}
-                    actionLabel="Ir a ② Llamadas"
+                    actionLabel="Ir a Reportes"
                     onGo={go('calls')}
                 />
                 <PendingTile

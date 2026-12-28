@@ -182,12 +182,11 @@ def mandar(linea, appt, nombre, idioma, autor_id, ahora, automatico=False):
     if contacto.setter_id is None:
         contacto.setter_id, contacto.asignado_en = linea.usuario_id or autor_id or (appt.closer_id if automatico else None), ahora
     contacto.variables = {**(contacto.variables or {}), 'agenda_id': appt.id}
-    pie = '  '.join(f'[{b}]' for b in forma['botones'])
     texto = completar(forma, datos)
     db.session.add(IgMensaje(contacto_id=contacto.id, mid=mid, direccion=IgMensaje.SALIENTE,
                              origen=IgMensaje.MOTOR if automatico else IgMensaje.OTRO,
-                             nodo_id='agenda:confirma' if automatico else None, texto=f'{texto}\n\n{pie}' if pie else texto, enviado_en=ahora, autor_id=autor_id,
-                             contenido={'plantilla': {'nombre': nombre, 'idioma': idioma}, 'agenda_id': appt.id}))
+                             nodo_id='agenda:confirma' if automatico else None, texto=texto, enviado_en=ahora, autor_id=autor_id,
+                             contenido={'plantilla': {'nombre': nombre, 'idioma': idioma, 'botones': forma['botones']}, 'agenda_id': appt.id}))
     db.session.commit()
     return contacto
 

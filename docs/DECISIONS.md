@@ -5975,3 +5975,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Confirmar no muestra nada de Workshop: se borró `FranjaWorkshop.jsx`.
 - **Qué se pierde (nombrado):** ninguna landing puede medir su propio grupo con un link fijo; para eso están los grupos por conjunto (ADR-W152). En Confirmar, Dari ya no ve qué mensaje le toca: tiene que entrar a Workshop. Se comprueba el HTML, no un clic en un navegador.
 - **Consecuencias:** sin migración. Un anuncio nuevo aparece cuando gasta y corre la sincronización de Meta (cada 6 h). Solo se abren páginas de `thelearnation.com`.
+
+## ADR-W679: Conversaciones es una sola superficie, los mensajes de WhatsApp se ven como en WhatsApp y las etapas son tres
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Inbox en el triage (`inboxTriage.css`, `confirmaciones/`, `conversaciones/TextoWhatsapp.jsx`), ficha (`tabs/confirmacion/PanelNotas.jsx`) y `app/whatsapp/como_se_vio.py`. **Enmienda** ADR-W346, ADR-W623, ADR-W656 y ADR-W665.
+- **Contexto:** Mario, con capturas: los broadcasts se leían con «{{2}}» y «[Darme de baja]»; faltaba distinguir a quien ya se le escribió y no respondió; las notas eran dos tarjetas; la barra, centrada a otro ancho que los paneles, dejaba un hueco y cajas dentro de cajas.
+- **Decisión:**
+  - Un mensaje de WhatsApp se muestra como lo vio la persona: variables completas, formato, links tocables, botones al pie y lo nuestro en verde. Los 1608 viejos se corrigen al leer, con los valores guardados en `WaEnvio.parametros`; la base no se toca. Instagram sigue con sus colores.
+  - Tres etapas en todos lados: Sin confirmar, En confirmación (se le escribió) y Confirmado. Las claves no cambian. En la lista la etapa va en color delante del último mensaje.
+  - En el espacio del triage la barra llega a los bordes, y lista, chat y llamada se tocan, separadas por una línea. El Inbox suelto (`/inbox`) no cambia.
+  - Las notas van en un panel con pestañas, Confirmación y Llamada; las dos quedan montadas para no perder un borrador. Vale en toda la ficha.
+  - Los recordatorios apagados para todos se explican en un «?», no en un párrafo.
+  - En el dock: «Inbox» es Conversaciones, «Llamadas» es Reportes y «Reporte» es Diario. Los ids no cambian, así que guías, links y lo fijado siguen andando.
+- **Qué se pierde (nombrado):** los dos hilos de notas ya no se leen a la vez; la pestaña dice cuántas hay en cada uno.
+- **Consecuencias:** sin migración. Los textos de las guías ya guardadas pueden decir los nombres viejos del dock.

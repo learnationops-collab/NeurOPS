@@ -344,6 +344,8 @@ def listar_conversaciones():
     # Quién del equipo mandó el último (la fila dice «Vos:» o su nombre, bug #32), en una sola consulta.
     id_autores = {m.autor_id for m in ultimos.values() if m.autor_id}
     autores = {u.id: u.username for u in User.query.filter(User.id.in_(id_autores))} if id_autores else {}
+    from app.whatsapp import como_se_vio
+    vistos = como_se_vio.de(ultimos.values())
     salida = []
     for contacto, momento, cantidad, _ in filas:
         variables = contacto.variables or {}
@@ -359,7 +361,7 @@ def listar_conversaciones():
             'nombre_real': reales.get(contacto.id),
             'mensajes': cantidad,
             'ultimo_en': _iso(momento),
-            'ultimo_texto': (mensaje.texto or '')[:140] if mensaje else '',
+            'ultimo_texto': (_en_fila(contacto, como_se_vio.texto(mensaje, vistos)) or '')[:140] if mensaje else '',
             # Sin texto (un audio mandado desde la app): el tipo del adjunto, para la vista previa.
             'ultimo_adjunto': next((a.get('type') for a in (mensaje.contenido or {}).get('adjuntos') or [] if isinstance(a, dict)),
                                    None) if mensaje and not mensaje.texto and isinstance(mensaje.contenido, dict) else None,
@@ -419,8 +421,9 @@ def ver_conversacion(contacto_id):
     comentarios = bandeja.comentarios(mensajes)
     from app.automatizaciones import confirma_mensaje, seguimientos_hechos
     numeros = seguimientos_hechos.numerados(mensajes, seguimientos_hechos.cambios_de(contacto.id))
-    from app.whatsapp import medios  # WhatsApp: a qué mensaje responde y el sticker/foto/audio que mandó
+    from app.whatsapp import como_se_vio, medios  # WhatsApp: a qué mensaje responde y el sticker/foto/audio que mandó
     citas = medios.citas(mensajes, contacto.id)
+    vistos = como_se_vio.de(mensajes)
     from app.automatizaciones import cliente_del_contacto
     from app.automatizaciones import api_trabajo  # cuelga de `bp`: importarlo arriba sería circular
     notas, tareas = api_trabajo.historial(contacto.id)
@@ -449,10 +452,10 @@ def ver_conversacion(contacto_id):
         'ejecucion': recorrido[0] if recorrido else None,
         'recorrido': recorrido,
         'mensajes': [{
-            'id': m.id, 'direccion': m.direccion, 'origen': m.origen, 'texto': m.texto,
+            'id': m.id, 'direccion': m.direccion, 'origen': m.origen, 'texto': como_se_vio.texto(m, vistos),
             'adjuntos': [a.get('type') for a in (m.contenido or {}).get('adjuntos') or []]
             if isinstance(m.contenido, dict) else [],
-            'botones': _botones(m.contenido), 'en': _iso(m.enviado_en), 'nodo_id': m.nodo_id,
+            'botones': _botones(m.contenido) or vistos.get(m.id, {}).get('botones') or [], 'link': vistos.get(m.id, {}).get('link'), 'en': _iso(m.enviado_en), 'nodo_id': m.nodo_id,
             'autor': m.autor.username if m.autor_id and m.autor else None,
             'autor_id': m.autor_id,
             # Del bot: el botón que tocó el lead. Del lead: qué activó en el flujo (`efectos.py`).
@@ -471,6 +474,13 @@ def ver_conversacion(contacto_id):
             'auto': seguimientos_hechos.es_auto(m.origen, m.nodo_id),
         } for m in mensajes],
     })
+
+
+def _en_fila(contacto, texto):
+    """La vista previa de la fila: en WhatsApp, sin los signos de formato."""
+    from app.whatsapp import como_se_vio
+    from app.whatsapp.cliente import es_whatsapp
+    return como_se_vio.en_linea(texto) if es_whatsapp(contacto.igsid) else texto
 
 
 def _botones(contenido):

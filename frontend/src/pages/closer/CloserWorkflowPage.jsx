@@ -93,8 +93,8 @@ const stageToConfirmStatus = (stageKey) => (stageKey === 'por_contactar' ? 'por_
 // entiende `renderKanbanCard` (color de la tarjeta y su botón); `columna`, su lugar en la fila de
 // entrada.
 const ETAPAS_DEL_TABLERO = [
-    { clave: 'por_contactar', titulo: 'Por contactar', lista: 'porContactar', fase: 'por_confirmar', clase: 'k1-v6', columna: 0, vacio: '✓ Ninguno sin tocar' },
-    { clave: 'contactado', titulo: 'Contactado', lista: 'contactado', fase: 'conversando', clase: 'k2-v6', columna: 1, vacio: '✓ Nadie esperando confirmar' },
+    { clave: 'por_contactar', titulo: 'Sin confirmar', lista: 'porContactar', fase: 'por_confirmar', clase: 'k1-v6', columna: 0, vacio: '✓ Ninguno sin tocar' },
+    { clave: 'contactado', titulo: 'En confirmación', lista: 'contactado', fase: 'conversando', clase: 'k2-v6', columna: 1, vacio: '✓ Nadie esperando confirmar' },
     { clave: 'confirmado', titulo: 'Confirmado', lista: 'confirmado', fase: 'confirmado', clase: 'k3-v6', columna: 2, vacio: 'Sin leads confirmados.' },
 ];
 // La inversión y el decisor en pocas palabras: `inversionCorta` y `decisorCorto` (confirmar/propiedades.js),
@@ -1136,12 +1136,12 @@ const CloserWorkflowPage = () => {
         );
     }, [agendas, searchQuery]);
 
-    // Pipeline Kanban de confirmaciones: las tres etapas de la ficha (Por contactar · Contactado ·
+    // Pipeline Kanban de confirmaciones: las tres etapas de la ficha (Sin confirmar · En confirmación ·
     // Confirmado, 23/10/2026), una por columna. Se agrupa con la misma regla que la pestaña
     // Confirmación de la ficha (`ficha_lead_service._confirmacion`), para que el tablero y el
     // detalle digan siempre lo mismo: Confirmado = `result` confirmado; si no, la etapa guardada
-    // (`confirmation_stage`, vacía = Por contactar; las viejas Horario/VideoAsk/Testimonio se leen
-    // como Contactado).
+    // (`confirmation_stage`, vacía = Sin confirmar; las viejas Horario/VideoAsk/Testimonio se leen
+    // como En confirmación).
     const confirmationsPipeline = useMemo(() => {
         const porContactar = [];
         const contactado = [];
@@ -1157,8 +1157,8 @@ const CloserWorkflowPage = () => {
 
     // Arrastrar un lead a otra columna cambia su etapa de verdad, con las mismas acciones que usa
     // la ficha (`PATCH /ficha/<id>/confirmacion`). Pasar a Confirmado es «Listo · 100%
-    // confirmado»; sacarlo de Confirmado es «Deshacer» (vuelve a Contactado) y, si va a Por
-    // contactar, además se baja la etapa. La tarjeta se mueve al instante y, si el guardado falla,
+    // confirmado»; sacarlo de Confirmado es «Deshacer» (vuelve a En confirmación) y, si va a Sin
+    // confirmar, además se baja la etapa. La tarjeta se mueve al instante y, si el guardado falla,
     // vuelve a su columna.
     const [arrastrando, setArrastrando] = useState(null); // { id, desde }
     const [columnaDestino, setColumnaDestino] = useState(null);
@@ -1599,8 +1599,8 @@ const CloserWorkflowPage = () => {
         ...(esTriage ? [{ id: 'confirmations', label: 'Confirmar', Icono: CalendarCheck,
             marca: cuentaDelDock(counts.confirmations_done || 0, counts.confirmations, counts.confirmations === 0, 'confirmadas') },
         // El Inbox sin salir de su espacio (ADR-W665). El id no es «inbox»: así se llama el mazo en `activeView`.
-        { id: 'bandeja', label: 'Inbox', Icono: Inbox }] : []),
-        { id: 'calls', label: 'Llamadas', Icono: PhoneCall,
+        { id: 'bandeja', label: 'Conversaciones', Icono: Inbox }] : []),
+        { id: 'calls', label: 'Reportes', Icono: PhoneCall,
             marca: faltanDelDock(counts.calls || 0, llamadasHechas) },
         { id: 'seguimientos', label: 'Seguir', Icono: MessageCircle,
             marca: cuentaDelDock(seguimientosHechos, seguimientosHechos + counts.seguimientos, counts.seguimientos === 0, 'hechos hoy') },
@@ -1619,7 +1619,7 @@ const CloserWorkflowPage = () => {
     ];
     // El reporte del día (cierre único de closer y triage, pages/reporte/): se guarda solo y se cierra
     // a las 10:00 del día siguiente.
-    seccionesDelDock.push({ id: 'report', label: 'Reporte', Icono: ClipboardList, marcas: marcasDelReporte });
+    seccionesDelDock.push({ id: 'report', label: 'Diario', Icono: ClipboardList, marcas: marcasDelReporte });
     if (!esTriage) seccionesDelDock.push(
         { id: 'dashboard', label: 'Dashboard', Icono: BarChart3 },
         { id: 'cartera', label: 'Mi cartera', Icono: Briefcase },
@@ -1661,7 +1661,8 @@ const CloserWorkflowPage = () => {
     // Desde el 13/12/2026 (Mario, ADR-W573) el header es esa barra en todas las vistas: Seguir sube sus pestañas, el
     // Reporte su título, su semana y sus acciones, y el buscador queda siempre en la lupa (se abre con Ctrl+P).
     const conBarra = true;
-    const barraPlena = activeView === 'inbox';
+    // En Conversaciones también: el logo cae sobre la lista y la barra termina donde termina la llamada (ADR-W679).
+    const barraPlena = activeView === 'inbox' || activeView === 'bandeja';
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
     // `con`: con qué vista se abre el Inbox (Confirmaciones); desde el dock, limpio.
@@ -2029,7 +2030,7 @@ const CloserWorkflowPage = () => {
                 {/* «Ya pasaron» (ADR-W580) se mudó a Inbox › Confirmaciones (ADR-W623): acá queda el aviso con el link. */}
                 {esTriage && activeStep === 'confirmations' && (counts.pasadas || 0) > 0 && (
                     <LinkButton onClick={() => irASeccion('bandeja', 'confirmaciones')}>
-                        {counts.pasadas === 1 ? '1 llamada ya pasó' : `${counts.pasadas} llamadas ya pasaron`} sin reporte: ahora se ven en Inbox › Confirmaciones
+                        {counts.pasadas === 1 ? '1 llamada ya pasó' : `${counts.pasadas} llamadas ya pasaron`} sin reporte: ahora se ven en Conversaciones › Confirmaciones
                     </LinkButton>
                 )}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

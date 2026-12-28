@@ -1,9 +1,70 @@
-/* El Inbox en el espacio del triage (ADR-W665): la bandeja llega hasta el dock, sin el lugar que reservan las demás vistas. */
-.ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{padding:12px var(--ws-pad) 0}
+/* El Inbox en el espacio del triage (ADR-W665, ADR-W679): una sola superficie, como un cliente de correo. La barra de
+   arriba, la lista, el chat y la llamada se tocan y las separa una línea; ninguna columna es una tarjeta suelta. */
+.ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{display:block;grid-row:1;padding:0;margin:0}
 .thalamus.inbox.inbox-triage-barra{display:flex;align-items:center;gap:12px;min-width:0;min-height:0;padding:0;background:none}
 .inbox-triage-barra > .ui-seg{flex:none}
 .inbox-triage-slot{flex:1 1 auto;min-width:0}
 .inbox-triage-slot:empty{display:none}
 .inbox-triage-slot .cv-barra.barra{gap:8px;margin:0;justify-content:flex-start;flex-wrap:nowrap}
 @media (max-width:1100px){.thalamus.inbox.inbox-triage-barra{flex-wrap:wrap}.inbox-triage-slot{flex-basis:100%}.inbox-triage-slot .cv-barra.barra{flex-wrap:wrap}}
-@media (max-width:640px){.ws-area.ws-area > .thalamus.inbox.inbox-triage.inbox-triage.inbox-triage{padding-inline:12px}}
+
+.thalamus.inbox.inbox-triage{--borde:var(--ws-pad,24px);--linea:var(--border-subtle)}
+.ws-area.ws-area > .thalamus.inbox.inbox-triage > .cv{--izq:var(--cv-izq,360px);--der:var(--cv-der,320px);position:relative;margin:0;gap:0;
+  grid-template-columns:var(--izq) minmax(0,1fr) var(--der)}
+.ws-area.ws-area > .thalamus.inbox.inbox-triage > .cv-embudo{margin:16px var(--borde) 0}
+.thalamus.inbox.inbox-triage .cv > .ui-panel.ui-panel,.thalamus.inbox.inbox-triage .cv-derecha > .ui-panel.ui-panel{border:0;border-radius:0;background:none;box-shadow:none}
+.thalamus.inbox.inbox-triage .cv > .cv-lista.ui-panel{padding:12px 0 0}
+.thalamus.inbox.inbox-triage .cv > .cv-detalle.ui-panel{padding:0 20px;gap:0}
+.thalamus.inbox.inbox-triage .cv > .cv-detalle--vacio.ui-panel{padding:24px}
+/* En una pantalla ancha la conversación queda en una medida de lectura, centrada, con la caja debajo. */
+.thalamus.inbox.inbox-triage .cv > .cv-detalle:not(.cv-detalle--vacio){--aire:max(0px,(100% - 1040px) / 2)}
+.thalamus.inbox.inbox-triage .cv > .cv-detalle:not(.cv-detalle--vacio) > *{margin-inline:var(--aire)}
+.thalamus.inbox.inbox-triage .cv-mensajes{padding:20px 8px 16px 0}
+.thalamus.inbox.inbox-triage .cv-derecha{gap:0}
+
+/* Al pie, la lista se desvanece en vez de cortarse. */
+.thalamus.inbox.inbox-triage .cv-lista ul:not(ul ul){padding-bottom:24px;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+
+/* Las dos líneas siguen hasta el pie de la pantalla aunque las columnas terminen arriba del dock. */
+@media (min-width:1051px){
+  .ws-area.ws-area > .thalamus.inbox.inbox-triage:has(> .cv){height:calc(100dvh - var(--ws-top,64px));overflow:hidden}
+  .thalamus.inbox.inbox-triage > .cv::before,.thalamus.inbox.inbox-triage > .cv::after{content:"";position:absolute;top:0;bottom:-50vh;pointer-events:none}
+  .thalamus.inbox.inbox-triage > .cv::before{left:0;width:var(--izq);border-right:1px solid var(--linea);background:radial-gradient(70% 45% at 30% 0,color-mix(in srgb,#7D63E6 16%,transparent),transparent 75%),color-mix(in srgb,var(--text-main) 2%,transparent)}
+  .thalamus.inbox.inbox-triage > .cv::after{width:1px;background:var(--linea)}
+  .thalamus.inbox.inbox-triage .cv > .cv-lista.ui-panel::after{display:none}
+  .thalamus.inbox.inbox-triage > .cv::after{right:var(--der)}
+  .thalamus.inbox.inbox-triage > .cv:has(> .cv-detalle--vacio)::after{display:none}
+}
+.thalamus.inbox.inbox-triage .cv-tirador--izq{right:-7px}
+.thalamus.inbox.inbox-triage .cv-tirador--der{left:-7px}
+
+/* La lista: el texto arranca en la misma vertical que el logo; la fila elegida llega de borde a borde. */
+.thalamus.inbox.inbox-triage .cv-lista :is(.cv-lista-buscar,.cv-canales,.cv-lc,.cv-lista-cab,.cv-resumen){padding-inline:var(--borde) 16px}
+.thalamus.inbox.inbox-triage .cv-lista ul{gap:0}
+.thalamus.inbox.inbox-triage .cv-item{padding:11px 16px 11px var(--borde);border:0;border-radius:0}
+.thalamus.inbox.inbox-triage .cf-lista-cab{padding:0 16px 12px var(--borde)}
+.thalamus.inbox.inbox-triage .cf-item{padding:11px 16px 11px calc(var(--borde) - 3px)}
+.thalamus.inbox.inbox-triage .cf-grupo-tit{padding:14px 16px 4px var(--borde)}
+
+/* La columna del lead: un bloque debajo del otro, con una línea en el medio y un solo humo para toda la columna. */
+.thalamus.inbox.inbox-triage .cv-derecha > .ui-panel.ui-panel{padding:16px 20px}
+.thalamus.inbox.inbox-triage .cv-derecha > .ui-panel + .ui-panel{border-top:1px solid var(--linea)}
+.thalamus.inbox.inbox-triage .cv-derecha > .cv-mis.ui-panel{border-bottom:0}
+.thalamus.inbox.inbox-triage .cv-derecha > .ui-panel::after{display:none}
+.thalamus.inbox.inbox-triage .cv-derecha > .cf-inbox.ui-panel{flex:1;padding:0 20px 20px;overscroll-behavior:contain;scrollbar-width:thin}
+
+@media (max-width:1300px){
+  .thalamus.inbox.inbox-triage .cf-lista-cab .ui-seg__item.ui-seg__item{padding:0 8px}
+  .ws-area.ws-area > .thalamus.inbox.inbox-triage > .cv{--izq:clamp(250px,var(--cv-izq,300px),330px);--der:clamp(250px,var(--cv-der,290px),340px)}
+  .thalamus.inbox.inbox-triage .cv > .cv-detalle.ui-panel{padding-inline:16px}
+  .thalamus.inbox.inbox-triage .cv-derecha > .ui-panel.ui-panel,.thalamus.inbox.inbox-triage .cv-derecha > .cf-inbox.ui-panel{padding-inline:16px}
+}
+@media (max-width:1050px){
+  .ws-area.ws-area > .thalamus.inbox.inbox-triage > .cv{grid-template-columns:clamp(240px,var(--cv-izq,270px),300px) minmax(0,1fr)}
+  .thalamus.inbox.inbox-triage .cv > .cv-lista.ui-panel{border-right:1px solid var(--linea)}
+  .thalamus.inbox.inbox-triage .cv-derecha{border-top:1px solid var(--linea)}
+}
+@media (max-width:760px){
+  .ws-area.ws-area > .thalamus.inbox.inbox-triage > .cv{grid-template-columns:minmax(0,1fr);padding-bottom:calc(var(--ws-dock,96px) + 20px + env(safe-area-inset-bottom,0px))}
+  .thalamus.inbox.inbox-triage .cv > .cv-lista.ui-panel{border-right:0;border-bottom:1px solid var(--linea)}
+}
