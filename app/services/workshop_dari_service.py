@@ -14,13 +14,11 @@ from datetime import datetime, timedelta
 
 import pytz
 from app.models import WorkshopEvent
-from app.services.workshop_agenda_service import ZONA_TALLER, DatoInvalido
+from app.services.workshop_agenda_service import CAMBIO_LANDING, ZONA_TALLER, DatoInvalido
 
 TZ = pytz.timezone(ZONA_TALLER)
 # Hasta cuándo un taller sigue siendo «el de ahora» después de empezar (el vivo dura unas 2 h).
 DURACION = timedelta(hours=3)
-# Las landings pasan al taller siguiente a los 30 minutos de empezar (ver `workshop_agenda_service`).
-CAMBIO_LANDING = timedelta(minutes=30)
 CONTEOS_VIVO = ('whatsapp_leads', 'show_up', 'pitch_leads', 'pitch_final_leads')
 MAX_CONTEO = 100000
 

@@ -39,22 +39,35 @@ export function inicioLocal(iso) {
 export function useWorkshopDari() {
     const [datos, setDatos] = useState(null);
     const [error, setError] = useState(null);
+    const [landings, setLandings] = useState(null);   // null mientras se revisan; {error} si no se pudo
+    const [revisando, setRevisando] = useState(false);
+
+    // Las landings con anuncios activos y a qué grupo mandan (ADR-W678). Aparte: el servidor abre cada página.
+    const pedirLandings = useCallback((revisar = false) => {
+        if (revisar) setRevisando(true);
+        return api.get('/workshop/dari/landings', { params: revisar ? { revisar: 1 } : {} })
+            .then((r) => setLandings(r.data))
+            .catch((e) => setLandings((l) => (l?.landings ? l : { error: mensajeDe(e, 'No se pudieron revisar las landings') })))
+            .finally(() => { if (revisar) setRevisando(false); });
+    }, []);
 
     const pedir = useCallback(() => api.get('/workshop/dari')
         .then((r) => { setDatos(r.data); setError(null); })
         .catch((e) => setError(mensajeDe(e, 'No se pudo cargar el taller'))), []);
 
-    useEffect(() => { pedir(); }, [pedir]);
     useEffect(() => {
-        const cada = setInterval(pedir, REFRESCO);
+        const todo = () => { pedir(); pedirLandings(); };
+        todo();
+        const cada = setInterval(todo, REFRESCO);
         return () => clearInterval(cada);
-    }, [pedir]);
+    }, [pedir, pedirLandings]);
 
     const id = datos?.taller?.id;
     return {
-        datos, error, recargar: pedir,
+        datos, error, recargar: pedir, landings, revisando, revisarLandings: () => pedirLandings(true),
         // Fecha, hora, Meet o grupos de este taller o del siguiente.
-        guardarTaller: (tallerId, cambios) => api.put(`/workshop/dari/${tallerId}`, { ...cambios, zona: ZONA_TALLER }).then(pedir),
+        guardarTaller: (tallerId, cambios) => api.put(`/workshop/dari/${tallerId}`, { ...cambios, zona: ZONA_TALLER })
+            .then(() => { pedirLandings(true); return pedir(); }),
         sumarGrupo: (conjuntoId, url) => api.post(`/workshop/dari/${id}/grupos`, { conjunto_id: conjuntoId, whatsapp_url: url })
             .then((r) => setDatos(r.data)),
         saltear: (tallerId) => api.post(`/whatsapp/campana/talleres/${tallerId}/saltear`).then(pedir),

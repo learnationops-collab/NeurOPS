@@ -24,6 +24,8 @@ MAX_SEMANAS = 26
 # pasan solas al siguiente a los 30 minutos (su duración); se mandan también los de la
 # última semana para que, sin ninguno por delante, repitan la cadencia del último.
 VENTANA_PASADA = timedelta(days=8)
+# Las landings pasan al taller siguiente a los 30 minutos de empezar.
+CAMBIO_LANDING = timedelta(minutes=30)
 # Los talleres se cargan y se leen en la hora de Brasil (la de Mario), esté donde esté quien los carga.
 ZONA_TALLER = 'America/Sao_Paulo'
 
@@ -194,6 +196,16 @@ def proximos_publicos(ahora=None, utm=None):
             fila['grupo'] = (grupo.codigo or grupo.nombre) if grupo else None
         salida.append(fila)
     return salida
+
+
+def grupo_actual(ahora=None, utm=None):
+    """El grupo de WhatsApp de la clase que muestran ahora las landings, o None si no hay ninguno cargado."""
+    ahora = ahora or datetime.utcnow()
+    eventos = proximos_publicos(ahora, utm)
+    corte = (ahora - CAMBIO_LANDING).replace(microsecond=0).isoformat() + 'Z'
+    # Sin una clase por delante la landing repite la última: su grupo también.
+    vigente = next((e for e in eventos if e['inicio'] >= corte), eventos[-1] if eventos else None)
+    return vigente['whatsapp'] if vigente else None
 
 
 DIAS = ('lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo')

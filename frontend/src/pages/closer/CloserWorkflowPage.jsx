@@ -61,7 +61,6 @@ import { decisorCorto, esDeFormulario, inversionCorta, paisDe, respuestaDe } fro
 
 const WorkshopVentana = lazy(() => import('../../ventanas/herramientas/workshopDari/WorkshopVentana'));
 const InboxTriage = lazy(() => import('../inbox/InboxTriage'));
-const FranjaWorkshop = lazy(() => import('../../ventanas/herramientas/workshopDari/FranjaWorkshop'));
 
 const ORDINALES = ['primer', 'segundo', 'tercer', 'cuarto', 'quinto', 'sexto', 'séptimo', 'octavo', 'noveno', 'décimo'];
 
@@ -1665,12 +1664,11 @@ const CloserWorkflowPage = () => {
     const barraPlena = activeView === 'inbox';
     const rielVisible = conRiel && !rielCerrado;
     useAltoHeader(paginaRef);
-    // Con qué se entra a Workshop desde la franja del inicio (ADR-W659); desde el dock, limpio.
-    const [workshopEn, setWorkshopEn] = useState(null);
-    // `con`: con qué se abre la sección (una pestaña de Workshop o la vista del Inbox).
+    // `con`: con qué vista se abre el Inbox (Confirmaciones); desde el dock, limpio.
+    const [inboxEn, setInboxEn] = useState(null);
     const irASeccion = (id, con = null) => {
         if (id === seccionDelDock) return;
-        setWorkshopEn(con);
+        setInboxEn(con);
         if (PASOS_DEL_MAZO.includes(id)) {
             setActiveView('inbox');
             setSearchParams({ step: id, selected_date: selectedDate });
@@ -2026,9 +2024,6 @@ const CloserWorkflowPage = () => {
 
                 {activeView === 'inbox' ? (
                 <div className="space-y-6">
-                {esTriage && activeStep === 'confirmations' && (
-                    <Suspense fallback={null}><FranjaWorkshop onAbrir={(en) => irASeccion('workshop', en)} /></Suspense>
-                )}
                 {/* Las que canceló en su Google Calendar sin decir por qué (ADR-W191): solo si hay alguna. */}
                 <CanceladasGoogle onCambio={() => fetchAgendas({ refreshSeguimientos: false })} />
                 {/* «Ya pasaron» (ADR-W580) se mudó a Inbox › Confirmaciones (ADR-W623): acá queda el aviso con el link. */}
@@ -2242,9 +2237,9 @@ const CloserWorkflowPage = () => {
                        Cada cambio del día de hoy le avisa al dock para su marca. */
                     <ReporteSeccion onDia={actualizarMarcaDelReporte} onVerEn={esTriage ? undefined : verDesdeReporte} />
                 ) : activeView === 'bandeja' ? (
-                    <Suspense fallback={null}><InboxTriage vistaInicial={workshopEn} /></Suspense>
+                    <Suspense fallback={null}><InboxTriage vistaInicial={inboxEn} /></Suspense>
                 ) : activeView === 'workshop' ? (
-                    <Suspense fallback={null}><WorkshopVentana fija abrirEn={workshopEn} /></Suspense>
+                    <Suspense fallback={null}><WorkshopVentana fija /></Suspense>
                 ) : activeView === 'abandonos' ? (
                     <TriageAbandonos />
                 ) : activeView === 'metricas' ? (

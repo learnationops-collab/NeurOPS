@@ -1942,3 +1942,9 @@
 
 ### 27/12/2026 · Agendamiento: el lead ya no ve «Empezar de nuevo»
 - Se quitó el botón que aparecía al volver con respuestas guardadas: un toque por error borraba todo. Para corregir una respuesta está «Atrás» ([PantallaLead.jsx](../../frontend/src/pages/agendas_v2/reserva/PantallaLead.jsx), [reserva.css](../../frontend/src/pages/agendas_v2/reserva/reserva.css)).
+
+### 28/12/2026 · Workshop: landings activas en Meta a la vista, y Confirmar sin la franja (ADR-W678)
+- El tablero muestra cada landing con anuncios activos, cuántos tiene y a qué grupo manda de verdad; avisa si alguna no sigue el link de Work ([workshop_landings_service.py](../../app/services/workshop_landings_service.py), [workshop_dari.py](../../app/api/workshop_dari.py), [LandingsMeta.jsx](../../frontend/src/ventanas/herramientas/workshopDari/LandingsMeta.jsx), [Avisos.jsx](../../frontend/src/ventanas/herramientas/workshopDari/Avisos.jsx)).
+- Link que siempre lleva al grupo de ahora, para los botones de las landings: `/api/public/workshops/grupo` ([workshop_lead.py](../../app/api/public/workshop_lead.py), [workshop_agenda_service.py](../../app/services/workshop_agenda_service.py)).
+- En `institute-site`, 9 landings dejaron de tener un link de grupo fijo.
+- Se quitó la franja de Workshop de arriba de Confirmar ([CloserWorkflowPage.jsx](../../frontend/src/pages/closer/CloserWorkflowPage.jsx)).

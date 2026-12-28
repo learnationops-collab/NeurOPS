@@ -9,7 +9,7 @@ Estas rutas las llama el navegador de un visitante anónimo, así que:
 import logging
 from datetime import datetime, timedelta
 
-from flask import request, jsonify
+from flask import redirect, request, jsonify
 from flask_login import login_required
 
 from app import db
@@ -22,6 +22,8 @@ from app.decorators import admin_required
 # un lead con el nombre recortado antes que perderlo por un payload raro.
 MAX_TEXTO = 80
 MAX_UTM = 120
+# Adónde va el botón de una landing si no hay ningún grupo cargado.
+LANDING_SIN_GRUPO = 'https://institute.thelearnation.com/crear-evento/'
 
 EXAMENES_CONOCIDOS = {'ENARM', 'MIR', 'USMLE', 'UNACOM', 'EUNACOM', 'Otro'}
 
@@ -168,6 +170,21 @@ def workshops_proximos():
     # Corto: un cambio del panel tiene que verse en la landing en un minuto.
     respuesta.headers['Cache-Control'] = 'public, max-age=60'
     return respuesta, 200
+
+
+@bp.route('/public/workshops/grupo', methods=['GET'])
+def workshop_grupo_actual():
+    """Lleva al grupo de WhatsApp de la clase que muestran las landings (ADR-W678).
+
+    Es el link que traen escrito los botones: quien toca antes de que la página lea los talleres igual va al grupo de
+    ahora, sin un link fijo que quede viejo. Acepta los mismos UTM que `/public/workshops/proximos`.
+    """
+    from app.services.workshop_agenda_service import grupo_actual
+
+    utm = {k: _limpiar(request.args.get(k), MAX_UTM) for k in ('utm_term', 'utm_content', 'utm_campaign')}
+    respuesta = redirect(grupo_actual(utm=utm) or LANDING_SIN_GRUPO, code=302)
+    respuesta.headers['Cache-Control'] = 'no-store'
+    return respuesta
 
 
 @bp.route('/public/workshop-lead/list', methods=['GET'])

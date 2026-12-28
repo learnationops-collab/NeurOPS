@@ -2,6 +2,8 @@
 
   · GET  /dari?taller=<id>                 → la semana del taller (sin id, el de ahora; `talleres_auto` crea los que
                                              falten): cómo viene, la campaña, los grupos que faltan y el siguiente.
+  · GET  /dari/landings?revisar=1          → las landings con anuncios activos en Meta y a qué grupo mandan (ADR-W678).
+                                             Con `revisar`, las abre de nuevo en el momento.
   · GET  /dari/<id>/historial              → los talleres anteriores con sus números.
   · PUT  /dari/<id>                        → {inicio_at?, zona?, meet_url?, whatsapp_url?, whatsapp_url_antiguos?}
   · POST /dari/<id>/grupos                 → {conjunto_id, whatsapp_url}: el grupo de un conjunto de anuncios.
@@ -33,6 +35,7 @@ from app.decorators import broadcast_taller_required
 from app.models import WorkshopEvent, WorkshopMensajeGrupo
 from app.services import leadership_rituales_service, workshop_dari_service as servicio, workshop_meta_service
 from app.services import workshop_semana_service as semana
+from app.services import workshop_landings_service
 from app.services import workshop_meet_service
 from app.services import workshop_sala_service as sala
 from app.services import workshop_mensajes_service as mensajes
@@ -60,6 +63,16 @@ def dari_estado():
         db.session.rollback()
         logger.error(f'No se pudieron crear los talleres siguientes al {evento.date}: {e}')
     return jsonify(semana.estado(evento, usuario=current_user)), 200
+
+
+@bp.route('/dari/landings', methods=['GET'])
+@login_required
+@broadcast_taller_required
+def dari_landings():
+    try:
+        return jsonify(workshop_landings_service.activas(forzar=request.args.get('revisar') == '1')), 200
+    except Exception as e:
+        return error_interno(e, 'No se pudieron revisar las landings')
 
 
 @bp.route('/dari/<int:evento_id>/historial', methods=['GET'])

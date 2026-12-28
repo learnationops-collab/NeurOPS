@@ -1,6 +1,7 @@
 // Lo que está mal y hay que resolver (ADR-W650). Si no hay nada, no se muestra nada.
 import { AlertTriangle } from 'lucide-react';
 import { LinkButton } from '../../../components/standard';
+import { landingsMal, queTiene } from './LandingsMeta';
 import { bajarExtension, extensionConectada } from './Lateral';
 import { useAhora } from './tiempo';
 import { diaCorto } from './useWorkshopDari';
@@ -16,7 +17,7 @@ function textoGrupo({ rol, motivo, dias }, fecha) {
 }
 
 /** Lo que hay que resolver: [clave, texto, acción, qué hace]. */
-export function avisosDe({ datos, problemas, ahora, onVer, onModal }) {
+export function avisosDe({ datos, landings, problemas, ahora, onVer, onModal }) {
     const t = datos.taller;
     const landing = datos.landings.taller;
     const avisos = [];
@@ -25,6 +26,13 @@ export function avisosDe({ datos, problemas, ahora, onVer, onModal }) {
     }
     if (!t.whatsapp_url) avisos.push(['nuevos', 'Falta el link del grupo de nuevos: es el que reciben las landings.', 'Cargarlo', () => onModal('editar')]);
     if (!t.whatsapp_url_antiguos) avisos.push(['antiguos', 'Falta el link del grupo de antiguos.', 'Cargarlo', () => onModal('editar')]);
+    const mal = landingsMal(landings);
+    if (mal.length) {
+        const [l] = mal;
+        avisos.push(['landings-meta', mal.length === 1 ? `La landing ${l.ruta} tiene anuncios activos y ${queTiene(l)}.`
+            : `${mal.length} landings con anuncios activos no mandan al grupo de nuevos. La primera, ${l.ruta}, ${queTiene(l)}.`,
+        'Abrirla', () => window.open(l.url, '_blank', 'noopener')]);
+    }
     if (problemas.length) {
         const [p] = problemas;
         avisos.push(['mensajes', problemas.length === 1 ? `«${p.titulo}» ${p.motivo}.` : `Hay ${problemas.length} mensajes para corregir. El primero, «${p.titulo}», ${p.motivo}.`, 'Corregir', () => onVer(p.id)]);

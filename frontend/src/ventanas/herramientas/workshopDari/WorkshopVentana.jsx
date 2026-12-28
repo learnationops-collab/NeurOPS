@@ -12,6 +12,7 @@ import EditarMensajes from './EditarMensajes';
 import EnVivo from './EnVivo';
 import Escenario from './Escenario';
 import Guion from './Guion';
+import LandingsMeta from './LandingsMeta';
 import LinksActivos from './LinksActivos';
 import { ModalAyuda, ModalEditar, ModalHistorial, ModalSiguiente } from './Modales';
 import NuevoMensaje from './NuevoMensaje';
@@ -50,14 +51,14 @@ function Mensajes({ taller, mensajes, problemas, elegido, setElegido, editando, 
     );
 }
 
-function Pantalla({ estado, fija, abrirEn }) {
+function Pantalla({ estado, fija }) {
     const { datos } = estado;
     const t = datos.taller;
     const mensajes = useMensajes(t.id);
-    const [vista, setVista] = useState(abrirEn?.vista || 'mensajes');
-    const [elegido, setElegido] = useState(abrirEn?.mensaje || null);
-    const [editando, setEditando] = useState(!!abrirEn?.editando);
-    const [modal, setModal] = useState(abrirEn?.modal || null);
+    const [vista, setVista] = useState('mensajes');
+    const [elegido, setElegido] = useState(null);
+    const [editando, setEditando] = useState(false);
+    const [modal, setModal] = useState(null);
     // La hora puede haber cambiado: los mensajes se corren con ella.
     const cerrar = () => { setModal(null); estado.recargar(); mensajes.recargar(); };
     const problemas = porCorregir(mensajes.datos?.mensajes || [], t.date, t.inicio_at);
@@ -66,7 +67,8 @@ function Pantalla({ estado, fija, abrirEn }) {
         <div className={`dc-shell dc-shell--embebido ws tb${fija ? ' tb--fija' : ''}`}>
             <Cabecera taller={t} siguiente={datos.siguiente} onModal={setModal} />
             <LinksActivos datos={datos} onCambiar={() => setModal('editar')} />
-            <Avisos datos={datos} problemas={problemas} onVer={corregir} onModal={setModal} />
+            <LandingsMeta landings={estado.landings} revisando={estado.revisando} onRevisar={estado.revisarLandings} />
+            <Avisos datos={datos} landings={estado.landings} problemas={problemas} onVer={corregir} onModal={setModal} />
             <Segmented label="Vista" value={vista} options={VISTAS} onChange={setVista} />
             {vista === 'mensajes' && <Mensajes taller={t} mensajes={mensajes} problemas={problemas} elegido={elegido} setElegido={setElegido}
                 editando={editando} setEditando={setEditando} />}
@@ -80,13 +82,12 @@ function Pantalla({ estado, fija, abrirEn }) {
     );
 }
 
-/** `fija`: en una sección de la página y no en su ventana (ADR-W657). `abrirEn`: {vista, mensaje, editando, modal}, con
- * qué se entra desde la franja del inicio (ADR-W659). */
-export default function WorkshopVentana({ fija = false, abrirEn = null }) {
+/** `fija`: en una sección de la página y no en su ventana (ADR-W657). */
+export default function WorkshopVentana({ fija = false }) {
     const estado = useWorkshopDari();
     const { datos, error } = estado;
     if (error && !datos) return <EmptyState title={error} />;
     if (!datos) return <EmptyState title="Cargando el taller…" />;
     if (!datos.taller) return <EmptyState title="Todavía no hay talleres cargados" />;
-    return <Pantalla key={datos.taller.id} estado={estado} fija={fija} abrirEn={abrirEn} />;
+    return <Pantalla key={datos.taller.id} estado={estado} fija={fija} />;
 }

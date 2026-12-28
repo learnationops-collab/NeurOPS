@@ -5963,3 +5963,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El cash de Sales calls es el neto de quienes agendaron con el evento del funnel reservado `aceleracion`, desde que agendaron. El equipo lo ve como «Cash Protocol» y esa es la fuente de esas agendas; al lead no le viaja el nombre (`FUNNELS_RESERVADOS`, `vista_publica`).
 - **Qué se pierde (nombrado):** la etapa «Mensual» y el paso «Rechazó»: quien rechaza va a Apagado con motivo. Lo que alguien pague sin pasar por el link no cuenta como cash del protocolo.
 - **Consecuencias:** sin migración. `contacto` y `rechazo` ya no se marcan, pero se siguen leyendo de los eventos viejos. La lista de Cash se trae entera y el período se filtra en la pantalla.
+
+## ADR-W678: las landings con anuncios activos se comprueban en la página real, y Workshop se ve solo en Workshop
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Workshop (`workshop_landings_service.py`, `workshopDari/LandingsMeta.jsx`, `/api/public/workshops/grupo`) e `institute-site`. **Extiende** ADR-W664. **Reemplaza** ADR-W659.
+- **Contexto:** el tablero decía «Activo: es el que reciben las landings», pero las 5 landings con anuncios activos tenían un link de grupo escrito en su HTML (`<meta name="ln-whatsapp">`, 12/12/2026) que le gana al de Work. Cambiarlo en Work no las tocaba y nadie podía verlo. Además, Mario pidió sacar de Confirmar la franja de Workshop.
+- **Decisión:**
+  - Las landings no llevan link fijo: el grupo sale de Work. El botón trae escrito `/api/public/workshops/grupo`, que redirige al grupo de ahora, para quien toca antes de que la página lea los talleres.
+  - «Landings activas en Meta» en el tablero: sale de los anuncios activos de Workshop (`MetaAnuncio.destino`). El servidor abre cada página y mira si lee el grupo de Work, si tiene un link propio, si no tiene botón o si no abre. Se revisa sola cada 5 minutos, al guardar un link y con «Revisar ahora».
+  - Si una está mal, sale también en los avisos del tablero.
+  - Confirmar no muestra nada de Workshop: se borró `FranjaWorkshop.jsx`.
+- **Qué se pierde (nombrado):** ninguna landing puede medir su propio grupo con un link fijo; para eso están los grupos por conjunto (ADR-W152). En Confirmar, Dari ya no ve qué mensaje le toca: tiene que entrar a Workshop. Se comprueba el HTML, no un clic en un navegador.
+- **Consecuencias:** sin migración. Un anuncio nuevo aparece cuando gasta y corre la sincronización de Meta (cada 6 h). Solo se abren páginas de `thelearnation.com`.

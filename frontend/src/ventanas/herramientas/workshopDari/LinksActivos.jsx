@@ -6,7 +6,7 @@ import { IconButton, LinkButton, toast } from '../../../components/standard';
 import { LANDING_EVENTO } from '../../../pages/admin/workshop/nuevo/zonas';
 import { diaCorto } from './useWorkshopDari';
 
-const corto = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+export const corto = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** El grupo que reciben hoy las landings: {url, estado, mal}. */
 function grupoNuevo(t, l) {

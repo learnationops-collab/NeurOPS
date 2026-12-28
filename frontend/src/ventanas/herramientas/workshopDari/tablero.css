@@ -45,6 +45,10 @@
 .tb-la small{display:block;font-size:12.5px;color:var(--ln-text-muted)}
 .tb-la--mal small{font-weight:700;color:var(--ln-warning-text,var(--tb-mal))}
 .tb .tb-url{font-size:13px;font-weight:600;color:var(--ln-text-out);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.tb-la .tb-lm-cab{align-items:center}
+.tb-la small{overflow-wrap:anywhere}
+.tb-gira svg{animation:tb-gira .9s linear infinite}
+@keyframes tb-gira{to{transform:rotate(360deg)}}
 
 /* Guion y mensaje */
 .tb-dos{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:40px;margin-top:20px;align-items:start}
