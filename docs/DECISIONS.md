@@ -6145,3 +6145,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Las rutas viejas redirigen a su reemplazo. Se borran las pantallas y las rutas y servicios que solo ellas usaban.
 - **Qué se pierde (nombrado):** Rendimiento conversacional con su administrador de mensajes de ManyChat (la rama de cada mensaje queda como está), «Dirección» con los talleres fríos contra calientes, y el tablero propio del closer, que ya no tenía entrada. Las agendas sin palabra clave no van a Conflictos: las completa cada setter en «Mis agendas».
 - **Consecuencias:** sin migración; las tablas quedan con sus datos (`marketing_referencias` y `conversational_messages` ya no se editan desde ninguna pantalla). Se borran las pruebas de lo retirado.
+
+## ADR-W693: Cash Protocol pasa a Sales Maximization, con las listas en orden de cobro, el plan de pago y la venta adentro
+
+- **Fecha:** 28/12/2026 · **Estado:** vigente · **Enmienda:** ADR-W669 (Installments deja de ser una lista única). **Subsistema:** Sales Maximization (`pages/protocolo/`, `/cash-protocol`), `protocolo_planes`, `protocolo_fuentes`, `protocolo_casos`, `FichaLeadModal`.
+- **Contexto:** Mario pidió ordenar la app como se trabaja: primero lo que ya es plata, después las calls recientes, después los leads viejos y al final la lista completa. En Installments, las señas (que deben casi todo) se mezclaban con las cuotas, no se veía cuánto había entrado ni qué cuota se debía, y para registrar un pago había que salir de la pantalla.
+- **Decisión:**
+  - **El dock:** Cash (Cuotas · Señas · Adelantos y upsells), Calls (No shows · No cierre logístico · No cierre por miedo), Viejos (Calificados · Descalificados), Sales calls (todas, como estaba) y Stats. Cada sección tiene tabs con la cuenta y, en Cash, el monto. Las listas se definen en `listas.js`.
+  - **Quién va dónde:** Calls es la última call de hasta 90 días y Viejos, las de antes; mientras la persona se está trabajando, se cuenta desde el primer contacto, para que no cambie de lista a mitad de camino. Un no show va solo en No shows. Calificado es Alfa, A o B; descalificado, C, D o lo que el closer reportó así. Sin segmento, queda solo en Sales calls.
+  - **El plan de pago:** pay in full, split o seña, el total, lo que entró (neto) y la cuota que debe, con el número de `plan_cobro`. Lo arma `protocolo_planes.plan_de`; la deuda es la de `deuda_service` y una cuota nunca pide más que lo que falta.
+  - **Señas:** la última venta tiene solo la seña y se debe el resto, tenga o no fechas, sin el corte de 4 meses de las cuotas.
+  - **Adelantos:** al día y con cuotas por venir. **Upsells:** pagó todo, compró hace 12 meses o menos y su programa más alto es AL (pasa a RR) o RR (pasa a SI).
+  - **Registrar pago o venta:** el botón del panel abre la ficha en su registro de siempre (`abrirEnVenta`), con sus permisos y sus pasos. Sin agenda, usa la entrada de «Declarar venta». Una agenda de triage también abre la venta si se la abrió para eso. Al registrar, el caso pasa a «Aceptó».
+- **Descartado:** guardar la lista de cada persona: se calcula de las ventas y las agendas, así cambia sola cuando paga. Repartir Cash entre dos personas: no se pidió.
+- **Consecuencias:** sin migración. `adelantos` es un protocolo nuevo con su propia etapa por persona. `/cash-protocol` no cambia y `/installments-protocol` abre Cuotas. Se corrige que un cobro agendado sumaba dos veces la misma cuota. Un split sin fechas cargadas no aparece en Cuotas: no se sabe cuándo vence.

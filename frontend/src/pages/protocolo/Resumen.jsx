@@ -12,7 +12,8 @@ import { PROTOCOLOS, ayudaDe, dinero, etapasDe, hayFiltros, pasa, pct } from './
 const MES = { k: 'u30' };
 
 /** `casos`: la lista sin filtrar; `filas`: las que pasan el filtro. */
-export default function Resumen({ protocolo, casos, filas, vista, onEtapa, onStats, onCerrar }) {
+export default function Resumen({ lista, casos, filas, vista, onEtapa, onStats, onCerrar }) {
+    const { protocolo } = lista, sumar = (de) => filas.reduce((n, c) => n + (de(c) || 0), 0);
     // Las etapas y el mes se miran con todos los filtros menos el de etapa: si no, las demás quedarían en cero.
     const sinEtapa = useMemo(() => casos.filter((c) => pasa(c, vista, 'etapa')), [casos, vista]);
     const s = useMemo(() => calcular(sinEtapa, tramoDe(MES)), [sinEtapa]);
@@ -40,7 +41,8 @@ export default function Resumen({ protocolo, casos, filas, vista, onEtapa, onSta
                     {!soloToca && <div><dt>Pendientes</dt><dd className="num">{hoy.paraHoy}</dd></div>}
                     <div className={hoy.atrasados ? 'pt-res--mal' : undefined}><dt>Atrasados</dt><dd className="num">{hoy.atrasados}</dd></div>
                     <div><dt>Sin contactar</dt><dd className="num">{hoy.sinContactar}</dd></div>
-                    {protocolo === 'cuotas' && <div><dt>Vencido</dt><dd className="num">{dinero(hoy.vencido)}</dd></div>}
+                    {lista.monto && <div><dt>{lista.montoDe[0].toUpperCase() + lista.montoDe.slice(1)}</dt><dd className="num">{dinero(sumar(lista.monto))}</dd></div>}
+                    {lista.monto && <div><dt>Ya entró</dt><dd className="num">{dinero(sumar((c) => c.plan?.entro))}</dd></div>}
                 </dl>
             </div>
 
@@ -63,7 +65,7 @@ export default function Resumen({ protocolo, casos, filas, vista, onEtapa, onSta
                 <h3 className="pt-res-t">Últimos 30 días</h3>
                 <dl className="tot-l pt-res-mes">
                     {tasas.map(([k, a, b]) => <div key={k}><dt>{k}</dt><dd className="num">{pct(a, b)}<small>{a} de {b}</small></dd></div>)}
-                    {protocolo === 'cuotas' && <div><dt>{PROTOCOLOS[protocolo].dinero}</dt><dd className="num">{dinero(s.cash)}</dd></div>}
+                    {protocolo !== 'cash' && <div><dt>{PROTOCOLOS[protocolo].dinero}</dt><dd className="num">{dinero(s.cash)}</dd></div>}
                 </dl>
             </section>
 

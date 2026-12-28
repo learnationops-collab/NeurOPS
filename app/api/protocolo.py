@@ -1,4 +1,5 @@
-"""/api/protocolo/<cual>: Cash Protocol (`cash`) e Installments Protocol (`cuotas`), ADR-W669.
+"""/api/protocolo/<cual>: Cash Protocol (`cash`), Installments Protocol (`cuotas`: cuotas vencidas y señas) y Adelantos y
+upsells (`adelantos`), ADR-W669 y ADR-W693.
 
   · GET  /casos?meses=12&alcance=todas   → {casos, personas, puede_todas, alcance, motivos, max_seguimientos}
   · GET  /casos/<client_id>              → {historial, notas, formulario}: lo que se ve al abrir a la persona.

@@ -13,7 +13,7 @@ export function Links({ link, size }) {
     return (
         <>
             <IconButton size={size} label="Copiar el link del grupo de WhatsApp" data-tip="Copiar el link del grupo" icon={<Users size={16} aria-hidden="true" />} onClick={() => copiar(GRUPO_WHATSAPP, 'Link del grupo copiado')} />
-            {link && <IconButton size={size} label="Copiar el link para agendar" data-tip="Copiar el link para agendar|Lo que entra por ahí queda como Cash Protocol." icon={<CalendarPlus size={16} aria-hidden="true" />} onClick={() => copiarAgenda(link)} />}
+            {link && <IconButton size={size} label="Copiar el link para agendar" data-tip="Copiar el link para agendar|El cash de quien agenda por ahí se cuenta en Stats." icon={<CalendarPlus size={16} aria-hidden="true" />} onClick={() => copiarAgenda(link)} />}
         </>
     );
 }

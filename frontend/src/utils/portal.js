@@ -124,7 +124,7 @@ export function entrarAlIniciar(user, navegar) {
 /** Cortex en el Portal: un área común a todos los roles, que entra sin cambiar de rol. */
 export const TARJETA_CORTEX = { clave: 'cortex', titulo: CORTEX.label, Icono: CORTEX.Icono, ruta: CORTEX.ruta, acento: CORTEX.acento, gesto: CORTEX.gesto, comun: true };
 
-/** Cash Protocol en el Portal (ADR-W675): de todo el equipo, entra sin cambiar de rol. */
+/** Sales Maximization en el Portal (ADR-W675): de todo el equipo, entra sin cambiar de rol. */
 export const TARJETA_CASH = { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, ruta: RUTA_CASH, acento: '#3ddc84', gesto: 'moneda', comun: true };
 
 /**

@@ -1,18 +1,21 @@
-// Cash Protocol e Installments Protocol (ADR-W669): las etapas, qué se puede marcar en cada una y cómo se lee cada dato.
+// Sales Maximization (ADR-W669 y W693): las etapas, qué se puede marcar en cada una y cómo se lee cada dato. Las listas del
+// dock y sus tabs están en listas.js.
 // La etapa la decide el servidor (app/services/protocolo_casos.py); acá solo se dibuja.
 import {
-    AlertTriangle, Archive, Ban, CalendarCheck, CalendarClock, CircleDashed, Flag, Frown, Inbox, LogOut, MessagesSquare, Minus, Phone, PowerOff, Repeat,
-    Route, Send, ThumbsUp, Trophy, User, Users, UserX, X, Zap,
+    AlertTriangle, Archive, BadgeCheck, Ban, CalendarCheck, CalendarClock, CircleDashed, FastForward, Flag, Frown, Inbox, LogOut, MessagesSquare, Minus, Phone, PowerOff, Repeat,
+    Route, Send, Split, ThumbsUp, TrendingUp, Trophy, User, Users, UserX, X, Zap,
 } from 'lucide-react';
 import { SEGMENTOS, SIN_SEGMENTO } from '../agendas_v2/secciones/stats/clasificar';
 
 // Cash Protocol termina cuando la persona entra a este grupo de WhatsApp (ADR-W673): el link que se le manda.
 export const GRUPO_WHATSAPP = 'https://chat.whatsapp.com/GMVqDPq5hcz0gj5gciyELp';
 
-// `fin`: cómo se llama llegar al final de cada protocolo (la tasa, la gente y el paso del embudo).
+// Lo que se mide en Stats. `fin`: cómo se llama llegar al final de cada proceso (la tasa, la gente y el paso del embudo).
+// `ir`: la sección y el tab donde se trabaja.
 export const PROTOCOLOS = {
-    cash: { id: 'cash', seccion: 'calls', corto: 'Sales calls', dinero: 'Cash generado', quienes: 'agendas sin cerrar', fin: { tasa: 'Grupo', gente: 'en el grupo', embudo: 'En el grupo' } },
-    cuotas: { id: 'cuotas', seccion: 'installments', corto: 'Installments', dinero: 'Cash recuperado', quienes: 'personas con cuotas vencidas', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
+    cuotas: { id: 'cuotas', ir: ['cobros', 'cuotas'], corto: 'Cuotas y señas', dinero: 'Cash recuperado', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
+    adelantos: { id: 'adelantos', ir: ['cobros', 'adelantos'], corto: 'Adelantos y upsells', dinero: 'Cash generado', fin: { tasa: 'Aceptó', gente: 'aceptaron', embudo: 'Aceptaron' } },
+    cash: { id: 'cash', ir: ['sales'], corto: 'Calls', dinero: 'Cash generado', fin: { tasa: 'Grupo', gente: 'en el grupo', embudo: 'En el grupo' } },
 };
 
 // El orden es el del protocolo (ADR-W677): el camino y, después, las dos salidas: Seguimiento (no contestó) y Apagado (no
@@ -31,12 +34,12 @@ export const ETAPAS = [
 ].map((e) => ({ ...e, color: `var(--pt-${e.id})` }));
 export const etapaDe = (id) => ETAPAS.find((e) => e.id === id) || ETAPAS[0];
 export const PARA_HOY = { id: 'toca', label: 'Pendientes', Icono: Zap, color: 'var(--brand-secondary)' };
-// Cash termina al entrar al grupo de WhatsApp; Installments, cuando acepta pagar (y se lo sigue hasta que pague).
-const FINAL = { cash: 'grupo', cuotas: 'acepto' };
+// Las calls terminan al entrar al grupo de WhatsApp; lo que se cobra, cuando acepta pagar (y se lo sigue hasta que pague).
+const FINAL = { cash: 'grupo', cuotas: 'acepto', adelantos: 'acepto' };
 /** Las etapas que se eligen a mano («Pagó», «Agendada» y «Salió» las pone el sistema). */
 export const elegiblesDe = (protocolo) => ['bandeja', 'contactado', 'propuesta', FINAL[protocolo] || 'grupo', 'seguimiento', 'apagado'];
 // Etapas que un protocolo no usa: solo se muestran si alguien quedó ahí (una call agendada por otro lado, por ejemplo).
-const RARAS = { cash: ['acepto', 'agendada', 'salio'], cuotas: ['grupo', 'agendada', 'salio'] };
+const RARAS = { cash: ['acepto', 'agendada', 'salio'], cuotas: ['grupo', 'agendada', 'salio'], adelantos: ['grupo', 'agendada', 'salio'] };
 export const etapasDe = (protocolo, cuenta = {}) => ETAPAS.filter((e) => !RARAS[protocolo]?.includes(e.id) || cuenta[e.id]);
 /** Las etapas a las que puede pasar un grupo de personas. «Seguimiento» se puede repetir: cada vez es otro intento. */
 export const destinosDe = (casos, protocolo) => elegiblesDe(protocolo).filter((id) => id === 'seguimiento' || casos.some((c) => c.etapa !== id));
@@ -72,6 +75,26 @@ const ordenObjecion = (c) => [...OBJECIONES, SIN_CLASIFICAR, SIN_OBJECION].index
 /** Segmento del lead, con las letras y colores de Agendas. Alfa junta las estrategias Alfa y Decide solo. */
 export const segmentoDe = (caso) => { const x = SEGMENTOS.find((y) => y.k === caso.segmento) || SIN_SEGMENTO; return { ...x, n: x.k === 'sin' ? 'Sin segmento' : x.k === 'Alfa' ? 'Alfa|Puede invertir y decide solo' : 'Segmento ' + x.k }; };
 const ordenSegmento = (c) => (SEGMENTOS.findIndex((x) => x.k === c.segmento) + 1) || 9;
+// Cómo pagó (ADR-W693).
+export const TIPOS_PAGO = {
+    completo: { label: 'Pay in full', Icono: BadgeCheck, c: 'var(--success)' },
+    split: { label: 'Split', Icono: Split, c: 'var(--fc-violeta)' },
+    sena: { label: 'Seña', Icono: Flag, c: 'var(--warning)' },
+    ninguno: { label: 'Sin pagos', Icono: CircleDashed, c: 'var(--text-muted)' },
+};
+export const pagoDe = (caso) => TIPOS_PAGO[caso.plan?.tipo] || TIPOS_PAGO.ninguno;
+export const PAGOS = { 'seña': 'Seña', parcial: 'Primer pago', completo: 'Pay in full', cuota: 'Cuota', renovacion: 'Renovación', upsell: 'Upsell' };
+/** Para qué se le escribe a quien está al día: adelantar lo que le queda o pasar al programa que sigue. */
+export const paraDe = (caso) => (caso.para === 'upsell'
+    ? { label: caso.hacia ? `Upsell a ${caso.hacia}` : 'Upsell', Icono: TrendingUp, c: 'var(--success)', tip: caso.hacia_nombre && `Upsell|Puede pasar a ${caso.hacia_nombre}` }
+    : { label: 'Adelanto', Icono: FastForward, c: 'var(--fc-azul)', tip: 'Adelanto|Está al día: puede pagar antes lo que le queda' });
+/** «2ª de 4», «2ª y 3ª de 4»; null si no tiene fechas cargadas. */
+export function cuotaQueDebe(caso) {
+    const n = caso.debe || [], de = caso.plan?.de;
+    if (!n.length) return null;
+    const cuales = n.length > 2 ? `${n[0]}ª a ${n[n.length - 1]}ª` : n.map((x) => x + 'ª').join(' y ');
+    return de && de > 1 ? `${cuales} de ${de}` : 'Pago único';
+}
 const AYUDA = {
     toca: 'Lo que hay que mover hoy',
     todas: 'Toda la lista',
@@ -112,6 +135,8 @@ export const pct = (a, b) => (!b ? '–' : a && a / b < 0.005 ? '<1%' : Math.rou
 export const hoyIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 /** Días desde hoy hasta una fecha (negativo: ya pasó). */
 export const diasHasta = (iso) => (iso ? Math.round((new Date(iso.slice(0, 10) + 'T00:00:00') - new Date(hoyIso() + 'T00:00:00')) / DIA) : null);
+/** Una fecha sin hora («2026-11-30») leída como día local. */
+export const diaCorto = (dia) => (dia ? fechaCorta(dia.slice(0, 10) + 'T12:00:00') : '–');
 export const fechaCorta = (iso) => (iso ? new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' }).replace('.', '') : '–');
 export const fechaHora = (iso) => (iso ? new Date(iso).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', '') : '–');
 /** «hoy», «mañana», «en 5 d», «hace 3 d». */
@@ -152,21 +177,25 @@ const valor = {
     fecha: (c) => c.fecha || '',
     closer: (c) => plano(c.closer) || 'zzz',
     vencido: (c) => c.vencido || 0,
+    plan: (c) => c.plan?.total || 0,
+    entro: (c) => c.plan?.entro || 0,
+    falta: (c) => c.plan?.falta || 0,
+    debe: (c) => c.debe?.[0] || 99,
+    vence: (c) => c.vence || '9999' + (c.plan?.pagos?.at(-1)?.[2] || ''),
+    para: (c) => (c.para === 'upsell' ? '1' : '0') + (c.hacia || ''),
     atraso: (c) => c.dias_atraso || 0,
     programa: (c) => plano(c.programa) || 'zzz',
 };
-export const COLUMNAS = {
-    cash: [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ['inversion', 'Inversión'], ['fecha', 'Última call'], ['objecion', 'Objeción'], ['asignado', 'Asignado'], ['etapa', 'Etapa']],
-    cuotas: [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ['vencido', 'Vencido'], ['asignado', 'Asignado'], ['etapa', 'Etapa']],
-};
 /** Por defecto baja primero: plata, atraso y fechas. */
-export const bajaPrimero = (k) => ['inversion', 'vencido', 'atraso', 'fecha'].includes(k);
+export const bajaPrimero = (k) => ['inversion', 'vencido', 'plan', 'entro', 'falta', 'atraso', 'fecha'].includes(k);
 export function ordenar(casos, { k, asc }) {
     const de = valor[k] || valor.proxima, s = asc ? 1 : -1;
     return [...casos].sort((a, b) => { const x = de(a), y = de(b); return (x < y ? -1 : x > y ? 1 : 0) * s || plano(a.nombre).localeCompare(plano(b.nombre)); });
 }
 
-const tramoAtraso = (d) => (d <= 15 ? 'Hasta 15 días' : d <= 30 ? '16 a 30 días' : d <= 60 ? '31 a 60 días' : 'Más de 60 días');
+const tramoAtraso = (d) => (d == null ? 'Sin vencer' : d <= 15 ? 'Hasta 15 días' : d <= 30 ? '16 a 30 días' : d <= 60 ? '31 a 60 días' : 'Más de 60 días');
+const ANTIGUO = [[180, '3 a 6 meses'], [365, '6 a 12 meses'], [730, '1 a 2 años'], [Infinity, 'Más de 2 años']];
+function tramoAntiguo(iso) { const d = -(diasHasta(iso) ?? 0), i = ANTIGUO.findIndex(([tope]) => d <= tope); return [ANTIGUO[i][1], i]; }
 const DIMENSIONES = {
     etapa: { label: 'Etapa', de: (c) => etapaDe(c.etapa).label, orden: (c) => ETAPAS.findIndex((e) => e.id === c.etapa) },
     inversion: { label: 'Inversión', de: (c) => c.inversion || SIN, orden: (c) => -(c.inversion_nivel ?? -1) },
@@ -178,13 +207,17 @@ const DIMENSIONES = {
     objecion: { label: 'Objeción', de: (c) => objecionDe(c).label, orden: ordenObjecion },
     segmento: { label: 'Segmento', de: (c) => (c.segmento === 'Alfa' ? 'Alfa' : c.segmento ? 'Segmento ' + c.segmento : SIN), orden: ordenSegmento },
     programa: { label: 'Programa', de: (c) => c.programa || SIN },
-    atraso: { label: 'Atraso', de: (c) => tramoAtraso(c.dias_atraso || 0), orden: (c) => c.dias_atraso || 0 },
+    atraso: { label: 'Atraso', de: (c) => tramoAtraso(c.dias_atraso), orden: (c) => c.dias_atraso ?? -1 },
+    pago: { label: 'Tipo de pago', de: (c) => pagoDe(c).label, orden: (c) => Object.values(TIPOS_PAGO).indexOf(pagoDe(c)) },
+    cuota: { label: 'Cuota que debe', de: (c) => (c.debe?.length ? c.debe[0] + 'ª' : 'Sin fechas'), orden: (c) => c.debe?.[0] || 99 },
+    para: { label: 'Para', de: (c) => paraDe(c).label, orden: (c) => (c.para === 'upsell' ? 1 : 0) },
+    antiguedad: { label: 'Última call', de: (c) => tramoAntiguo(c.fecha)[0], orden: (c) => tramoAntiguo(c.fecha)[1] },
 };
-const POR_PROTOCOLO = {
-    cash: ['etapa', 'segmento', 'resultado', 'objecion', 'inversion', 'formacion', 'pais', 'asignado', 'closer'],
-    cuotas: ['etapa', 'segmento', 'atraso', 'programa', 'formacion', 'pais', 'asignado', 'closer'],
-};
-export const dimensionesDe = (protocolo) => POR_PROTOCOLO[protocolo].map((k) => ({ k, ...DIMENSIONES[k] }));
+/** Las dimensiones de una lista (listas.js). Con `casos`, sin las que dicen lo mismo de todos: ahí no filtran nada. */
+export function dimensionesDe(lista, casos = null) {
+    const dims = lista.dims.map((k) => ({ k, ...DIMENSIONES[k] }));
+    return casos ? dims.filter((d) => d.k === 'etapa' || casos.some((c) => d.de(c) !== d.de(casos[0]))) : dims;
+}
 
 /** Filas partidas en grupos [{ nombre, filas, suma }]; sin `k`, un solo grupo sin nombre. */
 export function agrupar(filas, k) {
@@ -200,7 +233,7 @@ export function agrupar(filas, k) {
 }
 
 // Quien ya está en el protocolo se ve siempre: un seguimiento no se pierde por el filtro de período.
-const ACTIVAS = ['contactado', 'seguimiento', 'propuesta', 'acepto'];
+export const ACTIVAS = ['contactado', 'seguimiento', 'propuesta', 'acepto'];
 /** ¿La última call cae en el período? `tramo`: {desde, fin} en milisegundos (`fin` exclusivo; null = sin límite). */
 export function enTramo(caso, tramo) {
     if (!tramo || (tramo.desde == null && tramo.fin == null) || !caso.fecha || ACTIVAS.includes(caso.etapa)) return true;

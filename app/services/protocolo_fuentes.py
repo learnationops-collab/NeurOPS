@@ -3,7 +3,10 @@ Work, para que la bandeja no pueda decir otra cosa que el tablero:
 
   · `cash`: las agendas que ya pasaron y no terminaron en venta (las filas de `ComercialService.agendas`), una
     por persona: la última. Quien ya pagó algo alguna vez no es un «no cerrado».
-  · `cuotas`: los clientes con cuotas vencidas en los últimos `MESES_CUOTAS` meses (`cuotas_por_cobrar`).
+  · `cuotas`: los clientes con cuotas vencidas en los últimos `MESES_CUOTAS` meses (`cuotas_por_cobrar`) y los que
+    solo dejaron una seña. `lista` dice en cuál de las dos va cada uno (ADR-W693).
+  · `adelantos`: los que están al día y podrían adelantar las cuotas que les quedan, y los que ya pagaron todo y
+    podrían pasar al programa que sigue (`para`: `adelanto` o `upsell`).
 
 Cada fuente devuelve `{client_id: fila}` con lo propio; `casos()` le suma la etapa del protocolo.
 
@@ -18,11 +21,13 @@ from datetime import date, datetime, timedelta
 from flask import current_app
 
 from app import db
-from app.models import Appointment, Client
+from app.models import Appointment, Client, User
 from app.services import formulario_respuestas as fr
 from app.services import protocolo_casos as pc
+from app.services.protocolo_planes import Ventas
 
 MESES_CUOTAS = 4
+DIAS_PLAN = 800  # hasta cuándo se leen las cuotas que todavía no vencieron
 PERIODOS_CASH = (3, 6, 12, 0)  # meses hacia atrás; 0 = desde siempre
 DESDE_SIEMPRE = date(2020, 1, 1)
 
@@ -163,34 +168,115 @@ def cash(meses=12, closer_id=None, con_eventos=(), hoy=None):
     return {f['client_id']: f for f in elegidas}
 
 
-def cuotas(usuario, ver_todas=False, hoy=None):
-    """Los clientes con cuotas vencidas en los últimos `MESES_CUOTAS` meses, con cuánto deben de esas cuotas."""
+def _cobros(usuario, ver_todas, hoy):
+    """{client_id: item} de `cuotas_por_cobrar` con todas las cuotas que le quedan a cada uno, también las que no vencieron."""
     from app.services.closer_followup_service import CloserFollowUpService
 
-    hoy = hoy or date.today()
-    corte = (hoy - _meses_atras(hoy, MESES_CUOTAS)).days
-    elegidas = []
-    for item in CloserFollowUpService.cuotas_por_cobrar(usuario, dias=0, hoy=hoy, ver_todas=ver_todas):
-        if item.get('cobrable') is False:
+    return {i['client_id']: i for i in CloserFollowUpService.cuotas_por_cobrar(usuario, dias=DIAS_PLAN, hoy=hoy, ver_todas=ver_todas)
+            if i.get('cobrable') is not False}
+
+
+def _cobros_recordados(usuario, ver_todas, hoy, fresco):
+    return _recordada(('cobros', None if ver_todas else usuario.id, hoy), lambda: _cobros(usuario, ver_todas, hoy), fresco)
+
+
+def _fila_de_cobro(item):
+    """Lo propio de una fila que sale de `cuotas_por_cobrar`."""
+    return {'id': item['client_id'], 'person_uuid': item.get('person_uuid'), 'client_id': item['client_id'],
+            'appointment_id': item['id'], 'nombre': item['lead_name'], 'telefono': item['phone'], 'ig': item['instagram'],
+            'email': None, 'closer': item.get('closer_name'), 'closer_id': item.get('closer_id'),
+            'setter': item.get('setter_name'), 'fuente': item.get('fuente'), 'cobra': (item.get('cobra') or {}).get('nombre')}
+
+
+def _filas_de_clientes(ids, usuario, ver_todas):
+    """{client_id: fila} de clientes que no están en la cola de cobro (una seña sin fechas, un upsell): sus datos y los de
+    su última agenda. Fuera, quien se dio de baja y quien no se cobra."""
+    from app.services import baja_service
+    from app.services.closer_followup_service import CarteraEnLote
+    from app.services.origen_service import es_de_workshop
+
+    lote, salida = CarteraEnLote(ids), {}
+    setters = {}
+    for cid, c in lote.clientes.items():
+        cita = lote.ultima_cita.get(cid)
+        if baja_service.esta_de_baja(c) or c.cobrable is False or (not ver_todas and (cita is None or cita.closer_id != usuario.id)):
             continue
-        vencidas = [c for c in item['cuotas'] if -corte <= c['dias'] < 0]
-        if not vencidas:
-            continue
-        vencido = round(sum(c['monto'] or 0 for c in vencidas), 2)
-        elegidas.append({
-            'id': item['client_id'], 'person_uuid': item.get('person_uuid'), 'client_id': item['client_id'],
-            'appointment_id': item['id'], 'nombre': item['lead_name'], 'telefono': item['phone'],
-            'ig': item['instagram'], 'email': None, 'fecha': vencidas[0]['fecha_vencimiento'],
-            'closer': item.get('closer_name'), 'closer_id': item.get('closer_id'),
-            'setter': item.get('setter_name'), 'fuente': item.get('fuente'),
-            'programa': item.get('programa_nombre') or item.get('programa_code'),
-            'deuda': round(item.get('deuda') or 0, 2), 'vencido': vencido, 'cuotas_vencidas': len(vencidas),
-            'dias_atraso': -min(c['dias'] for c in vencidas), 'tras_sena': bool(item.get('tras_sena')),
-            'cobra': (item.get('cobra') or {}).get('nombre'),
-        })
+        closer = lote.closer_de(cita) if cita is not None else None
+        setters.setdefault(cita.setter_id if cita is not None else None, []).append(cid)
+        salida[cid] = {'id': cid, 'person_uuid': c.person_uuid, 'client_id': cid, 'appointment_id': cita.id if cita is not None else None,
+                       'nombre': c.full_name or c.email or 'Sin nombre', 'telefono': c.phone or '', 'ig': c.instagram or '',
+                       'email': c.email, 'closer': closer.username if closer else None, 'closer_id': closer.id if closer else None,
+                       'setter': None, 'cobra': None,
+                       'fuente': None if cita is None else 'Workshop' if cita.atribucion == 'workshop' or es_de_workshop(cita) else 'Setting'}
+    for u in User.query.filter(User.id.in_([i for i in setters if i])):
+        for cid in setters[u.id]:
+            salida[cid]['setter'] = u.username
+    return salida
+
+
+def _con_plan(fila, ventas, cuotas, corte, deuda=0.0):
+    """Le suma a la fila su plan de pago y lo que debe: `vencido` son las cuotas vencidas (o de hoy) de los últimos
+    `corte` días; con la seña sola, todas."""
+    from app.services.closer_followup_service import PROGRAM_CODE_NAMES
+
+    plan = ventas.plan(fila['client_id'], fila.get('person_uuid'), cuotas, deuda)
+    fila['programa_code'] = plan.pop('programa')
+    fila['programa'] = PROGRAM_CODE_NAMES.get(fila['programa_code']) or fila['programa_code']
+    vencidas = [c for c in plan['cuotas'] if c['dias'] <= 0 and (plan['tipo'] == 'sena' or c['dias'] >= -corte)]
+    proxima = next((c for c in plan['cuotas'] if c['dias'] > 0), None)
+    fila.update(plan=plan, vencido=round(sum(c['monto'] for c in vencidas), 2), cuotas_vencidas=len(vencidas),
+                dias_atraso=-vencidas[0]['dias'] if vencidas else None, vence=(vencidas[0] if vencidas else proxima or {}).get('vence'),
+                debe=[c['n'] for c in vencidas] or ([proxima['n']] if proxima else []))
+    return fila
+
+
+def _corte(hoy):
+    return (hoy - _meses_atras(hoy, MESES_CUOTAS)).days
+
+
+def _listas(elegidas):
     formulario = _formulario(_clientes(f['client_id'] for f in elegidas).values())
     _con_contexto(elegidas, formulario)
     return {f['client_id']: f for f in elegidas}
+
+
+def cuotas(usuario, ver_todas=False, hoy=None, fresco=False):
+    """Los que deben: con cuotas vencidas en los últimos `MESES_CUOTAS` meses (`lista` = `cuotas`) o con la seña sola
+    (`lista` = `senas`, venza cuando venza y aunque no tenga fechas cargadas)."""
+    hoy = hoy or date.today()
+    corte, ventas, cobros = _corte(hoy), Ventas(), _cobros_recordados(usuario, ver_todas, hoy, fresco)
+    elegidas = []
+    for item in cobros.values():
+        f = _con_plan(_fila_de_cobro(item), ventas, item['cuotas'], corte, item.get('deuda') or 0.0)
+        f['lista'] = 'senas' if f['plan']['tipo'] == 'sena' else 'cuotas'
+        if f['lista'] == 'senas' or f['cuotas_vencidas']:
+            elegidas.append(f)
+    ya = {f['client_id'] for f in elegidas} | {f['person_uuid'] for f in elegidas if f['person_uuid']}
+    sin_fechas = _filas_de_clientes([cid for cid in ventas.senas() if cid not in cobros], usuario, ver_todas)
+    elegidas += [_con_plan(f, ventas, (), corte) | {'lista': 'senas'} for f in sin_fechas.values() if f['person_uuid'] not in ya]
+    for f in elegidas:
+        f['fecha'] = f['vence']
+    return _listas(elegidas)
+
+
+def adelantos(usuario, ver_todas=False, hoy=None, fresco=False):
+    """Los que están al día: con cuotas por venir (`para` = `adelanto`) o con todo pagado y un programa más arriba al
+    que pasar (`para` = `upsell`, `hacia` = el programa)."""
+    from app.services.closer_followup_service import PROGRAM_CODE_NAMES
+
+    hoy = hoy or date.today()
+    corte, ventas, cobros = _corte(hoy), Ventas(), _cobros_recordados(usuario, ver_todas, hoy, fresco)
+    elegidas = []
+    for item in cobros.values():
+        f = _con_plan(_fila_de_cobro(item), ventas, item['cuotas'], corte, item.get('deuda') or 0.0)
+        if f['plan']['tipo'] != 'sena' and f['plan']['cuotas'] and all(c['dias'] > 0 for c in f['plan']['cuotas']):
+            elegidas.append({**f, 'para': 'adelanto', 'fecha': f['vence']})
+    hacia = ventas.upsells(hoy)
+    for f in _filas_de_clientes(list(hacia), usuario, ver_todas).values():
+        f = _con_plan(f, ventas, (), corte)
+        code = hacia[f['client_id']]
+        elegidas.append({**f, 'para': 'upsell', 'hacia': code, 'hacia_nombre': PROGRAM_CODE_NAMES.get(code) or code, 'fecha': None})
+    return _listas(elegidas)
 
 
 def _con_objecion(filas):
@@ -205,14 +291,24 @@ def _con_objecion(filas):
         f.update(objecion=(objeciones.get(cual) or {}).get('texto'), objecion_tipo=tipos.get(cual), objecion_de=cual)
 
 
-def _fuera_de_la_fuente(ids):
+def _fuera_de_la_fuente(ids, protocolo='cash', eventos=None):
     """Los casos que ya no están en la fuente (pagó todo, se dio de baja, quedó fuera del período): lo mínimo
-    para seguir contándolos en las estadísticas."""
+    para seguir contándolos en las estadísticas, y en los de cobro su plan y la lista en la que estaba."""
     salida = {}
-    for c in _clientes(ids).values():
+    clientes = _clientes(ids)
+    for c in clientes.values():
         salida[c.id] = {'id': c.id, 'person_uuid': c.person_uuid, 'client_id': c.id, 'appointment_id': None,
                         'nombre': c.full_name or c.email or 'Sin nombre', 'telefono': c.phone or '',
                         'ig': c.instagram or '', 'email': c.email, 'fecha': None, 'fuera': True}
+    if protocolo != 'cash' and salida:
+        ventas = Ventas()
+        for cid, f in salida.items():
+            _con_plan(f, ventas, (), 0)
+            primero = next(iter((eventos or {}).get(cid, ())), None)
+            antes = [t for t, _, dia in f['plan']['pagos'] if primero and dia and dia < primero['t'].date().isoformat()]
+            f['lista'] = 'senas' if antes and all(t == 'seña' for t in antes) else 'cuotas'
+            if protocolo == 'adelantos':
+                f['para'] = 'adelanto' if f['plan']['tipo'] == 'split' else 'upsell'
     return salida
 
 
@@ -224,11 +320,12 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
         filas = _recordada(('cash', meses, closer_id, hoy),
                            lambda: cash(meses, closer_id=closer_id, con_eventos=eventos, hoy=hoy), fresco)
     else:
-        filas = _recordada(('cuotas', None if ver_todas else usuario.id, hoy),
-                           lambda: cuotas(usuario, ver_todas=ver_todas, hoy=hoy), fresco)
+        armar = {'cuotas': cuotas, 'adelantos': adelantos}[protocolo]
+        filas = _recordada((protocolo, None if ver_todas else usuario.id, hoy),
+                           lambda: armar(usuario, ver_todas=ver_todas, hoy=hoy, fresco=fresco), fresco)
     # Con alcance propio (un closer), lo que quedó fuera de su fuente no es suyo: no se suma.
     if ver_todas:
-        filas.update(_fuera_de_la_fuente(set(eventos) - set(filas)))
+        filas.update(_fuera_de_la_fuente(set(eventos) - set(filas), protocolo, eventos))
 
     if protocolo == 'cash':
         _con_objecion(filas.values())
@@ -239,7 +336,7 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
     salida = []
     for cid, f in filas.items():
         e, generado = estados[cid], cash_de.get(cid, 0.0)
-        gano = generado > 0 and (protocolo == 'cash' or f.get('fuera'))
+        gano = generado > 0 and (protocolo != 'cuotas' or f.get('fuera'))
         futura = f.pop('futura', None) if protocolo == 'cash' else None
         pc.cerrar_estado(e, cash=generado, gano=gano, agenda_futura=futura, hoy=hoy, ahora=ahora,
                          grupo=pc.termina_en_grupo(protocolo))

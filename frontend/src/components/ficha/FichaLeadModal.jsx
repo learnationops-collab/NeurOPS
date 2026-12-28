@@ -388,8 +388,9 @@ const FichaLeadModal = ({
     const panel = () => {
         switch (pestana) {
             case 'conf': return <TabConfirmacion {...props} />;
-            // La llamada de triage tiene su propio reporte (calificación y low ticket), no el árbol del closer.
-            case 'resultado': if (ficha?.triage?.es_triage) return <ResultadoTriage {...props} seguimientoPedido={seguimientoPedido} />;
+            // La llamada de triage tiene su propio reporte (calificación y low ticket), no el árbol del closer; si se abrió
+            // para registrar una venta, sí (ADR-W693).
+            case 'resultado': if (ficha?.triage?.es_triage && !abrirEnVenta) return <ResultadoTriage {...props} seguimientoPedido={seguimientoPedido} />;
                 return TabResultado
                 ? <Suspense fallback={<Esqueleto />}><TabResultado {...props} arrancarEnVenta={venderAlAbrir} seguimientoPedido={seguimientoPedido}
                     amplia={amplia} onAmplia={setAmplia} /></Suspense>

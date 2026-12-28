@@ -1,26 +1,25 @@
-// Al abrir a una persona: quién es, cómo contactarla, su etapa (se cambia ahí mismo), qué pasó en la última call,
-// sus datos y el historial de pasos y notas. En escritorio va al costado de la lista; en el teléfono ocupa la pantalla.
+// Al abrir a una persona: quién es, cómo contactarla, su etapa (se cambia ahí mismo), registrar el pago o la venta, su plan
+// de pago o qué pasó en la última call, sus datos y el historial de pasos y notas. En escritorio va al costado de la lista; en el teléfono ocupa la pantalla.
 import { useEffect, useRef, useState } from 'react';
-import { Copy, ExternalLink, Instagram, Mail, MessageCircle, SendHorizontal, StickyNote, X } from 'lucide-react';
-import { Avatar, IconButton, TextArea, toast } from '../../components/standard';
+import { Banknote, Copy, ExternalLink, Instagram, Mail, MessageCircle, SendHorizontal, StickyNote, X } from 'lucide-react';
+import { Avatar, Button, IconButton, TextArea, toast } from '../../components/standard';
 import { Bandera, Humo } from '../agendas_v2/ui/base';
 import api from '../../services/api';
-import { mensajeDeError } from '../../components/ficha/fichaApi';
+import { agendaParaVender, mensajeDeError } from '../../components/ficha/fichaApi';
 import { Links, Objeciones, Pasos } from './Acciones';
 import { Asignado, LetraSegmento, UltimaCall } from './Tabla';
-import { EVENTOS, atrasado, detalleDeEtapa, dinero, etapaDe, fechaHora, linkInstagram, linkWhatsApp } from './modelo';
+import PlanDePago from './PlanDePago';
+import { EVENTOS, atrasado, detalleDeEtapa, etapaDe, fechaHora, linkInstagram, linkWhatsApp } from './modelo';
 
 function datosDe(caso, protocolo) {
     const comunes = [['Número', caso.telefono], ['Inversión', caso.inversion], ['Formación', caso.formacion], ['Examen', caso.examen],
         ['Closer', caso.closer], ['Setter', caso.setter], ['Fuente', caso.fuente]];
-    const propios = protocolo === 'cuotas'
-        ? [['Vencido', dinero(caso.vencido)], ['Debe en total', dinero(caso.deuda)], ['Cuotas vencidas', caso.cuotas_vencidas], ['Atraso', caso.dias_atraso != null ? `${caso.dias_atraso}\u00a0días` : null],
-            ['Programa', caso.programa], ['Cobra', caso.cobra]]
-        : [['Agendas', caso.agendas]];
+    const propios = protocolo === 'cash' ? [['Agendas', caso.agendas]]
+        : [['Programa', caso.programa], ['Puede pasar a', caso.hacia_nombre], ['Cobra', caso.cobra]];
     return [...propios, ...comunes].filter(([, v]) => v != null && v !== '');
 }
 
-export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAsignar, onObjecion, onCerrar, onPaso, onFicha }) {
+export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAsignar, onObjecion, onCerrar, onPaso, onFicha, onVender }) {
     const [mas, setMas] = useState(null);
     const [nota, setNota] = useState('');
     const [guardando, setGuardando] = useState(false);
@@ -52,6 +51,14 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
     const copiar = () => navigator.clipboard?.writeText(caso.telefono).then(() => toast('Número copiado'), () => toast('No se pudo copiar', 'error'));
 
     const wa = linkWhatsApp(caso.telefono), ig = linkInstagram(caso.ig), detalle = detalleDeEtapa(caso, tope);
+    const citaId = mas?.appointment_id || caso.appointment_id, debe = caso.plan?.falta > 0;
+    const [abriendo, setAbriendo] = useState(false);
+    // La venta cuelga de una agenda; si la persona no tiene, se le crea una, como en «Declarar venta».
+    const vender = async () => {
+        setAbriendo(true);
+        try { onVender(citaId || (await agendaParaVender(caso.id)).appointment_id, caso, debe ? 'pago' : true); } catch (e) { toast(mensajeDeError(e), 'error'); }
+        setAbriendo(false);
+    };
     const hilo = mas && !mas.error ? [
         ...mas.historial.map((h) => ({ ...h, k: 'p' + h.id, paso: true })),
         ...mas.notas.map((n) => ({ ...n, k: 'n' + n.id })),
@@ -83,9 +90,7 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
                         {caso.telefono && <IconButton size="sm" label="Copiar el número" data-tip={`Copiar el número|${caso.telefono}`} icon={<Copy size={15} aria-hidden="true" />} onClick={copiar} />}
                         {ig && <a className="ui-ibtn ui-ibtn--sm" href={ig} target="_blank" rel="noreferrer" aria-label="Instagram" data-tip="Abrir Instagram"><Instagram size={15} aria-hidden="true" /></a>}
                         {caso.email && <a className="ui-ibtn ui-ibtn--sm" href={`mailto:${caso.email}`} aria-label="Mail" data-tip={caso.email}><Mail size={15} aria-hidden="true" /></a>}
-                        {(mas?.appointment_id || caso.appointment_id) && (
-                            <IconButton size="sm" label="Ficha completa" data-tip="Abrir la ficha completa" icon={<ExternalLink size={15} aria-hidden="true" />} onClick={() => onFicha(mas?.appointment_id || caso.appointment_id)} />
-                        )}
+                        {citaId && <IconButton size="sm" label="Ficha completa" data-tip="Abrir la ficha completa" icon={<ExternalLink size={15} aria-hidden="true" />} onClick={() => onFicha(citaId)} />}
                         {protocolo === 'cash' && <Links link={link} size="sm" />}
                     </div>
                 </div>
@@ -100,6 +105,9 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
                     <h3>Etapa{detalle && <small className={'num' + (atrasado(caso) ? ' pt-mover--tarde' : '')}>{detalle}</small>}</h3>
                     <Pasos casos={[caso]} protocolo={protocolo} onPaso={paso} />
                 </section>
+
+                <Button className="pt-vender" icon={<Banknote size={17} aria-hidden="true" />} disabled={abriendo} onClick={vender}>{debe ? 'Registrar pago' : 'Registrar venta'}</Button>
+                {protocolo !== 'cash' && <PlanDePago caso={caso} />}
 
                 {protocolo === 'cash' && caso.fecha && (
                     <div className="pt-ultima">

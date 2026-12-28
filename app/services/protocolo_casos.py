@@ -1,5 +1,5 @@
-"""Los protocolos de recontacto (ADR-W669): Cash Protocol (agendas que no cerraron) e Installments Protocol
-(cuotas vencidas). Un caso es una persona; su etapa NO se guarda: sale de leer en orden lo que el equipo fue
+"""Los protocolos de recontacto (ADR-W669): Cash Protocol (agendas que no cerraron), Installments Protocol (cuotas
+vencidas y señas) y Adelantos y upsells (los que están al día, ADR-W693). Un caso es una persona; su etapa NO se guarda: sale de leer en orden lo que el equipo fue
 marcando (`lead_event_logs`, `origen='protocolo_<cual>'`, `origen_id=client_id`). Así no hay tabla nueva, las
 tasas históricas (contacto, respuesta, agenda) se cuentan de los mismos renglones y cada paso se ve en el
 historial de la ficha.
@@ -18,8 +18,8 @@ from datetime import date, datetime, timedelta
 from app import db
 from app.models import Appointment, FinancialSale, LeadEventLog, User
 
-PROTOCOLOS = ('cash', 'cuotas')
-NOMBRES = {'cash': 'Cash Protocol', 'cuotas': 'Installments Protocol'}
+PROTOCOLOS = ('cash', 'cuotas', 'adelantos')
+NOMBRES = {'cash': 'Cash Protocol', 'cuotas': 'Installments Protocol', 'adelantos': 'Adelantos y upsells'}
 PREFIJO = 'protocolo_'
 ACCIONES = ('contactado', 'contacto', 'seguimiento', 'respondio', 'rechazo', 'acepto', 'agendo', 'apago', 'reabrio')
 ETAPAS = ('bandeja', 'contactado', 'propuesta', 'acepto', 'grupo', 'agendada', 'seguimiento', 'apagado', 'ganado')

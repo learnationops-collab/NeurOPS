@@ -55,8 +55,8 @@ export const rolDeFinanzas = (roles, puedeVerFinanzas) => (
     puedeVerFinanzas ? ROLES_FINANZAS.find((r) => (roles || []).includes(r)) || null : null
 );
 
-/** Cash Protocol en las mismas pantallas (ADR-W675): es de todo el equipo, entra con el rol que se tenga. */
-export const TITULO_CASH = 'Cash Protocol';
+/** Sales Maximization (antes Cash Protocol) en las mismas pantallas (ADR-W675): es de todo el equipo, entra con el rol que se tenga. */
+export const TITULO_CASH = 'Sales Maximization';
 export const RUTA_CASH = '/cash-protocol';
 export const ICONO_CASH = CircleDollarSign;
 

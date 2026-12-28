@@ -31,7 +31,7 @@ export const hayQueElegir = (u) => tieneVariosRoles(u) || !!rolDeFinanzas(rolesD
  * vuelve a lo que se estaba viendo. Mientras entra, las tarjetas quedan bloqueadas.
  *
  * Al final, si la persona ve finanzas, la tarjeta «Finances»: simula con el rol que las habilita y
- * abre /finanzas (ver `rolDeFinanzas`). Y siempre «Cash Protocol», con su rol principal.
+ * abre /finanzas (ver `rolDeFinanzas`). Y siempre «Sales Maximization», con su rol principal.
  */
 export default function ElegirRolAlSimular({ persona, onElegir, onCancelar }) {
     const [eligiendo, setEligiendo] = useState(null);

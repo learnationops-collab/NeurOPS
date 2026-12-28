@@ -5,11 +5,11 @@ import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, St
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
 import { useProceso } from './Acciones';
-import { COLUMNAS, OBJECIONES, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, resultadoDe, segmentoDe } from './modelo';
+import { OBJECIONES, PROTOCOLOS, atrasado, cuandoToca, cuotaQueDebe, detalleDeEtapa, diaCorto, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, pagoDe, paraDe, pct, resultadoDe, segmentoDe } from './modelo';
 
 const TANDA = 80;
 const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
-const OPCIONES = { cash: opciones('cash'), cuotas: opciones('cuotas') };
+const OPCIONES = Object.fromEntries(Object.keys(PROTOCOLOS).map((p) => [p, opciones(p)]));
 // A quien ya está en seguimiento se le suma otro intento desde la misma lista.
 const OTRO = { value: 'otro', label: 'Otro seguimiento', icon: <Plus size={14} style={{ color: 'var(--pt-seguimiento)' }} aria-hidden="true" /> };
 const CON_OTRO = Object.fromEntries(Object.entries(OPCIONES).map(([p, l]) => [p, l.flatMap((o) => (o.value === 'seguimiento' ? [o, OTRO] : [o]))]));
@@ -87,7 +87,41 @@ export function LetraSegmento({ caso }) {
     return <span className={'seg-letra' + (s.k === 'Alfa' ? ' seg-letra--alfa' : '')} style={{ '--c': s.c }} data-tip={s.n}>{s.letra}</span>;
 }
 
-const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa };
+/** Cómo pagó: el total del plan y si fue pay in full, split o solo la seña. */
+function Plan({ caso }) {
+    const t = pagoDe(caso), { total, pagos = [], de } = caso.plan || {};
+    const n = de || (caso.plan?.tipo === 'split' ? pagos.filter(([x]) => x !== 'seña').length : 0);
+    return <span className="pt-call"><b className="num pt-monto">{total ? dinero(total) : '–'}</b><em className="pt-pago" style={{ '--c': t.c }}><t.Icono size={12} aria-hidden="true" />{t.label}{caso.plan?.tipo === 'split' && n > 1 ? ` · ${n} pagos` : ''}</em></span>;
+}
+/** Cuánto entró (neto), con la parte del plan que cubre. */
+export function Entro({ caso }) {
+    const { entro = 0, avance } = caso.plan || {};
+    return <span className="pt-entro" data-tip={`Entró ${dinero(entro)}|Ya sin comisiones${avance != null ? ` · pagó el ${pct(avance, 1)} del plan` : ''}`}><b className="num pt-monto">{dinero(entro)}</b><i aria-hidden="true"><u style={{ width: (avance || 0) * 100 + '%' }} /></i></span>;
+}
+/** Un tramo por pago del plan: pagado, vencido o por venir. */
+export function Tramos({ caso }) {
+    const de = caso.plan?.de;
+    if (!de || de < 2 || de > 12) return null;
+    const porN = Object.fromEntries((caso.plan.cuotas || []).map((c) => [c.n, c.dias <= 0 ? 'vencida' : 'falta']));
+    return <span className="pt-tramos" aria-hidden="true">{Array.from({ length: de }, (_, i) => <i key={i} data-e={porN[i + 1] || 'pagada'} />)}</span>;
+}
+/** Qué cuota debe ahora. */
+function Debe({ caso }) {
+    const t = cuotaQueDebe(caso);
+    return <span className="pt-debe">{t ? <b className="num">{t}</b> : <span className="pt-sin">Sin fechas</span>}<Tramos caso={caso} /></span>;
+}
+/** Cuándo vence lo próximo; sin fechas, cuándo pagó por última vez. */
+function Vence({ caso }) {
+    const pago = caso.plan?.pagos?.at(-1), vencio = caso.dias_atraso != null, cual = cuotaQueDebe(caso);
+    if (caso.vence) return <span className="pt-call"><b className={'num pt-dia' + (vencio ? ' pt-dia--mal' : '')}>{diaCorto(caso.vence)}</b><em className="num">{caso.para ? cual : cuandoToca(caso.vence)}</em></span>;
+    return <span className="pt-call"><b className="pt-sin">{caso.para ? 'Todo pago' : 'Sin fechas'}</b>{pago && <em className="num">{caso.para ? 'pagó' : 'seña'} {diaCorto(pago[2])}</em>}</span>;
+}
+function Para({ caso }) {
+    const p = paraDe(caso);
+    return <span className="ag-estado" style={{ '--c': p.c }} data-tip={p.tip || undefined}><i><p.Icono size={13} aria-hidden="true" /></i><span>{p.label}</span></span>;
+}
+
+const sub = { cash: (c) => c.formacion, cuotas: (c) => c.programa, adelantos: (c) => c.programa };
 const CELDAS = {
     segmento: (c) => <LetraSegmento caso={c} />,
     telefono: (c) => {
@@ -101,13 +135,19 @@ const CELDAS = {
     fecha: (c) => <UltimaCall caso={c} />,
     vencido: (c) => (
         <span className="pt-call"><b className="num pt-monto">{dinero(c.vencido)}</b>
-            <em className="num">{[c.cuotas_vencidas ? `${c.cuotas_vencidas}\u00a0${c.cuotas_vencidas === 1 ? 'cuota' : 'cuotas'}` : null, c.dias_atraso != null ? `${c.dias_atraso}\u00a0d` : null].filter(Boolean).join(' · ')}</em></span>
+            <em className="num pt-dia--mal">{c.dias_atraso ? `${c.dias_atraso}\u00a0días` : c.dias_atraso === 0 ? 'vence hoy' : ''}</em></span>
     ),
+    plan: (c) => <Plan caso={c} />,
+    entro: (c) => <Entro caso={c} />,
+    debe: (c) => <Debe caso={c} />,
+    falta: (c) => (c.plan?.falta > 0 ? <b className="num pt-monto">{dinero(c.plan.falta)}</b> : nada),
+    vence: (c) => <Vence caso={c} />,
+    para: (c) => <Para caso={c} />,
 };
 
-export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
+export default function Tabla({ lista, protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
     // En «Mías» todas son tuyas: la columna de quién la tiene no dice nada.
-    const columnas = COLUMNAS[protocolo].filter(([k]) => !(mias && k === 'asignado'));
+    const columnas = lista.columnas.filter(([k]) => !(mias && k === 'asignado'));
     const [cuantas, setCuantas] = useState(TANDA);
     const total = grupos.reduce((n, g) => n + g.filas.length, 0);
     const visibles = grupos.flatMap((g) => g.filas);
@@ -118,7 +158,7 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
 
     return (
         <div className="pt-caja">
-            <table className="pt-tabla">
+            <table className={'pt-tabla' + (lista.monto ? ' pt-tabla--cobro' : '')} data-lista={lista.id}>
                 <thead>
                     <tr>
                         <th scope="col" className="pt-c-tilde"><Tilde checked={todas} mixto={algunas && !todas} label="Elegir todas" onChange={(v) => onElegir(visibles, v)} /></th>
@@ -139,7 +179,7 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                     <td className="pt-c-tilde"><Tilde checked={delGrupo} mixto={parte && !delGrupo} label={`Elegir ${g.nombre}`} onChange={(v) => onElegir(g.filas, v)} /></td>
                                     <th scope="colgroup" colSpan={columnas.length + 1}>
                                         <span>{g.nombre}</span><span className="pt-cuenta num">{g.filas.length}</span>
-                                        {protocolo === 'cuotas' && <span className="pt-cuenta num">{dinero(g.filas.reduce((s, c) => s + (c.vencido || 0), 0))}</span>}
+                                        {lista.monto && <span className="pt-cuenta num">{dinero(g.filas.reduce((s, c) => s + (lista.monto(c) || 0), 0))}</span>}
                                     </th>
                                 </tr>
                             )}

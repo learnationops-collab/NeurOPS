@@ -65,7 +65,7 @@ describe('El Portal', () => {
         abrir();
         expect(screen.getByText('¿A dónde vamos?')).toBeTruthy();
         // Sin «Administrador» (10/10/2026): lo suyo que ningún otro rol ofrece va con Operador.
-        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent', 'Ventas', 'Thalamus', 'Finances', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Operaciones', 'Inbox', 'Marketing', 'Workshop', 'Talent', 'Ventas', 'Thalamus', 'Finances', 'Sales Maximization', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
         // Sin el rol ni «Para todos» arriba del título (ADR-W680).
         expect(document.querySelector('.el-tarjeta small')).toBeNull();
     });
@@ -74,7 +74,7 @@ describe('El Portal', () => {
         sesion.user = CLOSER;
         montar('/closer/deck');
         abrir();
-        expect(tarjetas()).toEqual(['Cierres', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership']);
+        expect(tarjetas()).toEqual(['Cierres', 'Sales Maximization', 'Cortex', 'Academy', 'Leadership']);
     });
 
     it('un área del rol de ahora navega y cierra el Portal; la de otro rol cambia de rol', () => {
@@ -117,7 +117,7 @@ describe('El Portal', () => {
         abrir();
         fireEvent.click(screen.getByRole('button', { name: /Simular a alguien/ }));
         fireEvent.keyDown(window, { key: 'Escape' });
-        expect(tarjetas()).toEqual(['Ventas', 'Thalamus', 'Inbox', 'Cash Protocol', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
+        expect(tarjetas()).toEqual(['Ventas', 'Thalamus', 'Inbox', 'Sales Maximization', 'Cortex', 'Academy', 'Leadership', 'Simular a alguien']);
         fireEvent.keyDown(window, { key: 'Escape' });
         expect(portalAbierto()).toBeNull();
     });

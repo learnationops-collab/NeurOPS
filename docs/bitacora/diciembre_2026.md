@@ -2057,3 +2057,10 @@
 - Clientes: chip «Nuevos en el período», con primer pago y acordado ([comercial_clientes.py](../../app/services/comercial_clientes.py)).
 - Conflictos: las ventas sin anuncio, para asignar el anuncio o marcar que no vino de uno ([sin_anuncio_service.py](../../app/services/sin_anuncio_service.py)).
 - `/admin/marketing`, `/admin/todos`, `/admin/ventas` y `/unattributed-leads` redirigen. Se borran sus pantallas, las rutas del servidor que solo ellas usaban y sus pruebas.
+
+### 28/12/2026 · Cash Protocol pasa a Sales Maximization (ADR-W693)
+- El dock queda en Cash, Calls, Viejos, Sales calls y Stats, con tabs arriba que muestran cuánta gente hay y cuánta plata ([listas.js](../../frontend/src/pages/protocolo/listas.js), [Tabs.jsx](../../frontend/src/pages/protocolo/Tabs.jsx)).
+- Cuotas y señas van separadas y cada persona muestra su plan: pay in full, split o seña, cuánto entró y qué cuota debe ([protocolo_planes.py](../../app/services/protocolo_planes.py), [PlanDePago.jsx](../../frontend/src/pages/protocolo/PlanDePago.jsx)).
+- Lista nueva de adelantos y upsells: quienes están al día con cuotas por venir y quienes ya pagaron todo.
+- «Registrar pago» y «Registrar venta» desde el panel, con el registro de siempre de la ficha ([PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).
+- Arreglo: un cobro agendado sumaba dos veces la misma cuota en lo vencido ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).

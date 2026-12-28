@@ -256,7 +256,7 @@ function App() {
             <Route path="/admin/otras" element={<Navigate replace to="/marketing?s=otras" />} />
             {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
             <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />
-            {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
+            {/* Sales Maximization (ADR-W669 y W693), antes Cash Protocol e Installments Protocol: una pantalla con su dock, sin MainLayout. */}
             <Route path="/cash-protocol" element={<ProtectedRoute><ProtocoloPage /></ProtectedRoute>} />
             <Route path="/installments-protocol" element={<Navigate to="/cash-protocol?s=installments" replace />} />
             {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent). */}

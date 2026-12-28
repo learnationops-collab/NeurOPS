@@ -106,5 +106,13 @@ export function useCasos(protocolo, { meses }) {
         (l, v) => api.post(`/protocolo/${protocolo}/objecion`, { client_ids: ids(l), tipo: v, agendas: Object.fromEntries(l.filter((c) => c.objecion_de).map((c) => [c.id, c.objecion_de])) }),
         tipo ? `Objeción: ${OBJECIONES.find((o) => o.id === tipo).label}` : 'Objeción sin clasificar'), [protocolo, poner]);
 
-    return { datos, error, cargando, marcar, asignar, objetar, recargar: () => { fresco.current = true; setVersion((v) => v + 1); } };
+    /** Se registró una venta o un pago desde acá: si todavía no estaba en el proceso, entra, para que esa plata se cuente. */
+    const trasVenta = useCallback((caso) => {
+        const accion = protocolo === 'cash' ? !caso.t_contacto && 'contactado' : !caso.t_acepto && caso.etapa !== 'ganado' && 'acepto';
+        if (!accion) return Promise.resolve();
+        return enOrden(() => api.post(`/protocolo/${protocolo}/accion`, { client_ids: [caso.id], accion, agendas: caso.appointment_id ? { [caso.id]: caso.appointment_id } : {} }))
+            .catch((e) => toast(mensajeDeError(e), 'error'));
+    }, [protocolo, enOrden]);
+
+    return { datos, error, cargando, marcar, asignar, objetar, trasVenta, recargar: () => { fresco.current = true; setVersion((v) => v + 1); } };
 }

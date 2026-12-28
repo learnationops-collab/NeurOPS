@@ -6,10 +6,11 @@ import { Button, EmptyState, IconButton, BRAND_AURA } from '../../components/sta
 import Tabla from './Tabla';
 import { Pasos } from './Acciones';
 import { Puestos } from './Filtro';
-import { PROTOCOLOS, TIPOS_OBJECION, agrupar, bajaPrimero, hayFiltros, ordenar } from './modelo';
+import { TIPOS_OBJECION, agrupar, bajaPrimero, hayFiltros, ordenar } from './modelo';
 
 /** `casos`: la lista sin filtrar; `filas`: las que pasan el filtro. */
-export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVista, onLimpiar, periodo, onPeriodo, mias, equipo, onAsignar, onObjecion, abierto, onAbrir, onPaso, tope }) {
+export default function Bandeja({ lista, casos, filas: pasan, vista, setVista, onLimpiar, periodo, onPeriodo, mias, equipo, onAsignar, onObjecion, abierto, onAbrir, onPaso, tope }) {
+    const { protocolo } = lista;
     const [elegidos, setElegidos] = useState(() => new Set());
     const [hechos, setHechos] = useState(() => new Set());
     const filas = useMemo(() => ordenar(pasan, vista.orden), [pasan, vista.orden]);
@@ -32,7 +33,7 @@ export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVist
 
     return (
         <>
-            {casos.length > 0 && <Puestos protocolo={protocolo} casos={casos} vista={vista} setVista={setVista} periodo={periodo} onPeriodo={onPeriodo} mias={mias} onLimpiar={onLimpiar} />}
+            {casos.length > 0 && <Puestos lista={lista} casos={casos} vista={vista} setVista={setVista} periodo={periodo} onPeriodo={onPeriodo} mias={mias} onLimpiar={onLimpiar} />}
 
             {tildados.length > 0 && (
                 <div className="pt-lote" role="region" aria-label="Pasar las elegidas a otra etapa">
@@ -53,7 +54,7 @@ export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVist
             {!casos.length ? (
                 <EmptyState aura={BRAND_AURA} icon={<span className="icono-m"><Inbox size={19} aria-hidden="true" /></span>} title={mias ? 'No tenés a nadie asignado' : 'La lista está vacía'}
                     action={onPeriodo && periodo.k !== 'todo' ? <Button onClick={onLimpiar}>Ver todo el período</Button> : undefined}>
-                    {mias ? 'Pasá a «Todas» y tomá de ahí.' : `No hay ${PROTOCOLOS[protocolo].quienes} en este período.`}
+                    {mias ? 'Pasá a «Todas» y tomá de ahí.' : lista.vacio}
                 </EmptyState>
             ) : !filas.length && vista.cuales === 'toca' && !hayFiltros(vista) ? (
                 <EmptyState aura={BRAND_AURA} icon={<span className="icono-m"><CheckCheck size={19} aria-hidden="true" /></span>} title="Nada pendiente"
@@ -65,7 +66,7 @@ export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVist
                     Probá con otro nombre o sacá un filtro.
                 </EmptyState>
             ) : (
-                <Tabla key={`${mias}|${vista.cuales}|${JSON.stringify(vista.filtros)}|${vista.grupo}|${vista.orden.k}|${vista.orden.asc}`} protocolo={protocolo} grupos={grupos} orden={vista.orden} onOrden={ordenarPor}
+                <Tabla key={`${mias}|${vista.cuales}|${JSON.stringify(vista.filtros)}|${vista.grupo}|${vista.orden.k}|${vista.orden.asc}`} lista={lista} protocolo={protocolo} grupos={grupos} orden={vista.orden} onOrden={ordenarPor}
                     elegidos={elegidos} onElegir={elegir} abierto={abierto} onAbrir={onAbrir} onPaso={paso} hechos={hechos} tope={tope} equipo={equipo} mias={mias} onAsignar={onAsignar} onObjecion={onObjecion} />
             )}
         </>

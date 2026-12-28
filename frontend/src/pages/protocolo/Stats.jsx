@@ -1,4 +1,4 @@
-// Stats de Cash Protocol, con las tarjetas de Stats de Thalamus: el cash (en Sales calls, solo lo que entró por el link propio de
+// Stats de Sales Maximization, con las tarjetas de Stats de Thalamus: el cash (en Sales calls, solo lo que entró por el link propio de
 // la agenda, ADR-W677), las tres tasas (contacto, respuesta y llegar al final: el grupo o aceptar pagar)
 // con el embudo y lo que se pierde en cada paso, en qué intento responden, por qué se apagan, quién marcó qué y los
 // pasos por día. Los títulos dicen qué se mide; la lectura está en la lamparita.
@@ -49,7 +49,7 @@ function CashDelLink({ t, l, link }) {
                 <div className="pt-sin-link">
                     <span className="icono-m" aria-hidden="true"><CalendarPlus size={19} /></span>
                     <b>Sin agendas en este período</b>
-                    <p>El cash se cuenta de quienes agendan con el link de Cash Protocol.</p>
+                    <p>El cash se cuenta de quienes agendan con este link.</p>
                     {link && <Button icon={<CalendarPlus size={15} aria-hidden="true" />} onClick={() => copiarAgenda(link)}>Copiar el link</Button>}
                 </div>
             )}
@@ -59,7 +59,7 @@ function CashDelLink({ t, l, link }) {
 
 function Total({ def, s }) {
     const v = useContar(Math.round(s.cash));
-    const filas = [['Pagaron', s.pagaron], ['Siguen vencidos', dinero(s.vencido)], ['Pendientes hoy', s.paraHoy]];
+    const filas = [['Pagaron', s.pagaron], ...(s.vencido > 0 ? [['Siguen vencidos', dinero(s.vencido)]] : []), ['Pendientes hoy', s.paraHoy]];
     return (
         <Grafico t={def.dinero} clase="tot">
             <b className="tot-n pt-cash num" aria-label={dinero(s.cash)}>{dinero(v)}</b>
@@ -176,7 +176,7 @@ function Actividad({ dias, fin }) {
 
 export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr }) {
     const datos = fuentes[cual], def = PROTOCOLOS[cual];
-    const s = useMemo(() => (datos ? calcular(datos.casos, tramoDe(periodo), { personas: datos.personas, motivos: datos.motivos, cierre: def.fin.embudo, conPago: cual === 'cuotas' }) : null), [datos, periodo, def, cual]);
+    const s = useMemo(() => (datos ? calcular(datos.casos, tramoDe(periodo), { personas: datos.personas, motivos: datos.motivos, cierre: def.fin.embudo, conPago: cual !== 'cash' }) : null), [datos, periodo, def, cual]);
     const link = useMemo(() => delLink(datos?.agendas, tramoDe(periodo)), [datos, periodo]);
     const barra = (
         <div className="est-barra">
@@ -191,7 +191,7 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
             <>
                 {barra}
                 <EmptyState aura={BRAND_AURA} icon={<span className="icono-m"><BarChart3 size={19} aria-hidden="true" /></span>} title="Sin pasos en este período"
-                    action={<Button onClick={() => onIr(def.seccion)}>Ir a {def.corto}</Button>}>
+                    action={<Button onClick={() => onIr(...def.ir)}>Ir a {def.corto}</Button>}>
                     Hay {s.paraHoy} pendientes. Al marcar el primer contacto, acá aparece el embudo.
                 </EmptyState>
             </>
@@ -222,7 +222,7 @@ export default function Stats({ fuentes, cual, onCual, periodo, onPeriodo, onIr 
                     {s.motivos.length ? <Motivos items={s.motivos} /> : <Nada>Nadie apagado en este período</Nada>}
                 </Grafico>
                 <Grafico t="Contactos por persona" clase="g-media" aura={AURAS.azul}>
-                    {s.gente.length ? <PorPersona gente={s.gente} fin={def.fin.gente} conCash={cual === 'cuotas'} /> : <Nada>Nadie marcó pasos en este período</Nada>}
+                    {s.gente.length ? <PorPersona gente={s.gente} fin={def.fin.gente} conCash={cual !== 'cash'} /> : <Nada>Nadie marcó pasos en este período</Nada>}
                 </Grafico>
                 <Grafico t="Pasos por día" clase="g-media" aura={AURAS.flujo}>
                     <Actividad dias={s.actividad} fin={def.fin.gente} />

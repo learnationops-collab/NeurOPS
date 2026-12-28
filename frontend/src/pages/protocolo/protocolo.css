@@ -1,4 +1,4 @@
-/* Cash Protocol (ADR-W669, W673 y W675). La página usa el diseño de Thalamus (`.thalamus`: thalamus.css, stats.css y
+/* Sales Maximization (ADR-W669 a W693). La página usa el diseño de Thalamus (`.thalamus`: thalamus.css, stats.css y
    agendas.css) y reusa sus piezas tal cual (`ag-q`, `ag-estado`, `seg-letra`, `est-grid`, `tot`, `em`,
    `pp`, `hc-cols`, `est-cal`). Acá va solo lo propio, con prefijo `pt-` y todo bajo `.cprot` (`.pt` es el Portal, en
    login.css). La ventana de marcar con nota (y apagar) cuelga de `.dc-shell` (al final).
@@ -22,6 +22,7 @@
 @keyframes pt-gira{to{transform:rotate(360deg)}}
 @keyframes pt-sube{from{opacity:0;transform:translateY(8px)}}
 @keyframes pt-crece-y{from{transform:scaleY(0)}}
+@keyframes pt-crece-x{from{transform:scaleX(0)}}
 @keyframes pt-pop{from{transform:scale(.5);opacity:0}}
 @keyframes pt-lado-entra{from{opacity:0;transform:translateX(18px)}}
 @keyframes pt-hecho{0%,30%{background:color-mix(in srgb,var(--success) 15%,transparent)}100%{background:transparent}}
@@ -31,6 +32,25 @@
 .cprot .pt-cuerpo--lado{grid-template-columns:minmax(0,1fr) var(--pt-lado)}
 .cprot .pt-cuerpo--persona{--pt-lado:420px}
 .cprot .pt-centro{display:grid;gap:var(--s4);align-content:start;min-width:0;container-type:inline-size}
+
+/* ---------- Tabs de la sección: una pista con las listas, su gente y su plata; el fondo se desliza a la elegida ---------- */
+.cprot .pt-tabs{--n:1;--i:0;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:5px;border-radius:24px;background:var(--mat-1);border:1px solid var(--border-subtle);border-top-color:var(--sheen)}
+.cprot .pt-tabs-ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/var(--n));border-radius:19px;transform:translateX(calc(100%*var(--i)));
+  background:linear-gradient(100deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 7%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,transparent);
+  transition:transform .42s var(--crecer),background-color .3s,box-shadow .3s}
+.cprot .pt-tab{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:58px;padding:8px 18px 8px 11px;border-radius:19px;text-align:left;color:var(--text-muted);touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;transition:color .2s}
+.cprot .pt-tab-ico{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;color:var(--text-muted);background:var(--bg-element);transition:color .25s,background-color .25s,transform .35s var(--crecer)}
+.cprot .pt-tab-t{display:grid;flex:1;min-width:0;gap:1px;font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.cprot .pt-tab-t > *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cprot .pt-tab-t small{font-size:12.5px;font-weight:500;letter-spacing:0;color:var(--text-muted)}
+.cprot .pt-tab-c{display:none}
+.cprot .pt-tab-n{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.cprot .pt-tab:hover{color:var(--text-on-surface)}
+.cprot .pt-tab:hover .pt-tab-ico{color:var(--c)}
+.cprot .pt-tab:active .pt-tab-ico{transform:scale(.92)}
+.cprot .pt-tab[aria-selected="true"]{color:var(--text-on-surface)}
+.cprot .pt-tab[aria-selected="true"] .pt-tab-ico{color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent)}
 
 /* ---------- Filtros: la fila de Agendas, con el período ---------- */
 .cprot .ag-q input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:14px}
@@ -95,7 +115,13 @@
 .cprot .pt-tabla thead [data-c="telefono"]{width:184px}
 .cprot .pt-tabla thead [data-c="inversion"]{width:166px}
 .cprot .pt-tabla thead [data-c="fecha"]{width:152px}
-.cprot .pt-tabla thead [data-c="vencido"]{width:136px}
+.cprot .pt-tabla thead [data-c="vencido"]{width:112px}
+.cprot .pt-tabla thead [data-c="plan"]{width:138px}
+.cprot .pt-tabla thead [data-c="entro"]{width:112px}
+.cprot .pt-tabla thead [data-c="debe"]{width:136px}
+.cprot .pt-tabla thead [data-c="falta"]{width:92px}
+.cprot .pt-tabla thead [data-c="vence"]{width:126px}
+.cprot .pt-tabla thead [data-c="para"]{width:132px}
 .cprot .pt-tabla thead [data-c="asignado"]{width:130px}
 .cprot .pt-tabla thead [data-c="objecion"]{width:148px}
 .cprot .pt-tabla thead [data-c="etapa"]{width:176px}
@@ -142,6 +168,22 @@
 .cprot .ag-estado{font-weight:600;line-height:1.25}
 .cprot .pt-call{display:inline-grid}
 .cprot .pt-monto{font-size:14.5px;font-weight:800}
+/* El plan de pago: cómo pagó, cuánto entró con su parte del plan, y qué cuota debe con un tramo por pago. */
+.cprot .pt-pago{--c:var(--idle);display:inline-flex;align-items:center;gap:5px}
+.cprot .pt-tabla em.pt-pago{display:flex}
+.cprot .pt-pago svg{flex:none;color:var(--c)}
+.cprot .pt-dia{font-size:14px;font-weight:700}
+.cprot .pt-tabla .pt-dia--mal{color:var(--error)}
+.cprot .pt-entro{display:inline-grid;width:72px}
+.cprot .pt-entro > i{margin:6px 0 5px}
+.cprot .pt-entro > i,.cprot .pt-plan-b{display:block;height:4px;border-radius:4px;background:var(--hueco);overflow:hidden}
+.cprot .pt-entro u,.cprot .pt-plan-b i{display:block;height:100%;border-radius:4px;background:var(--success);transform-origin:left;animation:pt-crece-x .6s var(--crecer) backwards}
+.cprot .pt-debe{display:inline-grid;font-size:14.5px}
+.cprot .pt-debe b{font-weight:700}
+.cprot .pt-tramos{display:flex;gap:3px;width:96px;margin:5px 0}
+.cprot .pt-tramos i{flex:1;height:5px;border-radius:3px;background:var(--hueco)}
+.cprot .pt-tramos i[data-e="pagada"]{background:var(--success)}
+.cprot .pt-tramos i[data-e="vencida"]{background:var(--error)}
 /* De quién es: foto y nombre, sin caja; al pasar el mouse se ve que se puede cambiar. */
 .thalamus.cprot .pt-asig .ui-select.ui-select{height:34px;max-width:100%;padding:0 8px 0 5px;gap:7px;border-color:transparent;background:none;box-shadow:none;font-size:13px;font-weight:600}
 .thalamus.cprot .pt-asig .ui-select.ui-select > svg:last-child{width:12px;height:12px;opacity:0;transition:opacity .15s}
@@ -210,12 +252,30 @@
 }
 @container (max-width:1140px){
   .cprot .pt-tabla [data-c="inversion"]{display:none}
+  .cprot .pt-tabla thead [data-c="vencido"]{width:98px}
+  .cprot .pt-tabla thead [data-c="debe"]{width:122px}
+  .cprot .pt-tabla thead [data-c="vence"]{width:104px}
   .cprot .pt-tabla thead [data-c="asignado"]{width:58px}
   .cprot .pt-tabla thead [data-c="asignado"] button{font-size:0}
   .cprot .pt-tabla thead [data-c="objecion"]{width:50px}
   .cprot .pt-tabla thead [data-c="objecion"] button{font-size:0}
   .thalamus.cprot .pt-fila .pt-obj .ui-select.ui-select{width:30px;height:30px;padding:0;justify-content:center}
   .thalamus.cprot .pt-fila :is(.pt-asig,.pt-obj) .ui-select__value,.thalamus.cprot .pt-fila :is(.pt-asig,.pt-obj) .ui-select > svg:last-child{display:none}
+}
+
+@container (max-width:1100px){
+  .cprot .pt-tabla--cobro [data-c="plan"]{display:none}
+}
+@container (max-width:980px){
+  .cprot .pt-tabla[data-lista="adelantos"] [data-c="asignado"]{display:none}
+  .cprot .pt-tabla[data-lista="adelantos"] thead [data-c="para"]{width:118px}
+  .cprot .pt-tabla[data-lista="adelantos"] thead [data-c="falta"]{width:78px}
+}
+@container (max-width:900px){
+  .cprot .pt-tabla--cobro [data-c="entro"]{display:none}
+}
+@container (max-width:840px){
+  .cprot .pt-tabla--cobro :is([data-c="telefono"],[data-c="asignado"]){display:none}
 }
 
 /* ---------- El costado: resumen o persona ---------- */
@@ -259,6 +319,32 @@
 .cprot .pt-ultima{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:12px 16px;border-radius:18px;background:var(--hundido);border:1px solid var(--border-subtle)}
 .cprot .pt-ultima small{grid-column:1 / -1;font-size:12px;color:var(--text-muted)}
 .cprot .pt-ultima-d{font-size:13px;font-weight:600;color:var(--text-muted)}
+/* Registrar el pago o la venta, y el plan: cuánto era, cuánto entró y cada pago en su lugar. */
+.thalamus.cprot .pt-vender.ui-btn{width:100%;height:46px;text-transform:none;letter-spacing:0;font-size:14.5px;font-weight:700;color:var(--text-on-surface);
+  background:color-mix(in srgb,var(--success) 14%,transparent);border-color:color-mix(in srgb,var(--success) 48%,transparent)}
+.thalamus.cprot .pt-vender.ui-btn svg{color:var(--success)}
+.thalamus.cprot .pt-vender.ui-btn:hover{background:color-mix(in srgb,var(--success) 24%,transparent);border-color:var(--success)}
+.cprot .pt-plan{display:grid;gap:12px;padding:14px 16px 8px;border-radius:18px;background:var(--hundido);border:1px solid var(--border-subtle)}
+.cprot .pt-plan h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;font-size:13.5px;font-weight:600}
+.cprot .pt-plan h3 b{font-size:15px;font-weight:800}
+.cprot .pt-plan-b{height:7px}
+.cprot .pt-plan-c{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:0}
+.cprot .pt-plan-c dt{font-size:12px;color:var(--text-muted)}
+.cprot .pt-plan-c dd{margin:0;font-size:20px;font-weight:800;letter-spacing:-.025em}
+.cprot .pt-plan-c [data-e="ok"] dd{color:var(--success)}
+.cprot .pt-plan-c [data-e="mal"] dd{color:var(--error)}
+.cprot .pt-plan ol{list-style:none;margin:0 -16px;padding:0;border-top:1px solid var(--border-subtle)}
+.cprot .pt-plan li{--c:var(--text-muted);display:grid;grid-template-columns:20px minmax(0,1fr) auto 64px;align-items:center;gap:10px;min-height:40px;padding:0 16px;font-size:13.5px;animation:pt-sube .3s var(--crecer) var(--d,0ms) backwards}
+.cprot .pt-plan li + li{border-top:1px solid var(--border-subtle)}
+.cprot .pt-plan li[data-e="ok"]{--c:var(--success)}
+.cprot .pt-plan li[data-e="mal"]{--c:var(--error)}
+.cprot .pt-plan-i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.cprot .pt-plan-n{font-weight:600}
+.cprot .pt-plan time{font-size:12.5px;color:var(--text-muted)}
+.cprot .pt-plan time em{margin-left:8px;font-style:normal}
+.cprot .pt-plan [data-e="mal"] time em{color:var(--error)}
+.cprot .pt-plan li > b{text-align:right;font-weight:700}
+.cprot .pt-plan [data-e="falta"] > :is(b,.pt-plan-n){color:var(--text-muted)}
 .cprot .pt-datos{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .cprot .pt-datos dt,.cprot .pt-form dt{font-size:12px;color:var(--text-muted)}
 .cprot .pt-datos dd,.cprot .pt-form dd{margin:1px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
@@ -341,7 +427,18 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .cprot .pt-tabla .pt-fila > [data-c="nombre"]{display:block;order:2;flex:1 1 0;min-width:0}
   .cprot .pt-tabla .pt-fila > .pt-c-acc{display:block;order:3}
   .cprot .pt-tabla .pt-fila > [data-c="segmento"]{display:block;order:5;margin-left:28px}
-  .cprot .pt-tabla .pt-fila > :is([data-c="fecha"],[data-c="vencido"]){display:block;order:6;flex:1 1 0;min-width:0;overflow:hidden;font-size:12.5px}
+  .cprot .pt-tabla .pt-fila > :is([data-c="fecha"],[data-c="vencido"],[data-c="vence"]){display:block;order:6;flex:1 1 0;min-width:0;overflow:hidden;font-size:12.5px}
+  .cprot .pt-tabla .pt-fila > :is([data-c="debe"],[data-c="falta"],[data-c="para"]){display:block;order:5}
+  .cprot .pt-fila .pt-tramos{display:none}
+  /* En los cobros manda la plata: el segmento queda en el panel, y del upsell alcanza con a qué programa. */
+  .cprot .pt-tabla--cobro .pt-fila > :is([data-c="segmento"],[data-c="asignado"]){display:none}
+  .cprot .pt-tabla[data-lista="cuotas"] [data-c="debe"],.cprot .pt-tabla[data-lista="senas"] [data-c="falta"],.cprot .pt-tabla [data-c="para"]{margin-left:28px}
+  .cprot .pt-tabla[data-lista="adelantos"] .pt-fila > :is([data-c="falta"],[data-c="vence"]):has(.pt-sin){display:none}
+  .cprot .pt-tabla .pt-fila > [data-c="etapa"]{margin-left:auto}
+  .cprot .pt-tabla--cobro .pt-fila{column-gap:8px;padding-inline:12px}
+  .thalamus.cprot .pt-tabla--cobro .pt-etapa .ui-select.ui-select{padding-right:10px}
+  .thalamus.cprot .pt-tabla--cobro .pt-etapa .ui-select.ui-select > svg:last-child{display:none}
+  .cprot .pt-fila :is(.pt-debe,.pt-dia,.pt-monto){font-size:13.5px}
   .cprot .pt-tabla .pt-fila > [data-c="objecion"]:has(.pt-obj--puesta){display:block;order:7}
   .cprot .pt-tabla .pt-fila > [data-c="asignado"]{display:block;order:7}
   .cprot .pt-tabla .pt-fila > [data-c="etapa"]{display:block;order:8}
@@ -363,6 +460,14 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .thalamus.cprot .pt-barra-links{display:none}
   .thalamus.cprot .pt-cal .est-cal-otros{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cprot .ag-q input,.cprot .pt-nota textarea{font-size:16px}
+  /* Los tabs, en tres columnas: el ícono con la cuenta y el nombre corto abajo. */
+  .cprot .pt-tab{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:2px 7px;min-height:60px;padding:7px 6px}
+  .cprot .pt-tab-ico{width:26px;height:26px;border-radius:9px}
+  .cprot .pt-tab-ico svg{width:15px;height:15px}
+  .cprot .pt-tab-n{font-size:18px;align-self:center}
+  .cprot .pt-tab-t{grid-column:1 / -1;grid-row:2;font-size:12.5px;text-align:center}
+  .cprot .pt-tab-c{display:block}
+  .cprot :is(.pt-tab-l,.pt-tab-t small){display:none}
   .cprot .pt-lote{top:6px;padding:8px 8px 10px 14px}
   .cprot .pt-lote > .ui-ibtn{margin-left:auto}
   .cprot .pt-lote-acc{order:3;flex:0 0 100%}
@@ -398,6 +503,6 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
 @media (max-width:760px){.dc-shell .pt-motivos{grid-template-columns:minmax(0,1fr)}}
 
 @media (prefers-reduced-motion:reduce){
-  .dc-shell .pt-motivo-op,.pt-paso,.cprot :is(.pt-op,.pt-pz){animation:none;transition:none}
+  .dc-shell .pt-motivo-op,.pt-paso,.cprot :is(.pt-op,.pt-pz,.pt-plan li,.pt-plan-b i,.pt-entro u,.pt-tabs-ind){animation:none;transition:none}
   html:has(.thalamus.cprot)::view-transition-group(*),html:has(.thalamus.cprot)::view-transition-old(*),html:has(.thalamus.cprot)::view-transition-new(*){animation:none!important}
 }
