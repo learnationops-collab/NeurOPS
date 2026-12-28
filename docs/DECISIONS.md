@@ -6054,3 +6054,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La conversación queda a nombre de triage, no del closer.
 - **Qué se pierde (nombrado):** la espera de 5 minutos que daba tiempo a corregir o cancelar antes del mensaje.
 - **Consecuencias:** sin migración. El doble de mensajes que antes, unos 3 centavos de dólar cada uno.
+
+## ADR-W685: plantillas cortas para seguir la charla mientras se confirma
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada; las plantillas esperan la aprobación de Meta · **Subsistema:** `app/whatsapp/linea_escribir.py`, `app/whatsapp/plantilla_inbox.py`, Inbox. **Enmienda** ADR-W333 y ADR-W295.
+- **Contexto:** pasadas 24 h sin respuesta, WhatsApp solo deja mandar plantillas. En Confirmaciones salían las aprobadas que Work sabía completar, incluidas las de prueba, referidos e invitaciones; en el chat del Inbox, ninguna, porque no había `seguimiento_…` aprobadas. Santi pidió mensajes simples que sostengan la conversación.
+- **Decisión:**
+  - Cuatro plantillas de una línea, sin botones: `seguimiento_retomar`, `seguimiento_viste_mensaje`, `seguimiento_todo_bien_sesion` y `seguimiento_otro_horario`. Cualquier respuesta reabre las 24 h.
+  - Al escribirle a un lead por su llamada se ofrecen solo esas y las que llevan el día de la llamada. Si ya se le escribió por esa llamada van primero las cortas; si no, las de confirmar.
+- **Qué se pierde (nombrado):** desde la llamada ya no se manda una invitación a la clase ni un referido. Sin botones no se sabe de un toque qué contestó.
+- **Consecuencias:** sin migración. Las mismas cuatro les aparecen a los setters en sus chats de WhatsApp.

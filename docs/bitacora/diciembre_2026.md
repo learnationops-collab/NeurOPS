@@ -2002,3 +2002,6 @@
 ### 28/12/2026 · Confirmaciones: escribirle a quien ya recibió el broadcast, y ver todas las llamadas
 - Con una conversación previa (casi siempre el broadcast del taller), «Mandar plantilla» abría una lista vacía: el chat solo ofrece las `seguimiento_…` y no hay ninguna aprobada. En Confirmaciones ahora abre las de la llamada, con día, hora y closer ([PorPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/PorPlantilla.jsx)).
 - Pestaña «Después», por día: las llamadas de pasado mañana en adelante solo se veían en el tablero Confirmar. Las cuatro pestañas van en dos filas ([Confirmaciones.jsx](../../frontend/src/pages/inbox/confirmaciones/Confirmaciones.jsx)).
+
+### 28/12/2026 · Plantillas cortas para seguir la charla (ADR-W685)
+- Al escribirle a un lead desde Confirmaciones, el tablero o la ficha se ofrecen solo las de confirmar y las de seguir la charla ([linea_escribir.py](../../app/whatsapp/linea_escribir.py)).

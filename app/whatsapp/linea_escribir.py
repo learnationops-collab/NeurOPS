@@ -23,6 +23,7 @@ from app.whatsapp.cliente import cliente_de, configurado, igsid_wa, normalizar, 
 
 ROLES_VENTAS = ('triage', 'admin', 'operador')  # escriben a los leads desde el número de ventas
 SUGERIDA = 'confirmacion_agenda'
+CHARLA = 'seguimiento_'  # las cortas para seguir una conversación, las mismas del chat del Inbox (`plantilla_inbox`)
 VENTANA = timedelta(hours=24)
 LARGO_TEXTO = 4096
 # El ejemplo de Meta (sin #, en minúsculas) → el dato de la llamada que lo completa.
@@ -120,13 +121,19 @@ def _aprobadas(linea):
 
 
 def plantillas(linea, appt):
-    """Las que se pueden mandar a ese lead, cada una ya completa. La sugerida primero; `faltan`, los datos vacíos."""
+    """Las que sirven para hablar de esa llamada, cada una ya completa: las que llevan su día y las de seguir la charla
+    (ADR-W685). Si ya se le escribió por esta llamada, primero las de la charla; si no, las de confirmar. `faltan`, los
+    datos vacíos."""
     datos = valores(appt)
+    contacto = conversacion(linea, appt)
+    ya_escrito = contacto is not None and (contacto.variables or {}).get('agenda_id') == appt.id
     salida = []
     for forma in _aprobadas(linea):
+        if not (forma['nombre'].startswith(CHARLA) or 'dia' in forma['variables']):
+            continue
         faltan = sorted({k for k in forma['variables'] if not datos.get(k)})
         salida.append({**forma, 'vista': completar(forma, datos), 'faltan': faltan})
-    salida.sort(key=lambda p: (p['nombre'] != SUGERIDA, p['nombre']))
+    salida.sort(key=lambda p: (p['nombre'].startswith(CHARLA) != ya_escrito, p['nombre'] != SUGERIDA, p['nombre']))
     hasta = ventana_hasta(linea, appt, datetime.utcnow())
     return {'linea': linea.to_dict(), 'valores': datos, 'plantillas': salida,
             'sugerida': SUGERIDA if any(p['nombre'] == SUGERIDA for p in salida) else None,
