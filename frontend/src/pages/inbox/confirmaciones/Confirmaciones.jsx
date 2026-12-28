@@ -1,5 +1,5 @@
 // Inbox › Confirmaciones (ADR-W623, mockup docs/mockups/inbox-confirmaciones): el mismo modelo que Conversaciones,
-// para lo que hace Dari. A la izquierda, las llamadas por hora (Hoy · Mañana · Ya pasaron, la de ADR-W580); al medio, la
+// para lo que hace Dari. A la izquierda, las llamadas por hora (Hoy · Mañana · Después · Ya pasaron, la de ADR-W580); al medio, la
 // conversación de WhatsApp del número de ventas (o el botón para escribirle con plantilla, si todavía no hay); a la
 // derecha, la confirmación de la llamada (PanelConfirmacion).
 import { useCallback, useMemo, useState } from 'react';
@@ -53,13 +53,16 @@ export default function Confirmaciones() {
     const [tab, setTab] = useState('hoy');
     const [elegidaId, setElegidaId] = useState(null);
     const [bandeja, alto] = useAltoLibre();
-    const wa = useEscribirWhatsapp({ onEnviado: () => recargar() });
+    const [envios, setEnvios] = useState(0); // al mandar la plantilla con el chat abierto, se vuelve a pedir
+    const wa = useEscribirWhatsapp({ onEnviado: () => { setEnvios((n) => n + 1); recargar(); } });
 
     const porTab = useMemo(() => {
         const hoy = diaLocal(new Date());
         const manana = diaLocal(new Date(Date.now() + 86400000));
         const de = (dia) => (llamadas || []).filter((l) => l.start_time && diaLocal(new Date(l.start_time)) === dia);
-        return { hoy: de(hoy), manana: de(manana), pasaron: pasadas || [] };
+        const despues = (llamadas || []).filter((l) => l.start_time && diaLocal(new Date(l.start_time)) > manana)
+            .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+        return { hoy: de(hoy), manana: de(manana), despues, pasaron: pasadas || [] };
     }, [llamadas, pasadas]);
     const lista = porTab[tab];
     const pasada = tab === 'pasaron';
@@ -72,8 +75,17 @@ export default function Confirmaciones() {
     const [cancelo, setCancelo] = useState(null); // {id, texto}: el mensaje con el que canceló, para registrarlo al lado
     const alCambiarChat = useCallback(() => { setCambios((n) => n + 1); recargar(); }, [recargar]);
 
-    // Hoy se parte en «En las próximas 2 horas» y «Más tarde»; el resto va de corrido.
+    // Hoy se parte en «En las próximas 2 horas» y «Más tarde»; Después, por día; el resto va de corrido.
     const grupos = useMemo(() => {
+        if (tab === 'despues') {
+            const dias = new Map();
+            lista.forEach((l) => {
+                const d = new Date(l.start_time);
+                const titulo = d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'numeric' });
+                dias.set(titulo, [...(dias.get(titulo) || []), l]);
+            });
+            return [...dias].map(([titulo, filas]) => ({ titulo, filas }));
+        }
         if (tab !== 'hoy') return [{ titulo: null, filas: lista }];
         const ya = Date.now();
         const pronto = lista.filter((l) => new Date(l.start_time) - ya <= PRONTO);
@@ -94,6 +106,7 @@ export default function Confirmaciones() {
                     <Segmented size="sm" value={tab} onChange={(v) => { setTab(v); setElegidaId(null); }} options={[
                         { value: 'hoy', label: 'Hoy', count: porTab.hoy.length },
                         { value: 'manana', label: 'Mañana', count: porTab.manana.length },
+                        { value: 'despues', label: 'Después', count: porTab.despues.length },
                         { value: 'pasaron', label: 'Ya pasaron', count: porTab.pasaron.length },
                     ]} />
                     {!pasada && lista.length > 0 && (
@@ -125,8 +138,9 @@ export default function Confirmaciones() {
                 <Panel size="sm" className="cv-detalle cv-detalle--vacio"><EmptyState icon={<PhoneCall size={22} />}>Elegí una llamada.</EmptyState></Panel>
             )}
             {elegida && contactoId && (
-                <Detalle key={contactoId} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
+                <Detalle key={`${contactoId}:${envios}`} id={contactoId} yo={user?.id ?? null} onCambio={alCambiarChat} derecha={panel}
                     llamada={{ id: elegida.id, confirmada: etapaDeConfirmacion(elegida) === 'confirmado', pasada,
+                        onPlantilla: wa.linea ? () => wa.abrir(elegida.id, elegida.lead_name) : null,
                         onCancelo: (texto) => setCancelo({ id: elegida.id, texto }) }} />
             )}
             {elegida && !contactoId && (

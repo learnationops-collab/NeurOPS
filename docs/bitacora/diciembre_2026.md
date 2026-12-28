@@ -1998,3 +1998,7 @@
 
 ### 28/12/2026 · App Review de Meta: plan de grabación
 - Consulta enviada a la asistencia directa de Meta y fechas de grabación en [meta_app_review_segunda_vuelta.md](../meta_app_review_segunda_vuelta.md).
+
+### 28/12/2026 · Confirmaciones: escribirle a quien ya recibió el broadcast, y ver todas las llamadas
+- Con una conversación previa (casi siempre el broadcast del taller), «Mandar plantilla» abría una lista vacía: el chat solo ofrece las `seguimiento_…` y no hay ninguna aprobada. En Confirmaciones ahora abre las de la llamada, con día, hora y closer ([PorPlantilla.jsx](../../frontend/src/pages/inbox/conversaciones/PorPlantilla.jsx)).
+- Pestaña «Después», por día: las llamadas de pasado mañana en adelante no se veían en ningún lado ([Confirmaciones.jsx](../../frontend/src/pages/inbox/confirmaciones/Confirmaciones.jsx)).

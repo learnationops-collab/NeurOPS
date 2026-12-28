@@ -287,7 +287,7 @@ export default function Composer({ contacto, mensajes, pausar = true, fase, ejec
                 <p className="t-cap mut40 cv-bloqueado">
                     {ventana.aviso}
                     {/* Lo escrito en la caja o, si está vacía, el «Toca seguimiento» programado (ADR-W286). */}
-                    {esWhatsapp(contacto) && ventana.estado === 'cerrada' && <> <PorPlantilla contacto={contacto} onMandar={mandarPlantilla} /></>}
+                    {esWhatsapp(contacto) && ventana.estado === 'cerrada' && <> <PorPlantilla contacto={contacto} onMandar={mandarPlantilla} onAbrir={llamada?.onPlantilla} /></>}
                     {ventana.enInstagram && <> <PorInstagram contacto={contacto} texto={texto.trim() || pendientes.find((s) => s.vigente && !s.cadencia)?.texto} /></>}
                 </p>
             )}

@@ -16,7 +16,7 @@ export const linkInstagram = (contacto) => (contacto?.username ? `https://ig.me/
 // `enInstagram`: Work no puede, pero desde la app de Instagram sí (hasta que Meta apruebe HUMAN_AGENT).
 export function ventanaDe(ultimoEntrante, ahora = Date.now(), whatsapp = false) {
     const red = whatsapp ? 'WhatsApp' : 'Instagram';
-    if (!ultimoEntrante) return { estado: 'cerrada', aviso: `El lead todavía no escribió: ${red} no deja mandarle nada` };
+    if (!ultimoEntrante) return { estado: 'cerrada', aviso: whatsapp ? 'El lead todavía no escribió: WhatsApp solo deja escribirle con una plantilla aprobada' : `El lead todavía no escribió: ${red} no deja mandarle nada` };
     const pasado = ahora - new Date(ultimoEntrante).getTime();
     if (pasado < 24 * HORA) return { estado: 'abierta', aviso: null };
     if (whatsapp) return { estado: 'cerrada', aviso: 'Pasaron más de 24 h: WhatsApp solo deja escribirle con una plantilla aprobada' };

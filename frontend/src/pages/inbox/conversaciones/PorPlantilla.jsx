@@ -1,6 +1,7 @@
 // Pasadas 24 h del último mensaje del lead, WhatsApp solo deja escribirle con una plantilla aprobada (ADR-W295).
 // «Mandar plantilla» abre las que se pueden mandar desde el chat; {{1}} sale con su primer nombre. Lo que sale
-// lleva la casilla Seguimiento del chat, como cualquier mensaje.
+// lleva la casilla Seguimiento del chat, como cualquier mensaje. `onAbrir`: en Confirmaciones abre las de la llamada
+// (día, hora y closer completos) en lugar de las de seguimiento.
 import { useEffect, useState } from 'react';
 import { FileText, Send } from 'lucide-react';
 import { Button, EmptyState, Modal, ModalHeader, toast } from '../../../components/standard';
@@ -53,12 +54,12 @@ function Elegir({ contacto, onCerrar, onMandar }) {
     );
 }
 
-export default function PorPlantilla({ contacto, onMandar }) {
+export default function PorPlantilla({ contacto, onMandar, onAbrir = null }) {
     const [abierto, setAbierto] = useState(false);
     return (
         <>
-            <Button size="xs" variant="primary" icon={<FileText />} onClick={() => setAbierto(true)}
-                data-tip="Seguimiento por plantilla|Una plantilla aprobada, con su nombre">
+            <Button size="xs" variant="primary" icon={<FileText />} onClick={onAbrir || (() => setAbierto(true))}
+                data-tip={onAbrir ? 'Confirmar por plantilla|Con el día, la hora y el closer de la llamada' : 'Seguimiento por plantilla|Una plantilla aprobada, con su nombre'}>
                 Mandar plantilla
             </Button>
             {abierto && <Elegir contacto={contacto} onCerrar={() => setAbierto(false)} onMandar={onMandar} />}
