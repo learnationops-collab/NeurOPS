@@ -11,7 +11,6 @@ import { Button, Chip, Input, Select, TextArea } from '../../standard';
 import api from '../../../services/api';
 import { browserTimezone } from '../../../utils/datetime';
 import { zonedToUtc } from '../../../pages/agendas_v2/core/tiempo';
-import { MINIMO_MOTIVO } from '../../../utils/motivoEstado';
 import PasoMotivo from '../tabs/PasoMotivo';
 import { MOTIVOS, motivoDe } from '../../../utils/motivosTriage';
 import { MINIMO_NOTA, esTransferencia, faltan as faltanDe } from './recorrido';

@@ -4,7 +4,7 @@ import { Send, Loader2, RotateCcw, Video, Play, ExternalLink, Maximize2, Minimiz
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
-import LoomModal, { getLoomEmbedUrl } from '../shared/LoomModal';
+import LoomModal from '../shared/LoomModal';
 
 
 // Hilo de mensajes de un reporte de bug — usado tanto por el panel del operador

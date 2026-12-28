@@ -3,11 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
-    Layers, Search, Check, X, ChevronRight, Loader2,
-    Calendar, Phone, Mail, Instagram, ExternalLink,
-    CalendarDays, AlertCircle, CreditCard,
-    Save, ArrowLeft, ArrowRight, CheckCircle2, User, PenTool, Pencil,
-    DollarSign, UserPlus,
+    Check, X, ChevronRight, Loader2, Calendar, Instagram, ArrowLeft, ArrowRight, DollarSign, UserPlus,
     CalendarCheck, PhoneCall, MessageCircle, ClipboardList, BarChart3, Briefcase, FileSearch,
     CalendarPlus, Gift, Hourglass, Filter, UserX, Sparkles, PanelRightClose, PanelRightOpen, Inbox
 } from 'lucide-react';

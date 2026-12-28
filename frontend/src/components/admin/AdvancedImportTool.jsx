@@ -1,17 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
-    FileUp,
-    Table as TableIcon,
-    Link as LinkIcon,
-    AlertCircle,
-    Settings,
-    CheckCircle2,
-    ArrowRight,
-    Database,
-    ChevronRight,
-    Search,
-    UserPlus,
-    Plus
+    FileUp, Link as LinkIcon, AlertCircle, Settings, CheckCircle2, ArrowRight, Database, ChevronRight,
+    Search, UserPlus
 } from 'lucide-react';
 import api from '../../services/api';
 import Button from '../ui/Button';

@@ -1,7 +1,5 @@
 import React from 'react';
 import { Phone, Mail, Instagram, Clock, Edit } from 'lucide-react';
-import toast from 'react-hot-toast';
-import api from '../../../services/api';
 
 const LeadRoadmapHeader = ({
     lead,

@@ -12,14 +12,8 @@ import LoginPage from './pages/auth/LoginPage';
 import InstalarPage from './pages/instalar/InstalarPage';
 import CortexPage from './pages/auth/CortexPage';
 import SessionEntry from './pages/auth/SessionEntry';
-import ConstructionPage from './pages/common/ConstructionPage';
-import AdminLeadsPage from './pages/admin/leads/LeadsPage';
-import CloserLeadsPage from './pages/closer/leads/LeadsPage';
-import SetterStatisticsPage from './pages/setter/dashboard/StatisticsPage';
-import LeadsManagementPage from './pages/shared/LeadsManagementPage';
 import SetterEspacioPage from './pages/setter/SetterEspacioPage';
 import CloserWorkflowPage from './pages/closer/CloserWorkflowPage';
-import OperationsPage from './pages/admin/database/OperationsPage';
 import OpsRuta from './pages/operations/OpsRuta';
 import ConflictosPage from './pages/conflictos/ConflictosPage';
 import BookingPage from './pages/public/BookingPage';
@@ -53,7 +47,6 @@ import HiringDashboardPage from './pages/admin/hiring/HiringDashboardPage';
 
 
 import DashboardComercial from './pages/comercial/DashboardComercial';
-import TeamManagementPage from './pages/admin/team/TeamManagementPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { Toaster } from 'react-hot-toast';
 import './index.css';

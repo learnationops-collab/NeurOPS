@@ -1,12 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
-import {
-    Terminal,
-    Ghost,
-    ChevronRight,
-    Settings
-} from 'lucide-react';
+import { Terminal, Ghost, ChevronRight } from 'lucide-react';
 
 const WidgetsPill = ({
     isOpen,

@@ -3,8 +3,8 @@ import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-    Loader2, Search, Calendar, Download, TrendingUp, Users, DollarSign,
-    AlertCircle, RefreshCcw, Check, Sparkles, Filter, ChevronDown, X
+    Loader2, Search, Calendar, Download, TrendingUp, Users, DollarSign, AlertCircle, RefreshCcw, Filter,
+    ChevronDown
 } from 'lucide-react';
 import usePersistentFilters from '../../hooks/usePersistentFilters';
 import Card from '../../components/ui/Card';

@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-    ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, 
-    CartesianGrid, Legend, Cell 
-} from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 const EvolutionChart = ({ data, variables }) => {
     // data format: [{ date: '2023-01-01', var1: 10, var2: 20 }, ...]

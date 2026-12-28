@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Calendar, Filter, RotateCcw, AlertCircle, RefreshCw, HelpCircle } from 'lucide-react';
+import { Calendar, Filter, RotateCcw, AlertCircle, RefreshCw } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import Card from '../ui/Card';

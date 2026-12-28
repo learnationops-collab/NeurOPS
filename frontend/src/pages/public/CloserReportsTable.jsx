@@ -4,9 +4,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import { abrirVistaPrevia } from '../../utils/vistaPrevia';
 import {
-    Search, Trash2, Edit3, Loader2, Calendar,
-    ChevronLeft, ChevronRight, X, Save, AlertCircle, PhoneCall, Flag, Activity, Users, Eye, Send,
-    CalendarCheck, MessageSquare, ClipboardList
+    Search, Trash2, Edit3, Loader2, ChevronLeft, ChevronRight, X, PhoneCall, Eye, Send, CalendarCheck,
+    MessageSquare, ClipboardList
 } from 'lucide-react';
 
 // Tira de KPIs "lo que falta por hacer" — a pedido del usuario (27/ago/2026): en la vista de

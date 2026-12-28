@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Terminal, Filter, Trash2, StopCircle, PlayCircle, Minimize2 } from 'lucide-react';
+import { Terminal, Filter, Trash2, StopCircle, PlayCircle, Minimize2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Button from '../ui/Button';
 

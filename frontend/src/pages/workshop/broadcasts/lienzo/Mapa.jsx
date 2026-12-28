@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { GitBranch, List, Maximize, Minus, Plus, Undo2 } from 'lucide-react';
 import { toast } from '../../../../components/standard';
 import { useWk } from '../../contexto';
-import { Boton, Ico } from '../../piezas';
+import { Boton } from '../../piezas';
 import { rama } from '../arbol';
 import { useBc } from '../contexto';
 import { bordes, dibujar, linea } from '../mapa.js';

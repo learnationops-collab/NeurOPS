@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
 import {
-    Loader2, BarChart3, DollarSign, Phone, Target,
-    CalendarDays, Layers, TrendingUp, Users,
-    CheckCircle, XCircle, PhoneOff, RefreshCw, Table, List,
-    PenTool, Info, HelpCircle, Activity, PhoneCall
+    Loader2, DollarSign, Phone, Target, CalendarDays, Layers, TrendingUp, CheckCircle, XCircle, PhoneOff,
+    RefreshCw, List, Info, HelpCircle, Activity
 } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import FunnelChart from '../../components/charts/FunnelChart';

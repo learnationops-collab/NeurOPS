@@ -1,14 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import {
-    Calendar,
-    Clock,
-    User,
-    CheckCircle2,
-    AlertCircle,
-    ChevronDown
-} from 'lucide-react';
+import { Calendar, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 

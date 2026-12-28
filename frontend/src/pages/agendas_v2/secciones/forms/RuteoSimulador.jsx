@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { ESTRATEGIAS } from '../../core/catalogos';
-import { buscar, ord as ordCol } from '../../core/datos';
+import { buscar } from '../../core/datos';
 import { grupoPorReglas, preguntasRuteo } from '../../core/formulario';
 import { segmentar } from '../../core/segmento';
 import { Icono, Sx } from '../../ui/base';

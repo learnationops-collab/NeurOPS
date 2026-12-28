@@ -2,22 +2,8 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
-    LayoutDashboard,
-    Users,
-    BarChart3,
-    Bell,
-    ClipboardList,
-    TrendingUp,
-    Settings,
-    Zap,
-    Ghost,
-    Activity,
-    CalendarDays,
-    Link2Off,
-    Layers,
-    DollarSign,
-    UserCheck,
-    CircleDashed
+    LayoutDashboard, Users, BarChart3, Bell, ClipboardList, TrendingUp, Settings, Zap, Activity,
+    CalendarDays, Link2Off, Layers, DollarSign, UserCheck, CircleDashed
 } from 'lucide-react';
 
 /**

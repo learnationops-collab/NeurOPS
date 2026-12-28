@@ -1,19 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '../../../services/api';
 import { esFresco, guardarCache, leerCache } from '../../../services/cacheDeVistas';
-import { 
-    Loader2, 
-    Search, 
-    Calendar, 
-    TrendingUp, 
-    CalendarDays, 
-    Instagram, 
-    MessageSquare, 
-    DollarSign,
-    Link,
-    X,
-    RefreshCw
-} from 'lucide-react';
+import { Loader2, Search, TrendingUp, CalendarDays, Instagram, DollarSign, Link, X, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ListaConfigurable from '../../../components/listas/ListaConfigurable';
 import { columnasAgendas, columnasVentas, totalVentas } from './columnasSinAtribuir';

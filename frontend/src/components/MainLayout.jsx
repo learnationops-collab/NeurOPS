@@ -7,8 +7,6 @@ import OnboardingTour from './modals/OnboardingTour';
 import DockMainLayout from './shared/DockMainLayout';
 import WidgetsPill from './shared/WidgetsPill';
 import HotkeysManager from './admin/HotkeysManager';
-import { motion, AnimatePresence } from 'framer-motion';
-import api from '../services/api';
 import { useApariencia } from '../context/AparienciaContext';
 import { useConfiguracion } from '../sesion/ConfiguracionContext';
 import { abrirSimulacion } from '../sesion/simulacion';

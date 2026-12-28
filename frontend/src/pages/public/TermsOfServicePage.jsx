@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FileText, ShieldCheck, ArrowLeft, Mail, ExternalLink, ShieldAlert, Award, AlertTriangle } from 'lucide-react';
+import { FileText, ShieldCheck, ArrowLeft, Mail, ExternalLink, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const TermsOfServicePage = () => {

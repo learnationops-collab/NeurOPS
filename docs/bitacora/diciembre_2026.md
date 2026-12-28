@@ -2022,3 +2022,7 @@
 - Broadcasts: varios flujos por clase en un mapa con respuestas encadenadas, a quién le llega (etiquetas, clases, CSV), programar con lo que falta a la vista, historial con cómo le fue a cada envío, la invitación por día y las plantillas de Meta ([broadcasts/](../../frontend/src/pages/workshop/broadcasts/), [api_flujos.py](../../app/whatsapp/api_flujos.py), [api_fichas.py](../../app/whatsapp/api_fichas.py), migración `d7a4c1e9b352`).
 - «Workshop de la semana» y «Broadcast del taller», del menú, los avisos, la extensión y Próximos talleres, abren esa pantalla ([rutas.js](../../frontend/src/ventanas/rutas.js)). Se borraron las dos ventanas viejas.
 - El globo de ayuda se va al apretar un botón, en todo Work ([Notify.jsx](../../frontend/src/components/standard/Notify.jsx)).
+
+### 28/12/2026 · Código muerto del frontend, tercera etapa de la auditoría
+- Se borran 120 archivos (unas 25.000 líneas) que no alcanzaba ninguna pantalla: `pages/legacy`, `pages/sales_admin`, `AdminDashboard`, las postulaciones, el Payroll y el reporte del setter viejos, los modales sin uso y sus pruebas. También `scratch/` y los imports que no se usaban en 32 archivos.
+- Nadie ve un cambio: el CSS empaquetado queda idéntico y del código solo sale lo que no se dibujaba. El método y el resultado, en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md).

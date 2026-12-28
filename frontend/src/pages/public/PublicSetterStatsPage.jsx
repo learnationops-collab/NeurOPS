@@ -6,13 +6,8 @@ import api from '../../services/api';
 import { esFresco, guardarCache, leerCache } from '../../services/cacheDeVistas';
 import PanelesConservados from '../../components/ui/PanelesConservados';
 import {
-    Loader2, TrendingUp, BarChart3, PieChart, Users,
-    Target, MousePointer2, Link2, CalendarDays,
-    Filter, Inbox, MessageSquare, RefreshCw, Layers,
-    ChevronRight, ArrowRight, ArrowDownRight, ArrowUpRight,
-    Copy, Calendar, Info, ArrowRightLeft, ListChecks, Table,
-    Activity, Zap, BarChart, PenTool, HelpCircle, UserX,
-    ChevronDown, ChevronUp
+    Loader2, TrendingUp, BarChart3, PieChart, Users, Target, CalendarDays, Inbox, MessageSquare,
+    RefreshCw, Layers, ListChecks, Table, PenTool, HelpCircle, ChevronDown, ChevronUp
 } from 'lucide-react';
 import usePersistentFilters from '../../hooks/usePersistentFilters';
 import FunnelChart from '../../components/charts/FunnelChart';
@@ -21,7 +16,6 @@ import SetterReportsTable from './SetterReportsTable';
 import ConversationalStatsTab from './ConversationalStatsTab';
 import IncomingLeadsTab from './IncomingLeadsTab';
 import LeadUnifiedKPI from '../../components/shared/LeadUnifiedKPI';
-import ConfigurableStatCard from '../../components/shared/ConfigurableStatCard';
 import StatTooltip from '../../components/shared/StatTooltip';
 import CanalesSetter from '../setter/reporte/CanalesSetter';
 

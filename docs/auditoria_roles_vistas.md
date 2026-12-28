@@ -150,3 +150,8 @@ Lo que más se usa: Conversaciones, el mazo de closer y triage, Workshop de la s
 | `/admin/marketing` | **Queda.** «Demora a la agenda» solo existe ahí; el resto está en Marketing y en Herramientas |
 | `/admin/ventas` | **Queda.** El historial de reportes de todo el equipo (ver, corregir los de setters, reenviar a Discord, borrar), «Clientes nuevos» y «Rend. conversacional» no tienen lugar en el dashboard comercial |
 | `/admin/workshops`, `/unattributed-leads` | Quedan: la primera se usa y la segunda no tiene reemplazo |
+
+## 12. Etapa 3: código muerto (28/12/2026)
+
+- **Método:** se siguen los imports desde `main.jsx`, sin contar los que se importan y no se usan. Se contrasta con el empaquetador (esbuild) antes y después de borrar.
+- **Frontend:** 120 archivos y unas 25.000 líneas menos. Quedan sin importar solo los datos de ejemplo que usan pruebas vivas y las herramientas de temas.

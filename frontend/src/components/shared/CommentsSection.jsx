@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../../services/api';
-import { Send, MessageSquare, Clock, User } from 'lucide-react';
+import { Send, MessageSquare, Clock } from 'lucide-react';
 
 const CommentsSection = ({ clientId, type, associatedId }) => {
     const [comments, setComments] = useState([]);

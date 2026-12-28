@@ -17,8 +17,8 @@
 
 import { moneda } from './acciones/planCuotas';
 import {
-  esVenta, esNueva, esPago, esCompleto, esRenovacionOUpsell, pagadoAntes, saldoPrevio, saldoVenta, quedaSaldo,
-  cuotasPendientes, armaPlan, cantidadCuotas, cronogramaEnTexto, fechaCorta, MAXIMO_CUOTAS,
+    esVenta, esNueva, esPago, esCompleto, esRenovacionOUpsell, pagadoAntes, saldoPrevio, saldoVenta,
+    quedaSaldo, cuotasPendientes, armaPlan, cantidadCuotas, fechaCorta
 } from './arbolResultado.venta';
 import { camposDelPlan, opcionesMomentum as opcionesDeMomentum } from './arbolResultado.momentum';
 import {

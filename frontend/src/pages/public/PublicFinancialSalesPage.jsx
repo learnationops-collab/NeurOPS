@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import InlineConfirm from '../../components/ui/InlineConfirm';
-import { Search, Edit2, Check, X, Calendar, DollarSign, Users, Percent, TrendingUp, AlertCircle, BookOpen, CreditCard, Wallet, UserCheck, Compass, ChevronDown, Filter, Send, Download } from 'lucide-react';
+import { Search, Edit2, Check, X, Calendar, DollarSign, Users, TrendingUp, AlertCircle, BookOpen, CreditCard, Wallet, UserCheck, Compass, ChevronDown, Filter, Send, Download } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Modal from '../../components/ui/Modal';
 import usePersistentFilters from '../../hooks/usePersistentFilters';

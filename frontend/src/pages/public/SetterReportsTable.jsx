@@ -2,10 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { abrirVistaPrevia } from '../../utils/vistaPrevia';
 import { useAuth } from '../../contexts/AuthContext';
-import {
-    Search, Trash2, Edit3, Loader2, Calendar,
-    ChevronLeft, ChevronRight, X, Save, AlertCircle, HelpCircle, Eye, Send
-} from 'lucide-react';
+import { Search, Trash2, Edit3, Loader2, ChevronLeft, ChevronRight, X, Save, HelpCircle, Eye, Send } from 'lucide-react';
 
 const HeaderWithTooltip = ({ label, tooltipInfo }) => (
     <div className="group/h flex items-center justify-center gap-1.5 cursor-help py-1">

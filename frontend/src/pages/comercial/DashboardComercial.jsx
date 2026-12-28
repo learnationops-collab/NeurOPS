@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, CircleDashed, Eye, EyeOff, Inbox, Search, Target, Users, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
-import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { RUTA_FINANZAS, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
 import { useGuias } from '../../guias/GuiasContext';

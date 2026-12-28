@@ -1,10 +1,6 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    Users, MessageSquare, Target, UserX, 
-    ArrowUpRight, HelpCircle, Inbox, 
-    CheckCircle2, AlertCircle
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { MessageSquare, Target, HelpCircle, Inbox } from 'lucide-react';
 import StatTooltip from './StatTooltip';
 
 /**

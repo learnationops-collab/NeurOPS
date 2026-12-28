@@ -1,19 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    Link, 
-    Copy, 
-    Check, 
-    Globe, 
-    Tag, 
-    Layers, 
-    Share2, 
-    Type,
-    HelpCircle,
-    Plus,
-    X,
-    AlertCircle
-} from 'lucide-react';
+import { Copy, Check, Globe, Tag, Layers, Share2, Type, Plus, X } from 'lucide-react';
 import Card from '../ui/Card';
 import { toast } from 'react-hot-toast';
 

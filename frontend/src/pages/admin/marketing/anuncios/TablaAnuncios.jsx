@@ -15,7 +15,7 @@ import { Borde, Encabezado, Flecha } from './CeldasTabla';
 import { Casilla, FilaAnuncio, FilaGrupo, PieDeResultados } from './FilasAnuncios';
 import TarjetasArbol from './TarjetasArbol';
 import { AGRUPAR, aplanar, armarArbol, estadoDe, ramasDe } from './arbolDeFilas';
-import CajaDeTabla, { BotonPantallaCompleta } from './CajaDeTabla';
+import CajaDeTabla from './CajaDeTabla';
 import EstadoDeMeta from './EstadoDeMeta';
 import { usePantallaCompleta } from './usePantallaCompleta';
 import { columnasDelCsv } from './columnasTabla';
