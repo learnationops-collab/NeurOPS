@@ -8,7 +8,7 @@ import os
 from datetime import date, datetime, timedelta
 
 from app.models import MeetingNote
-from app.services.reuniones_learnito import equipo, leadership
+from app.services.reuniones_learnito import equipo, leadership, visibilidad
 from app.services.reuniones_learnito.procesar import guardar
 
 logger = logging.getLogger(__name__)
@@ -96,13 +96,16 @@ def _pregunta(q, gente, yo):
     }
 
 
-def de(nota, email, con_estado=True):
-    """La tarjeta para `email` (contrato con la Academia, docs/MODELO/REUNIONES.md §4)."""
+def de(nota, email, con_estado=True, todo=None):
+    """La tarjeta para `email` (contrato con la Academia, docs/MODELO/REUNIONES.md §5): lo suyo y, si coordina y estuvo,
+    lo de los demás (visibilidad.para, ADR-W695). `todo`: quien audita desde la herramienta."""
     email = (email or '').strip().lower()
     a = nota.analysis or {}
     elementos = refrescar(nota, email) if con_estado else {}
     gente = equipo.gente(semillas=[email, *a.get('presentes', [])])
-    visibles = [t for t in a.get('tareas', []) if t.get('hace') and estado(t) not in ('descartada', 'eliminada', 'propuesta')]
+    visto = visibilidad.para(nota, email, todo)
+    ve_reunion = todo or visibilidad.ve_reunion(nota, email)
+    visibles = [t for t in visto.get('tareas', []) if t.get('hace') and estado(t) not in ('descartada', 'eliminada', 'propuesta')]
     otros = delegables(a, email)
     personas = {}
 
@@ -131,9 +134,9 @@ def de(nota, email, con_estado=True):
             'k': t['k'], 'titulo': t['titulo'], 'estado': st, 'fecha': (t.get('ultimo') or {}).get('fecha') or t.get('fecha'),
             'minuto': t.get('minuto'), 'acciones': acciones, 'abrir': (t.get('ultimo') or {}).get('abrir'),
         })
-    for q in a.get('preguntas', []):
+    for q in visto.get('preguntas', []):
         persona(q['a'])['preguntas'].append(_pregunta(q, gente, q['a'] == email))
-    for v in a.get('avisos', []):
+    for v in visto.get('avisos', []):
         if v.get('tipo', 'inmediato') == 'inmediato':
             persona(v['a'])['avisos'].append({'texto': v['texto']})
 
@@ -145,7 +148,7 @@ def de(nota, email, con_estado=True):
     lista.sort(key=lambda p: (not p['yo'], -p['pendiente'], p['nombre']))
 
     estados = [estado(t) for t in visibles]
-    abiertas_q = sum(q.get('estado') == 'abierta' for q in a.get('preguntas', []))
+    abiertas_q = sum(q.get('estado') == 'abierta' for q in visto.get('preguntas', []))
     loom = a.get('loom') or {}
     return {
         'nota': nota.id, 'origen': 'loom' if nota.loom_id else 'meet', 'titulo': a.get('titulo') or nota.title,
@@ -153,9 +156,9 @@ def de(nota, email, con_estado=True):
         'autor': {'email': loom['autor'], 'nombre': equipo.nombre(loom['autor'], gente)} if loom.get('autor') else None,
         'gente': [{'email': e, 'nombre': equipo.nombre(e, gente)} for e in a.get('presentes', [])],
         'delegables': [{'email': e, 'nombre': equipo.nombre(e, gente)} for e in otros],
-        'links': {'grabacion': nota.doc_url if nota.loom_id else nota.recording_url,
-                  'notas': None if nota.loom_id else nota.doc_url, 'work': f'{WORK_URL}/?reuniones={nota.id}'},
-        'resumen': a.get('resumen') or '', 'decisiones': len(a.get('decisiones', [])),
+        'links': {'grabacion': nota.doc_url if nota.loom_id else (nota.recording_url if ve_reunion else None),
+                  'notas': nota.doc_url if ve_reunion and not nota.loom_id else None, 'work': f'{WORK_URL}/?reuniones={nota.id}'},
+        'resumen': visto.get('resumen') or '', 'decisiones': len(visto.get('decisiones', [])),
         'avance': {'hechas': estados.count('hecha'), 'en_curso': sum(e in ('abierta', 'vencida') for e in estados),
                    'total': len(estados)},
         'cerrada': all(e == 'hecha' for e in estados) and not abiertas_q,

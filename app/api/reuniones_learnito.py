@@ -1,5 +1,6 @@
 """La herramienta Reuniones (ventanas/herramientas/reuniones/): auditar lo que salió de cada reunión del equipo y
-de cada Loom (ADR-W518). Cada uno ve las reuniones donde estuvo o tiene algo; admin y operador, todas.
+de cada Loom (ADR-W518). Cada uno ve las reuniones donde estuvo o tiene algo, y de ellas solo lo suyo; quien coordina,
+lo de todos en las que estuvo (ADR-W695); admin y operador, todo.
 
 - GET  /api/reuniones-learnito                 lista (filtros en el frontend)
 - GET  /api/reuniones-learnito/<id>            detalle con el estado de Leadership
@@ -16,7 +17,7 @@ from app import db
 from app.api import bp
 from app.models import MeetingNote
 from app.models.user import ROLE_ADMIN, ROLE_OPERATOR
-from app.services.reuniones_learnito import acciones, equipo, procesar, tarjeta
+from app.services.reuniones_learnito import acciones, equipo, procesar, tarjeta, visibilidad
 
 logger = logging.getLogger(__name__)
 
@@ -32,9 +33,9 @@ def _yo():
 
 
 def _involucra(a, email):
-    return (email in (a.get('presentes') or []) or (a.get('loom') or {}).get('autor') == email
-            or any(t.get('hace') == email or t.get('pide') == email for t in a.get('tareas', []))
-            or any(q.get('a') == email for q in a.get('preguntas', [])))
+    return (visibilidad.estuvo(a, email) or visibilidad.misma((a.get('loom') or {}).get('autor'), email)
+            or any(visibilidad.misma(t.get('hace'), email) for t in a.get('tareas', []))
+            or any(visibilidad.misma(x.get('a'), email) for x in [*a.get('preguntas', []), *a.get('avisos', [])]))
 
 
 def _visible(nota):
@@ -42,9 +43,14 @@ def _visible(nota):
     return _admin() or _involucra(a, _yo())
 
 
+def _visto(nota):
+    """El análisis, recortado a lo que puede ver quien mira."""
+    return visibilidad.para(nota, _yo(), _admin())
+
+
 def _fila(nota):
     """Lo de la lista, con el último estado visto (sin pedirle a Leadership)."""
-    a = nota.analysis or {}
+    a = _visto(nota)
     estados = [tarjeta.estado(t) for t in a.get('tareas', [])]
     preguntas = a.get('preguntas', [])
     gente = sorted({*a.get('presentes', []), *[t['hace'] for t in a.get('tareas', []) if t.get('hace')],
@@ -93,11 +99,12 @@ def _nota(nota_id):
 
 
 def _detalle(nota):
-    a = nota.analysis or {}
+    a = _visto(nota)
+    ve_reunion = _admin() or visibilidad.ve_reunion(nota, _yo())
     return {**_fila(nota), 'analisis': {k: a.get(k) for k in ('resumen', 'decisiones', 'trabas', 'tareas', 'preguntas', 'avisos', 'presentes', 'loom', 'aviso')},
-            'tarjeta': tarjeta.de(nota, _yo()) if a.get('estado') == 'ok' else None,
+            'tarjeta': tarjeta.de(nota, _yo(), todo=_admin()) if a.get('estado') == 'ok' else None,
             'links': {'grabacion': nota.doc_url if nota.loom_id else nota.recording_url,
-                      'notas': None if nota.loom_id else nota.doc_url, 'transcripcion': nota.transcript_url}}
+                      'notas': None if nota.loom_id else nota.doc_url, 'transcripcion': nota.transcript_url} if ve_reunion else {}}
 
 
 @bp.route('/reuniones-learnito/<int:nota_id>', methods=['GET'])
@@ -117,6 +124,9 @@ def reuniones_accion(nota_id):
         return jsonify({'error': 'no_esta', 'mensaje': 'Esa reunión no está o no es tuya.'}), 404
     datos = request.get_json(silent=True) or {}
     try:
+        if datos.get('accion') in ('crear_propuesta', 'descartar_propuesta') and not any(
+                t['k'] == datos.get('tarea') for t in _visto(nota).get('tareas', [])):
+            raise acciones.AccionError('Esa tarea no está en la reunión.', 404)
         if datos.get('accion') == 'crear_propuesta':
             acciones.crear_propuesta(nota, _yo(), datos.get('tarea'), datos.get('cambios') or {})
         elif datos.get('accion') == 'descartar_propuesta':

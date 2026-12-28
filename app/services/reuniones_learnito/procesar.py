@@ -1,7 +1,7 @@
 """El flujo de una nota: Learnito la lee, se guarda el análisis, se crean las tareas y se avisa en el chat.
 
 `analysis` (meeting_notes):
-  {v, estado: ok|error, error?, at, titulo, grupal, presentes: [email], canal, aviso: {mensaje, at}|None,
+  {v, estado: ok|error, error?, at, titulo, grupal, presentes: [email], canal, aviso: {mensaje, mensajes?: {email: id}, at}|None,
    resumen, decisiones: [{texto, minuto}], trabas: [...],
    tareas: [{k, titulo, listo, cita, minuto, hace, pide, importancia, fecha, captura, error?, local?, ultimo?}],
    preguntas: [{id, tipo, a, texto, minuto, tarea (k), opciones, estado: abierta|respondida|proxima, respuesta?, recordada?}],
@@ -18,7 +18,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from app import db
 from app.models import MeetingNote
 from app.services.notas_meet import parseo
-from app.services.reuniones_learnito import chat, config, equipo, leadership, lectura
+from app.services.reuniones_learnito import chat, config, equipo, leadership, lectura, visibilidad
 
 logger = logging.getLogger(__name__)
 
@@ -83,9 +83,12 @@ def _normalizar(crudo, emails, presentes):
             'fecha': t.get('fecha') if _FECHA.match(t.get('fecha') or '') else None, 'captura': None,
         })
     indices = {int(t['k'][1:]) - 1: t['k'] for t in tareas}
+    coordina = visibilidad.supervisor_de(presentes)
     preguntas = []
     for i, q in enumerate(crudo.get('preguntas') or []):
-        a = email(q.get('a')) or (presentes[0] if presentes else None)
+        a = email(q.get('a')) or coordina or (presentes[0] if presentes else None)
+        if q.get('tipo') == 'dueno' and coordina and not visibilidad.es_supervisor(a):
+            a = coordina  # lo que quedó sin dueño lo reparte quien coordina (ADR-W695)
         if not a or not _limpio(q.get('texto'), 600) or q.get('tipo') not in ('dueno', 'aclarar', 'colgado'):
             continue
         opciones = [o for o in (q.get('opciones') or []) if isinstance(o, str) and o.strip()][:6]
@@ -197,18 +200,50 @@ def mencionados(a):
             *{q['a'] for q in a.get('preguntas', [])}, *{v['a'] for v in a.get('avisos', [])}]
 
 
+def destinatarios(a):
+    """A quién le llega su tarjeta: los que estuvieron y quien se llevó algo sin haber estado, una vez cada uno."""
+    lista = []
+    for e in [*(a.get('presentes') or []), *mencionados(a)]:
+        if e and not any(visibilidad.misma(e, x) for x in lista):
+            lista.append(e)
+    return lista
+
+
+def mensaje_de(a, email):
+    """El mensaje del chat con la tarjeta de esa persona; en un Loom y en las reuniones de antes de ADR-W695, el de
+    todos."""
+    aviso = a.get('aviso') or {}
+    if 'mensajes' not in aviso:
+        return aviso.get('mensaje')
+    return next((m for e, m in aviso['mensajes'].items() if visibilidad.misma(e, email)), None)
+
+
 def avisar(nota, responde_a=None):
-    """Publica la tarjeta en el chat si no se publicó. Devuelve el id del mensaje o None."""
+    """Publica en el chat lo que falte. Un Loom: una tarjeta donde se pegó. Una reunión: una por persona, privada
+    (ADR-W695). Devuelve el id del primer mensaje o None."""
     a = nota.analysis or {}
-    if not a.get('grupal') or (a.get('aviso') or {}).get('mensaje'):
+    aviso = a.get('aviso') or {}
+    if not a.get('grupal') or (aviso.get('mensaje') and 'mensajes' not in aviso):
         return None
-    # Una reunión de Meet la ven solo quienes estuvieron; un Loom, todo el canal donde se pegó.
-    audiencia = None if nota.loom_id else a.get('presentes')
-    mensaje = chat.publicar_tarjeta(nota, canal_de(nota), mencionados(a), responde_a=responde_a, audiencia=audiencia)
-    if mensaje:
-        a['aviso'] = {'mensaje': mensaje, 'at': datetime.utcnow().isoformat()}
-        guardar(nota, a)
-    return mensaje
+    if nota.loom_id:
+        mensaje = chat.publicar_tarjeta(nota, canal_de(nota), mencionados(a), responde_a=responde_a)
+        if mensaje:
+            a['aviso'] = {'mensaje': mensaje, 'at': datetime.utcnow().isoformat()}
+            guardar(nota, a)
+        return mensaje
+    mensajes, con_algo = dict(aviso.get('mensajes') or {}), mencionados(a)
+    for email in destinatarios(a):
+        if any(visibilidad.misma(email, e) for e in mensajes):
+            continue
+        etiqueta = [email] if any(visibilidad.misma(email, e) for e in con_algo) else []
+        mensaje = chat.publicar_tarjeta(nota, canal_de(nota), etiqueta, audiencia=[email])
+        if mensaje is None:
+            continue
+        mensajes[email] = mensaje
+        a['aviso'] = {'mensaje': next((m for m in mensajes.values() if m), None), 'mensajes': dict(mensajes),
+                      'at': datetime.utcnow().isoformat()}
+        guardar(nota, a)  # de a una: si se corta, no se repite a quien ya le llegó
+    return (a.get('aviso') or {}).get('mensaje')
 
 
 def analizar(nota, texto=None, presentes=None, extra=None):
@@ -273,6 +308,6 @@ def vuelta():
     ayer = datetime.utcnow() - timedelta(days=1)
     for nota in MeetingNote.query.filter(MeetingNote.analyzed_at >= ayer).all():
         a = nota.analysis or {}
-        if a.get('estado') == 'ok' and a.get('grupal') and not (a.get('aviso') or {}).get('mensaje'):
+        if a.get('estado') == 'ok' and a.get('grupal'):  # avisar manda solo lo que falte
             avisar(nota, responde_a=(a.get('loom') or {}).get('mensaje'))
     return n

@@ -1,13 +1,14 @@
 """Una vez por día, Learnito recuerda en el chat lo que se traba de las reuniones de los últimos 30 días:
 - una tarea vencida (una vez por tarea y por fecha);
 - una pregunta sin responder a los 3 días; a los 7, la lleva a la próxima reunión de la serie (queda `proxima`).
-Un solo mensaje por reunión, como respuesta a su tarjeta, etiquetando a cada uno.
+A cada persona, un mensaje privado con lo suyo, como respuesta a su tarjeta (ADR-W695).
 """
 import logging
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 from app.models import MeetingNote
-from app.services.reuniones_learnito import chat, config, equipo, procesar, tarjeta
+from app.services.reuniones_learnito import chat, config, procesar, tarjeta
 from app.services.reuniones_learnito.procesar import guardar
 
 logger = logging.getLogger(__name__)
@@ -24,13 +25,12 @@ def _fecha(iso):
 def _de_una(nota, hoy):
     a = nota.analysis or {}
     tarjeta.refrescar(nota, None)
-    lineas, menciones = [], []
+    lineas = defaultdict(list)
     for t in a.get('tareas', []):
         fecha = (t.get('ultimo') or {}).get('fecha') or t.get('fecha')
         if t.get('hace') and tarjeta.estado(t) == 'vencida' and t.get('recordada') != fecha:
-            lineas.append(f"· {equipo.nombre(t['hace'])}: «{t['titulo']}» venció el {date.fromisoformat(fecha):%d/%m}. "
-                          '¿Le ponemos fecha nueva o ya está?')
-            menciones.append(t['hace'])
+            lineas[t['hace']].append(f"· «{t['titulo']}» venció el {date.fromisoformat(fecha):%d/%m}. "
+                                     '¿Le ponemos fecha nueva o ya está?')
             t['recordada'] = fecha
     ahora = datetime.utcnow()
     for q in a.get('preguntas', []):
@@ -41,16 +41,14 @@ def _de_una(nota, hoy):
             q.update(estado='proxima', respuesta={'texto': None, 'quien': None, 'at': ahora.isoformat(),
                                                   'donde': f"Va a la próxima {nota.series or 'reunión'}: nadie respondió en 7 días"})
         elif ahora - desde >= RECORDAR_A and not q.get('recordada'):
-            lineas.append(f"· {equipo.nombre(q['a'])}: sigue abierta «{q['texto']}»")
-            menciones.append(q['a'])
+            lineas[q['a']].append(f"· Sigue abierta «{q['texto']}»")
             q['recordada'] = ahora.isoformat()
     guardar(nota, a)
-    if lineas:
-        titulo = a.get('titulo') or nota.title
-        chat.publicar_texto(procesar.canal_de(nota),
-                            f'Lo que sigue trabado de «{titulo}»:\n' + '\n'.join(lineas),
-                            responde_a=(a.get('aviso') or {}).get('mensaje'), menciones=menciones)
-    return len(lineas)
+    titulo = a.get('titulo') or nota.title
+    for email, suyas in lineas.items():
+        chat.publicar_texto(procesar.canal_de(nota), f'Lo tuyo que sigue trabado de «{titulo}»:\n' + '\n'.join(suyas),
+                            responde_a=procesar.mensaje_de(a, email), menciones=[email], audiencia=[email])
+    return sum(len(suyas) for suyas in lineas.values())
 
 
 def vuelta():

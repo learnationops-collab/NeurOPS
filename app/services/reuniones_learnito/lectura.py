@@ -9,6 +9,7 @@ import json
 import logging
 
 from app.services.claude_service import ClaudeService
+from app.services.reuniones_learnito import visibilidad
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ SISTEMA = """Sos Learnito, el asistente del equipo de Learnation. Leés lo que s
 
 Reglas:
 - Tareas: solo compromisos concretos que alguien tiene que hacer después. No cuentan lo ya hecho, ir a una reunión, hábitos ni consultas sueltas. Juntá los pasos de un mismo entregable en una sola tarea. El título es el resultado o un verbo concreto (máx. 90 caracteres). «listo» dice cómo se sabe que terminó, con los detalles que se dijeron (mín. 10 caracteres). «cita» es la frase literal (o casi) de donde sale, y «minuto» la marca de tiempo (mm:ss o h:mm:ss) si la hay.
-- Quién la hace («hace») y quién la pidió («pide») son emails del equipo de la lista. Si la charla no deja claro quién la hace, «hace» va vacío y sumás una pregunta tipo «dueno» a quien la pidió (o a quien coordinaba). Los cambios en las plataformas (Work, Academia, Leadership) van a quien las desarrolla si no se dijo otro dueño.
+- Quién la hace («hace») y quién la pidió («pide») son emails del equipo de la lista. Si la charla no deja claro quién la hace, «hace» va vacío y sumás una pregunta tipo «dueno» a quien coordina, de los que estuvieron (si no estuvo ninguno, a quien la pidió). Los cambios en las plataformas (Work, Academia, Leadership) van a quien las desarrolla si no se dijo otro dueño.
 - «fecha» (YYYY-MM-DD) solo si se dijo un plazo; «el lunes» se cuenta desde el día de la reunión. «importancia»: frena (frena algo hoy), clave (importante esta semana), suma (sin apuro) o idea.
 - Si una tarea ya está abierta en las reuniones anteriores (te paso la lista), no la repitas: ponela en «avisos» para quien la tiene, diciendo que volvió a salir.
 - Preguntas, siempre a una persona concreta (email):
@@ -30,6 +31,7 @@ Reglas:
   · «colgado»: un tema que se habló y quedó sin decisión ni dueño. Va a quien puede decidirlo. Sin opciones.
   No preguntes lo que la reunión ya resolvió.
 - Avisos: algo que se arrastra (volvió a salir y sigue abierto), una traba sin ninguna tarea que la resuelva, una fecha que se dijo y ya pasó. Cada uno a una persona.
+- Quién lee qué: cada persona recibe en privado solo sus tareas, preguntas y avisos; quienes coordinan (marcados «coordina» en la lista) ven todo. No cuentes en la pregunta o el aviso de alguien lo que tiene que hacer otro, salvo que sea para quien coordina. Lo delicado (reemplazos, contrataciones, desempeño, sueldos) va solo a quien coordina. El resumen lo leen todos los que estuvieron: no nombres ahí tareas sin dueño ni temas delicados sobre una persona.
 - «resueltas»: de las preguntas abiertas de antes que te paso, las que esta reunión respondió, con la respuesta.
 - Resumen: 2 o 3 oraciones, lo importante. Decisiones y trabas, cortas, con su minuto.
 Escribí en español rioplatense, claro y sin relleno.
@@ -69,7 +71,8 @@ HERRAMIENTA = {
 
 
 def _contexto(titulo, fecha, equipo, presentes, anteriores, origen):
-    gente = '\n'.join(f"- {p['nombre']} <{p['email']}>" + (f" · {p['puesto']}" if p.get('puesto') else '') for p in equipo)
+    gente = '\n'.join(f"- {p['nombre']} <{p['email']}>" + (f" · {p['puesto']}" if p.get('puesto') else '')
+                      + (' · coordina' if visibilidad.es_supervisor(p['email']) else '') for p in equipo)
     return '\n'.join([
         f"{'Loom' if origen == 'loom' else 'Reunión'}: {titulo}",
         f'Fecha: {fecha:%A %d/%m/%Y}' if fecha else '',

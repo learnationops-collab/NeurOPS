@@ -77,7 +77,7 @@ export default function Detalle({ d, fila, equipo, yo, admin, accion, haciendo, 
     const loom = d.origen === 'loom';
     const avisoChat = d.avisada
         ? (loom ? `Lo pegó ${d.tarjeta?.autor?.nombre || 'alguien'} en el chat; Learnito respondió con las tareas.`
-            : `Learnito mandó las tareas a ${CANAL[d.canal] || d.canal}, etiquetando a cada uno.`)
+            : `Learnito le mandó a cada uno lo suyo, en privado, en ${CANAL[d.canal] || d.canal}.`)
         : d.grupal ? 'Todavía no llegó al chat: Learnito lo reintenta solo.' : 'Es una 1:1: no va al chat. Lo que propone Learnito se revisa acá.';
     const propuestas = (a.tareas || []).filter(t => t.local === 'propuesta');
 

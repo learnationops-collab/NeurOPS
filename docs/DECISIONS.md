@@ -6176,3 +6176,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Descartado:** leer el Google Calendar de cada persona para los huecos: una consulta por persona haría lento el calendario del equipo. Tablas nuevas: las tareas van en `tasks` y el tiempo en `notes`, con su propio `target_type`.
 - **Qué se pierde (nombrado):** del mazo salen las pestañas Tomadas y Sin tomar de «Seguir», su resumen al costado, «Hechos hoy» y el grupo «Sin fecha» del triage (ahora es la etapa «Espera fecha»). Quien había reordenado el dock del mazo no ve ese orden adentro de Sales Maximization. El «No respondió» de la fila no manda el aviso de seguimiento a Discord; reportado desde la ficha, sí. El tour del triage ya no muestra «Seguir».
 - **Consecuencias:** sin migración. Los cobros por vencer siguen en el mazo y se abren desde Cash («Cuotas por vencer»). Quien no cargó su Disponibilidad no ve huecos.
+
+## ADR-W695: las tareas de una reunión llegan en privado y cada uno ve solo las suyas
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Reuniones con Learnito (`reuniones_learnito/visibilidad.py`, `procesar.avisar`, `tarjeta.de`, `recordatorios.py`, `lectura.py`; herramienta Reuniones). Academia ADR-458. Cambia lo decidido en ADR-W531 y ADR-W533. Pedido de Santi (y de Mario, en «Estrategia» del 28/12).
+- **Contexto:** la tarjeta de cada reunión era una para todos los presentes. Con «Lo de los demás», cualquiera veía las tareas ajenas y las preguntas por lo que quedó sin dueño, aunque fueran delicadas. El recordatorio diario listaba en un solo mensaje lo vencido de cada uno, con nombre, y la herramienta Reuniones mostraba lo mismo a quien hubiera estado.
+- **Decisión:**
+  - Learnito manda **una tarjeta por persona**, privada, en Reuniones. Los recordatorios también son de a uno.
+  - Cada uno ve lo suyo. Lo de los demás y lo que no tiene dueño lo ven solo **quienes coordinan** (Mario, Santi y Marlon) en las reuniones donde estuvieron. El recorte se hace en Work (`visibilidad.para`), así vale para la tarjeta, las tarjetas viejas, los Looms y la herramienta.
+  - La pregunta por una tarea sin dueño va siempre a quien coordina, si estuvo alguno.
+  - Learnito sabe quién lee cada texto: lo delicado (reemplazos, contrataciones, desempeño, sueldos) va solo a quien coordina y no entra en el resumen.
+- **Qué se pierde:** la conversación de todos colgada de la tarjeta de la reunión. Quien pidió una tarea y no coordina la sigue en Leadership, no en la tarjeta.
+- **Consecuencias:** sin migración (`aviso.mensajes` en `analysis`). La Academia va primero: rechaza una audiencia sin cuentas en vez de heredar la de todos. El Doc de Gemini se sigue compartiendo con todo el equipo (ADR-W602) y trae los próximos pasos de todos: queda para decidir.

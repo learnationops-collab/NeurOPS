@@ -6,7 +6,7 @@ Errores: AccionError(mensaje, status).
 import logging
 from datetime import datetime
 
-from app.services.reuniones_learnito import equipo, leadership, tarjeta
+from app.services.reuniones_learnito import equipo, leadership, tarjeta, visibilidad
 from app.services.reuniones_learnito.procesar import asignar, crear_tareas, guardar, reunion_de
 
 logger = logging.getLogger(__name__)
@@ -186,7 +186,8 @@ def reabrir(nota, email, k):
 
 
 def no_es_mia(nota, email, k):
-    """Se descarta en Leadership y Learnito le pregunta de quién es a quien la pidió (o a alguien que estuvo)."""
+    """Se descarta en Leadership y Learnito le pregunta de quién es a quien coordina (ADR-W695); si no estuvo
+    nadie que coordine, a quien la pidió o a alguien que estuvo."""
     a = nota.analysis or {}
     t = _tarea(a, k)
     if t.get('hace') != email:
@@ -198,7 +199,8 @@ def no_es_mia(nota, email, k):
             raise AccionError(f'{e} Si ya la definiste, devolvela desde Leadership.') from e
     t.update(local=None, hace=None, captura=None, ultimo=None, antes=email)
     otros = [p for p in a.get('presentes', []) if p != email]
-    a_quien = t.get('pide') if t.get('pide') and t['pide'] != email else (otros[0] if otros else None)
+    pide = t.get('pide') if t.get('pide') and t['pide'] != email else None
+    a_quien = visibilidad.supervisor_de(otros, pide) or pide or (otros[0] if otros else None)
     if a_quien:
         a.setdefault('preguntas', []).append({
             'id': f"q{len(a['preguntas']) + 1}", 'tipo': 'dueno', 'a': a_quien, 'tarea': k, 'minuto': t.get('minuto'),
