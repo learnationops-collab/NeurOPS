@@ -6,11 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { MessageCircle, Send } from 'lucide-react';
 import { Button, EmptyState, Modal, ModalHeader, Skeleton, SkeletonBlock, TextArea, toast } from '../standard';
 import api from '../../services/api';
+import { parseUtcIso } from '../../utils/datetime';
 import './escribirWhatsapp.css';
 
 const DATO = { nombre: 'Nombre', dia: 'Día', hora: 'Hora', closer: 'Closer', link: 'Link de la llamada' };
 const telefono = (t) => (t ? `+${t}` : '');
-const hora = (iso) => new Date(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const hora = (iso) => parseUtcIso(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
 function Opcion({ p, elegida, onElegir }) {
     return (

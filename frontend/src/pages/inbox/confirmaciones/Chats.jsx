@@ -10,6 +10,7 @@ import Detalle from '../conversaciones/Detalle';
 import useAltoLibre from '../conversaciones/useAltoLibre';
 import { etapaDeConfirmacion } from '../../closer/confirmar/etapas';
 import { cuandoEs } from '../../closer/confirmar/propiedades';
+import { parseUtcIso } from '../../../utils/datetime';
 import PanelConfirmacion from './PanelConfirmacion';
 
 const PRONTO = 2 * 60 * 60 * 1000; // «En las próximas 2 horas»
@@ -31,7 +32,7 @@ function Fila({ l, d, pasada, elegida, onElegir }) {
     const fila = useRef(null);
     useEffect(() => { if (elegida) fila.current?.scrollIntoView({ block: 'nearest' }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     const e = estadoDe(l, pasada);
-    const inicio = new Date(l.start_time);
+    const inicio = parseUtcIso(l.start_time);
     const ult = d?.ultimo;
     return (
         <li>
@@ -73,7 +74,7 @@ export default function Chats({ cargando, error, porTab, tab, onTab, elegidaId, 
         if (tab === 'despues') {
             const dias = new Map();
             [...lista].sort((x, y) => cuandoEs(x).dia.localeCompare(cuandoEs(y).dia)).forEach((l) => {
-                const d = new Date(l.start_time);
+                const d = parseUtcIso(l.start_time);
                 const titulo = d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'numeric' });
                 dias.set(titulo, [...(dias.get(titulo) || []), l]);
             });
@@ -81,8 +82,8 @@ export default function Chats({ cargando, error, porTab, tab, onTab, elegidaId, 
         }
         if (tab !== 'hoy') return [{ titulo: null, filas: lista }];
         const ya = Date.now();
-        const pronto = lista.filter((l) => new Date(l.start_time) - ya <= PRONTO);
-        const despues = lista.filter((l) => new Date(l.start_time) - ya > PRONTO);
+        const pronto = lista.filter((l) => parseUtcIso(l.start_time) - ya <= PRONTO);
+        const despues = lista.filter((l) => parseUtcIso(l.start_time) - ya > PRONTO);
         return [{ titulo: 'En las próximas 2 horas', filas: pronto }, { titulo: 'Más tarde', filas: despues }].filter((g) => g.filas.length);
     }, [tab, lista]);
 

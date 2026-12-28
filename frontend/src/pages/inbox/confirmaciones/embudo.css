@@ -63,6 +63,11 @@
 .thalamus.inbox .cfe-wa--espera svg{color:var(--brand-secondary)}
 
 /* Teléfono: una columna por vez, deslizando de costado. */
+/* La acción de cada fila queda a la vista aunque la tabla sea más ancha que la pantalla. */
+@media (min-width:721px){
+  .thalamus.inbox .cfe .cv-tabla{overflow:visible}
+  .thalamus.inbox .cfe .cv-tr--fila > .cv-acc{position:sticky;right:0;background:var(--bg-flotante);border-left:1px solid var(--border-subtle)}
+}
 @media (max-width:720px){
   .thalamus.inbox .cfe .vc-barra > .ui-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .thalamus.inbox .cfe :is(.cv-tabs,.cv-ctls){flex-basis:100%;margin:0;padding:0}

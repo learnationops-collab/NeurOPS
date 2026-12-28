@@ -8,10 +8,11 @@ import FichaLeadModal from '../../../components/ficha/FichaLeadModal';
 import TabConfirmacion from '../../../components/ficha/tabs/TabConfirmacion';
 import { ejecutarAccion, mensajeDeError, obtenerFicha } from '../../../components/ficha/fichaApi';
 import { leerEstado } from '../../../components/ficha/estadoFicha';
+import { parseUtcIso } from '../../../utils/datetime';
 import { inboxApi } from '../api';
 
 const NOMBRE = { r24: '24 h antes', r1: '1 h antes' };
-const hora = (iso) => (iso ? new Date(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+const hora = (iso) => (iso ? parseUtcIso(iso).toLocaleString('es', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 
 // Qué decir de cada recordatorio y si se puede tocar (solo los que todavía no salieron). Apagado no dice nada: lo muestra
 // el interruptor; quién lo apagó, al pasar el mouse.
@@ -112,7 +113,7 @@ export default function PanelConfirmacion({ llamada, datos, activos, cambios = 0
                 <div className="cf-inbox-cab">
                     <div className="cf-inbox-llamada">
                         <span className="cf-inbox-sub">Llamada con {llamada.closer_name || 'sin closer'}</span>
-                        <strong>{new Date(llamada.start_time).toLocaleString('es', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong>
+                        <strong>{parseUtcIso(llamada.start_time).toLocaleString('es', { weekday: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong>
                     </div>
                     <Button size="sm" variant="ghost" icon={<ExternalLink size={14} />} onClick={() => setCompleta('conf')}>Abrir ficha</Button>
                 </div>
