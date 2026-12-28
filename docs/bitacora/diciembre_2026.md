@@ -2046,3 +2046,7 @@
 ### 28/12/2026 · Se arreglan la Disponibilidad en calendario y las tablas de Seguir
 - Configuración › Disponibilidad › Calendario salía sin estilos: el 27/12 se borraron de [thalamus.css](../../frontend/src/pages/agendas_v2/thalamus.css) las reglas `.hcal`, que [HorarioCalendario.jsx](../../frontend/src/pages/agendas_v2/secciones/team/HorarioCalendario.jsx) sigue usando. Vuelven como estaban.
 - En Seguir, las filas de Cobros, Tomadas y Sin tomar quedaban apretadas en la primera columna: el Seguir del triage usaba las mismas clases (`st-`) y les cambiaba la forma. Las del triage pasan a `sgt-` ([seguirTriage.css](../../frontend/src/pages/closer/components/seguirTriage/seguirTriage.css)).
+
+### 28/12/2026 · Cash Protocol: objeciones del equipo y de la IA, por separado (ADR-W691)
+- Filtrar por Logística o Miedo daba 0: esas personas ya estaban en «Contactado» y «Pendientes» las escondía. Ahora elegir una objeción muestra a todos los que la tienen, en cualquier etapa ([modelo.js](../../frontend/src/pages/protocolo/modelo.js)).
+- El filtro separa «Logística» y «Miedo» (las marcó el equipo) de «Logística · IA» y «Miedo · IA» (las clasificó la IA leyendo lo que escribió el closer). Tocar una de la IA la confirma o la corrige ([Acciones.jsx](../../frontend/src/pages/protocolo/Acciones.jsx), [objeciones_service.py](../../app/services/objeciones_service.py)).

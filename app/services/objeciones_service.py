@@ -17,7 +17,8 @@ reportaron antes de ahora». Desde ese día la objeción es obligatoria al repor
     la reemplaza. No hay columna nueva ni migración;
   · su tipo (logística o de miedo) es lo último que se dijo: el del reporte (`payload['tipo']` de la fila) o el
     que se marcó después, sin tocar el texto (`clasificar`: una fila `action_type='objecion_tipo'` con
-    `payload['tipo']`; null lo quita). Una llamada puede tener tipo sin tener objeción escrita (ADR-W690).
+    `payload['tipo']`; null lo quita). Una llamada puede tener tipo sin tener objeción escrita (ADR-W690). Si lo
+    puso la IA leyendo el texto, la fila lleva `payload['ia']` y se lee aparte: `logistica_ia`, `miedo_ia` (ADR-W691).
 
 Además queda una nota del equipo en Comunicación (el hilo del cliente), que es donde el equipo la
 lee. No avisa a nadie: es un registro, no un pedido.
@@ -36,6 +37,8 @@ MINIMO = 10
 # El tipo que elige el closer antes de escribirla (Marlon, 19/12/2026, ADR-W617). Va en `payload['tipo']`;
 # las de antes y las del historial no lo tienen.
 TIPOS = {'logistica': 'logística', 'miedo': 'de miedo'}
+IA = '_ia'
+CLAVES = {c + s: (c, bool(s)) for c in TIPOS for s in ('', IA)}  # 'miedo_ia' → ('miedo', True)
 # Un párrafo largo entra; un pegado de la transcripción entera de la llamada, no.
 MAXIMO = 2000
 
@@ -80,7 +83,8 @@ def admite_objecion(appt, estado, cerro):
 
 
 def vigentes(ids=None):
-    """(objeciones, tipos) de cada agenda: `objeciones_por_agenda` y {appointment_id: tipo}. Sin `ids`, todas."""
+    """(objeciones, tipos) de cada agenda: `objeciones_por_agenda` y {appointment_id: clave de `CLAVES`}. Sin `ids`,
+    todas."""
     q = LeadEventLog.query.filter(LeadEventLog.action_type.in_((ACCION, ACCION_TIPO)),
                                   LeadEventLog.appointment_id.isnot(None))
     if ids is not None:
@@ -88,7 +92,8 @@ def vigentes(ids=None):
     objeciones, tipos = {}, {}
     # En orden de antigüedad: cada agenda se queda con lo último que se le escribió y se le marcó.
     for e in q.order_by(LeadEventLog.created_at.asc(), LeadEventLog.id.asc()):
-        tipo = e.payload.get('tipo') if isinstance(e.payload, dict) else None
+        p = e.payload if isinstance(e.payload, dict) else {}
+        tipo = p.get('tipo') and p['tipo'] + (IA if p.get('ia') else '')
         if tipo or e.action_type == ACCION_TIPO:
             tipos[e.appointment_id] = tipo
         if e.action_type == ACCION:
@@ -96,7 +101,7 @@ def vigentes(ids=None):
                                             'autor': e.user.username if e.user else 'Sistema',
                                             'fecha': e.created_at.isoformat() if e.created_at else None}
     for aid, o in objeciones.items():
-        o['tipo'] = tipos.get(aid)
+        o['tipo'], o['ia'] = CLAVES.get(tipos.get(aid), (None, False))
     return objeciones, {aid: t for aid, t in tipos.items() if t}
 
 
@@ -110,11 +115,13 @@ def objeciones_por_agenda(ids):
     return vigentes(ids)[0] if ids else {}
 
 
-def clasificar(appt, tipo, usuario):
-    """Marca de qué tipo fue la objeción de esta agenda (`tipo` None lo quita), sin tocar lo escrito. NO comitea."""
-    tipo = tipo if tipo in TIPOS else None
-    return lead_log_service.evento(appt, ACCION_TIPO, f'Objeción {TIPOS[tipo]}' if tipo else 'Objeción sin tipo',
-                                   usuario, payload={'tipo': tipo})
+def clasificar(appt, clave, usuario):
+    """Marca de qué tipo fue la objeción de esta agenda (`clave` de `CLAVES`; None lo quita), sin tocar lo escrito.
+    NO comitea."""
+    tipo, ia = CLAVES.get(clave, (None, False))
+    texto = f"Objeción {TIPOS[tipo]}{' (la clasificó la IA)' if ia else ''}" if tipo else 'Objeción sin tipo'
+    return lead_log_service.evento(appt, ACCION_TIPO, texto, usuario,
+                                   payload={'tipo': tipo, **({'ia': True} if ia else {})})
 
 
 def _dia_de_la_llamada(appt, usuario):

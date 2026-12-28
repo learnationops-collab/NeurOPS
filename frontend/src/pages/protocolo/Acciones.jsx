@@ -1,9 +1,9 @@
 // Pasar a alguien de etapa (ADR-W677): la etapa es el control. En la tabla se elige en su columna; acá están las mismas
 // etapas como botones, para el panel de la persona, las filas tildadas y la ventana de marcar con nota.
 import { useEffect, useRef, useState } from 'react';
-import { CalendarPlus, Check, PowerOff, StickyNote, Users } from 'lucide-react';
+import { CalendarPlus, Check, PowerOff, Sparkles, StickyNote, Users } from 'lucide-react';
 import { IconButton, Modal, ModalHeader, TextArea, toast } from '../../components/standard';
-import { GRUPO_WHATSAPP, OBJECIONES, destinosDe, elegiblesDe, etapaDe } from './modelo';
+import { GRUPO_WHATSAPP, TIPOS_OBJECION, destinosDe, elegiblesDe, etapaDe, objecionDe } from './modelo';
 
 const copiar = (texto, aviso) => navigator.clipboard?.writeText(texto).then(() => toast(aviso, 'success'), () => toast('No se pudo copiar el link', 'error'));
 export const copiarAgenda = (link) => copiar(window.location.origin + link, 'Link para agendar copiado');
@@ -53,15 +53,17 @@ export function Pasos({ casos, protocolo, onPaso }) {
     );
 }
 
-/** Si la objeción fue logística o de miedo; tocar la que ya está la saca. `onObjecion(casos, tipo | null)`. */
+/** Si la objeción fue logística o de miedo; tocar la que ya está la saca, y si la puso la IA, la confirma.
+ *  `onObjecion(casos, tipo | null)`. */
 export function Objeciones({ caso, onObjecion }) {
+    const suya = objecionDe(caso);
     return (
         <div className="pt-pasos" role="group" aria-label="Tipo de objeción">
-            {OBJECIONES.map((o, i) => {
-                const puesta = caso.objecion_tipo === o.id;
+            {TIPOS_OBJECION.map((o, i) => {
+                const puesta = suya.id === o.id, ia = suya.de === o.id;
                 return (
-                    <button key={o.id} type="button" className="pt-paso" style={{ '--c': o.c, '--d': i * 30 + 'ms' }} aria-pressed={puesta} data-tip={puesta ? 'Sacar' : undefined} onClick={() => onObjecion([caso], puesta ? null : o.id)}>
-                        <o.Icono size={15} aria-hidden="true" />{o.label}
+                    <button key={o.id} type="button" className={'pt-paso' + (ia ? ' pt-paso--ia' : '')} style={{ '--c': o.c, '--d': i * 30 + 'ms' }} aria-pressed={puesta || ia} data-tip={ia ? 'La clasificó la IA|Tocala para confirmarla o elegí la otra.' : puesta ? 'Sacar' : undefined} onClick={() => onObjecion([caso], puesta ? null : o.id)}>
+                        <o.Icono size={15} aria-hidden="true" />{o.label}{ia && <Sparkles size={13} aria-label="IA" />}
                     </button>
                 );
             })}

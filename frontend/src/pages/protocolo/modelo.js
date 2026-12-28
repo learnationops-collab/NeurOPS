@@ -58,13 +58,15 @@ const RESULTADOS = {
 /** {label, Icono, c} de la última call; null si no hay. */
 export const resultadoDe = (caso) => (caso.resultado?.label ? RESULTADOS[caso.resultado.key] || { label: caso.resultado.label, Icono: Phone, c: 'var(--idle)' } : null);
 // De qué tipo fue la objeción (ADR-W690): el closer lo elige al reportar «No cerró» y acá se marca o se corrige.
-export const OBJECIONES = [
+export const TIPOS_OBJECION = [
     { id: 'logistica', label: 'Logística', Icono: Route, c: 'var(--pt-contactado)' },
     { id: 'miedo', label: 'Miedo', Icono: Frown, c: 'var(--pt-agendada)' },
 ];
+// Las que clasificó la IA leyendo lo que escribió el closer van aparte, hasta que alguien las confirme (ADR-W691).
+export const OBJECIONES = [...TIPOS_OBJECION, ...TIPOS_OBJECION.map((o) => ({ ...o, id: o.id + '_ia', label: o.label + ' · IA', de: o.id, corto: o.label }))];
 const SIN_CLASIFICAR = { label: 'Sin clasificar', Icono: CircleDashed, c: 'var(--text-muted)' };  // está escrita, falta el tipo
 const SIN_OBJECION = { label: 'Sin objeción', Icono: Minus, c: 'var(--text-muted)' };
-/** {id?, label, Icono, c}: sin `id`, todavía no tiene tipo. */
+/** {id?, label, Icono, c, de?, corto?}: sin `id`, todavía no tiene tipo; con `de` (el tipo a mano), la puso la IA. */
 export const objecionDe = (caso) => OBJECIONES.find((o) => o.id === caso.objecion_tipo) || (caso.objecion ? SIN_CLASIFICAR : SIN_OBJECION);
 const ordenObjecion = (c) => [...OBJECIONES, SIN_CLASIFICAR, SIN_OBJECION].indexOf(objecionDe(c));
 /** Segmento del lead, con las letras y colores de Agendas. Alfa junta las estrategias Alfa y Decide solo. */
@@ -205,18 +207,23 @@ export function enTramo(caso, tramo) {
     const t = new Date(caso.fecha).getTime();
     return (tramo.desde == null || t >= tramo.desde) && (tramo.fin == null || t < tramo.fin);
 }
+// Filtrar por esto muestra a todos los que hay, toquen hoy o no: a quien ya se contactó no lo esconde «Pendientes».
+const LIBRES = ['etapa', 'objecion'];
 /** ¿Pasa por «Pendientes», la búsqueda y los filtros? Cada filtro es una lista: alcanza con ser una de las elegidas.
  *  `salvo`: un filtro que no se mira (para contar sus propias opciones). */
 export function pasa(caso, { cuales, q, filtros }, salvo = null) {
-    if (cuales === 'toca' && salvo !== 'etapa' && !caso.toca) return false;
+    if (cuales === 'toca' && !LIBRES.includes(salvo) && !caso.toca) return false;
     if (q) {
         const t = plano(q), n = soloDigitos(q);
         if (!plano(caso.nombre).includes(t) && !plano(caso.ig).includes(t) && !plano(caso.email).includes(t) && !(n.length > 2 && soloDigitos(caso.telefono).includes(n))) return false;
     }
     return Object.entries(filtros || {}).every(([k, v]) => k === salvo || !v?.length || !DIMENSIONES[k] || v.includes(DIMENSIONES[k].de(caso)));
 }
-/** Filtrar por etapas muestra a todos los que están ahí, toquen hoy o no; sin etapas vuelve a lo pendiente. */
-export const conEtapas = (vista, lista) => ({ cuales: lista.length ? 'todas' : 'toca', filtros: { ...vista.filtros, etapa: lista } });
+/** El cambio de un filtro. Los de `LIBRES` apagan «Pendientes» mientras tengan algo elegido. */
+export function conFiltro(vista, k, lista) {
+    const filtros = { ...vista.filtros, [k]: lista };
+    return LIBRES.includes(k) ? { filtros, cuales: LIBRES.some((x) => filtros[x]?.length) ? 'todas' : 'toca' } : { filtros };
+}
 /** ¿Hay algo puesto además de «Pendientes»? */
 export const hayFiltros = (vista) => !!vista.q || Object.values(vista.filtros || {}).some((v) => v?.length);
 /** Las opciones de un filtro con cuántos hay de cada una; las elegidas siguen aunque queden en cero. */

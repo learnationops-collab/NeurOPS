@@ -6124,3 +6124,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** el filtro suma «Objeción» (Logística, Miedo, Sin clasificar, Sin objeción) y la tabla, una columna donde se elige el tipo; también se marca desde el panel de la persona y para varias filas tildadas, con «Deshacer». Marcar no toca lo que escribió el closer: agrega una fila `objecion_tipo` a la agenda, y el tipo vigente es lo último que se dijo, en el reporte o acá. Vale la objeción de la última llamada que tenga una, aunque después haya faltado a otra.
 - **Qué se pierde (nombrado):** nada. Una llamada puede quedar con tipo y sin objeción escrita; esas no aparecen como objeción en los demás paneles, que leen el texto.
 - **Consecuencias:** sin migración. El tipo se lee en cada pedido, fuera de lo que el servidor recuerda de la lista: lo que marca alguien lo ve el resto al recargar.
+
+## ADR-W691: en Cash Protocol, lo que marcó el equipo y lo que clasificó la IA se ven por separado
+
+- **Fecha:** 28/12/2026 · **Estado:** vigente · **Enmienda:** ADR-W690. **Subsistema:** Cash Protocol (`pages/protocolo/`, `POST /objecion`), `objeciones_service` (`CLAVES`, `vigentes`, `clasificar`).
+- **Contexto:** Mario filtró por Logística y por Miedo y le dio 0. Las seis objeciones con tipo existían, pero esas personas ya estaban en «Contactado» y «Pendientes», que viene prendido, las escondía. Además pidió que la IA clasifique las escritas sin tipo y poder ver aparte unas y otras.
+- **Decisión:** elegir una objeción muestra a todos los que la tienen, en cualquier etapa: apaga «Pendientes» mientras el filtro está puesto, como ya hacía «Etapa», y las cuentas de las opciones tampoco lo usan. El tipo que puso la IA se guarda con `payload.ia` y se lee como otra clave (`logistica_ia`, `miedo_ia`): cuatro opciones en el filtro, con borde punteado y chispas en la tabla. Tocar una de la IA la confirma o la corrige y pasa a ser del equipo. Si el texto no da un motivo, queda sin clasificar.
+- **Criterio:** logística es plata, tarjeta, consultarlo con alguien o hacer cuentas; miedo es no animarse a invertir o a comprometerse, o dudar de que funcione.
+- **Consecuencias:** sin migración. La clasificación de las escritas hasta hoy se cargó una vez, a mano; las nuevas llegan con el tipo que elige el closer al reportar.

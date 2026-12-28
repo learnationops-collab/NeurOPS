@@ -173,7 +173,7 @@ def objecion(protocolo):
     datos = request.get_json(silent=True) or {}
     ids = [int(i) for i in (datos.get('client_ids') or []) if str(i).isdigit()][:TOPE_LOTE]
     tipo = datos.get('tipo')
-    if not ids or (tipo is not None and tipo not in objeciones_service.TIPOS):
+    if not ids or (tipo is not None and tipo not in objeciones_service.CLAVES):
         return jsonify({'message': 'Falta a quién o qué objeción marcar.'}), 400
     agendas = datos.get('agendas') or {}
     pedidas = {cid: int(agendas[str(cid)]) for cid in ids if str(agendas.get(str(cid)) or '').isdigit()}

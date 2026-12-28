@@ -6,7 +6,7 @@ import { Button, EmptyState, IconButton, BRAND_AURA } from '../../components/sta
 import Tabla from './Tabla';
 import { Pasos } from './Acciones';
 import { Puestos } from './Filtro';
-import { OBJECIONES, PROTOCOLOS, agrupar, bajaPrimero, hayFiltros, ordenar } from './modelo';
+import { PROTOCOLOS, TIPOS_OBJECION, agrupar, bajaPrimero, hayFiltros, ordenar } from './modelo';
 
 /** `casos`: la lista sin filtrar; `filas`: las que pasan el filtro. */
 export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVista, onLimpiar, periodo, onPeriodo, mias, equipo, onAsignar, onObjecion, abierto, onAbrir, onPaso, tope }) {
@@ -41,7 +41,7 @@ export default function Bandeja({ protocolo, casos, filas: pasan, vista, setVist
                         <Pasos casos={tildados} protocolo={protocolo} onPaso={(etapa, op) => paso(tildados, etapa, op)} />
                         <span className="pt-lote-ico">
                             <IconButton size="sm" label="Marcar con nota" data-tip="Marcar con nota" icon={<StickyNote size={15} aria-hidden="true" />} onClick={() => paso(tildados, null, { conNota: true })} />
-                            {protocolo === 'cash' && OBJECIONES.map((o) => <IconButton key={o.id} size="sm" label={`Objeción: ${o.label}`} data-tip={`Objeción|${o.label}`} icon={<o.Icono size={15} style={{ color: o.c }} aria-hidden="true" />} onClick={() => { onObjecion(tildados, o.id); soltar(); }} />)}
+                            {protocolo === 'cash' && TIPOS_OBJECION.map((o) => <IconButton key={o.id} size="sm" label={`Objeción: ${o.label}`} data-tip={`Objeción|${o.label}`} icon={<o.Icono size={15} style={{ color: o.c }} aria-hidden="true" />} onClick={() => { onObjecion(tildados, o.id); soltar(); }} />)}
                             {yo && tildados.some((c) => c.asignado_id !== yo.id) && <IconButton size="sm" label="Asignármelas" data-tip="Asignármelas|Pasan a tu lista." icon={<UserPlus size={15} aria-hidden="true" />} onClick={() => { onAsignar(tildados, yo.id); soltar(); }} />}
                             {yo && tildados.some((c) => c.asignado_id === yo.id) && <IconButton size="sm" label="Desasignármelas" data-tip="Desasignármelas|Quedan sin asignar." icon={<UserMinus size={15} aria-hidden="true" />} onClick={() => { onAsignar(tildados.filter((c) => c.asignado_id === yo.id), null); soltar(); }} />}
                         </span>

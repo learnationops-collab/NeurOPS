@@ -18,7 +18,7 @@ import PanelPersona from './PanelPersona';
 import { Links, VentanaPaso } from './Acciones';
 import { conTransicion, useCasos } from './useCasos';
 import { tramoDe } from './tramos';
-import { conEtapas, enTramo, equipoDe, etapaDe, pasa } from './modelo';
+import { conFiltro, enTramo, equipoDe, etapaDe, pasa } from './modelo';
 import '../agendas_v2/thalamus.css';
 import '../agendas_v2/secciones/stats/stats.css';
 import '../agendas_v2/secciones/agendas/agendas.css';
@@ -104,7 +104,7 @@ export default function ProtocoloPage() {
     const onPeriodo = protocolo === 'cash' ? (p) => setApp({ periodo: p }) : null;
     const limpiar = () => { setQ(''); setGuardada({ filtros: {}, cuales: 'toca' }); onPeriodo?.(APP.periodo); };
     const etapasPuestas = vista.filtros.etapa || NADA;
-    const conEtapa = (id) => { const n = etapaDe(id).label; setGuardada(conEtapas(vista, etapasPuestas.includes(n) ? etapasPuestas.filter((x) => x !== n) : [...etapasPuestas, n])); };
+    const conEtapa = (id) => { const n = etapaDe(id).label; setGuardada(conFiltro(vista, 'etapa', etapasPuestas.includes(n) ? etapasPuestas.filter((x) => x !== n) : [...etapasPuestas, n])); };
 
     const persona = abierto && abierto.p === protocolo ? todos.find((c) => c.id === abierto.id) : null;
     const abrir = useCallback((id) => conTransicion(() => setAbierto((a) => (a && a.id === id && a.p === protocolo ? null : { p: protocolo, id }))), [protocolo]);

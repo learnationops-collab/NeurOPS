@@ -1,7 +1,7 @@
 // La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
 // se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, StickyNote, UserX } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, StickyNote, UserX } from 'lucide-react';
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
 import { useProceso } from './Acciones';
@@ -46,14 +46,15 @@ export function UltimaCall({ caso }) {
     return <span className="ag-estado" style={{ '--c': r.c }}><i><r.Icono size={13} aria-hidden="true" /></i><span>{r.label}<em className="num">{fechaCorta(caso.fecha)}</em></span></span>;
 }
 
-const TIPOS = [...OBJECIONES.map((o) => ({ value: o.id, label: o.label, icon: <o.Icono size={14} style={{ color: o.c }} aria-hidden="true" /> })),
+// La de la IA solo está en la lista de quien la tiene: elegir la de al lado la confirma o la corrige.
+const TIPOS = [...OBJECIONES.map((o) => ({ value: o.id, label: o.label, short: o.de && <span className="pt-obj-ia">{o.corto}<Sparkles size={11} aria-label="IA" /></span>, icon: <o.Icono size={14} style={{ color: o.c }} aria-hidden="true" /> })),
     { value: '', label: 'Sin clasificar', short: 'Marcar', icon: <CircleDashed size={14} style={{ color: 'var(--text-muted)' }} aria-hidden="true" /> }];
 /** Si la objeción fue logística o de miedo: tocarla la marca. Al pasar el mouse se lee lo que escribió el closer. */
 function Objecion({ caso, onObjecion }) {
     const o = objecionDe(caso), dicho = caso.objecion?.replace(/\|/g, '/');
     return (
-        <span className={'pt-obj' + (o.id ? ' pt-obj--puesta' : caso.objecion ? ' pt-obj--falta' : '')} style={{ '--c': o.c }} data-tip={dicho ? `${o.id ? o.label : 'Objeción'}|${dicho.length > 220 ? dicho.slice(0, 220) + '…' : dicho}` : o.id ? `Objeción|${o.label}` : 'Marcar la objeción'} onClick={parar} onKeyDown={parar}>
-            <Select size="sm" label={`Objeción de ${caso.nombre || 'la persona'}`} value={o.id || ''} options={TIPOS} onChange={(v) => onObjecion([caso], v || null)} />
+        <span className={'pt-obj' + (o.id ? ' pt-obj--puesta' + (o.de ? ' pt-obj--ia' : '') : caso.objecion ? ' pt-obj--falta' : '')} style={{ '--c': o.c }} data-tip={dicho ? `${o.id ? o.label : 'Objeción'}|${dicho.length > 220 ? dicho.slice(0, 220) + '…' : dicho}` : o.id ? `Objeción|${o.label}` : 'Marcar la objeción'} onClick={parar} onKeyDown={parar}>
+            <Select size="sm" label={`Objeción de ${caso.nombre || 'la persona'}`} value={o.id || ''} options={TIPOS.filter((t) => t.value === (o.id || '') || !t.value.endsWith('_ia'))} onChange={(v) => onObjecion([caso], v || null)} />
         </span>
     );
 }

@@ -194,7 +194,7 @@ def cuotas(usuario, ver_todas=False, hoy=None):
 
 
 def _con_objecion(filas):
-    """La objeción de cada persona y su tipo (logística o miedo): los de su última llamada que tenga alguno.
+    """La objeción de cada persona y su tipo (logística o miedo; con `_ia` si lo puso la IA): los de su última llamada que tenga alguno.
     `objecion_de` es la agenda a la que se le marca. Se lee en cada pedido: lo que alguien marca se ve al instante."""
     from app.services import objeciones_service
 

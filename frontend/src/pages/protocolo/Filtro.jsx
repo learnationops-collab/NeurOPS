@@ -7,7 +7,7 @@ import { FilterGroup, FilterMenu, FilterOptions } from '../../components/standar
 import { Bandera } from '../agendas_v2/ui/base';
 import { Calendario } from './Periodo';
 import { LetraSegmento, Nivel } from './Tabla';
-import { COLUMNAS, OBJECIONES, bajaPrimero, conEtapas, dimensionesDe, etapaDe, etapasDe, objecionDe, opcionesDe, pasa, resultadoDe } from './modelo';
+import { COLUMNAS, OBJECIONES, bajaPrimero, conFiltro, dimensionesDe, etapaDe, etapasDe, objecionDe, opcionesDe, pasa, resultadoDe } from './modelo';
 import { textoDe } from './tramos';
 
 const TODO = { k: 'todo' };
@@ -15,8 +15,8 @@ const VISTA = 'vista';
 const juntos = (v) => (v.length > 2 ? `${v.slice(0, 2).join(', ')} +${v.length - 2}` : v.join(', '));
 const corto = (k, v) => (k === 'segmento' ? v.map((x) => x.replace('Segmento ', '')) : v);
 const dimsDe = (protocolo, mias) => dimensionesDe(protocolo).filter((d) => !(mias && d.k === 'asignado'));
+const AYUDA_OBJECION = { 'Logística': 'La marcó el closer o el equipo', 'Miedo': 'La marcó el closer o el equipo', 'Logística · IA': 'La clasificó la IA leyendo lo que escribió el closer', 'Miedo · IA': 'La clasificó la IA leyendo lo que escribió el closer', 'Sin clasificar': 'Está escrita, pero no dice el motivo' };
 const elegidasDe = (vista, k) => vista.filtros?.[k] || [];
-const cambio = (vista, k, lista) => (k === 'etapa' ? conEtapas(vista, lista) : { filtros: { ...vista.filtros, [k]: lista } });
 
 /** El ícono de una opción, el mismo que lleva en la tabla. */
 function Marca({ k, caso }) {
@@ -38,11 +38,11 @@ function Opciones({ d, protocolo, casos, vista, setVista }) {
         return etapasDe(protocolo, Object.fromEntries(hay.map((o) => [o.caso?.etapa, o.count]))).map((e) => hay.find((o) => o.value === e.label) || { value: e.label, count: 0, caso: { etapa: e.id } });
     }, [casos, vista, d.k, protocolo]);
     const max = Math.max(1, ...opciones.map((o) => o.count));
-    const tocar = (v) => setVista(cambio(vista, d.k, elegidas.includes(v) ? elegidas.filter((x) => x !== v) : [...elegidas, v]));
+    const tocar = (v) => setVista(conFiltro(vista, d.k, elegidas.includes(v) ? elegidas.filter((x) => x !== v) : [...elegidas, v]));
     return (
         <div className="pt-ops" role="group" aria-label={d.label}>
             {opciones.map((o, i) => (
-                <button key={o.value} type="button" className="pt-op" aria-pressed={elegidas.includes(o.value)} style={{ '--w': (o.count / max) * 100 + '%', '--d': Math.min(i, 12) * 18 + 'ms' }} onClick={() => tocar(o.value)}>
+                <button key={o.value} type="button" className="pt-op" data-tip={AYUDA_OBJECION[o.value]} aria-pressed={elegidas.includes(o.value)} style={{ '--w': (o.count / max) * 100 + '%', '--d': Math.min(i, 12) * 18 + 'ms' }} onClick={() => tocar(o.value)}>
                     <span className="pt-op-t" aria-hidden="true"><Check size={12} /></span>
                     <Marca k={d.k} caso={o.caso} />
                     <span className="trunc">{o.value}</span>
@@ -90,7 +90,7 @@ export function Puestos({ protocolo, casos, vista, setVista, periodo, onPeriodo,
     const soloToca = vista.cuales === 'toca';
     const chips = [
         ...(onPeriodo && periodo.k !== 'todo' ? [{ k: 'periodo', n: 'Última call', t: textoDe(periodo), sacar: () => onPeriodo(TODO) }] : []),
-        ...dimsDe(protocolo, mias).filter((d) => elegidasDe(vista, d.k).length).map((d) => ({ k: d.k, n: d.label, t: juntos(corto(d.k, elegidasDe(vista, d.k))), sacar: () => setVista(cambio(vista, d.k, [])) })),
+        ...dimsDe(protocolo, mias).filter((d) => elegidasDe(vista, d.k).length).map((d) => ({ k: d.k, n: d.label, t: juntos(corto(d.k, elegidasDe(vista, d.k))), sacar: () => setVista(conFiltro(vista, d.k, [])) })),
     ];
     return (
         <div className="pt-puestos" role="group" aria-label="Filtros puestos">
