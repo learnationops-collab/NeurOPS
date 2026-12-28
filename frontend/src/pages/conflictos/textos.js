@@ -1,4 +1,5 @@
 export const TIPOS = {
+    anuncio: { label: 'Sin anuncio', color: 'var(--ln-brand-2)' },
     cobranza: { label: 'Cobranza', color: 'var(--ln-brand-2)' },
     cobro: { label: 'Cobro sin venta', color: 'var(--ln-warning)' },
     datos: { label: 'Datos', color: 'var(--ln-info)' },

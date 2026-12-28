@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import RendimientoWorkshop from '../../marketing/anuncios/RendimientoWorkshop';
 import { mensajeDeError, pedirTablero } from '../../marketing/anuncios/marketingApi';
 import { SelectorBase, useBaseDeConteo } from '../../marketing/anuncios/baseDeConteo';
 import { useDatosCacheados } from '../../../../services/cacheDeVistas';
+import { abrirEtiquetar } from '../../../../ventanas/herramientas/marketing/abrir';
 import { EnCabecera } from '../components/CabeceraWorkshop';
 import '../../../../components/dashboard/pareja.css';
 import '../../marketing/anuncios/anuncios.css';
@@ -18,7 +18,6 @@ import '../../marketing/anuncios/anuncios.css';
  * (`rango`, ver `ventanaDeSeleccion`, 02/12/2026): antes tenía su propio período.
  */
 const RendimientoTab = ({ rango }) => {
-    const navigate = useNavigate();
     const [version, setVersion] = useState(0);
     const { base, elegirBase } = useBaseDeConteo();
     const recargar = useCallback(() => setVersion((v) => v + 1), []);
@@ -45,7 +44,7 @@ const RendimientoTab = ({ rango }) => {
                 <RendimientoWorkshop desde={rango.desde} hasta={rango.hasta} moneda={datos?.moneda}
                     embudos={datos ? datos.embudos || [] : (fallo ? [] : null)} fuente={fuente}
                     cuentas={datos?.meta?.cuentas || []} version={version} base={base}
-                    irAMeta={() => navigate('/admin/marketing?tab=meta')} />
+                    irAMeta={() => abrirEtiquetar(rango)} />
             </div>
         </div>
     );

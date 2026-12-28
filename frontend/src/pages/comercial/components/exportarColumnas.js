@@ -110,6 +110,8 @@ export const PARTES_POR_COLUMNA = {
         { valor: porOrden },
         { sub: 'cobros', header: 'Cobros', valor: (f) => aNumero(f.cobros) },
     ],
+    acordado: [{ valor: porOrden }],
+    primer_pago: [{ valor: (f) => diaIso(f.primer_pago) }],
     // La celda escribe «—» cuando no debe nada; el archivo, 0: es un número que se va a sumar.
     deuda: [{ valor: porOrden }],
     // La celda de la próxima cuota junta el estado del cliente, su baja y la cuota: en el archivo
@@ -173,7 +175,7 @@ export const partesDe = (col) => (PARTES_POR_COLUMNA[col.key] || [{ valor: (f) =
  */
 export const columnasExportables = (def) => {
     const vistas = new Set();
-    return [...(def?.cols || []), ...(def?.colsAcademia || [])].flatMap(col => {
+    return [...(def?.cols || []), ...(def?.colsNuevos || []), ...(def?.colsAcademia || [])].flatMap(col => {
         if (vistas.has(col.key)) return [];
         vistas.add(col.key);
         return partesDe(col);

@@ -33,11 +33,7 @@ import InboxRoutes from './pages/inbox/InboxRoutes';
 import CopilotoRoutes from './pages/copiloto/CopilotoRoutes';
 import CatalogoUi from './pages/ui/Catalogo';
 import AgendasV2Publica from './pages/agendas_v2/AgendasV2Publica';
-import UnattributedLeadsPage from './pages/admin/marketing/UnattributedLeadsPage';
 
-import AdminSalesHubPage from './pages/admin/reports/AdminSalesHubPage';
-import AdminMarketingHubPage from './pages/admin/marketing/AdminMarketingHubPage';
-import TodosPage from './pages/admin/marketing/TodosPage';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import ProtocoloPage from './pages/protocolo/ProtocoloPage';
@@ -233,16 +229,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/admin/ventas"
-              element={
-                <ProtectedRoute roles={['admin', 'director_comercial']}>
-                  <MainLayout>
-                    <AdminSalesHubPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            {/* Pantallas viejas retiradas el 28/12/2026 (ADR-W692): cada link lleva a donde quedó lo suyo. */}
+            <Route path="/admin/ventas" element={<Navigate replace to="/admin/comercial" />} />
             {/* /finanzas: el mismo tablero con solo Finanzas y Payroll en el dock, la vista Finances
                 (08/10/2026), aparte del dashboard de la dirección comercial, que ya no las trae.
                 SIN MainLayout, como /admin/comercial. Los links viejos (/admin/finance, /admin/payroll
@@ -264,24 +252,14 @@ function App() {
               path="/admin/payroll"
               element={<Navigate to="/finanzas?s=payroll" replace />}
             />
-            <Route
-              path="/admin/todos"
-              element={
-                <ProtectedRoute roles={['admin', 'director_marketing']}>
-                  <MainLayout>
-                    <TodosPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/admin/todos" element={<Navigate replace to="/marketing" />} />
             <Route path="/admin/otras" element={<Navigate replace to="/marketing?s=otras" />} />
             {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
             <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />
             {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
             <Route path="/cash-protocol" element={<ProtectedRoute><ProtocoloPage /></ProtectedRoute>} />
             <Route path="/installments-protocol" element={<Navigate to="/cash-protocol?s=installments" replace />} />
-            {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent).
-                Convive con las pantallas de arriba hasta que cada sección se apruebe; reemplaza a «Marketing (nuevo)» (W443). */}
+            {/* Marketing unificado (ADR-W449): una vista con 5 secciones y su propio dock, sin MainLayout (como Talent). */}
             {/* Marketing › Producción (t5 de Ventas 17/12): Learnation Marketing en React. Entra quien tiene Learnation Marketing. */}
             <Route
               path="/marketing/produccion"
@@ -299,16 +277,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/admin/marketing"
-              element={
-                <ProtectedRoute roles={['admin', 'director_marketing']}>
-                  <MainLayout>
-                    <AdminMarketingHubPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/admin/marketing" element={<Navigate replace to="/marketing?s=setting" />} />
             {/* «Importaciones Sheets» se retiró el 10/10/2026: su «Ventas DB» siempre fallaba (la
                 sincronización desde la hoja está apagada) y su «Agendas DB» repetía Agendas. Los links
                 viejos llevan a Registros de Operaciones. */}
@@ -368,9 +337,7 @@ function App() {
             <Route path="/setter/agendas" element={<Navigate replace to="/setter/deck?step=agendas" />} />
             {/* El reporte del día es una sección del mazo (pages/reporte/, reporte único): la ruta vieja lleva ahí. */}
             <Route path="/closer/report" element={<Navigate replace to="/closer/deck?view=report" />} />
-            {/* /closer/stats (solo admin) dibujaba la misma pantalla que la pestaña Closers de
-                /admin/ventas: desde el 10/10/2026 lleva ahí. */}
-            <Route path="/closer/stats" element={<Navigate to="/admin/ventas" replace />} />
+            <Route path="/closer/stats" element={<Navigate replace to="/admin/comercial" />} />
             {/* Pantallas viejas del closer y del triage, retiradas el 28/12/2026 (ADR-W687): los links llevan al mazo. */}
             <Route path="/closer/dashboard" element={<Navigate replace to="/closer/deck?view=dashboard" />} />
             <Route
@@ -399,16 +366,7 @@ function App() {
             <Route path="/triage/formularios" element={<Navigate replace to="/triage/deck" />} />
             <Route path="/triage/report" element={<Navigate replace to="/triage/deck?view=report" />} />
 
-            <Route
-              path="/unattributed-leads"
-              element={
-                <ProtectedRoute roles={['admin', 'setter', 'closer']}>
-                  <MainLayout>
-                    <UnattributedLeadsPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/unattributed-leads" element={<Navigate replace to="/conflictos" />} />
 
 
 

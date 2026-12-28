@@ -185,11 +185,16 @@ const Celda = ({ fila, col }) => {
             );
         case 'pagado':
             return (
-                <span className="celda celda--num">
+                <span className="celda celda--num"
+                    title={(fila.pagos || []).map(p => [fmt.fecha(p.fecha), p.tipo, fmt.money(p.monto)].filter(Boolean).join(' · ')).join('\n') || undefined}>
                     {fmt.money(fila.pagado)}
                     <span className="celda-sub num">{fmt.plural(fila.cobros, 'cobro', 'cobros')}</span>
                 </span>
             );
+        case 'acordado':
+            return <span className="celda celda--num">{fmt.money(fila.acordado)}</span>;
+        case 'primer_pago':
+            return <span className="celda num">{fila.primer_pago ? fmt.fecha(fila.primer_pago) : '—'}</span>;
         case 'deuda':
             // Cero no se escribe "$0": un cliente que no debe nada es una fila que no hay que
             // mirar, y el guión la saca del camino.

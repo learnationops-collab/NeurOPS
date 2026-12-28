@@ -6132,3 +6132,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Decisión:** elegir una objeción muestra a todos los que la tienen, en cualquier etapa: apaga «Pendientes» mientras el filtro está puesto, como ya hacía «Etapa», y las cuentas de las opciones tampoco lo usan. El tipo que puso la IA se guarda con `payload.ia` y se lee como otra clave (`logistica_ia`, `miedo_ia`): cuatro opciones en el filtro, con borde punteado y chispas en la tabla. Tocar una de la IA la confirma o la corrige y pasa a ser del equipo. Si el texto no da un motivo, queda sin clasificar.
 - **Criterio:** logística es plata, tarjeta, consultarlo con alguien o hacer cuentas; miedo es no animarse a invertir o a comprometerse, o dudar de que funcione.
 - **Consecuencias:** sin migración. La clasificación de las escritas hasta hoy se cargó una vez, a mano; las nuevas llegan con el tipo que elige el closer al reportar.
+
+## ADR-W692: lo propio de las cuatro pantallas viejas pasa a su lugar y se retiran
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Marketing, dashboard comercial, Conflictos, rutas. Mockup aprobado: `docs/mockups/pantallas-viejas/`. **Completa** ADR-W687. **Enmienda** ADR-W360, W442 y W444.
+- **Contexto:** `/admin/ventas`, `/admin/todos`, `/admin/marketing` y `/unattributed-leads` seguían solo porque tenían algo que no estaba en otro lado. Los registros del 16 al 28/12 no muestran pedidos a las rutas del servidor que se borran acá.
+- **Decisión:**
+  - **Marketing:** Resumen suma la vista «Programas y segmentos». Setting › Analizar suma «Demora a la agenda» (`setting_demora_service`): cada cifra abre su lista.
+  - **Reportes:** Reportar › Historial suma «Equipo» para la dirección: los reportes del día, quién falta, ver la tarjeta, reenviar a Discord, eliminar y, en los de setters, corregir.
+  - **Clientes:** el chip «Nuevos en el período», con primer pago y acordado (lo pagado más la deuda).
+  - **Conflictos:** suma las ventas sin anuncio de los últimos 30 días (`sin_anuncio_service`). No se guardan: se calculan con la regla de Marketing (`claves_de_cobros`), y se guarda un `Conflicto` de tipo `anuncio` recién al decidir. La dirección y Operaciones ven todas; el closer, las suyas.
+  - Las rutas viejas redirigen a su reemplazo. Se borran las pantallas y las rutas y servicios que solo ellas usaban.
+- **Qué se pierde (nombrado):** Rendimiento conversacional con su administrador de mensajes de ManyChat (la rama de cada mensaje queda como está), «Dirección» con los talleres fríos contra calientes, y el tablero propio del closer, que ya no tenía entrada. Las agendas sin palabra clave no van a Conflictos: las completa cada setter en «Mis agendas».
+- **Consecuencias:** sin migración; las tablas quedan con sus datos (`marketing_referencias` y `conversational_messages` ya no se editan desde ninguna pantalla). Se borran las pruebas de lo retirado.

@@ -27,7 +27,7 @@ así que no entra en la tasa.
 
 Los totales del v1 se siguen llenando (`inbox_entrantes`, `not_lead`, `inbox_leads`,
 `funnel_qualification`, `funnel_agenda`, aperturas enviadas), así que lo que ya leía esas columnas
-—la Vista General de /admin/ventas, Discord, el historial— sigue cuadrando con un reporte v2.
+—Discord, el historial— sigue cuadrando con un reporte v2.
 
 Etapas agregadas a Conversión desde el editor (ADR-W307): cada una es una columna más del embudo y de los
 follow-ups, con el id de la fase como clave. No tienen columna propia en la tabla: van en `extra_stages`

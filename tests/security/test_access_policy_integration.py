@@ -88,12 +88,6 @@ def test_la_nomina_es_solo_de_quien_ve_finanzas(client, db, make_user, auth_head
                        json={}).status_code == 403
 
 
-def test_un_setter_no_puede_borrar_todos_los_registros_de_interaccion(client, db, make_user, auth_headers):
-    respuesta = client.delete('/api/conversational/records/clear', headers=auth_headers(make_user(role='setter')))
-
-    assert respuesta.status_code == 403
-
-
 # --- La ingesta de n8n y Apps Script ------------------------------------------------------------
 
 def test_un_anonimo_no_puede_inyectar_ventas(client, db, ingesta):

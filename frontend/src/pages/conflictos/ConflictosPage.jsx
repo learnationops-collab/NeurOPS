@@ -15,6 +15,12 @@ const ESTADOS = [
     { value: 'cerrado', label: 'Cerrados' },
 ];
 
+const FILTROS = [
+    { value: 'todos', label: 'Todos' },
+    { value: 'anuncio', label: 'Sin anuncio' },
+    { value: 'pagos', label: 'Pagos y datos' },
+];
+
 /** Cada caso en una fila: de dónde viene con fecha, para que el closer lo ubique sin buscar el número. */
 const Fila = ({ c, activo, onElegir, conResponsable }) => {
     const tipo = TIPOS[c.tipo] || TIPOS.datos;
@@ -42,13 +48,23 @@ const Resumen = ({ r }) => (
 const ConflictosPage = () => {
     const c = useConflictos();
     const [ficha, setFicha] = useState(null);
-    const casos = c.lista?.casos;
+    const [filtro, setFiltro] = useState('todos');
+    const todos = c.lista?.casos;
+    const conAnuncio = todos?.filter(x => x.tipo === 'anuncio').length || 0;
+    // El filtro aparece solo si hay de los dos: con uno solo no hay nada que separar.
+    const mezcla = conAnuncio > 0 && conAnuncio < todos.length;
+    const casos = !mezcla || filtro === 'todos' ? todos : todos.filter(x => (x.tipo === 'anuncio') === (filtro === 'anuncio'));
     const conResponsable = !!c.lista?.ve_todos;
 
     return (
         <div className="cf-pagina">
             <PageHeader title="Conflictos" logo={<Scale size={22} aria-hidden="true" />}
-                actions={<Segmented value={c.estado} options={ESTADOS} onChange={c.setEstado} size="sm" />} />
+                actions={(
+                    <>
+                        {mezcla && <Segmented value={filtro} options={FILTROS} onChange={setFiltro} size="sm" label="Tipo de caso" />}
+                        <Segmented value={c.estado} options={ESTADOS} onChange={c.setEstado} size="sm" label="Estado" />
+                    </>
+                )} />
 
             {c.lista
                 ? <Resumen r={c.lista.resumen} />
@@ -81,7 +97,8 @@ const ConflictosPage = () => {
 
                 {c.elegido && (
                     <aside className="cf-lado" aria-label="Detalle del caso">
-                        <CasoDetalle caso={c.detalle} onAbrirFicha={setFicha} onCerrar={c.cerrar} onReabrir={c.reabrir} />
+                        <CasoDetalle caso={c.detalle} onAbrirFicha={setFicha} onCerrar={c.cerrar} onReabrir={c.reabrir}
+                            onAsignar={c.asignar} onDescartar={c.descartar} />
                     </aside>
                 )}
             </div>

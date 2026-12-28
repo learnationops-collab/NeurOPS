@@ -19,7 +19,6 @@ agendar en el período o, si agendó antes, la que el setter le puso a la llamad
 from collections import Counter, defaultdict
 from datetime import datetime, time
 
-from app import db
 from app.models import Appointment
 from app.services import anuncios_service, paises_lectura
 
@@ -203,15 +202,3 @@ def _total_de(desde, hasta, fuente):
     cash = _cash_de_cierres({u for u, p in por_persona.items() if p['cierre']}, desde)
     c = _sumar(list(por_persona), por_persona, cash)
     return {**c, 'cash_cierres': _r(c['cash_cierres'])}
-
-
-def general(desde, hasta):
-    """Todos › Resumen (Mario, 17/12/2026): las cifras de cierre de las llamadas de Setting y Workshop juntas (una persona con
-    llamadas de las dos cuenta una vez) y de cada una, para comparar el close rate con la misma base que sus Dashboards.
-    `comisiones`: las de cada fuente, para el ROI (Workshop no tiene setter)."""
-    from app.services.commission_service import CLOSER_RATE, SETTER_RATE
-    return {'desde': desde.isoformat(), 'hasta': hasta.isoformat(),
-            'total': _total_de(desde, hasta, ('setting', 'workshop')),
-            'por_fuente': {f: _total_de(desde, hasta, f) for f in ('setting', 'workshop')},
-            'comisiones': {'setting': {'closer': CLOSER_RATE, 'setter': SETTER_RATE},
-                           'workshop': {'closer': CLOSER_RATE, 'setter': 0}}}

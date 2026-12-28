@@ -22,8 +22,6 @@ ROLES = ['admin', 'operator', 'closer', 'setter', 'triage', 'director_comercial'
 RUTAS_DE_INGESTA = {
     ('POST', '/api/public/financial-sales'),
     ('GET', '/api/public/clients/search'),
-    ('POST', '/api/public/clients/follow-up'),
-    ('GET', '/api/public/new-clients'),
 }
 
 
@@ -117,19 +115,11 @@ MATRIZ = {
     ('POST', '/api/public/financial-sales/1/toggle-payroll-exclusion'): {'admin', 'director_comercial'},
     ('DELETE', '/api/public/financial-sales/1'): {'admin', 'director_comercial', 'operator'},
     ('GET', '/api/public/financial-sales'): {'admin', 'director_comercial', 'operator'},
-    # La lista de anuncios la lee tambien la bandeja «Sin anuncio» de closers y setters.
-    ('GET', '/api/public/ads'): {'admin', 'director_marketing', 'closer', 'setter'},
     ('POST', '/api/public/closer-report'): {'admin', 'closer'},
     ('POST', '/api/public/setter-report'): {'admin', 'setter'},
     ('POST', '/api/public/triage-report'): {'admin', 'triage'},
-    ('DELETE', '/api/conversational/records/clear'): {'admin', 'director_comercial'},
-    # Marketing › Conversaciones administra el catálogo de mensajes del flujo de ManyChat (16/10/2026).
-    ('POST', '/api/conversational/messages'): {'admin', 'director_comercial', 'director_marketing', 'setter'},
-    ('GET', '/api/conversational/stats/conversational'): {'admin', 'director_comercial', 'director_marketing', 'setter'},
     ('PUT', '/api/marketing/entrantes/lead/1/calificacion'): {'admin', 'director_comercial', 'director_marketing'},
     ('GET', '/api/triage/tracker'): {'admin', 'director_comercial'},
-    ('POST', '/api/public/lead-roadmap/update-client'):
-        {'admin', 'closer', 'director_comercial', 'operator', 'setter', 'triage'},
 }
 
 

@@ -1,0 +1,24 @@
+/* Reportar › Historial › Equipo (ADR-W692). El acordeón es el del historial (`hist-*`, comercial.css). */
+.dc-shell .rep-eq-filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); }
+.dc-shell .rep-eq-de { margin-bottom: var(--s4); }
+.dc-shell .rep-eq-dia { display: grid; gap: var(--s2); margin-bottom: var(--s5, 24px); }
+.dc-shell .rep-eq-dia > h2, .dc-shell .rep-eq-dia > p { margin: 0; }
+.dc-shell .rep-eq-quien { display: grid; min-width: 130px; }
+.dc-shell .rep-eq-res { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-muted); }
+.dc-shell .rep-eq-res b { color: var(--text-on-surface); }
+.dc-shell .rep-eq-flecha { flex: none; color: var(--text-muted-40); transition: transform .2s ease; }
+.dc-shell .rep-eq-cab[aria-expanded="true"] .rep-eq-flecha { transform: rotate(90deg); }
+.dc-shell .rep-eq-det { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); margin: 0; }
+.dc-shell .rep-eq-det dt { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.dc-shell .rep-eq-det dd { margin: 0; font-size: 16px; font-weight: 800; }
+.dc-shell .rep-eq-acc { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dc-shell .rep-eq-form { display: grid; gap: var(--s4); }
+.dc-shell .rep-eq-form fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s2) var(--s3); margin: 0; padding: 0; border: 0; }
+.dc-shell .rep-eq-form legend { margin-bottom: 6px; }
+.dc-shell .rep-eq-form label { display: grid; gap: 4px; align-content: end; }
+@media (max-width: 640px) {
+    .dc-shell .rep-eq-cab { flex-wrap: wrap; }
+    .dc-shell .rep-eq-quien { flex: 1; }
+    .dc-shell .rep-eq-res { flex-basis: 100%; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .dc-shell .rep-eq-flecha { transition: none; } }

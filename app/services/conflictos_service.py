@@ -4,7 +4,8 @@ Cada caso dice de dónde viene con fecha (la venta o el pago que el closer recon
 que se cargó ese día: los campos de la venta y de cada pago tal como quedaron, las agendas y las notas del
 caso. La ficha del lead (Fulfillment, Academia, pagos) se abre aparte con su `person_uuid`.
 
-Lo ven la dirección y Operaciones (todos los casos) y cada responsable (los suyos).
+Lo ven la dirección y Operaciones (todos los casos) y cada responsable (los suyos). A los guardados se suman las
+ventas sin anuncio, que se calculan (`sin_anuncio_service`).
 """
 from datetime import datetime, timedelta
 
@@ -60,19 +61,23 @@ def fila(caso):
 
 
 def cuenta(usuario):
-    return _visibles(usuario).filter(Conflicto.estado == 'abierto').count()
+    from app.services import sin_anuncio_service
+    return _visibles(usuario).filter(Conflicto.estado == 'abierto').count() + sin_anuncio_service.cuenta(usuario)
 
 
 def listar(usuario, estado='abierto'):
+    from app.services import sin_anuncio_service
     q = _visibles(usuario)
     q = q.filter(Conflicto.estado.in_(CIERRES)) if estado == 'cerrado' else q.filter(Conflicto.estado == 'abierto')
     casos = q.order_by(Conflicto.origen_fecha.desc().nullslast(), Conflicto.id.desc()).all()
     abiertos = _visibles(usuario).filter(Conflicto.estado == 'abierto')
     semana = datetime.utcnow() - timedelta(days=7)
+    sin_anuncio = sin_anuncio_service.filas(usuario)
+    filas = [fila(c) for c in casos] + (sin_anuncio if estado != 'cerrado' else [])
     return {
-        'casos': [fila(c) for c in casos],
+        'casos': sorted(filas, key=lambda f: f['origen_fecha'] or '', reverse=True),
         'resumen': {
-            'abiertos': abiertos.count(),
+            'abiertos': abiertos.count() + len(sin_anuncio),
             'en_juego': sum(c.monto or 0 for c in abiertos.all()),
             'resueltos_semana': _visibles(usuario).filter(Conflicto.estado.in_(CIERRES),
                                                          Conflicto.resuelto_at >= semana).count(),
@@ -154,6 +159,13 @@ def cerrar(caso, datos, usuario):
 
 
 def reabrir(caso, usuario):
+    if caso.tipo == 'anuncio':
+        # «No vino de un anuncio» es la marca que lo saca de la lista: sin ella, el caso vuelve solo.
+        if caso.estado != 'descartado':
+            raise ErrorConflicto('Esta venta ya tiene su anuncio.')
+        db.session.delete(caso)
+        db.session.commit()
+        return {'id': None}
     caso.estado, caso.resuelto_por_id, caso.resuelto_at = 'abierto', None, None
     db.session.commit()
     return detalle(caso)

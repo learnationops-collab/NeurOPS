@@ -4,12 +4,12 @@ las conversaciones nuevas (con o sin flujo), qué respondieron los descalificado
 
 `que`: entrantes | respondieron | sin_respuesta | conversando | pendientes | cualificados | descalificados | desc_apertura | desc_setter |
 agendas | ventas | gasto | respuesta (valor = la clase) | conversaciones (valor = tipo, motivo o día) | pais (valor = código) |
-segmento (valor = A…D, sin). `clave`: solo los de esa palabra clave.
+segmento (valor = A…D, sin) | demora (valor = el tramo o `ventana`). `clave`: solo los de esa palabra clave.
 """
 from datetime import timedelta
 
 from app.services import fuentes_registros_service as registros
-from app.services import paises_lectura, segmentos_marketing_service
+from app.services import paises_lectura, segmentos_marketing_service, setting_demora_service
 from app.services import setting_analizar_conversaciones as conv
 from app.services import setting_analizar_service as servicio
 
@@ -108,6 +108,8 @@ def lista(que, desde, hasta, clave=None, valor=None):
     elif que == 'pais':
         columnas, filas = _pais(desde, hasta, clave, valor or paises_lectura.SIN)
         resumen = f"{len(filas):,} agendas de {paises_lectura.ETIQUETAS.get(valor, valor)}"
+    elif que == 'demora':
+        return setting_demora_service.lista(desde, hasta, valor)
     elif que == 'segmento':
         return segmentos_marketing_service.registros(hasta - timedelta(days=servicio.DIAS_SEGMENTOS), hasta, 'agendas',
                                                      valor or '', None, 'ninguno')

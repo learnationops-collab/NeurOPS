@@ -6,6 +6,8 @@ import { CircleDashed, CircleDot, LayoutDashboard, MessageCircle, Presentation }
 // ahora son herramientas de la sección (ADR-W462); un link viejo a `s=ajustes` cae en el Resumen.
 export const VISTAS = [
     { value: 'resultados', label: 'Resultados', pregunta: 'Cuánto gastamos y cuánto vuelve' },
+    // Solo en el Resumen (ADR-W692): lo que era «Todos» › Programas y segmentos.
+    { value: 'programas', label: 'Programas y segmentos', pregunta: 'Qué deja cada programa y cada segmento' },
     // Los rótulos en inglés (Mario, 10/12/2026, ADR-W498): Dashboard · Analysis · Leads. Los `value` siguen (los links viejos andan).
     { value: 'rendimiento', label: 'Dashboard', pregunta: 'Cuánto volvió, qué rinde y qué cortar' },
     // Solo en Setting (ADR-W486, W498): la tabla de palabras clave; lo demás que era de Analizar vive en Dashboard.
@@ -22,7 +24,7 @@ export const VISTAS = [
 ];
 
 export const SECCIONES = [
-    { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados'] },
+    { id: 'resumen', label: 'Resumen', Icono: LayoutDashboard, pregunta: 'Setting contra Workshop y el gasto por embudo', fuente: 'todas', vistas: ['resultados', 'programas'] },
     { id: 'setting', label: 'Setting', Icono: MessageCircle, fuente: 'setting', vistas: ['rendimiento', 'analizar', 'cambio', 'leads'] },
     { id: 'workshop', label: 'Workshop', Icono: Presentation, fuente: 'workshop', vistas: ['rendimiento', 'leads'] },
     // Lo orgánico (ADR-W608): las stories de Instagram con sus métricas, sus keywords y la pieza de LM.

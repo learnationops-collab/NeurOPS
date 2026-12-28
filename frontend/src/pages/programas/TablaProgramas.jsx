@@ -1,9 +1,10 @@
-import { CifraConCuenta, Panel } from '../../components/standard';
+import { Tags } from 'lucide-react';
+import { Button, CifraConCuenta, Panel } from '../../components/standard';
 import { Tip } from '../comercial/components/Shared';
 import { formatear } from '../admin/marketing/anuncios/metricas';
 
 /**
- * Por programa (Leadership 1395): una fila por AL, RR y SI (y «Otros» si cobró algo), con el total abajo. Cada cifra
+ * Por programa: una fila por AL, RR y SI (y «Otros» si cobró algo), con el total abajo. Cada cifra
  * abre su lista (`ver({ metrica, programa }, titulo)`); los %, costos y ROAS dicen su cuenta en el tooltip.
  */
 const COLUMNAS = [
@@ -13,11 +14,11 @@ const COLUMNAS = [
     { key: 'ticket', label: 'Ticket', tip: 'El de Analizar: lo cobrado (bruto) por cada venta nueva, con su primera cuota.' },
     { key: 'ltv', label: 'LTV', tip: 'Lo cobrado (neto) por cliente del programa, de todas sus ventas, hasta el fin del período.' },
     { key: 'cuotas', label: '% cobrado', tip: 'De las ventas del período: lo cobrado ÷ lo acordado. Sin las que no tienen total acordado (renovaciones, upsells) ni las canceladas.' },
-    { key: 'gasto', label: 'Gasto', tip: 'Meta Ads de las campañas etiquetadas con el programa en Marketing › Meta Ads.' },
+    { key: 'gasto', label: 'Gasto', tip: 'Meta Ads de las campañas etiquetadas con el programa.' },
     { key: 'cac', label: 'CAC', tip: 'Gasto ÷ compradores (personas distintas con venta nueva).' },
     { key: 'roas', label: 'ROAS', tip: 'New Cash ÷ gasto.' },
 ];
-const SIN_ETIQUETA = 'Falta etiquetar campañas|Ninguna campaña con gasto en el período está etiquetada con este programa. Se etiquetan en Marketing › Meta Ads.';
+const SIN_ETIQUETA = 'Falta etiquetar campañas|Ninguna campaña con gasto en el período está etiquetada con este programa. Se etiquetan con «Etiquetar campañas».';
 
 // `tip`: «Título|texto». Con `Tip` (el «i» de Analizar): el tooltip por `data-tip` no está montado en Dirección comercial.
 const Ayuda = ({ tip }) => {
@@ -79,15 +80,24 @@ const Fila = ({ f, moneda, ver, total = false }) => {
     );
 };
 
-const TablaProgramas = ({ datos, moneda, ver }) => {
+const TablaProgramas = ({ datos, moneda, ver, onEtiquetar }) => {
     const { general, sin_etiquetar: sin } = datos.gasto;
     const m = (v) => formatear(v, 'money', moneda);
     return (
         <Panel as="section" className="ps-panel" aria-labelledby="ps-programas">
             <div className="ps-cab">
-                <p className="t-eyebrow mut">Leadership 1395</p>
                 <h2 className="t-h3" id="ps-programas">Por programa</h2>
             </div>
+            {sin.gasto > 0 && (
+                <div className="ps-aviso ps-aviso--accion" role="note">
+                    <p className="t-body">
+                        <CifraConCuenta metrica="gasto" titulo="Gasto sin etiquetar" className="num"
+                            onVer={() => ver({ metrica: 'gasto', programa: 'sin' }, 'Gasto sin etiquetar')}>{m(sin.gasto)}</CifraConCuenta>
+                        {` de Meta en ${sin.campanas} ${sin.campanas === 1 ? 'campaña' : 'campañas'} sin programa: ese gasto no entra en ningún CAC ni ROAS.`}
+                    </p>
+                    {onEtiquetar && <Button size="sm" icon={<Tags size={14} aria-hidden="true" />} onClick={onEtiquetar}>Etiquetar campañas</Button>}
+                </div>
+            )}
             <div className="ps-tabla" role="table" aria-label="Cifras por programa">
                 <div className="ps-fila ps-fila--prog ps-fila--cab" role="row">
                     <span className="t-eyebrow mut" role="columnheader">Programa</span>
@@ -99,13 +109,7 @@ const TablaProgramas = ({ datos, moneda, ver }) => {
                 <Fila f={{ ...datos.total, label: 'Total' }} moneda={moneda} ver={ver} total />
             </div>
             <p className="t-cap mut ps-nota">
-                {sin.gasto > 0 ? (
-                    <>
-                        <CifraConCuenta metrica="gasto" titulo="Gasto sin etiquetar" className="num"
-                            onVer={() => ver({ metrica: 'gasto', programa: 'sin' }, 'Gasto sin etiquetar')}>{m(sin.gasto)}</CifraConCuenta>
-                        {` de Meta en ${sin.campanas} ${sin.campanas === 1 ? 'campaña' : 'campañas'} sin programa: etiquetalas en Marketing › Meta Ads (columna «Programa»). `}
-                    </>
-                ) : 'Todas las campañas con gasto del período tienen programa. '}
+                {sin.gasto > 0 ? null : 'Todas las campañas con gasto del período tienen programa. '}
                 {general.gasto > 0 && (
                     <>
                         <CifraConCuenta metrica="gasto" titulo="Gasto de varios programas" className="num"

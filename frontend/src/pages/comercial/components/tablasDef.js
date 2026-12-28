@@ -529,6 +529,17 @@ export const TABLAS = {
             ...COLS_ACADEMIA,
             COL_VER,
         ],
+        // Las del filtro «Nuevos» (ADR-W692): cuándo pagó por primera vez y cuánto acordó.
+        colsNuevos: [
+            { key: 'cliente', header: 'Cliente', width: '1.6fr' },
+            { key: 'primer_pago', header: 'Primer pago', width: '0.9fr', orden: (f) => f.primer_pago, ordenLabel: 'Primer pago', ordenTipo: 'pasado' },
+            { key: 'programa', header: 'Programa', width: '1.2fr' },
+            { key: 'closer', header: 'Closer', width: '1fr' },
+            { key: 'acordado', header: 'Acordado', width: '0.8fr', orden: (f) => f.acordado, ordenLabel: 'Acordado', ordenTipo: 'numero' },
+            { key: 'pagado', header: 'Pagado', width: '0.8fr', orden: (f) => f.pagado, ordenLabel: 'Pagado', ordenTipo: 'numero' },
+            { key: 'deuda', header: 'Debe', width: '0.8fr', orden: (f) => f.deuda, ordenLabel: 'Deuda', ordenTipo: 'numero' },
+            COL_VER,
+        ],
         facetas: [
             { key: 'estado', label: 'Estado', de: (f) => f.estado.label },
             { key: 'programa', label: 'Programa', de: (f) => f.programa },
@@ -540,6 +551,8 @@ export const TABLAS = {
         // que en esta misma lista se confundía con «Activos en la Academia» (otra cosa: estudian).
         chips: [
             { key: 'todos', label: 'Vigentes', filtro: entraPorDefecto },
+            // El único que mira el período: quién hizo su primer pago en esos días. `cols`: el juego de columnas que trae.
+            { key: 'nuevos', label: 'Nuevos en el período', filtro: (f) => f.nuevo, cols: 'colsNuevos' },
             { key: 'con_deuda', label: 'Con deuda', filtro: (f) => f.deuda > 0.01 },
             { key: 'vencida', label: 'Cuota vencida', filtro: (f) => f.cuota_vencida },
             // Un dado de baja no debe, pero no terminó de pagar: no está al día.

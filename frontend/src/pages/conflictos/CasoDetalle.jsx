@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { Button, Chip, FieldError, Panel, Segmented, TextArea } from '../../components/standard';
 import { Skeleton, SkeletonText } from '../../components/standard';
+import SinAnuncio from './SinAnuncio';
 import { TIPOS, dia, pesos } from './textos';
 
 const CIERRES = [
@@ -61,7 +62,7 @@ const Cerrar = ({ onCerrar }) => {
     );
 };
 
-const CasoDetalle = ({ caso, onAbrirFicha, onCerrar, onReabrir }) => {
+const CasoDetalle = ({ caso, onAbrirFicha, onCerrar, onReabrir, onAsignar, onDescartar }) => {
     if (!caso) {
         return (
             <Skeleton label="Cargando el caso…">
@@ -98,12 +99,14 @@ const CasoDetalle = ({ caso, onAbrirFicha, onCerrar, onReabrir }) => {
 
             <Panel size="sm">
                 {caso.estado === 'abierto'
-                    ? <Cerrar onCerrar={onCerrar} />
+                    ? (caso.anuncios
+                        ? <SinAnuncio key={caso.id} caso={caso} onAsignar={onAsignar} onDescartar={onDescartar} />
+                        : <Cerrar onCerrar={onCerrar} />)
                     : (
                         <div className="cf-cerrado">
                             <p><strong>{caso.estado === 'resuelto' ? 'Resuelto' : 'Descartado'}</strong> por {caso.resuelto_por} el {dia(caso.resuelto_at)}</p>
                             <p>{caso.resolucion}</p>
-                            <Button onClick={onReabrir}>Reabrir</Button>
+                            {!(caso.tipo === 'anuncio' && caso.estado === 'resuelto') && <Button onClick={onReabrir}>Reabrir</Button>}
                         </div>
                     )}
             </Panel>

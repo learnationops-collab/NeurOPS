@@ -42,7 +42,7 @@ const SeccionTecnica = ({ id, embebido = false }) => {
         case 'database': return <DatabasePage />;
         // Antes también estaba como «Zona de peligro» (la misma pantalla dos veces) y había una pestaña
         // «Infraestructura» que solo decía «en construcción»: se fueron el 10/10/2026, junto con los UTMs, que
-        // son de Marketing (el mismo generador está en /admin/marketing).
+        // son de Marketing (el mismo generador es una herramienta de Marketing).
         case 'operations': return <OperationsPage />;
         case 'respaldo': return <BackupPage embebido />;
         case 'ventas_revisar': return <VentasParaRevisar />;

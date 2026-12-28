@@ -359,7 +359,7 @@ def tabla():
         # La cartera NO se acota al periodo: es un saldo a hoy, no un flujo (ver
         # `ComercialService.clientes`). Y se atribuye por quien vendio, asi que con rol setters
         # no se acota por persona: pedirla por un setter daria una lista vacia, no la suya.
-        filas = ComercialService.clientes(closer_id=miembro_id if rol == ROL_CLOSERS else None)
+        filas = ComercialService.clientes(closer_id=miembro_id if rol == ROL_CLOSERS else None, periodo=(start, end))
         totales = ComercialService.totales_clientes(filas)
     elif cual == 'ventas':
         # Con closers, las que firmó ese closer. Con setters y una persona (el setter mismo, que

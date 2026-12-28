@@ -409,3 +409,14 @@ body.sa-achicando, body.sa-achicando * { cursor: col-resize !important; user-sel
     .dc-shell .sa-girando, .dc-shell .sa-tw--cols tr.sa-yendo td { animation: none; }
     .dc-shell .sa-tw--cols tr.sa-yendo td { opacity: .4; }
 }
+
+/* Del lead a la agenda: las dos cifras y los tramos en una fila; en el celular, uno debajo del otro. */
+.dc-shell .sa-dem { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 32px; align-items: center; }
+.dc-shell .sa-dem-cifra { display: grid; gap: 2px; padding: 8px; border: 0; border-radius: 12px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.dc-shell .sa-dem-cifra:hover { background: color-mix(in srgb, var(--text-on-surface) 6%, transparent); }
+.dc-shell .sa-dem-cifra b { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dc-shell .sa-dem-cifra small { font-size: 12px; font-weight: 600; color: var(--text-muted); max-width: 180px; }
+@media (max-width: 900px) {
+    .dc-shell .sa-dem { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dc-shell .sa-dem > div { grid-column: 1 / -1; }
+}

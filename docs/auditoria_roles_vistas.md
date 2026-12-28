@@ -157,3 +157,16 @@ Lo que más se usa: Conversaciones, el mazo de closer y triage, Workshop de la s
 - **Frontend:** 120 archivos y unas 25.000 líneas menos. Quedan sin importar solo los datos de ejemplo que usan pruebas vivas y las herramientas de temas.
 - **Backend:** 156 rutas internas menos y los servicios que solo ellas usaban (unas 8.500 líneas de `app/`). Cada una se comprobó de dos formas: ninguna pantalla la llama (comparando la ruta completa) y, las que no llevan un id, tuvieron 0 pedidos en los registros del servidor del 14 al 28/12. Después se controló al revés: toda llamada del frontend sigue teniendo su ruta.
 - **No se tocó:** lo que llaman otros sistemas (Academia, Leadership, n8n, crons, landings, Google, extensión) ni lo que está en construcción (workshops, chat, tablas). Las tablas del Playbook viejo quedan con sus datos.
+
+## 13. Etapa 4: las cuatro pantallas viejas (28/12/2026, ADR-W692)
+
+Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las rutas redirigen.
+
+| Pantalla vieja | Dónde quedó |
+|---|---|
+| `/admin/todos` | «Programas y segmentos» en Marketing › Resumen. «Dirección» se retiró |
+| `/admin/marketing` | «Demora a la agenda» en Marketing › Setting › Analizar |
+| `/admin/ventas` | Reportes del equipo en Reportar › Historial › Equipo; clientes nuevos en Clientes, chip «Nuevos en el período». «Rend. conversacional» se retiró |
+| `/unattributed-leads` | Conflictos, tipo «Sin anuncio». Con la regla actual de Marketing quedaba 1 venta por resolver, no 12 |
+
+`/admin/workshops` se mantiene. Las menciones a estas cuatro en las secciones anteriores cuentan cómo estaba antes.

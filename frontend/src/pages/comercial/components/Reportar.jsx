@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronRight, Plus, Trophy, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Segmented } from '../../../components/standard';
+import ReportesEquipo from './reportes/ReportesEquipo';
 // El "i" era una copia local que abría por CSS y no sabía nada de la ventana; ahora es el `Tip`
 // compartido, que mide antes de abrir (ver `Tip.jsx`).
 import { EsqueletoFilas, EsqueletoPanel, Tip, fmt } from './Shared';
@@ -908,7 +910,10 @@ const Historial = ({ miembros, nuevoId, aviso, onCerrarAviso }) => {
     );
 };
 
-const Reportar = ({ tab, setTab, miembros, irAPersona, onStepper }) => {
+const DE_QUIEN = [{ value: 'mios', label: 'Mis reportes' }, { value: 'equipo', label: 'Equipo' }];
+
+const Reportar = ({ tab, setTab, miembros, equipo, irAPersona, onStepper }) => {
+    const [deQuien, setDeQuien] = useState('mios');
     const [dia, setDia] = useState(null);
     const [fechaPedida, setFechaPedida] = useState(null);
     const [paso, setPaso] = useState(0);
@@ -980,6 +985,7 @@ const Reportar = ({ tab, setTab, miembros, irAPersona, onStepper }) => {
             setSub(0);
             setIndice(0);
             setAviso(true);
+            setDeQuien('mios');
             setTab('historial');
         } catch {
             toast.error('No se pudo guardar el reporte');
@@ -1020,8 +1026,13 @@ const Reportar = ({ tab, setTab, miembros, irAPersona, onStepper }) => {
         guardando, onStepper]);
 
     if (tab === 'historial') {
-        return <Historial miembros={miembros} nuevoId={nuevoId} aviso={aviso}
-            onCerrarAviso={() => setAviso(false)} />;
+        return (
+            <>
+                <Segmented className="rep-eq-de" label="De quién" value={deQuien} options={DE_QUIEN} onChange={setDeQuien} />
+                {deQuien === 'equipo' ? <ReportesEquipo miembros={equipo} />
+                    : <Historial miembros={miembros} nuevoId={nuevoId} aviso={aviso} onCerrarAviso={() => setAviso(false)} />}
+            </>
+        );
     }
     if (!dia) return <EsqueletoPanel rotulo="Cargando el día del equipo…" />;
 

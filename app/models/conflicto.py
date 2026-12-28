@@ -3,7 +3,7 @@ from datetime import datetime
 from app import db
 from app.models.person import ConPersona
 
-CONFLICTO_TIPOS = ('cobranza', 'cobro', 'datos', 'fichas', 'producto')
+CONFLICTO_TIPOS = ('cobranza', 'cobro', 'datos', 'fichas', 'producto', 'anuncio')
 CONFLICTO_ESTADOS = ('abierto', 'resuelto', 'descartado')
 
 

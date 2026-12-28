@@ -13,7 +13,7 @@ from flask_login import current_user
 from app.decorators import _acceso_denegado, require_cron_secret
 from app.models.user import ROLE_ADMIN, ROLE_DIRECTOR_MARKETING, ROLE_OPERATOR
 from app.services import (
-    anuncios_service, fuentes_registros_service, meta_ads_service, meta_programas_service, rendimiento_setting_service,
+    anuncios_service, fuentes_registros_service, meta_ads_service, meta_programas_service,
     segmentos_marketing_service, workshop_meta_service,
 )
 from app.services.comercial_service import ComercialService
@@ -114,6 +114,17 @@ def setting_analizar_lista():
     return jsonify(datos), 200
 
 
+@bp.route('/setting/demora', methods=['GET'])
+def setting_demora():
+    """Setting › Dashboard › Del lead a la agenda: cuánto tardan en agendar (`setting_demora_service`)."""
+    from app.services import setting_demora_service
+    try:
+        desde, hasta = _periodo()
+    except ValueError as error:
+        return jsonify({'error': str(error)}), 400
+    return jsonify(setting_demora_service.vista(desde, hasta)), 200
+
+
 @bp.route('/setting/cierre', methods=['GET'])
 def setting_cierre():
     """Setting › Dashboard › Desde la agenda (ADR-W523): show up, presentación, decisores, close rate y ticket por palabra."""
@@ -134,17 +145,6 @@ def workshop_cierre():
     except ValueError as error:
         return jsonify({'error': str(error)}), 400
     return jsonify(setting_cierre_service.totales(desde, hasta, 'workshop')), 200
-
-
-@bp.route('/todos/cierre', methods=['GET'])
-def todos_cierre():
-    """Todos › Resumen: show up, presentación y close rate de las llamadas de Setting y Workshop, juntas y por fuente."""
-    from app.services import setting_cierre_service
-    try:
-        desde, hasta = _periodo()
-    except ValueError as error:
-        return jsonify({'error': str(error)}), 400
-    return jsonify(setting_cierre_service.general(desde, hasta)), 200
 
 
 @bp.route('/setting/cambio', methods=['GET'])
@@ -170,27 +170,6 @@ def setting_analizar_audiencia():
     except meta_ads_service.ErrorDeMeta as error:
         return jsonify({'error': str(error)}), 502
     return jsonify(datos), 200
-
-
-@bp.route('/rendimiento/setting', methods=['GET'])
-def rendimiento_setting():
-    """Marketing › Rendimiento con Setting (ADR-W444, W449): cada palabra clave del período con sus referencias."""
-    try:
-        desde, hasta = _periodo()
-    except ValueError as error:
-        return jsonify({'error': str(error)}), 400
-    return jsonify(rendimiento_setting_service.vista(desde, hasta)), 200
-
-
-@bp.route('/referencias', methods=['GET', 'PUT'])
-def referencias():
-    """Marketing › Ajustes: contra qué se juzga cada cifra (valor fijo o promedio de 90 días) y los mínimos."""
-    if request.method == 'PUT':
-        try:
-            rendimiento_setting_service.guardar_referencias(request.get_json(silent=True) or {}, current_user.email)
-        except (TypeError, ValueError) as error:
-            return jsonify({'error': str(error)}), 400
-    return jsonify(rendimiento_setting_service.referencias()), 200
 
 
 @bp.route('/segmentos', methods=['GET'])

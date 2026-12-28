@@ -52,3 +52,7 @@
 .cf-cerrar .ui-textarea { width: 100%; min-height: 64px; }
 .cf-cerrado p { margin: 0; }
 .cf-vacio { color: var(--ln-text-muted); }
+
+/* La venta sin anuncio: el buscador de palabras clave de «Mis agendas». */
+.cf-buscador { min-height: 0; }
+.cf-acciones { display: flex; flex-wrap: wrap; gap: 8px; }

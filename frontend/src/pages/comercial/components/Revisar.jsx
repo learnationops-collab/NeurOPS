@@ -321,13 +321,13 @@ const Revisar = ({ tabla, setTabla, datos, cargando, rol, basis, setBasis, alcan
     const conAcademia = columnas === 'academia' && !!defLista.colsAcademia;
     // La definición que se DIBUJA: la de la tabla con el juego de columnas elegido. Filtros, chips,
     // facetas y totales siguen leyendo `def`, que es la misma para los dos juegos.
-    const defVista = useMemo(() => (conAcademia ? { ...defLista, cols: defLista.colsAcademia } : defLista),
-        [defLista, conAcademia]);
+    const colsVista = conAcademia ? 'colsAcademia' : rapido.cols; // un filtro rápido puede traer su juego («Nuevos»)
+    const defVista = useMemo(() => (colsVista ? { ...defLista, cols: defLista[colsVista] } : defLista), [defLista, colsVista]);
     // `min` (px) es el ancho del que una columna no baja (ver `COLS_ACADEMIA`): la que no lo trae
     // puede angostarse hasta 0 y corta su texto con «…».
     // Quien opera suma dos columnas fijas: la casilla adelante y el «⋯» al final (ver `RevisarLista`).
-    const vista = useColumnasVista(`${tabla}.${porLeads ? 'leads' : 'filas'}.${conAcademia ? 'academia' : 'base'}`,
-        defVista.cols, conAcademia ? SIN_EXTRA : (defLista.colsExtra || SIN_EXTRA));
+    const vista = useColumnasVista(`${tabla}.${porLeads ? 'leads' : 'filas'}.${conAcademia ? 'academia' : colsVista || 'base'}`,
+        defVista.cols, colsVista ? SIN_EXTRA : (defLista.colsExtra || SIN_EXTRA));
     const defDibujo = { ...defVista, cols: vista.cols };
     const plantilla = [
         ...(seleccionable ? ['34px'] : []),

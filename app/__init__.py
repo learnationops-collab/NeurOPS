@@ -94,8 +94,6 @@ def create_app(config_class=Config):
     from app.api.closer import bp as closer_api_bp
     app.register_blueprint(closer_api_bp, url_prefix='/api/closer')
 
-    from app.api.closer_dashboard import bp as closer_dashboard_api_bp
-    app.register_blueprint(closer_dashboard_api_bp, url_prefix='/api/closer')
 
     from app.api.closer_followups import bp as closer_followups_api_bp
     app.register_blueprint(closer_followups_api_bp, url_prefix='/api/closer')
@@ -223,8 +221,6 @@ def create_app(config_class=Config):
     app.register_blueprint(programas_segmentos_bp, url_prefix='/api/programas-segmentos')
 
     # Analizar › Marketing de Dirección comercial (ADR-W360): solo lectura, admin y las dos direcciones.
-    from app.api.direccion_marketing import bp as direccion_marketing_bp
-    app.register_blueprint(direccion_marketing_bp, url_prefix='/api/direccion-marketing')
 
     from app.api.backup import bp as backup_bp
     app.register_blueprint(backup_bp, url_prefix='/api/backup')
@@ -263,8 +259,6 @@ def create_app(config_class=Config):
     app.register_blueprint(metrics_bp, url_prefix='/api/v1/metrics')
     csrf.exempt(metrics_bp) # Exento para sistemas de monitorizacion
 
-    from app.api.conversational import bp as conversational_bp
-    app.register_blueprint(conversational_bp, url_prefix='/api/conversational')
 
     from app.api.bug_reports import bp as bug_reports_bp
     app.register_blueprint(bug_reports_bp, url_prefix='/api')

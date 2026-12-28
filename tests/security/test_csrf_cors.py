@@ -83,7 +83,7 @@ def test_un_bearer_tampoco_evita_el_csrf_en_rutas_no_exentas(client, make_user, 
     assert con_token.status_code == 200
 
 
-@pytest.mark.parametrize('ruta', ['/api/public/lead-roadmap/update-client', '/api/v1/metrics/track-visit'])
+@pytest.mark.parametrize('ruta', ['/api/v1/metrics/track-visit'])
 def test_las_rutas_exentas_no_piden_csrf(client, csrf_enabled, ruta):
     respuesta = client.post(ruta, json={})
 

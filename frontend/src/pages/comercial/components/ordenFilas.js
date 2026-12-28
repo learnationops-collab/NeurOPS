@@ -118,7 +118,7 @@ export const grupoDe = (col) => col.ordenGrupo
  */
 export const columnasOrdenables = (def) => {
     const vistas = new Set();
-    return [...(def?.cols || []), ...(def?.colsAcademia || [])].filter(c => {
+    return [...(def?.cols || []), ...(def?.colsNuevos || []), ...(def?.colsAcademia || [])].filter(c => {
         if (!c.orden || vistas.has(c.key)) return false;
         vistas.add(c.key);
         return true;

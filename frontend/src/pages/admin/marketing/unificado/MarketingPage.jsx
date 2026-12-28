@@ -21,6 +21,7 @@ import CambiarDeMarketing from '../CambiarDeMarketing';
 import FiltroCabecera from './FiltroCabecera';
 import { limpiarPagina, seccionesPagina } from './seccionesPagina';
 import { VISTAS, esSoloWorkshop, seccionesDe, ubicacionDe } from './secciones';
+import Programas from './Programas';
 import Resultados from './Resultados';
 import Rendimiento from './Rendimiento';
 import Leads from './Leads';
@@ -40,7 +41,7 @@ import './unificado.css';
 // Analysis y Change van a todo el ancho de la pantalla, sin el tope de 1440 px (Mario, 10/12/2026).
 const ANCHAS = new Set(['analizar', 'cambio']);
 const SIN_FILTRO = new Set(['nuevo', 'dia']);
-const CONTENIDO = { resultados: Resultados, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories };
+const CONTENIDO = { resultados: Resultados, programas: Programas, rendimiento: Rendimiento, analizar: AnalizarSetting, cambio: CambioSetting, leads: Leads, nuevo: NuevoWorkshop, calendario: CalendarioStories, dia: DiaStories, sdash: DashboardStories };
 
 /**
  * Marketing unificado (ADR-W449; por embudo desde ADR-W454): el dock trae los embudos (Resumen, Setting, Workshop,
@@ -66,7 +67,7 @@ const MarketingPage = () => {
     const fuente = seccion.fuente || 'todas';
     const filtros = Boolean(vista);
     // El segmento acota el tablero: en el Resumen y en Otras, donde todo sale de él.
-    const conSegmento = seccion.id === 'resumen' || seccion.id === 'otras';
+    const conSegmento = (seccion.id === 'resumen' && vista !== 'programas') || seccion.id === 'otras';
     const { base, elegirBase } = useBaseDeConteo();
     const [version, setVersion] = useState(0);
     const [slot, setSlot] = useState(null);

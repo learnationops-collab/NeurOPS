@@ -3,6 +3,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from app.services import conflictos_service as conflictos
+from app.services import sin_anuncio_service as sin_anuncio
 
 bp = Blueprint('conflictos', __name__)
 
@@ -33,6 +34,24 @@ def crear():
     if not conflictos.ve_todos(current_user):
         return jsonify({'message': 'Forbidden'}), 403
     return _responder(lambda: conflictos.crear(request.get_json(silent=True) or {}, current_user))
+
+
+@bp.route('/conflictos/sin-anuncio/<int:cobro_id>', methods=['GET'])
+@login_required
+def detalle_sin_anuncio(cobro_id):
+    return _responder(lambda: sin_anuncio.detalle(current_user, cobro_id))
+
+
+@bp.route('/conflictos/sin-anuncio/<int:cobro_id>/asignar', methods=['POST'])
+@login_required
+def asignar_anuncio(cobro_id):
+    return _responder(lambda: sin_anuncio.asignar(current_user, cobro_id, request.get_json(silent=True) or {}))
+
+
+@bp.route('/conflictos/sin-anuncio/<int:cobro_id>/descartar', methods=['POST'])
+@login_required
+def descartar_sin_anuncio(cobro_id):
+    return _responder(lambda: sin_anuncio.descartar(current_user, cobro_id))
 
 
 @bp.route('/conflictos/<int:conflicto_id>', methods=['GET'])

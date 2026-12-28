@@ -4,7 +4,7 @@ import { formatear } from '../admin/marketing/anuncios/metricas';
 import { COLOR_SEGMENTO } from '../admin/marketing/todos/segmentos';
 
 /**
- * Por segmento en Setting (Leadership 1403): el gasto de Setting repartido según las agendas de cada segmento
+ * Por segmento en Setting: el gasto de Setting repartido según las agendas de cada segmento
  * (decisión 839: reparto por agendas). Es una ESTIMACIÓN y la tabla lo dice. Workshop no entra: sus leads no traen
  * formulario. Cada cifra abre su lista (`ver({ metrica, segmento }, titulo)`; el total, todo Setting).
  */
@@ -59,7 +59,7 @@ const Fila = ({ f, total, moneda, ver }) => {
 const TablaSegmentos = ({ datos, moneda, ver }) => (
     <Panel as="section" className="ps-panel" aria-labelledby="ps-segmentos">
         <div className="ps-cab">
-            <p className="t-eyebrow mut">Leadership 1403 · Setting</p>
+            <p className="t-eyebrow mut">Setting</p>
             <h2 className="t-h3" id="ps-segmentos">Por segmento del lead</h2>
         </div>
         <p className="t-sm ps-aviso" role="note">

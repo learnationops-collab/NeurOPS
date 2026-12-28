@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { DollarSign } from 'lucide-react';
 import api from '../../../services/api';
-import { money } from '../dashboard/performanceUtils';
-import { Esqueleto, Hueso, Renglon } from '../../../components/huesos/Huesos';
+import { Esqueleto, Hueso, Renglon } from '../../../components/huesos/Huesos';
+
+const money = (n) => '$' + Math.round(n || 0).toLocaleString('en-US');
 
 // Comisión del mes en curso, visible en el espacio de trabajo del closer (pedido del usuario,
 // 10/sep/2026: "que los closers y los setters puedan ver cuanto van ganando de comision del

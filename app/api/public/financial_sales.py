@@ -7,7 +7,7 @@ from app.services.commission_service import cash_neto
 from datetime import datetime
 from . import bp
 from .finance import finance_admin_required
-from sqlalchemy import and_, or_, func, case
+from sqlalchemy import and_, or_, func
 
 def resolve_closer_name(email_or_name):
     """Nombre canonico del closer. La logica vive en `closer_name_service`,
@@ -213,14 +213,6 @@ def receive_financial_sales():
 # retiró el 10/10/2026: su modal no lo abría nada desde que el botón pasó a navegar a otra ruta, y
 # ningún sistema externo lo llama (no es de ingesta en app/access_policy.py). Las ventas se declaran
 # en la ficha del cliente.
-
-@bp.route('/public/financial-sales/transferido-a', methods=['GET'])
-def opciones_de_transferencia():
-    """A quién del equipo se le puede haber hecho un pago por transferencia (09/10/2026), para la
-    edición de ventas del Registro de Ventas: la lista vive en `transferencias_service`, la misma que
-    la ficha recibe en su vocabulario."""
-    from app.services.transferencias_service import opciones
-    return jsonify(opciones()), 200
 
 # POST /public/financial-sales/sync se retiró el 10/10/2026: lo llamaban solo pantallas que ya no se
 # dibujaban (el «sincronizar» sin botón del Registro de Ventas, FinancialAnalysisPage y
@@ -972,5 +964,3 @@ def toggle_payroll_exclusion(sale_id):
         "sale_id": sale.id,
         "is_excluded_from_payroll": sale.is_excluded_from_payroll
     }), 200
-
-

@@ -37,11 +37,6 @@ _MOTIVO_OPERAR_VENTAS = {
 # (metodo, ruta) -> {rol: motivo}: el frontend deja llegar a ese rol a una pantalla que llama a la ruta, pero la
 # politica se lo niega a proposito. Cada una explica por que.
 EXCEPCIONES = {
-    ('DELETE', '/api/conversational/records/clear'): {
-        'setter': 'Borra los registros de interaccion de TODO el panel (mantenimiento global). El boton esta en '
-                  'el gestor de mensajes del setter, pero un setter no debe poder poner en cero las '
-                  'estadisticas de todos: recibe un 403 y el resto del gestor sigue funcionando.',
-    },
     # El dashboard comercial es la misma pantalla para la direccion y para "Mis datos" de closers y
     # setters, asi que su modulo de API lo alcanzan todos. El boton que corre el lote solo se dibuja
     # para la direccion (`puede_reportar`).

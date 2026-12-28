@@ -141,6 +141,11 @@ def asignar(setter, grupo, ad_id=None, palabra=None, instagram=None):
     pagos = [c for c in suyos if _grupo(c, cliente_de) == grupo]
     if not pagos:
         raise ErrorDePalabraClave('Estas ventas no son tuyas.', 403)
+    return asignar_a_pagos(setter, grupo, pagos, cliente_de, ad_id, palabra, instagram)
+
+
+def asignar_a_pagos(usuario, grupo, pagos, cliente_de, ad_id=None, palabra=None, instagram=None):
+    """La escritura de `asignar`, para los pagos de una persona ya elegidos (también la usa Conflictos › Sin anuncio)."""
     if ad_id:
         anuncio = db.session.get(Ad, ad_id)
         if not anuncio:
@@ -180,14 +185,14 @@ def asignar(setter, grupo, ad_id=None, palabra=None, instagram=None):
                                   primero - timedelta(minutes=1))
 
     palabra_final = anuncio.keyword or anuncio.name
-    suyas = Appointment.query.filter(Appointment.client_id == cid, es_agenda_del_setter(setter.id)).all() if cid else []
+    suyas = Appointment.query.filter(Appointment.client_id == cid, es_agenda_del_setter(usuario.id)).all() if cid else []
     for a in suyas:
         if not a.keyword:
             a.keyword = palabra_final
     if agendas:
         primera = min(agendas, key=lambda a: a.created_at or datetime.max)
-        db.session.add(LeadEventLog(appointment_id=primera.id, user_id=setter.id, action_type=ACCION,
-                                    description=f'{_texto_del_registro(anuncio, setter)} (ventas)',
+        db.session.add(LeadEventLog(appointment_id=primera.id, user_id=usuario.id, action_type=ACCION,
+                                    description=f'{_texto_del_registro(anuncio, usuario)} (ventas)',
                                     created_at=datetime.utcnow()))
     try:
         db.session.commit()

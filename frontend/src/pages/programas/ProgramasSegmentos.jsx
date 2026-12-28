@@ -9,11 +9,11 @@ import TablaSegmentos from './TablaSegmentos';
 import './programas.css';
 
 /**
- * Programas y segmentos (Leadership 1395 y 1403, ADR-W177). Vive en Dirección comercial › Analizar y en
- * Marketing › Todos, con el período de cada una (`periodo`: los parámetros que entiende el backend).
+ * Programas y segmentos (ADR-W177). Vive en Marketing › Resumen (ADR-W692). `periodo`: los parámetros que entiende el
+ * backend; `onEtiquetar`: abre la herramienta que le pone programa a las campañas.
  *
  *  - Por programa (AL, RR, SI): ventas, New Cash, ticket, LTV, % cobrado de lo acordado, y CAC / ROAS con el gasto de
- *    las campañas etiquetadas en Marketing › Meta Ads.
+ *    las campañas etiquetadas con el programa.
  *  - Por segmento (A/B/C/D) en Setting: CAC y ROAS con el gasto de Setting repartido por agendas (estimado).
  *
  * Cada cifra abre la lista que la suma (`useVerRegistros` + `ContenidoRegistros`, que pide al backend de esta vista).
@@ -21,7 +21,7 @@ import './programas.css';
  */
 const limpio = (periodo) => Object.fromEntries(Object.entries(periodo || {}).filter(([, v]) => v != null && v !== ''));
 
-const ProgramasSegmentos = ({ periodo, version = 0, moneda }) => {
+const ProgramasSegmentos = ({ periodo, version = 0, moneda, onEtiquetar }) => {
     const params = useMemo(() => limpio(periodo), [periodo]);
     const clave = `mk:programas:${new URLSearchParams(params).toString()}`;
     const { datos, error, cargando } = useDatosCacheados(clave, (signal) => pedirProgramasSegmentos(params, { signal }), { version });
@@ -51,7 +51,7 @@ const ProgramasSegmentos = ({ periodo, version = 0, moneda }) => {
     }
     return (
         <div className={`ps-vista${cargando ? ' mk-recargando' : ''}`} aria-busy={cargando}>
-            <TablaProgramas datos={datos.programas} moneda={moneda} ver={ver} />
+            <TablaProgramas datos={datos.programas} moneda={moneda} ver={ver} onEtiquetar={onEtiquetar} />
             <TablaSegmentos datos={datos.segmentos} moneda={moneda} ver={ver} />
             <p className="t-cap mut ps-pie">
                 No hay % de cierre por programa: la agenda no sabe qué programa se va a vender. Ventas, New Cash y ticket son

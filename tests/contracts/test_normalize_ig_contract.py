@@ -20,12 +20,8 @@ NOMBRES = {'normalize_ig', 'normalize_email'}
 # Modulos que usaban su propia copia de normalize_ig y hoy la importan.
 USUARIOS_DE_NORMALIZE_IG = [
     'app.services.attribution_service',
-    'app.api.conversational',
-    'app.api.public.marketing',
-    'app.api.public.lead_roadmap',
-    'app.api.public.new_clients',
 ]
-USUARIOS_DE_NORMALIZE_EMAIL = ['app.services.attribution_service', 'app.api.public.new_clients']
+USUARIOS_DE_NORMALIZE_EMAIL = ['app.services.attribution_service']
 
 
 def _definiciones_en_app():

@@ -28,7 +28,6 @@ def test_ya_no_existen_ni_tienen_politica(app, metodo, ruta):
 @pytest.mark.parametrize('metodo,ruta', [
     ('POST', '/api/public/financial-sales'),            # la ingesta de Apps Script
     ('PUT', '/api/public/financial-sales/<int:sale_id>'),  # la edición del Registro de Ventas
-    ('GET', '/api/public/financial-sales/transferido-a'),
     ('GET', '/api/sheets/cron-sync'),
 ])
 def test_lo_que_se_usa_sigue(app, metodo, ruta):

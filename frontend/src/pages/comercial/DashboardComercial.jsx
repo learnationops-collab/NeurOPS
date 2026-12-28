@@ -124,7 +124,7 @@ const SECCIONES = [
     // la de su rol.
     { id: 'analizar', label: 'Analizar', Icono: Search, tabs: [{ key: 'dashboard', label: 'Dashboard' },
         { key: 'comparativas', label: 'Comparativas', permiso: 'puede_comparar' },
-        // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Todos.
+        // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Resumen.
         { key: 'variabilidad', label: 'Variabilidad' }] },
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, tabs: [] },
     // Planificador y Reportar van ocultas de fábrica (ADR-W686): se abren desde Herramientas y se pueden volver al dock.
@@ -1048,6 +1048,7 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
                     )}
                     {seccion === 'reportar' && contexto.puede_reportar && (
                         <Reportar tab={tab} setTab={setTab} miembros={contexto.miembros}
+                            equipo={[...(contexto.miembros_por_rol?.closers || []), ...(contexto.miembros_por_rol?.setters || [])]}
                             onStepper={setStepper}
                             irAPersona={(persona) => set({ s: 'revisar', m: persona.id, p: 'hoy', d: null, h: null })} />
                     )}

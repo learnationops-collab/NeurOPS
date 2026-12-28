@@ -11,6 +11,7 @@ import TablaClaves from './TablaClaves';
 import { Paises, PorQue, Segmentos } from './PanelesLectura';
 import AudienciaMeta from './AudienciaMeta';
 import Cierre from './Cierre';
+import DemoraAgenda from './DemoraAgenda';
 import { CUADRES, Claves } from './Cuadres';
 import { Ficha } from './FichaClave';
 import { enMeta, metaDeClave, rotuloFunnel, num, pedirAnalizar, pedirLista } from './cuentas';
@@ -60,7 +61,7 @@ const Esqueleto = ({ parte }) => (parte === 'tabla' ? (
 /**
  * Marketing › Setting (ADR-W486, W498), con el diseño del tablero de Closing. `parte`: 'tabla' es la vista Analysis, solo
  * las palabras clave; 'paneles' va dentro de Dashboard: los tiles con su sello contra Meta o los setters, el embudo,
- * «¿Coincide con Meta?», por qué no califican, países, público y segmentos. Toda cifra abre su lista (`ver`); todo sello
+ * «¿Coincide con Meta?», del lead a la agenda, por qué no califican, países, público y segmentos. Toda cifra abre su lista (`ver`); todo sello
  * o renglón de verificación, su cuadre (`cuadre`); el nombre de una palabra, su ficha.
  */
 const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla', slot = null }) => {
@@ -115,6 +116,7 @@ const AnalizarSetting = ({ rango, version, recargar, parte = 'tabla', slot = nul
                             antes={<TileConversaciones d={d} ver={ver} cuadre={cuadre} />} />
                         <Embudo d={d} ver={ver} />
                         <Verificacion d={d} ver={ver} cuadre={cuadre} />
+                        <DemoraAgenda rango={rango} version={version} ver={ver} />
                         <Cierre rango={rango} version={version} ver={ver} parte="claves" />
                         <PorQue d={d} ver={ver} />
                         <Paises d={d} ver={ver} />

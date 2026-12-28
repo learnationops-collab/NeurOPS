@@ -1,10 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import {
-    LayoutDashboard, Users, BarChart3, Bell, ClipboardList, TrendingUp, Settings, Zap, Activity,
-    CalendarDays, Link2Off, Layers, DollarSign, UserCheck, CircleDashed
-} from 'lucide-react';
+import { Users, BarChart3, ClipboardList, Settings, Zap, CalendarDays, Layers, DollarSign, Scale, UserCheck, CircleDashed } from 'lucide-react';
 
 /**
  * useDockNavigation - Hook personalizado para manejar la navegación del Dock
@@ -38,12 +35,11 @@ const useDockNavigation = () => {
                 // paneles que ve la direccion, con sus agendas y sus ventas (ver
                 // pages/comercial/DashboardComercial.jsx).
                 { id: 'step-4', icon: BarChart3, label: '3. Mis Datos', path: '/closer/deck?view=dashboard' },
-                { id: 'unattributed', icon: Link2Off, label: 'Sin Anuncio', path: '/unattributed-leads' }
+                { id: 'conflictos', icon: Scale, label: 'Conflictos', path: '/conflictos' }
             ];
         } else if (isSetter) {
             // El setter trabaja en SU espacio (/setter/deck), que trae su propio dock y no pasa
-            // por MainLayout. Este dock solo lo ve en las pocas páginas que sí lo usan (Sin
-            // anuncio), así que cada entrada lleva a la sección del espacio con el mismo nombre.
+            // por MainLayout. Este dock solo lo ve en las pocas páginas que sí lo usan, así que cada entrada lleva a la sección del espacio con el mismo nombre.
             // Cualificación ya no es una sección (10/10/2026): la primera es "Mis agendas".
             return [
                 { id: 'step-1', icon: CalendarDays, label: '1. Mis agendas', path: '/setter/deck?step=agendas' },
@@ -63,28 +59,22 @@ const useDockNavigation = () => {
                 { id: 'settings', icon: Settings, label: 'Control Técnico', path: '/ops/dashboard' },
                 { id: 'agendas', icon: CalendarDays, label: 'Registro Agendas', path: '/ops/agendas' },
                 { id: 'ventas', icon: DollarSign, label: 'Registro Ventas', path: '/ops/ventas' },
-                // Marketing unificado (ADR-W449), a prueba.
-                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
+                { id: 'marketing', icon: Zap, label: 'Marketing', path: '/marketing' }
             ];
         } else if (user?.role === 'director_comercial') {
             // Rol enfocado en ventas: closing (Closers) y setting (Setters), sin
             // acceso al resto del panel de admin.
             return [
                 { id: 'comercial', icon: BarChart3, label: 'Dashboard', path: '/admin/comercial' },
-                { id: 'ventas', icon: TrendingUp, label: 'Ventas', path: '/admin/ventas' },
                 // Solo Marketing › Stories: las respuestas de cada keyword (t6 de Ventas, 17/12/2026).
                 { id: 'stories', icon: CircleDashed, label: 'Stories', path: '/marketing' }
             ];
         } else if (user?.role === 'director_marketing') {
             // Rol enfocado en marketing: talleres/workshops y anuncios (Instagram,
             // UTMs, tráfico de landings), sin acceso al resto del panel de admin.
-            // «Todos» compara Setting con Workshop; cada uno de los otros dos mira solo lo suyo.
             return [
-                { id: 'todos', icon: Layers, label: 'Todos', path: '/admin/todos' },
-                { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' },
-                { id: 'marketing', icon: Activity, label: 'Setting', path: '/admin/marketing' },
-                // Marketing unificado (ADR-W449): las 5 secciones, a prueba junto a las de hoy.
-                { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
+                { id: 'marketing', icon: Zap, label: 'Marketing', path: '/marketing' },
+                { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' }
             ];
         } else if (user?.role === 'hiring' || user?.role === 'hiring_closers') {
             // Rol de una sola pantalla: el panel de contratación para el puesto
@@ -121,48 +111,6 @@ const useDockNavigation = () => {
     const sections = useMemo(() => {
         if (!activePage) return [];
 
-        // Secciones para Closer Dashboard
-        if (activePage.id === 'board' && user?.role === 'closer') {
-            return [
-                { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-                { id: 'summary', icon: ClipboardList, label: 'Resumen' }
-            ];
-        }
-
-        // Secciones para Closer Leads
-        if (activePage.id === 'leads' && user?.role === 'closer') {
-            return [
-                { id: 'kanban', icon: LayoutDashboard, label: 'Pipeline' },
-                { id: 'table', icon: Users, label: 'Tabla' }
-            ];
-        }
-
-        // Secciones para Setter Dashboard
-        if (activePage.id === 'board' && user?.role === 'setter') {
-            return [
-                { id: 'notifications', icon: Bell, label: 'Notificaciones' },
-                { id: 'report', icon: ClipboardList, label: 'Reporte' }
-            ];
-        }
-
-        // Secciones para Admin Dashboard
-        if (activePage.id === 'dashboard' && user?.role === 'admin') {
-            return [
-                { id: 'home', icon: LayoutDashboard, label: 'Inicio' },
-                { id: 'summary', icon: ClipboardList, label: 'Resumen' }
-            ];
-        }
-
-
-
-        // Secciones para Team Management
-        if (activePage.id === 'team') {
-            return [
-                { id: 'management', icon: Users, label: 'Gestión' },
-                { id: 'stats', icon: BarChart3, label: 'Estadísticas' }
-            ];
-        }
-
         // Secciones para Settings (Común para todos)
         if (activePage.id === 'settings') {
             return [
@@ -174,7 +122,7 @@ const useDockNavigation = () => {
 
         // Sin secciones para Stats
         return [];
-    }, [activePage, user?.role]);
+    }, [activePage]);
 
     // Escuchar eventos de teclado para navegación (Left/Right para Páginas, Up/Down para Secciones)
     useEffect(() => {

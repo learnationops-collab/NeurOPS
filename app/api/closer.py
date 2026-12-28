@@ -4,7 +4,7 @@ from app.api.errores import error_interno
 from app.agendas_v2 import sin_horario
 from app.services import segunda_llamada_opciones
 from app.services.closer_service import CloserService
-from app.models import db, Appointment, Client, SurveyAnswer, SurveyQuestion, FeatureToggle
+from app.models import db, Appointment, Client, FeatureToggle
 from datetime import date, timedelta, datetime
 from sqlalchemy import func, or_
 
@@ -319,7 +319,6 @@ def create_appointment():
         return jsonify({"error": "Debe seleccionar un cliente o crear uno nuevo"}), 400
         
     try:
-        from app.services.booking_service import BookingService
         
         if not lead_id and client_data:
             client = _cliente_por_persona(client_data)
@@ -381,147 +380,9 @@ def process_agenda(id):
         db.session.rollback()
         return jsonify({"error": str(e)}), 400
 
-@bp.route('/leads/<int:id>/comments', methods=['GET'], strict_slashes=False)
-@login_required
-def get_lead_comments(id):
-    if current_user.role not in ['closer', 'admin', 'setter', 'triage']:
-        return jsonify({"message": "Forbidden"}), 403
-        
-    from flask import current_app
-    from app.models import Client
-    from datetime import datetime
-
-    def _format_date(dt):
-        if not dt:
-            return datetime.utcnow().isoformat()
-        if isinstance(dt, str):
-            return dt
-        if hasattr(dt, 'isoformat'):
-            return dt.isoformat()
-        return str(dt)
-
-    try:
-        from app.services import avisos_service, lead_log_service
-
-        client = Client.query.get(id)
-        avisos_service.marcar_leidos(current_user, client.person_uuid if client else None)
-        
-        combined = []
-        seen_texts = set()
-
-        # 1. Observaciones, dolores y objeciones históricas registradas en la ficha del lead
-        if client:
-            obs_val = getattr(client, 'observaciones', None)
-            if obs_val and str(obs_val).strip():
-                txt = f"[Observación Call Confirmer Histórica]: {str(obs_val).strip()}"
-                combined.append({
-                    "id": f"obs_{client.id}",
-                    "text": txt,
-                    "author": "Call Confirmer",
-                    "created_at": _format_date(client.created_at)
-                })
-                seen_texts.add(txt.lower())
-
-            dol_val = getattr(client, 'dolores', None)
-            if dol_val and str(dol_val).strip():
-                txt = f"[Dolores Registrados]: {str(dol_val).strip()}"
-                if txt.lower() not in seen_texts:
-                    combined.append({
-                        "id": f"dol_{client.id}",
-                        "text": txt,
-                        "author": "Sistema",
-                        "created_at": _format_date(client.created_at)
-                    })
-                    seen_texts.add(txt.lower())
-
-            obj_val = getattr(client, 'objeciones', None)
-            if obj_val and str(obj_val).strip():
-                txt = f"[Objeciones Registradas]: {str(obj_val).strip()}"
-                if txt.lower() not in seen_texts:
-                    combined.append({
-                        "id": f"obj_{client.id}",
-                        "text": txt,
-                        "author": "Sistema",
-                        "created_at": _format_date(client.created_at)
-                    })
-                    seen_texts.add(txt.lower())
-
-        # 2. Las notas del log de la persona (docs/plan_notas_avisos_settings.md)
-        for e in lead_log_service.notas_de(client.person_uuid if client else None):
-            if e.description.strip().lower() not in seen_texts:
-                combined.append({
-                    "id": f"log_{e.id}",
-                    "text": e.description.strip(),
-                    "author": e.user.username if e.user else "Sistema",
-                    "created_at": _format_date(e.created_at)
-                })
-                seen_texts.add(e.description.strip().lower())
-
-        # Ordenar cronológicamente descendente
-        combined.sort(key=lambda x: str(x["created_at"]), reverse=True)
-        puuid = client.person_uuid if client else None
-        for item in combined:
-            item["person_uuid"] = puuid
-        return jsonify(combined), 200
-
-    except Exception as err:
-        current_app.logger.error(f"[GET LEAD COMMENTS ERROR]: {err}")
-        return jsonify([]), 200
-
-@bp.route('/leads/<int:id>/comments', methods=['POST'], strict_slashes=False)
-@login_required
-def add_lead_comment(id):
-    if current_user.role not in ['closer', 'admin', 'setter', 'triage']:
-        return jsonify({"message": "Forbidden"}), 403
-        
-    data = request.get_json() or {}
-    text = data.get('text')
-    if not text: return jsonify({"error": "Texto requerido"}), 400
-    
-    from app.models import Client
-    from app.models.crm import LeadEventLog
-    from app.services import avisos_service, lead_log_service
-
-    client = Client.query.get(id)
-    if not client:
-        return jsonify({"error": "Cliente no encontrado"}), 404
-    entrada = lead_log_service.nota(text, current_user, cliente=client)
-    db.session.flush()
-
-    # A quién se avisa (avisos_service): los elegidos o, si no, quien escribió la última nota de este lead
-    # que no sea uno mismo (responderle).
-    destinatarios = [int(u) for u in (data.get('target_user_ids') or [])]
-    if not destinatarios:
-        ultima = (LeadEventLog.query.filter(LeadEventLog.person_uuid == client.person_uuid,
-                                            LeadEventLog.action_type.in_(lead_log_service.TIPOS_NOTA),
-                                            LeadEventLog.user_id.isnot(None),
-                                            LeadEventLog.user_id != current_user.id,
-                                            LeadEventLog.id != entrada.id)
-                  .order_by(LeadEventLog.created_at.desc()).first()) if client.person_uuid else None
-        destinatarios = [ultima.user_id] if ultima else []
-    if destinatarios:
-        avisos_service.avisar('nota', 'grupo', destinatarios,
-                              f"Nota sobre {client.full_name or client.instagram or 'un lead'}",
-                              f'{current_user.username}: {text}', origen='log', origen_id=entrada.id,
-                              person_uuid=client.person_uuid)
-
-    try:
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        return error_interno(e)
-
-    return jsonify({"message": "Comentario agregado", "comment": {
-        "id": entrada.id,
-        "text": entrada.description,
-        "author": current_user.username,
-        "created_at": entrada.created_at.isoformat()
-    }}), 201
-
 # GET /stats («Tus Estadísticas» del closer) se retiró el 10/10/2026: su única pantalla,
 # closer/dashboard/StatisticsPage, estaba importada en App.jsx y ninguna ruta la dibujaba. Las
-# métricas del closer salen de `CloserService.get_comprehensive_stats` por el dashboard del closer
-# y por /public/closer-stats.
+# métricas del closer salen de `CloserService.get_comprehensive_stats`.
 
 
 def _latest_enrollment_date(client_id):
@@ -639,7 +500,6 @@ def _format_appointment_for_deck(a, recover_form=False):
     # Resolver dinámicamente el resultado real del confirmer sin depender de campos corrompidos históricos
     from app.models.financial import FinancialAgenda
     from app.agendas_v2.manual import tipo_de_llamada
-    from sqlalchemy import or_
     from datetime import timedelta
 
     # Etapas del pipeline propio de confirmaciones del Closer (ovLead / step('confirm')).
@@ -970,7 +830,6 @@ def get_closer_deck_counts():
     # pool seguía contando como "0 hechas" pese a que el propio Kanban la mostraba resuelta.
     # Reportado por el usuario (28/ago/2026): "dice cero de nueve, pero tiene una agenda
     # inconfirmada [ya confirmada]... debería decir uno de nueve".
-    from sqlalchemy import func
     # Lo mismo que muestra el tablero: una tarjeta por persona (agendas_vigentes.una_por_persona).
     from app.services.agendas_vigentes import una_por_persona
     pool_confirmaciones = una_por_persona(query_confirmations.order_by(Appointment.start_time.asc()).all(),

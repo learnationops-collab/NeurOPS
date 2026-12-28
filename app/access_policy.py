@@ -1,6 +1,6 @@
 """Quien puede llamar a cada ruta de la herramienta interna que antes respondia a CUALQUIERA en internet.
 
-Todo el blueprint `public` (y varias rutas de conversational, manychat-webhook, marketing, triage y
+Todo el blueprint `public` (y varias rutas de manychat-webhook, marketing, triage y
 workshop) estaba sin autenticacion y exento de CSRF: cualquiera podia leer ventas, nomina y clientes,
 crear, editar y BORRAR agendas, ventas, campanas y reportes, lanzar tareas de mantenimiento (repair-db,
 cleanup-*, migrate, records/clear) e inyectar ventas y agendas falsas por la ingesta de n8n.
@@ -50,16 +50,6 @@ COMERCIAL, MARKETING, CLOSER, SETTER, TRIAGE, OPERATOR = (
     ROLE_DIRECTOR_COMERCIAL, ROLE_DIRECTOR_MARKETING, ROLE_CLOSER, ROLE_SETTER, ROLE_TRIAGE, ROLE_OPERATOR)
 
 POLITICA = {
-    # --- Mensajes y estadisticas conversacionales (panel del setter y de la direccion comercial) -------
-    ('GET', '/api/conversational/messages'): _p(COMERCIAL, MARKETING, SETTER),
-    ('POST', '/api/conversational/messages'): _p(COMERCIAL, MARKETING, SETTER),
-    ('DELETE', '/api/conversational/messages/<int:msg_id>'): _p(COMERCIAL, MARKETING, SETTER),
-    ('PUT', '/api/conversational/messages/<int:msg_id>'): _p(COMERCIAL, MARKETING, SETTER),
-    # Borra TODOS los registros de interaccion de todo el panel: mantenimiento global. El boton esta en el
-    # gestor de mensajes del setter, pero un setter no debe poder poner las estadisticas en cero.
-    ('DELETE', '/api/conversational/records/clear'): _p(COMERCIAL),
-    ('GET', '/api/conversational/stats/conversational'): _p(COMERCIAL, MARKETING, SETTER),
-
     # --- Entrantes: monitor de leads entrantes, correccion a mano y calificacion (marketing) -----------
     # Operador: Marketing unificado en el Portal (ADR-W453).
     # Eran /api/manychat-webhook/* hasta el 26/10/2026.
@@ -71,10 +61,6 @@ POLITICA = {
     # --- Marketing: la lista de anuncios y la atribucion manual de la bandeja «Sin anuncio» -------------
     # La configuracion vieja (alta y borrado de campanas, conjuntos y anuncios, gasto por periodo y el
     # tablero por anuncio de manychat-webhook) se borro el 15/10/2026: la reemplazo /api/marketing/anuncios.
-    ('GET', '/api/public/ads'): _p(MARKETING, CLOSER, SETTER, OPERATOR),
-    ('POST', '/api/public/marketing/manual-attribution'): _p(CLOSER, SETTER),
-    ('POST', '/api/public/marketing/manual-attribution-agenda'): _p(CLOSER, SETTER),
-    ('GET', '/api/public/marketing/unattributed-leads'): _p(CLOSER, SETTER),
 
     # --- Equipos: listas de closers, setters y triage; reportes diarios y estadisticas ------------------
     ('GET', '/api/public/active-closers'): _p(CLOSER, COMERCIAL, OPERATOR),
@@ -85,7 +71,6 @@ POLITICA = {
     ('GET', '/api/public/closer-reports'): _p(COMERCIAL),
     ('PUT', '/api/public/closer-reports/<int:report_id>'): _p(CLOSER),
     ('DELETE', '/api/public/closer-reports/<int:report_id>'): _p(COMERCIAL),
-    ('GET', '/api/public/closer-stats'): _p(COMERCIAL),
     ('POST', '/api/public/setter-report'): _p(SETTER),
     # Reabrir el reporte de un día y las marcas «Enviado» del calendario. Un setter solo el suyo
     # (lo fija la vista); la direccion puede mirar el de cualquiera, como en Registros.
@@ -95,7 +80,6 @@ POLITICA = {
     ('GET', '/api/public/setter-reports'): _p(COMERCIAL, SETTER),
     ('PUT', '/api/public/setter-reports/<int:report_id>'): _p(COMERCIAL, SETTER),
     ('DELETE', '/api/public/setter-reports/<int:report_id>'): _p(COMERCIAL, SETTER),
-    ('GET', '/api/public/setter-stats'): _p(COMERCIAL, SETTER),
     ('POST', '/api/public/triage-report'): _p(TRIAGE),
     ('GET', '/api/public/triage-report/prefill'): _p(TRIAGE),
     ('GET', '/api/triage/tracker'): _p(COMERCIAL),
@@ -115,17 +99,10 @@ POLITICA = {
     ('DELETE', '/api/public/financial-sales/<int:sale_id>'): _p(COMERCIAL, OPERATOR),
     ('POST', '/api/public/financial-sales/<int:sale_id>/resend-webhook'): _p(COMERCIAL, OPERATOR),
     ('POST', '/api/public/financial-sales/<int:sale_id>/toggle-payroll-exclusion'): _p(COMERCIAL),  # nomina: la vista pide ademas «ver finanzas»
-    # A quién se le hizo una transferencia: las opciones de la edición de arriba.
-    ('GET', '/api/public/financial-sales/transferido-a'): _p(COMERCIAL, OPERATOR),
     ('GET', '/api/public/financial-sales/payroll'): _p(COMERCIAL),  # nomina: la vista pide ademas «ver finanzas»
 
     # --- Clientes y roadmap del lead. Los de consulta documentados para "otra pagina" admiten el secreto -
     ('GET', '/api/public/clients/search'): _p(CLOSER, SETTER, ingesta=True),
-    ('POST', '/api/public/clients/follow-up'): _p(COMERCIAL, ingesta=True),
-    ('GET', '/api/public/new-clients'): _p(COMERCIAL, ingesta=True),
-    ('GET', '/api/public/lead-roadmap'): _p(CLOSER, COMERCIAL, OPERATOR, SETTER, TRIAGE),
-    ('POST', '/api/public/lead-roadmap/relate-event'): _p(CLOSER, COMERCIAL, OPERATOR, SETTER, TRIAGE),
-    ('POST', '/api/public/lead-roadmap/update-client'): _p(CLOSER, COMERCIAL, OPERATOR, SETTER, TRIAGE),
 
     # --- Workshops ------------------------------------------------------------------------------------
 

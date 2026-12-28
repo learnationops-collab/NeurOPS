@@ -120,7 +120,7 @@ def update_financial_agenda(agenda_id):
             agenda.seguimiento_realizado = bool(data['seguimiento_realizado'])
         if 'date' in data:
             # Misma convencion que la ingesta: la columna guarda UTC naive. El editor del panel
-            # manda ISO con 'Z' (ver FinancialAgendasPage.handleEditSubmit); si por lo que sea
+            # manda ISO con 'Z' ; si por lo que sea
             # llega un string sin zona, se asume AGENDAS_SOURCE_TZ igual que en el webhook.
             nueva_fecha, _ = parse_a_utc(data['date'])
             if nueva_fecha:

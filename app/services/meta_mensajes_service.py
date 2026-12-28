@@ -20,10 +20,3 @@ def por_clave(desde, hasta):
                     MetaAnuncio.embudo == 'setting', MetaAnuncio.clave.isnot(None)):
         salida[clave_de_reporte(clave)] += mensajes or 0
     return dict(salida)
-
-
-def con_dato_desde(desde, hasta):
-    """El primer día del período con mensajes sincronizados (None si ninguno): la pantalla avisa si el período empieza antes."""
-    dia = db.session.query(db.func.min(MetaGastoDiario.fecha)).filter(
-        MetaGastoDiario.fecha >= desde, MetaGastoDiario.fecha <= hasta, MetaGastoDiario.mensajes.isnot(None)).scalar()
-    return dia.isoformat() if dia else None

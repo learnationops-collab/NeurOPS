@@ -257,7 +257,6 @@ def _trigger_closer_report_discord(report):
     renderizada (resumen del día + reflexión en la misma tarjeta — antes eran dos imágenes
     separadas, una de métricas y otra de reflexión)."""
     try:
-        import requests as req
         import json
         from app.services.image_service import ImageService
 
@@ -297,75 +296,10 @@ def _trigger_closer_report_discord(report):
         traceback.print_exc()
 
 
-def _subtract_one_month(d):
-    """Resta exactamente un mes calendario a un objeto date."""
-    year = d.year
-    month = d.month - 1
-    if month == 0:
-        month = 12
-        year -= 1
-    day = d.day
-    while True:
-        try:
-            from datetime import date
-            return date(year, month, day)
-        except ValueError:
-            day -= 1
-
-@bp.route('/public/closer-stats', methods=['GET'])
-def get_public_closer_stats():
-    """Retorna estadísticas agregadas de closers con soporte de suma/promedio."""
-    from app.services.closer_service import CloserService
-    from datetime import datetime, timedelta
-
-    start_date = request.args.get('start_date')
-    end_date = request.args.get('end_date')
-    closer_id = request.args.get('closer_id')
-    agg_type = request.args.get('agg_type', 'sum')
-    compare = request.args.get('compare') == 'true'
-
-    res = CloserService.get_comprehensive_stats(
-        closer_id=closer_id,
-        start_date=start_date,
-        end_date=end_date,
-        agg_type=agg_type
-    )
-
-    compare_mode = request.args.get('compare_mode', 'month')
-
-    if compare and start_date and end_date:
-        try:
-            start_dt = datetime.strptime(start_date, '%Y-%m-%d').date()
-            end_dt = datetime.strptime(end_date, '%Y-%m-%d').date()
-            
-            if compare_mode == 'period':
-                delta = (end_dt - start_dt) + timedelta(days=1)
-                prev_start_date = start_dt - delta
-                prev_end_date = end_dt - delta
-            else:
-                prev_start_date = _subtract_one_month(start_dt)
-                prev_end_date = _subtract_one_month(end_dt)
-
-            prev_start_str = prev_start_date.strftime('%Y-%m-%d')
-            prev_end_str = prev_end_date.strftime('%Y-%m-%d')
-
-            res['comparison'] = CloserService.get_comprehensive_stats(
-                closer_id=closer_id,
-                start_date=prev_start_str,
-                end_date=prev_end_str,
-                agg_type=agg_type
-            )
-            res['comparison_period'] = {'start': prev_start_str, 'end': prev_end_str}
-        except Exception as e:
-            pass
-
-    return jsonify(res), 200
-
-
 @bp.route('/public/closer-reports', methods=['GET'])
 def get_public_closer_reports():
     """Retorna lista paginada de reportes de closers con filtros."""
-    from app.models import CloserDailyReport, User
+    from app.models import CloserDailyReport
     
     closer_id = request.args.get('closer_id')
     start_date_str = request.args.get('start_date')
@@ -599,7 +533,7 @@ def preview_closer_report_discord(report_id):
 @bp.route('/public/closer-reports/<int:report_id>/resend-discord', methods=['POST'])
 def resend_closer_report_discord(report_id):
     """Reenvía un reporte de Closer a Discord."""
-    from app.models import CloserDailyReport, User
+    from app.models import CloserDailyReport
     from flask_login import current_user
     from app.api.public.closer import _trigger_closer_report_discord
 

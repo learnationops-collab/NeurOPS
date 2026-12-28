@@ -8,6 +8,10 @@ from app.models import Appointment, Client, User
 from app.services.comercial_vocabulario import chip
 
 
+# Con qué tipo de pago empieza un cliente: si lo primero registrado es una cuota o una renovación, ya lo era.
+TIPOS_DE_ALTA = ('completo', 'parcial', 'seña')
+
+
 class ComercialClientesMixin:
 
     # --- Clientes (cartera) -------------------------------------------------------------------
@@ -99,7 +103,7 @@ class ComercialClientesMixin:
         return {'cliente': item, 'cuotas': [c.to_dict() for c in cuotas]}
 
     @staticmethod
-    def clientes(closer_id=None):
+    def clientes(closer_id=None, periodo=None):
         """Filas de la tabla "Clientes": todo cliente que el equipo ya vendió, con su programa,
         lo pagado, lo que debe y su próxima cuota.
 
@@ -108,6 +112,9 @@ class ComercialClientesMixin:
         del 1 al 30" son dos cosas distintas, y acotar la primera al período dejaría afuera
         justamente a los clientes que arrastran deuda de meses anteriores, que son los que hay que
         ir a cobrar. La tabla lo dice en su ayuda y los totales van rotulados "a hoy".
+
+        `periodo` (desde, hasta) no la acota: solo marca como `nuevo` a quien hizo su primer pago en esos días
+        (el filtro «Nuevos», ADR-W692).
 
         La atribución es por QUIÉN VENDIÓ (`FinancialSale.email_vendedor`), no por quién tiene hoy
         la cita más reciente del cliente: es la misma regla que "Mi cartera" del closer, y existe
@@ -156,6 +163,9 @@ class ComercialClientesMixin:
             propias.sort(key=lambda v: v.date or v.created_at or datetime.min)
             vendedor = de_quien.get((propias[0].email_vendedor or '').strip().lower())
             cuota = item['proxima_cuota']
+            pagado = round(sum(pago['monto'] for pago in item['pagos']), 2)
+            primero = next((p for p in item['pagos'] if p['date']), None)
+            primer_pago = primero['date'][:10] if primero else None
             filas.append({
                 'id': item['client_id'],
                 'tipo': 'cliente',
@@ -167,7 +177,12 @@ class ComercialClientesMixin:
                 'fecha': item['enrollment_date'],
                 'closer': vendedor or 'Sin closer',
                 'programa': item['programa_nombre'] or 'Sin programa',
-                'pagado': round(sum(pago['monto'] for pago in item['pagos']), 2),
+                'pagado': pagado,
+                'acordado': round(pagado + item['deuda'], 2),
+                'primer_pago': primer_pago,
+                'nuevo': bool(periodo and primer_pago and primero['tipo'] in TIPOS_DE_ALTA
+                              and periodo[0].isoformat()[:10] <= primer_pago <= periodo[1].isoformat()[:10]),
+                'pagos': [{'fecha': (p['date'] or '')[:10], 'tipo': p['tipo_raw'], 'monto': p['monto']} for p in item['pagos']],
                 'deuda': round(item['deuda'], 2),
                 'cobros': len(item['pagos']),
                 'estado': chip('estado_cartera', ComercialService._estado_cartera(item)),

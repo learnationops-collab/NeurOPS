@@ -19,7 +19,6 @@ import pytest
 from freezegun import freeze_time
 
 from app.models import Appointment, Client, FinancialSale
-from app.services.closer_dashboard_service import CloserDashboardService
 from app.services.closer_service import CloserService, matriz_de_cierres
 
 HOY = '2026-09-29 15:00:00'
@@ -227,21 +226,3 @@ def test_en_modo_promedio_la_tasa_por_presentacion_no_cambia(db, marlon):
 
     assert suma['percentages']['offer_to_sale'] == 75.0
     assert promedio['percentages']['offer_to_sale'] == pytest.approx(75.0, abs=0.5)
-
-
-@freeze_time(HOY)
-def test_el_dashboard_del_closer_expone_el_bloque_de_cierres(db, marlon):
-    llamada(db, marlon, 'pif@x.com')
-    pago(db, 'pif@x.com', 'AL - Completo')
-    llamada(db, marlon, 'sena@x.com')
-    pago(db, 'sena@x.com', 'RR - Seña')
-
-    datos = CloserDashboardService.get_performance_data(
-        closer_id=marlon.id, period='custom', compare='none', start_date=DESDE, end_date=HASTA)
-    actual = datos['current']
-
-    assert actual['cierres']['sin_senas']['por_llamada']['pct'] == 50.0
-    assert actual['cierres']['solo_senas']['por_llamada']['pct'] == 50.0
-    # Los números viejos siguen, y dicen lo mismo que el bloque nuevo.
-    assert actual['kpis']['close_rate_llamada'] == 50.0
-    assert actual['senas']['close_rate_promesa'] == 100.0
