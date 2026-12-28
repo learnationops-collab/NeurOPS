@@ -7,7 +7,7 @@ import api from '../../services/api';
 import { useDatosCacheados } from '../../services/cacheDeVistas';
 import { toast } from '../../components/standard';
 import { mensajeDeError } from '../../components/ficha/fichaApi';
-import { PASOS } from './modelo';
+import { OBJECIONES, PASOS } from './modelo';
 import { despuesDe } from './optimista';
 
 const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -18,6 +18,7 @@ export function conTransicion(cambio) {
     else document.startViewTransition(() => flushSync(cambio));
 }
 
+const ids = (casos) => casos.map((c) => c.id);
 const TANDA = 300;  // lo que el servidor acepta por pedido
 /** Pide de a tandas y junta las respuestas en una. */
 async function porTandas(lista, pedir) {
@@ -82,20 +83,28 @@ export function useCasos(protocolo, { meses }) {
         return true;
     }, [protocolo, aplicar, deshacer, enOrden, tope]);
 
-    /** Pasa personas a la lista de alguien (`id` null: quedan sin asignar). Se ve al instante, como los pasos. */
-    const asignar = useCallback((casos, id, quien) => {
-        const antes = casos.map((c) => ({ id: c.id, asignado_id: c.asignado_id ?? null }));
-        const pasar = (lista, a) => porTandas(lista, (ids) => api.post(`/protocolo/${protocolo}/asignar`, { client_ids: ids, persona_id: a }));
+    /** Cambia un dato de varias personas (`campo`) a `v`. Se ve al instante, como los pasos, y se puede deshacer.
+     *  `pedir(casos, v)` lo guarda en el servidor. */
+    const poner = useCallback((casos, campo, v, pedir, hecho) => {
+        const antes = casos.map((c) => ({ id: c.id, [campo]: c[campo] ?? null }));
+        const guardar = (lista, x) => porTandas(lista, (tanda) => pedir(tanda, x));
         const volver = () => {
-            const grupos = Map.groupBy ? Map.groupBy(antes, (c) => c.asignado_id) : antes.reduce((m, c) => m.set(c.asignado_id, [...(m.get(c.asignado_id) || []), c]), new Map());
+            const grupos = casos.reduce((m, c) => m.set(c[campo] ?? null, [...(m.get(c[campo] ?? null) || []), c]), new Map());
             aplicar(antes, true);
-            enOrden(async () => { for (const [a, l] of grupos) await pasar(l.map((c) => c.id), a); }).then(() => toast('Deshecho'), (e) => { aplicar(antes.map((c) => ({ ...c, asignado_id: id })), true); toast(mensajeDeError(e), 'error'); });
+            enOrden(async () => { for (const [x, l] of grupos) await guardar(l, x); }).then(() => toast('Deshecho'), (e) => { aplicar(casos.map((c) => ({ id: c.id, [campo]: v })), true); toast(mensajeDeError(e), 'error'); });
         };
-        aplicar(casos.map((c) => ({ id: c.id, asignado_id: id })), true);
-        enOrden(() => pasar(casos.map((c) => c.id), id)).then(
-            () => toast((id == null ? 'Sin asignar' : `Asignado a ${quien}`) + (casos.length > 1 ? ` · ${casos.length} personas` : ''), 'success', { label: 'Deshacer', onClick: volver }),
+        aplicar(casos.map((c) => ({ id: c.id, [campo]: v })), true);
+        enOrden(() => guardar(casos, v)).then(
+            () => toast(hecho + (casos.length > 1 ? ` · ${casos.length} personas` : ''), 'success', { label: 'Deshacer', onClick: volver }),
             (e) => { aplicar(antes, true); toast(mensajeDeError(e), 'error'); });
-    }, [protocolo, aplicar, enOrden]);
+    }, [aplicar, enOrden]);
+    /** Pasa personas a la lista de alguien (`id` null: quedan sin asignar). */
+    const asignar = useCallback((casos, id, quien) => poner(casos, 'asignado_id', id,
+        (l, v) => api.post(`/protocolo/${protocolo}/asignar`, { client_ids: ids(l), persona_id: v }), id == null ? 'Sin asignar' : `Asignado a ${quien}`), [protocolo, poner]);
+    /** Marca si la objeción fue logística o de miedo (`tipo` null: sin clasificar), en la llamada que la tiene. */
+    const objetar = useCallback((casos, tipo) => poner(casos, 'objecion_tipo', tipo,
+        (l, v) => api.post(`/protocolo/${protocolo}/objecion`, { client_ids: ids(l), tipo: v, agendas: Object.fromEntries(l.filter((c) => c.objecion_de).map((c) => [c.id, c.objecion_de])) }),
+        tipo ? `Objeción: ${OBJECIONES.find((o) => o.id === tipo).label}` : 'Objeción sin clasificar'), [protocolo, poner]);
 
-    return { datos, error, cargando, marcar, asignar, recargar: () => { fresco.current = true; setVersion((v) => v + 1); } };
+    return { datos, error, cargando, marcar, asignar, objetar, recargar: () => { fresco.current = true; setVersion((v) => v + 1); } };
 }

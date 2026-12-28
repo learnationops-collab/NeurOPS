@@ -6,6 +6,8 @@
                                            marca un paso en una o varias personas → {casos, eventos}
   · POST /asignar                        → {client_ids, persona_id}: pasa personas a la lista de alguien (null las
                                            suelta) → {casos: [{id, asignado_id}]}
+  · POST /objecion                       → {client_ids, tipo, agendas?}: si la objeción fue logística o de miedo
+                                           (null la deja sin tipo) → {casos: [{id, objecion_tipo}]}
   · POST /deshacer                       → {evento_id}: borra el paso recién marcado → {caso}
   · POST /casos/<client_id>/nota         → {texto, appointment_id?}: una nota en el hilo de la persona.
   · POST /casos/<client_id>/agendar      → {fecha (UTC), closer_id, appointment_id}: otra llamada por Thalamus
@@ -17,7 +19,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user
 
 from app import db
-from app.models import Client, User
+from app.models import Appointment, Client, User
 from app.services import protocolo_casos as pc
 from app.services import protocolo_fuentes as fuentes
 
@@ -160,6 +162,36 @@ def asignar(protocolo):
         pc.asignar(protocolo, cliente, persona, current_user)
     db.session.commit()
     return jsonify({'casos': [{'id': cid, 'asignado_id': persona.id if persona else None} for cid in clientes]})
+
+
+@bp.route('/<protocolo>/objecion', methods=['POST'])
+def objecion(protocolo):
+    if protocolo != 'cash':
+        return _no_existe()
+    from app.services import objeciones_service
+
+    datos = request.get_json(silent=True) or {}
+    ids = [int(i) for i in (datos.get('client_ids') or []) if str(i).isdigit()][:TOPE_LOTE]
+    tipo = datos.get('tipo')
+    if not ids or (tipo is not None and tipo not in objeciones_service.TIPOS):
+        return jsonify({'message': 'Falta a quién o qué objeción marcar.'}), 400
+    agendas = datos.get('agendas') or {}
+    pedidas = {cid: int(agendas[str(cid)]) for cid in ids if str(agendas.get(str(cid)) or '').isdigit()}
+    citas = {a.id: a for a in Appointment.query.filter(Appointment.id.in_(pedidas.values()))} if pedidas else {}
+    marcadas = []
+    for cid, cliente in fuentes._clientes(ids).items():
+        # La agenda puede colgar de otra ficha de la misma persona.
+        cita = citas.get(pedidas.get(cid))
+        if cita is None or not (cita.client_id == cid or (cliente.person_uuid and cita.person_uuid == cliente.person_uuid)):
+            cita = fuentes.ancla_de(protocolo, cliente)
+        if cita is None:
+            continue
+        objeciones_service.clasificar(cita, tipo, current_user)
+        marcadas.append(cid)
+    if not marcadas:
+        return jsonify({'message': 'Esa persona no tiene una llamada a la que marcarle la objeción.'}), 400
+    db.session.commit()
+    return jsonify({'casos': [{'id': cid, 'objecion_tipo': tipo} for cid in marcadas]})
 
 
 @bp.route('/<protocolo>/deshacer', methods=['POST'])

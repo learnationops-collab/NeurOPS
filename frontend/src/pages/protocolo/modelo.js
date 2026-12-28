@@ -1,8 +1,8 @@
 // Cash Protocol e Installments Protocol (ADR-W669): las etapas, qué se puede marcar en cada una y cómo se lee cada dato.
 // La etapa la decide el servidor (app/services/protocolo_casos.py); acá solo se dibuja.
 import {
-    AlertTriangle, Archive, Ban, CalendarCheck, CalendarClock, Flag, Inbox, LogOut, MessagesSquare, Phone, PowerOff, Repeat,
-    Send, ThumbsUp, Trophy, User, Users, UserX, X, Zap,
+    AlertTriangle, Archive, Ban, CalendarCheck, CalendarClock, CircleDashed, Flag, Frown, Inbox, LogOut, MessagesSquare, Minus, Phone, PowerOff, Repeat,
+    Route, Send, ThumbsUp, Trophy, User, Users, UserX, X, Zap,
 } from 'lucide-react';
 import { SEGMENTOS, SIN_SEGMENTO } from '../agendas_v2/secciones/stats/clasificar';
 
@@ -57,6 +57,16 @@ const RESULTADOS = {
 };
 /** {label, Icono, c} de la última call; null si no hay. */
 export const resultadoDe = (caso) => (caso.resultado?.label ? RESULTADOS[caso.resultado.key] || { label: caso.resultado.label, Icono: Phone, c: 'var(--idle)' } : null);
+// De qué tipo fue la objeción (ADR-W690): el closer lo elige al reportar «No cerró» y acá se marca o se corrige.
+export const OBJECIONES = [
+    { id: 'logistica', label: 'Logística', Icono: Route, c: 'var(--pt-contactado)' },
+    { id: 'miedo', label: 'Miedo', Icono: Frown, c: 'var(--pt-agendada)' },
+];
+const SIN_CLASIFICAR = { label: 'Sin clasificar', Icono: CircleDashed, c: 'var(--text-muted)' };  // está escrita, falta el tipo
+const SIN_OBJECION = { label: 'Sin objeción', Icono: Minus, c: 'var(--text-muted)' };
+/** {id?, label, Icono, c}: sin `id`, todavía no tiene tipo. */
+export const objecionDe = (caso) => OBJECIONES.find((o) => o.id === caso.objecion_tipo) || (caso.objecion ? SIN_CLASIFICAR : SIN_OBJECION);
+const ordenObjecion = (c) => [...OBJECIONES, SIN_CLASIFICAR, SIN_OBJECION].indexOf(objecionDe(c));
 /** Segmento del lead, con las letras y colores de Agendas. Alfa junta las estrategias Alfa y Decide solo. */
 export const segmentoDe = (caso) => { const x = SEGMENTOS.find((y) => y.k === caso.segmento) || SIN_SEGMENTO; return { ...x, n: x.k === 'sin' ? 'Sin segmento' : x.k === 'Alfa' ? 'Alfa|Puede invertir y decide solo' : 'Segmento ' + x.k }; };
 const ordenSegmento = (c) => (SEGMENTOS.findIndex((x) => x.k === c.segmento) + 1) || 9;
@@ -133,6 +143,7 @@ const valor = {
     inversion: (c) => c.inversion_nivel ?? -1,
     formacion: (c) => plano(c.formacion) || 'zzz',
     segmento: ordenSegmento,
+    objecion: ordenObjecion,
     asignado: (c) => plano(c.asignado) || 'zzz',
     etapa: (c) => ETAPAS.findIndex((e) => e.id === c.etapa),
     proxima: (c) => (c.toca ? '0' : '1') + (c.proxima || '9999') + String(9e15 - (c.fecha ? new Date(c.fecha).getTime() : 0)),
@@ -143,7 +154,7 @@ const valor = {
     programa: (c) => plano(c.programa) || 'zzz',
 };
 export const COLUMNAS = {
-    cash: [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ['inversion', 'Inversión'], ['fecha', 'Última call'], ['asignado', 'Asignado'], ['etapa', 'Etapa']],
+    cash: [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ['inversion', 'Inversión'], ['fecha', 'Última call'], ['objecion', 'Objeción'], ['asignado', 'Asignado'], ['etapa', 'Etapa']],
     cuotas: [['nombre', 'Lead'], ['segmento', 'Seg'], ['telefono', 'Número'], ['vencido', 'Vencido'], ['asignado', 'Asignado'], ['etapa', 'Etapa']],
 };
 /** Por defecto baja primero: plata, atraso y fechas. */
@@ -162,12 +173,13 @@ const DIMENSIONES = {
     closer: { label: 'Closer', de: (c) => c.closer || 'Sin asignar' },
     pais: { label: 'País', de: (c) => c.pais_nombre || SIN },
     resultado: { label: 'Qué pasó', de: (c) => resultadoDe(c)?.label || SIN },
+    objecion: { label: 'Objeción', de: (c) => objecionDe(c).label, orden: ordenObjecion },
     segmento: { label: 'Segmento', de: (c) => (c.segmento === 'Alfa' ? 'Alfa' : c.segmento ? 'Segmento ' + c.segmento : SIN), orden: ordenSegmento },
     programa: { label: 'Programa', de: (c) => c.programa || SIN },
     atraso: { label: 'Atraso', de: (c) => tramoAtraso(c.dias_atraso || 0), orden: (c) => c.dias_atraso || 0 },
 };
 const POR_PROTOCOLO = {
-    cash: ['etapa', 'segmento', 'resultado', 'inversion', 'formacion', 'pais', 'asignado', 'closer'],
+    cash: ['etapa', 'segmento', 'resultado', 'objecion', 'inversion', 'formacion', 'pais', 'asignado', 'closer'],
     cuotas: ['etapa', 'segmento', 'atraso', 'programa', 'formacion', 'pais', 'asignado', 'closer'],
 };
 export const dimensionesDe = (protocolo) => POR_PROTOCOLO[protocolo].map((k) => ({ k, ...DIMENSIONES[k] }));

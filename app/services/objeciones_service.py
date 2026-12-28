@@ -14,7 +14,10 @@ reportaron antes de ahora». Desde ese día la objeción es obligatoria al repor
     fila se inserta directo y no por esa función). Quién la escribió ya está en `user_id`;
   · `created_at` es cuándo;
   · la objeción vigente de una agenda es su fila MÁS NUEVA: volver a cargarla no borra la anterior,
-    la reemplaza. No hay columna nueva ni migración.
+    la reemplaza. No hay columna nueva ni migración;
+  · su tipo (logística o de miedo) es lo último que se dijo: el del reporte (`payload['tipo']` de la fila) o el
+    que se marcó después, sin tocar el texto (`clasificar`: una fila `action_type='objecion_tipo'` con
+    `payload['tipo']`; null lo quita). Una llamada puede tener tipo sin tener objeción escrita (ADR-W690).
 
 Además queda una nota del equipo en Comunicación (el hilo del cliente), que es donde el equipo la
 lee. No avisa a nadie: es un registro, no un pedido.
@@ -26,6 +29,7 @@ from app.models import LeadEventLog
 from app.services import lead_log_service
 
 ACCION = 'objecion'
+ACCION_TIPO = 'objecion_tipo'
 # Lo mismo que se le pide a «Qué le dijiste y qué respondió» en la cadencia de seguimiento: una
 # objeción de dos palabras («Es caro») no le sirve a quien lo vuelva a llamar.
 MINIMO = 10
@@ -75,24 +79,42 @@ def admite_objecion(appt, estado, cerro):
     return estado == _ASISTIO or (estado == _PERDIDO and appt.offer_presented is True)
 
 
+def vigentes(ids=None):
+    """(objeciones, tipos) de cada agenda: `objeciones_por_agenda` y {appointment_id: tipo}. Sin `ids`, todas."""
+    q = LeadEventLog.query.filter(LeadEventLog.action_type.in_((ACCION, ACCION_TIPO)),
+                                  LeadEventLog.appointment_id.isnot(None))
+    if ids is not None:
+        q = q.filter(LeadEventLog.appointment_id.in_(ids))
+    objeciones, tipos = {}, {}
+    # En orden de antigüedad: cada agenda se queda con lo último que se le escribió y se le marcó.
+    for e in q.order_by(LeadEventLog.created_at.asc(), LeadEventLog.id.asc()):
+        tipo = e.payload.get('tipo') if isinstance(e.payload, dict) else None
+        if tipo or e.action_type == ACCION_TIPO:
+            tipos[e.appointment_id] = tipo
+        if e.action_type == ACCION:
+            objeciones[e.appointment_id] = {'texto': e.description,
+                                            'autor': e.user.username if e.user else 'Sistema',
+                                            'fecha': e.created_at.isoformat() if e.created_at else None}
+    for aid, o in objeciones.items():
+        o['tipo'] = tipos.get(aid)
+    return objeciones, {aid: t for aid, t in tipos.items() if t}
+
+
 def objeciones_por_agenda(ids):
-    """{appointment_id: {'texto', 'autor', 'fecha'}} con la objeción vigente de cada agenda.
+    """{appointment_id: {'texto', 'tipo', 'autor', 'fecha'}} con la objeción vigente de cada agenda.
 
     Solo aparecen las agendas que tienen alguna. `fecha` es ISO (UTC, como el resto de la API) y
     `autor` el nombre de usuario de quien la escribió.
     """
     ids = [i for i in (ids or []) if i is not None]
-    if not ids:
-        return {}
-    filas = (LeadEventLog.query
-             .filter(LeadEventLog.action_type == ACCION, LeadEventLog.appointment_id.in_(ids))
-             .order_by(LeadEventLog.created_at.asc(), LeadEventLog.id.asc()).all())
-    # En orden de antigüedad: cada agenda se queda con la última que se le escribió.
-    return {e.appointment_id: {'texto': e.description,
-                               'tipo': (e.payload or {}).get('tipo') if isinstance(e.payload, dict) else None,
-                               'autor': e.user.username if e.user else 'Sistema',
-                               'fecha': e.created_at.isoformat() if e.created_at else None}
-            for e in filas}
+    return vigentes(ids)[0] if ids else {}
+
+
+def clasificar(appt, tipo, usuario):
+    """Marca de qué tipo fue la objeción de esta agenda (`tipo` None lo quita), sin tocar lo escrito. NO comitea."""
+    tipo = tipo if tipo in TIPOS else None
+    return lead_log_service.evento(appt, ACCION_TIPO, f'Objeción {TIPOS[tipo]}' if tipo else 'Objeción sin tipo',
+                                   usuario, payload={'tipo': tipo})
 
 
 def _dia_de_la_llamada(appt, usuario):

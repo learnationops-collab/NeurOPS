@@ -7,7 +7,7 @@ import { FilterGroup, FilterMenu, FilterOptions } from '../../components/standar
 import { Bandera } from '../agendas_v2/ui/base';
 import { Calendario } from './Periodo';
 import { LetraSegmento, Nivel } from './Tabla';
-import { COLUMNAS, bajaPrimero, conEtapas, dimensionesDe, etapaDe, etapasDe, opcionesDe, pasa, resultadoDe } from './modelo';
+import { COLUMNAS, OBJECIONES, bajaPrimero, conEtapas, dimensionesDe, etapaDe, etapasDe, objecionDe, opcionesDe, pasa, resultadoDe } from './modelo';
 import { textoDe } from './tramos';
 
 const TODO = { k: 'todo' };
@@ -24,7 +24,7 @@ function Marca({ k, caso }) {
     if (k === 'segmento') return <LetraSegmento caso={caso} />;
     if (k === 'pais') return <Bandera c={caso.pais} />;
     if (k === 'inversion') return caso.inversion_nivel == null ? null : <Nivel caso={caso} solo />;
-    const e = k === 'etapa' ? etapaDe(caso.etapa) : k === 'resultado' ? resultadoDe(caso) : null;
+    const e = k === 'etapa' ? etapaDe(caso.etapa) : k === 'resultado' ? resultadoDe(caso) : k === 'objecion' ? objecionDe(caso) : null;
     return e && <e.Icono size={15} style={{ color: e.color || e.c }} aria-hidden="true" />;
 }
 
@@ -32,8 +32,9 @@ function Opciones({ d, protocolo, casos, vista, setVista }) {
     const elegidas = elegidasDe(vista, d.k);
     const opciones = useMemo(() => {
         const hay = opcionesDe(casos, vista, d.k);
+        // Los tipos de objeción y las etapas se ven todos, también los que no tienen a nadie.
+        if (d.k === 'objecion') return [...OBJECIONES.map((x) => hay.find((o) => o.value === x.label) || { value: x.label, count: 0, caso: { objecion_tipo: x.id } }), ...hay.filter((o) => !OBJECIONES.some((x) => x.label === o.value))];
         if (d.k !== 'etapa') return hay;
-        // Las etapas se ven todas, también las que no tienen a nadie.
         return etapasDe(protocolo, Object.fromEntries(hay.map((o) => [o.caso?.etapa, o.count]))).map((e) => hay.find((o) => o.value === e.label) || { value: e.label, count: 0, caso: { etapa: e.id } });
     }, [casos, vista, d.k, protocolo]);
     const max = Math.max(1, ...opciones.map((o) => o.count));

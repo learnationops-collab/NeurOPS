@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check, PowerOff, StickyNote, Users } from 'lucide-react';
 import { IconButton, Modal, ModalHeader, TextArea, toast } from '../../components/standard';
-import { GRUPO_WHATSAPP, destinosDe, elegiblesDe, etapaDe } from './modelo';
+import { GRUPO_WHATSAPP, OBJECIONES, destinosDe, elegiblesDe, etapaDe } from './modelo';
 
 const copiar = (texto, aviso) => navigator.clipboard?.writeText(texto).then(() => toast(aviso, 'success'), () => toast('No se pudo copiar el link', 'error'));
 export const copiarAgenda = (link) => copiar(window.location.origin + link, 'Link para agendar copiado');
@@ -46,6 +46,22 @@ export function Pasos({ casos, protocolo, onPaso }) {
                         disabled={actual && !otra} data-tip={otra ? 'Sumar otro seguimiento' : undefined} onClick={() => { setCual(id); correr((op) => onPaso(id, op)); }}>
                         {mia === 'yendo' ? <i className="pt-rueda" aria-hidden="true" /> : mia === 'hecho' ? <Check size={15} className="pt-tic" aria-hidden="true" /> : <e.Icono size={15} aria-hidden="true" />}
                         {e.label}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+/** Si la objeción fue logística o de miedo; tocar la que ya está la saca. `onObjecion(casos, tipo | null)`. */
+export function Objeciones({ caso, onObjecion }) {
+    return (
+        <div className="pt-pasos" role="group" aria-label="Tipo de objeción">
+            {OBJECIONES.map((o, i) => {
+                const puesta = caso.objecion_tipo === o.id;
+                return (
+                    <button key={o.id} type="button" className="pt-paso" style={{ '--c': o.c, '--d': i * 30 + 'ms' }} aria-pressed={puesta} data-tip={puesta ? 'Sacar' : undefined} onClick={() => onObjecion([caso], puesta ? null : o.id)}>
+                        <o.Icono size={15} aria-hidden="true" />{o.label}
                     </button>
                 );
             })}

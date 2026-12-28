@@ -100,6 +100,7 @@ export default function ProtocoloPage() {
     };
 
     const onAsignar = useCallback((cuales, id) => { const p = equipos[protocolo]?.find((x) => x.id === id); fuente.asignar(cuales, id, p?.yo ? 'vos' : p?.corto); }, [fuente, protocolo]); // eslint-disable-line react-hooks/exhaustive-deps
+    const onObjecion = cash.objetar;
     const onPeriodo = protocolo === 'cash' ? (p) => setApp({ periodo: p }) : null;
     const limpiar = () => { setQ(''); setGuardada({ filtros: {}, cuales: 'toca' }); onPeriodo?.(APP.periodo); };
     const etapasPuestas = vista.filtros.etapa || NADA;
@@ -156,11 +157,11 @@ export default function ProtocoloPage() {
                             <div className={'pt-cuerpo' + (lado ? ' pt-cuerpo--lado' : '') + (persona ? ' pt-cuerpo--persona' : '')}>
                                 <div className="pt-centro">
                                     <Bandeja key={protocolo} protocolo={protocolo} casos={casos} filas={filas} vista={vista} setVista={setGuardada} onLimpiar={limpiar} mias={mias}
-                                        periodo={app.periodo} onPeriodo={onPeriodo} equipo={equipos[protocolo]} onAsignar={onAsignar}
+                                        periodo={app.periodo} onPeriodo={onPeriodo} equipo={equipos[protocolo]} onAsignar={onAsignar} onObjecion={onObjecion}
                                         abierto={persona?.id} onAbrir={abrir} onPaso={onPaso} tope={fuente.datos.max_seguimientos} />
                                 </div>
                                 {persona ? (
-                                    <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={fuente.datos.max_seguimientos} link={cash.datos?.link} equipo={equipos[protocolo]} onAsignar={onAsignar} onCerrar={cerrar} onPaso={onPaso} onFicha={setFicha} />
+                                    <PanelPersona key={persona.id} protocolo={protocolo} caso={persona} tope={fuente.datos.max_seguimientos} link={cash.datos?.link} equipo={equipos[protocolo]} onAsignar={onAsignar} onObjecion={onObjecion} onCerrar={cerrar} onPaso={onPaso} onFicha={setFicha} />
                                 ) : app.resumen && (
                                     <Resumen protocolo={protocolo} casos={casos} filas={filas} vista={vista} onEtapa={conEtapa}
                                         onStats={() => { setApp({ statsDe: protocolo }); irA('stats'); }} onCerrar={() => conTransicion(() => setApp({ resumen: false }))} />

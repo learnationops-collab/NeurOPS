@@ -121,7 +121,6 @@ def cash(meses=12, closer_id=None, con_eventos=(), hoy=None):
     from app.services.comercial_cruces import _tipos_por_persona
     from app.services.comercial_service import ComercialService
     from app.services.motivos_no_cierre import motivos_por_agenda
-    from app.services.objeciones_service import objeciones_por_agenda
 
     hoy = hoy or date.today()
     desde = DESDE_SIEMPRE if not meses else _meses_atras(hoy, meses)
@@ -152,16 +151,14 @@ def cash(meses=12, closer_id=None, con_eventos=(), hoy=None):
             'nombre': ultima['cliente'], 'telefono': ultima['telefono'], 'ig': ultima['ig'], 'email': ultima['email'],
             'fecha': ultima['fecha'] + 'Z' if ultima['fecha'] else None, 'resultado': ultima['post_call'], 'closer': ultima['closer'],
             'closer_id': ultima['closer_id'], 'setter': ultima['setter'] or None, 'fuente': ultima['fuente'],
-            'agendas': len(pasadas), 'presento': bool(ultima.get('presento')),
+            'agendas': len(pasadas), 'pasadas': [f['id'] for f in pasadas], 'presento': bool(ultima.get('presento')),
             'futura': {'id': futura['id'], 'fecha': futura['fecha'] + 'Z', 'closer': futura['closer']} if futura else None,
             'compro': compro,
         })
 
-    ids_agenda = [f['appointment_id'] for f in elegidas]
-    objeciones, motivos = objeciones_por_agenda(ids_agenda), motivos_por_agenda(ids_agenda)
+    motivos = motivos_por_agenda([f['appointment_id'] for f in elegidas])
     formulario = _formulario(_clientes(f['client_id'] for f in elegidas).values())
     for f in _con_contexto(elegidas, formulario):
-        f['objecion'] = (objeciones.get(f['appointment_id']) or {}).get('texto')
         f['no_cierre'] = (motivos.get(f['appointment_id']) or {}).get('texto')
     return {f['client_id']: f for f in elegidas}
 
@@ -196,6 +193,18 @@ def cuotas(usuario, ver_todas=False, hoy=None):
     return {f['client_id']: f for f in elegidas}
 
 
+def _con_objecion(filas):
+    """La objeción de cada persona y su tipo (logística o miedo): los de su última llamada que tenga alguno.
+    `objecion_de` es la agenda a la que se le marca. Se lee en cada pedido: lo que alguien marca se ve al instante."""
+    from app.services import objeciones_service
+
+    objeciones, tipos = objeciones_service.vigentes()
+    for f in filas:
+        suyas = f.pop('pasadas', None) or [f.get('appointment_id')]
+        cual = next((a for a in suyas if a in objeciones or a in tipos), suyas[0])
+        f.update(objecion=(objeciones.get(cual) or {}).get('texto'), objecion_tipo=tipos.get(cual), objecion_de=cual)
+
+
 def _fuera_de_la_fuente(ids):
     """Los casos que ya no están en la fuente (pagó todo, se dio de baja, quedó fuera del período): lo mínimo
     para seguir contándolos en las estadísticas."""
@@ -221,6 +230,8 @@ def casos(protocolo, usuario, meses=12, closer_id=None, ver_todas=False, fresco=
     if ver_todas:
         filas.update(_fuera_de_la_fuente(set(eventos) - set(filas)))
 
+    if protocolo == 'cash':
+        _con_objecion(filas.values())
     estados = {cid: pc.estado_de(eventos.get(cid, ()), hoy) for cid in filas}
     marcas = {cid: (filas[cid].get('person_uuid'), e['t_contacto']) for cid, e in estados.items() if e['t_contacto']}
     cash_de = pc.cash_desde(marcas)

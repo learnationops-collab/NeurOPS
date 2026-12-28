@@ -1,11 +1,11 @@
 // La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
 // se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, MessageCircle, Plus, StickyNote, UserX } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, StickyNote, UserX } from 'lucide-react';
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
 import { useProceso } from './Acciones';
-import { COLUMNAS, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, resultadoDe, segmentoDe } from './modelo';
+import { COLUMNAS, OBJECIONES, atrasado, detalleDeEtapa, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, resultadoDe, segmentoDe } from './modelo';
 
 const TANDA = 80;
 const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
@@ -44,6 +44,18 @@ export function UltimaCall({ caso }) {
     const r = resultadoDe(caso);
     if (!r) return caso.fecha ? <span className="num">{fechaCorta(caso.fecha)}</span> : nada;
     return <span className="ag-estado" style={{ '--c': r.c }}><i><r.Icono size={13} aria-hidden="true" /></i><span>{r.label}<em className="num">{fechaCorta(caso.fecha)}</em></span></span>;
+}
+
+const TIPOS = [...OBJECIONES.map((o) => ({ value: o.id, label: o.label, icon: <o.Icono size={14} style={{ color: o.c }} aria-hidden="true" /> })),
+    { value: '', label: 'Sin clasificar', short: 'Marcar', icon: <CircleDashed size={14} style={{ color: 'var(--text-muted)' }} aria-hidden="true" /> }];
+/** Si la objeción fue logística o de miedo: tocarla la marca. Al pasar el mouse se lee lo que escribió el closer. */
+function Objecion({ caso, onObjecion }) {
+    const o = objecionDe(caso), dicho = caso.objecion?.replace(/\|/g, '/');
+    return (
+        <span className={'pt-obj' + (o.id ? ' pt-obj--puesta' : caso.objecion ? ' pt-obj--falta' : '')} style={{ '--c': o.c }} data-tip={dicho ? `${o.id ? o.label : 'Objeción'}|${dicho.length > 220 ? dicho.slice(0, 220) + '…' : dicho}` : o.id ? `Objeción|${o.label}` : 'Marcar la objeción'} onClick={parar} onKeyDown={parar}>
+            <Select size="sm" label={`Objeción de ${caso.nombre || 'la persona'}`} value={o.id || ''} options={TIPOS} onChange={(v) => onObjecion([caso], v || null)} />
+        </span>
+    );
 }
 
 /** De quién es: tocarlo abre el equipo. «Yo» la toma; «Sin asignar» la suelta. */
@@ -92,7 +104,7 @@ const CELDAS = {
     ),
 };
 
-export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar }) {
+export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
     // En «Mías» todas son tuyas: la columna de quién la tiene no dice nada.
     const columnas = COLUMNAS[protocolo].filter(([k]) => !(mias && k === 'asignado'));
     const [cuantas, setCuantas] = useState(TANDA);
@@ -146,7 +158,8 @@ export default function Tabla({ protocolo, grupos, orden, onOrden, elegidos, onE
                                     {columnas.slice(1).map(([k]) => (
                                         <td key={k} data-c={k}>
                                             {k === 'etapa' ? <Etapa caso={c} protocolo={protocolo} tope={tope} onPaso={(clave, op) => onPaso([c], clave, op)} />
-                                                : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} /> : CELDAS[k](c)}
+                                                : k === 'asignado' ? <Asignado caso={c} equipo={equipo} onAsignar={onAsignar} />
+                                                    : k === 'objecion' ? <Objecion caso={c} onObjecion={onObjecion} /> : CELDAS[k](c)}
                                         </td>
                                     ))}
                                     <td className="pt-c-acc" onClick={parar}>

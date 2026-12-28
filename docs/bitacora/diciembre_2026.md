@@ -2038,3 +2038,7 @@
 - «Conversaciones» queda para el resto de los chats ([InboxTriage.jsx](../../frontend/src/pages/inbox/InboxTriage.jsx)).
 - La guía «Confirmá tus llamadas» usa los nombres nuevos y suma dos pasos sobre Chats y Embudo; el avance ya hecho se conserva.
 - Arreglo: en los chats de Confirmar la hora de cada llamada salía en UTC (3 horas de más en Argentina), y por eso también fallaba «En las próximas 2 horas». Los mensajes a los leads siempre salieron con la hora correcta ([Chats.jsx](../../frontend/src/pages/inbox/confirmaciones/Chats.jsx), [PanelConfirmacion.jsx](../../frontend/src/pages/inbox/confirmaciones/PanelConfirmacion.jsx), [EscribirWhatsapp.jsx](../../frontend/src/components/whatsapp/EscribirWhatsapp.jsx)).
+
+### 28/12/2026 · Cash Protocol: objeción logística o de miedo (ADR-W690)
+- El filtro suma «Objeción»: Logística, Miedo, Sin clasificar y Sin objeción, una o varias a la vez ([Filtro.jsx](../../frontend/src/pages/protocolo/Filtro.jsx)). También se puede agrupar y ordenar por eso.
+- El tipo se marca en la tabla, en el panel de la persona o para varias filas juntas; al pasar el mouse se lee lo que escribió el closer ([Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx)). Lo que el closer elige al reportar «No cerró» ya llega marcado.

@@ -97,6 +97,7 @@
 .cprot .pt-tabla thead [data-c="fecha"]{width:152px}
 .cprot .pt-tabla thead [data-c="vencido"]{width:136px}
 .cprot .pt-tabla thead [data-c="asignado"]{width:130px}
+.cprot .pt-tabla thead [data-c="objecion"]{width:132px}
 .cprot .pt-tabla thead [data-c="etapa"]{width:176px}
 .cprot .pt-tabla .pt-c-tilde{width:46px;padding:0 0 0 18px}
 .cprot .pt-tabla .pt-c-acc{width:58px;padding-right:16px;text-align:right}
@@ -147,6 +148,16 @@
 .thalamus.cprot .pt-asig .ui-select.ui-select:is(:hover,:focus-visible,[aria-expanded="true"]){border-color:var(--border-control);background:var(--bg-input)}
 .thalamus.cprot .pt-asig .ui-select.ui-select:is(:hover,:focus-visible,[aria-expanded="true"]) > svg:last-child{opacity:1}
 .pt-nadie{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--text-muted);border:1px dashed var(--border-control)}
+/* La objeción (ADR-W690): marcada, una pastilla de su color; escrita pero sin tipo, punteada; sin nada, apenas se ve. */
+.cprot .pt-obj{--c:var(--idle);display:inline-block}
+.thalamus.cprot .pt-obj .ui-select.ui-select{height:27px;padding:0 8px 0 9px;gap:6px;border-radius:var(--radius-pill);font-size:12.5px;font-weight:600;color:var(--text-muted);background:none;
+  border:1px solid transparent;box-shadow:none;transition:background-color .2s,border-color .2s,opacity .15s}
+.thalamus.cprot .pt-obj .ui-select.ui-select > svg:last-child{width:12px;height:12px}
+.thalamus.cprot .pt-obj--puesta .ui-select.ui-select{font-weight:700;color:var(--text-on-surface);background:color-mix(in srgb,var(--c) 15%,transparent);border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.thalamus.cprot .pt-obj--falta .ui-select.ui-select{border:1px dashed var(--border-control)}
+.thalamus.cprot .pt-obj:not(.pt-obj--puesta,.pt-obj--falta) .ui-select.ui-select{opacity:.45}
+.thalamus.cprot .pt-obj .ui-select.ui-select:is(:hover,:focus-visible,[aria-expanded="true"]){opacity:1;border-color:var(--c);box-shadow:none}
+.thalamus.cprot .pt-fila:hover .pt-obj .ui-select.ui-select{opacity:1}
 /* La etapa: una pastilla del color de la etapa; en la fila es además el desplegable para cambiarla. */
 .cprot .pt-etapa{--c:var(--idle);display:inline-grid;gap:2px;justify-items:start}
 .cprot .pt-etapa-n,.thalamus.cprot .pt-etapa .ui-select.ui-select{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 8px 0 9px;border-radius:var(--radius-pill);
@@ -198,7 +209,10 @@
   .cprot .pt-tabla [data-c="inversion"]{display:none}
   .cprot .pt-tabla thead [data-c="asignado"]{width:58px}
   .cprot .pt-tabla thead [data-c="asignado"] button{font-size:0}
-  .thalamus.cprot .pt-fila .pt-asig .ui-select__value,.thalamus.cprot .pt-fila .pt-asig .ui-select > svg:last-child{display:none}
+  .cprot .pt-tabla thead [data-c="objecion"]{width:50px}
+  .cprot .pt-tabla thead [data-c="objecion"] button{font-size:0}
+  .thalamus.cprot .pt-fila .pt-obj .ui-select.ui-select{width:30px;height:30px;padding:0;justify-content:center}
+  .thalamus.cprot .pt-fila :is(.pt-asig,.pt-obj) .ui-select__value,.thalamus.cprot .pt-fila :is(.pt-asig,.pt-obj) .ui-select > svg:last-child{display:none}
 }
 
 /* ---------- El costado: resumen o persona ---------- */
@@ -325,12 +339,14 @@ html:has(.thalamus.cprot)::view-transition-new(pt-lado):only-child{animation:pt-
   .cprot .pt-tabla .pt-fila > .pt-c-acc{display:block;order:3}
   .cprot .pt-tabla .pt-fila > [data-c="segmento"]{display:block;order:5;margin-left:28px}
   .cprot .pt-tabla .pt-fila > :is([data-c="fecha"],[data-c="vencido"]){display:block;order:6;flex:1 1 0;min-width:0;overflow:hidden;font-size:12.5px}
+  .cprot .pt-tabla .pt-fila > [data-c="objecion"]:has(.pt-obj--puesta){display:block;order:7}
   .cprot .pt-tabla .pt-fila > [data-c="asignado"]{display:block;order:7}
   .cprot .pt-tabla .pt-fila > [data-c="etapa"]{display:block;order:8}
   .cprot .pt-fila .pt-lead-b,.cprot .pt-fila .pt-etapa small,.cprot .pt-fila .ag-estado > i{display:none}
   .cprot .pt-fila .ag-estado > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .cprot .pt-fila .seg-letra{width:24px;height:24px;border-radius:8px;font-size:12px}
   .thalamus.cprot .pt-fila .pt-asig .ui-select.ui-select{padding:0;width:26px;justify-content:center}
+  .thalamus.cprot .pt-fila .pt-obj .ui-select.ui-select{width:24px;height:24px}
   .cprot .pt-grupo{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
   .cprot .pt-tabla .pt-grupo > :is(td,th){height:auto;padding:0;border:0;width:auto}
 }

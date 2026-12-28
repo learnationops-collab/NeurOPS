@@ -6116,3 +6116,11 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - La tarjeta muestra el último WhatsApp y si espera respuesta.
 - **Qué se pierde (nombrado):** el tablero deja de ser lo primero que se ve. Teléfono, quién decide, origen y nota del setter ya no vienen puestos en la tarjeta: se agregan desde Propiedades. El resumen «Tu día» del costado no aparece en Confirmar.
 - **Consecuencias:** sin migración ni cambios en la API. Las pantallas de Llamadas del closer comparten estilos y cambian solo nombres de clases (`cv` pasó a `vc`, porque chocaba con el Inbox). La guía «Confirmá tus llamadas» se actualiza sin subir de versión, para no perder el avance de quien ya la empezó.
+
+## ADR-W690: en Cash Protocol la objeción se filtra y se marca por tipo, logística o miedo
+
+- **Fecha:** 28/12/2026 · **Estado:** vigente · **Extiende:** ADR-W617, ADR-W677. **Subsistema:** Cash Protocol (`pages/protocolo/`, `app/api/protocolo.py` `POST /objecion`, `protocolo_fuentes._con_objecion`), `objeciones_service` (`vigentes`, `clasificar`).
+- **Contexto:** Mario pidió filtrar por objeción logística, de miedo o ambas, y poder marcarla ahí. El tipo existe desde el 21/12 en el reporte de «No cerró», así que de 90 objeciones escritas en la lista solo 6 lo tenían.
+- **Decisión:** el filtro suma «Objeción» (Logística, Miedo, Sin clasificar, Sin objeción) y la tabla, una columna donde se elige el tipo; también se marca desde el panel de la persona y para varias filas tildadas, con «Deshacer». Marcar no toca lo que escribió el closer: agrega una fila `objecion_tipo` a la agenda, y el tipo vigente es lo último que se dijo, en el reporte o acá. Vale la objeción de la última llamada que tenga una, aunque después haya faltado a otra.
+- **Qué se pierde (nombrado):** nada. Una llamada puede quedar con tipo y sin objeción escrita; esas no aparecen como objeción en los demás paneles, que leen el texto.
+- **Consecuencias:** sin migración. El tipo se lee en cada pedido, fuera de lo que el servidor recuerda de la lista: lo que marca alguien lo ve el resto al recargar.

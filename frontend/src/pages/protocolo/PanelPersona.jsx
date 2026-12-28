@@ -6,7 +6,7 @@ import { Avatar, IconButton, TextArea, toast } from '../../components/standard';
 import { Bandera, Humo } from '../agendas_v2/ui/base';
 import api from '../../services/api';
 import { mensajeDeError } from '../../components/ficha/fichaApi';
-import { Links, Pasos } from './Acciones';
+import { Links, Objeciones, Pasos } from './Acciones';
 import { Asignado, LetraSegmento, UltimaCall } from './Tabla';
 import { EVENTOS, atrasado, detalleDeEtapa, dinero, etapaDe, fechaHora, linkInstagram, linkWhatsApp } from './modelo';
 
@@ -20,7 +20,7 @@ function datosDe(caso, protocolo) {
     return [...propios, ...comunes].filter(([, v]) => v != null && v !== '');
 }
 
-export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAsignar, onCerrar, onPaso, onFicha }) {
+export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAsignar, onObjecion, onCerrar, onPaso, onFicha }) {
     const [mas, setMas] = useState(null);
     const [nota, setNota] = useState('');
     const [guardando, setGuardando] = useState(false);
@@ -56,7 +56,6 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
         ...mas.historial.map((h) => ({ ...h, k: 'p' + h.id, paso: true })),
         ...mas.notas.map((n) => ({ ...n, k: 'n' + n.id })),
     ].sort((a, b) => (a.t < b.t ? 1 : -1)) : [];
-    const contexto = [['Objeción', caso.objecion], ['Por qué no cerró', caso.no_cierre]].filter(([, v]) => v);
     // La nota escrita viaja con la etapa que se elija. Si el paso quedó, el campo se vacía.
     const paso = async (etapa, op) => {
         const ok = await onPaso([caso], etapa, { ...op, nota: nota.trim() || undefined });
@@ -109,7 +108,14 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
                         {caso.closer && <span className="pt-ultima-d">{caso.closer}</span>}
                     </div>
                 )}
-                {contexto.map(([k, v]) => <div key={k} className="pt-cita"><small>{k}</small><p>{v}</p></div>)}
+                {protocolo === 'cash' && (
+                    <section className="pt-mover" aria-label="Objeción">
+                        <h3>Objeción</h3>
+                        <Objeciones caso={caso} onObjecion={onObjecion} />
+                        {caso.objecion && <div className="pt-cita"><p>{caso.objecion}</p></div>}
+                    </section>
+                )}
+                {caso.no_cierre && caso.no_cierre !== caso.objecion && <div className="pt-cita"><small>Por qué no cerró</small><p>{caso.no_cierre}</p></div>}
 
                 <dl className="pt-datos">
                     {datosDe(caso, protocolo).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
