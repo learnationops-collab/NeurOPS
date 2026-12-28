@@ -9,7 +9,9 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { User } from 'lucide-react';
 import Eleccion from '../../pages/auth/Eleccion';
-import { ICONO_CASH, ICONO_DE_ROL, ICONO_FINANZAS, RUTA_CASH, RUTA_FINANZAS, rolDeFinanzas, rotuloDeRol, TITULO_CASH, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
+import { AREAS } from '../../utils/areas';
+import { TARJETA_CASH } from '../../utils/portal';
+import { ACENTO_DE_ROL, ICONO_CASH, ICONO_DE_ROL, ICONO_FINANZAS, RUTA_CASH, RUTA_FINANZAS, rolDeFinanzas, rotuloDeRol, TITULO_CASH, TITULO_FINANZAS } from '../../utils/cuentasVinculadas';
 
 /** Los roles de una cuenta del listado de equipo (`roles`, con el principal primero). */
 export const rolesDePersona = (u) => (u?.roles?.length ? u.roles : [u?.role]).filter(Boolean);
@@ -63,14 +65,14 @@ export default function ElegirRolAlSimular({ persona, onElegir, onCancelar }) {
                 error={error}
                 opciones={[
                     ...rolesDePersona(persona).map((rol) => ({
-                        clave: rol, titulo: rotuloDeRol(rol), Icono: ICONO_DE_ROL[rol] || User,
+                        clave: rol, titulo: rotuloDeRol(rol), Icono: ICONO_DE_ROL[rol] || User, acento: ACENTO_DE_ROL[rol],
                         onElegir: () => elegir(rol, rol),
                     })),
                     ...(rolFinanzas ? [{
-                        clave: 'finanzas', titulo: TITULO_FINANZAS, Icono: ICONO_FINANZAS,
+                        clave: 'finanzas', titulo: TITULO_FINANZAS, Icono: ICONO_FINANZAS, acento: AREAS.finanzas.acento,
                         onElegir: () => elegir('finanzas', rolFinanzas, RUTA_FINANZAS),
                     }] : []),
-                    { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, onElegir: () => elegir('cash', rolesDePersona(persona)[0], RUTA_CASH) },
+                    { clave: 'cash', titulo: TITULO_CASH, Icono: ICONO_CASH, acento: TARJETA_CASH.acento, onElegir: () => elegir('cash', rolesDePersona(persona)[0], RUTA_CASH) },
                 ]}
                 pie={<button type="button" className="lg-link" onClick={onCancelar} disabled={!!eligiendo}>Cancelar</button>}
             />

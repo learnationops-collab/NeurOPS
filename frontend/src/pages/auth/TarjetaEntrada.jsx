@@ -7,7 +7,7 @@ import { ArrowRight, Loader2 } from 'lucide-react';
 const ACENTOS = ['#ff3fa4', '#22c3ee', '#a078ff', '#ffae34', '#2fd4c0', '#4d9dff'];
 
 // La luz sigue al mouse sin volver a dibujar: dos variables en la tarjeta.
-const seguirLuz = (e) => {
+export const seguirLuz = (e) => {
     const c = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--luz-x', `${e.clientX - c.left}px`);
     e.currentTarget.style.setProperty('--luz-y', `${e.clientY - c.top}px`);

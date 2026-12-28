@@ -10,13 +10,13 @@
 import { useEffect, useState } from 'react';
 import { Isotipo } from '../comercial/components/Shared';
 import FondoEntrada, { useFondo } from './FondoEntrada';
-import Reloj from './RelojEntrada';
+import Reloj, { horaEn, zonaDeLaPersona } from './RelojEntrada';
 import Tarjeta from './TarjetaEntrada';
 import './login.css';
 import './portal.css';
 
-export function saludo(fecha = new Date()) {
-    const h = fecha.getHours();
+export function saludo(fecha = new Date(), zona = null) {
+    const h = horaEn(fecha, zona);
     return h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
 }
 
@@ -50,18 +50,18 @@ export function LogoEntrada({ idGrad }) {
 }
 
 /**
- * El marco de la entrada: el fondo elegido en Apariencia, la hora y lo de adentro, centrado. `equipo`: con la hora
- * del equipo en cada país. `marca`: el rótulo «Learnation» (solo el login).
+ * El marco de la entrada: el fondo elegido en Apariencia, la hora y lo de adentro, centrado. `persona`: la hora es
+ * la de la persona de la sesión, con su país (sin eso, la de este equipo: el login). `marca`: el rótulo «Learnation» (solo el login).
  * Si el equipo no da para el fondo, pasa a Simple solo por esta vez (no cambia lo elegido).
  */
-export function MarcoEntrada({ children, clase = '', reloj = true, equipo = false, marca = false }) {
+export function MarcoEntrada({ children, clase = '', reloj = true, persona = false, marca = false }) {
     const [fondo] = useFondo();
     const [lento, setLento] = useState(false);
     return (
         <div className={'lg el ' + clase}>
             <FondoEntrada fondo={lento ? 'light' : fondo} onLento={() => setLento(true)} />
             <header className="fe-arriba">
-                {reloj ? <Reloj equipo={equipo} /> : <span />}
+                {reloj ? <Reloj persona={persona} /> : <span />}
                 {marca && <span className="fe-marca" aria-hidden="true">Learnation</span>}
             </header>
             {children}
@@ -71,7 +71,7 @@ export function MarcoEntrada({ children, clase = '', reloj = true, equipo = fals
 
 // El saludo entra letra por letra, sin agrandarse: el nombre en rosa.
 function Saludo({ nombre }) {
-    const s = saludo() + (nombre ? ', ' : '');
+    const s = saludo(undefined, zonaDeLaPersona()) + (nombre ? ', ' : '');
     let i = 0;
     const letra = (c, clase) => <span key={i} className={'fe-ch' + (clase ? ' ' + clase : '')} style={{ '--i': i++ }} aria-hidden="true">{c}</span>;
     return (
@@ -85,9 +85,10 @@ function Saludo({ nombre }) {
 // Simulando (Mario, 11/12/2026): el saludo arriba, chico, y el nombre completo de la persona grande debajo, para que
 // no quede duda de con qué cuenta se entra. Entra entero (no letra por letra): `both` lo deja visible aunque no haya animación.
 function SaludoSimulando({ nombre }) {
+    const s = saludo(undefined, zonaDeLaPersona());
     return (
-        <h1 className="el-hola el-hola--sim" aria-label={`${saludo()}, ${nombre}`}>
-            <span className="el-hola-saludo" aria-hidden="true">{saludo()}</span>
+        <h1 className="el-hola el-hola--sim" aria-label={`${s}, ${nombre}`}>
+            <span className="el-hola-saludo" aria-hidden="true">{s}</span>
             <span className="el-hola-nombre" aria-hidden="true">{nombre}</span>
         </h1>
     );
@@ -128,7 +129,7 @@ export default function Eleccion({
 
     let i = 0;
     return (
-        <MarcoEntrada equipo>
+        <MarcoEntrada persona>
             <main className="el-centro">
                 <LogoEntrada idGrad="lnGradEleccion" />
                 {titulo ? <h1 className="el-hola">{titulo}</h1>

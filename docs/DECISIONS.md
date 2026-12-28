@@ -6003,3 +6003,17 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Todo lo que se mueve en bucle es transform u opacity, y con «reducir movimiento» queda quieto.
 - **Qué se pierde (nombrado):** el número a la vista de cada tarjeta (la tecla 1 a 9 sigue entrando) y, dentro del espacio del triage, el salto directo a Workshop: ahora son dos toques, Portal y Workshop.
 - **Consecuencias:** sin migración. Las guías ya guardadas pueden nombrar Workshop en el dock.
+
+## ADR-W681: El Portal marca una sola hora, la de la persona, y Simular a alguien con el color de cada rol
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** entrada (`pages/auth/RelojEntrada.jsx`, `Eleccion.jsx`, `SimularEnPortal.jsx`, `simular.css`, `portal.css`), sesión (`app/api/auth.py`, `contexts/AuthContext.jsx`, `sesion/TarjetaZona.jsx`) y `sesion/AvatarIniciales.jsx`. **Enmienda** ADR-W680.
+- **Contexto:** Mario, con dos capturas: mejorar el reloj y mostrar solo la zona horaria de la persona en cuestión; y darle a «Simular a alguien» el mismo trato que a las tarjetas del Portal.
+- **Decisión:**
+  - Una sola hora, con su país y su bandera. Simulando, la zona guardada en la cuenta simulada; en la propia, la elegida en Configuración (`timezone_fija`) y, si no eligió, la del equipo que usa. La fecha, el saludo y el sol o la luna salen de esa misma hora. El login muestra la de este equipo, sin país.
+  - El usuario de la sesión lleva `timezone` y `timezone_fija` (login, `/auth/me`, simular, volver y cambiar de rol). Cambiar la zona en Configuración la actualiza en el acto.
+  - Una zona fuera del catálogo (`agendas_v2/core/catalogos.js`) muestra la ciudad, sin bandera.
+  - Cada rol tiene su color (`ACENTO_DE_ROL`), el mismo en Simular y al elegir con qué rol. Las personas van en la tarjeta del Portal, con el nombre y los roles enteros.
+  - El estilo de `AvatarIniciales` va con el componente: estaba en `configuracion.css`, que se carga recién al abrir Configuración, y hasta entonces las iniciales salían corridas (Simular y el dock).
+  - Fulfillment tiene rótulo y filtro propios en Simular.
+- **Qué se pierde (nombrado):** ver de un vistazo la hora de Brasil y de Venezuela a la vez.
+- **Consecuencias:** sin migración. Simulando, la zona es la del último login de esa persona si no eligió una.

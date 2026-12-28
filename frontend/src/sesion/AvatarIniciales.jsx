@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { initials } from '../components/standard/Controls';
 import { useFoto } from './fotos';
+import './avatarIniciales.css';
 
 export default function AvatarIniciales({ nombre, size = 40, userId = null }) {
     const foto = useFoto(userId);

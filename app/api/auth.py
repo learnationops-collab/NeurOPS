@@ -13,6 +13,11 @@ from app.services.cuentas_vinculadas import (
     VinculoInvalido, cuentas_de, desvincular, listar_personas, puede_cambiar_a, vincular,
 )
 
+def _zona_json(u):
+    """La zona horaria de la persona: el reloj del Portal muestra su hora (ADR-W681). `timezone_fija`: la eligió ella."""
+    return {"timezone": u.timezone, "timezone_fija": bool(u.timezone_fija)}
+
+
 def _usuario_json(u, **extra):
     """El usuario como lo ve el frontend. `role` es el rol ACTIVO; `roles` son todos los que tiene."""
     return {
@@ -26,6 +31,7 @@ def _usuario_json(u, **extra):
         "mascota": u.mascota,
         "dock_prefs": u.dock_prefs or {},
         "marketing_app": _tiene_marketing(u),
+        **_zona_json(u),
         **extra,
     }
 
@@ -114,6 +120,7 @@ def login():
             "mascota": user.mascota,
             "dock_prefs": user.dock_prefs or {},
             "marketing_app": _tiene_marketing(user),
+            **_zona_json(user),
         }
     }), 200
 
@@ -429,6 +436,7 @@ def get_me():
             # compu seguía con lo de ese momento.
             "dock_prefs": current_user.dock_prefs or {},
             "marketing_app": _tiene_marketing(),
+            **_zona_json(current_user),
         }
     }), 200
 
@@ -593,6 +601,7 @@ def impersonate():
             "mascota": target_user.mascota,
             # Solo para leer (ADR-W285): simulando se ven las novedades como las tiene la persona. No se guarda nada.
             "dock_prefs": target_user.dock_prefs or {},
+            **_zona_json(target_user),
         }
     }), 200
 

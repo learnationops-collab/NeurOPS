@@ -18,7 +18,18 @@ export const AuthProvider = ({ children }) => {
             setUser(savedUser);
             // Las cuentas vinculadas y los roles se agregaron después del login: una sesión guardada antes
             // no los trae, y nunca se pedían de nuevo. Se refrescan solo ellos; el rol activo sigue siendo el guardado.
-            if (!savedUser.is_impersonating) {
+            if (savedUser.is_impersonating) {
+                // Una simulación empezada antes del ADR-W681 no trae la zona de la persona (la usa el reloj del Portal).
+                if (savedUser.timezone === undefined) {
+                    api.get('/auth/me').then((res) => {
+                        const me = res.data?.user || {};
+                        if (me.id !== savedUser.id || !me.timezone) return;
+                        const zona = { timezone: me.timezone, timezone_fija: !!me.timezone_fija };
+                        saveSession({ ...savedUser, ...zona });
+                        setUser((u) => (u && u.id === me.id ? { ...u, ...zona } : u));
+                    }).catch(() => { /* sin la zona, el reloj marca la de este equipo */ });
+                }
+            } else {
                 api.get('/auth/me').then((res) => {
                     const me = res.data?.user || {};
                     const cuentas = me.cuentas_vinculadas || [];
@@ -27,10 +38,12 @@ export const AuthProvider = ({ children }) => {
                     const marketing = !!me.marketing_app;
                     // Lo de la cuenta (dock y novedades vistas, ADR-W285): lo guardado al entrar puede ser de hace días.
                     const dock = me.dock_prefs && typeof me.dock_prefs === 'object' ? me.dock_prefs : savedUser.dock_prefs;
-                    if (JSON.stringify([cuentas, roles, marketing, dock]) === JSON.stringify([savedUser.cuentas_vinculadas || [], savedUser.roles || [], !!savedUser.marketing_app, savedUser.dock_prefs])) return;
-                    const actualizado = { ...savedUser, cuentas_vinculadas: cuentas, roles, marketing_app: marketing, dock_prefs: dock };
-                    saveSession(actualizado);
-                    setUser((u) => (u && u.id === actualizado.id ? { ...u, cuentas_vinculadas: cuentas, roles, marketing_app: marketing, dock_prefs: dock } : u));
+                    // Su zona horaria (ADR-W681): pudo cambiarla en otro equipo.
+                    const zona = me.timezone ? { timezone: me.timezone, timezone_fija: !!me.timezone_fija } : {};
+                    if (JSON.stringify([cuentas, roles, marketing, dock, zona.timezone, zona.timezone_fija]) === JSON.stringify([savedUser.cuentas_vinculadas || [], savedUser.roles || [], !!savedUser.marketing_app, savedUser.dock_prefs, savedUser.timezone, savedUser.timezone_fija])) return;
+                    const nuevo = { cuentas_vinculadas: cuentas, roles, marketing_app: marketing, dock_prefs: dock, ...zona };
+                    saveSession({ ...savedUser, ...nuevo });
+                    setUser((u) => (u && u.id === savedUser.id ? { ...u, ...nuevo } : u));
                 }).catch(() => { /* sin cuentas que mostrar: el menú queda como estaba */ });
             }
         }

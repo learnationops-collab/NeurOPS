@@ -219,35 +219,6 @@
 .el-grupo-txt small { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
 @media (min-width: 901px) { .el-grupo .el-tarjeta { flex-basis: calc((100% - 3 * var(--el-gap)) / 4); } }
 
-/* --- Simular a alguien, en el Portal (SimularEnPortal) ----------------------------------------- */
-.sp { width: min(980px, 100%); display: grid; gap: 14px; margin-top: 10px; text-align: left; animation: fe-entra .8s .6s var(--fe-ease) both; }
-.sp-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sp-buscar { position: relative; flex: 1 1 260px; }
-.sp-buscar svg { position: absolute; left: 14px; top: 15px; color: var(--lg-suave); pointer-events: none; }
-.sp-buscar .lg-input { padding-left: 40px; }
-.sp-roles { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(18, 20, 50, .72); border: 1px solid #282c5c; }
-.sp-roles button { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: rgba(255, 255, 255, .6); cursor: pointer;
-    font-size: 12px; font-weight: 700; transition: color .2s, background-color .2s; }
-.sp-roles button:hover { color: #fff; }
-.sp-roles button[aria-pressed="true"] { color: #fff; background: linear-gradient(90deg, var(--lg-rosa), #8a5cff); }
-.sp-roles button:focus-visible { outline: 2px solid #ff7bc6; outline-offset: 2px; }
-.sp-nota { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--lg-suave); }
-.sp-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.sp-persona { position: relative; animation: fe-entra .6s var(--fe-ease) both; animation-delay: calc(.7s + var(--n) * 40ms); }
-.sp-entrar { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 44px 10px 10px; border-radius: 16px; cursor: pointer; text-align: left;
-    color: #fff; background: rgba(18, 20, 50, .82); border: 1px solid #282c5c; backdrop-filter: blur(18px);
-    transition: translate .2s, border-color .2s, background-color .2s; }
-.sp-entrar:hover:not(:disabled), .sp-entrar:focus-visible { translate: 0 -2px; border-color: #ffb03a; background: color-mix(in srgb, #ffb03a 12%, rgba(18, 20, 50, .82)); outline: none; }
-.sp-entrar:disabled { cursor: default; opacity: .7; }
-.sp-avatar { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: rgba(255, 255, 255, .06); overflow: hidden; }
-.sp-txt { display: grid; gap: 2px; min-width: 0; }
-.sp-txt b { font-family: var(--lg-display); font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-txt small { font-size: 12px; color: rgba(255, 255, 255, .55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sp-cargando { margin-left: auto; }
-.sp-nueva { position: absolute; top: 50%; right: 10px; translate: 0 -50%; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .04); color: rgba(255, 255, 255, .6); cursor: pointer; transition: color .2s, background-color .2s; }
-.sp-nueva:hover:not(:disabled), .sp-nueva:focus-visible { color: #fff; background: rgba(255, 255, 255, .14); outline: none; }
-
 /* --- El Portal como pantalla encima de lo que se ve (Portal.jsx) ----------------------------- */
 .pt { position: fixed; inset: 0; z-index: 300; overflow-y: auto; overscroll-behavior: contain; animation: pt-entra .35s ease both; }
 @keyframes pt-entra { from { opacity: 0; } }

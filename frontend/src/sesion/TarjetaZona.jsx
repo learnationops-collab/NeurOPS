@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import api from '../services/api';
 import { browserTimezone } from '../utils/datetime';
+import { loadSession, saveSession } from '../utils/sessionStore';
 import { Bandera, Icono } from '../pages/agendas_v2/ui/base';
 import { Mensajes, Tarjeta } from '../pages/agendas_v2/secciones/conf/cuenta';
 import { Button, Select } from '../components/standard';
@@ -56,6 +57,9 @@ export default function TarjetaZona() {
         try {
             const r = await api.put('/auth/me/zona', { zona: tz });
             setSt(r.data);
+            // El reloj del Portal lee la zona de la sesión guardada (ADR-W681).
+            const sesion = loadSession();
+            if (sesion) saveSession({ ...sesion, timezone: r.data.zona, timezone_fija: true });
             const nombre = r.data.zonas.find((z) => z.tz === tz)?.n || ciudad(tz);
             setMsg(r.data.academia
                 ? { aviso: `Listo: ves las horas en ${nombre}.` }

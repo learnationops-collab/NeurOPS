@@ -1961,3 +1961,8 @@
 - Tarjetas con color propio, ícono más grande que se mueve al pasar, título más grande y sin rótulo arriba ([TarjetaEntrada.jsx](../../frontend/src/pages/auth/TarjetaEntrada.jsx), [portal.css](../../frontend/src/pages/auth/portal.css)).
 - La hora y la fecha en grande, con Brasil y Venezuela debajo; sin «Learnation Portal» ([RelojEntrada.jsx](../../frontend/src/pages/auth/RelojEntrada.jsx), [Eleccion.jsx](../../frontend/src/pages/auth/Eleccion.jsx)).
 - Un área que está en dos roles de la cuenta aparece una sola vez ([Portal.jsx](../../frontend/src/pages/auth/Portal.jsx)).
+
+### 28/12/2026 · El reloj del Portal con la hora de la persona, y Simular a alguien con color (ADR-W681)
+- Una sola hora, la de la persona (o la simulada), con su bandera y el sol o la luna a la altura de esa hora ([RelojEntrada.jsx](../../frontend/src/pages/auth/RelojEntrada.jsx), [auth.py](../../app/api/auth.py)).
+- Simular: tarjetas con el color de cada rol, nombre y roles enteros, y filtros con ícono ([SimularEnPortal.jsx](../../frontend/src/pages/auth/SimularEnPortal.jsx), [simular.css](../../frontend/src/pages/auth/simular.css)).
+- Las iniciales del avatar, centradas en Simular y en el dock ([avatarIniciales.css](../../frontend/src/sesion/avatarIniciales.css)).

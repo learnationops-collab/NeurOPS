@@ -1,5 +1,5 @@
 import {
-    BarChart3, Briefcase, CircleDollarSign, Filter, Megaphone, MessageCircle, PhoneCall, Presentation, Settings2, UserPlus, Wallet,
+    BarChart3, Briefcase, CircleDollarSign, Filter, Megaphone, MessageCircle, PackageCheck, PhoneCall, Presentation, Settings2, UserPlus, Wallet,
 } from 'lucide-react';
 
 // Una persona con varios roles tiene una cuenta por rol, enlazadas en el backend (`persona_id`).
@@ -18,6 +18,7 @@ const ROTULO_DE_ROL = {
     hiring: 'Hiring',
     hiring_closers: 'Hiring · Closers',
     workshop: 'Workshop',
+    fulfillment: 'Fulfillment',
 };
 
 export const rotuloDeRol = (rol) => ROTULO_DE_ROL[rol] || rol;
@@ -26,7 +27,14 @@ export const rotuloDeRol = (rol) => ROTULO_DE_ROL[rol] || rol;
 export const ICONO_DE_ROL = {
     admin: Settings2, director_comercial: BarChart3, director_marketing: Megaphone, closer: PhoneCall,
     setter: MessageCircle, operator: Briefcase, triage: Filter, hiring: UserPlus, hiring_closers: UserPlus,
-    workshop: Presentation,
+    workshop: Presentation, fulfillment: PackageCheck,
+};
+
+// El color de cada rol en esas pantallas: el de su área en el Portal (utils/areas.js); Triage y Fulfillment, uno propio.
+export const ACENTO_DE_ROL = {
+    admin: '#c58bff', director_comercial: '#2fd4c0', director_marketing: '#ff8a3d', closer: '#22c3ee',
+    setter: '#ff6fa8', operator: '#9fb0dc', triage: '#4d9dff', hiring: '#d65cff', hiring_closers: '#d65cff',
+    workshop: '#ffae34', fulfillment: '#3ddc84',
 };
 
 /**

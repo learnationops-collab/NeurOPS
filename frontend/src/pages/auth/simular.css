@@ -1,0 +1,70 @@
+/* Simular a alguien, en el Portal (SimularEnPortal.jsx, ADR-W681): una tarjeta por persona con el color de su rol
+   principal, hecha sobre la del Portal (.el-tarjeta en portal.css: el fondo, la luz y el foco). */
+.sp { width: min(1080px, 100%); display: grid; gap: 18px; margin-top: 10px; text-align: left; animation: fe-entra .8s .5s var(--fe-ease) both; }
+.sp-barra { display: grid; justify-items: center; gap: 14px; }
+.sp-buscar { position: relative; display: block; width: min(420px, 100%); }
+.sp-buscar svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; color: var(--lg-suave); pointer-events: none; transition: color .2s; }
+.sp-buscar:focus-within svg { color: #fff; }
+.sp-buscar .lg-input { padding-left: 44px; border-radius: 16px; }
+.sp-buscar .lg-input:focus-visible { outline: 3px solid var(--focus-blue, #5b7cff); outline-offset: 2px; }
+.sp-roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.sp-roles button { --acento: #c58bff; height: 36px; padding: 0 14px 0 12px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; border-radius: 999px; cursor: pointer; font-size: 14px;
+    color: rgba(255, 255, 255, .8); background: rgba(18, 20, 50, .72); border: 1px solid #2c3066; transition: color .2s, background-color .2s, border-color .2s, scale .15s; }
+.sp-roles button svg { color: var(--acento); }
+.sp-roles button:hover { color: #fff; border-color: color-mix(in srgb, var(--acento) 70%, transparent); }
+.sp-roles button:active { scale: .96; }
+.sp-roles button[aria-pressed="true"], .sp-roles button[aria-pressed="true"] svg { color: #0e102b; }
+.sp-roles button[aria-pressed="true"] { background: var(--acento); border-color: var(--acento); }
+.sp-roles button:focus-visible { outline: 3px solid var(--focus-blue, #5b7cff); outline-offset: 2px; }
+.sp-nota { margin: 0; font-size: 14px; color: var(--lg-suave); }
+
+.sp-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 14px; }
+.sp-persona { position: relative; display: grid; }
+.sp-lista .el-tarjeta { min-height: 142px; padding: 16px; gap: 14px; border-radius: 20px; animation-delay: calc(.5s + var(--n) * 40ms); }
+/* Al filtrar no se espera la entrada de la primera vez. */
+.sp-lista--filtrada .el-tarjeta { animation-duration: .4s; animation-delay: calc(var(--n) * 25ms); }
+
+/* La foto o las iniciales, en su color. Al pasar por encima se asoma. */
+.sp-avatar { position: relative; flex: none; width: 56px; height: 56px; border-radius: 18px; transition: transform .45s var(--fe-ease); box-shadow: 0 12px 24px -12px var(--acento); }
+.sp-avatar .av-iniciales { border: 0; border-radius: inherit; color: #0e102b; background: linear-gradient(145deg, color-mix(in srgb, var(--acento) 78%, #fff), var(--acento)); }
+.sp-avatar .av-iniciales img { border-radius: inherit; }
+.el-tarjeta:is(:hover, :focus-visible):not(:disabled) .sp-avatar { transform: scale(1.09) rotate(-4deg); }
+.sp-txt { display: grid; gap: 4px; min-width: 0; }
+.sp-txt b { font-size: 19px; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.sp-txt small { font-size: 14px; line-height: 1.35; color: color-mix(in srgb, var(--acento) 45%, #fff); }
+
+/* En una pestaña nueva: la esquina de la tarjeta. */
+.sp-nueva { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, .18); background: rgba(14, 16, 43, .5); color: rgba(255, 255, 255, .82); transition: color .2s, background-color .2s, opacity .2s, scale .15s;
+    animation: fe-entra .8s var(--fe-ease) backwards; animation-delay: calc(.6s + var(--n) * 40ms); }
+.sp-nueva::after { content: ""; position: absolute; inset: -5px; }
+.sp-nueva:hover:not(:disabled), .sp-nueva:focus-visible { color: #0e102b; background: #fff; }
+.sp-nueva:active:not(:disabled) { scale: .92; }
+.sp-nueva:focus-visible { outline: 3px solid var(--focus-blue, #5b7cff); outline-offset: 2px; }
+.sp-nueva:disabled { cursor: default; opacity: 0; }
+.sp-lista--filtrada .sp-nueva { animation-duration: .4s; animation-delay: calc(var(--n) * 25ms); }
+
+/* Mientras entra, las demás se apagan. */
+.sp-lista:has(.el-tarjeta--entrando) .el-tarjeta:not(.el-tarjeta--entrando) { border-color: #23264f; box-shadow: none; }
+.sp-lista:has(.el-tarjeta--entrando) .el-tarjeta:not(.el-tarjeta--entrando) > :not(.el-eco, .el-luz) { opacity: .35; }
+
+/* Mientras carga: el lugar de las tarjetas. */
+.sp-hueco { min-height: 142px; border-radius: 20px; background: rgba(28, 31, 74, .6); border: 1px solid #23264f; animation: sp-late 1.4s ease-in-out infinite; animation-delay: calc(var(--n) * 90ms); }
+@keyframes sp-late { 50% { opacity: .45; } }
+
+/* En el teléfono: de a dos, más chicas, y los roles en una fila que se desliza. */
+@media (max-width: 560px) {
+    .sp { gap: 14px; }
+    .sp-barra { justify-items: stretch; }
+    .sp-buscar { width: 100%; }
+    .sp-roles { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -16px; padding: 4px 16px; scrollbar-width: none; }
+    .sp-roles::-webkit-scrollbar { display: none; }
+    .sp-roles button { flex: none; }
+    .sp-lista { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sp-lista .el-tarjeta { min-height: 132px; padding: 12px; gap: 12px; border-radius: 18px; }
+    .sp-avatar { width: 46px; height: 46px; border-radius: 15px; }
+    .sp-avatar .av-iniciales { width: 46px !important; height: 46px !important; }
+    .sp-txt b { font-size: 16px; }
+    .sp-txt small { font-size: 13px; }
+    .sp-nueva { top: 10px; right: 10px; }
+}
