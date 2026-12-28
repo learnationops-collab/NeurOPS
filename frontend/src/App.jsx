@@ -14,9 +14,7 @@ import CortexPage from './pages/auth/CortexPage';
 import SessionEntry from './pages/auth/SessionEntry';
 import ConstructionPage from './pages/common/ConstructionPage';
 import AdminLeadsPage from './pages/admin/leads/LeadsPage';
-import CloserDashboard from './pages/closer/dashboard/CloserDashboard';
 import CloserLeadsPage from './pages/closer/leads/LeadsPage';
-import CloserNewAppointmentPage from './pages/closer/records/NewAppointmentPage';
 import SetterStatisticsPage from './pages/setter/dashboard/StatisticsPage';
 import LeadsManagementPage from './pages/shared/LeadsManagementPage';
 import SetterEspacioPage from './pages/setter/SetterEspacioPage';
@@ -25,8 +23,6 @@ import OperationsPage from './pages/admin/database/OperationsPage';
 import OpsRuta from './pages/operations/OpsRuta';
 import ConflictosPage from './pages/conflictos/ConflictosPage';
 import BookingPage from './pages/public/BookingPage';
-import FinancialAgendasPage from './pages/admin/reports/FinancialAgendasPage';
-import TriageWorkflowPage from './pages/triage/TriageWorkflowPage';
 import PixelTracker from './components/common/PixelTracker';
 import BugReportWidget from './components/feedback/BugReportWidget';
 import CentroDeAvisos from './components/avisos/CentroDeAvisos';
@@ -44,12 +40,10 @@ import CopilotoRoutes from './pages/copiloto/CopilotoRoutes';
 import CatalogoUi from './pages/ui/Catalogo';
 import AgendasV2Publica from './pages/agendas_v2/AgendasV2Publica';
 import UnattributedLeadsPage from './pages/admin/marketing/UnattributedLeadsPage';
-import FormsManagementPage from './pages/shared/FormsManagementPage';
 
 import AdminSalesHubPage from './pages/admin/reports/AdminSalesHubPage';
 import AdminMarketingHubPage from './pages/admin/marketing/AdminMarketingHubPage';
 import TodosPage from './pages/admin/marketing/TodosPage';
-import OtrasPage from './pages/admin/marketing/OtrasPage';
 import MarketingPage from './pages/admin/marketing/unificado/MarketingPage';
 import ProduccionPage from './pages/admin/marketing/produccion/ProduccionPage';
 import ProtocoloPage from './pages/protocolo/ProtocoloPage';
@@ -233,14 +227,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/closer/mis-datos"
-              element={
-                <ProtectedRoute roles={['closer']}>
-                  <DashboardComercial />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/closer/mis-datos" element={<Navigate replace to="/closer/deck?view=dashboard" />} />
             <Route path="/setter/mis-datos" element={<Navigate replace to="/setter/deck?step=datos" />} />
             {/* Conflictos: casos de datos que no cierran. La dirección y Operaciones ven todos; el closer, los suyos. */}
             <Route
@@ -294,16 +281,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/admin/otras"
-              element={
-                <ProtectedRoute roles={['admin', 'director_marketing']}>
-                  <MainLayout>
-                    <OtrasPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/admin/otras" element={<Navigate replace to="/marketing?s=otras" />} />
             {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
             <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />
             {/* Cash Protocol e Installments Protocol (ADR-W669): la misma pantalla con su dock, sin MainLayout. */}
@@ -400,16 +378,8 @@ function App() {
             {/* /closer/stats (solo admin) dibujaba la misma pantalla que la pestaña Closers de
                 /admin/ventas: desde el 10/10/2026 lleva ahí. */}
             <Route path="/closer/stats" element={<Navigate to="/admin/ventas" replace />} />
-            <Route
-              path="/closer/dashboard"
-              element={
-                <ProtectedRoute roles={['closer', 'admin']}>
-                  <MainLayout>
-                    <CloserDashboard />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            {/* Pantallas viejas del closer y del triage, retiradas el 28/12/2026 (ADR-W687): los links llevan al mazo. */}
+            <Route path="/closer/dashboard" element={<Navigate replace to="/closer/deck?view=dashboard" />} />
             <Route
               path="/closer/deck"
               element={
@@ -421,28 +391,9 @@ function App() {
             {/* La venta se declara en la ficha del cliente, con el mismo recorrido que la venta de
                 una llamada: el mazo abre el buscador para elegir a quién. */}
             <Route path="/closer/sales/new" element={<Navigate replace to="/closer/deck?venta=1" />} />
-            <Route
-              path="/closer/appointments/new"
-              element={
-                <ProtectedRoute roles={['closer']}>
-                  <MainLayout>
-                    <CloserNewAppointmentPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/triage/agendas"
-              element={
-                <ProtectedRoute roles={['triage']}>
-                  <MainLayout>
-                    <FinancialAgendasPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
-            {/* El triage trabaja en la vista del closer, con sus agendas (sin MainLayout, como
-                /closer/deck). La pantalla vieja de confirmaciones queda en /triage/confirmaciones. */}
+            <Route path="/closer/appointments/new" element={<Navigate replace to="/closer/deck" />} />
+            <Route path="/triage/agendas" element={<Navigate replace to="/triage/deck?view=cartera" />} />
+            {/* El triage trabaja en la vista del closer, con sus agendas (sin MainLayout, como /closer/deck). */}
             <Route
               path="/triage/deck"
               element={
@@ -451,26 +402,8 @@ function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/triage/confirmaciones"
-              element={
-                <ProtectedRoute roles={['triage']}>
-                  <MainLayout>
-                    <TriageWorkflowPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/triage/formularios"
-              element={
-                <ProtectedRoute roles={['triage']}>
-                  <MainLayout>
-                    <FormsManagementPage />
-                  </MainLayout>
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/triage/confirmaciones" element={<Navigate replace to="/triage/deck" />} />
+            <Route path="/triage/formularios" element={<Navigate replace to="/triage/deck" />} />
             <Route path="/triage/report" element={<Navigate replace to="/triage/deck?view=report" />} />
 
             <Route

@@ -2011,3 +2011,8 @@
 - Planificador y Reportar salen del dock de dirección comercial y quedan en Herramientas; Stories también se abre desde ahí.
 - El Portal ya no muestra la tarjeta Fulfillment, que llevaba al login, y Learnito se abre desde Cortex.
 - Informe de roles, vistas, dock y herramientas en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md).
+
+### 28/12/2026 · Retiro de pantallas viejas, segunda etapa de la auditoría (ADR-W687)
+- Salen siete rutas viejas del closer, del triage y de Marketing sin usos en 14 días; los links llevan a la sección que las reemplaza ([App.jsx](../../frontend/src/App.jsx)).
+- El tablero de anuncios lee las agendas una sola vez ([anuncios_service.py](../../app/services/anuncios_service.py)) y el Planificador avisa que está calculando.
+- El pie de Herramientas ya no aplasta el texto ([herramientasModal.css](../../frontend/src/ventanas/herramientasModal.css)).

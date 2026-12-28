@@ -20,7 +20,6 @@ import { useAuth } from '../../../contexts/AuthContext';
 
 /** Dónde vive el dashboard comercial para cada rol (ver las rutas en App.jsx). */
 const RUTA_COMERCIAL = {
-    closer: '/closer/mis-datos',
     admin: '/admin/comercial',
     director_comercial: '/admin/comercial',
 };

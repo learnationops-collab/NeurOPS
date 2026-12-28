@@ -16,6 +16,7 @@ por igualdad.
 """
 import re
 import unicodedata
+from functools import lru_cache
 
 FUENTE_WORKSHOP_VIVO = 'workshop'
 FUENTE_WORKSHOP_LANDING = 'workshop_landing'
@@ -80,9 +81,13 @@ def fuente_canonica(texto):
 
 def normalizar(texto):
     """Minusculas, sin acentos y con cualquier separador como espacio simple."""
-    if not texto:
-        return ''
-    t = unicodedata.normalize('NFKD', str(texto))
+    return _normalizar(str(texto)) if texto else ''
+
+
+# Son pocas fuentes distintas y se repiten en miles de agendas: el tablero de Marketing la llama decenas de miles de veces.
+@lru_cache(maxsize=4096)
+def _normalizar(texto):
+    t = unicodedata.normalize('NFKD', texto)
     t = ''.join(c for c in t if not unicodedata.combining(c))
     t = t.lower()
     t = re.sub(r'[_\-./|]+', ' ', t)

@@ -256,19 +256,20 @@ def sin_campana(filas, gasto_setting):
     return {'palabras': palabras, 'gasto': gasto, 'pct_gasto': dividir(gasto * 100, gasto_setting, 1)}
 
 
-def resumen(desde, hasta, filas, cobros, claves, embudos, base=conteo_agendas_service.BASE_POR_DEFECTO):
+def resumen(desde, hasta, filas, cobros, claves, embudos, base=conteo_agendas_service.BASE_POR_DEFECTO, filas_alta=None):
     """Las dos fuentes con todas sus cifras, para el hub de Marketing.
 
     `filas` son las del tablero (leads de Setting), `cobros` y `claves` los del período con su palabra
     clave (`anuncios_service.claves_de_cobros`) y `embudos` el gasto de Meta por embudo. `base`: por qué
-    fecha se cuentan las agendas (`conteo_agendas_service`); los costos van siempre por fecha de alta."""
+    fecha se cuentan las agendas (`conteo_agendas_service`); los costos van siempre por fecha de alta.
+    `filas_alta`: las de `personas` por fecha de alta, si ya se pidieron."""
     base = conteo_agendas_service.base_de(base)
     filas_cobro = _cobros_para_sumar(cobros, claves)
     cobros_fuente, otras = sumar_cobros(filas_cobro)
-    filas_agenda = conteo_agendas_service.personas(desde, hasta, base)
+    filas_agenda = filas_alta if base == 'alta' and filas_alta is not None else conteo_agendas_service.personas(desde, hasta, base)
     agendas = conteo_agendas_service.por_fuente(desde, hasta, base, filas=filas_agenda)
     compraron = ventas_de_asistentes(filas_cobro, asistentes_por_fuente(filas_agenda))
-    agendas_alta = agendas if base == 'alta' else conteo_agendas_service.por_fuente(desde, hasta, 'alta')
+    agendas_alta = agendas if base == 'alta' else conteo_agendas_service.por_fuente(desde, hasta, 'alta', filas=filas_alta)
     gasto_de = {e['embudo']: e for e in embudos}
     leads = {
         'setting': sum(f['entrantes'] for f in filas if not f['archivado']),

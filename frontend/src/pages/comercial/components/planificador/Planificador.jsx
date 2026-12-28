@@ -29,7 +29,14 @@ const Planificador = ({ permitido, tab = 'proyeccion' }) => {
     const p = usePlanificador(permitido);
     if (!permitido) return <Vacio titulo="Sin acceso al Planificador" texto="El Planificador es de la dirección comercial." />;
     if (p.falla) return <FalloCarga texto="No se pudo cargar el Planificador" onReintentar={p.cargar} />;
-    if (!p.datos) return <EsqueletoPanel rotulo="Cargando el Planificador…" lineas={8} />;
+    if (!p.datos) {
+        return (
+            <>
+                <p className="t-cap mut" aria-hidden="true">Calculando con los últimos seis meses. La primera vez tarda unos segundos.</p>
+                <EsqueletoPanel rotulo="Cargando el Planificador…" lineas={8} />
+            </>
+        );
+    }
     if (tab === 'simulacion') {
         return p.sim ? <Simulacion p={p} />
             : <Vacio titulo="Todavía no hay datos para simular" texto="Hace falta al menos un día hábil cerrado en la base elegida." />;

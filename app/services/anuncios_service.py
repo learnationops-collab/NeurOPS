@@ -104,7 +104,7 @@ def _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     return por_clave
 
 
-def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
+def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None, filas_alta=None):
     """({clave: {'agendas', 'dias'}}, sin_atribuir): las personas que agendaron por Setting, por palabra clave.
 
     Desde el 06/11/2026 (ADR-W114) se cuenta con las MISMAS filas que «Personas con agenda» de Setting
@@ -113,10 +113,11 @@ def _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion=None):
     agenda del 04/11 aparecía otra vez el 05/11; y una persona del Workshop que antes había escrito por una
     palabra clave sumaba en Setting. La palabra clave sale de la cita de esa persona: el anuncio que eligió
     el setter en «Mis agendas» (`Appointment.anuncio_id`) manda sobre el origen guardado y la conversación.
-    `sin_atribuir`: las de Setting sin palabra clave."""
+    `sin_atribuir`: las de Setting sin palabra clave. `filas_alta`: las de `personas` ya pedidas."""
     from app.services import conteo_agendas_service
-    personas = [p for p in conteo_agendas_service.personas(desde_dt.date(), hasta_dt.date(), 'alta')
-                if p['fuente'] == 'setting']
+    if filas_alta is None:
+        filas_alta = conteo_agendas_service.personas(desde_dt.date(), hasta_dt.date(), 'alta')
+    personas = [p for p in filas_alta if p['fuente'] == 'setting']
     uuids = {p['person_uuid'] for p in personas if p['person_uuid']}
     citas = defaultdict(list)
     for tanda in _en_tandas(uuids):
@@ -388,7 +389,10 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
     # la palabra clave al conjunto de ese anuncio (`anuncios_atribucion_service`).
     atribucion = anuncios_atribucion_service.por_persona()
     entrantes = _entrantes(desde_dt, hasta_dt, clave_de_anuncio, atribucion)
-    agendas, agendas_sin_atribuir = _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion)
+    # Una sola lectura para la tabla y para las tarjetas de fuente: es de lo más caro del tablero.
+    from app.services import conteo_agendas_service
+    filas_alta = conteo_agendas_service.personas(desde, hasta, 'alta')
+    agendas, agendas_sin_atribuir = _agendas(desde_dt, hasta_dt, clave_de_anuncio, atribucion, filas_alta)
     ventas, ventas_sin_atribuir, cobros, _sin_clave, claves_de_cobro = _ventas(
         desde_dt, hasta_dt, clave_de_anuncio, atribucion)
     gasto, gasto_sin_clave, moneda = _gasto(desde, hasta, clave_de_anuncio)
@@ -460,7 +464,7 @@ def tablero(desde, hasta, base=None, segmento=None, detalle=False):
 
     totales = metricas({k: sum(f[k] for f in filas) for k in SUMABLES})
     embudos = _meta_ads().gasto_por_embudo(desde, hasta)
-    fuentes = fuentes_service.resumen(desde, hasta, filas, cobros, claves_de_cobro, embudos, base)
+    fuentes = fuentes_service.resumen(desde, hasta, filas, cobros, claves_de_cobro, embudos, base, filas_alta)
     if segmento:
         from app.services import segmentos_marketing_service
         fuentes = segmentos_marketing_service.acotar_fuentes(fuentes, desde, hasta, segmento)

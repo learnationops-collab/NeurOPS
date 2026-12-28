@@ -137,3 +137,16 @@ Lo que más se usa: Conversaciones, el mazo de closer y triage, Workshop de la s
 3. **Retirar** las vistas de la sección 4 con reemplazo, el dock viejo y el código sin uso. Las rutas quedan redirigiendo.
 4. **Decidir** las secciones de la 6: se sacan del dock, se funden con otra o se explican al equipo.
 5. **Mirar en el navegador** rol por rol, en claro y oscuro, ancho y celular, y unificar nombres.
+
+## 11. Etapa 2: comparación de las pantallas viejas con su reemplazo (28/12/2026, ADR-W687)
+
+| Pantalla vieja | Resultado |
+|---|---|
+| `/closer/dashboard`, `/closer/mis-datos`, `/closer/appointments/new` | Retiradas: todo está en el mazo; los cupos se cargan en Diario |
+| `/triage/confirmaciones` | Retirada: Confirmar hace lo mismo |
+| `/triage/agendas`, `/triage/formularios` | Retiradas; el registro completo y los formularios quedan en Operaciones |
+| `/admin/otras` | Retirada: Marketing › Otras |
+| `/admin/todos` | **Queda.** «Dirección» y «Programas y segmentos» solo existen ahí |
+| `/admin/marketing` | **Queda.** «Demora a la agenda» solo existe ahí; el resto está en Marketing y en Herramientas |
+| `/admin/ventas` | **Queda.** El historial de reportes de todo el equipo (ver, corregir los de setters, reenviar a Discord, borrar), «Clientes nuevos» y «Rend. conversacional» no tienen lugar en el dashboard comercial |
+| `/admin/workshops`, `/unattributed-leads` | Quedan: la primera se usa y la segunda no tiene reemplazo |

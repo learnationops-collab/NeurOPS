@@ -51,7 +51,7 @@ const SECCIONES = [
     // duplicados, acciones por venta) son acciones de esa vista (ver `comercial/components/operar`).
     { id: 'registros', label: 'Registros', Icono: Table2 },
     // Los formularios de cualificación y la fusión de clientes (10/10/2026): eran del panel de
-    // «Administración», que se retiró. El triage sigue con su propia pantalla (/triage/formularios).
+    // «Administración», que se retiró.
     { id: 'formularios', label: 'Formularios', Icono: ClipboardCheck },
     // Integraciones (las cuentas externas de Work: las notas de Meet) es una herramienta de Operaciones desde ADR-W463.
     // Las notas de Meet sin agenda: reuniones grupales y sesiones con alumnos (ADR-W196).

@@ -230,10 +230,10 @@ const CloserWorkflowPage = () => {
     }, []);
 
     // Vista activa v6: 'inbox' (bandeja), 'report' (reporte del día) u otra sección del dock.
-    // `?view=report` abre directo el reporte (las rutas viejas /closer/report y /triage/report).
+    // `?view=` abre directo una sección: ahí llevan las rutas viejas (/closer/report, /closer/mis-datos, /triage/agendas).
     const [activeView, setActiveView] = useState(() => {
         const v = searchParams.get('view');
-        return v === 'report' || (v === 'bandeja' && esTriage) ? v : 'inbox';
+        return ['report', 'dashboard', 'cartera'].includes(v) || (v === 'bandeja' && esTriage) ? v : 'inbox';
     });
     // El riel de la derecha se puede cerrar (Mario, 07/12/2026); se recuerda en este navegador.
     const [rielCerrado, setRielCerrado] = useState(() => localStorage.getItem('closer:riel-cerrado') === '1');

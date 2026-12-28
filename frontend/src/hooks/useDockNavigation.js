@@ -7,17 +7,14 @@ import {
     BarChart3,
     Bell,
     ClipboardList,
-    ClipboardCheck,
     TrendingUp,
     Settings,
     Zap,
     Ghost,
     Activity,
     CalendarDays,
-    CalendarCheck,
     Link2Off,
     Layers,
-    MoreHorizontal,
     DollarSign,
     UserCheck,
     CircleDashed
@@ -53,9 +50,8 @@ const useDockNavigation = () => {
                 { id: 'step-2', icon: DollarSign, label: '2. Declarar Venta', path: '/closer/deck?venta=1' },
                 // "Mis datos" es el dashboard comercial acotado a este closer: los mismos
                 // paneles que ve la direccion, con sus agendas y sus ventas (ver
-                // pages/comercial/DashboardComercial.jsx). El dashboard viejo
-                // (/closer/dashboard) sigue existiendo por URL.
-                { id: 'step-4', icon: BarChart3, label: '3. Mis Datos', path: '/closer/mis-datos' },
+                // pages/comercial/DashboardComercial.jsx).
+                { id: 'step-4', icon: BarChart3, label: '3. Mis Datos', path: '/closer/deck?view=dashboard' },
                 { id: 'unattributed', icon: Link2Off, label: 'Sin Anuncio', path: '/unattributed-leads' }
             ];
         } else if (isSetter) {
@@ -70,10 +66,7 @@ const useDockNavigation = () => {
             ];
         } else if (isTriage) {
             return [
-                { id: 'deck', icon: Layers, label: 'Mis llamadas', path: '/triage/deck' },
-                { id: 'confirmaciones', icon: CalendarCheck, label: 'Confirmaciones', path: '/triage/confirmaciones' },
-                { id: 'agendas', icon: CalendarDays, label: 'Registro de Agendas', path: '/triage/agendas' },
-                { id: 'formularios', icon: ClipboardCheck, label: 'Formularios', path: '/triage/formularios' }
+                { id: 'deck', icon: Layers, label: 'Mis llamadas', path: '/triage/deck' }
             ];
         } else if (user?.role === 'operator' || user?.role === 'admin') {
             // Agendas y Ventas pasaron del panel de admin al de operaciones (20/ago/2026):
@@ -104,7 +97,6 @@ const useDockNavigation = () => {
                 { id: 'todos', icon: Layers, label: 'Todos', path: '/admin/todos' },
                 { id: 'workshops', icon: BarChart3, label: 'Workshops', path: '/admin/workshops' },
                 { id: 'marketing', icon: Activity, label: 'Setting', path: '/admin/marketing' },
-                { id: 'otras', icon: MoreHorizontal, label: 'Otras', path: '/admin/otras' },
                 // Marketing unificado (ADR-W449): las 5 secciones, a prueba junto a las de hoy.
                 { id: 'marketing-nuevo', icon: Zap, label: 'Marketing unificado', path: '/marketing' }
             ];

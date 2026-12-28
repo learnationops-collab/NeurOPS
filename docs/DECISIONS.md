@@ -6076,3 +6076,14 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - El Portal no ofrece los roles sin pantalla en Work (Fulfillment): la tarjeta llevaba al login. Learnito en Cortex abre, para quien lo puede usar.
 - **Qué se pierde (nombrado):** no se sabe quién usa cada cosa ni cuánto tiempo, y las pestañas dentro de una sección no se cuentan. Con una o dos personas por rol, el rol igual deja adivinar quién fue.
 - **Consecuencias:** migración `d7f1a3c9e520`. El día va en UTC. Todavía no tiene pantalla: se consulta la tabla.
+
+## ADR-W687: se retiran siete pantallas viejas del closer, del triage y de Marketing
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** rutas (`frontend/src/App.jsx`), dock viejo (`useDockNavigation.js`), mazo (`?view=`), tablero de anuncios.
+- **Contexto:** la auditoría (`docs/auditoria_roles_vistas.md`) encontró pantallas sin puerta de entrada y sin usos en 14 días. Antes de sacarlas se comparó cada una con su reemplazo.
+- **Decisión:**
+  - Se retiran `/closer/dashboard`, `/closer/mis-datos`, `/closer/appointments/new`, `/triage/confirmaciones`, `/triage/agendas`, `/triage/formularios` y `/admin/otras`. Los links llevan a la sección equivalente; el mazo acepta `?view=dashboard` y `?view=cartera`.
+  - Quedan `/admin/ventas`, `/admin/todos` y `/admin/marketing`: tienen cosas que no están en otro lado (sección 11 del informe). También `/admin/workshops` y `/unattributed-leads`.
+  - El tablero de anuncios lee las agendas por fecha de alta una vez y no dos, y recuerda las fuentes ya normalizadas. El Planificador, que lo usa con seis meses, avisa mientras calcula.
+- **Qué se pierde (nombrado):** el triage ya no tiene el registro de todas las agendas con edición masiva y exportación, ni Formularios: quedan solo en Operaciones. El closer pierde los avisos de datos dudosos del dashboard viejo; los cupos se cargan en Diario.
+- **Consecuencias:** sin migración. Se borran sus archivos y la prueba de `useDrillDown`, que afirmaba la ruta vieja.
