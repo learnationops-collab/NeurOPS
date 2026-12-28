@@ -17,8 +17,8 @@ import './confirmaciones.css';
 import './embudo.css';
 
 const VISTAS = [
-    { value: 'chats', label: 'Chats', icon: <MessagesSquare size={14} /> },
-    { value: 'embudo', label: 'Embudo', icon: <SquareKanban size={14} /> },
+    { value: 'chats', label: 'Chats', icon: <MessagesSquare size={14} />, props: { 'data-guia': 'Ver en chats' } },
+    { value: 'embudo', label: 'Embudo', icon: <SquareKanban size={14} />, props: { 'data-guia': 'Ver en embudo' } },
 ];
 const SIN_FILTROS = { closers: [], etapas: [], segmentos: [] };
 
