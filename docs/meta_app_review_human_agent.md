@@ -2,7 +2,9 @@
 
 Para qué: que Work pueda contestarle al lead hasta 7 días después de su último mensaje (hoy, 24 h). Cuando Meta lo apruebe se pone `IG_HUMAN_AGENT=1` en Railway y listo (ADR-W281).
 
-App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificado «Mario Bühler Aprendizaje Negocio». Tiempo de respuesta: unos 20 días; si rechazan, 7 días de espera para volver a mandar.
+App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificado «Mario Bühler Aprendizaje Negocio». Tiempo de respuesta: 14 días la primera vez; no encontramos una espera obligatoria para volver a mandar.
+
+**Rechazada el 28/12/2026 por el video; el caso de uso está permitido.** Los guiones y textos que valen ahora están en [meta_app_review_segunda_vuelta.md](meta_app_review_segunda_vuelta.md); lo de abajo queda como antecedente.
 
 ## Dónde quedamos (30/11/2026)
 
@@ -10,6 +12,14 @@ App: **Learnation Inbox-IG** (IG app id `1792503462024517`), portfolio verificad
 - Un solo video con tres partes (decidido el 3/12): se graba entre el **1/12 11:30 y el 7/12 11:25** (Argentina), porque la parte 3 usa la conversación de santicorof. El DM en vivo de la parte 2, desde otra cuenta con rol en la app. **santicorof no escribe hasta grabarlo**: si escribe, la ventana se reinicia.
 - Después: pedir los tres en la misma solicitud, con el mismo video en cada uno. Pedir Human Agent pasa la app a proveedor de tecnología (aviso del panel, no se vuelve atrás); decidido intentarlo el 30/11.
 - Seguimiento en Leadership: proyecto «Permiso Human Agent de Meta» (200).
+
+## Video grabado (14/12/2026)
+
+Grabado el 14/12 con Claude in Chrome sobre el Chrome de Santi (ffmpeg de pantalla completa, editado a 1920x940, 4:41, sin audio). Archivos en `C:\tmp\video-app-review`: `learnation_app_review.mp4` y `notas_revisor.txt` (falta poner la contraseña de `meta_reviewer` donde dice `<PASSWORD>`). Partes: 1 en 0:00, 2 en 1:03, 3 en 2:31.
+- **Parte 2:** el DM lo manda Santi desde el teléfono (santicorof → @mario.buhler) y se contesta desde Work como meta_reviewer.
+- **Parte 3:** conversación real de Eli (caruajulcaeli, contacto 7074), que escribió el 12/12 a las 16:13 y esperaba respuesta. El envío con la etiqueta HUMAN_AGENT lo rechaza Meta («must be reviewed and approved by Facebook»): no se entregó nada.
+- **Más de 7 días:** shiomaraapico (4117). **Seguimiento:** se abre el diálogo en la conversación de Eli y se cancela.
+- **Enviada el 14/12/2026** (app «Learnation Inbox», id 1120885723852796): `instagram_business_basic`, `instagram_business_manage_messages`, `public_profile` y Human Agent, el mismo video en los tres que lo piden. Se sacó `instagram_manage_comments`. Tratamiento de datos: responsable Neurocogniciones LLC (EE. UU.), proveedor Railway. Se agregó la plataforma «Sitio web» (work.thelearnation.com) para poder cargar las instrucciones. La contraseña de `meta_reviewer` se cambió para la revisión y está en las instrucciones para revisores: **no cambiarla ni tocar ese usuario mientras dure la revisión** (unos 20 días).
 
 ## Qué se pide
 

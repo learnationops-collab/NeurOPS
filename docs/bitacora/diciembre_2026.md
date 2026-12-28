@@ -1982,3 +1982,6 @@
 
 ### 28/12/2026 · El primer mensaje de Dari sale a los 20 segundos de agendar
 - Antes esperaba 5 minutos y la vuelta del reloj. Se programa al agendar y el reloj queda de respaldo ([confirmacion_auto.py](../../app/automatizaciones/confirmacion_auto.py), [operacion.py](../../app/agendas_v2/operacion.py)).
+
+### 28/12/2026 · App Review de Meta: rechazada, segunda vuelta preparada
+- Meta permitió el caso de uso y rechazó el video. Quedaron listos tres guiones, uno por permiso, y los textos nuevos ([meta_app_review_segunda_vuelta.md](../meta_app_review_segunda_vuelta.md)). Falta grabar.
