@@ -3,6 +3,7 @@
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo, useState } from 'react';
 import { useCopiloto } from '../pages/copiloto/useCopiloto';
 import { registrarLearnito } from './learnito';
+import { contarHerramienta } from './contadorNavegacion';
 
 const LearnitoModal = lazy(() => import('../pages/copiloto/LearnitoModal'));
 const Contexto = createContext(null);
@@ -12,7 +13,7 @@ export function LearnitoProvider({ children }) {
     const [borrador, setBorrador] = useState('');
     const conversacion = useCopiloto();
 
-    useEffect(() => registrarLearnito(() => setAbierto(true)), []);
+    useEffect(() => registrarLearnito(() => { contarHerramienta('learnito'); setAbierto(true); }), []);
 
     const valor = useMemo(() => ({ ...conversacion, borrador, setBorrador }), [conversacion, borrador]);
 

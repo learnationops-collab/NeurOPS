@@ -2005,3 +2005,9 @@
 
 ### 28/12/2026 · Plantillas cortas para seguir la charla (ADR-W685)
 - Al escribirle a un lead desde Confirmaciones, el tablero o la ficha se ofrecen solo las de confirmar y las de seguir la charla ([linea_escribir.py](../../app/whatsapp/linea_escribir.py)).
+
+### 28/12/2026 · Contador general de navegación y arreglos de la auditoría de roles (ADR-W686)
+- Work cuenta cuántas veces se abre cada sección y cada herramienta, por día y rol, sin guardar la persona ([navegacion.py](../../app/api/navegacion.py), [contadorNavegacion.js](../../frontend/src/sesion/contadorNavegacion.js)).
+- Planificador y Reportar salen del dock de dirección comercial y quedan en Herramientas; Stories también se abre desde ahí.
+- El Portal ya no muestra la tarjeta Fulfillment, que llevaba al login, y Learnito se abre desde Cortex.
+- Informe de roles, vistas, dock y herramientas en [auditoria_roles_vistas.md](../auditoria_roles_vistas.md).

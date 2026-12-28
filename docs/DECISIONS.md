@@ -6064,3 +6064,15 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - Al escribirle a un lead por su llamada se ofrecen solo esas y las que llevan el día de la llamada. Si ya se le escribió por esa llamada van primero las cortas; si no, las de confirmar.
 - **Qué se pierde (nombrado):** desde la llamada ya no se manda una invitación a la clase ni un referido. Sin botones no se sabe de un toque qué contestó.
 - **Consecuencias:** sin migración. Las mismas cuatro les aparecen a los setters en sus chats de WhatsApp.
+
+## ADR-W686: contador general de navegación, y Planificador y Reportar como herramientas
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** dock, herramientas y Portal (`sesion/contadorNavegacion.js`, `app/api/navegacion.py`).
+- **Contexto:** la auditoría de roles y vistas (`docs/auditoria_roles_vistas.md`) no tenía con qué medir el uso: Work no contaba nada y hubo que sacarlo de los logs HTTP. En 14 días nadie abrió Planificador ni Reportar.
+- **Decisión:**
+  - Una fila por día, rol, pantalla y sección, con la cantidad de aperturas (`navegacion_conteos`). Sin persona: Santi no quiere seguimiento individual. Se cuenta en `DockSecciones` (por donde pasan todas las pantallas), al abrir una ventana y al abrir Learnito. Simulando no cuenta.
+  - Planificador y Reportar quedan ocultas de fábrica: se abren desde Herramientas y cada uno las puede volver a su dock.
+  - Stories, para la dirección comercial, entra desde Herramientas: su única puerta era el dock viejo.
+  - El Portal no ofrece los roles sin pantalla en Work (Fulfillment): la tarjeta llevaba al login. Learnito en Cortex abre, para quien lo puede usar.
+- **Qué se pierde (nombrado):** no se sabe quién usa cada cosa ni cuánto tiempo, y las pestañas dentro de una sección no se cuentan. Con una o dos personas por rol, el rol igual deja adivinar quién fue.
+- **Consecuencias:** migración `d7f1a3c9e520`. El día va en UTC. Todavía no tiene pantalla: se consulta la tabla.

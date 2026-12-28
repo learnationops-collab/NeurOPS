@@ -15,6 +15,7 @@ import { BotonFila, TarjetaFlotante } from './TarjetaSesion';
 import { useModoDock } from '../../../ventanas/modoDock';
 import { agrupar } from '../../../ventanas/catalogoHerramientas';
 import { hidratarDock } from '../../../sesion/dockServidor';
+import { contarSeccion } from '../../../sesion/contadorNavegacion';
 import { BookOpen, Bug, Eye, Banknote, LayoutGrid, ChevronsDown, ChevronUp, Plus, Receipt } from 'lucide-react';
 import { fijarDockOculto, useDockOculto } from '../../../ventanas/dockOculto';
 import { abrirChats, cerrarChats, useChats } from '../../../ventanas/chats/chats';
@@ -108,6 +109,10 @@ const DockSecciones = ({ secciones: propias, activa: activaPropia, onElegir: ele
         marcas: chats.sinLeer > 0 ? [{ tipo: 'cuenta', texto: chats.sinLeer > 99 ? '99+' : String(chats.sinLeer),
             titulo: `${chats.sinLeer} sin leer` }] : [] }] : propias), [propias, usuario, chats.sinLeer, chatsAparte]);
     const activa = chats.abierto && !chatsAparte ? 'chats' : activaPropia;
+    // El contador general (ADR-W686): todas las pantallas pasan por este dock.
+    const contada = chats.abierto ? 'chats' : activaPropia;
+    const conSesion = Boolean(usuario);
+    useEffect(() => { if (conSesion) contarSeccion(contada); }, [conSesion, contada]);
     const onElegir = useCallback((id) => {
         if (id === 'chats') { abrirChats(); return; }
         cerrarChats();

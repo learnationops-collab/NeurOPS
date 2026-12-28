@@ -22,6 +22,8 @@ const tarjeta = (rol, area, cuenta = null) => ({
     ...(area.logo ? { logo: true } : {}),
     ...(cuenta ? { cuenta } : {}),
 });
+// Un rol sin pantalla en Work (Fulfillment trabaja en la Academia) no va en el Portal: su tarjeta llevaba al login.
+const tienePantalla = (rol) => roleLandingPath(rol) !== '/login';
 // Un rol sin áreas conocidas entra a su pantalla de siempre.
 const areasDelRol = (rol) => {
     const areas = areasDe(rol);
@@ -42,7 +44,7 @@ export function gruposDelPortal(user) {
     const rolFinanzas = rolDeFinanzas(roles, user.can_view_finance);
     const areasConFinanzas = (rol) => [...areasDelRol(rol), ...(rol === rolFinanzas ? [AREAS.finanzas] : [])];
     const plegarAdmin = roles.includes('admin') && roles.includes('operator');
-    const visibles = plegarAdmin ? roles.filter((rol) => rol !== 'admin') : roles;
+    const visibles = roles.filter((rol) => tienePantalla(rol) && !(plegarAdmin && rol === 'admin'));
     const ofrecidas = new Set(visibles.flatMap((rol) => areasConFinanzas(rol).map((a) => a.id)));
     const delAdmin = plegarAdmin ? areasConFinanzas('admin').filter((a) => !ofrecidas.has(a.id)) : [];
     const propios = visibles.map((rol) => ({
@@ -52,7 +54,7 @@ export function gruposDelPortal(user) {
             ...(rol === 'operator' ? delAdmin.map((a) => tarjeta('admin', a)) : []),
         ],
     }));
-    const vinculadas = otrasCuentas(user).map((c) => ({
+    const vinculadas = otrasCuentas(user).filter((c) => tienePantalla(c.role)).map((c) => ({
         clave: `cuenta-${c.id}`, titulo: rotuloDeRol(c.role), detalle: `Cuenta vinculada · ${c.username}`, Icono: ICONO_DE_ROL[c.role] || Users,
         tarjetas: areasDelRol(c.role).map((a) => tarjeta(c.role, a, c.id)),
     }));

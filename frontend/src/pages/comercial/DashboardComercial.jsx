@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, Eye, EyeOff, Inbox, Search, Target, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarRange, CheckCircle2, CircleDashed, Eye, EyeOff, Inbox, Search, Target, Users, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -128,11 +128,12 @@ const SECCIONES = [
         // «Programas y segmentos» (ADR-W177) salió de acá (Mario, 09/12/2026, ADR-W470): sigue en Marketing › Todos.
         { key: 'variabilidad', label: 'Variabilidad' }] },
     { id: 'revisar', label: 'Revisar', Icono: CheckCircle2, tabs: [] },
+    // Planificador y Reportar van ocultas de fábrica (ADR-W686): se abren desde Herramientas y se pueden volver al dock.
     // El Planificador (11/12/2026, ADR-W547) reemplaza al Simulador: Proyección (cómo cierra el mes) y
     // Simulación (los meses que vienen). El id sigue siendo `simulador` para no romper links guardados.
-    { id: 'simulador', label: 'Planificador', Icono: Target, soloDireccion: true,
+    { id: 'simulador', label: 'Planificador', Icono: Target, soloDireccion: true, ocultaDeFabrica: true,
         tabs: [{ key: 'proyeccion', label: 'Proyección' }, { key: 'simulacion', label: 'Simulación' }] },
-    { id: 'reportar', label: 'Reportar', Icono: Inbox, tabs: [{ key: 'reporte', label: 'Reporte del día' }, { key: 'historial', label: 'Historial' }], soloDireccion: true },
+    { id: 'reportar', label: 'Reportar', Icono: Inbox, tabs: [{ key: 'reporte', label: 'Reporte del día' }, { key: 'historial', label: 'Historial' }], soloDireccion: true, ocultaDeFabrica: true },
     // Las de plata son de /finanzas, no del dock de Comercial (ver `ESPACIOS`). `permiso` en una
     // sección, como en una tab: solo para quien tiene «ver finanzas» (ver `puede_ver_finanzas` en
     // app/api/comercial.py). Desde el 07/11/2026 son la app de Finanzas (Dashboard, Conciliación,
@@ -788,6 +789,9 @@ const DashboardComercial = ({ embebido = false, seccionFija = null, onIrASeccion
         user, navigate, logout,
         acciones: accionesFinanzas,
         iconoLearnito: enFinanzas ? LearnitoIsotipo : undefined,
+        // Marketing › Stories (las keywords de la dirección): su única entrada era el dock viejo (ADR-W686).
+        ir: user?.role === 'director_comercial' && !delEspacio
+            ? [{ id: 'stories', label: 'Stories', Icono: CircleDashed, onClick: () => navigate('/marketing') }] : [],
         configuracion: { onClick: () => abrirConfiguracion() },
         guias: { onClick: abrirGuias, pendientes: pendingCount },
     });

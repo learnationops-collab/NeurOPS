@@ -293,6 +293,8 @@ def create_app(config_class=Config):
 
     from app.api.conflictos import bp as conflictos_bp
     app.register_blueprint(conflictos_bp, url_prefix='/api')
+    from app.api.navegacion import bp as navegacion_bp
+    app.register_blueprint(navegacion_bp, url_prefix='/api')
 
     # Politica de acceso de la herramienta interna: quien puede llamar a las rutas que antes respondian a
     # cualquiera en internet (ver app/access_policy.py). Una sola guarda; lo que no esta en su tabla no se toca.

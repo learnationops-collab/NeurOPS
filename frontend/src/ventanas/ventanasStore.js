@@ -2,6 +2,7 @@
 // Academia y Leadership. Un solo almacén para el host que las dibuja y el dock que lista las minimizadas.
 // Sobreviven a la navegación (el host va en App.jsx) y, en esta pestaña, a recargar (sessionStorage).
 import { useSyncExternalStore } from 'react';
+import { contarHerramienta } from '../sesion/contadorNavegacion';
 
 const CLAVE = 'ventanas-abiertas';
 const oyentes = new Set();
@@ -41,6 +42,7 @@ const cambiar = (key, cambios) => emitir(items.map(x => (x.key === key ? { ...x,
 
 /** `extra`: datos de esa ventana (Configuración: `{ tab }`, la pestaña con la que abre). */
 export function abrirVentana(key, extra = {}) {
+    if (!items.some(x => x.key === key && x.estado === 'abierta')) contarHerramienta(key);
     arriba += 1;
     if (items.some(x => x.key === key)) cambiar(key, { ...extra, estado: 'abierta', z: arriba });
     else emitir([...items, { ...extra, key, estado: 'abierta', max: false, pos: null, z: arriba }]);

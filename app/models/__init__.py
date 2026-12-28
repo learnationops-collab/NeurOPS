@@ -58,6 +58,7 @@ from .conflicto import Conflicto, CONFLICTO_TIPOS, CONFLICTO_ESTADOS
 from .meeting_note import MeetingNote
 from .marketing_app import MarketingAppDoc, MarketingAppAsset
 from .planificador import PlanificadorGuardado
+from .navegacion import NavegacionConteo
 
 # Export all for easy access via from app.models import ...
 __all__ = [
@@ -86,6 +87,6 @@ __all__ = [
     'PlaybookRoadmap', 'PlaybookModule', 'PlaybookLesson', 'PlaybookQuestion', 'PlaybookOption',
     'PlaybookLessonProgress', 'PlaybookCompletion', 'QUESTION_TYPES',
     'InstagramWebhookEvento', 'InstagramStory', 'InstagramStoryDia', 'AiUsage', 'IntentoLimitado', 'LearnitoConversacion', 'LearnitoMotorTurno', 'UpdateRequest',
-    'MarketingAppDoc', 'MarketingAppAsset', 'PlanificadorGuardado',
+    'MarketingAppDoc', 'MarketingAppAsset', 'PlanificadorGuardado', 'NavegacionConteo',
 ]
 
