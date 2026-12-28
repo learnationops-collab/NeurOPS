@@ -2052,7 +2052,7 @@
 - El filtro separa «Logística» y «Miedo» (las marcó el equipo) de «Logística · IA» y «Miedo · IA» (las clasificó la IA leyendo lo que escribió el closer). Tocar una de la IA la confirma o la corrige ([Acciones.jsx](../../frontend/src/pages/protocolo/Acciones.jsx), [objeciones_service.py](../../app/services/objeciones_service.py)).
 
 ### 28/12/2026 · Se retiran las cuatro pantallas viejas y lo suyo pasa a su lugar (ADR-W692)
-- Marketing: «Programas y segmentos» en Resumen ([Programas.jsx](../../frontend/src/pages/admin/marketing/unificado/Programas.jsx)) y «Demora a la agenda» en Setting › Analizar ([DemoraAgenda.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/DemoraAgenda.jsx)).
+- Marketing: «Programas y segmentos» en Resumen ([Programas.jsx](../../frontend/src/pages/admin/marketing/unificado/Programas.jsx)) y «Del lead a la agenda» en Setting › Dashboard ([DemoraAgenda.jsx](../../frontend/src/pages/admin/marketing/setting-analizar/DemoraAgenda.jsx)).
 - Reportar › Historial › «Equipo»: los reportes de todos, con quién falta, tarjeta, reenvío, corrección y eliminar ([ReportesEquipo.jsx](../../frontend/src/pages/comercial/components/reportes/ReportesEquipo.jsx)).
 - Clientes: chip «Nuevos en el período», con primer pago y acordado ([comercial_clientes.py](../../app/services/comercial_clientes.py)).
 - Conflictos: las ventas sin anuncio, para asignar el anuncio o marcar que no vino de uno ([sin_anuncio_service.py](../../app/services/sin_anuncio_service.py)).

@@ -260,7 +260,7 @@ function App() {
               path="/admin/payroll"
               element={<Navigate to="/finanzas?s=payroll" replace />}
             />
-            <Route path="/admin/todos" element={<Navigate replace to="/marketing" />} />
+            <Route path="/admin/todos" element={<Navigate replace to="/marketing?s=resumen&v=programas" />} />
             <Route path="/admin/otras" element={<Navigate replace to="/marketing?s=otras" />} />
             {/* Workshop (ADR-W680): el tablero de la clase, desde el Portal. Los roles de `broadcast_taller_required`. */}
             <Route path="/workshop" element={<ProtectedRoute roles={['admin', 'operator', 'director_marketing', 'triage', 'workshop']}><WorkshopPage /></ProtectedRoute>} />

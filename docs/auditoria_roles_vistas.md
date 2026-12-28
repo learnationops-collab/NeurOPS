@@ -165,7 +165,7 @@ Las que la sección 11 dejaba porque tenían algo propio. Lo suyo se mudó y las
 | Pantalla vieja | Dónde quedó |
 |---|---|
 | `/admin/todos` | «Programas y segmentos» en Marketing › Resumen. «Dirección» se retiró |
-| `/admin/marketing` | «Demora a la agenda» en Marketing › Setting › Analizar |
+| `/admin/marketing` | «Del lead a la agenda» en Marketing › Setting › Dashboard |
 | `/admin/ventas` | Reportes del equipo en Reportar › Historial › Equipo; clientes nuevos en Clientes, chip «Nuevos en el período». «Rend. conversacional» se retiró |
 | `/unattributed-leads` | Conflictos, tipo «Sin anuncio». Con la regla actual de Marketing quedaba 1 venta por resolver, no 12 |
 

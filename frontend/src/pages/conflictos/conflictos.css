@@ -54,5 +54,5 @@
 .cf-vacio { color: var(--ln-text-muted); }
 
 /* La venta sin anuncio: el buscador de palabras clave de «Mis agendas». */
-.cf-buscador { min-height: 0; }
+.cf-buscador { width: 100%; }
 .cf-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
