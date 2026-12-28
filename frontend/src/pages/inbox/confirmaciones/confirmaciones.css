@@ -1,7 +1,9 @@
 /* Inbox › Confirmaciones (ADR-W623): la grilla es la de Conversaciones (.cv); acá solo lo propio de la lista de
    llamadas y de la columna de la confirmación. */
 .thalamus.inbox .cf-lista{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.thalamus.inbox .cf-lista-cab > .ui-seg{justify-self:start;max-width:100%}
+/* Las cuatro no entran en una línea de la columna: van de a dos, así «Ya pasaron» no queda cortada. */
+.thalamus.inbox .cf-lista-cab > .ui-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border-radius:18px}
+.thalamus.inbox .cf-lista-cab > .ui-seg .ui-seg__item{justify-content:center}
 .thalamus.inbox .cf-lista-cab{display:grid;gap:8px;padding:var(--s3);border-bottom:1px solid var(--border-subtle)}
 .thalamus.inbox .cf-resumen{display:flex;flex-wrap:wrap;gap:4px 9px;margin-right:-8px;font-size:11px;letter-spacing:-.01em;font-weight:600;color:var(--text-muted)}
 .thalamus.inbox .cf-resumen span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
