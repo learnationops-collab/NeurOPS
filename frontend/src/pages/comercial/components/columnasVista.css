@@ -41,19 +41,19 @@
 .dc-shell .cab-via { position: absolute; top: -10px; bottom: -10px; right: calc(var(--s3) / -2 - 6px); width: 12px; z-index: 4;
     cursor: col-resize; touch-action: none; }
 .dc-shell .cab-via::after { content: ""; position: absolute; left: 5px; top: 30%; bottom: 30%; width: 2px; border-radius: 2px;
-    background: rgba(255, 255, 255, .14); opacity: .8; transition: opacity .16s ease, transform .25s var(--spring), background-color .16s ease; }
+    background: color-mix(in srgb, var(--text-on-surface) 14%, transparent); opacity: .8; transition: opacity .16s ease, transform .25s var(--spring), background-color .16s ease; }
 .dc-shell .cab-via:hover::after, .dc-shell .cab-via--on::after { background: var(--brand-secondary); opacity: 1; transform: scaleY(1.4); }
 .dc-shell .tabla--ajustando, .dc-shell .tabla--ajustando * { cursor: col-resize !important; user-select: none; }
 
 /* ---------- La piel de Marketing ---------- */
-.dc-shell .rev-mk .tabla { border-radius: 16px; background: rgba(255, 255, 255, .055); border: 1px solid rgba(255, 255, 255, .075);
-    border-top-color: rgba(255, 255, 255, .10); }
-.dc-shell .rev-mk .tabla-cab { height: 46px; border-bottom: 1px solid rgba(255, 255, 255, .075); border-radius: 15px 15px 0 0;
-    background: color-mix(in srgb, var(--bg-flotante) 92%, #fff 4%); }
-.dc-shell .rev-mk .tabla-cab > span { font-size: 10px; font-weight: 900; letter-spacing: .14em; color: rgba(255, 255, 255, .42); }
-.dc-shell .rev-mk .tabla-fila { border-bottom: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .075); }
+.dc-shell .rev-mk .tabla { border-radius: 16px; background: color-mix(in srgb, var(--text-on-surface) 5.5%, transparent); border: 1px solid color-mix(in srgb, var(--text-on-surface) 7.5%, transparent);
+    border-top-color: color-mix(in srgb, var(--text-on-surface) 10%, transparent); }
+.dc-shell .rev-mk .tabla-cab { height: 46px; border-bottom: 1px solid color-mix(in srgb, var(--text-on-surface) 7.5%, transparent); border-radius: 15px 15px 0 0;
+    background: color-mix(in srgb, var(--bg-flotante) 92%, var(--text-on-surface) 4%); }
+.dc-shell .rev-mk .tabla-cab > span { font-size: 10px; font-weight: 900; letter-spacing: .14em; color: var(--text-muted); }
+.dc-shell .rev-mk .tabla-fila { border-bottom: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-on-surface) 7.5%, transparent); }
 .dc-shell .rev-mk .tabla-cab + .tabla-fila { box-shadow: none; }
-.dc-shell .rev-mk .tabla-fila[role="button"]:hover { background: rgba(255, 255, 255, .085); }
+.dc-shell .rev-mk .tabla-fila[role="button"]:hover { background: color-mix(in srgb, var(--text-on-surface) 8.5%, transparent); }
 .dc-shell .rev-mk .tabla-fila .chip { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
     letter-spacing: -.01em; text-transform: none; background: color-mix(in srgb, var(--c) 15%, transparent);
     border-color: color-mix(in srgb, var(--c) 36%, transparent); }

@@ -2075,3 +2075,6 @@
 
 ### 28/12/2026 — La ficha del lead ya no se desborda a lo ancho
 - La nota de triage, en una sola línea, ensanchaba toda la ficha y aparecía una barra horizontal en cualquier pestaña. Ahora el panel respeta el ancho del modal, la nota se corta con «…» y la indicación para leerla completa queda siempre a la vista ([FichaLeadModal.jsx](../../frontend/src/components/ficha/FichaLeadModal.jsx), [ficha.css](../../frontend/src/components/ficha/ficha.css), [Aviso.jsx](../../frontend/src/components/ficha/piezas/Aviso.jsx)).
+
+### 28/12/2026 · Se leen los encabezados de las tablas de Revisar en el tema claro
+- La cabecera de Agendas, Ventas y Clientes salía blanca sobre blanco: tenía el color escrito a mano y ahora usa el del tema ([columnasVista.css](../../frontend/src/pages/comercial/components/columnasVista.css)).
