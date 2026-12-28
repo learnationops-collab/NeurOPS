@@ -1991,3 +1991,7 @@
 
 ### 28/12/2026 · Inbox: «Solo lectura» ya no se ve en Conversaciones
 - Hablaba de los flujos, pero el setter sí escribe ahí. Queda en Embudos ([InboxApp.jsx](../../frontend/src/pages/inbox/InboxApp.jsx)).
+
+### 28/12/2026 · Equipo se lee con tema claro
+- La pantalla tenía un fondo azul marino fijo y en claro el texto quedaba oscuro sobre oscuro: ahora usa el fondo del tema ([equipo.css](../../frontend/src/pages/admin/team/equipo.css)).
+- Lo mismo en el calendario del plan de cuotas de la ficha y en las listas de los campos ([planCuotas.css](../../frontend/src/components/ficha/tabs/planCuotas.css), [learnation-ds.css](../../frontend/src/components/learnation-ds/learnation-ds.css)).
