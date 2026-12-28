@@ -17,7 +17,7 @@ No toca `workshop_metrics_service`: solo usa sus funciones de agrupación.
 from sqlalchemy.orm import joinedload
 
 from app.models import Appointment, WorkshopEvent
-from app.services import paises_lectura, segmentos_lectura
+from app.services import paises_lectura, segmentos_lectura, workshop_clic_service
 from app.services import workshop_metrics_service as metricas
 from app.services.comercial_service import ComercialService
 from app.services.comercial_vocabulario import ASISTIO, DESCARTADAS, REALIZADAS, chip
@@ -106,7 +106,7 @@ def _filas_de(personas, inicio, taller):
     for cita in citas:
         por_persona.setdefault(cita.person_uuid, []).append(cita)
 
-    filas = []
+    filas, payloads = [], []
     for embudo, agendas in personas:
         dias = {a.date.date() for a in agendas if a.date}
         propias = [c for a in agendas for c in por_persona.get(a.person_uuid, [])]
@@ -121,6 +121,10 @@ def _filas_de(personas, inicio, taller):
         fila.update({'embudo': embudo, 'taller_id': taller.id, 'taller': taller.name,
                      'taller_fecha': taller.date.isoformat()})
         filas.append(fila)
+        # El clic del anuncio (ADR-W683): el de la agenda del libro, que conserva el de la primera reserva.
+        crudos = [(a.raw_data or {}).get('agendas_v2') or {} for a in agendas]
+        payloads.append(next((p for p in crudos if p.get('clic')), None))
+    workshop_clic_service.poner_en_filas(zip(filas, payloads))
     return filas
 
 

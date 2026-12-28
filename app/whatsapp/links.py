@@ -48,4 +48,5 @@ def abrir(token, ahora=None):
             from app.whatsapp import respuestas
             respuestas.programar_despues(contacto, regla, ahora)
     db.session.commit()
-    return boton['url']
+    from app.services.workshop_link_service import url_de_regla
+    return url_de_regla(regla, boton['url'])

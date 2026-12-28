@@ -10,7 +10,7 @@ La cadena es conversación → agenda → venta → pago → suscripción, con l
       - 'conversacion'  la regla de Marketing (`anuncios_atribuidor._Atribuidor`): la última palabra clave de
                         la persona hasta la reunión o, si no hay, la primera después.
       - 'legado'        la palabra clave que la agenda ya traía de ManyChat.
-      - 'workshop'      el taller: el último `WorkshopEvent` hasta el alta de la agenda (o su reunión, si fue antes).
+      - 'workshop'      el taller: el de su link (`?o=w<id>`, ADR-W683) o, si no trae, el último `WorkshopEvent` hasta el alta de la agenda (o su reunión, si fue antes).
       - 'ninguna'       no se encontró nada; se vuelve a probar mientras la agenda tenga menos de `DIAS` días.
   · La venta nueva apunta a su agenda (`Sale.appointment_id`): la última de la persona hasta la venta.
   · Renovación y upsell heredan el origen de la primera venta nueva de la persona (`origen_de_venta`).
@@ -32,6 +32,7 @@ from app.services.anuncios_atribuidor import _Atribuidor
 from app.services.anuncios_claves_service import _clave_de_cada_anuncio, _en_tandas, es_keyword_valida
 from app.services.comercial_cruces import no_es_marcador
 from app.services.fuente_service import es_workshop_landing, es_workshop_vivo
+from app.services import workshop_link_service
 from app.services.identity_service import normalize_ig
 
 
@@ -54,7 +55,11 @@ def _dia_local(instante):
 
 
 def taller_de(appt, talleres):
-    """El taller que trajo la agenda: el último hasta su alta, o hasta la reunión si ésta fue antes."""
+    """El taller que trajo la agenda: el de su link o, si no trae, el último hasta su alta, o hasta la reunión si ésta fue antes."""
+    del_link = workshop_link_service.del_payload(appt.agenda_payload)
+    propio = next((t for t in talleres if t.id == del_link), None) if del_link else None
+    if propio:
+        return propio
     instantes = [i for i in (appt.created_at, appt.start_time) if i]
     if not instantes:
         return None

@@ -6030,3 +6030,16 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
   - En la lista de abandonos se ve a quién ya le salió. El abandono sigue «Por contactar» hasta que triage lo marque.
 - **Qué se pierde (nombrado):** si Dari le escribe desde su teléfono, Work no se entera y pueden llegarle dos mensajes. A los que tienen setter no les sale nada automático.
 - **Consecuencias:** migración `c5e8a2f4b761` (`wa_estado`, `wa_detalle` y `wa_en` en `sched_intentos`). Es una plantilla de marketing.
+
+## ADR-W683: cada taller tiene su link de agenda, y la agenda guarda el anuncio que la trajo
+
+- **Fecha:** 28/12/2026 · **Estado:** implementada · **Subsistema:** Workshop y Agendas 2.0 (`workshop_link_service.py`, `workshop_clic_service.py`, `origen_service.py`, `workshop_metrics_service.py`, `workshopDari/LinksActivos.jsx`, `agendasTab/defAgendas.js`). **Enmienda** ADR-W101.
+- **Contexto:** Mario no podía saber si una agenda o un cierre era de los anuncios de esta semana o de la anterior. El taller de una agenda se deducía de la fecha: de 100 agendas de Workshop desde el 05/12, 63 se reservaron el día de la clase ya empezada, 35 entre 1 y 6 días después y 2 el mismo día pero antes de empezar. Del anuncio no quedaba nada.
+- **Decisión:**
+  - El link de agenda lleva el código del taller (`?o=w<id>`), como el de los setters. La agenda es de ese taller aunque se reserve otra semana, en su origen guardado y en los números de cada taller. Sin código sigue la fecha.
+  - Los textos se guardan con el link de siempre y el código se agrega al salir: en los pasos de WhatsApp del taller, al copiar un mensaje del grupo y en la extensión. El tablero lo muestra en «Links activos» para copiarlo.
+  - Una reagenda conserva el taller original.
+  - El clic al grupo en la landing deja, en la respuesta de `track-visit`, una cookie firmada de 30 días con el anuncio, el conjunto, la campaña y la clase que se mostraba. La agenda del funnel Workshop la guarda en `agenda_payload.clic`. No hubo que tocar las landings.
+  - Workshop › Analizar suma los filtros «Anuncio» y «Semana del anuncio», y el color por anuncio.
+- **Qué se pierde (nombrado):** el anuncio solo se sabe si la persona reserva desde el mismo navegador en que tocó el anuncio; el de adentro de Instagram no comparte cookies con Safari o Chrome, así que puede cubrir a pocos. Lo anterior al 28/12 no se recupera. Las aplicaciones (formularios) de cada taller siguen por fecha.
+- **Consecuencias:** sin migración. Un link de agenda pegado a mano sin código (p. ej. en el chat del Meet) sigue yendo por fecha: hay que copiarlo del tablero.

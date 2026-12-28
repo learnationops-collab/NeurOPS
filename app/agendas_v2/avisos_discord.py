@@ -137,7 +137,8 @@ def _origen_para_chat(appt, payload, setter):
         return setter.username
     tipo = payload.get('funnel_tipo')
     fuente = etiqueta_de_fuente(appt.origin) or FUNNELS.get(tipo) or ''
-    origen = str(payload.get('origen') or '').strip()
+    # El código del taller (?o=w41) no le dice nada a quien lee la tarjeta.
+    origen = '' if payload.get('taller_id') else str(payload.get('origen') or '').strip()
     # Sin repetir lo que la Fuente ya dice (la grabación y el replay ya son «Workshop · grabación»).
     if origen and tipo != 'setting' and appt.origin != 'workshop_landing' and slugify(origen) not in slugify(fuente):
         fuente = f'{fuente} · {origen}' if fuente else origen

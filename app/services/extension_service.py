@@ -15,7 +15,7 @@ import re
 from datetime import datetime, timedelta
 
 from app.models import WorkshopEvent, WorkshopMensajeGrupo
-from app.services import workshop_dari_service, workshop_grupos_service, workshop_mensajes_service
+from app.services import workshop_dari_service, workshop_grupos_service, workshop_link_service, workshop_mensajes_service
 from app.services.workshop_agenda_service import DatoInvalido
 
 ROLES = ('nuevos', 'antiguos', 'conjunto', 'ninguno')
@@ -62,7 +62,8 @@ def _mensajes(evento):
     salida = []
     for m in workshop_mensajes_service.mensajes_de(evento):
         texto = re.sub(r'\{(fecha|horas|hora|meet)\}', lambda x: v[x.group(1)] or '', m.texto or '')
-        salida.append({'id': m.id, 'titulo': m.titulo, 'grupo': m.grupo, 'hora': m.hora, 'texto': texto,
+        salida.append({'id': m.id, 'titulo': m.titulo, 'grupo': m.grupo, 'hora': m.hora,
+                       'texto': workshop_link_service.con_codigo(texto, evento.id),
                        'momento': _iso(_momento(m, evento)), 'enviado': bool(m.enviado_at)})
     return salida
 

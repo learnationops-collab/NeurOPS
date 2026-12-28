@@ -6,12 +6,17 @@ import { TABLAS } from '../../../comercial/components/tablasDef';
  */
 const DE_REVISAR = Object.fromEntries(TABLAS.agendas.facetas.map((fa) => [fa.key, fa]));
 
+const claseDe = (iso) => (iso ? `Clase del ${iso.slice(8, 10)}/${iso.slice(5, 7)}` : null);
+
 export const EMBUDO = { vivo: 'Taller en vivo', landing: 'Grabación' };
 
 export const DEF_AGENDAS_WS = {
     facetas: [
         { key: 'taller', label: 'Taller', de: (f) => f.taller || null },
         { key: 'embudo', label: 'Embudo', de: (f) => EMBUDO[f.embudo] || null },
+        // De qué anuncio vino y qué clase mostraba la landing en ese momento (ADR-W683). Solo si reservó desde el mismo navegador.
+        { key: 'anuncio', label: 'Anuncio', de: (f) => f.anuncio || null },
+        { key: 'clic_taller', label: 'Semana del anuncio', de: (f) => (f.anuncio ? claseDe(f.clic_taller) : null) },
         DE_REVISAR.closer,
         DE_REVISAR.fuente,
         DE_REVISAR.canal,
@@ -36,6 +41,7 @@ export const COLORES = [
     { value: 'closer', label: 'Closer', de: (f) => f.closer || 'Sin closer' },
     { value: 'fuente', label: 'Fuente', de: (f) => f.fuente || 'Sin fuente' },
     { value: 'embudo', label: 'Embudo', de: (f) => EMBUDO[f.embudo] || 'Otro' },
+    { value: 'anuncio', label: 'Anuncio', de: (f) => f.anuncio || 'Sin dato del anuncio' },
     { value: 'pais', label: 'País', de: (f) => f.pais_nombre || 'Sin país' },
     { value: 'resultado', label: 'Resultado', de: (f) => f.post_call?.label || 'Sin resultado',
         tono: (f) => (f.post_call?.tone ? `var(--${f.post_call.tone})` : null) },

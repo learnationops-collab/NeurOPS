@@ -306,6 +306,7 @@ def horas_por_pais(evento):
 
 
 def a_json(evento):
+    from app.services.workshop_link_service import codigo
     from app.whatsapp import taller
 
     v = taller.valores(evento)
@@ -313,7 +314,9 @@ def a_json(evento):
         'mensajes': [m.to_dict() for m in mensajes_de(evento)],
         # Lo que reemplaza {fecha}, {hora}, {meet} y {grupo} al copiar (el grupo, el de cada mensaje).
         'variables': {'fecha': v['fecha'], 'hora': v['hora'], 'horas': horas_por_pais(evento), 'meet': v['meet'],
-                      'nuevos': evento.whatsapp_url or '', 'antiguos': evento.whatsapp_url_antiguos or ''},
+                      'nuevos': evento.whatsapp_url or '', 'antiguos': evento.whatsapp_url_antiguos or '',
+                      # El link de agenda sale con el código de este taller (ADR-W683).
+                      'codigo': codigo(evento.id)},
         'broadcast': broadcast_de(evento),
         'link_clase': link_de_la_clase(evento),
         'fecha': evento.date.isoformat(),

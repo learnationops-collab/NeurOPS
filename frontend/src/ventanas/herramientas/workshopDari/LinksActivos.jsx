@@ -22,13 +22,15 @@ function grupoNuevo(t, l) {
     return { url: t.whatsapp_url, estado: `Activo: es el que reciben las landings${propios ? `, salvo ${propios} ${propios === 1 ? 'anuncio' : 'anuncios'} con grupo propio` : ''}` };
 }
 
-export function linksDe({ taller: t, landings: l }) {
+export function linksDe({ taller: t, landings: l, links_agenda: agendas = [] }) {
     const muestra = l.taller ? `Muestra la clase del ${diaCorto(l.taller.fecha)}` : 'No muestra ninguna clase';
     return [
         { nombre: 'Grupo de nuevos', ...grupoNuevo(t, l) },
         { nombre: 'Crear evento', url: LANDING_EVENTO, estado: muestra, mal: l.taller?.id !== t.id },
         { nombre: 'Grupo de antiguos', url: t.whatsapp_url_antiguos, estado: t.whatsapp_url_antiguos ? 'Va en la invitación por WhatsApp' : 'Falta cargarlo', mal: !t.whatsapp_url_antiguos },
         { nombre: 'Meet', url: t.meet_url, estado: t.meet_url ? 'La sala de esta clase' : 'Falta cargarlo', mal: !t.meet_url },
+        // El link lleva el código del taller (ADR-W683): la agenda es de esta clase aunque reserven otro día.
+        ...agendas.map((a) => ({ nombre: agendas.length > 1 ? `Agenda: ${a.nombre}` : 'Agenda', url: a.url, estado: 'Quien reserve con este link cuenta para esta clase' })),
     ];
 }
 

@@ -110,8 +110,12 @@ El segmento de un lead lo calcula y guarda Thalamus (`segmento_service`, columna
 |---|---|
 | `appointments.atribucion` | cómo se supo: `link` (link de agenda de la conversación, a futuro), `setter` (lo eligió en Mis agendas), `conversacion` (regla de Marketing), `legado` (palabra de ManyChat), `workshop`, `ninguna` |
 | `appointments.conversation_id` / `keyword` | la conversación y su palabra clave (Setting) |
-| `appointments.workshop_event_id` | el taller: el último hasta el alta de la agenda (o su reunión, si fue antes) |
+| `appointments.workshop_event_id` | el taller: el del link con el que reservó (`?o=w<id>`, `workshop_link_service`, ADR-W683); sin código, el último hasta el alta de la agenda (o su reunión, si fue antes) |
 | `sales.appointment_id` | la agenda de la venta nueva: la última reunión de la persona hasta la venta (+1 día) |
+
+**El link manda sobre la fecha también en los números de cada taller** (`workshop_metrics_service._agendas_por_embudo`); `resumen_periodo`, que pregunta por días, sigue por fecha de alta. El código se agrega solo al mandar los pasos de WhatsApp, al copiar un mensaje del grupo y en la extensión; los textos se guardan sin código. Una reagenda conserva el taller original. Las aplicaciones (formularios) siguen por fecha.
+
+**Anuncio de una agenda de Workshop** (`agenda_payload.clic`, `workshop_clic_service`): el clic al grupo en la landing deja una cookie firmada de 30 días con el anuncio, el conjunto, la campaña y la clase que se mostraba. Solo la tiene quien reserva desde el mismo navegador. Se ve en Workshop › Analizar (filtros «Anuncio» y «Semana del anuncio»).
 
 Renovación y upsell heredan el origen de la primera venta nueva de la persona (`origen_de_venta`). Pagos y suscripción cuelgan de la venta. Lo nuevo se fija cada 10 min (scheduler, `fijar_pendientes`, últimos 7 días; `ninguna` se reintenta en ese plazo); lo viejo con `scripts/backfill_origenes.py`.
 

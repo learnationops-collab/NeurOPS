@@ -3,6 +3,7 @@ from app import db
 from app.models.marketing import LandingTracking
 from flask_login import login_required
 from app.decorators import admin_required
+from app.services import workshop_clic_service
 from app.services.limite_intentos import limitar
 import logging
 
@@ -56,11 +57,16 @@ def track_visit():
 
         logging.info(f"Visita de landing registrada exitosamente: {data.get('page_path')} - Source: {data.get('utm_source')}")
         
-        return jsonify({
+        respuesta = jsonify({
             "status": "success",
             "message": "Visit tracked successfully", 
             "id": tracking.id
-        }), 201
+        })
+        if tracking.evento == EVENTO_CLIC_WHATSAPP:
+            # El anuncio que la trajo, para la agenda que haga después desde este navegador (ADR-W683).
+            workshop_clic_service.marcar(respuesta, data, tracking.page_path,
+                                         request.cookies.get(workshop_clic_service.COOKIE))
+        return respuesta, 201
 
     except Exception as e:
         db.session.rollback()

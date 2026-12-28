@@ -28,7 +28,7 @@ from sqlalchemy import and_, or_, func
 from app.models import Client, FinancialAgenda, FinancialSale, Appointment, WorkshopEvent
 from app.services.fuente_service import (FUENTE_SETTING, es_workshop_landing, es_workshop_vivo,
                                          es_sin_dueno, normalizar)
-from app.services import pagos_copia
+from app.services import pagos_copia, workshop_link_service
 from app.services.workshop_agenda_service import ZONA_TALLER
 from app.services.commission_service import cash_neto
 from app.services.workshop_estados import ESTADOS_DE_VENTA, bucket_estado as _bucket_estado, desglose_de_personas
@@ -145,7 +145,7 @@ def _dia_de_registro(agenda):
         return None
 
 
-def _agendas_por_embudo(desde, hasta, tz):
+def _agendas_por_embudo(desde, hasta, tz, por_link=True):
     """Agendas del workshop dentro de su ventana, separadas en vivo y grabacion.
 
     Una agenda entra si `created_at` (UTC) cae en la ventana o si `registro` (la
@@ -163,10 +163,15 @@ def _agendas_por_embudo(desde, hasta, tz):
     Sin este corte caian en la ventana del taller que estuviera abierto: el
     taller del 26/09/2026 mostraba "1 agenda exitosa" a mitad de la clase, y era
     una cita del 2 de septiembre (26/09/2026).
+
+    La que llegó con el link de un taller (`?o=w<id>`, ADR-W683) es de ese taller, sea cual sea su
+    fecha. `por_link=False`: solo la fecha, para quien pregunta por un período y no por un taller.
     """
     inicio, fin = _limites_utc(desde, hasta, tz)
     desde_str = desde.strftime('%Y-%m-%d')
     tope_str = (hasta + timedelta(days=1)).strftime('%Y-%m-%d')
+
+    del_link = workshop_link_service.DeLaVentana(desde, hasta, inicio) if por_link else None
 
     candidatas = FinancialAgenda.query.filter(
         # Las marcadas a mano como repetidas del mismo lead no cuentan. El conteo por
@@ -177,6 +182,7 @@ def _agendas_por_embudo(desde, hasta, tz):
         or_(
             (FinancialAgenda.created_at >= inicio) & (FinancialAgenda.created_at <= fin),
             (FinancialAgenda.registro >= desde_str) & (FinancialAgenda.registro < tope_str),
+            *([del_link.filtro()] if del_link else []),
         )
     ).all()
 
@@ -185,16 +191,19 @@ def _agendas_por_embudo(desde, hasta, tz):
 
     grupos = {'vivo': [], 'landing': []}
     for a in candidatas:
+        mia = del_link.es_mia(a) if del_link else None
+        if mia is False:
+            continue
         # `date` es la hora de la cita en UTC e `inicio` las 00:00 locales del dia
         # de la clase: una cita anterior a eso es de antes del taller. Sin `date`
         # no hay con que descartarla, asi que se cuenta.
-        if a.date and a.date < inicio:
+        if mia is None and a.date and a.date < inicio:
             continue
         # Si entro por `created_at` pero su `registro` es de la ventana de otro taller, es de ese:
         # manda `registro`. Sin esto contaba en los dos (11/11/2026: 6 agendas del 14/07 sumaban
         # tambien al 08/07, porque su alta en UTC caia el 13/07 local).
         dia = _dia_de_registro(a)
-        if dia and not (desde <= dia <= hasta) and primer_taller and primer_taller <= dia <= hoy:
+        if mia is None and dia and not (desde <= dia <= hasta) and primer_taller and primer_taller <= dia <= hoy:
             continue
         raw = a.raw_data or {}
         grupo = _clasificar_fuente(a.nombre, raw.get('fuente'), raw.get('fuente_form'))
@@ -442,7 +451,7 @@ def resumen_periodo(desde, hasta, timezone_str=ZONA_TALLER):
     [desde, hasta] (25/11/2026, la tabla de Testeo de Learnation Marketing). Mismo criterio que
     `calcular_prefill`, pero el período lo elige quien pregunta en vez de la ventana del taller."""
     tz = _tz(timezone_str)
-    grupos = _agendas_por_embudo(desde, hasta, tz)
+    grupos = _agendas_por_embudo(desde, hasta, tz, por_link=False)
     vistas = set()
     personas = _agrupar_por_persona(grupos['vivo'], vistas) + _agrupar_por_persona(grupos['landing'], vistas)
     cobros_vivo, cobros_landing = set(), set()

@@ -55,6 +55,11 @@ def _destino_de_landings(ahora):
     return None, link, de
 
 
+def landings_taller(ahora=None):
+    """El taller que muestran ahora las landings, o None."""
+    return _destino_de_landings(ahora or datetime.utcnow())[0]
+
+
 def landings(ahora=None):
     """Adónde manda cada landing de Meta hoy. `estado`: 'ok' (el taller tiene su grupo nuevo), 'heredado' (usa el
     del taller `heredado_de`: hay que cargar el link) o 'sin_grupo'. Cada conjunto activo dice si va a su grupo propio

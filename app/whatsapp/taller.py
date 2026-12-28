@@ -19,6 +19,7 @@ from app import db
 from app.models import WorkshopEvent
 from app.models.whatsapp import WaEnvio
 from app.models.whatsapp_taller import WaPasoTaller, WaPlanTaller
+from app.services import workshop_link_service
 from app.whatsapp import audiencia
 from app.whatsapp.cliente import telefono_de
 
@@ -200,7 +201,9 @@ def lanzar(paso, evento, ahora, grupos=None):
         # Un mensaje común solo llega dentro de la ventana de 24 h (ADR-W266): al resto no se le intenta.
         contactos = en_ventana(contactos, ahora)
         m = dict(paso.mensaje or {})
-        m['texto'] = con_variables(m.get('texto') or '', evento)
+        m['texto'] = workshop_link_service.con_codigo(con_variables(m.get('texto') or '', evento), evento.id)
+        if m.get('url'):
+            m['url'] = workshop_link_service.con_codigo(m['url'], evento.id)  # la agenda queda en este taller (ADR-W683)
         m['paso_id'] = paso.id  # para armar sus botones (`respuestas.partes_de_paso`)
         for c in contactos:
             db.session.add(WaEnvio(lote=paso.lote, plantilla=WaEnvio.MENSAJE, idioma=paso.idioma or 'es', con_nombre=False,

@@ -25,7 +25,7 @@ from app.automatizaciones.transporte import ErrorDeEnvio
 from app.models.tag import TARGET_IG_CONTACT
 from app.models.user import User
 from app.models.whatsapp import WaEnvio, WaPlantillaConfig, WaRespuestaBoton, WaRespuestaPendiente
-from app.services import tags_service
+from app.services import tags_service, workshop_link_service
 from app.whatsapp.cliente import cliente_de, telefono_de
 from app.whatsapp.transporte import _interactivo
 
@@ -148,7 +148,7 @@ def mensajes_de(regla, texto, contacto_id=None):
     con_link = next((b for b in botones if b.get('url')), None)
     link = None
     if con_link:
-        url = con_link['url']
+        url = workshop_link_service.url_de_regla(regla, con_link['url'])
         if con_link.get('despues') and contacto_id:
             from app.whatsapp import links
             url = links.url_de(contacto_id, regla.id)

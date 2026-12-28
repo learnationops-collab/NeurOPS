@@ -23,10 +23,17 @@ export const diaDe = (iso) => (iso ? new Date(iso).toLocaleDateString('en-CA', {
 
 export const hoyTaller = () => new Date().toLocaleDateString('en-CA', { timeZone: ZONA_TALLER });
 
+/** Cada link de agenda del Workshop con el código del taller (ADR-W683), como `workshop_link_service.con_codigo`. */
+const LINK_AGENDA = /(https?:\/\/[^\s"'<>?]+\/agendas-v2\/agenda\/workshop\/[\w-]+)(\?[\w=&%-]*)?/g;
+const conCodigo = (texto, codigo) => (codigo
+    ? texto.replace(LINK_AGENDA, (todo, link, cola) => (!cola || /^\?o=w\d+$/.test(cola) ? `${link}?o=${codigo}` : todo))
+    : texto);
+
 /** El texto listo para pegar: {fecha}, {hora}, {meet} y {grupo} (el link del grupo del mensaje). */
 export function textoFinal(m, variables) {
     const grupo = m.grupo === 'antiguos' ? variables.antiguos : variables.nuevos;
-    return (m.texto || '').replace(/\{(fecha|horas|hora|meet|grupo)\}/g, (_, k) => (k === 'grupo' ? grupo : variables[k]) || '');
+    const texto = (m.texto || '').replace(/\{(fecha|horas|hora|meet|grupo)\}/g, (_, k) => (k === 'grupo' ? grupo : variables[k]) || '');
+    return conCodigo(texto, variables.codigo);
 }
 
 /** Copia el texto listo y abre el grupo del mensaje en otra pestaña. */

@@ -11,7 +11,7 @@ La herramienta de Dari es una sola pantalla: el taller de esta semana. Acá se a
 from datetime import datetime
 
 from app.models import WorkshopEvent
-from app.services import workshop_dari_service, workshop_grupos_service
+from app.services import workshop_dari_service, workshop_grupos_service, workshop_link_service
 from app.services.workshop_agenda_service import DatoInvalido
 from app.whatsapp import campana, taller
 
@@ -71,6 +71,7 @@ def estado(evento, ahora=None, usuario=None):
     return {
         'taller': evento.to_dict(),
         'landings': workshop_dari_service.landings(ahora),
+        'links_agenda': workshop_link_service.links(evento),
         'meta': {'conjuntos': len(activos), 'inversion': round(evento.inversion_real, 2)},
         'campana': _campana(evento, ahora),
         'recordatorios': _recordatorios(evento),

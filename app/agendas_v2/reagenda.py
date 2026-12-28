@@ -27,7 +27,7 @@ def _mover(previa, cliente, closer, setter_id, inicio, payload, comentario, avis
     suma otra agenda en el workshop ni en Confirmación.
     payload None: la nueva queda sin agenda_payload (una de n8n sigue siendo de n8n).
     Devuelve la agenda nueva, o None si el horario ya no está libre (sin cambios)."""
-    from app.services import lead_log_service
+    from app.services import lead_log_service, workshop_link_service
     from app.services.booking_service import BookingService
 
     anterior = previa.start_time
@@ -49,7 +49,7 @@ def _mover(previa, cliente, closer, setter_id, inicio, payload, comentario, avis
     heredar_confirmacion(nueva, previa)
     if payload is not None:
         nueva.agenda_payload = {
-            **payload,
+            **workshop_link_service.al_reagendar(payload, previa),
             'reprogramada_desde': anterior.isoformat() + 'Z' if anterior else None,
             'reagenda_de': previa.id,
         }

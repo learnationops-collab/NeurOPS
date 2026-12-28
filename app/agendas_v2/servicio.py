@@ -1485,12 +1485,14 @@ def _respuesta(appt):
     return {'id': r['id'], 'inicio': r['inicio_ms'], 'fin': r['fin_ms'], 'duracion': _duracion_min(appt)}
 
 
-def reservar(d, evento, form, funnel, cuerpo, ahora=None):
+def reservar(d, evento, form, funnel, cuerpo, ahora=None, clic=None):
     """Toma la agenda y la escribe en la operacion (operacion.py). Devuelve (resultado, creada):
     resultado es {'descalificada': True}, {'descalificada': True, 'redirigir': url} (una regla lo manda a
     otra página) o {'id', 'inicio', 'fin', 'duracion'} (ms).
+    `clic`: el del anuncio que trajo al lead a la landing (workshop_clic_service).
     Lanza ReservaRechazadaError."""
     from app.models import User
+    from app.services import workshop_link_service
 
     ahora = ahora or ahora_ms()
     preguntas = preguntas_flujo(form)
@@ -1599,6 +1601,7 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
         'segmento': _segmento(d, form, asig),
         'closer_user_id': closer.id,
         'setter_user_id': setter.id if setter else None,
+        **workshop_link_service.marcas(funnel, origen, clic),
     }
     appt, evento_viejo = operacion.registrar_agenda(
         payload, closer, setter, ms_a_dt(inicio), ahora=ms_a_dt(ahora), decision=decision, ignorar_ids=fuera_de_google,
@@ -1616,6 +1619,7 @@ def reservar(d, evento, form, funnel, cuerpo, ahora=None):
                 marca_agenda.atar(appt, cuerpo.get('conversacion'))
         except Exception as e:  # noqa: BLE001  (la reserva sigue aunque no se pueda atar)
             logging.getLogger(__name__).error(f"[reservar] atar agenda {appt.id} a la conversación: {e}")
+    workshop_link_service.fijar(appt)
     setter_conversacion.completar(appt)  # sin setter en el link: el de la conversación del lead
     _cerrar_intento(evento, form, funnel, limpias, origen, setter, False)
     _subir_version()

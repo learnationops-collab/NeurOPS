@@ -10,7 +10,7 @@ Contrato: docs/agendas_v2_api.md.
 from flask import Blueprint, Response, jsonify, request
 
 from app.agendas_v2 import lectura_google, servicio, sin_horario, videos
-from app.services import limite_intentos
+from app.services import limite_intentos, workshop_clic_service
 
 bp = Blueprint('agendas_v2_publico', __name__)
 
@@ -119,7 +119,8 @@ def reservar():
     if not x:
         return jsonify(NO_DISPONIBLE[0]), NO_DISPONIBLE[1]
     try:
-        r, _ = servicio.reservar(d, *x, cuerpo)
+        clic = workshop_clic_service.leer(request.cookies.get(workshop_clic_service.COOKIE))
+        r, _ = servicio.reservar(d, *x, cuerpo, clic=clic)
     except servicio.ReservaRechazadaError as e:
         if e.code == 'ocupado':
             return jsonify({'code': 'ocupado', 'message': 'Ese horario se acaba de ocupar.'}), 409
