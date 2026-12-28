@@ -1966,3 +1966,6 @@
 - Una sola hora, la de la persona (o la simulada), con su bandera y el sol o la luna a la altura de esa hora ([RelojEntrada.jsx](../../frontend/src/pages/auth/RelojEntrada.jsx), [auth.py](../../app/api/auth.py)).
 - Simular: tarjetas con el color de cada rol, nombre y roles enteros, y filtros con ícono ([SimularEnPortal.jsx](../../frontend/src/pages/auth/SimularEnPortal.jsx), [simular.css](../../frontend/src/pages/auth/simular.css)).
 - Las iniciales del avatar, centradas en Simular y en el dock ([avatarIniciales.css](../../frontend/src/sesion/avatarIniciales.css)).
+
+### 28/12/2026 · Workshop: la hora de Los Ángeles ya no figura como error
+- El aviso «no es la hora de la clase» saltaba con la hora de Los Ángeles aunque estuviera bien ([tiempo.js](../../frontend/src/ventanas/herramientas/workshopDari/tiempo.js)).

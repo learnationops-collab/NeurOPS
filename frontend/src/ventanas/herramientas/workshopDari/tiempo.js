@@ -51,10 +51,10 @@ export function porMandar(mensajes, fecha) {
 const HORA = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
 const en12 = (h, m) => `${Number(h) % 12}:${m}`;
 
-/** Las horas escritas a mano en un texto que no son la de la clase en ninguno de los países de la landing. */
+/** Las horas escritas a mano en un texto que no son la de la clase en ningún país de la landing, Brasil ni Los Ángeles. */
 export function horasAjenas(texto, inicio) {
     if (!inicio) return [];
-    const validas = new Set([...PAISES_LANDING.map((p) => p.zona), 'America/Sao_Paulo']
+    const validas = new Set([...PAISES_LANDING.map((p) => p.zona), 'America/Sao_Paulo', 'America/Los_Angeles']
         .map((z) => en12(...hora24(inicio, z).split(':'))));
     return [...new Set([...(texto || '').matchAll(HORA)].filter((x) => !validas.has(en12(x[1], x[2]))).map((x) => x[0]))];
 }
