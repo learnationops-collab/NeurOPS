@@ -13,7 +13,7 @@ function Grupo({ titulo, filas, alerta, ...resto }) {
     if (!filas.length) return null;
     return (
         <>
-            <div className={`st-grupo${alerta ? ' st-grupo--alerta' : ''}`}>
+            <div className={`sgt-grupo${alerta ? ' sgt-grupo--alerta' : ''}`}>
                 {alerta && <AlertCircle size={13} />}{titulo} · {filas.length}
             </div>
             {filas.map((f) => <FilaSeguir key={f.id} fila={f} {...resto} />)}
@@ -27,7 +27,7 @@ export default function SeguirTriage({ refreshKey, onOpenLead }) {
     const wa = useEscribirWhatsapp(); // con número propio (Dari, ADR-W333), cada fila le escribe desde ahí
 
     if (error) return <EmptyState title="No se pudo cargar Seguir">{error}</EmptyState>;
-    if (!datos) return <p className="st-cargando">Trayendo tus seguimientos…</p>;
+    if (!datos) return <p className="sgt-cargando">Trayendo tus seguimientos…</p>;
 
     const pendientes = datos.atrasados.length + datos.para_hoy.length;
     const hechos = datos.hechos.length;
@@ -43,9 +43,9 @@ export default function SeguirTriage({ refreshKey, onOpenLead }) {
     };
 
     return (
-        <div className="st">
+        <div className="sgt">
             {wa.modal}
-            <div className="st-barra">
+            <div className="sgt-barra">
                 <Segmented value={vista} onChange={setVista} options={[
                     { value: 'hoy', label: 'Hoy', count: pendientes },
                     { value: 'esperan', label: 'Esperan fecha', count: datos.esperan.length },
@@ -54,18 +54,18 @@ export default function SeguirTriage({ refreshKey, onOpenLead }) {
             </div>
             {vista === 'hoy' && (
                 <>
-                    <div className="st-meta">
-                        <span className="st-meta-num">{pendientes}</span>
-                        <span className="st-meta-txt">
+                    <div className="sgt-meta">
+                        <span className="sgt-meta-num">{pendientes}</span>
+                        <span className="sgt-meta-txt">
                             <b>{pendientes === 1 ? 'pendiente para hoy' : 'pendientes para hoy'}</b>
                             <br />{hechos} {hechos === 1 ? 'resuelto' : 'resueltos'} · la meta es dejarla en 0
                         </span>
-                        <span className="st-meta-barra"><i style={{ width: `${total ? (hechos / total) * 100 : 100}%` }} /></span>
+                        <span className="sgt-meta-barra"><i style={{ width: `${total ? (hechos / total) * 100 : 100}%` }} /></span>
                     </div>
                     {pendientes === 0 ? (
                         <EmptyState title="Bandeja en cero">No queda nada para hoy.</EmptyState>
                     ) : (
-                        <div className="st-lista">
+                        <div className="sgt-lista">
                             <Grupo titulo="Atrasados" alerta filas={datos.atrasados} modo="hoy" {...comunes} />
                             <Grupo titulo="Para hoy" filas={datos.para_hoy} modo="hoy" {...comunes} />
                         </div>
@@ -74,15 +74,15 @@ export default function SeguirTriage({ refreshKey, onOpenLead }) {
             )}
             {vista === 'esperan' && (
                 datos.esperan.length ? (
-                    <div className="st-lista">
-                        <p className="st-ayuda">Dijeron «te aviso». No vencen ni traban el reporte; si dijeron un momento, ese día pasan a Hoy.</p>
+                    <div className="sgt-lista">
+                        <p className="sgt-ayuda">Dijeron «te aviso». No vencen ni traban el reporte; si dijeron un momento, ese día pasan a Hoy.</p>
                         {datos.esperan.map((f) => <FilaSeguir key={f.id} fila={f} modo="esperan" {...comunes} />)}
                     </div>
                 ) : <EmptyState title="Nadie esperando fecha">Cuando un lead reprograma sin fecha, aparece acá.</EmptyState>
             )}
             {vista === 'hechos' && (
                 hechos ? (
-                    <div className="st-lista">
+                    <div className="sgt-lista">
                         {datos.hechos.map((f) => <FilaSeguir key={f.id} fila={f} modo="hechos" {...comunes} />)}
                     </div>
                 ) : <EmptyState title="Todavía nada hoy">Lo que resuelvas aparece acá.</EmptyState>

@@ -2042,3 +2042,7 @@
 ### 28/12/2026 · Cash Protocol: objeción logística o de miedo (ADR-W690)
 - El filtro suma «Objeción»: Logística, Miedo, Sin clasificar y Sin objeción, una o varias a la vez ([Filtro.jsx](../../frontend/src/pages/protocolo/Filtro.jsx)). También se puede agrupar y ordenar por eso.
 - El tipo se marca en la tabla, en el panel de la persona o para varias filas juntas; al pasar el mouse se lee lo que escribió el closer ([Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx)). Lo que el closer elige al reportar «No cerró» ya llega marcado.
+
+### 28/12/2026 · Se arreglan la Disponibilidad en calendario y las tablas de Seguir
+- Configuración › Disponibilidad › Calendario salía sin estilos: el 27/12 se borraron de [thalamus.css](../../frontend/src/pages/agendas_v2/thalamus.css) las reglas `.hcal`, que [HorarioCalendario.jsx](../../frontend/src/pages/agendas_v2/secciones/team/HorarioCalendario.jsx) sigue usando. Vuelven como estaban.
+- En Seguir, las filas de Cobros, Tomadas y Sin tomar quedaban apretadas en la primera columna: el Seguir del triage usaba las mismas clases (`st-`) y les cambiaba la forma. Las del triage pasan a `sgt-` ([seguirTriage.css](../../frontend/src/pages/closer/components/seguirTriage/seguirTriage.css)).

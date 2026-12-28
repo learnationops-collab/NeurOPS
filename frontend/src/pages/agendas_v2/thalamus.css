@@ -1685,6 +1685,49 @@
 .thalamus .rv-sinh--ok{margin-top:18px;display:flex;align-items:flex-start;gap:8px;color:var(--rv-fg);font-size:15px}
 /* Horario › Calendario (team/HorarioCalendario.jsx): una columna por día, los horarios como bloques que se
    arrastran. Cada día con su tono, del rosa al violeta. */
+.thalamus .hcal{--hcal-alto:min(50vh,430px);display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:0 6px;user-select:none;-webkit-user-select:none}
+.thalamus .hcal-eje{position:relative;margin-top:58px;height:var(--hcal-alto)}
+.thalamus .hcal-eje span{position:absolute;right:3px;transform:translateY(-50%);font-size:9.5px;font-weight:700;color:var(--text-muted-40);font-variant-numeric:tabular-nums}
+.thalamus .hcal-col{--hc:color-mix(in oklab,var(--brand-secondary) calc(100% - var(--i) * 12%),var(--brand-primary,#7B5CFF));
+  display:grid;grid-template-rows:52px auto;gap:6px;min-width:0;animation:hcal-entra .2s ease-out backwards}
+.thalamus .hcal-cab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px}
+.thalamus .hcal-cab .dia-l{background:var(--hc);color:#fff;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--hc) 80%,transparent);transition:background-color .2s ease}
+.thalamus .hcal-col--off .hcal-cab .dia-l{background:var(--hueco);color:var(--text-muted);box-shadow:none}
+.thalamus .hcal-cab small{font-size:10.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.thalamus .hcal-copiar{position:absolute;top:2px;right:0;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:var(--text-muted);
+  opacity:0;transition:opacity .15s ease,background-color .15s ease}
+.thalamus .hcal-col:hover .hcal-copiar,.thalamus .hcal-copiar:focus-visible,.thalamus .hcal-copiar[aria-expanded="true"]{opacity:1}
+.thalamus .hcal-copiar:hover{background:var(--mat-3);color:var(--text-on-surface)}
+.thalamus .hcal-pop{position:absolute;top:30px;left:0;z-index:30}
+.thalamus .hcal-pop--der{left:auto;right:0}
+.thalamus .hcal-pop .pop{position:static}
+.thalamus .hcal-cuerpo{position:relative;height:var(--hcal-alto);border-radius:14px;cursor:crosshair;touch-action:none;border:1px solid var(--border-subtle);
+  background:linear-gradient(to bottom,var(--border-subtle) 1px,transparent 1px) 0 0/100% calc(100% / var(--filas) * 4),var(--hundido);transition:border-color .15s ease}
+.thalamus .hcal-cuerpo:hover{border-color:color-mix(in srgb,var(--hc) 45%,transparent)}
+.thalamus .hcal-bloque{position:absolute;left:3px;right:3px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;border-radius:10px;
+  overflow:hidden;cursor:grab;color:#fff;touch-action:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 82%,#fff),var(--hc));
+  box-shadow:0 8px 20px -8px color-mix(in srgb,var(--hc) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.28);
+  animation:hcal-bloque .15s ease-out backwards;transition:top .14s ease,height .14s ease,box-shadow .15s ease}
+.thalamus .hcal-bloque:hover{box-shadow:0 10px 26px -8px color-mix(in srgb,var(--hc) 95%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.thalamus .hcal--arrastrando .hcal-bloque{transition:none}
+.thalamus .hcal--arrastrando,.thalamus .hcal--arrastrando .hcal-bloque{cursor:grabbing}
+.thalamus .hcal-hora{font-size:10.5px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;pointer-events:none}
+.thalamus .hcal-hora--fin{opacity:.8}
+.thalamus .hcal-bloque--chico{justify-content:center}
+.thalamus .hcal-bloque--chico .hcal-hora--fin{display:none}
+.thalamus .hcal-x{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(0,0,0,.28);color:#fff;
+  opacity:0;transition:opacity .15s ease,background-color .15s ease;z-index:2}
+.thalamus .hcal-bloque:hover .hcal-x,.thalamus .hcal-x:focus-visible{opacity:1}
+.thalamus .hcal-x:hover{background:var(--error)}
+.thalamus .hcal-borde{position:absolute;left:0;right:0;height:9px;cursor:ns-resize;z-index:1}
+.thalamus .hcal-borde--ini{top:-2px}
+.thalamus .hcal-borde--fin{bottom:-2px}
+.thalamus .hcal-borde::after{content:'';position:absolute;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:rgba(255,255,255,.75);opacity:0;transition:opacity .15s ease}
+.thalamus .hcal-borde--ini::after{top:3px}
+.thalamus .hcal-borde--fin::after{bottom:3px}
+.thalamus .hcal-bloque:hover .hcal-borde::after{opacity:1}
+.thalamus .hcal--bloqueado :is(.hcal-cuerpo,.hcal-bloque,.hcal-borde){cursor:default}
 @keyframes hcal-entra{from{opacity:0}}
 @keyframes hcal-bloque{from{opacity:0}}
 @media (max-width:560px){.thalamus .hcal{grid-template-columns:20px repeat(7,minmax(0,1fr));gap:0 3px}.thalamus .hcal-hora--fin{display:none}}

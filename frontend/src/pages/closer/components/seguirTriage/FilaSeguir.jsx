@@ -30,20 +30,20 @@ function Chips({ fila, modo, diasSinNoticias }) {
     const llego = fila.situacion === 'sin_fecha' && modo === 'hoy';
     const esperando = modo === 'esperan' ? diasDesde(fila.esperando_desde) : null;
     return (
-        <div className="st-chips">
+        <div className="sgt-chips">
             {s && (
-                <span className={`st-chip st-${llego ? 'vio' : s.tono}`}>
+                <span className={`sgt-chip sgt-${llego ? 'vio' : s.tono}`}>
                     <s.Icono size={12} />{llego ? 'Llegó su fecha' : s.label}
                 </span>
             )}
-            {modo === 'hoy' && fila.dias_retraso > 0 && <span className="st-chip st-err">{fila.dias_retraso} {fila.dias_retraso === 1 ? 'día' : 'días'} tarde</span>}
-            {modo === 'esperan' && fila.fecha && <span className="st-chip">Dijo: cerca del {fila.fecha.split('-').reverse().slice(0, 2).join('/')}</span>}
-            {esperando > diasSinNoticias && <span className="st-chip st-err">Hace {esperando} días sin noticias</span>}
+            {modo === 'hoy' && fila.dias_retraso > 0 && <span className="sgt-chip sgt-err">{fila.dias_retraso} {fila.dias_retraso === 1 ? 'día' : 'días'} tarde</span>}
+            {modo === 'esperan' && fila.fecha && <span className="sgt-chip">Dijo: cerca del {fila.fecha.split('-').reverse().slice(0, 2).join('/')}</span>}
+            {esperando > diasSinNoticias && <span className="sgt-chip sgt-err">Hace {esperando} días sin noticias</span>}
             {modo !== 'esperan' && (
-                <span className="st-chip">Contacto {fila.intento} de {fila.de}{fila.intento >= fila.de && modo === 'hoy' ? ' · último' : ''}</span>
+                <span className="sgt-chip">Contacto {fila.intento} de {fila.de}{fila.intento >= fila.de && modo === 'hoy' ? ' · último' : ''}</span>
             )}
             {modo === 'hechos' && CONTACTO[fila.resultado_contacto] && (
-                <span className="st-chip st-ok"><CheckCircle2 size={12} />{CONTACTO[fila.resultado_contacto]}</span>
+                <span className="sgt-chip sgt-ok"><CheckCircle2 size={12} />{CONTACTO[fila.resultado_contacto]}</span>
             )}
         </div>
     );
@@ -53,20 +53,20 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
     const [valor, setValor] = useState({});
     const cambiar = (c) => setValor((v) => ({ ...v, ...c }));
     const pie = (puede, texto, cuerpo, peligro = false) => (
-        <div className="st-pie">
+        <div className="sgt-pie">
             <Button variant="ghost" onClick={onCerrar}>Cancelar</Button>
             <Button variant={peligro ? 'dangerSolid' : 'primary'} disabled={!puede} icon={peligro ? <Ban size={14} /> : null}
                 onClick={() => onGuardar(cuerpo())}>{texto}</Button>
         </div>
     );
     return (
-        <div className="st-detalle">
+        <div className="sgt-detalle">
             {salida !== 'ya_dio_fecha' && (
                 <>
-                    <small className="st-pregunta">¿Qué pasó?</small>
-                    <div className="st-salidas">
+                    <small className="sgt-pregunta">¿Qué pasó?</small>
+                    <div className="sgt-salidas">
                         {SALIDAS.map((o) => (
-                            <button key={o.clave} type="button" className={`st-salida${salida === o.clave ? ' on' : ''}${o.clave === 'no_interesa' ? ' st-salida--cierra' : ''}`}
+                            <button key={o.clave} type="button" className={`sgt-salida${salida === o.clave ? ' on' : ''}${o.clave === 'no_interesa' ? ' sgt-salida--cierra' : ''}`}
                                 onClick={() => (['closing', 'low_ticket'].includes(o.clave) ? onAbrir(o.clave) : onElegir(o.clave))}>
                                 <o.Icono size={16} /><b>{o.label}</b><small>{o.sub}</small>
                             </button>
@@ -76,7 +76,7 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
             )}
             {(salida === 'agendo' || salida === 'ya_dio_fecha') && (
                 <>
-                    <small className="st-pregunta">¿Para cuándo?</small>
+                    <small className="sgt-pregunta">¿Para cuándo?</small>
                     <Input type="datetime-local" variant="date" style={{ maxWidth: 260 }} value={valor.cuando || ''}
                         onChange={(e) => cambiar({ cuando: e.target.value })} />
                     {pie(!!valor.cuando, 'Agendar', () => ({ accion: 'agendo', fecha: datetimeLocalToUtcIso(valor.cuando) }))}
@@ -84,8 +84,8 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
             )}
             {salida === 'mas_adelante' && (
                 <>
-                    <small className="st-pregunta">¿Cuándo le volvés a escribir?</small>
-                    <div className="st-fila-campos">
+                    <small className="sgt-pregunta">¿Cuándo le volvés a escribir?</small>
+                    <div className="sgt-fila-campos">
                         <Input type="date" variant="date" style={{ maxWidth: 200 }} value={valor.fecha || ''}
                             onChange={(e) => cambiar({ fecha: e.target.value })} />
                         <Chip as="button" type="button" aria-pressed={!valor.fecha} subtle={!!valor.fecha}
@@ -97,8 +97,8 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
             )}
             {salida === 'no_interesa' && (
                 <>
-                    <small className="st-pregunta">¿Por qué?</small>
-                    <div className="st-fila-campos">
+                    <small className="sgt-pregunta">¿Por qué?</small>
+                    <div className="sgt-fila-campos">
                         {Object.entries(motivos || {}).map(([clave, label]) => (
                             <Chip key={clave} as="button" type="button" aria-pressed={valor.motivo === clave}
                                 subtle={valor.motivo !== clave} onClick={() => cambiar({ motivo: clave })}>{label}</Chip>
@@ -108,7 +108,7 @@ function PanelSalida({ fila, motivos, salida, onElegir, onGuardar, onAbrir, onCe
                     {pie(!!valor.motivo, 'Cerrar seguimiento', () => ({ accion: 'no_interesa', motivo: valor.motivo, nota: valor.nota || '' }), true)}
                 </>
             )}
-            {!salida && <div className="st-pie"><Button variant="ghost" onClick={onCerrar}>Cancelar</Button></div>}
+            {!salida && <div className="sgt-pie"><Button variant="ghost" onClick={onCerrar}>Cancelar</Button></div>}
         </div>
     );
 }
@@ -124,15 +124,15 @@ export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAcc
     const abrirFicha = (clave) => onAbrir(fila, clave);
 
     return (
-        <div className={`st-fila${abierta || confirmaCierre ? ' sel' : ''}${modo === 'hechos' ? ' hecha' : ''}`}>
+        <div className={`sgt-fila${abierta || confirmaCierre ? ' sel' : ''}${modo === 'hechos' ? ' hecha' : ''}`}>
             <Avatar size="sm" name={fila.lead_name} />
-            <div className="st-quien">
-                <button type="button" className="st-nombre" onClick={() => abrirFicha(null)}>{fila.lead_name}</button>
+            <div className="sgt-quien">
+                <button type="button" className="sgt-nombre" onClick={() => abrirFicha(null)}>{fila.lead_name}</button>
                 <Chips fila={fila} modo={modo} diasSinNoticias={diasSinNoticias} />
-                {fila.nota && <small className="st-nota">{fila.nota}</small>}
+                {fila.nota && <small className="sgt-nota">{fila.nota}</small>}
             </div>
             {modo === 'hoy' && (
-                <div className="st-acciones">
+                <div className="sgt-acciones">
                     {onWhatsapp && <Button icon={<Send size={14} />} onClick={() => onWhatsapp(fila)}>WhatsApp</Button>}
                     <Button icon={<PhoneMissed size={14} />} onClick={noRespondio}>No respondió</Button>
                     <Button variant="primary" icon={<MessageCircle size={14} />} onClick={() => (abierta ? cerrar() : setAbierta(true))}>
@@ -141,16 +141,16 @@ export default function FilaSeguir({ fila, modo, motivos, diasSinNoticias, onAcc
                 </div>
             )}
             {modo === 'esperan' && (
-                <div className="st-acciones">
+                <div className="sgt-acciones">
                     {onWhatsapp && <Button icon={<Send size={14} />} onClick={() => onWhatsapp(fila)}>WhatsApp</Button>}
                     <Button icon={<Calendar size={14} />} onClick={() => { setAbierta(true); setSalida('ya_dio_fecha'); }}>Ya dio fecha</Button>
                     <Button variant="ghost" icon={<XCircle size={14} />} onClick={() => { setAbierta(true); setSalida('no_interesa'); }}>No le interesa</Button>
                 </div>
             )}
             {confirmaCierre && (
-                <div className="st-detalle">
-                    <small className="st-pregunta">Era el último contacto ({fila.de} de {fila.de}): el seguimiento se cierra sin respuesta.</small>
-                    <div className="st-pie">
+                <div className="sgt-detalle">
+                    <small className="sgt-pregunta">Era el último contacto ({fila.de} de {fila.de}): el seguimiento se cierra sin respuesta.</small>
+                    <div className="sgt-pie">
                         <Button variant="ghost" onClick={cerrar}>Cancelar</Button>
                         <Button variant="dangerSolid" icon={<Ban size={14} />} onClick={() => guardar({ accion: 'no_respondio', cerrar: true })}>Cerrar seguimiento</Button>
                     </div>
