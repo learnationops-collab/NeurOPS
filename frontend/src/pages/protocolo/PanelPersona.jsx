@@ -7,7 +7,7 @@ import { Bandera, Humo } from '../agendas_v2/ui/base';
 import api from '../../services/api';
 import { agendaParaVender, mensajeDeError } from '../../components/ficha/fichaApi';
 import { Links, Objeciones, Pasos } from './Acciones';
-import { Asignado, LetraSegmento, UltimaCall } from './Tabla';
+import { Asignado, EraDe, LetraSegmento, UltimaCall } from './Tabla';
 import PlanDePago from './PlanDePago';
 import { EVENTOS, atrasado, detalleDeEtapa, etapaDe, fechaHora, linkInstagram, linkWhatsApp } from './modelo';
 
@@ -77,7 +77,7 @@ export default function PanelPersona({ protocolo, caso, tope, link, equipo, onAs
                 <Avatar name={caso.nombre} size="lg" color={etapaDe(caso.etapa).color} />
                 <div className="pt-persona-id">
                     <h2>{caso.nombre || 'Sin nombre'}</h2>
-                    <span className="pt-persona-de"><Bandera c={caso.pais} />{caso.pais_nombre}<LetraSegmento caso={caso} /></span>
+                    <span className="pt-persona-de"><Bandera c={caso.pais} />{caso.pais_nombre}<LetraSegmento caso={caso} />{protocolo === 'cash' && <EraDe caso={caso} />}</span>
                 </div>
                 <IconButton size="sm" label="Cerrar" icon={<X size={16} aria-hidden="true" />} onClick={onCerrar} />
             </header>

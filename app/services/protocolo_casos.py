@@ -47,8 +47,9 @@ TANDA = 500
 # ADR-W698).
 DIAS_CALLS = 60
 COLAS_DE_CALLS = ('calls', 'viejos')  # las secciones que salen de `cash` además de la lista completa (Clase Mario)
-# Entre quiénes se reparten las viejas mientras nadie lo cambie a mano (Mario, 27/12/2026, ADR-W675): Dari
-# González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de baja deja de recibir.
+# Entre quiénes se reparten las viejas, y las recientes de closers que ya no están (ADR-W699), mientras nadie lo cambie a
+# mano (Mario, 27/12/2026, ADR-W675): Dari González y Andrés Aguilar, mitad y mitad. Son ids de `users`; quien se dé de
+# baja deja de recibir.
 REPARTO = {'cash': (1143, 1147)}
 # Lo de la sección «Cash» (cuotas, señas, adelantos y upsells) no se reparte: Marlon Garcia y Andrés Aguilar siguen con
 # lo que cerraron, y lo de cualquier otro closer (los que ya no están) es de Dari González (Mario, 29/12/2026, ADR-W697).
@@ -264,12 +265,12 @@ def reparto(protocolo):
 def asignado_a(protocolo, client_id, a_mano, entre, closer_id=None, vieja=None, activos=()):
     """De quién es: lo que se eligió a mano o, si nadie tocó nada, el de siempre. En cuotas y adelantos, su closer si
     conserva lo suyo y si no quien hereda. Una llamada de los últimos `DIAS_CALLS` días (`vieja` = False) es de quien la
-    tuvo, y de nadie si ya no está (`activos`: los ids con cuenta). Las viejas, el reparto por partes iguales, que sale del
-    id: no cambia de un día para el otro ni al entrar gente nueva."""
+    tuvo (`activos`: los ids con cuenta). Las viejas, y las recientes de quien ya no está, el reparto por partes iguales,
+    que sale del id: no cambia de un día para el otro, ni al entrar gente nueva, ni cuando la llamada pasa a ser vieja."""
     if client_id in a_mano:
         return a_mano[client_id]
-    if vieja is False:
-        return closer_id if closer_id in activos else None
+    if vieja is False and closer_id in activos:
+        return closer_id
     if protocolo in HEREDAN:
         dueno = closer_id if closer_id in CONSERVAN else HEREDERO
         activos = {u.id for u in entre}

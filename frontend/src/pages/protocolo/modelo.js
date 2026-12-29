@@ -267,6 +267,9 @@ export function opcionesDe(casos, vista, k) {
     return [...hay, ...(vista.filtros?.[k] || []).filter((v) => !hay.some((o) => o.value === v)).map((v) => ({ value: v, count: 0, caso: casos.find((c) => DIMENSIONES[k].de(c) === v) }))];
 }
 
+/** De qué closer era una llamada que hoy sigue otra persona (ADR-W699); null si es de quien la tuvo o no la sigue nadie. */
+export const eraDe = (caso) => (caso.asignado_id && caso.closer_id && caso.closer_id !== caso.asignado_id && caso.closer) || null;
+
 /** «Dari González» → «Dari». */
 export const nombreCorto = (nombre) => String(nombre || '').split(' ')[0];
 const COLOR_PERSONA = ['#8B6CF0', '#17A2B8', '#FF6AD5', '#317DE9', '#3B9555', '#C06F0A'];

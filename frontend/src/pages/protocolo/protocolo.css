@@ -155,6 +155,12 @@
 .cprot .pt-lead-t{display:grid;min-width:0}
 .cprot .pt-nombre{max-width:100%;font-size:14.5px;font-weight:700;text-align:left;border-radius:6px;transition:color .15s}
 .cprot .pt-fila:hover .pt-nombre{color:var(--brand-secondary)}
+/* De qué closer era: va antes que la formación, que es la que se corta si no entra. */
+.cprot .pt-tabla em.pt-lead-s{display:flex;align-items:center;gap:7px;min-width:0}
+.cprot .pt-lead-s > .trunc{min-width:0}
+.cprot .pt-era{flex:none;display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 7px 1px 5px;border-radius:var(--radius-pill);font-size:11.5px;font-weight:600;line-height:1.35;white-space:nowrap;
+  color:var(--text-on-surface);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.cprot .pt-era svg{flex:none;color:var(--warning)}
 .cprot .pt-tel{display:inline-flex;align-items:center;gap:7px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:color .15s}
 .cprot .pt-tel svg{flex:none;color:var(--text-muted-40);transition:color .15s}
 .cprot .pt-tel:hover{color:var(--text-on-surface)}

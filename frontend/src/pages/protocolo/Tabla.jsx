@@ -1,11 +1,11 @@
 // La lista del protocolo, con la misma tabla de Agendas: filas tildables, encabezados que ordenan y grupos. La etapa
 // se elige ahí mismo. En el teléfono cada fila se compacta; el resto se ve al abrir a la persona.
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, StickyNote, UserX } from 'lucide-react';
+import { ChevronDown, ChevronUp, CircleDashed, MessageCircle, Plus, Sparkles, StickyNote, Undo2, UserX } from 'lucide-react';
 import { Avatar, Button, IconButton, Select } from '../../components/standard';
 import { Bandera } from '../agendas_v2/ui/base';
 import { useProceso } from './Acciones';
-import { OBJECIONES, PROTOCOLOS, atrasado, cuandoToca, cuotaQueDebe, detalleDeEtapa, diaCorto, dinero, elegiblesDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, pagoDe, paraDe, pct, resultadoDe, segmentoDe } from './modelo';
+import { OBJECIONES, PROTOCOLOS, atrasado, cuandoToca, cuotaQueDebe, detalleDeEtapa, diaCorto, dinero, elegiblesDe, eraDe, etapaDe, fechaCorta, linkWhatsApp, objecionDe, pagoDe, paraDe, pct, resultadoDe, segmentoDe } from './modelo';
 
 const TANDA = 80;
 const opciones = (protocolo) => elegiblesDe(protocolo).map((id) => { const e = etapaDe(id); return { value: id, label: e.label, icon: <e.Icono size={14} style={{ color: e.color }} aria-hidden="true" /> }; });
@@ -69,6 +69,12 @@ export function Asignado({ caso, equipo, onAsignar }) {
                 onChange={(v) => onAsignar([caso], v ? Number(v) : null)} />
         </span>
     );
+}
+
+/** «Era de Jean Carlo»: la llamada la tuvo otro closer. Se lee antes de escribirle. */
+export function EraDe({ caso }) {
+    const closer = eraDe(caso);
+    return closer && <span className="pt-era" data-tip={`Era de ${closer}|Tuvo la última call con esta persona.`}><Undo2 size={11} aria-hidden="true" /><span>Era de {closer}</span></span>;
 }
 
 /** Cuánto dijo que puede invertir, en cuatro escalones. */
@@ -149,6 +155,8 @@ const CELDAS = {
 export default function Tabla({ lista, protocolo, whatsapp = null, grupos, orden, onOrden, elegidos, onElegir, abierto, onAbrir, onPaso, hechos, tope, equipo, mias, onAsignar, onObjecion }) {
     // En «Mías» todas son tuyas: la columna de quién la tiene no dice nada.
     const columnas = lista.columnas.filter(([k]) => !(mias && k === 'asignado'));
+    // En Cash el dueño ya sale del closer; acá la tuvo uno y la puede seguir otro.
+    const era = (c) => protocolo === 'cash' && eraDe(c);
     const [cuantas, setCuantas] = useState(TANDA);
     const total = grupos.reduce((n, g) => n + g.filas.length, 0);
     const visibles = grupos.flatMap((g) => g.filas);
@@ -193,7 +201,7 @@ export default function Tabla({ lista, protocolo, whatsapp = null, grupos, orden
                                             <span className="pt-lead-b"><Bandera c={c.pais} /></span>
                                             <span className="pt-lead-t">
                                                 <button type="button" className="pt-nombre trunc" onClick={(e) => { e.stopPropagation(); onAbrir(c.id); }}>{c.nombre || 'Sin nombre'}</button>
-                                                {sub[protocolo](c) && <em className="trunc">{sub[protocolo](c)}</em>}
+                                                {(sub[protocolo](c) || era(c)) && <em className="pt-lead-s">{era(c) && <EraDe caso={c} />}{sub[protocolo](c) && <span className="trunc">{sub[protocolo](c)}</span>}</em>}
                                             </span>
                                         </span>
                                     </th>

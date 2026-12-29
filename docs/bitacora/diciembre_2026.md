@@ -2097,3 +2097,7 @@
 - «Sales calls» se llama «Clase Mario».
 - Sale la sección Seguimientos, con su API. Los links guardados abren Calls, y Hoy, el Flowmodoro y el tablero de la dirección miden Cash, Calls, Viejos y Clase Mario ([colas.js](../../frontend/src/salesMax/colas.js), [sales_max_equipo.py](../../app/services/sales_max_equipo.py)).
 - La fecha que se acuerda con el lead en la ficha se respeta en estas listas ([protocolo_fuentes.py](../../app/services/protocolo_fuentes.py)).
+
+### 29/12/2026 · Las calls de closers que ya no están, mitad para Dari y mitad para Andrés (ADR-W699)
+- Las de los últimos 60 días de Jean Carlo y Juliana Avila dejan de estar sin asignar ([protocolo_casos.py](../../app/services/protocolo_casos.py)).
+- Si la llamada la tuvo otro closer se lee «Era de …» en la lista y en la ficha del costado ([Tabla.jsx](../../frontend/src/pages/protocolo/Tabla.jsx), [PanelPersona.jsx](../../frontend/src/pages/protocolo/PanelPersona.jsx)).

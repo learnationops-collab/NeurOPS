@@ -6222,3 +6222,13 @@ Profit queda en una sola vista, sin pestañas (Mario lo pidió así después de 
 - **Descartado:** pasarle a Dari las recientes de los closers que ya no están, como en Cash: «Mías» volvería a mostrar llamadas que no tuvo.
 - **Qué se pierde (nombrado):** «No respondió» y «Contestó» en un toque desde la tabla (se marca la etapa, o se reporta en la ficha), la etapa «Espera fecha» y la fila «Por seguir» del mazo. Las llamadas recientes sin motivo cargado o sin reportar están solo en Clase Mario. Quien trabajaba una llamada reciente de otro closer deja de verla en «Mías».
 - **Consecuencias:** sin migración y sin escribir datos. Los links de Seguimientos y de «Seguir» abren Calls. El Diario y el aviso de reportes pendientes siguen contando los seguimientos con fecha de la ficha.
+
+## ADR-W699: las llamadas recientes de closers que ya no están se reparten entre Dari y Andrés, y se ve de quién eran
+
+- **Fecha:** 29/12/2026 · **Estado:** implementada · **Subsistema:** Sales Maximization (`protocolo_casos.asignado_a`, `pages/protocolo/`). **Enmienda:** ADR-W698. Pedido de Mario.
+- **Contexto:** con ADR-W698 las llamadas de los últimos 60 días de Jean Carlo y Juliana Avila (79 el día del cambio) quedaron sin asignar: solo se veían en «Todas» y nadie las tenía en «Mías».
+- **Decisión:**
+  - Se reparten mitad y mitad entre Dari González y Andrés Aguilar, con el mismo reparto por id que Viejos (`REPARTO`). Ese día fueron 40 de Andrés y 39 de Dari, y las 23 que alguno ya había trabajado le tocaron a esa misma persona.
+  - La regla vale para cualquier closer que se dé de baja más adelante. Al pasar los 60 días la llamada sigue siendo de la misma persona.
+  - Cuando la llamada la tuvo otro closer se lee «Era de Jean Carlo», en la fila y en la ficha del costado, para Calls, Viejos y Clase Mario. En Cash no aparece.
+- **Consecuencias:** «Mías» en Calls suma, para Dari y Andrés, llamadas que no tuvieron, siempre con la etiqueta. Sin migración y sin escribir datos; lo asignado a mano sigue mandando.
